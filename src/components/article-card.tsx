@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { StatusBadge } from "@/components/status-badge";
 import { cn } from "@/lib/cn";
+import { getArticleBadge } from "@/lib/content";
 import { formatDate, formatDuration } from "@/lib/format";
 import type { Article, ArticleCategory } from "@/lib/types";
 
@@ -25,12 +26,12 @@ function Meta({ article, className }: { article: Article; className?: string }) 
 }
 
 function TagRow({ article }: { article: Article }) {
+  const badge = getArticleBadge(article);
+
   return (
     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
       <span className="text-cobalt">{CATEGORY_LABEL[article.category]}</span>
-      {article.sourcing && (
-        <StatusBadge status={article.sourcing === "sources" ? "sources" : article.sourcing} />
-      )}
+      {badge && <StatusBadge status={badge} />}
       <span className="text-bone/20" aria-hidden>
         /
       </span>

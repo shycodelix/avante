@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 
 import "./globals.css";
+import { LiveTicker } from "@/components/live-ticker";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { getLiveMatches, getSocials } from "@/lib/content";
+import { TitleFilterBar, TitleFilterBarFallback } from "@/components/title-filter-bar";
+import { getLiveBoard, getSocials } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
 const display = Bricolage_Grotesque({
@@ -58,7 +61,9 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const liveCount = (await getLiveMatches()).length;
+  // One read for the whole shell: the ticker and the header's live counter are
+  // the same cached board, so they can never disagree about what is on air.
+  const board = await getLiveBoard();
   const socials = getSocials();
 
   return (
@@ -71,7 +76,13 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <SiteHeader liveCount={liveCount} socials={socials} />
+        <SiteHeader liveCount={board.live.length} socials={socials} />
+        <LiveTicker board={board} />
+        {/* `useSearchParams` needs a boundary above it; the fallback is the same
+            fixed-height strip, so the bar settles instead of shifting. */}
+        <Suspense fallback={<TitleFilterBarFallback />}>
+          <TitleFilterBar />
+        </Suspense>
         <main id="main">{children}</main>
         <SiteFooter />
       </body>

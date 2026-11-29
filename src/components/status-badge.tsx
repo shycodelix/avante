@@ -12,6 +12,11 @@ const STYLES: Record<string, BadgeStyle> = {
     className: "border-live/50 bg-live/15 text-bone",
     dot: "bg-live",
   },
+  active: {
+    label: "Live now",
+    className: "border-live/50 bg-live/15 text-bone",
+    dot: "bg-live",
+  },
   upcoming: {
     label: "Upcoming",
     className: "border-bone/20 bg-bone/5 text-bone/65",
@@ -55,6 +60,24 @@ const STYLES: Record<string, BadgeStyle> = {
   rumour_article: {
     label: "Rumour",
     className: "border-dashed border-bone/30 text-bone/55",
+  },
+  // ── News badges: what kind of claim a story makes ────────────────────────
+  official: {
+    label: "Official",
+    className: "border-bone/40 bg-bone/[0.12] text-bone",
+    dot: "bg-bone",
+  },
+  rumor: {
+    label: "Rumor",
+    className: "border-dashed border-live/45 text-live/90",
+  },
+  "roster-move": {
+    label: "Roster move",
+    className: "border-cobalt/50 bg-cobalt/10 text-bone/85",
+  },
+  "tournament-recap": {
+    label: "Tournament recap",
+    className: "border-bone/25 bg-bone/[0.04] text-bone/70",
   },
 };
 

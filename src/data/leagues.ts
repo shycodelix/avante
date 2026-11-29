@@ -128,6 +128,47 @@ export const leagues: League[] = [
       { teamId: "mouz-rl", played: 15, wins: 6, losses: 9, mapDiff: -5, points: 6, form: ["L", "L", "W", "L", "W"] },
     ],
   },
+  {
+    id: "esl-one",
+    name: "ESL One Dota 2 Series",
+    short: "ESL One",
+    titleId: "dota-2",
+    region: "Global",
+    tier: "Tier 1",
+    format: "Two groups of six · double-elimination playoffs, BO3 · BO5 final",
+    season: "2027 · qualifiers",
+    prizePool: "$1M",
+    description:
+      "The open end of the Dota calendar: regional qualifiers feed two six-team groups and a double-elimination bracket, with the Avante roster entered through the Southeast Asian qualifier.",
+    standings: [
+      { teamId: "spirit-dota", played: 16, wins: 12, losses: 4, mapDiff: 13, points: 12, form: ["W", "W", "W", "W", "W"] },
+      { teamId: "avante-dota", played: 16, wins: 10, losses: 6, mapDiff: 6, points: 10, form: ["W", "W", "W", "L", "L"] },
+      { teamId: "liquid-dota", played: 16, wins: 9, losses: 7, mapDiff: 2, points: 9, form: ["L", "W", "L", "W", "W"] },
+      { teamId: "falcons-dota", played: 16, wins: 8, losses: 8, mapDiff: -1, points: 8, form: ["W", "L", "W", "L", "L"] },
+      { teamId: "tundra-dota", played: 16, wins: 5, losses: 11, mapDiff: -9, points: 5, form: ["L", "L", "W", "L", "L"] },
+    ],
+  },
+  {
+    id: "mpl-ph",
+    name: "MPL Philippines",
+    short: "MPL PH",
+    titleId: "mobile-legends",
+    region: "APAC",
+    tier: "Tier 1",
+    format: "Regular season BO3 · top-six playoffs, BO5 · BO7 grand final",
+    season: "Season 17 · regular season",
+    prizePool: "₱1.5M",
+    description:
+      "The biggest mobile circuit in the country, and the one that fills arenas: twenty matchdays, a six-team playoff and a grand final that runs the full best-of-seven.",
+    standings: [
+      { teamId: "mnl-ml", played: 20, wins: 15, losses: 5, mapDiff: 15, points: 15, form: ["W", "W", "W", "W", "W"] },
+      { teamId: "avante-ml", played: 20, wins: 13, losses: 7, mapDiff: 9, points: 13, form: ["W", "W", "W", "L", "W"] },
+      { teamId: "ck-ml", played: 20, wins: 11, losses: 9, mapDiff: 2, points: 11, form: ["L", "L", "W", "W", "L"] },
+      { teamId: "psg-ml", played: 20, wins: 10, losses: 10, mapDiff: 1, points: 10, form: ["W", "L", "W", "L", "W"] },
+      { teamId: "bcd-ml", played: 20, wins: 9, losses: 11, mapDiff: -3, points: 9, form: ["L", "W", "L", "W", "L"] },
+      { teamId: "mkt-ml", played: 20, wins: 7, losses: 13, mapDiff: -8, points: 7, form: ["L", "L", "W", "L", "W"] },
+    ],
+  },
 ];
 
 export const leagueById = new Map(leagues.map((league) => [league.id, league]));

@@ -249,6 +249,35 @@ export const matches: Match[] = [
     away: { teamId: "drx-t8", score: 2 },
     venue: "Tokyo",
   },
+  // ── Mobile Legends ────────────────────────────────────────────────────────
+  {
+    id: "m-mpl-s17-open",
+    titleId: "mobile-legends",
+    leagueId: "mpl-ph",
+    tournament: "MPL Philippines Season 17",
+    stage: "Matchday 1",
+    status: "upcoming",
+    startsAt: "2027-02-06T09:00:00.000Z",
+    bestOf: 3,
+    home: { teamId: "avante-ml", score: null },
+    away: { teamId: "ck-ml", score: null },
+    stream: "twitch.tv/mplph",
+    venue: "SM Mall of Asia Arena, Manila",
+    note: "Season opener for both rosters",
+  },
+  {
+    id: "m-mpl-s16-final",
+    titleId: "mobile-legends",
+    leagueId: "mpl-ph",
+    tournament: "MPL Philippines Season 16",
+    stage: "Grand final",
+    status: "completed",
+    startsAt: "2026-10-18T10:00:00.000Z",
+    bestOf: 7,
+    home: { teamId: "mnl-ml", score: 4 },
+    away: { teamId: "avante-ml", score: 2 },
+    venue: "SM Mall of Asia Arena, Manila",
+  },
 ];
 
 export const matchById = new Map(matches.map((match) => [match.id, match]));

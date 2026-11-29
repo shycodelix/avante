@@ -3,7 +3,8 @@ import { cn } from "@/lib/cn";
 import type { StandingEntry } from "@/lib/content";
 import type { FormResult } from "@/lib/types";
 
-function FormRun({ form }: { form: FormResult[] }) {
+/** Shared by every table in the hub: league standings and both stats views. */
+export function FormRun({ form }: { form: FormResult[] }) {
   return (
     <span className="flex gap-1" aria-label={`Recent form: ${form.join(" ")}`}>
       {form.map((result, index) => (

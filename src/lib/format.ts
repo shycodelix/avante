@@ -89,6 +89,34 @@ export function formatDuration(minutes: number): string {
   return `${minutes} min read`;
 }
 
+/**
+ * "in 2h 15m" / "40m ago" / "now".
+ *
+ * Takes an explicit reference instant rather than reading the clock, so the
+ * server and the build agree on what "soon" means. The ticker measures against
+ * `LiveBoard.generatedAt`, which is the read's own timestamp.
+ */
+export function formatCountdown(targetIso: string, fromIso: string): string {
+  const delta = Date.parse(targetIso) - Date.parse(fromIso);
+  if (!Number.isFinite(delta)) return "";
+
+  const minutes = Math.round(Math.abs(delta) / 60_000);
+  if (minutes < 1) return "now";
+
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+
+  const span =
+    days > 0
+      ? `${days}d ${hours}h`
+      : hours > 0
+        ? `${hours}h ${mins}m`
+        : `${mins}m`;
+
+  return delta >= 0 ? `in ${span}` : `${span} ago`;
+}
+
 /** "2h 30m" from a minute count, used for series blocks. */
 export function formatRuntime(minutes: number): string {
   const hours = Math.floor(minutes / 60);

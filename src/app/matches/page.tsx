@@ -3,13 +3,14 @@ import Link from "next/link";
 
 import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 
+import { DataFreshness } from "@/components/data-freshness";
 import { FilterBar } from "@/components/filter-bar";
 import { MatchCard } from "@/components/match-card";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { TeamBadge } from "@/components/team-badge";
 import { titleById } from "@/data/catalogue";
-import { getMatches, getTeamOrFallback, getTitles } from "@/lib/content";
+import { getLiveBoard, getMatches, getTeamOrFallback, getTitles } from "@/lib/content";
 import { formatKickoff } from "@/lib/format";
 import type { Match, MatchStatus, TitleId } from "@/lib/types";
 
@@ -94,14 +95,31 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
   const titleId = (params.title ?? "all") as TitleId | "all";
   const status = (params.status ?? "all") as MatchStatus | "all";
 
-  const [matches, titles] = await Promise.all([
+  const [seedMatches, board, titles] = await Promise.all([
     getMatches({ titleId, status }),
+    getLiveBoard(),
     Promise.resolve(getTitles()),
   ]);
 
+  // Provider rows are appended to the curated archive rather than replacing it:
+  // a live feed that briefly returns nothing must not empty a page that had a
+  // full schedule a minute ago.
+  const feed = [...board.live, ...board.upcoming, ...board.results].filter(
+    (match) => match.source !== "seed",
+  );
+
+  const combined: Match[] = [...feed, ...seedMatches].filter((match) => {
+    if (titleId !== "all" && match.titleId !== titleId) return false;
+    if (status !== "all" && match.status !== status) return false;
+    return true;
+  });
+
+  const matches = combined;
   const live = matches.filter((match) => match.status === "live");
   const upcoming = matches.filter((match) => match.status === "upcoming");
-  const results = matches.filter((match) => match.status === "completed");
+  const results = matches
+    .filter((match) => match.status === "completed")
+    .sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt));
   const filtered = status !== "all";
 
   return (
@@ -120,7 +138,9 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
           { label: "Live", value: String(live.length) },
           { label: "Fixtures", value: String(matches.length) },
         ]}
-      />
+      >
+        <DataFreshness board={board} className="mt-6" />
+      </PageHeader>
 
       <FilterBar
         basePath="/matches"

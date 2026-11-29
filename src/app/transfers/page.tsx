@@ -4,6 +4,7 @@ import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
+import { SourceIndicator } from "@/components/source-indicator";
 import { StatusBadge } from "@/components/status-badge";
 import { TeamBadge } from "@/components/team-badge";
 import {
@@ -11,7 +12,9 @@ import {
   getTeamOrFallback,
   getTitles,
   getTransferCounts,
+  getTransferCredibility,
   getTransfers,
+  getTransferTeams,
 } from "@/lib/content";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
@@ -20,18 +23,19 @@ import type { TitleId, TransferStatus } from "@/lib/types";
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ title?: string; status?: string }>;
+  searchParams: Promise<{ title?: string; status?: string; team?: string }>;
 }): Promise<Metadata> {
   const params = await searchParams;
   const canonical = canonicalPath("/transfers", {
     title: allowedValue(params.title, getTitles().map((title) => title.id)),
     status: allowedValue(params.status, ["confirmed", "report", "rumour"] as const),
+    team: allowedValue(params.team, getTransferTeams()),
   });
 
   return {
     title: "Transfers & signings",
     description:
-      "Confirmed signings, reported agreements and rumours across League of Legends, VALORANT, CS2 and Rocket League — labelled by status.",
+      "Confirmed signings, reported agreements and rumours across League of Legends, VALORANT, CS2, Dota 2, Mobile Legends and Rocket League — filtered by title, status and club, each with a source indicator.",
     alternates: { canonical },
     openGraph: openGraphBase(canonical),
   };
@@ -40,7 +44,12 @@ export async function generateMetadata({
 export const revalidate = 120;
 
 interface TransfersPageProps {
-  searchParams: Promise<{ title?: string; status?: string }>;
+  searchParams: Promise<{
+    title?: string;
+    status?: string;
+    team?: string;
+    q?: string;
+  }>;
 }
 
 const STATUS_NOTE: Record<TransferStatus, string> = {
@@ -53,13 +62,21 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
   const params = await searchParams;
   const titleId = (params.title ?? "all") as TitleId | "all";
   const status = (params.status ?? "all") as TransferStatus | "all";
+  const team = params.team ?? "all";
+  const q = params.q ?? "";
 
   const [moves, titles, snapshots, counts] = await Promise.all([
-    getTransfers({ titleId, status }),
+    getTransfers({ titleId, status, team, q }),
     Promise.resolve(getTitles()),
     getRosterSnapshots(),
     getTransferCounts(),
   ]);
+
+  // Clubs with more than one entry in the wire get a pill; a selected club is
+  // always kept so a shared link does not lose its own filter.
+  const clubbed = getTransferTeams(2);
+  const teamOptions =
+    team !== "all" && !clubbed.includes(team) ? [team, ...clubbed] : clubbed;
 
   return (
     <>
@@ -101,8 +118,21 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
               { value: "rumour", label: "Rumour" },
             ],
           },
+          {
+            key: "team",
+            label: "Team",
+            options: [
+              { value: "all", label: "Any club" },
+              ...teamOptions.map((name) => ({ value: name, label: name })),
+            ],
+          },
         ]}
-        current={{ title: params.title, status: params.status }}
+        current={{
+          title: params.title,
+          status: params.status,
+          team: params.team,
+          q: params.q,
+        }}
         searchPlaceholder="Search the wire"
         resultLabel={`${moves.length} moves in this view`}
       />
@@ -166,14 +196,18 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
                       </p>
 
                       <p className="mt-2 text-[10px] text-bone/30">
-                        {move.league} · {move.playerName} · reported by{" "}
-                        {move.reportedBy}
+                        {move.league} · {move.playerName}
                         {move.contractUntil && ` · contract to ${move.contractUntil}`}
                       </p>
                     </div>
 
-                    <div className="md:justify-self-end">
+                    <div className="flex items-start justify-between gap-4 md:justify-self-end">
                       <StatusBadge status={move.status} />
+                      <SourceIndicator
+                        credibility={getTransferCredibility(move)}
+                        reportedBy={move.reportedBy}
+                        sources={move.sources}
+                      />
                     </div>
                   </li>
                 );

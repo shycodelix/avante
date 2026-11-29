@@ -10,25 +10,27 @@ import { getLenis } from "@/lib/lenis-store";
 import type { SocialLink } from "@/lib/types";
 import { SocialLinks } from "@/components/social-links";
 
+/** Primary routes, in the order a reader actually uses them. */
 const NAV = [
-  { href: "/", label: "Studio" },
   { href: "/news", label: "News" },
   { href: "/matches", label: "Matches" },
-  { href: "/leagues", label: "Leagues" },
+  { href: "/tournaments", label: "Tournaments" },
   { href: "/transfers", label: "Transfers" },
-  { href: "/cosplay", label: "Cosplay" },
-  { href: "/events", label: "Events" },
-  { href: "/gaming-tech", label: "Tech" },
+  { href: "/stats", label: "Stats" },
+  { href: "/about", label: "About" },
 ];
 
 const MENU_LINKS = [
   { href: "/news", label: "News", note: "Reporting and league announcements" },
   { href: "/matches", label: "Matches", note: "Live scores, fixtures and results" },
-  { href: "/leagues", label: "Leagues", note: "Standings and season formats" },
+  { href: "/tournaments", label: "Tournaments", note: "Brackets, schedules and circuits" },
   { href: "/transfers", label: "Transfers", note: "Signings, reports and rumours" },
+  { href: "/stats", label: "Stats", note: "Team and player tables" },
+  { href: "/leagues", label: "Leagues", note: "Standings and season formats" },
   { href: "/cosplay", label: "Cosplay", note: "Builds, makers and studio shoots" },
   { href: "/events", label: "Events", note: "LANs, online cups and studio nights" },
   { href: "/gaming-tech", label: "Gaming & tech", note: "Hardware, patches and meta" },
+  { href: "/about", label: "About", note: "The studio, roster and portfolio" },
 ];
 
 function isActive(pathname: string, href: string): boolean {

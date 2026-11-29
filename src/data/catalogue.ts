@@ -6,6 +6,7 @@ export const titles: GameTitle[] = [
   { id: "cs2", name: "Counter-Strike 2", short: "CS2", genre: "Tactical FPS" },
   { id: "rocket-league", name: "Rocket League", short: "RL", genre: "Arena" },
   { id: "dota-2", name: "Dota 2", short: "DOTA", genre: "MOBA" },
+  { id: "mobile-legends", name: "Mobile Legends: Bang Bang", short: "MLBB", genre: "MOBA" },
   { id: "tekken-8", name: "Tekken 8", short: "T8", genre: "Fighting" },
 ];
 
@@ -58,6 +59,16 @@ export const teams: Team[] = [
   { id: "liquid-dota", name: "Cebu Current", short: "CUR", titleId: "dota-2", region: "APAC", accent: "#5ab6e8" },
   { id: "falcons-dota", name: "Samar Falcons", short: "SMR", titleId: "dota-2", region: "APAC", accent: "#37c98a" },
   { id: "tundra-dota", name: "Bohol Tundra", short: "BOH", titleId: "dota-2", region: "APAC", accent: "#b9c0c6" },
+  { id: "avante-dota", name: "Avante", short: "AVT", titleId: "dota-2", region: "APAC", accent: "#2f4bff" },
+  // Mobile Legends: Bang Bang — the mobile side of the scene
+  { id: "avante-ml", name: "Avante", short: "AVT", titleId: "mobile-legends", region: "APAC", accent: "#2f4bff" },
+  { id: "mnl-ml", name: "Manila Vipers", short: "MNL", titleId: "mobile-legends", region: "APAC", accent: "#2a6df4" },
+  { id: "ck-ml", name: "Cebu Kings", short: "CK", titleId: "mobile-legends", region: "APAC", accent: "#e4553d" },
+  { id: "bcd-ml", name: "Bacolod Storm", short: "BCD", titleId: "mobile-legends", region: "APAC", accent: "#8b8f96" },
+  { id: "mkt-ml", name: "Makati Mavericks", short: "MKT", titleId: "mobile-legends", region: "APAC", accent: "#e03c3c" },
+  { id: "psg-ml", name: "Pasig Sabers", short: "PSG", titleId: "mobile-legends", region: "APAC", accent: "#f2d23c" },
+  { id: "ley-ml", name: "Leyte Vanguard", short: "LEY", titleId: "mobile-legends", region: "APAC", accent: "#cfd3d8" },
+  { id: "smr-ml", name: "Samar Falcons", short: "SMR", titleId: "mobile-legends", region: "APAC", accent: "#37c98a" },
   // Tekken 8
   { id: "falcons-t8", name: "Samar Falcons", short: "SMR", titleId: "tekken-8", region: "APAC", accent: "#37c98a" },
   { id: "drx-t8", name: "DRX", short: "DRX", titleId: "tekken-8", region: "Korea", accent: "#4a7ce0" },

@@ -1,31 +1,53 @@
 import { articles as articleSeed } from "@/data/articles";
+import {
+  agencyPillars,
+  caseHighlights,
+  creators,
+  inquiryRoutes,
+  processSteps,
+  serviceLines,
+} from "@/data/agency";
 import { brand, pillars, socials, values } from "@/data/brand";
 import { titles, teams, teamById, titleById } from "@/data/catalogue";
 import { cosplayEntries, events as eventSeed } from "@/data/culture";
 import { hubs as hubSeed } from "@/data/hubs";
 import { leagues as leagueSeed } from "@/data/leagues";
 import { matches as matchSeed } from "@/data/matches";
+import { playerStats, teamStats } from "@/data/stats";
 import { capabilities, studioProjects, talent } from "@/data/studio";
 import { rosterSnapshots, transfers as transferSeed } from "@/data/transfers";
+import { SEED_NOW } from "@/lib/clock";
+import { getLiveBoard, getProviderHealth } from "@/lib/esports";
 import type {
+  AgencyPillar,
   Article,
+  ArticleBadge,
   ArticleCategory,
   Brand,
   BrandValue,
+  CaseHighlight,
   CosplayEntry,
+  CreatorProfile,
   EventFormat,
   EventItem,
   GameTitle,
   HubDefinition,
+  InquiryRoute,
   League,
   Match,
   MatchStatus,
   Player,
+  PlayerStat,
+  ProcessStep,
   RosterSnapshot,
+  ServiceLine,
   StandingRow,
   StudioProject,
   Team,
+  TeamStat,
   TitleId,
+  Tournament,
+  TournamentStatus,
   Transfer,
   TransferStatus,
   Capability,
@@ -33,22 +55,17 @@ import type {
   SocialLink,
 } from "@/lib/types";
 
-/**
- * Content adapter.
- *
- * Every read the app performs goes through this module. The seed arrays below
- * are the only place that knows data is local; replacing any function body with
- * a `fetch()` to a CMS, a stats provider or an internal route handler is enough
- * to make the whole site live. Keep the return types identical and nothing in
- * the UI has to change.
- *
- * Caching: all of these are pure reads, so pages can be statically generated or
- * revalidated with `export const revalidate = …`. See the wiring guide in
- * README.md for the endpoint-by-endpoint mapping.
- */
+/** The competition board is served by the esports layer; re-exported here so
+ *  every page keeps reading from this one boundary. */
+export { getLiveBoard, getProviderHealth, SEED_NOW };
 
-/** Fixed "now" for the seed dataset so build output is deterministic. */
-export const SEED_NOW = new Date("2026-11-22T12:00:00.000Z");
+/**
+ * Caching: all of these are pure reads, so pages can be statically generated or
+ * revalidated with `export const revalidate = …`. The competition half of the
+ * site (matches, tournaments) reads through `@/lib/esports`, which decides
+ * between live providers and the curated seed and caches the result. See the
+ * wiring guide in README.md for the endpoint-by-endpoint mapping.
+ */
 
 export const ALL = "all" as const;
 
@@ -291,22 +308,79 @@ export interface TransferFilter {
   titleId?: TitleId | typeof ALL;
   status?: TransferStatus | typeof ALL;
   league?: string | typeof ALL;
+  /** Matches either side of the move, so "where did they come from" works too. */
+  team?: string | typeof ALL;
+  q?: string;
   limit?: number;
 }
 
 export async function getTransfers(filter: TransferFilter = {}): Promise<Transfer[]> {
-  const { titleId = ALL, status = ALL, league = ALL, limit } = filter;
+  const { titleId = ALL, status = ALL, league = ALL, team = ALL, q = "", limit } = filter;
+  const needle = q.trim().toLowerCase();
 
   const filtered = transferSeed
     .filter((transfer) => {
       if (titleId !== ALL && transfer.titleId !== titleId) return false;
       if (status !== ALL && transfer.status !== status) return false;
       if (league !== ALL && transfer.league !== league) return false;
+      if (team !== ALL && transfer.fromTeam !== team && transfer.toTeam !== team) {
+        return false;
+      }
+      if (needle) {
+        const haystack = [
+          transfer.playerHandle,
+          transfer.playerName,
+          transfer.fromTeam,
+          transfer.toTeam,
+          transfer.league,
+          transfer.role,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(needle)) return false;
+      }
       return true;
     })
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 
   return limit ? filtered.slice(0, limit) : filtered;
+}
+
+/**
+ * Every club mentioned on the wire, for the team filter.
+ *
+ * `minMoves` keeps a 20-team pill row honest: a club that appears once belongs
+ * in a search, not in a filter that would return a single row.
+ */
+export function getTransferTeams(minMoves = 1): string[] {
+  const counts = new Map<string, number>();
+  for (const transfer of transferSeed) {
+    for (const name of [transfer.fromTeam, transfer.toTeam]) {
+      if (/^free agent$/i.test(name)) continue;
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+  }
+
+  return Array.from(counts.entries())
+    .filter(([, count]) => count >= minMoves)
+    .map(([name]) => name)
+    .sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Editorial confidence, shown as the source indicator on the wire.
+ *
+ * Stored where it exists, derived from the status label where it does not — a
+ * confirmed move is high confidence by definition, so the derivation can never
+ * contradict the badge next to it.
+ */
+export function getTransferCredibility(
+  transfer: Transfer,
+): "high" | "medium" | "low" {
+  if (transfer.credibility) return transfer.credibility;
+  if (transfer.status === "confirmed") return "high";
+  if (transfer.status === "report") return "medium";
+  return "low";
 }
 
 export async function getRosterSnapshots(): Promise<RosterSnapshot[]> {
@@ -384,18 +458,177 @@ export function getSocials(): SocialLink[] {
   return socials;
 }
 
+// ── News badges & the breaking rail ────────────────────────────────────────
+
+/**
+ * What kind of claim a story makes.
+ *
+ * A badge is derived, not stored, so the wire stays consistent: a story marked
+ * `rumour` cannot render an "official" badge, and the desk never has to keep two
+ * fields in agreement by hand. `article.badge` is the explicit override for the
+ * cases the derivation cannot see — a roster move reported as news, a recap
+ * filed under features.
+ */
+export function getArticleBadge(article: Article): ArticleBadge | undefined {
+  if (article.badge) return article.badge;
+
+  if (article.sourcing === "rumour") return "rumor";
+  if (article.sourcing === "sources") return "report";
+  if (article.sourcing === "confirmed") return "official";
+  if (article.category === "leaks") return "rumor";
+
+  const tags = article.tags.map((tag) => tag.toLowerCase());
+  if (tags.some((tag) => tag.includes("transfer") || tag.includes("roster") || tag.includes("signing"))) {
+    return "roster-move";
+  }
+  if (tags.some((tag) => tag.includes("recap") || tag.includes("final") || tag.includes("playoffs"))) {
+    return "tournament-recap";
+  }
+
+  return undefined;
+}
+
+/** The newest stories that carry a badge — the breaking rail's contents. */
+export async function getBreakingArticles(limit = 5): Promise<Article[]> {
+  const articles = await getArticles({ sort: "newest" });
+  const badged = articles.filter((article) => getArticleBadge(article) !== undefined);
+  return (badged.length >= 3 ? badged : articles).slice(0, limit);
+}
+
+// ── Tournaments ────────────────────────────────────────────────────────────
+
+export interface TournamentFilter {
+  titleId?: TitleId | typeof ALL;
+  status?: TournamentStatus | typeof ALL;
+  limit?: number;
+}
+
+export async function getTournamentList(
+  filter: TournamentFilter = {},
+): Promise<Tournament[]> {
+  const { titleId = ALL, status = ALL, limit } = filter;
+  const { tournaments } = await getLiveBoard();
+
+  const filtered = tournaments.filter((tournament) => {
+    if (titleId !== ALL && tournament.titleId !== titleId) return false;
+    if (status !== ALL && tournament.status !== status) return false;
+    return true;
+  });
+
+  return limit ? filtered.slice(0, limit) : filtered;
+}
+
+export async function getTournament(id: string): Promise<Tournament | undefined> {
+  const { tournaments } = await getLiveBoard();
+  return tournaments.find((tournament) => tournament.id === id);
+}
+
+export async function getActiveTournaments(limit = 3): Promise<Tournament[]> {
+  return getTournamentList({ status: "active", limit });
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+
+export interface StatFilter {
+  titleId?: TitleId | typeof ALL;
+  leagueId?: string | typeof ALL;
+  teamId?: string | typeof ALL;
+  q?: string;
+  limit?: number;
+}
+
+/** Team tables, best win rate first. */
+export async function getTeamStats(filter: StatFilter = {}): Promise<TeamStat[]> {
+  const { titleId = ALL, leagueId = ALL, teamId = ALL, q = "", limit } = filter;
+  const needle = q.trim().toLowerCase();
+
+  const rows = teamStats
+    .filter((row) => {
+      if (titleId !== ALL && row.titleId !== titleId) return false;
+      if (leagueId !== ALL && row.leagueId !== leagueId) return false;
+      if (teamId !== ALL && row.teamId !== teamId) return false;
+      if (needle && !getTeamOrFallback(row.teamId).name.toLowerCase().includes(needle)) {
+        return false;
+      }
+      return true;
+    })
+    .sort((a, b) => b.winRate - a.winRate || b.mapDiff - a.mapDiff);
+
+  return limit ? rows.slice(0, limit) : rows;
+}
+
+/** Player tables, best normalised rating first. */
+export async function getPlayerStats(filter: StatFilter = {}): Promise<PlayerStat[]> {
+  const { titleId = ALL, leagueId = ALL, teamId = ALL, q = "", limit } = filter;
+  const needle = q.trim().toLowerCase();
+
+  const leagueTitle = leagueId === ALL ? null : leagueSeed.find((l) => l.id === leagueId);
+
+  const rows = playerStats
+    .filter((row) => {
+      if (titleId !== ALL && row.titleId !== titleId) return false;
+      if (leagueTitle && row.titleId !== leagueTitle.titleId) return false;
+      if (teamId !== ALL && row.teamId !== teamId) return false;
+      if (needle) {
+        const haystack = `${row.handle} ${row.fullName} ${row.role}`.toLowerCase();
+        if (!haystack.includes(needle)) return false;
+      }
+      return true;
+    })
+    .sort((a, b) => b.rating - a.rating || b.impact - a.impact);
+
+  return limit ? rows.slice(0, limit) : rows;
+}
+
+// ── Agency / portfolio ─────────────────────────────────────────────────────
+
+export function getAgencyPillars(): AgencyPillar[] {
+  return agencyPillars;
+}
+
+export function getServiceLines(pillarId?: string): ServiceLine[] {
+  if (!pillarId || pillarId === ALL) return serviceLines;
+  return serviceLines.filter((line) => line.pillarId === pillarId);
+}
+
+export function getCaseHighlights(): CaseHighlight[] {
+  return caseHighlights;
+}
+
+export function getCreators(): CreatorProfile[] {
+  return creators;
+}
+
+export function getProcessSteps(): ProcessStep[] {
+  return processSteps;
+}
+
+export function getInquiryRoutes(): InquiryRoute[] {
+  return inquiryRoutes;
+}
+
 // ── Hubs ───────────────────────────────────────────────────────────────────
 
 export async function getHubs(): Promise<HubDefinition[]> {
-  const [news, matchList, leagueList, transferList, cosplay, eventList] =
-    await Promise.all([
-      getArticles(),
-      getMatches(),
-      getLeagues(),
-      getTransfers(),
-      getCosplay(),
-      getEvents(),
-    ]);
+  const [
+    news,
+    matchList,
+    leagueList,
+    transferList,
+    cosplay,
+    eventList,
+    tournamentList,
+    statRows,
+  ] = await Promise.all([
+    getArticles(),
+    getMatches(),
+    getLeagues(),
+    getTransfers(),
+    getCosplay(),
+    getEvents(),
+    getTournamentList(),
+    Promise.resolve([...teamStats, ...playerStats]),
+  ]);
 
   const counts: Record<string, number> = {
     news: news.length,
@@ -404,6 +637,8 @@ export async function getHubs(): Promise<HubDefinition[]> {
     transfers: transferList.length,
     cosplay: cosplay.length,
     events: eventList.length,
+    tournaments: tournamentList.length,
+    stats: statRows.length,
     "gaming-tech": news.filter((article) => article.category === "gaming-tech").length,
   };
 

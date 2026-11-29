@@ -33,12 +33,28 @@ export const hubs: HubSeed[] = [
     unit: "circuits",
   },
   {
+    id: "tournaments",
+    href: "/tournaments",
+    name: "Tournaments",
+    description:
+      "Active and upcoming circuits with bracket snapshots, schedules and post-match results.",
+    unit: "circuits",
+  },
+  {
     id: "transfers",
     href: "/transfers",
     name: "Transfers",
     description:
       "Confirmed signings, reported agreements and rumours, labelled for what they are.",
     unit: "moves",
+  },
+  {
+    id: "stats",
+    href: "/stats",
+    name: "Stats",
+    description:
+      "Comparative team and player tables across every title we cover, on one rating scale.",
+    unit: "rows",
   },
   {
     id: "cosplay",

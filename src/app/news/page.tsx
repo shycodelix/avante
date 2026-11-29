@@ -4,11 +4,13 @@ import Link from "next/link";
 import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 
 import { ArticleCard } from "@/components/article-card";
+import { BreakingRail } from "@/components/breaking-rail";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
 import {
   getArticleCategories,
   getArticles,
+  getBreakingArticles,
   getTitles,
 } from "@/lib/content";
 import type { ArticleCategory, TitleId } from "@/lib/types";
@@ -56,9 +58,10 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   const sort = params.sort === "trending" ? "trending" : "newest";
   const q = params.q ?? "";
 
-  const [articles, titles] = await Promise.all([
+  const [articles, titles, breaking] = await Promise.all([
     getArticles({ category, titleId, sort, q }),
     Promise.resolve(getTitles()),
+    getBreakingArticles(5),
   ]);
 
   const [lead, ...rest] = articles;
@@ -137,10 +140,22 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
           <>
             {lead && <ArticleCard article={lead} variant="lead" />}
 
-            <div className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {rest.map((article) => (
-                <ArticleCard key={article.id} article={article} />
-              ))}
+            <div className="mt-14 grid gap-x-10 gap-y-12 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-bone/15 pb-3 lg:hidden">
+                  <h2 className="font-display text-lg tracking-[-0.02em]">The feed</h2>
+                  <span className="text-[10px] text-bone/35">{rest.length} more</span>
+                </div>
+                <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
+                  {rest.map((article) => (
+                    <ArticleCard key={article.id} article={article} />
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-4">
+                <BreakingRail articles={breaking} label="Breaking & latest" />
+              </div>
             </div>
 
             <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-bone/10 pt-5 text-[11px] text-bone/35">
