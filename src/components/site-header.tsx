@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -75,13 +76,19 @@ export function SiteHeader({
         <div className="wrap flex h-16 items-center justify-between gap-4 md:h-[72px]">
           <Link
             href="/"
-            className="group flex shrink-0 items-baseline gap-2"
+            className="group flex shrink-0 items-center"
             aria-label="Avante Esports — home"
           >
-            <span className="font-display text-[1.4rem] font-extrabold leading-none tracking-[-0.055em] md:text-2xl">
-              AVANTE
+            <span className="relative block h-11 w-[5.5rem] overflow-hidden" aria-hidden>
+              <Image
+                src="/brand/avante-logo-white.svg"
+                alt=""
+                width={1920}
+                height={1080}
+                priority
+                className="absolute left-1/2 top-1/2 h-auto w-[132px] max-w-none -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 group-hover:scale-[1.03]"
+              />
             </span>
-            <span className="mb-[3px] block h-2 w-2 bg-cobalt transition-transform duration-300 group-hover:translate-x-0.5" />
           </Link>
 
           <nav aria-label="Primary" className="hidden items-center lg:flex">

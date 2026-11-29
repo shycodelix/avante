@@ -64,7 +64,7 @@ export default async function AboutPage() {
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <a
             href={`mailto:${brand.email}?subject=Work%20with%20Avante`}
-            className="group inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-white"
+            className="group inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-ink"
           >
             Work with Avante
             <span className="transition-transform duration-300 group-hover:translate-x-1">

@@ -37,6 +37,9 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 function ProjectTile({ project }: { project: StudioProject }) {
+  const imageFit =
+    project.imageFit === "contain" ? "object-contain" : "object-cover";
+
   return (
     <article className="group">
       <div className="relative aspect-[4/3] overflow-hidden border border-bone/10 bg-ink-3">
@@ -45,7 +48,7 @@ function ProjectTile({ project }: { project: StudioProject }) {
           alt={project.imageAlt}
           fill
           sizes="(min-width: 1024px) 34vw, (min-width: 640px) 47vw, 100vw"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          className={`${imageFit} transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
         />
         <span className="absolute left-0 top-0 h-1 w-12 bg-cobalt" aria-hidden />
       </div>
@@ -121,8 +124,8 @@ export default async function HomePage() {
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="relative isolate overflow-hidden border-b border-bone/10">
         <ParallaxMedia
-          src="/images/arena.jpg"
-          alt="Arena crowd and stage lighting before a League of Legends final"
+          src="/images/avante-brand-background.png"
+          alt=""
           className="absolute inset-0 -z-10"
           imageClassName="object-[50%_38%] opacity-75"
           priority
@@ -158,7 +161,7 @@ export default async function HomePage() {
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Link
                     href="/news"
-                    className="group inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-white"
+                    className="group inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-ink"
                   >
                     Read the newsroom
                     <span className="transition-transform duration-300 group-hover:translate-x-1">

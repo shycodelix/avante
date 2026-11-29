@@ -11,9 +11,9 @@
   --color-bone-2: #d6d0c1;
   --color-bone-3: #9c978b;
 
-  /* One structural accent (broadcast cobalt) and one status colour (live red). */
-  --color-cobalt: #2f4bff;
-  --color-cobalt-2: #1b2fa8;
+  /* One structural accent (brand gold) and one status colour (live red). */
+  --color-cobalt: #cbb776;
+  --color-cobalt-2: #95783d;
   --color-live: #ff3d2e;
 
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system,
@@ -39,11 +39,11 @@
 
   ::selection {
     background-color: var(--color-cobalt);
-    color: #fff;
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-cobalt);
+    outline: 2px solid var(--color-cobalt-2);
     outline-offset: 3px;
     border-radius: 2px;
   }

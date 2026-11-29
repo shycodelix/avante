@@ -31,7 +31,7 @@ export default function OpengraphImage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ display: "flex", width: 18, height: 18, background: "#2f4bff" }} />
+            <div style={{ display: "flex", width: 18, height: 18, background: "#cbb776" }} />
             <div style={{ display: "flex" }}>Esports media house · creative studio</div>
           </div>
           <div style={{ display: "flex" }}>Cebu · Philippines</div>
@@ -78,7 +78,7 @@ export default function OpengraphImage() {
           <div style={{ display: "flex" }}>
             Media · Esports · Partnerships · Experiences
           </div>
-          <div style={{ display: "flex", color: "#2f4bff", letterSpacing: 1 }}>
+          <div style={{ display: "flex", color: "#cbb776", letterSpacing: 1 }}>
             @avanteesports.gg
           </div>
         </div>

@@ -242,6 +242,7 @@ export interface StudioProject {
   metrics: { label: string; value: string }[];
   image: string;
   imageAlt: string;
+  imageFit?: "cover" | "contain";
   /** Layout ratio for the editorial rail. */
   ratio: "wide" | "tall";
 }

@@ -163,7 +163,7 @@ export default async function CosplayPage() {
           </div>
           <Link
             href="/events"
-            className="inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-white"
+            className="inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-ink"
           >
             See the calendar <span aria-hidden>→</span>
           </Link>

@@ -12,7 +12,7 @@ export const titles: GameTitle[] = [
 
 export const teams: Team[] = [
   // League of Legends — APAC
-  { id: "avante-lol", name: "Avante", short: "AVT", titleId: "league-of-legends", region: "APAC", accent: "#2f4bff" },
+  { id: "avante-lol", name: "Avante", short: "AVT", titleId: "league-of-legends", region: "APAC", accent: "#cbb776" },
   { id: "g2-lol", name: "Cebu Kings", short: "CK", titleId: "league-of-legends", region: "APAC", accent: "#e4553d" },
   { id: "fnc-lol", name: "Davao Forge", short: "DVO", titleId: "league-of-legends", region: "APAC", accent: "#f07a1a" },
   { id: "kc-lol", name: "Manila Vipers", short: "MNL", titleId: "league-of-legends", region: "APAC", accent: "#2a6df4" },
@@ -30,7 +30,7 @@ export const teams: Team[] = [
   { id: "blg-lol", name: "Bilibili Gaming", short: "BLG", titleId: "league-of-legends", region: "China", accent: "#4f7ce0" },
   { id: "loud-lol", name: "LOUD", short: "LLL", titleId: "league-of-legends", region: "Americas", accent: "#5ecf5e" },
   // VALORANT
-  { id: "avante-val", name: "Avante", short: "AVT", titleId: "valorant", region: "APAC", accent: "#2f4bff" },
+  { id: "avante-val", name: "Avante", short: "AVT", titleId: "valorant", region: "APAC", accent: "#cbb776" },
   { id: "fnc-val", name: "Davao Forge", short: "DVO", titleId: "valorant", region: "APAC", accent: "#f07a1a" },
   { id: "th-val", name: "Bacolod Storm", short: "BCD", titleId: "valorant", region: "APAC", accent: "#8b8f96" },
   { id: "kc-val", name: "Manila Vipers", short: "MNL", titleId: "valorant", region: "APAC", accent: "#2a6df4" },
@@ -39,7 +39,7 @@ export const teams: Team[] = [
   { id: "loud-val", name: "LOUD", short: "LLL", titleId: "valorant", region: "Americas", accent: "#5ecf5e" },
   { id: "tl-val", name: "Cebu Current", short: "CUR", titleId: "valorant", region: "Americas", accent: "#5ab6e8" },
   // Counter-Strike 2
-  { id: "avante-cs", name: "Avante", short: "AVT", titleId: "cs2", region: "APAC", accent: "#2f4bff" },
+  { id: "avante-cs", name: "Avante", short: "AVT", titleId: "cs2", region: "APAC", accent: "#cbb776" },
   { id: "navi-cs", name: "Pasig Sabers", short: "PSG", titleId: "cs2", region: "APAC", accent: "#f2d23c" },
   { id: "mouz-cs", name: "Makati Mavericks", short: "MKT", titleId: "cs2", region: "APAC", accent: "#e03c3c" },
   { id: "spirit-cs", name: "Leyte Vanguard", short: "LEY", titleId: "cs2", region: "APAC", accent: "#cfd3d8" },
@@ -48,7 +48,7 @@ export const teams: Team[] = [
   { id: "vit-cs", name: "Iloilo Tide", short: "ILO", titleId: "cs2", region: "APAC", accent: "#f2d23c" },
   { id: "g2-cs", name: "Cebu Kings", short: "CK", titleId: "cs2", region: "APAC", accent: "#e4553d" },
   // Rocket League
-  { id: "avante-rl", name: "Avante", short: "AVT", titleId: "rocket-league", region: "APAC", accent: "#2f4bff" },
+  { id: "avante-rl", name: "Avante", short: "AVT", titleId: "rocket-league", region: "APAC", accent: "#cbb776" },
   { id: "kc-rl", name: "Manila Vipers", short: "MNL", titleId: "rocket-league", region: "APAC", accent: "#2a6df4" },
   { id: "vit-rl", name: "Iloilo Tide", short: "ILO", titleId: "rocket-league", region: "APAC", accent: "#f2d23c" },
   { id: "g2-rl", name: "Cebu Kings", short: "CK", titleId: "rocket-league", region: "APAC", accent: "#e4553d" },
@@ -59,9 +59,9 @@ export const teams: Team[] = [
   { id: "liquid-dota", name: "Cebu Current", short: "CUR", titleId: "dota-2", region: "APAC", accent: "#5ab6e8" },
   { id: "falcons-dota", name: "Samar Falcons", short: "SMR", titleId: "dota-2", region: "APAC", accent: "#37c98a" },
   { id: "tundra-dota", name: "Bohol Tundra", short: "BOH", titleId: "dota-2", region: "APAC", accent: "#b9c0c6" },
-  { id: "avante-dota", name: "Avante", short: "AVT", titleId: "dota-2", region: "APAC", accent: "#2f4bff" },
+  { id: "avante-dota", name: "Avante", short: "AVT", titleId: "dota-2", region: "APAC", accent: "#cbb776" },
   // Mobile Legends: Bang Bang — the mobile side of the scene
-  { id: "avante-ml", name: "Avante", short: "AVT", titleId: "mobile-legends", region: "APAC", accent: "#2f4bff" },
+  { id: "avante-ml", name: "Avante", short: "AVT", titleId: "mobile-legends", region: "APAC", accent: "#cbb776" },
   { id: "mnl-ml", name: "Manila Vipers", short: "MNL", titleId: "mobile-legends", region: "APAC", accent: "#2a6df4" },
   { id: "ck-ml", name: "Cebu Kings", short: "CK", titleId: "mobile-legends", region: "APAC", accent: "#e4553d" },
   { id: "bcd-ml", name: "Bacolod Storm", short: "BCD", titleId: "mobile-legends", region: "APAC", accent: "#8b8f96" },
