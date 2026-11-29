@@ -1,16 +1,11 @@
-import type { TitleId, Tournament } from "@/lib/types";
+import type { Tournament } from "@/lib/types";
 import { esportsConfig } from "../config";
+import { PANDASCORE_GAME_FILTER } from "../games";
 import { ProviderError, fetchJson } from "../http";
 import { asArray, mapPandaScoreTournament } from "../normalize";
 import { emptyHealth, type ProviderResult } from "../types";
 
-const TITLE_SLUGS: { slug: string; titleId: TitleId }[] = [
-  { slug: "lol", titleId: "league-of-legends" },
-  { slug: "valorant", titleId: "valorant" },
-  { slug: "csgo", titleId: "cs2" },
-  { slug: "dota2", titleId: "dota-2" },
-  { slug: "rl", titleId: "rocket-league" },
-];
+const WINDOWS = ["running", "upcoming", "past"] as const;
 
 export async function fetchPandaScoreTournaments(): Promise<ProviderResult<Tournament>> {
   const started = Date.now();
@@ -24,13 +19,15 @@ export async function fetchPandaScoreTournaments(): Promise<ProviderResult<Tourn
   }
 
   const settled = await Promise.allSettled(
-    TITLE_SLUGS.map(async ({ slug, titleId }) => {
-      const url = `${esportsConfig.pandascore.baseUrl}/${slug}/tournaments/upcoming?per_page=20`;
-      const payload = await fetchJson(url, {
+    WINDOWS.map(async (window) => {
+      const url = new URL(`${esportsConfig.pandascore.baseUrl}/tournaments/${window}`);
+      url.searchParams.set("filter[videogame]", PANDASCORE_GAME_FILTER);
+      url.searchParams.set("per_page", "100");
+      const payload = await fetchJson(url.toString(), {
         headers: { Authorization: `Bearer ${token}` },
       });
       return asArray(payload)
-        .map((raw) => mapPandaScoreTournament(raw, titleId))
+        .map((raw) => mapPandaScoreTournament(raw))
         .filter((tournament): tournament is Tournament => tournament !== null);
     }),
   );
@@ -47,7 +44,9 @@ export async function fetchPandaScoreTournaments(): Promise<ProviderResult<Tourn
     failures += 1;
     if (!firstFailure) {
       firstFailure =
-        result.reason instanceof ProviderError ? result.reason.message : "request failed";
+        result.reason instanceof ProviderError
+          ? result.reason.message
+          : "request failed";
     }
   }
 
@@ -60,7 +59,7 @@ export async function fetchPandaScoreTournaments(): Promise<ProviderResult<Tourn
       note:
         failures === 0
           ? undefined
-          : `${failures}/${settled.length} tournament feeds failed (${firstFailure})`,
+          : `${failures}/${settled.length} tournament windows failed (${firstFailure})`,
       items: items.length,
       latencyMs: Date.now() - started,
     },

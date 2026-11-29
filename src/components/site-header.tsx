@@ -14,11 +14,9 @@ import { SocialLinks } from "@/components/social-links";
 /** Primary routes, in the order a reader actually uses them. */
 const NAV = [
   { href: "/news", label: "News" },
-  { href: "/matches", label: "Matches" },
-  { href: "/tournaments", label: "Tournaments" },
+  { href: "/matches", label: "Matches & Tournaments" },
   { href: "/transfers", label: "Transfers" },
   { href: "/stats", label: "Stats" },
-  { href: "/about", label: "About" },
 ];
 
 const MENU_LINKS = [
@@ -36,6 +34,7 @@ const MENU_LINKS = [
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
+  if (href === "/matches" && pathname === "/tournaments") return true;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -129,9 +128,6 @@ export function SiteHeader({
               )}
             >
               <span className="relative flex h-1.5 w-1.5">
-                {liveCount > 0 && (
-                  <span className="absolute inset-0 animate-ping rounded-full bg-live opacity-75" />
-                )}
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",

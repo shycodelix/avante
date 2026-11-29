@@ -1,6 +1,6 @@
-import type { Tournament } from "@/lib/types";
+import type { BracketMatch, TeamRecord, Tournament } from "@/lib/types";
 
-import { cached } from "./cache";
+import { cached, refreshCached } from "./cache";
 import { esportsConfig } from "./config";
 import { fetchLiquipediaTournaments } from "./providers/liquipedia";
 import { fetchOpenDotaMatches } from "./providers/opendota";
@@ -16,7 +16,7 @@ import type { BoardMatch, LiveBoard, ProviderHealth } from "./types";
  */
 
 /** A board is a summary, not an archive: cap each rail. */
-const LIMITS = { live: 8, upcoming: 12, results: 12 } as const;
+const LIMITS = { live: 8, upcoming: 12, results: 100 } as const;
 
 function byStartAsc(a: { startsAt: string }, b: { startsAt: string }): number {
   return Date.parse(a.startsAt) - Date.parse(b.startsAt);
@@ -33,6 +33,91 @@ function dedupe(matches: BoardMatch[]): BoardMatch[] {
     if (!seen.has(match.id)) seen.set(match.id, match);
   }
   return Array.from(seen.values());
+}
+
+function buildTeamRecords(matches: BoardMatch[]): TeamRecord[] {
+  const records = new Map<string, TeamRecord>();
+  for (const match of matches) {
+    if (
+      match.status !== "completed" ||
+      match.home.score === null ||
+      match.away.score === null ||
+      match.home.score === match.away.score
+    ) continue;
+
+    for (const [side, opponent] of [[match.home, match.away], [match.away, match.home]]) {
+      const key = `${match.titleId}:${side.teamId}`;
+      const record = records.get(key) ?? {
+        titleId: match.titleId,
+        teamId: side.teamId,
+        name: side.name ?? side.short ?? side.teamId,
+        logoUrl: side.logoUrl,
+        wins: 0,
+        losses: 0,
+        played: 0,
+      };
+      record.played += 1;
+      if ((side.score ?? 0) > (opponent.score ?? 0)) record.wins += 1;
+      else record.losses += 1;
+      records.set(key, record);
+    }
+  }
+
+  return Array.from(records.values()).sort(
+    (a, b) =>
+      a.titleId.localeCompare(b.titleId) ||
+      b.played - a.played ||
+      b.wins / b.played - a.wins / a.played,
+  );
+}
+
+function addMatchSchedules(tournaments: Tournament[], matches: BoardMatch[]): Tournament[] {
+  const byTournament = new Map<string, BoardMatch[]>();
+  for (const match of matches) {
+    if (!match.tournamentId) continue;
+    const list = byTournament.get(match.tournamentId) ?? [];
+    list.push(match);
+    byTournament.set(match.tournamentId, list);
+  }
+
+  return tournaments.map((tournament) => {
+    if (tournament.rounds.length > 0) return tournament;
+    const scheduled = byTournament.get(tournament.id);
+    if (!scheduled?.length) return tournament;
+
+    const rounds = new Map<string, BracketMatch[]>();
+    for (const match of scheduled.sort(byStartAsc)) {
+      const name = match.stage || "Provider fixtures";
+      const rows = rounds.get(name) ?? [];
+      rows.push({
+        id: match.id,
+        label: "Series",
+        home: match.home.teamId,
+        away: match.away.teamId,
+        homeName: match.home.name,
+        awayName: match.away.name,
+        homeShort: match.home.short,
+        awayShort: match.away.short,
+        homeLogoUrl: match.home.logoUrl,
+        awayLogoUrl: match.away.logoUrl,
+        homeScore: match.home.score,
+        awayScore: match.away.score,
+        status: match.status,
+        startsAt: match.startsAt,
+        bestOf: match.bestOf,
+        note: match.note,
+      });
+      rounds.set(name, rows);
+    }
+
+    return {
+      ...tournament,
+      rounds: Array.from(rounds, ([name, roundMatches]) => ({
+        name,
+        matches: roundMatches,
+      })),
+    };
+  });
 }
 
 function buildBoard(
@@ -56,7 +141,8 @@ function buildBoard(
       .filter((match) => match.status === "completed")
       .sort(byStartDesc)
       .slice(0, LIMITS.results),
-    tournaments,
+    tournaments: addMatchSchedules(tournaments, unique),
+    teamRecords: buildTeamRecords(unique),
     health,
     degraded: unique.length === 0 && tournaments.length === 0,
   };
@@ -74,19 +160,20 @@ function combineHealth(a: ProviderHealth, b: ProviderHealth): ProviderHealth {
   };
 }
 
-async function loadBoard(): Promise<LiveBoard> {
+async function loadBoard(forceRefresh = false): Promise<LiveBoard> {
   if (!esportsConfig.live) return buildBoard([], [], []);
 
+  const read = forceRefresh ? refreshCached : cached;
   const [panda, dota, vlr, liquipedia, pandaTournaments] = await Promise.all([
-    cached("provider:pandascore:matches", esportsConfig.ttl.live, fetchPandaScoreMatches),
-    cached("provider:opendota:matches", esportsConfig.ttl.live, fetchOpenDotaMatches),
-    cached("provider:vlr:matches", esportsConfig.ttl.live, fetchVlrMatches),
-    cached(
+    read("provider:pandascore:matches", esportsConfig.ttl.live, fetchPandaScoreMatches),
+    read("provider:opendota:matches", esportsConfig.ttl.live, fetchOpenDotaMatches),
+    read("provider:vlr:matches", esportsConfig.ttl.live, fetchVlrMatches),
+    read(
       "provider:liquipedia:tournaments",
       esportsConfig.ttl.tournaments,
       fetchLiquipediaTournaments,
     ),
-    cached(
+    read(
       "provider:pandascore:tournaments",
       esportsConfig.ttl.tournaments,
       fetchPandaScoreTournaments,
@@ -136,4 +223,10 @@ export async function getTournaments(): Promise<Tournament[]> {
 /** Per-provider status, for the freshness stamp and the health route. */
 export async function getProviderHealth(): Promise<ProviderHealth[]> {
   return (await getLiveBoard()).health;
+}
+
+
+/** Force a fresh provider read for an authenticated scheduler; concurrent calls coalesce. */
+export async function refreshLiveBoard(): Promise<LiveBoard> {
+  return refreshCached("board:live", esportsConfig.ttl.live, () => loadBoard(true));
 }

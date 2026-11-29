@@ -6,7 +6,7 @@
  */
 
 const DEFAULT_USER_AGENT =
-  "AvanteEsportsSite/1.0 (+https://avante-inky-ten.vercel.app; studio@avante.gg)";
+  "AvanteEsportsSite/1.0 (+https://avanteesports.gg; studio@avante.gg)";
 
 export const esportsConfig = {
   /**
@@ -39,11 +39,8 @@ export const esportsConfig = {
   },
 
   vlr: {
-    /**
-     * The community mirror of vlr.gg's match list. Swap it for a self-hosted
-     * mirror in production; the normaliser only needs the same field names.
-     */
-    baseUrl: process.env.VLR_API_URL?.trim() || "https://vlrggapi.vercel.app",
+    /** The shared mirror has returned 402; use an explicitly configured mirror. */
+    baseUrl: process.env.VLR_API_URL?.trim() || undefined,
   },
 
   /** Liquipedia's terms require a descriptive UA; keep the contact address. */

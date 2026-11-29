@@ -4,12 +4,10 @@ import { mapVlrMatch, vlrSegments } from "../normalize";
 import { emptyHealth, type BoardMatch, type ProviderResult } from "../types";
 
 /**
- * VLR — VALORANT match list via the community mirror.
+ * VLR — optional VALORANT match list via an explicitly configured mirror.
  *
- * vlr.gg itself has no public JSON API, so this reads the widely-used mirror
- * that reshapes its match list. Point `VLR_API_URL` at your own mirror in
- * production: the normaliser only needs `team1`, `team2`, `match_event`,
- * `unix_timestamp` and the optional `score1`/`score2` pair.
+ * The shared mirror has returned HTTP 402, so it is not called by default. Set
+ * `VLR_API_URL` only to a mirror you are authorized to use.
  */
 
 const WINDOWS = [
@@ -19,9 +17,16 @@ const WINDOWS = [
 
 export async function fetchVlrMatches(): Promise<ProviderResult<BoardMatch>> {
   const started = Date.now();
+  const baseUrl = esportsConfig.vlr.baseUrl;
+  if (!baseUrl) {
+    return {
+      items: [],
+      health: emptyHealth("vlr", false, "VLR_API_URL is not set; the shared mirror is unavailable"),
+    };
+  }
 
   const requests = WINDOWS.map(async ({ query, status }) => {
-    const url = `${esportsConfig.vlr.baseUrl}/match?q=${query}`;
+    const url = `${baseUrl}/match?q=${query}`;
     const payload = await fetchJson(url);
     return vlrSegments(payload)
       .map((raw) => mapVlrMatch(raw, status))

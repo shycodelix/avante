@@ -15,16 +15,22 @@ import type { BracketMatch, Tournament } from "@/lib/types";
 
 function Slot({
   teamId,
+  name,
+  short,
+  logoUrl,
   score,
   winner,
   scheduled,
 }: {
   teamId: string;
+  name?: string;
+  short?: string;
+  logoUrl?: string;
   score: number | null;
   winner: boolean;
   scheduled: boolean;
 }) {
-  const team = getTeamOrFallback(teamId);
+  const team = getTeamOrFallback(teamId, name, short, logoUrl);
 
   return (
     <span className="flex items-center justify-between gap-2">
@@ -95,12 +101,18 @@ function BracketRow({ match }: { match: BracketMatch }) {
       <div className="space-y-1.5">
         <Slot
           teamId={match.home}
+          name={match.homeName}
+          short={match.homeShort}
+          logoUrl={match.homeLogoUrl}
           score={match.homeScore}
           winner={homeWinner}
           scheduled={scheduled}
         />
         <Slot
           teamId={match.away}
+          name={match.awayName}
+          short={match.awayShort}
+          logoUrl={match.awayLogoUrl}
           score={match.awayScore}
           winner={awayWinner}
           scheduled={scheduled}
@@ -120,7 +132,7 @@ export function BracketSnapshot({ tournament }: { tournament: Tournament }) {
   if (tournament.rounds.length === 0) {
     return (
       <p className="text-[11px] text-bone/35">
-        No bracket details were returned by the connected provider.
+        No stage matches were returned for this tournament.
       </p>
     );
   }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { allowedValue } from "@/lib/site";
-import { getOpenDotaStats, getTitles } from "@/lib/content";
+import { getLiveBoard, getOpenDotaStats, getTitles } from "@/lib/content";
 
 /** `GET /api/stats?title=dota-2` */
 export const revalidate = 600;
@@ -12,11 +12,21 @@ export async function GET(request: Request) {
     searchParams.get("title") ?? undefined,
     getTitles().map((entry) => entry.id),
   );
-  const openDota =
-    title === undefined || title === "dota-2" ? await getOpenDotaStats() : null;
+  const [openDota, board] = await Promise.all([
+    title === undefined || title === "dota-2" ? getOpenDotaStats() : Promise.resolve(null),
+    getLiveBoard(),
+  ]);
+  const teamRecords = board.teamRecords.filter(
+    (record) => !title || record.titleId === title,
+  );
 
   return NextResponse.json(
-    { teams: [], players: [], openDota },
+    {
+      teams: openDota?.teams ?? [],
+      players: openDota?.players ?? [],
+      teamRecords,
+      openDota,
+    },
     {
       headers: {
         "Cache-Control": "public, s-maxage=600, stale-while-revalidate=3600",

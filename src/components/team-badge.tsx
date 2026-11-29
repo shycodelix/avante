@@ -1,10 +1,16 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+
 import { cn } from "@/lib/cn";
+import { resolveTeamLogoUrl } from "@/lib/team-logos";
 import type { Team } from "@/lib/types";
 
 const SIZES = {
-  sm: "h-6 w-6 text-[9px]",
-  md: "h-8 w-8 text-[10px]",
-  lg: "h-10 w-10 text-[11px]",
+  sm: "h-6 w-6",
+  md: "h-8 w-8",
+  lg: "h-10 w-10",
 } as const;
 
 export function TeamBadge({
@@ -16,21 +22,27 @@ export function TeamBadge({
   size?: keyof typeof SIZES;
   className?: string;
 }) {
+  const [failedSource, setFailedSource] = useState<string>();
+  const src = resolveTeamLogoUrl(team, failedSource);
+
   return (
     <span
       aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center justify-center border font-display font-bold tracking-tight",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden border border-bone/10 bg-ink-3",
         SIZES[size],
         className,
       )}
-      style={{
-        color: team.accent,
-        borderColor: `color-mix(in srgb, ${team.accent} 45%, transparent)`,
-        backgroundColor: `color-mix(in srgb, ${team.accent} 12%, transparent)`,
-      }}
     >
-      {team.short.slice(0, 3)}
+      <Image
+        src={src}
+        alt=""
+        width={1080}
+        height={1080}
+        unoptimized={src.startsWith("https://")}
+        onError={() => setFailedSource(src)}
+        className="h-full w-full bg-transparent object-contain p-1"
+      />
     </span>
   );
 }

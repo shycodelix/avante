@@ -114,3 +114,14 @@ export function cacheSnapshot(): {
     expiresInMs: Math.max(0, entry.staleUntil - now),
   }));
 }
+
+
+/** Refresh now while preserving the same in-flight deduplication and cache write. */
+export async function refreshCached<T>(
+  key: string,
+  ttlMs: number,
+  load: () => Promise<T>,
+  staleMs: number = ttlMs * 4,
+): Promise<T> {
+  return refresh(key, ttlMs, staleMs, load);
+}

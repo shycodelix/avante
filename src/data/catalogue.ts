@@ -8,6 +8,15 @@ export const titles: GameTitle[] = [
   { id: "dota-2", name: "Dota 2", short: "DOTA", genre: "MOBA" },
   { id: "mobile-legends", name: "Mobile Legends: Bang Bang", short: "MLBB", genre: "MOBA" },
   { id: "tekken-8", name: "Tekken 8", short: "T8", genre: "Fighting" },
+  { id: "overwatch-2", name: "Overwatch 2", short: "OW", genre: "Tactical FPS" },
+  { id: "pubg", name: "PUBG", short: "PUBG", genre: "Battle Royale" },
+  { id: "call-of-duty", name: "Call of Duty", short: "COD", genre: "Tactical FPS" },
+  { id: "rainbow-six-siege", name: "Rainbow Six Siege", short: "R6", genre: "Tactical FPS" },
+  { id: "fifa", name: "EA SPORTS FC", short: "FC", genre: "Sports" },
+  { id: "king-of-glory", name: "Honor of Kings", short: "HOK", genre: "MOBA" },
+  { id: "wild-rift", name: "League of Legends: Wild Rift", short: "WR", genre: "MOBA" },
+  { id: "starcraft-2", name: "StarCraft II", short: "SC2", genre: "RTS" },
+  { id: "starcraft-brood-war", name: "StarCraft: Brood War", short: "BW", genre: "RTS" },
 ];
 
 export const teams: Team[] = [

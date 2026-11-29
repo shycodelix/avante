@@ -6,7 +6,8 @@ import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 import { FilterBar } from "@/components/filter-bar";
 import { OpenDotaStatsPanel } from "@/components/opendota-stats";
 import { PageHeader } from "@/components/page-header";
-import { getOpenDotaStats, getTitles } from "@/lib/content";
+import { RecentTeamForm } from "@/components/recent-team-form";
+import { getLiveBoard, getOpenDotaStats, getTitles } from "@/lib/content";
 import type { TitleId } from "@/lib/types";
 
 export async function generateMetadata({
@@ -22,7 +23,7 @@ export async function generateMetadata({
   return {
     title: "Team & player stats",
     description:
-      "Dota 2 team rankings and pro-player aggregates from OpenDota. Other titles are shown only when a connected provider supplies statistics.",
+      "Provider-derived recent team records across covered esports titles, with OpenDota team rankings and player aggregates for Dota 2.",
     alternates: { canonical },
     openGraph: openGraphBase(canonical),
   };
@@ -40,10 +41,14 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
   const q = params.q ?? "";
   const includesDota = titleId === "all" || titleId === "dota-2";
 
-  const [titles, openDota] = await Promise.all([
+  const [titles, openDota, board] = await Promise.all([
     Promise.resolve(getTitles()),
     includesDota ? getOpenDotaStats() : Promise.resolve(null),
+    getLiveBoard(),
   ]);
+  const teamRecords = board.teamRecords.filter(
+    (record) => titleId === "all" || record.titleId === titleId,
+  );
 
   const needle = q.trim().toLowerCase();
   const teams = openDota?.teams.filter((team) =>
@@ -54,8 +59,18 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
       .toLowerCase()
       .includes(needle),
   ) ?? [];
+  const filteredRecords = teamRecords.filter((record) =>
+    record.name.toLowerCase().includes(needle),
+  );
   const data = openDota ? { ...openDota, teams, players } : null;
-  const titleCount = teams.length > 0 || players.length > 0 ? 1 : 0;
+  const titleCount = new Set([
+    ...filteredRecords.map((record) => record.titleId),
+    ...(teams.length > 0 || players.length > 0 ? ["dota-2"] : []),
+  ]).size;
+  const teamCount = new Set([
+    ...filteredRecords.map((record) => `${record.titleId}:${record.teamId}`),
+    ...teams.map((team) => `dota-2:opendota-${team.id}`),
+  ]).size;
 
   return (
     <>
@@ -68,9 +83,9 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
             actually report.
           </>
         }
-        description="OpenDota currently supplies Dota 2 team rankings and pro-player aggregates. No cross-title stats are invented or filled with editorial fixtures."
+        description="Recent win-loss records come from scored provider results. OpenDota adds Dota 2 team ratings and player aggregates; no cross-game performance metric is inferred."
         meta={[
-          { label: "Teams", value: String(teams.length) },
+          { label: "Teams", value: String(teamCount) },
           { label: "Players", value: String(players.length) },
           { label: "Titles", value: String(titleCount) },
         ]}
@@ -90,18 +105,17 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
         ]}
         current={{ title: params.title, q: params.q }}
         searchPlaceholder="Search a team or player"
-        resultLabel={`${teams.length} teams · ${players.length} players in this view`}
+        resultLabel={`${filteredRecords.length} recent team records · ${players.length} players in this view`}
       />
 
       <div className="wrap py-12 md:py-16">
-        {data ? (
-          <OpenDotaStatsPanel data={data} />
-        ) : (
+        {filteredRecords.length > 0 && <RecentTeamForm records={filteredRecords} />}
+        {data && <OpenDotaStatsPanel data={data} />}
+        {!data && filteredRecords.length === 0 && (
           <div className="border border-bone/15 bg-ink-2 p-8">
-            <h2 className="display-lg">No stats feed for this title.</h2>
+            <h2 className="display-lg">No scored results for this title.</h2>
             <p className="mt-3 max-w-xl text-sm text-bone/55">
-              The connected stats source currently covers Dota 2 only. No rows are
-              shown for titles without a live provider.
+              Team records appear when a connected provider returns completed matches with scores.
             </p>
           </div>
         )}

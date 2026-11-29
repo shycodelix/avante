@@ -1,28 +1,10 @@
-import type { TitleId } from "@/lib/types";
 import { esportsConfig } from "../config";
+import { PANDASCORE_GAME_FILTER } from "../games";
 import { ProviderError, fetchJson } from "../http";
 import { asArray, mapPandaScoreMatch } from "../normalize";
 import { emptyHealth, type BoardMatch, type ProviderResult } from "../types";
 
-/**
- * PandaScore — the free fixtures plan.
- *
- * 1,000 requests/hour, no per-game charge for schedules, results and context.
- * That covers exactly what this site renders; per-map stats and true real-time
- * scores are paid tiers and are deliberately not depended on.
- *
- * One API slug per title, three windows each (running, upcoming, past). With
- * the shared five-minute cache this stays comfortably within the free quota.
- */
-
-const TITLE_SLUGS: { slug: string; titleId: TitleId }[] = [
-  { slug: "lol", titleId: "league-of-legends" },
-  { slug: "valorant", titleId: "valorant" },
-  { slug: "csgo", titleId: "cs2" },
-  { slug: "dota2", titleId: "dota-2" },
-  { slug: "rl", titleId: "rocket-league" },
-];
-
+/** Free fixtures only: three global calls cover every supported PandaScore game. */
 const WINDOWS = ["running", "upcoming", "past"] as const;
 
 export async function fetchPandaScoreMatches(): Promise<ProviderResult<BoardMatch>> {
@@ -36,19 +18,19 @@ export async function fetchPandaScoreMatches(): Promise<ProviderResult<BoardMatc
     };
   }
 
-  const requests = TITLE_SLUGS.flatMap(({ slug, titleId }) =>
+  const settled = await Promise.allSettled(
     WINDOWS.map(async (window) => {
-      const url = `${esportsConfig.pandascore.baseUrl}/${slug}/matches/${window}?per_page=20`;
-      const payload = await fetchJson(url, {
+      const url = new URL(`${esportsConfig.pandascore.baseUrl}/matches/${window}`);
+      url.searchParams.set("filter[videogame]", PANDASCORE_GAME_FILTER);
+      url.searchParams.set("per_page", "100");
+      const payload = await fetchJson(url.toString(), {
         headers: { Authorization: `Bearer ${token}` },
       });
       return asArray(payload)
-        .map((raw) => mapPandaScoreMatch(raw, titleId))
+        .map((raw) => mapPandaScoreMatch(raw))
         .filter((match): match is BoardMatch => match !== null);
     }),
   );
-
-  const settled = await Promise.allSettled(requests);
 
   const items: BoardMatch[] = [];
   let failures = 0;
@@ -77,7 +59,7 @@ export async function fetchPandaScoreMatches(): Promise<ProviderResult<BoardMatc
       note:
         failures === 0
           ? undefined
-          : `${failures}/${settled.length} windows failed (${firstFailure})`,
+          : `${failures}/${settled.length} match windows failed (${firstFailure})`,
       items: items.length,
       latencyMs: Date.now() - started,
     },

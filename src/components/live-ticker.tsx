@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
+import { TeamBadge } from "@/components/team-badge";
 import { teamById, titleById } from "@/data/catalogue";
 import { cn } from "@/lib/cn";
 import type { BoardMatch, LiveBoard } from "@/lib/esports/types";
 import { formatCountdown, formatTime } from "@/lib/format";
+import type { Team } from "@/lib/types";
 
 /**
  * The strip under the header: live scores on the left, countdowns on the right.
@@ -14,6 +17,21 @@ import { formatCountdown, formatTime } from "@/lib/format";
  * Filtered from the cached board using the URL's selected title. The strip is
  * deliberately fixed-height, and countdowns stay static to avoid layout shifts.
  */
+function tickerTeam(match: BoardMatch, side: "home" | "away"): Team {
+  const entry = match[side];
+  const known = teamById.get(entry.teamId);
+  if (known) return { ...known, logoUrl: entry.logoUrl ?? known.logoUrl };
+  return {
+    id: entry.teamId,
+    name: entry.name ?? entry.teamId,
+    short: entry.short ?? (entry.name ?? entry.teamId).slice(0, 3).toUpperCase(),
+    titleId: match.titleId,
+    region: "Global",
+    accent: "#6b7280",
+    logoUrl: entry.logoUrl,
+  };
+}
+
 function TickerItem({
   match,
   reference,
@@ -23,16 +41,10 @@ function TickerItem({
   reference: string;
   titleFilter: string | null;
 }) {
-  const home =
-    match.home.short ??
-    teamById.get(match.home.teamId)?.short ??
-    match.home.name?.slice(0, 3).toUpperCase() ??
-    match.home.teamId.slice(0, 3).toUpperCase();
-  const away =
-    match.away.short ??
-    teamById.get(match.away.teamId)?.short ??
-    match.away.name?.slice(0, 3).toUpperCase() ??
-    match.away.teamId.slice(0, 3).toUpperCase();
+  const homeTeam = tickerTeam(match, "home");
+  const awayTeam = tickerTeam(match, "away");
+  const home = homeTeam.short;
+  const away = awayTeam.short;
   const title = titleById.get(match.titleId);
   const isLive = match.status === "live";
   const href = titleFilter ? `/matches?title=${encodeURIComponent(titleFilter)}` : "/matches";
@@ -58,9 +70,8 @@ function TickerItem({
 
       {isLive ? (
         <span className="flex items-center gap-1.5">
-          <span className="font-display text-[11px] font-bold text-bone/85">
-            {home}
-          </span>
+          <TeamBadge team={homeTeam} size="sm" className="h-5 w-5" />
+          <span className="font-display text-[11px] font-bold text-bone/85">{home}</span>
           <span className="font-display text-[11px] text-bone tnum">
             {match.home.score ?? 0}
           </span>
@@ -68,20 +79,24 @@ function TickerItem({
           <span className="font-display text-[11px] text-bone tnum">
             {match.away.score ?? 0}
           </span>
-          <span className="font-display text-[11px] font-bold text-bone/85">
-            {away}
-          </span>
+          <span className="font-display text-[11px] font-bold text-bone/85">{away}</span>
+          <TeamBadge team={awayTeam} size="sm" className="h-5 w-5" />
         </span>
       ) : (
         <span className="flex items-center gap-1.5 text-[11px]">
+          <TeamBadge team={homeTeam} size="sm" className="h-5 w-5" />
           <span className="font-display font-bold text-bone/75">{home}</span>
           <span className="text-bone/25">v</span>
           <span className="font-display font-bold text-bone/75">{away}</span>
+          <TeamBadge team={awayTeam} size="sm" className="h-5 w-5" />
           <span className="text-[10px] text-bone/40 tnum">{formatTime(match.startsAt)}</span>
         </span>
       )}
 
       <span className="shrink-0 text-[9px] text-bone/25">{title?.short}</span>
+      <span className="max-w-28 truncate border border-bone/10 px-1.5 py-0.5 text-[9px] text-bone/45">
+        {match.tournament}
+      </span>
     </Link>
   );
 }
@@ -101,10 +116,39 @@ export function LiveTickerFallback() {
 }
 
 export function LiveTicker({ board }: { board: LiveBoard }) {
+  const [currentBoard, setCurrentBoard] = useState(board);
   const titleFilter = useSearchParams().get("title");
+
+  useEffect(() => {
+    let active = true;
+    const refresh = async () => {
+      try {
+        const response = await fetch("/api/ticker", { cache: "no-store" });
+        if (!response.ok) return;
+        const payload: unknown = await response.json();
+        if (typeof payload !== "object" || payload === null) return;
+        const data = payload as Partial<Pick<LiveBoard, "generatedAt" | "degraded" | "live" | "upcoming">>;
+        if (
+          !active ||
+          typeof data.generatedAt !== "string" ||
+          !Array.isArray(data.live) ||
+          !Array.isArray(data.upcoming)
+        ) return;
+        setCurrentBoard((current) => ({ ...current, ...data }));
+      } catch {
+        // Keep the last server-rendered ticker when the refresh route is unavailable.
+      }
+    };
+    const timer = window.setInterval(refresh, 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
   const matchesTitle = (match: BoardMatch) => !titleFilter || match.titleId === titleFilter;
-  const live = board.live.filter(matchesTitle);
-  const upcoming = board.upcoming.filter(matchesTitle);
+  const live = currentBoard.live.filter(matchesTitle);
+  const upcoming = currentBoard.upcoming.filter(matchesTitle);
   const entries = [...live, ...upcoming].slice(0, 10);
   const boardHref = titleFilter
     ? `/matches?title=${encodeURIComponent(titleFilter)}`
@@ -120,9 +164,6 @@ export function LiveTicker({ board }: { board: LiveBoard }) {
       <div className="wrap flex h-11 items-center gap-3">
         <span className="flex shrink-0 items-center gap-2 border-r border-bone/10 pr-3 text-[10px] text-bone/55">
           <span className="relative flex h-1.5 w-1.5">
-            {live.length > 0 && (
-              <span className="absolute inset-0 animate-ping rounded-full bg-live opacity-75" />
-            )}
             <span
               className={cn(
                 "h-1.5 w-1.5 rounded-full",
@@ -138,7 +179,7 @@ export function LiveTicker({ board }: { board: LiveBoard }) {
             <TickerItem
               key={`${match.source}-${match.id}`}
               match={match}
-              reference={board.generatedAt}
+              reference={currentBoard.generatedAt}
               titleFilter={titleFilter}
             />
           ))}

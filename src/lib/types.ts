@@ -12,9 +12,25 @@ export type TitleId =
   | "rocket-league"
   | "dota-2"
   | "mobile-legends"
-  | "tekken-8";
+  | "tekken-8"
+  | "overwatch-2"
+  | "pubg"
+  | "call-of-duty"
+  | "rainbow-six-siege"
+  | "fifa"
+  | "king-of-glory"
+  | "wild-rift"
+  | "starcraft-2"
+  | "starcraft-brood-war";
 
-export type Genre = "MOBA" | "Tactical FPS" | "Arena" | "Fighting";
+export type Genre =
+  | "MOBA"
+  | "Tactical FPS"
+  | "Arena"
+  | "Fighting"
+  | "Battle Royale"
+  | "Sports"
+  | "RTS";
 
 export interface GameTitle {
   id: TitleId;
@@ -31,8 +47,9 @@ export interface Team {
   short: string;
   titleId: TitleId;
   region: Region;
-  /** Two-letter monogram tint, used instead of copyrighted club crests. */
+  /** Monochrome brand tint used when no provider logo is available. */
   accent: string;
+  logoUrl?: string;
 }
 
 export interface Player {
@@ -54,7 +71,18 @@ export interface MatchSide {
   teamId: string;
   name?: string;
   short?: string;
+  logoUrl?: string;
   score: number | null;
+}
+
+export interface TeamRecord {
+  titleId: TitleId;
+  teamId: string;
+  name: string;
+  logoUrl?: string;
+  wins: number;
+  losses: number;
+  played: number;
 }
 
 export interface MatchMap {
@@ -67,6 +95,8 @@ export interface Match {
   id: string;
   titleId: TitleId;
   leagueId: string;
+  /** Provider tournament id when the source supplies one. */
+  tournamentId?: string;
   tournament: string;
   stage: string;
   status: MatchStatus;
@@ -279,6 +309,12 @@ export interface BracketMatch {
   /** Team ids; `getTeamOrFallback` renders an unknown bracket slot safely. */
   home: string;
   away: string;
+  homeName?: string;
+  awayName?: string;
+  homeShort?: string;
+  awayShort?: string;
+  homeLogoUrl?: string;
+  awayLogoUrl?: string;
   homeScore: number | null;
   awayScore: number | null;
   status: MatchStatus;

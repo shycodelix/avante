@@ -80,17 +80,19 @@ export function getTeamOrFallback(
   id: string,
   name?: string,
   short?: string,
+  logoUrl?: string,
 ): Team {
-  return (
-    teamById.get(id) ?? {
-      id,
-      name: name ?? id,
-      short: short ?? (name ?? id).slice(0, 3).toUpperCase(),
-      titleId: "league-of-legends",
-      region: "Global",
-      accent: "#6b7280",
-    }
-  );
+  const known = teamById.get(id);
+  if (known) return { ...known, logoUrl: logoUrl ?? known.logoUrl };
+  return {
+    id,
+    name: name ?? id,
+    short: short ?? (name ?? id).slice(0, 3).toUpperCase(),
+    titleId: "league-of-legends",
+    region: "Global",
+    accent: "#6b7280",
+    logoUrl,
+  };
 }
 
 export function getTalent(): Player[] {

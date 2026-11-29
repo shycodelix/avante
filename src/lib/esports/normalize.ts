@@ -1,4 +1,5 @@
 import type { MatchStatus, TitleId, Tournament } from "@/lib/types";
+import { pandaScoreTitleId } from "./games";
 import type { BoardMatch, ProviderId } from "./types";
 
 /**
@@ -28,6 +29,17 @@ export function asString(value: unknown): string | undefined {
   }
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   return undefined;
+}
+
+export function asHttpsImageUrl(value: unknown): string | undefined {
+  const raw = asString(value);
+  if (!raw) return undefined;
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function asNumber(value: unknown): number | undefined {
@@ -111,9 +123,16 @@ function withSource(
  * the scheduled start and the stream list. Per-map detail is a paid tier, so
  * `maps` is left undefined rather than faked.
  */
-export function mapPandaScoreMatch(raw: unknown, titleId: TitleId): BoardMatch | null {
+export function mapPandaScoreMatch(raw: unknown, fallbackTitleId?: TitleId): BoardMatch | null {
   const root = asRecord(raw);
   if (!root) return null;
+  const videogame = asRecord(root.videogame);
+  const titleId =
+    pandaScoreTitleId(videogame) ??
+    pandaScoreTitleId(root.videogame_id) ??
+    pandaScoreTitleId(root.videogame_slug) ??
+    fallbackTitleId;
+  if (!titleId) return null;
 
   const opponents = asArray(root.opponents);
   const homeRoot = asRecord(opponents[0]);
@@ -148,6 +167,7 @@ export function mapPandaScoreMatch(raw: unknown, titleId: TitleId): BoardMatch |
   const tournament = asRecord(root.tournament);
 
   const leagueName = asString(league?.name) ?? "PandaScore fixture";
+  const tournamentName = asString(tournament?.name) ?? leagueName;
   const stage =
     asString(serie?.full_name) ??
     asString(tournament?.name) ??
@@ -166,7 +186,10 @@ export function mapPandaScoreMatch(raw: unknown, titleId: TitleId): BoardMatch |
       id: `ps-${id}`,
       titleId,
       leagueId: slugId("ps-league", leagueName),
-      tournament: leagueName,
+      tournamentId: idString(tournament?.id)
+        ? `ps-${idString(tournament?.id)}`
+        : undefined,
+      tournament: tournamentName,
       stage,
       status: toStatus(root.status),
       startsAt,
@@ -175,12 +198,14 @@ export function mapPandaScoreMatch(raw: unknown, titleId: TitleId): BoardMatch |
         teamId: homeTeamId,
         name: homeName,
         short: asString(homeTeam?.acronym),
+        logoUrl: asHttpsImageUrl(homeTeam?.image_url ?? homeTeam?.logo_url),
         score: homeId ? scores.get(homeId) ?? null : null,
       },
       away: {
         teamId: awayTeamId,
         name: awayName,
         short: asString(awayTeam?.acronym),
+        logoUrl: asHttpsImageUrl(awayTeam?.image_url ?? awayTeam?.logo_url),
         score: awayId ? scores.get(awayId) ?? null : null,
       },
       stream,
@@ -234,8 +259,18 @@ export function mapOpenDotaMatch(raw: unknown): BoardMatch | null {
       status: finished ? "completed" : "live",
       startsAt,
       bestOf,
-      home: { teamId: slugId("od-team", radiant), name: radiant, score: radiantScore },
-      away: { teamId: slugId("od-team", dire), name: dire, score: direScore },
+      home: {
+        teamId: slugId("od-team", radiant),
+        name: radiant,
+        logoUrl: asHttpsImageUrl(root.radiant_logo),
+        score: radiantScore,
+      },
+      away: {
+        teamId: slugId("od-team", dire),
+        name: dire,
+        logoUrl: asHttpsImageUrl(root.dire_logo),
+        score: direScore,
+      },
       note: finished ? `Duration ${Math.round(duration / 60)} min` : "In progress",
     },
     "opendota",
@@ -302,8 +337,18 @@ export function mapVlrMatch(raw: unknown, fallbackStatus: MatchStatus): BoardMat
           : fallbackStatus,
       startsAt,
       bestOf: asBestOf(root.best_of),
-      home: { teamId: slugId("vlr-team", homeName), name: homeName, score: homeScore },
-      away: { teamId: slugId("vlr-team", awayName), name: awayName, score: awayScore },
+      home: {
+        teamId: slugId("vlr-team", homeName),
+        name: homeName,
+        logoUrl: asHttpsImageUrl(root.team1_logo ?? root.team_1_logo),
+        score: homeScore,
+      },
+      away: {
+        teamId: slugId("vlr-team", awayName),
+        name: awayName,
+        logoUrl: asHttpsImageUrl(root.team2_logo ?? root.team_2_logo),
+        score: awayScore,
+      },
       stream: page ? `https://www.vlr.gg${page.startsWith("/") ? page : `/${page}`}` : undefined,
     },
     "vlr",
@@ -314,10 +359,17 @@ export function mapVlrMatch(raw: unknown, fallbackStatus: MatchStatus): BoardMat
 
 export function mapPandaScoreTournament(
   raw: unknown,
-  titleId: TitleId,
+  fallbackTitleId?: TitleId,
 ): Tournament | null {
   const root = asRecord(raw);
   if (!root) return null;
+  const videogame = asRecord(root.videogame);
+  const titleId =
+    pandaScoreTitleId(videogame) ??
+    pandaScoreTitleId(root.videogame_id) ??
+    pandaScoreTitleId(root.videogame_slug) ??
+    fallbackTitleId;
+  if (!titleId) return null;
 
   const league = asRecord(root.league);
   const series = asRecord(root.serie);

@@ -1,15 +1,13 @@
 /**
  * Canonical origin used by metadata, robots and the sitemap.
  *
- * Set `NEXT_PUBLIC_SITE_URL` (for example `https://avante.gg`) once a custom
- * domain is attached; until then the deployed production alias is used so
- * absolute URLs in OG tags, robots and sitemap stay resolvable.
+ * `NEXT_PUBLIC_SITE_URL` can override the production domain when needed.
  */
 export const SITE_NAME = "Avante Esports";
 export const SITE_LOCALE = "en_PH";
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://avanteesports.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://avanteesports.gg"
 ).replace(/\/+$/, "");
 
 /** Absolute form of a site-relative path, for structured data. */

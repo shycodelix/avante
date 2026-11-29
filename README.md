@@ -21,7 +21,7 @@ src/
 │  ├─ matches/page.tsx        provider-supplied live matches, fixtures and results
 │  ├─ tournaments/page.tsx    provider tournament listings and available details
 │  ├─ transfers/page.tsx      empty until a verified transfer source is connected
-│  ├─ stats/page.tsx          OpenDota Dota 2 rankings and player aggregates
+│  ├─ stats/page.tsx          provider recent team form + OpenDota Dota 2 stats
 │  ├─ about/page.tsx          agency portfolio: four pillars, work, roster, inquiry
 │  ├─ leagues/page.tsx        empty until a standings provider is connected
 │  ├─ cosplay/page.tsx        editorial spread + interactive gallery
@@ -123,16 +123,24 @@ UI keeps working.
 
 ### Live behaviour
 
-The board is read, not polled, and it has one entry point: `getLiveBoard()` in
+Competition data has one server-side read boundary: `getLiveBoard()` in
 `src/lib/esports/index.ts`. PandaScore, OpenDota, VLR and approved Liquipedia LPDB
 access contribute in parallel, each allowed to fail on its own. Results are
 normalised, cached, de-duplicated and split into live / upcoming / completed; the
 board never substitutes fixture data when providers return none.
 
-Client-side polling is not wired. `/matches` uses ISR (`revalidate = 60`) for the
-near-live board. Provider team names and acronyms travel with normalized match
-rows, so a team absent from the static portfolio catalogue still renders from the
-match feed.
+The ticker polls `/api/ticker` every 60 seconds; the route reads the same cached
+board and reserves a fixed-height strip. `/matches` uses ISR (`revalidate = 60`)
+for the near-live board. Provider team names, acronyms and HTTPS logo URLs travel
+with normalized match rows. Failed or missing logos fall back to the monochrome
+Avante mark. Tournament stage schedules are assembled only from matches carrying
+the matching PandaScore tournament id.
+
+An optional authenticated `GET /api/esports/sync` refreshes the provider board for
+an external scheduler. Set `CRON_SECRET` and send it as a Bearer token. A run makes
+up to six PandaScore window requests; schedule it no more often than every five
+minutes, noting the in-memory cache is per server instance. OpenDota stats keep
+their separate one-hour cache.
 
 Provider calls are always server-side, so keys never reach the browser. Put them
 in `.env.local` / Vercel env vars.
@@ -165,18 +173,19 @@ without any page becoming fragile.
 
 | Provider | Key | Free tier | Contributes |
 | --- | --- | --- | --- |
-| **PandaScore** | `PANDASCORE_TOKEN` | 1,000 req/hour; schedules and results are free | Running, upcoming and past matches plus upcoming tournaments across LoL, VALORANT, CS2, Dota 2 and Rocket League |
+| **PandaScore** | `PANDASCORE_TOKEN` or Vercel `PandaScore` | 1,000 req/hour; fixtures and results are free | Running, upcoming and past matches and tournaments across 15 supported esports titles; global feeds request up to 100 records per status window |
 | **OpenDota** | none | Keyless public API | Dota 2 pro matches, team ratings and selected pro-player aggregates |
 | **Liquipedia (LPDB v3)** | `LIQUIPEDIA_API_KEY` | Approved access required; disabled without a key | Tournament records for supported wikis |
 | **VLR community mirror** | none | Shared mirror | VALORANT live and upcoming match list |
 
-OpenDota's `/live` endpoint carries no team names, so match results come from
-`/proMatches`; its separate stats panel uses team rankings and selected pro-player
-aggregates. PandaScore per-map performance stats are not part of the free feed, and
-no cross-title stats are shown. The standings and transfers pages stay empty until
-connected providers return those records. Liquipedia LPDB access requires approval;
-the public MediaWiki API is not used for data ingestion because its terms direct
-structured data users to LPDB.
+OpenDota's `/live` endpoint carries no team names, so Dota 2 matches come from
+`/proMatches`; its stats panel supplies team ratings and selected pro-player
+aggregates. The stats hub also derives per-title recent win-loss records from
+provider-scored completed matches, clearly separated from official standings.
+PandaScore per-map and cross-title player performance stats are not part of the free
+feed. No transfer history is exposed because the connected sources do not provide
+verified roster-change events. Liquipedia LPDB access requires approval; the public
+MediaWiki API is not used for structured ingestion.
 
 ### Live switch
 
@@ -227,6 +236,7 @@ and link back to the source wiki.
 | `PANDASCORE_TOKEN` | only for PandaScore | Bearer token from `pandascore.co` |
 | `LIQUIPEDIA_API_KEY` | only for LPDB | Approved access key requested from Liquipedia |
 | `VLR_API_URL` | no | Point at your own mirror in production |
+| `CRON_SECRET` | optional | Bearer secret protecting `GET /api/esports/sync` |
 | `ESPORTS_USER_AGENT` | no | Descriptive UA with a contact address (Liquipedia requires one) |
 | `NEXT_PUBLIC_SITE_URL` | no | Canonical origin for metadata, robots and the sitemap |
 
@@ -243,14 +253,14 @@ npm run typecheck  # tsc --noEmit
 ```
 
 **Vercel:** push to GitHub, import the repo, accept the detected Next.js preset —
-no build settings or rewrites are required. A basic deployment works without
-credentials; PandaScore and Liquipedia feeds start once their tokens are configured.
-Fonts are self-hosted through `next/font` at build time.
+no build settings or rewrites are required. Set `NEXT_PUBLIC_SITE_URL=https://avanteesports.gg`
+when the custom domain is attached. PandaScore and approved Liquipedia feeds start
+once their credentials are configured. Fonts are self-hosted through `next/font`.
 
-Runtime feeds are enabled by default. OpenDota and the VLR mirror need no key;
-add `PANDASCORE_TOKEN` to enable PandaScore's broader schedule and tournament
-coverage. `.env.example` lists the optional settings and `ESPORTS_LIVE=0` disables
-all provider calls.
+Runtime feeds are enabled by default. OpenDota is keyless; the VLR adapter stays
+disabled until an authorized mirror URL is configured. Add `PANDASCORE_TOKEN` to
+enable multi-title fixtures and tournament coverage. `.env.example` lists optional
+settings and `ESPORTS_LIVE=0` disables provider calls.
 
 **Container:** the repo ships a `Dockerfile` at its root, because this is a server
 app — ISR and the `/api/*` route handlers mean `next start`, not a static export.
@@ -263,8 +273,10 @@ working. `.dockerignore` keeps `.git`, `.next`, `node_modules`, `artifacts` and
 local `.env*` files out of the build context so the lockfile install is the only
 one that happens.
 
-**Notes on this build:** match and tournament pages show provider-returned data
-only; Dota 2 rankings and selected pro-player aggregates come from OpenDota. No
-cross-title stats, transfer entries, roster snapshots or standings are fabricated.
-Editorial articles and portfolio content remain separate from the competition feeds.
+**Notes on this build:** competition pages show provider-returned data only.
+PandaScore covers 15 documented esports titles with up to 100 records per global
+status request; the matches results rail keeps that fetched window. Team form is
+derived from scored results, not presented as official standings. OpenDota provides Dota 2 ratings and selected player aggregates. The free
+sources do not provide verified transfer-history events, so the transfers desk stays
+empty. Editorial articles and portfolio content remain separate.
 `SEED_NOW` in `lib/clock.ts` is used only for the static events calendar.

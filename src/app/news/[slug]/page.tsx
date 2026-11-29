@@ -123,7 +123,7 @@ export default async function ArticlePage({
               fill
               priority
               sizes="(min-width: 1280px) 1184px, 100vw"
-              className="object-cover"
+              className="object-contain"
             />
           </div>
           {(article.imageAlt || article.photoCredit) && (

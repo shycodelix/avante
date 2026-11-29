@@ -78,7 +78,7 @@ export function ArticleCard({
               alt={article.imageAlt ?? ""}
               fill
               sizes="(min-width: 768px) 46vw, 100vw"
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              className="object-contain"
             />
           ) : (
             <div className="relative flex h-full flex-col justify-between overflow-hidden bg-ink-3 p-6 md:p-8">
@@ -126,7 +126,7 @@ export function ArticleCard({
             alt={article.imageAlt ?? ""}
             fill
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            className="object-contain"
           />
         ) : (
           <div className="relative flex h-full flex-col justify-end overflow-hidden bg-ink-3 p-4">

@@ -41,8 +41,8 @@ interface MatchesPageProps {
 }
 
 function ResultRow({ match }: { match: Match }) {
-  const home = getTeamOrFallback(match.home.teamId, match.home.name, match.home.short);
-  const away = getTeamOrFallback(match.away.teamId, match.away.name, match.away.short);
+  const home = getTeamOrFallback(match.home.teamId, match.home.name, match.home.short, match.home.logoUrl);
+  const away = getTeamOrFallback(match.away.teamId, match.away.name, match.away.short, match.away.logoUrl);
   const homeWon = (match.home.score ?? 0) > (match.away.score ?? 0);
   const title = titleById.get(match.titleId);
 

@@ -1,5 +1,7 @@
+import { TeamBadge } from "@/components/team-badge";
 import type { OpenDotaStats } from "@/lib/esports/providers/opendota-stats";
 import { formatDate, formatTime } from "@/lib/format";
+import type { Team } from "@/lib/types";
 
 export function OpenDotaStatsPanel({ data }: { data: OpenDotaStats }) {
   return (
@@ -38,10 +40,26 @@ export function OpenDotaStatsPanel({ data }: { data: OpenDotaStats }) {
                   {data.teams.map((team) => (
                     <tr key={team.id} className="border-b border-bone/8">
                       <td className="py-2.5 pr-3 text-bone/80">
-                        {team.tag || team.name}
-                        {team.tag && team.tag !== team.name && (
-                          <span className="ml-2 text-bone/40">{team.name}</span>
-                        )}
+                        <span className="flex items-center gap-2">
+                          <TeamBadge
+                            team={{
+                              id: String(team.id),
+                              name: team.name,
+                              short: team.tag || team.name.slice(0, 3),
+                              titleId: "dota-2",
+                              region: "Global",
+                              accent: "#6b7280",
+                              logoUrl: team.logoUrl,
+                            } satisfies Team}
+                            size="sm"
+                          />
+                          <span>
+                            {team.tag || team.name}
+                            {team.tag && team.tag !== team.name && (
+                              <span className="ml-2 text-bone/40">{team.name}</span>
+                            )}
+                          </span>
+                        </span>
                       </td>
                       <td className="py-2.5 text-right text-bone/65 tnum">
                         {team.rating.toFixed(0)}

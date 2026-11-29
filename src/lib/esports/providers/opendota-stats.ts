@@ -1,12 +1,13 @@
 import { cached } from "../cache";
 import { esportsConfig } from "../config";
 import { ProviderError, fetchJson } from "../http";
-import { asArray, asNumber, asRecord, asString } from "../normalize";
+import { asArray, asHttpsImageUrl, asNumber, asRecord, asString } from "../normalize";
 
 export interface OpenDotaTeamRow {
   id: number;
   name: string;
   tag: string;
+  logoUrl?: string;
   rating: number;
   wins: number;
   losses: number;
@@ -70,6 +71,7 @@ async function loadOpenDotaStats(): Promise<OpenDotaStats> {
             id,
             name,
             tag: asString(row.tag) ?? name,
+            logoUrl: asHttpsImageUrl(row.logo_url),
             rating,
             wins,
             losses,

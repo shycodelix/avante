@@ -1,4 +1,4 @@
-import type { Match, Tournament } from "@/lib/types";
+import type { Match, TeamRecord, Tournament } from "@/lib/types";
 
 /**
  * The normalised surface every provider is reduced to.
@@ -31,6 +31,7 @@ export interface LiveBoard {
   upcoming: BoardMatch[];
   results: BoardMatch[];
   tournaments: Tournament[];
+  teamRecords: TeamRecord[];
   health: ProviderHealth[];
   /** True when no provider returned any usable matches or tournaments. */
   degraded: boolean;

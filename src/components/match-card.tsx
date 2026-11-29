@@ -60,8 +60,8 @@ function stateFor(match: Match, side: "home" | "away"): "winner" | "loser" | "ev
 }
 
 export function MatchCard({ match }: { match: Match }) {
-  const home = getTeamOrFallback(match.home.teamId, match.home.name, match.home.short);
-  const away = getTeamOrFallback(match.away.teamId, match.away.name, match.away.short);
+  const home = getTeamOrFallback(match.home.teamId, match.home.name, match.home.short, match.home.logoUrl);
+  const away = getTeamOrFallback(match.away.teamId, match.away.name, match.away.short, match.away.logoUrl);
   const title = titleById.get(match.titleId);
   const isLive = match.status === "live";
 
@@ -121,8 +121,8 @@ export function MatchCard({ match }: { match: Match }) {
 
 /** Compact broadcast-slate row for the landing hero and tickers. */
 export function MatchSlate({ match }: { match: Match }) {
-  const home = getTeamOrFallback(match.home.teamId, match.home.name, match.home.short);
-  const away = getTeamOrFallback(match.away.teamId, match.away.name, match.away.short);
+  const home = getTeamOrFallback(match.home.teamId, match.home.name, match.home.short, match.home.logoUrl);
+  const away = getTeamOrFallback(match.away.teamId, match.away.name, match.away.short, match.away.logoUrl);
   const title = titleById.get(match.titleId);
   const isLive = match.status === "live";
 
@@ -144,6 +144,7 @@ export function MatchSlate({ match }: { match: Match }) {
       </span>
       <span className="flex min-w-0 flex-1 items-center justify-between gap-2 text-[12px]">
         <span className="flex min-w-0 items-center gap-2">
+          <TeamBadge team={home} size="sm" />
           <span className="font-display font-bold text-bone/80">{home.short}</span>
           {match.home.score !== null && (
             <span className={cn("tnum", isLive ? "text-live" : "text-bone/60")}>
@@ -153,6 +154,7 @@ export function MatchSlate({ match }: { match: Match }) {
         </span>
         <span className="text-bone/25">–</span>
         <span className="flex min-w-0 items-center gap-2">
+          <TeamBadge team={away} size="sm" />
           {match.away.score !== null && (
             <span className={cn("tnum", isLive ? "text-live" : "text-bone/60")}>
               {match.away.score}

@@ -27,8 +27,7 @@ const PILLS: Pill[] = [
   { value: "league-of-legends", label: "League of Legends" },
   { value: "dota-2", label: "Dota 2" },
   { value: "cs2", label: "CS2" },
-  { value: "mobile-legends", label: "Mobile Legends" },
-  { value: "rocket-league", label: "Rocket League" },
+  { value: "mobile-legends", label: "Mobile Legends / Mobile" },
 ];
 
 /** Routes on which `?title=` is a real filter. */

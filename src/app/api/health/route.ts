@@ -11,7 +11,7 @@ import { esportsConfig } from "@/lib/esports/config";
  * reports whether any connected provider returned usable data. Nothing here is
  * a secret: tokens are never read, only the switch that says one is present.
  */
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const board = await getLiveBoard();
