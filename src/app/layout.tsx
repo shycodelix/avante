@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 
 import "./globals.css";
-import { LiveTicker } from "@/components/live-ticker";
+import { LiveTicker, LiveTickerFallback } from "@/components/live-ticker";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -77,7 +77,9 @@ export default async function RootLayout({
           Skip to content
         </a>
         <SiteHeader liveCount={board.live.length} socials={socials} />
-        <LiveTicker board={board} />
+        <Suspense fallback={<LiveTickerFallback />}>
+          <LiveTicker board={board} />
+        </Suspense>
         {/* `useSearchParams` needs a boundary above it; the fallback is the same
             fixed-height strip, so the bar settles instead of shifting. */}
         <Suspense fallback={<TitleFilterBarFallback />}>
