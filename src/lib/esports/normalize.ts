@@ -88,7 +88,17 @@ export function toStatus(value: unknown): MatchStatus {
   return "upcoming";
 }
 
-function withSource(match: BoardMatch, source: ProviderId): BoardMatch {
+/**
+ * Attach the provider tag.
+ *
+ * The parameter is `Omit<BoardMatch, "source">`: every mapper below builds a
+ * plain `Match` and this is what makes it a `BoardMatch`, so requiring the field
+ * it adds would be circular.
+ */
+function withSource(
+  match: Omit<BoardMatch, "source">,
+  source: ProviderId,
+): BoardMatch {
   return { ...match, source };
 }
 
