@@ -11,9 +11,8 @@ import { emptyHealth, type BoardMatch, type ProviderResult } from "../types";
  * That covers exactly what this site renders; per-map stats and true real-time
  * scores are paid tiers and are deliberately not depended on.
  *
- * One API slug per title, two windows each (running, upcoming), ten calls in
- * parallel on a cold cache and then nothing for five minutes. At that rate the
- * hourly quota is never the binding constraint.
+ * One API slug per title, three windows each (running, upcoming, past). With
+ * the shared five-minute cache this stays comfortably within the free quota.
  */
 
 const TITLE_SLUGS: { slug: string; titleId: TitleId }[] = [
@@ -24,7 +23,7 @@ const TITLE_SLUGS: { slug: string; titleId: TitleId }[] = [
   { slug: "rl", titleId: "rocket-league" },
 ];
 
-const WINDOWS = ["running", "upcoming"] as const;
+const WINDOWS = ["running", "upcoming", "past"] as const;
 
 export async function fetchPandaScoreMatches(): Promise<ProviderResult<BoardMatch>> {
   const started = Date.now();

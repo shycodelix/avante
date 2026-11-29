@@ -148,6 +148,10 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
             </div>
           ))}
         </div>
+        <p className="mt-3 text-[11px] text-bone/35">
+          These transfer entries and roster snapshots are curated editorial fixtures;
+          no transfer feed is connected yet.
+        </p>
 
         <section className="mt-12">
           <div className="mb-3 flex items-baseline justify-between gap-4 border-b border-bone/15 pb-3">

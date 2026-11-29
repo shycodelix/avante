@@ -1,9 +1,8 @@
 /**
  * Configuration for the free esports data layer.
  *
- * Every value has a safe default, so the app runs with no environment at all:
- * `ESPORTS_LIVE` stays off, the adapters never call out, and every read is
- * served from the curated seed. Turning it on is opt-in, per environment.
+ * Runtime feeds are enabled by default; `ESPORTS_LIVE=0` disables them. The
+ * production build phase stays on fixtures so builds never depend on providers.
  */
 
 const DEFAULT_USER_AGENT =
@@ -13,11 +12,13 @@ export const esportsConfig = {
   /**
    * Master switch for outbound provider calls.
    *
-   * Off by default on purpose. A build must never depend on someone else's API
-   * being up, so CI and preview deployments stay on seed data and a live
-   * environment opts in explicitly.
+   * Enabled after deployment by default so the free feeds start without a
+   * separate switch. Build-time prerendering stays on seeds; set `0` to disable
+   * provider calls in a runtime environment.
    */
-  live: process.env.ESPORTS_LIVE === "1",
+  live:
+    process.env.NEXT_PHASE !== "phase-production-build" &&
+    process.env.ESPORTS_LIVE !== "0",
 
   pandascore: {
     token: process.env.PANDASCORE_TOKEN?.trim() || undefined,
@@ -51,13 +52,11 @@ export const esportsConfig = {
   /**
    * Cache windows, in milliseconds, per collection.
    *
-   * Free tiers are counted in requests per hour, so the live window is the only
-   * aggressive one: 60s still keeps a 1,000/hour quota comfortable across a
-   * handful of routes, and the stale window lets a page render instantly while
-   * a refresh happens behind it.
+   * The five-minute live window keeps provider calls below free-tier quotas;
+   * stale reads let pages render while a refresh happens behind the response.
    */
   ttl: {
-    live: 60_000,
+    live: 300_000,
     upcoming: 300_000,
     results: 600_000,
     tournaments: 3_600_000,

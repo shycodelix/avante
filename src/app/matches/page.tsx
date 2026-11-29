@@ -230,9 +230,8 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
 
         <div className="mt-14 grid gap-6 border-t border-bone/10 pt-6 md:grid-cols-[1fr_auto] md:items-center">
           <p className="max-w-xl text-[11px] leading-relaxed text-bone/35">
-            Live state is seeded for this build. Point the matches adapter at a
-            score provider to make the board real — the component contract does
-            not change.
+            Provider feeds are combined with the curated schedule; availability
+            and refresh state are shown above.
           </p>
           <span className="text-[11px] text-bone/35">
             {new Set(matches.map((match) => match.titleId)).size} titles · times in

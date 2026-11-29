@@ -18,6 +18,7 @@ import { capabilities, studioProjects, talent } from "@/data/studio";
 import { rosterSnapshots, transfers as transferSeed } from "@/data/transfers";
 import { SEED_NOW } from "@/lib/clock";
 import { getLiveBoard, getProviderHealth } from "@/lib/esports";
+import { getOpenDotaStats } from "@/lib/esports/providers/opendota-stats";
 import type {
   AgencyPillar,
   Article,
@@ -57,7 +58,7 @@ import type {
 
 /** The competition board is served by the esports layer; re-exported here so
  *  every page keeps reading from this one boundary. */
-export { getLiveBoard, getProviderHealth, SEED_NOW };
+export { getLiveBoard, getOpenDotaStats, getProviderHealth, SEED_NOW };
 
 /**
  * Caching: all of these are pure reads, so pages can be statically generated or

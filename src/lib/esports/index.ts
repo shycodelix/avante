@@ -7,6 +7,7 @@ import { cached } from "./cache";
 import { esportsConfig } from "./config";
 import { fetchLiquipediaTournaments } from "./providers/liquipedia";
 import { fetchOpenDotaMatches } from "./providers/opendota";
+import { fetchPandaScoreTournaments } from "./providers/pandascore-tournaments";
 import { fetchPandaScoreMatches } from "./providers/pandascore";
 import { fetchVlrMatches } from "./providers/vlr";
 import type { BoardMatch, LiveBoard, ProviderHealth } from "./types";
@@ -14,16 +15,15 @@ import type { BoardMatch, LiveBoard, ProviderHealth } from "./types";
 /**
  * The esports data boundary.
  *
- * One entry point (`getLiveBoard`) and one cache decision, so every page sees
- * the same board at the same moment. Four free providers contribute in
+ * One board entry point (`getLiveBoard`) with per-provider caches, so every page
+ * sees the same board at the same moment. Four free providers contribute in
  * parallel, each independently allowed to fail; whatever comes back is
  * normalised, de-duplicated and split by state. If nothing comes back — no keys,
  * rate-limited, upstream down — the curated fixture set is served instead and
  * the board reports itself degraded rather than rendering empty.
  *
- * `ESPORTS_LIVE` is off by default, which means this module resolves entirely
- * from seed data and makes zero network calls. A build is therefore never
- * coupled to a third party.
+ * Runtime feeds are enabled unless `ESPORTS_LIVE=0`; production builds stay
+ * on seed data and never depend on a third party.
  */
 
 /** A board is a summary, not an archive: cap each rail. */
@@ -80,6 +80,18 @@ function buildBoard(
   };
 }
 
+function combineHealth(a: ProviderHealth, b: ProviderHealth): ProviderHealth {
+  const notes = [a.note, b.note].filter((note): note is string => Boolean(note));
+  return {
+    ...a,
+    configured: a.configured || b.configured,
+    ok: a.ok || b.ok,
+    note: notes.length > 0 ? notes.join(" · ") : undefined,
+    items: a.items + b.items,
+    latencyMs: Math.max(a.latencyMs, b.latencyMs),
+  };
+}
+
 function seedHealth(note: string): ProviderHealth[] {
   return [
     {
@@ -98,33 +110,48 @@ async function loadBoard(): Promise<LiveBoard> {
     return buildBoard(
       seedMatches(),
       tournamentSeed,
-      seedHealth("ESPORTS_LIVE is off — serving the curated fixture set."),
+      seedHealth("Live providers are disabled — serving the curated fixture set."),
     );
   }
 
-  const [panda, dota, vlr, liquipedia] = await Promise.all([
-    fetchPandaScoreMatches(),
-    fetchOpenDotaMatches(),
-    fetchVlrMatches(),
-    fetchLiquipediaTournaments(),
+  const [panda, dota, vlr, liquipedia, pandaTournaments] = await Promise.all([
+    cached("provider:pandascore:matches", esportsConfig.ttl.live, fetchPandaScoreMatches),
+    cached("provider:opendota:matches", esportsConfig.ttl.live, fetchOpenDotaMatches),
+    cached("provider:vlr:matches", esportsConfig.ttl.live, fetchVlrMatches),
+    cached(
+      "provider:liquipedia:tournaments",
+      esportsConfig.ttl.tournaments,
+      fetchLiquipediaTournaments,
+    ),
+    cached(
+      "provider:pandascore:tournaments",
+      esportsConfig.ttl.tournaments,
+      fetchPandaScoreTournaments,
+    ),
   ]);
 
-  const health: ProviderHealth[] = [panda.health, dota.health, vlr.health, liquipedia.health];
+  const health: ProviderHealth[] = [
+    combineHealth(panda.health, pandaTournaments.health),
+    dota.health,
+    vlr.health,
+    liquipedia.health,
+  ];
   const live = [...panda.items, ...dota.items, ...vlr.items];
+  const tournaments = mergeTournaments(
+    [...liquipedia.items, ...pandaTournaments.items],
+    tournamentSeed,
+  );
 
   if (live.length === 0) {
-    // Every provider failed or returned nothing usable. The board still renders.
+    // Every match provider failed or returned nothing usable. The board still renders.
     return buildBoard(
       seedMatches(),
-      mergeTournaments(liquipedia.items, tournamentSeed),
-      [
-        ...health,
-        ...seedHealth("No provider returned fixtures — serving the curated fixture set."),
-      ],
+      tournaments,
+      [...health, ...seedHealth("No provider returned fixtures — serving the curated fixture set.")],
     );
   }
 
-  return buildBoard(live, mergeTournaments(liquipedia.items, tournamentSeed), health);
+  return buildBoard(live, tournaments, health);
 }
 
 /**
@@ -134,9 +161,13 @@ async function loadBoard(): Promise<LiveBoard> {
  */
 function mergeTournaments(live: Tournament[], seed: Tournament[]): Tournament[] {
   const known = new Set(seed.map((tournament) => tournament.name.toLowerCase()));
-  const supplemental = live.filter(
-    (tournament) => !known.has(tournament.name.toLowerCase()),
-  );
+  const supplemental: Tournament[] = [];
+  for (const tournament of live) {
+    const key = tournament.name.toLowerCase();
+    if (known.has(key)) continue;
+    known.add(key);
+    supplemental.push(tournament);
+  }
 
   return [...seed, ...supplemental].sort((a, b) => {
     const weight =

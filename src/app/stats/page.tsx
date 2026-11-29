@@ -7,7 +7,14 @@ import { DataFreshness } from "@/components/data-freshness";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
 import { PlayerStatsTable, TeamStatsTable } from "@/components/stats-table";
-import { getLiveBoard, getPlayerStats, getTeamStats, getTitles } from "@/lib/content";
+import { OpenDotaStatsPanel } from "@/components/opendota-stats";
+import {
+  getLiveBoard,
+  getOpenDotaStats,
+  getPlayerStats,
+  getTeamStats,
+  getTitles,
+} from "@/lib/content";
 import type { TitleId } from "@/lib/types";
 
 export async function generateMetadata({
@@ -40,15 +47,35 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
   const titleId = (params.title ?? "all") as TitleId | "all";
   const q = params.q ?? "";
 
-  const [teams, players, titles, board] = await Promise.all([
+  const includesDota = titleId === "all" || titleId === "dota-2";
+  const [teams, players, titles, board, openDota] = await Promise.all([
     getTeamStats({ titleId, q }),
     getPlayerStats({ titleId, q }),
     Promise.resolve(getTitles()),
     getLiveBoard(),
+    includesDota ? getOpenDotaStats() : Promise.resolve(null),
   ]);
 
-  const bestTeam = teams[0];
-  const bestPlayer = players[0];
+  const needle = q.trim().toLowerCase();
+  const liveTeams = openDota?.teams.filter((team) =>
+    `${team.tag} ${team.name}`.toLowerCase().includes(needle),
+  ) ?? [];
+  const livePlayers = openDota?.players.filter((player) =>
+    `${player.handle} ${player.realName} ${player.team} ${player.country}`
+      .toLowerCase()
+      .includes(needle),
+  ) ?? [];
+  const hasLiveDotaTeams = Boolean(openDota?.teams.length);
+  const hasLiveDotaPlayers = Boolean(openDota?.players.length);
+  const livePanelData = openDota
+    ? { ...openDota, teams: liveTeams, players: livePlayers }
+    : null;
+  const seedTeams = hasLiveDotaTeams ? teams.filter((row) => row.titleId !== "dota-2") : teams;
+  const seedPlayers = hasLiveDotaPlayers ? players.filter((row) => row.titleId !== "dota-2") : players;
+  const teamCount = seedTeams.length + liveTeams.length;
+  const playerCount = seedPlayers.length + livePlayers.length;
+  const bestTeam = seedTeams[0];
+  const bestPlayer = seedPlayers[0];
 
   return (
     <>
@@ -63,12 +90,23 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
         }
         description="Team win rates, series and map records, and player performance — normalised so a VALORANT map and a Dota game can sit in the same table without pretending to share a unit."
         meta={[
-          { label: "Teams", value: String(teams.length) },
-          { label: "Players", value: String(players.length) },
-          { label: "Titles", value: String(new Set(teams.map((row) => row.titleId)).size) },
+          { label: "Teams", value: String(teamCount) },
+          { label: "Players", value: String(playerCount) },
+          {
+            label: "Titles",
+            value: String(
+              new Set([
+                ...seedTeams.map((row) => row.titleId),
+                ...(liveTeams.length > 0 || livePlayers.length > 0 ? ["dota-2"] : []),
+              ]).size,
+            ),
+          },
         ]}
       >
         <DataFreshness board={board} className="mt-6" />
+        <p className="mt-2 text-[10px] text-bone/35">
+          Only the OpenDota panel is live stats; other cross-title performance rows are curated fixtures.
+        </p>
       </PageHeader>
 
       <FilterBar
@@ -85,10 +123,12 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
         ]}
         current={{ title: params.title, q: params.q }}
         searchPlaceholder="Search a team or player"
-        resultLabel={`${teams.length} teams · ${players.length} players in this view`}
+        resultLabel={`${teamCount} teams · ${playerCount} players in this view`}
       />
 
       <div className="wrap py-12 md:py-16">
+        {livePanelData && <OpenDotaStatsPanel data={livePanelData} />}
+
         {(bestTeam || bestPlayer) && (
           <div className="mb-12 grid gap-3 sm:grid-cols-2">
             {bestTeam && (
@@ -128,7 +168,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
               Sorted by series win rate · tiebreak on map difference
             </span>
           </div>
-          <TeamStatsTable rows={teams} />
+          <TeamStatsTable rows={seedTeams} />
         </section>
 
         <section className="mt-16">
@@ -138,7 +178,7 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
               Sorted by normalised rating · 0–2 scale
             </span>
           </div>
-          <PlayerStatsTable rows={players} />
+          <PlayerStatsTable rows={seedPlayers} />
         </section>
 
         <div className="mt-14 flex flex-wrap items-start justify-between gap-6 border-t border-bone/10 pt-6">

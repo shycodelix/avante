@@ -300,6 +300,50 @@ export function mapVlrMatch(raw: unknown, fallbackStatus: MatchStatus): BoardMat
   );
 }
 
+// ── PandaScore ─────────────────────────────────────────────────────────────
+
+export function mapPandaScoreTournament(
+  raw: unknown,
+  titleId: TitleId,
+): Tournament | null {
+  const root = asRecord(raw);
+  if (!root) return null;
+
+  const league = asRecord(root.league);
+  const series = asRecord(root.serie);
+  const name = asString(root.name) ?? asString(series?.full_name) ?? asString(league?.name);
+  const startsAt =
+    toIso(root.begin_at) ?? toIso(root.start_at) ?? toIso(root.scheduled_at);
+  if (!name || !startsAt) return null;
+
+  const endsAt = toIso(root.end_at) ?? toIso(root.ended_at) ?? startsAt;
+  const startTime = Date.parse(startsAt);
+  const endTime = Date.parse(endsAt);
+  const status: Tournament["status"] =
+    endTime < Date.now() ? "completed" : startTime > Date.now() ? "upcoming" : "active";
+  const id = idString(root.id) ?? slugId("ps-tournament", name);
+  const leagueName = asString(league?.name) ?? name;
+  const teams = asArray(root.teams);
+
+  return {
+    id: `ps-${id}`,
+    name,
+    short: asString(root.slug) ?? name.slice(0, 18),
+    titleId,
+    leagueId: slugId("ps-league", leagueName),
+    region: "Global",
+    status,
+    startsAt,
+    endsAt,
+    prizePool: asString(root.prizepool) ?? "Not announced",
+    teamCount: asNumber(root.teams_count) ?? teams.length,
+    format: asString(root.tournament_type) ?? "Tournament",
+    stage: asString(root.status) ?? "Scheduled",
+    summary: "Tournament schedule and context provided by PandaScore.",
+    rounds: [],
+  };
+}
+
 // ── Liquipedia (LPDB v3) ───────────────────────────────────────────────────
 
 export function mapLiquipediaTournament(
