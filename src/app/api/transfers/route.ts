@@ -6,8 +6,8 @@ import { getTitles, getTransferCounts, getTransfers } from "@/lib/content";
 /**
  * `GET /api/transfers?title=league-of-legends&status=report&team=Avante`
  *
- * The wire is editorial, not a provider feed, so it is served straight from the
- * content boundary rather than through the esports layer.
+ * No transfer provider is connected, so the content boundary currently returns
+ * an empty list rather than editorial placeholder entries.
  */
 export const revalidate = 120;
 

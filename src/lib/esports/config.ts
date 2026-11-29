@@ -2,7 +2,7 @@
  * Configuration for the free esports data layer.
  *
  * Runtime feeds are enabled by default; `ESPORTS_LIVE=0` disables them. The
- * production build phase stays on fixtures so builds never depend on providers.
+ * production build phase skips providers and renders no competition feed data.
  */
 
 const DEFAULT_USER_AGENT =
@@ -13,8 +13,8 @@ export const esportsConfig = {
    * Master switch for outbound provider calls.
    *
    * Enabled after deployment by default so the free feeds start without a
-   * separate switch. Build-time prerendering stays on seeds; set `0` to disable
-   * provider calls in a runtime environment.
+   * separate switch. Build-time prerendering skips provider calls; set `0` to
+   * disable them in a runtime environment.
    */
   live:
     process.env.NEXT_PHASE !== "phase-production-build" &&
@@ -26,7 +26,7 @@ export const esportsConfig = {
   },
 
   liquipedia: {
-    /** LPDB v3 key. Without it only the MediaWiki read path is available. */
+    /** Approved LPDB v3 key; the provider is disabled without it. */
     key: process.env.LIQUIPEDIA_API_KEY?.trim() || undefined,
     baseUrl: "https://api.liquipedia.net/api/v3",
   },

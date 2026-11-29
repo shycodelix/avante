@@ -7,11 +7,9 @@ import { emptyHealth, type ProviderResult } from "../types";
 /**
  * Liquipedia (LPDB v3) — tournament coverage and circuit context.
  *
- * Two APIs exist and only one is structured. The MediaWiki API (see
- * `scripts/liquipedia-probe.mjs`) returns wikitext, which is fine for resolving
- * a circuit to its page and linking back, not for a scoreboard. LPDB v3 returns
- * typed tournament records and needs a key, which Liquipedia issues free for
- * non-commercial use.
+ * Two APIs exist and only LPDB is used here. The public MediaWiki API returns
+ * wikitext and its terms do not support direct data ingestion. LPDB v3 returns
+ * structured tournament records and requires approved access.
  *
  * Terms honoured here: descriptive User-Agent, gzip, and at most one request
  * every two seconds through `liquipediaGate()`. Content is CC-BY-SA, so any

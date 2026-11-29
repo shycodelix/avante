@@ -201,11 +201,17 @@ export default async function HomePage() {
                 All matches →
               </Link>
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              {slateMatches.map((match) => (
-                <MatchSlate key={match.id} match={match} />
-              ))}
-            </div>
+            {slateMatches.length > 0 ? (
+              <div className="flex flex-col gap-2 sm:flex-row">
+                {slateMatches.map((match) => (
+                  <MatchSlate key={match.id} match={match} />
+                ))}
+              </div>
+            ) : (
+              <p className="border border-bone/10 px-3 py-4 text-[11px] text-bone/40">
+                No provider fixtures are available right now.
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -359,7 +365,7 @@ export default async function HomePage() {
         <SectionHeading
           eyebrow="Rosters"
           title="The people on the stage"
-          description="Competitive programmes built from the grassroots up, with an academy pipeline feeding every roster. Contract news lands on the transfers desk the moment it is signed."
+          description="Meet the players and creators representing Avante. Transfer listings appear only when a verified data source is connected."
           action={{ href: "/transfers", label: "Transfer tracker" }}
         />
 
@@ -407,7 +413,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="The hub"
             title="Seven desks, one newsroom"
-            description="Filter by title or by niche. Every desk shares the same data model, so a result, a signing and a story all resolve to the same team and the same player."
+            description="Matches, tournaments and Dota 2 statistics appear here only when connected providers return data."
             action={{ href: "/matches", label: "Live now" }}
           />
           <div className="mt-12">
@@ -581,7 +587,7 @@ export default async function HomePage() {
           <span>
             Next broadcast: {slateMatches[0] ? formatKickoff(slateMatches[0].startsAt) : "TBC"} PHT
           </span>
-          <span>Scores and times are seed data for this build</span>
+          <span>Scores and times come from connected provider feeds</span>
         </div>
       </div>
     </>

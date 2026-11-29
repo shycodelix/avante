@@ -11,11 +11,7 @@ import { brand, pillars, socials, values } from "@/data/brand";
 import { titles, teams, teamById, titleById } from "@/data/catalogue";
 import { cosplayEntries, events as eventSeed } from "@/data/culture";
 import { hubs as hubSeed } from "@/data/hubs";
-import { leagues as leagueSeed } from "@/data/leagues";
-import { matches as matchSeed } from "@/data/matches";
-import { playerStats, teamStats } from "@/data/stats";
 import { capabilities, studioProjects, talent } from "@/data/studio";
-import { rosterSnapshots, transfers as transferSeed } from "@/data/transfers";
 import { SEED_NOW } from "@/lib/clock";
 import { getLiveBoard, getProviderHealth } from "@/lib/esports";
 import { getOpenDotaStats } from "@/lib/esports/providers/opendota-stats";
@@ -34,18 +30,13 @@ import type {
   GameTitle,
   HubDefinition,
   InquiryRoute,
-  League,
   Match,
   MatchStatus,
   Player,
-  PlayerStat,
   ProcessStep,
-  RosterSnapshot,
   ServiceLine,
-  StandingRow,
   StudioProject,
   Team,
-  TeamStat,
   TitleId,
   Tournament,
   TournamentStatus,
@@ -56,16 +47,12 @@ import type {
   SocialLink,
 } from "@/lib/types";
 
-/** The competition board is served by the esports layer; re-exported here so
- *  every page keeps reading from this one boundary. */
+/** Competition data comes only from connected providers. */
 export { getLiveBoard, getOpenDotaStats, getProviderHealth, SEED_NOW };
 
 /**
- * Caching: all of these are pure reads, so pages can be statically generated or
- * revalidated with `export const revalidate = …`. The competition half of the
- * site (matches, tournaments) reads through `@/lib/esports`, which decides
- * between live providers and the curated seed and caches the result. See the
- * wiring guide in README.md for the endpoint-by-endpoint mapping.
+ * Content reads are cached or revalidated by their routes. Competition data
+ * comes from `@/lib/esports`; editorial site content remains in `@/data`.
  */
 
 export const ALL = "all" as const;
@@ -89,12 +76,16 @@ export function getTeam(id: string): Team | undefined {
 }
 
 /** Never throws: unknown ids fall back to a neutral monogram. */
-export function getTeamOrFallback(id: string): Team {
+export function getTeamOrFallback(
+  id: string,
+  name?: string,
+  short?: string,
+): Team {
   return (
     teamById.get(id) ?? {
       id,
-      name: id,
-      short: id.slice(0, 3).toUpperCase(),
+      name: name ?? id,
+      short: short ?? (name ?? id).slice(0, 3).toUpperCase(),
       titleId: "league-of-legends",
       region: "Global",
       accent: "#6b7280",
@@ -239,8 +230,8 @@ const STATUS_WEIGHT: Record<MatchStatus, number> = {
 
 export async function getMatches(filter: MatchFilter = {}): Promise<Match[]> {
   const { titleId = ALL, leagueId = ALL, status = ALL, limit } = filter;
-
-  const filtered = matchSeed.filter((match) => {
+  const board = await getLiveBoard();
+  const filtered = [...board.live, ...board.upcoming, ...board.results].filter((match) => {
     if (titleId !== ALL && match.titleId !== titleId) return false;
     if (leagueId !== ALL && match.leagueId !== leagueId) return false;
     if (status !== ALL && match.status !== status) return false;
@@ -277,32 +268,6 @@ export async function getMatchesForTeam(teamId: string, limit = 4): Promise<Matc
     .slice(0, limit);
 }
 
-// ── Leagues ────────────────────────────────────────────────────────────────
-
-export async function getLeagues(titleId: TitleId | typeof ALL = ALL): Promise<League[]> {
-  if (titleId === ALL) return leagueSeed;
-  return leagueSeed.filter((league) => league.titleId === titleId);
-}
-
-export async function getLeague(id: string): Promise<League | undefined> {
-  return leagueSeed.find((league) => league.id === id);
-}
-
-export interface StandingEntry extends StandingRow {
-  rank: number;
-  team: Team;
-}
-
-export async function getStandings(leagueId: string): Promise<StandingEntry[]> {
-  const league = await getLeague(leagueId);
-  if (!league) return [];
-  return league.standings.map((row, index) => ({
-    ...row,
-    rank: index + 1,
-    team: getTeamOrFallback(row.teamId),
-  }));
-}
-
 // ── Transfers ──────────────────────────────────────────────────────────────
 
 export interface TransferFilter {
@@ -315,87 +280,12 @@ export interface TransferFilter {
   limit?: number;
 }
 
-export async function getTransfers(filter: TransferFilter = {}): Promise<Transfer[]> {
-  const { titleId = ALL, status = ALL, league = ALL, team = ALL, q = "", limit } = filter;
-  const needle = q.trim().toLowerCase();
-
-  const filtered = transferSeed
-    .filter((transfer) => {
-      if (titleId !== ALL && transfer.titleId !== titleId) return false;
-      if (status !== ALL && transfer.status !== status) return false;
-      if (league !== ALL && transfer.league !== league) return false;
-      if (team !== ALL && transfer.fromTeam !== team && transfer.toTeam !== team) {
-        return false;
-      }
-      if (needle) {
-        const haystack = [
-          transfer.playerHandle,
-          transfer.playerName,
-          transfer.fromTeam,
-          transfer.toTeam,
-          transfer.league,
-          transfer.role,
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!haystack.includes(needle)) return false;
-      }
-      return true;
-    })
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
-
-  return limit ? filtered.slice(0, limit) : filtered;
-}
-
-/**
- * Every club mentioned on the wire, for the team filter.
- *
- * `minMoves` keeps a 20-team pill row honest: a club that appears once belongs
- * in a search, not in a filter that would return a single row.
- */
-export function getTransferTeams(minMoves = 1): string[] {
-  const counts = new Map<string, number>();
-  for (const transfer of transferSeed) {
-    for (const name of [transfer.fromTeam, transfer.toTeam]) {
-      if (/^free agent$/i.test(name)) continue;
-      counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
-  }
-
-  return Array.from(counts.entries())
-    .filter(([, count]) => count >= minMoves)
-    .map(([name]) => name)
-    .sort((a, b) => a.localeCompare(b));
-}
-
-/**
- * Editorial confidence, shown as the source indicator on the wire.
- *
- * Stored where it exists, derived from the status label where it does not — a
- * confirmed move is high confidence by definition, so the derivation can never
- * contradict the badge next to it.
- */
-export function getTransferCredibility(
-  transfer: Transfer,
-): "high" | "medium" | "low" {
-  if (transfer.credibility) return transfer.credibility;
-  if (transfer.status === "confirmed") return "high";
-  if (transfer.status === "report") return "medium";
-  return "low";
-}
-
-export async function getRosterSnapshots(): Promise<RosterSnapshot[]> {
-  return rosterSnapshots;
+export async function getTransfers(_filter: TransferFilter = {}): Promise<Transfer[]> {
+  return [];
 }
 
 export async function getTransferCounts(): Promise<Record<TransferStatus, number>> {
-  return transferSeed.reduce<Record<TransferStatus, number>>(
-    (acc, transfer) => {
-      acc[transfer.status] += 1;
-      return acc;
-    },
-    { confirmed: 0, report: 0, rumour: 0 },
-  );
+  return { confirmed: 0, report: 0, rumour: 0 };
 }
 
 // ── Cosplay ────────────────────────────────────────────────────────────────
@@ -530,57 +420,6 @@ export async function getActiveTournaments(limit = 3): Promise<Tournament[]> {
 
 // ── Stats ──────────────────────────────────────────────────────────────────
 
-export interface StatFilter {
-  titleId?: TitleId | typeof ALL;
-  leagueId?: string | typeof ALL;
-  teamId?: string | typeof ALL;
-  q?: string;
-  limit?: number;
-}
-
-/** Team tables, best win rate first. */
-export async function getTeamStats(filter: StatFilter = {}): Promise<TeamStat[]> {
-  const { titleId = ALL, leagueId = ALL, teamId = ALL, q = "", limit } = filter;
-  const needle = q.trim().toLowerCase();
-
-  const rows = teamStats
-    .filter((row) => {
-      if (titleId !== ALL && row.titleId !== titleId) return false;
-      if (leagueId !== ALL && row.leagueId !== leagueId) return false;
-      if (teamId !== ALL && row.teamId !== teamId) return false;
-      if (needle && !getTeamOrFallback(row.teamId).name.toLowerCase().includes(needle)) {
-        return false;
-      }
-      return true;
-    })
-    .sort((a, b) => b.winRate - a.winRate || b.mapDiff - a.mapDiff);
-
-  return limit ? rows.slice(0, limit) : rows;
-}
-
-/** Player tables, best normalised rating first. */
-export async function getPlayerStats(filter: StatFilter = {}): Promise<PlayerStat[]> {
-  const { titleId = ALL, leagueId = ALL, teamId = ALL, q = "", limit } = filter;
-  const needle = q.trim().toLowerCase();
-
-  const leagueTitle = leagueId === ALL ? null : leagueSeed.find((l) => l.id === leagueId);
-
-  const rows = playerStats
-    .filter((row) => {
-      if (titleId !== ALL && row.titleId !== titleId) return false;
-      if (leagueTitle && row.titleId !== leagueTitle.titleId) return false;
-      if (teamId !== ALL && row.teamId !== teamId) return false;
-      if (needle) {
-        const haystack = `${row.handle} ${row.fullName} ${row.role}`.toLowerCase();
-        if (!haystack.includes(needle)) return false;
-      }
-      return true;
-    })
-    .sort((a, b) => b.rating - a.rating || b.impact - a.impact);
-
-  return limit ? rows.slice(0, limit) : rows;
-}
-
 // ── Agency / portfolio ─────────────────────────────────────────────────────
 
 export function getAgencyPillars(): AgencyPillar[] {
@@ -614,27 +453,26 @@ export async function getHubs(): Promise<HubDefinition[]> {
   const [
     news,
     matchList,
-    leagueList,
     transferList,
     cosplay,
     eventList,
     tournamentList,
-    statRows,
+    openDota,
   ] = await Promise.all([
     getArticles(),
     getMatches(),
-    getLeagues(),
     getTransfers(),
     getCosplay(),
     getEvents(),
     getTournamentList(),
-    Promise.resolve([...teamStats, ...playerStats]),
+    getOpenDotaStats(),
   ]);
+  const statRows = [...openDota.teams, ...openDota.players];
 
   const counts: Record<string, number> = {
     news: news.length,
     matches: matchList.length,
-    leagues: leagueList.length,
+    leagues: 0,
     transfers: transferList.length,
     cosplay: cosplay.length,
     events: eventList.length,

@@ -171,8 +171,18 @@ export function mapPandaScoreMatch(raw: unknown, titleId: TitleId): BoardMatch |
       status: toStatus(root.status),
       startsAt,
       bestOf: asBestOf(root.number_of_games),
-      home: { teamId: homeTeamId, score: homeId ? scores.get(homeId) ?? null : null },
-      away: { teamId: awayTeamId, score: awayId ? scores.get(awayId) ?? null : null },
+      home: {
+        teamId: homeTeamId,
+        name: homeName,
+        short: asString(homeTeam?.acronym),
+        score: homeId ? scores.get(homeId) ?? null : null,
+      },
+      away: {
+        teamId: awayTeamId,
+        name: awayName,
+        short: asString(awayTeam?.acronym),
+        score: awayId ? scores.get(awayId) ?? null : null,
+      },
       stream,
       note: asString(tournament?.name),
     },
@@ -224,8 +234,8 @@ export function mapOpenDotaMatch(raw: unknown): BoardMatch | null {
       status: finished ? "completed" : "live",
       startsAt,
       bestOf,
-      home: { teamId: slugId("od-team", radiant), score: radiantScore },
-      away: { teamId: slugId("od-team", dire), score: direScore },
+      home: { teamId: slugId("od-team", radiant), name: radiant, score: radiantScore },
+      away: { teamId: slugId("od-team", dire), name: dire, score: direScore },
       note: finished ? `Duration ${Math.round(duration / 60)} min` : "In progress",
     },
     "opendota",
@@ -292,8 +302,8 @@ export function mapVlrMatch(raw: unknown, fallbackStatus: MatchStatus): BoardMat
           : fallbackStatus,
       startsAt,
       bestOf: asBestOf(root.best_of),
-      home: { teamId: slugId("vlr-team", homeName), score: homeScore },
-      away: { teamId: slugId("vlr-team", awayName), score: awayScore },
+      home: { teamId: slugId("vlr-team", homeName), name: homeName, score: homeScore },
+      away: { teamId: slugId("vlr-team", awayName), name: awayName, score: awayScore },
       stream: page ? `https://www.vlr.gg${page.startsWith("/") ? page : `/${page}`}` : undefined,
     },
     "vlr",
@@ -331,15 +341,12 @@ export function mapPandaScoreTournament(
     short: asString(root.slug) ?? name.slice(0, 18),
     titleId,
     leagueId: slugId("ps-league", leagueName),
-    region: "Global",
     status,
     startsAt,
     endsAt,
-    prizePool: asString(root.prizepool) ?? "Not announced",
-    teamCount: asNumber(root.teams_count) ?? teams.length,
-    format: asString(root.tournament_type) ?? "Tournament",
-    stage: asString(root.status) ?? "Scheduled",
-    summary: "Tournament schedule and context provided by PandaScore.",
+    prizePool: asString(root.prizepool),
+    teamCount: asNumber(root.teams_count) ?? (teams.length || undefined),
+    format: asString(root.tournament_type),
     rounds: [],
   };
 }
@@ -360,8 +367,8 @@ export function mapLiquipediaTournament(
   const endsAt = toIso(root.enddate) ?? startsAt;
   if (!startsAt || !endsAt) return null;
 
-  const prizePool = asString(root.prizepool) ?? asString(root.prizepoolusd) ?? "—";
-  const teamCount = asNumber(root.teamnumber) ?? asNumber(root.participantsnumber) ?? 0;
+  const prizePool = asString(root.prizepool) ?? asString(root.prizepoolusd);
+  const teamCount = asNumber(root.teamnumber) ?? asNumber(root.participantsnumber);
 
   const status: Tournament["status"] =
     Date.parse(endsAt) < Date.now()
@@ -380,19 +387,16 @@ export function mapLiquipediaTournament(
     short: asString(root.abbreviation) ?? name.slice(0, 18),
     titleId,
     leagueId: slugId("lp-league", asString(root.series) ?? name),
-    region: "Global",
     status,
     startsAt,
     endsAt,
     prizePool,
     teamCount,
-    format: asString(root.format) ?? asString(root.type) ?? "See Liquipedia",
-    stage: asString(root.status) ?? asString(root.type) ?? "Scheduled",
+    format: asString(root.format) ?? asString(root.type),
+    stage: asString(root.stage),
     venue: asString(root.location),
     stream: asString(root.streamurl) ?? asString(root.twitch),
-    summary:
-      asString(root.summary) ??
-      `${name} — tournament data from Liquipedia (CC-BY-SA).`,
+    summary: asString(root.summary),
     rounds: [],
   };
 }

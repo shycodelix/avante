@@ -27,7 +27,7 @@ export async function generateMetadata({
   return {
     title: "Tournaments & standings",
     description:
-      "Active and upcoming circuits with bracket snapshots, match schedules and post-match results across League of Legends, VALORANT, CS2, Dota 2, Mobile Legends and Rocket League.",
+      "Tournament listings from connected esports providers. Coverage varies by title, and bracket details appear only when a source supplies them.",
     alternates: { canonical },
     openGraph: openGraphBase(canonical),
   };
@@ -47,14 +47,16 @@ function TournamentCard({ tournament }: { tournament: Tournament }) {
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-bone/10 p-5">
         <div className="min-w-0">
           <p className="text-[10px] text-bone/35">
-            {title?.short} · {tournament.short} · {tournament.format}
+            {[title?.short, tournament.short, tournament.format].filter(Boolean).join(" · ")}
           </p>
           <h2 className="mt-1.5 font-display text-[1.5rem] leading-tight tracking-[-0.03em] text-bone">
             {tournament.name}
           </h2>
-          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-bone/55">
-            {tournament.summary}
-          </p>
+          {tournament.summary && (
+            <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-bone/55">
+              {tournament.summary}
+            </p>
+          )}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
           <StatusBadge status={tournament.status} />
@@ -67,9 +69,11 @@ function TournamentCard({ tournament }: { tournament: Tournament }) {
       <div className="grid gap-5 p-5 md:grid-cols-[210px_1fr]">
         <dl className="space-y-2 text-[11px]">
           {[
-            { label: "Prize pool", value: tournament.prizePool },
-            { label: "Teams", value: String(tournament.teamCount) },
-            { label: "Stage", value: tournament.stage },
+            ...(tournament.prizePool ? [{ label: "Prize pool", value: tournament.prizePool }] : []),
+            ...(tournament.teamCount !== undefined
+              ? [{ label: "Teams", value: String(tournament.teamCount) }]
+              : []),
+            ...(tournament.stage ? [{ label: "Stage", value: tournament.stage }] : []),
             ...(tournament.venue ? [{ label: "Venue", value: tournament.venue }] : []),
             ...(tournament.stream ? [{ label: "Stream", value: tournament.stream }] : []),
           ].map((row) => (
@@ -112,7 +116,7 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
             bracket first.
           </>
         }
-        description="Active and upcoming circuits with a bracket snapshot that shows the slot as well as the score — including the rounds that have not been played yet. Schedules and results run on the same cached feed as the match board."
+        description="Tournament records returned by connected providers. Bracket details appear only when a provider supplies them; coverage varies by title."
         meta={[
           { label: "Active", value: String(active.length) },
           { label: "Upcoming", value: String(upcoming.length) },
@@ -152,10 +156,10 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
       <div className="wrap py-12 md:py-16">
         {tournaments.length === 0 && (
           <div className="border border-bone/15 bg-ink-2 p-8">
-            <h2 className="display-lg">No circuit matches that filter.</h2>
+            <h2 className="display-lg">No provider tournaments in this view.</h2>
             <p className="mt-3 max-w-md text-sm text-bone/55">
-              Nothing on the calendar for this title in this state. Try another
-              filter, or start from the whole circuit.
+              Try another title or status filter. Provider coverage varies by
+              title.
             </p>
             <Link
               href="/tournaments"
@@ -213,10 +217,9 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
 
         <div className="mt-14 flex flex-wrap items-start justify-between gap-6 border-t border-bone/10 pt-6">
           <p className="max-w-2xl text-[11px] leading-relaxed text-bone/35">
-            Tournament and bracket data is served through the cached esports layer
-            (Liquipedia LPDB, PandaScore, OpenDota and VLR), with the curated
-            schedule as the fallback whenever a provider is unavailable. Liquipedia
-            content is CC-BY-SA and used with attribution.
+            Only tournaments returned by configured providers are listed. Brackets
+            are shown when the source includes them; unavailable feeds do not fall
+            back to editorial fixtures.
           </p>
           <Link
             href="/stats"

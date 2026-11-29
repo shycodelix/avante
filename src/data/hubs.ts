@@ -3,7 +3,7 @@ export interface HubSeed {
   href: string;
   name: string;
   description: string;
-  /** Short label for counts, filled at read time from the seed data. */
+  /** Short label for counts, filled at read time from its source. */
   unit: string;
 }
 
@@ -21,7 +21,7 @@ export const hubs: HubSeed[] = [
     href: "/matches",
     name: "Matches",
     description:
-      "Live scores, next fixtures and results across six titles, with series context.",
+      "Provider-supplied live matches, upcoming fixtures and results. Coverage varies by title.",
     unit: "fixtures",
   },
   {
@@ -29,7 +29,7 @@ export const hubs: HubSeed[] = [
     href: "/leagues",
     name: "Leagues",
     description:
-      "Standings, formats and season context for the circuits we follow closest.",
+      "League standings when a connected provider supplies them.",
     unit: "circuits",
   },
   {
@@ -37,7 +37,7 @@ export const hubs: HubSeed[] = [
     href: "/tournaments",
     name: "Tournaments",
     description:
-      "Active and upcoming circuits with bracket snapshots, schedules and post-match results.",
+      "Provider-supplied tournament listings, with bracket details where available.",
     unit: "circuits",
   },
   {
@@ -45,7 +45,7 @@ export const hubs: HubSeed[] = [
     href: "/transfers",
     name: "Transfers",
     description:
-      "Confirmed signings, reported agreements and rumours, labelled for what they are.",
+      "Transfer listings appear when a verified data source is connected.",
     unit: "moves",
   },
   {
@@ -53,7 +53,7 @@ export const hubs: HubSeed[] = [
     href: "/stats",
     name: "Stats",
     description:
-      "Comparative team and player tables across every title we cover, on one rating scale.",
+      "OpenDota team rankings and pro-player aggregates for Dota 2.",
     unit: "rows",
   },
   {

@@ -2,23 +2,11 @@ import Link from "next/link";
 
 import { StatusBadge } from "@/components/status-badge";
 import { TeamBadge } from "@/components/team-badge";
-import { teamById, titleById } from "@/data/catalogue";
+import { titleById } from "@/data/catalogue";
 import { cn } from "@/lib/cn";
+import { getTeamOrFallback } from "@/lib/content";
 import { formatKickoff, formatTime } from "@/lib/format";
 import type { Match, Team } from "@/lib/types";
-
-function teamOf(id: string): Team {
-  return (
-    teamById.get(id) ?? {
-      id,
-      name: id,
-      short: id.slice(0, 3).toUpperCase(),
-      titleId: "league-of-legends",
-      region: "Global",
-      accent: "#6b7280",
-    }
-  );
-}
 
 function SideRow({
   team,
@@ -72,8 +60,8 @@ function stateFor(match: Match, side: "home" | "away"): "winner" | "loser" | "ev
 }
 
 export function MatchCard({ match }: { match: Match }) {
-  const home = teamOf(match.home.teamId);
-  const away = teamOf(match.away.teamId);
+  const home = getTeamOrFallback(match.home.teamId, match.home.name, match.home.short);
+  const away = getTeamOrFallback(match.away.teamId, match.away.name, match.away.short);
   const title = titleById.get(match.titleId);
   const isLive = match.status === "live";
 
@@ -133,8 +121,8 @@ export function MatchCard({ match }: { match: Match }) {
 
 /** Compact broadcast-slate row for the landing hero and tickers. */
 export function MatchSlate({ match }: { match: Match }) {
-  const home = teamOf(match.home.teamId);
-  const away = teamOf(match.away.teamId);
+  const home = getTeamOrFallback(match.home.teamId, match.home.name, match.home.short);
+  const away = getTeamOrFallback(match.away.teamId, match.away.name, match.away.short);
   const title = titleById.get(match.titleId);
   const isLive = match.status === "live";
 

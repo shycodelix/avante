@@ -6,8 +6,8 @@ import { formatDate, formatTime } from "@/lib/format";
  * Honest freshness stamp.
  *
  * The one thing a live board must never do is imply it is fresher than it is.
- * When every provider failed, this says so and names the fallback instead of
- * showing a stale score with a green dot next to it.
+ * When no provider returned data, this says so instead of implying that a
+ * cached or placeholder fixture is live.
  */
 export function DataFreshness({
   board,
@@ -16,7 +16,7 @@ export function DataFreshness({
   board: LiveBoard;
   className?: string;
 }) {
-  const live = board.health.filter((entry) => entry.ok && entry.id !== "seed");
+  const live = board.health.filter((entry) => entry.ok);
 
   return (
     <p
@@ -33,7 +33,7 @@ export function DataFreshness({
           )}
           aria-hidden
         />
-        {board.degraded ? "Curated fixture set" : "Live feeds"}
+        {board.degraded ? "No provider data" : "Live feeds"}
       </span>
       <span aria-hidden>·</span>
       <span className="tnum">

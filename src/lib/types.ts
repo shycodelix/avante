@@ -48,36 +48,12 @@ export interface Player {
   portraitTone?: string;
 }
 
-export type FormResult = "W" | "L";
-
-export interface StandingRow {
-  teamId: string;
-  played: number;
-  wins: number;
-  losses: number;
-  mapDiff: number;
-  points: number;
-  form: FormResult[];
-}
-
-export interface League {
-  id: string;
-  name: string;
-  short: string;
-  titleId: TitleId;
-  region: Region;
-  tier: string;
-  format: string;
-  season: string;
-  prizePool: string;
-  description: string;
-  standings: StandingRow[];
-}
-
 export type MatchStatus = "live" | "upcoming" | "completed";
 
 export interface MatchSide {
   teamId: string;
+  name?: string;
+  short?: string;
   score: number | null;
 }
 
@@ -94,7 +70,7 @@ export interface Match {
   tournament: string;
   stage: string;
   status: MatchStatus;
-  /** ISO 8601, always UTC in the seed data. */
+  /** ISO 8601 UTC timestamp normalized from the provider. */
   startsAt: string;
   bestOf: 1 | 3 | 5 | 7;
   home: MatchSide;
@@ -191,14 +167,6 @@ export interface Transfer {
   credibility?: "high" | "medium" | "low";
   /** The named sources behind a report, beyond the byline. */
   sources?: string[];
-}
-
-export interface RosterSnapshot {
-  teamId: string;
-  league: string;
-  incoming: string[];
-  outgoing: string[];
-  lineup: { handle: string; role: string; status: "staying" | "new" | "coach" }[];
 }
 
 export interface CosplayEntry {
@@ -330,56 +298,18 @@ export interface Tournament {
   short: string;
   titleId: TitleId;
   leagueId: string;
-  region: Region;
   status: TournamentStatus;
   startsAt: string;
   endsAt: string;
-  prizePool: string;
-  teamCount: number;
-  format: string;
-  stage: string;
+  prizePool?: string;
+  teamCount?: number;
+  format?: string;
+  stage?: string;
   venue?: string;
   stream?: string;
-  summary: string;
+  summary?: string;
   /** Group table or bracket snapshot, one entry per round. */
   rounds: BracketRound[];
-}
-
-// ── Stats hub ──────────────────────────────────────────────────────────────
-
-export interface TeamStat {
-  id: string;
-  teamId: string;
-  titleId: TitleId;
-  leagueId: string;
-  league: string;
-  seriesPlayed: number;
-  seriesWon: number;
-  seriesLost: number;
-  mapsWon: number;
-  mapsLost: number;
-  /** 0–100, pre-computed so no table does arithmetic during render. */
-  winRate: number;
-  mapDiff: number;
-  /** "W4" or "L2" — the current run, not a five-game window. */
-  streak: string;
-  form: FormResult[];
-}
-
-export interface PlayerStat {
-  id: string;
-  handle: string;
-  fullName: string;
-  teamId: string;
-  titleId: TitleId;
-  role: string;
-  country: string;
-  maps: number;
-  /** Title-normalised 0–2 rating scale, so titles can share one table. */
-  rating: number;
-  kd: number;
-  impact: number;
-  mvps: number;
 }
 
 // ── Agency / portfolio ─────────────────────────────────────────────────────

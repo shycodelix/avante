@@ -18,31 +18,32 @@ src/
 │  ├─ page.tsx                org + studio landing (hero, wire, work, roster, hubs)
 │  ├─ news/page.tsx           newsroom: lead story, breaking rail, feed, filters
 │  ├─ news/[slug]/page.tsx    article template (SSG per story, related stories)
-│  ├─ matches/page.tsx        live tracker + upcoming + results (feeds + curated)
-│  ├─ tournaments/page.tsx    circuits with bracket and group snapshots
-│  ├─ transfers/page.tsx      labelled transfer wire + roster snapshots
-│  ├─ stats/page.tsx          team and player tables on one rating scale
+│  ├─ matches/page.tsx        provider-supplied live matches, fixtures and results
+│  ├─ tournaments/page.tsx    provider tournament listings and available details
+│  ├─ transfers/page.tsx      empty until a verified transfer source is connected
+│  ├─ stats/page.tsx          OpenDota Dota 2 rankings and player aggregates
 │  ├─ about/page.tsx          agency portfolio: four pillars, work, roster, inquiry
-│  ├─ leagues/page.tsx        circuit switcher, standings, league context
+│  ├─ leagues/page.tsx        empty until a standings provider is connected
 │  ├─ cosplay/page.tsx        editorial spread + interactive gallery
 │  ├─ events/page.tsx         calendar grouped by month
 │  ├─ gaming-tech/page.tsx    hardware / patch / design desk
 │  └─ api/                    ticker · matches · tournaments · transfers · stats · health
 ├─ components/                presentation only; no data fetching
-├─ data/                      seed datasets (the only files tied to fixtures)
+├─ data/                      editorial, brand, culture and title reference data
 └─ lib/
    ├─ types.ts                the domain model everything is typed against
    ├─ content.ts              content adapter — the single read boundary
-   ├─ clock.ts                the fixed "now" the seed fixtures are anchored to
+   ├─ clock.ts                fixed reference time for the events calendar
    ├─ esports/                free provider layer: cache, http, normalize, providers
    ├─ format.ts               deterministic dates (Asia/Manila) and countdowns
    ├─ cn.ts                   class joiner
    └─ lenis-store.ts          module-level Lenis handle
 ```
 
-**Data flow:** pages → `lib/content.ts` → curated data and the esports provider
-layer. Components never import seed arrays (except `data/catalogue.ts` for static
-lookups such as team monograms), so provider changes stay behind one read boundary.
+**Data flow:** pages → `lib/content.ts` → editorial content or the esports provider
+layer. Competition pages never use fixture datasets: they show provider-returned
+records only, and provider gaps stay empty. Team names from match feeds are kept with
+the normalized match so unknown teams still display correctly.
 
 **Design system:** tokens live in `src/app/globals.css` under `@theme` — graphite
 surfaces (`ink`), warm paper (`bone`), one structural accent (`cobalt`) used for
@@ -91,12 +92,12 @@ UI keeps working.
 | Adapter | Currently reads | Point it at | Suggested route |
 | --- | --- | --- | --- |
 | `getArticles`, `getArticleBySlug`, `getArticleSlugs`, `getRelatedArticles` | `data/articles.ts` | Headless CMS (Sanity, Contentful, Storyblok) | `GET /api/articles?category=&title=&sort=&q=` |
-| `getMatches`, `getLiveMatches`, `getUpcomingMatches`, `getRecentResults` | `data/matches.ts` plus `lib/esports` feed | PandaScore, OpenDota and VLR live rows alongside curated fixtures | `GET /api/matches?title=&status=&league=` |
-| `getLeagues`, `getLeague`, `getStandings` | `data/leagues.ts` | League API or CMS | `GET /api/leagues/:id` |
-| `getTransfers`, `getTransferTeams`, `getTransferCredibility`, `getRosterSnapshots` | `data/transfers.ts` | Internal transfer wire / editorial tool | `GET /api/transfers?title=&status=&team=` |
-| `getLiveBoard` | `lib/esports` (four providers, curated fallback) | PandaScore + OpenDota + VLR + Liquipedia | `GET /api/ticker`, `GET /api/matches?title=&status=` |
-| `getTournamentList`, `getTournament`, `getActiveTournaments` | `data/tournaments.ts` + `lib/esports` | PandaScore upcoming tournaments, Liquipedia LPDB | `GET /api/tournaments?title=&status=` |
-| `getTeamStats`, `getPlayerStats` | `data/stats.ts`; stats page adds OpenDota panel | Curated cross-title tables; live Dota 2 rankings and selected pro-player aggregates | `GET /api/stats?title=&team=` |
+| `getMatches`, `getLiveMatches`, `getUpcomingMatches`, `getRecentResults` | `lib/esports` provider board | PandaScore, OpenDota and VLR; no fixture fallback | `GET /api/matches?title=&status=` |
+| League standings | No connected source | The `/leagues` page shows no tables until a provider supplies them | — |
+| `getTransfers`, `getTransferCounts` | Empty until a transfer source is connected | No editorial or placeholder moves are served | `GET /api/transfers?title=&status=&team=` |
+| `getLiveBoard` | `lib/esports` provider board | PandaScore, OpenDota, VLR; Liquipedia LPDB only with approved access | `GET /api/ticker`, `GET /api/matches?title=&status=` |
+| `getTournamentList`, `getTournament`, `getActiveTournaments` | `lib/esports` provider board | PandaScore tournaments and Liquipedia LPDB when configured | `GET /api/tournaments?title=&status=` |
+| Dota 2 team and player stats | OpenDota | Provider rankings and selected pro-player aggregates only | `GET /api/stats?title=` |
 | `getAgencyPillars`, `getServiceLines`, `getCaseHighlights`, `getCreators`, `getProcessSteps`, `getInquiryRoutes` | `data/agency.ts` | CMS portfolio collection | `GET /api/about` |
 | `getCosplay`, `getCosplayFranchises` | `data/culture.ts` | CMS gallery collection | `GET /api/cosplay` |
 | `getEvents`, `getUpcomingEvents` | `data/culture.ts` | Calendar / ticketing source | `GET /api/events` |
@@ -114,10 +115,8 @@ UI keeps working.
 * **Matches** need `status` (`live | upcoming | completed`), ISO `startsAt`,
   `bestOf`, `home`/`away` with `teamId` + nullable `score`, plus `leagueId`,
   `tournament`, `stage`, optional `note`, `venue`, `stream`, `maps[]`.
-* **Transfer status is editorial, not cosmetic.** `confirmed` must come from a
-  club/player announcement; `report` from two independent sources; `rumour` is
-  unverified. The UI badges these differently and the page explains the policy —
-  keep that mapping when wiring a feed.
+* **Transfers:** no transfer provider is connected, so no moves or roster
+  snapshots are published. Add a verified source before exposing transfer rows.
 * **Events** use date-only `startDate`/`endDate` (`YYYY-MM-DD`) with a `format`
   (`lan | online | hybrid`) and `status` (`on-sale | invite-only | free-entry |
   sold-out`).
@@ -125,17 +124,15 @@ UI keeps working.
 ### Live behaviour
 
 The board is read, not polled, and it has one entry point: `getLiveBoard()` in
-`src/lib/esports/index.ts`. PandaScore, OpenDota, VLR and Liquipedia contribute in
-parallel, each allowed to fail on its own. Match results are normalised, cached, de-duplicated and split
-into live / upcoming / results; tournaments supplement the curated schedule. The
-board falls back to fixture matches when providers return none, while `/matches`
-keeps its curated archive alongside available provider rows.
+`src/lib/esports/index.ts`. PandaScore, OpenDota, VLR and approved Liquipedia LPDB
+access contribute in parallel, each allowed to fail on its own. Results are
+normalised, cached, de-duplicated and split into live / upcoming / completed; the
+board never substitutes fixture data when providers return none.
 
-Client-side polling is not wired. If you want second-by-second scores, add a
-small client component that fetches `/api/ticker` every N seconds and renders
-inside the existing `MatchCard` contract — the seed `status` values already drive
-every visual state. Keep `/matches` on ISR (`revalidate = 60`) for the cheap
-"near-live" board.
+Client-side polling is not wired. `/matches` uses ISR (`revalidate = 60`) for the
+near-live board. Provider team names and acronyms travel with normalized match
+rows, so a team absent from the static portfolio catalogue still renders from the
+match feed.
 
 Provider calls are always server-side, so keys never reach the browser. Put them
 in `.env.local` / Vercel env vars.
@@ -151,8 +148,8 @@ existing `fill` + aspect-ratio wrappers. Keep source images ≥1600px wide for
 
 * **New title:** add to `titles` and `teams` in `data/catalogue.ts`, then to
   `TitleId` in `lib/types.ts`. Filters, badges and match cards pick it up.
-* **New league:** add a `League` with standings to `data/leagues.ts`. The
-  `/leagues` switcher and `?league=` routing are automatic.
+* **Standings:** connect a provider before adding league tables; `/leagues` stays
+  empty until standings data is available.
 * **New vertical:** add an entry to `data/hubs.ts` and a route under `src/app/`.
   Navigation, the footer and the landing directory are generated from that list.
 
@@ -170,18 +167,16 @@ without any page becoming fragile.
 | --- | --- | --- | --- |
 | **PandaScore** | `PANDASCORE_TOKEN` | 1,000 req/hour; schedules and results are free | Running, upcoming and past matches plus upcoming tournaments across LoL, VALORANT, CS2, Dota 2 and Rocket League |
 | **OpenDota** | none | Keyless public API | Dota 2 pro matches, team ratings and selected pro-player aggregates |
-| **Liquipedia (LPDB v3)** | `LIQUIPEDIA_API_KEY` | Free for non-commercial use; access by request | Tournament records for supported wikis |
+| **Liquipedia (LPDB v3)** | `LIQUIPEDIA_API_KEY` | Approved access required; disabled without a key | Tournament records for supported wikis |
 | **VLR community mirror** | none | Shared mirror | VALORANT live and upcoming match list |
 
 OpenDota's `/live` endpoint carries no team names, so match results come from
 `/proMatches`; its separate stats panel uses team rankings and selected pro-player
-aggregates. PandaScore per-map performance stats are not part of the free feed, so
-the cross-title stats tables remain curated fixtures. Liquipedia's LPDB access and
-transfer schema require approval; this integration currently maps tournament data
-only. Transfers and roster snapshots remain editorial fixtures until a verified
-source and schema are available. MediaWiki returns wikitext, which is fine for resolving a
-circuit to a page and not fine for a scoreboard (see `scripts/liquipedia-probe.mjs`
-for the check that established this).
+aggregates. PandaScore per-map performance stats are not part of the free feed, and
+no cross-title stats are shown. The standings and transfers pages stay empty until
+connected providers return those records. Liquipedia LPDB access requires approval;
+the public MediaWiki API is not used for data ingestion because its terms direct
+structured data users to LPDB.
 
 ### Live switch
 
@@ -189,10 +184,11 @@ for the check that established this).
 ESPORTS_LIVE=0        # disable runtime provider calls; unset enables them
 ```
 
-Production builds use fixtures so CI and preview builds never depend on an
-upstream service. At runtime the feeds are enabled by default; set the switch to
-`0` to disable outbound requests. Providers that need credentials are skipped
-until configured, and `/api/health` reports which providers answered.
+Production builds skip provider calls and render empty competition states, so
+builds do not depend on upstream services. At runtime the feeds are enabled by
+default; set the switch to `0` to disable outbound requests. Providers that need
+credentials are skipped until configured, and `/api/health` reports which providers
+answered.
 
 ### Caching
 
@@ -214,23 +210,22 @@ Every provider response passes through `lib/esports/normalize.ts`, the only plac
 a raw JSON field is read. Guards are hand-written rather than schema-library
 based specifically so `npm ci` stays honest — no new dependency, no lockfile
 churn. A record that does not fit returns `null` and is dropped; a provider that
-throws contributes an empty array and a health note. If every provider fails, the
-curated fixtures are served and `LiveBoard.degraded` is `true`, which the
-`DataFreshness` component renders as "Curated fixture set" instead of a green
-dot next to a stale score.
+throws contributes an empty array and a health note. If no provider returns usable
+matches or tournaments, `LiveBoard.degraded` is `true` and `DataFreshness` says
+"No provider data".
 
 ### Attribution
 
-Liquipedia content is CC-BY-SA. Any page that renders it names Liquipedia and
-links back — the `/tournaments` footer does this, and it must stay.
+Liquipedia content is CC-BY-SA. Any page that renders it must name Liquipedia
+and link back to the source wiki.
 
 ### Env reference
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `ESPORTS_LIVE` | no | Runtime feeds are enabled by default; `0` disables provider calls. Production builds always use seeds |
+| `ESPORTS_LIVE` | no | Runtime feeds are enabled by default; `0` disables provider calls. Production builds skip providers and show no competition fixtures |
 | `PANDASCORE_TOKEN` | only for PandaScore | Bearer token from `pandascore.co` |
-| `LIQUIPEDIA_API_KEY` | only for LPDB | Requested from Liquipedia for non-commercial use |
+| `LIQUIPEDIA_API_KEY` | only for LPDB | Approved access key requested from Liquipedia |
 | `VLR_API_URL` | no | Point at your own mirror in production |
 | `ESPORTS_USER_AGENT` | no | Descriptive UA with a contact address (Liquipedia requires one) |
 | `NEXT_PUBLIC_SITE_URL` | no | Canonical origin for metadata, robots and the sitemap |
@@ -268,9 +263,8 @@ working. `.dockerignore` keeps `.git`, `.next`, `node_modules`, `artifacts` and
 local `.env*` files out of the build context so the lockfile install is the only
 one that happens.
 
-**Notes on this build:** match and tournament feeds are live where a provider is
-available; Dota 2 rankings and selected pro-player aggregates come from OpenDota.
-Cross-title stats, transfers, roster snapshots, standings and stories remain curated
-fixtures. Liquipedia transfers are not mapped until approved access and a verified
-schema are available. `SEED_NOW` in `lib/clock.ts` fixes fixture dates to 22 Nov 2026
-so the calendar and countdowns stay deterministic in builds.
+**Notes on this build:** match and tournament pages show provider-returned data
+only; Dota 2 rankings and selected pro-player aggregates come from OpenDota. No
+cross-title stats, transfer entries, roster snapshots or standings are fabricated.
+Editorial articles and portfolio content remain separate from the competition feeds.
+`SEED_NOW` in `lib/clock.ts` is used only for the static events calendar.

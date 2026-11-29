@@ -23,11 +23,11 @@ const NAV = [
 
 const MENU_LINKS = [
   { href: "/news", label: "News", note: "Reporting and league announcements" },
-  { href: "/matches", label: "Matches", note: "Live scores, fixtures and results" },
-  { href: "/tournaments", label: "Tournaments", note: "Brackets, schedules and circuits" },
-  { href: "/transfers", label: "Transfers", note: "Signings, reports and rumours" },
-  { href: "/stats", label: "Stats", note: "Team and player tables" },
-  { href: "/leagues", label: "Leagues", note: "Standings and season formats" },
+  { href: "/matches", label: "Matches", note: "Provider-supplied scores and fixtures" },
+  { href: "/tournaments", label: "Tournaments", note: "Provider listings and available details" },
+  { href: "/transfers", label: "Transfers", note: "Available when a verified source is connected" },
+  { href: "/stats", label: "Stats", note: "OpenDota rankings and Dota 2 player aggregates" },
+  { href: "/leagues", label: "Leagues", note: "Standings when a provider supplies them" },
   { href: "/cosplay", label: "Cosplay", note: "Builds, makers and studio shoots" },
   { href: "/events", label: "Events", note: "LANs, online cups and studio nights" },
   { href: "/gaming-tech", label: "Gaming & tech", note: "Hardware, patches and meta" },

@@ -23,8 +23,16 @@ function TickerItem({
   reference: string;
   titleFilter: string | null;
 }) {
-  const home = teamById.get(match.home.teamId)?.short ?? match.home.teamId.slice(0, 3).toUpperCase();
-  const away = teamById.get(match.away.teamId)?.short ?? match.away.teamId.slice(0, 3).toUpperCase();
+  const home =
+    match.home.short ??
+    teamById.get(match.home.teamId)?.short ??
+    match.home.name?.slice(0, 3).toUpperCase() ??
+    match.home.teamId.slice(0, 3).toUpperCase();
+  const away =
+    match.away.short ??
+    teamById.get(match.away.teamId)?.short ??
+    match.away.name?.slice(0, 3).toUpperCase() ??
+    match.away.teamId.slice(0, 3).toUpperCase();
   const title = titleById.get(match.titleId);
   const isLive = match.status === "live";
   const href = titleFilter ? `/matches?title=${encodeURIComponent(titleFilter)}` : "/matches";

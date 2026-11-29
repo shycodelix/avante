@@ -1,11 +1,9 @@
-# Content pipeline: seed data → CMS and match feed
+# Content pipeline: current sources and migration research
 
-`src/lib/content.ts` is the only read boundary in the app: every page and
-component calls it, and nothing else imports `src/data/*`. That is what makes
-this migration a set of function-body swaps rather than a refactor.
-
-Today all 30 exported readers return in-memory seed arrays, and
-`SEED_NOW = 2026-11-22T12:00Z` fixes "now" so builds are deterministic.
+`src/lib/content.ts` is the read boundary for editorial content and competition
+feeds. This document retains earlier CMS and provider research; its proposed
+migrations are not all implemented. The current provider-only competition
+behavior is documented in the root README.
 
 ## The split that matters
 

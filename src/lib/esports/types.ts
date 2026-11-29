@@ -7,7 +7,7 @@ import type { Match, Tournament } from "@/lib/types";
  * match, an OpenDota live game and a VLR row all come out as `BoardMatch`, and
  * the app keeps reading the `Match` contract it already knew.
  */
-export type ProviderId = "pandascore" | "opendota" | "liquipedia" | "vlr" | "seed";
+export type ProviderId = "pandascore" | "opendota" | "liquipedia" | "vlr";
 
 export interface ProviderHealth {
   id: ProviderId;
@@ -32,7 +32,7 @@ export interface LiveBoard {
   results: BoardMatch[];
   tournaments: Tournament[];
   health: ProviderHealth[];
-  /** True when no provider contributed and the board fell back to seed data. */
+  /** True when no provider returned any usable matches or tournaments. */
   degraded: boolean;
 }
 

@@ -120,8 +120,7 @@ export function BracketSnapshot({ tournament }: { tournament: Tournament }) {
   if (tournament.rounds.length === 0) {
     return (
       <p className="text-[11px] text-bone/35">
-        Bracket data arrives with the next feed refresh. The schedule and results
-        above are current.
+        No bracket details were returned by the connected provider.
       </p>
     );
   }

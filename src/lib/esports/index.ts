@@ -1,6 +1,3 @@
-import { matches as matchSeed } from "@/data/matches";
-import { tournaments as tournamentSeed } from "@/data/tournaments";
-import { SEED_NOW } from "@/lib/clock";
 import type { Tournament } from "@/lib/types";
 
 import { cached } from "./cache";
@@ -13,17 +10,9 @@ import { fetchVlrMatches } from "./providers/vlr";
 import type { BoardMatch, LiveBoard, ProviderHealth } from "./types";
 
 /**
- * The esports data boundary.
- *
- * One board entry point (`getLiveBoard`) with per-provider caches, so every page
- * sees the same board at the same moment. Four free providers contribute in
- * parallel, each independently allowed to fail; whatever comes back is
- * normalised, de-duplicated and split by state. If nothing comes back — no keys,
- * rate-limited, upstream down — the curated fixture set is served instead and
- * the board reports itself degraded rather than rendering empty.
- *
- * Runtime feeds are enabled unless `ESPORTS_LIVE=0`; production builds stay
- * on seed data and never depend on a third party.
+ * The esports data boundary. Provider data is cached, normalised and
+ * de-duplicated here. If a provider is unavailable, its rows are simply absent;
+ * the board never substitutes invented fixtures or results.
  */
 
 /** A board is a summary, not an archive: cap each rail. */
@@ -46,22 +35,15 @@ function dedupe(matches: BoardMatch[]): BoardMatch[] {
   return Array.from(seen.values());
 }
 
-function seedMatches(): BoardMatch[] {
-  return matchSeed.map((match) => ({ ...match, source: "seed" as const }));
-}
-
 function buildBoard(
   matches: BoardMatch[],
   tournaments: Tournament[],
   health: ProviderHealth[],
 ): LiveBoard {
   const unique = dedupe(matches);
-  const degraded = unique.every((match) => match.source === "seed");
 
   return {
-    // A seeded board is stamped with the seed clock, not the wall clock, so the
-    // countdowns in the ticker agree with the fixtures they describe.
-    generatedAt: degraded ? SEED_NOW.toISOString() : new Date().toISOString(),
+    generatedAt: new Date().toISOString(),
     live: unique
       .filter((match) => match.status === "live")
       .sort(byStartAsc)
@@ -76,7 +58,7 @@ function buildBoard(
       .slice(0, LIMITS.results),
     tournaments,
     health,
-    degraded,
+    degraded: unique.length === 0 && tournaments.length === 0,
   };
 }
 
@@ -92,27 +74,8 @@ function combineHealth(a: ProviderHealth, b: ProviderHealth): ProviderHealth {
   };
 }
 
-function seedHealth(note: string): ProviderHealth[] {
-  return [
-    {
-      id: "seed",
-      configured: true,
-      ok: true,
-      note,
-      items: matchSeed.length,
-      latencyMs: 0,
-    },
-  ];
-}
-
 async function loadBoard(): Promise<LiveBoard> {
-  if (!esportsConfig.live) {
-    return buildBoard(
-      seedMatches(),
-      tournamentSeed,
-      seedHealth("Live providers are disabled — serving the curated fixture set."),
-    );
-  }
+  if (!esportsConfig.live) return buildBoard([], [], []);
 
   const [panda, dota, vlr, liquipedia, pandaTournaments] = await Promise.all([
     cached("provider:pandascore:matches", esportsConfig.ttl.live, fetchPandaScoreMatches),
@@ -136,46 +99,28 @@ async function loadBoard(): Promise<LiveBoard> {
     vlr.health,
     liquipedia.health,
   ];
-  const live = [...panda.items, ...dota.items, ...vlr.items];
-  const tournaments = mergeTournaments(
-    [...liquipedia.items, ...pandaTournaments.items],
-    tournamentSeed,
-  );
+  const matches = [...panda.items, ...dota.items, ...vlr.items];
+  const tournaments = mergeTournaments([...liquipedia.items, ...pandaTournaments.items]);
 
-  if (live.length === 0) {
-    // Every match provider failed or returned nothing usable. The board still renders.
-    return buildBoard(
-      seedMatches(),
-      tournaments,
-      [...health, ...seedHealth("No provider returned fixtures — serving the curated fixture set.")],
-    );
-  }
-
-  return buildBoard(live, tournaments, health);
+  return buildBoard(matches, tournaments, health);
 }
 
-/**
- * Seed tournaments carry editorial detail (bracket rounds, venue, our own
- * write-up) that a provider record cannot. Start from them and top up with
- * provider entries the desk has not covered yet.
- */
-function mergeTournaments(live: Tournament[], seed: Tournament[]): Tournament[] {
-  const known = new Set(seed.map((tournament) => tournament.name.toLowerCase()));
-  const supplemental: Tournament[] = [];
-  for (const tournament of live) {
-    const key = tournament.name.toLowerCase();
-    if (known.has(key)) continue;
-    known.add(key);
-    supplemental.push(tournament);
-  }
-
-  return [...seed, ...supplemental].sort((a, b) => {
-    const weight =
-      (a.status === "active" ? 0 : a.status === "upcoming" ? 1 : 2) -
-      (b.status === "active" ? 0 : b.status === "upcoming" ? 1 : 2);
-    if (weight !== 0) return weight;
-    return byStartDesc(a, b);
-  });
+function mergeTournaments(tournaments: Tournament[]): Tournament[] {
+  const seen = new Set<string>();
+  return tournaments
+    .filter((tournament) => {
+      const key = `${tournament.titleId}:${tournament.name.toLowerCase()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => {
+      const weight =
+        (a.status === "active" ? 0 : a.status === "upcoming" ? 1 : 2) -
+        (b.status === "active" ? 0 : b.status === "upcoming" ? 1 : 2);
+      if (weight !== 0) return weight;
+      return byStartDesc(a, b);
+    });
 }
 
 /** Live scores, next fixtures, results, tournaments and per-provider health. */

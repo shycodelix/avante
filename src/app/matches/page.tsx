@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { TeamBadge } from "@/components/team-badge";
 import { titleById } from "@/data/catalogue";
-import { getLiveBoard, getMatches, getTeamOrFallback, getTitles } from "@/lib/content";
+import { getLiveBoard, getTeamOrFallback, getTitles } from "@/lib/content";
 import { formatKickoff } from "@/lib/format";
 import type { Match, MatchStatus, TitleId } from "@/lib/types";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({
   return {
     title: "Matches & live tracker",
     description:
-      "Live scores, upcoming fixtures and recent results across League of Legends, VALORANT, CS2, Rocket League, Dota 2 and Tekken 8.",
+      "Live scores, upcoming fixtures and recent results from connected esports data providers. Coverage varies by title.",
     alternates: { canonical },
     openGraph: openGraphBase(canonical),
   };
@@ -41,8 +41,8 @@ interface MatchesPageProps {
 }
 
 function ResultRow({ match }: { match: Match }) {
-  const home = getTeamOrFallback(match.home.teamId);
-  const away = getTeamOrFallback(match.away.teamId);
+  const home = getTeamOrFallback(match.home.teamId, match.home.name, match.home.short);
+  const away = getTeamOrFallback(match.away.teamId, match.away.name, match.away.short);
   const homeWon = (match.home.score ?? 0) > (match.away.score ?? 0);
   const title = titleById.get(match.titleId);
 
@@ -77,8 +77,8 @@ function EmptyState() {
     <div className="border border-bone/15 bg-ink-2 p-8">
       <h2 className="display-lg">No fixtures in this view.</h2>
       <p className="mt-3 max-w-md text-sm text-bone/55">
-        The schedule is quiet for this filter. Try another title, or look at
-        what is live right now.
+        No provider matches are available for this view. Try another title or
+        status filter.
       </p>
       <Link
         href="/matches"
@@ -95,26 +95,16 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
   const titleId = (params.title ?? "all") as TitleId | "all";
   const status = (params.status ?? "all") as MatchStatus | "all";
 
-  const [seedMatches, board, titles] = await Promise.all([
-    getMatches({ titleId, status }),
+  const [board, titles] = await Promise.all([
     getLiveBoard(),
     Promise.resolve(getTitles()),
   ]);
 
-  // Provider rows are appended to the curated archive rather than replacing it:
-  // a live feed that briefly returns nothing must not empty a page that had a
-  // full schedule a minute ago.
-  const feed = [...board.live, ...board.upcoming, ...board.results].filter(
-    (match) => match.source !== "seed",
+  const matches: Match[] = [...board.live, ...board.upcoming, ...board.results].filter(
+    (match) =>
+      (titleId === "all" || match.titleId === titleId) &&
+      (status === "all" || match.status === status),
   );
-
-  const combined: Match[] = [...feed, ...seedMatches].filter((match) => {
-    if (titleId !== "all" && match.titleId !== titleId) return false;
-    if (status !== "all" && match.status !== status) return false;
-    return true;
-  });
-
-  const matches = combined;
   const live = matches.filter((match) => match.status === "live");
   const upcoming = matches.filter((match) => match.status === "upcoming");
   const results = matches
@@ -133,7 +123,7 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
             as it happens.
           </>
         }
-        description="Live scores, the next fixtures on the calendar, and results with the series context that matters. Times are PHT; all six titles share one board."
+        description="Live scores, upcoming fixtures and recent results from connected providers. Coverage varies by title; times are shown in PHT."
         meta={[
           { label: "Live", value: String(live.length) },
           { label: "Fixtures", value: String(matches.length) },
@@ -230,8 +220,8 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
 
         <div className="mt-14 grid gap-6 border-t border-bone/10 pt-6 md:grid-cols-[1fr_auto] md:items-center">
           <p className="max-w-xl text-[11px] leading-relaxed text-bone/35">
-            Provider feeds are combined with the curated schedule; availability
-            and refresh state are shown above.
+            Only provider-supplied matches are shown. Availability and refresh
+            state are shown above.
           </p>
           <span className="text-[11px] text-bone/35">
             {new Set(matches.map((match) => match.titleId)).size} titles · times in

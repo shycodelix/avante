@@ -21,9 +21,8 @@ export function absoluteUrl(path: string): string {
 /**
  * Canonical path for a route, carrying its filter state.
  *
- * A filtered view canonicalises to itself (`/leagues?league=lcp`) instead of
- * collapsing into the hub root, so the filtered page is the one search engines
- * index. `all` and empty values are dropped, which keeps `/matches?title=all`
+ * Filtered views canonicalise to themselves instead of collapsing into the hub
+ * root. `all` and empty values are dropped, which keeps `/matches?title=all`
  * and `/matches` on a single canonical. Free-text search (`q`) is excluded on
  * purpose: a query string is a lookup, not a version of the page.
  */
