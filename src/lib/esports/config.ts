@@ -21,7 +21,10 @@ export const esportsConfig = {
     process.env.ESPORTS_LIVE !== "0",
 
   pandascore: {
-    token: process.env.PANDASCORE_TOKEN?.trim() || undefined,
+    token:
+      process.env.PANDASCORE_TOKEN?.trim() ||
+      process.env.PandaScore?.trim() ||
+      undefined,
     baseUrl: "https://api.pandascore.co",
   },
 
