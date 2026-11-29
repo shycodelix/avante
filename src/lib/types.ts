@@ -159,6 +159,8 @@ export interface Article {
   trending?: boolean;
   image?: string;
   imageAlt?: string;
+  sourceUrl?: string;
+  photoCredit?: string;
   /** A leak/report needs a visible sourcing status. */
   sourcing?: "confirmed" | "sources" | "rumour";
   /** Overrides the derived badge. Omit and the desk decides from the story. */

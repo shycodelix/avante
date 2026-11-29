@@ -126,8 +126,12 @@ export default async function ArticlePage({
               className="object-cover"
             />
           </div>
-          {article.imageAlt && (
-            <p className="mt-2 text-[10px] text-bone/30">{article.imageAlt}</p>
+          {(article.imageAlt || article.photoCredit) && (
+            <p className="mt-2 text-[10px] text-bone/30">
+              {article.imageAlt}
+              {article.imageAlt && article.photoCredit && " · "}
+              {article.photoCredit && `Photo: ${article.photoCredit}`}
+            </p>
           )}
         </div>
       )}
@@ -177,6 +181,19 @@ export default async function ArticlePage({
               </Link>
             ))}
           </div>
+          {article.sourceUrl && (
+            <p className="mt-5 text-[11px] text-bone/40">
+              Original article: {" "}
+              <a
+                href={article.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+              >
+                Avante Esports on Substack ↗
+              </a>
+            </p>
+          )}
         </div>
 
         <aside className="lg:col-span-3 lg:col-start-10">

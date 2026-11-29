@@ -1,4 +1,5 @@
 import type { Article } from "@/lib/types";
+import { substackArticles } from "@/data/substack-articles";
 
 const editors = {
   marta: { name: "Marta Vilela", role: "Editor-in-chief" },
@@ -498,4 +499,5 @@ export const articles: Article[] = [
       },
     ],
   },
+  ...substackArticles,
 ];
