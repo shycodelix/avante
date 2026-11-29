@@ -24,13 +24,13 @@ export async function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <Link href="/" aria-label="Avante Esports — home" className="inline-flex items-center">
-              <span className="relative block h-14 w-28 overflow-hidden" aria-hidden>
+              <span className="relative block h-16 w-[9.5rem] overflow-hidden" aria-hidden>
                 <Image
                   src="/brand/avante-logo-white.svg"
                   alt=""
                   width={1920}
                   height={1080}
-                  className="absolute left-1/2 top-1/2 h-auto w-[168px] max-w-none -translate-x-1/2 -translate-y-1/2"
+                  className="absolute left-1/2 top-1/2 h-auto w-[200px] max-w-none -translate-x-1/2 -translate-y-1/2 bg-transparent"
                 />
               </span>
             </Link>

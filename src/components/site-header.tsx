@@ -79,14 +79,14 @@ export function SiteHeader({
             className="group flex shrink-0 items-center"
             aria-label="Avante Esports — home"
           >
-            <span className="relative block h-11 w-[5.5rem] overflow-hidden" aria-hidden>
+            <span className="relative block h-12 w-[7.75rem] overflow-hidden" aria-hidden>
               <Image
                 src="/brand/avante-logo-white.svg"
                 alt=""
                 width={1920}
                 height={1080}
                 priority
-                className="absolute left-1/2 top-1/2 h-auto w-[132px] max-w-none -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 group-hover:scale-[1.03]"
+                className="absolute left-1/2 top-1/2 h-auto w-[160px] max-w-none -translate-x-1/2 -translate-y-1/2 bg-transparent transition-transform duration-300 group-hover:scale-[1.03]"
               />
             </span>
           </Link>
