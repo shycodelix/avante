@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { authMethods } from "@/lib/auth/config";
+import { authMethods, missingProviderConfig, sessionSecretSource } from "@/lib/auth/config";
 import { getLiveBoard } from "@/lib/content";
 import { cacheSnapshot } from "@/lib/esports/cache";
 import { esportsConfig } from "@/lib/esports/config";
@@ -31,7 +31,14 @@ export async function GET() {
       liquipedia: esportsConfig.liquipedia.key ? "configured" : "missing",
       vlr: esportsConfig.vlr.baseUrl ? "configured" : "missing",
     },
-    accounts: authMethods(),
+    accounts: {
+      methods: authMethods(),
+      secret: sessionSecretSource(),
+      missing: {
+        google: missingProviderConfig("google"),
+        apple: missingProviderConfig("apple"),
+      },
+    },
     cms: { wordpress: wordpressEnabled() },
     sync: { cronSecret: Boolean(process.env.CRON_SECRET?.trim()) },
   };

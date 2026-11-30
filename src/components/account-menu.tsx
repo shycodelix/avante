@@ -314,9 +314,8 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
                     <div className="mt-6">
                       {methods?.email === false ? (
                         <p className="border border-dashed border-bone/20 px-3 py-3 text-[11px] leading-relaxed text-bone/40">
-                          Accounts are switched off on this deployment. Set{" "}
-                          <code className="text-bone/60">AUTH_SECRET</code> to enable email
-                          sign-in; Google and Apple are optional extras.
+                          Accounts are switched off on this deployment (
+                          <code className="text-bone/60">AUTH_ACCOUNTS=0</code>).
                         </p>
                       ) : (
                         <EmailAuthForm onSignedIn={handleSignedIn} />

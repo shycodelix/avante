@@ -51,21 +51,27 @@ function base64url(input: Buffer | string): string {
  * internal one, and the redirect URI must match what is registered with the
  * provider byte for byte.
  */
-export function resolveOrigin(request: Request): string {
+export function originFromHeaders(headers: { get(name: string): string | null }): string {
   const configured = process.env.AUTH_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");
 
-  const forwardedHost = request.headers.get("x-forwarded-host");
+  const forwardedHost = headers.get("x-forwarded-host");
   if (forwardedHost) {
-    const proto = request.headers.get("x-forwarded-proto") === "http" ? "http" : "https";
+    const proto = headers.get("x-forwarded-proto") === "http" ? "http" : "https";
     return `${proto}://${forwardedHost}`;
   }
 
-  try {
-    return new URL(request.url).origin;
-  } catch {
-    return "http://localhost:3000";
+  const host = headers.get("host");
+  if (host) {
+    const proto = process.env.NODE_ENV === "production" ? "https" : "http";
+    return `${proto}://${host}`;
   }
+
+  return "http://localhost:3000";
+}
+
+export function resolveOrigin(request: Request): string {
+  return originFromHeaders(request.headers);
 }
 
 function requestOrigin(request: Request): string {

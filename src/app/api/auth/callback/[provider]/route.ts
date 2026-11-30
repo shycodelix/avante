@@ -62,7 +62,7 @@ async function complete(
     });
 
     const token = createSessionToken(user.id);
-    if (!token) return failure(request, "not_configured", "AUTH_SECRET is not set");
+    if (!token) return failure(request, "not_configured", "Accounts are switched off");
 
     const origin = resolveOrigin(request);
     const response = NextResponse.redirect(new URL(profile.next, redirectOrigin(request)));

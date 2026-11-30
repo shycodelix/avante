@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 
 import { EmailAuthForm } from "@/components/email-auth-form";
 import { PageHeader } from "@/components/page-header";
 import { providerName } from "@/lib/account";
 import { authEnabled, providerAvailability } from "@/lib/auth/config";
+import { originFromHeaders } from "@/lib/auth/oauth";
 import { getSessionUser } from "@/lib/auth/session";
 import { getTitle } from "@/lib/content";
 import type { AuthProvider } from "@/lib/types";
@@ -27,9 +29,19 @@ export default async function AccountPage({
 }: {
   searchParams: Promise<{ error?: string; reason?: string }>;
 }) {
-  const [user, params] = await Promise.all([getSessionUser(), searchParams]);
+  const [user, params, head] = await Promise.all([
+    getSessionUser(),
+    searchParams,
+    headers(),
+  ]);
   const providers = providerAvailability();
   const emailEnabled = authEnabled();
+
+  const origin = originFromHeaders(head);
+  const callbacks = {
+    google: `${origin}/api/auth/callback/google`,
+    apple: `${origin}/api/auth/callback/apple`,
+  };
 
   return (
     <>
@@ -54,6 +66,18 @@ export default async function AccountPage({
                 Sign-in did not complete.
               </p>
               <p className="mt-1 text-bone/60">{params.reason ?? params.error}</p>
+              {params.error === "provider_error" && (
+                <>
+                  <p className="mt-3 text-[11px] leading-relaxed text-bone/50">
+                    If the provider refused the redirect, register exactly these URIs in its
+                    console — the scheme, host and path all have to match:
+                  </p>
+                  <ul className="mt-2 space-y-1 font-mono text-[11px] text-bone/70">
+                    <li>{callbacks.google}</li>
+                    <li>{callbacks.apple}</li>
+                  </ul>
+                </>
+              )}
             </div>
           )}
 
@@ -152,8 +176,8 @@ export default async function AccountPage({
                   <EmailAuthForm />
                 ) : (
                   <p className="border border-dashed border-bone/20 px-3 py-3 text-[11px] leading-relaxed text-bone/40">
-                    Accounts are switched off on this deployment. Set{" "}
-                    <code className="text-bone/60">AUTH_SECRET</code> to enable them.
+                    Accounts are switched off on this deployment (
+                    <code className="text-bone/60">AUTH_ACCOUNTS=0</code>).
                   </p>
                 )}
               </div>
@@ -211,8 +235,9 @@ export default async function AccountPage({
               <li>Saves stories you want to come back to.</li>
             </ul>
             <p className="mt-5 text-[11px] leading-relaxed text-bone/30">
-              Reads, matches, transfers and stats stay open to everyone. Sign-in uses Google
-              or Apple OAuth; no password is stored here.
+              Reads, matches, transfers and stats stay open to everyone. Email sign-in
+              stores a scrypt hash of your password and nothing else; Google and Apple pass
+              through an OAuth provider and no password is kept for those.
             </p>
             <a
               href="mailto:avanteesports@gmail.com"

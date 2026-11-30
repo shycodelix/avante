@@ -322,16 +322,24 @@ empty. Editorial articles and portfolio content remain separate.
 
 ## 5. Reader accounts (email, Google, Apple)
 
-Signing up with an email and password is the built-in method and needs nothing
-but `AUTH_SECRET`; Google and Apple are optional shortcuts that appear when
-their credentials exist. Every desk stays readable without an account. The
-implementation is dependency-free on purpose — `npm ci` in the Dockerfile and CI
-runs from the committed lockfile, and adding an auth package would mean
-regenerating it.
+Signing up with an email and password is the built-in method; Google and Apple
+are optional shortcuts that appear when their credentials exist. Every desk stays
+readable without an account. The implementation is dependency-free on purpose —
+`npm ci` in the Dockerfile and CI runs from the committed lockfile, and adding
+an auth package would mean regenerating it.
+
+`AUTH_SECRET` signs the session cookie, and it is the one setting worth adding.
+Left unset, a secret is generated on first use and written to
+`<AUTH_STORE_PATH>/auth-secret` (mode 0600; `.data/` is ignored by git), so email
+accounts work on a fresh deployment with nothing configured at all. It lives on
+the container's filesystem: a redeploy that replaces that filesystem issues a new
+secret and signs everyone out, and two instances would not share one. Set
+`AUTH_SECRET` once that matters; `AUTH_ACCOUNTS=0` turns every method off.
 
 | Piece | File | Behaviour |
 | --- | --- | --- |
-| Provider config | `lib/auth/config.ts` | Reads `AUTH_SECRET`, Google and Apple credentials at call time; `authMethods()` drives the interface |
+| Provider config | `lib/auth/config.ts` | Reads Google and Apple credentials at call time; `authMethods()` drives the interface |
+| Signing secret | `lib/auth/secret.ts` | `AUTH_SECRET`, else a generated secret kept beside the profile store, else memory only |
 | Credentials | `lib/auth/credentials.ts` | scrypt from `node:crypto` with the parameters encoded in the stored string, constant-time verification, email and password validation |
 | Rate limit | `lib/auth/rate-limit.ts` | Six failed attempts per address and 24 per host per 15 minutes, in memory per instance |
 | Authorisation | `lib/auth/oauth.ts` | Authorisation-code flow with PKCE (S256). Apple gets `response_mode=form_post` and an ES256 client-secret JWT signed from the `.p8` key |
@@ -346,13 +354,40 @@ identities they cannot reconcile; signing in never confirms whether an address
 exists. There is no verification mail (no mail service is configured) and no
 password reset, so the form points at the desk's address instead of a dead link.
 
+### Making Google or Apple work
+
+Both are ordinary OAuth clients the site owner registers — no third party holds
+the accounts. `/status` prints the exact callback URLs for the host you are on;
+copy them character for character, including the scheme.
+
+**Google** (about five minutes)
+1. Google Cloud Console → APIs & Services → Credentials → *Create credentials* →
+   *OAuth client ID* → **Web application**.
+2. Add `<origin>/api/auth/callback/google` as an authorised redirect URI. Add the
+   published domain as well if you also test on the preview host.
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+
+**Apple** (needs a paid Apple Developer account)
+1. Identifiers → **Services IDs** → create one, enable *Sign in with Apple*, and
+   set its return URL to `<origin>/api/auth/callback/apple`.
+2. Keys → create a *Sign in with Apple* key and download the `.p8` once.
+3. Set `APPLE_ID` (the Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
+   `APPLE_PRIVATE_KEY` (the `.p8` contents, real newlines or `\n` escapes). The
+   client secret JWT is signed by the app; there is nothing to generate by hand.
+
+A provider that answers `redirect_uri_mismatch` is telling you the URI it
+expected; the account page prints both URIs next to the error. `AUTH_URL` pins
+the origin those URIs are built from when the site sits behind a proxy.
+
+
 Session state is read from `/api/auth/session` on the client rather than from a
 cookie in the root layout, so editorial routes keep their ISR cache. Profile
 shape: `id`, `email`, `name`, `avatarUrl`, `provider`, `favoriteGames`,
 `followedTeams`, `bookmarkedArticles`, `createdAt`, `updatedAt`.
 
 The container filesystem is ephemeral: mount a volume and point `AUTH_STORE_PATH`
-at it if accounts must survive a restart.
+at it if accounts must survive a restart. That volume keeps the generated signing
+secret too; with `AUTH_SECRET` set, only the profiles depend on it.
 
 ---
 

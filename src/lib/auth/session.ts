@@ -2,8 +2,9 @@
  * Signed session cookies.
  *
  * The cookie carries only a user id and an expiry; everything else is read from
- * the store on demand. The value is HMAC-SHA256 signed with `AUTH_SECRET`, so a
- * reader cannot mint a session for someone else's id.
+ * the store on demand. The value is HMAC-SHA256 signed with the session secret
+ * (`AUTH_SECRET`, or the one `lib/auth/secret.ts` generates), so a reader cannot
+ * mint a session for someone else's id.
  */
 
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -12,7 +13,8 @@ import type { NextResponse } from "next/server";
 
 import type { SessionUser } from "@/lib/types";
 
-import { AUTH_COOKIES, SESSION_DAYS, authConfig } from "./config";
+import { AUTH_COOKIES, SESSION_DAYS } from "./config";
+import { sessionSecret } from "./secret";
 import { getUser, toSessionUser } from "./store";
 
 export interface SessionPayload {
@@ -40,8 +42,7 @@ function signature(value: string, secret: string): string {
 }
 
 export function createSessionToken(userId: string): string | undefined {
-  const secret = authConfig.secret;
-  if (!secret) return undefined;
+  const secret = sessionSecret();
 
   const now = Math.floor(Date.now() / 1000);
   const payload: SessionPayload = {
@@ -54,8 +55,7 @@ export function createSessionToken(userId: string): string | undefined {
 }
 
 export function verifySessionToken(token: string): SessionPayload | undefined {
-  const secret = authConfig.secret;
-  if (!secret) return undefined;
+  const secret = sessionSecret();
 
   const [body, mac] = token.split(".");
   if (!body || !mac) return undefined;
@@ -99,8 +99,6 @@ export function attachSession(response: NextResponse, userId: string, origin: st
 
 /** The signed-in reader for the current request, if any. */
 export async function getSessionUser(): Promise<SessionUser | undefined> {
-  if (!authConfig.secret) return undefined;
-
   const jar = await cookies();
   const token = jar.get(AUTH_COOKIES.session)?.value;
   if (!token) return undefined;

@@ -10,6 +10,8 @@
 
 import type { AuthMethods, AuthProvider } from "@/lib/types";
 
+import { sessionSecret, secretSource, type SecretSource } from "./secret";
+
 export const AUTH_COOKIES = {
   session: "avante_session",
   oauth: "avante_oauth",
@@ -26,20 +28,33 @@ function trimmed(value: string | undefined): string | undefined {
   return next ? next : undefined;
 }
 
+/** First non-empty value, so common alternative variable names also work. */
+function first(...values: (string | undefined)[]): string | undefined {
+  for (const value of values) {
+    const next = trimmed(value);
+    if (next) return next;
+  }
+  return undefined;
+}
+
+/** `AUTH_ACCOUNTS=0` switches every method off without removing credentials. */
+function accountsDisabled(): boolean {
+  return process.env.AUTH_ACCOUNTS?.trim() === "0";
+}
+
 export const authConfig = {
-  secret: trimmed(process.env.AUTH_SECRET),
   google: {
-    clientId: trimmed(process.env.GOOGLE_CLIENT_ID),
-    clientSecret: trimmed(process.env.GOOGLE_CLIENT_SECRET),
+    clientId: first(process.env.GOOGLE_CLIENT_ID, process.env.AUTH_GOOGLE_ID),
+    clientSecret: first(process.env.GOOGLE_CLIENT_SECRET, process.env.AUTH_GOOGLE_SECRET),
     authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
     tokenUrl: "https://oauth2.googleapis.com/token",
     userInfoUrl: "https://openidconnect.googleapis.com/v1/userinfo",
     scope: "openid email profile",
   },
   apple: {
-    clientId: trimmed(process.env.APPLE_ID),
+    clientId: first(process.env.APPLE_ID, process.env.APPLE_CLIENT_ID, process.env.AUTH_APPLE_ID),
     /** A pre-generated client secret JWT, when one is supplied directly. */
-    clientSecret: trimmed(process.env.APPLE_SECRET),
+    clientSecret: first(process.env.APPLE_SECRET, process.env.AUTH_APPLE_SECRET),
     teamId: trimmed(process.env.APPLE_TEAM_ID),
     keyId: trimmed(process.env.APPLE_KEY_ID),
     /** Contents of the .p8 file; `\n` escapes are normalised by `applePrivateKey()`. */
@@ -69,11 +84,18 @@ export function isProviderConfigured(provider: AuthProvider): boolean {
 /**
  * Whether accounts can work at all.
  *
- * Without a signing secret a session cookie could be forged, so sign-in is
- * switched off rather than degraded.
+ * A signing secret is what stops a session cookie being forged, so without one
+ * sign-in is switched off rather than degraded. `AUTH_SECRET` is preferred, but
+ * one is generated and kept beside the profile store when it is absent, so email
+ * accounts work on a fresh deployment with nothing configured.
  */
 export function authEnabled(): boolean {
-  return Boolean(authConfig.secret);
+  return !accountsDisabled() && Boolean(sessionSecret());
+}
+
+/** Where the signing secret came from: the environment, a file, or memory. */
+export function sessionSecretSource(): SecretSource {
+  return secretSource();
 }
 
 export function providerAvailability(): { google: boolean; apple: boolean } {
@@ -86,9 +108,34 @@ export function providerAvailability(): { google: boolean; apple: boolean } {
 /**
  * Every way a reader can sign in.
  *
- * Email is the built-in method and needs nothing but `AUTH_SECRET`; Google and
- * Apple are extras that switch themselves off until their credentials exist.
+ * Email is the built-in method and needs no third party; Google and Apple are
+ * extras that switch themselves off until their credentials exist.
  */
 export function authMethods(): AuthMethods {
   return { email: authEnabled(), ...providerAvailability() };
+}
+
+/**
+ * The variables still missing before a provider can work.
+ *
+ * Empty means configured. Shown on `/status` and in `/api/health` so a
+ * half-finished setup names the exact variable instead of just saying "off".
+ */
+export function missingProviderConfig(provider: AuthProvider): string[] {
+  const missing: string[] = [];
+  if (accountsDisabled()) missing.push("AUTH_ACCOUNTS");
+
+  if (provider === "google") {
+    if (!authConfig.google.clientId) missing.push("GOOGLE_CLIENT_ID");
+    if (!authConfig.google.clientSecret) missing.push("GOOGLE_CLIENT_SECRET");
+    return missing;
+  }
+
+  if (!authConfig.apple.clientId) missing.push("APPLE_ID");
+  if (!authConfig.apple.clientSecret) {
+    if (!authConfig.apple.teamId) missing.push("APPLE_TEAM_ID");
+    if (!authConfig.apple.keyId) missing.push("APPLE_KEY_ID");
+    if (!applePrivateKey()) missing.push("APPLE_PRIVATE_KEY");
+  }
+  return missing;
 }

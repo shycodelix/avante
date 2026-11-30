@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 
 import { PageHeader } from "@/components/page-header";
-import { authEnabled, providerAvailability } from "@/lib/auth/config";
+import {
+  authEnabled,
+  missingProviderConfig,
+  providerAvailability,
+  sessionSecretSource,
+} from "@/lib/auth/config";
+import { originFromHeaders } from "@/lib/auth/oauth";
 import { accountStoreHealth } from "@/lib/auth/store";
 import { getProviderHealth } from "@/lib/content";
 import { esportsConfig } from "@/lib/esports/config";
@@ -82,10 +89,43 @@ function healthMeta(entry: ProviderHealth | undefined): string | undefined {
 }
 
 export default async function StatusPage() {
-  const [health, store] = await Promise.all([getProviderHealth(), accountStoreHealth()]);
+  const [health, store, head] = await Promise.all([
+    getProviderHealth(),
+    accountStoreHealth(),
+    headers(),
+  ]);
   const byId = new Map(health.map((entry) => [entry.id, entry]));
   const providers = providerAvailability();
   const checkedAt = new Date().toISOString();
+
+  const origin = originFromHeaders(head);
+  const missing = {
+    google: missingProviderConfig("google"),
+    apple: missingProviderConfig("apple"),
+  };
+  const missingLabel = (provider: "google" | "apple"): string | undefined => {
+    const list = missing[provider];
+    return list.length > 0 ? `Missing: ${list.join(", ")}` : undefined;
+  };
+
+  const onVolume = store.persistent && Boolean(process.env.AUTH_STORE_PATH?.trim());
+
+  const secret = sessionSecretSource();
+  const emailState =
+    !authEnabled()
+      ? { ok: false, label: "Off" }
+      : secret === "environment"
+        ? { ok: true, label: "AUTH_SECRET" }
+        : secret === "file"
+          ? { ok: true, label: "Generated" }
+          : { ok: true, label: "In memory" };
+
+  const emailDetail =
+    secret === "environment"
+      ? "Built-in sign-up and sign-in: scrypt-hashed passwords, eight-character minimum, six failed attempts per address per 15 minutes. Sessions are signed with AUTH_SECRET. No verification mail is sent — no mail service is configured."
+      : secret === "file"
+        ? "AUTH_SECRET is not set, so a signing secret was generated once and kept beside the profile store. Accounts work as they are; a redeploy that replaces the container filesystem issues a new secret and signs everyone out. Set AUTH_SECRET to keep sessions across redeploys."
+        : "AUTH_SECRET is not set and the store directory is not writable, so the signing secret lives in memory only: sessions survive requests but not a restart. Set AUTH_SECRET for a stable one.";
 
   return (
     <>
@@ -157,33 +197,68 @@ export default async function StatusPage() {
             <Row
               name="Email & password"
               env="AUTH_SECRET"
-              state={<State ok={authEnabled()} />}
-              detail="Built-in sign-up and sign-in: scrypt-hashed passwords, eight-character minimum, six failed attempts per address per 15 minutes. No verification mail is sent — no mail service is configured."
+              state={<State ok={emailState.ok} label={emailState.label} />}
+              detail={emailDetail}
             />
             <Row
               name="Google"
               env="GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET"
               state={<State ok={providers.google} />}
-              detail="Optional. Redirect URI to register: /api/auth/callback/google."
+              detail="Optional. Authorisation-code flow with PKCE; the redirect URI below must be registered in the Google Cloud console exactly as written."
+              meta={missingLabel("google")}
             />
             <Row
               name="Apple"
               env="APPLE_ID + APPLE_SECRET or APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY"
               state={<State ok={providers.apple} />}
-              detail="Optional. Redirect URI to register: /api/auth/callback/apple. The client secret JWT is signed here when the .p8 key is supplied."
+              detail="Optional. The client secret JWT is signed here from the .p8 key, and the Apple return URL must match the callback below exactly."
+              meta={missingLabel("apple")}
             />
             <Row
               name="Profile store"
               env="AUTH_STORE_PATH"
               state={
                 <State
-                  ok={store.persistent}
-                  label={store.persistent ? "Writable" : "Memory only"}
+                  ok={onVolume}
+                  label={
+                    store.persistent
+                      ? onVolume
+                        ? "On a volume"
+                        : "Ephemeral"
+                      : "Memory only"
+                  }
                 />
               }
-              detail="Profiles are a JSON file. A container without a mounted volume loses them on restart; point AUTH_STORE_PATH at a volume to keep accounts."
+              detail={
+                onVolume
+                  ? "Profiles live in the directory AUTH_STORE_PATH points at, so accounts survive a restart."
+                  : "Profiles are a JSON file on the container's own filesystem: they survive requests but not a restart or redeploy. Point AUTH_STORE_PATH at a mounted volume to keep accounts."
+              }
               meta={`${store.users} ${store.users === 1 ? "profile" : "profiles"} stored`}
             />
+          </div>
+
+          <div className="mt-8 border border-bone/15 bg-ink-2 p-5">
+            <h3 className="text-[10px] uppercase tracking-[0.12em] text-bone/35">
+              Callback URLs to register
+            </h3>
+            <p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-bone/45">
+              Built from the request host this page was reached on ({origin}). They must
+              match the provider console byte for byte — a trailing slash, the wrong
+              subdomain or a different protocol is what a <code>redirect_uri_mismatch</code>{" "}
+              is. Set <code className="text-bone/60">AUTH_URL</code> to pin the origin when
+              the site is reached through a proxy.
+            </p>
+            <ul className="mt-3 space-y-1.5 font-mono text-[11px] leading-relaxed text-bone/70">
+              <li>
+                <span className="text-bone/35">Google</span>{" "}
+                {origin}/api/auth/callback/google
+              </li>
+              <li>
+                <span className="text-bone/35">Apple</span>{" "}
+                {origin}/api/auth/callback/apple
+              </li>
+            </ul>
           </div>
         </section>
 

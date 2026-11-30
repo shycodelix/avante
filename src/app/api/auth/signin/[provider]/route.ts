@@ -51,10 +51,14 @@ export async function GET(
   }
 
   const response = NextResponse.redirect(authorization.url);
+  const secure = origin.startsWith("https://");
   response.cookies.set(AUTH_COOKIES.oauth, authorization.stateCookie, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: origin.startsWith("https://"),
+    // Apple answers with a cross-site form POST (`response_mode=form_post`),
+    // and a Lax cookie is not sent on one. The state cookie therefore has to be
+    // SameSite=None wherever the site is served over https.
+    sameSite: secure ? "none" : "lax",
+    secure,
     path: "/",
     maxAge: OAUTH_STATE_SECONDS,
   });
