@@ -9,6 +9,7 @@
  * `persistent: false` rather than failing sign-in.
  */
 
+import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -139,6 +140,51 @@ export async function upsertUser(input: UpsertInput): Promise<UserProfile> {
 export type UserPatch = Partial<
   Pick<UserProfile, "favoriteGames" | "followedTeams" | "bookmarkedArticles" | "name" | "avatarUrl">
 >;
+
+export interface EmailSignupInput {
+  email: string;
+  name: string;
+  passwordHash: string;
+}
+
+/**
+ * Create an email/password account.
+ *
+ * The id is derived from the address, so a second signup for the same email can
+ * never produce a second row — the route refuses it before this is called.
+ */
+export async function createEmailUser(input: EmailSignupInput): Promise<UserProfile> {
+  const users = await load();
+  const now = new Date().toISOString();
+  const digest = createHash("sha256").update(input.email.toLowerCase()).digest("hex");
+  const id = `email:${digest.slice(0, 24)}`;
+
+  const created: UserProfile = {
+    id,
+    email: input.email,
+    name: input.name,
+    provider: "email",
+    passwordHash: input.passwordHash,
+    favoriteGames: [],
+    followedTeams: [],
+    bookmarkedArticles: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  users.set(id, created);
+  await persist(users);
+  return created;
+}
+
+/** The email account for an address, if one has a password set. */
+export async function findLocalUserByEmail(email: string): Promise<UserProfile | undefined> {
+  const needle = email.trim().toLowerCase();
+  for (const user of (await load()).values()) {
+    if (user.passwordHash && user.email.toLowerCase() === needle) return user;
+  }
+  return undefined;
+}
 
 export async function updateUser(id: string, patch: UserPatch): Promise<UserProfile | undefined> {
   const users = await load();

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { authEnabled, providerAvailability } from "@/lib/auth/config";
+import { authMethods } from "@/lib/auth/config";
 import { getLiveBoard } from "@/lib/content";
 import { cacheSnapshot } from "@/lib/esports/cache";
 import { esportsConfig } from "@/lib/esports/config";
@@ -18,7 +18,6 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const board = await getLiveBoard();
-  const providers = providerAvailability();
 
   const setup = {
     competition: {
@@ -32,7 +31,7 @@ export async function GET() {
       liquipedia: esportsConfig.liquipedia.key ? "configured" : "missing",
       vlr: esportsConfig.vlr.baseUrl ? "configured" : "missing",
     },
-    accounts: { enabled: authEnabled(), ...providers },
+    accounts: authMethods(),
     cms: { wordpress: wordpressEnabled() },
     sync: { cronSecret: Boolean(process.env.CRON_SECRET?.trim()) },
   };

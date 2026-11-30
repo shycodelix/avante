@@ -8,6 +8,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import type { NextResponse } from "next/server";
 
 import type { SessionUser } from "@/lib/types";
 
@@ -86,6 +87,15 @@ export const sessionCookie = {
     };
   },
 };
+
+/** Sign a reader in on any response that can carry a cookie. */
+export function attachSession(response: NextResponse, userId: string, origin: string): NextResponse {
+  const token = createSessionToken(userId);
+  if (token) {
+    response.cookies.set(sessionCookie.name, token, sessionCookie.options(origin));
+  }
+  return response;
+}
 
 /** The signed-in reader for the current request, if any. */
 export async function getSessionUser(): Promise<SessionUser | undefined> {

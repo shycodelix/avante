@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EmailAuthForm } from "@/components/email-auth-form";
 import { PageHeader } from "@/components/page-header";
-import { providerAvailability } from "@/lib/auth/config";
+import { providerName } from "@/lib/account";
+import { authEnabled, providerAvailability } from "@/lib/auth/config";
 import { getSessionUser } from "@/lib/auth/session";
 import { getTitle } from "@/lib/content";
 import type { AuthProvider } from "@/lib/types";
@@ -11,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Your account",
-  description: "Sign in with Google or Apple to follow titles and teams, and save stories.",
+  description: "Create an account with your email, or continue with Google or Apple.",
   robots: { index: false, follow: false },
 };
 
@@ -27,7 +29,7 @@ export default async function AccountPage({
 }) {
   const [user, params] = await Promise.all([getSessionUser(), searchParams]);
   const providers = providerAvailability();
-  const anyConfigured = providers.google || providers.apple;
+  const emailEnabled = authEnabled();
 
   return (
     <>
@@ -37,7 +39,7 @@ export default async function AccountPage({
         description={
           user
             ? "Your follows, favourites and saved stories are stored against this account."
-            : "An account lets you follow titles and teams, and save stories for later. Reading never requires one."
+            : "Create an account with your email, or use Google or Apple if you prefer. Reading never requires one."
         }
       />
 
@@ -64,7 +66,7 @@ export default async function AccountPage({
                 <p className="mt-2 text-[15px] text-bone">{user.name}</p>
                 <p className="text-[12px] text-bone/50">{user.email}</p>
                 <p className="mt-2 text-[11px] text-bone/35">
-                  Via {user.provider === "google" ? "Google" : "Apple"} · member since{" "}
+                  Via {providerName(user.provider)} · member since{" "}
                   {new Date(user.createdAt).toLocaleDateString("en-GB", {
                     day: "numeric",
                     month: "short",
@@ -138,40 +140,62 @@ export default async function AccountPage({
               </section>
             </div>
           ) : (
-            <div className="space-y-3">
-              {PROVIDERS.map((provider) => {
-                const enabled = providers[provider.id];
-                if (!enabled) {
+            <div>
+              <div className="border border-bone/15 bg-ink-2 p-5 sm:p-6">
+                <h2 className="font-display text-xl tracking-[-0.03em] text-bone">
+                  Email &amp; password
+                </h2>
+                <p className="mb-4 mt-1 text-[11px] text-bone/40">
+                  The built-in method — no Google or Apple account needed.
+                </p>
+                {emailEnabled ? (
+                  <EmailAuthForm />
+                ) : (
+                  <p className="border border-dashed border-bone/20 px-3 py-3 text-[11px] leading-relaxed text-bone/40">
+                    Accounts are switched off on this deployment. Set{" "}
+                    <code className="text-bone/60">AUTH_SECRET</code> to enable them.
+                  </p>
+                )}
+              </div>
+
+              <div className="my-6 flex items-center gap-3">
+                <span className="h-px flex-1 bg-bone/10" aria-hidden />
+                <span className="text-[10px] uppercase tracking-[0.12em] text-bone/25">or</span>
+                <span className="h-px flex-1 bg-bone/10" aria-hidden />
+              </div>
+
+              <div className="space-y-3">
+                {PROVIDERS.map((provider) => {
+                  const enabled = providers[provider.id];
+                  if (!enabled) {
+                    return (
+                      <div
+                        key={provider.id}
+                        className="flex items-center justify-between border border-dashed border-bone/20 px-4 py-3 text-[12px] text-bone/40"
+                      >
+                        <span>{provider.label}</span>
+                        <span className="text-[10px]">Optional</span>
+                      </div>
+                    );
+                  }
                   return (
-                    <div
+                    <a
                       key={provider.id}
-                      className="flex items-center justify-between border border-dashed border-bone/20 px-4 py-3 text-[12px] text-bone/40"
+                      href={`/api/auth/signin/${provider.id}?next=/account`}
+                      className="flex items-center justify-between border border-bone/25 px-4 py-3 text-[13px] text-bone transition-colors hover:border-cobalt hover:bg-cobalt/10"
                     >
                       <span>{provider.label}</span>
-                      <span className="text-[10px]">Not configured</span>
-                    </div>
+                      <span className="text-[10px] text-bone/40">{provider.note}</span>
+                    </a>
                   );
-                }
-                return (
-                  <a
-                    key={provider.id}
-                    href={`/api/auth/signin/${provider.id}?next=/account`}
-                    className="flex items-center justify-between border border-bone/25 px-4 py-3 text-[13px] text-bone transition-colors hover:border-cobalt hover:bg-cobalt/10"
-                  >
-                    <span>{provider.label}</span>
-                    <span className="text-[10px] text-bone/40">{provider.note}</span>
-                  </a>
-                );
-              })}
+                })}
+              </div>
 
-              {!anyConfigured && (
-                <p className="pt-2 text-[11px] leading-relaxed text-bone/35">
-                  Account sign-in is switched off on this deployment. Set{" "}
-                  <code className="text-bone/55">AUTH_SECRET</code> and the Google or Apple
-                  credentials listed in <code className="text-bone/55">.env.example</code> to
-                  enable it.
-                </p>
-              )}
+              <p className="mt-4 text-[11px] leading-relaxed text-bone/35">
+                Google and Apple are optional shortcuts. Their credentials are listed in{" "}
+                <code className="text-bone/55">.env.example</code>; email accounts work
+                without them.
+              </p>
             </div>
           )}
         </div>

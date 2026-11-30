@@ -155,22 +155,22 @@ export default async function StatusPage() {
           <h2 className="display-lg">Reader accounts</h2>
           <div className="mt-6">
             <Row
-              name="Session signing"
+              name="Email & password"
               env="AUTH_SECRET"
               state={<State ok={authEnabled()} />}
-              detail="Signs the session cookie. Without it the sign-in routes answer 503 and the site stays fully public."
+              detail="Built-in sign-up and sign-in: scrypt-hashed passwords, eight-character minimum, six failed attempts per address per 15 minutes. No verification mail is sent — no mail service is configured."
             />
             <Row
               name="Google"
               env="GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET"
               state={<State ok={providers.google} />}
-              detail="Redirect URI to register: /api/auth/callback/google."
+              detail="Optional. Redirect URI to register: /api/auth/callback/google."
             />
             <Row
               name="Apple"
               env="APPLE_ID + APPLE_SECRET or APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY"
               state={<State ok={providers.apple} />}
-              detail="Redirect URI to register: /api/auth/callback/apple. The client secret JWT is signed here when the .p8 key is supplied."
+              detail="Optional. Redirect URI to register: /api/auth/callback/apple. The client secret JWT is signed here when the .p8 key is supplied."
             />
             <Row
               name="Profile store"

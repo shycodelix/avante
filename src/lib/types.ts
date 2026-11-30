@@ -428,18 +428,34 @@ export interface InquiryRoute {
 
 export type AuthProvider = "google" | "apple";
 
+/** How an account is authenticated. Email is the built-in method. */
+export type UserProvider = AuthProvider | "email";
+
+/** Which sign-in methods this deployment has switched on. */
+export interface AuthMethods {
+  email: boolean;
+  google: boolean;
+  apple: boolean;
+}
+
 /**
  * A registered reader.
  *
- * The id is derived from the provider account (`google:<sub>`), not the email:
- * Apple's private relay address can change, and an account must survive that.
+ * The id is derived from the provider account (`google:<sub>`) or from the
+ * email address (`email:<digest>`), not from a display name: Apple's private
+ * relay address can change, and an account must survive that.
  */
 export interface UserProfile {
   id: string;
   email: string;
   name: string;
   avatarUrl?: string;
-  provider: AuthProvider;
+  provider: UserProvider;
+  /**
+   * scrypt-encoded password for email accounts: `scrypt$N$r$p$salt$hash`.
+   * Server-only — `toSessionUser` never copies it out.
+   */
+  passwordHash?: string;
   favoriteGames: TitleId[];
   followedTeams: string[];
   /** Article slugs the reader has saved. */
@@ -454,7 +470,7 @@ export interface SessionUser {
   email: string;
   name: string;
   avatarUrl?: string;
-  provider: AuthProvider;
+  provider: UserProvider;
   favoriteGames: TitleId[];
   followedTeams: string[];
   bookmarkedArticles: string[];

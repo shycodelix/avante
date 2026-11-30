@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { providerAvailability } from "@/lib/auth/config";
+import { authMethods } from "@/lib/auth/config";
 import { getSessionUser } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export async function GET() {
     {
       authenticated: Boolean(user),
       user: user ?? null,
-      providers: providerAvailability(),
+      methods: authMethods(),
     },
     { headers: { "Cache-Control": "no-store" } },
   );

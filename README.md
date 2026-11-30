@@ -320,21 +320,31 @@ empty. Editorial articles and portfolio content remain separate.
 
 ---
 
-## 5. Reader accounts (Google & Apple)
+## 5. Reader accounts (email, Google, Apple)
 
-Signing in is optional; every desk stays readable without an account. The
+Signing up with an email and password is the built-in method and needs nothing
+but `AUTH_SECRET`; Google and Apple are optional shortcuts that appear when
+their credentials exist. Every desk stays readable without an account. The
 implementation is dependency-free on purpose — `npm ci` in the Dockerfile and CI
 runs from the committed lockfile, and adding an auth package would mean
 regenerating it.
 
 | Piece | File | Behaviour |
 | --- | --- | --- |
-| Provider config | `lib/auth/config.ts` | Reads `AUTH_SECRET`, Google and Apple credentials at call time; `providerAvailability()` drives the UI |
+| Provider config | `lib/auth/config.ts` | Reads `AUTH_SECRET`, Google and Apple credentials at call time; `authMethods()` drives the interface |
+| Credentials | `lib/auth/credentials.ts` | scrypt from `node:crypto` with the parameters encoded in the stored string, constant-time verification, email and password validation |
+| Rate limit | `lib/auth/rate-limit.ts` | Six failed attempts per address and 24 per host per 15 minutes, in memory per instance |
 | Authorisation | `lib/auth/oauth.ts` | Authorisation-code flow with PKCE (S256). Apple gets `response_mode=form_post` and an ES256 client-secret JWT signed from the `.p8` key |
 | Session | `lib/auth/session.ts` | HMAC-SHA256 signed cookie (`sub`, `iat`, `exp`), 30 days, httpOnly, `sameSite=lax` |
 | Profiles | `lib/auth/store.ts` | JSON store at `AUTH_STORE_PATH` (default `./.data/users.json`), serialised writes through a temp file + rename, in-memory fallback on a read-only filesystem |
-| Routes | `app/api/auth/*`, `app/api/account/preferences` | `signin/:provider`, `callback/:provider` (GET + POST), `session`, `signout`, preference toggles |
-| UI | `components/account-menu.tsx`, `components/bookmark-button.tsx`, `app/account/page.tsx` | Header trigger + profile drawer, save button, account page |
+| Routes | `app/api/auth/*`, `app/api/account/preferences` | `email/{signup,signin}`, `signin/:provider`, `callback/:provider` (GET + POST), `session`, `signout`, preference toggles |
+| UI | `components/account-menu.tsx`, `components/email-auth-form.tsx`, `components/bookmark-button.tsx`, `app/account/page.tsx` | Header trigger + profile drawer, email form, save button, account page |
+
+One address, one account. Signing up with an address that already has an account
+is refused with the method that owns it, so a reader is never left with two
+identities they cannot reconcile; signing in never confirms whether an address
+exists. There is no verification mail (no mail service is configured) and no
+password reset, so the form points at the desk's address instead of a dead link.
 
 Session state is read from `/api/auth/session` on the client rather than from a
 cookie in the root layout, so editorial routes keep their ISR cache. Profile

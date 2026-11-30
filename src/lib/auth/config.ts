@@ -8,7 +8,7 @@
  * a rebuild.
  */
 
-import type { AuthProvider } from "@/lib/types";
+import type { AuthMethods, AuthProvider } from "@/lib/types";
 
 export const AUTH_COOKIES = {
   session: "avante_session",
@@ -81,4 +81,14 @@ export function providerAvailability(): { google: boolean; apple: boolean } {
     google: authEnabled() && isProviderConfigured("google"),
     apple: authEnabled() && isProviderConfigured("apple"),
   };
+}
+
+/**
+ * Every way a reader can sign in.
+ *
+ * Email is the built-in method and needs nothing but `AUTH_SECRET`; Google and
+ * Apple are extras that switch themselves off until their credentials exist.
+ */
+export function authMethods(): AuthMethods {
+  return { email: authEnabled(), ...providerAvailability() };
 }
