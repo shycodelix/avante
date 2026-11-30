@@ -550,10 +550,10 @@ export default async function HomePage() {
 
           <div className="md:col-span-4 md:col-start-9 md:border-l md:border-bone/10 md:pl-8">
             <a
-              href="mailto:studio@avante.gg"
+              href="mailto:avanteesports@gmail.com"
               className="font-display text-[clamp(1.3rem,2.2vw,1.8rem)] tracking-[-0.03em] text-bone decoration-cobalt decoration-2 underline-offset-8 hover:underline"
             >
-              studio@avante.gg
+              avanteesports@gmail.com
             </a>
             <dl className="mt-8 space-y-4 text-[12px]">
               <div>
@@ -562,7 +562,7 @@ export default async function HomePage() {
               </div>
               <div>
                 <dt className="text-bone/35">Press & interviews</dt>
-                <dd className="mt-1 text-bone/70">newsroom@avante.gg</dd>
+                <dd className="mt-1 text-bone/70">avanteesports@gmail.com</dd>
               </div>
               <div>
                 <dt className="text-bone/35">Studio</dt>

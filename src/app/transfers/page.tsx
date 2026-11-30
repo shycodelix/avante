@@ -1,18 +1,52 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
+import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
-import { getTransferCounts } from "@/lib/content";
+import { TransferLegend, TransferTracker } from "@/components/transfer-tracker";
+import { getTitles, getTransferCounts, getTransfers } from "@/lib/content";
+import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
+import type { TitleId, TransferStatus } from "@/lib/types";
 
-export const metadata: Metadata = {
-  title: "Transfers & signings",
-  description:
-    "No transfer feed is currently connected. The transfers desk shows no entries until a verified data source is available.",
-};
+const STATUSES: TransferStatus[] = ["confirmed", "report", "rumour"];
 
-export const revalidate = 120;
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ title?: string; status?: string; q?: string }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const canonical = canonicalPath("/transfers", {
+    title: allowedValue(params.title, getTitles().map((title) => title.id)),
+    status: allowedValue(params.status, STATUSES),
+  });
 
-export default async function TransfersPage() {
-  const counts = await getTransferCounts();
+  return {
+    title: "Transfers & roster moves",
+    description:
+      "Player transfers and roster changes across VALORANT, League of Legends, Dota 2, CS2 and Mobile Legends, with the reporting status and source behind every move.",
+    alternates: { canonical },
+    openGraph: openGraphBase(canonical),
+  };
+}
+
+export const revalidate = 300;
+
+interface TransfersPageProps {
+  searchParams: Promise<{ title?: string; status?: string; team?: string; q?: string }>;
+}
+
+export default async function TransfersPage({ searchParams }: TransfersPageProps) {
+  const params = await searchParams;
+  const titleId = (params.title ?? "all") as TitleId | "all";
+  const status = (params.status ?? "all") as TransferStatus | "all";
+  const q = params.q ?? "";
+
+  const [moves, counts, titles] = await Promise.all([
+    getTransfers({ titleId, status, team: params.team ?? "all", q }),
+    getTransferCounts(),
+    Promise.resolve(getTitles()),
+  ]);
 
   return (
     <>
@@ -25,7 +59,7 @@ export default async function TransfersPage() {
             we can verify.
           </>
         }
-        description="No connected provider currently supplies transfer or roster-change data, so this desk does not publish placeholder entries."
+        description="Every row carries where it came from and how strong the claim is. A move is confirmed by the organisation or the league, reported by a named outlet, or labelled a rumour — never quietly promoted between the two."
         meta={[
           { label: "Confirmed", value: String(counts.confirmed) },
           { label: "Reports", value: String(counts.report) },
@@ -33,15 +67,68 @@ export default async function TransfersPage() {
         ]}
       />
 
+      <FilterBar
+        basePath="/transfers"
+        groups={[
+          {
+            key: "title",
+            label: "Title",
+            options: [
+              { value: "all", label: "All titles" },
+              ...titles.map((title) => ({ value: title.id, label: title.short })),
+            ],
+          },
+          {
+            key: "status",
+            label: "Status",
+            options: [
+              { value: "all", label: "Every status" },
+              { value: "confirmed", label: "Confirmed" },
+              { value: "report", label: "Report" },
+              { value: "rumour", label: "Rumour" },
+            ],
+          },
+        ]}
+        current={{ title: params.title, status: params.status, q: params.q }}
+        searchPlaceholder="Search a player or team"
+        resultLabel={
+          moves.length > 0
+            ? `${moves.length} ${moves.length === 1 ? "move" : "moves"} in this view`
+            : "No verified moves in this view"
+        }
+      />
+
       <div className="wrap py-12 md:py-16">
-        <div className="border border-bone/15 bg-ink-2 p-8">
-          <h2 className="display-lg">No transfer data available.</h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone/55">
-            Matches, tournaments and Dota 2 statistics are shown only when their
-            connected providers return data. No transfer feed is connected yet;
-            no editorial moves or roster snapshots are shown.
-          </p>
-        </div>
+        {moves.length > 0 ? (
+          <TransferTracker moves={moves} />
+        ) : (
+          <div className="border border-bone/15 bg-ink-2 p-8 md:p-10">
+            <h2 className="display-lg">The tracker is wired, the feed is not.</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone/55">
+              Transfers appear here only from a verified roster-change source. None is
+              connected on this deployment, so this desk publishes no placeholder moves,
+              no inferred switches and no roster snapshots presented as signings.
+            </p>
+            <p className="mt-3 max-w-xl text-[12px] leading-relaxed text-bone/40">
+              Connect one and the table fills itself: rows are filtered by title, status
+              and team, and every entry keeps the source it was reported by.
+            </p>
+            <div className="mt-7">
+              <TransferLegend />
+            </div>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-bone/10 pt-5 text-[11px] text-bone/40">
+              <Link
+                href="/matches"
+                className="border-b border-bone/25 pb-1 text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+              >
+                Matches & tournaments →
+              </Link>
+              <Link href="/news?q=transfer" className="transition-colors hover:text-bone">
+                Transfer coverage in the newsroom
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

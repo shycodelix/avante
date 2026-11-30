@@ -15,6 +15,11 @@ import { capabilities, studioProjects, talent } from "@/data/studio";
 import { SEED_NOW } from "@/lib/clock";
 import { getLiveBoard, getProviderHealth } from "@/lib/esports";
 import { getOpenDotaStats } from "@/lib/esports/providers/opendota-stats";
+import {
+  fetchWordPressArticle,
+  fetchWordPressArticles,
+  fetchWordPressSlugs,
+} from "@/lib/wordpress/client";
 import type {
   AgencyPillar,
   Article,
@@ -130,6 +135,20 @@ function matchesQuery(article: Article, q: string): boolean {
   return haystack.includes(needle);
 }
 
+/**
+ * One story, one row.
+ *
+ * The desk's own file wins a slug collision: a CMS post can never silently
+ * replace an article that was written and checked here.
+ */
+function dedupeBySlug(list: Article[]): Article[] {
+  const seen = new Map<string, Article>();
+  for (const article of list) {
+    if (!seen.has(article.slug)) seen.set(article.slug, article);
+  }
+  return Array.from(seen.values());
+}
+
 function sortArticles(list: Article[], sort: ArticleSort): Article[] {
   return [...list].sort((a, b) => {
     if (sort === "trending") {
@@ -152,7 +171,14 @@ export async function getArticles(filter: ArticleFilter = {}): Promise<Article[]
     limit,
   } = filter;
 
-  const filtered = articleSeed.filter((article) => {
+  // Headless WordPress posts join the desk's own file. Without
+  // `WORDPRESS_API_URL` the CMS read returns nothing and no request is made.
+  const [deskArticles, cmsArticles] = await Promise.all([
+    Promise.resolve(articleSeed),
+    fetchWordPressArticles(),
+  ]);
+
+  const filtered = dedupeBySlug([...deskArticles, ...cmsArticles]).filter((article) => {
     if (category !== ALL && article.category !== category) return false;
     if (titleId !== ALL && !article.titleIds.includes(titleId)) return false;
     if (tag && !article.tags.some((t) => t.toLowerCase() === tag.toLowerCase())) {
@@ -171,18 +197,20 @@ export async function getFeaturedArticle(): Promise<Article | undefined> {
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | undefined> {
-  return articleSeed.find((article) => article.slug === slug);
+  return articleSeed.find((article) => article.slug === slug) ?? fetchWordPressArticle(slug);
 }
 
 export async function getArticleSlugs(): Promise<string[]> {
-  return articleSeed.map((article) => article.slug);
+  const cmsSlugs = await fetchWordPressSlugs();
+  return Array.from(new Set([...articleSeed.map((article) => article.slug), ...cmsSlugs]));
 }
 
 export async function getRelatedArticles(
   article: Article,
   limit = 3,
 ): Promise<Article[]> {
-  const candidates = articleSeed.filter((entry) => entry.id !== article.id);
+  const all = await getArticles();
+  const candidates = all.filter((entry) => entry.id !== article.id);
   const scored = candidates
     .map((entry) => {
       const sharedTitles = entry.titleIds.filter((id) =>
@@ -460,6 +488,7 @@ export async function getHubs(): Promise<HubDefinition[]> {
     eventList,
     tournamentList,
     openDota,
+    board,
   ] = await Promise.all([
     getArticles(),
     getMatches(),
@@ -468,8 +497,9 @@ export async function getHubs(): Promise<HubDefinition[]> {
     getEvents(),
     getTournamentList(),
     getOpenDotaStats(),
+    getLiveBoard(),
   ]);
-  const statRows = [...openDota.teams, ...openDota.players];
+  const statRows = [...openDota.teams, ...openDota.players, ...board.teamRecords];
 
   const counts: Record<string, number> = {
     news: news.length,

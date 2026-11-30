@@ -26,7 +26,7 @@ export const brand: Brand = {
     "Esports is more than competition. It is culture, community, creativity and opportunity.",
   horizon:
     "Scaling grassroots tournaments, growing creator collaborations and live watch parties, and building one interconnected home for Philippine esports, gaming, tech, cosplay and live events.",
-  email: "studio@avante.gg",
+  email: "avanteesports@gmail.com",
 };
 
 export const pillars: Pillar[] = [

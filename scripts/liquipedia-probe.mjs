@@ -10,7 +10,7 @@
  */
 
 const UA =
-  "AvanteEsportsSite/1.0 (https://avante-inky-ten.vercel.app; studio@avante.gg)";
+  "AvanteEsportsSite/1.0 (https://avante-inky-ten.vercel.app; avanteesports@gmail.com)";
 const WIKI = "leagueoflegends";
 const BASE = `https://liquipedia.net/${WIKI}/api.php`;
 

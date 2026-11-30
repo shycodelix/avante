@@ -150,6 +150,15 @@ export type ArticleBadge =
   | "roster-move"
   | "tournament-recap";
 
+/** SEO overrides a headless CMS may carry (Yoast / RankMath pass-through). */
+export interface ArticleSeo {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
 export interface Article {
   id: string;
   slug: string;
@@ -160,6 +169,8 @@ export interface Article {
   tags: string[];
   author: Author;
   publishedAt: string;
+  /** CMS revision instant. Falls back to `publishedAt` in structured data. */
+  updatedAt?: string;
   readMinutes: number;
   featured?: boolean;
   trending?: boolean;
@@ -171,6 +182,9 @@ export interface Article {
   sourcing?: "confirmed" | "sources" | "rumour";
   /** Overrides the derived badge. Omit and the desk decides from the story. */
   badge?: ArticleBadge;
+  /** Where the story was filed, so syndicated entries can be labelled. */
+  origin?: "desk" | "wordpress";
+  seo?: ArticleSeo;
   blocks: ArticleBlock[];
 }
 
@@ -197,6 +211,11 @@ export interface Transfer {
   credibility?: "high" | "medium" | "low";
   /** The named sources behind a report, beyond the byline. */
   sources?: string[];
+  /** Team logos when the supplying feed carries them. */
+  fromLogoUrl?: string;
+  toLogoUrl?: string;
+  /** Where the move was reported, linked from the source column. */
+  sourceUrl?: string;
 }
 
 export interface CosplayEntry {
@@ -403,4 +422,46 @@ export interface InquiryRoute {
   name: string;
   detail: string;
   email: string;
+}
+
+// ── Reader accounts ────────────────────────────────────────────────────────
+
+export type AuthProvider = "google" | "apple";
+
+/**
+ * A registered reader.
+ *
+ * The id is derived from the provider account (`google:<sub>`), not the email:
+ * Apple's private relay address can change, and an account must survive that.
+ */
+export interface UserProfile {
+  id: string;
+  email: string;
+  name: string;
+  avatarUrl?: string;
+  provider: AuthProvider;
+  favoriteGames: TitleId[];
+  followedTeams: string[];
+  /** Article slugs the reader has saved. */
+  bookmarkedArticles: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** What the browser is allowed to know about the signed-in reader. */
+export interface SessionUser {
+  id: string;
+  email: string;
+  name: string;
+  avatarUrl?: string;
+  provider: AuthProvider;
+  favoriteGames: TitleId[];
+  followedTeams: string[];
+  bookmarkedArticles: string[];
+  createdAt: string;
+}
+
+export interface AuthProviderAvailability {
+  google: boolean;
+  apple: boolean;
 }

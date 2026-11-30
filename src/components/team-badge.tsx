@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 import { cn } from "@/lib/cn";
-import { resolveTeamLogoUrl } from "@/lib/team-logos";
+import { AVANTE_LOGO_FALLBACK, resolveTeamLogoUrl } from "@/lib/team-logos";
 import type { Team } from "@/lib/types";
 
 const SIZES = {
@@ -24,6 +24,7 @@ export function TeamBadge({
 }) {
   const [failedSource, setFailedSource] = useState<string>();
   const src = resolveTeamLogoUrl(team, failedSource);
+  const isFallback = src === AVANTE_LOGO_FALLBACK;
 
   return (
     <span
@@ -41,7 +42,10 @@ export function TeamBadge({
         height={1080}
         unoptimized={src.startsWith("https://")}
         onError={() => setFailedSource(src)}
-        className="h-full w-full bg-transparent object-contain p-1"
+        className={cn(
+          "h-full w-full bg-transparent object-contain",
+          isFallback ? "p-1 opacity-70" : "p-1",
+        )}
       />
     </span>
   );

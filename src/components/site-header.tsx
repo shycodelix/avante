@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { getLenis } from "@/lib/lenis-store";
 import type { SocialLink } from "@/lib/types";
 import { SocialLinks } from "@/components/social-links";
+import { AccountMenu } from "@/components/account-menu";
 
 /** Primary routes, in the order a reader actually uses them. */
 const NAV = [
@@ -118,6 +119,7 @@ export function SiteHeader({
               variant="icons"
               className="mr-1 hidden gap-0.5 xl:flex"
             />
+            <AccountMenu />
             <Link
               href="/matches"
               className={cn(
@@ -221,9 +223,9 @@ export function SiteHeader({
                   <span>Cebu · Philippines · est. 2019</span>
                   <a
                     className="text-bone/70 underline decoration-cobalt decoration-2 underline-offset-4"
-                    href="mailto:studio@avante.gg"
+                    href="mailto:avanteesports@gmail.com"
                   >
-                    studio@avante.gg
+                    avanteesports@gmail.com
                   </a>
                 </div>
               </div>

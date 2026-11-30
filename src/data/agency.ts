@@ -331,20 +331,20 @@ export const inquiryRoutes: InquiryRoute[] = [
     name: "Partnerships & brand work",
     detail:
       "Campaigns, sponsorships, activations and anything that puts a brand in front of the scene without embarrassing either of them.",
-    email: "studio@avante.gg",
+    email: "avanteesports@gmail.com",
   },
   {
     id: "in-production",
     name: "Production & events",
     detail:
       "Tournament operations, broadcast production and venue builds — for leagues, publishers, schools and teams.",
-    email: "studio@avante.gg",
+    email: "avanteesports@gmail.com",
   },
   {
     id: "in-roster",
     name: "Roster & talent inquiries",
     detail:
       "Representation, tryouts and creator onboarding. Send a channel link, a role and what you are looking for next.",
-    email: "studio@avante.gg",
+    email: "avanteesports@gmail.com",
   },
 ];

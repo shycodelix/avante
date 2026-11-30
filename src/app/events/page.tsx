@@ -98,10 +98,10 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
             event.
           </span>
           <a
-            href="mailto:newsroom@avante.gg"
+            href="mailto:avanteesports@gmail.com"
             className="text-bone/60 underline decoration-bone/30 underline-offset-4 transition-colors hover:text-bone"
           >
-            newsroom@avante.gg
+            avanteesports@gmail.com
           </a>
         </div>
       </div>

@@ -17,18 +17,26 @@ const HUBS: { path: string; priority: number }[] = [
   { path: "/gaming-tech", priority: 0.7 },
 ];
 
+/**
+ * Hubs plus every story, from the desk's own file and the CMS alike.
+ *
+ * `/account` is deliberately absent: it is a private page and is disallowed in
+ * `robots.ts` as well.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getArticles();
+  const now = new Date();
 
   return [
     ...HUBS.map((hub) => ({
       url: `${SITE_URL}${hub.path}`,
+      lastModified: now,
       changeFrequency: "daily" as const,
       priority: hub.priority,
     })),
     ...articles.map((article) => ({
       url: `${SITE_URL}/news/${article.slug}`,
-      lastModified: new Date(article.publishedAt),
+      lastModified: new Date(article.updatedAt ?? article.publishedAt),
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),

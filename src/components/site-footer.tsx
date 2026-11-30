@@ -41,11 +41,14 @@ export async function SiteFooter() {
               {brand.intro}
             </p>
             <a
-              href="mailto:studio@avante.gg"
+              href="mailto:avanteesports@gmail.com"
               className="mt-6 inline-flex border-b border-bone/25 pb-0.5 text-[13px] text-bone/80 transition-colors hover:border-cobalt hover:text-bone"
             >
-              studio@avante.gg
+              avanteesports@gmail.com
             </a>
+            <p className="mt-2 text-[11px] text-bone/35">
+              Partnerships, press, support and any concern about this site.
+            </p>
           </div>
 
           <div className="md:col-span-3 md:col-start-7">

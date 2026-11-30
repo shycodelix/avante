@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ArticleCard, CATEGORY_LABEL } from "@/components/article-card";
+import { BookmarkButton } from "@/components/bookmark-button";
+import { Pubmat } from "@/components/pubmat";
 import { StatusBadge } from "@/components/status-badge";
 import {
   getArticleBySlug,
@@ -13,7 +14,7 @@ import {
 } from "@/lib/content";
 import { formatDate } from "@/lib/format";
 import { openGraphBase } from "@/lib/site";
-import { newsArticleJsonLd } from "@/lib/structured-data";
+import { breadcrumbJsonLd, newsArticleJsonLd } from "@/lib/structured-data";
 
 export const revalidate = 300;
 
@@ -32,18 +33,35 @@ export async function generateMetadata({
 
   if (!article) return { title: "Story not found" };
 
-  const canonical = `/news/${article.slug}`;
+  // A CMS story may carry its own SEO title, description and canonical from
+  // Yoast/RankMath; they win when present so the front end matches the editor.
+  const seoTitle = article.seo?.title ?? article.title;
+  const description = article.seo?.description ?? article.dek;
+  const canonical = article.seo?.canonical ?? `/news/${article.slug}`;
 
   return {
-    title: article.title,
-    description: article.dek,
+    title: seoTitle,
+    description,
     alternates: { canonical },
+    robots: article.seo?.noindex ? { index: false, follow: true } : undefined,
     openGraph: {
       ...openGraphBase(canonical, "article"),
-      title: article.title,
-      description: article.dek,
+      title: seoTitle,
+      description,
       publishedTime: article.publishedAt,
-      images: article.image ? [{ url: article.image }] : undefined,
+      modifiedTime: article.updatedAt,
+      authors: [article.author.name],
+      section: article.category,
+      tags: article.tags.slice(0, 6),
+      images: article.image
+        ? [{ url: article.image, alt: article.imageAlt ?? article.title }]
+        : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seoTitle,
+      description,
+      images: article.image ? [article.image] : undefined,
     },
   };
 }
@@ -70,6 +88,18 @@ export default async function ArticlePage({
         // `<` is escaped so a headline can never close the script early.
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(newsArticleJsonLd(article)).replace(/</g, "\\u003c"),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Newsroom", path: "/news" },
+              { name: article.title, path: `/news/${article.slug}` },
+            ]),
+          ).replace(/</g, "\\u003c"),
         }}
       />
       <header className="relative overflow-hidden border-b border-bone/10">
@@ -110,22 +140,22 @@ export default async function ArticlePage({
             </span>
             <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
             <span>{article.readMinutes} min read</span>
+            {article.origin === "wordpress" && <span>Filed from the CMS</span>}
+            <BookmarkButton slug={article.slug} className="ml-auto" />
           </div>
         </div>
       </header>
 
       {article.image && (
         <div className="wrap mt-8">
-          <div className="relative aspect-[16/9] overflow-hidden border border-bone/10 bg-ink-3">
-            <Image
-              src={article.image}
-              alt={article.imageAlt ?? ""}
-              fill
-              priority
-              sizes="(min-width: 1280px) 1184px, 100vw"
-              className="object-contain"
-            />
-          </div>
+          {/* Natural ratio: the whole pubmat, sponsors and roster intact. */}
+          <Pubmat
+            src={article.image}
+            alt={article.imageAlt ?? ""}
+            ratio="natural"
+            priority
+            sizes="(min-width: 1280px) 1184px, 100vw"
+          />
           {(article.imageAlt || article.photoCredit) && (
             <p className="mt-2 text-[10px] text-bone/30">
               {article.imageAlt}

@@ -17,3 +17,5 @@ next-env.d.ts
 .dev-server*
 .prod-server*
 artifacts/
+# Reader profiles written by src/lib/auth/store.ts
+/.data

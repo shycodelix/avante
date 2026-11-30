@@ -1,0 +1,204 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { PageHeader } from "@/components/page-header";
+import { providerAvailability } from "@/lib/auth/config";
+import { getSessionUser } from "@/lib/auth/session";
+import { getTitle } from "@/lib/content";
+import type { AuthProvider } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Your account",
+  description: "Sign in with Google or Apple to follow titles and teams, and save stories.",
+  robots: { index: false, follow: false },
+};
+
+const PROVIDERS: { id: AuthProvider; label: string; note: string }[] = [
+  { id: "google", label: "Continue with Google", note: "Uses your Google name and email" },
+  { id: "apple", label: "Continue with Apple", note: "Apple may use a private relay address" },
+];
+
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; reason?: string }>;
+}) {
+  const [user, params] = await Promise.all([getSessionUser(), searchParams]);
+  const providers = providerAvailability();
+  const anyConfigured = providers.google || providers.apple;
+
+  return (
+    <>
+      <PageHeader
+        label="Account"
+        title={user ? <>Good to see you, {user.name.split(" ")[0]}.</> : <>Your feed, your titles.</>}
+        description={
+          user
+            ? "Your follows, favourites and saved stories are stored against this account."
+            : "An account lets you follow titles and teams, and save stories for later. Reading never requires one."
+        }
+      />
+
+      <div className="wrap grid gap-10 py-12 md:py-16 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          {params.error && (
+            <div
+              role="alert"
+              className="mb-8 border border-live/40 bg-live/10 p-4 text-[12px] text-bone/80"
+            >
+              <p className="font-display text-[14px] tracking-[-0.02em] text-bone">
+                Sign-in did not complete.
+              </p>
+              <p className="mt-1 text-bone/60">{params.reason ?? params.error}</p>
+            </div>
+          )}
+
+          {user ? (
+            <div className="space-y-8">
+              <section className="border border-bone/15 bg-ink-2 p-6">
+                <h2 className="text-[10px] uppercase tracking-[0.12em] text-bone/35">
+                  Signed in
+                </h2>
+                <p className="mt-2 text-[15px] text-bone">{user.name}</p>
+                <p className="text-[12px] text-bone/50">{user.email}</p>
+                <p className="mt-2 text-[11px] text-bone/35">
+                  Via {user.provider === "google" ? "Google" : "Apple"} · member since{" "}
+                  {new Date(user.createdAt).toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </p>
+              </section>
+
+              <section>
+                <h2 className="display-lg">Your titles</h2>
+                {user.favoriteGames.length === 0 ? (
+                  <p className="mt-3 text-[13px] text-bone/45">
+                    None yet. Pick the games you follow from the account panel in the header.
+                  </p>
+                ) : (
+                  <ul className="mt-4 flex flex-wrap gap-1.5">
+                    {user.favoriteGames.map((id) => (
+                      <li key={id}>
+                        <Link
+                          href={`/news?title=${id}`}
+                          className="border border-cobalt/50 bg-cobalt/10 px-2.5 py-1 text-[11px] text-bone/85 transition-colors hover:border-cobalt"
+                        >
+                          {getTitle(id)?.name ?? id}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section>
+                <h2 className="display-lg">Following · {user.followedTeams.length}</h2>
+                {user.followedTeams.length === 0 ? (
+                  <p className="mt-3 text-[13px] text-bone/45">
+                    No teams followed yet.
+                  </p>
+                ) : (
+                  <ul className="mt-4 flex flex-wrap gap-1.5">
+                    {user.followedTeams.map((teamId) => (
+                      <li
+                        key={teamId}
+                        className="border border-bone/15 px-2.5 py-1 text-[11px] text-bone/60"
+                      >
+                        {teamId}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section>
+                <h2 className="display-lg">Saved stories · {user.bookmarkedArticles.length}</h2>
+                {user.bookmarkedArticles.length === 0 ? (
+                  <p className="mt-3 text-[13px] text-bone/45">
+                    Nothing saved yet. Use “Save” on any story.
+                  </p>
+                ) : (
+                  <ul className="mt-4 divide-y divide-bone/10 border-y border-bone/10">
+                    {user.bookmarkedArticles.map((slug) => (
+                      <li key={slug}>
+                        <Link
+                          href={`/news/${slug}`}
+                          className="block py-2.5 text-[13px] text-bone/70 transition-colors hover:text-bone"
+                        >
+                          /news/{slug}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {PROVIDERS.map((provider) => {
+                const enabled = providers[provider.id];
+                if (!enabled) {
+                  return (
+                    <div
+                      key={provider.id}
+                      className="flex items-center justify-between border border-dashed border-bone/20 px-4 py-3 text-[12px] text-bone/40"
+                    >
+                      <span>{provider.label}</span>
+                      <span className="text-[10px]">Not configured</span>
+                    </div>
+                  );
+                }
+                return (
+                  <a
+                    key={provider.id}
+                    href={`/api/auth/signin/${provider.id}?next=/account`}
+                    className="flex items-center justify-between border border-bone/25 px-4 py-3 text-[13px] text-bone transition-colors hover:border-cobalt hover:bg-cobalt/10"
+                  >
+                    <span>{provider.label}</span>
+                    <span className="text-[10px] text-bone/40">{provider.note}</span>
+                  </a>
+                );
+              })}
+
+              {!anyConfigured && (
+                <p className="pt-2 text-[11px] leading-relaxed text-bone/35">
+                  Account sign-in is switched off on this deployment. Set{" "}
+                  <code className="text-bone/55">AUTH_SECRET</code> and the Google or Apple
+                  credentials listed in <code className="text-bone/55">.env.example</code> to
+                  enable it.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        <aside className="lg:col-span-4 lg:col-start-9">
+          <div className="border-t border-bone/15 pt-4">
+            <h2 className="text-[10px] uppercase tracking-[0.12em] text-bone/35">
+              What an account does
+            </h2>
+            <ul className="mt-3 space-y-2 text-[12px] leading-relaxed text-bone/50">
+              <li>Filters your newsroom and board by the titles you follow.</li>
+              <li>Keeps a list of teams you follow across every competition desk.</li>
+              <li>Saves stories you want to come back to.</li>
+            </ul>
+            <p className="mt-5 text-[11px] leading-relaxed text-bone/30">
+              Reads, matches, transfers and stats stay open to everyone. Sign-in uses Google
+              or Apple OAuth; no password is stored here.
+            </p>
+            <a
+              href="mailto:avanteesports@gmail.com"
+              className="mt-6 inline-flex border-b border-bone/25 pb-0.5 text-[12px] text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+            >
+              avanteesports@gmail.com
+            </a>
+          </div>
+        </aside>
+      </div>
+    </>
+  );
+}

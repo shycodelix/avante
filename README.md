@@ -20,14 +20,17 @@ src/
 │  ├─ news/[slug]/page.tsx    article template (SSG per story, related stories)
 │  ├─ matches/page.tsx        provider-supplied live matches, fixtures and results
 │  ├─ tournaments/page.tsx    provider tournament listings and available details
-│  ├─ transfers/page.tsx      empty until a verified transfer source is connected
+│  ├─ transfers/page.tsx      roster-move tracker; empty until a verified source is connected
+│  ├─ account/page.tsx        Google/Apple sign-in, favourites, follows and saved stories
 │  ├─ stats/page.tsx          provider recent team form + OpenDota Dota 2 stats
 │  ├─ about/page.tsx          agency portfolio: four pillars, work, roster, inquiry
 │  ├─ leagues/page.tsx        empty until a standings provider is connected
 │  ├─ cosplay/page.tsx        editorial spread + interactive gallery
 │  ├─ events/page.tsx         calendar grouped by month
 │  ├─ gaming-tech/page.tsx    hardware / patch / design desk
+│  ├─ sitemap.ts, robots.ts   generated from the same content boundary as the pages
 │  └─ api/                    ticker · matches · tournaments · transfers · stats · health
+│                             auth/{signin,callback,session,signout} · account/preferences
 ├─ components/                presentation only; no data fetching
 ├─ data/                      editorial, brand, culture and title reference data
 └─ lib/
@@ -35,6 +38,8 @@ src/
    ├─ content.ts              content adapter — the single read boundary
    ├─ clock.ts                fixed reference time for the events calendar
    ├─ esports/                free provider layer: cache, http, normalize, providers
+   ├─ auth/                   Google/Apple OAuth, signed session cookie, reader store
+   ├─ wordpress/              headless CMS reads, HTML→blocks, Yoast/RankMath passthrough
    ├─ format.ts               deterministic dates (Asia/Manila) and countdowns
    ├─ cn.ts                   class joiner
    └─ lenis-store.ts          module-level Lenis handle
@@ -91,7 +96,7 @@ UI keeps working.
 
 | Adapter | Currently reads | Point it at | Suggested route |
 | --- | --- | --- | --- |
-| `getArticles`, `getArticleBySlug`, `getArticleSlugs`, `getRelatedArticles` | `data/articles.ts` | Headless CMS (Sanity, Contentful, Storyblok) | `GET /api/articles?category=&title=&sort=&q=` |
+| `getArticles`, `getArticleBySlug`, `getArticleSlugs`, `getRelatedArticles` | `data/articles.ts` + headless WordPress when `WORDPRESS_API_URL` is set | WordPress REST API (`/wp-json/wp/v2/posts`) | `GET /api/articles?category=&title=&sort=&q=` |
 | `getMatches`, `getLiveMatches`, `getUpcomingMatches`, `getRecentResults` | `lib/esports` provider board | PandaScore, OpenDota and VLR; no fixture fallback | `GET /api/matches?title=&status=` |
 | League standings | No connected source | The `/leagues` page shows no tables until a provider supplies them | — |
 | `getTransfers`, `getTransferCounts` | Empty until a transfer source is connected | No editorial or placeholder moves are served | `GET /api/transfers?title=&status=&team=` |
@@ -151,6 +156,19 @@ Drop new artwork in `public/images` and reference it by absolute path
 (`/images/foo.jpg`). `next/image` handles sizing; add `width`/`height` or use the
 existing `fill` + aspect-ratio wrappers. Keep source images ≥1600px wide for
 16:9 crops and ≥1200px tall for 4:5 cosplay crops.
+
+**Pubmats are never cropped.** An esports pubmat bakes the roster, the sponsor
+strip and the event lockup into its edges, so `components/pubmat.tsx` is the only
+image frame used by the newsroom:
+
+* `ratio="natural"` (article hero) renders the file at its own aspect — nothing
+  cut, nothing letterboxed.
+* a named ratio (`16/10` cards, `4/5` lead) keeps the grid tidy and uses
+  `object-contain`, so a portrait pubmat is letterboxed inside the frame rather
+  than trimmed.
+
+Remote CMS images are passed through `unoptimized` because their origin is the
+editor's CDN, not this build.
 
 ### Expanding the hub
 
@@ -239,6 +257,12 @@ and link back to the source wiki.
 | `CRON_SECRET` | optional | Bearer secret protecting `GET /api/esports/sync` |
 | `ESPORTS_USER_AGENT` | no | Descriptive UA with a contact address (Liquipedia requires one) |
 | `NEXT_PUBLIC_SITE_URL` | no | Canonical origin for metadata, robots and the sitemap |
+| `AUTH_SECRET` | required for accounts | Signs the session cookie; without it sign-in answers 503 |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Google OAuth client; redirect URI `/api/auth/callback/google` |
+| `APPLE_ID` + (`APPLE_SECRET` or `APPLE_TEAM_ID`/`APPLE_KEY_ID`/`APPLE_PRIVATE_KEY`) | no | Sign in with Apple; redirect URI `/api/auth/callback/apple` |
+| `AUTH_URL` | no | Public origin for OAuth redirect URIs when a proxy rewrites the host |
+| `AUTH_STORE_PATH` | no | Directory for `users.json`; defaults to `./.data` |
+| `WORDPRESS_API_URL` | no | Headless WordPress base URL; unset serves the local desk only |
 
 ---
 
@@ -280,3 +304,58 @@ derived from scored results, not presented as official standings. OpenDota provi
 sources do not provide verified transfer-history events, so the transfers desk stays
 empty. Editorial articles and portfolio content remain separate.
 `SEED_NOW` in `lib/clock.ts` is used only for the static events calendar.
+
+
+---
+
+## 5. Reader accounts (Google & Apple)
+
+Signing in is optional; every desk stays readable without an account. The
+implementation is dependency-free on purpose — `npm ci` in the Dockerfile and CI
+runs from the committed lockfile, and adding an auth package would mean
+regenerating it.
+
+| Piece | File | Behaviour |
+| --- | --- | --- |
+| Provider config | `lib/auth/config.ts` | Reads `AUTH_SECRET`, Google and Apple credentials at call time; `providerAvailability()` drives the UI |
+| Authorisation | `lib/auth/oauth.ts` | Authorisation-code flow with PKCE (S256). Apple gets `response_mode=form_post` and an ES256 client-secret JWT signed from the `.p8` key |
+| Session | `lib/auth/session.ts` | HMAC-SHA256 signed cookie (`sub`, `iat`, `exp`), 30 days, httpOnly, `sameSite=lax` |
+| Profiles | `lib/auth/store.ts` | JSON store at `AUTH_STORE_PATH` (default `./.data/users.json`), serialised writes through a temp file + rename, in-memory fallback on a read-only filesystem |
+| Routes | `app/api/auth/*`, `app/api/account/preferences` | `signin/:provider`, `callback/:provider` (GET + POST), `session`, `signout`, preference toggles |
+| UI | `components/account-menu.tsx`, `components/bookmark-button.tsx`, `app/account/page.tsx` | Header trigger + profile drawer, save button, account page |
+
+Session state is read from `/api/auth/session` on the client rather than from a
+cookie in the root layout, so editorial routes keep their ISR cache. Profile
+shape: `id`, `email`, `name`, `avatarUrl`, `provider`, `favoriteGames`,
+`followedTeams`, `bookmarkedArticles`, `createdAt`, `updatedAt`.
+
+The container filesystem is ephemeral: mount a volume and point `AUTH_STORE_PATH`
+at it if accounts must survive a restart.
+
+---
+
+## 6. Headless WordPress & SEO
+
+Set `WORDPRESS_API_URL` (no trailing slash) and the newsroom reads
+`/wp-json/wp/v2/posts?_embed=1` with a 300-second ISR window. Without it no
+request is made and the local desk renders alone.
+
+* **Mapping** (`lib/wordpress/normalize.ts`) — rendered HTML becomes
+  `ArticleBlock[]` (headings open a block, paragraphs and list items fill it),
+  entities are decoded, categories and tags are classified into a section and a
+  badge (`rumor`, `official`, `roster-move`, `tournament-recap`), and title tags
+  are matched to `TitleId`.
+* **SEO passthrough** — Yoast `yoast_head_json` and RankMath fields become
+  `Article.seo`; the article route uses them for title, description, canonical
+  and `robots`, with Open Graph `article` fields and a Twitter large-image card
+  built from the full pubmat.
+* **Structured data** — `NewsArticle` (+ `BreadcrumbList` on every article) and
+  one `Organization` node from the root layout, all generated by
+  `lib/structured-data.ts` from the same values the metadata uses.
+* **Discovery** — `sitemap.xml` lists every hub and every story (CMS included,
+  using `dateModified`), and `robots.txt` allows everything except `/api/` and
+  `/account`.
+
+Contact for partnerships, press, support and any concern about the site:
+**avanteesports@gmail.com** (footer, header menu, landing contact block, account
+page, `Organization` JSON-LD and the provider `User-Agent`).

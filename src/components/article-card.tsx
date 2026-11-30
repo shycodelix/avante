@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 
+import { Pubmat } from "@/components/pubmat";
 import { StatusBadge } from "@/components/status-badge";
 import { cn } from "@/lib/cn";
 import { getArticleBadge } from "@/lib/content";
@@ -70,18 +70,18 @@ export function ArticleCard({
       <article className="group grid gap-6 md:grid-cols-2 md:items-center md:gap-10">
         <Link
           href={`/news/${article.slug}`}
-          className="relative block aspect-[4/3] overflow-hidden bg-ink-3 md:aspect-[16/11]"
+          className="relative block overflow-hidden bg-ink-3"
         >
           {article.image ? (
-            <Image
+            <Pubmat
               src={article.image}
               alt={article.imageAlt ?? ""}
-              fill
+              ratio="4/5"
               sizes="(min-width: 768px) 46vw, 100vw"
-              className="object-contain"
+              frameClassName="border-0"
             />
           ) : (
-            <div className="relative flex h-full flex-col justify-between overflow-hidden bg-ink-3 p-6 md:p-8">
+            <div className="relative flex aspect-[4/3] flex-col justify-between overflow-hidden bg-ink-3 p-6 md:aspect-[16/11] md:p-8">
               <div className="grid-lines pointer-events-none absolute inset-0 opacity-50" aria-hidden />
               <span className="relative flex items-center gap-2 text-[11px] text-cobalt">
                 <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
@@ -118,18 +118,18 @@ export function ArticleCard({
     <article className="group flex flex-col">
       <Link
         href={`/news/${article.slug}`}
-        className="relative block aspect-[16/10] overflow-hidden bg-ink-3"
+        className="relative block overflow-hidden bg-ink-3"
       >
         {article.image ? (
-          <Image
+          <Pubmat
             src={article.image}
             alt={article.imageAlt ?? ""}
-            fill
+            ratio="16/10"
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-            className="object-contain"
+            frameClassName="border-0"
           />
         ) : (
-          <div className="relative flex h-full flex-col justify-end overflow-hidden bg-ink-3 p-4">
+          <div className="relative flex aspect-[16/10] flex-col justify-end overflow-hidden bg-ink-3 p-4">
             <div className="grid-lines pointer-events-none absolute inset-0 opacity-50" aria-hidden />
             <span className="relative text-[11px] text-cobalt">
               {CATEGORY_LABEL[article.category]}
