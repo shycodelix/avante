@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { TeamBadge } from "@/components/team-badge";
@@ -60,6 +61,17 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [note, setNote] = useState<string>();
+  /**
+   * The trigger sits inside the header, which carries `backdrop-blur`. A
+   * `backdrop-filter` makes that element the containing block for `fixed`
+   * children, so an overlay rendered in place would be clipped to the header
+   * strip. The dialog is portalled to `document.body` instead.
+   */
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -153,29 +165,31 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
         <span className="hidden sm:inline">{user ? user.name.split(" ")[0] : "Sign in"}</span>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={user ? "Your account" : "Sign in"}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-ink/85 px-4 py-10 backdrop-blur-sm sm:items-center"
-            data-lenis-prevent
-            onClick={(event) => {
-              if (event.target === event.currentTarget) setOpen(false);
-            }}
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full max-w-md border border-bone/15 bg-ink-2 p-6 shadow-2xl sm:p-7"
-            >
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label={user ? "Your account" : "Sign in"}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto overscroll-contain bg-ink/90 px-4 py-6 sm:py-10"
+                data-lenis-prevent
+                onClick={(event) => {
+                  if (event.target === event.currentTarget) setOpen(false);
+                }}
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full max-w-md border border-bone/15 bg-ink-2 p-6 shadow-2xl sm:p-7"
+                >
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.12em] text-bone/35">
@@ -326,10 +340,12 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
               )}
 
               {note && <p className="mt-4 text-[11px] text-live/90">{note}</p>}
-            </motion.div>
-          </motion.div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </>
   );
 }
