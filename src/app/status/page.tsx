@@ -127,6 +127,19 @@ export default async function StatusPage() {
         ? "AUTH_SECRET is not set, so a signing secret was generated once and kept beside the profile store. Accounts work as they are; a redeploy that replaces the container filesystem issues a new secret and signs everyone out. Set AUTH_SECRET to keep sessions across redeploys."
         : "AUTH_SECRET is not set and the store directory is not writable, so the signing secret lives in memory only: sessions survive requests but not a restart. Set AUTH_SECRET for a stable one.";
 
+  /**
+   * How long this container has been up. The environment is read once at start,
+   * so a key added to the deployment only appears after a restart — this is how
+   * to tell "not set" from "set, but this container predates it".
+   */
+  const uptime = Math.floor(process.uptime());
+  const uptimeLabel =
+    uptime < 120
+      ? `${uptime}s`
+      : uptime < 7200
+        ? `${Math.round(uptime / 60)} min`
+        : `${Math.round(uptime / 3600)} h`;
+
   return (
     <>
       <PageHeader
@@ -141,6 +154,7 @@ export default async function StatusPage() {
         description="The feeds, accounts and content sources this deployment can reach, and the environment variable behind each one. Nothing on this page exposes a credential."
         meta={[
           { label: "Checked", value: `${formatTime(checkedAt)} PHT` },
+          { label: "Server up", value: uptimeLabel },
           { label: "Competition data", value: esportsConfig.live ? "Enabled" : "Disabled" },
         ]}
       />
