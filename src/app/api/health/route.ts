@@ -1,27 +1,55 @@
 import { NextResponse } from "next/server";
 
+import { authEnabled, providerAvailability } from "@/lib/auth/config";
 import { getLiveBoard } from "@/lib/content";
 import { cacheSnapshot } from "@/lib/esports/cache";
 import { esportsConfig } from "@/lib/esports/config";
+import { wordpressEnabled } from "@/lib/wordpress/config";
 
 /**
- * `GET /api/health` — what the data layer is doing right now.
+ * `GET /api/health` — what the data layer is doing right now, and what is not
+ * switched on yet.
  *
  * Names the providers that answered, says why the ones that did not failed, and
- * reports whether any connected provider returned usable data. Nothing here is
- * a secret: tokens are never read, only the switch that says one is present.
+ * reports which credentials are present. No secret is ever read here: only the
+ * switch that says one exists.
  */
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const board = await getLiveBoard();
-  const health = board.health;
+  const providers = providerAvailability();
+
+  const setup = {
+    competition: {
+      live: esportsConfig.live,
+      pandascore: esportsConfig.pandascore.token ? "configured" : "missing",
+      pandascoreTokenSource: process.env.PANDASCORE_TOKEN?.trim()
+        ? "PANDASCORE_TOKEN"
+        : process.env.PandaScore?.trim()
+          ? "PandaScore"
+          : null,
+      liquipedia: esportsConfig.liquipedia.key ? "configured" : "missing",
+      vlr: esportsConfig.vlr.baseUrl ? "configured" : "missing",
+    },
+    accounts: { enabled: authEnabled(), ...providers },
+    cms: { wordpress: wordpressEnabled() },
+    sync: { cronSecret: Boolean(process.env.CRON_SECRET?.trim()) },
+  };
 
   return NextResponse.json(
     {
       live: esportsConfig.live,
       degraded: board.degraded,
-      providers: health,
+      providers: board.health,
+      counts: {
+        live: board.live.length,
+        upcoming: board.upcoming.length,
+        results: board.results.length,
+        tournaments: board.tournaments.length,
+        teamRecords: board.teamRecords.length,
+      },
+      setup,
       cache: cacheSnapshot(),
       checkedAt: new Date().toISOString(),
     },

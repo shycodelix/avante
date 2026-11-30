@@ -8,8 +8,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // Route handlers are not pages, and the account pages are private.
-        disallow: ["/api/", "/account"],
+        // Route handlers are not pages; /account and /status are operator pages.
+        disallow: ["/api/", "/account", "/status"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

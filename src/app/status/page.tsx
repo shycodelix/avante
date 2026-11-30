@@ -1,0 +1,232 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { PageHeader } from "@/components/page-header";
+import { authEnabled, providerAvailability } from "@/lib/auth/config";
+import { accountStoreHealth } from "@/lib/auth/store";
+import { getProviderHealth } from "@/lib/content";
+import { esportsConfig } from "@/lib/esports/config";
+import { cn } from "@/lib/cn";
+import { formatTime } from "@/lib/format";
+import type { ProviderHealth } from "@/lib/esports/types";
+import { wordpressEnabled } from "@/lib/wordpress/config";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Feed status",
+  description:
+    "Which esports feeds, accounts and content sources this deployment can reach.",
+  robots: { index: false, follow: false },
+};
+
+const PROVIDER_NAME: Record<string, string> = {
+  pandascore: "PandaScore",
+  opendota: "OpenDota",
+  liquipedia: "Liquipedia LPDB",
+  vlr: "VLR mirror",
+};
+
+function State({ ok, label }: { ok: boolean; label?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 border px-2 py-0.5 text-[10px] leading-4",
+        ok
+          ? "border-cobalt/50 bg-cobalt/10 text-bone"
+          : "border-dashed border-bone/25 text-bone/45",
+      )}
+    >
+      <span
+        className={cn("h-1 w-1 rounded-full", ok ? "bg-cobalt" : "bg-bone/35")}
+        aria-hidden
+      />
+      {label ?? (ok ? "Configured" : "Missing")}
+    </span>
+  );
+}
+
+function Row({
+  name,
+  state,
+  env,
+  detail,
+  meta,
+}: {
+  name: string;
+  state: React.ReactNode;
+  env?: string;
+  detail: string;
+  meta?: string;
+}) {
+  return (
+    <div className="grid gap-2 border-b border-bone/10 py-4 sm:grid-cols-12 sm:items-start sm:gap-4">
+      <div className="sm:col-span-4">
+        <p className="text-[13px] text-bone/85">{name}</p>
+        {env && <p className="mt-0.5 font-mono text-[10px] text-bone/30">{env}</p>}
+      </div>
+      <div className="sm:col-span-2">{state}</div>
+      <div className="sm:col-span-6">
+        <p className="text-[11px] leading-relaxed text-bone/45">{detail}</p>
+        {meta && <p className="mt-1 text-[10px] text-bone/30">{meta}</p>}
+      </div>
+    </div>
+  );
+}
+
+function healthMeta(entry: ProviderHealth | undefined): string | undefined {
+  if (!entry) return undefined;
+  const parts = [`${entry.items} items`, `${entry.latencyMs} ms`];
+  if (entry.note) parts.push(entry.note);
+  return parts.join(" · ");
+}
+
+export default async function StatusPage() {
+  const [health, store] = await Promise.all([getProviderHealth(), accountStoreHealth()]);
+  const byId = new Map(health.map((entry) => [entry.id, entry]));
+  const providers = providerAvailability();
+  const checkedAt = new Date().toISOString();
+
+  return (
+    <>
+      <PageHeader
+        label="Status"
+        title={
+          <>
+            What is
+            <br />
+            switched on.
+          </>
+        }
+        description="The feeds, accounts and content sources this deployment can reach, and the environment variable behind each one. Nothing on this page exposes a credential."
+        meta={[
+          { label: "Checked", value: `${formatTime(checkedAt)} PHT` },
+          { label: "Competition data", value: esportsConfig.live ? "Enabled" : "Disabled" },
+        ]}
+      />
+
+      <div className="wrap py-12 md:py-16">
+        <section>
+          <h2 className="display-lg">Competition feeds</h2>
+          <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-bone/45">
+            Competition pages render provider-returned data only. A feed that is missing or
+            failing leaves its rows empty; nothing is substituted.
+          </p>
+
+          <div className="mt-6">
+            <Row
+              name="PandaScore"
+              env="PANDASCORE_TOKEN"
+              state={<State ok={Boolean(esportsConfig.pandascore.token)} />}
+              detail="Running, upcoming and past matches and tournaments across every mapped title. The videogame list is read from the API daily, so a renamed game keeps working."
+              meta={healthMeta(byId.get("pandascore"))}
+            />
+            <Row
+              name="OpenDota"
+              env="no key required"
+              state={<State ok={byId.get("opendota")?.ok ?? false} label={byId.get("opendota")?.ok ? "Answering" : "Idle"} />}
+              detail="Dota 2 pro matches, team ratings and selected pro-player aggregates."
+              meta={healthMeta(byId.get("opendota"))}
+            />
+            <Row
+              name="Liquipedia LPDB"
+              env="LIQUIPEDIA_API_KEY"
+              state={<State ok={Boolean(esportsConfig.liquipedia.key)} />}
+              detail="Tournament records for supported wikis. Approved access only; content is CC-BY-SA and must be attributed."
+              meta={healthMeta(byId.get("liquipedia"))}
+            />
+            <Row
+              name="VLR mirror"
+              env="VLR_API_URL"
+              state={<State ok={Boolean(esportsConfig.vlr.baseUrl)} />}
+              detail="Optional VALORANT feed, only from a mirror you are authorised to use."
+              meta={healthMeta(byId.get("vlr"))}
+            />
+            <Row
+              name="Master switch"
+              env="ESPORTS_LIVE"
+              state={<State ok={esportsConfig.live} label={esportsConfig.live ? "On" : "Off"} />}
+              detail="Set ESPORTS_LIVE=0 to stop all outbound provider calls and show empty competition states."
+            />
+          </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="display-lg">Reader accounts</h2>
+          <div className="mt-6">
+            <Row
+              name="Session signing"
+              env="AUTH_SECRET"
+              state={<State ok={authEnabled()} />}
+              detail="Signs the session cookie. Without it the sign-in routes answer 503 and the site stays fully public."
+            />
+            <Row
+              name="Google"
+              env="GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET"
+              state={<State ok={providers.google} />}
+              detail="Redirect URI to register: /api/auth/callback/google."
+            />
+            <Row
+              name="Apple"
+              env="APPLE_ID + APPLE_SECRET or APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY"
+              state={<State ok={providers.apple} />}
+              detail="Redirect URI to register: /api/auth/callback/apple. The client secret JWT is signed here when the .p8 key is supplied."
+            />
+            <Row
+              name="Profile store"
+              env="AUTH_STORE_PATH"
+              state={
+                <State
+                  ok={store.persistent}
+                  label={store.persistent ? "Writable" : "Memory only"}
+                />
+              }
+              detail="Profiles are a JSON file. A container without a mounted volume loses them on restart; point AUTH_STORE_PATH at a volume to keep accounts."
+              meta={`${store.users} ${store.users === 1 ? "profile" : "profiles"} stored`}
+            />
+          </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="display-lg">Content & scheduling</h2>
+          <div className="mt-6">
+            <Row
+              name="Headless WordPress"
+              env="WORDPRESS_API_URL"
+              state={<State ok={wordpressEnabled()} />}
+              detail="Reads /wp-json/wp/v2/posts with a five-minute ISR window and merges CMS stories into the newsroom. Unset, the desk's own articles render alone."
+            />
+            <Row
+              name="Scheduled refresh"
+              env="CRON_SECRET"
+              state={<State ok={Boolean(process.env.CRON_SECRET?.trim())} />}
+              detail="Protects GET /api/esports/sync for an external scheduler. Call it no more often than every five minutes."
+            />
+            <Row
+              name="Transfers feed"
+              env="no verified source"
+              state={<State ok={false} label="Not connected" />}
+              detail="The tracker is built and filtered, but no source supplies verified roster changes yet, so no rows are published."
+            />
+          </div>
+        </section>
+
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-bone/10 pt-5 text-[11px] text-bone/35">
+          <span>
+            Machine-readable copy at{" "}
+            <Link
+              href="/api/health"
+              className="underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+            >
+              /api/health
+            </Link>
+          </span>
+          <span>
+            Setup notes: <code className="text-bone/50">.env.example</code> and{" "}
+            <code className="text-bone/50">README.md</code>
+          </span>
+        </div>
+      </div>
+    </>
+  );
+}

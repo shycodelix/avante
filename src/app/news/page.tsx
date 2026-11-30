@@ -13,6 +13,7 @@ import {
   getBreakingArticles,
   getTitles,
 } from "@/lib/content";
+import { formatKickoff } from "@/lib/format";
 import type { ArticleCategory, TitleId } from "@/lib/types";
 
 export async function generateMetadata({
@@ -87,7 +88,10 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
         description="League announcements, transfer reports, long-form features and the guides we wish existed. Filter by section or by the title you follow."
         meta={[
           { label: "Matching stories", value: String(articles.length) },
-          { label: "Updated", value: "22 Nov · 18:40" },
+          {
+            label: "Latest",
+            value: articles[0] ? formatKickoff(articles[0].publishedAt) : "No stories yet",
+          },
         ]}
       />
 
@@ -160,9 +164,10 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
 
             <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-bone/10 pt-5 text-[11px] text-bone/35">
               <span>
-                Showing {articles.length} of {articles.length} stories in this view
+                Showing {articles.length} {articles.length === 1 ? "story" : "stories"} in
+                this view
               </span>
-              <span>Pagination is wired for the CMS adapter — see README</span>
+              <span>Filters live in the address, so every view can be shared</span>
             </div>
           </>
         )}

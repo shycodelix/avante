@@ -217,6 +217,18 @@ default; set the switch to `0` to disable outbound requests. Providers that need
 credentials are skipped until configured, and `/api/health` reports which providers
 answered.
 
+### Setup check
+
+`/status` (noindex) lists every feed, account method and content source with the
+environment variable behind it, and `/api/health` returns the same as JSON. Check
+them after setting credentials: they show which provider answered, how many rows
+it returned and why another one did not.
+
+PandaScore videogame ids are not trusted from the built-in map alone: the
+provider layer reads `/videogames` once a day and filters on the ids the API
+reports, so a renamed game (`cs-go` → `cs2`) keeps working. If a filtered window
+is rejected, it is retried unfiltered and rows are mapped by their videogame.
+
 ### Caching
 
 `lib/esports/cache.ts` is a stale-while-revalidate TTL cache: a fresh value is
