@@ -1,0 +1,56 @@
+# Self-hosted WordPress + MySQL for Avante Esports.
+#
+# This is the CMS the site reads over the REST API. It runs on your own server,
+# not inside the Next.js app: that image is 512 MB with an ephemeral disk, and
+# WordPress needs a database that persists.
+#
+#   1. Change both passwords below (they must match each other).
+#   2. docker compose up -d
+#   3. Open http://YOUR-SERVER:8080 and finish the WordPress install.
+#
+# See README.md in this folder for HTTPS, backups and the rest.
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: change-me-db-password
+      MYSQL_ROOT_PASSWORD: change-me-root-password
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Reachable on :8080 here; put HTTPS in front of it (see README).
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: change-me-db-password
+      # Keep editors out of the file editor and force updates through the panel.
+      WORDPRESS_CONFIG_EXTRA: |
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_AUTO_UPDATE_CORE', 'minor');
+        define('FORCE_SSL_ADMIN', false);
+    volumes:
+      - wp:/var/www/html
+
+volumes:
+  db:
+  wp:

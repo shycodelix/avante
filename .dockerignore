@@ -9,3 +9,4 @@ artifacts
 .env*.local
 README.md
 docs
+wordpress

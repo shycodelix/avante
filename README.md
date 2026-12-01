@@ -397,9 +397,12 @@ secret too; with `AUTH_SECRET` set, only the profiles depend on it.
 
 ## 6. Headless WordPress & SEO
 
-Set `WORDPRESS_API_URL` (no trailing slash) and the newsroom reads
-`/wp-json/wp/v2/posts?_embed=1` with a 300-second ISR window. Without it no
-request is made and the local desk renders alone.
+Set `WORDPRESS_API_URL` and the newsroom reads `/wp-json/wp/v2/posts?_embed=1`
+with a 300-second ISR window. The value may be the site root or a full REST base
+(`…/wp-json/wp/v2`); both are reduced to the same endpoint. Without it no request
+is made and the local desk renders alone. `wordpress/` carries a Docker Compose
+stack, HTTPS and hardening notes for running your own install — see
+[`wordpress/README.md`](wordpress/README.md).
 
 * **Mapping** (`lib/wordpress/normalize.ts`) — rendered HTML becomes
   `ArticleBlock[]` (headings open a block, paragraphs and list items fill it),

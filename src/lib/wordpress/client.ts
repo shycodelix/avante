@@ -12,14 +12,12 @@ import type { Article } from "@/lib/types";
 import { wordpressConfig, wordpressEnabled } from "./config";
 import { mapWordPressPost } from "./normalize";
 
-const POSTS_PATH = "wp-json/wp/v2/posts";
-
 async function request(query: string): Promise<unknown> {
-  const base = wordpressConfig.apiUrl;
+  const base = wordpressConfig.restBase;
   if (!base) return undefined;
 
   try {
-    const response = await fetch(`${base}/${POSTS_PATH}${query}`, {
+    const response = await fetch(`${base}/posts${query}`, {
       headers: { Accept: "application/json" },
       next: { revalidate: wordpressConfig.revalidateSeconds, tags: ["wordpress:posts"] },
     });
