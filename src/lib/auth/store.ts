@@ -23,9 +23,23 @@ interface StoreFile {
   users: UserProfile[];
 }
 
-let cache: Map<string, UserProfile> | undefined;
-let queue: Promise<void> = Promise.resolve();
-let persistent = true;
+/**
+ * One cache and one write queue per process, held on `globalThis`.
+ *
+ * Next bundles each route separately, so a module-level `let cache` gives every
+ * route its own copy: a reader created by the signup route would be invisible to
+ * the session route, and two copies would overwrite each other's writes. Sharing
+ * the slot through `globalThis` keeps a single source of truth.
+ */
+interface StoreSlot {
+  cache?: Map<string, UserProfile>;
+  queue: Promise<void>;
+  persistent: boolean;
+}
+
+const scope = globalThis as unknown as { __avanteUserStore?: StoreSlot };
+scope.__avanteUserStore ??= { queue: Promise.resolve(), persistent: true };
+const slot = scope.__avanteUserStore;
 
 function normalise(user: UserProfile): UserProfile {
   const now = new Date().toISOString();
@@ -40,7 +54,7 @@ function normalise(user: UserProfile): UserProfile {
 }
 
 async function load(): Promise<Map<string, UserProfile>> {
-  if (cache) return cache;
+  if (slot.cache) return slot.cache;
 
   const users = new Map<string, UserProfile>();
   try {
@@ -55,25 +69,26 @@ async function load(): Promise<Map<string, UserProfile>> {
     // so a re-sign-in recreates the same profile row.
   }
 
-  cache = users;
+  slot.cache = users;
   return users;
 }
 
 async function persist(users: Map<string, UserProfile>): Promise<void> {
-  queue = queue.then(async () => {
+  slot.queue = slot.queue.then(async () => {
     try {
       await mkdir(STORE_DIR, { recursive: true });
       const temp = `${STORE_FILE}.${process.pid}.tmp`;
       const body: StoreFile = { version: 1, users: [...users.values()] };
       await writeFile(temp, JSON.stringify(body, null, 2), "utf8");
       await rename(temp, STORE_FILE);
-      persistent = true;
+      slot.persistent = true;
     } catch {
-      persistent = false;
+      slot.persistent = false;
     }
   });
-  return queue;
+  return slot.queue;
 }
+
 
 export async function getUser(id: string): Promise<UserProfile | undefined> {
   return (await load()).get(id);
@@ -218,5 +233,5 @@ export function toSessionUser(user: UserProfile): SessionUser {
 
 export async function accountStoreHealth(): Promise<{ persistent: boolean; users: number }> {
   const users = await load();
-  return { persistent, users: users.size };
+  return { persistent: slot.persistent, users: users.size };
 }

@@ -155,6 +155,7 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
+        aria-label={user ? `Account — ${user.name}` : "Sign in or create an account"}
         className={cn(
           "flex h-9 items-center gap-2 border px-2.5 text-[11px] transition-colors",
           user
@@ -169,7 +170,11 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
         ) : (
           <span className="h-1.5 w-1.5 rounded-full border border-current" aria-hidden />
         )}
-        <span className="hidden sm:inline">{user ? user.name.split(" ")[0] : "Sign in"}</span>
+        {/* Signed out, this word is the only thing saying what the control does,
+            so it stays visible at every width; a first name can wait for sm. */}
+        <span className={user ? "hidden sm:inline" : "inline"}>
+          {user ? user.name.split(" ")[0] : "Sign in"}
+        </span>
       </button>
 
       {mounted &&
