@@ -119,12 +119,14 @@ export function TransferTracker({ moves }: { moves: Transfer[] }) {
 export function TransferLegend() {
   const statuses = [
     { status: "confirmed", note: "Announced by the organisation or the league" },
+    { status: "verbal", note: "Agreed with the player, contract not signed yet" },
     { status: "report", note: "Reported by a named journalist or outlet" },
     { status: "rumour", note: "Circulating, unconfirmed, labelled as such" },
+    { status: "free-agent", note: "Between teams and open to offers" },
   ];
 
   return (
-    <dl className="grid gap-4 sm:grid-cols-3">
+    <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {statuses.map((entry) => (
         <div key={entry.status} className="border border-bone/10 bg-ink-2 p-4">
           <dt>

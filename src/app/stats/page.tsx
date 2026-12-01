@@ -29,7 +29,7 @@ export async function generateMetadata({
   };
 }
 
-export const revalidate = 300;
+export const revalidate = 1800;
 
 interface StatsPageProps {
   searchParams: Promise<{ title?: string; q?: string }>;

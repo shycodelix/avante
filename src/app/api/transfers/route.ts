@@ -9,9 +9,9 @@ import { getTitles, getTransferCounts, getTransfers } from "@/lib/content";
  * No transfer provider is connected, so the content boundary currently returns
  * an empty list rather than editorial placeholder entries.
  */
-export const revalidate = 120;
+export const revalidate = 300;
 
-const STATUSES = ["confirmed", "report", "rumour"] as const;
+const STATUSES = ["confirmed", "verbal", "report", "rumour", "free-agent"] as const;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);

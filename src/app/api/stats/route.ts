@@ -4,7 +4,7 @@ import { allowedValue } from "@/lib/site";
 import { getLiveBoard, getOpenDotaStats, getTitles } from "@/lib/content";
 
 /** `GET /api/stats?title=dota-2` */
-export const revalidate = 600;
+export const revalidate = 1800;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);

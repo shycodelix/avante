@@ -188,7 +188,14 @@ export interface Article {
   blocks: ArticleBlock[];
 }
 
-export type TransferStatus = "confirmed" | "report" | "rumour";
+/**
+ * How strong a roster claim is.
+ *
+ * Ordered from strongest to weakest on the desk: an organisation said it, a
+ * contract is agreed but unsigned, a named outlet reported it, it is
+ * circulating, or the player is between teams.
+ */
+export type TransferStatus = "confirmed" | "verbal" | "report" | "rumour" | "free-agent";
 
 export interface Transfer {
   id: string;

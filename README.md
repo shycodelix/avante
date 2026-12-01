@@ -81,9 +81,10 @@ view works before hydration and is shareable.
   `ScrollTrigger.refresh()` after the new tree commits.
 * **`next/image` everywhere** — AVIF/WebP, explicit `sizes`, `priority` only on
   the hero and article lead image.
-* **ISR-friendly reads** — `revalidate` exported per route (60s matches, 120s news
-  and transfers, 300s landing/leagues/tech, 600s cosplay/events). Article routes
-  are statically generated from `generateStaticParams`.
+* **ISR-friendly reads** — `revalidate` exported per route: 60s for live matches
+  and the ticker, 120s news, 300s tournaments and transfers, 600s landing/leagues/
+  tech/cosplay/events, 1800s stats. Article routes are statically generated from
+  `generateStaticParams`.
 * **URL as state** — no client filter store to fall out of sync with the address bar.
 
 ---
@@ -122,6 +123,8 @@ UI keeps working.
   `tournament`, `stage`, optional `note`, `venue`, `stream`, `maps[]`.
 * **Transfers:** no transfer provider is connected, so no moves or roster
   snapshots are published. Add a verified source before exposing transfer rows.
+  The model carries five statuses — `confirmed`, `verbal`, `report`, `rumour`,
+  `free-agent` — so a feed's own vocabulary maps without being flattened.
 * **Events** use date-only `startDate`/`endDate` (`YYYY-MM-DD`) with a `format`
   (`lan | online | hybrid`) and `status` (`on-sale | invite-only | free-entry |
   sold-out`).
@@ -144,8 +147,9 @@ the matching PandaScore tournament id.
 An optional authenticated `GET /api/esports/sync` refreshes the provider board for
 an external scheduler. Set `CRON_SECRET` and send it as a Bearer token. A run makes
 up to six PandaScore window requests; schedule it no more often than every five
-minutes, noting the in-memory cache is per server instance. OpenDota stats keep
-their separate one-hour cache.
+minutes, noting the in-memory cache is per server instance. The same run forces a
+fresh OpenDota stats read, so the timestamp it returns is the read's own and not
+the previous hour's cache.
 
 Provider calls are always server-side, so keys never reach the browser. Put them
 in `.env.local` / Vercel env vars.

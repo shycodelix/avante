@@ -37,6 +37,14 @@ const STYLES: Record<string, BadgeStyle> = {
     label: "Rumour",
     className: "border-dashed border-bone/30 text-bone/55",
   },
+  verbal: {
+    label: "Verbal agreement",
+    className: "border-cobalt/40 bg-cobalt/[0.07] text-bone/85",
+  },
+  "free-agent": {
+    label: "Free agent",
+    className: "border-bone/20 bg-bone/[0.03] text-bone/60",
+  },
   "on-sale": {
     label: "Tickets",
     className: "border-bone/25 text-bone/75",

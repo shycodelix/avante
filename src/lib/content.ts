@@ -315,7 +315,7 @@ export async function getTransfers(_filter: TransferFilter = {}): Promise<Transf
 }
 
 export async function getTransferCounts(): Promise<Record<TransferStatus, number>> {
-  return { confirmed: 0, report: 0, rumour: 0 };
+  return { confirmed: 0, verbal: 0, report: 0, rumour: 0, "free-agent": 0 };
 }
 
 // ── Cosplay ────────────────────────────────────────────────────────────────

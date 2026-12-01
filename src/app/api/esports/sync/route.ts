@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { refreshLiveBoard } from "@/lib/esports";
-import { getOpenDotaStats } from "@/lib/esports/providers/opendota-stats";
+import { refreshOpenDotaStats } from "@/lib/esports/providers/opendota-stats";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -13,7 +13,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const [board, stats] = await Promise.all([refreshLiveBoard(), getOpenDotaStats()]);
+  // Both reads are forced: a sync that served the previous cache window would
+  // report an old timestamp and change nothing.
+  const [board, stats] = await Promise.all([refreshLiveBoard(), refreshOpenDotaStats()]);
   return NextResponse.json(
     {
       refreshedAt: board.generatedAt,

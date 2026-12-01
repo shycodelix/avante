@@ -8,7 +8,7 @@ import { getTitles, getTransferCounts, getTransfers } from "@/lib/content";
 import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 import type { TitleId, TransferStatus } from "@/lib/types";
 
-const STATUSES: TransferStatus[] = ["confirmed", "report", "rumour"];
+const STATUSES: TransferStatus[] = ["confirmed", "verbal", "report", "rumour", "free-agent"];
 
 export async function generateMetadata({
   searchParams,
@@ -59,11 +59,13 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
             we can verify.
           </>
         }
-        description="Every row carries where it came from and how strong the claim is. A move is confirmed by the organisation or the league, reported by a named outlet, or labelled a rumour — never quietly promoted between the two."
+        description="Every row carries where it came from and how strong the claim is: announced by the organisation, agreed verbally but unsigned, reported by a named outlet, still circulating, or an unsigned player between teams. Nothing is quietly promoted between those."
         meta={[
           { label: "Confirmed", value: String(counts.confirmed) },
+          { label: "Verbal", value: String(counts.verbal) },
           { label: "Reports", value: String(counts.report) },
           { label: "Rumours", value: String(counts.rumour) },
+          { label: "Free agents", value: String(counts["free-agent"]) },
         ]}
       />
 
@@ -84,8 +86,10 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
             options: [
               { value: "all", label: "Every status" },
               { value: "confirmed", label: "Confirmed" },
+              { value: "verbal", label: "Verbal agreement" },
               { value: "report", label: "Report" },
               { value: "rumour", label: "Rumour" },
+              { value: "free-agent", label: "Free agent" },
             ],
           },
         ]}

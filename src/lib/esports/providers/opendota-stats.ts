@@ -1,4 +1,4 @@
-import { cached } from "../cache";
+import { cached, refreshCached } from "../cache";
 import { esportsConfig } from "../config";
 import { ProviderError, fetchJson } from "../http";
 import { asArray, asHttpsImageUrl, asNumber, asRecord, asString } from "../normalize";
@@ -160,6 +160,25 @@ export async function getOpenDotaStats(): Promise<OpenDotaStats> {
 
   try {
     return await cached("stats:opendota", esportsConfig.ttl.tournaments, loadOpenDotaStats);
+  } catch {
+    return { ...EMPTY_STATS, updatedAt: new Date().toISOString(), note: "OpenDota is temporarily unavailable." };
+  }
+}
+
+/**
+ * Force a fresh read for the authenticated scheduler.
+ *
+ * `getOpenDotaStats` is cached for an hour, so a sync run that only called it
+ * would report the previous read's timestamp. This rewrites the same cache key
+ * so the next page render sees the new numbers.
+ */
+export async function refreshOpenDotaStats(): Promise<OpenDotaStats> {
+  if (!esportsConfig.live) {
+    return { ...EMPTY_STATS, note: "Live provider calls are disabled." };
+  }
+
+  try {
+    return await refreshCached("stats:opendota", esportsConfig.ttl.tournaments, loadOpenDotaStats);
   } catch {
     return { ...EMPTY_STATS, updatedAt: new Date().toISOString(), note: "OpenDota is temporarily unavailable." };
   }
