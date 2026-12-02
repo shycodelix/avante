@@ -44,15 +44,31 @@ export default function ValorantTeamPage() {
       />
 
       <div className="wrap py-12 md:py-16">
+        <a
+          href="#results"
+          className="sr-only focus:not-sr-only focus:mb-6 focus:inline-block focus:border focus:border-bone/25 focus:px-3 focus:py-1.5 focus:text-[11px] focus:text-bone"
+        >
+          Skip to results
+        </a>
         <div className="flex flex-wrap items-center justify-between gap-5 border-b border-bone/10 pb-6">
-          <div>
-            <p className="text-[13px] text-bone">
-              {team.division} · {team.country}
-            </p>
-            <p className="mt-1 text-[11px] text-bone/55">
-              {team.region} · VCT 2027 Pacific Kickoff · {wins}W{" "}
-              {VALORANT_RESULTS.length - wins}L in the five most recent series
-            </p>
+          <div className="flex items-center gap-3">
+            <img
+              src="/brand/avante-mark.svg"
+              alt=""
+              aria-hidden
+              width={40}
+              height={40}
+              className="h-10 w-10 shrink-0 object-contain"
+            />
+            <div>
+              <p className="text-[13px] text-bone">
+                {team.division} · {team.country}
+              </p>
+              <p className="mt-1 text-[11px] text-bone/55">
+                {team.region} · VCT 2027 Pacific Kickoff · {wins}W{" "}
+                {VALORANT_RESULTS.length - wins}L in the five most recent series
+              </p>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             <a
@@ -140,7 +156,7 @@ export default function ValorantTeamPage() {
           </div>
         </section>
 
-        <section className="mt-14">
+        <section id="results" className="mt-14 scroll-mt-24">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="display-lg">Recent results</h2>
             <span className="text-[10px] text-bone/45">Newest first · VCT 2027 Pacific Kickoff</span>

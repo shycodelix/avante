@@ -119,7 +119,11 @@ export function FilterBar({
         </div>
 
         {resultLabel && (
-          <p className="mt-3 text-[11px] text-bone/35">{resultLabel}</p>
+          // Announces the count when a filter changes, since the list itself
+          // re-renders without moving focus.
+          <p aria-live="polite" className="mt-3 text-[11px] text-bone/35">
+            {resultLabel}
+          </p>
         )}
       </div>
     </div>
