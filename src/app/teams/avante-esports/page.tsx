@@ -62,14 +62,6 @@ export default function ValorantTeamPage() {
             >
               VLR.gg profile →
             </a>
-            <a
-              href={team.driveUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="border border-bone/20 px-3 py-1.5 text-bone/80 transition-colors hover:border-cobalt hover:text-bone"
-            >
-              Brand & portrait assets →
-            </a>
             <Link
               href="/about"
               className="border border-bone/20 px-3 py-1.5 text-bone/70 transition-colors hover:border-bone/45 hover:text-bone"
@@ -82,14 +74,6 @@ export default function ValorantTeamPage() {
         <section className="mt-12">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="display-lg">The roster</h2>
-            <a
-              href={team.playerPhotosUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[11px] text-bone/65 underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
-            >
-              Player photos →
-            </a>
             <span className="text-[10px] text-bone/45">
               {VALORANT_ROSTER.length} players · VLR team {team.vlrTeamId}
             </span>
@@ -128,26 +112,11 @@ export default function ValorantTeamPage() {
               </article>
             ))}
           </div>
-
-          <p className="mt-6 max-w-2xl text-[11px] leading-relaxed text-bone/45">
-            Portraits come from <code className="text-bone/65">public/images/avante/</code>,
-            one file per person; a person without a file shows a monogram. Roles
-            are not published for players on the public profile, so they are left
-            out rather than filled in.
-          </p>
         </section>
 
         <section className="mt-14">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="display-lg">Coaching & management</h2>
-            <a
-              href={team.staffPhotosUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[11px] text-bone/65 underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
-            >
-              Staff photos →
-            </a>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -182,12 +151,6 @@ export default function ValorantTeamPage() {
               </article>
             ))}
           </div>
-
-          <p className="mt-5 max-w-2xl text-[11px] leading-relaxed text-bone/45">
-            The coaching line comes from the public VLR profiles. Player and staff
-            portraits are read from <code className="text-bone/65">public/images/avante/</code>{" "}
-            by handle, with a monogram until a file is added.
-          </p>
         </section>
 
         <section className="mt-14">
@@ -220,19 +183,6 @@ export default function ValorantTeamPage() {
               </div>
             ))}
           </div>
-
-          <p className="mt-6 text-[11px] text-bone/45">
-            Source:{" "}
-            <a
-              href={team.vlrUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="underline decoration-bone/30 underline-offset-4 transition-colors hover:text-bone"
-            >
-              VLR.gg
-            </a>
-            . Older series stay on the profile.
-          </p>
         </section>
       </div>
     </>

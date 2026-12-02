@@ -14,13 +14,6 @@ export const VALORANT_TEAM = {
   region: "Asia-Pacific",
   vlrTeamId: 25782,
   vlrUrl: "https://www.vlr.gg/team/25782/avante-esports",
-  /** Official mark from the Drive folder; the mono Avante mark is the fallback. */
-  logoUrl: "https://drive.google.com/file/d/1gIIM806mpDc4Ekpc8WIJktWTeAMAo50b/view",
-  driveUrl: "https://drive.google.com/drive/folders/1dTbVu21m9kPTyuj2HVste3itbz75hb1B",
-  playerPhotosUrl:
-    "https://drive.google.com/drive/folders/1-Jow7j8yBmwPx7vFW97bKAMd5pTqtSa3",
-  staffPhotosUrl:
-    "https://drive.google.com/drive/folders/18mYDl2g70zUnvshBuBtWja-9gDh8Xtj0",
   socials: [
     { label: "Facebook", href: "https://www.facebook.com/avanteesports.gg" },
     { label: "Instagram", href: "https://www.instagram.com/avanteesports.gg" },

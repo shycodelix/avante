@@ -78,6 +78,28 @@ export async function GET() {
       hint: "Follows, favourites and saved stories",
       href: "/account",
     },
+    // The catalogued Avante sides each carry their title, so a search for
+    // "avante" landed on whichever stub came first. The VALORANT side is the one
+    // division with a real page, so it comes first and the catalogue's own
+    // `avante-val` row is dropped rather than offered as a second, empty page.
+    {
+      id: "team:valorant:avante-esports",
+      group: "Teams",
+      label: "Avante",
+      hint: "VALORANT · VCT 2027 Pacific Kickoff · #184 Asia-Pacific",
+      href: "/teams/avante-esports",
+      badge: "VAL",
+      logoUrl: "/brand/avante-mark.svg",
+    },
+    {
+      id: "team:league-of-legends:avante",
+      group: "Teams",
+      label: "Avante",
+      hint: "League of Legends · APAC",
+      href: "/teams/avante-lol",
+      badge: "LoL",
+      logoUrl: "/brand/avante-mark.svg",
+    },
     ...[...providerTeams.values()].map((team) => {
       const record = recordById.get(team.id);
       return {
@@ -92,6 +114,8 @@ export async function GET() {
     }),
     ...getTeams()
       .filter((team) => !providerTeams.has(team.id))
+      // The catalogued VALORANT side is the division page above, not a stub.
+      .filter((team) => team.id !== "avante-val")
       .map((team) => ({
         id: `team:${team.titleId}:${team.id}`,
         group: "Teams" as const,

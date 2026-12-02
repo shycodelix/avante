@@ -374,14 +374,6 @@ export default async function AboutPage() {
               >
                 VLR.gg profile
               </a>
-              <a
-                href={VALORANT_TEAM.driveUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-bone/65 underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
-              >
-                Brand & portrait assets
-              </a>
             </div>
           </div>
 

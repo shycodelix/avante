@@ -10,6 +10,8 @@ import { getLiveBoard, getTeam } from "@/lib/content";
 import { scrapeVlrTeam, type ScrapedTeam } from "@/lib/esports/web-scraper";
 import type { Match, Team } from "@/lib/types";
 
+import ValorantTeamPage from "@/app/teams/avante-esports/page";
+
 interface TeamPageProps {
   params: Promise<{ id: string }>;
 }
@@ -201,6 +203,15 @@ async function resolveTeam(
 export async function generateMetadata({ params }: TeamPageProps): Promise<Metadata> {
   const { id } = await params;
 
+  if (id === "avante-val") {
+    return {
+      title: "Avante Esports VALORANT — roster, results and ranking",
+      description:
+        "Avante Esports' VALORANT division: the six-player roster, recent VCT Pacific Kickoff results, the VLR rating and the team's public profile.",
+      alternates: { canonical: "/teams/avante-esports" },
+    };
+  }
+
   const vlr = VLR_ID.exec(id);
   if (vlr) {
     const scraped = await scrapeVlrTeam(Number(vlr[1]));
@@ -236,6 +247,10 @@ export async function generateMetadata({ params }: TeamPageProps): Promise<Metad
 
 export default async function TeamPage({ params }: TeamPageProps) {
   const { id } = await params;
+
+  // The catalogued VALORANT side is the same division as its own page. Without
+  // this the palette's "Avante" row opened a stub with no roster at all.
+  if (id === "avante-val") return <ValorantTeamPage />;
 
   const vlr = VLR_ID.exec(id);
   if (vlr) {
