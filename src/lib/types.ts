@@ -294,8 +294,9 @@ export interface BrandValue {
 }
 
 export interface SocialLink {
-  id: "facebook" | "instagram" | "tiktok" | "threads";
+  id: "facebook" | "instagram" | "tiktok" | "threads" | "discord";
   label: string;
+  /** The account handle, or the server name for an invite. */
   handle: string;
   href: string;
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
 import { TransferLegend, TransferTracker } from "@/components/transfer-tracker";
-import { getTitles, getTransferCounts, getTransfers } from "@/lib/content";
+import { getTitles, getTransferCounts, getTransfers, transfersAvailable } from "@/lib/content";
 import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 import type { TitleId, TransferStatus } from "@/lib/types";
 
@@ -47,6 +47,50 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
     getTransferCounts(),
     Promise.resolve(getTitles()),
   ]);
+
+  if (!transfersAvailable()) {
+    return (
+      <>
+        <PageHeader
+          label="Transfers"
+          title={
+            <>
+              The feed is
+              <br />
+              offline.
+            </>
+          }
+          description="No verified free transfer source is configured on this deployment, so this desk publishes nothing: no placeholder moves, no inferred switches and no roster snapshots presented as signings."
+          meta={[{ label: "Feed", value: "Offline" }]}
+        />
+
+        <div className="wrap py-12 md:py-16">
+          <div className="max-w-xl border border-bone/15 bg-ink-2 p-6 md:p-8">
+            <p className="text-[13px] leading-relaxed text-bone/70">
+              Transfers feed currently offline — no verified free transfer data
+              source active.
+            </p>
+            <p className="mt-3 text-[12px] leading-relaxed text-bone/45">
+              Set <code className="text-bone/60">TRANSFERS_FEED_URL</code> to a
+              verified roster-change feed and this page fills itself, with the
+              source kept on every row.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-bone/10 pt-5 text-[12px] text-bone/60">
+              <Link href="/news" className="transition-colors hover:text-bone">
+                News →
+              </Link>
+              <Link href="/matches" className="transition-colors hover:text-bone">
+                Matches →
+              </Link>
+              <Link href="/teams" className="transition-colors hover:text-bone">
+                Teams →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

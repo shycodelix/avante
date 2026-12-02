@@ -13,6 +13,9 @@ const SIZES = {
   lg: "h-10 w-10",
 } as const;
 
+/** Below this mean luminance a crest disappears into the dark card. */
+const DARK_CREST_LUMINANCE = 0.34;
+
 export function TeamBadge({
   team,
   size = "md",
@@ -23,8 +26,47 @@ export function TeamBadge({
   className?: string;
 }) {
   const [failedSource, setFailedSource] = useState<string>();
+  const [lightened, setLightened] = useState(false);
   const src = resolveTeamLogoUrl(team, failedSource);
   const isFallback = src === AVANTE_LOGO_FALLBACK;
+
+  /**
+   * Transpose a dark crest to its light variant.
+   *
+   * A near-black crest on a #0a0c0d card is invisible, so the mean luminance
+   * is sampled from the rendered logo and a dark one is inverted to a light
+   * variant. A provider CDN that does not send CORS headers taints the canvas;
+   * sampling then throws and the crest is left exactly as it was served, rather
+   * than inverted on a guess.
+   */
+  function adaptDarkCrest(image: HTMLImageElement) {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 16;
+      canvas.height = 16;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+
+      context.drawImage(image, 0, 0, 16, 16);
+      const { data } = context.getImageData(0, 0, 16, 16);
+
+      let total = 0;
+      let counted = 0;
+      for (let index = 0; index < data.length; index += 4) {
+        if ((data[index + 3] ?? 0) < 24) continue;
+        total +=
+          0.2126 * (data[index] ?? 0) +
+          0.7152 * (data[index + 1] ?? 0) +
+          0.0722 * (data[index + 2] ?? 0);
+        counted += 1;
+      }
+
+      if (counted === 0) return;
+      setLightened(total / counted / 255 < DARK_CREST_LUMINANCE);
+    } catch {
+      // Cross-origin crest: the canvas is tainted, so leave it as served.
+    }
+  }
 
   return (
     <span
@@ -41,7 +83,13 @@ export function TeamBadge({
         width={1080}
         height={1080}
         unoptimized={src.startsWith("https://")}
+        onLoad={(event) => adaptDarkCrest(event.currentTarget)}
         onError={() => setFailedSource(src)}
+        style={
+          lightened
+            ? { filter: "invert(1) hue-rotate(180deg) brightness(1.12)" }
+            : undefined
+        }
         className={cn(
           "h-full w-full bg-transparent object-contain",
           isFallback ? "p-1 opacity-70" : "p-1",

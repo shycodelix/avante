@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getAuthors } from "@/lib/authors";
-import { getArticles, getTeams } from "@/lib/content";
+import { getArticles, getTeams, transfersAvailable } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
 const HUBS: { path: string; priority: number }[] = [
@@ -29,9 +29,11 @@ const HUBS: { path: string; priority: number }[] = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, authors] = await Promise.all([getArticles(), getAuthors()]);
   const now = new Date();
+  const transfers = transfersAvailable();
+  const hubs = transfers ? HUBS : HUBS.filter((hub) => hub.path !== "/transfers");
 
   return [
-    ...HUBS.map((hub) => ({
+    ...hubs.map((hub) => ({
       url: `${SITE_URL}${hub.path}`,
       lastModified: now,
       changeFrequency: "daily" as const,

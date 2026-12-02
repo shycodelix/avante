@@ -479,6 +479,18 @@ export function getInquiryRoutes(): InquiryRoute[] {
 
 // ── Hubs ───────────────────────────────────────────────────────────────────
 
+/**
+ * Whether the transfers desk has a verified feed to render.
+ *
+ * No free source supplies verified roster changes yet, so the tab is off rather
+ * than shown empty: `false` hides the nav entry, the footer hub, the search,
+ * sitemap and homepage entries, and `/transfers` renders a notice instead of
+ * placeholder rows. Set `TRANSFERS_FEED_URL` to a verified feed to switch it on.
+ */
+export function transfersAvailable(): boolean {
+  return Boolean(process.env.TRANSFERS_FEED_URL?.trim());
+}
+
 export async function getHubs(): Promise<HubDefinition[]> {
   const [
     news,
@@ -513,15 +525,22 @@ export async function getHubs(): Promise<HubDefinition[]> {
     "gaming-tech": news.filter((article) => article.category === "gaming-tech").length,
   };
 
-  return hubSeed.map((hub) => ({
-    id: hub.id,
-    href: hub.href,
-    name: hub.name,
-    description: hub.description,
-    count: `${counts[hub.id] ?? 0} ${hub.unit}`,
-  }));
+  const transfers = transfersAvailable();
+
+  return hubSeed
+    .filter((hub) => hub.id !== "transfers" || transfers)
+    .map((hub) => ({
+      id: hub.id,
+      href: hub.href,
+      name: hub.name,
+      description: hub.description,
+      count: `${counts[hub.id] ?? 0} ${hub.unit}`,
+    }));
 }
 
 export function getHubNav(): { href: string; name: string }[] {
-  return hubSeed.map((hub) => ({ href: hub.href, name: hub.name }));
+  const transfers = transfersAvailable();
+  return hubSeed
+    .filter((hub) => hub.id !== "transfers" || transfers)
+    .map((hub) => ({ href: hub.href, name: hub.name }));
 }

@@ -1,5 +1,7 @@
 import type { Brand, BrandValue, Pillar, SocialLink } from "@/lib/types";
 
+import { DISCORD_INVITE } from "@/lib/site";
+
 /**
  * Public brand record.
  *
@@ -112,5 +114,11 @@ export const socials: SocialLink[] = [
     label: "TikTok",
     handle: "@avanteesports.gg",
     href: "https://www.tiktok.com/@avanteesports.gg",
+  },
+  {
+    id: "discord",
+    label: "Discord",
+    handle: "Avante Esports",
+    href: DISCORD_INVITE,
   },
 ];

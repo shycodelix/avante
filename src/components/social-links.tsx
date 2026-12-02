@@ -28,6 +28,14 @@ function Icon({ id }: { id: SocialLink["id"] }) {
     );
   }
 
+  if (id === "discord") {
+    return (
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden fill="currentColor">
+        <path d="M19.6 6.2A17 17 0 0 0 15.5 5l-.3.6a12 12 0 0 1 3.6 1.6 15 15 0 0 0-13.6 0A12 12 0 0 1 8.8 5.6L8.5 5a17 17 0 0 0-4.1 1.2C2.4 9.6 1.8 13.4 2.6 17a16 16 0 0 0 4.9 2.5l.4-.6a11 11 0 0 1-2-1l.5-.4a12 12 0 0 0 10.2 0l.5.4a11 11 0 0 1-2 1l.4.6a16 16 0 0 0 4.9-2.5c.9-3.9.3-7.6-1.4-10.8zM9.3 15.1c-.9 0-1.6-.8-1.6-1.7s.7-1.7 1.6-1.7 1.6.8 1.6 1.7-.7 1.7-1.6 1.7zm5.4 0c-.9 0-1.6-.8-1.6-1.7s.7-1.7 1.6-1.7 1.6.8 1.6 1.7-.7 1.7-1.6 1.7z" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
       <path d="M12.4 21c-4.7 0-7.8-3.2-7.8-9s3.1-9 7.8-9c3.7 0 6.3 1.9 7.2 4.9" />

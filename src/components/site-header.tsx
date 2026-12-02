@@ -43,12 +43,19 @@ function isActive(pathname: string, href: string): boolean {
 export function SiteHeader({
   liveCount,
   socials,
+  transfers,
 }: {
   liveCount: number;
   socials: SocialLink[];
+  /** False hides the transfers desk everywhere: there is no verified feed. */
+  transfers: boolean;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const nav = transfers ? NAV : NAV.filter((item) => item.href !== "/transfers");
+  const menuLinks = transfers
+    ? MENU_LINKS
+    : MENU_LINKS.filter((link) => link.href !== "/transfers");
 
   useEffect(() => {
     setOpen(false);
@@ -93,7 +100,7 @@ export function SiteHeader({
           </Link>
 
           <nav aria-label="Primary" className="hidden items-center lg:flex">
-            {NAV.map((item) => {
+            {nav.map((item) => {
               const active = isActive(pathname, item.href);
               return (
                 <Link
@@ -199,7 +206,7 @@ export function SiteHeader({
                 <span className="font-display text-2xl tracking-tight">Studio</span>
                 <span className="text-[11px] text-bone/40">Organisation & work</span>
               </Link>
-              {MENU_LINKS.map((link) => (
+              {menuLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}

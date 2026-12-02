@@ -9,7 +9,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { TitleFilterBar, TitleFilterBarFallback } from "@/components/title-filter-bar";
-import { getLiveBoard, getSocials } from "@/lib/content";
+import { getLiveBoard, getSocials, transfersAvailable } from "@/lib/content";
 import { requestOrigin } from "@/lib/site";
 import { organisationJsonLd } from "@/lib/structured-data";
 
@@ -92,7 +92,11 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <SiteHeader liveCount={board.live.length} socials={socials} />
+        <SiteHeader
+          liveCount={board.live.length}
+          socials={socials}
+          transfers={transfersAvailable()}
+        />
         <Suspense fallback={<LiveTickerFallback />}>
           <LiveTicker board={board} />
         </Suspense>
