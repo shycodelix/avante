@@ -434,4 +434,12 @@ stack, HTTPS and hardening notes for running your own install — see
 
 Contact for partnerships, press, support and any concern about the site:
 **avanteesports@gmail.com** (footer, header menu, landing contact block, account
-page, `Organization` JSON-LD and the provider `User-Agent`).
+page, `Organization` JSON-LD and the provider `User-Agent`), with support tickets
+in the Discord server at `https://discord.gg/YjEVdVfAjc`.
+
+The desk's channels are Facebook, Instagram, Threads and TikTok, all under the
+handle `@avanteesports.gg`; they are listed in the footer, the header icon strip
+and the `Organization` `sameAs` data. Bylines arrive typed by hand in each story,
+so `lib/authors.ts` maps the known spellings onto one writer — otherwise one
+reporter gets two author pages (`Casva R.D.` for `Casval R.D.`, `Jose Manuel
+Miranda` for `Jose Miranda`).

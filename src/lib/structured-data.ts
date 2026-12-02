@@ -1,5 +1,5 @@
 import type { Article } from "@/lib/types";
-import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
+import { absoluteUrl, DISCORD_INVITE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
  * Structured data.
@@ -85,8 +85,11 @@ export function organisationJsonLd() {
       addressCountry: "PH",
     },
     sameAs: [
+      "https://www.facebook.com/avanteesports.gg",
       "https://www.instagram.com/avanteesports.gg",
       "https://www.threads.com/@avanteesports.gg",
+      "https://www.tiktok.com/@avanteesports.gg",
+      DISCORD_INVITE,
     ],
   };
 }

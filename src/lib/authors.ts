@@ -25,16 +25,35 @@ export interface AuthorProfile {
   articles: Article[];
 }
 
+/**
+ * Bylines are typed into the story file, so the same writer arrives in more than
+ * one spelling and was splitting into two pages. These aliases keep one person on
+ * one page: `Casva R.D.` was a typo for `Casval R.D.`, and `Jose Manuel
+ * Miranda` is the same writer as `Jose Miranda`.
+ */
+const ALIASES: Record<string, string> = {
+  "casva r.d.": "Casval R.D.",
+  "casval r.d.": "Casval R.D.",
+  "jose manuel miranda": "Jose Miranda",
+  "jose miranda": "Jose Miranda",
+  "avante esports": "Avante Esports",
+};
+
+function canonicalName(name: string): string {
+  return ALIASES[name.trim().replace(/\s+/g, " ").toLowerCase()] ?? name.trim();
+}
+
 function group(articles: Article[]): AuthorProfile[] {
   const bySlug = new Map<string, AuthorProfile>();
 
   for (const article of articles) {
-    const slug = authorSlug(article.author.name);
+    const name = canonicalName(article.author.name);
+    const slug = authorSlug(name);
     if (!slug) continue;
 
     const profile = bySlug.get(slug) ?? {
       slug,
-      name: article.author.name,
+      name,
       role: article.author.role,
       articles: [],
     };
