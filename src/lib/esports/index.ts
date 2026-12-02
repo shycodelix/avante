@@ -2,7 +2,6 @@ import type { BracketMatch, TeamRecord, Tournament } from "@/lib/types";
 
 import { cached, refreshCached } from "./cache";
 import { esportsConfig } from "./config";
-import { fetchLiquipediaTournaments } from "./providers/liquipedia";
 import { fetchOpenDotaMatches } from "./providers/opendota";
 import { fetchPandaScoreTournaments } from "./providers/pandascore-tournaments";
 import { fetchPandaScoreMatches } from "./providers/pandascore";
@@ -164,15 +163,10 @@ async function loadBoard(forceRefresh = false): Promise<LiveBoard> {
   if (!esportsConfig.live) return buildBoard([], [], []);
 
   const read = forceRefresh ? refreshCached : cached;
-  const [panda, dota, vlr, liquipedia, pandaTournaments] = await Promise.all([
+  const [panda, dota, vlr, pandaTournaments] = await Promise.all([
     read("provider:pandascore:matches", esportsConfig.ttl.live, fetchPandaScoreMatches),
     read("provider:opendota:matches", esportsConfig.ttl.live, fetchOpenDotaMatches),
     read("provider:vlr:matches", esportsConfig.ttl.live, fetchVlrMatches),
-    read(
-      "provider:liquipedia:tournaments",
-      esportsConfig.ttl.tournaments,
-      fetchLiquipediaTournaments,
-    ),
     read(
       "provider:pandascore:tournaments",
       esportsConfig.ttl.tournaments,
@@ -184,10 +178,9 @@ async function loadBoard(forceRefresh = false): Promise<LiveBoard> {
     combineHealth(panda.health, pandaTournaments.health),
     dota.health,
     vlr.health,
-    liquipedia.health,
   ];
   const matches = [...panda.items, ...dota.items, ...vlr.items];
-  const tournaments = mergeTournaments([...liquipedia.items, ...pandaTournaments.items]);
+  const tournaments = mergeTournaments(pandaTournaments.items);
 
   return buildBoard(matches, tournaments, health);
 }

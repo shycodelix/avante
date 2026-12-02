@@ -21,7 +21,7 @@ src/
 │  ├─ matches/page.tsx        provider-supplied live matches, fixtures and results
 │  ├─ tournaments/page.tsx    provider tournament listings and available details
 │  ├─ transfers/page.tsx      roster-move tracker; empty until a verified source is connected
-│  ├─ account/page.tsx        Google/Apple sign-in, favourites, follows and saved stories
+│  ├─ account/page.tsx        email + Google sign-in, favourites, follows and saved stories
 │  ├─ stats/page.tsx          provider recent team form + OpenDota Dota 2 stats
 │  ├─ about/page.tsx          agency portfolio: four pillars, work, roster, inquiry
 │  ├─ leagues/page.tsx        empty until a standings provider is connected
@@ -197,7 +197,7 @@ without any page becoming fragile.
 | --- | --- | --- | --- |
 | **PandaScore** | `PANDASCORE_TOKEN` or Vercel `PandaScore` | 1,000 req/hour; fixtures and results are free | Running, upcoming and past matches and tournaments across 15 supported esports titles; global feeds request up to 100 records per status window |
 | **OpenDota** | none | Keyless public API | Dota 2 pro matches, team ratings and selected pro-player aggregates |
-| **Liquipedia (LPDB v3)** | `LIQUIPEDIA_API_KEY` | Approved access required; disabled without a key | Tournament records for supported wikis |
+| **Liquipedia (LPDB v3)** | `LIQUIPEDIA_API_KEY` | Approved access required; **parked**, the board does not call it | — |
 | **VLR community mirror** | none | Shared mirror | VALORANT live and upcoming match list |
 
 OpenDota's `/live` endpoint carries no team names, so Dota 2 matches come from
@@ -324,11 +324,13 @@ empty. Editorial articles and portfolio content remain separate.
 
 ---
 
-## 5. Reader accounts (email, Google, Apple)
+## 5. Reader accounts (email, Google)
 
-Signing up with an email and password is the built-in method; Google and Apple
-are optional shortcuts that appear when their credentials exist. Every desk stays
-readable without an account. The implementation is dependency-free on purpose —
+Signing up with an email and password is the built-in method; Google is an
+optional shortcut that appears when its credentials exist. Apple is parked behind
+`AUTH_APPLE=1`: the flow is in the code, but it needs a paid Apple Developer
+account, so it is neither offered nor reported. Every desk stays readable
+without an account. The implementation is dependency-free on purpose —
 `npm ci` in the Dockerfile and CI runs from the committed lockfile, and adding
 an auth package would mean regenerating it.
 
@@ -358,30 +360,24 @@ identities they cannot reconcile; signing in never confirms whether an address
 exists. There is no verification mail (no mail service is configured) and no
 password reset, so the form points at the desk's address instead of a dead link.
 
-### Making Google or Apple work
+### Making Google work
 
-Both are ordinary OAuth clients the site owner registers — no third party holds
-the accounts. `/status` prints the exact callback URLs for the host you are on;
-copy them character for character, including the scheme.
+Google is an ordinary OAuth client the site owner registers — no third party
+holds the accounts. `/status` prints the exact callback URL for the host you are
+on; copy it character for character, including the scheme.
 
-**Google** (about five minutes)
 1. Google Cloud Console → APIs & Services → Credentials → *Create credentials* →
    *OAuth client ID* → **Web application**.
 2. Add `<origin>/api/auth/callback/google` as an authorised redirect URI. Add the
    published domain as well if you also test on the preview host.
 3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
-**Apple** (needs a paid Apple Developer account)
-1. Identifiers → **Services IDs** → create one, enable *Sign in with Apple*, and
-   set its return URL to `<origin>/api/auth/callback/apple`.
-2. Keys → create a *Sign in with Apple* key and download the `.p8` once.
-3. Set `APPLE_ID` (the Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID` and
-   `APPLE_PRIVATE_KEY` (the `.p8` contents, real newlines or `\n` escapes). The
-   client secret JWT is signed by the app; there is nothing to generate by hand.
-
 A provider that answers `redirect_uri_mismatch` is telling you the URI it
 expected; the account page prints both URIs next to the error. `AUTH_URL` pins
 the origin those URIs are built from when the site sits behind a proxy.
+
+Apple, when it is switched back on, follows the same pattern: a Services ID with
+*Sign in with Apple*, a `.p8` key, and `AUTH_APPLE=1` with its four values.
 
 
 Session state is read from `/api/auth/session` on the client rather than from a

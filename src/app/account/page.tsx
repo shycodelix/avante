@@ -36,6 +36,7 @@ export default async function AccountPage({
   ]);
   const providers = providerAvailability();
   const emailEnabled = authEnabled();
+  const oauthProviders = PROVIDERS.filter((provider) => providers[provider.id]);
 
   const origin = originFromHeaders(head);
   const callbacks = {
@@ -170,7 +171,7 @@ export default async function AccountPage({
                   Email &amp; password
                 </h2>
                 <p className="mb-4 mt-1 text-[11px] text-bone/40">
-                  The built-in method — no Google or Apple account needed.
+                  The built-in method — no Google account needed.
                 </p>
                 {emailEnabled ? (
                   <EmailAuthForm />
@@ -182,43 +183,35 @@ export default async function AccountPage({
                 )}
               </div>
 
-              <div className="my-6 flex items-center gap-3">
-                <span className="h-px flex-1 bg-bone/10" aria-hidden />
-                <span className="text-[10px] uppercase tracking-[0.12em] text-bone/25">or</span>
-                <span className="h-px flex-1 bg-bone/10" aria-hidden />
-              </div>
+              {oauthProviders.length > 0 && (
+                <>
+                  <div className="my-6 flex items-center gap-3">
+                    <span className="h-px flex-1 bg-bone/10" aria-hidden />
+                    <span className="text-[10px] uppercase tracking-[0.12em] text-bone/25">
+                      or
+                    </span>
+                    <span className="h-px flex-1 bg-bone/10" aria-hidden />
+                  </div>
 
-              <div className="space-y-3">
-                {PROVIDERS.map((provider) => {
-                  const enabled = providers[provider.id];
-                  if (!enabled) {
-                    return (
-                      <div
+                  <div className="space-y-3">
+                    {oauthProviders.map((provider) => (
+                      <a
                         key={provider.id}
-                        className="flex items-center justify-between border border-dashed border-bone/20 px-4 py-3 text-[12px] text-bone/40"
+                        href={`/api/auth/signin/${provider.id}?next=/account`}
+                        className="flex items-center justify-between border border-bone/25 px-4 py-3 text-[13px] text-bone transition-colors hover:border-cobalt hover:bg-cobalt/10"
                       >
                         <span>{provider.label}</span>
-                        <span className="text-[10px]">Optional</span>
-                      </div>
-                    );
-                  }
-                  return (
-                    <a
-                      key={provider.id}
-                      href={`/api/auth/signin/${provider.id}?next=/account`}
-                      className="flex items-center justify-between border border-bone/25 px-4 py-3 text-[13px] text-bone transition-colors hover:border-cobalt hover:bg-cobalt/10"
-                    >
-                      <span>{provider.label}</span>
-                      <span className="text-[10px] text-bone/40">{provider.note}</span>
-                    </a>
-                  );
-                })}
-              </div>
+                        <span className="text-[10px] text-bone/40">{provider.note}</span>
+                      </a>
+                    ))}
+                  </div>
+                </>
+              )}
 
               <p className="mt-4 text-[11px] leading-relaxed text-bone/35">
-                Google and Apple are optional shortcuts. Their credentials are listed in{" "}
-                <code className="text-bone/55">.env.example</code>; email accounts work
-                without them.
+                {oauthProviders.length > 0
+                  ? "Google is an optional shortcut; email accounts work without it."
+                  : "Email accounts need nothing else. Google appears here once GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set."}
               </p>
             </div>
           )}

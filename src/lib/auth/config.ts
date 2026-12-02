@@ -70,10 +70,21 @@ export function applePrivateKey(): string | undefined {
   return authConfig.apple.privateKey?.replace(/\\n/g, "\n");
 }
 
+/**
+ * Apple is parked: the flow stays in the code but is never offered or configured
+ * until `AUTH_APPLE=1` is set alongside its credentials. It needs a paid Apple
+ * Developer account, so it should not sit in the interface as dead weight.
+ */
+export function appleEnabled(): boolean {
+  return process.env.AUTH_APPLE?.trim() === "1";
+}
+
 export function isProviderConfigured(provider: AuthProvider): boolean {
   if (provider === "google") {
     return Boolean(authConfig.google.clientId && authConfig.google.clientSecret);
   }
+  if (!appleEnabled()) return false;
+
   const apple = authConfig.apple;
   const secret =
     apple.clientSecret ??

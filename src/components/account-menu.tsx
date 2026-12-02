@@ -102,6 +102,10 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
 
   const user = session?.user ?? null;
   const methods = session?.methods;
+  /** Only methods that are switched on appear; a parked provider is not advertised. */
+  const oauthProviders = (["google", "apple"] as const).filter(
+    (provider) => methods?.[provider],
+  );
 
   function handleSignedIn(nextUser: SessionUser) {
     setSession((current) => ({
@@ -326,39 +330,29 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
                         <EmailAuthForm onSignedIn={handleSignedIn} />
                       )}
 
-                      <div className="my-5 flex items-center gap-3">
-                        <span className="h-px flex-1 bg-bone/10" aria-hidden />
-                        <span className="text-[10px] uppercase tracking-[0.12em] text-bone/25">
-                          or
-                        </span>
-                        <span className="h-px flex-1 bg-bone/10" aria-hidden />
-                      </div>
+                      {oauthProviders.length > 0 && (
+                        <>
+                          <div className="my-5 flex items-center gap-3">
+                            <span className="h-px flex-1 bg-bone/10" aria-hidden />
+                            <span className="text-[10px] uppercase tracking-[0.12em] text-bone/25">
+                              or
+                            </span>
+                            <span className="h-px flex-1 bg-bone/10" aria-hidden />
+                          </div>
 
-                      <div className="space-y-2">
-                        {(["google", "apple"] as const).map((provider) => {
-                          const enabled = methods?.[provider] ?? false;
-                          if (!enabled) {
-                            return (
-                              <div
+                          <div className="space-y-2">
+                            {oauthProviders.map((provider) => (
+                              <a
                                 key={provider}
-                                className="flex items-center justify-between border border-dashed border-bone/20 px-3 py-2.5 text-[12px] text-bone/40"
+                                href={`/api/auth/signin/${provider}?next=${encodeURIComponent(next)}`}
+                                className="flex items-center justify-center border border-bone/25 px-3 py-2.5 text-[12px] text-bone transition-colors hover:border-cobalt hover:bg-cobalt/10"
                               >
-                                <span>{OAUTH_LABEL[provider]}</span>
-                                <span className="text-[10px]">Optional</span>
-                              </div>
-                            );
-                          }
-                          return (
-                            <a
-                              key={provider}
-                              href={`/api/auth/signin/${provider}?next=${encodeURIComponent(next)}`}
-                              className="flex items-center justify-center border border-bone/25 px-3 py-2.5 text-[12px] text-bone transition-colors hover:border-cobalt hover:bg-cobalt/10"
-                            >
-                              {OAUTH_LABEL[provider]}
-                            </a>
-                          );
-                        })}
-                      </div>
+                                {OAUTH_LABEL[provider]}
+                              </a>
+                            ))}
+                          </div>
+                        </>
+                      )}
 
                       <p className="mt-4 text-[10px] leading-relaxed text-bone/30">
                         Reading never requires an account. Your email is used for sign-in and

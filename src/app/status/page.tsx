@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 
 import { PageHeader } from "@/components/page-header";
 import {
+  appleEnabled,
   authEnabled,
   missingProviderConfig,
   providerAvailability,
@@ -191,13 +192,6 @@ export default async function StatusPage() {
               meta={healthMeta(byId.get("opendota"))}
             />
             <Row
-              name="Liquipedia LPDB"
-              env="LIQUIPEDIA_API_KEY"
-              state={<State ok={Boolean(esportsConfig.liquipedia.key)} />}
-              detail="Tournament records for supported wikis. Approved access only; content is CC-BY-SA and must be attributed."
-              meta={healthMeta(byId.get("liquipedia"))}
-            />
-            <Row
               name="VLR mirror"
               env="VLR_API_URL"
               state={<State ok={Boolean(esportsConfig.vlr.baseUrl)} />}
@@ -229,13 +223,15 @@ export default async function StatusPage() {
               detail="Optional. Authorisation-code flow with PKCE; the redirect URI below must be registered in the Google Cloud console exactly as written."
               meta={missingLabel("google")}
             />
-            <Row
-              name="Apple"
-              env="APPLE_ID + APPLE_SECRET or APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY"
-              state={<State ok={providers.apple} />}
-              detail="Optional. The client secret JWT is signed here from the .p8 key, and the Apple return URL must match the callback below exactly."
-              meta={missingLabel("apple")}
-            />
+            {appleEnabled() && (
+              <Row
+                name="Apple"
+                env="APPLE_ID + APPLE_SECRET or APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY"
+                state={<State ok={providers.apple} />}
+                detail="Parked behind AUTH_APPLE=1. The client secret JWT is signed here from the .p8 key, and the Apple return URL must match the callback below exactly."
+                meta={missingLabel("apple")}
+              />
+            )}
             <Row
               name="Profile store"
               env={shared ? "UPSTASH_REDIS_REST_URL / _TOKEN" : "AUTH_STORE_PATH"}
@@ -267,10 +263,12 @@ export default async function StatusPage() {
                 <span className="text-bone/35">Google</span>{" "}
                 {origin}/api/auth/callback/google
               </li>
-              <li>
-                <span className="text-bone/35">Apple</span>{" "}
-                {origin}/api/auth/callback/apple
-              </li>
+              {appleEnabled() && (
+                <li>
+                  <span className="text-bone/35">Apple</span>{" "}
+                  {origin}/api/auth/callback/apple
+                </li>
+              )}
             </ul>
           </div>
         </section>
