@@ -1,23 +1,25 @@
-# VALORANT division portraits
+## VALORANT division portraits
 
-The roster and staff photos belong here, at the top level of this folder, with
-these exact names — the page requests them by handle:
+The roster and staff photos belong here, at the top level of this folder, named
+after the person's handle. `.jpg`, `.jpeg`, `.png` and `.webp` are all accepted,
+in that order — the page tries each before falling back to a monogram.
 
-| File | Person |
+| Stem | Person |
 | --- | --- |
-| `mowtiii.jpg` | Mowtiii (Raymart Juanitez) |
-| `moon.jpg` | moon |
-| `xty.jpg` | Xty (Ryan Louie Juanitez) |
-| `vill.jpg` | Vill (Timothy Villacorta) |
-| `aysii.jpg` | Rodz / Aysii (John Rodz Lomeda) |
-| `astrizeth.jpg` | Astrizeth |
-| `kana.jpg` | Kana (Head coach, Manue Leo Dumagat) |
-| `shycodelix.jpg` | shycodelix (Manager, Adam B. Aseniero) |
-| `gelii.jpg` | gelii (Manager, Frances Angeli) |
+| `mowtiii` | Mowtiii (Raymart Juanitez) |
+| `moon` | moon |
+| `xty` | Xty (Ryan Louie Juanitez) |
+| `vill` | Vill (Timothy Villacorta) |
+| `aysii` | Rodz / Aysii (John Rodz Lomeda) — the alias, not `rodz` |
+| `astrizeth` | Astrizeth |
+| `kana` | Kana (Head coach, Manue Leo Dumagat) |
+| `shycodelix` | shycodelix (Manager, Adam B. Aseniero) |
+| `gelii` | gelii (Manager, Frances Angeli) |
 
 Square crops, faces near the top of the frame: the card shows the top of the
 image (`object-top`) in a square frame, so a portrait that is not square is
-cropped rather than squashed.
+cropped rather than squashed — trim to a square or say so if a face is cut.
 
-Anything missing stays a monogram, not a broken image. A file with a different name
-is not picked up: rename it here rather than changing the page.
+Anything missing stays a monogram, not a broken image. A different name is not
+picked up: rename the file here rather than changing the page.
+

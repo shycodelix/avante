@@ -4,12 +4,16 @@ import { useState } from "react";
 
 import { cn } from "@/lib/cn";
 
+/** Tried in order, so a photo saved as PNG or WebP is still found. */
+const EXTENSIONS = ["jpg", "jpeg", "png", "webp"] as const;
+
 /**
  * A portrait for the VALORANT division.
  *
  * The photo comes from `public/images/avante/`. A missing or unreadable file
- * falls back to a clean monogram rather than a broken image or a blank circle,
- * which is what showed before any portrait had been added.
+ * falls back through the extensions and then to a clean monogram rather than a
+ * broken image or a blank circle, which is what showed before any portrait had
+ * been added.
  */
 export function RosterAvatar({
   name,
@@ -18,12 +22,12 @@ export function RosterAvatar({
   className,
 }: {
   name: string;
-  /** File name under `/images/avante/`, without the directory. */
+  /** File stem under `/images/avante/`, without the extension. */
   photo?: string;
   size?: "md" | "lg";
   className?: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const initials =
     name.replace(/[^a-zA-Z0-9]/g, "").slice(0, 2).toUpperCase() || "AV";
 
@@ -33,7 +37,9 @@ export function RosterAvatar({
     className,
   );
 
-  if (!photo || failed) {
+  const extension = photo ? EXTENSIONS[attempt] : undefined;
+
+  if (!photo || !extension) {
     return (
       <span
         aria-hidden
@@ -51,12 +57,14 @@ export function RosterAvatar({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/images/avante/${photo}`}
+      key={extension}
+      src={`/images/avante/${photo}.${extension}`}
       alt=""
       loading="lazy"
       aria-hidden
-      onError={() => setFailed(true)}
+      onError={() => setAttempt((current) => current + 1)}
       className={cn(frame, "object-cover object-top")}
     />
   );
 }
+

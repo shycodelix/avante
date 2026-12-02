@@ -39,7 +39,7 @@ export interface ValorantPlayer {
   role?: string;
   country: string;
   vlrUrl: string;
-  /** File name under `public/images/avante/`, as provided by the desk. */
+  /** File stem under `public/images/avante/`, as provided by the desk. */
   photo?: string;
 }
 
@@ -49,27 +49,27 @@ export const VALORANT_ROSTER: ValorantPlayer[] = [
     fullName: "Raymart Juanitez",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/55905/mowtiii",
-    photo: "mowtiii.jpg",
+    photo: "mowtiii",
   },
   {
     handle: "moon",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/61703/moon",
-    photo: "moon.jpg",
+    photo: "moon",
   },
   {
     handle: "Xty",
     fullName: "Ryan Louie Juanitez",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/11541/xty",
-    photo: "xty.jpg",
+    photo: "xty",
   },
   {
     handle: "Vill",
     fullName: "Timothy Villacorta",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/35039/vill",
-    photo: "vill.jpg",
+    photo: "vill",
   },
   {
     handle: "Rodz",
@@ -77,13 +77,14 @@ export const VALORANT_ROSTER: ValorantPlayer[] = [
     aliases: ["Aysii"],
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/55922/aysii",
-    photo: "aysii.jpg",
+    // The desk's file is named for the alias, not the handle.
+    photo: "aysii",
   },
   {
     handle: "Astrizeth",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/63826/astrizeth",
-    photo: "astrizeth.jpg",
+    photo: "astrizeth",
   },
 ];
 
@@ -93,7 +94,7 @@ export interface ValorantStaffMember {
   role: string;
   country: string;
   vlrUrl?: string;
-  /** File name under `public/images/avante/`. */
+  /** File stem under `public/images/avante/`. */
   photo?: string;
 }
 
@@ -104,7 +105,7 @@ export const VALORANT_STAFF: ValorantStaffMember[] = [
     role: "Head coach",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/35096/kana",
-    photo: "kana.jpg",
+    photo: "kana",
   },
   {
     handle: "shycodelix",
@@ -112,7 +113,7 @@ export const VALORANT_STAFF: ValorantStaffMember[] = [
     role: "Manager",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/35519/shycodelix",
-    photo: "shycodelix.jpg",
+    photo: "shycodelix",
   },
   {
     handle: "gelii",
@@ -120,7 +121,7 @@ export const VALORANT_STAFF: ValorantStaffMember[] = [
     role: "Manager",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/36829/gelii",
-    photo: "gelii.jpg",
+    photo: "gelii",
   },
 ];
 
