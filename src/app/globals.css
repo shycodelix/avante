@@ -22,10 +22,48 @@
     system-ui, sans-serif;
 }
 
+/**
+ * Light mode.
+ *
+ * The two themes swap the surface and the ink, not the components: every view
+ * is written against `ink` for the ground and `bone` for the text, so one block
+ * of tokens repaints the whole site. The gold accent is darkened here because
+ * the dark-theme gold has too little contrast on paper.
+ */
+@layer base {
+  [data-theme="light"] {
+    --color-ink: #f6f3ec;
+    --color-ink-2: #ede8dc;
+    --color-ink-3: #e2dccd;
+    --color-ink-4: #d4cdbb;
+
+    --color-bone: #12171a;
+    --color-bone-2: #2b3336;
+    --color-bone-3: #5c6568;
+
+    --color-cobalt: #8a6a24;
+    --color-cobalt-2: #6b5119;
+    --color-live: #d42a1c;
+
+    color-scheme: light;
+  }
+
+  /**
+   * The logo files are white on transparent, because the site was dark-first.
+   * On paper that is near-invisible, so the same mark is inverted to ink
+   * rather than shipping a second copy of every asset.
+   */
+  [data-theme="light"] .brand-logo {
+    filter: invert(1);
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 6rem;
+    /* Dark is the default; the toggle sets `data-theme` on this element. */
+    color-scheme: dark;
     /* The live ticker can be wider than a phone; clip rather than scroll the
        whole page sideways. `clip` instead of `hidden`: `hidden` on the root
        would break the sticky header, `clip` does not. */

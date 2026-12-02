@@ -5,11 +5,15 @@ import { SocialLinks } from "@/components/social-links";
 import { getBrand, getHubs, getSocials } from "@/lib/content";
 import { DISCORD_INVITE } from "@/lib/site";
 
+/**
+ * The studio work moved to `/about` with the rest of the organisation's story,
+ * so these point at pages rather than the header anchors they used to.
+ */
 const STUDIO_LINKS = [
-  { href: "/#what-we-do", label: "What we do" },
-  { href: "/#studio", label: "Studio work" },
-  { href: "/#talent", label: "Rosters" },
-  { href: "/#contact", label: "Start a project" },
+  { href: "/about", label: "What we do" },
+  { href: "/about", label: "Studio work" },
+  { href: "/about", label: "Rosters" },
+  { href: "mailto:avanteesports@gmail.com?subject=Work%20with%20Avante", label: "Start a project" },
 ];
 
 export async function SiteFooter() {
@@ -31,7 +35,7 @@ export async function SiteFooter() {
                   alt=""
                   width={1920}
                   height={1080}
-                  className="absolute left-1/2 top-1/2 h-auto w-[200px] max-w-none -translate-x-1/2 -translate-y-1/2 bg-transparent"
+                  className="brand-logo absolute left-1/2 top-1/2 h-auto w-[200px] max-w-none -translate-x-1/2 -translate-y-1/2 bg-transparent"
                 />
               </span>
             </Link>

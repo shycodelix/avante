@@ -11,20 +11,15 @@ import { StatusBadge } from "@/components/status-badge";
 import { openGraphBase } from "@/lib/site";
 import {
   getArticles,
-  getCapabilities,
   getCosplay,
   getCreators,
   getHubs,
   getLiveMatches,
-  getStudioProjects,
-  getTalent,
-  getTeam,
   getTitles,
   getUpcomingEvents,
   getUpcomingMatches,
 } from "@/lib/content";
 import { formatDateRange, formatKickoff } from "@/lib/format";
-import type { StudioProject } from "@/lib/types";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -37,48 +32,6 @@ export const metadata: Metadata = {
 // layer is what caches, not the page.
 export const dynamic = "force-dynamic";
 
-function ProjectTile({ project }: { project: StudioProject }) {
-  const imageFit =
-    project.imageFit === "contain" ? "object-contain" : "object-cover";
-
-  return (
-    <article className="group">
-      <div className="relative aspect-[4/3] overflow-hidden border border-bone/10 bg-ink-3">
-        <Image
-          src={project.image}
-          alt={project.imageAlt}
-          fill
-          sizes="(min-width: 1024px) 34vw, (min-width: 640px) 47vw, 100vw"
-          className={`${imageFit} transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
-        />
-        <span className="absolute left-0 top-0 h-1 w-12 bg-cobalt" aria-hidden />
-      </div>
-      <div className="mt-3 flex items-baseline justify-between gap-3">
-        <h3 className="text-[15px] leading-snug tracking-[-0.02em] text-bone">
-          {project.project}
-        </h3>
-        <span className="shrink-0 text-[10px] text-bone/35 tnum">{project.year}</span>
-      </div>
-      <p className="mt-1 text-[11px] text-bone/40">
-        {project.client} · {project.disciplines.join(" / ")}
-      </p>
-      <p className="mt-2 text-[12px] leading-relaxed text-bone/50">
-        {project.summary}
-      </p>
-      <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-t border-bone/10 pt-3">
-        {project.metrics.map((metric) => (
-          <div key={metric.label} className="flex items-baseline gap-1.5">
-            <dt className="text-[10px] text-bone/35">{metric.label}</dt>
-            <dd className="font-display text-[12px] text-bone/75 tnum">
-              {metric.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </article>
-  );
-}
-
 export default async function HomePage() {
   const [
     articles,
@@ -86,9 +39,6 @@ export default async function HomePage() {
     upcomingMatches,
     events,
     hubs,
-    projects,
-    capabilities,
-    talent,
     cosplay,
     titles,
     creators,
@@ -98,9 +48,6 @@ export default async function HomePage() {
     getUpcomingMatches(3),
     getUpcomingEvents(3),
     getHubs(),
-    getStudioProjects(),
-    getCapabilities(),
-    getTalent(),
     getCosplay(),
     getTitles(),
     getCreators(),
@@ -180,102 +127,6 @@ export default async function HomePage() {
           </Reveal>
         </section>
       )}
-
-      {/* ── Studio ───────────────────────────────────────────────────────── */}
-      <section
-        id="studio"
-        className="scroll-mt-24 border-y border-bone/10 bg-ink-2"
-      >
-        <div className="wrap py-20 md:py-28">
-          <SectionHeading
-            eyebrow="Avante Studio"
-            title="We make the broadcast, not just the highlight"
-            description="Broadcast packages, brand systems, films and the operations that hold a live show together — built in-house, for leagues, teams and publishers."
-            action={{ href: "#contact", label: "Start a project" }}
-          />
-
-          <div className="mt-12 grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <p className="max-w-md text-sm leading-relaxed text-bone/60">
-                The studio started as the org&apos;s internal graphics desk in
-                Cebu and now ships season-long systems for circuits, teams and
-                creators across the Philippines. Same team, same room, same
-                deadline as the broadcast.
-              </p>
-
-              <dl className="mt-8 border-t border-bone/15">
-                {capabilities.map((capability) => (
-                  <div
-                    key={capability.id}
-                    className="group border-b border-bone/10 py-4"
-                  >
-                    <dt className="flex items-baseline justify-between gap-3">
-                      <span className="text-[13px] text-bone">{capability.name}</span>
-                      <span className="h-1 w-1 shrink-0 bg-cobalt" aria-hidden />
-                    </dt>
-                    <dd className="mt-1.5 text-[11px] leading-relaxed text-bone/45">
-                      {capability.summary}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
-            <Reveal stagger={0.07} className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:col-span-8">
-              {projects.slice(0, 4).map((project) => (
-                <ProjectTile key={project.id} project={project} />
-              ))}
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Rosters ──────────────────────────────────────────────────────── */}
-      <section id="talent" className="wrap scroll-mt-24 py-20 md:py-28">
-        <SectionHeading
-          eyebrow="Rosters"
-          title="The people on the stage"
-          description="Meet the players and creators representing Avante. Transfer listings appear only when a verified data source is connected."
-          action={{ href: "/transfers", label: "Transfer tracker" }}
-        />
-
-        <Reveal stagger={0.05} className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {talent.map((player) => {
-            const team = getTeam(player.teamId);
-            return (
-              <article
-                key={player.id}
-                className="group relative overflow-hidden border border-bone/10 bg-ink-2 p-5 transition-colors hover:border-bone/25"
-              >
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-40 blur-2xl"
-                  style={{ background: player.portraitTone }}
-                />
-                <div className="relative flex items-start justify-between text-[10px] text-bone/40">
-                  <span>{team?.name ?? "Avante"}</span>
-                  <span>{player.country}</span>
-                </div>
-                <div className="relative mt-12">
-                  <h3 className="font-display text-[2rem] leading-none tracking-[-0.04em] text-bone">
-                    {player.handle}
-                  </h3>
-                  <p className="mt-2 text-[11px] text-bone/45">
-                    {player.role} · {player.fullName}
-                  </p>
-                </div>
-                <p className="relative mt-5 border-t border-bone/10 pt-3 text-[10px] text-bone/30">
-                  With Avante since {player.joined}
-                </p>
-                <span
-                  className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-cobalt transition-transform duration-500 group-hover:scale-x-100"
-                  aria-hidden
-                />
-              </article>
-            );
-          })}
-        </Reveal>
-      </section>
 
       {/* ── Hubs ─────────────────────────────────────────────────────────── */}
       <section className="border-y border-bone/10 bg-ink-2">
@@ -400,55 +251,6 @@ export default async function HomePage() {
         <p className="mt-6 text-[11px] text-bone/35">
           All times PHT. Broadcast links and brackets live on the matches desk.
         </p>
-      </section>
-
-      {/* ── Contact ──────────────────────────────────────────────────────── */}
-      <section id="contact" className="scroll-mt-24 border-t border-bone/10 bg-ink-2">
-        <div className="wrap grid gap-10 py-20 md:grid-cols-12 md:gap-8 md:py-28">
-          <div className="md:col-span-7">
-            <p className="flex items-center gap-2 text-[11px] text-bone/45">
-              <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
-              Work with us
-            </p>
-            <h2 className="display-xl mt-4 max-w-[14ch]">Bring us the brief.</h2>
-            <p className="mt-5 max-w-lg text-sm leading-relaxed text-bone/55">
-              Broadcast packages, identity systems, documentary and tournament
-              production. We take on a small number of outside projects each
-              season and scope them in a single call.
-            </p>
-          </div>
-
-          <div className="md:col-span-4 md:col-start-9 md:border-l md:border-bone/10 md:pl-8">
-            <a
-              href="mailto:avanteesports@gmail.com"
-              className="font-display text-[clamp(1.3rem,2.2vw,1.8rem)] tracking-[-0.03em] text-bone decoration-cobalt decoration-2 underline-offset-8 hover:underline"
-            >
-              avanteesports@gmail.com
-            </a>
-            <dl className="mt-8 space-y-4 text-[12px]">
-              <div>
-                <dt className="text-bone/35">New business</dt>
-                <dd className="mt-1 text-bone/70">Two working days to reply</dd>
-              </div>
-              <div>
-                <dt className="text-bone/35">Press & interviews</dt>
-                <dd className="mt-1 text-bone/70">avanteesports@gmail.com</dd>
-              </div>
-              <div>
-                <dt className="text-bone/35">Studio</dt>
-                <dd className="mt-1 text-bone/70">Cebu, Philippines</dd>
-              </div>
-            </dl>
-            <p className="mt-8 text-[11px] leading-relaxed text-bone/35">
-              Looking for a match, a signing or a results table? The hub has its
-              own desk — start with{" "}
-              <Link href="/matches" className="text-bone/60 underline underline-offset-4">
-                matches
-              </Link>
-              .
-            </p>
-          </div>
-        </div>
       </section>
 
       {/* Small print for the ticker's static timestamp */}

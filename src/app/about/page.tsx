@@ -14,6 +14,8 @@ import {
   getInquiryRoutes,
   getProcessSteps,
   getServiceLines,
+  getTalent,
+  getTeam,
   getValues,
 } from "@/lib/content";
 
@@ -41,6 +43,9 @@ export default async function AboutPage() {
   const process = getProcessSteps();
   const routes = getInquiryRoutes();
   const values = getValues();
+  // The playing roster lives here, not on the homepage: it is who represents the
+  // org, and the front page is the newsroom and the creators who publish.
+  const roster = getTalent();
 
   return (
     <>
@@ -332,6 +337,43 @@ export default async function AboutPage() {
           {creators.map((creator) => (
             <CreatorCard key={creator.id} creator={creator} />
           ))}
+        </div>
+      </section>
+
+      {/* ── Playing roster ──────────────────────────────────────────────── */}
+      <section className="border-y border-bone/10 bg-ink-2">
+        <div className="wrap py-16 md:py-20">
+          <SectionHeading
+            eyebrow="Roster"
+            title="The people on the stage"
+            description="The players representing Avante across our titles. Fixtures and results for each of them live on the matches desk."
+          />
+
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {roster.map((player) => {
+              const team = getTeam(player.teamId);
+              return (
+                <article
+                  key={player.id}
+                  className="relative overflow-hidden border border-bone/10 bg-ink p-5"
+                >
+                  <div className="flex items-start justify-between text-[10px] text-bone/40">
+                    <span>{team?.name ?? "Avante"}</span>
+                    <span>{player.country}</span>
+                  </div>
+                  <h3 className="mt-8 font-display text-[1.6rem] leading-none tracking-[-0.04em] text-bone">
+                    {player.handle}
+                  </h3>
+                  <p className="mt-2 text-[11px] text-bone/45">
+                    {player.role} · {player.fullName}
+                  </p>
+                  <p className="mt-4 border-t border-bone/10 pt-3 text-[10px] text-bone/30">
+                    With Avante since {player.joined}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 

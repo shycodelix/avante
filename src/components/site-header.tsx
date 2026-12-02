@@ -12,6 +12,7 @@ import type { SocialLink } from "@/lib/types";
 import { SocialLinks } from "@/components/social-links";
 import { AccountMenu } from "@/components/account-menu";
 import { CommandPalette } from "@/components/command-palette";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 /** Primary routes, in the order a reader actually uses them. */
 const NAV = [
@@ -94,7 +95,7 @@ export function SiteHeader({
                 width={1920}
                 height={1080}
                 priority
-                className="absolute left-1/2 top-1/2 h-auto w-[160px] max-w-none -translate-x-1/2 -translate-y-1/2 bg-transparent transition-transform duration-300 group-hover:scale-[1.03]"
+                className="brand-logo absolute left-1/2 top-1/2 h-auto w-[160px] max-w-none -translate-x-1/2 -translate-y-1/2 bg-transparent transition-transform duration-300 group-hover:scale-[1.03]"
               />
             </span>
           </Link>
@@ -128,6 +129,7 @@ export function SiteHeader({
               className="mr-1 hidden gap-0.5 xl:flex"
             />
             <CommandPalette />
+            <ThemeToggle />
             <AccountMenu />
             <Link
               href="/matches"

@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
+import Script from "next/script";
 import { Suspense } from "react";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 
@@ -24,6 +25,24 @@ const sans = Instrument_Sans({
   variable: "--font-instrument",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  colorScheme: "dark light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f3ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0c0d" },
+  ],
+};
+
+/**
+ * Runs before the first paint so the remembered theme is already on `<html>`.
+ *
+ * Without this a dark-mode reader would see one dark frame before the toggle
+ * applied the light theme, and a light-mode reader the reverse. It reads the same
+ * key as `components/theme-toggle.tsx`, falls back to the system preference and
+ * fails quietly when storage is blocked.
+ */
+const THEME_SCRIPT = `(function(){try{var stored=localStorage.getItem("avante-theme");var light=stored?stored==="light":window.matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.dataset.theme=light?"light":"dark";}catch(error){}})();`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const head = await headers();
@@ -79,6 +98,9 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
+        <Script id="theme" strategy="beforeInteractive">
+          {THEME_SCRIPT}
+        </Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
