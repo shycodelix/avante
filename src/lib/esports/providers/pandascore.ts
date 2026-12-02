@@ -1,7 +1,7 @@
 import { esportsConfig } from "../config";
 import { ProviderError, fetchJson } from "../http";
 import { asArray, mapPandaScoreMatch } from "../normalize";
-import { emptyHealth, type BoardMatch, type ProviderResult } from "../types";
+import { emptyHealth, joinNotes, type BoardMatch, type ProviderResult } from "../types";
 import { getPandaScoreGames } from "./pandascore-games";
 
 /** Free fixtures only: three global calls cover every supported PandaScore game. */
@@ -93,7 +93,7 @@ export async function fetchPandaScoreMatches(): Promise<ProviderResult<BoardMatc
       id: "pandascore",
       configured: true,
       ok: failures < settled.length,
-      note: notes.length > 0 ? notes.join(" · ") : undefined,
+      note: joinNotes(...notes),
       items: items.length,
       latencyMs: Date.now() - started,
     },

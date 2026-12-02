@@ -3,7 +3,7 @@ import type { Tournament } from "@/lib/types";
 import { esportsConfig } from "../config";
 import { ProviderError, fetchJson } from "../http";
 import { asArray, mapPandaScoreTournament } from "../normalize";
-import { emptyHealth, type ProviderResult } from "../types";
+import { emptyHealth, joinNotes, type ProviderResult } from "../types";
 import { getPandaScoreGames } from "./pandascore-games";
 
 const WINDOWS = ["running", "upcoming", "past"] as const;
@@ -88,7 +88,7 @@ export async function fetchPandaScoreTournaments(): Promise<ProviderResult<Tourn
       id: "pandascore",
       configured: true,
       ok: failures < settled.length,
-      note: notes.length > 0 ? notes.join(" · ") : undefined,
+      note: joinNotes(...notes),
       items: items.length,
       latencyMs: Date.now() - started,
     },

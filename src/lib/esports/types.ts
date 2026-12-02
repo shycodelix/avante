@@ -49,3 +49,17 @@ export function emptyHealth(
 ): ProviderHealth {
   return { id, configured, ok: false, note, items: 0, latencyMs: 0 };
 }
+
+/**
+ * One note per distinct warning.
+ *
+ * The same warning can arrive through two fetches — both matches and
+ * tournaments read the videogame list — and joining them without this repeats
+ * it, which reads to a reader as though the fault happened twice.
+ */
+export function joinNotes(...notes: (string | undefined)[]): string | undefined {
+  const unique = Array.from(
+    new Set(notes.filter((note): note is string => Boolean(note))),
+  );
+  return unique.length > 0 ? unique.join(" · ") : undefined;
+}

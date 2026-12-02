@@ -6,7 +6,12 @@ import { fetchOpenDotaMatches } from "./providers/opendota";
 import { fetchPandaScoreTournaments } from "./providers/pandascore-tournaments";
 import { fetchPandaScoreMatches } from "./providers/pandascore";
 import { fetchVlrMatches } from "./providers/vlr";
-import type { BoardMatch, LiveBoard, ProviderHealth } from "./types";
+import {
+  joinNotes,
+  type BoardMatch,
+  type LiveBoard,
+  type ProviderHealth,
+} from "./types";
 
 /**
  * The esports data boundary. Provider data is cached, normalised and
@@ -148,12 +153,11 @@ function buildBoard(
 }
 
 function combineHealth(a: ProviderHealth, b: ProviderHealth): ProviderHealth {
-  const notes = [a.note, b.note].filter((note): note is string => Boolean(note));
   return {
     ...a,
     configured: a.configured || b.configured,
     ok: a.ok || b.ok,
-    note: notes.length > 0 ? notes.join(" · ") : undefined,
+    note: joinNotes(a.note, b.note),
     items: a.items + b.items,
     latencyMs: Math.max(a.latencyMs, b.latencyMs),
   };
