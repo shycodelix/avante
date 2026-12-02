@@ -114,3 +114,89 @@ export function brandImage(): ImageResponse {
     OG_SIZE,
   );
 }
+
+/** One team's card: the mark, the team name, and the figures the page prints. */
+export interface TeamCardData {
+  name: string;
+  /** What the team is — a division, a title and region, or the source it came from. */
+  kicker: string;
+  /** The same figures the page header prints, left to right. */
+  meta: string[];
+}
+
+export function teamImage(data: TeamCardData): ImageResponse {
+  const mark = markDataUri();
+
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          background: "#0a0c0d",
+          color: "#f1ede3",
+          padding: "64px 72px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            fontSize: 22,
+            letterSpacing: 2,
+            textTransform: "uppercase",
+            color: "#8b8f92",
+          }}
+        >
+          <div style={{ display: "flex" }}>{data.kicker}</div>
+          <div style={{ display: "flex" }}>{SITE_URL.replace(/^https?:\/\//, "")}</div>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
+          {mark && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={mark} alt="" width={140} height={140} style={{ objectFit: "contain" }} />
+          )}
+          <div
+            style={{
+              display: "flex",
+              fontSize: 96,
+              lineHeight: 1,
+              letterSpacing: -2,
+              fontWeight: 700,
+            }}
+          >
+            {data.name}
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            gap: 24,
+            borderTop: "1px solid #2a2f31",
+            paddingTop: 24,
+            fontSize: 26,
+            color: "#cbc6ba",
+          }}
+        >
+          {data.meta.map((entry, index) => (
+            <div
+              key={entry}
+              style={{ display: "flex", ...(index === 0 ? { color: "#cbb776" } : {}) }}
+            >
+              {entry}
+            </div>
+          ))}
+        </div>
+      </div>
+    ),
+    OG_SIZE,
+  );
+}

@@ -21,6 +21,9 @@ interface TeamPageProps {
 /** `/teams/vlr-25782` reads that team's public page instead of the board. */
 const VLR_ID = /^vlr-(\d+)$/;
 
+/** Avante's own VALORANT team number on VLR — the division page's same team. */
+const AVANTE_VLR_ID = 25782;
+
 function initials(handle: string): string {
   const cleaned = handle.replace(/[^a-zA-Z0-9]/g, "");
   return (cleaned.slice(0, 2) || "AV").toUpperCase();
@@ -249,9 +252,23 @@ export async function generateMetadata({ params }: TeamPageProps): Promise<Metad
 
   const vlr = VLR_ID.exec(id);
   if (vlr) {
-    const scraped = await scrapeVlrTeam(Number(vlr[1]));
+    const teamId = Number(vlr[1]);
+    const scraped = await scrapeVlrTeam(teamId);
     if (!scraped) {
       return { title: "Team not found", robots: { index: false, follow: true } };
+    }
+
+    // Team 25782 is Avante's own VALORANT division, whose page is
+    // /teams/avante-esports — pointing the canonical at this route would submit
+    // one team to search engines twice under two URLs.
+    if (teamId === AVANTE_VLR_ID) {
+      const description = `${scraped.name} — the division's roster, staff and recent results, read from its public VLR page.`;
+      return {
+        title: "Avante Esports VALORANT — roster, results and ranking",
+        description,
+        alternates: { canonical: "/teams/avante-esports" },
+        openGraph: { title: "Avante Esports VALORANT · roster and results", description },
+      };
     }
 
     const description = `${scraped.name}${scraped.country ? ` — ${scraped.country}` : ""}: ${scraped.players.length} players and ${scraped.staff.length} staff, read from the team's public VLR page.`;

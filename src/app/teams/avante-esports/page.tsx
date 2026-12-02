@@ -19,6 +19,16 @@ export const metadata: Metadata = {
     title: "Avante Esports VALORANT · roster and results",
     description:
       "The roster, the recent VCT Pacific Kickoff results and the team's VLR profile, in one place.",
+    // This route has its own file-based card; naming it here keeps the explicit
+    // object from falling back to the root wordmark card.
+    images: [
+      {
+        url: "/teams/avante-esports/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Avante Esports — VALORANT division card",
+      },
+    ],
   },
 };
 
