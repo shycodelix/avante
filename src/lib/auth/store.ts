@@ -1,12 +1,17 @@
 /**
  * Reader-profile store.
  *
- * A JSON file with an in-memory read cache. That is the whole database: this
- * site has no server to run a real one on, and a profile is a handful of ids.
- * Writes are serialised and land through a temp file + rename, so a crash mid
- * write cannot truncate the store. If the filesystem is read-only (a container
- * without a mounted volume) the store keeps working in memory and reports
- * `persistent: false` rather than failing sign-in.
+ * Two backends behind one interface:
+ *
+ * - **Shared** (`kv.ts`) when `UPSTASH_REDIS_REST_URL` and its token are set.
+ *   Every instance reads the same document, so an account made on one is usable
+ *   on another and survives a redeploy.
+ * - **File** otherwise: a JSON file with an in-memory cache, written through a
+ *   temp file + rename. Fine locally; on a container it is lost on redeploy,
+ *   which `/status` reports rather than hides.
+ *
+ * If the filesystem is read-only the file backend keeps working in memory and
+ * reports `persistent: false` instead of failing sign-in.
  */
 
 import { createHash } from "node:crypto";
@@ -15,8 +20,25 @@ import path from "node:path";
 
 import type { SessionUser, UserProfile } from "@/lib/types";
 
+import { kvEnabled, kvGet, kvSet } from "./kv";
+
 const STORE_DIR = process.env.AUTH_STORE_PATH?.trim() || path.join(process.cwd(), ".data");
 const STORE_FILE = path.join(STORE_DIR, "users.json");
+
+/** One document holds every profile; it is small and always read whole. */
+const KV_KEY = "avante:users:v1";
+
+/**
+ * How long a shared read is trusted.
+ *
+ * A short window rather than a permanent cache: another instance may have just
+ * written. A lookup that misses always re-reads once, so a reader who signed up
+ * elsewhere can sign in immediately.
+ *
+ * shortcut: last-write-wins per document, fine for reader profiles — move to a
+ * per-user key if two writers ever need to merge.
+ */
+const KV_TTL_MS = 15_000;
 
 interface StoreFile {
   version: 1;
@@ -35,10 +57,11 @@ interface StoreSlot {
   cache?: Map<string, UserProfile>;
   queue: Promise<void>;
   persistent: boolean;
+  fetchedAt: number;
 }
 
 const scope = globalThis as unknown as { __avanteUserStore?: StoreSlot };
-scope.__avanteUserStore ??= { queue: Promise.resolve(), persistent: true };
+scope.__avanteUserStore ??= { queue: Promise.resolve(), persistent: true, fetchedAt: 0 };
 const slot = scope.__avanteUserStore;
 
 function normalise(user: UserProfile): UserProfile {
@@ -53,27 +76,64 @@ function normalise(user: UserProfile): UserProfile {
   };
 }
 
-async function load(): Promise<Map<string, UserProfile>> {
-  if (slot.cache) return slot.cache;
-
+/** Rows that do not fit are skipped; one bad entry must not hide the rest. */
+function parseStore(raw: string): Map<string, UserProfile> {
   const users = new Map<string, UserProfile>();
   try {
-    const raw = await readFile(STORE_FILE, "utf8");
     const parsed = JSON.parse(raw) as Partial<StoreFile>;
     for (const entry of parsed.users ?? []) {
       if (!entry || typeof entry.id !== "string" || typeof entry.email !== "string") continue;
       users.set(entry.id, normalise(entry));
     }
   } catch {
+    // Unreadable document: start empty rather than fail every sign-in.
+  }
+  return users;
+}
+
+async function load(force = false): Promise<Map<string, UserProfile>> {
+  if (kvEnabled()) {
+    const fresh = force || !slot.cache || Date.now() - slot.fetchedAt > KV_TTL_MS;
+    if (!fresh && slot.cache) return slot.cache;
+
+    const raw = await kvGet(KV_KEY);
+    if (typeof raw === "string" && raw.trim()) {
+      slot.cache = parseStore(raw);
+      slot.fetchedAt = Date.now();
+      return slot.cache;
+    }
+    // A missing key is an empty store; an unreachable one keeps the last copy.
+    if (slot.cache) return slot.cache;
+    slot.cache = new Map();
+    return slot.cache;
+  }
+
+  if (slot.cache) return slot.cache;
+
+  let users = new Map<string, UserProfile>();
+  try {
+    users = parseStore(await readFile(STORE_FILE, "utf8"));
+  } catch {
     // No store yet, or unreadable JSON. Starting empty is safe: ids are stable,
     // so a re-sign-in recreates the same profile row.
   }
 
   slot.cache = users;
+  slot.fetchedAt = Date.now();
   return users;
 }
 
 async function persist(users: Map<string, UserProfile>): Promise<void> {
+  if (kvEnabled()) {
+    slot.queue = slot.queue.then(async () => {
+      const body: StoreFile = { version: 1, users: [...users.values()] };
+      const ok = await kvSet(KV_KEY, JSON.stringify(body));
+      slot.persistent = ok;
+      if (ok) slot.fetchedAt = Date.now();
+    });
+    return slot.queue;
+  }
+
   slot.queue = slot.queue.then(async () => {
     try {
       await mkdir(STORE_DIR, { recursive: true });
@@ -90,16 +150,26 @@ async function persist(users: Map<string, UserProfile>): Promise<void> {
 }
 
 
+
+/** A miss re-reads once: another instance may have written since the last read. */
+async function lookup(
+  find: (users: Map<string, UserProfile>) => UserProfile | undefined,
+): Promise<UserProfile | undefined> {
+  return find(await load()) ?? find(await load(true));
+}
+
 export async function getUser(id: string): Promise<UserProfile | undefined> {
-  return (await load()).get(id);
+  return lookup((users) => users.get(id));
 }
 
 export async function findUserByEmail(email: string): Promise<UserProfile | undefined> {
   const needle = email.trim().toLowerCase();
-  for (const user of (await load()).values()) {
-    if (user.email.toLowerCase() === needle) return user;
-  }
-  return undefined;
+  return lookup((users) => {
+    for (const user of users.values()) {
+      if (user.email.toLowerCase() === needle) return user;
+    }
+    return undefined;
+  });
 }
 
 export interface UpsertInput {
@@ -195,10 +265,12 @@ export async function createEmailUser(input: EmailSignupInput): Promise<UserProf
 /** The email account for an address, if one has a password set. */
 export async function findLocalUserByEmail(email: string): Promise<UserProfile | undefined> {
   const needle = email.trim().toLowerCase();
-  for (const user of (await load()).values()) {
-    if (user.passwordHash && user.email.toLowerCase() === needle) return user;
-  }
-  return undefined;
+  return lookup((users) => {
+    for (const user of users.values()) {
+      if (user.passwordHash && user.email.toLowerCase() === needle) return user;
+    }
+    return undefined;
+  });
 }
 
 export async function updateUser(id: string, patch: UserPatch): Promise<UserProfile | undefined> {
@@ -231,7 +303,17 @@ export function toSessionUser(user: UserProfile): SessionUser {
   };
 }
 
-export async function accountStoreHealth(): Promise<{ persistent: boolean; users: number }> {
+export type StoreBackend = "shared" | "file";
+
+export async function accountStoreHealth(): Promise<{
+  persistent: boolean;
+  users: number;
+  backend: StoreBackend;
+}> {
   const users = await load();
-  return { persistent: slot.persistent, users: users.size };
+  return {
+    persistent: slot.persistent,
+    users: users.size,
+    backend: kvEnabled() ? "shared" : "file",
+  };
 }

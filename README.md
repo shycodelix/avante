@@ -348,7 +348,7 @@ secret and signs everyone out, and two instances would not share one. Set
 | Rate limit | `lib/auth/rate-limit.ts` | Six failed attempts per address and 24 per host per 15 minutes, in memory per instance |
 | Authorisation | `lib/auth/oauth.ts` | Authorisation-code flow with PKCE (S256). Apple gets `response_mode=form_post` and an ES256 client-secret JWT signed from the `.p8` key |
 | Session | `lib/auth/session.ts` | HMAC-SHA256 signed cookie (`sub`, `iat`, `exp`), 30 days, httpOnly, `sameSite=lax` |
-| Profiles | `lib/auth/store.ts` | JSON store at `AUTH_STORE_PATH` (default `./.data/users.json`), serialised writes through a temp file + rename, in-memory fallback on a read-only filesystem |
+| Profiles | `lib/auth/store.ts`, `lib/auth/kv.ts` | Shared Redis REST store when `UPSTASH_REDIS_REST_URL`/`_TOKEN` are set; otherwise a JSON file at `AUTH_STORE_PATH` (default `./.data/users.json`) with serialised temp-file+rename writes and an in-memory fallback on a read-only filesystem |
 | Routes | `app/api/auth/*`, `app/api/account/preferences` | `email/{signup,signin}`, `signin/:provider`, `callback/:provider` (GET + POST), `session`, `signout`, preference toggles |
 | UI | `components/account-menu.tsx`, `components/email-auth-form.tsx`, `components/bookmark-button.tsx`, `app/account/page.tsx` | Header trigger + profile drawer, email form, save button, account page |
 
@@ -389,8 +389,18 @@ cookie in the root layout, so editorial routes keep their ISR cache. Profile
 shape: `id`, `email`, `name`, `avatarUrl`, `provider`, `favoriteGames`,
 `followedTeams`, `bookmarkedArticles`, `createdAt`, `updatedAt`.
 
+**Where profiles live.** By default they are a JSON file in the container, which
+survives requests but not a redeploy, and which a second instance would not see.
+Setting `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` moves them to a
+shared Redis document (free tier is ample): every instance reads the same store,
+an account made on one works on another, and a redeploy keeps it. `/status`
+reports which backend is in use, and a lookup that misses always re-reads, so a
+reader who signed up elsewhere can sign in immediately. The document is written
+whole, so two simultaneous writers resolve last-write-wins — fine for profiles,
+not for anything that must merge.
+
 The container filesystem is ephemeral: mount a volume and point `AUTH_STORE_PATH`
-at it if accounts must survive a restart. That volume keeps the generated signing
+at it if accounts must survive a restart and no shared store is configured. That volume keeps the generated signing
 secret too; with `AUTH_SECRET` set, only the profiles depend on it.
 
 ---

@@ -108,7 +108,15 @@ export default async function StatusPage() {
     return list.length > 0 ? `Missing: ${list.join(", ")}` : undefined;
   };
 
+  const shared = store.backend === "shared";
   const onVolume = store.persistent && Boolean(process.env.AUTH_STORE_PATH?.trim());
+  const storeLabel = shared
+    ? "Shared"
+    : store.persistent
+      ? onVolume
+        ? "On a volume"
+        : "Ephemeral"
+      : "Memory only";
 
   const secret = sessionSecretSource();
   const emailState =
@@ -230,23 +238,14 @@ export default async function StatusPage() {
             />
             <Row
               name="Profile store"
-              env="AUTH_STORE_PATH"
-              state={
-                <State
-                  ok={onVolume}
-                  label={
-                    store.persistent
-                      ? onVolume
-                        ? "On a volume"
-                        : "Ephemeral"
-                      : "Memory only"
-                  }
-                />
-              }
+              env={shared ? "UPSTASH_REDIS_REST_URL / _TOKEN" : "AUTH_STORE_PATH"}
+              state={<State ok={shared || onVolume} label={storeLabel} />}
               detail={
-                onVolume
-                  ? "Profiles live in the directory AUTH_STORE_PATH points at, so accounts survive a restart."
-                  : "Profiles are a JSON file on the container's own filesystem: they survive requests but not a restart or redeploy. Point AUTH_STORE_PATH at a mounted volume to keep accounts."
+                shared
+                  ? "Profiles live in a Redis REST store shared by every instance, so an account made on one is usable on another and survives a redeploy."
+                  : onVolume
+                    ? "Profiles live in the directory AUTH_STORE_PATH points at, so accounts survive a restart of this instance."
+                    : "Profiles are a JSON file on this container: they survive requests but not a restart or redeploy, and a second instance would not see them. Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN to share them."
               }
               meta={`${store.users} ${store.users === 1 ? "profile" : "profiles"} stored`}
             />

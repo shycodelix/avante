@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { authMethods, missingProviderConfig, sessionSecretSource } from "@/lib/auth/config";
+import { accountStoreHealth } from "@/lib/auth/store";
 import { getLiveBoard } from "@/lib/content";
 import { cacheSnapshot } from "@/lib/esports/cache";
 import { esportsConfig } from "@/lib/esports/config";
@@ -17,7 +18,7 @@ import { wordpressEnabled } from "@/lib/wordpress/config";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const board = await getLiveBoard();
+  const [board, store] = await Promise.all([getLiveBoard(), accountStoreHealth()]);
 
   const setup = {
     competition: {
@@ -38,6 +39,7 @@ export async function GET() {
         google: missingProviderConfig("google"),
         apple: missingProviderConfig("apple"),
       },
+      store: { backend: store.backend, persistent: store.persistent, profiles: store.users },
     },
     cms: { wordpress: wordpressEnabled() },
     sync: { cronSecret: Boolean(process.env.CRON_SECRET?.trim()) },
