@@ -102,7 +102,11 @@ export default function ValorantTeamPage() {
                 className="border border-bone/10 bg-ink-2 p-5"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <RosterAvatar name={player.handle} photo={player.photo} />
+                  <RosterAvatar
+                    name={player.handle}
+                    photo={player.photo}
+                    size="xl"
+                  />
                   <span className="text-[10px] uppercase tracking-[0.1em] text-bone/45">
                     {player.country}
                   </span>
@@ -126,10 +130,10 @@ export default function ValorantTeamPage() {
           </div>
 
           <p className="mt-6 max-w-2xl text-[11px] leading-relaxed text-bone/45">
-            Portraits are read from <code className="text-bone/65">public/images/avante/</code>{" "}
-            by handle; a file that is not there yet shows a monogram. Roles are not
-            published for players on the public profile, so they are left out rather
-            than filled in.
+            Portraits come from <code className="text-bone/65">public/images/avante/</code>,
+            one file per person; a person without a file shows a monogram. Roles
+            are not published for players on the public profile, so they are left
+            out rather than filled in.
           </p>
         </section>
 

@@ -4,16 +4,18 @@ import { useState } from "react";
 
 import { cn } from "@/lib/cn";
 
-/** Tried in order, so a photo saved as PNG or WebP is still found. */
-const EXTENSIONS = ["jpg", "jpeg", "png", "webp"] as const;
+/** Tried in order when the entry names a stem without an extension. */
+const EXTENSIONS = ["png", "jpg", "jpeg", "webp"] as const;
 
 /**
  * A portrait for the VALORANT division.
  *
- * The photo comes from `public/images/avante/`. A missing or unreadable file
- * falls back through the extensions and then to a clean monogram rather than a
- * broken image or a blank circle, which is what showed before any portrait had
- * been added.
+ * `photo` is the file's name in `public/images/avante/`, exactly as the desk
+ * saved it — `Mowtiii.png` and `Rodz - Aysii.png` keep their capitals and
+ * their spaces, because the server's filesystem is case-sensitive and a guessed
+ * URL would 404. A name with no extension is tried as png, jpg, jpeg and webp.
+ *
+ * Anything that does not load falls back to a monogram, never a broken image.
  */
 export function RosterAvatar({
   name,
@@ -22,9 +24,9 @@ export function RosterAvatar({
   className,
 }: {
   name: string;
-  /** File stem under `/images/avante/`, without the extension. */
+  /** File name under `/images/avante/`, with or without its extension. */
   photo?: string;
-  size?: "md" | "lg";
+  size?: "md" | "lg" | "xl";
   className?: string;
 }) {
   const [attempt, setAttempt] = useState(0);
@@ -33,20 +35,27 @@ export function RosterAvatar({
 
   const frame = cn(
     "shrink-0 overflow-hidden border border-bone/10 bg-ink-3",
-    size === "lg" ? "h-10 w-10" : "h-11 w-11",
+    size === "xl" ? "h-16 w-16" : size === "lg" ? "h-10 w-10" : "h-11 w-11",
     className,
   );
 
-  const extension = photo ? EXTENSIONS[attempt] : undefined;
+  const hasExtension = Boolean(photo && /\.[a-z0-9]+$/i.test(photo));
+  const candidate = photo
+    ? hasExtension
+      ? attempt === 0
+        ? photo
+        : undefined
+      : `${photo}.${EXTENSIONS[attempt]}`
+    : undefined;
 
-  if (!photo || !extension) {
+  if (!candidate) {
     return (
       <span
         aria-hidden
         className={cn(
           frame,
           "flex items-center justify-center font-display font-bold tracking-[-0.02em] text-bone/70",
-          size === "lg" ? "text-[12px]" : "text-[13px]",
+          size === "xl" ? "text-[15px]" : size === "lg" ? "text-[12px]" : "text-[13px]",
         )}
       >
         {initials}
@@ -54,11 +63,17 @@ export function RosterAvatar({
     );
   }
 
+  // Spaces in a file name ("Rodz - Aysii.png") have to be encoded in the URL.
+  const src = `/images/avante/${candidate
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/")}`;
+
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      key={extension}
-      src={`/images/avante/${photo}.${extension}`}
+      key={candidate}
+      src={src}
       alt=""
       loading="lazy"
       aria-hidden
@@ -67,4 +82,3 @@ export function RosterAvatar({
     />
   );
 }
-

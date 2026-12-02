@@ -39,7 +39,7 @@ export interface ValorantPlayer {
   role?: string;
   country: string;
   vlrUrl: string;
-  /** File stem under `public/images/avante/`, as provided by the desk. */
+  /** File under `public/images/avante/`, exactly as the desk saved it. */
   photo?: string;
 }
 
@@ -49,27 +49,27 @@ export const VALORANT_ROSTER: ValorantPlayer[] = [
     fullName: "Raymart Juanitez",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/55905/mowtiii",
-    photo: "mowtiii",
+    photo: "Mowtiii.png",
   },
   {
     handle: "moon",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/61703/moon",
-    photo: "moon",
+    photo: "mooncheri.png",
   },
   {
     handle: "Xty",
     fullName: "Ryan Louie Juanitez",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/11541/xty",
-    photo: "xty",
+    photo: "Xty.png",
   },
   {
     handle: "Vill",
     fullName: "Timothy Villacorta",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/35039/vill",
-    photo: "vill",
+    photo: "Vill.png",
   },
   {
     handle: "Rodz",
@@ -77,14 +77,14 @@ export const VALORANT_ROSTER: ValorantPlayer[] = [
     aliases: ["Aysii"],
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/55922/aysii",
-    // The desk's file is named for the alias, not the handle.
-    photo: "aysii",
+    // The desk's file is named for the alias, spaces and all.
+    photo: "Rodz - Aysii.png",
   },
   {
     handle: "Astrizeth",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/63826/astrizeth",
-    photo: "astrizeth",
+    photo: "Astrizeth.png",
   },
 ];
 
@@ -94,7 +94,7 @@ export interface ValorantStaffMember {
   role: string;
   country: string;
   vlrUrl?: string;
-  /** File stem under `public/images/avante/`. */
+  /** File under `public/images/avante/`, exactly as the desk saved it. */
   photo?: string;
 }
 
@@ -105,7 +105,7 @@ export const VALORANT_STAFF: ValorantStaffMember[] = [
     role: "Head coach",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/35096/kana",
-    photo: "kana",
+    photo: "Kana.png",
   },
   {
     handle: "shycodelix",
@@ -113,7 +113,7 @@ export const VALORANT_STAFF: ValorantStaffMember[] = [
     role: "Manager",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/35519/shycodelix",
-    photo: "shycodelix",
+    photo: "shycodelix.png",
   },
   {
     handle: "gelii",
@@ -121,7 +121,7 @@ export const VALORANT_STAFF: ValorantStaffMember[] = [
     role: "Manager",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/36829/gelii",
-    photo: "gelii",
+    // No photo in the folder yet; the card shows a monogram.
   },
 ];
 
