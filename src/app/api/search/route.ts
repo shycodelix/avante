@@ -114,8 +114,8 @@ export async function GET() {
     }),
     ...getTeams()
       .filter((team) => !providerTeams.has(team.id))
-      // The catalogued VALORANT side is the division page above, not a stub.
-      .filter((team) => team.id !== "avante-val")
+      // The two catalogued Avante sides are the division pages above, not stubs.
+      .filter((team) => team.id !== "avante-val" && team.id !== "avante-lol")
       .map((team) => ({
         id: `team:${team.titleId}:${team.id}`,
         group: "Teams" as const,

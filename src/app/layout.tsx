@@ -6,6 +6,7 @@ import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 
 import "./globals.css";
 import { LiveTicker, LiveTickerFallback } from "@/components/live-ticker";
+import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -101,34 +102,36 @@ export default async function RootLayout({
         <Script id="theme" strategy="beforeInteractive">
           {THEME_SCRIPT}
         </Script>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organisationJsonLd()).replace(/</g, "\\u003c"),
-          }}
-        />
-        <SmoothScroll />
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-cobalt focus:px-4 focus:py-2 focus:text-sm focus:text-ink"
-        >
-          Skip to content
-        </a>
-        <SiteHeader
-          liveCount={board.live.length}
-          socials={socials}
-          transfers={transfersAvailable()}
-        />
-        <Suspense fallback={<LiveTickerFallback />}>
-          <LiveTicker board={board} />
-        </Suspense>
-        {/* `useSearchParams` needs a boundary above it; the fallback is the same
-            fixed-height strip, so the bar settles instead of shifting. */}
-        <Suspense fallback={<TitleFilterBarFallback />}>
-          <TitleFilterBar />
-        </Suspense>
-        <main id="main">{children}</main>
-        <SiteFooter />
+        <MotionProvider>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(organisationJsonLd()).replace(/</g, "\\u003c"),
+            }}
+          />
+          <SmoothScroll />
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-cobalt focus:px-4 focus:py-2 focus:text-sm focus:text-ink"
+          >
+            Skip to content
+          </a>
+          <SiteHeader
+            liveCount={board.live.length}
+            socials={socials}
+            transfers={transfersAvailable()}
+          />
+          <Suspense fallback={<LiveTickerFallback />}>
+            <LiveTicker board={board} />
+          </Suspense>
+          {/* `useSearchParams` needs a boundary above it; the fallback is the
+              same fixed-height strip, so the bar settles instead of shifting. */}
+          <Suspense fallback={<TitleFilterBarFallback />}>
+            <TitleFilterBar />
+          </Suspense>
+          <main id="main">{children}</main>
+          <SiteFooter />
+        </MotionProvider>
       </body>
     </html>
   );

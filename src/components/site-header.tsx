@@ -144,7 +144,7 @@ export function SiteHeader({
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",
-                    liveCount > 0 ? "bg-live" : "bg-bone/40",
+                    liveCount > 0 ? "live-pulse bg-live" : "bg-bone/40",
                   )}
                 />
               </span>

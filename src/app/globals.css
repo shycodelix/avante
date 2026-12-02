@@ -58,6 +58,28 @@
   }
 }
 
+@layer utilities {
+  /*
+   * The live dot breathes, as the brief asks, and holds still for a reader who
+   * asked for less motion — a pulse is decoration, not information.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .live-pulse {
+      animation: live-pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes live-pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.45;
+      }
+    }
+  }
+}
+
 /**
  * Muted text steps.
  *

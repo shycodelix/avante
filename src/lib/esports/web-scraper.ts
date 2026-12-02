@@ -13,6 +13,31 @@ import { VALORANT_STAFF } from "@/data/valorant";
 import { cached } from "./cache";
 
 const TIMEOUT_MS = 6_000;
+/**
+ * One request at a time to a host, politely spaced: the page is a public site
+ * with no published quota, and a burst from the pipeline is what gets a scraper
+ * blocked. One deployment serves one team page at a time, so a module-level gate
+ * is the whole coordination needed.
+ */
+const HOST_SPACING_MS = 1_500;
+const nextCallAt = new Map<string, number>();
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "unknown";
+  }
+}
+
+async function pace(url: string): Promise<void> {
+  const host = hostOf(url);
+  const wait = (nextCallAt.get(host) ?? 0) - Date.now();
+  if (wait > 0) {
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+  nextCallAt.set(host, Date.now() + HOST_SPACING_MS);
+}
 const USER_AGENT =
   "AvanteEsportsSite/1.0 (+https://avanteesports.vercel.app; avanteesports@gmail.com)";
 
@@ -119,12 +144,25 @@ function people(html: string): { players: ScrapedPerson[]; staff: ScrapedPerson[
 }
 
 async function fetchHtml(url: string): Promise<string | undefined> {
+  await pace(url);
+
   try {
     const response = await fetch(url, {
       headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
       next: { revalidate: 3_600, tags: ["scraper:teams"] },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+
+    // A "too many requests" answer says how long to wait: honour it instead of
+    // retrying into the same wall.
+    if (response.status === 429) {
+      const after = Number(response.headers.get("retry-after"));
+      if (Number.isFinite(after) && after > 0) {
+        nextCallAt.set(hostOf(url), Date.now() + after * 1_000);
+      }
+      return undefined;
+    }
+
     if (!response.ok) return undefined;
     return await response.text();
   } catch {
