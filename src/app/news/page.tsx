@@ -150,7 +150,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                   <h2 className="font-display text-lg tracking-[-0.02em]">The feed</h2>
                   <span className="text-[10px] text-bone/35">{rest.length} more</span>
                 </div>
-                <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
+                <div className="card-grid-motion grid gap-x-8 gap-y-10 sm:grid-cols-2">
                   {rest.map((article) => (
                     <ArticleCard key={article.id} article={article} />
                   ))}

@@ -30,6 +30,18 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Avante Esports VALORANT · roster and results",
+    description:
+      "The roster, the recent VCT Pacific Kickoff results and the team's VLR profile, in one place.",
+    images: [
+      {
+        url: "/teams/avante-esports/twitter-image",
+        alt: "Avante Esports — VALORANT division card",
+      },
+    ],
+  },
 };
 
 function initials(handle: string): string {

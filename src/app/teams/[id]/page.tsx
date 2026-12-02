@@ -9,6 +9,7 @@ import { TeamBadge } from "@/components/team-badge";
 import { titleById } from "@/data/catalogue";
 import { getLiveBoard, getTeam } from "@/lib/content";
 import { scrapeVlrTeam, type ScrapedTeam } from "@/lib/esports/web-scraper";
+import { openGraphBase } from "@/lib/site";
 import { sportsTeamJsonLd } from "@/lib/structured-data";
 import type { Match, Team } from "@/lib/types";
 
@@ -23,6 +24,29 @@ const VLR_ID = /^vlr-(\d+)$/;
 
 /** Avante's own VALORANT team number on VLR — the division page's same team. */
 const AVANTE_VLR_ID = 25782;
+
+function teamSocialMetadata(id: string, canonical: string, title: string, description: string) {
+  const division = id === "avante-val" || id === `vlr-${AVANTE_VLR_ID}`;
+  const cardUrl = division
+    ? "/teams/avante-esports/opengraph-image"
+    : `/teams/${encodeURIComponent(id)}/opengraph-image`;
+  const alt = `${title} — Avante Esports team card`;
+
+  return {
+    openGraph: {
+      ...openGraphBase(canonical),
+      title,
+      description,
+      images: [{ url: cardUrl, width: 1200, height: 630, alt }],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title,
+      description,
+      images: [{ url: cardUrl.replace("opengraph-image", "twitter-image"), alt }],
+    },
+  };
+}
 
 function initials(handle: string): string {
   const cleaned = handle.replace(/[^a-zA-Z0-9]/g, "");
@@ -131,7 +155,7 @@ function ScrapedTeamPage({ team }: { team: ScrapedTeam }) {
               </span>
             </div>
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="card-grid-motion mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {group.entries.map((entry) => (
                 <article
                   key={entry.vlrUrl}
@@ -242,11 +266,14 @@ export async function generateMetadata({ params }: TeamPageProps): Promise<Metad
   const { id } = await params;
 
   if (id === "avante-val") {
+    const title = "Avante Esports VALORANT — roster, results and ranking";
+    const description =
+      "Avante Esports' VALORANT division: the six-player roster, recent VCT Pacific Kickoff results, the VLR rating and the team's public profile.";
     return {
-      title: "Avante Esports VALORANT — roster, results and ranking",
-      description:
-        "Avante Esports' VALORANT division: the six-player roster, recent VCT Pacific Kickoff results, the VLR rating and the team's public profile.",
+      title,
+      description,
       alternates: { canonical: "/teams/avante-esports" },
+      ...teamSocialMetadata(id, "/teams/avante-esports", title, description),
     };
   }
 
@@ -263,20 +290,22 @@ export async function generateMetadata({ params }: TeamPageProps): Promise<Metad
     // one team to search engines twice under two URLs.
     if (teamId === AVANTE_VLR_ID) {
       const description = `${scraped.name} — the division's roster, staff and recent results, read from its public VLR page.`;
+      const title = "Avante Esports VALORANT — roster, results and ranking";
       return {
-        title: "Avante Esports VALORANT — roster, results and ranking",
+        title,
         description,
         alternates: { canonical: "/teams/avante-esports" },
-        openGraph: { title: "Avante Esports VALORANT · roster and results", description },
+        ...teamSocialMetadata(id, "/teams/avante-esports", "Avante Esports VALORANT · roster and results", description),
       };
     }
 
     const description = `${scraped.name}${scraped.country ? ` — ${scraped.country}` : ""}: ${scraped.players.length} players and ${scraped.staff.length} staff, read from the team's public VLR page.`;
+    const title = `${scraped.name} roster and profile`;
     return {
-      title: `${scraped.name} roster and profile`,
+      title,
       description,
       alternates: { canonical: `/teams/${id}` },
-      openGraph: { title: `${scraped.name} · Avante Esports`, description },
+      ...teamSocialMetadata(id, `/teams/${id}`, `${scraped.name} · Avante Esports`, description),
     };
   }
 
@@ -289,11 +318,12 @@ export async function generateMetadata({ params }: TeamPageProps): Promise<Metad
   const game = titleById.get(team.titleId);
   const description = `${team.name} — ${game?.name ?? team.titleId}, ${team.region}. Fixtures, results and form returned by connected providers.`;
 
+  const title = `${team.name} fixtures and results`;
   return {
-    title: `${team.name} fixtures and results`,
+    title,
     description,
     alternates: { canonical: `/teams/${team.id}` },
-    openGraph: { title: `${team.name} · Avante Esports`, description },
+    ...teamSocialMetadata(id, `/teams/${team.id}`, `${team.name} · Avante Esports`, description),
   };
 }
 
@@ -373,7 +403,7 @@ export default async function TeamPage({ params }: TeamPageProps) {
               and comes from the providers; nothing is filled in here.
             </p>
           ) : (
-            <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="card-grid-motion mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {fixtures.map((match) => (
                 <MatchCard key={match.id} match={match} />
               ))}
@@ -389,7 +419,7 @@ export default async function TeamPage({ params }: TeamPageProps) {
               capped, so older fixtures stay on the full board.
             </p>
           ) : (
-            <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="card-grid-motion mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {results.map((match) => (
                 <MatchCard key={match.id} match={match} />
               ))}

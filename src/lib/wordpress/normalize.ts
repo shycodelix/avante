@@ -217,14 +217,22 @@ function embeddedTerms(post: Record<string, unknown>): Term[] {
   return terms;
 }
 
-function embeddedImage(post: Record<string, unknown>): { url: string; alt?: string } | undefined {
+function embeddedImage(
+  post: Record<string, unknown>,
+): { url: string; alt?: string; width?: number; height?: number } | undefined {
   const embedded = asRecord(post._embedded);
   const media = asArray(embedded?.["wp:featuredmedia"]).map(asRecord).find(Boolean);
   if (!media) return undefined;
 
   const url = asString(media.source_url);
   if (!url) return undefined;
-  return { url, alt: asString(media.alt_text) };
+  const dimensions = asRecord(media.media_details);
+  return {
+    url,
+    alt: asString(media.alt_text),
+    width: asNumber(dimensions?.width),
+    height: asNumber(dimensions?.height),
+  };
 }
 
 function embeddedAuthor(post: Record<string, unknown>): { name: string; avatarUrl?: string } {
@@ -321,12 +329,14 @@ export function mapWordPressPost(raw: unknown): Article | null {
     category: classification.category,
     titleIds,
     tags: termNames.slice(0, 6),
-    author: { name: author.name, role: "Newsroom" },
+    author: { name: author.name, role: "Newsroom", avatarUrl: author.avatarUrl },
     publishedAt,
     updatedAt: updatedAt && updatedAt !== publishedAt ? updatedAt : undefined,
     readMinutes: Math.max(1, Math.round(wordCount / 220)),
     image: image?.url ?? seo?.ogImage,
     imageAlt: image?.alt ?? title,
+    imageWidth: image?.width,
+    imageHeight: image?.height,
     sourcing: classification.sourcing,
     badge: classification.badge,
     origin: "wordpress",

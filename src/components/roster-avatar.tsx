@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 import { cn } from "@/lib/cn";
@@ -81,16 +82,19 @@ export function RosterAvatar({
     .map(encodeURIComponent)
     .join("/")}`;
 
+  const sizes = size === "xl" ? "64px" : size === "sm" ? "32px" : "40px";
+
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      key={candidate}
-      src={src}
-      alt=""
-      loading="lazy"
-      aria-hidden
-      onError={() => setAttempt((current) => current + 1)}
-      className={cn(frame, "object-cover object-top")}
-    />
+    <span aria-hidden className={cn(frame, "relative block")}>
+      <Image
+        key={candidate}
+        src={src}
+        alt=""
+        fill
+        sizes={sizes}
+        onError={() => setAttempt((current) => current + 1)}
+        className="object-cover object-top"
+      />
+    </span>
   );
 }

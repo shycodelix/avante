@@ -134,6 +134,7 @@ export interface ArticleBlock {
 export interface Author {
   name: string;
   role: string;
+  avatarUrl?: string;
 }
 
 /**
@@ -176,6 +177,8 @@ export interface Article {
   trending?: boolean;
   image?: string;
   imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   sourceUrl?: string;
   photoCredit?: string;
   /** A leak/report needs a visible sourcing status. */

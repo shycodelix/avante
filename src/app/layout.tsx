@@ -80,11 +80,20 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Avante Esports — Built to move forward",
     description:
       "Cebu-born esports media house: a newsroom, a creative studio, a talent agency and an event platform, all under one mark.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Avante Esports — logo and wordmark",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     site: "@avanteesports.gg",
     creator: "@avanteesports.gg",
+    images: [{ url: "/twitter-image", alt: "Avante Esports — logo and wordmark" }],
   },
   };
 }

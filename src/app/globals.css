@@ -236,6 +236,57 @@ html.lenis body {
   font-feature-settings: "tnum" 1;
 }
 
+@layer base {
+  :root {
+    --motion-grid-duration: 260ms;
+    --motion-grid-stagger: 40ms;
+    --motion-grid-distance: 8px;
+    --motion-enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --motion-skeleton-cycle: 1.8s;
+  }
+}
+
+.route-skeleton-block {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-skeleton-block {
+    animation: route-skeleton-pulse var(--motion-skeleton-cycle) ease-in-out infinite;
+  }
+
+  .card-grid-motion > * {
+    animation: card-grid-enter var(--motion-grid-duration) var(--motion-enter-ease) both;
+  }
+
+  .card-grid-motion > :nth-child(2) { animation-delay: var(--motion-grid-stagger); }
+  .card-grid-motion > :nth-child(3) {
+    animation-delay: calc(var(--motion-grid-stagger) + var(--motion-grid-stagger));
+  }
+  .card-grid-motion > :nth-child(4) {
+    animation-delay: calc(var(--motion-grid-stagger) + var(--motion-grid-stagger) + var(--motion-grid-stagger));
+  }
+  .card-grid-motion > :nth-child(5),
+  .card-grid-motion > :nth-child(n + 6) {
+    animation-delay: calc(var(--motion-grid-stagger) + var(--motion-grid-stagger) + var(--motion-grid-stagger) + var(--motion-grid-stagger));
+  }
+
+  @keyframes route-skeleton-pulse {
+    50% { opacity: 0.55; }
+  }
+
+  @keyframes card-grid-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--motion-grid-distance), 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
 /* Marquee for the live/title ticker. Duplicated track, transform-only. */
 .marquee-track {
   display: flex;

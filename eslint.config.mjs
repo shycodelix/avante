@@ -1,0 +1,43 @@
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+// The lint command installs these pinned tools into npm exec's isolated cache,
+// keeping the application's npm ci lockfile and production image unchanged.
+const moduleRoots = [
+  path.join(process.cwd(), "node_modules"),
+  ...(process.env.PATH ?? "")
+    .split(path.delimiter)
+    .map((entry) => path.resolve(entry, "..")),
+];
+const modulesRoot = moduleRoots.find((root) =>
+  existsSync(path.join(root, "eslint-config-next", "package.json")),
+);
+
+if (!modulesRoot) {
+  throw new Error("Run ESLint through `npm run lint` so its pinned config is available.");
+}
+
+const requireFromTools = createRequire(path.join(modulesRoot, "eslint-config-loader.cjs"));
+
+async function loadConfig(name) {
+  const configPath = requireFromTools.resolve(name);
+  const loaded = await import(pathToFileURL(configPath).href);
+  const config = loaded.default ?? loaded;
+  return Array.isArray(config) ? config : [config];
+}
+
+const [nextVitals, nextTypescript] = await Promise.all([
+  loadConfig("eslint-config-next/core-web-vitals"),
+  loadConfig("eslint-config-next/typescript"),
+]);
+
+export default [
+  ...nextVitals,
+  ...nextTypescript,
+  {
+    name: "avante/ignores",
+    ignores: ["**/node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts"],
+  },
+];

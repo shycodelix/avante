@@ -38,6 +38,9 @@ export async function generateMetadata({
   const seoTitle = article.seo?.title ?? article.title;
   const description = article.seo?.description ?? article.dek;
   const canonical = article.seo?.canonical ?? `/news/${article.slug}`;
+  const cardUrl = `/news/${article.slug}/opengraph-image`;
+  const imageAlt = article.imageAlt ?? article.title;
+  const originalImage = article.seo?.ogImage ?? article.image;
 
   return {
     title: seoTitle,
@@ -53,15 +56,24 @@ export async function generateMetadata({
       authors: [article.author.name],
       section: article.category,
       tags: article.tags.slice(0, 6),
-      images: article.image
-        ? [{ url: article.image, alt: article.imageAlt ?? article.title }]
-        : undefined,
+      images: [
+        {
+          url: cardUrl,
+          width: 1200,
+          height: 630,
+          alt: `${article.title} — Avante Esports story card`,
+        },
+        ...(originalImage ? [{ url: originalImage, alt: imageAlt }] : []),
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: seoTitle,
       description,
-      images: article.image ? [article.image] : undefined,
+      images: [
+        { url: `/news/${article.slug}/twitter-image`, alt: `${article.title} — story card` },
+        ...(originalImage ? [{ url: originalImage, alt: imageAlt }] : []),
+      ],
     },
   };
 }
@@ -155,6 +167,8 @@ export default async function ArticlePage({
             ratio="natural"
             priority
             sizes="(min-width: 1280px) 1184px, 100vw"
+            width={article.imageWidth}
+            height={article.imageHeight}
           />
           {(article.imageAlt || article.photoCredit) && (
             <p className="mt-2 text-[10px] text-bone/30">

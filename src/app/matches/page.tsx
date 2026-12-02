@@ -173,7 +173,7 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
                 {live.length} broadcast{live.length > 1 ? "s" : ""}
               </span>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="card-grid-motion grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {live.map((match) => (
                 <MatchCard key={match.id} match={match} />
               ))}
@@ -187,7 +187,7 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
               <h2 className="font-display text-xl tracking-[-0.02em]">Upcoming</h2>
               <span className="text-[11px] text-bone/35">{upcoming.length} scheduled</span>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="card-grid-motion grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {upcoming.map((match) => (
                 <MatchCard key={match.id} match={match} />
               ))}

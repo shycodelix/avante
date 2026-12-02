@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next";
 
 import { getAuthors } from "@/lib/authors";
 import { getArticles, getTeams, transfersAvailable } from "@/lib/content";
+import { scraperHealth, scrapeVlrTeam } from "@/lib/esports/web-scraper";
+import { VALORANT_RESULTS, VALORANT_TEAM } from "@/data/valorant";
 import { SITE_URL } from "@/lib/site";
 
 const HUBS: { path: string; priority: number }[] = [
@@ -28,6 +30,8 @@ const HUBS: { path: string; priority: number }[] = [
 const DIVISION_CATALOGUE_ID = "avante-val";
 const DIVISION_PATH = "/teams/avante-esports";
 
+export const revalidate = 3_600;
+
 /**
  * Hubs plus every story, from the desk's own file and the CMS alike.
  *
@@ -36,6 +40,14 @@ const DIVISION_PATH = "/teams/avante-esports";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, authors] = await Promise.all([getArticles(), getAuthors()]);
+  await scrapeVlrTeam(VALORANT_TEAM.vlrTeamId);
+  const divisionScraper = scraperHealth(VALORANT_TEAM.vlrTeamId);
+  const latestResult = VALORANT_RESULTS[0]?.date;
+  const divisionModified = divisionScraper?.ok
+    ? new Date(divisionScraper.at)
+    : latestResult
+      ? new Date(`${latestResult}T00:00:00.000Z`)
+      : undefined;
   const now = new Date();
   const transfers = transfersAvailable();
   const hubs = transfers ? HUBS : HUBS.filter((hub) => hub.path !== "/transfers");
@@ -57,14 +69,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((team) => team.id !== DIVISION_CATALOGUE_ID)
       .map((team) => ({
         url: `${SITE_URL}/teams/${team.id}`,
-        lastModified: now,
         changeFrequency: "daily" as const,
         priority: 0.5,
       })),
     {
       url: `${SITE_URL}${DIVISION_PATH}`,
-      lastModified: now,
-      changeFrequency: "daily" as const,
+      ...(divisionModified ? { lastModified: divisionModified } : {}),
+      changeFrequency: "daily",
       priority: 0.6,
     },
     ...authors.map((author) => ({

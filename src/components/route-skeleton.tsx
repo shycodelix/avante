@@ -1,37 +1,326 @@
-/**
- * The loading state every provider-backed route shows while its fetches run.
- *
- * One shared skeleton instead of a different spinner per route: the reader
- * learns one shape, and a slow provider can never leave a route blank. It is
- * inert markup — no client JS — so it paints even while the data is in flight.
- */
-export function RouteSkeleton({ label }: { label: string }) {
-  return (
-    <div aria-busy="true" aria-live="polite">
-      <header className="relative overflow-hidden border-b border-bone/10">
-        <div className="grid-lines pointer-events-none absolute inset-0 opacity-40" aria-hidden />
-        <div className="wrap relative pb-10 pt-10 md:pb-16 md:pt-16">
-          <div className="flex items-center gap-2 text-[11px] text-bone/50">
-            <span className="h-1.5 w-1.5 animate-pulse bg-cobalt" aria-hidden />
-            {label}
-          </div>
-          <div className="mt-5 h-12 w-64 max-w-full animate-pulse bg-bone/10" aria-hidden />
-          <div className="mt-5 h-4 w-full max-w-xl animate-pulse bg-bone/5" aria-hidden />
-        </div>
-      </header>
+type RouteSkeletonKind =
+  | "matches"
+  | "tournaments"
+  | "stats"
+  | "status"
+  | "teams"
+  | "team";
 
-      <div className="wrap py-12 md:py-16" aria-hidden>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className="border border-bone/10 bg-ink-2 p-5">
-              <div className="h-3 w-20 animate-pulse bg-bone/10" />
-              <div className="mt-4 h-5 w-3/4 animate-pulse bg-bone/10" />
-              <div className="mt-3 h-3 w-1/2 animate-pulse bg-bone/5" />
-              <div className="mt-6 h-3 w-24 animate-pulse bg-bone/5" />
-            </div>
-          ))}
+interface RouteSkeletonProps {
+  label: string;
+  kind: RouteSkeletonKind;
+}
+
+function Block({ className = "" }: { className?: string }) {
+  return <span className={`route-skeleton-block block ${className}`} />;
+}
+
+function HeaderSkeleton({ label }: { label: string }) {
+  return (
+    <header className="relative overflow-hidden border-b border-bone/10">
+      <div className="grid-lines pointer-events-none absolute inset-0 opacity-40" />
+      <div className="wrap relative pb-10 pt-10 md:pb-16 md:pt-16">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <p className="flex items-center gap-2 text-[11px] text-bone/50">
+            <span className="h-1.5 w-1.5 bg-cobalt" />
+            {label}
+          </p>
+          <div className="flex gap-6">
+            <Block className="h-3 w-16" />
+            <Block className="h-3 w-20" />
+            <Block className="h-3 w-14" />
+          </div>
         </div>
-        <span className="sr-only">Loading — live data is being fetched from the providers.</span>
+        <Block className="mt-5 h-12 w-72 max-w-full" />
+        <Block className="mt-5 h-4 w-full max-w-2xl" />
+        <Block className="mt-2 h-4 w-2/3 max-w-xl" />
+      </div>
+    </header>
+  );
+}
+
+function FilterSkeleton({ rows = 2 }: { rows?: number }) {
+  return (
+    <div className="border-b border-bone/10 bg-ink/90">
+      <div className="wrap py-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex flex-col gap-3">
+            {Array.from({ length: rows }, (_, row) => (
+              <div key={row} className="flex items-start gap-3">
+                <Block className="mt-1 h-3 w-[62px] shrink-0" />
+                <div className="flex flex-wrap gap-1.5">
+                  <Block className="h-7 w-20 border border-bone/10" />
+                  <Block className="h-7 w-16 border border-bone/10" />
+                  <Block className="h-7 w-24 border border-bone/10" />
+                  <Block className="h-7 w-14 border border-bone/10" />
+                </div>
+              </div>
+            ))}
+          </div>
+          <Block className="h-9 w-full lg:w-[320px]" />
+        </div>
+        <Block className="mt-3 h-3 w-44" />
+      </div>
+    </div>
+  );
+}
+
+function SectionHeadingSkeleton({ live = false }: { live?: boolean }) {
+  const border = live ? "border-live/30" : "border-bone/15";
+
+  return (
+    <div className={`mb-5 flex items-center justify-between gap-4 border-b ${border} pb-3`}>
+      <Block className="h-6 w-40" />
+      <Block className="h-3 w-20" />
+    </div>
+  );
+}
+
+function MatchCardSkeleton() {
+  return (
+    <div className="border border-bone/10 bg-ink-2 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <Block className="h-3 w-24" />
+          <Block className="mt-2 h-3 w-36 max-w-full" />
+        </div>
+        <Block className="h-5 w-16 border border-bone/10" />
+      </div>
+      <div className="mt-5 space-y-3">
+        {[0, 1].map((row) => (
+          <div key={row} className="flex items-center gap-2.5">
+            <Block className="h-8 w-8 shrink-0" />
+            <Block className="h-3 flex-1" />
+            <Block className="h-5 w-5" />
+          </div>
+        ))}
+      </div>
+      <div className="mt-5 flex justify-between border-t border-bone/10 pt-3">
+        <Block className="h-3 w-24" />
+        <Block className="h-3 w-12" />
+      </div>
+    </div>
+  );
+}
+
+function MatchGridSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: count }, (_, index) => <MatchCardSkeleton key={index} />)}
+    </div>
+  );
+}
+
+function MatchesSkeleton() {
+  return (
+    <>
+      <FilterSkeleton />
+      <div className="wrap py-12 md:py-16">
+        <section className="mb-14">
+          <SectionHeadingSkeleton live />
+          <MatchGridSkeleton />
+        </section>
+        <section className="mb-14">
+          <SectionHeadingSkeleton />
+          <MatchGridSkeleton count={3} />
+        </section>
+        <section>
+          <SectionHeadingSkeleton />
+          <div className="space-y-4">
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="grid gap-3 border-b border-bone/10 py-4 md:grid-cols-[92px_1fr_1fr_auto] md:items-center md:gap-6">
+                <Block className="h-3 w-20" />
+                <Block className="h-8 w-full" />
+                <Block className="h-8 w-full" />
+                <Block className="hidden h-3 w-28 md:block" />
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
+
+function TournamentCardSkeleton() {
+  return (
+    <div className="border border-bone/10 bg-ink-2">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-bone/10 p-5">
+        <div className="min-w-0 flex-1">
+          <Block className="h-3 w-32" />
+          <Block className="mt-3 h-6 w-72 max-w-full" />
+          <Block className="mt-3 h-3 w-full max-w-lg" />
+        </div>
+        <div className="flex flex-col items-end gap-2">
+          <Block className="h-5 w-16 border border-bone/10" />
+          <Block className="h-3 w-24" />
+        </div>
+      </div>
+      <div className="grid gap-5 p-5 md:grid-cols-[210px_1fr]">
+        <div className="space-y-3">
+          {[0, 1, 2, 3].map((row) => <Block key={row} className="h-3 w-full" />)}
+        </div>
+        <Block className="min-h-36 w-full border border-bone/10" />
+      </div>
+    </div>
+  );
+}
+
+function TournamentsSkeleton() {
+  return (
+    <>
+      <FilterSkeleton />
+      <div className="wrap space-y-14 py-12 md:py-16">
+        {[0, 1, 2].map((section) => (
+          <section key={section}>
+            <SectionHeadingSkeleton />
+            <div className="space-y-4">
+              {[0, 1].map((card) => <TournamentCardSkeleton key={card} />)}
+            </div>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function TableSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <div className="space-y-3">
+      <div className="flex justify-between border-b border-bone/15 pb-2">
+        <Block className="h-3 w-24" />
+        <Block className="h-3 w-20" />
+      </div>
+      {Array.from({ length: rows }, (_, row) => (
+        <div key={row} className="flex items-center justify-between gap-4 border-b border-bone/10 py-2">
+          <Block className="h-4 w-2/3" />
+          <Block className="h-4 w-16" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function StatsSkeleton() {
+  return (
+    <>
+      <FilterSkeleton rows={1} />
+      <div className="wrap space-y-10 py-12 md:py-16">
+        <section className="border border-bone/15 bg-ink-2 p-5 md:p-7">
+          <div className="mb-5 border-b border-bone/10 pb-4">
+            <Block className="h-3 w-28" />
+            <Block className="mt-3 h-7 w-64 max-w-full" />
+            <Block className="mt-3 h-3 w-80 max-w-full" />
+          </div>
+          <div className="grid gap-8 lg:grid-cols-2">
+            <TableSkeleton rows={5} />
+            <TableSkeleton rows={5} />
+          </div>
+        </section>
+        <section className="border border-bone/15 bg-ink-2 p-5 md:p-7">
+          <Block className="mb-5 h-7 w-56 max-w-full" />
+          <TableSkeleton rows={5} />
+        </section>
+      </div>
+    </>
+  );
+}
+
+function StatusSkeleton() {
+  return (
+    <div className="wrap py-12 md:py-16">
+      {[0, 1, 2].map((section) => (
+        <section key={section} className="mb-12">
+          <Block className="h-9 w-64 max-w-full" />
+          <Block className="mt-3 h-3 w-full max-w-2xl" />
+          <div className="mt-6">
+            {[0, 1, 2, 3, 4].map((row) => (
+              <div key={row} className="grid gap-2 border-b border-bone/10 py-4 sm:grid-cols-12 sm:items-start sm:gap-4">
+                <div className="sm:col-span-4"><Block className="h-4 w-32" /></div>
+                <div className="sm:col-span-2"><Block className="h-5 w-20 border border-bone/10" /></div>
+                <div className="space-y-2 sm:col-span-6">
+                  <Block className="h-3 w-full" />
+                  <Block className="h-3 w-2/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function TeamDirectorySkeleton() {
+  return (
+    <div className="wrap py-12 md:py-16">
+      <div className="border border-cobalt/30 bg-cobalt/[0.06] px-5 py-4">
+        <Block className="h-3 w-32" />
+        <Block className="mt-3 h-6 w-72 max-w-full" />
+        <Block className="mt-2 h-3 w-80 max-w-full" />
+      </div>
+      {[0, 1, 2].map((section) => (
+        <section key={section} className="mt-12">
+          <div className="flex items-baseline justify-between gap-3 border-b border-bone/10 pb-3">
+            <Block className="h-7 w-48" />
+            <Block className="h-3 w-24" />
+          </div>
+          <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((team) => (
+              <li key={team} className="flex items-center gap-2.5 border-b border-bone/10 py-3">
+                <Block className="h-8 w-8 shrink-0" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Block className="h-3 w-40 max-w-full" />
+                  <Block className="h-3 w-24" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function TeamProfileSkeleton() {
+  return (
+    <div className="wrap py-12 md:py-16">
+      <div className="flex items-center gap-3 border-b border-bone/10 pb-6">
+        <Block className="h-12 w-12 shrink-0" />
+        <div className="space-y-2">
+          <Block className="h-4 w-48" />
+          <Block className="h-3 w-32" />
+        </div>
+        <Block className="ml-auto h-8 w-28 border border-bone/10" />
+      </div>
+      {[0, 1].map((section) => (
+        <section key={section} className="mt-10">
+          <SectionHeadingSkeleton />
+          <MatchGridSkeleton count={3} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+const CONTENT: Record<RouteSkeletonKind, (props: { label: string }) => React.ReactNode> = {
+  matches: () => <MatchesSkeleton />,
+  tournaments: () => <TournamentsSkeleton />,
+  stats: () => <StatsSkeleton />,
+  status: () => <StatusSkeleton />,
+  teams: () => <TeamDirectorySkeleton />,
+  team: () => <TeamProfileSkeleton />,
+};
+
+export function RouteSkeleton({ label, kind }: RouteSkeletonProps) {
+  const Content = CONTENT[kind];
+
+  return (
+    <div aria-busy="true">
+      <p role="status" className="sr-only">Loading {label}.</p>
+      <div aria-hidden="true">
+        <HeaderSkeleton label={label} />
+        <Content label={label} />
       </div>
     </div>
   );

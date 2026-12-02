@@ -117,7 +117,7 @@ export default async function TeamsPage() {
                 </span>
               </div>
 
-              <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="card-grid-motion grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
                 {teams.map((team) => {
                   const record = records.get(`${team.titleId}:${team.id}`);
                   return (

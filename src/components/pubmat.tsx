@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { cn } from "@/lib/cn";
+import { imageDimensions } from "@/lib/image-dimensions";
 
 /**
  * An editorial image frame that never crops.
@@ -31,6 +32,8 @@ export interface PubmatProps {
   ratio?: PubmatRatio;
   priority?: boolean;
   sizes?: string;
+  width?: number;
+  height?: number;
   className?: string;
   frameClassName?: string;
 }
@@ -41,10 +44,13 @@ export function Pubmat({
   ratio = "natural",
   priority = false,
   sizes,
+  width,
+  height,
   className,
   frameClassName,
 }: PubmatProps) {
   const remote = src.startsWith("http");
+  const naturalSize = imageDimensions(src, width, height);
 
   if (ratio === "natural") {
     return (
@@ -54,14 +60,27 @@ export function Pubmat({
           frameClassName,
         )}
       >
-        {/* Natural ratio: the whole pubmat, at the file's own aspect. */}
-        <img
-          src={src}
-          alt={alt}
-          loading={priority ? "eager" : "lazy"}
-          decoding="async"
-          className={cn("block h-auto w-full bg-transparent object-contain", className)}
-        />
+        {/* Keep natural proportions; known dimensions let Next serve a responsive variant. */}
+        {naturalSize ? (
+          <Image
+            src={src}
+            alt={alt}
+            width={naturalSize.width}
+            height={naturalSize.height}
+            sizes={sizes ?? "100vw"}
+            priority={priority}
+            unoptimized={remote}
+            className={cn("block h-auto w-full bg-transparent object-contain", className)}
+          />
+        ) : (
+          <img
+            src={src}
+            alt={alt}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            className={cn("block h-auto w-full bg-transparent object-contain", className)}
+          />
+        )}
       </div>
     );
   }

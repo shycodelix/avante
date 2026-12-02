@@ -19,7 +19,7 @@ export const OG_SIZE = { width: 1200, height: 630 } as const;
 
 export const OG_ALT = "Avante Esports — logo and wordmark";
 
-function markDataUri(): string | undefined {
+export function markDataUri(): string | undefined {
   try {
     const file = path.join(process.cwd(), "public", "brand", "avante-mark.svg");
     const svg = readFileSync(file, "utf8");

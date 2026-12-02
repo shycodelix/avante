@@ -103,11 +103,11 @@ export default async function HomePage() {
           </Reveal>
         )}
 
-        <Reveal stagger={0.06} className="mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="card-grid-motion mt-14 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {latest.map((article) => (
             <ArticleCard key={article.id} article={article} />
           ))}
-        </Reveal>
+        </div>
       </section>
 
       {/* ── Featured creators ────────────────────────────────────────────── */}
@@ -120,11 +120,11 @@ export default async function HomePage() {
             action={{ href: "/about", label: "The full roster" }}
           />
 
-          <Reveal stagger={0.05} className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="card-grid-motion mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {featuredCreators.map((creator) => (
               <CreatorCard key={creator.handle} creator={creator} />
             ))}
-          </Reveal>
+          </div>
         </section>
       )}
 

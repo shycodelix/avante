@@ -22,6 +22,7 @@ export interface AuthorProfile {
   slug: string;
   name: string;
   role: string;
+  avatarUrl?: string;
   articles: Article[];
 }
 
@@ -55,8 +56,12 @@ function group(articles: Article[]): AuthorProfile[] {
       slug,
       name,
       role: article.author.role,
+      avatarUrl: article.author.avatarUrl,
       articles: [],
     };
+    if (!profile.avatarUrl && article.author.avatarUrl) {
+      profile.avatarUrl = article.author.avatarUrl;
+    }
     profile.articles.push(article);
     bySlug.set(slug, profile);
   }

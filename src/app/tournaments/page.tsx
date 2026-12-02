@@ -179,7 +179,7 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
               </h2>
               <span className="text-[11px] text-bone/35">{active.length} live</span>
             </div>
-            <div className="space-y-4">
+            <div className="card-grid-motion space-y-4">
               {active.map((tournament) => (
                 <TournamentCard key={tournament.id} tournament={tournament} />
               ))}
@@ -193,7 +193,7 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
               <h2 className="font-display text-xl tracking-[-0.02em]">Upcoming</h2>
               <span className="text-[11px] text-bone/35">{upcoming.length} scheduled</span>
             </div>
-            <div className="space-y-4">
+            <div className="card-grid-motion space-y-4">
               {upcoming.map((tournament) => (
                 <TournamentCard key={tournament.id} tournament={tournament} />
               ))}
@@ -207,7 +207,7 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
               <h2 className="font-display text-xl tracking-[-0.02em]">Completed</h2>
               <span className="text-[11px] text-bone/35">{completed.length} archived</span>
             </div>
-            <div className="space-y-4">
+            <div className="card-grid-motion space-y-4">
               {completed.map((tournament) => (
                 <TournamentCard key={tournament.id} tournament={tournament} />
               ))}

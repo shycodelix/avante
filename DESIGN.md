@@ -10,7 +10,7 @@ A Cebu-born esports newsroom built like an arena-side editorial desk: graphite s
 - **Type roles:** `.display-hero`, `.display-xl`, `.display-lg`, then the existing Tailwind text-size utilities for page titles, body, and metadata. Use `tnum` for comparable figures.
 - **Layout:** `.wrap` is fluid, capped at 96rem, with 1.25rem / 2.5rem / 3.5rem inline gutters at the existing 768px and 1280px breakpoints. Use CSS grid/flex gaps for sibling spacing.
 - **Shape and borders:** square-cornered surfaces; 1px bone-tinted structural borders; no card shadows. Match existing `border-bone/*` and `bg-ink-*` utilities.
-- **Motion:** inherit existing short color/transform transitions, the header's 220ms menu transition, and reduced-motion rules in `src/app/globals.css`. Live indicators remain still unless the underlying state changes.
+- **Motion:** inherit existing short color/transform transitions and the header's 220ms menu transition. First-load card grids use opacity plus an 8px settle over 260ms, staggered by 40ms for at most five items; skeleton blocks pulse opacity on an 1.8s cycle. Both become static under reduced motion. Tokens live in `src/app/globals.css`; live indicators remain still unless the underlying state changes.
 - **Editorial media:** news pubmats use `object-contain` in a framed image area; never crop text, sponsors, or roster art.
 - **Data integrity:** show provider-returned competition records only. Unknown team logos fall back to the monochrome Avante mark; missing provider data is an empty state, not sample data.
 

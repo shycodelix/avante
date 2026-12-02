@@ -28,6 +28,8 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
   const description = `${author.articles.length} ${
     author.articles.length === 1 ? "story" : "stories"
   } by ${author.name}, ${author.role} at Avante Esports.`;
+  const cardUrl = `/authors/${author.slug}/opengraph-image`;
+  const imageAlt = `${author.name} — Avante Esports author profile`;
 
   return {
     title: `${author.name} — coverage and reports`,
@@ -37,6 +39,19 @@ export async function generateMetadata({ params }: AuthorPageProps): Promise<Met
       ...openGraphBase(`/authors/${author.slug}`, "website"),
       title: `${author.name} · ${SITE_NAME}`,
       description,
+      images: [
+        { url: cardUrl, width: 1200, height: 630, alt: imageAlt },
+        ...(author.avatarUrl ? [{ url: author.avatarUrl, alt: `${author.name}, author portrait` }] : []),
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${author.name} · ${SITE_NAME}`,
+      description,
+      images: [
+        { url: `/authors/${author.slug}/twitter-image`, alt: imageAlt },
+        ...(author.avatarUrl ? [{ url: author.avatarUrl, alt: `${author.name}, author portrait` }] : []),
+      ],
     },
   };
 }
@@ -54,6 +69,7 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
     name: author.name,
     jobTitle: author.role,
     url: absoluteUrl(`/authors/${author.slug}`),
+    ...(author.avatarUrl ? { image: author.avatarUrl } : {}),
     worksFor: {
       "@type": "Organization",
       name: SITE_NAME,

@@ -239,9 +239,10 @@ export interface ScraperHealth {
 
 /** The last team page read, so `/status` can say why it produced no rows. */
 let lastRun: ScraperHealth | undefined;
+const teamRuns = new Map<number, ScraperHealth>();
 
-export function scraperHealth(): ScraperHealth | undefined {
-  return lastRun;
+export function scraperHealth(teamId?: number): ScraperHealth | undefined {
+  return teamId === undefined ? lastRun : teamRuns.get(teamId);
 }
 
 /** One team page, cached for an hour; the caller falls back to what it has. */
@@ -253,7 +254,7 @@ export async function scrapeVlrTeam(teamId: number): Promise<ScrapedTeam | undef
   );
 
   const rows = team ? team.players.length + team.staff.length : 0;
-  lastRun = {
+  const health: ScraperHealth = {
     ok: Boolean(team) && rows > 0,
     at: new Date().toISOString(),
     rows,
@@ -263,6 +264,8 @@ export async function scrapeVlrTeam(teamId: number): Promise<ScrapedTeam | undef
         : undefined
       : "the source page was unavailable or blocked",
   };
+  lastRun = health;
+  teamRuns.set(teamId, health);
 
   return team;
 }
