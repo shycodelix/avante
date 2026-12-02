@@ -21,6 +21,8 @@ export interface ScrapedPerson {
   fullName?: string;
   /** Only present for the staff line, which the source publishes a role for. */
   role?: string;
+  /** Two-letter code taken from the flag icon inside the roster entry. */
+  country?: string;
   vlrUrl: string;
 }
 
@@ -40,6 +42,8 @@ const PLAYER_HREF = /href="([^"]*\/player\/\d+\/[a-z0-9_-]+[^"]*)"/i;
 /** The handle sits in the alias div, after the flag icon, in its own div. */
 const ALIAS = /team-roster-item-name-alias[^>]*>([\s\S]*?)<\/div>/i;
 const REAL = /team-roster-item-name-real[^>]*>([\s\S]*?)<\/div>/i;
+/** The country's own flag carries its two-letter code: `class="flag mod-ph"`. */
+const FLAG = /class="flag mod-([a-zA-Z]{2})"/i;
 
 const SOCIAL =
   /href="(https?:\/\/(?:www\.)?(facebook|instagram|tiktok|youtube|twitter)\.[^"]+)"/gi;
@@ -80,6 +84,7 @@ function person(block: string): ScrapedPerson | undefined {
   return {
     handle,
     fullName: clean(REAL.exec(block)?.[1] ?? "") || undefined,
+    country: FLAG.exec(block)?.[1]?.toUpperCase(),
     vlrUrl: new URL(href, "https://www.vlr.gg").toString(),
   };
 }

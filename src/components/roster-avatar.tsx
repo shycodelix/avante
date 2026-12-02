@@ -26,7 +26,7 @@ export function RosterAvatar({
   name: string;
   /** File name under `/images/avante/`, with or without its extension. */
   photo?: string;
-  size?: "md" | "lg" | "xl";
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }) {
   const [attempt, setAttempt] = useState(0);
@@ -35,7 +35,13 @@ export function RosterAvatar({
 
   const frame = cn(
     "shrink-0 overflow-hidden border border-bone/10 bg-ink-3",
-    size === "xl" ? "h-16 w-16" : size === "lg" ? "h-10 w-10" : "h-11 w-11",
+    size === "xl"
+      ? "h-16 w-16"
+      : size === "lg"
+        ? "h-10 w-10"
+        : size === "sm"
+          ? "h-8 w-8"
+          : "h-10 w-10",
     className,
   );
 
@@ -55,7 +61,13 @@ export function RosterAvatar({
         className={cn(
           frame,
           "flex items-center justify-center font-display font-bold tracking-[-0.02em] text-bone/70",
-          size === "xl" ? "text-[15px]" : size === "lg" ? "text-[12px]" : "text-[13px]",
+          size === "xl"
+            ? "text-[15px]"
+            : size === "sm"
+              ? "text-[10px]"
+              : size === "lg"
+                ? "text-[12px]"
+                : "text-[12px]",
         )}
       >
         {initials}

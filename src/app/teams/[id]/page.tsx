@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CountryFlag } from "@/components/country-flag";
 import { MatchCard } from "@/components/match-card";
 import { PageHeader } from "@/components/page-header";
 import { TeamBadge } from "@/components/team-badge";
@@ -112,7 +113,8 @@ function ScrapedTeamPage({ team }: { team: ScrapedTeam }) {
                   {entry.role && (
                     <p className="mt-1.5 text-[11px] text-cobalt">{entry.role}</p>
                   )}
-                  <p className="mt-1.5 text-[11px] text-bone/50">
+                  <p className="mt-1.5 flex items-center gap-2 text-[11px] text-bone/50">
+                    <CountryFlag country={entry.country} name={team.country} />
                     {entry.fullName ?? "Full name not on the source page"}
                   </p>
                   <a

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { DISCORD_INVITE, openGraphBase } from "@/lib/site";
 import { VALORANT_ROSTER, VALORANT_TEAM } from "@/data/valorant";
+import { CountryFlag } from "@/components/country-flag";
 import { CreatorCard } from "@/components/creator-card";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
@@ -390,8 +391,7 @@ export default async function AboutPage() {
                       {player.fullName ?? "Full name not published"}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[10px] text-bone/45">{player.country}</span>
-                </li>
+                  <span className="shrink-0 text-[10px] text-bone/45">{player.country}</span>                </li>
               ))}
             </ul>
           </div>
@@ -417,7 +417,10 @@ export default async function AboutPage() {
                 >
                   <div className="flex items-start justify-between text-[10px] text-bone/40">
                     <span>{team?.name ?? "Avante"}</span>
-                    <span>{player.country}</span>
+                    <span className="flex items-center gap-1.5">
+                      {player.country}
+                      <CountryFlag country={player.country} name={player.country} />
+                    </span>
                   </div>
                   <h3 className="mt-8 font-display text-[1.6rem] leading-none tracking-[-0.04em] text-bone">
                     {player.handle}

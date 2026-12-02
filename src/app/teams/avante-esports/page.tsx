@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CountryFlag } from "@/components/country-flag";
 import { PageHeader } from "@/components/page-header";
 import { RosterAvatar } from "@/components/roster-avatar";
 import { VALORANT_RESULTS, VALORANT_ROSTER, VALORANT_STAFF, VALORANT_TEAM } from "@/data/valorant";
@@ -79,37 +80,28 @@ export default function ValorantTeamPage() {
             </span>
           </div>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 divide-y divide-bone/10 border-y border-bone/10">
             {VALORANT_ROSTER.map((player) => (
-              <article
-                key={player.handle}
-                className="border border-bone/10 bg-ink-2 p-5"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <RosterAvatar
-                    name={player.handle}
-                    photo={player.photo}
-                    size="xl"
-                  />
-                  <span className="text-[10px] uppercase tracking-[0.1em] text-bone/45">
-                    {player.country}
-                  </span>
+              <div key={player.handle} className="flex items-center gap-3 py-2.5">
+                <RosterAvatar name={player.handle} photo={player.photo} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] leading-tight text-bone">
+                    {player.handle}
+                  </p>
+                  <p className="truncate text-[11px] leading-tight text-bone/50">
+                    {player.fullName ?? "Full name not published"}
+                  </p>
                 </div>
-                <h3 className="mt-4 font-display text-[1.5rem] leading-none tracking-[-0.03em] text-bone">
-                  {player.handle}
-                </h3>
-                <p className="mt-1.5 text-[11px] text-bone/55">
-                  {player.fullName ?? "Full name not published"}
-                </p>
+                <CountryFlag country={player.country} name="Philippines" />
                 <a
                   href={player.vlrUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-4 inline-flex border-t border-bone/10 pt-3 text-[11px] text-bone/70 transition-colors hover:text-bone"
+                  className="shrink-0 border-b border-bone/20 pb-0.5 text-[11px] text-bone/50 transition-colors hover:border-bone/60 hover:text-bone"
                 >
-                  VLR profile →
+                  VLR
                 </a>
-              </article>
+              </div>
             ))}
           </div>
         </section>
@@ -119,36 +111,31 @@ export default function ValorantTeamPage() {
             <h2 className="display-lg">Coaching & management</h2>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 divide-y divide-bone/10 border-y border-bone/10">
             {VALORANT_STAFF.map((member) => (
-              <article
-                key={member.handle}
-                className="border border-bone/10 bg-ink-2 p-5"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <RosterAvatar name={member.handle} photo={member.photo} size="lg" />
-                  <span className="text-[10px] uppercase tracking-[0.1em] text-cobalt">
-                    Staff
-                  </span>
+              <div key={member.handle} className="flex items-center gap-3 py-2.5">
+                <RosterAvatar name={member.handle} photo={member.photo} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] leading-tight text-bone">
+                    {member.handle}
+                  </p>
+                  <p className="truncate text-[11px] leading-tight text-bone/50">
+                    {member.role}
+                    {member.fullName ? ` · ${member.fullName}` : ""}
+                  </p>
                 </div>
-                <h3 className="mt-4 font-display text-[1.4rem] leading-none tracking-[-0.03em] text-bone">
-                  {member.handle}
-                </h3>
-                <p className="mt-1.5 text-[11px] text-bone/60">{member.role}</p>
-                <p className="mt-1 text-[11px] text-bone/45">
-                  {member.fullName ?? "Full name not published"}
-                </p>
+                <CountryFlag country={member.country} name="Philippines" />
                 {member.vlrUrl && (
                   <a
                     href={member.vlrUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-4 inline-flex border-t border-bone/10 pt-3 text-[11px] text-bone/70 transition-colors hover:text-bone"
+                    className="shrink-0 border-b border-bone/20 pb-0.5 text-[11px] text-bone/50 transition-colors hover:border-bone/60 hover:text-bone"
                   >
-                    VLR profile →
+                    VLR
                   </a>
                 )}
-              </article>
+              </div>
             ))}
           </div>
         </section>
