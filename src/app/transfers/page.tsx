@@ -30,7 +30,7 @@ export async function generateMetadata({
   };
 }
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 interface TransfersPageProps {
   searchParams: Promise<{ title?: string; status?: string; team?: string; q?: string }>;

@@ -33,7 +33,7 @@ export async function generateMetadata({
   };
 }
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 interface TournamentsPageProps {
   searchParams: Promise<{ title?: string; status?: string }>;

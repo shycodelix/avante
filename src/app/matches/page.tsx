@@ -34,7 +34,7 @@ export async function generateMetadata({
   };
 }
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 interface MatchesPageProps {
   searchParams: Promise<{ title?: string; status?: string }>;

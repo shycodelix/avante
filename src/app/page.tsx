@@ -34,7 +34,11 @@ export const metadata: Metadata = {
   openGraph: openGraphBase("/"),
 };
 
-export const revalidate = 300;
+// Competition strips and hub counts come from live providers, and the board is
+// empty during `next build`. Prerendering would ship a blank page that stays
+// blank until its first revalidation, so these render per request; the provider
+// layer is what caches, not the page.
+export const dynamic = "force-dynamic";
 
 function ProjectTile({ project }: { project: StudioProject }) {
   const imageFit =

@@ -238,8 +238,14 @@ export function mapOpenDotaMatch(raw: unknown): BoardMatch | null {
 
   const duration = asNumber(root.duration) ?? 0;
   const finished = duration > 0;
-  const radiantScore = asNumber(root.radiant_score) ?? null;
-  const direScore = asNumber(root.dire_score) ?? null;
+
+  // `radiant_score`/`dire_score` are kills, not series wins — rendering 37–19 as
+  // a series score would be a fabricated result. A finished game is one result,
+  // so it maps to 1–0 for the side the provider says won; if the verdict is
+  // missing, the scores stay empty rather than guessed.
+  const radiantWin = typeof root.radiant_win === "boolean" ? root.radiant_win : undefined;
+  const homeScore = finished && radiantWin !== undefined ? (radiantWin ? 1 : 0) : null;
+  const awayScore = finished && radiantWin !== undefined ? (radiantWin ? 0 : 1) : null;
 
   // series_type: 0 = BO1, 1 = BO3, 2 = BO5.
   const series = asNumber(root.series_type);
@@ -263,13 +269,13 @@ export function mapOpenDotaMatch(raw: unknown): BoardMatch | null {
         teamId: slugId("od-team", radiant),
         name: radiant,
         logoUrl: asHttpsImageUrl(root.radiant_logo),
-        score: radiantScore,
+        score: homeScore,
       },
       away: {
         teamId: slugId("od-team", dire),
         name: dire,
         logoUrl: asHttpsImageUrl(root.dire_logo),
-        score: direScore,
+        score: awayScore,
       },
       note: finished ? `Duration ${Math.round(duration / 60)} min` : "In progress",
     },

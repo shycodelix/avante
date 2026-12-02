@@ -9,6 +9,9 @@ import { esportsConfig } from "./config";
  * failure, and retrying it just burns quota.
  */
 
+/** Next's data-cache window for a provider response, in seconds. */
+const FETCH_REVALIDATE_SECONDS = 300;
+
 export class ProviderError extends Error {
   readonly status?: number;
 
@@ -40,10 +43,12 @@ async function attempt(url: string, options: FetchJsonOptions): Promise<unknown>
 
   try {
     const response = await fetch(url, {
-      // No Next data-cache hint: the in-memory cache in `cache.ts` is the only
-      // cache, which keeps behaviour identical in a route handler and a server
-      // component, and keeps free-tier requests counted once.
-      cache: "no-store",
+      // A revalidating fetch rather than `no-store`: `no-store` opts every ISR
+      // page that reads a provider out of static rendering, which Next reports
+      // as "Dynamic server usage" and answers by re-rendering on each request.
+      // This costs no extra upstream call — `cache.ts` holds the value longer
+      // than this window, so the response here is usually already stale.
+      next: { revalidate: FETCH_REVALIDATE_SECONDS },
       redirect: "follow",
       signal: controller.signal,
       headers: {
