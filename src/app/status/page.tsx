@@ -13,6 +13,7 @@ import {
 import { originFromHeaders } from "@/lib/auth/oauth";
 import { accountStoreHealth } from "@/lib/auth/store";
 import { cacheShared } from "@/lib/esports/cache";
+import { scraperHealth } from "@/lib/esports/web-scraper";
 import { getProviderHealth } from "@/lib/content";
 import { esportsConfig } from "@/lib/esports/config";
 import { cn } from "@/lib/cn";
@@ -112,6 +113,7 @@ export default async function StatusPage() {
 
   const shared = store.backend === "shared";
   const onVolume = store.persistent && Boolean(process.env.AUTH_STORE_PATH?.trim());
+  const scraper = scraperHealth();
   const storeLabel = shared
     ? "Shared"
     : store.persistent
@@ -292,6 +294,24 @@ export default async function StatusPage() {
         <section className="mt-14">
           <h2 className="display-lg">Content & scheduling</h2>
           <div className="mt-6">
+            <Row
+              name="Team scraper"
+              env="public VLR pages"
+              state={
+                <State
+                  ok={scraper !== undefined && scraper.ok}
+                  label={
+                    scraper === undefined
+                      ? "Idle"
+                      : scraper.ok
+                        ? `${scraper.rows} rows`
+                        : "Empty"
+                  }
+                />
+              }
+              detail="Direct web extraction of a team's public VLR page for roster, staff and socials. A page that is blocked or has changed its markup is reported here instead of yielding half a team."
+              meta={scraper?.note}
+            />
             <Row
               name="Headless WordPress"
               env="WORDPRESS_API_URL"

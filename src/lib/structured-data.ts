@@ -93,3 +93,64 @@ export function organisationJsonLd() {
     ],
   };
 }
+
+/**
+ * A division of the organisation, with the people on it.
+ *
+ * The roster comes from the same records the page prints, so a player named in
+ * the markup is a player in the schema, and the team's profile is in `sameAs`
+ * beside the organisation's own channels.
+ */
+export interface SportsTeamInput {
+  name: string;
+  path: string;
+  description: string;
+  /** The division's title; left out for a team a source page lists without one. */
+  sport?: string;
+  country?: string;
+  sameAs: string[];
+  athletes: { handle: string; fullName?: string; url: string }[];
+  coaches: {
+    handle: string;
+    fullName?: string;
+    role?: string;
+    url?: string;
+  }[];
+}
+
+export function sportsTeamJsonLd(team: SportsTeamInput) {
+  const person = (entry: {
+    handle: string;
+    fullName?: string;
+    role?: string;
+    url?: string;
+  }) => ({
+    "@type": "Person",
+    // The full name when the source publishes one, with the handle alongside:
+    // a tag is how the player is known, and it is the only name for some.
+    name: entry.fullName ?? entry.handle,
+    alternateName: entry.handle,
+    ...(entry.role ? { jobTitle: entry.role } : {}),
+    ...(entry.url ? { url: entry.url } : {}),
+  });
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "SportsTeam",
+    name: team.name,
+    url: absoluteUrl(team.path),
+    description: team.description,
+    ...(team.sport ? { sport: team.sport } : {}),
+    ...(team.country
+      ? { location: { "@type": "Place", name: team.country } }
+      : {}),
+    sameAs: team.sameAs,
+    memberOf: {
+      "@type": "SportsOrganization",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    athlete: team.athletes.map(person),
+    coach: team.coaches.map(person),
+  };
+}

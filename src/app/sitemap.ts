@@ -21,6 +21,14 @@ const HUBS: { path: string; priority: number }[] = [
 ];
 
 /**
+ * The catalogue id whose page is the VALORANT division page, and the path that
+ * page declares as its canonical. Listing both would submit one page twice, so
+ * the division is listed once, under the path its canonical names.
+ */
+const DIVISION_CATALOGUE_ID = "avante-val";
+const DIVISION_PATH = "/teams/avante-esports";
+
+/**
  * Hubs plus every story, from the desk's own file and the CMS alike.
  *
  * `/account` is deliberately absent: it is a private page and is disallowed in
@@ -45,12 +53,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
-    ...getTeams().map((team) => ({
-      url: `${SITE_URL}/teams/${team.id}`,
+    ...getTeams()
+      .filter((team) => team.id !== DIVISION_CATALOGUE_ID)
+      .map((team) => ({
+        url: `${SITE_URL}/teams/${team.id}`,
+        lastModified: now,
+        changeFrequency: "daily" as const,
+        priority: 0.5,
+      })),
+    {
+      url: `${SITE_URL}${DIVISION_PATH}`,
       lastModified: now,
       changeFrequency: "daily" as const,
-      priority: 0.5,
-    })),
+      priority: 0.6,
+    },
     ...authors.map((author) => ({
       url: `${SITE_URL}/authors/${author.slug}`,
       lastModified: now,

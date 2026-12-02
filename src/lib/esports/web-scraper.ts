@@ -230,11 +230,39 @@ async function loadVlrTeam(teamId: number): Promise<ScrapedTeam | undefined> {
  */
 const PARSER_VERSION = 5;
 
+export interface ScraperHealth {
+  ok: boolean;
+  at: string;
+  rows: number;
+  note?: string;
+}
+
+/** The last team page read, so `/status` can say why it produced no rows. */
+let lastRun: ScraperHealth | undefined;
+
+export function scraperHealth(): ScraperHealth | undefined {
+  return lastRun;
+}
+
 /** One team page, cached for an hour; the caller falls back to what it has. */
-export function scrapeVlrTeam(teamId: number): Promise<ScrapedTeam | undefined> {
-  return cached(
+export async function scrapeVlrTeam(teamId: number): Promise<ScrapedTeam | undefined> {
+  const team = await cached(
     `scraper:vlr:v${PARSER_VERSION}:${teamId}`,
     3_600_000,
     () => loadVlrTeam(teamId),
   );
+
+  const rows = team ? team.players.length + team.staff.length : 0;
+  lastRun = {
+    ok: Boolean(team) && rows > 0,
+    at: new Date().toISOString(),
+    rows,
+    note: team
+      ? rows === 0
+        ? "page read, but no roster rows parsed — the markup may have changed"
+        : undefined
+      : "the source page was unavailable or blocked",
+  };
+
+  return team;
 }

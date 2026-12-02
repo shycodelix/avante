@@ -257,6 +257,22 @@ throws contributes an empty array and a health note. If no provider returns usab
 matches or tournaments, `LiveBoard.degraded` is `true` and `DataFreshness` says
 "No provider data".
 
+### Scraped team pages
+
+`lib/esports/web-scraper.ts` reads a team's public VLR page directly when no
+API carries it — roster, staff, socials and the team's own country, and nothing
+else: fixtures stay on the source. It fetches with a descriptive User-Agent and a
+6s timeout, keeps one request per host every 1.5s, honours `Retry-After` on a
+429, caches for an hour under the `scraper:teams` tag, and yields nothing
+rather than a half-parsed team when the markup has changed.
+
+**`PARSER_VERSION` is part of the cache key** — bump it whenever `ITEM`,
+`ALIAS`, `REAL`, `FLAG` or the social patterns change. The snapshot is shared
+by every instance, so a parse written by an older parser outlives the deploy
+that fixed it: an empty roster stayed empty for the whole hour until the version
+was bumped. `/status` reports the last page read, how many rows it produced and
+why it produced none.
+
 ### Attribution
 
 Liquipedia content is CC-BY-SA. Any page that renders it must name Liquipedia
@@ -279,6 +295,9 @@ and link back to the source wiki.
 | `AUTH_URL` | no | Public origin for OAuth redirect URIs when a proxy rewrites the host |
 | `AUTH_STORE_PATH` | no | Directory for `users.json`; defaults to `./.data` |
 | `WORDPRESS_API_URL` | no | Headless WordPress base URL; unset serves the local desk only |
+| `WORDPRESS_WEBHOOK_SECRET` | no | Secret for `POST /api/revalidate/wordpress`; unset answers 503, a wrong one 401 |
+| `TRANSFERS_FEED_URL` | no | Verified roster-change feed; unset switches the transfers desk off |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | no | Shared store for profiles and the board cache; unset keeps both per instance |
 
 ---
 
@@ -296,6 +315,12 @@ npm run build      # production build (Turbopack)
 npm start
 npm run typecheck  # tsc --noEmit
 ```
+
+CI (`.github/workflows/ci.yml`) runs the same three steps — `npm ci`,
+`npm run typecheck`, `npm run build` — on every pull request and every push to
+`main`. There is no linter: the repo has no ESLint config and no `lint` script,
+so a style problem is not what CI is checking for; adding one means a new
+dependency and a regenerated lockfile.
 
 **Vercel:** push to GitHub, import the repo, accept the detected Next.js preset —
 no build settings or rewrites are required. Set `NEXT_PUBLIC_SITE_URL=https://avanteesports.vercel.app`

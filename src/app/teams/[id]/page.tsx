@@ -9,6 +9,7 @@ import { TeamBadge } from "@/components/team-badge";
 import { titleById } from "@/data/catalogue";
 import { getLiveBoard, getTeam } from "@/lib/content";
 import { scrapeVlrTeam, type ScrapedTeam } from "@/lib/esports/web-scraper";
+import { sportsTeamJsonLd } from "@/lib/structured-data";
 import type { Match, Team } from "@/lib/types";
 
 import ValorantTeamPage from "@/app/teams/avante-esports/page";
@@ -31,8 +32,40 @@ function ScrapedTeamPage({ team }: { team: ScrapedTeam }) {
     { label: "Staff", entries: team.staff },
   ].filter((group) => group.entries.length > 0);
 
+  // The team number the source URL carries is the same one the route does, so
+  // the schema names the page its canonical link does.
+  const teamId = /\/team\/(\d+)/.exec(team.sourceUrl)?.[1];
+  const structured = teamId
+    ? sportsTeamJsonLd({
+        name: team.name,
+        path: `/teams/vlr-${teamId}`,
+        country: team.country,
+        description: `${team.name}${team.country ? ` (${team.country})` : ""}: ${team.players.length} players and ${team.staff.length} staff, read from the team's public VLR page.`,
+        sameAs: [team.sourceUrl, ...team.socials.map((link) => link.href)],
+        athletes: team.players.map((entry) => ({
+          handle: entry.handle,
+          fullName: entry.fullName,
+          url: entry.vlrUrl,
+        })),
+        coaches: team.staff.map((entry) => ({
+          handle: entry.handle,
+          fullName: entry.fullName,
+          role: entry.role,
+          url: entry.vlrUrl,
+        })),
+      })
+    : undefined;
+
   return (
     <>
+      {structured && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structured).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <PageHeader
         label="Team"
         title={team.name}

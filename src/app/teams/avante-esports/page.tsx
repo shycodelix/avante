@@ -5,7 +5,9 @@ import { CountryFlag } from "@/components/country-flag";
 import { PageHeader } from "@/components/page-header";
 import { RosterAvatar } from "@/components/roster-avatar";
 import { VALORANT_RESULTS, VALORANT_ROSTER, VALORANT_STAFF, VALORANT_TEAM } from "@/data/valorant";
+import { cn } from "@/lib/cn";
 import { openGraphBase } from "@/lib/site";
+import { sportsTeamJsonLd } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Avante Esports VALORANT — roster, results and ranking",
@@ -30,8 +32,37 @@ export default function ValorantTeamPage() {
   const record = `${team.record.wins}–${team.record.losses}`;
   const wins = VALORANT_RESULTS.filter((result) => result.won).length;
 
+  // Same records as the page itself, so the schema cannot name a player the
+  // roster has dropped or miss one it gained.
+  const structured = sportsTeamJsonLd({
+    name: team.name,
+    path: "/teams/avante-esports",
+    sport: team.division,
+    country: team.country,
+    description: `${team.division} division of Avante Esports (${team.country}, ${team.region}): the six-player roster, the coaching staff and the five most recent VCT 2027 Pacific Kickoff series.`,
+    sameAs: [team.vlrUrl, ...team.socials.map((social) => social.href)],
+    athletes: VALORANT_ROSTER.map((player) => ({
+      handle: player.handle,
+      fullName: player.fullName,
+      url: player.vlrUrl,
+    })),
+    coaches: VALORANT_STAFF.map((member) => ({
+      handle: member.handle,
+      fullName: member.fullName,
+      role: member.role,
+      url: member.vlrUrl,
+    })),
+  });
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        // `<` is escaped so a name can never close the script early.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structured).replace(/</g, "\\u003c"),
+        }}
+      />
       <PageHeader
         label="VALORANT"
         title={team.name}
@@ -71,6 +102,33 @@ export default function ValorantTeamPage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            {/* The record in the header says how the last five went; these say
+                in which order, newest first, as the source lists them. */}
+            <span
+              role="img"
+              aria-label={`Last five series, newest first: ${VALORANT_RESULTS.map(
+                (result) => (result.won ? "win" : "loss"),
+              ).join(", ")}`}
+              className="mr-1 flex items-center gap-1.5"
+            >
+              <span className="text-[10px] text-bone/40" aria-hidden>
+                Form
+              </span>
+              {VALORANT_RESULTS.map((result) => (
+                <span
+                  key={`${result.date}-${result.opponent}`}
+                  aria-hidden
+                  className={cn(
+                    "flex h-5 w-5 items-center justify-center border text-[10px] leading-none",
+                    result.won
+                      ? "border-cobalt/50 bg-cobalt/10 text-bone"
+                      : "border-bone/20 text-bone/50",
+                  )}
+                >
+                  {result.won ? "W" : "L"}
+                </span>
+              ))}
+            </span>
             <a
               href={team.vlrUrl}
               target="_blank"
@@ -96,9 +154,19 @@ export default function ValorantTeamPage() {
             </span>
           </div>
 
-          <div className="mt-6 divide-y divide-bone/10 border-y border-bone/10">
-            {VALORANT_ROSTER.map((player) => (
-              <div key={player.handle} className="flex items-center gap-3 py-2.5">
+          {/* Rows stay compact on a phone and pair up above 1024px, where six
+              players no longer need six full-width lines. */}
+          <div className="mt-6 grid border-y border-bone/10 lg:grid-cols-2 lg:gap-x-10">
+            {VALORANT_ROSTER.map((player, index) => (
+              <div
+                key={player.handle}
+                className={cn(
+                  "flex items-center gap-3 border-bone/10 py-2.5",
+                  index > 0 && "border-t",
+                  // In two columns the second player starts the other column.
+                  index === 1 && "lg:border-t-0",
+                )}
+              >
                 <RosterAvatar name={player.handle} photo={player.photo} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] leading-tight text-bone">
