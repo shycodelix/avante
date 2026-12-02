@@ -306,6 +306,8 @@ export interface Brand {
   location: string;
   region: string;
   founded: number;
+  /** When the org was officially rebooted, shown beside the founding year. */
+  rebooted?: number;
   intro: string;
   whoWeAre: string;
   vision: string;

@@ -13,7 +13,8 @@ export const brand: Brand = {
   tagline: "Built to move forward. For the love of the game.",
   location: "Cebu, Philippines",
   region: "Philippines",
-  founded: 2019,
+  founded: 2020,
+  rebooted: 2026,
   intro:
     "A Cebu-born esports media house. We tell the story, build the competition, connect talent with opportunity and make the game feel bigger.",
   whoWeAre:

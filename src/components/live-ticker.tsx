@@ -134,6 +134,12 @@ export function LiveTicker({ board }: { board: LiveBoard }) {
           !Array.isArray(data.live) ||
           !Array.isArray(data.upcoming)
         ) return;
+
+        // A refresh is often a provider window timing out, which returns no rows
+        // rather than newer ones. Swapping that in hid the whole strip until a
+        // reload, so an empty refresh keeps the board already on screen.
+        if (data.live.length === 0 && data.upcoming.length === 0) return;
+
         setCurrentBoard((current) => ({ ...current, ...data }));
       } catch {
         // Keep the last server-rendered ticker when the refresh route is unavailable.

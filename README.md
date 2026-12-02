@@ -284,6 +284,11 @@ and link back to the source wiki.
 
 ## 4. Run & deploy
 
+The homepage is articles-first: below the header, the live ticker and title
+pills, it opens on the newsroom, then the featured creators, then the compact
+transfers and fixtures strips. The brand story, pillars and values live on
+`/about`, along with the support and enquiry routes.
+
 ```bash
 npm install
 npm run dev        # http://localhost:3000

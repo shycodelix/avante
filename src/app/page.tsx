@@ -5,28 +5,23 @@ import Link from "next/link";
 import { ArticleCard } from "@/components/article-card";
 import { CreatorCard } from "@/components/creator-card";
 import { HubGrid } from "@/components/hub-grid";
-import { MatchSlate } from "@/components/match-card";
-import { ParallaxMedia } from "@/components/parallax-media";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { StatusBadge } from "@/components/status-badge";
 import { openGraphBase } from "@/lib/site";
 import {
   getArticles,
-  getBrand,
   getCapabilities,
   getCosplay,
   getCreators,
   getHubs,
   getLiveMatches,
-  getPillars,
   getStudioProjects,
   getTalent,
   getTeam,
   getTitles,
   getUpcomingEvents,
   getUpcomingMatches,
-  getValues,
 } from "@/lib/content";
 import { formatDateRange, formatKickoff } from "@/lib/format";
 import type { StudioProject } from "@/lib/types";
@@ -96,9 +91,6 @@ export default async function HomePage() {
     talent,
     cosplay,
     titles,
-    brand,
-    pillars,
-    values,
     creators,
   ] = await Promise.all([
     getArticles(),
@@ -111,9 +103,6 @@ export default async function HomePage() {
     getTalent(),
     getCosplay(),
     getTitles(),
-    getBrand(),
-    getPillars(),
-    getValues(),
     getCreators(),
   ]);
 
@@ -133,101 +122,6 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative isolate overflow-hidden border-b border-bone/10">
-        <ParallaxMedia
-          src="/images/avante-brand-background.png"
-          alt=""
-          className="absolute inset-0 -z-10"
-          imageClassName="object-[50%_38%] opacity-75"
-          priority
-          amount={14}
-        />
-        <div
-          className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(10,12,13,0.62)_0%,rgba(10,12,13,0.42)_42%,rgba(10,12,13,0.96)_100%)]"
-          aria-hidden
-        />
-        <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-25" aria-hidden />
-
-        <div className="wrap flex min-h-[calc(100svh-4rem)] flex-col justify-between gap-14 pb-6 pt-8 md:min-h-[calc(100svh-72px)] md:pt-12">
-          <div className="hero-fade flex flex-wrap items-center justify-between gap-3 text-[11px] text-bone/55">
-            <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
-              Cebu-born esports media house
-            </span>
-            <span className="text-bone/35">Cebu · Philippines · est. 2019</span>
-          </div>
-
-          <div>
-            <h1 className="display-hero overflow-hidden">
-              <span className="block overflow-hidden">
-                <span className="hero-line block pb-[0.06em]">AVANTE</span>
-              </span>
-            </h1>
-
-            <div className="mt-7 grid gap-8 md:grid-cols-12 md:items-end">
-              <div className="hero-fade md:col-span-7" style={{ animationDelay: "160ms" }}>
-                <p className="max-w-xl font-display text-[clamp(1.25rem,2.1vw,1.9rem)] leading-[1.06] tracking-[-0.035em] text-bone">
-                  {brand.tagline}
-                </p>
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/news"
-                    className="group inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-ink"
-                  >
-                    Read the newsroom
-                    <span className="transition-transform duration-300 group-hover:translate-x-1">
-                      →
-                    </span>
-                  </Link>
-                  <Link
-                    href="#studio"
-                    className="inline-flex items-center gap-3 border border-bone/25 px-5 py-3 text-[12px] text-bone/80 transition-colors hover:border-bone/60 hover:text-bone"
-                  >
-                    See the studio work
-                  </Link>
-                </div>
-              </div>
-
-              <div
-                className="hero-fade md:col-span-4 md:col-start-9"
-                style={{ animationDelay: "260ms" }}
-              >
-                <p className="text-[13px] leading-relaxed text-bone/60">
-                  {brand.whoWeAre}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero-fade" style={{ animationDelay: "360ms" }}>
-            <div className="mb-3 flex items-center justify-between text-[10px] text-bone/40">
-              <span className="flex items-center gap-2">
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-live"
-                  aria-hidden
-                />
-                {liveMatches.length > 0 ? "On air now" : "Next up"}
-              </span>
-              <Link href="/matches" className="transition-colors hover:text-bone">
-                All matches →
-              </Link>
-            </div>
-            {slateMatches.length > 0 ? (
-              <div className="flex flex-col gap-2 sm:flex-row">
-                {slateMatches.map((match) => (
-                  <MatchSlate key={match.id} match={match} />
-                ))}
-              </div>
-            ) : (
-              <p className="border border-bone/10 px-3 py-4 text-[11px] text-bone/40">
-                No provider fixtures are available right now.
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
-
       {/* Title ticker */}
       <div className="marquee overflow-hidden border-b border-bone/10 bg-ink-2">
         <div className="marquee-track">
@@ -246,60 +140,6 @@ export default async function HomePage() {
           ))}
         </div>
       </div>
-
-      {/* ── What we do ───────────────────────────────────────────────────── */}
-      <section id="what-we-do" className="wrap scroll-mt-24 py-20 md:py-28">
-        <SectionHeading
-          eyebrow="What we do"
-          title="Four pillars, one platform"
-          description={brand.intro}
-        />
-
-        <Reveal stagger={0.06} className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {pillars.map((pillar, index) => (
-            <article key={pillar.id} className="border-t border-bone/15 pt-5">
-              <span className="text-[10px] text-bone/30 tnum">0{index + 1}</span>
-              <h3 className="mt-3 font-display text-[1.35rem] leading-none tracking-[-0.03em] text-bone">
-                {pillar.name}
-              </h3>
-              <p className="mt-2 text-[12px] text-cobalt">{pillar.lead}</p>
-              <p className="mt-3 text-[12px] leading-relaxed text-bone/50">
-                {pillar.summary}
-              </p>
-              <ul className="mt-4 space-y-1 border-t border-bone/10 pt-3 text-[11px] text-bone/35">
-                {pillar.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </Reveal>
-
-        <div className="mt-16 grid gap-10 border-t border-bone/15 pt-10 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <p className="text-[10px] text-bone/35">Vision</p>
-            <p className="mt-3 text-[13px] leading-relaxed text-bone/70">{brand.vision}</p>
-          </div>
-          <div className="md:col-span-4">
-            <p className="text-[10px] text-bone/35">Mission</p>
-            <p className="mt-3 text-[13px] leading-relaxed text-bone/70">{brand.mission}</p>
-          </div>
-          <div className="md:col-span-4">
-            <p className="text-[10px] text-bone/35">Built on</p>
-            <ul className="mt-3 space-y-2">
-              {values.map((value) => (
-                <li key={value.id} className="text-[12px] leading-relaxed text-bone/55">
-                  <span className="text-bone">{value.name}.</span> {value.summary}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <p className="mt-10 max-w-3xl border-l-2 border-cobalt pl-5 font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-[1.15] tracking-[-0.03em] text-bone/85">
-          {brand.belief}
-        </p>
-      </section>
 
       {/* ── Newsroom ─────────────────────────────────────────────────────── */}
       <section className="wrap py-20 md:py-28">

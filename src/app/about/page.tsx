@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { openGraphBase } from "@/lib/site";
-
+import { DISCORD_INVITE, openGraphBase } from "@/lib/site";
 import { CreatorCard } from "@/components/creator-card";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
@@ -58,6 +57,9 @@ export default async function AboutPage() {
         meta={[
           { label: "Based", value: brand.location },
           { label: "Est.", value: String(brand.founded) },
+          ...(brand.rebooted
+            ? [{ label: "Rebooted", value: String(brand.rebooted) }]
+            : []),
           { label: "Pillars", value: String(pillars.length) },
         ]}
       >
@@ -388,6 +390,30 @@ export default async function AboutPage() {
                 </a>
               </article>
             ))}
+          </div>
+
+          <div className="mt-10 border border-bone/15 bg-ink-2 p-5">
+            <h3 className="text-[10px] uppercase tracking-[0.12em] text-bone/35">
+              Support & enquiries
+            </h3>
+            <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-bone/55">
+              For anything about this site or the organisation — help with Google
+              or Apple sign-in, a correction, a partnership — email{" "}
+              <a
+                href={`mailto:${brand.email}`}
+                className="text-bone/80 underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+              >
+                {brand.email}
+              </a>{" "}
+              or open a ticket in the{" "}
+              <a
+                href={DISCORD_INVITE}
+                className="text-bone/80 underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+              >
+                Avante Esports Discord
+              </a>
+              . Both reach the desk directly.
+            </p>
           </div>
 
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-bone/15 pt-6">

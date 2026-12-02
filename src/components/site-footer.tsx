@@ -103,7 +103,10 @@ export async function SiteFooter() {
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-bone/10 py-6 text-[11px] text-bone/35">
           <p>© 2026 Avante Esports. All rights reserved.</p>
-          <p>{brand.location} · est. {brand.founded}</p>
+          <p>
+            {brand.location} · est. {brand.founded}
+            {brand.rebooted ? ` · rebooted ${brand.rebooted}` : ""}
+          </p>
         </div>
       </div>
 
