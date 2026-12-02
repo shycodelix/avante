@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { TeamBadge } from "@/components/team-badge";
 import { titles } from "@/data/catalogue";
+import { VALORANT_TEAM } from "@/data/valorant";
 import { getLiveBoard, getTeams } from "@/lib/content";
 import type { Team, TitleId } from "@/lib/types";
 
@@ -76,6 +77,28 @@ export default async function TeamsPage() {
       />
 
       <div className="wrap py-12 md:py-16">
+        <Link
+          href="/teams/avante-esports"
+          className="group flex flex-wrap items-center justify-between gap-4 border border-cobalt/40 bg-cobalt/[0.06] px-5 py-4 transition-colors hover:border-cobalt"
+        >
+          <span className="min-w-0">
+            <span className="block text-[10px] uppercase tracking-[0.12em] text-cobalt">
+              VALORANT division
+            </span>
+            <span className="mt-1 block font-display text-[1.5rem] leading-none tracking-[-0.03em] text-bone">
+              Avante Esports VALORANT
+            </span>
+            <span className="mt-1.5 block text-[11px] text-bone/55">
+              VCT 2027 Pacific Kickoff · {VALORANT_TEAM.record.wins}–
+              {VALORANT_TEAM.record.losses} · ranked #{VALORANT_TEAM.rank} in{" "}
+              {VALORANT_TEAM.region}
+            </span>
+          </span>
+          <span className="shrink-0 border border-bone/20 px-3 py-1.5 text-[11px] text-bone/80">
+            Roster & results →
+          </span>
+        </Link>
+
         {groups.length === 0 ? (
           <p className="border border-bone/10 px-4 py-6 text-[12px] text-bone/45">
             No teams are available right now. The catalogue and the provider board

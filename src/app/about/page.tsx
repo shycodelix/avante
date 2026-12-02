@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DISCORD_INVITE, openGraphBase } from "@/lib/site";
+import { VALORANT_ROSTER, VALORANT_TEAM } from "@/data/valorant";
 import { CreatorCard } from "@/components/creator-card";
 import { PageHeader } from "@/components/page-header";
 import { Reveal } from "@/components/reveal";
@@ -337,6 +338,71 @@ export default async function AboutPage() {
           {creators.map((creator) => (
             <CreatorCard key={creator.id} creator={creator} />
           ))}
+        </div>
+      </section>
+
+      {/* ── VALORANT division ───────────────────────────────────────────── */}
+      <section className="wrap py-16 md:py-20">
+        <div className="grid gap-8 md:grid-cols-12">
+          <div className="md:col-span-6">
+            <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-bone/45">
+              <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
+              Competitive esports
+            </p>
+            <h2 className="mt-3 font-display text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.02] tracking-[-0.035em] text-bone">
+              Avante Esports VALORANT
+            </h2>
+            <p className="mt-4 max-w-lg text-[13px] leading-relaxed text-bone/70">
+              Our VALORANT division plays the VCT 2027 Pacific Kickoff, ranked
+              #{VALORANT_TEAM.rank} in Asia-Pacific with a {VALORANT_TEAM.rating}{" "}
+              rating and a {VALORANT_TEAM.record.wins}–{VALORANT_TEAM.record.losses}{" "}
+              record. The six-player roster and every recent result are read from the
+              team&apos;s public VLR profile.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-[12px]">
+              <Link
+                href="/teams/avante-esports"
+                className="border border-bone/20 px-3 py-1.5 text-bone/80 transition-colors hover:border-cobalt hover:text-bone"
+              >
+                Roster & results →
+              </Link>
+              <a
+                href={VALORANT_TEAM.vlrUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-bone/65 underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+              >
+                VLR.gg profile
+              </a>
+              <a
+                href={VALORANT_TEAM.driveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-bone/65 underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+              >
+                Brand & portrait assets
+              </a>
+            </div>
+          </div>
+
+          <div className="md:col-span-5 md:col-start-8">
+            <ul className="grid gap-2 border-t border-bone/15">
+              {VALORANT_ROSTER.map((player) => (
+                <li
+                  key={player.handle}
+                  className="flex items-baseline justify-between gap-4 border-b border-bone/10 py-2.5 text-[13px]"
+                >
+                  <span className="flex min-w-0 items-baseline gap-3">
+                    <span className="truncate text-bone">{player.handle}</span>
+                    <span className="truncate text-[11px] text-bone/50">
+                      {player.fullName ?? "Full name not published"}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[10px] text-bone/45">{player.country}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 

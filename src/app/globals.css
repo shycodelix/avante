@@ -58,6 +58,42 @@
   }
 }
 
+/**
+ * Muted text steps.
+ *
+ * Quiet labels are expressed as `text-bone/30`–`text-bone/45`. On the near-black
+ * ground those land between about 2:1 and 3.5:1, under WCAG AA for small text,
+ * which is why dates, bylines and table sub-labels read as smudges. Lifting the
+ * low steps here fixes every one of them once, rather than editing thirty
+ * components and drifting again with the next view.
+ */
+@layer utilities {
+  .text-bone\/20 {
+    color: color-mix(in oklab, var(--color-bone) 52%, transparent);
+  }
+  .text-bone\/25 {
+    color: color-mix(in oklab, var(--color-bone) 57%, transparent);
+  }
+  .text-bone\/30 {
+    color: color-mix(in oklab, var(--color-bone) 62%, transparent);
+  }
+  .text-bone\/35 {
+    color: color-mix(in oklab, var(--color-bone) 68%, transparent);
+  }
+  .text-bone\/40 {
+    color: color-mix(in oklab, var(--color-bone) 73%, transparent);
+  }
+  .text-bone\/45 {
+    color: color-mix(in oklab, var(--color-bone) 78%, transparent);
+  }
+  .text-bone\/50 {
+    color: color-mix(in oklab, var(--color-bone) 83%, transparent);
+  }
+  .text-bone\/55 {
+    color: color-mix(in oklab, var(--color-bone) 87%, transparent);
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
