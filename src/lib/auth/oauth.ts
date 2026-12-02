@@ -17,6 +17,8 @@ import { createHash, randomBytes, sign as signPayload } from "node:crypto";
 
 import type { AuthProvider } from "@/lib/types";
 
+import { requestOrigin } from "@/lib/site";
+
 import { applePrivateKey, authConfig, isProviderConfigured } from "./config";
 
 export class OAuthError extends Error {
@@ -54,36 +56,15 @@ function base64url(input: Buffer | string): string {
 export function originFromHeaders(headers: { get(name: string): string | null }): string {
   const configured = process.env.AUTH_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");
-
-  const forwardedHost = headers.get("x-forwarded-host");
-  if (forwardedHost) {
-    const proto = headers.get("x-forwarded-proto") === "http" ? "http" : "https";
-    return `${proto}://${forwardedHost}`;
-  }
-
-  const host = headers.get("host");
-  if (host) {
-    const proto = process.env.NODE_ENV === "production" ? "https" : "http";
-    return `${proto}://${host}`;
-  }
-
-  return "http://localhost:3000";
+  return requestOrigin(headers);
 }
 
 export function resolveOrigin(request: Request): string {
   return originFromHeaders(request.headers);
 }
 
-function requestOrigin(request: Request): string {
-  try {
-    return new URL(request.url).origin;
-  } catch {
-    return resolveOrigin(request);
-  }
-}
-
 export function redirectOrigin(request: Request): string {
-  return requestOrigin(request);
+  return requestOrigin(request.headers);
 }
 
 /** Only same-site paths are accepted as a post-login destination. */

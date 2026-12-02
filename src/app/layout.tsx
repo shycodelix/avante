@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Suspense } from "react";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 
@@ -9,7 +10,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { TitleFilterBar, TitleFilterBarFallback } from "@/components/title-filter-bar";
 import { getLiveBoard, getSocials } from "@/lib/content";
-import { SITE_URL } from "@/lib/site";
+import { requestOrigin } from "@/lib/site";
 import { organisationJsonLd } from "@/lib/structured-data";
 
 const display = Bricolage_Grotesque({
@@ -24,9 +25,17 @@ const sans = Instrument_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
+export async function generateMetadata(): Promise<Metadata> {
+  const head = await headers();
+
+  return {
+    // Resolved per request, so the card a shared link points at is served by
+    // the host the link was opened on. With the published domain hard-coded,
+    // every unfurl of a preview link fetched its image from a host that does
+    // not resolve yet, which renders as a blank box. Setting
+    // NEXT_PUBLIC_SITE_URL pins it back to one origin.
+    metadataBase: new URL(requestOrigin(head)),
+    title: {
     default: "Avante Esports — Built to move forward",
     template: "%s · Avante Esports",
   },
@@ -57,8 +66,8 @@ export const metadata: Metadata = {
     site: "@avanteesports.gg",
     creator: "@avanteesports.gg",
   },
-};
-
+  };
+}
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {

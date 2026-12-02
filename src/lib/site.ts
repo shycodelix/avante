@@ -22,6 +22,30 @@ export function absoluteUrl(path: string): string {
 }
 
 /**
+ * The origin this deployment is actually reached on.
+ *
+ * `NEXT_PUBLIC_SITE_URL` pins it when set. Otherwise the proxy headers decide,
+ * because absolute URLs built from the published domain point at a host that does
+ * not resolve until the site is live there — a shared preview link then unfurls
+ * into a blank image box, since the unfurler fetches an image that is not there.
+ */
+export function requestOrigin(headers: { get(name: string): string | null }): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+
+  const forwardedHost = headers.get("x-forwarded-host");
+  if (forwardedHost) {
+    const proto = headers.get("x-forwarded-proto") === "http" ? "http" : "https";
+    return `${proto}://${forwardedHost}`;
+  }
+
+  const host = headers.get("host");
+  if (host) return `https://${host}`;
+
+  return SITE_URL;
+}
+
+/**
  * Canonical path for a route, carrying its filter state.
  *
  * Filtered views canonicalise to themselves instead of collapsing into the hub
