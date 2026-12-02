@@ -6,7 +6,7 @@
  */
 
 const DEFAULT_USER_AGENT =
-  "AvanteEsportsSite/1.0 (+https://avanteesports.gg; avanteesports@gmail.com)";
+  "AvanteEsportsSite/1.0 (+https://avanteesports.vercel.app; avanteesports@gmail.com)";
 
 export const esportsConfig = {
   /**

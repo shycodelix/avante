@@ -59,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
     locale: "en_PH",
     title: "Avante Esports — Built to move forward",
     description:
-      "Built to move forward. For the love of the game. News, competition, partnerships and experiences from a Cebu-born esports media house.",
+      "Cebu-born esports media house: a newsroom, a creative studio, a talent agency and an event platform, all under one mark.",
   },
   twitter: {
     card: "summary_large_image",

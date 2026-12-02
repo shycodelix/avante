@@ -298,7 +298,7 @@ npm run typecheck  # tsc --noEmit
 ```
 
 **Vercel:** push to GitHub, import the repo, accept the detected Next.js preset —
-no build settings or rewrites are required. Set `NEXT_PUBLIC_SITE_URL=https://avanteesports.gg`
+no build settings or rewrites are required. Set `NEXT_PUBLIC_SITE_URL=https://avanteesports.vercel.app`
 when the custom domain is attached. PandaScore and approved Liquipedia feeds start
 once their credentials are configured. Fonts are self-hosted through `next/font`.
 

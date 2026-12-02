@@ -7,7 +7,7 @@ export const SITE_NAME = "Avante Esports";
 export const SITE_LOCALE = "en_PH";
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://avanteesports.gg"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://avanteesports.vercel.app"
 ).replace(/\/+$/, "");
 
 /** Official Discord: the second place support and enquiries are answered. */
