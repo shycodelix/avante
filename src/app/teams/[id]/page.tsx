@@ -7,7 +7,144 @@ import { PageHeader } from "@/components/page-header";
 import { TeamBadge } from "@/components/team-badge";
 import { titleById } from "@/data/catalogue";
 import { getLiveBoard, getTeam } from "@/lib/content";
+import { scrapeVlrTeam, type ScrapedTeam } from "@/lib/esports/web-scraper";
 import type { Match, Team } from "@/lib/types";
+
+interface TeamPageProps {
+  params: Promise<{ id: string }>;
+}
+
+/** `/teams/vlr-25782` reads that team's public page instead of the board. */
+const VLR_ID = /^vlr-(\d+)$/;
+
+function initials(handle: string): string {
+  const cleaned = handle.replace(/[^a-zA-Z0-9]/g, "");
+  return (cleaned.slice(0, 2) || "AV").toUpperCase();
+}
+
+function ScrapedTeamPage({ team }: { team: ScrapedTeam }) {
+  const people = [
+    { label: "Players", entries: team.players },
+    { label: "Staff", entries: team.staff },
+  ].filter((group) => group.entries.length > 0);
+
+  return (
+    <>
+      <PageHeader
+        label="Team"
+        title={team.name}
+        description={`Read from the team's public VLR page${team.country ? ` · ${team.country}` : ""}. The roster, staff and links are taken from that page; nothing is entered here by hand.`}
+        meta={[
+          { label: "Players", value: String(team.players.length) },
+          { label: "Staff", value: String(team.staff.length) },
+        ]}
+      />
+
+      <div className="wrap py-12 md:py-16">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-bone/10 pb-6">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden
+              className="flex h-10 w-10 items-center justify-center border border-bone/15 bg-ink-3 font-display text-[13px] font-bold text-bone"
+            >
+              {initials(team.name)}
+            </span>
+            <div>
+              <p className="text-[13px] text-bone">{team.name}</p>
+              <p className="mt-0.5 text-[11px] text-bone/55">
+                {team.country ?? "Country not published"} ·{" "}
+                {team.players.length} players · {team.staff.length} staff
+              </p>
+            </div>
+          </div>
+          <a
+            href={team.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="border border-bone/20 px-3 py-1.5 text-[11px] text-bone/80 transition-colors hover:border-cobalt hover:text-bone"
+          >
+            Source page →
+          </a>
+        </div>
+
+        {team.socials.length > 0 && (
+          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[12px]">
+            {team.socials.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-bone/70 underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        )}
+
+        {people.map((group) => (
+          <section key={group.label} className="mt-12">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className="display-lg">{group.label}</h2>
+              <span className="text-[10px] text-bone/45">
+                {group.entries.length} listed on the source page
+              </span>
+            </div>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {group.entries.map((entry) => (
+                <article
+                  key={entry.vlrUrl}
+                  className="border border-bone/10 bg-ink-2 p-5"
+                >
+                  <span
+                    aria-hidden
+                    className="flex h-10 w-10 items-center justify-center border border-cobalt/40 bg-cobalt/10 font-display text-[12px] font-bold text-bone"
+                  >
+                    {initials(entry.handle)}
+                  </span>
+                  <h3 className="mt-4 font-display text-[1.35rem] leading-none tracking-[-0.03em] text-bone">
+                    {entry.handle}
+                  </h3>
+                  {entry.role && (
+                    <p className="mt-1.5 text-[11px] text-cobalt">{entry.role}</p>
+                  )}
+                  <p className="mt-1.5 text-[11px] text-bone/50">
+                    {entry.fullName ?? "Full name not on the source page"}
+                  </p>
+                  <a
+                    href={entry.vlrUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 inline-flex border-t border-bone/10 pt-3 text-[11px] text-bone/70 transition-colors hover:text-bone"
+                  >
+                    VLR profile →
+                  </a>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <p className="mt-12 border-t border-bone/10 pt-5 text-[11px] leading-relaxed text-bone/45">
+          Fixtures and results stay on the{" "}
+          <a
+            href={team.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+          >
+            source page
+          </a>
+          ; this one reads the roster, staff and links only. A page whose markup
+          changes yields nothing rather than a half-parsed team.
+        </p>
+      </div>
+    </>
+  );
+}
+
 
 interface TeamPageProps {
   params: Promise<{ id: string }>;
@@ -63,6 +200,23 @@ async function resolveTeam(
 
 export async function generateMetadata({ params }: TeamPageProps): Promise<Metadata> {
   const { id } = await params;
+
+  const vlr = VLR_ID.exec(id);
+  if (vlr) {
+    const scraped = await scrapeVlrTeam(Number(vlr[1]));
+    if (!scraped) {
+      return { title: "Team not found", robots: { index: false, follow: true } };
+    }
+
+    const description = `${scraped.name}${scraped.country ? ` — ${scraped.country}` : ""}: ${scraped.players.length} players and ${scraped.staff.length} staff, read from the team's public VLR page.`;
+    return {
+      title: `${scraped.name} roster and profile`,
+      description,
+      alternates: { canonical: `/teams/${id}` },
+      openGraph: { title: `${scraped.name} · Avante Esports`, description },
+    };
+  }
+
   const resolved = await resolveTeam(id);
   if (!resolved) {
     return { title: "Team not found", robots: { index: false, follow: true } };
@@ -82,6 +236,14 @@ export async function generateMetadata({ params }: TeamPageProps): Promise<Metad
 
 export default async function TeamPage({ params }: TeamPageProps) {
   const { id } = await params;
+
+  const vlr = VLR_ID.exec(id);
+  if (vlr) {
+    const scraped = await scrapeVlrTeam(Number(vlr[1]));
+    if (!scraped) notFound();
+    return <ScrapedTeamPage team={scraped} />;
+  }
+
   const resolved = await resolveTeam(id);
   if (!resolved) notFound();
 
