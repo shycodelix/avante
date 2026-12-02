@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageHeader } from "@/components/page-header";
+import { RosterAvatar } from "@/components/roster-avatar";
 import { VALORANT_RESULTS, VALORANT_ROSTER, VALORANT_STAFF, VALORANT_TEAM } from "@/data/valorant";
 import { openGraphBase } from "@/lib/site";
 
@@ -101,12 +102,7 @@ export default function ValorantTeamPage() {
                 className="border border-bone/10 bg-ink-2 p-5"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span
-                    aria-hidden
-                    className="flex h-11 w-11 shrink-0 items-center justify-center border border-cobalt/40 bg-cobalt/10 font-display text-[13px] font-bold text-bone"
-                  >
-                    {initials(player.handle)}
-                  </span>
+                  <RosterAvatar name={player.handle} photo={player.photo} />
                   <span className="text-[10px] uppercase tracking-[0.1em] text-bone/45">
                     {player.country}
                   </span>
@@ -130,10 +126,10 @@ export default function ValorantTeamPage() {
           </div>
 
           <p className="mt-6 max-w-2xl text-[11px] leading-relaxed text-bone/45">
-            Portraits come from the official Drive folder; until those files are
-            copied in, a player shows a monogram. Roles and the coaching staff are
-            not published on the public profile, so they are left out rather than
-            filled in.
+            Portraits are read from <code className="text-bone/65">public/images/avante/</code>{" "}
+            by handle; a file that is not there yet shows a monogram. Roles are not
+            published for players on the public profile, so they are left out rather
+            than filled in.
           </p>
         </section>
 
@@ -157,11 +153,9 @@ export default function ValorantTeamPage() {
                 className="border border-bone/10 bg-ink-2 p-5"
               >
                 <div className="flex items-start justify-between gap-3">
+                  <RosterAvatar name={member.handle} photo={member.photo} size="lg" />
                   <span className="text-[10px] uppercase tracking-[0.1em] text-cobalt">
                     Staff
-                  </span>
-                  <span className="text-[10px] tracking-[0.1em] text-bone/45">
-                    {member.country}
                   </span>
                 </div>
                 <h3 className="mt-4 font-display text-[1.4rem] leading-none tracking-[-0.03em] text-bone">
@@ -186,10 +180,9 @@ export default function ValorantTeamPage() {
           </div>
 
           <p className="mt-5 max-w-2xl text-[11px] leading-relaxed text-bone/45">
-            The coaching and management line comes from the official Drive folder
-            and the public VLR profiles. Player and staff portraits are filed in
-            the two folders linked above; until those files are copied into the
-            site, each person shows a monogram.
+            The coaching line comes from the public VLR profiles. Player and staff
+            portraits are read from <code className="text-bone/65">public/images/avante/</code>{" "}
+            by handle, with a monogram until a file is added.
           </p>
         </section>
 

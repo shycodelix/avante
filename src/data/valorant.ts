@@ -2,12 +2,9 @@
  * Avante Esports' VALORANT division.
  *
  * Read from the team's VLR.gg profile (team 25782) on 2 Dec 2026, which is the
- * public source for the roster, the results and the links below. The official mark
- * and the portrait folders come from the shared Drive folder. Individual portrait
- * files live inside those folders and cannot be listed without the folder's
- * permission, so until they are copied into `public/images/avante/` a person shows
- * a monogram. Roles are only published for the staff line; the player roles are
- * left out rather than guessed.
+ * public source for the roster, the results and the links below. The portraits are
+ * filed by the desk in `public/images/avante/`; a missing file falls back to a
+ * monogram on the page rather than a broken image.
  */
 
 export const VALORANT_TEAM = {
@@ -42,7 +39,7 @@ export interface ValorantPlayer {
   role?: string;
   country: string;
   vlrUrl: string;
-  /** File name inside `playerPhotosUrl`, once the Drive copy is made local. */
+  /** File name under `public/images/avante/`, as provided by the desk. */
   photo?: string;
 }
 
@@ -52,19 +49,27 @@ export const VALORANT_ROSTER: ValorantPlayer[] = [
     fullName: "Raymart Juanitez",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/55905/mowtiii",
+    photo: "mowtiii.jpg",
   },
-  { handle: "moon", country: "PH", vlrUrl: "https://www.vlr.gg/player/61703/moon" },
+  {
+    handle: "moon",
+    country: "PH",
+    vlrUrl: "https://www.vlr.gg/player/61703/moon",
+    photo: "moon.jpg",
+  },
   {
     handle: "Xty",
     fullName: "Ryan Louie Juanitez",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/11541/xty",
+    photo: "xty.jpg",
   },
   {
     handle: "Vill",
     fullName: "Timothy Villacorta",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/35039/vill",
+    photo: "vill.jpg",
   },
   {
     handle: "Rodz",
@@ -72,11 +77,13 @@ export const VALORANT_ROSTER: ValorantPlayer[] = [
     aliases: ["Aysii"],
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/55922/aysii",
+    photo: "aysii.jpg",
   },
   {
     handle: "Astrizeth",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/63826/astrizeth",
+    photo: "astrizeth.jpg",
   },
 ];
 
@@ -86,7 +93,7 @@ export interface ValorantStaffMember {
   role: string;
   country: string;
   vlrUrl?: string;
-  /** File name inside `staffPhotosUrl`, once the Drive copy is made local. */
+  /** File name under `public/images/avante/`. */
   photo?: string;
 }
 
@@ -97,6 +104,7 @@ export const VALORANT_STAFF: ValorantStaffMember[] = [
     role: "Head coach",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/35096/kana",
+    photo: "kana.jpg",
   },
   {
     handle: "shycodelix",
@@ -104,6 +112,7 @@ export const VALORANT_STAFF: ValorantStaffMember[] = [
     role: "Manager",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/35519/shycodelix",
+    photo: "shycodelix.jpg",
   },
   {
     handle: "gelii",
@@ -111,6 +120,7 @@ export const VALORANT_STAFF: ValorantStaffMember[] = [
     role: "Manager",
     country: "PH",
     vlrUrl: "https://www.vlr.gg/player/36829/gelii",
+    photo: "gelii.jpg",
   },
 ];
 
