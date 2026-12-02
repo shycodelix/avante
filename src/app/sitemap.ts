@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { getAuthors } from "@/lib/authors";
 import { getArticles, getTeams } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
@@ -11,6 +12,8 @@ const HUBS: { path: string; priority: number }[] = [
   { path: "/transfers", priority: 0.8 },
   { path: "/stats", priority: 0.8 },
   { path: "/about", priority: 0.8 },
+  { path: "/teams", priority: 0.7 },
+  { path: "/authors", priority: 0.6 },
   { path: "/leagues", priority: 0.8 },
   { path: "/cosplay", priority: 0.7 },
   { path: "/events", priority: 0.7 },
@@ -24,7 +27,7 @@ const HUBS: { path: string; priority: number }[] = [
  * `robots.ts` as well.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const articles = await getArticles();
+  const [articles, authors] = await Promise.all([getArticles(), getAuthors()]);
   const now = new Date();
 
   return [
@@ -44,6 +47,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE_URL}/teams/${team.id}`,
       lastModified: now,
       changeFrequency: "daily" as const,
+      priority: 0.5,
+    })),
+    ...authors.map((author) => ({
+      url: `${SITE_URL}/authors/${author.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
       priority: 0.5,
     })),
   ];

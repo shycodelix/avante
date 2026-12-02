@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ArticleCard } from "@/components/article-card";
+import { CreatorCard } from "@/components/creator-card";
 import { HubGrid } from "@/components/hub-grid";
 import { MatchSlate } from "@/components/match-card";
 import { ParallaxMedia } from "@/components/parallax-media";
@@ -15,6 +16,7 @@ import {
   getBrand,
   getCapabilities,
   getCosplay,
+  getCreators,
   getHubs,
   getLiveMatches,
   getPillars,
@@ -97,6 +99,7 @@ export default async function HomePage() {
     brand,
     pillars,
     values,
+    creators,
   ] = await Promise.all([
     getArticles(),
     getLiveMatches(),
@@ -111,6 +114,7 @@ export default async function HomePage() {
     getBrand(),
     getPillars(),
     getValues(),
+    getCreators(),
   ]);
 
   const lead = articles.find((article) => article.featured) ?? articles[0];
@@ -122,6 +126,10 @@ export default async function HomePage() {
 
   const cosplayFeature = cosplay[0];
   const cosplaySupports = cosplay.slice(1, 3);
+
+  // The full featured roster, founder included: the homepage spotlights the
+  // people making the content, and the org chart itself lives on `/about`.
+  const featuredCreators = creators.slice(0, 5);
 
   return (
     <>
@@ -314,6 +322,24 @@ export default async function HomePage() {
           ))}
         </Reveal>
       </section>
+
+      {/* ── Featured creators ────────────────────────────────────────────── */}
+      {featuredCreators.length > 0 && (
+        <section className="wrap pb-20 md:pb-28">
+          <SectionHeading
+            eyebrow="Featured creators"
+            title="The people who make the scene"
+            description="Creators on the Avante roster — the channels, the focus and the work they publish between events."
+            action={{ href: "/about", label: "The full roster" }}
+          />
+
+          <Reveal stagger={0.05} className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredCreators.map((creator) => (
+              <CreatorCard key={creator.handle} creator={creator} />
+            ))}
+          </Reveal>
+        </section>
+      )}
 
       {/* ── Studio ───────────────────────────────────────────────────────── */}
       <section

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Pubmat } from "@/components/pubmat";
 import { StatusBadge } from "@/components/status-badge";
+import { authorSlug } from "@/lib/authors";
 import { cn } from "@/lib/cn";
 import { getArticleBadge } from "@/lib/content";
 import { formatDate, formatDuration } from "@/lib/format";
@@ -19,8 +20,13 @@ export const CATEGORY_LABEL: Record<ArticleCategory, string> = {
 function Meta({ article, className }: { article: Article; className?: string }) {
   return (
     <p className={cn("text-[11px] text-bone/40", className)}>
-      {article.author.name} · {formatDate(article.publishedAt)} ·{" "}
-      {formatDuration(article.readMinutes)}
+      <Link
+        href={`/authors/${authorSlug(article.author.name)}`}
+        className="text-bone/55 underline-offset-4 transition-colors hover:text-bone hover:underline"
+      >
+        {article.author.name}
+      </Link>{" "}
+      · {formatDate(article.publishedAt)} · {formatDuration(article.readMinutes)}
     </p>
   );
 }

@@ -1,89 +1,10 @@
-import { ImageResponse } from "next/og";
+import { OG_ALT, OG_SIZE, brandImage } from "@/lib/og";
 
-export const alt = "Avante Esports — organisation and creative studio";
-export const size = { width: 1200, height: 630 };
+export const alt = OG_ALT;
+export const size = OG_SIZE;
 export const contentType = "image/png";
 
+/** Shared link previews render the Avante mark and wordmark, never a blank box. */
 export default function OpengraphImage() {
-  return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          background: "#0a0c0d",
-          color: "#f1ede3",
-          padding: "68px 76px",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            fontSize: 24,
-            letterSpacing: 1,
-            textTransform: "uppercase",
-            color: "#8b8f92",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ display: "flex", width: 18, height: 18, background: "#cbb776" }} />
-            <div style={{ display: "flex" }}>Esports media house · creative studio</div>
-          </div>
-          <div style={{ display: "flex" }}>Cebu · Philippines</div>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 176,
-              lineHeight: 1,
-              letterSpacing: -4,
-              fontWeight: 700,
-            }}
-          >
-            AVANTE
-          </div>
-          <div
-            style={{
-              display: "flex",
-              marginTop: 30,
-              fontSize: 34,
-              lineHeight: 1.35,
-              color: "#f1ede3",
-              opacity: 0.74,
-              maxWidth: 1040,
-            }}
-          >
-            Built to move forward. For the love of the game.
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            borderTop: "1px solid #2a2f31",
-            paddingTop: 26,
-            fontSize: 22,
-            color: "#8b8f92",
-          }}
-        >
-          <div style={{ display: "flex" }}>
-            Media · Esports · Partnerships · Experiences
-          </div>
-          <div style={{ display: "flex", color: "#cbb776", letterSpacing: 1 }}>
-            @avanteesports.gg
-          </div>
-        </div>
-      </div>
-    ),
-    size,
-  );
+  return brandImage();
 }

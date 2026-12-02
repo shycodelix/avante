@@ -10,6 +10,11 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://avanteesports.gg"
 ).replace(/\/+$/, "");
 
+/** Official Discord: the second place support and enquiries are answered. */
+export const DISCORD_INVITE = "https://discord.gg/YjEVdVfAjc";
+
+export const SUPPORT_EMAIL = "avanteesports@gmail.com";
+
 /** Absolute form of a site-relative path, for structured data. */
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path;
@@ -28,14 +33,36 @@ export function absoluteUrl(path: string): string {
  * Open Graph fields that live on the root layout.
  *
  * Next replaces the inherited `openGraph` object as soon as a page sets any
- * field on it, so a page adding `url` silently loses `siteName`, `locale` and
- * `type`. Every page builds its tags from this base to keep those fields.
+ * field on it, and a page that sets no `images` loses the file-based card —
+ * which is how a shared link ended up unfurling into a blank box. Every page
+ * builds its tags from this base, so the card and its absolute URL survive.
  */
 export function openGraphBase(
   url: string,
   type: "website" | "article" = "website",
-): { siteName: string; locale: string; type: "website" | "article"; url: string } {
-  return { siteName: SITE_NAME, locale: SITE_LOCALE, type, url };
+): {
+  siteName: string;
+  locale: string;
+  type: "website" | "article";
+  url: string;
+  images: { url: string; width: number; height: number; alt: string }[];
+} {
+  return {
+    siteName: SITE_NAME,
+    locale: SITE_LOCALE,
+    type,
+    url,
+    images: [
+      {
+        // Resolved against `metadataBase`, so the shared link carries an
+        // absolute HTTPS URL on the published domain.
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} — logo and wordmark`,
+      },
+    ],
+  };
 }
 
 /** Filter values are free text in the URL, so keep only ones the page knows. */

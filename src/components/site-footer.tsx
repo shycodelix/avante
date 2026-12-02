@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { SocialLinks } from "@/components/social-links";
 import { getBrand, getHubs, getSocials } from "@/lib/content";
+import { DISCORD_INVITE } from "@/lib/site";
 
 const STUDIO_LINKS = [
   { href: "/#what-we-do", label: "What we do" },
@@ -49,6 +50,12 @@ export async function SiteFooter() {
             <p className="mt-2 text-[11px] text-bone/35">
               Partnerships, press, support and any concern about this site.
             </p>
+            <a
+              href={DISCORD_INVITE}
+              className="mt-3 inline-flex text-[12px] text-bone/55 underline decoration-bone/20 underline-offset-4 transition-colors hover:text-bone"
+            >
+              Support tickets in the Avante Discord
+            </a>
           </div>
 
           <div className="md:col-span-3 md:col-start-7">

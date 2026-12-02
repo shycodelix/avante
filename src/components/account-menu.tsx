@@ -10,6 +10,7 @@ import { titles, teamById } from "@/data/catalogue";
 import { providerName } from "@/lib/account";
 import { cn } from "@/lib/cn";
 import { getLenis } from "@/lib/lenis-store";
+import { DISCORD_INVITE } from "@/lib/site";
 import type { AuthMethods, SessionUser, Team, TitleId } from "@/lib/types";
 
 interface SessionPayload {
@@ -355,8 +356,22 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
                       )}
 
                       <p className="mt-4 text-[10px] leading-relaxed text-bone/30">
-                        Reading never requires an account. Your email is used for sign-in and
-                        nothing else.
+                        Reading never requires an account. Your email is used for sign-in
+                        and nothing else. Trouble signing in? Email{" "}
+                        <a
+                          href="mailto:avanteesports@gmail.com"
+                          className="text-bone/50 underline decoration-bone/20 underline-offset-4"
+                        >
+                          avanteesports@gmail.com
+                        </a>{" "}
+                        or open a ticket in the{" "}
+                        <a
+                          href={DISCORD_INVITE}
+                          className="text-bone/50 underline decoration-bone/20 underline-offset-4"
+                        >
+                          Avante Discord
+                        </a>
+                        .
                       </p>
                     </div>
                   )}

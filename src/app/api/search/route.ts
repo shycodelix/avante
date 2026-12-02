@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { getAuthors } from "@/lib/authors";
 import {
   getArticles,
   getHubNav,
@@ -22,10 +23,11 @@ export const dynamic = "force-dynamic";
 const LIMITS = { stories: 120, tournaments: 40 } as const;
 
 export async function GET() {
-  const [articles, tournaments, board] = await Promise.all([
+  const [articles, tournaments, board, authors] = await Promise.all([
     getArticles(),
     getTournamentList({ limit: LIMITS.tournaments }),
     getLiveBoard(),
+    getAuthors(),
   ]);
   const titles = getTitles();
   const shortById = new Map(titles.map((title) => [title.id, title.short]));
@@ -99,6 +101,29 @@ export async function GET() {
         badge: shortById.get(team.titleId),
         logoUrl: team.logoUrl,
       })),
+    {
+      id: "page:/authors",
+      group: "Pages",
+      label: "Authors",
+      hint: "Every byline on the desk",
+      href: "/authors",
+    },
+    {
+      id: "page:/teams",
+      group: "Pages",
+      label: "Teams",
+      hint: "Every roster on the board",
+      href: "/teams",
+    },
+    ...authors.map((author) => ({
+      id: `author:${author.slug}`,
+      group: "Authors" as const,
+      label: author.name,
+      hint: `${author.articles.length} ${
+        author.articles.length === 1 ? "story" : "stories"
+      }`,
+      href: `/authors/${author.slug}`,
+    })),
     ...articles.slice(0, LIMITS.stories).map((article) => ({
       id: `story:${article.slug}`,
       group: "Stories" as const,

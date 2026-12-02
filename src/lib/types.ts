@@ -332,7 +332,7 @@ export interface HubDefinition {
  */
 export interface SearchItem {
   id: string;
-  group: "Pages" | "Teams" | "Stories" | "Tournaments" | "Titles";
+  group: "Pages" | "Teams" | "Stories" | "Tournaments" | "Titles" | "Authors";
   label: string;
   hint?: string;
   href: string;

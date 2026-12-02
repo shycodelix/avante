@@ -1,0 +1,133 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { PageHeader } from "@/components/page-header";
+import { TeamBadge } from "@/components/team-badge";
+import { titles } from "@/data/catalogue";
+import { getLiveBoard, getTeams } from "@/lib/content";
+import type { Team, TitleId } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Teams — every roster on the board",
+  description:
+    "Every team this site can see: the curated catalogue plus the ones connected providers return fixtures for.",
+  alternates: { canonical: "/teams" },
+};
+
+/**
+ * The team directory.
+ *
+ * Provider teams are listed first inside each game because those are the ones with
+ * fixtures; the curated catalogue follows for the orgs it describes. Nothing here
+ * invents a roster: a team appears only if it is in the catalogue or on a board.
+ */
+export default async function TeamsPage() {
+  const board = await getLiveBoard();
+  const records = new Map(
+    board.teamRecords.map((record) => [`${record.titleId}:${record.teamId}`, record]),
+  );
+
+  const byTitle = new Map<TitleId, Map<string, Team>>();
+  const collect = (team: Team) => {
+    const group = byTitle.get(team.titleId) ?? new Map<string, Team>();
+    if (!group.has(team.id)) group.set(team.id, team);
+    byTitle.set(team.titleId, group);
+  };
+
+  for (const match of [...board.live, ...board.upcoming, ...board.results]) {
+    for (const side of [match.home, match.away]) {
+      if (!side.name) continue;
+      collect({
+        id: side.teamId,
+        name: side.name,
+        short: side.short ?? side.name.slice(0, 3).toUpperCase(),
+        titleId: match.titleId,
+        region: "Global",
+        accent: "#9c978b",
+        logoUrl: side.logoUrl,
+      });
+    }
+  }
+  for (const team of getTeams()) collect(team);
+
+  const groups = titles
+    .map((title) => ({ title, teams: [...(byTitle.get(title.id)?.values() ?? [])] }))
+    .filter((group) => group.teams.length > 0);
+  const total = groups.reduce((sum, group) => sum + group.teams.length, 0);
+
+  return (
+    <>
+      <PageHeader
+        label="Teams"
+        title={
+          <>
+            Every roster
+            <br />
+            on the board.
+          </>
+        }
+        description="Teams from the curated catalogue and from the providers that return fixtures. A page lists the side's record and its matches; nothing on it is entered by hand."
+        meta={[
+          { label: "Teams", value: String(total) },
+          { label: "Titles", value: String(groups.length) },
+        ]}
+      />
+
+      <div className="wrap py-12 md:py-16">
+        {groups.length === 0 ? (
+          <p className="border border-bone/10 px-4 py-6 text-[12px] text-bone/45">
+            No teams are available right now. The catalogue and the provider board
+            are both empty, and nothing is substituted for them.
+          </p>
+        ) : (
+          groups.map(({ title, teams }) => (
+            <section key={title.id} className="mt-12 first:mt-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-bone/10 pb-3">
+                <h2 className="font-display text-[1.6rem] leading-none tracking-[-0.03em] text-bone">
+                  {title.name}
+                </h2>
+                <span className="text-[10px] text-bone/35">
+                  {title.genre} · {teams.length}{" "}
+                  {teams.length === 1 ? "team" : "teams"}
+                </span>
+              </div>
+
+              <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+                {teams.map((team) => {
+                  const record = records.get(`${team.titleId}:${team.id}`);
+                  return (
+                    <li key={team.id} className="border-b border-bone/10">
+                      <Link
+                        href={`/teams/${team.id}`}
+                        className="group flex items-center justify-between gap-4 py-3 transition-colors hover:text-bone"
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <TeamBadge team={team} size="sm" />
+                          <span className="min-w-0">
+                            <span className="block truncate text-[13px] text-bone/85 transition-colors group-hover:text-bone">
+                              {team.name}
+                            </span>
+                            <span className="block text-[10px] text-bone/35">
+                              {record
+                                ? `${record.played} played · ${record.wins}–${record.losses}`
+                                : team.region}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-[10px] text-bone/25 transition-transform group-hover:translate-x-0.5">
+                          →
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))
+        )}
+      </div>
+    </>
+  );
+}

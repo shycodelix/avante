@@ -12,11 +12,12 @@ import type { SearchItem } from "@/lib/types";
 /** A query narrows to the best matches; the unfiltered list shows each group. */
 const MAX_RESULTS = 24;
 const MAX_PER_GROUP: Record<SearchItem["group"], number> = {
-  Pages: 14,
+  Pages: 16,
   Teams: 6,
   Stories: 6,
   Tournaments: 6,
   Titles: 6,
+  Authors: 6,
 };
 
 /**

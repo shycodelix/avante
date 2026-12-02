@@ -1,0 +1,116 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { ImageResponse } from "next/og";
+
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+/**
+ * The 1200×630 card every shared link unfurls to.
+ *
+ * It carries the real mark, not only the word AVANTE: the SVG is read from
+ * `public/brand` once per process and inlined as a data URI, because satori
+ * cannot load a relative file and a request for the unpublished domain would
+ * leave the card without its logo. A link that renders a blank box is worse
+ * than one that renders nothing, so the text stays legible without the image.
+ */
+
+export const OG_SIZE = { width: 1200, height: 630 } as const;
+
+export const OG_ALT = "Avante Esports — logo and wordmark";
+
+function markDataUri(): string | undefined {
+  try {
+    const file = path.join(process.cwd(), "public", "brand", "avante-mark.svg");
+    const svg = readFileSync(file, "utf8");
+    return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+  } catch {
+    // A missing file leaves the wordmark alone rather than failing the route.
+    return undefined;
+  }
+}
+
+export function brandImage(): ImageResponse {
+  const mark = markDataUri();
+
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          background: "#0a0c0d",
+          color: "#f1ede3",
+          padding: "64px 72px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            fontSize: 22,
+            letterSpacing: 2,
+            textTransform: "uppercase",
+            color: "#8b8f92",
+          }}
+        >
+          <div style={{ display: "flex" }}>Esports media house · Cebu</div>
+          <div style={{ display: "flex" }}>{SITE_URL.replace(/^https?:\/\//, "")}</div>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
+          {mark && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={mark} alt="" width={168} height={168} style={{ objectFit: "contain" }} />
+          )}
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div
+              style={{
+                display: "flex",
+                fontSize: 118,
+                lineHeight: 1,
+                letterSpacing: -2,
+                fontWeight: 700,
+              }}
+            >
+              AVANTE
+            </div>
+            <div
+              style={{
+                display: "flex",
+                marginTop: 6,
+                fontSize: 40,
+                letterSpacing: 14,
+                color: "#cbb776",
+              }}
+            >
+              ESPORTS
+            </div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "space-between",
+            borderTop: "1px solid #2a2f31",
+            paddingTop: 24,
+            fontSize: 26,
+            color: "#cbc6ba",
+          }}
+        >
+          <div style={{ display: "flex" }}>Built to move forward.</div>
+          <div style={{ display: "flex", color: "#8b8f92", fontSize: 22 }}>
+            {SITE_NAME}
+          </div>
+        </div>
+      </div>
+    ),
+    OG_SIZE,
+  );
+}
