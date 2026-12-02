@@ -1,13 +1,12 @@
 /**
- * Optional durable store for reader profiles.
+ * Optional shared key/value store, over Redis's REST API.
  *
- * A Kafka-free, connection-free choice on purpose: Redis over its REST API is
- * two `fetch` calls, so the project stays at zero runtime dependencies. Both
- * variable spellings work — Upstash's own and the ones Vercel's integration
- * writes.
+ * A Kafka-free, connection-free choice on purpose: two `fetch` calls, so the
+ * project stays at zero runtime dependencies. Both variable spellings work —
+ * Upstash's own and the ones Vercel's integration writes.
  *
  * Every call returns `undefined` on failure rather than throwing: a store outage
- * must degrade to "could not save", never to a 500 on sign-in.
+ * must degrade to "could not save", never to a 500 on sign-in or a page render.
  */
 
 const TIMEOUT_MS = 3_000;
@@ -59,8 +58,13 @@ export async function kvGet(key: string): Promise<string | null | undefined> {
   return result(await call(`/get/${encodeURIComponent(key)}`, { method: "GET" }));
 }
 
-export async function kvSet(key: string, value: string): Promise<boolean> {
-  const payload = await call(`/set/${encodeURIComponent(key)}`, {
+export async function kvSet(
+  key: string,
+  value: string,
+  exSeconds?: number,
+): Promise<boolean> {
+  const expiry = exSeconds && exSeconds > 0 ? `?EX=${Math.ceil(exSeconds)}` : "";
+  const payload = await call(`/set/${encodeURIComponent(key)}${expiry}`, {
     method: "POST",
     headers: { "Content-Type": "text/plain" },
     body: value,

@@ -20,7 +20,7 @@ import path from "node:path";
 
 import type { SessionUser, UserProfile } from "@/lib/types";
 
-import { kvEnabled, kvGet, kvSet } from "./kv";
+import { kvEnabled, kvGet, kvSet } from "@/lib/kv";
 
 const STORE_DIR = process.env.AUTH_STORE_PATH?.trim() || path.join(process.cwd(), ".data");
 const STORE_FILE = path.join(STORE_DIR, "users.json");

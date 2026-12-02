@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth/config";
 import { originFromHeaders } from "@/lib/auth/oauth";
 import { accountStoreHealth } from "@/lib/auth/store";
+import { cacheShared } from "@/lib/esports/cache";
 import { getProviderHealth } from "@/lib/content";
 import { esportsConfig } from "@/lib/esports/config";
 import { cn } from "@/lib/cn";
@@ -197,6 +198,21 @@ export default async function StatusPage() {
               state={<State ok={Boolean(esportsConfig.vlr.baseUrl)} />}
               detail="Optional VALORANT feed, only from a mirror you are authorised to use."
               meta={healthMeta(byId.get("vlr"))}
+            />
+            <Row
+              name="Board cache"
+              env="UPSTASH_REDIS_REST_URL / _TOKEN"
+              state={
+                <State
+                  ok={cacheShared()}
+                  label={cacheShared() ? "Shared" : "Per instance"}
+                />
+              }
+              detail={
+                cacheShared()
+                  ? "Provider payloads, the board and its counts are cached in the same Redis store as profiles, so every instance serves the same numbers."
+                  : "Cached per server instance, so two instances can serve different counts for the same collection. Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN to share them."
+              }
             />
             <Row
               name="Master switch"

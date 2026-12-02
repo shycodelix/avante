@@ -1,20 +1,25 @@
 /**
- * In-memory TTL cache with stale-while-revalidate.
+ * TTL cache with stale-while-revalidate, shared between instances when a Redis
+ * REST store is configured.
  *
- * Deliberately tiny and dependency-free. Two properties matter here:
+ * Three properties matter here:
  *
- * 1. **Stale reads never block a render.** Once a value has been produced it is
- *    served until `ttlMs + staleMs`, and a refresh runs behind the response.
- *    On a free API tier that is the difference between a fast page and a 429.
+ * 1. **Stale reads never block a render.** Once a value exists it is served
+ *    until `ttlMs + staleMs`, and the refresh runs behind the response. On a
+ *    free API tier that is the difference between a fast page and a 429.
  * 2. **Concurrent readers share one request.** `inFlight` keys on the cache key,
- *    so ten simultaneous page requests still make one upstream call.
- *
- * Scope: this lives on a server instance. On Vercel that is per lambda and
- * per-cold-start, which is fine — a cold start is one request, and the quota
- * maths assumes a handful of warm instances, not one shared store. If a shared
- * cache is ever needed, swap `store` for Upstash/Redis behind this same API;
- * nothing else changes.
+ *    so ten simultaneous page renders still make one upstream call.
+ * 3. **Instances agree.** Without the shared layer every instance keeps its own
+ *    copy, and two instances serve different counts for the same collection:
+ *    `/tournaments` reported 42 circuits while `/api/health` reported 0, because
+ *    the health instance's provider windows had timed out. The Redis copy is what
+ *    makes them agree. A failed round trip falls back to the local copy, never
+ *    to an error.
  */
+
+import { kvEnabled, kvGet, kvSet } from "@/lib/kv";
+
+import { esportsConfig } from "./config";
 
 interface CacheEntry<T> {
   value: T;
@@ -22,11 +27,24 @@ interface CacheEntry<T> {
   staleUntil: number;
 }
 
-const store = new Map<string, CacheEntry<unknown>>();
+interface LocalEntry<T> extends CacheEntry<T> {
+  /** When to consult the shared store again, so reads mostly stay in-process. */
+  recheckAt: number;
+}
+
+const store = new Map<string, LocalEntry<unknown>>();
 const inFlight = new Map<string, Promise<unknown>>();
 
 /** Keeps a long-lived instance from accumulating dead keys indefinitely. */
 const MAX_ENTRIES = 64;
+
+/** How long a local copy is trusted without a shared read. */
+const RECHECK_MS = 30_000;
+
+const SHARED_PREFIX = "esports:";
+
+/** A board document is a few hundred KB at most; anything bigger is not kept. */
+const MAX_SHARED_BYTES = 512_000;
 
 function prune(now: number): void {
   if (store.size < MAX_ENTRIES) return;
@@ -41,25 +59,88 @@ function prune(now: number): void {
   }
 }
 
+/**
+ * Whether the shared layer may be used.
+ *
+ * Never during `next build`: prerendering runs with no provider credentials and
+ * an empty board, so a build-time write would publish that empty board to every
+ * instance for a whole TTL window, and a build-time read would make every page
+ * dynamic.
+ */
+function sharedActive(): boolean {
+  return esportsConfig.live && kvEnabled();
+}
+
+async function readShared<T>(key: string): Promise<CacheEntry<T> | undefined> {
+  if (!sharedActive()) return undefined;
+
+  const raw = await kvGet(SHARED_PREFIX + key);
+  if (!raw) return undefined;
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<CacheEntry<T>>;
+    if (typeof parsed.freshUntil !== "number") return undefined;
+    if (typeof parsed.staleUntil !== "number") return undefined;
+    if (Date.now() >= parsed.staleUntil) return undefined;
+    return {
+      value: parsed.value as T,
+      freshUntil: parsed.freshUntil,
+      staleUntil: parsed.staleUntil,
+    };
+  } catch {
+    // A malformed document is treated as absent: the next refresh rewrites it.
+    return undefined;
+  }
+}
+
+function remember<T>(key: string, entry: CacheEntry<T>): void {
+  const now = Date.now();
+  prune(now);
+  store.set(key, { ...entry, recheckAt: now + RECHECK_MS });
+}
+
+function writeShared<T>(key: string, entry: CacheEntry<T>): void {
+  if (!sharedActive()) return;
+
+  const body = JSON.stringify(entry);
+  if (body.length > MAX_SHARED_BYTES) return;
+
+  const seconds = Math.max(1, Math.ceil((entry.staleUntil - Date.now()) / 1000));
+  // Background, and never surfaced: this reader already has the value.
+  void kvSet(SHARED_PREFIX + key, body, seconds).catch(() => undefined);
+}
+
 async function refresh<T>(
   key: string,
   ttlMs: number,
   staleMs: number,
   load: () => Promise<T>,
+  consultShared: boolean,
 ): Promise<T> {
   const pending = inFlight.get(key) as Promise<T> | undefined;
   if (pending) return pending;
 
   const promise = (async () => {
     try {
+      if (consultShared) {
+        // Another instance may have refreshed this while we were cold or stale,
+        // in which case this request needs no upstream call at all.
+        const shared = await readShared<T>(key);
+        if (shared && Date.now() < shared.freshUntil) {
+          remember(key, shared);
+          return shared.value;
+        }
+      }
+
       const value = await load();
       const now = Date.now();
-      prune(now);
-      store.set(key, {
+      const entry: CacheEntry<T> = {
         value,
         freshUntil: now + ttlMs,
         staleUntil: now + ttlMs + staleMs,
-      });
+      };
+      remember(key, entry);
+      writeShared(key, entry);
       return value;
     } finally {
       inFlight.delete(key);
@@ -87,18 +168,29 @@ export async function cached<T>(
   staleMs: number = ttlMs * 4,
 ): Promise<T> {
   const now = Date.now();
-  const entry = store.get(key) as CacheEntry<T> | undefined;
+  const local = store.get(key) as LocalEntry<T> | undefined;
 
-  if (entry && now < entry.freshUntil) return entry.value;
+  if (local && now < local.freshUntil) return local.value;
 
-  if (entry && now < entry.staleUntil) {
-    // Serve the stale value; refresh behind it. A failed refresh must not
-    // surface as an unhandled rejection — the stale value is still good.
-    void refresh(key, ttlMs, staleMs, load).catch(() => undefined);
-    return entry.value;
+  if (local && now < local.recheckAt) {
+    // Known stale, and checked moments ago: serve it and refresh behind it.
+    void refresh(key, ttlMs, staleMs, load, true).catch(() => undefined);
+    return local.value;
   }
 
-  return refresh(key, ttlMs, staleMs, load);
+  if (local && now < local.staleUntil) {
+    // Stale: ask the shared store once, in case another instance is fresher.
+    const shared = await readShared<T>(key);
+    if (shared && shared.freshUntil > local.freshUntil) {
+      remember(key, shared);
+      return shared.value;
+    }
+    remember(key, local);
+    void refresh(key, ttlMs, staleMs, load, true).catch(() => undefined);
+    return local.value;
+  }
+
+  return refresh(key, ttlMs, staleMs, load, true);
 }
 
 /** Diagnostics for the health route. */
@@ -115,13 +207,22 @@ export function cacheSnapshot(): {
   }));
 }
 
+/** Whether entries are shared with the other instances. */
+export function cacheShared(): boolean {
+  return sharedActive();
+}
 
-/** Refresh now while preserving the same in-flight deduplication and cache write. */
+/**
+ * Refresh now, skipping the shared read so the provider really is called.
+ *
+ * Used by the authenticated sync endpoint, which exists to force a read; the
+ * in-flight deduplication and the shared write still apply.
+ */
 export async function refreshCached<T>(
   key: string,
   ttlMs: number,
   load: () => Promise<T>,
   staleMs: number = ttlMs * 4,
 ): Promise<T> {
-  return refresh(key, ttlMs, staleMs, load);
+  return refresh(key, ttlMs, staleMs, load, false);
 }
