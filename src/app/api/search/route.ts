@@ -1,0 +1,139 @@
+import { NextResponse } from "next/server";
+
+import {
+  getArticles,
+  getHubNav,
+  getLiveBoard,
+  getTeams,
+  getTitles,
+  getTournamentList,
+} from "@/lib/content";
+import type { SearchItem, TitleId } from "@/lib/types";
+
+/**
+ * `GET /api/search` — the index behind the command palette.
+ *
+ * One flat list of pages, teams, stories, tournaments and titles, built from the
+ * same readers the pages use, so a result can never point at something the site
+ * does not have. Capped on purpose: this is a jump list, not a search engine.
+ */
+export const dynamic = "force-dynamic";
+
+const LIMITS = { stories: 120, tournaments: 40 } as const;
+
+export async function GET() {
+  const [articles, tournaments, board] = await Promise.all([
+    getArticles(),
+    getTournamentList({ limit: LIMITS.tournaments }),
+    getLiveBoard(),
+  ]);
+  const titles = getTitles();
+  const shortById = new Map(titles.map((title) => [title.id, title.short]));
+
+  /**
+   * Provider teams come first: they are the ones with fixtures on this site.
+   * The curated catalogue is appended for the orgs it describes, which have
+   * pages even when no provider covers them.
+   */
+  const providerTeams = new Map<
+    string,
+    { id: string; name: string; titleId: string; logoUrl?: string }
+  >();
+  for (const match of [...board.live, ...board.upcoming, ...board.results]) {
+    for (const side of [match.home, match.away]) {
+      if (!side.name || providerTeams.has(side.teamId)) continue;
+      providerTeams.set(side.teamId, {
+        id: side.teamId,
+        name: side.name,
+        titleId: match.titleId,
+        logoUrl: side.logoUrl,
+      });
+    }
+  }
+  const recordById = new Map(
+    board.teamRecords.map((entry) => [entry.teamId, entry]),
+  );
+
+  const items: SearchItem[] = [
+    { id: "page:/", group: "Pages", label: "Home", hint: "The board and the newsroom", href: "/" },
+    ...getHubNav().map((hub) => ({
+      id: `page:${hub.href}`,
+      group: "Pages" as const,
+      label: hub.name,
+      href: hub.href,
+    })),
+    {
+      id: "page:/about",
+      group: "Pages",
+      label: "About the studio",
+      hint: "Organisation, roster and work",
+      href: "/about",
+    },
+    {
+      id: "page:/account",
+      group: "Pages",
+      label: "Your account",
+      hint: "Follows, favourites and saved stories",
+      href: "/account",
+    },
+    ...[...providerTeams.values()].map((team) => {
+      const record = recordById.get(team.id);
+      return {
+        id: `team:${team.id}`,
+        group: "Teams" as const,
+        label: team.name,
+        hint: record ? `${record.wins}–${record.losses}` : "Team page",
+        href: `/teams/${team.id}`,
+        badge: shortById.get(team.titleId as TitleId),
+        logoUrl: team.logoUrl,
+      };
+    }),
+    ...getTeams()
+      .filter((team) => !providerTeams.has(team.id))
+      .map((team) => ({
+        id: `team:${team.titleId}:${team.id}`,
+        group: "Teams" as const,
+        label: team.name,
+        hint: team.region,
+        href: `/teams/${team.id}`,
+        badge: shortById.get(team.titleId),
+        logoUrl: team.logoUrl,
+      })),
+    ...articles.slice(0, LIMITS.stories).map((article) => ({
+      id: `story:${article.slug}`,
+      group: "Stories" as const,
+      label: article.title,
+      hint: article.titleIds
+        .map((titleId) => shortById.get(titleId))
+        .filter(Boolean)
+        .join(" · "),
+      href: `/news/${article.slug}`,
+      logoUrl: article.image,
+    })),
+    ...tournaments.map((tournament) => ({
+      id: `tournament:${tournament.id}`,
+      group: "Tournaments" as const,
+      label: tournament.name,
+      hint: [tournament.short, shortById.get(tournament.titleId), tournament.status]
+        .filter(Boolean)
+        .join(" · "),
+      href: `/tournaments?title=${tournament.titleId}`,
+    })),
+    ...titles.map((title) => ({
+      id: `title:${title.id}`,
+      group: "Titles" as const,
+      label: title.name,
+      hint: title.genre,
+      href: `/tournaments?title=${title.id}`,
+    })),
+  ];
+
+  return NextResponse.json(
+    { items },
+    {
+      headers: {
+        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+      },
+    },
+  );
+}

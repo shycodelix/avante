@@ -324,6 +324,23 @@ export interface HubDefinition {
   accent?: boolean;
 }
 
+/**
+ * One entry in the command palette's index.
+ *
+ * Deliberately flat: the palette filters and groups on the client, so the route
+ * only has to describe what exists and where it lives.
+ */
+export interface SearchItem {
+  id: string;
+  group: "Pages" | "Teams" | "Stories" | "Tournaments" | "Titles";
+  label: string;
+  hint?: string;
+  href: string;
+  /** Short chip shown before the label, e.g. a game title's code. */
+  badge?: string;
+  logoUrl?: string;
+}
+
 
 // ── Tournament coverage ─────────────────────────────────────────────────────
 

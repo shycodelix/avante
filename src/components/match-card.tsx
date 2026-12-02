@@ -23,16 +23,17 @@ function SideRow({
     <div className="flex items-center justify-between gap-3">
       <span className="flex min-w-0 items-center gap-2.5">
         <TeamBadge team={team} size="md" />
-        <span
+        <Link
+          href={`/teams/${team.id}`}
           className={cn(
-            "text-[13px] leading-tight",
+            "text-[13px] leading-tight underline-offset-4 transition-colors hover:underline",
             state === "loser" || state === "scheduled"
-              ? "text-bone/60"
+              ? "text-bone/60 hover:text-bone"
               : "text-bone",
           )}
         >
           {team.name}
-        </span>
+        </Link>
       </span>
       {time ? (
         <span className="shrink-0 font-display text-sm text-bone/50 tnum">{time}</span>

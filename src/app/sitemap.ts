@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { getArticles } from "@/lib/content";
+import { getArticles, getTeams } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
 const HUBS: { path: string; priority: number }[] = [
@@ -39,6 +39,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(article.updatedAt ?? article.publishedAt),
       changeFrequency: "weekly" as const,
       priority: 0.6,
+    })),
+    ...getTeams().map((team) => ({
+      url: `${SITE_URL}/teams/${team.id}`,
+      lastModified: now,
+      changeFrequency: "daily" as const,
+      priority: 0.5,
     })),
   ];
 }

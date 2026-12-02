@@ -26,6 +26,10 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 6rem;
+    /* The live ticker can be wider than a phone; clip rather than scroll the
+       whole page sideways. `clip` instead of `hidden`: `hidden` on the root
+       would break the sticky header, `clip` does not. */
+    overflow-x: clip;
   }
 
   body {

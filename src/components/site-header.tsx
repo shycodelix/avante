@@ -11,6 +11,7 @@ import { getLenis } from "@/lib/lenis-store";
 import type { SocialLink } from "@/lib/types";
 import { SocialLinks } from "@/components/social-links";
 import { AccountMenu } from "@/components/account-menu";
+import { CommandPalette } from "@/components/command-palette";
 
 /** Primary routes, in the order a reader actually uses them. */
 const NAV = [
@@ -119,6 +120,7 @@ export function SiteHeader({
               variant="icons"
               className="mr-1 hidden gap-0.5 xl:flex"
             />
+            <CommandPalette />
             <AccountMenu />
             <Link
               href="/matches"
