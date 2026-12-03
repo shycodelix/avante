@@ -5,12 +5,14 @@ import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 
 import { EmptyState } from "@/components/empty-state";
 import { FilterBar } from "@/components/filter-bar";
+import { FreshnessBadge } from "@/components/freshness-badge";
 import { MatchCard } from "@/components/match-card";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { TeamBadge } from "@/components/team-badge";
 import { titleById } from "@/data/catalogue";
 import { getMatches, getTeamOrFallback, getTitles } from "@/lib/content";
+import { getEsportsFreshness } from "@/lib/esports/snapshot";
 import { formatKickoff } from "@/lib/format";
 import type { Match, MatchStatus, TitleId } from "@/lib/types";
 
@@ -77,9 +79,10 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
   const titleId = (params.title ?? "all") as TitleId | "all";
   const status = (params.status ?? "all") as MatchStatus | "all";
 
-  const [matches, titles] = await Promise.all([
+  const [matches, titles, freshness] = await Promise.all([
     getMatches({ titleId, status }),
     Promise.resolve(getTitles()),
+    getEsportsFreshness(),
   ]);
 
   const live = matches.filter((match) => match.status === "live");
@@ -202,14 +205,20 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
 
         <div className="mt-14 grid gap-6 border-t border-bone/10 pt-6 md:grid-cols-[1fr_auto] md:items-center">
           <p className="max-w-xl text-[11px] leading-relaxed text-bone/57">
-            Every fixture on this board comes from the configured scores
-            provider, with the provider&apos;s own start time and series score.
-            Times are shown in PHT.
+            Fixtures are gathered from every configured provider, merged and
+            deduplicated in the aggregation layer, and served from cache with the
+            provider&apos;s own start time and series score. Times are shown in PHT.
           </p>
-          <span className="text-[11px] text-bone/57">
-            {new Set(matches.map((match) => match.titleId)).size} titles · times in
-            PHT
-          </span>
+          <div className="flex flex-col items-start gap-2 text-[11px] text-bone/57 md:items-end">
+            <FreshnessBadge
+              fetchedAt={freshness.fetchedAt}
+              stale={freshness.stale}
+              source={freshness.source}
+            />
+            <span>
+              {new Set(matches.map((match) => match.titleId)).size} titles · times in PHT
+            </span>
+          </div>
         </div>
       </div>
     </>

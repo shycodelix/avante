@@ -1,4 +1,12 @@
-import { getArticles, getCosplay, getEvents, getHubs, getLeagues, getMatches } from "@/lib/content";
+import {
+  getArticles,
+  getCosplay,
+  getEvents,
+  getHubs,
+  getLeagues,
+  getMatches,
+  getTeamOrFallback,
+} from "@/lib/content";
 import { getProTeams } from "@/lib/esports/sync";
 import { formatDate } from "@/lib/format";
 import type { SearchEntry } from "@/lib/search";
@@ -65,9 +73,10 @@ export async function buildSearchIndex(): Promise<SearchEntry[]> {
     entries.push({
       id: `match-${match.id}`,
       href: "/matches",
-      title: `${match.home.teamId} vs ${match.away.teamId}`,
+      // Resolved through the registry: an external id is not a readable name.
+      title: `${getTeamOrFallback(match.home.teamId).name} vs ${getTeamOrFallback(match.away.teamId).name}`,
       kind: "Match",
-      meta: `${match.tournament} · ${match.stage} · ${match.status}`,
+      meta: `${match.tournament} · ${match.stage || match.status} · ${match.status}`,
       keywords: `${match.leagueId} ${match.status} ${match.titleId}`,
     });
   }

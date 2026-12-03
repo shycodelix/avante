@@ -4,7 +4,9 @@ import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { RosterGroup } from "@/components/player-card";
 import { CountryFlag } from "@/components/ui/country-flag";
+import { sportsTeamJsonLd } from "@/lib/esports/structured-data";
 import { activeRoster, getProTeam, getProTeams, staff, substitutes } from "@/lib/esports/sync";
+import { breadcrumbJsonLd } from "@/lib/breadcrumbs";
 import { formatDate } from "@/lib/format";
 import { openGraphBase } from "@/lib/site";
 
@@ -66,6 +68,18 @@ export default async function TeamPage({
 
   return (
     <div className="wrap py-16 md:py-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            sportsTeamJsonLd(team),
+            breadcrumbJsonLd([
+              { name: "Teams", path: "/teams" },
+              { name: team.name, path: `/teams/${team.slug}` },
+            ]),
+          ]).replace(/</g, "\\u003c"),
+        }}
+      />
       <nav aria-label="Breadcrumb" className="text-[11px] text-bone/55">
         <Link href="/teams" className="underline decoration-bone/25 underline-offset-4 hover:text-bone/80">
           Teams

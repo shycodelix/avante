@@ -5,6 +5,7 @@ import { canonicalPath, openGraphBase } from "@/lib/site";
 
 import { ArticleCard } from "@/components/article-card";
 import { EmptyState } from "@/components/empty-state";
+import { FreshnessBadge } from "@/components/freshness-badge";
 import { MatchCard } from "@/components/match-card";
 import { PageHeader } from "@/components/page-header";
 import { StandingsTable } from "@/components/standings-table";
@@ -17,6 +18,7 @@ import {
   getTitle,
 } from "@/lib/content";
 import { cn } from "@/lib/cn";
+import { getEsportsFreshness } from "@/lib/esports/snapshot";
 
 export async function generateMetadata({
   searchParams,
@@ -77,11 +79,12 @@ export default async function LeaguesPage({ searchParams }: LeaguesPageProps) {
     );
   }
 
-  const [standings, fixtures, news, title] = await Promise.all([
+  const [standings, fixtures, news, title, freshness] = await Promise.all([
     getStandings(active.id),
     getMatches({ leagueId: active.id }),
     getArticles({ titleId: active.titleId, limit: 3 }),
     Promise.resolve(getTitle(active.titleId)),
+    getEsportsFreshness(),
   ]);
 
   const nextFixtures = fixtures.filter((match) => match.status !== "completed").slice(0, 2);
@@ -179,15 +182,27 @@ export default async function LeaguesPage({ searchParams }: LeaguesPageProps) {
           </dl>
 
           <section className="mt-10">
-            <div className="mb-4 flex items-baseline justify-between gap-4">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
               <h3 className="font-display text-xl tracking-[-0.02em]">Standings</h3>
-              <span className="text-[10px] text-bone/57">
-                P · W · L · map diff · points
-              </span>
+              <div className="flex flex-wrap items-center gap-3 text-[10px] text-bone/57">
+                <span>P · W · L · map diff · points</span>
+                <FreshnessBadge
+                  fetchedAt={freshness.fetchedAt}
+                  stale={freshness.stale}
+                  source={freshness.source}
+                />
+              </div>
             </div>
             <div className="border border-bone/10 bg-ink-2 p-3 md:p-5">
               <StandingsTable rows={standings} />
             </div>
+            {standings.length > 0 && (
+              <p className="mt-3 text-[10px] leading-relaxed text-bone/52">
+                Match points, three per series win, computed from the completed
+                series in the current sync window. Rating is an Elo power score
+                (seed 1500, K 32). Neither is an official circuit table.
+              </p>
+            )}
           </section>
 
           <div className="mt-12 grid gap-10 md:grid-cols-2">

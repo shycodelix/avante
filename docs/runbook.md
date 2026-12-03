@@ -191,3 +191,29 @@ empty payload the snapshot is reused and then the seed — the board never blank
   it needs credentials and a payload contract.
 - Stories without photography still fall back to the brand card. That is a
   content task, not a bug.
+
+## 8. Aggregation pipeline
+
+The match board, standings and stats come from a snapshot, not from a provider
+call during a page render.
+
+- **Rust function:** `api/esports-aggregator` (`cargo test` before a deploy).
+  Deployed URL goes in `ESPORTS_AGGREGATOR_URL`; without it the TypeScript
+  fallback in `src/lib/esports/fallback.ts` runs.
+- **Cache tiers:** live 20s/5m, fixtures 2m/30m, standings 5m/2h, in KV/Upstash
+  when `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or the Upstash aliases) exist,
+  otherwise in memory plus `/tmp`.
+- **Health:** `GET /api/esports/health` returns freshness, per-provider latency and
+  cache counters. A snapshot with zero fixtures makes the match board and
+  standings disappear from navigation by design.
+- **Manual refresh:** `POST /api/esports/sync` with `x-sync-secret` (or
+  `Authorization: Bearer`). Refreshes the snapshot first, then flushes the
+  `esports-data` tag and `/`, `/matches`, `/leagues`, `/teams`.
+- **Cron:** `vercel.json` schedules `/api/cron/esports-sync` hourly (requires
+  `CRON_SECRET` and a plan that allows hourly cron). Without cron the cache still
+  refreshes on read.
+
+If the board is empty: check `/api/esports/health`, then the provider report. A
+`pandascore` entry with `skipped: true` means `PANDASCORE_TOKEN` is unset; an
+`opendota` entry with an error means the public API is rate-limiting. Neither is a
+reason to seed fixtures — the section stays hidden until a provider answers.

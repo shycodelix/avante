@@ -290,3 +290,32 @@ CI runs all of the above in `.github/workflows/verify.yml`.
 
 Procedures for deploys, rollback, publishing, revalidation and incidents live in
 [`docs/runbook.md`](docs/runbook.md).
+
+## 4. Aggregation, caching and cron
+
+Rosters and match data are gathered by `api/esports-aggregator`, a Rust function
+on Vercel's Rust runtime. It fetches PandaScore and OpenDota concurrently, merges
+duplicate fixtures across providers, computes match points, form, map
+differential and Elo power ratings, and returns one snapshot. The site never calls
+a scores provider from a page render.
+
+`src/lib/esports/cache.ts` stores that snapshot in three tiers — live (20s fresh /
+5m stale), fixtures (2m / 30m), standings (5m / 2h) — in Vercel KV or Upstash when
+configured, falling back to an in-process map and the `/tmp` snapshot store. A
+stale snapshot is served immediately and refreshed in the background; the UI labels
+it as stale instead of pretending it is current.
+
+Without `ESPORTS_AGGREGATOR_URL` the same pipeline runs in TypeScript
+(`src/lib/esports/fallback.ts`), which is what local development uses.
+`ESPORTS_AGGREGATOR=off` disables aggregation entirely.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/esports-aggregator` | Rust function: snapshot + provider report |
+| `GET /api/esports-aggregator/health` | Rust function: configured providers |
+| `GET /api/esports/health` | freshness, per-provider latency, cache hit/miss, counts |
+| `POST /api/esports/sync` | secret-protected refresh + `revalidateTag("esports-data")` |
+| `GET /api/cron/esports-sync` | Vercel cron entry (`Authorization: Bearer $CRON_SECRET`) |
+| `GET /api/teams` | machine-readable roster index with source URLs |
+
+Local commands: `npm run rust:check`, `npm run rust:test`, `npm run verify:all`.

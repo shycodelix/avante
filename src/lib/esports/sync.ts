@@ -53,16 +53,49 @@ function parseTracked(entry: string): TrackedTeam | null {
   };
 }
 
-export function getTrackedTeams(): TrackedTeam[] {
-  const raw = process.env.TRACKED_TEAMS?.trim();
-  if (!raw) return [DEFAULT_TRACKED];
+export interface TrackedTeamsParse {
+  teams: TrackedTeam[];
+  /** Entries the parser could not read, verbatim, for the health surface. */
+  rejected: string[];
+}
 
-  const parsed = raw
-    .split(",")
+/**
+ * Parses `TRACKED_TEAMS`. A malformed entry is reported instead of silently
+ * disappearing, and an entirely malformed list falls back to the default team so
+ * the site keeps the roster it already had rather than going blank.
+ */
+export function parseTrackedTeams(raw: string | undefined): TrackedTeamsParse {
+  const trimmed = raw?.trim();
+  if (!trimmed) return { teams: [DEFAULT_TRACKED], rejected: [] };
+
+  const entries = trimmed.split(",").map((entry) => entry.trim()).filter(Boolean);
+  const rejected = entries.filter((entry) => parseTracked(entry) === null);
+  const teams = entries
     .map(parseTracked)
     .filter((entry): entry is TrackedTeam => entry !== null);
 
-  return parsed.length > 0 ? parsed : [DEFAULT_TRACKED];
+  return { teams: teams.length > 0 ? teams : [DEFAULT_TRACKED], rejected };
+}
+
+export function getTrackedTeams(): TrackedTeam[] {
+  return parseTrackedTeams(process.env.TRACKED_TEAMS).teams;
+}
+
+/** Diagnostics for `/api/teams` and `/api/health`, without leaking the raw env. */
+export function getTrackedDiagnostics(): {
+  tracked: { slug: string; source: SourceId; id: string }[];
+  rejected: string[];
+} {
+  const { teams, rejected } = parseTrackedTeams(process.env.TRACKED_TEAMS);
+
+  if (rejected.length > 0) {
+    console.warn(`[teams] TRACKED_TEAMS dropped ${rejected.length} invalid entry(ies)`);
+  }
+
+  return {
+    tracked: teams.map((team) => ({ slug: team.slug, source: team.source, id: team.id })),
+    rejected,
+  };
 }
 
 function sourceUrl(tracked: TrackedTeam): string {

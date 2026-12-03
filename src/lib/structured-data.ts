@@ -1,3 +1,4 @@
+import type { ProTeam } from "@/lib/esports/types";
 import type { Article } from "@/lib/types";
 import { articleImage } from "@/lib/images";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";

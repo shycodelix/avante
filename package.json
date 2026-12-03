@@ -2,7 +2,7 @@
   "name": "avante-esports",
   "version": "0.1.0",
   "private": true,
-  "description": "Avante Esports — organisation site, creative studio portfolio and multi-title esports hub.",
+  "description": "Avante Esports \u2014 organisation site, creative studio portfolio and multi-title esports hub.",
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
@@ -15,7 +15,10 @@
     "audit:metadata": "node scripts/audit-metadata.mjs",
     "audit:a11y": "node scripts/audit-a11y.mjs",
     "images:blur": "node scripts/generate-blur.mjs",
-    "verify": "npm run typecheck && npm run lint && npm run test"
+    "verify": "npm run typecheck && npm run lint && npm run test",
+    "rust:check": "cargo check --manifest-path api/esports-aggregator/Cargo.toml",
+    "rust:test": "cargo test --manifest-path api/esports-aggregator/Cargo.toml",
+    "verify:all": "npm run verify && npm run rust:test"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",

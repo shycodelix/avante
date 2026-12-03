@@ -17,6 +17,11 @@ import { titles, titleById } from "@/data/catalogue";
 import { capabilities } from "@/data/studio";
 import { hubs as hubStructure } from "@/data/hubs";
 import { getProTeams } from "@/lib/esports/sync";
+import {
+  getAggregatedLeagues,
+  getAggregatedMatches,
+  getAggregatedStandings,
+} from "@/lib/esports/snapshot";
 import { getSourceArticles } from "@/lib/source";
 import type {
   Article,
@@ -224,7 +229,11 @@ const STATUS_WEIGHT: Record<MatchStatus, number> = {
 export async function getMatches(filter: MatchFilter = {}): Promise<Match[]> {
   const { titleId = ALL, leagueId = ALL, status = ALL, limit } = filter;
 
-  const source = await getLiveMatchSource();
+  // Aggregated fixtures (Rust or the TypeScript fallback) win when present: they
+  // are merged across providers and deduplicated. The scores adapter remains the
+  // path for a project that only configured PandaScore directly.
+  const aggregated = await getAggregatedMatches();
+  const source = aggregated.length > 0 ? aggregated : await getLiveMatchSource();
 
   const filtered = source.filter((match) => {
     if (titleId !== ALL && match.titleId !== titleId) return false;
@@ -266,12 +275,15 @@ export async function getMatchesForTeam(teamId: string, limit = 4): Promise<Matc
 // ── Leagues & standings ────────────────────────────────────────────────────
 
 export async function getLeagues(titleId: TitleId | typeof ALL = ALL): Promise<League[]> {
-  if (titleId === ALL) return NO_LEAGUES;
-  return NO_LEAGUES.filter((league) => league.titleId === titleId);
+  const aggregated = await getAggregatedLeagues();
+  const base = aggregated.length > 0 ? aggregated : NO_LEAGUES;
+  if (titleId === ALL) return base;
+  return base.filter((league) => league.titleId === titleId);
 }
 
 export async function getLeague(id: string): Promise<League | undefined> {
-  return NO_LEAGUES.find((league) => league.id === id);
+  const leagues = await getLeagues();
+  return leagues.find((league) => league.id === id);
 }
 
 export interface StandingEntry extends StandingRow {
@@ -280,6 +292,9 @@ export interface StandingEntry extends StandingRow {
 }
 
 export async function getStandings(leagueId: string): Promise<StandingEntry[]> {
+  const aggregated = await getAggregatedStandings(leagueId);
+  if (aggregated.length > 0) return aggregated;
+
   const league = await getLeague(leagueId);
   if (!league) return [];
   return league.standings.map((row, index) => ({
