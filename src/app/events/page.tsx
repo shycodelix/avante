@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 
+import { EmptyState } from "@/components/empty-state";
 import { EventList } from "@/components/event-list";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
@@ -43,6 +44,33 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
     getEvents({ format, titleId }),
     Promise.resolve(getTitles()),
   ]);
+
+  if (events.length === 0) {
+    return (
+      <div className="wrap py-16 md:py-24">
+        <PageHeader
+          label="Events"
+          title={
+            <>
+              Where the scene
+              <br />
+              gets in a room.
+            </>
+          }
+          description="Arena weekends, online cups and the watch parties we host across the Philippines. Dates are local to the venue; everything else is on the matches desk."
+        />
+        <EmptyState
+          className="mt-12"
+          title="No verified dates currently available"
+          description="The calendar lists confirmed events only. Nothing is confirmed right now, so no placeholder dates are shown and this desk stays out of the navigation."
+          links={[
+            { href: "/", label: "Back to the studio" },
+            { href: "/#contact", label: "Ask about hosting" },
+          ]}
+        />
+      </div>
+    );
+  }
 
   return (
     <>

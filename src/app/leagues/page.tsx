@@ -4,6 +4,7 @@ import Link from "next/link";
 import { canonicalPath, openGraphBase } from "@/lib/site";
 
 import { ArticleCard } from "@/components/article-card";
+import { EmptyState } from "@/components/empty-state";
 import { MatchCard } from "@/components/match-card";
 import { PageHeader } from "@/components/page-header";
 import { StandingsTable } from "@/components/standings-table";
@@ -31,7 +32,7 @@ export async function generateMetadata({
   return {
     title: "Leagues & standings",
     description:
-      "Standings, formats and season context for the LCP, LCK, VCT Pacific, VCT Americas, ESL Pro League and RLCS APAC.",
+      "Standings, formats and season context for the circuits we follow, published only when a verified source supplies the table.",
     alternates: { canonical },
     openGraph: openGraphBase(canonical),
   };
@@ -51,8 +52,27 @@ export default async function LeaguesPage({ searchParams }: LeaguesPageProps) {
 
   if (!active) {
     return (
-      <div className="wrap py-20">
-        <h1 className="display-lg">No circuits loaded.</h1>
+      <div className="wrap py-16 md:py-24">
+        <PageHeader
+          label="Leagues"
+          title={
+            <>
+              The circuits,
+              <br />
+              and who leads them.
+            </>
+          }
+          description="Formats, prize pools and final tables, published only when a verified source supplies the table."
+        />
+        <EmptyState
+          className="mt-12"
+          title="No verified standings currently available"
+          description="Tables are not drawn from memory. Until a verified source supplies standings for a circuit, this desk stays empty and stays out of the navigation."
+          links={[
+            { href: "/", label: "Back to the studio" },
+            { href: "/teams", label: "Live rosters" },
+          ]}
+        />
       </div>
     );
   }

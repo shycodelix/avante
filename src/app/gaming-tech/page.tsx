@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ArticleCard } from "@/components/article-card";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { getArticles } from "@/lib/content";
 import { openGraphBase } from "@/lib/site";
@@ -34,15 +35,20 @@ export default async function GamingTechPage() {
         description="Hardware that changes a bootcamp, patches that change a draft, and agents that change a map pool. This desk covers the parts of the scene that are designed rather than played."
         meta={[
           { label: "Pieces", value: String(articles.length) },
-          { label: "Updated", value: "Weekly" },
+          { label: "Updated", value: articles.length > 0 ? "Publishing" : "Not yet" },
         ]}
       />
 
       <div className="wrap py-12 md:py-16">
         {articles.length === 0 ? (
-          <p className="text-sm text-bone/61">
-            Nothing filed on this desk yet.
-          </p>
+          <EmptyState
+            title="No verified tech coverage currently available"
+            description="This desk publishes only pieces delivered by the configured CMS. Nothing has been filed yet, so it is hidden from navigation rather than padded with placeholder copy."
+            links={[
+              { href: "/", label: "Back to the studio" },
+              { href: "/news", label: "Try the newsroom" },
+            ]}
+          />
         ) : (
           <>
             {lead && <ArticleCard article={lead} variant="lead" />}

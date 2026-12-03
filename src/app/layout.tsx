@@ -6,6 +6,7 @@ import { CommandPaletteMount } from "@/components/command-palette-mount";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScrollMount } from "@/components/smooth-scroll-mount";
+import { getAvailability } from "@/lib/availability";
 import { getLiveMatches, getSocials } from "@/lib/content";
 import { organizationJsonLd } from "@/lib/breadcrumbs";
 import { buildSearchIndex } from "@/lib/search-index";
@@ -61,10 +62,11 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [liveMatches, socials, searchIndex] = await Promise.all([
+  const [liveMatches, socials, searchIndex, availability] = await Promise.all([
     getLiveMatches(),
     Promise.resolve(getSocials()),
     buildSearchIndex(),
+    getAvailability(),
   ]);
   const liveCount = liveMatches.length;
 
@@ -87,10 +89,16 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <SiteHeader liveCount={liveCount} socials={socials} />
+        <SiteHeader
+          liveCount={liveCount}
+          socials={socials}
+          availability={availability}
+          canSearch={searchIndex.length > 0}
+        />
         <main id="main">{children}</main>
         <SiteFooter />
-        <CommandPaletteMount index={searchIndex} />
+        {/* No index, no palette: a search field over an empty corpus is a lie. */}
+        {searchIndex.length > 0 && <CommandPaletteMount index={searchIndex} />}
       </body>
     </html>
   );

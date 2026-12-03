@@ -7,28 +7,26 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { COMMAND_EVENT } from "@/lib/events";
 import { getLenis } from "@/lib/lenis-store";
+import type { Availability } from "@/lib/availability";
 import type { SocialLink } from "@/lib/types";
 import { SocialLinks } from "@/components/social-links";
 
-const NAV = [
-  { href: "/", label: "Studio" },
-  { href: "/news", label: "News" },
-  { href: "/matches", label: "Matches" },
-  { href: "/leagues", label: "Leagues" },
-  { href: "/transfers", label: "Transfers" },
-  { href: "/cosplay", label: "Cosplay" },
-  { href: "/events", label: "Events" },
-  { href: "/gaming-tech", label: "Tech" },
-];
-
-const MENU_LINKS = [
-  { href: "/news", label: "News", note: "Reporting and league announcements" },
-  { href: "/matches", label: "Matches", note: "Live scores, fixtures and results" },
-  { href: "/leagues", label: "Leagues", note: "Standings and season formats" },
-  { href: "/transfers", label: "Transfers", note: "Signings, reports and rumours" },
-  { href: "/cosplay", label: "Cosplay", note: "Builds, makers and studio shoots" },
-  { href: "/events", label: "Events", note: "LANs, online cups and studio nights" },
-  { href: "/gaming-tech", label: "Gaming & tech", note: "Hardware, patches and meta" },
+/** Every destination the site can offer, with the availability flag that gates it. */
+const NAV: {
+  href: string;
+  label: string;
+  note: string;
+  gate?: keyof Availability;
+}[] = [
+  { href: "/", label: "Studio", note: "Organisation & work" },
+  { href: "/news", label: "News", note: "Reporting and league announcements", gate: "news" },
+  { href: "/teams", label: "Teams", note: "Live rosters from VLR.gg", gate: "teams" },
+  { href: "/matches", label: "Matches", note: "Live scores, fixtures and results", gate: "matches" },
+  { href: "/leagues", label: "Leagues", note: "Standings and season formats", gate: "leagues" },
+  { href: "/transfers", label: "Transfers", note: "Signings, reports and rumours", gate: "transfers" },
+  { href: "/cosplay", label: "Cosplay", note: "Builds, makers and studio shoots", gate: "cosplay" },
+  { href: "/events", label: "Events", note: "LANs, online cups and studio nights", gate: "events" },
+  { href: "/gaming-tech", label: "Gaming & tech", note: "Hardware, patches and meta", gate: "gamingTech" },
 ];
 
 const FOCUSABLE =
@@ -42,11 +40,22 @@ function isActive(pathname: string, href: string): boolean {
 export function SiteHeader({
   liveCount,
   socials,
+  availability,
+  canSearch,
 }: {
   liveCount: number;
   socials: SocialLink[];
+  availability: Availability;
+  canSearch: boolean;
 }) {
   const pathname = usePathname();
+
+  // A link is shown only while its dataset has verified items. A hub that goes
+  // empty overnight loses its nav entry on the next render, rather than leading
+  // to an apology page from the main menu.
+  const nav = NAV.filter((item) => !item.gate || availability[item.gate]);
+  const menuLinks = nav.filter((item) => item.href !== "/");
+
   // The menu stores which route it was opened on rather than a boolean, so a
   // navigation closes it implicitly: the stored path no longer matches.
   const [menuPath, setMenuPath] = useState<string | null>(null);
@@ -123,7 +132,7 @@ export function SiteHeader({
           </Link>
 
           <nav aria-label="Primary" className="hidden items-center lg:flex">
-            {NAV.map((item) => {
+            {nav.map((item) => {
               const active = isActive(pathname, item.href);
               return (
                 <Link
@@ -145,54 +154,58 @@ export function SiteHeader({
           </nav>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={openSearch}
-              aria-keyshortcuts="Meta+K Control+K"
-              className="flex h-9 items-center gap-2 border border-bone/15 px-2.5 text-[11px] text-bone/70 transition-colors hover:border-bone/40 hover:text-bone"
-            >
-              <span aria-hidden>⌕</span>
-              <span className="hidden sm:inline" aria-hidden>
-                Search
-              </span>
-              {/* The name comes from content so it always contains the visible
-                  label; the sr-only copy keeps it present when the visible
-                  word is hidden on narrow screens. */}
-              <span className="sr-only">Search the site</span>
-              <kbd
-                aria-hidden
-                className="hidden border border-bone/20 px-1 text-[10px] text-bone/70 md:inline"
+            {canSearch && (
+              <button
+                type="button"
+                onClick={openSearch}
+                aria-keyshortcuts="Meta+K Control+K"
+                className="flex h-9 items-center gap-2 border border-bone/15 px-2.5 text-[11px] text-bone/70 transition-colors hover:border-bone/40 hover:text-bone"
               >
-                ⌘K
-              </kbd>
-            </button>
+                <span aria-hidden>⌕</span>
+                <span className="hidden sm:inline" aria-hidden>
+                  Search
+                </span>
+                {/* The name comes from content so it always contains the visible
+                    label; the sr-only copy keeps it present when the visible
+                    word is hidden on narrow screens. */}
+                <span className="sr-only">Search the site</span>
+                <kbd
+                  aria-hidden
+                  className="hidden border border-bone/20 px-1 text-[10px] text-bone/70 md:inline"
+                >
+                  ⌘K
+                </kbd>
+              </button>
+            )}
             <SocialLinks
               links={socials}
               variant="icons"
               className="mr-1 hidden gap-0.5 xl:flex"
             />
-            <Link
-              href="/matches"
-              className={cn(
-                "hidden items-center gap-2 border px-2.5 py-1.5 text-[11px] transition-colors sm:inline-flex",
-                liveCount > 0
-                  ? "border-live/40 text-bone hover:border-live"
-                  : "border-bone/15 text-bone/70 hover:border-bone/30 hover:text-bone",
-              )}
-            >
-              <span className="relative flex h-1.5 w-1.5">
-                {liveCount > 0 && (
-                  <span className="absolute inset-0 animate-ping rounded-full bg-live opacity-75" />
+            {availability.matches && (
+              <Link
+                href="/matches"
+                className={cn(
+                  "hidden items-center gap-2 border px-2.5 py-1.5 text-[11px] transition-colors sm:inline-flex",
+                  liveCount > 0
+                    ? "border-live/40 text-bone hover:border-live"
+                    : "border-bone/15 text-bone/70 hover:border-bone/30 hover:text-bone",
                 )}
-                <span
-                  className={cn(
-                    "h-1.5 w-1.5 rounded-full",
-                    liveCount > 0 ? "bg-live" : "bg-bone/50",
+              >
+                <span className="relative flex h-1.5 w-1.5">
+                  {liveCount > 0 && (
+                    <span className="absolute inset-0 animate-ping rounded-full bg-live opacity-75" />
                   )}
-                />
-              </span>
-              {liveCount > 0 ? `${liveCount} on air` : "Off air"}
-            </Link>
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full",
+                      liveCount > 0 ? "bg-live" : "bg-bone/50",
+                    )}
+                  />
+                </span>
+                {liveCount > 0 ? `${liveCount} on air` : "Off air"}
+              </Link>
+            )}
 
             <button
               ref={toggleRef}
@@ -241,16 +254,18 @@ export function SiteHeader({
           data-lenis-prevent
         >
           <nav aria-label="Hubs" className="wrap flex min-h-full flex-col py-6">
-            <button
-              type="button"
-              onClick={openSearch}
-              className="flex items-center justify-between border-b border-bone/10 py-4 text-left"
-            >
-              <span className="font-display text-2xl tracking-tight text-bone">
-                Search
-              </span>
-              <span className="text-[11px] text-bone/65">Stories, matches, leagues</span>
-            </button>
+            {canSearch && (
+              <button
+                type="button"
+                onClick={openSearch}
+                className="flex items-center justify-between border-b border-bone/10 py-4 text-left"
+              >
+                <span className="font-display text-2xl tracking-tight text-bone">
+                  Search
+                </span>
+                <span className="text-[11px] text-bone/65">Stories, teams, matches</span>
+              </button>
+            )}
             <Link
               href="/"
               className="group flex items-baseline justify-between border-b border-bone/10 py-4"
@@ -258,7 +273,7 @@ export function SiteHeader({
               <span className="font-display text-2xl tracking-tight">Studio</span>
               <span className="text-[11px] text-bone/65">Organisation & work</span>
             </Link>
-            {MENU_LINKS.map((link) => (
+            {menuLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

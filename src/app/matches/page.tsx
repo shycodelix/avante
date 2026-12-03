@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 
+import { EmptyState } from "@/components/empty-state";
 import { FilterBar } from "@/components/filter-bar";
 import { MatchCard } from "@/components/match-card";
 import { PageHeader } from "@/components/page-header";
@@ -71,24 +72,6 @@ function ResultRow({ match }: { match: Match }) {
   );
 }
 
-function EmptyState() {
-  return (
-    <div className="border border-bone/15 bg-ink-2 p-8">
-      <h2 className="display-lg">No fixtures in this view.</h2>
-      <p className="mt-3 max-w-md text-sm text-bone/66">
-        The schedule is quiet for this filter. Try another title, or look at
-        what is live right now.
-      </p>
-      <Link
-        href="/matches"
-        className="mt-6 inline-flex border-b border-bone/25 pb-1 text-[12px] text-bone/75 transition-colors hover:border-cobalt hover:text-bone"
-      >
-        Show every match
-      </Link>
-    </div>
-  );
-}
-
 export default async function MatchesPage({ searchParams }: MatchesPageProps) {
   const params = await searchParams;
   const titleId = (params.title ?? "all") as TitleId | "all";
@@ -150,7 +133,16 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
       />
 
       <div className="wrap py-12 md:py-16">
-        {matches.length === 0 && <EmptyState />}
+        {matches.length === 0 && (
+          <EmptyState
+            title="No verified fixtures currently available"
+            description="Scores and schedules come from the configured scores provider. Nothing is scheduled, so nothing is shown — no seeded fixtures stand in for it."
+            links={[
+              { href: "/", label: "Back to the studio" },
+              { href: "/teams", label: "Rosters" },
+            ]}
+          />
+        )}
 
         {live.length > 0 && (
           <section className="mb-16">
@@ -210,9 +202,9 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
 
         <div className="mt-14 grid gap-6 border-t border-bone/10 pt-6 md:grid-cols-[1fr_auto] md:items-center">
           <p className="max-w-xl text-[11px] leading-relaxed text-bone/57">
-            Live state is seeded for this build. Point the matches adapter at a
-            score provider to make the board real — the component contract does
-            not change.
+            Every fixture on this board comes from the configured scores
+            provider, with the provider&apos;s own start time and series score.
+            Times are shown in PHT.
           </p>
           <span className="text-[11px] text-bone/57">
             {new Set(matches.map((match) => match.titleId)).size} titles · times in

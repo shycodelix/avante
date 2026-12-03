@@ -9,6 +9,7 @@ import {
   getMatches,
   getTransfers,
 } from "@/lib/content";
+import { syncTeams } from "@/lib/esports/sync";
 import { readSnapshot } from "@/lib/http";
 import { SITE_URL } from "@/lib/site";
 import { getSourceStatus } from "@/lib/source";
@@ -46,18 +47,19 @@ export async function GET() {
     ]);
 
     const validation = validateArticleList(articles);
+    // An empty newsroom is a valid published state now (no source configured),
+    // so only malformed records fail this check.
     checks.push({
       name: "content.articles",
-      ok: validation.rejected.length === 0 && validation.ok.length > 0,
+      ok: validation.rejected.length === 0,
       detail: `${validation.ok.length} valid, ${validation.rejected.length} rejected`,
     });
 
     const updatedAt = await getContentUpdatedAt();
-    const ageHours = (Date.now() - Date.parse(updatedAt)) / 3_600_000;
     checks.push({
       name: "content.freshness",
-      ok: Number.isFinite(ageHours),
-      detail: `latest story ${updatedAt}`,
+      ok: updatedAt ? Number.isFinite(Date.parse(updatedAt)) : true,
+      detail: updatedAt ? `latest story ${updatedAt}` : "no stories published",
     });
 
     const snapshot = await readSnapshot("articles", (value) => {
@@ -69,7 +71,7 @@ export async function GET() {
       ok: snapshot !== null,
       detail: snapshot
         ? `cached ${snapshot.fetchedAt} from ${snapshot.source}`
-        : "no cached payload yet — seed data in use",
+        : "no cached payload yet — nothing published",
       // A cold cache is a normal state for a file-backed content source.
       optional: true,
     });
@@ -98,15 +100,41 @@ export async function GET() {
   const sources = getSourceStatus();
   checks.push({
     name: "content.matches_source",
-    ok: sources.matches.mode === "seed" || sources.matches.configured,
+    ok: sources.matches.mode === "none" || sources.matches.configured,
     detail:
-      sources.matches.mode === "seed"
-        ? "seed fixtures"
-        : sources.matches.configured
-          ? "pandascore configured"
-          : "pandascore selected but PANDASCORE_TOKEN is unset — seed fixtures in use",
-    optional: sources.matches.mode === "seed",
+      sources.matches.configured
+        ? "pandascore configured"
+        : "no scores provider configured — match board hidden",
+    optional: sources.matches.mode === "none",
   });
+
+  checks.push({
+    name: "content.articles_source",
+    ok: sources.articles.mode === "none" || sources.articles.configured,
+    detail:
+      sources.articles.configured
+        ? "remote CMS configured"
+        : "no CMS configured — editorial desks hidden",
+    optional: sources.articles.mode === "none",
+  });
+
+  try {
+    const teams = await syncTeams();
+    checks.push({
+      name: "teams.sync",
+      ok: teams.teams.length > 0,
+      detail:
+        teams.teams.length > 0
+          ? `${teams.teams.length} team(s), ${teams.failures.length} source failure(s)`
+          : `no team synced${teams.failures[0] ? ` — ${teams.failures[0].reason}` : ""}`,
+    });
+  } catch (error) {
+    checks.push({
+      name: "teams.sync",
+      ok: false,
+      detail: error instanceof Error ? error.message : "roster sync failed",
+    });
+  }
 
   checks.push({
     name: "config.draft",

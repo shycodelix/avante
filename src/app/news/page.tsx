@@ -4,6 +4,7 @@ import Link from "next/link";
 import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 
 import { ArticleCard } from "@/components/article-card";
+import { EmptyState } from "@/components/empty-state";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
 import {
@@ -87,7 +88,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
         description="League announcements, transfer reports, long-form features and the guides we wish existed. Filter by section or by the title you follow."
         meta={[
           { label: "Matching stories", value: String(articles.length) },
-          { label: "Updated", value: formatRelative(updatedAt) },
+          { label: "Updated", value: updatedAt ? formatRelative(updatedAt) : "Not yet" },
         ]}
       />
 
@@ -123,19 +124,18 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
 
       <div className="wrap py-12 md:py-16">
         {articles.length === 0 ? (
-          <div className="border border-bone/15 bg-ink-2 p-8 md:p-12">
-            <h2 className="display-lg">No stories match that filter.</h2>
-            <p className="mt-3 max-w-md text-sm text-bone/66">
-              Nothing has been filed under this combination yet. Clear the
-              search or pick another title.
-            </p>
-            <Link
-              href="/news"
-              className="mt-6 inline-flex border-b border-bone/25 pb-1 text-[12px] text-bone/75 transition-colors hover:border-cobalt hover:text-bone"
-            >
-              Reset the newsroom
-            </Link>
-          </div>
+          <EmptyState
+            title="No verified stories currently available for this section"
+            description={
+              q || category !== "all" || titleId !== "all"
+                ? "Nothing has been filed under this combination. Clear the filter to see the whole newsroom."
+                : "The newsroom publishes only stories delivered by the configured CMS. Nothing has been delivered yet, so nothing is shown — no placeholder articles, no filler bylines."
+            }
+            links={[
+              { href: "/news", label: "Reset the newsroom" },
+              { href: "/", label: "Back to the studio" },
+            ]}
+          />
         ) : (
           <>
             {lead && <ArticleCard article={lead} variant="lead" />}
@@ -150,7 +150,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
               <span>
                 Showing {articles.length} of {articles.length} stories in this view
               </span>
-              <span>Pagination is wired for the CMS adapter — see README</span>
+              <span>Newest first · times in PHT</span>
             </div>
           </>
         )}

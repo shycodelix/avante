@@ -89,8 +89,9 @@ every hub. Without `REVALIDATE_SECRET` the endpoint answers `503` by design.
 
 Set `CONTENT_SOURCE=remote` and `CONTENT_ENDPOINT` in Vercel. Reads then go
 through `fetchJson` (6s timeout, one retry), every record is validated, and a
-failure falls back to the last-known-good snapshot and then to the seed data — a
-provider outage degrades freshness, never availability. `CONTENT_CACHE_DIR`
+failure falls back to the last-known-good snapshot and then to an empty list — a
+provider outage degrades freshness, and a cold outage hides the desk rather than
+inventing content for it. `CONTENT_CACHE_DIR`
 controls where snapshots live; on Vercel leave it unset (the temp directory is
 per-instance, which is fine for a fallback).
 
@@ -103,7 +104,6 @@ per-instance, which is fine for a fallback).
 | `npm run typecheck` | any TypeScript error |
 | `npm run lint` | any ESLint error |
 | `npm run test` | any Vitest unit fails |
-| `npm run check:images` | never (warnings only) |
 | `npm run analyze` | a prerendered route exceeds the gzip budget |
 | `npm run audit:metadata` | canonical, `og:image` or `twitter:image` missing/mismatched |
 | `npm run audit:a11y` | a page misses `lang`, one `h1`, alt text, or an accessible name |

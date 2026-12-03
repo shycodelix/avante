@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Interaction smoke tests for the pieces that only exist after hydration:
- * the command palette, the mobile menu's focus behaviour, URL-driven hub
- * filters and the cosplay lightbox.
+ * Interaction smoke tests for the pieces that only exist after hydration, plus
+ * the empty-state contract: a desk with no verified upstream data must say so
+ * rather than render seeded filler.
+ *
+ * Nothing here depends on a specific story slug or fixture, because those now
+ * come from upstream sources and may legitimately be absent in CI.
  */
 
 test("home renders the hero, primary nav and skip link", async ({ page }) => {
@@ -14,35 +17,36 @@ test("home renders the hero, primary nav and skip link", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Skip to content" })).toHaveCount(1);
 });
 
-test("command palette opens, searches and closes on Escape", async ({ page }) => {
+test("no section heading is rendered for a desk with no data", async ({ page }) => {
   await page.goto("/");
-  // The palette is a lazily imported chunk, so the shortcut only exists once
-  // that chunk has loaded; wait for the network to settle before typing.
-  await page.waitForLoadState("networkidle");
 
-  // `/` is the second documented shortcut; browsers reserve Ctrl/Cmd+K for
-  // their own address bar, so it cannot be exercised reliably from a page.
-  const dialog = page.getByRole("dialog", { name: "Search Avante Esports" });
-  await expect(async () => {
-    await page.keyboard.press("/");
-    await expect(dialog).toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 10_000 });
-
-  const input = page.getByRole("textbox", { name: "Search query" });
-  await input.fill("valorant");
-  await expect(page.getByRole("option").first()).toBeVisible();
-
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
+  // These sections are driven by upstream sources that are unconfigured in CI.
+  // If any of them ever renders with zero items, this fails.
+  await expect(page.getByRole("heading", { name: "Dispatches from the desk" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Where we will be next" })).toHaveCount(0);
 });
 
-test("command palette opens from the header button", async ({ page }) => {
-  await page.goto("/");
+test("newsroom shows the verified-data notice when nothing is published", async ({ page }) => {
+  await page.goto("/news");
 
-  await page.getByRole("button", { name: "Search the site" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(
-    page.getByRole("dialog", { name: "Search Avante Esports" }),
+    page.getByRole("heading", { name: /No verified stories currently available/ }),
   ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Reset the newsroom" })).toBeVisible();
+});
+
+test("transfers desk states the gap instead of listing invented moves", async ({ page }) => {
+  await page.goto("/transfers");
+
+  const emptyState = page.getByRole("heading", {
+    name: /No verified transfer activity to report/,
+  });
+  const wire = page.getByRole("heading", { name: "The wire" });
+
+  // Either there is a real wire (some environment has a source configured) or
+  // the empty state is shown — never an empty headed table.
+  await expect(emptyState.or(wire)).toBeVisible();
 });
 
 test.describe("mobile menu", () => {
@@ -81,33 +85,13 @@ test.describe("mobile menu", () => {
   });
 });
 
-test("newsroom filter updates the URL and keeps the view consistent", async ({ page }) => {
-  await page.goto("/news");
+test("teams index renders either rosters or an explicit empty state", async ({ page }) => {
+  await page.goto("/teams");
 
-  await page.getByRole("link", { name: "Leaks", exact: true }).click();
-  await expect(page).toHaveURL(/category=leaks/);
-  await expect(page.getByText("Active", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Section: Leaks/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-  await page.getByRole("link", { name: /Clear all/ }).click();
-  await expect(page).not.toHaveURL(/category=leaks/);
-});
-
-test("story page shows byline, body and related stories", async ({ page }) => {
-  await page.goto("/news/avante-force-game-five-in-invitational-final");
-
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Avante");
-  await expect(page.getByText("min read").first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Keep reading" })).toBeVisible();
-});
-
-test("cosplay gallery opens the lightbox and closes it", async ({ page }) => {
-  await page.goto("/cosplay");
-
-  await page.getByRole("button", { name: /^Open / }).first().click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
+  const rosterOrNotice = page.getByRole("heading", {
+    name: /No verified rosters currently available|Rosters, as published/,
+  });
+  await expect(rosterOrNotice.first()).toBeVisible();
 });

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { CosplayGallery } from "@/components/cosplay-gallery";
+import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { SectionHeading } from "@/components/section-heading";
 import { getCosplay, getEvents } from "@/lib/content";
@@ -24,6 +25,33 @@ export default async function CosplayPage() {
   const events = await getEvents({ upcomingOnly: true });
   const craftNight = events.find((event) => event.name.toLowerCase().includes("craft"));
 
+  if (entries.length === 0) {
+    return (
+      <div className="wrap py-16 md:py-24">
+        <PageHeader
+          label="Cosplay desk"
+          title={
+            <>
+              Twelve weeks of work,
+              <br />
+              one frame of it.
+            </>
+          }
+          description="The scene is built by hand long before it reaches a stage. We photograph the makers, the materials and the repairs — not just the finished character."
+        />
+        <EmptyState
+          className="mt-12"
+          title="No verified cosplay features currently available"
+          description="A build feature needs a maker, a photographer and a finished shoot. Until a real one is published, this gallery is empty and stays out of the navigation."
+          links={[
+            { href: "/", label: "Back to the studio" },
+            { href: "/#contact", label: "Pitch a build" },
+          ]}
+        />
+      </div>
+    );
+  }
+
   return (
     <>
       <PageHeader
@@ -38,7 +66,7 @@ export default async function CosplayPage() {
         description="The scene is built by hand long before it reaches a stage. We photograph the makers, the materials and the repairs — not just the finished character."
         meta={[
           { label: "Features", value: String(entries.length) },
-          { label: "Next build night", value: "12 Dec" },
+          { label: "Build nights", value: craftNight ? "On the calendar" : "TBA" },
         ]}
       />
 
@@ -158,15 +186,17 @@ export default async function CosplayPage() {
             <p className="mt-4 text-[11px] text-bone/57">
               {craftNight
                 ? `${craftNight.venue} · ${craftNight.city} · ${craftNight.startDate}`
-                : "Cebu · dates on the events desk"}
+                : "Cebu · dates announced when confirmed"}
             </p>
           </div>
-          <Link
-            href="/events"
-            className="inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-white"
-          >
-            See the calendar <span aria-hidden>→</span>
-          </Link>
+          {craftNight && (
+            <Link
+              href="/events"
+              className="inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-white"
+            >
+              See the calendar <span aria-hidden>→</span>
+            </Link>
+          )}
         </div>
       </section>
     </>

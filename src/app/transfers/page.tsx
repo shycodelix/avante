@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 
+import { EmptyState } from "@/components/empty-state";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
@@ -60,6 +61,35 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
     getRosterSnapshots(),
     getTransferCounts(),
   ]);
+
+  // No confirmed moves and no planned lineup means there is no transfer desk to
+  // show. Seeded rows used to fill this page; now it states the gap.
+  if (moves.length === 0 && snapshots.length === 0) {
+    return (
+      <div className="wrap py-16 md:py-24">
+        <PageHeader
+          label="Transfers"
+          title={
+            <>
+              Who is moving,
+              <br />
+              and how sure we are.
+            </>
+          }
+          description="A roster wire that labels its own certainty. Confirmed means a club said it. A report means two sources. A rumour stays a rumour until it is signed."
+        />
+        <EmptyState
+          className="mt-12"
+          title="No verified transfer activity to report"
+          description="Nothing has been confirmed, reported by two sources, or attributed to a named reporter. This desk does not publish invented signings to look busy."
+          links={[
+            { href: "/teams", label: "Live rosters" },
+            { href: "/", label: "Back to the studio" },
+          ]}
+        />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -129,7 +159,7 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
 
           {moves.length === 0 ? (
             <p className="py-10 text-sm text-bone/61">
-              No moves match this filter yet. The market is quiet on this desk.
+              No moves match this filter. Clear it to see the whole wire.
             </p>
           ) : (
             <ul>
@@ -182,13 +212,14 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
           )}
         </section>
 
+        {snapshots.length > 0 && (
         <section className="mt-16">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-4 border-b border-bone/15 pb-3">
             <h2 className="font-display text-xl tracking-[-0.02em]">
               Roster snapshots
             </h2>
             <span className="text-[10px] text-bone/57">
-              Planned lineups · 2027
+              Planned lineups
             </span>
           </div>
 
@@ -268,6 +299,7 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
             })}
           </div>
         </section>
+        )}
       </div>
     </>
   );

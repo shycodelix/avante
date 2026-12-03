@@ -19,12 +19,14 @@ src/
 │  ├─ news/[slug]/page.tsx    article template (SSG per story, related stories)
 │  ├─ matches/page.tsx        live tracker + upcoming + results
 │  ├─ leagues/page.tsx        circuit switcher, standings, league context
+│  ├─ teams/page.tsx          live roster index (VLR.gg / Liquipedia / HLTV)
+│  ├─ teams/[slug]/page.tsx   starters, substitutes, coaching staff
 │  ├─ transfers/page.tsx      labelled transfer wire + roster snapshots
 │  ├─ cosplay/page.tsx        editorial spread + interactive gallery
 │  ├─ events/page.tsx         calendar grouped by month
 │  └─ gaming-tech/page.tsx    hardware / patch / design desk
 ├─ components/                presentation only; no data fetching
-├─ data/                      seed datasets (the only files tied to fixtures)
+├─ data/                      brand copy, title taxonomy, hub structure (no fixtures)
 └─ lib/
    ├─ types.ts                the domain model everything is typed against
    ├─ content.ts              content adapter — the single read boundary
@@ -33,9 +35,19 @@ src/
    └─ lenis-store.ts          module-level Lenis handle
 ```
 
-**Data flow:** pages → `lib/content.ts` → `data/*`. Components never import seed
-arrays (except `data/catalogue.ts` for static lookups such as team monograms), so
-swapping a data source is a one-file change.
+**Data flow:** pages → `lib/content.ts` → verified upstream sources (or an empty
+list). Components never import data modules. There are no seeded articles,
+fixtures, standings, transfers or rosters: when a source is unconfigured or
+empty, the reader returns `[]`, `lib/availability.ts` reports the section as
+unavailable, and navigation, sitemap and search hide it while a direct visit
+renders an explicit empty-state notice.
+
+**Roster sync:** `lib/esports/sync.ts` tracks teams (`TRACKED_TEAMS`), extracts
+their roster with a timeout-bound polite client from one of three sources, and
+writes the parsed result to a last-known-good snapshot. Players are classified as
+active, substitute/inactive, coach, analyst or manager, and `/teams/[slug]`
+renders those groups separately. Country codes are normalised by
+`lib/esports/countries.ts` and rendered by `components/ui/country-flag.tsx`.
 
 **Design system:** tokens live in `src/app/globals.css` under `@theme` — graphite
 surfaces (`ink`), warm paper (`bone`), one structural accent (`cobalt`) used for
@@ -121,7 +133,8 @@ without an entry simply renders without a placeholder.
 
 ### Live behaviour
 
-Live state is seeded, not polled. For production:
+Live state comes from the scores provider (`MATCHES_SOURCE=pandascore`). With
+no provider configured the board is empty and hidden. For lower latency:
 
 1. Keep hub pages on ISR (`revalidate = 60` on `/matches`) for a cheap "near-live"
    board, **or** fetch client-side for second-by-second scores.
@@ -164,9 +177,11 @@ no build settings, no environment variables, no rewrites required. Every route i
 statically rendered or ISR-cached, so the default deployment is fast without a
 paid tier. Fonts are self-hosted through `next/font` at build time.
 
-**Notes on this build:** all fixtures, standings, transfers and stories are seed
-data in `src/data`. `SEED_NOW` in `lib/content.ts` fixes "today" to 22 Nov 2026 so
-the calendar and "upcoming" logic stay deterministic in builds.
+**Notes on this build:** nothing is seeded. Stories, fixtures, standings,
+transfers, cosplay and events appear only when a verified upstream source returns
+them; rosters come from the team sources listed under `TRACKED_TEAMS`. A desk with
+no data hides its homepage section, its nav entry and its sitemap URL, and says so
+if visited directly.
 
 ---
 
@@ -181,6 +196,9 @@ All optional; the site builds and runs with none of them set. See `.env.example`
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin for canonical links, OG URLs, `robots.txt` and `sitemap.xml` | Falls back to `https://avanteesports.vercel.app` |
 | `REVALIDATE_SECRET` | Shared secret for `POST /api/revalidate` | Endpoint answers `503` and refuses to flush |
 | `CONTENT_CACHE_DIR` | Directory for last-known-good content snapshots | Uses a folder in the OS temp directory |
+| `CONTENT_SOURCE` / `CONTENT_ENDPOINT` | Remote editorial CMS | Editorial desks stay empty and hidden |
+| `MATCHES_SOURCE` / `PANDASCORE_TOKEN` | Fixtures provider | Match board stays empty and hidden |
+| `TRACKED_TEAMS` | Teams synced for rosters, `source:id/slug` | Defaults to `vlr:25782/avante-esports` |
 
 ### Endpoints
 
@@ -210,12 +228,10 @@ malformed records and reports why, which is what `/api/health` surfaces as
 
 ```bash
 npm run dev          # local dev server on 0.0.0.0:3000
-npm run verify       # typecheck + lint + image check + unit tests
+npm run verify       # typecheck + lint + unit tests
 npm run lint         # ESLint (flat config, eslint-config-next core-web-vitals)
-npm run build        # production build (prebuild runs check:images)
-npm run check:images # warns about stories without a photograph
+npm run build        # production build
 npm run images:blur  # regenerate blur placeholders after adding a photo
-npm run new:story    # scaffold a story record or a previewable draft
 npm run test:e2e     # Playwright + axe against the production build
 ```
 
@@ -224,13 +240,13 @@ npm run test:e2e     # Playwright + axe against the production build
 `src/lib/source.ts` is the only place that knows where stories come from.
 `CONTENT_SOURCE=remote` + `CONTENT_ENDPOINT` switches reads to a remote payload:
 each record is checked by `validateArticleList()`, the valid ones are cached as a
-snapshot, and any failure falls back to the snapshot and then to
-`src/data/articles.ts`. Unset means seed data, which keeps builds offline and
-deterministic.
+snapshot, and any failure falls back to the snapshot and then to an empty list.
+Unset means no editorial source, so every editorial desk is empty and hidden —
+there is no seed fallback to mask a broken integration.
 
 `MATCHES_SOURCE=pandascore` does the same for fixtures: `PANDASCORE_TOKEN` +
 `MATCHES_ENDPOINT`, mapped through `src/lib/adapters/pandascore.ts`, validated,
-snapshotted, and falling back to `src/data/matches.ts`. The mapping is pure and
+snapshotted, and falling back to an empty board. The mapping is pure and
 fixture-tested (`src/lib/adapters/pandascore.test.ts`), so it can be reviewed
 without a token. Clubs the provider introduces are registered at read time
 (`src/lib/teams.ts`) so badges show a real name and monogram, never a raw id.

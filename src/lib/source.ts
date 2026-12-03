@@ -1,7 +1,5 @@
 import { cache } from "react";
 
-import { articles as seedArticles } from "@/data/articles";
-import { matches as seedMatches } from "@/data/matches";
 import { fetchPandaScoreMatches, type MappedMatches } from "@/lib/adapters/pandascore";
 import { fetchJson, withSnapshot } from "@/lib/http";
 import { registerTeams } from "@/lib/teams";
@@ -9,23 +7,23 @@ import type { Article, Match } from "@/lib/types";
 import { isRecord, validateArticleList } from "@/lib/validation";
 
 /**
- * Where content comes from.
+ * Where live content comes from.
  *
- * The seed arrays are the default and keep builds deterministic and offline.
- * `CONTENT_SOURCE=remote` switches stories to a validated fetch, and
- * `MATCHES_SOURCE=pandascore` switches fixtures to a scores provider. Both fall
- * back to the last-good snapshot and then to the seed, so no page or component
- * knows which mode is active.
+ * There is no seed fallback any more. If a source is not configured, or answers
+ * with nothing usable, the read returns an empty list and the section hides. That
+ * is the whole point: the site never invents a story, a fixture or a table.
  */
-export const CONTENT_SOURCE = process.env.CONTENT_SOURCE === "remote" ? "remote" : "seed";
+export const CONTENT_SOURCE = process.env.CONTENT_SOURCE === "remote" ? "remote" : "none";
 export const MATCHES_SOURCE =
-  process.env.MATCHES_SOURCE === "pandascore" ? "pandascore" : "seed";
+  process.env.MATCHES_SOURCE === "pandascore" ? "pandascore" : "none";
 
 const ENDPOINT = process.env.CONTENT_ENDPOINT;
 const TIMEOUT_MS = Number(process.env.CONTENT_TIMEOUT_MS ?? 6_000);
 const PANDASCORE_TOKEN = process.env.PANDASCORE_TOKEN;
 const MATCHES_ENDPOINT =
   process.env.MATCHES_ENDPOINT ?? "https://api.pandascore.co/matches/upcoming";
+
+const EMPTY_MATCHES: MappedMatches = { matches: [], teams: [] };
 
 async function loadRemoteArticles(): Promise<Article[]> {
   if (!ENDPOINT) throw new Error("CONTENT_ENDPOINT is not set");
@@ -42,9 +40,7 @@ async function loadRemoteArticles(): Promise<Article[]> {
 
       const result = validateArticleList(payload);
       if (result.ok.length === 0) {
-        throw new Error(
-          `no valid stories in payload (${result.rejected.length} rejected)`,
-        );
+        throw new Error(`no valid stories in payload (${result.rejected.length} rejected)`);
       }
       if (result.rejected.length > 0) {
         console.warn(
@@ -52,7 +48,6 @@ async function loadRemoteArticles(): Promise<Article[]> {
           result.rejected.slice(0, 5),
         );
       }
-
       return result.ok as Article[];
     },
     validate: (value) => validateArticleList(value).ok.length > 0,
@@ -87,34 +82,24 @@ async function loadRemoteMatches(): Promise<MappedMatches> {
   return snapshot.data;
 }
 
-/**
- * Per-request memoised story list. `cache()` keeps a page that reads articles
- * five times from fetching five times, without pinning data across requests.
- */
+/** Published stories, or an empty list. Never seeded. */
 export const getSourceArticles = cache(async (): Promise<Article[]> => {
-  if (CONTENT_SOURCE !== "remote") return seedArticles;
+  if (CONTENT_SOURCE !== "remote") return [];
 
   try {
     return await loadRemoteArticles();
   } catch (error) {
     console.warn(
-      "[content] remote source unavailable, using seed stories:",
+      "[content] remote source unavailable, publishing no stories:",
       error instanceof Error ? error.message : error,
     );
-    return seedArticles;
+    return [];
   }
 });
 
-/**
- * Matches plus any clubs the provider introduced.
- *
- * Teams are registered before the list is returned, so a component that renders
- * a `TeamBadge` after awaiting matches always finds them.
- */
+/** Fixtures from the scores provider, or an empty list. Never seeded. */
 export const getSourceMatches = cache(async (): Promise<MappedMatches> => {
-  if (MATCHES_SOURCE !== "pandascore") {
-    return { matches: seedMatches, teams: [] };
-  }
+  if (MATCHES_SOURCE !== "pandascore") return EMPTY_MATCHES;
 
   try {
     const mapped = await loadRemoteMatches();
@@ -122,26 +107,30 @@ export const getSourceMatches = cache(async (): Promise<MappedMatches> => {
     return mapped;
   } catch (error) {
     console.warn(
-      "[matches] remote source unavailable, using seed fixtures:",
+      "[matches] scores source unavailable, publishing no fixtures:",
       error instanceof Error ? error.message : error,
     );
-    return { matches: seedMatches, teams: [] };
+    return EMPTY_MATCHES;
   }
 });
 
-/** Exposed for `/api/health` without leaking the endpoint or token itself. */
+/** Exposed for `/api/health` without leaking endpoints or tokens. */
 export function getSourceStatus(): {
-  articles: { mode: "seed" | "remote"; configured: boolean };
-  matches: { mode: "seed" | "pandascore"; configured: boolean };
+  articles: { mode: "none" | "remote"; configured: boolean; label: string };
+  matches: { mode: "none" | "pandascore"; configured: boolean; label: string };
 } {
   return {
-    articles: { mode: CONTENT_SOURCE, configured: Boolean(ENDPOINT) },
-    matches: { mode: MATCHES_SOURCE, configured: Boolean(PANDASCORE_TOKEN) },
+    articles: {
+      mode: CONTENT_SOURCE,
+      configured: Boolean(ENDPOINT),
+      label: ENDPOINT ?? "no CMS configured",
+    },
+    matches: {
+      mode: MATCHES_SOURCE,
+      configured: Boolean(PANDASCORE_TOKEN),
+      label: PANDASCORE_TOKEN ? "PandaScore" : "no scores provider configured",
+    },
   };
-}
-
-export function getSeedMatchCount(): number {
-  return seedMatches.length;
 }
 
 export type { Match };

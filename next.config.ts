@@ -21,7 +21,9 @@ const CSP_REPORT_ONLY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  // Flags are served from flagcdn and player portraits from the source CDNs
+  // (VLR uses owcdn.net). Both are third-party images, not scripts.
+  "img-src 'self' data: blob: https://flagcdn.com https://owcdn.net https://www.vlr.gg",
   "font-src 'self' data:",
   "connect-src 'self'",
   "media-src 'self'",

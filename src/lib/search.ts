@@ -9,7 +9,7 @@ export interface SearchEntry {
   id: string;
   href: string;
   title: string;
-  kind: "Story" | "Section" | "Match" | "League" | "Event" | "Cosplay";
+  kind: "Story" | "Section" | "Match" | "League" | "Event" | "Cosplay" | "Team";
   meta: string;
   keywords: string;
 }
