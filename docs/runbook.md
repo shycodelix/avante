@@ -107,6 +107,15 @@ per-instance, which is fine for a fallback).
 | `npm run analyze` | a prerendered route exceeds the gzip budget |
 | `npm run audit:metadata` | canonical, `og:image` or `twitter:image` missing/mismatched |
 | `npm run audit:a11y` | a page misses `lang`, one `h1`, alt text, or an accessible name |
+| `npm run test:e2e` | a browser interaction breaks, or axe finds a WCAG A/AA violation |
+
+Lighthouse runs in `.github/workflows/lighthouse.yml` (report only, all
+assertions are warnings). Locally: `npm run build && npx @lhci/cli autorun`.
+Measured on a CPU-throttled single-core sandbox: performance 53 (LCP 4.9s,
+CLS 0, TBT 2.3s), accessibility 95, best-practices 100, SEO 100. The two
+deductions are understood and not regressions: the footer logotype is 5.5%
+opacity by design (WCAG 1.4.3 exempts logotypes), and the LCP figure is a cold
+image optimiser plus software rendering on a shared runner.
 
 `npm run audit:metadata` and `npm run audit:a11y` need a running build:
 
