@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import { EmailAuthForm } from "@/components/email-auth-form";
 import { useHydrated } from "@/lib/use-hydrated";
+import { registerDismissLayer } from "@/lib/dismiss-stack";
 import { TeamBadge } from "@/components/team-badge";
 import { titles, teamById } from "@/data/catalogue";
 import { providerName } from "@/lib/account";
@@ -71,7 +72,10 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/session", { cache: "no-store" })
+    fetch("/api/auth/session", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(6_000),
+    })
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: SessionPayload | null) => {
         if (active && payload) setSession(payload);
@@ -88,14 +92,14 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
       return;
     }
     getLenis()?.stop();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("keydown", onKey);
       getLenis()?.start();
     };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    return registerDismissLayer(() => setOpen(false));
   }, [open]);
 
   const user = session?.user ?? null;
@@ -122,6 +126,7 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
+        signal: AbortSignal.timeout(12_000),
       });
       const payload = (await response.json()) as { user?: SessionUser; error?: string };
       if (!response.ok || !payload.user) {
@@ -140,12 +145,22 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
 
   async function signOut() {
     setPending(true);
+    setNote(undefined);
     try {
-      await fetch("/api/auth/signout", { method: "POST" });
+      const response = await fetch("/api/auth/signout", {
+        method: "POST",
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!response.ok) {
+        setNote("Could not sign out. Try again.");
+        return;
+      }
       setSession((current) =>
         current ? { ...current, authenticated: false, user: null } : current,
       );
       setOpen(false);
+    } catch {
+      setNote("The connection dropped. Try again.");
     } finally {
       setPending(false);
     }

@@ -111,3 +111,52 @@ test("PandaScore standings preserve tied ranks and normalize optional team recor
   assert.equal(standings[1].logoUrl, undefined);
   assert.equal(mapPandaScoreStanding({ rank: -1, team: { id: 0, name: "invalid" } }), null);
 });
+
+
+
+const { fuzzyScore } = require("../src/lib/fuzzy-search.ts");
+const { registerDismissLayer } = require("../src/lib/dismiss-stack.ts");
+
+test("fuzzy search prioritizes direct matches and supports subsequences", () => {
+  assert.equal(fuzzyScore("VCT", "vct"), 0);
+  assert.equal(fuzzyScore("VCT 2027", "vct"), 1);
+  assert.equal(fuzzyScore("VCT 2027 partnership", "partnership"), 2);
+  assert.ok(fuzzyScore("League of Legends", "leg") >= 3);
+  assert.equal(fuzzyScore("League of Legends", "xyz"), -1);
+});
+
+test("Escape dismisses only the topmost registered overlay", () => {
+  const originalWindow = globalThis.window;
+  const listeners = new Map();
+  globalThis.window = {
+    addEventListener: (name, listener) => listeners.set(name, listener),
+    removeEventListener: (name, listener) => {
+      if (listeners.get(name) === listener) listeners.delete(name);
+    },
+  };
+
+  const dismissed = [];
+  let removeFirst;
+  let removeSecond;
+  try {
+    removeFirst = registerDismissLayer(() => dismissed.push("first"));
+    removeSecond = registerDismissLayer(() => dismissed.push("second"));
+    const event = {
+      key: "Escape",
+      prevented: false,
+      preventDefault() { this.prevented = true; },
+      stopImmediatePropagation() {},
+    };
+
+    listeners.get("keydown")(event);
+    assert.equal(event.prevented, true);
+    assert.deepEqual(dismissed, ["second"]);
+    removeSecond();
+    listeners.get("keydown")(event);
+    assert.deepEqual(dismissed, ["second", "first"]);
+  } finally {
+    removeSecond?.();
+    removeFirst?.();
+    globalThis.window = originalWindow;
+  }
+});

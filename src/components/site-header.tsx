@@ -14,6 +14,7 @@ import { SocialLinks } from "@/components/social-links";
 import { AccountMenu } from "@/components/account-menu";
 import { CommandPalette } from "@/components/command-palette";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { registerDismissLayer } from "@/lib/dismiss-stack";
 
 /** Primary routes, in the order a reader actually uses them. */
 const NAV = [
@@ -65,17 +66,17 @@ export function SiteHeader({
     }
 
     getLenis()?.stop();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenPath(null);
-    };
     const onPopState = () => setOpenPath(null);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("popstate", onPopState);
     return () => {
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("popstate", onPopState);
       getLenis()?.start();
     };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    return registerDismissLayer(() => setOpenPath(null));
   }, [open]);
 
   return (

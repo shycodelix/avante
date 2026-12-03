@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useHydrated } from "@/lib/use-hydrated";
-import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 
-import { cn } from "@/lib/cn";
 import { getLenis } from "@/lib/lenis-store";
+import { registerDismissLayer } from "@/lib/dismiss-stack";
+import { fuzzyScore } from "@/lib/fuzzy-search";
 import type { SearchItem } from "@/lib/types";
 
 /** A query narrows to the best matches; the unfiltered list shows each group. */
@@ -20,57 +20,95 @@ const MAX_PER_GROUP: Record<SearchItem["group"], number> = {
   Titles: 6,
   Authors: 6,
 };
+const SEARCH_GROUPS = new Set<SearchItem["group"]>([
+  "Pages",
+  "Teams",
+  "Stories",
+  "Tournaments",
+  "Titles",
+  "Authors",
+]);
 
-/**
- * How well a row matches: label before badge before hint. Without this a single
- * letter filled the 24-row cut with whichever rows came first in the index, so
- * Stories and Titles never surfaced however well they matched.
- */
-function rank(item: SearchItem, needle: string): number {
-  const hit = (text: string) =>
-    text === needle ? 0 : text.startsWith(needle) ? 1 : text.includes(needle) ? 2 : -1;
-
-  const byLabel = hit(item.label.toLowerCase());
-  if (byLabel >= 0) return byLabel;
-
-  const byBadge = hit((item.badge ?? "").toLowerCase());
-  if (byBadge >= 0) return 3 + byBadge;
-
-  // Hints are only searched from three characters (see `results`).
-  const byHint = needle.length >= 3 ? hit((item.hint ?? "").toLowerCase()) : -1;
-  return byHint >= 0 ? 6 + byHint : 9;
+function isSearchItem(value: unknown): value is SearchItem {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.id === "string" &&
+    item.id.length <= 200 &&
+    typeof item.label === "string" &&
+    item.label.length <= 200 &&
+    typeof item.group === "string" &&
+    SEARCH_GROUPS.has(item.group as SearchItem["group"]) &&
+    typeof item.href === "string" &&
+    item.href.startsWith("/") &&
+    !item.href.startsWith("//") &&
+    !item.href.includes("\\") &&
+    (item.hint === undefined || typeof item.hint === "string") &&
+    (item.badge === undefined || typeof item.badge === "string")
+  );
 }
+
+function parseSearchItems(payload: unknown): SearchItem[] | undefined {
+  if (typeof payload !== "object" || payload === null || !("items" in payload)) {
+    return undefined;
+  }
+  const items = (payload as { items?: unknown }).items;
+  return Array.isArray(items) && items.every(isSearchItem) ? items : undefined;
+}
+
+function rank(item: SearchItem, needle: string): number {
+  const label = fuzzyScore(item.label, needle);
+  if (label >= 0) return label;
+
+  const badge = fuzzyScore(item.badge ?? "", needle);
+  if (badge >= 0) return 20 + badge;
+
+  const hint = needle.length >= 3 ? fuzzyScore(item.hint ?? "", needle) : -1;
+  return hint >= 0 ? 40 + hint : 100;
+}
+
+function CommandPaletteLoading() {
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search Avante Esports"
+      className="fixed inset-0 z-[90] flex items-start justify-center bg-ink/85 px-4 py-10 backdrop-blur-sm sm:py-16"
+    >
+      <p role="status" className="w-full max-w-xl border border-bone/15 bg-ink-2 px-4 py-6 text-[12px] text-bone/55">
+        Opening search…
+      </p>
+    </div>
+  );
+}
+
+const CommandPaletteDialog = dynamic(
+  () => import("./command-palette-dialog").then((module) => module.CommandPaletteDialog),
+  { ssr: false, loading: CommandPaletteLoading },
+);
 
 /**
  * Command palette — `⌘K` / `Ctrl K` to jump to any page, team, story,
- * tournament or title.
- *
- * The index is read from `/api/search` the first time the palette opens rather
- * than with the page, because most sessions never search and the read costs a
- * provider round trip. The trigger sits in the header, which carries
- * `backdrop-blur`, so the dialog is portalled to `document.body`.
+ * tournament or title. Its modal UI is downloaded only the first time it opens.
  */
 export function CommandPalette() {
   const router = useRouter();
   const mounted = useHydrated();
   const [open, setOpen] = useState(false);
+  const [dialogReady, setDialogReady] = useState(false);
   const [items, setItems] = useState<SearchItem[] | null>(null);
   const [failure, setFailure] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
 
   const results = useMemo(() => {
     if (!items) return [];
 
     const needle = query.trim().toLowerCase();
     if (needle) {
-      // Hints are only searched from three characters: "Team page" and
-      // "Organisation, roster and work" made a one-letter query match nearly
-      // every row, which reads as a broken filter.
       return items
         .map((item, index) => ({ item, index, score: rank(item, needle) }))
-        .filter((entry) => entry.score < 9)
+        .filter((entry) => entry.score < 100)
         .sort((a, b) => a.score - b.score || a.index - b.index)
         .slice(0, MAX_RESULTS)
         .map((entry) => entry.item);
@@ -85,20 +123,31 @@ export function CommandPalette() {
     });
   }, [items, query]);
 
-  function close() {
+  const close = useCallback(() => {
     setOpen(false);
     setQuery("");
     setActive(0);
-  }
+  }, []);
+
+  const show = useCallback(() => {
+    setActive(0);
+    setOpen(true);
+  }, []);
+
+  const handleDialogReady = useCallback(() => setDialogReady(true), []);
 
   useEffect(() => {
     if (!open || items !== null || failure) return;
 
     let live = true;
-    fetch("/api/search", { cache: "no-store" })
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8_000);
+    fetch("/api/search", { cache: "no-store", signal: controller.signal })
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
-      .then((payload: { items?: SearchItem[] }) => {
-        if (live) setItems(payload.items ?? []);
+      .then((payload: unknown) => {
+        const parsed = parseSearchItems(payload);
+        if (!parsed) throw new Error("Invalid search index");
+        if (live) setItems(parsed);
       })
       .catch(() => {
         if (live) setFailure(true);
@@ -106,6 +155,8 @@ export function CommandPalette() {
 
     return () => {
       live = false;
+      window.clearTimeout(timeout);
+      controller.abort();
     };
   }, [open, items, failure]);
 
@@ -116,11 +167,13 @@ export function CommandPalette() {
     }
 
     getLenis()?.stop();
-    input.current?.focus();
-    return () => {
-      getLenis()?.start();
-    };
+    return () => getLenis()?.start();
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    return registerDismissLayer(close);
+  }, [open, close]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -129,26 +182,21 @@ export function CommandPalette() {
       if ((event.metaKey || event.ctrlKey) && key === "k") {
         event.preventDefault();
         if (open) close();
-        else {
-          setActive(0);
-          setOpen(true);
-        }
+        else show();
         return;
       }
       if (!open) return;
 
-      if (event.key === "Escape") {
-        close();
-        return;
-      }
       if (event.key === "ArrowDown") {
         event.preventDefault();
-        setActive((index) => Math.min(index + 1, results.length - 1));
+        if (results.length > 0) {
+          setActive((index) => Math.min(index + 1, results.length - 1));
+        }
         return;
       }
       if (event.key === "ArrowUp") {
         event.preventDefault();
-        setActive((index) => Math.max(index - 1, 0));
+        if (results.length > 0) setActive((index) => Math.max(index - 1, 0));
         return;
       }
       if (event.key === "Enter") {
@@ -161,7 +209,7 @@ export function CommandPalette() {
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, results, active, router]);
+  }, [open, results, active, router, close, show]);
 
   function go(item: SearchItem) {
     close();
@@ -172,10 +220,7 @@ export function CommandPalette() {
     <>
       <button
         type="button"
-        onClick={() => {
-          setActive(0);
-          setOpen(true);
-        }}
+        onClick={show}
         aria-label="Search"
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
@@ -191,150 +236,25 @@ export function CommandPalette() {
         </kbd>
       </button>
 
-      {mounted &&
-        createPortal(
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                role="dialog"
-                aria-modal="true"
-                aria-label="Search Avante Esports"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.18 }}
-                className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto overscroll-contain bg-ink/85 px-4 py-10 backdrop-blur-sm sm:py-16"
-                data-lenis-prevent
-                onClick={(event) => {
-                  if (event.target === event.currentTarget) close();
-                }}
-              >
-                <motion.div
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="w-full max-w-xl border border-bone/15 bg-ink-2 shadow-2xl"
-                >
-                  <div className="flex items-center gap-3 border-b border-bone/10 px-4 py-3">
-                    <svg viewBox="0 0 16 16" aria-hidden className="h-4 w-4 shrink-0 text-bone/35">
-                      <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                      <path d="M10.4 10.4 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                    </svg>
-                    <input
-                      ref={input}
-                      value={query}
-                      onChange={(event) => {
-                        setQuery(event.target.value);
-                        setActive(0);
-                      }}
-                      type="text"
-                      role="combobox"
-                      aria-expanded={results.length > 0}
-                      aria-controls="command-results"
-                      aria-autocomplete="list"
-                      aria-activedescendant={
-                        results[active] ? `command-option-${active}` : undefined
-                      }
-                      autoComplete="off"
-                      spellCheck={false}
-                      placeholder="Jump to a team, story, tournament or page"
-                      className="min-w-0 flex-1 bg-transparent text-[14px] text-bone outline-none placeholder:text-bone/30"
-                    />
-                    <button
-                      type="button"
-                      onClick={close}
-                      className="shrink-0 border border-bone/15 px-2 py-1 text-[10px] text-bone/50 transition-colors hover:border-bone/40 hover:text-bone"
-                    >
-                      Esc
-                    </button>
-                  </div>
-
-                  <div
-                    id="command-results"
-                    role="listbox"
-                    aria-label="Results"
-                    className="max-h-[55vh] overflow-y-auto py-1"
-                  >
-                    {failure ? (
-                      <div className="px-4 py-6">
-                        <p className="text-[12px] text-bone/60">
-                          The index could not be read.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setFailure(false)}
-                          className="mt-3 border border-bone/25 px-2.5 py-1 text-[11px] text-bone transition-colors hover:border-cobalt"
-                        >
-                          Try again
-                        </button>
-                      </div>
-                    ) : items === null ? (
-                      <p className="px-4 py-6 text-[12px] text-bone/45">Reading the index…</p>
-                    ) : results.length === 0 ? (
-                      <p className="px-4 py-6 text-[12px] text-bone/45">
-                        Nothing matches “{query.trim()}”.
-                      </p>
-                    ) : (
-                      results.map((item, index) => {
-                        const startsGroup =
-                          index === 0 || results[index - 1].group !== item.group;
-                        const selected = index === active;
-                        return (
-                          <div key={item.id}>
-                            {startsGroup && (
-                              <p
-                                role="presentation"
-                                className="px-4 pb-1 pt-3 text-[10px] uppercase tracking-[0.12em] text-bone/30"
-                              >
-                                {item.group}
-                              </p>
-                            )}
-                            <button
-                              type="button"
-                              id={`command-option-${index}`}
-                              role="option"
-                              aria-selected={selected}
-                              tabIndex={-1}
-                              onMouseEnter={() => setActive(index)}
-                              onClick={() => go(item)}
-                              className={cn(
-                                "flex w-full items-center justify-between gap-4 border-l px-4 py-2 text-left transition-colors",
-                                selected
-                                  ? "border-cobalt bg-cobalt/10 text-bone"
-                                  : "border-transparent text-bone/70 hover:bg-bone/5 hover:text-bone",
-                              )}
-                            >
-                              <span className="flex min-w-0 items-center gap-2">
-                                {item.badge && (
-                                  <span className="shrink-0 border border-bone/15 px-1 py-0.5 text-[9px] leading-none text-bone/45">
-                                    {item.badge}
-                                  </span>
-                                )}
-                                <span className="truncate text-[13px]">{item.label}</span>
-                              </span>
-                              {item.hint && (
-                                <span className="shrink-0 text-[10px] text-bone/35">
-                                  {item.hint}
-                                </span>
-                              )}
-                            </button>
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 border-t border-bone/10 px-4 py-2 text-[10px] text-bone/30">
-                    <span>↑ ↓ to move · Enter to open</span>
-                    <span className="hidden sm:inline">Esc to close</span>
-                  </div>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
+      {mounted && (open || dialogReady) && (
+        <CommandPaletteDialog
+          open={open}
+          active={active}
+          failure={failure}
+          loading={items === null}
+          onActiveChange={setActive}
+          onClose={close}
+          onReady={handleDialogReady}
+          onQueryChange={(value) => {
+            setQuery(value);
+            setActive(0);
+          }}
+          onRetry={() => setFailure(false)}
+          onSelect={go}
+          query={query}
+          results={results}
+        />
+      )}
     </>
   );
 }

@@ -1,0 +1,184 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
+
+import { cn } from "@/lib/cn";
+import type { SearchItem } from "@/lib/types";
+
+export function CommandPaletteDialog({
+  active,
+  failure,
+  loading,
+  onActiveChange,
+  onClose,
+  onQueryChange,
+  onReady,
+  onRetry,
+  onSelect,
+  open,
+  query,
+  results,
+}: {
+  active: number;
+  failure: boolean;
+  loading: boolean;
+  onActiveChange: (index: number) => void;
+  onClose: () => void;
+  onQueryChange: (query: string) => void;
+  onReady: () => void;
+  onRetry: () => void;
+  onSelect: (item: SearchItem) => void;
+  open: boolean;
+  query: string;
+  results: SearchItem[];
+}) {
+  const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    onReady();
+  }, [onReady]);
+
+  useEffect(() => {
+    if (open) input.current?.focus();
+  }, [open]);
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search Avante Esports"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto overscroll-contain bg-ink/85 px-4 py-10 backdrop-blur-sm sm:py-16"
+          data-lenis-prevent
+          onClick={(event) => {
+            if (event.target === event.currentTarget) onClose();
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-xl border border-bone/15 bg-ink-2 shadow-2xl"
+          >
+            <div className="flex items-center gap-3 border-b border-bone/10 px-4 py-3">
+              <svg viewBox="0 0 16 16" aria-hidden className="h-4 w-4 shrink-0 text-bone/35">
+                <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                <path d="M10.4 10.4 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              </svg>
+              <input
+                ref={input}
+                value={query}
+                onChange={(event) => onQueryChange(event.target.value)}
+                type="text"
+                role="combobox"
+                aria-expanded={results.length > 0}
+                aria-controls="command-results"
+                aria-autocomplete="list"
+                aria-activedescendant={
+                  results[active] ? `command-option-${active}` : undefined
+                }
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Jump to a team, story, tournament or page"
+                className="min-w-0 flex-1 bg-transparent text-[14px] text-bone outline-none placeholder:text-bone/30"
+              />
+              <button
+                type="button"
+                onClick={onClose}
+                className="shrink-0 border border-bone/15 px-2 py-1 text-[10px] text-bone/50 transition-colors hover:border-bone/40 hover:text-bone"
+              >
+                Esc
+              </button>
+            </div>
+
+            <div
+              id="command-results"
+              role="listbox"
+              aria-label="Results"
+              className="max-h-[55vh] overflow-y-auto py-1"
+            >
+              {failure ? (
+                <div className="px-4 py-6">
+                  <p className="text-[12px] text-bone/60">The index could not be read.</p>
+                  <button
+                    type="button"
+                    onClick={onRetry}
+                    className="mt-3 border border-bone/25 px-2.5 py-1 text-[11px] text-bone transition-colors hover:border-cobalt"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : loading ? (
+                <p className="px-4 py-6 text-[12px] text-bone/45" role="status">
+                  Reading the index…
+                </p>
+              ) : results.length === 0 ? (
+                <p className="px-4 py-6 text-[12px] text-bone/45">
+                  Nothing matches “{query.trim()}”.
+                </p>
+              ) : (
+                results.map((item, index) => {
+                  const startsGroup = index === 0 || results[index - 1].group !== item.group;
+                  const selected = index === active;
+                  return (
+                    <div key={item.id}>
+                      {startsGroup && (
+                        <p
+                          role="presentation"
+                          className="px-4 pb-1 pt-3 text-[10px] uppercase tracking-[0.12em] text-bone/30"
+                        >
+                          {item.group}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        id={`command-option-${index}`}
+                        role="option"
+                        aria-selected={selected}
+                        tabIndex={-1}
+                        onMouseEnter={() => onActiveChange(index)}
+                        onClick={() => onSelect(item)}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-4 border-l px-4 py-2 text-left transition-colors",
+                          selected
+                            ? "border-cobalt bg-cobalt/10 text-bone"
+                            : "border-transparent text-bone/70 hover:bg-bone/5 hover:text-bone",
+                        )}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          {item.badge && (
+                            <span className="shrink-0 border border-bone/15 px-1 py-0.5 text-[9px] leading-none text-bone/45">
+                              {item.badge}
+                            </span>
+                          )}
+                          <span className="truncate text-[13px]">{item.label}</span>
+                        </span>
+                        {item.hint && (
+                          <span className="shrink-0 text-[10px] text-bone/35">{item.hint}</span>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-bone/10 px-4 py-2 text-[10px] text-bone/30">
+              <span>↑ ↓ to move · Enter to open</span>
+              <span className="hidden sm:inline">Esc to close</span>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}

@@ -25,7 +25,10 @@ export function BookmarkButton({ slug, className }: { slug: string; className?: 
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/session", { cache: "no-store" })
+    fetch("/api/auth/session", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(6_000),
+    })
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: SessionPayload | null) => {
         if (!active) return;
@@ -48,6 +51,7 @@ export function BookmarkButton({ slug, className }: { slug: string; className?: 
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "toggle-bookmark", articleSlug: slug }),
+        signal: AbortSignal.timeout(12_000),
       });
       const payload = (await response.json()) as { user?: SessionUser; error?: string };
       if (!response.ok || !payload.user) {

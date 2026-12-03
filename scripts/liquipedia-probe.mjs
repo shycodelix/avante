@@ -10,7 +10,7 @@
  */
 
 const UA =
-  "AvanteEsportsSite/1.0 (https://avante-inky-ten.vercel.app; avanteesports@gmail.com)";
+  "AvanteEsportsSite/1.0 (https://avanteesports.vercel.app; avanteesports@gmail.com)";
 const WIKI = "leagueoflegends";
 const BASE = `https://liquipedia.net/${WIKI}/api.php`;
 
@@ -28,6 +28,7 @@ async function lp(params) {
       "Accept-Encoding": "gzip",
       "Accept": "application/json",
     },
+    signal: AbortSignal.timeout(10_000),
   });
 
   if (!response.ok) {

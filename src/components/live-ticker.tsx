@@ -123,7 +123,10 @@ export function LiveTicker({ board }: { board: LiveBoard }) {
     let active = true;
     const refresh = async () => {
       try {
-        const response = await fetch("/api/ticker", { cache: "no-store" });
+        const response = await fetch("/api/ticker", {
+          cache: "no-store",
+          signal: AbortSignal.timeout(8_000),
+        });
         if (!response.ok) return;
         const payload: unknown = await response.json();
         if (typeof payload !== "object" || payload === null) return;

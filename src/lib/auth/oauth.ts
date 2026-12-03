@@ -21,6 +21,8 @@ import { requestOrigin } from "@/lib/site";
 
 import { applePrivateKey, authConfig, isProviderConfigured } from "./config";
 
+const OAUTH_TIMEOUT_MS = 10_000;
+
 export class OAuthError extends Error {
   readonly code: string;
 
@@ -218,8 +220,8 @@ async function postForm(url: string, body: Record<string, string>): Promise<Reco
     },
     body: new URLSearchParams(body).toString(),
     cache: "no-store",
+    signal: AbortSignal.timeout(OAUTH_TIMEOUT_MS),
   });
-
   const text = await response.text();
   let parsed: unknown;
   try {
@@ -293,10 +295,15 @@ export async function finishAuthorization(
     const response = await fetch(authConfig.google.userInfoUrl, {
       headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
       cache: "no-store",
+      signal: AbortSignal.timeout(OAUTH_TIMEOUT_MS),
     });
     if (!response.ok) throw new OAuthError("Google profile request failed", "profile_failed");
 
-    const profile = (await response.json()) as Record<string, unknown>;
+    const payload: unknown = await response.json();
+    if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+      throw new OAuthError("Google returned an invalid profile", "profile_failed");
+    }
+    const profile = payload as Record<string, unknown>;
     const sub = typeof profile.sub === "string" ? profile.sub : undefined;
     const email = typeof profile.email === "string" ? profile.email : undefined;
     if (!sub || !email) throw new OAuthError("Google returned no email address", "no_email");

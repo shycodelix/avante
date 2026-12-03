@@ -20,6 +20,7 @@ async function request(query: string): Promise<unknown> {
     const response = await fetch(`${base}/posts${query}`, {
       headers: { Accept: "application/json" },
       next: { revalidate: wordpressConfig.revalidateSeconds, tags: ["wordpress:posts"] },
+      signal: AbortSignal.timeout(8_000),
     });
     if (!response.ok) return undefined;
     return (await response.json()) as unknown;
