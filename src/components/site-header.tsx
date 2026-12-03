@@ -52,15 +52,12 @@ export function SiteHeader({
   transfers: boolean;
 }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
   const nav = transfers ? NAV : NAV.filter((item) => item.href !== "/transfers");
   const menuLinks = transfers
     ? MENU_LINKS
     : MENU_LINKS.filter((link) => link.href !== "/transfers");
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     if (!open) {
@@ -70,11 +67,14 @@ export function SiteHeader({
 
     getLenis()?.stop();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") setOpenPath(null);
     };
+    const onPopState = () => setOpenPath(null);
     window.addEventListener("keydown", onKey);
+    window.addEventListener("popstate", onPopState);
     return () => {
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPopState);
       getLenis()?.start();
     };
   }, [open]);
@@ -163,7 +163,7 @@ export function SiteHeader({
 
             <button
               type="button"
-              onClick={() => setOpen((value) => !value)}
+              onClick={() => setOpenPath(open ? null : pathname)}
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -214,6 +214,7 @@ export function SiteHeader({
             <nav aria-label="Hubs" className="wrap flex min-h-full flex-col pt-6 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]">
               <Link
                 href="/"
+                onClick={() => setOpenPath(null)}
                 className="group flex items-baseline justify-between border-b border-bone/10 py-4"
               >
                 <span className="font-display text-2xl tracking-tight">Studio</span>
@@ -223,6 +224,7 @@ export function SiteHeader({
                 <Link
                   key={link.href}
                   href={link.href}
+                  onClick={() => setOpenPath(null)}
                   className="group border-b border-bone/10 py-4"
                 >
                   <span className="flex items-baseline justify-between gap-4">

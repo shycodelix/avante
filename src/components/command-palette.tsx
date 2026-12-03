@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -51,21 +52,13 @@ function rank(item: SearchItem, needle: string): number {
  */
 export function CommandPalette() {
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<SearchItem[] | null>(null);
   const [failure, setFailure] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [shortcut, setShortcut] = useState("⌘K");
   const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-    setShortcut(
-      /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "⌘K" : "Ctrl K",
-    );
-  }, []);
 
   const results = useMemo(() => {
     if (!items) return [];
@@ -95,6 +88,7 @@ export function CommandPalette() {
   function close() {
     setOpen(false);
     setQuery("");
+    setActive(0);
   }
 
   useEffect(() => {
@@ -116,10 +110,6 @@ export function CommandPalette() {
   }, [open, items, failure]);
 
   useEffect(() => {
-    setActive(0);
-  }, [query, open]);
-
-  useEffect(() => {
     if (!open) {
       getLenis()?.start();
       return;
@@ -139,7 +129,10 @@ export function CommandPalette() {
       if ((event.metaKey || event.ctrlKey) && key === "k") {
         event.preventDefault();
         if (open) close();
-        else setOpen(true);
+        else {
+          setActive(0);
+          setOpen(true);
+        }
         return;
       }
       if (!open) return;
@@ -179,7 +172,10 @@ export function CommandPalette() {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setActive(0);
+          setOpen(true);
+        }}
         aria-label="Search"
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
@@ -191,7 +187,7 @@ export function CommandPalette() {
         </svg>
         <span className="hidden sm:inline">Search</span>
         <kbd className="hidden border border-bone/15 px-1 text-[9px] text-bone/40 lg:inline">
-          {shortcut}
+          ⌘K / Ctrl+K
         </kbd>
       </button>
 
@@ -228,7 +224,10 @@ export function CommandPalette() {
                     <input
                       ref={input}
                       value={query}
-                      onChange={(event) => setQuery(event.target.value)}
+                      onChange={(event) => {
+                        setQuery(event.target.value);
+                        setActive(0);
+                      }}
                       type="text"
                       role="combobox"
                       aria-expanded={results.length > 0}

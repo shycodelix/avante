@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { EmailAuthForm } from "@/components/email-auth-form";
+import { useHydrated } from "@/lib/use-hydrated";
 import { TeamBadge } from "@/components/team-badge";
 import { titles, teamById } from "@/data/catalogue";
 import { providerName } from "@/lib/account";
@@ -66,11 +67,7 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
    * `backdrop-filter` makes that element the containing block for `fixed`
    * children, so the dialog is portalled to `document.body` instead.
    */
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useHydrated();
 
   useEffect(() => {
     let active = true;

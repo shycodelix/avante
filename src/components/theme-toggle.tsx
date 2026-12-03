@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -8,30 +8,32 @@ export type Theme = "dark" | "light";
 
 /** The key the pre-paint script in the root layout reads. */
 export const THEME_STORAGE_KEY = "avante-theme";
+const THEME_CHANGE_EVENT = "avante-theme-change";
+
+function subscribeTheme(onChange: () => void) {
+  window.addEventListener(THEME_CHANGE_EVENT, onChange);
+  return () => window.removeEventListener(THEME_CHANGE_EVENT, onChange);
+}
+
+function getTheme(): Theme {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
+function getServerTheme(): Theme {
+  return "dark";
+}
 
 function apply(theme: Theme) {
   document.documentElement.dataset.theme = theme;
+  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
-/**
- * Dark / light switch for the whole site.
- *
- * The theme is set on `<html data-theme>` and the tokens in `globals.css` do the
- * repainting, so no component carries a second colour for light mode. The choice
- * is remembered, the system preference is the starting point, and the root layout
- * runs the same lookup before paint so a reader never sees a dark flash.
- */
+/** Dark / light switch for the whole site. */
 export function ThemeToggle({ className }: { className?: string }) {
-  const [theme, setTheme] = useState<Theme>("dark");
-
-  useEffect(() => {
-    const current = document.documentElement.dataset.theme;
-    setTheme(current === "light" ? "light" : "dark");
-  }, []);
+  const theme = useSyncExternalStore(subscribeTheme, getTheme, getServerTheme);
 
   function toggle() {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    setTheme(next);
+    const next: Theme = getTheme() === "dark" ? "light" : "dark";
     apply(next);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, next);
