@@ -13,7 +13,7 @@
 
   /* One structural accent (brand gold) and one status colour (live red). */
   --color-cobalt: #cbb776;
-  --color-cobalt-2: #95783d;
+  --color-cobalt-2: #a88b4f;
   --color-live: #ff3d2e;
 
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system,
@@ -27,8 +27,8 @@
  *
  * The two themes swap the surface and the ink, not the components: every view
  * is written against `ink` for the ground and `bone` for the text, so one block
- * of tokens repaints the whole site. The gold accent is darkened here because
- * the dark-theme gold has too little contrast on paper.
+ * of tokens repaints the whole site. Light-theme muted text and the gold accent
+ * use stronger contrast steps on paper.
  */
 @layer base {
   [data-theme="light"] {
@@ -39,9 +39,9 @@
 
     --color-bone: #12171a;
     --color-bone-2: #2b3336;
-    --color-bone-3: #5c6568;
+    --color-bone-3: #535c5f;
 
-    --color-cobalt: #8a6a24;
+    --color-cobalt: #76581d;
     --color-cobalt-2: #6b5119;
     --color-live: #d42a1c;
 
@@ -105,7 +105,8 @@
  * ground those land between about 2:1 and 3.5:1, under WCAG AA for small text,
  * which is why dates, bylines and table sub-labels read as smudges. Lifting the
  * low steps here fixes every one of them once, rather than editing thirty
- * components and drifting again with the next view.
+ * components and drifting again with the next view. The light theme has its own
+ * mapping because the same opacity on dark text against paper fails AA.
  */
 @layer utilities {
   .text-bone\/20 {
@@ -131,6 +132,35 @@
   }
   .text-bone\/55 {
     color: color-mix(in oklab, var(--color-bone) 87%, transparent);
+  }
+
+  [data-theme="light"] .text-bone\/20 {
+    color: color-mix(in oklab, var(--color-bone) 72%, transparent);
+  }
+  [data-theme="light"] .text-bone\/25 {
+    color: color-mix(in oklab, var(--color-bone) 76%, transparent);
+  }
+  [data-theme="light"] .text-bone\/30 {
+    color: color-mix(in oklab, var(--color-bone) 80%, transparent);
+  }
+  [data-theme="light"] .text-bone\/35 {
+    color: color-mix(in oklab, var(--color-bone) 84%, transparent);
+  }
+  [data-theme="light"] .text-bone\/40 {
+    color: color-mix(in oklab, var(--color-bone) 88%, transparent);
+  }
+  [data-theme="light"] .text-bone\/45 {
+    color: color-mix(in oklab, var(--color-bone) 92%, transparent);
+  }
+  [data-theme="light"] .text-bone\/50 {
+    color: color-mix(in oklab, var(--color-bone) 96%, transparent);
+  }
+  [data-theme="light"] .text-bone\/55 {
+    color: color-mix(in oklab, var(--color-bone) 98%, transparent);
+  }
+
+  .paper .text-ink\/55 {
+    color: color-mix(in oklab, var(--color-ink) 75%, transparent);
   }
 }
 

@@ -29,8 +29,8 @@ export const hubs: HubSeed[] = [
     href: "/leagues",
     name: "Leagues",
     description:
-      "League standings when a connected provider supplies them.",
-    unit: "circuits",
+      "PandaScore tournament tables when event standings are published.",
+    unit: "tables",
   },
   {
     id: "tournaments",
@@ -55,14 +55,6 @@ export const hubs: HubSeed[] = [
     description:
       "OpenDota team rankings and pro-player aggregates for Dota 2.",
     unit: "rows",
-  },
-  {
-    id: "cosplay",
-    href: "/cosplay",
-    name: "Cosplay",
-    description:
-      "Builds, makers and studio shoots. The craft side of the scene, documented properly.",
-    unit: "features",
   },
   {
     id: "events",

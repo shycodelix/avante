@@ -50,7 +50,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={label}
       aria-pressed={theme === "light"}
       className={cn(
-        "flex h-9 w-9 items-center justify-center border border-bone/15 text-bone/60 transition-colors hover:border-bone/40 hover:text-bone",
+        "flex h-11 w-11 shrink-0 items-center justify-center border border-bone/15 text-bone/60 transition-colors hover:border-bone/40 hover:text-bone sm:h-9 sm:w-9",
         className,
       )}
     >

@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   verify:
-    name: Lint, typecheck & build
+    name: Lint, tests, typecheck & build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,6 +30,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Parser fixture tests
+        run: npm test
+
+      - name: Theme contrast tokens
+        run: node scripts/check-theme-contrast.mjs
 
       - name: Lint
         run: npm run lint

@@ -9,12 +9,13 @@ import {
 } from "@/data/agency";
 import { brand, pillars, socials, values } from "@/data/brand";
 import { titles, teams, teamById, titleById } from "@/data/catalogue";
-import { cosplayEntries, events as eventSeed } from "@/data/culture";
+import { events as eventSeed } from "@/data/culture";
 import { hubs as hubSeed } from "@/data/hubs";
 import { capabilities, studioProjects, talent } from "@/data/studio";
 import { SEED_NOW } from "@/lib/clock";
 import { getLiveBoard, getProviderHealth } from "@/lib/esports";
 import { getOpenDotaStats } from "@/lib/esports/providers/opendota-stats";
+import { getPandaScoreTournamentStandings } from "@/lib/esports/providers/pandascore-standings";
 import {
   fetchWordPressArticle,
   fetchWordPressArticles,
@@ -28,7 +29,6 @@ import type {
   Brand,
   BrandValue,
   CaseHighlight,
-  CosplayEntry,
   CreatorProfile,
   EventFormat,
   EventItem,
@@ -318,17 +318,6 @@ export async function getTransferCounts(): Promise<Record<TransferStatus, number
   return { confirmed: 0, verbal: 0, report: 0, rumour: 0, "free-agent": 0 };
 }
 
-// ── Cosplay ────────────────────────────────────────────────────────────────
-
-export async function getCosplay(franchise: string | typeof ALL = ALL): Promise<CosplayEntry[]> {
-  if (franchise === ALL) return cosplayEntries;
-  return cosplayEntries.filter((entry) => entry.franchise === franchise);
-}
-
-export async function getCosplayFranchises(): Promise<string[]> {
-  return Array.from(new Set(cosplayEntries.map((entry) => entry.franchise)));
-}
-
 // ── Events ─────────────────────────────────────────────────────────────────
 
 export interface EventFilter {
@@ -492,33 +481,24 @@ export function transfersAvailable(): boolean {
 }
 
 export async function getHubs(): Promise<HubDefinition[]> {
-  const [
-    news,
-    matchList,
-    transferList,
-    cosplay,
-    eventList,
-    tournamentList,
-    openDota,
-    board,
-  ] = await Promise.all([
-    getArticles(),
-    getMatches(),
-    getTransfers(),
-    getCosplay(),
-    getEvents(),
-    getTournamentList(),
-    getOpenDotaStats(),
-    getLiveBoard(),
-  ]);
+  const [news, matchList, transferList, eventList, tournamentList, openDota, board] =
+    await Promise.all([
+      getArticles(),
+      getMatches(),
+      getTransfers(),
+      getEvents(),
+      getTournamentList(),
+      getOpenDotaStats(),
+      getLiveBoard(),
+    ]);
+  const standings = await getPandaScoreTournamentStandings(board.tournaments);
   const statRows = [...openDota.teams, ...openDota.players, ...board.teamRecords];
 
   const counts: Record<string, number> = {
     news: news.length,
     matches: matchList.length,
-    leagues: 0,
+    leagues: standings.tables.length,
     transfers: transferList.length,
-    cosplay: cosplay.length,
     events: eventList.length,
     tournaments: tournamentList.length,
     stats: statRows.length,

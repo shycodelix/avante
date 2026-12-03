@@ -7,6 +7,7 @@ import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { LiveTicker, LiveTickerFallback } from "@/components/live-ticker";
 import { MotionProvider } from "@/components/motion-provider";
+import { PerformanceMetrics } from "@/components/performance-metrics";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -47,6 +48,7 @@ const THEME_SCRIPT = `(function(){try{var stored=localStorage.getItem("avante-th
 
 export async function generateMetadata(): Promise<Metadata> {
   const head = await headers();
+  const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
   return {
     // Resolved per request, so the card a shared link points at is served by
@@ -55,6 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // not resolve yet, which renders as a blank box. Setting
     // NEXT_PUBLIC_SITE_URL pins it back to one origin.
     metadataBase: new URL(requestOrigin(head)),
+    ...(googleVerification ? { verification: { google: googleVerification } } : {}),
     title: {
     default: "Avante Esports — Built to move forward",
     template: "%s · Avante Esports",
@@ -140,6 +143,7 @@ export default async function RootLayout({
           </Suspense>
           <main id="main">{children}</main>
           <SiteFooter />
+          <PerformanceMetrics />
         </MotionProvider>
       </body>
     </html>

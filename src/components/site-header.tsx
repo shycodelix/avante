@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 
+import { brand } from "@/data/brand";
 import { cn } from "@/lib/cn";
 import { getLenis } from "@/lib/lenis-store";
 import type { SocialLink } from "@/lib/types";
@@ -28,8 +29,7 @@ const MENU_LINKS = [
   { href: "/tournaments", label: "Tournaments", note: "Provider listings and available details" },
   { href: "/transfers", label: "Transfers", note: "Available when a verified source is connected" },
   { href: "/stats", label: "Stats", note: "OpenDota rankings and Dota 2 player aggregates" },
-  { href: "/leagues", label: "Leagues", note: "Standings when a provider supplies them" },
-  { href: "/cosplay", label: "Cosplay", note: "Builds, makers and studio shoots" },
+  { href: "/leagues", label: "Leagues", note: "Tournament standings from PandaScore" },
   { href: "/events", label: "Events", note: "LANs, online cups and studio nights" },
   { href: "/gaming-tech", label: "Gaming & tech", note: "Hardware, patches and meta" },
   { href: "/about", label: "About", note: "The studio, roster and portfolio" },
@@ -82,13 +82,23 @@ export function SiteHeader({
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-bone/10 bg-ink/85 backdrop-blur-md">
-        <div className="wrap flex h-16 items-center justify-between gap-4 md:h-[72px]">
+        <div className="wrap flex h-16 items-center justify-between gap-2 sm:gap-4 md:h-[72px]">
           <Link
             href="/"
             className="group flex shrink-0 items-center"
             aria-label="Avante Esports — home"
           >
-            <span className="relative block h-12 w-[7.75rem] overflow-hidden" aria-hidden>
+            <span className="relative block h-10 w-10 sm:hidden" aria-hidden>
+              <Image
+                src="/brand/avante-mark.svg"
+                alt=""
+                width={64}
+                height={64}
+                priority
+                className="brand-logo h-full w-full bg-transparent"
+              />
+            </span>
+            <span className="relative hidden h-12 w-[7.75rem] overflow-hidden sm:block" aria-hidden>
               <Image
                 src="/brand/avante-logo-white.svg"
                 alt=""
@@ -122,7 +132,7 @@ export function SiteHeader({
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <SocialLinks
               links={socials}
               variant="icons"
@@ -156,9 +166,10 @@ export function SiteHeader({
               onClick={() => setOpen((value) => !value)}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="flex h-9 items-center gap-2 border border-bone/15 px-3 text-[12px] text-bone/80 transition-colors hover:border-bone/40 hover:text-bone lg:hidden"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="flex h-11 w-11 shrink-0 items-center justify-center border border-bone/15 text-[12px] text-bone/80 transition-colors hover:border-bone/40 hover:text-bone sm:h-9 sm:w-auto sm:justify-start sm:gap-2 sm:px-3 lg:hidden"
             >
-              {open ? "Close" : "Menu"}
+              <span className="hidden sm:inline">{open ? "Close" : "Menu"}</span>
               <span className="flex flex-col gap-[3px]" aria-hidden>
                 <span
                   className={cn(
@@ -200,7 +211,7 @@ export function SiteHeader({
             className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-bone/10 bg-ink md:top-[72px] lg:hidden"
             data-lenis-prevent
           >
-            <nav aria-label="Hubs" className="wrap flex min-h-full flex-col py-6">
+            <nav aria-label="Hubs" className="wrap flex min-h-full flex-col pt-6 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]">
               <Link
                 href="/"
                 className="group flex items-baseline justify-between border-b border-bone/10 py-4"
@@ -231,7 +242,7 @@ export function SiteHeader({
                   className="text-[11px] text-bone/45"
                 />
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-bone/10 pt-4 text-[11px] text-bone/40">
-                  <span>Cebu · Philippines · est. 2019</span>
+                  <span>{brand.location.replace(", ", " · ")} · est. {brand.founded}</span>
                   <a
                     className="text-bone/70 underline decoration-cobalt decoration-2 underline-offset-4"
                     href="mailto:avanteesports@gmail.com"

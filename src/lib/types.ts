@@ -381,6 +381,8 @@ export interface BracketRound {
 
 export interface Tournament {
   id: string;
+  /** Provider ID or slug for a detail endpoint; never a display identity. */
+  externalId?: string;
   name: string;
   short: string;
   titleId: TitleId;

@@ -24,8 +24,7 @@ src/
 │  ├─ account/page.tsx        email + Google sign-in, favourites, follows and saved stories
 │  ├─ stats/page.tsx          provider recent team form + OpenDota Dota 2 stats
 │  ├─ about/page.tsx          agency portfolio: four pillars, work, roster, inquiry
-│  ├─ leagues/page.tsx        empty until a standings provider is connected
-│  ├─ cosplay/page.tsx        editorial spread + interactive gallery
+│  ├─ leagues/page.tsx        PandaScore tournament standings where published
 │  ├─ events/page.tsx         calendar grouped by month
 │  ├─ gaming-tech/page.tsx    hardware / patch / design desk
 │  ├─ sitemap.ts, robots.ts   generated from the same content boundary as the pages
@@ -83,7 +82,7 @@ view works before hydration and is shareable.
   the hero and article lead image.
 * **ISR-friendly reads** — `revalidate` exported per route: 60s for live matches
   and the ticker, 120s news, 300s tournaments and transfers, 600s landing/leagues/
-  tech/cosplay/events, 1800s stats. Article routes are statically generated from
+  tech/events, 1800s stats. Article routes are statically generated from
   `generateStaticParams`.
 * **URL as state** — no client filter store to fall out of sync with the address bar.
 
@@ -99,13 +98,12 @@ UI keeps working.
 | --- | --- | --- | --- |
 | `getArticles`, `getArticleBySlug`, `getArticleSlugs`, `getRelatedArticles` | `data/articles.ts` + headless WordPress when `WORDPRESS_API_URL` is set | WordPress REST API (`/wp-json/wp/v2/posts`) | `GET /api/articles?category=&title=&sort=&q=` |
 | `getMatches`, `getLiveMatches`, `getUpcomingMatches`, `getRecentResults` | `lib/esports` provider board | PandaScore, OpenDota and VLR; no fixture fallback | `GET /api/matches?title=&status=` |
-| League standings | No connected source | The `/leagues` page shows no tables until a provider supplies them | — |
+| Tournament standings | PandaScore tournament endpoint; tables appear only when published | Event ranks and ties are preserved; not circuit points | Server-rendered `/leagues` |
 | `getTransfers`, `getTransferCounts` | Empty until a transfer source is connected | No editorial or placeholder moves are served | `GET /api/transfers?title=&status=&team=` |
 | `getLiveBoard` | `lib/esports` provider board | PandaScore, OpenDota, VLR; Liquipedia LPDB only with approved access | `GET /api/ticker`, `GET /api/matches?title=&status=` |
 | `getTournamentList`, `getTournament`, `getActiveTournaments` | `lib/esports` provider board | PandaScore tournaments and Liquipedia LPDB when configured | `GET /api/tournaments?title=&status=` |
 | Dota 2 team and player stats | OpenDota | Provider rankings and selected pro-player aggregates only | `GET /api/stats?title=` |
 | `getAgencyPillars`, `getServiceLines`, `getCaseHighlights`, `getCreators`, `getProcessSteps`, `getInquiryRoutes` | `data/agency.ts` | CMS portfolio collection | `GET /api/about` |
-| `getCosplay`, `getCosplayFranchises` | `data/culture.ts` | CMS gallery collection | `GET /api/cosplay` |
 | `getEvents`, `getUpcomingEvents` | `data/culture.ts` | Calendar / ticketing source | `GET /api/events` |
 | `getStudioProjects`, `getCapabilities` | `data/studio.ts` | CMS case-study collection | `GET /api/studio` |
 | `getTitles`, `getTeam`, `getTalent` | `data/catalogue.ts` | Teams/titles reference service | `GET /api/reference` |
@@ -159,7 +157,7 @@ in `.env.local` / Vercel env vars.
 Drop new artwork in `public/images` and reference it by absolute path
 (`/images/foo.jpg`). `next/image` handles sizing; add `width`/`height` or use the
 existing `fill` + aspect-ratio wrappers. Keep source images ≥1600px wide for
-16:9 crops and ≥1200px tall for 4:5 cosplay crops.
+16:9 crops.
 
 **Pubmats are never cropped.** An esports pubmat bakes the roster, the sponsor
 strip and the event lockup into its edges, so `components/pubmat.tsx` is the only
@@ -316,6 +314,7 @@ VLR.gg and HLTV profiles are credited and linked on the page they were read from
 | `ESPORTS_USER_AGENT` | no | Descriptive UA with a contact address (Liquipedia requires one) |
 | `TEAM_EXTRACTOR_TARGETS` | no | Extra team-page URLs (comma separated) for the direct extractors; seeds live in `web-extractors/targets.ts` |
 | `NEXT_PUBLIC_SITE_URL` | no | Canonical origin for metadata, robots and the sitemap |
+| `GOOGLE_SITE_VERIFICATION` | no | HTML meta verification token from Search Console; does not submit the sitemap |
 | `AUTH_SECRET` | required for accounts | Signs the session cookie; without it sign-in answers 503 |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Google OAuth client; redirect URI `/api/auth/callback/google` |
 | `APPLE_ID` + (`APPLE_SECRET` or `APPLE_TEAM_ID`/`APPLE_KEY_ID`/`APPLE_PRIVATE_KEY`) | no | Sign in with Apple; redirect URI `/api/auth/callback/apple` |
@@ -343,11 +342,10 @@ npm start
 npm run typecheck  # tsc --noEmit
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same three steps — `npm ci`,
-`npm run typecheck`, `npm run build` — on every pull request and every push to
-`main`. There is no linter: the repo has no ESLint config and no `lint` script,
-so a style problem is not what CI is checking for; adding one means a new
-dependency and a regenerated lockfile.
+CI (`.github/workflows/ci.yml`) runs `npm ci`, parser fixtures, theme contrast
+checks, lint, typecheck and the production build on every pull request and push to
+`main`. ESLint currently runs from pinned `npm exec` tooling; it is not yet a
+lockfile-backed dev dependency, so `npm ci` does not install the linter itself.
 
 **Vercel:** push to GitHub, import the repo, accept the detected Next.js preset —
 no build settings or rewrites are required. Set `NEXT_PUBLIC_SITE_URL=https://avanteesports.vercel.app`
@@ -515,15 +513,23 @@ Miranda` for `Jose Miranda`).
 The board, the OpenDota aggregates and the team extractors are all read behind a
 cache window, so a deployment nobody visits keeps serving what it last read. With
 `CRON_SECRET` set, `GET /api/esports/sync` forces every read and returns one JSON
-body naming each provider's and each page's health; `.github/workflows/sync.yml`
-calls it every six hours. That job needs the repository secret `CRON_SECRET` (and,
-if the desk is served from another domain, the repository variable `SITE_URL`);
-without the secret it exits without calling anything.
+body naming each provider's and each page's health. Configured-provider errors,
+failed team-page reads, zero-roster parses and stats errors return HTTP 503 so the
+scheduled job can alert. `.github/workflows/sync.yml` calls it every six hours and
+posts failures to Discord when the repository secret `DISCORD_SYNC_WEBHOOK` is set.
+The job also needs `CRON_SECRET` (and, on another domain, the repository variable
+`SITE_URL`); without the cron secret it exits without calling anything.
 
 A full-page failure renders `src/app/global-error.tsx` — the boundary above the
 layout, which owns its own document because the layout's stylesheet cannot be
 relied on at that point. Segment failures still fall into `src/app/error.tsx` with
 the shell intact.
+
+Anonymous Core Web Vitals samples are sent to `POST /api/performance` and written
+to the deployment's application logs with only the metric, value, rating and page
+path (no query string or user identifier). The host's log retention controls how
+long these field samples remain available; homepage changes should wait for enough
+real LCP data rather than optimizing against a preview.
 
 Follow-up work by category, with what has shipped marked, lives in
 [`docs/roadmap.md`](docs/roadmap.md).

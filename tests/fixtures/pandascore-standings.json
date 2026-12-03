@@ -1,0 +1,33 @@
+[
+  {
+    "rank": 3,
+    "wins": 5,
+    "losses": 4,
+    "game_wins": 12,
+    "game_losses": 9,
+    "game_ties": 1,
+    "team": {
+      "id": 394,
+      "name": "Team Heretics",
+      "acronym": "TH",
+      "location": "ES",
+      "image_url": "https://cdn.pandascore.co/team-heretics.png"
+    }
+  },
+  {
+    "rank": 3,
+    "wins": 5,
+    "losses": 4,
+    "team": {
+      "id": 395,
+      "name": "Excel Esports",
+      "acronym": "XL",
+      "location": "GB",
+      "image_url": "http://example.invalid/logo.png"
+    }
+  },
+  {
+    "rank": -1,
+    "team": { "id": 0, "name": "Invalid rank" }
+  }
+]

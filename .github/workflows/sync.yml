@@ -6,9 +6,9 @@ name: Sync esports board
 # forces every read and reports each source's health in its JSON body.
 #
 # Setup: set the repository secret CRON_SECRET to the same value as the
-# deployment's CRON_SECRET. Optionally set the repository variable SITE_URL when
-# the desk is served from a domain other than the one below. Without the secret
-# this job exits successfully without calling anything.
+# deployment's CRON_SECRET. Set DISCORD_SYNC_WEBHOOK to receive failure alerts.
+# Optionally set the repository variable SITE_URL when the desk is served from a
+# domain other than the one below. Without CRON_SECRET the job exits quietly.
 
 on:
   schedule:
@@ -29,23 +29,85 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Call /api/esports/sync
+        id: refresh
         env:
           SITE: ${{ vars.SITE_URL || 'https://avanteesports.vercel.app' }}
           SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           if [ -z "$SECRET" ]; then
             echo "CRON_SECRET is not set on this repository — nothing to refresh."
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
+          set +e
           code=$(curl --silent --show-error --output response.json --write-out '%{http_code}' \
             --max-time 120 \
             --header "Authorization: Bearer $SECRET" \
             "$SITE/api/esports/sync")
+          request_status=$?
+          set -e
+          if [ "$request_status" -ne 0 ]; then code=000; fi
+          echo "http_code=$code" >> "$GITHUB_OUTPUT"
 
-          cat response.json
+          cat response.json 2>/dev/null || true
           echo
-          if [ "$code" != "200" ]; then
-            echo "Sync answered HTTP $code"
+          if [ "$code" != "200" ] || ! jq -e '.ok == true' response.json >/dev/null 2>&1; then
+            echo "Sync failed or reported an unhealthy source (HTTP $code)."
             exit 1
           fi
+
+      - name: Summarize sync result
+        if: always()
+        env:
+          SKIPPED: ${{ steps.refresh.outputs.skipped || 'false' }}
+        run: |
+          echo "## Scheduled esports sync" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$SKIPPED" = "true" ]; then
+            echo "Skipped: CRON_SECRET is not configured." >> "$GITHUB_STEP_SUMMARY"
+          elif [ ! -s response.json ]; then
+            echo "No response body was received (HTTP ${{ steps.refresh.outputs.http_code || 'unknown' }})." >> "$GITHUB_STEP_SUMMARY"
+          elif jq -e . response.json >/dev/null 2>&1; then
+            jq -r '
+              "- Result: " + (if .ok == true then "healthy" else "degraded" end),
+              "- Refreshed: " + (.refreshedAt // "unknown"),
+              "- Matches: " + ((.matches // 0) | tostring),
+              "- Tournaments: " + ((.tournaments // 0) | tostring),
+              "- Standings tables: " + ((.tournamentStandings // 0) | tostring),
+              if ((.issues // []) | length) > 0 then
+                "### Issues\n" + ([.issues[] | "- " + (.source // "source") + ": " + (.message // "unhealthy")] | join("\n"))
+              else "No source issues."
+              end
+            ' response.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The response body was not valid JSON." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Archive sync report
+        if: ${{ always() && hashFiles('response.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: response.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Notify Discord on sync failure
+        if: failure()
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_SYNC_WEBHOOK }}
+          SITE: ${{ vars.SITE_URL || 'https://avanteesports.vercel.app' }}
+          HTTP_CODE: ${{ steps.refresh.outputs.http_code || 'unknown' }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::warning::DISCORD_SYNC_WEBHOOK is not set; the failed run is visible in GitHub Actions only."
+            exit 0
+          fi
+
+          details=$(jq -r '([.issues[]? | .message // tostring] | join("; ")) // empty' response.json 2>/dev/null || true)
+          if [ -z "$details" ]; then details="The endpoint did not return a health report."; fi
+          message="Esports sync failed for $SITE (HTTP $HTTP_CODE): $details"
+          payload=$(jq -n --arg content "$message" '{content: $content}')
+          curl --silent --fail --output /dev/null --max-time 15 \
+            --header "Content-Type: application/json" \
+            --data "$payload" "$WEBHOOK_URL" || echo "Discord notification could not be delivered."

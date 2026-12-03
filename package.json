@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "npm exec --yes --package=eslint@10.16.0 --package=eslint-config-next@16.4.6 -- eslint .",
+    "test": "node --test tests/web-extractors.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

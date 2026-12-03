@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import Module from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(import.meta.url);
+const ts = require("typescript");
+
+require.extensions[".ts"] = (loaded, filename) => {
+  const source = require("node:fs").readFileSync(filename, "utf8");
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      esModuleInterop: true,
+    },
+    fileName: filename,
+  }).outputText;
+  loaded._compile(compiled, filename);
+};
+
+const originalResolveFilename = Module._resolveFilename;
+Module._resolveFilename = function resolveAlias(request, parent, isMain, options) {
+  const mapped = request.startsWith("@/") ? path.join(root, "src", request.slice(2)) : request;
+  return originalResolveFilename.call(this, mapped, parent, isMain, options);
+};
+
+const { extractHltvTeam } = require("../src/lib/esports/web-extractors/hltv.ts");
+const { extractLiquipediaTeam } = require("../src/lib/esports/web-extractors/liquipedia.ts");
+const { scrapeVlrTeam } = require("../src/lib/esports/web-scraper.ts");
+const { mapPandaScoreStanding } = require("../src/lib/esports/standings.ts");
+
+async function withFixtureResponse(fixture, contentType, action) {
+  const previousFetch = globalThis.fetch;
+  const body = await readFile(new URL(`./fixtures/${fixture}`, import.meta.url), "utf8");
+  globalThis.fetch = async () =>
+    new Response(body, { status: 200, headers: { "content-type": contentType } });
+
+  try {
+    return await action();
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+}
+
+test("HLTV team extraction maps its roster, logo and source attribution", async () => {
+  const profile = await withFixtureResponse("hltv-team.html", "text/html", () =>
+    extractHltvTeam({
+      source: "hltv",
+      url: "https://www.hltv.org/team/6667/faze",
+      game: "cs2",
+      slug: "faze-clan",
+    }),
+  );
+
+  assert.equal(profile?.name, "FaZe Clan");
+  assert.equal(profile?.logoUrl, "https://www.hltv.org/img/faze-logo.png");
+  assert.deepEqual(profile?.players.map((player) => player.ign), ["Ropz", "frozen"]);
+  assert.equal(profile?.sourceUrl, "https://www.hltv.org/team/6667/faze-clan");
+  assert.equal(profile?.attribution, "HLTV.org");
+});
+
+test("Liquipedia wikitext maps player fields, staff and file-name images", async () => {
+  const profile = await withFixtureResponse("liquipedia-team.json", "application/json", () =>
+    extractLiquipediaTeam({
+      source: "liquipedia",
+      url: "https://liquipedia.net/dota2/Team_Spirit",
+      game: "dota-2",
+      slug: "team-spirit",
+    }),
+  );
+
+  assert.equal(profile?.name, "Team Spirit");
+  assert.equal(profile?.tag, "Spirit");
+  assert.equal(profile?.logoUrl, "https://liquipedia.net/dota2/Special:FilePath/Spirit_logo.png");
+  assert.equal(profile?.players[0]?.ign, "Yatoro");
+  assert.equal(profile?.players[0]?.flag, "UA");
+  assert.equal(profile?.players[0]?.photoUrl, "https://liquipedia.net/dota2/Special:FilePath/Yatoro.png");
+  assert.equal(profile?.staff[0]?.handle, "Silent");
+  assert.equal(profile?.staff[0]?.department, "coaching");
+});
+
+test("VLR team extraction keeps the team's country and the player's own flag", async () => {
+  const team = await withFixtureResponse("vlr-team.html", "text/html", () => scrapeVlrTeam(2));
+
+  assert.equal(team?.name, "Sentinels");
+  assert.equal(team?.tag, "SEN");
+  assert.equal(team?.country, "United States");
+  assert.equal(team?.players[0]?.handle, "zekken");
+  assert.equal(team?.players[0]?.country, "US");
+  assert.equal(team?.players[0]?.photoUrl, "https://images.vlr.gg/zekken.png");
+});
+
+
+
+test("PandaScore standings preserve tied ranks and normalize optional team records", async () => {
+  const rows = JSON.parse(
+    await readFile(new URL("./fixtures/pandascore-standings.json", import.meta.url), "utf8"),
+  );
+  const standings = rows.map(mapPandaScoreStanding).filter(Boolean);
+
+  assert.deepEqual(standings.map((row) => row.rank), [3, 3]);
+  assert.equal(standings[0].teamId, "394");
+  assert.equal(standings[0].wins, 5);
+  assert.equal(standings[0].gameTies, 1);
+  assert.equal(standings[0].logoUrl, "https://cdn.pandascore.co/team-heretics.png");
+  assert.equal(standings[1].logoUrl, undefined);
+  assert.equal(mapPandaScoreStanding({ rank: -1, team: { id: 0, name: "invalid" } }), null);
+});

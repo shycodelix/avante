@@ -11,10 +11,13 @@ The data is two different problems and should get two different answers.
 
 | | Editorial | Live competition |
 | --- | --- | --- |
-| Collections | articles, cosplay, events, studio, creators, pillars, socials | matches, leagues, standings, transfers |
+| Collections | articles, events, studio, creators, pillars, socials | matches, leagues, standings, transfers |
 | Changes | human, a few times a day | machine, continuously |
 | Owner | editorial team | data provider |
 | Best tool | headless CMS | sports data API |
+
+The seed cosplay gallery is not exposed publicly; restore its route only after a
+verified content source is connected.
 
 Trying to force both through one vendor is the main cost trap here: CMSes are
 bad at live scores, and data APIs are bad at long-form editing.
@@ -124,7 +127,6 @@ Each row is a body swap in `src/lib/content.ts`; signatures stay identical.
 | `getMatches`, `getLiveMatches`, `getUpcomingMatches`, `getRecentResults`, `getMatchesForTeam` | PandaScore `/matches` with `filter[status]`, mapped to `Match` |
 | `getLeagues`, `getLeague`, `getStandings` | PandaScore `/tournaments` + `/tournaments/{id}/standings` |
 | `getTransfers`, `getTransferCounts`, `getRosterSnapshots` | Sanity `transfer` documents (editorial scoops, not a data feed) |
-| `getCosplay`, `getCosplayFranchises` | Sanity `cosplayEntry` with image assets |
 | `getEvents`, `getUpcomingEvents` | Sanity `event`; optionally cross-check PandaScore tournaments |
 | `getTitles`, `getTitle`, `getTeams`, `getTeam`, `getTeamOrFallback` | Sanity `title` / `team` singletons, or PandaScore `/videogames` + `/teams` |
 | `getTalent`, `getCapabilities`, `getStudioProjects` | Sanity `creator` / `capability` / `studioProject` — the brief's Creator Roster lives here |

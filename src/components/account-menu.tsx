@@ -162,7 +162,7 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
         aria-haspopup="dialog"
         aria-label={user ? `Account — ${user.name}` : "Sign in or create an account"}
         className={cn(
-          "flex h-9 items-center gap-2 border px-2.5 text-[11px] transition-colors",
+          "flex h-11 w-11 shrink-0 items-center justify-center border px-0 text-[11px] transition-colors sm:h-9 sm:w-auto sm:justify-start sm:gap-2 sm:px-2.5",
           user
             ? "border-bone/30 text-bone hover:border-cobalt"
             : "border-bone/15 text-bone/60 hover:border-bone/40 hover:text-bone",
@@ -173,13 +173,15 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
             {initials(user.name)}
           </span>
         ) : (
-          <span className="h-1.5 w-1.5 rounded-full border border-current" aria-hidden />
+          <>
+            <span className="hidden h-1.5 w-1.5 rounded-full border border-current sm:block" aria-hidden />
+            <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 sm:hidden" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M5 20c.8-3.8 3.1-5.8 7-5.8s6.2 2 7 5.8" />
+            </svg>
+          </>
         )}
-        {/* Signed out, this word is the only thing saying what the control does,
-            so it stays visible at every width; a first name can wait for sm. */}
-        <span className={user ? "hidden sm:inline" : "inline"}>
-          {user ? user.name.split(" ")[0] : "Sign in"}
-        </span>
+        <span className="hidden sm:inline">{user ? user.name.split(" ")[0] : "Sign in"}</span>
       </button>
 
       {mounted &&

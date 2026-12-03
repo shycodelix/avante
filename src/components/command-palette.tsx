@@ -180,9 +180,10 @@ export function CommandPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-label="Search"
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
-        className="flex h-9 items-center gap-2 border border-bone/15 px-2.5 text-[11px] text-bone/60 transition-colors hover:border-bone/40 hover:text-bone"
+        className="flex h-11 w-11 shrink-0 items-center justify-center border border-bone/15 text-[11px] text-bone/60 transition-colors hover:border-bone/40 hover:text-bone sm:h-9 sm:w-auto sm:justify-start sm:gap-2 sm:px-2.5"
       >
         <svg viewBox="0 0 16 16" aria-hidden className="h-3.5 w-3.5">
           <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />

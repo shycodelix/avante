@@ -1,57 +1,91 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
+import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
-import { canonicalPath, openGraphBase } from "@/lib/site";
+import { TournamentStandings } from "@/components/tournament-standings";
+import { getLiveBoard, getTitles } from "@/lib/content";
+import { getPandaScoreTournamentStandings } from "@/lib/esports/providers/pandascore-standings";
+import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Leagues & standings",
-  description:
-    "Standings appear only when a connected esports provider supplies league tables.",
-  alternates: { canonical: canonicalPath("/leagues") },
-  openGraph: openGraphBase("/leagues"),
-};
+interface LeaguesPageProps {
+  searchParams: Promise<{ title?: string; q?: string }>;
+}
+
+export async function generateMetadata({ searchParams }: LeaguesPageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const selectedTitle = allowedValue(params.title, getTitles().map((title) => title.id));
+  const canonical = canonicalPath("/leagues", { title: selectedTitle });
+
+  return {
+    title: "Tournament standings",
+    description:
+      "Provider-published esports tournament tables by title. Event standings are kept separate from season circuit points.",
+    alternates: { canonical },
+    openGraph: openGraphBase(canonical),
+  };
+}
 
 export const dynamic = "force-dynamic";
 
-export default function LeaguesPage() {
+export default async function LeaguesPage({ searchParams }: LeaguesPageProps) {
+  const params = await searchParams;
+  const titles = getTitles();
+  const titleId = allowedValue(params.title, titles.map((title) => title.id)) ?? "all";
+  const needle = params.q?.trim().toLowerCase() ?? "";
+  const board = await getLiveBoard();
+  const standings = await getPandaScoreTournamentStandings(board.tournaments, titleId);
+  const tables = standings.tables.flatMap((table) => {
+    if (!needle) return [table];
+    const eventMatches = `${table.tournamentName} ${table.titleId}`.toLowerCase().includes(needle);
+    const rows = eventMatches
+      ? table.rows
+      : table.rows.filter((row) =>
+          `${row.teamName} ${row.acronym ?? ""} ${row.location ?? ""}`.toLowerCase().includes(needle),
+        );
+    return rows.length > 0 ? [{ ...table, rows }] : [];
+  });
+  const data = {
+    ...standings,
+    tables,
+    note:
+      standings.tables.length > 0 && tables.length === 0 && needle
+        ? "No tournament standings match this search."
+        : standings.note,
+  };
+  const rowCount = tables.reduce((total, table) => total + table.rows.length, 0);
+
   return (
     <>
       <PageHeader
         label="Leagues"
-        title={
-          <>
-            Standings,
-            <br />
-            when the feed has them.
-          </>
-        }
-        description="No connected provider currently supplies league standings."
-        meta={[{ label: "Standings source", value: "Not connected" }]}
+        title={<>Tournament standings,<br />when providers publish them.</>}
+        description="These are event-level rankings from PandaScore, not circuit-point tables; source ranks and ties are shown as published."
+        meta={[
+          { label: "Tables", value: String(tables.length) },
+          { label: "Teams", value: String(rowCount) },
+          { label: "Source", value: standings.configured ? "PandaScore" : "Not connected" },
+        ]}
+      />
+
+      <FilterBar
+        basePath="/leagues"
+        groups={[
+          {
+            key: "title",
+            label: "Title",
+            options: [
+              { value: "all", label: "All titles" },
+              ...titles.map((title) => ({ value: title.id, label: title.short })),
+            ],
+          },
+        ]}
+        current={{ title: titleId === "all" ? undefined : titleId, q: params.q }}
+        searchPlaceholder="Search a tournament or team"
+        resultLabel={`${rowCount} teams across ${tables.length} standings tables`}
       />
 
       <div className="wrap py-12 md:py-16">
-        <div className="border border-bone/15 bg-ink-2 p-8">
-          <h2 className="display-lg">No standings data available.</h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone/55">
-            Editorial tables and placeholder circuits are no longer shown. Use
-            the provider-backed tournament and match feeds instead.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-5 text-[12px]">
-            <Link
-              href="/tournaments"
-              className="border-b border-bone/25 pb-1 text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
-            >
-              Browse tournaments
-            </Link>
-            <Link
-              href="/matches"
-              className="border-b border-bone/25 pb-1 text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
-            >
-              View matches
-            </Link>
-          </div>
-        </div>
+        <TournamentStandings data={data} />
       </div>
     </>
   );

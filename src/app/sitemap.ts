@@ -18,7 +18,6 @@ const HUBS: { path: string; priority: number }[] = [
   { path: "/teams", priority: 0.7 },
   { path: "/authors", priority: 0.6 },
   { path: "/leagues", priority: 0.8 },
-  { path: "/cosplay", priority: 0.7 },
   { path: "/events", priority: 0.7 },
   { path: "/gaming-tech", priority: 0.7 },
 ];

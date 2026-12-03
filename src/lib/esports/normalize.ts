@@ -389,12 +389,14 @@ export function mapPandaScoreTournament(
   const endTime = Date.parse(endsAt);
   const status: Tournament["status"] =
     endTime < Date.now() ? "completed" : startTime > Date.now() ? "upcoming" : "active";
-  const id = idString(root.id) ?? slugId("ps-tournament", name);
+  const externalId = idString(root.id) ?? asString(root.slug);
+  const id = externalId ?? slugId("ps-tournament", name);
   const leagueName = asString(league?.name) ?? name;
   const teams = asArray(root.teams);
 
   return {
     id: `ps-${id}`,
+    externalId,
     name,
     short: asString(root.slug) ?? name.slice(0, 18),
     titleId,
