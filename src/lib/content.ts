@@ -509,6 +509,7 @@ export async function getHubs(): Promise<HubDefinition[]> {
 
   return hubSeed
     .filter((hub) => hub.id !== "transfers" || transfers)
+    .filter((hub) => hub.id !== "gaming-tech" || counts["gaming-tech"] > 0)
     .map((hub) => ({
       id: hub.id,
       href: hub.href,
@@ -518,9 +519,13 @@ export async function getHubs(): Promise<HubDefinition[]> {
     }));
 }
 
-export function getHubNav(): { href: string; name: string }[] {
+export function getHubNav(
+  articles: Article[] = articleSeed,
+): { href: string; name: string }[] {
   const transfers = transfersAvailable();
+  const hasGamingTech = articles.some((article) => article.category === "gaming-tech");
   return hubSeed
     .filter((hub) => hub.id !== "transfers" || transfers)
+    .filter((hub) => hub.id !== "gaming-tech" || hasGamingTech)
     .map((hub) => ({ href: hub.href, name: hub.name }));
 }

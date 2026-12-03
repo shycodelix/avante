@@ -36,7 +36,8 @@ export const revalidate = 3_600;
  * Hubs plus every story, from the desk's own file and the CMS alike.
  *
  * `/account` is deliberately absent: it is a private page and is disallowed in
- * `robots.ts` as well.
+ * `robots.ts` as well. Pages without a source timestamp omit `lastModified` rather
+ * than claiming that they changed every time the sitemap is regenerated.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, authors, extracted] = await Promise.all([
@@ -52,14 +53,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     : latestResult
       ? new Date(`${latestResult}T00:00:00.000Z`)
       : undefined;
-  const now = new Date();
   const transfers = transfersAvailable();
-  const hubs = transfers ? HUBS : HUBS.filter((hub) => hub.path !== "/transfers");
+  const hubs = HUBS.filter((hub) => hub.path !== "/transfers" || transfers).filter(
+    (hub) =>
+      hub.path !== "/gaming-tech" ||
+      articles.some((article) => article.category === "gaming-tech"),
+  );
 
   return [
     ...hubs.map((hub) => ({
       url: `${SITE_URL}${hub.path}`,
-      lastModified: now,
       changeFrequency: "daily" as const,
       priority: hub.priority,
     })),
@@ -95,7 +98,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...authors.map((author) => ({
       url: `${SITE_URL}/authors/${author.slug}`,
-      lastModified: now,
       changeFrequency: "weekly" as const,
       priority: 0.5,
     })),

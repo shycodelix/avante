@@ -31,7 +31,6 @@ const MENU_LINKS = [
   { href: "/stats", label: "Stats", note: "OpenDota rankings and Dota 2 player aggregates" },
   { href: "/leagues", label: "Leagues", note: "Tournament standings from PandaScore" },
   { href: "/events", label: "Events", note: "LANs, online cups and studio nights" },
-  { href: "/gaming-tech", label: "Gaming & tech", note: "Hardware, patches and meta" },
   { href: "/about", label: "About", note: "The studio, roster and portfolio" },
 ];
 

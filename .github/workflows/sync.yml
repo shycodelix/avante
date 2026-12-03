@@ -85,7 +85,7 @@ jobs:
 
       - name: Archive sync report
         if: ${{ always() && hashFiles('response.json') != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: sync-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: response.json

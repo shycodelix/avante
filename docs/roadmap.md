@@ -60,6 +60,9 @@ that only an operator can provide.
 - **Shipped — run summaries and retained reports.** Each scheduled run writes a
   GitHub Actions summary and archives its response for 30 days, including degraded
   and failed runs.
+- **Shipped — Node 24 action runtimes.** CI uses `actions/checkout@v5` and
+  `actions/setup-node@v5`; sync reports use `actions/upload-artifact@v6`, removing
+  the Node 20 deprecation warning from the workflow actions.
 - **Open — production observation.** Add `CRON_SECRET` and
   `DISCORD_SYNC_WEBHOOK` to GitHub Actions secrets, then review the scheduled run
   history over time. No week of production sync health is claimed yet.
@@ -73,8 +76,10 @@ that only an operator can provide.
 - **Shipped — structured data**: `Organization`, `NewsArticle` +
   `BreadcrumbList`, `SportsTeam` with athletes and coaches.
 - **Shipped — sitemap and robots** driven by live state: the transfers entry
-  disappears with the feed, and the division's `lastModified` follows its scraper
-  health rather than `now`.
+  disappears with the feed, the empty Gaming & tech desk is withheld until it has
+  an article, and pages without a trustworthy timestamp omit `lastModified` rather
+  than claiming a fresh edit on each regeneration. The division's timestamp follows
+  scraper health rather than `now`.
 - **Shipped — web app manifest** (`src/app/manifest.ts`) and an
   `apple-icon.tsx` rendered from the same mark, so a home-screen tile and a
   crawler both get the brand rather than a fallback.
@@ -123,3 +128,48 @@ These production checks and data sources need operator access or configuration:
   checks; metadata in source alone is not proof of a live unfurl.
 - `TRANSFERS_FEED_URL` — a verified roster-change feed; until then the tab stays
   switched off by design.
+
+## Recommended next sequence
+
+The remaining work is gated by evidence or production access, not by another code
+change. Suggested order:
+
+1. **P0 — make reader accounts durable before promoting signup.** The production
+   `/api/health` snapshot currently reports an in-memory session secret and a
+   file-backed account store. Configure a stable `AUTH_SECRET` and shared Upstash
+   storage, then verify signup, sign-in, preferences and bookmarks across a redeploy
+   and separate instances. Until then, treat account data as best-effort.
+2. **P0 — turn on and observe scheduled sync.** Production currently reports
+   `CRON_SECRET` as absent. Add matching deployment and GitHub secrets, add the
+   optional Discord webhook, manually dispatch the workflow, then review seven days
+   of summaries and retained reports before calling it healthy.
+3. **P1 — establish a field-performance baseline.** The public health snapshot
+   showed one PandaScore read at about 4.3 seconds; this is a single observation,
+   not a user-facing p75. Aggregate Web Vitals by route and coarse device class for
+   at least 28 days before changing the homepage or setting budgets.
+4. **P1 — finish responsive and accessibility QA.** Sample the documented 320, 375,
+   768, 1024 and 1440 CSS-pixel widths, 200% text, both themes, reduced motion and
+   keyboard paths; run VoiceOver on representative routes. The browser visual audit
+   could not be completed in this pass, so these remain unverified.
+5. **P1 — verify indexing and unfurls.** Provide `GOOGLE_SITE_VERIFICATION`, submit
+   the sitemap in Search Console, review coverage/canonicals, and test live Open
+   Graph cards with the platforms' debuggers.
+6. **P1 — narrow public diagnostics.** `/api/health` currently exposes credential
+   presence, auth-provider setup, account-store type/count and cache keys. Keep the
+   public status summary useful, but move deployment-specific setup details behind
+   operator access.
+7. **P2 — connect authoritative competition data.** Obtain documented, licensed
+   sources for circuit points, invite states and roster transfers; record attribution,
+   update cadence and fallback behavior before enabling those desks.
+8. **P2 — lock lint dependencies.** From an npm-capable checkout, add pinned
+   `eslint` and `eslint-config-next` dev dependencies and let npm regenerate
+   `package-lock.json`; replace temporary `npm exec` tooling only after CI passes.
+9. **P2 — broaden deterministic coverage.** Add fixture-driven checks for health/sync
+   response contracts and auth failure/recovery paths without hitting live providers.
+10. **P3 — choose an editorial CMS only when editor workflow needs it.** Keep the
+    current verified seed content until ownership, roles, preview and migration
+    requirements are clear; then choose one option from `docs/content-pipeline.md`.
+
+Items 1–7 require operator access, production evidence or an authorized source; item 8
+requires an npm-capable checkout. The remaining checks and decisions are intentionally
+not marked complete without that evidence or input.

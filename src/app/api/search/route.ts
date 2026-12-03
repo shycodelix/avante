@@ -58,7 +58,7 @@ export async function GET() {
 
   const items: SearchItem[] = [
     { id: "page:/", group: "Pages", label: "Home", hint: "The board and the newsroom", href: "/" },
-    ...getHubNav().map((hub) => ({
+    ...getHubNav(articles).map((hub) => ({
       id: `page:${hub.href}`,
       group: "Pages" as const,
       label: hub.name,
