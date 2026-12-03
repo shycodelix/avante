@@ -66,8 +66,10 @@ export function CosplayGallery({ entries }: { entries: CosplayEntry[] }) {
               type="button"
               onClick={() => setActiveIndex(index)}
               className="group relative block w-full overflow-hidden border border-bone/10 text-left transition-colors hover:border-bone/30"
-              aria-label={`Open ${entry.name} as ${entry.character}`}
             >
+              {/* The accessible name is built from the tile's own text so it
+                  always matches the visible label; this prefix adds the action. */}
+              <span className="sr-only">Open this build: </span>
               <div className="relative aspect-[4/5] overflow-hidden bg-ink-2">
                 {entry.image ? (
                   <Image

@@ -241,7 +241,7 @@ export default async function HomePage() {
               <h3 className="mt-3 font-display text-[1.35rem] leading-none tracking-[-0.03em] text-bone">
                 {pillar.name}
               </h3>
-              <p className="mt-2 text-[12px] text-cobalt">{pillar.lead}</p>
+              <p className="mt-2 text-[12px] text-cobalt-text">{pillar.lead}</p>
               <p className="mt-3 text-[12px] leading-relaxed text-bone/63">
                 {pillar.summary}
               </p>
@@ -438,7 +438,7 @@ export default async function HomePage() {
                     />
                   )}
                 </div>
-                <figcaption className="mt-3 flex flex-wrap items-start justify-between gap-3 text-[11px] text-ink/55">
+                <figcaption className="mt-3 flex flex-wrap items-start justify-between gap-3 text-[11px] text-ink/65">
                   <span>
                     <strong className="font-medium text-ink">
                       {cosplayFeature.name}
@@ -457,7 +457,7 @@ export default async function HomePage() {
                   “{cosplayFeature.quote}”
                 </blockquote>
               )}
-              <p className="mt-4 text-[11px] text-ink/55">
+              <p className="mt-4 text-[11px] text-ink/65">
                 {cosplayFeature?.name}, builder
               </p>
 
@@ -467,7 +467,7 @@ export default async function HomePage() {
                     <p className="font-display text-lg leading-tight tracking-[-0.02em]">
                       {entry.character}
                     </p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-ink/55">
+                    <p className="mt-1 text-[11px] leading-relaxed text-ink/65">
                       {entry.name} · {entry.franchise}
                     </p>
                   </div>

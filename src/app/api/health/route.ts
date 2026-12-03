@@ -95,6 +95,28 @@ export async function GET() {
     });
   }
 
+  const sources = getSourceStatus();
+  checks.push({
+    name: "content.matches_source",
+    ok: sources.matches.mode === "seed" || sources.matches.configured,
+    detail:
+      sources.matches.mode === "seed"
+        ? "seed fixtures"
+        : sources.matches.configured
+          ? "pandascore configured"
+          : "pandascore selected but PANDASCORE_TOKEN is unset — seed fixtures in use",
+    optional: sources.matches.mode === "seed",
+  });
+
+  checks.push({
+    name: "config.draft",
+    ok: Boolean(process.env.DRAFT_SECRET),
+    detail: process.env.DRAFT_SECRET
+      ? "draft preview enabled"
+      : "DRAFT_SECRET not set — /api/draft disabled",
+    optional: true,
+  });
+
   checks.push({
     name: "routes.revalidate",
     ok: Boolean(process.env.REVALIDATE_SECRET),

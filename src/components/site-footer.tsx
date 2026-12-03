@@ -95,7 +95,10 @@ export async function SiteFooter() {
         aria-hidden
         className="pointer-events-none select-none overflow-hidden px-3"
       >
-        <span className="block translate-y-[14%] font-display text-[19vw] font-extrabold leading-none tracking-[-0.06em] text-bone/[0.055]">
+        <span
+          data-decorative-wordmark
+          className="block translate-y-[14%] font-display text-[19vw] font-extrabold leading-none tracking-[-0.06em] text-bone/[0.055]"
+        >
           AVANTE
         </span>
       </div>

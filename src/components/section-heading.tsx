@@ -34,7 +34,7 @@ export function SectionHeading({
         <div
           className={cn(
             "flex items-center gap-2 text-[11px]",
-            light ? "text-ink/55" : "text-bone/61",
+            light ? "text-ink/65" : "text-bone/61",
           )}
         >
           <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />

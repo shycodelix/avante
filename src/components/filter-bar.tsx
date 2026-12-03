@@ -149,7 +149,7 @@ export function FilterBar({
                 className="group inline-flex items-center gap-1.5 border border-bone/20 px-2 py-0.5 text-[11px] text-bone/78 transition-colors hover:border-bone/50 hover:text-bone"
               >
                 {chip.label}
-                <span aria-hidden className="text-bone/66 group-hover:text-live">
+                <span aria-hidden className="text-bone/66 group-hover:text-live-text">
                   ×
                 </span>
                 <span className="sr-only">Clear this filter</span>

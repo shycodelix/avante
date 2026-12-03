@@ -215,7 +215,8 @@ npm run lint         # ESLint (flat config, eslint-config-next core-web-vitals)
 npm run build        # production build (prebuild runs check:images)
 npm run check:images # warns about stories without a photograph
 npm run images:blur  # regenerate blur placeholders after adding a photo
-npm run new:story    # scaffold a valid story record (see docs/runbook.md)
+npm run new:story    # scaffold a story record or a previewable draft
+npm run test:e2e     # Playwright + axe against the production build
 ```
 
 ### Content source
@@ -226,6 +227,23 @@ each record is checked by `validateArticleList()`, the valid ones are cached as 
 snapshot, and any failure falls back to the snapshot and then to
 `src/data/articles.ts`. Unset means seed data, which keeps builds offline and
 deterministic.
+
+`MATCHES_SOURCE=pandascore` does the same for fixtures: `PANDASCORE_TOKEN` +
+`MATCHES_ENDPOINT`, mapped through `src/lib/adapters/pandascore.ts`, validated,
+snapshotted, and falling back to `src/data/matches.ts`. The mapping is pure and
+fixture-tested (`src/lib/adapters/pandascore.test.ts`), so it can be reviewed
+without a token. Clubs the provider introduces are registered at read time
+(`src/lib/teams.ts`) so badges show a real name and monogram, never a raw id.
+
+### Draft preview
+
+`npm run new:story -- --draft …` writes a JSON draft to `content/drafts`. With
+`DRAFT_SECRET` set, `/api/draft?secret=…&slug=…` enables draft mode and opens
+`/preview/<slug>`; `/preview` lists every draft and `/api/draft/disable` leaves.
+Previews are `noindex`, server-rendered per request, absent from the sitemap,
+the feeds and the search index, and refuse to render without the draft cookie.
+They use the same `ArticleBody` component as a published story, so a preview
+cannot drift from the live template.
 
 ### Feeds and audits
 
@@ -246,7 +264,11 @@ deterministic.
   `npm run build && npx next start -p 3000 &` then
   `BASE_URL=http://127.0.0.1:3000 npm run audit:metadata`. Currently 24/24 clean.
 - **`npm run test`** — Vitest units for the validation guards, the snapshot
-  fallback path and search scoring.
+  fallback path, search scoring, the PandaScore mapping and the structured data.
+- **`npm run test:e2e`** — Playwright against the production build: command
+  palette, mobile-menu focus trap, URL filters, lightbox, plus an axe scan of
+  five routes at WCAG A/AA (contrast, accessible names, ARIA). Runs in
+  `.github/workflows/e2e.yml`.
 
 CI runs all of the above in `.github/workflows/verify.yml`.
 

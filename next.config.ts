@@ -5,7 +5,31 @@ const SECURITY_HEADERS = [
   { key: "referrer-policy", value: "strict-origin-when-cross-origin" },
   { key: "x-frame-options", value: "SAMEORIGIN" },
   { key: "permissions-policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "cross-origin-opener-policy", value: "same-origin" },
 ];
+
+/**
+ * Report-only CSP.
+ *
+ * `Next` emits inline bootstrap scripts, so a nonce-based policy is the only
+ * enforceable one and that needs request-time HTML rewriting. Until then this
+ * policy is reported, not enforced: violations show up in the console and in
+ * reporting endpoints while nothing is blocked, which is how a filter set is
+ * tuned before it can take a site down.
+ */
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "media-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
 
 const nextConfig: NextConfig = {
   images: {
@@ -25,7 +49,10 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: SECURITY_HEADERS,
+        headers: [
+          ...SECURITY_HEADERS,
+          { key: "content-security-policy-report-only", value: CSP_REPORT_ONLY },
+        ],
       },
       {
         source: "/images/:path*",

@@ -150,11 +150,34 @@ rather than raising `JS_BUDGET_KB`.
 
 ---
 
-## 5. Known gaps
+## 5. Draft previews
 
-- No automated visual or interaction testing: there is no browser in CI. The
-  audits are HTML-level only, so contrast, focus rings and motion are reviewed
-  by hand.
+```bash
+npm run new:story -- --draft --slug my-draft --title "My draft" --category news
+# with DRAFT_SECRET set and the server running:
+open "http://localhost:3000/api/draft?secret=$DRAFT_SECRET&slug=my-draft"
+```
+
+Drafts live in `content/drafts` and are only readable in draft mode, which sets
+an http-only cookie. `/preview` lists them, `/api/draft/disable` exits. They are
+not in the sitemap, feeds or search index, are marked `noindex`, and a preview
+without the cookie 404s. Fill the body in, then move the record into
+`src/data/articles.ts` (or re-run the scaffolder without `--draft`) to publish.
+
+## 6. Switching the match board to a provider
+
+Set `MATCHES_SOURCE=pandascore`, `PANDASCORE_TOKEN` and (optionally)
+`MATCHES_ENDPOINT`. `/api/health` reports `content.matches_source`; if the token
+is missing the site stays on seed fixtures and the check says so. The adapter
+maps only the states it understands (`running`, `not_started`, `finished`) and
+drops everything else rather than inventing a status. If the provider returns an
+empty payload the snapshot is reused and then the seed — the board never blanks.
+
+## 7. Known gaps
+
+- Visual regression and interaction coverage is limited to the Playwright smoke
+  suite; layout at odd widths and motion still need a human look. The axe scan
+  covers five routes, not every page.
 - Real content ingestion (CMS, scores provider) is adapter-shaped but not wired:
   it needs credentials and a payload contract.
 - Stories without photography still fall back to the brand card. That is a

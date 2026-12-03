@@ -25,7 +25,10 @@ export function TeamBadge({
         className,
       )}
       style={{
-        color: team.accent,
+        // Accents are arbitrary club colours, so the monogram is lifted toward
+        // white before it is used as text: several accents (deep blues, reds)
+        // are unreadable as 10px type against the ink surface.
+        color: `color-mix(in srgb, ${team.accent} 50%, white)`,
         borderColor: `color-mix(in srgb, ${team.accent} 45%, transparent)`,
         backgroundColor: `color-mix(in srgb, ${team.accent} 12%, transparent)`,
       }}

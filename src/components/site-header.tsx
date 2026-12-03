@@ -148,13 +148,21 @@ export function SiteHeader({
             <button
               type="button"
               onClick={openSearch}
-              aria-label="Search the site"
               aria-keyshortcuts="Meta+K Control+K"
               className="flex h-9 items-center gap-2 border border-bone/15 px-2.5 text-[11px] text-bone/70 transition-colors hover:border-bone/40 hover:text-bone"
             >
               <span aria-hidden>⌕</span>
-              <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden border border-bone/20 px-1 text-[10px] text-bone/70 md:inline">
+              <span className="hidden sm:inline" aria-hidden>
+                Search
+              </span>
+              {/* The name comes from content so it always contains the visible
+                  label; the sr-only copy keeps it present when the visible
+                  word is hidden on narrow screens. */}
+              <span className="sr-only">Search the site</span>
+              <kbd
+                aria-hidden
+                className="hidden border border-bone/20 px-1 text-[10px] text-bone/70 md:inline"
+              >
                 ⌘K
               </kbd>
             </button>

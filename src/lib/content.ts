@@ -7,7 +7,8 @@ import { leagues as leagueSeed } from "@/data/leagues";
 import { matches as matchSeed } from "@/data/matches";
 import { capabilities, studioProjects, talent } from "@/data/studio";
 import { rosterSnapshots, transfers as transferSeed } from "@/data/transfers";
-import { getSourceArticles } from "@/lib/source";
+import { getSourceArticles, getSourceMatches } from "@/lib/source";
+import { lookupTeam } from "@/lib/teams";
 import type {
   Article,
   ArticleCategory,
@@ -68,13 +69,14 @@ export function getTeams(): Team[] {
 }
 
 export function getTeam(id: string): Team | undefined {
-  return teamById.get(id);
+  // Seed clubs win; externally sourced clubs are registered when matches load.
+  return teamById.get(id) ?? lookupTeam(id);
 }
 
 /** Never throws: unknown ids fall back to a neutral monogram. */
 export function getTeamOrFallback(id: string): Team {
   return (
-    teamById.get(id) ?? {
+    getTeam(id) ?? {
       id,
       name: id,
       short: id.slice(0, 3).toUpperCase(),
@@ -228,7 +230,10 @@ const STATUS_WEIGHT: Record<MatchStatus, number> = {
 export async function getMatches(filter: MatchFilter = {}): Promise<Match[]> {
   const { titleId = ALL, leagueId = ALL, status = ALL, limit } = filter;
 
-  const filtered = matchSeed.filter((match) => {
+  // Seed or provider, the filtering contract below is identical.
+  const { matches: source } = await getSourceMatches();
+
+  const filtered = source.filter((match) => {
     if (titleId !== ALL && match.titleId !== titleId) return false;
     if (leagueId !== ALL && match.leagueId !== leagueId) return false;
     if (status !== ALL && match.status !== status) return false;

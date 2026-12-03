@@ -16,6 +16,18 @@
   --color-cobalt-2: #1b2fa8;
   --color-live: #ff3d2e;
 
+  /*
+   * Text variants of the two accents.
+   *
+   * The fills above are brand-exact and stay that way for bars, dots and
+   * borders. As *text* on the ink surface cobalt is ~3:1 and live red ~4:1,
+   * both under WCAG AA for small copy, so labels, category names and live
+   * timestamps use these lifted versions (≈9:1) instead. Same hue family, legal
+   * contrast.
+   */
+  --color-cobalt-text: #9daeff;
+  --color-live-text: #ff9c94;
+
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
   --font-display: var(--font-bricolage), var(--font-instrument), ui-sans-serif,

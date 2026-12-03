@@ -28,7 +28,7 @@ function Meta({ article, className }: { article: Article; className?: string }) 
 function TagRow({ article }: { article: Article }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]">
-      <span className="text-cobalt">{CATEGORY_LABEL[article.category]}</span>
+      <span className="text-cobalt-text">{CATEGORY_LABEL[article.category]}</span>
       {article.sourcing && (
         <StatusBadge status={article.sourcing === "sources" ? "sources" : article.sourcing} />
       )}
@@ -52,10 +52,10 @@ export function ArticleCard({
       <article className="group border-t border-bone/10 py-4">
         <Link href={`/news/${article.slug}`} className="grid gap-2">
           <div className="flex items-center gap-2 text-[11px] text-bone/59">
-            <span className="text-cobalt">{CATEGORY_LABEL[article.category]}</span>
+            <span className="text-cobalt-text">{CATEGORY_LABEL[article.category]}</span>
             <span>{formatDate(article.publishedAt)}</span>
           </div>
-          <h3 className="text-[15px] leading-snug text-bone transition-colors group-hover:text-cobalt-2">
+          <h3 className="text-[15px] leading-snug text-bone transition-colors group-hover:text-cobalt-text">
             <span className="decoration-cobalt/60 decoration-1 underline-offset-4 group-hover:underline">
               {article.title}
             </span>
@@ -84,7 +84,7 @@ export function ArticleCard({
           ) : (
             <div className="relative flex h-full flex-col justify-between overflow-hidden bg-ink-3 p-6 md:p-8">
               <div className="grid-lines pointer-events-none absolute inset-0 opacity-50" aria-hidden />
-              <span className="relative flex items-center gap-2 text-[11px] text-cobalt">
+              <span className="relative flex items-center gap-2 text-[11px] text-cobalt-text">
                 <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
                 {CATEGORY_LABEL[article.category]}
               </span>
@@ -133,7 +133,7 @@ export function ArticleCard({
         ) : (
           <div className="relative flex h-full flex-col justify-end overflow-hidden bg-ink-3 p-4">
             <div className="grid-lines pointer-events-none absolute inset-0 opacity-50" aria-hidden />
-            <span className="relative text-[11px] text-cobalt">
+            <span className="relative text-[11px] text-cobalt-text">
               {CATEGORY_LABEL[article.category]}
             </span>
             <span className="relative mt-1 font-display text-2xl leading-none tracking-tight text-bone/22">

@@ -121,7 +121,7 @@ export function MatchCard({ match }: { match: Match }) {
         <p
           className={cn(
             "mt-2.5 text-[11px]",
-            isLive ? "text-live/90" : "text-bone/59",
+            isLive ? "text-live-text/90" : "text-bone/59",
           )}
         >
           {match.note}
@@ -147,7 +147,7 @@ export function MatchSlate({ match }: { match: Match }) {
         <span
           className={cn(
             "text-[9px] leading-none",
-            isLive ? "text-live" : "text-bone/59",
+            isLive ? "text-live-text" : "text-bone/59",
           )}
         >
           {isLive ? "● LIVE" : formatTime(match.startsAt)}
@@ -158,7 +158,7 @@ export function MatchSlate({ match }: { match: Match }) {
         <span className="flex min-w-0 items-center gap-2">
           <span className="font-display font-bold text-bone/81">{home.short}</span>
           {match.home.score !== null && (
-            <span className={cn("tnum", isLive ? "text-live" : "text-bone/69")}>
+            <span className={cn("tnum", isLive ? "text-live-text" : "text-bone/69")}>
               {match.home.score}
             </span>
           )}
@@ -166,7 +166,7 @@ export function MatchSlate({ match }: { match: Match }) {
         <span className="text-bone/52">–</span>
         <span className="flex min-w-0 items-center gap-2">
           {match.away.score !== null && (
-            <span className={cn("tnum", isLive ? "text-live" : "text-bone/69")}>
+            <span className={cn("tnum", isLive ? "text-live-text" : "text-bone/69")}>
               {match.away.score}
             </span>
           )}
