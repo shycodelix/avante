@@ -60,15 +60,64 @@ const REDIS_TIMEOUT_MS = 2_000;
 
 const memory = new Map<string, { entry: CacheEntry<unknown>; expiresAt: number }>();
 
-const counters = { reads: 0, fresh: 0, stale: 0, misses: 0, writes: 0, errors: 0 };
+interface TierCounters {
+  reads: number;
+  fresh: number;
+  stale: number;
+  misses: number;
+  writes: number;
+}
+
+function emptyTier(): TierCounters {
+  return { reads: 0, fresh: 0, stale: 0, misses: 0, writes: 0 };
+}
+
+export interface CacheStats {
+  reads: number;
+  fresh: number;
+  stale: number;
+  misses: number;
+  writes: number;
+  errors: number;
+  latencyMs: number;
+  hitRate: number;
+  byTier: Record<CacheTier, TierCounters>;
+  backend: CacheBackend;
+}
+
+const counters = {
+  reads: 0,
+  fresh: 0,
+  stale: 0,
+  misses: 0,
+  writes: 0,
+  errors: 0,
+  latencyMs: 0,
+  byTier: {
+    live: emptyTier(),
+    fixtures: emptyTier(),
+    standings: emptyTier(),
+  } as Record<CacheTier, TierCounters>,
+};
 
 export function cacheBackend(): CacheBackend {
   if (REST_URL && REST_TOKEN) return "redis";
   return "memory";
 }
 
-export function cacheStats(): typeof counters & { backend: CacheBackend } {
-  return { ...counters, backend: cacheBackend() };
+export function cacheStats(): CacheStats {
+  const reads = counters.reads;
+  const served = counters.fresh + counters.stale;
+  return {
+    ...counters,
+    hitRate: reads > 0 ? Number((served / reads).toFixed(3)) : 0,
+    byTier: {
+      live: { ...counters.byTier.live },
+      fixtures: { ...counters.byTier.fixtures },
+      standings: { ...counters.byTier.standings },
+    },
+    backend: cacheBackend(),
+  };
 }
 
 /** One Redis command over Upstash's REST protocol. Throws so callers can fall back. */
@@ -152,7 +201,9 @@ export async function readCache<T>(
   tier: CacheTier,
   validate?: (value: unknown) => boolean,
 ): Promise<CacheRead<T>> {
+  const started = Date.now();
   counters.reads += 1;
+  counters.byTier[tier].reads += 1;
   const key = keyFor(tier);
 
   let entry: CacheEntry<T> | null = null;
@@ -194,14 +245,19 @@ export async function readCache<T>(
 
   if (!entry) {
     counters.misses += 1;
+    counters.byTier[tier].misses += 1;
+    counters.latencyMs += Date.now() - started;
     return { data: null, fetchedAt: "", hit: "miss", ageMs: Number.POSITIVE_INFINITY, backend };
   }
 
   const ageMs = ageOf(entry.fetchedAt);
   const hit = classify(ageMs, tier);
+  const bucket = hit === "miss" ? "misses" : hit;
+  counters.byTier[tier][bucket] += 1;
   if (hit === "fresh") counters.fresh += 1;
   else if (hit === "stale") counters.stale += 1;
   else counters.misses += 1;
+  counters.latencyMs += Date.now() - started;
 
   return { data: entry.data, fetchedAt: entry.fetchedAt, hit, ageMs, backend };
 }
@@ -213,6 +269,7 @@ export async function writeCache<T>(
   source: string,
 ): Promise<CacheEntry<T>> {
   counters.writes += 1;
+  counters.byTier[tier].writes += 1;
   const entry: CacheEntry<T> = { data, fetchedAt: new Date().toISOString(), source };
   const key = keyFor(tier);
 

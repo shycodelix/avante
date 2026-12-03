@@ -13,6 +13,7 @@ import { TeamBadge } from "@/components/team-badge";
 import { titleById } from "@/data/catalogue";
 import { getMatches, getTeamOrFallback, getTitles } from "@/lib/content";
 import { getEsportsFreshness } from "@/lib/esports/snapshot";
+import { matchesItemListJsonLd } from "@/lib/esports/structured-data";
 import { formatKickoff } from "@/lib/format";
 import type { Match, MatchStatus, TitleId } from "@/lib/types";
 
@@ -92,6 +93,17 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
 
   return (
     <>
+      {matches.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(
+              matchesItemListJsonLd(matches, (id) => getTeamOrFallback(id).name),
+            ).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+
       <PageHeader
         label="Matches"
         title={
@@ -107,6 +119,43 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
           { label: "Fixtures", value: String(matches.length) },
         ]}
       />
+
+      {live.length > 0 && (
+        <div className="border-y border-live/25 bg-live/[0.05]">
+          <div className="wrap flex items-center gap-4 overflow-x-auto py-2.5">
+            <span className="flex shrink-0 items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-live-text">
+              <span className="live-breath h-1.5 w-1.5 rounded-full bg-live" aria-hidden />
+              Live now
+            </span>
+            <span className="sr-only">
+              {live.length} series in progress. Times are PHT.
+            </span>
+            {live.map((match) => {
+              const home = getTeamOrFallback(match.home.teamId);
+              const away = getTeamOrFallback(match.away.teamId);
+              return (
+                <span
+                  key={match.id}
+                  className="flex shrink-0 items-center gap-2 border-l border-bone/10 pl-4 text-[11px] text-bone/70"
+                >
+                  <span>{home.short}</span>
+                  <span className="font-display text-bone tnum">
+                    {match.home.score ?? "–"}
+                  </span>
+                  <span className="text-bone/45">:</span>
+                  <span className="font-display text-bone tnum">
+                    {match.away.score ?? "–"}
+                  </span>
+                  <span>{away.short}</span>
+                  <span className="max-w-[150px] truncate text-[10px] text-bone/45">
+                    {match.tournament} · {match.stage}
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <FilterBar
         basePath="/matches"
@@ -213,6 +262,7 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
             <FreshnessBadge
               fetchedAt={freshness.fetchedAt}
               stale={freshness.stale}
+              degraded={freshness.degraded}
               source={freshness.source}
             />
             <span>

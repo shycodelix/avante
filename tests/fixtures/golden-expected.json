@@ -1,0 +1,182 @@
+{
+  "fixtures": [
+    {
+      "id": "g1",
+      "status": "completed",
+      "home": 2,
+      "away": 1,
+      "sources": [
+        "pandascore"
+      ]
+    },
+    {
+      "id": "g2-live",
+      "status": "live",
+      "home": null,
+      "away": null,
+      "sources": [
+        "opendota",
+        "pandascore"
+      ]
+    },
+    {
+      "id": "g3",
+      "status": "completed",
+      "home": 1,
+      "away": 2,
+      "sources": [
+        "pandascore"
+      ]
+    },
+    {
+      "id": "g4",
+      "status": "completed",
+      "home": 1,
+      "away": 0,
+      "sources": [
+        "opendota"
+      ]
+    }
+  ],
+  "circuits": [
+    {
+      "id": "dota-pro-circuit",
+      "rows": [
+        {
+          "teamId": "g-dota-x",
+          "played": 1,
+          "wins": 1,
+          "losses": 0,
+          "mapDiff": 1,
+          "points": 3,
+          "power": 1516,
+          "form": [
+            "W"
+          ],
+          "berth": "direct_invite"
+        },
+        {
+          "teamId": "g-dota-y",
+          "played": 1,
+          "wins": 0,
+          "losses": 1,
+          "mapDiff": -1,
+          "points": 0,
+          "power": 1484,
+          "form": [
+            "L"
+          ],
+          "berth": "eliminated"
+        }
+      ]
+    },
+    {
+      "id": "vct-pacific",
+      "rows": [
+        {
+          "teamId": "g-alpha",
+          "played": 2,
+          "wins": 1,
+          "losses": 1,
+          "mapDiff": 0,
+          "points": 3,
+          "power": 1499,
+          "form": [
+            "W",
+            "L"
+          ],
+          "berth": "direct_invite"
+        },
+        {
+          "teamId": "g-beta",
+          "played": 1,
+          "wins": 0,
+          "losses": 1,
+          "mapDiff": -1,
+          "points": 0,
+          "power": 1484,
+          "form": [
+            "L"
+          ],
+          "berth": "eliminated"
+        },
+        {
+          "teamId": "g-gamma",
+          "played": 1,
+          "wins": 1,
+          "losses": 0,
+          "mapDiff": 1,
+          "points": 3,
+          "power": 1517,
+          "form": [
+            "W"
+          ],
+          "berth": "direct_invite"
+        }
+      ]
+    }
+  ],
+  "stats": [
+    {
+      "teamId": "g-alpha",
+      "played": 2,
+      "wins": 1,
+      "losses": 1,
+      "mapDiff": 0,
+      "power": 1499,
+      "winRate": 500,
+      "form": [
+        "W",
+        "L"
+      ]
+    },
+    {
+      "teamId": "g-beta",
+      "played": 1,
+      "wins": 0,
+      "losses": 1,
+      "mapDiff": -1,
+      "power": 1484,
+      "winRate": 0,
+      "form": [
+        "L"
+      ]
+    },
+    {
+      "teamId": "g-dota-x",
+      "played": 1,
+      "wins": 1,
+      "losses": 0,
+      "mapDiff": 1,
+      "power": 1516,
+      "winRate": 1000,
+      "form": [
+        "W"
+      ]
+    },
+    {
+      "teamId": "g-dota-y",
+      "played": 1,
+      "wins": 0,
+      "losses": 1,
+      "mapDiff": -1,
+      "power": 1484,
+      "winRate": 0,
+      "form": [
+        "L"
+      ]
+    },
+    {
+      "teamId": "g-gamma",
+      "played": 1,
+      "wins": 1,
+      "losses": 0,
+      "mapDiff": 1,
+      "power": 1517,
+      "winRate": 1000,
+      "form": [
+        "W"
+      ]
+    }
+  ]
+}

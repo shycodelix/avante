@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/empty-state";
+import { FilterBar } from "@/components/filter-bar";
 import { CountryFlag } from "@/components/ui/country-flag";
 import { activeRoster, getProTeams, staff, substitutes } from "@/lib/esports/sync";
 import { formatDate } from "@/lib/format";
@@ -60,8 +61,26 @@ function TeamMark({ team, size = "md" }: { team: ProTeam; size?: "sm" | "md" }) 
   );
 }
 
-export default async function TeamsPage() {
+interface TeamsPageProps {
+  searchParams: Promise<{ game?: string; q?: string }>;
+}
+
+export default async function TeamsPage({ searchParams }: TeamsPageProps) {
+  const params = await searchParams;
   const teams = await getProTeams();
+
+  const games = [...new Set(teams.map((team) => team.game).filter(Boolean))] as string[];
+  const game = params.game && games.includes(params.game) ? params.game : "all";
+  const query = (params.q ?? "").trim().toLowerCase();
+
+  const visible = teams.filter((team) => {
+    if (game !== "all" && team.game !== game) return false;
+    if (!query) return true;
+    return [team.name, team.game ?? "", ...team.roster.map((player) => player.ign)]
+      .join(" ")
+      .toLowerCase()
+      .includes(query);
+  });
 
   return (
     <div className="wrap py-16 md:py-24">
@@ -81,6 +100,27 @@ export default async function TeamsPage() {
         </p>
       </header>
 
+      {teams.length > 0 && (
+        <div className="mt-10 border-y border-bone/10">
+          <FilterBar
+            basePath="/teams"
+            groups={[
+              {
+                key: "game",
+                label: "Game",
+                options: [
+                  { value: "all", label: "All games" },
+                  ...games.map((entry) => ({ value: entry, label: entry.toUpperCase() })),
+                ],
+              },
+            ]}
+            current={{ game: params.game, q: params.q }}
+            searchPlaceholder="Search teams or players"
+            resultLabel={`${visible.length} of ${teams.length} tracked teams`}
+          />
+        </div>
+      )}
+
       {teams.length === 0 ? (
         <EmptyState
           className="mt-12"
@@ -91,9 +131,19 @@ export default async function TeamsPage() {
             { href: "/#contact", label: "Contact the newsroom" },
           ]}
         />
+      ) : visible.length === 0 ? (
+        <EmptyState
+          className="mt-12"
+          title="No tracked team matches this filter"
+          description="The filters only search the rosters that are currently synced. Clear them to see every tracked team."
+          links={[
+            { href: "/teams", label: "All teams" },
+            { href: "/matches", label: "Match board" },
+          ]}
+        />
       ) : (
         <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {teams.map((team) => {
+          {visible.map((team) => {
             const starters = activeRoster(team);
             const bench = substitutes(team);
             const coaches = staff(team);

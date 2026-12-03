@@ -313,9 +313,20 @@ Without `ESPORTS_AGGREGATOR_URL` the same pipeline runs in TypeScript
 | --- | --- |
 | `GET /api/esports-aggregator` | Rust function: snapshot + provider report |
 | `GET /api/esports-aggregator/health` | Rust function: configured providers |
-| `GET /api/esports/health` | freshness, per-provider latency, cache hit/miss, counts |
+| `GET /api/esports/health` | freshness, per-provider latency and breaker state, per-tier cache, history, spans |
+| `GET /api/esports/snapshot` | conditional snapshot feed (strong ETag, 304 support) |
 | `POST /api/esports/sync` | secret-protected refresh + `revalidateTag("esports-data")` |
 | `GET /api/cron/esports-sync` | Vercel cron entry (`Authorization: Bearer $CRON_SECRET`) |
 | `GET /api/teams` | machine-readable roster index with source URLs |
+| `GET /api/teams/[slug]/roster` | per-team roster feed (active, bench, staff, sources) |
 
-Local commands: `npm run rust:check`, `npm run rust:test`, `npm run verify:all`.
+A provider that fails three times in a row is skipped for a minute and reported as
+`skipped` rather than as an empty result; a snapshot with a failed provider is
+served as `degraded` and labelled "partial" in the UI. Every refresh is appended to
+a 20-run history, and both runtimes compute the same fixtures against a shared
+golden file (`tests/fixtures/`), gated by the `parity` job in CI.
+
+Local commands: `npm run rust:check`, `npm run rust:test`, `npm run rust:lint`
+(fmt + clippy), `npm run verify:all`, `npm run preflight` (secret presence, never
+values), `npm run warm:esports` (sync a fresh deploy). Enable the pre-push gate with
+`npm run hooks:install`.

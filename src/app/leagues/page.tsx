@@ -189,6 +189,7 @@ export default async function LeaguesPage({ searchParams }: LeaguesPageProps) {
                 <FreshnessBadge
                   fetchedAt={freshness.fetchedAt}
                   stale={freshness.stale}
+                  degraded={freshness.degraded}
                   source={freshness.source}
                 />
               </div>

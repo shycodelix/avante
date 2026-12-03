@@ -45,11 +45,17 @@ export function PlayerCard({
   className?: string;
 }) {
   const monogram = player.ign.slice(0, 2).toUpperCase();
+  // Bench and inactive players are real roster members, but they are not the
+  // starting five: a dashed frame and a muted name keep that distinction visible
+  // without hiding the person.
+  const isBench = player.status === "substitute" || player.status === "inactive";
 
   return (
     <article
+      data-status={player.status}
       className={cn(
         "group relative flex flex-col border border-bone/10 bg-ink-2 p-4 transition-colors hover:border-bone/25",
+        isBench && "border-dashed border-bone/20 bg-ink/55",
         className,
       )}
     >
@@ -71,7 +77,12 @@ export function PlayerCard({
       </div>
 
       <div className="mt-6 flex items-end gap-3">
-        <div className="relative h-14 w-14 shrink-0 overflow-hidden border border-bone/15 bg-ink-3">
+        <div
+          className={cn(
+            "relative h-14 w-14 shrink-0 overflow-hidden border border-bone/15 bg-ink-3",
+            isBench && "opacity-60 grayscale",
+          )}
+        >
           {player.portraitUrl ? (
             // Portraits are hotlinked from the source CDN at a fixed 56px box;
             // next/image would proxy and re-encode each one for no benefit.
@@ -96,7 +107,12 @@ export function PlayerCard({
         </div>
 
         <div className="min-w-0">
-          <h3 className="truncate font-display text-[1.5rem] leading-none tracking-[-0.04em] text-bone">
+          <h3
+            className={cn(
+              "truncate font-display text-[1.5rem] leading-none tracking-[-0.04em]",
+              isBench ? "text-bone/70" : "text-bone",
+            )}
+          >
             {player.ign}
           </h3>
           <p className="mt-1.5 truncate text-[11px] text-bone/61">

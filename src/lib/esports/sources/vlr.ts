@@ -84,6 +84,55 @@ export function parseRosterItem(chunk: string): Omit<ProPlayer, "source"> | null
   };
 }
 
+/**
+ * Parses VLR's separate staff module.
+ *
+ * Some profiles list coaching and management in `team-staff-item` cards instead
+ * of the roster grid. They are staff by definition, so a row that does not name a
+ * specific role is classified as a coach rather than as an active player.
+ */
+export function parseVlrStaffItems(html: string): Omit<ProPlayer, "source">[] {
+  const marker = 'class="team-staff-item"';
+  const parts = html.split(marker).slice(1);
+
+  const rows: (Omit<ProPlayer, "source"> | null)[] = parts.map((chunk) => {
+      const alias = chunk.match(/team-staff-item-name-alias"[^>]*>([\s\S]*?)<\/div>/);
+      if (!alias) return null;
+
+      const ign = text(alias[1]);
+      if (!ign) return null;
+
+      const real = chunk.match(/team-staff-item-name-real"[^>]*>([\s\S]*?)<\/div>/);
+      const role = chunk.match(/team-staff-item-name-role"[^>]*>([\s\S]*?)<\/div>/);
+      const href = readAttr(chunk, "href");
+      const playerId = href?.match(/\/player\/(\d+)\//)?.[1];
+      const flag = chunk.match(/flag\s+mod-([a-z]{2})/i)?.[1];
+      const roleText = role ? text(role[1]) : "";
+      const classified = classifyStatus(`${roleText} ${ign}`);
+
+      return {
+        id: playerId
+          ? `vlr-player-${playerId}`
+          : `vlr-staff-${ign.toLowerCase().replace(/\W+/g, "-")}`,
+        ign,
+        realName: real ? text(real[1]) || undefined : undefined,
+        countryIso2: normalizeCountry(flag)?.iso2,
+        countryLabel: normalizeCountry(flag)?.label,
+        role: roleText || undefined,
+        // The module itself says "staff"; the default is the least surprising
+        // staff role rather than promoting an unlabelled person to the starting five.
+        status:
+          classified === "active" || classified === "substitute"
+            ? "coach"
+            : classified,
+        portraitUrl: absolute(chunk.match(/<img[^>]+>/)?.[0] ? readAttr(chunk.match(/<img[^>]+>/)?.[0] ?? "", "src") : undefined),
+        profileUrl: href ? absolute(href) : undefined,
+      };
+  });
+
+  return rows.filter((player): player is Omit<ProPlayer, "source"> => player !== null);
+}
+
 /** Splits the page into roster rows without depending on nesting depth. */
 export function splitRosterItems(html: string): string[] {
   const marker = 'class="team-roster-item"';
@@ -104,9 +153,12 @@ export function parseVlrTeam(html: string, slug: string): ExtractedTeam {
   const logo = html.match(/team-header-logo"[^>]*>[\s\S]*?<img[^>]+src="([^"]+)"/)?.[1];
   const country = html.match(/team-header-country"[^>]*>[\s\S]*?flag\s+mod-([a-z]{2})/i)?.[1];
 
-  const players = splitRosterItems(html)
-    .map(parseRosterItem)
-    .filter((player): player is Omit<ProPlayer, "source"> => player !== null);
+  const players = [
+    ...splitRosterItems(html)
+      .map(parseRosterItem)
+      .filter((player): player is Omit<ProPlayer, "source"> => player !== null),
+    ...parseVlrStaffItems(html),
+  ];
 
   // De-duplicate: VLR repeats a player when they appear in two modules.
   const seen = new Set<string>();

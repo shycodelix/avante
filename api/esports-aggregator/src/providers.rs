@@ -14,15 +14,15 @@ use serde::Deserialize;
 use serde_json::Value;
 use tokio::sync::Mutex;
 
-use crate::model::{
-    Fixture, MapScore, MatchSide, MatchStatus, ProviderReport, StatRow, TeamRef,
-};
+use crate::model::{Fixture, MapScore, MatchSide, MatchStatus, ProviderReport, StatRow, TeamRef};
 
 const BREAKER_THRESHOLD: u32 = 3;
 const BREAKER_COOLDOWN: Duration = Duration::from_secs(60);
 const USER_AGENT: &str = "AvanteEsportsAggregator/1.0 (+https://avanteesports.vercel.app)";
 
-const ACCENTS: [&str; 6] = ["#2f4bff", "#e4553d", "#f07a1a", "#35c48a", "#a463f2", "#4f9ad6"];
+const ACCENTS: [&str; 6] = [
+    "#2f4bff", "#e4553d", "#f07a1a", "#35c48a", "#a463f2", "#4f9ad6",
+];
 
 #[derive(Default)]
 struct Breaker {
@@ -129,7 +129,6 @@ fn best_of(games: Option<i64>) -> u8 {
 
 pub struct Fetched {
     pub value: Value,
-    pub latency_ms: u64,
 }
 
 pub struct Providers {
@@ -137,7 +136,6 @@ pub struct Providers {
     pub pandascore_token: Option<String>,
     pub pandascore_base: String,
     pub opendota_base: String,
-    pub timeout: Duration,
 }
 
 impl Providers {
@@ -158,7 +156,6 @@ impl Providers {
                 .unwrap_or_else(|_| "https://api.pandascore.co".to_string()),
             opendota_base: std::env::var("OPENDOTA_BASE")
                 .unwrap_or_else(|_| "https://api.opendota.com".to_string()),
-            timeout,
         }
     }
 
@@ -172,26 +169,26 @@ impl Providers {
             return Err("circuit open after repeated failures".to_string());
         }
 
-        let started = Instant::now();
         let mut request = self.client.get(url).header("accept", "application/json");
         if let Some(token) = bearer {
             request = request.bearer_auth(token);
         }
 
         let result = request.send().await;
-        let latency_ms = started.elapsed().as_millis() as u64;
 
         match result {
-            Ok(response) if response.status().is_success() => match response.json::<Value>().await {
-                Ok(value) => {
-                    breaker_record(provider, true).await;
-                    Ok(Fetched { value, latency_ms })
+            Ok(response) if response.status().is_success() => {
+                match response.json::<Value>().await {
+                    Ok(value) => {
+                        breaker_record(provider, true).await;
+                        Ok(Fetched { value })
+                    }
+                    Err(error) => {
+                        breaker_record(provider, false).await;
+                        Err(format!("invalid JSON: {error}"))
+                    }
                 }
-                Err(error) => {
-                    breaker_record(provider, false).await;
-                    Err(format!("invalid JSON: {error}"))
-                }
-            },
+            }
             Ok(response) => {
                 let status = response.status().as_u16();
                 // A 4xx other than 429 is a request-shape problem, not an outage:
@@ -258,7 +255,11 @@ impl Providers {
             ok: errors.is_empty(),
             latency_ms: started.elapsed().as_millis() as u64,
             items: fixtures.len(),
-            error: if errors.is_empty() { None } else { Some(errors.join("; ")) },
+            error: if errors.is_empty() {
+                None
+            } else {
+                Some(errors.join("; "))
+            },
             skipped: false,
         };
 
@@ -359,7 +360,11 @@ impl Providers {
             ok: errors.is_empty(),
             latency_ms: started.elapsed().as_millis() as u64,
             items: fixtures.len() + stats.len(),
-            error: if errors.is_empty() { None } else { Some(errors.join("; ")) },
+            error: if errors.is_empty() {
+                None
+            } else {
+                Some(errors.join("; "))
+            },
             skipped: false,
         };
 
@@ -417,8 +422,6 @@ struct PsTeam {
     name: Option<String>,
     #[serde(default)]
     acronym: Option<String>,
-    #[serde(default)]
-    location: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -441,8 +444,6 @@ struct PsNamed {
     name: Option<String>,
     #[serde(default)]
     full_name: Option<String>,
-    #[serde(default)]
-    slug: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -502,8 +503,14 @@ fn map_pandascore(raw: &Value) -> Option<(Fixture, Vec<TeamRef>)> {
             id: site_id.clone(),
             name,
             title_id: title_id.to_string(),
-            region: classify_region(&info.league.as_ref().and_then(|l| l.name.clone()).unwrap_or_default())
-                .to_string(),
+            region: classify_region(
+                &info
+                    .league
+                    .as_ref()
+                    .and_then(|l| l.name.clone())
+                    .unwrap_or_default(),
+            )
+            .to_string(),
         });
         sides.push((site_id, team_id));
     }
@@ -517,7 +524,11 @@ fn map_pandascore(raw: &Value) -> Option<(Fixture, Vec<TeamRef>)> {
         .serie
         .as_ref()
         .and_then(|serie| serie.full_name.clone().or_else(|| serie.name.clone()))
-        .or_else(|| info.tournament.as_ref().and_then(|event| event.name.clone()))
+        .or_else(|| {
+            info.tournament
+                .as_ref()
+                .and_then(|event| event.name.clone())
+        })
         .unwrap_or_else(|| "Fixture".to_string());
 
     let (home_id, home_panda) = sides.first()?.clone();
@@ -568,7 +579,10 @@ fn map_pandascore(raw: &Value) -> Option<(Fixture, Vec<TeamRef>)> {
                 ps_score(&info.results, away_panda)
             },
         },
-        stream: info.streams_list.iter().find_map(|entry| entry.raw_url.clone()),
+        stream: info
+            .streams_list
+            .iter()
+            .find_map(|entry| entry.raw_url.clone()),
         venue: info.venue.and_then(|venue| venue.name),
         region: region.to_string(),
         maps,
@@ -600,7 +614,13 @@ fn team_slug(name: &str) -> String {
     let slug: String = name
         .to_lowercase()
         .chars()
-        .map(|character| if character.is_ascii_alphanumeric() { character } else { '-' })
+        .map(|character| {
+            if character.is_ascii_alphanumeric() {
+                character
+            } else {
+                '-'
+            }
+        })
         .collect();
     slug.split('-')
         .filter(|part| !part.is_empty())
@@ -610,10 +630,7 @@ fn team_slug(name: &str) -> String {
 
 fn map_opendota_match(raw: &Value) -> Option<(Fixture, Vec<(String, String)>)> {
     let id = raw.get("match_id")?.as_i64()?;
-    let starts_at = raw
-        .get("start_time")?
-        .as_i64()
-        .and_then(|seconds| chrono_from_unix(seconds))?;
+    let starts_at = raw.get("start_time")?.as_i64().and_then(chrono_from_unix)?;
 
     let radiant = raw.get("radiant_name")?.as_str()?.trim().to_string();
     let dire = raw.get("dire_name")?.as_str()?.trim().to_string();
@@ -669,8 +686,14 @@ fn map_opendota_match(raw: &Value) -> Option<(Fixture, Vec<(String, String)>)> {
         status,
         starts_at,
         best_of: 1,
-        home: MatchSide { team_id: radiant_id.clone(), score: home_score },
-        away: MatchSide { team_id: dire_id.clone(), score: away_score },
+        home: MatchSide {
+            team_id: radiant_id.clone(),
+            score: home_score,
+        },
+        away: MatchSide {
+            team_id: dire_id.clone(),
+            score: away_score,
+        },
         stream: None,
         venue: None,
         region: classify_region(&league_name).to_string(),
@@ -724,10 +747,7 @@ mod tests {
 
     #[test]
     fn unix_seconds_render_as_iso_utc() {
-        assert_eq!(
-            chrono_from_unix(0).as_deref(),
-            Some("1970-01-01T00:00:00Z")
-        );
+        assert_eq!(chrono_from_unix(0).as_deref(), Some("1970-01-01T00:00:00Z"));
         assert_eq!(
             chrono_from_unix(1_704_067_200).as_deref(),
             Some("2024-01-01T00:00:00Z")

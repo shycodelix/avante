@@ -1,34 +1,54 @@
 name: CI
 
 on:
+  push:
+    branches: ["**"]
   pull_request:
 
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
-
 jobs:
-  verify:
-    name: Typecheck & build
+  web:
+    name: Typecheck, lint, tests, build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
 
-      - name: Install dependencies
-        run: npm ci
+  rust:
+    name: Rust compute
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --manifest-path api/esports-aggregator/Cargo.toml --check
+      - run: cargo clippy --manifest-path api/esports-aggregator/Cargo.toml -- -D warnings
+      - run: cargo test --manifest-path api/esports-aggregator/Cargo.toml
 
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build
-        run: npm run build
+  parity:
+    name: Cross-language golden parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      # Both runtimes read tests/fixtures/golden-input.json and compare against
+      # tests/fixtures/golden-expected.json. A rule changed in one runtime fails.
+      - run: npx vitest run src/lib/esports/golden.test.ts
+      - run: cargo test --manifest-path api/esports-aggregator/Cargo.toml golden

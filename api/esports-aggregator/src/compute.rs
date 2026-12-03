@@ -99,8 +99,14 @@ pub fn power_ratings(fixtures: &[Fixture]) -> HashMap<String, i32> {
         let home_result = if home_score > away_score { 1.0 } else { 0.0 };
 
         let delta = ELO_K * (home_result - expected_score(home, away));
-        ratings.insert(fixture.home.team_id.clone(), (home + delta).clamp(100.0, 3000.0));
-        ratings.insert(fixture.away.team_id.clone(), (away - delta).clamp(100.0, 3000.0));
+        ratings.insert(
+            fixture.home.team_id.clone(),
+            (home + delta).clamp(100.0, 3000.0),
+        );
+        ratings.insert(
+            fixture.away.team_id.clone(),
+            (away - delta).clamp(100.0, 3000.0),
+        );
     }
 
     ratings
@@ -154,9 +160,15 @@ fn row_for(team_id: &str, tally: &Tally, best: u32, power: i32) -> StandingRow {
 
 /// Builds one table per circuit: VALORANT groups by broadcast region, Dota 2 into
 /// one pro circuit, every other title by league.
-pub fn build_circuits(fixtures: &[Fixture], teams: &[TeamRef], power: &HashMap<String, i32>) -> Vec<Circuit> {
-    let team_region: HashMap<&str, &str> =
-        teams.iter().map(|team| (team.id.as_str(), team.region.as_str())).collect();
+pub fn build_circuits(
+    fixtures: &[Fixture],
+    teams: &[TeamRef],
+    power: &HashMap<String, i32>,
+) -> Vec<Circuit> {
+    let team_region: HashMap<&str, &str> = teams
+        .iter()
+        .map(|team| (team.id.as_str(), team.region.as_str()))
+        .collect();
 
     let mut circuit_meta: HashMap<String, (String, String, String)> = HashMap::new();
     let mut groupings: HashMap<String, HashMap<String, Tally>> = HashMap::new();
@@ -251,7 +263,13 @@ pub fn build_circuits(fixtures: &[Fixture], teams: &[TeamRef], power: &HashMap<S
                 return None;
             }
 
-            Some(Circuit { id, name, region, title_id, rows: table })
+            Some(Circuit {
+                id,
+                name,
+                region,
+                title_id,
+                rows: table,
+            })
         })
         .collect();
 
@@ -270,10 +288,19 @@ fn region_label(region: &str) -> &'static str {
 }
 
 /// Flat stat table across every title, strongest rating first.
-pub fn build_stats(fixtures: &[Fixture], teams: &[TeamRef], power: &HashMap<String, i32>) -> Vec<StatRow> {
+pub fn build_stats(
+    fixtures: &[Fixture],
+    teams: &[TeamRef],
+    power: &HashMap<String, i32>,
+) -> Vec<StatRow> {
     let names: HashMap<&str, (&str, &str)> = teams
         .iter()
-        .map(|team| (team.id.as_str(), (team.name.as_str(), team.title_id.as_str())))
+        .map(|team| {
+            (
+                team.id.as_str(),
+                (team.name.as_str(), team.title_id.as_str()),
+            )
+        })
         .collect();
 
     let mut rows: HashMap<String, StatRow> = HashMap::new();
@@ -284,7 +311,12 @@ pub fn build_stats(fixtures: &[Fixture], teams: &[TeamRef], power: &HashMap<Stri
         };
         let home_won = home_score > away_score;
 
-        for (team_id, won) in [(&fixture.home.team_id, home_won), (&fixture.away.team_id, !home_won)] {
+        // The map differential is per team: the loser's is negative, which is
+        // what the TypeScript twin and the standings table both assume.
+        for (team_id, won, diff) in [
+            (&fixture.home.team_id, home_won, home_score - away_score),
+            (&fixture.away.team_id, !home_won, away_score - home_score),
+        ] {
             let (name, title_id) = names
                 .get(team_id.as_str())
                 .copied()
@@ -309,7 +341,7 @@ pub fn build_stats(fixtures: &[Fixture], teams: &[TeamRef], power: &HashMap<Stri
             } else {
                 row.losses += 1;
             }
-            row.map_diff += home_score - away_score;
+            row.map_diff += diff;
             row.form.push(if won { "W".into() } else { "L".into() });
             if row.form.len() > 5 {
                 row.form.remove(0);
@@ -338,7 +370,14 @@ mod tests {
     use super::*;
     use crate::model::{MatchSide, MatchStatus};
 
-    fn fixture(id: &str, home: &str, away: &str, hs: i32, as_: i32, status: MatchStatus) -> Fixture {
+    fn fixture(
+        id: &str,
+        home: &str,
+        away: &str,
+        hs: i32,
+        as_: i32,
+        status: MatchStatus,
+    ) -> Fixture {
         Fixture {
             id: id.into(),
             title_id: "valorant".into(),
@@ -348,8 +387,14 @@ mod tests {
             status,
             starts_at: "2026-12-01T10:00:00Z".into(),
             best_of: 3,
-            home: MatchSide { team_id: home.into(), score: Some(hs) },
-            away: MatchSide { team_id: away.into(), score: Some(as_) },
+            home: MatchSide {
+                team_id: home.into(),
+                score: Some(hs),
+            },
+            away: MatchSide {
+                team_id: away.into(),
+                score: Some(as_),
+            },
             stream: None,
             venue: None,
             region: "pacific".into(),
@@ -362,7 +407,10 @@ mod tests {
     fn duplicate_fixtures_merge_and_keep_provenance() {
         let mut second = fixture("b", "ps-1", "ps-2", 1, 2, MatchStatus::Live);
         second.sources = vec!["opendota".into()];
-        let merged = dedupe(vec![fixture("a", "ps-1", "ps-2", 0, 1, MatchStatus::Completed), second]);
+        let merged = dedupe(vec![
+            fixture("a", "ps-1", "ps-2", 0, 1, MatchStatus::Completed),
+            second,
+        ]);
 
         assert_eq!(merged.len(), 1);
         assert_eq!(merged[0].status, MatchStatus::Live);
@@ -424,6 +472,56 @@ mod tests {
     }
 
     #[test]
+    fn compute_two_thousand_fixtures_stays_within_budget() {
+        // A stand-in for `cargo bench` that needs no extra dependency: a full
+        // aggregation window is a few hundred fixtures, so 2,000 is a stress
+        // input. The budget is deliberately generous because this runs in a debug
+        // build; it catches an accidental O(n^2) or an allocation storm.
+        let mut fixtures = Vec::with_capacity(2_000);
+        let mut teams = Vec::new();
+        for index in 0..2_000 {
+            let home = format!("bench-{}", index % 100);
+            let away = format!("bench-{}", (index + 1) % 100);
+            if index < 100 {
+                teams.push(TeamRef {
+                    id: format!("bench-{index}"),
+                    name: format!("Bench {index}"),
+                    short: "BN".into(),
+                    title_id: "valorant".into(),
+                    region: "pacific".into(),
+                    accent: "#2f4bff".into(),
+                });
+            }
+            fixtures.push(fixture(
+                &format!("bench-{index}"),
+                &home,
+                &away,
+                if index % 2 == 0 { 2 } else { 1 },
+                if index % 2 == 0 { 1 } else { 2 },
+                MatchStatus::Completed,
+            ));
+        }
+
+        let started = std::time::Instant::now();
+        let deduped = dedupe(fixtures);
+        let power = power_ratings(&deduped);
+        let circuits = build_circuits(&deduped, &teams, &power);
+        let stats = build_stats(&deduped, &teams, &power);
+        let elapsed = started.elapsed();
+
+        // The synthetic rows reuse one start time, so dedupe collapses pairs;
+        // the point of the input is throughput, not the merged count.
+        assert!(!deduped.is_empty());
+        assert!(!circuits.is_empty());
+        assert_eq!(stats.len(), 100);
+        assert!(
+            elapsed.as_millis() < 2_000,
+            "compute took {}ms for 2,000 fixtures",
+            elapsed.as_millis()
+        );
+    }
+
+    #[test]
     fn stats_average_to_a_win_rate() {
         let fixtures = vec![
             fixture("a", "ps-1", "ps-2", 2, 0, MatchStatus::Completed),
@@ -431,10 +529,149 @@ mod tests {
         ];
         let teams = vec![];
         let stats = build_stats(&fixtures, &teams, &power_ratings(&fixtures));
-        let one = stats.iter().find(|row| row.team_id == "ps-1").expect("row exists");
+        let one = stats
+            .iter()
+            .find(|row| row.team_id == "ps-1")
+            .expect("row exists");
 
         assert_eq!(one.played, 2);
         assert_eq!(one.wins, 1);
         assert!((one.win_rate - 0.5).abs() < f64::EPSILON);
+    }
+}
+
+/// Cross-language golden test.
+///
+/// The fixtures and the expected normalised snapshot are shared with
+/// `src/lib/esports/golden.test.ts`, so a compute rule changed in only one
+/// runtime fails here or there instead of drifting silently.
+#[cfg(test)]
+mod golden {
+    use super::*;
+    use crate::model::{Circuit, Fixture, StatRow, TeamRef};
+    use serde_json::{json, Value};
+
+    const INPUT: &str = include_str!("../../../tests/fixtures/golden-input.json");
+    const EXPECTED: &str = include_str!("../../../tests/fixtures/golden-expected.json");
+
+    fn teams() -> Vec<TeamRef> {
+        vec![
+            team("g-alpha", "Alpha", "ALP", "valorant", "pacific"),
+            team("g-beta", "Beta", "BET", "valorant", "pacific"),
+            team("g-gamma", "Gamma", "GAM", "valorant", "pacific"),
+            team("g-delta", "Delta", "DEL", "valorant", "pacific"),
+            team("g-dota-x", "Dota X", "DX", "dota-2", "global"),
+            team("g-dota-y", "Dota Y", "DY", "dota-2", "global"),
+        ]
+    }
+
+    fn team(id: &str, name: &str, short: &str, title: &str, region: &str) -> TeamRef {
+        TeamRef {
+            id: id.into(),
+            name: name.into(),
+            short: short.into(),
+            title_id: title.into(),
+            region: region.into(),
+            accent: "#2f4bff".into(),
+        }
+    }
+
+    fn normalised(fixtures: &[Fixture], circuits: &[Circuit], stats: &[StatRow]) -> Value {
+        let mut fixtures_json: Vec<Value> = fixtures
+            .iter()
+            .map(|fixture| {
+                let mut sources = fixture.sources.clone();
+                sources.sort();
+                json!({
+                    "id": fixture.id,
+                    "status": fixture.status,
+                    "home": fixture.home.score,
+                    "away": fixture.away.score,
+                    "sources": sources,
+                })
+            })
+            .collect();
+        fixtures_json.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+
+        let mut circuits_json: Vec<Value> = circuits
+            .iter()
+            .map(|circuit| {
+                let mut rows: Vec<Value> = circuit
+                    .rows
+                    .iter()
+                    .map(|row| {
+                        json!({
+                            "teamId": row.team_id,
+                            "played": row.played,
+                            "wins": row.wins,
+                            "losses": row.losses,
+                            "mapDiff": row.map_diff,
+                            "points": row.points,
+                            "power": row.power,
+                            "form": row.form,
+                            "berth": row.berth,
+                        })
+                    })
+                    .collect();
+                rows.sort_by(|a, b| a["teamId"].as_str().cmp(&b["teamId"].as_str()));
+                json!({ "id": circuit.id, "rows": rows })
+            })
+            .collect();
+        circuits_json.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+
+        let mut stats_json: Vec<Value> = stats
+            .iter()
+            .map(|row| {
+                json!({
+                    "teamId": row.team_id,
+                    "played": row.played,
+                    "wins": row.wins,
+                    "losses": row.losses,
+                    "mapDiff": row.map_diff,
+                    "power": row.power,
+                    "winRate": (row.win_rate * 1000.0).round() as i64,
+                    "form": row.form,
+                })
+            })
+            .collect();
+        stats_json.sort_by(|a, b| a["teamId"].as_str().cmp(&b["teamId"].as_str()));
+
+        json!({
+            "fixtures": fixtures_json,
+            "circuits": circuits_json,
+            "stats": stats_json,
+        })
+    }
+
+    #[test]
+    fn golden_snapshot_matches_typescript() {
+        let input: Vec<Fixture> = serde_json::from_str(INPUT).expect("golden fixtures parse");
+        let teams = teams();
+        let fixtures = dedupe(input.clone());
+        let power = power_ratings(&fixtures);
+        let circuits = build_circuits(&fixtures, &teams, &power);
+        let stats = build_stats(&fixtures, &teams, &power);
+
+        let expected: Value = serde_json::from_str(EXPECTED).expect("golden expected parse");
+        assert_eq!(normalised(&fixtures, &circuits, &stats), expected);
+    }
+
+    #[test]
+    fn golden_dedupe_promotes_live_and_keeps_provenance() {
+        let input: Vec<Fixture> = serde_json::from_str(INPUT).expect("golden fixtures parse");
+        let fixtures = dedupe(input.clone());
+
+        assert_eq!(fixtures.len(), 4);
+        let merged = fixtures
+            .iter()
+            .find(|fixture| fixture.id == "g2-live")
+            .expect("live duplicate survives");
+        assert_eq!(merged.status, MatchStatus::Live);
+        let mut sources = merged.sources.clone();
+        sources.sort();
+        assert_eq!(
+            sources,
+            vec!["opendota".to_string(), "pandascore".to_string()]
+        );
     }
 }

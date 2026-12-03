@@ -1,7 +1,9 @@
 import { cache } from "react";
 
 import { isRecord } from "@/lib/validation";
-import { withSnapshot } from "@/lib/http";
+import { readSnapshot, withSnapshot } from "@/lib/http";
+import { mergeExtracted } from "@/lib/esports/merge";
+import { diffRoster, type RosterChange } from "@/lib/esports/roster-diff";
 import { fetchHltvTeam } from "@/lib/esports/sources/hltv";
 import { fetchLiquipediaTeam } from "@/lib/esports/sources/liquipedia";
 import { fetchVlrTeam } from "@/lib/esports/sources/vlr";
@@ -135,7 +137,9 @@ function toProTeam(extracted: ExtractedTeam, tracked: TrackedTeam, fetchedAt: st
     logoUrl: extracted.logoUrl,
     game: extracted.game,
     roster,
-    sources: [{ id: extracted.source, url: extracted.sourceUrl, fetchedAt }],
+    sources: extracted.sources?.length
+      ? extracted.sources
+      : [{ id: extracted.source, url: extracted.sourceUrl, fetchedAt }],
     updatedAt: fetchedAt,
   };
 }
@@ -146,49 +150,92 @@ export interface TeamFailure {
   reason: string;
 }
 
+export interface TeamRosterChange extends RosterChange {
+  slug: string;
+  name: string;
+}
+
 export interface TeamSyncResult {
   teams: ProTeam[];
   failures: TeamFailure[];
+  /** Teams whose starters or bench changed since the previous sync. */
+  changes: TeamRosterChange[];
   fetchedAt: string;
 }
 
-/** Syncs every tracked team. Individual failures never fail the batch. */
+/**
+ * Syncs every tracked team. Individual failures never fail the batch.
+ *
+ * Tracked entries are grouped by slug, so the same club tracked on VLR and
+ * Liquipedia produces one merged roster instead of two competing records. The
+ * previous snapshot is read before extraction purely to diff it afterwards.
+ */
 export const syncTeams = cache(async (): Promise<TeamSyncResult> => {
   const tracked = getTrackedTeams();
+  const groups = new Map<string, TrackedTeam[]>();
+
+  for (const entry of tracked) {
+    groups.set(entry.slug, [...(groups.get(entry.slug) ?? []), entry]);
+  }
 
   const settled = await Promise.all(
-    tracked.map(async (entry) => {
+    [...groups.entries()].map(async ([slug, entries]) => {
+      const primary = entries[0];
+      const failures: TeamFailure[] = [];
+      const previous = await readSnapshot<ProTeam>(`team-${slug}`, (value) =>
+        isRecord(value) && Array.isArray(value.roster),
+      );
+
       try {
         const snapshot = await withSnapshot<ProTeam>({
-          key: `team-${entry.slug}`,
-          source: sourceUrl(entry),
+          key: `team-${slug}`,
+          source: sourceUrl(primary),
           load: async () => {
-            const extracted = await extract(entry);
-            if (!extracted) throw new Error("no roster found in the upstream page");
-            return toProTeam(extracted, entry, new Date().toISOString());
+            const extracted = await Promise.all(
+              entries.map(async (entry) => {
+                try {
+                  return await extract(entry);
+                } catch (error) {
+                  failures.push({
+                    slug,
+                    source: entry.source,
+                    reason: error instanceof Error ? error.message : "extraction failed",
+                  });
+                  return null;
+                }
+              }),
+            );
+
+            const merged = mergeExtracted(slug, extracted);
+            if (!merged) throw new Error("no roster found in any tracked source");
+            return toProTeam(merged, primary, new Date().toISOString());
           },
           validate: (value) => isRecord(value) && Array.isArray(value.roster),
         });
 
         if (snapshot.stale) {
-          console.warn(
-            `[teams] serving snapshot for ${entry.slug} from ${snapshot.fetchedAt}`,
-          );
+          console.warn(`[teams] serving snapshot for ${slug} from ${snapshot.fetchedAt}`);
         }
 
-        return { team: snapshot.data, failure: null as TeamFailure | null };
+        const change = diffRoster(previous?.data.roster, snapshot.data.roster);
+
+        return {
+          team: snapshot.data,
+          failures,
+          change: change.changed ? { slug, name: snapshot.data.name, ...change } : null,
+        };
       } catch (error) {
-        console.warn(
-          `[teams] could not sync ${entry.slug}:`,
-          error instanceof Error ? error.message : error,
-        );
+        const reason =
+          error instanceof Error ? error.message : "unknown extraction error";
+        console.warn(`[teams] could not sync ${slug}:`, reason);
+
         return {
           team: null,
-          failure: {
-            slug: entry.slug,
-            source: entry.source,
-            reason: error instanceof Error ? error.message : "unknown extraction error",
-          },
+          failures:
+            failures.length > 0
+              ? failures
+              : [{ slug, source: primary.source, reason }],
+          change: null,
         };
       }
     }),
@@ -199,12 +246,22 @@ export const syncTeams = cache(async (): Promise<TeamSyncResult> => {
       .map((entry) => entry.team)
       .filter((team): team is ProTeam => team !== null)
       .sort((a, b) => a.name.localeCompare(b.name)),
-    failures: settled
-      .map((entry) => entry.failure)
-      .filter((failure): failure is TeamFailure => failure !== null),
+    failures: settled.flatMap((entry) => entry.failures),
+    changes: settled
+      .map((entry) => entry.change)
+      .filter((change): change is TeamRosterChange => change !== null),
     fetchedAt: new Date().toISOString(),
   };
 });
+
+/** Roster movement recorded by the latest sync. */
+export async function getRosterChanges(): Promise<TeamRosterChange[]> {
+  return (await syncTeams()).changes;
+}
+
+export async function getRosterChange(slug: string): Promise<TeamRosterChange | undefined> {
+  return (await getRosterChanges()).find((change) => change.slug === slug);
+}
 
 export async function getProTeams(): Promise<ProTeam[]> {
   return (await syncTeams()).teams;

@@ -18,7 +18,14 @@
     "verify": "npm run typecheck && npm run lint && npm run test",
     "rust:check": "cargo check --manifest-path api/esports-aggregator/Cargo.toml",
     "rust:test": "cargo test --manifest-path api/esports-aggregator/Cargo.toml",
-    "verify:all": "npm run verify && npm run rust:test"
+    "rust:fmt": "cargo fmt --manifest-path api/esports-aggregator/Cargo.toml",
+    "rust:fmt:check": "cargo fmt --manifest-path api/esports-aggregator/Cargo.toml --check",
+    "rust:clippy": "cargo clippy --manifest-path api/esports-aggregator/Cargo.toml -- -D warnings",
+    "rust:lint": "npm run rust:fmt:check && npm run rust:clippy",
+    "verify:all": "npm run verify && npm run rust:test",
+    "preflight": "node scripts/preflight-secrets.mjs",
+    "warm:esports": "node scripts/warm-esports.mjs",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",

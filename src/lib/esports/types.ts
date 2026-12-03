@@ -66,6 +66,8 @@ export interface ExtractedTeam {
   logoUrl?: string;
   game?: string;
   players: Omit<ProPlayer, "source">[];
+  /** Every source that contributed to a merged extraction. */
+  sources?: SourceRef[];
 }
 
 export interface ExtractionFailure {

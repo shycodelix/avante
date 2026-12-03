@@ -1,27 +1,7 @@
+import { FormSparkline } from "@/components/form-sparkline";
 import { TeamBadge } from "@/components/team-badge";
 import { cn } from "@/lib/cn";
 import type { StandingEntry } from "@/lib/content";
-import type { FormResult } from "@/lib/types";
-
-function FormRun({ form }: { form: FormResult[] }) {
-  return (
-    <span className="flex gap-1" aria-label={`Recent form: ${form.join(" ")}`}>
-      {form.map((result, index) => (
-        <span
-          key={`${result}-${index}`}
-          className={cn(
-            "flex h-4 w-4 items-center justify-center text-[9px] leading-none",
-            result === "W"
-              ? "bg-bone/85 text-ink"
-              : "border border-bone/20 text-bone/59",
-          )}
-        >
-          {result}
-        </span>
-      ))}
-    </span>
-  );
-}
 
 export function StandingsTable({ rows }: { rows: StandingEntry[] }) {
   return (
@@ -85,7 +65,7 @@ export function StandingsTable({ rows }: { rows: StandingEntry[] }) {
                   {row.points}
                 </td>
                 <td className="hidden py-2.5 pl-3 md:table-cell">
-                  <FormRun form={row.form} />
+                  <FormSparkline form={row.form} />
                 </td>
               </tr>
             );

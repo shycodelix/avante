@@ -21,7 +21,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use vercel_runtime::{run, service_fn, Error, Request, Response, ResponseBody};
 
-use model::{ProviderReport, Snapshot, StatRow, TeamRef};
+use model::{Snapshot, StatRow, TeamRef};
 use providers::Providers;
 
 fn now_iso() -> String {
@@ -167,7 +167,11 @@ async fn handler(request: Request) -> Result<Response<ResponseBody>, Error> {
         "counts": { "fixtures": fixtures, "stats": stats, "live": live },
     });
 
-    json_response(200, &payload, "public, s-maxage=30, stale-while-revalidate=300")
+    json_response(
+        200,
+        &payload,
+        "public, s-maxage=30, stale-while-revalidate=300",
+    )
 }
 
 #[tokio::main]
@@ -178,6 +182,7 @@ async fn main() -> Result<(), Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::ProviderReport;
 
     #[test]
     fn computed_rows_win_over_provider_rows() {
@@ -194,14 +199,25 @@ mod tests {
             form: vec!["W".into()],
         }];
         let provider = vec![
-            StatRow { team_id: "od-team-a".into(), played: 99, ..computed[0].clone() },
-            StatRow { team_id: "od-team-b".into(), played: 10, ..computed[0].clone() },
+            StatRow {
+                team_id: "od-team-a".into(),
+                played: 99,
+                ..computed[0].clone()
+            },
+            StatRow {
+                team_id: "od-team-b".into(),
+                played: 10,
+                ..computed[0].clone()
+            },
         ];
 
         let merged = merge_stats(computed, provider);
         assert_eq!(merged.len(), 2);
         assert_eq!(
-            merged.iter().find(|row| row.team_id == "od-team-a").map(|row| row.played),
+            merged
+                .iter()
+                .find(|row| row.team_id == "od-team-a")
+                .map(|row| row.played),
             Some(4)
         );
     }

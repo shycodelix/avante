@@ -16,6 +16,8 @@ import {
   type CacheHit,
 } from "@/lib/esports/cache";
 import { buildFallbackSnapshot } from "@/lib/esports/fallback";
+import { recordRefresh } from "@/lib/esports/history";
+import { withSpan } from "@/lib/otel";
 import type { StandingEntry } from "@/lib/content";
 import { registerTeams } from "@/lib/teams";
 import type { League, Match, Team } from "@/lib/types";
@@ -48,8 +50,15 @@ export interface AggregateView {
   stale: boolean;
   /** `rust`, `fallback` or `cache`. */
   source: string;
+  /** True when at least one configured provider failed. */
+  degraded: boolean;
   /** Set when the last refresh attempt failed. */
   error?: string;
+}
+
+/** Partial data: something answered, but not everything that was configured. */
+function degradedOf(snapshot: AggregateSnapshot): boolean {
+  return snapshot.providers.some((provider) => !provider.ok && !provider.skipped);
 }
 
 export function aggregationEnabled(): boolean {
@@ -107,44 +116,72 @@ export async function refreshAggregate(): Promise<RefreshResult> {
     return { snapshot: null, source: "off", fetchedAt: "", error: "aggregation disabled" };
   }
 
-  return withRefreshLock("snapshot", async () => {
-    const remote = await callRustAggregator();
+  const started = Date.now();
 
-    if (remote) {
-      await writeAllTiers(remote.snapshot, remote.source);
-      return {
-        snapshot: remote.snapshot,
-        source: remote.source,
-        fetchedAt: new Date().toISOString(),
-      };
-    }
+  const result = await withSpan("esports.refresh", () =>
+    withRefreshLock("snapshot", async (): Promise<RefreshResult> => {
+      const remote = await callRustAggregator();
 
-    try {
-      const snapshot = await buildFallbackSnapshot();
-      if (!snapshot) {
+      if (remote) {
+        await writeAllTiers(remote.snapshot, remote.source);
+        return {
+          snapshot: remote.snapshot,
+          source: remote.source,
+          fetchedAt: new Date().toISOString(),
+        };
+      }
+
+      try {
+        const snapshot = await buildFallbackSnapshot();
+        if (!snapshot) {
+          return {
+            snapshot: null,
+            source: "none",
+            fetchedAt: "",
+            error: "no provider returned a usable fixture",
+          };
+        }
+
+        await writeAllTiers(snapshot, "fallback");
+        return { snapshot, source: "fallback", fetchedAt: new Date().toISOString() };
+      } catch (error) {
+        console.warn(
+          "[esports] aggregation failed:",
+          error instanceof Error ? error.message : error,
+        );
         return {
           snapshot: null,
           source: "none",
           fetchedAt: "",
-          error: "no provider returned a usable fixture",
+          error: error instanceof Error ? error.message : "aggregation failed",
         };
       }
+    }),
+  );
 
-      await writeAllTiers(snapshot, "fallback");
-      return { snapshot, source: "fallback", fetchedAt: new Date().toISOString() };
-    } catch (error) {
-      console.warn(
-        "[esports] aggregation failed:",
-        error instanceof Error ? error.message : error,
-      );
-      return {
-        snapshot: null,
-        source: "none",
-        fetchedAt: "",
-        error: error instanceof Error ? error.message : "aggregation failed",
-      };
-    }
+  await recordRefresh({
+    at: result.fetchedAt || new Date().toISOString(),
+    ok: result.snapshot !== null,
+    source: result.source,
+    durationMs: Date.now() - started,
+    degraded: result.snapshot ? degradedOf(result.snapshot) : true,
+    counts: {
+      fixtures: result.snapshot?.fixtures.length ?? 0,
+      live: result.snapshot?.live.length ?? 0,
+      stats: result.snapshot?.stats.length ?? 0,
+      circuits: result.snapshot?.standings.length ?? 0,
+    },
+    providers: (result.snapshot?.providers ?? []).map((provider) => ({
+      id: provider.id,
+      ok: provider.ok,
+      skipped: provider.skipped === true,
+      latencyMs: provider.latencyMs,
+      items: provider.items,
+    })),
+    ...(result.error ? { error: result.error } : {}),
   });
+
+  return result;
 }
 
 /**
@@ -161,6 +198,7 @@ export const getAggregateView = cache(async (): Promise<AggregateView> => {
       backend: cacheBackend(),
       stale: false,
       source: "off",
+      degraded: false,
       error: "aggregation disabled",
     };
   }
@@ -176,6 +214,7 @@ export const getAggregateView = cache(async (): Promise<AggregateView> => {
       backend: cached.backend,
       stale: false,
       source: "cache",
+      degraded: degradedOf(cached.data),
     };
   }
 
@@ -193,6 +232,7 @@ export const getAggregateView = cache(async (): Promise<AggregateView> => {
       backend: cached.backend,
       stale: true,
       source: "cache",
+      degraded: degradedOf(cached.data),
     };
   }
 
@@ -207,6 +247,7 @@ export const getAggregateView = cache(async (): Promise<AggregateView> => {
       backend: cacheBackend(),
       stale: false,
       source: refreshed.source,
+      degraded: true,
       ...(refreshed.error ? { error: refreshed.error } : {}),
     };
   }
@@ -219,6 +260,7 @@ export const getAggregateView = cache(async (): Promise<AggregateView> => {
     backend: cacheBackend(),
     stale: false,
     source: refreshed.source,
+    degraded: degradedOf(refreshed.snapshot),
   };
 });
 
@@ -305,6 +347,7 @@ export async function getAggregatedStandings(leagueId: string): Promise<Standing
 export async function getEsportsFreshness(): Promise<{
   fetchedAt: string;
   stale: boolean;
+  degraded: boolean;
   ageMs: number;
   hit: CacheHit;
   backend: CacheBackend;
@@ -319,6 +362,7 @@ export async function getEsportsFreshness(): Promise<{
   return {
     fetchedAt: view.fetchedAt,
     stale: view.stale,
+    degraded: view.degraded,
     ageMs: view.ageMs,
     hit: view.hit,
     backend: view.backend,

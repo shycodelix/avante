@@ -3,9 +3,19 @@ import Link from "next/link";
 
 import { EmptyState } from "@/components/empty-state";
 import { RosterGroup } from "@/components/player-card";
+import { RosterDiffBanner } from "@/components/roster-diff-banner";
 import { CountryFlag } from "@/components/ui/country-flag";
+import { getMatches, getTeamOrFallback } from "@/lib/content";
+import { frequentOpponents } from "@/lib/esports/opponents";
 import { sportsTeamJsonLd } from "@/lib/esports/structured-data";
-import { activeRoster, getProTeam, getProTeams, staff, substitutes } from "@/lib/esports/sync";
+import {
+  activeRoster,
+  getProTeam,
+  getProTeams,
+  getRosterChange,
+  staff,
+  substitutes,
+} from "@/lib/esports/sync";
 import { breadcrumbJsonLd } from "@/lib/breadcrumbs";
 import { formatDate } from "@/lib/format";
 import { openGraphBase } from "@/lib/site";
@@ -29,12 +39,34 @@ export async function generateMetadata({
 
   const canonical = `/teams/${team.slug}`;
   const description = `${team.name} roster: ${activeRoster(team).length} active, ${substitutes(team).length} substitutes, ${staff(team).length} staff. Extracted from public team profiles and refreshed on a schedule.`;
+  const base = openGraphBase(canonical);
 
   return {
     title: `${team.name} roster`,
     description,
     alternates: { canonical },
-    openGraph: { ...openGraphBase(canonical), title: `${team.name} roster`, description },
+    openGraph: {
+      ...base,
+      title: `${team.name} roster`,
+      description,
+      // The default card shows the starters; the staff variant is offered as a
+      // second image so both share targets carry the same synced roster.
+      images: [
+        ...base.images,
+        {
+          url: `${canonical}/share/roster`,
+          width: 1200,
+          height: 630,
+          alt: `${team.name} active roster`,
+        },
+        {
+          url: `${canonical}/share/staff`,
+          width: 1200,
+          height: 630,
+          alt: `${team.name} coaching staff`,
+        },
+      ],
+    },
   };
 }
 
@@ -61,10 +93,12 @@ export default async function TeamPage({
     );
   }
 
+  const [change, matches] = await Promise.all([getRosterChange(team.slug), getMatches()]);
   const starters = activeRoster(team);
   const bench = substitutes(team);
   const coaches = staff(team);
   const source = team.sources[0];
+  const opponents = frequentOpponents(team.name, matches, (id) => getTeamOrFallback(id).name);
 
   return (
     <div className="wrap py-16 md:py-24">
@@ -145,6 +179,8 @@ export default async function TeamPage({
         )}
       </header>
 
+      <RosterDiffBanner change={change} syncedAt={team.updatedAt} />
+
       {team.roster.length === 0 ? (
         <EmptyState
           className="mt-10"
@@ -184,11 +220,46 @@ export default async function TeamPage({
         </>
       )}
 
+      {opponents.length > 0 && (
+        <section className="mt-12">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-bone/15 pb-3">
+            <h2 className="font-display text-[1.25rem] tracking-[-0.03em] text-bone">
+              Frequent opponents
+            </h2>
+            <span className="text-[10px] text-bone/55">
+              derived from synced fixtures only
+            </span>
+          </div>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {opponents.map((opponent) => (
+              <li key={opponent.teamId} className="border border-bone/10 bg-ink-2 p-4">
+                <p className="truncate font-display text-[1.1rem] leading-tight tracking-[-0.03em] text-bone">
+                  {opponent.name}
+                </p>
+                <p className="mt-2 text-[11px] text-bone/61 tnum">
+                  {opponent.played} series · {opponent.wins}W–{opponent.losses}L
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="mt-12 border-t border-bone/10 pt-5 text-[11px] leading-relaxed text-bone/52">
         <p>
           Roster data is extracted from public team profiles with a polite client
           and a hard timeout. Listings are cached and refreshed hourly; a failed
           fetch serves the last verified snapshot rather than an empty page.
+        </p>
+        <p className="mt-2">
+          Machine-readable feed:{" "}
+          <a
+            href={`/api/teams/${team.slug}/roster`}
+            className="text-bone/70 underline decoration-bone/25 underline-offset-4 hover:text-bone"
+          >
+            roster JSON
+          </a>
+          .
         </p>
         <p className="mt-2">
           Spotted something wrong?{" "}

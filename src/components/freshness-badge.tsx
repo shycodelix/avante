@@ -12,12 +12,15 @@ import { formatRelative } from "@/lib/format";
 export function FreshnessBadge({
   fetchedAt,
   stale = false,
+  degraded = false,
   source,
   now,
   className,
 }: {
   fetchedAt: string;
   stale?: boolean;
+  /** At least one configured provider failed; the snapshot is partial. */
+  degraded?: boolean;
   source?: string;
   /** Injectable clock, used by tests and by pages that pin their render time. */
   now?: number;
@@ -31,7 +34,9 @@ export function FreshnessBadge({
       title={
         stale
           ? "Serving the last verified snapshot while a refresh runs"
-          : "Last successful aggregation"
+          : degraded
+            ? "Partial data: at least one configured provider failed, so the board only shows what answered"
+            : "Last successful aggregation"
       }
     >
       <span
@@ -40,6 +45,7 @@ export function FreshnessBadge({
       />
       Synced {formatRelative(fetchedAt, now)}
       {stale ? " · refreshing" : ""}
+      {degraded ? " · partial" : ""}
       {source && source !== "cache" ? ` · ${source}` : ""}
     </span>
   );

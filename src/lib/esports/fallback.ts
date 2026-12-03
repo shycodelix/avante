@@ -1,4 +1,5 @@
 import { mapPandaScoreMatches } from "@/lib/adapters/pandascore";
+import { isProviderOpen, recordProviderResult } from "@/lib/esports/breaker";
 import { assembleSnapshot } from "@/lib/esports/compute";
 import type {
   AggregateFixture,
@@ -29,6 +30,15 @@ const PANDASCORE_BASE = process.env.PANDASCORE_BASE ?? "https://api.pandascore.c
 const OPENDOTA_BASE = process.env.OPENDOTA_BASE ?? "https://api.opendota.com";
 
 const ACCENTS = ["#2f4bff", "#e4553d", "#f07a1a", "#35c48a", "#a463f2", "#4f9ad6"];
+
+export type ProviderListener = (report: ProviderReport) => void;
+
+/** Records the breaker and streams the report the moment the provider settles. */
+function streamReport(report: ProviderReport, onProvider?: ProviderListener): ProviderReport {
+  if (!report.skipped) recordProviderResult(report.id, report.ok, report.error);
+  onProvider?.(report);
+  return report;
+}
 
 function accentFor(id: string): string {
   let hash = 0;
@@ -95,11 +105,29 @@ const TITLE_BY_SLUG: Record<string, TitleId> = {
   "tekken-8": "tekken-8",
 };
 
-async function fetchPandaScore(): Promise<{
+async function fetchPandaScore(onProvider?: ProviderListener): Promise<{
   fixtures: AggregateFixture[];
   teams: AggregateTeam[];
   report: ProviderReport;
 }> {
+  if (isProviderOpen("pandascore")) {
+    return {
+      fixtures: [],
+      teams: [],
+      report: streamReport(
+        {
+          id: "pandascore",
+          ok: true,
+          latencyMs: 0,
+          items: 0,
+          error: "circuit breaker open after repeated failures",
+          skipped: true,
+        },
+        onProvider,
+      ),
+    };
+  }
+
   if (!PANDASCORE_TOKEN) {
     return {
       fixtures: [],
@@ -158,13 +186,16 @@ async function fetchPandaScore(): Promise<{
   return {
     fixtures,
     teams: [...teams.values()],
-    report: {
-      id: "pandascore",
-      ok: errors.length === 0,
-      latencyMs: Date.now() - started,
-      items: fixtures.length,
-      ...(errors.length > 0 ? { error: errors.join("; ") } : {}),
-    },
+    report: streamReport(
+      {
+        id: "pandascore",
+        ok: errors.length === 0,
+        latencyMs: Date.now() - started,
+        items: fixtures.length,
+        ...(errors.length > 0 ? { error: errors.join("; ") } : {}),
+      },
+      onProvider,
+    ),
   };
 }
 
@@ -189,12 +220,31 @@ interface OpenDotaTeam {
   losses?: number | null;
 }
 
-async function fetchOpenDota(): Promise<{
+async function fetchOpenDota(onProvider?: ProviderListener): Promise<{
   fixtures: AggregateFixture[];
   teams: AggregateTeam[];
   stats: AggregateStat[];
   report: ProviderReport;
 }> {
+  if (isProviderOpen("opendota")) {
+    return {
+      fixtures: [],
+      teams: [],
+      stats: [],
+      report: streamReport(
+        {
+          id: "opendota",
+          ok: true,
+          latencyMs: 0,
+          items: 0,
+          error: "circuit breaker open after repeated failures",
+          skipped: true,
+        },
+        onProvider,
+      ),
+    };
+  }
+
   const started = Date.now();
   const endpoints = ["proMatches", "teams"].map((path) => `${OPENDOTA_BASE}/api/${path}`);
 
@@ -331,19 +381,33 @@ async function fetchOpenDota(): Promise<{
     fixtures,
     teams: [...teams.values()],
     stats,
-    report: {
-      id: "opendota",
-      ok: errors.length === 0,
-      latencyMs: Date.now() - started,
-      items: fixtures.length + stats.length,
-      ...(errors.length > 0 ? { error: errors.join("; ") } : {}),
-    },
+    report: streamReport(
+      {
+        id: "opendota",
+        ok: errors.length === 0,
+        latencyMs: Date.now() - started,
+        items: fixtures.length + stats.length,
+        ...(errors.length > 0 ? { error: errors.join("; ") } : {}),
+      },
+      onProvider,
+    ),
   };
 }
 
-/** Concurrent provider fetch → one assembled snapshot, or null with no data. */
-export async function buildFallbackSnapshot(): Promise<AggregateSnapshot | null> {
-  const [pandascore, opendota] = await Promise.all([fetchPandaScore(), fetchOpenDota()]);
+/**
+ * Concurrent provider fetch → one assembled snapshot, or null with no data.
+ *
+ * `onProvider` fires when each provider settles rather than after all of them, so
+ * the caller can record progress and per-provider latency while the slower call is
+ * still in flight. Fetching itself stays concurrent.
+ */
+export async function buildFallbackSnapshot(
+  onProvider?: ProviderListener,
+): Promise<AggregateSnapshot | null> {
+  const [pandascore, opendota] = await Promise.all([
+    fetchPandaScore(onProvider),
+    fetchOpenDota(onProvider),
+  ]);
 
   if (pandascore.fixtures.length === 0 && opendota.fixtures.length === 0) {
     return null;

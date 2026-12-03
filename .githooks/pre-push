@@ -1,0 +1,16 @@
+#!/bin/sh
+# Pre-push gate: the same checks CI runs. Enable once per clone with
+#   git config core.hooksPath .githooks
+# Rust linting is skipped when clippy/rustfmt are not installed, so a JavaScript
+# contributor is never blocked by a missing toolchain.
+set -e
+
+echo "pre-push: typecheck, lint, tests, Rust tests"
+npm run verify:all
+
+if cargo clippy --version >/dev/null 2>&1; then
+  echo "pre-push: Rust formatting and clippy"
+  npm run rust:lint
+else
+  echo "pre-push: clippy/rustfmt not installed, skipping Rust lint"
+fi

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "g1",
+    "titleId": "valorant",
+    "leagueId": "g-league-pacific",
+    "tournament": "Pacific Ascension",
+    "stage": "Group Stage",
+    "status": "completed",
+    "startsAt": "2026-11-01T10:00:00Z",
+    "bestOf": 3,
+    "home": { "teamId": "g-alpha", "score": 2 },
+    "away": { "teamId": "g-beta", "score": 1 },
+    "region": "pacific",
+    "sources": ["pandascore"]
+  },
+  {
+    "id": "g2",
+    "titleId": "valorant",
+    "leagueId": "g-league-pacific",
+    "tournament": "Pacific Ascension",
+    "stage": "Group Stage",
+    "status": "completed",
+    "startsAt": "2026-11-02T10:00:00Z",
+    "bestOf": 3,
+    "home": { "teamId": "g-gamma", "score": 2 },
+    "away": { "teamId": "g-delta", "score": 0 },
+    "region": "pacific",
+    "sources": ["pandascore"]
+  },
+  {
+    "id": "g2-live",
+    "titleId": "valorant",
+    "leagueId": "g-league-pacific",
+    "tournament": "Pacific Ascension",
+    "stage": "Group Stage",
+    "status": "live",
+    "startsAt": "2026-11-02T10:05:00Z",
+    "bestOf": 3,
+    "home": { "teamId": "g-gamma", "score": null },
+    "away": { "teamId": "g-delta", "score": null },
+    "region": "pacific",
+    "sources": ["opendota"]
+  },
+  {
+    "id": "g3",
+    "titleId": "valorant",
+    "leagueId": "g-league-pacific",
+    "tournament": "Pacific Ascension",
+    "stage": "Playoffs",
+    "status": "completed",
+    "startsAt": "2026-11-03T10:00:00Z",
+    "bestOf": 3,
+    "home": { "teamId": "g-alpha", "score": 1 },
+    "away": { "teamId": "g-gamma", "score": 2 },
+    "region": "pacific",
+    "sources": ["pandascore"]
+  },
+  {
+    "id": "g4",
+    "titleId": "dota-2",
+    "leagueId": "g-league-dota",
+    "tournament": "Dota Pro Circuit",
+    "stage": "",
+    "status": "completed",
+    "startsAt": "2026-11-04T10:00:00Z",
+    "bestOf": 1,
+    "home": { "teamId": "g-dota-x", "score": 1 },
+    "away": { "teamId": "g-dota-y", "score": 0 },
+    "region": "global",
+    "sources": ["opendota"]
+  }
+]

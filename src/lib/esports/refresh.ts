@@ -2,7 +2,9 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 import { revalidatePath, revalidateTag } from "next/cache";
 
+import { notifyEsportsFailure } from "@/lib/esports/alert";
 import { refreshAggregate, type RefreshResult } from "@/lib/esports/snapshot";
+import { withSpan } from "@/lib/otel";
 
 /**
  * Shared sync routine for the cron job and the manual endpoint.
@@ -17,20 +19,33 @@ const PATHS = ["/", "/matches", "/leagues", "/teams"] as const;
 
 export interface SyncSummary {
   ok: boolean;
+  /** True when a provider failed but another still returned data. */
+  degraded: boolean;
   source: string;
   fetchedAt: string;
   counts: { fixtures: number; live: number; stats: number; circuits: number };
-  providers: { id: string; ok: boolean; latencyMs: number; items: number; error?: string }[];
+  providers: {
+    id: string;
+    ok: boolean;
+    skipped?: boolean;
+    latencyMs: number;
+    items: number;
+    error?: string;
+  }[];
   revalidated: { tag: string; paths: string[] };
   error?: string;
 }
 
 export async function runEsportsSync(): Promise<SyncSummary> {
-  const result: RefreshResult = await refreshAggregate();
+  const result: RefreshResult = await withSpan("esports.sync", () => refreshAggregate());
   const snapshot = result.snapshot;
+  const failed = (snapshot?.providers ?? []).filter(
+    (provider) => !provider.ok && !provider.skipped,
+  );
 
   const summary: SyncSummary = {
     ok: snapshot !== null,
+    degraded: snapshot !== null && failed.length > 0,
     source: result.source,
     fetchedAt: result.fetchedAt,
     counts: {
@@ -42,6 +57,7 @@ export async function runEsportsSync(): Promise<SyncSummary> {
     providers: (snapshot?.providers ?? []).map((provider) => ({
       id: provider.id,
       ok: provider.ok,
+      ...(provider.skipped ? { skipped: true } : {}),
       latencyMs: provider.latencyMs,
       items: provider.items,
       ...(provider.error ? { error: provider.error } : {}),
@@ -56,6 +72,15 @@ export async function runEsportsSync(): Promise<SyncSummary> {
       revalidatePath(path);
       summary.revalidated.paths.push(path);
     }
+  }
+
+  if (!summary.ok || summary.degraded) {
+    void notifyEsportsFailure({
+      source: summary.source,
+      ...(summary.error ? { error: summary.error } : {}),
+      counts: summary.counts,
+      failedProviders: failed.map((provider) => provider.id),
+    });
   }
 
   return summary;

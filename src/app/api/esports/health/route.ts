@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 
+import { alertingConfigured } from "@/lib/esports/alert";
+import { breakerSnapshot } from "@/lib/esports/breaker";
 import { cacheStats } from "@/lib/esports/cache";
+import { getRefreshHistory } from "@/lib/esports/history";
 import { aggregatorMode, getEsportsFreshness } from "@/lib/esports/snapshot";
+import { spanStats } from "@/lib/otel";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -9,14 +13,18 @@ export const runtime = "nodejs";
 /**
  * Aggregation health.
  *
- * Reports freshness, per-provider latency, cache behaviour and item counts so a
- * stale or empty board is visible before a visitor notices it. Never returns a
- * payload, a token or an upstream URL.
+ * Reports freshness, per-provider latency and breaker state, per-tier cache
+ * behaviour, recent refresh runs and span timings so a stale, partial or empty
+ * board is visible before a visitor notices it. Never returns a payload, a token
+ * or an upstream URL.
  */
 export async function GET() {
   const freshness = await getEsportsFreshness();
   const cache = cacheStats();
   const mode = aggregatorMode();
+  const history = await getRefreshHistory();
+  const breakers = breakerSnapshot(freshness.providers.map((provider) => provider.id));
+  const openBreakers = breakers.filter((breaker) => breaker.status === "open");
 
   const checks: { name: string; ok: boolean; detail: string; optional?: boolean }[] = [
     {
@@ -47,6 +55,28 @@ export async function GET() {
         : "nothing cached yet",
       optional: !freshness.fetchedAt,
     },
+    {
+      name: "esports.completeness",
+      ok: !freshness.degraded,
+      detail: freshness.degraded
+        ? "partial data: at least one configured provider failed"
+        : "every configured provider answered",
+      optional: !freshness.fetchedAt,
+    },
+    {
+      name: "esports.breaker",
+      ok: openBreakers.length === 0,
+      detail:
+        breakers.length === 0
+          ? "no provider has reported yet"
+          : breakers
+              .map(
+                (breaker) =>
+                  `${breaker.id} ${breaker.status}${breaker.retryInMs > 0 ? ` retry in ${Math.ceil(breaker.retryInMs / 1_000)}s` : ""}`,
+              )
+              .join(" · "),
+      optional: true,
+    },
   ];
 
   const providersOk = freshness.providers.every(
@@ -69,6 +99,7 @@ export async function GET() {
   });
 
   const ok = checks.every((check) => check.ok || check.optional);
+  const spans = spanStats();
 
   return NextResponse.json(
     {
@@ -76,14 +107,18 @@ export async function GET() {
       service: "esports-aggregation",
       now: new Date().toISOString(),
       mode,
+      degraded: freshness.degraded,
       cache: {
         backend: cache.backend,
+        hitRate: cache.hitRate,
         reads: cache.reads,
         fresh: cache.fresh,
         stale: cache.stale,
         misses: cache.misses,
         writes: cache.writes,
         errors: cache.errors,
+        meanReadMs: cache.reads > 0 ? Math.round(cache.latencyMs / cache.reads) : 0,
+        byTier: cache.byTier,
       },
       freshness: {
         fetchedAt: freshness.fetchedAt,
@@ -95,6 +130,13 @@ export async function GET() {
         counts: freshness.counts,
       },
       providers: freshness.providers,
+      breakers,
+      spans,
+      history: {
+        count: history.length,
+        latest: history.slice(0, 5),
+      },
+      alerting: { configured: alertingConfigured() },
       checks,
     },
     {

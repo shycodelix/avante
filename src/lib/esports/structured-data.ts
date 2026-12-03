@@ -1,4 +1,5 @@
 import type { ProTeam } from "@/lib/esports/types";
+import type { Match } from "@/lib/types";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
@@ -54,5 +55,77 @@ export function sportsTeamJsonLd(team: ProTeam) {
     },
     // Provenance is part of the record: consumers can check the same page.
     ...(team.sources[0] ? { sameAs: [team.sources[0].url] } : {}),
+  };
+}
+
+/**
+ * `SportsEvent` for one verified fixture.
+ *
+ * The event only carries what the snapshot states: clubs, start time, series
+ * length and — when the source supplied one — the venue. It is not marked
+ * `EventScheduled` for a completed series, and a score is only published once a
+ * provider reported a number.
+ */
+export function sportsEventJsonLd(
+  match: Match,
+  homeName: string,
+  awayName: string,
+): Record<string, unknown> {
+  const canonical = `/matches#${match.id}`;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "SportsEvent",
+    "@id": `${absoluteUrl(canonical)}`,
+    name: `${homeName} vs ${awayName} — ${match.tournament}`,
+    url: absoluteUrl(canonical),
+    startDate: match.startsAt,
+    // Every fixture the board publishes is still on the calendar; a cancelled
+    // or postponed series is dropped by the provider, not relabelled here.
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: match.venue
+      ? "https://schema.org/OfflineEventAttendanceMode"
+      : "https://schema.org/OnlineEventAttendanceMode",
+    sport: match.titleId,
+    ...(match.venue ? { location: { "@type": "Place", name: match.venue } } : {}),
+    competitor: [
+      { "@type": "SportsTeam", name: homeName },
+      { "@type": "SportsTeam", name: awayName },
+    ],
+    ...(match.home.score !== null && match.away.score !== null
+      ? {
+          result: {
+            "@type": "Thing",
+            description: `${homeName} ${match.home.score}–${match.away.score} ${awayName}`,
+          },
+        }
+      : {}),
+    superEvent: {
+      "@type": "SportsEvent",
+      name: match.tournament,
+      ...(match.stage ? { description: match.stage } : {}),
+    },
+  };
+}
+
+/** `ItemList` of every fixture on the board, in display order. */
+export function matchesItemListJsonLd(
+  matches: Match[],
+  resolveName: (teamId: string) => string,
+): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Matches and live tracker",
+    numberOfItems: matches.length,
+    itemListElement: matches.map((match, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: sportsEventJsonLd(
+        match,
+        resolveName(match.home.teamId),
+        resolveName(match.away.teamId),
+      ),
+    })),
   };
 }

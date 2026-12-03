@@ -144,11 +144,7 @@ pub struct Snapshot {
 
 impl Snapshot {
     pub fn counts(&self) -> (usize, usize, usize) {
-        (
-            self.fixtures.len(),
-            self.stats.len(),
-            self.live.len(),
-        )
+        (self.fixtures.len(), self.stats.len(), self.live.len())
     }
 }
 
@@ -167,8 +163,14 @@ mod tests {
             status: MatchStatus::Upcoming,
             starts_at: "2026-12-04T10:00:00Z".into(),
             best_of: 3,
-            home: MatchSide { team_id: "ps-1".into(), score: None },
-            away: MatchSide { team_id: "ps-2".into(), score: None },
+            home: MatchSide {
+                team_id: "ps-1".into(),
+                score: None,
+            },
+            away: MatchSide {
+                team_id: "ps-2".into(),
+                score: None,
+            },
             stream: None,
             venue: None,
             region: "pacific".into(),
