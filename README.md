@@ -206,3 +206,28 @@ npm run verify     # typecheck + the missing-image warning check
 npm run build      # production build (prebuild runs check:images)
 npm run check:images
 ```
+
+### Content source
+
+`src/lib/source.ts` is the only place that knows where stories come from.
+`CONTENT_SOURCE=remote` + `CONTENT_ENDPOINT` switches reads to a remote payload:
+each record is checked by `validateArticleList()`, the valid ones are cached as a
+snapshot, and any failure falls back to the snapshot and then to
+`src/data/articles.ts`. Unset means seed data, which keeps builds offline and
+deterministic.
+
+### Feeds and audits
+
+- **`/news/feed.xml`** — RSS 2.0, built from the same articles array as the
+  sitemap, cached for 10 minutes.
+- **`npm run analyze`** — measures gzipped first-load JS per prerendered route
+  from the built HTML (works with Turbopack, which no longer emits
+  `app-build-manifest.json`) and fails above `JS_BUDGET_KB` (default 240).
+- **`npm run audit:metadata`** — crawls every sitemap route of a running build and
+  asserts canonical, `og:image`, `twitter:image` and NewsArticle `image` agree:
+  `npm run build && npx next start -p 3000 &` then
+  `BASE_URL=http://127.0.0.1:3000 npm run audit:metadata`. Currently 24/24 clean.
+- **`npm run test`** — Vitest units for the validation guards, the snapshot
+  fallback path and search scoring.
+
+CI runs all of the above in `.github/workflows/verify.yml`.

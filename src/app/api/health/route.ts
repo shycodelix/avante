@@ -11,6 +11,7 @@ import {
 } from "@/lib/content";
 import { readSnapshot } from "@/lib/http";
 import { SITE_URL } from "@/lib/site";
+import { getSourceStatus } from "@/lib/source";
 import { validateArticleList } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ export async function GET() {
       detail: `${validation.ok.length} valid, ${validation.rejected.length} rejected`,
     });
 
-    const updatedAt = getContentUpdatedAt();
+    const updatedAt = await getContentUpdatedAt();
     const ageHours = (Date.now() - Date.parse(updatedAt)) / 3_600_000;
     checks.push({
       name: "content.freshness",
@@ -75,7 +76,7 @@ export async function GET() {
 
     content = {
       updatedAt,
-      source: "seed",
+      source: getSourceStatus(),
       counts: {
         articles: articles.length,
         matches: matches.length,

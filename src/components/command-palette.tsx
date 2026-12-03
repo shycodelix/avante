@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import { COMMAND_EVENT } from "@/lib/events";
 import { getLenis } from "@/lib/lenis-store";
-import { searchEntries, type SearchEntry } from "@/lib/search-index";
+import { searchEntries, type SearchEntry } from "@/lib/search";
 
 /**
  * Global command palette.
@@ -22,11 +22,24 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [recentIds, setRecentIds] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const restoreFocus = useRef<HTMLElement | null>(null);
 
-  const results = useMemo(() => searchEntries(index, query), [index, query]);
+  const recent = useMemo(
+    () =>
+      recentIds
+        .map((id) => index.find((entry) => entry.id === id))
+        .filter((entry): entry is SearchEntry => Boolean(entry)),
+    [index, recentIds],
+  );
+
+  const results = useMemo(() => {
+    if (query.trim().length > 0) return searchEntries(index, query);
+    // Empty query: the last few jumps are almost always the right guess.
+    return recent.length > 0 ? recent : index.slice(0, 8);
+  }, [index, query, recent]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -37,11 +50,20 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
   }, []);
 
   const go = useCallback(
-    (href: string) => {
+    (href: string, id?: string) => {
       close();
+      if (id) {
+        const next = [id, ...recentIds.filter((entry) => entry !== id)].slice(0, 5);
+        setRecentIds(next);
+        try {
+          window.localStorage.setItem("avante:recent-jumps", JSON.stringify(next));
+        } catch {
+          // Private mode: recents are a convenience, not state to depend on.
+        }
+      }
       router.push(href);
     },
-    [close, router],
+    [close, recentIds, router],
   );
 
   // Global shortcut + header button.
@@ -57,12 +79,34 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
       setOpen(true);
     };
 
+    // `/` opens too, unless the reader is already typing somewhere.
+    const onSlash = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (target?.isContentEditable) return;
+      event.preventDefault();
+      onOpen();
+    };
+
     window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onSlash);
     window.addEventListener(COMMAND_EVENT, onOpen);
     return () => {
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onSlash);
       window.removeEventListener(COMMAND_EVENT, onOpen);
     };
+  }, []);
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("avante:recent-jumps");
+      if (stored) setRecentIds(JSON.parse(stored) as string[]);
+    } catch {
+      // Ignore unreadable storage.
+    }
   }, []);
 
   useEffect(() => {
@@ -99,7 +143,7 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
       const target = results[active];
       if (target) {
         event.preventDefault();
-        go(target.href);
+        go(target.href, target.id);
       }
     }
   };
@@ -168,6 +212,12 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
               {results.length} results
             </p>
 
+            {query.trim().length === 0 && recent.length > 0 && (
+              <p className="border-b border-bone/10 px-4 py-2 text-[10px] uppercase tracking-wide text-bone/60">
+                Recent
+              </p>
+            )}
+
             <ul
               id="command-results"
               ref={listRef}
@@ -190,7 +240,7 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
                 >
                   <button
                     type="button"
-                    onClick={() => go(entry.href)}
+                    onClick={() => go(entry.href, entry.id)}
                     onMouseMove={() => setActive(position)}
                     className={cn(
                       "flex w-full items-baseline justify-between gap-4 border-l-2 px-4 py-2.5 text-left transition-colors",

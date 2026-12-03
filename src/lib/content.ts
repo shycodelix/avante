@@ -7,6 +7,7 @@ import { leagues as leagueSeed } from "@/data/leagues";
 import { matches as matchSeed } from "@/data/matches";
 import { capabilities, studioProjects, talent } from "@/data/studio";
 import { rosterSnapshots, transfers as transferSeed } from "@/data/transfers";
+import { getSourceArticles } from "@/lib/source";
 import type {
   Article,
   ArticleCategory,
@@ -141,7 +142,9 @@ export async function getArticles(filter: ArticleFilter = {}): Promise<Article[]
     limit,
   } = filter;
 
-  const filtered = articleSeed.filter((article) => {
+  const source = await getSourceArticles();
+
+  const filtered = source.filter((article) => {
     if (category !== ALL && article.category !== category) return false;
     if (titleId !== ALL && !article.titleIds.includes(titleId)) return false;
     if (tag && !article.tags.some((t) => t.toLowerCase() === tag.toLowerCase())) {
@@ -160,18 +163,21 @@ export async function getFeaturedArticle(): Promise<Article | undefined> {
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | undefined> {
-  return articleSeed.find((article) => article.slug === slug);
+  const source = await getSourceArticles();
+  return source.find((article) => article.slug === slug);
 }
 
 export async function getArticleSlugs(): Promise<string[]> {
-  return articleSeed.map((article) => article.slug);
+  const source = await getSourceArticles();
+  return source.map((article) => article.slug);
 }
 
 export async function getRelatedArticles(
   article: Article,
   limit = 3,
 ): Promise<Article[]> {
-  const candidates = articleSeed.filter((entry) => entry.id !== article.id);
+  const source = await getSourceArticles();
+  const candidates = source.filter((entry) => entry.id !== article.id);
   const scored = candidates
     .map((entry) => {
       const sharedTitles = entry.titleIds.filter((id) =>
@@ -427,8 +433,9 @@ export function getHubNav(): { href: string; name: string }[] {
  * the newsroom, the sitemap's `lastModified` and `/api/health`. When a remote
  * source is wired in, compute it from the fetched payload instead of the seed.
  */
-export function getContentUpdatedAt(): string {
-  return articleSeed.reduce<string>((latest, article) => {
+export async function getContentUpdatedAt(): Promise<string> {
+  const source = await getSourceArticles();
+  return source.reduce<string>((latest, article) => {
     if (!latest) return article.publishedAt;
     return Date.parse(article.publishedAt) > Date.parse(latest)
       ? article.publishedAt

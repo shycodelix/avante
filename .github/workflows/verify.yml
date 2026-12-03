@@ -1,0 +1,46 @@
+name: verify
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck, unit tests and content checks
+        run: npm run verify
+
+      - name: Production build
+        run: npm run build
+
+      - name: Bundle budget
+        run: npm run analyze
+
+      - name: Metadata parity audit
+        run: |
+          npx next start -p 3000 > /tmp/next.log 2>&1 &
+          SERVER_PID=$!
+          for i in $(seq 1 45); do
+            curl -fsS -o /dev/null http://127.0.0.1:3000/ && break
+            sleep 1
+          done
+          BASE_URL=http://127.0.0.1:3000 npm run audit:metadata
+          kill "$SERVER_PID"

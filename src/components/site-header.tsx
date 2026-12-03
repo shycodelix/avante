@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 
 import { cn } from "@/lib/cn";
 import { COMMAND_EVENT } from "@/lib/events";
@@ -32,6 +31,9 @@ const MENU_LINKS = [
   { href: "/gaming-tech", label: "Gaming & tech", note: "Hardware, patches and meta" },
 ];
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])';
+
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -46,11 +48,15 @@ export function SiteHeader({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
+  // Menu is a modal surface: lock the page, trap Tab, close on Escape and give
+  // focus back to the control that opened it.
   useEffect(() => {
     if (!open) {
       getLenis()?.start();
@@ -58,15 +64,48 @@ export function SiteHeader({
     }
 
     getLenis()?.stop();
+    const panel = panelRef.current;
+    const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
+    first?.focus();
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !panel) return;
+
+      const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (element) => element.offsetParent !== null,
+      );
+      if (items.length === 0) return;
+
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && active === firstItem) {
+        event.preventDefault();
+        lastItem.focus();
+      } else if (!event.shiftKey && active === lastItem) {
+        event.preventDefault();
+        firstItem.focus();
+      }
     };
+
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
       getLenis()?.start();
+      toggleRef.current?.focus();
     };
   }, [open]);
+
+  const openSearch = () => {
+    setOpen(false);
+    window.dispatchEvent(new CustomEvent(COMMAND_EVENT));
+  };
 
   return (
     <>
@@ -108,14 +147,14 @@ export function SiteHeader({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent(COMMAND_EVENT))}
+              onClick={openSearch}
               aria-label="Search the site"
               aria-keyshortcuts="Meta+K Control+K"
-              className="flex h-9 items-center gap-2 border border-bone/15 px-2.5 text-[11px] text-bone/75 transition-colors hover:border-bone/40 hover:text-bone"
+              className="flex h-9 items-center gap-2 border border-bone/15 px-2.5 text-[11px] text-bone/70 transition-colors hover:border-bone/40 hover:text-bone"
             >
               <span aria-hidden>⌕</span>
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden border border-bone/20 px-1 text-[10px] text-bone/69 md:inline">
+              <kbd className="hidden border border-bone/20 px-1 text-[10px] text-bone/70 md:inline">
                 ⌘K
               </kbd>
             </button>
@@ -130,7 +169,7 @@ export function SiteHeader({
                 "hidden items-center gap-2 border px-2.5 py-1.5 text-[11px] transition-colors sm:inline-flex",
                 liveCount > 0
                   ? "border-live/40 text-bone hover:border-live"
-                  : "border-bone/15 text-bone/66 hover:border-bone/30 hover:text-bone",
+                  : "border-bone/15 text-bone/70 hover:border-bone/30 hover:text-bone",
               )}
             >
               <span className="relative flex h-1.5 w-1.5">
@@ -140,7 +179,7 @@ export function SiteHeader({
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",
-                    liveCount > 0 ? "bg-live" : "bg-bone/40",
+                    liveCount > 0 ? "bg-live" : "bg-bone/50",
                   )}
                 />
               </span>
@@ -148,11 +187,12 @@ export function SiteHeader({
             </Link>
 
             <button
+              ref={toggleRef}
               type="button"
               onClick={() => setOpen((value) => !value)}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="flex h-9 items-center gap-2 border border-bone/15 px-3 text-[12px] text-bone/81 transition-colors hover:border-bone/40 hover:text-bone lg:hidden"
+              className="flex h-9 items-center gap-2 border border-bone/15 px-3 text-[12px] text-bone/80 transition-colors hover:border-bone/40 hover:text-bone lg:hidden"
             >
               {open ? "Close" : "Menu"}
               <span className="flex flex-col gap-[3px]" aria-hidden>
@@ -182,64 +222,69 @@ export function SiteHeader({
 
       {/* Sibling of the header, not a child: `backdrop-blur` on the header would
           otherwise become the containing block and collapse this fixed overlay. */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-bone/10 bg-ink md:top-[72px] lg:hidden"
-            data-lenis-prevent
-          >
-            <nav aria-label="Hubs" className="wrap flex min-h-full flex-col py-6">
+      {open && (
+        <div
+          id="mobile-menu"
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="menu-panel fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-bone/10 bg-ink md:top-[72px] lg:hidden"
+          data-lenis-prevent
+        >
+          <nav aria-label="Hubs" className="wrap flex min-h-full flex-col py-6">
+            <button
+              type="button"
+              onClick={openSearch}
+              className="flex items-center justify-between border-b border-bone/10 py-4 text-left"
+            >
+              <span className="font-display text-2xl tracking-tight text-bone">
+                Search
+              </span>
+              <span className="text-[11px] text-bone/65">Stories, matches, leagues</span>
+            </button>
+            <Link
+              href="/"
+              className="group flex items-baseline justify-between border-b border-bone/10 py-4"
+            >
+              <span className="font-display text-2xl tracking-tight">Studio</span>
+              <span className="text-[11px] text-bone/65">Organisation & work</span>
+            </Link>
+            {MENU_LINKS.map((link) => (
               <Link
-                href="/"
-                className="group flex items-baseline justify-between border-b border-bone/10 py-4"
+                key={link.href}
+                href={link.href}
+                className="group border-b border-bone/10 py-4"
               >
-                <span className="font-display text-2xl tracking-tight">Studio</span>
-                <span className="text-[11px] text-bone/59">Organisation & work</span>
-              </Link>
-              {MENU_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="group border-b border-bone/10 py-4"
-                >
-                  <span className="flex items-baseline justify-between gap-4">
-                    <span className="font-display text-2xl tracking-tight text-bone">
-                      {link.label}
-                    </span>
-                    <span className="hidden shrink-0 text-[11px] text-bone/59 sm:block">
-                      {link.note}
-                    </span>
+                <span className="flex items-baseline justify-between gap-4">
+                  <span className="font-display text-2xl tracking-tight text-bone">
+                    {link.label}
                   </span>
-                </Link>
-              ))}
-              <div className="mt-auto pt-8">
-                <SocialLinks
-                  links={socials}
-                  variant="text"
-                  className="text-[11px] text-bone/61"
-                />
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-bone/10 pt-4 text-[11px] text-bone/59">
-                  <span>Cebu · Philippines · est. 2019</span>
-                  <a
-                    className="text-bone/75 underline decoration-cobalt decoration-2 underline-offset-4"
-                    href="mailto:studio@avante.gg"
-                  >
-                    studio@avante.gg
-                  </a>
-                </div>
+                  <span className="hidden shrink-0 text-[11px] text-bone/65 sm:block">
+                    {link.note}
+                  </span>
+                </span>
+              </Link>
+            ))}
+            <div className="mt-auto pt-8">
+              <SocialLinks
+                links={socials}
+                variant="text"
+                className="text-[11px] text-bone/70"
+              />
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-bone/10 pt-4 text-[11px] text-bone/65">
+                <span>Cebu · Philippines · est. 2019</span>
+                <a
+                  className="text-bone/81 underline decoration-cobalt decoration-2 underline-offset-4"
+                  href="mailto:studio@avante.gg"
+                >
+                  studio@avante.gg
+                </a>
               </div>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </div>
+          </nav>
+        </div>
+      )}
     </>
   );
 }

@@ -5,6 +5,8 @@
  * domain is attached; until then the deployed production alias is used so
  * absolute URLs in OG tags, robots and sitemap stay resolvable.
  */
+import { BRAND_CARD } from "@/lib/images";
+
 export const SITE_NAME = "Avante Esports";
 export const SITE_LOCALE = "en_PH";
 
@@ -37,8 +39,29 @@ export function absoluteUrl(path: string): string {
 export function openGraphBase(
   url: string,
   type: "website" | "article" = "website",
-): { siteName: string; locale: string; type: "website" | "article"; url: string } {
-  return { siteName: SITE_NAME, locale: SITE_LOCALE, type, url };
+): {
+  siteName: string;
+  locale: string;
+  type: "website" | "article";
+  url: string;
+  images: { url: string; alt: string; width: number; height: number }[];
+} {
+  return {
+    siteName: SITE_NAME,
+    locale: SITE_LOCALE,
+    type,
+    url,
+    // Every route ships a share image. The brand card is the house default;
+    // stories override it with their own photograph.
+    images: [
+      {
+        url: BRAND_CARD.src,
+        alt: BRAND_CARD.alt,
+        width: BRAND_CARD.width,
+        height: BRAND_CARD.height,
+      },
+    ],
+  };
 }
 
 /** Filter values are free text in the URL, so keep only ones the page knows. */

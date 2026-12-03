@@ -4,7 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ArticleCard, CATEGORY_LABEL } from "@/components/article-card";
+import { ArticleProgress } from "@/components/article-progress";
 import { StatusBadge } from "@/components/status-badge";
+import { breadcrumbJsonLd } from "@/lib/breadcrumbs";
 import {
   getArticleBySlug,
   getArticleSlugs,
@@ -74,6 +76,19 @@ export default async function ArticlePage({
           __html: JSON.stringify(newsArticleJsonLd(article)).replace(/</g, "\\u003c"),
         }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Newsroom", path: "/news" },
+              { name: article.title, path: `/news/${article.slug}` },
+            ]),
+          ).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ArticleProgress />
       <header className="relative overflow-hidden border-b border-bone/10">
         <div className="grid-lines pointer-events-none absolute inset-0 opacity-30" aria-hidden />
         <div className="wrap relative py-10 md:py-14">

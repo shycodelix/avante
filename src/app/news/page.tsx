@@ -58,9 +58,10 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
   const sort = params.sort === "trending" ? "trending" : "newest";
   const q = params.q ?? "";
 
-  const [articles, titles] = await Promise.all([
+  const [articles, titles, updatedAt] = await Promise.all([
     getArticles({ category, titleId, sort, q }),
     Promise.resolve(getTitles()),
+    getContentUpdatedAt(),
   ]);
 
   const [lead, ...rest] = articles;
@@ -86,7 +87,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
         description="League announcements, transfer reports, long-form features and the guides we wish existed. Filter by section or by the title you follow."
         meta={[
           { label: "Matching stories", value: String(articles.length) },
-          { label: "Updated", value: formatRelative(getContentUpdatedAt()) },
+          { label: "Updated", value: formatRelative(updatedAt) },
         ]}
       />
 

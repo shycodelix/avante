@@ -17,7 +17,7 @@ const HUBS: { path: string; priority: number }[] = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, updatedAt] = await Promise.all([
     getArticles(),
-    Promise.resolve(getContentUpdatedAt()),
+    getContentUpdatedAt(),
   ]);
   const lastModified = updatedAt ? new Date(updatedAt) : undefined;
 

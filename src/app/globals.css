@@ -171,6 +171,22 @@ html.lenis body {
   }
 }
 
+/* Mobile menu: one enter keyframe, no exit animation, tokens shared. */
+@keyframes menu-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.menu-panel {
+  animation: menu-panel-in var(--duration-base) var(--ease-out-quiet) both;
+}
+
 /* Fine grid used behind hero and hub headers. */
 .grid-lines {
   background-image: linear-gradient(
@@ -235,6 +251,31 @@ html.lenis body {
 
 .hero-fade {
   animation: hero-fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Print: stories are readable on paper without the chrome. */
+@media print {
+  header,
+  footer,
+  .marquee,
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    word-break: break-all;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

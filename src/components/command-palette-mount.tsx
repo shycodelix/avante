@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 
-import type { SearchEntry } from "@/lib/search-index";
+import type { SearchEntry } from "@/lib/search";
 
 /**
  * Code-splits the palette out of the initial bundle. `ssr: false` is correct

@@ -5,8 +5,9 @@ import "./globals.css";
 import { CommandPaletteMount } from "@/components/command-palette-mount";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { SmoothScroll } from "@/components/smooth-scroll";
+import { SmoothScrollMount } from "@/components/smooth-scroll-mount";
 import { getLiveMatches, getSocials } from "@/lib/content";
+import { organizationJsonLd } from "@/lib/breadcrumbs";
 import { buildSearchIndex } from "@/lib/search-index";
 import { SITE_URL } from "@/lib/site";
 
@@ -70,7 +71,16 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
-        <SmoothScroll />
+        <SmoothScrollMount />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd(SITE_URL, socials)).replace(
+              /</g,
+              "\\u003c",
+            ),
+          }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-cobalt focus:px-4 focus:py-2 focus:text-sm focus:text-white"
