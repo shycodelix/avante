@@ -47,13 +47,12 @@ export function SiteHeader({
   socials: SocialLink[];
 }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  // The menu stores which route it was opened on rather than a boolean, so a
+  // navigation closes it implicitly: the stored path no longer matches.
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const open = menuPath === pathname;
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   // Menu is a modal surface: lock the page, trap Tab, close on Escape and give
   // focus back to the control that opened it.
@@ -65,13 +64,14 @@ export function SiteHeader({
 
     getLenis()?.stop();
     const panel = panelRef.current;
+    const toggle = toggleRef.current;
     const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
     first?.focus();
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        setOpen(false);
+        setMenuPath(null);
         return;
       }
       if (event.key !== "Tab" || !panel) return;
@@ -98,12 +98,12 @@ export function SiteHeader({
     return () => {
       window.removeEventListener("keydown", onKey);
       getLenis()?.start();
-      toggleRef.current?.focus();
+      toggle?.focus();
     };
   }, [open]);
 
   const openSearch = () => {
-    setOpen(false);
+    setMenuPath(null);
     window.dispatchEvent(new CustomEvent(COMMAND_EVENT));
   };
 
@@ -189,7 +189,7 @@ export function SiteHeader({
             <button
               ref={toggleRef}
               type="button"
-              onClick={() => setOpen((value) => !value)}
+              onClick={() => setMenuPath(open ? null : pathname)}
               aria-expanded={open}
               aria-controls="mobile-menu"
               className="flex h-9 items-center gap-2 border border-bone/15 px-3 text-[12px] text-bone/80 transition-colors hover:border-bone/40 hover:text-bone lg:hidden"

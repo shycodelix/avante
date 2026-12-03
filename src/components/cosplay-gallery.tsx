@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 
+import { imageBlurProps } from "@/lib/images";
 import { getLenis } from "@/lib/lenis-store";
 import { tileGradient } from "@/lib/tile-gradients";
 import type { CosplayEntry } from "@/lib/types";
@@ -74,6 +75,7 @@ export function CosplayGallery({ entries }: { entries: CosplayEntry[] }) {
                     alt={entry.imageAlt ?? `${entry.name} as ${entry.character}`}
                     fill
                     sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 100vw"
+                    {...imageBlurProps(entry.image)}
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
                 ) : (

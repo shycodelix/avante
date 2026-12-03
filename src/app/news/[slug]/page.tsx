@@ -14,7 +14,7 @@ import {
   getTitle,
 } from "@/lib/content";
 import { formatDate } from "@/lib/format";
-import { articleImage } from "@/lib/images";
+import { articleImage, imageBlurProps } from "@/lib/images";
 import { openGraphBase } from "@/lib/site";
 import { newsArticleJsonLd } from "@/lib/structured-data";
 
@@ -140,6 +140,7 @@ export default async function ArticlePage({
               fill
               priority
               sizes="(min-width: 1280px) 1184px, 100vw"
+              {...imageBlurProps(article.image)}
               className="object-cover"
             />
           </div>

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getArticles, getContentUpdatedAt } from "@/lib/content";
+import { articleImage } from "@/lib/images";
 import { SITE_URL } from "@/lib/site";
 
 const HUBS: { path: string; priority: number }[] = [
@@ -33,6 +34,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(article.publishedAt),
       changeFrequency: "weekly" as const,
       priority: 0.6,
+      // Image entries let a crawler pick the same photograph the share card
+      // uses. The brand-card fallback is included on purpose: it is the image
+      // the story actually shows when it has no photo of its own.
+      images: [`${SITE_URL}${articleImage(article).src}`],
     })),
   ];
 }

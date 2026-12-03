@@ -4,6 +4,7 @@ import Link from "next/link";
 import { StatusBadge } from "@/components/status-badge";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDuration } from "@/lib/format";
+import { imageBlurProps } from "@/lib/images";
 import type { Article, ArticleCategory } from "@/lib/types";
 
 export const CATEGORY_LABEL: Record<ArticleCategory, string> = {
@@ -77,6 +78,7 @@ export function ArticleCard({
               alt={article.imageAlt ?? ""}
               fill
               sizes="(min-width: 768px) 46vw, 100vw"
+              {...imageBlurProps(article.image)}
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
           ) : (
@@ -125,6 +127,7 @@ export function ArticleCard({
             alt={article.imageAlt ?? ""}
             fill
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+            {...imageBlurProps(article.image)}
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
         ) : (

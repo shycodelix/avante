@@ -1,3 +1,4 @@
+import { BLUR_DATA } from "@/lib/blur-data";
 import type { Article } from "@/lib/types";
 
 /**
@@ -27,4 +28,20 @@ export function articleImage(article: Pick<Article, "image" | "imageAlt">): {
   return article.image
     ? { src: article.image, alt: article.imageAlt ?? "" }
     : { src: BRAND_CARD.src, alt: BRAND_CARD.alt };
+}
+
+/**
+ * Blur placeholder props for a local photograph.
+ *
+ * Spread onto `next/image` so the frame paints the photo's own average colour
+ * while the file loads, instead of the flat `bg-ink-3` block. The data URLs come
+ * from `src/lib/blur-data.ts`; unknown (remote or newly added) sources simply
+ * get no placeholder rather than a broken one.
+ */
+export function imageBlurProps(src: string): {
+  placeholder?: "blur";
+  blurDataURL?: string;
+} {
+  const blurDataURL = BLUR_DATA[src];
+  return blurDataURL ? { placeholder: "blur", blurDataURL } : {};
 }

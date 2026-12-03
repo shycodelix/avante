@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { cn } from "@/lib/cn";
+import { imageBlurProps } from "@/lib/images";
 
 interface ParallaxMediaProps {
   src: string;
@@ -67,6 +68,7 @@ export function ParallaxMedia({
           fill
           priority={priority}
           sizes={sizes}
+          {...imageBlurProps(src)}
           className={cn("object-cover", imageClassName)}
         />
       </div>

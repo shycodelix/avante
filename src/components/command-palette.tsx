@@ -22,7 +22,21 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const [recentIds, setRecentIds] = useState<string[]>([]);
+  // Read once at mount instead of in an effect: the palette is client-only
+  // (`ssr: false`), so there is no server render for this to disagree with.
+  const [recentIds, setRecentIds] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const stored = window.localStorage.getItem("avante:recent-jumps");
+      if (!stored) return [];
+      const parsed: unknown = JSON.parse(stored);
+      return Array.isArray(parsed)
+        ? parsed.filter((value): value is string => typeof value === "string")
+        : [];
+    } catch {
+      return [];
+    }
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const restoreFocus = useRef<HTMLElement | null>(null);
@@ -101,25 +115,12 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
   }, []);
 
   useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem("avante:recent-jumps");
-      if (stored) setRecentIds(JSON.parse(stored) as string[]);
-    } catch {
-      // Ignore unreadable storage.
-    }
-  }, []);
-
-  useEffect(() => {
     if (!open) return;
     restoreFocus.current = document.activeElement as HTMLElement | null;
     getLenis()?.stop();
     const timer = window.setTimeout(() => inputRef.current?.focus(), 40);
     return () => window.clearTimeout(timer);
   }, [open]);
-
-  useEffect(() => {
-    setActive(0);
-  }, [query]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === "Escape") {
@@ -192,7 +193,10 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
                 ref={inputRef}
                 type="text"
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setActive(0);
+                }}
                 placeholder="Search stories, matches, leagues…"
                 aria-label="Search query"
                 aria-controls="command-results"

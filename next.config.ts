@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 2_592_000,
   },
   poweredByHeader: false,
+  experimental: {
+    // The client router keeps a visited RSC payload for 30s (dynamic) / 5min
+    // (static). Hub filters are links, so going back to a filtered view is a
+    // cache hit instead of a round trip, while content still refreshes quickly.
+    staleTimes: { dynamic: 30, static: 300 },
+  },
   async headers() {
     return [
       {
