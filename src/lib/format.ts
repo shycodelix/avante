@@ -89,6 +89,29 @@ export function formatDuration(minutes: number): string {
   return `${minutes} min read`;
 }
 
+/**
+ * "just now" / "14m ago" / "3h ago" / "6d ago", then a real date.
+ *
+ * `now` is injectable so a caller can pin the clock and keep output stable
+ * between a static render and its revalidation.
+ */
+export function formatRelative(iso: string, now: number = Date.now()): string {
+  const elapsed = now - Date.parse(iso);
+  if (!Number.isFinite(elapsed)) return formatDate(iso);
+  if (elapsed < 60_000) return "just now";
+
+  const minutes = Math.floor(elapsed / 60_000);
+  if (minutes < 60) return `${minutes}m ago`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days}d ago`;
+
+  return formatDate(iso);
+}
+
 /** "2h 30m" from a minute count, used for series blocks. */
 export function formatRuntime(minutes: number): string {
   const hours = Math.floor(minutes / 60);

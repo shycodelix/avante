@@ -5,7 +5,7 @@ import type { EventItem } from "@/lib/types";
 export function EventList({ events }: { events: EventItem[] }) {
   if (events.length === 0) {
     return (
-      <p className="border-t border-bone/10 py-10 text-sm text-bone/45">
+      <p className="border-t border-bone/10 py-10 text-sm text-bone/61">
         Nothing on the calendar for this filter yet. Try another desk.
       </p>
     );
@@ -26,7 +26,7 @@ export function EventList({ events }: { events: EventItem[] }) {
           key={month}
           className="grid gap-4 border-t border-bone/15 pt-6 md:grid-cols-[150px_1fr] md:gap-8"
         >
-          <h2 className="font-display text-lg tracking-[-0.02em] text-bone/70 md:sticky md:top-24 md:self-start">
+          <h2 className="font-display text-lg tracking-[-0.02em] text-bone/75 md:sticky md:top-24 md:self-start">
             {month}
           </h2>
 
@@ -46,7 +46,7 @@ export function EventList({ events }: { events: EventItem[] }) {
                       {start.getUTCDate()}
                       {!sameDay && `–${end.getUTCDate()}`}
                     </span>
-                    <span className="text-[11px] text-bone/40 md:mt-1 md:block">
+                    <span className="text-[11px] text-bone/59 md:mt-1 md:block">
                       {formatMonthShort(event.startDate)}
                     </span>
                   </div>
@@ -55,11 +55,11 @@ export function EventList({ events }: { events: EventItem[] }) {
                     <h3 className="text-lg leading-snug tracking-[-0.02em] text-bone">
                       {event.name}
                     </h3>
-                    <p className="mt-1 text-[11px] text-bone/40">
+                    <p className="mt-1 text-[11px] text-bone/59">
                       {event.venue} · {event.city}, {event.country} ·{" "}
                       {event.format === "lan" ? "On site" : event.format}
                     </p>
-                    <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-bone/55">
+                    <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-bone/66">
                       {event.blurb}
                     </p>
                   </div>

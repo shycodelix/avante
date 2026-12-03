@@ -159,3 +159,50 @@ paid tier. Fonts are self-hosted through `next/font` at build time.
 **Notes on this build:** all fixtures, standings, transfers and stories are seed
 data in `src/data`. `SEED_NOW` in `lib/content.ts` fixes "today" to 22 Nov 2026 so
 the calendar and "upcoming" logic stay deterministic in builds.
+
+---
+
+## Operations
+
+### Environment variables
+
+All optional; the site builds and runs with none of them set. See `.env.example`.
+
+| Variable | Purpose | Effect when unset |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin for canonical links, OG URLs, `robots.txt` and `sitemap.xml` | Falls back to `https://avanteesports.vercel.app` |
+| `REVALIDATE_SECRET` | Shared secret for `POST /api/revalidate` | Endpoint answers `503` and refuses to flush |
+| `CONTENT_CACHE_DIR` | Directory for last-known-good content snapshots | Uses a folder in the OS temp directory |
+
+### Endpoints
+
+- **`GET /api/health`** — shape, freshness and configuration readout for uptime
+  checks. Returns `200` when every required check passes and `503` otherwise;
+  optional checks (cold snapshot cache, unset revalidate secret) are reported but
+  never fail the endpoint. `no-store`, `noindex`.
+- **`POST /api/revalidate`** — on-demand revalidation.
+  `curl -X POST https://<host>/api/revalidate -H "x-revalidate-secret: $REVALIDATE_SECRET" -H 'content-type: application/json' -d '{"paths":["/news","/news/some-slug"]}'`
+  Paths are allowlisted (hubs plus `/news/<slug>`); anything else is rejected
+  with `400`. An empty body refreshes every hub. `401` without the secret,
+  `503` when no secret is configured.
+
+### Data resilience
+
+`src/lib/http.ts` is the only outbound fetch path: a hard timeout
+(`AbortSignal.timeout`), bounded retries, a validator hook, and a last-known-good
+snapshot written to `CONTENT_CACHE_DIR`. `withSnapshot()` tries the live source
+first and falls back to the snapshot with `stale: true`, so a slow or
+rate-limited provider degrades the freshness label instead of the page.
+
+`src/lib/validation.ts` holds the runtime guards. `validateArticleList()` drops
+malformed records and reports why, which is what `/api/health` surfaces as
+`content.articles`. Nothing in the render path parses unvalidated JSON.
+
+### Commands
+
+```bash
+npm run dev        # local dev server on 0.0.0.0:3000
+npm run verify     # typecheck + the missing-image warning check
+npm run build      # production build (prebuild runs check:images)
+npm run check:images
+```

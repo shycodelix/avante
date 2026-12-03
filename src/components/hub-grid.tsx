@@ -15,13 +15,13 @@ export function HubGrid({ hubs }: { hubs: HubDefinition[] }) {
             <h3 className="font-display text-2xl tracking-[-0.03em] text-bone">
               {hub.name}
             </h3>
-            <span className="shrink-0 text-[10px] text-bone/30">{hub.count}</span>
+            <span className="shrink-0 text-[10px] text-bone/55">{hub.count}</span>
           </div>
           <div>
-            <p className="text-[12px] leading-relaxed text-bone/50">
+            <p className="text-[12px] leading-relaxed text-bone/63">
               {hub.description}
             </p>
-            <span className="mt-4 flex items-center gap-2 text-[11px] text-bone/35 transition-colors group-hover:text-bone/80">
+            <span className="mt-4 flex items-center gap-2 text-[11px] text-bone/57 transition-colors group-hover:text-bone/81">
               Open desk
               <span className="transition-transform duration-300 group-hover:translate-x-1">
                 →

@@ -28,28 +28,28 @@ export async function SiteFooter() {
               </span>
               <span className="mb-[3px] block h-2 w-2 bg-cobalt" aria-hidden />
             </Link>
-            <p className="mt-5 max-w-sm font-display text-[15px] leading-snug tracking-[-0.02em] text-bone/85">
+            <p className="mt-5 max-w-sm font-display text-[15px] leading-snug tracking-[-0.02em] text-bone/84">
               {brand.tagline}
             </p>
-            <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-bone/50">
+            <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-bone/63">
               {brand.intro}
             </p>
             <a
               href="mailto:studio@avante.gg"
-              className="mt-6 inline-flex border-b border-bone/25 pb-0.5 text-[13px] text-bone/80 transition-colors hover:border-cobalt hover:text-bone"
+              className="mt-6 inline-flex border-b border-bone/25 pb-0.5 text-[13px] text-bone/81 transition-colors hover:border-cobalt hover:text-bone"
             >
               studio@avante.gg
             </a>
           </div>
 
           <div className="md:col-span-3 md:col-start-7">
-            <h2 className="text-[10px] tracking-[0.02em] text-bone/35">Desks</h2>
+            <h2 className="text-[10px] tracking-[0.02em] text-bone/57">Desks</h2>
             <ul className="mt-4 space-y-2">
               {hubs.map((hub) => (
                 <li key={hub.id}>
                   <Link
                     href={hub.href}
-                    className="text-[13px] text-bone/60 transition-colors hover:text-bone"
+                    className="text-[13px] text-bone/69 transition-colors hover:text-bone"
                   >
                     {hub.name}
                   </Link>
@@ -59,13 +59,13 @@ export async function SiteFooter() {
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="text-[10px] tracking-[0.02em] text-bone/35">Up close</h2>
+            <h2 className="text-[10px] tracking-[0.02em] text-bone/57">Up close</h2>
             <ul className="mt-4 space-y-2">
               {STUDIO_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-[13px] text-bone/60 transition-colors hover:text-bone"
+                    className="text-[13px] text-bone/69 transition-colors hover:text-bone"
                   >
                     {link.label}
                   </Link>
@@ -73,19 +73,19 @@ export async function SiteFooter() {
               ))}
             </ul>
 
-            <h2 className="mt-8 text-[10px] tracking-[0.02em] text-bone/35">
+            <h2 className="mt-8 text-[10px] tracking-[0.02em] text-bone/57">
               Follow
             </h2>
             <SocialLinks
               links={socials}
               variant="text"
-              className="mt-4 text-[13px] text-bone/60"
+              className="mt-4 text-[13px] text-bone/69"
             />
-            <p className="mt-2 text-[11px] text-bone/35">{socials[0]?.handle}</p>
+            <p className="mt-2 text-[11px] text-bone/57">{socials[0]?.handle}</p>
           </div>
         </div>
 
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-bone/10 py-6 text-[11px] text-bone/35">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-bone/10 py-6 text-[11px] text-bone/57">
           <p>© 2026 Avante Esports. All rights reserved.</p>
           <p>{brand.location} · est. {brand.founded}</p>
         </div>

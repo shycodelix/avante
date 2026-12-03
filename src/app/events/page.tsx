@@ -92,14 +92,14 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
       <div className="wrap py-12 md:py-16">
         <EventList events={events} />
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-bone/10 pt-5 text-[11px] text-bone/35">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-bone/10 pt-5 text-[11px] text-bone/57">
           <span>
             Press and creator accreditation opens four weeks before each arena
             event.
           </span>
           <a
             href="mailto:newsroom@avante.gg"
-            className="text-bone/60 underline decoration-bone/30 underline-offset-4 transition-colors hover:text-bone"
+            className="text-bone/69 underline decoration-bone/30 underline-offset-4 transition-colors hover:text-bone"
           >
             newsroom@avante.gg
           </a>

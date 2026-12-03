@@ -14,11 +14,11 @@ const STYLES: Record<string, BadgeStyle> = {
   },
   upcoming: {
     label: "Upcoming",
-    className: "border-bone/20 bg-bone/5 text-bone/65",
+    className: "border-bone/20 bg-bone/5 text-bone/72",
   },
   completed: {
     label: "Final",
-    className: "border-bone/12 bg-transparent text-bone/50",
+    className: "border-bone/12 bg-transparent text-bone/63",
   },
   confirmed: {
     label: "Confirmed",
@@ -30,23 +30,23 @@ const STYLES: Record<string, BadgeStyle> = {
   },
   rumour: {
     label: "Rumour",
-    className: "border-dashed border-bone/30 text-bone/55",
+    className: "border-dashed border-bone/30 text-bone/66",
   },
   "on-sale": {
     label: "Tickets",
-    className: "border-bone/25 text-bone/75",
+    className: "border-bone/25 text-bone/78",
   },
   "sold-out": {
     label: "Sold out",
-    className: "border-bone/12 text-bone/40",
+    className: "border-bone/12 text-bone/59",
   },
   "free-entry": {
     label: "Free entry",
-    className: "border-cobalt/45 bg-cobalt/10 text-bone/85",
+    className: "border-cobalt/45 bg-cobalt/10 text-bone/84",
   },
   "invite-only": {
     label: "Invite only",
-    className: "border-dashed border-bone/25 text-bone/55",
+    className: "border-dashed border-bone/25 text-bone/66",
   },
   sources: {
     label: "Sources",
@@ -54,7 +54,7 @@ const STYLES: Record<string, BadgeStyle> = {
   },
   rumour_article: {
     label: "Rumour",
-    className: "border-dashed border-bone/30 text-bone/55",
+    className: "border-dashed border-bone/30 text-bone/66",
   },
 };
 
@@ -67,7 +67,7 @@ export function StatusBadge({
 }) {
   const style = STYLES[status] ?? {
     label: status,
-    className: "border-bone/20 text-bone/60",
+    className: "border-bone/20 text-bone/69",
   };
 
   return (

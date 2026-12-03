@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 
 import "./globals.css";
+import { CommandPaletteMount } from "@/components/command-palette-mount";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { getLiveMatches, getSocials } from "@/lib/content";
+import { buildSearchIndex } from "@/lib/search-index";
 import { SITE_URL } from "@/lib/site";
 
 const display = Bricolage_Grotesque({
@@ -58,8 +60,12 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const liveCount = (await getLiveMatches()).length;
-  const socials = getSocials();
+  const [liveMatches, socials, searchIndex] = await Promise.all([
+    getLiveMatches(),
+    Promise.resolve(getSocials()),
+    buildSearchIndex(),
+  ]);
+  const liveCount = liveMatches.length;
 
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
@@ -74,6 +80,7 @@ export default async function RootLayout({
         <SiteHeader liveCount={liveCount} socials={socials} />
         <main id="main">{children}</main>
         <SiteFooter />
+        <CommandPaletteMount index={searchIndex} />
       </body>
     </html>
   );

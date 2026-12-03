@@ -112,7 +112,7 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
           {(Object.keys(STATUS_NOTE) as TransferStatus[]).map((key) => (
             <div key={key} className="flex items-start gap-3">
               <StatusBadge status={key} />
-              <p className="text-[11px] leading-relaxed text-bone/45">
+              <p className="text-[11px] leading-relaxed text-bone/61">
                 {STATUS_NOTE[key]}
               </p>
             </div>
@@ -122,13 +122,13 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
         <section className="mt-12">
           <div className="mb-3 flex items-baseline justify-between gap-4 border-b border-bone/15 pb-3">
             <h2 className="font-display text-xl tracking-[-0.02em]">The wire</h2>
-            <span className="text-[10px] text-bone/35">
+            <span className="text-[10px] text-bone/57">
               Newest first · {moves.length} entries
             </span>
           </div>
 
           {moves.length === 0 ? (
-            <p className="py-10 text-sm text-bone/45">
+            <p className="py-10 text-sm text-bone/61">
               No moves match this filter yet. The market is quiet on this desk.
             </p>
           ) : (
@@ -141,7 +141,7 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
                   >
                     <time
                       dateTime={move.date}
-                      className="text-[11px] text-bone/40 tnum"
+                      className="text-[11px] text-bone/59 tnum"
                     >
                       {formatDate(move.date)}
                     </time>
@@ -151,8 +151,8 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
                         <span className="font-display text-xl leading-none tracking-[-0.03em] text-bone">
                           {move.playerHandle}
                         </span>
-                        <span className="text-[10px] text-bone/40">{move.role}</span>
-                        <span className="flex flex-wrap items-center gap-2 text-[12px] text-bone/60">
+                        <span className="text-[10px] text-bone/59">{move.role}</span>
+                        <span className="flex flex-wrap items-center gap-2 text-[12px] text-bone/69">
                           <span>{move.fromTeam}</span>
                           <span className="text-cobalt" aria-hidden>
                             →
@@ -161,11 +161,11 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
                         </span>
                       </div>
 
-                      <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-bone/45">
+                      <p className="mt-2 max-w-2xl text-[12px] leading-relaxed text-bone/61">
                         {move.note}
                       </p>
 
-                      <p className="mt-2 text-[10px] text-bone/30">
+                      <p className="mt-2 text-[10px] text-bone/55">
                         {move.league} · {move.playerName} · reported by{" "}
                         {move.reportedBy}
                         {move.contractUntil && ` · contract to ${move.contractUntil}`}
@@ -187,7 +187,7 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
             <h2 className="font-display text-xl tracking-[-0.02em]">
               Roster snapshots
             </h2>
-            <span className="text-[10px] text-bone/35">
+            <span className="text-[10px] text-bone/57">
               Planned lineups · 2027
             </span>
           </div>
@@ -207,12 +207,12 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
                         <span className="block font-display text-lg leading-tight tracking-[-0.02em]">
                           {team.name}
                         </span>
-                        <span className="text-[10px] text-bone/35">
+                        <span className="text-[10px] text-bone/57">
                           {snapshot.league}
                         </span>
                       </span>
                     </span>
-                    <span className="text-[10px] text-bone/30">
+                    <span className="text-[10px] text-bone/55">
                       {snapshot.lineup.length} listed
                     </span>
                   </header>
@@ -229,16 +229,16 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
                               "text-[13px]",
                               member.status === "new"
                                 ? "text-cobalt"
-                                : "text-bone/80",
+                                : "text-bone/81",
                             )}
                           >
                             {member.handle}
                           </span>
-                          <span className="text-[10px] text-bone/35">
+                          <span className="text-[10px] text-bone/57">
                             {member.role}
                           </span>
                         </span>
-                        <span className="text-[9px] text-bone/30">
+                        <span className="text-[9px] text-bone/55">
                           {member.status === "new"
                             ? "Incoming"
                             : member.status === "coach"
@@ -251,14 +251,14 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
 
                   <dl className="mt-4 grid gap-2 border-t border-bone/10 pt-3 text-[10px]">
                     <div className="flex gap-2">
-                      <dt className="w-16 shrink-0 text-bone/30">In</dt>
-                      <dd className="text-bone/60">
+                      <dt className="w-16 shrink-0 text-bone/55">In</dt>
+                      <dd className="text-bone/69">
                         {snapshot.incoming.join(", ") || "—"}
                       </dd>
                     </div>
                     <div className="flex gap-2">
-                      <dt className="w-16 shrink-0 text-bone/30">Out</dt>
-                      <dd className="text-bone/60">
+                      <dt className="w-16 shrink-0 text-bone/55">Out</dt>
+                      <dd className="text-bone/69">
                         {snapshot.outgoing.join(", ") || "—"}
                       </dd>
                     </div>

@@ -34,7 +34,7 @@ export function SectionHeading({
         <div
           className={cn(
             "flex items-center gap-2 text-[11px]",
-            light ? "text-ink/55" : "text-bone/45",
+            light ? "text-ink/55" : "text-bone/61",
           )}
         >
           <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
@@ -45,7 +45,7 @@ export function SectionHeading({
           <p
             className={cn(
               "mt-3 max-w-xl text-sm leading-relaxed",
-              light ? "text-ink/65" : "text-bone/55",
+              light ? "text-ink/65" : "text-bone/66",
             )}
           >
             {description}
@@ -59,7 +59,7 @@ export function SectionHeading({
             "group inline-flex items-center gap-2 border-b pb-1 text-[12px] transition-colors",
             light
               ? "border-ink/25 text-ink/75 hover:border-cobalt hover:text-ink"
-              : "border-bone/25 text-bone/70 hover:border-cobalt hover:text-bone",
+              : "border-bone/25 text-bone/75 hover:border-cobalt hover:text-bone",
           )}
         >
           {action.label}

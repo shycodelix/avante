@@ -53,19 +53,19 @@ function ProjectTile({ project }: { project: StudioProject }) {
         <h3 className="text-[15px] leading-snug tracking-[-0.02em] text-bone">
           {project.project}
         </h3>
-        <span className="shrink-0 text-[10px] text-bone/35 tnum">{project.year}</span>
+        <span className="shrink-0 text-[10px] text-bone/57 tnum">{project.year}</span>
       </div>
-      <p className="mt-1 text-[11px] text-bone/40">
+      <p className="mt-1 text-[11px] text-bone/59">
         {project.client} · {project.disciplines.join(" / ")}
       </p>
-      <p className="mt-2 text-[12px] leading-relaxed text-bone/50">
+      <p className="mt-2 text-[12px] leading-relaxed text-bone/63">
         {project.summary}
       </p>
       <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-t border-bone/10 pt-3">
         {project.metrics.map((metric) => (
           <div key={metric.label} className="flex items-baseline gap-1.5">
-            <dt className="text-[10px] text-bone/35">{metric.label}</dt>
-            <dd className="font-display text-[12px] text-bone/75 tnum">
+            <dt className="text-[10px] text-bone/57">{metric.label}</dt>
+            <dd className="font-display text-[12px] text-bone/78 tnum">
               {metric.value}
             </dd>
           </div>
@@ -135,12 +135,12 @@ export default async function HomePage() {
         <div className="grid-lines pointer-events-none absolute inset-0 -z-10 opacity-25" aria-hidden />
 
         <div className="wrap flex min-h-[calc(100svh-4rem)] flex-col justify-between gap-14 pb-6 pt-8 md:min-h-[calc(100svh-72px)] md:pt-12">
-          <div className="hero-fade flex flex-wrap items-center justify-between gap-3 text-[11px] text-bone/55">
+          <div className="hero-fade flex flex-wrap items-center justify-between gap-3 text-[11px] text-bone/66">
             <span className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
               Cebu-born esports media house
             </span>
-            <span className="text-bone/35">Cebu · Philippines · est. 2019</span>
+            <span className="text-bone/57">Cebu · Philippines · est. 2019</span>
           </div>
 
           <div>
@@ -167,7 +167,7 @@ export default async function HomePage() {
                   </Link>
                   <Link
                     href="#studio"
-                    className="inline-flex items-center gap-3 border border-bone/25 px-5 py-3 text-[12px] text-bone/80 transition-colors hover:border-bone/60 hover:text-bone"
+                    className="inline-flex items-center gap-3 border border-bone/25 px-5 py-3 text-[12px] text-bone/81 transition-colors hover:border-bone/60 hover:text-bone"
                   >
                     See the studio work
                   </Link>
@@ -178,7 +178,7 @@ export default async function HomePage() {
                 className="hero-fade md:col-span-4 md:col-start-9"
                 style={{ animationDelay: "260ms" }}
               >
-                <p className="text-[13px] leading-relaxed text-bone/60">
+                <p className="text-[13px] leading-relaxed text-bone/69">
                   {brand.whoWeAre}
                 </p>
               </div>
@@ -186,7 +186,7 @@ export default async function HomePage() {
           </div>
 
           <div className="hero-fade" style={{ animationDelay: "360ms" }}>
-            <div className="mb-3 flex items-center justify-between text-[10px] text-bone/40">
+            <div className="mb-3 flex items-center justify-between text-[10px] text-bone/59">
               <span className="flex items-center gap-2">
                 <span
                   className="h-1.5 w-1.5 rounded-full bg-live"
@@ -215,7 +215,7 @@ export default async function HomePage() {
               {titles.map((title) => (
                 <span
                   key={`${copy}-${title.id}`}
-                  className="flex items-center gap-6 whitespace-nowrap px-6 py-3 text-[11px] text-bone/40"
+                  className="flex items-center gap-6 whitespace-nowrap px-6 py-3 text-[11px] text-bone/59"
                 >
                   {title.name}
                   <span className="h-1 w-1 rotate-45 bg-cobalt/70" aria-hidden />
@@ -237,15 +237,15 @@ export default async function HomePage() {
         <Reveal stagger={0.06} className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {pillars.map((pillar, index) => (
             <article key={pillar.id} className="border-t border-bone/15 pt-5">
-              <span className="text-[10px] text-bone/30 tnum">0{index + 1}</span>
+              <span className="text-[10px] text-bone/55 tnum">0{index + 1}</span>
               <h3 className="mt-3 font-display text-[1.35rem] leading-none tracking-[-0.03em] text-bone">
                 {pillar.name}
               </h3>
               <p className="mt-2 text-[12px] text-cobalt">{pillar.lead}</p>
-              <p className="mt-3 text-[12px] leading-relaxed text-bone/50">
+              <p className="mt-3 text-[12px] leading-relaxed text-bone/63">
                 {pillar.summary}
               </p>
-              <ul className="mt-4 space-y-1 border-t border-bone/10 pt-3 text-[11px] text-bone/35">
+              <ul className="mt-4 space-y-1 border-t border-bone/10 pt-3 text-[11px] text-bone/57">
                 {pillar.items.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
@@ -256,18 +256,18 @@ export default async function HomePage() {
 
         <div className="mt-16 grid gap-10 border-t border-bone/15 pt-10 md:grid-cols-12">
           <div className="md:col-span-4">
-            <p className="text-[10px] text-bone/35">Vision</p>
-            <p className="mt-3 text-[13px] leading-relaxed text-bone/70">{brand.vision}</p>
+            <p className="text-[10px] text-bone/57">Vision</p>
+            <p className="mt-3 text-[13px] leading-relaxed text-bone/75">{brand.vision}</p>
           </div>
           <div className="md:col-span-4">
-            <p className="text-[10px] text-bone/35">Mission</p>
-            <p className="mt-3 text-[13px] leading-relaxed text-bone/70">{brand.mission}</p>
+            <p className="text-[10px] text-bone/57">Mission</p>
+            <p className="mt-3 text-[13px] leading-relaxed text-bone/75">{brand.mission}</p>
           </div>
           <div className="md:col-span-4">
-            <p className="text-[10px] text-bone/35">Built on</p>
+            <p className="text-[10px] text-bone/57">Built on</p>
             <ul className="mt-3 space-y-2">
               {values.map((value) => (
-                <li key={value.id} className="text-[12px] leading-relaxed text-bone/55">
+                <li key={value.id} className="text-[12px] leading-relaxed text-bone/66">
                   <span className="text-bone">{value.name}.</span> {value.summary}
                 </li>
               ))}
@@ -275,7 +275,7 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <p className="mt-10 max-w-3xl border-l-2 border-cobalt pl-5 font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-[1.15] tracking-[-0.03em] text-bone/85">
+        <p className="mt-10 max-w-3xl border-l-2 border-cobalt pl-5 font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-[1.15] tracking-[-0.03em] text-bone/84">
           {brand.belief}
         </p>
       </section>
@@ -317,7 +317,7 @@ export default async function HomePage() {
 
           <div className="mt-12 grid gap-12 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <p className="max-w-md text-sm leading-relaxed text-bone/60">
+              <p className="max-w-md text-sm leading-relaxed text-bone/69">
                 The studio started as the org&apos;s internal graphics desk in
                 Cebu and now ships season-long systems for circuits, teams and
                 creators across the Philippines. Same team, same room, same
@@ -334,7 +334,7 @@ export default async function HomePage() {
                       <span className="text-[13px] text-bone">{capability.name}</span>
                       <span className="h-1 w-1 shrink-0 bg-cobalt" aria-hidden />
                     </dt>
-                    <dd className="mt-1.5 text-[11px] leading-relaxed text-bone/45">
+                    <dd className="mt-1.5 text-[11px] leading-relaxed text-bone/61">
                       {capability.summary}
                     </dd>
                   </div>
@@ -373,7 +373,7 @@ export default async function HomePage() {
                   className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-40 blur-2xl"
                   style={{ background: player.portraitTone }}
                 />
-                <div className="relative flex items-start justify-between text-[10px] text-bone/40">
+                <div className="relative flex items-start justify-between text-[10px] text-bone/59">
                   <span>{team?.name ?? "Avante"}</span>
                   <span>{player.country}</span>
                 </div>
@@ -381,11 +381,11 @@ export default async function HomePage() {
                   <h3 className="font-display text-[2rem] leading-none tracking-[-0.04em] text-bone">
                     {player.handle}
                   </h3>
-                  <p className="mt-2 text-[11px] text-bone/45">
+                  <p className="mt-2 text-[11px] text-bone/61">
                     {player.role} · {player.fullName}
                   </p>
                 </div>
-                <p className="relative mt-5 border-t border-bone/10 pt-3 text-[10px] text-bone/30">
+                <p className="relative mt-5 border-t border-bone/10 pt-3 text-[10px] text-bone/55">
                   With Avante since {player.joined}
                 </p>
                 <span
@@ -502,14 +502,14 @@ export default async function HomePage() {
               href="/events"
               className="group grid gap-3 border-b border-bone/10 py-5 transition-colors hover:bg-bone/[0.02] md:grid-cols-[150px_1fr_auto] md:items-center md:gap-6"
             >
-              <span className="text-[11px] text-bone/45 tnum">
+              <span className="text-[11px] text-bone/61 tnum">
                 {formatDateRange(event.startDate, event.endDate)}
               </span>
               <span>
                 <span className="block text-[15px] leading-snug text-bone transition-colors group-hover:text-bone">
                   {event.name}
                 </span>
-                <span className="mt-1 block text-[11px] text-bone/40">
+                <span className="mt-1 block text-[11px] text-bone/59">
                   {event.venue} · {event.city}, {event.country}
                 </span>
               </span>
@@ -518,7 +518,7 @@ export default async function HomePage() {
           ))}
         </div>
 
-        <p className="mt-6 text-[11px] text-bone/35">
+        <p className="mt-6 text-[11px] text-bone/57">
           All times PHT. Broadcast links and brackets live on the matches desk.
         </p>
       </section>
@@ -527,12 +527,12 @@ export default async function HomePage() {
       <section id="contact" className="scroll-mt-24 border-t border-bone/10 bg-ink-2">
         <div className="wrap grid gap-10 py-20 md:grid-cols-12 md:gap-8 md:py-28">
           <div className="md:col-span-7">
-            <p className="flex items-center gap-2 text-[11px] text-bone/45">
+            <p className="flex items-center gap-2 text-[11px] text-bone/61">
               <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
               Work with us
             </p>
             <h2 className="display-xl mt-4 max-w-[14ch]">Bring us the brief.</h2>
-            <p className="mt-5 max-w-lg text-sm leading-relaxed text-bone/55">
+            <p className="mt-5 max-w-lg text-sm leading-relaxed text-bone/66">
               Broadcast packages, identity systems, documentary and tournament
               production. We take on a small number of outside projects each
               season and scope them in a single call.
@@ -548,22 +548,22 @@ export default async function HomePage() {
             </a>
             <dl className="mt-8 space-y-4 text-[12px]">
               <div>
-                <dt className="text-bone/35">New business</dt>
-                <dd className="mt-1 text-bone/70">Two working days to reply</dd>
+                <dt className="text-bone/57">New business</dt>
+                <dd className="mt-1 text-bone/75">Two working days to reply</dd>
               </div>
               <div>
-                <dt className="text-bone/35">Press & interviews</dt>
-                <dd className="mt-1 text-bone/70">newsroom@avante.gg</dd>
+                <dt className="text-bone/57">Press & interviews</dt>
+                <dd className="mt-1 text-bone/75">newsroom@avante.gg</dd>
               </div>
               <div>
-                <dt className="text-bone/35">Studio</dt>
-                <dd className="mt-1 text-bone/70">Cebu, Philippines</dd>
+                <dt className="text-bone/57">Studio</dt>
+                <dd className="mt-1 text-bone/75">Cebu, Philippines</dd>
               </div>
             </dl>
-            <p className="mt-8 text-[11px] leading-relaxed text-bone/35">
+            <p className="mt-8 text-[11px] leading-relaxed text-bone/57">
               Looking for a match, a signing or a results table? The hub has its
               own desk — start with{" "}
-              <Link href="/matches" className="text-bone/60 underline underline-offset-4">
+              <Link href="/matches" className="text-bone/69 underline underline-offset-4">
                 matches
               </Link>
               .
@@ -574,7 +574,7 @@ export default async function HomePage() {
 
       {/* Small print for the ticker's static timestamp */}
       <div className="border-t border-bone/10">
-        <div className="wrap flex flex-wrap items-center justify-between gap-2 py-4 text-[10px] text-bone/25">
+        <div className="wrap flex flex-wrap items-center justify-between gap-2 py-4 text-[10px] text-bone/52">
           <span>
             Next broadcast: {slateMatches[0] ? formatKickoff(slateMatches[0].startsAt) : "TBC"} PHT
           </span>

@@ -40,7 +40,7 @@ export default async function GamingTechPage() {
 
       <div className="wrap py-12 md:py-16">
         {articles.length === 0 ? (
-          <p className="text-sm text-bone/45">
+          <p className="text-sm text-bone/61">
             Nothing filed on this desk yet.
           </p>
         ) : (
@@ -54,14 +54,14 @@ export default async function GamingTechPage() {
             </div>
 
             <div className="mt-14 grid gap-6 border-t border-bone/10 pt-6 md:grid-cols-[1fr_auto] md:items-center">
-              <p className="max-w-xl text-[11px] leading-relaxed text-bone/35">
+              <p className="max-w-xl text-[11px] leading-relaxed text-bone/57">
                 Reporting on hardware and game design sits alongside the
                 competition desks. If a patch changes a draft, it gets a story —
                 and a line on the transfers desk if it changes a roster.
               </p>
               <Link
                 href="/news?category=news"
-                className="inline-flex items-center gap-2 border-b border-bone/25 pb-1 text-[12px] text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+                className="inline-flex items-center gap-2 border-b border-bone/25 pb-1 text-[12px] text-bone/75 transition-colors hover:border-cobalt hover:text-bone"
               >
                 Back to the newsroom <span aria-hidden>→</span>
               </Link>

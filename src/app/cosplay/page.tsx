@@ -58,7 +58,7 @@ export default async function CosplayPage() {
                   />
                 )}
               </div>
-              <figcaption className="mt-3 flex flex-wrap items-start justify-between gap-3 text-[11px] text-bone/40">
+              <figcaption className="mt-3 flex flex-wrap items-start justify-between gap-3 text-[11px] text-bone/59">
                 <span>
                   {hero.name} as {hero.character} · {hero.franchise}
                 </span>
@@ -67,31 +67,31 @@ export default async function CosplayPage() {
             </figure>
 
             <div className="md:col-span-5">
-              <p className="text-[11px] text-bone/40">In the build room</p>
+              <p className="text-[11px] text-bone/59">In the build room</p>
               <h2 className="display-lg mt-3">
                 {hero.character}, built from foam and stubbornness.
               </h2>
-              <blockquote className="mt-5 border-l border-cobalt pl-4 text-[14px] leading-relaxed text-bone/70">
+              <blockquote className="mt-5 border-l border-cobalt pl-4 text-[14px] leading-relaxed text-bone/75">
                 “{hero.quote}”
               </blockquote>
-              <p className="mt-3 text-[11px] text-bone/40">
+              <p className="mt-3 text-[11px] text-bone/59">
                 {hero.name} · builder and model
               </p>
 
               <dl className="mt-8 space-y-2 border-t border-bone/10 pt-5 text-[12px]">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-bone/35">Photography</dt>
-                  <dd className="text-bone/70">{hero.photographer}</dd>
+                  <dt className="text-bone/57">Photography</dt>
+                  <dd className="text-bone/75">{hero.photographer}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-bone/35">Materials</dt>
-                  <dd className="max-w-[60%] text-right text-bone/70">
+                  <dt className="text-bone/57">Materials</dt>
+                  <dd className="max-w-[60%] text-right text-bone/75">
                     {hero.builder}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-bone/35">Tags</dt>
-                  <dd className="max-w-[60%] text-right text-bone/70">
+                  <dt className="text-bone/57">Tags</dt>
+                  <dd className="max-w-[60%] text-right text-bone/75">
                     {hero.tags.join(", ")}
                   </dd>
                 </div>
@@ -113,15 +113,15 @@ export default async function CosplayPage() {
                 )}
               </div>
               <div>
-                <p className="text-[11px] text-bone/40">
+                <p className="text-[11px] text-bone/59">
                   {second.franchise} · {second.location}
                 </p>
                 <h2 className="display-lg mt-2">{second.character}</h2>
-                <p className="mt-3 max-w-lg text-[13px] leading-relaxed text-bone/55">
+                <p className="mt-3 max-w-lg text-[13px] leading-relaxed text-bone/66">
                   {second.quote ??
                     `Built and worn by ${second.name}, photographed by ${second.photographer}.`}
                 </p>
-                <p className="mt-4 text-[11px] text-bone/40">
+                <p className="mt-4 text-[11px] text-bone/59">
                   {second.builder}
                 </p>
               </div>
@@ -147,15 +147,15 @@ export default async function CosplayPage() {
       <section className="wrap py-16 md:py-20">
         <div className="grid gap-8 border border-bone/10 bg-ink-2 p-6 md:grid-cols-[1fr_auto] md:items-center md:p-10">
           <div>
-            <p className="text-[11px] text-bone/40">Open studio</p>
+            <p className="text-[11px] text-bone/59">Open studio</p>
             <h2 className="display-lg mt-2">
               {craftNight?.name ?? "Craft night at the studio"}
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone/55">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-bone/66">
               {craftNight?.blurb ??
                 "An open build night with the makers in this series. Tools provided, bring your own project and a repair kit."}
             </p>
-            <p className="mt-4 text-[11px] text-bone/35">
+            <p className="mt-4 text-[11px] text-bone/57">
               {craftNight
                 ? `${craftNight.venue} · ${craftNight.city} · ${craftNight.startDate}`
                 : "Cebu · dates on the events desk"}

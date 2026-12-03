@@ -47,24 +47,24 @@ function ResultRow({ match }: { match: Match }) {
 
   return (
     <li className="grid grid-cols-1 gap-1.5 border-b border-bone/10 py-4 transition-colors hover:bg-bone/[0.02] md:grid-cols-[92px_1fr_1fr_auto] md:items-center md:gap-6">
-      <span className="hidden text-[11px] text-bone/40 tnum md:block">
+      <span className="hidden text-[11px] text-bone/59 tnum md:block">
         {formatKickoff(match.startsAt)}
       </span>
       <span className="flex min-w-0 items-center gap-2.5">
         <TeamBadge team={home} size="sm" />
-        <span className={`flex-1 text-[13px] leading-tight ${homeWon ? "text-bone" : "text-bone/50"}`}>
+        <span className={`flex-1 text-[13px] leading-tight ${homeWon ? "text-bone" : "text-bone/63"}`}>
           {home.name}
         </span>
         <span className="font-display text-sm text-bone tnum">{match.home.score}</span>
       </span>
       <span className="flex min-w-0 items-center gap-2.5">
         <TeamBadge team={away} size="sm" />
-        <span className={`flex-1 text-[13px] leading-tight ${homeWon ? "text-bone/50" : "text-bone"}`}>
+        <span className={`flex-1 text-[13px] leading-tight ${homeWon ? "text-bone/63" : "text-bone"}`}>
           {away.name}
         </span>
-        <span className="font-display text-sm text-bone/70 tnum">{match.away.score}</span>
+        <span className="font-display text-sm text-bone/75 tnum">{match.away.score}</span>
       </span>
-      <span className="hidden justify-self-end text-[10px] text-bone/35 md:block">
+      <span className="hidden justify-self-end text-[10px] text-bone/57 md:block">
         {title?.short} · {match.tournament}
       </span>
     </li>
@@ -75,13 +75,13 @@ function EmptyState() {
   return (
     <div className="border border-bone/15 bg-ink-2 p-8">
       <h2 className="display-lg">No fixtures in this view.</h2>
-      <p className="mt-3 max-w-md text-sm text-bone/55">
+      <p className="mt-3 max-w-md text-sm text-bone/66">
         The schedule is quiet for this filter. Try another title, or look at
         what is live right now.
       </p>
       <Link
         href="/matches"
-        className="mt-6 inline-flex border-b border-bone/25 pb-1 text-[12px] text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+        className="mt-6 inline-flex border-b border-bone/25 pb-1 text-[12px] text-bone/75 transition-colors hover:border-cobalt hover:text-bone"
       >
         Show every match
       </Link>
@@ -159,7 +159,7 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
                 <span className="h-2 w-2 rounded-full bg-live" aria-hidden />
                 On air now
               </h2>
-              <span className="text-[11px] text-bone/35">
+              <span className="text-[11px] text-bone/57">
                 {live.length} broadcast{live.length > 1 ? "s" : ""}
               </span>
             </div>
@@ -175,7 +175,7 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
           <section className={live.length > 0 ? "" : "mb-16"}>
             <div className="mb-5 flex items-center justify-between gap-4 border-b border-bone/15 pb-3">
               <h2 className="font-display text-xl tracking-[-0.02em]">Upcoming</h2>
-              <span className="text-[11px] text-bone/35">{upcoming.length} scheduled</span>
+              <span className="text-[11px] text-bone/57">{upcoming.length} scheduled</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {upcoming.map((match) => (
@@ -189,7 +189,7 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
           <section className={upcoming.length > 0 || live.length > 0 ? "mt-16" : ""}>
             <div className="mb-3 flex items-center justify-between gap-4 border-b border-bone/15 pb-3">
               <h2 className="font-display text-xl tracking-[-0.02em]">Results</h2>
-              <span className="text-[11px] text-bone/35">Newest first</span>
+              <span className="text-[11px] text-bone/57">Newest first</span>
             </div>
             <ul>
               {results.map((match) => (
@@ -202,19 +202,19 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
         {filtered && matches.length > 0 && (
           <div className="mt-10 flex flex-wrap items-center gap-3">
             <StatusBadge status={status} />
-            <span className="text-[11px] text-bone/35">
+            <span className="text-[11px] text-bone/57">
               Filtered view · clear it on the bar above
             </span>
           </div>
         )}
 
         <div className="mt-14 grid gap-6 border-t border-bone/10 pt-6 md:grid-cols-[1fr_auto] md:items-center">
-          <p className="max-w-xl text-[11px] leading-relaxed text-bone/35">
+          <p className="max-w-xl text-[11px] leading-relaxed text-bone/57">
             Live state is seeded for this build. Point the matches adapter at a
             score provider to make the board real — the component contract does
             not change.
           </p>
-          <span className="text-[11px] text-bone/35">
+          <span className="text-[11px] text-bone/57">
             {new Set(matches.map((match) => match.titleId)).size} titles · times in
             PHT
           </span>

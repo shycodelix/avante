@@ -60,7 +60,7 @@ export function FilterBar({
                   key={group.key}
                   className="flex items-start gap-3"
                 >
-                  <span className="mt-[5px] w-[62px] shrink-0 text-[10px] leading-tight text-bone/35">
+                  <span className="mt-[5px] w-[62px] shrink-0 text-[10px] leading-tight text-bone/57">
                     {group.label}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -75,7 +75,7 @@ export function FilterBar({
                             "shrink-0 border px-2.5 py-1 text-[11px] transition-colors",
                             active
                               ? "border-bone bg-bone text-ink"
-                              : "border-bone/15 text-bone/55 hover:border-bone/40 hover:text-bone",
+                              : "border-bone/15 text-bone/66 hover:border-bone/40 hover:text-bone",
                           )}
                         >
                           {option.label}
@@ -106,11 +106,11 @@ export function FilterBar({
                 defaultValue={current.q ?? ""}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="w-full border border-bone/15 bg-transparent py-2 pl-3 pr-16 text-[12px] text-bone placeholder:text-bone/30 focus:border-bone/40 focus:outline-none"
+                className="w-full border border-bone/15 bg-transparent py-2 pl-3 pr-16 text-[12px] text-bone placeholder:text-bone/55 focus:border-bone/40 focus:outline-none"
               />
               <button
                 type="submit"
-                className="absolute inset-y-1 right-1 px-2.5 text-[11px] text-bone/55 transition-colors hover:text-bone"
+                className="absolute inset-y-1 right-1 px-2.5 text-[11px] text-bone/66 transition-colors hover:text-bone"
               >
                 Search
               </button>
@@ -119,7 +119,7 @@ export function FilterBar({
         </div>
 
         {resultLabel && (
-          <p className="mt-3 text-[11px] text-bone/35">{resultLabel}</p>
+          <p className="mt-3 text-[11px] text-bone/57">{resultLabel}</p>
         )}
       </div>
     </div>

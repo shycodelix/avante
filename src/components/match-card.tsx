@@ -39,7 +39,7 @@ function SideRow({
           className={cn(
             "text-[13px] leading-tight",
             state === "loser" || state === "scheduled"
-              ? "text-bone/60"
+              ? "text-bone/69"
               : "text-bone",
           )}
         >
@@ -47,12 +47,12 @@ function SideRow({
         </span>
       </span>
       {time ? (
-        <span className="shrink-0 font-display text-sm text-bone/50 tnum">{time}</span>
+        <span className="shrink-0 font-display text-sm text-bone/63 tnum">{time}</span>
       ) : (
         <span
           className={cn(
             "shrink-0 font-display text-2xl leading-none tnum",
-            state === "winner" ? "text-bone" : "text-bone/45",
+            state === "winner" ? "text-bone" : "text-bone/61",
           )}
         >
           {score ?? "–"}
@@ -88,10 +88,10 @@ export function MatchCard({ match }: { match: Match }) {
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] text-bone/45">
+          <p className="text-[11px] text-bone/61">
             {title?.short} · {match.stage}
           </p>
-          <p className="mt-0.5 truncate text-[12px] text-bone/70">{match.tournament}</p>
+          <p className="mt-0.5 truncate text-[12px] text-bone/75">{match.tournament}</p>
         </div>
         <StatusBadge status={match.status} />
       </header>
@@ -110,7 +110,7 @@ export function MatchCard({ match }: { match: Match }) {
         />
       </div>
 
-      <footer className="mt-auto flex items-center justify-between gap-3 border-t border-bone/10 pt-3 text-[11px] text-bone/45">
+      <footer className="mt-auto flex items-center justify-between gap-3 border-t border-bone/10 pt-3 text-[11px] text-bone/61">
         <span>{formatKickoff(match.startsAt)}</span>
         <span className="truncate text-right">
           {match.status === "completed" ? `BO${match.bestOf} · final` : `BO${match.bestOf}`}
@@ -121,7 +121,7 @@ export function MatchCard({ match }: { match: Match }) {
         <p
           className={cn(
             "mt-2.5 text-[11px]",
-            isLive ? "text-live/90" : "text-bone/40",
+            isLive ? "text-live/90" : "text-bone/59",
           )}
         >
           {match.note}
@@ -147,35 +147,35 @@ export function MatchSlate({ match }: { match: Match }) {
         <span
           className={cn(
             "text-[9px] leading-none",
-            isLive ? "text-live" : "text-bone/40",
+            isLive ? "text-live" : "text-bone/59",
           )}
         >
           {isLive ? "● LIVE" : formatTime(match.startsAt)}
         </span>
-        <span className="text-[9px] leading-none text-bone/35">{title?.short}</span>
+        <span className="text-[9px] leading-none text-bone/57">{title?.short}</span>
       </span>
       <span className="flex min-w-0 flex-1 items-center justify-between gap-2 text-[12px]">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="font-display font-bold text-bone/80">{home.short}</span>
+          <span className="font-display font-bold text-bone/81">{home.short}</span>
           {match.home.score !== null && (
-            <span className={cn("tnum", isLive ? "text-live" : "text-bone/60")}>
+            <span className={cn("tnum", isLive ? "text-live" : "text-bone/69")}>
               {match.home.score}
             </span>
           )}
         </span>
-        <span className="text-bone/25">–</span>
+        <span className="text-bone/52">–</span>
         <span className="flex min-w-0 items-center gap-2">
           {match.away.score !== null && (
-            <span className={cn("tnum", isLive ? "text-live" : "text-bone/60")}>
+            <span className={cn("tnum", isLive ? "text-live" : "text-bone/69")}>
               {match.away.score}
             </span>
           )}
-          <span className="truncate font-display font-bold text-bone/80">
+          <span className="truncate font-display font-bold text-bone/81">
             {away.short}
           </span>
         </span>
       </span>
-      <span className="shrink-0 text-[10px] text-bone/30 transition-transform group-hover:translate-x-0.5">
+      <span className="shrink-0 text-[10px] text-bone/55 transition-transform group-hover:translate-x-0.5">
         →
       </span>
     </Link>

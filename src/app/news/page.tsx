@@ -9,8 +9,10 @@ import { PageHeader } from "@/components/page-header";
 import {
   getArticleCategories,
   getArticles,
+  getContentUpdatedAt,
   getTitles,
 } from "@/lib/content";
+import { formatRelative } from "@/lib/format";
 import type { ArticleCategory, TitleId } from "@/lib/types";
 
 export async function generateMetadata({
@@ -84,7 +86,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
         description="League announcements, transfer reports, long-form features and the guides we wish existed. Filter by section or by the title you follow."
         meta={[
           { label: "Matching stories", value: String(articles.length) },
-          { label: "Updated", value: "22 Nov · 18:40" },
+          { label: "Updated", value: formatRelative(getContentUpdatedAt()) },
         ]}
       />
 
@@ -122,13 +124,13 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
         {articles.length === 0 ? (
           <div className="border border-bone/15 bg-ink-2 p-8 md:p-12">
             <h2 className="display-lg">No stories match that filter.</h2>
-            <p className="mt-3 max-w-md text-sm text-bone/55">
+            <p className="mt-3 max-w-md text-sm text-bone/66">
               Nothing has been filed under this combination yet. Clear the
               search or pick another title.
             </p>
             <Link
               href="/news"
-              className="mt-6 inline-flex border-b border-bone/25 pb-1 text-[12px] text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+              className="mt-6 inline-flex border-b border-bone/25 pb-1 text-[12px] text-bone/75 transition-colors hover:border-cobalt hover:text-bone"
             >
               Reset the newsroom
             </Link>
@@ -143,7 +145,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
               ))}
             </div>
 
-            <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-bone/10 pt-5 text-[11px] text-bone/35">
+            <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-bone/10 pt-5 text-[11px] text-bone/57">
               <span>
                 Showing {articles.length} of {articles.length} stories in this view
               </span>

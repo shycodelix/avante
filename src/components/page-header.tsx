@@ -22,16 +22,16 @@ export function PageHeader({
       <div className="grid-lines pointer-events-none absolute inset-0 opacity-40" aria-hidden />
       <div className="wrap relative pb-10 pt-10 md:pb-16 md:pt-16">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <p className="flex items-center gap-2 text-[11px] text-bone/50">
+          <p className="flex items-center gap-2 text-[11px] text-bone/63">
             <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
             {label}
           </p>
           {meta && meta.length > 0 && (
-            <dl className="flex flex-wrap gap-x-6 gap-y-1 text-[11px] text-bone/35">
+            <dl className="flex flex-wrap gap-x-6 gap-y-1 text-[11px] text-bone/57">
               {meta.map((item) => (
                 <div key={item.label} className="flex items-center gap-1.5">
                   <dt>{item.label}</dt>
-                  <dd className="text-bone/70 tnum">{item.value}</dd>
+                  <dd className="text-bone/75 tnum">{item.value}</dd>
                 </div>
               ))}
             </dl>
@@ -41,7 +41,7 @@ export function PageHeader({
         <h1 className="display-xl mt-5 max-w-[18ch]">{title}</h1>
 
         {description && (
-          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-bone/55">
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-bone/66">
             {description}
           </p>
         )}

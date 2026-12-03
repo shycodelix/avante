@@ -79,7 +79,7 @@ export default async function ArticlePage({
         <div className="wrap relative py-10 md:py-14">
           <Link
             href="/news"
-            className="inline-flex items-center gap-2 text-[11px] text-bone/40 transition-colors hover:text-bone"
+            className="inline-flex items-center gap-2 text-[11px] text-bone/59 transition-colors hover:text-bone"
           >
             <span aria-hidden>←</span> Newsroom
           </Link>
@@ -94,7 +94,7 @@ export default async function ArticlePage({
             {titles.map((title) => (
               <span
                 key={title.id}
-                className="border border-bone/15 px-2 py-0.5 text-[10px] text-bone/45"
+                className="border border-bone/15 px-2 py-0.5 text-[10px] text-bone/61"
               >
                 {title.short}
               </span>
@@ -102,11 +102,11 @@ export default async function ArticlePage({
           </div>
 
           <h1 className="display-xl mt-4 max-w-4xl">{article.title}</h1>
-          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-bone/60">
+          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-bone/69">
             {article.dek}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-bone/10 pt-4 text-[11px] text-bone/40">
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-bone/10 pt-4 text-[11px] text-bone/59">
             <span>
               {article.author.name} · {article.author.role}
             </span>
@@ -129,7 +129,7 @@ export default async function ArticlePage({
             />
           </div>
           {article.imageAlt && (
-            <p className="mt-2 text-[10px] text-bone/30">{article.imageAlt}</p>
+            <p className="mt-2 text-[10px] text-bone/55">{article.imageAlt}</p>
           )}
         </div>
       )}
@@ -148,7 +148,7 @@ export default async function ArticlePage({
                   {block.paragraphs.map((paragraph, paragraphIndex) => (
                     <p
                       key={paragraphIndex}
-                      className="text-[15px] leading-[1.75] text-bone/75"
+                      className="text-[15px] leading-[1.75] text-bone/78"
                     >
                       {paragraph}
                     </p>
@@ -159,7 +159,7 @@ export default async function ArticlePage({
                     <p className="font-display text-[clamp(1.15rem,1.9vw,1.5rem)] leading-[1.3] tracking-[-0.02em] text-bone">
                       “{block.quote.text}”
                     </p>
-                    <footer className="mt-3 text-[11px] text-bone/40">
+                    <footer className="mt-3 text-[11px] text-bone/59">
                       {block.quote.attribution}
                     </footer>
                   </blockquote>
@@ -173,7 +173,7 @@ export default async function ArticlePage({
               <Link
                 key={tag}
                 href={`/news?q=${encodeURIComponent(tag)}`}
-                className="border border-bone/15 px-2 py-1 text-[10px] text-bone/50 transition-colors hover:border-bone/40 hover:text-bone"
+                className="border border-bone/15 px-2 py-1 text-[10px] text-bone/63 transition-colors hover:border-bone/40 hover:text-bone"
               >
                 {tag}
               </Link>
@@ -183,12 +183,12 @@ export default async function ArticlePage({
 
         <aside className="lg:col-span-3 lg:col-start-10">
           <div className="border-t border-bone/15 pt-4 lg:sticky lg:top-24">
-            <h2 className="text-[10px] text-bone/35">Filed under</h2>
-            <p className="mt-2 text-[12px] text-bone/60">
+            <h2 className="text-[10px] text-bone/57">Filed under</h2>
+            <p className="mt-2 text-[12px] text-bone/69">
               {CATEGORY_LABEL[article.category]}
             </p>
-            <h2 className="mt-6 text-[10px] text-bone/35">Titles</h2>
-            <ul className="mt-2 space-y-1 text-[12px] text-bone/60">
+            <h2 className="mt-6 text-[10px] text-bone/57">Titles</h2>
+            <ul className="mt-2 space-y-1 text-[12px] text-bone/69">
               {titles.map((title) => (
                 <li key={title.id}>
                   <Link
@@ -200,10 +200,10 @@ export default async function ArticlePage({
                 </li>
               ))}
             </ul>
-            <h2 className="mt-6 text-[10px] text-bone/35">Author</h2>
-            <p className="mt-2 text-[12px] leading-relaxed text-bone/60">
+            <h2 className="mt-6 text-[10px] text-bone/57">Author</h2>
+            <p className="mt-2 text-[12px] leading-relaxed text-bone/69">
               {article.author.name}
-              <span className="mt-1 block text-bone/35">{article.author.role}</span>
+              <span className="mt-1 block text-bone/57">{article.author.role}</span>
             </p>
           </div>
         </aside>
@@ -216,7 +216,7 @@ export default async function ArticlePage({
               <h2 className="display-lg">Keep reading</h2>
               <Link
                 href="/news"
-                className="text-[11px] text-bone/40 transition-colors hover:text-bone"
+                className="text-[11px] text-bone/59 transition-colors hover:text-bone"
               >
                 All stories →
               </Link>

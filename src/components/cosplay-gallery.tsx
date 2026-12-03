@@ -83,14 +83,14 @@ export function CosplayGallery({ entries }: { entries: CosplayEntry[] }) {
                         TILE_GRADIENTS[index % TILE_GRADIENTS.length],
                     }}
                   >
-                    <span className="text-[10px] text-bone/40">
+                    <span className="text-[10px] text-bone/59">
                       {entry.franchise}
                     </span>
                     <div>
-                      <span className="block break-words font-display text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[0.95] tracking-[-0.04em] text-bone/85">
+                      <span className="block break-words font-display text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[0.95] tracking-[-0.04em] text-bone/84">
                         {entry.character}
                       </span>
-                      <span className="mt-2 block text-[11px] text-bone/45">
+                      <span className="mt-2 block text-[11px] text-bone/61">
                         {entry.name} · {entry.location}
                       </span>
                     </div>
@@ -102,13 +102,13 @@ export function CosplayGallery({ entries }: { entries: CosplayEntry[] }) {
                     <p className="font-display text-lg leading-none tracking-tight text-bone">
                       {entry.character}
                     </p>
-                    <p className="mt-1 text-[11px] text-bone/55">
+                    <p className="mt-1 text-[11px] text-bone/66">
                       {entry.name} · {entry.location}
                     </p>
                   </div>
                 )}
 
-                <span className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center border border-bone/20 bg-ink/60 text-[11px] text-bone/70 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                <span className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center border border-bone/20 bg-ink/60 text-[11px] text-bone/75 opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
                   +
                 </span>
               </div>
@@ -152,7 +152,7 @@ export function CosplayGallery({ entries }: { entries: CosplayEntry[] }) {
                     className="flex h-full min-h-[320px] flex-col justify-end p-8"
                     style={{ background: TILE_GRADIENTS[0] }}
                   >
-                    <span className="font-display text-5xl leading-none tracking-tight text-bone/80">
+                    <span className="font-display text-5xl leading-none tracking-tight text-bone/81">
                       {active.character}
                     </span>
                   </div>
@@ -161,39 +161,39 @@ export function CosplayGallery({ entries }: { entries: CosplayEntry[] }) {
 
               <div className="flex flex-col p-6 sm:p-8">
                 <div className="flex items-start justify-between gap-4">
-                  <p className="text-[10px] text-bone/40">{active.franchise}</p>
+                  <p className="text-[10px] text-bone/59">{active.franchise}</p>
                   <button
                     type="button"
                     onClick={close}
                     autoFocus
-                    className="border border-bone/20 px-2 py-1 text-[10px] text-bone/70 transition-colors hover:border-bone/50 hover:text-bone"
+                    className="border border-bone/20 px-2 py-1 text-[10px] text-bone/75 transition-colors hover:border-bone/50 hover:text-bone"
                   >
                     Close
                   </button>
                 </div>
 
                 <h2 className="display-lg mt-8">{active.character}</h2>
-                <p className="mt-2 text-sm text-bone/60">
+                <p className="mt-2 text-sm text-bone/69">
                   Cosplay by {active.name}
                 </p>
 
                 <dl className="mt-8 space-y-3 border-t border-bone/10 pt-5 text-[12px]">
                   <div className="flex justify-between gap-4">
-                    <dt className="text-bone/40">Photography</dt>
-                    <dd className="text-right text-bone/75">{active.photographer}</dd>
+                    <dt className="text-bone/59">Photography</dt>
+                    <dd className="text-right text-bone/78">{active.photographer}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-bone/40">Build</dt>
-                    <dd className="text-right text-bone/75">{active.builder}</dd>
+                    <dt className="text-bone/59">Build</dt>
+                    <dd className="text-right text-bone/78">{active.builder}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-bone/40">Based in</dt>
-                    <dd className="text-right text-bone/75">{active.location}</dd>
+                    <dt className="text-bone/59">Based in</dt>
+                    <dd className="text-right text-bone/78">{active.location}</dd>
                   </div>
                 </dl>
 
                 {active.quote && (
-                  <blockquote className="mt-6 border-l border-cobalt pl-4 text-[13px] leading-relaxed text-bone/70">
+                  <blockquote className="mt-6 border-l border-cobalt pl-4 text-[13px] leading-relaxed text-bone/75">
                     “{active.quote}”
                   </blockquote>
                 )}
@@ -202,7 +202,7 @@ export function CosplayGallery({ entries }: { entries: CosplayEntry[] }) {
                   {active.tags.map((tag) => (
                     <li
                       key={tag}
-                      className="border border-bone/15 px-2 py-0.5 text-[10px] text-bone/50"
+                      className="border border-bone/15 px-2 py-0.5 text-[10px] text-bone/63"
                     >
                       {tag}
                     </li>
@@ -214,20 +214,20 @@ export function CosplayGallery({ entries }: { entries: CosplayEntry[] }) {
                     type="button"
                     onClick={() => step(-1)}
                     className={cn(
-                      "flex h-9 w-9 items-center justify-center border border-bone/20 text-bone/60",
+                      "flex h-9 w-9 items-center justify-center border border-bone/20 text-bone/69",
                       "transition-colors hover:border-bone/50 hover:text-bone",
                     )}
                     aria-label="Previous cosplay"
                   >
                     ←
                   </button>
-                  <span className="text-[10px] text-bone/35 tnum">
+                  <span className="text-[10px] text-bone/57 tnum">
                     {(activeIndex ?? 0) + 1} / {entries.length}
                   </span>
                   <button
                     type="button"
                     onClick={() => step(1)}
-                    className="flex h-9 w-9 items-center justify-center border border-bone/20 text-bone/60 transition-colors hover:border-bone/50 hover:text-bone"
+                    className="flex h-9 w-9 items-center justify-center border border-bone/20 text-bone/69 transition-colors hover:border-bone/50 hover:text-bone"
                     aria-label="Next cosplay"
                   >
                     →

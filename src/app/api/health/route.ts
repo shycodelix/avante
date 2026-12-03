@@ -1,0 +1,143 @@
+import { NextResponse } from "next/server";
+
+import {
+  getArticles,
+  getContentUpdatedAt,
+  getCosplay,
+  getEvents,
+  getLeagues,
+  getMatches,
+  getTransfers,
+} from "@/lib/content";
+import { readSnapshot } from "@/lib/http";
+import { SITE_URL } from "@/lib/site";
+import { validateArticleList } from "@/lib/validation";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/**
+ * Operational readout for uptime checks and post-deploy smoke tests.
+ *
+ * Reports shape and freshness, never content or credentials. Anything that can
+ * fail is caught per-check so one bad dependency cannot turn the endpoint into a
+ * 500 — a green build with a stale snapshot should be visible, not fatal.
+ */
+export async function GET() {
+  const checks: {
+    name: string;
+    ok: boolean;
+    detail: string;
+    /** A warning is reported but does not make the endpoint fail. */
+    optional?: boolean;
+  }[] = [];
+
+  let content: Record<string, unknown> = {};
+
+  try {
+    const [articles, matches, leagues, transfers, cosplay, events] = await Promise.all([
+      getArticles(),
+      getMatches(),
+      getLeagues(),
+      getTransfers(),
+      getCosplay(),
+      getEvents(),
+    ]);
+
+    const validation = validateArticleList(articles);
+    checks.push({
+      name: "content.articles",
+      ok: validation.rejected.length === 0 && validation.ok.length > 0,
+      detail: `${validation.ok.length} valid, ${validation.rejected.length} rejected`,
+    });
+
+    const updatedAt = getContentUpdatedAt();
+    const ageHours = (Date.now() - Date.parse(updatedAt)) / 3_600_000;
+    checks.push({
+      name: "content.freshness",
+      ok: Number.isFinite(ageHours),
+      detail: `latest story ${updatedAt}`,
+    });
+
+    const snapshot = await readSnapshot("articles", (value) => {
+      const result = validateArticleList(value);
+      return result.ok.length > 0;
+    });
+    checks.push({
+      name: "content.snapshot",
+      ok: snapshot !== null,
+      detail: snapshot
+        ? `cached ${snapshot.fetchedAt} from ${snapshot.source}`
+        : "no cached payload yet — seed data in use",
+      // A cold cache is a normal state for a file-backed content source.
+      optional: true,
+    });
+
+    content = {
+      updatedAt,
+      source: "seed",
+      counts: {
+        articles: articles.length,
+        matches: matches.length,
+        live: matches.filter((match) => match.status === "live").length,
+        leagues: leagues.length,
+        transfers: transfers.length,
+        cosplay: cosplay.length,
+        events: events.length,
+      },
+    };
+  } catch (error) {
+    checks.push({
+      name: "content.read",
+      ok: false,
+      detail: error instanceof Error ? error.message : "unknown content error",
+    });
+  }
+
+  checks.push({
+    name: "routes.revalidate",
+    ok: Boolean(process.env.REVALIDATE_SECRET),
+    detail: process.env.REVALIDATE_SECRET
+      ? "secret configured"
+      : "REVALIDATE_SECRET not set — endpoint disabled",
+    optional: true,
+  });
+
+  checks.push({
+    name: "config.site_url",
+    ok: true,
+    detail: SITE_URL,
+  });
+
+  const ok = checks.every((check) => check.ok || check.optional);
+
+  return NextResponse.json(
+    {
+      ok,
+      service: "avante-esports",
+      runtime: process.env.NEXT_RUNTIME ?? "nodejs",
+      commit:
+        process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ??
+        process.env.GIT_COMMIT?.slice(0, 7) ??
+        "local",
+      environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "development",
+      now: new Date().toISOString(),
+      content,
+      checks,
+    },
+    {
+      status: ok ? 200 : 503,
+      headers: {
+        "cache-control": "no-store, max-age=0",
+        "x-robots-tag": "noindex",
+      },
+    },
+  );
+}
+
+export function HEAD() {
+  return new NextResponse(null, {
+    status: 200,
+    headers: { "cache-control": "no-store, max-age=0", "x-robots-tag": "noindex" },
+  });
+}

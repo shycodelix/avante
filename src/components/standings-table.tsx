@@ -13,7 +13,7 @@ function FormRun({ form }: { form: FormResult[] }) {
             "flex h-4 w-4 items-center justify-center text-[9px] leading-none",
             result === "W"
               ? "bg-bone/85 text-ink"
-              : "border border-bone/20 text-bone/40",
+              : "border border-bone/20 text-bone/59",
           )}
         >
           {result}
@@ -32,7 +32,7 @@ export function StandingsTable({ rows }: { rows: StandingEntry[] }) {
           points and recent form
         </caption>
         <thead>
-          <tr className="border-b border-bone/15 text-left text-[10px] font-normal text-bone/40">
+          <tr className="border-b border-bone/15 text-left text-[10px] font-normal text-bone/59">
             <th scope="col" className="w-8 py-2 pr-2 font-normal">#</th>
             <th scope="col" className="py-2 pr-3 font-normal">Team</th>
             <th scope="col" className="hidden w-9 py-2 text-center font-normal sm:table-cell">P</th>
@@ -58,27 +58,27 @@ export function StandingsTable({ rows }: { rows: StandingEntry[] }) {
                   isHome && "bg-cobalt/[0.10]",
                 )}
               >
-                <td className="py-2.5 pr-2 text-[11px] text-bone/40 tnum">
+                <td className="py-2.5 pr-2 text-[11px] text-bone/59 tnum">
                   {row.rank}
                 </td>
                 <td className="py-2.5 pr-3">
                   <span className="flex items-center gap-2.5">
                     <TeamBadge team={row.team} size="sm" />
-                    <span className={cn("truncate", isHome ? "text-bone" : "text-bone/80")}>
+                    <span className={cn("truncate", isHome ? "text-bone" : "text-bone/81")}>
                       {row.team.name}
                     </span>
                   </span>
                 </td>
-                <td className="hidden py-2.5 text-center text-[12px] text-bone/50 tnum sm:table-cell">
+                <td className="hidden py-2.5 text-center text-[12px] text-bone/63 tnum sm:table-cell">
                   {row.played}
                 </td>
-                <td className="py-2.5 text-center text-[12px] text-bone/80 tnum">
+                <td className="py-2.5 text-center text-[12px] text-bone/81 tnum">
                   {row.wins}
                 </td>
-                <td className="hidden py-2.5 text-center text-[12px] text-bone/50 tnum sm:table-cell">
+                <td className="hidden py-2.5 text-center text-[12px] text-bone/63 tnum sm:table-cell">
                   {row.losses}
                 </td>
-                <td className="hidden py-2.5 text-center text-[12px] text-bone/50 tnum sm:table-cell">
+                <td className="hidden py-2.5 text-center text-[12px] text-bone/63 tnum sm:table-cell">
                   {row.mapDiff > 0 ? `+${row.mapDiff}` : row.mapDiff}
                 </td>
                 <td className="py-2.5 text-center font-display text-[13px] text-bone tnum">

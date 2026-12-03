@@ -20,6 +20,21 @@
     "Segoe UI", sans-serif;
   --font-display: var(--font-bricolage), var(--font-instrument), ui-sans-serif,
     system-ui, sans-serif;
+
+  /*
+   * Motion tokens. Every transition in the app picks one of these, so the whole
+   * site shares one easing language instead of ad-hoc cubic-beziers.
+   */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quiet: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 480ms;
+
+  /* Semantic text colours — the only values body copy should use. */
+  --color-text: #f1ede3;
+  --color-text-muted: #b9b4a7;
+  --color-text-soft: #918d82;
 }
 
 @layer base {
@@ -232,5 +247,19 @@ html.lenis body {
 
   html {
     scroll-behavior: auto;
+  }
+
+  /*
+   * Hover and reveal transitions are decoration, not information. One rule
+   * neutralises every Tailwind `transition-*` without hiding content, because
+   * nothing here animates opacity or visibility on mount.
+   */
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }

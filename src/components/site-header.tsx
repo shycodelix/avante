@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { cn } from "@/lib/cn";
+import { COMMAND_EVENT } from "@/lib/events";
 import { getLenis } from "@/lib/lenis-store";
 import type { SocialLink } from "@/lib/types";
 import { SocialLinks } from "@/components/social-links";
@@ -92,7 +93,7 @@ export function SiteHeader({
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "relative px-3 py-2 text-[13px] transition-colors",
-                    active ? "text-bone" : "text-bone/55 hover:text-bone",
+                    active ? "text-bone" : "text-bone/66 hover:text-bone",
                   )}
                 >
                   {item.label}
@@ -105,6 +106,19 @@ export function SiteHeader({
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent(COMMAND_EVENT))}
+              aria-label="Search the site"
+              aria-keyshortcuts="Meta+K Control+K"
+              className="flex h-9 items-center gap-2 border border-bone/15 px-2.5 text-[11px] text-bone/75 transition-colors hover:border-bone/40 hover:text-bone"
+            >
+              <span aria-hidden>⌕</span>
+              <span className="hidden sm:inline">Search</span>
+              <kbd className="hidden border border-bone/20 px-1 text-[10px] text-bone/69 md:inline">
+                ⌘K
+              </kbd>
+            </button>
             <SocialLinks
               links={socials}
               variant="icons"
@@ -116,7 +130,7 @@ export function SiteHeader({
                 "hidden items-center gap-2 border px-2.5 py-1.5 text-[11px] transition-colors sm:inline-flex",
                 liveCount > 0
                   ? "border-live/40 text-bone hover:border-live"
-                  : "border-bone/15 text-bone/55 hover:border-bone/30 hover:text-bone",
+                  : "border-bone/15 text-bone/66 hover:border-bone/30 hover:text-bone",
               )}
             >
               <span className="relative flex h-1.5 w-1.5">
@@ -138,7 +152,7 @@ export function SiteHeader({
               onClick={() => setOpen((value) => !value)}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="flex h-9 items-center gap-2 border border-bone/15 px-3 text-[12px] text-bone/80 transition-colors hover:border-bone/40 hover:text-bone lg:hidden"
+              className="flex h-9 items-center gap-2 border border-bone/15 px-3 text-[12px] text-bone/81 transition-colors hover:border-bone/40 hover:text-bone lg:hidden"
             >
               {open ? "Close" : "Menu"}
               <span className="flex flex-col gap-[3px]" aria-hidden>
@@ -188,7 +202,7 @@ export function SiteHeader({
                 className="group flex items-baseline justify-between border-b border-bone/10 py-4"
               >
                 <span className="font-display text-2xl tracking-tight">Studio</span>
-                <span className="text-[11px] text-bone/40">Organisation & work</span>
+                <span className="text-[11px] text-bone/59">Organisation & work</span>
               </Link>
               {MENU_LINKS.map((link) => (
                 <Link
@@ -200,7 +214,7 @@ export function SiteHeader({
                     <span className="font-display text-2xl tracking-tight text-bone">
                       {link.label}
                     </span>
-                    <span className="hidden shrink-0 text-[11px] text-bone/40 sm:block">
+                    <span className="hidden shrink-0 text-[11px] text-bone/59 sm:block">
                       {link.note}
                     </span>
                   </span>
@@ -210,12 +224,12 @@ export function SiteHeader({
                 <SocialLinks
                   links={socials}
                   variant="text"
-                  className="text-[11px] text-bone/45"
+                  className="text-[11px] text-bone/61"
                 />
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-bone/10 pt-4 text-[11px] text-bone/40">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-bone/10 pt-4 text-[11px] text-bone/59">
                   <span>Cebu · Philippines · est. 2019</span>
                   <a
-                    className="text-bone/70 underline decoration-cobalt decoration-2 underline-offset-4"
+                    className="text-bone/75 underline decoration-cobalt decoration-2 underline-offset-4"
                     href="mailto:studio@avante.gg"
                   >
                     studio@avante.gg

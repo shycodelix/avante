@@ -419,3 +419,28 @@ export async function getHubs(): Promise<HubDefinition[]> {
 export function getHubNav(): { href: string; name: string }[] {
   return hubSeed.map((hub) => ({ href: hub.href, name: hub.name }));
 }
+
+/**
+ * Timestamp of the newest published story.
+ *
+ * This is the site's content freshness signal: it drives the "Updated" label on
+ * the newsroom, the sitemap's `lastModified` and `/api/health`. When a remote
+ * source is wired in, compute it from the fetched payload instead of the seed.
+ */
+export function getContentUpdatedAt(): string {
+  return articleSeed.reduce<string>((latest, article) => {
+    if (!latest) return article.publishedAt;
+    return Date.parse(article.publishedAt) > Date.parse(latest)
+      ? article.publishedAt
+      : latest;
+  }, "");
+}
+
+/** Counts used by health checks and hub chrome. */
+export function getContentStats(): Record<string, number> {
+  return {
+    articles: articleSeed.length,
+    featured: articleSeed.filter((article) => article.featured).length,
+    withPhoto: articleSeed.filter((article) => Boolean(article.image)).length,
+  };
+}
