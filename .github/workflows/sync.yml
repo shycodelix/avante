@@ -1,0 +1,51 @@
+name: Sync esports board
+
+# Providers and the direct team extractors are read behind a cache window, so a
+# deployment that nobody visits keeps serving the board it read when it last had
+# a visitor. This calls the authenticated refresh endpoint on a schedule, which
+# forces every read and reports each source's health in its JSON body.
+#
+# Setup: set the repository secret CRON_SECRET to the same value as the
+# deployment's CRON_SECRET. Optionally set the repository variable SITE_URL when
+# the desk is served from a domain other than the one below. Without the secret
+# this job exits successfully without calling anything.
+
+on:
+  schedule:
+    # Every six hours, off the hour: the board's own cache window is six hours.
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-esports
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Refresh providers and team profiles
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call /api/esports/sync
+        env:
+          SITE: ${{ vars.SITE_URL || 'https://avanteesports.vercel.app' }}
+          SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SECRET" ]; then
+            echo "CRON_SECRET is not set on this repository — nothing to refresh."
+            exit 0
+          fi
+
+          code=$(curl --silent --show-error --output response.json --write-out '%{http_code}' \
+            --max-time 120 \
+            --header "Authorization: Bearer $SECRET" \
+            "$SITE/api/esports/sync")
+
+          cat response.json
+          echo
+          if [ "$code" != "200" ]; then
+            echo "Sync answered HTTP $code"
+            exit 1
+          fi

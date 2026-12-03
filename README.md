@@ -273,10 +273,36 @@ that fixed it: an empty roster stayed empty for the whole hour until the version
 was bumped. `/status` reports the last page read, how many rows it produced and
 why it produced none.
 
+### Direct web extractors and auto-built team pages
+
+`lib/esports/web-extractors/` reads team pages straight from the sites that
+publish them, with no key of any kind:
+
+- `liquipedia.ts` — the MediaWiki action API (`action=parse&prop=wikitext`) on
+  the game wikis, parsed for the infobox, the roster and the staff templates.
+- `vlr.ts` — the VLR.gg team page, reusing `web-scraper.ts`'s roster reader and
+  adding the pipeline's slug, game, staff departments and the desk's own
+  portraits for Avante's division.
+- `hltv.ts` — the HLTV team profile: its crest, roster block and staff headings.
+- `targets.ts` — the seed URLs plus anything in `TEAM_EXTRACTOR_TARGETS`.
+
+Each extractor returns one `TeamProfile` and nothing else; fields the page does
+not publish stay absent. `index.ts` caches the board for six hours, isolates a
+failure per target, and renames a slug collision by game rather than merging two
+organisations.
+
+`/teams/[slug]` is the only page a team needs. It renders whatever the profile
+carries — game badge, crest with the dark-crest transposition, roster cards with
+portraits, staff split into coaching, management and leadership — followed by
+fixtures, results and related coverage from the board and the newsroom. A team
+with no profile still resolves if the catalogue or a provider knows it. Adding a
+team is a URL, never a page component.
+
 ### Attribution
 
 Liquipedia content is CC-BY-SA. Any page that renders it must name Liquipedia
-and link back to the source wiki.
+and link back to the source wiki; the team pages do, and so does the directory.
+VLR.gg and HLTV profiles are credited and linked on the page they were read from.
 
 ### Env reference
 
@@ -288,6 +314,7 @@ and link back to the source wiki.
 | `VLR_API_URL` | no | Point at your own mirror in production |
 | `CRON_SECRET` | optional | Bearer secret protecting `GET /api/esports/sync` |
 | `ESPORTS_USER_AGENT` | no | Descriptive UA with a contact address (Liquipedia requires one) |
+| `TEAM_EXTRACTOR_TARGETS` | no | Extra team-page URLs (comma separated) for the direct extractors; seeds live in `web-extractors/targets.ts` |
 | `NEXT_PUBLIC_SITE_URL` | no | Canonical origin for metadata, robots and the sitemap |
 | `AUTH_SECRET` | required for accounts | Signs the session cookie; without it sign-in answers 503 |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | no | Google OAuth client; redirect URI `/api/auth/callback/google` |
@@ -479,3 +506,24 @@ footer, the header icon strip and the `Organization` `sameAs` data. Bylines arri
 so `lib/authors.ts` maps the known spellings onto one writer — otherwise one
 reporter gets two author pages (`Casva R.D.` for `Casval R.D.`, `Jose Manuel
 Miranda` for `Jose Miranda`).
+
+
+---
+
+## 7. Keeping it fresh
+
+The board, the OpenDota aggregates and the team extractors are all read behind a
+cache window, so a deployment nobody visits keeps serving what it last read. With
+`CRON_SECRET` set, `GET /api/esports/sync` forces every read and returns one JSON
+body naming each provider's and each page's health; `.github/workflows/sync.yml`
+calls it every six hours. That job needs the repository secret `CRON_SECRET` (and,
+if the desk is served from another domain, the repository variable `SITE_URL`);
+without the secret it exits without calling anything.
+
+A full-page failure renders `src/app/global-error.tsx` — the boundary above the
+layout, which owns its own document because the layout's stylesheet cannot be
+relied on at that point. Segment failures still fall into `src/app/error.tsx` with
+the shell intact.
+
+Follow-up work by category, with what has shipped marked, lives in
+[`docs/roadmap.md`](docs/roadmap.md).
