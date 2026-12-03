@@ -50,6 +50,8 @@ export interface Team {
   /** Monochrome brand tint used when no provider logo is available. */
   accent: string;
   logoUrl?: string;
+  /** The source's light-ground variant, tried only when `logoUrl` fails. */
+  lightLogoUrl?: string;
 }
 
 export interface Player {

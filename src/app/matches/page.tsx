@@ -166,7 +166,10 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
           <section className="mb-16">
             <div className="mb-5 flex items-center justify-between gap-4 border-b border-live/30 pb-3">
               <h2 className="flex items-center gap-2 font-display text-xl tracking-[-0.02em]">
-                <span className="h-2 w-2 rounded-full bg-live" aria-hidden />
+                <span
+                  className="live-pulse h-2 w-2 rounded-full bg-live"
+                  aria-hidden
+                />
                 On air now
               </h2>
               <span className="text-[11px] text-bone/35">

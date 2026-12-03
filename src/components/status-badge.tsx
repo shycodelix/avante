@@ -101,16 +101,24 @@ export function StatusBadge({
     className: "border-bone/20 text-bone/60",
   };
 
+  // Only the live states breathe. A badge that pulses while nothing is running
+  // would read as a live match that is not there.
+  const isLive = status === "live" || status === "active";
+
   return (
     <span
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 border px-2 py-0.5 text-[10px] leading-4 tracking-wide",
         style.className,
+        isLive && "live-breathe",
         className,
       )}
     >
       {style.dot && (
-        <span className={cn("h-1 w-1 rounded-full", style.dot)} aria-hidden />
+        <span
+          className={cn("h-1 w-1 rounded-full", style.dot, isLive && "live-pulse")}
+          aria-hidden
+        />
       )}
       {style.label}
     </span>

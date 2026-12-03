@@ -6,8 +6,16 @@ import { PageHeader } from "@/components/page-header";
 import { RosterAvatar } from "@/components/roster-avatar";
 import { VALORANT_RESULTS, VALORANT_ROSTER, VALORANT_STAFF, VALORANT_TEAM } from "@/data/valorant";
 import { cn } from "@/lib/cn";
+import { getTeamProfile } from "@/lib/esports/web-extractors";
 import { openGraphBase } from "@/lib/site";
 import { sportsTeamJsonLd } from "@/lib/structured-data";
+
+/**
+ * The division's live cross-check is a page read behind a one-hour cache, so the
+ * route is regenerated on the same window. Without it the page would stay the
+ * build-time render, which has no provider data by design.
+ */
+export const revalidate = 3_600;
 
 export const metadata: Metadata = {
   title: "Avante Esports VALORANT — roster, results and ranking",
@@ -49,10 +57,16 @@ function initials(handle: string): string {
   return (cleaned.slice(0, 2) || "AV").toUpperCase();
 }
 
-export default function ValorantTeamPage() {
+export default async function ValorantTeamPage() {
   const team = VALORANT_TEAM;
   const record = `${team.record.wins}–${team.record.losses}`;
   const wins = VALORANT_RESULTS.filter((result) => result.won).length;
+
+  // The same team number this page already names, read back through the
+  // extraction pipeline. The curated roster below stays authoritative for the
+  // squad's local portraits; this is the live cross-check, and it is what keeps
+  // the page honest if VLR's roster moves before the desk updates the file.
+  const synced = await getTeamProfile("avante-esports");
 
   // Same records as the page itself, so the schema cannot name a player the
   // roster has dropped or miss one it gained.
@@ -167,6 +181,27 @@ export default function ValorantTeamPage() {
             </Link>
           </div>
         </div>
+
+        {/* What the public page currently says, beside the curated record. When
+            the extraction read is unavailable the row is absent rather than
+            claiming a sync that did not happen. */}
+        {synced && (
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-bone/60">
+            <span className="border border-bone/15 px-1.5 py-0.5 text-[10px] text-bone/70">
+              VLR.gg sync
+            </span>
+            <span>
+              Team {team.vlrTeamId}: {synced.players.length} players and{" "}
+              {synced.staff.length} staff read {synced.fetchedAt.slice(0, 10)}
+            </span>
+            <Link
+              href="/teams"
+              className="underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+            >
+              Auto-built team pages →
+            </Link>
+          </p>
+        )}
 
         <section className="mt-12">
           <div className="flex flex-wrap items-baseline justify-between gap-3">

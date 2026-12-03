@@ -36,15 +36,18 @@ function teamKey(team: Pick<Team, "id" | "name">): string {
 }
 
 /**
- * Provider logo first, then a curated local mark, then the monochrome Avante
- * mark. `failedSource` is the URL that just failed to load, so a broken image
- * steps down the chain instead of rendering an empty box.
+ * Source logo first, then the source's light-ground variant, then a curated
+ * local mark, then the monochrome Avante mark. `failedSource` is the URL that
+ * just failed to load, so a broken image steps down the chain instead of
+ * rendering an empty box. The light variant is a fallback and never a
+ * preference: on this dark surface the primary mark is the one drawn for it.
  */
 export function resolveTeamLogoUrl(
-  team: Pick<Team, "id" | "name" | "logoUrl">,
+  team: Pick<Team, "id" | "name" | "logoUrl" | "lightLogoUrl">,
   failedSource?: string,
 ): string {
   if (team.logoUrl && team.logoUrl !== failedSource) return team.logoUrl;
+  if (team.lightLogoUrl && team.lightLogoUrl !== failedSource) return team.lightLogoUrl;
 
   const local = LOCAL_TEAM_LOGOS[teamKey(team)];
   if (local && local !== failedSource) return local;

@@ -71,7 +71,7 @@ export function MatchCard({ match }: { match: Match }) {
       className={cn(
         "group relative flex flex-col border bg-ink-2 p-4 transition-colors duration-300",
         isLive
-          ? "border-live/35 hover:border-live/60"
+          ? "live-breathe border-live/35 hover:border-live/60"
           : "border-bone/10 hover:border-bone/25",
       )}
     >
@@ -136,7 +136,7 @@ export function MatchSlate({ match }: { match: Match }) {
         <span
           className={cn(
             "text-[9px] leading-none",
-            isLive ? "text-live" : "text-bone/40",
+            isLive ? "live-pulse text-live" : "text-bone/40",
           )}
         >
           {isLive ? "● LIVE" : formatTime(match.startsAt)}

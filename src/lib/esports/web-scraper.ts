@@ -11,35 +11,10 @@
 import { VALORANT_STAFF } from "@/data/valorant";
 
 import { cached } from "./cache";
-
-const TIMEOUT_MS = 6_000;
-/**
- * One request at a time to a host, politely spaced: the page is a public site
- * with no published quota, and a burst from the pipeline is what gets a scraper
- * blocked. One deployment serves one team page at a time, so a module-level gate
- * is the whole coordination needed.
- */
-const HOST_SPACING_MS = 1_500;
-const nextCallAt = new Map<string, number>();
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    return "unknown";
-  }
-}
-
-async function pace(url: string): Promise<void> {
-  const host = hostOf(url);
-  const wait = (nextCallAt.get(host) ?? 0) - Date.now();
-  if (wait > 0) {
-    await new Promise((resolve) => setTimeout(resolve, wait));
-  }
-  nextCallAt.set(host, Date.now() + HOST_SPACING_MS);
-}
-const USER_AGENT =
-  "AvanteEsportsSite/1.0 (+https://avanteesports.vercel.app; avanteesports@gmail.com)";
+// The request itself — identifying User-Agent, per-host spacing, timeout and
+// 429 handling — lives in `web-extractors/fetch.ts`, shared with the Liquipedia
+// and HLTV extractors so two scrapers cannot pace one host differently.
+import { fetchText } from "./web-extractors/fetch";
 
 export interface ScrapedPerson {
   handle: string;
@@ -48,11 +23,15 @@ export interface ScrapedPerson {
   role?: string;
   /** Two-letter code taken from the flag icon inside the roster entry. */
   country?: string;
+  /** Absolute portrait URL when the roster entry carries one. */
+  photoUrl?: string;
   vlrUrl: string;
 }
 
 export interface ScrapedTeam {
   name: string;
+  /** The org's short tag from the page header, without its leading hash. */
+  tag?: string;
   country?: string;
   logoUrl?: string;
   socials: { label: string; href: string }[];
@@ -67,6 +46,10 @@ const PLAYER_HREF = /href="([^"]*\/player\/\d+\/[a-z0-9_-]+[^"]*)"/i;
 /** The handle sits in the alias div, after the flag icon, in its own div. */
 const ALIAS = /team-roster-item-name-alias[^>]*>([\s\S]*?)<\/div>/i;
 const REAL = /team-roster-item-name-real[^>]*>([\s\S]*?)<\/div>/i;
+/** Staff entries print their title under the name. */
+const ROLE = /team-roster-item-name-role[^>]*>([\s\S]*?)<\/div>/i;
+/** The portrait, when the entry has one. */
+const PORTRAIT = /<img[^>]+src="([^"]+)"/i;
 /** The country's own flag carries its two-letter code: `class="flag mod-ph"`. */
 const FLAG = /class="flag mod-([a-zA-Z]{2})"/i;
 
@@ -92,6 +75,13 @@ function first(html: string, pattern: RegExp): string | undefined {
   return clean(match[1] ?? "") || undefined;
 }
 
+/** VLR serves some assets protocol-relative; a browser reads that as https. */
+function assetUrl(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  if (value.startsWith("//")) return `https:${value}`;
+  return /^https?:\/\//i.test(value) ? value : undefined;
+}
+
 /**
  * Read one `div.team-roster-item`.
  *
@@ -109,7 +99,9 @@ function person(block: string): ScrapedPerson | undefined {
   return {
     handle,
     fullName: clean(REAL.exec(block)?.[1] ?? "") || undefined,
+    role: first(block, ROLE),
     country: FLAG.exec(block)?.[1]?.toUpperCase(),
+    photoUrl: assetUrl(PORTRAIT.exec(block)?.[1]),
     vlrUrl: new URL(href, "https://www.vlr.gg").toString(),
   };
 }
@@ -143,36 +135,9 @@ function people(html: string): { players: ScrapedPerson[]; staff: ScrapedPerson[
   return { players: read(html.slice(from)), staff: [] };
 }
 
-async function fetchHtml(url: string): Promise<string | undefined> {
-  await pace(url);
-
-  try {
-    const response = await fetch(url, {
-      headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
-      next: { revalidate: 3_600, tags: ["scraper:teams"] },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-
-    // A "too many requests" answer says how long to wait: honour it instead of
-    // retrying into the same wall.
-    if (response.status === 429) {
-      const after = Number(response.headers.get("retry-after"));
-      if (Number.isFinite(after) && after > 0) {
-        nextCallAt.set(hostOf(url), Date.now() + after * 1_000);
-      }
-      return undefined;
-    }
-
-    if (!response.ok) return undefined;
-    return await response.text();
-  } catch {
-    return undefined;
-  }
-}
-
 async function loadVlrTeam(teamId: number): Promise<ScrapedTeam | undefined> {
   const sourceUrl = `https://www.vlr.gg/team/${teamId}/`;
-  const html = await fetchHtml(sourceUrl);
+  const html = await fetchText(sourceUrl, 3_600);
   if (!html) return undefined;
 
   const name =
@@ -212,8 +177,9 @@ async function loadVlrTeam(teamId: number): Promise<ScrapedTeam | undefined> {
 
   return {
     name,
+    tag: first(html, /team-header-tag[^>]*>([\s\S]*?)<\/div>/i)?.replace(/^#/, ""),
     country: first(html, /class="[^"]*team-header-country[^"]*"[^>]*>([\s\S]*?)<\/div>/i),
-    logoUrl: first(html, /<meta[^>]+property="og:image"[^>]+content="([^"]+)"/i),
+    logoUrl: assetUrl(first(html, /<meta[^>]+property="og:image"[^>]+content="([^"]+)"/i)),
     socials: socials.filter((entry) => entry.href),
     players,
     staff: staff.length > 0 ? staff : curated,
@@ -228,7 +194,7 @@ async function loadVlrTeam(teamId: number): Promise<ScrapedTeam | undefined> {
  * outlives the deploy that fixed it — an empty roster stayed empty for the whole
  * hour. Bump this whenever the patterns change.
  */
-const PARSER_VERSION = 5;
+const PARSER_VERSION = 6;
 
 export interface ScraperHealth {
   ok: boolean;

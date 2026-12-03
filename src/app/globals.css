@@ -77,6 +77,24 @@
         opacity: 0.45;
       }
     }
+
+    /*
+     * A live badge breathes rather than blinks: a slow red halo at the edge
+     * reads as "still running" without pulling the eye off the score beside it.
+     */
+    .live-breathe {
+      animation: live-breathe 2.6s ease-in-out infinite;
+    }
+
+    @keyframes live-breathe {
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-live) 0%, transparent);
+      }
+      50% {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-live) 16%, transparent);
+      }
+    }
   }
 }
 

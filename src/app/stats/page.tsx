@@ -7,7 +7,8 @@ import { FilterBar } from "@/components/filter-bar";
 import { OpenDotaStatsPanel } from "@/components/opendota-stats";
 import { PageHeader } from "@/components/page-header";
 import { RecentTeamForm } from "@/components/recent-team-form";
-import { getLiveBoard, getOpenDotaStats, getTitles } from "@/lib/content";
+import { getLiveBoard, getOpenDotaStats, getTitle, getTitles } from "@/lib/content";
+import { CIRCUITS } from "@/lib/esports/circuits";
 import type { TitleId } from "@/lib/types";
 
 export async function generateMetadata({
@@ -72,6 +73,13 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
     ...teams.map((team) => `dota-2:opendota-${team.id}`),
   ]).size;
 
+  // Each covered game keeps its own circuit frame. A points table is never
+  // computed from match scores, so the panel states where the figure comes from
+  // instead of printing an invented one.
+  const circuits = CIRCUITS.filter(
+    (circuit) => titleId === "all" || circuit.titleId === titleId,
+  );
+
   return (
     <>
       <PageHeader
@@ -110,6 +118,58 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
 
       <div className="wrap py-12 md:py-16">
         {filteredRecords.length > 0 && <RecentTeamForm records={filteredRecords} />}
+
+        {circuits.length > 0 && (
+          <section className="mb-10 border border-bone/15 bg-ink-2 p-5 md:p-7">
+            <header className="mb-5 border-b border-bone/10 pb-4">
+              <h2 className="font-display text-2xl tracking-[-0.03em] text-bone">
+                How each circuit keeps score
+              </h2>
+              <p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-bone/55">
+                Stats stay inside the game they came from. Circuit points and invite
+                states are published by each circuit — they are never derived from
+                match scores here, and two titles&rsquo; tables are never merged.
+              </p>
+            </header>
+
+            <div className="grid gap-6 md:grid-cols-2">
+              {circuits.map((circuit) => (
+                <div key={circuit.titleId} className="min-w-0">
+                  <h3 className="text-[12px] text-bone/85">
+                    {getTitle(circuit.titleId)?.name ?? circuit.titleId} ·{" "}
+                    {circuit.circuit}
+                  </h3>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {circuit.parameters.map((parameter) => (
+                      <span
+                        key={parameter.label}
+                        className="border border-bone/15 px-1.5 py-0.5 text-[10px] text-bone/65"
+                      >
+                        {parameter.label}
+                      </span>
+                    ))}
+                  </div>
+                  {circuit.statuses && (
+                    <dl className="mt-3 space-y-1.5">
+                      {circuit.statuses.map((status) => (
+                        <div key={status.label}>
+                          <dt className="text-[11px] text-bone/85">{status.label}</dt>
+                          <dd className="text-[11px] leading-snug text-bone/60">
+                            {status.meaning}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  <p className="mt-3 text-[10px] leading-relaxed text-bone/55">
+                    {circuit.pointsSource}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {data && <OpenDotaStatsPanel data={data} />}
         {!data && filteredRecords.length === 0 && (
           <div className="border border-bone/15 bg-ink-2 p-8">

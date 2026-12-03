@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { getAuthors } from "@/lib/authors";
 import { getArticles, getTeams, transfersAvailable } from "@/lib/content";
+import { getTeamProfiles } from "@/lib/esports/web-extractors";
 import { scraperHealth, scrapeVlrTeam } from "@/lib/esports/web-scraper";
 import { VALORANT_RESULTS, VALORANT_TEAM } from "@/data/valorant";
 import { SITE_URL } from "@/lib/site";
@@ -39,7 +40,11 @@ export const revalidate = 3_600;
  * `robots.ts` as well.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, authors] = await Promise.all([getArticles(), getAuthors()]);
+  const [articles, authors, extracted] = await Promise.all([
+    getArticles(),
+    getAuthors(),
+    getTeamProfiles(),
+  ]);
   await scrapeVlrTeam(VALORANT_TEAM.vlrTeamId);
   const divisionScraper = scraperHealth(VALORANT_TEAM.vlrTeamId);
   const latestResult = VALORANT_RESULTS[0]?.date;
@@ -69,6 +74,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((team) => team.id !== DIVISION_CATALOGUE_ID)
       .map((team) => ({
         url: `${SITE_URL}/teams/${team.id}`,
+        changeFrequency: "daily" as const,
+        priority: 0.5,
+      })),
+    // Auto-built profiles. The division is already listed below under the path
+    // its canonical names, so its extracted copy is skipped rather than
+    // submitted twice.
+    ...extracted.profiles
+      .filter((profile) => `/teams/${profile.slug}` !== DIVISION_PATH)
+      .map((profile) => ({
+        url: `${SITE_URL}/teams/${profile.slug}`,
+        lastModified: new Date(profile.fetchedAt),
         changeFrequency: "daily" as const,
         priority: 0.5,
       })),

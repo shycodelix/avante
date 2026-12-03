@@ -1,5 +1,6 @@
 import { TeamBadge } from "@/components/team-badge";
 import { titles } from "@/data/catalogue";
+import { circuitFor } from "@/lib/esports/circuits";
 import type { Team, TeamRecord } from "@/lib/types";
 
 export function RecentTeamForm({ records }: { records: TeamRecord[] }) {
@@ -23,9 +24,28 @@ export function RecentTeamForm({ records }: { records: TeamRecord[] }) {
 
       {groups.length > 0 ? (
         <div className="space-y-8">
-          {groups.map(({ title, records: titleRecords }) => (
+          {groups.map(({ title, records: titleRecords }) => {
+            const circuit = circuitFor(title.id);
+
+            return (
             <div key={title.id} className="min-w-0">
               <h3 className="mb-2 text-[12px] text-bone/70">{title.name}</h3>
+              {/* A record is read inside its own circuit: VCT league, Dota
+                  circuit, Valve standings. The parameters are printed so two
+                  titles' numbers are never read as one table. */}
+              {circuit && (
+                <p className="mb-3 flex flex-wrap items-center gap-1.5 text-[10px] text-bone/60">
+                  <span className="text-bone/70">{circuit.circuit}</span>
+                  {circuit.parameters.map((parameter) => (
+                    <span
+                      key={parameter.label}
+                      className="border border-bone/15 px-1.5 py-0.5"
+                    >
+                      {parameter.label}
+                    </span>
+                  ))}
+                </p>
+              )}
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-[12px]">
                   <caption className="sr-only">Recent {title.name} team records</caption>
@@ -72,7 +92,8 @@ export function RecentTeamForm({ records }: { records: TeamRecord[] }) {
                 </table>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <p className="py-4 text-[11px] text-bone/40">
