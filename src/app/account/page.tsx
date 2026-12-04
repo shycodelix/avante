@@ -8,7 +8,8 @@ import { providerName } from "@/lib/account";
 import { authEnabled, providerAvailability } from "@/lib/auth/config";
 import { originFromHeaders } from "@/lib/auth/oauth";
 import { getSessionUser } from "@/lib/auth/session";
-import { getTitle } from "@/lib/content";
+import { teamById } from "@/data/catalogue";
+import { getArticles, getTitle } from "@/lib/content";
 import type { AuthProvider } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,30 @@ const PROVIDERS: { id: AuthProvider; label: string; note: string }[] = [
   { id: "google", label: "Continue with Google", note: "Uses your Google name and email" },
   { id: "apple", label: "Continue with Apple", note: "Apple may use a private relay address" },
 ];
+
+/**
+ * The desk's own words for every failure code the callback route can redirect
+ * with. The URL's error parameter is never printed as received — it is a query
+ * string anyone can craft — so an unknown code gets a generic line, and the
+ * callback's diagnostic message stays in the deployment logs.
+ */
+const SIGNIN_ERRORS: Record<string, string> = {
+  unknown_provider: "That sign-in provider does not exist here.",
+  provider_error: "The provider refused the sign-in. Check the callback URIs below.",
+  missing_code: "The provider did not return an authorisation code. Start the sign-in again.",
+  not_configured: "That provider is not switched on for this deployment yet.",
+  state_missing: "The sign-in session expired. Start the sign-in again.",
+  state_mismatch: "The sign-in could not be verified. Start the sign-in again.",
+  token_exchange_failed: "The authorisation code could not be exchanged. Try again; if it repeats, the provider credentials need checking.",
+  no_token: "The provider returned no token. Try again.",
+  profile_failed: "The profile could not be read from the provider. Try again.",
+  no_email: "The provider returned no email address, so no account can be made.",
+  bad_id_token: "The identity token could not be read. Try again.",
+  bad_issuer: "The identity token came from an unexpected issuer.",
+  expired_token: "The identity token has expired. Start the sign-in again.",
+  bad_key: "The Apple key could not be read. Check APPLE_PRIVATE_KEY in the deployment settings.",
+  oauth_failed: "Sign-in failed. Try again, or email the desk.",
+};
 
 export default async function AccountPage({
   searchParams,
@@ -43,6 +68,11 @@ export default async function AccountPage({
     google: `${origin}/api/auth/callback/google`,
     apple: `${origin}/api/auth/callback/apple`,
   };
+
+  // Saved slugs resolve against the desk's own file plus the CMS, so a saved
+  // story shows its title rather than a URL fragment.
+  const articles = user ? await getArticles() : [];
+  const articleBySlug = new Map(articles.map((article) => [article.slug, article]));
 
   return (
     <>
@@ -66,7 +96,10 @@ export default async function AccountPage({
               <p className="font-display text-[14px] tracking-[-0.02em] text-bone">
                 Sign-in did not complete.
               </p>
-              <p className="mt-1 text-bone/60">{params.reason ?? params.error}</p>
+              <p className="mt-1 text-bone/60">
+                {SIGNIN_ERRORS[params.error] ??
+                  "Something went wrong. Start the sign-in again, or email the desk."}
+              </p>
               {params.error === "provider_error" && (
                 <>
                   <p className="mt-3 text-[11px] leading-relaxed text-bone/50">
@@ -135,7 +168,9 @@ export default async function AccountPage({
                         key={teamId}
                         className="border border-bone/15 px-2.5 py-1 text-[11px] text-bone/60"
                       >
-                        {teamId}
+                        <Link href={`/teams/${teamId}`} className="transition-colors hover:text-bone">
+                          {teamById.get(teamId)?.name ?? teamId}
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -150,16 +185,24 @@ export default async function AccountPage({
                   </p>
                 ) : (
                   <ul className="mt-4 divide-y divide-bone/10 border-y border-bone/10">
-                    {user.bookmarkedArticles.map((slug) => (
-                      <li key={slug}>
-                        <Link
-                          href={`/news/${slug}`}
-                          className="block py-2.5 text-[13px] text-bone/70 transition-colors hover:text-bone"
-                        >
-                          /news/{slug}
-                        </Link>
-                      </li>
-                    ))}
+                    {user.bookmarkedArticles.map((slug) => {
+                      const article = articleBySlug.get(slug);
+                      return (
+                        <li key={slug}>
+                          <Link
+                            href={`/news/${slug}`}
+                            className="block py-2.5 text-[13px] text-bone/70 transition-colors hover:text-bone"
+                          >
+                            {article?.title ?? `/news/${slug}`}
+                            {article && (
+                              <span className="block text-[11px] text-bone/40">
+                                {article.author.name} · {article.category}
+                              </span>
+                            )}
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </section>

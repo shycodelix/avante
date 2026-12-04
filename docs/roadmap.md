@@ -678,3 +678,25 @@ The remaining operator-gated items are unchanged: pubmat re-encoding, real
 manifest screenshots, Search Console verification and submission, a week of
 production sync and Web Vitals evidence, licensed sources for circuit points
 and transfers, and device/screen-reader QA.
+
+
+## Shipped — the re-audit pass
+
+- **The account page no longer prints the URL's error text.** The OAuth
+  callback used to carry the failure message in a `reason` parameter the
+  account page echoed into its alert box — arbitrary, attacker-craftable text
+  on a page that also prints the callback URIs, which is a phishing vector.
+  The callback now logs its diagnostic message to the deployment logs and
+  redirects with the code alone; the page maps every known code to the desk's
+  own words and gives unknown codes a generic line. The code-to-message map is
+  in `src/app/account/page.tsx`.
+- **The account page resolves its lists.** Followed teams show the team's name
+  from the catalogue and link to its page; saved stories resolve against the
+  desk's file plus the CMS, showing title, author and category instead of a
+  URL fragment (a story deleted from its source still falls back to its slug).
+- **One suspected finding retired.** The article page passes `StatusBadge` a
+  `"sources"` status that looked undefined in the badge table; reading the rest
+  of the file showed it is defined. No change.
+- **CI is green on the previous pass** (`7d62d6c`), and `main` is unchanged
+  since — the *Lock lint dependencies* workflow still awaits its one dispatch
+  in the Actions tab.

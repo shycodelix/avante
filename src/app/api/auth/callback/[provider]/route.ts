@@ -16,9 +16,11 @@ function asProvider(value: string): AuthProvider | undefined {
 }
 
 function failure(request: NextRequest, code: string, message: string) {
+  // The message belongs in the deployment's logs, not the redirect: the account
+  // page's alert box must never print text an attacker can carry in the URL.
+  console.warn("oauth-callback-failed", code, message.slice(0, 200));
   const url = new URL("/account", redirectOrigin(request));
   url.searchParams.set("error", code);
-  url.searchParams.set("reason", message.slice(0, 160));
   const response = NextResponse.redirect(url);
   response.cookies.delete(AUTH_COOKIES.oauth);
   return response;
