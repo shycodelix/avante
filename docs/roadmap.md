@@ -291,3 +291,25 @@ Anything that needs a secret, a licensed source or production evidence stays und
 - **Final lint warnings cleared.** The division page's brand mark and the pubmat's
   unknown-size fallback both go through `next/image`, so no `no-img-element`
   warning is left.
+
+
+## Shipped — one day, warmth and the strip's contract
+
+- **A day is its own calendar view.** `/events?day=YYYY-MM-DD` (validated in
+  `src/lib/event-window.ts`, `Date` roll-over refused) wins over a preset, is in
+  the canonical URL, states that the rest of the calendar is hidden, and has its
+  own empty state.
+- **The ticker payload is a contract, not route code.** `tickerPayload` in
+  `src/lib/board-payload.ts` caps upcoming rows at eight and passes live rows
+  through, so the shape a poller depends on is asserted in `npm test`.
+- **Warmth is reportable.** `/api/health` returns `warmerAt`, the last read this
+  instance completed, computed from the cache entries; the scheduled sync prints
+  it beside the board's `degraded` state and the sync's own `ok`.
+- **No false alarms for instance variance.** A `degraded` health report with a
+  healthy sync warns instead of failing: the two requests can land on different
+  instances, so a mismatch is not proof of a fault. The hard gates stay the ones
+  that depend on configuration alone (`detail: "public"`, no `setup`).
+- **One tag shape.** `boardEtag` always carries a placeholder per filter, so an
+  unfiltered read has one tag (`"matches-<read>-all"`) instead of a shorter one.
+- **The palette announces the group.** Keyboard moves that cross a group boundary
+  are announced, not only the option's own label.

@@ -12,7 +12,11 @@ export function boardEtag(
   generatedAt: string,
   ...filters: (string | undefined)[]
 ): string {
-  const parts = [kind, generatedAt, ...filters.map((filter) => filter ?? "all")];
+  // A route passes its filters in a fixed order, and an absent one keeps its
+  // place as `all`, so "no filter" is one tag rather than a shorter one and a
+  // tag can never be mistaken for a different set of filters.
+  const values = filters.length > 0 ? filters.map((filter) => filter ?? "all") : ["all"];
+  const parts = [kind, generatedAt, ...values];
   return `"${parts.join("-")}"`;
 }
 

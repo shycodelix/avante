@@ -14,7 +14,7 @@ route that is not listed here fails the build.
 | `/account` | Reader account, saved stories, followed teams (noindex) | Dynamic |
 | `/authors` | Author directory | Static · ISR 5m |
 | `/authors/[slug]` | One author and their stories | SSG · ISR 5m |
-| `/events` | Calendar from the culture file, grouped by month; date presets | Dynamic (filters) |
+| `/events` | Calendar from the culture file, grouped by month; date presets and one day | Dynamic (filters) |
 | `/gaming-tech` | Gaming and tech desk; withheld from discovery while empty | Static · ISR 5m |
 | `/leagues` | Provider-published tournament tables by title | Dynamic (filters) |
 | `/matches` | Live board: scores, fixtures, results | Dynamic (live data) |

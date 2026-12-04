@@ -250,7 +250,7 @@ test("revalidate authorisation accepts header, bearer and token, and nothing wit
 });
 
 
-const { cached, cacheSnapshot } = require("../src/lib/esports/cache.ts");
+const { cached, cacheSnapshot, cacheWarmerAt } = require("../src/lib/esports/cache.ts");
 
 test("cache snapshot reports the TTL, stale window and source", async () => {
   const key = "unit:snapshot";
@@ -300,7 +300,7 @@ test("a poller that already holds the tag gets a 304, not a payload", () => {
   assert.equal(hasEtag(headers(`"x${etag}y"`), etag), false);
 });
 
-const { EVENT_WINDOWS, inEventWindow } = require("../src/lib/event-window.ts");
+const { EVENT_WINDOWS, allowedDay, inEventWindow, spansDay } = require("../src/lib/event-window.ts");
 
 test("calendar presets measure from the desk clock and skip finished dates", () => {
   const reference = "2026-11-22T12:00:00.000Z";
@@ -322,6 +322,16 @@ test("calendar presets measure from the desk clock and skip finished dates", () 
   assert.equal(
     inEventWindow("2026-11-21T22:00:00.000Z", "2026-11-21T15:00:00.000Z", "30d"),
     true,
+  );
+
+  // A day view shows an event on every day it covers, in the desk's zone.
+  assert.equal(
+    spansDay("2026-11-21T10:00:00.000Z", "2026-11-23T10:00:00.000Z", "2026-11-22"),
+    true,
+  );
+  assert.equal(
+    spansDay("2026-11-21T10:00:00.000Z", "2026-11-23T10:00:00.000Z", "2026-11-24"),
+    false,
   );
 
   // An unparseable date is shown rather than silently dropped.
@@ -356,4 +366,68 @@ test("the transfers desk stays off until a verified feed is configured", () => {
     if (previous === undefined) delete process.env.TRANSFERS_FEED_URL;
     else process.env.TRANSFERS_FEED_URL = previous;
   }
+});
+
+
+const { allowedValue, canonicalPath } = require("../src/lib/site.ts");
+
+test("a filtered calendar canonicalises to itself and refuses unknown values", () => {
+  assert.equal(canonicalPath("/events", { when: undefined, day: undefined }), "/events");
+  assert.equal(canonicalPath("/events", { when: "30d" }), "/events?when=30d");
+  assert.equal(canonicalPath("/events", { day: "2026-11-22" }), "/events?day=2026-11-22");
+  // Keys are sorted, so two filter sets never produce two canonicals.
+  assert.equal(
+    canonicalPath("/events", { when: "month", format: "lan" }),
+    "/events?format=lan&when=month",
+  );
+  // `all` is the unfiltered view, not a filter of its own.
+  assert.equal(canonicalPath("/events", { when: "all" }), "/events");
+
+  // A value the page does not know never reaches the canonical.
+  assert.equal(allowedValue("bogus", EVENT_WINDOWS), undefined);
+  assert.equal(allowedValue("month", EVENT_WINDOWS), "month");
+
+  // A day from a URL is validated: `Date` rolls 31 February into March, so the
+  // value has to round-trip before it can filter the calendar.
+  assert.equal(allowedDay("2026-11-22"), "2026-11-22");
+  assert.equal(allowedDay("2026-02-31"), undefined);
+  assert.equal(allowedDay("22-11-2026"), undefined);
+  assert.equal(allowedDay(""), undefined);
+  assert.equal(allowedDay(undefined), undefined);
+});
+
+const { TICKER_UPCOMING_LIMIT, tickerPayload } = require("../src/lib/board-payload.ts");
+
+test("the ticker payload caps upcoming rows and keeps the board read time", () => {
+  const board = {
+    generatedAt: "2026-11-22T12:00:00.000Z",
+    degraded: false,
+    live: [{ id: "live-1" }],
+    upcoming: Array.from({ length: 12 }, (_, index) => ({ id: `up-${index}` })),
+    results: [],
+    tournaments: [],
+    teamRecords: [],
+    health: [],
+  };
+
+  const payload = tickerPayload(board);
+  assert.equal(TICKER_UPCOMING_LIMIT, 8);
+  assert.equal(payload.generatedAt, board.generatedAt);
+  assert.equal(payload.upcoming.length, 8);
+  assert.equal(payload.upcoming[0].id, "up-0");
+  // Live rows are capped by the board itself, so they pass through untouched.
+  assert.deepEqual(payload.live, board.live);
+});
+
+test("the cache reports when this instance last read, for the warm step", async () => {
+  await cached("unit:warmer", 60_000, async () => ({ ok: true }), 1_000);
+
+  const warmerAt = cacheWarmerAt();
+  assert.equal(typeof warmerAt, "string");
+  const age = Date.now() - Date.parse(warmerAt);
+  assert.ok(age >= 0 && age < 60_000, `the last read was ${age}ms ago`);
+  assert.ok(
+    cacheSnapshot().some((entry) => entry.key === "unit:warmer" && entry.fresh),
+    "the key it read is in the snapshot",
+  );
 });

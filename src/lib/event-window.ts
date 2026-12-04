@@ -45,3 +45,31 @@ export function inEventWindow(
     86_400_000;
   return days <= 30;
 }
+
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * One calendar day from a URL, `YYYY-MM-DD`, or nothing.
+ *
+ * A day comes from a link a reader can type, so it is validated here: a
+ * hand-typed date falls back to the whole calendar rather than an empty day
+ * view that looks like a genuine one. `Date` rolls 31 February over into
+ * March, so the value has to round-trip as well.
+ */
+export function allowedDay(value: string | undefined): string | undefined {
+  if (!value || !DAY_PATTERN.test(value)) return undefined;
+
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+
+  return parsed.toISOString().slice(0, 10) === value ? value : undefined;
+}
+
+/** Whether an event's own dates cover that day, in the desk's timezone. */
+export function spansDay(startIso: string, endIso: string, day: string): boolean {
+  const start = manilaDay(startIso);
+  const end = manilaDay(endIso);
+  // An unparseable date is shown rather than silently dropped.
+  if (!start || !end) return true;
+  return start <= day && day <= end;
+}

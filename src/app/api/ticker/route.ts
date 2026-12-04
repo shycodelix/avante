@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { getLiveBoard } from "@/lib/content";
+import { tickerPayload } from "@/lib/board-payload";
 import { boardEtag, hasEtag } from "@/lib/etag";
 
 /**
@@ -29,13 +30,5 @@ export async function GET(request: Request) {
     return new Response(null, { status: 304, headers });
   }
 
-  return NextResponse.json(
-    {
-      generatedAt: board.generatedAt,
-      degraded: board.degraded,
-      live: board.live,
-      upcoming: board.upcoming.slice(0, 8),
-    },
-    { headers },
-  );
+  return NextResponse.json(tickerPayload(board), { headers });
 }

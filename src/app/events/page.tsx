@@ -3,7 +3,8 @@ import Link from "next/link";
 
 import { allowedValue, canonicalPath, openGraphBase, twitterBase } from "@/lib/site";
 import { breadcrumbJsonLd, eventsJsonLd } from "@/lib/structured-data";
-import { EVENT_WINDOWS, inEventWindow } from "@/lib/event-window";
+import { EVENT_WINDOWS, allowedDay, inEventWindow, spansDay } from "@/lib/event-window";
+import { formatWeekday } from "@/lib/format";
 
 import { EventList } from "@/components/event-list";
 import { FilterBar } from "@/components/filter-bar";
@@ -13,10 +14,11 @@ import { SEED_NOW, getEvents, getTitles } from "@/lib/content";
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ format?: string; title?: string; when?: string }>;
+  searchParams: Promise<{ day?: string; format?: string; title?: string; when?: string }>;
 }): Promise<Metadata> {
   const params = await searchParams;
   const canonical = canonicalPath("/events", {
+    day: allowedDay(params.day),
     format: allowedValue(params.format, ["lan", "online", "hybrid"] as const),
     title: allowedValue(params.title, getTitles().map((title) => title.id)),
     when: allowedValue(params.when, EVENT_WINDOWS),
@@ -39,7 +41,7 @@ export async function generateMetadata({
 export const revalidate = 600;
 
 interface EventsPageProps {
-  searchParams: Promise<{ format?: string; title?: string; when?: string }>;
+  searchParams: Promise<{ day?: string; format?: string; title?: string; when?: string }>;
 }
 
 export default async function EventsPage({ searchParams }: EventsPageProps) {
@@ -51,13 +53,18 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
   // A preset is measured from the desk's own reference instant, so the same link
   // shows the same window on every device until the calendar is fed live events.
   const when = allowedValue(params.when, EVENT_WINDOWS) ?? "all";
+  // One day is its own view: it wins over a preset, so a shared link to a date
+  // opens on that date rather than on a window that happens to contain it.
+  const day = allowedDay(params.day);
 
   const [calendar, titles] = await Promise.all([
     getEvents({ format, titleId }),
     Promise.resolve(getTitles()),
   ]);
   const events = calendar.filter((event) =>
-    inEventWindow(event.endDate, SEED_NOW.toISOString(), when),
+    day
+      ? spansDay(event.startDate, event.endDate, day)
+      : inEventWindow(event.endDate, SEED_NOW.toISOString(), when),
   );
 
   return (
@@ -135,6 +142,25 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
       />
 
       <div className="wrap py-12 md:py-16">
+        {day && (
+          // A day is not one of the filter groups, so it states itself here:
+          // the reader followed a link to one date and should be told that the
+          // rest of the calendar is hidden, with the way back.
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border border-bone/15 bg-ink-2 px-4 py-3 text-[11px] text-bone/60">
+            <span aria-live="polite">
+              Only{" "}
+              <span className="text-bone">{formatWeekday(day)}</span>. The rest of
+              the calendar is hidden.
+            </span>
+            <Link
+              href={`/events${params.when ? `?when=${params.when}` : ""}`}
+              className="border-b border-bone/25 pb-0.5 text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+            >
+              Whole calendar
+            </Link>
+          </div>
+        )}
+
         {/* The calendar has its own empty state; a filtered view gets one that
             names the window rather than repeating the generic notice. */}
         {events.length > 0 && <EventList events={events} />}
@@ -142,12 +168,18 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
         {events.length === 0 && (
           <div className="border border-bone/15 bg-ink-2 p-8">
             <h2 className="display-lg">
-              {when === "all" ? "No date in this view." : "Nothing in this window."}
+              {day
+                ? "Nothing on this day."
+                : when === "all"
+                  ? "No date in this view."
+                  : "Nothing in this window."}
             </h2>
             <p className="mt-3 max-w-md text-sm text-bone/55">
-              {when === "all"
-                ? "No date matches this format and title yet. The whole calendar is still there."
-                : "No Avante date falls inside this window. The whole calendar is one click away."}
+              {day
+                ? "No Avante date covers it. The rest of the calendar is one click away."
+                : when === "all"
+                  ? "No date matches this format and title yet. The whole calendar is still there."
+                  : "No Avante date falls inside this window. The whole calendar is one click away."}
             </p>
             <Link
               href="/events"

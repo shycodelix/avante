@@ -233,6 +233,23 @@ export function cacheShared(): boolean {
 }
 
 /**
+ * When this instance last completed a read, or null when it has not read yet.
+ *
+ * An entry's own read time is its `freshUntil` minus its TTL, so the newest of
+ * those is the last successful upstream read an operator can point at. It is
+ * observability, not proof across instances: another instance answers the next
+ * request and reports its own reads.
+ */
+export function cacheWarmerAt(): string | null {
+  let newest = 0;
+  for (const entry of store.values()) {
+    const readAt = entry.freshUntil - entry.ttlMs;
+    if (readAt > newest) newest = readAt;
+  }
+  return newest > 0 ? new Date(newest).toISOString() : null;
+}
+
+/**
  * Refresh now, skipping the shared read so the provider really is called.
  *
  * Used by the authenticated sync endpoint, which exists to force a read; the

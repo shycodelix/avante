@@ -137,6 +137,18 @@ jobs:
           fi
           echo "- /api/health reports the public detail only." >> "$GITHUB_STEP_SUMMARY"
 
+          # Observability, not a gate: the sync and this read can land on
+          # different instances, so a disagreement is reported rather than
+          # treated as a fault.
+          degraded=$(jq -r '.degraded // "unknown"' health.json 2>/dev/null || echo unknown)
+          warmer=$(jq -r '.warmerAt // "none"' health.json 2>/dev/null || echo none)
+          sync_ok=$(jq -r '.ok // "unknown"' response.json 2>/dev/null || echo unknown)
+          echo "- Board: degraded=$degraded, sync ok=$sync_ok" >> "$GITHUB_STEP_SUMMARY"
+          echo "- This instance last read: $warmer" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$sync_ok" = "true" ] && [ "$degraded" = "true" ]; then
+            echo "::warning::The sync found no issue but /api/health reports a degraded board; the requests may have landed on different instances."
+          fi
+
       - name: Notify Discord on sync failure
         if: failure()
         env:

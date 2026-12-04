@@ -57,6 +57,9 @@ export function CommandPaletteDialog({
   const input = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const sections = groupResults(results);
+  // Moving the highlight into another group is not carried by the option's name
+  // alone, so the group is announced when the highlight changes group.
+  const activeGroup = results[active]?.group;
 
   useFocusTrap(open, panel);
 
@@ -142,6 +145,13 @@ export function CommandPaletteDialog({
                 : results.length === 0
                   ? "No results"
                   : `${results.length} results${query.trim() ? ` for ${query.trim()}` : ""}`}
+            </p>
+
+            {/* Keyboard moves land on an option, not on the group heading above
+                it: the group is announced only when the highlight crosses into
+                another one. */}
+            <p aria-live="polite" className="sr-only">
+              {open && activeGroup ? activeGroup : ""}
             </p>
 
             <div
