@@ -9,6 +9,12 @@ interface SectionHeadingProps {
   description?: string;
   action?: { href: string; label: string };
   tone?: "dark" | "light";
+  /**
+   * Only the page's own opening section renders as `h1` — a page needs exactly
+   * one, and `PageHeader` owns it on every route that has one. Everything else
+   * stays an `h2`.
+   */
+  as?: "h1" | "h2";
   className?: string;
 }
 
@@ -18,9 +24,11 @@ export function SectionHeading({
   description,
   action,
   tone = "dark",
+  as = "h2",
   className,
 }: SectionHeadingProps) {
   const light = tone === "light";
+  const Heading = as;
 
   return (
     <Reveal
@@ -40,7 +48,7 @@ export function SectionHeading({
           <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
           {eyebrow}
         </div>
-        <h2 className="display-lg mt-3">{title}</h2>
+        <Heading className="display-lg mt-3">{title}</Heading>
         {description && (
           <p
             className={cn(

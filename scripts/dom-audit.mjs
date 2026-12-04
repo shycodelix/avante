@@ -77,19 +77,20 @@ async function sampleDynamicRoutes(routes) {
   if (dynamic.length > 0) {
     const response = await fetch(`${BASE}/sitemap.xml`);
     const xml = response.ok ? await response.text() : "";
-    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    // Sitemap locations are absolute against the deployment's own host, so the
+    // audit keeps only the path and serves it from the local server.
+    const paths = locs.flatMap((loc) => {
+      try {
+        return [new URL(loc).pathname];
+      } catch {
+        return [];
+      }
+    });
 
     for (const route of dynamic) {
       const prefix = route.replace(/\[[^\]]+\]/g, "");
-      const hit = locs.find((loc) => {
-        try {
-          const pathname = new URL(loc).pathname;
-          return pathname.startsWith(prefix) && pathname !== prefix;
-        } catch {
-          return false;
-        }
-      });
-      if (hit) samples.push(hit);
+      const hit = paths.find((pathname) => pathname.startsWith(prefix) && pathname !== prefix);
+      if (hit) samples.push(`${BASE}${hit}`);
       else console.log(`note ${route}: no live sample in sitemap.xml, skipped`);
     }
   }
@@ -114,6 +115,12 @@ async function audit(url) {
       problems.push(`unlabelled <nav> ${tag.slice(0, 80)}`);
     }
   }
+
+  // Exactly one main landmark, and a language on the document element.
+  const mains = html.match(/<main[\s>]/g)?.length ?? 0;
+  if (mains !== 1) problems.push(`${mains} <main> elements`);
+  const htmlTag = /<html\b[^>]*>/.exec(html)?.[0];
+  if (!htmlTag || !/\blang=/.test(htmlTag)) problems.push("missing lang on <html>");
 
   return { url, ok: problems.length === 0, problems };
 }

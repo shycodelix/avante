@@ -78,6 +78,7 @@ export default async function HomePage() {
       {/* ── Newsroom ─────────────────────────────────────────────────────── */}
       <section className="wrap py-20 md:py-28">
         <SectionHeading
+          as="h1"
           eyebrow="The wire"
           title="Dispatches from the desk"
           description="Reported, confirmed, or clearly labelled as a rumour. The newsroom runs from Cebu, covering the Philippine scene and every title we follow."

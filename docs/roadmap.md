@@ -349,3 +349,101 @@ under *Waiting on an operator* above.
 - **Two environment-blocked items remain**: pubmat re-encoding (needs an image
   toolchain here) and the lint dependency lock (needs npm to regenerate
   `package-lock.json`).
+
+
+## Shipped — the first audit verdict
+
+- **The audit earned its keep on its first run.** It failed `/` for shipping
+  zero `<h1>` elements: every hub gets its heading from `PageHeader`, but the
+  homepage's sections all used `SectionHeading`, whose heading is an `h2`.
+  `SectionHeading` now takes `as` (`h1`/`h2`, default `h2`), and the homepage's
+  newsroom section renders the page's one `h1`. Every other route already
+  passed, as did the labelled-nav check.
+- **The audit's dynamic samples stay local.** The sitemap's `<loc>` entries are
+  absolute against the deployment host, so the first run sampled production
+  URLs; the audit now keeps only the path and serves it from its own server.
+- **The audit asserts the document too**: exactly one `<main>` landmark and a
+  `lang` on `<html>` per route, beside the `h1` and nav checks.
+
+## Open — next batch (ready for `go next`)
+
+Code-addressable, verified against the current sources. What needs an operator
+or a toolchain stays out of this list.
+
+### Performance
+
+1. `src/components/route-skeleton.tsx` + `src/app/leagues/loading.tsx` — a
+   standings-table skeleton variant (grouped tables with rank/team/played/
+   points columns and a per-table heading) replacing the generic fallback.
+2. `src/components/route-skeleton.tsx` + `src/app/tournaments/loading.tsx` — a
+   circuit-card variant matching `TournamentCard`'s header row, definition list
+   and bracket placeholder, so the grid does not reflow when providers answer.
+3. `src/components/route-skeleton.tsx` + `src/app/events/loading.tsx` — a
+   calendar variant matching `EventList`: month label, date column rows and a
+   status-badge slot.
+4. `src/app/api/search/route.ts` — the palette index sets no cache policy: give
+   it an entity tag and `public, s-maxage=120, stale-while-revalidate=300`, and
+   answer `304` like the board routes, so a poller or repeat open costs nothing.
+5. `src/components/command-palette.tsx` — prefetch `/api/search` when the
+   trigger is first focused (idle callback), so opening the palette does not
+   wait on the index read it currently starts only on open.
+
+### UX & Motion
+
+6. `src/components/event-list.tsx` — give each month `<section>` an
+   `aria-labelledby` pointing at its month `h2` (id per month key), so the
+   region is announced by the month it shows.
+7. `src/components/site-footer.tsx` — wrap the link groups in
+   `<nav aria-label="…">` elements so the footer exposes landmarks with the
+   same labelling the header already has.
+8. `src/components/filter-bar.tsx` — label the chips list
+   (`aria-label="Active filters"`) so a screen reader names the region before
+   reading the chips.
+9. `src/components/match-card.tsx` — give the live pulse a visually hidden
+   "Live" label beside its `aria-hidden` marker, so the state is text, not
+   colour and motion alone.
+10. `src/components/data-freshness.tsx` — include the board's `degraded` state
+    in the stamp's accessible text, so a stale snapshot is announced, not only
+    shown.
+
+### Data & Automation
+
+11. `tests/web-extractors.test.mjs` — extend the route contract tests with an
+    entity-tag round trip: second call carrying the first response's
+    `If-None-Match` answers `304` with no body for `/api/matches` and
+    `/api/ticker`.
+12. `tests/web-extractors.test.mjs` + `tests/fixtures/` — a malformed
+    WordPress fixture asserting the sanitization contract: `stripHtml` removes
+    script and style bodies, `decodeEntities` round-trips, and
+    `mapWordPressPost` returns `null` for a partial post instead of rendering
+    half a story.
+13. `.github/workflows/sync.yml` — print the health response's `cacheShared`
+    beside `warmerAt` in the step summary, so instance-sharing is visible in
+    the scheduled run's record.
+14. `scripts/dom-audit.mjs` — assert the `<html lang>` value starts with `en`
+    (the desk publishes `en-PH`), not merely that the attribute exists.
+
+### SEO & Accessibility
+
+15. `src/app/manifest.ts` — shortcuts cover only News, Matches and Events: add
+    `/leagues`, `/stats`, `/tournaments` and `/teams` so a home-screen jump
+    reaches every competition desk.
+16. `src/lib/structured-data.ts` + `src/app/events/page.tsx` — each
+    `SportsEvent` item's `url` is the calendar root today; make it the event's
+    own deep link (`/events?day=<start>` via `eventDayHref`) so the markup
+    links the same view the page's rows do.
+17. `src/app/transfers/opengraph-image.tsx` — a generated card like the other
+    desks have, so a shared transfers link stops falling back to the root
+    image (the desk stays off until a feed exists; the card still renders).
+18. `src/components/title-filter-bar.tsx` — confirm it offers the same
+    removable-chip and clear-affordance behaviour `filter-bar.tsx` shipped, and
+    port whatever it lacks, so no hub keeps a weaker filter bar.
+
+### Developer Experience
+
+19. `docs/content-pipeline.md` — document the JSON route contracts the tests
+    now assert (payload keys, `304` behaviour, the sync's 401/503), so an
+    operator knows the poller surface without reading the tests.
+20. `README.md` — name `npm run audit:dom`'s local invocation (`npm run build`
+    first) beside the existing check table's entry, with what a failure means
+    for a writer editing a page.
