@@ -1,0 +1,58 @@
+name: Revalidate
+
+# Refresh chosen pages and cache tags on a deployment without a new release.
+# Needs the repository secret REVALIDATE_SECRET, matching the deployment's own;
+# without it the job says so and does nothing rather than firing a 503.
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: "Comma-separated same-site paths (/news,/leagues)"
+        required: false
+        default: "/,/news"
+      tags:
+        description: "Comma-separated cache tags (wordpress:posts)"
+        required: false
+        default: "wordpress:posts"
+
+permissions:
+  contents: read
+
+jobs:
+  revalidate:
+    name: POST /api/revalidate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revalidate
+        env:
+          SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          SITE: ${{ vars.SITE_URL || 'https://avanteesports.vercel.app' }}
+          PATHS: ${{ inputs.paths }}
+          TAGS: ${{ inputs.tags }}
+        run: |
+          if [ -z "$SECRET" ]; then
+            echo "::warning::REVALIDATE_SECRET is not set; nothing was revalidated."
+            exit 0
+          fi
+
+          body=$(jq -n \
+            --arg paths "$PATHS" \
+            --arg tags "$TAGS" \
+            '{
+              paths: ($paths | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0))),
+              tags: ($tags | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)))
+            }')
+          echo "Requesting $SITE/api/revalidate with $body"
+
+          code=$(curl --silent --show-error --output response.json \
+            --write-out '%{http_code}' --max-time 30 \
+            --header "Content-Type: application/json" \
+            --header "X-Revalidate-Secret: $SECRET" \
+            --data "$body" "$SITE/api/revalidate")
+
+          cat response.json
+          echo
+          if [ "$code" -ge 300 ]; then
+            echo "::error::Revalidation answered HTTP $code"
+            exit 1
+          fi

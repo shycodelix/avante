@@ -177,19 +177,19 @@ not marked complete without that evidence or input.
 
 ## Next-step backlog — one pass with `go next`
 
-_Status after the `go next` pass:_ shipped from this list — Tab traps in the
-palette, the account drawer and the mobile menu (with focus moved in on open),
-keyboard paging and scroll-into-view in the palette, a closable loading state
-while the palette chunk downloads, relative freshness stamps, the newsroom RSS
-feed with self link and channel image, `WebSite` + `SearchAction` JSON-LD,
-`lastModified` for the calendar in the sitemap, image-cache TTL, deferred
-GSAP/ScrollTrigger in the reveal and parallax components, a public/operator split
-for `/api/health`, and a committed route index that CI checks with
-`routes-inventory.mjs --check`. Still open, with what is actually blocking it:
-image re-encoding and the landmark/`h1` DOM test need a machine that can run the
-build and a browser; the revalidation drill needs a deployed secret; provider
-contract fixtures need route invocation; the lint lock needs npm; the JS budget
-needs one CI measurement.
+_Status after this pass:_ the JS budget has a real baseline (24 chunks, 309.5 kB
+gzip, largest 71.3 kB) and now enforces 341/79 kB in CI; the ticker stops polling
+in a hidden tab and refreshes on return; the palette's empty state links to the
+newsroom search and the team directory; the account drawer announces the state
+change; `/api/matches` answers conditional requests from the board's timestamp;
+`/api/health` redacts URLs out of cache keys; the manifest carries shortcuts; the
+error boundary points at `/status`; `sync.yml` warms `/`, `/matches` and
+`/feed.xml` after a sync; `.github/workflows/revalidate.yml` gives the operator a
+one-click revalidation; and the eight lint warnings that CI tolerated are down to
+the ones that need a design decision. Still open, with what is actually blocking
+it: image re-encoding and the landmark/`h1` DOM test need a machine that can run
+the build and a browser; the lint lock needs npm; provider contract fixtures need
+route invocation; and the remaining operator settings need credentials.
 
 Every item below is scoped to be implementable without new operator credentials.
 Anything that needs a secret, a licensed source or production evidence stays under

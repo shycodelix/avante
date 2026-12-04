@@ -72,7 +72,12 @@ export async function GET(request: NextRequest) {
       },
       detail: operator ? "operator" : "public",
       ...(setup ? { setup } : {}),
-      cache: cacheSnapshot(),
+      cache: cacheSnapshot().map((entry) => ({
+        ...entry,
+        // A cache key can carry a provider URL; the URL itself is not the
+        // public's business, and a fixed width keeps the shape readable.
+        key: entry.key.replace(/https?:\/\/\S+/g, "<url>").slice(0, 64),
+      })),
       checkedAt: new Date().toISOString(),
     },
     {

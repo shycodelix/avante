@@ -92,6 +92,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
+      # The sync refreshes the cache; these requests let the ISR pages rebuild
+      # against it instead of waiting out their own windows.
+      - name: Warm the rendered routes
+        if: success()
+        env:
+          SITE: ${{ vars.SITE_URL || 'https://avanteesports.vercel.app' }}
+        run: |
+          for path in / /matches /feed.xml; do
+            code=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --max-time 30 "$SITE$path" || true)
+            echo "$path -> $code"
+          done
+
       - name: Notify Discord on sync failure
         if: failure()
         env:

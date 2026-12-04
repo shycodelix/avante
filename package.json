@@ -11,7 +11,7 @@
     "test": "node --test tests/web-extractors.test.mjs",
     "typecheck": "tsc --noEmit",
     "inventory": "node scripts/routes-inventory.mjs",
-    "verify": "npm test && node scripts/check-theme-contrast.mjs && node scripts/routes-inventory.mjs && npm run typecheck && npm run build"
+    "verify": "npm test && node scripts/check-theme-contrast.mjs && node scripts/routes-inventory.mjs --check && npm run typecheck && npm run build"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",

@@ -22,6 +22,17 @@ export async function GET(request: Request) {
       (!title || match.titleId === title) && (!status || match.status === status),
   );
 
+  // Same board, same tag: a poller revalidates instead of re-downloading rows.
+  const etag = `"matches-${board.generatedAt}-${title ?? "all"}-${status ?? "all"}"`;
+  const headers = {
+    ETag: etag,
+    "Cache-Control": "public, s-maxage=60, stale-while-revalidate=240",
+  };
+
+  if (request.headers.get("if-none-match") === etag) {
+    return new Response(null, { status: 304, headers });
+  }
+
   return NextResponse.json(
     {
       generatedAt: board.generatedAt,
@@ -29,10 +40,6 @@ export async function GET(request: Request) {
       count: matches.length,
       matches,
     },
-    {
-      headers: {
-        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=240",
-      },
-    },
+    { headers },
   );
 }

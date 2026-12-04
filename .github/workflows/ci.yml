@@ -49,7 +49,6 @@ jobs:
       - name: Route inventory
         run: node scripts/routes-inventory.mjs --check
 
-      # Reports the gzipped client bundle from the build above. `--report` until
-      # a baseline is recorded; see docs/js-budgets.md for the switch.
+      # Ceilings are the measured build plus ~10%: see docs/js-budgets.md.
       - name: Client JS budget
-        run: node scripts/js-budgets.mjs --report
+        run: node scripts/js-budgets.mjs

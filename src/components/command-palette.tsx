@@ -129,6 +129,14 @@ export function CommandPalette() {
     setOpen(true);
   }, []);
 
+  const go = useCallback(
+    (item: SearchItem) => {
+      close();
+      router.push(item.href);
+    },
+    [close, router],
+  );
+
   const handleDialogReady = useCallback(() => setDialogReady(true), []);
 
   useEffect(() => {
@@ -221,12 +229,7 @@ export function CommandPalette() {
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, results, active, router, close, show]);
-
-  function go(item: SearchItem) {
-    close();
-    router.push(item.href);
-  }
+  }, [open, results, active, router, close, show, go]);
 
   return (
     <>

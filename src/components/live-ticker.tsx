@@ -122,6 +122,8 @@ export function LiveTicker({ board }: { board: LiveBoard }) {
   useEffect(() => {
     let active = true;
     const refresh = async () => {
+      // A hidden tab polls nothing: the strip only matters while it is seen.
+      if (document.visibilityState === "hidden") return;
       try {
         const response = await fetch("/api/ticker", {
           cache: "no-store",
@@ -149,9 +151,15 @@ export function LiveTicker({ board }: { board: LiveBoard }) {
       }
     };
     const timer = window.setInterval(refresh, 60_000);
+    // Coming back to the tab should not wait out the rest of the interval.
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       active = false;
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 

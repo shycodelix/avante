@@ -9,6 +9,9 @@ import { getLiveBoard } from "@/lib/content";
  * the strip under the header can show. A client that polls this cannot make the
  * site expensive, and the response is served from the shared in-memory cache, so
  * a thousand readers still cost one upstream request per window.
+ *
+ * It stays a prerendered route with `revalidate`: reading the request would make
+ * it dynamic for the sake of an entity tag the poller does not send yet.
  */
 export const revalidate = 60;
 

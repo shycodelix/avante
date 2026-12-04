@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 
 /**
  * The boundary a failed render falls into — a provider throwing inside a server
@@ -43,13 +44,21 @@ export default function RouteError({
         ) : null}
         .
       </p>
-      <button
-        type="button"
-        onClick={reset}
-        className="mt-8 border border-bone/20 px-4 py-2 text-[12px] text-bone transition-colors hover:border-cobalt"
-      >
-        Try again
-      </button>
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={reset}
+          className="border border-bone/20 px-4 py-2 text-[12px] text-bone transition-colors hover:border-cobalt"
+        >
+          Try again
+        </button>
+        <Link
+          href="/status"
+          className="text-[12px] text-bone/55 underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+        >
+          Check the feeds on /status
+        </Link>
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { cn } from "@/lib/cn";
@@ -162,9 +163,27 @@ export function CommandPaletteDialog({
               ) : loading ? (
                 <p className="px-4 py-6 text-[12px] text-bone/45">Reading the index…</p>
               ) : results.length === 0 ? (
-                <p className="px-4 py-6 text-[12px] text-bone/45">
-                  Nothing matches “{query.trim()}”.
-                </p>
+                <div className="px-4 py-6">
+                  <p className="text-[12px] text-bone/60">
+                    Nothing matches “{query.trim()}”.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Link
+                      href={`/news?q=${encodeURIComponent(query.trim())}`}
+                      onClick={onClose}
+                      className="border border-bone/20 px-2.5 py-1 text-[11px] text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+                    >
+                      Search the newsroom
+                    </Link>
+                    <Link
+                      href="/teams"
+                      onClick={onClose}
+                      className="border border-bone/20 px-2.5 py-1 text-[11px] text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+                    >
+                      Browse teams
+                    </Link>
+                  </div>
+                </div>
               ) : (
                 sections.map((section) => {
                   const headingId = `command-group-${section.group.toLowerCase().replace(/\s+/g, "-")}`;

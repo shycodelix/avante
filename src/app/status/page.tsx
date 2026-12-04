@@ -344,6 +344,11 @@ export default async function StatusPage() {
             </Link>
           </span>
           <span>
+            The deployment detail in <code className="text-bone/50">/api/health</code> is
+            returned only with the revalidation secret; the public body carries provider
+            state and counts.
+          </span>
+          <span>
             Setup notes: <code className="text-bone/50">.env.example</code> and{" "}
             <code className="text-bone/50">README.md</code>
           </span>

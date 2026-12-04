@@ -20,19 +20,16 @@ to police a route:
 | Total client JS, gzipped | 2600 kB |
 | Largest single chunk | 700 kB |
 
-## Why CI reports before it enforces
+## Baseline
 
-CI runs the script with `--report` until one real build has been measured on the
-runner: the totals depend on the lockfile and the Next version, and a ceiling
-picked from a preview build would fail CI for reasons that are not a regression.
-The first green run prints the numbers to record.
+The ceilings are the first measured CI build (24 chunks, 309.5 kB total, largest
+chunk 71.3 kB) plus about 10%: `341 kB` total and `79 kB` for one chunk. CI runs
+the script without `--report`, so a build that grows past either figure fails
+instead of being noticed later.
 
-To turn enforcement on:
-
-1. Read the `Largest chunks` block and the total from the job log.
-2. Set `totalKb` to the measured total plus about 10%, and `largestChunkKb` to
-   the largest chunk plus about 10% in `docs/js-budgets.json`, and commit it.
-3. Remove `--report` from the CI step so a growth beyond the ceiling fails.
+When a dependency is added deliberately, re-measure and raise the number in the
+same commit, with the reason in the message — a budget that is quietly lifted is
+not a budget.
 
 A route-level budget (a figure per page rather than per chunk) needs Next's
 per-route output, which is not a stable file format across versions; until then

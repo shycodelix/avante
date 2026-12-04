@@ -176,6 +176,10 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
 
   return (
     <>
+      {/* Announces the state change when the drawer swaps from form to profile. */}
+      <p aria-live="polite" className="sr-only">
+        {user ? `Signed in as ${user.name}` : "Not signed in"}
+      </p>
       <button
         type="button"
         ref={trigger}

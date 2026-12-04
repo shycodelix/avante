@@ -24,6 +24,11 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#0a0c0d",
     lang: "en",
     categories: ["news", "sports", "entertainment"],
+    shortcuts: [
+      { name: "Newsroom", short_name: "News", url: "/news" },
+      { name: "Matches & live scores", short_name: "Matches", url: "/matches" },
+      { name: "Events calendar", short_name: "Events", url: "/events" },
+    ],
     icons: [
       {
         src: "/brand/avante-mark.svg",

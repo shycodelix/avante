@@ -33,7 +33,7 @@ const [nextVitals, nextTypescript] = await Promise.all([
   loadConfig("eslint-config-next/typescript"),
 ]);
 
-export default [
+const config = [
   ...nextVitals,
   ...nextTypescript,
   {
@@ -41,3 +41,5 @@ export default [
     ignores: ["**/node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts"],
   },
 ];
+
+export default config;
