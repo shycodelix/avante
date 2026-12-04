@@ -25,11 +25,19 @@ interface CacheEntry<T> {
   value: T;
   freshUntil: number;
   staleUntil: number;
+  /** How long the value was fresh for, kept for `/api/health`. */
+  ttlMs: number;
+  /** The extra window it may be served stale for. */
+  staleMs: number;
 }
+
+/** Whether a read was answered from this instance or from the shared store. */
+export type CacheSource = "local" | "shared";
 
 interface LocalEntry<T> extends CacheEntry<T> {
   /** When to consult the shared store again, so reads mostly stay in-process. */
   recheckAt: number;
+  source: CacheSource;
 }
 
 const store = new Map<string, LocalEntry<unknown>>();
@@ -86,6 +94,10 @@ async function readShared<T>(key: string): Promise<CacheEntry<T> | undefined> {
       value: parsed.value as T,
       freshUntil: parsed.freshUntil,
       staleUntil: parsed.staleUntil,
+      // An entry written by an older instance carries neither figure; a zero
+      // window is reported honestly rather than guessed at.
+      ttlMs: typeof parsed.ttlMs === "number" ? parsed.ttlMs : 0,
+      staleMs: typeof parsed.staleMs === "number" ? parsed.staleMs : 0,
     };
   } catch {
     // A malformed document is treated as absent: the next refresh rewrites it.
@@ -93,10 +105,10 @@ async function readShared<T>(key: string): Promise<CacheEntry<T> | undefined> {
   }
 }
 
-function remember<T>(key: string, entry: CacheEntry<T>): void {
+function remember<T>(key: string, entry: CacheEntry<T>, source: CacheSource): void {
   const now = Date.now();
   prune(now);
-  store.set(key, { ...entry, recheckAt: now + RECHECK_MS });
+  store.set(key, { ...entry, recheckAt: now + RECHECK_MS, source });
 }
 
 function writeShared<T>(key: string, entry: CacheEntry<T>): void {
@@ -127,7 +139,7 @@ async function refresh<T>(
         // in which case this request needs no upstream call at all.
         const shared = await readShared<T>(key);
         if (shared && Date.now() < shared.freshUntil) {
-          remember(key, shared);
+          remember(key, shared, "shared");
           return shared.value;
         }
       }
@@ -138,8 +150,10 @@ async function refresh<T>(
         value,
         freshUntil: now + ttlMs,
         staleUntil: now + ttlMs + staleMs,
+        ttlMs,
+        staleMs,
       };
-      remember(key, entry);
+      remember(key, entry, "local");
       writeShared(key, entry);
       return value;
     } finally {
@@ -182,10 +196,10 @@ export async function cached<T>(
     // Stale: ask the shared store once, in case another instance is fresher.
     const shared = await readShared<T>(key);
     if (shared && shared.freshUntil > local.freshUntil) {
-      remember(key, shared);
+      remember(key, shared, "shared");
       return shared.value;
     }
-    remember(key, local);
+    remember(key, local, "local");
     void refresh(key, ttlMs, staleMs, load, true).catch(() => undefined);
     return local.value;
   }
@@ -198,12 +212,18 @@ export function cacheSnapshot(): {
   key: string;
   fresh: boolean;
   expiresInMs: number;
+  ttlMs: number;
+  staleMs: number;
+  source: CacheSource;
 }[] {
   const now = Date.now();
   return Array.from(store.entries()).map(([key, entry]) => ({
     key,
     fresh: now < entry.freshUntil,
     expiresInMs: Math.max(0, entry.staleUntil - now),
+    ttlMs: entry.ttlMs,
+    staleMs: entry.staleMs,
+    source: entry.source,
   }));
 }
 

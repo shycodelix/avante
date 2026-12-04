@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
+import { allowedValue, canonicalPath, openGraphBase, twitterBase } from "@/lib/site";
+import { breadcrumbJsonLd, eventsJsonLd } from "@/lib/structured-data";
 
 import { EventList } from "@/components/event-list";
 import { FilterBar } from "@/components/filter-bar";
@@ -18,13 +19,18 @@ export async function generateMetadata({
     format: allowedValue(params.format, ["lan", "online", "hybrid"] as const),
     title: allowedValue(params.title, getTitles().map((title) => title.id)),
   });
+  const card = {
+    url: "/events/opengraph-image",
+    alt: "Events calendar — Avante Esports",
+  };
 
   return {
     title: "Events",
     description:
       "LANs, online cups, studio nights and build evenings: the Avante events calendar across every title we cover.",
     alternates: { canonical },
-    openGraph: openGraphBase(canonical),
+    openGraph: openGraphBase(canonical, "website", card),
+    twitter: twitterBase(card),
   };
 }
 
@@ -46,6 +52,26 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Events", path: "/events" },
+            ]),
+          ).replace(/</g, "\\u003c"),
+        }}
+      />
+      {events.length > 0 && (
+        <script
+          type="application/ld+json"
+          // `<` is escaped so a name can never close the script early.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(eventsJsonLd(events)).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
       <PageHeader
         label="Events"
         title={

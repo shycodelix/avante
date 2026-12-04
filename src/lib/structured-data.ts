@@ -1,4 +1,4 @@
-import type { Article } from "@/lib/types";
+import type { Article, EventItem } from "@/lib/types";
 import { absoluteUrl, DISCORD_INVITE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
@@ -64,6 +64,56 @@ export function breadcrumbJsonLd(crumbs: Crumb[]) {
       position: index + 1,
       name: crumb.name,
       item: absoluteUrl(crumb.path),
+    })),
+  };
+}
+
+/**
+ * The events calendar as an `ItemList` of `SportsEvent` nodes.
+ *
+ * The dates, venue and city are the same values the calendar prints; the
+ * attendance mode comes from the event's own format, and every listed date is a
+ * scheduled event — "sold out" is availability, not a cancellation.
+ */
+export function eventsJsonLd(events: EventItem[]) {
+  const attendanceMode = (format: EventItem["format"]) => {
+    if (format === "online") return "https://schema.org/OnlineEventAttendanceMode";
+    if (format === "hybrid") return "https://schema.org/MixedEventAttendanceMode";
+    return "https://schema.org/OfflineEventAttendanceMode";
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${SITE_NAME} events calendar`,
+    url: absoluteUrl("/events"),
+    itemListElement: events.map((event, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "SportsEvent",
+        name: event.name,
+        description: event.blurb,
+        startDate: event.startDate,
+        endDate: event.endDate,
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: attendanceMode(event.format),
+        url: absoluteUrl("/events"),
+        location: {
+          "@type": "Place",
+          name: event.venue,
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: event.city,
+            addressCountry: event.country,
+          },
+        },
+        organizer: {
+          "@type": "Organization",
+          name: SITE_NAME,
+          url: SITE_URL,
+        },
+      },
     })),
   };
 }

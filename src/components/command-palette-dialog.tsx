@@ -7,6 +7,24 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import type { SearchItem } from "@/lib/types";
 
+/**
+ * Consecutive results of the same group, keeping their position in the flat list
+ * so the active index still maps to `command-option-{index}`.
+ */
+function groupResults(
+  results: SearchItem[],
+): { group: string; items: { item: SearchItem; index: number }[] }[] {
+  const sections: { group: string; items: { item: SearchItem; index: number }[] }[] = [];
+
+  results.forEach((item, index) => {
+    const last = sections[sections.length - 1];
+    if (last && last.group === item.group) last.items.push({ item, index });
+    else sections.push({ group: item.group, items: [{ item, index }] });
+  });
+
+  return sections;
+}
+
 export function CommandPaletteDialog({
   active,
   failure,
@@ -35,6 +53,7 @@ export function CommandPaletteDialog({
   results: SearchItem[];
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const sections = groupResults(results);
 
   useEffect(() => {
     onReady();
@@ -99,6 +118,16 @@ export function CommandPaletteDialog({
               </button>
             </div>
 
+            {/* One announcement per settled query: the list re-renders without
+                moving focus, so the count is the only thing a screen reader gets. */}
+            <p aria-live="polite" role="status" className="sr-only">
+              {loading
+                ? ""
+                : results.length === 0
+                  ? "No results"
+                  : `${results.length} results${query.trim() ? ` for ${query.trim()}` : ""}`}
+            </p>
+
             <div
               id="command-results"
               role="listbox"
@@ -117,54 +146,55 @@ export function CommandPaletteDialog({
                   </button>
                 </div>
               ) : loading ? (
-                <p className="px-4 py-6 text-[12px] text-bone/45" role="status">
-                  Reading the index…
-                </p>
+                <p className="px-4 py-6 text-[12px] text-bone/45">Reading the index…</p>
               ) : results.length === 0 ? (
                 <p className="px-4 py-6 text-[12px] text-bone/45">
                   Nothing matches “{query.trim()}”.
                 </p>
               ) : (
-                results.map((item, index) => {
-                  const startsGroup = index === 0 || results[index - 1].group !== item.group;
-                  const selected = index === active;
+                sections.map((section) => {
+                  const headingId = `command-group-${section.group.toLowerCase().replace(/\s+/g, "-")}`;
                   return (
-                    <div key={item.id}>
-                      {startsGroup && (
-                        <p
-                          role="presentation"
-                          className="px-4 pb-1 pt-3 text-[10px] uppercase tracking-[0.12em] text-bone/30"
-                        >
-                          {item.group}
-                        </p>
-                      )}
-                      <button
-                        type="button"
-                        id={`command-option-${index}`}
-                        role="option"
-                        aria-selected={selected}
-                        tabIndex={-1}
-                        onMouseEnter={() => onActiveChange(index)}
-                        onClick={() => onSelect(item)}
-                        className={cn(
-                          "flex w-full items-center justify-between gap-4 border-l px-4 py-2 text-left transition-colors",
-                          selected
-                            ? "border-cobalt bg-cobalt/10 text-bone"
-                            : "border-transparent text-bone/70 hover:bg-bone/5 hover:text-bone",
-                        )}
+                    <div key={section.group} role="group" aria-labelledby={headingId}>
+                      <p
+                        id={headingId}
+                        className="px-4 pb-1 pt-3 text-[10px] uppercase tracking-[0.12em] text-bone/30"
                       >
-                        <span className="flex min-w-0 items-center gap-2">
-                          {item.badge && (
-                            <span className="shrink-0 border border-bone/15 px-1 py-0.5 text-[9px] leading-none text-bone/45">
-                              {item.badge}
+                        {section.group}
+                      </p>
+                      {section.items.map(({ item, index }) => {
+                        const selected = index === active;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            id={`command-option-${index}`}
+                            role="option"
+                            aria-selected={selected}
+                            tabIndex={-1}
+                            onMouseEnter={() => onActiveChange(index)}
+                            onClick={() => onSelect(item)}
+                            className={cn(
+                              "flex w-full items-center justify-between gap-4 border-l px-4 py-2 text-left transition-colors",
+                              selected
+                                ? "border-cobalt bg-cobalt/10 text-bone"
+                                : "border-transparent text-bone/70 hover:bg-bone/5 hover:text-bone",
+                            )}
+                          >
+                            <span className="flex min-w-0 items-center gap-2">
+                              {item.badge && (
+                                <span className="shrink-0 border border-bone/15 px-1 py-0.5 text-[9px] leading-none text-bone/45">
+                                  {item.badge}
+                                </span>
+                              )}
+                              <span className="truncate text-[13px]">{item.label}</span>
                             </span>
-                          )}
-                          <span className="truncate text-[13px]">{item.label}</span>
-                        </span>
-                        {item.hint && (
-                          <span className="shrink-0 text-[10px] text-bone/35">{item.hint}</span>
-                        )}
-                      </button>
+                            {item.hint && (
+                              <span className="shrink-0 text-[10px] text-bone/35">{item.hint}</span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   );
                 })

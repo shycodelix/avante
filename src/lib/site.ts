@@ -61,9 +61,16 @@ export function requestOrigin(headers: { get(name: string): string | null }): st
  * which is how a shared link ended up unfurling into a blank box. Every page
  * builds its tags from this base, so the card and its absolute URL survive.
  */
+export interface SocialCard {
+  /** Route of the generated card, e.g. `/leagues/opengraph-image`. */
+  url: string;
+  alt: string;
+}
+
 export function openGraphBase(
   url: string,
   type: "website" | "article" = "website",
+  card?: SocialCard,
 ): {
   siteName: string;
   locale: string;
@@ -79,13 +86,31 @@ export function openGraphBase(
     images: [
       {
         // Resolved against `metadataBase`, so the shared link carries an
-        // absolute HTTPS URL on the published domain.
-        url: "/opengraph-image",
+        // absolute HTTPS URL on the published domain. A page with its own
+        // generated card passes it in; everything else uses the root card.
+        url: card?.url ?? "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} — logo and wordmark`,
+        alt: card?.alt ?? `${SITE_NAME} — logo and wordmark`,
       },
     ],
+  };
+}
+
+/**
+ * The Twitter card fields for a route.
+ *
+ * The root layout sets them too, but a page that sets any `twitter` field
+ * replaces the inherited object, and one without `images` then unfurls blank.
+ * Pages with their own card build their tags from here.
+ */
+export function twitterBase(card: SocialCard): {
+  card: "summary_large_image";
+  images: { url: string; alt: string }[];
+} {
+  return {
+    card: "summary_large_image",
+    images: [{ url: card.url, alt: card.alt }],
   };
 }
 

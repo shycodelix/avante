@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
 
+import { DataFreshness } from "@/components/data-freshness";
 import { FilterBar } from "@/components/filter-bar";
 import { OpenDotaStatsPanel } from "@/components/opendota-stats";
 import { PageHeader } from "@/components/page-header";
@@ -82,6 +84,17 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Stats", path: "/stats" },
+            ]),
+          ).replace(/</g, "\\u003c"),
+        }}
+      />
       <PageHeader
         label="Stats"
         title={
@@ -97,7 +110,9 @@ export default async function StatsPage({ searchParams }: StatsPageProps) {
           { label: "Players", value: String(players.length) },
           { label: "Titles", value: String(titleCount) },
         ]}
-      />
+      >
+        <DataFreshness board={board} className="mt-6" />
+      </PageHeader>
 
       <FilterBar
         basePath="/stats"

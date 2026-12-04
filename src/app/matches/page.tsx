@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
 
 import { DataFreshness } from "@/components/data-freshness";
 import { FilterBar } from "@/components/filter-bar";
@@ -114,6 +115,17 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Matches", path: "/matches" },
+            ]),
+          ).replace(/</g, "\\u003c"),
+        }}
+      />
       <PageHeader
         label="Matches"
         title={

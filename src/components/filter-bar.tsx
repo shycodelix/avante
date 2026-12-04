@@ -48,6 +48,20 @@ export function FilterBar({
   searchPlaceholder = "Search",
   resultLabel,
 }: FilterBarProps) {
+  const filterKeys = new Set([...groups.map((group) => group.key), "q"]);
+  const hasFilters = Object.entries(current).some(
+    ([key, value]) => filterKeys.has(key) && Boolean(value) && value !== "all",
+  );
+
+  // Clearing keeps any non-filter parameter (a tab, say) on the URL.
+  const clearParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(current)) {
+    if (!value || filterKeys.has(key)) continue;
+    clearParams.set(key, value);
+  }
+  const clearQuery = clearParams.toString();
+  const clearHref = clearQuery ? `${basePath}?${clearQuery}` : basePath;
+
   return (
     <div className="border-b border-bone/10 bg-ink/90">
       <div className="wrap py-4">
@@ -118,12 +132,22 @@ export function FilterBar({
           </div>
         </div>
 
-        {resultLabel && (
+        {(resultLabel || hasFilters) && (
           // Announces the count when a filter changes, since the list itself
           // re-renders without moving focus.
-          <p aria-live="polite" className="mt-3 text-[11px] text-bone/35">
-            {resultLabel}
-          </p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p aria-live="polite" className="text-[11px] text-bone/35">
+              {resultLabel}
+            </p>
+            {hasFilters && (
+              <Link
+                href={clearHref}
+                className="text-[11px] text-bone/55 underline decoration-bone/25 underline-offset-4 transition-colors hover:text-bone"
+              >
+                Clear filters
+              </Link>
+            )}
+          </div>
         )}
       </div>
     </div>

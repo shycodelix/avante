@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 
+import { DataFreshness } from "@/components/data-freshness";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
 import { TournamentStandings } from "@/components/tournament-standings";
 import { getLiveBoard, getTitles } from "@/lib/content";
 import { getPandaScoreTournamentStandings } from "@/lib/esports/providers/pandascore-standings";
-import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
+import { allowedValue, canonicalPath, openGraphBase, twitterBase } from "@/lib/site";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
 
 interface LeaguesPageProps {
   searchParams: Promise<{ title?: string; q?: string }>;
@@ -15,13 +17,18 @@ export async function generateMetadata({ searchParams }: LeaguesPageProps): Prom
   const params = await searchParams;
   const selectedTitle = allowedValue(params.title, getTitles().map((title) => title.id));
   const canonical = canonicalPath("/leagues", { title: selectedTitle });
+  const card = {
+    url: "/leagues/opengraph-image",
+    alt: "Tournament standings — Avante Esports",
+  };
 
   return {
     title: "Tournament standings",
     description:
       "Provider-published esports tournament tables by title. Event standings are kept separate from season circuit points.",
     alternates: { canonical },
-    openGraph: openGraphBase(canonical),
+    openGraph: openGraphBase(canonical, "website", card),
+    twitter: twitterBase(card),
   };
 }
 
@@ -56,6 +63,17 @@ export default async function LeaguesPage({ searchParams }: LeaguesPageProps) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Leagues", path: "/leagues" },
+            ]),
+          ).replace(/</g, "\\u003c"),
+        }}
+      />
       <PageHeader
         label="Leagues"
         title={<>Tournament standings,<br />when providers publish them.</>}
@@ -65,7 +83,9 @@ export default async function LeaguesPage({ searchParams }: LeaguesPageProps) {
           { label: "Teams", value: String(rowCount) },
           { label: "Source", value: standings.configured ? "PandaScore" : "Not connected" },
         ]}
-      />
+      >
+        <DataFreshness board={board} className="mt-6" />
+      </PageHeader>
 
       <FilterBar
         basePath="/leagues"

@@ -245,3 +245,20 @@ test("revalidate authorisation accepts header, bearer and token, and nothing wit
     else process.env.WORDPRESS_WEBHOOK_SECRET = previousWebhook;
   }
 });
+
+
+const { cached, cacheSnapshot } = require("../src/lib/esports/cache.ts");
+
+test("cache snapshot reports the TTL, stale window and source", async () => {
+  const key = "unit:snapshot";
+  const value = await cached(key, 60_000, async () => ({ ok: true }), 240_000);
+  assert.deepEqual(value, { ok: true });
+
+  const entry = cacheSnapshot().find((item) => item.key === key);
+  assert.ok(entry, "the key is in the snapshot");
+  assert.equal(entry.ttlMs, 60_000);
+  assert.equal(entry.staleMs, 240_000);
+  assert.equal(entry.source, "local");
+  assert.equal(entry.fresh, true);
+  assert.ok(entry.expiresInMs > 0);
+});
