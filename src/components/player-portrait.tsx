@@ -59,6 +59,8 @@ export function PlayerPortrait({
         alt=""
         width={112}
         height={112}
+        // The tile renders at its own size, not the source's 112px width.
+        sizes={size === "lg" ? "56px" : size === "sm" ? "32px" : "40px"}
         // A source CDN is not in `remotePatterns`, and proxying a portrait we
         // did not choose is not worth an image-optimizer round trip.
         unoptimized={remote}

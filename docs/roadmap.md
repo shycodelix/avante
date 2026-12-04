@@ -629,3 +629,31 @@ terminates TLS owns it.
   (`ScrollTrigger` runs with `once: true`), and `email-auth-form.tsx` already
   carries the right `autoComplete` values with a manager-friendly reveal
   toggle; both retired.
+
+
+## Shipped — the exhaustion audit
+
+- **CI is green on the whole previous batch** (`fbb4301`): lint, tests,
+  typecheck, build, the DOM audit and the JS budget all passed in 52 seconds.
+- **The audit swept the last unread components** — `source-indicator`,
+  `breaking-rail`, `hub-grid`, `roster-avatar`, `creator-card`,
+  `player-portrait` — and the auth routes (`callback`, email `signin`,
+  `signout`), the theme toggle, follow and bookmark buttons, and the RSS route.
+  All of them already do the right thing: monogram fallbacks on every portrait,
+  accessible names on every control, `aria-pressed` on every toggle, uniform
+  sign-in failures that do not reveal whether an address exists, OAuth
+  failures redirected safely with the state cookie cleared, and an RSS feed
+  with a cache window.
+- **One real finding, fixed.** `PlayerPortrait` rendered a 112px source at
+  32–56px without `sizes` — the same srcset mismatch the header and footer
+  marks had — and now declares its rendered size.
+- **The code-addressable backlog is exhausted.** Every item the audit has
+  produced across these passes is shipped or retired, and the checks (verify,
+  tests, contrast, environment inventory, route inventory, DOM audit, JS
+  budgets) hold the ground that is left. What remains needs an operator or a
+  toolchain this device does not have: pubmat re-encoding, the lint dependency
+  lock, real manifest screenshots, Search Console verification and submission,
+  a week of production sync and Web Vitals evidence, licensed sources for
+  circuit points and transfers, and device/screen-reader QA. A future `go
+  next` re-audits the tree first; it should expect to find work only where
+  this record is out of date.
