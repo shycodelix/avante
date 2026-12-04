@@ -334,3 +334,18 @@ under *Waiting on an operator* above.
   section naming what each script asserts, so the chain `verify` runs and the two
   workflows that are not per-push (`sync.yml`, `revalidate.yml`) are readable
   without opening them.
+
+
+## Shipped — the landmark audit pass
+
+- **One `h1` per route is now asserted against the built app, not read out of
+  source.** `scripts/dom-audit.mjs` (`npm run audit:dom`) starts `next start`
+  with providers disabled, serves every static route from `docs/routes.md`, and
+  samples each dynamic `[slug]` route from `sitemap.xml`, then fails when a
+  page ships zero or several `<h1>` elements or an unlabelled `<nav>`. It runs
+  in CI after the verify step, so the DOM test the backlog had marked blocked on
+  "a machine that can run the build and a browser" is closed: CI is that
+  machine, and the audit needs no browser.
+- **Two environment-blocked items remain**: pubmat re-encoding (needs an image
+  toolchain here) and the lint dependency lock (needs npm to regenerate
+  `package-lock.json`).

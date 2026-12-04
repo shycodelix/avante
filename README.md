@@ -562,7 +562,8 @@ Follow-up work by category, with what has shipped marked, lives in
 `npm run verify` runs one order locally and in CI — tests, the theme contrast
 tokens, the environment inventory, lint, the route inventory against
 `docs/routes.md`, `tsc --noEmit` and `next build`. CI runs it as a single step,
-then the client JS budget.
+then the DOM audit against the app that build produced, then the client JS
+budget.
 
 | Command | Checks |
 | --- | --- |
@@ -570,6 +571,7 @@ then the client JS budget.
 | `node scripts/check-theme-contrast.mjs` | solid and opacity-modified text, accents and the live colour against dark and light surfaces, at a 4.5:1 floor |
 | `npm run env` | prints every variable the code reads with the file that reads it; `--check` fails on one missing from `.env.example` |
 | `npm run inventory` | prints each page route's rendering mode and metadata; `--check` fails on one missing from `docs/routes.md` |
+| `npm run audit:dom` | starts the built app with providers off (`npm run build` first) and asserts one `<h1>` per route and a labelled `<nav>` per landmark, sampling the dynamic routes from `sitemap.xml` |
 | `npm run lint` | ESLint with the Next.js config, through pinned `npm exec` packages |
 | `node scripts/js-budgets.mjs` | gzipped client JS against `docs/js-budgets.json`; `--report` prints without failing |
 

@@ -36,6 +36,11 @@ jobs:
       - name: Verify
         run: npm run verify
 
+      # One h1 per route and a labelled nav per landmark, asserted against the
+      # app verify built, with providers disabled.
+      - name: DOM audit
+        run: npm run audit:dom
+
       # Ceilings are the measured build plus ~10%: see docs/js-budgets.md.
       - name: Client JS budget
         run: node scripts/js-budgets.mjs

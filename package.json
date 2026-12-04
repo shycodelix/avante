@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "inventory": "node scripts/routes-inventory.mjs",
     "env": "node scripts/env-inventory.mjs",
+    "audit:dom": "node scripts/dom-audit.mjs",
     "verify": "npm test && node scripts/check-theme-contrast.mjs && node scripts/env-inventory.mjs --check && npm run lint && node scripts/routes-inventory.mjs --check && npm run typecheck && npm run build"
   },
   "dependencies": {
