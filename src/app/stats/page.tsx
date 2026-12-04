@@ -11,7 +11,6 @@ import { PageHeader } from "@/components/page-header";
 import { RecentTeamForm } from "@/components/recent-team-form";
 import { getLiveBoard, getOpenDotaStats, getTitle, getTitles } from "@/lib/content";
 import { CIRCUITS } from "@/lib/esports/circuits";
-import type { TitleId } from "@/lib/types";
 
 export async function generateMetadata({
   searchParams,
@@ -46,7 +45,8 @@ interface StatsPageProps {
 
 export default async function StatsPage({ searchParams }: StatsPageProps) {
   const params = await searchParams;
-  const titleId = (params.title ?? "all") as TitleId | "all";
+  // Unknown values fall back to all titles rather than an empty desk.
+  const titleId = allowedValue(params.title, getTitles().map((title) => title.id)) ?? "all";
   const q = params.q ?? "";
   const includesDota = titleId === "all" || titleId === "dota-2";
 

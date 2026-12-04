@@ -13,7 +13,7 @@ import { TeamBadge } from "@/components/team-badge";
 import { titleById } from "@/data/catalogue";
 import { getLiveBoard, getTeamOrFallback, getTitles } from "@/lib/content";
 import { formatKickoff } from "@/lib/format";
-import type { Match, MatchStatus, TitleId } from "@/lib/types";
+import type { Match } from "@/lib/types";
 
 export async function generateMetadata({
   searchParams,
@@ -99,8 +99,10 @@ function EmptyState() {
 
 export default async function MatchesPage({ searchParams }: MatchesPageProps) {
   const params = await searchParams;
-  const titleId = (params.title ?? "all") as TitleId | "all";
-  const status = (params.status ?? "all") as MatchStatus | "all";
+  // Unknown values are dropped instead of being trusted into the filter.
+  const titleId = allowedValue(params.title, getTitles().map((title) => title.id)) ?? "all";
+  const status =
+    allowedValue(params.status, ["live", "upcoming", "completed"] as const) ?? "all";
 
   const [board, titles] = await Promise.all([
     getLiveBoard(),

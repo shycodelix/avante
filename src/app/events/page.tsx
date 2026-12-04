@@ -7,7 +7,6 @@ import { EventList } from "@/components/event-list";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
 import { getEvents, getTitles } from "@/lib/content";
-import type { EventFormat, TitleId } from "@/lib/types";
 
 export async function generateMetadata({
   searchParams,
@@ -42,8 +41,10 @@ interface EventsPageProps {
 
 export default async function EventsPage({ searchParams }: EventsPageProps) {
   const params = await searchParams;
-  const format = (params.format ?? "all") as EventFormat | "all";
-  const titleId = (params.title ?? "all") as TitleId | "all";
+  // A hand-typed or stale URL falls back to the unfiltered view rather than
+  // rendering an empty calendar that looks like a genuine empty result.
+  const format = allowedValue(params.format, ["lan", "online", "hybrid"] as const) ?? "all";
+  const titleId = allowedValue(params.title, getTitles().map((title) => title.id)) ?? "all";
 
   const [events, titles] = await Promise.all([
     getEvents({ format, titleId }),
