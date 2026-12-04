@@ -803,3 +803,70 @@ test("entity tags match a weak tag and a list, and refuse a different one", () =
     "a different filter is a different tag",
   );
 });
+
+
+
+// ── Sitemap, robots and manifest ───────────────────────────────────────────
+//
+// These three files are a crawler's whole picture of the desk: what is listed,
+// what is withheld while it is switched off, and what an installed app is
+// called.
+
+const robotsFile = require("../src/app/robots.ts");
+const manifestFile = require("../src/app/manifest.ts");
+const sitemapFile = require("../src/app/sitemap.ts");
+
+test("robots keeps the private pages out and points at an absolute sitemap", () => {
+  const robots = robotsFile.default();
+  const first = Array.isArray(robots.rules) ? robots.rules[0] : robots.rules;
+
+  assert.equal(first.allow, "/");
+  assert.deepEqual(first.disallow, ["/api/", "/account", "/status"]);
+  assert.match(robots.sitemap, /^https:\/\/[^/]+\/sitemap\.xml$/);
+  assert.equal(robots.host, robots.sitemap.replace(/\/sitemap\.xml$/, ""));
+});
+
+test("the manifest keeps its identity, start URL and shortcuts", () => {
+  const manifest = manifestFile.default();
+
+  assert.equal(manifest.id, "/", "a stable installed identity");
+  assert.equal(manifest.start_url, "/");
+  assert.equal(manifest.scope, "/");
+  assert.ok(manifest.shortcuts.length >= 7, "every desk has a shortcut");
+  for (const shortcut of manifest.shortcuts) {
+    assert.ok(shortcut.url.startsWith("/"), `${shortcut.name} is same-site`);
+    assert.ok(shortcut.name.length > 0 && shortcut.short_name.length > 0);
+  }
+  assert.equal(manifest.icons[0].src, "/brand/avante-mark.svg");
+});
+
+test("the sitemap lists each page once and withholds what is off", async () => {
+  const previousTransfers = process.env.TRANSFERS_FEED_URL;
+  delete process.env.TRANSFERS_FEED_URL;
+
+  let entries;
+  try {
+    await withFailingProviders(async () => {
+      entries = await sitemapFile.default();
+    });
+  } finally {
+    if (previousTransfers !== undefined) process.env.TRANSFERS_FEED_URL = previousTransfers;
+  }
+
+  const paths = entries.map((entry) => new URL(entry.url).pathname);
+  for (const entry of entries) {
+    assert.match(entry.url, /^https:\/\//, "every entry is absolute");
+  }
+  assert.equal(paths.includes("/transfers"), false, "the transfers desk is switched off");
+  assert.equal(paths.includes("/account"), false, "a private page is never submitted");
+  assert.equal(
+    paths.filter((path) => path === "/teams/avante-esports").length,
+    1,
+    "the division is listed once, under its canonical path",
+  );
+  assert.equal(
+    new Set(paths).size,
+    paths.length,
+    "no page is submitted twice",
+  );
+});

@@ -878,3 +878,20 @@ and transfers, and device/screen-reader QA.
 - **Retired, already correct:** `cached()` already records `source: "shared"`
   when it takes a newer value from Redis while local is stale; `hasEtag`'s
   per-candidate `trim()` already handles whitespace before a comma.
+
+
+
+## Shipped — the crawler-contract pass
+
+- **The crawler's three files are asserted in `npm test`.** `robots.ts`
+  allows `/`, disallows `/api/`, `/account` and `/status`, and points at an
+  absolute sitemap whose host matches `host`; `manifest.ts` keeps `id`,
+  `start_url`, `scope`, seven shortcuts that are same-site with names, and the
+  brand mark as its icon; `sitemap.ts` submits no `/account`, withholds
+  `/transfers` while `TRANSFERS_FEED_URL` is unset, makes every entry
+  absolute, and submits no page twice — the division appears once, under
+  `/teams/avante-esports`, rather than under its catalogue id. The catalogue
+  has no `avante-esports` team row, so the explicit division entry is the
+  only one.
+- **The suite is the crawler's whole picture**: what is listed, what is
+  withheld while it is switched off, and what an installed app is called.
