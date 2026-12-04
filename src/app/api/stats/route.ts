@@ -20,17 +20,26 @@ export async function GET(request: Request) {
     (record) => !title || record.titleId === title,
   );
 
+  // Same board, same tag: a poller revalidates instead of re-downloading.
+  const etag = `"stats-${board.generatedAt}-${title ?? "all"}"`;
+  const headers = {
+    ETag: etag,
+    "Cache-Control": "public, s-maxage=600, stale-while-revalidate=3600",
+  };
+
+  if (request.headers.get("if-none-match") === etag) {
+    return new Response(null, { status: 304, headers });
+  }
+
   return NextResponse.json(
     {
+      generatedAt: board.generatedAt,
+      degraded: board.degraded,
       teams: openDota?.teams ?? [],
       players: openDota?.players ?? [],
       teamRecords,
       openDota,
     },
-    {
-      headers: {
-        "Cache-Control": "public, s-maxage=600, stale-while-revalidate=3600",
-      },
-    },
+    { headers },
   );
 }

@@ -21,6 +21,17 @@ export async function GET(request: Request) {
     getLiveBoard(),
   ]);
 
+  // Same board, same tag: a poller revalidates instead of re-downloading rows.
+  const etag = `"tournaments-${board.generatedAt}-${title ?? "all"}-${status ?? "all"}"`;
+  const headers = {
+    ETag: etag,
+    "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+  };
+
+  if (request.headers.get("if-none-match") === etag) {
+    return new Response(null, { status: 304, headers });
+  }
+
   return NextResponse.json(
     {
       generatedAt: board.generatedAt,
@@ -28,10 +39,6 @@ export async function GET(request: Request) {
       count: tournaments.length,
       tournaments,
     },
-    {
-      headers: {
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
-      },
-    },
+    { headers },
   );
 }

@@ -310,7 +310,10 @@ export interface TransferFilter {
   limit?: number;
 }
 
-export async function getTransfers(_filter: TransferFilter = {}): Promise<Transfer[]> {
+export async function getTransfers(filter: TransferFilter = {}): Promise<Transfer[]> {
+  // No verified feed exists yet, so no filter can match anything. Reading the
+  // argument here keeps the signature honest for the day a source is connected.
+  void filter;
   return [];
 }
 

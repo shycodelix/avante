@@ -177,19 +177,18 @@ not marked complete without that evidence or input.
 
 ## Next-step backlog — one pass with `go next`
 
-_Status after this pass:_ the JS budget has a real baseline (24 chunks, 309.5 kB
-gzip, largest 71.3 kB) and now enforces 341/79 kB in CI; the ticker stops polling
-in a hidden tab and refreshes on return; the palette's empty state links to the
-newsroom search and the team directory; the account drawer announces the state
-change; `/api/matches` answers conditional requests from the board's timestamp;
-`/api/health` redacts URLs out of cache keys; the manifest carries shortcuts; the
-error boundary points at `/status`; `sync.yml` warms `/`, `/matches` and
-`/feed.xml` after a sync; `.github/workflows/revalidate.yml` gives the operator a
-one-click revalidation; and the eight lint warnings that CI tolerated are down to
-the ones that need a design decision. Still open, with what is actually blocking
-it: image re-encoding and the landmark/`h1` DOM test need a machine that can run
-the build and a browser; the lint lock needs npm; provider contract fixtures need
-route invocation; and the remaining operator settings need credentials.
+_Status after this pass:_ `/api/stats` and `/api/tournaments` now carry the board's
+`generatedAt`/`degraded` and answer `If-None-Match`; `/api/health` strips URLs
+out of provider notes as well as cache keys; the root layout no longer reads
+request headers for `metadataBase`, so the ISR windows declared on content pages
+are no longer flattened into dynamic rendering; the sync job warms `/stats` and
+`/leagues` and fails on a 5xx; the revalidate workflow writes its result to the
+step summary; the palette names each option's group for screen readers; the
+mobile menu shows its Esc affordance; and three more lint warnings are gone.
+Still open, with what is actually blocking it: image re-encoding and the
+landmark/`h1` DOM test need a machine that can run the build and a browser; the
+lint lock needs npm; provider contract fixtures need route invocation; and the
+remaining operator settings need credentials.
 
 Every item below is scoped to be implementable without new operator credentials.
 Anything that needs a secret, a licensed source or production evidence stays under

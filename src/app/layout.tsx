@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import Script from "next/script";
 import { Suspense } from "react";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
@@ -13,7 +12,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SmoothScrollLoader } from "@/components/smooth-scroll-loader";
 import { TitleFilterBar, TitleFilterBarFallback } from "@/components/title-filter-bar";
 import { getLiveBoard, getSocials, transfersAvailable } from "@/lib/content";
-import { requestOrigin } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import { organisationJsonLd, websiteJsonLd } from "@/lib/structured-data";
 
 const display = Bricolage_Grotesque({
@@ -46,17 +45,15 @@ export const viewport: Viewport = {
  */
 const THEME_SCRIPT = `(function(){try{var stored=localStorage.getItem("avante-theme");var light=stored?stored==="light":window.matchMedia("(prefers-color-scheme: light)").matches;document.documentElement.dataset.theme=light?"light":"dark";}catch(error){}})();`;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const head = await headers();
+export function generateMetadata(): Metadata {
   const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
   return {
-    // Resolved per request, so the card a shared link points at is served by
-    // the host the link was opened on. With the published domain hard-coded,
-    // every unfurl of a preview link fetched its image from a host that does
-    // not resolve yet, which renders as a blank box. Setting
-    // NEXT_PUBLIC_SITE_URL pins it back to one origin.
-    metadataBase: new URL(requestOrigin(head)),
+    // A static base, not the request's host: reading headers here made every
+    // route dynamic and threw away the ISR windows declared on the pages. The
+    // published origin is where a shared link is opened, so it is the right base
+    // for canonical URLs and cards; NEXT_PUBLIC_SITE_URL pins it elsewhere.
+    metadataBase: new URL(SITE_URL),
     ...(googleVerification ? { verification: { google: googleVerification } } : {}),
     title: {
     default: "Avante Esports — Built to move forward",

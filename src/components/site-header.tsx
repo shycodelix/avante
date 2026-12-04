@@ -256,6 +256,10 @@ export function SiteHeader({
                 />
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-bone/10 pt-4 text-[11px] text-bone/40">
                   <span>{brand.location.replace(", ", " · ")} · est. {brand.founded}</span>
+                  <span className="flex items-center gap-2">
+                    <kbd className="border border-bone/20 px-1 text-[10px]">Esc</kbd>
+                    closes this menu
+                  </span>
                   <a
                     className="text-bone/70 underline decoration-cobalt decoration-2 underline-offset-4"
                     href="mailto:avanteesports@gmail.com"

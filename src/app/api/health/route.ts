@@ -62,7 +62,11 @@ export async function GET(request: NextRequest) {
     {
       live: esportsConfig.live,
       degraded: board.degraded,
-      providers: board.health,
+      // A note can quote a failing URL; the host is not the public's business.
+      providers: board.health.map((entry) => ({
+        ...entry,
+        ...(entry.note ? { note: entry.note.replace(/https?:\/\/\S+/g, "<url>") } : {}),
+      })),
       counts: {
         live: board.live.length,
         upcoming: board.upcoming.length,

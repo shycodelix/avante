@@ -56,3 +56,6 @@ jobs:
             echo "::error::Revalidation answered HTTP $code"
             exit 1
           fi
+
+          jq -r '"paths: " + ((.paths // []) | join(", ")) + "\ntags: " + ((.tags // []) | join(", "))' \
+            response.json >> "$GITHUB_STEP_SUMMARY" || true

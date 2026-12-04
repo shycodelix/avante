@@ -30,13 +30,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const PROVIDER_NAME: Record<string, string> = {
-  pandascore: "PandaScore",
-  opendota: "OpenDota",
-  liquipedia: "Liquipedia LPDB",
-  vlr: "VLR mirror",
-};
-
 function State({ ok, label }: { ok: boolean; label?: string }) {
   return (
     <span

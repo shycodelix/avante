@@ -30,7 +30,6 @@ export default function AppleIcon() {
         }}
       >
         {mark ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={mark} alt="" width={112} height={112} style={{ objectFit: "contain" }} />
         ) : (
           <div

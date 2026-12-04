@@ -204,6 +204,7 @@ export function CommandPaletteDialog({
                             id={`command-option-${index}`}
                             role="option"
                             aria-selected={selected}
+                            aria-label={`${item.group}: ${item.label}`}
                             tabIndex={-1}
                             onMouseEnter={() => onActiveChange(index)}
                             onClick={() => onSelect(item)}
