@@ -126,7 +126,7 @@ export default async function LeaguesPage({ searchParams }: LeaguesPageProps) {
                   <span>
                     <span className="flex items-center gap-2 text-[13px]">
                       {isActive && (
-                        <span className="h-1 w-1 bg-cobalt" aria-hidden />
+                        <span className="h-1 w-1 bg-chrome" aria-hidden />
                       )}
                       {league.short}
                     </span>
@@ -152,7 +152,7 @@ export default async function LeaguesPage({ searchParams }: LeaguesPageProps) {
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-bone/15 pb-5">
             <div>
               <div className="flex items-center gap-2 text-[11px] text-bone/61">
-                <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
+                <span className="h-1.5 w-1.5 bg-chrome" aria-hidden />
                 {title?.name}
               </div>
               <h2 className="display-lg mt-2">{active.name}</h2>

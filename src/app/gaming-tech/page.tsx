@@ -67,7 +67,7 @@ export default async function GamingTechPage() {
               </p>
               <Link
                 href="/news?category=news"
-                className="inline-flex items-center gap-2 border-b border-bone/25 pb-1 text-[12px] text-bone/75 transition-colors hover:border-cobalt hover:text-bone"
+                className="inline-flex items-center gap-2 border-b border-bone/25 pb-1 text-[12px] text-bone/75 transition-colors hover:border-chrome hover:text-bone"
               >
                 Back to the newsroom <span aria-hidden>→</span>
               </Link>

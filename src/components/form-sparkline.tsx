@@ -72,7 +72,7 @@ export function FormSparkline({
         <polyline
           points={points.join(" ")}
           fill="none"
-          stroke={positive ? "var(--color-bone, #f1ede3)" : "var(--color-cobalt, #2f4bff)"}
+          stroke={positive ? "var(--color-bone, #f1ede3)" : "var(--color-chrome, #2f4bff)"}
           strokeWidth={1.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -81,7 +81,7 @@ export function FormSparkline({
           cx={Number(last[0])}
           cy={Number(last[1])}
           r={2.2}
-          fill={positive ? "var(--color-bone, #f1ede3)" : "var(--color-cobalt, #2f4bff)"}
+          fill={positive ? "var(--color-bone, #f1ede3)" : "var(--color-chrome, #2f4bff)"}
         />
       </svg>
       <span className="sr-only">{form.join(" ")}</span>

@@ -6,7 +6,7 @@ const BASE =
   "inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[12px] font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50";
 
 const VARIANTS = {
-  solid: "bg-bone text-ink hover:bg-cobalt hover:text-white",
+  solid: "bg-bone text-ink hover:bg-chrome hover:text-ink",
   ghost: "border border-bone/30 text-bone/84 hover:border-bone/60 hover:text-bone",
 } as const;
 

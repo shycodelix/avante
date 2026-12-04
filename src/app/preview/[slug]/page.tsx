@@ -71,7 +71,7 @@ export default async function PreviewPage({
           </Link>
 
           <div className="mt-7 flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="text-cobalt-text">{CATEGORY_LABEL[draft.category]}</span>
+            <span className="text-chrome-text">{CATEGORY_LABEL[draft.category]}</span>
             {draft.sourcing && (
               <StatusBadge
                 status={draft.sourcing === "sources" ? "sources" : draft.sourcing}

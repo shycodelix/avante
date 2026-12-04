@@ -51,7 +51,7 @@ export function ArticleProgress() {
         aria-hidden
       >
         <div
-          className="h-full bg-cobalt transition-[width] duration-150 ease-out"
+          className="h-full bg-chrome transition-[width] duration-150 ease-out"
           style={{ width: `${percent}%` }}
         />
       </div>

@@ -1,36 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  /* Surface — the arena at lights-down, plus a warm paper for editorial desks. */
-  --color-ink: #0a0c0d;
-  --color-ink-2: #0e1214;
-  --color-ink-3: #161d20;
-  --color-ink-4: #1f282c;
+  /*
+   * Surface — the brand's ink black, one step per layer.
+   *
+   * The Avante identity is monochrome: liquid-chrome photography on near-black,
+   * with the wordmark in an off-white `bone`. There is no hue accent to spend, so
+   * structure is carried by rules, spacing and one bright chrome fill.
+   */
+  --color-ink: #070707;
+  --color-ink-2: #0b0b0b;
+  --color-ink-3: #121212;
+  --color-ink-4: #1a1a1a;
 
-  --color-bone: #f1ede3;
-  --color-bone-2: #d6d0c1;
-  --color-bone-3: #9c978b;
+  --color-bone: #e8e8e8;
+  --color-bone-2: #c9c9c9;
+  --color-bone-3: #8a8a8a;
 
-  /* One structural accent (broadcast cobalt) and one status colour (live red). */
-  --color-cobalt: #2f4bff;
-  --color-cobalt-2: #1b2fa8;
-  --color-live: #ff3d2e;
+  /* The one structural fill (pure chrome) and one status colour (live red). */
+  --color-chrome: #ffffff;
+  --color-live: #ff4438;
 
   /*
-   * Text variants of the two accents.
+   * Text variants.
    *
    * The fills above are brand-exact and stay that way for bars, dots and
-   * borders. As *text* on the ink surface cobalt is ~3:1 and live red ~4:1,
-   * both under WCAG AA for small copy, so labels, category names and live
-   * timestamps use these lifted versions (≈9:1) instead. Same hue family, legal
-   * contrast.
+   * borders. As *text* on ink, chrome at full strength competes with headings,
+   * so labels and category names use a slightly quieter off-white (≈10:1) and
+   * the live timestamp uses a lifted red (≈7:1). Both stay well past WCAG AA.
    */
-  --color-cobalt-text: #9daeff;
-  --color-live-text: #ff9c94;
+  --color-chrome-text: #d4d4d4;
+  --color-live-text: #ffa39c;
 
-  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system,
+  --font-sans: var(--font-helvena), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
-  --font-display: var(--font-bricolage), var(--font-instrument), ui-sans-serif,
+  --font-display: var(--font-kroxen), var(--font-helvena), ui-sans-serif,
     system-ui, sans-serif;
 
   /*
@@ -44,9 +48,9 @@
   --duration-slow: 480ms;
 
   /* Semantic text colours — the only values body copy should use. */
-  --color-text: #f1ede3;
-  --color-text-muted: #b9b4a7;
-  --color-text-soft: #918d82;
+  --color-text: #e8e8e8;
+  --color-text-muted: #b4b4b4;
+  --color-text-soft: #8f8f8f;
 }
 
 @layer base {
@@ -65,12 +69,16 @@
   }
 
   ::selection {
-    background-color: var(--color-cobalt);
-    color: #fff;
+    background-color: var(--color-chrome);
+    color: var(--color-ink);
   }
 
+  /*
+   * Focus follows the type colour, not the accent: a chrome ring is invisible on
+   * the paper sections, while `currentColor` is legible on both surfaces.
+   */
   :focus-visible {
-    outline: 2px solid var(--color-cobalt);
+    outline: 2px solid currentColor;
     outline-offset: 3px;
     border-radius: 2px;
   }
@@ -81,7 +89,7 @@
   h4 {
     font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.015em;
     line-height: 0.98;
     text-wrap: balance;
   }
@@ -134,18 +142,25 @@ html.lenis body {
 }
 
 /* Display scale, fluid rather than stepped. */
+/*
+ * Display scale.
+ *
+ * IT Kroxen is drawn for headlines: wide, flat-sided caps that echo the wordmark.
+ * The Black weight does the shouting, so tracking only needs a light trim — this
+ * is not a grotesque that can take -0.06em without the counters closing up.
+ */
 .display-hero {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.8;
+  font-weight: 900;
+  letter-spacing: -0.022em;
+  line-height: 0.82;
   font-size: clamp(3.2rem, 20.5vw, 21rem);
 }
 
 .display-xl {
   font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.045em;
+  font-weight: 900;
+  letter-spacing: -0.018em;
   line-height: 0.9;
   font-size: clamp(2.4rem, 5.4vw, 4.6rem);
 }
@@ -153,7 +168,7 @@ html.lenis body {
 .display-lg {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.012em;
   line-height: 0.95;
   font-size: clamp(1.9rem, 3.2vw, 3rem);
 }

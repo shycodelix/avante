@@ -101,7 +101,7 @@ export default async function ArticlePage({
           </Link>
 
           <div className="mt-7 flex flex-wrap items-center gap-2 text-[11px]">
-            <span className="text-cobalt-text">{CATEGORY_LABEL[article.category]}</span>
+            <span className="text-chrome-text">{CATEGORY_LABEL[article.category]}</span>
             {article.sourcing && (
               <StatusBadge
                 status={article.sourcing === "sources" ? "sources" : article.sourcing}

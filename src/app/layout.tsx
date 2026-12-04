@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
 import "./globals.css";
 import { CommandPaletteMount } from "@/components/command-palette-mount";
@@ -8,19 +8,37 @@ import { SiteHeader } from "@/components/site-header";
 import { SmoothScrollMount } from "@/components/smooth-scroll-mount";
 import { getAvailability } from "@/lib/availability";
 import { getLiveMatches, getSocials } from "@/lib/content";
+import { BRAND_CARD } from "@/lib/images";
 import { organizationJsonLd } from "@/lib/breadcrumbs";
 import { buildSearchIndex } from "@/lib/search-index";
 import { SITE_URL } from "@/lib/site";
 
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-bricolage",
+/*
+ * Brand type, self-hosted from the identity kit (woff2, latin).
+ *
+ * IT Kroxen is the display face — its flat-sided caps are the same letterforms as
+ * the wordmark — and Helvena carries UI and body copy. Only the weights the site
+ * actually sets are shipped; `font-weight: 800` resolves to Black rather than
+ * being synthesised, because `font-synthesis-weight` is off.
+ */
+const display = localFont({
+  src: [
+    { path: "../fonts/ITKroxen-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ITKroxen-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/ITKroxen-Black.woff2", weight: "900", style: "normal" },
+  ],
+  variable: "--font-kroxen",
   display: "swap",
 });
 
-const sans = Instrument_Sans({
-  subsets: ["latin"],
-  variable: "--font-instrument",
+const sans = localFont({
+  src: [
+    { path: "../fonts/Helvena-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/Helvena-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/Helvena-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/Helvena-Black.woff2", weight: "900", style: "normal" },
+  ],
+  variable: "--font-helvena",
   display: "swap",
 });
 
@@ -51,11 +69,22 @@ export const metadata: Metadata = {
     title: "Avante Esports — Built to move forward",
     description:
       "Built to move forward. For the love of the game. News, competition, partnerships and experiences from a Cebu-born esports media house.",
+    images: [
+      {
+        url: BRAND_CARD.src,
+        alt: BRAND_CARD.alt,
+        width: BRAND_CARD.width,
+        height: BRAND_CARD.height,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     site: "@avanteesports.gg",
     creator: "@avanteesports.gg",
+    // Without this, X falls back to a bare text card: the Open Graph image is
+    // not reused automatically once a page sets its own tags.
+    images: [BRAND_CARD.src],
   },
 };
 
@@ -85,7 +114,7 @@ export default async function RootLayout({
         />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-cobalt focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-chrome focus:px-4 focus:py-2 focus:text-sm focus:text-white"
         >
           Skip to content
         </a>

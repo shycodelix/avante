@@ -23,7 +23,7 @@ export function PageHeader({
       <div className="wrap relative pb-10 pt-10 md:pb-16 md:pt-16">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <p className="flex items-center gap-2 text-[11px] text-bone/63">
-            <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
+            <span className="h-1.5 w-1.5 bg-chrome" aria-hidden />
             {label}
           </p>
           {meta && meta.length > 0 && (

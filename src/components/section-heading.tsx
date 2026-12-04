@@ -37,7 +37,7 @@ export function SectionHeading({
             light ? "text-ink/65" : "text-bone/61",
           )}
         >
-          <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
+          <span className="h-1.5 w-1.5 bg-chrome" aria-hidden />
           {eyebrow}
         </div>
         <h2 className="display-lg mt-3">{title}</h2>
@@ -58,8 +58,8 @@ export function SectionHeading({
           className={cn(
             "group inline-flex items-center gap-2 border-b pb-1 text-[12px] transition-colors",
             light
-              ? "border-ink/25 text-ink/75 hover:border-cobalt hover:text-ink"
-              : "border-bone/25 text-bone/75 hover:border-cobalt hover:text-bone",
+              ? "border-ink/25 text-ink/75 hover:border-ink hover:text-ink"
+              : "border-bone/25 text-bone/75 hover:border-chrome hover:text-bone",
           )}
         >
           {action.label}

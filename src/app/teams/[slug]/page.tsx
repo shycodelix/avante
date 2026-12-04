@@ -49,10 +49,10 @@ export async function generateMetadata({
       ...base,
       title: `${team.name} roster`,
       description,
-      // The default card shows the starters; the staff variant is offered as a
-      // second image so both share targets carry the same synced roster.
+      // The synced roster card leads: a team link should unfurl with the lineup,
+      // not the house card. The staff variant follows, and the brand card stays as
+      // the final fallback for clients that reject the first image.
       images: [
-        ...base.images,
         {
           url: `${canonical}/share/roster`,
           width: 1200,
@@ -65,7 +65,14 @@ export async function generateMetadata({
           height: 630,
           alt: `${team.name} coaching staff`,
         },
+        ...base.images,
       ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${team.name} roster`,
+      description,
+      images: [`${canonical}/share/roster`],
     },
   };
 }
@@ -265,7 +272,7 @@ export default async function TeamPage({
           Spotted something wrong?{" "}
           <a
             href="mailto:newsroom@avante.gg"
-            className="text-bone/70 underline decoration-cobalt decoration-2 underline-offset-4 hover:text-bone"
+            className="text-bone/70 underline decoration-chrome decoration-2 underline-offset-4 hover:text-bone"
           >
             Tell the newsroom
           </a>

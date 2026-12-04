@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BrandLockup } from "@/components/brand-lockup";
 import { SocialLinks } from "@/components/social-links";
 import { getBrand, getHubs, getSocials } from "@/lib/content";
 
@@ -22,11 +23,8 @@ export async function SiteFooter() {
       <div className="wrap pt-16">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Link href="/" className="inline-flex items-baseline gap-2">
-              <span className="font-display text-2xl font-extrabold tracking-[-0.05em]">
-                AVANTE
-              </span>
-              <span className="mb-[3px] block h-2 w-2 bg-cobalt" aria-hidden />
+            <Link href="/" className="inline-flex items-center gap-2 text-bone">
+              <BrandLockup className="h-7 w-auto" />
             </Link>
             <p className="mt-5 max-w-sm font-display text-[15px] leading-snug tracking-[-0.02em] text-bone/84">
               {brand.tagline}
@@ -36,7 +34,7 @@ export async function SiteFooter() {
             </p>
             <a
               href="mailto:studio@avante.gg"
-              className="mt-6 inline-flex border-b border-bone/25 pb-0.5 text-[13px] text-bone/81 transition-colors hover:border-cobalt hover:text-bone"
+              className="mt-6 inline-flex border-b border-bone/25 pb-0.5 text-[13px] text-bone/81 transition-colors hover:border-chrome hover:text-bone"
             >
               studio@avante.gg
             </a>

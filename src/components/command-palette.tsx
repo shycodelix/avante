@@ -186,7 +186,7 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
             className="relative w-full max-w-xl border border-bone/20 bg-ink-2 shadow-[0_24px_80px_rgba(0,0,0,0.55)]"
           >
             <div className="flex items-center gap-3 border-b border-bone/10 px-4">
-              <span className="text-[11px] text-cobalt-text" aria-hidden>
+              <span className="text-[11px] text-chrome-text" aria-hidden>
                 ⌘
               </span>
               <input
@@ -249,7 +249,7 @@ export function CommandPalette({ index }: { index: SearchEntry[] }) {
                     className={cn(
                       "flex w-full items-baseline justify-between gap-4 border-l-2 px-4 py-2.5 text-left transition-colors",
                       position === active
-                        ? "border-cobalt bg-bone/[0.07]"
+                        ? "border-chrome bg-bone/[0.07]"
                         : "border-transparent",
                     )}
                   >

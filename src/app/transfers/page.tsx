@@ -184,7 +184,7 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
                         <span className="text-[10px] text-bone/59">{move.role}</span>
                         <span className="flex flex-wrap items-center gap-2 text-[12px] text-bone/69">
                           <span>{move.fromTeam}</span>
-                          <span className="text-cobalt-text" aria-hidden>
+                          <span className="text-chrome-text" aria-hidden>
                             →
                           </span>
                           <span className="text-bone">{move.toTeam}</span>
@@ -259,7 +259,7 @@ export default async function TransfersPage({ searchParams }: TransfersPageProps
                             className={cn(
                               "text-[13px]",
                               member.status === "new"
-                                ? "text-cobalt-text"
+                                ? "text-chrome-text"
                                 : "text-bone/81",
                             )}
                           >

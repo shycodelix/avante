@@ -35,7 +35,7 @@ export function StandingsTable({ rows }: { rows: StandingEntry[] }) {
                 key={row.teamId}
                 className={cn(
                   "border-b border-bone/8 transition-colors hover:bg-bone/[0.04]",
-                  isHome && "bg-cobalt/[0.10]",
+                  isHome && "bg-chrome/[0.10]",
                 )}
               >
                 <td className="py-2.5 pr-2 text-[11px] text-bone/59 tnum">

@@ -40,7 +40,7 @@ export function FreshnessBadge({
       }
     >
       <span
-        className={cn("h-1 w-1 rounded-full", stale ? "bg-cobalt" : "bg-bone/40")}
+        className={cn("h-1 w-1 rounded-full", stale ? "bg-chrome" : "bg-bone/40")}
         aria-hidden
       />
       Synced {formatRelative(fetchedAt, now)}

@@ -26,7 +26,7 @@ const STYLES: Record<string, BadgeStyle> = {
   },
   report: {
     label: "Report",
-    className: "border-cobalt/55 bg-cobalt/15 text-bone",
+    className: "border-chrome/55 bg-chrome/15 text-bone",
   },
   rumour: {
     label: "Rumour",
@@ -42,7 +42,7 @@ const STYLES: Record<string, BadgeStyle> = {
   },
   "free-entry": {
     label: "Free entry",
-    className: "border-cobalt/45 bg-cobalt/10 text-bone/84",
+    className: "border-chrome/45 bg-chrome/10 text-bone/84",
   },
   "invite-only": {
     label: "Invite only",
@@ -50,7 +50,7 @@ const STYLES: Record<string, BadgeStyle> = {
   },
   sources: {
     label: "Sources",
-    className: "border-cobalt/55 bg-cobalt/15 text-bone",
+    className: "border-chrome/55 bg-chrome/15 text-bone",
   },
   rumour_article: {
     label: "Rumour",

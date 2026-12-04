@@ -104,7 +104,7 @@ export function CosplayLightbox({
               </dl>
 
               {active.quote && (
-                <blockquote className="mt-6 border-l border-cobalt pl-4 text-[13px] leading-relaxed text-bone/75">
+                <blockquote className="mt-6 border-l border-chrome pl-4 text-[13px] leading-relaxed text-bone/75">
                   “{active.quote}”
                 </blockquote>
               )}

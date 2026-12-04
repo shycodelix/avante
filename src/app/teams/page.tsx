@@ -86,7 +86,7 @@ export default async function TeamsPage({ searchParams }: TeamsPageProps) {
     <div className="wrap py-16 md:py-24">
       <header className="max-w-2xl">
         <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-bone/55">
-          <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
+          <span className="h-1.5 w-1.5 bg-chrome" aria-hidden />
           Teams
         </p>
         <h1 className="mt-4 font-display text-[clamp(2.2rem,5vw,3.6rem)] leading-[0.98] tracking-[-0.045em] text-bone">

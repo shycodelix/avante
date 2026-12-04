@@ -27,7 +27,7 @@ export function EmptyState({
       )}
     >
       <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-bone/55">
-        <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
+        <span className="h-1.5 w-1.5 bg-chrome" aria-hidden />
         Nothing verified yet
       </p>
       <h2 className="mt-4 max-w-xl font-display text-[clamp(1.5rem,3vw,2.1rem)] leading-[1.06] tracking-[-0.035em] text-bone">
@@ -41,7 +41,7 @@ export function EmptyState({
             <li key={link.href}>
               <Link
                 href={link.href}
-                className="text-bone/80 underline decoration-cobalt decoration-2 underline-offset-4 transition-colors hover:text-bone"
+                className="text-bone/80 underline decoration-chrome decoration-2 underline-offset-4 transition-colors hover:text-bone"
               >
                 {link.label}
               </Link>

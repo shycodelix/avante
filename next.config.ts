@@ -41,6 +41,15 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 2_592_000,
   },
   poweredByHeader: false,
+  // Open Graph routes read the brand kit (lockup, ink-flow visual, licensed
+  // typefaces) from disk, so those files must ship inside the function bundle.
+  outputFileTracingIncludes: {
+    "/**": [
+      "./public/images/avante-lockup.png",
+      "./public/images/ink-flow.jpg",
+      "./src/fonts/og/*.ttf",
+    ],
+  },
   experimental: {
     // The client router keeps a visited RSC payload for 30s (dynamic) / 5min
     // (static). Hub filters are links, so going back to a filtered view is a

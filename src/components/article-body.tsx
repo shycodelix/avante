@@ -39,7 +39,7 @@ export function ArticleBody({
                 ))}
               </div>
               {block.quote && (
-                <blockquote className="mt-6 border-l border-cobalt pl-5">
+                <blockquote className="mt-6 border-l border-chrome pl-5">
                   <p className="font-display text-[clamp(1.15rem,1.9vw,1.5rem)] leading-[1.3] tracking-[-0.02em] text-bone">
                     “{block.quote.text}”
                   </p>

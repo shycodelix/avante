@@ -47,7 +47,7 @@ function ProjectTile({ project }: { project: StudioProject }) {
           sizes="(min-width: 1024px) 34vw, (min-width: 640px) 47vw, 100vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
-        <span className="absolute left-0 top-0 h-1 w-12 bg-cobalt" aria-hidden />
+        <span className="absolute left-0 top-0 h-1 w-12 bg-chrome" aria-hidden />
       </div>
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <h3 className="text-[15px] leading-snug tracking-[-0.02em] text-bone">
@@ -125,10 +125,10 @@ export default async function HomePage() {
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <section className="relative isolate overflow-hidden border-b border-bone/10">
         <ParallaxMedia
-          src="/images/arena.jpg"
-          alt="Arena crowd and stage lighting before a League of Legends final"
+          src="/images/ink-flow-hero.jpg"
+          alt="Avante Esports ink-flow key visual"
           className="absolute inset-0 -z-10"
-          imageClassName="object-[50%_38%] opacity-75"
+          imageClassName="object-[58%_46%] opacity-90"
           priority
           amount={14}
         />
@@ -141,7 +141,7 @@ export default async function HomePage() {
         <div className="wrap flex min-h-[calc(100svh-4rem)] flex-col justify-between gap-14 pb-6 pt-8 md:min-h-[calc(100svh-72px)] md:pt-12">
           <div className="hero-fade flex flex-wrap items-center justify-between gap-3 text-[11px] text-bone/66">
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
+              <span className="h-1.5 w-1.5 bg-chrome" aria-hidden />
               Cebu-born esports media house
             </span>
             <span className="text-bone/57">Cebu · Philippines · est. 2019</span>
@@ -163,7 +163,7 @@ export default async function HomePage() {
                   {articles.length > 0 && (
                     <Link
                       href="/news"
-                      className="group inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-white"
+                      className="group inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-chrome hover:text-ink"
                     >
                       Read the newsroom
                       <span className="transition-transform duration-300 group-hover:translate-x-1">
@@ -245,7 +245,7 @@ export default async function HomePage() {
                   className="flex items-center gap-6 whitespace-nowrap px-6 py-3 text-[11px] text-bone/59"
                 >
                   {title.name}
-                  <span className="h-1 w-1 rotate-45 bg-cobalt/70" aria-hidden />
+                  <span className="h-1 w-1 rotate-45 bg-chrome/70" aria-hidden />
                 </span>
               ))}
             </div>
@@ -268,7 +268,7 @@ export default async function HomePage() {
               <h3 className="mt-3 font-display text-[1.35rem] leading-none tracking-[-0.03em] text-bone">
                 {pillar.name}
               </h3>
-              <p className="mt-2 text-[12px] text-cobalt-text">{pillar.lead}</p>
+              <p className="mt-2 text-[12px] text-chrome-text">{pillar.lead}</p>
               <p className="mt-3 text-[12px] leading-relaxed text-bone/63">
                 {pillar.summary}
               </p>
@@ -302,7 +302,7 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <p className="mt-10 max-w-3xl border-l-2 border-cobalt pl-5 font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-[1.15] tracking-[-0.03em] text-bone/84">
+        <p className="mt-10 max-w-3xl border-l-2 border-chrome pl-5 font-display text-[clamp(1.2rem,2vw,1.6rem)] leading-[1.15] tracking-[-0.03em] text-bone/84">
           {brand.belief}
         </p>
       </section>
@@ -484,7 +484,7 @@ export default async function HomePage() {
 
                 <Link
                   href="/cosplay"
-                  className="mt-8 inline-flex items-center gap-2 border-b border-ink/25 pb-1 text-[12px] text-ink/75 transition-colors hover:border-cobalt hover:text-ink"
+                  className="mt-8 inline-flex items-center gap-2 border-b border-ink/25 pb-1 text-[12px] text-ink/75 transition-colors hover:border-ink hover:text-ink"
                 >
                   See all {cosplay.length} features
                   <span aria-hidden>→</span>
@@ -539,7 +539,7 @@ export default async function HomePage() {
         <div className="wrap grid gap-10 py-20 md:grid-cols-12 md:gap-8 md:py-28">
           <div className="md:col-span-7">
             <p className="flex items-center gap-2 text-[11px] text-bone/61">
-              <span className="h-1.5 w-1.5 bg-cobalt" aria-hidden />
+              <span className="h-1.5 w-1.5 bg-chrome" aria-hidden />
               Work with us
             </p>
             <h2 className="display-xl mt-4 max-w-[14ch]">Bring us the brief.</h2>
@@ -553,7 +553,7 @@ export default async function HomePage() {
           <div className="md:col-span-4 md:col-start-9 md:border-l md:border-bone/10 md:pl-8">
             <a
               href="mailto:studio@avante.gg"
-              className="font-display text-[clamp(1.3rem,2.2vw,1.8rem)] tracking-[-0.03em] text-bone decoration-cobalt decoration-2 underline-offset-8 hover:underline"
+              className="font-display text-[clamp(1.3rem,2.2vw,1.8rem)] tracking-[-0.03em] text-bone decoration-chrome decoration-2 underline-offset-8 hover:underline"
             >
               studio@avante.gg
             </a>

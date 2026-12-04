@@ -17,8 +17,8 @@ when it has one and `public/images/brand-card.jpg` otherwise. Both
 `generateMetadata` and `newsArticleJsonLd()` read from it, so `og:image`,
 `twitter:image`, `image` and `thumbnailUrl` can never disagree.
 
-The card is composed from approved brand assets: the white wordmark over the
-ink-flow key visual, with a cobalt accent rule. It is brand furniture, not
+The card is composed from the identity kit: the official lockup over the
+ink-flow key visual, set in IT Kroxen and Helvena. It is brand furniture, not
 reportage, and it is metadata-only — the article hero still renders only a real
 photograph.
 

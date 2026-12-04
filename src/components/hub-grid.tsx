@@ -29,7 +29,7 @@ export function HubGrid({ hubs }: { hubs: HubDefinition[] }) {
             </span>
           </div>
           <span
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-cobalt transition-transform duration-500 group-hover:scale-x-100"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-chrome transition-transform duration-500 group-hover:scale-x-100"
             aria-hidden
           />
         </Link>

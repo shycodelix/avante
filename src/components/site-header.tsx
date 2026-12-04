@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { BrandLockup } from "@/components/brand-lockup";
 import { cn } from "@/lib/cn";
 import { COMMAND_EVENT } from "@/lib/events";
 import { getLenis } from "@/lib/lenis-store";
@@ -122,13 +123,11 @@ export function SiteHeader({
         <div className="wrap flex h-16 items-center justify-between gap-4 md:h-[72px]">
           <Link
             href="/"
-            className="group flex shrink-0 items-baseline gap-2"
+            className="group flex shrink-0 items-center gap-2"
             aria-label="Avante Esports — home"
           >
-            <span className="font-display text-[1.4rem] font-extrabold leading-none tracking-[-0.055em] md:text-2xl">
-              AVANTE
-            </span>
-            <span className="mb-[3px] block h-2 w-2 bg-cobalt transition-transform duration-300 group-hover:translate-x-0.5" />
+            <BrandLockup className="h-5 w-auto text-bone md:h-[22px]" />
+            <span className="mb-[3px] block h-1.5 w-1.5 bg-chrome transition-transform duration-300 group-hover:translate-x-0.5" />
           </Link>
 
           <nav aria-label="Primary" className="hidden items-center lg:flex">
@@ -146,7 +145,7 @@ export function SiteHeader({
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute inset-x-3 -bottom-px h-px bg-cobalt" />
+                    <span className="absolute inset-x-3 -bottom-px h-px bg-chrome" />
                   )}
                 </Link>
               );
@@ -298,7 +297,7 @@ export function SiteHeader({
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-bone/10 pt-4 text-[11px] text-bone/65">
                 <span>Cebu · Philippines · est. 2019</span>
                 <a
-                  className="text-bone/81 underline decoration-cobalt decoration-2 underline-offset-4"
+                  className="text-bone/81 underline decoration-chrome decoration-2 underline-offset-4"
                   href="mailto:studio@avante.gg"
                 >
                   studio@avante.gg

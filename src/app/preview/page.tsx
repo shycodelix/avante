@@ -59,7 +59,7 @@ export default async function PreviewIndexPage() {
       <Link
         href="/api/draft/disable"
         prefetch={false}
-        className="mt-10 inline-flex border-b border-bone/25 pb-1 text-[12px] text-bone/75 transition-colors hover:border-cobalt hover:text-bone"
+        className="mt-10 inline-flex border-b border-bone/25 pb-1 text-[12px] text-bone/75 transition-colors hover:border-chrome hover:text-bone"
       >
         Exit preview
       </Link>

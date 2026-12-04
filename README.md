@@ -49,12 +49,15 @@ active, substitute/inactive, coach, analyst or manager, and `/teams/[slug]`
 renders those groups separately. Country codes are normalised by
 `lib/esports/countries.ts` and rendered by `components/ui/country-flag.tsx`.
 
-**Design system:** tokens live in `src/app/globals.css` under `@theme` — graphite
-surfaces (`ink`), warm paper (`bone`), one structural accent (`cobalt`) used for
-links, structure and focus, and one status colour (`live` red) reserved for live
-state. Type is Bricolage Grotesque (display) and Instrument Sans (UI/data), both
-loaded through `next/font` and self-hosted at build time. Cards are square-cornered
-with 1px structural borders rather than shadows; radius is a deliberate non-feature.
+**Design system:** the identity is monochrome. Tokens live in `src/app/globals.css`
+under `@theme` — ink-black surfaces, off-white `bone` type, one structural fill
+(`chrome`, pure white) for rules, marks and focus, and one status colour (`live`
+red) reserved for live state. Type is the brand kit's own faces: IT Kroxen
+(display, Black for headlines) and Helvena (UI/data), self-hosted as woff2 from
+`src/fonts` through `next/font/local`. The lockup in `components/brand-lockup.tsx`
+is traced from `Avante-v2.2-WHITE.svg`; share cards are rendered from the same kit
+by `lib/brand/og.ts`. Cards are square-cornered with 1px structural borders rather
+than shadows; radius is a deliberate non-feature.
 
 ### Motion layer
 

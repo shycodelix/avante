@@ -15,7 +15,7 @@ const STATUS_LABEL: Record<ProPlayer["status"], string> = {
 
 const STATUS_TONE: Record<ProPlayer["status"], string> = {
   active: "border-bone/20 text-bone/70",
-  substitute: "border-cobalt/50 text-cobalt-text",
+  substitute: "border-chrome/50 text-chrome-text",
   inactive: "border-bone/15 text-bone/50",
   coach: "border-bone/20 text-bone/70",
   analyst: "border-bone/15 text-bone/60",

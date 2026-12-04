@@ -99,7 +99,7 @@ export default async function CosplayPage() {
               <h2 className="display-lg mt-3">
                 {hero.character}, built from foam and stubbornness.
               </h2>
-              <blockquote className="mt-5 border-l border-cobalt pl-4 text-[14px] leading-relaxed text-bone/75">
+              <blockquote className="mt-5 border-l border-chrome pl-4 text-[14px] leading-relaxed text-bone/75">
                 “{hero.quote}”
               </blockquote>
               <p className="mt-3 text-[11px] text-bone/59">
@@ -192,7 +192,7 @@ export default async function CosplayPage() {
           {craftNight && (
             <Link
               href="/events"
-              className="inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-cobalt hover:text-white"
+              className="inline-flex items-center gap-3 bg-bone px-5 py-3 text-[12px] font-medium text-ink transition-colors hover:bg-chrome hover:text-ink"
             >
               See the calendar <span aria-hidden>→</span>
             </Link>
