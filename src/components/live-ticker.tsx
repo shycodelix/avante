@@ -199,19 +199,28 @@ export function LiveTicker({ board }: { board: LiveBoard }) {
 
         <div
           // A scrollable region keyboard readers can reach: without focus it is
-          // reachable only by pointer on a desktop pointer device.
+          // reachable only by pointer on a desktop pointer device. The group role
+          // is what makes the label reach a reader; a bare focusable div has no
+          // semantics to attach it to.
           tabIndex={0}
+          role="group"
           aria-label="Live and upcoming matches, scrolls sideways"
           className="hide-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto focus-visible:outline focus-visible:outline-1 focus-visible:outline-cobalt"
         >
-          {entries.map((match) => (
-            <TickerItem
-              key={`${match.source}-${match.id}`}
-              match={match}
-              reference={currentBoard.generatedAt}
-              titleFilter={titleFilter}
-            />
-          ))}
+          {entries.length === 0 ? (
+            <span className="text-[10px] text-bone/40">
+              No matches for this title in the fetched window.
+            </span>
+          ) : (
+            entries.map((match) => (
+              <TickerItem
+                key={`${match.source}-${match.id}`}
+                match={match}
+                reference={currentBoard.generatedAt}
+                titleFilter={titleFilter}
+              />
+            ))
+          )}
         </div>
 
         <Link

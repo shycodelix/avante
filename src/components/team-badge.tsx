@@ -13,6 +13,17 @@ const SIZES = {
   lg: "h-10 w-10",
 } as const;
 
+/**
+ * The rendered width of each size, so the optimizer sends a 24–40px crest
+ * instead of the full 1080px source. Without it every crest in every table
+ * and grid downloaded the intrinsic size the badge never renders at.
+ */
+const RENDERED_SIZES = {
+  sm: "24px",
+  md: "32px",
+  lg: "40px",
+} as const;
+
 /** Below this mean luminance a crest disappears into the dark card. */
 const DARK_CREST_LUMINANCE = 0.34;
 
@@ -99,6 +110,7 @@ export function TeamBadge({
         alt=""
         width={1080}
         height={1080}
+        sizes={RENDERED_SIZES[size]}
         unoptimized={src.startsWith("https://")}
         onLoad={(event) => adaptDarkCrest(event.currentTarget)}
         onError={() => setFailedSource(src)}

@@ -574,6 +574,7 @@ budget.
 | `npm run audit:dom` | starts the built app with providers off (`npm run build` first) and asserts one `<h1>` per route, one `<main>`, an `en` `lang`, and a labelled `<nav>` per landmark, sampling the dynamic routes from `sitemap.xml`; a failure names the route and what it shipped wrong, and is a real regression in the page's structure, not a flake |
 | `npm run lint` | ESLint with the Next.js config. The toolchain is still run through pinned `npm exec` packages; dispatch the *Lock lint dependencies* workflow once and it is committed to the lockfile, after which the script is plain `eslint .` |
 | `node scripts/js-budgets.mjs` | gzipped client JS against `docs/js-budgets.json`; `--report` prints without failing |
+| `node scripts/dom-audit.mjs` | one `h1` and one `<main>` per page, labelled `<nav>`s, a stated `lang`, parseable JSON-LD, and a 1200×630 PNG from every generated card; needs `npm run build` first, and CI runs it after verify |
 
 Two workflows are not per-push:
 

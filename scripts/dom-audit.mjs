@@ -1,9 +1,11 @@
 /**
- * Landmark and heading audit.
+ * Landmark, heading and card audit.
  *
  * Starts the built app (`next start`, providers disabled) and asserts, against
- * the HTML each route actually serves, what the source-only checks cannot: one
- * `<h1>` per route, and a labelled `<nav>` for every landmark.
+ * what each route actually serves, what the source-only checks cannot: one
+ * `<h1>` per route, a labelled `<nav>` for every landmark, a parseable
+ * JSON-LD block, exactly one `<main>`, a stated language, and a 1200×630 PNG
+ * from every generated social card.
  *
  * Static routes come from `docs/routes.md` — the same table the route inventory
  * guards — and the dynamic `[slug]` routes are sampled from `sitemap.xml`, one
@@ -15,7 +17,7 @@
  * it after the verify step, which has already built the app.
  */
 
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -69,10 +71,16 @@ async function waitForServer(deadline) {
   return false;
 }
 
-/** One representative URL per dynamic route, taken from the sitemap. */
+/**
+ * One representative URL per dynamic route, taken from the sitemap.
+ *
+ * The sampled paths come back too: a dynamic card route needs a live page for
+ * its `[slug]`, and that is the same sample the page audit used.
+ */
 async function sampleDynamicRoutes(routes) {
   const dynamic = routes.filter((route) => route.includes("["));
   const samples = [];
+  const paths = [];
 
   if (dynamic.length > 0) {
     const response = await fetch(`${BASE}/sitemap.xml`);
@@ -80,13 +88,15 @@ async function sampleDynamicRoutes(routes) {
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
     // Sitemap locations are absolute against the deployment's own host, so the
     // audit keeps only the path and serves it from the local server.
-    const paths = locs.flatMap((loc) => {
-      try {
-        return [new URL(loc).pathname];
-      } catch {
-        return [];
-      }
-    });
+    paths.push(
+      ...locs.flatMap((loc) => {
+        try {
+          return [new URL(loc).pathname];
+        } catch {
+          return [];
+        }
+      }),
+    );
 
     for (const route of dynamic) {
       const prefix = route.replace(/\[[^\]]+\]/g, "");
@@ -96,7 +106,7 @@ async function sampleDynamicRoutes(routes) {
     }
   }
 
-  return samples;
+  return { urls: samples, paths };
 }
 
 async function audit(url) {
@@ -144,6 +154,91 @@ async function audit(url) {
   return { url, ok: problems.length === 0, problems };
 }
 
+/**
+ * Every generated social card in the app tree.
+ *
+ * A card is a route of its own, so a generator that throws is a 500 no page
+ * check sees: the shared link unfurls into an error page. Reading the tree
+ * means a new card is audited without a list to keep in step.
+ */
+async function findCards(dir) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const found = [];
+
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...(await findCards(full)));
+    else if (entry.name === "opengraph-image.tsx" || entry.name === "twitter-image.tsx") {
+      found.push(full);
+    }
+  }
+
+  return found;
+}
+
+async function cardUrls(paths) {
+  const appDir = path.join(root, "src", "app");
+  const urls = [];
+
+  for (const file of await findCards(appDir)) {
+    const segments = path
+      .relative(appDir, path.dirname(file))
+      .split(path.sep)
+      .filter((segment) => segment && !/^\(.*\)$/.test(segment));
+    const route = segments.length > 0 ? `/${segments.join("/")}` : "/";
+    const name = path.basename(file, ".tsx");
+
+    if (route.includes("[")) {
+      const prefix = route.replace(/\[[^\]]+\]/g, "");
+      const sample = paths.find((pathname) => pathname.startsWith(prefix) && pathname !== prefix);
+      if (!sample) {
+        console.log(`note ${route}/${name}: no live sample in sitemap.xml, skipped`);
+        continue;
+      }
+      urls.push(`${BASE}${sample}/${name}`);
+      continue;
+    }
+
+    urls.push(`${BASE}${route === "/" ? "" : route}/${name}`);
+  }
+
+  return urls;
+}
+
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+async function auditCard(url) {
+  const response = await fetch(url, { redirect: "follow" });
+  if (!response.ok) {
+    return { url, ok: false, problems: [`answered HTTP ${response.status}`] };
+  }
+
+  const type = response.headers.get("content-type") ?? "";
+  if (!type.startsWith("image/png")) {
+    return {
+      url,
+      ok: false,
+      problems: [`content type ${type || "missing"}, expected image/png`],
+    };
+  }
+
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length < 24 || !bytes.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    return { url, ok: false, problems: ["not a PNG"] };
+  }
+
+  // The card's own header states its size: an unfurler crops to 1200×630, so a
+  // different size is a letterboxed preview rather than the card designed here.
+  const width = bytes.readUInt32BE(16);
+  const height = bytes.readUInt32BE(20);
+  const problems = [];
+  if (width !== 1200 || height !== 630) {
+    problems.push(`${width}×${height}, expected 1200×630`);
+  }
+
+  return { url, ok: problems.length === 0, problems };
+}
+
 const routes = await readRoutes();
 const child = startServer();
 let failed = false;
@@ -154,19 +249,22 @@ try {
     process.exit(1);
   }
 
+  const { urls: dynamicUrls, paths } = await sampleDynamicRoutes(routes);
   const urls = [
     ...routes.filter((route) => !route.includes("[")).map((route) => `${BASE}${route}`),
-    ...(await sampleDynamicRoutes(routes)),
+    ...dynamicUrls,
   ];
+  const cards = await cardUrls(paths);
 
   const results = [];
   for (const url of urls) results.push(await audit(url));
+  for (const url of cards) results.push(await auditCard(url));
 
   for (const result of results) {
     const suffix = result.problems.length > 0 ? ` — ${result.problems.join("; ")}` : "";
     console.log(`${result.ok ? "ok  " : "FAIL"} ${result.url}${suffix}`);
   }
-  console.log(`\n${results.filter((r) => r.ok).length}/${results.length} routes clean.`);
+  console.log(`\n${results.filter((r) => r.ok).length}/${results.length} pages and cards clean.`);
 
   failed = results.some((result) => !result.ok);
 } finally {

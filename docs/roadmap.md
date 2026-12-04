@@ -753,3 +753,28 @@ and transfers, and device/screen-reader QA.
   memory fallback).
 - **CI was green on the previous pass** (`5a33b78`). The *Lock lint
   dependencies* workflow still awaits its one dispatch in the Actions tab.
+
+
+
+## Shipped — the card route and crest pass
+
+- **Every generated card is audited, not only the pages.** `scripts/dom-audit.mjs`
+  now finds each `opengraph-image` / `twitter-image` in the app tree, requests
+  it from the built app, and requires a 200 `image/png` whose header says
+  1200×630 — a generator that throws is a 500 no page check ever sees, and an
+  unfurler crops a card of the wrong size. A dynamic card reuses the same
+  sitemap sample the page audit used, and an empty desk is skipped with a note.
+- **Every crest asks for its rendered size.** `TeamBadge` rendered a 1080px
+  source at 24–40px with no `sizes`, so every badge in every table and grid
+  downloaded the intrinsic size; it now declares "24px" / "32px" / "40px" by size,
+  which also covers the bracket snapshot and standings tables.
+- **The ticker's scroll region is named for a reader.** The focusable strip had
+  an `aria-label` and no role, which leaves the label attached to nothing; it is
+  now a `group`. A title-filtered strip with no matches says so, instead of
+  rendering an empty row under a "0 scheduled" counter.
+- **Retired, already correct:** the palette already announces "No results" in a
+  polite live region; `openGraphBase` already sets `og:image:alt`; the card
+  image data URI needs no per-source cache because each card renders one image;
+  and `lenis-store` holds one instance with no subscriptions to leak.
+- **CI was green on the previous pass** (`6f8d9cd`). The *Lock lint
+  dependencies* workflow still awaits its one dispatch in the Actions tab.
