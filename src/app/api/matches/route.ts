@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { allowedValue } from "@/lib/site";
 import { getLiveBoard, getTitles } from "@/lib/content";
+import { boardEtag, hasEtag } from "@/lib/etag";
 
 /** `GET /api/matches?title=valorant&status=live` */
 export const revalidate = 60;
@@ -23,13 +24,13 @@ export async function GET(request: Request) {
   );
 
   // Same board, same tag: a poller revalidates instead of re-downloading rows.
-  const etag = `"matches-${board.generatedAt}-${title ?? "all"}-${status ?? "all"}"`;
+  const etag = boardEtag("matches", board.generatedAt, title, status);
   const headers = {
     ETag: etag,
     "Cache-Control": "public, s-maxage=60, stale-while-revalidate=240",
   };
 
-  if (request.headers.get("if-none-match") === etag) {
+  if (hasEtag(request.headers, etag)) {
     return new Response(null, { status: 304, headers });
   }
 

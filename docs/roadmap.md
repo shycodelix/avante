@@ -267,3 +267,27 @@ Anything that needs a secret, a licensed source or production evidence stays und
 - **Route inventory doc.** Generate `docs/routes.md` from the `app/` tree (path,
   rendering mode, revalidate window, data source) so SEO and caching behaviour can be
   reviewed without reading each page.
+
+
+## Shipped — latest pass
+
+- **One entity tag for the board routes.** `src/lib/etag.ts` builds the tag and
+  matches `If-None-Match` (weak tags and comma-separated lists included) for
+  `/api/matches`, `/api/stats`, `/api/tournaments` and `/api/ticker`; the ticker
+  client sends the tag it already holds, so an unchanged window costs no payload.
+  Those routes answer `304` instead of a body, so they lose the file-level
+  prerender and keep their cache window in `Cache-Control`.
+- **Validated filters on every hub.** `/tournaments` now uses the same
+  `allowedValue` guard as its metadata, so a hand-typed `?title=` or `?status=`
+  falls back to the unfiltered circuit instead of an empty list.
+- **Calendar date presets.** `/events` accepts `?when=month|30d`, measured from
+  the desk's reference instant in `src/lib/event-window.ts`, so a preset link
+  shows the same window on any device; a hand-typed value falls back.
+- **Public-status assertion in CI.** The scheduled sync fails when
+  `/api/health` answers anything but `detail: "public"`, or includes a `setup`
+  block, to a caller without the revalidation secret.
+- **Newsroom sitemap timestamp.** `/news` carries `lastModified` from its newest
+  story. `/authors` still has none: a byline has no source timestamp.
+- **Final lint warnings cleared.** The division page's brand mark and the pubmat's
+  unknown-size fallback both go through `next/image`, so no `no-img-element`
+  warning is left.

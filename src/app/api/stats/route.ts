@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { allowedValue } from "@/lib/site";
 import { getLiveBoard, getOpenDotaStats, getTitles } from "@/lib/content";
+import { boardEtag, hasEtag } from "@/lib/etag";
 
 /** `GET /api/stats?title=dota-2` */
 export const revalidate = 1800;
@@ -21,13 +22,13 @@ export async function GET(request: Request) {
   );
 
   // Same board, same tag: a poller revalidates instead of re-downloading.
-  const etag = `"stats-${board.generatedAt}-${title ?? "all"}"`;
+  const etag = boardEtag("stats", board.generatedAt, title);
   const headers = {
     ETag: etag,
     "Cache-Control": "public, s-maxage=600, stale-while-revalidate=3600",
   };
 
-  if (request.headers.get("if-none-match") === etag) {
+  if (hasEtag(request.headers, etag)) {
     return new Response(null, { status: 304, headers });
   }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { CountryFlag } from "@/components/country-flag";
@@ -51,11 +52,6 @@ export const metadata: Metadata = {
     ],
   },
 };
-
-function initials(handle: string): string {
-  const cleaned = handle.replace(/[^a-zA-Z0-9]/g, "");
-  return (cleaned.slice(0, 2) || "AV").toUpperCase();
-}
 
 export default async function ValorantTeamPage() {
   const team = VALORANT_TEAM;
@@ -119,12 +115,15 @@ export default async function ValorantTeamPage() {
         </a>
         <div className="flex flex-wrap items-center justify-between gap-5 border-b border-bone/10 pb-6">
           <div className="flex items-center gap-3">
-            <img
+            {/* The mark is a local SVG, so it is served as it is: `unoptimized`
+                keeps the optimizer out of a vector it cannot improve. */}
+            <Image
               src="/brand/avante-mark.svg"
               alt=""
               aria-hidden
               width={40}
               height={40}
+              unoptimized
               className="h-10 w-10 shrink-0 object-contain"
             />
             <div>

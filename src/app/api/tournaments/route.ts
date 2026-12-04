@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { allowedValue } from "@/lib/site";
 import { getLiveBoard, getTitles, getTournamentList } from "@/lib/content";
+import { boardEtag, hasEtag } from "@/lib/etag";
 
 /** `GET /api/tournaments?title=mobile-legends&status=upcoming` */
 export const revalidate = 300;
@@ -22,13 +23,13 @@ export async function GET(request: Request) {
   ]);
 
   // Same board, same tag: a poller revalidates instead of re-downloading rows.
-  const etag = `"tournaments-${board.generatedAt}-${title ?? "all"}-${status ?? "all"}"`;
+  const etag = boardEtag("tournaments", board.generatedAt, title, status);
   const headers = {
     ETag: etag,
     "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
   };
 
-  if (request.headers.get("if-none-match") === etag) {
+  if (hasEtag(request.headers, etag)) {
     return new Response(null, { status: 304, headers });
   }
 

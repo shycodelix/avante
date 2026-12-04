@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { TeamBadge } from "@/components/team-badge";
 import { teamById, titleById } from "@/data/catalogue";
@@ -118,6 +118,8 @@ export function LiveTickerFallback() {
 export function LiveTicker({ board }: { board: LiveBoard }) {
   const [currentBoard, setCurrentBoard] = useState(board);
   const titleFilter = useSearchParams().get("title");
+  // The tag of the board already on screen, so an unchanged window is a 304.
+  const etag = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -128,7 +130,10 @@ export function LiveTicker({ board }: { board: LiveBoard }) {
         const response = await fetch("/api/ticker", {
           cache: "no-store",
           signal: AbortSignal.timeout(8_000),
+          headers: etag.current ? { "if-none-match": etag.current } : undefined,
         });
+        // Nothing has moved since the last read: keep the board as it is.
+        if (response.status === 304) return;
         if (!response.ok) return;
         const payload: unknown = await response.json();
         if (typeof payload !== "object" || payload === null) return;
@@ -145,6 +150,7 @@ export function LiveTicker({ board }: { board: LiveBoard }) {
         // reload, so an empty refresh keeps the board already on screen.
         if (data.live.length === 0 && data.upcoming.length === 0) return;
 
+        etag.current = response.headers.get("etag");
         setCurrentBoard((current) => ({ ...current, ...data }));
       } catch {
         // Keep the last server-rendered ticker when the refresh route is unavailable.

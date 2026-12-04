@@ -136,9 +136,11 @@ access contribute in parallel, each allowed to fail on its own. Results are
 normalised, cached, de-duplicated and split into live / upcoming / completed; the
 board never substitutes fixture data when providers return none.
 
-The ticker polls `/api/ticker` every 60 seconds; the route reads the same cached
-board and reserves a fixed-height strip. `/matches` uses ISR (`revalidate = 60`)
-for the near-live board. Provider team names, acronyms and HTTPS logo URLs travel
+The ticker polls `/api/ticker` every 60 seconds, sending the board's entity tag
+back so an unchanged window answers `304` and costs no payload; the route reads
+the same cached board and reserves a fixed-height strip. Every board-backed JSON
+route builds and matches that tag through `src/lib/etag.ts`. `/matches` uses ISR
+(`revalidate = 60`) for the near-live board. Provider team names, acronyms and HTTPS logo URLs travel
 with normalized match rows. Failed or missing logos fall back to the monochrome
 Avante mark. Tournament stage schedules are assembled only from matches carrying
 the matching PandaScore tournament id.

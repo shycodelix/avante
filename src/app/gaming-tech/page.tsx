@@ -40,9 +40,27 @@ export default async function GamingTechPage() {
 
       <div className="wrap py-12 md:py-16">
         {articles.length === 0 ? (
-          <p className="text-sm text-bone/45">
-            Nothing filed on this desk yet.
-          </p>
+          <div className="border border-bone/15 bg-ink-2 p-8">
+            <h2 className="display-lg">Nothing filed on this desk yet.</h2>
+            <p className="mt-3 max-w-md text-sm text-bone/55">
+              Hardware and design pieces land here when the desk files one. The
+              newsroom carries everything else in the meantime.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link
+                href="/news"
+                className="border border-bone/20 px-2.5 py-1 text-[11px] text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+              >
+                The newsroom
+              </Link>
+              <Link
+                href="/news?q=gaming"
+                className="border border-bone/20 px-2.5 py-1 text-[11px] text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+              >
+                Search &ldquo;gaming&rdquo;
+              </Link>
+            </div>
+          </div>
         ) : (
           <>
             {lead && <ArticleCard article={lead} variant="lead" />}

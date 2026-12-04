@@ -73,11 +73,17 @@ export function Pubmat({
             className={cn("block h-auto w-full bg-transparent object-contain", className)}
           />
         ) : (
-          <img
+          // Unknown natural size: the poster still sets its own height, so it
+          // needs no reserved box — zero dimensions plus `w-full h-auto` is the
+          // plain `<img>` behaviour, without an unsized element in the markup.
+          <Image
             src={src}
             alt={alt}
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
+            width={0}
+            height={0}
+            sizes={sizes ?? "100vw"}
+            priority={priority}
+            unoptimized={remote}
             className={cn("block h-auto w-full bg-transparent object-contain", className)}
           />
         )}

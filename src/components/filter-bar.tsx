@@ -159,7 +159,12 @@ export function FilterBar({
         </div>
 
         {chips.length > 0 && (
-          <ul className="mt-3 flex flex-wrap items-center gap-1.5">
+          <ul
+            // Entering the list of chips is the moment a reader wants to know
+            // how many rows are left, so the count describes the list.
+            aria-describedby={resultLabel ? "filter-result-count" : undefined}
+            className="mt-3 flex flex-wrap items-center gap-1.5"
+          >
             {chips.map((chip) => (
               <li key={chip.key}>
                 <Link
@@ -180,7 +185,11 @@ export function FilterBar({
           // Announces the count when a filter changes, since the list itself
           // re-renders without moving focus.
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p aria-live="polite" className="text-[11px] text-bone/35">
+            <p
+              id="filter-result-count"
+              aria-live="polite"
+              className="text-[11px] text-bone/35"
+            >
               {resultLabel}
             </p>
             {hasFilters && (

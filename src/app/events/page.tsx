@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { allowedValue, canonicalPath, openGraphBase, twitterBase } from "@/lib/site";
 import { breadcrumbJsonLd, eventsJsonLd } from "@/lib/structured-data";
+import { EVENT_WINDOWS, inEventWindow } from "@/lib/event-window";
 
 import { EventList } from "@/components/event-list";
 import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
-import { getEvents, getTitles } from "@/lib/content";
+import { SEED_NOW, getEvents, getTitles } from "@/lib/content";
 
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ format?: string; title?: string }>;
+  searchParams: Promise<{ format?: string; title?: string; when?: string }>;
 }): Promise<Metadata> {
   const params = await searchParams;
   const canonical = canonicalPath("/events", {
     format: allowedValue(params.format, ["lan", "online", "hybrid"] as const),
     title: allowedValue(params.title, getTitles().map((title) => title.id)),
+    when: allowedValue(params.when, EVENT_WINDOWS),
   });
   const card = {
     url: "/events/opengraph-image",
@@ -36,7 +39,7 @@ export async function generateMetadata({
 export const revalidate = 600;
 
 interface EventsPageProps {
-  searchParams: Promise<{ format?: string; title?: string }>;
+  searchParams: Promise<{ format?: string; title?: string; when?: string }>;
 }
 
 export default async function EventsPage({ searchParams }: EventsPageProps) {
@@ -45,11 +48,17 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
   // rendering an empty calendar that looks like a genuine empty result.
   const format = allowedValue(params.format, ["lan", "online", "hybrid"] as const) ?? "all";
   const titleId = allowedValue(params.title, getTitles().map((title) => title.id)) ?? "all";
+  // A preset is measured from the desk's own reference instant, so the same link
+  // shows the same window on every device until the calendar is fed live events.
+  const when = allowedValue(params.when, EVENT_WINDOWS) ?? "all";
 
-  const [events, titles] = await Promise.all([
+  const [calendar, titles] = await Promise.all([
     getEvents({ format, titleId }),
     Promise.resolve(getTitles()),
   ]);
+  const events = calendar.filter((event) =>
+    inEventWindow(event.endDate, SEED_NOW.toISOString(), when),
+  );
 
   return (
     <>
@@ -110,14 +119,44 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
               ...titles.map((title) => ({ value: title.id, label: title.short })),
             ],
           },
+          {
+            key: "when",
+            label: "When",
+            options: [
+              { value: "all", label: "Every date" },
+              { value: "month", label: "This month" },
+              { value: "30d", label: "Next 30 days" },
+            ],
+          },
         ]}
-        current={{ format: params.format, title: params.title }}
+        current={{ format: params.format, title: params.title, when: params.when }}
         searchPlaceholder="Search events"
         resultLabel={`${events.length} dates in view`}
       />
 
       <div className="wrap py-12 md:py-16">
-        <EventList events={events} />
+        {/* The calendar has its own empty state; a filtered view gets one that
+            names the window rather than repeating the generic notice. */}
+        {events.length > 0 && <EventList events={events} />}
+
+        {events.length === 0 && (
+          <div className="border border-bone/15 bg-ink-2 p-8">
+            <h2 className="display-lg">
+              {when === "all" ? "No date in this view." : "Nothing in this window."}
+            </h2>
+            <p className="mt-3 max-w-md text-sm text-bone/55">
+              {when === "all"
+                ? "No date matches this format and title yet. The whole calendar is still there."
+                : "No Avante date falls inside this window. The whole calendar is one click away."}
+            </p>
+            <Link
+              href="/events"
+              className="mt-6 inline-flex border-b border-bone/25 pb-1 text-[12px] text-bone/70 transition-colors hover:border-cobalt hover:text-bone"
+            >
+              Every date on the calendar
+            </Link>
+          </div>
+        )}
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-bone/10 pt-5 text-[11px] text-bone/35">
           <span>

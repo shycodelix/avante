@@ -11,7 +11,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { titleById } from "@/data/catalogue";
 import { getLiveBoard, getTitles, getTournamentList } from "@/lib/content";
 import { formatDateRange } from "@/lib/format";
-import type { TitleId, Tournament, TournamentStatus } from "@/lib/types";
+import type { Tournament } from "@/lib/types";
 
 export async function generateMetadata({
   searchParams,
@@ -40,6 +40,8 @@ export async function generateMetadata({
 }
 
 export const dynamic = "force-dynamic";
+
+const STATUSES = ["active", "upcoming", "completed"] as const;
 
 interface TournamentsPageProps {
   searchParams: Promise<{ title?: string; status?: string }>;
@@ -98,8 +100,10 @@ function TournamentCard({ tournament }: { tournament: Tournament }) {
 
 export default async function TournamentsPage({ searchParams }: TournamentsPageProps) {
   const params = await searchParams;
-  const titleId = (params.title ?? "all") as TitleId | "all";
-  const status = (params.status ?? "all") as TournamentStatus | "all";
+  // A hand-typed or stale URL falls back to the unfiltered circuit rather than
+  // rendering an empty list that looks like a genuine empty result.
+  const titleId = allowedValue(params.title, getTitles().map((title) => title.id)) ?? "all";
+  const status = allowedValue(params.status, STATUSES) ?? "all";
 
   const [tournaments, titles, board] = await Promise.all([
     getTournamentList({ titleId, status }),

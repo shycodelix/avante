@@ -113,6 +113,30 @@ jobs:
             exit 1
           fi
 
+      # The public status surface must not expose deployment detail to an
+      # anonymous caller: a leaked secret would show up as `detail: "operator"`
+      # or a `setup` block here, before anyone notices in production.
+      - name: Check the public status surface
+        if: success()
+        env:
+          SITE: ${{ vars.SITE_URL || 'https://avanteesports.vercel.app' }}
+        run: |
+          code=$(curl --silent --output health.json --write-out '%{http_code}' \
+            --max-time 30 "$SITE/api/health" || true)
+          if [ "$code" != "200" ]; then
+            echo "::error::/api/health answered HTTP $code."
+            exit 1
+          fi
+          if ! jq -e '.detail == "public"' health.json >/dev/null 2>&1; then
+            echo "::error::/api/health did not report the public detail level to an anonymous caller."
+            exit 1
+          fi
+          if jq -e 'has("setup")' health.json >/dev/null 2>&1; then
+            echo "::error::/api/health exposed the deployment setup block without a secret."
+            exit 1
+          fi
+          echo "- /api/health reports the public detail only." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Notify Discord on sync failure
         if: failure()
         env:

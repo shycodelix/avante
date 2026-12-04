@@ -116,6 +116,7 @@ export function CommandPaletteDialog({
                 aria-expanded={results.length > 0}
                 aria-controls="command-results"
                 aria-autocomplete="list"
+                aria-describedby="command-hints"
                 aria-activedescendant={
                   results[active] ? `command-option-${active}` : undefined
                 }
@@ -235,8 +236,11 @@ export function CommandPaletteDialog({
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-bone/10 px-4 py-2 text-[10px] text-bone/30">
-              <span>↑ ↓ to move · Enter to open</span>
+            <div
+              id="command-hints"
+              className="flex items-center justify-between gap-3 border-t border-bone/10 px-4 py-2 text-[10px] text-bone/30"
+            >
+              <span>↑ ↓ to move · Home / End to jump · Enter to open</span>
               <span className="hidden sm:inline">Esc to close</span>
             </div>
           </motion.div>

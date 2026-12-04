@@ -265,3 +265,95 @@ test("cache snapshot reports the TTL, stale window and source", async () => {
   assert.equal(entry.fresh, true);
   assert.ok(entry.expiresInMs > 0);
 });
+
+
+const { boardEtag, hasEtag } = require("../src/lib/etag.ts");
+
+test("entity tags key on the board read and the filters the route accepted", () => {
+  assert.equal(
+    boardEtag("matches", "2026-11-22T12:00:00.000Z"),
+    '"matches-2026-11-22T12:00:00.000Z-all"',
+  );
+  assert.equal(
+    boardEtag("matches", "2026-11-22T12:00:00.000Z", "valorant", "live"),
+    '"matches-2026-11-22T12:00:00.000Z-valorant-live"',
+  );
+  // A filter the route refused is not part of the tag either.
+  assert.equal(
+    boardEtag("stats", "2026-11-22T12:00:00.000Z", undefined),
+    '"stats-2026-11-22T12:00:00.000Z-all"',
+  );
+});
+
+test("a poller that already holds the tag gets a 304, not a payload", () => {
+  const etag = boardEtag("ticker", "2026-11-22T12:00:00.000Z");
+  const headers = (value) =>
+    new Headers(value === undefined ? {} : { "if-none-match": value });
+
+  assert.equal(hasEtag(headers(undefined), etag), false);
+  assert.equal(hasEtag(headers(etag), etag), true);
+  // A weak tag, or one of several in a list, compares the same.
+  assert.equal(hasEtag(headers(`W/${etag}`), etag), true);
+  assert.equal(hasEtag(headers(`"other", ${etag}`), etag), true);
+  assert.equal(hasEtag(headers('"other"'), etag), false);
+  // A tag quoted inside another one is not the same document.
+  assert.equal(hasEtag(headers(`"x${etag}y"`), etag), false);
+});
+
+const { EVENT_WINDOWS, inEventWindow } = require("../src/lib/event-window.ts");
+
+test("calendar presets measure from the desk clock and skip finished dates", () => {
+  const reference = "2026-11-22T12:00:00.000Z";
+  assert.deepEqual([...EVENT_WINDOWS], ["month", "30d"]);
+
+  // No preset narrows the whole calendar.
+  assert.equal(inEventWindow("2026-11-01T10:00:00.000Z", reference, "all"), true);
+  assert.equal(inEventWindow("2026-11-28T10:00:00.000Z", reference, "month"), true);
+  assert.equal(inEventWindow("2026-12-02T10:00:00.000Z", reference, "month"), false);
+  assert.equal(inEventWindow("2026-12-02T10:00:00.000Z", reference, "30d"), true);
+  assert.equal(inEventWindow("2027-01-10T10:00:00.000Z", reference, "30d"), false);
+
+  // A finished date is not a place we will be next.
+  assert.equal(inEventWindow("2026-11-01T10:00:00.000Z", reference, "month"), false);
+  assert.equal(inEventWindow("2026-11-01T10:00:00.000Z", reference, "30d"), false);
+
+  // The day boundary is the desk's: 22:00 UTC on the 21st is already the 22nd
+  // in Manila, so the window has not started yet from the reader's clock.
+  assert.equal(
+    inEventWindow("2026-11-21T22:00:00.000Z", "2026-11-21T15:00:00.000Z", "30d"),
+    true,
+  );
+
+  // An unparseable date is shown rather than silently dropped.
+  assert.equal(inEventWindow("not-a-date", reference, "month"), true);
+});
+
+const { getHubNav, transfersAvailable } = require("../src/lib/content.ts");
+
+test("the transfers desk stays off until a verified feed is configured", () => {
+  const previous = process.env.TRANSFERS_FEED_URL;
+
+  try {
+    delete process.env.TRANSFERS_FEED_URL;
+    assert.equal(transfersAvailable(), false);
+    assert.equal(
+      getHubNav().some((hub) => hub.href === "/transfers"),
+      false,
+      "the desk is absent from the navigation without a feed",
+    );
+
+    // A blank value is not a feed either.
+    process.env.TRANSFERS_FEED_URL = "   ";
+    assert.equal(transfersAvailable(), false);
+
+    process.env.TRANSFERS_FEED_URL = "https://feeds.example/transfers.json";
+    assert.equal(transfersAvailable(), true);
+    assert.equal(
+      getHubNav().some((hub) => hub.href === "/transfers"),
+      true,
+    );
+  } finally {
+    if (previous === undefined) delete process.env.TRANSFERS_FEED_URL;
+    else process.env.TRANSFERS_FEED_URL = previous;
+  }
+});

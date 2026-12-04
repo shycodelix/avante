@@ -52,6 +52,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter((date): date is string => Boolean(date))
     .sort()
     .at(-1);
+  // The newsroom's own last change is its newest story; an undated story does
+  // not claim one.
+  const latestStory = articles
+    .map((article) => article.updatedAt ?? article.publishedAt)
+    .filter((date): date is string => Boolean(date))
+    .sort()
+    .at(-1);
   await scrapeVlrTeam(VALORANT_TEAM.vlrTeamId);
   const divisionScraper = scraperHealth(VALORANT_TEAM.vlrTeamId);
   const latestResult = VALORANT_RESULTS[0]?.date;
@@ -74,6 +81,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: hub.priority,
       ...(hub.path === "/events" && latestEvent
         ? { lastModified: new Date(`${latestEvent}T00:00:00.000Z`) }
+        : {}),
+      ...(hub.path === "/news" && latestStory
+        ? { lastModified: new Date(latestStory) }
         : {}),
     })),
     ...articles.map((article) => ({
