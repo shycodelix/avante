@@ -447,3 +447,54 @@ or a toolchain stays out of this list.
 20. `README.md` — name `npm run audit:dom`'s local invocation (`npm run build`
     first) beside the existing check table's entry, with what a failure means
     for a writer editing a page.
+
+
+## Shipped — the twenty-item batch
+
+- **`/leagues` has its own skeleton.** `route-skeleton.tsx` gains a `leagues`
+  kind that paints grouped standings tables (heading, source note,
+  rank/team/played/points rows) instead of reusing the tournaments card shape;
+  `leagues/loading.tsx` uses it.
+- **`/events`' skeleton matches `EventList`.** The fallback now paints the
+  calendar's real shape — month heading beside borderless rows with a date
+  column, name, venue line, blurb and badge slot — instead of card grids.
+- **`/tournaments` needed nothing.** Its skeleton already mirrored
+  `TournamentCard`; the roadmap item was stale and is retired.
+- **`/api/search` answers the same tag contract as the board routes.** It
+  already set a `s-maxage=300` window (the earlier audit read it wrong); it now
+  also sets an entity tag derived from the board read and answers `304`.
+- **The palette prefetches its index.** `loadIndex` is one guarded read,
+  started by hover or focus on the trigger before the palette opens, so opening
+  it no longer waits on the index fetch.
+- **The calendar's month regions are labelled.** Each `<section>` points
+  `aria-labelledby` at its month `h2`.
+- **The footer exposes landmarks.** The desks, studio and follow groups are
+  wrapped in labelled `<nav>` elements, symmetric with the header.
+- **The filter chips list is named.** `aria-label="Active filters"` on the
+  chips `<ul>`.
+- **Two items needed nothing.** The live badge is already textual
+  (`StatusBadge` prints "Live" beside its dot), and `DataFreshness` already
+  announces degradation ("No provider data"); both roadmap items retired.
+- **`title-filter-bar` needed no port either.** It is the global title strip,
+  not a hub filter bar — its pills are links and need no chips or clear
+  control; verdict recorded.
+- **The entity-tag round trip is asserted** for `/api/matches`, `/api/ticker`
+  and `/api/search`: the second call carrying the first response's tag answers
+  `304`.
+- **The CMS boundary is tested.** `stripHtml` removes script and style bodies,
+  `decodeEntities` round-trips numeric and named entities, and
+  `mapWordPressPost` returns `null` for a partial or empty post instead of
+  rendering half a story.
+- **The sync summary prints `cacheShared`** beside the instance's last read, so
+  instance-sharing is visible in the scheduled run's record.
+- **The audit asserts the language value**, not just the attribute: `<html
+  lang>` must start with `en`.
+- **Manifest shortcuts cover every competition desk**: news, matches, leagues,
+  circuits, stats, events and teams.
+- **Each `SportsEvent` links its own day view** (`/events?day=<start>` via
+  `eventDayHref`) instead of the calendar root every row used to share.
+- **`/transfers` has a generated card** (`teamImage` layout), so a shared
+  transfers link unfurls with the desk's card even while the feed is off.
+- **The contracts are documented.** `docs/content-pipeline.md` lists each JSON
+  route's keys and refusal behaviour; the README's audit row says a failure is
+  a real structural regression and names the route.

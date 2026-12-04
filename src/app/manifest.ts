@@ -27,7 +27,11 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Newsroom", short_name: "News", url: "/news" },
       { name: "Matches & live scores", short_name: "Matches", url: "/matches" },
+      { name: "Tournament standings", short_name: "Leagues", url: "/leagues" },
+      { name: "Circuits & brackets", short_name: "Circuits", url: "/tournaments" },
+      { name: "Team & player stats", short_name: "Stats", url: "/stats" },
       { name: "Events calendar", short_name: "Events", url: "/events" },
+      { name: "Team directory", short_name: "Teams", url: "/teams" },
     ],
     icons: [
       {

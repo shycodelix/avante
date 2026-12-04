@@ -116,11 +116,14 @@ async function audit(url) {
     }
   }
 
-  // Exactly one main landmark, and a language on the document element.
+  // Exactly one main landmark, and the document element states its language:
+  // the desk publishes en-PH, so the attribute must say so.
   const mains = html.match(/<main[\s>]/g)?.length ?? 0;
   if (mains !== 1) problems.push(`${mains} <main> elements`);
   const htmlTag = /<html\b[^>]*>/.exec(html)?.[0];
-  if (!htmlTag || !/\blang=/.test(htmlTag)) problems.push("missing lang on <html>");
+  const lang = /lang=["']([^"']+)["']/.exec(htmlTag ?? "")?.[1];
+  if (!lang) problems.push("missing lang on <html>");
+  else if (!/^en/i.test(lang)) problems.push(`<html lang> is not English: ${lang}`);
 
   return { url, ok: problems.length === 0, problems };
 }

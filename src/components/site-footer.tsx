@@ -63,45 +63,51 @@ export async function SiteFooter() {
           </div>
 
           <div className="md:col-span-3 md:col-start-7">
-            <h2 className="text-[10px] tracking-[0.02em] text-bone/35">Desks</h2>
-            <ul className="mt-4 space-y-2">
-              {hubs.map((hub) => (
-                <li key={hub.id}>
-                  <Link
-                    href={hub.href}
-                    className="text-[13px] text-bone/60 transition-colors hover:text-bone"
-                  >
-                    {hub.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <nav aria-label="Desks">
+              <h2 className="text-[10px] tracking-[0.02em] text-bone/35">Desks</h2>
+              <ul className="mt-4 space-y-2">
+                {hubs.map((hub) => (
+                  <li key={hub.id}>
+                    <Link
+                      href={hub.href}
+                      className="text-[13px] text-bone/60 transition-colors hover:text-bone"
+                    >
+                      {hub.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="text-[10px] tracking-[0.02em] text-bone/35">Up close</h2>
-            <ul className="mt-4 space-y-2">
-              {STUDIO_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-[13px] text-bone/60 transition-colors hover:text-bone"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <nav aria-label="Up close">
+              <h2 className="text-[10px] tracking-[0.02em] text-bone/35">Up close</h2>
+              <ul className="mt-4 space-y-2">
+                {STUDIO_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="text-[13px] text-bone/60 transition-colors hover:text-bone"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
-            <h2 className="mt-8 text-[10px] tracking-[0.02em] text-bone/35">
-              Follow
-            </h2>
-            <SocialLinks
-              links={socials}
-              variant="text"
-              className="mt-4 text-[13px] text-bone/60"
-            />
-            <p className="mt-2 text-[11px] text-bone/35">{socials[0]?.handle}</p>
+            <nav aria-label="Follow">
+              <h2 className="mt-8 text-[10px] tracking-[0.02em] text-bone/35">
+                Follow
+              </h2>
+              <SocialLinks
+                links={socials}
+                variant="text"
+                className="mt-4 text-[13px] text-bone/60"
+              />
+              <p className="mt-2 text-[11px] text-bone/35">{socials[0]?.handle}</p>
+            </nav>
           </div>
         </div>
 

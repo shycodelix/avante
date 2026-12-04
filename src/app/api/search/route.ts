@@ -9,6 +9,7 @@ import {
   getTitles,
   getTournamentList,
 } from "@/lib/content";
+import { boardEtag, hasEtag } from "@/lib/etag";
 import type { SearchItem, TitleId } from "@/lib/types";
 
 /**
@@ -22,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 const LIMITS = { stories: 120, tournaments: 40 } as const;
 
-export async function GET() {
+export async function GET(request: Request) {
   const [articles, tournaments, board, authors] = await Promise.all([
     getArticles(),
     getTournamentList({ limit: LIMITS.tournaments }),
@@ -177,12 +178,17 @@ export async function GET() {
     })),
   ];
 
-  return NextResponse.json(
-    { items },
-    {
-      headers: {
-        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-      },
-    },
-  );
+  // Same index, same tag: a palette that reopens inside the board's window
+  // revalidates instead of re-downloading the rows it already holds.
+  const etag = boardEtag("search", board.generatedAt, String(items.length));
+  const headers = {
+    ETag: etag,
+    "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+  };
+
+  if (hasEtag(request.headers, etag)) {
+    return new Response(null, { status: 304, headers });
+  }
+
+  return NextResponse.json({ items }, { headers });
 }

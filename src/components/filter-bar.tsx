@@ -183,6 +183,7 @@ export function FilterBar({
           <ul
             // Entering the list of chips is the moment a reader wants to know
             // how many rows are left, so the count describes the list.
+            aria-label="Active filters"
             aria-describedby={resultLabel ? "filter-result-count" : undefined}
             className="mt-3 flex flex-wrap items-center gap-1.5"
           >

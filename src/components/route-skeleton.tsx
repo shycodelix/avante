@@ -1,5 +1,6 @@
 type RouteSkeletonKind =
   | "matches"
+  | "leagues"
   | "tournaments"
   | "stats"
   | "status"
@@ -170,6 +171,31 @@ function TournamentCardSkeleton() {
         <Block className="min-h-36 w-full border border-bone/10" />
       </div>
     </div>
+  );
+}
+
+/**
+ * `/leagues` prints PandaScore standings tables — a heading and source note
+ * per tournament, then a rank/team/played/points table — not circuit cards, so
+ * its fallback paints tables in that shape instead of reusing the tournaments
+ * one and reflowing when the providers answer.
+ */
+function StandingsSkeleton() {
+  return (
+    <>
+      <FilterSkeleton rows={1} />
+      <div className="wrap space-y-12 py-12 md:py-16">
+        {[0, 1].map((table) => (
+          <section key={table}>
+            <div className="mb-3 space-y-2 border-b border-bone/15 pb-3">
+              <Block className="h-6 w-64 max-w-full" />
+              <Block className="h-3 w-96 max-w-full" />
+            </div>
+            <TableSkeleton rows={6} columns={4} />
+          </section>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -479,22 +505,27 @@ function EventsSkeleton() {
       <FilterSkeleton />
       <div className="wrap space-y-12 py-12 md:py-16">
         {[0, 1].map((group) => (
-          <section key={group}>
-            <div className="mb-4 border-b border-bone/10 pb-3">
-              <Block className="h-7 w-40" />
-            </div>
-            <ul className="space-y-3">
+          <section
+            key={group}
+            className="grid gap-4 border-t border-bone/15 pt-6 md:grid-cols-[150px_1fr] md:gap-8"
+          >
+            <Block className="h-7 w-36 md:sticky md:top-24 md:self-start" />
+            <ul>
               {[0, 1, 2].map((row) => (
                 <li
                   key={row}
-                  className="grid gap-4 border border-bone/10 bg-ink-2 p-5 md:grid-cols-[120px_1fr_auto] md:items-center"
+                  className="grid gap-3 border-b border-bone/10 py-6 md:grid-cols-[92px_1fr_auto] md:items-start md:gap-6"
                 >
-                  <Block className="h-12 w-24" />
+                  <div className="space-y-2">
+                    <Block className="h-8 w-14" />
+                    <Block className="h-3 w-12" />
+                  </div>
                   <div className="space-y-2">
                     <Block className="h-5 w-64 max-w-full" />
-                    <Block className="h-3 w-80 max-w-full" />
+                    <Block className="h-3 w-56 max-w-full" />
+                    <Block className="h-3 w-full max-w-xl" />
                   </div>
-                  <Block className="h-5 w-24" />
+                  <Block className="h-5 w-20 border border-bone/10" />
                 </li>
               ))}
             </ul>
@@ -507,6 +538,7 @@ function EventsSkeleton() {
 
 const CONTENT: Record<RouteSkeletonKind, (props: { label: string }) => React.ReactNode> = {
   matches: () => <MatchesSkeleton />,
+  leagues: () => <StandingsSkeleton />,
   tournaments: () => <TournamentsSkeleton />,
   stats: () => <StatsSkeleton />,
   status: () => <StatusSkeleton />,

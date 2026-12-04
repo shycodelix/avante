@@ -215,3 +215,26 @@ needs visible attribution and a link back to the source wiki; the API terms also
 require gzip, a descriptive User-Agent, and at most one request every two
 seconds — a cache of 60s for live rows and 1h for fixtures keeps us far inside
 that.
+
+
+## The JSON routes are a contract
+
+The board-backed routes are a surface for the pages and any poller, and
+`npm test` now asserts their shape with every provider read stubbed to fail, so
+the degraded shape is pinned without touching the network:
+
+- `/api/matches`, `/api/stats`, `/api/tournaments` — `generatedAt`, `degraded`,
+  and their rows/counts (`count` equals the list's length); each answers an
+  entity tag and `304`s an `If-None-Match` round trip.
+- `/api/ticker` — `generatedAt`, `degraded`, `live`, and `upcoming` capped at
+  eight; same entity-tag round trip.
+- `/api/search` — `items`, with its own tag; the palette revalidates instead of
+  re-downloading.
+- `/api/health` — the public summary keys and `detail: "public"` with no
+  `setup` block to an anonymous caller, plus the boolean `cacheShared`.
+- `/api/esports/sync` — `401` without the bearer secret; with it, the report
+  keys (`ok`, `issues`, `refreshedAt`, `matches`, `ticker`, `tournaments`,
+  `tournamentStandings`, `teamProfiles`, `teamSources`, `providers`).
+
+The fixtures are the failure shape itself: empty rails, a `generatedAt`, and
+consistent counts — what an outage on any provider produces.

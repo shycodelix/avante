@@ -21,14 +21,20 @@ export function EventList({ events }: { events: EventItem[] }) {
 
   return (
     <div>
-      {Array.from(groups.entries()).map(([month, list]) => (
-        <section
-          key={month}
-          className="grid gap-4 border-t border-bone/15 pt-6 md:grid-cols-[150px_1fr] md:gap-8"
-        >
-          <h2 className="font-display text-lg tracking-[-0.02em] text-bone/70 md:sticky md:top-24 md:self-start">
-            {month}
-          </h2>
+      {Array.from(groups.entries()).map(([month, list]) => {
+        const headingId = `event-month-${month.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        return (
+          <section
+            key={month}
+            aria-labelledby={headingId}
+            className="grid gap-4 border-t border-bone/15 pt-6 md:grid-cols-[150px_1fr] md:gap-8"
+          >
+            <h2
+              id={headingId}
+              className="font-display text-lg tracking-[-0.02em] text-bone/70 md:sticky md:top-24 md:self-start"
+            >
+              {month}
+            </h2>
 
           <ul>
             {list.map((event) => {
@@ -71,8 +77,9 @@ export function EventList({ events }: { events: EventItem[] }) {
               );
             })}
           </ul>
-        </section>
-      ))}
+          </section>
+        );
+      })}
     </div>
   );
 }

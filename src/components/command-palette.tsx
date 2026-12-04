@@ -112,6 +112,8 @@ export function CommandPalette() {
 
   const trigger = useRef<HTMLButtonElement>(null);
   useReturnFocus(open, trigger);
+  // A prefetch that is already running, so hover, focus and open share one read.
+  const inFlight = useRef(false);
 
   // Shown while the dialog chunk downloads: a dialog needs a way out even when
   // its UI has not arrived yet.
@@ -161,10 +163,10 @@ export function CommandPalette() {
 
   const handleDialogReady = useCallback(() => setDialogReady(true), []);
 
-  useEffect(() => {
-    if (!open || items !== null || failure) return;
-
-    let live = true;
+  const loadIndex = useCallback(() => {
+    // One fetch, guarded: prefetching on hover, focus and open all funnel here.
+    if (items !== null || failure || inFlight.current) return;
+    inFlight.current = true;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 8_000);
     fetch("/api/search", { cache: "no-store", signal: controller.signal })
@@ -172,18 +174,21 @@ export function CommandPalette() {
       .then((payload: unknown) => {
         const parsed = parseSearchItems(payload);
         if (!parsed) throw new Error("Invalid search index");
-        if (live) setItems(parsed);
+        setItems(parsed);
       })
       .catch(() => {
-        if (live) setFailure(true);
+        setFailure(true);
+      })
+      .finally(() => {
+        inFlight.current = false;
+        window.clearTimeout(timeout);
       });
+  }, [items, failure]);
 
-    return () => {
-      live = false;
-      window.clearTimeout(timeout);
-      controller.abort();
-    };
-  }, [open, items, failure]);
+  useEffect(() => {
+    if (!open) return;
+    loadIndex();
+  }, [open, loadIndex]);
 
   useEffect(() => {
     if (!open) {
@@ -259,6 +264,8 @@ export function CommandPalette() {
         type="button"
         ref={trigger}
         onClick={show}
+        onMouseEnter={loadIndex}
+        onFocus={loadIndex}
         aria-label="Search"
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"

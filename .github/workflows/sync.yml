@@ -143,9 +143,10 @@ jobs:
           # treated as a fault.
           degraded=$(jq -r '.degraded // "unknown"' health.json 2>/dev/null || echo unknown)
           warmer=$(jq -r '.warmerAt // "none"' health.json 2>/dev/null || echo none)
+          shared=$(jq -r '.cacheShared // "unknown"' health.json 2>/dev/null || echo unknown)
           sync_ok=$(jq -r '.ok // "unknown"' response.json 2>/dev/null || echo unknown)
           echo "- Board: degraded=$degraded, sync ok=$sync_ok" >> "$GITHUB_STEP_SUMMARY"
-          echo "- This instance last read: $warmer" >> "$GITHUB_STEP_SUMMARY"
+          echo "- This instance last read: $warmer, shared cache: $shared" >> "$GITHUB_STEP_SUMMARY"
           if [ "$sync_ok" = "true" ] && [ "$degraded" = "true" ]; then
             echo "::warning::The sync found no issue but /api/health reports a degraded board; the requests may have landed on different instances."
           fi

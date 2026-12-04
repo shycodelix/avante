@@ -1,4 +1,5 @@
 import type { Article, EventItem } from "@/lib/types";
+import { eventDayHref } from "@/lib/event-window";
 import { absoluteUrl, DISCORD_INVITE, SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
@@ -101,7 +102,9 @@ export function eventsJsonLd(events: EventItem[]) {
         endDate: event.endDate,
         eventStatus: "https://schema.org/EventScheduled",
         eventAttendanceMode: attendanceMode(event.format),
-        url: absoluteUrl("/events"),
+        // The event's own day view, the same link the calendar's rows carry —
+        // not the calendar root, which every row would share.
+        url: absoluteUrl(eventDayHref(event.startDate)),
         location: {
           "@type": "Place",
           name: event.venue,

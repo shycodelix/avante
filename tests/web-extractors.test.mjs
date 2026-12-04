@@ -518,6 +518,53 @@ test("the board routes answer their documented payload shape while degraded", as
     );
     assert.ok(tickerPayload.upcoming.length <= TICKER_UPCOMING_LIMIT);
 
+    // Same read, same tag: carrying the tag back costs no payload at all.
+    const matchesEtag = matches.headers.get("etag");
+    assert.ok(matchesEtag, "/api/matches sets an entity tag");
+    assert.equal(
+      (
+        await matchesRoute.GET(
+          new Request("http://localhost/api/matches?title=valorant&status=live", {
+            headers: { "if-none-match": matchesEtag },
+          }),
+        )
+      ).status,
+      304,
+    );
+
+    const tickerEtag = ticker.headers.get("etag");
+    assert.ok(tickerEtag, "/api/ticker sets an entity tag");
+    assert.equal(
+      (
+        await tickerRoute.GET(
+          new Request("http://localhost/api/ticker", {
+            headers: { "if-none-match": tickerEtag },
+          }),
+        )
+      ).status,
+      304,
+    );
+
+    // The palette's index answers the same contract.
+    const searchRoute = require("../src/app/api/search/route.ts");
+    const search = await searchRoute.GET(new Request("http://localhost/api/search"));
+    assert.equal(search.status, 200);
+    const searchPayload = await search.json();
+    assertKeys(searchPayload, ["items"], "/api/search");
+    assert.ok(Array.isArray(searchPayload.items));
+    const searchEtag = search.headers.get("etag");
+    assert.ok(searchEtag, "/api/search sets an entity tag");
+    assert.equal(
+      (
+        await searchRoute.GET(
+          new Request("http://localhost/api/search", {
+            headers: { "if-none-match": searchEtag },
+          }),
+        )
+      ).status,
+      304,
+    );
+
     // The public health snapshot stays public and keeps its summary keys.
     const health = await healthRoute.GET(
       new NextRequest("http://localhost/api/health"),
@@ -583,4 +630,55 @@ test("the sync answers its report shape and refuses an anonymous caller", async 
     if (previousSecret === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = previousSecret;
   }
+});
+
+
+// ── The CMS boundary ────────────────────────────────────────────────────────
+//
+// WordPress posts are untrusted input: the rendered HTML is stripped to text,
+// entities are decoded, and a post that cannot be fully mapped is dropped
+// rather than rendered half-empty.
+
+const { decodeEntities, mapWordPressPost, stripHtml } = require(
+  "../src/lib/wordpress/normalize.ts",
+);
+
+test("CMS text is stripped and entity-decoded before it reaches a page", () => {
+  assert.equal(stripHtml("<p>Hello <b>world</b><script>alert(1)</script></p>"), "Hello world");
+  assert.equal(stripHtml("<style>.x{color:red}</style>Tail"), "Tail");
+  assert.equal(stripHtml("<p>A</p><p>B</p>"), "A B");
+  assert.equal(decodeEntities("A &amp; B &#8212; C &#x2014; D"), "A & B — C — D");
+  assert.equal(decodeEntities("5 &lt; 6 &gt; 4"), "5 < 6 > 4");
+});
+
+test("a malformed CMS post is dropped, not rendered half-empty", () => {
+  assert.equal(mapWordPressPost(null), null);
+  assert.equal(mapWordPressPost("not a post"), null);
+  assert.equal(mapWordPressPost({ id: 1 }), null, "no slug, title or date");
+  assert.equal(mapWordPressPost({ id: "x", slug: "s" }), null, "id must be a number");
+  assert.equal(
+    mapWordPressPost({
+      id: 7,
+      slug: "post",
+      title: { rendered: "A real title" },
+      date_gmt: "2026-11-20T10:00:00",
+      content: { rendered: "" },
+    }),
+    null,
+    "an empty body renders no story",
+  );
+
+  const article = mapWordPressPost({
+    id: 7,
+    slug: "post",
+    title: { rendered: "A real title" },
+    date_gmt: "2026-11-20T10:00:00",
+    content: { rendered: "<p>One paragraph.</p><h2>Next</h2><p>Two.</p>" },
+  });
+  assert.ok(article);
+  assert.equal(article.slug, "post");
+  assert.equal(article.title, "A real title");
+  assert.equal(article.blocks.length, 2);
+  assert.equal(article.blocks[0].paragraphs[0], "One paragraph.");
+  assert.equal(article.blocks[1].heading, "Next");
 });
