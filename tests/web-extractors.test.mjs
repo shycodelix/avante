@@ -730,3 +730,23 @@ test("the Vitals ingest refuses oversized, malformed and invalid samples", async
     "an off-site path",
   );
 });
+
+
+// ── The desk clock ──────────────────────────────────────────────────────────
+
+const { formatDateRange } = require("../src/lib/format.ts");
+
+test("date ranges are measured in Manila, not UTC", () => {
+  // Both instants are 1 Dec on the desk's clock: UTC month arithmetic would
+  // have printed "30–1 Dec".
+  assert.equal(
+    formatDateRange("2026-11-30T17:00:00.000Z", "2026-11-30T20:00:00.000Z"),
+    "1 Dec 2026",
+  );
+  assert.equal(formatDateRange("2026-11-20", "2026-11-23"), "20–23 Nov 2026");
+  assert.equal(formatDateRange("2026-11-20", "2026-11-20"), "20 Nov 2026");
+  assert.equal(
+    formatDateRange("2026-11-28", "2026-12-02"),
+    "28 Nov – 2 Dec 2026",
+  );
+});

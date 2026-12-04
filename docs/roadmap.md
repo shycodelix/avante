@@ -700,3 +700,23 @@ and transfers, and device/screen-reader QA.
 - **CI is green on the previous pass** (`7d62d6c`), and `main` is unchanged
   since — the *Lock lint dependencies* workflow still awaits its one dispatch
   in the Actions tab.
+
+
+## Shipped — the boundary sweep
+
+- **Date ranges are measured on the desk's clock.** `formatDateRange` compared
+  UTC months and printed UTC day numbers while every page renders in Manila, so
+  a range whose instants shared a UTC month but sat on different Manila days
+  (30 Nov 17:00–20:00 UTC) printed "30–1 Dec" for one Manila day, and a
+  two-Manila-day range could lose a day. It now compares Manila days and
+  numbers, collapses a one-day range, and the desk-clock test asserts all four
+  shapes.
+- **The rate limiter cannot grow without bound.** Its eviction only dropped
+  expired buckets, so a flood of one-shot addresses with live buckets would
+  push the map past its 5,000-key ceiling; it now drops the oldest insertions
+  as a last resort, the same policy the provider cache uses.
+- **Swept and already correct:** `lib/format.ts`'s pinned timezone contract,
+  `wordpress/client.ts` (timeouts, guarded parsing, empty-list degradation),
+  and `auth/rate-limit.ts`'s per-address and per-IP buckets.
+- **CI is green on the previous pass** (`e034067`); the *Lock lint
+  dependencies* workflow still awaits its dispatch in the Actions tab.

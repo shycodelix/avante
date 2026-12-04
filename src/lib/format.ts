@@ -37,6 +37,11 @@ const monthOnly = new Intl.DateTimeFormat(LOCALE, {
   timeZone: TIME_ZONE,
 });
 
+const dayNumber = new Intl.DateTimeFormat(LOCALE, {
+  day: "numeric",
+  timeZone: TIME_ZONE,
+});
+
 const timeOnly = new Intl.DateTimeFormat(LOCALE, {
   hour: "2-digit",
   minute: "2-digit",
@@ -73,14 +78,17 @@ export function formatKickoff(iso: string): string {
   return `${weekdayDayMonth.format(new Date(iso))} · ${timeOnly.format(new Date(iso))}`;
 }
 
-/** "20–23 Nov 2026" */
+/** "20–23 Nov 2026", measured in the desk's timezone, not the reader's. */
 export function formatDateRange(startIso: string, endIso: string): string {
   const start = new Date(startIso);
   const end = new Date(endIso);
   if (startIso === endIso) return dayMonthYear.format(start);
-  const sameMonth = start.getUTCMonth() === end.getUTCMonth();
-  if (sameMonth) {
-    return `${start.getUTCDate()}–${dayMonthYear.format(end)}`;
+
+  // Comparing in Manila, not UTC: 30 Nov 17:00–20:00 UTC is one day (1 Dec) on
+  // the desk's clock, and UTC month arithmetic would print "30–1 Dec".
+  if (dayNumber.format(start) === dayNumber.format(end)) return dayMonthYear.format(start);
+  if (monthOnly.format(start) === monthOnly.format(end)) {
+    return `${dayNumber.format(start)}–${dayMonthYear.format(end)}`;
   }
   return `${dayMonth.format(start)} – ${dayMonthYear.format(end)}`;
 }

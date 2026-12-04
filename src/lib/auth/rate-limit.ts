@@ -59,6 +59,14 @@ export function recordFailure(keys: string[]): void {
     for (const [key, bucket] of buckets) {
       if (bucket.resetAt <= now) buckets.delete(key);
     }
+    // Still over the cap with live buckets: drop the oldest insertions rather
+    // than let a flood of one-shot addresses grow the map without bound. A
+    // dropped bucket resets a rate, which the next failure re-records.
+    while (buckets.size > MAX_KEYS) {
+      const oldest = buckets.keys().next();
+      if (oldest.done) break;
+      buckets.delete(oldest.value);
+    }
   }
 
   for (const key of keys) {
