@@ -1,5 +1,7 @@
+import Link from "next/link";
+
 import { TeamBadge } from "@/components/team-badge";
-import { titles } from "@/data/catalogue";
+import { teamById, titles } from "@/data/catalogue";
 import { circuitFor } from "@/lib/esports/circuits";
 import type { Team, TeamRecord } from "@/lib/types";
 
@@ -73,7 +75,18 @@ export function RecentTeamForm({ records }: { records: TeamRecord[] }) {
                           <td className="py-2.5 pr-3 text-bone/80">
                             <span className="flex items-center gap-2">
                               <TeamBadge team={team} size="sm" />
-                              {record.name}
+                              {/* Only a catalogued team has a page here; a
+                                  provider-only org would link to a 404. */}
+                              {teamById.has(record.teamId) ? (
+                                <Link
+                                  href={`/teams/${record.teamId}`}
+                                  className="underline-offset-4 transition-colors hover:text-bone hover:underline"
+                                >
+                                  {record.name}
+                                </Link>
+                              ) : (
+                                record.name
+                              )}
                             </span>
                           </td>
                           <td className="py-2.5 text-right text-bone/65 tnum">

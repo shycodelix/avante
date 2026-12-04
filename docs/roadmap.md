@@ -895,3 +895,22 @@ and transfers, and device/screen-reader QA.
   only one.
 - **The suite is the crawler's whole picture**: what is listed, what is
   withheld while it is switched off, and what an installed app is called.
+
+
+
+## Shipped — the calendar and crest-link pass
+
+- **A month-crossing range reads as one.** `event-list.tsx` printed
+  "30–2" under a "November" heading for 30 Nov – 2 Dec: the reader cannot
+  tell which 30 and which 2. The start day stays the big figure and the
+  month line now reads "Nov – Dec 2"; a same-month range is unchanged.
+- **A record row links to its team when the team has a page.**
+  `recent-team-form.tsx` printed every name as text; a catalogued team now
+  links to `/teams/{id}`, while a provider-only org stays text rather than
+  pointing at a 404 — the same rule standings follows.
+- **The unfurl's headline is audited.** `scripts/dom-audit.mjs` now requires
+  `og:title` on every page, beside the image, its alt and the Twitter tags.
+- **Left open knowingly:** `og:url` is not asserted yet, because the root
+  layout's entry carries no `url` and `/status`, `/teams`, `/gaming-tech`
+  and `/account` inherit it — each needs its own canonical first, or the
+  unfurl would claim the homepage address for a different page.

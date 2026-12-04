@@ -157,6 +157,10 @@ async function audit(url) {
   if (twitterCard !== "summary_large_image") {
     problems.push(`twitter:card is ${twitterCard ?? "missing"}, expected summary_large_image`);
   }
+  // The headline an unfurl shows: without it a shared link prints the bare URL.
+  if (!/<meta[^>]+property=["']og:title["']/.test(html)) {
+    problems.push("no og:title tag");
+  }
 
   // Every structured-data block the page ships must parse.
   for (const block of html.match(
