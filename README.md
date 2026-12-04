@@ -553,3 +553,35 @@ real LCP data rather than optimizing against a preview.
 
 Follow-up work by category, with what has shipped marked, lives in
 [`docs/roadmap.md`](docs/roadmap.md).
+
+
+---
+
+## 8. Checks & workflows
+
+`npm run verify` runs one order locally and in CI — tests, the theme contrast
+tokens, the environment inventory, lint, the route inventory against
+`docs/routes.md`, `tsc --noEmit` and `next build`. CI runs it as a single step,
+then the client JS budget.
+
+| Command | Checks |
+| --- | --- |
+| `npm test` | HLTV, Liquipedia, VLR and PandaScore extraction against checked-in fixtures; fuzzy search; Escape dismissal; revalidation rules; the cache snapshot; entity tags; calendar presets; the transfers gate; the ticker payload; the warmer time; the degraded board payloads and the sync report |
+| `node scripts/check-theme-contrast.mjs` | solid and opacity-modified text, accents and the live colour against dark and light surfaces, at a 4.5:1 floor |
+| `npm run env` | prints every variable the code reads with the file that reads it; `--check` fails on one missing from `.env.example` |
+| `npm run inventory` | prints each page route's rendering mode and metadata; `--check` fails on one missing from `docs/routes.md` |
+| `npm run lint` | ESLint with the Next.js config, through pinned `npm exec` packages |
+| `node scripts/js-budgets.mjs` | gzipped client JS against `docs/js-budgets.json`; `--report` prints without failing |
+
+Two workflows are not per-push:
+
+* **`.github/workflows/sync.yml`** — every six hours, or by dispatch. Needs the
+  `CRON_SECRET` repository secret, and `SITE_URL` when the site is not the
+  default host; `DISCORD_SYNC_WEBHOOK` posts failures. Without the secret it
+  exits without calling anything.
+* **`.github/workflows/revalidate.yml`** — by dispatch only, for refreshing paths
+  and tags without a release. Needs `REVALIDATE_SECRET`. It fails first when the
+  deployment reports revalidation unconfigured (the repository secret and the
+  deployment's disagree), proves a wrong secret answers 401 and an off-site path
+  400, then revalidates what it was asked for and writes each result to the
+  run's summary.

@@ -316,3 +316,21 @@ under *Waiting on an operator* above.
   pubmat re-encoding, the lint dependency lock and the landmark/heading DOM
   test — are listed with the environment each one needs, and what earlier passes
   finished stays in its own section instead of in a "next" list.
+
+
+
+## Shipped — the environment inventory pass
+
+- **A variable the code reads cannot be missing from `.env.example`.**
+  `scripts/env-inventory.mjs` lists every `process.env` read with the file that
+  reads it, and `--check` — which `npm run verify` now runs — fails when one is
+  not documented as an assignment there, rather than as a prose mention. It found
+  seven that were not: the `PandaScore` token alias, `KV_REST_API_URL` /
+  `KV_REST_API_TOKEN` and the auth aliases (`AUTH_GOOGLE_ID`,
+  `AUTH_GOOGLE_SECRET`, `APPLE_CLIENT_ID`, `AUTH_APPLE_ID`,
+  `AUTH_APPLE_SECRET`). A documented variable the code no longer reads is
+  printed as a note, not a failure: deleting it is a judgement, not a bug.
+- **The checks are written down.** `README.md` gains a *Checks & workflows*
+  section naming what each script asserts, so the chain `verify` runs and the two
+  workflows that are not per-push (`sync.yml`, `revalidate.yml`) are readable
+  without opening them.
