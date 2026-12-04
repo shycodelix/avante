@@ -657,3 +657,24 @@ terminates TLS owns it.
   circuit points and transfers, and device/screen-reader QA. A future `go
   next` re-audits the tree first; it should expect to find work only where
   this record is out of date.
+
+
+## Shipped — the lint-lock unlock
+
+- **The lint dependency lock no longer needs a local checkout.** The item was
+  gated on "an npm-capable checkout", and CI is one: a new
+  `.github/workflows/lock-lint.yml` (dispatch-only) pins `eslint@10.16.0` and
+  `eslint-config-next@16.4.6` into `package.json` and the lockfile, runs
+  `npm run lint` against the installed toolchain — twice, once with the pinned
+  script and once after switching it to plain `eslint .` — and only then
+  commits both files together, so the main workflow's `npm ci` never sees a
+  `package.json` its lockfile does not cover. A failing lint commits nothing,
+  and re-running finds nothing to commit.
+- **To finish the item**: dispatch *Lock lint dependencies* from the Actions
+  tab once, let its push land, and the next verify run proves the locked
+  toolchain. The lint row in the README describes both states.
+
+The remaining operator-gated items are unchanged: pubmat re-encoding, real
+manifest screenshots, Search Console verification and submission, a week of
+production sync and Web Vitals evidence, licensed sources for circuit points
+and transfers, and device/screen-reader QA.

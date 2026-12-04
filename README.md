@@ -572,7 +572,7 @@ budget.
 | `npm run env` | prints every variable the code reads with the file that reads it; `--check` fails on one missing from `.env.example` |
 | `npm run inventory` | prints each page route's rendering mode and metadata; `--check` fails on one missing from `docs/routes.md` |
 | `npm run audit:dom` | starts the built app with providers off (`npm run build` first) and asserts one `<h1>` per route, one `<main>`, an `en` `lang`, and a labelled `<nav>` per landmark, sampling the dynamic routes from `sitemap.xml`; a failure names the route and what it shipped wrong, and is a real regression in the page's structure, not a flake |
-| `npm run lint` | ESLint with the Next.js config, through pinned `npm exec` packages |
+| `npm run lint` | ESLint with the Next.js config. The toolchain is still run through pinned `npm exec` packages; dispatch the *Lock lint dependencies* workflow once and it is committed to the lockfile, after which the script is plain `eslint .` |
 | `node scripts/js-budgets.mjs` | gzipped client JS against `docs/js-budgets.json`; `--report` prints without failing |
 
 Two workflows are not per-push:

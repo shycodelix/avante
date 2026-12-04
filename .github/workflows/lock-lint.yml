@@ -1,0 +1,61 @@
+name: Lock lint dependencies
+
+# Lint runs today through pinned `npm exec` packages because editing the
+# dependency graph by hand was unsafe. This workflow is the npm-capable
+# checkout the roadmap asked for: dispatch it once and it pins ESLint and
+# eslint-config-next into package.json and the lockfile, proves `npm run lint`
+# still passes against the installed toolchain, and commits both files together
+# so the main workflow's `npm ci` never sees a mismatch.
+#
+# Safe to re-run: with the dependencies already in place, npm install is a
+# no-op and the commit step finds nothing to commit.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lock-lint
+  cancel-in-progress: false
+
+jobs:
+  lock:
+    name: Pin the lint toolchain
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pin ESLint and the Next.js config into the lockfile
+        run: npm install --save-dev --save-exact eslint@10.16.0 eslint-config-next@16.4.6
+
+      # Prove the locked toolchain behaves like the pinned npm exec one before
+      # anything is committed: a failing lint leaves the repository untouched.
+      - name: Lint against the installed toolchain
+        run: npm run lint
+
+      - name: Point the lint script at the local binary
+        run: npm pkg set scripts.lint="eslint ."
+
+      - name: Verify the shortened script still passes
+        run: npm run lint
+
+      - name: Commit package.json and the lockfile together
+        run: |
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "Nothing to commit: the lint toolchain is already locked."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore: lock the lint toolchain into the lockfile"
+          git push
