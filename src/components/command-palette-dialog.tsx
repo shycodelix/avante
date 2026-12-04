@@ -227,6 +227,18 @@ export function CommandPaletteDialog({
                             )}
                           >
                             <span className="flex min-w-0 items-center gap-2">
+                              {item.logoUrl && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={item.logoUrl}
+                                  alt=""
+                                  width={20}
+                                  height={20}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="h-5 w-5 shrink-0 border border-bone/10 bg-ink-3 object-contain p-0.5"
+                                />
+                              )}
                               {item.badge && (
                                 <span className="shrink-0 border border-bone/15 px-1 py-0.5 text-[9px] leading-none text-bone/45">
                                   {item.badge}

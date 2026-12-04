@@ -238,3 +238,23 @@ the degraded shape is pinned without touching the network:
 
 The fixtures are the failure shape itself: empty rails, a `generatedAt`, and
 consistent counts — what an outage on any provider produces.
+
+
+
+### Social cards: what a shared link shows
+
+Every route a shared link can point at generates its own 1200×630 card
+(`opengraph-image.tsx` / `twitter-image.tsx`), and `scripts/dom-audit.mjs`
+requests each one and fails on a card that is not a 1200×630 PNG. The fallback
+order inside a card is the same everywhere:
+
+1. **The story's own image**, from `public/images` or fetched from the CMS host
+   (https only, gravatar or the configured WordPress origin, an 8 MB cap and a
+   3.5 s timeout) and inlined as a data URI.
+2. **Initials**, for a byline with no image: the first letters of the first and
+   last word, or "AV".
+3. **The brand mark**, read once per bundled route from `public/brand`, so a card
+   never renders a blank box.
+
+Long text is sized to fit (title 49 / 42 / 35 px by length, a team name 96 / 72
+/ 56 px) rather than clipped by the card's fixed column.

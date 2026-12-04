@@ -48,7 +48,15 @@ function isSearchItem(value: unknown): value is SearchItem {
     !item.href.startsWith("//") &&
     !item.href.includes("\\") &&
     (item.hint === undefined || typeof item.hint === "string") &&
-    (item.badge === undefined || typeof item.badge === "string")
+    (item.badge === undefined || typeof item.badge === "string") &&
+    // The crest is rendered beside the label, so a value that is not a
+    // same-site path or an https URL is dropped rather than put in `src`.
+    (item.logoUrl === undefined ||
+      (typeof item.logoUrl === "string" &&
+        item.logoUrl.length <= 500 &&
+        !item.logoUrl.includes("\\") &&
+        (item.logoUrl.startsWith("https://") ||
+          (item.logoUrl.startsWith("/") && !item.logoUrl.startsWith("//")))))
   );
 }
 

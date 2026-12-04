@@ -778,3 +778,23 @@ and transfers, and device/screen-reader QA.
   and `lenis-store` holds one instance with no subscriptions to leak.
 - **CI was green on the previous pass** (`6f8d9cd`). The *Lock lint
   dependencies* workflow still awaits its one dispatch in the Actions tab.
+
+
+
+## Shipped — the palette crest pass
+
+- **The palette shows what it already downloads.** `/api/search` has always
+  carried `logoUrl` (and a story's pubmat) per item and nothing rendered it.
+  The dialog now shows a 20px crest beside the label — lazy, async and
+  decorative — so a reader can pick a team or a story by its mark.
+- **The crest is validated before it reaches `src`.** `isSearchItem` now
+  requires `logoUrl` to be a same-site path or an https URL, under 500
+  characters and free of backslashes; an unvalidated field was harmless only
+  while it went unrendered.
+- **Retired, already correct:** `article-card.tsx` already declares `sizes` for
+  the lead and the standard pubmat; `/api/search`'s payload contract is
+  already asserted in `npm test` (keys, an entity tag, a `304`); the OAuth
+  callback already deletes the state cookie on every branch through
+  `failure()` and on success; and CI's first card audit passed (`d0176d4`), so
+  every generated card answers a 1200×630 PNG.
+- **The card fallback order is written down** in `docs/content-pipeline.md`.
