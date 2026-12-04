@@ -149,6 +149,14 @@ async function audit(url) {
   if (!/<meta[^>]+name=["']twitter:image["']/.test(html)) {
     problems.push("no twitter:image tag");
   }
+  // A small card on a 1200×630 image letterboxes the mark; the large card is
+  // what every page here is laid out for.
+  const twitterCard = /<meta[^>]+name=["']twitter:card["'][^>]+content=["']([^"']+)["']/.exec(
+    html,
+  )?.[1];
+  if (twitterCard !== "summary_large_image") {
+    problems.push(`twitter:card is ${twitterCard ?? "missing"}, expected summary_large_image`);
+  }
 
   // Every structured-data block the page ships must parse.
   for (const block of html.match(

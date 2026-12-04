@@ -178,9 +178,23 @@ export async function GET(request: Request) {
     })),
   ];
 
+  // A CMS headline can be any length, and a palette row is one line: the
+  // payload is cut here rather than letting a 300-character title squeeze the
+  // row it shares with its badge and hint.
+  const MAX_LABEL = 120;
+  const MAX_HINT = 80;
+  const rows = items.map((item) => ({
+    ...item,
+    label:
+      item.label.length > MAX_LABEL ? `${item.label.slice(0, MAX_LABEL - 1)}…` : item.label,
+    ...(item.hint && item.hint.length > MAX_HINT
+      ? { hint: `${item.hint.slice(0, MAX_HINT - 1)}…` }
+      : {}),
+  }));
+
   // Same index, same tag: a palette that reopens inside the board's window
   // revalidates instead of re-downloading the rows it already holds.
-  const etag = boardEtag("search", board.generatedAt, String(items.length));
+  const etag = boardEtag("search", board.generatedAt, String(rows.length));
   const headers = {
     ETag: etag,
     "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
@@ -190,5 +204,5 @@ export async function GET(request: Request) {
     return new Response(null, { status: 304, headers });
   }
 
-  return NextResponse.json({ items }, { headers });
+  return NextResponse.json({ items: rows }, { headers });
 }

@@ -552,6 +552,15 @@ test("the board routes answer their documented payload shape while degraded", as
     const searchPayload = await search.json();
     assertKeys(searchPayload, ["items"], "/api/search");
     assert.ok(Array.isArray(searchPayload.items));
+    assert.ok(
+      searchPayload.items.every(
+        (item) =>
+          typeof item.label === "string" &&
+          item.label.length <= 120 &&
+          (item.hint ?? "").length <= 80,
+      ),
+      "every palette row fits its line",
+    );
     const searchEtag = search.headers.get("etag");
     assert.ok(searchEtag, "/api/search sets an entity tag");
     assert.equal(
@@ -776,6 +785,8 @@ test("entity tags match a weak tag and a list, and refuse a different one", () =
     true,
     "a comma-separated list",
   );
+  // A proxy may pad the header around the comma; the tag still compares.
+  assert.equal(hasEtag(withHeader(`"stale" , ${tag} ,`), tag), true, "padded list");
   assert.equal(hasEtag(withHeader('"other"'), tag), false, "a stale tag");
   assert.equal(hasEtag(new Headers(), tag), false, "no tag at all");
 

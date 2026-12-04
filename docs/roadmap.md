@@ -859,3 +859,22 @@ and transfers, and device/screen-reader QA.
   `h2` under the page's `h1`; and the transfer tracker cannot link a team,
   because a move carries names rather than ids — a guessed slug would point
   at a 404.
+
+
+
+## Shipped — the payload and card-shape pass
+
+- **A palette row is one line, whatever the CMS sends.** `/api/search` built
+  each row from a provider or CMS string, so a 300-character headline
+  travelled in the index and squeezed the row it shares with its badge and
+  hint. Labels are now capped at 120 characters and hints at 80, cut once at
+  the payload boundary; `npm test` asserts it for every row.
+- **The Twitter card's shape is audited.** A small card on a 1200×630 image
+  letterboxes the mark, so `scripts/dom-audit.mjs` now requires
+  `twitter:card` to be `summary_large_image` on every page, beside the
+  `og:image`, its alt and `twitter:image` assertions.
+- **A padded tag still matches.** The tag test now covers a proxy that pads
+  the header around the comma (`"stale" , "matches-…" ,`).
+- **Retired, already correct:** `cached()` already records `source: "shared"`
+  when it takes a newer value from Redis while local is stale; `hasEtag`'s
+  per-candidate `trim()` already handles whitespace before a comma.
