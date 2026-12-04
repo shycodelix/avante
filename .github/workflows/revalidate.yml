@@ -1,6 +1,7 @@
 name: Revalidate
 
-# Refresh chosen pages and cache tags on a deployment without a new release.
+# Refresh chosen pages and cache tags on a deployment without a new release, and
+# prove the hook refuses what it should: a wrong secret, an off-site path.
 # Needs the repository secret REVALIDATE_SECRET, matching the deployment's own;
 # without it the job says so and does nothing rather than firing a 503.
 on:
@@ -20,7 +21,7 @@ permissions:
 
 jobs:
   revalidate:
-    name: POST /api/revalidate
+    name: Drill POST /api/revalidate
     runs-on: ubuntu-latest
     steps:
       - name: Revalidate
@@ -35,6 +36,48 @@ jobs:
             exit 0
           fi
 
+          post() {
+            curl --silent --show-error --output "$1" \
+              --write-out '%{http_code}' --max-time 30 \
+              --header "Content-Type: application/json" \
+              --header "X-Revalidate-Secret: $2" \
+              --data "$3" "$SITE/api/revalidate"
+          }
+
+          # 1. The deployment must hold the same secret; without it every
+          #    request below answers 503 and the drill would prove nothing.
+          code=$(curl --silent --show-error --output configured.json \
+            --write-out '%{http_code}' --max-time 30 "$SITE/api/revalidate")
+          cat configured.json
+          echo
+          if [ "$code" != "200" ]; then
+            echo "::error::GET /api/revalidate answered HTTP $code"
+            exit 1
+          fi
+          if [ "$(jq -r '.configured // false' configured.json)" != "true" ]; then
+            echo "::error::The deployment reports revalidation as not configured; set REVALIDATE_SECRET there as well."
+            exit 1
+          fi
+
+          # 2. A wrong secret is refused, so the hook is not open to anyone.
+          code=$(post refused-secret.json "not-the-secret" '{"paths":["/news"]}')
+          echo "wrong secret: HTTP $code"
+          if [ "$code" != "401" ]; then
+            echo "::error::A wrong secret answered HTTP $code, expected 401"
+            exit 1
+          fi
+
+          # 3. An off-site path is refused, so the hook cannot be pointed at
+          #    another host. The body is validated before anything revalidates.
+          code=$(post refused-path.json "$SECRET" '{"paths":["https://example.com/"]}')
+          echo "off-site path: HTTP $code"
+          if [ "$code" != "400" ]; then
+            echo "::error::An off-site path answered HTTP $code, expected 400"
+            exit 1
+          fi
+
+          # 4. The real revalidation, last, so it only runs once the refusals
+          #    above behaved.
           body=$(jq -n \
             --arg paths "$PATHS" \
             --arg tags "$TAGS" \
@@ -44,11 +87,7 @@ jobs:
             }')
           echo "Requesting $SITE/api/revalidate with $body"
 
-          code=$(curl --silent --show-error --output response.json \
-            --write-out '%{http_code}' --max-time 30 \
-            --header "Content-Type: application/json" \
-            --header "X-Revalidate-Secret: $SECRET" \
-            --data "$body" "$SITE/api/revalidate")
+          code=$(post response.json "$SECRET" "$body")
 
           cat response.json
           echo
@@ -57,5 +96,10 @@ jobs:
             exit 1
           fi
 
-          jq -r '"paths: " + ((.paths // []) | join(", ")) + "\ntags: " + ((.tags // []) | join(", "))' \
-            response.json >> "$GITHUB_STEP_SUMMARY" || true
+          {
+            echo "configured: $(jq -r '.configured | tostring' configured.json)"
+            echo "wrong secret refused: 401"
+            echo "off-site path refused: 400"
+            jq -r '"paths: " + ((.paths // []) | join(", ")) + "\ntags: " + ((.tags // []) | join(", "))' \
+              response.json
+          } >> "$GITHUB_STEP_SUMMARY"

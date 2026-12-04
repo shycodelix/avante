@@ -140,6 +140,10 @@ function MatchesSkeleton() {
             ))}
           </div>
         </section>
+        <div className="mt-14 grid gap-6 border-t border-bone/10 pt-6 md:grid-cols-[1fr_auto] md:items-center">
+          <Block className="h-3 w-full max-w-xl" />
+          <Block className="h-3 w-28" />
+        </div>
       </div>
     </>
   );
@@ -187,23 +191,49 @@ function TournamentsSkeleton() {
   );
 }
 
-function TableSkeleton({ rows = 4 }: { rows?: number }) {
+/**
+ * A table in the shape of the one it stands in for.
+ *
+ * `columns` is the real table's visible columns, so a four-column record table
+ * and a six-column player aggregate do not paint the same two blocks: the row
+ * widths would jump when the data lands.
+ */
+function TableSkeleton({ rows = 4, columns = 2 }: { rows?: number; columns?: number }) {
+  const figures = Math.max(1, columns - 1);
+
   return (
     <div className="space-y-3">
-      <div className="flex justify-between border-b border-bone/15 pb-2">
+      <div className="flex justify-between gap-4 border-b border-bone/15 pb-2">
         <Block className="h-3 w-24" />
-        <Block className="h-3 w-20" />
+        <div className="flex gap-6">
+          {Array.from({ length: figures }, (_, column) => (
+            <Block key={column} className="h-3 w-10" />
+          ))}
+        </div>
       </div>
       {Array.from({ length: rows }, (_, row) => (
         <div key={row} className="flex items-center justify-between gap-4 border-b border-bone/10 py-2">
-          <Block className="h-4 w-2/3" />
-          <Block className="h-4 w-16" />
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <Block className="h-6 w-6 shrink-0" />
+            <Block className="h-4 w-2/3 max-w-full" />
+          </div>
+          <div className="flex shrink-0 gap-6">
+            {Array.from({ length: figures }, (_, column) => (
+              <Block key={column} className="h-4 w-10" />
+            ))}
+          </div>
         </div>
       ))}
     </div>
   );
 }
 
+/**
+ * `/stats` prints three panels in this order: recent team records (one table per
+ * title, inside its own circuit frame), the circuit frames themselves, then the
+ * OpenDota panel with two tables. The skeleton follows that order, so the page
+ * does not reorder under the reader when the providers answer.
+ */
 function StatsSkeleton() {
   return (
     <>
@@ -211,37 +241,39 @@ function StatsSkeleton() {
       <div className="wrap space-y-10 py-12 md:py-16">
         <section className="border border-bone/15 bg-ink-2 p-5 md:p-7">
           <div className="mb-5 border-b border-bone/10 pb-4">
-            <Block className="h-3 w-28" />
-            <Block className="mt-3 h-7 w-64 max-w-full" />
+            <Block className="h-7 w-64 max-w-full" />
             <Block className="mt-3 h-3 w-80 max-w-full" />
           </div>
-          <div className="grid gap-8 lg:grid-cols-2">
-            <TableSkeleton rows={5} />
-            <TableSkeleton rows={5} />
+          <div className="space-y-8">
+            {[0, 1].map((group) => (
+              <div key={group} className="min-w-0">
+                <Block className="h-3 w-40 max-w-full" />
+                <div className="mb-3 mt-2 flex flex-wrap gap-1.5">
+                  <Block className="h-5 w-16 border border-bone/10" />
+                  <Block className="h-5 w-20 border border-bone/10" />
+                </div>
+                <TableSkeleton rows={4} columns={4} />
+              </div>
+            ))}
           </div>
         </section>
-        <section className="border border-bone/15 bg-ink-2 p-5 md:p-7">
-          <Block className="mb-5 h-7 w-56 max-w-full" />
-          <TableSkeleton rows={5} />
-        </section>
-      </div>
-    </>
-  );
-}
 
-function StatusSkeleton() {
-  return (
-    <div className="wrap py-12 md:py-16">
-      {[0, 1, 2].map((section) => (
-        <section key={section} className="mb-12">
-          <Block className="h-9 w-64 max-w-full" />
-          <Block className="mt-3 h-3 w-full max-w-2xl" />
-          <div className="mt-6">
-            {[0, 1, 2, 3, 4].map((row) => (
-              <div key={row} className="grid gap-2 border-b border-bone/10 py-4 sm:grid-cols-12 sm:items-start sm:gap-4">
-                <div className="sm:col-span-4"><Block className="h-4 w-32" /></div>
-                <div className="sm:col-span-2"><Block className="h-5 w-20 border border-bone/10" /></div>
-                <div className="space-y-2 sm:col-span-6">
+        <section className="border border-bone/15 bg-ink-2 p-5 md:p-7">
+          <div className="mb-5 border-b border-bone/10 pb-4">
+            <Block className="h-7 w-72 max-w-full" />
+            <Block className="mt-3 h-3 w-full max-w-2xl" />
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            {[0, 1].map((circuit) => (
+              <div key={circuit} className="min-w-0">
+                <Block className="h-3 w-48 max-w-full" />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <Block className="h-5 w-16 border border-bone/10" />
+                  <Block className="h-5 w-20 border border-bone/10" />
+                  <Block className="h-5 w-14 border border-bone/10" />
+                </div>
+                <div className="mt-3 space-y-2">
+                  <Block className="h-3 w-40 max-w-full" />
                   <Block className="h-3 w-full" />
                   <Block className="h-3 w-2/3" />
                 </div>
@@ -249,7 +281,74 @@ function StatusSkeleton() {
             ))}
           </div>
         </section>
+
+        <section className="border border-bone/15 bg-ink-2 p-5 md:p-7">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-bone/10 pb-4">
+            <div>
+              <Block className="h-3 w-28" />
+              <Block className="mt-2 h-7 w-64 max-w-full" />
+            </div>
+            <Block className="h-3 w-32" />
+          </div>
+          <div className="grid gap-8 lg:grid-cols-2">
+            <TableSkeleton rows={5} columns={3} />
+            <TableSkeleton rows={5} columns={3} />
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
+
+/**
+ * `/status` prints three sections — competition feeds, reader accounts, content
+ * and scheduling — with a different number of rows in each, the callback URLs
+ * panel under the accounts, and a closing note row. The skeleton counts the rows
+ * the page counts so the list does not grow short or long when it renders.
+ */
+const STATUS_SECTIONS = [
+  { rows: 5, callbacks: false },
+  { rows: 4, callbacks: true },
+  { rows: 4, callbacks: false },
+] as const;
+
+function StatusSkeleton() {
+  return (
+    <div className="wrap py-12 md:py-16">
+      {STATUS_SECTIONS.map((section, index) => (
+        <section key={index} className="mb-12">
+          <Block className="h-9 w-64 max-w-full" />
+          <Block className="mt-3 h-3 w-full max-w-2xl" />
+          <div className="mt-6">
+            {Array.from({ length: section.rows }, (_, row) => (
+              <div key={row} className="grid gap-2 border-b border-bone/10 py-4 sm:grid-cols-12 sm:items-start sm:gap-4">
+                <div className="space-y-1.5 sm:col-span-4">
+                  <Block className="h-4 w-32 max-w-full" />
+                  <Block className="h-3 w-24 max-w-full" />
+                </div>
+                <div className="sm:col-span-2">
+                  <Block className="h-5 w-20 border border-bone/10" />
+                </div>
+                <div className="space-y-2 sm:col-span-6">
+                  <Block className="h-3 w-full" />
+                  <Block className="h-3 w-2/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+          {section.callbacks && (
+            <div className="mt-8 border border-bone/15 bg-ink-2 p-5">
+              <Block className="h-3 w-40 max-w-full" />
+              <Block className="mt-3 h-3 w-full max-w-2xl" />
+              <Block className="mt-3 h-3 w-64 max-w-full" />
+            </div>
+          )}
+        </section>
       ))}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-bone/10 pt-5">
+        <Block className="h-3 w-40" />
+        <Block className="h-3 w-64 max-w-full" />
+      </div>
     </div>
   );
 }
