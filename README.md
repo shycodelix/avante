@@ -29,7 +29,8 @@ src/
 │  ├─ gaming-tech/page.tsx    hardware / patch / design desk
 │  ├─ sitemap.ts, robots.ts   generated from the same content boundary as the pages
 │  └─ api/                    ticker · matches · tournaments · transfers · stats · health
-│                             auth/{signin,callback,session,signout} · account/preferences
+│                             revalidate · auth/{signin,callback,session,signout}
+│                             account/preferences
 ├─ components/                presentation only; no data fetching
 ├─ data/                      editorial, brand, culture and title reference data
 └─ lib/
@@ -486,6 +487,15 @@ stack, HTTPS and hardening notes for running your own install — see
   `?token=`, and revalidates `/`, `/news`, the story's own path and the
   `wordpress:posts` cache tag, so publishing in WordPress refreshes the desk at
   once. Without the variable the route answers 503, and a wrong secret 401.
+* **Operator revalidation** — `POST /api/revalidate` is the general hook beside
+  the WordPress one: `{"paths":["/news"],"tags":["wordpress:posts"]}` (or single
+  `path`/`tag` values) refreshes up to 20 of each, authenticated with
+  `REVALIDATE_SECRET`, falling back to `WORDPRESS_WEBHOOK_SECRET`. Paths must be
+  same-site (`//host` and schemes are refused), tags are limited to
+  `A-Za-z0-9:_-`, and an invalid body gets a 400 naming the offending value. A
+  deployment with no secret answers 503; `/api/health` reports which state it is
+  in under `setup.sync.revalidate`. The validation and authorisation rules live
+  in `lib/revalidate.ts` and are unit tested without a server.
 * **Transfers desk** — switched off while no verified roster-change feed exists:
   `TRANSFERS_FEED_URL` unset removes the nav entry, the footer hub, the search
   and sitemap entries, and `/transfers` renders a notice instead of rows.

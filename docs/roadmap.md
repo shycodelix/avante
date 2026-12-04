@@ -173,3 +173,84 @@ change. Suggested order:
 Items 1–7 require operator access, production evidence or an authorized source; item 8
 requires an npm-capable checkout. The remaining checks and decisions are intentionally
 not marked complete without that evidence or input.
+
+
+## Next-step backlog — one pass with `go next`
+
+Every item below is scoped to be implementable without new operator credentials.
+Anything that needs a secret, a licensed source or production evidence stays under
+*Waiting on an operator* above.
+
+### Performance
+
+- **Route-level JS budgets.** Record the first-load JS per route from `next build`
+  output into a checked-in `docs/js-budgets.md`, with a CI step that fails when a
+  route grows more than 10% over its recorded figure.
+- **Defer below-the-fold media.** Convert the landing hero's secondary cards and the
+  `/about` portfolio grid to `loading="lazy"` + `fetchPriority="low"`, keeping only
+  the LCP image eager, and add `sizes` to the two fixed-size crest images that still
+  rely on intrinsic width.
+- **Trim the client bundle.** Move `fuzzy-search.ts` scoring for the palette into the
+  lazily loaded dialog chunk (it is imported by the eager trigger today), and check
+  whether `gsap/ScrollTrigger` can be imported by `smooth-scroll.tsx` alone rather
+  than arriving with the shared vendor chunk.
+- **Prune oversized pubmats.** `public/images/*.png` includes several files above
+  3 MB; re-encode them to WebP at 1600px wide (the article header renders at 1184px
+  max) and keep the originals out of `public/`.
+
+### UX & motion
+
+- **Palette grouping semantics.** The palette already prints a heading per group;
+  wrap each run of results in `role="group"` with `aria-labelledby` pointing at that
+  heading, and announce the result count through a polite live region after a query
+  settles.
+- **Filter deep-link affordances.** Add a "Clear filters" control to `FilterBar` when
+  any group or `q` is active, preserving the active tab and returning the reader to
+  the unfiltered URL without a history entry.
+- **Skeletons that match.** Replace the generic `route-skeleton.tsx` variants for
+  `/matches`, `/stats` and `/status` with row shapes matching their real cards, so the
+  fallback does not reflow when data lands.
+- **Focus return audit.** After closing the account drawer, the palette and the mobile
+  menu, assert focus returns to the trigger element for keyboard readers; add a
+  `useReturnFocus` hook beside `dismiss-stack.ts` rather than repeating the logic.
+
+### Data & automation
+
+- **Provider contract fixtures.** Add recorded-response fixtures for `/api/health`,
+  `/api/matches` and `/api/esports/sync`, then assert in `npm test` that each payload
+  keeps the keys the UI reads, so a provider rename fails a test instead of a page.
+- **Cache observability.** Extend `/api/health` `cache` entries with the key's TTL
+  window and whether the shared Redis copy answered, so a stale-snapshot incident can
+  be diagnosed from one response.
+- **Revalidation drill.** Add a CI job (manual dispatch) that POSTs to
+  `/api/revalidate` with a repository secret against a preview deployment to prove
+  the path, tag and refusal paths end to end.
+- **Snapshot timestamps in the UI.** Surface the board's last successful read on
+  `/matches`, `/leagues` and `/stats` with `DataFreshness`, so a stale snapshot is
+  visible rather than inferred.
+
+### SEO & accessibility
+
+- **Per-route OG cards for leagues and events.** Only articles, teams and authors have
+  generated cards today; add `/leagues` and `/events` variants using the shared
+  `og.tsx` primitives.
+- **JSON-LD coverage.** Add `SportsEvent` nodes to the events calendar and
+  `BreadcrumbList` to `/matches`, `/leagues` and `/stats`, matching what articles
+  already emit.
+- **Contrast regression guard.** Extend `scripts/check-theme-contrast.mjs` to parse
+  the opacity-modified utility classes used for body copy (`text-bone/60`,
+  `text-bone/40`) and fail when a pair drops under 4.5:1 in either theme.
+- **Landmark and heading audit.** Assert one `h1` per route and a labelled `<nav>` per
+  landmark in a DOM-level test, since the current checks are visual only.
+
+### Developer experience
+
+- **Shipped — authenticated revalidation.** `POST /api/revalidate` with a pure,
+  unit-tested validation layer (`src/lib/revalidate.ts`), health reporting and docs.
+- **Local verification script.** A `verify` npm script chaining `test`, the contrast
+  check, `typecheck` and `build` so the same order runs locally and in CI.
+- **Lint dependency lock.** Same blocker as above: needs an npm-capable checkout to
+  regenerate `package-lock.json`.
+- **Route inventory doc.** Generate `docs/routes.md` from the `app/` tree (path,
+  rendering mode, revalidate window, data source) so SEO and caching behaviour can be
+  reviewed without reading each page.

@@ -5,6 +5,7 @@ import { accountStoreHealth } from "@/lib/auth/store";
 import { getLiveBoard } from "@/lib/content";
 import { cacheSnapshot } from "@/lib/esports/cache";
 import { esportsConfig } from "@/lib/esports/config";
+import { revalidateConfigured } from "@/lib/revalidate";
 import { wordpressEnabled } from "@/lib/wordpress/config";
 
 /**
@@ -42,7 +43,11 @@ export async function GET() {
       store: { backend: store.backend, persistent: store.persistent, profiles: store.users },
     },
     cms: { wordpress: wordpressEnabled() },
-    sync: { cronSecret: Boolean(process.env.CRON_SECRET?.trim()) },
+    sync: {
+      cronSecret: Boolean(process.env.CRON_SECRET?.trim()),
+      // `POST /api/revalidate` answers 503 until one of the two secrets exists.
+      revalidate: revalidateConfigured(),
+    },
   };
 
   return NextResponse.json(

@@ -160,3 +160,88 @@ test("Escape dismisses only the topmost registered overlay", () => {
     globalThis.window = originalWindow;
   }
 });
+
+const {
+  MAX_REVALIDATE_PATHS,
+  parseRevalidate,
+  revalidateAuthorised,
+  revalidateConfigured,
+} = require("../src/lib/revalidate.ts");
+
+test("revalidate plan accepts paths and tags, with single-value shorthand", () => {
+  const plan = parseRevalidate({
+    paths: ["/news", "/news/one", "/news"],
+    tags: ["wordpress:posts"],
+  });
+  assert.deepEqual(plan, {
+    ok: true,
+    paths: ["/news", "/news/one"],
+    tags: ["wordpress:posts"],
+  });
+
+  const shorthand = parseRevalidate({ path: "/leagues", tag: "esports:board" });
+  assert.deepEqual(shorthand, { ok: true, paths: ["/leagues"], tags: ["esports:board"] });
+});
+
+test("revalidate plan refuses off-site paths, bad tags and empty bodies", () => {
+  for (const path of ["//evil.example", "https://evil.example", "/news and more", "/a\\b"]) {
+    const plan = parseRevalidate({ paths: [path] });
+    assert.equal(plan.ok, false, `${path} should be refused`);
+    assert.match(plan.error, /Invalid path/);
+  }
+
+  const badTag = parseRevalidate({ tags: ["word press"] });
+  assert.equal(badTag.ok, false);
+  assert.match(badTag.error, /Invalid tag/);
+
+  const empty = parseRevalidate({});
+  assert.equal(empty.ok, false);
+  assert.match(empty.error, /Provide paths, tags, or both/);
+
+  const notObject = parseRevalidate(["array"]);
+  assert.equal(notObject.ok, false);
+
+  const tooMany = parseRevalidate({
+    paths: Array.from({ length: MAX_REVALIDATE_PATHS + 1 }, (_, index) => `/p/${index}`),
+  });
+  assert.equal(tooMany.ok, false);
+  assert.match(tooMany.error, /At most/);
+});
+
+test("revalidate authorisation accepts header, bearer and token, and nothing without a secret", () => {
+  const previous = process.env.REVALIDATE_SECRET;
+  const previousWebhook = process.env.WORDPRESS_WEBHOOK_SECRET;
+
+  try {
+    delete process.env.REVALIDATE_SECRET;
+    delete process.env.WORDPRESS_WEBHOOK_SECRET;
+    assert.equal(revalidateConfigured(), false);
+    assert.equal(
+      revalidateAuthorised(new Headers({ "x-revalidate-secret": "anything" }), new URLSearchParams()),
+      false,
+    );
+
+    process.env.REVALIDATE_SECRET = "s3cret-value";
+    assert.equal(revalidateConfigured(), true);
+
+    const withHeader = new Headers({ "x-revalidate-secret": "s3cret-value" });
+    assert.equal(revalidateAuthorised(withHeader, new URLSearchParams()), true);
+
+    const withBearer = new Headers({ authorization: "Bearer s3cret-value" });
+    assert.equal(revalidateAuthorised(withBearer, new URLSearchParams()), true);
+
+    const withToken = new Headers();
+    assert.equal(
+      revalidateAuthorised(withToken, new URLSearchParams("token=s3cret-value")),
+      true,
+    );
+
+    assert.equal(revalidateAuthorised(new Headers({ "x-revalidate-secret": "nope" }), new URLSearchParams()), false);
+  } finally {
+    if (previous === undefined) delete process.env.REVALIDATE_SECRET;
+    else process.env.REVALIDATE_SECRET = previous;
+
+    if (previousWebhook === undefined) delete process.env.WORDPRESS_WEBHOOK_SECRET;
+    else process.env.WORDPRESS_WEBHOOK_SECRET = previousWebhook;
+  }
+});
