@@ -247,7 +247,9 @@ export function CommandPaletteDialog({
                               <span className="truncate text-[13px]">{item.label}</span>
                             </span>
                             {item.hint && (
-                              <span className="shrink-0 text-[10px] text-bone/35">{item.hint}</span>
+                              <span className="max-w-[45%] shrink-0 truncate text-[10px] text-bone/35">
+                                {item.hint}
+                              </span>
                             )}
                           </button>
                         );

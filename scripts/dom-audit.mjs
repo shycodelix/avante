@@ -136,6 +136,15 @@ async function audit(url) {
   if (!lang) problems.push("missing lang on <html>");
   else if (!/^en/i.test(lang)) problems.push(`<html lang> is not English: ${lang}`);
 
+  // Every page is a shared link: without an `og:image` the unfurl falls back
+  // to a bare link, and without `og:image:alt` the card has no description.
+  if (!/<meta[^>]+property=["']og:image["']/.test(html)) {
+    problems.push("no og:image tag");
+  }
+  if (!/<meta[^>]+property=["']og:image:alt["']/.test(html)) {
+    problems.push("no og:image:alt tag");
+  }
+
   // Every structured-data block the page ships must parse.
   for (const block of html.match(
     /<script type="application\/ld\+json">[\s\S]*?<\/script>/g,
@@ -179,6 +188,7 @@ async function findCards(dir) {
 async function cardUrls(paths) {
   const appDir = path.join(root, "src", "app");
   const urls = [];
+  let skipped = 0;
 
   for (const file of await findCards(appDir)) {
     const segments = path
@@ -193,6 +203,7 @@ async function cardUrls(paths) {
       const sample = paths.find((pathname) => pathname.startsWith(prefix) && pathname !== prefix);
       if (!sample) {
         console.log(`note ${route}/${name}: no live sample in sitemap.xml, skipped`);
+        skipped += 1;
         continue;
       }
       urls.push(`${BASE}${sample}/${name}`);
@@ -202,7 +213,7 @@ async function cardUrls(paths) {
     urls.push(`${BASE}${route === "/" ? "" : route}/${name}`);
   }
 
-  return urls;
+  return { urls, skipped };
 }
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -254,7 +265,10 @@ try {
     ...routes.filter((route) => !route.includes("[")).map((route) => `${BASE}${route}`),
     ...dynamicUrls,
   ];
-  const cards = await cardUrls(paths);
+  const { urls: cards, skipped } = await cardUrls(paths);
+  if (skipped > 0) {
+    console.log(`note ${skipped} card(s) skipped: no live page in sitemap.xml`);
+  }
 
   const results = [];
   for (const url of urls) results.push(await audit(url));

@@ -821,3 +821,23 @@ and transfers, and device/screen-reader QA.
   for both pubmats; `/api/search`'s payload contract is already asserted;
   the OAuth callback already clears the state cookie on every branch; and
   CI's card audit passed on `d0176d4`.
+
+
+
+## Shipped — the unfurl and palette-row pass
+
+- **A page without its card fails the audit.** `scripts/dom-audit.mjs` now
+  asserts that every audited route ships `og:image` and `og:image:alt`; the
+  card audit covers the image, not the tag that points at it. Every route that
+  sets its own `openGraph` already carries both (authors, news, teams,
+  leagues, matches, events, tournaments, stats, about, transfers), and the rest
+  inherit the root layout's entry, so the first run should be clean.
+- **A card skipped for an empty desk is counted.** The audit printed one note
+  per skipped card mid-run; the summary now states how many were skipped.
+- **A palette hint cannot squeeze its label.** The hint carried `shrink-0` with
+  no ceiling, so a long one pushed the label out of the row; it is now capped
+  at 45% and truncated.
+- **Retired, already correct:** `StandingsSkeleton` and `StatsSkeleton` already
+  paint their pages' order and column counts; the OAuth callback clears the
+  state cookie on every branch; `article-card.tsx` declares `sizes`; and the
+  search payload contract is already asserted.
