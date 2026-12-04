@@ -121,7 +121,10 @@ test("fuzzy search prioritizes direct matches and supports subsequences", () => 
   assert.equal(fuzzyScore("VCT", "vct"), 0);
   assert.equal(fuzzyScore("VCT 2027", "vct"), 1);
   assert.equal(fuzzyScore("VCT 2027 partnership", "partnership"), 2);
-  assert.ok(fuzzyScore("League of Legends", "leg") >= 3);
+  // "leg" is contiguous inside "league", so it scores as a substring…
+  assert.equal(fuzzyScore("League of Legends", "leg"), 2);
+  // …while these letters only match in order, across the words.
+  assert.ok(fuzzyScore("League of Legends", "lol") >= 3);
   assert.equal(fuzzyScore("League of Legends", "xyz"), -1);
 });
 
