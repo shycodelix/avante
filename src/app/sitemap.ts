@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getAuthors } from "@/lib/authors";
-import { getArticles, getTeams, transfersAvailable } from "@/lib/content";
+import { getArticles, getEvents, getTeams, transfersAvailable } from "@/lib/content";
 import { getTeamProfiles } from "@/lib/esports/web-extractors";
 import { scraperHealth, scrapeVlrTeam } from "@/lib/esports/web-scraper";
 import { VALORANT_RESULTS, VALORANT_TEAM } from "@/data/valorant";
@@ -40,11 +40,18 @@ export const revalidate = 3_600;
  * than claiming that they changed every time the sitemap is regenerated.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [articles, authors, extracted] = await Promise.all([
+  const [articles, authors, extracted, events] = await Promise.all([
     getArticles(),
     getAuthors(),
     getTeamProfiles(),
+    getEvents(),
   ]);
+  // The calendar's own last change is the furthest date it lists.
+  const latestEvent = events
+    .map((event) => event.endDate ?? event.startDate)
+    .filter((date): date is string => Boolean(date))
+    .sort()
+    .at(-1);
   await scrapeVlrTeam(VALORANT_TEAM.vlrTeamId);
   const divisionScraper = scraperHealth(VALORANT_TEAM.vlrTeamId);
   const latestResult = VALORANT_RESULTS[0]?.date;
@@ -65,6 +72,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE_URL}${hub.path}`,
       changeFrequency: "daily" as const,
       priority: hub.priority,
+      ...(hub.path === "/events" && latestEvent
+        ? { lastModified: new Date(`${latestEvent}T00:00:00.000Z`) }
+        : {}),
     })),
     ...articles.map((article) => ({
       url: `${SITE_URL}/news/${article.slug}`,

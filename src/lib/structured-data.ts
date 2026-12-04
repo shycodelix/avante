@@ -118,6 +118,32 @@ export function eventsJsonLd(events: EventItem[]) {
   };
 }
 
+/**
+ * The site as a searchable thing.
+ *
+ * `SearchAction` points at the newsroom's `?q=` filter, which is a real,
+ * server-rendered view — the sitelinks search box is only eligible when the
+ * target actually answers a query.
+ */
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    alternateName: "Avante",
+    url: SITE_URL,
+    inLanguage: "en-PH",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/news?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
 /** The publishing organisation, emitted once in the root layout. */
 export function organisationJsonLd() {
   return {

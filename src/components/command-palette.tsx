@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { getLenis } from "@/lib/lenis-store";
 import { registerDismissLayer } from "@/lib/dismiss-stack";
 import { fuzzyScore } from "@/lib/fuzzy-search";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useReturnFocus } from "@/lib/use-return-focus";
 import type { SearchItem } from "@/lib/types";
 
@@ -68,24 +69,9 @@ function rank(item: SearchItem, needle: string): number {
   return hint >= 0 ? 40 + hint : 100;
 }
 
-function CommandPaletteLoading() {
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Search Avante Esports"
-      className="fixed inset-0 z-[90] flex items-start justify-center bg-ink/85 px-4 py-10 backdrop-blur-sm sm:py-16"
-    >
-      <p role="status" className="w-full max-w-xl border border-bone/15 bg-ink-2 px-4 py-6 text-[12px] text-bone/55">
-        Opening search…
-      </p>
-    </div>
-  );
-}
-
 const CommandPaletteDialog = dynamic(
   () => import("./command-palette-dialog").then((module) => module.CommandPaletteDialog),
-  { ssr: false, loading: CommandPaletteLoading },
+  { ssr: false },
 );
 
 /**
@@ -104,6 +90,11 @@ export function CommandPalette() {
 
   const trigger = useRef<HTMLButtonElement>(null);
   useReturnFocus(open, trigger);
+
+  // Shown while the dialog chunk downloads: a dialog needs a way out even when
+  // its UI has not arrived yet.
+  const loadingPanel = useRef<HTMLDivElement>(null);
+  useFocusTrap(open && !dialogReady, loadingPanel);
 
   const results = useMemo(() => {
     if (!items) return [];
@@ -257,6 +248,32 @@ export function CommandPalette() {
           ⌘K / Ctrl+K
         </kbd>
       </button>
+
+      {mounted && open && !dialogReady && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search Avante Esports"
+          className="fixed inset-0 z-[90] flex items-start justify-center bg-ink/85 px-4 py-10 backdrop-blur-sm sm:py-16"
+        >
+          <div
+            ref={loadingPanel}
+            tabIndex={-1}
+            className="w-full max-w-xl border border-bone/15 bg-ink-2 px-4 py-5 outline-none"
+          >
+            <p role="status" className="text-[12px] text-bone/55">
+              Opening search…
+            </p>
+            <button
+              type="button"
+              onClick={close}
+              className="mt-3 border border-bone/15 px-2 py-1 text-[10px] text-bone/50 transition-colors hover:border-bone/40 hover:text-bone"
+            >
+              Esc — close
+            </button>
+          </div>
+        </div>
+      )}
 
       {mounted && (open || dialogReady) && (
         <CommandPaletteDialog

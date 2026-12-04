@@ -73,6 +73,27 @@ for (const file of files) {
 
 routes.sort((a, b) => a.route.localeCompare(b.route));
 
+if (process.argv.includes("--check")) {
+  let doc = "";
+  try {
+    doc = await readFile(path.join(root, "docs", "routes.md"), "utf8");
+  } catch {
+    console.error("docs/routes.md is missing; run `npm run inventory` and write the index.");
+    process.exit(1);
+  }
+
+  const missing = routes.filter((entry) => !doc.includes(`\`${entry.route}\``));
+  if (missing.length > 0) {
+    for (const entry of missing) {
+      console.error(`FAIL route not listed in docs/routes.md: ${entry.route}`);
+    }
+    process.exit(1);
+  }
+
+  console.log(`docs/routes.md lists all ${routes.length} page routes.`);
+  process.exit(0);
+}
+
 console.log(`# Route inventory (${routes.length} pages)\n`);
 console.log("| Route | Rendering | Metadata |");
 console.log("| --- | --- | --- |");

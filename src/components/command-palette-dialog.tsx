@@ -67,6 +67,14 @@ export function CommandPaletteDialog({
     if (open) input.current?.focus();
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    // Keyboard moves can walk the highlight past the bottom of the list.
+    document
+      .getElementById(`command-option-${active}`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [active, open]);
+
   return createPortal(
     <AnimatePresence>
       {open && (

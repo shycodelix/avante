@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { EmailAuthForm } from "@/components/email-auth-form";
 import { useHydrated } from "@/lib/use-hydrated";
 import { registerDismissLayer } from "@/lib/dismiss-stack";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useReturnFocus } from "@/lib/use-return-focus";
 import { TeamBadge } from "@/components/team-badge";
 import { titles, teamById } from "@/data/catalogue";
@@ -105,6 +106,9 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
 
   const trigger = useRef<HTMLButtonElement>(null);
   useReturnFocus(open, trigger);
+
+  const panel = useRef<HTMLDivElement>(null);
+  useFocusTrap(open, panel);
 
   const user = session?.user ?? null;
   const methods = session?.methods;
@@ -220,11 +224,13 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
                 }}
               >
                 <motion.div
+                  ref={panel}
+                  tabIndex={-1}
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 8 }}
                   transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="w-full max-w-md border border-bone/15 bg-ink-2 p-6 shadow-2xl sm:p-7"
+                  className="w-full max-w-md border border-bone/15 bg-ink-2 p-6 shadow-2xl outline-none sm:p-7"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>

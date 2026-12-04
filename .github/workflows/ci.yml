@@ -47,7 +47,7 @@ jobs:
         run: npm run build
 
       - name: Route inventory
-        run: node scripts/routes-inventory.mjs
+        run: node scripts/routes-inventory.mjs --check
 
       # Reports the gzipped client bundle from the build above. `--report` until
       # a baseline is recorded; see docs/js-budgets.md for the switch.

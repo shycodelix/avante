@@ -499,8 +499,10 @@ stack, HTTPS and hardening notes for running your own install — see
   same-site (`//host` and schemes are refused), tags are limited to
   `A-Za-z0-9:_-`, and an invalid body gets a 400 naming the offending value. A
   deployment with no secret answers 503; `/api/health` reports which state it is
-  in under `setup.sync.revalidate`. The validation and authorisation rules live
-  in `lib/revalidate.ts` and are unit tested without a server.
+  in under `setup.sync.revalidate` for a caller that sends the secret — the
+  public response carries provider state and counts only. The validation and
+  authorisation rules live in `lib/revalidate.ts` and are unit tested without a
+  server.
 * **Transfers desk** — switched off while no verified roster-change feed exists:
   `TRANSFERS_FEED_URL` unset removes the nav entry, the footer hub, the search
   and sitemap entries, and `/transfers` renders a notice instead of rows.

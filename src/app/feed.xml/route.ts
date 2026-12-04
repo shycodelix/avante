@@ -41,14 +41,20 @@ export async function GET() {
     .join("\n");
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>${escapeXml(SITE_NAME)} — newsroom</title>
     <link>${absoluteUrl("/news")}</link>
+    <atom:link href="${absoluteUrl("/feed.xml")}" rel="self" type="application/rss+xml" />
     <description>Every story from the Avante Esports desk, newest first.</description>
     <language>en-ph</language>
     <copyright>${escapeXml(SITE_NAME)}</copyright>
     <ttl>10</ttl>
+    <image>
+      <url>${absoluteUrl("/brand/avante-logo-white.svg")}</url>
+      <title>${escapeXml(SITE_NAME)}</title>
+      <link>${absoluteUrl("/")}</link>
+    </image>
 ${latest ? `    <lastBuildDate>${new Date(latest).toUTCString()}</lastBuildDate>\n` : ""}${items}
   </channel>
 </rss>

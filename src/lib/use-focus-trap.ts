@@ -30,6 +30,11 @@ export function useFocusTrap(open: boolean, container: RefObject<HTMLElement | n
         (element) => element.getClientRects().length > 0,
       );
 
+    // Move focus in when the overlay opened without taking it.
+    if (!node.contains(document.activeElement)) {
+      (focusable()[0] ?? node).focus({ preventScroll: true });
+    }
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
 

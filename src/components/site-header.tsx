@@ -15,6 +15,7 @@ import { AccountMenu } from "@/components/account-menu";
 import { CommandPalette } from "@/components/command-palette";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { registerDismissLayer } from "@/lib/dismiss-stack";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useReturnFocus } from "@/lib/use-return-focus";
 
 /** Primary routes, in the order a reader actually uses them. */
@@ -82,6 +83,9 @@ export function SiteHeader({
 
   const menuTrigger = useRef<HTMLButtonElement>(null);
   useReturnFocus(open, menuTrigger);
+
+  const menuPanel = useRef<HTMLDivElement>(null);
+  useFocusTrap(open, menuPanel);
 
   return (
     <>
@@ -206,6 +210,8 @@ export function SiteHeader({
         {open && (
           <motion.div
             id="mobile-menu"
+            ref={menuPanel}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
@@ -213,7 +219,7 @@ export function SiteHeader({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-bone/10 bg-ink md:top-[72px] lg:hidden"
+            className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-bone/10 bg-ink outline-none md:top-[72px] lg:hidden"
             data-lenis-prevent
           >
             <nav aria-label="Hubs" className="wrap flex min-h-full flex-col pt-6 pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]">

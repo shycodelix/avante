@@ -1,11 +1,11 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
 import { authMethods, missingProviderConfig, sessionSecretSource } from "@/lib/auth/config";
 import { accountStoreHealth } from "@/lib/auth/store";
 import { getLiveBoard } from "@/lib/content";
 import { cacheSnapshot } from "@/lib/esports/cache";
 import { esportsConfig } from "@/lib/esports/config";
-import { revalidateConfigured } from "@/lib/revalidate";
+import { revalidateAuthorised, revalidateConfigured } from "@/lib/revalidate";
 import { wordpressEnabled } from "@/lib/wordpress/config";
 
 /**
@@ -13,15 +13,23 @@ import { wordpressEnabled } from "@/lib/wordpress/config";
  * switched on yet.
  *
  * Names the providers that answered, says why the ones that did not failed, and
- * reports which credentials are present. No secret is ever read here: only the
- * switch that says one exists.
+ * reports which credentials are present. The public response carries counts and
+ * provider state only: the deployment `setup` block — credential presence, the
+ * profile store's backend and how many profiles exist — is returned to a caller
+ * holding the revalidation secret, and is never cached.
  */
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const [board, store] = await Promise.all([getLiveBoard(), accountStoreHealth()]);
+export async function GET(request: NextRequest) {
+  // Deployment detail — which credentials exist, where profiles are stored, how
+  // many there are — is for an operator, not for anyone who reads a URL. The
+  // public summary keeps the provider state a reader-facing status page needs.
+  const operator = revalidateAuthorised(request.headers, request.nextUrl.searchParams);
 
-  const setup = {
+  const board = await getLiveBoard();
+  const store = operator ? await accountStoreHealth() : undefined;
+
+  const setup = operator && store ? {
     competition: {
       live: esportsConfig.live,
       pandascore: esportsConfig.pandascore.token ? "configured" : "missing",
@@ -48,7 +56,7 @@ export async function GET() {
       // `POST /api/revalidate` answers 503 until one of the two secrets exists.
       revalidate: revalidateConfigured(),
     },
-  };
+  } : undefined;
 
   return NextResponse.json(
     {
@@ -62,13 +70,16 @@ export async function GET() {
         tournaments: board.tournaments.length,
         teamRecords: board.teamRecords.length,
       },
-      setup,
+      detail: operator ? "operator" : "public",
+      ...(setup ? { setup } : {}),
       cache: cacheSnapshot(),
       checkedAt: new Date().toISOString(),
     },
     {
       headers: {
-        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+        "Cache-Control": operator
+          ? "private, no-store"
+          : "public, s-maxage=60, stale-while-revalidate=120",
       },
     },
   );

@@ -14,7 +14,7 @@ import { SmoothScrollLoader } from "@/components/smooth-scroll-loader";
 import { TitleFilterBar, TitleFilterBarFallback } from "@/components/title-filter-bar";
 import { getLiveBoard, getSocials, transfersAvailable } from "@/lib/content";
 import { requestOrigin } from "@/lib/site";
-import { organisationJsonLd } from "@/lib/structured-data";
+import { organisationJsonLd, websiteJsonLd } from "@/lib/structured-data";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -119,6 +119,12 @@ export default async function RootLayout({
             type="application/ld+json"
             dangerouslySetInnerHTML={{
               __html: JSON.stringify(organisationJsonLd()).replace(/</g, "\\u003c"),
+            }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(websiteJsonLd()).replace(/</g, "\\u003c"),
             }}
           />
           <SmoothScrollLoader />

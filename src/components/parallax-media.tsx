@@ -2,8 +2,6 @@
 
 import { useLayoutEffect, useRef } from "react";
 import Image from "next/image";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { cn } from "@/lib/cn";
 
@@ -18,6 +16,13 @@ interface ParallaxMediaProps {
   sizes?: string;
 }
 
+/**
+ * Scrub-linked parallax on an over-scanned image.
+ *
+ * GSAP and ScrollTrigger are imported when the effect runs, so a route that
+ * carries a parallax image does not pay for the animation engine before it can
+ * paint. Reduced motion short-circuits before the import happens at all.
+ */
 export function ParallaxMedia({
   src,
   alt,
@@ -36,26 +41,42 @@ export function ParallaxMedia({
     if (!wrap || !image) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    gsap.registerPlugin(ScrollTrigger);
+    let cancelled = false;
+    let revert: (() => void) | undefined;
 
-    const context = gsap.context(() => {
-      gsap.fromTo(
-        image,
-        { yPercent: -amount / 2 },
-        {
-          yPercent: amount / 2,
-          ease: "none",
-          scrollTrigger: {
-            trigger: wrap,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        },
-      );
-    }, wrap);
+    void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
+      ([gsapModule, triggerModule]) => {
+        if (cancelled) return;
 
-    return () => context.revert();
+        const { gsap } = gsapModule;
+        const { ScrollTrigger } = triggerModule;
+        gsap.registerPlugin(ScrollTrigger);
+
+        const context = gsap.context(() => {
+          gsap.fromTo(
+            image,
+            { yPercent: -amount / 2 },
+            {
+              yPercent: amount / 2,
+              ease: "none",
+              scrollTrigger: {
+                trigger: wrap,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            },
+          );
+        }, wrap);
+
+        revert = () => context.revert();
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      revert?.();
+    };
   }, [amount]);
 
   return (
