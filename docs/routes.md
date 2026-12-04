@@ -1,30 +1,42 @@
 # Route index
 
-Every page route under `src/app`, and what owns its content. `npm run inventory`
-prints this list with each route's rendering mode and metadata source, read from
-the page source at run time; CI runs it with `--check`, so adding a route
-without listing it here fails the build instead of quietly going unwritten.
+Every page route under `src/app`, what owns its content, and how Next actually
+renders it — taken from the build's own route table, not from intent.
 
-| Route | Content |
-| --- | --- |
-| `/` | Live board, featured story, creators, hub cards |
-| `/about` | Agency pillars, services, case highlights, roster, enquiry routes |
-| `/account` | Reader account, saved stories, followed teams (private, excluded from robots) |
-| `/authors` | Author directory |
-| `/authors/[slug]` | One author and their stories |
-| `/events` | Calendar from the culture file, grouped by month |
-| `/gaming-tech` | Gaming and tech desk; withheld from discovery until it has a story |
-| `/leagues` | Provider-published tournament tables by title |
-| `/matches` | Live board: scores, fixtures, results |
-| `/news` | Newsroom: lead story, breaking rail, feed, filters |
-| `/news/[slug]` | One story, with related reading and JSON-LD |
-| `/stats` | Recent team form and OpenDota Dota 2 aggregates |
-| `/status` | Operator diagnostics (excluded from robots) |
-| `/teams` | Team directory, catalogue and extracted profiles |
-| `/teams/[slug]` | One team: roster, staff, results, sources |
-| `/teams/avante-esports` | The organisation's own division page |
-| `/tournaments` | Provider tournament listings and brackets |
-| `/transfers` | Roster-move tracker; switched off until a verified feed exists |
+`npm run inventory` prints the route list with the rendering mode and metadata
+source read from each page's source; CI runs it with `--check`, so a new page
+route that is not listed here fails the build.
 
-Route handlers live beside these under `src/app/api` and in `src/app/feed.xml`,
-and are not page routes.
+| Route | Content | Rendering |
+| --- | --- | --- |
+| `/` | Live board, featured story, creators, hub cards | Dynamic |
+| `/about` | Agency pillars, services, case highlights, roster, enquiries | Static · ISR 10m |
+| `/account` | Reader account, saved stories, followed teams (noindex) | Dynamic |
+| `/authors` | Author directory | Static · ISR 5m |
+| `/authors/[slug]` | One author and their stories | SSG · ISR 5m |
+| `/events` | Calendar from the culture file, grouped by month | Dynamic (filters) |
+| `/gaming-tech` | Gaming and tech desk; withheld from discovery while empty | Static · ISR 5m |
+| `/leagues` | Provider-published tournament tables by title | Dynamic (filters) |
+| `/matches` | Live board: scores, fixtures, results | Dynamic (live data) |
+| `/news` | Newsroom: lead story, breaking rail, feed, filters | Dynamic (filters) |
+| `/news/[slug]` | One story, related reading, JSON-LD | SSG · ISR 5m |
+| `/stats` | Recent team form and OpenDota Dota 2 aggregates | Dynamic (filters) |
+| `/status` | Operator diagnostics (noindex) | Dynamic |
+| `/teams` | Team directory, catalogue and extracted profiles | Dynamic |
+| `/teams/[slug]` | One team: roster, staff, results, sources | Dynamic |
+| `/teams/avante-esports` | The organisation's own division page | Static · ISR 1h |
+| `/tournaments` | Provider tournament listings and brackets | Dynamic (filters) |
+| `/transfers` | Roster-move tracker; off until a verified feed exists | Dynamic |
+
+Two rules produce that split. A page that reads `searchParams` is dynamic,
+because every filter combination is its own render; a page that only reads
+content can prerender and revalidate. `/status` and `/account` stay dynamic on
+purpose — they report state and identity rather than content.
+
+`/about`, `/authors`, `/authors/[slug]`, `/gaming-tech`, `/news/[slug]` and
+`/teams/avante-esports` only prerender because the root layout no longer reads
+request headers for `metadataBase`; while it did, every route was dynamic and the
+ISR windows declared on those pages had no effect.
+
+Route handlers live beside these under `src/app/api` and in `src/app/feed.xml`
+(`/feed.xml` itself is static with a 10m window), and are not page routes.
