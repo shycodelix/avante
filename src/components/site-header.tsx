@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,6 +15,7 @@ import { AccountMenu } from "@/components/account-menu";
 import { CommandPalette } from "@/components/command-palette";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { registerDismissLayer } from "@/lib/dismiss-stack";
+import { useReturnFocus } from "@/lib/use-return-focus";
 
 /** Primary routes, in the order a reader actually uses them. */
 const NAV = [
@@ -78,6 +79,9 @@ export function SiteHeader({
     if (!open) return;
     return registerDismissLayer(() => setOpenPath(null));
   }, [open]);
+
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  useReturnFocus(open, menuTrigger);
 
   return (
     <>
@@ -163,6 +167,7 @@ export function SiteHeader({
 
             <button
               type="button"
+              ref={menuTrigger}
               onClick={() => setOpenPath(open ? null : pathname)}
               aria-expanded={open}
               aria-controls="mobile-menu"

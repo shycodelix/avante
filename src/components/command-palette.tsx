@@ -1,13 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useRouter } from "next/navigation";
 
 import { getLenis } from "@/lib/lenis-store";
 import { registerDismissLayer } from "@/lib/dismiss-stack";
 import { fuzzyScore } from "@/lib/fuzzy-search";
+import { useReturnFocus } from "@/lib/use-return-focus";
 import type { SearchItem } from "@/lib/types";
 
 /** A query narrows to the best matches; the unfiltered list shows each group. */
@@ -100,6 +101,9 @@ export function CommandPalette() {
   const [failure, setFailure] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+
+  const trigger = useRef<HTMLButtonElement>(null);
+  useReturnFocus(open, trigger);
 
   const results = useMemo(() => {
     if (!items) return [];
@@ -220,6 +224,7 @@ export function CommandPalette() {
     <>
       <button
         type="button"
+        ref={trigger}
         onClick={show}
         aria-label="Search"
         aria-haspopup="dialog"

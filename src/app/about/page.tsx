@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { DISCORD_INVITE, openGraphBase } from "@/lib/site";
+import { DISCORD_INVITE, openGraphBase, twitterBase } from "@/lib/site";
 import { VALORANT_ROSTER, VALORANT_TEAM } from "@/data/valorant";
 import { CountryFlag } from "@/components/country-flag";
 import { CreatorCard } from "@/components/creator-card";
@@ -21,17 +21,23 @@ import {
   getValues,
 } from "@/lib/content";
 
+const aboutCard = {
+  url: "/about/opengraph-image",
+  alt: "About Avante Esports — four pillars, one studio",
+};
+
 export const metadata: Metadata = {
   title: "About & portfolio",
   description:
     "Avante Esports is a Cebu-born esports media house working across four pillars: events production & league operations, content creation, talent management, and esports & news coverage.",
   alternates: { canonical: "/about" },
   openGraph: {
-    ...openGraphBase("/about"),
+    ...openGraphBase("/about", "website", aboutCard),
     title: "About & portfolio · Avante Esports",
     description:
       "Four pillars, one studio: events production, content creation, talent management and esports coverage — from Cebu, across the Philippines and SEA.",
   },
+  twitter: twitterBase(aboutCard),
 };
 
 export const revalidate = 600;

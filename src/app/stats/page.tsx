@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
+import { allowedValue, canonicalPath, openGraphBase, twitterBase } from "@/lib/site";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 
 import { DataFreshness } from "@/components/data-freshness";
@@ -23,12 +23,18 @@ export async function generateMetadata({
     title: allowedValue(params.title, getTitles().map((title) => title.id)),
   });
 
+  const card = {
+    url: "/stats/opengraph-image",
+    alt: "Team and player stats — Avante Esports",
+  };
+
   return {
     title: "Team & player stats",
     description:
       "Provider-derived recent team records across covered esports titles, with OpenDota team rankings and player aggregates for Dota 2.",
     alternates: { canonical },
-    openGraph: openGraphBase(canonical),
+    openGraph: openGraphBase(canonical, "website", card),
+    twitter: twitterBase(card),
   };
 }
 

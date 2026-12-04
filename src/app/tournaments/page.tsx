@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
+import { allowedValue, canonicalPath, openGraphBase, twitterBase } from "@/lib/site";
 
 import { BracketSnapshot } from "@/components/bracket-snapshot";
 import { DataFreshness } from "@/components/data-freshness";
@@ -24,12 +24,18 @@ export async function generateMetadata({
     status: allowedValue(params.status, ["active", "upcoming", "completed"] as const),
   });
 
+  const card = {
+    url: "/tournaments/opengraph-image",
+    alt: "Tournaments and brackets — Avante Esports",
+  };
+
   return {
     title: "Tournaments & standings",
     description:
       "Tournament listings from connected esports providers. Coverage varies by title, and bracket details appear only when a source supplies them.",
     alternates: { canonical },
-    openGraph: openGraphBase(canonical),
+    openGraph: openGraphBase(canonical, "website", card),
+    twitter: twitterBase(card),
   };
 }
 

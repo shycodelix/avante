@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
+import { allowedValue, canonicalPath, openGraphBase, twitterBase } from "@/lib/site";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
 
 import { DataFreshness } from "@/components/data-freshness";
@@ -26,12 +26,18 @@ export async function generateMetadata({
     status: allowedValue(params.status, ["live", "upcoming", "completed"] as const),
   });
 
+  const card = {
+    url: "/matches/opengraph-image",
+    alt: "Matches and fixtures — Avante Esports",
+  };
+
   return {
     title: "Matches & live tracker",
     description:
       "Live scores, upcoming fixtures and recent results from connected esports data providers. Coverage varies by title.",
     alternates: { canonical },
-    openGraph: openGraphBase(canonical),
+    openGraph: openGraphBase(canonical, "website", card),
+    twitter: twitterBase(card),
   };
 }
 

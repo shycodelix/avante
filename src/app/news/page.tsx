@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
+import { allowedValue, canonicalPath, openGraphBase, twitterBase } from "@/lib/site";
 
 import { ArticleCard } from "@/components/article-card";
 import { BreakingRail } from "@/components/breaking-rail";
@@ -32,12 +32,15 @@ export async function generateMetadata({
     sort: allowedValue(params.sort, ["trending"] as const),
   });
 
+  const card = { url: "/news/opengraph-image", alt: "The Avante newsroom" };
+
   return {
     title: "Newsroom",
     description:
       "Every story from the Avante desk, newest first: league news, reports, interviews, features, guides and gaming & tech coverage.",
     alternates: { canonical },
-    openGraph: openGraphBase(canonical),
+    openGraph: openGraphBase(canonical, "website", card),
+    twitter: twitterBase(card),
   };
 }
 

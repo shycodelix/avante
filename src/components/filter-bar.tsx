@@ -62,6 +62,32 @@ export function FilterBar({
   const clearQuery = clearParams.toString();
   const clearHref = clearQuery ? `${basePath}?${clearQuery}` : basePath;
 
+  // One removable chip per active filter, so a reader can drop just the one
+  // they changed rather than starting over.
+  const chips: { key: string; label: string; value: string; href: string }[] = [];
+
+  for (const group of groups) {
+    const value = current[group.key];
+    if (!value || value === "all") continue;
+    const option = group.options.find((entry) => entry.value === value);
+    chips.push({
+      key: group.key,
+      label: group.label,
+      value: option?.label ?? value,
+      href: hrefFor(basePath, current, group.key, "all"),
+    });
+  }
+
+  const query = current.q?.trim();
+  if (query) {
+    chips.push({
+      key: "q",
+      label: "Search",
+      value: query,
+      href: hrefFor(basePath, current, "q", "all"),
+    });
+  }
+
   return (
     <div className="border-b border-bone/10 bg-ink/90">
       <div className="wrap py-4">
@@ -131,6 +157,24 @@ export function FilterBar({
             </form>
           </div>
         </div>
+
+        {chips.length > 0 && (
+          <ul className="mt-3 flex flex-wrap items-center gap-1.5">
+            {chips.map((chip) => (
+              <li key={chip.key}>
+                <Link
+                  href={chip.href}
+                  aria-label={`Remove ${chip.label.toLowerCase()} filter: ${chip.value}`}
+                  className="inline-flex items-center gap-1.5 border border-bone/15 px-2 py-1 text-[10px] text-bone/60 transition-colors hover:border-bone/40 hover:text-bone"
+                >
+                  <span className="text-bone/35">{chip.label}</span>
+                  {chip.value}
+                  <span aria-hidden>×</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {(resultLabel || hasFilters) && (
           // Announces the count when a filter changes, since the list itself

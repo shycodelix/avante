@@ -178,16 +178,19 @@ not marked complete without that evidence or input.
 ## Next-step backlog — one pass with `go next`
 
 _Status after the `go next` pass:_ shipped from this list — palette group
-semantics, the clear-filters control, cache TTL/stale/source reporting in
-`/api/health`, freshness stamps on `/leagues` and `/stats`, generated cards and
-`SportsEvent` / `BreadcrumbList` JSON-LD for leagues and events, the route
-inventory and client-JS measurement scripts, and the `verify` script. Still open,
-with what is actually blocking it: image re-encoding and the landmark/`h1` DOM
-test need a machine that can run the build and a browser; the revalidation drill
-needs a deployed secret; provider contract fixtures need route invocation; the
-lint lock needs npm. The contrast guard was already in place —
-`scripts/check-theme-contrast.mjs` resolves every `text-bone/NN` utility in both
-themes and fails anything under 4.5:1 — so that item is closed, not pending.
+semantics and a live result count, per-filter removal chips plus the clear
+control, focus return for the palette, the mobile menu and the account drawer
+(`lib/use-return-focus.ts`), cache TTL/stale/source reporting in `/api/health`,
+freshness stamps on `/leagues` and `/stats`, generated cards and `SportsEvent` /
+`BreadcrumbList` JSON-LD for leagues, events, matches, stats, tournaments, about
+and the newsroom, the route inventory and client-JS measurement scripts, and the
+`verify` script. Still open, with what is actually blocking it: image re-encoding
+and the landmark/`h1` DOM test need a machine that can run the build and a
+browser; the revalidation drill needs a deployed secret; provider contract
+fixtures need route invocation; the lint lock needs npm. The contrast guard was
+already in place — `scripts/check-theme-contrast.mjs` resolves every
+`text-bone/NN` utility in both themes and fails anything under 4.5:1 — so that
+item is closed, not pending.
 
 Every item below is scoped to be implementable without new operator credentials.
 Anything that needs a secret, a licensed source or production evidence stays under

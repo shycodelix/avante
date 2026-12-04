@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { EmailAuthForm } from "@/components/email-auth-form";
 import { useHydrated } from "@/lib/use-hydrated";
 import { registerDismissLayer } from "@/lib/dismiss-stack";
+import { useReturnFocus } from "@/lib/use-return-focus";
 import { TeamBadge } from "@/components/team-badge";
 import { titles, teamById } from "@/data/catalogue";
 import { providerName } from "@/lib/account";
@@ -102,6 +103,9 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
     return registerDismissLayer(() => setOpen(false));
   }, [open]);
 
+  const trigger = useRef<HTMLButtonElement>(null);
+  useReturnFocus(open, trigger);
+
   const user = session?.user ?? null;
   const methods = session?.methods;
   /** Only methods that are switched on appear; a parked provider is not advertised. */
@@ -170,6 +174,7 @@ export function AccountMenu({ next = "/account" }: { next?: string }) {
     <>
       <button
         type="button"
+        ref={trigger}
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={user ? `Account — ${user.name}` : "Sign in or create an account"}
