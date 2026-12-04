@@ -144,6 +144,11 @@ async function audit(url) {
   if (!/<meta[^>]+property=["']og:image:alt["']/.test(html)) {
     problems.push("no og:image:alt tag");
   }
+  // The large-image card is what the platform's own preview uses; a page that
+  // sets `og:image` but not its Twitter twin unfurls there without a picture.
+  if (!/<meta[^>]+name=["']twitter:image["']/.test(html)) {
+    problems.push("no twitter:image tag");
+  }
 
   // Every structured-data block the page ships must parse.
   for (const block of html.match(

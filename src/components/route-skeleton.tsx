@@ -90,12 +90,12 @@ function MatchCardSkeleton() {
         </div>
         <Block className="h-5 w-16 border border-bone/10" />
       </div>
-      <div className="mt-5 space-y-3">
+      <div className="mt-5 space-y-2.5">
         {[0, 1].map((row) => (
           <div key={row} className="flex items-center gap-2.5">
             <Block className="h-8 w-8 shrink-0" />
             <Block className="h-3 flex-1" />
-            <Block className="h-5 w-5" />
+            <Block className="h-6 w-6" />
           </div>
         ))}
       </div>

@@ -841,3 +841,21 @@ and transfers, and device/screen-reader QA.
   paint their pages' order and column counts; the OAuth callback clears the
   state cookie on every branch; `article-card.tsx` declares `sizes`; and the
   search payload contract is already asserted.
+
+
+
+## Shipped — the preview-tag pass
+
+- **The Twitter card's own image is audited.** `scripts/dom-audit.mjs` now
+  asserts `twitter:image` beside `og:image` and its alt: a page that sets the
+  Open Graph card but not its Twitter twin unfurls there without a picture.
+  Every route sets both — through `openGraphBase`/`twitterBase`, an explicit
+  pair, or the root layout's entry — so the first run should be clean.
+- **The match card's skeleton keeps its rhythm.** `MatchCardSkeleton` stacked
+  its rows at a wider gap and a 20px score block where the card spaces them
+  at 10px with a 24px score, so a grid shifted when results landed; it now
+  matches.
+- **Retired, already correct:** `breaking-rail.tsx`'s headings were already
+  `h2` under the page's `h1`; and the transfer tracker cannot link a team,
+  because a move carries names rather than ids — a guessed slug would point
+  at a 404.
