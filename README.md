@@ -587,3 +587,24 @@ Two workflows are not per-push:
   deployment's disagree), proves a wrong secret answers 401 and an off-site path
   400, then revalidates what it was asked for and writes each result to the
   run's summary.
+
+### Security posture
+
+* Every response carries `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy:
+  strict-origin-when-cross-origin` and a minimal `Permissions-Policy`
+  (`next.config.ts`); `poweredByHeader` is off.
+* The production image runs as the image's own `node` user (`USER node` in the
+  `Dockerfile`), since the runtime writes its ISR and fetch caches under
+  `.next/cache` and nothing else needs root.
+* Reader sessions are HMAC-signed, verified with a timing-safe comparison, and
+  set `HttpOnly`, `SameSite=Lax` and `Secure` on https
+  (`lib/auth/session.ts`); email signup and sign-in are rate limited per
+  address and per request key (`lib/auth/rate-limit.ts`).
+* The Web Vitals ingest caps its body at 1 KB and validates the metric, value,
+  rating and path before logging a sample (`api/performance/route.ts`); the
+  preferences endpoint bounds every list and accepts only known title ids
+  (`api/account/preferences/route.ts`).
+* CMS and provider payloads are treated as untrusted input: WordPress HTML is
+  stripped to text with entities decoded (`lib/wordpress/normalize.ts`), and
+  the boundary's guards are asserted in `npm test`.

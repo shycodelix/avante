@@ -498,3 +498,94 @@ or a toolchain stays out of this list.
 - **The contracts are documented.** `docs/content-pipeline.md` lists each JSON
   route's keys and refusal behaviour; the README's audit row says a failure is
   a real structural regression and names the route.
+
+
+## Shipped — the security posture pass
+
+- **Every response carries security headers.** `next.config.ts` adds
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy: strict-origin-when-cross-origin` and a minimal
+  `Permissions-Policy` to every route; `poweredByHeader` was already off.
+- **The production image no longer runs as root.** The runner stage copies its
+  files with `--chown=node:node` and sets `USER node`, since the runtime writes
+  its ISR and fetch caches under `.next/cache` and nothing else needs root.
+- **The bracket's headings no longer skip a level.** Round names were `h4`
+  under the tournament's `h2`; they are `h3` now, and each round is a
+  `aria-labelledby` region.
+- **Dead code removed.** `src/components/parallax-media.tsx` was defined and
+  imported nowhere — the only component in the tree with no caller — and is
+  deleted. (The header crest `sizes` fix extends to the footer wordmark.)
+- **The security posture is written down** in the README: headers, the
+  non-root image, signed session cookies, the rate-limited auth routes, the
+  validated Vitals ingest and the stripped CMS boundary.
+- **Audited and already hardened, no change needed:** every table carries a
+  `caption` and `scope="col"` headers; external links carry `rel="noreferrer"`;
+  the Vitals ingest caps and validates its payload; session cookies are
+  signed, `HttpOnly`, `SameSite=Lax`, `Secure` on https; email signup and the
+  preferences endpoint validate and bound their inputs; `CountryFlag` exposes
+  its country's name to assistive tech.
+
+## Open — next batch (ready for `go next`)
+
+The codebase is converging: what is left is narrow and the operator-gated work
+(secrets, licensed sources, real screenshots, device and screen-reader QA)
+stays out of this list.
+
+### Performance
+
+1. `src/components/team-badge.tsx` — memoise the dark-crest luminance sample
+   per logo URL in a module-level map, so a grid of thirty badges samples each
+   crest once instead of on every render and navigation.
+2. `src/components/smooth-scroll.tsx` — react to `prefers-reduced-motion`
+   changing at runtime: listen for the media query's `change` event and tear
+   Lenis down (or bring it back) without a reload.
+3. `src/components/route-skeleton.tsx` — the `team` kind still paints two
+   generic match grids; give it the profile's real order — identity row, roster
+   table rows, staff groups, next-up and results rows.
+
+### UX & Motion
+
+4. `src/components/live-ticker.tsx` — the horizontal strip is a scrollable
+   region reachable only by pointer on desktop; give its scroll container
+   `tabIndex={0}` and an accessible name so keyboard readers can scroll it.
+5. `src/components/reveal.tsx` — verify the `IntersectionObserver` unobserves
+   after an element enters (one-shot), so settled sections stop being measured
+   on every scroll frame; fix it if it keeps observing.
+6. `src/components/email-auth-form.tsx` — audit the email and password fields'
+   `autoComplete` values (`current-password` / `new-password` per form), and
+   keep the reveal toggle compatible with password managers.
+
+### Data & Automation
+
+7. `scripts/dom-audit.mjs` — parse every inline `application/ld+json` block on
+   each audited route and fail when one is malformed JSON, so schema breakage
+   is caught by the same run that checks landmarks.
+8. `tests/web-extractors.test.mjs` — contract tests for `/api/performance`
+   through the same route-invocation harness: an oversized body answers `413`,
+   an invalid metric `400`, a valid sample `204`.
+9. `src/lib/auth/oauth.ts` — verify the OAuth CSRF `state` cookie is `HttpOnly`
+   and `SameSite=Lax`, bounded in TTL, and compared timing-safely on callback;
+   fix whatever is missing.
+
+### SEO & Accessibility
+
+10. `src/app/manifest.ts` — add `id: "/"` so the installed app's identity is
+    stable if the manifest's other fields ever change.
+11. `src/components/bracket-snapshot.tsx` — the round regions are labelled;
+    follow up by asserting the bracket's live badge and "Final" states stay
+    textual in the audit (no colour-only status).
+
+### Developer Experience
+
+12. `package.json` — declare `"engines": { "node": ">=22" }` so local installs
+    match the pinned CI and Docker runtimes.
+13. `src/app/teams/[slug]/page.tsx` — at 605 lines it is the largest page;
+    extract the roster table and staff groups into
+    `src/components/team-roster.tsx` and `src/components/team-staff.tsx` so the
+    page reads as composition.
+14. `src/components/account-menu.tsx` — same treatment at 417 lines: split the
+    drawer shell from the preference rows into two files under
+    `src/components/account/`.
+
+HSTS remains host-configuration, not application code: the platform that
+terminates TLS owns it.

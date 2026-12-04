@@ -35,6 +35,7 @@ export async function SiteFooter() {
                   alt=""
                   width={1920}
                   height={1080}
+                  sizes="200px"
                   className="brand-logo absolute left-1/2 top-1/2 h-auto w-[200px] max-w-none -translate-x-1/2 -translate-y-1/2 bg-transparent"
                 />
               </span>

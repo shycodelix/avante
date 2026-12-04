@@ -139,19 +139,25 @@ export function BracketSnapshot({ tournament }: { tournament: Tournament }) {
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      {tournament.rounds.map((round) => (
-        <div key={`${tournament.id}-${round.name}`}>
-          <h4 className="mb-2 flex items-center justify-between gap-2 border-b border-bone/10 pb-1.5 text-[10px] uppercase tracking-[0.08em] text-bone/40">
-            {round.name}
-            <span className="text-bone/25">{round.matches.length}</span>
-          </h4>
-          <ul className="space-y-2">
-            {round.matches.map((match) => (
-              <BracketRow key={match.id} match={match} />
-            ))}
-          </ul>
-        </div>
-      ))}
+      {tournament.rounds.map((round, index) => {
+        const headingId = `bracket-${tournament.id}-${index}`;
+        return (
+          <section key={`${tournament.id}-${round.name}`} aria-labelledby={headingId}>
+            <h3
+              id={headingId}
+              className="mb-2 flex items-center justify-between gap-2 border-b border-bone/10 pb-1.5 text-[10px] uppercase tracking-[0.08em] text-bone/40"
+            >
+              {round.name}
+              <span className="text-bone/25">{round.matches.length}</span>
+            </h3>
+            <ul className="space-y-2">
+              {round.matches.map((match) => (
+                <BracketRow key={match.id} match={match} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
 }
