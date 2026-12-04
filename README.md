@@ -505,8 +505,9 @@ stack, HTTPS and hardening notes for running your own install — see
   `TRANSFERS_FEED_URL` unset removes the nav entry, the footer hub, the search
   and sitemap entries, and `/transfers` renders a notice instead of rows.
 * **Discovery** — `sitemap.xml` lists every hub, team, circuit and story (CMS
-  included, using `dateModified`), and `robots.txt` allows everything except
-  `/api/` and `/account`.
+  included, using `dateModified`); `feed.xml` serves the newsroom as RSS 2.0 from
+  the same read boundary and is linked from every page's `<head>`; and
+  `robots.txt` allows everything except `/api/`, `/account` and `/status`.
 
 Contact for partnerships, press, support and any concern about the site:
 **avanteesports@gmail.com** (footer, header menu, landing contact block, account

@@ -4,7 +4,10 @@ type RouteSkeletonKind =
   | "stats"
   | "status"
   | "teams"
-  | "team";
+  | "team"
+  | "news"
+  | "about"
+  | "events";
 
 interface RouteSkeletonProps {
   label: string;
@@ -303,6 +306,106 @@ function TeamProfileSkeleton() {
   );
 }
 
+function NewsSkeleton() {
+  return (
+    <>
+      <FilterSkeleton />
+      <div className="wrap py-12 md:py-16">
+        <section className="mb-12">
+          <div className="grid gap-8 border border-bone/10 bg-ink-2 p-5 md:grid-cols-[1.15fr_1fr] md:p-7">
+            <Block className="min-h-64 w-full" />
+            <div className="space-y-4">
+              <Block className="h-3 w-24" />
+              <Block className="h-10 w-full" />
+              <Block className="h-10 w-4/5" />
+              <Block className="h-4 w-full" />
+              <Block className="h-4 w-3/4" />
+              <Block className="mt-6 h-3 w-32" />
+            </div>
+          </div>
+        </section>
+        <section>
+          <SectionHeadingSkeleton />
+          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((card) => (
+              <div key={card} className="space-y-3 border-t border-bone/10 pt-4">
+                <Block className="h-3 w-20" />
+                <Block className="h-6 w-full" />
+                <Block className="h-6 w-2/3" />
+                <Block className="h-3 w-full" />
+                <Block className="h-3 w-1/2" />
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
+
+function AboutSkeleton() {
+  return (
+    <div className="wrap space-y-14 py-12 md:py-16">
+      <section className="grid gap-6 md:grid-cols-4">
+        {[0, 1, 2, 3].map((pillar) => (
+          <div key={pillar} className="border border-bone/10 bg-ink-2 p-5">
+            <Block className="h-3 w-16" />
+            <Block className="mt-4 h-6 w-40 max-w-full" />
+            <Block className="mt-3 h-3 w-full" />
+            <Block className="mt-2 h-3 w-2/3" />
+          </div>
+        ))}
+      </section>
+      {[0, 1].map((section) => (
+        <section key={section}>
+          <SectionHeadingSkeleton />
+          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((card) => (
+              <div key={card} className="border border-bone/10 bg-ink-2 p-5">
+                <Block className="h-40 w-full" />
+                <Block className="mt-4 h-5 w-32" />
+                <Block className="mt-3 h-3 w-full" />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function EventsSkeleton() {
+  return (
+    <>
+      <FilterSkeleton />
+      <div className="wrap space-y-12 py-12 md:py-16">
+        {[0, 1].map((group) => (
+          <section key={group}>
+            <div className="mb-4 border-b border-bone/10 pb-3">
+              <Block className="h-7 w-40" />
+            </div>
+            <ul className="space-y-3">
+              {[0, 1, 2].map((row) => (
+                <li
+                  key={row}
+                  className="grid gap-4 border border-bone/10 bg-ink-2 p-5 md:grid-cols-[120px_1fr_auto] md:items-center"
+                >
+                  <Block className="h-12 w-24" />
+                  <div className="space-y-2">
+                    <Block className="h-5 w-64 max-w-full" />
+                    <Block className="h-3 w-80 max-w-full" />
+                  </div>
+                  <Block className="h-5 w-24" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
+
 const CONTENT: Record<RouteSkeletonKind, (props: { label: string }) => React.ReactNode> = {
   matches: () => <MatchesSkeleton />,
   tournaments: () => <TournamentsSkeleton />,
@@ -310,6 +413,9 @@ const CONTENT: Record<RouteSkeletonKind, (props: { label: string }) => React.Rea
   status: () => <StatusSkeleton />,
   teams: () => <TeamDirectorySkeleton />,
   team: () => <TeamProfileSkeleton />,
+  news: () => <NewsSkeleton />,
+  about: () => <AboutSkeleton />,
+  events: () => <EventsSkeleton />,
 };
 
 export function RouteSkeleton({ label, kind }: RouteSkeletonProps) {

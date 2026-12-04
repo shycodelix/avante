@@ -203,6 +203,23 @@ export function CommandPalette() {
         if (results.length > 0) setActive((index) => Math.max(index - 1, 0));
         return;
       }
+      if (
+        event.key === "Home" ||
+        event.key === "End" ||
+        event.key === "PageUp" ||
+        event.key === "PageDown"
+      ) {
+        if (results.length === 0) return;
+        event.preventDefault();
+        const lastIndex = results.length - 1;
+        const page = 5;
+        if (event.key === "Home") setActive(0);
+        else if (event.key === "End") setActive(lastIndex);
+        else if (event.key === "PageDown") {
+          setActive((index) => Math.min(index + page, lastIndex));
+        } else setActive((index) => Math.max(index - page, 0));
+        return;
+      }
       if (event.key === "Enter") {
         const choice = results[active];
         if (!choice) return;

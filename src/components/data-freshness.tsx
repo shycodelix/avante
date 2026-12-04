@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 import type { LiveBoard } from "@/lib/esports/types";
-import { formatDate, formatTime } from "@/lib/format";
+import { formatCountdown, formatDate, formatTime } from "@/lib/format";
 
 /**
  * Honest freshness stamp.
@@ -8,6 +8,10 @@ import { formatDate, formatTime } from "@/lib/format";
  * The one thing a live board must never do is imply it is fresher than it is.
  * When no provider returned data, this says so instead of implying that a
  * cached or placeholder fixture is live.
+ *
+ * The visible figure is a relative age — "Updated 4m ago" answers the question
+ * a reader actually has — with the exact PHT timestamp kept in `title` for
+ * anyone who needs the instant.
  */
 export function DataFreshness({
   board,
@@ -17,6 +21,8 @@ export function DataFreshness({
   className?: string;
 }) {
   const live = board.health.filter((entry) => entry.ok);
+  const absolute = `Updated ${formatDate(board.generatedAt)} ${formatTime(board.generatedAt)} PHT`;
+  const relative = formatCountdown(board.generatedAt, new Date().toISOString());
 
   return (
     <p
@@ -36,8 +42,8 @@ export function DataFreshness({
         {board.degraded ? "No provider data" : "Live feeds"}
       </span>
       <span aria-hidden>·</span>
-      <span className="tnum">
-        Updated {formatDate(board.generatedAt)} {formatTime(board.generatedAt)} PHT
+      <span className="tnum" title={absolute}>
+        Updated {relative}
       </span>
       {live.length > 0 && (
         <>

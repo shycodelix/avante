@@ -10,7 +10,7 @@ import { MotionProvider } from "@/components/motion-provider";
 import { PerformanceMetrics } from "@/components/performance-metrics";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { SmoothScroll } from "@/components/smooth-scroll";
+import { SmoothScrollLoader } from "@/components/smooth-scroll-loader";
 import { TitleFilterBar, TitleFilterBarFallback } from "@/components/title-filter-bar";
 import { getLiveBoard, getSocials, transfersAvailable } from "@/lib/content";
 import { requestOrigin } from "@/lib/site";
@@ -121,7 +121,13 @@ export default async function RootLayout({
               __html: JSON.stringify(organisationJsonLd()).replace(/</g, "\\u003c"),
             }}
           />
-          <SmoothScroll />
+          <SmoothScrollLoader />
+          <link
+            rel="alternate"
+            type="application/rss+xml"
+            title="Avante Esports — newsroom"
+            href="/feed.xml"
+          />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-cobalt focus:px-4 focus:py-2 focus:text-sm focus:text-ink"

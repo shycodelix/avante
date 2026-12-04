@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { cn } from "@/lib/cn";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import type { SearchItem } from "@/lib/types";
 
 /**
@@ -53,7 +54,10 @@ export function CommandPaletteDialog({
   results: SearchItem[];
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const sections = groupResults(results);
+
+  useFocusTrap(open, panel);
 
   useEffect(() => {
     onReady();
@@ -81,11 +85,13 @@ export function CommandPaletteDialog({
           }}
         >
           <motion.div
+            ref={panel}
+            tabIndex={-1}
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-xl border border-bone/15 bg-ink-2 shadow-2xl"
+            className="w-full max-w-xl border border-bone/15 bg-ink-2 shadow-2xl outline-none"
           >
             <div className="flex items-center gap-3 border-b border-bone/10 px-4 py-3">
               <svg viewBox="0 0 16 16" aria-hidden className="h-4 w-4 shrink-0 text-bone/35">
