@@ -77,6 +77,7 @@ async function sampleDynamicRoutes(routes) {
   if (dynamic.length > 0) {
     const response = await fetch(`${BASE}/sitemap.xml`);
     const xml = response.ok ? await response.text() : "";
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
     // Sitemap locations are absolute against the deployment's own host, so the
     // audit keeps only the path and serves it from the local server.
     const paths = locs.flatMap((loc) => {
@@ -124,6 +125,21 @@ async function audit(url) {
   const lang = /lang=["']([^"']+)["']/.exec(htmlTag ?? "")?.[1];
   if (!lang) problems.push("missing lang on <html>");
   else if (!/^en/i.test(lang)) problems.push(`<html lang> is not English: ${lang}`);
+
+  // Every structured-data block the page ships must parse.
+  for (const block of html.match(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/g,
+  ) ?? []) {
+    const body = block
+      .replace(/^<script type="application\/ld\+json">/, "")
+      .replace(/<\/script>$/, "");
+    try {
+      JSON.parse(body);
+    } catch {
+      problems.push("malformed JSON-LD block");
+      break;
+    }
+  }
 
   return { url, ok: problems.length === 0, problems };
 }

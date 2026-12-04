@@ -13,7 +13,7 @@
  *   key unless a pre-generated `APPLE_SECRET` is supplied.
  */
 
-import { createHash, randomBytes, sign as signPayload } from "node:crypto";
+import { createHash, randomBytes, sign as signPayload, timingSafeEqual } from "node:crypto";
 
 import type { AuthProvider } from "@/lib/types";
 
@@ -116,6 +116,13 @@ function decodeState(raw: string): OAuthState | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** Constant-time comparison, so the state cannot be probed byte by byte. */
+function statesMatch(given: string, expected: string): boolean {
+  const left = Buffer.from(given);
+  const right = Buffer.from(expected);
+  return left.length === right.length && timingSafeEqual(left, right);
 }
 
 // ── Authorisation ──────────────────────────────────────────────────────────
@@ -277,7 +284,9 @@ export async function finishAuthorization(
   const stored = input.stateCookie ? decodeState(input.stateCookie) : undefined;
   if (!stored) throw new OAuthError("Sign-in session expired. Try again.", "state_missing");
   if (stored.provider !== provider) throw new OAuthError("Provider mismatch", "state_mismatch");
-  if (stored.state !== input.state) throw new OAuthError("State mismatch", "state_mismatch");
+  if (!statesMatch(input.state, stored.state)) {
+    throw new OAuthError("State mismatch", "state_mismatch");
+  }
 
   if (provider === "google") {
     const tokens = await postForm(authConfig.google.tokenUrl, {

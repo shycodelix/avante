@@ -197,7 +197,13 @@ export function LiveTicker({ board }: { board: LiveBoard }) {
           {live.length > 0 ? `${live.length} on air` : `${upcoming.length} scheduled`}
         </span>
 
-        <div className="hide-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
+        <div
+          // A scrollable region keyboard readers can reach: without focus it is
+          // reachable only by pointer on a desktop pointer device.
+          tabIndex={0}
+          aria-label="Live and upcoming matches, scrolls sideways"
+          className="hide-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto focus-visible:outline focus-visible:outline-1 focus-visible:outline-cobalt"
+        >
           {entries.map((match) => (
             <TickerItem
               key={`${match.source}-${match.id}`}

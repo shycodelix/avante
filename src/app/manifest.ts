@@ -19,6 +19,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Cebu-born esports media house: competition coverage, a creative studio, a talent agency and an event platform across every title.",
     start_url: "/",
     scope: "/",
+    // Stable identity for the installed app, whatever else in this file changes.
+    id: "/",
     display: "standalone",
     background_color: "#0a0c0d",
     theme_color: "#0a0c0d",

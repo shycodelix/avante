@@ -682,3 +682,51 @@ test("a malformed CMS post is dropped, not rendered half-empty", () => {
   assert.equal(article.blocks[0].paragraphs[0], "One paragraph.");
   assert.equal(article.blocks[1].heading, "Next");
 });
+
+
+// ── The Vitals ingest ───────────────────────────────────────────────────────
+
+const performanceRoute = require("../src/app/api/performance/route.ts");
+
+test("the Vitals ingest refuses oversized, malformed and invalid samples", async () => {
+  const post = (body) =>
+    performanceRoute.POST(
+      new Request("http://localhost/api/performance", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body,
+      }),
+    );
+
+  assert.equal(
+    (await post(JSON.stringify({ name: "LCP", value: 1, rating: "good", path: "/" }))).status,
+    204,
+  );
+  assert.equal((await post("x".repeat(2_048))).status, 413, "a body over the 1 KB cap");
+  assert.equal((await post("not json")).status, 400);
+  assert.equal(
+    (await post(JSON.stringify({ name: "NOPE", value: 1, rating: "good", path: "/" }))).status,
+    400,
+    "unknown metric",
+  );
+  assert.equal(
+    (await post(JSON.stringify({ name: "LCP", value: -1, rating: "good", path: "/" }))).status,
+    400,
+    "negative value",
+  );
+  assert.equal(
+    (await post(JSON.stringify({ name: "LCP", value: 1, rating: "great", path: "/" }))).status,
+    400,
+    "unknown rating",
+  );
+  assert.equal(
+    (await post(JSON.stringify({ name: "LCP", value: 1, rating: "good", path: "/news?x" }))).status,
+    400,
+    "a query string would break the log grouping",
+  );
+  assert.equal(
+    (await post(JSON.stringify({ name: "LCP", value: 1, rating: "good", path: "//evil" }))).status,
+    400,
+    "an off-site path",
+  );
+});

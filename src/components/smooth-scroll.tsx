@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap } from "gsap";
@@ -9,13 +9,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getLenis, setLenis } from "@/lib/lenis-store";
 
 const HEADER_OFFSET = -88;
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
 
 /**
  * Inertial scrolling for the whole app.
@@ -26,9 +19,21 @@ function prefersReducedMotion(): boolean {
  */
 export function SmoothScroll() {
   const pathname = usePathname();
+  // Tracked live: a reader who switches the OS setting mid-session gets the
+  // change without a reload, because the main effect's cleanup destroys Lenis.
+  const [reduced, setReduced] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    // Unknown until the media query has been read on the client.
+    if (reduced === null || reduced) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
@@ -78,7 +83,7 @@ export function SmoothScroll() {
       lenis.destroy();
       setLenis(null);
     };
-  }, []);
+  }, [reduced]);
 
   useEffect(() => {
     const lenis = getLenis();

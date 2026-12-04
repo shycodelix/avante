@@ -410,6 +410,11 @@ function TeamDirectorySkeleton() {
   );
 }
 
+/**
+ * `/teams/[slug]` prints an identity row, the roster cards, then the fixtures
+ * and results grids; the skeleton follows that order so nothing reflows or
+ * reshuffles when the profile lands.
+ */
 function TeamProfileSkeleton() {
   return (
     <div className="wrap py-12 md:py-16">
@@ -421,12 +426,39 @@ function TeamProfileSkeleton() {
         </div>
         <Block className="ml-auto h-8 w-28 border border-bone/10" />
       </div>
-      {[0, 1].map((section) => (
-        <section key={section} className="mt-10">
-          <SectionHeadingSkeleton />
-          <MatchGridSkeleton count={3} />
-        </section>
-      ))}
+      <section className="mt-10">
+        <div className="flex items-baseline justify-between gap-3 border-b border-bone/10 pb-3">
+          <Block className="h-7 w-40" />
+          <Block className="h-3 w-24" />
+        </div>
+        <div className="card-grid-motion mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2, 3, 4, 5].map((player) => (
+            <div key={player} className="flex gap-3 border border-bone/10 bg-ink-2 p-4">
+              <Block className="h-14 w-14 shrink-0" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Block className="h-4 w-24" />
+                <Block className="h-3 w-32 max-w-full" />
+                <Block className="h-3 w-16" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="mt-12">
+        <Block className="h-7 w-28" />
+        <div className="card-grid-motion mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <MatchCardSkeleton />
+          <MatchCardSkeleton />
+          <MatchCardSkeleton />
+        </div>
+      </section>
+      <section className="mt-12">
+        <Block className="h-7 w-24" />
+        <div className="card-grid-motion mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <MatchCardSkeleton />
+          <MatchCardSkeleton />
+        </div>
+      </section>
     </div>
   );
 }

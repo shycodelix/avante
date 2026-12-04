@@ -589,3 +589,43 @@ stays out of this list.
 
 HSTS remains host-configuration, not application code: the platform that
 terminates TLS owns it.
+
+
+## Shipped — the fourteen-item batch
+
+- **CI caught the audit's own bug first.** The previous pass's edit to
+  `scripts/dom-audit.mjs` left `locs` undefined and `xml` unused; lint failed
+  the Verify step before anything else could run. Fixed, and the audit now also
+  parses every inline `application/ld+json` block per route and fails on
+  malformed JSON.
+- **The crest luminance sample is remembered.** `team-badge.tsx` keeps one
+  verdict per logo URL in a module-level map, so a standings table or directory
+  grid samples each crest once instead of drawing a canvas per render.
+- **Smooth scroll follows the reader's setting live.** `smooth-scroll.tsx`
+  tracks the `prefers-reduced-motion` media query and tears Lenis down (or
+  brings it back) without a reload when it changes mid-session.
+- **The ticker strip is keyboard-reachable.** Its scroll container takes focus
+  (`tabIndex={0}`) with a visible focus ring and an accessible name, so a
+  pointer is no longer the only way to see the matches it hides.
+- **The team profile skeleton paints the page's real order** — identity row,
+  six roster cards with portrait slots, then fixtures and results grids —
+  instead of two generic match grids.
+- **The OAuth state comparison is constant-time.** `lib/auth/oauth.ts` compares
+  the callback's state with `timingSafeEqual` after a length check; the state
+  cookie itself was already `HttpOnly`, `SameSite=None` on https (Apple's form
+  POST requires it), bounded to ten minutes.
+- **The manifest identity is pinned** (`id: "/"`), and `package.json` declares
+  `engines.node >= 22` to match CI and the Docker pin.
+- **The Vitals ingest is tested**: 204 for a valid sample, 413 over the cap,
+  400 for an unknown metric, negative value, unknown rating, a query string and
+  an off-site path.
+- **The two largest files are split.** `teams/[slug]/page.tsx` (605 lines)
+  shrinks to 504 by moving the roster grid into `components/team-roster.tsx`
+  and the staff groups into `components/team-staff.tsx`;
+  `account-menu.tsx` (417 lines) shrinks to 317 by moving the signed-in
+  preference rows into `components/account/preferences.tsx`. JSX moved, not
+  redesigned.
+- **Two items needed nothing.** `reveal.tsx` already observes once
+  (`ScrollTrigger` runs with `once: true`), and `email-auth-form.tsx` already
+  carries the right `autoComplete` values with a manager-friendly reveal
+  toggle; both retired.

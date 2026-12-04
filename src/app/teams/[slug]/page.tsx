@@ -3,20 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ArticleCard } from "@/components/article-card";
-import { CountryFlag } from "@/components/country-flag";
 import { FollowTeamButton } from "@/components/follow-team";
 import { MatchCard } from "@/components/match-card";
 import { PageHeader } from "@/components/page-header";
-import { PlayerPortrait } from "@/components/player-portrait";
 import { TeamBadge } from "@/components/team-badge";
+import { TeamRoster } from "@/components/team-roster";
+import { TeamStaffGroups } from "@/components/team-staff";
 import { titleById } from "@/data/catalogue";
 import { getArticles, getLiveBoard, getTeam } from "@/lib/content";
 import { getTeamProfile } from "@/lib/esports/web-extractors";
-import type {
-  ExtractedPlayer,
-  ExtractedStaff,
-  StaffDepartment,
-} from "@/lib/esports/web-extractors/types";
+import type { ExtractedPlayer, ExtractedStaff } from "@/lib/esports/web-extractors/types";
 import { profileForVlrTeam } from "@/lib/esports/web-extractors/vlr";
 import { openGraphBase } from "@/lib/site";
 import { sportsTeamJsonLd } from "@/lib/structured-data";
@@ -198,24 +194,6 @@ function teamSocialMetadata(slug: string, canonical: string, title: string, desc
     },
   };
 }
-
-const STAFF_GROUPS: { key: StaffDepartment; label: string; blurb: string }[] = [
-  {
-    key: "coaching",
-    label: "Coaching & performance",
-    blurb: "Head coach, assistants, strategic and analyst roles.",
-  },
-  {
-    key: "management",
-    label: "Team & organisational staff",
-    blurb: "Team managers, general managers and operations.",
-  },
-  {
-    key: "organizational",
-    label: "Organisation leadership",
-    blurb: "Founders, executives and org-level leadership listed by the source.",
-  },
-];
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -449,90 +427,11 @@ export default async function TeamPage({ params }: TeamPageProps) {
               </span>
             </div>
 
-            <div className="card-grid-motion mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {view.players.map((player) => (
-                <article
-                  key={`${player.ign}-${player.profileUrl ?? ""}`}
-                  className="flex gap-3 border border-bone/10 bg-ink-2 p-4"
-                >
-                  <PlayerPortrait name={player.ign} src={player.photoUrl} size="lg" />
-                  <div className="min-w-0">
-                    <h3 className="truncate font-display text-[1.2rem] leading-none tracking-[-0.03em] text-bone">
-                      {player.ign}
-                    </h3>
-                    <p className="mt-1.5 truncate text-[11px] text-bone/65">
-                      {player.realName ?? "Full name not published"}
-                    </p>
-                    {player.role && (
-                      <p className="mt-1 text-[11px] text-cobalt">{player.role}</p>
-                    )}
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-bone/60">
-                      <CountryFlag country={player.flag} name={view.country} />
-                      {player.isStarter ? "Starter" : "Bench"}
-                      {player.joinedAt ? <span>· Joined {player.joinedAt}</span> : null}
-                    </p>
-                    {player.profileUrl && (
-                      <a
-                        href={player.profileUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-2.5 inline-flex border-t border-bone/10 pt-2 text-[11px] text-bone/60 transition-colors hover:text-bone"
-                      >
-                        Source profile →
-                      </a>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
+            <TeamRoster players={view.players} country={view.country} />
           </section>
         )}
 
-        {STAFF_GROUPS.map((group) => {
-          const members = view.staff.filter((member) => member.department === group.key);
-          if (members.length === 0) return null;
-
-          return (
-            <section key={group.key} className="mt-12">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h2 className="display-lg">{group.label}</h2>
-                <span className="text-[10px] text-bone/45">{members.length} listed</span>
-              </div>
-              <p className="mt-2 max-w-2xl text-[11px] text-bone/55">{group.blurb}</p>
-
-              <div className="mt-5 divide-y divide-bone/10 border-y border-bone/10">
-                {members.map((member) => (
-                  <div
-                    key={`${member.handle}-${member.role}`}
-                    className="flex items-center gap-3 py-3"
-                  >
-                    <PlayerPortrait name={member.handle} src={member.photoUrl} size="md" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] leading-tight text-bone">
-                        {member.handle}
-                      </p>
-                      <p className="truncate text-[11px] leading-tight text-bone/60">
-                        {member.role}
-                        {member.name ? ` · ${member.name}` : ""}
-                      </p>
-                    </div>
-                    <CountryFlag country={member.flag} name={view.country} />
-                    {member.profileUrl && (
-                      <a
-                        href={member.profileUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="shrink-0 border-b border-bone/20 pb-0.5 text-[11px] text-bone/55 transition-colors hover:border-bone/60 hover:text-bone"
-                      >
-                        Profile
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-          );
-        })}
+        <TeamStaffGroups staff={view.staff} country={view.country} />
 
         <section className="mt-12">
           <h2 className="display-lg">Next up</h2>

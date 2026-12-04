@@ -16,6 +16,13 @@ const SIZES = {
 /** Below this mean luminance a crest disappears into the dark card. */
 const DARK_CREST_LUMINANCE = 0.34;
 
+/**
+ * One luminance verdict per crest URL, remembered across mounts: a standings
+ * table or a directory grid renders the same crest many times, and each one
+ * would otherwise draw a canvas and read it back again.
+ */
+const lightenedBySrc = new Map<string, boolean>();
+
 export function TeamBadge({
   team,
   size = "md",
@@ -26,7 +33,9 @@ export function TeamBadge({
   className?: string;
 }) {
   const [failedSource, setFailedSource] = useState<string>();
-  const [lightened, setLightened] = useState(false);
+  const [lightened, setLightened] = useState(
+    () => lightenedBySrc.get(resolveTeamLogoUrl(team)) ?? false,
+  );
   const src = resolveTeamLogoUrl(team, failedSource);
   const isFallback = src === AVANTE_LOGO_FALLBACK;
 
@@ -40,6 +49,12 @@ export function TeamBadge({
    * than inverted on a guess.
    */
   function adaptDarkCrest(image: HTMLImageElement) {
+    const remembered = lightenedBySrc.get(src);
+    if (remembered !== undefined) {
+      setLightened(remembered);
+      return;
+    }
+
     try {
       const canvas = document.createElement("canvas");
       canvas.width = 16;
@@ -62,7 +77,9 @@ export function TeamBadge({
       }
 
       if (counted === 0) return;
-      setLightened(total / counted / 255 < DARK_CREST_LUMINANCE);
+      const dark = total / counted / 255 < DARK_CREST_LUMINANCE;
+      lightenedBySrc.set(src, dark);
+      setLightened(dark);
     } catch {
       // Cross-origin crest: the canvas is tainted, so leave it as served.
     }
