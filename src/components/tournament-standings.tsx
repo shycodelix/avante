@@ -1,5 +1,7 @@
+import Link from "next/link";
+
 import { TeamBadge } from "@/components/team-badge";
-import { titleById } from "@/data/catalogue";
+import { teamById, titleById } from "@/data/catalogue";
 import type { PandaScoreStandingsResult } from "@/lib/esports/providers/pandascore-standings";
 import type { Team } from "@/lib/types";
 import { formatDate, formatDateRange, formatTime } from "@/lib/format";
@@ -90,7 +92,20 @@ export function TournamentStandings({ data }: { data: PandaScoreStandingsResult 
                           <span className="flex items-center gap-2">
                             <TeamBadge team={team} size="sm" />
                             <span className="min-w-0">
-                              <span className="block truncate">{row.teamName}</span>
+                              {/* Only a catalogued team has a page here; a
+                                  provider-only org would link to a 404. */}
+                              <span className="block truncate">
+                                {teamById.has(row.teamId) ? (
+                                  <Link
+                                    href={`/teams/${row.teamId}`}
+                                    className="underline-offset-4 transition-colors hover:text-bone hover:underline"
+                                  >
+                                    {row.teamName}
+                                  </Link>
+                                ) : (
+                                  row.teamName
+                                )}
+                              </span>
                               {row.location && (
                                 <span className="block truncate text-[10px] text-bone/55">
                                   {row.location}

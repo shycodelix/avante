@@ -798,3 +798,26 @@ and transfers, and device/screen-reader QA.
   `failure()` and on success; and CI's first card audit passed (`d0176d4`), so
   every generated card answers a 1200×630 PNG.
 - **The card fallback order is written down** in `docs/content-pipeline.md`.
+
+
+
+## Shipped — the provider budget and standings pass
+
+- **A 429 is answered on the provider's own terms.** `lib/esports/http.ts`
+  retried a rate-limited request after a fixed 250ms while PandaScore sends
+  `Retry-After`: the retry spent the next request of a quota that had already
+  run out. `ProviderError` now carries the header as `retryAfterMs` (seconds
+  or a date), the backoff waits at least that long, and a wait longer than
+  three seconds ends the retries so a page serves its cached value rather than
+  holding the request open.
+- **A standings row links to its team page when one exists.**
+  `tournament-standings.tsx` printed every team name as plain text; a
+  catalogued team now links to `/teams/{id}` through `teamById`, while a
+  provider-only org stays text rather than pointing at a 404.
+- **The entity-tag contract is tested.** `npm test` asserts a strong tag, a
+  weak tag, a comma-separated list, a stale tag and no header, plus the
+  placeholder that keeps "no filter" one tag.
+- **Retired, already correct:** `article-card.tsx` already declares `sizes`
+  for both pubmats; `/api/search`'s payload contract is already asserted;
+  the OAuth callback already clears the state cookie on every branch; and
+  CI's card audit passed on `d0176d4`.

@@ -14,12 +14,32 @@ const FETCH_REVALIDATE_SECONDS = 300;
 
 export class ProviderError extends Error {
   readonly status?: number;
+  /** The wait the provider asked for on a 429, in milliseconds. */
+  readonly retryAfterMs?: number;
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, status?: number, retryAfterMs?: number) {
     super(message);
     this.name = "ProviderError";
     this.status = status;
+    this.retryAfterMs = retryAfterMs;
   }
+}
+
+/** A longer wait than a page can afford is a refusal, not a reason to wait. */
+const MAX_RETRY_AFTER_MS = 3_000;
+
+/**
+ * The provider's own wait, from `Retry-After` in seconds or as a date.
+ *
+ * PandaScore answers a 429 with this header; asking again after a fixed 250ms
+ * spends the next request of a quota that has already run out.
+ */
+function retryAfterMs(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.min(seconds * 1000, 60_000);
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(0, date - Date.now()) : undefined;
 }
 
 export interface FetchJsonOptions {
@@ -63,6 +83,7 @@ async function attempt(url: string, options: FetchJsonOptions): Promise<unknown>
       throw new ProviderError(
         `${response.status} ${response.statusText || "request failed"}`,
         response.status,
+        retryAfterMs(response.headers.get("retry-after")),
       );
     }
 
@@ -93,8 +114,13 @@ export async function fetchJson(
     } catch (error) {
       lastError = error instanceof ProviderError ? error : new ProviderError("fetch failed");
       if (!isRetryable(lastError.status) || index === retries) break;
+
+      const wait = Math.max(250 * (index + 1), lastError.retryAfterMs ?? 0);
+      // A wait longer than a page can afford ends the retries: the cached
+      // value is served and the next render asks again.
+      if (wait > MAX_RETRY_AFTER_MS) break;
       // Small backoff; a burst of parallel pages must not hammer a free tier.
-      await new Promise((resolve) => setTimeout(resolve, 250 * (index + 1)));
+      await new Promise((resolve) => setTimeout(resolve, wait));
     }
   }
 

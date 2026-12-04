@@ -750,3 +750,45 @@ test("date ranges are measured in Manila, not UTC", () => {
     "28 Nov – 2 Dec 2026",
   );
 });
+
+
+
+// ── Entity tags ────────────────────────────────────────────────────────────
+//
+// The tag is what a poller costs nothing with: a weak tag or a list from a
+// proxy must compare the same as the strong tag the route produced.
+
+const { boardEtag, hasEtag } = require("../src/lib/etag.ts");
+
+test("entity tags match a weak tag and a list, and refuse a different one", () => {
+  const tag = boardEtag(
+    "matches",
+    "2026-12-04T00:00:00.000Z",
+    "valorant",
+    "live",
+  );
+  const withHeader = (value) => new Headers({ "if-none-match": value });
+
+  assert.equal(hasEtag(withHeader(tag), tag), true);
+  assert.equal(hasEtag(withHeader(`W/${tag}`), tag), true, "a weak tag");
+  assert.equal(
+    hasEtag(withHeader(`"stale", W/${tag}, "other"`), tag),
+    true,
+    "a comma-separated list",
+  );
+  assert.equal(hasEtag(withHeader('"other"'), tag), false, "a stale tag");
+  assert.equal(hasEtag(new Headers(), tag), false, "no tag at all");
+
+  // An absent filter keeps its place, so "no filter" is one tag rather than a
+  // shorter one that a different set of filters could collide with.
+  assert.equal(
+    boardEtag("matches", "t"),
+    boardEtag("matches", "t", "all"),
+    "an absent filter is `all`",
+  );
+  assert.notEqual(
+    boardEtag("matches", "t", "valorant", "live"),
+    boardEtag("matches", "t", "valorant", "upcoming"),
+    "a different filter is a different tag",
+  );
+});
