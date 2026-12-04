@@ -31,23 +31,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Parser fixture tests
-        run: npm test
-
-      - name: Theme contrast tokens
-        run: node scripts/check-theme-contrast.mjs
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build
-        run: npm run build
-
-      - name: Route inventory
-        run: node scripts/routes-inventory.mjs --check
+      # One order locally and in CI: parser tests, contrast tokens, lint,
+      # route inventory, typecheck, build.
+      - name: Verify
+        run: npm run verify
 
       # Ceilings are the measured build plus ~10%: see docs/js-budgets.md.
       - name: Client JS budget

@@ -4,6 +4,7 @@ import { refreshLiveBoard } from "@/lib/esports";
 import { refreshOpenDotaStats } from "@/lib/esports/providers/opendota-stats";
 import { refreshPandaScoreTournamentStandings } from "@/lib/esports/providers/pandascore-standings";
 import { refreshTeamProfiles } from "@/lib/esports/web-extractors";
+import { tickerPayload } from "@/lib/board-payload";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -24,6 +25,10 @@ export async function GET(request: Request) {
     refreshTeamProfiles().catch(() => undefined),
   ]);
   const standings = await refreshPandaScoreTournamentStandings(board.tournaments);
+  // `matches` counts the whole board; `ticker` counts only what the strip under
+  // the header would show, live rows plus the capped upcoming ones, so the
+  // scheduled run can compare against the ticker endpoint itself.
+  const ticker = tickerPayload(board);
 
   const teamSources = teams?.health ?? [];
   const issues = [
@@ -54,6 +59,7 @@ export async function GET(request: Request) {
       issues,
       refreshedAt: board.generatedAt,
       matches: board.live.length + board.upcoming.length + board.results.length,
+      ticker: ticker.live.length + ticker.upcoming.length,
       tournaments: board.tournaments.length,
       tournamentStandings: standings.tables.length,
       standingsUpdatedAt: standings.fetchedAt ?? null,

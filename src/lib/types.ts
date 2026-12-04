@@ -259,6 +259,12 @@ export interface EventItem {
   venue: string;
   status: EventStatus;
   blurb: string;
+  /**
+   * Set only when the event's own record names its organiser: the calendar
+   * lists dates the desk hosts and third-party tournaments it covers, so the
+   * schema must not claim the latter are ours.
+   */
+  organizer?: { name: string; url: string };
 }
 
 export interface StudioProject {

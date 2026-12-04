@@ -17,6 +17,11 @@ interface FilterBarProps {
   basePath: string;
   groups: FilterGroup[];
   current: Record<string, string | undefined>;
+  /**
+   * Removable parameters that are not a link group, such as the calendar's
+   * `?day=` view: they get a chip of their own and join "Clear filters".
+   */
+  extraFilters?: { key: string; label: string }[];
   searchPlaceholder?: string;
   resultLabel?: string;
 }
@@ -45,10 +50,15 @@ export function FilterBar({
   basePath,
   groups,
   current,
+  extraFilters,
   searchPlaceholder = "Search",
   resultLabel,
 }: FilterBarProps) {
-  const filterKeys = new Set([...groups.map((group) => group.key), "q"]);
+  const filterKeys = new Set([
+    ...groups.map((group) => group.key),
+    "q",
+    ...(extraFilters ?? []).map((filter) => filter.key),
+  ]);
   const hasFilters = Object.entries(current).some(
     ([key, value]) => filterKeys.has(key) && Boolean(value) && value !== "all",
   );
@@ -75,6 +85,17 @@ export function FilterBar({
       label: group.label,
       value: option?.label ?? value,
       href: hrefFor(basePath, current, group.key, "all"),
+    });
+  }
+
+  for (const filter of extraFilters ?? []) {
+    const value = current[filter.key];
+    if (!value) continue;
+    chips.push({
+      key: filter.key,
+      label: filter.label,
+      value,
+      href: hrefFor(basePath, current, filter.key, "all"),
     });
   }
 

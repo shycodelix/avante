@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authMethods, missingProviderConfig, sessionSecretSource } from "@/lib/auth/config";
 import { accountStoreHealth } from "@/lib/auth/store";
 import { getLiveBoard } from "@/lib/content";
-import { cacheSnapshot, cacheWarmerAt } from "@/lib/esports/cache";
+import { cacheShared, cacheSnapshot, cacheWarmerAt } from "@/lib/esports/cache";
 import { esportsConfig } from "@/lib/esports/config";
 import { revalidateAuthorised, revalidateConfigured } from "@/lib/revalidate";
 import { wordpressEnabled } from "@/lib/wordpress/config";
@@ -82,6 +82,9 @@ export async function GET(request: NextRequest) {
         // public's business, and a fixed width keeps the shape readable.
         key: entry.key.replace(/https?:\/\/\S+/g, "<url>").slice(0, 64),
       })),
+      // Whether the instances share one cache through the configured Redis
+      // store, so a count this instance reports is the count every instance has.
+      cacheShared: cacheShared(),
       // The last read this instance completed. The sync job reports it after
       // warming, so a run that hit a cold instance is visible rather than
       // assumed; another instance answers the next request.

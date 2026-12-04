@@ -1,4 +1,8 @@
 import type { CosplayEntry, EventItem } from "@/lib/types";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+/** The organiser record only the desk's own dates carry. */
+const avanteOrganizer = { name: SITE_NAME, url: SITE_URL };
 
 export const cosplayEntries: CosplayEntry[] = [
   {
@@ -103,6 +107,7 @@ export const events: EventItem[] = [
     endDate: "2026-11-23",
     venue: "SM Seaside Arena",
     status: "sold-out",
+    organizer: avanteOrganizer,
     blurb:
       "Eight teams, single elimination, best-of-five final. Our own off-season LAN, and the closing night of the 2026 season.",
   },
@@ -159,6 +164,7 @@ export const events: EventItem[] = [
     endDate: "2026-12-12",
     venue: "Avante Studio",
     status: "free-entry",
+    organizer: avanteOrganizer,
     blurb:
       "An open build night with the makers featured in our cosplay series. Tools provided, bring your own project and a repair kit.",
   },
@@ -215,6 +221,7 @@ export const events: EventItem[] = [
     endDate: "2027-01-30",
     venue: "Avante Studio",
     status: "free-entry",
+    organizer: avanteOrganizer,
     blurb:
       "One day, open doors. Portfolio reviews for motion and film applicants, a gallery of the season's work, and a live broadcast build.",
   },

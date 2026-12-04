@@ -73,3 +73,12 @@ export function spansDay(startIso: string, endIso: string, day: string): boolean
   if (!start || !end) return true;
   return start <= day && day <= end;
 }
+
+
+/** A shareable link to the calendar day an event starts on. */
+export function eventDayHref(startIso: string): string {
+  const day = manilaDay(startIso);
+  // An unparseable date falls back to the whole calendar rather than a dead
+  // link to a day view that matches nothing.
+  return day ? `/events?day=${day}` : "/events";
+}

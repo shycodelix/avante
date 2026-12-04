@@ -45,14 +45,19 @@ function describe(source) {
   const forcedDynamic = /export const dynamic\s*=\s*["']force-dynamic["']/.test(source);
   const revalidate = Number(/export const revalidate\s*=\s*(\d+)/.exec(source)?.[1]);
   const staticParams = /export (?:async )?function generateStaticParams/.test(source);
+  // A page that reads `searchParams` renders per request however it declares
+  // its window; the window it declares is still worth printing beside it.
+  const readsParams = /\bsearchParams\b/.test(source);
+  const declared =
+    Number.isFinite(revalidate) && revalidate > 0 ? `ISR ${revalidate}s` : null;
 
   const rendering = forcedDynamic
     ? "Dynamic"
-    : Number.isFinite(revalidate) && revalidate > 0
-      ? `ISR ${revalidate}s`
-      : staticParams
-        ? "SSG"
-        : "ISR (default)";
+    : readsParams
+      ? declared
+        ? `Dynamic (params) · declared ${declared}`
+        : "Dynamic (params)"
+      : (declared ?? (staticParams ? "SSG" : "ISR (default)"));
 
   const metadata = /export (?:async )?function generateMetadata/.test(source)
     ? "generated"

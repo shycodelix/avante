@@ -73,7 +73,10 @@ export function breadcrumbJsonLd(crumbs: Crumb[]) {
  *
  * The dates, venue and city are the same values the calendar prints; the
  * attendance mode comes from the event's own format, and every listed date is a
- * scheduled event — "sold out" is availability, not a cancellation.
+ * scheduled event — "sold out" is availability, not a cancellation. An event
+ * carries an `organizer` only when its own record names one: the calendar lists
+ * tournaments the desk hosts and third-party ones it covers, so the markup
+ * never claims the latter are ours.
  */
 export function eventsJsonLd(events: EventItem[]) {
   const attendanceMode = (format: EventItem["format"]) => {
@@ -108,11 +111,15 @@ export function eventsJsonLd(events: EventItem[]) {
             addressCountry: event.country,
           },
         },
-        organizer: {
-          "@type": "Organization",
-          name: SITE_NAME,
-          url: SITE_URL,
-        },
+        ...(event.organizer
+          ? {
+              organizer: {
+                "@type": "Organization",
+                name: event.organizer.name,
+                url: event.organizer.url,
+              },
+            }
+          : {}),
       },
     })),
   };

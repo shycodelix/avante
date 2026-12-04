@@ -313,3 +313,34 @@ Anything that needs a secret, a licensed source or production evidence stays und
   unfiltered read has one tag (`"matches-<read>-all"`) instead of a shorter one.
 - **The palette announces the group.** Keyboard moves that cross a group boundary
   are announced, not only the option's own label.
+
+
+## Shipped — the search pass
+
+- **The search fields actually search.** `/matches`, `/events` and
+  `/tournaments` parse the FilterBar's `q` against the rows they print — team
+  names, tournament and title on the board; name, venue, city and blurb on the
+  calendar; name, summary and title on the circuit — and the result count names
+  the query, as `/news`, `/stats` and `/leagues` already did.
+- **A day is a chip.** `?day=` on `/events` joins the removable filter chips
+  (`FilterBar`'s `extraFilters`), so the chip and "Clear filters" both remove
+  the day view alongside every other filter.
+- **Calendar rows link to their day.** `eventDayHref` in
+  `src/lib/event-window.ts` builds the `/events?day=` link each homepage
+  calendar row points at; an unparseable date falls back to the whole calendar.
+- **The schema stops claiming every event.** `eventsJsonLd` emits `organizer`
+  only when an event's own record names one: the three Avante-hosted dates
+  carry it, and third-party tournaments on the calendar do not.
+- **BreadcrumbList on `/gaming-tech`**, matching the other hubs.
+- **Health reports the shared cache.** `/api/health` adds `cacheShared`,
+  whether the Redis-backed shared layer is active, beside `warmerAt`.
+- **The sync reports ticker rows.** `matches` still counts the whole board; the
+  new `ticker` figure counts only what the strip would show (live plus the
+  eight-row upcoming cap), and the scheduled workflow fetches `/api/ticker` to
+  assert its payload shape — a row mismatch warns instead of failing, because
+  the two reads can land on different instances.
+- **One verify command.** `npm run verify` now includes lint, and CI runs it as
+  a single step ahead of the JS budget.
+- **Route inventory states declared windows.** Pages that read `searchParams`
+  are labelled `Dynamic (params)`, with the page's declared revalidation window
+  beside it, and `docs/routes.md` says the index is read from page source.

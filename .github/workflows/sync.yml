@@ -72,6 +72,7 @@ jobs:
               "- Result: " + (if .ok == true then "healthy" else "degraded" end),
               "- Refreshed: " + (.refreshedAt // "unknown"),
               "- Matches: " + ((.matches // 0) | tostring),
+              "- Ticker rows: " + ((.ticker // 0) | tostring),
               "- Tournaments: " + ((.tournaments // 0) | tostring),
               "- Standings tables: " + ((.tournamentStandings // 0) | tostring),
               if ((.issues // []) | length) > 0 then
@@ -147,6 +148,33 @@ jobs:
           echo "- This instance last read: $warmer" >> "$GITHUB_STEP_SUMMARY"
           if [ "$sync_ok" = "true" ] && [ "$degraded" = "true" ]; then
             echo "::warning::The sync found no issue but /api/health reports a degraded board; the requests may have landed on different instances."
+          fi
+
+      # The ticker payload is a contract (`src/lib/board-payload.ts`): the
+      # strip shows live rows plus the capped upcoming ones. Assert the shape,
+      # and compare the sync's own ticker-only count — the two requests can land
+      # on different instances, so a row mismatch warns instead of failing.
+      - name: Check the ticker contract
+        if: success()
+        env:
+          SITE: ${{ vars.SITE_URL || 'https://avanteesports.vercel.app' }}
+        run: |
+          code=$(curl --silent --output ticker.json --write-out '%{http_code}' \
+            --max-time 30 "$SITE/api/ticker" || true)
+          if [ "$code" != "200" ]; then
+            echo "::error::/api/ticker answered HTTP $code."
+            exit 1
+          fi
+          if ! jq -e '(.live | type) == "array" and (.upcoming | type) == "array"' ticker.json >/dev/null 2>&1; then
+            echo "::error::/api/ticker did not return the live/upcoming payload shape."
+            exit 1
+          fi
+          rows=$(jq -r '(.live | length) + (.upcoming | length)' ticker.json)
+          echo "- Ticker rows: $rows" >> "$GITHUB_STEP_SUMMARY"
+
+          sync_ticker=$(jq -r '.ticker // 0' response.json 2>/dev/null || echo 0)
+          if [ "$sync_ticker" -gt 0 ] 2>/dev/null && [ "$rows" -eq 0 ]; then
+            echo "::warning::The sync reported $sync_ticker ticker rows but /api/ticker returned none; the requests may have landed on different instances."
           fi
 
       - name: Notify Discord on sync failure

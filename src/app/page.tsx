@@ -18,6 +18,7 @@ import {
   getUpcomingMatches,
 } from "@/lib/content";
 import { formatDateRange, formatKickoff } from "@/lib/format";
+import { eventDayHref } from "@/lib/event-window";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -142,7 +143,7 @@ export default async function HomePage() {
           {events.map((event) => (
             <Link
               key={event.id}
-              href="/events"
+              href={eventDayHref(event.startDate)}
               className="group grid gap-3 border-b border-bone/10 py-5 transition-colors hover:bg-bone/[0.02] md:grid-cols-[150px_1fr_auto] md:items-center md:gap-6"
             >
               <span className="text-[11px] text-bone/45 tnum">

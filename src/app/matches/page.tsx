@@ -18,7 +18,7 @@ import type { Match } from "@/lib/types";
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ title?: string; status?: string }>;
+  searchParams: Promise<{ title?: string; status?: string; q?: string }>;
 }): Promise<Metadata> {
   const params = await searchParams;
   const canonical = canonicalPath("/matches", {
@@ -44,7 +44,7 @@ export async function generateMetadata({
 export const dynamic = "force-dynamic";
 
 interface MatchesPageProps {
-  searchParams: Promise<{ title?: string; status?: string }>;
+  searchParams: Promise<{ title?: string; status?: string; q?: string }>;
 }
 
 function ResultRow({ match }: { match: Match }) {
@@ -103,6 +103,10 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
   const titleId = allowedValue(params.title, getTitles().map((title) => title.id)) ?? "all";
   const status =
     allowedValue(params.status, ["live", "upcoming", "completed"] as const) ?? "all";
+  // The board's own names are what a reader searches; an empty query is simply
+  // the unfiltered board.
+  const q = params.q ?? "";
+  const needle = q.trim().toLowerCase();
 
   const [board, titles] = await Promise.all([
     getLiveBoard(),
@@ -110,9 +114,15 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
   ]);
 
   const matches: Match[] = [...board.live, ...board.upcoming, ...board.results].filter(
-    (match) =>
-      (titleId === "all" || match.titleId === titleId) &&
-      (status === "all" || match.status === status),
+    (match) => {
+      if (titleId !== "all" && match.titleId !== titleId) return false;
+      if (status !== "all" && match.status !== status) return false;
+      if (!needle) return true;
+      const title = titleById.get(match.titleId);
+      return `${match.home.name} ${match.away.name} ${match.tournament} ${title?.short ?? ""} ${title?.name ?? ""}`
+        .toLowerCase()
+        .includes(needle);
+    },
   );
   const live = matches.filter((match) => match.status === "live");
   const upcoming = matches.filter((match) => match.status === "upcoming");
@@ -174,9 +184,13 @@ export default async function MatchesPage({ searchParams }: MatchesPageProps) {
             ],
           },
         ]}
-        current={{ title: params.title, status: params.status }}
+        current={{ title: params.title, status: params.status, q: params.q }}
         searchPlaceholder="Search matches"
-        resultLabel={`${matches.length} fixtures in view`}
+        resultLabel={
+          q
+            ? `${matches.length} results for “${q}”`
+            : `${matches.length} fixtures in view`
+        }
       />
 
       <div className="wrap py-12 md:py-16">

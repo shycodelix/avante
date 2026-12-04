@@ -16,7 +16,7 @@ import type { Tournament } from "@/lib/types";
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ title?: string; status?: string }>;
+  searchParams: Promise<{ title?: string; status?: string; q?: string }>;
 }): Promise<Metadata> {
   const params = await searchParams;
   const canonical = canonicalPath("/tournaments", {
@@ -44,7 +44,7 @@ export const dynamic = "force-dynamic";
 const STATUSES = ["active", "upcoming", "completed"] as const;
 
 interface TournamentsPageProps {
-  searchParams: Promise<{ title?: string; status?: string }>;
+  searchParams: Promise<{ title?: string; status?: string; q?: string }>;
 }
 
 function TournamentCard({ tournament }: { tournament: Tournament }) {
@@ -111,9 +111,20 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
     getLiveBoard(),
   ]);
 
-  const active = tournaments.filter((entry) => entry.status === "active");
-  const upcoming = tournaments.filter((entry) => entry.status === "upcoming");
-  const completed = tournaments.filter((entry) => entry.status === "completed");
+  // The circuits' own names are what a reader searches.
+  const q = params.q ?? "";
+  const needle = q.trim().toLowerCase();
+  const listed = needle
+    ? tournaments.filter((entry) =>
+        `${entry.name} ${entry.summary ?? ""} ${titleById.get(entry.titleId)?.short ?? ""}`
+          .toLowerCase()
+          .includes(needle),
+      )
+    : tournaments;
+
+  const active = listed.filter((entry) => entry.status === "active");
+  const upcoming = listed.filter((entry) => entry.status === "upcoming");
+  const completed = listed.filter((entry) => entry.status === "completed");
 
   return (
     <>
@@ -158,13 +169,17 @@ export default async function TournamentsPage({ searchParams }: TournamentsPageP
             ],
           },
         ]}
-        current={{ title: params.title, status: params.status }}
+        current={{ title: params.title, status: params.status, q: params.q }}
         searchPlaceholder="Search circuits"
-        resultLabel={`${tournaments.length} circuits in this view`}
+        resultLabel={
+          q
+            ? `${listed.length} results for “${q}”`
+            : `${listed.length} circuits in this view`
+        }
       />
 
       <div className="wrap py-12 md:py-16">
-        {tournaments.length === 0 && (
+        {listed.length === 0 && (
           <div className="border border-bone/15 bg-ink-2 p-8">
             <h2 className="display-lg">No provider tournaments in this view.</h2>
             <p className="mt-3 max-w-md text-sm text-bone/55">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArticleCard } from "@/components/article-card";
 import { PageHeader } from "@/components/page-header";
 import { getArticles } from "@/lib/content";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { openGraphBase } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -22,6 +23,17 @@ export default async function GamingTechPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Gaming & tech", path: "/gaming-tech" },
+            ]),
+          ).replace(/</g, "\\u003c"),
+        }}
+      />
       <PageHeader
         label="Gaming & tech"
         title={

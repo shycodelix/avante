@@ -14,7 +14,7 @@ import { SEED_NOW, getEvents, getTitles } from "@/lib/content";
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ day?: string; format?: string; title?: string; when?: string }>;
+  searchParams: Promise<{ day?: string; format?: string; title?: string; when?: string; q?: string }>;
 }): Promise<Metadata> {
   const params = await searchParams;
   const canonical = canonicalPath("/events", {
@@ -41,7 +41,7 @@ export async function generateMetadata({
 export const revalidate = 600;
 
 interface EventsPageProps {
-  searchParams: Promise<{ day?: string; format?: string; title?: string; when?: string }>;
+  searchParams: Promise<{ day?: string; format?: string; title?: string; when?: string; q?: string }>;
 }
 
 export default async function EventsPage({ searchParams }: EventsPageProps) {
@@ -56,16 +56,28 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
   // One day is its own view: it wins over a preset, so a shared link to a date
   // opens on that date rather than on a window that happens to contain it.
   const day = allowedDay(params.day);
+  // The calendar's own names, venues and cities are what a reader searches; an
+  // empty query is simply the unfiltered view.
+  const q = params.q ?? "";
+  const needle = q.trim().toLowerCase();
 
   const [calendar, titles] = await Promise.all([
     getEvents({ format, titleId }),
     Promise.resolve(getTitles()),
   ]);
-  const events = calendar.filter((event) =>
-    day
+  const events = calendar.filter((event) => {
+    if (
+      needle &&
+      !`${event.name} ${event.venue} ${event.city} ${event.country} ${event.blurb}`
+        .toLowerCase()
+        .includes(needle)
+    ) {
+      return false;
+    }
+    return day
       ? spansDay(event.startDate, event.endDate, day)
-      : inEventWindow(event.endDate, SEED_NOW.toISOString(), when),
-  );
+      : inEventWindow(event.endDate, SEED_NOW.toISOString(), when);
+  });
 
   return (
     <>
@@ -136,9 +148,14 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
             ],
           },
         ]}
-        current={{ format: params.format, title: params.title, when: params.when }}
+        extraFilters={[{ key: "day", label: "Day" }]}
+        current={{ day, format: params.format, title: params.title, when: params.when, q: params.q }}
         searchPlaceholder="Search events"
-        resultLabel={`${events.length} dates in view`}
+        resultLabel={
+          q
+            ? `${events.length} results for “${q}”`
+            : `${events.length} dates in view`
+        }
       />
 
       <div className="wrap py-12 md:py-16">
