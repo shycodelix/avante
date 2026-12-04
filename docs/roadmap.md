@@ -344,3 +344,29 @@ Anything that needs a secret, a licensed source or production evidence stays und
 - **Route inventory states declared windows.** Pages that read `searchParams`
   are labelled `Dynamic (params)`, with the page's declared revalidation window
   beside it, and `docs/routes.md` says the index is read from page source.
+
+
+## Shipped — the media and contract pass
+
+- **Below-fold media stays out of the way.** `Pubmat` carries `fetchPriority`,
+  and the standard card grid requests its image at low priority, so the lead
+  image keeps its place as the LCP candidate. The header's two fixed-size crest
+  images gained `sizes`, so the wordmark's srcset is no longer sized for a
+  1920px viewport. The `/about` portfolio grid the backlog described no longer
+  exists — the page was rebuilt without an image grid — so that half of the
+  item retired.
+- **The palette's scorer is not in the eager chunk.** `fuzzy-search.ts` is
+  dynamically imported on the first open of the palette; until it lands, a
+  plain substring match ranks results, and the list re-ranks the moment it
+  arrives.
+- **The gsap audit is closed.** `smooth-scroll.tsx` is the only static importer
+  of gsap/ScrollTrigger left; `reveal.tsx` and `parallax-media.tsx` already
+  dynamically import both, so gsap ships with the smooth-scroll chunk alone.
+- **Route payload contracts are asserted.** `npm test` invokes `/api/matches`,
+  `/api/stats`, `/api/tournaments`, `/api/ticker`, `/api/health` and
+  `/api/esports/sync` with every provider read stubbed to fail, and asserts the
+  keys the UI reads, the 401 for an anonymous sync caller, and that the public
+  health snapshot stays public. The fixture is the failure shape itself: empty
+  rails, a `generatedAt`, and consistent counts.
+- **`eventDayHref` is asserted** in the calendar preset test, alongside the
+  window and day-validation checks.

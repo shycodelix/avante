@@ -31,6 +31,8 @@ export interface PubmatProps {
   alt: string;
   ratio?: PubmatRatio;
   priority?: boolean;
+  /** A fetch hint for grids below the fold; the LCP candidate keeps "auto". */
+  fetchPriority?: "high" | "low" | "auto";
   sizes?: string;
   width?: number;
   height?: number;
@@ -43,6 +45,7 @@ export function Pubmat({
   alt,
   ratio = "natural",
   priority = false,
+  fetchPriority = "auto",
   sizes,
   width,
   height,
@@ -69,6 +72,7 @@ export function Pubmat({
             height={naturalSize.height}
             sizes={sizes ?? "100vw"}
             priority={priority}
+            fetchPriority={fetchPriority}
             unoptimized={remote}
             className={cn("block h-auto w-full bg-transparent object-contain", className)}
           />
@@ -83,6 +87,7 @@ export function Pubmat({
             height={0}
             sizes={sizes ?? "100vw"}
             priority={priority}
+            fetchPriority={fetchPriority}
             unoptimized={remote}
             className={cn("block h-auto w-full bg-transparent object-contain", className)}
           />
@@ -104,6 +109,7 @@ export function Pubmat({
         alt={alt}
         fill
         priority={priority}
+        fetchPriority={fetchPriority}
         sizes={sizes}
         // A CMS-hosted file cannot be optimised at build time; it is already
         // served from the editor's own CDN.

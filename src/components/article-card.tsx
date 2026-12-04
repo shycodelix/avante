@@ -132,6 +132,9 @@ export function ArticleCard({
             alt={article.imageAlt ?? ""}
             ratio="16/10"
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+            // A card grid is below the fold by construction; the lead variant
+            // keeps "auto" as the page's LCP candidate.
+            fetchPriority="low"
             frameClassName="border-0"
           />
         ) : (

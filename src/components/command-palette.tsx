@@ -7,10 +7,12 @@ import { useRouter } from "next/navigation";
 
 import { getLenis } from "@/lib/lenis-store";
 import { registerDismissLayer } from "@/lib/dismiss-stack";
-import { fuzzyScore } from "@/lib/fuzzy-search";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { useReturnFocus } from "@/lib/use-return-focus";
 import type { SearchItem } from "@/lib/types";
+
+/** The scorer's own signature; it arrives with the palette's first open. */
+type FuzzyScore = (value: string, query: string) => number;
 
 /** A query narrows to the best matches; the unfiltered list shows each group. */
 const MAX_RESULTS = 24;
@@ -58,14 +60,20 @@ function parseSearchItems(payload: unknown): SearchItem[] | undefined {
   return Array.isArray(items) && items.every(isSearchItem) ? items : undefined;
 }
 
-function rank(item: SearchItem, needle: string): number {
-  const label = fuzzyScore(item.label, needle);
+function rank(item: SearchItem, needle: string, fuzzy: FuzzyScore | null): number {
+  // Until the scorer chunk lands — the first ticks after the palette opens — a
+  // plain substring match ranks, so results are never blocked on the download.
+  const score = fuzzy
+    ? (value: string) => fuzzy(value, needle)
+    : (value: string) => (value.toLowerCase().includes(needle) ? 2 : -1);
+
+  const label = score(item.label);
   if (label >= 0) return label;
 
-  const badge = fuzzyScore(item.badge ?? "", needle);
+  const badge = score(item.badge ?? "");
   if (badge >= 0) return 20 + badge;
 
-  const hint = needle.length >= 3 ? fuzzyScore(item.hint ?? "", needle) : -1;
+  const hint = needle.length >= 3 ? score(item.hint ?? "") : -1;
   return hint >= 0 ? 40 + hint : 100;
 }
 
@@ -87,6 +95,20 @@ export function CommandPalette() {
   const [failure, setFailure] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  // Scoring is part of the palette's first open, not the eager chunk: the
+  // module is fetched when the palette opens and the memo re-ranks on arrival.
+  const [fuzzy, setFuzzy] = useState<FuzzyScore | null>(null);
+
+  useEffect(() => {
+    if (!open || fuzzy) return;
+    let live = true;
+    void import("@/lib/fuzzy-search").then((module) => {
+      if (live) setFuzzy(() => module.fuzzyScore);
+    });
+    return () => {
+      live = false;
+    };
+  }, [open, fuzzy]);
 
   const trigger = useRef<HTMLButtonElement>(null);
   useReturnFocus(open, trigger);
@@ -102,7 +124,7 @@ export function CommandPalette() {
     const needle = query.trim().toLowerCase();
     if (needle) {
       return items
-        .map((item, index) => ({ item, index, score: rank(item, needle) }))
+        .map((item, index) => ({ item, index, score: rank(item, needle, fuzzy) }))
         .filter((entry) => entry.score < 100)
         .sort((a, b) => a.score - b.score || a.index - b.index)
         .slice(0, MAX_RESULTS)
@@ -116,7 +138,7 @@ export function CommandPalette() {
       seen.set(item.group, count + 1);
       return true;
     });
-  }, [items, query]);
+  }, [items, query, fuzzy]);
 
   const close = useCallback(() => {
     setOpen(false);

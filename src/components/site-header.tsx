@@ -102,6 +102,7 @@ export function SiteHeader({
                 alt=""
                 width={64}
                 height={64}
+                sizes="40px"
                 priority
                 className="brand-logo h-full w-full bg-transparent"
               />
@@ -112,6 +113,7 @@ export function SiteHeader({
                 alt=""
                 width={1920}
                 height={1080}
+                sizes="160px"
                 priority
                 className="brand-logo absolute left-1/2 top-1/2 h-auto w-[160px] max-w-none -translate-x-1/2 -translate-y-1/2 bg-transparent transition-transform duration-300 group-hover:scale-[1.03]"
               />

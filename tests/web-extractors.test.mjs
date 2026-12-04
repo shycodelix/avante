@@ -336,6 +336,11 @@ test("calendar presets measure from the desk clock and skip finished dates", () 
 
   // An unparseable date is shown rather than silently dropped.
   assert.equal(inEventWindow("not-a-date", reference, "month"), true);
+
+  // A calendar row links to the day its date starts on, in the desk's zone.
+  const { eventDayHref } = require("../src/lib/event-window.ts");
+  assert.equal(eventDayHref("2026-11-21T22:00:00.000Z"), "/events?day=2026-11-22");
+  assert.equal(eventDayHref("not-a-date"), "/events");
 });
 
 const { getHubNav, transfersAvailable } = require("../src/lib/content.ts");
@@ -430,4 +435,152 @@ test("the cache reports when this instance last read, for the warm step", async 
     cacheSnapshot().some((entry) => entry.key === "unit:warmer" && entry.fresh),
     "the key it read is in the snapshot",
   );
+});
+
+
+// ── Route payload contracts ─────────────────────────────────────────────────
+//
+// The JSON routes are a contract with the pages and any poller; the keys below
+// are what the UI reads. Each route is invoked with every provider read stubbed
+// to fail, so the assertions hold offline and describe the degraded shape a
+// real outage produces: empty rails, a generatedAt, and consistent counts.
+
+const matchesRoute = require("../src/app/api/matches/route.ts");
+const statsRoute = require("../src/app/api/stats/route.ts");
+const tournamentsRoute = require("../src/app/api/tournaments/route.ts");
+const tickerRoute = require("../src/app/api/ticker/route.ts");
+const healthRoute = require("../src/app/api/health/route.ts");
+const syncRoute = require("../src/app/api/esports/sync/route.ts");
+const { NextRequest } = require("next/server");
+
+async function withFailingProviders(action) {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response("provider unavailable", { status: 503 });
+  try {
+    return await action();
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+}
+
+function assertKeys(payload, keys, label) {
+  for (const key of keys) {
+    assert.ok(key in payload, `${label} keeps ${key}`);
+  }
+}
+
+test("the board routes answer their documented payload shape while degraded", async () => {
+  await withFailingProviders(async () => {
+    const matches = await matchesRoute.GET(
+      new Request("http://localhost/api/matches?title=valorant&status=live"),
+    );
+    assert.equal(matches.status, 200);
+    const matchesPayload = await matches.json();
+    assertKeys(
+      matchesPayload,
+      ["generatedAt", "degraded", "count", "matches"],
+      "/api/matches",
+    );
+    assert.equal(matchesPayload.count, matchesPayload.matches.length);
+    assert.equal(typeof matchesPayload.generatedAt, "string");
+
+    const stats = await statsRoute.GET(new Request("http://localhost/api/stats"));
+    assert.equal(stats.status, 200);
+    const statsPayload = await stats.json();
+    assertKeys(
+      statsPayload,
+      ["generatedAt", "degraded", "teams", "players", "teamRecords", "openDota"],
+      "/api/stats",
+    );
+    assert.ok(Array.isArray(statsPayload.teamRecords));
+
+    const tournaments = await tournamentsRoute.GET(
+      new Request("http://localhost/api/tournaments?status=upcoming"),
+    );
+    assert.equal(tournaments.status, 200);
+    const tournamentsPayload = await tournaments.json();
+    assertKeys(
+      tournamentsPayload,
+      ["generatedAt", "degraded", "count", "tournaments"],
+      "/api/tournaments",
+    );
+    assert.equal(tournamentsPayload.count, tournamentsPayload.tournaments.length);
+
+    // The strip's own feed keeps its capped shape whatever the providers do.
+    const ticker = await tickerRoute.GET(new Request("http://localhost/api/ticker"));
+    assert.equal(ticker.status, 200);
+    const tickerPayload = await ticker.json();
+    assertKeys(
+      tickerPayload,
+      ["generatedAt", "degraded", "live", "upcoming"],
+      "/api/ticker",
+    );
+    assert.ok(tickerPayload.upcoming.length <= TICKER_UPCOMING_LIMIT);
+
+    // The public health snapshot stays public and keeps its summary keys.
+    const health = await healthRoute.GET(
+      new NextRequest("http://localhost/api/health"),
+    );
+    assert.equal(health.status, 200);
+    const healthPayload = await health.json();
+    assertKeys(
+      healthPayload,
+      [
+        "live",
+        "degraded",
+        "providers",
+        "counts",
+        "detail",
+        "cache",
+        "cacheShared",
+        "warmerAt",
+        "checkedAt",
+      ],
+      "/api/health",
+    );
+    assert.equal(healthPayload.detail, "public");
+    assert.equal("setup" in healthPayload, false);
+    assert.equal(typeof healthPayload.cacheShared, "boolean");
+  });
+});
+
+test("the sync answers its report shape and refuses an anonymous caller", async () => {
+  const anonymous = await syncRoute.GET(new Request("http://localhost/api/esports/sync"));
+  assert.equal(anonymous.status, 401);
+
+  const previousSecret = process.env.CRON_SECRET;
+  process.env.CRON_SECRET = "test-cron-secret";
+  try {
+    await withFailingProviders(async () => {
+      const response = await syncRoute.GET(
+        new Request("http://localhost/api/esports/sync", {
+          headers: { authorization: "Bearer test-cron-secret" },
+        }),
+      );
+      const payload = await response.json();
+      assertKeys(
+        payload,
+        [
+          "ok",
+          "issues",
+          "refreshedAt",
+          "matches",
+          "ticker",
+          "tournaments",
+          "tournamentStandings",
+          "teamProfiles",
+          "teamSources",
+          "providers",
+        ],
+        "/api/esports/sync",
+      );
+      assert.equal(typeof payload.ok, "boolean");
+      assert.ok(Array.isArray(payload.issues));
+      assert.ok(Array.isArray(payload.providers));
+    });
+  } finally {
+    if (previousSecret === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = previousSecret;
+  }
 });
