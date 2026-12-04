@@ -9,25 +9,35 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
  * The 1200×630 card every shared link unfurls to.
  *
  * It carries the real mark, not only the word AVANTE: the SVG is read from
- * `public/brand` once per process and inlined as a data URI, because satori
- * cannot load a relative file and a request for the unpublished domain would
- * leave the card without its logo. A link that renders a blank box is worse
- * than one that renders nothing, so the text stays legible without the image.
+ * `public/brand` and inlined as a data URI, because satori cannot load a
+ * relative file and a request for the unpublished domain would leave the card
+ * without its logo. A link that renders a blank box is worse than one that
+ * renders nothing, so the text stays legible without the image.
+ *
+ * The file is read once per bundled route and kept: Next bundles each route
+ * separately, and a card route that re-read the SVG per request would do
+ * synchronous I/O on every unfurl.
  */
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
 export const OG_ALT = "Avante Esports — logo and wordmark";
 
+/** `null` records a missing file, so a broken deploy does not re-open it. */
+let cachedMark: string | null | undefined;
+
 export function markDataUri(): string | undefined {
+  if (cachedMark !== undefined) return cachedMark ?? undefined;
+
   try {
     const file = path.join(process.cwd(), "public", "brand", "avante-mark.svg");
     const svg = readFileSync(file, "utf8");
-    return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+    cachedMark = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
   } catch {
     // A missing file leaves the wordmark alone rather than failing the route.
-    return undefined;
+    cachedMark = null;
   }
+  return cachedMark ?? undefined;
 }
 
 export function brandImage(): ImageResponse {
@@ -124,6 +134,19 @@ export interface TeamCardData {
   meta: string[];
 }
 
+/**
+ * A long name is set smaller rather than run off the card.
+ *
+ * Satori does not shrink a single flex child to fit: at one fixed size a name
+ * like "Team Liquid Brazil", or a long org name, ran past the 1200px edge and
+ * lost its last letters.
+ */
+function nameSize(name: string): number {
+  if (name.length <= 18) return 96;
+  if (name.length <= 26) return 72;
+  return 56;
+}
+
 export function teamImage(data: TeamCardData): ImageResponse {
   const mark = markDataUri();
 
@@ -152,8 +175,12 @@ export function teamImage(data: TeamCardData): ImageResponse {
             color: "#8b8f92",
           }}
         >
-          <div style={{ display: "flex" }}>{data.kicker}</div>
-          <div style={{ display: "flex" }}>{SITE_URL.replace(/^https?:\/\//, "")}</div>
+          <div style={{ display: "flex", minWidth: 0, flexShrink: 1, overflow: "hidden" }}>
+            {data.kicker}
+          </div>
+          <div style={{ display: "flex", flexShrink: 0 }}>
+            {SITE_URL.replace(/^https?:\/\//, "")}
+          </div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
@@ -164,7 +191,11 @@ export function teamImage(data: TeamCardData): ImageResponse {
           <div
             style={{
               display: "flex",
-              fontSize: 96,
+              flexShrink: 1,
+              minWidth: 0,
+              maxHeight: 300,
+              overflow: "hidden",
+              fontSize: nameSize(data.name),
               lineHeight: 1,
               letterSpacing: -2,
               fontWeight: 700,
@@ -188,8 +219,14 @@ export function teamImage(data: TeamCardData): ImageResponse {
         >
           {data.meta.map((entry, index) => (
             <div
-              key={entry}
-              style={{ display: "flex", ...(index === 0 ? { color: "#cbb776" } : {}) }}
+              key={`${index}-${entry}`}
+              style={{
+                display: "flex",
+                minWidth: 0,
+                flexShrink: 1,
+                overflow: "hidden",
+                ...(index === 0 ? { color: "#cbb776" } : {}),
+              }}
             >
               {entry}
             </div>

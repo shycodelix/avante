@@ -124,17 +124,29 @@ async function load(force = false): Promise<Map<string, UserProfile>> {
 }
 
 async function persist(users: Map<string, UserProfile>): Promise<void> {
+  // The queue is a sequel, not a result: one failed write must not cancel the
+  // next. A chain left rejected would refuse every later write for the life of
+  // the process, so one transient store fault would silently stop saving
+  // profiles — the failure mode `persistent: false` is meant to report.
+  const next = slot.queue.catch(() => undefined);
+
   if (kvEnabled()) {
-    slot.queue = slot.queue.then(async () => {
-      const body: StoreFile = { version: 1, users: [...users.values()] };
-      const ok = await kvSet(KV_KEY, JSON.stringify(body));
-      slot.persistent = ok;
-      if (ok) slot.fetchedAt = Date.now();
+    slot.queue = next.then(async () => {
+      try {
+        const body: StoreFile = { version: 1, users: [...users.values()] };
+        const ok = await kvSet(KV_KEY, JSON.stringify(body));
+        slot.persistent = ok;
+        if (ok) slot.fetchedAt = Date.now();
+      } catch {
+        // A profile that cannot be serialised, or a call that throws rather
+        // than returning `false`, is reported rather than fatal to the queue.
+        slot.persistent = false;
+      }
     });
     return slot.queue;
   }
 
-  slot.queue = slot.queue.then(async () => {
+  slot.queue = next.then(async () => {
     try {
       await mkdir(STORE_DIR, { recursive: true });
       const temp = `${STORE_FILE}.${process.pid}.tmp`;

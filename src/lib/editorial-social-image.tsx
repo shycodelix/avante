@@ -31,6 +31,23 @@ function initials(value: string): string {
     .replace(/[^A-Z0-9]/g, "") || "AV";
 }
 
+/**
+ * Long text is set smaller rather than cut mid-line.
+ *
+ * The column clips at 420px so a card never spills into the footer; at one
+ * fixed size a 100-character headline lost its last line, which reads as a
+ * broken card rather than a shortened one.
+ */
+function titleSize(title: string): number {
+  if (title.length <= 52) return 49;
+  if (title.length <= 84) return 42;
+  return 35;
+}
+
+function descriptionSize(description: string): number {
+  return description.length <= 120 ? 21 : 19;
+}
+
 function allowedRemoteHost(hostname: string): boolean {
   if (hostname === "gravatar.com" || hostname.endsWith(".gravatar.com")) return true;
   const configured = process.env.WORDPRESS_API_URL?.trim();
@@ -225,7 +242,7 @@ export async function editorialSocialImage(card: EditorialSocialCard): Promise<I
               style={{
                 display: "flex",
                 marginTop: 18,
-                fontSize: 49,
+                fontSize: titleSize(card.title),
                 lineHeight: 1.02,
                 letterSpacing: -1.5,
                 fontWeight: 700,
@@ -238,7 +255,7 @@ export async function editorialSocialImage(card: EditorialSocialCard): Promise<I
                 display: "flex",
                 marginTop: 18,
                 color: "#cbc6ba",
-                fontSize: 21,
+                fontSize: descriptionSize(card.description),
                 lineHeight: 1.25,
               }}
             >

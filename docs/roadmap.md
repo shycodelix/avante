@@ -720,3 +720,36 @@ and transfers, and device/screen-reader QA.
   and `auth/rate-limit.ts`'s per-address and per-IP buckets.
 - **CI is green on the previous pass** (`e034067`); the *Lock lint
   dependencies* workflow still awaits its dispatch in the Actions tab.
+
+
+
+## Shipped — the card and store sweep
+
+- **The card mark is read once per bundled route, not per unfurl.**
+  `markDataUri()` in `src/lib/og.tsx` called `readFileSync` and base64-encoded
+  the SVG on every call while its own doc claimed "once per process". It now
+  caches the data URI, and a missing file is cached as `null` so a broken
+  deploy does not re-open it for every shared link.
+- **A long team name no longer runs off the 1200×630 card.** `teamImage` set
+  every name at 96px with nothing shrinking or clipping it, so a name like
+  "Team Liquid Brazil" lost its last letters. It now sizes by length (96 / 72 /
+  56), shrinks and clips; the kicker row and the meta figures are bounded the
+  same way, and a repeated meta figure no longer collides in the React key.
+- **A failed write no longer stops the store saving.** `persist()` in
+  `src/lib/auth/store.ts` queued writes with a bare `.then()`: one rejection
+  (a profile that cannot be serialised, a store call that throws rather than
+  returning `false`) left the chain rejected for the life of the process, so no
+  profile was ever written again. The queue now recovers with
+  `.catch(() => undefined)` before each write, and a failed write is reported
+  as `persistent: false` instead.
+- **Long headlines are no longer cut mid-line.** `editorial-social-image.tsx`
+  set the title at one 49px size inside a column that clips at 420px; it now
+  sizes by length (49 / 42 / 35) and sets a long description at 19px.
+- **Swept and already correct:** the remote-image guard in
+  `editorial-social-image.tsx` (https only, gravatar or the configured CMS
+  host, redirect host re-check, MIME allowlist, `content-length` and streaming
+  caps, abort timeout), `lib/kv.ts` (every failure returns `undefined`, never
+  throws), and `lib/auth/secret.ts` (0600 atomic write, ≥32-character floor,
+  memory fallback).
+- **CI was green on the previous pass** (`5a33b78`). The *Lock lint
+  dependencies* workflow still awaits its one dispatch in the Actions tab.
