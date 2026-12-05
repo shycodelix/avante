@@ -136,41 +136,49 @@ async function audit(url) {
   if (!lang) problems.push("missing lang on <html>");
   else if (!/^en/i.test(lang)) problems.push(`<html lang> is not English: ${lang}`);
 
-  // Every page is a shared link: without an `og:image` the unfurl falls back
-  // to a bare link, and without `og:image:alt` the card has no description.
-  if (!/<meta[^>]+property=["']og:image["']/.test(html)) {
-    problems.push("no og:image tag");
-  }
-  if (!/<meta[^>]+property=["']og:image:alt["']/.test(html)) {
-    problems.push("no og:image:alt tag");
-  }
-  // The large-image card is what the platform's own preview uses; a page that
-  // sets `og:image` but not its Twitter twin unfurls there without a picture.
-  if (!/<meta[^>]+name=["']twitter:image["']/.test(html)) {
-    problems.push("no twitter:image tag");
-  }
-  // A small card on a 1200×630 image letterboxes the mark; the large card is
-  // what every page here is laid out for.
-  const twitterCard = /<meta[^>]+name=["']twitter:card["'][^>]+content=["']([^"']+)["']/.exec(
-    html,
-  )?.[1];
-  if (twitterCard !== "summary_large_image") {
-    problems.push(`twitter:card is ${twitterCard ?? "missing"}, expected summary_large_image`);
-  }
-  // The headline an unfurl shows: without it a shared link prints the bare URL.
-  if (!/<meta[^>]+property=["']og:title["']/.test(html)) {
-    problems.push("no og:title tag");
-  }
-  // The address an unfurl claims: a page that inherits no `url` would otherwise
-  // be shared as another page. Every page sets its own through `openGraphBase`.
-  if (!/<meta[^>]+property=["']og:url["']/.test(html)) {
-    problems.push("no og:url tag");
-  }
-  if (!/<meta[^>]+property=["']og:description["']/.test(html)) {
-    problems.push("no og:description tag");
-  }
-  if (!/<meta[^>]+name=["']twitter:title["']/.test(html)) {
-    problems.push("no twitter:title tag");
+  // A noindex page is not a shared link: it may ship no unfurl fields at all,
+  // and the audit does not demand them.
+  const robotsTag = /<meta[^>]*name=["']robots["'][^>]*>/i.exec(html)?.[0] ?? "";
+  const noindex = /noindex/i.test(robotsTag);
+
+  if (!noindex) {
+    // Every indexed page is a shared link: without an `og:image` the unfurl
+    // falls back to a bare link, and without `og:image:alt` the card has no
+    // description.
+    if (!/<meta[^>]+property=["']og:image["']/.test(html)) {
+      problems.push("no og:image tag");
+    }
+    if (!/<meta[^>]+property=["']og:image:alt["']/.test(html)) {
+      problems.push("no og:image:alt tag");
+    }
+    // The large-image card is what the platform's own preview uses; a page that
+    // sets `og:image` but not its Twitter twin unfurls there without a picture.
+    if (!/<meta[^>]+name=["']twitter:image["']/.test(html)) {
+      problems.push("no twitter:image tag");
+    }
+    // A small card on a 1200×630 image letterboxes the mark; the large card is
+    // what every page here is laid out for.
+    const twitterCard = /<meta[^>]+name=["']twitter:card["'][^>]+content=["']([^"']+)["']/.exec(
+      html,
+    )?.[1];
+    if (twitterCard !== "summary_large_image") {
+      problems.push(`twitter:card is ${twitterCard ?? "missing"}, expected summary_large_image`);
+    }
+    // The headline an unfurl shows: without it a shared link prints the bare URL.
+    if (!/<meta[^>]+property=["']og:title["']/.test(html)) {
+      problems.push("no og:title tag");
+    }
+    // The address an unfurl claims: a page that inherits no `url` would otherwise
+    // be shared as another page. Every page sets its own through `openGraphBase`.
+    if (!/<meta[^>]+property=["']og:url["']/.test(html)) {
+      problems.push("no og:url tag");
+    }
+    if (!/<meta[^>]+property=["']og:description["']/.test(html)) {
+      problems.push("no og:description tag");
+    }
+    // `twitter:title` and `twitter:description` are deliberately not required:
+    // X falls back to the Open Graph fields when they are absent, so a page is
+    // only wrong when the `og:*` fields themselves are missing.
   }
 
   // Every structured-data block the page ships must parse.
@@ -302,11 +310,15 @@ try {
   for (const url of urls) results.push(await audit(url));
   for (const url of cards) results.push(await auditCard(url));
 
+  const clean = results.filter((r) => r.ok).length;
   for (const result of results) {
     const suffix = result.problems.length > 0 ? ` — ${result.problems.join("; ")}` : "";
     console.log(`${result.ok ? "ok  " : "FAIL"} ${result.url}${suffix}`);
   }
-  console.log(`\n${results.filter((r) => r.ok).length}/${results.length} pages and cards clean.`);
+  console.log(
+    `\n${clean}/${results.length} clean: ${urls.length} pages, ${cards.length} cards` +
+      `${skipped > 0 ? `, ${skipped} card(s) skipped for no live sample` : ""}.`,
+  );
 
   failed = results.some((result) => !result.ok);
 } finally {

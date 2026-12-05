@@ -5,7 +5,7 @@ import { ArticleCard } from "@/components/article-card";
 import { PageHeader } from "@/components/page-header";
 import { getArticles } from "@/lib/content";
 import { breadcrumbJsonLd } from "@/lib/structured-data";
-import { openGraphBase } from "@/lib/site";
+import { openGraphBase, twitterBase } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Gaming & tech",
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     "Hardware, patches, agent design and the decisions that change how competitive games are played.",
   alternates: { canonical: "/gaming-tech" },
   openGraph: openGraphBase("/gaming-tech"),
+  twitter: twitterBase({ url: "/twitter-image", alt: "Gaming & tech — Avante Esports" }),
 };
 
 export const revalidate = 300;

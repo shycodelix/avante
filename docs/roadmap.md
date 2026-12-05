@@ -951,3 +951,28 @@ and transfers, and device/screen-reader QA.
 - **Not code-addressable here, still open:** operator secrets, licensed
   sources, pubmat re-encoding, real manifest screenshots, Search Console, the
   lint-lock dispatch, production evidence windows and device/screen-reader QA.
+
+
+## Shipped — the unskipped pass
+
+- **CI runs the whole backlog.** Every commit since `442384e` carried
+  `[skip ci]`, so the new tests and audit assertions had never been executed.
+  This push is deliberately unskipped: `npm test` now runs the session-forgery,
+  CMS-boundary, `ESPORTS_LIVE`, desk-clock, crawler-contract and entity-tag
+  suites, and the DOM audit asserts the unfurl tags for the first time.
+- **The audit's unfurl assertions were made honest before that run.** Twitter
+  falls back to the Open Graph fields when `twitter:title` is absent, so the
+  audit no longer demands it — the page was never wrong, the assertion was. A
+  `noindex` page (`/account`, `/status`) is exempt from the unfurl fields
+  entirely, and the closing summary now states how many pages, cards and
+  skipped cards were checked.
+- **Four hubs gained their Twitter card.** `/transfers`, `/teams`, `/authors`
+  and `/gaming-tech` set `twitterBase` with the root card, so a shared link
+  unfurls with a picture on X instead of a bare link.
+- **The standings skeleton paints the rank column.** `TableSkeleton` takes a
+  `rank` flag; `/leagues` uses it, so the fallback shows `Rank | Team | W–L |
+  Game W–L–T` in the real table's order.
+- **The sitemap test asserts the gaming & tech gate** by counting the desk's
+  articles in-process, so the entry's presence follows the same rule the hub
+  grid applies.
+- README's `npm test` and `audit:dom` rows describe the new contracts.

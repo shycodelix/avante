@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { PageHeader } from "@/components/page-header";
 import { getAuthors } from "@/lib/authors";
-import { openGraphBase } from "@/lib/site";
+import { openGraphBase, twitterBase } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Authors — every byline on the desk",
@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     "Every reporter and writer whose byline appears on an Avante Esports story, with their coverage in one place.",
   alternates: { canonical: "/authors" },
   openGraph: openGraphBase("/authors"),
+  twitter: twitterBase({ url: "/twitter-image", alt: "Every byline on the desk — Avante Esports" }),
 };
 
 export const revalidate = 300;

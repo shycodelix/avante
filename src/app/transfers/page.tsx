@@ -5,7 +5,7 @@ import { FilterBar } from "@/components/filter-bar";
 import { PageHeader } from "@/components/page-header";
 import { TransferLegend, TransferTracker } from "@/components/transfer-tracker";
 import { getTitles, getTransferCounts, getTransfers, transfersAvailable } from "@/lib/content";
-import { allowedValue, canonicalPath, openGraphBase } from "@/lib/site";
+import { allowedValue, canonicalPath, openGraphBase, twitterBase } from "@/lib/site";
 import type { TitleId, TransferStatus } from "@/lib/types";
 
 const STATUSES: TransferStatus[] = ["confirmed", "verbal", "report", "rumour", "free-agent"];
@@ -27,6 +27,10 @@ export async function generateMetadata({
       "Player transfers and roster changes across VALORANT, League of Legends, Dota 2, CS2 and Mobile Legends, with the reporting status and source behind every move.",
     alternates: { canonical },
     openGraph: openGraphBase(canonical),
+    twitter: twitterBase({
+      url: "/twitter-image",
+      alt: "Transfers & roster moves — Avante Esports",
+    }),
   };
 }
 

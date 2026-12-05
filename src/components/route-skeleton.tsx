@@ -191,7 +191,7 @@ function StandingsSkeleton() {
               <Block className="h-6 w-64 max-w-full" />
               <Block className="h-3 w-96 max-w-full" />
             </div>
-            <TableSkeleton rows={6} columns={4} />
+            <TableSkeleton rows={6} columns={4} rank />
           </section>
         ))}
       </div>
@@ -224,13 +224,25 @@ function TournamentsSkeleton() {
  * and a six-column player aggregate do not paint the same two blocks: the row
  * widths would jump when the data lands.
  */
-function TableSkeleton({ rows = 4, columns = 2 }: { rows?: number; columns?: number }) {
-  const figures = Math.max(1, columns - 1);
+function TableSkeleton({
+  rows = 4,
+  columns = 2,
+  rank = false,
+}: {
+  rows?: number;
+  columns?: number;
+  /** A leading rank column, as the standings tables print. */
+  rank?: boolean;
+}) {
+  const figures = Math.max(1, columns - (rank ? 2 : 1));
 
   return (
     <div className="space-y-3">
       <div className="flex justify-between gap-4 border-b border-bone/15 pb-2">
-        <Block className="h-3 w-24" />
+        <div className="flex items-center gap-3">
+          {rank && <Block className="h-3 w-5" />}
+          <Block className="h-3 w-24" />
+        </div>
         <div className="flex gap-6">
           {Array.from({ length: figures }, (_, column) => (
             <Block key={column} className="h-3 w-10" />
@@ -240,6 +252,7 @@ function TableSkeleton({ rows = 4, columns = 2 }: { rows?: number; columns?: num
       {Array.from({ length: rows }, (_, row) => (
         <div key={row} className="flex items-center justify-between gap-4 border-b border-bone/10 py-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
+            {rank && <Block className="h-3 w-5" />}
             <Block className="h-6 w-6 shrink-0" />
             <Block className="h-4 w-2/3 max-w-full" />
           </div>

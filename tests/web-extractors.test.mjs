@@ -867,6 +867,17 @@ test("the sitemap lists each page once and withholds what is off", async () => {
     paths.length,
     "no page is submitted twice",
   );
+
+  // The gaming & tech desk is withheld while it has no article, and appears
+  // once the desk has one — the same gate the hub grid applies.
+  const techArticles = await withFailingProviders(() =>
+    require("../src/lib/content.ts").getArticles({ category: "gaming-tech" }),
+  );
+  assert.equal(
+    paths.includes("/gaming-tech"),
+    techArticles.length > 0,
+    "the desk's presence follows its article count",
+  );
 });
 
 

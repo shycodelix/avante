@@ -567,14 +567,14 @@ budget.
 
 | Command | Checks |
 | --- | --- |
-| `npm test` | HLTV, Liquipedia, VLR and PandaScore extraction against checked-in fixtures; fuzzy search; Escape dismissal; revalidation rules; the cache snapshot; entity tags; calendar presets; the transfers gate; the ticker payload; the warmer time; the degraded board payloads and the sync report |
+| `npm test` | HLTV, Liquipedia, VLR and PandaScore extraction against checked-in fixtures; fuzzy search; Escape dismissal; revalidation rules; the cache snapshot; entity tags (strong, weak, bare and padded); calendar presets and the desk clock's date ranges; the transfers gate; the ticker payload; the warmer time; the degraded board payloads and the sync report; session-cookie forgery; the CMS boundary (non-JSON, timeout, wrong shape); the crawler contracts (robots, sitemap, manifest) |
 | `node scripts/check-theme-contrast.mjs` | solid and opacity-modified text, accents and the live colour against dark and light surfaces, at a 4.5:1 floor |
 | `npm run env` | prints every variable the code reads with the file that reads it; `--check` fails on one missing from `.env.example` |
 | `npm run inventory` | prints each page route's rendering mode and metadata; `--check` fails on one missing from `docs/routes.md` |
 | `npm run audit:dom` | starts the built app with providers off (`npm run build` first) and asserts one `<h1>` per route, one `<main>`, an `en` `lang`, and a labelled `<nav>` per landmark, sampling the dynamic routes from `sitemap.xml`; a failure names the route and what it shipped wrong, and is a real regression in the page's structure, not a flake |
 | `npm run lint` | ESLint with the Next.js config. The toolchain is still run through pinned `npm exec` packages; dispatch the *Lock lint dependencies* workflow once and it is committed to the lockfile, after which the script is plain `eslint .` |
 | `node scripts/js-budgets.mjs` | gzipped client JS against `docs/js-budgets.json`; `--report` prints without failing |
-| `node scripts/dom-audit.mjs` | one `h1` and one `<main>` per page, labelled `<nav>`s, a stated `lang`, parseable JSON-LD, and a 1200×630 PNG from every generated card; needs `npm run build` first, and CI runs it after verify |
+| `node scripts/dom-audit.mjs` | one `h1` and one `<main>` per page, labelled `<nav>`s, a stated `lang`, parseable JSON-LD, the unfurl tags on every indexed page (`og:image` and its alt, `twitter:image`, `twitter:card`, `og:title`, `og:url`, `og:description`; `noindex` pages exempt), and a 1200×630 PNG from every generated card; needs `npm run build` first, and CI runs it after verify |
 
 ### What ships where
 
