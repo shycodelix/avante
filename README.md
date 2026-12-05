@@ -567,7 +567,7 @@ budget.
 
 | Command | Checks |
 | --- | --- |
-| `npm test` | HLTV, Liquipedia, VLR and PandaScore extraction against checked-in fixtures; fuzzy search; Escape dismissal; revalidation rules; the cache snapshot; entity tags (strong, weak, bare and padded); calendar presets and the desk clock's date ranges; the transfers gate; the ticker payload; the warmer time; the degraded board payloads and the sync report; session-cookie forgery; the CMS boundary (non-JSON, timeout, wrong shape); the crawler contracts (robots, sitemap, manifest) |
+| `npm test` | HLTV, Liquipedia, VLR and PandaScore extraction against checked-in fixtures; fuzzy search; Escape dismissal; revalidation rules; the cache snapshot; entity tags (strong, weak, bare and padded); calendar presets and the desk clock's date ranges; the transfers gate; the ticker payload; the warmer time; the degraded board payloads and the sync report; session-cookie forgery; the CMS boundary (non-JSON, timeout, wrong shape); the crawler contracts (robots, sitemap, manifest); the failed-attempt limiter and sign-out; the shared store's persistence flag |
 | `node scripts/check-theme-contrast.mjs` | solid and opacity-modified text, accents and the live colour against dark and light surfaces, at a 4.5:1 floor |
 | `npm run env` | prints every variable the code reads with the file that reads it; `--check` fails on one missing from `.env.example` |
 | `npm run inventory` | prints each page route's rendering mode and metadata; `--check` fails on one missing from `docs/routes.md` |

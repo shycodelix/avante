@@ -995,3 +995,18 @@ and transfers, and device/screen-reader QA.
   with no srcset, so a `sizes` attribute has nothing to select.
 - The backlog run for `a14bbb2` was superseded by this push — the new run
   covers the same suites plus these.
+
+
+## Shipped — the lint verdict pass
+
+- **CI caught its first backlog failure, and it was lint, not the tests.** The
+  `loadFresh` helper looped over a variable named `module`, which Next's
+  `no-assign-module-variable` rule refuses even in a test file; the loop
+  variable is `moduleName` now.
+- **The shared profile store's persistence flag is tested.** With the Redis
+  env set and a fresh module load, `kvSet` throwing reports
+  `persistent: false` while the reader is still served from memory, and a
+  recovered write clears the flag — the exact failure mode the flag exists to
+  report. The global slot is saved and restored around the test, and the
+  kv stubs are restored in `finally`.
+- README's `npm test` row lists the new suites.

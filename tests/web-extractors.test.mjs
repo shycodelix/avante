@@ -895,14 +895,18 @@ function loadFresh(environment, modules) {
     if (value === undefined) delete process.env[name];
     else process.env[name] = value;
   }
-  for (const module of modules) delete require.cache[require.resolve(path.join(root, module))];
+  for (const moduleName of modules) {
+    delete require.cache[require.resolve(path.join(root, moduleName))];
+  }
 
   const restore = () => {
     for (const [name, value] of Object.entries(previous)) {
       if (value === undefined) delete process.env[name];
       else process.env[name] = value;
     }
-    for (const module of modules) delete require.cache[require.resolve(path.join(root, module))];
+    for (const moduleName of modules) {
+      delete require.cache[require.resolve(path.join(root, moduleName))];
+    }
   };
   return { restore, load: (module) => require(path.join(root, module)) };
 }
@@ -1111,4 +1115,51 @@ test("sign-out clears the session cookie and answers nothing cacheable", async (
   const cleared = cookies.find((cookie) => cookie?.startsWith(`${AUTH_COOKIES.session}=`));
   assert.ok(cleared, "the session cookie is set to be cleared");
   assert.match(cleared, /expires=thu, 01 jan 1970/i, "the cookie is expired, not kept");
+});
+
+
+// ── The shared profile store ────────────────────────────────────────────────
+
+test("the shared profile store reports itself non-persistent when the Redis write fails", async () => {
+  const previousSlot = globalThis.__avanteUserStore;
+  const { restore, load } = loadFresh(
+    {
+      UPSTASH_REDIS_REST_URL: "https://kv.example",
+      UPSTASH_REDIS_REST_TOKEN: "test-token",
+    },
+    ["src/lib/kv.ts", "src/lib/auth/store.ts"],
+  );
+
+  try {
+    delete globalThis.__avanteUserStore;
+    const kv = load("src/lib/kv.ts");
+    const originalSet = kv.kvSet;
+    kv.kvGet = async () => undefined; // an empty shared store
+    kv.kvSet = async () => {
+      throw new Error("redis unavailable");
+    };
+
+    const store = load("src/lib/auth/store.ts");
+    const created = await store.createEmailUser({
+      email: "shared-test@example.com",
+      name: "Shared",
+      passwordHash: "x".repeat(60),
+    });
+    assert.ok(created.id.startsWith("email:"), "the row is created in memory");
+
+    const health = await store.accountStoreHealth();
+    assert.equal(health.backend, "shared");
+    assert.equal(health.persistent, false, "a throwing write is reported, not fatal");
+    assert.ok(await store.getUser(created.id), "the reader is still served from memory");
+
+    // A store that recovers keeps serving and reports persistent again.
+    kv.kvSet = async () => true;
+    const updated = await store.updateUser(created.id, { name: "Shared Again" });
+    assert.equal(updated.name, "Shared Again");
+    const after = await store.accountStoreHealth();
+    assert.equal(after.persistent, true, "a healthy write clears the flag");
+  } finally {
+    globalThis.__avanteUserStore = previousSlot;
+    restore();
+  }
 });
