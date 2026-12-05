@@ -131,48 +131,52 @@ These production checks and data sources need operator access or configuration:
 
 ## Recommended next sequence
 
-The remaining work is gated by evidence or production access, not by another code
-change. Suggested order:
+The remaining work is a mix of operator gates, production evidence and manual QA:
 
-1. **P0 — make reader accounts durable before promoting signup.** The production
-   `/api/health` snapshot currently reports an in-memory session secret and a
-   file-backed account store. Configure a stable `AUTH_SECRET` and shared Upstash
-   storage, then verify signup, sign-in, preferences and bookmarks across a redeploy
-   and separate instances. Until then, treat account data as best-effort.
-2. **P0 — turn on and observe scheduled sync.** Production currently reports
-   `CRON_SECRET` as absent. Add matching deployment and GitHub secrets, add the
-   optional Discord webhook, manually dispatch the workflow, then review seven days
-   of summaries and retained reports before calling it healthy.
-3. **P1 — establish a field-performance baseline.** The public health snapshot
-   showed one PandaScore read at about 4.3 seconds; this is a single observation,
-   not a user-facing p75. Aggregate Web Vitals by route and coarse device class for
-   at least 28 days before changing the homepage or setting budgets.
-4. **P1 — finish responsive and accessibility QA.** Sample the documented 320, 375,
-   768, 1024 and 1440 CSS-pixel widths, 200% text, both themes, reduced motion and
-   keyboard paths; run VoiceOver on representative routes. The browser visual audit
-   could not be completed in this pass, so these remain unverified.
-5. **P1 — verify indexing and unfurls.** Provide `GOOGLE_SITE_VERIFICATION`, submit
-   the sitemap in Search Console, review coverage/canonicals, and test live Open
-   Graph cards with the platforms' debuggers.
-6. **P1 — narrow public diagnostics.** `/api/health` currently exposes credential
-   presence, auth-provider setup, account-store type/count and cache keys. Keep the
-   public status summary useful, but move deployment-specific setup details behind
-   operator access.
-7. **P2 — connect authoritative competition data.** Obtain documented, licensed
-   sources for circuit points, invite states and roster transfers; record attribution,
-   update cadence and fallback behavior before enabling those desks.
-8. **P2 — lock lint dependencies.** From an npm-capable checkout, add pinned
-   `eslint` and `eslint-config-next` dev dependencies and let npm regenerate
-   `package-lock.json`; replace temporary `npm exec` tooling only after CI passes.
-9. **P2 — broaden deterministic coverage.** Add fixture-driven checks for health/sync
-   response contracts and auth failure/recovery paths without hitting live providers.
-10. **P3 — choose an editorial CMS only when editor workflow needs it.** Keep the
-    current verified seed content until ownership, roles, preview and migration
-    requirements are clear; then choose one option from `docs/content-pipeline.md`.
+1. **P0 — set a stable session secret.** Configure `AUTH_SECRET` in production
+   before promoting signup; do not rely on the instance-generated fallback.
+2. **P0 — use shared profile storage.** Configure Upstash and confirm account
+   profiles survive redeploys rather than depending on the container filesystem.
+3. **P0 — verify account durability.** Exercise signup, sign-in, preferences and
+   bookmarks across a redeploy and separate instances before calling accounts durable.
+4. **P0 — configure scheduled sync.** Add matching `CRON_SECRET` values to the
+   deployment and GitHub Actions; add `DISCORD_SYNC_WEBHOOK` if alerts are wanted.
+5. **P0 — observe scheduled sync.** Dispatch the workflow, then review seven days
+   of summaries and retained reports before calling production sync healthy.
+6. **P1 — establish a field-performance baseline.** Aggregate Web Vitals by route
+   and coarse device class for at least 28 days; one 4.3-second PandaScore read is
+   not a user-facing p75 or a reason to change the homepage.
+7. **P1 — sample responsive layouts.** Capture the documented 320, 375, 768, 1024
+   and 1440 CSS-pixel widths and record any overflow or clipped content.
+8. **P1 — verify visual accessibility states.** Check 200% text, both themes,
+   reduced motion and keyboard paths against the rendered pages.
+9. **P1 — run assistive-technology QA.** Use VoiceOver on representative routes;
+   automated token and DOM checks are not a screen-reader audit.
+10. **P1 — verify Search Console ownership.** Provide `GOOGLE_SITE_VERIFICATION`
+    and submit the sitemap from the owner's Search Console account.
+11. **P1 — review indexing.** Check Search Console coverage, canonicals and excluded
+    routes after verification; do not infer indexing from source metadata alone.
+12. **P1 — test live social unfurls.** Use platform debuggers to verify real Open
+    Graph cards; generated metadata is not proof of a live platform fetch.
+13. **Shipped — narrow public diagnostics.** `/api/health` keeps deployment setup
+    and per-entry cache keys behind revalidation authorization; the anonymous body
+    retains the board summary, counts and aggregate cache state.
+14. **P2 — source circuit points and invite states.** Obtain documented, licensed
+    data for the exact competition values, with attribution and update cadence.
+15. **P2 — enable roster transfers only from a verified feed.** Record provenance
+    and fallback behavior before configuring `TRANSFERS_FEED_URL`.
+16. **P2 — lock lint dependencies.** From an npm-capable checkout, add pinned
+    `eslint` and `eslint-config-next` dev dependencies and regenerate the lockfile;
+    replace temporary `npm exec` tooling only after CI passes.
+17. **P2 — extend deterministic auth and sync coverage.** Keep health/sync response
+    contracts and auth failure/recovery cases fixture-driven and offline.
+18. **P3 — select a CMS only when the editor workflow requires one.** Keep verified
+    seed content until ownership, roles, preview and migration requirements are clear.
 
-Items 1–7 require operator access, production evidence or an authorized source; item 8
-requires an npm-capable checkout. The remaining checks and decisions are intentionally
-not marked complete without that evidence or input.
+Items 1–5, 10–12, 14–15 and 18 need operator access, production evidence or an
+authorized source. Item 16 needs an npm-capable checkout; the remaining QA and coverage
+items need their stated browser, device or test environment. Do not mark them complete
+without that evidence.
 
 
 ## Still open
@@ -1078,3 +1082,16 @@ and transfers, and device/screen-reader QA.
 - **`circuits.ts` verified and retired.** Its `pointsSource` lines state where
   a figure would have to come from and never print an invented one; it is a
   frame, as its own comment says.
+
+
+
+## Shipped — public health diagnostics
+
+- **Per-entry cache diagnostics are no longer public.** `/api/health` now returns
+  the setup block and cache-entry keys only to a caller with the revalidation
+  secret, and marks that response `private, no-store`. Anonymous readers retain
+  provider state, counts and aggregate cache status. The route-contract tests cover
+  both the public omission and authorized operator response.
+- `docs/content-pipeline.md` records the two response shapes. CI for `61382fd`
+  confirmed the logo-chain regression; the local `ccd595c` fix addresses it, but
+  that commit has not reached GitHub, so no CI verdict exists for it or this pass.

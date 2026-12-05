@@ -12,11 +12,10 @@ import { wordpressEnabled } from "@/lib/wordpress/config";
  * `GET /api/health` — what the data layer is doing right now, and what is not
  * switched on yet.
  *
- * Names the providers that answered, says why the ones that did not failed, and
- * reports which credentials are present. The public response carries counts and
- * provider state only: the deployment `setup` block — credential presence, the
- * profile store's backend and how many profiles exist — is returned to a caller
- * holding the revalidation secret, and is never cached.
+ * Names the providers that answered and says why the ones that did not failed.
+ * The public response carries the board summary only: deployment setup and the
+ * per-entry cache snapshot are returned to a caller holding the revalidation
+ * secret, and are never cached.
  */
 export const dynamic = "force-dynamic";
 
@@ -76,12 +75,14 @@ export async function GET(request: NextRequest) {
       },
       detail: operator ? "operator" : "public",
       ...(setup ? { setup } : {}),
-      cache: cacheSnapshot().map((entry) => ({
-        ...entry,
-        // A cache key can carry a provider URL; the URL itself is not the
-        // public's business, and a fixed width keeps the shape readable.
-        key: entry.key.replace(/https?:\/\/\S+/g, "<url>").slice(0, 64),
-      })),
+      ...(operator
+        ? {
+            cache: cacheSnapshot().map((entry) => ({
+              ...entry,
+              key: entry.key.replace(/https?:\/\/\S+/g, "<url>").slice(0, 64),
+            })),
+          }
+        : {}),
       // Whether the instances share one cache through the configured Redis
       // store, so a count this instance reports is the count every instance has.
       cacheShared: cacheShared(),

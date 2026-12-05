@@ -588,7 +588,6 @@ test("the board routes answer their documented payload shape while degraded", as
         "providers",
         "counts",
         "detail",
-        "cache",
         "cacheShared",
         "warmerAt",
         "checkedAt",
@@ -597,8 +596,38 @@ test("the board routes answer their documented payload shape while degraded", as
     );
     assert.equal(healthPayload.detail, "public");
     assert.equal("setup" in healthPayload, false);
+    assert.equal("cache" in healthPayload, false);
     assert.equal(typeof healthPayload.cacheShared, "boolean");
   });
+});
+
+test("health reserves setup and cache diagnostics for authorised operators", async () => {
+  const previousSecret = process.env.REVALIDATE_SECRET;
+  const previousWebhookSecret = process.env.WORDPRESS_WEBHOOK_SECRET;
+  process.env.REVALIDATE_SECRET = "health-operator-secret";
+  delete process.env.WORDPRESS_WEBHOOK_SECRET;
+
+  try {
+    await withFailingProviders(async () => {
+      const response = await healthRoute.GET(
+        new NextRequest("http://localhost/api/health", {
+          headers: { "x-revalidate-secret": "health-operator-secret" },
+        }),
+      );
+      const payload = await response.json();
+
+      assert.equal(payload.detail, "operator");
+      assert.ok(payload.setup, "deployment setup is available to the operator");
+      assert.ok(Array.isArray(payload.cache), "cache entries are available to the operator");
+      assert.equal(response.headers.get("cache-control"), "private, no-store");
+    });
+  } finally {
+    if (previousSecret === undefined) delete process.env.REVALIDATE_SECRET;
+    else process.env.REVALIDATE_SECRET = previousSecret;
+
+    if (previousWebhookSecret === undefined) delete process.env.WORDPRESS_WEBHOOK_SECRET;
+    else process.env.WORDPRESS_WEBHOOK_SECRET = previousWebhookSecret;
+  }
 });
 
 test("the sync answers its report shape and refuses an anonymous caller", async () => {

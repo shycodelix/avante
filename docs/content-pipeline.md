@@ -230,8 +230,9 @@ the degraded shape is pinned without touching the network:
   eight; same entity-tag round trip.
 - `/api/search` — `items`, with its own tag; the palette revalidates instead of
   re-downloading.
-- `/api/health` — the public summary keys and `detail: "public"` with no
-  `setup` block to an anonymous caller, plus the boolean `cacheShared`.
+- `/api/health` — public board summary, `detail: "public"`, and the boolean
+  `cacheShared`; anonymous responses omit both deployment `setup` and per-entry
+  `cache` diagnostics. An authorised operator gets both with `private, no-store`.
 - `/api/esports/sync` — `401` without the bearer secret; with it, the report
   keys (`ok`, `issues`, `refreshedAt`, `matches`, `ticker`, `tournaments`,
   `tournamentStandings`, `teamProfiles`, `teamSources`, `providers`).
