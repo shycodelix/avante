@@ -1,5 +1,5 @@
 import { StatusBadge } from "@/components/status-badge";
-import { formatMonth, formatMonthShort } from "@/lib/format";
+import { eventDayParts, formatMonth } from "@/lib/format";
 import type { EventItem } from "@/lib/types";
 
 export function EventList({ events }: { events: EventItem[] }) {
@@ -38,12 +38,7 @@ export function EventList({ events }: { events: EventItem[] }) {
 
           <ul>
             {list.map((event) => {
-              const start = new Date(event.startDate);
-              const end = new Date(event.endDate);
-              const sameDay = event.startDate === event.endDate;
-              // A range that crosses a month under one month heading used to
-              // read "30–2": the reader cannot tell which 30 and which 2.
-              const crossing = event.startDate.slice(0, 7) !== event.endDate.slice(0, 7);
+              const day = eventDayParts(event.startDate, event.endDate);
 
               return (
                 <li
@@ -52,15 +47,10 @@ export function EventList({ events }: { events: EventItem[] }) {
                 >
                   <div className="flex items-baseline gap-2 md:block">
                     <span className="font-display text-2xl leading-none tracking-tight text-bone tnum">
-                      {start.getUTCDate()}
-                      {!sameDay && !crossing && `–${end.getUTCDate()}`}
+                      {day.figure}
                     </span>
                     <span className="text-[11px] text-bone/40 md:mt-1 md:block">
-                      {sameDay
-                        ? formatMonthShort(event.startDate)
-                        : crossing
-                          ? `${formatMonthShort(event.startDate)} – ${formatMonthShort(event.endDate)} ${end.getUTCDate()}`
-                          : formatMonthShort(event.startDate)}
+                      {day.caption}
                     </span>
                   </div>
 

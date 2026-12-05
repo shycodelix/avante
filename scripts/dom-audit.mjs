@@ -161,6 +161,17 @@ async function audit(url) {
   if (!/<meta[^>]+property=["']og:title["']/.test(html)) {
     problems.push("no og:title tag");
   }
+  // The address an unfurl claims: a page that inherits no `url` would otherwise
+  // be shared as another page. Every page sets its own through `openGraphBase`.
+  if (!/<meta[^>]+property=["']og:url["']/.test(html)) {
+    problems.push("no og:url tag");
+  }
+  if (!/<meta[^>]+property=["']og:description["']/.test(html)) {
+    problems.push("no og:description tag");
+  }
+  if (!/<meta[^>]+name=["']twitter:title["']/.test(html)) {
+    problems.push("no twitter:title tag");
+  }
 
   // Every structured-data block the page ships must parse.
   for (const block of html.match(

@@ -10,6 +10,7 @@ import { originFromHeaders } from "@/lib/auth/oauth";
 import { getSessionUser } from "@/lib/auth/session";
 import { teamById } from "@/data/catalogue";
 import { getArticles, getTitle } from "@/lib/content";
+import { openGraphBase } from "@/lib/site";
 import type { AuthProvider } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Your account",
   description: "Create an account with your email, or continue with Google or Apple.",
+  alternates: { canonical: "/account" },
+  openGraph: openGraphBase("/account"),
   robots: { index: false, follow: false },
 };
 

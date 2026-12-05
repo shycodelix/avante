@@ -3,12 +3,14 @@ import Link from "next/link";
 
 import { PageHeader } from "@/components/page-header";
 import { getAuthors } from "@/lib/authors";
+import { openGraphBase } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Authors — every byline on the desk",
   description:
     "Every reporter and writer whose byline appears on an Avante Esports story, with their coverage in one place.",
   alternates: { canonical: "/authors" },
+  openGraph: openGraphBase("/authors"),
 };
 
 export const revalidate = 300;

@@ -93,6 +93,36 @@ export function formatDateRange(startIso: string, endIso: string): string {
   return `${dayMonth.format(start)} – ${dayMonthYear.format(end)}`;
 }
 
+/**
+ * The calendar's date column for an event: the big figure and the line under it.
+ *
+ * Event dates are plain calendar days, so they are read as UTC days. A range that
+ * crosses a month names both months ("Nov – Dec 2") because the month heading
+ * above the row only names the start: "30–2" would not say which 30 or which 2.
+ */
+export function eventDayParts(
+  startDate: string,
+  endDate: string,
+): { figure: string; caption: string } {
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  const startDay = start.getUTCDate();
+
+  if (startDate === endDate) {
+    return { figure: String(startDay), caption: monthOnly.format(start) };
+  }
+  if (startDate.slice(0, 7) !== endDate.slice(0, 7)) {
+    return {
+      figure: String(startDay),
+      caption: `${monthOnly.format(start)} – ${monthOnly.format(end)} ${end.getUTCDate()}`,
+    };
+  }
+  return {
+    figure: `${startDay}–${end.getUTCDate()}`,
+    caption: monthOnly.format(start),
+  };
+}
+
 export function formatDuration(minutes: number): string {
   return `${minutes} min read`;
 }

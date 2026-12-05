@@ -7,6 +7,7 @@ import { titles } from "@/data/catalogue";
 import { VALORANT_TEAM } from "@/data/valorant";
 import { getLiveBoard, getTeams } from "@/lib/content";
 import { getTeamProfiles } from "@/lib/esports/web-extractors";
+import { openGraphBase } from "@/lib/site";
 import type { Team, TitleId } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
   description:
     "Every team this site can see: the curated catalogue, the ones connected providers return fixtures for, and the profiles read directly from public team pages.",
   alternates: { canonical: "/teams" },
+  openGraph: openGraphBase("/teams"),
 };
 
 /**

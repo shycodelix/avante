@@ -34,7 +34,11 @@ export function hasEtag(
   const sent = headers.get("if-none-match");
   if (!sent) return false;
 
-  return sent
-    .split(",")
-    .some((candidate) => candidate.trim().replace(/^W\//, "") === etag);
+  // A hand-written poller may send the tag without its quotes.
+  const bare = etag.replace(/^"|"$/g, "");
+
+  return sent.split(",").some((candidate) => {
+    const value = candidate.trim().replace(/^W\//, "");
+    return value === etag || value === bare;
+  });
 }

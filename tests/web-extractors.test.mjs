@@ -767,8 +767,6 @@ test("date ranges are measured in Manila, not UTC", () => {
 // The tag is what a poller costs nothing with: a weak tag or a list from a
 // proxy must compare the same as the strong tag the route produced.
 
-const { boardEtag, hasEtag } = require("../src/lib/etag.ts");
-
 test("entity tags match a weak tag and a list, and refuse a different one", () => {
   const tag = boardEtag(
     "matches",
@@ -869,4 +867,180 @@ test("the sitemap lists each page once and withholds what is off", async () => {
     paths.length,
     "no page is submitted twice",
   );
+});
+
+
+
+// ── Boundaries that read their environment at module load ──────────────────
+//
+// The store directory, the CMS address and the live switch are read once, when
+// the module first loads. A test proves one by dropping the module from the
+// require cache, setting the variable, and loading a fresh copy.
+
+function loadFresh(environment, modules) {
+  const previous = {};
+  for (const [name, value] of Object.entries(environment)) {
+    previous[name] = process.env[name];
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+  for (const module of modules) delete require.cache[require.resolve(path.join(root, module))];
+
+  const restore = () => {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+    for (const module of modules) delete require.cache[require.resolve(path.join(root, module))];
+  };
+  return { restore, load: (module) => require(path.join(root, module)) };
+}
+
+test("the calendar's date column names both months of a range that crosses one", () => {
+  const { eventDayParts } = require("../src/lib/format.ts");
+
+  assert.deepEqual(eventDayParts("2026-11-30", "2026-12-02"), {
+    figure: "30",
+    caption: "Nov – Dec 2",
+  });
+  assert.deepEqual(eventDayParts("2026-11-20", "2026-11-23"), {
+    figure: "20–23",
+    caption: "Nov",
+  });
+  assert.deepEqual(eventDayParts("2026-11-22", "2026-11-22"), {
+    figure: "22",
+    caption: "Nov",
+  });
+});
+
+test("a hand-written poller may send the tag without its quotes", () => {
+  const tag = boardEtag("ticker", "2026-12-04T00:00:00.000Z");
+  const bare = tag.slice(1, -1);
+
+  assert.equal(hasEtag(new Headers({ "if-none-match": bare }), tag), true);
+  assert.equal(hasEtag(new Headers({ "if-none-match": "other" }), tag), false);
+});
+
+test("a session cookie is refused when its body, signature or shape is wrong", () => {
+  const previousSecret = process.env.AUTH_SECRET;
+  process.env.AUTH_SECRET = "test-secret-with-more-than-thirty-two-characters";
+
+  try {
+    const { createSessionToken, verifySessionToken } = require("../src/lib/auth/session.ts");
+    const token = createSessionToken("email:abc");
+    assert.equal(verifySessionToken(token)?.sub, "email:abc", "an untouched token verifies");
+
+    const [body, mac] = token.split(".");
+    const forged = Buffer.from(
+      JSON.stringify({ sub: "email:someone-else", iat: 0, exp: 4_102_444_800 }),
+    ).toString("base64url");
+
+    assert.equal(verifySessionToken(`${forged}.${mac}`), undefined, "a body with another user's id");
+    assert.equal(verifySessionToken(`${body}.${mac.slice(0, -2)}`), undefined, "a truncated signature");
+    assert.equal(verifySessionToken(`${body}.`), undefined, "no signature");
+    assert.equal(verifySessionToken("garbage"), undefined, "a token with no dot");
+    assert.equal(verifySessionToken(""), undefined, "an empty token");
+  } finally {
+    if (previousSecret === undefined) delete process.env.AUTH_SECRET;
+    else process.env.AUTH_SECRET = previousSecret;
+  }
+});
+
+test("the profile store reports non-persistence instead of failing when it cannot write", async () => {
+  // A directory path that runs through a regular file cannot be created, which
+  // fails the same way a read-only filesystem does — and also as root.
+  const os = require("node:os");
+  const fs = require("node:fs");
+  const blocker = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "avante-store-")), "file");
+  fs.writeFileSync(blocker, "not a directory");
+
+  delete globalThis.__avanteUserStore;
+  const fresh = loadFresh(
+    {
+      AUTH_STORE_PATH: path.join(blocker, "store"),
+      UPSTASH_REDIS_REST_URL: undefined,
+      UPSTASH_REDIS_REST_TOKEN: undefined,
+      KV_REST_API_URL: undefined,
+      KV_REST_API_TOKEN: undefined,
+    },
+    ["src/lib/auth/store.ts", "src/lib/kv.ts"],
+  );
+
+  try {
+    const store = fresh.load("src/lib/auth/store.ts");
+    const user = await store.createEmailUser({
+      email: "reader@example.com",
+      name: "Reader",
+      passwordHash: "hash",
+    });
+    assert.equal(user.email, "reader@example.com", "sign-up still succeeds");
+
+    const health = await store.accountStoreHealth();
+    assert.equal(health.persistent, false, "the failed write is reported");
+    assert.equal(health.backend, "file");
+    assert.equal(health.users, 1, "the profile is kept in memory");
+    assert.equal((await store.getUser(user.id))?.id, user.id, "and can still be read back");
+  } finally {
+    fresh.restore();
+    delete globalThis.__avanteUserStore;
+  }
+});
+
+test("the CMS client degrades to an empty desk on a non-JSON body and on a timeout", async () => {
+  const fresh = loadFresh(
+    { WORDPRESS_API_URL: "https://cms.example.test" },
+    ["src/lib/wordpress/config.ts", "src/lib/wordpress/client.ts"],
+  );
+  const previousFetch = globalThis.fetch;
+
+  try {
+    const client = fresh.load("src/lib/wordpress/client.ts");
+    assert.equal(client.wordpressConfigured(), true);
+
+    globalThis.fetch = async () =>
+      new Response("<html>maintenance</html>", {
+        status: 200,
+        headers: { "content-type": "text/html" },
+      });
+    assert.deepEqual(await client.fetchWordPressArticles(), [], "a non-JSON body");
+    assert.equal(await client.fetchWordPressArticle("anything"), undefined);
+
+    globalThis.fetch = async () => {
+      throw new DOMException("The operation timed out", "TimeoutError");
+    };
+    assert.deepEqual(await client.fetchWordPressArticles(), [], "a timeout");
+    assert.deepEqual(await client.fetchWordPressSlugs(), []);
+
+    globalThis.fetch = async () => new Response("{}", { status: 200 });
+    assert.deepEqual(await client.fetchWordPressArticles(), [], "an object where a list belongs");
+  } finally {
+    globalThis.fetch = previousFetch;
+    fresh.restore();
+  }
+});
+
+test("ESPORTS_LIVE=0 stops the extractors from calling any provider", async () => {
+  const fresh = loadFresh(
+    { ESPORTS_LIVE: "0" },
+    ["src/lib/esports/config.ts", "src/lib/esports/web-extractors/index.ts"],
+  );
+  const previousFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    return new Response("unexpected", { status: 200 });
+  };
+
+  try {
+    const config = fresh.load("src/lib/esports/config.ts");
+    assert.equal(config.esportsConfig.live, false);
+
+    const extractors = fresh.load("src/lib/esports/web-extractors/index.ts");
+    assert.deepEqual((await extractors.getTeamProfiles()).profiles, []);
+    assert.deepEqual((await extractors.refreshTeamProfiles()).profiles, []);
+    assert.equal(calls, 0, "no outbound request while the switch is off");
+  } finally {
+    globalThis.fetch = previousFetch;
+    fresh.restore();
+  }
 });

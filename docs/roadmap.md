@@ -914,3 +914,40 @@ and transfers, and device/screen-reader QA.
   layout's entry carries no `url` and `/status`, `/teams`, `/gaming-tech`
   and `/account` inherit it — each needs its own canonical first, or the
   unfurl would claim the homepage address for a different page.
+
+
+
+
+## Shipped — the canonical-address and boundary-test pass
+
+- **`og:url` is now audited, because every page carries its own.** The root
+  layout's `openGraph` gained `url: "/"`, and `/status`, `/teams`, `/account`
+  and `/authors` — the pages that set a canonical but no card — each build
+  their entry from `openGraphBase`, so a shared link names that page's address
+  rather than the homepage's. `scripts/dom-audit.mjs` also requires
+  `og:description` and `twitter:title`.
+- **The calendar's date column is a function.** `eventDayParts` in `format.ts`
+  returns the figure and caption for one event; `event-list.tsx` renders it and
+  `npm test` pins the month-crossing shape so "30–2" cannot return.
+- **A bare tag matches.** `hasEtag` also accepts a tag a hand-written poller
+  sends without its quotes.
+- **The `/leagues` skeleton already matched.** A standings table has at most
+  four columns (rank, team, W–L, game W–L–T) and the skeleton paints four; the
+  "five columns" item was wrong and is retired. `/status` states the board
+  cache's freshness windows beside the cache row, and already printed when it
+  read ("Checked" in its header band), so that item was retired too.
+- **Boundaries that read the environment at load are tested in `npm test`:** a
+  forged, truncated or empty session cookie is refused; a profile store that
+  cannot write keeps serving from memory and reports `persistent: false`; the
+  CMS client returns an empty desk for a non-JSON body, a timeout and an
+  object where a list belongs; `ESPORTS_LIVE=0` makes the extractors answer
+  empty without a single outbound request.
+- **`lock-lint.yml` proves the toolchain against a build.** After pinning it
+  runs `npm ci`, `npm run build` and `npm run audit:dom` before committing.
+- **README** has a "what ships where" table in section 8.
+- **Not done, with the reason:** `docs/js-budgets.json` is unchanged — lowering
+  a ceiling needs a measured build and this pass could not read one; the
+  scheduled CI step prints the figures with `--report` semantics on failure.
+- **Not code-addressable here, still open:** operator secrets, licensed
+  sources, pubmat re-encoding, real manifest screenshots, Search Console, the
+  lint-lock dispatch, production evidence windows and device/screen-reader QA.

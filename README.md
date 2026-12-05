@@ -576,6 +576,19 @@ budget.
 | `node scripts/js-budgets.mjs` | gzipped client JS against `docs/js-budgets.json`; `--report` prints without failing |
 | `node scripts/dom-audit.mjs` | one `h1` and one `<main>` per page, labelled `<nav>`s, a stated `lang`, parseable JSON-LD, and a 1200×630 PNG from every generated card; needs `npm run build` first, and CI runs it after verify |
 
+### What ships where
+
+| Surface | Where it lives | Gate |
+| --- | --- | --- |
+| Command palette, with team crests and story pubmats | `components/command-palette*.tsx`, fed by `/api/search` | Crest URLs are validated before they reach `src`; labels and hints are capped |
+| Share cards (1200×630) | each route's `opengraph-image.tsx`; story and team cards size text to fit | `audit:dom` requests every card and checks size and type |
+| Unfurl tags | `openGraphBase` / `twitterBase` in `lib/site.ts` | `audit:dom` requires `og:title`, `og:url`, `og:description`, the image and its alt, and the Twitter pair |
+| Transfers desk | `/transfers`, tab in the header | Withheld until `TRANSFERS_FEED_URL` names a verified source |
+| Competition data | `lib/esports/**` | `ESPORTS_LIVE=0` switches every outbound call off |
+| Scheduled refresh | `.github/workflows/sync.yml` | Dispatch or six-hourly; needs `CRON_SECRET` |
+| Path and tag refresh | `.github/workflows/revalidate.yml` | Dispatch only; needs `REVALIDATE_SECRET` |
+| Lint lock | `.github/workflows/lock-lint.yml` | Dispatch only; builds and audits before it commits |
+
 Two workflows are not per-push:
 
 * **`.github/workflows/sync.yml`** — every six hours, or by dispatch. Needs the

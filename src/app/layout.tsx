@@ -77,6 +77,9 @@ export function generateMetadata(): Metadata {
     type: "website",
     siteName: "Avante Esports",
     locale: "en_PH",
+    // A page that sets its own `openGraph` replaces this object; one that does
+    // not still unfurls under the site address rather than none.
+    url: "/",
     title: "Avante Esports — Built to move forward",
     description:
       "Cebu-born esports media house: a newsroom, a creative studio, a talent agency and an event platform, all under one mark.",

@@ -18,6 +18,7 @@ import { getProviderHealth } from "@/lib/content";
 import { esportsConfig } from "@/lib/esports/config";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/format";
+import { openGraphBase } from "@/lib/site";
 import type { ProviderHealth } from "@/lib/esports/types";
 import { wordpressEnabled } from "@/lib/wordpress/config";
 
@@ -27,8 +28,15 @@ export const metadata: Metadata = {
   title: "Feed status",
   description:
     "Which esports feeds, accounts and content sources this deployment can reach.",
+  alternates: { canonical: "/status" },
+  openGraph: openGraphBase("/status"),
   robots: { index: false, follow: false },
 };
+
+/** The freshness windows the board cache is configured with, in minutes. */
+const CACHE_WINDOWS = Object.entries(esportsConfig.ttl)
+  .map(([name, ms]) => `${name} ${Math.round(ms / 60_000)} min`)
+  .join(" · ");
 
 function State({ ok, label }: { ok: boolean; label?: string }) {
   return (
@@ -197,6 +205,7 @@ export default async function StatusPage() {
             <Row
               name="Board cache"
               env="UPSTASH_REDIS_REST_URL / _TOKEN"
+              meta={`Fresh for: ${CACHE_WINDOWS}`}
               state={
                 <State
                   ok={cacheShared()}

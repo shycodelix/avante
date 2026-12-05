@@ -48,6 +48,14 @@ jobs:
       - name: Verify the shortened script still passes
         run: npm run lint
 
+      # The toolchain is only proven once the app it lints still builds and its
+      # audit still passes, so the lock is never committed over a broken tree.
+      - name: Build and audit the DOM
+        run: |
+          npm ci
+          npm run build
+          npm run audit:dom
+
       - name: Commit package.json and the lockfile together
         run: |
           if git diff --quiet -- package.json package-lock.json; then
