@@ -1010,3 +1010,19 @@ and transfers, and device/screen-reader QA.
   report. The global slot is saved and restored around the test, and the
   kv stubs are restored in `finally`.
 - README's `npm test` row lists the new suites.
+
+
+## Shipped — the mapper sweep
+
+- **The provider mappers are tested against untrusted payloads.** One payload
+  per mapper (PandaScore matches and tournaments, OpenDota, VLR, Liquipedia)
+  carries fields the mapper never read — nested objects, mixed lists, nulls —
+  and maps cleanly; a payload that fits nothing is dropped as `null`, never
+  thrown, so one malformed row can never blank a board.
+- **Two audit questions closed in source.** The bracket's heading ids carry the
+  tournament id and the round index, so two brackets on one page can never
+  share one (the comment now says so); and the match card's live note pairs its
+  colour with visible text. The mapper test joins the README's `npm test` row,
+  and `content-pipeline.md` documents the editorial conventions the checks
+  hold: the calendar's `sr-only` date, `twitterBase`'s card-only shape, the
+  card text sizing, and the fallback order.

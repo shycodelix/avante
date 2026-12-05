@@ -258,3 +258,18 @@ order inside a card is the same everywhere:
 
 Long text is sized to fit (title 49 / 42 / 35 px by length, a team name 96 / 72
 / 56 px) rather than clipped by the card's fixed column.
+
+
+## Editorial conventions the tests and audits hold
+
+- **The calendar's date column** renders a big figure and a short caption that
+  are decorative (`aria-hidden`) beside an `sr-only` line carrying the full
+  range — "30" and "Nov – Dec 2" are not read separately.
+- **`twitterBase`** emits only the card type and its image. `twitter:title` and
+  `twitter:description` are deliberately absent: X falls back to the Open
+  Graph fields, and the DOM audit checks those instead.
+- **Share-card text is sized to fit.** `teamImage` and the editorial image
+  builder pick their type size by string length and clip the overflow, so a
+  long headline or org name cannot run off a 1200×630 card.
+- **The card fallback order** is the story's own pubmat, then a monogram, then
+  the brand mark.

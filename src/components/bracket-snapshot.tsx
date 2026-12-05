@@ -140,6 +140,8 @@ export function BracketSnapshot({ tournament }: { tournament: Tournament }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {tournament.rounds.map((round, index) => {
+        // The tournament id is in the heading id, so two brackets on one page
+        // can never share one.
         const headingId = `bracket-${tournament.id}-${index}`;
         return (
           <section key={`${tournament.id}-${round.name}`} aria-labelledby={headingId}>

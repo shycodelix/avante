@@ -1163,3 +1163,77 @@ test("the shared profile store reports itself non-persistent when the Redis writ
     restore();
   }
 });
+
+
+// ── The provider mappers against untrusted payloads ─────────────────────────
+
+const {
+  mapLiquipediaTournament,
+  mapOpenDotaMatch,
+  mapPandaScoreMatch,
+  mapPandaScoreTournament,
+  mapVlrMatch,
+} = require("../src/lib/esports/normalize.ts");
+
+test("a provider payload with unexpected extra fields maps instead of crashing", () => {
+  // Fields a provider may add that the mappers never read: nested objects,
+  // mixed lists, nulls. Every mapper ignores what it does not know.
+  const junk = {
+    unexpected_object: { nested: true },
+    unexpected_list: [1, "two", null],
+    nonsense: null,
+  };
+
+  const panda = mapPandaScoreMatch(
+    {
+      id: 42,
+      opponents: [
+        { opponent: { id: 1, name: "Home", acronym: "HOM" } },
+        { opponent: { id: 2, name: "Away", acronym: "AWY" } },
+      ],
+      begin_at: "2026-11-22T10:00:00Z",
+      status: "running",
+      ...junk,
+    },
+    "cs2",
+  );
+  assert.ok(panda && panda.id === "ps-42", "the PandaScore row maps");
+
+  const dota = mapOpenDotaMatch({
+    match_id: 7,
+    radiant_name: "Radiant",
+    dire_name: "Dire",
+    start_time: 1_763_900_000,
+    duration: 2_400,
+    radiant_win: true,
+    series_type: 1,
+    ...junk,
+  });
+  assert.ok(dota && dota.id === "od-7" && dota.home.score === 1, "the OpenDota row maps");
+
+  const vlr = mapVlrMatch(
+    { id: "9", team1: "Home", team2: "Away", unix_timestamp: 1_763_900_000, score1: 2, score2: 1, ...junk },
+    "upcoming",
+  );
+  assert.ok(vlr && vlr.id === "vlr-9", "the VLR row maps");
+
+  const psTournament = mapPandaScoreTournament(
+    { id: 3, name: "Cup", begin_at: "2026-11-22T10:00:00Z", end_at: "2026-11-24T10:00:00Z", ...junk },
+    "cs2",
+  );
+  assert.ok(psTournament && psTournament.id === "ps-3", "the PandaScore circuit maps");
+
+  const lp = mapLiquipediaTournament(
+    { name: "Cup", pagename: "Cup/2026", startdate: "2026-11-22", enddate: "2026-11-24", ...junk },
+    "cs2",
+  );
+  assert.ok(lp && lp.id.startsWith("lp-"), "the Liquipedia circuit maps");
+
+  // And a record that fits nothing is dropped, never thrown: one malformed row
+  // can never blank a board.
+  assert.equal(mapPandaScoreMatch({ ...junk }), null);
+  assert.equal(mapOpenDotaMatch({ ...junk }), null);
+  assert.equal(mapVlrMatch({ ...junk }, "upcoming"), null);
+  assert.equal(mapPandaScoreTournament({ ...junk }), null);
+  assert.equal(mapLiquipediaTournament({ ...junk }, "cs2"), null);
+});
