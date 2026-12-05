@@ -976,3 +976,22 @@ and transfers, and device/screen-reader QA.
   articles in-process, so the entry's presence follows the same rule the hub
   grid applies.
 - README's `npm test` and `audit:dom` rows describe the new contracts.
+
+
+## Shipped — the limiter and sign-out pass
+
+- **The failed-attempt limiter is tested.** `npm test` now walks its buckets:
+  an empty bucket is not limited, the sixth failure on one address trips the
+  email ceiling while the IP bucket still has room, a successful sign-in clears
+  it, and the twenty-fourth failure from one address trips the IP limit for
+  every address behind it.
+- **Sign-out is tested too**: it answers `no-store` and its `Set-Cookie`
+  expires the session cookie rather than merely omitting it.
+- **The calendar's date column is readable.** The big figure and its caption
+  are decoration beside an `sr-only` line carrying the full range, so "30" and
+  "Nov – Dec 2" no longer have to be assembled by ear.
+- **Two items retired:** `/status`'s cache row already prints its freshness
+  windows (`CACHE_WINDOWS`), and the palette's crest is a plain 20px `<img>`
+  with no srcset, so a `sizes` attribute has nothing to select.
+- The backlog run for `a14bbb2` was superseded by this push — the new run
+  covers the same suites plus these.

@@ -1,5 +1,5 @@
 import { StatusBadge } from "@/components/status-badge";
-import { eventDayParts, formatMonth } from "@/lib/format";
+import { eventDayParts, formatDateRange, formatMonth } from "@/lib/format";
 import type { EventItem } from "@/lib/types";
 
 export function EventList({ events }: { events: EventItem[] }) {
@@ -46,10 +46,16 @@ export function EventList({ events }: { events: EventItem[] }) {
                   className="grid gap-3 border-b border-bone/10 py-6 first:pt-0 md:grid-cols-[92px_1fr_auto] md:items-start md:gap-6"
                 >
                   <div className="flex items-baseline gap-2 md:block">
-                    <span className="font-display text-2xl leading-none tracking-tight text-bone tnum">
+                    {/* The full range is the readable form; the big figure and
+                        its caption are decoration beside it, because "30" and
+                        "Nov – Dec 2" read separately say less than the range. */}
+                    <span className="sr-only">
+                      {formatDateRange(event.startDate, event.endDate)}
+                    </span>
+                    <span aria-hidden className="font-display text-2xl leading-none tracking-tight text-bone tnum">
                       {day.figure}
                     </span>
-                    <span className="text-[11px] text-bone/40 md:mt-1 md:block">
+                    <span aria-hidden className="text-[11px] text-bone/40 md:mt-1 md:block">
                       {day.caption}
                     </span>
                   </div>

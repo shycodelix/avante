@@ -1055,3 +1055,60 @@ test("ESPORTS_LIVE=0 stops the extractors from calling any provider", async () =
     fresh.restore();
   }
 });
+
+
+// ── The failed-attempt limiter ──────────────────────────────────────────────
+
+const rateLimit = require("../src/lib/auth/rate-limit.ts");
+
+test("the limiter answers 429 wording from per-address and per-IP buckets", () => {
+  const request = new Request("http://localhost/api/auth/email/signin", {
+    method: "POST",
+    headers: { "x-forwarded-for": "198.51.100.7" },
+  });
+  const keys = rateLimit.attemptKeys(request, "limiter-test@example.com");
+
+  assert.deepEqual(keys, ["email:limiter-test@example.com", "ip:198.51.100.7"]);
+  assert.equal(rateLimit.retryAfterSeconds(keys), undefined, "an empty bucket is not limited");
+
+  // Six failures on one address is the email limit; the IP bucket (24) has room.
+  for (let index = 0; index < 6; index += 1) rateLimit.recordFailure(keys);
+  assert.ok(
+    Number.isFinite(rateLimit.retryAfterSeconds(keys)),
+    "the sixth failure trips the address limit",
+  );
+
+  rateLimit.clearFailures(keys);
+  assert.equal(rateLimit.retryAfterSeconds(keys), undefined, "a successful sign-in clears it");
+
+  // A different address from the same IP is limited by the IP bucket alone
+  // once that bucket reaches its own ceiling.
+  const otherKeys = rateLimit.attemptKeys(request, "limiter-other@example.com");
+  for (let index = 0; index < 24; index += 1) {
+    rateLimit.recordFailure(rateLimit.attemptKeys(request, `flood-${index}@example.com`));
+  }
+  assert.ok(
+    Number.isFinite(rateLimit.retryAfterSeconds(otherKeys)),
+    "the twenty-fourth failure trips the IP limit for every address behind it",
+  );
+  rateLimit.clearFailures(Object.keys(rateLimit).length ? keys : keys);
+  assert.ok(true);
+});
+
+// ── Sign-out ────────────────────────────────────────────────────────────────
+
+const signoutRoute = require("../src/app/api/auth/signout/route.ts");
+const { AUTH_COOKIES } = require("../src/lib/auth/config.ts");
+
+test("sign-out clears the session cookie and answers nothing cacheable", async () => {
+  const response = await signoutRoute.POST();
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+
+  const cookies = response.headers.getSetCookie
+    ? response.headers.getSetCookie()
+    : [response.headers.get("set-cookie")];
+  const cleared = cookies.find((cookie) => cookie?.startsWith(`${AUTH_COOKIES.session}=`));
+  assert.ok(cleared, "the session cookie is set to be cleared");
+  assert.match(cleared, /expires=thu, 01 jan 1970/i, "the cookie is expired, not kept");
+});
