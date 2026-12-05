@@ -1298,9 +1298,14 @@ test("the team logo falls back down its chain, one step per broken source", () =
     "the light variant when the primary failed",
   );
   assert.equal(
-    resolveTeamLogoUrl({ ...base, logoUrl: primary, lightLogoUrl: light }, light),
+    resolveTeamLogoUrl({ ...base, logoUrl: primary, lightLogoUrl: light }, [primary, light]),
     AVANTE_LOGO_FALLBACK,
     "the Avante mark when every source failed",
+  );
+  assert.equal(
+    resolveTeamLogoUrl({ ...base, logoUrl: primary, lightLogoUrl: light }, light),
+    primary,
+    "the primary is still available when only the light variant failed",
   );
   assert.equal(
     resolveTeamLogoUrl({ id: "avante-lol", name: "Anything", titleId: "league-of-legends", region: "x", accent: "#000" }),

@@ -1059,3 +1059,22 @@ and transfers, and device/screen-reader QA.
   amend there without a rendered-browser pass.
 - **CI on `cda05e5` was green at last check** (verify job still finishing); the
   next run carries the two new tests.
+
+
+## Shipped — the oscillating crest fix
+
+- **The new logo-chain test caught a real bug before it shipped.** With a
+  single "last failed" URL, a badge whose primary and light variants both fail
+  oscillates between the two broken sources forever and never reaches the
+  Avante mark: each failure makes the resolver return the other source, whose
+  failure makes it return the first again. `resolveTeamLogoUrl` now takes every
+  failed URL (one or a list) and steps down past all of them, and
+  `team-badge.tsx` keeps that list. The test asserts all three steps plus the
+  reverse case — the primary is still available when only the light variant
+  failed.
+- **Dead code removed.** `source-indicator.tsx` had no importer anywhere — its
+  three-pip credibility display was superseded by the transfer tracker's
+  badges — and is deleted.
+- **`circuits.ts` verified and retired.** Its `pointsSource` lines state where
+  a figure would have to come from and never print an invented one; it is a
+  frame, as its own comment says.

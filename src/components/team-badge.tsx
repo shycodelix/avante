@@ -43,11 +43,14 @@ export function TeamBadge({
   size?: keyof typeof SIZES;
   className?: string;
 }) {
-  const [failedSource, setFailedSource] = useState<string>();
+  // Every source that failed, so the chain steps down past all of them: a
+  // single "last failed" URL made the badge oscillate between the two broken
+  // sources and never reach the Avante mark.
+  const [failedSources, setFailedSources] = useState<string[]>([]);
   const [lightened, setLightened] = useState(
     () => lightenedBySrc.get(resolveTeamLogoUrl(team)) ?? false,
   );
-  const src = resolveTeamLogoUrl(team, failedSource);
+  const src = resolveTeamLogoUrl(team, failedSources);
   const isFallback = src === AVANTE_LOGO_FALLBACK;
 
   /**
@@ -113,7 +116,9 @@ export function TeamBadge({
         sizes={RENDERED_SIZES[size]}
         unoptimized={src.startsWith("https://")}
         onLoad={(event) => adaptDarkCrest(event.currentTarget)}
-        onError={() => setFailedSource(src)}
+        onError={() =>
+          setFailedSources((sources) => (sources.includes(src) ? sources : [...sources, src]))
+        }
         style={
           lightened
             ? { filter: "invert(1) hue-rotate(180deg) brightness(1.12)" }

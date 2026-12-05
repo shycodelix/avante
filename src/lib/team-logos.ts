@@ -37,20 +37,21 @@ function teamKey(team: Pick<Team, "id" | "name">): string {
 
 /**
  * Source logo first, then the source's light-ground variant, then a curated
- * local mark, then the monochrome Avante mark. `failedSource` is the URL that
- * just failed to load, so a broken image steps down the chain instead of
- * rendering an empty box. The light variant is a fallback and never a
- * preference: on this dark surface the primary mark is the one drawn for it.
+ * local mark, then the monochrome Avante mark. `failed` names every URL that
+ * has already failed to load — one, or the whole list — so the chain steps
+ * down past all of them instead of oscillating between two broken sources and
+ * never reaching the mark.
  */
 export function resolveTeamLogoUrl(
   team: Pick<Team, "id" | "name" | "logoUrl" | "lightLogoUrl">,
-  failedSource?: string,
+  failed?: string | string[],
 ): string {
-  if (team.logoUrl && team.logoUrl !== failedSource) return team.logoUrl;
-  if (team.lightLogoUrl && team.lightLogoUrl !== failedSource) return team.lightLogoUrl;
+  const failures = Array.isArray(failed) ? failed : failed ? [failed] : [];
+  if (team.logoUrl && !failures.includes(team.logoUrl)) return team.logoUrl;
+  if (team.lightLogoUrl && !failures.includes(team.lightLogoUrl)) return team.lightLogoUrl;
 
   const local = LOCAL_TEAM_LOGOS[teamKey(team)];
-  if (local && local !== failedSource) return local;
+  if (local && !failures.includes(local)) return local;
 
   return AVANTE_LOGO_FALLBACK;
 }
