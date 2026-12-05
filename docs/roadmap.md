@@ -1041,3 +1041,21 @@ and transfers, and device/screen-reader QA.
   `fetch.ts` already paces per host at 1.5 seconds, times out at six, and
   honours a 429's `Retry-After` instead of retrying into the wall — documented
   in `content-pipeline.md` beside the ticker's reference-instant rule.
+
+
+## Shipped — the targets and logo-chain pass
+
+- **Operator targets are upgraded to https.** `parseTarget` accepted an
+  explicitly typed `http://` URL and passed it through; these hosts are all
+  served over https, so an http entry is upgraded instead, and a test walks the
+  gate: duplicates of a seed dropped, unknown hosts refused, bare wiki
+  addresses refused, blanks ignored, and every surviving target https.
+- **The logo fallback chain is tested.** Primary mark first, then the source's
+  light variant, then the Avante mark — one step per broken source, with
+  `failedSource` naming the URL that just failed, and an Avante side resolving
+  to the mark with no source at all.
+- **DESIGN.md's known limits were read and remain true**: the contrast guard
+  and the DOM audit now measure more than its limits page claims, so nothing to
+  amend there without a rendered-browser pass.
+- **CI on `cda05e5` was green at last check** (verify job still finishing); the
+  next run carries the two new tests.

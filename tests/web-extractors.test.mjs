@@ -1237,3 +1237,74 @@ test("a provider payload with unexpected extra fields maps instead of crashing",
   assert.equal(mapPandaScoreTournament({ ...junk }), null);
   assert.equal(mapLiquipediaTournament({ ...junk }, "cs2"), null);
 });
+
+
+// ── The extractor targets and the logo chain ────────────────────────────────
+
+const { teamTargets } = require("../src/lib/esports/web-extractors/targets.ts");
+const { AVANTE_LOGO_FALLBACK, resolveTeamLogoUrl } = require("../src/lib/team-logos.ts");
+
+test("extractor targets are https, one per URL, and refuse pages that cannot be read", () => {
+  const previous = process.env.TEAM_EXTRACTOR_TARGETS;
+  process.env.TEAM_EXTRACTOR_TARGETS = [
+    "http://www.vlr.gg/team/100/bad-host-scheme", // upgraded, not passed through
+    "https://www.vlr.gg/team/25782/avante-esports", // duplicates a seed
+    "https://example.com/unknown-game/team", // a host the pipeline cannot read
+    "https://liquipedia.net/valorant", // a wiki without a page
+    "   ", // blank
+  ].join(",");
+
+  try {
+    const targets = teamTargets();
+    const urls = targets.map((target) => target.url);
+
+    assert.ok(targets.every((target) => target.url.startsWith("https://")), "every target is https");
+    assert.equal(
+      urls.filter((url) => url === "https://www.vlr.gg/team/25782/avante-esports").length,
+      1,
+      "a configured URL that duplicates a seed is dropped",
+    );
+    assert.equal(
+      urls.some((url) => url.includes("example.com")),
+      false,
+      "a host the pipeline cannot read is refused",
+    );
+    assert.equal(
+      urls.some((url) => url === "https://liquipedia.net/valorant"),
+      false,
+      "a wiki address without a page is refused",
+    );
+    // The upgraded entry is present once, as https.
+    assert.equal(
+      urls.filter((url) => url === "https://www.vlr.gg/team/100/bad-host-scheme").length,
+      1,
+      "an http entry is upgraded once",
+    );
+  } finally {
+    if (previous === undefined) delete process.env.TEAM_EXTRACTOR_TARGETS;
+    else process.env.TEAM_EXTRACTOR_TARGETS = previous;
+  }
+});
+
+test("the team logo falls back down its chain, one step per broken source", () => {
+  const base = { id: "t1", name: "Sentinels", titleId: "valorant", region: "Global", accent: "#000000" };
+  const primary = "https://cdn.example/primary.png";
+  const light = "https://cdn.example/light.png";
+
+  assert.equal(resolveTeamLogoUrl({ ...base, logoUrl: primary }), primary, "the primary mark first");
+  assert.equal(
+    resolveTeamLogoUrl({ ...base, logoUrl: primary, lightLogoUrl: light }, primary),
+    light,
+    "the light variant when the primary failed",
+  );
+  assert.equal(
+    resolveTeamLogoUrl({ ...base, logoUrl: primary, lightLogoUrl: light }, light),
+    AVANTE_LOGO_FALLBACK,
+    "the Avante mark when every source failed",
+  );
+  assert.equal(
+    resolveTeamLogoUrl({ id: "avante-lol", name: "Anything", titleId: "league-of-legends", region: "x", accent: "#000" }),
+    AVANTE_LOGO_FALLBACK,
+    "an Avante side resolves to the mark with no source at all",
+  );
+});

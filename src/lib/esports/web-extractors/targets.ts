@@ -99,7 +99,12 @@ function parseTarget(raw: string): TeamTarget | undefined {
   if (!value) return undefined;
 
   try {
-    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    let url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+
+    // Every host this pipeline reads is served over https; an operator entry
+    // typed as http is upgraded rather than passed through, so a plain-text
+    // page fetch never leaves the gate.
+    if (url.protocol === "http:") url = new URL(`https://${url.host}${url.pathname}${url.search}`);
     const host = url.hostname.replace(/^www\./, "").toLowerCase();
 
     // A Liquipedia page address is `/{wiki}/{Page}`; the API is built from it.
