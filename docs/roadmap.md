@@ -1026,3 +1026,18 @@ and transfers, and device/screen-reader QA.
   and `content-pipeline.md` documents the editorial conventions the checks
   hold: the calendar's `sr-only` date, `twitterBase`'s card-only shape, the
   card text sizing, and the fallback order.
+
+
+## Shipped — the verification notes pass
+
+- **The audit states its coverage.** The closing summary now separates indexed
+  pages from `noindex`-exempt ones and prints the skipped-card count, so the
+  unfurl-tag assertion's reach is visible in one line.
+- **Three items retired on reading source.** The standings route already
+  degrades per-row through the same tested `mapPandaScoreStanding` and turns a
+  non-array payload into an issue rather than a throw, so the mapper's new
+  fixture covers it. The search index cannot offer `/transfers` because it
+  builds its Pages group from `getHubNav`, whose gate is already tested. And
+  `fetch.ts` already paces per host at 1.5 seconds, times out at six, and
+  honours a 429's `Retry-After` instead of retrying into the wall — documented
+  in `content-pipeline.md` beside the ticker's reference-instant rule.

@@ -273,3 +273,10 @@ Long text is sized to fit (title 49 / 42 / 35 px by length, a team name 96 / 72
   long headline or org name cannot run off a 1200×630 card.
 - **The card fallback order** is the story's own pubmat, then a monogram, then
   the brand mark.
+- **The ticker's countdowns** measure against `LiveBoard.generatedAt` — the
+  board read's own instant, never the client clock — so the strip and the
+  header's live counter can never disagree about what is on air.
+- **The extractors' shared fetch path** paces itself at least 1.5 seconds
+  between calls to the same host, times out at six, and on a 429 leaves the
+  host alone for the period its `Retry-After` asks for instead of retrying
+  into the wall. Every failure is `undefined`, so the caller keeps what it had.

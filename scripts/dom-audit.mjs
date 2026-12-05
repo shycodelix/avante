@@ -112,7 +112,7 @@ async function sampleDynamicRoutes(routes) {
 async function audit(url) {
   const response = await fetch(url, { redirect: "follow" });
   if (!response.ok) {
-    return { url, ok: false, problems: [`answered HTTP ${response.status}`] };
+    return { url, ok: false, problems: [`answered HTTP ${response.status}`], noindex: false };
   }
 
   const html = await response.text();
@@ -196,7 +196,7 @@ async function audit(url) {
     }
   }
 
-  return { url, ok: problems.length === 0, problems };
+  return { url, ok: problems.length === 0, problems, noindex };
 }
 
 /**
@@ -315,9 +315,12 @@ try {
     const suffix = result.problems.length > 0 ? ` — ${result.problems.join("; ")}` : "";
     console.log(`${result.ok ? "ok  " : "FAIL"} ${result.url}${suffix}`);
   }
+  const exempt = results
+    .slice(0, urls.length)
+    .filter((result) => result.noindex === true).length;
   console.log(
-    `\n${clean}/${results.length} clean: ${urls.length} pages, ${cards.length} cards` +
-      `${skipped > 0 ? `, ${skipped} card(s) skipped for no live sample` : ""}.`,
+    `\n${clean}/${results.length} clean: ${urls.length} pages (${urls.length - exempt} indexed, ${exempt} noindex), ` +
+      `${cards.length} cards${skipped > 0 ? `, ${skipped} card(s) skipped for no live sample` : ""}.`,
   );
 
   failed = results.some((result) => !result.ok);
