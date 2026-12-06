@@ -36,6 +36,7 @@ function argument(name, fallback) {
 const seed = Number(argument("seed", 0x5eed));
 const radius = Number(argument("radius", 8));
 const asJson = process.argv.includes("--json");
+const asCsv = process.argv.includes("--csv");
 
 if (!Number.isInteger(seed) || seed < 0 || seed > 0xffff_ffff) {
   console.error("procgen-report: --seed must be an unsigned 32-bit integer");
@@ -105,7 +106,14 @@ const summary = {
   stream: describeStreamPlan(stream),
 };
 
-if (asJson) {
+if (asCsv) {
+  // One row per biome, no prose: the shape a spreadsheet or a diff of two seeds
+  // wants. Shares are fractions so a chart can read them without parsing `%`.
+  console.log("biome,sectors,share,props,landmarks,mean_props");
+  for (const row of rows) {
+    console.log(`${row.biome},${row.sectors},${row.share.toFixed(4)},${row.props},${row.landmarks},${row.meanProps.toFixed(3)}`);
+  }
+} else if (asJson) {
   console.log(JSON.stringify(summary, null, 2));
 } else {
   console.log(

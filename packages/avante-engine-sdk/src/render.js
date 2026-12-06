@@ -82,11 +82,18 @@ export function pixelSize({ width, height, dpr = 1, preset = "high", maxPixels =
  * can never be quietly scaled up to Ultra parity — a preset that looks a
  * particular way has to keep looking that way.
  */
-export function adaptResolution(current = 1, { frameMs, targetMs = 16.6, step = 0.06, preset, min, max } = {}) {
+export function adaptResolution(
+  current = 1,
+  { frameMs, targetMs = 16.6, step = 0.06, preset, min, max, motion = "full" } = {},
+) {
   if (!Number.isFinite(frameMs) || frameMs <= 0) return current;
   const ceiling = max ?? (preset ? tierPreset(preset).scale : 1);
   const floor = min ?? (preset ? ceiling * 0.5 : 0.35);
-  const next = frameMs > targetMs * 1.12 ? current - step : frameMs < targetMs * 0.72 ? current + step : current;
+  // A reduced-motion device gets half the step: the scale still corrects toward
+  // the frame budget, but the visible jump between two frames halves. This is a
+  // comfort limit, not a performance one, so it never lowers the ceiling.
+  const stride = motion === "reduced" ? step / 2 : step;
+  const next = frameMs > targetMs * 1.12 ? current - stride : frameMs < targetMs * 0.72 ? current + stride : current;
   return Math.min(ceiling, Math.max(floor, Math.round(next * 100) / 100));
 }
 
@@ -186,7 +193,7 @@ export function isVisible({ planes, position, radius = 0, distance = 0, drawDist
  * @param {{planes?: number[][]|null, cull?: boolean}} [options]
  * @returns {{batches: Map<string, object[]>, visible: number, culled: number}}
  */
-export function batchInstances(props, { planes = null, cull = true } = {}) {
+export function batchInstances(props, { planes = null, cull = true, origin = null } = {}) {
   const batches = new Map();
   let visible = 0;
   let culled = 0;
@@ -204,6 +211,18 @@ export function batchInstances(props, { planes = null, cull = true } = {}) {
     if (batch) batch.push(prop);
     else batches.set(prop.asset, [prop]);
     visible += 1;
+  }
+
+  // Front-to-back inside each batch: an opaque draw that covers the screen first
+  // makes the depth test reject the rest, which is the cheapest overdraw fix
+  // there is. Only done when the caller names a camera position.
+  if (origin && Number.isFinite(origin.x) && Number.isFinite(origin.z)) {
+    for (const batch of batches.values()) {
+      batch.sort(
+        (a, b) =>
+          (a.x - origin.x) ** 2 + (a.z - origin.z) ** 2 - ((b.x - origin.x) ** 2 + (b.z - origin.z) ** 2),
+      );
+    }
   }
 
   return { batches, visible, culled };

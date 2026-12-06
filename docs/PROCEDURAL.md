@@ -58,6 +58,20 @@ different palette order) also changes plans. When in doubt, treat it as breaking
 biome, climate, landmarks and the digest are **identical at every LOD**: a sector
 does not become a different place because it is far away.
 
+## Helpers must not change results
+
+`createSectorCache`, `createHeightSampler` and `buildSectorMesh` exist to make the
+same numbers cheaper. They are covered by the same fixtures:
+
+- the cache must return a plan equal to a fresh `sectorPlan` for the same key;
+- the sampler must answer `heightCm(seed, floor(x), floor(z))` for every point it
+  is given, at any metre, before and after eviction;
+- the mesh must place every vertex at `heightCm / 100` and address only vertices
+  it created.
+
+If a performance change alters one of those, it is a generation change wearing a
+performance commit's clothes, and the pinned digest is what catches it.
+
 ## Streaming policy is not part of the contract
 
 `planStream` is a *policy*: what is loaded this frame and what is evicted. It can

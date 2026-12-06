@@ -180,17 +180,26 @@ frozen object, so the streamer and the renderer do not both generate a sector.
 - `buildSectorMesh(plan, { stride })` turns a plan into world-space
 `Float32Array` positions plus a `Uint32Array` index buffer — a sector is drawable
 with no per-renderer mapping code.
-- `batchInstances(props, { planes })` (in `render`) groups scatter into one batch
-per asset id and culls whole batches against the frustum.
+- `createHeightSampler(seed)` memoises `heightCm` per integer metre, so a ground
+snap or a physics probe is a `Map` lookup instead of three octaves of hashing;
+an evicted point recomputes to the same value.
+- `commitStream(plan, resident)` applies a plan — evictions first, then loads —
+returning a new `Set`, so a frame's decision and its effect stay separable.
+- `batchInstances(props, { planes, origin })` (in `render`) groups scatter into
+one batch per asset id, culls whole batches against the frustum, and sorts each
+batch front-to-back from `origin` when one is given.
 - `sectorPlanAsync(seed, sx, sy, lod, { yieldTo })` builds the identical plan off
 the frame that asked for it, for a far ring that would otherwise hitch.
 - `describeStreamPlan(plan)` is the one-line HUD: `4 load / 2 evict / 169 resident`.
-- `governor.observeStream({ deferred, queued, budget })` folds a streaming backlog
-into the same demotion counter frame time uses: a ring the device cannot keep
-resident is demoted before it stutters.
+- `governor.observeStream({ deferred, queued, budget })` tracks a streaming
+backlog on its own counter — deliberately not folded into frame time, because a
+comfortable frame decays that counter and would hide the backlog — and demotes
+when the ring cannot stay resident, before it stutters. `pace(frameMs, { stream })`
+feeds both in one call so a surface cannot report one and forget the other.
 - `pool.pump({ deadlineMs })` adds a wall-clock budget to the item and byte
 budgets, `pool.stats().latency` reports p50/p95 load times, and `pool.credits()`
-returns one attribution line per settled digest for a generated credits screen.
+returns one attribution line — with the catalogue's licence — per settled digest
+for a generated credits screen.
 
 `npm run smoke:sdk` exercises both modules headlessly: determinism across seeds,
 integer heights in range, seam continuity, LOD thinning, predictive prefetch,
@@ -198,7 +207,11 @@ eviction order, catalogue rejection, digest dedupe, priority, cancellation,
 fallback and eviction. `npm run procgen:report -- --seed 9719 --radius 8` prints
 what a seed actually generates — biome shares, height envelope, props and
 landmarks per sector — so tuning is reviewed as numbers, and it flags a biome no
-sector reaches.
+sector reaches; `--json` and `--csv` give the same numbers to a chart or a diff.
+
+`avante.manifest.json`'s `sdk.modules` is read from `src/*.js`, never listed by
+hand, and `npm run sync:check` fails when the committed manifest no longer
+describes the tree — an SDK-only change cannot pass as "nothing to do".
 
 ## Releasing to the consumers
 

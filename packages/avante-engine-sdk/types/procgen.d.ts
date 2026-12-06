@@ -85,6 +85,27 @@ export interface SectorCache {
 
 export declare function createSectorCache(options?: { limit?: number }): SectorCache;
 
+export interface HeightSampler {
+  /** Height in centimetres, quantised to the metre. */
+  cm(worldX: number, worldZ: number): number;
+  m(worldX: number, worldZ: number): number;
+  readonly size: number;
+  clear(): void;
+}
+
+/** Memoised `heightCm` for one seed, keyed by integer metre. */
+export declare function createHeightSampler(seed: number, options?: { limit?: number }): HeightSampler;
+
+export interface StreamCommit {
+  resident: Set<string>;
+  added: number;
+  evicted: number;
+  size: number;
+}
+
+/** The next resident set: apply a plan's evictions, then its loads. */
+export declare function commitStream(plan: StreamPlan, resident?: Iterable<string>): StreamCommit;
+
 export interface SectorMesh {
   /** `[x, y, z]` triples in world metres. */
   positions: Float32Array;

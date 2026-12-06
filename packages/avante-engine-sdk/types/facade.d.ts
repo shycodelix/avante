@@ -53,7 +53,11 @@ export interface AvanteEngine extends Engine {
   readonly governor: Governor | null;
   /** The preset to draw with; effects that move are off under reduced motion. */
   quality(): Tier;
-  pace(frameMs: number): GovernorChange | null;
+  /** Frame duration, and optionally the streaming backlog that produced it. */
+  pace(
+    frameMs: number,
+    options?: { stream?: { deferred?: number; queued?: number; budget?: number } },
+  ): GovernorChange | null;
   resolution(): number;
   dispose(): void;
 }

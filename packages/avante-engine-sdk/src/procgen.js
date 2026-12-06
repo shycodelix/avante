@@ -377,6 +377,75 @@ export function buildSectorMesh(plan, { stride = 8 } = {}) {
 }
 
 /**
+ * A memoised height sampler for one seed.
+ *
+ * `heightCm` is three octave evaluations for one point; a physics probe, a
+ * ground snap or a `solveGround` loop asks for the same handful of points every
+ * frame. This keeps the last `limit` answers by integer metre, so the cost of a
+ * second query at the same spot is a `Map` lookup instead of 12 hashes.
+ *
+ * Points are quantised to whole metres on the way in, which is also what makes
+ * the cache honest: `0.2` and `0.8` in the same metre share one answer, and the
+ * result never differs from `heightCm(seed, Math.floor(x), Math.floor(z))`.
+ *
+ * @param {number} seed
+ * @param {{limit?: number}} [options]
+ */
+export function createHeightSampler(seed, { limit = 4096 } = {}) {
+  const max = Math.max(1, limit | 0);
+  const answers = new Map();
+  const sample = (worldX, worldZ) => {
+    const x = Math.floor(worldX);
+    const z = Math.floor(worldZ);
+    const key = `${x},${z}`;
+    const hit = answers.get(key);
+    if (hit !== undefined) return hit;
+    const cm = heightCm(seed, x, z);
+    answers.set(key, cm);
+    if (answers.size > max) answers.delete(answers.keys().next().value);
+    return cm;
+  };
+  return {
+    /** Height in centimetres, quantised to the metre. */
+    cm: sample,
+    /** Height in metres, from the same cache. */
+    m: (worldX, worldZ) => sample(worldX, worldZ) / 100,
+    get size() {
+      return answers.size;
+    },
+    clear() {
+      answers.clear();
+    },
+  };
+}
+
+/**
+ * Apply a stream plan to a resident set without mutating the caller's.
+ *
+ * The plan is a decision, not an action: this is the one-liner that turns it
+ * into the next resident set. Returning a new `Set` keeps a frame's decision
+ * and its effect separate, which is what makes a rollback (or a test) trivial.
+ *
+ * @param {object} plan a value from `planStream`
+ * @param {Iterable<string>} resident the keys currently loaded
+ */
+export function commitStream(plan, resident = []) {
+  const next = new Set(resident);
+  let evicted = 0;
+  let added = 0;
+  for (const key of plan?.evict ?? []) {
+    if (next.delete(key)) evicted += 1;
+  }
+  for (const entry of plan?.load ?? []) {
+    if (!next.has(entry.key)) {
+      next.add(entry.key);
+      added += 1;
+    }
+  }
+  return { resident: next, added, evicted, size: next.size };
+}
+
+/**
  * A plan in one line, for a HUD or a log: what is loading, what is going, and
  * how much is resident. Never throws on a plan that has no camera.
  */

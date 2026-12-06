@@ -67,6 +67,11 @@ export function createGovernor(
 ) {
   let lastChange = 0;
   let over = 0;
+  // Streaming pressure is its own counter, not a contribution to `over`: a
+  // comfortable frame decays `over` by two, which would cancel a backlog every
+  // frame and make the backlog unobservable. Kept apart, a ring the device
+  // cannot hold demotes on its own evidence.
+  let stream = 0;
   let good = 0;
   let samples = 0;
   let extra = 0;
@@ -110,8 +115,9 @@ export function createGovernor(
       }
 
       let changed = null;
-      if (over >= patience && now() - lastChange >= cooldown) {
+      if ((over >= patience || stream >= patience) && now() - lastChange >= cooldown) {
         over = 0;
+        stream = 0;
         good = 0;
         samples = 0;
         lastChange = now();
@@ -163,11 +169,12 @@ export function createGovernor(
      */
     observeStream({ deferred = 0, queued = 0, budget = 4 } = {}) {
       const crowded = deferred > budget * 2 || queued > budget * 4;
-      over = crowded ? over + 2 : Math.max(0, over - 1);
-      return { deferred, queued, crowded, pressure: over };
+      stream = crowded ? stream + 2 : Math.max(0, stream - 1);
+      return { deferred, queued, crowded, pressure: stream };
     },
     reset() {
       over = 0;
+      stream = 0;
       good = 0;
       samples = 0;
       extra = 0;
@@ -201,9 +208,15 @@ export async function createAvante({ tier, seed, govern = true } = {}) {
       }
       return preset;
     },
-    /** Hand a frame's duration in milliseconds to the governor. */
-    pace(frameMs) {
-      return governor ? governor.measure(frameMs) : null;
+    /**
+     * Hand a frame to the governor: its duration, and optionally the streaming
+     * backlog that produced it. One call so a surface cannot feed frame time and
+     * forget the backlog — the two are the same decision.
+     */
+    pace(frameMs, { stream } = {}) {
+      if (!governor) return null;
+      if (stream) governor.observeStream(stream);
+      return governor.measure(frameMs);
     },
     /** The resolution scale the governor has settled on, 0.35..1. */
     resolution() {

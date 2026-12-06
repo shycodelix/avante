@@ -1104,6 +1104,68 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal(governor.observeStream({}).pressure, 0, "reset clears the pressure, not just the frame counter");
 }
 
+/* ---------- procgen: the height sampler and the stream commit ---------- */
+{
+  const sampler = procgen.createHeightSampler(7, { limit: 2 });
+  equal(sampler.cm(0, 0), procgen.heightCm(7, 0, 0), "the sampler starts from the same function");
+  equal(sampler.size, 1, "one metre, one entry");
+  equal(sampler.cm(0.9, 0.2), procgen.heightCm(7, 0, 0), "a sub-metre position quantises to its metre");
+  equal(sampler.size, 1, "and reuses that entry");
+  equal(sampler.m(4, 4), procgen.heightCm(7, 4, 4) / 100, "the metre helper divides the cached centimetres");
+  sampler.cm(9, 9);
+  sampler.cm(20, 20);
+  equal(sampler.size, 2, "the sampler respects its limit");
+  equal(sampler.cm(2, 2), procgen.heightCm(7, 2, 2), "an evicted point recomputes identically");
+  sampler.clear();
+  equal(sampler.size, 0, "clear empties the sampler");
+
+  const plan = procgen.planStream({ camera: { x: 0, z: 0 }, loaded: ["0,0"], budget: 3 });
+  const before = new Set(["0,0"]);
+  const committed = procgen.commitStream(plan, before);
+  equal(committed.added, 3, "the plan's loads enter the resident set");
+  equal(committed.size, 4, "the sector that was already resident is kept");
+  equal(before.size, 1, "the caller's set is never mutated");
+  const twice = procgen.commitStream(plan, committed.resident);
+  equal([twice.added, twice.evicted], [0, 0], "committing the same plan twice changes nothing");
+  const pruned = procgen.commitStream({ load: [], evict: ["0,0", "missing"] }, committed.resident);
+  equal([pruned.evicted, pruned.size], [1, 3], "eviction removes only what is actually resident");
+}
+
+/* ---------- render: draw order and reduced motion ---------- */
+{
+  const props = [
+    { asset: "a", x: 30, z: 0, yCm: 0, scaleQ8: 256, yawMilli: 0 },
+    { asset: "a", x: 5, z: 0, yCm: 0, scaleQ8: 256, yawMilli: 0 },
+    { asset: "a", x: 12, z: 0, yCm: 0, scaleQ8: 256, yawMilli: 0 },
+  ];
+  const sorted = render.batchInstances(props, { origin: { x: 0, z: 0 } }).batches.get("a").map((prop) => prop.x);
+  equal(sorted, [5, 12, 30], "a batch is sorted front-to-back from the camera");
+  const kept = render.batchInstances(props).batches.get("a").map((prop) => prop.x);
+  equal(kept, [30, 5, 12], "without an origin the caller's order is kept");
+
+  equal(render.adaptResolution(1, { frameMs: 40, motion: "reduced" }), 0.97, "reduced motion halves the resolution step");
+  equal(render.adaptResolution(1, { frameMs: 40 }), 0.94, "full motion keeps the whole step");
+  equal(render.adaptResolution(0.5, { frameMs: 8, motion: "reduced" }), 0.53, "reduced motion climbs at half speed too");
+}
+
+/* ---------- facade: one pace call carries the backlog ---------- */
+{
+  const bare = await facade.createAvante({ tier: "high", govern: false });
+  equal(bare.governor, null, "a facade without a governor says so");
+  equal(bare.pace(16), null, "pace without a governor is a no-op, not a throw");
+  bare.dispose();
+
+  const engine = { tier: "high", setTier(next) { this.tier = next; } };
+  const governor = facade.createGovernor(engine, { patience: 3, cooldown: 0, now: () => 0 });
+  for (let index = 0; index < 45; index += 1) governor.measure(16);
+  equal(engine.tier, "high", "comfortable frames never demote on their own");
+  for (let index = 0; index < 3; index += 1) {
+    governor.measure(16);
+    governor.observeStream({ deferred: 40, budget: 4 });
+  }
+  equal(engine.tier, "performance", "a sustained backlog demotes even while frames are comfortable");
+}
+
 /* ---------- the check inventory is a contract of its own ---------- */
 {
   const golden = new URL("./sdk-checks.golden.json", import.meta.url);

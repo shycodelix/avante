@@ -48,6 +48,8 @@ export declare function adaptResolution(
     preset?: string;
     min?: number;
     max?: number;
+    /** `reduced` halves the step so a comfort setting does not lurch. */
+    motion?: "full" | "reduced";
   },
 ): number;
 
@@ -66,7 +68,12 @@ export declare function isVisible(options: {
 /** One instance batch per asset id, culled by the frustum as whole batches. */
 export declare function batchInstances(
   props: Iterable<ScatteredProp>,
-  options?: { planes?: Plane[] | null; cull?: boolean },
+  options?: {
+    planes?: Plane[] | null;
+    cull?: boolean;
+    /** Sorts each batch front-to-back from this point when given. */
+    origin?: { x: number; z: number } | null;
+  },
 ): { batches: Map<string, ScatteredProp[]>; visible: number; culled: number };
 
 export declare const CONTRAST: { normal: number; large: number };

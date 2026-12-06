@@ -150,6 +150,7 @@ export function createAssetPool(options = {}) {
   let deduped = 0;
   let failures = 0;
   let cancelled = 0;
+  let catalogueLicense = null;
 
   const totalCachedBytes = () => {
     let total = 0;
@@ -215,6 +216,7 @@ export function createAssetPool(options = {}) {
     use(validation) {
       if (!validation?.ok) throw new Error(`catalogue is invalid: ${(validation?.errors ?? ["unknown"]).join("; ")}`);
       entries.clear();
+      catalogueLicense = validation.catalog?.license ?? null;
       for (const [id, entry] of validation.byId) entries.set(id, entry);
       return entries.size;
     },
@@ -411,7 +413,7 @@ export function createAssetPool(options = {}) {
         if (!slot.settled || slot.failed || seen.has(digest)) continue;
         seen.add(digest);
         const entry = [...entries.values()].find((candidate) => candidate.digest === digest);
-        if (entry?.attribution) lines.push({ id: entry.id, attribution: entry.attribution });
+        if (entry?.attribution) lines.push({ id: entry.id, attribution: entry.attribution, license: catalogueLicense });
       }
       return lines;
     },

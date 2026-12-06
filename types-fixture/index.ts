@@ -18,11 +18,13 @@ import {
   buildSectorMesh,
   chunkBuffer,
   cm360,
+  commitStream,
   convertSensitivity,
   createAssetPool,
   createCommandBus,
   createEngine,
   createGovernor,
+  createHeightSampler,
   createScheduler,
   createSectorCache,
   createSpatialHash,
@@ -163,6 +165,9 @@ export async function exercise(): Promise<number> {
     loaded: [resident],
     budget: 3,
   });
+  const sampler = createHeightSampler(7, { limit: 16 });
+  const ground: number = sampler.m(1, 2);
+  const commit = commitStream(streaming, [resident]);
   const mesh: SectorMesh = buildSectorMesh(plan, { stride: 4 });
   const cached = createSectorCache({ limit: 8 });
   const residentPlan: SectorPlan = cached.get(7, 0, 0, 0);
@@ -189,6 +194,7 @@ export async function exercise(): Promise<number> {
     PRESET_BADGE.high.length + ROOTS.length + STATE.px + TIERS.high.label.length + Number(broadphase) +
     plan.biome.length + prop.yawMilli + altitude + streaming.load.length + streaming.evict.length +
     catalogue.errors.length + assetPool.stats().queued + mesh.vertices + residentPlan.digest +
-    hud.length + (await paced).digest + instanced.visible + pumped.started + credits.length + pressure.pressure
+    hud.length + (await paced).digest + instanced.visible + pumped.started + credits.length + pressure.pressure +
+    ground + commit.added + sampler.size
   );
 }

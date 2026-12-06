@@ -1,5 +1,5 @@
 {
-  "checks": 350,
+  "checks": 372,
   "labels": [
     "the barrel does not export createEngine",
     "the barrel does not export createAvante",
@@ -350,6 +350,28 @@
     "a backlog past twice the budget is pressure",
     "a deep request queue is pressure too",
     "one calm frame relieves one unit",
-    "reset clears the pressure, not just the frame counter"
+    "reset clears the pressure, not just the frame counter",
+    "the sampler starts from the same function",
+    "one metre, one entry",
+    "a sub-metre position quantises to its metre",
+    "and reuses that entry",
+    "the metre helper divides the cached centimetres",
+    "the sampler respects its limit",
+    "an evicted point recomputes identically",
+    "clear empties the sampler",
+    "the plan's loads enter the resident set",
+    "the sector that was already resident is kept",
+    "the caller's set is never mutated",
+    "committing the same plan twice changes nothing",
+    "eviction removes only what is actually resident",
+    "a batch is sorted front-to-back from the camera",
+    "without an origin the caller's order is kept",
+    "reduced motion halves the resolution step",
+    "full motion keeps the whole step",
+    "reduced motion climbs at half speed too",
+    "a facade without a governor says so",
+    "pace without a governor is a no-op, not a throw",
+    "comfortable frames never demote on their own",
+    "a sustained backlog demotes even while frames are comfortable"
   ]
 }

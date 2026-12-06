@@ -237,10 +237,12 @@ function buildManifest() {
     sdk: {
       path: SDK_DIR,
       sha256: digestTree(join(ROOT, SDK_DIR)),
-      modules: [
-        "index", "engine", "facade", "core", "async-io", "render", "physics-input", "media-compute",
-        "procgen", "assets",
-      ],
+      // Derived, not listed: a new `src/*.js` is a module the moment it exists,
+      // so a release can never ship a module the manifest does not name.
+      modules: readdirSync(join(ROOT, SDK_DIR, "src"))
+        .filter((file) => file.endsWith(".js"))
+        .map((file) => file.slice(0, -3))
+        .sort((a, b) => (a === "index" ? -1 : b === "index" ? 1 : a.localeCompare(b))),
     },
   };
 }
