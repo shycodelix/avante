@@ -107,13 +107,30 @@ function normalizedPlane(a, b, sign) {
  * The six frustum planes of a column-major view-projection matrix (the layout
  * `mat4` uniforms use), each normalised so `distance = dot(plane, p) + w`.
  */
+// A culling loop calls this once per object with the same matrix, so the last
+// answer is kept. The array is shared: treat it as read-only.
+let cachedMatrix = null;
+let cachedPlanes = [];
+
 export function frustumPlanes(matrix) {
   if (!matrix || matrix.length < 16) return [];
+
+  if (cachedMatrix !== null) {
+    let same = true;
+    for (let index = 0; index < 16; index += 1) {
+      if (cachedMatrix[index] !== matrix[index]) {
+        same = false;
+        break;
+      }
+    }
+    if (same) return cachedPlanes;
+  }
+
   const r0 = matrixRow(matrix, 0);
   const r1 = matrixRow(matrix, 1);
   const r2 = matrixRow(matrix, 2);
   const r3 = matrixRow(matrix, 3);
-  return [
+  const planes = [
     normalizedPlane(r3, r0, 1), // left
     normalizedPlane(r3, r0, -1), // right
     normalizedPlane(r3, r1, 1), // bottom
@@ -121,6 +138,10 @@ export function frustumPlanes(matrix) {
     normalizedPlane(r3, r2, 1), // near
     normalizedPlane(r3, r2, -1), // far
   ];
+
+  cachedMatrix = Array.from({ length: 16 }, (_, index) => matrix[index]);
+  cachedPlanes = planes;
+  return planes;
 }
 
 /** A sphere is inside when it is not fully behind any single plane. */
@@ -202,6 +223,17 @@ export function contrastRatio(foreground, background) {
   const lighter = Math.max(a, b);
   const darker = Math.min(a, b);
   return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * The badge colour for a preset id, or the muted foreground when the id is
+ * unknown or its colour would fail AA on ink — a badge nobody can read is worse
+ * than a grey one.
+ */
+export function presetBadge(id) {
+  const colour = PRESET_BADGE[id];
+  if (colour && meetsContrast(colour, UI_TOKENS.ink)) return colour;
+  return UI_TOKENS.muted;
 }
 
 /** Does a pair clear the floor? `size` is "normal" or "large". */

@@ -12,11 +12,14 @@ export interface GovernorChange {
   label: string;
   /** Device-pixel ratio the renderer should now use, 0.35..1. */
   scale: number;
+  /** `reduced` when the device asked for less movement. */
+  motion: "full" | "reduced";
 }
 
 export interface Governor {
   readonly overBudget: boolean;
   readonly scale: number;
+  readonly motion: "full" | "reduced";
   /** `null` when neither the tier nor the scale moved. */
   measure(frameMs: number): GovernorChange | null;
   reset(): void;
@@ -24,12 +27,21 @@ export interface Governor {
 
 export declare function createGovernor(
   engine: Pick<Engine, "tier" | "setTier">,
-  options?: { target?: number; patience?: number; scale?: number },
+  options?: {
+    target?: number;
+    patience?: number;
+    scale?: number;
+    /** Minimum milliseconds between two tier changes. */
+    cooldown?: number;
+    now?: () => number;
+  },
 ): Governor;
 
 export interface AvanteEngine extends Engine {
   readonly detectedTier: TierId;
   readonly governor: Governor | null;
+  /** The preset to draw with; effects that move are off under reduced motion. */
+  quality(): Tier;
   pace(frameMs: number): GovernorChange | null;
   resolution(): number;
   dispose(): void;

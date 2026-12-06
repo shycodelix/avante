@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: engine-${{ github.ref }}
@@ -90,3 +91,23 @@ jobs:
         env:
           AVANTE_CONSUMERS: shycodelix-site=${{ github.workspace }}/consumers/shycodelix-site,clipfarm=${{ github.workspace }}/consumers/clipfarm,avanteesports=${{ github.workspace }}/consumers/avanteesports
         run: npm run sync:check
+      # A red nightly job nobody is told about is a red nightly job that stays
+      # red. The issue is the notification, and it closes itself when the
+      # check passes again.
+      - name: Report drift
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Consumer drift: a checkout is not on the current engine"
+          body="The drift check failed. Run \`npm run sync:check\` for the exact digests, then \`npm run sync\` to propagate."
+          existing=$(gh issue list --search "\"$title\" in:title" --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then gh issue comment "$existing" --body "$body"; else gh issue create --title "$title" --body "$body"; fi
+      - name: Close the drift issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Consumer drift: a checkout is not on the current engine"
+          existing=$(gh issue list --search "\"$title\" in:title" --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then gh issue close "$existing" --comment "The drift check passes again."; fi

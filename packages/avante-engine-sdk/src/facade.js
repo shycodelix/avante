@@ -52,7 +52,11 @@ export function detectTier() {
  * fallback when trimming is not enough. `measure` returns `{ tier, label, scale }`
  * when either moved, or null, so a renderer updates its HUD without polling.
  */
-export function createGovernor(engine, { target = 16.6, patience = 45, scale: initialScale } = {}) {
+export function createGovernor(
+  engine,
+  { target = 16.6, patience = 45, scale: initialScale, cooldown = 2000, now = () => Date.now() } = {},
+) {
+  let lastChange = 0;
   let over = 0;
   let samples = 0;
   let extra = 0;
@@ -89,9 +93,10 @@ export function createGovernor(engine, { target = 16.6, patience = 45, scale: in
       }
 
       let demoted = null;
-      if (over >= patience) {
+      if (over >= patience && now() - lastChange >= cooldown) {
         over = 0;
         samples = 0;
+        lastChange = now();
         // Two demotions are allowed, then the governor stops: a scene on
         // `potato` at 12 ms is still worth running, and further tiers do not
         // exist.
@@ -102,6 +107,11 @@ export function createGovernor(engine, { target = 16.6, patience = 45, scale: in
           engine.setTier(next);
           demoted = next;
         }
+      } else if (over >= patience) {
+        // Over budget, but the last tier change was too recent: hold at the
+        // threshold and try again next frame. A brief stall must not flicker
+        // the whole scene down a tier and (later) back up.
+        over = patience;
       }
 
       if (demoted === null && scale === previous) return null;

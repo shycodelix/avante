@@ -1,0 +1,37 @@
+/* ---------------------------------------------------------------------------
+   Negative fixtures: every line below must fail to compile, which is what
+   `@ts-expect-error` asserts. If a declaration silently loosens — a `Vec3`
+   becoming `any`, an arity becoming optional — the directive becomes unused and
+   `npm run typecheck` fails. A declaration is only as strong as the mistakes it
+   refuses.
+   --------------------------------------------------------------------------- */
+
+import { PRESET_BADGE, adaptResolution, readInChunks } from "@avante/sdk";
+import type { Engine } from "@avante/sdk";
+
+declare const engine: Engine;
+
+export async function negatives(): Promise<void> {
+  // @ts-expect-error — a Vec3 needs all three components
+  engine.raycast({ x: 0, y: 0 }, 10);
+
+  // @ts-expect-error — the result is a Hit (or null), never a distance
+  const distance: number = engine.raycast({ x: 0, y: 0, z: -1 }, 10);
+
+  // @ts-expect-error — spawnTarget takes four numbers
+  engine.spawnTarget(0, 1.65);
+
+  // @ts-expect-error — dispose takes nothing
+  engine.dispose(1);
+
+  // @ts-expect-error — frameMs is a number, not a string
+  adaptResolution(1, { frameMs: "16" });
+
+  // @ts-expect-error — the badge map is keyed by preset id
+  PRESET_BADGE.cinematic;
+
+  // @ts-expect-error — readInChunks needs a source
+  await readInChunks();
+
+  return void distance;
+}

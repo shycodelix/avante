@@ -13,14 +13,22 @@
    --------------------------------------------------------------------------- */
 
 const problems = [];
+const labels = [];
 let checks = 0;
 const check = (condition, message) => {
   checks += 1;
+  labels.push(message);
   if (!condition) problems.push(message);
 };
 const equal = (actual, expected, message) => {
-  check(Object.is(actual, expected) || JSON.stringify(actual) === JSON.stringify(expected), `${message} — got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
+  checks += 1;
+  labels.push(message);
+  if (!(Object.is(actual, expected) || JSON.stringify(actual) === JSON.stringify(expected))) {
+    problems.push(`${message} — got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
+  }
 };
+
+import { readFileSync, writeFileSync } from "node:fs";
 
 const SDK = "../packages/avante-engine-sdk/src";
 
@@ -612,6 +620,72 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
     check(jsFold.every((value, index) => near(value, rust.downmix[index])), "downmix agrees with Rust");
 
     equal(media.sceneCuts(luma, 0.2), rust.cuts.map(Number), "scene cuts agree with Rust");
+  }
+}
+
+/* ---------- render: the plane cache ---------- */
+{
+  const matrix = Array.from({ length: 16 }, (_, index) => (index % 5) * 0.25);
+  const planes = render.frustumPlanes(matrix);
+  equal(planes.length, 6, "a matrix produces six planes");
+  check(render.frustumPlanes(matrix) === planes, "the same matrix reuses its planes");
+  const moved = matrix.map((value) => value + 1);
+  check(render.frustumPlanes(moved) !== planes, "a changed matrix recomputes");
+  equal(render.frustumPlanes([]).length, 0, "a missing matrix produces no planes");
+
+  equal(render.presetBadge("high"), render.PRESET_BADGE.high, "a known preset gets its badge colour");
+  equal(render.presetBadge("cinematic"), render.UI_TOKENS.muted, "an unknown preset falls back to muted");
+}
+
+/* ---------- facade: one tier change per cooldown ---------- */
+{
+  let clock = 5000;
+  const engine = { tier: "high", setTier(next) { this.tier = next; } };
+  const governor = facade.createGovernor(engine, {
+    patience: 2,
+    cooldown: 2000,
+    scale: 0.85,
+    now: () => clock,
+  });
+
+  for (let index = 0; index < 40; index += 1) governor.measure(16);
+  check(!governor.overBudget, "warm-up frames are not judged");
+
+  let changes = 0;
+  for (let index = 0; index < 10; index += 1) {
+    clock += 100;
+    const before = engine.tier;
+    governor.measure(40);
+    if (engine.tier !== before) changes += 1;
+  }
+  equal(changes, 1, "the cooldown allows one demotion and holds the rest");
+  check(governor.motion === "full" || governor.motion === "reduced", "the governor reports a motion preference");
+  governor.reset();
+  equal(governor.scale, 0.85, "reset returns to the preset's own scale");
+}
+
+/* ---------- the check inventory is a contract of its own ---------- */
+{
+  const golden = new URL("./sdk-checks.golden.json", import.meta.url);
+  if (process.env.SMOKE_UPDATE === "1") {
+    writeFileSync(golden, `${JSON.stringify({ checks, labels }, null, 2)}\n`);
+    console.log(`smoke-sdk: recorded ${checks} checks in scripts/sdk-checks.golden.json`);
+  } else {
+    let recorded = null;
+    try {
+      recorded = JSON.parse(readFileSync(golden, "utf8"));
+    } catch {
+      recorded = null;
+    }
+    if (!recorded) {
+      problems.push("scripts/sdk-checks.golden.json is missing; run SMOKE_UPDATE=1 npm run smoke:sdk");
+    } else {
+      const missing = recorded.labels.filter((label) => !labels.includes(label));
+      const added = labels.filter((label) => !recorded.labels.includes(label));
+      if (missing.length) problems.push(`${missing.length} check(s) disappeared since the golden file (first: ${missing[0]})`);
+      if (added.length) problems.push(`${added.length} unrecorded check(s) (first: ${added[0]})`);
+      if (recorded.checks !== checks) problems.push(`the check count moved from ${recorded.checks} to ${checks}`);
+    }
   }
 }
 

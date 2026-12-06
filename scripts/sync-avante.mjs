@@ -136,6 +136,7 @@ function buildManifest() {
       "av_init", "av_state", "av_state_len", "av_spawn_target", "av_spawn_box",
       "av_respawn_target", "av_ray", "av_query", "av_last_hit", "av_last_hit_target",
       "av_advance", "av_set_driving", "av_shift", "av_move_target", "av_json", "av_json_len",
+      "av_stats", "av_stats_len",
     ],
     upstream: {
       repo: "shycodelix/avante",
@@ -247,6 +248,19 @@ for (const consumer of consumers) {
   }
   writeFileSync(join(consumer.path, "avante.manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 
+  // A receipt beside the manifest, so a drift report says *which* file differs
+  // instead of only that the tree digest changed.
+  const receipt = {
+    engine: manifest.version,
+    upstream: manifest.upstream.commit,
+    sdk: manifest.sdk.sha256,
+    raw: manifest.artifacts.raw.sha256,
+    bindings: manifest.artifacts.bindings.sha256,
+    files: walk(join(consumer.path, consumer.sdk)).length,
+    syncedAt: new Date().toISOString(),
+  };
+  writeFileSync(join(consumer.path, ".avante-receipt.json"), `${JSON.stringify(receipt, null, 2)}\n`);
+
   // `--pr` leaves each consumer with its own reviewable commit. It does not
   // push: credentials and branch protection belong to whoever runs this.
   let state = "synced";
@@ -261,7 +275,7 @@ for (const consumer of consumers) {
     try {
       // Stage only the engine paths: sweeping a consumer's unrelated working
       // tree into a release commit is not this script's job.
-      execFileSync("git", ["add", "--", consumer.sdk, consumer.wasm, "avante.manifest.json"], {
+      execFileSync("git", ["add", "--", consumer.sdk, consumer.wasm, "avante.manifest.json", ".avante-receipt.json"], {
         cwd: consumer.path,
         stdio: "ignore",
       });
