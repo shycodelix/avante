@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "bash scripts/build-avante.sh",
-    "check": "node scripts/check-avante.mjs",
+    "check": "node scripts/check-avante.mjs && node --test scripts/test-pin-guard.mjs",
     "typecheck": "tsc -p tsconfig.types.json",
     "changelog": "node scripts/changelog.mjs",
     "smoke": "node scripts/smoke-avante.mjs",
