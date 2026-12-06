@@ -2,3 +2,6 @@
 /crates/avante-engine/target/
 /node_modules/
 .consumers/
+
+# Internal handover notes: public repository, never committed.
+.internal/
