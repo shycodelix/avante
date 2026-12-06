@@ -55,8 +55,15 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - drop the bucket map for a sorted vec and cache ray candidates (8c0c30a)
 - benchmark native collision and ray queries (bf0a223)
 
+### Refactors
+
+- route the host over the SDK's own bus, drop the offline manifest (3144b28)
+
 ### Build
 
+- restamp the manifest after the rebase (696c7f0)
+- restamp the manifest against the host rewrite (2d949fe)
+- rebuild the avante engine (3c6bc00)
 - rebuild the avante engine (c11fb47)
 - rebuild the avante engine (81402f2)
 - rebuild the avante engine (ed1794a)
@@ -138,4 +145,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 118 commits scanned -->
+<!-- 122 commits scanned -->
