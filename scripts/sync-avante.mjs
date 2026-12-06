@@ -602,7 +602,16 @@ for (const consumer of consumers) {
 
   const before = inspect(consumer, consumer.path, target.commit);
   if (!before.parts.length) {
-    rows.push({ id: consumer.id, state: "in sync", commit: short(before.pin) });
+    // Two different commits can ship the same engine: a docs or script push in
+    // between changes nothing a consumer runs. Saying so beside the sha is what
+    // stops "in sync at an older commit" from reading as drift.
+    const same = before.pin !== target.commit && sameEngine(before.pin);
+    rows.push({
+      id: consumer.id,
+      state: "in sync",
+      commit: short(before.pin),
+      detail: same ? "same engine" : "",
+    });
     continue;
   }
 
@@ -703,7 +712,9 @@ for (const consumer of consumers) {
 
 const width = Math.max(...rows.map((row) => row.id.length), 4);
 for (const row of rows) {
-  console.log(`  ${row.id.padEnd(width)}  ${row.state.padEnd(8)}  ${row.commit}`);
+  const line = [`${row.id.padEnd(width)}  ${row.state.padEnd(8)}  ${row.commit}`];
+  if (row.detail) line.push(row.detail);
+  console.log(`  ${line.join("  ")}`);
 }
 for (const line of emitted) console.log(`  emit ${line}`);
 
