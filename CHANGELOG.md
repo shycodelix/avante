@@ -42,6 +42,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f3e316b)
 - rebuild the avante engine (d92a46a)
 - rebuild the avante engine (4e3edd3)
 - rebuild the avante engine (12df294)
@@ -69,6 +70,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - refresh generated changelog (3411c00)
 - refresh generated changelog (db8a524)
 
+### Tests
+
+- prove the pin guard refuses a pin git cannot resolve (e962972)
+
 ### Chores
 
 - restamp the manifest over the new ABI (5c9beb0)
@@ -86,4 +91,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 67 commits scanned -->
+<!-- 69 commits scanned -->
