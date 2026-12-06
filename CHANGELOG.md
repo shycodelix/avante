@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- query a sector without allocating, and pin the patch (f4d242b)
+- query a sector without allocating, and pin the patch (62d1a00)
 - the sector generator in the module, with a pinned Rust twin (7fb691c)
 - batch-level culling, mesh cache slots and fade hints (2d7a49c)
 - per-frame LOD bias, mesh reuse and licence honesty (67fe4f3)
@@ -65,6 +65,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp the manifest over the new ABI (5c9beb0)
 - restamp the manifest over the new ABI (90a085a)
 - restamp the manifest over the rebased history (caf8a7c)
 - restamp the manifest over the rebased history (c2693b2)
@@ -79,4 +80,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 60 commits scanned -->
+<!-- 61 commits scanned -->
