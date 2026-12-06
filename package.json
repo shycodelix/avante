@@ -13,7 +13,8 @@
     "manifest": "node scripts/sync-avante.mjs --write",
     "sync": "node scripts/sync-avante.mjs",
     "sync:check": "node scripts/sync-avante.mjs --check",
-    "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk"
+    "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk",
+    "sync:build": "node scripts/sync-avante.mjs --build"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

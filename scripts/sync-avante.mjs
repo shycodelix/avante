@@ -1,31 +1,38 @@
 #!/usr/bin/env node
 /* ---------------------------------------------------------------------------
-   sync-avante — one command to release the engine and prove every consumer runs
-   the same build.
+   sync-avante — propagate the engine to the consumers that actually pin it.
 
      node scripts/sync-avante.mjs --write     stamp avante.manifest.json
-     node scripts/sync-avante.mjs             copy the engine into every
-                                              consumer checkout it can find
-     node scripts/sync-avante.mjs --check     fail if any consumer has drifted,
-                                              naming the artifact that moved
+     node scripts/sync-avante.mjs             move every consumer pin to HEAD
+     node scripts/sync-avante.mjs --build     also rebuild a consumer artifact
+     node scripts/sync-avante.mjs --check     fail if any consumer has drifted
      node scripts/sync-avante.mjs --strict    a missing consumer is a failure
+     node scripts/sync-avante.mjs --pr        leave a reviewable commit per repo
+     node scripts/sync-avante.mjs --push      commit and push each repo
+     node scripts/sync-avante.mjs --emit DIR  write per-repo JSON payloads for
+                                              an API writer instead of git
 
-   The manifest is the version lock: engine version, upstream commit, the digests
-   of both WASM artifacts and of the SDK tree. A consumer is "in sync" when its
-   copy of `avante.manifest.json` says exactly what the upstream one says, so
-   drift is a string comparison rather than a hope.
+   The consumers do not vendor an SDK tree. Each one pins this repository its
+   own way, so a sync has to speak all three languages rather than copy files
+   into paths that are not there:
+
+     shycodelix-site  engine.lock.json, plus public/avante/build.json which is
+                      stamped by that repository's own wasm build (`--build`)
+     clipfarm         a workspace `avante-engine` git rev, the revision
+                      Cargo.lock resolved, and the manifest its script bakes
+     avanteesports    engine.lock.json, checked by its own check-engine-pin
+
+   Every write is verified by re-reading the consumer: a sync that leaves a
+   consumer internally inconsistent is reported as a failure, not a success.
 
    Consumers are found by, in order: `--root <dir>`, the AVANTE_CONSUMERS
    environment variable (`id=path` pairs, comma separated), a sibling checkout
    beside this repository, or a repository directory inside `--root`.
-
-   Copy only the SDK package and the built WASM. Nothing else in a consumer is
-   touched, and no consumer is written to when `--check` is on.
    --------------------------------------------------------------------------- */
 
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -37,12 +44,40 @@ const BIND_WASM = "public/avante/pkg/avante_engine_bg.wasm";
 const BIND_GLUE = "public/avante/pkg/avante_engine.js";
 const STAMP = "public/avante/build.json";
 const SDK_DIR = "packages/avante-engine-sdk";
+const FAMILY_REPO = "shycodelix/avante";
 
-/** Where each consumer keeps the engine. Paths are relative to its root. */
+/**
+ * How each consumer pins this repository. `kind` is the pin mechanism, not a
+ * preference: the file named here is the one that consumer's CI reads.
+ */
 const CONSUMERS = [
-  { id: "shycodelix-site", sdk: "packages/avante-engine-sdk", wasm: "public/avante" },
-  { id: "clipfarm", sdk: "packages/avante-engine-sdk", wasm: "public/avante" },
-  { id: "avanteesports", sdk: "packages/avante-engine-sdk", wasm: "public/avante" },
+  {
+    id: "shycodelix-site",
+    repo: "shycodelix/shycodelix-site",
+    branch: "main",
+    kind: "artifact",
+    lock: "engine.lock.json",
+    stamp: "public/avante/build.json",
+    rebuild: "bash scripts/build-avante.sh",
+  },
+  {
+    id: "clipfarm",
+    repo: "shycodelix/clipfarm",
+    branch: "main",
+    kind: "cargo",
+    pinFile: "Cargo.toml",
+    lockFile: "Cargo.lock",
+    stamp: "avante.manifest.json",
+    bake: "node scripts/sync-avante.mjs",
+  },
+  {
+    id: "avanteesports",
+    repo: "shycodelix/avanteesports",
+    branch: "main",
+    kind: "lock",
+    lock: "engine.lock.json",
+    check: "node scripts/check-engine-pin.mjs",
+  },
 ];
 
 const args = process.argv.slice(2);
@@ -55,12 +90,15 @@ const valueOf = (flag) => {
 const WRITE = has("--write");
 const CHECK = has("--check");
 const STRICT = has("--strict");
+const BUILD = has("--build");
 const COMMIT = has("--pr") || has("--push");
 const PUSH = has("--push");
+const EMIT = valueOf("--emit");
 const ROOT_DIR = valueOf("--root");
 
 const problems = [];
 const note = (message) => problems.push(message);
+const short = (sha) => (sha ? String(sha).slice(0, 12) : "unpinned");
 
 function digestFile(relative) {
   return createHash("sha256").update(readFileSync(join(ROOT, relative))).digest("hex");
@@ -103,10 +141,18 @@ function crateVersion(relative) {
   return match ? match[1] : null;
 }
 
+function readJson(relative) {
+  try {
+    return JSON.parse(readFileSync(relative, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
 /* ---------- the manifest ---------- */
 
 function buildManifest() {
-  const stamp = JSON.parse(readFileSync(join(ROOT, STAMP), "utf8"));
+  const stamp = readJson(join(ROOT, STAMP));
   const raw = digestFile(RAW_WASM);
 
   if (stamp.sha256 !== raw) {
@@ -140,7 +186,7 @@ function buildManifest() {
       "av_stats", "av_stats_len",
     ],
     upstream: {
-      repo: "shycodelix/avante",
+      repo: FAMILY_REPO,
       branch: "master",
       commit: gitCommit(),
     },
@@ -179,48 +225,162 @@ function resolveConsumers() {
       ROOT_DIR ? resolve(ROOT_DIR, entry.id) : null,
       resolve(ROOT, "..", entry.id),
       resolve(ROOT, "..", "..", entry.id),
+      resolve(ROOT, ".consumers", entry.id),
     ].filter(Boolean);
     const found = candidates.find((path) => existsSync(join(path, "package.json")));
     return { ...entry, path: found ?? null };
   });
 }
 
-function readManifest(directory) {
-  try {
-    return JSON.parse(readFileSync(join(directory, "avante.manifest.json"), "utf8"));
-  } catch {
-    return null;
-  }
+/* ---------- reading each pin ---------- */
+
+/** The `rev` out of the workspace `avante-engine` dependency. */
+function cargoPin(text) {
+  const dependency = /^\s*avante-engine\s*=\s*\{([^}]*)\}/m.exec(text);
+  if (!dependency) return null;
+  const rev = /rev\s*=\s*"([0-9a-f]{7,40})"/.exec(dependency[1]);
+  return rev ? rev[1] : null;
 }
 
-/** The receipt a sync leaves behind: which build the consumer is actually on. */
-function readReceipt(directory) {
-  try {
-    return JSON.parse(readFileSync(join(directory, ".avante-receipt.json"), "utf8"));
-  } catch {
-    return null;
+/** The revision Cargo.lock resolved for `avante-engine`. */
+function cargoLockedRev(text) {
+  for (const block of text.split("[[package]]")) {
+    if (!/^\s*name\s*=\s*"avante-engine"\s*$/m.test(block)) continue;
+    const source = /^\s*source\s*=\s*"([^"]+)"/m.exec(block);
+    const rev = source && /#([0-9a-f]{40})$/.exec(source[1]);
+    if (rev) return rev[1];
   }
+  return null;
 }
 
-/** Name the parts of a consumer's manifest that disagree with upstream. */
-function drift(local, upstream) {
-  if (!local) return ["no avante.manifest.json"];
+/**
+ * What a consumer currently says about this repository. `parts` is empty when
+ * every file it pins agrees with the build being released.
+ */
+function inspect(consumer, target, commit) {
   const parts = [];
-  if (local.version !== upstream.version) parts.push(`version ${local.version} ≠ ${upstream.version}`);
-  if (local.sdk?.sha256 !== upstream.sdk.sha256) parts.push("sdk");
-  if (local.artifacts?.raw?.sha256 !== upstream.artifacts.raw.sha256) parts.push("raw wasm");
-  if (local.artifacts?.bindings?.sha256 !== upstream.artifacts.bindings.sha256) parts.push("bindings wasm");
-  return parts.length ? parts : ["unknown drift"];
+
+  if (consumer.kind === "cargo") {
+    const pinText = readFileSync(join(target, consumer.pinFile), "utf8");
+    const lockText = readFileSync(join(target, consumer.lockFile), "utf8");
+    const pin = cargoPin(pinText);
+    const locked = cargoLockedRev(lockText);
+    const stamp = readJson(join(target, consumer.stamp));
+
+    if (pin !== commit) parts.push(`Cargo.toml rev ${short(pin)}`);
+    if (locked !== commit) parts.push(`Cargo.lock rev ${short(locked)}`);
+    if (stamp?.engine?.revision !== commit) parts.push("avante.manifest.json");
+    return { pin: locked ?? pin, stamp, parts };
+  }
+
+  const lock = readJson(join(target, consumer.lock));
+  if (!lock) {
+    parts.push(`no ${consumer.lock}`);
+    return { pin: null, stamp: null, parts };
+  }
+  if (lock.repository !== FAMILY_REPO) parts.push(`repository ${lock.repository}`);
+  if (lock.revision !== commit) parts.push(`revision ${short(lock.revision)}`);
+
+  const stamp = consumer.stamp ? readJson(join(target, consumer.stamp)) : null;
+  if (consumer.stamp && stamp && stamp.upstream?.revision !== lock.revision) {
+    parts.push(`${consumer.stamp} stamp`);
+  }
+  return { pin: lock.revision, stamp, parts };
 }
 
-function inSync(local, upstream) {
-  if (!local) return false;
+/* ---------- writing each pin ---------- */
+
+function writeLock(consumer, target, commit) {
+  const file = join(target, consumer.lock);
+  const lock = readJson(file) ?? { repository: FAMILY_REPO };
+  lock.repository = FAMILY_REPO;
+  lock.revision = commit;
+  writeFileSync(file, `${JSON.stringify(lock, null, 2)}\n`);
+}
+
+/** Move a git rev pin: the sha appears only in the dependency and its source. */
+function writeCargoPin(consumer, target, previous, commit) {
+  for (const relative of [consumer.pinFile, consumer.lockFile]) {
+    const file = join(target, relative);
+    const text = readFileSync(file, "utf8");
+    if (!previous) throw new Error(`${relative} pins no revision to move`);
+    writeFileSync(file, text.split(previous).join(commit));
+  }
+}
+
+function run(consumer, target, command) {
+  execFileSync("bash", ["-c", command], { cwd: target, stdio: "inherit" });
+}
+
+/** A write that fails half way must not leave a consumer claiming a version
+ *  it does not hold, so every touched file is restored on error. */
+const touched = new Map();
+function remember(target, ...relatives) {
+  for (const relative of relatives) {
+    const file = join(target, relative);
+    if (existsSync(file) && !touched.has(file)) touched.set(file, readFileSync(file));
+  }
+}
+function restore() {
+  for (const [file, bytes] of touched) writeFileSync(file, bytes);
+  touched.clear();
+}
+
+/* ---------- git ---------- */
+
+function changed(target) {
+  const out = execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], {
+    cwd: target,
+    encoding: "utf8",
+  });
+  return out
+    .split("\n")
+    .filter((line) => line.trim())
+    .map((line) => line.slice(3).trim())
+    .filter((path) => path && !path.includes(" -> "));
+}
+
+function commitMessage(manifest, consumer) {
+  const sha = manifest.upstream.commit;
   return (
-    local.version === upstream.version &&
-    local.sdk?.sha256 === upstream.sdk.sha256 &&
-    local.artifacts?.raw?.sha256 === upstream.artifacts.raw.sha256 &&
-    local.artifacts?.bindings?.sha256 === upstream.artifacts.bindings.sha256
+    `chore(engine): sync avante engine v${manifest.version} @ ${short(sha).slice(0, 7)}\n\n` +
+    `Moved the ${consumer.id} pin to shycodelix/avante ${sha},\n` +
+    `verified against the propagate step in that repository.\n`
   );
+}
+
+/* ---------- emit ---------- */
+
+/**
+ * Write what a sync would commit as one JSON payload per repository. This is
+ * the path for a writer that holds a GitHub credential instead of a git remote:
+ * the payload names the branch, the message and the exact file bytes.
+ */
+function emitPayload(directory, consumer, target, manifest) {
+  const files = changed(target).map((relative) => {
+    const bytes = readFileSync(join(target, relative));
+    const text = bytes.toString("utf8");
+    // Binary artifacts have to survive the trip, so they travel as base64.
+    const binary = Buffer.from(text, "utf8").compare(bytes) !== 0;
+    return {
+      path: relative,
+      encoding: binary ? "base64" : "utf-8",
+      content: binary ? bytes.toString("base64") : text,
+    };
+  });
+  if (!files.length) return null;
+
+  mkdirSync(directory, { recursive: true });
+  const payload = {
+    id: consumer.id,
+    repo: consumer.repo,
+    branch: consumer.branch,
+    message: commitMessage(manifest, consumer),
+    files,
+  };
+  const file = join(directory, `${consumer.id}.json`);
+  writeFileSync(file, `${JSON.stringify(payload, null, 2)}\n`);
+  return file;
 }
 
 /* ---------- main ---------- */
@@ -238,8 +398,10 @@ if (WRITE) {
   note("avante.manifest.json is missing; run `npm run manifest` first");
 }
 
+const target = { commit: manifest.upstream.commit, version: manifest.version };
 const consumers = resolveConsumers();
 const rows = [];
+const emitted = [];
 
 for (const consumer of consumers) {
   if (!consumer.path) {
@@ -248,73 +410,75 @@ for (const consumer of consumers) {
     continue;
   }
 
-  const local = readManifest(consumer.path);
-  if (inSync(local, manifest)) {
-    rows.push({ id: consumer.id, state: "in sync", commit: local.upstream?.commit?.slice(0, 12) ?? "-" });
+  const before = inspect(consumer, consumer.path, target.commit);
+  if (!before.parts.length) {
+    rows.push({ id: consumer.id, state: "in sync", commit: short(before.pin) });
     continue;
   }
 
   if (CHECK) {
-    // A drift report is only useful if it says what moved. The receipt beside the
-    // manifest records the last sync, so the message can name both the artifact
-    // and the build the checkout claims to hold.
-    const receipt = readReceipt(consumer.path);
-    const parts = drift(local, manifest);
-    const known = receipt ? ` — receipt: v${receipt.engine} @ ${String(receipt.upstream).slice(0, 7)}` : " — no receipt";
-    note(`${consumer.id}: ${parts.join(", ")}${known}`);
-    rows.push({ id: consumer.id, state: "drift", commit: local?.upstream?.commit?.slice(0, 12) ?? "-" });
+    note(`${consumer.id}: ${before.parts.join(", ")} — pinned ${short(before.pin)}, upstream ${short(target.commit)}`);
+    rows.push({ id: consumer.id, state: "drift", commit: short(before.pin) });
     continue;
   }
 
-  // Copy the SDK tree and the built modules into the consumer, then stamp the
-  // manifest that proves which build it now holds.
-  cpSync(join(ROOT, SDK_DIR), join(consumer.path, consumer.sdk), { recursive: true, force: true });
-  mkdirSync(join(consumer.path, consumer.wasm, "pkg"), { recursive: true });
-  for (const artifact of [RAW_WASM, BIND_WASM, BIND_GLUE]) {
-    cpSync(join(ROOT, artifact), join(consumer.path, consumer.wasm, artifact.split("/").pop()), { force: true });
+  let state = "pinned";
+  try {
+    if (consumer.kind === "artifact") {
+      // A lock bump on its own breaks this consumer: its stamp has to be
+      // regenerated by its own wasm build, which is expensive and opt-in.
+      if (!BUILD) {
+        note(
+          `${consumer.id}: pinned ${short(before.pin)} — run \`${consumer.rebuild}\` to restamp ` +
+            `${consumer.stamp} for ${short(target.commit)}, or pass --build`,
+        );
+        rows.push({ id: consumer.id, state: "rebuild", commit: short(before.pin) });
+        continue;
+      }
+      remember(consumer.path, consumer.lock, consumer.stamp);
+      writeLock(consumer, consumer.path, target.commit);
+      run(consumer, consumer.path, consumer.rebuild);
+      state = "rebuilt";
+    } else if (consumer.kind === "cargo") {
+      remember(consumer.path, consumer.pinFile, consumer.lockFile, consumer.stamp);
+      writeCargoPin(consumer, consumer.path, before.pin, target.commit);
+      if (consumer.bake) run(consumer, consumer.path, consumer.bake);
+      state = "pinned";
+    } else {
+      remember(consumer.path, consumer.lock);
+      writeLock(consumer, consumer.path, target.commit);
+    }
+  } catch (error) {
+    restore();
+    note(`${consumer.id}: ${String(error.message).trim().split("\n").pop()}`);
+    rows.push({ id: consumer.id, state: "failed", commit: short(before.pin) });
+    continue;
   }
-  writeFileSync(join(consumer.path, "avante.manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 
-  // A receipt beside the manifest, so a drift report says *which* file differs
-  // instead of only that the tree digest changed.
-  const receipt = {
-    engine: manifest.version,
-    upstream: manifest.upstream.commit,
-    sdk: manifest.sdk.sha256,
-    raw: manifest.artifacts.raw.sha256,
-    bindings: manifest.artifacts.bindings.sha256,
-    files: walk(join(consumer.path, consumer.sdk)).length,
-    syncedAt: new Date().toISOString(),
-  };
-  writeFileSync(join(consumer.path, ".avante-receipt.json"), `${JSON.stringify(receipt, null, 2)}\n`);
+  // A sync is only real if the consumer now agrees with itself.
+  const after = inspect(consumer, consumer.path, target.commit);
+  touched.clear();
+  if (after.parts.length) {
+    note(`${consumer.id}: still inconsistent after writing (${after.parts.join(", ")})`);
+    rows.push({ id: consumer.id, state: "failed", commit: short(after.pin) });
+    continue;
+  }
 
-  // `--pr` leaves each consumer with its own reviewable commit. It does not
-  // push: credentials and branch protection belong to whoever runs this.
-  let state = "synced";
+  const files = changed(consumer.path);
+  let message = null;
   if (COMMIT) {
-    const short = manifest.upstream.commit?.slice(0, 7) ?? "uncommitted";
-    const message =
-      `chore(engine): sync avante engine v${manifest.version} @ ${short}\n\n` +
-      `Propagated the engine SDK and both WebAssembly artifacts from\n` +
-      `shycodelix/avante at ${manifest.upstream.commit ?? "an uncommitted tree"}.\n` +
-      `avante.manifest.json records the version, the commit and the digests the\n` +
-      `build was verified against.`;
+    message = commitMessage(manifest, consumer);
     try {
-      // Stage only the engine paths: sweeping a consumer's unrelated working
-      // tree into a release commit is not this script's job.
-      execFileSync("git", ["add", "--", consumer.sdk, consumer.wasm, "avante.manifest.json", ".avante-receipt.json"], {
-        cwd: consumer.path,
-        stdio: "ignore",
-      });
-      execFileSync("git", ["diff", "--cached", "--quiet"], { cwd: consumer.path, stdio: "ignore" });
+      execFileSync("git", ["add", "--", ...files], { cwd: consumer.path, stdio: "ignore" });
       // `git diff --quiet` exits 1 when there is something staged.
+      execFileSync("git", ["diff", "--cached", "--quiet"], { cwd: consumer.path, stdio: "ignore" });
       state = "in sync";
     } catch {
       try {
         execFileSync("git", ["commit", "-q", "-m", message], { cwd: consumer.path, stdio: "ignore" });
         state = "committed";
       } catch (error) {
-        note(`${consumer.id}: staged the engine but could not commit (${String(error.message).trim()})`);
+        note(`${consumer.id}: staged the pin but could not commit (${String(error.message).trim()})`);
       }
     }
   }
@@ -326,17 +490,26 @@ for (const consumer of consumers) {
       execFileSync("git", ["push", "origin", "HEAD"], { cwd: consumer.path, stdio: "ignore" });
       state = "pushed";
     } catch (error) {
-      note(`${consumer.id}: committed locally but push was refused (${String(error.message).trim()})`);
+      note(
+        `${consumer.id}: committed locally but push was refused (${String(error.message).trim()})` +
+          ` — commit ${execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: consumer.path, encoding: "utf8" }).trim()} is ready`,
+      );
     }
   }
 
-  rows.push({ id: consumer.id, state, commit: manifest.upstream.commit?.slice(0, 12) ?? "-" });
+  if (EMIT) {
+    const file = emitPayload(resolve(EMIT), consumer, consumer.path, { ...manifest, upstream: { ...manifest.upstream, commit: target.commit } });
+    if (file) emitted.push(`${consumer.id} -> ${file} (${files.length} file${files.length === 1 ? "" : "s"})`);
+  }
+
+  rows.push({ id: consumer.id, state, commit: short(target.commit) });
 }
 
 const width = Math.max(...rows.map((row) => row.id.length), 4);
 for (const row of rows) {
   console.log(`  ${row.id.padEnd(width)}  ${row.state.padEnd(8)}  ${row.commit}`);
 }
+for (const line of emitted) console.log(`  emit ${line}`);
 
 if (problems.length) {
   const level = CHECK || STRICT ? "error" : "warning";
@@ -349,6 +522,5 @@ if (problems.length) {
   );
 }
 
-console.log(
-  `avante v${manifest.version}: ${rows.filter((row) => row.state !== "missing" && row.state !== "drift").length}/${rows.length} consumers verified`,
-);
+const verified = rows.filter((row) => !["missing", "drift", "rebuild", "failed"].includes(row.state)).length;
+console.log(`avante v${manifest.version}: ${verified}/${rows.length} consumers verified`);

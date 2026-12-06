@@ -1,6 +1,9 @@
 [workspace]
 resolver = "2"
 members = ["crates/avante-engine", "crates/avante-runtime"]
+# Consumer checkouts cloned for `npm run sync` live here; they are separate
+# workspaces and must never be pulled into this one.
+exclude = [".consumers"]
 
 [profile.release]
 opt-level = "s"

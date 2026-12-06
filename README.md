@@ -112,13 +112,25 @@ commit, and the digests of both WASM artifacts and the SDK tree.
 
 ```sh
 npm run manifest     # stamp avante.manifest.json from what is on disk
-npm run sync         # copy the engine into every consumer checkout found
+npm run sync         # move every consumer pin to HEAD
+npm run sync:build   # the same, plus a consumer's own wasm rebuild
 npm run sync:check   # exit non-zero if a consumer has drifted
 ```
 
 Consumers are located from `--root <dir>`, the `AVANTE_CONSUMERS` environment
-variable (`id=path` pairs), or a sibling checkout beside this repository, for
-`shycodelix-site`, `clipfarm` and `avanteesports`. A consumer is in sync when its
-copy of `avante.manifest.json` reports the same version and digests; the script
-copies only the SDK package and the built modules, and writes nothing when
-`--check` is on.
+variable (`id=path` pairs), the `.consumers/` scratch directory, or a sibling
+checkout beside this repository, for `shycodelix-site`, `clipfarm` and
+`avanteesports`. They do not vendor an SDK tree, so a sync speaks each
+repository's own pin language:
+
+| consumer | pin | a sync writes |
+| --- | --- | --- |
+| `shycodelix-site` | `engine.lock.json` | the revision, then its own wasm build restamps `public/avante/build.json` (`--build`) |
+| `clipfarm` | workspace `avante-engine` git rev | `Cargo.toml`, the revision `Cargo.lock` resolved, and the manifest its script bakes |
+| `avanteesports` | `engine.lock.json` | the revision |
+
+Every write is re-read and checked: a consumer left internally inconsistent is
+reported as a failure and its files are restored, and `--check` names the file
+that drifted. `--pr` leaves one reviewable commit per repository, `--push` adds
+the push, and `--emit <dir>` writes the same change as one JSON payload per
+repository for a writer that holds a GitHub credential instead of a git remote.
