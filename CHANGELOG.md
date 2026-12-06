@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- fall back to a full fetch, and say how far behind a pin is (3d78f6e)
 - tell a missing commit from an invented one (7939f1a)
 - say when an older pin ships the same engine (70bc5a6)
 - keep `--root` inside the root, and give the scan a JSON form (1b6b2b1)
@@ -47,6 +48,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d7aad7c)
 - rebuild the avante engine (2dea049)
 - rebuild the avante engine (a7e8f75)
 - rebuild the avante engine (118e295)
@@ -105,4 +107,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 83 commits scanned -->
+<!-- 85 commits scanned -->
