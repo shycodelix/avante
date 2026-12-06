@@ -16,6 +16,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- emit before commit, stage only engine paths, stamp alone (47d814a)
 - join concurrent senders before counting the accepted ones (717bd7d)
 - unblock engine runtime checks (b7fa9ad)
 - settle bounded sends and async work (c9f49c2)
@@ -30,6 +31,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6ccafd8)
 - rebuild the avante engine (b3d7188)
 - rebuild the avante engine (a89c8b6)
 - expose the engine as a Rust workspace (0c6fb35)
@@ -49,4 +51,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 30 commits scanned -->
+<!-- 32 commits scanned -->
