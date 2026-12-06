@@ -12,7 +12,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -418,7 +418,7 @@ test("--pins --json says what the table says, and `--root` scopes the scan", () 
     assert.equal(report.unreachable, 0);
     assert.deepEqual(
       Object.keys(report.pins[0]).sort(),
-      ["behind", "consumer", "file", "ok", "reachable", "reason", "revision", "stale"],
+      ["behind", "consumer", "file", "ok", "reachable", "reason", "revision", "sameEngine", "stale"],
       "a build reads these fields; adding or dropping one is a breaking change",
     );
     assert.equal(report.pins[0].consumer, "avanteesports");
@@ -466,6 +466,11 @@ test("--pins measures the distance to HEAD, and says nothing when there is none"
 
     const table = runSync(["--pins", "--root", fixture.arg]);
     assert.match(table.stdout, new RegExp(`${behind} behind`), "the table carries the same number as the JSON");
+    // The root commit predates the engine HEAD builds, so the distance and the
+    // engine question disagree here — which is exactly the case the marker must
+    // not print.
+    assert.equal(report.pins[0].sameEngine, false, "the root commit ships an older engine");
+    assert.doesNotMatch(table.stdout, /same engine/);
   } finally {
     rmSync(fixture.root, { recursive: true, force: true });
   }
@@ -524,6 +529,18 @@ test("--max-behind fails a pin that ships the same engine from too far back", (t
     for (const id of ["shycodelix-site", "clipfarm", "avanteesports"]) {
       assert.match(limited.stderr, new RegExp(`${id}: pinned`), `${id} has to be named, not just counted`);
     }
+
+    // The scan has to make the same distinction, or the command that tells an
+    // operator what to do would read "behind" and stop there.
+    const scan = runSync(["--pins", "--json", "--root", root]);
+    assert.equal(scan.status, 0, scan.stderr);
+    const pins = JSON.parse(scan.stdout).pins;
+    assert.equal(pins.length, 6, "two files for the site, three for clipfarm, one lock for avanteesports");
+    for (const entry of pins) {
+      assert.equal(entry.sameEngine, true, `${entry.consumer} ships the engine HEAD builds`);
+      assert.equal(entry.behind, behind);
+    }
+    assert.match(runSync(["--pins", "--root", root]).stdout, /same engine/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -546,6 +563,108 @@ test("a coherent fixture family checks clean, and one stale stamp does not", () 
     const stale = runSync(["--check", "--root", root]);
     assert.equal(stale.status, 1, "a consumer whose stamp names another revision must fail");
     assert.match(`${stale.stderr}${stale.stdout}`, /shycodelix-site: public\/avante\/build\.json stamp/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+/* ---------- the emit path, applied back to a tree ---------- */
+
+/** A git repository, so `changed()` can list what the sync touched. */
+function initRepo(directory) {
+  const git = (...args) => execFileSync("git", ["-C", directory, ...args], { stdio: "ignore" });
+  git("init", "--quiet");
+  git("add", "-A");
+  git("-c", "user.email=fixture@example.com", "-c", "user.name=fixture", "commit", "-qm", "fixture");
+}
+
+/**
+ * The smallest script that reproduces the file each consumer's own build writes.
+ * `--emit` runs those scripts before it has anything to emit, and a fixture that
+ * skipped them would test a payload no real sync produces.
+ */
+function writeFixtureBuilders(root) {
+  const write = (relative, contents) => {
+    const file = path.join(root, relative);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, contents, { mode: 0o755 });
+  };
+  write(
+    "shycodelix-site/scripts/build-avante.sh",
+    [
+      "#!/usr/bin/env bash",
+      "set -eu",
+      "node -e '",
+      'const fs = require("node:fs");',
+      'const lock = JSON.parse(fs.readFileSync("engine.lock.json", "utf8"));',
+      'fs.mkdirSync("public/avante", { recursive: true });',
+      'fs.writeFileSync("public/avante/build.json", JSON.stringify({ upstream: { repository: lock.repository, revision: lock.revision } }, null, 2) + "\\n");',
+      'fs.writeFileSync("public/avante/avante_engine.wasm", Buffer.from(lock.revision, "hex"));',
+      "'",
+      "",
+    ].join("\n"),
+  );
+  write(
+    "clipfarm/scripts/sync-avante.mjs",
+    [
+      'import fs from "node:fs";',
+      'const rev = /rev\\s*=\\s*"([0-9a-f]{40})"/.exec(fs.readFileSync("Cargo.toml", "utf8"))[1];',
+      'fs.writeFileSync("avante.manifest.json", JSON.stringify({ engine: { repository: "shycodelix/avante", revision: rev } }, null, 2) + "\\n");',
+      "",
+    ].join("\n"),
+  );
+}
+
+test("--emit writes a payload that reproduces the same consumer tree", () => {
+  // The emit path is what a writer holding a GitHub credential instead of a git
+  // remote consumes, and nothing read it back before: a payload with the wrong
+  // encoding or a file left out would have been a broken release nobody saw.
+  const root = fixtureDir("sync-emit-");
+  const payloads = path.join(root, "payloads");
+  const applied = path.join(root, "applied");
+  const ids = ["shycodelix-site", "clipfarm", "avanteesports"];
+  try {
+    writeFixtureConsumers(root, ROOT_COMMIT);
+    writeFixtureBuilders(root);
+    for (const id of ids) initRepo(path.join(root, id));
+    // A payload replaces bytes on the branch it was written from, so the tree
+    // it is applied to is the one that existed before the sync.
+    mkdirSync(applied);
+    for (const id of ids) execFileSync("cp", ["-a", path.join(root, id), path.join(applied, id)]);
+
+    const emitted = runSync(["--build", "--emit", payloads, "--root", root]);
+    assert.equal(emitted.status, 0, `${emitted.stdout}\n${emitted.stderr}`);
+
+    for (const id of ids) {
+      const payload = JSON.parse(readFileSync(path.join(payloads, `${id}.json`), "utf8"));
+      assert.equal(payload.repo, `shycodelix/${id}`);
+      assert.equal(payload.branch, "main");
+      assert.match(payload.message, /^chore\(engine\): sync avante engine v/);
+      assert.ok(payload.files.length > 0, `${id} emitted no files`);
+      for (const file of payload.files) {
+        const bytes =
+          file.encoding === "base64" ? Buffer.from(file.content, "base64") : Buffer.from(file.content, "utf8");
+        assert.ok(
+          bytes.equals(readFileSync(path.join(root, id, file.path))),
+          `${id}:${file.path} does not round-trip through the payload`,
+        );
+        writeFileSync(path.join(applied, id, file.path), bytes);
+      }
+    }
+
+    // The site serves a module, so its payload has to carry binary as base64:
+    // without this the base64 branch is a claim in a comment, not a tested path.
+    const site = JSON.parse(readFileSync(path.join(payloads, "shycodelix-site.json"), "utf8"));
+    assert.ok(
+      site.files.some((file) => file.path.endsWith(".wasm") && file.encoding === "base64"),
+      "the site payload has to carry its module as base64",
+    );
+
+    // Applying the payloads has to satisfy the same gate a local sync does, or
+    // the two write paths disagree about what a coherent family is.
+    const check = runSync(["--check", "--root", applied]);
+    assert.equal(check.status, 0, `applying the payloads must pass --check: ${check.stderr}\n${check.stdout}`);
+    assert.match(check.stdout, /3\/3 consumers verified/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -279,7 +279,17 @@ function scanPins(consumers) {
     // Reachable and current are different questions. A pin the remote serves
     // and nobody moved for three weeks scans perfectly clean, so the scan says
     // how far back it sits: that number is the whole reason to look at it.
-    entries.push({ consumer: consumer.id, file, ...described, behind: commitsBehind(described.revision, head) });
+    entries.push({
+      consumer: consumer.id,
+      file,
+      ...described,
+      behind: commitsBehind(described.revision, head),
+      // A distance cannot say which pin to move first. "Forty behind, same
+      // engine" is a pin to carry until the next release; "forty behind, new
+      // engine" is drift. The scan answers both, from the same rule `--check`
+      // uses, so the two commands cannot disagree.
+      sameEngine: described.ok ? sameEngine(described.revision) : false,
+    });
   };
   for (const consumer of consumers) {
     if (!consumer.path) continue;
@@ -590,7 +600,7 @@ if (PINS) {
   // The table is for a person; `--json` is for the machine that fails a build.
   // Both read the same entries, so they can never disagree about a pin.
   if (has("--json")) {
-    const pins = entries.map(({ consumer, file, revision, ok, reason, reachable, stale, behind }) => ({
+    const pins = entries.map(({ consumer, file, revision, ok, reason, reachable, stale, behind, sameEngine: same }) => ({
       consumer,
       file,
       revision,
@@ -599,6 +609,7 @@ if (PINS) {
       reachable,
       stale,
       behind,
+      sameEngine: same,
     }));
     console.log(
       JSON.stringify({ pins, checked: entries.length, reachable: pins.length - bad.length, unreachable: bad.length }, null, 2),
@@ -608,7 +619,12 @@ if (PINS) {
   const width = Math.max(4, ...entries.map((entry) => entry.consumer.length));
   for (const entry of entries) {
     const distance = typeof entry.behind === "number" ? `  ${entry.behind} behind` : "";
-    console.log(`  ${entry.consumer.padEnd(width)}  ${short(entry.revision)}  ${entry.file.padEnd(24)}  ${describePinLine(entry)}${distance}`);
+    // Only a pin that is neither HEAD nor a different engine earns the marker:
+    // on a current pin it says nothing, and on a moved engine it would be false.
+    const engine = entry.sameEngine && entry.behind !== null ? "  same engine" : "";
+    console.log(
+      `  ${entry.consumer.padEnd(width)}  ${short(entry.revision)}  ${entry.file.padEnd(24)}  ${describePinLine(entry)}${distance}${engine}`,
+    );
   }
   console.log(
     `pins: ${entries.length} checked, ${entries.length - bad.length} reachable` +

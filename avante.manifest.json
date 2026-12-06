@@ -43,13 +43,13 @@
   "artifacts": {
     "raw": {
       "path": "public/avante/avante_engine.wasm",
-      "bytes": 84406,
-      "sha256": "90cefa955ab10d36a93ab83e671d099a63bffed1633d617427ed41705f2cda5e"
+      "bytes": 84505,
+      "sha256": "8eda1da5cfcc5d598806e7501327358927c4890e941aaedb485c7c8446b1180c"
     },
     "bindings": {
       "path": "public/avante/pkg/avante_engine_bg.wasm",
-      "bytes": 112431,
-      "sha256": "d00d33aa20396386ca09b52f999be45a8bb712b437f70f99b4cf8bf6eb1b53c4",
+      "bytes": 112462,
+      "sha256": "d6f25846554688ec1d64f03b96b8397a6f00e09082dc1b65d18ccdc6834e3593",
       "glue": "public/avante/pkg/avante_engine.js",
       "glueSha256": "fdfd083b027e9232ede06661fab8b1073ff51ba5b09bbde30af59cb76737f52e"
     }

@@ -18,7 +18,7 @@ use std::collections::HashMap;
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
-use avante_engine::{step_body, Aabb, Ray, World};
+use avante_engine::{step_body, Aabb, Input, Ray, World};
 
 const SAMPLES: usize = 5;
 const CHECK_BUDGET: usize = 500_000;
@@ -58,8 +58,10 @@ fn main() {
             black_box(black_box(&ray_world).raycast(black_box(&ray)));
         }));
 
-        // A ray aimed straight at the first collider: the miss case above skips
-        // every narrow phase, so the hit path needs its own number.
+        // A ray aimed straight at the first collider. The miss above is a *near*
+        // miss, so it still hands the shapes in the cells it crosses to the
+        // narrow phase: these two rows compare hit and miss, not walk and
+        // broadphase.
         let (target_x, target_z) = collider_position(0);
         let aimed = Ray {
             origin: [target_x, 1.65, target_z + 20.0],
@@ -70,9 +72,13 @@ fn main() {
             black_box(black_box(&ray_world).raycast(black_box(&aimed)));
         }));
 
-        // The per-frame path, which stops the walk at the nearest hit instead of
-        // collecting every candidate first. Same answer, less narrow phase.
+        // Both borrow flavours of both questions. When the shared and the
+        // reusing rows differ, the cost is in the query path rather than in the
+        // grid, which is the distinction that decides what to fix.
         let mut hot_world = crate::ray_world(count);
+        results.push(report("raycast_mut miss", count, iterations, || {
+            black_box(black_box(&mut hot_world).raycast_mut(black_box(&ray)));
+        }));
         results.push(report("raycast_mut hit", count, iterations, || {
             black_box(black_box(&mut hot_world).raycast_mut(black_box(&aimed)));
         }));
@@ -98,6 +104,24 @@ fn main() {
                 black_box((position, velocity));
             }));
         }
+
+        // The same body step with the grid in front of it: the rows above hand
+        // the free function every door in the district, and this one lets the
+        // world collect only the cells a body of that reach can touch.
+        let mut walk_world = crate::ray_world(count);
+        let input = Input {
+            forward: 1.0,
+            ..Input::default()
+        };
+        results.push(report("step_walk (broadphase)", count, iterations, || {
+            // A step moves the walker; reset it so every iteration asks the same
+            // question of the same cells.
+            let world = black_box(&mut walk_world);
+            world.player = [0.0, 1.65, 0.0];
+            world.velocity = [0.0, 0.0, 0.0];
+            world.step_walk(black_box(&input));
+            black_box(world.player);
+        }));
     }
 
     if let Some(path) = baseline {

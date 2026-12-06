@@ -285,26 +285,44 @@ impl World {
     }
 
     /// The body of [`World::raycast`], split out so the counters wrap it once.
+    ///
+    /// The walk and the narrow phase are interleaved here for the same reason
+    /// the reusing path does it: a shared borrow used to collect every shape
+    /// along the ray into a fresh `Vec`, sort it and dedup it before testing any
+    /// of them, so a hundred-metre miss among ten thousand shapes cost about
+    /// ten times what the identical query costs on the reusing path. Testing a
+    /// shape twice is harmless — the nearest hit wins — so the duplicates a
+    /// multi-cell shape produces are tolerated instead of paid for by every ray.
     fn raycast_nearest(&self, ray: &Ray) -> Option<Hit> {
         let mut best: Option<Hit> = None;
         if self.uses_broadphase() {
-            let mut ids: Vec<u32> = Vec::with_capacity(32);
-            self.grid.query_ray(ray, &mut ids);
-            // A shape spanning cells is reported once per cell; sort + dedup
-            // makes the narrow phase visit each shape exactly once.
-            ids.sort_unstable_by_key(|id| broadphase::unpack(*id));
-            ids.dedup();
-            self.counters
-                .candidates
-                .set(self.counters.candidates.get() + ids.len() as u64);
-            for id in ids {
+            let mut tested = 0u64;
+            // Held locally for the walk: reaching through `self` per candidate
+            // is a pointer chase the reusing path does not pay, and it showed
+            // up as a 2x gap between two identical walks.
+            let targets = &self.targets;
+            let boxes = &self.boxes;
+            self.grid.ray_walk(ray, |id, next| {
                 let (slot, is_box) = broadphase::unpack(id);
-                if is_box {
-                    self.test_box(ray, slot, &mut best);
+                tested += 1;
+                let found = if is_box {
+                    boxes.get(slot).and_then(|body| hit_box(ray, body))
                 } else {
-                    self.test_target(ray, slot, &mut best);
+                    targets.get(slot).and_then(|target| hit_target(ray, target))
+                };
+                if let Some(hit) = found {
+                    if best.map(|existing| hit.t < existing.t).unwrap_or(true) {
+                        best = Some(hit);
+                    }
                 }
-            }
+                // A hit no farther than the next cell's entry makes every
+                // remaining cell irrelevant.
+                match best {
+                    Some(hit) => hit.t > next,
+                    None => true,
+                }
+            });
+            self.counters.candidates.set(self.counters.candidates.get() + tested);
         } else {
             // A small scene pays for the walk instead of the grid, but the narrow
             // phase still ran, so the counter must say so or `stats()` would
