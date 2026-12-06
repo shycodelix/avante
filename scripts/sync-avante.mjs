@@ -33,6 +33,7 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { assertRevision, describePin, describePinLine, onRef, resolveCommit } from "./pin-guard.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -99,6 +100,7 @@ const COMMIT = has("--pr") || has("--push");
 const PUSH = has("--push");
 const EMIT = valueOf("--emit");
 const ROOT_DIR = valueOf("--root");
+const PINS = has("--pins");
 
 const problems = [];
 const note = (message) => problems.push(message);
@@ -250,6 +252,33 @@ function buildManifest() {
 
 /* ---------- consumer discovery ---------- */
 
+/**
+ * Every revision the consumers pin, checked against this checkout's history.
+ * Read-only on purpose: a scan must never move a pin, so it never enters the
+ * write path.
+ */
+function scanPins(consumers) {
+  const entries = [];
+  const add = (consumer, file, revision) => {
+    if (!revision) return;
+    entries.push({ consumer: consumer.id, file, ...describePin(revision, { cwd: ROOT }) });
+  };
+  for (const consumer of consumers) {
+    if (!consumer.path) continue;
+    if (consumer.kind === "cargo") {
+      add(consumer, consumer.pinFile, cargoPin(readOrNull(join(consumer.path, consumer.pinFile)) ?? ""));
+      add(consumer, consumer.lockFile, cargoLockedRev(readOrNull(join(consumer.path, consumer.lockFile)) ?? ""));
+      add(consumer, consumer.stamp, readJson(join(consumer.path, consumer.stamp))?.engine?.revision);
+    } else {
+      add(consumer, consumer.lock, readJson(join(consumer.path, consumer.lock))?.revision);
+      if (consumer.stamp) {
+        add(consumer, consumer.stamp, readJson(join(consumer.path, consumer.stamp))?.upstream?.revision);
+      }
+    }
+  }
+  return entries;
+}
+
 function resolveConsumers() {
   const configured = new Map();
   for (const pair of (process.env.AVANTE_CONSUMERS || "").split(",")) {
@@ -327,6 +356,17 @@ function inspect(consumer, target, commit) {
     if (!current(pin)) parts.push(`Cargo.toml rev ${short(pin)}`);
     if (!current(locked)) parts.push(`Cargo.lock rev ${short(locked)}`);
     if (!current(stamp?.engine?.revision)) parts.push("avante.manifest.json");
+    // A pin that names no commit is drift of the worst kind: it compares clean in
+    // every diff and fails on the machine that tries to fetch it.
+    for (const [file, value] of [
+      [consumer.pinFile, pin],
+      [consumer.lockFile, locked],
+      [consumer.stamp, stamp?.engine?.revision],
+    ]) {
+      if (!value) continue;
+      const check = resolveCommit(value, ROOT);
+      if (!check.ok) parts.push(`${file}: ${check.reason}`);
+    }
     return { pin: locked ?? pin, stamp, parts };
   }
 
@@ -343,6 +383,14 @@ function inspect(consumer, target, commit) {
   const stamp = consumer.stamp ? readJson(join(target, consumer.stamp)) : null;
   if (consumer.stamp && stamp && stamp.upstream?.revision !== lock.revision) {
     parts.push(`${consumer.stamp} stamp`);
+  }
+  for (const [file, value] of [
+    [consumer.lock, lock.revision],
+    [consumer.stamp, stamp?.upstream?.revision],
+  ]) {
+    if (!value) continue;
+    const check = resolveCommit(value, ROOT);
+    if (!check.ok) parts.push(`${file}: ${check.reason}`);
   }
   return { pin: lock.revision, stamp, parts };
 }
@@ -491,6 +539,31 @@ if (!WRITE) {
 
 const target = { commit: manifest.upstream.commit, version: manifest.version };
 const consumers = resolveConsumers();
+
+if (PINS) {
+  const entries = scanPins(consumers);
+  const width = Math.max(4, ...entries.map((entry) => entry.consumer.length));
+  for (const entry of entries) {
+    console.log(`  ${entry.consumer.padEnd(width)}  ${short(entry.revision)}  ${entry.file.padEnd(24)}  ${describePinLine(entry)}`);
+  }
+  const bad = entries.filter((entry) => !entry.ok || entry.reachable === false);
+  console.log(
+    `pins: ${entries.length} checked, ${entries.length - bad.length} reachable` +
+      `${bad.length ? `, ${bad.length} unreachable` : ""}`,
+  );
+  process.exit(bad.length ? 1 : 0);
+}
+
+// The revision about to be written into one consumer's lock or build stamp has to
+// be a commit this checkout has. A lock written from an invented sha reads as
+// pinned forever and fails on the machine that tries to fetch it, so the run stops
+// before any file is touched.
+try {
+  assertRevision(target.commit, "manifest upstream revision", { cwd: ROOT });
+} catch (error) {
+  console.error(`sync-avante — ${error.message}`);
+  process.exit(1);
+}
 const rows = [];
 const emitted = [];
 

@@ -14,7 +14,8 @@
     "procgen:check": "node scripts/procgen-report.mjs --seed 24301 --radius 4 --check",
     "manifest": "node scripts/sync-avante.mjs --write",
     "sync": "node scripts/sync-avante.mjs",
-    "sync:check": "node scripts/sync-avante.mjs --check",
+    "sync:check": "node scripts/sync-avante.mjs --check && node scripts/sync-avante.mjs --pins",
+    "pins": "node scripts/sync-avante.mjs --pins",
     "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk && npm run procgen:check",
     "sync:build": "node scripts/sync-avante.mjs --build"
   },
