@@ -256,24 +256,10 @@ impl World {
         let Some(target) = self.targets.get(slot) else {
             return;
         };
-        if !target.alive {
-            return;
-        }
-        let sphere = Sphere { x: target.x, y: target.y, z: target.z, r: target.r };
-        let Some(t) = ray_sphere(ray, &sphere) else {
-            return;
-        };
-        if best.map(|hit| t < hit.t).unwrap_or(true) {
-            *best = Some(Hit {
-                entity: target.entity,
-                t,
-                point: [
-                    ray.origin[0] + ray.dir[0] * t,
-                    ray.origin[1] + ray.dir[1] * t,
-                    ray.origin[2] + ray.dir[2] * t,
-                ],
-                target: true,
-            });
+        if let Some(hit) = hit_target(ray, target) {
+            if best.map(|existing| hit.t < existing.t).unwrap_or(true) {
+                *best = Some(hit);
+            }
         }
     }
 
@@ -281,29 +267,50 @@ impl World {
         let Some(body) = self.boxes.get(slot) else {
             return;
         };
-        let aabb = Aabb::new(body.min, body.max);
-        let Some(t) = ray_aabb(ray, &aabb) else {
-            return;
-        };
-        if best.map(|hit| t < hit.t).unwrap_or(true) {
-            *best = Some(Hit {
-                entity: body.entity,
-                t,
-                point: [
-                    ray.origin[0] + ray.dir[0] * t,
-                    ray.origin[1] + ray.dir[1] * t,
-                    ray.origin[2] + ray.dir[2] * t,
-                ],
-                target: false,
-            });
+        if let Some(hit) = hit_box(ray, body) {
+            if best.map(|existing| hit.t < existing.t).unwrap_or(true) {
+                *best = Some(hit);
+            }
         }
+    }
+
+    /// The same nearest-hit rule as [`World::raycast`], but reusing the world's
+    /// candidate buffer instead of allocating one per call. This is the path a
+    /// per-frame camera arm or a line-of-sight check takes; `raycast` stays for
+    /// callers holding only a shared borrow.
+    pub fn raycast_mut(&mut self, ray: &Ray) -> Option<Hit> {
+        if !self.uses_broadphase() {
+            return self.raycast(ray);
+        }
+        self.grid.query_ray(ray, &mut self.candidates);
+        self.candidates.sort_unstable_by_key(|id| broadphase::unpack(*id));
+        self.candidates.dedup();
+
+        let mut best: Option<Hit> = None;
+        for id in &self.candidates {
+            let (slot, is_box) = broadphase::unpack(*id);
+            let found = if is_box {
+                self.boxes.get(slot).and_then(|body| hit_box(ray, body))
+            } else {
+                self.targets
+                    .get(slot)
+                    .filter(|target| target.alive)
+                    .and_then(|target| hit_target(ray, target))
+            };
+            if let Some(hit) = found {
+                if best.map(|existing| hit.t < existing.t).unwrap_or(true) {
+                    best = Some(hit);
+                }
+            }
+        }
+        best
     }
 
     /// Fire along a direction. Counts the shot, and the hit if there is one.
     pub fn fire(&mut self, dir: [f32; 3], max: f32, head_height: f32) -> Option<Hit> {
         self.fired += 1;
         let ray = Ray { origin: self.player, dir, max };
-        let hit = self.raycast(&ray);
+        let hit = self.raycast_mut(&ray);
         if let Some(found) = hit {
             if found.target {
                 self.hits += 1;
@@ -467,6 +474,42 @@ impl World {
         out.push_str("}}");
         out
     }
+}
+
+/// One sphere against one ray, as a hit. Keeping this free-standing is what
+/// lets both the shared-borrow and the reusable-buffer raycast share one rule.
+fn hit_target(ray: &Ray, target: &Target) -> Option<Hit> {
+    if !target.alive {
+        return None;
+    }
+    let sphere = Sphere { x: target.x, y: target.y, z: target.z, r: target.r };
+    let t = ray_sphere(ray, &sphere)?;
+    Some(Hit {
+        entity: target.entity,
+        t,
+        point: [
+            ray.origin[0] + ray.dir[0] * t,
+            ray.origin[1] + ray.dir[1] * t,
+            ray.origin[2] + ray.dir[2] * t,
+        ],
+        target: true,
+    })
+}
+
+/// One box against one ray, as a hit.
+fn hit_box(ray: &Ray, body: &BoxBody) -> Option<Hit> {
+    let aabb = Aabb::new(body.min, body.max);
+    let t = ray_aabb(ray, &aabb)?;
+    Some(Hit {
+        entity: body.entity,
+        t,
+        point: [
+            ray.origin[0] + ray.dir[0] * t,
+            ray.origin[1] + ray.dir[1] * t,
+            ray.origin[2] + ray.dir[2] * t,
+        ],
+        target: false,
+    })
 }
 
 fn push_f32(out: &mut String, value: f32) {

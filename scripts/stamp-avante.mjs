@@ -20,6 +20,7 @@ const SOURCES = [
   "crates/avante-engine/src/broadphase.rs",
   "crates/avante-engine/src/vehicle.rs",
   "crates/avante-engine/src/abi.rs",
+  "crates/avante-engine/src/bindings.rs",
 ];
 
 const BIND_WASM = "public/avante/pkg/avante_engine_bg.wasm";

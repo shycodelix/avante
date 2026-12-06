@@ -135,7 +135,9 @@ pub extern "C" fn av_ray(ox: f32, oy: f32, oz: f32, dx: f32, dy: f32, dz: f32, m
 #[no_mangle]
 pub extern "C" fn av_query(ox: f32, oy: f32, oz: f32, dx: f32, dy: f32, dz: f32, max: f32) -> f32 {
     let ray = crate::Ray { origin: [ox, oy, oz], dir: [dx, dy, dz], max };
-    match world().raycast(&ray) {
+    // The camera arm and the line-of-sight check run every frame, so they take
+    // the path that reuses the candidate buffer instead of allocating.
+    match world().raycast_mut(&ray) {
         Some(found) => {
             HIT_ENTITY.store(found.entity.index, Ordering::Relaxed);
             HIT_TARGET.store(if found.target { 1 } else { 0 }, Ordering::Relaxed);

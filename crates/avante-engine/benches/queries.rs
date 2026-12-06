@@ -21,6 +21,18 @@ fn main() {
             black_box(black_box(&ray_world).raycast(black_box(&ray)));
         });
 
+        // A ray aimed straight at the first collider: the miss case above skips
+        // every narrow phase, so the hit path needs its own number.
+        let (target_x, target_z) = collider_position(0);
+        let aimed = Ray {
+            origin: [target_x, 1.65, target_z + 20.0],
+            dir: [0.0, 0.0, -1.0],
+            max: 40.0,
+        };
+        report("raycast hit", count, iterations, || {
+            black_box(black_box(&ray_world).raycast(black_box(&aimed)));
+        });
+
         for contact in [false, true] {
             let walls = walls(count, contact);
             let name = if contact {

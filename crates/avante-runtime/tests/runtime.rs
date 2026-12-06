@@ -144,6 +144,34 @@ fn a_job_queue_cancels_before_a_job_starts() {
     assert!(queue.is_empty());
 }
 
+#[tokio::test]
+async fn send_wait_blocks_until_there_is_room() {
+    let channel = Channel::<u8>::bounded(1);
+    channel.send(1).expect("the first value fits");
+
+    // `spawn` returns nothing on either target (a browser cannot join a task),
+    // so the task reports through a channel, which is the idiom subsystems use.
+    let writer = channel.clone();
+    let report = Channel::<bool>::bounded(1);
+    let reporter = report.clone();
+    avante_runtime::spawn(async move {
+        let delivered = writer.send_wait(2).await.is_ok();
+        let _ = reporter.send(delivered);
+    });
+
+    // A blocked send must not queue behind the limit.
+    avante_runtime::sleep_ms(10).await;
+    assert_eq!(channel.len(), 1, "two values must never sit in a one-slot channel");
+    assert!(report.try_recv().is_none(), "a blocked send has not completed");
+
+    assert_eq!(channel.try_recv(), Some(1), "draining wakes the writer");
+    let delivered = avante_runtime::timeout(Duration::from_secs(2), report.recv())
+        .await
+        .expect("send_wait must finish once there is room");
+    assert_eq!(delivered, Some(true), "the waited send must succeed");
+    assert_eq!(channel.try_recv(), Some(2), "the waited value arrived in order");
+}
+
 #[test]
 fn a_job_queue_runs_higher_priority_first() {
     let mut queue = JobQueue::new();

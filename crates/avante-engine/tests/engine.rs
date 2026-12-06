@@ -164,6 +164,99 @@ fn the_broadphase_agrees_with_a_linear_scan() {
     assert!(small.fire([0.0, 0.0, -1.0], 50.0, 0.0).is_some());
 }
 
+/// The nearest hit walked shape by shape, used as the reference the broadphase
+/// has to match.
+fn linear_best(world: &World, ray: &Ray) -> Option<(f32, u32, bool)> {
+    let mut best: Option<(f32, u32, bool)> = None;
+    for target in &world.targets {
+        if !target.alive {
+            continue;
+        }
+        let sphere = Sphere { x: target.x, y: target.y, z: target.z, r: target.r };
+        if let Some(t) = ray_sphere(ray, &sphere) {
+            if best.map(|(near, _, _)| t < near).unwrap_or(true) {
+                best = Some((t, target.entity.index, true));
+            }
+        }
+    }
+    for body in &world.boxes {
+        let aabb = Aabb::new(body.min, body.max);
+        if let Some(t) = ray_aabb(ray, &aabb) {
+            if best.map(|(near, _, _)| t < near).unwrap_or(true) {
+                best = Some((t, body.entity.index, false));
+            }
+        }
+    }
+    best
+}
+
+#[test]
+fn the_broadphase_agrees_on_many_pseudo_random_rays() {
+    let mut world = World::new(21);
+    for index in 0..60 {
+        let x = ((index * 13) % 37) as f32 - 18.0;
+        let y = 1.0 + ((index * 7) % 5) as f32 * 0.35;
+        let z = -(((index * 11) % 41) as f32) - 4.0;
+        world.spawn_target(x, y, z, 0.45 + ((index % 3) as f32) * 0.1);
+        world.spawn_box([x - 0.6, 0.0, z - 0.6], [x + 0.6, 2.2, z + 0.6]);
+    }
+    assert!(world.uses_broadphase(), "120 shapes must take the grid path");
+
+    // A deterministic generator: the same 200 rays every run.
+    let mut seed = 0x2545_f491u32;
+    let mut unit = move || {
+        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        (seed >> 8) as f32 / 16_777_216.0
+    };
+
+    // Half the rays are aimed at a real target so the narrow phase is actually
+    // exercised; a purely random fan in a sparse scene mostly measures misses.
+    let centers: Vec<[f32; 3]> = world.targets.iter().map(|t| [t.x, t.y, t.z]).collect();
+    assert!(!centers.is_empty());
+
+    let mut hits = 0;
+    for index in 0..200 {
+        let origin = [unit() * 40.0 - 20.0, unit() * 3.0, unit() * 20.0 + 6.0];
+        let aim = if index % 2 == 0 {
+            centers[(index * 7) % centers.len()]
+        } else {
+            [unit() * 36.0 - 18.0, 1.0 + unit() * 1.4, -(unit() * 41.0 + 4.0)]
+        };
+        let mut dir = [aim[0] - origin[0], aim[1] - origin[1], aim[2] - origin[2]];
+        let length = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt().max(1e-3);
+        dir = [dir[0] / length, dir[1] / length, dir[2] / length];
+        let ray = Ray { origin, dir, max: 60.0 };
+
+        match (world.raycast(&ray), linear_best(&world, &ray)) {
+            (None, None) => {}
+            (Some(hit), Some((t, entity, target))) => {
+                assert!((hit.t - t).abs() < 1e-4, "distance drifted: {} vs {t}", hit.t);
+                assert_eq!(hit.entity.index, entity, "different entity");
+                assert_eq!(hit.target, target, "different kind");
+                hits += 1;
+            }
+            (grid, linear) => panic!("grid {grid:?} disagrees with linear {linear:?}"),
+        }
+    }
+    assert!(hits > 80, "the sample must actually hit things, got {hits}");
+
+    // The reusable-buffer path has to answer identically to the allocating one.
+    for _ in 0..50 {
+        let origin = [unit() * 40.0 - 20.0, unit() * 3.0, unit() * 20.0 + 6.0];
+        let ray = Ray { origin, dir: [0.0, -0.05, -1.0], max: 60.0 };
+        let shared = world.raycast(&ray);
+        let reused = world.raycast_mut(&ray);
+        match (shared, reused) {
+            (None, None) => {}
+            (Some(a), Some(b)) => {
+                assert!((a.t - b.t).abs() < 1e-6, "raycast_mut disagreeed on distance");
+                assert_eq!(a.entity, b.entity, "raycast_mut disagreeed on entity");
+            }
+            (a, b) => panic!("raycast {a:?} and raycast_mut {b:?} disagree"),
+        }
+    }
+}
+
 #[test]
 fn a_cartridge_says_what_it_holds() {
     let mut world = World::new(3);

@@ -200,6 +200,10 @@ pub struct Channel<T> {
     inner: imp::Channel<T>,
     capacity: usize,
     len: Arc<AtomicUsize>,
+    /// Woken whenever a reader takes a value, so `send_wait` can stop waiting.
+    /// Native only: the browser has nothing to wait on.
+    #[cfg(not(target_arch = "wasm32"))]
+    drained: Arc<tokio::sync::Notify>,
 }
 
 impl<T> Channel<T> {
@@ -209,6 +213,8 @@ impl<T> Channel<T> {
             inner: imp::Channel::new_unbounded(),
             capacity,
             len: Arc::new(AtomicUsize::new(0)),
+            #[cfg(not(target_arch = "wasm32"))]
+            drained: Arc::new(tokio::sync::Notify::new()),
         }
     }
 
@@ -241,13 +247,36 @@ impl<T> Channel<T> {
     pub fn try_recv(&self) -> Option<T> {
         let value = self.inner.try_recv()?;
         self.len.fetch_sub(1, Ordering::Relaxed);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.drained.notify_one();
         Some(value)
     }
 
     pub async fn recv(&self) -> Option<T> {
         let value = self.inner.recv().await?;
         self.len.fetch_sub(1, Ordering::Relaxed);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.drained.notify_one();
         Some(value)
+    }
+
+    /// Wait for room, then send. Native only by design: a browser has no second
+    /// thread to park, so an async "wait for capacity" there would be a spin
+    /// wearing a different hat. On `wasm32` a producer gets `send`'s `Err` and
+    /// decides what to drop.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub async fn send_wait(&self, value: T) -> Result<(), T> {
+        loop {
+            if self.is_closed() {
+                return Err(value);
+            }
+            if !self.is_full() {
+                return self.send(value);
+            }
+            // `notify_one` leaves a permit behind, so a drain that landed
+            // between the check and this await still resolves immediately.
+            self.drained.notified().await;
+        }
     }
 
     /// How many values are queued right now.
@@ -276,6 +305,8 @@ impl<T> Clone for Channel<T> {
             inner: self.inner.clone(),
             capacity: self.capacity,
             len: Arc::clone(&self.len),
+            #[cfg(not(target_arch = "wasm32"))]
+            drained: Arc::clone(&self.drained),
         }
     }
 }

@@ -6,16 +6,16 @@
 //! cell → shape map that is maintained on spawn, on move and on respawn, so a
 //! query only visits the cells a ray or a body can actually touch.
 //!
-//! No dependencies on purpose. `BTreeMap` rather than `HashMap` keeps it
-//! deterministic (the same scene always iterates the same way) and keeps the
-//! standard library's random hasher out of a wasm module.
+//! No dependencies and no hasher on purpose. Both maps are sorted `Vec`s with a
+//! binary-search lookup: deterministic iteration, no random seed (a wasm module
+//! has no OS entropy), and a fraction of the code a `BTreeMap` pulls into the
+//! artifact — which matters when the whole module ships to a browser.
 //!
 //! Ids are packed: `(array_index << 1) | is_box`. The grid indexes into
 //! `World::targets` and `World::boxes`, which are append-only, so an id stays
 //! valid for the life of the world.
 
 use crate::{Aabb, Ray};
-use std::collections::BTreeMap;
 
 /// Eight metres is roughly a lane barricade plus a car: small enough that a
 /// cell holds a handful of shapes, large enough that a ray crosses few cells.
@@ -28,6 +28,8 @@ const MAX_STEPS: usize = 4096;
 /// Cells one shape may occupy before it is treated as scene-sized. A kilometre
 /// floor slab belongs in the overflow list, not in two million buckets.
 const MAX_SHAPE_CELLS: usize = 512;
+
+type Cell = [i32; 3];
 
 /// Pack an array index and a kind bit into one id.
 pub fn pack(index: usize, is_box: bool) -> u32 {
@@ -48,8 +50,11 @@ fn cell_of(value: f32, size: f32) -> i32 {
 #[derive(Clone, Debug)]
 pub struct Grid {
     size: f32,
-    buckets: BTreeMap<[i32; 3], Vec<u32>>,
-    owned: BTreeMap<u32, Vec<[i32; 3]>>,
+    /// `(cell, ids)`, sorted by cell.
+    buckets: Vec<(Cell, Vec<u32>)>,
+    /// `(id, occupied cells)`, sorted by id.
+    owned: Vec<(u32, Vec<Cell>)>,
+    /// Shapes too large to bucket; every query tests them.
     overflow: Vec<u32>,
 }
 
@@ -63,14 +68,33 @@ impl Grid {
     pub fn new(size: f32) -> Self {
         Grid {
             size: if size.is_finite() && size > 0.0 { size } else { DEFAULT_CELL },
-            buckets: BTreeMap::new(),
-            owned: BTreeMap::new(),
+            buckets: Vec::new(),
+            owned: Vec::new(),
             overflow: Vec::new(),
         }
     }
 
     pub fn cell_size(&self) -> f32 {
         self.size
+    }
+
+    fn cell_slot(&self, key: &Cell) -> Result<usize, usize> {
+        self.buckets.binary_search_by(|(existing, _)| existing.cmp(key))
+    }
+
+    fn owner_slot(&self, id: u32) -> Result<usize, usize> {
+        self.owned.binary_search_by_key(&id, |(key, _)| *key)
+    }
+
+    fn bucket_mut(&mut self, key: Cell) -> &mut Vec<u32> {
+        let index = match self.cell_slot(&key) {
+            Ok(index) => index,
+            Err(index) => {
+                self.buckets.insert(index, (key, Vec::new()));
+                index
+            }
+        };
+        &mut self.buckets[index].1
     }
 
     /// Index a shape by its bounds. Re-inserting the same id moves it, which is
@@ -94,7 +118,8 @@ impl Grid {
         if total > MAX_SHAPE_CELLS {
             // Scene-sized: every query tests it, no bucket can own it.
             self.overflow.push(id);
-            self.owned.insert(id, Vec::new());
+            let slot = self.owned_slot_for(id);
+            self.owned.insert(slot, (id, Vec::new()));
             return;
         }
 
@@ -103,31 +128,48 @@ impl Grid {
             for y in lo[1]..=hi[1] {
                 for z in lo[2]..=hi[2] {
                     let key = [x, y, z];
-                    self.buckets.entry(key).or_default().push(id);
+                    self.bucket_mut(key).push(id);
                     keys.push(key);
                 }
             }
         }
-        self.owned.insert(id, keys);
+        let slot = self.owned_slot_for(id);
+        self.owned.insert(slot, (id, keys));
+    }
+
+    fn owned_slot_for(&self, id: u32) -> usize {
+        match self.owner_slot(id) {
+            Ok(index) => {
+                // `insert` removed the old entry first, so this is defensive:
+                // replacing in place would need a slice swap, and one extra
+                // sorted insert is not worth the unsafe.
+                let _ = index;
+                self.owned
+                    .binary_search_by_key(&id, |(key, _)| *key)
+                    .unwrap_or_else(|slot| slot)
+            }
+            Err(slot) => slot,
+        }
     }
 
     /// Forget a shape. Returns whether it was indexed.
     pub fn remove(&mut self, id: u32) -> bool {
         if let Some(position) = self.overflow.iter().position(|entry| *entry == id) {
             self.overflow.swap_remove(position);
-            self.owned.remove(&id);
-            return true;
         }
-        let Some(keys) = self.owned.remove(&id) else {
+
+        let Ok(slot) = self.owner_slot(id) else {
             return false;
         };
+        let (_, keys) = self.owned.remove(slot);
         for key in keys {
-            if let Some(bucket) = self.buckets.get_mut(&key) {
+            if let Ok(index) = self.cell_slot(&key) {
+                let bucket = &mut self.buckets[index].1;
                 if let Some(position) = bucket.iter().position(|entry| *entry == id) {
                     bucket.swap_remove(position);
                 }
                 if bucket.is_empty() {
-                    self.buckets.remove(&key);
+                    self.buckets.remove(index);
                 }
             }
         }
@@ -163,8 +205,8 @@ impl Grid {
         }
 
         for _ in 0..MAX_STEPS {
-            if let Some(bucket) = self.buckets.get(&cell) {
-                out.extend_from_slice(bucket);
+            if let Ok(index) = self.cell_slot(&cell) {
+                out.extend_from_slice(&self.buckets[index].1);
             }
             // Leave the current cell through the nearest face.
             let axis = if t_max[0] <= t_max[1] && t_max[0] <= t_max[2] {
@@ -200,14 +242,14 @@ impl Grid {
         ];
         let span = |axis: usize| (hi[axis] - lo[axis] + 1).max(1) as usize;
         if span(0).saturating_mul(span(1)).saturating_mul(span(2)) > MAX_STEPS {
-            out.extend(self.owned.keys().copied());
+            out.extend(self.owned.iter().map(|(id, _)| *id));
             return;
         }
         for x in lo[0]..=hi[0] {
             for y in lo[1]..=hi[1] {
                 for z in lo[2]..=hi[2] {
-                    if let Some(bucket) = self.buckets.get(&[x, y, z]) {
-                        out.extend_from_slice(bucket);
+                    if let Ok(index) = self.cell_slot(&[x, y, z]) {
+                        out.extend_from_slice(&self.buckets[index].1);
                     }
                 }
             }
@@ -232,7 +274,7 @@ impl Grid {
     pub fn bounds(&self) -> Option<Aabb> {
         let mut min = [f32::INFINITY; 3];
         let mut max = [f32::NEG_INFINITY; 3];
-        for key in self.buckets.keys() {
+        for (key, _) in &self.buckets {
             for axis in 0..3 {
                 min[axis] = min[axis].min(key[axis] as f32 * self.size);
                 max[axis] = max[axis].max((key[axis] + 1) as f32 * self.size);
