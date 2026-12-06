@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- preset badges, a plane cache, tier cooldown and framed telemetry (db90577)
 - count what the broadphase does and export it as stats (49bc833)
 - motion-aware governor, preset resolution bands, coalesced telemetry (a46fc1b)
 - add a grid broadphase, bounded channels, priority jobs and SDK batch work (951279a)
@@ -14,6 +15,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- unblock engine runtime checks (b7fa9ad)
+- settle bounded sends and async work (c9f49c2)
 - launch jumps from the ground only (0ab0b17)
 - refresh the Avante source artifact stamp (95356ff)
 
@@ -32,4 +35,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 14 commits scanned -->
+<!-- 18 commits scanned -->
