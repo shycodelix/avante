@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- sampler, stream commit and honest streaming pressure (14af7dd)
 - cache, mesh and instancing for streamed sectors (d706c33)
 - generate sectors from a seed and stream free assets (7dddd19)
 - sync consumers by their real pins, with an emit path (a7c773a)
@@ -34,6 +35,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (88e2495)
 - rebuild the avante engine (48f7459)
 - rebuild the avante engine (83fd8bd)
 - rebuild the avante engine (34a4f8f)
@@ -62,4 +64,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 43 commits scanned -->
+<!-- 45 commits scanned -->
