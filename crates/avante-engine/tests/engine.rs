@@ -1,5 +1,5 @@
 use avante_engine::{
-    ray_aabb, ray_sphere, Aabb, Allocator, Input, Ray, Sphere, Vehicle, World,
+    ray_aabb, ray_sphere, Aabb, Allocator, Grid, Input, Ray, Sphere, Vehicle, World,
 };
 
 fn ray(origin: [f32; 3], dir: [f32; 3], max: f32) -> Ray {
@@ -427,6 +427,98 @@ fn a_reversed_street_ray_does_not_skip_a_facade() {
     let ray = ray([0.0, 1.65, 0.0], [0.0, 0.0, 1.0], 90.0);
     assert!(world.raycast(&ray).is_none(), "the middle of the street is clear");
     assert_eq!(world.stats().candidates, 4, "one façade per block, not one per cell");
+}
+
+#[test]
+fn re_inserting_a_shape_where_it_already_is_changes_nothing() {
+    // The in-place path: a body jittering inside its own cell must stay indexed
+    // exactly once, and must not grow the grid or move another shape's entry.
+    let mut grid = Grid::new(4.0);
+    grid.insert(7, [0.5, 0.5, 0.5], [1.0, 1.0, 1.0]);
+    let cells = grid.cells();
+    let mut found = Vec::new();
+
+    for _ in 0..8 {
+        grid.insert(7, [0.5, 0.5, 0.5], [1.0, 1.0, 1.0]);
+    }
+    assert_eq!(grid.cells(), cells, "an in-place re-insert must not grow the grid");
+    grid.query_aabb([0.0, 0.0, 0.0], [2.0, 2.0, 2.0], &mut found);
+    assert_eq!(found, vec![7], "and the shape is still handed over exactly once");
+
+    // A move that leaves the cell still has to move it, or the fast path would
+    // be a way to lose a collider.
+    grid.insert(7, [30.0, 0.5, 0.5], [31.0, 1.0, 1.0]);
+    grid.query_aabb([0.0, 0.0, 0.0], [2.0, 2.0, 2.0], &mut found);
+    assert!(found.is_empty(), "the old cells must be empty, got {found:?}");
+    grid.query_aabb([29.0, 0.0, 0.0], [32.0, 2.0, 2.0], &mut found);
+    assert_eq!(found, vec![7], "and the new cell must hold it");
+
+    // A shape growing past the bucket limit becomes scene-wide, and shrinking
+    // back has to restore its cells instead of leaving it in `overflow`.
+    grid.insert(7, [-50.0, -50.0, -50.0], [50.0, 50.0, 50.0]);
+    grid.query_aabb([0.0, 0.0, 0.0], [0.0, 0.0, 0.0], &mut found);
+    assert_eq!(found, vec![7], "a scene-sized shape is in every query");
+    grid.insert(7, [30.0, 0.5, 0.5], [31.0, 1.0, 1.0]);
+    grid.query_aabb([0.0, 0.0, 0.0], [0.0, 0.0, 0.0], &mut found);
+    assert!(found.is_empty(), "shrinking back must drop the scene-wide entry");
+    grid.query_aabb([29.0, 0.0, 0.0], [32.0, 2.0, 2.0], &mut found);
+    assert_eq!(found, vec![7], "and restore the buckets");
+}
+
+#[test]
+fn a_churned_scene_still_answers_like_a_linear_walk() {
+    // Both kinds of edit, interleaved: nudges that stay in the cell (the fast
+    // path) and jumps across the district (the full re-insert). If the fast path
+    // ever kept a stale cell entry, or dropped one, a ray would find a target
+    // where the linear walk says empty — or miss one it says is there.
+    let mut world = World::new(47);
+    for index in 0..50 {
+        let x = (index % 10) as f32 * 3.0 - 13.5;
+        let z = -((index / 10) as f32) * 4.0 - 5.0;
+        world.spawn_target(x, 1.6, z, 0.45);
+        world.spawn_box([x - 0.7, 0.0, z - 0.7], [x + 0.7, 2.2, z + 0.7]);
+    }
+    assert!(world.uses_broadphase(), "a hundred shapes take the grid path");
+
+    for index in 0..50usize {
+        let target = world.targets[index];
+        let (dx, dz) = if index % 7 == 0 { (1.5, -1.5) } else { (0.02, -0.02) };
+        assert!(
+            world.move_target(target.entity.index, target.x + dx, target.y, target.z + dz),
+            "the target is spawned and can be moved"
+        );
+    }
+
+    let mut seed = 0x9e37_79b9u32;
+    let mut unit = move || {
+        seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        (seed >> 8) as f32 / 16_777_216.0
+    };
+    for index in 0..60 {
+        let origin = [unit() * 30.0 - 15.0, unit() * 3.0, unit() * 12.0 + 4.0];
+        // A unit direction, because `ray_sphere`'s discriminant assumes one: it
+        // solves `t² + 2bt + c = 0`, which is only the sphere's quadratic when
+        // |d| is 1. An unnormalised dir hands the reference a phantom hit that the
+        // grid is right to miss.
+        let tilt = -0.05f32;
+        let length = (1.0 + tilt * tilt).sqrt();
+        let ray = Ray { origin, dir: [0.0, tilt / length, -1.0 / length], max: 60.0 };
+        match (world.raycast(&ray), linear_best(&world, &ray)) {
+            (None, None) => {}
+            (Some(hit), Some((t, entity, target))) => {
+                assert!(
+                    (hit.t - t).abs() < 1e-4,
+                    "after churn, ray {index}: grid {} vs linear {t}",
+                    hit.t
+                );
+                assert_eq!(hit.entity.index, entity, "after churn, ray {index}");
+                assert_eq!(hit.target, target, "after churn, ray {index}");
+            }
+            (grid, linear) => {
+                panic!("after churn, ray {index}: grid {grid:?} disagrees with linear {linear:?}")
+            }
+        }
+    }
 }
 
 #[test]

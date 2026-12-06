@@ -95,6 +95,20 @@ pays that hash once per cell across a whole district, which is the case the
 index exists for — and `query_aabb` is now a row of its own, so the next change
 to it is measured instead of inferred from `step_walk`.
 
+Maintaining the index had a worse cost than querying it. Re-inserting a shape
+where it already was — which is what a body stepping a few centimetres inside
+its own cell asks for on every fixed tick — went through a full remove and
+re-insert: two memmoves of the sorted ownership list, one per edit. Buckets name
+ids rather than boxes, so an edit that lands in the same cells needs to change
+nothing at all, and is now a comparison per cell. Best of five batches, 10,000
+shapes: **18 128 ns → 42 ns** per in-place re-insert (×430).
+
+| `grid reinsert`, one body in its own cell | remove + re-insert | compared |
+| --- | --- | --- |
+| 16 shapes | 117 ns | 28 ns |
+| 1 024 shapes | 1 009 ns | 35 ns |
+| 10 000 shapes | 18 129 ns | 42 ns |
+
 The host moves by tens of percent between identical runs — the `step_body` rows
 above move most, and nothing in that change touched them — so treat those numbers
 as a shape rather than a contract. Each row reports the best of five timed

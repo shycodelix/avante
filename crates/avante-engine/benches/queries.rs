@@ -173,6 +173,20 @@ fn measure() -> Vec<Result> {
             black_box(reach.len());
         }));
 
+        // Re-inserting a shape exactly where it already is: what a body stepping
+        // a few centimetres inside its own cell asks for, every fixed tick. The
+        // buckets name ids rather than boxes, so this has to cost a comparison
+        // per cell and nothing else — it used to cost a full remove and insert.
+        let (first_x, first_z) = collider_position(0);
+        let grip_low = [first_x - 0.35, 1.3, first_z - 0.35];
+        let grip_high = [first_x + 0.35, 2.0, first_z + 0.35];
+        let mut moving = crate::ray_world(count);
+        results.push(report("grid reinsert (same cell)", count, iterations, || {
+            let grid = black_box(&mut moving.grid);
+            grid.insert(black_box(0), black_box(grip_low), black_box(grip_high));
+            black_box(grid.cells());
+        }));
+
         // Both borrow flavours of both questions. When the shared and the
         // reusing rows differ, the cost is in the query path rather than in the
         // grid, which is the distinction that decides what to fix.
