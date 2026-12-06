@@ -10,6 +10,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 
+import { sourceDigest } from "./sources.mjs";
+
 const WASM = "public/avante/avante_engine.wasm";
 const STAMP = "public/avante/build.json";
 const BIND_WASM = "public/avante/pkg/avante_engine_bg.wasm";
@@ -17,18 +19,6 @@ const BIND_GLUE = "public/avante/pkg/avante_engine.js";
 const SDK = "packages/avante-engine-sdk/src/engine.js";
 const FACADE = "packages/avante-engine-sdk/src/facade.js";
 const SHIM = "lib/avante/engine.js";
-
-const SOURCES = [
-  "crates/avante-engine/Cargo.toml",
-  "crates/avante-engine/src/lib.rs",
-  "crates/avante-engine/src/ecs.rs",
-  "crates/avante-engine/src/physics.rs",
-  "crates/avante-engine/src/broadphase.rs",
-  "crates/avante-engine/src/vehicle.rs",
-  "crates/avante-engine/src/procgen.rs",
-  "crates/avante-engine/src/abi.rs",
-  "crates/avante-engine/src/bindings.rs",
-];
 
 const ABI = [
   "av_init",
@@ -105,12 +95,9 @@ if (stamp) {
   }
   // The source hash is what catches the dangerous case: Rust edited, module not
   // rebuilt. Byte and digest checks pass happily in that world.
-  const sources = createHash("sha256");
-  for (const file of SOURCES) {
-    sources.update(file);
-    sources.update(readFileSync(file));
-  }
-  const current = sources.digest("hex").slice(0, 16);
+  // `#[cfg(test)]` code is not in the module, so it is not in this digest
+  // either: a new test must not demand a rebuild that changes nothing.
+  const current = sourceDigest();
   if (stamp.sources && stamp.sources !== current) {
     note(`${STAMP} was built from other sources (${stamp.sources} ≠ ${current}) — run scripts/build-avante.sh`);
   }

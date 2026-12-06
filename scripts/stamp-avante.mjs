@@ -10,20 +10,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
+import { SOURCES, sourceDigest } from "./sources.mjs";
+
 const WASM = "public/avante/avante_engine.wasm";
 const STAMP = "public/avante/build.json";
-const SOURCES = [
-  "crates/avante-engine/Cargo.toml",
-  "crates/avante-engine/src/lib.rs",
-  "crates/avante-engine/src/ecs.rs",
-  "crates/avante-engine/src/physics.rs",
-  "crates/avante-engine/src/broadphase.rs",
-  "crates/avante-engine/src/vehicle.rs",
-  "crates/avante-engine/src/procgen.rs",
-  "crates/avante-engine/src/abi.rs",
-  "crates/avante-engine/src/bindings.rs",
-];
-
 const BIND_WASM = "public/avante/pkg/avante_engine_bg.wasm";
 const BIND_GLUE = "public/avante/pkg/avante_engine.js";
 
@@ -32,17 +22,11 @@ const exports = WebAssembly.Module.exports(new WebAssembly.Module(wasm))
   .map((entry) => entry.name)
   .sort();
 
-const sources = createHash("sha256");
-for (const file of SOURCES) {
-  sources.update(file);
-  sources.update(readFileSync(file));
-}
-
 const stamp = {
   bytes: wasm.length,
   budgetKb: Math.ceil((wasm.length / 1024) * 1.1),
   sha256: createHash("sha256").update(wasm).digest("hex"),
-  sources: sources.digest("hex").slice(0, 16),
+  sources: sourceDigest(),
   files: SOURCES.length,
   exports,
 };

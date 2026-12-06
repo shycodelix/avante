@@ -4,6 +4,10 @@ on:
   push:
     branches: [master]
   pull_request:
+  # A head that another agent pushed between runs (a rebuild commit, a force-free
+  # rebase) can end up on master with no run of its own. This lets that commit be
+  # verified on demand without inventing an empty commit to trigger it.
+  workflow_dispatch:
 
 permissions:
   contents: read
