@@ -24,6 +24,21 @@ import { SOURCES } from "./sources.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HEAD = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
 
+/** Commits in this checkout: a consumer clones the engine with `fetch-depth: 1`. */
+const HISTORY = Number(
+  execFileSync("git", ["rev-list", "--count", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(),
+);
+
+/**
+ * The cases below need more than one commit: a distance to measure, an ancestor
+ * that ships the same engine, or a fixture that is not already current. A
+ * shallow clone has one commit and cannot answer any of them, and a suite that
+ * fails there breaks the CI of every repository that consumes the engine. This
+ * repository's own CI checks out the full history, which is where these run.
+ */
+const needsHistory =
+  HISTORY > 1 ? {} : { skip: `this checkout has ${HISTORY} commit; the case needs history` };
+
 /** Forty characters, a plausible prefix, and no commit behind it. */
 const INVENTED = "d92a46a3ef7ee4b4b7a4bc7b4b4b4c9d5f4a2b1c";
 
@@ -343,7 +358,7 @@ function runSync(args) {
   }
 }
 
-test("--check --json reports the distance to upstream and prints no table", () => {
+test("--check --json reports the distance to upstream and prints no table", needsHistory, () => {
   const fixture = consumerFixture(ROOT_COMMIT);
   try {
     const result = runSync(["--check", "--json", "--root", fixture.arg]);
@@ -452,7 +467,7 @@ test("--pins exits 0 on a fixture that pins a real commit", () => {
   }
 });
 
-test("--pins measures the distance to HEAD, and says nothing when there is none", () => {
+test("--pins measures the distance to HEAD, and says nothing when there is none", needsHistory, () => {
   // Reachability says the remote serves the pin. It says nothing about whether
   // the pin is where the release is, and those two questions were the same
   // column until now.
@@ -546,7 +561,7 @@ test("--max-behind fails a pin that ships the same engine from too far back", (t
   }
 });
 
-test("a coherent fixture family checks clean, and one stale stamp does not", () => {
+test("a coherent fixture family checks clean, and one stale stamp does not", needsHistory, () => {
   const root = fixtureDir("sync-fixture-");
   writeFixtureConsumers(root, HEAD);
   try {
@@ -615,7 +630,7 @@ function writeFixtureBuilders(root) {
   );
 }
 
-test("--emit writes a payload that reproduces the same consumer tree", () => {
+test("--emit writes a payload that reproduces the same consumer tree", needsHistory, () => {
   // The emit path is what a writer holding a GitHub credential instead of a git
   // remote consumes, and nothing read it back before: a payload with the wrong
   // encoding or a file left out would have been a broken release nobody saw.
@@ -636,7 +651,11 @@ test("--emit writes a payload that reproduces the same consumer tree", () => {
     assert.equal(emitted.status, 0, `${emitted.stdout}\n${emitted.stderr}`);
 
     for (const id of ids) {
-      const payload = JSON.parse(readFileSync(path.join(payloads, `${id}.json`), "utf8"));
+      const file = path.join(payloads, `${id}.json`);
+      // The sync reports a consumer it could not write as a warning and still
+      // exits 0, so a missing payload has to carry that report with it.
+      assert.ok(existsSync(file), `no payload for ${id}: ${emitted.stdout}\n${emitted.stderr}`);
+      const payload = JSON.parse(readFileSync(file, "utf8"));
       assert.equal(payload.repo, `shycodelix/${id}`);
       assert.equal(payload.branch, "main");
       assert.match(payload.message, /^chore\(engine\): sync avante engine v/);
