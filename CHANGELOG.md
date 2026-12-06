@@ -48,6 +48,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- hash only the code that compiles, and make CI dispatchable (a3266c0)
+- rebuild the avante engine (649d838)
 - rebuild the avante engine (c2336f9)
 - rebuild the avante engine (d7aad7c)
 - rebuild the avante engine (2dea049)
@@ -109,4 +111,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 87 commits scanned -->
+<!-- 89 commits scanned -->
