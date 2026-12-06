@@ -60,7 +60,13 @@ jobs:
       - name: Check the async runtime on the wasm target
         run: cargo check --locked -p avante-runtime --target wasm32-unknown-unknown
       - name: Benchmark native collision and ray queries
-        run: cargo bench --locked -p avante-engine --bench queries
+        # The committed baseline is the gate, not a paragraph: a row 25 % plus two
+        # nanoseconds slower than the recorded run fails here. Every row is scaled
+        # by a calibration row the same run measured, and a failing check takes up
+        # to three passes, because a runner that shared its host with another job
+        # can be slow for longer than a row's whole measurement.
+        working-directory: crates/avante-engine
+        run: cargo bench --locked --bench queries -- --check benches/queries.baseline.tsv
 
   shallow:
     # Every consumer clones this repository with `fetch-depth: 1`, so the suite

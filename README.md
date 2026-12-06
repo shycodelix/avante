@@ -35,7 +35,7 @@ To repeat the collision/raycast scaling measurements locally, run:
 cargo bench --locked -p avante-engine --bench queries
 ```
 
-The benchmark reports median query time at 16, 128, 1,024, 4,096 and 10,000
+The benchmark reports query time at 16, 128, 1,024, 4,096 and 10,000
 shapes per kind (targets plus boxes for raycasts, walls for body steps). It
 measures both borrow flavours of the raycast on a near miss, on a hit, through a
 hundred metres of open ground and down a street lined with buildings, the free
@@ -71,15 +71,32 @@ change and after it:
 | `raycast` street miss, 100 m | 1.04 µs | 0.93 µs |
 | `raycast` lane miss, 100 m | 46 ns | 39 ns |
 
-What is left in the street row is the plane search itself: the lists are global,
-so a walk in a district pays a binary search over every occupied coordinate in it,
-and a ray that crosses several empty planes pays it several times.
+The plane search is not what is left in the street row. Removing the axis skip
+entirely, so the walk steps cell by cell, costs the row about a tenth of its
+time; replacing the per-gap binary search with a cursor that only steps forward
+over the planes the walk has passed made no measurable difference, at 100 m or
+across a kilometre of the same street (best of five batches, 10,000 shapes:
+9.15 µs with the search, 9.17 µs with the cursor). At ten thousand shapes the
+per-axis lists are a few tens of kilobytes and stay in cache, so finding a gap
+there is a handful of cheap probes. What the row does pay is the bucket lookup:
+forty thousand buckets, and a binary search into them on every cell the walk
+crosses. That is where the next change belongs.
 
-The host moves by half between identical runs — the `step_body` rows above move
-most, and nothing in that change touched them — so treat those numbers as a shape
-rather than a contract: `--baseline <file>` records a run and `--check
-<file>` compares a later one against it, failing only on a regression past 25 %
-plus half a nanosecond.
+The host moves by tens of percent between identical runs — the `step_body` rows
+above move most, and nothing in that change touched them — so treat those numbers
+as a shape rather than a contract. Each row reports the best of five timed
+batches, which is the batch that ran while the machine was quiet.
+`crates/avante-engine/benches/queries.baseline.tsv` is a committed run: `--check
+<file>` compares a later one against it and fails on a regression past 25 % plus
+two nanoseconds. The first row is a fixed lump of integer work that touches no
+engine code, sampled at the start, middle and end of a pass; every other row is
+compared after dividing by the worst of those samples, so a slower laptop or a
+busier CI runner is not read as a slower engine. A check that finds a regression
+takes up to three passes before it reports one and keeps each row's fastest
+result, because a host shared with another build can be slow for longer than a
+row's whole measurement while a real regression reproduces on every pass. CI runs
+that check on every push, so the committed numbers are the gate rather than a
+paragraph.
 
 The raw module is the JavaScript runtime's fallback; the bindings module and
 generated glue provide the typed `Avante` class. Keep the SDK's `STATE` layout and

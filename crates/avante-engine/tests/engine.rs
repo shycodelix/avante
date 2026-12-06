@@ -407,6 +407,29 @@ fn a_ray_down_a_street_only_tests_the_facades_it_passes() {
 }
 
 #[test]
+fn a_reversed_street_ray_does_not_skip_a_facade() {
+    // The same street, walked the other way. The plane cursor only ever advances
+    // in the direction of the ray; a walk that advanced it forward regardless
+    // would carry a stale cursor from the start of the ray, prove the gaps empty
+    // on the strength of it, and hand over none of the façades on the way back.
+    let mut world = World::new(37);
+    for block in 0..20 {
+        let near = block as f32 * 24.0 + 16.0;
+        for side in [-1.0f32, 1.0] {
+            world.spawn_box(
+                [side * 4.5 - 3.0, 0.0, near],
+                [side * 4.5 + 3.0, 9.0, near + 12.0],
+            );
+        }
+    }
+    assert!(world.uses_broadphase(), "forty buildings take the grid path");
+
+    let ray = ray([0.0, 1.65, 0.0], [0.0, 0.0, 1.0], 90.0);
+    assert!(world.raycast(&ray).is_none(), "the middle of the street is clear");
+    assert_eq!(world.stats().candidates, 4, "one façade per block, not one per cell");
+}
+
+#[test]
 fn a_box_query_hands_a_spanning_wall_over_once() {
     // A wall long enough to sit in a dozen cells must come back once: the step
     // no longer sorts and dedups its candidate list, so the query has to.

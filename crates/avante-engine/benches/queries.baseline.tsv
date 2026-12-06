@@ -1,0 +1,50 @@
+# avante-engine benchmark baseline
+# name	count	ns_per_query
+cpu calibration	0	2155.026
+raycast miss	16	20.317
+raycast hit	16	91.722
+raycast lane miss	16	21.734
+raycast street miss	16	62.706
+raycast_mut miss	16	19.282
+raycast_mut hit	16	92.628
+step_body without contact	16	45.902
+step_body with contact	16	60.619
+step_walk (broadphase)	16	24.933
+raycast miss	128	257.700
+raycast hit	128	266.684
+raycast lane miss	128	24.951
+raycast street miss	128	510.873
+raycast_mut miss	128	262.810
+raycast_mut hit	128	260.388
+step_body without contact	128	271.961
+step_body with contact	128	285.697
+step_walk (broadphase)	128	36.591
+raycast miss	1024	1740.238
+raycast hit	1024	274.100
+raycast lane miss	1024	29.154
+raycast street miss	1024	689.406
+raycast_mut miss	1024	1777.807
+raycast_mut hit	1024	283.143
+step_body without contact	1024	2126.449
+step_body with contact	1024	2115.473
+step_walk (broadphase)	1024	33.738
+cpu calibration	1	2142.293
+raycast miss	4096	2572.414
+raycast hit	4096	295.031
+raycast lane miss	4096	36.070
+raycast street miss	4096	821.867
+raycast_mut miss	4096	2601.000
+raycast_mut hit	4096	307.492
+step_body without contact	4096	8298.055
+step_body with contact	4096	8135.109
+step_walk (broadphase)	4096	33.094
+raycast miss	10000	2655.109
+raycast hit	10000	309.867
+raycast lane miss	10000	38.242
+raycast street miss	10000	925.375
+raycast_mut miss	10000	2650.000
+raycast_mut hit	10000	298.508
+step_body without contact	10000	20292.109
+step_body with contact	10000	19516.344
+step_walk (broadphase)	10000	34.922
+cpu calibration	2	2148.736

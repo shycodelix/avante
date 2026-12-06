@@ -9,10 +9,21 @@
 //! ```
 //!
 //! There is no cargo benchmark harness here on purpose: a plain `main` runs on
-//! stable Rust, needs no dependency, and can carry its own baseline format. The
-//! numbers are medians of five timed batches, so one descheduled run cannot move
-//! them much — but this host is still noisy, so the check threshold is 25 % plus
-//! half a nanosecond rather than a single-digit percentage.
+//! stable Rust, needs no dependency, and can carry its own baseline format. A row
+//! reports the *best* of five timed batches: on a host shared with other builds
+//! every median moves by tens of percent between identical runs, while the
+//! fastest batch is the one that ran with the machine to itself and is the
+//! closest thing to the code's own cost. The check threshold is still 25 % plus
+//! two nanoseconds, because a committed baseline outlives the machine it was
+//! recorded on.
+//!
+//! That machine may also be slower or busier than the one reading the baseline,
+//! so the first row is a fixed lump of integer work that touches no engine code.
+//! The check divides every other row by how far that row has moved, which is what
+//! lets one committed baseline hold on a laptop and on a CI runner alike. A check
+//! that finds a regression takes up to three passes over the whole table before
+//! it reports one, keeping each row's fastest time, so a throttled window is not
+//! mistaken for a slow query.
 
 use std::collections::HashMap;
 use std::hint::black_box;
@@ -28,10 +39,16 @@ const CHECK_BUDGET: usize = 500_000;
 const ENTITY_COUNTS: [usize; 5] = [16, 128, 1_024, 4_096, 10_000];
 
 /// A regression has to be this much slower than the baseline before it fails:
-/// this VM's measurements move by a few percent between identical runs.
+/// this VM's batches move by tens of percent between identical runs.
 const REGRESSION: f64 = 1.25;
-/// ...and this much in absolute terms, so a 0.4 ns query does not fail on noise.
-const FLOOR_NS: f64 = 0.5;
+/// ...and this much in absolute terms, so a 6 ns query does not fail on noise.
+/// Two nanoseconds is most of a small row and nothing of a large one.
+const FLOOR_NS: f64 = 2.0;
+/// How many passes a failing check may take before it reports. The last one is
+/// the one that matters, so a regression has to survive all of them.
+const ATTEMPTS: usize = 3;
+/// The row that says how fast this host was, so the rest can be scaled to it.
+const CALIBRATION: &str = "cpu calibration";
 
 struct Result {
     name: &'static str,
@@ -44,7 +61,43 @@ fn main() {
     let baseline = flag(&args, "--baseline");
     let check = flag(&args, "--check");
 
-    let mut results = Vec::new();
+    let mut results = measure();
+    if let Some(path) = baseline {
+        write_baseline(&path, &results);
+    }
+    let Some(path) = check else {
+        return;
+    };
+
+    let mut failures = check_baseline(&path, &results);
+    for attempt in 2..=ATTEMPTS {
+        if failures == 0 {
+            break;
+        }
+        // A host shared with another build can be slow for a whole
+        // hundred-millisecond stretch, which outlasts one row's five batches.
+        // Another pass decides whether that is what this was: a regression
+        // reproduces on every pass, a throttled window does not, and a row keeps
+        // the fastest pass it saw.
+        println!("bench: retrying, attempt {attempt} of {ATTEMPTS}");
+        std::thread::sleep(Duration::from_millis(250));
+        let again = measure();
+        keep_best(&mut results, again);
+        failures = check_baseline(&path, &results);
+    }
+    if failures > 0 {
+        std::process::exit(1);
+    }
+}
+
+/// One pass over every row: the calibration first, then each query at each size.
+fn measure() -> Vec<Result> {
+    // One row that does not touch the engine at all, measured the same way as the
+    // rest. The check scales every other row by how far this one has moved, so a
+    // slower host or a busier container moves the baseline with it instead of
+    // failing every query for a reason that is not the engine.
+    let mut results = vec![calibrate(0)];
+
     for count in ENTITY_COUNTS {
         let ray_world = ray_world(count);
         let ray = Ray {
@@ -148,14 +201,55 @@ fn main() {
             world.step_walk(black_box(&input));
             black_box(world.player);
         }));
-    }
 
-    if let Some(path) = baseline {
-        write_baseline(&path, &results);
+        // The host is sampled through the pass, not only at the start: a
+        // container that shares its quota with another build can be fast while
+        // the first rows run and slow by the last ones, and a single early sample
+        // would blame that on the ten-thousand-shape queries.
+        if count == ENTITY_COUNTS[2] {
+            results.push(calibrate(1));
+        }
     }
-    if let Some(path) = check {
-        check_baseline(&path, &results);
+    results.push(calibrate(2));
+
+    results
+}
+
+/// One sample of how fast this host is right now. `slot` tells the samples within
+/// a pass apart (start, middle, end), so the check can take the worst of them.
+fn calibrate(slot: usize) -> Result {
+    report(CALIBRATION, slot, 4_096, || {
+        black_box(calibration());
+    })
+}
+
+/// Fold another pass into the first, keeping the faster time for each row: the
+/// gate asks whether any pass still saw the baseline's cost, not whether the
+/// average of a busy host did.
+fn keep_best(results: &mut [Result], again: Vec<Result>) {
+    for fresh in again {
+        if let Some(current) = results
+            .iter_mut()
+            .find(|row| row.name == fresh.name && row.count == fresh.count)
+        {
+            current.ns = current.ns.min(fresh.ns);
+        }
     }
+}
+
+/// A fixed amount of dependent integer work: no allocation, no float, and the
+/// same trailing dependency chain on every machine. What it measures is how fast
+/// this host runs one instruction stream right now, which is what the check needs
+/// in order to know what "the same speed" means today.
+fn calibration() -> u64 {
+    let mut state = 0x2545_f491_4f6c_dd1du64;
+    for _ in 0..1_024 {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        state = state.wrapping_mul(0x9e37_79b9_7f4a_7c15);
+    }
+    state
 }
 
 fn flag(args: &[String], name: &str) -> Option<String> {
@@ -232,9 +326,11 @@ fn report(name: &'static str, count: usize, iterations: usize, mut operation: im
     }
     samples.sort_unstable();
 
-    let ns_per_query = samples[SAMPLES / 2].as_nanos() as f64 / iterations as f64;
+    // The fastest batch, not the middle one: it is the batch that ran while no
+    // other build shared the host, so it is reproducible where the median is not.
+    let ns_per_query = samples[0].as_nanos() as f64 / iterations as f64;
     println!(
-        "{name}: per_kind={count}, iterations={iterations}, median={ns_per_query:.1} ns/query, throughput={:.0} queries/s",
+        "{name}: per_kind={count}, iterations={iterations}, best={ns_per_query:.1} ns/query, throughput={:.0} queries/s",
         1_000_000_000.0 / ns_per_query
     );
     Result { name, count, ns: ns_per_query }
@@ -254,7 +350,8 @@ fn write_baseline(path: &str, results: &[Result]) {
     println!("\nbench: recorded {} results in {path}", results.len());
 }
 
-fn check_baseline(path: &str, results: &[Result]) {
+/// Returns how many rows regressed. The caller decides what to do about it.
+fn check_baseline(path: &str, results: &[Result]) -> usize {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
         Err(error) => {
@@ -277,26 +374,54 @@ fn check_baseline(path: &str, results: &[Result]) {
         }
     }
 
+    // How much slower this host is than the one the baseline was recorded on, as
+    // the worst of the samples both runs took. Clamped, because a lucky
+    // calibration batch must not hand every query a free pass, and a burst of
+    // contention on somebody else's container must not fail every row either.
+    let mut worst: Option<f64> = None;
+    for slot in 0..3 {
+        let key = (CALIBRATION.to_string(), slot);
+        let today = results
+            .iter()
+            .find(|row| row.name == CALIBRATION && row.count == slot);
+        if let (Some(recorded), Some(today)) = (baseline.get(&key), today) {
+            if *recorded > 0.0 {
+                let ratio = today.ns / recorded;
+                worst = Some(worst.map_or(ratio, |seen: f64| seen.max(ratio)));
+            }
+        }
+    }
+    let scale = worst.unwrap_or(1.0).clamp(0.5, 3.0);
+    if (scale - 1.0).abs() > 0.05 {
+        println!(
+            "bench: this host runs {scale:.2}x the baseline's cost, so every row is compared scaled"
+        );
+    }
+
     let mut failures = 0;
     let mut compared = 0;
     for result in results {
+        if result.name == CALIBRATION {
+            continue;
+        }
         let Some(previous) = baseline.get(&(result.name.to_string(), result.count)) else {
             println!("bench: {} @ {} has no baseline row", result.name, result.count);
             continue;
         };
         compared += 1;
-        let allowed = previous * REGRESSION + FLOOR_NS;
-        let delta = (result.ns - previous) / previous * 100.0;
+        let allowed = previous * scale * REGRESSION + FLOOR_NS;
+        let today = result.ns / scale;
+        let delta = (today - previous) / previous * 100.0;
         if result.ns > allowed {
             failures += 1;
             println!(
-                "bench: ✖ {} @ {} is {delta:+.1}% ({:.1} ns, baseline {:.1} ns)",
-                result.name, result.count, result.ns, previous
+                "bench: ✖ {} @ {} is {delta:+.1}% ({today:.1} ns, baseline {previous:.1} ns)",
+                result.name, result.count
             );
         } else {
             println!(
-                "bench: {} @ {} is {delta:+.1}% ({:.1} ns, baseline {:.1} ns)",
-                result.name, result.count, result.ns, previous
+                "bench: {} @ {} is {delta:+.1}% ({today:.1} ns, baseline {previous:.1} ns)",
+                result.name, result.count
             );
         }
     }
@@ -305,9 +430,10 @@ fn check_baseline(path: &str, results: &[Result]) {
         eprintln!("bench: {path} has no row that matches this run; record it with --baseline");
         std::process::exit(1);
     }
-    if failures > 0 {
+    if failures == 0 {
+        println!("bench: {compared} queries within {:.0}% of {path}", (REGRESSION - 1.0) * 100.0);
+    } else {
         eprintln!("bench: {failures} of {compared} queries regressed against {path}");
-        std::process::exit(1);
     }
-    println!("bench: {compared} queries within {:.0}% of {path}", (REGRESSION - 1.0) * 100.0);
+    failures
 }
