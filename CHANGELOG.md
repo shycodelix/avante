@@ -44,6 +44,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Performance
 
+- one ray walk for both borrows, and skip the empty lane (25cd365)
 - interleave the shared raycast instead of sorting candidates (cfa015f)
 - reuse the last sector plan in propAt, and test the digest stripper (6bfa654)
 - a two-level ray walk that stops at the nearest hit (8edd81b)
@@ -52,6 +53,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (31cac16)
+- rebuild the avante engine (464c358)
 - rebuild the avante engine (5e2c85f)
 - rebuild the avante engine (6d202d9)
 - rebuild the avante engine (7ebbf2a)
@@ -121,4 +124,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 99 commits scanned -->
+<!-- 102 commits scanned -->
