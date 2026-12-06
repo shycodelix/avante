@@ -34,6 +34,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { assertRevision, describePin, describePinLine, onRef, resolveCommit } from "./pin-guard.mjs";
+import { SOURCES } from "./sources.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -171,7 +172,12 @@ function sameEngine(pin) {
   if (!pin) return false;
   try {
     execFileSync("git", ["rev-parse", "--verify", "--quiet", `${pin}^{commit}`], { cwd: ROOT, stdio: "ignore" });
-    execFileSync("git", ["diff", "--quiet", pin, "HEAD", "--", "crates/", "public/avante"], {
+    // Compared over the Rust the module is built from and the modules that
+    // ship, not the whole crate tree: `crates/avante-engine/benches` and the
+    // `#[cfg(test)]` items are not in the artifact, and calling a benchmark
+    // edit a new engine made every consumer look six hours out of date for a
+    // byte nothing runs. This is the same list `stamp-avante` hashes.
+    execFileSync("git", ["diff", "--quiet", pin, "HEAD", "--", ...SOURCES, "public/avante"], {
       cwd: ROOT,
       stdio: "ignore",
     });

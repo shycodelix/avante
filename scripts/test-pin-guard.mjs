@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 
 import { writeFixtureConsumers } from "./fixture-consumers.mjs";
 import { assertRevision, describePin, describePinLine, onRef, resolveCommit } from "./pin-guard.mjs";
+import { SOURCES } from "./sources.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HEAD = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
@@ -482,7 +483,9 @@ function sameEngineAncestor(limit = 60) {
   for (const sha of shas) {
     if (sha === HEAD) continue;
     try {
-      execFileSync("git", ["diff", "--quiet", sha, "HEAD", "--", "crates/", "public/avante"], {
+      // The same rule `sync-avante` uses, read from the same list: a commit
+      // that changed only a benchmark or a test is the same engine.
+      execFileSync("git", ["diff", "--quiet", sha, "HEAD", "--", ...SOURCES, "public/avante"], {
         cwd: ROOT,
         stdio: "ignore",
       });
