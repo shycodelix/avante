@@ -14,7 +14,9 @@
     "./async-io": { "types": "./types/async-io.d.ts", "default": "./src/async-io.js" },
     "./render": { "types": "./types/render.d.ts", "default": "./src/render.js" },
     "./physics-input": { "types": "./types/physics-input.d.ts", "default": "./src/physics-input.js" },
-    "./media-compute": { "types": "./types/media-compute.d.ts", "default": "./src/media-compute.js" }
+    "./media-compute": { "types": "./types/media-compute.d.ts", "default": "./src/media-compute.js" },
+    "./procgen": { "types": "./types/procgen.d.ts", "default": "./src/procgen.js" },
+    "./assets": { "types": "./types/assets.d.ts", "default": "./src/assets.js" }
   },
   "sideEffects": false,
   "files": [

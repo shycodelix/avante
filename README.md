@@ -218,6 +218,12 @@ the frame that asked for it, for a far ring that would otherwise hitch.
 policy: `-2` is photo-mode density on the far ring, `+1` is a cheaper horizon.
 Every load entry also carries `fade` (1 at LOD 0 down to 0.15 at LOD 3), so a
 renderer can cross-fade a sector in instead of popping it.
+- `engine.heightCm(x, z)`, `engine.sectorDigest(sx, sy, lod)` and
+`engine.sector(sx, sy, lod)` answer from the module's own generator
+(`av_height` / `av_sector`), so a ground snap or a debug overlay does not have to
+cross into JavaScript to learn what the world is; on the mirror they fall back to
+`procgen.js`, which returns the identical integers (the smoke suite compares the
+two).
 - `describeStreamPlan(plan)` is the one-line HUD: `4 load / 2 evict / 169 resident`.
 - `governor.observeStream({ deferred, queued, budget })` tracks a streaming
 backlog on its own counter — deliberately not folded into frame time, because a
@@ -228,7 +234,8 @@ feeds both in one call so a surface cannot report one and forget the other.
 budgets, `pool.stats().latency` reports p50/p95 load times, `pool.credits()`
 returns one attribution line — with the catalogue's licence — per settled digest,
 and `pool.creditsBlock()` wraps them in a heading plus lines a screen can render
-without dropping the required credit.
+without dropping the required credit — attribution, licence and the source URL
+the credit is owed for.
 
 `npm run smoke:sdk` exercises both modules headlessly: determinism across seeds,
 integer heights in range, seam continuity, LOD thinning, predictive prefetch,

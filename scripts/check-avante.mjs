@@ -25,6 +25,7 @@ const SOURCES = [
   "crates/avante-engine/src/physics.rs",
   "crates/avante-engine/src/broadphase.rs",
   "crates/avante-engine/src/vehicle.rs",
+  "crates/avante-engine/src/procgen.rs",
   "crates/avante-engine/src/abi.rs",
   "crates/avante-engine/src/bindings.rs",
 ];
@@ -48,6 +49,10 @@ const ABI = [
   "av_json_len",
   "av_stats",
   "av_stats_len",
+  "av_height",
+  "av_sector",
+  "av_sector_len",
+  "av_sector_digest",
 ];
 
 const problems = [];

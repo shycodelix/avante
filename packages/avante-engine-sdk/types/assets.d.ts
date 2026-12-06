@@ -87,7 +87,7 @@ export interface AssetPool {
   release(id: string): boolean;
   seed(id: string, value: unknown): boolean;
   /** One line per settled asset that carries an `attribution`, deduplicated. */
-  credits(): { id: string; attribution: string; license: string | null }[];
+  credits(): { id: string; attribution: string; license: string | null; url: string }[];
   /** Ready to render: a heading and one credited line per settled asset. */
   creditsBlock(options?: { heading?: string }): { heading: string; lines: string[] };
   stats(): AssetPoolStats;

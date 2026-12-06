@@ -656,6 +656,84 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   check(stats[0] >= 3, `every query was counted (saw ${stats[0]})`);
   check(stats[1] >= 1, "the narrow phase saw at least one candidate");
   equal(stats[5], 0, "a single shape takes the linear path, not the grid");
+
+  // The sector generator lives in the module as well as in `procgen.js`: a
+  // physics probe and the terrain the renderer drew have to be the same integer.
+  equal(api.av_height(7, 0, 0), procgen.heightCm(7, 0, 0), "av_height agrees with the JavaScript twin");
+  equal(api.av_height(7, 64, 64), procgen.heightCm(7, 64, 64), "av_height agrees away from the origin");
+  const reference = procgen.sectorPlan(7, 0, 0, 0);
+  equal(api.av_sector_digest(7, 0, 0, 0), reference.digest, "av_sector_digest names the sector the SDK generates");
+  check(api.av_sector_digest(7, 1, 0, 0) !== reference.digest, "a neighbouring sector has its own digest");
+  equal(api.av_sector_len(), 12, "the module publishes a twelve-float sector block");
+  const sectorView = new Float32Array(api.memory.buffer, api.av_sector(7, 0, 0, 0), api.av_sector_len());
+  equal(
+    [...sectorView],
+    [
+      reference.originM[0], reference.originM[1], reference.height.minCm, reference.height.maxCm,
+      reference.height.meanCm, reference.temperatureC, reference.humidity,
+      procgen.BIOMES.indexOf(reference.biome), reference.landmarks.length, reference.props.length,
+      reference.height.samples, reference.lod,
+    ],
+    "the sector block matches the plan field for field",
+  );
+}
+
+/* ---------- Rust and JavaScript procedural worlds, compared ---------- */
+{
+  const { execFileSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const root = fileURLToPath(new URL("..", import.meta.url));
+
+  let rust = null;
+  try {
+    const output = execFileSync(
+      "cargo",
+      ["run", "--quiet", "-p", "avante-engine", "--example", "procgen_dump"],
+      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 120000 },
+    );
+    rust = JSON.parse(output.trim());
+  } catch {
+    rust = null;
+  }
+
+  if (!rust) {
+    console.log("smoke-sdk — Rust procgen parity skipped: cargo or the example is unavailable");
+  } else {
+    const plan = procgen.sectorPlan(7, 0, 0, 0);
+    equal(rust.sector.digest, plan.digest, "the Rust generator produces the SDK's sector digest");
+    equal(rust.sector.biome, plan.biome, "both generators name the same biome");
+    equal(
+      [rust.sector.minCm, rust.sector.maxCm, rust.sector.meanCm],
+      [plan.height.minCm, plan.height.maxCm, plan.height.meanCm],
+      "the height envelope agrees",
+    );
+    equal(
+      [rust.sector.temperatureC, rust.sector.humidity],
+      [plan.temperatureC, plan.humidity],
+      "the climate agrees",
+    );
+    equal(
+      [rust.sector.landmarks, rust.sector.props],
+      [plan.landmarks.length, plan.props.length],
+      "the landmark and prop counts agree",
+    );
+    equal(
+      rust.heights.map(([, , cm]) => cm),
+      rust.heights.map(([x, z]) => procgen.heightCm(7, Math.fround(x), Math.fround(z))),
+      "every Rust height sample is the JavaScript one",
+    );
+    equal(
+      rust.counts,
+      procgen.BIOMES.map((biome) => {
+        let sectors = 0;
+        for (let sy = -4; sy <= 4; sy += 1) {
+          for (let sx = -4; sx <= 4; sx += 1) if (procgen.biomeAt(9719, sx, sy) === biome) sectors += 1;
+        }
+        return sectors;
+      }),
+      "the patch's biome distribution agrees",
+    );
+  }
 }
 
 /* ---------- Rust and JavaScript media maths, compared ---------- */
@@ -1087,6 +1165,7 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal(pool.stats().latency.samples, 1, "one load, one sample");
   equal(pool.credits().length, 1, "a shared digest is credited once, not once per id");
   equal(pool.credits()[0].attribution, "Kenney (CC0)", "the credit line comes from the catalogue");
+  equal(pool.credits()[0].url, "https://cdn.test/conifer.glb", "a credit names the file it is owed for");
   pool.dispose();
 }
 
@@ -1260,6 +1339,7 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal(block.heading, "Asset credits", "the credits block has a default heading");
   equal(block.lines.length, 1, "one settled asset is one line");
   check(block.lines[0].includes("Kenney") && block.lines[0].includes("CC0-1.0"), "a credit line carries the attribution and the licence");
+  check(block.lines[0].includes("https://cdn.test/conifer.glb"), "a credit line carries the source URL");
   equal(pool.creditsBlock({ heading: "Kit" }).heading, "Kit", "the heading is the caller's to set");
   pool.dispose();
 }

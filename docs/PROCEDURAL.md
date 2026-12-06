@@ -80,3 +80,33 @@ the world: a photo-mode frame asks for a denser far ring, but the sector it gets
 is the same sector at the same LOD rule, just requested at a different level. It answers from the camera, its
 velocity and the resident set, and it never mutates state — the caller owns the
 set, which is what makes it testable and what makes a rollback trivial.
+
+## The generator exists twice, and the tests make them one
+
+`crates/avante-engine/src/procgen.rs` is the Rust twin of `procgen.js`. It is not
+a second opinion: `cargo test -p avante-engine` runs vectors recorded from the
+JavaScript generator (the seed-7 sector digest, its height envelope, climate and
+counts, a nine-sector biome histogram), and `scripts/smoke-sdk.mjs` runs
+`examples/procgen_dump.rs` and the committed `.wasm` to compare both against the
+JavaScript side. A port that drifts fails a test instead of a player's terrain.
+
+The reason it is in the module at all: a physics probe, a ground snap and the
+renderer all need the same height, and a frame that crosses the JS boundary for
+each of them pays for a copy. The ABI is small on purpose:
+
+| export | answer |
+| --- | --- |
+| `av_height(seed, x, z)` | height in centimetres, the same integer as `heightCm` |
+| `av_sector(seed, sx, sy, lod)` | pointer to twelve floats: origin, min/max/mean cm, temperature, humidity, biome index, landmark count, prop count, samples, lod |
+| `av_sector_len()` | twelve, the length of that block |
+| `av_sector_digest(seed, sx, sy, lod)` | the sector's identity hash, full 32 bits |
+
+`av_sector` allocates the plan's vectors, so it is an inspection call — a HUD, a
+streamer's decision, a bug report — not a per-frame one. The SDK's `sectorPlan`
+remains the thing a renderer streams from, because the full prop list is far
+larger than twelve floats.
+
+The fixed point is the whole point. Every step is a 32-bit wrap or an integer
+division, so `Math.imul` on one side and `wrapping_mul` on the other produce the
+same words. Heights are centimetres, scales are Q8, yaw is milli-degrees: no
+epsilon anywhere for two machines to disagree about.

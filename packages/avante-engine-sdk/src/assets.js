@@ -396,8 +396,12 @@ export function createAssetPool(options = {}) {
     creditsBlock({ heading = "Asset credits" } = {}) {
       return {
         heading,
+        // The source URL is part of the line: a credit a reader cannot follow
+        // back to the kit is a credit that cannot be honoured.
         lines: this.credits().map(
-          (credit) => `${credit.id} — ${credit.attribution} (${credit.license ?? "see catalogue"})`,
+          (credit) =>
+            `${credit.id} — ${credit.attribution} (${credit.license ?? "see catalogue"})` +
+            (credit.url ? ` — ${credit.url}` : ""),
         ),
       };
     },
@@ -434,7 +438,9 @@ export function createAssetPool(options = {}) {
         if (!slot.settled || slot.failed || seen.has(digest)) continue;
         seen.add(digest);
         const entry = [...entries.values()].find((candidate) => candidate.digest === digest);
-        if (entry?.attribution) lines.push({ id: entry.id, attribution: entry.attribution, license: catalogueLicense });
+        if (entry?.attribution) {
+          lines.push({ id: entry.id, attribution: entry.attribution, license: catalogueLicense, url: entry.url });
+        }
       }
       return lines;
     },

@@ -8,6 +8,7 @@
 pub mod broadphase;
 pub mod ecs;
 pub mod physics;
+pub mod procgen;
 pub mod vehicle;
 
 #[cfg(target_arch = "wasm32")]
@@ -22,6 +23,7 @@ pub mod bindings;
 pub use broadphase::Grid;
 pub use ecs::{Allocator, BoxBody, Entity, Rng, Target};
 pub use physics::{ray_aabb, ray_sphere, step_body, Aabb, Ray, Sphere};
+pub use procgen::{hash2, height_cm, mix32, sector_plan, Landmark, Prop, SectorPlan, HEIGHT_CM, SECTOR_M};
 pub use vehicle::{Vehicle, GEARS};
 
 /// The six roots every Avante scene has. Named after the tree a Roblox-trained

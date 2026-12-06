@@ -217,7 +217,7 @@ function buildManifest() {
       "av_init", "av_state", "av_state_len", "av_spawn_target", "av_spawn_box",
       "av_respawn_target", "av_ray", "av_query", "av_last_hit", "av_last_hit_target",
       "av_advance", "av_set_driving", "av_shift", "av_move_target", "av_json", "av_json_len",
-      "av_stats", "av_stats_len",
+      "av_stats", "av_stats_len", "av_height", "av_sector", "av_sector_len", "av_sector_digest",
     ],
     upstream: {
       repo: FAMILY_REPO,

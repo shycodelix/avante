@@ -16,6 +16,8 @@
    with the same maths, so a game never has to know which one it got.
    --------------------------------------------------------------------------- */
 
+import { heightCm as jsHeightCm, sectorPlan } from "./procgen.js";
+
 export const WASM_URL = "/avante/avante_engine.wasm";
 
 /* The float block `av_state` returns. This order is the ABI; `crates/avante-engine/src/abi.rs`
@@ -458,6 +460,31 @@ class WasmBackend {
     }
   }
 
+  /**
+   * Terrain height from the module's own generator.
+   *
+   * The procgen code is in the Rust crate as well as `procgen.js`, because a
+   * physics probe should not have to cross the JS boundary to know where the
+   * ground is. Same seed and point → the same integer on both sides.
+   */
+  heightCm(seed, x, z) {
+    return this.exports.av_height(seed >>> 0, x, z);
+  }
+
+  /** A sector's identity hash, straight from the module. */
+  sectorDigest(seed, sx, sy, lod = 0) {
+    return this.exports.av_sector_digest(seed >>> 0, sx | 0, sy | 0, lod | 0);
+  }
+
+  /** The twelve-float sector summary `av_sector` publishes. */
+  sector(seed, sx, sy, lod = 0) {
+    const pointer = this.exports.av_sector(seed >>> 0, sx | 0, sy | 0, lod | 0);
+    if (!pointer) return null;
+    const view = new Float32Array(this.memory.buffer, pointer, this.exports.av_sector_len());
+    const [ox, oz, minCm, maxCm, meanCm, temperatureC, humidity, biome, landmarks, props, samples, detail] = view;
+    return { originM: [ox, oz], minCm, maxCm, meanCm, temperatureC, humidity, biome, landmarks, props, samples, lod: detail };
+  }
+
   /** The broadphase counters, read out of the module's own stats buffer. */
   stats() {
     if (typeof this.exports.av_stats !== "function") return null;
@@ -677,6 +704,23 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
      * not read a dead engine's numbers.
      */
     stats: () => (backend && typeof backend.stats === "function" ? backend.stats() : null),
+    /**
+     * Terrain height in centimetres. The module answers when it was built with
+     * the generator; the mirror falls back to the JavaScript twin, which returns
+     * the identical integer by construction — the smoke suite proves it.
+     */
+    heightCm: (x, z) => {
+      if (!backend) return null;
+      return typeof backend.heightCm === "function" ? backend.heightCm(seed, x, z) : jsHeightCm(seed, x, z);
+    },
+    /** A sector's digest, from the module or the JavaScript twin. */
+    sectorDigest: (sx, sy, lod = 0) => {
+      if (!backend) return null;
+      return typeof backend.sectorDigest === "function" ? backend.sectorDigest(seed, sx, sy, lod) : sectorPlan(seed, sx, sy, lod).digest;
+    },
+    /** A sector summary from the module, or `null` on a backend without one. */
+    sector: (sx, sy, lod = 0) =>
+      backend && typeof backend.sector === "function" ? backend.sector(seed, sx, sy, lod) : null,
     cartridge: () => (backend && backend.cartridge()) || { format: "avante.cartridge", backend: backend ? backend.backend : "disposed" },
     /**
      * Drop the world. The wasm instance's linear memory is reclaimed when the

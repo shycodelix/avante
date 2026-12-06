@@ -67,6 +67,21 @@ export interface Stats {
   broadphase: boolean;
 }
 
+/** The twelve-float block `av_sector` returns, named instead of positional. */
+export interface SectorSummary {
+  originM: [number, number];
+  minCm: number;
+  maxCm: number;
+  meanCm: number;
+  temperatureC: number;
+  humidity: number;
+  biome: number;
+  landmarks: number;
+  props: number;
+  samples: number;
+  lod: number;
+}
+
 export interface Engine {
   readonly backend: Backend;
   readonly tier: string;
@@ -90,6 +105,12 @@ export interface Engine {
   advance(dt: number, input?: EngineInput): number;
   state(): EngineState | null;
   stats(): Stats | null;
+  /** Terrain height in centimetres, from the module's generator. */
+  heightCm(x: number, z: number): number | null;
+  /** A sector's identity hash. */
+  sectorDigest(sx: number, sy: number, lod?: number): number | null;
+  /** The module's sector summary; `null` on a backend that does not publish one. */
+  sector(sx: number, sy: number, lod?: number): SectorSummary | null;
   cartridge(): unknown;
   dispose(): void;
   frame(now: number): { dt: number; budgetMs: number; overBudget: boolean };

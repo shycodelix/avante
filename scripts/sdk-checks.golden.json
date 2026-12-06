@@ -1,5 +1,5 @@
 {
-  "checks": 396,
+  "checks": 411,
   "labels": [
     "the barrel does not export createEngine",
     "the barrel does not export createAvante",
@@ -216,6 +216,19 @@
     "every query was counted (saw 4)",
     "the narrow phase saw at least one candidate",
     "a single shape takes the linear path, not the grid",
+    "av_height agrees with the JavaScript twin",
+    "av_height agrees away from the origin",
+    "av_sector_digest names the sector the SDK generates",
+    "a neighbouring sector has its own digest",
+    "the module publishes a twelve-float sector block",
+    "the sector block matches the plan field for field",
+    "the Rust generator produces the SDK's sector digest",
+    "both generators name the same biome",
+    "the height envelope agrees",
+    "the climate agrees",
+    "the landmark and prop counts agree",
+    "every Rust height sample is the JavaScript one",
+    "the patch's biome distribution agrees",
     "both sides produce one peak per bucket",
     "peaks agree with Rust — js 0.8999999761581421,0.9200000166893005,0.9599999785423279,1,0.9399999976158142,0.9399999976158142,0.8799999952316284,1 vs rust 0.9,0.92,0.96,1,0.94,0.94,0.88,1",
     "rms agrees with Rust — js 0.5846793993292392 vs rust 0.5846794",
@@ -346,6 +359,7 @@
     "one load, one sample",
     "a shared digest is credited once, not once per id",
     "the credit line comes from the catalogue",
+    "a credit names the file it is owed for",
     "a small backlog is not pressure",
     "a backlog past twice the budget is pressure",
     "a deep request queue is pressure too",
@@ -396,6 +410,7 @@
     "the credits block has a default heading",
     "one settled asset is one line",
     "a credit line carries the attribution and the licence",
+    "a credit line carries the source URL",
     "the heading is the caller's to set"
   ]
 }

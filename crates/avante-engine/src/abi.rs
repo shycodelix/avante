@@ -42,6 +42,14 @@ static JSON: Buf<Option<String>> = Buf(UnsafeCell::new(None));
 const STATS_LEN: usize = 6;
 static STATS: Buf<[f32; STATS_LEN]> = Buf(UnsafeCell::new([0.0; STATS_LEN]));
 
+/// One sector's summary, in the order documented on `av_sector`:
+/// `originX, originZ, minCm, maxCm, meanCm, temperatureC, humidity,
+/// biomeIndex, landmarks, props, samples, lod`. Twelve floats is enough for a
+/// debug overlay or a streamer to decide without copying the whole plan across
+/// the boundary; the full plan (with every prop) is what the SDK generates.
+const SECTOR_LEN: usize = 12;
+static SECTOR: Buf<[f32; SECTOR_LEN]> = Buf(UnsafeCell::new([0.0; SECTOR_LEN]));
+
 fn pack_state() -> *const f32 {
     let world = world();
     let state = unsafe { &mut *STATE.0.get() };
@@ -229,6 +237,54 @@ pub extern "C" fn av_stats() -> *const f32 {
 #[no_mangle]
 pub extern "C" fn av_stats_len() -> u32 {
     STATS_LEN as u32
+}
+
+/// Terrain height at a world position, in centimetres.
+///
+/// The sector generator is the one piece of world maths a physics probe, a
+/// ground snap and the renderer all need, so it is in the module rather than
+/// only in JavaScript. Same seed and point as `procgen::height_cm` in the SDK →
+/// same integer, which is what `scripts/smoke-sdk.mjs` asserts on both sides.
+#[no_mangle]
+pub extern "C" fn av_height(seed: u32, x: f64, z: f64) -> u32 {
+    crate::procgen::height_cm(seed, x, z) as u32
+}
+
+/// One sector's summary as a pointer into the module's own float block.
+///
+/// Deliberately not per frame: this allocates the plan's landmark and prop
+/// vectors. It exists so a HUD, a streamer or a bug report can ask the engine
+/// what a sector contains without reimplementing the generator.
+#[no_mangle]
+pub extern "C" fn av_sector(seed: u32, sx: i32, sy: i32, lod: u32) -> *const f32 {
+    let plan = crate::procgen::sector_plan(seed, sx, sy, lod);
+    let block = unsafe { &mut *SECTOR.0.get() };
+    block[0] = plan.origin_m[0] as f32;
+    block[1] = plan.origin_m[1] as f32;
+    block[2] = plan.min_cm as f32;
+    block[3] = plan.max_cm as f32;
+    block[4] = plan.mean_cm as f32;
+    block[5] = plan.temperature_c as f32;
+    block[6] = plan.humidity as f32;
+    block[7] = plan.biome_index as f32;
+    block[8] = plan.landmarks.len() as f32;
+    block[9] = plan.props.len() as f32;
+    block[10] = plan.samples as f32;
+    block[11] = plan.lod as f32;
+    block.as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn av_sector_len() -> u32 {
+    SECTOR_LEN as u32
+}
+
+/// A sector's identity hash. Returned as `u32`, never as a float: the digest is
+/// the full 32 bits, and rounding it would let two sectors collide in a cache
+/// that keys on it.
+#[no_mangle]
+pub extern "C" fn av_sector_digest(seed: u32, sx: i32, sy: i32, lod: u32) -> u32 {
+    crate::procgen::sector_plan(seed, sx, sy, lod).digest
 }
 
 #[no_mangle]
