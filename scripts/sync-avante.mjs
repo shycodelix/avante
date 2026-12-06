@@ -155,6 +155,26 @@ function readJson(relative) {
   }
 }
 
+/**
+ * True when `pin` ships the same engine as HEAD: nothing under the crate or the
+ * served modules changed since, only docs, scripts or a rebuilt stamp. A push to
+ * master is followed by a rebuild commit that reproduces both modules byte for
+ * byte, so pin identity alone would report drift for the same engine.
+ */
+function sameEngine(pin) {
+  if (!pin) return false;
+  try {
+    execFileSync("git", ["rev-parse", "--verify", "--quiet", `${pin}^{commit}`], { cwd: ROOT, stdio: "ignore" });
+    execFileSync("git", ["diff", "--quiet", pin, "HEAD", "--", "crates/", "public/avante"], {
+      cwd: ROOT,
+      stdio: "ignore",
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function readOrNull(relative) {
   try {
     return readFileSync(relative, "utf8");
@@ -284,10 +304,11 @@ function inspect(consumer, target, commit) {
     const pin = cargoPin(pinText);
     const locked = cargoLockedRev(lockText);
     const stamp = readJson(join(target, consumer.stamp));
+    const current = (value) => value === commit || sameEngine(value);
 
-    if (pin !== commit) parts.push(`Cargo.toml rev ${short(pin)}`);
-    if (locked !== commit) parts.push(`Cargo.lock rev ${short(locked)}`);
-    if (stamp?.engine?.revision !== commit) parts.push("avante.manifest.json");
+    if (!current(pin)) parts.push(`Cargo.toml rev ${short(pin)}`);
+    if (!current(locked)) parts.push(`Cargo.lock rev ${short(locked)}`);
+    if (!current(stamp?.engine?.revision)) parts.push("avante.manifest.json");
     return { pin: locked ?? pin, stamp, parts };
   }
 
@@ -297,7 +318,9 @@ function inspect(consumer, target, commit) {
     return { pin: null, stamp: null, parts };
   }
   if (lock.repository !== FAMILY_REPO) parts.push(`repository ${lock.repository}`);
-  if (lock.revision !== commit) parts.push(`revision ${short(lock.revision)}`);
+  if (lock.revision !== commit && !sameEngine(lock.revision)) {
+    parts.push(`revision ${short(lock.revision)}`);
+  }
 
   const stamp = consumer.stamp ? readJson(join(target, consumer.stamp)) : null;
   if (consumer.stamp && stamp && stamp.upstream?.revision !== lock.revision) {
@@ -373,8 +396,7 @@ function staged(consumer, path) {
   return (consumer.staging ?? []).some((root) => path === root || path.startsWith(`${root}/`));
 }
 
-function commitMessage(manifest, consumer) {
-  const sha = manifest.upstream.commit;
+function commitMessage(manifest, consumer, sha) {
   return (
     `chore(engine): sync avante engine v${manifest.version} @ ${short(sha).slice(0, 7)}\n\n` +
     `Moved the ${consumer.id} pin to shycodelix/avante ${sha}.\n`
@@ -505,7 +527,7 @@ for (const consumer of consumers) {
   // The payload has to be written before the commit: afterwards the working
   // tree is clean and there is nothing left to emit.
   if (EMIT && files.length) {
-    const message = commitMessage(manifest, consumer);
+    const message = commitMessage(manifest, consumer, target.commit);
     const file = emitPayload(resolve(EMIT), consumer, consumer.path, files, message);
     if (file) emitted.push(`${consumer.id} -> ${file} (${files.length} file${files.length === 1 ? "" : "s"})`);
   }
@@ -513,7 +535,7 @@ for (const consumer of consumers) {
   if (COMMIT && files.length) {
     try {
       execFileSync("git", ["add", "--", ...files], { cwd: consumer.path, stdio: "ignore" });
-      execFileSync("git", ["commit", "-q", "-m", commitMessage(manifest, consumer)], {
+      execFileSync("git", ["commit", "-q", "-m", commitMessage(manifest, consumer, target.commit)], {
         cwd: consumer.path,
         stdio: "ignore",
       });

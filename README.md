@@ -129,8 +129,10 @@ repository's own pin language:
 | `clipfarm` | workspace `avante-engine` git rev | `Cargo.toml`, the revision `Cargo.lock` resolved, and the manifest its script bakes |
 | `avanteesports` | `engine.lock.json` | the revision |
 
-Every write is re-read and checked: a consumer left internally inconsistent is
-reported as a failure and its files are restored, and `--check` names the file
-that drifted. `--pr` leaves one reviewable commit per repository, `--push` adds
+A pin counts as current when the crate and the served modules are unchanged since
+it, not only when it equals `HEAD`: a push is followed by a rebuild commit that
+reproduces both modules byte for byte, and that is the same engine. Every write
+is re-read and checked: a consumer left internally inconsistent is reported as a
+failure and its files are restored, and `--check` names the file that drifted. `--pr` leaves one reviewable commit per repository, `--push` adds
 the push, and `--emit <dir>` writes the same change as one JSON payload per
 repository for a writer that holds a GitHub credential instead of a git remote.
