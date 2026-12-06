@@ -15,12 +15,14 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- join concurrent senders before counting the accepted ones (9c9535b)
+- settle bounded sends and async work (c9f49c2)
 - launch jumps from the ground only (0ab0b17)
 - refresh the Avante source artifact stamp (95356ff)
 
 ### Performance
 
-- a two-level ray walk that stops at the nearest hit (ad5e2c8)
+- a two-level ray walk that stops at the nearest hit (2c977df)
 - drop the bucket map for a sorted vec and cache ray candidates (8c0c30a)
 - benchmark native collision and ray queries (bf0a223)
 
@@ -31,7 +33,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp avante manifest at ad5e2c8 (152bcea)
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 16 commits scanned -->
+<!-- 20 commits scanned -->
