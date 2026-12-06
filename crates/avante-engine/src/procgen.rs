@@ -485,6 +485,52 @@ mod tests {
         assert_eq!(counts, [16, 18, 13, 16, 10, 8]);
     }
 
+    /// A coarse ring is a subset of the fine plan, never a different world.
+    ///
+    /// The streamer builds a 17x17 ring at LOD 2 and refines it as the player
+    /// moves; if a coarse sector could contain a prop the fine plan does not,
+    /// that prop would vanish the moment its sector refines — a pop the frame
+    /// governor cannot hide, because it is a difference in the data, not the
+    /// drawing. Landmarks may not move at all: a monument on the horizon has to
+    /// still be there when it is close.
+    #[test]
+    fn a_coarse_lod_never_invents_a_prop() {
+        let mut sectors = 0;
+        for seed in [7u32, 9_719, 0xdead_beef] {
+            for sy in -2..=2 {
+                for sx in -2..=2 {
+                    let fine = sector_plan(seed, sx, sy, 0);
+                    for lod in 1..=2 {
+                        let coarse = sector_plan(seed, sx, sy, lod);
+                        assert_eq!(
+                            coarse.landmarks, fine.landmarks,
+                            "seed {seed} sector ({sx}, {sy}) lost a landmark at LOD {lod}",
+                        );
+                        assert!(
+                            coarse.props.len() <= fine.props.len(),
+                            "seed {seed} sector ({sx}, {sy}) has more props at LOD {lod} than at LOD 0",
+                        );
+                        for prop in &coarse.props {
+                            assert!(
+                                fine.props.contains(prop),
+                                "seed {seed} sector ({sx}, {sy}) LOD {lod} invented {prop:?}",
+                            );
+                        }
+                        if lod >= 2 {
+                            assert!(
+                                coarse.props.is_empty(),
+                                "LOD 2 draws landmarks and terrain only, and has {} props",
+                                coarse.props.len(),
+                            );
+                        }
+                    }
+                    sectors += 1;
+                }
+            }
+        }
+        assert_eq!(sectors, 75, "the sweep has to cover every seed and sector above");
+    }
+
     #[test]
     fn lod_thins_scatter_but_keeps_landmarks() {
         let near = sector_plan(7, 0, 0, 0);

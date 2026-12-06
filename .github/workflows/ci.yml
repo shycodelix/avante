@@ -30,6 +30,12 @@ jobs:
       - name: Changelog is current
         if: github.event_name == 'pull_request'
         run: npm run changelog -- --check
+      - name: This checkout has no consumer clones
+        # The guard fixtures have to create `.consumers/` themselves, which is the
+        # regression that broke a consumer's CI. A clean checkout is where that
+        # case runs, so the assumption is asserted instead of implied: committing
+        # a `.consumers/` directory would turn the test into a skip.
+        run: test ! -e .consumers
       - name: Test native engine and SDK artifacts
         run: npm test
       - name: Check wasm-bindgen target
