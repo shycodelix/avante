@@ -12,6 +12,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -86,4 +87,81 @@ test("describePin separates existence from reachability", () => {
   assert.equal(invented.ok, false);
   assert.equal(invented.reachable, null, "a sha that is not a commit is not reachable either");
   assert.match(describePinLine(invented), /^unreachable — /);
+});
+
+/* ---------- the CLI path, not just the functions ---------- */
+
+/**
+ * A throwaway consumer checkout that pins `revision`. `.consumers/` is ignored by
+ * git, so a fixture there can never be committed by accident.
+ */
+function consumerFixture(revision) {
+  const root = mkdtempSync(path.join(ROOT, ".consumers", "pin-fixture-"));
+  const consumer = path.join(root, "avanteesports");
+  mkdirSync(consumer, { recursive: true });
+  writeFileSync(path.join(consumer, "package.json"), '{"name":"pin-fixture"}\n');
+  writeFileSync(
+    path.join(consumer, "engine.lock.json"),
+    `${JSON.stringify({ repository: "shycodelix/avante", revision }, null, 2)}\n`,
+  );
+  return { root, arg: path.relative(ROOT, root) };
+}
+
+/** `sync-avante` reports through its exit code, so neither path may throw here. */
+function runSync(args) {
+  try {
+    return {
+      status: 0,
+      stdout: execFileSync("node", ["scripts/sync-avante.mjs", ...args], {
+        cwd: ROOT,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      }),
+      stderr: "",
+    };
+  } catch (error) {
+    return { status: error.status, stdout: String(error.stdout ?? ""), stderr: String(error.stderr ?? "") };
+  }
+}
+
+test("--pins exits 1 on an invented sha and names the file", () => {
+  const fixture = consumerFixture(INVENTED);
+  try {
+    const result = runSync(["--pins", "--root", fixture.arg]);
+    assert.equal(result.status, 1, "a scan that finds an unresolvable pin must fail the command");
+    assert.match(
+      result.stdout,
+      /avanteesports\s+d92a46a3ef7e\s+engine\.lock\.json\s+unreachable — /,
+      "the scan line must name the consumer, the file and why",
+    );
+    assert.match(result.stdout, /1 unreachable/);
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test("--check exits 1 on an invented sha and names the file", () => {
+  const fixture = consumerFixture(INVENTED);
+  try {
+    const result = runSync(["--check", "--root", fixture.arg]);
+    assert.equal(result.status, 1, "the consistency check must fail on a pin that names no commit");
+    const report = `${result.stderr}${result.stdout}`;
+    assert.match(report, /engine\.lock\.json/, "the error must say which file holds the bad pin");
+    assert.match(report, /is not a commit/, "and why it is wrong");
+    assert.match(report, /avanteesports/);
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test("--pins exits 0 on a fixture that pins a real commit", () => {
+  const fixture = consumerFixture(HEAD);
+  try {
+    const result = runSync(["--pins", "--root", fixture.arg]);
+    assert.equal(result.status, 0, `a real pin must scan clean, got ${result.status}: ${result.stderr}`);
+    assert.match(result.stdout, /engine\.lock\.json\s+on the fetched remote/);
+    assert.doesNotMatch(result.stdout, /unreachable/);
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
 });
