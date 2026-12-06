@@ -37,6 +37,8 @@ const io = await import(`${SDK}/async-io.js`);
 const render = await import(`${SDK}/render.js`);
 const physics = await import(`${SDK}/physics-input.js`);
 const media = await import(`${SDK}/media-compute.js`);
+const procgen = await import(`${SDK}/procgen.js`);
+const assets = await import(`${SDK}/assets.js`);
 const barrel = await import(`${SDK}/index.js`);
 const facade = await import(`${SDK}/facade.js`);
 
@@ -45,6 +47,7 @@ for (const name of [
   "createEngine", "createAvante", "createStore", "validateManifest", "createScheduler",
   "createCommandBus", "createTaskScheduler", "detectBackend", "PRESETS", "cm360",
   "createSpatialHash", "peaks", "sceneCuts", "TIERS", "STATE",
+  "sectorPlan", "planStream", "validateCatalog", "createAssetPool",
 ]) {
   check(name in barrel, `the barrel does not export ${name}`);
 }
@@ -776,6 +779,220 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal(engine.tier, "high", "the governor never promotes past the starting tier");
 }
 
+/* ---------- procgen: a world that is a number ---------- */
+{
+  equal(procgen.mix32(0xffff_ffff), 1734902346, "mix32 of all ones is its documented word");
+  equal(procgen.mix32(-1), procgen.mix32(0xffff_ffff), "a negative input is the same word as its unsigned form");
+  check(procgen.mix32(1) !== procgen.mix32(2), "neighbouring inputs do not collide");
+  equal(procgen.hash2(7, 3, -4, 9), procgen.hash2(7, 3, -4, 9), "a coordinate hash is stable");
+  check(procgen.hash2(7, 3, -4, 9) !== procgen.hash2(7, 3, -4, 10), "the salt changes the word");
+  check(procgen.hash2(7, 3, -4) !== procgen.hash2(8, 3, -4), "the seed changes the word");
+  check(procgen.hashUnit(7, 1, 2) >= 0 && procgen.hashUnit(7, 1, 2) < 1, "hashUnit stays in [0, 1)");
+
+  equal(procgen.sectorKey(3, -4), "3,-4", "a sector key is sx,sy");
+  equal(procgen.parseSectorKey("3,-4"), { sx: 3, sy: -4 }, "a sector key round-trips");
+  equal(procgen.parseSectorKey("nope"), null, "an unparsable key is null, not a guess");
+  equal(procgen.sectorOf(-1, -65), { sx: -1, sy: -2 }, "sectorOf floors into the negative sectors");
+
+  const plan = procgen.sectorPlan(7, 0, 0, 0);
+  const again = procgen.sectorPlan(7, 0, 0, 0);
+  equal(plan.digest, again.digest, "the same seed and sector give the same digest");
+  equal(plan.digest, 1238538846, "the digest is pinned: an algorithm change is a visible decision");
+  equal(plan.biome, "toxic", "the sector's biome is pinned too");
+  equal(plan.originM, [0, 0], "the origin is the sector's corner");
+  check(procgen.BIOMES.includes(plan.biome), "the biome is one of the declared biomes");
+  check(plan.temperatureC > -20 && plan.temperatureC < 40, `temperature is plausible (${plan.temperatureC})`);
+  equal(plan.props.length, procgen.scatter(7, 0, 0, 0).length, "the plan carries the sector's scatter");
+  check(plan.props.every((prop) => procgen.BIOME_PROPS[plan.biome].includes(prop.asset)), "every prop comes from the biome's palette");
+  check(plan.props.every((prop) => prop.scaleQ8 >= 128 && prop.scaleQ8 <= 512), "every prop scale is inside 0.5x..2.0x");
+  check(plan.landmarks.length <= 2, "a sector holds at most two landmarks");
+  const S = procgen.SECTOR_M;
+  check(plan.landmarks.every((mark) => mark.x >= 0 && mark.x < S && mark.z >= 0 && mark.z < S), "every landmark is inside its sector");
+  check(plan.landmarks.every((mark) => mark.yCm === procgen.heightCm(7, mark.x, mark.z)), "every landmark sits on the terrain, not above it");
+
+  const half = procgen.scatter(7, 0, 0, 1);
+  equal(half.length, Math.ceil(plan.props.length / 2), "LOD 1 keeps every other prop");
+  equal(procgen.scatter(7, 0, 0, 2).length, 0, "LOD 2 keeps no scatter");
+
+  let sawDifferentBiome = false;
+  for (let sy = 0; sy < 8; sy += 1) for (let sx = 0; sx < 8; sx += 1) {
+    const biome = procgen.biomeAt(7, sx, sy);
+    if (!procgen.BIOMES.includes(biome)) problems.push(`biomeAt(${sx},${sy}) returned ${biome}`);
+    if (biome !== plan.biome) sawDifferentBiome = true;
+  }
+  check(sawDifferentBiome, "the biome varies across a patch of sectors");
+
+  const heights = [];
+  for (let x = -200; x <= 200; x += 37) for (let z = -200; z <= 200; z += 41) heights.push(procgen.heightCm(7, x, z));
+  check(heights.every((cm) => Number.isInteger(cm) && cm >= 0 && cm <= procgen.HEIGHT_CM), "every height is an integer inside 0..HEIGHT_CM");
+  equal(procgen.heightCm(7, 0, 0), 438, "the height at the origin is pinned");
+  const across = Math.abs(procgen.heightCm(7, 63.9, 63.9) - procgen.heightCm(7, 64.1, 64.1));
+  check(across <= 120, `terrain is continuous across a sector border (jumped ${across} cm)`);
+  equal(procgen.heightM(7, 0, 0), 4.38, "the metre helper is the centimetre value over 100");
+
+  equal([0, 50, 96, 97, 288, 289, 704, 705].map(procgen.lodFor), [0, 0, 0, 1, 1, 2, 2, 3], "lodFor steps at each documented distance");
+  equal([0, 1, 2, 3, 9].map(procgen.lodRadius), [1, 2, 4, 6, 6], "lodRadius clamps to the last ring");
+
+  const cold = procgen.planStream({ camera: { x: 0, z: 0 }, budget: 3 });
+  equal(cold.centre, { sx: 0, sy: 0 }, "the stream centres on the camera's sector");
+  equal(cold.load.length, 3, "the budget caps what starts this frame");
+  check(cold.deferred > 0, "the sectors held back are reported, not silently dropped");
+  check(!cold.load.some((entry) => entry.reason === "predictive"), "a still camera pre-loads nothing ahead of it");
+
+  const moving = procgen.planStream({ camera: { x: 0, z: 0 }, velocity: { x: 32, z: 0 }, loaded: ["0,0"], budget: 4 });
+  equal(moving.load[0].reason, "predictive", "the sector ahead of the velocity vector is requested first");
+  check(moving.load[0].sx > 0, `prefetch leads the camera (sx ${moving.load[0].sx})`);
+  check(!moving.load.some((entry) => entry.key === "0,0"), "an already resident sector is not requested again");
+  equal(moving.evict, [], "nothing is evicted while everything is still inside a ring");
+
+  const pending = new Set([moving.load[0].key]);
+  check(procgen.planStream({ camera: { x: 0, z: 0 }, velocity: { x: 32, z: 0 }, pending, budget: 4 }).load.every((entry) => !pending.has(entry.key)), "a pending sector is not requested twice");
+
+  const far = procgen.planStream({ camera: { x: 0, z: 0 }, loaded: ["0,0", "40,40", "bad"], evictBudget: 2 });
+  equal(far.evict, ["bad", "40,40"], "eviction drops unparsable keys first, then the farthest");
+
+  const blind = procgen.planStream({ camera: { x: Number.NaN, z: 0 } });
+  equal([blind.centre, blind.load.length], [null, 0], "a camera with no position plans nothing instead of throwing");
+}
+
+/* ---------- assets: one fetch per digest, inside a frame budget ---------- */
+{
+  const digestA = "a".repeat(64);
+  const digestB = "b".repeat(64);
+  const entry = (id, digest, extra = {}) => ({ id, url: `https://cdn.test/${id}.glb`, kind: "model", bytes: 10, digest, ...extra });
+  const valid = assets.validateCatalog({
+    format: "avante.assets",
+    version: 1,
+    license: "CC0-1.0",
+    entries: [entry("flora.conifer", digestA), entry("rock.moss", digestA), entry("rock.basalt", digestB)],
+  });
+  check(valid.ok, `a valid catalogue is accepted: ${valid.errors.join("; ")}`);
+  equal(valid.byId.size, 3, "the validator indexes every entry by id");
+
+  const rejected = assets.validateCatalog({
+    format: "avante.asset",
+    version: 2,
+    license: "AllRightsReserved",
+    entries: [entry("Bad Id", "nope", { url: "file:///x", kind: "mesh", bytes: 0 }), entry("Bad Id", digestA)],
+  });
+  check(!rejected.ok, "a broken catalogue is rejected");
+  check(rejected.errors.length >= 8, `every problem is reported at once (${rejected.errors.length})`);
+  check(!assets.validateCatalog(null).ok, "a null catalogue is rejected");
+  check(!assets.validateCatalog({ format: "avante.assets", version: 1, license: "CC0-1.0", entries: [] }).ok, "an empty catalogue is rejected");
+
+  const loads = [];
+  const pool = assets.createAssetPool({
+    load: async (asset) => {
+      loads.push(asset.id);
+      return { bytes: asset.bytes };
+    },
+    budget: { perFrame: 2, maxConcurrent: 1 },
+  });
+  equal(pool.use(valid), 3, "the pool adopts the catalogue");
+  const missing = pool.request("missing.asset").promise;
+  equal(missing instanceof Promise, true, "an unknown id still returns a promise");
+  equal(await missing.then(() => "resolved", (error) => error.message), "unknown asset missing.asset", "an unknown id rejects with its name");
+  equal(pool.entry("nope.asset"), null, "an unknown id has no entry");
+
+  const first = pool.request("flora.conifer");
+  const shared = pool.request("rock.moss", { priority: 5 });
+  equal(pool.pump(), { started: 1, bytes: 10, queued: 0 }, "one load starts inside a budget of two and a cap of one");
+  equal(loads, ["flora.conifer"], "two ids that share a digest make one fetch");
+  equal(await first.promise, await shared.promise, "the shared request resolves to the same asset");
+  equal(pool.stats().deduped, 1, "the reuse is counted as a dedupe");
+
+  const low = pool.request("rock.basalt", { priority: 1 });
+  pool.pump();
+  await low.promise;
+  equal(pool.stats().cached, 2, "two digests are cached");
+  equal(pool.stats().hits, 0, "a fresh load is not a cache hit");
+  const hit = pool.request("rock.basalt");
+  equal(pool.stats().hits, 1, "a settled asset is a cache hit");
+  await hit.promise;
+
+  pool.dispose();
+
+  const slowLoads = [];
+  const ordered = assets.createAssetPool({
+    load: async (asset) => {
+      slowLoads.push(asset.id);
+      return asset.id;
+    },
+    budget: { perFrame: 1 },
+  });
+  ordered.use(valid);
+  const cancelme = ordered.request("flora.conifer", { priority: 1 });
+  const urgent = ordered.request("rock.basalt", { priority: 9 });
+  equal(cancelme.cancel(), true, "a queued request can be cancelled");
+  equal(cancelme.cancel(), false, "a cancelled request cannot be cancelled twice");
+  equal(await cancelme.promise.then(() => "resolved", (error) => error.name), "AbortError", "cancelling settles the queued promise");
+  ordered.pump();
+  equal(slowLoads, ["rock.basalt"], "the cancelled load never ran and priority decided the rest");
+  await urgent.promise;
+  ordered.dispose();
+
+  const failing = assets.createAssetPool({
+    load: async () => {
+      throw new Error("pack unreachable");
+    },
+  });
+  failing.use(valid);
+  const offline = failing.request("flora.conifer");
+  failing.pump();
+  const fallback = await offline.promise;
+  check(fallback.procedural === true && fallback.kind === "model", "an unreachable pack falls back to a procedural descriptor");
+  equal(fallback.tags, [], "the fallback has the entry's (empty) tags");
+  equal(failing.stats().failures, 0, "a fallback is not counted as a failure");
+  failing.dispose();
+
+  const strict = assets.createAssetPool({
+    load: async () => {
+      throw new Error("pack unreachable");
+    },
+    fallback: false,
+  });
+  strict.use(valid);
+  const strictRequest = strict.request("rock.moss");
+  strict.pump();
+  let strictError = null;
+  await strictRequest.promise.catch((error) => {
+    strictError = error.message;
+  });
+  equal(strictError, "pack unreachable", "with fallback disabled the real error surfaces");
+  equal(strict.stats().failed, 1, "a strict failure is counted");
+  strict.dispose();
+
+  const evicting = assets.createAssetPool({
+    load: async (asset) => asset.id,
+    cacheBudgetBytes: 15,
+  });
+  evicting.use(valid);
+  const one = evicting.request("flora.conifer");
+  evicting.pump();
+  await one.promise;
+  equal(evicting.release("flora.conifer"), false, "an idle asset under the cache budget is kept");
+  const two = evicting.request("rock.basalt");
+  evicting.pump();
+  await two.promise;
+  equal(evicting.release("flora.conifer"), true, "an idle asset over the cache budget is evicted");
+  equal(evicting.stats().cached, 1, "eviction really removed the slot");
+  evicting.dispose();
+
+  const seeded = assets.createAssetPool({ load: async (asset) => asset.id });
+  seeded.use(valid);
+  const waiting = seeded.request("flora.conifer");
+  equal(seeded.seed("flora.conifer", "from-memory"), true, "a slot can be seeded with bytes already in hand");
+  equal(await waiting.promise, "from-memory", "the queued request resolves from the seeded slot");
+  equal(seeded.stats().queued, 0, "seeding removes the queued ticket");
+  seeded.dispose();
+
+  const disposing = assets.createAssetPool({ load: async (asset) => asset.id });
+  disposing.use(valid);
+  const doomed = disposing.request("rock.moss");
+  disposing.dispose();
+  equal(await doomed.promise.then(() => "resolved", (error) => error.name), "AbortError", "disposing settles queued requests");
+}
+
 /* ---------- the check inventory is a contract of its own ---------- */
 {
   const golden = new URL("./sdk-checks.golden.json", import.meta.url);
@@ -809,4 +1026,7 @@ if (problems.length) {
   process.exit(1);
 }
 
-console.log(`smoke-sdk ok: ${checks} checks across core, async-io, render, physics-input, media-compute`);
+console.log(
+  `smoke-sdk ok: ${checks} checks across core, async-io, render, physics-input, ` +
+    `media-compute, procgen, assets`,
+);

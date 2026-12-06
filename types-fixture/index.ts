@@ -17,6 +17,7 @@ import {
   chunkBuffer,
   cm360,
   convertSensitivity,
+  createAssetPool,
   createCommandBus,
   createEngine,
   createGovernor,
@@ -30,23 +31,42 @@ import {
   downmix,
   frustumPlanes,
   fromTransferable,
+  heightCm,
   isVisible,
   normalizeMove,
   peaks,
   pixelSize,
+  planStream,
   prefersReducedMotion,
   readInChunks,
   resolutionScale,
   rms,
   sceneCuts,
+  sectorKey,
+  sectorPlan,
   sensitivityFor,
   sphereInFrustum,
   sweepRay,
   timelineSegments,
   toTransferable,
+  validateCatalog,
   validateManifest,
 } from "@avante/sdk";
-import type { Backend, Engine, EngineState, Governor, Hit, Segment, Stats, Vec3 } from "@avante/sdk";
+import type {
+  AssetPool,
+  Backend,
+  CatalogValidation,
+  Engine,
+  EngineState,
+  Governor,
+  Hit,
+  ScatteredProp,
+  SectorPlan,
+  Segment,
+  Stats,
+  StreamPlan,
+  Vec3,
+} from "@avante/sdk";
 
 export async function exercise(): Promise<number> {
   const engine: Engine = await createEngine({ seed: 1, tier: "high" });
@@ -126,6 +146,22 @@ export async function exercise(): Promise<number> {
   const inside: boolean = sphereInFrustum(planes, { x: 0, y: 0, z: 0 }, 0.5);
   const reduced: boolean = prefersReducedMotion();
 
+  // Procedural sectors and the asset pool: the two halves of a streamed world.
+  const plan: SectorPlan = sectorPlan(7, 0, 0, 0);
+  const prop: ScatteredProp = plan.props[0];
+  const altitude: number = heightCm(7, 1, 1);
+  const resident: string = sectorKey(0, 0);
+  const streaming: StreamPlan = planStream({
+    camera: { x: 0, z: 0 },
+    velocity: { x: 24, z: 0 },
+    loaded: [resident],
+    budget: 3,
+  });
+  const catalogue: CatalogValidation = validateCatalog({ format: "avante.assets", version: 1, license: "CC0-1.0", entries: [] });
+  const assetPool: AssetPool = createAssetPool({
+    load: async (entry, signal) => (signal.aborted ? null : entry.id),
+  });
+
   // Touch the remaining values so nothing above is merely declared.
   return (
     backend.length + target + (shot ? 1 : 0) + (sighted ? 1 : 0) + fan.length + (state ? state.ticks : 0) +
@@ -134,6 +170,8 @@ export async function exercise(): Promise<number> {
     (converted ? converted.sensitivity : 0) + move.forward + nearby.size + (swept ?? 0) + loudness +
     mono.length + cuts.length + segments.length + restored.length + chunks + (await read).bytes +
     Number(inside) + Number(reduced) + CONTRAST.normal + UI_TOKENS.text.length +
-    PRESET_BADGE.high.length + ROOTS.length + STATE.px + TIERS.high.label.length + Number(broadphase)
+    PRESET_BADGE.high.length + ROOTS.length + STATE.px + TIERS.high.label.length + Number(broadphase) +
+    plan.biome.length + prop.yawMilli + altitude + streaming.load.length + streaming.evict.length +
+    catalogue.errors.length + assetPool.stats().queued
   );
 }

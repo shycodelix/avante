@@ -8,6 +8,8 @@
      ./render         capability detection, resolution scaling, culling
      ./physics-input  spatial hash, swept rays, cm/360 sensitivity
      ./media-compute  waveform peaks, loudness, scene cuts, transferable buffers
+     ./procgen        deterministic sectors, terrain, landmarks, streaming
+     ./assets         the free/CC0 catalogue, dedupe pool, per-frame budget
    --------------------------------------------------------------------------- */
 
 export * from "./engine.js";
@@ -17,3 +19,5 @@ export * from "./async-io.js";
 export * from "./render.js";
 export * from "./physics-input.js";
 export * from "./media-compute.js";
+export * from "./procgen.js";
+export * from "./assets.js";

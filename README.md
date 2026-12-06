@@ -79,6 +79,8 @@ cargo check -p avante-runtime --target wasm32-unknown-unknown  # browser, no tok
 | `render` | WebGPU→WebGL2→2D detection, resolution scaling, frustum culling, `psx` preset |
 | `physics-input` | spatial hash broadphase, swept box rays, `cm/360` sensitivity solver |
 | `media-compute` | waveform peaks, loudness, downmix, scene cuts, transferable buffers |
+| `procgen` | deterministic sectors, terrain, biomes, landmarks, scatter, LOD streaming policy |
+| `assets` | CC0 catalogue validation, digest-deduplicated pool, priority queue, frame budget, fallbacks |
 
 `lib/avante/*.js` re-export each module under the site's existing import path, so
 a consumer never has to rewrite an import while the source of truth stays here.
@@ -97,13 +99,71 @@ contrast floor.
 | draw at the right resolution and skip what is off-screen | `render` | `pixelSize({ width, height })` / `isVisible({ planes, position })` |
 | hit-test, cull pairs, or convert mouse settings | `physics-input` | `createSpatialHash()` / `sweepRay()` / `convertSensitivity()` |
 | index a clip without touching the main thread | `media-compute` | `peaks(samples, 256)` / `sceneCuts(luma)` |
+| stream an endless world from a seed | `procgen` | `sectorPlan(seed, sx, sy)` / `planStream({ camera, velocity })` |
+| dress it with open-licensed assets without re-fetching | `assets` | `createAssetPool({ load })` + `validateCatalog(json)` |
 
 A reader page needs `core` only. A 3D game needs `engine` + `render` and gets
 `facade` for free by using `createAvante`. A clipper needs `async-io` +
 `media-compute`. Nothing imports a module it does not use: every file is ESM and
-`"sideEffects": false`, and `types/` ships hand-written declarations for all eight
+`"sideEffects": false`, and `types/` ships hand-written declarations for all ten
 entry points (`"types"` condition on each export), so a TypeScript consumer gets
 autocomplete without adding a build step here.
+
+## Procedural worlds and free asset streaming
+
+A world is a number. `procgen.js` derives terrain, biome, landmarks, props and a
+sector digest from `(seed, sectorX, sectorY)` alone, so nothing stores a world:
+sectors are generated on approach and dropped behind. The maths is integer
+(`Math.imul`, `>>> 0`, fixed-point Q16), which is what makes two machines agree
+exactly instead of approximately.
+
+```js
+import { sectorPlan, planStream, heightCm, SECTOR_M } from "@avante/sdk";
+
+const plan = sectorPlan(0x5eed, 12, -4, 0); // biome, heights, landmarks, props
+const altitude = heightCm(0x5eed, 12 * SECTOR_M + 8, -4 * SECTOR_M + 8);
+
+// Each frame: nearest first, the sector ahead of the camera pre-loaded, the
+// tail evicted within a budget. Pure — the caller owns the resident set.
+const { load, evict } = planStream({
+  camera: { x: 800, z: -230 },
+  velocity: { x: 24, z: -3 },
+  loaded: resident,
+  budget: 2,
+});
+```
+
+Terrain is a global function of world position, not of a sector, so two sectors
+meet without a seam. Landmarks sample the same function, so a monolith sits on
+its hill. LOD 0 keeps every prop, LOD 1 every other one, LOD 2 landmarks and
+terrain only: a far horizon costs plans, not instances.
+
+`assets.js` is the other half. A catalogue is validated once (licence, ids,
+digests, byte sizes, kinds), and the pool loads each **digest** once no matter how
+many ids, sectors or instances point at it. Requests are prioritised and started
+inside a per-frame item and byte budget, so a streaming burst cannot eat a frame;
+a cancelled request aborts; an unreachable pack resolves to a procedural
+descriptor instead of rejecting into the frame loop.
+
+```js
+import { createAssetPool, validateCatalog } from "@avante/sdk";
+
+const pool = createAssetPool({
+  load: (entry, signal) => fetch(entry.url, { signal }).then((r) => r.arrayBuffer()),
+  budget: { perFrame: 3, bytesPerFrame: 6_000_000 },
+});
+pool.use(validateCatalog(catalogueJson));
+
+const handle = pool.request("flora.conifer", { priority: 5 });
+pool.pump(); // once per frame: the download governor
+const bytes = await handle.promise;
+pool.release("flora.conifer");
+```
+
+`npm run smoke:sdk` exercises both modules headlessly: determinism across seeds,
+integer heights in range, seam continuity, LOD thinning, predictive prefetch,
+eviction order, catalogue rejection, digest dedupe, priority, cancellation,
+fallback and eviction.
 
 ## Releasing to the consumers
 

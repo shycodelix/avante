@@ -1,0 +1,400 @@
+/* ---------------------------------------------------------------------------
+   Avante Engine — procedural worlds.
+
+   A world is a number. Every height, biome, landmark and prop here is a pure
+   function of `(seed, sectorX, sectorY)`, so a sector can be thrown away and
+   rebuilt years later on another machine and come back identical. Nothing in
+   this file stores a world; the largest thing it returns is one sector's plan.
+
+   The maths is integer on purpose. `Math.imul` and `>>> 0` give the same 32-bit
+   words JavaScript and WebAssembly agree on, so a plan generated here is the
+   plan a Rust port generates — no epsilon, no drift, no "close enough".
+   --------------------------------------------------------------------------- */
+
+/** Metres on a side of one sector. A 64 m grid is one screen of terrain at a
+ *  gallop and still small enough that a plan is a few hundred bytes. */
+export const SECTOR_M = 64;
+
+/** The tallest a hill can get, in centimetres. Heights are integers so two
+ *  machines that disagree about floats still agree about a hillside. */
+export const HEIGHT_CM = 900;
+
+/** Biomes are labels, not rules: each one owns a palette of prop ids and a
+ *  climate correction, and the generator picks one per sector. */
+export const BIOMES = ["lush", "desert", "frozen", "volcanic", "ocean", "toxic"];
+
+/** What grows where. Ids are catalogue ids (`assets.js`), not file paths, so a
+ *  CC0 kit can be swapped without regenerating the world. */
+export const BIOME_PROPS = {
+  lush: ["flora.conifer", "flora.fern", "rock.moss", "flora.broadleaf"],
+  desert: ["rock.sandstone", "flora.cactus", "rock.shard", "debris.hull"],
+  frozen: ["flora.conifer", "rock.ice", "rock.shard", "debris.hull"],
+  volcanic: ["rock.basalt", "rock.shard", "flora.ash", "debris.hull"],
+  ocean: ["flora.kelp", "rock.coral", "debris.hull", "rock.sandstone"],
+  toxic: ["flora.spore", "rock.moss", "flora.ash", "debris.hull"],
+};
+
+/** Landmark kinds the generator can place. A kind is a contract with the
+ *  renderer: it decides which prefab is instanced, not what the plan contains. */
+export const LANDMARK_KINDS = ["monolith", "crash-site", "outpost", "geyser", "ruin"];
+
+/** How many sectors out each LOD ring reaches, and where the ring starts. */
+export const LOD_RADII = [1, 2, 4, 6];
+export const LOD_DISTANCE_M = [96, 288, 704, Number.POSITIVE_INFINITY];
+
+const CELLS_M = [32, 8, 2];
+const AMPS_Q8 = [256, 90, 31];
+const AMP_SUM_Q8 = 377;
+const SALT_BIOME = 0xb10e;
+const SALT_CLIMATE = 0xc11a;
+const SALT_LANDMARK = 0x1a4d;
+const SALT_PROP = 0x9a1c;
+const SALT_DIGEST = 0xd16e;
+
+/**
+ * The 32-bit avalanche every other function is built on. Two imuls and three
+ * shifts: cheap enough to call thousands of times per sector, and with no
+ * platform-dependent step in it.
+ *
+ * @param {number} value
+ * @returns {number} an unsigned 32-bit integer
+ */
+export function mix32(value) {
+  let x = value >>> 0;
+  x = (x ^ (x >>> 16)) >>> 0;
+  x = Math.imul(x, 0x7feb352d) >>> 0;
+  x = (x ^ (x >>> 15)) >>> 0;
+  x = Math.imul(x, 0x846ca68b) >>> 0;
+  x = (x ^ (x >>> 16)) >>> 0;
+  return x;
+}
+
+/**
+ * A coordinate hash: the same `(seed, x, y, salt)` gives the same word forever.
+ *
+ * @param {number} seed
+ * @param {number} x
+ * @param {number} y
+ * @param {number} [salt]
+ * @returns {number} an unsigned 32-bit integer
+ */
+export function hash2(seed, x, y, salt = 0) {
+  let h = mix32((seed >>> 0) ^ 0x9e3779b9);
+  h = mix32(h ^ (Math.imul(x | 0, 0x9e3779b1) >>> 0));
+  h = mix32(h ^ (Math.imul(y | 0, 0x85ebca6b) >>> 0));
+  h = mix32(h ^ (salt | 0));
+  return h >>> 0;
+}
+
+/** The same hash, mapped to `[0, 1)`. Kept for readability at call sites. */
+export function hashUnit(seed, x, y, salt = 0) {
+  return hash2(seed, x, y, salt) / 4294967296;
+}
+
+/** `"sx,sy"` — one string a `Map` or `Set` can key on without allocation churn. */
+export function sectorKey(sx, sy) {
+  return `${sx},${sy}`;
+}
+
+/** The inverse of `sectorKey`. An unparsable key yields `null`, never a guess. */
+export function parseSectorKey(key) {
+  const match = /^(-?\d+),(-?\d+)$/.exec(String(key));
+  return match ? { sx: Number(match[1]), sy: Number(match[2]) } : null;
+}
+
+/** Which sector a world position falls in. */
+export function sectorOf(worldX, worldZ) {
+  return { sx: Math.floor(worldX / SECTOR_M), sy: Math.floor(worldZ / SECTOR_M) };
+}
+
+/* ---------- terrain ---------- */
+
+function smoothstepQ16(t) {
+  // 3t² - 2t³ in Q16. The numerator stays under 2^53, so the division is exact.
+  return Math.floor(((3 * 65536 - 2 * t) * t * t) / 4294967296);
+}
+
+function lerpQ16(a, b, weight) {
+  return a + Math.floor(((b - a) * weight) / 65536);
+}
+
+function latticeQ16(seed, gx, gy, octave) {
+  return hash2(seed, gx, gy, 0x51ed + octave) >>> 16;
+}
+
+function sampleQ16(seed, wx, wz, octave) {
+  const cell = CELLS_M[octave];
+  const gx = Math.floor(wx / cell);
+  const gy = Math.floor(wz / cell);
+  const fx = Math.floor(((wx - gx * cell) * 65536) / cell);
+  const fy = Math.floor(((wz - gy * cell) * 65536) / cell);
+  const s = smoothstepQ16(fx);
+  const t = smoothstepQ16(fy);
+  const north = lerpQ16(latticeQ16(seed, gx, gy, octave), latticeQ16(seed, gx + 1, gy, octave), s);
+  const south = lerpQ16(latticeQ16(seed, gx, gy + 1, octave), latticeQ16(seed, gx + 1, gy + 1, octave), s);
+  return lerpQ16(north, south, t);
+}
+
+/**
+ * Terrain height at a world position, in centimetres. Three octaves of value
+ * noise, summed in fixed point so the result is identical on every machine.
+ * Positions are independent of sectors: the hillside at x = 64 is continuous
+ * with the one at x = 63.99, so sectors never show a seam.
+ *
+ * @param {number} seed
+ * @param {number} worldX metres
+ * @param {number} worldZ metres
+ * @returns {number} 0..HEIGHT_CM
+ */
+export function heightCm(seed, worldX, worldZ) {
+  let sum = 0;
+  for (let octave = 0; octave < CELLS_M.length; octave += 1) {
+    sum += (sampleQ16(seed, worldX, worldZ, octave) * AMPS_Q8[octave]) >> 8;
+  }
+  const scaled = Math.floor((sum * 256 * HEIGHT_CM) / (AMP_SUM_Q8 * 65536));
+  return scaled < 0 ? 0 : scaled > HEIGHT_CM ? HEIGHT_CM : scaled;
+}
+
+/** The same height in metres, for callers that place objects in world units. */
+export function heightM(seed, worldX, worldZ) {
+  return heightCm(seed, worldX, worldZ) / 100;
+}
+
+/* ---------- climate and content ---------- */
+
+/** The biome a sector belongs to. */
+export function biomeAt(seed, sx, sy) {
+  return BIOMES[hash2(seed, sx, sy, SALT_BIOME) % BIOMES.length];
+}
+
+/** Temperature and humidity, both integers, both deterministic per sector. */
+export function climateAt(seed, sx, sy) {
+  const biome = biomeAt(seed, sx, sy);
+  const base = 12 - 30 * (BIOMES.indexOf(biome) === 2 ? 1 : 0); // frozen is cold
+  const temperatureC = base + Math.round(hashUnit(seed, sx, sy, SALT_CLIMATE) * 24) - 8;
+  const humidity = hash2(seed, sx, sy, SALT_CLIMATE + 1) % 101;
+  return { biome, temperatureC, humidity };
+}
+
+/** The proportional scale of a scatter prop, in Q8 (256 = 1.0x). */
+function scaleQ8(seed, sx, sy, index) {
+  return 128 + (hash2(seed, sx, sy, SALT_PROP + index) % 385); // 0.5x .. 2.0x
+}
+
+/**
+ * Landmarks placed in a sector. Count, kind, position and radius all come from
+ * the sector hash, and the height comes from the shared terrain function, so a
+ * monument always sits *on* its hill rather than floating near it.
+ */
+export function landmarks(seed, sx, sy) {
+  const count = hash2(seed, sx, sy, SALT_LANDMARK) % 3;
+  const out = [];
+  for (let index = 0; index < count; index += 1) {
+    const h = hash2(seed, sx, sy, SALT_LANDMARK + index * 7 + 1);
+    const x = sx * SECTOR_M + (h % SECTOR_M);
+    const z = sy * SECTOR_M + ((h >>> 8) % SECTOR_M);
+    out.push({
+      kind: LANDMARK_KINDS[h % LANDMARK_KINDS.length],
+      x,
+      z,
+      yCm: heightCm(seed, x, z),
+      radiusM: 2 + ((h >>> 16) % 11),
+    });
+  }
+  return out;
+}
+
+/**
+ * Props scattered through a sector, as catalogue ids. LOD 1 keeps every other
+ * prop and LOD 2 keeps none: the far ring draws landmarks and terrain only, so
+ * a 289-sector horizon costs 289 plans, not 289 thousand instances.
+ */
+export function scatter(seed, sx, sy, lod = 0) {
+  if (lod >= 2) return [];
+  const palette = BIOME_PROPS[biomeAt(seed, sx, sy)];
+  const count = 3 + (hash2(seed, sx, sy, SALT_PROP) % 10);
+  const stride = lod === 1 ? 2 : 1;
+  const out = [];
+  for (let index = 0; index < count; index += stride) {
+    const h = hash2(seed, sx, sy, SALT_PROP + index * 13 + 5);
+    const x = sx * SECTOR_M + (h % SECTOR_M);
+    const z = sy * SECTOR_M + ((h >>> 8) % SECTOR_M);
+    out.push({
+      asset: palette[index % palette.length],
+      x,
+      z,
+      yCm: heightCm(seed, x, z),
+      scaleQ8: scaleQ8(seed, sx, sy, index),
+      yawMilli: (h >>> 16) % 360000,
+    });
+  }
+  return out;
+}
+
+/* ---------- one sector ---------- */
+
+/**
+ * Everything the renderer and the physics need for one sector at one LOD. This
+ * is the unit of streaming: generate it, hand it to the scene, drop it.
+ *
+ * @param {number} seed
+ * @param {number} sx
+ * @param {number} sy
+ * @param {number} [lod] 0 near, 1 mid, 2 far
+ */
+export function sectorPlan(seed, sx, sy, lod = 0) {
+  const { biome, temperatureC, humidity } = climateAt(seed, sx, sy);
+  const step = SECTOR_M / 4;
+  let minCm = HEIGHT_CM;
+  let maxCm = 0;
+  let sumCm = 0;
+  let samples = 0;
+  for (let ix = 0; ix <= 4; ix += 1) {
+    for (let iz = 0; iz <= 4; iz += 1) {
+      const cm = heightCm(seed, sx * SECTOR_M + ix * step, sy * SECTOR_M + iz * step);
+      if (cm < minCm) minCm = cm;
+      if (cm > maxCm) maxCm = cm;
+      sumCm += cm;
+      samples += 1;
+    }
+  }
+  return {
+    seed,
+    sx,
+    sy,
+    lod,
+    originM: [sx * SECTOR_M, sy * SECTOR_M],
+    biome,
+    temperatureC,
+    humidity,
+    height: { minCm, maxCm, meanCm: Math.round(sumCm / samples), samples },
+    // Landmarks survive every LOD: a monolith on the horizon is the point of a
+    // horizon. Only the scatter thins out.
+    landmarks: landmarks(seed, sx, sy),
+    props: scatter(seed, sx, sy, lod),
+    digest: hash2(seed, sx, sy, SALT_DIGEST),
+  };
+}
+
+/* ---------- streaming ---------- */
+
+/** The LOD a distance from the camera earns. */
+export function lodFor(distanceM) {
+  for (let lod = 0; lod < LOD_DISTANCE_M.length; lod += 1) {
+    if (distanceM <= LOD_DISTANCE_M[lod]) return lod;
+  }
+  return LOD_DISTANCE_M.length - 1;
+}
+
+/** The sector ring radius a LOD reaches. */
+export function lodRadius(lod) {
+  return LOD_RADII[Math.max(0, Math.min(LOD_RADII.length - 1, lod | 0))];
+}
+
+/**
+ * Decide what to load and what to drop this frame.
+ *
+ * The rule is the one a flying camera needs: nearest first, a small cone ahead
+ * of the velocity vector pre-loaded so turning does not wait for a fetch, and
+ * whatever fell outside every ring evicted farthest-first within a budget.
+ * Pure: the caller owns the loaded set and applies the answer.
+ *
+ * @param {object} options
+ * @param {{x:number,z:number}} options.camera
+ * @param {{x:number,z:number}} [options.velocity]
+ * @param {Iterable<string>} [options.loaded] sector keys already resident
+ * @param {Set<string>} [options.pending] keys already requested
+ * @param {number} [options.budget] sectors to start this frame
+ * @param {number} [options.evictBudget] sectors to drop this frame
+ * @param {number} [options.predictive] seconds of travel to pre-load
+ */
+export function planStream(options) {
+  const {
+    camera,
+    velocity = { x: 0, z: 0 },
+    loaded = [],
+    pending = new Set(),
+    budget = 4,
+    evictBudget = 6,
+    predictive = 1.5,
+  } = options ?? {};
+
+  if (!camera || !Number.isFinite(camera.x) || !Number.isFinite(camera.z)) {
+    return { centre: null, load: [], evict: [], keep: 0, wanted: 0, deferred: 0 };
+  }
+
+  const centre = sectorOf(camera.x, camera.z);
+  const loadedKeys = new Set(loaded);
+  const wanted = new Map();
+  const maxRadius = LOD_RADII[LOD_RADII.length - 1];
+
+  const consider = (sx, sy, reason) => {
+    const x = (sx + 0.5) * SECTOR_M;
+    const z = (sy + 0.5) * SECTOR_M;
+    const distanceM = Math.hypot(x - camera.x, z - camera.z);
+    const lod = lodFor(distanceM);
+    const key = sectorKey(sx, sy);
+    const previous = wanted.get(key);
+    // A predictive hit always wins: it is the sector the camera is about to be
+    // in, and it must be resident before it is visible, not after.
+    if (previous && (previous.reason === "predictive" || reason !== "predictive")) return;
+    wanted.set(key, { key, sx, sy, lod, distanceM, reason });
+  };
+
+  // The rings, ignoring `pending`: a pending sector is still wanted, it just
+  // does not get requested twice.
+  for (let dy = -maxRadius; dy <= maxRadius; dy += 1) {
+    for (let dx = -maxRadius; dx <= maxRadius; dx += 1) {
+      consider(centre.sx + dx, centre.sy + dy, "view");
+    }
+  }
+
+  const speed = Math.hypot(velocity.x || 0, velocity.z || 0);
+  if (speed > 0.01 && predictive > 0) {
+    const aheadX = camera.x + (velocity.x / speed) * speed * predictive;
+    const aheadZ = camera.z + (velocity.z / speed) * speed * predictive;
+    const ahead = sectorOf(aheadX, aheadZ);
+    consider(ahead.sx, ahead.sy, "predictive");
+    // One more sector along the same vector: the ring the camera enters after
+    // the predicted one. A camera that has just crossed a border otherwise
+    // reaches the next border with nothing resident.
+    const lead = sectorOf(
+      aheadX + (velocity.x / speed) * SECTOR_M,
+      aheadZ + (velocity.z / speed) * SECTOR_M,
+    );
+    consider(lead.sx, lead.sy, "predictive");
+  }
+
+  const load = [];
+  for (const candidate of wanted.values()) {
+    if (loadedKeys.has(candidate.key) || pending.has(candidate.key)) continue;
+    load.push(candidate);
+  }
+  load.sort((a, b) => {
+    if (a.reason !== b.reason) return a.reason === "predictive" ? -1 : 1;
+    return a.distanceM - b.distanceM;
+  });
+
+  const stale = [];
+  for (const key of loadedKeys) {
+    if (wanted.has(key)) continue;
+    const parsed = parseSectorKey(key);
+    // A key that is not `"sx,sy"` is not a sector this policy can reason
+    // about, so it goes first rather than leaking a cache entry forever.
+    const distanceM = parsed
+      ? Math.hypot((parsed.sx + 0.5) * SECTOR_M - camera.x, (parsed.sy + 0.5) * SECTOR_M - camera.z)
+      : Number.POSITIVE_INFINITY;
+    stale.push({ key, distanceM });
+  }
+  stale.sort((a, b) => b.distanceM - a.distanceM);
+  const evict = stale.slice(0, Math.max(0, evictBudget)).map((entry) => entry.key);
+
+  return {
+    centre,
+    load: load.slice(0, Math.max(0, budget)),
+    evict,
+    keep: wanted.size,
+    wanted: wanted.size,
+    deferred: Math.max(0, load.length - Math.max(0, budget)),
+  };
+}
