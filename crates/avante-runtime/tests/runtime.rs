@@ -232,6 +232,8 @@ fn bounded_channel_reserves_capacity_across_concurrent_senders() {
         })
         .collect();
 
+    // `join` takes the handle by value, so the handles are joined first and the
+    // results filtered second; filtering the handles would only lend them out.
     let accepted = senders
         .into_iter()
         .map(|sender| sender.join().expect("sender thread completes"))
