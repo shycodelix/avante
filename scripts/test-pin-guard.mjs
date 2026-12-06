@@ -90,7 +90,7 @@ test("describePin separates existence from reachability", () => {
 });
 
 test("describePin fetches once when the cached ref predates the pin", () => {
-  const root = mkdtempSync(path.join(ROOT, ".consumers", "pin-fixture-stale-"));
+  const root = fixtureDir("pin-fixture-stale-");
   const remote = path.join(root, "remote.git");
   const seed = path.join(root, "seed");
   const git = (...args) =>
@@ -136,11 +136,23 @@ test("describePin fetches once when the cached ref predates the pin", () => {
 /* ---------- the CLI path, not just the functions ---------- */
 
 /**
+ * A scratch directory under `.consumers/`, which git ignores. The parent is
+ * created on demand: a fresh checkout of this repository has no `.consumers/`
+ * at all, and `mkdtemp` will not create it — that broke this suite in every
+ * consumer's CI before it was written down here.
+ */
+function fixtureDir(prefix) {
+  const parent = path.join(ROOT, ".consumers");
+  mkdirSync(parent, { recursive: true });
+  return mkdtempSync(path.join(parent, prefix));
+}
+
+/**
  * A throwaway consumer checkout that pins `revision`. `.consumers/` is ignored by
  * git, so a fixture there can never be committed by accident.
  */
 function consumerFixture(revision) {
-  const root = mkdtempSync(path.join(ROOT, ".consumers", "pin-fixture-"));
+  const root = fixtureDir("pin-fixture-");
   const consumer = path.join(root, "avanteesports");
   mkdirSync(consumer, { recursive: true });
   writeFileSync(path.join(consumer, "package.json"), '{"name":"pin-fixture"}\n');
