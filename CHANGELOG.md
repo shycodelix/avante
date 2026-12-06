@@ -46,6 +46,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh the generated changelog (69e1e6e)
 - refresh the generated changelog (20913a5)
 - refresh the generated changelog (38be249)
 - refresh the generated changelog (24f05a4)
@@ -54,6 +55,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp the manifest over the new SDK tree (56b2b14)
 - restamp the manifest over the rebased history (1e6caf9)
 - restamp the manifest over the rebased history (0b6735e)
 - restamp the manifest over the rebased history (fb41fc8)
@@ -64,4 +66,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 45 commits scanned -->
+<!-- 47 commits scanned -->
