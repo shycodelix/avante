@@ -16,6 +16,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- treat a pin as current while the engine bytes are unchanged (685bca7)
 - emit before commit, stage only engine paths, stamp alone (47d814a)
 - join concurrent senders before counting the accepted ones (717bd7d)
 - unblock engine runtime checks (b7fa9ad)
@@ -31,6 +32,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (34a4f8f)
 - rebuild the avante engine (6ccafd8)
 - rebuild the avante engine (b3d7188)
 - rebuild the avante engine (a89c8b6)
@@ -51,4 +53,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 32 commits scanned -->
+<!-- 34 commits scanned -->
