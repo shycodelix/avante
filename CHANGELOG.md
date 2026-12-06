@@ -44,6 +44,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Performance
 
+- index the grid's cells instead of searching for them (212a251)
 - look up the planes a box query can reach, and drop the per-step sort (5ae8045)
 - one ray walk for both borrows, and skip the empty lane (25cd365)
 - interleave the shared raycast instead of sorting candidates (cfa015f)
@@ -54,6 +55,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (496351c)
+- rebuild the avante engine (35bc8a6)
 - rebuild the avante engine (b14ae8b)
 - rebuild the avante engine (9e59f6e)
 - rebuild the avante engine (9022d00)
@@ -128,4 +131,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 107 commits scanned -->
+<!-- 110 commits scanned -->
