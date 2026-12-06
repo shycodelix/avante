@@ -46,6 +46,8 @@ const ABI = [
   "av_move_target",
   "av_json",
   "av_json_len",
+  "av_stats",
+  "av_stats_len",
 ];
 
 const problems = [];

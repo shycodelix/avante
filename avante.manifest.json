@@ -26,30 +26,32 @@
     "av_shift",
     "av_move_target",
     "av_json",
-    "av_json_len"
+    "av_json_len",
+    "av_stats",
+    "av_stats_len"
   ],
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "8c0c30ab7e5ac0af838a2d49f372f6bbfab43f53"
+    "commit": "49bc8336e74844f6bc4702db94908bd6c91d8263"
   },
   "artifacts": {
     "raw": {
       "path": "public/avante/avante_engine.wasm",
-      "bytes": 77592,
-      "sha256": "3c43e039c6f799bf99fee7908045a22b9b66ead2452f371d55d40f9a8928ef50"
+      "bytes": 78059,
+      "sha256": "2d7f2719c35f5af1c881aaa1f1d3fc2c09806cfdd582a316c94eda1925db0d5b"
     },
     "bindings": {
       "path": "public/avante/pkg/avante_engine_bg.wasm",
-      "bytes": 104009,
-      "sha256": "23312c9f6097a088451e33de63f047436864605b42730d955fce61c77abf678b",
+      "bytes": 104531,
+      "sha256": "f0989fd4caeb37dddee6f84dbf7e688964577068d8a140f067b7a0cab002f245",
       "glue": "public/avante/pkg/avante_engine.js",
       "glueSha256": "ea38fb1b2c1f6dac78a510a338f1e4f48344f095b1b5b6c6e2db16f001fc5246"
     }
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "9eff7c44109dd3a96884f6cd40397f2600a20436494ac65e03ca36be4844a2ed",
+    "sha256": "9a88c1c92446141a0c472981c392b9de46205a03ddc0a6bd2fee3b4774a24f83",
     "modules": [
       "index",
       "engine",

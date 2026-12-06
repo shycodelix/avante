@@ -196,6 +196,19 @@ mod imp {
 /// telemetry producer under burst wants: the caller can coalesce or drop, and
 /// memory stays flat. There is no blocking send on purpose; a browser has no
 /// second thread to block, so a bounded channel has to be honest about it.
+/// A channel with three ways to send, because a frame loop, a producer and a
+/// shutdown path want different things from the same queue.
+///
+/// | Method | On a full channel | On a closed channel | wasm32 |
+/// | --- | --- | --- | --- |
+/// | `send` | `Err(value)` — the caller keeps ownership and decides | `Err(value)` | yes |
+/// | `try_recv` | `None` when empty | `None` once drained | yes |
+/// | `recv` | waits for a value | `None` once drained | yes |
+/// | `send_wait` | awaits room, then sends | `Err(value)` | **no** |
+///
+/// `send_wait` is native-only on purpose: a browser has nothing to block on, so
+/// a page drops a frame that cannot be sent rather than holding a task open
+/// that the tab may never resume.
 pub struct Channel<T> {
     inner: imp::Channel<T>,
     capacity: usize,

@@ -1,8 +1,8 @@
 {
-  "bytes": 77592,
+  "bytes": 78059,
   "budgetKb": 84,
-  "sha256": "3c43e039c6f799bf99fee7908045a22b9b66ead2452f371d55d40f9a8928ef50",
-  "sources": "6821baa08dbda19e",
+  "sha256": "2d7f2719c35f5af1c881aaa1f1d3fc2c09806cfdd582a316c94eda1925db0d5b",
+  "sources": "c4efc1a78436ab64",
   "files": 8,
   "exports": [
     "av_advance",
@@ -21,11 +21,13 @@
     "av_spawn_target",
     "av_state",
     "av_state_len",
+    "av_stats",
+    "av_stats_len",
     "memory"
   ],
   "bindings": {
-    "bytes": 104009,
-    "sha256": "23312c9f6097a088451e33de63f047436864605b42730d955fce61c77abf678b",
+    "bytes": 104531,
+    "sha256": "f0989fd4caeb37dddee6f84dbf7e688964577068d8a140f067b7a0cab002f245",
     "glueBytes": 10654,
     "imports": [
       "__wbg___wbindgen_throw_4c88d8bf264fd984",
@@ -54,6 +56,8 @@
       "av_spawn_target",
       "av_state",
       "av_state_len",
+      "av_stats",
+      "av_stats_len",
       "avante_advance",
       "avante_cartridge",
       "avante_fire",

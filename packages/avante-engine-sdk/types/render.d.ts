@@ -67,6 +67,9 @@ export declare const CONTRAST: { normal: number; large: number };
 /** One badge colour per quality preset, for a settings row or a HUD chip. */
 export declare const PRESET_BADGE: Record<"ultra" | "high" | "performance" | "potato" | "psx", string>;
 
+/** The badge colour for a preset id, or the muted foreground if it would fail AA. */
+export declare function presetBadge(id: string): string;
+
 export declare const UI_TOKENS: {
   ink: string;
   panel: string;

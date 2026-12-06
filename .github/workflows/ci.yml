@@ -13,6 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          # The changelog is derived from the whole history, so a shallow clone
+          # would make the check meaningless.
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
@@ -23,6 +27,8 @@ jobs:
         run: npm ci
       - name: Typecheck the SDK declarations
         run: npm run typecheck
+      - name: Changelog is current
+        run: npm run changelog -- --check
       - name: Test native engine and SDK artifacts
         run: npm test
       - name: Check wasm-bindgen target

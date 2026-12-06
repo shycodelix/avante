@@ -224,6 +224,7 @@ export function createTelemetrySocket({
   // Outgoing frames waiting for the next animation frame when `coalesce` is on.
   let outbox = [];
   let flushScheduled = false;
+  let channel = null;
 
   function scheduleFlush() {
     if (flushScheduled) return;
@@ -237,8 +238,24 @@ export function createTelemetrySocket({
       // receives one array and decides what to do with it.
       socket.send(`[${batch.join(",")}]`);
     };
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
-    else setTimeout(run, 16);
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(run);
+    } else if (typeof MessageChannel === "function") {
+      // A task, not a 16 ms timer: off-screen (no rAF) batching should still be
+      // a frame behind, not a frame plus a timer's worth of drift.
+      if (!channel) {
+        channel = new MessageChannel();
+        channel.port1.onmessage = run;
+        // In Node a port with a listener keeps the process alive forever, which
+        // would turn "flush the batch" into "never exit". A browser has no such
+        // method, hence the guard.
+        channel.port1.unref?.();
+        channel.port2.unref?.();
+      }
+      channel.port2.postMessage(0);
+    } else {
+      setTimeout(run, 16);
+    }
   }
 
   function report(next, detail) {
