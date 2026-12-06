@@ -36,6 +36,9 @@ const GOLDEN = "docs/procgen-golden.json";
 const PINS = [
   { seed: 24301, radius: 4 },
   { seed: 9719, radius: 0 },
+  // A patch centred on negative sectors: the sign handling in `sector_of` is the
+  // thing a port gets wrong, so its output is recorded, not only tested.
+  { seed: 424242, radius: 1, center: { sx: -3, sy: -2 } },
 ];
 
 function argument(name, fallback) {
@@ -75,7 +78,7 @@ if (!Number.isInteger(radius) || radius < 0 || radius > 32) {
  * One seed's patch, as numbers. Everything below reads this and nothing else, so
  * `--json`, `--csv`, `--write` and `--compare` cannot disagree about a seed.
  */
-function report(patchSeed, patchRadius) {
+function report(patchSeed, patchRadius, center = { sx: 0, sy: 0 }) {
   const biomes = new Map(BIOMES.map((biome) => [biome, { sectors: 0, props: 0, landmarks: 0 }]));
   const sides = patchRadius * 2 + 1;
   let sectors = 0;
@@ -85,8 +88,8 @@ function report(patchSeed, patchRadius) {
   let maxCm = Number.NEGATIVE_INFINITY;
   let sumCm = 0;
 
-  for (let sy = -patchRadius; sy <= patchRadius; sy += 1) {
-    for (let sx = -patchRadius; sx <= patchRadius; sx += 1) {
+  for (let sy = center.sy - patchRadius; sy <= center.sy + patchRadius; sy += 1) {
+    for (let sx = center.sx - patchRadius; sx <= center.sx + patchRadius; sx += 1) {
       const plan = sectorPlan(patchSeed, sx, sy, 0);
       const bucket = biomes.get(plan.biome);
       bucket.sectors += 1;
@@ -118,6 +121,7 @@ function report(patchSeed, patchRadius) {
   return {
     seed: patchSeed,
     radius: patchRadius,
+    center: [center.sx, center.sy],
     sectors,
     patchKm: Number(((sides * SECTOR_M) / 1000).toFixed(2)),
     heightCm: {
@@ -136,12 +140,28 @@ function report(patchSeed, patchRadius) {
   };
 }
 
-const summary = report(seed, radius);
+const onlyRaw = argument("only", null);
+const onlyPin =
+  onlyRaw === null
+    ? null
+    : PINS.find((pin) => String(pin.seed) === String(seedArgument(onlyRaw, "--only")));
+if (onlyRaw !== null && !onlyPin) {
+  console.error(
+    `procgen-report: --only ${onlyRaw} is not a pinned seed (${PINS.map((pin) => pin.seed).join(", ")})`,
+  );
+  process.exit(2);
+}
+
+const summary = report(
+  onlyPin ? onlyPin.seed : seed,
+  onlyPin ? onlyPin.radius : radius,
+  onlyPin?.center,
+);
 
 if (write) {
   // The pinned seeds, as a checked-in snapshot: a tuning change then shows up as
   // a diff in review instead of as a screenshot somebody has to remember.
-  const pinned = PINS.map((pin) => report(pin.seed, pin.radius));
+  const pinned = PINS.map((pin) => report(pin.seed, pin.radius, pin.center));
   writeFileSync(GOLDEN, `${JSON.stringify({ pinned }, null, 2)}\n`);
   console.log(
     `procgen-report: wrote ${GOLDEN} (${PINS.map((pin) => `seed ${pin.seed} r${pin.radius}`).join(", ")})`,
@@ -185,10 +205,10 @@ if (verify) {
     );
     process.exit(1);
   }
-  for (let index = 0; index < PINS.length; index += 1) {
-    const pin = PINS[index];
-    const latest = report(pin.seed, pin.radius);
-    const expected = recorded[index];
+  const pinsToCheck = onlyPin ? [onlyPin] : PINS;
+  for (const pin of pinsToCheck) {
+    const latest = report(pin.seed, pin.radius, pin.center);
+    const expected = recorded[PINS.indexOf(pin)];
     if (JSON.stringify(latest) !== JSON.stringify(expected)) {
       console.error(
         `procgen-report: seed ${pin.seed} radius ${pin.radius} no longer matches ${GOLDEN} — ` +
@@ -198,7 +218,7 @@ if (verify) {
       process.exit(1);
     }
   }
-  console.log(`procgen-report: ${PINS.length} pinned seeds still match ${GOLDEN}`);
+  console.log(`procgen-report: ${pinsToCheck.length} pinned seeds still match ${GOLDEN}`);
   process.exit(0);
 }
 

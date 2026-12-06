@@ -260,6 +260,36 @@ export function indexSectorProps(plan) {
 }
 
 /**
+ * The props whose boxes overlap a world-space box, as plan indices.
+ *
+ * The JavaScript twin of the Rust grid query the broadphase test covers: a
+ * brushed selection or a treeline sweep can use it without a plan rebuild.
+ */
+export function queryProps(plan, min, max) {
+  return indexSectorProps(plan)
+    .filter(
+      (box) =>
+        box.min[0] <= max[0] && box.max[0] >= min[0] && box.min[2] <= max[2] && box.max[2] >= min[2],
+    )
+    .map((box) => box.index);
+}
+
+/**
+ * The first prop whose footprint contains a point, ignoring height, or `null`.
+ *
+ * Picking, not collision: a prop is either under the cursor or it is not, and a
+ * caller that needs the height asks `heightCm` for it.
+ */
+export function propAt(plan, x, z) {
+  return (
+    plan.props.find((prop) => {
+      const [min, max] = propAabb(prop);
+      return x >= min[0] && x <= max[0] && z >= min[2] && z <= max[2];
+    }) ?? null
+  );
+}
+
+/**
  * The nearest scattered prop to a point, as `[index, prop]`, or `null` for a
  * sector whose LOD keeps no scatter.
  *

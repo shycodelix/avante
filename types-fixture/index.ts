@@ -50,7 +50,9 @@ import {
   sceneCuts,
   indexSectorProps,
   nearestProp,
+  propAt,
   propAabb,
+  queryProps,
   sectorKey,
   sectorMeshHeights,
   sectorPlan,
@@ -174,6 +176,15 @@ export async function exercise(): Promise<number> {
   const propBoxes: { index: number; min: [number, number, number]; max: [number, number, number] }[] =
     indexSectorProps(plan);
   const propBox: [[number, number, number], [number, number, number]] = propAabb(prop);
+  const picked: ScatteredProp | null = propAt(plan, 16, 16);
+  const sweptProps: number[] = queryProps(plan, [0, 0, 0], [32, 64, 32]);
+  const pickedByEngine: ScatteredProp | null = engine.propAt(16, 16);
+
+  // `originM` is a pair, not an array: a caller may destructure it and a port
+  // must not hand back a length-3 vector that type-checks as a pair.
+  const originIsTuple: [number, number] = (moduleSector as SectorSummary).originM;
+  // @ts-expect-error a plain array is not assignable to a tuple
+  const originIsNotTuple: [number, number] = [] as number[];
 
   // Exhaustive by type: a field added to `SectorSummary` without a line here
   // fails to compile, which is the point of maintaining it by hand.
@@ -233,6 +244,7 @@ export async function exercise(): Promise<number> {
     ground + commit.added + sampler.size + creditBlock.lines.length + firstFade +
     (moduleHeight ?? 0) + (moduleDigest ?? 0) + (moduleSector ? moduleSector.props : 0) +
     vertexHeights.length + (closest ? closest[1].yCm : 0) + (moduleBiome ?? 0) +
-    summaryFieldCount + propBoxes.length + propBox[1][1]
+    summaryFieldCount + propBoxes.length + propBox[1][1] + (picked ? picked.yCm : 0) +
+    sweptProps.length + (pickedByEngine ? 1 : 0) + originIsTuple[0] + originIsNotTuple.length
   );
 }

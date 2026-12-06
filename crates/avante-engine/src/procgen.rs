@@ -637,6 +637,27 @@ mod tests {
     }
 
     #[test]
+    fn four_sectors_meet_at_a_corner_without_a_cliff() {
+        // The single-edge test would miss a generator that samples each sector
+        // with its own offset: the error cancels along one axis and doubles in
+        // the corner where four of them meet.
+        let corner = (128.0, -64.0);
+        let heights: Vec<i32> = [(-0.001, -0.001), (0.001, -0.001), (-0.001, 0.001), (0.001, 0.001)]
+            .iter()
+            .map(|(dx, dz)| height_cm(9719, corner.0 + dx, corner.1 + dz))
+            .collect();
+        let low = *heights.iter().min().expect("four samples");
+        let high = *heights.iter().max().expect("four samples");
+        assert!(
+            high - low <= 1,
+            "the four quadrants of a corner are {heights:?} cm apart"
+        );
+        // And the corner belongs to the sector that owns it, on every quadrant.
+        assert_eq!(sector_of(corner.0 - 0.001, corner.1 - 0.001), (1, -2));
+        assert_eq!(sector_of(corner.0 + 0.001, corner.1 + 0.001), (2, -1));
+    }
+
+    #[test]
     fn the_prop_grid_agrees_with_a_brute_force_scan() {
         use crate::broadphase::Grid;
 

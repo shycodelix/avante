@@ -1,3 +1,5 @@
+import type { ScatteredProp } from "./procgen.js";
+
 export declare const WASM_URL: string;
 
 export declare const STATE: Record<
@@ -107,6 +109,8 @@ export interface Engine {
   stats(): Stats | null;
   /** Terrain height in centimetres, from the module's generator. */
   heightCm(x: number, z: number): number | null;
+  /** The prop under a point, or `null`. Rebuilds the point's sector plan. */
+  propAt(x: number, z: number): ScatteredProp | null;
   /** A sector's biome index, from the hash alone. */
   biomeIndex(sx: number, sy: number): number | null;
   /** A sector's identity hash. */

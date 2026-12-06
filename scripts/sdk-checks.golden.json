@@ -1,5 +1,5 @@
 {
-  "checks": 433,
+  "checks": 440,
   "labels": [
     "the barrel does not export createEngine",
     "the barrel does not export createAvante",
@@ -225,6 +225,8 @@
     "av_biome names the biome without a plan",
     "200 sectors and 200 heights agree between the module and the twin",
     "the sector block matches the plan field for field",
+    "av_sector_at answers for the sector a point is in",
+    "the block still reports the sector origin, not the point",
     "the summary survives a JSON round trip",
     "every value in the summary is a finite number, so nothing logs as null",
     "the Rust generator produces the SDK's sector digest",
@@ -361,6 +363,11 @@
     "the boxes keep plan order",
     "every box has a positive extent",
     "a bigger prop has a bigger footprint",
+    "the boxes keep plan order at LOD 1",
+    "LOD 1 keeps less scatter than LOD 0",
+    "queryProps is exactly the box overlap",
+    "a point outside the scatter picks nothing",
+    "picking a prop's own centre lands in a box that covers it",
     "the nearest prop reports its index in the plan",
     "the nearest prop is the one under the point",
     "a sector with no scatter has no nearest prop",

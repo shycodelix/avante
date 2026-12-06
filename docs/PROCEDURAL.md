@@ -134,6 +134,18 @@ fractional metres so two adjacent sectors agree at their shared edge. The Rust
 `height_cm` takes `f64` for the same reason and floors the cell coordinates
 identically.
 
+## Rounding is part of the contract
+
+A world position names a sector by floor, not truncation: `x = -0.5` is sector
+`-1`, and `x = 63.999` is still sector `0`. Truncation — what `as i32` does in
+Rust and `| 0` does in JavaScript — puts the strip between `-64` and `0` in
+sector `0` twice and skips sector `-1` entirely, which shows up as a seam that
+only exists west and south of the origin.
+
+Use `sector_of(x, z)` / `sectorOf(x, z)` instead of dividing yourself; the Rust
+test `a_position_names_its_sector` pins the four cases, and `av_sector_at`
+applies the same rule in the module.
+
 ## Worked example: the same sector from both sides
 
 One sector, two callers, one answer. The browser generates a plan; the module

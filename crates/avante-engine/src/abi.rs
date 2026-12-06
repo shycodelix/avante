@@ -282,6 +282,16 @@ pub extern "C" fn av_sector(seed: u32, sx: i32, sy: i32, lod: u32) -> *const f32
     block.as_ptr()
 }
 
+/// One sector's summary for the sector a world position falls in.
+///
+/// `procgen::sector_of` plus [`av_sector`]: a caller holding metres does not do
+/// the division, and so cannot get the negative-coordinate rounding wrong.
+#[no_mangle]
+pub extern "C" fn av_sector_at(seed: u32, x: f64, z: f64, lod: u32) -> *const f32 {
+    let (sx, sy) = crate::procgen::sector_of(x, z);
+    av_sector(seed, sx, sy, lod)
+}
+
 /// A sector's biome as an index into `procgen::BIOMES`.
 ///
 /// A caller that only needs the label should not pay for a plan: no height

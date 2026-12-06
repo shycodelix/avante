@@ -156,6 +156,9 @@ function frame(dt) {
 requestAnimationFrame(function loop() { frame(1 / 60); requestAnimationFrame(loop); });
 ```
 
+Which sector a position is in is `sectorOf(x, z)` — or `procgen::sector_of` in
+Rust, or `av_sector_at` if you want its summary — rather than a division by 64,
+because the floor for negative coordinates is the part a caller gets wrong.
 Terrain is a global function of world position, not of a sector, so two sectors
 meet without a seam. Landmarks sample the same function, so a monolith sits on
 its hill. LOD 0 keeps every prop, LOD 1 every other one, LOD 2 landmarks and
@@ -177,6 +180,7 @@ readout should use — it is a call, not a rebuild of the plan:
 const ground = engine.heightCm(103.5, -12.25); // cm, no plan built
 const label = engine.biomeIndex(1, 0); // index into BIOMES
 const box = engine.sector(1, 0).props; // prop count, from twelve floats
+const here = sectorOf(103.5, -12.25); // { sx: 1, sy: -1 }, floored
 ```
 
 `assets.js` is the other half. A catalogue is validated once (licence, ids,

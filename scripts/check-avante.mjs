@@ -52,6 +52,7 @@ const ABI = [
   "av_height",
   "av_biome",
   "av_sector",
+  "av_sector_at",
   "av_sector_len",
   "av_sector_digest",
 ];

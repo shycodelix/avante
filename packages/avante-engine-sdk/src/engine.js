@@ -16,7 +16,14 @@
    with the same maths, so a game never has to know which one it got.
    --------------------------------------------------------------------------- */
 
-import { BIOMES, biomeAt as jsBiomeAt, heightCm as jsHeightCm, sectorPlan } from "./procgen.js";
+import {
+  BIOMES,
+  SECTOR_M,
+  biomeAt as jsBiomeAt,
+  heightCm as jsHeightCm,
+  propAt as jsPropAt,
+  sectorPlan,
+} from "./procgen.js";
 
 export const WASM_URL = "/avante/avante_engine.wasm";
 
@@ -749,6 +756,16 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
      * the generator; the mirror falls back to the JavaScript twin, which returns
      * the identical integer by construction — the smoke suite proves it.
      */
+    /**
+     * The prop under a point, or `null`. One plan for the sector the point is
+     * in, so it is for picking and debugging; a per-entity loop should hold the
+     * plan it already has and call `propAt(plan, x, z)`.
+     */
+    propAt: (x, z) => {
+      const sx = Math.floor(x / SECTOR_M);
+      const sy = Math.floor(z / SECTOR_M);
+      return jsPropAt(sectorPlan(seed, sx, sy, 0), x, z);
+    },
     heightCm: (x, z) => {
       if (!backend) return null;
       return typeof backend.heightCm === "function" ? backend.heightCm(seed, x, z) : jsHeightCm(seed, x, z);

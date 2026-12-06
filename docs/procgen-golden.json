@@ -3,6 +3,10 @@
     {
       "seed": 24301,
       "radius": 4,
+      "center": [
+        0,
+        0
+      ],
       "sectors": 81,
       "patchKm": 0.58,
       "heightCm": {
@@ -71,6 +75,10 @@
     {
       "seed": 9719,
       "radius": 0,
+      "center": [
+        0,
+        0
+      ],
       "sectors": 1,
       "patchKm": 0.06,
       "heightCm": {
@@ -138,6 +146,80 @@
         "frozen",
         "ocean",
         "toxic"
+      ],
+      "rareBiomes": [],
+      "stream": "4 load / 0 evict / 169 resident / 165 deferred"
+    },
+    {
+      "seed": 424242,
+      "radius": 1,
+      "center": [
+        -3,
+        -2
+      ],
+      "sectors": 9,
+      "patchKm": 0.19,
+      "heightCm": {
+        "min": 49,
+        "max": 796,
+        "mean": 454
+      },
+      "props": 66,
+      "propsPerSector": 7.33,
+      "landmarks": 7,
+      "landmarksPerSector": 0.778,
+      "biomes": [
+        {
+          "biome": "lush",
+          "sectors": 2,
+          "share": 0.2222222222222222,
+          "props": 13,
+          "landmarks": 2,
+          "meanProps": 6.5
+        },
+        {
+          "biome": "desert",
+          "sectors": 2,
+          "share": 0.2222222222222222,
+          "props": 18,
+          "landmarks": 0,
+          "meanProps": 9
+        },
+        {
+          "biome": "frozen",
+          "sectors": 2,
+          "share": 0.2222222222222222,
+          "props": 11,
+          "landmarks": 3,
+          "meanProps": 5.5
+        },
+        {
+          "biome": "ocean",
+          "sectors": 2,
+          "share": 0.2222222222222222,
+          "props": 14,
+          "landmarks": 1,
+          "meanProps": 7
+        },
+        {
+          "biome": "toxic",
+          "sectors": 1,
+          "share": 0.1111111111111111,
+          "props": 10,
+          "landmarks": 1,
+          "meanProps": 10
+        },
+        {
+          "biome": "volcanic",
+          "sectors": 0,
+          "share": 0,
+          "props": 0,
+          "landmarks": 0,
+          "meanProps": 0
+        }
+      ],
+      "emptyBiomes": [
+        "volcanic"
       ],
       "rareBiomes": [],
       "stream": "4 load / 0 evict / 169 resident / 165 deferred"

@@ -120,6 +120,16 @@ export declare function propAabb(
   prop: ScatteredProp,
 ): [[number, number, number], [number, number, number]];
 
+/** The props whose boxes overlap a world-space box, as plan indices. */
+export declare function queryProps(
+  plan: SectorPlan,
+  min: [number, number, number],
+  max: [number, number, number],
+): number[];
+
+/** The first prop whose footprint contains a point, ignoring height. */
+export declare function propAt(plan: SectorPlan, x: number, z: number): ScatteredProp | null;
+
 /** A plan's scatter as indexable boxes, in plan order. */
 export declare function indexSectorProps(
   plan: SectorPlan,

@@ -697,6 +697,16 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
     "the sector block matches the plan field for field",
   );
 
+  // The same block, asked for by world position rather than by sector index.
+  const fromPoint = [...new Float32Array(api.memory.buffer, api.av_sector_at(7, 70.5, 5.0, 0), api.av_sector_len())];
+  const fromSector = [...new Float32Array(api.memory.buffer, api.av_sector(7, 1, 0, 0), api.av_sector_len())];
+  equal(fromPoint, fromSector, "av_sector_at answers for the sector a point is in");
+  equal(
+    fromPoint[0],
+    64,
+    "the block still reports the sector origin, not the point",
+  );
+
   // A summary a HUD logs has to survive the trip out: a NaN in the block would
   // print as null and nobody would notice until the screenshot.
   const summary = {
@@ -1190,6 +1200,40 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   const bigBox = procgen.propAabb({ ...plan.props[0], scaleQ8: 512 });
   const smallBox = procgen.propAabb({ ...plan.props[0], scaleQ8: 128 });
   check(bigBox[1][0] - bigBox[0][0] > smallBox[1][0] - smallBox[0][0], "a bigger prop has a bigger footprint");
+
+  // A coarse LOD keeps a subset of the scatter, in plan order; a UI that maps a
+  // box index back to a prop index has to keep working at every LOD.
+  const coarsePlan = procgen.sectorPlan(424242, 0, 0, 1);
+  const coarseBoxes = procgen.indexSectorProps(coarsePlan);
+  equal(
+    coarseBoxes.map((box) => box.index),
+    coarsePlan.props.map((_, index) => index),
+    "the boxes keep plan order at LOD 1",
+  );
+  check(
+    coarsePlan.props.length < procgen.sectorPlan(424242, 0, 0, 0).props.length,
+    "LOD 1 keeps less scatter than LOD 0",
+  );
+
+  // The sweep is the box-overlap filter the Rust grid applies, not a radius.
+  const sweptBoxes = procgen.queryProps(plan, [0, 0, 0], [64, 64, 64]);
+  const sweptByHand = plan.props
+    .map((candidate, index) => ({ candidate, index }))
+    .filter(({ candidate }) => {
+      const [min, max] = procgen.propAabb(candidate);
+      return min[0] <= 64 && max[0] >= 0 && min[2] <= 64 && max[2] >= 0;
+    })
+    .map(({ index }) => index);
+  equal(sweptBoxes, sweptByHand, "queryProps is exactly the box overlap");
+  equal(procgen.propAt(plan, 1000, 1000), null, "a point outside the scatter picks nothing");
+  check(
+    plan.props.every((candidate) => {
+      const picked = procgen.propAt(plan, candidate.x, candidate.z);
+      const [min, max] = procgen.propAabb(picked);
+      return candidate.x >= min[0] && candidate.x <= max[0] && candidate.z >= min[2] && candidate.z <= max[2];
+    }),
+    "picking a prop's own centre lands in a box that covers it",
+  );
 
   // The nearest prop is arithmetic, not a scan a caller has to reimplement.
   const nearest = procgen.nearestProp(7, 0, 0, 0, 16, 16);

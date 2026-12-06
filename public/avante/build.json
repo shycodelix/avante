@@ -1,8 +1,8 @@
 {
-  "bytes": 84339,
+  "bytes": 84406,
   "budgetKb": 91,
-  "sha256": "c518c825ac3525b2f4724c6082af98e519f8201e3892481db6f4944e2c41f4b4",
-  "sources": "0c64f5cc21dac60e",
+  "sha256": "90cefa955ab10d36a93ab83e671d099a63bffed1633d617427ed41705f2cda5e",
+  "sources": "28c99789506ff74f",
   "files": 9,
   "exports": [
     "av_advance",
@@ -18,6 +18,7 @@
     "av_ray",
     "av_respawn_target",
     "av_sector",
+    "av_sector_at",
     "av_sector_digest",
     "av_sector_len",
     "av_set_driving",
@@ -31,8 +32,8 @@
     "memory"
   ],
   "bindings": {
-    "bytes": 112352,
-    "sha256": "cb5fd5cad8ee18ef60d37254222f6c3ba93f2493503e3246b4ccdda49dc423fd",
+    "bytes": 112431,
+    "sha256": "d00d33aa20396386ca09b52f999be45a8bb712b437f70f99b4cf8bf6eb1b53c4",
     "glueBytes": 11051,
     "imports": [
       "__wbg___wbindgen_throw_4c88d8bf264fd984",
@@ -58,6 +59,7 @@
       "av_ray",
       "av_respawn_target",
       "av_sector",
+      "av_sector_at",
       "av_sector_digest",
       "av_sector_len",
       "av_set_driving",
