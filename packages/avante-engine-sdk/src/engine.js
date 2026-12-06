@@ -243,7 +243,8 @@ class Mirror {
   stepWalk(input) {
     this.velocity.x = (input.right || 0) * 5.4;
     this.velocity.z = (input.forward || 0) * 5.4;
-    if (input.jump && this.velocity.y <= 0) this.velocity.y = 9;
+    // Mirrors the Rust rule: launch from the ground only, or a held jump never ends.
+    if (input.jump && this.player.y <= this.radius + 1e-3) this.velocity.y = 9;
     const next = {
       x: this.player.x + this.velocity.x * this.fixed,
       y: this.player.y + this.velocity.y * this.fixed,

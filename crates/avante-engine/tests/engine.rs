@@ -104,3 +104,16 @@ fn a_cartridge_says_what_it_holds() {
     assert_eq!(json.matches("\"entity\"").count(), 2, "one per spawn");
     assert!(json.contains("\"alive\":true"));
 }
+
+#[test]
+fn holding_jump_in_the_air_does_not_climb() {
+    let mut world = World::new(5);
+    let jump = Input { jump: true, ..Input::default() };
+    let mut highest = 0.0f32;
+    for _ in 0..600 {
+        world.step_walk(&jump);
+        highest = highest.max(world.player[1]);
+    }
+    // One arc is v²/2g = 81/44 ≈ 1.84 m above the 0.35 m body centre.
+    assert!(highest < 0.35 + 2.0, "a jump is an arc, not a climb: reached {highest}");
+}

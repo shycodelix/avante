@@ -219,11 +219,12 @@ impl World {
     /// One fixed step of walking. `walls` are the box colliders.
     pub fn step_walk(&mut self, input: &Input) {
         let speed = 5.4;
-        let accel = if input.jump { 9.0 } else { 0.0 };
         self.velocity[0] = input.right * speed;
         self.velocity[2] = input.forward * speed;
-        if input.jump && self.velocity[1] <= 0.0 {
-            self.velocity[1] = accel;
+        // Launch from the ground only. Re-arming in the air made a held jump climb
+        // forever, since every falling step reset the upward speed.
+        if input.jump && self.player[1] <= self.radius + 1e-3 {
+            self.velocity[1] = 9.0;
         }
         let ground = 0.0;
         let walls: Vec<Aabb> = self.boxes.iter().map(|body| Aabb::new(body.min, body.max)).collect();
