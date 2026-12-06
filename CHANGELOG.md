@@ -55,6 +55,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (65b7def)
 - rebuild the avante engine (496351c)
 - rebuild the avante engine (35bc8a6)
 - rebuild the avante engine (b14ae8b)
@@ -131,4 +132,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 110 commits scanned -->
+<!-- 112 commits scanned -->
