@@ -63,7 +63,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
-- restamp the manifest over the new ABI (d920965)
+- restamp the manifest over the new ABI (90a085a)
 - restamp the manifest over the rebased history (caf8a7c)
 - restamp the manifest over the rebased history (c2693b2)
 - restamp the manifest over the new SDK tree (56b2b14)
