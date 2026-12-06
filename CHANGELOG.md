@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the sector generator in the module, with a pinned Rust twin (7fb691c)
 - batch-level culling, mesh cache slots and fade hints (2d7a49c)
 - per-frame LOD bias, mesh reuse and licence honesty (67fe4f3)
 - sampler, stream commit and honest streaming pressure (14af7dd)
@@ -37,6 +38,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b528f34)
 - rebuild the avante engine (18d591b)
 - rebuild the avante engine (b768fee)
 - rebuild the avante engine (88e2495)
@@ -50,6 +52,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh the generated changelog (8fa21f8)
 - refresh the generated changelog (08a24fa)
 - refresh the generated changelog (69e1e6e)
 - refresh the generated changelog (20913a5)
@@ -60,6 +63,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp the manifest over the new ABI (d920965)
+- restamp the manifest over the rebased history (caf8a7c)
 - restamp the manifest over the rebased history (c2693b2)
 - restamp the manifest over the new SDK tree (56b2b14)
 - restamp the manifest over the rebased history (1e6caf9)
@@ -72,4 +77,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 53 commits scanned -->
+<!-- 58 commits scanned -->
