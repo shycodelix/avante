@@ -129,6 +129,8 @@ export interface StreamLoad {
   lod: number;
   distanceM: number;
   reason: "view" | "predictive";
+  /** 1 at LOD 0 down to 0.15 at LOD 3, for a pop-free cross-fade. */
+  fade: number;
 }
 
 export interface StreamPlan {

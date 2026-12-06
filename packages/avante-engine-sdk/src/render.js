@@ -180,6 +180,35 @@ export function isVisible({ planes, position, radius = 0, distance = 0, drawDist
    ------------------------------------------------------------------------- */
 
 /** The AA floor for normal text, and the one that applies to large text. */
+// A prop's centre and radius, in the units `sphereInFrustum` expects. A 0.5x
+// tree still needs a radius, so the floor is half a metre rather than zero.
+const propCentre = (prop) => ({ x: prop.x, y: (prop.yCm ?? 0) / 100, z: prop.z });
+const propRadius = (prop) => Math.max(0.5, (prop.scaleQ8 ?? 256) / 256);
+
+/** One sphere around a whole batch, from its own bounds rather than a guess. */
+function batchSphere(batch) {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const prop of batch) {
+    const centre = propCentre(prop);
+    const radius = propRadius(prop);
+    if (centre.x - radius < minX) minX = centre.x - radius;
+    if (centre.x + radius > maxX) maxX = centre.x + radius;
+    if (centre.y - radius < minY) minY = centre.y - radius;
+    if (centre.y + radius > maxY) maxY = centre.y + radius;
+    if (centre.z - radius < minZ) minZ = centre.z - radius;
+    if (centre.z + radius > maxZ) maxZ = centre.z + radius;
+  }
+  return {
+    centre: { x: (minX + maxX) / 2, y: (minY + maxY) / 2, z: (minZ + maxZ) / 2 },
+    radius: Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) / 2,
+  };
+}
+
 /**
  * Group scattered props into one instance batch per asset id, culling whole
  * batches against the frustum.
@@ -198,19 +227,36 @@ export function batchInstances(props, { planes = null, cull = true, origin = nul
   let visible = 0;
   let culled = 0;
 
+  // Group first, then cull: a batch that is entirely outside the frustum is one
+  // test instead of one per instance, which is the difference between culling a
+  // horizon and shuffling through it.
   for (const prop of props ?? []) {
-    const position = { x: prop.x, y: (prop.yCm ?? 0) / 100, z: prop.z };
-    // A prop scales with its sector entry; a 0.5x tree still needs a radius, so
-    // the floor is half a metre rather than zero.
-    const radius = Math.max(0.5, (prop.scaleQ8 ?? 256) / 256);
-    if (cull && planes && !sphereInFrustum(planes, position, radius)) {
-      culled += 1;
-      continue;
-    }
     const batch = batches.get(prop.asset);
     if (batch) batch.push(prop);
     else batches.set(prop.asset, [prop]);
-    visible += 1;
+  }
+
+  if (cull && planes) {
+    for (const [asset, batch] of batches) {
+      const sphere = batchSphere(batch);
+      if (!sphereInFrustum(planes, sphere.centre, sphere.radius)) {
+        culled += batch.length;
+        batches.delete(asset);
+        continue;
+      }
+      // Partly visible: the batch test was only a shortcut, so the instances
+      // still have to be tested one by one.
+      const kept = batch.filter((prop) => sphereInFrustum(planes, propCentre(prop), propRadius(prop)));
+      culled += batch.length - kept.length;
+      if (kept.length) {
+        batches.set(asset, kept);
+        visible += kept.length;
+      } else {
+        batches.delete(asset);
+      }
+    }
+  } else {
+    for (const batch of batches.values()) visible += batch.length;
   }
 
   // Front-to-back inside each batch: an opaque draw that covers the screen first

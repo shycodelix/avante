@@ -388,6 +388,20 @@ export function createAssetPool(options = {}) {
       return true;
     },
 
+    /**
+     * The credits, ready to render: a heading and one line per settled asset.
+     * A screen that shows this cannot accidentally drop the licence, which is
+     * the part a lawyer notices.
+     */
+    creditsBlock({ heading = "Asset credits" } = {}) {
+      return {
+        heading,
+        lines: this.credits().map(
+          (credit) => `${credit.id} — ${credit.attribution} (${credit.license ?? "see catalogue"})`,
+        ),
+      };
+    },
+
     stats() {
       const sorted = Array.from(latencies.subarray(0, latencyCount)).sort((a, b) => a - b);
       const percentile = (share) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))] : 0);

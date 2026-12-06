@@ -139,18 +139,18 @@ A whole frame is four calls, and none of them allocate a world:
 import { createSectorCache, planStream, commitStream, buildSectorMesh } from "@avante/sdk";
 
 const cache = createSectorCache({ limit: 256 });
+const meshes = new Map();
 let resident = new Set();
-let camera = { x: 0, z: 0 };
+const camera = { x: 0, z: 0 };
 
 function frame(dt) {
   camera.x += 24 * dt;
   const plan = planStream({ camera, velocity: { x: 24, z: 0 }, loaded: resident, budget: 2 });
   for (const entry of plan.load) {
     const sector = cache.get(0x5eed, entry.sx, entry.sy, entry.lod);
-    const mesh = buildSectorMesh(sector, { stride: entry.lod === 0 ? 8 : 4 });
-    // Hand `mesh` to your renderer here; `plan.evict` names what to drop.
-    void mesh;
+    meshes.set(entry.key, buildSectorMesh(sector, { stride: entry.lod === 0 ? 8 : 4 }));
   }
+  for (const key of plan.evict) meshes.delete(key);
   resident = commitStream(plan, resident).resident;
 }
 requestAnimationFrame(function loop() { frame(1 / 60); requestAnimationFrame(loop); });
@@ -216,6 +216,8 @@ batch front-to-back from `origin` when one is given.
 the frame that asked for it, for a far ring that would otherwise hitch.
 - `planStream({ lodBias })` shifts this frame's detail without touching the
 policy: `-2` is photo-mode density on the far ring, `+1` is a cheaper horizon.
+Every load entry also carries `fade` (1 at LOD 0 down to 0.15 at LOD 3), so a
+renderer can cross-fade a sector in instead of popping it.
 - `describeStreamPlan(plan)` is the one-line HUD: `4 load / 2 evict / 169 resident`.
 - `governor.observeStream({ deferred, queued, budget })` tracks a streaming
 backlog on its own counter — deliberately not folded into frame time, because a
@@ -223,9 +225,10 @@ comfortable frame decays that counter and would hide the backlog — and demotes
 when the ring cannot stay resident, before it stutters. `pace(frameMs, { stream })`
 feeds both in one call so a surface cannot report one and forget the other.
 - `pool.pump({ deadlineMs })` adds a wall-clock budget to the item and byte
-budgets, `pool.stats().latency` reports p50/p95 load times, and `pool.credits()`
-returns one attribution line — with the catalogue's licence — per settled digest
-for a generated credits screen.
+budgets, `pool.stats().latency` reports p50/p95 load times, `pool.credits()`
+returns one attribution line — with the catalogue's licence — per settled digest,
+and `pool.creditsBlock()` wraps them in a heading plus lines a screen can render
+without dropping the required credit.
 
 `npm run smoke:sdk` exercises both modules headlessly: determinism across seeds,
 integer heights in range, seam continuity, LOD thinning, predictive prefetch,

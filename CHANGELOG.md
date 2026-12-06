@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- batch-level culling, mesh cache slots and fade hints (66284ff)
 - per-frame LOD bias, mesh reuse and licence honesty (67fe4f3)
 - sampler, stream commit and honest streaming pressure (14af7dd)
 - cache, mesh and instancing for streamed sectors (d706c33)
@@ -70,4 +71,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 51 commits scanned -->
+<!-- 52 commits scanned -->

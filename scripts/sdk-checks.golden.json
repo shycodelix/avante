@@ -1,5 +1,5 @@
 {
-  "checks": 383,
+  "checks": 396,
   "labels": [
     "the barrel does not export createEngine",
     "the barrel does not export createAvante",
@@ -383,6 +383,19 @@
     "the governor exposes the pressure that caused the demotion",
     "reduced motion skips the front-to-back reorder",
     "CC-BY without an attribution is rejected, not warned about",
-    "CC-BY with an attribution is accepted"
+    "CC-BY with an attribution is accepted",
+    "reduced motion changes the order, never what is drawn",
+    "the identity frustum culls the far side of a sector",
+    "the batch test and the per-instance test account for every prop exactly once",
+    "two sectors have two meshes",
+    "building a second sector does not evict the first",
+    "alternating between two sectors keeps both",
+    "a near sector fades in fully",
+    "every fade stays inside 0.15..1",
+    "fades differ by LOD",
+    "the credits block has a default heading",
+    "one settled asset is one line",
+    "a credit line carries the attribution and the licence",
+    "the heading is the caller's to set"
   ]
 }

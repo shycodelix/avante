@@ -245,6 +245,9 @@ export function scatter(seed, sx, sy, lod = 0) {
 export function sectorPlan(seed, sx, sy, lod = 0) {
   const { biome, temperatureC, humidity } = climateAt(seed, sx, sy);
   const step = SECTOR_M / 4;
+  // Straight `heightCm`, not a fresh sampler: a plan is built once, and a sampler
+  // created per plan is an allocation that never gets a second hit. The sampler
+  // is for callers that query the *same* points every frame.
   let minCm = HEIGHT_CM;
   let maxCm = 0;
   let sumCm = 0;
@@ -335,15 +338,23 @@ export function createSectorCache({ limit = 256 } = {}) {
  * @param {object} plan a value from `sectorPlan`
  * @param {{stride?: number}} [options] vertices per side, 1..256
  */
-// One mesh is kept between calls: a stationary sector is re-drawn every frame,
-// and rebuilding 81 heights because the draw call asked again is waste. The
-// buffers are shared, so treat the result as read-only.
-let meshCache = null;
+// A few meshes are kept between calls: a stationary sector is re-drawn every
+// frame, and alternating between two nearby sectors (a border, a spawn) must not
+// evict the one it is about to need. The buffers are shared, so treat the result
+// as read-only.
+const MESH_CACHE_LIMIT = 4;
+const meshCache = new Map();
 
 export function buildSectorMesh(plan, { stride = 8 } = {}) {
   const steps = Math.max(1, Math.min(256, stride | 0));
   const cacheKey = `${plan.seed}|${plan.sx},${plan.sy}|${plan.digest}|${steps}`;
-  if (meshCache && meshCache.key === cacheKey) return meshCache.mesh;
+  const cached = meshCache.get(cacheKey);
+  if (cached) {
+    // Re-insert so the read counts as recent, which is the eviction order.
+    meshCache.delete(cacheKey);
+    meshCache.set(cacheKey, cached);
+    return cached;
+  }
   const side = steps + 1;
   const positions = new Float32Array(side * side * 3);
   const step = SECTOR_M / steps;
@@ -381,7 +392,8 @@ export function buildSectorMesh(plan, { stride = 8 } = {}) {
   }
 
   const mesh = { positions, indices, stride: steps, vertices: side * side, triangles: steps * steps * 2 };
-  meshCache = { key: cacheKey, mesh };
+  meshCache.set(cacheKey, mesh);
+  if (meshCache.size > MESH_CACHE_LIMIT) meshCache.delete(meshCache.keys().next().value);
   return mesh;
 }
 
@@ -538,12 +550,16 @@ export function planStream(options) {
     // `lodBias` lets one frame (photo mode, a cutscene) ask for denser detail
     // without touching the resident set or the LOD policy itself.
     const lod = Math.max(0, Math.min(LOD_RADII.length - 1, lodFor(distanceM) + lodBias));
+    // A renderer cross-fades by LOD rather than by frame time: a sector that
+    // appears at 60% opacity while its detail catches up has no pop, and the
+    // value is deterministic, so a replay fades the same way.
+    const fade = [1, 0.75, 0.4, 0.15][lod];
     const key = sectorKey(sx, sy);
     const previous = wanted.get(key);
     // A predictive hit always wins: it is the sector the camera is about to be
     // in, and it must be resident before it is visible, not after.
     if (previous && (previous.reason === "predictive" || reason !== "predictive")) return;
-    wanted.set(key, { key, sx, sy, lod, distanceM, reason });
+    wanted.set(key, { key, sx, sy, lod, distanceM, reason, fade });
   };
 
   // The rings, ignoring `pending`: a pending sector is still wanted, it just

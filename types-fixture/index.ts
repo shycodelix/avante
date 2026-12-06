@@ -180,7 +180,9 @@ export async function exercise(): Promise<number> {
     load: async (entry, signal) => (signal.aborted ? null : entry.id),
   });
   const pumped = assetPool.pump({ deadlineMs: 2 });
-  const credits: { id: string; attribution: string }[] = assetPool.credits();
+  const credits: { id: string; attribution: string; license: string | null }[] = assetPool.credits();
+  const creditBlock: { heading: string; lines: string[] } = assetPool.creditsBlock({ heading: "Kit" });
+  const firstFade: number = streaming.load[0]?.fade ?? 0;
   const pressure = governor.observeStream({ deferred: 0, queued: 1, budget: 4 });
 
   // Touch the remaining values so nothing above is merely declared.
@@ -195,6 +197,6 @@ export async function exercise(): Promise<number> {
     plan.biome.length + prop.yawMilli + altitude + streaming.load.length + streaming.evict.length +
     catalogue.errors.length + assetPool.stats().queued + mesh.vertices + residentPlan.digest +
     hud.length + (await paced).digest + instanced.visible + pumped.started + credits.length + pressure.pressure +
-    ground + commit.added + sampler.size
+    ground + commit.added + sampler.size + creditBlock.lines.length + firstFade
   );
 }

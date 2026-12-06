@@ -598,4 +598,7 @@ if (problems.length) {
 }
 
 const verified = rows.filter((row) => !["missing", "drift", "rebuild", "failed"].includes(row.state)).length;
-console.log(`avante v${manifest.version}: ${verified}/${rows.length} consumers verified`);
+console.log(
+  `avante v${manifest.version}: ${verified}/${rows.length} consumers verified ` +
+    `(engine ${manifest.artifacts.raw.sha256.slice(0, 12)}, sdk ${manifest.sdk.sha256.slice(0, 12)})`,
+);

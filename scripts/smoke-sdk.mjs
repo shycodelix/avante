@@ -1222,6 +1222,48 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   }).ok, "CC-BY with an attribution is accepted");
 }
 
+/* ---------- batching shortcuts that must not change results ---------- */
+{
+  const plan = procgen.sectorPlan(7, 0, 0, 0);
+  const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const planes = render.frustumPlanes(identity);
+  const full = render.batchInstances(plan.props, { planes });
+  const still = render.batchInstances(plan.props, { planes, motion: "reduced" });
+  equal([still.visible, still.culled], [full.visible, full.culled], "reduced motion changes the order, never what is drawn");
+  check(full.culled > 0, "the identity frustum culls the far side of a sector");
+  equal(full.visible + full.culled, plan.props.length, "the batch test and the per-instance test account for every prop exactly once");
+
+  const firstMesh = procgen.buildSectorMesh(plan, { stride: 5 });
+  const secondMesh = procgen.buildSectorMesh(procgen.sectorPlan(7, 1, 0, 0), { stride: 5 });
+  check(firstMesh !== secondMesh, "two sectors have two meshes");
+  check(procgen.buildSectorMesh(plan, { stride: 5 }) === firstMesh, "building a second sector does not evict the first");
+  check(procgen.buildSectorMesh(procgen.sectorPlan(7, 1, 0, 0), { stride: 5 }) === secondMesh, "alternating between two sectors keeps both");
+
+  const near = procgen.planStream({ camera: { x: 0, z: 0 }, budget: 4 });
+  equal(near.load[0].fade, 1, "a near sector fades in fully");
+  const wide = procgen.planStream({ camera: { x: 0, z: 0 }, budget: 400 });
+  check(wide.load.every((entry) => entry.fade >= 0.15 && entry.fade <= 1), "every fade stays inside 0.15..1");
+  check(new Set(wide.load.map((entry) => entry.fade)).size > 1, "fades differ by LOD");
+}
+
+/* ---------- credits a screen can render ---------- */
+{
+  const pool = assets.createAssetPool({ load: async (entry) => entry.id });
+  pool.use(assets.validateCatalog({
+    format: "avante.assets",
+    version: 1,
+    license: "CC0-1.0",
+    entries: [{ id: "flora.conifer", url: "https://cdn.test/conifer.glb", kind: "model", bytes: 8, digest: "e".repeat(64), attribution: "Kenney (CC0)" }],
+  }));
+  pool.seed("flora.conifer", { id: "flora.conifer" });
+  const block = pool.creditsBlock();
+  equal(block.heading, "Asset credits", "the credits block has a default heading");
+  equal(block.lines.length, 1, "one settled asset is one line");
+  check(block.lines[0].includes("Kenney") && block.lines[0].includes("CC0-1.0"), "a credit line carries the attribution and the licence");
+  equal(pool.creditsBlock({ heading: "Kit" }).heading, "Kit", "the heading is the caller's to set");
+  pool.dispose();
+}
+
 /* ---------- the check inventory is a contract of its own ---------- */
 {
   const golden = new URL("./sdk-checks.golden.json", import.meta.url);
