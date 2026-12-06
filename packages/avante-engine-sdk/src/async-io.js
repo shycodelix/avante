@@ -206,6 +206,7 @@ export function createTelemetrySocket({
   minDelay = 250,
   maxDelay = 8000,
   jitter = 0.3,
+  coalesce = false,
 } = {}) {
   // `null` is an explicit opt-out; `undefined` means "use the host's WebSocket".
   const Impl =
@@ -218,6 +219,25 @@ export function createTelemetrySocket({
   let closed = false;
   let status = "idle";
   const queue = [];
+  // Outgoing frames waiting for the next animation frame when `coalesce` is on.
+  let outbox = [];
+  let flushScheduled = false;
+
+  function scheduleFlush() {
+    if (flushScheduled) return;
+    flushScheduled = true;
+    const run = () => {
+      flushScheduled = false;
+      if (outbox.length === 0 || !socket || socket.readyState !== 1) return;
+      const batch = outbox;
+      outbox = [];
+      // One write per frame: a server that would have received twelve messages
+      // receives one array and decides what to do with it.
+      socket.send(`[${batch.join(",")}]`);
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
 
   function report(next, detail) {
     status = next;
@@ -272,6 +292,11 @@ export function createTelemetrySocket({
     send(message) {
       const payload = typeof message === "string" ? message : JSON.stringify(message);
       if (socket && socket.readyState === 1) {
+        if (coalesce) {
+          outbox.push(payload);
+          scheduleFlush();
+          return true;
+        }
         socket.send(payload);
         return true;
       }
@@ -279,11 +304,24 @@ export function createTelemetrySocket({
       if (queue.length < 64) queue.push(payload);
       return false;
     },
+    /** Force the coalesced batch out now, e.g. before a route change. */
+    flush() {
+      if (flushScheduled) flushScheduled = false;
+      if (outbox.length > 0 && socket && socket.readyState === 1) {
+        const batch = outbox;
+        outbox = [];
+        socket.send(`[${batch.join(",")}]`);
+        return batch.length;
+      }
+      outbox = [];
+      return 0;
+    },
     close() {
       closed = true;
       if (timer) clearTimeout(timer);
       timer = null;
       queue.length = 0;
+      outbox = [];
       if (socket) socket.close();
       socket = null;
       report("idle");

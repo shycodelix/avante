@@ -6,11 +6,15 @@
   "scripts": {
     "build": "bash scripts/build-avante.sh",
     "check": "node scripts/check-avante.mjs",
+    "typecheck": "tsc -p tsconfig.types.json",
     "smoke": "node scripts/smoke-avante.mjs",
     "smoke:sdk": "node scripts/smoke-sdk.mjs",
     "manifest": "node scripts/sync-avante.mjs --write",
     "sync": "node scripts/sync-avante.mjs",
     "sync:check": "node scripts/sync-avante.mjs --check",
     "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }

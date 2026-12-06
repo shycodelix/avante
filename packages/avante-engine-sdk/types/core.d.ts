@@ -31,6 +31,7 @@ export declare function prefersReducedMotion(): boolean;
 export declare function bindVisibility(
   scheduler: Scheduler,
   target?: unknown,
+  options?: { onResume?: () => void },
 ): () => void;
 
 export type SchedulerMode = "active" | "idle";

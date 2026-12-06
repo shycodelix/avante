@@ -1,0 +1,132 @@
+/* ---------------------------------------------------------------------------
+   The declarations in `packages/avante-engine-sdk/types/` are hand-written, so
+   nothing has ever proved they describe the JavaScript. `npm run typecheck`
+   compiles this file against them: every call below is typed, so a declaration
+   that drifts from the module fails CI instead of a consumer's editor.
+   --------------------------------------------------------------------------- */
+
+import {
+  CONTRAST,
+  PRESET_BADGE,
+  ROOTS,
+  STATE,
+  TIERS,
+  UI_TOKENS,
+  adaptResolution,
+  bindVisibility,
+  chunkBuffer,
+  cm360,
+  convertSensitivity,
+  createCommandBus,
+  createEngine,
+  createGovernor,
+  createScheduler,
+  createSpatialHash,
+  createStore,
+  createTaskScheduler,
+  createTelemetrySocket,
+  createWorkerPool,
+  detectBackend,
+  downmix,
+  frustumPlanes,
+  fromTransferable,
+  isVisible,
+  normalizeMove,
+  peaks,
+  pixelSize,
+  prefersReducedMotion,
+  readInChunks,
+  resolutionScale,
+  rms,
+  sceneCuts,
+  sensitivityFor,
+  sphereInFrustum,
+  sweepRay,
+  timelineSegments,
+  toTransferable,
+  validateManifest,
+} from "@avante/sdk";
+import type { Backend, Engine, EngineState, Governor, Hit, Segment, Vec3 } from "@avante/sdk";
+
+export async function exercise(): Promise<number> {
+  const engine: Engine = await createEngine({ seed: 1, tier: "high" });
+  const backend: Backend = engine.backend;
+  const target: number = engine.spawnTarget(0, 1.65, -8, 0.5);
+  const forward: Vec3 = { x: 0, y: 0, z: -1 };
+  const shot: Hit | null = engine.fire(forward, 40);
+  const sighted: Hit | null = engine.raycast(forward, 40);
+  const fan: (Hit | null)[] = engine.raycastBatch([forward, { x: 0, y: 0, z: 1 }], 60);
+  const state: EngineState | null = engine.state();
+  const ticked: number = engine.advance(1 / 60, { forward: 1, jump: true });
+  const governor: Governor = createGovernor({ tier: "high", setTier: () => TIERS.high });
+  governor.measure(16);
+  engine.dispose();
+
+  const store = createStore({ ticks: 0 as number, mode: "idle" });
+  const changed: string[] = store.set({ ticks: 2 });
+  store.subscribe((next, keys) => void (next.ticks + keys.length));
+
+  const manifest = validateManifest({ format: "avante.game", version: 1 });
+  const scheduler = createScheduler({ mode: "idle", hz: 120 });
+  scheduler.start((dt, info) => void (dt + info.ticks)).markDirty();
+  const unbind: () => void = bindVisibility(scheduler, undefined, { onResume: () => {} });
+  unbind();
+
+  const bus = createCommandBus();
+  const delivered: number = bus.send("seek", 1);
+
+  const tasks = createTaskScheduler({ concurrency: 2 });
+  const task = tasks.submit(() => 1, { priority: 3, label: "index" });
+  const first: number = await task.promise;
+
+  const socket = createTelemetrySocket({ url: "wss://telemetry.test", coalesce: true });
+  socket.send({ tick: 1 });
+  socket.close();
+
+  const pool = createWorkerPool({ size: 2, spawn: () => null });
+  pool.terminate();
+
+  const renderBackend: string = detectBackend();
+  const size = pixelSize({ width: 1280, height: 720, dpr: 2, preset: "high" });
+  const planes = frustumPlanes(new Array<number>(16).fill(0));
+  const inView: boolean = isVisible({ planes, position: { x: 0, y: 0, z: 0 }, radius: 1 });
+  const scale: number = adaptResolution(1, { frameMs: 16, preset: "psx" });
+  const dpr: number = resolutionScale({ dpr: 3, preset: "ultra" });
+
+  const cm: number | null = cm360({ dpi: 800, sensitivity: 2 });
+  const sens: number | null = sensitivityFor({ dpi: 800, cm360: 24 });
+  const converted = convertSensitivity({ from: "source", to: "valorant", dpi: 800, sensitivity: 2 });
+  const move = normalizeMove({ forward: 1, right: 1 });
+
+  const grid = createSpatialHash({ cell: 4 });
+  grid.insert(1, { x: 0, y: 0, z: 0 }, { x: 1, y: 1, z: 1 });
+  const nearby: Set<number> = grid.query({ x: 0, y: 0, z: 0 }, { x: 1, y: 1, z: 1 });
+  const swept: number | null = sweepRay(
+    { origin: { x: 0, y: 0, z: 0 }, dir: { x: 0, y: 0, z: -1 }, max: 40 },
+    { min: { x: -1, y: -1, z: -1 }, max: { x: 1, y: 1, z: 1 } },
+  );
+
+  const buckets = peaks([0, 1], 2);
+  const loudness: number = rms(buckets);
+  const mono = downmix([0, 1], 2);
+  const cuts: number[] = sceneCuts([0, 1], 0.2);
+  const segments: Segment[] = timelineSegments([0, 1], { fps: 30 });
+  const buffer: ArrayBuffer = toTransferable(buckets);
+  const restored = fromTransferable(buffer);
+
+  const chunks: number = [...chunkBuffer(new Uint8Array(4), 2)].length;
+  const read = readInChunks(new Uint8Array(4), { size: 2, onChunk: () => {} });
+  const inside: boolean = sphereInFrustum(planes, { x: 0, y: 0, z: 0 }, 0.5);
+  const reduced: boolean = prefersReducedMotion();
+
+  // Touch the remaining values so nothing above is merely declared.
+  return (
+    backend.length + target + (shot ? 1 : 0) + (sighted ? 1 : 0) + fan.length + (state ? state.ticks : 0) +
+    ticked + governor.scale + changed.length + (manifest.ok ? 1 : 0) + delivered + first +
+    renderBackend.length + size.drawWidth + Number(inView) + scale + dpr + (cm ?? 0) + (sens ?? 0) +
+    (converted ? converted.sensitivity : 0) + move.forward + nearby.size + (swept ?? 0) + loudness +
+    mono.length + cuts.length + segments.length + restored.length + chunks + (await read).bytes +
+    Number(inside) + Number(reduced) + CONTRAST.normal + UI_TOKENS.text.length +
+    PRESET_BADGE.high.length + ROOTS.length + STATE.px + TIERS.high.label.length
+  );
+}

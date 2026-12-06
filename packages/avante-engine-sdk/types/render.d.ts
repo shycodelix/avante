@@ -39,7 +39,15 @@ export declare function pixelSize(options?: {
 
 export declare function adaptResolution(
   current?: number,
-  options?: { frameMs?: number; targetMs?: number; step?: number; min?: number; max?: number },
+  options?: {
+    frameMs?: number;
+    targetMs?: number;
+    step?: number;
+    /** Keeps the resolution inside the preset's own band. */
+    preset?: string;
+    min?: number;
+    max?: number;
+  },
 ): number;
 
 export type Plane = [number, number, number, number];
@@ -55,6 +63,9 @@ export declare function isVisible(options: {
 }): boolean;
 
 export declare const CONTRAST: { normal: number; large: number };
+
+/** One badge colour per quality preset, for a settings row or a HUD chip. */
+export declare const PRESET_BADGE: Record<"ultra" | "high" | "performance" | "potato" | "psx", string>;
 
 export declare const UI_TOKENS: {
   ink: string;

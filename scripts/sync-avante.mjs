@@ -54,7 +54,8 @@ const valueOf = (flag) => {
 const WRITE = has("--write");
 const CHECK = has("--check");
 const STRICT = has("--strict");
-const COMMIT = has("--pr");
+const COMMIT = has("--pr") || has("--push");
+const PUSH = has("--push");
 const ROOT_DIR = valueOf("--root");
 
 const problems = [];
@@ -274,6 +275,17 @@ for (const consumer of consumers) {
       } catch (error) {
         note(`${consumer.id}: staged the engine but could not commit (${String(error.message).trim()})`);
       }
+    }
+  }
+
+  // `--push` is opt-in and never forces: a protected branch, a stale remote or
+  // a missing credential is reported, not worked around.
+  if (PUSH && (state === "committed" || state === "in sync")) {
+    try {
+      execFileSync("git", ["push", "origin", "HEAD"], { cwd: consumer.path, stdio: "ignore" });
+      state = "pushed";
+    } catch (error) {
+      note(`${consumer.id}: committed locally but push was refused (${String(error.message).trim()})`);
     }
   }
 

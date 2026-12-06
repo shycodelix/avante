@@ -8,6 +8,10 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  # Nightly, so a consumer that silently drifts is caught within a day rather
+  # than at the next release.
+  schedule:
+    - cron: '17 4 * * *'
 
 permissions:
   contents: write
@@ -54,13 +58,13 @@ jobs:
           git push
 
   # Drift between the engine and its consumers is a release problem, not a
-  # commit problem, so this runs on demand instead of on every push: until all
-  # three consumers have taken a release, a hard gate would be permanently red
-  # for reasons this repository cannot fix. It checks out the public consumer
-  # repositories read-only and fails on any digest mismatch.
+  # commit problem, so this runs nightly and on demand instead of on every push:
+  # until all three consumers have taken a release, a hard gate would be
+  # permanently red for reasons this repository cannot fix. It checks out the
+  # public consumer repositories read-only and fails on any digest mismatch.
   consumer-drift:
-    name: Consumer drift (manual)
-    if: github.event_name == 'workflow_dispatch'
+    name: Consumer drift
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

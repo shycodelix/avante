@@ -146,22 +146,41 @@ export function prefersReducedMotion() {
  * shown. A hidden page that keeps a frame loop alive is the most common way a
  * canvas app drains a battery; `markDirty()` on return means the first visible
  * frame is correct rather than stale.
+ *
+ * `pagehide`/`pageshow` cover a navigation away and a back-forward cache
+ * restore, and `freeze`/`resume` are the Page Lifecycle events a mobile browser
+ * fires before it discards a backgrounded tab. `onResume` runs after the loop
+ * restarts, so a surface can re-fetch rather than repaint stale data.
  */
-export function bindVisibility(scheduler, target) {
+export function bindVisibility(scheduler, target, { onResume } = {}) {
   const doc = target || (typeof document !== "undefined" ? document : null);
   if (!doc || typeof doc.addEventListener !== "function") {
     return () => {};
   }
 
+  const bound = [];
+  const listen = (name, handler) => {
+    doc.addEventListener(name, handler);
+    bound.push([name, handler]);
+  };
+
   const onHidden = () => scheduler.stop();
   const onVisible = () => {
     scheduler.start();
     scheduler.markDirty();
+    if (typeof onResume === "function") onResume();
   };
-  const handler = () => (doc.visibilityState === "hidden" ? onHidden() : onVisible());
 
-  doc.addEventListener("visibilitychange", handler);
-  return () => doc.removeEventListener("visibilitychange", handler);
+  listen("visibilitychange", () => (doc.visibilityState === "hidden" ? onHidden() : onVisible()));
+  listen("pagehide", onHidden);
+  listen("pageshow", onVisible);
+  listen("freeze", onHidden);
+  listen("resume", onVisible);
+
+  return () => {
+    for (const [name, handler] of bound) doc.removeEventListener(name, handler);
+    bound.length = 0;
+  };
 }
 
 const defaultClock = () =>

@@ -459,6 +459,123 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   check(render.meetsContrast(render.UI_TOKENS.muted, render.UI_TOKENS.ink, { size: "large" }), "large text uses the 3:1 floor");
 }
 
+/* ---------- core: the page lifecycle, not just visibility ---------- */
+{
+  const listeners = new Map();
+  let resumed = 0;
+  const doc = {
+    visibilityState: "visible",
+    addEventListener: (name, handler) => listeners.set(name, handler),
+    removeEventListener: (name) => listeners.delete(name),
+  };
+
+  let pending = null;
+  const scheduler = core.createScheduler({
+    mode: "active",
+    now: () => 0,
+    frame: (callback) => {
+      pending = callback;
+      return 1;
+    },
+    cancel: () => {
+      pending = null;
+    },
+  });
+  scheduler.start(() => {});
+
+  const off = core.bindVisibility(scheduler, doc, { onResume: () => (resumed += 1) });
+  for (const name of ["visibilitychange", "pagehide", "pageshow", "freeze", "resume"]) {
+    check(listeners.has(name), `the visibility binder listens for ${name}`);
+  }
+
+  listeners.get("pagehide")();
+  check(!scheduler.running, "navigating away stops the loop");
+  listeners.get("pageshow")();
+  check(scheduler.running && resumed === 1, "a restored page resumes and reports it");
+
+  listeners.get("freeze")();
+  check(!scheduler.running, "a frozen tab stops the loop");
+  listeners.get("resume")();
+  check(resumed === 2, "thawing reports a resume");
+
+  off();
+  equal(listeners.size, 0, "unbinding removes every lifecycle listener");
+  scheduler.stop();
+}
+
+/* ---------- render: presets keep their own resolution band ---------- */
+{
+  equal(render.adaptResolution(0.85, { frameMs: 8, preset: "high" }), 0.85, "a preset's scale is the ceiling");
+  equal(render.adaptResolution(0.85, { frameMs: 99, preset: "high" }), 0.79, "a slow frame steps down inside the band");
+  equal(render.adaptResolution(0.4, { frameMs: 99, preset: "psx" }), 0.34, "psx steps down from its own scale");
+  equal(render.adaptResolution(0.2, { frameMs: 99, preset: "psx" }), 0.2, "psx bottoms out at half its scale");
+  equal(render.adaptResolution(1, { frameMs: 99 }), 0.94, "without a preset the band is 0.35..1");
+
+  for (const [id, colour] of Object.entries(render.PRESET_BADGE)) {
+    check(render.meetsContrast(colour, render.UI_TOKENS.ink), `${id} badge must clear AA on ink`);
+    check(render.meetsContrast(colour, render.UI_TOKENS.panel), `${id} badge must clear AA on panel`);
+  }
+}
+
+/* ---------- async-io: one telemetry write per frame ---------- */
+{
+  class FakeSocket {
+    static last = null;
+    constructor(url) {
+      this.url = url;
+      this.readyState = 0;
+      this.sent = [];
+      FakeSocket.last = this;
+    }
+    send(payload) {
+      this.sent.push(payload);
+    }
+    close() {
+      this.readyState = 3;
+      this.onclose?.({});
+    }
+  }
+
+  const socket = io.createTelemetrySocket({ url: "ws://batch.test", WebSocketImpl: FakeSocket, coalesce: true });
+  socket.open();
+  const wire = FakeSocket.last;
+  wire.readyState = 1;
+  wire.onopen();
+
+  equal(socket.send({ tick: 1 }), true, "a coalesced send is accepted");
+  equal(socket.send({ tick: 2 }), true, "a second frame is accepted");
+  equal(wire.sent.length, 0, "nothing is written before the flush");
+
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  equal(wire.sent.length, 1, "two frames become one write");
+  equal(JSON.parse(wire.sent[0]), [{ tick: 1 }, { tick: 2 }], "the batch is an ordered JSON array");
+
+  socket.send({ tick: 3 });
+  equal(socket.flush(), 1, "flush forces the batch out early");
+  equal(JSON.parse(wire.sent[1]), [{ tick: 3 }], "the forced batch holds the last frame");
+  socket.close();
+}
+
+/* ---------- the committed raw module, driven through its ABI ---------- */
+{
+  const { readFileSync } = await import("node:fs");
+  const bytes = readFileSync(new URL("../public/avante/avante_engine.wasm", import.meta.url));
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  const api = instance.exports;
+
+  equal(api.av_state_len(), 20, "the committed module reports the twenty-float state block");
+  api.av_init(7);
+  const id = api.av_spawn_target(0, 1.65, -8, 0.5);
+
+  const t = api.av_query(0, 1.65, 0, 0, 0, -1, 60);
+  check(t > 0 && t < 60, `av_query answers from an explicit origin (got ${t})`);
+  equal(api.av_last_hit(), id, "av_query reports the spawned target");
+  equal(api.av_last_hit_target(), 1, "av_query reports a target hit");
+  equal(api.av_query(0, 1.65, 0, 0, 0, 1, 60), -1, "a query behind the player misses");
+  equal(api.av_query(0, 1.65, 0, 0, 0, -1, 60), t, "a repeated query is stable, which the batch path relies on");
+  equal(api.av_query(0, 1.65, 0, 0, 0, -1, 60), t, "the reused candidate buffer does not change the answer");
+}
+
 /* ---------- Rust and JavaScript media maths, compared ---------- */
 {
   const { execFileSync } = await import("node:child_process");

@@ -77,11 +77,17 @@ export function pixelSize({ width, height, dpr = 1, preset = "high", maxPixels =
 /**
  * Move the resolution toward the frame budget. One step per call, clamped, so
  * a single bad frame does not drop a scene to mush and back.
+ *
+ * The ceiling is the preset's own scale and the floor is half of it, so `psx`
+ * can never be quietly scaled up to Ultra parity — a preset that looks a
+ * particular way has to keep looking that way.
  */
-export function adaptResolution(current = 1, { frameMs, targetMs = 16.6, step = 0.06, min = 0.35, max = 1 } = {}) {
+export function adaptResolution(current = 1, { frameMs, targetMs = 16.6, step = 0.06, preset, min, max } = {}) {
   if (!Number.isFinite(frameMs) || frameMs <= 0) return current;
+  const ceiling = max ?? (preset ? tierPreset(preset).scale : 1);
+  const floor = min ?? (preset ? ceiling * 0.5 : 0.35);
   const next = frameMs > targetMs * 1.12 ? current - step : frameMs < targetMs * 0.72 ? current + step : current;
-  return Math.min(max, Math.max(min, Math.round(next * 100) / 100));
+  return Math.min(ceiling, Math.max(floor, Math.round(next * 100) / 100));
 }
 
 const matrixRow = (m, row) => [m[row], m[4 + row], m[8 + row], m[12 + row]];
@@ -148,7 +154,12 @@ export function isVisible({ planes, position, radius = 0, distance = 0, drawDist
 /** The AA floor for normal text, and the one that applies to large text. */
 export const CONTRAST = { normal: 4.5, large: 3 };
 
-/** The engine HUD palette: three surfaces and four foregrounds. */
+/**
+ * The engine HUD palette: three surfaces and four foregrounds. A consumer with
+ * its own brand colours may override the foregrounds, but must call
+ * `meetsContrast` on the replacements — the palette is a reference, not a
+ * permission slip.
+ */
 export const UI_TOKENS = {
   ink: "#0B0F14",
   panel: "#131A22",
@@ -157,6 +168,15 @@ export const UI_TOKENS = {
   muted: "#A3B0C2",
   accent: "#5EE6A8",
   warning: "#F5C542",
+};
+
+/** One badge colour per quality preset, for the settings row and the HUD. */
+export const PRESET_BADGE = {
+  ultra: "#5EE6A8",
+  high: "#7BC7FF",
+  performance: "#F5C542",
+  potato: "#A3B0C2",
+  psx: "#D8A6FF",
 };
 
 function channelLuminance(value) {

@@ -21,6 +21,21 @@ site: no copy, no framework, no `next/*`, no personal lore.
 | `src/media-compute.js` | `peaks`, `rms`, `downmix`, `meanAbsDiff`, `sceneCuts`, `timelineSegments`, `toTransferable` — mirrors `avante_runtime::media`. |
 | `src/index.js` | Barrel export over all of the above. |
 
+## Moving from the single-file imports
+
+Nothing has to be rewritten at once: each old path keeps working and each new
+module is additive.
+
+| Old import | New import | Why |
+| --- | --- | --- |
+| `../lib/avante/engine` | `@shy/avante-engine-sdk/engine` | same file; the entry point now has a name and types |
+| `../lib/avante/facade` | `@shy/avante-engine-sdk/facade` | unchanged behaviour, `pace()` now reports `{ tier, label, scale, motion }` |
+| — | `@shy/avante-engine-sdk/core` | store, manifest validation, active/idle scheduler |
+| — | `@shy/avante-engine-sdk/async-io` | bus, task scheduler, chunked IO, socket, workers |
+| — | `@shy/avante-engine-sdk/render` | backend ladder, resolution, culling, contrast |
+| — | `@shy/avante-engine-sdk/physics-input` | broadphase, swept rays, cm/360 |
+| — | `@shy/avante-engine-sdk/media-compute` | peaks, loudness, scene cuts |
+
 Every module is dependency-free and browser-guarded: no `window`, `document`,
 `navigator` or `WebSocket` is touched until a function is called, and each one
 degrades (no WebSocket → status `unavailable`, no Worker → inline task) instead

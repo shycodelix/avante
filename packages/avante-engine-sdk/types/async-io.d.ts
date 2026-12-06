@@ -43,6 +43,8 @@ export type SocketStatus = "idle" | "connecting" | "open" | "closed" | "error" |
 export interface TelemetrySocket {
   open(): void;
   send(message: unknown): boolean;
+  /** Push a coalesced batch out immediately. Returns how many frames went. */
+  flush(): number;
   close(): void;
   readonly status: SocketStatus;
   readonly queued: number;
@@ -56,6 +58,8 @@ export declare function createTelemetrySocket(options: {
   minDelay?: number;
   maxDelay?: number;
   jitter?: number;
+  /** Batch outgoing JSON frames into one array per animation frame. */
+  coalesce?: boolean;
 }): TelemetrySocket;
 
 export interface WorkerLike {

@@ -12,7 +12,8 @@
    --------------------------------------------------------------------------- */
 
 import { TIERS, createEngine } from "./engine.js";
-import { adaptResolution } from "./render.js";
+import { adaptResolution, tierPreset } from "./render.js";
+import { prefersReducedMotion } from "./core.js";
 
 // A surface that imports the facade should not have to reach into the core for
 // a tier list or a state layout. Re-exported here so there is one place to
@@ -51,11 +52,14 @@ export function detectTier() {
  * fallback when trimming is not enough. `measure` returns `{ tier, label, scale }`
  * when either moved, or null, so a renderer updates its HUD without polling.
  */
-export function createGovernor(engine, { target = 16.6, patience = 45, scale: initialScale = 1 } = {}) {
+export function createGovernor(engine, { target = 16.6, patience = 45, scale: initialScale } = {}) {
   let over = 0;
   let samples = 0;
   let extra = 0;
-  let scale = initialScale;
+  // Start where the preset starts, not at 1: a `high` scene should not spend
+  // its first frames at Ultra resolution before the governor notices.
+  let scale = initialScale ?? tierPreset(engine.tier).scale;
+  const motion = prefersReducedMotion() ? "reduced" : "full";
 
   return {
     get overBudget() {
@@ -65,6 +69,10 @@ export function createGovernor(engine, { target = 16.6, patience = 45, scale: in
     get scale() {
       return scale;
     },
+    /** "reduced" when the device asked for less movement; never flips mid-run. */
+    get motion() {
+      return motion;
+    },
     measure(frameMs) {
       if (!Number.isFinite(frameMs) || frameMs <= 0) return null;
       samples += 1;
@@ -72,7 +80,7 @@ export function createGovernor(engine, { target = 16.6, patience = 45, scale: in
       if (samples < 40) return null;
 
       const previous = scale;
-      scale = adaptResolution(scale, { frameMs, targetMs: target });
+      scale = adaptResolution(scale, { frameMs, targetMs: target, preset: engine.tier });
 
       if (frameMs > target * 1.35) {
         over += 1;
@@ -98,13 +106,13 @@ export function createGovernor(engine, { target = 16.6, patience = 45, scale: in
 
       if (demoted === null && scale === previous) return null;
       const tier = demoted || engine.tier;
-      return { tier, label: TIERS[tier].label, scale };
+      return { tier, label: TIERS[tier].label, scale, motion };
     },
     reset() {
       over = 0;
       samples = 0;
       extra = 0;
-      scale = initialScale;
+      scale = initialScale ?? tierPreset(engine.tier).scale;
     },
   };
 }
@@ -123,6 +131,17 @@ export async function createAvante({ tier, seed, govern = true } = {}) {
     ...engine,
     detectedTier: chosen,
     governor,
+    /**
+     * The preset to draw with this frame. Reduced motion keeps the tier's
+     * resolution and distance but drops the effects that move.
+     */
+    quality() {
+      const preset = engine.quality();
+      if (governor && governor.motion === "reduced") {
+        return { ...preset, shadows: false, bloom: false };
+      }
+      return preset;
+    },
     /** Hand a frame's duration in milliseconds to the governor. */
     pace(frameMs) {
       return governor ? governor.measure(frameMs) : null;

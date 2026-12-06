@@ -19,6 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install the dev toolchain
+        run: npm ci
+      - name: Typecheck the SDK declarations
+        run: npm run typecheck
       - name: Test native engine and SDK artifacts
         run: npm test
       - name: Check wasm-bindgen target
