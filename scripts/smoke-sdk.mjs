@@ -1651,22 +1651,47 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal(cancellation.cancel(), true, "the first cancel reports the change");
   equal(cancellation.cancel(), false, "the second does not");
 
-  const merged = app.mergeOfflineManifest(
-    {
-      entries: [
-        { path: "b.glb", digest: "d1", version: 1, bytes: 10 },
-        { path: "a.glb", digest: "d1", version: 1, bytes: 5 },
-        { path: "z.glb", digest: "d1", version: 1, bytes: 1 },
-        { path: "bad.glb", digest: "", version: 1, bytes: 99 },
-      ],
-    },
-    { entries: [{ path: "b.glb", digest: "d2", version: 2, bytes: 20 }, { path: "c.glb", digest: "d3", version: 1, bytes: 7 }] },
-  );
-  equal(merged.entries.map((entry) => entry.path), ["a.glb", "b.glb", "c.glb", "z.glb"], "the manifest is sorted by path and drops an entry with no digest");
-  equal(merged.entries[1].version, 2, "the newer version of a path wins");
-  equal(merged.bytes, 33, "the size is the sum of what is kept");
-  equal(merged.deduped, [{ digest: "d1", paths: ["a.glb", "z.glb"] }], "a digest held by two paths is reported as one fetch");
-  equal(merged.version, 1, "the manifest names its format version");
+  // The host is a router over the SDK's own bus, not a second bus: registering
+  // a command does not count as an event, and the two namespaces cannot collide
+  // when a command and an event share a name.
+  equal(host.size, 1, "one command is registered, events are not commands");
+  const crossed = [];
+  host.on("open", (payload) => crossed.push(["event", payload]));
+  let commandSaw = 0;
+  host.command("open", (payload) => {
+    commandSaw += 1;
+    return `cmd:${payload}`;
+  });
+  equal(await host.dispatch("open", "x"), "cmd:x", "the command handler answered");
+  equal(crossed, [], "dispatching a command never fires the event of the same name");
+  equal(host.emit("open", "y"), 1, "the event reached its own handler only");
+  equal(crossed, [["event", "y"]], "and the command did not run for it");
+  equal(commandSaw, 1, "the command ran once, for the dispatch");
+  equal(host.size, 1, "re-registering a command replaces it rather than stacking a second handler");
+  host.command("boom", () => {});
+  equal(host.size, 2, "a second name is a second command");
+
+  // A handler that throws rejects the dispatch rather than escaping the bus.
+  host.command("boom", () => {
+    throw new Error("handler failed");
+  });
+  let threw = null;
+  await host.dispatch("boom").catch((error) => {
+    threw = error.message;
+  });
+  equal(threw, "handler failed", "a throwing command rejects its dispatch");
+
+  // An async command is awaited, and its rejection is the dispatch's rejection.
+  host.command("slow", async (value) => value * 2);
+  equal(await host.dispatch("slow", 21), 42, "an async command resolves with its result");
+
+  host.close();
+  equal(host.emit("open", "z"), 0, "a closed host delivers no events");
+  let afterClose = null;
+  await host.dispatch("slow", 1).catch((error) => {
+    afterClose = error.name;
+  });
+  equal(afterClose, "UnknownCommandError", "a closed bus has no commands left to route to");
 }
 
 /* ---------- report ---------- */

@@ -26,31 +26,11 @@ export interface Host {
   emit(event: string, payload?: unknown): number;
   /** Rejects with `UnknownCommandError` for an unregistered name. */
   dispatch(name: string, payload?: unknown, control?: { cancellation?: Cancellation }): Promise<unknown>;
+  /** Close the underlying bus: nothing is delivered afterwards. */
+  close(): void;
 }
 
 export declare function createHost(options?: {
   invoke?: (command: string, args?: unknown) => Promise<unknown>;
   onError?: (error: unknown, event: string) => void;
 }): Host;
-
-export interface OfflineEntry {
-  path: string;
-  digest: string;
-  version?: number;
-  bytes?: number;
-  [key: string]: unknown;
-}
-
-export interface OfflineManifest {
-  format: "avante.offline";
-  version: 1;
-  entries: OfflineEntry[];
-  /** Digests held by more than one path, so one fetch serves both. */
-  deduped: { digest: string; paths: string[] }[];
-  bytes: number;
-}
-
-export declare function mergeOfflineManifest(
-  base: { entries?: OfflineEntry[] } | null,
-  patch: { entries?: OfflineEntry[] } | null,
-): OfflineManifest;

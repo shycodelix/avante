@@ -19,6 +19,9 @@ site: no copy, no framework, no `next/*`, no personal lore.
 | `src/render.js` | `detectBackend` (WebGPU → WebGL2 → WebGL → 2D), `resolutionScale`/`pixelSize`, `adaptResolution`, `frustumPlanes`/`sphereInFrustum`, `PRESETS` including `psx`. |
 | `src/physics-input.js` | `createSpatialHash` broadphase, `sweepRay`, `cm360`/`sensitivityFor`/`convertSensitivity`, `normalizeMove`. |
 | `src/media-compute.js` | `peaks`, `rms`, `downmix`, `meanAbsDiff`, `sceneCuts`, `timelineSegments`, `toTransferable` — mirrors `avante_runtime::media`. |
+| `src/web.js` | `createSelector` (a subscription wakes for its own key), `createDirtyRegions`, `onIdle`, `createWriteBudget`, `isServer`. |
+| `src/app.js` | `detectPlatform`, `createCancellation`, `createHost` (commands and events routed over the same `createCommandBus`, so it is a namespace on the bus rather than a second one). |
+| `src/ui-rune.js` | `SPRINGS`/`createSpring`/`springStep`, `TOKENS`, `createFocusStack`, `resolveMotion` — Rune-shaped primitives, no Rune crates. |
 | `src/index.js` | Barrel export over all of the above. |
 
 ## Moving from the single-file imports

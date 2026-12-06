@@ -7,9 +7,20 @@
    platform's invoke is passed in, so the desktop shell binds `__TAURI__` and a
    browser binds its own fetch, and neither path pulls the other's dependency.
 
+   The host is a *router over the one bus the SDK already has*
+   (`async-io`'s `createCommandBus`), not a second bus beside it. Commands live
+   on `command:<name>` and events on `event:<name>`: two namespaces on one
+   subscription table, so an event called `open` can never be delivered to the
+   command called `open`, and closing the bus closes both.
+
    Nothing here reads `window` at import time, and nothing starts a timer, so
    the module is safe to import from a server render as well as from a window.
    --------------------------------------------------------------------------- */
+
+import { createCommandBus } from "./async-io.js";
+
+const COMMAND = "command:";
+const EVENT = "event:";
 
 /**
  * Which host is running. `tauri` needs the injected bridge, not a user agent: a
@@ -51,49 +62,69 @@ export function createCancellation() {
   };
 }
 
+const abortError = (name) => {
+  const error = new Error(`command ${name} was cancelled`);
+  error.name = "AbortError";
+  return error;
+};
+
 /**
  * The host's command bus. Commands are registered, not string-matched at the
  * call site, so an unknown command fails with its name instead of silently
  * resolving to nothing — the failure mode that makes a dead button look alive.
  */
 export function createHost(options = {}) {
-  const commands = new Map();
-  const listeners = new Map();
+  const bus = createCommandBus();
   const invoke = typeof options.invoke === "function" ? options.invoke : null;
+  const onError = typeof options.onError === "function" ? options.onError : null;
+  // The bus fans a topic out to every handler; a command has exactly one, so
+  // registering again replaces. This maps a name to the bus's own unsubscribe
+  // function — it holds no handlers, so there is still one subscription table.
+  const registrations = new Map();
 
-  const emit = (event, payload) => {
-    const handlers = listeners.get(event);
-    if (!handlers || handlers.size === 0) return 0;
-    let delivered = 0;
-    for (const handler of [...handlers]) {
-      try {
-        handler(payload);
-        delivered += 1;
-      } catch (error) {
-        if (typeof options.onError === "function") options.onError(error, event);
-        else throw error;
-      }
-    }
-    return delivered;
-  };
+  const emit = (event, payload) => bus.send(`${EVENT}${event}`, payload);
+  const hasCommand = (name) => registrations.has(name);
 
   return {
     get size() {
-      return commands.size;
+      return registrations.size;
     },
-    /** Register a command handler. Returns an unregister function. */
+    /** Register a command handler, replacing any on that name. */
     command(name, handler) {
       if (!name || typeof handler !== "function") throw new TypeError("a command needs a name and a handler");
-      commands.set(name, handler);
+      registrations.get(name)?.();
+      // The bus hands handlers a payload and swallows their return value, so a
+      // command travels as an envelope: the wrapper records what the handler
+      // produced (or threw) and `dispatch` reads it off the same object.
+      const off = bus.on(`${COMMAND}${name}`, (envelope) => {
+        envelope.handled += 1;
+        try {
+          envelope.pending = handler(envelope.payload, {
+            cancellation: envelope.cancellation,
+            invoke,
+            emit,
+          });
+        } catch (error) {
+          envelope.error = error;
+        }
+      });
+      registrations.set(name, off);
       return () => {
-        if (commands.get(name) === handler) commands.delete(name);
+        if (registrations.get(name) !== off) return;
+        registrations.delete(name);
+        off();
       };
     },
     on(event, handler) {
       if (typeof handler !== "function") throw new TypeError("on needs a handler");
-      if (!listeners.has(event)) listeners.set(event, new Set());
-      listeners.get(event).add(handler);
-      return () => listeners.get(event)?.delete(handler);
+      return bus.on(`${EVENT}${event}`, (payload) => {
+        try {
+          handler(payload);
+        } catch (error) {
+          if (onError) onError(error, event);
+          else throw error;
+        }
+      });
     },
     emit,
     /**
@@ -101,76 +132,27 @@ export function createHost(options = {}) {
      * handler sees the same token, so a native side can stop mid-flight.
      */
     async dispatch(name, payload, control = {}) {
-      const handler = commands.get(name);
-      if (!handler) {
+      if (!hasCommand(name)) {
         const error = new Error(`unknown command ${name}`);
         error.name = "UnknownCommandError";
         error.command = name;
         throw error;
       }
       const cancellation = control.cancellation || createCancellation();
-      if (cancellation.cancelled) {
-        const error = new Error(`command ${name} was cancelled`);
-        error.name = "AbortError";
-        throw error;
-      }
-      const off = cancellation.onCancel(() => {});
-      try {
-        const result = await handler(payload, { cancellation, invoke, emit });
-        if (cancellation.cancelled) {
-          const error = new Error(`command ${name} was cancelled`);
-          error.name = "AbortError";
-          throw error;
-        }
-        return result;
-      } finally {
-        off();
-      }
+      if (cancellation.cancelled) throw abortError(name);
+
+      const envelope = { payload, cancellation, handled: 0, pending: undefined, error: undefined };
+      bus.send(`${COMMAND}${name}`, envelope);
+      if (envelope.error) throw envelope.error;
+
+      const result = await envelope.pending;
+      if (cancellation.cancelled) throw abortError(name);
+      return result;
     },
-  };
-}
-
-/**
- * Merge an offline cache manifest over what is already stored. Entries with the
- * same digest are one entry, the newest `version` wins per path, and the result
- * is sorted by path so two hosts with the same inputs write the same bytes.
- */
-export function mergeOfflineManifest(base, patch) {
-  const read = (manifest) => (Array.isArray(manifest?.entries) ? manifest.entries : []);
-  const byPath = new Map();
-  for (const entry of read(base)) {
-    if (entry && typeof entry.path === "string") byPath.set(entry.path, entry);
-  }
-  for (const entry of read(patch)) {
-    if (!entry || typeof entry.path !== "string") continue;
-    const existing = byPath.get(entry.path);
-    if (!existing) {
-      byPath.set(entry.path, entry);
-      continue;
-    }
-    const existingVersion = Number.isFinite(existing.version) ? existing.version : 0;
-    const entryVersion = Number.isFinite(entry.version) ? entry.version : 0;
-    if (entryVersion >= existingVersion) byPath.set(entry.path, entry);
-  }
-  const entries = [...byPath.values()]
-    .filter((entry) => typeof entry.digest === "string" && entry.digest.length > 0)
-    .sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
-
-  const digests = new Map();
-  for (const entry of entries) {
-    if (!digests.has(entry.digest)) digests.set(entry.digest, []);
-    digests.get(entry.digest).push(entry.path);
-  }
-
-  return {
-    format: "avante.offline",
-    version: 1,
-    entries,
-    /** One fetch per digest: the paths that share it are the reason. */
-    deduped: [...digests.entries()]
-      .filter(([, paths]) => paths.length > 1)
-      .map(([digest, paths]) => ({ digest, paths: [...paths].sort() }))
-      .sort((left, right) => (left.digest < right.digest ? -1 : 1)),
-    bytes: entries.reduce((total, entry) => total + (Number.isFinite(entry.bytes) ? entry.bytes : 0), 0),
+    /** Close the bus: no command or event is delivered after this. */
+    close() {
+      registrations.clear();
+      bus.close();
+    },
   };
 }
