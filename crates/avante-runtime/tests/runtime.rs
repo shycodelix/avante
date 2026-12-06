@@ -234,7 +234,8 @@ fn bounded_channel_reserves_capacity_across_concurrent_senders() {
 
     let accepted = senders
         .into_iter()
-        .filter(|sender| sender.join().expect("sender thread completes"))
+        .map(|sender| sender.join().expect("sender thread completes"))
+        .filter(|accepted| *accepted)
         .count();
     assert_eq!(accepted, 1, "one queued slot accepts exactly one concurrent send");
     assert_eq!(channel.len(), 1);

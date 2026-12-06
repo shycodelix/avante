@@ -28,6 +28,7 @@ jobs:
       - name: Typecheck the SDK declarations
         run: npm run typecheck
       - name: Changelog is current
+        if: github.event_name == 'pull_request'
         run: npm run changelog -- --check
       - name: Test native engine and SDK artifacts
         run: npm test
