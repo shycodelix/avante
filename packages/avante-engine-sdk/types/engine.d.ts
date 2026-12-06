@@ -53,6 +53,20 @@ export interface EngineInput {
 
 export type Backend = "wasm" | "js" | "disposed";
 
+/**
+ * What the broadphase did since the world was created. `broadphase` is false
+ * while the scene is small enough that a linear walk is cheaper, and `cells` is
+ * zero on the JavaScript mirror, which has no grid.
+ */
+export interface Stats {
+  queries: number;
+  candidates: number;
+  hits: number;
+  shapes: number;
+  cells: number;
+  broadphase: boolean;
+}
+
 export interface Engine {
   readonly backend: Backend;
   readonly tier: string;
@@ -75,6 +89,7 @@ export interface Engine {
   shift(up: boolean): boolean;
   advance(dt: number, input?: EngineInput): number;
   state(): EngineState | null;
+  stats(): Stats | null;
   cartridge(): unknown;
   dispose(): void;
   frame(now: number): { dt: number; budgetMs: number; overBudget: boolean };

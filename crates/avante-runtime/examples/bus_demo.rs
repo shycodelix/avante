@@ -75,6 +75,50 @@ async fn main() {
         .await
         .expect("the pool answers");
     println!("blocking sum = {total}");
+
+    // A decode fan-out: twelve chunks, three at a time. The peak is measured
+    // rather than assumed, because "the limit works" is exactly the claim a
+    // runtime example should be able to show.
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    let mut fan_out = JobQueue::<u32>::new();
+    for chunk in 0..12 {
+        fan_out.submit(format!("chunk {chunk}"), chunk);
+    }
+    let live = Arc::new(AtomicUsize::new(0));
+    let peak = Arc::new(AtomicUsize::new(0));
+    let (tap_live, tap_peak) = (live.clone(), peak.clone());
+    let ran = fan_out
+        .run_concurrent(3, move |_job| {
+            let now = tap_live.fetch_add(1, Ordering::SeqCst) + 1;
+            tap_peak.fetch_max(now, Ordering::SeqCst);
+            std::thread::sleep(std::time::Duration::from_millis(2));
+            tap_live.fetch_sub(1, Ordering::SeqCst);
+        })
+        .await;
+    println!(
+        "fan-out ran {ran} chunks, peak concurrency {} of 3",
+        peak.load(Ordering::SeqCst)
+    );
+
+    // A frame budget takes only part of a queue and leaves the rest for the
+    // next frame, which is how a loader stays off the render loop.
+    use avante_runtime::Workload;
+    let mut stream = JobQueue::<u32>::new();
+    for chunk in 0..10 {
+        stream.submit(format!("stream {chunk}"), chunk);
+    }
+    let mut budget = Workload::new(4);
+    let mut frames = 0;
+    while !stream.is_empty() {
+        let ran = stream.run_budgeted(&mut budget, |job| {
+            let _ = job.payload;
+        });
+        frames += 1;
+        println!("frame {frames} ran {ran}, {} queued", stream.len());
+        budget.renew(4);
+    }
     println!("done");
 }
 

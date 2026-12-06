@@ -437,8 +437,17 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
 
   engine.advance(1 / 60, { forward: 1 });
   check(engine.state().ticks > 0, "the batched read did not disturb the world");
+
+  // The mirror counts like the module does, so a profiler HUD works on either.
+  const stats = engine.stats();
+  check(stats !== null, "the mirror reports stats rather than nothing");
+  equal(stats.shapes, 1, "the mirror counts the spawned shape");
+  check(stats.queries >= 2, `the mirror counted the batch queries (saw ${stats.queries})`);
+  equal(stats.broadphase, false, "the mirror has no broadphase");
+
   engine.dispose();
   equal(engine.backend, "disposed", "dispose really drops the world");
+  equal(engine.stats(), null, "a disposed engine has no stats");
 }
 
 /* ---------- core: visibility and reduced motion ---------- */
@@ -495,6 +504,29 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
     }
   }
   check(render.meetsContrast(render.UI_TOKENS.muted, render.UI_TOKENS.ink, { size: "large" }), "large text uses the 3:1 floor");
+}
+
+/* ---------- core: mode changes are announced, no-ops are not ---------- */
+{
+  const changes = [];
+  const scheduler = core.createScheduler({
+    mode: "active",
+    now: () => 0,
+    frame: () => 1,
+    cancel: () => {},
+    onIdle: (info) => changes.push(["idle", info.ticks]),
+    onActive: (info) => changes.push(["active", info.ticks]),
+  });
+
+  equal(scheduler.setMode("idle"), "idle", "setMode returns the mode it switched to");
+  equal(changes.length, 1, "one transition, one hook");
+  equal(changes[0][0], "idle", "the idle hook names its mode");
+  check(typeof changes[0][1] === "number", "the hook receives the tick count");
+  scheduler.setMode("idle");
+  equal(changes.length, 1, "setting the same mode again fires nothing");
+  scheduler.setMode("active");
+  equal(changes.length, 2, "switching back fires the active hook");
+  equal(scheduler.setMode("nonsense"), "active", "an unknown mode is ignored");
 }
 
 /* ---------- core: the page lifecycle, not just visibility ---------- */
@@ -612,6 +644,15 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal(api.av_query(0, 1.65, 0, 0, 0, 1, 60), -1, "a query behind the player misses");
   equal(api.av_query(0, 1.65, 0, 0, 0, -1, 60), t, "a repeated query is stable, which the batch path relies on");
   equal(api.av_query(0, 1.65, 0, 0, 0, -1, 60), t, "the reused candidate buffer does not change the answer");
+
+  // The stats block is an ABI of its own: six floats in a documented order.
+  equal(api.av_stats_len(), 6, "the raw module publishes six stats floats");
+  const pointer = api.av_stats();
+  const stats = new Float32Array(api.memory.buffer, pointer, api.av_stats_len());
+  equal(stats[3], 1, "the module indexes the one spawned shape");
+  check(stats[0] >= 3, `every query was counted (saw ${stats[0]})`);
+  check(stats[1] >= 1, "the narrow phase saw at least one candidate");
+  equal(stats[5], 0, "a single shape takes the linear path, not the grid");
 }
 
 /* ---------- Rust and JavaScript media maths, compared ---------- */
@@ -692,6 +733,47 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   check(governor.motion === "full" || governor.motion === "reduced", "the governor reports a motion preference");
   governor.reset();
   equal(governor.scale, 0.85, "reset returns to the preset's own scale");
+}
+
+/* ---------- facade: a long comfortable run undoes one demotion ---------- */
+{
+  let clock = 0;
+  const engine = { tier: "high", setTier(next) { this.tier = next; } };
+  const governor = facade.createGovernor(engine, {
+    patience: 2,
+    cooldown: 100,
+    promoteAfter: 3,
+    scale: 0.85,
+    now: () => clock,
+  });
+
+  for (let index = 0; index < 40; index += 1) governor.measure(16);
+
+  for (let index = 0; index < 5; index += 1) {
+    clock += 50;
+    governor.measure(60);
+  }
+  equal(engine.tier, "performance", "a sustained overrun demotes one tier");
+
+  // Every tier change restarts the warm-up window, so recovery is a long run of
+  // comfortable frames after a fresh 40-sample warm-up — never a single lurch.
+  for (let index = 0; index < 25; index += 1) {
+    clock += 50;
+    governor.measure(6);
+  }
+  equal(engine.tier, "performance", "warm-up frames do not promote on their own");
+
+  for (let index = 0; index < 30; index += 1) {
+    clock += 50;
+    governor.measure(6);
+  }
+  equal(engine.tier, "high", "a comfortable run undoes the demotion");
+
+  for (let index = 0; index < 60; index += 1) {
+    clock += 50;
+    governor.measure(6);
+  }
+  equal(engine.tier, "high", "the governor never promotes past the starting tier");
 }
 
 /* ---------- the check inventory is a contract of its own ---------- */

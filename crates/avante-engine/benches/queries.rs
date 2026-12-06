@@ -1,3 +1,20 @@
+//! The engine's hot queries, measured rather than argued about.
+//!
+//! `cargo bench -p avante-engine --bench queries` prints a table. Two flags make
+//! it useful on a machine that has run it before:
+//!
+//! ```text
+//! --baseline <path>   record this run as a baseline (one TSV row per query)
+//! --check <path>      compare against a baseline and fail on a real regression
+//! ```
+//!
+//! There is no cargo benchmark harness here on purpose: a plain `main` runs on
+//! stable Rust, needs no dependency, and can carry its own baseline format. The
+//! numbers are medians of five timed batches, so one descheduled run cannot move
+//! them much — but this host is still noisy, so the check threshold is 25 % plus
+//! half a nanosecond rather than a single-digit percentage.
+
+use std::collections::HashMap;
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
@@ -7,7 +24,24 @@ const SAMPLES: usize = 5;
 const CHECK_BUDGET: usize = 500_000;
 const ENTITY_COUNTS: [usize; 4] = [16, 128, 1_024, 4_096];
 
+/// A regression has to be this much slower than the baseline before it fails:
+/// this VM's measurements move by a few percent between identical runs.
+const REGRESSION: f64 = 1.25;
+/// ...and this much in absolute terms, so a 0.4 ns query does not fail on noise.
+const FLOOR_NS: f64 = 0.5;
+
+struct Result {
+    name: &'static str,
+    count: usize,
+    ns: f64,
+}
+
 fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let baseline = flag(&args, "--baseline");
+    let check = flag(&args, "--check");
+
+    let mut results = Vec::new();
     for count in ENTITY_COUNTS {
         let ray_world = ray_world(count);
         let ray = Ray {
@@ -17,9 +51,9 @@ fn main() {
         };
         let iterations = (CHECK_BUDGET / count).max(128);
 
-        report("raycast miss", count, iterations, || {
+        results.push(report("raycast miss", count, iterations, || {
             black_box(black_box(&ray_world).raycast(black_box(&ray)));
-        });
+        }));
 
         // A ray aimed straight at the first collider: the miss case above skips
         // every narrow phase, so the hit path needs its own number.
@@ -29,9 +63,16 @@ fn main() {
             dir: [0.0, 0.0, -1.0],
             max: 40.0,
         };
-        report("raycast hit", count, iterations, || {
+        results.push(report("raycast hit", count, iterations, || {
             black_box(black_box(&ray_world).raycast(black_box(&aimed)));
-        });
+        }));
+
+        // The per-frame path, which stops the walk at the nearest hit instead of
+        // collecting every candidate first. Same answer, less narrow phase.
+        let mut hot_world = crate::ray_world(count);
+        results.push(report("raycast_mut hit", count, iterations, || {
+            black_box(black_box(&mut hot_world).raycast_mut(black_box(&aimed)));
+        }));
 
         for contact in [false, true] {
             let walls = walls(count, contact);
@@ -40,7 +81,7 @@ fn main() {
             } else {
                 "step_body without contact"
             };
-            report(name, count, iterations, || {
+            results.push(report(name, count, iterations, || {
                 let mut position = black_box([0.0, 1.65, 0.0]);
                 let mut velocity = black_box([0.0, 0.0, 0.0]);
                 step_body(
@@ -52,9 +93,21 @@ fn main() {
                     0.0,
                 );
                 black_box((position, velocity));
-            });
+            }));
         }
     }
+
+    if let Some(path) = baseline {
+        write_baseline(&path, &results);
+    }
+    if let Some(path) = check {
+        check_baseline(&path, &results);
+    }
+}
+
+fn flag(args: &[String], name: &str) -> Option<String> {
+    let index = args.iter().position(|arg| arg == name)?;
+    args.get(index + 1).cloned()
 }
 
 fn ray_world(count: usize) -> World {
@@ -88,7 +141,7 @@ fn collider_position(index: usize) -> (f32, f32) {
     (x, z)
 }
 
-fn report(name: &str, count: usize, iterations: usize, mut operation: impl FnMut()) {
+fn report(name: &'static str, count: usize, iterations: usize, mut operation: impl FnMut()) -> Result {
     for _ in 0..(iterations / 10).max(32) {
         operation();
     }
@@ -108,4 +161,77 @@ fn report(name: &str, count: usize, iterations: usize, mut operation: impl FnMut
         "{name}: per_kind={count}, iterations={iterations}, median={ns_per_query:.1} ns/query, throughput={:.0} queries/s",
         1_000_000_000.0 / ns_per_query
     );
+    Result { name, count, ns: ns_per_query }
+}
+
+/// Rows are `name<TAB>count<TAB>nanoseconds`. A `#` line is a comment, so the
+/// file is readable in a diff and impossible to mistake for a binary.
+fn write_baseline(path: &str, results: &[Result]) {
+    let mut text = String::from("# avante-engine benchmark baseline\n# name\tcount\tns_per_query\n");
+    for result in results {
+        text.push_str(&format!("{}\t{}\t{:.3}\n", result.name, result.count, result.ns));
+    }
+    if let Err(error) = std::fs::write(path, text) {
+        eprintln!("bench: cannot write {path}: {error}");
+        std::process::exit(1);
+    }
+    println!("\nbench: recorded {} results in {path}", results.len());
+}
+
+fn check_baseline(path: &str, results: &[Result]) {
+    let text = match std::fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            eprintln!("bench: cannot read {path}: {error}");
+            std::process::exit(1);
+        }
+    };
+
+    let mut baseline = HashMap::new();
+    for line in text.lines() {
+        if line.starts_with('#') || line.trim().is_empty() {
+            continue;
+        }
+        let mut fields = line.split('\t');
+        let (Some(name), Some(count), Some(ns)) = (fields.next(), fields.next(), fields.next()) else {
+            continue;
+        };
+        if let (Ok(count), Ok(ns)) = (count.parse::<usize>(), ns.parse::<f64>()) {
+            baseline.insert((name.to_string(), count), ns);
+        }
+    }
+
+    let mut failures = 0;
+    let mut compared = 0;
+    for result in results {
+        let Some(previous) = baseline.get(&(result.name.to_string(), result.count)) else {
+            println!("bench: {} @ {} has no baseline row", result.name, result.count);
+            continue;
+        };
+        compared += 1;
+        let allowed = previous * REGRESSION + FLOOR_NS;
+        let delta = (result.ns - previous) / previous * 100.0;
+        if result.ns > allowed {
+            failures += 1;
+            println!(
+                "bench: ✖ {} @ {} is {delta:+.1}% ({:.1} ns, baseline {:.1} ns)",
+                result.name, result.count, result.ns, previous
+            );
+        } else {
+            println!(
+                "bench: {} @ {} is {delta:+.1}% ({:.1} ns, baseline {:.1} ns)",
+                result.name, result.count, result.ns, previous
+            );
+        }
+    }
+
+    if compared == 0 {
+        eprintln!("bench: {path} has no row that matches this run; record it with --baseline");
+        std::process::exit(1);
+    }
+    if failures > 0 {
+        eprintln!("bench: {failures} of {compared} queries regressed against {path}");
+        std::process::exit(1);
+    }
+    println!("bench: {compared} queries within {:.0}% of {path}", (REGRESSION - 1.0) * 100.0);
 }

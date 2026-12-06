@@ -172,6 +172,17 @@ export class Avante {
         return v1;
     }
     /**
+     * The broadphase counters, in the same order as the raw `av_stats` block:
+     * queries, candidates, hits, shapes, cells, broadphase.
+     * @returns {Float32Array}
+     */
+    stats() {
+        const ret = wasm.avante_stats(this.__wbg_ptr);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
      * @returns {number}
      */
     ticks() {

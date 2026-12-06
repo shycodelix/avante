@@ -148,6 +148,11 @@ class Mirror {
     this.fixed = FIXED;
     this.nextId = 0;
     this.lastHit = -1;
+    // The mirror counts like the Rust engine does, so `stats()` answers on
+    // either backend instead of being a wasm-only shape.
+    this.queries = 0;
+    this.candidates = 0;
+    this.hits = 0;
   }
 
   spawnTarget(x, y, z, r) {
@@ -189,6 +194,8 @@ class Mirror {
 
   raycast(origin, dir, max) {
     let best = null;
+    this.queries += 1;
+    this.candidates += this.targets.length + this.boxes.length;
     for (const target of this.targets) {
       if (!target.alive) continue;
       const t = raySphere(origin, dir, target);
@@ -202,7 +209,20 @@ class Mirror {
         best = { t, id: box.id, target: false, point: { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t } };
       }
     }
+    if (best) this.hits += 1;
     return best;
+  }
+
+  /** The same six counters the raw module publishes, in the same order. */
+  stats() {
+    return {
+      queries: this.queries,
+      candidates: this.candidates,
+      hits: this.hits,
+      shapes: this.targets.length + this.boxes.length,
+      cells: 0,
+      broadphase: false,
+    };
   }
 
   /** A ray that answers without counting as a shot. */
@@ -437,6 +457,21 @@ class WasmBackend {
       return null;
     }
   }
+
+  /** The broadphase counters, read out of the module's own stats buffer. */
+  stats() {
+    if (typeof this.exports.av_stats !== "function") return null;
+    const pointer = this.exports.av_stats();
+    const view = new Float32Array(this.memory.buffer, pointer, this.exports.av_stats_len());
+    return {
+      queries: view[0],
+      candidates: view[1],
+      hits: view[2],
+      shapes: view[3],
+      cells: view[4],
+      broadphase: view[5] === 1,
+    };
+  }
 }
 
 /* ---------- the bindings backend ---------- */
@@ -542,6 +577,18 @@ class BindingsBackend {
     }
   }
 
+  stats() {
+    const view = this.instance.stats();
+    return {
+      queries: view[0],
+      candidates: view[1],
+      hits: view[2],
+      shapes: view[3],
+      cells: view[4],
+      broadphase: view[5] === 1,
+    };
+  }
+
   free() {
     try {
       this.instance.free();
@@ -624,6 +671,12 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
     shift: (up) => backend.shift(up),
     advance: (dt, input) => (backend ? backend.advance(dt, input) : 0),
     state: () => (backend ? backend.state() : null),
+    /**
+     * What the broadphase actually did: queries, candidates, hits, and how much
+     * of the scene is indexed. `null` once the world is disposed, so a HUD does
+     * not read a dead engine's numbers.
+     */
+    stats: () => (backend && typeof backend.stats === "function" ? backend.stats() : null),
     cartridge: () => (backend && backend.cartridge()) || { format: "avante.cartridge", backend: backend ? backend.backend : "disposed" },
     /**
      * Drop the world. The wasm instance's linear memory is reclaimed when the
@@ -643,8 +696,9 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
     },
     /**
      * Frame-budget governor: take real time, hand the simulation fixed steps,
-     * and report what the frame cost. The renderer drops to the next tier down
-     * when the median frame overruns 16.6 ms, and never climbs back mid-run.
+     * and report what the frame cost. This smooths the frame time for a HUD;
+     * the tier decision itself belongs to `createGovernor`, which demotes on a
+     * sustained overrun and promotes only after a long comfortable run.
      */
     frame(now) {
       const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.1) : 0;

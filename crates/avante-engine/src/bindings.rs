@@ -160,6 +160,20 @@ impl Avante {
         self.world.to_json()
     }
 
+    /// The broadphase counters, in the same order as the raw `av_stats` block:
+    /// queries, candidates, hits, shapes, cells, broadphase.
+    pub fn stats(&self) -> Vec<f32> {
+        let stats = self.world.stats();
+        vec![
+            stats.queries as f32,
+            stats.candidates as f32,
+            stats.hits as f32,
+            stats.shapes as f32,
+            stats.cells as f32,
+            if stats.broadphase { 1.0 } else { 0.0 },
+        ]
+    }
+
     pub fn ticks(&self) -> u32 {
         self.world.ticks as u32
     }

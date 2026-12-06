@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use avante_runtime::jobs::plan_chunks;
 use avante_runtime::media::{downmix, mean_abs_diff, peaks, rms, scene_cuts};
-use avante_runtime::{CancellationToken, Channel, Hub, JobQueue, Watch};
+use avante_runtime::{CancellationToken, Channel, Hub, JobQueue, Watch, Workload};
 
 #[tokio::test]
 async fn a_channel_delivers_in_order_and_wakes_the_reader() {
@@ -273,6 +273,38 @@ fn a_job_queue_runs_higher_priority_first() {
     queue.run_with(|job| ran.push(job.payload));
 
     assert_eq!(ran, vec![1, 2, 0, 3], "priority first, then submission order");
+}
+
+#[test]
+fn a_workload_bounds_how_much_of_the_queue_one_frame_runs() {
+    let mut queue = JobQueue::new();
+    for index in 0..10 {
+        queue.submit("decode", index);
+    }
+
+    let mut budget = Workload::new(3);
+    let mut first = Vec::new();
+    assert_eq!(queue.run_budgeted(&mut budget, |job| first.push(job.payload)), 3);
+    assert_eq!(first, vec![0, 1, 2], "the budget drains in priority order");
+    assert!(budget.is_exhausted());
+    assert_eq!(budget.remaining(), 0);
+    assert_eq!(queue.len(), 7, "the rest stays queued for the next frame");
+
+    // A budget of zero runs nothing, which is what a frame already over its
+    // deadline needs.
+    let mut empty = Workload::new(0);
+    assert_eq!(queue.run_budgeted(&mut empty, |_| panic!("must not run")), 0);
+    assert_eq!(queue.len(), 7);
+
+    // Spending is clamped, so `used` cannot pass `capacity`.
+    let mut overspend = Workload::new(2);
+    assert_eq!(overspend.spend(5), 2);
+    assert_eq!(overspend.used(), 2);
+    assert_eq!(overspend.spend(1), 0);
+
+    budget.renew(10);
+    assert_eq!(queue.run_budgeted(&mut budget, |_| {}), 7, "a renewed frame drains the rest");
+    assert!(queue.is_empty());
 }
 
 #[test]

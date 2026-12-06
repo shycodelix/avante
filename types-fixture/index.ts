@@ -46,7 +46,7 @@ import {
   toTransferable,
   validateManifest,
 } from "@avante/sdk";
-import type { Backend, Engine, EngineState, Governor, Hit, Segment, Vec3 } from "@avante/sdk";
+import type { Backend, Engine, EngineState, Governor, Hit, Segment, Stats, Vec3 } from "@avante/sdk";
 
 export async function exercise(): Promise<number> {
   const engine: Engine = await createEngine({ seed: 1, tier: "high" });
@@ -57,8 +57,10 @@ export async function exercise(): Promise<number> {
   const sighted: Hit | null = engine.raycast(forward, 40);
   const fan: (Hit | null)[] = engine.raycastBatch([forward, { x: 0, y: 0, z: 1 }], 60);
   const state: EngineState | null = engine.state();
+  const stats: Stats | null = engine.stats();
+  const broadphase: boolean = stats ? stats.broadphase : false;
   const ticked: number = engine.advance(1 / 60, { forward: 1, jump: true });
-  const governor: Governor = createGovernor({ tier: "high", setTier: () => TIERS.high });
+  const governor: Governor = createGovernor({ tier: "high", setTier: () => TIERS.high }, { promoteAfter: 120 });
   governor.measure(16);
   engine.dispose();
 
@@ -67,7 +69,12 @@ export async function exercise(): Promise<number> {
   store.subscribe((next, keys) => void (next.ticks + keys.length));
 
   const manifest = validateManifest({ format: "avante.game", version: 1 });
-  const scheduler = createScheduler({ mode: "idle", hz: 120 });
+  const scheduler = createScheduler({
+    mode: "idle",
+    hz: 120,
+    onIdle: (info) => void info.ticks,
+    onActive: (info) => void info.skipped,
+  });
   scheduler.start((dt, info) => void (dt + info.ticks)).markDirty();
   const unbind: () => void = bindVisibility(scheduler, undefined, { onResume: () => {} });
   unbind();
@@ -127,6 +134,6 @@ export async function exercise(): Promise<number> {
     (converted ? converted.sensitivity : 0) + move.forward + nearby.size + (swept ?? 0) + loudness +
     mono.length + cuts.length + segments.length + restored.length + chunks + (await read).bytes +
     Number(inside) + Number(reduced) + CONTRAST.normal + UI_TOKENS.text.length +
-    PRESET_BADGE.high.length + ROOTS.length + STATE.px + TIERS.high.label.length
+    PRESET_BADGE.high.length + ROOTS.length + STATE.px + TIERS.high.label.length + Number(broadphase)
   );
 }

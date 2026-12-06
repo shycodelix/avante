@@ -210,6 +210,8 @@ export function createScheduler({
   frame = defaultFrame,
   cancel = defaultCancel,
   respectMotion = true,
+  onIdle,
+  onActive,
 } = {}) {
   if (mode !== "active" && mode !== "idle") throw new Error(`unknown scheduler mode "${mode}"`);
 
@@ -270,7 +272,16 @@ export function createScheduler({
       return this;
     },
     setMode(next) {
-      if (next === "active" || next === "idle") current = next;
+      if (next !== "active" && next !== "idle") return current;
+      if (next !== current) {
+        current = next;
+        // A surface binds these to what it does differently per mode: a
+        // reader page starts a caret blink when idle and stops it when the
+        // canvas takes over. Hooks fire on transitions only, never on a no-op.
+        const info = { ticks, skipped };
+        if (next === "idle") onIdle?.(info);
+        else onActive?.(info);
+      }
       return current;
     },
     get mode() {

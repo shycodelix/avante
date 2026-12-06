@@ -42,24 +42,37 @@ export function detectTier() {
 }
 
 /**
- * The frame governor. It watches real frame times and only ever moves down a
- * tier — a scene that stutters once at 60 and once at 30 looks worse than one
- * that settles at 45 and stays.
+ * The frame governor. It demotes quickly and promotes slowly: a scene that
+ * stutters once at 60 and once at 30 looks worse than one that settles at 45
+ * and stays, so a demotion needs `patience` over-budget frames while a
+ * promotion needs a long run of comfortable ones (`promoteAfter`), never goes
+ * above the tier the device was judged at, and obeys the same `cooldown`.
  *
  * It also owns the resolution scale, because a tier change and a draw-scale
  * change are the same decision made twice: `adaptResolution` trims the scale a
- * step at a time toward the frame budget, and a tier demotion is the coarse
- * fallback when trimming is not enough. `measure` returns `{ tier, label, scale }`
- * when either moved, or null, so a renderer updates its HUD without polling.
+ * step at a time toward the frame budget, and a tier change is the coarse
+ * fallback. `measure` returns `{ tier, label, scale }` when either moved, or
+ * null, so a renderer updates its HUD without polling.
  */
 export function createGovernor(
   engine,
-  { target = 16.6, patience = 45, scale: initialScale, cooldown = 2000, now = () => Date.now() } = {},
+  {
+    target = 16.6,
+    patience = 45,
+    scale: initialScale,
+    cooldown = 2000,
+    promoteAfter = 240,
+    now = () => Date.now(),
+  } = {},
 ) {
   let lastChange = 0;
   let over = 0;
+  let good = 0;
   let samples = 0;
   let extra = 0;
+  // A governor never promotes past the tier the device started on: that tier
+  // was the device's judgement, and the recovery path only undoes a demotion.
+  const base = Math.max(0, ORDER.indexOf(engine.tier));
   // Start where the preset starts, not at 1: a `high` scene should not spend
   // its first frames at Ultra resolution before the governor notices.
   let scale = initialScale ?? tierPreset(engine.tier).scale;
@@ -88,13 +101,18 @@ export function createGovernor(
 
       if (frameMs > target * 1.35) {
         over += 1;
+        good = 0;
       } else {
         over = Math.max(0, over - 2);
+        // "Comfortable" is stricter than "not over budget": a frame that
+        // merely grazes the target is not evidence that a tier up would hold.
+        good = frameMs <= target * 0.75 ? good + 1 : 0;
       }
 
-      let demoted = null;
+      let changed = null;
       if (over >= patience && now() - lastChange >= cooldown) {
         over = 0;
+        good = 0;
         samples = 0;
         lastChange = now();
         // Two demotions are allowed, then the governor stops: a scene on
@@ -105,21 +123,35 @@ export function createGovernor(
         const next = ORDER[Math.min(ORDER.length - 1, current + extra)];
         if (next && next !== engine.tier) {
           engine.setTier(next);
-          demoted = next;
+          changed = next;
         }
       } else if (over >= patience) {
         // Over budget, but the last tier change was too recent: hold at the
         // threshold and try again next frame. A brief stall must not flicker
         // the whole scene down a tier and (later) back up.
         over = patience;
+      } else if (extra > 0 && good >= promoteAfter && now() - lastChange >= cooldown) {
+        // The scene has been comfortable for a long stretch, so undo one
+        // demotion. `extra` is the number of steps below the starting tier, so
+        // reaching zero means the device's own tier, never beyond it.
+        extra -= 1;
+        good = 0;
+        lastChange = now();
+        const current = ORDER.indexOf(engine.tier);
+        const next = ORDER[Math.max(base, current - 1)];
+        if (next && next !== engine.tier) {
+          engine.setTier(next);
+          changed = next;
+        }
       }
 
-      if (demoted === null && scale === previous) return null;
-      const tier = demoted || engine.tier;
+      if (changed === null && scale === previous) return null;
+      const tier = changed || engine.tier;
       return { tier, label: TIERS[tier].label, scale, motion };
     },
     reset() {
       over = 0;
+      good = 0;
       samples = 0;
       extra = 0;
       scale = initialScale ?? tierPreset(engine.tier).scale;

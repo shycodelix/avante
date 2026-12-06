@@ -1,5 +1,5 @@
 {
-  "checks": 203,
+  "checks": 224,
   "labels": [
     "the barrel does not export createEngine",
     "the barrel does not export createAvante",
@@ -127,7 +127,12 @@
     "the batch reports a miss behind",
     "an empty batch is empty, not undefined",
     "the batched read did not disturb the world",
+    "the mirror reports stats rather than nothing",
+    "the mirror counts the spawned shape",
+    "the mirror counted the batch queries (saw 2)",
+    "the mirror has no broadphase",
     "dispose really drops the world",
+    "a disposed engine has no stats",
     "no matchMedia means no reduced-motion preference",
     "visibility changes are observed",
     "a hidden tab stops ticking",
@@ -149,6 +154,13 @@
     "accent on raised must clear the 4.5:1 AA floor (it is 9.87)",
     "warning on raised must clear the 4.5:1 AA floor (it is 9.56)",
     "large text uses the 3:1 floor",
+    "setMode returns the mode it switched to",
+    "one transition, one hook",
+    "the idle hook names its mode",
+    "the hook receives the tick count",
+    "setting the same mode again fires nothing",
+    "switching back fires the active hook",
+    "an unknown mode is ignored",
     "the visibility binder listens for visibilitychange",
     "the visibility binder listens for pagehide",
     "the visibility binder listens for pageshow",
@@ -188,6 +200,11 @@
     "a query behind the player misses",
     "a repeated query is stable, which the batch path relies on",
     "the reused candidate buffer does not change the answer",
+    "the raw module publishes six stats floats",
+    "the module indexes the one spawned shape",
+    "every query was counted (saw 4)",
+    "the narrow phase saw at least one candidate",
+    "a single shape takes the linear path, not the grid",
     "both sides produce one peak per bucket",
     "peaks agree with Rust — js 0.8999999761581421,0.9200000166893005,0.9599999785423279,1,0.9399999976158142,0.9399999976158142,0.8799999952316284,1 vs rust 0.9,0.92,0.96,1,0.94,0.94,0.88,1",
     "rms agrees with Rust — js 0.5846793993292392 vs rust 0.5846794",
@@ -203,6 +220,10 @@
     "warm-up frames are not judged",
     "the cooldown allows one demotion and holds the rest",
     "the governor reports a motion preference",
-    "reset returns to the preset's own scale"
+    "reset returns to the preset's own scale",
+    "a sustained overrun demotes one tier",
+    "warm-up frames do not promote on their own",
+    "a comfortable run undoes the demotion",
+    "the governor never promotes past the starting tier"
   ]
 }

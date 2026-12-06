@@ -5,6 +5,7 @@
      node scripts/changelog.mjs            print the notes
      node scripts/changelog.mjs --write    rewrite CHANGELOG.md
      node scripts/changelog.mjs --check    fail if a feat/fix commit is missing
+     node scripts/changelog.mjs --write --tag v0.2.0   name the release section
 
    A changelog that is written by hand is a changelog that is wrong. The `--check`
    form is what CI runs: it reads `git log`, and fails when a `feat`, `fix` or
@@ -22,6 +23,10 @@ const FILE = join(ROOT, "CHANGELOG.md");
 const args = process.argv.slice(2);
 const WRITE = args.includes("--write");
 const CHECK = args.includes("--check");
+// `--tag <name>` labels the section with a release instead of "Unreleased". The
+// check form ignores it: a tag is a label on the file, not a membership test.
+const tagIndex = args.indexOf("--tag");
+const TAG = tagIndex >= 0 ? args[tagIndex + 1] : undefined;
 
 /** Sections, in the order a reader wants them. */
 const SECTIONS = [
@@ -81,7 +86,7 @@ if (CHECK) {
 
 const total = entries.length;
 const lines = ["# Changelog", "", "Generated from conventional commits by `npm run changelog -- --write`.", ""];
-lines.push("## Unreleased", "");
+lines.push(`## ${TAG || "Unreleased"}`, "");
 
 let written = 0;
 for (const section of SECTIONS) {

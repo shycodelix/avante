@@ -52,6 +52,10 @@ export interface SchedulerOptions {
   cancel?: (handle: unknown) => void;
   /** Force `idle` when the device asks for reduced motion. Defaults to true. */
   respectMotion?: boolean;
+  /** Runs when the scheduler switches to `idle`, never on a no-op. */
+  onIdle?: (info: { ticks: number; skipped: number }) => void;
+  /** Runs when the scheduler switches back to `active`. */
+  onActive?: (info: { ticks: number; skipped: number }) => void;
 }
 
 export interface Scheduler {

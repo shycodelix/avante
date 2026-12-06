@@ -290,6 +290,49 @@ fn stats_report_what_the_broadphase_did() {
 }
 
 #[test]
+fn the_ray_walk_stops_at_the_nearest_wall() {
+    let mut world = World::new(5);
+    // One wall two metres ahead, and four hundred targets well behind it.
+    world.spawn_box([-4.0, 0.0, -2.1], [4.0, 4.0, -2.0]);
+    for index in 0..400 {
+        let x = (index % 20) as f32 - 10.0;
+        let z = -10.0 - (index / 20) as f32 * 2.0;
+        world.spawn_target(x, 1.6, z, 0.4);
+    }
+    assert!(world.uses_broadphase(), "401 shapes must take the grid path");
+
+    let ray = ray([0.0, 1.65, 0.0], [0.0, 0.0, -1.0], 100.0);
+    let hit = world.raycast_mut(&ray).expect("the wall is there");
+    assert!(!hit.target, "the wall must be nearer than every target behind it");
+
+    let stats = world.stats();
+    assert_eq!(stats.hits, 1);
+    assert!(
+        stats.candidates <= 8,
+        "the walk must stop at the wall, but the narrow phase tested {} candidates",
+        stats.candidates
+    );
+}
+
+#[test]
+fn an_empty_region_costs_nothing_to_cross() {
+    // Shapes every fifty metres along the ray's path but off to the side: the
+    // walk must never hand one to the narrow phase, and the empty regions in
+    // between must not be visited cell by cell.
+    let mut world = World::new(13);
+    for index in 0..40 {
+        let z = -10.0 - index as f32 * 50.0;
+        world.spawn_box([8.0, 0.0, z - 1.0], [10.0, 3.0, z + 1.0]);
+    }
+    assert!(world.uses_broadphase());
+
+    let ray = ray([0.0, 1.65, 0.0], [0.0, 0.0, -1.0], 2_000.0);
+    assert!(world.raycast_mut(&ray).is_none(), "the ray runs down empty ground");
+    assert_eq!(world.stats().candidates, 0, "an empty corridor has no candidates");
+    assert!(world.stats().cells > 0, "the scene is still indexed");
+}
+
+#[test]
 fn a_cartridge_says_what_it_holds() {
     let mut world = World::new(3);
     world.spawn_target(1.0, 1.2, -4.0, 0.4);

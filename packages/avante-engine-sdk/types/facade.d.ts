@@ -33,6 +33,8 @@ export declare function createGovernor(
     scale?: number;
     /** Minimum milliseconds between two tier changes. */
     cooldown?: number;
+    /** Comfortable frames needed to undo one demotion. Defaults to 240. */
+    promoteAfter?: number;
     now?: () => number;
   },
 ): Governor;

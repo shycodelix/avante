@@ -6,7 +6,8 @@
      node scripts/sync-avante.mjs --write     stamp avante.manifest.json
      node scripts/sync-avante.mjs             copy the engine into every
                                               consumer checkout it can find
-     node scripts/sync-avante.mjs --check     fail if any consumer has drifted
+     node scripts/sync-avante.mjs --check     fail if any consumer has drifted,
+                                              naming the artifact that moved
      node scripts/sync-avante.mjs --strict    a missing consumer is a failure
 
    The manifest is the version lock: engine version, upstream commit, the digests
@@ -192,6 +193,26 @@ function readManifest(directory) {
   }
 }
 
+/** The receipt a sync leaves behind: which build the consumer is actually on. */
+function readReceipt(directory) {
+  try {
+    return JSON.parse(readFileSync(join(directory, ".avante-receipt.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** Name the parts of a consumer's manifest that disagree with upstream. */
+function drift(local, upstream) {
+  if (!local) return ["no avante.manifest.json"];
+  const parts = [];
+  if (local.version !== upstream.version) parts.push(`version ${local.version} ≠ ${upstream.version}`);
+  if (local.sdk?.sha256 !== upstream.sdk.sha256) parts.push("sdk");
+  if (local.artifacts?.raw?.sha256 !== upstream.artifacts.raw.sha256) parts.push("raw wasm");
+  if (local.artifacts?.bindings?.sha256 !== upstream.artifacts.bindings.sha256) parts.push("bindings wasm");
+  return parts.length ? parts : ["unknown drift"];
+}
+
 function inSync(local, upstream) {
   if (!local) return false;
   return (
@@ -234,7 +255,13 @@ for (const consumer of consumers) {
   }
 
   if (CHECK) {
-    note(`${consumer.id}: engine drift (${local ? `sdk ${local.sdk?.sha256?.slice(0, 12)} vs ${manifest.sdk.sha256.slice(0, 12)}` : "no avante.manifest.json"})`);
+    // A drift report is only useful if it says what moved. The receipt beside the
+    // manifest records the last sync, so the message can name both the artifact
+    // and the build the checkout claims to hold.
+    const receipt = readReceipt(consumer.path);
+    const parts = drift(local, manifest);
+    const known = receipt ? ` — receipt: v${receipt.engine} @ ${String(receipt.upstream).slice(0, 7)}` : " — no receipt";
+    note(`${consumer.id}: ${parts.join(", ")}${known}`);
     rows.push({ id: consumer.id, state: "drift", commit: local?.upstream?.commit?.slice(0, 12) ?? "-" });
     continue;
   }

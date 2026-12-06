@@ -12,6 +12,56 @@ use std::collections::{HashSet, VecDeque};
 /// Stable handle for a submitted job.
 pub type JobId = u64;
 
+/// How much work one frame may take from a queue.
+///
+/// A frame budget is a count of jobs, not milliseconds, because the queue has no
+/// clock: a caller that measured its last frame decides how many units it can
+/// afford, and the queue drains exactly that many. The remainder stays queued and
+/// the next frame picks it up in the same priority order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Workload {
+    capacity: usize,
+    used: usize,
+}
+
+impl Workload {
+    pub fn new(capacity: usize) -> Self {
+        Workload { capacity, used: 0 }
+    }
+
+    pub fn capacity(&self) -> usize {
+        self.capacity
+    }
+
+    pub fn used(&self) -> usize {
+        self.used
+    }
+
+    pub fn remaining(&self) -> usize {
+        self.capacity.saturating_sub(self.used)
+    }
+
+    /// No unit left: the frame must stop draining even if jobs are queued.
+    pub fn is_exhausted(&self) -> bool {
+        self.used >= self.capacity
+    }
+
+    /// Charge `units` against the budget and report how many were accepted. A
+    /// caller that overshoots is clamped, so `used` can never pass `capacity`.
+    pub fn spend(&mut self, units: usize) -> usize {
+        let accepted = units.min(self.remaining());
+        self.used += accepted;
+        accepted
+    }
+
+    /// Start a new frame with a fresh allowance. A budget never accumulates
+    /// unused units across frames, or a long pause would authorise a burst.
+    pub fn renew(&mut self, capacity: usize) {
+        self.capacity = capacity;
+        self.used = 0;
+    }
+}
+
 /// One unit of queued work: an id, a label for a profiler, a priority, and a
 /// caller-owned payload (a key, a range, a chunk index — whatever the queue's
 /// owner reads).
@@ -122,6 +172,25 @@ impl<T> JobQueue<T> {
         let mut ran = 0;
         while let Some(job) = self.next() {
             run(&job);
+            ran += 1;
+        }
+        ran
+    }
+
+    /// Run at most what `workload` still allows, leaving the rest queued. This
+    /// is what a streaming loader uses: two chunks this frame, two the next, and
+    /// a 10 000-chunk timeline never blocks the render loop.
+    pub fn run_budgeted<F>(&mut self, workload: &mut Workload, mut run: F) -> usize
+    where
+        F: FnMut(&Job<T>),
+    {
+        let mut ran = 0;
+        while !workload.is_exhausted() {
+            let Some(job) = self.next() else {
+                break;
+            };
+            run(&job);
+            workload.spend(1);
             ran += 1;
         }
         ran

@@ -133,6 +133,12 @@ pub struct World {
     pub walls: Vec<Aabb>,
     /// What this world has queried, counted rather than estimated.
     pub counters: Counters,
+    /// Per-shape stamps for the interleaved ray walk. A generation number is
+    /// cheaper than sorting a candidate list and lets the narrow phase run while
+    /// the grid is still walking cells.
+    pub visited: Vec<u32>,
+    /// The stamp written into `visited` for the current walk.
+    pub walk_generation: u32,
 }
 
 impl World {
@@ -158,6 +164,8 @@ impl World {
             candidates: Vec::new(),
             walls: Vec::new(),
             counters: Counters::default(),
+            visited: Vec::new(),
+            walk_generation: 0,
         }
     }
 
@@ -293,6 +301,12 @@ impl World {
                 }
             }
         } else {
+            // A small scene pays for the walk instead of the grid, but the narrow
+            // phase still ran, so the counter must say so or `stats()` would
+            // imply a query that tested nothing.
+            self.counters.candidates.set(
+                self.counters.candidates.get() + (self.targets.len() + self.boxes.len()) as u64,
+            );
             for slot in 0..self.targets.len() {
                 self.test_target(ray, slot, &mut best);
             }
@@ -342,21 +356,51 @@ impl World {
     }
 
     /// The reusing-buffer path, split out so [`World::raycast_mut`] counts once.
+    ///
+    /// The walk and the narrow phase are interleaved: once a hit is nearer than
+    /// the next cell boundary, nothing later can beat it, so the ray stops there
+    /// instead of gathering every collider along its whole length first. Shapes
+    /// that span several cells are tested once thanks to the stamp buffer, which
+    /// replaces the sort-and-dedup the shared-borrow path still needs.
     fn raycast_reusing(&mut self, ray: &Ray) -> Option<Hit> {
-        self.grid.query_ray(ray, &mut self.candidates);
-        self.candidates.sort_unstable_by_key(|id| broadphase::unpack(*id));
-        self.candidates.dedup();
-        self.counters
-            .candidates
-            .set(self.counters.candidates.get() + self.candidates.len() as u64);
+        self.walk_generation = self.walk_generation.wrapping_add(1);
+        if self.walk_generation == 0 {
+            for stamp in &mut self.visited {
+                *stamp = 0;
+            }
+            self.walk_generation = 1;
+        }
+        let generation = self.walk_generation;
+        let target_len = self.targets.len();
+        if self.visited.len() < target_len + self.boxes.len() {
+            self.visited.resize(target_len + self.boxes.len(), 0);
+        }
 
+        let targets = &self.targets;
+        let boxes = &self.boxes;
+        let visited = &mut self.visited;
+        let counters = &self.counters;
         let mut best: Option<Hit> = None;
-        for id in &self.candidates {
-            let (slot, is_box) = broadphase::unpack(*id);
+        let mut tested = 0u64;
+
+        self.grid.ray_walk(ray, |id, next| {
+            let (slot, is_box) = broadphase::unpack(id);
+            // Targets and boxes have their own slot namespaces, so the stamp
+            // buffer keeps them apart by offsetting the box half.
+            let key = if is_box { target_len + slot } else { slot };
+            let Some(stamp) = visited.get_mut(key) else {
+                return true;
+            };
+            if *stamp == generation {
+                return true;
+            }
+            *stamp = generation;
+            tested += 1;
+
             let found = if is_box {
-                self.boxes.get(slot).and_then(|body| hit_box(ray, body))
+                boxes.get(slot).and_then(|body| hit_box(ray, body))
             } else {
-                self.targets
+                targets
                     .get(slot)
                     .filter(|target| target.alive)
                     .and_then(|target| hit_target(ray, target))
@@ -366,7 +410,14 @@ impl World {
                     best = Some(hit);
                 }
             }
-        }
+            // `true` continues the walk. A hit no farther than the next cell's
+            // entry makes every remaining cell irrelevant.
+            match best {
+                Some(hit) => hit.t > next,
+                None => true,
+            }
+        });
+        counters.candidates.set(counters.candidates.get() + tested);
         best
     }
 

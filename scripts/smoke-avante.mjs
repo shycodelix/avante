@@ -69,6 +69,14 @@ check(state.length === 20, `state() returned ${state.length} floats, expected 20
 check(state[6] > 0, "ticks did not advance");
 check(state[16] === 1, "state does not report driving");
 
+// The broadphase counters are part of the typed surface too, in the same order
+// as the raw `av_stats` block.
+const stats = world.stats();
+check(stats.length === 6, `stats() returned ${stats.length} floats, expected 6`);
+check(stats[3] === 2, `stats reports ${stats[3]} shapes, expected the target and the box`);
+check(stats[0] >= 2, `stats counted ${stats[0]} queries, expected at least the two shots`);
+check(stats[5] === 0, "two shapes must still take the linear path");
+
 const cartridge = JSON.parse(world.cartridge());
 check(cartridge.format === "avante.cartridge", `cartridge format is ${cartridge.format}`);
 check(Array.isArray(cartridge.targets) && cartridge.targets.length === 1, "cartridge lost the target");
@@ -87,5 +95,5 @@ if (problems.length) {
 
 console.log(
       `smoke-avante ok: spawn, raycast, query (uncounted), respawn, drive to gear ${gears}, ` +
-    `state ×${state.length}, cartridge ×${cartridge.roots.length} roots, free`,
+    `state ×${state.length}, stats ×${stats.length}, cartridge ×${cartridge.roots.length} roots, free`,
 );

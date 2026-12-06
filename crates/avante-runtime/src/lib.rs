@@ -31,7 +31,7 @@ pub mod jobs;
 pub mod media;
 pub mod rt;
 
-pub use jobs::{Job, JobId, JobQueue};
+pub use jobs::{Job, JobId, JobQueue, Workload};
 pub use media::{downmix, mean_abs_diff, peaks, rms, scene_cuts};
 pub use rt::{
     sleep_ms, spawn, spawn_blocking, CancellationToken, Channel, Hub, Watch, TICK_MS,
