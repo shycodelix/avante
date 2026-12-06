@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- batch-level culling, mesh cache slots and fade hints (66284ff)
+- batch-level culling, mesh cache slots and fade hints (2d7a49c)
 - per-frame LOD bias, mesh reuse and licence honesty (67fe4f3)
 - sampler, stream commit and honest streaming pressure (14af7dd)
 - cache, mesh and instancing for streamed sectors (d706c33)
@@ -37,6 +37,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (18d591b)
 - rebuild the avante engine (b768fee)
 - rebuild the avante engine (88e2495)
 - rebuild the avante engine (48f7459)
@@ -71,4 +72,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 52 commits scanned -->
+<!-- 53 commits scanned -->
