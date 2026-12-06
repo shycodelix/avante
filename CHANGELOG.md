@@ -44,6 +44,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Performance
 
+- look up the planes a box query can reach, and drop the per-step sort (5ae8045)
 - one ray walk for both borrows, and skip the empty lane (25cd365)
 - interleave the shared raycast instead of sorting candidates (cfa015f)
 - reuse the last sector plan in propAt, and test the digest stripper (6bfa654)
@@ -53,6 +54,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9e59f6e)
+- rebuild the avante engine (9022d00)
 - rebuild the avante engine (31cac16)
 - rebuild the avante engine (464c358)
 - rebuild the avante engine (5e2c85f)
@@ -124,4 +127,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 102 commits scanned -->
+<!-- 105 commits scanned -->
