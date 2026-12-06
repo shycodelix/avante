@@ -89,6 +89,50 @@ test("describePin separates existence from reachability", () => {
   assert.match(describePinLine(invented), /^unreachable — /);
 });
 
+test("describePin fetches once when the cached ref predates the pin", () => {
+  const root = mkdtempSync(path.join(ROOT, ".consumers", "pin-fixture-stale-"));
+  const remote = path.join(root, "remote.git");
+  const seed = path.join(root, "seed");
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: seed, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    execFileSync("git", ["init", "--quiet", "--bare", remote], { stdio: "ignore" });
+    mkdirSync(seed);
+    git("init", "--quiet");
+    git("config", "user.email", "guard@example.com");
+    git("config", "user.name", "pin guard");
+    writeFileSync(path.join(seed, "first.txt"), "one\n");
+    git("add", "first.txt");
+    git("commit", "-qm", "first");
+    git("remote", "add", "origin", remote);
+    git("push", "-q", "origin", "HEAD:master");
+    git("fetch", "-q", "origin");
+
+    // A commit this checkout made and pushed after the fetch above: present in
+    // the object database, absent from FETCH_HEAD. This is the shape of every
+    // pin this workspace writes for itself.
+    writeFileSync(path.join(seed, "second.txt"), "two\n");
+    git("add", "second.txt");
+    git("commit", "-qm", "second");
+    const second = git("rev-parse", "HEAD").trim();
+    git("push", "-q", "origin", "HEAD:master");
+
+    assert.equal(onRef(second, "FETCH_HEAD", seed), false, "the fixture has to start stale to test staleness");
+
+    const plain = describePin(second, { cwd: seed });
+    assert.equal(plain.reachable, false, "without `refresh` the scan reports the cache it was given");
+    assert.equal(plain.stale, false);
+
+    const refreshed = describePin(second, { cwd: seed, refresh: true });
+    assert.equal(refreshed.reachable, true, "`refresh` must fetch rather than call a pushed pin unreachable");
+    assert.equal(refreshed.stale, true, "and say the miss came from the cached ref, not the remote");
+    assert.match(describePinLine(refreshed), /on the fetched remote after fetching \(the cached ref was stale\)/);
+    assert.match(describePinLine(plain), /the remote does not serve it/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 /* ---------- the CLI path, not just the functions ---------- */
 
 /**

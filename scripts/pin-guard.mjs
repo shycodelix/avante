@@ -70,20 +70,51 @@ export function assertRevision(revision, label, { cwd } = {}) {
   return check.commit;
 }
 
+/** Fetch `remote` into this checkout; `false` when it cannot be reached. */
+function fetchRemote(cwd, remote) {
+  try {
+    execFileSync("git", ["fetch", "--quiet", "--prune", remote], { cwd, stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Everything a scan needs to say about one pin: does it exist, and is it on the
  * fetched remote. `ref` defaults to the ref this workspace fetches into.
+ *
+ * `refresh` turns a miss into a question rather than a verdict. The ref is a
+ * cache: pin a commit this workspace has just pushed and `FETCH_HEAD` still
+ * names the commit before it, so a scan that never fetches calls a pin
+ * unreachable for a revision the remote has served for hours. Fetching once and
+ * asking again separates "the cache was behind" from "the remote does not have
+ * it", and `stale` says which one happened.
  */
-export function describePin(revision, { cwd, ref = "FETCH_HEAD" } = {}) {
+export function describePin(revision, { cwd, ref = "FETCH_HEAD", remote = "origin", refresh = false } = {}) {
   const check = resolveCommit(revision, cwd);
-  if (!check.ok) return { revision, ok: false, reason: check.reason, reachable: null };
-  return { revision, ok: true, reason: null, reachable: onRef(check.commit, ref, cwd) };
+  if (!check.ok) return { revision, ok: false, reason: check.reason, reachable: null, stale: false };
+  const reachable = onRef(check.commit, ref, cwd);
+  if (reachable === true || !refresh) {
+    return { revision, ok: true, reason: null, reachable, stale: false };
+  }
+  if (!fetchRemote(cwd, remote)) {
+    return { revision, ok: true, reason: null, reachable, stale: false, fetchFailed: true };
+  }
+  const after = onRef(check.commit, ref, cwd);
+  return { revision, ok: true, reason: null, reachable: after, stale: after === true };
 }
 
 /** One line a human can read, for a scan or an error message. */
 export function describePinLine(entry) {
   if (!entry.ok) return `unreachable — ${entry.reason}`;
+  if (entry.reachable === true && entry.stale) {
+    return "on the fetched remote after fetching (the cached ref was stale)";
+  }
   if (entry.reachable === true) return "on the fetched remote";
-  if (entry.reachable === false) return "exists here but is not on the fetched remote";
+  if (entry.reachable === false && entry.fetchFailed) {
+    return "exists here; the remote refused a fetch, so reachability is unknown";
+  }
+  if (entry.reachable === false) return "exists here but the remote does not serve it";
   return "exists here; reachability not checked (no remote ref)";
 }

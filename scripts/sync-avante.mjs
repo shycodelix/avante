@@ -261,7 +261,10 @@ function scanPins(consumers) {
   const entries = [];
   const add = (consumer, file, revision) => {
     if (!revision) return;
-    entries.push({ consumer: consumer.id, file, ...describePin(revision, { cwd: ROOT }) });
+    // `refresh` because the fetched ref is a cache: a pin written in this
+    // workspace is newer than the last fetch by definition, and calling that
+    // unreachable would teach everyone to ignore the scan.
+    entries.push({ consumer: consumer.id, file, ...describePin(revision, { cwd: ROOT, refresh: true }) });
   };
   for (const consumer of consumers) {
     if (!consumer.path) continue;
