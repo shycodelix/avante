@@ -1,0 +1,93 @@
+export declare const WASM_URL: string;
+
+export declare const STATE: Record<
+  | "px" | "py" | "pz"
+  | "vx" | "vy" | "vz"
+  | "ticks" | "fired" | "hits" | "headshots"
+  | "alive" | "distance"
+  | "speed" | "gear" | "rpm" | "boost"
+  | "driving" | "drift" | "handbrake" | "fixed",
+  number
+>;
+
+export interface Vec3 { x: number; y: number; z: number }
+
+export interface Tier {
+  scale: number;
+  shadows: boolean;
+  bloom: boolean;
+  fog: boolean;
+  drawDistance: number;
+  label: string;
+}
+
+export declare const TIERS: Record<"ultra" | "high" | "performance" | "potato", Tier>;
+
+export interface EngineState {
+  px: number; py: number; pz: number;
+  vx: number; vy: number; vz: number;
+  ticks: number; fired: number; hits: number; headshots: number;
+  alive: number; distance: number;
+  speed: number; gear: number; rpm: number; boost: number;
+  driving: number; drift: number; handbrake: number; fixed: number;
+}
+
+export interface Hit {
+  t: number;
+  id: number;
+  target: boolean;
+  point: Vec3;
+}
+
+export interface EngineInput {
+  forward?: number;
+  right?: number;
+  throttle?: number;
+  brake?: number;
+  steer?: number;
+  jump?: boolean;
+  fire?: boolean;
+  auto_shift?: boolean;
+  handbrake?: boolean;
+}
+
+export type Backend = "wasm" | "js" | "disposed";
+
+export interface Engine {
+  readonly backend: Backend;
+  readonly tier: string;
+  setTier(tier: string): Tier;
+  quality(): Tier;
+
+  spawnTarget(x: number, y: number, z: number, r: number): number;
+  spawnBox(min: Vec3, max: Vec3): number;
+  respawn(): number;
+  moveTarget(id: number, x: number, y: number, z: number): boolean;
+
+  /** Counts as a shot. */
+  fire(dir: Vec3, max?: number): Hit | null;
+  /** Uncounted: camera arms, line of sight. */
+  raycast(dir: Vec3, max?: number): Hit | null;
+  /** A fan of uncounted rays, read in one state pass. */
+  raycastBatch(directions: Vec3[], max?: number): (Hit | null)[];
+
+  setDriving(on: boolean): void;
+  shift(up: boolean): boolean;
+  advance(dt: number, input?: EngineInput): number;
+  state(): EngineState | null;
+  cartridge(): unknown;
+  dispose(): void;
+  frame(now: number): { dt: number; budgetMs: number; overBudget: boolean };
+  telemetry(): {
+    backend: Backend;
+    tier: string;
+    ticks: number;
+    heapKb: number;
+    wasmKb: number;
+    bindings: boolean;
+  };
+}
+
+export declare function createEngine(options?: { seed?: number; tier?: string }): Promise<Engine>;
+
+export declare function tierOptions(): { id: string; label: string }[];

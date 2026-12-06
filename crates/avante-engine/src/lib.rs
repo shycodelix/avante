@@ -5,6 +5,7 @@
 //! native tests can drive it without a browser and the wasm ABI can hand it
 //! floats across the boundary.
 
+pub mod broadphase;
 pub mod ecs;
 pub mod physics;
 pub mod vehicle;
@@ -18,6 +19,7 @@ pub mod abi;
 #[cfg(all(target_arch = "wasm32", feature = "bindings"))]
 pub mod bindings;
 
+pub use broadphase::Grid;
 pub use ecs::{Allocator, BoxBody, Entity, Rng, Target};
 pub use physics::{ray_aabb, ray_sphere, step_body, Aabb, Ray, Sphere};
 pub use vehicle::{Vehicle, GEARS};
@@ -100,6 +102,13 @@ pub struct World {
     pub hits: u32,
     pub headshots: u32,
     pub distance: f32,
+    /// The broadphase. Maintained on every spawn, move and respawn; consulted
+    /// only once a scene is big enough for it to pay.
+    pub grid: Grid,
+    /// Scratch ids for a broadphase query, reused so a frame allocates nothing.
+    pub candidates: Vec<u32>,
+    /// Scratch colliders for a body step, reused for the same reason.
+    pub walls: Vec<Aabb>,
 }
 
 impl World {
@@ -121,18 +130,29 @@ impl World {
             hits: 0,
             headshots: 0,
             distance: 0.0,
+            grid: Grid::new(broadphase::DEFAULT_CELL),
+            candidates: Vec::new(),
+            walls: Vec::new(),
         }
     }
 
     pub fn spawn_target(&mut self, x: f32, y: f32, z: f32, r: f32) -> Entity {
         let entity = self.entities.spawn();
+        let slot = self.targets.len();
         self.targets.push(Target { entity, x, y, z, r, alive: true });
+        self.grid.insert(
+            broadphase::pack(slot, false),
+            [x - r, y - r, z - r],
+            [x + r, y + r, z + r],
+        );
         entity
     }
 
     pub fn spawn_box(&mut self, min: [f32; 3], max: [f32; 3]) -> Entity {
         let entity = self.entities.spawn();
+        let slot = self.boxes.len();
         self.boxes.push(BoxBody { entity, min, max });
+        self.grid.insert(broadphase::pack(slot, true), min, max);
         entity
     }
 
@@ -150,12 +170,53 @@ impl World {
             return None;
         }
         let pick = alive[(self.rng.next_u64() as usize) % alive.len()];
-        let target = &mut self.targets[pick];
-        target.x = self.rng.range(-6.0, 6.0);
-        target.y = self.rng.range(1.1, 2.4);
-        target.z = self.rng.range(-14.0, -5.0);
-        target.alive = true;
+        {
+            let target = &mut self.targets[pick];
+            target.x = self.rng.range(-6.0, 6.0);
+            target.y = self.rng.range(1.1, 2.4);
+            target.z = self.rng.range(-14.0, -5.0);
+            target.alive = true;
+        }
+        // The target moved, so its cells moved with it.
+        self.reindex_target(pick);
         self.targets.get(pick)
+    }
+
+    /// Move a target by entity index. Returns false for an unknown id.
+    pub fn move_target(&mut self, index: u32, x: f32, y: f32, z: f32) -> bool {
+        let Some(slot) = self
+            .targets
+            .iter()
+            .position(|target| target.entity.index == index)
+        else {
+            return false;
+        };
+        {
+            let target = &mut self.targets[slot];
+            target.x = x;
+            target.y = y;
+            target.z = z;
+            target.alive = true;
+        }
+        self.reindex_target(slot);
+        true
+    }
+
+    fn reindex_target(&mut self, slot: usize) {
+        let Some(target) = self.targets.get(slot) else {
+            return;
+        };
+        let (x, y, z, r) = (target.x, target.y, target.z, target.r);
+        self.grid.insert(
+            broadphase::pack(slot, false),
+            [x - r, y - r, z - r],
+            [x + r, y + r, z + r],
+        );
+    }
+
+    /// A scene small enough that walking it is cheaper than a tree lookup.
+    pub fn uses_broadphase(&self) -> bool {
+        self.targets.len() + self.boxes.len() >= 24
     }
 
     pub fn alive_targets(&self) -> usize {
@@ -165,36 +226,77 @@ impl World {
     /// Nearest hit along a ray: boxes occlude targets, and a near miss is a miss.
     pub fn raycast(&self, ray: &Ray) -> Option<Hit> {
         let mut best: Option<Hit> = None;
-        for target in &self.targets {
-            if !target.alive {
-                continue;
-            }
-            let sphere = Sphere { x: target.x, y: target.y, z: target.z, r: target.r };
-            if let Some(t) = ray_sphere(ray, &sphere) {
-                if best.map(|hit| t < hit.t).unwrap_or(true) {
-                    best = Some(Hit {
-                        entity: target.entity,
-                        t,
-                        point: [ray.origin[0] + ray.dir[0] * t, ray.origin[1] + ray.dir[1] * t, ray.origin[2] + ray.dir[2] * t],
-                        target: true,
-                    });
+        if self.uses_broadphase() {
+            let mut ids: Vec<u32> = Vec::with_capacity(32);
+            self.grid.query_ray(ray, &mut ids);
+            // A shape spanning cells is reported once per cell; sort + dedup
+            // makes the narrow phase visit each shape exactly once.
+            ids.sort_unstable_by_key(|id| broadphase::unpack(*id));
+            ids.dedup();
+            for id in ids {
+                let (slot, is_box) = broadphase::unpack(id);
+                if is_box {
+                    self.test_box(ray, slot, &mut best);
+                } else {
+                    self.test_target(ray, slot, &mut best);
                 }
             }
-        }
-        for body in &self.boxes {
-            let aabb = Aabb::new(body.min, body.max);
-            if let Some(t) = ray_aabb(ray, &aabb) {
-                if best.map(|hit| t < hit.t).unwrap_or(true) {
-                    best = Some(Hit {
-                        entity: body.entity,
-                        t,
-                        point: [ray.origin[0] + ray.dir[0] * t, ray.origin[1] + ray.dir[1] * t, ray.origin[2] + ray.dir[2] * t],
-                        target: false,
-                    });
-                }
+        } else {
+            for slot in 0..self.targets.len() {
+                self.test_target(ray, slot, &mut best);
+            }
+            for slot in 0..self.boxes.len() {
+                self.test_box(ray, slot, &mut best);
             }
         }
         best
+    }
+
+    fn test_target(&self, ray: &Ray, slot: usize, best: &mut Option<Hit>) {
+        let Some(target) = self.targets.get(slot) else {
+            return;
+        };
+        if !target.alive {
+            return;
+        }
+        let sphere = Sphere { x: target.x, y: target.y, z: target.z, r: target.r };
+        let Some(t) = ray_sphere(ray, &sphere) else {
+            return;
+        };
+        if best.map(|hit| t < hit.t).unwrap_or(true) {
+            *best = Some(Hit {
+                entity: target.entity,
+                t,
+                point: [
+                    ray.origin[0] + ray.dir[0] * t,
+                    ray.origin[1] + ray.dir[1] * t,
+                    ray.origin[2] + ray.dir[2] * t,
+                ],
+                target: true,
+            });
+        }
+    }
+
+    fn test_box(&self, ray: &Ray, slot: usize, best: &mut Option<Hit>) {
+        let Some(body) = self.boxes.get(slot) else {
+            return;
+        };
+        let aabb = Aabb::new(body.min, body.max);
+        let Some(t) = ray_aabb(ray, &aabb) else {
+            return;
+        };
+        if best.map(|hit| t < hit.t).unwrap_or(true) {
+            *best = Some(Hit {
+                entity: body.entity,
+                t,
+                point: [
+                    ray.origin[0] + ray.dir[0] * t,
+                    ray.origin[1] + ray.dir[1] * t,
+                    ray.origin[2] + ray.dir[2] * t,
+                ],
+                target: false,
+            });
+        }
     }
 
     /// Fire along a direction. Counts the shot, and the hit if there is one.
@@ -227,10 +329,10 @@ impl World {
             self.velocity[1] = 9.0;
         }
         let ground = 0.0;
-        let walls: Vec<Aabb> = self.boxes.iter().map(|body| Aabb::new(body.min, body.max)).collect();
+        self.collect_walls();
         let mut position = self.player;
         let mut velocity = self.velocity;
-        step_body(&mut position, &mut velocity, self.fixed, &walls, self.radius, ground);
+        step_body(&mut position, &mut velocity, self.fixed, &self.walls, self.radius, ground);
         self.distance += ((position[0] - self.player[0]).powi(2) + (position[2] - self.player[2]).powi(2)).sqrt();
         self.player = position;
         self.velocity = velocity;
@@ -243,11 +345,47 @@ impl World {
         self.distance += speed * self.fixed;
         // The car walks its own body through the same walls, so a wild line
         // costs speed instead of leaving the district.
-        let walls: Vec<Aabb> = self.boxes.iter().map(|body| Aabb::new(body.min, body.max)).collect();
-        for wall in &walls {
+        self.collect_walls();
+        for wall in &self.walls {
             if let Some(out) = wall.push_out(self.player, self.radius) {
                 self.player = out;
                 self.car.speed *= 0.86;
+            }
+        }
+    }
+
+    /// Fill the reusable wall scratch with the colliders this body could reach.
+    /// Small scenes keep the linear walk; a district asks the grid for the cells
+    /// the step can touch, so the per-step allocation and the full walk are both
+    /// gone.
+    fn collect_walls(&mut self) {
+        self.walls.clear();
+        if !self.uses_broadphase() {
+            for body in &self.boxes {
+                self.walls.push(Aabb::new(body.min, body.max));
+            }
+            return;
+        }
+
+        let reach = self.radius
+            + (self.velocity[0].abs() + self.velocity[1].abs() + self.velocity[2].abs()) * self.fixed
+            + 1.0;
+        let center = self.player;
+        let min = [center[0] - reach, center[1] - reach, center[2] - reach];
+        let max = [center[0] + reach, center[1] + reach, center[2] + reach];
+
+        self.candidates.clear();
+        self.grid.query_aabb(min, max, &mut self.candidates);
+        self.candidates.sort_unstable_by_key(|id| broadphase::unpack(*id));
+        self.candidates.dedup();
+
+        for id in &self.candidates {
+            let (slot, is_box) = broadphase::unpack(*id);
+            if !is_box {
+                continue;
+            }
+            if let Some(body) = self.boxes.get(slot) {
+                self.walls.push(Aabb::new(body.min, body.max));
             }
         }
     }

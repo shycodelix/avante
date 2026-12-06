@@ -23,6 +23,7 @@ const SOURCES = [
   "crates/avante-engine/src/lib.rs",
   "crates/avante-engine/src/ecs.rs",
   "crates/avante-engine/src/physics.rs",
+  "crates/avante-engine/src/broadphase.rs",
   "crates/avante-engine/src/vehicle.rs",
   "crates/avante-engine/src/abi.rs",
 ];

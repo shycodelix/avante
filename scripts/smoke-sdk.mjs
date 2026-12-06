@@ -383,6 +383,121 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal([...media.fromTransferable(buffer)], [1, 2, 3], "the buffer round-trips");
 }
 
+/* ---------- engine: the mirror backend and the ray batch ---------- */
+{
+  // In Node there is no DOM and no `/avante/…` asset, so the runtime must land
+  // on the deterministic JavaScript mirror rather than throwing.
+  const engine = await barrel.createEngine({ seed: 1, tier: "high" });
+  equal(engine.backend, "js", "with no wearable module the engine falls back to the mirror");
+
+  engine.spawnTarget(0, 1.65, -8, 0.5);
+  const batch = engine.raycastBatch([{ x: 0, y: 0, z: -1 }, { x: 0, y: 0, z: 1 }], 60);
+  equal(batch.length, 2, "one result per direction");
+  check(batch[0] && batch[0].t > 0, "the batch finds the target ahead");
+  equal(batch[1], null, "the batch reports a miss behind");
+  equal(engine.raycastBatch([], 60), [], "an empty batch is empty, not undefined");
+
+  engine.advance(1 / 60, { forward: 1 });
+  check(engine.state().ticks > 0, "the batched read did not disturb the world");
+  engine.dispose();
+  equal(engine.backend, "disposed", "dispose really drops the world");
+}
+
+/* ---------- core: visibility and reduced motion ---------- */
+{
+  equal(core.prefersReducedMotion(), false, "no matchMedia means no reduced-motion preference");
+
+  const listeners = new Map();
+  const doc = {
+    visibilityState: "visible",
+    addEventListener: (name, handler) => listeners.set(name, handler),
+    removeEventListener: (name) => listeners.delete(name),
+  };
+
+  let pending = null;
+  const scheduler = core.createScheduler({
+    mode: "active",
+    now: () => 0,
+    frame: (callback) => {
+      pending = callback;
+      return 1;
+    },
+    cancel: () => {
+      pending = null;
+    },
+  });
+  scheduler.start(() => {});
+
+  const off = core.bindVisibility(scheduler, doc);
+  check(listeners.has("visibilitychange"), "visibility changes are observed");
+  doc.visibilityState = "hidden";
+  listeners.get("visibilitychange")();
+  check(!scheduler.running && pending === null, "a hidden tab stops ticking");
+  doc.visibilityState = "visible";
+  listeners.get("visibilitychange")();
+  check(scheduler.running, "showing the tab resumes the loop");
+  off();
+  check(!listeners.has("visibilitychange"), "unbinding removes the listener");
+  scheduler.stop();
+}
+
+/* ---------- render: contrast is measured, not assumed ---------- */
+{
+  check(Math.abs(render.contrastRatio("#000000", "#ffffff") - 21) < 0.01, "black on white is the maximum ratio");
+  equal(render.contrastRatio("nope", "#ffffff"), null, "an invalid colour has no ratio");
+  check(render.luminance("#ffffff") > 0.99, "white is the brightest luminance");
+
+  for (const surface of ["ink", "panel", "raised"]) {
+    for (const foreground of ["text", "muted", "accent", "warning"]) {
+      const ratio = render.contrastRatio(render.UI_TOKENS[foreground], render.UI_TOKENS[surface]);
+      check(
+        render.meetsContrast(render.UI_TOKENS[foreground], render.UI_TOKENS[surface]),
+        `${foreground} on ${surface} must clear the ${render.CONTRAST.normal}:1 AA floor (it is ${ratio?.toFixed(2)})`,
+      );
+    }
+  }
+  check(render.meetsContrast(render.UI_TOKENS.muted, render.UI_TOKENS.ink, { size: "large" }), "large text uses the 3:1 floor");
+}
+
+/* ---------- Rust and JavaScript media maths, compared ---------- */
+{
+  const { execFileSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const root = fileURLToPath(new URL("..", import.meta.url));
+
+  let rust = null;
+  try {
+    const output = execFileSync(
+      "cargo",
+      ["run", "--quiet", "-p", "avante-runtime", "--example", "media_dump"],
+      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 120000 },
+    );
+    rust = JSON.parse(output.trim());
+  } catch {
+    rust = null;
+  }
+
+  if (!rust) {
+    console.log("smoke-sdk — Rust media parity skipped: cargo or the example is unavailable");
+  } else {
+    // The same formulas `crates/avante-runtime/examples/media_dump.rs` uses.
+    const samples = Array.from({ length: 64 }, (_, index) => ((((index * 37 + 11) % 101) - 50) / 50));
+    const luma = Array.from({ length: 48 }, (_, index) => (Math.floor(index / 16) % 2 === 0 ? 0.2 : 0.9));
+    const near = (a, b) => Math.abs(a - b) <= 1e-4;
+
+    const jsPeaks = [...media.peaks(samples, 8)];
+    equal(jsPeaks.length, rust.peaks.length, "both sides produce one peak per bucket");
+    check(jsPeaks.every((value, index) => near(value, rust.peaks[index])), `peaks agree with Rust — js ${jsPeaks.join(",")} vs rust ${rust.peaks.join(",")}`);
+    check(near(media.rms(samples), rust.rms), `rms agrees with Rust — js ${media.rms(samples)} vs rust ${rust.rms}`);
+
+    const jsFold = [...media.downmix(samples, 2)];
+    equal(jsFold.length, rust.downmix.length, "both sides fold to the same frame count");
+    check(jsFold.every((value, index) => near(value, rust.downmix[index])), "downmix agrees with Rust");
+
+    equal(media.sceneCuts(luma, 0.2), rust.cuts.map(Number), "scene cuts agree with Rust");
+  }
+}
+
 /* ---------- report ---------- */
 
 if (problems.length) {

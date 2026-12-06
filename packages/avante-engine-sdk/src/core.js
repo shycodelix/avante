@@ -128,6 +128,42 @@ export function validateManifest(input) {
   };
 }
 
+/**
+ * Whether this device asked for less movement. Guarded so the SDK still loads
+ * on a build machine and in Node.
+ */
+export function prefersReducedMotion() {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Stop ticking while the tab is hidden and pick the work back up when it is
+ * shown. A hidden page that keeps a frame loop alive is the most common way a
+ * canvas app drains a battery; `markDirty()` on return means the first visible
+ * frame is correct rather than stale.
+ */
+export function bindVisibility(scheduler, target) {
+  const doc = target || (typeof document !== "undefined" ? document : null);
+  if (!doc || typeof doc.addEventListener !== "function") {
+    return () => {};
+  }
+
+  const onHidden = () => scheduler.stop();
+  const onVisible = () => {
+    scheduler.start();
+    scheduler.markDirty();
+  };
+  const handler = () => (doc.visibilityState === "hidden" ? onHidden() : onVisible());
+
+  doc.addEventListener("visibilitychange", handler);
+  return () => doc.removeEventListener("visibilitychange", handler);
+}
+
 const defaultClock = () =>
   typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now();
 
@@ -154,11 +190,15 @@ export function createScheduler({
   now = defaultClock,
   frame = defaultFrame,
   cancel = defaultCancel,
+  respectMotion = true,
 } = {}) {
   if (mode !== "active" && mode !== "idle") throw new Error(`unknown scheduler mode "${mode}"`);
 
   const step = 1 / Math.max(1, hz);
-  let current = mode;
+  // Reduced motion means "do not animate": an active loop becomes on-demand,
+  // and the caller's first `markDirty()` still paints the real frame.
+  const settled = respectMotion && mode === "active" && prefersReducedMotion() ? "idle" : mode;
+  let current = settled;
   let running = false;
   let handle = null;
   let previous = 0;

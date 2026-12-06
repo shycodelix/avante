@@ -82,8 +82,28 @@ cargo check -p avante-runtime --target wasm32-unknown-unknown  # browser, no tok
 
 `lib/avante/*.js` re-export each module under the site's existing import path, so
 a consumer never has to rewrite an import while the source of truth stays here.
-`npm run smoke:sdk` runs every module headlessly and checks the media maths
-against the same numbers the Rust tests assert.
+`npm run smoke:sdk` runs every module headlessly, checks the media maths against
+`cargo run --example media_dump`, and asserts the HUD palette against the WCAG AA
+contrast floor.
+
+### Which module do I need?
+
+| I want to… | Import | Smallest call |
+| --- | --- | --- |
+| boot a world and step it | `engine` | `await createEngine({ tier: "high" })` then `advance(dt, input)` |
+| decide what a device can draw, and watch the budget | `facade` | `await createAvante()` then `pace(frameMs)` |
+| keep app state and only redraw when it changes | `core` | `createStore()` + `createScheduler({ mode: "idle" })` |
+| load a file, run work off-thread, stay connected | `async-io` | `createTaskScheduler({ concurrency: 2 })` / `readInChunks(blob, { onChunk })` |
+| draw at the right resolution and skip what is off-screen | `render` | `pixelSize({ width, height })` / `isVisible({ planes, position })` |
+| hit-test, cull pairs, or convert mouse settings | `physics-input` | `createSpatialHash()` / `sweepRay()` / `convertSensitivity()` |
+| index a clip without touching the main thread | `media-compute` | `peaks(samples, 256)` / `sceneCuts(luma)` |
+
+A reader page needs `core` only. A 3D game needs `engine` + `render` and gets
+`facade` for free by using `createAvante`. A clipper needs `async-io` +
+`media-compute`. Nothing imports a module it does not use: every file is ESM and
+`"sideEffects": false`, and `types/` ships hand-written declarations for all eight
+entry points (`"types"` condition on each export), so a TypeScript consumer gets
+autocomplete without adding a build step here.
 
 ## Releasing to the consumers
 

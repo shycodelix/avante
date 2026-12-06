@@ -52,3 +52,37 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "build: rebuild the avante engine"
           git push
+
+  # Drift between the engine and its consumers is a release problem, not a
+  # commit problem, so this runs on demand instead of on every push: until all
+  # three consumers have taken a release, a hard gate would be permanently red
+  # for reasons this repository cannot fix. It checks out the public consumer
+  # repositories read-only and fails on any digest mismatch.
+  consumer-drift:
+    name: Consumer drift (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: avante
+      - uses: actions/checkout@v4
+        with:
+          repository: shycodelix/shycodelix-site
+          path: consumers/shycodelix-site
+      - uses: actions/checkout@v4
+        with:
+          repository: shycodelix/clipfarm
+          path: consumers/clipfarm
+      - uses: actions/checkout@v4
+        with:
+          repository: shycodelix/avanteesports
+          path: consumers/avanteesports
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every consumer runs the same engine
+        working-directory: avante
+        env:
+          AVANTE_CONSUMERS: shycodelix-site=${{ github.workspace }}/consumers/shycodelix-site,clipfarm=${{ github.workspace }}/consumers/clipfarm,avanteesports=${{ github.workspace }}/consumers/avanteesports
+        run: npm run sync:check

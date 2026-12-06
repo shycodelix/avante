@@ -12,6 +12,7 @@
    --------------------------------------------------------------------------- */
 
 import { TIERS, createEngine } from "./engine.js";
+import { adaptResolution } from "./render.js";
 
 // A surface that imports the facade should not have to reach into the core for
 // a tier list or a state layout. Re-exported here so there is one place to
@@ -42,44 +43,68 @@ export function detectTier() {
 /**
  * The frame governor. It watches real frame times and only ever moves down a
  * tier — a scene that stutters once at 60 and once at 30 looks worse than one
- * that settles at 45 and stays. `measure` returns the new tier id when it
- * changed, or null, so a renderer can update its HUD without polling.
+ * that settles at 45 and stays.
+ *
+ * It also owns the resolution scale, because a tier change and a draw-scale
+ * change are the same decision made twice: `adaptResolution` trims the scale a
+ * step at a time toward the frame budget, and a tier demotion is the coarse
+ * fallback when trimming is not enough. `measure` returns `{ tier, label, scale }`
+ * when either moved, or null, so a renderer updates its HUD without polling.
  */
-export function createGovernor(engine, { target = 16.6, patience = 45 } = {}) {
+export function createGovernor(engine, { target = 16.6, patience = 45, scale: initialScale = 1 } = {}) {
   let over = 0;
   let samples = 0;
   let extra = 0;
+  let scale = initialScale;
 
   return {
     get overBudget() {
       return over > patience;
+    },
+    /** The device-pixel ratio the renderer should use this frame. */
+    get scale() {
+      return scale;
     },
     measure(frameMs) {
       if (!Number.isFinite(frameMs) || frameMs <= 0) return null;
       samples += 1;
       // The first second is shader warm-up and layout: never judge it.
       if (samples < 40) return null;
+
+      const previous = scale;
+      scale = adaptResolution(scale, { frameMs, targetMs: target });
+
       if (frameMs > target * 1.35) {
         over += 1;
       } else {
         over = Math.max(0, over - 2);
       }
-      if (over < patience) return null;
-      over = 0;
-      samples = 0;
-      // Two demotions are allowed, then the governor stops: a scene on `potato`
-      // at 12 ms is still worth running, and further tiers do not exist.
-      extra += 1;
-      const current = ORDER.indexOf(engine.tier);
-      const next = ORDER[Math.min(ORDER.length - 1, current + extra)];
-      if (!next || next === engine.tier) return null;
-      engine.setTier(next);
-      return { tier: next, label: TIERS[next].label };
+
+      let demoted = null;
+      if (over >= patience) {
+        over = 0;
+        samples = 0;
+        // Two demotions are allowed, then the governor stops: a scene on
+        // `potato` at 12 ms is still worth running, and further tiers do not
+        // exist.
+        extra += 1;
+        const current = ORDER.indexOf(engine.tier);
+        const next = ORDER[Math.min(ORDER.length - 1, current + extra)];
+        if (next && next !== engine.tier) {
+          engine.setTier(next);
+          demoted = next;
+        }
+      }
+
+      if (demoted === null && scale === previous) return null;
+      const tier = demoted || engine.tier;
+      return { tier, label: TIERS[tier].label, scale };
     },
     reset() {
       over = 0;
       samples = 0;
       extra = 0;
+      scale = initialScale;
     },
   };
 }
@@ -101,6 +126,10 @@ export async function createAvante({ tier, seed, govern = true } = {}) {
     /** Hand a frame's duration in milliseconds to the governor. */
     pace(frameMs) {
       return governor ? governor.measure(frameMs) : null;
+    },
+    /** The resolution scale the governor has settled on, 0.35..1. */
+    resolution() {
+      return governor ? governor.scale : 1;
     },
     dispose() {
       governor?.reset();

@@ -45,16 +45,8 @@ impl Avante {
     }
 
     pub fn move_target(&mut self, id: u32, x: f32, y: f32, z: f32) -> bool {
-        match self.world.targets.iter_mut().find(|target| target.entity.index == id) {
-            Some(target) => {
-                target.x = x;
-                target.y = y;
-                target.z = z;
-                target.alive = true;
-                true
-            }
-            None => false,
-        }
+        // Through the world so the broadphase moves with the target.
+        self.world.move_target(id, x, y, z)
     }
 
     pub fn respawn(&mut self) -> i32 {

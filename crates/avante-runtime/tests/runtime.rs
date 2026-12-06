@@ -66,7 +66,29 @@ async fn a_watch_hands_a_slow_reader_the_latest_value() {
     let seen = avante_runtime::timeout(Duration::from_secs(2), watch.changed())
         .await
         .expect("a published value must resolve changed()");
-    assert!(seen >= 7, "changed() reports a published value, got {seen}");
+    assert_eq!(seen, 11, "a reader that fell behind is handed the newest value");
+}
+
+#[test]
+fn a_bounded_channel_refuses_a_send_it_cannot_hold() {
+    let channel = Channel::<u8>::bounded(2);
+    assert_eq!(channel.capacity(), 2);
+    assert!(channel.send(1).is_ok());
+    assert!(channel.send(2).is_ok());
+    assert!(channel.is_full(), "two of two is full");
+    assert_eq!(channel.send(3), Err(3), "a full channel hands the value back");
+    assert_eq!(channel.len(), 2);
+
+    assert_eq!(channel.try_recv(), Some(1));
+    assert!(!channel.is_full(), "a drained slot makes room again");
+    assert!(channel.send(3).is_ok());
+
+    let unbounded = Channel::<u32>::new(0);
+    for value in 0..1_000 {
+        unbounded.send(value).expect("an unbounded channel never refuses");
+    }
+    assert_eq!(unbounded.len(), 1_000);
+    assert!(!unbounded.is_full());
 }
 
 #[tokio::test]
@@ -120,6 +142,20 @@ fn a_job_queue_cancels_before_a_job_starts() {
     assert_eq!(queue.started(), 2);
     assert!(first < third);
     assert!(queue.is_empty());
+}
+
+#[test]
+fn a_job_queue_runs_higher_priority_first() {
+    let mut queue = JobQueue::new();
+    queue.submit("decode", 0usize);
+    queue.submit_with("index", 1usize, 5);
+    queue.submit_with("scrub", 2usize, 5);
+    queue.submit("waveform", 3usize);
+
+    let mut ran = Vec::new();
+    queue.run_with(|job| ran.push(job.payload));
+
+    assert_eq!(ran, vec![1, 2, 0, 3], "priority first, then submission order");
 }
 
 #[test]

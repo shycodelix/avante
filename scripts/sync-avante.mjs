@@ -54,6 +54,7 @@ const valueOf = (flag) => {
 const WRITE = has("--write");
 const CHECK = has("--check");
 const STRICT = has("--strict");
+const COMMIT = has("--pr");
 const ROOT_DIR = valueOf("--root");
 
 const problems = [];
@@ -244,7 +245,39 @@ for (const consumer of consumers) {
     cpSync(join(ROOT, artifact), join(consumer.path, consumer.wasm, artifact.split("/").pop()), { force: true });
   }
   writeFileSync(join(consumer.path, "avante.manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  rows.push({ id: consumer.id, state: "synced", commit: manifest.upstream.commit?.slice(0, 12) ?? "-" });
+
+  // `--pr` leaves each consumer with its own reviewable commit. It does not
+  // push: credentials and branch protection belong to whoever runs this.
+  let state = "synced";
+  if (COMMIT) {
+    const short = manifest.upstream.commit?.slice(0, 7) ?? "uncommitted";
+    const message =
+      `chore(engine): sync avante engine v${manifest.version} @ ${short}\n\n` +
+      `Propagated the engine SDK and both WebAssembly artifacts from\n` +
+      `shycodelix/avante at ${manifest.upstream.commit ?? "an uncommitted tree"}.\n` +
+      `avante.manifest.json records the version, the commit and the digests the\n` +
+      `build was verified against.`;
+    try {
+      // Stage only the engine paths: sweeping a consumer's unrelated working
+      // tree into a release commit is not this script's job.
+      execFileSync("git", ["add", "--", consumer.sdk, consumer.wasm, "avante.manifest.json"], {
+        cwd: consumer.path,
+        stdio: "ignore",
+      });
+      execFileSync("git", ["diff", "--cached", "--quiet"], { cwd: consumer.path, stdio: "ignore" });
+      // `git diff --quiet` exits 1 when there is something staged.
+      state = "in sync";
+    } catch {
+      try {
+        execFileSync("git", ["commit", "-q", "-m", message], { cwd: consumer.path, stdio: "ignore" });
+        state = "committed";
+      } catch (error) {
+        note(`${consumer.id}: staged the engine but could not commit (${String(error.message).trim()})`);
+      }
+    }
+  }
+
+  rows.push({ id: consumer.id, state, commit: manifest.upstream.commit?.slice(0, 12) ?? "-" });
 }
 
 const width = Math.max(...rows.map((row) => row.id.length), 4);
@@ -264,5 +297,5 @@ if (problems.length) {
 }
 
 console.log(
-  `avante v${manifest.version}: ${rows.filter((row) => row.state === "in sync" || row.state === "synced").length}/${rows.length} consumers verified`,
+  `avante v${manifest.version}: ${rows.filter((row) => row.state !== "missing" && row.state !== "drift").length}/${rows.length} consumers verified`,
 );

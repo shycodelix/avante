@@ -2,27 +2,28 @@
 //!
 //! The types below are the whole surface a subsystem needs. Each one is a thin
 //! wrapper over either `tokio` (native) or the browser's own task queue
-//! (`wasm32`), and the wrapper is chosen at compile time — there is no runtime
+//! (`wasm32`), and the backend is chosen at compile time — there is no runtime
 //! branch and therefore no way for the wrong scheduler to be picked up.
+
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Arc;
 
 /// The cadence an interval-driven subsystem should ask for. Eight milliseconds
 /// is a 120 Hz opportunity without claiming a frame it may not get.
 pub const TICK_MS: u64 = 8;
 
 /* ------------------------------------------------------------------------- */
-/* channels                                                                  */
+/* backends (private)                                                        */
 /* ------------------------------------------------------------------------- */
 
 #[cfg(not(target_arch = "wasm32"))]
-mod chan {
+mod imp {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Arc;
     use tokio::sync::{mpsc, Mutex, Notify};
 
-    /// An unbounded multi-producer / single-consumer queue that works on both
-    /// targets. Native callers get tokio's channel; the `close` flag and the
-    /// `Notify` exist so a closed channel wakes its reader instead of hanging,
-    /// which is what an unmounting UI needs.
+    /// Unbounded tokio queue. Capacity is the public wrapper's business; this
+    /// type only has to move values and wake a reader when it is closed.
     pub struct Channel<T> {
         tx: mpsc::UnboundedSender<T>,
         rx: Arc<Mutex<mpsc::UnboundedReceiver<T>>>,
@@ -42,9 +43,7 @@ mod chan {
     }
 
     impl<T> Channel<T> {
-        /// `capacity` is accepted for a symmetric API; the queue itself grows on
-        /// demand, and back-pressure belongs to the subsystem that owns it.
-        pub fn new(_capacity: usize) -> Self {
+        pub fn new_unbounded() -> Self {
             let (tx, rx) = mpsc::unbounded_channel();
             Channel {
                 tx,
@@ -97,7 +96,7 @@ mod chan {
 }
 
 #[cfg(target_arch = "wasm32")]
-mod chan {
+mod imp {
     use std::cell::{Cell, RefCell};
     use std::collections::VecDeque;
     use std::future::Future;
@@ -111,7 +110,7 @@ mod chan {
         closed: Cell<bool>,
     }
 
-    /// The browser mirror of the native channel: one queue, one waker. A wasm
+    /// The browser mirror of the native queue: one deque, one waker. A wasm
     /// module has a single thread, so `Rc` and `RefCell` are the whole story.
     pub struct Channel<T> {
         inner: Rc<Inner<T>>,
@@ -124,7 +123,7 @@ mod chan {
     }
 
     impl<T> Channel<T> {
-        pub fn new(_capacity: usize) -> Self {
+        pub fn new_unbounded() -> Self {
             Channel {
                 inner: Rc::new(Inner {
                     queue: RefCell::new(VecDeque::new()),
@@ -186,7 +185,100 @@ mod chan {
     }
 }
 
-pub use chan::Channel;
+/* ------------------------------------------------------------------------- */
+/* channels (public)                                                         */
+/* ------------------------------------------------------------------------- */
+
+/// A queue that behaves the same on both targets, with an optional capacity.
+///
+/// `Channel::new(0)` is unbounded. `Channel::bounded(n)` refuses a send that
+/// would exceed `n` with `Err(value)` instead of growing — which is what a
+/// telemetry producer under burst wants: the caller can coalesce or drop, and
+/// memory stays flat. There is no blocking send on purpose; a browser has no
+/// second thread to block, so a bounded channel has to be honest about it.
+pub struct Channel<T> {
+    inner: imp::Channel<T>,
+    capacity: usize,
+    len: Arc<AtomicUsize>,
+}
+
+impl<T> Channel<T> {
+    /// `capacity` of 0 means unbounded.
+    pub fn new(capacity: usize) -> Self {
+        Channel {
+            inner: imp::Channel::new_unbounded(),
+            capacity,
+            len: Arc::new(AtomicUsize::new(0)),
+        }
+    }
+
+    /// A channel that holds at most `capacity` queued values.
+    pub fn bounded(capacity: usize) -> Self {
+        Channel::new(capacity.max(1))
+    }
+
+    pub fn send(&self, value: T) -> Result<(), T> {
+        if self.capacity > 0 && self.len.load(Ordering::Relaxed) >= self.capacity {
+            return Err(value);
+        }
+        match self.inner.send(value) {
+            Ok(()) => {
+                self.len.fetch_add(1, Ordering::Relaxed);
+                Ok(())
+            }
+            Err(value) => Err(value),
+        }
+    }
+
+    pub fn close(&self) {
+        self.inner.close();
+    }
+
+    pub fn is_closed(&self) -> bool {
+        self.inner.is_closed()
+    }
+
+    pub fn try_recv(&self) -> Option<T> {
+        let value = self.inner.try_recv()?;
+        self.len.fetch_sub(1, Ordering::Relaxed);
+        Some(value)
+    }
+
+    pub async fn recv(&self) -> Option<T> {
+        let value = self.inner.recv().await?;
+        self.len.fetch_sub(1, Ordering::Relaxed);
+        Some(value)
+    }
+
+    /// How many values are queued right now.
+    pub fn len(&self) -> usize {
+        self.len.load(Ordering::Relaxed)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// True when a bounded channel has no room for another value.
+    pub fn is_full(&self) -> bool {
+        self.capacity > 0 && self.len() >= self.capacity
+    }
+
+    /// The declared capacity, or 0 for unbounded.
+    pub fn capacity(&self) -> usize {
+        self.capacity
+    }
+}
+
+impl<T> Clone for Channel<T> {
+    fn clone(&self) -> Self {
+        Channel {
+            inner: self.inner.clone(),
+            capacity: self.capacity,
+            len: Arc::clone(&self.len),
+        }
+    }
+}
 
 /* ------------------------------------------------------------------------- */
 /* hub: one publisher, many subscribers                                      */
@@ -210,8 +302,10 @@ impl<T: Clone> Hub<T> {
         Hub { subscribers: std::sync::Arc::new(std::sync::Mutex::new(Vec::new())) }
     }
 
+    /// Subscribers are unbounded: a slow reader must not be silently dropped
+    /// mid-frame. A consumer that can fall behind should bound its own queue.
     pub fn subscribe(&self) -> Channel<T> {
-        let channel = Channel::new(32);
+        let channel = Channel::new(0);
         self.subscribers
             .lock()
             .expect("hub lock")
@@ -226,12 +320,16 @@ impl<T: Clone> Hub<T> {
         self.subscribers
             .lock()
             .expect("hub lock")
-            .retain(|channel| match channel.send(event.clone()) {
-                Ok(()) => {
+            .retain(|channel| {
+                if channel.is_closed() {
+                    return false;
+                }
+                if channel.send(event.clone()).is_ok() {
                     delivered += 1;
                     true
+                } else {
+                    false
                 }
-                Err(_) => false,
             });
         delivered
     }
@@ -247,6 +345,10 @@ impl<T: Clone> Hub<T> {
 
 /// A last-value cell. A HUD reads `get` every frame for free; a slower consumer
 /// awaits `changed` and is woken only when something actually moved.
+///
+/// The signal holds at most one queued value and replaces it when a newer one
+/// arrives, so a reader that was busy is handed the *latest* value rather than
+/// replaying history.
 pub struct Watch<T> {
     value: std::sync::Arc<std::sync::Mutex<T>>,
     signal: Channel<T>,
@@ -256,13 +358,18 @@ impl<T: Clone> Watch<T> {
     pub fn new(initial: T) -> Self {
         Watch {
             value: std::sync::Arc::new(std::sync::Mutex::new(initial)),
-            signal: Channel::new(4),
+            signal: Channel::bounded(1),
         }
     }
 
     pub fn set(&self, next: T) {
         *self.value.lock().expect("watch lock") = next.clone();
-        let _ = self.signal.send(next);
+        if self.signal.send(next.clone()).is_err() {
+            // The reader has not looked yet: replace the stale value with this
+            // one instead of queueing a second.
+            let _ = self.signal.try_recv();
+            let _ = self.signal.send(next);
+        }
     }
 
     pub fn get(&self) -> T {
@@ -367,7 +474,7 @@ mod platform {
 
     pub use tokio::time::{interval, timeout, Interval};
 
-    /// Drive a future to completion. Used by the CLI, the benchmarks and any
+    /// Drive a future to completion. Used by the CLI, the examples and any
     /// native host that is not already inside a runtime.
     pub fn block_on<F: Future>(future: F) -> F::Output {
         match tokio::runtime::Handle::try_current() {

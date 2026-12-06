@@ -210,6 +210,11 @@ class Mirror {
     return this.raycast(this.player, dir, max);
   }
 
+  /** Many uncounted rays. The mirror already holds the origin, so this is a loop. */
+  raycastMany(directions, max = 60) {
+    return (directions || []).map((dir) => this.raycast(this.player, dir, max));
+  }
+
   fire(dir, max = 60, head = 0.22) {
     this.fired += 1;
     const hit = this.raycast(this.player, dir, max);
@@ -390,6 +395,19 @@ class WasmBackend {
     return this.hit(state, dir, this.exports.av_query(state.px, state.py, state.pz, dir.x, dir.y, dir.z, max));
   }
 
+  /**
+   * A fan of uncounted rays: one `av_state` read for the whole batch instead of
+   * one Float32Array view (and one 20-field object) per ray.
+   */
+  raycastMany(directions, max = 60) {
+    if (!Array.isArray(directions) || directions.length === 0) return [];
+    const state = this.state();
+    return directions.map((dir) => {
+      const t = this.exports.av_query(state.px, state.py, state.pz, dir.x, dir.y, dir.z, max);
+      return this.hit(state, dir, t);
+    });
+  }
+
   setDriving(on) {
     this.exports.av_set_driving(on ? 1 : 0);
   }
@@ -499,6 +517,23 @@ class BindingsBackend {
     return this.hit(this.instance.query(dir.x, dir.y, dir.z, max), dir);
   }
 
+  raycastMany(directions, max = 60) {
+    if (!Array.isArray(directions) || directions.length === 0) return [];
+    // A typed return copies twenty floats per call; the fan copies them once.
+    const view = this.instance.state();
+    const origin = { x: view[STATE.px], y: view[STATE.py], z: view[STATE.pz] };
+    return directions.map((dir) => {
+      const t = this.instance.query(dir.x, dir.y, dir.z, max);
+      if (t < 0) return null;
+      return {
+        t,
+        id: this.instance.last_hit(),
+        target: this.instance.last_hit_target(),
+        point: { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t },
+      };
+    });
+  }
+
   cartridge() {
     try {
       return JSON.parse(this.instance.cartridge());
@@ -575,6 +610,16 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
     moveTarget: (id, x, y, z) => backend.moveTarget(id, x, y, z),
     fire: (dir, max) => backend.fire(dir, max),
     raycast: (dir, max) => backend.query({ ...dir }, max || 60),
+    /**
+     * A fan of uncounted rays from the player, read in one state pass. A
+     * line-of-sight check over several targets or a camera arm sweep costs one
+     * buffer read rather than one per ray.
+     */
+    raycastBatch: (directions, max = 60) => {
+      if (!backend) return [];
+      if (typeof backend.raycastMany === "function") return backend.raycastMany(directions, max);
+      return (directions || []).map((dir) => backend.query({ ...dir }, max));
+    },
     setDriving: (on) => backend.setDriving(on),
     shift: (up) => backend.shift(up),
     advance: (dt, input) => (backend ? backend.advance(dt, input) : 0),

@@ -98,15 +98,8 @@ pub extern "C" fn av_spawn_box(minx: f32, miny: f32, minz: f32, maxx: f32, maxy:
 /// this, so a change lands in the simulation the next step, not in a copy.
 #[no_mangle]
 pub extern "C" fn av_move_target(index: u32, x: f32, y: f32, z: f32) -> u32 {
-    let world = world();
-    if let Some(target) = world.targets.iter_mut().find(|target| target.entity.index == index) {
-        target.x = x;
-        target.y = y;
-        target.z = z;
-        target.alive = true;
-        return 1;
-    }
-    0
+    // Through the world so the broadphase moves with the target.
+    u32::from(world().move_target(index, x, y, z))
 }
 
 #[no_mangle]

@@ -5,19 +5,21 @@
   "description": "Avante Engine browser SDK: the JavaScript runtime, quality tiers and the frame governor for the Rust core in crates/avante-engine, plus the core, async-io, render, physics-input and media-compute modules that mirror avante-runtime.",
   "type": "module",
   "main": "./src/index.js",
+  "types": "./types/index.d.ts",
   "exports": {
-    ".": "./src/index.js",
-    "./engine": "./src/engine.js",
-    "./facade": "./src/facade.js",
-    "./core": "./src/core.js",
-    "./async-io": "./src/async-io.js",
-    "./render": "./src/render.js",
-    "./physics-input": "./src/physics-input.js",
-    "./media-compute": "./src/media-compute.js"
+    ".": { "types": "./types/index.d.ts", "default": "./src/index.js" },
+    "./engine": { "types": "./types/engine.d.ts", "default": "./src/engine.js" },
+    "./facade": { "types": "./types/facade.d.ts", "default": "./src/facade.js" },
+    "./core": { "types": "./types/core.d.ts", "default": "./src/core.js" },
+    "./async-io": { "types": "./types/async-io.d.ts", "default": "./src/async-io.js" },
+    "./render": { "types": "./types/render.d.ts", "default": "./src/render.js" },
+    "./physics-input": { "types": "./types/physics-input.d.ts", "default": "./src/physics-input.js" },
+    "./media-compute": { "types": "./types/media-compute.d.ts", "default": "./src/media-compute.js" }
   },
   "sideEffects": false,
   "files": [
     "src",
+    "types",
     "README.md"
   ]
 }

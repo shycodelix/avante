@@ -134,3 +134,58 @@ export function isVisible({ planes, position, radius = 0, distance = 0, drawDist
   if (distance > drawDistance) return false;
   return sphereInFrustum(planes, position, radius);
 }
+
+/* -------------------------------------------------------------------------
+   Contrast, measured rather than assumed.
+
+   The engine's HUD palette is dark-first: one ink surface, one raised panel,
+   and four foreground tokens. Every foreground pair below is asserted against
+   the WCAG AA floor in `scripts/smoke-sdk.mjs`, so a palette edit that breaks
+   it fails a check instead of shipping. A consumer with its own brand colours
+   only has to call `contrastRatio` on its own tokens.
+   ------------------------------------------------------------------------- */
+
+/** The AA floor for normal text, and the one that applies to large text. */
+export const CONTRAST = { normal: 4.5, large: 3 };
+
+/** The engine HUD palette: three surfaces and four foregrounds. */
+export const UI_TOKENS = {
+  ink: "#0B0F14",
+  panel: "#131A22",
+  raised: "#1B2530",
+  text: "#E8EEF6",
+  muted: "#A3B0C2",
+  accent: "#5EE6A8",
+  warning: "#F5C542",
+};
+
+function channelLuminance(value) {
+  const unit = value / 255;
+  return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+}
+
+/** Relative luminance of a `#rrggbb` colour, per WCAG 2.x. */
+export function luminance(hex) {
+  const value = String(hex).replace("#", "");
+  if (value.length !== 6 || /[^0-9a-f]/i.test(value)) return null;
+  const red = parseInt(value.slice(0, 2), 16);
+  const green = parseInt(value.slice(2, 4), 16);
+  const blue = parseInt(value.slice(4, 6), 16);
+  return 0.2126 * channelLuminance(red) + 0.7152 * channelLuminance(green) + 0.0722 * channelLuminance(blue);
+}
+
+/** The WCAG contrast ratio between two `#rrggbb` colours, 1..21. */
+export function contrastRatio(foreground, background) {
+  const a = luminance(foreground);
+  const b = luminance(background);
+  if (a === null || b === null) return null;
+  const lighter = Math.max(a, b);
+  const darker = Math.min(a, b);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Does a pair clear the floor? `size` is "normal" or "large". */
+export function meetsContrast(foreground, background, { size = "normal" } = {}) {
+  const ratio = contrastRatio(foreground, background);
+  return ratio !== null && ratio >= (CONTRAST[size] ?? CONTRAST.normal);
+}

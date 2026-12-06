@@ -1,26 +1,33 @@
 //! A job queue that belongs to the caller, not to a thread pool.
 //!
 //! Streaming a video, indexing a timeline and prefetching a district all want
-//! the same three things: a stable handle, a way to cancel, and a deterministic
-//! order. Keeping the queue as plain data — no threads, no locks — means the
-//! same code drives it from a tokio task, a Web Worker and a unit test, and
-//! that a cancelled job is cancelled *before* it starts rather than after.
+//! the same four things: a stable handle, a way to cancel, a deterministic
+//! order, and a way to say "this first". Keeping the queue as plain data — no
+//! threads, no locks — means the same code drives it from a tokio task, a Web
+//! Worker and a unit test, and that a cancelled job is cancelled *before* it
+//! starts rather than after.
 
 use std::collections::{HashSet, VecDeque};
 
 /// Stable handle for a submitted job.
 pub type JobId = u64;
 
-/// One unit of queued work: an id, a label for a profiler, and a caller-owned
-/// payload (a key, a range, a chunk index — whatever the queue's owner reads).
+/// One unit of queued work: an id, a label for a profiler, a priority, and a
+/// caller-owned payload (a key, a range, a chunk index — whatever the queue's
+/// owner reads).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Job<T> {
     pub id: JobId,
     pub label: String,
+    pub priority: i32,
     pub payload: T,
 }
 
-/// FIFO with cancellation and a deterministic id sequence.
+/// Priority queue with FIFO tie-break and cancellation.
+///
+/// `next` hands out the highest priority job, and among equal priorities the
+/// one submitted first — the same rule `createTaskScheduler` in the SDK uses,
+/// so a native host and a browser agree on what "first" means.
 #[derive(Clone, Debug)]
 pub struct JobQueue<T> {
     next: JobId,
@@ -47,11 +54,18 @@ impl<T> JobQueue<T> {
         }
     }
 
-    /// Queue one job. Ids start at 1 so `0` stays free as "nothing".
+    /// Queue one job at the default priority. Ids start at 1 so `0` stays free
+    /// as "nothing".
     pub fn submit(&mut self, label: impl Into<String>, payload: T) -> JobId {
+        self.submit_with(label, payload, 0)
+    }
+
+    /// Queue one job with an explicit priority; higher runs first.
+    pub fn submit_with(&mut self, label: impl Into<String>, payload: T, priority: i32) -> JobId {
         let id = self.next;
         self.next += 1;
-        self.pending.push_back(Job { id, label: label.into(), payload });
+        self.pending
+            .push_back(Job { id, label: label.into(), priority, payload });
         id
     }
 
@@ -79,7 +93,17 @@ impl<T> JobQueue<T> {
     /// skipped on the way so a profiler can see the cost of cancellation.
     pub fn next(&mut self) -> Option<Job<T>> {
         loop {
-            let job = self.pending.pop_front()?;
+            if self.pending.is_empty() {
+                return None;
+            }
+            let mut best = 0usize;
+            for index in 1..self.pending.len() {
+                // Strictly greater keeps equal priorities in submission order.
+                if self.pending[index].priority > self.pending[best].priority {
+                    best = index;
+                }
+            }
+            let job = self.pending.remove(best)?;
             if self.cancelled.remove(&job.id) {
                 self.skipped += 1;
                 continue;
@@ -89,7 +113,8 @@ impl<T> JobQueue<T> {
         }
     }
 
-    /// Run everything queued, in order, through `run`. Returns how many jobs ran.
+    /// Run everything queued, in priority order, through `run`. Returns how many
+    /// jobs ran.
     pub fn run_with<F>(&mut self, mut run: F) -> usize
     where
         F: FnMut(&Job<T>),

@@ -94,6 +94,77 @@ fn the_same_inputs_replay_to_the_same_frame() {
 }
 
 #[test]
+fn the_broadphase_agrees_with_a_linear_scan() {
+    let mut world = World::new(11);
+    for index in 0..40 {
+        let x = (index % 8) as f32 * 5.0 - 17.5;
+        let y = 1.6 + (index % 3) as f32 * 0.4;
+        let z = -6.0 - (index / 8) as f32 * 6.0;
+        world.spawn_target(x, y, z, 0.6);
+        world.spawn_box([x - 0.8, 0.0, z - 0.8], [x + 0.8, 2.4, z + 0.8]);
+    }
+    assert!(world.uses_broadphase(), "eighty shapes must take the grid path");
+
+    for angle in 0..24 {
+        let radians = angle as f32 / 24.0 * std::f32::consts::TAU;
+        let dir = [radians.sin() * 0.4, -0.06, -radians.cos()];
+        let length = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt();
+        let ray = Ray {
+            origin: [0.0, 1.65, 0.0],
+            dir: [dir[0] / length, dir[1] / length, dir[2] / length],
+            max: 60.0,
+        };
+
+        // The same nearest-hit rule, walked shape by shape.
+        let mut linear: Option<(f32, u32, bool)> = None;
+        for target in &world.targets {
+            if !target.alive {
+                continue;
+            }
+            let sphere = Sphere { x: target.x, y: target.y, z: target.z, r: target.r };
+            if let Some(t) = ray_sphere(&ray, &sphere) {
+                if linear.map(|(best, _, _)| t < best).unwrap_or(true) {
+                    linear = Some((t, target.entity.index, true));
+                }
+            }
+        }
+        for body in &world.boxes {
+            let aabb = Aabb::new(body.min, body.max);
+            if let Some(t) = ray_aabb(&ray, &aabb) {
+                if linear.map(|(best, _, _)| t < best).unwrap_or(true) {
+                    linear = Some((t, body.entity.index, false));
+                }
+            }
+        }
+
+        match (world.raycast(&ray), linear) {
+            (None, None) => {}
+            (Some(hit), Some((t, entity, target))) => {
+                assert!(
+                    (hit.t - t).abs() < 1e-4,
+                    "ray {angle}: the grid stopped at {} but a linear scan stops at {t}",
+                    hit.t
+                );
+                assert_eq!(hit.entity.index, entity, "ray {angle}: different entity");
+                assert_eq!(hit.target, target, "ray {angle}: different kind");
+            }
+            (grid, linear) => panic!("ray {angle}: grid {grid:?} disagrees with linear {linear:?}"),
+        }
+    }
+
+    // Moving a target has to move its cells, or a respawned target is unhittable.
+    let moved = world.move_target(0, 0.0, 1.6, -3.0);
+    assert!(moved, "move_target accepts a spawned entity");
+    assert!(world.raycast(&ray([0.0, 1.65, 0.0], [0.0, 0.0, -1.0], 60.0)).is_some());
+
+    // A small scene must not be sent through the grid at all.
+    let mut small = World::new(3);
+    small.spawn_target(0.0, 1.65, -8.0, 0.5);
+    assert!(!small.uses_broadphase(), "one target is a linear walk");
+    assert!(small.fire([0.0, 0.0, -1.0], 50.0, 0.0).is_some());
+}
+
+#[test]
 fn a_cartridge_says_what_it_holds() {
     let mut world = World::new(3);
     world.spawn_target(1.0, 1.2, -4.0, 0.4);
