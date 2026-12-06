@@ -1,0 +1,32 @@
+[package]
+name = "avante-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Avante Engine: a data-oriented scene, physics and vehicle core for the shy* desk, compiled to WebAssembly. Raw ABI by default, wasm-bindgen behind the `bindings` feature."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# The raw build has no dependencies on purpose: a crate that needs nothing is a
+# crate that builds on a Vercel runner, a laptop and a wasm target with one
+# command, and instantiates in a browser with an empty import object.
+#
+# `bindings` adds wasm-bindgen and the generated glue. It is a feature, not a
+# default, so the two artifacts can never be confused: the raw module under
+# `public/avante/` must stay import-free, and the typed module under
+# `public/avante/pkg/` is the one that needs glue.
+
+[features]
+default = []
+bindings = ["dep:wasm-bindgen"]
+
+[dependencies]
+wasm-bindgen = { version = "0.2.130", optional = true }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

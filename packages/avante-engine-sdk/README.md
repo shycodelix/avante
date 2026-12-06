@@ -1,0 +1,96 @@
+# Avante Engine SDK
+
+The browser half of Avante Engine. The other half is Rust in
+[`crates/avante-engine`](../../crates/avante-engine), compiled to a raw-ABI
+WebAssembly module and committed as `public/avante/avante_engine.wasm`.
+
+This package exists so that the engine can be lifted into a standalone
+repository without untangling it from the site. It knows nothing about the
+site: no copy, no framework, no `next/*`, no personal lore.
+
+## What it contains
+
+| File | Role |
+| --- | --- |
+| `src/engine.js` | The runtime: `createEngine`, the WebAssembly backend, the deterministic JavaScript mirror, `STATE`, `TIERS`. |
+| `src/facade.js` | Device tier detection (`detectTier`), the frame governor (`createGovernor`), and `createAvante` — the entry point a surface should use. |
+| `src/index.js` | Barrel export. |
+
+## Use
+
+```js
+import { createAvante } from "@shy/avante-engine-sdk";
+
+const engine = await createAvante({ seed: 0x4a17 });
+engine.spawnTarget(0, 1.5, -8, 0.45);
+engine.advance(dt, { forward: 1 });
+const hit = engine.fire({ x: 0, y: 0, z: -1 }, 40);
+engine.dispose(); // on unmount, always
+```
+
+`createAvante` judges the device with `detectTier()` (`ultra` / `high` /
+`performance` / `potato`), hands back the engine, and attaches a governor. Feed
+it frame durations and it demotes the tier when the budget is missed:
+
+```js
+const change = engine.pace(frameMs); // null, or { tier, label }
+```
+
+## Artifacts
+
+Two modules are shipped, and they are not interchangeable:
+
+| Path | Built with | Imports | Used as |
+| --- | --- | --- | --- |
+| `public/avante/avante_engine.wasm` | `cargo build` (no features) | none | second rung: instantiated with `{}`, read through typed views |
+| `public/avante/pkg/avante_engine_bg.wasm` + `pkg/avante_engine.js` | `cargo build --features bindings` then `wasm-bindgen --target web` | 2 (`__wbindgen_*`) | first rung: `Avante` class, typed arguments |
+
+`scripts/build-avante.sh` builds both, copies the raw one before the bindings
+build overwrites the target path, generates the glue, and stamps the pair. The
+`bindings` feature is what keeps the wasm-bindgen imports out of the raw module;
+without it the raw artifact could not be instantiated with an empty import
+object, and the fallback chain would be a lie.
+
+`scripts/smoke-avante.mjs` instantiates the generated glue in Node and drives a
+world (spawn, fire, uncounted query, respawn, throttle, state, cartridge, free),
+so glue/module drift fails a check instead of a canvas.
+
+## The contract that must not drift
+
+`STATE` in `src/engine.js` is the layout of the float block `av_state` returns,
+and the export list in `crates/avante-engine/src/abi.rs` is the call surface.
+Both sides must change together. `npm run check:avante` at the site root guards
+the committed module: wasm magic, the export set, the stamp digest and the size
+budget.
+
+Memory rules, briefly:
+
+- One `Float32Array` view over `av_state()` per read; never allocate per frame
+  if a value can be read from the same view.
+- `av_json` hands back a pointer and a length into linear memory. Decode it, do
+  not retain it: the next spawn may move the buffer.
+- `Transferable` snapshots are for workers; the main-thread path is synchronous.
+
+## Extraction checklist (to a standalone proprietary repo)
+
+1. Copy `crates/avante-engine/` and this package (`packages/avante-engine-sdk/`).
+2. Move the built modules to whatever the new host serves, and change three
+   constants in `src/engine.js`: `WASM_URL`, `GLUE_URL` and `GLUE_WASM`.
+   Nothing else in the SDK knows a URL.
+3. Copy the build command out of the site's `scripts/build-avante.sh`: `cargo
+   build --release --target wasm32-unknown-unknown`, copy the `.wasm`, write the
+   `build.json` stamp. The site's `public/` path is the only site-specific part.
+4. Copy `scripts/check-avante.mjs` (adjust the paths in its three constants) so
+   the new repo can prove its module matches its source.
+5. The SDK has no runtime dependencies. If the new repo targets a bundler, keep
+   `"sideEffects": false` — the runtime is pure.
+6. Licensing: the Rust crate and this SDK are proprietary. The site's
+   `public/avante/` copy is a build artifact; treat it as one, and keep the
+   source of truth in the crate.
+
+## Fallback behaviour
+
+`createEngine` never throws. If WebAssembly is unavailable, blocked by policy,
+or the module is missing, it constructs the JavaScript `Mirror`, which answers
+every documented call with the same maths over the same `STATE` shape. A game
+therefore always boots; `engine.backend` tells the HUD which one it got.

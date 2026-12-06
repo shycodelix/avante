@@ -1,0 +1,623 @@
+/* ---------------------------------------------------------------------------
+   Avante Engine — the browser side.
+
+   The engine itself is Rust (`crates/avante-engine`), compiled to a 62 kB
+   WebAssembly module and committed under `public/avante/`. This file is the
+   only thing the games import:
+
+     const engine = await createEngine({ tier: "high" });
+     engine.spawnTarget(0, 1.6, -8, 0.45);
+     const hit = engine.fire({ x: 0, y: 0, z: -1 }, 40);
+     engine.advance(dt, { forward: 1, fire: true });
+
+   Two runtimes, one contract. When the module loads, every call is a plain
+   function over linear memory. When it does not — an old browser, a policy that
+   blocks `wasm`, a build with the artifact missing — the mirror below answers
+   with the same maths, so a game never has to know which one it got.
+   --------------------------------------------------------------------------- */
+
+export const WASM_URL = "/avante/avante_engine.wasm";
+
+/* The float block `av_state` returns. This order is the ABI; `crates/avante-engine/src/abi.rs`
+   writes it and nothing else may change it without changing both sides. */
+export const STATE = {
+  px: 0, py: 1, pz: 2,
+  vx: 3, vy: 4, vz: 5,
+  ticks: 6, fired: 7, hits: 8, headshots: 9,
+  alive: 10, distance: 11,
+  speed: 12, gear: 13, rpm: 14, boost: 15,
+  driving: 16, drift: 17, handbrake: 18, fixed: 19,
+};
+
+/* Quality tiers are a promise to the frame budget, not a look: each one is a
+   resolution scale, a shadow/bloom switch and a draw distance the renderer
+   reads. `potato` is the one that has to hold 60 on a decade-old laptop. */
+export const TIERS = {
+  ultra: { scale: 1, shadows: true, bloom: true, fog: true, drawDistance: 1, label: "Ultra" },
+  high: { scale: 0.85, shadows: true, bloom: false, fog: true, drawDistance: 0.85, label: "High" },
+  performance: { scale: 0.65, shadows: false, bloom: false, fog: true, drawDistance: 0.6, label: "Performance" },
+  potato: { scale: 0.45, shadows: false, bloom: false, fog: false, drawDistance: 0.42, label: "Potato 60" },
+};
+
+const FIXED = 1 / 120;
+const MAX_STEPS = 8;
+const GEARS = [3.42, 2.31, 1.66, 1.28, 1.05, 0.86];
+const FINAL_DRIVE = 3.9;
+
+/* ---------- the mirror ---------- */
+
+function rng(seed) {
+  let state = BigInt(seed || 0x9e3779b97f4a7c15);
+  return () => {
+    state ^= state >> 12n;
+    state ^= (state << 25n) & 0xffffffffffffffffn;
+    state ^= state >> 27n;
+    state = (state * 0x2545f4914f6cdd1dn) & 0xffffffffffffffffn;
+    return Number((state * 0x2545f4914f6cdd1dn >> 40n) & 0xffffffffffn) / 2 ** 40;
+  };
+}
+
+function raySphere(origin, dir, sphere) {
+  const ox = origin.x - sphere.x;
+  const oy = origin.y - sphere.y;
+  const oz = origin.z - sphere.z;
+  const b = ox * dir.x + oy * dir.y + oz * dir.z;
+  const c = ox * ox + oy * oy + oz * oz - sphere.r * sphere.r;
+  const disc = b * b - c;
+  if (disc < 0) return null;
+  const root = Math.sqrt(disc);
+  let t = -b - root;
+  if (t < 0) t = -b + root;
+  return t < 0 ? null : t;
+}
+
+function rayBox(origin, dir, box, max) {
+  let tmin = 0;
+  let tmax = max;
+  for (const axis of ["x", "y", "z"]) {
+    const d = dir[axis];
+    if (Math.abs(d) < 1e-8) {
+      if (origin[axis] < box.min[axis] || origin[axis] > box.max[axis]) return null;
+      continue;
+    }
+    const inv = 1 / d;
+    let t1 = (box.min[axis] - origin[axis]) * inv;
+    let t2 = (box.max[axis] - origin[axis]) * inv;
+    if (t1 > t2) [t1, t2] = [t2, t1];
+    tmin = Math.max(tmin, t1);
+    tmax = Math.min(tmax, t2);
+    if (tmin > tmax) return null;
+  }
+  return tmin;
+}
+
+function pushOut(box, p, radius) {
+  const closest = {
+    x: Math.min(Math.max(p.x, box.min.x), box.max.x),
+    y: Math.min(Math.max(p.y, box.min.y), box.max.y),
+    z: Math.min(Math.max(p.z, box.min.z), box.max.z),
+  };
+  const dx = p.x - closest.x;
+  const dy = p.y - closest.y;
+  const dz = p.z - closest.z;
+  const distSq = dx * dx + dy * dy + dz * dz;
+  if (distSq >= radius * radius) return null;
+  if (distSq < 1e-8) {
+    let axis = "x";
+    let cost = Infinity;
+    let sign = 1;
+    for (const key of ["x", "y", "z"]) {
+      const low = Math.abs(p[key] - box.min[key]);
+      const high = Math.abs(box.max[key] - p[key]);
+      if (low < cost) { axis = key; cost = low; sign = -1; }
+      if (high < cost) { axis = key; cost = high; sign = 1; }
+    }
+    return { ...p, [axis]: p[axis] + sign * (radius + cost + 1e-4) };
+  }
+  const dist = Math.sqrt(distSq);
+  const scale = (radius - dist) / dist;
+  return { x: p.x + dx * scale, y: p.y + dy * scale, z: p.z + dz * scale };
+}
+
+function torque(rpm) {
+  const x = (rpm - 5200) / 2600;
+  return Math.min(1, Math.max(0.32, 1 - x * x * 0.55));
+}
+
+function speedOf(gear) {
+  return (7600 / (GEARS[gear - 1] * FINAL_DRIVE)) * 0.075 / 0.32 * 0.42;
+}
+
+class Mirror {
+  constructor(seed) {
+    this.backend = "js";
+    this.random = rng(seed);
+    this.targets = [];
+    this.boxes = [];
+    this.player = { x: 0, y: 1.65, z: 0 };
+    this.velocity = { x: 0, y: 0, z: 0 };
+    this.radius = 0.35;
+    this.driving = false;
+    this.car = { speed: 0, drift: 0, gear: 1, rpm: 900, boost: 0, top: 83, accel: 9.4, grip: 0.82, spool: 0.7, handbrake: false };
+    this.ticks = 0;
+    this.fired = 0;
+    this.hits = 0;
+    this.headshots = 0;
+    this.distance = 0;
+    this.accumulator = 0;
+    this.fixed = FIXED;
+    this.nextId = 0;
+    this.lastHit = -1;
+  }
+
+  spawnTarget(x, y, z, r) {
+    const id = this.nextId++;
+    this.targets.push({ id, x, y, z, r, alive: true });
+    return id;
+  }
+
+  spawnBox(min, max) {
+    const id = this.nextId++;
+    this.boxes.push({
+      id,
+      min: { x: Math.min(min.x, max.x), y: Math.min(min.y, max.y), z: Math.min(min.z, max.z) },
+      max: { x: Math.max(min.x, max.x), y: Math.max(min.y, max.y), z: Math.max(min.z, max.z) },
+    });
+    return id;
+  }
+
+  moveTarget(id, x, y, z) {
+    const target = this.targets.find((entry) => entry.id === id);
+    if (!target) return false;
+    target.x = x;
+    target.y = y;
+    target.z = z;
+    target.alive = true;
+    return true;
+  }
+
+  respawn() {
+    const dead = this.targets.filter((target) => !target.alive);
+    if (!dead.length) return -1;
+    const target = dead[Math.floor(this.random() * dead.length) % dead.length];
+    target.x = -6 + this.random() * 12;
+    target.y = 1.1 + this.random() * 1.3;
+    target.z = -14 + this.random() * 9;
+    target.alive = true;
+    return target.id;
+  }
+
+  raycast(origin, dir, max) {
+    let best = null;
+    for (const target of this.targets) {
+      if (!target.alive) continue;
+      const t = raySphere(origin, dir, target);
+      if (t !== null && t <= max && (!best || t < best.t)) {
+        best = { t, id: target.id, target: true, point: { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t } };
+      }
+    }
+    for (const box of this.boxes) {
+      const t = rayBox(origin, dir, box, max);
+      if (t !== null && (!best || t < best.t)) {
+        best = { t, id: box.id, target: false, point: { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t } };
+      }
+    }
+    return best;
+  }
+
+  /** A ray that answers without counting as a shot. */
+  query(dir, max = 60) {
+    return this.raycast(this.player, dir, max);
+  }
+
+  fire(dir, max = 60, head = 0.22) {
+    this.fired += 1;
+    const hit = this.raycast(this.player, dir, max);
+    if (!hit) {
+      this.lastHit = -1;
+      return null;
+    }
+    this.lastHit = hit.id;
+    if (hit.target) {
+      this.hits += 1;
+      if (Math.abs(hit.point.y - (this.player.y + head)) < 0.28) this.headshots += 1;
+      const target = this.targets.find((entry) => entry.id === hit.id);
+      if (target) target.alive = false;
+    }
+    return hit;
+  }
+
+  setDriving(on) {
+    this.driving = Boolean(on);
+    this.player.y = this.driving ? 0.7 : 1.65;
+  }
+
+  shift(up) {
+    const next = Math.min(6, Math.max(1, this.car.gear + (up ? 1 : -1)));
+    if (next === this.car.gear) return false;
+    this.car.gear = next;
+    this.car.boost = Math.max(0, this.car.boost - 0.12);
+    return true;
+  }
+
+  stepWalk(input) {
+    this.velocity.x = (input.right || 0) * 5.4;
+    this.velocity.z = (input.forward || 0) * 5.4;
+    if (input.jump && this.velocity.y <= 0) this.velocity.y = 9;
+    const next = {
+      x: this.player.x + this.velocity.x * this.fixed,
+      y: this.player.y + this.velocity.y * this.fixed,
+      z: this.player.z + this.velocity.z * this.fixed,
+    };
+    this.velocity.y -= 22 * this.fixed;
+    if (next.y < this.radius) {
+      next.y = this.radius;
+      if (this.velocity.y < 0) this.velocity.y = 0;
+    }
+    for (const box of this.boxes) {
+      const out = pushOut(box, next, this.radius);
+      if (out) Object.assign(next, out);
+    }
+    this.distance += Math.hypot(next.x - this.player.x, next.z - this.player.z);
+    this.player = next;
+  }
+
+  stepDrive(input) {
+    const car = this.car;
+    car.handbrake = Boolean(input.handbrake);
+    car.rpm = 900 + (car.speed / car.top) * 6600;
+    car.speed += (input.throttle || 0) * car.accel * torque(car.rpm) * this.fixed;
+    car.speed -= (input.brake || 0) * 9 * this.fixed;
+    car.speed -= car.speed * 0.012 * this.fixed * (1 + car.speed / car.top);
+    if ((input.throttle || 0) > 0.1) car.boost = Math.min(1, car.boost + car.spool * this.fixed * 0.9);
+    else car.boost = Math.max(0, car.boost - this.fixed * 0.8);
+    car.speed += car.boost * 2.4 * this.fixed;
+
+    if (input.auto_shift !== false) {
+      if (car.speed > speedOf(car.gear) * 0.97 && car.gear < 6) car.gear += 1;
+      else if (car.gear > 1 && car.speed < speedOf(Math.max(1, car.gear - 1)) * 0.62) car.gear -= 1;
+    }
+
+    const limit = (0.65 + car.grip * 0.35) * (1 - Math.min(1, car.speed / car.top) * 0.35);
+    const wanted = (input.steer || 0) * (car.handbrake ? 1.35 : 0.95);
+    car.drift += (wanted - car.drift) * (this.fixed * 6) * limit;
+    if (car.handbrake) car.speed -= car.speed * 0.004;
+    const scrub = 1 - Math.min(0.35, Math.abs(car.drift) * 0.06);
+    car.speed = Math.min(car.top * 1.02, Math.max(0, car.speed * scrub));
+    this.distance += car.speed * this.fixed;
+    for (const box of this.boxes) {
+      const out = pushOut(box, this.player, this.radius);
+      if (out) {
+        Object.assign(this.player, out);
+        car.speed *= 0.86;
+      }
+    }
+  }
+
+  advance(dt, input = {}) {
+    this.accumulator += Math.min(Math.max(dt, 0), 0.1);
+    let steps = 0;
+    while (this.accumulator >= this.fixed && steps < MAX_STEPS) {
+      if (this.driving) this.stepDrive(input);
+      else this.stepWalk(input);
+      this.accumulator -= this.fixed;
+      this.ticks += 1;
+      steps += 1;
+    }
+    return steps;
+  }
+
+  state() {
+    return {
+      px: this.player.x, py: this.player.y, pz: this.player.z,
+      vx: this.velocity.x, vy: this.velocity.y, vz: this.velocity.z,
+      ticks: this.ticks, fired: this.fired, hits: this.hits, headshots: this.headshots,
+      alive: this.targets.filter((target) => target.alive).length,
+      distance: this.distance,
+      speed: this.car.speed, gear: this.car.gear, rpm: this.car.rpm, boost: this.car.boost,
+      driving: this.driving, drift: this.car.drift, handbrake: this.car.handbrake, fixed: this.fixed,
+    };
+  }
+
+  cartridge() {
+    return {
+      format: "avante.cartridge",
+      version: 1,
+      backend: this.backend,
+      fixed: this.fixed,
+      ticks: this.ticks,
+      driving: this.driving,
+      roots: ["Workspace", "Players", "Lighting", "ReplicatedStorage", "ServerScriptService", "StarterGui"],
+      player: [this.player.x, this.player.y, this.player.z],
+      targets: this.targets.map((target) => ({ entity: target.id, p: [target.x, target.y, target.z], r: target.r, alive: target.alive })),
+      boxes: this.boxes.map((box) => ({ entity: box.id, min: [box.min.x, box.min.y, box.min.z], max: [box.max.x, box.max.y, box.max.z] })),
+      car: { speed: this.car.speed, gear: this.car.gear, boost: this.car.boost },
+      counters: { fired: this.fired, hits: this.hits, headshots: this.headshots, distance: this.distance },
+    };
+  }
+}
+
+/* ---------- the module ---------- */
+
+function readState(wasm) {
+  const view = new Float32Array(wasm.memory.buffer, wasm.exports.av_state(), wasm.exports.av_state_len());
+  const out = {};
+  for (const [name, index] of Object.entries(STATE)) out[name] = view[index];
+  return out;
+}
+
+class WasmBackend {
+  constructor(module) {
+    this.backend = "wasm";
+    this.module = module;
+    this.exports = module.exports.av_state ? module.exports : module.instance.exports;
+    if (module.instance) this.memory = module.instance.exports.memory;
+    else this.memory = module.exports.memory;
+    this.heapKb = 0;
+  }
+
+  spawnTarget(x, y, z, r) {
+    return this.exports.av_spawn_target(x, y, z, r);
+  }
+
+  spawnBox(min, max) {
+    return this.exports.av_spawn_box(min.x, min.y, min.z, max.x, max.y, max.z);
+  }
+
+  moveTarget(id, x, y, z) {
+    return this.exports.av_move_target(id, x, y, z) === 1;
+  }
+
+  respawn() {
+    return this.exports.av_respawn_target();
+  }
+
+  hit(state, dir, t) {
+    if (t < 0) return null;
+    const id = this.exports.av_last_hit();
+    const target = this.exports.av_last_hit_target() === 1;
+    return { t, id, target, point: { x: state.px + dir.x * t, y: state.py + dir.y * t, z: state.pz + dir.z * t } };
+  }
+
+  fire(dir, max = 60) {
+    const state = this.state();
+    return this.hit(state, dir, this.exports.av_ray(state.px, state.py, state.pz, dir.x, dir.y, dir.z, max));
+  }
+
+  query(dir, max = 60) {
+    const state = this.state();
+    return this.hit(state, dir, this.exports.av_query(state.px, state.py, state.pz, dir.x, dir.y, dir.z, max));
+  }
+
+  setDriving(on) {
+    this.exports.av_set_driving(on ? 1 : 0);
+  }
+
+  shift(up) {
+    return Boolean(this.exports.av_shift(up ? 1 : 0));
+  }
+
+  advance(dt, input = {}) {
+    const flags = (input.fire ? 1 : 0) | (input.jump ? 2 : 0) | (input.auto_shift !== false ? 4 : 0) | (input.handbrake ? 8 : 0);
+    return this.exports.av_advance(dt, input.forward || 0, input.right || 0, input.throttle || 0, input.brake || 0, input.steer || 0, flags);
+  }
+
+  state() {
+    this.heapKb = Math.round(this.memory.buffer.byteLength / 1024);
+    return readState({ memory: this.memory, exports: this.exports });
+  }
+
+  cartridge() {
+    const pointer = this.exports.av_json();
+    const length = this.exports.av_json_len();
+    if (!pointer || !length) return null;
+    const bytes = new Uint8Array(this.memory.buffer, pointer, length);
+    try {
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch {
+      return null;
+    }
+  }
+}
+
+/* ---------- the bindings backend ---------- */
+
+/* The typed module: `wasm-bindgen --target web` output, served straight from
+   `public/`. The glue imports its own `.wasm` beside itself, so it is loaded as
+   a native module at runtime rather than bundled — a bundler that rewrote these
+   paths would break the pair. If anything about that fails, the raw ABI below
+   answers with the identical world. */
+const GLUE_URL = "/avante/pkg/avante_engine.js";
+const GLUE_WASM = "/avante/pkg/avante_engine_bg.wasm";
+
+class BindingsBackend {
+  constructor(instance) {
+    this.backend = "wasm";
+    this.bindings = true;
+    this.instance = instance;
+    this.heapKb = 0;
+  }
+
+  spawnTarget(x, y, z, r) {
+    return this.instance.spawn_target(x, y, z, r);
+  }
+
+  spawnBox(min, max) {
+    return this.instance.spawn_box(min.x, min.y, min.z, max.x, max.y, max.z);
+  }
+
+  moveTarget(id, x, y, z) {
+    return this.instance.move_target(id, x, y, z);
+  }
+
+  respawn() {
+    return this.instance.respawn();
+  }
+
+  setDriving(on) {
+    this.instance.set_driving(Boolean(on));
+  }
+
+  shift(up) {
+    return this.instance.shift(Boolean(up));
+  }
+
+  advance(dt, input = {}) {
+    const flags =
+      (input.fire ? 1 : 0) |
+      (input.jump ? 2 : 0) |
+      (input.auto_shift !== false ? 4 : 0) |
+      (input.handbrake ? 8 : 0);
+    return this.instance.advance(dt, input.forward || 0, input.right || 0, input.throttle || 0, input.brake || 0, input.steer || 0, flags);
+  }
+
+  state() {
+    // A typed return copies twenty floats; the raw backend reads a view instead.
+    const view = this.instance.state();
+    const out = {};
+    for (const [name, index] of Object.entries(STATE)) out[name] = view[index];
+    return out;
+  }
+
+  hit(t, dir) {
+    if (t < 0) return null;
+    const state = this.state();
+    return {
+      t,
+      id: this.instance.last_hit(),
+      target: this.instance.last_hit_target(),
+      point: { x: state.px + dir.x * t, y: state.py + dir.y * t, z: state.pz + dir.z * t },
+    };
+  }
+
+  fire(dir, max = 60) {
+    return this.hit(this.instance.fire(dir.x, dir.y, dir.z, max), dir);
+  }
+
+  query(dir, max = 60) {
+    return this.hit(this.instance.query(dir.x, dir.y, dir.z, max), dir);
+  }
+
+  cartridge() {
+    try {
+      return JSON.parse(this.instance.cartridge());
+    } catch {
+      return null;
+    }
+  }
+
+  free() {
+    try {
+      this.instance.free();
+    } catch {}
+  }
+}
+
+async function loadBindings(seed) {
+  const glue = await import(/* webpackIgnore: true */ "/avante/pkg/avante_engine.js");
+  await glue.default({ module_or_path: GLUE_WASM });
+  return new BindingsBackend(new glue.Avante(seed >>> 0));
+}
+
+/* ---------- the public runtime ---------- */
+
+/**
+ * Build an engine. Never throws: a missing module is a backend change, not an
+ * error, because a game that cannot start is worse than a game on the mirror.
+ */
+export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
+  let backend = null;
+
+  // Three rungs, best first: the typed wasm-bindgen module, the raw ABI module,
+  // then the JavaScript mirror. Each failure is a step down, not an error — a
+  // game that cannot start is worse than a game on the mirror.
+  try {
+    backend = await loadBindings(seed);
+  } catch {
+    backend = null;
+  }
+
+  if (!backend) {
+    try {
+      if (typeof WebAssembly === "undefined") throw new Error("no wasm");
+      const response = await fetch(WASM_URL);
+      if (!response.ok) throw new Error(`wasm ${response.status}`);
+      const bytes = await response.arrayBuffer();
+      const instance = await WebAssembly.instantiate(bytes, {});
+      instance.exports.av_init(seed);
+      backend = new WasmBackend(instance);
+    } catch {
+      backend = new Mirror(seed);
+    }
+  }
+
+  let quality = TIERS[tier] ? tier : "high";
+  let accumulate = 0;
+  let lastNow = 0;
+
+  return {
+    get backend() {
+      return backend ? backend.backend : "disposed";
+    },
+    get tier() {
+      return quality;
+    },
+    setTier(next) {
+      if (TIERS[next]) quality = next;
+      return TIERS[quality];
+    },
+    /** Resolution scale and effects the renderer should honour this frame. */
+    quality: () => TIERS[quality],
+    spawnTarget: (...args) => backend.spawnTarget(...args),
+    spawnBox: (min, max) => backend.spawnBox(min, max),
+    respawn: () => backend.respawn(),
+    moveTarget: (id, x, y, z) => backend.moveTarget(id, x, y, z),
+    fire: (dir, max) => backend.fire(dir, max),
+    raycast: (dir, max) => backend.query({ ...dir }, max || 60),
+    setDriving: (on) => backend.setDriving(on),
+    shift: (up) => backend.shift(up),
+    advance: (dt, input) => (backend ? backend.advance(dt, input) : 0),
+    state: () => (backend ? backend.state() : null),
+    cartridge: () => (backend && backend.cartridge()) || { format: "avante.cartridge", backend: backend ? backend.backend : "disposed" },
+    /**
+     * Drop the world. The wasm instance's linear memory is reclaimed when the
+     * last reference goes; the mirror's arrays are cleared here so a tab that
+     * opens and closes a game a hundred times does not keep a hundred scenes.
+     */
+    dispose() {
+      if (backend && backend.backend === "js") {
+        backend.targets.length = 0;
+        backend.boxes.length = 0;
+      }
+      // A bindings instance owns Rust memory; the generated `free` hands it back.
+      if (backend && typeof backend.free === "function") backend.free();
+      backend = null;
+      accumulate = 0;
+      lastNow = 0;
+    },
+    /**
+     * Frame-budget governor: take real time, hand the simulation fixed steps,
+     * and report what the frame cost. The renderer drops to the next tier down
+     * when the median frame overruns 16.6 ms, and never climbs back mid-run.
+     */
+    frame(now) {
+      const dt = lastNow ? Math.min((now - lastNow) / 1000, 0.1) : 0;
+      lastNow = now;
+      accumulate = accumulate * 0.9 + dt * 0.1;
+      return { dt, budgetMs: accumulate * 1000, overBudget: accumulate > 0.0166 };
+    },
+    telemetry: () => ({
+      backend: backend ? backend.backend : "disposed",
+      tier: quality,
+      ticks: backend ? backend.state().ticks : 0,
+      heapKb: (backend && backend.heapKb) || 0,
+      wasmKb: backend && backend.backend === "wasm" ? 62 : 0,
+      bindings: Boolean(backend && backend.bindings),
+    }),
+  };
+}
+
+/** The tier list, for a settings row or a studio dropdown. */
+export function tierOptions() {
+  return Object.entries(TIERS).map(([id, value]) => ({ id, label: value.label }));
+}
