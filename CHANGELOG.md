@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- ask for a sector by position, and sweep its props by box (c08aeb3)
 - name a sector from a position, and box its props on both sides (d554432)
 - query a sector without allocating, and pin the patch (62d1a00)
 - the sector generator in the module, with a pinned Rust twin (7fb691c)
@@ -40,6 +41,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4e3edd3)
 - rebuild the avante engine (12df294)
 - rebuild the avante engine (947470a)
 - rebuild the avante engine (b528f34)
@@ -82,4 +84,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 63 commits scanned -->
+<!-- 65 commits scanned -->
