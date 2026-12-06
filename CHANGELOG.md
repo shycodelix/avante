@@ -52,6 +52,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5e2c85f)
 - rebuild the avante engine (6d202d9)
 - rebuild the avante engine (7ebbf2a)
 - rebuild the avante engine (fe84981)
@@ -94,6 +95,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- skip the history-dependent cases in a shallow checkout (483ed74)
 - a coarse ring may not invent a prop (b2b51a5)
 - pin a commit the remote serves, not HEAD (66198f2)
 - stop running the guard suite twice (bed29e2)
@@ -119,4 +121,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 97 commits scanned -->
+<!-- 99 commits scanned -->
