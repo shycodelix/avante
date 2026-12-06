@@ -1166,6 +1166,62 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal(engine.tier, "performance", "a sustained backlog demotes even while frames are comfortable");
 }
 
+/* ---------- a pinned seed, and the streaming controls around it ---------- */
+{
+  // The report's numbers are a regression pin: a generator tweak that shifts a
+  // biome share is a world change, and this is where it shows up as a diff.
+  const counts = new Map(procgen.BIOMES.map((biome) => [biome, 0]));
+  for (let sy = -4; sy <= 4; sy += 1) {
+    for (let sx = -4; sx <= 4; sx += 1) {
+      const biome = procgen.biomeAt(9719, sx, sy);
+      counts.set(biome, counts.get(biome) + 1);
+    }
+  }
+  equal(
+    procgen.BIOMES.map((biome) => counts.get(biome)),
+    [16, 18, 13, 16, 10, 8],
+    "seed 9719 on a 9x9 patch has the pinned biome distribution",
+  );
+
+  const plan = procgen.sectorPlan(7, 0, 0, 0);
+  const mesh = procgen.buildSectorMesh(plan, { stride: 6 });
+  check(procgen.buildSectorMesh(plan, { stride: 6 }) === mesh, "a re-drawn sector reuses its mesh buffers");
+  check(procgen.buildSectorMesh(plan, { stride: 3 }) !== mesh, "a different stride is a different mesh");
+  check(procgen.buildSectorMesh(procgen.sectorPlan(7, 1, 0, 0), { stride: 6 }) !== mesh, "a different sector is a different mesh");
+
+  const far = { camera: { x: 0, z: 0 }, budget: 400 };
+  const plain = procgen.planStream(far);
+  const dense = procgen.planStream({ ...far, lodBias: -2 });
+  const findLod = (stream, key) => stream.load.find((entry) => entry.key === key)?.lod;
+  equal(findLod(plain, "-4,-4"), 2, "a mid-ring sector is LOD 2 by policy");
+  equal(findLod(dense, "-4,-4"), 0, "a negative lodBias increases detail without touching the policy");
+  equal(findLod(procgen.planStream({ ...far, lodBias: 9 }), "0,0"), 3, "bias is clamped at the far end too");
+
+  const engine = { tier: "high", setTier(next) { this.tier = next; } };
+  const governor = facade.createGovernor(engine, { patience: 3, cooldown: 0, now: () => 0 });
+  governor.observeStream({ deferred: 40, budget: 4 });
+  equal(governor.streamPressure, 2, "the governor exposes the pressure that caused the demotion");
+
+  const props = [
+    { asset: "a", x: 30, z: 0, yCm: 0, scaleQ8: 256, yawMilli: 0 },
+    { asset: "a", x: 5, z: 0, yCm: 0, scaleQ8: 256, yawMilli: 0 },
+  ];
+  const still = render.batchInstances(props, { origin: { x: 0, z: 0 }, motion: "reduced" }).batches.get("a");
+  equal(still.map((prop) => prop.x), [30, 5], "reduced motion skips the front-to-back reorder");
+
+  const uncredited = assets.validateCatalog({
+    format: "avante.assets",
+    version: 1,
+    license: "CC-BY-4.0",
+    entries: [{ id: "x.y", url: "https://x/y.glb", kind: "model", bytes: 4, digest: "d".repeat(64) }],
+  });
+  check(!uncredited.ok && uncredited.errors.some((error) => error.includes("CC-BY")), "CC-BY without an attribution is rejected, not warned about");
+  check(assets.validateCatalog({
+    format: "avante.assets", version: 1, license: "CC-BY-4.0",
+    entries: [{ id: "x.y", url: "https://x/y.glb", kind: "model", bytes: 4, digest: "d".repeat(64), attribution: "Poly Haven" }],
+  }).ok, "CC-BY with an attribution is accepted");
+}
+
 /* ---------- the check inventory is a contract of its own ---------- */
 {
   const golden = new URL("./sdk-checks.golden.json", import.meta.url);

@@ -20,6 +20,8 @@ export interface Governor {
   readonly overBudget: boolean;
   readonly scale: number;
   readonly motion: "full" | "reduced";
+  /** Streaming pressure in the same units as `patience`. */
+  readonly streamPressure: number;
   /** `null` when neither the tier nor the scale moved. */
   measure(frameMs: number): GovernorChange | null;
   /**

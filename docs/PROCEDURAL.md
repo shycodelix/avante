@@ -75,6 +75,8 @@ performance commit's clothes, and the pinned digest is what catches it.
 ## Streaming policy is not part of the contract
 
 `planStream` is a *policy*: what is loaded this frame and what is evicted. It can
-change freely without touching generation. It answers from the camera, its
+change freely without touching generation. `lodBias` is part of the policy, not
+the world: a photo-mode frame asks for a denser far ring, but the sector it gets
+is the same sector at the same LOD rule, just requested at a different level. It answers from the camera, its
 velocity and the resident set, and it never mutates state — the caller owns the
 set, which is what makes it testable and what makes a rollback trivial.

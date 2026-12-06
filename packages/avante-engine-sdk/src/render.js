@@ -193,7 +193,7 @@ export function isVisible({ planes, position, radius = 0, distance = 0, drawDist
  * @param {{planes?: number[][]|null, cull?: boolean}} [options]
  * @returns {{batches: Map<string, object[]>, visible: number, culled: number}}
  */
-export function batchInstances(props, { planes = null, cull = true, origin = null } = {}) {
+export function batchInstances(props, { planes = null, cull = true, origin = null, motion = "full" } = {}) {
   const batches = new Map();
   let visible = 0;
   let culled = 0;
@@ -216,7 +216,10 @@ export function batchInstances(props, { planes = null, cull = true, origin = nul
   // Front-to-back inside each batch: an opaque draw that covers the screen first
   // makes the depth test reject the rest, which is the cheapest overdraw fix
   // there is. Only done when the caller names a camera position.
-  if (origin && Number.isFinite(origin.x) && Number.isFinite(origin.z)) {
+  // A reduced-motion device skips the reorder: the sort is an overdraw win, not
+  // a correctness one, and a per-frame reorder of a horizon is motion of its own
+  // in a profiler.
+  if (motion !== "reduced" && origin && Number.isFinite(origin.x) && Number.isFinite(origin.z)) {
     for (const batch of batches.values()) {
       batch.sort(
         (a, b) =>

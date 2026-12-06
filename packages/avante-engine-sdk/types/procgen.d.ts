@@ -115,6 +115,8 @@ export interface SectorMesh {
   triangles: number;
 }
 
+/** Cached one deep: a re-drawn sector returns the same buffers, so treat them
+ *  as read-only. */
 export declare function buildSectorMesh(plan: SectorPlan, options?: { stride?: number }): SectorMesh;
 
 export declare function lodFor(distanceM: number): number;
@@ -146,6 +148,8 @@ export interface StreamOptions {
   budget?: number;
   evictBudget?: number;
   predictive?: number;
+  /** Shifts this frame's LOD: negative is denser (photo mode), positive coarser. */
+  lodBias?: number;
 }
 
 export declare function planStream(options: StreamOptions): StreamPlan;

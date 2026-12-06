@@ -1,5 +1,5 @@
 {
-  "checks": 372,
+  "checks": 383,
   "labels": [
     "the barrel does not export createEngine",
     "the barrel does not export createAvante",
@@ -372,6 +372,17 @@
     "a facade without a governor says so",
     "pace without a governor is a no-op, not a throw",
     "comfortable frames never demote on their own",
-    "a sustained backlog demotes even while frames are comfortable"
+    "a sustained backlog demotes even while frames are comfortable",
+    "seed 9719 on a 9x9 patch has the pinned biome distribution",
+    "a re-drawn sector reuses its mesh buffers",
+    "a different stride is a different mesh",
+    "a different sector is a different mesh",
+    "a mid-ring sector is LOD 2 by policy",
+    "a negative lodBias increases detail without touching the policy",
+    "bias is clamped at the far end too",
+    "the governor exposes the pressure that caused the demotion",
+    "reduced motion skips the front-to-back reorder",
+    "CC-BY without an attribution is rejected, not warned about",
+    "CC-BY with an attribution is accepted"
   ]
 }

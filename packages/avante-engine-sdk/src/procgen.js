@@ -335,8 +335,15 @@ export function createSectorCache({ limit = 256 } = {}) {
  * @param {object} plan a value from `sectorPlan`
  * @param {{stride?: number}} [options] vertices per side, 1..256
  */
+// One mesh is kept between calls: a stationary sector is re-drawn every frame,
+// and rebuilding 81 heights because the draw call asked again is waste. The
+// buffers are shared, so treat the result as read-only.
+let meshCache = null;
+
 export function buildSectorMesh(plan, { stride = 8 } = {}) {
   const steps = Math.max(1, Math.min(256, stride | 0));
+  const cacheKey = `${plan.seed}|${plan.sx},${plan.sy}|${plan.digest}|${steps}`;
+  if (meshCache && meshCache.key === cacheKey) return meshCache.mesh;
   const side = steps + 1;
   const positions = new Float32Array(side * side * 3);
   const step = SECTOR_M / steps;
@@ -373,7 +380,9 @@ export function buildSectorMesh(plan, { stride = 8 } = {}) {
     }
   }
 
-  return { positions, indices, stride: steps, vertices: side * side, triangles: steps * steps * 2 };
+  const mesh = { positions, indices, stride: steps, vertices: side * side, triangles: steps * steps * 2 };
+  meshCache = { key: cacheKey, mesh };
+  return mesh;
 }
 
 /**
@@ -510,6 +519,7 @@ export function planStream(options) {
     budget = 4,
     evictBudget = 6,
     predictive = 1.5,
+    lodBias = 0,
   } = options ?? {};
 
   if (!camera || !Number.isFinite(camera.x) || !Number.isFinite(camera.z)) {
@@ -525,7 +535,9 @@ export function planStream(options) {
     const x = (sx + 0.5) * SECTOR_M;
     const z = (sy + 0.5) * SECTOR_M;
     const distanceM = Math.hypot(x - camera.x, z - camera.z);
-    const lod = lodFor(distanceM);
+    // `lodBias` lets one frame (photo mode, a cutscene) ask for denser detail
+    // without touching the resident set or the LOD policy itself.
+    const lod = Math.max(0, Math.min(LOD_RADII.length - 1, lodFor(distanceM) + lodBias));
     const key = sectorKey(sx, sy);
     const previous = wanted.get(key);
     // A predictive hit always wins: it is the sector the camera is about to be

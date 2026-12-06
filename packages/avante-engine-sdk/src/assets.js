@@ -48,6 +48,10 @@ export function validateCatalog(input) {
     return { ok: false, errors, catalog: null, byId };
   }
 
+  // CC-BY without an attribution line is a licence violation, not a style
+  // problem: the bytes may ship, the credit may not be omitted.
+  const needsCredit = input.license === "CC-BY-4.0";
+
   input.entries.forEach((entry, index) => {
     const where = `entries[${index}]`;
     if (!entry || typeof entry !== "object") {
@@ -72,6 +76,9 @@ export function validateCatalog(input) {
     }
     if (entry.attribution !== undefined && typeof entry.attribution !== "string") {
       errors.push(`${where}.attribution must be a string`);
+    }
+    if (needsCredit && (typeof entry.attribution !== "string" || entry.attribution.trim() === "")) {
+      errors.push(`${where}.attribution is required under CC-BY-4.0`);
     }
     if (typeof entry.id === "string" && !byId.has(entry.id)) byId.set(entry.id, entry);
   });

@@ -73,6 +73,8 @@ export declare function batchInstances(
     cull?: boolean;
     /** Sorts each batch front-to-back from this point when given. */
     origin?: { x: number; z: number } | null;
+    /** `reduced` skips the reorder; the sort is a win, not a requirement. */
+    motion?: "full" | "reduced";
   },
 ): { batches: Map<string, ScatteredProp[]>; visible: number; culled: number };
 

@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- per-frame LOD bias, mesh reuse and licence honesty (742eccd)
 - sampler, stream commit and honest streaming pressure (14af7dd)
 - cache, mesh and instancing for streamed sectors (d706c33)
 - generate sectors from a seed and stream free assets (7dddd19)
@@ -66,4 +67,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 47 commits scanned -->
+<!-- 48 commits scanned -->

@@ -133,6 +133,29 @@ const { load, evict } = planStream({
 });
 ```
 
+A whole frame is four calls, and none of them allocate a world:
+
+```js
+import { createSectorCache, planStream, commitStream, buildSectorMesh } from "@avante/sdk";
+
+const cache = createSectorCache({ limit: 256 });
+let resident = new Set();
+let camera = { x: 0, z: 0 };
+
+function frame(dt) {
+  camera.x += 24 * dt;
+  const plan = planStream({ camera, velocity: { x: 24, z: 0 }, loaded: resident, budget: 2 });
+  for (const entry of plan.load) {
+    const sector = cache.get(0x5eed, entry.sx, entry.sy, entry.lod);
+    const mesh = buildSectorMesh(sector, { stride: entry.lod === 0 ? 8 : 4 });
+    // Hand `mesh` to your renderer here; `plan.evict` names what to drop.
+    void mesh;
+  }
+  resident = commitStream(plan, resident).resident;
+}
+requestAnimationFrame(function loop() { frame(1 / 60); requestAnimationFrame(loop); });
+```
+
 Terrain is a global function of world position, not of a sector, so two sectors
 meet without a seam. Landmarks sample the same function, so a monolith sits on
 its hill. LOD 0 keeps every prop, LOD 1 every other one, LOD 2 landmarks and
@@ -179,7 +202,8 @@ Around those two primitives:
 frozen object, so the streamer and the renderer do not both generate a sector.
 - `buildSectorMesh(plan, { stride })` turns a plan into world-space
 `Float32Array` positions plus a `Uint32Array` index buffer — a sector is drawable
-with no per-renderer mapping code.
+with no per-renderer mapping code. One mesh is cached between calls (a stationary
+sector is re-drawn every frame), so treat the buffers as read-only.
 - `createHeightSampler(seed)` memoises `heightCm` per integer metre, so a ground
 snap or a physics probe is a `Map` lookup instead of three octaves of hashing;
 an evicted point recomputes to the same value.
@@ -190,6 +214,8 @@ one batch per asset id, culls whole batches against the frustum, and sorts each
 batch front-to-back from `origin` when one is given.
 - `sectorPlanAsync(seed, sx, sy, lod, { yieldTo })` builds the identical plan off
 the frame that asked for it, for a far ring that would otherwise hitch.
+- `planStream({ lodBias })` shifts this frame's detail without touching the
+policy: `-2` is photo-mode density on the far ring, `+1` is a cheaper horizon.
 - `describeStreamPlan(plan)` is the one-line HUD: `4 load / 2 evict / 169 resident`.
 - `governor.observeStream({ deferred, queued, budget })` tracks a streaming
 backlog on its own counter — deliberately not folded into frame time, because a

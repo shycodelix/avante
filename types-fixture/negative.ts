@@ -6,7 +6,17 @@
    refuses.
    --------------------------------------------------------------------------- */
 
-import { PRESET_BADGE, adaptResolution, buildSectorMesh, createSectorCache, readInChunks, sectorPlan } from "@avante/sdk";
+import {
+  PRESET_BADGE,
+  adaptResolution,
+  batchInstances,
+  buildSectorMesh,
+  createHeightSampler,
+  createSectorCache,
+  planStream,
+  readInChunks,
+  sectorPlan,
+} from "@avante/sdk";
 import type { Engine } from "@avante/sdk";
 
 declare const engine: Engine;
@@ -41,6 +51,15 @@ export async function negatives(): Promise<void> {
 
   // @ts-expect-error — the cache limit is a number
   createSectorCache({ limit: "lots" });
+
+  // @ts-expect-error — a sampler is keyed by a numeric seed
+  createHeightSampler("7");
+
+  // @ts-expect-error — a stream plan needs a camera position
+  planStream({ budget: 4 });
+
+  // @ts-expect-error — motion is one of two words, not a tier name
+  batchInstances([], { motion: "cinematic" });
 
   return void distance;
 }

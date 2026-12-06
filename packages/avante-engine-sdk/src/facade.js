@@ -91,6 +91,10 @@ export function createGovernor(
     get scale() {
       return scale;
     },
+    /** The streaming pressure last reported, in the same units as `patience`. */
+    get streamPressure() {
+      return stream;
+    },
     /** "reduced" when the device asked for less movement; never flips mid-run. */
     get motion() {
       return motion;
