@@ -30,6 +30,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- judge engine identity by what compiles, not the whole crate tree (b30bb6f)
 - create `.consumers/` before a fixture needs it (0ae835c)
 - fetch the ref before calling a pin unreachable (bb2b452)
 - refuse to write a pin git cannot resolve (e97c563)
@@ -50,6 +51,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7ebbf2a)
 - rebuild the avante engine (fe84981)
 - rebuild the avante engine (44a81c7)
 - hash only the code that compiles, and make CI dispatchable (a3266c0)
@@ -115,4 +117,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 93 commits scanned -->
+<!-- 95 commits scanned -->
