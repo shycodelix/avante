@@ -111,14 +111,18 @@ function fetchRevision(cwd, remote, revision) {
  */
 export function describePin(revision, { cwd, ref = "FETCH_HEAD", remote = "origin", refresh = false } = {}) {
   const text = String(revision ?? "").trim();
+  let fetched = null;
   let check = resolveCommit(text, cwd);
-  let fetched = false;
   if (!check.ok && refresh && FULL_REVISION.test(text)) {
-    fetched = fetchRevision(cwd, remote, text);
-    if (fetched) check = resolveCommit(text, cwd);
+    // One object first: cheaper than every branch. A remote that will not serve
+    // a bare sha is common (a non-tip sha is refused by default), so the full
+    // fetch stays as the fallback, and `fetched` says which one found it.
+    if (fetched === null) fetched = fetchRevision(cwd, remote, text) ? "sha" : null;
+    if (fetched === null) fetched = fetchRemote(cwd, remote) ? "refs" : null;
+    if (fetched !== null) check = resolveCommit(text, cwd);
   }
   if (!check.ok) {
-    return { revision, ok: false, reason: check.reason, reachable: null, stale: false, fetched: false };
+    return { revision, ok: false, reason: check.reason, reachable: null, stale: false, fetched: null };
   }
   const reachable = onRef(check.commit, ref, cwd);
   if (reachable === true || !refresh) {
@@ -134,7 +138,8 @@ export function describePin(revision, { cwd, ref = "FETCH_HEAD", remote = "origi
 /** One line a human can read, for a scan or an error message. */
 export function describePinLine(entry) {
   if (!entry.ok) return `unreachable — ${entry.reason}`;
-  if (entry.fetched) return "was not in this checkout; fetched the commit itself";
+  if (entry.fetched === "sha") return "was not in this checkout; fetched the commit itself";
+  if (entry.fetched === "refs") return "was not in this checkout; fetched the remote for it";
   if (entry.reachable === true && entry.stale) {
     return "on the fetched remote after fetching (the cached ref was stale)";
   }

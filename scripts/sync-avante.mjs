@@ -319,6 +319,26 @@ function cargoPin(text) {
 }
 
 /** How old a pinned commit is, in whole days; `null` when it cannot be read. */
+function commitsBehind(pin, targetSha) {
+  if (!pin || !targetSha || pin === targetSha) return null;
+  try {
+    // Only an ancestor has a distance. A pin on a side branch, or one this
+    // checkout never fetched, has none, and an invented number is worse than
+    // an absent one: it would read as "almost current".
+    execFileSync("git", ["merge-base", "--is-ancestor", pin, targetSha], { cwd: ROOT, stdio: "ignore" });
+  } catch {
+    return null;
+  }
+  try {
+    const count = Number(
+      execFileSync("git", ["rev-list", "--count", `${pin}..${targetSha}`], { cwd: ROOT, encoding: "utf8" }).trim(),
+    );
+    return Number.isFinite(count) ? count : null;
+  } catch {
+    return null;
+  }
+}
+
 function commitAge(sha) {
   if (!sha) return null;
   try {
@@ -620,11 +640,14 @@ for (const consumer of consumers) {
     // short SHA; the age is what says whether this is drift or just the last
     // release.
     const age = commitAge(before.pin);
+    const behind = commitsBehind(before.pin, target.commit);
     note(
       `${consumer.id}: ${before.parts.join(", ")} — pinned ${short(before.pin)}` +
-        `${age === null ? "" : ` (${age}d old)`}, upstream ${short(target.commit)}`,
+        `${age === null ? "" : ` (${age}d old)`}` +
+        `${behind === null ? "" : `, ${behind} commit${behind === 1 ? "" : "s"} behind`}` +
+        `, upstream ${short(target.commit)}`,
     );
-    rows.push({ id: consumer.id, state: "drift", commit: short(before.pin) });
+    rows.push({ id: consumer.id, state: "drift", commit: short(before.pin), behind });
     continue;
   }
 
@@ -711,10 +734,32 @@ for (const consumer of consumers) {
 }
 
 const width = Math.max(...rows.map((row) => row.id.length), 4);
-for (const row of rows) {
-  const line = [`${row.id.padEnd(width)}  ${row.state.padEnd(8)}  ${row.commit}`];
-  if (row.detail) line.push(row.detail);
-  console.log(`  ${line.join("  ")}`);
+// `--check --json` writes the rows a workflow reads instead of the table a
+// person reads; both come from `rows`, so they cannot disagree.
+if (CHECK && has("--json")) {
+  console.log(
+    JSON.stringify(
+      {
+        upstream: target.commit,
+        consumers: rows.map(({ id, state, commit, detail, behind }) => ({
+          id,
+          state,
+          commit,
+          detail: detail ?? null,
+          behind: behind ?? null,
+        })),
+      },
+      null,
+      2,
+    ),
+  );
+} else {
+  for (const row of rows) {
+    const line = [`${row.id.padEnd(width)}  ${row.state.padEnd(8)}  ${row.commit}`];
+    if (row.detail) line.push(row.detail);
+    if (typeof row.behind === "number") line.push(`${row.behind} behind`);
+    console.log(`  ${line.join("  ")}`);
+  }
 }
 for (const line of emitted) console.log(`  emit ${line}`);
 

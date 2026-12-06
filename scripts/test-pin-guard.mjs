@@ -193,10 +193,103 @@ test("describePin fetches the pinned commit itself when the checkout lacks it", 
     assert.equal(resolveCommit(second, clone).ok, false, "the clone must start without the commit");
     const pin = describePin(second, { cwd: clone, refresh: true });
     assert.equal(pin.ok, true, pin.reason);
-    assert.equal(pin.fetched, true, "the commit had to be fetched, not found");
+    assert.equal(pin.fetched, "sha", "the commit had to be fetched, not found");
     assert.equal(pin.reachable, true);
     assert.match(describePinLine(pin), /fetched the commit itself/);
   } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("describePinLine says what a refused fetch means, and what `null` means", () => {
+  // Two entries with the same fields used to read identically, so the line could
+  // not tell "the remote said no" from "this checkout has no remote ref".
+  assert.match(
+    describePinLine({ ok: true, reachable: false, fetchFailed: true }),
+    /the remote refused a fetch, so reachability is unknown/,
+    "a refused fetch is not evidence the remote lacks the pin",
+  );
+  assert.match(
+    describePinLine({ ok: true, reachable: null }),
+    /reachability not checked \(no remote ref\)/,
+    "an absent ref is not a failure",
+  );
+  assert.match(
+    describePinLine({ ok: false, reason: "nope" }),
+    /^unreachable — nope$/,
+    "the reason is passed through, not re-worded",
+  );
+});
+
+test("describePin falls back to a full fetch when the remote refuses a bare sha", () => {
+  const root = fixtureDir("pin-fixture-refuse-");
+  const remote = path.join(root, "remote.git");
+  const seed = path.join(root, "seed");
+  const clone = path.join(root, "clone");
+  const shim = path.join(root, "shim");
+  const git = (cwd, ...args) =>
+    execFileSync("git", ["-C", cwd, ...args], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  const savedPath = process.env.PATH;
+  try {
+    execFileSync("git", ["init", "--quiet", "--bare", remote], { stdio: "ignore" });
+    mkdirSync(seed);
+    git(seed, "init", "--quiet");
+    git(seed, "config", "user.email", "guard@example.com");
+    git(seed, "config", "user.name", "pin guard");
+    git(seed, "remote", "add", "origin", remote);
+    writeFileSync(path.join(seed, "first.txt"), "one\n");
+    git(seed, "add", "first.txt");
+    git(seed, "commit", "-qm", "first");
+    git(seed, "push", "-q", "origin", "HEAD:master");
+    execFileSync("git", ["clone", "--quiet", remote, clone], { stdio: "ignore" });
+
+    writeFileSync(path.join(seed, "middle.txt"), "two\n");
+    git(seed, "add", "middle.txt");
+    git(seed, "commit", "-qm", "middle");
+    const middle = git(seed, "rev-parse", "HEAD");
+    writeFileSync(path.join(seed, "tip.txt"), "three\n");
+    git(seed, "add", "tip.txt");
+    git(seed, "commit", "-qm", "tip");
+    git(seed, "push", "-q", "origin", "HEAD:master");
+
+    // This git refuses a fetch that names a sha and passes everything else
+    // through. A file:// remote in this git version serves a reachable sha even
+    // when it is not a tip, so the refusal is posed rather than found: the point
+    // is the fallback branch, and a remote that will not serve a bare sha is
+    // ordinary (GitHub serves one only when it is reachable).
+    mkdirSync(shim);
+    const realGit = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
+    writeFileSync(
+      path.join(shim, "git"),
+      `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(path.join(shim, "git.cjs"))} "$@"\n`,
+      { mode: 0o755 },
+    );
+    writeFileSync(
+      path.join(shim, "git.cjs"),
+      [
+        'const { execFileSync } = require("node:child_process");',
+        "const args = process.argv.slice(2);",
+        'const sha = args.some((arg) => /^[0-9a-f]{40}$/.test(arg));',
+        // Only a fetch by sha is refused; every other command has to work, or the
+        // probe would be testing a broken git rather than a refusing one.
+        'if (sha && args.includes("fetch") && !args.includes("--all")) process.exit(1);',
+        `execFileSync(${JSON.stringify(realGit)}, args, { stdio: "inherit" });`,
+        "",
+      ].join("\n"),
+    );
+    process.env.PATH = `${shim}${path.delimiter}${savedPath}`;
+
+    assert.equal(resolveCommit(middle, clone).ok, false, "the clone must start without the commit");
+    const pin = describePin(middle, { cwd: clone, refresh: true });
+    assert.equal(pin.ok, true, pin.reason);
+    assert.equal(pin.fetched, "refs", "a refused sha fetch has to fall back to fetching refs");
+    assert.equal(pin.reachable, true);
+    assert.match(describePinLine(pin), /fetched the remote for it/);
+  } finally {
+    process.env.PATH = savedPath;
     rmSync(root, { recursive: true, force: true });
   }
 });
@@ -247,6 +340,27 @@ function runSync(args) {
     return { status: error.status, stdout: String(error.stdout ?? ""), stderr: String(error.stderr ?? "") };
   }
 }
+
+test("--check --json reports the distance to upstream and prints no table", () => {
+  const fixture = consumerFixture(ROOT_COMMIT);
+  try {
+    const result = runSync(["--check", "--json", "--root", fixture.arg]);
+    assert.equal(result.status, 1, "a fixture pinned to the root commit has drifted");
+    assert.doesNotMatch(result.stdout, /in sync/, "a caller parsing JSON must not have to strip a table");
+    const report = JSON.parse(result.stdout);
+    assert.match(report.upstream, /^[0-9a-f]{40}$/);
+    const consumer = report.consumers.find((entry) => entry.id === "avanteesports");
+    assert.equal(consumer.state, "drift");
+    assert.equal(
+      typeof consumer.behind,
+      "number",
+      "the root commit is an ancestor of HEAD, so the distance has to be a number",
+    );
+    assert.ok(consumer.behind >= 0);
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
 
 test("--pins exits 1 on an invented sha and names the file", () => {
   const fixture = consumerFixture(INVENTED);

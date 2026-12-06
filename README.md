@@ -316,3 +316,16 @@ and reports the two failures separately: a revision the remote has never served,
 and one it serves but not on `master` — the second is the one that survives until
 the next rebase and then disappears. Pass `--json` to `npm run pins` to read the
 same entries from a script.
+
+A pin to a commit this checkout has never fetched is not the same failure as an
+invented sha, so the scan asks the remote for that one object
+(`git fetch <remote> <sha>`) before calling it unreachable, and prints
+`was not in this checkout; fetched the commit itself`. A remote that will not
+serve a bare sha (they are not all GitHub) gets one full fetch instead, and the
+line says `fetched the remote for it`, so the two are never confused.
+
+`--check` reports how far behind a pin is as well as how old: `pinned bed29e27c552
+(3d old, 5 commits behind), upstream d7aad7c`. Only an ancestor has a distance, so
+a pin on a side branch or one this checkout never fetched shows no number rather
+than a wrong one. `--check --json` writes the same rows — upstream, state, commit,
+detail, behind — for a workflow, and prints no table.
