@@ -44,6 +44,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Performance
 
+- leave a shape alone when it stays in its cell (4d0f700)
 - index the grid's cells instead of searching for them (212a251)
 - look up the planes a box query can reach, and drop the per-step sort (5ae8045)
 - one ray walk for both borrows, and skip the empty lane (25cd365)
@@ -55,6 +56,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ed1794a)
+- rebuild the avante engine (8db7a7f)
 - rebuild the avante engine (65b7def)
 - rebuild the avante engine (496351c)
 - rebuild the avante engine (35bc8a6)
@@ -132,4 +135,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 112 commits scanned -->
+<!-- 115 commits scanned -->
