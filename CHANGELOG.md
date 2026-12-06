@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- sync consumers by their real pins, with an emit path (a7c773a)
 - preset badges, a plane cache, tier cooldown and framed telemetry (db90577)
 - count what the broadphase does and export it as stats (49bc833)
 - motion-aware governor, preset resolution bands, coalesced telemetry (a46fc1b)
@@ -29,6 +30,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b3d7188)
 - rebuild the avante engine (a89c8b6)
 - expose the engine as a Rust workspace (0c6fb35)
 
@@ -39,6 +41,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp the manifest over the rebased history (fb41fc8)
 - point the manifest and changelog at the rebased history (c4c705c)
 - record the seven checks upstream added (b0dc4f3)
 - restamp the manifest after the rebase (b4327a2)
@@ -46,4 +49,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 27 commits scanned -->
+<!-- 30 commits scanned -->
