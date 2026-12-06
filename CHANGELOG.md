@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- give the web, app and ui-rune surfaces their own entry points (508e722)
 - measure pin distance, gate same-engine drift, and memoise sector() (9d94faf)
 - fall back to a full fetch, and say how far behind a pin is (3d78f6e)
 - tell a missing commit from an invented one (7939f1a)
@@ -56,6 +57,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c11fb47)
+- rebuild the avante engine (81402f2)
 - rebuild the avante engine (ed1794a)
 - rebuild the avante engine (8db7a7f)
 - rebuild the avante engine (65b7def)
@@ -135,4 +138,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 115 commits scanned -->
+<!-- 118 commits scanned -->
