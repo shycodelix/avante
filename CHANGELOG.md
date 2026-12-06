@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- keep `--root` inside the root, and give the scan a JSON form (1b6b2b1)
 - ask for a sector by position, and sweep its props by box (c08aeb3)
 - name a sector from a position, and box its props on both sides (d554432)
 - query a sector without allocating, and pin the patch (62d1a00)
@@ -44,6 +45,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (118e295)
 - rebuild the avante engine (4adcf97)
 - rebuild the avante engine (f3e316b)
 - rebuild the avante engine (d92a46a)
@@ -99,4 +101,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 77 commits scanned -->
+<!-- 79 commits scanned -->
