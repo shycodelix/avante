@@ -38,10 +38,11 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- point the manifest and changelog at the rebased history (c4c705c)
 - record the seven checks upstream added (b0dc4f3)
 - restamp the manifest after the rebase (b4327a2)
 - restamp avante manifest at ad5e2c8 (30148b3)
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 24 commits scanned -->
+<!-- 25 commits scanned -->
