@@ -42,12 +42,14 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Performance
 
+- reuse the last sector plan in propAt, and test the digest stripper (6bfa654)
 - a two-level ray walk that stops at the nearest hit (8edd81b)
 - drop the bucket map for a sorted vec and cache ray candidates (8c0c30a)
 - benchmark native collision and ray queries (bf0a223)
 
 ### Build
 
+- rebuild the avante engine (44a81c7)
 - hash only the code that compiles, and make CI dispatchable (a3266c0)
 - rebuild the avante engine (649d838)
 - rebuild the avante engine (c2336f9)
@@ -111,4 +113,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 89 commits scanned -->
+<!-- 91 commits scanned -->
