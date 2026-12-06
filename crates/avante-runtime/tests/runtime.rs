@@ -172,6 +172,49 @@ async fn send_wait_blocks_until_there_is_room() {
     assert_eq!(channel.try_recv(), Some(2), "the waited value arrived in order");
 }
 
+// The fan-out is only a fan-out on a pool with more than one thread, which is
+// exactly what a native host runs. A current-thread runtime would run these one
+// after another and the overlap assertion below would fail — correctly.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_job_queue_can_run_on_a_bounded_pool() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::{Arc, Mutex};
+
+    let mut queue = JobQueue::<u32>::new();
+    for index in 0..12 {
+        queue.submit(format!("job {index}"), index);
+    }
+
+    let live = Arc::new(AtomicUsize::new(0));
+    let peak = Arc::new(AtomicUsize::new(0));
+    let order = Arc::new(Mutex::new(Vec::new()));
+
+    let (tap_live, tap_peak, tap_order) = (live.clone(), peak.clone(), order.clone());
+    let ran = queue
+        .run_concurrent(3, move |job| {
+            let now = tap_live.fetch_add(1, Ordering::SeqCst) + 1;
+            tap_peak.fetch_max(now, Ordering::SeqCst);
+            // Start order is the queue's decision; completion order belongs to
+            // the pool, so record before the work rather than after it.
+            tap_order.lock().expect("the lock is not poisoned").push(job.payload);
+            // Long enough that the limit is observable, short enough to be a test.
+            std::thread::sleep(std::time::Duration::from_millis(2));
+            tap_live.fetch_sub(1, Ordering::SeqCst);
+        })
+        .await;
+
+    assert_eq!(ran, 12, "every queued job must run");
+    assert_eq!(queue.len(), 0, "the queue must drain");
+    assert!(peak.load(Ordering::SeqCst) <= 3, "the pool must respect its limit");
+    assert!(peak.load(Ordering::SeqCst) > 1, "a pool of three should overlap work");
+    // Which of three concurrent tasks reaches the lock first is the runtime's
+    // business, not the queue's, so the assertion is that every job ran exactly
+    // once — the ordering contract is `next()`'s, and is tested on its own.
+    let mut seen = order.lock().expect("the lock is not poisoned").clone();
+    seen.sort_unstable();
+    assert_eq!(seen, (0..12).collect::<Vec<_>>(), "every payload must run exactly once");
+}
+
 #[test]
 fn a_job_queue_runs_higher_priority_first() {
     let mut queue = JobQueue::new();

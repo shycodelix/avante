@@ -258,6 +258,38 @@ fn the_broadphase_agrees_on_many_pseudo_random_rays() {
 }
 
 #[test]
+fn stats_report_what_the_broadphase_did() {
+    let mut world = World::new(11);
+    for index in 0..30 {
+        let x = (index % 6) as f32 * 2.0 - 5.0;
+        let z = -((index / 6) as f32) * 3.0 - 4.0;
+        world.spawn_box([x - 0.5, 0.0, z - 0.5], [x + 0.5, 2.0, z + 0.5]);
+    }
+
+    let idle = world.stats();
+    assert_eq!(idle.queries, 0, "nothing has been queried yet");
+    assert_eq!(idle.shapes, 30);
+    assert!(idle.broadphase, "thirty shapes take the grid path");
+    assert!(idle.cells > 0, "the grid must be populated");
+
+    // x = 1 is a column of boxes; x = 0 sits in the gap between two of them.
+    let ray = Ray { origin: [1.0, 1.0, 6.0], dir: [0.0, 0.0, -1.0], max: 60.0 };
+    assert!(world.raycast(&ray).is_some(), "the ray must hit a wall");
+    assert!(world.raycast_mut(&ray).is_some(), "the reusing path must agree");
+
+    let after = world.stats();
+    assert_eq!(after.queries, 2, "both queries were counted");
+    assert_eq!(after.hits, 2, "both queries found something");
+    assert!(after.candidates >= 2, "the narrow phase saw candidates");
+
+    let miss = Ray { origin: [1.0, 1.0, 6.0], dir: [0.0, 1.0, 0.0], max: 60.0 };
+    assert!(world.raycast(&miss).is_none());
+    let missed = world.stats();
+    assert_eq!(missed.queries, 3);
+    assert_eq!(missed.hits, 2, "a miss does not count as a hit");
+}
+
+#[test]
 fn a_cartridge_says_what_it_holds() {
     let mut world = World::new(3);
     world.spawn_target(1.0, 1.2, -4.0, 0.4);

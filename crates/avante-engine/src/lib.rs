@@ -85,6 +85,28 @@ pub struct Hit {
 }
 
 /// One scene. Fixed step, so the same inputs replay to the same frame.
+/// Frame counters, kept in `Cell`s so a `&self` query can still record what it
+/// did. The world is single-threaded by design — one frame loop owns it — and
+/// this is what makes "is the broadphase actually paying?" answerable instead
+/// of guessable.
+#[derive(Clone, Debug, Default)]
+pub struct Counters {
+    pub queries: std::cell::Cell<u64>,
+    pub candidates: std::cell::Cell<u64>,
+    pub hits: std::cell::Cell<u64>,
+}
+
+/// A snapshot of [`Counters`] plus the scene's shape, taken by `World::stats`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Stats {
+    pub queries: u64,
+    pub candidates: u64,
+    pub hits: u64,
+    pub shapes: u32,
+    pub cells: u32,
+    pub broadphase: bool,
+}
+
 pub struct World {
     pub entities: Allocator,
     pub targets: Vec<Target>,
@@ -109,6 +131,8 @@ pub struct World {
     pub candidates: Vec<u32>,
     /// Scratch colliders for a body step, reused for the same reason.
     pub walls: Vec<Aabb>,
+    /// What this world has queried, counted rather than estimated.
+    pub counters: Counters,
 }
 
 impl World {
@@ -133,6 +157,20 @@ impl World {
             grid: Grid::new(broadphase::DEFAULT_CELL),
             candidates: Vec::new(),
             walls: Vec::new(),
+            counters: Counters::default(),
+        }
+    }
+
+    /// What the broadphase is doing: queries, candidate shapes handed to the
+    /// narrow phase, hits, and how much of the scene is indexed.
+    pub fn stats(&self) -> Stats {
+        Stats {
+            queries: self.counters.queries.get(),
+            candidates: self.counters.candidates.get(),
+            hits: self.counters.hits.get(),
+            shapes: (self.targets.len() + self.boxes.len()) as u32,
+            cells: self.grid.cells() as u32,
+            broadphase: self.uses_broadphase(),
         }
     }
 
@@ -225,6 +263,16 @@ impl World {
 
     /// Nearest hit along a ray: boxes occlude targets, and a near miss is a miss.
     pub fn raycast(&self, ray: &Ray) -> Option<Hit> {
+        let found = self.raycast_nearest(ray);
+        self.counters.queries.set(self.counters.queries.get() + 1);
+        if found.is_some() {
+            self.counters.hits.set(self.counters.hits.get() + 1);
+        }
+        found
+    }
+
+    /// The body of [`World::raycast`], split out so the counters wrap it once.
+    fn raycast_nearest(&self, ray: &Ray) -> Option<Hit> {
         let mut best: Option<Hit> = None;
         if self.uses_broadphase() {
             let mut ids: Vec<u32> = Vec::with_capacity(32);
@@ -233,6 +281,9 @@ impl World {
             // makes the narrow phase visit each shape exactly once.
             ids.sort_unstable_by_key(|id| broadphase::unpack(*id));
             ids.dedup();
+            self.counters
+                .candidates
+                .set(self.counters.candidates.get() + ids.len() as u64);
             for id in ids {
                 let (slot, is_box) = broadphase::unpack(id);
                 if is_box {
@@ -282,9 +333,22 @@ impl World {
         if !self.uses_broadphase() {
             return self.raycast(ray);
         }
+        let found = self.raycast_reusing(ray);
+        self.counters.queries.set(self.counters.queries.get() + 1);
+        if found.is_some() {
+            self.counters.hits.set(self.counters.hits.get() + 1);
+        }
+        found
+    }
+
+    /// The reusing-buffer path, split out so [`World::raycast_mut`] counts once.
+    fn raycast_reusing(&mut self, ray: &Ray) -> Option<Hit> {
         self.grid.query_ray(ray, &mut self.candidates);
         self.candidates.sort_unstable_by_key(|id| broadphase::unpack(*id));
         self.candidates.dedup();
+        self.counters
+            .candidates
+            .set(self.counters.candidates.get() + self.candidates.len() as u64);
 
         let mut best: Option<Hit> = None;
         for id in &self.candidates {

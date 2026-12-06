@@ -37,6 +37,11 @@ static HIT_ENTITY: AtomicU32 = AtomicU32::new(u32::MAX);
 static HIT_TARGET: AtomicU32 = AtomicU32::new(0);
 static JSON: Buf<Option<String>> = Buf(UnsafeCell::new(None));
 
+/// `queries, candidates, hits, shapes, cells, broadphase` — counters a HUD or a
+/// profiler can read instead of guessing whether the grid is earning its keep.
+const STATS_LEN: usize = 6;
+static STATS: Buf<[f32; STATS_LEN]> = Buf(UnsafeCell::new([0.0; STATS_LEN]));
+
 fn pack_state() -> *const f32 {
     let world = world();
     let state = unsafe { &mut *STATE.0.get() };
@@ -206,6 +211,24 @@ pub extern "C" fn av_json() -> *const u8 {
     let slot = unsafe { &mut *JSON.0.get() };
     *slot = Some(json);
     slot.as_ref().map(|text| text.as_ptr()).unwrap_or(std::ptr::null())
+}
+
+#[no_mangle]
+pub extern "C" fn av_stats() -> *const f32 {
+    let stats = world().stats();
+    let out = unsafe { &mut *STATS.0.get() };
+    out[0] = stats.queries as f32;
+    out[1] = stats.candidates as f32;
+    out[2] = stats.hits as f32;
+    out[3] = stats.shapes as f32;
+    out[4] = stats.cells as f32;
+    out[5] = if stats.broadphase { 1.0 } else { 0.0 };
+    out.as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn av_stats_len() -> u32 {
+    STATS_LEN as u32
 }
 
 #[no_mangle]
