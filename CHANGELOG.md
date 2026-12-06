@@ -25,6 +25,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- refuse to write a pin git cannot resolve (e97c563)
 - treat a pin as current while the engine bytes are unchanged (685bca7)
 - emit before commit, stage only engine paths, stamp alone (47d814a)
 - join concurrent senders before counting the accepted ones (717bd7d)
@@ -41,6 +42,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d92a46a)
 - rebuild the avante engine (4e3edd3)
 - rebuild the avante engine (12df294)
 - rebuild the avante engine (947470a)
@@ -84,4 +86,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 65 commits scanned -->
+<!-- 67 commits scanned -->
