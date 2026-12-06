@@ -224,6 +224,38 @@ const ROOT_COMMIT = execFileSync("git", ["rev-list", "--max-parents=0", "HEAD"],
   .split("\n")
   .pop();
 
+test("--pins --json says what the table says, and `--root` scopes the scan", () => {
+  const fixture = consumerFixture(ROOT_COMMIT);
+  try {
+    const result = runSync(["--pins", "--json", "--root", fixture.arg]);
+    assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.checked, 1, "--root means one consumer here, not every checkout beside this one");
+    assert.equal(report.unreachable, 0);
+    assert.deepEqual(
+      Object.keys(report.pins[0]).sort(),
+      ["consumer", "file", "ok", "reachable", "reason", "revision", "stale"],
+      "a build reads these fields; adding or dropping one is a breaking change",
+    );
+    assert.equal(report.pins[0].consumer, "avanteesports");
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test("--pins --root never reads a consumer outside the root", () => {
+  const fixture = consumerFixture(INVENTED);
+  try {
+    const result = runSync(["--pins", "--json", "--root", fixture.arg]);
+    assert.equal(result.status, 1, "the fixture's only pin names no commit");
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.checked, 1, "the fixture holds one pin; a sibling checkout must not add its six");
+    assert.equal(report.unreachable, 1);
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
 test("--pins exits 0 on a fixture that pins a real commit", () => {
   const fixture = consumerFixture(ROOT_COMMIT);
   try {

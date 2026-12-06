@@ -290,14 +290,20 @@ function resolveConsumers() {
   }
 
   return CONSUMERS.map((entry) => {
-    const candidates = [
-      configured.get(entry.id),
-      ROOT_DIR ? resolve(ROOT_DIR, entry.id) : null,
-      resolve(ROOT, "..", entry.id),
-      resolve(ROOT, "..", "..", entry.id),
-      resolve(ROOT, ".consumers", entry.id),
-    ].filter(Boolean);
-    const found = candidates.find((path) => existsSync(join(path, "package.json")));
+    // `--root` is a promise that the scan stays inside it. Sibling checkouts
+    // beside this repository are the right default, but a fixture scan that
+    // also picked them up would report pins the fixture never wrote — and pass
+    // for the wrong reason wherever this repository is checked out next to a
+    // consumer, which is everywhere.
+    const candidates = ROOT_DIR
+      ? [configured.get(entry.id), resolve(ROOT_DIR, entry.id)]
+      : [
+          configured.get(entry.id),
+          resolve(ROOT, "..", entry.id),
+          resolve(ROOT, "..", "..", entry.id),
+          resolve(ROOT, ".consumers", entry.id),
+        ];
+    const found = candidates.filter(Boolean).find((path) => existsSync(join(path, "package.json")));
     return { ...entry, path: found ?? null };
   });
 }
@@ -545,11 +551,28 @@ const consumers = resolveConsumers();
 
 if (PINS) {
   const entries = scanPins(consumers);
+  const bad = entries.filter((entry) => !entry.ok || entry.reachable === false);
+  // The table is for a person; `--json` is for the machine that fails a build.
+  // Both read the same entries, so they can never disagree about a pin.
+  if (has("--json")) {
+    const pins = entries.map(({ consumer, file, revision, ok, reason, reachable, stale }) => ({
+      consumer,
+      file,
+      revision,
+      ok,
+      reason,
+      reachable,
+      stale,
+    }));
+    console.log(
+      JSON.stringify({ pins, checked: entries.length, reachable: pins.length - bad.length, unreachable: bad.length }, null, 2),
+    );
+    process.exit(bad.length ? 1 : 0);
+  }
   const width = Math.max(4, ...entries.map((entry) => entry.consumer.length));
   for (const entry of entries) {
     console.log(`  ${entry.consumer.padEnd(width)}  ${short(entry.revision)}  ${entry.file.padEnd(24)}  ${describePinLine(entry)}`);
   }
-  const bad = entries.filter((entry) => !entry.ok || entry.reachable === false);
   console.log(
     `pins: ${entries.length} checked, ${entries.length - bad.length} reachable` +
       `${bad.length ? `, ${bad.length} unreachable` : ""}`,

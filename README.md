@@ -301,3 +301,18 @@ is re-read and checked: a consumer left internally inconsistent is reported as a
 failure and its files are restored, and `--check` names the file that drifted. `--pr` leaves one reviewable commit per repository, `--push` adds
 the push, and `--emit <dir>` writes the same change as one JSON payload per
 repository for a writer that holds a GitHub credential instead of a git remote.
+
+### Checking pins
+
+`npm run pins` prints every revision the consumers pin and whether the remote
+serves it. It fetches once when a revision is missing from the last fetch, and
+says so — `on the fetched remote after fetching (the cached ref was stale)` is
+a pass, `the remote does not serve it` is not. `npm run sync:check` chases it,
+so a push followed by a pin looks current without a manual fetch.
+
+A consumer should not need a checkout of this repository to make the same claim.
+`check-engine-pin --remote` fetches `origin/master` itself, in a throwaway clone,
+and reports the two failures separately: a revision the remote has never served,
+and one it serves but not on `master` — the second is the one that survives until
+the next rebase and then disappears. Pass `--json` to `npm run pins` to read the
+same entries from a script.
