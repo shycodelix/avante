@@ -25,6 +25,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- create `.consumers/` before a fixture needs it (0ae835c)
+- fetch the ref before calling a pin unreachable (bb2b452)
 - refuse to write a pin git cannot resolve (e97c563)
 - treat a pin as current while the engine bytes are unchanged (685bca7)
 - emit before commit, stage only engine paths, stamp alone (47d814a)
@@ -42,6 +44,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4adcf97)
 - rebuild the avante engine (f3e316b)
 - rebuild the avante engine (d92a46a)
 - rebuild the avante engine (4e3edd3)
@@ -72,10 +75,15 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- pin a commit the remote serves, not HEAD (66198f2)
+- stop running the guard suite twice (bed29e2)
+- run the pin-guard suite from the quick check (440ced2)
+- drive the pin commands themselves, not just the guard (3fd9182)
 - prove the pin guard refuses a pin git cannot resolve (e962972)
 
 ### Chores
 
+- keep internal handover notes out of the public repository (9ab1600)
 - restamp the manifest over the new ABI (5c9beb0)
 - restamp the manifest over the new ABI (90a085a)
 - restamp the manifest over the rebased history (caf8a7c)
@@ -91,4 +99,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 69 commits scanned -->
+<!-- 77 commits scanned -->
