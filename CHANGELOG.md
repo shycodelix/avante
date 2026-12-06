@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- measure pin distance, gate same-engine drift, and memoise sector() (9d94faf)
 - fall back to a full fetch, and say how far behind a pin is (3d78f6e)
 - tell a missing commit from an invented one (7939f1a)
 - say when an older pin ships the same engine (70bc5a6)
@@ -49,6 +50,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fe84981)
 - rebuild the avante engine (44a81c7)
 - hash only the code that compiles, and make CI dispatchable (a3266c0)
 - rebuild the avante engine (649d838)
@@ -113,4 +115,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 91 commits scanned -->
+<!-- 93 commits scanned -->
