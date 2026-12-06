@@ -15,14 +15,15 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- join concurrent senders before counting the accepted ones (9c9535b)
+- join concurrent senders before counting the accepted ones (717bd7d)
+- unblock engine runtime checks (b7fa9ad)
 - settle bounded sends and async work (c9f49c2)
 - launch jumps from the ground only (0ab0b17)
 - refresh the Avante source artifact stamp (95356ff)
 
 ### Performance
 
-- a two-level ray walk that stops at the nearest hit (2c977df)
+- a two-level ray walk that stops at the nearest hit (8edd81b)
 - drop the bucket map for a sorted vec and cache ray candidates (8c0c30a)
 - benchmark native collision and ray queries (bf0a223)
 
@@ -31,10 +32,16 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - rebuild the avante engine (a89c8b6)
 - expose the engine as a Rust workspace (0c6fb35)
 
+### Documentation
+
+- refresh generated changelog (db8a524)
+
 ### Chores
 
-- restamp avante manifest at ad5e2c8 (152bcea)
+- record the seven checks upstream added (b0dc4f3)
+- restamp the manifest after the rebase (b4327a2)
+- restamp avante manifest at ad5e2c8 (30148b3)
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 20 commits scanned -->
+<!-- 24 commits scanned -->
