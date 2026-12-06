@@ -17,6 +17,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { writeFixtureConsumers } from "./fixture-consumers.mjs";
 import { assertRevision, describePin, describePinLine, onRef, resolveCommit } from "./pin-guard.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -416,7 +417,7 @@ test("--pins --json says what the table says, and `--root` scopes the scan", () 
     assert.equal(report.unreachable, 0);
     assert.deepEqual(
       Object.keys(report.pins[0]).sort(),
-      ["consumer", "file", "ok", "reachable", "reason", "revision", "stale"],
+      ["behind", "consumer", "file", "ok", "reachable", "reason", "revision", "stale"],
       "a build reads these fields; adding or dropping one is a breaking change",
     );
     assert.equal(report.pins[0].consumer, "avanteesports");
@@ -447,5 +448,102 @@ test("--pins exits 0 on a fixture that pins a real commit", () => {
     assert.doesNotMatch(result.stdout, /unreachable/);
   } finally {
     rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test("--pins measures the distance to HEAD, and says nothing when there is none", () => {
+  // Reachability says the remote serves the pin. It says nothing about whether
+  // the pin is where the release is, and those two questions were the same
+  // column until now.
+  const behind = Number(
+    execFileSync("git", ["rev-list", "--count", `${ROOT_COMMIT}..HEAD`], { cwd: ROOT, encoding: "utf8" }).trim(),
+  );
+  const fixture = consumerFixture(ROOT_COMMIT);
+  try {
+    const report = JSON.parse(runSync(["--pins", "--json", "--root", fixture.arg]).stdout);
+    assert.equal(report.pins[0].behind, behind, "the scan has to count the commits between the pin and HEAD");
+
+    const table = runSync(["--pins", "--root", fixture.arg]);
+    assert.match(table.stdout, new RegExp(`${behind} behind`), "the table carries the same number as the JSON");
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+/**
+ * The newest commit in this checkout's history that ships the same engine as
+ * `HEAD` — no fixture has to hard-code a sha, and none goes stale when the
+ * engine is rebuilt next to it.
+ */
+function sameEngineAncestor(limit = 60) {
+  const shas = execFileSync("git", ["rev-list", `--max-count=${limit}`, "HEAD"], { cwd: ROOT, encoding: "utf8" })
+    .trim()
+    .split("\n");
+  for (const sha of shas) {
+    if (sha === HEAD) continue;
+    try {
+      execFileSync("git", ["diff", "--quiet", sha, "HEAD", "--", "crates/", "public/avante"], {
+        cwd: ROOT,
+        stdio: "ignore",
+      });
+      return sha;
+    } catch {
+      // The engine moved in this commit; the next one back is the candidate.
+    }
+  }
+  return null;
+}
+
+test("--max-behind fails a pin that ships the same engine from too far back", (t) => {
+  const pin = sameEngineAncestor();
+  if (!pin) {
+    t.skip("no commit within 60 ships the same engine as HEAD");
+    return;
+  }
+  const behind = Number(
+    execFileSync("git", ["rev-list", "--count", `${pin}..HEAD`], { cwd: ROOT, encoding: "utf8" }).trim(),
+  );
+  // The whole family, pinned one engine behind: `--check` reads all three, so a
+  // fixture holding one consumer would fail on the two it could not find.
+  const root = fixtureDir("sync-behind-");
+  writeFixtureConsumers(root, pin);
+  try {
+    // The bytes match, so this is the case the limit exists for: nothing is
+    // broken, the pin is merely old enough to be a release of its own.
+    const tolerated = runSync(["--check", "--root", root, "--max-behind", String(behind)]);
+    assert.equal(tolerated.status, 0, tolerated.stderr);
+    assert.match(tolerated.stdout, /in sync\s+[0-9a-f]{12}\s+same engine/);
+
+    const limited = runSync(["--check", "--root", root, "--max-behind", String(behind - 1)]);
+    assert.equal(limited.status, 1, "a same-engine pin past the limit has to fail the check");
+    assert.match(limited.stderr, new RegExp(`ships the same engine but is ${behind} commit`));
+    assert.match(limited.stderr, new RegExp(`\\(limit ${behind - 1}\\)`));
+    for (const id of ["shycodelix-site", "clipfarm", "avanteesports"]) {
+      assert.match(limited.stderr, new RegExp(`${id}: pinned`), `${id} has to be named, not just counted`);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a coherent fixture family checks clean, and one stale stamp does not", () => {
+  const root = fixtureDir("sync-fixture-");
+  writeFixtureConsumers(root, HEAD);
+  try {
+    const clean = runSync(["--check", "--root", root]);
+    assert.equal(clean.status, 0, `three consumers pinned to HEAD are in sync: ${clean.stderr}`);
+    assert.match(clean.stdout, /3\/3 consumers verified/, "every consumer in the fixture has to be read");
+
+    // One file that disagrees with the lock the consumer holds: the family
+    // check has to name it rather than report a clean sync at the commit.
+    writeFileSync(
+      path.join(root, "shycodelix-site", "public", "avante", "build.json"),
+      `${JSON.stringify({ upstream: { revision: ROOT_COMMIT } }, null, 2)}\n`,
+    );
+    const stale = runSync(["--check", "--root", root]);
+    assert.equal(stale.status, 1, "a consumer whose stamp names another revision must fail");
+    assert.match(`${stale.stderr}${stale.stdout}`, /shycodelix-site: public\/avante\/build\.json stamp/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

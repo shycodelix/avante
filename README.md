@@ -333,4 +333,29 @@ line says `fetched the remote for it`, so the two are never confused.
 (3d old, 5 commits behind), upstream d7aad7c`. Only an ancestor has a distance, so
 a pin on a side branch or one this checkout never fetched shows no number rather
 than a wrong one. `--check --json` writes the same rows — upstream, state, commit,
-detail, behind — for a workflow, and prints no table.
+detail, behind — for a workflow, and prints no table. `npm run pins --json` carries
+the same `behind` for every pin it scanned, because "the remote serves it" and
+"it is where the release is" are separate questions.
+
+### Moving a pin
+
+A pin moves by the machinery its own repository already has, never by a
+hand-edited sha:
+
+| consumer | how the pin moves |
+| --- | --- |
+| `shycodelix-site` | dispatch `build-engine.yml` with the ref, which rebuilds the artifact and restamps `public/avante/build.json` in the same commit |
+| `clipfarm` | dispatch `avante-relock.yml`, which moves the `Cargo.toml` rev, re-resolves `Cargo.lock` and bakes `avante.manifest.json` |
+| `avanteesports` | `npm run engine:pin`, then commit `engine.lock.json`; its `check-engine-pin` verifies the lock against the remote |
+
+`workflow_dispatch` takes a ref, not a sha: a pin can only be moved to a commit a
+branch already carries, and a `--check` failure naming an unfetched sha means the
+push that created it has not finished landing yet. Each moved pin is confirmed by
+the consumer's own check (`node scripts/check-engine-pin.mjs`,
+`npm run engine:pin --check`, or the workflow run), not by this repository's
+opinion of what it wrote.
+
+A pin that ships the same engine from far enough back is still wrong, so
+`--check` fails one sitting more than `--max-behind` commits behind (25 by
+default) even though the module bytes match. Raise it deliberately for a release
+train that is mid-flight; do not raise it to make a red check green.

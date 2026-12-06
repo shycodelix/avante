@@ -22,7 +22,10 @@ use avante_engine::{step_body, Aabb, Ray, World};
 
 const SAMPLES: usize = 5;
 const CHECK_BUDGET: usize = 500_000;
-const ENTITY_COUNTS: [usize; 4] = [16, 128, 1_024, 4_096];
+// The last count is a busy arena: 10 000 targets and 10 000 boxes is where a
+// broadphase stops being a formality, and a number taken only below it says
+// nothing about the scene a real match reaches.
+const ENTITY_COUNTS: [usize; 5] = [16, 128, 1_024, 4_096, 10_000];
 
 /// A regression has to be this much slower than the baseline before it fails:
 /// this VM's measurements move by a few percent between identical runs.

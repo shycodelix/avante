@@ -46,6 +46,15 @@ jobs:
         run: test ! -e .consumers
       - name: Test native engine and SDK artifacts
         run: npm test
+      - name: The family check reads a coherent set of consumers as in sync
+        # The gate that guards every release only says anything where all three
+        # consumers exist, and a clean checkout of this repository has none of
+        # them. These are fixtures: each one holds the exact file its own CI
+        # reads, pinned to this checkout, so the release path runs here rather
+        # than only on a machine that has the clones.
+        run: |
+          node scripts/fixture-consumers.mjs .consumers/sync-fixture
+          node scripts/sync-avante.mjs --check --root .consumers/sync-fixture
       - name: Check wasm-bindgen target
         run: cargo check --locked -p avante-engine --target wasm32-unknown-unknown --features bindings
       - name: Check the async runtime on the wasm target

@@ -263,12 +263,17 @@ function buildManifest() {
  */
 function scanPins(consumers) {
   const entries = [];
+  const head = gitCommit();
   const add = (consumer, file, revision) => {
     if (!revision) return;
     // `refresh` because the fetched ref is a cache: a pin written in this
     // workspace is newer than the last fetch by definition, and calling that
     // unreachable would teach everyone to ignore the scan.
-    entries.push({ consumer: consumer.id, file, ...describePin(revision, { cwd: ROOT, refresh: true }) });
+    const described = describePin(revision, { cwd: ROOT, refresh: true });
+    // Reachable and current are different questions. A pin the remote serves
+    // and nobody moved for three weeks scans perfectly clean, so the scan says
+    // how far back it sits: that number is the whole reason to look at it.
+    entries.push({ consumer: consumer.id, file, ...described, behind: commitsBehind(described.revision, head) });
   };
   for (const consumer of consumers) {
     if (!consumer.path) continue;
@@ -579,7 +584,7 @@ if (PINS) {
   // The table is for a person; `--json` is for the machine that fails a build.
   // Both read the same entries, so they can never disagree about a pin.
   if (has("--json")) {
-    const pins = entries.map(({ consumer, file, revision, ok, reason, reachable, stale }) => ({
+    const pins = entries.map(({ consumer, file, revision, ok, reason, reachable, stale, behind }) => ({
       consumer,
       file,
       revision,
@@ -587,6 +592,7 @@ if (PINS) {
       reason,
       reachable,
       stale,
+      behind,
     }));
     console.log(
       JSON.stringify({ pins, checked: entries.length, reachable: pins.length - bad.length, unreachable: bad.length }, null, 2),
@@ -595,7 +601,8 @@ if (PINS) {
   }
   const width = Math.max(4, ...entries.map((entry) => entry.consumer.length));
   for (const entry of entries) {
-    console.log(`  ${entry.consumer.padEnd(width)}  ${short(entry.revision)}  ${entry.file.padEnd(24)}  ${describePinLine(entry)}`);
+    const distance = typeof entry.behind === "number" ? `  ${entry.behind} behind` : "";
+    console.log(`  ${entry.consumer.padEnd(width)}  ${short(entry.revision)}  ${entry.file.padEnd(24)}  ${describePinLine(entry)}${distance}`);
   }
   console.log(
     `pins: ${entries.length} checked, ${entries.length - bad.length} reachable` +
@@ -640,8 +647,9 @@ for (const consumer of consumers) {
     });
     if (behind !== null && behind > MAX_BEHIND) {
       note(
-        `${consumer.id}: pinned ${short(before.pin)} ships the same engine but is ${behind} commits ` +
-          `behind ${short(target.commit)} (limit ${MAX_BEHIND}) — move the pin with \`npm run sync\``,
+        `${consumer.id}: pinned ${short(before.pin)} ships the same engine but is ${behind} ` +
+          `commit${behind === 1 ? "" : "s"} behind ${short(target.commit)} (limit ${MAX_BEHIND}) — ` +
+          `move the pin with \`npm run sync\``,
       );
     }
     continue;

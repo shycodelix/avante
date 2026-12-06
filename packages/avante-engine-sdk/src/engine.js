@@ -715,6 +715,10 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
   // same sector. The plan is a pure function of (seed, sx, sy): keep the last
   // one and the second call costs a comparison, not a scatter.
   let lastSector = { sx: NaN, sy: NaN, plan: null };
+  // `sector()` is what a coordinate readout or a map tooltip calls, and a HUD
+  // asks about the same sector every frame. Same memo, keyed by LOD as well:
+  // the summary is the plan's, so a second call is a string comparison.
+  let lastSummary = { key: "", plan: null };
 
   return {
     get backend() {
@@ -803,7 +807,9 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
         const summary = backend.sector(seed, sx, sy, lod);
         if (summary) return summary;
       }
-      const plan = sectorPlan(seed, sx, sy, lod);
+      const key = `${lod}:${sx}:${sy}`;
+      if (lastSummary.key !== key) lastSummary = { key, plan: sectorPlan(seed, sx, sy, lod) };
+      const plan = lastSummary.plan;
       return {
         originM: [plan.originM[0], plan.originM[1]],
         minCm: plan.height.minCm,
