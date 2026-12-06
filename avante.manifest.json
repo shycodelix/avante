@@ -38,18 +38,18 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "9aa2e1e2b30f7f90d822539cf08b8c11b3687d9a"
+    "commit": "212a251ace8f0ac2aeb37c5027cc14082b76d506"
   },
   "artifacts": {
     "raw": {
       "path": "public/avante/avante_engine.wasm",
-      "bytes": 78083,
-      "sha256": "90a59e3fad8b49f27664111360783e4c6f769a7af7e84558406ea1181b40b99b"
+      "bytes": 78806,
+      "sha256": "0b73e5186298ec14565c4aa42e7079a7f8d5c89bacb9097353ab5e17244f8ef4"
     },
     "bindings": {
       "path": "public/avante/pkg/avante_engine_bg.wasm",
-      "bytes": 102921,
-      "sha256": "e66fd31140dac351735cb17b9720ff46e389237ad208f44f758f08b52bf59835",
+      "bytes": 103438,
+      "sha256": "be600e964f5b502c258da60ea1d6bf5fd681b4c79f44b7f82abc7be9b88d9cae",
       "glue": "public/avante/pkg/avante_engine.js",
       "glueSha256": "fdfd083b027e9232ede06661fab8b1073ff51ba5b09bbde30af59cb76737f52e"
     }
