@@ -101,6 +101,10 @@ const PUSH = has("--push");
 const EMIT = valueOf("--emit");
 const ROOT_DIR = valueOf("--root");
 const PINS = has("--pins");
+// "Same engine" stops a docs push from reading as drift, but it also lets a pin
+// sit one release behind forever. Past this distance `--check` fails: the bytes
+// may match, and the pin is still not the release.
+const MAX_BEHIND = Number(valueOf("--max-behind") ?? 25);
 
 const problems = [];
 const note = (message) => problems.push(message);
@@ -626,12 +630,20 @@ for (const consumer of consumers) {
     // between changes nothing a consumer runs. Saying so beside the sha is what
     // stops "in sync at an older commit" from reading as drift.
     const same = before.pin !== target.commit && sameEngine(before.pin);
+    const behind = same ? commitsBehind(before.pin, target.commit) : null;
     rows.push({
       id: consumer.id,
       state: "in sync",
       commit: short(before.pin),
       detail: same ? "same engine" : "",
+      behind,
     });
+    if (behind !== null && behind > MAX_BEHIND) {
+      note(
+        `${consumer.id}: pinned ${short(before.pin)} ships the same engine but is ${behind} commits ` +
+          `behind ${short(target.commit)} (limit ${MAX_BEHIND}) — move the pin with \`npm run sync\``,
+      );
+    }
     continue;
   }
 

@@ -20,7 +20,12 @@ npm test
 ```
 
 `npm run build` compiles both the raw ABI WASM module and the wasm-bindgen module,
-regenerates `public/avante/build.json`, and verifies the artifacts. `npm test` runs
+regenerates `public/avante/build.json`, and verifies the artifacts. The stamp's
+source digest covers only code that compiles into the module: `#[cfg(test)]` items
+are stripped first (`scripts/sources.mjs`), so adding a test no longer demands a
+rebuild that would produce the same bytes. CI can be run on demand with
+`workflow_dispatch`, which takes a **ref** — a branch or tag, not a commit — so a
+head that landed without a run of its own is verified through the ref that carries it. `npm test` runs
 the locked Rust tests, artifact/ABI checks, and the headless WASM smoke test. CI also
 checks the wasm-bindgen target and runs the native query benchmark.
 

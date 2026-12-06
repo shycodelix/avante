@@ -711,6 +711,10 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
   let quality = TIERS[tier] ? tier : "high";
   let accumulate = 0;
   let lastNow = 0;
+  // `propAt` is for picking, so it is called several times a frame about the
+  // same sector. The plan is a pure function of (seed, sx, sy): keep the last
+  // one and the second call costs a comparison, not a scatter.
+  let lastSector = { sx: NaN, sy: NaN, plan: null };
 
   return {
     get backend() {
@@ -764,7 +768,10 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
     propAt: (x, z) => {
       const sx = Math.floor(x / SECTOR_M);
       const sy = Math.floor(z / SECTOR_M);
-      return jsPropAt(sectorPlan(seed, sx, sy, 0), x, z);
+      if (lastSector.sx !== sx || lastSector.sy !== sy) {
+        lastSector = { sx, sy, plan: sectorPlan(seed, sx, sy, 0) };
+      }
+      return jsPropAt(lastSector.plan, x, z);
     },
     heightCm: (x, z) => {
       if (!backend) return null;

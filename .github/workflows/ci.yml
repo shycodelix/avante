@@ -8,6 +8,10 @@ on:
   # rebase) can end up on master with no run of its own. This lets that commit be
   # verified on demand without inventing an empty commit to trigger it.
   workflow_dispatch:
+  # A day is short enough that an unverified head is caught while it is still the
+  # head, and long enough that the schedule costs one run a night.
+  schedule:
+    - cron: "0 6 * * *"
 
 permissions:
   contents: read
