@@ -50,6 +50,7 @@ const ABI = [
   "av_stats",
   "av_stats_len",
   "av_height",
+  "av_biome",
   "av_sector",
   "av_sector_len",
   "av_sector_digest",
@@ -159,6 +160,11 @@ try {
     if (!exported.includes(name)) note(`${BIND_WASM} is missing the generated ${name}`);
   }
   if (!exported.includes("av_state")) note(`${BIND_WASM} lost the raw ABI exports`);
+  // The typed module must publish the generator too, or a surface that loaded
+  // the bindings pair would silently lose `engine.heightCm` to the fallback.
+  for (const name of ["av_height", "av_sector_digest"]) {
+    if (!exported.includes(name)) note(`${BIND_WASM} is missing the generator export ${name}`);
+  }
   const glue = readFileSync(BIND_GLUE, "utf8");
   for (const token of ["export class Avante", "avante_engine_bg.wasm", "function __wbg_init"]) {
     if (!glue.includes(token)) note(`${BIND_GLUE} no longer contains ${token}`);

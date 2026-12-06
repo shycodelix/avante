@@ -48,7 +48,9 @@ import {
   resolutionScale,
   rms,
   sceneCuts,
+  nearestProp,
   sectorKey,
+  sectorMeshHeights,
   sectorPlan,
   sectorPlanAsync,
   sensitivityFor,
@@ -70,6 +72,7 @@ import type {
   ScatteredProp,
   SectorMesh,
   SectorPlan,
+  SectorSummary,
   Segment,
   Stats,
   StreamPlan,
@@ -158,6 +161,13 @@ export async function exercise(): Promise<number> {
   const plan: SectorPlan = sectorPlan(7, 0, 0, 0);
   const prop: ScatteredProp = plan.props[0];
   const altitude: number = heightCm(7, 1, 1);
+
+  // The module's own generator, and the fallbacks that must have the same type.
+  const moduleHeight: number | null = engine.heightCm(1, 1);
+  const moduleDigest: number | null = engine.sectorDigest(0, 0, 0);
+  const moduleSector: SectorSummary | null = engine.sector(0, 0, 1);
+  const vertexHeights: Float32Array = sectorMeshHeights(plan, { stride: 4, sample: (x, z) => heightCm(7, x, z) });
+  const closest: [number, ScatteredProp] | null = nearestProp(7, 0, 0, 0, 16, 16);
   const resident: string = sectorKey(0, 0);
   const streaming: StreamPlan = planStream({
     camera: { x: 0, z: 0 },
@@ -197,6 +207,8 @@ export async function exercise(): Promise<number> {
     plan.biome.length + prop.yawMilli + altitude + streaming.load.length + streaming.evict.length +
     catalogue.errors.length + assetPool.stats().queued + mesh.vertices + residentPlan.digest +
     hud.length + (await paced).digest + instanced.visible + pumped.started + credits.length + pressure.pressure +
-    ground + commit.added + sampler.size + creditBlock.lines.length + firstFade
+    ground + commit.added + sampler.size + creditBlock.lines.length + firstFade +
+    (moduleHeight ?? 0) + (moduleDigest ?? 0) + (moduleSector ? moduleSector.props : 0) +
+    vertexHeights.length + (closest ? closest[1].yCm : 0)
   );
 }

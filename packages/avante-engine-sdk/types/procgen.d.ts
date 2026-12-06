@@ -115,9 +115,29 @@ export interface SectorMesh {
   triangles: number;
 }
 
+/** One height per mesh vertex, in centimetres. `sample` lets a caller that has
+ *  the module loaded read `av_height` instead of the JavaScript octaves. */
+export declare function sectorMeshHeights(
+  plan: SectorPlan,
+  options?: { stride?: number; sample?: (x: number, z: number) => number },
+): Float32Array;
+
 /** Cached one deep: a re-drawn sector returns the same buffers, so treat them
- *  as read-only. */
-export declare function buildSectorMesh(plan: SectorPlan, options?: { stride?: number }): SectorMesh;
+ *  as read-only. A caller-supplied `sample` bypasses the cache. */
+export declare function buildSectorMesh(
+  plan: SectorPlan,
+  options?: { stride?: number; sample?: (x: number, z: number) => number },
+): SectorMesh;
+
+/** The nearest scattered prop to a point, as `[index, prop]`, or `null`. */
+export declare function nearestProp(
+  seed: number,
+  sx: number,
+  sy: number,
+  lod: number,
+  x: number,
+  z: number,
+): [number, ScatteredProp] | null;
 
 export declare function lodFor(distanceM: number): number;
 export declare function lodRadius(lod: number): number;

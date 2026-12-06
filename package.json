@@ -11,10 +11,11 @@
     "smoke": "node scripts/smoke-avante.mjs",
     "smoke:sdk": "node scripts/smoke-sdk.mjs",
     "procgen:report": "node scripts/procgen-report.mjs",
+    "procgen:check": "node scripts/procgen-report.mjs --seed 24301 --radius 4 --check",
     "manifest": "node scripts/sync-avante.mjs --write",
     "sync": "node scripts/sync-avante.mjs",
     "sync:check": "node scripts/sync-avante.mjs --check",
-    "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk",
+    "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk && npm run procgen:check",
     "sync:build": "node scripts/sync-avante.mjs --build"
   },
   "devDependencies": {

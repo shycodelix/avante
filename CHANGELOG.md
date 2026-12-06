@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- query a sector without allocating, and pin the patch (f4d242b)
 - the sector generator in the module, with a pinned Rust twin (7fb691c)
 - batch-level culling, mesh cache slots and fade hints (2d7a49c)
 - per-frame LOD bias, mesh reuse and licence honesty (67fe4f3)
@@ -38,6 +39,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (947470a)
 - rebuild the avante engine (b528f34)
 - rebuild the avante engine (18d591b)
 - rebuild the avante engine (b768fee)
@@ -77,4 +79,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 58 commits scanned -->
+<!-- 60 commits scanned -->

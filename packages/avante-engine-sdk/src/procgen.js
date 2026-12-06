@@ -231,6 +231,32 @@ export function scatter(seed, sx, sy, lod = 0) {
   return out;
 }
 
+/**
+ * The nearest scattered prop to a point, as `[index, prop]`, or `null` for a
+ * sector whose LOD keeps no scatter.
+ *
+ * A collision proxy, a footstep material or an interaction prompt wants the prop
+ * under a position, and wants it without rebuilding the plan or sorting a list
+ * that is not sorted. Ties keep the lower index, so the answer is as
+ * deterministic as the scatter itself — the Rust twin asserts the same vector.
+ */
+export function nearestProp(seed, sx, sy, lod, x, z) {
+  const props = scatter(seed, sx, sy, lod);
+  let best = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < props.length; index += 1) {
+    const prop = props[index];
+    const dx = prop.x - x;
+    const dz = prop.z - z;
+    const distance = dx * dx + dz * dz;
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = [index, prop];
+    }
+  }
+  return best;
+}
+
 /* ---------- one sector ---------- */
 
 /**
@@ -345,10 +371,42 @@ export function createSectorCache({ limit = 256 } = {}) {
 const MESH_CACHE_LIMIT = 4;
 const meshCache = new Map();
 
-export function buildSectorMesh(plan, { stride = 8 } = {}) {
+/**
+ * The height of every vertex a sector mesh would use, in centimetres.
+ *
+ * A caller with the module loaded passes `sample: engine.heightCm`, which reads
+ * `av_height` instead of running the JavaScript octaves — one crossing per
+ * vertex rather than three hashes, and the same integer either way. Without a
+ * sampler it is exactly `heightCm(plan.seed, x, z)`.
+ *
+ * @param {object} plan a value from `sectorPlan`
+ * @param {{stride?: number, sample?: (x: number, z: number) => number}} [options]
+ */
+export function sectorMeshHeights(plan, { stride = 8, sample } = {}) {
   const steps = Math.max(1, Math.min(256, stride | 0));
+  const side = steps + 1;
+  const step = SECTOR_M / steps;
+  const originX = plan.originM[0];
+  const originZ = plan.originM[1];
+  const read = typeof sample === "function" ? sample : (x, z) => heightCm(plan.seed, x, z);
+  const heights = new Float32Array(side * side);
+  let cursor = 0;
+  for (let iz = 0; iz < side; iz += 1) {
+    for (let ix = 0; ix < side; ix += 1) {
+      heights[cursor] = read(originX + ix * step, originZ + iz * step);
+      cursor += 1;
+    }
+  }
+  return heights;
+}
+
+export function buildSectorMesh(plan, { stride = 8, sample } = {}) {
+  const steps = Math.max(1, Math.min(256, stride | 0));
+  // A caller-supplied sampler is not cached: the cache is keyed by sector, and a
+  // second caller with a different sampler must not be handed the first one's
+  // buffers. The default sampler is the generator itself, so it is cacheable.
   const cacheKey = `${plan.seed}|${plan.sx},${plan.sy}|${plan.digest}|${steps}`;
-  const cached = meshCache.get(cacheKey);
+  const cached = typeof sample === "function" ? undefined : meshCache.get(cacheKey);
   if (cached) {
     // Re-insert so the read counts as recent, which is the eviction order.
     meshCache.delete(cacheKey);
@@ -360,6 +418,7 @@ export function buildSectorMesh(plan, { stride = 8 } = {}) {
   const step = SECTOR_M / steps;
   const originX = plan.originM[0];
   const originZ = plan.originM[1];
+  const heights = sectorMeshHeights(plan, { stride: steps, sample });
 
   let cursor = 0;
   for (let iz = 0; iz < side; iz += 1) {
@@ -367,7 +426,7 @@ export function buildSectorMesh(plan, { stride = 8 } = {}) {
       const x = originX + ix * step;
       const z = originZ + iz * step;
       positions[cursor] = x;
-      positions[cursor + 1] = heightCm(plan.seed, x, z) / 100;
+      positions[cursor + 1] = heights[iz * side + ix] / 100;
       positions[cursor + 2] = z;
       cursor += 3;
     }
@@ -392,8 +451,10 @@ export function buildSectorMesh(plan, { stride = 8 } = {}) {
   }
 
   const mesh = { positions, indices, stride: steps, vertices: side * side, triangles: steps * steps * 2 };
-  meshCache.set(cacheKey, mesh);
-  if (meshCache.size > MESH_CACHE_LIMIT) meshCache.delete(meshCache.keys().next().value);
+  if (typeof sample !== "function") {
+    meshCache.set(cacheKey, mesh);
+    if (meshCache.size > MESH_CACHE_LIMIT) meshCache.delete(meshCache.keys().next().value);
+  }
   return mesh;
 }
 

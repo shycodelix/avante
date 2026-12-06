@@ -110,3 +110,26 @@ The fixed point is the whole point. Every step is a 32-bit wrap or an integer
 division, so `Math.imul` on one side and `wrapping_mul` on the other produce the
 same words. Heights are centimetres, scales are Q8, yaw is milli-degrees: no
 epsilon anywhere for two machines to disagree about.
+
+## Rounding is part of the contract
+
+The terrain is integer, so every step that could round has one documented rule
+and both implementations follow it:
+
+- `smoothstepQ16` divides a non-negative numerator, so truncation and flooring
+  agree; the port still writes it as a plain `/`.
+- `lerpQ16` can subtract, so it uses **Euclidean** division on both sides
+  (`Math.floor` in JavaScript, `i64::div_euclid` in Rust). Rust's `/` truncates
+  toward zero, which would differ for a negative delta — a subtle seam down one
+  side of every hill.
+- The mean height is `Math.round(sum / samples)`, written as
+  `(2*sum + n) / 2n` so a half rounds up instead of vanishing.
+- The height scale multiplies by 256 and divides by `377 * 65536` in `i64`,
+  never in `f64`: `f32` loses the last centimetre above 16 777 216, and a
+  centimetre is the unit.
+
+Points are quantised only where the API says so: `createHeightSampler` floors to
+the metre (that is what makes its cache honest), and `heightCm` itself takes
+fractional metres so two adjacent sectors agree at their shared edge. The Rust
+`height_cm` takes `f64` for the same reason and floors the cell coordinates
+identically.

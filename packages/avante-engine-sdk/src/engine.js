@@ -16,7 +16,7 @@
    with the same maths, so a game never has to know which one it got.
    --------------------------------------------------------------------------- */
 
-import { heightCm as jsHeightCm, sectorPlan } from "./procgen.js";
+import { BIOMES, heightCm as jsHeightCm, sectorPlan } from "./procgen.js";
 
 export const WASM_URL = "/avante/avante_engine.wasm";
 
@@ -471,9 +471,15 @@ class WasmBackend {
     return this.exports.av_height(seed >>> 0, x, z);
   }
 
-  /** A sector's identity hash, straight from the module. */
+  /**
+   * A sector's identity hash, straight from the module.
+   *
+   * `>>> 0` is not decoration: a wasm `i32` result arrives as a signed JavaScript
+   * number, so the top half of the digest space would come back as a negative
+   * integer and never equal the unsigned `sectorPlan().digest`.
+   */
   sectorDigest(seed, sx, sy, lod = 0) {
-    return this.exports.av_sector_digest(seed >>> 0, sx | 0, sy | 0, lod | 0);
+    return this.exports.av_sector_digest(seed >>> 0, sx | 0, sy | 0, lod | 0) >>> 0;
   }
 
   /** The twelve-float sector summary `av_sector` publishes. */
@@ -512,11 +518,35 @@ const GLUE_URL = "/avante/pkg/avante_engine.js";
 const GLUE_WASM = "/avante/pkg/avante_engine_bg.wasm";
 
 class BindingsBackend {
-  constructor(instance) {
+  constructor(instance, raw = null) {
     this.backend = "wasm";
     this.bindings = true;
     this.instance = instance;
+    // The wasm-bindgen init call returns the module's exports object, which is
+    // where the raw ABI lives: the typed class wraps the scene, not the
+    // generator. Without it these three fall back to the JavaScript twin.
+    this.raw = raw;
     this.heapKb = 0;
+  }
+
+  heightCm(seed, x, z) {
+    if (!this.raw || typeof this.raw.av_height !== "function") return jsHeightCm(seed, x, z);
+    return this.raw.av_height(seed >>> 0, x, z);
+  }
+
+  sectorDigest(seed, sx, sy, lod = 0) {
+    if (!this.raw || typeof this.raw.av_sector_digest !== "function") return sectorPlan(seed, sx, sy, lod).digest;
+    // Same unsigned correction as the raw backend: an i32 result is signed here.
+    return this.raw.av_sector_digest(seed >>> 0, sx | 0, sy | 0, lod | 0) >>> 0;
+  }
+
+  sector(seed, sx, sy, lod = 0) {
+    if (!this.raw || typeof this.raw.av_sector !== "function") return null;
+    const pointer = this.raw.av_sector(seed >>> 0, sx | 0, sy | 0, lod | 0);
+    if (!pointer) return null;
+    const view = new Float32Array(this.raw.memory.buffer, pointer, this.raw.av_sector_len());
+    const [ox, oz, minCm, maxCm, meanCm, temperatureC, humidity, biome, landmarks, props, samples, detail] = view;
+    return { originM: [ox, oz], minCm, maxCm, meanCm, temperatureC, humidity, biome, landmarks, props, samples, lod: detail };
   }
 
   spawnTarget(x, y, z, r) {
@@ -625,8 +655,8 @@ class BindingsBackend {
 
 async function loadBindings(seed) {
   const glue = await import(/* webpackIgnore: true */ "/avante/pkg/avante_engine.js");
-  await glue.default({ module_or_path: GLUE_WASM });
-  return new BindingsBackend(new glue.Avante(seed >>> 0));
+  const exports = await glue.default({ module_or_path: GLUE_WASM });
+  return new BindingsBackend(new glue.Avante(seed >>> 0), exports);
 }
 
 /* ---------- the public runtime ---------- */
@@ -718,9 +748,32 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
       if (!backend) return null;
       return typeof backend.sectorDigest === "function" ? backend.sectorDigest(seed, sx, sy, lod) : sectorPlan(seed, sx, sy, lod).digest;
     },
-    /** A sector summary from the module, or `null` on a backend without one. */
-    sector: (sx, sy, lod = 0) =>
-      backend && typeof backend.sector === "function" ? backend.sector(seed, sx, sy, lod) : null,
+    /**
+     * A sector summary. The module answers when it has the generator; otherwise
+     * it is read off the JavaScript plan, so a UI never has to branch on the
+     * backend to draw a coordinate readout.
+     */
+    sector: (sx, sy, lod = 0) => {
+      if (!backend) return null;
+      if (typeof backend.sector === "function") {
+        const summary = backend.sector(seed, sx, sy, lod);
+        if (summary) return summary;
+      }
+      const plan = sectorPlan(seed, sx, sy, lod);
+      return {
+        originM: [plan.originM[0], plan.originM[1]],
+        minCm: plan.height.minCm,
+        maxCm: plan.height.maxCm,
+        meanCm: plan.height.meanCm,
+        temperatureC: plan.temperatureC,
+        humidity: plan.humidity,
+        biome: BIOMES.indexOf(plan.biome),
+        landmarks: plan.landmarks.length,
+        props: plan.props.length,
+        samples: plan.height.samples,
+        lod: plan.lod,
+      };
+    },
     cartridge: () => (backend && backend.cartridge()) || { format: "avante.cartridge", backend: backend ? backend.backend : "disposed" },
     /**
      * Drop the world. The wasm instance's linear memory is reclaimed when the

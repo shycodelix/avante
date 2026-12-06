@@ -219,11 +219,18 @@ policy: `-2` is photo-mode density on the far ring, `+1` is a cheaper horizon.
 Every load entry also carries `fade` (1 at LOD 0 down to 0.15 at LOD 3), so a
 renderer can cross-fade a sector in instead of popping it.
 - `engine.heightCm(x, z)`, `engine.sectorDigest(sx, sy, lod)` and
-`engine.sector(sx, sy, lod)` answer from the module's own generator
-(`av_height` / `av_sector`), so a ground snap or a debug overlay does not have to
-cross into JavaScript to learn what the world is; on the mirror they fall back to
-`procgen.js`, which returns the identical integers (the smoke suite compares the
-two).
+`engine.sector(sx, sy, lod)` answer from the module's own generator, so a ground
+snap or a debug overlay does not have to cross into JavaScript to learn what the
+world is; on a backend without the generator they read the same values off
+`procgen.js` (the smoke suite compares the two).
+
+| export | answers |
+| --- | --- |
+| `av_height(seed, x, z)` | height in centimetres, the same integer as `heightCm` |
+| `av_biome(seed, sx, sy)` | the biome index, without sampling a plan |
+| `av_sector(seed, sx, sy, lod)` | pointer to the twelve-float summary block |
+| `av_sector_len()` | twelve, the length of that block |
+| `av_sector_digest(seed, sx, sy, lod)` | the sector's identity hash, full 32 bits |
 - `describeStreamPlan(plan)` is the one-line HUD: `4 load / 2 evict / 169 resident`.
 - `governor.observeStream({ deferred, queued, budget })` tracks a streaming
 backlog on its own counter — deliberately not folded into frame time, because a

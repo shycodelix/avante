@@ -662,9 +662,29 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal(api.av_height(7, 0, 0), procgen.heightCm(7, 0, 0), "av_height agrees with the JavaScript twin");
   equal(api.av_height(7, 64, 64), procgen.heightCm(7, 64, 64), "av_height agrees away from the origin");
   const reference = procgen.sectorPlan(7, 0, 0, 0);
-  equal(api.av_sector_digest(7, 0, 0, 0), reference.digest, "av_sector_digest names the sector the SDK generates");
-  check(api.av_sector_digest(7, 1, 0, 0) !== reference.digest, "a neighbouring sector has its own digest");
+  equal(api.av_sector_digest(7, 0, 0, 0) >>> 0, reference.digest, "av_sector_digest names the sector the SDK generates");
+  equal(
+    api.av_sector_digest(0, -3, -2, 0) >>> 0,
+    procgen.sectorPlan(0, -3, -2, 0).digest,
+    "a digest above 2^31 comes back unsigned once masked",
+  );
+  check((api.av_sector_digest(7, 1, 0, 0) >>> 0) !== reference.digest, "a neighbouring sector has its own digest");
   equal(api.av_sector_len(), 12, "the module publishes a twelve-float sector block");
+  equal(api.av_biome(7, 0, 0), procgen.BIOMES.indexOf(reference.biome), "av_biome names the biome without a plan");
+
+  // Two hundred pseudo-random sectors: one pinned digest proves the arithmetic
+  // for one seed, not for every seed a world will be streamed from.
+  let disagreements = 0;
+  for (let index = 0; index < 200; index += 1) {
+    const seed = Math.imul(index, 0x9e3779b1) >>> 0;
+    const sx = (index % 7) - 3;
+    const sy = (Math.floor(index / 7) % 5) - 2;
+    // `>>> 0`: a wasm i32 result is signed in JavaScript, and half the digest
+    // space is negative until it is masked. The SDK masks for the same reason.
+    if ((api.av_sector_digest(seed, sx, sy, 0) >>> 0) !== procgen.sectorPlan(seed, sx, sy, 0).digest) disagreements += 1;
+    if (api.av_height(seed, sx * 64 + 32, sy * 64 + 32) !== procgen.heightCm(seed, sx * 64 + 32, sy * 64 + 32)) disagreements += 1;
+  }
+  equal(disagreements, 0, "200 sectors and 200 heights agree between the module and the twin");
   const sectorView = new Float32Array(api.memory.buffer, api.av_sector(7, 0, 0, 0), api.av_sector_len());
   equal(
     [...sectorView],
@@ -722,9 +742,18 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
       rust.heights.map(([x, z]) => procgen.heightCm(7, Math.fround(x), Math.fround(z))),
       "every Rust height sample is the JavaScript one",
     );
-    equal(
-      rust.counts,
-      procgen.BIOMES.map((biome) => {
+      equal(rust.sector.biomeIndex, procgen.BIOMES.indexOf(plan.biome), "the biome index agrees");
+      equal(
+        rust.sector.nearest,
+        (() => {
+          const near = procgen.nearestProp(7, 0, 0, 0, 16, 16);
+          return near ? [near[0], near[1].x, near[1].z] : null;
+        })(),
+        "both sides find the same nearest prop",
+      );
+      equal(
+        rust.counts,
+        procgen.BIOMES.map((biome) => {
         let sectors = 0;
         for (let sy = -4; sy <= 4; sy += 1) {
           for (let sx = -4; sx <= 4; sx += 1) if (procgen.biomeAt(9719, sx, sy) === biome) sectors += 1;
@@ -1099,6 +1128,31 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal(mesh.positions[74], 64, "the last vertex is a full sector out in z");
   check(mesh.indices.every((index) => index < mesh.vertices), "every index addresses a real vertex");
   equal(procgen.buildSectorMesh(plan, { stride: 0 }).stride, 1, "a stride below one is clamped, not a division by zero");
+
+  // The mesh can be sampled through the module. A counting sampler proves the
+  // path is really taken, and the heights prove it is still the same terrain.
+  let sampled = 0;
+  const heights = procgen.sectorMeshHeights(plan, {
+    stride: 3,
+    sample: (x, z) => {
+      sampled += 1;
+      return procgen.heightCm(7, x, z);
+    },
+  });
+  equal(heights.length, 16, "a stride of three is four vertices a side");
+  equal(sampled, 16, "every vertex is asked for exactly once");
+  equal(heights[0], procgen.heightCm(7, 0, 0), "the first height is the corner's");
+  equal(heights[15], procgen.heightCm(7, 64, 64), "the last height is the far corner's");
+  const viaModule = procgen.buildSectorMesh(plan, { stride: 3, sample: (x, z) => procgen.heightCm(7, x, z) });
+  const viaTwin = procgen.buildSectorMesh(plan, { stride: 3 });
+  equal([...viaModule.positions], [...viaTwin.positions], "a sampled mesh is the same mesh");
+  check(procgen.buildSectorMesh(plan, { stride: 3 }) === viaTwin, "the sampled mesh did not poison the cache");
+
+  // The nearest prop is arithmetic, not a scan a caller has to reimplement.
+  const nearest = procgen.nearestProp(7, 0, 0, 0, 16, 16);
+  equal(nearest[0], 0, "the nearest prop reports its index in the plan");
+  equal([nearest[1].x, nearest[1].z], [18, 25], "the nearest prop is the one under the point");
+  equal(procgen.nearestProp(7, 0, 0, 2, 16, 16), null, "a sector with no scatter has no nearest prop");
 
   equal(
     procgen.describeStreamPlan(procgen.planStream({ camera: { x: 0, z: 0 }, budget: 2 })),

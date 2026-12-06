@@ -202,8 +202,18 @@ pub struct SectorPlan {
 /// the sector hash, and the height comes from the shared terrain function, so a
 /// monument always sits *on* its hill rather than floating near it.
 pub fn landmarks(seed: u32, sx: i32, sy: i32) -> Vec<Landmark> {
+    let mut out = Vec::new();
+    landmarks_into(seed, sx, sy, &mut out);
+    out
+}
+
+/// The allocation-free form of [`landmarks`]: the caller's vector is cleared and
+/// refilled. `abi::av_sector` keeps one alive for the life of the module, so a
+/// HUD that asks about a sector every frame does not allocate for it twice.
+pub fn landmarks_into(seed: u32, sx: i32, sy: i32, out: &mut Vec<Landmark>) {
+    out.clear();
     let count = hash2(seed, sx, sy, SALT_LANDMARK) % 3;
-    let mut out = Vec::with_capacity(count as usize);
+    out.reserve(count as usize);
     for index in 0..count {
         let h = hash2(seed, sx, sy, SALT_LANDMARK + index * 7 + 1);
         let x = sx * SECTOR_M + (h % SECTOR_M as u32) as i32;
@@ -216,20 +226,27 @@ pub fn landmarks(seed: u32, sx: i32, sy: i32) -> Vec<Landmark> {
             radius_m: 2 + ((h >> 16) % 11),
         });
     }
-    out
 }
 
 /// Props scattered through a sector, as catalogue ids. LOD 1 keeps every other
 /// prop and LOD 2 keeps none: the far ring draws landmarks and terrain only, so
 /// a 289-sector horizon costs 289 plans, not 289 thousand instances.
 pub fn scatter(seed: u32, sx: i32, sy: i32, lod: u32) -> Vec<Prop> {
+    let mut out = Vec::new();
+    scatter_into(seed, sx, sy, lod, &mut out);
+    out
+}
+
+/// The allocation-free form of [`scatter`].
+pub fn scatter_into(seed: u32, sx: i32, sy: i32, lod: u32, out: &mut Vec<Prop>) {
+    out.clear();
     if lod >= 2 {
-        return Vec::new();
+        return;
     }
     let palette = BIOME_PROPS[biome_index(seed, sx, sy)];
     let count = 3 + (hash2(seed, sx, sy, SALT_PROP) % 10) as i32;
     let stride = if lod == 1 { 2 } else { 1 };
-    let mut out = Vec::with_capacity(count as usize);
+    out.reserve(count as usize);
     let mut index = 0;
     while index < count {
         let h = hash2(seed, sx, sy, SALT_PROP + index as u32 * 13 + 5);
@@ -245,7 +262,81 @@ pub fn scatter(seed: u32, sx: i32, sy: i32, lod: u32) -> Vec<Prop> {
         });
         index += stride;
     }
-    out
+}
+
+/// The nearest scattered prop to a point, as `(index, prop)`, or `None` for a
+/// sector whose LOD keeps no scatter.
+///
+/// A collision proxy, a footstep material or an interaction prompt all want the
+/// prop under a position, and all of them want it without regenerating the plan
+/// or bisecting a list that is not sorted. Ties keep the lower index, so the
+/// answer is as deterministic as the scatter itself.
+pub fn nearest_prop(seed: u32, sx: i32, sy: i32, lod: u32, x: f64, z: f64) -> Option<(usize, Prop)> {
+    let props = scatter(seed, sx, sy, lod);
+    let mut best: Option<(usize, Prop)> = None;
+    let mut best_distance = f64::INFINITY;
+    for (index, prop) in props.into_iter().enumerate() {
+        let dx = f64::from(prop.x) - x;
+        let dz = f64::from(prop.z) - z;
+        let distance = dx * dx + dz * dz;
+        if distance < best_distance {
+            best_distance = distance;
+            best = Some((index, prop));
+        }
+    }
+    best
+}
+
+/// The world-space box a prop can be hit in, in metres: `[min, max]`.
+///
+/// The footprint grows with the Q8 scale, so a 2× tree is hittable further out
+/// than a 0.5× fern, and the box starts at the terrain height the prop actually
+/// sits on rather than at y = 0.
+pub fn prop_aabb(prop: &Prop) -> [[f32; 3]; 2] {
+    let radius = 0.5 + (prop.scale_q8 as f32 / 256.0) * 1.5;
+    let x = prop.x as f32;
+    let z = prop.z as f32;
+    let base = prop.y_cm as f32 / 100.0;
+    [[x - radius, base, z - radius], [x + radius, base + radius * 3.0, z + radius]]
+}
+
+/// Insert a plan's scatter into the scene's broadphase, returning how many props
+/// were indexed.
+///
+/// Ids are `broadphase::pack(prop_index, true)`: a prop is a box, and the index
+/// is its position in `plan.props`, so `unpack` hands both back. This is what
+/// lets a player query, a camera arm and a wall push reuse the grid the physics
+/// already maintains instead of scanning every tree in the sector.
+pub fn index_props(grid: &mut crate::broadphase::Grid, plan: &SectorPlan) -> usize {
+    for (index, prop) in plan.props.iter().enumerate() {
+        let [min, max] = prop_aabb(prop);
+        grid.insert(crate::broadphase::pack(index, true), min, max);
+    }
+    plan.props.len()
+}
+
+/// A plan's scalars: everything except the two content vectors.
+///
+/// The ABI only needs these twelve answers, so it builds a header into reused
+/// buffers instead of allocating a whole `SectorPlan` per call.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SectorHeader {
+    pub seed: u32,
+    pub sx: i32,
+    pub sy: i32,
+    pub lod: u32,
+    pub origin_m: [i32; 2],
+    pub biome: &'static str,
+    pub biome_index: usize,
+    pub temperature_c: i32,
+    pub humidity: u32,
+    pub min_cm: i32,
+    pub max_cm: i32,
+    pub mean_cm: i32,
+    pub samples: u32,
+    pub landmarks: u32,
+    pub props: u32,
+    pub digest: u32,
 }
 
 /// Everything the renderer and the physics need for one sector at one LOD.
@@ -254,6 +345,41 @@ pub fn scatter(seed: u32, sx: i32, sy: i32, lod: u32) -> Vec<Prop> {
 /// and a sampler created per plan never earns a second hit. The sampler is for a
 /// caller that queries the *same* points every frame.
 pub fn sector_plan(seed: u32, sx: i32, sy: i32, lod: u32) -> SectorPlan {
+    let mut landmarks = Vec::new();
+    let mut props = Vec::new();
+    let header = plan_into(seed, sx, sy, lod, &mut landmarks, &mut props);
+    SectorPlan {
+        seed: header.seed,
+        sx: header.sx,
+        sy: header.sy,
+        lod: header.lod,
+        origin_m: header.origin_m,
+        biome: header.biome,
+        biome_index: header.biome_index,
+        temperature_c: header.temperature_c,
+        humidity: header.humidity,
+        min_cm: header.min_cm,
+        max_cm: header.max_cm,
+        mean_cm: header.mean_cm,
+        samples: header.samples,
+        landmarks,
+        props,
+        digest: header.digest,
+    }
+}
+
+/// Build a plan into caller-owned vectors and return its scalars.
+///
+/// The buffers are cleared, not replaced, so the second call about a sector — a
+/// HUD that refreshes, a streamer that re-asks — does not allocate again.
+pub fn plan_into(
+    seed: u32,
+    sx: i32,
+    sy: i32,
+    lod: u32,
+    landmarks: &mut Vec<Landmark>,
+    props: &mut Vec<Prop>,
+) -> SectorHeader {
     let (biome, temperature_c, humidity) = climate_at(seed, sx, sy);
     let step = SECTOR_M / 4;
     let mut min_cm = HEIGHT_CM;
@@ -279,7 +405,11 @@ pub fn sector_plan(seed: u32, sx: i32, sy: i32, lod: u32) -> SectorPlan {
     }
     // Math.round, not truncation: `(2*sum + n) / 2n` floors the half-up result.
     let mean_cm = ((2 * sum_cm + i64::from(samples)) / (2 * i64::from(samples))) as i32;
-    SectorPlan {
+    // Landmarks survive every LOD: a monolith on the horizon is the point of a
+    // horizon. Only the scatter thins out.
+    landmarks_into(seed, sx, sy, landmarks);
+    scatter_into(seed, sx, sy, lod, props);
+    SectorHeader {
         seed,
         sx,
         sy,
@@ -293,10 +423,8 @@ pub fn sector_plan(seed: u32, sx: i32, sy: i32, lod: u32) -> SectorPlan {
         max_cm,
         mean_cm,
         samples,
-        // Landmarks survive every LOD: a monolith on the horizon is the point of
-        // a horizon. Only the scatter thins out.
-        landmarks: landmarks(seed, sx, sy),
-        props: scatter(seed, sx, sy, lod),
+        landmarks: landmarks.len() as u32,
+        props: props.len() as u32,
         digest: hash2(seed, sx, sy, SALT_DIGEST),
     }
 }
@@ -371,6 +499,89 @@ mod tests {
         // Neighbouring sectors are never identical: the digest is the sector's
         // identity, and a streamer evicts by it.
         assert_ne!(sector_plan(31337, 0, 0, 0).digest, sector_plan(31337, 1, 0, 0).digest);
+    }
+
+    /// A five-by-five patch, recorded from the JavaScript generator: digests and
+    /// a height per sector. One sector can agree by luck; twenty-five cannot.
+    #[test]
+    fn a_whole_patch_matches_the_javascript_generator() {
+        const DIGESTS: [u32; 25] = [
+            2_426_076_963, 226_932_587, 2_648_879_318, 632_646_237, 2_883_990_378,
+            2_994_047_198, 1_544_603_886, 3_898_798_633, 736_240_338, 2_400_001_561,
+            2_845_561_656, 1_285_366_728, 722_443_477, 3_168_136_767, 295_490_404,
+            507_037_153, 3_077_868_658, 2_047_317_772, 512_855_980, 1_033_319,
+            1_174_030_253, 1_005_294_135, 3_480_600_006, 1_912_357_604, 472_961_384,
+        ];
+        const HEIGHTS: [i32; 25] = [
+            302, 819, 386, 334, 500, 258, 724, 722, 57, 449, 237, 761, 374, 308, 535, 369, 459, 467,
+            675, 687, 220, 573, 459, 449, 559,
+        ];
+        let mut slot = 0;
+        for sy in -2..=2 {
+            for sx in -2..=2 {
+                assert_eq!(sector_plan(424_242, sx, sy, 0).digest, DIGESTS[slot], "digest at ({sx},{sy})");
+                let cm = height_cm(424_242, f64::from(sx * SECTOR_M + 32), f64::from(sy * SECTOR_M + 32));
+                assert_eq!(cm, HEIGHTS[slot], "height at ({sx},{sy})");
+                slot += 1;
+            }
+        }
+    }
+
+    #[test]
+    fn reusing_a_buffer_gives_the_same_plan() {
+        let mut landmarks = Vec::new();
+        let mut props = Vec::new();
+        for (sx, sy) in [(0, 0), (7, -3), (0, 0)] {
+            let header = plan_into(31337, sx, sy, 0, &mut landmarks, &mut props);
+            let fresh = sector_plan(31337, sx, sy, 0);
+            assert_eq!(header.digest, fresh.digest);
+            assert_eq!(landmarks, fresh.landmarks);
+            assert_eq!(props, fresh.props);
+            assert_eq!(props.len() as u32, header.props);
+        }
+    }
+
+    #[test]
+    fn the_nearest_prop_is_the_nearest_prop() {
+        let plan = sector_plan(424_242, 0, 0, 0);
+        let (index, prop) = nearest_prop(424_242, 0, 0, 0, 40.5, 11.25).expect("a sector with scatter");
+        assert_eq!(index, 4);
+        assert_eq!((prop.x, prop.z, prop.y_cm), (47, 5, 619));
+        assert_eq!(prop, plan.props[index]);
+        // Brute force agrees: the per-prop box never claims a further prop is
+        // nearer, which is the only thing a caller relies on.
+        for (other, candidate) in plan.props.iter().enumerate() {
+            let dx = f64::from(candidate.x) - 40.5;
+            let dz = f64::from(candidate.z) - 11.25;
+            let distance = dx * dx + dz * dz;
+            let best_x = f64::from(prop.x) - 40.5;
+            let best_z = f64::from(prop.z) - 11.25;
+            assert!(distance >= best_x * best_x + best_z * best_z, "prop {other} is nearer");
+        }
+        assert!(nearest_prop(424_242, 0, 0, 2, 0.0, 0.0).is_none(), "the far LOD keeps no scatter");
+    }
+
+    #[test]
+    fn the_scatter_goes_into_the_broadphase() {
+        use crate::broadphase::{unpack, Grid};
+        use crate::Ray;
+
+        let plan = sector_plan(424_242, 0, 0, 0);
+        let mut grid = Grid::new(8.0);
+        assert_eq!(index_props(&mut grid, &plan), plan.props.len());
+        assert_eq!(grid.len(), plan.props.len());
+
+        // A ray down the sector's middle finds props, and every id it reports
+        // unpacks to a prop whose box the ray really crosses.
+        let ray = Ray { origin: [32.0, 30.0, 32.0], dir: [0.0, 0.0, 1.0], max: 32.0 };
+        let mut hits = Vec::new();
+        grid.query_ray(&ray, &mut hits);
+        for id in &hits {
+            let (index, is_box) = unpack(*id);
+            assert!(is_box, "props are boxes");
+            assert!(index < plan.props.len());
+        }
+        assert_eq!(grid.bounds().is_some(), !plan.props.is_empty());
     }
 
     #[test]

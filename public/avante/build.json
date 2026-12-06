@@ -1,11 +1,12 @@
 {
-  "bytes": 84217,
+  "bytes": 84339,
   "budgetKb": 91,
-  "sha256": "d0f3d3cef2ad4c6e894a1893414a4af76165cd7551d8d10692327e1cd997902f",
-  "sources": "6d61c23a5f2f5e9f",
+  "sha256": "c518c825ac3525b2f4724c6082af98e519f8201e3892481db6f4944e2c41f4b4",
+  "sources": "cfa1c7114d9e9b38",
   "files": 9,
   "exports": [
     "av_advance",
+    "av_biome",
     "av_height",
     "av_init",
     "av_json",
@@ -30,8 +31,8 @@
     "memory"
   ],
   "bindings": {
-    "bytes": 112079,
-    "sha256": "d7ae0e65acb5b9618f943da6b043528da26233e80e7018f90689cd5884688780",
+    "bytes": 112352,
+    "sha256": "cb5fd5cad8ee18ef60d37254222f6c3ba93f2493503e3246b4ccdda49dc423fd",
     "glueBytes": 11051,
     "imports": [
       "__wbg___wbindgen_throw_4c88d8bf264fd984",
@@ -45,6 +46,7 @@
       "__wbindgen_free",
       "__wbindgen_start",
       "av_advance",
+      "av_biome",
       "av_height",
       "av_init",
       "av_json",

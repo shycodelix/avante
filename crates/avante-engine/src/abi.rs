@@ -50,6 +50,12 @@ static STATS: Buf<[f32; STATS_LEN]> = Buf(UnsafeCell::new([0.0; STATS_LEN]));
 const SECTOR_LEN: usize = 12;
 static SECTOR: Buf<[f32; SECTOR_LEN]> = Buf(UnsafeCell::new([0.0; SECTOR_LEN]));
 
+/// The plan's content vectors, kept between calls so asking about a sector twice
+/// does not allocate twice. They are internal: the block above is what crosses
+/// the boundary.
+static SECTOR_LANDMARKS: Buf<Vec<crate::procgen::Landmark>> = Buf(UnsafeCell::new(Vec::new()));
+static SECTOR_PROPS: Buf<Vec<crate::procgen::Prop>> = Buf(UnsafeCell::new(Vec::new()));
+
 fn pack_state() -> *const f32 {
     let world = world();
     let state = unsafe { &mut *STATE.0.get() };
@@ -257,7 +263,9 @@ pub extern "C" fn av_height(seed: u32, x: f64, z: f64) -> u32 {
 /// what a sector contains without reimplementing the generator.
 #[no_mangle]
 pub extern "C" fn av_sector(seed: u32, sx: i32, sy: i32, lod: u32) -> *const f32 {
-    let plan = crate::procgen::sector_plan(seed, sx, sy, lod);
+    let landmarks = unsafe { &mut *SECTOR_LANDMARKS.0.get() };
+    let props = unsafe { &mut *SECTOR_PROPS.0.get() };
+    let plan = crate::procgen::plan_into(seed, sx, sy, lod, landmarks, props);
     let block = unsafe { &mut *SECTOR.0.get() };
     block[0] = plan.origin_m[0] as f32;
     block[1] = plan.origin_m[1] as f32;
@@ -267,11 +275,20 @@ pub extern "C" fn av_sector(seed: u32, sx: i32, sy: i32, lod: u32) -> *const f32
     block[5] = plan.temperature_c as f32;
     block[6] = plan.humidity as f32;
     block[7] = plan.biome_index as f32;
-    block[8] = plan.landmarks.len() as f32;
-    block[9] = plan.props.len() as f32;
+    block[8] = plan.landmarks as f32;
+    block[9] = plan.props as f32;
     block[10] = plan.samples as f32;
     block[11] = plan.lod as f32;
     block.as_ptr()
+}
+
+/// A sector's biome as an index into `procgen::BIOMES`.
+///
+/// A caller that only needs the label should not pay for a plan: no height
+/// samples, no scatter, no allocation.
+#[no_mangle]
+pub extern "C" fn av_biome(seed: u32, sx: i32, sy: i32) -> u32 {
+    crate::procgen::biome_index(seed, sx, sy) as u32
 }
 
 #[no_mangle]

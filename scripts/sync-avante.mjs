@@ -217,7 +217,8 @@ function buildManifest() {
       "av_init", "av_state", "av_state_len", "av_spawn_target", "av_spawn_box",
       "av_respawn_target", "av_ray", "av_query", "av_last_hit", "av_last_hit_target",
       "av_advance", "av_set_driving", "av_shift", "av_move_target", "av_json", "av_json_len",
-      "av_stats", "av_stats_len", "av_height", "av_sector", "av_sector_len", "av_sector_digest",
+      "av_stats", "av_stats_len", "av_height", "av_biome", "av_sector", "av_sector_len",
+      "av_sector_digest",
     ],
     upstream: {
       repo: FAMILY_REPO,
@@ -277,6 +278,20 @@ function cargoPin(text) {
   if (!dependency) return null;
   const rev = /rev\s*=\s*"([0-9a-f]{7,40})"/.exec(dependency[1]);
   return rev ? rev[1] : null;
+}
+
+/** How old a pinned commit is, in whole days; `null` when it cannot be read. */
+function commitAge(sha) {
+  if (!sha) return null;
+  try {
+    const seconds = Number(
+      execFileSync("git", ["log", "-1", "--format=%ct", sha], { cwd: ROOT, encoding: "utf8" }).trim(),
+    );
+    if (!Number.isFinite(seconds) || seconds <= 0) return null;
+    return Math.max(0, Math.round((Date.now() / 1000 - seconds) / 86_400));
+  } catch {
+    return null;
+  }
 }
 
 /** The revision Cargo.lock resolved for `avante-engine`. */
@@ -493,7 +508,14 @@ for (const consumer of consumers) {
   }
 
   if (CHECK) {
-    note(`${consumer.id}: ${before.parts.join(", ")} — pinned ${short(before.pin)}, upstream ${short(target.commit)}`);
+    // A pin that is months old and one that is minutes old look the same in a
+    // short SHA; the age is what says whether this is drift or just the last
+    // release.
+    const age = commitAge(before.pin);
+    note(
+      `${consumer.id}: ${before.parts.join(", ")} — pinned ${short(before.pin)}` +
+        `${age === null ? "" : ` (${age}d old)`}, upstream ${short(target.commit)}`,
+    );
     rows.push({ id: consumer.id, state: "drift", commit: short(before.pin) });
     continue;
   }

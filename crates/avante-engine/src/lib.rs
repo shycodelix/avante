@@ -23,7 +23,10 @@ pub mod bindings;
 pub use broadphase::Grid;
 pub use ecs::{Allocator, BoxBody, Entity, Rng, Target};
 pub use physics::{ray_aabb, ray_sphere, step_body, Aabb, Ray, Sphere};
-pub use procgen::{hash2, height_cm, mix32, sector_plan, Landmark, Prop, SectorPlan, HEIGHT_CM, SECTOR_M};
+pub use procgen::{
+    biome_at, biome_index, hash2, height_cm, index_props, landmarks, mix32, nearest_prop, plan_into,
+    prop_aabb, scatter, sector_plan, Landmark, Prop, SectorHeader, SectorPlan, HEIGHT_CM, SECTOR_M,
+};
 pub use vehicle::{Vehicle, GEARS};
 
 /// The six roots every Avante scene has. Named after the tree a Roblox-trained
