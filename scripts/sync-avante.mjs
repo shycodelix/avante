@@ -239,6 +239,7 @@ function buildManifest() {
       sha256: digestTree(join(ROOT, SDK_DIR)),
       modules: [
         "index", "engine", "facade", "core", "async-io", "render", "physics-input", "media-compute",
+        "procgen", "assets",
       ],
     },
   };
@@ -455,6 +456,21 @@ if (WRITE) {
 // Stamping is its own job: `npm run manifest` must not move consumer pins just
 // because their checkouts happen to be discoverable.
 if (WRITE && !(CHECK || STRICT || BUILD || COMMIT || EMIT)) process.exit(problems.length ? 1 : 0);
+
+// A committed manifest that disagrees with the tree is drift of its own: an
+// SDK-only change leaves every consumer pin current (the engine bytes did not
+// move) but still makes `avante.manifest.json` a lie about what shipped.
+if (!WRITE) {
+  const committed = readJson(MANIFEST);
+  if (committed) {
+    const drift = [];
+    if (committed.version !== manifest.version) drift.push(`version ${committed.version} -> ${manifest.version}`);
+    if (committed.artifacts?.raw?.sha256 !== manifest.artifacts.raw.sha256) drift.push("raw module");
+    if (committed.artifacts?.bindings?.sha256 !== manifest.artifacts.bindings.sha256) drift.push("bindings module");
+    if (committed.sdk?.sha256 !== manifest.sdk.sha256) drift.push("SDK tree");
+    if (drift.length) note(`avante.manifest.json is stale (${drift.join(", ")}) — run \`npm run manifest\``);
+  }
+}
 
 const target = { commit: manifest.upstream.commit, version: manifest.version };
 const consumers = resolveConsumers();

@@ -149,6 +149,23 @@ export function createGovernor(
       const tier = changed || engine.tier;
       return { tier, label: TIERS[tier].label, scale, motion };
     },
+    /**
+     * Streaming pressure, folded into the same demotion counter `measure` uses.
+     *
+     * Frame time tells you the scene is too heavy *now*; a backlog tells you it
+     * is about to be, because every deferred sector becomes a hitch when it is
+     * finally generated. Two units of pressure per call means a sustained
+     * backlog reaches `patience` roughly half as fast as sustained jank, which
+     * is the right order: never demote a device for one slow frame, do demote it
+     * for a ring it cannot keep resident.
+     *
+     * @param {{deferred?: number, queued?: number, budget?: number}} [pressure]
+     */
+    observeStream({ deferred = 0, queued = 0, budget = 4 } = {}) {
+      const crowded = deferred > budget * 2 || queued > budget * 4;
+      over = crowded ? over + 2 : Math.max(0, over - 1);
+      return { deferred, queued, crowded, pressure: over };
+    },
     reset() {
       over = 0;
       good = 0;

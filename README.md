@@ -160,10 +160,45 @@ const bytes = await handle.promise;
 pool.release("flora.conifer");
 ```
 
+A plan is small and fully described:
+
+| field | type | meaning |
+| --- | --- | --- |
+| `seed`, `sx`, `sy`, `lod` | integers | the whole identity of the sector |
+| `originM` | `[x, z]` | world metres of the sector's corner |
+| `biome` | label | one of `BIOMES` |
+| `temperatureC`, `humidity` | integers | climate, deterministic per sector |
+| `height` | `{ minCm, maxCm, meanCm, samples }` | the envelope over a 5×5 sample grid |
+| `landmarks` | `{ kind, x, z, yCm, radiusM }[]` | 0–2, each on the terrain |
+| `props` | `{ asset, x, z, yCm, scaleQ8, yawMilli }[]` | 3–12, thinned by LOD |
+| `digest` | 32-bit word | cheap identity for caches, logs and regressions |
+
+Around those two primitives:
+
+- `createSectorCache({ limit })` keeps the last N plans and hands back the *same*
+frozen object, so the streamer and the renderer do not both generate a sector.
+- `buildSectorMesh(plan, { stride })` turns a plan into world-space
+`Float32Array` positions plus a `Uint32Array` index buffer — a sector is drawable
+with no per-renderer mapping code.
+- `batchInstances(props, { planes })` (in `render`) groups scatter into one batch
+per asset id and culls whole batches against the frustum.
+- `sectorPlanAsync(seed, sx, sy, lod, { yieldTo })` builds the identical plan off
+the frame that asked for it, for a far ring that would otherwise hitch.
+- `describeStreamPlan(plan)` is the one-line HUD: `4 load / 2 evict / 169 resident`.
+- `governor.observeStream({ deferred, queued, budget })` folds a streaming backlog
+into the same demotion counter frame time uses: a ring the device cannot keep
+resident is demoted before it stutters.
+- `pool.pump({ deadlineMs })` adds a wall-clock budget to the item and byte
+budgets, `pool.stats().latency` reports p50/p95 load times, and `pool.credits()`
+returns one attribution line per settled digest for a generated credits screen.
+
 `npm run smoke:sdk` exercises both modules headlessly: determinism across seeds,
 integer heights in range, seam continuity, LOD thinning, predictive prefetch,
 eviction order, catalogue rejection, digest dedupe, priority, cancellation,
-fallback and eviction.
+fallback and eviction. `npm run procgen:report -- --seed 9719 --radius 8` prints
+what a seed actually generates — biome shares, height envelope, props and
+landmarks per sector — so tuning is reviewed as numbers, and it flags a biome no
+sector reaches.
 
 ## Releasing to the consumers
 

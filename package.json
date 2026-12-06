@@ -10,6 +10,7 @@
     "changelog": "node scripts/changelog.mjs",
     "smoke": "node scripts/smoke-avante.mjs",
     "smoke:sdk": "node scripts/smoke-sdk.mjs",
+    "procgen:report": "node scripts/procgen-report.mjs",
     "manifest": "node scripts/sync-avante.mjs --write",
     "sync": "node scripts/sync-avante.mjs",
     "sync:check": "node scripts/sync-avante.mjs --check",

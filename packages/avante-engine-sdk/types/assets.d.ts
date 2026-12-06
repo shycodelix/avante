@@ -12,6 +12,8 @@ export interface CatalogEntry {
   bytes: number;
   digest: string;
   tags?: string[];
+  /** The credit line a shipped catalogue owes, e.g. "Kenney (CC0)". */
+  attribution?: string;
 }
 
 export interface Catalog {
@@ -52,6 +54,8 @@ export interface AssetPoolOptions {
   budget?: { perFrame?: number; bytesPerFrame?: number; maxConcurrent?: number };
   cacheBudgetBytes?: number;
   fallback?: boolean;
+  /** Injected clock, for deterministic latency tests. Defaults to `Date.now`. */
+  now?: () => number;
 }
 
 export interface AssetPoolStats {
@@ -66,15 +70,24 @@ export interface AssetPoolStats {
   deduped: number;
   failures: number;
   cancelled: number;
+  /** Load durations: p50 and p95 in milliseconds, over the last 128 loads. */
+  latency: { p50: number; p95: number; samples: number };
 }
 
 export interface AssetPool {
   use(validation: CatalogValidation): number;
   entry(id: string): CatalogEntry | null;
   request(id: string, options?: { priority?: number }): AssetHandle;
-  pump(frame?: { items?: number; bytes?: number }): { started: number; bytes: number; queued: number };
+  pump(frame?: { items?: number; bytes?: number; deadlineMs?: number }): {
+    started: number;
+    bytes: number;
+    queued: number;
+    elapsedMs: number;
+  };
   release(id: string): boolean;
   seed(id: string, value: unknown): boolean;
+  /** One line per settled asset that carries an `attribution`, deduplicated. */
+  credits(): { id: string; attribution: string }[];
   stats(): AssetPoolStats;
   dispose(): void;
 }

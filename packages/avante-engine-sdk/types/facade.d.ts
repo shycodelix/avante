@@ -22,6 +22,15 @@ export interface Governor {
   readonly motion: "full" | "reduced";
   /** `null` when neither the tier nor the scale moved. */
   measure(frameMs: number): GovernorChange | null;
+  /**
+   * Fold a streaming backlog into the demotion counter, so a ring the device
+   * cannot keep resident is demoted before it stutters.
+   */
+  observeStream(pressure?: {
+    deferred?: number;
+    queued?: number;
+    budget?: number;
+  }): { deferred: number; queued: number; crowded: boolean; pressure: number };
   reset(): void;
 }
 

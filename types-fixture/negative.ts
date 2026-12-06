@@ -6,7 +6,7 @@
    refuses.
    --------------------------------------------------------------------------- */
 
-import { PRESET_BADGE, adaptResolution, readInChunks } from "@avante/sdk";
+import { PRESET_BADGE, adaptResolution, buildSectorMesh, createSectorCache, readInChunks, sectorPlan } from "@avante/sdk";
 import type { Engine } from "@avante/sdk";
 
 declare const engine: Engine;
@@ -32,6 +32,15 @@ export async function negatives(): Promise<void> {
 
   // @ts-expect-error — readInChunks needs a source
   await readInChunks();
+
+  // @ts-expect-error — a sector plan needs a seed and both coordinates
+  sectorPlan(7, 0);
+
+  // @ts-expect-error — a mesh stride is a number of cells, not a string
+  buildSectorMesh(sectorPlan(7, 0, 0), { stride: "8" });
+
+  // @ts-expect-error — the cache limit is a number
+  createSectorCache({ limit: "lots" });
 
   return void distance;
 }

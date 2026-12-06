@@ -1,4 +1,5 @@
 import type { Vec3 } from "./engine.js";
+import type { ScatteredProp } from "./procgen.js";
 
 export interface Preset {
   id: string;
@@ -61,6 +62,12 @@ export declare function isVisible(options: {
   distance?: number;
   drawDistance?: number;
 }): boolean;
+
+/** One instance batch per asset id, culled by the frustum as whole batches. */
+export declare function batchInstances(
+  props: Iterable<ScatteredProp>,
+  options?: { planes?: Plane[] | null; cull?: boolean },
+): { batches: Map<string, ScatteredProp[]>; visible: number; culled: number };
 
 export declare const CONTRAST: { normal: number; large: number };
 

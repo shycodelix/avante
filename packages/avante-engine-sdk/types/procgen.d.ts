@@ -2,11 +2,14 @@
    module: `types-fixture/index.ts` compiles against these, so a drift fails
    `npm run typecheck` instead of a consumer's editor. */
 
+export type Biome = "lush" | "desert" | "frozen" | "volcanic" | "ocean" | "toxic";
+export type LandmarkKind = "monolith" | "crash-site" | "outpost" | "geyser" | "ruin";
+
 export declare const SECTOR_M: number;
 export declare const HEIGHT_CM: number;
-export declare const BIOMES: readonly string[];
-export declare const BIOME_PROPS: Readonly<Record<string, readonly string[]>>;
-export declare const LANDMARK_KINDS: readonly string[];
+export declare const BIOMES: readonly Biome[];
+export declare const BIOME_PROPS: Readonly<Record<Biome, readonly string[]>>;
+export declare const LANDMARK_KINDS: readonly LandmarkKind[];
 export declare const LOD_RADII: readonly number[];
 export declare const LOD_DISTANCE_M: readonly number[];
 
@@ -21,15 +24,15 @@ export declare function sectorOf(worldX: number, worldZ: number): { sx: number; 
 export declare function heightCm(seed: number, worldX: number, worldZ: number): number;
 export declare function heightM(seed: number, worldX: number, worldZ: number): number;
 
-export declare function biomeAt(seed: number, sx: number, sy: number): string;
+export declare function biomeAt(seed: number, sx: number, sy: number): Biome;
 export declare function climateAt(
   seed: number,
   sx: number,
   sy: number,
-): { biome: string; temperatureC: number; humidity: number };
+): { biome: Biome; temperatureC: number; humidity: number };
 
 export interface Landmark {
-  kind: string;
+  kind: LandmarkKind;
   x: number;
   z: number;
   yCm: number;
@@ -53,7 +56,7 @@ export interface SectorPlan {
   sy: number;
   lod: number;
   originM: [number, number];
-  biome: string;
+  biome: Biome;
   temperatureC: number;
   humidity: number;
   height: { minCm: number; maxCm: number; meanCm: number; samples: number };
@@ -65,6 +68,33 @@ export interface SectorPlan {
 export declare function landmarks(seed: number, sx: number, sy: number): Landmark[];
 export declare function scatter(seed: number, sx: number, sy: number, lod?: number): ScatteredProp[];
 export declare function sectorPlan(seed: number, sx: number, sy: number, lod?: number): SectorPlan;
+export declare function sectorPlanAsync(
+  seed: number,
+  sx: number,
+  sy: number,
+  lod?: number,
+  options?: { yieldTo?: () => void | Promise<void> },
+): Promise<SectorPlan>;
+
+export interface SectorCache {
+  get(seed: number, sx: number, sy: number, lod?: number): SectorPlan;
+  has(seed: number, sx: number, sy: number, lod?: number): boolean;
+  readonly size: number;
+  clear(): void;
+}
+
+export declare function createSectorCache(options?: { limit?: number }): SectorCache;
+
+export interface SectorMesh {
+  /** `[x, y, z]` triples in world metres. */
+  positions: Float32Array;
+  indices: Uint32Array;
+  stride: number;
+  vertices: number;
+  triangles: number;
+}
+
+export declare function buildSectorMesh(plan: SectorPlan, options?: { stride?: number }): SectorMesh;
 
 export declare function lodFor(distanceM: number): number;
 export declare function lodRadius(lod: number): number;
@@ -98,3 +128,6 @@ export interface StreamOptions {
 }
 
 export declare function planStream(options: StreamOptions): StreamPlan;
+
+/** One line for a HUD: `4 load / 2 evict / 169 resident`. */
+export declare function describeStreamPlan(plan: StreamPlan): string;

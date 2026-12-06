@@ -276,6 +276,130 @@ export function sectorPlan(seed, sx, sy, lod = 0) {
   };
 }
 
+/**
+ * A bounded cache of sector plans.
+ *
+ * The streamer and the renderer ask for the same sector in the same frame, and
+ * a plan is not free (25 height samples). This keeps the last `limit` plans by
+ * `(seed, sx, sy, lod)` and hands back the *same* object, so a resident sector
+ * costs a `Map` lookup. Eviction is insertion-order (LRU on read), which is
+ * enough for a ring that moves forward: the sectors dropped are the ones behind
+ * the camera.
+ *
+ * The returned plan must be treated as read-only; the cache does not deep-freeze
+ * because a renderer may want to attach a mesh to it.
+ *
+ * @param {{limit?: number}} [options]
+ */
+export function createSectorCache({ limit = 256 } = {}) {
+  const max = Math.max(1, limit | 0);
+  const plans = new Map();
+  return {
+    get(seed, sx, sy, lod = 0) {
+      const key = `${seed}|${sx},${sy}|${lod}`;
+      const hit = plans.get(key);
+      if (hit) {
+        // Re-insert so the read counts as recent, which is what makes the
+        // eviction order "behind the camera" rather than "first asked for".
+        plans.delete(key);
+        plans.set(key, hit);
+        return hit;
+      }
+      const plan = sectorPlan(seed, sx, sy, lod);
+      Object.freeze(plan);
+      plans.set(key, plan);
+      if (plans.size > max) plans.delete(plans.keys().next().value);
+      return plan;
+    },
+    get size() {
+      return plans.size;
+    },
+    has(seed, sx, sy, lod = 0) {
+      return plans.has(`${seed}|${sx},${sy}|${lod}`);
+    },
+    clear() {
+      plans.clear();
+    },
+  };
+}
+
+/**
+ * One sector as a drawable patch: a `(stride+1)²` heightfield in world metres
+ * and the triangle index buffer that connects it.
+ *
+ * Positions are `[x, y, z]` triples in world space, so a mesh can be dropped
+ * into a scene with no per-sector transform. `indices` is a `Uint32Array` of
+ * two triangles per cell; a `Uint16Array` would cap a sector at 65 535 vertices,
+ * which a stride of 180 would reach.
+ *
+ * @param {object} plan a value from `sectorPlan`
+ * @param {{stride?: number}} [options] vertices per side, 1..256
+ */
+export function buildSectorMesh(plan, { stride = 8 } = {}) {
+  const steps = Math.max(1, Math.min(256, stride | 0));
+  const side = steps + 1;
+  const positions = new Float32Array(side * side * 3);
+  const step = SECTOR_M / steps;
+  const originX = plan.originM[0];
+  const originZ = plan.originM[1];
+
+  let cursor = 0;
+  for (let iz = 0; iz < side; iz += 1) {
+    for (let ix = 0; ix < side; ix += 1) {
+      const x = originX + ix * step;
+      const z = originZ + iz * step;
+      positions[cursor] = x;
+      positions[cursor + 1] = heightCm(plan.seed, x, z) / 100;
+      positions[cursor + 2] = z;
+      cursor += 3;
+    }
+  }
+
+  const indices = new Uint32Array(steps * steps * 6);
+  let triangle = 0;
+  for (let iz = 0; iz < steps; iz += 1) {
+    for (let ix = 0; ix < steps; ix += 1) {
+      const topLeft = iz * side + ix;
+      const topRight = topLeft + 1;
+      const bottomLeft = topLeft + side;
+      const bottomRight = bottomLeft + 1;
+      indices[triangle] = topLeft;
+      indices[triangle + 1] = bottomLeft;
+      indices[triangle + 2] = topRight;
+      indices[triangle + 3] = topRight;
+      indices[triangle + 4] = bottomLeft;
+      indices[triangle + 5] = bottomRight;
+      triangle += 6;
+    }
+  }
+
+  return { positions, indices, stride: steps, vertices: side * side, triangles: steps * steps * 2 };
+}
+
+/**
+ * A plan in one line, for a HUD or a log: what is loading, what is going, and
+ * how much is resident. Never throws on a plan that has no camera.
+ */
+export function describeStreamPlan(plan) {
+  if (!plan || !plan.centre) return "no camera";
+  const deferred = plan.deferred ? ` / ${plan.deferred} deferred` : "";
+  return `${plan.load.length} load / ${plan.evict.length} evict / ${plan.keep} resident${deferred}`;
+}
+
+/**
+ * `sectorPlan`, but off the frame that asked for it.
+ *
+ * A far ring can be 169 sectors; generating them inside one frame is a visible
+ * hitch even at a few hundred microseconds each. This yields once, then builds
+ * the identical plan. `yieldTo` is injectable so a host can use its own
+ * scheduler (an idle callback, a worker ping) instead of a macrotask.
+ */
+export async function sectorPlanAsync(seed, sx, sy, lod = 0, { yieldTo } = {}) {
+  if (typeof yieldTo === "function") await yieldTo();
+  else await new Promise((resolve) => setTimeout(resolve, 0));
+  return sectorPlan(seed, sx, sy, lod);
+}
+
 /* ---------- streaming ---------- */
 
 /** The LOD a distance from the camera earns. */

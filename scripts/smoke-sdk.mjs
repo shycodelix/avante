@@ -896,7 +896,9 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
 
   const first = pool.request("flora.conifer");
   const shared = pool.request("rock.moss", { priority: 5 });
-  equal(pool.pump(), { started: 1, bytes: 10, queued: 0 }, "one load starts inside a budget of two and a cap of one");
+  const firstPump = pool.pump();
+  equal([firstPump.started, firstPump.bytes, firstPump.queued], [1, 10, 0], "one load starts inside a budget of two and a cap of one");
+  check(firstPump.elapsedMs >= 0, "the pump reports the time it spent");
   equal(loads, ["flora.conifer"], "two ids that share a digest make one fetch");
   equal(await first.promise, await shared.promise, "the shared request resolves to the same asset");
   equal(pool.stats().deduped, 1, "the reuse is counted as a dedupe");
@@ -991,6 +993,115 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   const doomed = disposing.request("rock.moss");
   disposing.dispose();
   equal(await doomed.promise.then(() => "resolved", (error) => error.name), "AbortError", "disposing settles queued requests");
+}
+
+/* ---------- procgen: cache, mesh, async plans and the HUD line ---------- */
+{
+  const cache = procgen.createSectorCache({ limit: 2 });
+  const first = cache.get(7, 0, 0);
+  check(cache.get(7, 0, 0) === first, "a resident sector is handed back as the same object");
+  equal(cache.size, 1, "two reads of one sector are one entry");
+  cache.get(7, 1, 0);
+  cache.get(7, 2, 0);
+  equal(cache.size, 2, "the cache never exceeds its limit");
+  check(!cache.has(7, 0, 0), "the least recently used sector is the one evicted");
+  equal(cache.get(7, 0, 0).digest, first.digest, "an evicted sector regenerates identically");
+  check(Object.isFrozen(first), "a cached plan is frozen so a renderer cannot corrupt the cache");
+  cache.clear();
+  equal(cache.size, 0, "clear empties the cache");
+
+  const plan = procgen.sectorPlan(7, 0, 0, 0);
+  const mesh = procgen.buildSectorMesh(plan, { stride: 4 });
+  equal(mesh.positions.length, 25 * 3, "a stride of four is five vertices a side");
+  equal(mesh.indices.length, 16 * 6, "two triangles per cell, three indices each");
+  equal([mesh.vertices, mesh.triangles], [25, 32], "the counts agree with the buffers");
+  equal([mesh.positions[0], mesh.positions[2]], [0, 0], "the mesh starts on the sector's corner");
+  check(Math.abs(mesh.positions[1] - procgen.heightCm(7, 0, 0) / 100) < 1e-6, "the first vertex sits on the terrain");
+  check(Math.abs(mesh.positions[73] - procgen.heightCm(7, 64, 64) / 100) < 1e-6, "the last vertex is the far corner at the same height as the function");
+  equal(mesh.positions[74], 64, "the last vertex is a full sector out in z");
+  check(mesh.indices.every((index) => index < mesh.vertices), "every index addresses a real vertex");
+  equal(procgen.buildSectorMesh(plan, { stride: 0 }).stride, 1, "a stride below one is clamped, not a division by zero");
+
+  equal(
+    procgen.describeStreamPlan(procgen.planStream({ camera: { x: 0, z: 0 }, budget: 2 })),
+    "2 load / 0 evict / 169 resident / 167 deferred",
+    "the HUD line reports load, evict, resident and deferred",
+  );
+  equal(procgen.describeStreamPlan(procgen.planStream({ camera: { x: Number.NaN, z: 0 } })), "no camera", "a plan with no camera says so");
+
+  const asyncPlan = await procgen.sectorPlanAsync(7, 0, 0, 0, { yieldTo: () => Promise.resolve() });
+  equal(asyncPlan.digest, plan.digest, "the async plan is exactly the sync plan");
+}
+
+/* ---------- render: instancing batches ---------- */
+{
+  const plan = procgen.sectorPlan(7, 0, 0, 0);
+  const everything = render.batchInstances(plan.props);
+  equal(everything.visible, plan.props.length, "without a frustum every prop is drawn");
+  equal(everything.culled, 0, "nothing is culled without planes");
+  check(everything.batches.size <= 4, "props collapse into the biome's palette of batches");
+  check([...everything.batches.values()].every((batch) => batch.length > 0), "no batch is empty");
+
+  const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const culled = render.batchInstances(plan.props, { planes: render.frustumPlanes(identity) });
+  equal(culled.visible + culled.culled, plan.props.length, "every prop is either drawn or culled, never both");
+  const none = render.batchInstances([], { planes: render.frustumPlanes(identity) });
+  equal([none.visible, none.batches.size], [0, 0], "no props means no batches");
+}
+
+/* ---------- assets: deadline budget, latency, credits ---------- */
+{
+  let clock = 0;
+  const digest = "c".repeat(64);
+  const catalogue = assets.validateCatalog({
+    format: "avante.assets",
+    version: 1,
+    license: "CC0-1.0",
+    entries: [
+      { id: "flora.conifer", url: "https://cdn.test/conifer.glb", kind: "model", bytes: 10, digest, attribution: "Kenney (CC0)" },
+      { id: "flora.fern", url: "https://cdn.test/fern.glb", kind: "model", bytes: 10, digest, attribution: "Kenney (CC0)" },
+    ],
+  });
+  check(catalogue.ok, `attribution is accepted: ${catalogue.errors.join("; ")}`);
+  check(!assets.validateCatalog({
+    format: "avante.assets", version: 1, license: "CC0-1.0",
+    entries: [{ id: "x.y", url: "https://x/y", kind: "model", bytes: 1, digest, attribution: 7 }],
+  }).ok, "a non-string attribution is rejected");
+
+  const pool = assets.createAssetPool({
+    load: async (entry) => {
+      clock += 5;
+      return entry.id;
+    },
+    budget: { perFrame: 5 },
+    now: () => clock,
+  });
+  pool.use(catalogue);
+  const conifer = pool.request("flora.conifer");
+  pool.request("flora.fern");
+  const pumped = pool.pump({ deadlineMs: 1 });
+  equal(pumped.started, 1, "the wall-clock budget stops the second load in the same frame");
+  equal(pumped.elapsedMs, 5, "the frame reports what it spent");
+  await conifer.promise;
+  equal(pool.stats().latency.p50, 5, "the load duration is measured, not guessed");
+  equal(pool.stats().latency.samples, 1, "one load, one sample");
+  equal(pool.credits().length, 1, "a shared digest is credited once, not once per id");
+  equal(pool.credits()[0].attribution, "Kenney (CC0)", "the credit line comes from the catalogue");
+  pool.dispose();
+}
+
+/* ---------- facade: streaming pressure reaches the governor ---------- */
+{
+  const engine = { tier: "high", setTier(next) { this.tier = next; } };
+  const governor = facade.createGovernor(engine, { patience: 3, cooldown: 0, now: () => 0 });
+  const calm = governor.observeStream({ deferred: 1, queued: 2, budget: 4 });
+  check(!calm.crowded && calm.pressure === 0, "a small backlog is not pressure");
+  const crowded = governor.observeStream({ deferred: 40, queued: 0, budget: 4 });
+  check(crowded.crowded && crowded.pressure === 2, "a backlog past twice the budget is pressure");
+  equal(governor.observeStream({ deferred: 0, queued: 20, budget: 4 }).pressure, 4, "a deep request queue is pressure too");
+  equal(governor.observeStream({ deferred: 0, queued: 3, budget: 4 }).pressure, 3, "one calm frame relieves one unit");
+  governor.reset();
+  equal(governor.observeStream({}).pressure, 0, "reset clears the pressure, not just the frame counter");
 }
 
 /* ---------- the check inventory is a contract of its own ---------- */

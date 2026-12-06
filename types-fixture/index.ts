@@ -13,7 +13,9 @@ import {
   TIERS,
   UI_TOKENS,
   adaptResolution,
+  batchInstances,
   bindVisibility,
+  buildSectorMesh,
   chunkBuffer,
   cm360,
   convertSensitivity,
@@ -22,11 +24,13 @@ import {
   createEngine,
   createGovernor,
   createScheduler,
+  createSectorCache,
   createSpatialHash,
   createStore,
   createTaskScheduler,
   createTelemetrySocket,
   createWorkerPool,
+  describeStreamPlan,
   detectBackend,
   downmix,
   frustumPlanes,
@@ -44,6 +48,7 @@ import {
   sceneCuts,
   sectorKey,
   sectorPlan,
+  sectorPlanAsync,
   sensitivityFor,
   sphereInFrustum,
   sweepRay,
@@ -61,6 +66,7 @@ import type {
   Governor,
   Hit,
   ScatteredProp,
+  SectorMesh,
   SectorPlan,
   Segment,
   Stats,
@@ -157,10 +163,20 @@ export async function exercise(): Promise<number> {
     loaded: [resident],
     budget: 3,
   });
+  const mesh: SectorMesh = buildSectorMesh(plan, { stride: 4 });
+  const cached = createSectorCache({ limit: 8 });
+  const residentPlan: SectorPlan = cached.get(7, 0, 0, 0);
+  const hud: string = describeStreamPlan(streaming);
+  const paced: Promise<SectorPlan> = sectorPlanAsync(7, 0, 0, 0, { yieldTo: () => {} });
+  const instanced = batchInstances(plan.props, { planes: null });
+
   const catalogue: CatalogValidation = validateCatalog({ format: "avante.assets", version: 1, license: "CC0-1.0", entries: [] });
   const assetPool: AssetPool = createAssetPool({
     load: async (entry, signal) => (signal.aborted ? null : entry.id),
   });
+  const pumped = assetPool.pump({ deadlineMs: 2 });
+  const credits: { id: string; attribution: string }[] = assetPool.credits();
+  const pressure = governor.observeStream({ deferred: 0, queued: 1, budget: 4 });
 
   // Touch the remaining values so nothing above is merely declared.
   return (
@@ -172,6 +188,7 @@ export async function exercise(): Promise<number> {
     Number(inside) + Number(reduced) + CONTRAST.normal + UI_TOKENS.text.length +
     PRESET_BADGE.high.length + ROOTS.length + STATE.px + TIERS.high.label.length + Number(broadphase) +
     plan.biome.length + prop.yawMilli + altitude + streaming.load.length + streaming.evict.length +
-    catalogue.errors.length + assetPool.stats().queued
+    catalogue.errors.length + assetPool.stats().queued + mesh.vertices + residentPlan.digest +
+    hud.length + (await paced).digest + instanced.visible + pumped.started + credits.length + pressure.pressure
   );
 }

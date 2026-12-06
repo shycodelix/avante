@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- cache, mesh and instancing for streamed sectors (5582f49)
 - generate sectors from a seed and stream free assets (7dddd19)
 - sync consumers by their real pins, with an emit path (a7c773a)
 - preset badges, a plane cache, tier cooldown and framed telemetry (db90577)
@@ -58,4 +59,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 39 commits scanned -->
+<!-- 40 commits scanned -->

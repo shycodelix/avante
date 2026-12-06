@@ -1,0 +1,66 @@
+# The procedural contract
+
+A world in Avante is a number, not a file. This document says what that number
+guarantees, so a generator change is a versioned decision rather than a silent
+world change that invalidates every saved seed.
+
+## What is promised
+
+For a fixed `(seed, sectorX, sectorY, lod)`:
+
+1. `heightCm`, `biomeAt`, `climateAt`, `landmarks`, `scatter` and `sectorPlan`
+   return identical values on every machine, in every engine version that keeps
+   this contract's digest. They are pure integer/fixed-point functions: no
+   floats, no clock, no `Math.random`, no locale.
+2. Terrain is a function of **world position**, not of a sector. Two adjacent
+   sectors meet without a seam because they sample the same function at the
+   boundary; `heightCm(63.9)` and `heightCm(64.1)` differ by the slope, not by a
+   sector edge.
+3. A landmark's `yCm` equals `heightCm(seed, x, z)`. Anything placed by the plan
+   sits on the ground the plan itself reports.
+4. A sector can be generated, dropped and regenerated in any order. There is no
+   accumulation: the 10 000th sector costs the same as the first and depends on
+   nothing before it.
+
+## What the digest covers
+
+`plan.digest` is a 32-bit hash of `(seed, sx, sy)`. It is what a cache, a log or
+a test compares. If a change to the generator alters **any** field of any sector
+for any seed, the digest for the affected sectors changes, and
+`scripts/smoke-sdk.mjs` fails on the pinned fixture (`sectorPlan(7, 0, 0)` →
+`1238538846`, biome `toxic`, `heightCm(7, 0, 0) === 438`).
+
+Changing those pinned values is allowed — it is sometimes the point — but it is a
+**world-breaking change**:
+
+- update the pinned fixture and the golden check file in the same commit;
+- bump the SDK minor version, because saved seeds will render differently;
+- note it in `CHANGELOG.md` under a `Changed` heading.
+
+Changing a value that is *not* pinned (a new biome reaching an existing seed, a
+different palette order) also changes plans. When in doubt, treat it as breaking.
+
+## What may change without breaking the contract
+
+- Adding a new exported helper (`createSectorCache`, `buildSectorMesh`,
+  `batchInstances`, `describeStreamPlan`) that computes from plans rather than
+  changing them.
+- Adding a biome, landmark kind or catalogue id, **provided** the existing
+  selection arithmetic is unchanged. `BIOMES.length` is part of the hash's
+  modulo, so appending a biome *reassigns every sector*. That is breaking: change
+  the biome modulus deliberately, or version it with a salt.
+- Performance work: memoising `heightCm`, caching plans, vectorising the mesh
+  builder. Results must stay bit-identical, and the smoke fixtures will say so.
+
+## LOD is a view, not a world
+
+`lod` only thins `props` (0 keeps every prop, 1 every other, 2 none). Terrain,
+biome, climate, landmarks and the digest are **identical at every LOD**: a sector
+does not become a different place because it is far away.
+
+## Streaming policy is not part of the contract
+
+`planStream` is a *policy*: what is loaded this frame and what is evicted. It can
+change freely without touching generation. It answers from the camera, its
+velocity and the resident set, and it never mutates state — the caller owns the
+set, which is what makes it testable and what makes a rollback trivial.

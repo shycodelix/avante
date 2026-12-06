@@ -173,6 +173,42 @@ export function isVisible({ planes, position, radius = 0, distance = 0, drawDist
    ------------------------------------------------------------------------- */
 
 /** The AA floor for normal text, and the one that applies to large text. */
+/**
+ * Group scattered props into one instance batch per asset id, culling whole
+ * batches against the frustum.
+ *
+ * A near sector is ~10 props but a horizon is thousands, and a draw call per
+ * prop is what turns a procedural world into a slideshow. Batches also make the
+ * asset pool's work visible: one batch means one loaded kit, one material, one
+ * instance buffer.
+ *
+ * @param {Iterable<object>} props from `sectorPlan().props` (any sector count)
+ * @param {{planes?: number[][]|null, cull?: boolean}} [options]
+ * @returns {{batches: Map<string, object[]>, visible: number, culled: number}}
+ */
+export function batchInstances(props, { planes = null, cull = true } = {}) {
+  const batches = new Map();
+  let visible = 0;
+  let culled = 0;
+
+  for (const prop of props ?? []) {
+    const position = { x: prop.x, y: (prop.yCm ?? 0) / 100, z: prop.z };
+    // A prop scales with its sector entry; a 0.5x tree still needs a radius, so
+    // the floor is half a metre rather than zero.
+    const radius = Math.max(0.5, (prop.scaleQ8 ?? 256) / 256);
+    if (cull && planes && !sphereInFrustum(planes, position, radius)) {
+      culled += 1;
+      continue;
+    }
+    const batch = batches.get(prop.asset);
+    if (batch) batch.push(prop);
+    else batches.set(prop.asset, [prop]);
+    visible += 1;
+  }
+
+  return { batches, visible, culled };
+}
+
 export const CONTRAST = { normal: 4.5, large: 3 };
 
 /**

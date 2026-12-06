@@ -70,6 +70,9 @@ export function validateCatalog(input) {
     if (entry.tags !== undefined && (!Array.isArray(entry.tags) || entry.tags.some((tag) => typeof tag !== "string"))) {
       errors.push(`${where}.tags must be an array of strings`);
     }
+    if (entry.attribution !== undefined && typeof entry.attribution !== "string") {
+      errors.push(`${where}.attribution must be a string`);
+    }
     if (typeof entry.id === "string" && !byId.has(entry.id)) byId.set(entry.id, entry);
   });
 
@@ -126,6 +129,13 @@ export function createAssetPool(options = {}) {
     maxConcurrent: Number.isInteger(options.budget?.maxConcurrent) ? options.budget.maxConcurrent : 4,
   };
   const cacheBudgetBytes = Number.isFinite(options.cacheBudgetBytes) ? options.cacheBudgetBytes : 64_000_000;
+  const now = typeof options.now === "function" ? options.now : () => Date.now();
+  // A bounded ring of load durations: enough for a p95 a HUD can believe, small
+  // enough that a ten-hour session cannot grow it.
+  const LATENCIES = 128;
+  const latencies = new Float64Array(LATENCIES);
+  let latencyCount = 0;
+  let latencyCursor = 0;
 
   /** @type {Map<string, object>} id -> entry */
   const entries = new Map();
@@ -147,6 +157,12 @@ export function createAssetPool(options = {}) {
     return total;
   };
 
+  const record = (startedAt) => {
+    latencies[latencyCursor] = Math.max(0, now() - startedAt);
+    latencyCursor = (latencyCursor + 1) % LATENCIES;
+    latencyCount = Math.min(LATENCIES, latencyCount + 1);
+  };
+
   const settle = (ticket, value) => {
     const slot = slots.get(ticket.entry.digest);
     if (slot) {
@@ -155,6 +171,7 @@ export function createAssetPool(options = {}) {
       slot.bytes = Number(ticket.entry.bytes) || 0;
     }
     inflight = Math.max(0, inflight - 1);
+    record(ticket.startedAt);
     ticket.resolve(value);
   };
 
@@ -171,6 +188,7 @@ export function createAssetPool(options = {}) {
 
   const start = async (ticket) => {
     ticket.started = true;
+    ticket.startedAt = now();
     inflight += 1;
     try {
       const value = await load(ticket.entry, ticket.controller.signal);
@@ -296,24 +314,31 @@ export function createAssetPool(options = {}) {
     },
 
     /**
-     * Start queued loads, highest priority first, until this frame's item and
-     * byte budgets are spent or the concurrency cap is reached. Call once per
-     * frame: it is the frame-time governor for downloads.
+     * Start queued loads, highest priority first, until this frame's item, byte
+     * or wall-clock budget is spent or the concurrency cap is reached. Call once
+     * per frame: it is the frame-time governor for downloads.
      *
-     * @param {{items?: number, bytes?: number}} [frame]
-     * @returns {{started: number, bytes: number, queued: number}}
+     * `deadlineMs` is the third budget and the one a slow decoder needs: item
+     * and byte counts say nothing about a 40 ms re-upload, but the clock does.
+     * At least one item always starts, so a zero-length frame still progresses.
+     *
+     * @param {{items?: number, bytes?: number, deadlineMs?: number}} [frame]
+     * @returns {{started: number, bytes: number, queued: number, elapsedMs: number}}
      */
     pump(frame = {}) {
       const items = Number.isFinite(frame.items) ? Math.max(0, frame.items) : budget.perFrame;
       const bytes = Number.isFinite(frame.bytes) ? Math.max(0, frame.bytes) : budget.bytesPerFrame;
+      const deadline = Number.isFinite(frame.deadlineMs) ? Math.max(0, frame.deadlineMs) : Infinity;
+      const began = now();
       let started = 0;
       let planned = 0;
 
       while (queue.length && started < items && inflight < budget.maxConcurrent) {
+        // The clock is checked before the second item, never the first: a frame
+        // that loads nothing never makes progress.
+        if (started > 0 && now() - began >= deadline) break;
         const ticket = queue[0];
         const cost = Number(ticket.entry.bytes) || 0;
-        // Always start the head of the queue, even if it alone exceeds the byte
-        // budget: a frame that loads nothing never makes progress.
         if (started > 0 && planned + cost > bytes) break;
         queue.shift();
         planned += cost;
@@ -321,7 +346,7 @@ export function createAssetPool(options = {}) {
         void start(ticket);
       }
 
-      return { started, bytes: planned, queued: queue.length };
+      return { started, bytes: planned, queued: queue.length, elapsedMs: now() - began };
     },
 
     /** Drop one reference. An idle slot is evicted only when the cache is over budget. */
@@ -355,6 +380,8 @@ export function createAssetPool(options = {}) {
     },
 
     stats() {
+      const sorted = Array.from(latencies.subarray(0, latencyCount)).sort((a, b) => a - b);
+      const percentile = (share) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))] : 0);
       return {
         queued: queue.length,
         inflight,
@@ -367,7 +394,26 @@ export function createAssetPool(options = {}) {
         deduped,
         failures,
         cancelled,
+        latency: { p50: percentile(0.5), p95: percentile(0.95), samples: sorted.length },
       };
+    },
+
+    /**
+     * The credits a real catalogue owes: one line per settled asset that carries
+     * an `attribution`, deduplicated by digest so a shared kit is credited once.
+     * A credits screen is generated from what actually loaded, not maintained by
+     * hand.
+     */
+    credits() {
+      const seen = new Set();
+      const lines = [];
+      for (const [digest, slot] of slots) {
+        if (!slot.settled || slot.failed || seen.has(digest)) continue;
+        seen.add(digest);
+        const entry = [...entries.values()].find((candidate) => candidate.digest === digest);
+        if (entry?.attribution) lines.push({ id: entry.id, attribution: entry.attribution });
+      }
+      return lines;
     },
 
     dispose() {
