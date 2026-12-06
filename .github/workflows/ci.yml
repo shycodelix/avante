@@ -61,3 +61,23 @@ jobs:
         run: cargo check --locked -p avante-runtime --target wasm32-unknown-unknown
       - name: Benchmark native collision and ray queries
         run: cargo bench --locked -p avante-engine --bench queries
+
+  shallow:
+    # Every consumer clones this repository with `fetch-depth: 1`, so the suite
+    # has to pass in a checkout that holds one commit: the cases that need
+    # history skip, and nothing else changes. A shallow clone once turned a
+    # consumer's CI red for a reason that lived here, so this job runs the same
+    # shape on purpose rather than discovering it there.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the dev toolchain
+        run: npm ci
+      - name: Test with one commit of history
+        run: npm test

@@ -24,8 +24,9 @@ pub use broadphase::Grid;
 pub use ecs::{Allocator, BoxBody, Entity, Rng, Target};
 pub use physics::{ray_aabb, ray_sphere, step_body, Aabb, Ray, Sphere};
 pub use procgen::{
-    biome_at, biome_index, hash2, height_cm, index_props, landmarks, mix32, nearest_prop, plan_into,
-    prop_aabb, scatter, sector_plan, Landmark, Prop, SectorHeader, SectorPlan, HEIGHT_CM, SECTOR_M,
+    biome_at, biome_index, hash2, height_cm, index_props, landmarks, mix32, nearest_prop,
+    plan_into, prop_aabb, scatter, sector_plan, Landmark, Prop, SectorHeader, SectorPlan,
+    HEIGHT_CM, SECTOR_M,
 };
 pub use vehicle::{Vehicle, GEARS};
 
@@ -138,12 +139,15 @@ pub struct World {
     pub walls: Vec<Aabb>,
     /// What this world has queried, counted rather than estimated.
     pub counters: Counters,
-    /// Per-shape stamps for the interleaved ray walk. A generation number is
-    /// cheaper than sorting a candidate list and lets the narrow phase run while
-    /// the grid is still walking cells.
-    pub visited: Vec<u32>,
-    /// The stamp written into `visited` for the current walk.
-    pub walk_generation: u32,
+    /// Per-shape stamps for the interleaved ray walk, one entry per target and
+    /// one per box, pushed on spawn. A generation number is cheaper than sorting
+    /// a candidate list and lets the narrow phase run while the grid is still
+    /// walking cells. They live in `Cell`s so a shared borrow can stamp them
+    /// too: there is one walk, not one per borrow flavour.
+    pub target_stamps: Vec<std::cell::Cell<u32>>,
+    pub box_stamps: Vec<std::cell::Cell<u32>>,
+    /// The stamp written into those buffers for the current walk.
+    pub walk_generation: std::cell::Cell<u32>,
 }
 
 impl World {
@@ -169,8 +173,9 @@ impl World {
             candidates: Vec::new(),
             walls: Vec::new(),
             counters: Counters::default(),
-            visited: Vec::new(),
-            walk_generation: 0,
+            target_stamps: Vec::new(),
+            box_stamps: Vec::new(),
+            walk_generation: std::cell::Cell::new(0),
         }
     }
 
@@ -190,7 +195,15 @@ impl World {
     pub fn spawn_target(&mut self, x: f32, y: f32, z: f32, r: f32) -> Entity {
         let entity = self.entities.spawn();
         let slot = self.targets.len();
-        self.targets.push(Target { entity, x, y, z, r, alive: true });
+        self.targets.push(Target {
+            entity,
+            x,
+            y,
+            z,
+            r,
+            alive: true,
+        });
+        self.target_stamps.push(std::cell::Cell::new(0));
         self.grid.insert(
             broadphase::pack(slot, false),
             [x - r, y - r, z - r],
@@ -203,6 +216,7 @@ impl World {
         let entity = self.entities.spawn();
         let slot = self.boxes.len();
         self.boxes.push(BoxBody { entity, min, max });
+        self.box_stamps.push(std::cell::Cell::new(0));
         self.grid.insert(broadphase::pack(slot, true), min, max);
         entity
     }
@@ -276,7 +290,7 @@ impl World {
 
     /// Nearest hit along a ray: boxes occlude targets, and a near miss is a miss.
     pub fn raycast(&self, ray: &Ray) -> Option<Hit> {
-        let found = self.raycast_nearest(ray);
+        let found = self.raycast_walk(ray);
         self.counters.queries.set(self.counters.queries.get() + 1);
         if found.is_some() {
             self.counters.hits.set(self.counters.hits.get() + 1);
@@ -284,46 +298,22 @@ impl World {
         found
     }
 
-    /// The body of [`World::raycast`], split out so the counters wrap it once.
+    /// The one nearest-hit walk, shared by both borrow flavours.
     ///
-    /// The walk and the narrow phase are interleaved here for the same reason
-    /// the reusing path does it: a shared borrow used to collect every shape
-    /// along the ray into a fresh `Vec`, sort it and dedup it before testing any
-    /// of them, so a hundred-metre miss among ten thousand shapes cost about
-    /// ten times what the identical query costs on the reusing path. Testing a
-    /// shape twice is harmless — the nearest hit wins — so the duplicates a
-    /// multi-cell shape produces are tolerated instead of paid for by every ray.
-    fn raycast_nearest(&self, ray: &Ray) -> Option<Hit> {
+    /// The walk and the narrow phase are interleaved: once a hit is nearer than
+    /// the next cell boundary, nothing later can beat it, so the ray stops there
+    /// instead of gathering every collider along its whole length first. Shapes
+    /// that span several cells are stamped in `target_stamps`/`box_stamps`, so
+    /// the narrow phase sees each of them once and the stamp buffer is reused
+    /// rather than cleared.
+    ///
+    /// This used to be two loops: the reusing one deduped, and the shared one
+    /// tolerated duplicates rather than allocate. Keeping both meant the same
+    /// question cost 45 % more through a shared borrow than through a mutable
+    /// one — a per-frame camera arm pays that gap on every ray.
+    fn raycast_walk(&self, ray: &Ray) -> Option<Hit> {
         let mut best: Option<Hit> = None;
-        if self.uses_broadphase() {
-            let mut tested = 0u64;
-            // Held locally for the walk: reaching through `self` per candidate
-            // is a pointer chase the reusing path does not pay, and it showed
-            // up as a 2x gap between two identical walks.
-            let targets = &self.targets;
-            let boxes = &self.boxes;
-            self.grid.ray_walk(ray, |id, next| {
-                let (slot, is_box) = broadphase::unpack(id);
-                tested += 1;
-                let found = if is_box {
-                    boxes.get(slot).and_then(|body| hit_box(ray, body))
-                } else {
-                    targets.get(slot).and_then(|target| hit_target(ray, target))
-                };
-                if let Some(hit) = found {
-                    if best.map(|existing| hit.t < existing.t).unwrap_or(true) {
-                        best = Some(hit);
-                    }
-                }
-                // A hit no farther than the next cell's entry makes every
-                // remaining cell irrelevant.
-                match best {
-                    Some(hit) => hit.t > next,
-                    None => true,
-                }
-            });
-            self.counters.candidates.set(self.counters.candidates.get() + tested);
-        } else {
+        if !self.uses_broadphase() {
             // A small scene pays for the walk instead of the grid, but the narrow
             // phase still ran, so the counter must say so or `stats()` would
             // imply a query that tested nothing.
@@ -336,8 +326,79 @@ impl World {
             for slot in 0..self.boxes.len() {
                 self.test_box(ray, slot, &mut best);
             }
+            return best;
         }
+
+        let generation = self.next_walk_generation();
+        // Held locally for the walk: reaching through `self` per candidate is a
+        // pointer chase the closure would otherwise pay, and it showed up as a
+        // 2x gap between two identical walks.
+        let targets = &self.targets;
+        let boxes = &self.boxes;
+        let target_stamps = &self.target_stamps;
+        let box_stamps = &self.box_stamps;
+        let mut tested = 0u64;
+
+        self.grid.ray_walk(ray, |id, next| {
+            let (slot, is_box) = broadphase::unpack(id);
+            // Targets and boxes have their own slot namespaces, so each half has
+            // its own stamp buffer. A shape without a stamp is still tested: a
+            // missing stamp may cost a duplicate test, never a skipped collider.
+            let stamp = if is_box {
+                box_stamps.get(slot)
+            } else {
+                target_stamps.get(slot)
+            };
+            if let Some(stamp) = stamp {
+                if stamp.get() == generation {
+                    return true;
+                }
+                stamp.set(generation);
+            }
+            tested += 1;
+
+            let found = if is_box {
+                boxes.get(slot).and_then(|body| hit_box(ray, body))
+            } else {
+                targets.get(slot).and_then(|target| hit_target(ray, target))
+            };
+            if let Some(hit) = found {
+                if best.map(|existing| hit.t < existing.t).unwrap_or(true) {
+                    best = Some(hit);
+                }
+            }
+            // `true` continues the walk. A hit no farther than the next cell's
+            // entry makes every remaining cell irrelevant.
+            match best {
+                Some(hit) => hit.t > next,
+                None => true,
+            }
+        });
+
+        self.counters
+            .candidates
+            .set(self.counters.candidates.get() + tested);
         best
+    }
+
+    /// The stamp value for the next walk. Wrapping to zero means every stamp in
+    /// the buffers is stale anyway, so they are cleared once and the count
+    /// restarts at one — no walk clears a buffer it is about to overwrite.
+    fn next_walk_generation(&self) -> u32 {
+        let next = self.walk_generation.get().wrapping_add(1);
+        if next == 0 {
+            for stamp in &self.target_stamps {
+                stamp.set(0);
+            }
+            for stamp in &self.box_stamps {
+                stamp.set(0);
+            }
+            self.walk_generation.set(1);
+            1
+        } else {
+            self.walk_generation.set(next);
+            next
+        }
     }
 
     fn test_target(&self, ray: &Ray, slot: usize, best: &mut Option<Hit>) {
@@ -362,92 +423,22 @@ impl World {
         }
     }
 
-    /// The same nearest-hit rule as [`World::raycast`], but reusing the world's
-    /// candidate buffer instead of allocating one per call. This is the path a
-    /// per-frame camera arm or a line-of-sight check takes; `raycast` stays for
-    /// callers holding only a shared borrow.
+    /// The same query, for callers that already hold `&mut self`. Both borrow
+    /// flavours run [`World::raycast`]: the walk's stamp buffers live in `Cell`s
+    /// and are reused either way, so this is the signature a per-frame camera arm
+    /// wants, not a second implementation to keep in step.
     pub fn raycast_mut(&mut self, ray: &Ray) -> Option<Hit> {
-        if !self.uses_broadphase() {
-            return self.raycast(ray);
-        }
-        let found = self.raycast_reusing(ray);
-        self.counters.queries.set(self.counters.queries.get() + 1);
-        if found.is_some() {
-            self.counters.hits.set(self.counters.hits.get() + 1);
-        }
-        found
-    }
-
-    /// The reusing-buffer path, split out so [`World::raycast_mut`] counts once.
-    ///
-    /// The walk and the narrow phase are interleaved: once a hit is nearer than
-    /// the next cell boundary, nothing later can beat it, so the ray stops there
-    /// instead of gathering every collider along its whole length first. Shapes
-    /// that span several cells are tested once thanks to the stamp buffer, which
-    /// replaces the sort-and-dedup the shared-borrow path still needs.
-    fn raycast_reusing(&mut self, ray: &Ray) -> Option<Hit> {
-        self.walk_generation = self.walk_generation.wrapping_add(1);
-        if self.walk_generation == 0 {
-            for stamp in &mut self.visited {
-                *stamp = 0;
-            }
-            self.walk_generation = 1;
-        }
-        let generation = self.walk_generation;
-        let target_len = self.targets.len();
-        if self.visited.len() < target_len + self.boxes.len() {
-            self.visited.resize(target_len + self.boxes.len(), 0);
-        }
-
-        let targets = &self.targets;
-        let boxes = &self.boxes;
-        let visited = &mut self.visited;
-        let counters = &self.counters;
-        let mut best: Option<Hit> = None;
-        let mut tested = 0u64;
-
-        self.grid.ray_walk(ray, |id, next| {
-            let (slot, is_box) = broadphase::unpack(id);
-            // Targets and boxes have their own slot namespaces, so the stamp
-            // buffer keeps them apart by offsetting the box half.
-            let key = if is_box { target_len + slot } else { slot };
-            let Some(stamp) = visited.get_mut(key) else {
-                return true;
-            };
-            if *stamp == generation {
-                return true;
-            }
-            *stamp = generation;
-            tested += 1;
-
-            let found = if is_box {
-                boxes.get(slot).and_then(|body| hit_box(ray, body))
-            } else {
-                targets
-                    .get(slot)
-                    .filter(|target| target.alive)
-                    .and_then(|target| hit_target(ray, target))
-            };
-            if let Some(hit) = found {
-                if best.map(|existing| hit.t < existing.t).unwrap_or(true) {
-                    best = Some(hit);
-                }
-            }
-            // `true` continues the walk. A hit no farther than the next cell's
-            // entry makes every remaining cell irrelevant.
-            match best {
-                Some(hit) => hit.t > next,
-                None => true,
-            }
-        });
-        counters.candidates.set(counters.candidates.get() + tested);
-        best
+        self.raycast(ray)
     }
 
     /// Fire along a direction. Counts the shot, and the hit if there is one.
     pub fn fire(&mut self, dir: [f32; 3], max: f32, head_height: f32) -> Option<Hit> {
         self.fired += 1;
-        let ray = Ray { origin: self.player, dir, max };
+        let ray = Ray {
+            origin: self.player,
+            dir,
+            max,
+        };
         let hit = self.raycast_mut(&ray);
         if let Some(found) = hit {
             if found.target {
@@ -455,7 +446,11 @@ impl World {
                 if (found.point[1] - (self.player[1] + head_height)).abs() < 0.28 {
                     self.headshots += 1;
                 }
-                if let Some(target) = self.targets.iter_mut().find(|target| target.entity == found.entity) {
+                if let Some(target) = self
+                    .targets
+                    .iter_mut()
+                    .find(|target| target.entity == found.entity)
+                {
                     target.alive = false;
                 }
             }
@@ -477,8 +472,17 @@ impl World {
         self.collect_walls();
         let mut position = self.player;
         let mut velocity = self.velocity;
-        step_body(&mut position, &mut velocity, self.fixed, &self.walls, self.radius, ground);
-        self.distance += ((position[0] - self.player[0]).powi(2) + (position[2] - self.player[2]).powi(2)).sqrt();
+        step_body(
+            &mut position,
+            &mut velocity,
+            self.fixed,
+            &self.walls,
+            self.radius,
+            ground,
+        );
+        self.distance += ((position[0] - self.player[0]).powi(2)
+            + (position[2] - self.player[2]).powi(2))
+        .sqrt();
         self.player = position;
         self.velocity = velocity;
     }
@@ -486,7 +490,9 @@ impl World {
     /// One fixed step of driving.
     pub fn step_drive(&mut self, input: &Input) {
         self.car.handbrake = input.handbrake;
-        let speed = self.car.step(input.throttle, input.brake, input.steer, input.auto_shift);
+        let speed = self
+            .car
+            .step(input.throttle, input.brake, input.steer, input.auto_shift);
         self.distance += speed * self.fixed;
         // The car walks its own body through the same walls, so a wild line
         // costs speed instead of leaving the district.
@@ -513,7 +519,8 @@ impl World {
         }
 
         let reach = self.radius
-            + (self.velocity[0].abs() + self.velocity[1].abs() + self.velocity[2].abs()) * self.fixed
+            + (self.velocity[0].abs() + self.velocity[1].abs() + self.velocity[2].abs())
+                * self.fixed
             + 1.0;
         let center = self.player;
         let min = [center[0] - reach, center[1] - reach, center[2] - reach];
@@ -521,7 +528,8 @@ impl World {
 
         self.candidates.clear();
         self.grid.query_aabb(min, max, &mut self.candidates);
-        self.candidates.sort_unstable_by_key(|id| broadphase::unpack(*id));
+        self.candidates
+            .sort_unstable_by_key(|id| broadphase::unpack(*id));
         self.candidates.dedup();
 
         for id in &self.candidates {
@@ -620,7 +628,12 @@ fn hit_target(ray: &Ray, target: &Target) -> Option<Hit> {
     if !target.alive {
         return None;
     }
-    let sphere = Sphere { x: target.x, y: target.y, z: target.z, r: target.r };
+    let sphere = Sphere {
+        x: target.x,
+        y: target.y,
+        z: target.z,
+        r: target.r,
+    };
     let t = ray_sphere(ray, &sphere)?;
     Some(Hit {
         entity: target.entity,

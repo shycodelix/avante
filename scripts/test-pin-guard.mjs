@@ -409,6 +409,37 @@ test("--check exits 1 on an invented sha and names the file", () => {
   }
 });
 
+test("a Cargo.lock rev completed by hand fails both the check and the scan", () => {
+  // The incident this suite exists for: a sha built from a real short hash with
+  // an invented tail, written into a lock. Nine characters of it resolve, so it
+  // reads as pinned in every diff, and the rest names nothing. `Cargo.toml` and
+  // `Cargo.lock` disagreeing is a different failure, so only the lock is moved.
+  const fabricated = `${HEAD.slice(0, 9)}${"0".repeat(31)}`;
+  const root = fixtureDir("sync-fabricated-");
+  writeFixtureConsumers(root, HEAD);
+  try {
+    const lockPath = path.join(root, "clipfarm", "Cargo.lock");
+    const before = readFileSync(lockPath, "utf8");
+    assert.ok(before.includes(HEAD), "the fixture has to hold a real rev to replace");
+    writeFileSync(lockPath, before.split(HEAD).join(fabricated));
+
+    const check = runSync(["--check", "--root", root]);
+    assert.equal(check.status, 1, "a lock that names no commit must fail the check");
+    assert.match(check.stderr, /clipfarm: .*Cargo\.lock rev /, "the check must name the file");
+    assert.match(check.stderr, /is not a commit/, "and say the sha is not a commit, not that it is old");
+    assert.doesNotMatch(check.stderr, /avanteesports:/, "the consumers that are current must not be blamed");
+
+    const scan = runSync(["--pins", "--json", "--root", root]);
+    assert.equal(scan.status, 1, "a scan that finds an unresolvable pin must fail the command");
+    const entry = JSON.parse(scan.stdout).pins.find((pin) => pin.file === "Cargo.lock");
+    assert.equal(entry.ok, false);
+    assert.equal(entry.revision, fabricated);
+    assert.match(entry.reason, /is not a commit/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 /**
  * The root commit: in this checkout's history, and therefore on the remote it
  * shares history with. `HEAD` is not usable for this case any more, because
@@ -583,6 +614,47 @@ test("a coherent fixture family checks clean, and one stale stamp does not", nee
   }
 });
 
+test("--drift leaves exactly one consumer stale, and the check names it", needsHistory, () => {
+  // A fixture that is coherent everywhere is the pass case; this is the one that
+  // proves the check can still fail, and that it blames the consumer that moved
+  // rather than the two that did not.
+  const root = fixtureDir("sync-drift-");
+  try {
+    execFileSync(
+      "node",
+      ["scripts/fixture-consumers.mjs", root, HEAD, "--drift", "clipfarm", "--drift-to", ROOT_COMMIT],
+      { cwd: ROOT, stdio: "ignore" },
+    );
+
+    const check = runSync(["--check", "--root", root]);
+    assert.equal(check.status, 1, "a family with one stale consumer has drifted");
+    assert.match(check.stderr, /clipfarm: Cargo\.toml rev /, "all three clipfarm pins have to be named");
+    assert.match(check.stderr, /Cargo\.lock rev /);
+    assert.match(check.stderr, /avante\.manifest\.json/);
+    for (const id of ["shycodelix-site", "avanteesports"]) {
+      assert.doesNotMatch(check.stderr, new RegExp(`${id}:`), `${id} is current and must not be reported`);
+    }
+
+    // The scan reads the same tree: the stale consumer carries the distance and
+    // the two current ones carry none, because they are at the head.
+    const scan = runSync(["--pins", "--json", "--root", root]);
+    assert.equal(scan.status, 0, scan.stderr);
+    const behind = Number(
+      execFileSync("git", ["rev-list", "--count", `${ROOT_COMMIT}..HEAD`], { cwd: ROOT, encoding: "utf8" }).trim(),
+    );
+    for (const pin of JSON.parse(scan.stdout).pins) {
+      if (pin.consumer === "clipfarm") {
+        assert.equal(pin.behind, behind, "the drifted consumer's distance is the whole history");
+        assert.equal(pin.sameEngine, false, "and it does not ship the engine HEAD builds");
+      } else {
+        assert.equal(pin.behind, null, `${pin.consumer} is at the head, so it has no distance`);
+      }
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 /* ---------- the emit path, applied back to a tree ---------- */
 
 /** A git repository, so `changed()` can list what the sync touched. */
@@ -660,14 +732,13 @@ test("--emit writes a payload that reproduces the same consumer tree", needsHist
       assert.equal(payload.branch, "main");
       assert.match(payload.message, /^chore\(engine\): sync avante engine v/);
       assert.ok(payload.files.length > 0, `${id} emitted no files`);
-      for (const file of payload.files) {
+      for (const entry of payload.files) {
         const bytes =
-          file.encoding === "base64" ? Buffer.from(file.content, "base64") : Buffer.from(file.content, "utf8");
+          entry.encoding === "base64" ? Buffer.from(entry.content, "base64") : Buffer.from(entry.content, "utf8");
         assert.ok(
-          bytes.equals(readFileSync(path.join(root, id, file.path))),
-          `${id}:${file.path} does not round-trip through the payload`,
+          bytes.equals(readFileSync(path.join(root, id, entry.path))),
+          `${id}:${entry.path} does not round-trip through the payload`,
         );
-        writeFileSync(path.join(applied, id, file.path), bytes);
       }
     }
 
@@ -679,11 +750,27 @@ test("--emit writes a payload that reproduces the same consumer tree", needsHist
       "the site payload has to carry its module as base64",
     );
 
-    // Applying the payloads has to satisfy the same gate a local sync does, or
-    // the two write paths disagree about what a coherent family is.
+    // `--apply` is the return half of the API path: it writes those payloads into
+    // the tree the sync started from and has to leave it passing the same gate.
+    const apply = runSync(["--apply", payloads, "--root", applied]);
+    assert.equal(apply.status, 0, `${apply.stdout}\n${apply.stderr}`);
+    assert.match(apply.stdout, /apply: 3\/3 payloads applied/);
+
     const check = runSync(["--check", "--root", applied]);
     assert.equal(check.status, 0, `applying the payloads must pass --check: ${check.stderr}\n${check.stdout}`);
     assert.match(check.stdout, /3\/3 consumers verified/);
+
+    // A payload is a file on disk, so its paths are not trusted: one that walks
+    // out of its checkout is refused, and nothing is written where it pointed.
+    const escape = path.join(root, "escape");
+    mkdirSync(escape, { recursive: true });
+    const payload = JSON.parse(readFileSync(path.join(payloads, "avanteesports.json"), "utf8"));
+    payload.files = [{ path: "../stepped-out.txt", encoding: "utf-8", content: "no\n" }];
+    writeFileSync(path.join(escape, "avanteesports.json"), `${JSON.stringify(payload, null, 2)}\n`);
+    const refused = runSync(["--apply", escape, "--root", applied]);
+    assert.equal(refused.status, 1, "a path outside the checkout must fail the apply");
+    assert.match(refused.stderr, /refused 1 path outside the checkout/);
+    assert.equal(existsSync(path.join(applied, "stepped-out.txt")), false, "nothing may be written outside the checkout");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

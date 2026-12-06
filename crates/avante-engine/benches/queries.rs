@@ -72,6 +72,15 @@ fn main() {
             black_box(black_box(&ray_world).raycast(black_box(&aimed)));
         }));
 
+        // A hundred metres of open ground beside the arena: no collider in any
+        // cell the ray crosses. The near miss above still hands its cells to the
+        // narrow phase, so it cannot show what walking empty space costs; this
+        // row is what the per-axis plane skip exists for.
+        let lane = Ray { origin: [400.0, 1.65, 0.0], dir: [-1.0, 0.0, 0.0], max: 100.0 };
+        results.push(report("raycast lane miss", count, iterations, || {
+            black_box(black_box(&ray_world).raycast(black_box(&lane)));
+        }));
+
         // Both borrow flavours of both questions. When the shared and the
         // reusing rows differ, the cost is in the query path rather than in the
         // grid, which is the distinction that decides what to fix.

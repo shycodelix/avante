@@ -37,21 +37,27 @@ cargo bench --locked -p avante-engine --bench queries
 
 The benchmark reports median query time at 16, 128, 1,024, 4,096 and 10,000
 shapes per kind (targets plus boxes for raycasts, walls for body steps). It
-measures the shared-borrow and the reusing raycast on a near miss and on a hit,
-the free `step_body` handed every wall in the scene, and `World::step_walk`,
-which asks the grid for the cells a body can reach. One run at 10,000 shapes:
+measures both borrow flavours of the raycast on a near miss and on a hit, a
+hundred-metre miss through open ground, the free `step_body` handed every wall in
+the scene, and `World::step_walk`, which asks the grid for the cells a body can
+reach. The two raycast flavours run one walk — the shared path used to carry a
+second copy of it, tolerance for duplicate shapes and all — so their rows are two
+signatures of one cost. Median of three runs at 10,000 shapes, before that
+change and after it:
 
-| query | median |
-| --- | --- |
-| `raycast` miss, 100 m (shared borrow) | 5.3 µs |
-| `raycast_mut` miss | 3.7 µs |
-| `raycast` hit | 0.56 µs |
-| `raycast_mut` hit | 0.45 µs |
-| `step_body` over 10,000 walls | 30.5 µs |
-| `step_walk` (grid-backed) | 0.18 µs |
+| query | before | after |
+| --- | --- | --- |
+| `raycast` miss, 100 m (shared borrow) | 6.5 µs | 2.7 µs |
+| `raycast_mut` miss | 4.5 µs | 2.7 µs |
+| `raycast` hit | 0.67 µs | 0.30 µs |
+| `raycast_mut` hit | 0.58 µs | 0.32 µs |
+| `raycast` lane miss, 100 m of open ground | — | 0.04 µs |
+| `step_body` over 10,000 walls | 38 µs | 30 µs |
+| `step_walk` (grid-backed) | 0.19 µs | 0.09 µs |
 
-The host moves by a third between identical runs, so treat those numbers as a
-shape rather than a contract: `--baseline <file>` records a run and `--check
+The host moves by half between identical runs — the `step_body` rows above move
+most, and nothing in that change touched them — so treat those numbers as a shape
+rather than a contract: `--baseline <file>` records a run and `--check
 <file>` compares a later one against it, failing only on a regression past 25 %
 plus half a nanosecond.
 
@@ -322,9 +328,18 @@ is re-read and checked: a consumer left internally inconsistent is reported as a
 failure and its files are restored, and `--check` names the file that drifted. `--pr` leaves one reviewable commit per repository, `--push` adds
 the push, and `--emit <dir>` writes the same change as one JSON payload per
 repository for a writer that holds a GitHub credential instead of a git remote.
-That payload is read back: the test suite applies every emitted payload to the
-tree it was written from (base64 and all) and requires the family check to pass
-on the result, so a payload that disagrees with a local sync cannot ship.
+That payload is read back: `--apply <dir>` writes those payloads into the
+checkouts under `--root`, refuses any path that leaves its consumer, and re-reads
+every consumer afterwards — a payload that leaves a lock and its stamp
+disagreeing fails there instead of in a release. The test suite drives that path
+with the emitted payloads themselves (base64 included) and requires the family
+check to pass on the tree it produces, so a payload that disagrees with a local
+sync cannot ship.
+
+`scripts/fixture-consumers.mjs` writes the three-consumer tree those checks run
+against. Pass `--drift <id>` (with `--drift-to <revision>`) to leave exactly one
+consumer on another pin: the family check has to name that one and blame neither
+of the others, which is the failure path no hand-edited fixture can cover.
 
 ### Checking pins
 

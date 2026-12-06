@@ -14,6 +14,11 @@
 //! Ids are packed: `(array_index << 1) | is_box`. The grid indexes into
 //! `World::targets` and `World::boxes`, which are append-only, so an id stays
 //! valid for the life of the world.
+//!
+//! A walk over open ground is most of a district, so the grid keeps two coarse
+//! views beside the buckets: the region (four fine cells a side with nothing in
+//! them) and, per axis, which planes hold a bucket at all. Both let a ray cross
+//! empty space in one step instead of one cell at a time.
 
 use crate::{Aabb, Ray};
 
@@ -35,6 +40,25 @@ const MAX_SHAPE_CELLS: usize = 512;
 const COARSE_SHIFT: i32 = 2;
 
 type Cell = [i32; 3];
+
+/// How far a walk may jump, and the cell it lands in. Exactly one axis is crossed
+/// at `t`; naming its landing cell is what keeps a plane's own cell from rounding
+/// to the side the ray came from.
+struct Jump {
+    t: f32,
+    axis: usize,
+    cell: i32,
+}
+
+/// What one axis lets a walk conclude about the cells ahead of it.
+enum Reach {
+    /// Nothing the ray can still reach holds a bucket.
+    Empty,
+    /// The nearest plane this axis can justify skipping to.
+    Jump(Jump),
+    /// This axis is occupied along the way, so it proves nothing.
+    Occupied,
+}
 
 /// Pack an array index and a kind bit into one id.
 pub fn pack(index: usize, is_box: bool) -> u32 {
@@ -70,6 +94,10 @@ pub struct Grid {
     /// `(coarse cell, occupied fine cells)`, sorted by coarse cell. Zero entries
     /// are dropped, so a lookup miss means "nothing at all in this region".
     regions: Vec<(Cell, u32)>,
+    /// `(coordinate, buckets)`, one sorted list per axis. A bucket occupies one
+    /// coordinate on every axis, so a plane with no entry holds no shape at all —
+    /// which is what lets a ray in the open cross a district in two steps.
+    axis: [Vec<(i32, u32)>; 3],
     /// Shapes too large to bucket; every query tests them.
     overflow: Vec<u32>,
 }
@@ -83,10 +111,15 @@ impl Default for Grid {
 impl Grid {
     pub fn new(size: f32) -> Self {
         Grid {
-            size: if size.is_finite() && size > 0.0 { size } else { DEFAULT_CELL },
+            size: if size.is_finite() && size > 0.0 {
+                size
+            } else {
+                DEFAULT_CELL
+            },
             buckets: Vec::new(),
             owned: Vec::new(),
             regions: Vec::new(),
+            axis: [Vec::new(), Vec::new(), Vec::new()],
             overflow: Vec::new(),
         }
     }
@@ -96,7 +129,8 @@ impl Grid {
     }
 
     fn cell_slot(&self, key: &Cell) -> Result<usize, usize> {
-        self.buckets.binary_search_by(|(existing, _)| existing.cmp(key))
+        self.buckets
+            .binary_search_by(|(existing, _)| existing.cmp(key))
     }
 
     fn owner_slot(&self, id: u32) -> Result<usize, usize> {
@@ -108,8 +142,10 @@ impl Grid {
             Ok(index) => index,
             Err(index) => {
                 self.buckets.insert(index, (key, Vec::new()));
-                // A new bucket makes its coarse region non-empty.
+                // A new bucket makes its coarse region non-empty, and puts one
+                // coordinate on each axis' list.
                 self.bump_region(region_key(key), 1);
+                self.bump_axis(key, 1);
                 index
             }
         };
@@ -118,7 +154,10 @@ impl Grid {
 
     /// Count one fine bucket coming or going in a coarse region.
     fn bump_region(&mut self, key: Cell, delta: i32) {
-        match self.regions.binary_search_by(|(existing, _)| existing.cmp(&key)) {
+        match self
+            .regions
+            .binary_search_by(|(existing, _)| existing.cmp(&key))
+        {
             Ok(index) => {
                 let count = self.regions[index].1 as i32 + delta;
                 if count <= 0 {
@@ -130,6 +169,29 @@ impl Grid {
             Err(index) => {
                 if delta > 0 {
                     self.regions.insert(index, (key, delta as u32));
+                }
+            }
+        }
+    }
+
+    /// Count one bucket coming or going on each of its axis coordinates.
+    fn bump_axis(&mut self, key: Cell, delta: i32) {
+        for axis in 0..3 {
+            let coordinate = key[axis];
+            let entries = &mut self.axis[axis];
+            match entries.binary_search_by_key(&coordinate, |(existing, _)| *existing) {
+                Ok(index) => {
+                    let count = entries[index].1 as i32 + delta;
+                    if count <= 0 {
+                        entries.remove(index);
+                    } else {
+                        entries[index].1 = count as u32;
+                    }
+                }
+                Err(index) => {
+                    if delta > 0 {
+                        entries.insert(index, (coordinate, delta as u32));
+                    }
                 }
             }
         }
@@ -216,6 +278,7 @@ impl Grid {
                 if bucket.is_empty() {
                     self.buckets.remove(index);
                     self.bump_region(region_key(key), -1);
+                    self.bump_axis(key, -1);
                 }
             }
         }
@@ -289,14 +352,42 @@ impl Grid {
                     }
                 }
                 Err(_) => {
-                    // Nothing here: if the whole region is empty, jump to its far
-                    // edge and start again there. Stepping afterwards would skip
-                    // the region's *first* cell, which is exactly the cell a
-                    // shape on the boundary lives in.
+                    // Nothing here. Two independent bounds say how far the way
+                    // stays empty: the coarse region (four fine cells a side)
+                    // and the per-axis planes (a coordinate no bucket touches).
+                    // Both are prefixes of the way ahead, so the farther one
+                    // wins; between them they cover both shapes a district has —
+                    // an open lane, where the axis planes are far apart, and a
+                    // dense floor whose region is empty while its axes are
+                    // occupied.
+                    let mut jump: Option<Jump> = None;
                     if !self.region_has(cell) {
-                        if !self.skip_region(ray, &mut cell, &step, &mut t_max) {
-                            return;
+                        // `None`: the region runs past the end of the ray, so
+                        // the rest of the ray is empty too.
+                        match self.region_jump(ray, cell, &step) {
+                            Some(found) => jump = Some(found),
+                            None => return,
                         }
+                    }
+                    // A cell holds a bucket only when every axis coordinate is
+                    // taken, so an axis that is free along this stretch is proof
+                    // the stretch is empty — that is what makes an open lane
+                    // cheaper than a dense one.
+                    match self.axis_reach(ray, &cell, &step) {
+                        Reach::Empty => return,
+                        Reach::Jump(found) => {
+                            if jump
+                                .as_ref()
+                                .map(|current| found.t > current.t)
+                                .unwrap_or(true)
+                            {
+                                jump = Some(found);
+                            }
+                        }
+                        Reach::Occupied => {}
+                    }
+                    if let Some(found) = jump {
+                        self.advance_to(ray, &mut cell, &step, &mut t_max, &found);
                         continue;
                     }
                 }
@@ -317,42 +408,117 @@ impl Grid {
         }
     }
 
-    /// Move the walk past the coarse region it is in. Returns false when the ray
-    /// ends before the region does.
-    fn skip_region(&self, ray: &Ray, cell: &mut [i32; 3], step: &[i32; 3], t_max: &mut [f32; 3]) -> bool {
+    /// How far ahead the coarse region holding `cell` stays empty: the distance
+    /// to its far side, or `None` when the ray ends inside it.
+    fn region_jump(&self, ray: &Ray, cell: Cell, step: &[i32; 3]) -> Option<Jump> {
         let pitch = self.size * (1 << COARSE_SHIFT) as f32;
-        let coarse = [
-            cell[0].div_euclid(1 << COARSE_SHIFT),
-            cell[1].div_euclid(1 << COARSE_SHIFT),
-            cell[2].div_euclid(1 << COARSE_SHIFT),
-        ];
-
-        let mut exit = f32::INFINITY;
+        let mut best: Option<Jump> = None;
         for axis in 0..3 {
             if step[axis] == 0 {
                 continue;
             }
-            let boundary = if step[axis] > 0 {
-                (coarse[axis] + 1) as f32 * pitch
+            let coarse = cell[axis].div_euclid(1 << COARSE_SHIFT);
+            // Crossing a region face enters the next region's first fine cell,
+            // which is named rather than read off a position sitting exactly on
+            // the plane.
+            let (boundary, landing) = if step[axis] > 0 {
+                ((coarse + 1) as f32 * pitch, (coarse + 1) << COARSE_SHIFT)
             } else {
-                coarse[axis] as f32 * pitch
+                (coarse as f32 * pitch, (coarse << COARSE_SHIFT) - 1)
             };
-            exit = exit.min(((boundary - ray.origin[axis]) / ray.dir[axis]).max(0.0));
+            let t = ((boundary - ray.origin[axis]) / ray.dir[axis]).max(0.0);
+            if best.as_ref().map(|current| t < current.t).unwrap_or(true) {
+                best = Some(Jump {
+                    t,
+                    axis,
+                    cell: landing,
+                });
+            }
         }
-        if !exit.is_finite() || exit > ray.max {
-            return false;
-        }
+        best.filter(|jump| jump.t.is_finite() && jump.t <= ray.max)
+    }
 
-        // Land on the ray *at* the region exit, not on each axis's own region
-        // boundary: a ray leaving the region through z should not be pushed to
-        // the far side of the region along x as well. One axis is exactly at its
-        // boundary, the others are already inside the new region.
+    /// What the axis lists say about the way ahead of a walk.
+    ///
+    /// A cell holds a bucket only when a bucket sits on that coordinate on *every*
+    /// axis. So a coordinate the ray keeps, or one it crosses, that no bucket
+    /// touches proves the cells along it empty — and when the next occupied plane
+    /// lies past the end of the ray, everything left to reach is empty. An
+    /// occupied coordinate proves nothing, and says so instead of guessing.
+    fn axis_reach(&self, ray: &Ray, cell: &[i32; 3], step: &[i32; 3]) -> Reach {
+        let mut best: Option<Jump> = None;
+        for axis in 0..3 {
+            let entries = &self.axis[axis];
+            let from = cell[axis];
+            // Shapes that keep this coordinate can sit anywhere along the other
+            // two axes, which means they can sit in the way. Nothing to conclude.
+            if entries.binary_search_by_key(&from, |(key, _)| *key).is_ok() {
+                continue;
+            }
+            if step[axis] == 0 {
+                // The ray never leaves this coordinate and nothing occupies it:
+                // no cell the ray can reach holds a bucket.
+                return Reach::Empty;
+            }
+            let next = if step[axis] > 0 {
+                entries.get(entries.partition_point(|(key, _)| *key <= from))
+            } else {
+                let before = entries.partition_point(|(key, _)| *key < from);
+                before.checked_sub(1).and_then(|index| entries.get(index))
+            };
+            let Some((key, _)) = next else {
+                return Reach::Empty;
+            };
+            let boundary = if step[axis] > 0 {
+                *key as f32 * self.size
+            } else {
+                (*key + 1) as f32 * self.size
+            };
+            let t = ((boundary - ray.origin[axis]) / ray.dir[axis]).max(0.0);
+            // The next occupied plane is past the end of the ray, so every
+            // coordinate the ray can still reach on this axis is free.
+            if !t.is_finite() || t > ray.max {
+                return Reach::Empty;
+            }
+            if best.as_ref().map(|current| t < current.t).unwrap_or(true) {
+                best = Some(Jump {
+                    t,
+                    axis,
+                    cell: *key,
+                });
+            }
+        }
+        match best {
+            Some(found) => Reach::Jump(found),
+            None => Reach::Occupied,
+        }
+    }
+
+    /// Move the walk to a jump's distance and cell. Both skips share this: they
+    /// differ only in how far they can prove the way is empty, not in what a jump
+    /// means.
+    fn advance_to(
+        &self,
+        ray: &Ray,
+        cell: &mut [i32; 3],
+        step: &[i32; 3],
+        t_max: &mut [f32; 3],
+        jump: &Jump,
+    ) {
+        // The crossed axis lands on the cell the jump names: `floor` of a position
+        // that sits exactly on the plane rounds back to the cell being left, which
+        // is how a walk steps through — or skips — the shape on the boundary.
+        // Every other axis reads the ray at the same distance, so all three
+        // coordinates come from one point in time and no cell is jumped over.
         for axis in 0..3 {
             if step[axis] == 0 {
                 continue;
             }
-            let position = ray.origin[axis] + ray.dir[axis] * exit + step[axis] as f32 * self.size * 0.01;
-            cell[axis] = cell_of(position, self.size);
+            cell[axis] = if axis == jump.axis {
+                jump.cell
+            } else {
+                cell_of(ray.origin[axis] + ray.dir[axis] * jump.t, self.size)
+            };
             let face = if step[axis] > 0 {
                 (cell[axis] + 1) as f32 * self.size
             } else {
@@ -360,7 +526,6 @@ impl Grid {
             };
             t_max[axis] = ((face - ray.origin[axis]) / ray.dir[axis]).max(0.0);
         }
-        true
     }
 
     /// Every shape id whose cells overlap the box. A box larger than the visit

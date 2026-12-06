@@ -11,6 +11,8 @@
      node scripts/sync-avante.mjs --push      commit and push each repo
      node scripts/sync-avante.mjs --emit DIR  write per-repo JSON payloads for
                                               an API writer instead of git
+     node scripts/sync-avante.mjs --apply DIR write those payloads into the
+                                              checkouts under --root
 
    The consumers do not vendor an SDK tree. Each one pins this repository its
    own way, so a sync has to speak all three languages rather than copy files
@@ -35,7 +37,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { assertRevision, describePin, describePinLine, onRef, resolveCommit } from "./pin-guard.mjs";
 import { SOURCES } from "./sources.mjs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative as relativePath, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -100,6 +102,9 @@ const BUILD = has("--build");
 const COMMIT = has("--pr") || has("--push");
 const PUSH = has("--push");
 const EMIT = valueOf("--emit");
+// The other half of the emit path: a payload is a file on disk, so it is read
+// back into the checkouts rather than trusted.
+const APPLY = valueOf("--apply");
 const ROOT_DIR = valueOf("--root");
 const PINS = has("--pins");
 // "Same engine" stops a docs push from reading as drift, but it also lets a pin
@@ -557,6 +562,78 @@ function emitPayload(directory, consumer, target, paths, message) {
   return file;
 }
 
+/* ---------- apply ---------- */
+
+/**
+ * Write the payloads `--emit` produced into the checkouts under `--root`.
+ *
+ * This is the return half of the API path: a writer holding a GitHub credential
+ * commits the payload, and this reads the same file the writer did. Every path is
+ * resolved against its consumer and refused when it leaves the checkout, and every
+ * consumer is re-read afterwards — a payload that names a foreign file or leaves
+ * a lock and its stamp disagreeing is reported, never quietly written.
+ */
+function applyPayloads(directory, consumers) {
+  let applied = 0;
+  for (const consumer of consumers) {
+    const file = join(directory, `${consumer.id}.json`);
+    if (!existsSync(file)) {
+      note(`${consumer.id}: no payload in ${directory}`);
+      continue;
+    }
+    if (!consumer.path) {
+      note(`${consumer.id}: no checkout to apply to (pass --root or set AVANTE_CONSUMERS)`);
+      continue;
+    }
+    let payload;
+    try {
+      payload = JSON.parse(readFileSync(file, "utf8"));
+    } catch (error) {
+      note(`${consumer.id}: ${file} is not a payload (${String(error.message).trim()})`);
+      continue;
+    }
+
+    const outside = [];
+    let files = 0;
+    for (const entry of payload.files ?? []) {
+      const destination = resolve(consumer.path, String(entry.path ?? ""));
+      const inside = relativePath(consumer.path, destination);
+      if (!inside || isAbsolute(inside) || inside === ".." || inside.startsWith(`..${sep}`)) {
+        outside.push(String(entry.path));
+        continue;
+      }
+      const bytes =
+        entry.encoding === "base64"
+          ? Buffer.from(String(entry.content ?? ""), "base64")
+          : Buffer.from(String(entry.content ?? ""), "utf8");
+      mkdirSync(dirname(destination), { recursive: true });
+      writeFileSync(destination, bytes);
+      files += 1;
+    }
+    if (outside.length) {
+      note(
+        `${consumer.id}: refused ${outside.length} path${outside.length === 1 ? "" : "s"} outside the checkout ` +
+          `(${outside.join(", ")})`,
+      );
+    }
+    if (!files) {
+      note(`${consumer.id}: ${file} names no file to write`);
+      continue;
+    }
+
+    applied += 1;
+    const after = inspect(consumer, consumer.path, target.commit);
+    if (after.parts.length) {
+      note(`${consumer.id}: still inconsistent after applying (${after.parts.join(", ")})`);
+    }
+    console.log(
+      `  ${consumer.id.padEnd(16)}  applied  ${files} file${files === 1 ? "" : "s"}  ${short(target.commit)}`,
+    );
+  }
+  console.log(`apply: ${applied}/${consumers.length} payloads applied from ${directory}`);
+  return applied;
+}
+
 /* ---------- main ---------- */
 
 const manifest = buildManifest();
@@ -574,7 +651,7 @@ if (WRITE) {
 
 // Stamping is its own job: `npm run manifest` must not move consumer pins just
 // because their checkouts happen to be discoverable.
-if (WRITE && !(CHECK || STRICT || BUILD || COMMIT || EMIT)) process.exit(problems.length ? 1 : 0);
+if (WRITE && !(CHECK || STRICT || BUILD || COMMIT || EMIT || APPLY)) process.exit(problems.length ? 1 : 0);
 
 // A committed manifest that disagrees with the tree is drift of its own: an
 // SDK-only change leaves every consumer pin current (the engine bytes did not
@@ -631,6 +708,19 @@ if (PINS) {
       `${bad.length ? `, ${bad.length} unreachable` : ""}`,
   );
   process.exit(bad.length ? 1 : 0);
+}
+
+// Applying a payload and moving a pin are alternatives: a writer that is applying
+// a commit it did not make here is not also declaring what this tree pins.
+if (APPLY) {
+  const before = problems.length;
+  const applied = applyPayloads(resolve(APPLY), consumers);
+  const found = problems.slice(before);
+  if (found.length) {
+    console.error(`\napply — ${found.length} problem${found.length === 1 ? "" : "s"}:`);
+    for (const problem of found) console.error(`  ✖ ${problem}`);
+  }
+  process.exit(found.length || applied === 0 ? 1 : 0);
 }
 
 // The revision about to be written into one consumer's lock or build stamp has to

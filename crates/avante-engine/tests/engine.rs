@@ -333,6 +333,29 @@ fn an_empty_region_costs_nothing_to_cross() {
 }
 
 #[test]
+fn an_empty_lane_still_finds_the_wall_at_its_end() {
+    // The per-axis skip jumps to the next plane that holds a bucket, so the case
+    // that proves it lands where it says is a wall a kilometre down a lane with
+    // nothing anywhere near it: an overshoot would step straight past it.
+    let mut world = World::new(23);
+    for index in 0..30 {
+        let z = -1_000.0 - index as f32 * 50.0;
+        world.spawn_box([-3.0, 0.0, z - 0.5], [3.0, 4.0, z + 0.5]);
+    }
+    assert!(world.uses_broadphase(), "thirty walls take the grid path");
+
+    let ray = ray([0.0, 1.65, 0.0], [0.0, 0.0, -1.0], 2_000.0);
+    let hit = world.raycast(&ray).expect("the first wall down the lane is there");
+    assert!(!hit.target);
+    assert!(
+        (hit.t - 999.5).abs() < 1.0,
+        "the nearest wall is at 999.5 m, the walk reported {}",
+        hit.t
+    );
+    assert_eq!(world.stats().candidates, 1, "the walk must not test the other twenty-nine");
+}
+
+#[test]
 fn a_cartridge_says_what_it_holds() {
     let mut world = World::new(3);
     world.spawn_target(1.0, 1.2, -4.0, 0.4);
