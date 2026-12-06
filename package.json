@@ -16,7 +16,8 @@
     "sync": "node scripts/sync-avante.mjs",
     "sync:check": "node scripts/sync-avante.mjs --check && node scripts/sync-avante.mjs --pins",
     "pins": "node scripts/sync-avante.mjs --pins",
-    "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk && npm run procgen:check",
+    "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk && npm run procgen:check && npm run guard:check",
+    "guard:check": "node --test scripts/test-pin-guard.mjs",
     "sync:build": "node scripts/sync-avante.mjs --build"
   },
   "devDependencies": {
