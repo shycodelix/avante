@@ -81,6 +81,24 @@ function fetchRemote(cwd, remote) {
 }
 
 /**
+ * Fetch one commit by sha; `false` when the remote refuses it.
+ *
+ * A pin to a commit this checkout has never fetched is not the same failure as
+ * an invented sha: the object is missing, not wrong. Asking for that object is
+ * cheaper than fetching every branch, and the answer says which case it is.
+ * Remotes may refuse a sha they do not advertise (GitHub accepts a reachable
+ * one), so a refusal proves nothing on its own — the caller still checks.
+ */
+function fetchRevision(cwd, remote, revision) {
+  try {
+    execFileSync("git", ["fetch", "--quiet", "--no-tags", remote, revision], { cwd, stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Everything a scan needs to say about one pin: does it exist, and is it on the
  * fetched remote. `ref` defaults to the ref this workspace fetches into.
  *
@@ -92,22 +110,31 @@ function fetchRemote(cwd, remote) {
  * it", and `stale` says which one happened.
  */
 export function describePin(revision, { cwd, ref = "FETCH_HEAD", remote = "origin", refresh = false } = {}) {
-  const check = resolveCommit(revision, cwd);
-  if (!check.ok) return { revision, ok: false, reason: check.reason, reachable: null, stale: false };
+  const text = String(revision ?? "").trim();
+  let check = resolveCommit(text, cwd);
+  let fetched = false;
+  if (!check.ok && refresh && FULL_REVISION.test(text)) {
+    fetched = fetchRevision(cwd, remote, text);
+    if (fetched) check = resolveCommit(text, cwd);
+  }
+  if (!check.ok) {
+    return { revision, ok: false, reason: check.reason, reachable: null, stale: false, fetched: false };
+  }
   const reachable = onRef(check.commit, ref, cwd);
   if (reachable === true || !refresh) {
-    return { revision, ok: true, reason: null, reachable, stale: false };
+    return { revision, ok: true, reason: null, reachable, stale: false, fetched };
   }
   if (!fetchRemote(cwd, remote)) {
-    return { revision, ok: true, reason: null, reachable, stale: false, fetchFailed: true };
+    return { revision, ok: true, reason: null, reachable, stale: false, fetched, fetchFailed: true };
   }
   const after = onRef(check.commit, ref, cwd);
-  return { revision, ok: true, reason: null, reachable: after, stale: after === true };
+  return { revision, ok: true, reason: null, reachable: after, stale: after === true, fetched };
 }
 
 /** One line a human can read, for a scan or an error message. */
 export function describePinLine(entry) {
   if (!entry.ok) return `unreachable — ${entry.reason}`;
+  if (entry.fetched) return "was not in this checkout; fetched the commit itself";
   if (entry.reachable === true && entry.stale) {
     return "on the fetched remote after fetching (the cached ref was stale)";
   }

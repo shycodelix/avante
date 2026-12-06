@@ -12,7 +12,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -128,6 +128,74 @@ test("describePin fetches once when the cached ref predates the pin", () => {
     assert.equal(refreshed.stale, true, "and say the miss came from the cached ref, not the remote");
     assert.match(describePinLine(refreshed), /on the fetched remote after fetching \(the cached ref was stale\)/);
     assert.match(describePinLine(plain), /the remote does not serve it/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a fixture works from a checkout with no `.consumers/`", (t) => {
+  const parent = path.join(ROOT, ".consumers");
+  const occupied = ["shycodelix-site", "clipfarm", "avanteesports"].some((id) =>
+    existsSync(path.join(parent, id)),
+  );
+  if (occupied) {
+    // Removing a directory full of real clones to test a directory's absence is
+    // how a test becomes a hazard. A clean checkout is covered by consumer CI,
+    // which checks this repository out without `.consumers/` at all.
+    t.skip("this checkout keeps consumer clones in .consumers");
+    return;
+  }
+  rmSync(parent, { recursive: true, force: true });
+  const fixture = consumerFixture(ROOT_COMMIT);
+  try {
+    assert.ok(
+      existsSync(path.join(fixture.root, "avanteesports", "engine.lock.json")),
+      "the fixture has to create `.consumers/` itself; `mkdtemp` does not",
+    );
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test("describePin fetches the pinned commit itself when the checkout lacks it", () => {
+  const root = fixtureDir("pin-fixture-fetch-");
+  const remote = path.join(root, "remote.git");
+  const seed = path.join(root, "seed");
+  const clone = path.join(root, "clone");
+  const git = (cwd, ...args) =>
+    execFileSync("git", ["-C", cwd, ...args], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  try {
+    execFileSync("git", ["init", "--quiet", "--bare", remote], { stdio: "ignore" });
+    // A remote refuses a sha it does not advertise by default. This case is the
+    // object being missing locally, not a hostile remote, so it is allowed here.
+    git(remote, "config", "uploadpack.allowAnySHA1InWant", "true");
+
+    mkdirSync(seed);
+    git(seed, "init", "--quiet");
+    git(seed, "config", "user.email", "guard@example.com");
+    git(seed, "config", "user.name", "pin guard");
+    git(seed, "remote", "add", "origin", remote);
+    writeFileSync(path.join(seed, "first.txt"), "one\n");
+    git(seed, "add", "first.txt");
+    git(seed, "commit", "-qm", "first");
+    git(seed, "push", "-q", "origin", "HEAD:master");
+    execFileSync("git", ["clone", "--quiet", remote, clone], { stdio: "ignore" });
+
+    writeFileSync(path.join(seed, "second.txt"), "two\n");
+    git(seed, "add", "second.txt");
+    git(seed, "commit", "-qm", "second");
+    const second = git(seed, "rev-parse", "HEAD");
+    git(seed, "push", "-q", "origin", "HEAD:master");
+
+    assert.equal(resolveCommit(second, clone).ok, false, "the clone must start without the commit");
+    const pin = describePin(second, { cwd: clone, refresh: true });
+    assert.equal(pin.ok, true, pin.reason);
+    assert.equal(pin.fetched, true, "the commit had to be fetched, not found");
+    assert.equal(pin.reachable, true);
+    assert.match(describePinLine(pin), /fetched the commit itself/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
