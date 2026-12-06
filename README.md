@@ -101,7 +101,9 @@ as a shape rather than a contract. Each row reports the best of five timed
 batches, which is the batch that ran while the machine was quiet.
 `crates/avante-engine/benches/queries.baseline.tsv` is a committed run: `--check
 <file>` compares a later one against it and fails on a regression past 25 % plus
-two nanoseconds. The first row is a fixed lump of integer work that touches no
+two nanoseconds — or past twice the baseline for a row cheaper than 150 ns,
+where most of the number is the cost of calling into the query at all and two
+hosts disagree about it more than they disagree about the engine. The first row is a fixed lump of integer work that touches no
 engine code, sampled at the start, middle and end of a pass; every other row is
 compared after dividing by the worst of those samples, so a slower laptop or a
 busier CI runner is not read as a slower engine. A check that finds a regression
