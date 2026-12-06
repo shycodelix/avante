@@ -156,7 +156,14 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   equal(scheduler.pending, 1, "the third task waits");
 
   const cancelled = scheduler.submit(slow("d", 1), { priority: 99 });
-  cancelled.cancel();
+  const cancellation = cancelled.promise.then(
+    () => "resolved",
+    (error) => error.name,
+  );
+  equal(cancelled.cancel(), true, "a queued task can be cancelled");
+  equal(cancelled.cancel(), false, "a cancelled task cannot be cancelled twice");
+  equal(a.cancel(), false, "a running task is not falsely reported as cancelled");
+  equal(await cancellation, "AbortError", "cancellation settles the queued task promise");
 
   const results = await Promise.all([a.promise, b.promise, c.promise]);
   equal(results, ["a", "b", "c"], "every uncancelled task resolved");
@@ -196,6 +203,10 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   controller.abort();
   const stopped = await io.readInChunks(source, { size: 300, onChunk: () => {}, signal: controller.signal });
   check(stopped.aborted && stopped.bytes === 0, "an aborted read delivers nothing");
+
+  const zeroSize = [];
+  await io.readInChunks(new Uint8Array(4), { size: 0, onChunk: (chunk) => zeroSize.push(chunk.length) });
+  equal(zeroSize, [1, 1, 1, 1], "a zero chunk size still makes progress");
 }
 
 /* ---------- async-io: telemetry socket ---------- */
@@ -282,6 +293,25 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
     refused = true;
   });
   check(refused, "a pool without a factory rejects instead of hanging");
+
+  const throwing = io.createWorkerPool({
+    spawn: () => ({ postMessage() { throw new Error("post failed"); }, terminate() {} }),
+  });
+  let postFailed = false;
+  await throwing.run({}).catch((error) => {
+    postFailed = error.message === "post failed";
+  });
+  check(postFailed, "a synchronous worker error rejects its promise");
+  throwing.terminate();
+
+  const waiting = io.createWorkerPool({ spawn: () => ({ postMessage() {}, terminate() {} }) });
+  const terminated = waiting.run({});
+  const settled = terminated.then(
+    () => "resolved",
+    (error) => error.message,
+  );
+  waiting.terminate();
+  equal(await settled, "worker pool terminated", "termination rejects every in-flight promise");
 }
 
 /* ---------- render ---------- */

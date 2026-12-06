@@ -79,7 +79,7 @@ export function createCommandBus() {
 }
 
 /**
- * Priority queue with bounded concurrency and per-task cancellation — the
+ * Priority queue with bounded concurrency and queued-task cancellation — the
  * browser mirror of `avante_runtime::jobs` plus a worker pool.
  *
  * ```js
@@ -94,7 +94,6 @@ export function createTaskScheduler({ concurrency = 2, now = nowMs } = {}) {
   let running = 0;
   let peak = 0;
   const pending = [];
-  const cancelled = new Set();
 
   function takeNext() {
     let best = -1;
@@ -109,7 +108,6 @@ export function createTaskScheduler({ concurrency = 2, now = nowMs } = {}) {
     while (running < limit && pending.length > 0) {
       const task = takeNext();
       if (!task) return;
-      if (cancelled.delete(task.id)) continue;
       running += 1;
       peak = Math.max(peak, running);
       Promise.resolve()
@@ -139,9 +137,12 @@ export function createTaskScheduler({ concurrency = 2, now = nowMs } = {}) {
         label,
         promise,
         cancel() {
-          cancelled.add(id);
           const index = pending.findIndex((task) => task.id === id);
-          if (index >= 0) pending.splice(index, 1);
+          if (index < 0) return false;
+          const [queued] = pending.splice(index, 1);
+          const error = new Error("task cancelled");
+          error.name = "AbortError";
+          queued.reject(error);
           return true;
         },
       };
@@ -175,12 +176,13 @@ export function* chunkBuffer(input, size = 1 << 20) {
 export async function readInChunks(source, { size = 1 << 20, onChunk, signal } = {}) {
   if (typeof onChunk !== "function") throw new TypeError("onChunk must be a function");
   let offset = 0;
+  const chunkSize = Number.isFinite(size) ? Math.max(1, Math.floor(size)) : 1 << 20;
   const total = typeof source.size === "number" ? source.size : source.byteLength;
   let delivered = 0;
 
   while (offset < total) {
     if (signal?.aborted) return { bytes: delivered, aborted: true };
-    const end = Math.min(offset + size, total);
+    const end = Math.min(offset + chunkSize, total);
     const slice = typeof source.slice === "function" ? source.slice(offset, end) : source.subarray(offset, end);
     const buffer = slice instanceof ArrayBuffer || ArrayBuffer.isView(slice) ? slice : await slice.arrayBuffer();
     const bytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
@@ -380,13 +382,21 @@ export function createWorkerPool({ spawn, size = 2 } = {}) {
       worker.load += 1;
       return new Promise((resolve, reject) => {
         inflight.set(id, { resolve, reject, worker });
-        worker.postMessage({ ...message, id }, transfer);
+        try {
+          worker.postMessage({ ...message, id }, transfer);
+        } catch (error) {
+          inflight.delete(id);
+          worker.load = Math.max(0, worker.load - 1);
+          reject(error);
+        }
       });
     },
     terminate() {
+      const error = new Error("worker pool terminated");
+      for (const { reject } of inflight.values()) reject(error);
+      inflight.clear();
       for (const worker of workers) worker.terminate?.();
       workers.length = 0;
-      inflight.clear();
     },
   };
 }

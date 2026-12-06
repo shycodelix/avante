@@ -173,6 +173,51 @@ async fn send_wait_blocks_until_there_is_room() {
 }
 
 #[test]
+fn bounded_channel_reserves_capacity_across_concurrent_senders() {
+    use std::sync::{Arc, Barrier};
+
+    let channel = Arc::new(Channel::<usize>::bounded(1));
+    let barrier = Arc::new(Barrier::new(16));
+    let senders: Vec<_> = (0..16)
+        .map(|value| {
+            let channel = Arc::clone(&channel);
+            let barrier = Arc::clone(&barrier);
+            std::thread::spawn(move || {
+                barrier.wait();
+                channel.send(value).is_ok()
+            })
+        })
+        .collect();
+
+    let accepted = senders
+        .into_iter()
+        .filter(|sender| sender.join().expect("sender thread completes"))
+        .count();
+    assert_eq!(accepted, 1, "one queued slot accepts exactly one concurrent send");
+    assert_eq!(channel.len(), 1);
+}
+
+#[tokio::test]
+async fn closing_a_bounded_channel_wakes_waiting_senders() {
+    let channel = Channel::<u8>::bounded(1);
+    channel.send(1).expect("the first value fits");
+
+    let writer = channel.clone();
+    let report = Channel::<Option<u8>>::bounded(1);
+    let reporter = report.clone();
+    avante_runtime::spawn(async move {
+        let _ = reporter.send(writer.send_wait(2).await.err());
+    });
+    avante_runtime::sleep_ms(10).await;
+    channel.close();
+
+    let returned = avante_runtime::timeout(Duration::from_secs(2), report.recv())
+        .await
+        .expect("closing wakes a sender waiting for capacity");
+    assert_eq!(returned, Some(Some(2)), "the unsent value is returned to its caller");
+}
+
+#[test]
 fn a_job_queue_runs_higher_priority_first() {
     let mut queue = JobQueue::new();
     queue.submit("decode", 0usize);

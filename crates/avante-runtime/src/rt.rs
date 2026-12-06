@@ -224,20 +224,37 @@ impl<T> Channel<T> {
     }
 
     pub fn send(&self, value: T) -> Result<(), T> {
-        if self.capacity > 0 && self.len.load(Ordering::Relaxed) >= self.capacity {
-            return Err(value);
-        }
-        match self.inner.send(value) {
-            Ok(()) => {
-                self.len.fetch_add(1, Ordering::Relaxed);
-                Ok(())
+        if self.capacity > 0 {
+            loop {
+                let queued = self.len.load(Ordering::Relaxed);
+                if queued >= self.capacity {
+                    return Err(value);
+                }
+                if self
+                    .len
+                    .compare_exchange_weak(queued, queued + 1, Ordering::Relaxed, Ordering::Relaxed)
+                    .is_ok()
+                {
+                    break;
+                }
             }
-            Err(value) => Err(value),
+        } else {
+            self.len.fetch_add(1, Ordering::Relaxed);
+        }
+
+        match self.inner.send(value) {
+            Ok(()) => Ok(()),
+            Err(value) => {
+                self.len.fetch_sub(1, Ordering::Relaxed);
+                Err(value)
+            }
         }
     }
 
     pub fn close(&self) {
         self.inner.close();
+        #[cfg(not(target_arch = "wasm32"))]
+        self.drained.notify_waiters();
     }
 
     pub fn is_closed(&self) -> bool {
@@ -266,16 +283,23 @@ impl<T> Channel<T> {
     /// decides what to drop.
     #[cfg(not(target_arch = "wasm32"))]
     pub async fn send_wait(&self, value: T) -> Result<(), T> {
+        let mut value = value;
         loop {
+            let notified = self.drained.notified();
+            tokio::pin!(notified);
+            notified.as_mut().enable();
+
             if self.is_closed() {
                 return Err(value);
             }
             if !self.is_full() {
-                return self.send(value);
+                match self.send(value) {
+                    Ok(()) => return Ok(()),
+                    Err(returned) if self.is_closed() => return Err(returned),
+                    Err(returned) => value = returned,
+                }
             }
-            // `notify_one` leaves a permit behind, so a drain that landed
-            // between the check and this await still resolves immediately.
-            self.drained.notified().await;
+            notified.await;
         }
     }
 

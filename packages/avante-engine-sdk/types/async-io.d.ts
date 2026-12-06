@@ -15,6 +15,7 @@ export interface ScheduledTask<T> {
   id: number;
   label: string;
   promise: Promise<T>;
+  /** Cancel while queued; returns false once the task has started or settled. */
   cancel(): boolean;
 }
 
