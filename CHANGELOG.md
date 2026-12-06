@@ -40,6 +40,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh the generated changelog (24f05a4)
 - refresh generated changelog (3411c00)
 - refresh generated changelog (db8a524)
 
@@ -53,4 +54,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 34 commits scanned -->
+<!-- 35 commits scanned -->
