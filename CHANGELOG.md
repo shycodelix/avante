@@ -34,6 +34,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh generated changelog (3411c00)
 - refresh generated changelog (db8a524)
 
 ### Chores
@@ -45,4 +46,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 25 commits scanned -->
+<!-- 27 commits scanned -->
