@@ -1,8 +1,8 @@
 {
-  "bytes": 78806,
-  "budgetKb": 85,
-  "sha256": "0b73e5186298ec14565c4aa42e7079a7f8d5c89bacb9097353ab5e17244f8ef4",
-  "sources": "f4ffa7122079c3da",
+  "bytes": 79237,
+  "budgetKb": 86,
+  "sha256": "2cd6eb5cb299aa5e53ea3b60759c891e9a74b0868d4bf61ecb1b72150c6a8a73",
+  "sources": "49f93a482c938f71",
   "files": 9,
   "exports": [
     "av_advance",
@@ -32,8 +32,8 @@
     "memory"
   ],
   "bindings": {
-    "bytes": 103438,
-    "sha256": "be600e964f5b502c258da60ea1d6bf5fd681b4c79f44b7f82abc7be9b88d9cae",
+    "bytes": 103857,
+    "sha256": "bd5c62b280a04240b01a6d9a17232b24e60ec3d311ddbb31bf1926010726eda4",
     "glueBytes": 11051,
     "imports": [
       "__wbg___wbindgen_throw_4c88d8bf264fd984",
