@@ -42,12 +42,14 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh the generated changelog (38be249)
 - refresh the generated changelog (24f05a4)
 - refresh generated changelog (3411c00)
 - refresh generated changelog (db8a524)
 
 ### Chores
 
+- restamp the manifest over the rebased history (0b6735e)
 - restamp the manifest over the rebased history (fb41fc8)
 - point the manifest and changelog at the rebased history (c4c705c)
 - record the seven checks upstream added (b0dc4f3)
@@ -56,4 +58,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 37 commits scanned -->
+<!-- 39 commits scanned -->
