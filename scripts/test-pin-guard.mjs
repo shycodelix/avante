@@ -198,8 +198,22 @@ test("--check exits 1 on an invented sha and names the file", () => {
   }
 });
 
+/**
+ * The root commit: in this checkout's history, and therefore on the remote it
+ * shares history with. `HEAD` is not usable for this case any more, because
+ * `--pins` now fetches before it calls a pin unreachable — a scan run before
+ * the day's push would be right to fail on a pin to unpushed work.
+ */
+const ROOT_COMMIT = execFileSync("git", ["rev-list", "--max-parents=0", "HEAD"], {
+  cwd: ROOT,
+  encoding: "utf8",
+})
+  .trim()
+  .split("\n")
+  .pop();
+
 test("--pins exits 0 on a fixture that pins a real commit", () => {
-  const fixture = consumerFixture(HEAD);
+  const fixture = consumerFixture(ROOT_COMMIT);
   try {
     const result = runSync(["--pins", "--root", fixture.arg]);
     assert.equal(result.status, 0, `a real pin must scan clean, got ${result.status}: ${result.stderr}`);
