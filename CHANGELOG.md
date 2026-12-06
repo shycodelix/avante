@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- generate sectors from a seed and stream free assets (4e0b935)
+- generate sectors from a seed and stream free assets (7dddd19)
 - sync consumers by their real pins, with an emit path (a7c773a)
 - preset badges, a plane cache, tier cooldown and framed telemetry (db90577)
 - count what the broadphase does and export it as stats (49bc833)
@@ -33,6 +33,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (83fd8bd)
 - rebuild the avante engine (34a4f8f)
 - rebuild the avante engine (6ccafd8)
 - rebuild the avante engine (b3d7188)
@@ -55,4 +56,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 36 commits scanned -->
+<!-- 37 commits scanned -->
