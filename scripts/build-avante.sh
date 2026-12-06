@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
 
 CRATE=crates/avante-engine
-WASM="$CRATE/target/wasm32-unknown-unknown/release/avante_engine.wasm"
+WASM="target/wasm32-unknown-unknown/release/avante_engine.wasm"
 
 command -v cargo >/dev/null 2>&1 || {
   echo "build-avante: cargo not found. Install rustup and add wasm32-unknown-unknown." >&2

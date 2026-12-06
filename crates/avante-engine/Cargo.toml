@@ -24,9 +24,6 @@ bindings = ["dep:wasm-bindgen"]
 [dependencies]
 wasm-bindgen = { version = "0.2.130", optional = true }
 
-[profile.release]
-opt-level = "s"
-lto = true
-codegen-units = 1
-panic = "abort"
-strip = true
+[[bench]]
+name = "queries"
+harness = false

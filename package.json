@@ -7,6 +7,6 @@
     "build": "bash scripts/build-avante.sh",
     "check": "node scripts/check-avante.mjs",
     "smoke": "node scripts/smoke-avante.mjs",
-    "test": "cargo test --manifest-path crates/avante-engine/Cargo.toml && npm run check && npm run smoke"
+    "test": "cargo test --workspace --locked && npm run check && npm run smoke"
   }
 }
