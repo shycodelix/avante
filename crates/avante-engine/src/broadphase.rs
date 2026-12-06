@@ -17,8 +17,9 @@
 //!
 //! A walk over open ground is most of a district, so the grid keeps two coarse
 //! views beside the buckets: the region (four fine cells a side with nothing in
-//! them) and, per axis, which planes hold a bucket at all. Both let a ray cross
-//! empty space in one step instead of one cell at a time.
+//! them) and, per axis, which planes hold a bucket at all. A ray crosses empty
+//! space in one step instead of one cell at a time, and a box query visits the
+//! planes that exist instead of every cell its reach spans.
 
 use crate::{Aabb, Ray};
 
@@ -96,10 +97,18 @@ pub struct Grid {
     regions: Vec<(Cell, u32)>,
     /// `(coordinate, buckets)`, one sorted list per axis. A bucket occupies one
     /// coordinate on every axis, so a plane with no entry holds no shape at all —
-    /// which is what lets a ray in the open cross a district in two steps.
+    /// which is what lets a ray in the open cross a district in two steps, and a
+    /// box query look up the planes it can reach instead of the cube it spans.
     axis: [Vec<(i32, u32)>; 3],
     /// Shapes too large to bucket; every query tests them.
     overflow: Vec<u32>,
+    /// One visit stamp per id, so a box query hands a shape spanning several
+    /// cells over once. Same trick as the ray walk's stamps: a generation number
+    /// costs less than sorting the result, and the buffer is reused rather than
+    /// cleared.
+    stamps: Vec<std::cell::Cell<u32>>,
+    /// The stamp written into `stamps` for the current box query.
+    query_generation: std::cell::Cell<u32>,
 }
 
 impl Default for Grid {
@@ -121,6 +130,8 @@ impl Grid {
             regions: Vec::new(),
             axis: [Vec::new(), Vec::new(), Vec::new()],
             overflow: Vec::new(),
+            stamps: Vec::new(),
+            query_generation: std::cell::Cell::new(0),
         }
     }
 
@@ -208,6 +219,10 @@ impl Grid {
     /// what a target that respawned or was dragged needs.
     pub fn insert(&mut self, id: u32, min: [f32; 3], max: [f32; 3]) {
         self.remove(id);
+        if self.stamps.len() <= id as usize {
+            self.stamps
+                .resize(id as usize + 1, std::cell::Cell::new(0));
+        }
 
         let lo = [
             cell_of(min[0].min(max[0]), self.size),
@@ -450,9 +465,15 @@ impl Grid {
         for axis in 0..3 {
             let entries = &self.axis[axis];
             let from = cell[axis];
+            // One search answers both questions — is this coordinate taken, and
+            // which plane comes next — because the split is the same in either
+            // case. These lists are the longest thing a walk touches, and every
+            // lookup is a chain of cache misses, so the second search was the
+            // expensive half of an empty cell.
+            let split = entries.partition_point(|(key, _)| *key < from);
             // Shapes that keep this coordinate can sit anywhere along the other
             // two axes, which means they can sit in the way. Nothing to conclude.
-            if entries.binary_search_by_key(&from, |(key, _)| *key).is_ok() {
+            if matches!(entries.get(split), Some((key, _)) if *key == from) {
                 continue;
             }
             if step[axis] == 0 {
@@ -461,10 +482,10 @@ impl Grid {
                 return Reach::Empty;
             }
             let next = if step[axis] > 0 {
-                entries.get(entries.partition_point(|(key, _)| *key <= from))
+                // `split` already points past `from`, taken or not.
+                entries.get(split)
             } else {
-                let before = entries.partition_point(|(key, _)| *key < from);
-                before.checked_sub(1).and_then(|index| entries.get(index))
+                split.checked_sub(1).and_then(|index| entries.get(index))
             };
             let Some((key, _)) = next else {
                 return Reach::Empty;
@@ -528,11 +549,66 @@ impl Grid {
         }
     }
 
-    /// Every shape id whose cells overlap the box. A box larger than the visit
-    /// budget degenerates to "everything", which is correct and rare.
+    /// The occupied planes on one axis inside `lo..=hi`, in coordinate order.
+    fn axis_range(&self, axis: usize, lo: i32, hi: i32) -> &[(i32, u32)] {
+        let entries = &self.axis[axis];
+        let start = entries.partition_point(|(key, _)| *key < lo);
+        let end = entries[start..].partition_point(|(key, _)| *key <= hi);
+        &entries[start..start + end]
+    }
+
+    /// Whether this query may hand `id` over: the first time it is asked, yes,
+    /// and the stamp makes every later cell say no. A shape with no stamp row is
+    /// still handed over, so a missing row costs a duplicate, never a shape.
+    fn first_visit(&self, id: u32, generation: u32) -> bool {
+        match self.stamps.get(id as usize) {
+            Some(stamp) if stamp.get() == generation => false,
+            Some(stamp) => {
+                stamp.set(generation);
+                true
+            }
+            // Untracked id: better a duplicate than a missing collider.
+            None => true,
+        }
+    }
+
+    /// The stamp value for the next box query. Wrapping to zero means every stamp
+    /// is stale anyway, so the buffer is cleared once and the count restarts at
+    /// one — a query never clears a buffer it is about to fill.
+    fn next_query_generation(&self) -> u32 {
+        let next = self.query_generation.get().wrapping_add(1);
+        if next == 0 {
+            for stamp in &self.stamps {
+                stamp.set(0);
+            }
+            self.query_generation.set(1);
+            1
+        } else {
+            self.query_generation.set(next);
+            next
+        }
+    }
+
+    /// Every shape id whose cells overlap the box, each id once, plus the
+    /// scene-sized shapes.
+    ///
+    /// The walk crosses the planes that hold a bucket on each axis rather than
+    /// every cell in the box: a bucket needs a coordinate on all three axes, so a
+    /// plane nothing touches cannot hold one. A body step in a district therefore
+    /// looks up the cells that exist instead of the cube its reach spans, and the
+    /// caller no longer has to sort and dedup what comes back — the visit stamps
+    /// hand each shape over once, the way the ray walk's stamps do. A box whose
+    /// reach still covers more cells than the visit budget covers the scene,
+    /// which is correct and rare.
     pub fn query_aabb(&self, min: [f32; 3], max: [f32; 3], out: &mut Vec<u32>) {
         out.clear();
-        out.extend_from_slice(&self.overflow);
+        let generation = self.next_query_generation();
+        // Scene-sized shapes are in no bucket, so every box test sees them.
+        for id in &self.overflow {
+            if self.first_visit(*id, generation) {
+                out.push(*id);
+            }
+        }
 
         let lo = [
             cell_of(min[0], self.size),
@@ -544,16 +620,32 @@ impl Grid {
             cell_of(max[1], self.size),
             cell_of(max[2], self.size),
         ];
-        let span = |axis: usize| (hi[axis] - lo[axis] + 1).max(1) as usize;
-        if span(0).saturating_mul(span(1)).saturating_mul(span(2)) > MAX_STEPS {
-            out.extend(self.owned.iter().map(|(id, _)| *id));
+        let lanes = [
+            self.axis_range(0, lo[0], hi[0]),
+            self.axis_range(1, lo[1], hi[1]),
+            self.axis_range(2, lo[2], hi[2]),
+        ];
+        let visits = lanes[0]
+            .len()
+            .saturating_mul(lanes[1].len())
+            .saturating_mul(lanes[2].len());
+        if visits > MAX_STEPS {
+            for (id, _) in &self.owned {
+                if self.first_visit(*id, generation) {
+                    out.push(*id);
+                }
+            }
             return;
         }
-        for x in lo[0]..=hi[0] {
-            for y in lo[1]..=hi[1] {
-                for z in lo[2]..=hi[2] {
-                    if let Ok(index) = self.cell_slot(&[x, y, z]) {
-                        out.extend_from_slice(&self.buckets[index].1);
+        for (x, _) in lanes[0] {
+            for (y, _) in lanes[1] {
+                for (z, _) in lanes[2] {
+                    if let Ok(index) = self.cell_slot(&[*x, *y, *z]) {
+                        for id in &self.buckets[index].1 {
+                            if self.first_visit(*id, generation) {
+                                out.push(*id);
+                            }
+                        }
                     }
                 }
             }

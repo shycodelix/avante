@@ -37,10 +37,10 @@ cargo bench --locked -p avante-engine --bench queries
 
 The benchmark reports median query time at 16, 128, 1,024, 4,096 and 10,000
 shapes per kind (targets plus boxes for raycasts, walls for body steps). It
-measures both borrow flavours of the raycast on a near miss and on a hit, a
-hundred-metre miss through open ground, the free `step_body` handed every wall in
-the scene, and `World::step_walk`, which asks the grid for the cells a body can
-reach. The two raycast flavours run one walk — the shared path used to carry a
+measures both borrow flavours of the raycast on a near miss, on a hit, through a
+hundred metres of open ground and down a street lined with buildings, the free
+`step_body` handed every wall in the scene, and `World::step_walk`, which asks the
+grid for the cells a body can reach. The two raycast flavours run one walk — the shared path used to carry a
 second copy of it, tolerance for duplicate shapes and all — so their rows are two
 signatures of one cost. Median of three runs at 10,000 shapes, before that
 change and after it:
@@ -54,6 +54,26 @@ change and after it:
 | `raycast` lane miss, 100 m of open ground | — | 0.04 µs |
 | `step_body` over 10,000 walls | 38 µs | 30 µs |
 | `step_walk` (grid-backed) | 0.19 µs | 0.09 µs |
+
+The box query a body step uses walks the same plane lists: a bucket needs a
+coordinate on all three axes, so the step looks up the cells that exist instead
+of the cube its reach spans, and the query hands each shape over once — the sort
+and dedup that ran on every fixed step are gone. The benchmark also fires down a
+street, a building either side of every block, where the façades sit in the ray's
+own cells and only the stretch of z between blocks is free. That is the case the
+plane skip exists for: the lane above only measures the easier one, where the
+ray's whole line is empty. Median of three runs at 10,000 shapes, before that
+change and after it:
+
+| query | before | after |
+| --- | --- | --- |
+| `step_walk` (grid-backed) | 113 ns | 34 ns |
+| `raycast` street miss, 100 m | 1.04 µs | 0.93 µs |
+| `raycast` lane miss, 100 m | 46 ns | 39 ns |
+
+What is left in the street row is the plane search itself: the lists are global,
+so a walk in a district pays a binary search over every occupied coordinate in it,
+and a ray that crosses several empty planes pays it several times.
 
 The host moves by half between identical runs — the `step_body` rows above move
 most, and nothing in that change touched them — so treat those numbers as a shape

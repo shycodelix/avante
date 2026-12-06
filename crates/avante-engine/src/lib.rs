@@ -526,11 +526,12 @@ impl World {
         let min = [center[0] - reach, center[1] - reach, center[2] - reach];
         let max = [center[0] + reach, center[1] + reach, center[2] + reach];
 
+        // The grid hands each shape over once, so the sort and dedup that used
+        // to run here on every fixed step are gone: the visit stamps fold the
+        // duplicates inside the query, where the cell a shape was first seen in
+        // is still in hand.
         self.candidates.clear();
         self.grid.query_aabb(min, max, &mut self.candidates);
-        self.candidates
-            .sort_unstable_by_key(|id| broadphase::unpack(*id));
-        self.candidates.dedup();
 
         for id in &self.candidates {
             let (slot, is_box) = broadphase::unpack(*id);

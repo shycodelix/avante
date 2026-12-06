@@ -379,3 +379,43 @@ fn holding_jump_in_the_air_does_not_climb() {
     // One arc is v²/2g = 81/44 ≈ 1.84 m above the 0.35 m body centre.
     assert!(highest < 0.35 + 2.0, "a jump is an arc, not a climb: reached {highest}");
 }
+#[test]
+fn a_ray_down_a_street_only_tests_the_facades_it_passes() {
+    // The plane skip's real case: a street with a building either side of every
+    // block, so the ray's own x and y coordinates are occupied and it may not
+    // conclude anything from them. Only the stretch of z between blocks is free.
+    // The façades sit in the ray's cells, so each one is a narrow-phase miss —
+    // the walk passes them, it does not stop at them.
+    let mut world = World::new(29);
+    for block in 0..20 {
+        let near = -(block as f32 * 24.0 + 16.0);
+        for side in [-1.0f32, 1.0] {
+            world.spawn_box(
+                [side * 4.5 - 3.0, 0.0, near],
+                [side * 4.5 + 3.0, 9.0, near + 12.0],
+            );
+        }
+    }
+    assert!(world.uses_broadphase(), "forty buildings take the grid path");
+
+    let ray = ray([0.0, 1.65, 0.0], [0.0, 0.0, -1.0], 90.0);
+    assert!(world.raycast(&ray).is_none(), "the middle of the street is clear");
+    // Four blocks inside ninety metres, one façade in the ray's cells per block.
+    // A walk that stepped cell by cell would hand over far more than that, and a
+    // skip that overshot the occupied planes would hand over none.
+    assert_eq!(world.stats().candidates, 4, "one façade per block, not one per cell");
+}
+
+#[test]
+fn a_box_query_hands_a_spanning_wall_over_once() {
+    // A wall long enough to sit in a dozen cells must come back once: the step
+    // no longer sorts and dedups its candidate list, so the query has to.
+    let mut world = World::new(31);
+    world.spawn_box([-20.0, 0.0, -4.0], [20.0, 2.0, 4.0]);
+
+    let mut found = Vec::new();
+    world
+        .grid
+        .query_aabb([-1.0, -1.0, -1.0], [1.0, 10.0, 1.0], &mut found);
+    assert_eq!(found.len(), 1, "one wall, however many cells it spans: {found:?}");
+}

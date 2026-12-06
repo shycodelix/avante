@@ -81,6 +81,23 @@ fn main() {
             black_box(black_box(&ray_world).raycast(black_box(&lane)));
         }));
 
+        // A street with a building either side of every block, and a ray fired
+        // down the middle of it. The façades sit in the ray's own cells, so every
+        // shape the walk meets is a narrow-phase miss — but they occupy its x and
+        // y coordinates, which is exactly what stops the walk from concluding
+        // anything about the way ahead. Only the stretch of z between blocks is
+        // free, and that is the case the per-axis skip exists for: the lane above
+        // has no shape on any coordinate, so it stops on its first cell.
+        let street = street_world(count);
+        let middle = Ray {
+            origin: [0.0, 1.65, 0.0],
+            dir: [0.0, 0.0, -1.0],
+            max: 100.0,
+        };
+        results.push(report("raycast street miss", count, iterations, || {
+            black_box(black_box(&street).raycast(black_box(&middle)));
+        }));
+
         // Both borrow flavours of both questions. When the shared and the
         // reusing rows differ, the cost is in the query path rather than in the
         // grid, which is the distinction that decides what to fix.
@@ -152,6 +169,29 @@ fn ray_world(count: usize) -> World {
         let (x, z) = collider_position(index);
         world.spawn_target(x, 1.65, z, 0.35);
         world.spawn_box([x - 0.25, 1.0, z - 0.25], [x + 0.25, 2.0, z + 0.25]);
+    }
+    world
+}
+
+/// A street with a building either side of every block. Blocks are `PITCH` apart
+/// and `DEPTH` deep, so each one fills two fine cells and leaves the third free:
+/// the walk can only cross a gap between blocks by proving that plane empty.
+/// The façades are `SETBACK` from the middle of the street, which puts them in
+/// the ray's own cells — the ray passes them, it does not stop at them.
+fn street_world(count: usize) -> World {
+    const PITCH: f32 = 24.0;
+    const DEPTH: f32 = 12.0;
+    const TOP: f32 = 16.0;
+    const HALF: f32 = 3.0;
+    const SETBACK: f32 = 4.5;
+
+    let mut world = World::new(1);
+    for index in 0..count {
+        let block = (index / 2) as f32;
+        let side = if index % 2 == 0 { -1.0 } else { 1.0 };
+        let near = -(block * PITCH + TOP);
+        let x = side * SETBACK;
+        world.spawn_box([x - HALF, 0.0, near], [x + HALF, 9.0, near + DEPTH]);
     }
     world
 }
