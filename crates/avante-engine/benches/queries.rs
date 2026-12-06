@@ -151,6 +151,19 @@ fn measure() -> Vec<Result> {
             black_box(black_box(&street).raycast(black_box(&middle)));
         }));
 
+        // The box query on its own, not the body step that wraps it: the cells a
+        // 0.35 m body reaches around the origin of the arena. Every cell the box
+        // spans costs one bucket lookup, so this is the row that shows what the
+        // cell index is worth — and the only one that isolates it.
+        let mut reach = Vec::new();
+        let low = [-0.4, 0.75, -0.4];
+        let high = [0.4, 2.55, 0.4];
+        results.push(report("query_aabb (broadphase)", count, iterations, || {
+            let grid = black_box(&ray_world.grid);
+            grid.query_aabb(black_box(low), black_box(high), black_box(&mut reach));
+            black_box(reach.len());
+        }));
+
         // Both borrow flavours of both questions. When the shared and the
         // reusing rows differ, the cost is in the query path rather than in the
         // grid, which is the distinction that decides what to fix.

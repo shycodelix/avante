@@ -38,9 +38,9 @@ cargo bench --locked -p avante-engine --bench queries
 The benchmark reports query time at 16, 128, 1,024, 4,096 and 10,000
 shapes per kind (targets plus boxes for raycasts, walls for body steps). It
 measures both borrow flavours of the raycast on a near miss, on a hit, through a
-hundred metres of open ground and down a street lined with buildings, the free
-`step_body` handed every wall in the scene, and `World::step_walk`, which asks the
-grid for the cells a body can reach. The two raycast flavours run one walk — the shared path used to carry a
+hundred metres of open ground and down a street lined with buildings, the box
+query on its own, the free `step_body` handed every wall in the scene, and
+`World::step_walk`, which asks the grid for the cells a body can reach. The two raycast flavours run one walk — the shared path used to carry a
 second copy of it, tolerance for duplicate shapes and all — so their rows are two
 signatures of one cost. Median of three runs at 10,000 shapes, before that
 change and after it:
@@ -72,15 +72,28 @@ change and after it:
 | `raycast` lane miss, 100 m | 46 ns | 39 ns |
 
 The plane search is not what is left in the street row. Removing the axis skip
-entirely, so the walk steps cell by cell, costs the row about a tenth of its
-time; replacing the per-gap binary search with a cursor that only steps forward
-over the planes the walk has passed made no measurable difference, at 100 m or
-across a kilometre of the same street (best of five batches, 10,000 shapes:
-9.15 µs with the search, 9.17 µs with the cursor). At ten thousand shapes the
-per-axis lists are a few tens of kilobytes and stay in cache, so finding a gap
-there is a handful of cheap probes. What the row does pay is the bucket lookup:
-forty thousand buckets, and a binary search into them on every cell the walk
-crosses. That is where the next change belongs.
+entirely costs the row about a tenth of its time, and replacing the per-gap
+binary search with a cursor that only steps forward over the planes the walk has
+passed made no measurable difference, at 100 m or across a kilometre of the same
+street (best of five batches, 10,000 shapes: 9.15 µs with the search, 9.17 µs
+with the cursor). What the row paid was the bucket lookup: a binary search over
+every occupied cell, once for each cell the walk crossed. The cell map is now an
+open-addressed table keyed by a fixed mixing hash, and its slots are named by
+position rather than kept sorted, so that lookup is one probe of a flat array.
+Best of five batches at 10,000 shapes, minimum of five alternating runs of the
+two builds on one host:
+
+| query | bucket binary search | cell index |
+| --- | --- | --- |
+| `raycast` street miss, 100 m | 1.01 µs | 0.54 µs |
+| `raycast` miss, 100 m | 2.64 µs | 2.42 µs |
+| `query_aabb`, one body's reach | 27 ns | 30 ns |
+
+The box row is the one that got slower, by about one hash: a box that small
+touches a few warm cells, where a dozen L1 probes beat six multiplies. A walk
+pays that hash once per cell across a whole district, which is the case the
+index exists for — and `query_aabb` is now a row of its own, so the next change
+to it is measured instead of inferred from `step_walk`.
 
 The host moves by tens of percent between identical runs — the `step_body` rows
 above move most, and nothing in that change touched them — so treat those numbers

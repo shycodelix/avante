@@ -6,10 +6,13 @@
 //! cell → shape map that is maintained on spawn, on move and on respawn, so a
 //! query only visits the cells a ray or a body can actually touch.
 //!
-//! No dependencies and no hasher on purpose. Both maps are sorted `Vec`s with a
-//! binary-search lookup: deterministic iteration, no random seed (a wasm module
-//! has no OS entropy), and a fraction of the code a `BTreeMap` pulls into the
-//! artifact — which matters when the whole module ships to a browser.
+//! No dependencies and no hasher on purpose. Iteration is deterministic and
+//! there is no random seed (a wasm module has no OS entropy), so the cell → bucket
+//! map is an open-addressed table keyed by a fixed mixing hash rather than a
+//! `HashMap`, and the other maps are sorted `Vec`s with a binary-search lookup.
+//! A binary search over the buckets is the one lookup a walk pays per cell —
+//! fifteen dependent loads across a table of a few megabytes in a district — so
+//! it is the one place a flat, probe-once table is worth the code.
 //!
 //! Ids are packed: `(array_index << 1) | is_box`. The grid indexes into
 //! `World::targets` and `World::boxes`, which are append-only, so an id stays
@@ -41,6 +44,31 @@ const MAX_SHAPE_CELLS: usize = 512;
 const COARSE_SHIFT: i32 = 2;
 
 type Cell = [i32; 3];
+
+/// One occupied cell and the shape ids in it.
+#[derive(Clone, Debug)]
+struct Bucket {
+    key: Cell,
+    ids: Vec<u32>,
+}
+
+/// A free slot in the cell index, and one whose bucket has been removed.
+const SLOT_EMPTY: u32 = u32::MAX;
+const SLOT_DELETED: u32 = u32::MAX - 1;
+
+/// Smallest cell index worth building. It is a power of two like every later one.
+const INDEX_FLOOR: usize = 16;
+
+/// Mix a cell into a table position. Six multiplies, no state: cheap next to the
+/// fifteen dependent cache misses a binary search over every bucket costs.
+fn hash_cell(cell: Cell) -> u64 {
+    let mut hash = (cell[0] as u32 as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+    hash = (hash ^ (cell[1] as u32 as u64).wrapping_mul(0xc2b2_ae3d_27d4_eb4f)).rotate_left(23);
+    hash = (hash ^ (cell[2] as u32 as u64).wrapping_mul(0x1656_67b1_9e37_79f9)).rotate_left(17);
+    hash ^= hash >> 31;
+    hash = hash.wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    hash ^ (hash >> 29)
+}
 
 /// How far a walk may jump, and the cell it lands in. Exactly one axis is crossed
 /// at `t`; naming its landing cell is what keeps a plane's own cell from rounding
@@ -88,8 +116,21 @@ fn region_key(cell: Cell) -> Cell {
 #[derive(Clone, Debug)]
 pub struct Grid {
     size: f32,
-    /// `(cell, ids)`, sorted by cell.
-    buckets: Vec<(Cell, Vec<u32>)>,
+    /// One slot per occupied cell. Slots come from a free list instead of being
+    /// shifted on removal, because the index below names them by position.
+    buckets: Vec<Option<Bucket>>,
+    /// Slots a removal emptied, reused before the arena grows.
+    free: Vec<u32>,
+    /// Open-addressed `cell -> slot` table, always a power of two long. This is
+    /// the lookup a ray or a box pays per cell: one probe of a flat array, or two
+    /// when a collision pushes it along, instead of a binary search over every
+    /// bucket in the scene.
+    index: Vec<u32>,
+    /// Occupied cells: the `Some` entries of `buckets`.
+    live: usize,
+    /// Index entries a removal left behind. They cost a probe, not a bucket, and
+    /// only until the table is rebuilt.
+    tombstones: usize,
     /// `(id, occupied cells)`, sorted by id.
     owned: Vec<(u32, Vec<Cell>)>,
     /// `(coarse cell, occupied fine cells)`, sorted by coarse cell. Zero entries
@@ -126,6 +167,10 @@ impl Grid {
                 DEFAULT_CELL
             },
             buckets: Vec::new(),
+            free: Vec::new(),
+            index: vec![SLOT_EMPTY; INDEX_FLOOR],
+            live: 0,
+            tombstones: 0,
             owned: Vec::new(),
             regions: Vec::new(),
             axis: [Vec::new(), Vec::new(), Vec::new()],
@@ -139,28 +184,122 @@ impl Grid {
         self.size
     }
 
-    fn cell_slot(&self, key: &Cell) -> Result<usize, usize> {
-        self.buckets
-            .binary_search_by(|(existing, _)| existing.cmp(key))
-    }
-
     fn owner_slot(&self, id: u32) -> Result<usize, usize> {
         self.owned.binary_search_by_key(&id, |(key, _)| *key)
     }
 
+    /// Where `cell` sits in the index, or where it would be inserted.
+    fn table_position(&self, cell: Cell) -> Result<usize, usize> {
+        let mask = self.index.len() - 1;
+        let mut position = (hash_cell(cell) as usize) & mask;
+        let mut spare: Option<usize> = None;
+        loop {
+            match self.index[position] {
+                // The table never fills past three quarters, so a probe run always
+                // reaches an empty entry.
+                SLOT_EMPTY => return Err(spare.unwrap_or(position)),
+                SLOT_DELETED => {
+                    if spare.is_none() {
+                        spare = Some(position);
+                    }
+                }
+                slot => {
+                    if self.buckets[slot as usize]
+                        .as_ref()
+                        .map(|bucket| bucket.key)
+                        == Some(cell)
+                    {
+                        return Ok(position);
+                    }
+                }
+            }
+            position = (position + 1) & mask;
+        }
+    }
+
+    /// The bucket slot `cell` occupies, if any.
+    fn index_lookup(&self, cell: Cell) -> Option<u32> {
+        let position = self.table_position(cell).ok()?;
+        Some(self.index[position])
+    }
+
+    /// Rebuild the table at a size that fits the live buckets and forgets every
+    /// deleted entry.
+    fn index_rebuild(&mut self) {
+        let capacity = (self.live * 2).max(INDEX_FLOOR).next_power_of_two();
+        self.index = vec![SLOT_EMPTY; capacity];
+        self.tombstones = 0;
+        let mask = capacity - 1;
+        for (slot, bucket) in self.buckets.iter().enumerate() {
+            let Some(bucket) = bucket else {
+                continue;
+            };
+            let mut position = (hash_cell(bucket.key) as usize) & mask;
+            while self.index[position] != SLOT_EMPTY {
+                position = (position + 1) & mask;
+            }
+            self.index[position] = slot as u32;
+        }
+    }
+
+    fn index_insert(&mut self, cell: Cell, slot: u32) {
+        if (self.live + self.tombstones + 1) * 4 >= self.index.len() * 3 {
+            self.index_rebuild();
+        }
+        let position = match self.table_position(cell) {
+            Ok(position) | Err(position) => position,
+        };
+        self.index[position] = slot;
+    }
+
+    fn index_remove(&mut self, cell: Cell) {
+        if let Ok(position) = self.table_position(cell) {
+            self.index[position] = SLOT_DELETED;
+            self.tombstones += 1;
+        }
+    }
+
+    /// The ids in `cell`'s bucket, if that cell holds one.
+    fn bucket_ids(&self, cell: &Cell) -> Option<&[u32]> {
+        let slot = self.index_lookup(*cell)?;
+        self.buckets[slot as usize]
+            .as_ref()
+            .map(|bucket| bucket.ids.as_slice())
+    }
+
     fn bucket_mut(&mut self, key: Cell) -> &mut Vec<u32> {
-        let index = match self.cell_slot(&key) {
-            Ok(index) => index,
-            Err(index) => {
-                self.buckets.insert(index, (key, Vec::new()));
+        let slot = match self.index_lookup(key) {
+            Some(slot) => slot,
+            None => {
+                let slot = match self.free.pop() {
+                    Some(slot) => {
+                        self.buckets[slot as usize] = Some(Bucket {
+                            key,
+                            ids: Vec::new(),
+                        });
+                        slot
+                    }
+                    None => {
+                        self.buckets.push(Some(Bucket {
+                            key,
+                            ids: Vec::new(),
+                        }));
+                        (self.buckets.len() - 1) as u32
+                    }
+                };
+                self.live += 1;
                 // A new bucket makes its coarse region non-empty, and puts one
                 // coordinate on each axis' list.
                 self.bump_region(region_key(key), 1);
                 self.bump_axis(key, 1);
-                index
+                self.index_insert(key, slot);
+                slot
             }
         };
-        &mut self.buckets[index].1
+        &mut self.buckets[slot as usize]
+            .as_mut()
+            .expect("a bucket slot the index named is occupied")
+            .ids
     }
 
     /// Count one fine bucket coming or going in a coarse region.
@@ -285,16 +424,22 @@ impl Grid {
         };
         let (_, keys) = self.owned.remove(slot);
         for key in keys {
-            if let Ok(index) = self.cell_slot(&key) {
-                let bucket = &mut self.buckets[index].1;
-                if let Some(position) = bucket.iter().position(|entry| *entry == id) {
-                    bucket.swap_remove(position);
-                }
-                if bucket.is_empty() {
-                    self.buckets.remove(index);
-                    self.bump_region(region_key(key), -1);
-                    self.bump_axis(key, -1);
-                }
+            let Some(slot) = self.index_lookup(key) else {
+                continue;
+            };
+            let bucket = self.buckets[slot as usize]
+                .as_mut()
+                .expect("a bucket slot the index named is occupied");
+            if let Some(position) = bucket.ids.iter().position(|entry| *entry == id) {
+                bucket.ids.swap_remove(position);
+            }
+            if bucket.ids.is_empty() {
+                self.buckets[slot as usize] = None;
+                self.free.push(slot);
+                self.live -= 1;
+                self.index_remove(key);
+                self.bump_region(region_key(key), -1);
+                self.bump_axis(key, -1);
             }
         }
         true
@@ -350,14 +495,14 @@ impl Grid {
         }
 
         for _ in 0..MAX_STEPS {
-            match self.cell_slot(&cell) {
-                Ok(index) => {
+            match self.bucket_ids(&cell) {
+                Some(ids) => {
                     let next = t_max[0].min(t_max[1]).min(t_max[2]);
                     // Finish the cell even when the callback says a hit is
                     // already nearer than the next cell: the bucket may hold a
                     // nearer shape that has not been tested yet.
                     let mut stop = false;
-                    for id in &self.buckets[index].1 {
+                    for id in ids {
                         if !visit(*id, next) {
                             stop = true;
                         }
@@ -366,7 +511,7 @@ impl Grid {
                         return;
                     }
                 }
-                Err(_) => {
+                None => {
                     // Nothing here. Two independent bounds say how far the way
                     // stays empty: the coarse region (four fine cells a side)
                     // and the per-axis planes (a coordinate no bucket touches).
@@ -640,8 +785,8 @@ impl Grid {
         for (x, _) in lanes[0] {
             for (y, _) in lanes[1] {
                 for (z, _) in lanes[2] {
-                    if let Ok(index) = self.cell_slot(&[*x, *y, *z]) {
-                        for id in &self.buckets[index].1 {
+                    if let Some(ids) = self.bucket_ids(&[*x, *y, *z]) {
+                        for id in ids {
                             if self.first_visit(*id, generation) {
                                 out.push(*id);
                             }
@@ -663,17 +808,17 @@ impl Grid {
 
     /// Occupied cells, for a debug overlay or a test.
     pub fn cells(&self) -> usize {
-        self.buckets.len()
+        self.live
     }
 
     /// The bounds of the whole grid, or `None` when it is empty.
     pub fn bounds(&self) -> Option<Aabb> {
         let mut min = [f32::INFINITY; 3];
         let mut max = [f32::NEG_INFINITY; 3];
-        for (key, _) in &self.buckets {
+        for bucket in self.buckets.iter().flatten() {
             for axis in 0..3 {
-                min[axis] = min[axis].min(key[axis] as f32 * self.size);
-                max[axis] = max[axis].max((key[axis] + 1) as f32 * self.size);
+                min[axis] = min[axis].min(bucket.key[axis] as f32 * self.size);
+                max[axis] = max[axis].max((bucket.key[axis] + 1) as f32 * self.size);
             }
         }
         if min[0].is_finite() && max[0].is_finite() {
