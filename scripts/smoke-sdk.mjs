@@ -1510,6 +1510,165 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   }
 }
 
+/* ---------- ui-rune: springs arrive, tokens are readable ---------- */
+{
+  const ui = await import(`${SDK}/ui-rune.js`);
+
+  // A spring stepped at a fixed 120 Hz step must reach its target and settle;
+  // one that creeps forever repaints forever.
+  const spring = ui.createSpring({ preset: "SNAPPY", value: 0 });
+  spring.set(100);
+  let steps = 0;
+  while (!spring.settled && steps < 600) {
+    spring.step(1 / 120);
+    steps += 1;
+  }
+  check(spring.settled, `a SNAPPY spring settles (reached ${spring.value.toFixed(3)} after ${steps} steps)`);
+  equal(spring.value, 100, "a settled spring sits exactly on its target");
+  check(steps < 120, `it settles inside a second (${steps} steps)`);
+
+  // A stiff spring is faster than a gentle one, which is the whole difference.
+  const count = (preset) => {
+    const s = ui.createSpring({ preset, value: 0 });
+    s.set(50);
+    let n = 0;
+    while (!s.settled && n < 600) {
+      s.step(1 / 120);
+      n += 1;
+    }
+    return n;
+  };
+  check(count("SNAPPY") < count("GENTLE"), "SNAPPY arrives before GENTLE");
+
+  // Reduced motion must not travel at all.
+  const reduced = ui.springFor("reduced", "SMOOTH");
+  reduced.set(8);
+  equal(reduced.value, 8, "a reduced-motion spring snaps to its target");
+  equal(reduced.step(1 / 60), 8, "and keeps it when stepped");
+  equal(ui.resolveMotion(true), "reduced", "resolveMotion names the reduced preference");
+
+  check(ui.TOKENS.accent.startsWith("#"), "the token set carries a real colour");
+  equal(ui.TOKENS.radii.pill, 999, "the pill radius is the token components expect");
+  check(ui.SPRINGS.SNAPPY.stiffness > ui.SPRINGS.GENTLE.stiffness, "presets are ordered by stiffness");
+
+  // The focus stack: Escape closes what opened last, and only that.
+  const seen = [];
+  const stack = ui.createFocusStack({ onChange: (state) => seen.push(state.depth) });
+  stack.push("settings");
+  stack.push("audio");
+  equal(stack.depth, 2, "two layers are open");
+  equal(stack.top, "audio", "the topmost layer is the one named last");
+  equal(stack.handle({ key: "Escape" }), true, "Escape is consumed by an open layer");
+  equal(stack.top, "settings", "Escape closed the top layer, not the first one");
+  equal(stack.handle({ key: "Enter" }), false, "a key that is not Escape is left alone");
+  equal(stack.pop("missing"), false, "closing a layer that is not open reports it");
+  stack.clear();
+  equal(stack.depth, 0, "clear empties the stack");
+  check(seen.length >= 3, "every change was announced");
+}
+
+/* ---------- web: a selector wakes for its own key only ---------- */
+{
+  const web = await import(`${SDK}/web.js`);
+  const store = core.createStore({ health: 100, ammo: 30, district: "neon" });
+  const health = web.createSelector(store, (state) => state.health, { keys: ["health"] });
+
+  const seen = [];
+  const off = health.subscribe((value) => seen.push(value));
+  equal(seen, [100], "subscribing delivers the current value once");
+
+  store.set({ ammo: 29 });
+  equal(seen.length, 1, "a change to another key does not wake the selector");
+  store.set({ health: 90 });
+  equal(seen, [100, 90], "a change to its own key does");
+  store.set({ ammo: 28 });
+  equal(seen.length, 2, "the selector stays quiet afterwards");
+  off();
+  store.set({ health: 1 });
+  equal(seen.length, 2, "unsubscribing stops delivery");
+
+  // A selector without a key list still filters by equality, so a store that
+  // re-reports the same value cannot cause a render.
+  const all = web.createSelector(store, (state) => state.district);
+  const districts = [];
+  const un = all.subscribe((value) => districts.push(value));
+  store.set({ health: 2 });
+  equal(districts.length, 1, "an unchanged derived value is not delivered");
+  equal(all.refresh(), "neon", "refresh re-reads without a change");
+  un();
+
+  const regions = web.createDirtyRegions();
+  regions.mark("hud");
+  regions.mark("hud");
+  regions.mark("minimap");
+  equal(regions.size, 2, "marking the same region twice counts once");
+  equal(regions.drain(), ["hud", "minimap"], "draining reports mark order");
+  equal(regions.drain(), [], "a drained set is empty");
+  check(web.isServer(), "node has no document, so isServer is true");
+
+  const budget = web.createWriteBudget({ perFrame: 2, gapMs: 16, now: () => 0 });
+  equal([budget.take(), budget.take(), budget.take()], [true, true, false], "the budget allows two writes a frame");
+
+  let idle = 0;
+  const cancel = web.onIdle(() => (idle += 1), { timeout: 5 });
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  equal(idle, 1, "the timer fallback runs the idle work");
+  cancel();
+}
+
+/* ---------- app: a host refuses what it was never taught ---------- */
+{
+  const app = await import(`${SDK}/app.js`);
+  equal(app.detectPlatform({ document: {}, __TAURI__: {} }), "tauri", "the injected bridge means the shell");
+  equal(app.detectPlatform({ document: {} }), "web", "a document without the bridge is a browser");
+  equal(app.detectPlatform({ process: { versions: { node: "20" } } }), "node", "a node process is neither");
+  equal(app.detectPlatform(null), "unknown", "no scope is unknown, not a guess");
+
+  const host = app.createHost({ invoke: async (command) => `native:${command}` });
+  host.command("open", async (path, { invoke }) => invoke("open", path));
+  equal(await host.dispatch("open", "a.txt"), "native:open", "a command reaches the native invoke");
+
+  let refused = null;
+  await host.dispatch("close").catch((error) => {
+    refused = error.name;
+  });
+  equal(refused, "UnknownCommandError", "an unregistered command fails with its own name");
+
+  const events = [];
+  const off = host.on("saved", (payload) => events.push(payload));
+  equal(host.emit("saved", 1), 1, "the event reached one handler");
+  off();
+  equal(host.emit("saved", 2), 0, "an unsubscribed handler is not called");
+
+  const cancellation = app.createCancellation();
+  const already = app.createCancellation();
+  already.cancel();
+  let aborted = null;
+  await host.dispatch("open", "b.txt", { cancellation: already }).catch((error) => {
+    aborted = error.name;
+  });
+  equal(aborted, "AbortError", "a cancelled token refuses to start");
+  equal(cancellation.cancel(), true, "the first cancel reports the change");
+  equal(cancellation.cancel(), false, "the second does not");
+
+  const merged = app.mergeOfflineManifest(
+    {
+      entries: [
+        { path: "b.glb", digest: "d1", version: 1, bytes: 10 },
+        { path: "a.glb", digest: "d1", version: 1, bytes: 5 },
+        { path: "z.glb", digest: "d1", version: 1, bytes: 1 },
+        { path: "bad.glb", digest: "", version: 1, bytes: 99 },
+      ],
+    },
+    { entries: [{ path: "b.glb", digest: "d2", version: 2, bytes: 20 }, { path: "c.glb", digest: "d3", version: 1, bytes: 7 }] },
+  );
+  equal(merged.entries.map((entry) => entry.path), ["a.glb", "b.glb", "c.glb", "z.glb"], "the manifest is sorted by path and drops an entry with no digest");
+  equal(merged.entries[1].version, 2, "the newer version of a path wins");
+  equal(merged.bytes, 33, "the size is the sum of what is kept");
+  equal(merged.deduped, [{ digest: "d1", paths: ["a.glb", "z.glb"] }], "a digest held by two paths is reported as one fetch");
+  equal(merged.version, 1, "the manifest names its format version");
+}
+
 /* ---------- report ---------- */
 
 if (problems.length) {
@@ -1519,6 +1678,6 @@ if (problems.length) {
 }
 
 console.log(
-  `smoke-sdk ok: ${checks} checks across core, async-io, render, physics-input, ` +
-    `media-compute, procgen, assets`,
+      `smoke-sdk ok: ${checks} checks across core, async-io, render, physics-input, ` +
+    `media-compute, procgen, assets, web, app, ui-rune`,
 );

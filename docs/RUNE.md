@@ -1,0 +1,54 @@
+# Rune: what we take, what we do not
+
+`anomalyco/rune` is a native GPU UI framework in Rust: its own renderer, text
+layout, springs and element tree, running on macOS, Windows, Linux, iOS and the
+web. It is MIT-licensed and pinned here at:
+
+```
+anomalyco/rune   branch dev   commit 72f309740cad69de3f8014f798c15426f5bc4a12
+```
+
+## Why it is not vendored
+
+The upstream text is explicit that Rune "has no releases yet; consumers pin dev
+revs", and the workspace reflects that: 27 member crates, a `rust-toolchain.toml`
+of its own, `wgpu`/`winit` as hard dependencies, and roughly 200 MB of history.
+Copying it into this repository would:
+
+- break `cargo build --locked` for the engine, because Rune's workspace resolves
+  its own dependency graph and toolchain;
+- multiply the wasm artifact that `public/avante/avante_engine.wasm` budgets at
+  86 kB by orders of magnitude, and that budget is a gate in `check:avante`;
+- make `npm test` (which runs `cargo test --workspace`) depend on a GUI stack.
+
+None of that serves the surfaces that wanted Rune. So the boundary is the SDK
+subpath `@avante/ui-rune`, and the upstream is pinned here rather than copied.
+
+## What `@avante/ui-rune` provides
+
+The parts a page or an app shell actually reach for, in plain JavaScript with no
+dependencies and no DOM at import time:
+
+| concern | API | why it is not Rune |
+| --- | --- | --- |
+| springs | `SPRINGS`, `createSpring`, `springStep`, `springFor` | Rune's presets are springs, not durations; the integrator is the same implicit-Euler step, so a surface can match the feel without the crate |
+| tokens | `TOKENS` | the semantic fields `rune-kit`'s `Kit::neutral` carries, as values a DOM/CSS fallback can use |
+| overlays | `createFocusStack` | Escape closes the topmost layer that opened last, and focus returns where it came from |
+| motion preference | `resolveMotion` | a reduced-motion surface snaps instead of travelling |
+
+The module is SSR-safe: it never reads `window` at module scope, so importing it
+from a Next.js server component during `next build` cannot throw.
+
+## What a surface does when WebGPU is unavailable
+
+`@avante/ui-rune` is a fallback, not a renderer. A surface renders with Rune
+where the host provides it (a native shell embedding `rune`), and with DOM and
+CSS using these springs and tokens everywhere else. The visual contract is the
+token set above, which is also the SDK's `render.UI_TOKENS`, so the two paths
+cannot drift apart by palette.
+
+## Attribution
+
+Rune is MIT-licensed; see `THIRD_PARTY_NOTICES.md`. No Rune source is copied into
+this repository — the commit above is a pin for reference, and the primitives in
+`packages/avante-engine-sdk/src/ui-rune.js` are written here.

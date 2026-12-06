@@ -2,7 +2,7 @@
   "name": "@shy/avante-engine-sdk",
   "version": "0.1.0",
   "private": true,
-  "description": "Avante Engine browser SDK: the JavaScript runtime, quality tiers and the frame governor for the Rust core in crates/avante-engine, plus the core, async-io, render, physics-input and media-compute modules that mirror avante-runtime.",
+  "description": "Avante Engine browser SDK: the JavaScript runtime, quality tiers and the frame governor for the Rust core in crates/avante-engine, plus the core, async-io, render, physics-input and media-compute modules that mirror avante-runtime, and the web, app and ui-rune entry points a page or a host imports on its own.",
   "type": "module",
   "main": "./src/index.js",
   "types": "./types/index.d.ts",
@@ -16,7 +16,10 @@
     "./physics-input": { "types": "./types/physics-input.d.ts", "default": "./src/physics-input.js" },
     "./media-compute": { "types": "./types/media-compute.d.ts", "default": "./src/media-compute.js" },
     "./procgen": { "types": "./types/procgen.d.ts", "default": "./src/procgen.js" },
-    "./assets": { "types": "./types/assets.d.ts", "default": "./src/assets.js" }
+    "./assets": { "types": "./types/assets.d.ts", "default": "./src/assets.js" },
+    "./web": { "types": "./types/web.d.ts", "default": "./src/web.js" },
+    "./app": { "types": "./types/app.d.ts", "default": "./src/app.js" },
+    "./ui-rune": { "types": "./types/ui-rune.d.ts", "default": "./src/ui-rune.js" }
   },
   "sideEffects": false,
   "files": [

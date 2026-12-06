@@ -10,6 +10,9 @@
      ./media-compute  waveform peaks, loudness, scene cuts, transferable buffers
      ./procgen        deterministic sectors, terrain, landmarks, streaming
      ./assets         the free/CC0 catalogue, dedupe pool, per-frame budget
+     ./web            selectors, dirty regions, idle work, write budget
+     ./app            host command bus, cancellation, offline manifest
+     ./ui-rune        springs, tokens, focus stack (Rune-shaped, no Rune crates)
    --------------------------------------------------------------------------- */
 
 export * from "./engine.js";
@@ -21,3 +24,6 @@ export * from "./physics-input.js";
 export * from "./media-compute.js";
 export * from "./procgen.js";
 export * from "./assets.js";
+export * from "./web.js";
+export * from "./app.js";
+export * from "./ui-rune.js";
