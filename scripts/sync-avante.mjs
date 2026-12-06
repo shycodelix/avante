@@ -59,6 +59,8 @@ const CONSUMERS = [
     lock: "engine.lock.json",
     stamp: "public/avante/build.json",
     rebuild: "bash scripts/build-avante.sh",
+    // A rebuild can change the served module as well as the stamp.
+    staging: ["engine.lock.json", "public/avante"],
   },
   {
     id: "clipfarm",
@@ -69,6 +71,7 @@ const CONSUMERS = [
     lockFile: "Cargo.lock",
     stamp: "avante.manifest.json",
     bake: "node scripts/sync-avante.mjs",
+    staging: ["Cargo.toml", "Cargo.lock", "avante.manifest.json"],
   },
   {
     id: "avanteesports",
@@ -77,6 +80,7 @@ const CONSUMERS = [
     kind: "lock",
     lock: "engine.lock.json",
     check: "node scripts/check-engine-pin.mjs",
+    staging: ["engine.lock.json"],
   },
 ];
 
@@ -142,8 +146,18 @@ function crateVersion(relative) {
 }
 
 function readJson(relative) {
+  const text = readOrNull(relative);
+  if (text === null) return null;
   try {
-    return JSON.parse(readFileSync(relative, "utf8"));
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function readOrNull(relative) {
+  try {
+    return readFileSync(relative, "utf8");
   } catch {
     return null;
   }
@@ -261,8 +275,12 @@ function inspect(consumer, target, commit) {
   const parts = [];
 
   if (consumer.kind === "cargo") {
-    const pinText = readFileSync(join(target, consumer.pinFile), "utf8");
-    const lockText = readFileSync(join(target, consumer.lockFile), "utf8");
+    const pinText = readOrNull(join(target, consumer.pinFile));
+    const lockText = readOrNull(join(target, consumer.lockFile));
+    if (pinText === null || lockText === null) {
+      parts.push(`no ${pinText === null ? consumer.pinFile : consumer.lockFile}`);
+      return { pin: null, stamp: null, parts };
+    }
     const pin = cargoPin(pinText);
     const locked = cargoLockedRev(lockText);
     const stamp = readJson(join(target, consumer.stamp));
@@ -298,17 +316,25 @@ function writeLock(consumer, target, commit) {
   writeFileSync(file, `${JSON.stringify(lock, null, 2)}\n`);
 }
 
-/** Move a git rev pin: the sha appears only in the dependency and its source. */
-function writeCargoPin(consumer, target, previous, commit) {
-  for (const relative of [consumer.pinFile, consumer.lockFile]) {
+/**
+ * Move a git rev pin. Each file is rewritten from the revision it holds now: a
+ * tree whose Cargo.toml and Cargo.lock already disagree must not be half moved.
+ */
+function writeCargoPin(consumer, target, commit) {
+  const edits = [
+    [consumer.pinFile, cargoPin],
+    [consumer.lockFile, cargoLockedRev],
+  ];
+  for (const [relative, read] of edits) {
     const file = join(target, relative);
     const text = readFileSync(file, "utf8");
-    if (!previous) throw new Error(`${relative} pins no revision to move`);
-    writeFileSync(file, text.split(previous).join(commit));
+    const current = read(text);
+    if (!current) throw new Error(`${relative} pins no revision to move`);
+    writeFileSync(file, text.split(current).join(commit));
   }
 }
 
-function run(consumer, target, command) {
+function run(target, command) {
   execFileSync("bash", ["-c", command], { cwd: target, stdio: "inherit" });
 }
 
@@ -328,24 +354,30 @@ function restore() {
 
 /* ---------- git ---------- */
 
+/**
+ * Files this consumer holds against the tree: modified, staged and untracked.
+ * NUL-separated so a path with a space or a rename is not mangled.
+ */
 function changed(target) {
-  const out = execFileSync("git", ["status", "--porcelain", "--untracked-files=all"], {
-    cwd: target,
-    encoding: "utf8",
-  });
-  return out
-    .split("\n")
-    .filter((line) => line.trim())
-    .map((line) => line.slice(3).trim())
-    .filter((path) => path && !path.includes(" -> "));
+  const list = (args) =>
+    execFileSync("git", args, { cwd: target, encoding: "utf8" }).split("\0").filter(Boolean);
+  const paths = new Set([
+    ...list(["diff", "--name-only", "-z", "HEAD"]),
+    ...list(["ls-files", "--others", "--exclude-standard", "-z"]),
+  ]);
+  return [...paths];
+}
+
+/** A release commit touches the engine paths only, never an unrelated edit. */
+function staged(consumer, path) {
+  return (consumer.staging ?? []).some((root) => path === root || path.startsWith(`${root}/`));
 }
 
 function commitMessage(manifest, consumer) {
   const sha = manifest.upstream.commit;
   return (
     `chore(engine): sync avante engine v${manifest.version} @ ${short(sha).slice(0, 7)}\n\n` +
-    `Moved the ${consumer.id} pin to shycodelix/avante ${sha},\n` +
-    `verified against the propagate step in that repository.\n`
+    `Moved the ${consumer.id} pin to shycodelix/avante ${sha}.\n`
   );
 }
 
@@ -356,8 +388,8 @@ function commitMessage(manifest, consumer) {
  * the path for a writer that holds a GitHub credential instead of a git remote:
  * the payload names the branch, the message and the exact file bytes.
  */
-function emitPayload(directory, consumer, target, manifest) {
-  const files = changed(target).map((relative) => {
+function emitPayload(directory, consumer, target, paths, message) {
+  const files = paths.map((relative) => {
     const bytes = readFileSync(join(target, relative));
     const text = bytes.toString("utf8");
     // Binary artifacts have to survive the trip, so they travel as base64.
@@ -375,7 +407,7 @@ function emitPayload(directory, consumer, target, manifest) {
     id: consumer.id,
     repo: consumer.repo,
     branch: consumer.branch,
-    message: commitMessage(manifest, consumer),
+    message,
     files,
   };
   const file = join(directory, `${consumer.id}.json`);
@@ -397,6 +429,10 @@ if (WRITE) {
 } else if (!existsSync(MANIFEST)) {
   note("avante.manifest.json is missing; run `npm run manifest` first");
 }
+
+// Stamping is its own job: `npm run manifest` must not move consumer pins just
+// because their checkouts happen to be discoverable.
+if (WRITE && !(CHECK || STRICT || BUILD || COMMIT || EMIT)) process.exit(problems.length ? 1 : 0);
 
 const target = { commit: manifest.upstream.commit, version: manifest.version };
 const consumers = resolveConsumers();
@@ -437,12 +473,12 @@ for (const consumer of consumers) {
       }
       remember(consumer.path, consumer.lock, consumer.stamp);
       writeLock(consumer, consumer.path, target.commit);
-      run(consumer, consumer.path, consumer.rebuild);
+      run(consumer.path, consumer.rebuild);
       state = "rebuilt";
     } else if (consumer.kind === "cargo") {
       remember(consumer.path, consumer.pinFile, consumer.lockFile, consumer.stamp);
-      writeCargoPin(consumer, consumer.path, before.pin, target.commit);
-      if (consumer.bake) run(consumer, consumer.path, consumer.bake);
+      writeCargoPin(consumer, consumer.path, target.commit);
+      if (consumer.bake) run(consumer.path, consumer.bake);
       state = "pinned";
     } else {
       remember(consumer.path, consumer.lock);
@@ -464,22 +500,26 @@ for (const consumer of consumers) {
     continue;
   }
 
-  const files = changed(consumer.path);
-  let message = null;
-  if (COMMIT) {
-    message = commitMessage(manifest, consumer);
+  const files = changed(consumer.path).filter((path) => staged(consumer, path));
+
+  // The payload has to be written before the commit: afterwards the working
+  // tree is clean and there is nothing left to emit.
+  if (EMIT && files.length) {
+    const message = commitMessage(manifest, consumer);
+    const file = emitPayload(resolve(EMIT), consumer, consumer.path, files, message);
+    if (file) emitted.push(`${consumer.id} -> ${file} (${files.length} file${files.length === 1 ? "" : "s"})`);
+  }
+
+  if (COMMIT && files.length) {
     try {
       execFileSync("git", ["add", "--", ...files], { cwd: consumer.path, stdio: "ignore" });
-      // `git diff --quiet` exits 1 when there is something staged.
-      execFileSync("git", ["diff", "--cached", "--quiet"], { cwd: consumer.path, stdio: "ignore" });
-      state = "in sync";
-    } catch {
-      try {
-        execFileSync("git", ["commit", "-q", "-m", message], { cwd: consumer.path, stdio: "ignore" });
-        state = "committed";
-      } catch (error) {
-        note(`${consumer.id}: staged the pin but could not commit (${String(error.message).trim()})`);
-      }
+      execFileSync("git", ["commit", "-q", "-m", commitMessage(manifest, consumer)], {
+        cwd: consumer.path,
+        stdio: "ignore",
+      });
+      state = "committed";
+    } catch (error) {
+      note(`${consumer.id}: could not commit the pin (${String(error.message).trim().split("\n")[0]})`);
     }
   }
 
@@ -495,11 +535,6 @@ for (const consumer of consumers) {
           ` — commit ${execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: consumer.path, encoding: "utf8" }).trim()} is ready`,
       );
     }
-  }
-
-  if (EMIT) {
-    const file = emitPayload(resolve(EMIT), consumer, consumer.path, { ...manifest, upstream: { ...manifest.upstream, commit: target.commit } });
-    if (file) emitted.push(`${consumer.id} -> ${file} (${files.length} file${files.length === 1 ? "" : "s"})`);
   }
 
   rows.push({ id: consumer.id, state, commit: short(target.commit) });
