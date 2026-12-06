@@ -107,6 +107,8 @@ export interface Engine {
   stats(): Stats | null;
   /** Terrain height in centimetres, from the module's generator. */
   heightCm(x: number, z: number): number | null;
+  /** A sector's biome index, from the hash alone. */
+  biomeIndex(sx: number, sy: number): number | null;
   /** A sector's identity hash. */
   sectorDigest(sx: number, sy: number, lod?: number): number | null;
   /** The module's sector summary; `null` on a backend that does not publish one. */

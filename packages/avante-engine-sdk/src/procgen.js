@@ -232,6 +232,34 @@ export function scatter(seed, sx, sy, lod = 0) {
 }
 
 /**
+ * The world-space box a prop can be hit in, in metres: `[min, max]`.
+ *
+ * The footprint grows with the Q8 scale, so a 2x tree is hittable further out
+ * than a 0.5x fern, and the box starts at the terrain height the prop sits on.
+ * The Rust twin (`procgen::prop_aabb`) uses the same formula, which the smoke
+ * suite compares prop by prop.
+ */
+export function propAabb(prop) {
+  const radius = 0.5 + (prop.scaleQ8 / 256) * 1.5;
+  const base = prop.yCm / 100;
+  return [
+    [prop.x - radius, base, prop.z - radius],
+    [prop.x + radius, base + radius * 3, prop.z + radius],
+  ];
+}
+
+/**
+ * A plan's scatter as boxes, in plan order, so the browser can answer "what is
+ * under this point" with the same numbers the Rust grid indexes.
+ */
+export function indexSectorProps(plan) {
+  return plan.props.map((prop, index) => {
+    const [min, max] = propAabb(prop);
+    return { index, min, max };
+  });
+}
+
+/**
  * The nearest scattered prop to a point, as `[index, prop]`, or `null` for a
  * sector whose LOD keeps no scatter.
  *

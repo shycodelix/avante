@@ -620,7 +620,14 @@ if (problems.length) {
 }
 
 const verified = rows.filter((row) => !["missing", "drift", "rebuild", "failed"].includes(row.state)).length;
+// Every pin is in the rows already; the oldest one is what a CI log has to show,
+// because a family that is "in sync" for three months is not the same as one
+// that moved last night.
+const pinnedShas = [...new Set(rows.map((row) => row.commit))].filter((sha) => /^[0-9a-f]{7,40}$/.test(sha));
+const pinAges = pinnedShas.map((sha) => commitAge(sha)).filter((age) => age !== null);
+const oldest = pinAges.length ? Math.max(...pinAges) : null;
 console.log(
   `avante v${manifest.version}: ${verified}/${rows.length} consumers verified ` +
-    `(engine ${manifest.artifacts.raw.sha256.slice(0, 12)}, sdk ${manifest.sdk.sha256.slice(0, 12)})`,
+    `(engine ${manifest.artifacts.raw.sha256.slice(0, 12)}, sdk ${manifest.sdk.sha256.slice(0, 12)}` +
+    `${oldest === null ? "" : `, oldest pin ${oldest}d`})`,
 );

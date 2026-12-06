@@ -133,3 +133,37 @@ the metre (that is what makes its cache honest), and `heightCm` itself takes
 fractional metres so two adjacent sectors agree at their shared edge. The Rust
 `height_cm` takes `f64` for the same reason and floors the cell coordinates
 identically.
+
+## Worked example: the same sector from both sides
+
+One sector, two callers, one answer. The browser generates a plan; the module
+answers the same twelve numbers without one:
+
+```js
+import { sectorPlan, BIOMES } from "@avante/sdk";
+
+const plan = sectorPlan(7, 0, 0, 0);          // { digest: 1238538846, biome: "toxic", ... }
+const engine = await createEngine({ seed: 7 });
+const summary = engine.sector(0, 0, 0);       // the module's av_sector block
+
+summary.originM;       // [0, 0]          plan.originM
+summary.minCm;         // 139             plan.height.minCm
+summary.maxCm;         // 741             plan.height.maxCm
+summary.meanCm;        // 470             plan.height.meanCm
+summary.temperatureC;  // 4               plan.temperatureC
+summary.humidity;      // 31              plan.humidity
+summary.biome;         // 5               BIOMES.indexOf(plan.biome)
+summary.landmarks;     // 1               plan.landmarks.length
+summary.props;         // 8               plan.props.length
+summary.samples;       // 25              plan.height.samples
+summary.lod;           // 0               plan.lod
+```
+
+The digest is not in that block: it is a full 32-bit word, and a float would
+lose the top bits, so `engine.sectorDigest(0, 0, 0)` returns it separately (and
+masks with `>>> 0`, because a wasm `i32` arrives signed in JavaScript).
+
+`engine.heightCm(64, 64)` is `741` on both sides, and `engine.biomeIndex(0, 0)`
+is `5` — the same answers `heightCm(7, 64, 64)` and `BIOMES.indexOf(...)` give.
+The smoke suite asserts every one of these, plus 200 pseudo-random sectors, so
+this table is a description of a test rather than a hope.

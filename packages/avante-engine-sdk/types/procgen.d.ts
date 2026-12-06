@@ -115,6 +115,16 @@ export interface SectorMesh {
   triangles: number;
 }
 
+/** A prop's hittable box in world metres: `[min, max]`. */
+export declare function propAabb(
+  prop: ScatteredProp,
+): [[number, number, number], [number, number, number]];
+
+/** A plan's scatter as indexable boxes, in plan order. */
+export declare function indexSectorProps(
+  plan: SectorPlan,
+): { index: number; min: [number, number, number]; max: [number, number, number] }[];
+
 /** One height per mesh vertex, in centimetres. `sample` lets a caller that has
  *  the module loaded read `av_height` instead of the JavaScript octaves. */
 export declare function sectorMeshHeights(

@@ -696,6 +696,27 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
     ],
     "the sector block matches the plan field for field",
   );
+
+  // A summary a HUD logs has to survive the trip out: a NaN in the block would
+  // print as null and nobody would notice until the screenshot.
+  const summary = {
+    originM: [sectorView[0], sectorView[1]],
+    minCm: sectorView[2],
+    maxCm: sectorView[3],
+    meanCm: sectorView[4],
+    temperatureC: sectorView[5],
+    humidity: sectorView[6],
+    biome: sectorView[7],
+    landmarks: sectorView[8],
+    props: sectorView[9],
+    samples: sectorView[10],
+    lod: sectorView[11],
+  };
+  equal(JSON.parse(JSON.stringify(summary)), summary, "the summary survives a JSON round trip");
+  check(
+    Object.values(summary).flat().every(Number.isFinite),
+    "every value in the summary is a finite number, so nothing logs as null",
+  );
 }
 
 /* ---------- Rust and JavaScript procedural worlds, compared ---------- */
@@ -750,6 +771,16 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
           return near ? [near[0], near[1].x, near[1].z] : null;
         })(),
         "both sides find the same nearest prop",
+      );
+      const rustPlan = procgen.sectorPlan(424242, 0, 0, 0);
+      equal(rust.aabbs.length, rustPlan.props.length, "both sides box every prop in the pinned sector");
+      check(
+        rust.aabbs.every((box, index) => {
+          const [min, max] = procgen.propAabb(rustPlan.props[index]);
+          const expected = [min[0], min[1], min[2], max[0], max[1], max[2]];
+          return expected.every((value, slot) => Math.abs(value - box[slot]) <= 0.002);
+        }),
+        "every prop box agrees to the millimetre",
       );
       equal(
         rust.counts,
@@ -1147,6 +1178,18 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   const viaTwin = procgen.buildSectorMesh(plan, { stride: 3 });
   equal([...viaModule.positions], [...viaTwin.positions], "a sampled mesh is the same mesh");
   check(procgen.buildSectorMesh(plan, { stride: 3 }) === viaTwin, "the sampled mesh did not poison the cache");
+
+  // The same boxes the Rust grid indexes, built in the browser.
+  const boxes = procgen.indexSectorProps(plan);
+  equal(boxes.length, plan.props.length, "every prop gets a box");
+  equal(boxes[0].index, 0, "the boxes keep plan order");
+  check(
+    boxes.every((box) => box.min[0] < box.max[0] && box.min[1] < box.max[1] && box.min[2] < box.max[2]),
+    "every box has a positive extent",
+  );
+  const bigBox = procgen.propAabb({ ...plan.props[0], scaleQ8: 512 });
+  const smallBox = procgen.propAabb({ ...plan.props[0], scaleQ8: 128 });
+  check(bigBox[1][0] - bigBox[0][0] > smallBox[1][0] - smallBox[0][0], "a bigger prop has a bigger footprint");
 
   // The nearest prop is arithmetic, not a scan a caller has to reimplement.
   const nearest = procgen.nearestProp(7, 0, 0, 0, 16, 16);

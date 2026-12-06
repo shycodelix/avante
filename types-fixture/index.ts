@@ -48,7 +48,9 @@ import {
   resolutionScale,
   rms,
   sceneCuts,
+  indexSectorProps,
   nearestProp,
+  propAabb,
   sectorKey,
   sectorMeshHeights,
   sectorPlan,
@@ -164,10 +166,31 @@ export async function exercise(): Promise<number> {
 
   // The module's own generator, and the fallbacks that must have the same type.
   const moduleHeight: number | null = engine.heightCm(1, 1);
+  const moduleBiome: number | null = engine.biomeIndex(0, 0);
   const moduleDigest: number | null = engine.sectorDigest(0, 0, 0);
   const moduleSector: SectorSummary | null = engine.sector(0, 0, 1);
   const vertexHeights: Float32Array = sectorMeshHeights(plan, { stride: 4, sample: (x, z) => heightCm(7, x, z) });
   const closest: [number, ScatteredProp] | null = nearestProp(7, 0, 0, 0, 16, 16);
+  const propBoxes: { index: number; min: [number, number, number]; max: [number, number, number] }[] =
+    indexSectorProps(plan);
+  const propBox: [[number, number, number], [number, number, number]] = propAabb(prop);
+
+  // Exhaustive by type: a field added to `SectorSummary` without a line here
+  // fails to compile, which is the point of maintaining it by hand.
+  const summaryKeys: Record<keyof SectorSummary, true> = {
+    originM: true,
+    minCm: true,
+    maxCm: true,
+    meanCm: true,
+    temperatureC: true,
+    humidity: true,
+    biome: true,
+    landmarks: true,
+    props: true,
+    samples: true,
+    lod: true,
+  };
+  const summaryFieldCount: number = Object.keys(summaryKeys).length;
   const resident: string = sectorKey(0, 0);
   const streaming: StreamPlan = planStream({
     camera: { x: 0, z: 0 },
@@ -209,6 +232,7 @@ export async function exercise(): Promise<number> {
     hud.length + (await paced).digest + instanced.visible + pumped.started + credits.length + pressure.pressure +
     ground + commit.added + sampler.size + creditBlock.lines.length + firstFade +
     (moduleHeight ?? 0) + (moduleDigest ?? 0) + (moduleSector ? moduleSector.props : 0) +
-    vertexHeights.length + (closest ? closest[1].yCm : 0)
+    vertexHeights.length + (closest ? closest[1].yCm : 0) + (moduleBiome ?? 0) +
+    summaryFieldCount + propBoxes.length + propBox[1][1]
   );
 }

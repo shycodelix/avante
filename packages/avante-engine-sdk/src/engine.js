@@ -16,7 +16,7 @@
    with the same maths, so a game never has to know which one it got.
    --------------------------------------------------------------------------- */
 
-import { BIOMES, heightCm as jsHeightCm, sectorPlan } from "./procgen.js";
+import { BIOMES, biomeAt as jsBiomeAt, heightCm as jsHeightCm, sectorPlan } from "./procgen.js";
 
 export const WASM_URL = "/avante/avante_engine.wasm";
 
@@ -471,6 +471,11 @@ class WasmBackend {
     return this.exports.av_height(seed >>> 0, x, z);
   }
 
+  /** The biome index for a sector, from the hash alone. */
+  biomeIndex(seed, sx, sy) {
+    return this.exports.av_biome(seed >>> 0, sx | 0, sy | 0);
+  }
+
   /**
    * A sector's identity hash, straight from the module.
    *
@@ -532,6 +537,11 @@ class BindingsBackend {
   heightCm(seed, x, z) {
     if (!this.raw || typeof this.raw.av_height !== "function") return jsHeightCm(seed, x, z);
     return this.raw.av_height(seed >>> 0, x, z);
+  }
+
+  biomeIndex(seed, sx, sy) {
+    if (!this.raw || typeof this.raw.av_biome !== "function") return BIOMES.indexOf(jsBiomeAt(seed, sx, sy));
+    return this.raw.av_biome(seed >>> 0, sx | 0, sy | 0);
   }
 
   sectorDigest(seed, sx, sy, lod = 0) {
@@ -742,6 +752,16 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
     heightCm: (x, z) => {
       if (!backend) return null;
       return typeof backend.heightCm === "function" ? backend.heightCm(seed, x, z) : jsHeightCm(seed, x, z);
+    },
+    /**
+     * A sector's biome index. The module answers from the hash, without sampling
+     * a plan; the fallback reads the same name off the JavaScript twin.
+     */
+    biomeIndex: (sx, sy) => {
+      if (!backend) return null;
+      return typeof backend.biomeIndex === "function"
+        ? backend.biomeIndex(seed, sx, sy)
+        : BIOMES.indexOf(jsBiomeAt(seed, sx, sy));
     },
     /** A sector's digest, from the module or the JavaScript twin. */
     sectorDigest: (sx, sy, lod = 0) => {

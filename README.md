@@ -161,6 +161,24 @@ meet without a seam. Landmarks sample the same function, so a monolith sits on
 its hill. LOD 0 keeps every prop, LOD 1 every other one, LOD 2 landmarks and
 terrain only: a far horizon costs plans, not instances.
 
+The frame loop only crosses into `procgen.js`; the same generator also ships in
+the module, which is what a ground snap, a collision proxy or a coordinate
+readout should use — it is a call, not a rebuild of the plan:
+
+| export | answers |
+| --- | --- |
+| `av_height(seed, x, z)` | height in centimetres, the same integer as `heightCm` |
+| `av_biome(seed, sx, sy)` | the biome index, without sampling a plan |
+| `av_sector(seed, sx, sy, lod)` | pointer to the twelve-float summary block |
+| `av_sector_len()` | twelve, the length of that block |
+| `av_sector_digest(seed, sx, sy, lod)` | the sector's identity hash, full 32 bits |
+
+```js
+const ground = engine.heightCm(103.5, -12.25); // cm, no plan built
+const label = engine.biomeIndex(1, 0); // index into BIOMES
+const box = engine.sector(1, 0).props; // prop count, from twelve floats
+```
+
 `assets.js` is the other half. A catalogue is validated once (licence, ids,
 digests, byte sizes, kinds), and the pool loads each **digest** once no matter how
 many ids, sectors or instances point at it. Requests are prioritised and started
@@ -218,19 +236,11 @@ the frame that asked for it, for a far ring that would otherwise hitch.
 policy: `-2` is photo-mode density on the far ring, `+1` is a cheaper horizon.
 Every load entry also carries `fade` (1 at LOD 0 down to 0.15 at LOD 3), so a
 renderer can cross-fade a sector in instead of popping it.
-- `engine.heightCm(x, z)`, `engine.sectorDigest(sx, sy, lod)` and
-`engine.sector(sx, sy, lod)` answer from the module's own generator, so a ground
-snap or a debug overlay does not have to cross into JavaScript to learn what the
-world is; on a backend without the generator they read the same values off
-`procgen.js` (the smoke suite compares the two).
-
-| export | answers |
-| --- | --- |
-| `av_height(seed, x, z)` | height in centimetres, the same integer as `heightCm` |
-| `av_biome(seed, sx, sy)` | the biome index, without sampling a plan |
-| `av_sector(seed, sx, sy, lod)` | pointer to the twelve-float summary block |
-| `av_sector_len()` | twelve, the length of that block |
-| `av_sector_digest(seed, sx, sy, lod)` | the sector's identity hash, full 32 bits |
+- `engine.heightCm(x, z)`, `engine.biomeIndex(sx, sy)`, `engine.sectorDigest(sx, sy, lod)`
+and `engine.sector(sx, sy, lod)` answer from the module's own generator, so a
+ground snap or a debug overlay does not have to cross into JavaScript to learn
+what the world is; on a backend without the generator they read the same values
+off `procgen.js` (the smoke suite compares the two).
 - `describeStreamPlan(plan)` is the one-line HUD: `4 load / 2 evict / 169 resident`.
 - `governor.observeStream({ deferred, queued, budget })` tracks a streaming
 backlog on its own counter — deliberately not folded into frame time, because a

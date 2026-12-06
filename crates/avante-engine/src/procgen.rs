@@ -264,6 +264,26 @@ pub fn scatter_into(seed: u32, sx: i32, sy: i32, lod: u32, out: &mut Vec<Prop>) 
     }
 }
 
+/// The sector a world position falls in.
+///
+/// The SDK's `sectorOf` in one line, so a caller with metres does not divide by
+/// 64 itself and then get the rounding for negative coordinates wrong.
+pub fn sector_of(world_x: f64, world_z: f64) -> (i32, i32) {
+    (
+        (world_x / f64::from(SECTOR_M)).floor() as i32,
+        (world_z / f64::from(SECTOR_M)).floor() as i32,
+    )
+}
+
+/// The plan for the sector a world position falls in.
+///
+/// `sector_of` plus [`sector_plan`], named once because "which sector am I in"
+/// and "what is in this sector" are the same question to every caller.
+pub fn sector_at(seed: u32, world_x: f64, world_z: f64, lod: u32) -> SectorPlan {
+    let (sx, sy) = sector_of(world_x, world_z);
+    sector_plan(seed, sx, sy, lod)
+}
+
 /// The nearest scattered prop to a point, as `(index, prop)`, or `None` for a
 /// sector whose LOD keeps no scatter.
 ///
@@ -582,6 +602,67 @@ mod tests {
             assert!(index < plan.props.len());
         }
         assert_eq!(grid.bounds().is_some(), !plan.props.is_empty());
+    }
+
+    #[test]
+    fn a_position_names_its_sector() {
+        assert_eq!(sector_of(0.0, 0.0), (0, 0));
+        assert_eq!(sector_of(63.999, 0.0), (0, 0));
+        assert_eq!(sector_of(64.0, 0.0), (1, 0));
+        // Negative coordinates are the ones a naive `as i32` truncates the wrong
+        // way: -0.5 is still sector 0, not sector -0.
+        assert_eq!(sector_of(-0.5, -0.5), (-1, -1));
+        assert_eq!(sector_of(-64.0, 128.0), (-1, 2));
+        assert_eq!(sector_at(7, 70.0, 5.0, 0).digest, sector_plan(7, 1, 0, 0).digest);
+    }
+
+    #[test]
+    fn the_terrain_is_continuous_across_a_sector_border() {
+        // Sectors are a bookkeeping unit, not a wall: the hillside either side of
+        // x = 64 has to be the same hillside, or a streamed world shows a seam.
+        assert_eq!(height_cm(7, 64.0, 12.0), height_cm(7, 63.999, 12.0));
+        assert_eq!(height_cm(7, 0.0, 0.0), height_cm(7, -0.001, 0.0));
+        for step in 0..12 {
+            let edge = f64::from(step * 64);
+            for z in [-40.0, -1.0, 0.0, 37.25] {
+                let before = height_cm(4242, edge - 0.001, z);
+                let after = height_cm(4242, edge, z);
+                assert!(
+                    (before - after).abs() <= 1,
+                    "{before} cm and {after} cm at x = {edge}, z = {z} are a cliff, not a seam"
+                );
+                assert_eq!(after, height_cm(4242, edge, z + 0.0), "the edge is deterministic");
+            }
+        }
+    }
+
+    #[test]
+    fn the_prop_grid_agrees_with_a_brute_force_scan() {
+        use crate::broadphase::Grid;
+
+        let plan = sector_plan(424_242, 0, 0, 0);
+        let mut grid = Grid::new(8.0);
+        index_props(&mut grid, &plan);
+
+        // A box around the middle of the sector: the grid must report exactly the
+        // props whose own box overlaps it, and nothing else.
+        let (min, max) = ([20.0f32, 0.0, 20.0], [44.0f32, 40.0, 44.0]);
+        let mut found = Vec::new();
+        grid.query_aabb(min, max, &mut found);
+        let mut expected: Vec<u32> = plan
+            .props
+            .iter()
+            .enumerate()
+            .filter(|(_, prop)| {
+                let [pmin, pmax] = prop_aabb(prop);
+                pmin[0] <= max[0] && pmax[0] >= min[0] && pmin[2] <= max[2] && pmax[2] >= min[2]
+            })
+            .map(|(index, _)| crate::broadphase::pack(index, true))
+            .collect();
+        found.sort_unstable();
+        found.dedup();
+        expected.sort_unstable();
+        assert_eq!(found, expected, "the grid and a linear scan disagree");
     }
 
     #[test]

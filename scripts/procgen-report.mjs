@@ -28,6 +28,16 @@ import {
 
 const GOLDEN = "docs/procgen-golden.json";
 
+/**
+ * The seeds `--check` protects. Two on purpose: a wide patch catches a
+ * distribution change (one biome swallowing the world), and a single sector
+ * catches a per-sector tuning change that a patch average would hide.
+ */
+const PINS = [
+  { seed: 24301, radius: 4 },
+  { seed: 9719, radius: 0 },
+];
+
 function argument(name, fallback) {
   const index = process.argv.indexOf(`--${name}`);
   if (index === -1) return fallback;
@@ -129,11 +139,35 @@ function report(patchSeed, patchRadius) {
 const summary = report(seed, radius);
 
 if (write) {
-  // One pinned seed, as a checked-in snapshot: a tuning change then shows up as a
-  // diff in review instead of as a screenshot somebody has to remember.
-  writeFileSync(GOLDEN, `${JSON.stringify(summary, null, 2)}\n`);
-  console.log(`procgen-report: wrote ${GOLDEN} (seed ${seed}, radius ${radius})`);
+  // The pinned seeds, as a checked-in snapshot: a tuning change then shows up as
+  // a diff in review instead of as a screenshot somebody has to remember.
+  const pinned = PINS.map((pin) => report(pin.seed, pin.radius));
+  writeFileSync(GOLDEN, `${JSON.stringify({ pinned }, null, 2)}\n`);
+  console.log(
+    `procgen-report: wrote ${GOLDEN} (${PINS.map((pin) => `seed ${pin.seed} r${pin.radius}`).join(", ")})`,
+  );
   process.exit(0);
+}
+
+/** Which part of a patch moved, in the words a reviewer needs. */
+function describeChange(latest, expected) {
+  const changedBiome = latest.biomes.find(
+    (row, index) => JSON.stringify(row) !== JSON.stringify(expected.biomes?.[index]),
+  );
+  if (changedBiome) {
+    const was = expected.biomes?.find((row) => row.biome === changedBiome.biome);
+    return `biome ${changedBiome.biome}: ${was ? `${was.sectors} sectors / ${was.meanProps} props each` : "absent"} -> ${changedBiome.sectors} sectors / ${changedBiome.meanProps} props each`;
+  }
+  const changedHeight = ["min", "max", "mean"].find((key) => latest.heightCm[key] !== expected.heightCm?.[key]);
+  if (changedHeight) {
+    return `height ${changedHeight}: ${expected.heightCm?.[changedHeight]} -> ${latest.heightCm[changedHeight]} cm`;
+  }
+  if (latest.stream !== expected.stream) return `stream policy: "${expected.stream}" -> "${latest.stream}"`;
+  const changedCount = ["props", "landmarks", "propsPerSector", "landmarksPerSector"].find(
+    (key) => latest[key] !== expected[key],
+  );
+  if (changedCount) return `${changedCount}: ${expected[changedCount]} -> ${latest[changedCount]}`;
+  return "an unlisted field changed";
 }
 
 if (verify) {
@@ -144,20 +178,27 @@ if (verify) {
     console.error(`procgen-report: ${GOLDEN} is missing or not JSON — run with --write`);
     process.exit(1);
   }
-  const current = JSON.stringify(summary);
-  const expected = JSON.stringify(golden);
-  if (current !== expected) {
-    const first = [...current].findIndex((char, index) => char !== expected[index]);
-    const at = first < 0 ? Math.min(current.length, expected.length) : first;
+  const recorded = Array.isArray(golden?.pinned) ? golden.pinned : [];
+  if (recorded.length !== PINS.length) {
     console.error(
-      `procgen-report: seed ${seed} no longer matches ${GOLDEN} at character ${at}:\n` +
-        `  recorded: ...${expected.slice(Math.max(0, at - 60), at + 60)}...\n` +
-        `  current:  ...${current.slice(Math.max(0, at - 60), at + 60)}...\n` +
-        `  If the change was intended, rerun with --write and review the diff.`,
+      `procgen-report: ${GOLDEN} pins ${recorded.length} seed(s), this script pins ${PINS.length} — run with --write`,
     );
     process.exit(1);
   }
-  console.log(`procgen-report: seed ${seed} still matches ${GOLDEN}`);
+  for (let index = 0; index < PINS.length; index += 1) {
+    const pin = PINS[index];
+    const latest = report(pin.seed, pin.radius);
+    const expected = recorded[index];
+    if (JSON.stringify(latest) !== JSON.stringify(expected)) {
+      console.error(
+        `procgen-report: seed ${pin.seed} radius ${pin.radius} no longer matches ${GOLDEN} — ` +
+          describeChange(latest, expected),
+      );
+      console.error("  If the change was intended, rerun with --write and review the diff.");
+      process.exit(1);
+    }
+  }
+  console.log(`procgen-report: ${PINS.length} pinned seeds still match ${GOLDEN}`);
   process.exit(0);
 }
 

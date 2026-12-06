@@ -8,7 +8,7 @@
 //!     cargo run --quiet -p avante-engine --example procgen_dump
 
 use avante_engine::procgen::{
-    biome_at, biome_index, height_cm, nearest_prop, sector_plan, BIOMES, HEIGHT_CM,
+    biome_at, biome_index, height_cm, nearest_prop, prop_aabb, sector_plan, BIOMES, HEIGHT_CM,
 };
 
 fn main() {
@@ -30,6 +30,20 @@ fn main() {
         .map(|(x, z)| format!("[{},{},{}]", x, z, height_cm(7, *x, *z)))
         .collect();
     let biome_names: Vec<String> = BIOMES.iter().map(|name| format!("\"{name}\"")).collect();
+    // Every prop box in one sector, to three decimals: the browser builds the
+    // same boxes with `propAabb`, and a footprint that drifted would be a prop a
+    // player can see and cannot hit.
+    let aabbs: Vec<String> = sector_plan(424_242, 0, 0, 0)
+        .props
+        .iter()
+        .map(|prop| {
+            let [min, max] = prop_aabb(prop);
+            format!(
+                "[{:.3},{:.3},{:.3},{:.3},{:.3},{:.3}]",
+                min[0], min[1], min[2], max[0], max[1], max[2]
+            )
+        })
+        .collect();
     let nearest = match nearest_prop(7, 0, 0, 0, 16.0, 16.0) {
         Some((index, prop)) => format!("[{},{},{}]", index, prop.x, prop.z),
         None => "null".to_string(),
@@ -53,10 +67,11 @@ fn main() {
     .join(",");
 
     println!(
-        "{{\"sector\":{{{sector}}},\"heights\":[{}],\"biomes\":[{}],\"counts\":[{}]}}",
+        "{{\"sector\":{{{sector}}},\"heights\":[{}],\"biomes\":[{}],\"counts\":[{}],\"aabbs\":[{}]}}",
         heights.join(","),
         biome_names.join(","),
         counts.iter().map(u32::to_string).collect::<Vec<_>>().join(","),
+        aabbs.join(","),
     );
 
     // The generator is deterministic per sector; this line makes a mismatch in
