@@ -14,7 +14,18 @@ site: no copy, no framework, no `next/*`, no personal lore.
 | --- | --- |
 | `src/engine.js` | The runtime: `createEngine`, the WebAssembly backend, the deterministic JavaScript mirror, `STATE`, `TIERS`. |
 | `src/facade.js` | Device tier detection (`detectTier`), the frame governor (`createGovernor`), and `createAvante` — the entry point a surface should use. |
-| `src/index.js` | Barrel export. |
+| `src/core.js` | `createStore` (reports changed keys), `validateManifest` (no schema dependency), `createScheduler` (`active` frame loop vs `idle` dirty-only loop). |
+| `src/async-io.js` | `createCommandBus`, `createTaskScheduler` (priority + cancellation), `chunkBuffer`/`readInChunks`, `createTelemetrySocket` (jittered backoff), `createWorkerPool`. |
+| `src/render.js` | `detectBackend` (WebGPU → WebGL2 → WebGL → 2D), `resolutionScale`/`pixelSize`, `adaptResolution`, `frustumPlanes`/`sphereInFrustum`, `PRESETS` including `psx`. |
+| `src/physics-input.js` | `createSpatialHash` broadphase, `sweepRay`, `cm360`/`sensitivityFor`/`convertSensitivity`, `normalizeMove`. |
+| `src/media-compute.js` | `peaks`, `rms`, `downmix`, `meanAbsDiff`, `sceneCuts`, `timelineSegments`, `toTransferable` — mirrors `avante_runtime::media`. |
+| `src/index.js` | Barrel export over all of the above. |
+
+Every module is dependency-free and browser-guarded: no `window`, `document`,
+`navigator` or `WebSocket` is touched until a function is called, and each one
+degrades (no WebSocket → status `unavailable`, no Worker → inline task) instead
+of throwing. That is what lets `npm run smoke:sdk` import and exercise all of
+them in Node.
 
 ## Use
 

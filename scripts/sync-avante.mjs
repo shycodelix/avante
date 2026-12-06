@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   sync-avante — one command to release the engine and prove every consumer runs
+   the same build.
+
+     node scripts/sync-avante.mjs --write     stamp avante.manifest.json
+     node scripts/sync-avante.mjs             copy the engine into every
+                                              consumer checkout it can find
+     node scripts/sync-avante.mjs --check     fail if any consumer has drifted
+     node scripts/sync-avante.mjs --strict    a missing consumer is a failure
+
+   The manifest is the version lock: engine version, upstream commit, the digests
+   of both WASM artifacts and of the SDK tree. A consumer is "in sync" when its
+   copy of `avante.manifest.json` says exactly what the upstream one says, so
+   drift is a string comparison rather than a hope.
+
+   Consumers are found by, in order: `--root <dir>`, the AVANTE_CONSUMERS
+   environment variable (`id=path` pairs, comma separated), a sibling checkout
+   beside this repository, or a repository directory inside `--root`.
+
+   Copy only the SDK package and the built WASM. Nothing else in a consumer is
+   touched, and no consumer is written to when `--check` is on.
+   --------------------------------------------------------------------------- */
+
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+const MANIFEST = join(ROOT, "avante.manifest.json");
+const RAW_WASM = "public/avante/avante_engine.wasm";
+const BIND_WASM = "public/avante/pkg/avante_engine_bg.wasm";
+const BIND_GLUE = "public/avante/pkg/avante_engine.js";
+const STAMP = "public/avante/build.json";
+const SDK_DIR = "packages/avante-engine-sdk";
+
+/** Where each consumer keeps the engine. Paths are relative to its root. */
+const CONSUMERS = [
+  { id: "shycodelix-site", sdk: "packages/avante-engine-sdk", wasm: "public/avante" },
+  { id: "clipfarm", sdk: "packages/avante-engine-sdk", wasm: "public/avante" },
+  { id: "avanteesports", sdk: "packages/avante-engine-sdk", wasm: "public/avante" },
+];
+
+const args = process.argv.slice(2);
+const has = (flag) => args.includes(flag);
+const valueOf = (flag) => {
+  const index = args.indexOf(flag);
+  return index >= 0 ? args[index + 1] : undefined;
+};
+
+const WRITE = has("--write");
+const CHECK = has("--check");
+const STRICT = has("--strict");
+const ROOT_DIR = valueOf("--root");
+
+const problems = [];
+const note = (message) => problems.push(message);
+
+function digestFile(relative) {
+  return createHash("sha256").update(readFileSync(join(ROOT, relative))).digest("hex");
+}
+
+function walk(directory) {
+  const out = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = join(directory, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full));
+    else if (entry.isFile()) out.push(full);
+  }
+  return out;
+}
+
+function digestTree(directory) {
+  const hash = createHash("sha256");
+  for (const file of walk(directory)) {
+    hash.update(file.slice(directory.length + 1));
+    hash.update(readFileSync(file));
+  }
+  return hash.digest("hex");
+}
+
+function gitCommit() {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function packageVersion(relative) {
+  return JSON.parse(readFileSync(join(ROOT, relative), "utf8")).version;
+}
+
+/** The package version out of a Cargo.toml, which is not JSON. */
+function crateVersion(relative) {
+  const match = readFileSync(join(ROOT, relative), "utf8").match(/^\s*version\s*=\s*"([^"]+)"/m);
+  return match ? match[1] : null;
+}
+
+/* ---------- the manifest ---------- */
+
+function buildManifest() {
+  const stamp = JSON.parse(readFileSync(join(ROOT, STAMP), "utf8"));
+  const raw = digestFile(RAW_WASM);
+
+  if (stamp.sha256 !== raw) {
+    note(`public/avante/build.json describes a different raw module (${stamp.sha256.slice(0, 12)} ≠ ${raw.slice(0, 12)})`);
+  }
+
+  // The version lock: every manifest in the family has to agree, or a consumer
+  // can claim a release it is not running.
+  const versions = {
+    engine: crateVersion("crates/avante-engine/Cargo.toml"),
+    runtime: crateVersion("crates/avante-runtime/Cargo.toml"),
+    sdk: packageVersion(`${SDK_DIR}/package.json`),
+    root: packageVersion("package.json"),
+  };
+  const distinct = new Set(Object.values(versions));
+  if (distinct.size !== 1) {
+    note(`version lock broken: ${JSON.stringify(versions)}`);
+  }
+
+  return {
+    name: "@avante/engine",
+    format: 1,
+    version: versions.root,
+    versions,
+    runtimeCrate: "avante-runtime",
+    stateFloats: 20,
+    abi: [
+      "av_init", "av_state", "av_state_len", "av_spawn_target", "av_spawn_box",
+      "av_respawn_target", "av_ray", "av_query", "av_last_hit", "av_last_hit_target",
+      "av_advance", "av_set_driving", "av_shift", "av_move_target", "av_json", "av_json_len",
+    ],
+    upstream: {
+      repo: "shycodelix/avante",
+      branch: "master",
+      commit: gitCommit(),
+    },
+    artifacts: {
+      raw: { path: RAW_WASM, bytes: statSync(join(ROOT, RAW_WASM)).size, sha256: raw },
+      bindings: {
+        path: BIND_WASM,
+        bytes: statSync(join(ROOT, BIND_WASM)).size,
+        sha256: digestFile(BIND_WASM),
+        glue: BIND_GLUE,
+        glueSha256: digestFile(BIND_GLUE),
+      },
+    },
+    sdk: {
+      path: SDK_DIR,
+      sha256: digestTree(join(ROOT, SDK_DIR)),
+      modules: [
+        "index", "engine", "facade", "core", "async-io", "render", "physics-input", "media-compute",
+      ],
+    },
+  };
+}
+
+/* ---------- consumer discovery ---------- */
+
+function resolveConsumers() {
+  const configured = new Map();
+  for (const pair of (process.env.AVANTE_CONSUMERS || "").split(",")) {
+    const [id, path] = pair.split("=");
+    if (id && path) configured.set(id.trim(), resolve(path.trim()));
+  }
+
+  return CONSUMERS.map((entry) => {
+    const candidates = [
+      configured.get(entry.id),
+      ROOT_DIR ? resolve(ROOT_DIR, entry.id) : null,
+      resolve(ROOT, "..", entry.id),
+      resolve(ROOT, "..", "..", entry.id),
+    ].filter(Boolean);
+    const found = candidates.find((path) => existsSync(join(path, "package.json")));
+    return { ...entry, path: found ?? null };
+  });
+}
+
+function readManifest(directory) {
+  try {
+    return JSON.parse(readFileSync(join(directory, "avante.manifest.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function inSync(local, upstream) {
+  if (!local) return false;
+  return (
+    local.version === upstream.version &&
+    local.sdk?.sha256 === upstream.sdk.sha256 &&
+    local.artifacts?.raw?.sha256 === upstream.artifacts.raw.sha256 &&
+    local.artifacts?.bindings?.sha256 === upstream.artifacts.bindings.sha256
+  );
+}
+
+/* ---------- main ---------- */
+
+const manifest = buildManifest();
+
+if (WRITE) {
+  writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(
+    `stamped avante.manifest.json: v${manifest.version} @ ${manifest.upstream.commit?.slice(0, 12) ?? "uncommitted"}, ` +
+      `sdk ${manifest.sdk.sha256.slice(0, 12)}, raw ${manifest.artifacts.raw.sha256.slice(0, 12)}, ` +
+      `bindings ${manifest.artifacts.bindings.sha256.slice(0, 12)}`,
+  );
+} else if (!existsSync(MANIFEST)) {
+  note("avante.manifest.json is missing; run `npm run manifest` first");
+}
+
+const consumers = resolveConsumers();
+const rows = [];
+
+for (const consumer of consumers) {
+  if (!consumer.path) {
+    note(`${consumer.id}: no checkout found (set AVANTE_CONSUMERS=${consumer.id}=/path/to/${consumer.id} or pass --root)`);
+    rows.push({ id: consumer.id, state: "missing", commit: "-" });
+    continue;
+  }
+
+  const local = readManifest(consumer.path);
+  if (inSync(local, manifest)) {
+    rows.push({ id: consumer.id, state: "in sync", commit: local.upstream?.commit?.slice(0, 12) ?? "-" });
+    continue;
+  }
+
+  if (CHECK) {
+    note(`${consumer.id}: engine drift (${local ? `sdk ${local.sdk?.sha256?.slice(0, 12)} vs ${manifest.sdk.sha256.slice(0, 12)}` : "no avante.manifest.json"})`);
+    rows.push({ id: consumer.id, state: "drift", commit: local?.upstream?.commit?.slice(0, 12) ?? "-" });
+    continue;
+  }
+
+  // Copy the SDK tree and the built modules into the consumer, then stamp the
+  // manifest that proves which build it now holds.
+  cpSync(join(ROOT, SDK_DIR), join(consumer.path, consumer.sdk), { recursive: true, force: true });
+  mkdirSync(join(consumer.path, consumer.wasm, "pkg"), { recursive: true });
+  for (const artifact of [RAW_WASM, BIND_WASM, BIND_GLUE]) {
+    cpSync(join(ROOT, artifact), join(consumer.path, consumer.wasm, artifact.split("/").pop()), { force: true });
+  }
+  writeFileSync(join(consumer.path, "avante.manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  rows.push({ id: consumer.id, state: "synced", commit: manifest.upstream.commit?.slice(0, 12) ?? "-" });
+}
+
+const width = Math.max(...rows.map((row) => row.id.length), 4);
+for (const row of rows) {
+  console.log(`  ${row.id.padEnd(width)}  ${row.state.padEnd(8)}  ${row.commit}`);
+}
+
+if (problems.length) {
+  const level = CHECK || STRICT ? "error" : "warning";
+  console.error(`\nsync-avante — ${problems.length} ${level}${problems.length === 1 ? "" : "s"}:`);
+  for (const problem of problems) console.error(`  ✖ ${problem}`);
+  if (CHECK || STRICT) process.exit(1);
+  console.error(
+    "  Consumers outside this workspace cannot be reached from here. Run this script from a machine that" +
+      " has all four checkouts, or set AVANTE_CONSUMERS.",
+  );
+}
+
+console.log(
+  `avante v${manifest.version}: ${rows.filter((row) => row.state === "in sync" || row.state === "synced").length}/${rows.length} consumers verified`,
+);

@@ -38,3 +38,67 @@ baseline without selecting a broad-phase design.
 The raw module is the JavaScript runtime's fallback; the bindings module and
 generated glue provide the typed `Avante` class. Keep the SDK's `STATE` layout and
 Rust ABI in sync.
+
+## The async runtime (`crates/avante-runtime`)
+
+`avante-engine` is the deterministic world: one fixed step, no clock, no I/O.
+Everything *around* a frame — asset streaming, background media work, telemetry
+sockets, cancellation on unmount — belongs to `avante-runtime`, which is written
+once and compiled for two schedulers:
+
+| Target | Tasks | Timers | Blocking work |
+| --- | --- | --- | --- |
+| native | tokio's work-stealing multi-thread pool | `tokio::time` | `tokio::task::spawn_blocking` |
+| `wasm32` | microtask queue via `wasm-bindgen-futures` | host `setTimeout` | inline, after a yield |
+
+`rt::{Channel, Hub, Watch, CancellationToken}` are the shared vocabulary, so a
+subsystem that loads a chunk, respects a cancel and fans out an event compiles
+for a Tauri backend, a Linux server, an Android app and a Web Worker without a
+`cfg` of its own. `jobs::JobQueue` is cancellable queue data (not a thread pool),
+and `media::{peaks, rms, downmix, scene_cuts}` are pure functions mirrored line
+for line by `packages/avante-engine-sdk/src/media-compute.js`.
+
+Tokio is declared only under `[target.'cfg(not(target_arch = "wasm32"))'.dependencies]`,
+so no native scheduler, socket or thread can reach a browser bundle:
+
+```sh
+cargo test -p avante-runtime                                  # native, tokio-backed
+cargo check -p avante-runtime --target wasm32-unknown-unknown  # browser, no tokio
+```
+
+## The SDK modules
+
+`packages/avante-engine-sdk` is the browser half, split by domain:
+
+| Module | Role |
+| --- | --- |
+| `engine` | runtime, WASM backends, deterministic JavaScript mirror, `STATE`, `TIERS` |
+| `facade` | device tier detection and the frame governor |
+| `core` | reactive store, `.avante.json` manifest validation, active/idle scheduler |
+| `async-io` | command bus, bounded task scheduler, chunked IO, telemetry socket, worker pool |
+| `render` | WebGPU→WebGL2→2D detection, resolution scaling, frustum culling, `psx` preset |
+| `physics-input` | spatial hash broadphase, swept box rays, `cm/360` sensitivity solver |
+| `media-compute` | waveform peaks, loudness, downmix, scene cuts, transferable buffers |
+
+`lib/avante/*.js` re-export each module under the site's existing import path, so
+a consumer never has to rewrite an import while the source of truth stays here.
+`npm run smoke:sdk` runs every module headlessly and checks the media maths
+against the same numbers the Rust tests assert.
+
+## Releasing to the consumers
+
+`avante.manifest.json` is the version lock: engine and SDK versions, the upstream
+commit, and the digests of both WASM artifacts and the SDK tree.
+
+```sh
+npm run manifest     # stamp avante.manifest.json from what is on disk
+npm run sync         # copy the engine into every consumer checkout found
+npm run sync:check   # exit non-zero if a consumer has drifted
+```
+
+Consumers are located from `--root <dir>`, the `AVANTE_CONSUMERS` environment
+variable (`id=path` pairs), or a sibling checkout beside this repository, for
+`shycodelix-site`, `clipfarm` and `avanteesports`. A consumer is in sync when its
+copy of `avante.manifest.json` reports the same version and digests; the script
+copies only the SDK package and the built modules, and writes nothing when
+`--check` is on.

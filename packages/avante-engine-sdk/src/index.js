@@ -1,9 +1,19 @@
 /* ---------------------------------------------------------------------------
-   The package's public surface. Two entry points, one barrel: a game that wants
-   the core imports `./engine`, a surface that wants tier detection and the
-   frame governor imports `./facade`, and anything that just wants "the engine"
-   imports this.
+   The package's public surface. One barrel over the whole engine:
+
+     ./engine         the runtime, the WASM backends, the JavaScript mirror
+     ./facade         device tier detection and the frame governor
+     ./core           reactive store, manifest validation, active/idle scheduler
+     ./async-io       command bus, task scheduler, chunked IO, sockets, workers
+     ./render         capability detection, resolution scaling, culling
+     ./physics-input  spatial hash, swept rays, cm/360 sensitivity
+     ./media-compute  waveform peaks, loudness, scene cuts, transferable buffers
    --------------------------------------------------------------------------- */
 
 export * from "./engine.js";
 export * from "./facade.js";
+export * from "./core.js";
+export * from "./async-io.js";
+export * from "./render.js";
+export * from "./physics-input.js";
+export * from "./media-compute.js";

@@ -1,0 +1,24 @@
+[package]
+name = "avante-runtime"
+version = "0.1.0"
+edition = "2021"
+description = "Avante Engine async spine: one task/channel/time abstraction over tokio natively and wasm-bindgen-futures in the browser, so engine subsystems compile unchanged on desktop, server, mobile and web."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Native (desktop, Tauri backends, local servers, Vercel Linux builds): tokio's
+# work-stealing scheduler, its channel family and its clock. `net`/`signal` are
+# deliberately absent until a subsystem actually opens a socket or handles a
+# signal, so the dependency stays as small as the code that uses it.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+
+# Browser and mobile web: no threads, no OS clock. Tasks ride the microtask
+# queue through wasm-bindgen-futures and timers are scheduled with the host's
+# own `setTimeout`, so nothing from tokio can leak into a wasm32 bundle.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"

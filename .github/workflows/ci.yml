@@ -23,5 +23,7 @@ jobs:
         run: npm test
       - name: Check wasm-bindgen target
         run: cargo check --locked -p avante-engine --target wasm32-unknown-unknown --features bindings
+      - name: Check the async runtime on the wasm target
+        run: cargo check --locked -p avante-runtime --target wasm32-unknown-unknown
       - name: Benchmark native collision and ray queries
         run: cargo bench --locked -p avante-engine --bench queries

@@ -7,6 +7,10 @@
     "build": "bash scripts/build-avante.sh",
     "check": "node scripts/check-avante.mjs",
     "smoke": "node scripts/smoke-avante.mjs",
-    "test": "cargo test --workspace --locked && npm run check && npm run smoke"
+    "smoke:sdk": "node scripts/smoke-sdk.mjs",
+    "manifest": "node scripts/sync-avante.mjs --write",
+    "sync": "node scripts/sync-avante.mjs",
+    "sync:check": "node scripts/sync-avante.mjs --check",
+    "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk"
   }
 }

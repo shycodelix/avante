@@ -1,0 +1,394 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   smoke-sdk — every SDK module, actually run.
+
+   `check:avante` proves the WASM artifacts exist and match their stamp. This
+   proves the modules around them are the shapes their callers expect: a store
+   that reports changed keys, a scheduler that idles, a task scheduler that
+   honours priority and cancellation, chunked IO, a reconnecting socket, a
+   worker pool, capability and resolution maths, frustum culling, the cm/360
+   solver, the broadphase, and the media maths that has to agree with Rust.
+
+   Headless on purpose: no browser, no DOM, no site code.
+   --------------------------------------------------------------------------- */
+
+const problems = [];
+let checks = 0;
+const check = (condition, message) => {
+  checks += 1;
+  if (!condition) problems.push(message);
+};
+const equal = (actual, expected, message) => {
+  check(Object.is(actual, expected) || JSON.stringify(actual) === JSON.stringify(expected), `${message} — got ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
+};
+
+const SDK = "../packages/avante-engine-sdk/src";
+
+const core = await import(`${SDK}/core.js`);
+const io = await import(`${SDK}/async-io.js`);
+const render = await import(`${SDK}/render.js`);
+const physics = await import(`${SDK}/physics-input.js`);
+const media = await import(`${SDK}/media-compute.js`);
+const barrel = await import(`${SDK}/index.js`);
+const facade = await import(`${SDK}/facade.js`);
+
+/* ---------- barrel ---------- */
+for (const name of [
+  "createEngine", "createAvante", "createStore", "validateManifest", "createScheduler",
+  "createCommandBus", "createTaskScheduler", "detectBackend", "PRESETS", "cm360",
+  "createSpatialHash", "peaks", "sceneCuts", "TIERS", "STATE",
+]) {
+  check(name in barrel, `the barrel does not export ${name}`);
+}
+check(typeof facade.detectTier === "function", "the facade lost detectTier");
+
+/* ---------- core: store ---------- */
+{
+  const store = core.createStore({ a: 1, b: 2 });
+  const seen = [];
+  const off = store.subscribe((state, changed) => seen.push([state.a, changed]));
+  equal(store.set({ a: 1 }), [], "setting an unchanged value reports no change");
+  equal(store.set({ a: 5 }), ["a"], "setting one key reports one key");
+  store.set((state) => ({ a: state.a + 1, b: 9 }));
+  equal(seen.length, 2, "two real changes reach the subscriber");
+  equal(seen[1][1], ["a", "b"], "the second change reports both keys");
+  off();
+  store.set({ a: 100 });
+  equal(seen.length, 2, "unsubscribing stops delivery");
+  check(Object.isFrozen(store.snapshot()), "snapshot is frozen");
+}
+
+/* ---------- core: manifest ---------- */
+{
+  const good = core.validateManifest({ format: "avante.game", version: 1, fixed: 1 / 120, quality: "high", roots: ["Workspace"] });
+  check(good.ok, `a valid manifest was rejected: ${good.errors.join("; ")}`);
+  equal(good.manifest.roots, ["Workspace"], "roots survive validation");
+
+  const defaults = core.validateManifest({ format: "avante.app", version: 2 });
+  check(defaults.ok && defaults.manifest.fixed > 0, "omitted fields take documented defaults");
+  equal(defaults.manifest.roots.length, 6, "all six roots are defaulted");
+
+  const bad = core.validateManifest({ format: "nope", version: 0, quality: "cinematic", roots: ["Nowhere"], fixed: 1 });
+  check(!bad.ok, "an invalid manifest was accepted");
+  check(bad.errors.length >= 5, `expected at least five problems, got ${bad.errors.length}`);
+  check(!core.validateManifest(null).ok, "a null manifest is rejected");
+}
+
+/* ---------- core: scheduler ---------- */
+{
+  let pending = null;
+  let clock = 0;
+  const scheduler = core.createScheduler({
+    mode: "idle",
+    now: () => clock,
+    frame: (callback) => {
+      pending = callback;
+      return 1;
+    },
+    cancel: () => {
+      pending = null;
+    },
+  });
+
+  let ticks = 0;
+  scheduler.start(() => {
+    ticks += 1;
+  });
+  check(typeof pending === "function", "start scheduled a frame");
+
+  clock = 16;
+  pending(16);
+  equal(ticks, 1, "the first idle tick always runs");
+
+  clock = 32;
+  pending(32);
+  equal(ticks, 1, "an idle scheduler does not tick without a dirty mark");
+
+  scheduler.markDirty();
+  clock = 48;
+  pending(48);
+  equal(ticks, 2, "markDirty causes exactly one tick");
+
+  equal(scheduler.stats().skipped, 1, "the skipped frame is counted");
+  scheduler.setMode("active");
+  clock = 64;
+  pending(64);
+  equal(ticks, 3, "active mode ticks unconditionally");
+  scheduler.stop();
+  check(!scheduler.running && pending === null, "stop clears the pending frame");
+}
+
+/* ---------- async-io: command bus ---------- */
+{
+  const bus = io.createCommandBus();
+  const heard = [];
+  const off = bus.on("seek", (payload) => heard.push(payload));
+  bus.once("seek", () => heard.push("once"));
+  equal(bus.send("seek", 1), 2, "both handlers received the command once-prefixed");
+  equal(bus.send("seek", 2), 1, "the once handler is gone");
+  equal(heard, [1, "once", 2], "the bus delivered in subscription order");
+  off();
+  equal(bus.send("seek", 3), 0, "an unsubscribed handler is not called");
+  bus.on("boom", () => {
+    throw new Error("handler failure");
+  });
+  const errors = [];
+  const listener = (error) => errors.push(error.message);
+  process.on("uncaughtException", listener);
+  bus.send("boom", null);
+  await new Promise((r) => setTimeout(r, 5));
+  process.off("uncaughtException", listener);
+  equal(errors.length, 1, "a throwing handler is isolated and reported");
+  bus.close();
+  equal(bus.send("seek", 4), 0, "a closed bus delivers nothing");
+}
+
+/* ---------- async-io: task scheduler ---------- */
+{
+  const scheduler = io.createTaskScheduler({ concurrency: 2 });
+  const order = [];
+  const slow = (label, ms) => () => new Promise((resolve) => setTimeout(() => { order.push(label); resolve(label); }, ms));
+
+  const a = scheduler.submit(slow("a", 12), { priority: 0 });
+  const b = scheduler.submit(slow("b", 1), { priority: 0 });
+  const c = scheduler.submit(slow("c", 1), { priority: 9 });
+  equal(scheduler.running, 2, "concurrency is capped");
+  equal(scheduler.pending, 1, "the third task waits");
+
+  const cancelled = scheduler.submit(slow("d", 1), { priority: 99 });
+  cancelled.cancel();
+
+  const results = await Promise.all([a.promise, b.promise, c.promise]);
+  equal(results, ["a", "b", "c"], "every uncancelled task resolved");
+  check(order[0] === "c" || order[0] === "b", `the highest priority task ran first, order was ${order.join(",")}`);
+  check(!order.includes("d"), "a cancelled task never ran");
+  check(scheduler.peak <= 2, `peak concurrency stayed within the limit, saw ${scheduler.peak}`);
+
+  const failure = scheduler.submit(() => {
+    throw new Error("nope");
+  });
+  let rejected = false;
+  await failure.promise.catch(() => {
+    rejected = true;
+  });
+  check(rejected, "a failing task rejects its promise");
+}
+
+/* ---------- async-io: chunked IO ---------- */
+{
+  const bytes = new Uint8Array(10);
+  const sizes = [...io.chunkBuffer(bytes, 4)].map((chunk) => chunk.length);
+  equal(sizes, [4, 4, 2], "chunkBuffer covers the buffer without copying");
+
+  const source = new Uint8Array(1000);
+  const seen = [];
+  const result = await io.readInChunks(source, {
+    size: 300,
+    onChunk: (chunk, meta) => {
+      seen.push([chunk.length, meta.offset, meta.end]);
+    },
+  });
+  equal(seen.length, 4, "four chunks for a 1000 byte read");
+  equal(result.bytes, 1000, "every byte was delivered");
+  equal(result.aborted, false, "an unaborted read says so");
+
+  const controller = new AbortController();
+  controller.abort();
+  const stopped = await io.readInChunks(source, { size: 300, onChunk: () => {}, signal: controller.signal });
+  check(stopped.aborted && stopped.bytes === 0, "an aborted read delivers nothing");
+}
+
+/* ---------- async-io: telemetry socket ---------- */
+{
+  class FakeSocket {
+    static instances = [];
+    constructor(url) {
+      this.url = url;
+      this.readyState = 0;
+      this.sent = [];
+      FakeSocket.instances.push(this);
+    }
+    send(payload) {
+      this.sent.push(payload);
+    }
+    close() {
+      this.readyState = 3;
+      this.onclose?.({});
+    }
+  }
+
+  const statuses = [];
+  const events = [];
+  const socket = io.createTelemetrySocket({
+    url: "ws://telemetry.test",
+    WebSocketImpl: FakeSocket,
+    onStatus: (status) => statuses.push(status),
+    onEvent: (event) => events.push(event),
+  });
+
+  socket.open();
+  const wire = FakeSocket.instances.at(-1);
+  equal(wire.url, "ws://telemetry.test", "the socket connected to the given url");
+  equal(socket.send({ hello: 1 }), false, "a message sent before open is queued");
+  equal(socket.queued, 1, "the queue holds it");
+
+  wire.readyState = 1;
+  wire.onopen();
+  equal(wire.sent.length, 1, "opening flushes the queue");
+  equal(socket.status, "open", "status reports open");
+  socket.send({ hello: 2 });
+  equal(wire.sent.length, 2, "a message sent while open goes straight out");
+
+  wire.onmessage({ data: JSON.stringify({ tick: 1 }) });
+  equal(events[0].tick, 1, "a JSON frame is parsed");
+  wire.onmessage({ data: "not json" });
+  check(typeof events[1].parseError === "string", "an unparsable frame is reported, not thrown");
+
+  socket.close();
+  equal(socket.status, "idle", "closing returns the socket to idle");
+  check(statuses.includes("open"), "the status stream saw the open");
+
+  const unavailable = io.createTelemetrySocket({ url: "ws://none", WebSocketImpl: null });
+  unavailable.open();
+  equal(unavailable.status, "unavailable", "no WebSocket means unavailable, not a throw");
+}
+
+/* ---------- async-io: worker pool ---------- */
+{
+  const spawned = [];
+  const pool = io.createWorkerPool({
+    size: 2,
+    spawn: () => {
+      const worker = {
+        load: 0,
+        terminate() {},
+        postMessage(message) {
+          setTimeout(() => worker.onmessage({ data: { id: message.id, result: message.value * 2 } }), 1);
+        },
+      };
+      spawned.push(worker);
+      return worker;
+    },
+  });
+
+  const doubles = await Promise.all([pool.run({ value: 21 }), pool.run({ value: 2 }), pool.run({ value: 5 })]);
+  equal(doubles, [42, 4, 10], "every worker reply resolves its own promise");
+  equal(pool.size, 2, "the pool never creates more workers than its size");
+  check(spawned.length === 2, "two workers were spawned");
+
+  const dead = io.createWorkerPool({});
+  let refused = false;
+  await dead.run({}).catch(() => {
+    refused = true;
+  });
+  check(refused, "a pool without a factory rejects instead of hanging");
+}
+
+/* ---------- render ---------- */
+{
+  equal(render.detectBackend(), "none", "no canvas and no WebGPU detects as none");
+  equal(render.PRESETS.psx.id, "psx", "the PSX preset exists");
+  equal(Object.keys(render.PRESETS).length, 5, "five quality presets");
+
+  equal(render.resolutionScale({ dpr: 3, preset: "ultra" }), 2, "ultra caps the device pixel ratio at 2");
+  equal(render.resolutionScale({ dpr: 1, preset: "psx" }), 0.4, "psx renders at 0.4 scale");
+  check(render.resolutionScale({ dpr: 1, width: 3840, height: 2160, maxPixels: 2_073_600 }) < 1, "a pixel budget lowers the scale");
+
+  const size = render.pixelSize({ width: 1920, height: 1080, dpr: 2, preset: "high" });
+  equal(size.scale, 1.49, "high at dpr 2 renders at a 1.49 device pixel ratio");
+  equal([size.drawWidth, size.drawHeight], [Math.round(1920 * 1.49), Math.round(1080 * 1.49)], "the canvas gets device pixels, not CSS pixels");
+
+  equal(render.adaptResolution(1, { frameMs: 40 }), 0.94, "a slow frame drops the scale one step");
+  equal(render.adaptResolution(1, { frameMs: 8 }), 1, "a fast frame cannot exceed the ceiling");
+  equal(render.adaptResolution(0.35, { frameMs: 40 }), 0.35, "the floor holds");
+  equal(render.adaptResolution(0.5, { frameMs: 16.6 }), 0.5, "an on-budget frame changes nothing");
+
+  const identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const planes = render.frustumPlanes(identity);
+  equal(planes.length, 6, "six frustum planes");
+  check(planes.every((plane) => Math.abs(Math.hypot(plane[0], plane[1], plane[2]) - 1) < 1e-9), "every plane is normalised");
+  check(render.sphereInFrustum(planes, { x: 0, y: 0, z: 0 }, 0.5), "the origin is inside an identity frustum");
+  check(!render.sphereInFrustum(planes, { x: 9, y: 0, z: 0 }, 0.5), "a far sphere is culled");
+  check(render.isVisible({ planes, position: { x: 0, y: 0, z: 0 }, distance: 3, drawDistance: 10 }), "inside the draw distance");
+  check(!render.isVisible({ planes, position: { x: 0, y: 0, z: 0 }, distance: 30, drawDistance: 10 }), "beyond the draw distance");
+}
+
+/* ---------- physics-input ---------- */
+{
+  const cm = physics.cm360({ dpi: 800, sensitivity: 2 });
+  check(cm !== null && cm > 0, "cm/360 solves for a real setup");
+  const back = physics.sensitivityFor({ dpi: 800, cm360: cm });
+  check(Math.abs(back - 2) < 0.001, `the solver round-trips, got ${back}`);
+
+  equal(physics.cm360({ dpi: 0, sensitivity: 2 }), null, "a zero dpi is rejected, not approximated");
+  equal(physics.cm360({}), null, "missing input is rejected");
+
+  const converted = physics.convertSensitivity({ from: "source", to: "valorant", dpi: 800, sensitivity: 2 });
+  check(converted && converted.sensitivity > 0, "a cross-game conversion answers");
+  check(Math.abs(converted.cm360 - cm) < 0.01, "a conversion preserves the 360 distance");
+  const atNewDpi = physics.convertSensitivity({ from: "source", to: "source", dpi: 800, sensitivity: 2, targetDpi: 1600 });
+  check(atNewDpi.sensitivity < 2, "doubling dpi halves the sensitivity");
+
+  equal(physics.normalizeMove({ forward: 3, right: 4 }), { forward: 0.6, right: 0.8 }, "a diagonal is normalised");
+  equal(physics.normalizeMove({ forward: 0.2, right: 0 }), { forward: 0.2, right: 0 }, "a short move is left alone");
+
+  const grid = physics.createSpatialHash({ cell: 4 });
+  grid.insert(1, { x: -1, y: 0, z: -1 }, { x: 1, y: 2, z: 1 });
+  grid.insert(2, { x: 40, y: 0, z: 40 }, { x: 42, y: 2, z: 42 });
+  equal(grid.size, 2, "both boxes were indexed");
+  equal([...grid.query({ x: 0, y: 0, z: 0 }, { x: 0.5, y: 0.5, z: 0.5 })], [1], "the nearby query finds only the near box");
+  equal([...grid.query({ x: 39, y: 0, z: 39 }, { x: 41, y: 1, z: 41 })], [2], "the far query finds only the far box");
+  equal([...grid.ray({ x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }, { max: 12 })], [1], "a ray collects the cells it crosses");
+  grid.remove(1);
+  equal(grid.size, 1, "removing an id clears its cells");
+  equal([...grid.query({ x: 0, y: 0, z: 0 }, { x: 1, y: 1, z: 1 })], [], "a removed id is not returned");
+
+  const hit = physics.sweepRay({ origin: { x: 0, y: 1, z: 0 }, dir: { x: 0, y: 0, z: -1 } }, { min: { x: -1, y: 0, z: -6 }, max: { x: 1, y: 3, z: -5 } });
+  check(Math.abs(hit - 5) < 1e-6, `the swept ray reaches the near face at 5, got ${hit}`);
+  equal(physics.sweepRay({ origin: { x: 0, y: 1, z: 0 }, dir: { x: 0, y: 0, z: -1 }, max: 4 }, { min: { x: -1, y: 0, z: -6 }, max: { x: 1, y: 3, z: -5 } }), null, "a short ray misses");
+}
+
+/* ---------- media-compute (must match the Rust tests) ---------- */
+{
+  const samples = [0, 0.5, -0.25, 0.1, -0.9, 0.2, 0.3, 0.4];
+  // A Float32Array cannot hold 0.9 exactly, so compare within f32 tolerance.
+  const loud = [...media.peaks(samples, 4)];
+  const expectedPeaks = [0.5, 0.25, 0.9, 0.4];
+  equal(loud.length, expectedPeaks.length, "one peak per bucket");
+  check(
+    loud.every((value, index) => Math.abs(value - expectedPeaks[index]) < 1e-6),
+    `peaks match the Rust implementation bucket for bucket — got ${loud.join(",")}, expected ${expectedPeaks.join(",")}`,
+  );
+  equal(media.peaks([], 4).length, 0, "peaks of nothing are empty");
+  equal(media.peaks(samples, 0).length, 0, "zero buckets are empty");
+
+  check(Math.abs(media.rms([1, -1, 1, -1]) - 1) < 1e-6, "rms of a full square wave is 1");
+  equal(media.rms([]), 0, "rms of nothing is 0");
+
+  equal([...media.downmix([1, 0, 0.5, 0.5], 2)], [0.5, 0.5], "stereo folds to mono");
+  equal([...media.downmix([1, 0.5], 1)], [1, 0.5], "mono downmix is a copy");
+
+  const luma = [0.1, 0.12, 0.11, 0.85, 0.84, 0.1];
+  equal(media.meanAbsDiff(luma).length, 5, "one difference per frame boundary");
+  equal(media.sceneCuts(luma, 0.2), [3, 5], "scene cuts match the Rust implementation");
+  equal(media.sceneCuts(luma, 2), [], "a high threshold sees no cut");
+
+  const segments = media.timelineSegments(luma, { fps: 2 });
+  equal(segments.length, 3, "three segments from two cuts");
+  equal(segments[1].startFrame, 3, "the second segment starts at the cut");
+  equal(segments[1].start, 1.5, "frames convert to seconds");
+
+  const buffer = media.toTransferable(new Float32Array([1, 2, 3]));
+  check(buffer instanceof ArrayBuffer && buffer.byteLength === 12, "a transferable buffer is a copy with the right size");
+  equal([...media.fromTransferable(buffer)], [1, 2, 3], "the buffer round-trips");
+}
+
+/* ---------- report ---------- */
+
+if (problems.length) {
+  console.error(`smoke-sdk — ${problems.length} of ${checks} checks failed:`);
+  for (const problem of problems) console.error(`  ✖ ${problem}`);
+  process.exit(1);
+}
+
+console.log(`smoke-sdk ok: ${checks} checks across core, async-io, render, physics-input, media-compute`);

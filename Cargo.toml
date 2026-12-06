@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/avante-engine"]
+members = ["crates/avante-engine", "crates/avante-runtime"]
 
 [profile.release]
 opt-level = "s"

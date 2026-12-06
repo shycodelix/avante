@@ -2,13 +2,18 @@
   "name": "@shy/avante-engine-sdk",
   "version": "0.1.0",
   "private": true,
-  "description": "Avante Engine browser SDK: the JavaScript runtime, quality tiers and the frame governor for the Rust core in crates/avante-engine.",
+  "description": "Avante Engine browser SDK: the JavaScript runtime, quality tiers and the frame governor for the Rust core in crates/avante-engine, plus the core, async-io, render, physics-input and media-compute modules that mirror avante-runtime.",
   "type": "module",
   "main": "./src/index.js",
   "exports": {
     ".": "./src/index.js",
     "./engine": "./src/engine.js",
-    "./facade": "./src/facade.js"
+    "./facade": "./src/facade.js",
+    "./core": "./src/core.js",
+    "./async-io": "./src/async-io.js",
+    "./render": "./src/render.js",
+    "./physics-input": "./src/physics-input.js",
+    "./media-compute": "./src/media-compute.js"
   },
   "sideEffects": false,
   "files": [

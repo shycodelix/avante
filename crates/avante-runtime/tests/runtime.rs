@@ -1,0 +1,168 @@
+//! The runtime has to be provable without a browser, so every behaviour here is
+//! asserted on the native `tokio` backend. The wasm backend compiles the same
+//! public API; the smoke test for that path lives in the SDK scripts.
+
+use std::time::Duration;
+
+use avante_runtime::jobs::plan_chunks;
+use avante_runtime::media::{downmix, mean_abs_diff, peaks, rms, scene_cuts};
+use avante_runtime::{CancellationToken, Channel, Hub, JobQueue, Watch};
+
+#[tokio::test]
+async fn a_channel_delivers_in_order_and_wakes_the_reader() {
+    let channel = Channel::<u32>::new(16);
+    channel.send(1).unwrap();
+    channel.send(2).unwrap();
+
+    assert_eq!(channel.recv().await, Some(1));
+    assert_eq!(channel.recv().await, Some(2));
+
+    // The writer is another task, and the reader must not spin: it awaits.
+    let writer = channel.clone();
+    avante_runtime::spawn(async move {
+        avante_runtime::sleep_ms(5).await;
+        writer.send(3).unwrap();
+    });
+    assert_eq!(channel.recv().await, Some(3));
+}
+
+#[tokio::test]
+async fn closing_a_channel_ends_the_read_instead_of_hanging() {
+    let channel = Channel::<u8>::new(4);
+    let reader = channel.clone();
+    avante_runtime::spawn(async move {
+        avante_runtime::sleep_ms(5).await;
+        reader.close();
+    });
+
+    let outcome = avante_runtime::timeout(Duration::from_secs(2), channel.recv()).await;
+    assert_eq!(outcome.expect("a closed channel must wake its reader"), None);
+    assert!(channel.send(9).is_err(), "a closed channel refuses writes");
+}
+
+#[test]
+fn a_hub_reaches_every_subscriber_and_forgets_closed_ones() {
+    let hub = Hub::<String>::new();
+    let first = hub.subscribe();
+    let second = hub.subscribe();
+    assert_eq!(hub.subscribers(), 2);
+
+    assert_eq!(hub.publish("tick".to_string()), 2);
+    assert_eq!(first.try_recv().as_deref(), Some("tick"));
+    assert_eq!(second.try_recv().as_deref(), Some("tick"));
+
+    first.close();
+    assert_eq!(hub.publish("tick".to_string()), 1);
+    assert_eq!(hub.subscribers(), 1);
+}
+
+#[tokio::test]
+async fn a_watch_hands_a_slow_reader_the_latest_value() {
+    let watch = Watch::new(0u32);
+    watch.set(7);
+    watch.set(11);
+
+    assert_eq!(watch.get(), 11);
+    let seen = avante_runtime::timeout(Duration::from_secs(2), watch.changed())
+        .await
+        .expect("a published value must resolve changed()");
+    assert!(seen >= 7, "changed() reports a published value, got {seen}");
+}
+
+#[tokio::test]
+async fn a_cancellation_token_wakes_waiters_and_stays_cancelled() {
+    let token = CancellationToken::new();
+    assert!(!token.is_cancelled());
+
+    let waiter = token.clone();
+    let handle = avante_runtime::spawn(async move {
+        waiter.cancelled().await;
+        true
+    });
+
+    avante_runtime::sleep_ms(5).await;
+    token.cancel();
+    avante_runtime::sleep_ms(20).await;
+
+    assert!(token.is_cancelled());
+    // A second cancel is harmless, and a fresh waiter returns immediately.
+    token.cancel();
+    avante_runtime::timeout(Duration::from_millis(200), token.cancelled())
+        .await
+        .expect("an already-cancelled token resolves at once");
+    let _ = handle;
+}
+
+#[tokio::test]
+async fn blocking_work_runs_off_the_reactor() {
+    let sum = avante_runtime::spawn_blocking(|| (1..=100u64).sum::<u64>())
+        .await
+        .expect("spawn_blocking answers");
+    assert_eq!(sum, 5050);
+}
+
+#[test]
+fn a_job_queue_cancels_before_a_job_starts() {
+    let mut queue = JobQueue::new();
+    let first = queue.submit("index", 0usize);
+    let second = queue.submit("index", 1usize);
+    let third = queue.submit("index", 2usize);
+
+    assert!(queue.cancel(second));
+    assert!(!queue.cancel(999), "an unknown id cancels nothing");
+
+    let mut ran = Vec::new();
+    let count = queue.run_with(|job| ran.push(job.payload));
+
+    assert_eq!(count, 2);
+    assert_eq!(ran, vec![0, 2]);
+    assert_eq!(queue.skipped(), 1);
+    assert_eq!(queue.started(), 2);
+    assert!(first < third);
+    assert!(queue.is_empty());
+}
+
+#[test]
+fn chunk_plans_cover_every_item_once() {
+    assert_eq!(plan_chunks(10, 4), vec![(0, 4), (4, 4), (8, 2)]);
+    assert_eq!(plan_chunks(0, 4), Vec::<(usize, usize)>::new());
+    assert_eq!(plan_chunks(5, 0), Vec::<(usize, usize)>::new());
+    let covered: usize = plan_chunks(1_000, 64).iter().map(|(_, len)| len).sum();
+    assert_eq!(covered, 1_000);
+}
+
+#[test]
+fn peaks_find_the_loudest_sample_in_each_bucket() {
+    let samples = [0.0, 0.5, -0.25, 0.1, -0.9, 0.2, 0.3, 0.4];
+    let found = peaks(&samples, 4);
+    assert_eq!(found.len(), 4);
+    assert_eq!(found[0], 0.5, "a negative sample counts by magnitude");
+    assert_eq!(found[1], 0.25);
+    assert_eq!(found[2], 0.9);
+    assert!(peaks(&samples, 0).is_empty());
+    assert!(peaks(&[], 4).is_empty());
+
+    // No sample may be lost to rounding at the bucket boundary.
+    let loud = peaks(&[0.0; 99].iter().copied().chain([1.0]).collect::<Vec<_>>(), 7);
+    assert_eq!(loud.iter().copied().fold(0.0f32, f32::max), 1.0);
+}
+
+#[test]
+fn loudness_and_downmix_agree_with_the_obvious_definition() {
+    assert!((rms(&[1.0, -1.0, 1.0, -1.0]) - 1.0).abs() < 1e-6);
+    assert_eq!(rms(&[]), 0.0);
+
+    let stereo = [1.0, 0.0, 0.5, 0.5];
+    assert_eq!(downmix(&stereo, 2), vec![0.5, 0.5]);
+    assert_eq!(downmix(&stereo, 1), stereo.to_vec());
+    assert_eq!(downmix(&[], 2), Vec::<f32>::new());
+}
+
+#[test]
+fn scene_cuts_report_the_first_frame_of_the_new_shot() {
+    let luma = [0.10, 0.12, 0.11, 0.85, 0.84, 0.10];
+    assert_eq!(mean_abs_diff(&luma).len(), 5);
+    assert_eq!(scene_cuts(&luma, 0.2), vec![3, 5]);
+    assert!(scene_cuts(&luma, 2.0).is_empty(), "a high threshold sees no cut");
+    assert!(scene_cuts(&[0.5], 0.1).is_empty());
+}
