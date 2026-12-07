@@ -59,10 +59,12 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Refactors
 
+- read the shim list from the SDK's exports (89127f8)
 - route the host over the SDK's own bus, drop the offline manifest (3144b28)
 
 ### Build
 
+- rebuild the avante engine (5352cee)
 - rebuild the avante engine (2e202aa)
 - rebuild the avante engine (07beb5e)
 - rebuild the avante engine (fb4065e)
@@ -150,4 +152,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 128 commits scanned -->
+<!-- 131 commits scanned -->
