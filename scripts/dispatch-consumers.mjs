@@ -134,11 +134,22 @@ async function pinnedRevision(consumer) {
 async function dispatch(consumer, revision) {
   // A workflow dispatch names a branch, never a sha: the consumer's own workflow
   // reads the revision from the input and checks it against the remote itself.
-  await request(`/repos/${consumer.repo}/actions/workflows/${consumer.workflow}/dispatches`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ref: BRANCH, inputs: { revision } }),
-  });
+  const post = () =>
+    request(`/repos/${consumer.repo}/actions/workflows/${consumer.workflow}/dispatches`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ref: BRANCH, inputs: { revision } }),
+    });
+  // One retry. A dispatch that never landed leaves that consumer on its old pin
+  // until the nightly drift job notices, so a transient 5xx is worth a second
+  // request; the second failure is the one that is reported, so a real refusal
+  // (a token without `actions: write`) still fails loudly rather than quietly.
+  try {
+    await post();
+  } catch (first) {
+    console.log(`  ${consumer.id}: dispatch failed (${first.message}); retrying once`);
+    await post();
+  }
 }
 
 function summarize() {
