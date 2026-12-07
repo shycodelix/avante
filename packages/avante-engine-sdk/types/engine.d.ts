@@ -64,7 +64,7 @@ export interface Cartridge {
   player: [number, number, number];
   targets: CartridgeTarget[];
   boxes: CartridgeBox[];
-  car: { speed: number; gear: number; boost: number; heading: number };
+  car: { speed: number; gear: number; boost: number; heading: number; reverse: boolean };
   counters: { fired: number; hits: number; headshots: number; distance: number };
 }
 

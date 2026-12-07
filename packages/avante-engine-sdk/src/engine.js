@@ -387,7 +387,7 @@ class Mirror {
       player: [this.player.x, this.player.y, this.player.z],
       targets: this.targets.map((target) => ({ entity: target.id, p: [target.x, target.y, target.z], r: target.r, alive: target.alive })),
       boxes: this.boxes.map((box) => ({ entity: box.id, min: [box.min.x, box.min.y, box.min.z], max: [box.max.x, box.max.y, box.max.z] })),
-      car: { speed: this.car.speed, gear: this.car.gear, boost: this.car.boost, heading: this.car.heading },
+      car: { speed: this.car.speed, gear: this.car.gear, boost: this.car.boost, heading: this.car.heading, reverse: this.car.speed < -0.05 },
       counters: { fired: this.fired, hits: this.hits, headshots: this.headshots, distance: this.distance },
     };
   }
