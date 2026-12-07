@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the car says when it is going backwards (51d0210)
 - link each consumer's workflow from the pin table (5b4e1cb)
 - a reverse gear, and a rebuild that is skipped when it changes nothing (c8cbca1)
 - give the car a body, and check the source list and state block (ecb973a)
@@ -69,6 +70,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f0e1c68)
 - rebuild the avante engine (de0d57d)
 - rebuild the avante engine (5adc27d)
 - rebuild the avante engine (22fbc44)
@@ -168,4 +170,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 156 commits scanned -->
+<!-- 160 commits scanned -->
