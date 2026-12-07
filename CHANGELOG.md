@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- colourway capsules with paper-legible steps (37981bd)
 - answer whether all three consumers share the engine (a52d483)
 - repeat the dispatch refusals in the run summary (6c5fff1)
 - the car says when it is going backwards (51d0210)
@@ -73,6 +74,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (789d96a)
 - rebuild the avante engine (077d7d1)
 - rebuild the avante engine (65f583e)
 - rebuild the avante engine (656681f)
@@ -185,4 +187,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 187 commits scanned -->
+<!-- 189 commits scanned -->
