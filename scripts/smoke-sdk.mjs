@@ -772,6 +772,15 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   }
   equal(readModule().ticks, mirror.state().ticks, "the module and the mirror count the same ticks for the same script");
 
+  // Forty flat-ground frames sink a grounded walker from eye height on both
+  // sides by the same gravity rule, and the shot is asked from eye height on
+  // both sides: the module's `av_ray` takes an explicit origin, and
+  // `setDriving(false)` restores the mirror's walker to the same 1.65. Without
+  // this the module fired from eye height while the mirror fired from wherever
+  // the walk had sunk to, and the same question got two different answers.
+  api.av_set_driving(0);
+  mirror.setDriving(false);
+
   // Two shots down one line: both sides must fire, hit and headshot the same
   // way, or the arena would answer differently by backend.
   api.av_ray(0, 1.65, readModule().pz, 0, 0, -1, 60);
