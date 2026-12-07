@@ -50,6 +50,10 @@ export const TIERS = {
 
 const FIXED = 1 / 120;
 const MAX_STEPS = 8;
+/* How fast the car backs up. Brake from rest is a reverse, and the floor is
+   not zero: `Vehicle::REVERSE_SPEED` in Rust is the same number, because the
+   mirror is a mirror. */
+const REVERSE = 8;
 const GEARS = [3.42, 2.31, 1.66, 1.28, 1.05, 0.86];
 const FINAL_DRIVE = 3.9;
 
@@ -322,7 +326,7 @@ class Mirror {
     car.drift += (wanted - car.drift) * (this.fixed * 6) * limit;
     if (car.handbrake) car.speed -= car.speed * 0.004;
     const scrub = 1 - Math.min(0.35, Math.abs(car.drift) * 0.06);
-    car.speed = Math.min(car.top * 1.02, Math.max(0, car.speed * scrub));
+    car.speed = Math.min(car.top * 1.02, Math.max(-REVERSE, car.speed * scrub));
     // The nose follows the wheel, then the body follows the nose: the same yaw
     // rule as `Vehicle::step`, wrapped so a car that circles all day keeps a
     // heading a camera can read.

@@ -16,6 +16,11 @@ pub const FINAL_DRIVE: f32 = 3.9;
 /// only ever sees one fixed step.
 pub const STEP: f32 = 1.0 / 120.0;
 
+/// How fast the car backs up, in metres per second. Brake from rest is a
+/// reverse: a car that could only stop is a car that cannot leave the corner
+/// it just drove into, and the clamp at zero was the bug behind that.
+pub const REVERSE_SPEED: f32 = 8.0;
+
 #[derive(Clone, Copy, Debug)]
 pub struct Vehicle {
     /// Metres per second along the car's own heading.
@@ -119,9 +124,11 @@ impl Vehicle {
             }
         }
 
-        // A wall is a hard stop sideways: speed bleeds off the slip.
+        // A wall is a hard stop sideways: speed bleeds off the slip. The floor
+        // is reverse, not zero: brake from rest backs the car out, and it backs
+        // out at a speed a driver can hold rather than at its top speed.
         let scrub = 1.0 - (self.drift.abs() * 0.06).min(0.35);
-        self.speed = (self.speed * scrub).clamp(0.0, self.top_speed * 1.02);
+        self.speed = (self.speed * scrub).clamp(-REVERSE_SPEED, self.top_speed * 1.02);
         self.speed
     }
 
