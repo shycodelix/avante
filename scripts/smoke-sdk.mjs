@@ -733,6 +733,100 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   );
 }
 
+/* ---------- the mirror and the module, given the same world ---------- */
+{
+  // The floats cannot be compared bit for bit: the mirror runs f64, the module
+  // f32, and the last digit of a position is the difference between them. The
+  // counters are integers, though — the same ticks, the same shots, the same
+  // hits — and this is the one place both implementations are asked the same
+  // question, so a rule that lives on only one side fails here instead of in a
+  // browser.
+  const bytes = readFileSync(new URL("../public/avante/avante_engine.wasm", import.meta.url));
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  const api = instance.exports;
+  api.av_init(11);
+  api.av_spawn_target(0, 1.65, -8, 0.5);
+  api.av_spawn_target(3, 1.4, -10, 0.5);
+  api.av_spawn_box(2, 0, -6, 4, 2, -5);
+
+  const { STATE } = await import(`${SDK}/engine.js`);
+  const readModule = () => {
+    const view = new Float32Array(api.memory.buffer, api.av_state(), api.av_state_len());
+    const out = {};
+    for (const [name, index] of Object.entries(STATE)) out[name] = view[index];
+    return out;
+  };
+
+  const mirror = await barrel.createEngine({ seed: 11, tier: "high" });
+  equal(mirror.backend, "js", "the parity engine runs on the mirror in Node");
+  mirror.spawnTarget(0, 1.65, -8, 0.5);
+  mirror.spawnTarget(3, 1.4, -10, 0.5);
+  mirror.spawnBox({ x: 2, y: 0, z: -6 }, { x: 4, y: 2, z: -5 });
+
+  // Forty walking frames at exactly one fixed step each: the accumulator is
+  // exact on both sides (the frame's dt equals the step), so the tick counts
+  // have to be the same integer, not approximately the same float.
+  for (let frame = 0; frame < 40; frame += 1) {
+    api.av_advance(1 / 120, 1, 0, 0, 0, 0, 4);
+    mirror.advance(1 / 120, { forward: 1 });
+  }
+  equal(readModule().ticks, mirror.state().ticks, "the module and the mirror count the same ticks for the same script");
+
+  // Two shots down one line: both sides must fire, hit and headshot the same
+  // way, or the arena would answer differently by backend.
+  api.av_ray(0, 1.65, readModule().pz, 0, 0, -1, 60);
+  api.av_ray(0, 1.65, readModule().pz, 0, 0, -1, 60);
+  mirror.fire({ x: 0, y: 0, z: -1 }, 60);
+  mirror.fire({ x: 0, y: 0, z: -1 }, 60);
+  const afterShots = { module: readModule(), mirror: mirror.state() };
+  equal(afterShots.mirror.fired, afterShots.module.fired, "the same shots are counted once on each side");
+  equal(afterShots.mirror.hits, afterShots.module.hits, "the same target hits are counted once on each side");
+  equal(afterShots.mirror.headshots, afterShots.module.headshots, "the same headshots are counted on both sides");
+  equal(afterShots.mirror.alive, afterShots.module.alive, "the same targets are left standing on both sides");
+
+  // Brake from rest in gear: the floor is reverse on both sides, not zero, and
+  // the two speeds agree to within the f32 rounding the module is allowed.
+  api.av_set_driving(1);
+  mirror.setDriving(true);
+  for (let frame = 0; frame < 60; frame += 1) {
+    api.av_advance(1 / 120, 0, 0, 0, 1, 0, 4);
+    mirror.advance(1 / 120, { brake: 1 });
+  }
+  const afterReverse = { module: readModule(), mirror: mirror.state() };
+  check(afterReverse.module.speed < -0.05 && afterReverse.mirror.speed < -0.05, "brake from rest is a reverse on both sides, not a stall at zero");
+  check(
+    Math.abs(afterReverse.module.speed - afterReverse.mirror.speed) < 0.05,
+    "the mirror's reverse speed tracks the module's through f32",
+  );
+
+  // The cartridge is where a HUD reads the gear's direction from.
+  const moduleCartridge = JSON.parse(
+    new TextDecoder().decode(new Uint8Array(api.memory.buffer, api.av_json(), api.av_json_len())),
+  );
+  equal(mirror.cartridge().car.reverse, true, "the mirror's cartridge says reverse");
+  equal(moduleCartridge.car.reverse, true, "the module's cartridge says reverse too");
+  check(
+    Math.abs(mirror.cartridge().car.heading - moduleCartridge.car.heading) < 0.01,
+    "the headings agree with no steering input",
+  );
+  mirror.dispose();
+}
+
+/* ---------- the manifest publishes the cartridge shape ---------- */
+{
+  // `sync-avante --write` publishes the scene format beside the ABI, so a
+  // consumer can validate a cartridge without importing the engine. This is
+  // where the published shape is held against the shape the mirror answers.
+  const manifest = JSON.parse(readFileSync(new URL("../avante.manifest.json", import.meta.url), "utf8"));
+  const engine = await barrel.createEngine({ seed: 3, tier: "high" });
+  const cartridge = engine.cartridge();
+  equal(cartridge.format, manifest.cartridge.format, "the manifest names the cartridge format the mirror writes");
+  equal(cartridge.roots, manifest.cartridge.roots, "the manifest publishes the cartridge's roots");
+  equal(Object.keys(cartridge.car).sort(), [...manifest.cartridge.car].sort(), "the manifest publishes the car's fields");
+  equal(Object.keys(cartridge.counters).sort(), [...manifest.cartridge.counters].sort(), "the manifest publishes the counters' fields");
+  engine.dispose();
+}
+
 /* ---------- Rust and JavaScript procedural worlds, compared ---------- */
 {
   const { execFileSync } = await import("node:child_process");

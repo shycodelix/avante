@@ -10,6 +10,31 @@
   },
   "runtimeCrate": "avante-runtime",
   "stateFloats": 20,
+  "cartridge": {
+    "format": "avante.cartridge",
+    "version": 1,
+    "roots": [
+      "Workspace",
+      "Players",
+      "Lighting",
+      "ReplicatedStorage",
+      "ServerScriptService",
+      "StarterGui"
+    ],
+    "car": [
+      "speed",
+      "gear",
+      "boost",
+      "heading",
+      "reverse"
+    ],
+    "counters": [
+      "fired",
+      "hits",
+      "headshots",
+      "distance"
+    ]
+  },
   "abi": [
     "av_init",
     "av_state",
