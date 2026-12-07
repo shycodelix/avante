@@ -72,6 +72,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5e727b7)
 - rebuild the avante engine (d2be855)
 - rebuild the avante engine (7a0d879)
 - rebuild the avante engine (4c9f0ed)
@@ -149,6 +150,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- ask the mirror the same shot from the same eye height (0aecac0)
 - hold the mirror to the module, one world, one script (0aed839)
 - hold the reverse flag false under throttle (567206b)
 - point the nose by hand instead of turning into the scrub (c3b31c5)
@@ -178,4 +180,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 176 commits scanned -->
+<!-- 179 commits scanned -->
