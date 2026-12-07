@@ -608,6 +608,9 @@ fn a_cartridge_carries_the_chassis() {
     let json = world.to_json();
     assert!(json.contains("\"car\":{\"speed\":"), "the cartridge lost the car");
     assert!(json.contains("\"heading\":"), "the cartridge lost the heading");
+    // Throttle in, brake off: the flag is not a constant, and a HUD that reads
+    // it must not light a reversing lamp under power.
+    assert!(json.contains("\"reverse\":false"), "a car under throttle is not reversing");
     assert_eq!(json.matches("\"entity\"").count(), 0, "the car is not an entity");
 }
 
@@ -650,6 +653,9 @@ fn the_car_backs_out_of_a_corner() {
     }
     assert!(world.car.speed < -0.5, "brake from rest backs the car out: {}", world.car.speed);
     assert!(world.car.speed >= -8.0, "and reverse is not a second top speed: {}", world.car.speed);
+    // A HUD draws a reversing light from the flag, not from the sign of a speed.
+    assert!(world.car.reverse(), "the car says it is going backwards");
+    assert!(world.to_json().contains("\"reverse\":true"), "and the cartridge says the same");
     // Heading zero points down -z, so reversing travels up +z.
     assert!(world.player[2] > 0.5, "the body backed away: {}", world.player[2]);
 }

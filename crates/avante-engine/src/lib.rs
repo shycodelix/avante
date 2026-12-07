@@ -653,6 +653,8 @@ impl World {
         push_f32(&mut out, self.car.boost);
         out.push_str(",\"heading\":");
         push_f32(&mut out, self.car.heading);
+        out.push_str(",\"reverse\":");
+        out.push_str(if self.car.reverse() { "true" } else { "false" });
         out.push_str("},\"counters\":{\"fired\":");
         out.push_str(&self.fired.to_string());
         out.push_str(",\"hits\":");
