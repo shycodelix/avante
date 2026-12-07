@@ -7,7 +7,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { withoutTests } from "./sources.mjs";
+import { unlistedSources, withoutTests } from "./sources.mjs";
+
+test("a source the list does not name is reported", () => {
+  // `SOURCES` is typed out by hand, so a new module is Rust that can change
+  // without a rebuild until someone remembers it: `broadphase.rs` and
+  // `procgen.rs` were both added that way. The check asks this of the real
+  // directory, and this is the function it asks with.
+  assert.deepEqual(unlistedSources(["lib.rs", "grid.rs", "Cargo.toml"]), [
+    "crates/avante-engine/src/grid.rs",
+  ]);
+  assert.deepEqual(unlistedSources(["lib.rs", "physics.rs"]), []);
+});
 
 test("a test module leaves nothing behind", () => {
   const source = [

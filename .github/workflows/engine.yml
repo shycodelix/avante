@@ -49,6 +49,11 @@ jobs:
           key: engine-${{ hashFiles('crates/avante-engine/Cargo.lock') }}
       - name: Install wasm-bindgen
         run: command -v wasm-bindgen || cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      # The native tests build nothing that is committed, so they run first: a
+      # compile error or a broken rule is a red run in a minute rather than a
+      # rebuild that overwrites the artifacts and then fails the check after it.
+      - name: Test the native engine
+        run: cargo test --workspace --locked
       - name: Build
         run: npm run build
       - name: Stamp the Engine manifest

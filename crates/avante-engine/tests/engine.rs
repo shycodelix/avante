@@ -610,3 +610,21 @@ fn a_cartridge_carries_the_chassis() {
     assert!(json.contains("\"heading\":"), "the cartridge lost the heading");
     assert_eq!(json.matches("\"entity\"").count(), 0, "the car is not an entity");
 }
+
+
+#[test]
+fn a_spawn_sorts_the_corners_once() {
+    let mut world = World::new(7);
+    // Corners handed in the other order: the step and the cartridge both read
+    // the normalised box, so the spawn is where the two corners are sorted.
+    world.spawn_box([3.0, 2.0, 1.0], [-1.0, 0.0, -2.0]);
+    assert_eq!(world.wall_bounds[0], Aabb::new([-1.0, 0.0, -2.0], [3.0, 2.0, 1.0]));
+
+    // The step copies the ready-made box out of the cache: a reallocation here
+    // is a step that went back to normalising corners.
+    let bounds = world.wall_bounds.as_ptr() as usize;
+    for _ in 0..120 {
+        world.step_walk(&Input::default());
+    }
+    assert_eq!(world.wall_bounds.as_ptr() as usize, bounds, "a step reallocated the box bounds");
+}

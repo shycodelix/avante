@@ -10,9 +10,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 
-import { SOURCES, sourceDigest } from "./sources.mjs";
+import { SOURCES, SRC, sourceDigest, unlistedSources } from "./sources.mjs";
 
-const SRC_DIR = "crates/avante-engine/src";
 const WASM = "public/avante/avante_engine.wasm";
 const STAMP = "public/avante/build.json";
 const BIND_WASM = "public/avante/pkg/avante_engine_bg.wasm";
@@ -96,11 +95,8 @@ if (!exports.includes("memory")) note("ABI export missing: memory");
 // `broadphase.rs` and `procgen.rs` were both added to that list by hand, and the
 // next one would be forgotten the same way. This makes the list self-checking.
 try {
-  const listed = new Set(SOURCES);
-  for (const entry of readdirSync(SRC_DIR)) {
-    if (!entry.endsWith(".rs")) continue;
-    const file = `${SRC_DIR}/${entry}`;
-    if (!listed.has(file)) note(`${file} is not in SOURCES, so the digest cannot catch it changing`);
+  for (const file of unlistedSources(readdirSync(SRC))) {
+    note(`${file} is not in SOURCES, so the digest cannot catch it changing`);
   }
   for (const file of SOURCES) {
     if (!existsSync(file)) note(`SOURCES lists ${file}, which does not exist`);
