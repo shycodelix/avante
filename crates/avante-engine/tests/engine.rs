@@ -557,7 +557,23 @@ fn driving_moves_the_body_along_its_heading() {
         turning.step_drive(&right);
     }
     assert!(turning.car.heading > 0.05, "the wheel turns the nose: {}", turning.car.heading);
-    assert!(turning.player[0] > 0.5, "and the body goes where the nose points: {}", turning.player[0]);
+    // A full lock scrubs the speed the model is proud of, so how *far* it goes
+    // is not the assertion here; the next test points the nose by hand and
+    // checks which way the chassis goes.
+}
+
+#[test]
+fn the_chassis_moves_where_the_nose_points() {
+    let mut world = World::new(4);
+    world.driving = true;
+    world.player = [0.0, 0.7, 0.0];
+    // Nose down +x at twelve metres a second, with no wheel and no throttle
+    // so nothing but the heading decides the direction.
+    world.car.heading = std::f32::consts::FRAC_PI_2;
+    world.car.speed = 12.0;
+    world.step_drive(&Input { auto_shift: true, ..Input::default() });
+    assert!(world.player[0] > 0.05, "the chassis went where the nose points: {}", world.player[0]);
+    assert!(world.player[2].abs() < 0.02, "and not where the road used to point: {}", world.player[2]);
 }
 
 #[test]
