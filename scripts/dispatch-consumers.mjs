@@ -155,7 +155,9 @@ async function dispatch(consumer, revision) {
 function summarize() {
   const width = Math.max(4, ...rows.map((row) => row.id.length));
   for (const row of rows) {
-    console.log(`  ${row.id.padEnd(width)}  ${row.state.padEnd(18)}  ${row.pin}`);
+    console.log(
+      `  ${row.id.padEnd(width)}  ${row.state.padEnd(18)}  ${row.pin}${row.where ? `  ${row.where}` : ""}`,
+    );
   }
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (!summary) return;
