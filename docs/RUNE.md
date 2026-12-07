@@ -5,8 +5,13 @@ layout, springs and element tree, running on macOS, Windows, Linux, iOS and the
 web. It is MIT-licensed and pinned here at:
 
 ```
-anomalyco/rune   branch dev   commit 72f309740cad69de3f8014f798c15426f5bc4a12
+anomalyco/rune   branch dev   commit f0fb5e4e0e4c5ff0b994b59fb8640381b477c195
 ```
+
+The pin is for reference, not a dependency: `@avante/ui-rune` is written here
+from the shapes below, so nothing in this repository builds Rune. What moved
+upstream since the previous pin (`72f3097`) is recorded in "What `@avante/ui-rune`
+provides" so the next bump is a diff against that table rather than a re-read.
 
 ## Why it is not vendored
 
