@@ -74,3 +74,16 @@ Read from upstream's `dev` log at the pin above, not from its source:
 A bump means adding a row here for what moved, not re-reading the whole framework:
 the shapes this package mirrors are the four rows of "What `@avante/ui-rune`
 provides", and nothing else in Rune is used.
+
+
+## A measurement is of the page, not of the subtree
+
+Not about Rune, and kept here because it is the same mistake in a different
+place: a contrast sweep narrowed to a subtree composites that subtree's ink
+against its nearest painted ancestor. Shy's `.page.rd` was a literal white in
+every theme, so a sweep of `.rd-rail-actions` measured the dark rail's clock
+against `#fff` — 1.12:1 for text that is readable on the page — while the same
+elements measured 18.88:1 on the light surface, which is what a harness that
+falls back to white looks like. Either paint the subtree's ancestor from the
+surface token, or make the sweep refuse a composite that is the collector's own
+default; a sweep that silently lands on white is a false pass waiting to happen.
