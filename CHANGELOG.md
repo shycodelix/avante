@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- keep every module reachable from the site path (ead7cb9)
 - dispatch each consumer's own pin workflow (8fedc17)
 - give the web, app and ui-rune surfaces their own entry points (508e722)
 - measure pin distance, gate same-engine drift, and memoise sector() (9d94faf)
@@ -62,6 +63,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (07beb5e)
 - rebuild the avante engine (fb4065e)
 - restamp the manifest after the rebase (696c7f0)
 - restamp the manifest against the host rewrite (2d949fe)
@@ -147,4 +149,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 124 commits scanned -->
+<!-- 126 commits scanned -->
