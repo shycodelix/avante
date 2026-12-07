@@ -38,6 +38,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- fire the parity shots from each side's resting eye (75b1615)
 - judge engine identity by what compiles, not the whole crate tree (b30bb6f)
 - create `.consumers/` before a fixture needs it (0ae835c)
 - fetch the ref before calling a pin unreachable (bb2b452)
@@ -71,6 +72,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d2be855)
 - rebuild the avante engine (7a0d879)
 - rebuild the avante engine (4c9f0ed)
 - rebuild the avante engine (a5728ab)
@@ -147,6 +149,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- hold the mirror to the module, one world, one script (0aed839)
 - hold the reverse flag false under throttle (567206b)
 - point the nose by hand instead of turning into the scrub (c3b31c5)
 - skip the history-dependent cases in a shallow checkout (483ed74)
@@ -175,4 +178,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 169 commits scanned -->
+<!-- 176 commits scanned -->
