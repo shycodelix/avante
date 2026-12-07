@@ -18,7 +18,23 @@ const BIND_WASM = "public/avante/pkg/avante_engine_bg.wasm";
 const BIND_GLUE = "public/avante/pkg/avante_engine.js";
 const SDK = "packages/avante-engine-sdk/src/engine.js";
 const FACADE = "packages/avante-engine-sdk/src/facade.js";
-const SHIM = "lib/avante/engine.js";
+const SDK_DIR = "packages/avante-engine-sdk/src";
+// Every subpath the SDK publishes, in the order its `exports` map lists them.
+// The root barrel is not one: a surface imports a module, not the whole SDK.
+const MODULES = [
+  "engine",
+  "facade",
+  "core",
+  "async-io",
+  "render",
+  "physics-input",
+  "media-compute",
+  "procgen",
+  "assets",
+  "web",
+  "app",
+  "ui-rune",
+];
 
 const ABI = [
   "av_init",
@@ -129,10 +145,25 @@ try {
 }
 
 // The site kept its old import path as a shim, so nothing had to be rewritten.
-try {
-  if (!readFileSync(SHIM, "utf8").includes("export *")) note(`${SHIM} is no longer a re-export shim`);
-} catch {
-  note(`${SHIM} is missing`);
+// One shim per module: a surface that reached for `web`, `app` or `ui-rune`
+// through `../lib/avante/` used to find nothing there, which is not an error
+// any build reports — it is an import the next release quietly cannot make.
+for (const module of MODULES) {
+  const shim = `lib/avante/${module}.js`;
+  try {
+    const text = readFileSync(shim, "utf8");
+    if (!text.includes("export *")) note(`${shim} is no longer a re-export shim`);
+    else if (!text.includes(`${SDK_DIR}/${module}.js`)) {
+      note(`${shim} no longer re-exports ${SDK_DIR}/${module}.js`);
+    }
+  } catch {
+    note(`${shim} is missing`);
+  }
+  try {
+    readFileSync(`${SDK_DIR}/${module}.js`);
+  } catch {
+    note(`${SDK_DIR}/${module}.js is missing but still listed as a module`);
+  }
 }
 
 // The bindings artifact: a typed module plus the glue that carries it. The raw

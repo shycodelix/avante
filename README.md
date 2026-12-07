@@ -173,9 +173,14 @@ cargo check -p avante-runtime --target wasm32-unknown-unknown  # browser, no tok
 | `media-compute` | waveform peaks, loudness, downmix, scene cuts, transferable buffers |
 | `procgen` | deterministic sectors, terrain, biomes, landmarks, scatter, LOD streaming policy |
 | `assets` | CC0 catalogue validation, digest-deduplicated pool, priority queue, frame budget, fallbacks |
+| `web` | selector subscriptions, dirty regions, idle work, write budget, SSR guard |
+| `app` | host command bus, cancellation, window lifecycle, offline manifest |
+| `ui-rune` | Rune-shaped springs, theme tokens, focus/escape stack, motion preference |
 
 `lib/avante/*.js` re-export each module under the site's existing import path, so
 a consumer never has to rewrite an import while the source of truth stays here.
+One shim per published subpath, which `check:avante` enforces: a missing shim is
+not a build error anyone sees, it is an import the next release cannot make.
 `npm run smoke:sdk` runs every module headlessly, checks the media maths against
 `cargo run --example media_dump`, and asserts the HUD palette against the WCAG AA
 contrast floor.
@@ -193,6 +198,9 @@ contrast floor.
 | index a clip without touching the main thread | `media-compute` | `peaks(samples, 256)` / `sceneCuts(luma)` |
 | stream an endless world from a seed | `procgen` | `sectorPlan(seed, sx, sy)` / `planStream({ camera, velocity })` |
 | dress it with open-licensed assets without re-fetching | `assets` | `createAssetPool({ load })` + `validateCatalog(json)` |
+| wake a page only for the key it renders | `web` | `createSelector(store, select)` + `createDirtyRegions()` |
+| host the engine in a desktop or mobile shell | `app` | `detectPlatform()` / `createCancellation()` / `createHost({ commands })` |
+| match Rune's motion and overlay rules with no Rune crates | `ui-rune` | `createSpring({ preset: "SNAPPY" })` / `createFocusStack()` |
 
 A reader page needs `core` only. A 3D game needs `engine` + `render` and gets
 `facade` for free by using `createAvante`. A clipper needs `async-io` +
