@@ -1,0 +1,165 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   consumer-convergence — are the three consumers on the same engine?
+
+   Every consumer pins this repository in its own file, and the question that
+   matters after a release is one question about all of them: is the revision
+   each one names a commit on `master`, and how far back is it? Answering that
+   used to need three checkouts and a night of waiting, so nobody asked it.
+
+     node scripts/consumer-convergence.mjs            table
+     node scripts/consumer-convergence.mjs --json     the same rows, for a script
+     node scripts/consumer-convergence.mjs --strict   exit 1 on a pin that is not
+                                                      on master at all
+
+   Everything here is a public read: the pin files come from raw.githubusercontent
+   .com and the distance from the compare API, so a run needs no token and no
+   checkout of any consumer. `--strict` fails on a pin no branch serves and on a
+   pin that does not sit on `master` — a side branch disappears at the next
+   rebase — and never on a pin that is merely behind, because being behind is
+   what a scheduled relock is for.
+   --------------------------------------------------------------------------- */
+
+const API = "https://api.github.com";
+const RAW = "https://raw.githubusercontent.com";
+const ENGINE = "shycodelix/avante";
+const BRANCH = "master";
+const TOKEN = (process.env.GITHUB_TOKEN || "").trim();
+const JSON_OUT = process.argv.includes("--json");
+const STRICT = process.argv.includes("--strict");
+
+/** Where each consumer keeps its pin, and how to read the revision out of it. */
+const CONSUMERS = [
+  {
+    id: "shycodelix-site",
+    repo: "shycodelix/shycodelix-site",
+    branch: "main",
+    file: "engine.lock.json",
+    read: (json) => json?.revision,
+  },
+  {
+    id: "clipfarm",
+    repo: "shycodelix/clipfarm",
+    branch: "main",
+    file: "avante.manifest.json",
+    read: (json) => json?.engine?.revision,
+  },
+  {
+    id: "avanteesports",
+    repo: "shycodelix/avanteesports",
+    branch: "main",
+    file: "engine.lock.json",
+    read: (json) => json?.revision,
+  },
+];
+
+const headers = {
+  accept: "application/vnd.github+json",
+  "x-github-api-version": "2022-11-28",
+  ...(TOKEN ? { authorization: `Bearer ${TOKEN}` } : {}),
+};
+
+async function get(url) {
+  const response = await fetch(url, { headers });
+  if (!response.ok) return null;
+  const text = await response.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/** The revision a consumer pins now, read from the file its own CI reads. */
+async function pinnedRevision(consumer) {
+  const url = `${RAW}/${consumer.repo}/${consumer.branch}/${consumer.file}`;
+  const response = await fetch(url, { headers: { "cache-control": "no-cache" } });
+  if (!response.ok) {
+    return { revision: null, problem: `${consumer.file} could not be read (HTTP ${response.status})` };
+  }
+  const text = await response.text();
+  let json = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return { revision: null, problem: `${consumer.file} is not JSON` };
+  }
+  const revision = consumer.read(json);
+  if (!/^[0-9a-f]{40}$/.test(String(revision))) {
+    return { revision: null, problem: `${consumer.file} pins no full revision` };
+  }
+  return { revision, problem: null };
+}
+
+/** How far a pin sits from `master`, and whether it sits on it at all. */
+async function distance(revision) {
+  const compare = await get(`${API}/repos/${ENGINE}/compare/${revision}...${BRANCH}`);
+  if (!compare) return { state: "unreachable", behind: null };
+  // "behind" is the pin's own word for it: the base is the pin and the head is
+  // master, so `behind_by` is how many commits the pin does not have yet.
+  if (compare.status === "behind" || compare.status === "identical") {
+    return { state: compare.status === "identical" ? "current" : "behind", behind: compare.behind_by ?? 0 };
+  }
+  // "ahead" means the pin carries commits master does not: a side branch, which
+  // the next rebase drops. "diverged" is the same problem in both directions.
+  return { state: compare.status === "ahead" ? "on a side branch" : "diverged", behind: null };
+}
+
+const rows = [];
+const head = await get(`${API}/repos/${ENGINE}/commits/${BRANCH}?per_page=1`);
+
+for (const consumer of CONSUMERS) {
+  const { revision, problem } = await pinnedRevision(consumer);
+  if (problem) {
+    rows.push({ id: consumer.id, revision: "-", state: problem, behind: null });
+    continue;
+  }
+  const { state, behind } = await distance(revision);
+  rows.push({ id: consumer.id, revision, state, behind });
+}
+
+const width = Math.max(4, ...rows.map((row) => row.id.length));
+const short = (sha) => (sha ? String(sha).slice(0, 12) : "-");
+
+if (JSON_OUT) {
+  console.log(JSON.stringify({ engine: `${ENGINE}@${BRANCH}`, head: head?.sha ?? null, consumers: rows }, null, 2));
+} else {
+  console.log(`${ENGINE}@${BRANCH}: ${short(head?.sha)}`);
+  for (const row of rows) {
+    const behind = typeof row.behind === "number" ? `  ${row.behind} behind` : "";
+    console.log(`  ${row.id.padEnd(width)}  ${short(row.revision)}  ${row.state}${behind}`);
+  }
+}
+
+const summary = process.env.GITHUB_STEP_SUMMARY;
+if (summary) {
+  const { appendFileSync } = await import("node:fs");
+  const table = [
+    "## Consumer convergence",
+    "",
+    `Engine \`${ENGINE}\` @ \`${BRANCH}\`: \`${short(head?.sha)}\``,
+    "",
+    "| consumer | pinned | state | behind |",
+    "| --- | --- | --- | --- |",
+    ...rows.map(
+      (row) => `| \`${row.id}\` | \`${short(row.revision)}\` | ${row.state} | ${row.behind ?? "-"} |`,
+    ),
+    "",
+  ];
+  try {
+    appendFileSync(summary, `${table.join("\n")}\n`);
+  } catch {
+    // A missing summary is a missing table, not a missing answer.
+  }
+}
+
+if (STRICT) {
+  // Behind is not a failure: that is what a scheduled relock is for. A pin that
+  // is not on `master` at all is, because no release will ever carry it.
+  const diverged = rows.filter((row) => row.state !== "current" && row.state !== "behind");
+  if (diverged.length) {
+    console.error(`consumer-convergence — ${diverged.length} pin(s) are not on ${BRANCH}:`);
+    for (const row of diverged) console.error(`  ✖ ${row.id}: ${row.state}`);
+    process.exit(1);
+  }
+}

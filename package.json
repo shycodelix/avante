@@ -19,7 +19,8 @@
     "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk && npm run procgen:check",
     "guard:check": "node --test scripts/test-pin-guard.mjs",
     "sync:build": "node scripts/sync-avante.mjs --build",
-    "dispatch:consumers": "node scripts/dispatch-consumers.mjs"
+    "dispatch:consumers": "node scripts/dispatch-consumers.mjs",
+    "consumers": "node scripts/consumer-convergence.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
