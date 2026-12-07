@@ -129,6 +129,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: avante
+          # The check verifies each consumer's pin is a commit of this
+          # repository, and a depth-1 checkout only has the tip: a consumer
+          # pinned one revision back read as "bad object" and the whole job
+          # failed on plumbing, not on drift.
+          fetch-depth: 0
       - uses: actions/checkout@v4
         with:
           repository: shycodelix/shycodelix-site
@@ -156,6 +161,10 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
+          # This job checks out into subdirectories and never into the
+          # workspace root, so gh cannot resolve the repository from a remote
+          # here; name it instead of trusting the working directory.
+          GH_REPO: ${{ github.repository }}
         run: |
           title="Consumer drift: a checkout is not on the current engine"
           body="The drift check failed. Run \`npm run sync:check\` for the exact digests, then \`npm run sync\` to propagate."
