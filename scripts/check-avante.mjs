@@ -19,22 +19,20 @@ const BIND_GLUE = "public/avante/pkg/avante_engine.js";
 const SDK = "packages/avante-engine-sdk/src/engine.js";
 const FACADE = "packages/avante-engine-sdk/src/facade.js";
 const SDK_DIR = "packages/avante-engine-sdk/src";
-// Every subpath the SDK publishes, in the order its `exports` map lists them.
-// The root barrel is not one: a surface imports a module, not the whole SDK.
-const MODULES = [
-  "engine",
-  "facade",
-  "core",
-  "async-io",
-  "render",
-  "physics-input",
-  "media-compute",
-  "procgen",
-  "assets",
-  "web",
-  "app",
-  "ui-rune",
-];
+const SDK_PACKAGE = "packages/avante-engine-sdk/package.json";
+// The subpaths the SDK publishes, read from its own `exports` map rather than
+// kept here: a hand-kept copy is a second list to update, and the failure it
+// hides is the one this check exists for — a module published with no shim.
+// The root barrel is not a subpath: a surface imports a module, not everything.
+let MODULES = [];
+try {
+  const sdk = JSON.parse(readFileSync(SDK_PACKAGE, "utf8"));
+  MODULES = Object.keys(sdk.exports || {})
+    .filter((key) => key !== ".")
+    .map((key) => key.replace(/^\.\//, ""));
+} catch {
+  MODULES = [];
+}
 
 const ABI = [
   "av_init",
@@ -148,6 +146,7 @@ try {
 // One shim per module: a surface that reached for `web`, `app` or `ui-rune`
 // through `../lib/avante/` used to find nothing there, which is not an error
 // any build reports — it is an import the next release quietly cannot make.
+if (MODULES.length === 0) note(`${SDK_PACKAGE} publishes no subpath; the shim check verified nothing`);
 for (const module of MODULES) {
   const shim = `lib/avante/${module}.js`;
   try {

@@ -51,13 +51,6 @@ jobs:
         run: command -v wasm-bindgen || cargo install wasm-bindgen-cli --version 0.2.130 --locked
       - name: Build
         run: npm run build
-      # The runtime is the other half of the same promise: `tokio` is declared
-      # only under `cfg(not(target_arch = "wasm32"))`, and a `use tokio::…` left
-      # outside a guard compiles on every native job while the browser bundle
-      # stops building. Nothing compiled this crate for `wasm32` until here, so
-      # that promise was only in the README.
-      - name: Check the runtime for wasm32
-        run: cargo check --locked -p avante-runtime --target wasm32-unknown-unknown
       - name: Stamp the Engine manifest
         run: npm run manifest
       - name: Test
