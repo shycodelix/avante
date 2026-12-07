@@ -54,7 +54,17 @@ jobs:
       # rebuild that overwrites the artifacts and then fails the check after it.
       - name: Test the native engine
         run: cargo test --workspace --locked
+      # The stamp answers "does the committed module already match this crate"
+      # as an exit code, so a run that changed only a test or a script does not
+      # rebuild a module that comes out byte-identical. The check is a script,
+      # so it answers before the toolchain installs anything.
+      - id: fresh
+        run: |
+          if node scripts/check-avante.mjs --fresh; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build
+        if: steps.fresh.outputs.skip != 'true'
         run: npm run build
       - name: Stamp the Engine manifest
         run: npm run manifest

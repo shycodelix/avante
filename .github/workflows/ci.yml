@@ -18,6 +18,11 @@ permissions:
 
 jobs:
   engine:
+    # The job is not renamed, because a ruleset can require this check by name
+    # and a rename would silently stop protecting master. Read a red run here
+    # this way instead: a commit that changed Rust is red until the rebuild
+    # that `engine.yml` commits lands on top of it, and the one problem is the
+    # source digest naming a module that has not been rebuilt yet.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

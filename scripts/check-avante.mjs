@@ -140,6 +140,22 @@ try {
   note(`${STAMP} is missing or not JSON`);
 }
 
+// `--fresh` is the engine workflow's early exit: "does the committed module
+// already match this crate", as an exit code, so a run that changed only a
+// test or a script does not rebuild a module that comes out byte-identical.
+// Nothing else reads it this way, and it answers on the sources alone: the
+// byte and export checks below still run in a full check.
+if (process.argv.includes("--fresh")) {
+  const current = sourceDigest();
+  const fresh = Boolean(stamp && stamp.sources === current);
+  console.log(
+    fresh
+      ? `check:avante — the stamp already matches ${current}`
+      : `check:avante — stale: the stamp is ${stamp ? stamp.sources : "missing"}, the crate is ${current}`,
+  );
+  process.exit(fresh ? 0 : 1);
+}
+
 if (stamp) {
   const bytes = statSync(WASM).size;
   if (stamp.bytes !== bytes) note(`${STAMP} says ${stamp.bytes} bytes, the module is ${bytes}`);
@@ -245,5 +261,5 @@ if (problems.length) {
 
 console.log(
   `check:avante ok: ${exports.length} exports, ${Math.round(wasm.length / 1024)} kB of ${stamp.budgetKb} kB, ` +
-    `${ABI.length} ABI calls, four quality tiers`,
+    `${ABI.length} ABI calls, four quality tiers, ${SOURCES.length} sources`,
 );

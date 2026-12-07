@@ -619,6 +619,13 @@ fn a_spawn_sorts_the_corners_once() {
     // the normalised box, so the spawn is where the two corners are sorted.
     world.spawn_box([3.0, 2.0, 1.0], [-1.0, 0.0, -2.0]);
     assert_eq!(world.wall_bounds[0], Aabb::new([-1.0, 0.0, -2.0], [3.0, 2.0, 1.0]));
+    assert_eq!(world.wall_bounds.len(), world.boxes.len(), "one cached wall per box");
+
+    // The cartridge reads the same corners, so a spawn handed in the other
+    // order does not print a box a studio would have to sort itself.
+    let json = world.to_json();
+    assert!(json.contains("\"min\":[-1,0,-2]"), "the cartridge prints the sorted corner: {json}");
+    assert!(json.contains("\"max\":[3,2,1]"), "and the corner opposite it: {json}");
 
     // The step copies the ready-made box out of the cache: a reallocation here
     // is a step that went back to normalising corners.
@@ -627,4 +634,22 @@ fn a_spawn_sorts_the_corners_once() {
         world.step_walk(&Input::default());
     }
     assert_eq!(world.wall_bounds.as_ptr() as usize, bounds, "a step reallocated the box bounds");
+}
+
+
+#[test]
+fn the_car_backs_out_of_a_corner() {
+    let mut world = World::new(8);
+    world.driving = true;
+    world.player = [0.0, 0.7, 0.0];
+    // Brake from rest. A car whose speed was clamped at zero stayed where it
+    // was, which is the corner a driver could not leave.
+    let reverse = Input { brake: 1.0, auto_shift: true, ..Input::default() };
+    for _ in 0..240 {
+        world.step_drive(&reverse);
+    }
+    assert!(world.car.speed < -0.5, "brake from rest backs the car out: {}", world.car.speed);
+    assert!(world.car.speed >= -8.0, "and reverse is not a second top speed: {}", world.car.speed);
+    // Heading zero points down -z, so reversing travels up +z.
+    assert!(world.player[2] > 0.5, "the body backed away: {}", world.player[2]);
 }
