@@ -1,5 +1,5 @@
 {
-  "checks": 440,
+  "checks": 455,
   "labels": [
     "the barrel does not export createEngine",
     "the barrel does not export createAvante",
@@ -440,6 +440,21 @@
     "one settled asset is one line",
     "a credit line carries the attribution and the licence",
     "a credit line carries the source URL",
-    "the heading is the caller's to set"
+    "the heading is the caller's to set",
+    "the parity engine runs on the mirror in Node",
+    "the module and the mirror count the same ticks for the same script",
+    "the same shots are counted once on each side",
+    "the same target hits are counted once on each side",
+    "the same headshots are counted on both sides",
+    "the same targets are left standing on both sides",
+    "brake from rest is a reverse on both sides, not a stall at zero",
+    "the mirror's reverse speed tracks the module's through f32",
+    "the mirror's cartridge says reverse",
+    "the module's cartridge says reverse too",
+    "the headings agree with no steering input",
+    "the manifest names the cartridge format the mirror writes",
+    "the manifest publishes the cartridge's roots",
+    "the manifest publishes the car's fields",
+    "the manifest publishes the counters' fields"
   ]
 }

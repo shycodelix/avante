@@ -230,6 +230,17 @@ function buildManifest() {
     versions,
     runtimeCrate: "avante-runtime",
     stateFloats: 20,
+    // The cartridge is the scene format a studio reads: `World::to_json` writes
+    // it and the SDK's mirror answers the same object. Publishing its shape
+    // here lets a consumer validate a scene without importing the engine, and
+    // smoke-sdk holds this list against the mirror's own cartridge keys.
+    cartridge: {
+      format: "avante.cartridge",
+      version: 1,
+      roots: ["Workspace", "Players", "Lighting", "ReplicatedStorage", "ServerScriptService", "StarterGui"],
+      car: ["speed", "gear", "boost", "heading", "reverse"],
+      counters: ["fired", "hits", "headshots", "distance"],
+    },
     abi: [
       "av_init", "av_state", "av_state_len", "av_spawn_target", "av_spawn_box",
       "av_respawn_target", "av_ray", "av_query", "av_last_hit", "av_last_hit_target",

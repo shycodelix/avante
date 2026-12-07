@@ -166,10 +166,13 @@ class Mirror {
     this.nextId = 0;
     this.lastHit = -1;
     // The mirror counts like the Rust engine does, so `stats()` answers on
-    // either backend instead of being a wasm-only shape.
+    // either backend instead of being a wasm-only shape. These are the module's
+    // broadphase counters, not the state block's `hits`: a raycast that finds a
+    // wall is a stat there and not a target hit, and the two used to share one
+    // field, which counted a target shot twice.
     this.queries = 0;
     this.candidates = 0;
-    this.hits = 0;
+    this.rayHits = 0;
   }
 
   spawnTarget(x, y, z, r) {
@@ -226,7 +229,7 @@ class Mirror {
         best = { t, id: box.id, target: false, point: { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t } };
       }
     }
-    if (best) this.hits += 1;
+    if (best) this.rayHits += 1;
     return best;
   }
 
@@ -235,7 +238,7 @@ class Mirror {
     return {
       queries: this.queries,
       candidates: this.candidates,
-      hits: this.hits,
+      hits: this.rayHits,
       shapes: this.targets.length + this.boxes.length,
       cells: 0,
       broadphase: false,

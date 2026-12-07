@@ -30,6 +30,15 @@ for any seed, the digest for the affected sectors changes, and
 `scripts/smoke-sdk.mjs` fails on the pinned fixture (`sectorPlan(7, 0, 0)` →
 `1238538846`, biome `toxic`, `heightCm(7, 0, 0) === 438`).
 
+`node scripts/procgen-report.mjs --check` is the wider net: it regenerates the
+pinned patches recorded in `docs/procgen-golden.json` — seed 24301 across a
+9×9 patch, 9719 alone, and 424242 centred on negative sectors — and fails on
+any drift in their distributions, height envelopes or landmark rates. That
+golden file is checked in, so a port can diff against recorded numbers rather
+than re-deriving them; re-recording it with `--write` after a deliberate
+tuning change is the same world-breaking decision as editing the pinned
+fixture below.
+
 Changing those pinned values is allowed — it is sometimes the point — but it is a
 **world-breaking change**:
 
