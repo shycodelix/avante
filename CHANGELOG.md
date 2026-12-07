@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- link each consumer's workflow from the pin table (5b4e1cb)
 - a reverse gear, and a rebuild that is skipped when it changes nothing (c8cbca1)
 - give the car a body, and check the source list and state block (ecb973a)
 - keep every module reachable from the site path (ead7cb9)
@@ -49,6 +50,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Performance
 
+- a move that changes nothing indexes nothing, and a freshness check that reads both artifacts (6edf5d2)
 - normalise a box once, and hold the source list to the crate (205b4db)
 - leave a shape alone when it stays in its cell (4d0f700)
 - index the grid's cells instead of searching for them (212a251)
@@ -67,6 +69,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5adc27d)
+- rebuild the avante engine (22fbc44)
 - rebuild the avante engine (9dbfaba)
 - rebuild the avante engine (60de244)
 - rebuild the avante engine (32364a5)
@@ -162,4 +166,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 147 commits scanned -->
+<!-- 153 commits scanned -->

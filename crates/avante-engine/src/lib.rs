@@ -273,6 +273,12 @@ impl World {
         };
         {
             let target = &mut self.targets[slot];
+            // A target that is already there and alive asks the grid for nothing:
+            // the insert would compare its cells and return, so the move is the
+            // only work worth doing.
+            if target.alive && target.x == x && target.y == y && target.z == z {
+                return true;
+            }
             target.x = x;
             target.y = y;
             target.z = z;
