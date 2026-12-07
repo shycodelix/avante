@@ -48,6 +48,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Performance
 
+- normalise a box once, and hold the source list to the crate (205b4db)
 - leave a shape alone when it stays in its cell (4d0f700)
 - index the grid's cells instead of searching for them (212a251)
 - look up the planes a box query can reach, and drop the per-step sort (5ae8045)
@@ -65,6 +66,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (60de244)
+- rebuild the avante engine (32364a5)
 - rebuild the avante engine (0ecba13)
 - rebuild the avante engine (5352cee)
 - rebuild the avante engine (2e202aa)
@@ -117,6 +120,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- list what moved since the pin, and retry a dispatch once (40ccc07)
 - record the upstream head the shapes were read from (f9ffbf2)
 - refresh the generated changelog (8fa21f8)
 - refresh the generated changelog (08a24fa)
@@ -156,4 +160,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 138 commits scanned -->
+<!-- 144 commits scanned -->

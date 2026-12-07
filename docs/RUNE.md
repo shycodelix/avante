@@ -57,3 +57,20 @@ cannot drift apart by palette.
 Rune is MIT-licensed; see `THIRD_PARTY_NOTICES.md`. No Rune source is copied into
 this repository — the commit above is a pin for reference, and the primitives in
 `packages/avante-engine-sdk/src/ui-rune.js` are written here.
+
+
+## What moved since the previous pin (`72f3097`)
+
+Read from upstream's `dev` log at the pin above, not from its source:
+
+| area | upstream API | what `@avante/ui-rune` does with it |
+| --- | --- | --- |
+| theming | `KitTheme`, `cx.with_kit`, `Kit::roles`, `TextRole` | `TOKENS` keeps one neutral set; a surface that overrides colour overrides the same names |
+| overlays | bottom `Sheet`, `SwipeRow` actions, anchor/at(x, y) popovers | `createFocusStack` already gives the Escape order and the focus return those need |
+| layout | composable docking on `SplitPane`, cross-window payload drag | not mirrored: it is a native window feature, and a DOM fallback would be a second layout engine |
+| painting | `ScaledPaint`, compositor paint-at-scale, CPU fallback for effect slots | `springStep` and `TOKENS` only; resolution scaling stays in `render.js` |
+| input | opt-in pointer coordinate mapping for transformed UI, touch selection handles | `pointerDrift`-style drift measurement is already in `physics-input` |
+
+A bump means adding a row here for what moved, not re-reading the whole framework:
+the shapes this package mirrors are the four rows of "What `@avante/ui-rune`
+provides", and nothing else in Rune is used.
