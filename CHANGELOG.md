@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- give the car a body, and check the source list and state block (ecb973a)
 - keep every module reachable from the site path (ead7cb9)
 - dispatch each consumer's own pin workflow (8fedc17)
 - give the web, app and ui-rune surfaces their own entry points (508e722)
@@ -64,6 +65,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0ecba13)
 - rebuild the avante engine (5352cee)
 - rebuild the avante engine (2e202aa)
 - rebuild the avante engine (07beb5e)
@@ -115,6 +117,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record the upstream head the shapes were read from (f9ffbf2)
 - refresh the generated changelog (8fa21f8)
 - refresh the generated changelog (08a24fa)
 - refresh the generated changelog (69e1e6e)
@@ -126,6 +129,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- point the nose by hand instead of turning into the scrub (c3b31c5)
 - skip the history-dependent cases in a shallow checkout (483ed74)
 - a coarse ring may not invent a prop (b2b51a5)
 - pin a commit the remote serves, not HEAD (66198f2)
@@ -152,4 +156,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 131 commits scanned -->
+<!-- 138 commits scanned -->
