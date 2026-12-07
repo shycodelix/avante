@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- dispatch each consumer's own pin workflow (8fedc17)
 - give the web, app and ui-rune surfaces their own entry points (508e722)
 - measure pin distance, gate same-engine drift, and memoise sector() (9d94faf)
 - fall back to a full fetch, and say how far behind a pin is (3d78f6e)
@@ -61,6 +62,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fb4065e)
 - restamp the manifest after the rebase (696c7f0)
 - restamp the manifest against the host rewrite (2d949fe)
 - rebuild the avante engine (3c6bc00)
@@ -145,4 +147,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 122 commits scanned -->
+<!-- 124 commits scanned -->
