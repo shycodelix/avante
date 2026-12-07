@@ -172,6 +172,11 @@ function summarize() {
     ),
     "",
   ];
+  // The why, next to the what: a "failed" row in the table says nothing a
+  // reader of the summary can act on, so every refusal is repeated below it.
+  if (failures.length) {
+    table.push("**Problems**", "", ...failures.map((failure) => `- ${failure}`), "");
+  }
   try {
     appendFileSync(summary, `${table.join("\n")}\n`);
   } catch {

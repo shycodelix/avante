@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- repeat the dispatch refusals in the run summary (6c5fff1)
 - the car says when it is going backwards (51d0210)
 - link each consumer's workflow from the pin table (5b4e1cb)
 - a reverse gear, and a rebuild that is skipped when it changes nothing (c8cbca1)
@@ -70,6 +71,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7a0d879)
 - rebuild the avante engine (4c9f0ed)
 - rebuild the avante engine (a5728ab)
 - rebuild the avante engine (f0e1c68)
@@ -173,4 +175,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 166 commits scanned -->
+<!-- 169 commits scanned -->
