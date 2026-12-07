@@ -69,6 +69,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (de0d57d)
 - rebuild the avante engine (5adc27d)
 - rebuild the avante engine (22fbc44)
 - rebuild the avante engine (9dbfaba)
@@ -126,6 +127,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- print the workflow beside the row, and record the sweep lesson (327ccdd)
 - list what moved since the pin, and retry a dispatch once (40ccc07)
 - record the upstream head the shapes were read from (f9ffbf2)
 - refresh the generated changelog (8fa21f8)
@@ -166,4 +168,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 153 commits scanned -->
+<!-- 156 commits scanned -->
