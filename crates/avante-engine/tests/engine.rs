@@ -608,6 +608,9 @@ fn a_cartridge_carries_the_chassis() {
     let json = world.to_json();
     assert!(json.contains("\"car\":{\"speed\":"), "the cartridge lost the car");
     assert!(json.contains("\"heading\":"), "the cartridge lost the heading");
+    // Throttle in, brake off: the flag is not a constant, and a HUD that reads
+    // it must not light a reversing lamp under power.
+    assert!(json.contains("\"reverse\":false"), "a car under throttle is not reversing");
     assert_eq!(json.matches("\"entity\"").count(), 0, "the car is not an entity");
 }
 
