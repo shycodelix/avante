@@ -65,6 +65,37 @@ jobs:
           git commit -m "build: rebuild the avante engine"
           git push
 
+  # A passing build on master is the only thing that makes a new engine real, so
+  # a consumer is asked to move its pin only after this job finished — never
+  # before, and never with a rebuild that failed. This does not write a sha into
+  # three repositories: each consumer moves its pin with the toolchain that
+  # repository already uses, and its own workflow skips itself when the pin is
+  # already current. A missed dispatch, or one that failed in a consumer, is
+  # caught up by running this job by hand.
+  notify-consumers:
+    name: Ask each consumer to move its pin
+    needs: build
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The revision to pin is the commit this run built and tested. The rebuild
+      # commit this job pushes on top reproduces the same bytes, so a consumer
+      # that fetches the source commit gets the engine that was verified here.
+      # A manual run has no push event, and the script reads master's head.
+      - name: Dispatch the consumer pins
+        env:
+          AVANTE_SYNC_TOKEN: ${{ secrets.AVANTE_SYNC_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          TARGET: ${{ github.event.after }}
+        run: node scripts/dispatch-consumers.mjs
+
   # Drift between the engine and its consumers is a release problem, not a
   # commit problem, so this runs nightly and on demand instead of on every push:
   # until all three consumers have taken a release, a hard gate would be

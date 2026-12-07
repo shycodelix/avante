@@ -407,6 +407,32 @@ against. Pass `--drift <id>` (with `--drift-to <revision>`) to leave exactly one
 consumer on another pin: the family check has to name that one and blame neither
 of the others, which is the failure path no hand-edited fixture can cover.
 
+### Automatic sync
+
+A passing build on `master` is what makes a new engine real, so the engine's own
+workflow asks each consumer to move its pin once that build has finished — it
+never writes a sha into three repositories itself:
+
+| consumer | its own workflow | it moves |
+| --- | --- | --- |
+| `shycodelix-site` | `build-engine.yml` | the pin, then rebuilds the artifact and verifies it |
+| `clipfarm` | `avante-relock.yml` | the pin, the lock and the baked manifest, verified |
+| `avanteesports` | `engine-pin.yml` | the pin, verified |
+
+`scripts/dispatch-consumers.mjs` starts those workflows through the GitHub API.
+It skips a consumer that already pins the revision, and skips all of them when
+the push changed no path the module or the SDK is built from (`crates/`,
+`packages/avante-engine-sdk`, `public/avante`, `avante.manifest.json`), so a docs
+push cannot spend three Rust builds. It needs a token with `actions: write` on
+the three consumer repositories, stored as the `AVANTE_SYNC_TOKEN` secret:
+`GITHUB_TOKEN` belongs to this repository and cannot start a workflow anywhere
+else. Without that secret the run says so and dispatches nothing.
+
+A dispatch that is missed, or one that a consumer failed, is caught up by
+running the engine workflow by hand — `workflow_dispatch` always asks, and each
+consumer's workflow is the catch-up path on its own when dispatched with the
+revision from this repository's Actions tab.
+
 ### Checking pins
 
 `npm run pins` prints every revision the consumers pin and whether the remote
