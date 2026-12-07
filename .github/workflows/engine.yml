@@ -178,3 +178,21 @@ jobs:
           title="Consumer drift: a checkout is not on the current engine"
           existing=$(gh issue list --search "\"$title\" in:title" --state open --json number --jq '.[0].number')
           if [ -n "$existing" ]; then gh issue close "$existing" --comment "The drift check passes again."; fi
+
+
+  # The same question the nightly job answers, asked without a checkout: where
+  # each consumer's pin sits against `master` right now. Read-only on purpose —
+  # behind is normal between releases, so it reports and never fails — and it
+  # needs no token, because the pins are public files and the distance is the
+  # compare API. The checkout-based job above stays the gate; this one is the
+  # answer you can read in the run summary.
+  convergence:
+    name: Consumer convergence
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/consumer-convergence.mjs
