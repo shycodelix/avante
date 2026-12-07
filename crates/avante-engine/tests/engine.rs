@@ -534,3 +534,63 @@ fn a_box_query_hands_a_spanning_wall_over_once() {
         .query_aabb([-1.0, -1.0, -1.0], [1.0, 10.0, 1.0], &mut found);
     assert_eq!(found.len(), 1, "one wall, however many cells it spans: {found:?}");
 }
+
+
+#[test]
+fn driving_moves_the_body_along_its_heading() {
+    let mut world = World::new(4);
+    world.driving = true;
+    world.player = [0.0, 0.7, 0.0];
+    let straight = Input { throttle: 1.0, auto_shift: true, ..Input::default() };
+    for _ in 0..240 {
+        world.step_drive(&straight);
+    }
+    // A speedometer that never moves the chassis is the bug this holds shut.
+    assert!(world.player[2] < -2.0, "a car with the wheel straight drives forward: {}", world.player[2]);
+    assert_eq!(world.car.heading, 0.0, "and points straight down the road");
+
+    let mut turning = World::new(4);
+    turning.driving = true;
+    turning.player = [0.0, 0.7, 0.0];
+    let right = Input { throttle: 1.0, steer: 1.0, auto_shift: true, ..Input::default() };
+    for _ in 0..240 {
+        turning.step_drive(&right);
+    }
+    assert!(turning.car.heading > 0.05, "the wheel turns the nose: {}", turning.car.heading);
+    assert!(turning.player[0] > 0.5, "and the body goes where the nose points: {}", turning.player[0]);
+}
+
+#[test]
+fn a_wall_stops_the_car() {
+    let mut world = World::new(3);
+    world.driving = true;
+    world.player = [0.0, 0.7, 0.0];
+    // A wall nine metres down the road, and nothing else in the district.
+    world.spawn_box([-6.0, 0.0, -9.0], [6.0, 3.0, -8.2]);
+    let throttle = Input { throttle: 1.0, auto_shift: true, ..Input::default() };
+
+    let mut nose = 0.0f32;
+    for _ in 0..1200 {
+        world.step_drive(&throttle);
+        nose = nose.min(world.player[2]);
+    }
+    assert!(nose < -6.0, "the car reached the wall, it stopped at {nose}");
+    // The chassis centre stays a car radius clear of the face, not the walker's
+    // 0.35 m: the near face is -8.2 and the body is 1.05 wide.
+    assert!(nose > -8.2, "the car's body stopped outside the wall, not in it: {nose}");
+    assert!(world.car.speed < 5.0, "a wall costs the speed that ran into it: {}", world.car.speed);
+}
+
+#[test]
+fn a_cartridge_carries_the_chassis() {
+    let mut world = World::new(3);
+    world.driving = true;
+    let right = Input { throttle: 1.0, steer: 1.0, auto_shift: true, ..Input::default() };
+    for _ in 0..120 {
+        world.step_drive(&right);
+    }
+    let json = world.to_json();
+    assert!(json.contains("\"car\":{\"speed\":"), "the cartridge lost the car");
+    assert!(json.contains("\"heading\":"), "the cartridge lost the heading");
+    assert_eq!(json.matches("\"entity\"").count(), 0, "the car is not an entity");
+}

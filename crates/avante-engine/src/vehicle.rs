@@ -5,6 +5,8 @@
 //! Deterministic on purpose: the same inputs from the same state give the same
 //! next state, which is what a ghost replay needs.
 
+use std::f32::consts::{PI, TAU};
+
 /// The gear ratios and final drive of a tuned street coupe. First is short for
 /// the launch; sixth is long enough to sit at the limiter on the expressway.
 pub const GEARS: [f32; 6] = [3.42, 2.31, 1.66, 1.28, 1.05, 0.86];
@@ -20,6 +22,10 @@ pub struct Vehicle {
     pub speed: f32,
     /// How far the nose is turned from the road, in radians (slip).
     pub drift: f32,
+    /// Where the nose points, in radians: 0 is straight down the road, and the
+    /// body moves along this heading rather than along an axis. A car that
+    /// steers but never travels is a speedometer, not a vehicle.
+    pub heading: f32,
     pub gear: u8,
     pub rpm: f32,
     pub boost: f32,
@@ -35,6 +41,7 @@ impl Vehicle {
         Vehicle {
             speed: 0.0,
             drift: 0.0,
+            heading: 0.0,
             gear: 1,
             rpm: 900.0,
             boost: 0.0,
@@ -97,6 +104,19 @@ impl Vehicle {
         self.drift += (wanted - self.drift) * (STEP * 6.0) * limit;
         if self.handbrake {
             self.speed -= self.speed * 0.004;
+        }
+
+        // The nose follows the wheel, and the body follows the nose: yaw is the
+        // slip the grip allowed actually turning, and `World::step_drive` moves
+        // the chassis along it. Wrapped, so a car that circles all day keeps a
+        // heading a camera can read rather than a number that grows forever.
+        if self.speed > 0.5 {
+            self.heading += self.drift * (self.speed / 30.0).min(1.0) * 1.9 * STEP;
+            if self.heading > PI {
+                self.heading -= TAU;
+            } else if self.heading < -PI {
+                self.heading += TAU;
+            }
         }
 
         // A wall is a hard stop sideways: speed bleeds off the slip.

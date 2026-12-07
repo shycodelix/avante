@@ -120,6 +120,10 @@ pub struct World {
     pub player: [f32; 3],
     pub velocity: [f32; 3],
     pub radius: f32,
+    /// The car's own body radius. A car is wider than a person, so a gap the
+    /// feet fit through is a wall to it; driving used to squeeze the chassis
+    /// through the walker's 0.35 m.
+    pub car_radius: f32,
     pub car: Vehicle,
     pub driving: bool,
     pub rng: Rng,
@@ -159,6 +163,7 @@ impl World {
             player: [0.0, 1.65, 0.0],
             velocity: [0.0, 0.0, 0.0],
             radius: 0.35,
+            car_radius: 1.05,
             car: Vehicle::new(83.0, 9.4, 0.82, 0.7),
             driving: false,
             rng: Rng::new(seed),
@@ -469,7 +474,9 @@ impl World {
             self.velocity[1] = 9.0;
         }
         let ground = 0.0;
-        self.collect_walls();
+        let travel =
+            (self.velocity[0].abs() + self.velocity[1].abs() + self.velocity[2].abs()) * self.fixed;
+        self.collect_walls(self.player, self.radius, travel);
         let mut position = self.player;
         let mut velocity = self.velocity;
         step_body(
@@ -487,29 +494,45 @@ impl World {
         self.velocity = velocity;
     }
 
-    /// One fixed step of driving.
+    /// One fixed step of driving. The car is a body of its own: it moves along
+    /// its heading, it is wider than the walker, and a wall costs it the speed
+    /// that ran into it.
     pub fn step_drive(&mut self, input: &Input) {
         self.car.handbrake = input.handbrake;
         let speed = self
             .car
             .step(input.throttle, input.brake, input.steer, input.auto_shift);
-        self.distance += speed * self.fixed;
-        // The car walks its own body through the same walls, so a wild line
-        // costs speed instead of leaving the district.
-        self.collect_walls();
+        let heading = self.car.heading;
+        let before = self.player;
+        let mut position = self.player;
+        position[0] += heading.sin() * speed * self.fixed;
+        position[2] -= heading.cos() * speed * self.fixed;
+        // The chassis keeps its height while it is on the road: the walker's
+        // gravity is not the car's business, and the eye-height rule in
+        // `set_driving` is what puts it at bumper height.
+        self.collect_walls(position, self.car_radius, speed.abs() * self.fixed);
+        let mut blocked = false;
         for wall in &self.walls {
-            if let Some(out) = wall.push_out(self.player, self.radius) {
-                self.player = out;
-                self.car.speed *= 0.86;
+            if let Some(out) = wall.push_out(position, self.car_radius) {
+                position = out;
+                blocked = true;
             }
         }
+        if blocked {
+            self.car.speed *= 0.86;
+        }
+        self.distance += ((position[0] - before[0]).powi(2)
+            + (position[2] - before[2]).powi(2))
+        .sqrt();
+        self.player = position;
     }
 
-    /// Fill the reusable wall scratch with the colliders this body could reach.
-    /// Small scenes keep the linear walk; a district asks the grid for the cells
-    /// the step can touch, so the per-step allocation and the full walk are both
-    /// gone.
-    fn collect_walls(&mut self) {
+    /// Fill the reusable wall scratch with the colliders a body of `radius` at
+    /// `center` could reach in one step, given that it travels `travel` metres
+    /// this step. Small scenes keep the linear walk; a district asks the grid
+    /// for the cells the step can touch, so the per-step allocation and the
+    /// full walk are both gone.
+    fn collect_walls(&mut self, center: [f32; 3], radius: f32, travel: f32) {
         self.walls.clear();
         if !self.uses_broadphase() {
             for body in &self.boxes {
@@ -518,11 +541,7 @@ impl World {
             return;
         }
 
-        let reach = self.radius
-            + (self.velocity[0].abs() + self.velocity[1].abs() + self.velocity[2].abs())
-                * self.fixed
-            + 1.0;
-        let center = self.player;
+        let reach = radius + travel + 1.0;
         let min = [center[0] - reach, center[1] - reach, center[2] - reach];
         let max = [center[0] + reach, center[1] + reach, center[2] + reach];
 
@@ -610,7 +629,17 @@ impl World {
             push_vec3(&mut out, body.max);
             out.push_str("]}");
         }
-        out.push_str("],\"counters\":{\"fired\":");
+        // The car's body, in the same shape the mirror writes: a cartridge is
+        // what a studio reads, and the chassis is part of the scene.
+        out.push_str("],\"car\":{\"speed\":");
+        push_f32(&mut out, self.car.speed);
+        out.push_str(",\"gear\":");
+        out.push_str(&self.car.gear.to_string());
+        out.push_str(",\"boost\":");
+        push_f32(&mut out, self.car.boost);
+        out.push_str(",\"heading\":");
+        push_f32(&mut out, self.car.heading);
+        out.push_str("},\"counters\":{\"fired\":");
         out.push_str(&self.fired.to_string());
         out.push_str(",\"hits\":");
         out.push_str(&self.hits.to_string());
