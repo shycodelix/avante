@@ -70,6 +70,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a5728ab)
 - rebuild the avante engine (f0e1c68)
 - rebuild the avante engine (de0d57d)
 - rebuild the avante engine (5adc27d)
@@ -143,6 +144,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- hold the reverse flag false under throttle (567206b)
 - point the nose by hand instead of turning into the scrub (c3b31c5)
 - skip the history-dependent cases in a shallow checkout (483ed74)
 - a coarse ring may not invent a prop (b2b51a5)
@@ -170,4 +172,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 160 commits scanned -->
+<!-- 163 commits scanned -->
