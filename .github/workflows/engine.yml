@@ -19,7 +19,12 @@ permissions:
 
 concurrency:
   group: engine-${{ github.ref }}
-  cancel-in-progress: true
+  # A pull request is superseded by its next push, and may be cancelled. Master
+  # is not: `cancel-in-progress: true` here cancelled the run that was
+  # verifying one session's change the moment another session pushed, which is
+  # how both a green commit and a red one went unreported. Master queues, as
+  # the site's CI does: a run that started is the run that finishes.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   build:

@@ -6,6 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the car says when it is going backwards (51d0210)
+- link each consumer's workflow from the pin table (5b4e1cb)
 - a reverse gear, and a rebuild that is skipped when it changes nothing (c8cbca1)
 - give the car a body, and check the source list and state block (ecb973a)
 - keep every module reachable from the site path (ead7cb9)
@@ -49,6 +51,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Performance
 
+- a move that changes nothing indexes nothing, and a freshness check that reads both artifacts (6edf5d2)
 - normalise a box once, and hold the source list to the crate (205b4db)
 - leave a shape alone when it stays in its cell (4d0f700)
 - index the grid's cells instead of searching for them (212a251)
@@ -67,6 +70,12 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4c9f0ed)
+- rebuild the avante engine (a5728ab)
+- rebuild the avante engine (f0e1c68)
+- rebuild the avante engine (de0d57d)
+- rebuild the avante engine (5adc27d)
+- rebuild the avante engine (22fbc44)
 - rebuild the avante engine (9dbfaba)
 - rebuild the avante engine (60de244)
 - rebuild the avante engine (32364a5)
@@ -122,6 +131,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- print the workflow beside the row, and record the sweep lesson (327ccdd)
 - list what moved since the pin, and retry a dispatch once (40ccc07)
 - record the upstream head the shapes were read from (f9ffbf2)
 - refresh the generated changelog (8fa21f8)
@@ -135,6 +145,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- hold the reverse flag false under throttle (567206b)
 - point the nose by hand instead of turning into the scrub (c3b31c5)
 - skip the history-dependent cases in a shallow checkout (483ed74)
 - a coarse ring may not invent a prop (b2b51a5)
@@ -162,4 +173,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 147 commits scanned -->
+<!-- 166 commits scanned -->

@@ -273,6 +273,12 @@ impl World {
         };
         {
             let target = &mut self.targets[slot];
+            // A target that is already there and alive asks the grid for nothing:
+            // the insert would compare its cells and return, so the move is the
+            // only work worth doing.
+            if target.alive && target.x == x && target.y == y && target.z == z {
+                return true;
+            }
             target.x = x;
             target.y = y;
             target.z = z;
@@ -647,6 +653,8 @@ impl World {
         push_f32(&mut out, self.car.boost);
         out.push_str(",\"heading\":");
         push_f32(&mut out, self.car.heading);
+        out.push_str(",\"reverse\":");
+        out.push_str(if self.car.reverse() { "true" } else { "false" });
         out.push_str("},\"counters\":{\"fired\":");
         out.push_str(&self.fired.to_string());
         out.push_str(",\"hits\":");

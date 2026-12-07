@@ -148,4 +148,11 @@ impl Vehicle {
     pub fn travelled(&self) -> f32 {
         self.speed * STEP
     }
+
+    /// Whether the car is going backwards. Derived, not stored: `speed` is the
+    /// one number, and a second field would be a second truth to keep in step.
+    /// A HUD draws a reversing light from this, not from the sign of a speed.
+    pub fn reverse(&self) -> bool {
+        self.speed < -0.05
+    }
 }

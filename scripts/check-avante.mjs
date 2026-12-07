@@ -147,7 +147,18 @@ try {
 // byte and export checks below still run in a full check.
 if (process.argv.includes("--fresh")) {
   const current = sourceDigest();
-  const fresh = Boolean(stamp && stamp.sources === current);
+  // The typed artifact is a pair, and a wasm-bindgen bump moves it without
+  // moving the Rust: a fresh source digest alone would skip that build, so the
+  // bindings' digest is part of the answer.
+  let bindings = null;
+  try {
+    bindings = createHash("sha256").update(readFileSync(BIND_WASM)).digest("hex");
+  } catch {
+    bindings = null;
+  }
+  const fresh = Boolean(
+    stamp && stamp.sources === current && stamp.bindings && stamp.bindings.sha256 === bindings,
+  );
   console.log(
     fresh
       ? `check:avante — the stamp already matches ${current}`

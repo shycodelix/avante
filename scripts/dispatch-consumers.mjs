@@ -155,16 +155,21 @@ async function dispatch(consumer, revision) {
 function summarize() {
   const width = Math.max(4, ...rows.map((row) => row.id.length));
   for (const row of rows) {
-    console.log(`  ${row.id.padEnd(width)}  ${row.state.padEnd(18)}  ${row.pin}`);
+    console.log(
+      `  ${row.id.padEnd(width)}  ${row.state.padEnd(18)}  ${row.pin}${row.where ? `  ${row.where}` : ""}`,
+    );
   }
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (!summary) return;
   const table = [
     "## Consumer pins",
     "",
-    "| consumer | state | pinned |",
-    "| --- | --- | --- |",
-    ...rows.map((row) => `| \`${row.id}\` | ${row.state} | \`${row.pin}\` |`),
+    "| consumer | state | pinned | workflow |",
+    "| --- | --- | --- | --- |",
+    ...rows.map(
+      (row) =>
+        `| \`${row.id}\` | ${row.state} | \`${row.pin}\` | ${row.where ? `[\`${row.where}\`](https://github.com/${row.where})` : "-"} |`,
+    ),
     "",
   ];
   // The why, next to the what: a "failed" row in the table says nothing a
@@ -209,7 +214,15 @@ for (const consumer of CONSUMERS) {
       continue;
     }
     await dispatch(consumer, target);
-    rows.push({ id: consumer.id, state: "dispatched", pin: `${short(pin)} -> ${short(target)}` });
+    // A workflow dispatch answers 204 with no body, so the run it started is not
+    // named here; the summary links the consumer's workflow instead, which is
+    // where the run appears.
+    rows.push({
+      id: consumer.id,
+      state: "dispatched",
+      pin: `${short(pin)} -> ${short(target)}`,
+      where: `${consumer.repo}/actions/workflows/${consumer.workflow}`,
+    });
   } catch (error) {
     rows.push({ id: consumer.id, state: "failed", pin: "-" });
     failures.push(`${consumer.id}: ${error.message}`);
