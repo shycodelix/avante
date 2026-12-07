@@ -636,7 +636,11 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   const { instance } = await WebAssembly.instantiate(bytes, {});
   const api = instance.exports;
 
-  equal(api.av_state_len(), 20, "the committed module reports the twenty-float state block");
+  // The count comes from the SDK's own `STATE` table rather than from a
+  // literal typed here: a float added on one side and not the other is a wrong
+  // eye height in a browser, and this is the place the two sides meet.
+  const { STATE } = await import(`${SDK}/engine.js`);
+  equal(api.av_state_len(), Object.keys(STATE).length, "the committed module reports the twenty-float state block");
   api.av_init(7);
   const id = api.av_spawn_target(0, 1.65, -8, 0.5);
 

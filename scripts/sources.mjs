@@ -11,7 +11,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+export const SRC = "crates/avante-engine/src";
+
 export const SOURCES = [
+  "Cargo.lock",
   "crates/avante-engine/Cargo.toml",
   "crates/avante-engine/src/lib.rs",
   "crates/avante-engine/src/ecs.rs",
@@ -22,6 +25,25 @@ export const SOURCES = [
   "crates/avante-engine/src/abi.rs",
   "crates/avante-engine/src/bindings.rs",
 ];
+
+/**
+ * The crate's own source files that `SOURCES` does not name.
+ *
+ * The digest only guards what it is handed, so a module missing from the list
+ * is Rust that can change without anything demanding a rebuild: `broadphase.rs`
+ * and `procgen.rs` were both added by hand. `check-avante` asks this of the
+ * real directory, so the next one cannot be forgotten. `Cargo.lock` is listed
+ * for the other direction: a dependency bump moves the module's bytes without
+ * changing a line of Rust.
+ */
+export function unlistedSources(entries) {
+  const listed = new Set(SOURCES);
+  return entries
+    .filter((entry) => entry.endsWith(".rs"))
+    .map((entry) => `${SRC}/${entry}`)
+    .filter((file) => !listed.has(file))
+    .sort();
+}
 
 const TEST_ATTRIBUTE = "#[cfg(test)]";
 

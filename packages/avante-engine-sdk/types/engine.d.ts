@@ -34,6 +34,40 @@ export interface EngineState {
   driving: number; drift: number; handbrake: number; fixed: number;
 }
 
+/** A target in a cartridge: a sphere with a handle beside it. */
+export interface CartridgeTarget {
+  entity: number;
+  p: [number, number, number];
+  r: number;
+  alive: boolean;
+}
+
+/** A wall in a cartridge, already sorted: `min` is the lower corner. */
+export interface CartridgeBox {
+  entity: number;
+  min: [number, number, number];
+  max: [number, number, number];
+}
+
+/**
+ * A scene as the studio reads it. The car is part of the scene, and `heading`
+ * is where its nose points: a renderer draws the chassis from this rather than
+ * from the eye the state block reports.
+ */
+export interface Cartridge {
+  format: "avante.cartridge";
+  version: number;
+  fixed: number;
+  ticks: number;
+  driving: boolean;
+  roots: string[];
+  player: [number, number, number];
+  targets: CartridgeTarget[];
+  boxes: CartridgeBox[];
+  car: { speed: number; gear: number; boost: number; heading: number };
+  counters: { fired: number; hits: number; headshots: number; distance: number };
+}
+
 export interface Hit {
   t: number;
   id: number;
@@ -117,7 +151,12 @@ export interface Engine {
   sectorDigest(sx: number, sy: number, lod?: number): number | null;
   /** The module's sector summary; `null` on a backend that does not publish one. */
   sector(sx: number, sy: number, lod?: number): SectorSummary | null;
-  cartridge(): unknown;
+  /**
+   * The scene as the cartridge a studio reads. `null` when a backend could not
+   * serialise it, which is the one case a caller has to handle: a cartridge
+   * that parsed is a scene, not a promise of one.
+   */
+  cartridge(): Cartridge | null;
   dispose(): void;
   frame(now: number): { dt: number; budgetMs: number; overBudget: boolean };
   telemetry(): {

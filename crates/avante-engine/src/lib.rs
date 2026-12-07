@@ -141,6 +141,10 @@ pub struct World {
     pub candidates: Vec<u32>,
     /// Scratch colliders for a body step, reused for the same reason.
     pub walls: Vec<Aabb>,
+    /// The same colliders as boxes, normalised once on spawn. A step copies a
+    /// ready-made `Aabb` out of this instead of normalising two corners per
+    /// candidate per fixed step.
+    pub wall_bounds: Vec<Aabb>,
     /// What this world has queried, counted rather than estimated.
     pub counters: Counters,
     /// Per-shape stamps for the interleaved ray walk, one entry per target and
@@ -177,6 +181,7 @@ impl World {
             grid: Grid::new(broadphase::DEFAULT_CELL),
             candidates: Vec::new(),
             walls: Vec::new(),
+            wall_bounds: Vec::new(),
             counters: Counters::default(),
             target_stamps: Vec::new(),
             box_stamps: Vec::new(),
@@ -220,9 +225,14 @@ impl World {
     pub fn spawn_box(&mut self, min: [f32; 3], max: [f32; 3]) -> Entity {
         let entity = self.entities.spawn();
         let slot = self.boxes.len();
-        self.boxes.push(BoxBody { entity, min, max });
+        // One normalised box for the query path and one for the step path: the
+        // spawn is where the corners are sorted, not every fixed step.
+        let bounds = Aabb::new(min, max);
+        let body = BoxBody { entity, min: bounds.min, max: bounds.max };
+        self.boxes.push(body);
+        self.wall_bounds.push(bounds);
         self.box_stamps.push(std::cell::Cell::new(0));
-        self.grid.insert(broadphase::pack(slot, true), min, max);
+        self.grid.insert(broadphase::pack(slot, true), bounds.min, bounds.max);
         entity
     }
 
@@ -535,9 +545,7 @@ impl World {
     fn collect_walls(&mut self, center: [f32; 3], radius: f32, travel: f32) {
         self.walls.clear();
         if !self.uses_broadphase() {
-            for body in &self.boxes {
-                self.walls.push(Aabb::new(body.min, body.max));
-            }
+            self.walls.extend_from_slice(&self.wall_bounds);
             return;
         }
 
@@ -557,8 +565,8 @@ impl World {
             if !is_box {
                 continue;
             }
-            if let Some(body) = self.boxes.get(slot) {
-                self.walls.push(Aabb::new(body.min, body.max));
+            if let Some(wall) = self.wall_bounds.get(slot) {
+                self.walls.push(*wall);
             }
         }
     }
