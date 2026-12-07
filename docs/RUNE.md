@@ -38,6 +38,7 @@ dependencies and no DOM at import time:
 | --- | --- | --- |
 | springs | `SPRINGS`, `createSpring`, `springStep`, `springFor` | Rune's presets are springs, not durations; the integrator is the same implicit-Euler step, so a surface can match the feel without the crate |
 | tokens | `TOKENS` | the semantic fields `rune-kit`'s `Kit::neutral` carries, as values a DOM/CSS fallback can use |
+| colourways | `COLORWAYS`, `resolveColorway` | three accent channels per capsule, each with its own paper-legible steps, so a surface's identity is a token swap and a light theme cannot inherit a neon it cannot read |
 | overlays | `createFocusStack` | Escape closes the topmost layer that opened last, and focus returns where it came from |
 | motion preference | `resolveMotion` | a reduced-motion surface snaps instead of travelling |
 

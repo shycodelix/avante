@@ -48,6 +48,60 @@ export const TOKENS = Object.freeze({
 });
 
 /**
+ * Colourway capsules.
+ *
+ * A surface's identity is carried by three accent channels rather than one:
+ * `accent[0]` is structural (links, rules, focus, selection, the dominant logo
+ * shape), `accent[1]` the counter-shape and `accent[2]` the third channel of a
+ * tricolour lockup. Each capsule carries its dark-ground steps and the
+ * paper-legible steps a light surface must use instead — a neon that reads at
+ * 13:1 on near black falls under 4.5:1 on paper, so handing a surface one set
+ * and hoping is how a light theme ends up with unreadable accents.
+ *
+ * The Avante Esports site is the reference consumer: `[data-colorway]` on
+ * `<html>` and these same values in `src/lib/colorway.ts` and `globals.css`.
+ * Nothing here reads the DOM, so a server component can import it.
+ */
+export const COLORWAYS = Object.freeze({
+  core: Object.freeze({
+    id: "core",
+    label: "01 // Core Tricolour",
+    accent: Object.freeze(["#ff2e55", "#00f0b5", "#ffb800"]),
+    paper: Object.freeze(["#c01036", "#006a50", "#7a5200"]),
+  }),
+  "volt-cobalt": Object.freeze({
+    id: "volt-cobalt",
+    label: "02 // Two-Tone Volt & Cobalt",
+    accent: Object.freeze(["#ffb800", "#4d8dff", "#ffb800"]),
+    paper: Object.freeze(["#7a5200", "#1f4fd8", "#7a5200"]),
+  }),
+  "sunset-mint": Object.freeze({
+    id: "sunset-mint",
+    label: "03 // Sunset Coral & Mint",
+    accent: Object.freeze(["#ff7a45", "#00f0b5", "#ff7a45"]),
+    paper: Object.freeze(["#9d3b16", "#006a50", "#9d3b16"]),
+  }),
+  "carbon-lime": Object.freeze({
+    id: "carbon-lime",
+    label: "04 // Carbon & Acid Lime",
+    accent: Object.freeze(["#f1ede3", "#c6f24e", "#c6f24e"]),
+    paper: Object.freeze(["#2a2f33", "#4a6b00", "#4a6b00"]),
+  }),
+});
+
+/** The capsule a surface renders when nothing has been chosen. */
+export const DEFAULT_COLORWAY = "core";
+
+/**
+ * Resolve a stored capsule id to its record. An unknown, missing or tampered id
+ * resolves to the default: a surface never renders with tokens that do not
+ * exist, which is how a persisted preference from an older build breaks a page.
+ */
+export function resolveColorway(id) {
+  return COLORWAYS[id] ?? COLORWAYS[DEFAULT_COLORWAY];
+}
+
+/**
  * One implicit-Euler step of a spring, the same integrator Rune uses: stable at
  * a fixed step regardless of how stiff the spring is, where an explicit step
  * explodes as soon as `dt` is a slow frame.

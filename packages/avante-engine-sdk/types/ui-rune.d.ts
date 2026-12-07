@@ -26,6 +26,22 @@ export declare const TOKENS: Readonly<{
   type: Readonly<{ title: number; body: number; caption: number }>;
 }>;
 
+export interface Colorway {
+  readonly id: string;
+  readonly label: string;
+  /** Dark-ground channels: structural, counter-shape, third. */
+  readonly accent: readonly [string, string, string];
+  /** The same three, darkened to clear 4.5:1 on a light surface. */
+  readonly paper: readonly [string, string, string];
+}
+
+export declare const COLORWAYS: Readonly<Record<string, Colorway>>;
+
+export declare const DEFAULT_COLORWAY: "core";
+
+/** Unknown or missing ids resolve to the default capsule. */
+export declare function resolveColorway(id: string | null | undefined): Colorway;
+
 export interface SpringState {
   value: number;
   velocity: number;
