@@ -745,7 +745,11 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   const { instance } = await WebAssembly.instantiate(bytes, {});
   const api = instance.exports;
   api.av_init(11);
-  api.av_spawn_target(0, 1.65, -8, 0.5);
+  // The target sits at the walker's resting eye — its radius above the ground
+  // plane — because a walking body sinks to that height over the walk below,
+  // and a shot from the resting eye must be a clean hit on both sides rather
+  // than a hit that depends on how far gravity has taken the body.
+  api.av_spawn_target(0, 0.35, -8, 0.5);
   api.av_spawn_target(3, 1.4, -10, 0.5);
   api.av_spawn_box(2, 0, -6, 4, 2, -5);
 
@@ -759,7 +763,7 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
 
   const mirror = await barrel.createEngine({ seed: 11, tier: "high" });
   equal(mirror.backend, "js", "the parity engine runs on the mirror in Node");
-  mirror.spawnTarget(0, 1.65, -8, 0.5);
+  mirror.spawnTarget(0, 0.35, -8, 0.5);
   mirror.spawnTarget(3, 1.4, -10, 0.5);
   mirror.spawnBox({ x: 2, y: 0, z: -6 }, { x: 4, y: 2, z: -5 });
 
@@ -774,17 +778,21 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
 
   // Forty flat-ground frames sink a grounded walker from eye height on both
   // sides by the same gravity rule, and the shot is asked from eye height on
-  // both sides: the module's `av_ray` takes an explicit origin, and
-  // `setDriving(false)` restores the mirror's walker to the same 1.65. Without
-  // this the module fired from eye height while the mirror fired from wherever
-  // the walk had sunk to, and the same question got two different answers.
+  // both sides: `setDriving(false)` restores each walker to the same 1.65, and
+  // each side's ray origin is read from its own state rather than hard-coded,
+  // so the two implementations are always asked the same question. Without the
+  // reset the module fired from eye height while the mirror fired from wherever
+  // the walk had sunk to, and the same question got two different answers —
+  // and without keeping the shot at eye height both sides miss, which turns
+  // the hit, headshot and standing checks into zeros compared with zeros.
   api.av_set_driving(0);
   mirror.setDriving(false);
 
-  // Two shots down one line: both sides must fire, hit and headshot the same
-  // way, or the arena would answer differently by backend.
-  api.av_ray(0, 1.65, readModule().pz, 0, 0, -1, 60);
-  api.av_ray(0, 1.65, readModule().pz, 0, 0, -1, 60);
+  // Two shots down one line, each from its own side's resting player: both
+  // sides must fire, hit and headshot the same way, or the arena would answer
+  // differently by backend.
+  api.av_ray(0, readModule().py, readModule().pz, 0, 0, -1, 60);
+  api.av_ray(0, readModule().py, readModule().pz, 0, 0, -1, 60);
   mirror.fire({ x: 0, y: 0, z: -1 }, 60);
   mirror.fire({ x: 0, y: 0, z: -1 }, 60);
   const afterShots = { module: readModule(), mirror: mirror.state() };
