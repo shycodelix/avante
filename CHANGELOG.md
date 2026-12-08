@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- --max-age opts strict mode into cadence enforcement (d62e4ff)
 - pin age in the table and summary (9b020c5)
 - validate the versioned .avante.json input schema (94a5b2a)
 - score a clip against its feed's cut cadence (a4f5d56)
@@ -86,6 +87,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (12f5751)
 - rebuild the avante engine (add9143)
 - rebuild the avante engine (ee1aa38)
 - rebuild the avante engine (0b06410)
@@ -235,4 +237,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 242 commits scanned -->
+<!-- 244 commits scanned -->
