@@ -37,3 +37,90 @@ export declare function sweepRay(
   ray: { origin: Vec3; dir: Vec3; max?: number },
   box: Box,
 ): number | null;
+
+export interface LookSensitivityPreset {
+  readonly game: string;
+  readonly sensitivity: number;
+  readonly dpi: number;
+  /** Present when the game's slider is not a cm/360 dial (PUBG). */
+  readonly scale?: string;
+}
+
+export declare const LOOK_SENSITIVITY: Readonly<Record<string, LookSensitivityPreset>>;
+
+/** The fixed tick the room's props are integrated at (120 Hz). */
+export declare const ROOM_STEP: number;
+
+export interface RoomMount {
+  to?: { x?: number; y?: number; z?: number };
+  /** Spring constant toward the rest pose, in N/m per kg. */
+  stiffness?: number;
+  /** Velocity damping toward the rest pose. */
+  damping?: number;
+}
+
+export interface RoomProp {
+  id?: string;
+  x?: number;
+  y?: number;
+  z?: number;
+  vx?: number;
+  vy?: number;
+  vz?: number;
+  angle?: number;
+  spin?: number;
+  /** Collision radius in metres; the floor rest height is `floor + radius`. */
+  radius?: number;
+  /** Kilograms. */
+  mass?: number;
+  /** 0..1 bounce. */
+  restitution?: number;
+  mount?: RoomMount;
+}
+
+export interface RoomBody {
+  readonly id: string;
+  pos: { x: number; y: number; z: number };
+  vel: { x: number; y: number; z: number };
+  angle: number;
+  spin: number;
+  readonly radius: number;
+  readonly mass: number;
+  readonly asleep: boolean;
+}
+
+export interface RoomPose {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly angle: number;
+  readonly asleep: boolean;
+}
+
+export interface RoomPhysics {
+  readonly bodies: RoomBody[];
+  /** Advance by `dt` seconds of real time; returns the pending alpha (0..1). */
+  step(dt: number): number;
+  /** Interpolated poses for the current frame. */
+  snapshot(alpha?: number): RoomPose[];
+  /** Apply an impulse (N·s) at an optional offset; wakes the body. */
+  impulse(
+    id: string,
+    vector: { x: number; y: number; z: number },
+    offset?: { x: number; y: number; z: number } | null,
+  ): boolean;
+  stats(): { bodies: number; awake: number; steps: number };
+  reset(): void;
+}
+
+export declare function createRoomPhysics(options?: {
+  gravity?: number;
+  floor?: number;
+  bounds?: { minX?: number; maxX?: number; minZ?: number; maxZ?: number };
+  linearDamping?: number;
+  angularDamping?: number;
+  /** Seconds a body must be still before it is frozen. */
+  sleepAfter?: number;
+  props?: RoomProp[];
+}): RoomPhysics;
