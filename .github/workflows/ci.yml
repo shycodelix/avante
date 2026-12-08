@@ -72,6 +72,13 @@ jobs:
         # can be slow for longer than a row's whole measurement.
         working-directory: crates/avante-engine
         run: cargo bench --locked --bench queries -- --check benches/queries.baseline.tsv
+      - name: Benchmark media scoring
+        # The same gate as the query table, on the shape a scan actually ranks:
+        # ten thousand words, three hundred speech spans, two thousand windows.
+        # The harness's calibration row scales these numbers to this runner, so
+        # the committed baseline stays a gate rather than a recording of one VM.
+        working-directory: crates/avante-engine
+        run: cargo bench --locked --bench media -- --check benches/media.baseline.tsv
 
   shallow:
     # Every consumer clones this repository with `fetch-depth: 1`, so the suite

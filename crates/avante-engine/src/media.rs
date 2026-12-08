@@ -633,4 +633,113 @@ mod tests {
         let exact = crop_rect((1920.0, 1080.0), aspect_ratio("16:9"), (0.5, 0.5));
         assert_eq!((exact.x, exact.y, exact.width, exact.height), (0.0, 0.0, 1920.0, 1080.0));
     }
+
+    /// The one fixture both implementations answer: the SDK's
+    /// `scripts/test-media-golden.mjs` reads this same file, so a term, a reason
+    /// or a rounding rule that moves on one side fails a build on the other.
+    const GOLDEN: &str = include_str!("../tests/fixtures/media-golden.json");
+
+    fn number(value: &serde_json::Value) -> f64 {
+        value.as_f64().unwrap_or_else(|| panic!("{value} is not a number"))
+    }
+
+    fn strings(value: &serde_json::Value) -> Vec<String> {
+        value
+            .as_array()
+            .unwrap_or_else(|| panic!("{value} is not a list"))
+            .iter()
+            .map(|item| item.as_str().expect("a list item is a string").to_string())
+            .collect()
+    }
+
+    #[test]
+    fn the_shared_golden_fixture_answers_the_same_numbers() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(GOLDEN).expect("tests/fixtures/media-golden.json is valid JSON");
+        let window = &fixture["window"];
+        let expected = &fixture["expected"];
+
+        let words: Vec<Word<'_>> = window["words"]
+            .as_array()
+            .expect("words is a list")
+            .iter()
+            .map(|word| {
+                Word::new(
+                    word["text"].as_str().expect("a word has text"),
+                    number(&word["start"]),
+                    number(&word["end"]),
+                )
+            })
+            .collect();
+        let speech: Vec<(f64, f64)> = window["speech"]
+            .as_array()
+            .expect("speech is a list")
+            .iter()
+            .map(|span| (number(&span["start"]), number(&span["end"])))
+            .collect();
+        let keywords: Vec<&str> = window["nicheKeywords"]
+            .as_array()
+            .expect("nicheKeywords is a list")
+            .iter()
+            .map(|keyword| keyword.as_str().expect("a keyword is a string"))
+            .collect();
+
+        let score = score_window(
+            Window::new(number(&window["start"]), number(&window["end"]))
+                .words(&words)
+                .speech(&speech)
+                .niche_keywords(&keywords)
+                .peak_db(number(&window["peakDb"]) as f32),
+        );
+
+        assert_eq!(score.total, number(&expected["total"]) as f32);
+        assert_eq!(score.hook, number(&expected["hook"]) as u8);
+        assert_eq!(score.pacing, number(&expected["pacing"]) as u8);
+        assert_eq!(score.retention, number(&expected["retention"]) as u8);
+        assert_eq!(score.clarity, None, "the fixture words carry no confidence");
+        assert_eq!(score.reasons, strings(&expected["reasons"]));
+        assert_eq!(score.hook_line, expected["hookLine"].as_str().expect("a hook line"));
+
+        let named = |signal: Signal| match signal {
+            Signal::Hook => "hook",
+            Signal::Pacing => "pacing",
+            Signal::Retention => "retention",
+        };
+        let actual: Vec<(&str, &str, f32)> = score
+            .terms
+            .iter()
+            .map(|term| (term.id, named(term.signal), term.delta))
+            .collect();
+        let expected_terms: Vec<(&str, &str, f32)> = expected["terms"]
+            .as_array()
+            .expect("terms is a list")
+            .iter()
+            .map(|term| {
+                (
+                    term["id"].as_str().expect("a term has an id"),
+                    term["signal"].as_str().expect("a term has a signal"),
+                    number(&term["delta"]) as f32,
+                )
+            })
+            .collect();
+        assert_eq!(actual, expected_terms, "the terms, in order, are the fixture's");
+
+        let captions = caption_lines(&words, CAPTION_DEFAULTS.0, CAPTION_DEFAULTS.1, CAPTION_DEFAULTS.2);
+        let wanted = expected["captions"].as_array().expect("captions is a list");
+        assert_eq!(captions.len(), wanted.len());
+        for (line, want) in captions.iter().zip(wanted) {
+            assert_eq!(line.start, number(&want["start"]));
+            assert_eq!(line.end, number(&want["end"]));
+            assert_eq!(line.text, want["text"].as_str().expect("a caption has text"));
+            assert_eq!(line.words, strings(&want["words"]));
+        }
+
+        let rect = crop_rect((3840.0, 2160.0), aspect_ratio("9:16"), (0.5, 0.5));
+        let want = &expected["crop"][0];
+        assert_eq!(
+            (rect.x, rect.y, rect.width, rect.height),
+            (number(&want["x"]), number(&want["y"]), number(&want["width"]), number(&want["height"])),
+            "a 9:16 crop of a 16:9 source keeps its full height"
+        );
+    }
 }

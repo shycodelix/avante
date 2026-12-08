@@ -33,6 +33,7 @@ To repeat the collision/raycast scaling measurements locally, run:
 
 ```sh
 cargo bench --locked -p avante-engine --bench queries
+cargo bench --locked -p avante-engine --bench media
 ```
 
 The benchmark reports query time at 16, 128, 1,024, 4,096 and 10,000
@@ -126,6 +127,15 @@ result, because a host shared with another build can be slow for longer than a
 row's whole measurement while a real regression reproduces on every pass. CI runs
 that check on every push, so the committed numbers are the gate rather than a
 paragraph.
+
+The media half has its own table, `--bench media`: one ten-thousand-word
+transcript, three hundred speech spans and two thousand candidate windows — a
+twenty-minute recording ranked in one pass. It shares the harness in
+`benches/support/` (the calibration row, the best-of-five timing, the retry), so
+`benches/media.baseline.tsv` is checked in CI exactly like the query table. The
+committed run: 13.5 ms to score 2 000 windows against the whole transcript,
+0.7 ms to group ten thousand words into caption lines, and 9 ns for a 4K 9:16
+crop rect.
 
 The raw module is the JavaScript runtime's fallback; the bindings module and
 generated glue provide the typed `Avante` class. Keep the SDK's `STATE` layout and

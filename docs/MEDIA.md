@@ -105,6 +105,18 @@ a 4K clip exports 4K pixels and a phone recording is never stretched to fill a
 | `split-facecam` | split | gameplay band above a facecam band, both cropped |
 | `blurred-backdrop` | fit | the whole frame, letterboxed on a blur |
 
+## One fixture, two languages
+
+`crates/avante-engine/tests/fixtures/media-golden.json` holds one window and every
+number both implementations must answer for it: the total, the three display
+sub-scores, the terms in order, the reasons, the hook line, one caption line and
+one crop rect. `crates/avante-engine/src/media.rs` reads it through `serde_json`
+(a dev-dependency, so the built artifacts stay dependency-free) and
+`scripts/test-media-golden.mjs` reads the same file in Node.
+
+That is what stops the two ports from drifting: changing a term, a reason string
+or a rounding rule on either side moves a number the other side has recorded.
+
 ## Off the main thread
 
 `mapPool` bounds the export queue: `mapPool(clips, 3, render)` runs three at a

@@ -24,6 +24,17 @@ bindings = ["dep:wasm-bindgen"]
 [dependencies]
 wasm-bindgen = { version = "0.2.130", optional = true }
 
+# Tests only: the media fixture is shared with the SDK's own golden test, and a
+# single JSON file is the only way the two ports can assert the same numbers
+# instead of each pinning a copy of them. The built artifacts stay dependency-
+# free, because a dev-dependency never reaches `cargo build`.
+[dev-dependencies]
+serde_json = "1"
+
 [[bench]]
 name = "queries"
+harness = false
+
+[[bench]]
+name = "media"
 harness = false
