@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- one shared scan, SRT output and a Worker namespace (a4c85f0)
 - score a clip window in Rust, matching the SDK term for term (10fa564)
 - clip scoring, captions and framing for both surfaces (09aebc1)
 - a fixed-step room simulation for props (7c9d7f8)
@@ -77,6 +78,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- restamp the manifest after the docs and types landed (d055848)
+- rebuild the avante engine (a6c585f)
 - restamp the manifest after the rebase and rebuild (a19fb01)
 - rebuild the avante engine (222a27b)
 - restamp the manifest after the rebase (fe58c77)
@@ -165,6 +168,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- import the batch, SRT and namespace helpers the suite uses (a0b8714)
 - name the failing tests at the end of the run (daf1d0a)
 - ask the mirror the same shot from the same eye height (0aecac0)
 - hold the mirror to the module, one world, one script (0aed839)
@@ -196,4 +200,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 198 commits scanned -->
+<!-- 202 commits scanned -->
