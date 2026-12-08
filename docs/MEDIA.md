@@ -8,6 +8,27 @@ The clip pipeline is one table, implemented three times, pinned once.
 | Rust, clipfarm | `crates/clipfarm-core/src/analyze.rs` | the original scorer the table came from |
 | TypeScript | `packages/avante-engine-sdk/src/media-compute.js` | the same table for a tab, a Worker or a Tauri webview |
 
+## The table
+
+| Term | Signal | Points | When |
+| --- | --- | --- | --- |
+| `platform-length` | retention | +9 | window is 18–52 s |
+| `dense-speech` | pacing | +8 | ≥72 % of the window is speech |
+| `loose-speech` | pacing | −6 | <40 % of the window is speech |
+| `high-energy` | pacing | +5 | peak loudness above −24 dBFS |
+| `opens-with-question` | hook | +6 | a `?` in the first 8 s |
+| `niche-keywords` | hook | +3 each (max 3) | niche words spoken |
+| `reaction` | hook | +5 | `haha`/`laugh`/`applause`/`crowd` |
+| `strong-opening` | hook | +4 | opens with `never`/`nobody`/`the truth`/`how`/`why`/`actually` |
+| `built-cuts` | pacing | +5 | both edges within 0.24 s of a cut point |
+| `profile-cadence` | pacing | +4 | window ≤ 1.25 × the profile's `cut_every` |
+| `speech-pace` | pacing | +5 | 2.2–5.2 words per second |
+| `over-ceiling` | retention | −8 | longer than the profile's ceiling |
+
+Base **28**, total clamped to 0–100. This table is the source of truth: the SDK
+README repeats it for readers who never open this file, and all three
+implementations test the same golden vector below.
+
 ## Why three
 
 The scorer started in clipfarm, because that is where the product is. A window
