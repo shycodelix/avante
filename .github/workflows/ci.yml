@@ -80,6 +80,25 @@ jobs:
         working-directory: crates/avante-engine
         run: cargo bench --locked --bench media -- --check benches/media.baseline.tsv
 
+  windows:
+    # Everything above runs on one Linux runner, so a break that only exists on
+    # Windows — a separator, a case-sensitive path, a byte-order assumption, a
+    # `u64` that is `usize` elsewhere — reaches master with every check green.
+    # Clippy is denied warnings here across every target, benches included,
+    # because the benches are code the release path runs; the tests are the same
+    # workspace suite, so a row that passes here and fails there names its own
+    # platform.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Deny Clippy warnings on every target
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Test the workspace natively
+        run: cargo test --workspace --locked
+
   shallow:
     # Every consumer clones this repository with `fetch-depth: 1`, so the suite
     # has to pass in a checkout that holds one commit: the cases that need
