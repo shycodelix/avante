@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- clip scoring, captions and framing for both surfaces (09aebc1)
 - a fixed-step room simulation for props (7c9d7f8)
 - colourway capsules with paper-legible steps (37981bd)
 - answer whether all three consumers share the engine (a52d483)
@@ -75,6 +76,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- restamp the manifest after the rebase (fe58c77)
+- rebuild the avante engine (123f997)
 - restamp the manifest after the rebase (d8138c9)
 - rebuild the avante engine (cde8ec2)
 - rebuild the avante engine (789d96a)
@@ -190,4 +193,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 192 commits scanned -->
+<!-- 195 commits scanned -->
