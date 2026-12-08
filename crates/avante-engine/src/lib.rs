@@ -10,6 +10,7 @@ pub mod ecs;
 pub mod media;
 pub mod physics;
 pub mod procgen;
+pub mod scene;
 pub mod vehicle;
 
 #[cfg(target_arch = "wasm32")]
@@ -28,6 +29,10 @@ pub use media::{
     CropRect, Signal, Term, Window, WindowScore, Word, CAPTION_DEFAULTS, CLIP_SCORE_BASE,
 };
 pub use physics::{ray_aabb, ray_sphere, step_body, Aabb, Ray, Sphere};
+pub use scene::{
+    SceneBox, SceneDocument, SceneError, SceneTarget, MAX_BOXES, MAX_FIXED_STEP, MAX_SCENE_BYTES,
+    MAX_TARGETS, SCENE_COORD_LIMIT, SCENE_FORMAT, SCENE_RADIUS_LIMIT, SCENE_VERSION,
+};
 pub use procgen::{
     biome_at, biome_index, hash2, height_cm, index_props, landmarks, mix32, nearest_prop,
     plan_into, prop_aabb, scatter, sector_plan, Landmark, Prop, SectorHeader, SectorPlan,

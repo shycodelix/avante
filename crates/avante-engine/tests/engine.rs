@@ -1,5 +1,6 @@
 use avante_engine::{
-    ray_aabb, ray_sphere, Aabb, Allocator, Grid, Input, Ray, Sphere, Vehicle, World,
+    ray_aabb, ray_sphere, Aabb, Allocator, Grid, Input, Ray, SceneDocument, SceneError, Sphere,
+    Vehicle, World, MAX_SCENE_BYTES, MAX_TARGETS,
 };
 
 fn ray(origin: [f32; 3], dir: [f32; 3], max: f32) -> Ray {
@@ -658,4 +659,146 @@ fn the_car_backs_out_of_a_corner() {
     assert!(world.to_json().contains("\"reverse\":true"), "and the cartridge says the same");
     // Heading zero points down -z, so reversing travels up +z.
     assert!(world.player[2] > 0.5, "the body backed away: {}", world.player[2]);
+}
+
+/* ---------- the `.avante.json` input schema ---------- */
+
+/// A minimal valid input document. Every refusal test below is this string with
+/// one thing changed, so a failure names the change rather than a missing field.
+const SCENE: &str = r#"{
+  "format": "avante.scene",
+  "version": 1,
+  "fixed": 0.008,
+  "player": [0.0, 0.35, 0.0],
+  "driving": false,
+  "targets": [{"p": [1.0, 1.2, -4.0], "r": 0.4}],
+  "boxes": [{"min": [-2.0, 0.0, -9.0], "max": [2.0, 3.0, -8.0]}]
+}"#;
+
+#[test]
+fn a_scene_document_describes_the_world_it_builds() {
+    let scene = SceneDocument::parse(SCENE).expect("the fixture is a valid v1 scene");
+    assert!((scene.fixed - 0.008).abs() < 1e-6, "the step survives the document");
+    assert_eq!(scene.player, [0.0, 0.35, 0.0]);
+    assert!(!scene.driving);
+    assert_eq!(scene.targets.len(), 1);
+    assert_eq!(scene.boxes.len(), 1);
+
+    // The schema is an input, not a second serializer: the same values spelled
+    // in Rust and spelled in JSON have to produce the same cartridge, because
+    // the cartridge is read by a studio and the document by a loader.
+    let mut loaded = World::new(3);
+    loaded.fixed = scene.fixed;
+    loaded.player = scene.player;
+    loaded.driving = scene.driving;
+    for target in &scene.targets {
+        loaded.spawn_target(target.x, target.y, target.z, target.r);
+    }
+    for body in &scene.boxes {
+        loaded.spawn_box(body.min, body.max);
+    }
+
+    let mut by_hand = World::new(3);
+    by_hand.fixed = scene.fixed;
+    by_hand.player = scene.player;
+    by_hand.driving = scene.driving;
+    by_hand.spawn_target(1.0, 1.2, -4.0, 0.4);
+    by_hand.spawn_box([-2.0, 0.0, -9.0], [2.0, 3.0, -8.0]);
+
+    assert_eq!(
+        loaded.to_json(),
+        by_hand.to_json(),
+        "a document and the same scene written by hand must agree"
+    );
+}
+
+#[test]
+fn a_cartridge_is_not_an_input_document() {
+    // The two formats share a repository and a vocabulary, which is exactly why
+    // loading a state dump as a scene has to fail loudly instead of producing a
+    // world that happens to have the right shape.
+    let mut world = World::new(3);
+    world.spawn_target(1.0, 1.2, -4.0, 0.4);
+    match SceneDocument::parse(&world.to_json()) {
+        Err(SceneError::Malformed(reason)) => {
+            assert!(reason.contains("avante.cartridge"), "the refusal names the format it got: {reason}");
+        }
+        other => panic!("a cartridge was accepted as a scene: {other:?}"),
+    }
+}
+
+#[test]
+fn a_malformed_scene_is_refused() {
+    let cartridge = World::new(1).to_json();
+    let cases: Vec<(String, &str)> = vec![
+        ("not json".into(), "the bytes are not JSON"),
+        ("{}".into(), "an empty object has no format"),
+        (SCENE.replace("\"avante.scene\"", "\"avante.cartridge\""), "the wrong format tag"),
+        (SCENE.replace("\"version\": 1", "\"version\": \"1\""), "a version that is a string"),
+        (SCENE.replace("\"fixed\": 0.008", "\"fixed\": 0"), "a zero step"),
+        (SCENE.replace("\"fixed\": 0.008", "\"fixed\": 0.5"), "a step past the accumulator's clamp"),
+        (SCENE.replace("\"player\": [0.0, 0.35, 0.0]", "\"player\": [0.0, 0.35]"), "a two-coordinate player"),
+        (SCENE.replace("\"driving\": false", "\"driving\": 0"), "a driving flag that is not a boolean"),
+        (SCENE.replace("\"r\": 0.4}", "}"), "a target with no radius"),
+        (SCENE.replace("\"r\": 0.4", "\"r\": -0.4"), "a negative radius"),
+        (SCENE.replace("\"min\": [-2.0, 0.0, -9.0]", "\"min\": [3.0, 0.0, -9.0]"), "an inverted box"),
+        (SCENE.replace("\"boxes\"", "\"boxs\""), "a misspelt field"),
+        (SCENE.replace("\"r\": 0.4", "\"r\": 0.4, \"alive\": true"), "a field the schema does not have"),
+        (cartridge, "a cartridge"),
+    ];
+    for (text, why) in cases {
+        match SceneDocument::parse(&text) {
+            Err(SceneError::Malformed(_)) => {}
+            other => panic!("{why} was accepted: {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn a_scene_from_another_schema_version_names_that_version() {
+    for version in [0u32, 2, 7] {
+        let text = SCENE.replace("\"version\": 1", &format!("\"version\": {version}"));
+        match SceneDocument::parse(&text) {
+            Err(SceneError::UnsupportedVersion(found)) => {
+                assert_eq!(found, version, "the refusal reports the version it was handed");
+            }
+            other => panic!("schema version {version} was accepted: {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn an_oversized_scene_is_refused_before_it_is_read() {
+    // The byte budget is checked before parsing, so a document that is only
+    // whitespace is refused just as firmly as one full of shapes.
+    let padding = " ".repeat(MAX_SCENE_BYTES + 1);
+    match SceneDocument::parse(&padding) {
+        Err(SceneError::TooLarge { what, .. }) => assert_eq!(what, "bytes"),
+        other => panic!("a document over the byte budget was accepted: {other:?}"),
+    }
+
+    // The count budget has to fire on its own too: this document is inside the
+    // byte budget and still declares one target more than the schema allows.
+    let mut targets = String::new();
+    for index in 0..=MAX_TARGETS {
+        if index > 0 {
+            targets.push(',');
+        }
+        targets.push_str("{\"p\":[0,0,0],\"r\":1}");
+    }
+    let text = format!(
+        "{{\"format\":\"avante.scene\",\"version\":1,\"fixed\":0.008,\"player\":[0,0,0],\
+         \"driving\":false,\"targets\":[{targets}],\"boxes\":[]}}"
+    );
+    assert!(
+        text.len() <= MAX_SCENE_BYTES,
+        "the count limit must be what refuses this, not the byte cap ({} bytes)",
+        text.len()
+    );
+    match SceneDocument::parse(&text) {
+        Err(SceneError::TooLarge { what, limit }) => {
+            assert_eq!((what, limit), ("targets", MAX_TARGETS));
+        }
+        other => panic!("a document over the target budget was accepted: {other:?}"),
+    }
 }

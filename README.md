@@ -380,6 +380,39 @@ sector reaches; `--json` and `--csv` give the same numbers to a chart or a diff.
 hand, and `npm run sync:check` fails when the committed manifest no longer
 describes the tree — an SDK-only change cannot pass as "nothing to do".
 
+## The `.avante.json` input schema
+
+Two documents point in opposite directions. `World::to_json` writes a
+**cartridge** (`format: "avante.cartridge"`, version 1): state a studio reads
+back. `SceneDocument::parse` reads an **input scene** (`format: "avante.scene"`,
+version 1): the step, the player and the shapes a host loads before a world has
+run. They are validated separately on purpose, so a state dump can never be
+loaded as a scene definition — a cartridge handed to the parser is refused with
+the format it actually carries.
+
+```json
+{
+  "format": "avante.scene",
+  "version": 1,
+  "fixed": 0.008333,
+  "player": [0.0, 1.65, 0.0],
+  "driving": false,
+  "targets": [{ "p": [1.0, 1.2, -4.0], "r": 0.4 }],
+  "boxes": [{ "min": [-2.0, 0.0, -9.0], "max": [2.0, 3.0, -8.0] }]
+}
+```
+
+Every field is required and an unknown field is refused, so a misspelt key is an
+error rather than a scene that quietly loses its walls. `fixed` is above 0 and at
+most 0.1 s (the accumulator's clamp); `player`, `p`, `min` and `max` are three
+finite coordinates within 100 km of the origin; a radius is above 0 and at most
+1000 m; a box's `min` is at or below its `max` on every axis. A document is at
+most 256 KiB and may declare at most 4096 targets and 4096 boxes — the byte
+budget is checked before the document is parsed, and both counts before the
+shapes are read. A document that names any other `version` is refused with the
+version it asked for (`SceneError::UnsupportedVersion`) instead of being guessed
+at. The reader is dependency-free because it ships inside the raw WASM module.
+
 ## Releasing to the consumers
 
 `avante.manifest.json` is the version lock: engine and SDK versions, the upstream
