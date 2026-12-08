@@ -54,8 +54,10 @@ own pace band and from its built cuts, and why a window scored without a profile
 `clipContext` is the window-independent half of a scan: the transcript in time
 order, a lowercased copy for keyword probes, and the speech spans for density.
 Building it once turns 2,000 candidate windows from 2,000 transcript sweeps into
-2,000 binary searches, which is what keeps a 20-minute scan inside a frame
-budget instead of inside a spinner.
+two binary searches and one span walk each. Measured on a 10,000-word transcript
+with 300 speech spans, 2,000 windows take 47 ms through the sweep and 29 ms
+through a shared context on this machine — a real saving, not an order of
+magnitude, and the test only asserts the ceiling.
 
 ## Frames
 

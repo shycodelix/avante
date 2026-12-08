@@ -388,8 +388,9 @@ test("a 10k-word transcript scores 2,000 windows well inside a frame budget", ()
   for (const window of windows) scoreWindow({ ...window, context });
   const shared = performance.now() - started;
 
-  // The budget is deliberately loose for CI machines; the per-window sweep is
-  // several seconds over the same input, which is the regression this guards.
+  // The budget is deliberately loose for CI machines, and it is a ceiling, not
+  // a speed claim: the shared scan is the path that must not fall back to a
+  // per-window transcript sweep.
   assert.ok(shared < 500, `shared-context scan took ${shared.toFixed(1)} ms`);
 });
 
