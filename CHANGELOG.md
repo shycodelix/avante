@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- snap clip edges to real cut points instead of guessing pace (dbff304)
 - one shared scan, SRT output and a Worker namespace (a4c85f0)
 - score a clip window in Rust, matching the SDK term for term (10fa564)
 - clip scoring, captions and framing for both surfaces (09aebc1)
@@ -78,6 +79,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (78bac5c)
 - restamp the manifest after the docs and types landed (d055848)
 - rebuild the avante engine (a6c585f)
 - restamp the manifest after the rebase and rebuild (a19fb01)
@@ -200,4 +202,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 202 commits scanned -->
+<!-- 204 commits scanned -->
