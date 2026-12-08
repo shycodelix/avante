@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- validate the versioned .avante.json input schema (94a5b2a)
 - score a clip against its feed's cut cadence (a4f5d56)
 - snap clip edges to real cut points instead of guessing pace (dbff304)
 - one shared scan, SRT output and a Worker namespace (a4c85f0)
@@ -83,6 +84,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (03dee8a)
 - rebuild the avante engine (1bf0863)
 - rebuild the avante engine (8c9a374)
 - rebuild the avante engine (c11c71c)
@@ -224,4 +226,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 228 commits scanned -->
+<!-- 230 commits scanned -->
