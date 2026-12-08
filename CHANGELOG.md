@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- score a clip window in Rust, matching the SDK term for term (10fa564)
 - clip scoring, captions and framing for both surfaces (09aebc1)
 - a fixed-step room simulation for props (7c9d7f8)
 - colourway capsules with paper-legible steps (37981bd)
@@ -76,6 +77,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- restamp the manifest after the rebase and rebuild (a19fb01)
+- rebuild the avante engine (222a27b)
 - restamp the manifest after the rebase (fe58c77)
 - rebuild the avante engine (123f997)
 - restamp the manifest after the rebase (d8138c9)
@@ -193,4 +196,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 195 commits scanned -->
+<!-- 198 commits scanned -->
