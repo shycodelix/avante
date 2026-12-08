@@ -93,3 +93,338 @@ export function toTransferable(samples) {
 export function fromTransferable(buffer) {
   return buffer instanceof Float32Array ? buffer : new Float32Array(buffer);
 }
+
+/* ---------------------------------------------------------------------------
+   Clip scoring, captions and framing.
+
+   `scoreWindow` is a faithful port of clipfarm's `clipfarm_core::analyze::score_window`
+   (crates/clipfarm-core/src/analyze.rs): the same base score, the same additive
+   terms in the same order, the same reasons and the same hook line, so a clip
+   ranked in the desktop app and one ranked in a tab agree to the number. What it
+   adds is an *attribution* — every term is tagged with the signal it belongs to
+   (hook, pacing, retention) so a surface can show a breakdown instead of one
+   opaque number, and `clarity` is reported from the transcript's own word
+   confidences rather than invented as a scoring term.
+   --------------------------------------------------------------------------- */
+
+/** The score a window starts from before any of its signals are read. */
+export const CLIP_SCORE_BASE = 28;
+
+/** Where a window's points came from, for a breakdown panel. */
+export const CLIP_SIGNALS = Object.freeze(["hook", "pacing", "clarity", "retention"]);
+
+/** Sum of each signal's possible points; used to scale the 0–100 display only. */
+const SIGNAL_SPAN = Object.freeze({ hook: 24, pacing: 18, retention: 17 });
+
+const REACTION_MARKERS = ["haha", "laugh", "applause", "crowd"];
+const STRONG_OPENERS = ["never", "nobody", "the truth", "how ", "why ", "actually"];
+const FILLERS = new Set(["um", "uh", "erm", "uhh", "umm", "hmm", "mm", "er"]);
+
+function clamp(value, low, high) {
+  return value < low ? low : value > high ? high : value;
+}
+
+/** The words spoken inside [start, end), in transcript order. */
+function wordsBetween(words, start, end) {
+  return words.filter((word) => word.end > start && word.start < end);
+}
+
+function textBetween(words, start, end) {
+  return wordsBetween(words, start, end)
+    .map((word) => word.text)
+    .join(" ");
+}
+
+/** Seconds of speech inside the window, from VAD or transcript segment bounds. */
+function speechOverlap(speech, start, end) {
+  let total = 0;
+  for (const segment of speech) {
+    total += Math.max(0, Math.min(segment.end, end) - Math.max(segment.start, start));
+  }
+  return total;
+}
+
+/**
+ * Score one candidate window and say where the points went.
+ *
+ * `total` is the number clipfarm's Rust scorer returns for the same inputs.
+ * `hook`/`pacing`/`retention` are that window's points for each signal, spread
+ * onto 0–100 for display (50 is "no terms fired"); `clarity` is the mean word
+ * confidence when the transcript carries one, otherwise `null` — it is a
+ * measurement, never a score, so it does not move `total`.
+ */
+export function scoreWindow(options = {}) {
+  const {
+    start = 0,
+    end = 0,
+    words = [],
+    speech = [],
+    nicheKeywords = [],
+    nicheLabel = "clip",
+    peakDb = -60,
+    maxSeconds = 60,
+  } = options;
+
+  const duration = Math.max(end - start, 0.1);
+  const density = clamp(speechOverlap(speech, start, end) / duration, 0, 1);
+  const windowWords = wordsBetween(words, start, end);
+  const text = windowWords.map((word) => word.text).join(" ").toLowerCase();
+  const opening = textBetween(windowWords, start, start + 8);
+  const openingLower = opening.toLowerCase();
+  const pace = windowWords.length / duration;
+
+  const terms = [];
+  const reasons = [];
+  const add = (id, signal, delta, reason) => {
+    terms.push({ id, signal, delta });
+    // The Rust scorer only records a reason for the terms a person can act on,
+    // so the silent terms stay silent here too and the two reasons match.
+    if (reason) reasons.push(reason);
+  };
+
+  if (duration >= 18 && duration <= 52) add("platform-length", "retention", 9, "platform-length");
+
+  if (density >= 0.72) add("dense-speech", "pacing", 8, "almost no dead air");
+  else if (density < 0.4) add("loose-speech", "pacing", -6, "loose pacing");
+
+  if (peakDb > -24) add("high-energy", "pacing", 5, "high energy");
+  if (openingLower.includes("?")) add("opens-with-question", "hook", 6, "opens with a question");
+
+  const keywordHits = nicheKeywords.filter((keyword) => text.includes(String(keyword).toLowerCase())).length;
+  if (keywordHits > 0) {
+    add("niche-keywords", "hook", Math.min(keywordHits, 3) * 3, `${keywordHits} niche hook words`);
+  }
+
+  if (REACTION_MARKERS.some((marker) => text.includes(marker))) {
+    add("reaction", "hook", 5, "reaction in the clip");
+  }
+  if (STRONG_OPENERS.some((opener) => openingLower.startsWith(opener))) {
+    add("strong-opening", "hook", 4, "strong opening line");
+  }
+  if (pace >= 2.2 && pace <= 5.2) add("speech-pace", "pacing", 5, null);
+  if (duration > maxSeconds) add("over-ceiling", "retention", -8, null);
+
+  const total = clamp(
+    terms.reduce((sum, term) => sum + term.delta, CLIP_SCORE_BASE),
+    0,
+    100,
+  );
+  const pointsFor = (signal) => terms.reduce((sum, term) => (term.signal === signal ? sum + term.delta : sum), 0);
+  const display = (signal) => Math.round(clamp(50 + (50 * pointsFor(signal)) / SIGNAL_SPAN[signal], 0, 100));
+
+  // Clarity: only the transcripts that kept a confidence per word can answer;
+  // guessing it from punctuation would be a different claim than the one the
+  // number makes.
+  const confident = windowWords.filter((word) => typeof word.probability === "number" && word.probability > 0);
+  const clarity = confident.length
+    ? Math.round((confident.reduce((sum, word) => sum + word.probability, 0) / confident.length) * 100)
+    : null;
+
+  return {
+    start,
+    end,
+    duration,
+    density,
+    pace,
+    total,
+    hook: display("hook"),
+    pacing: display("pacing"),
+    clarity,
+    retention: display("retention"),
+    terms,
+    reasons: reasons.length ? reasons : ["solid, unremarkable pacing"],
+    hookLine: hookLine(opening, nicheLabel, start),
+  };
+}
+
+/**
+ * The line a creator reads first: the opening words, cut at a word boundary,
+ * with a trailing ellipsis when the sentence had not finished. Same rule as
+ * Rust's `hook`, including its fallback phrasing for a silent window.
+ */
+export function hookLine(opening, nicheLabel = "clip", start = 0) {
+  const trimmed = String(opening ?? "").trim();
+  if (!trimmed) {
+    const minutes = Math.floor(start / 60);
+    const seconds = Math.floor(start % 60);
+    const stamp = minutes > 0 ? `${minutes}m ${String(seconds).padStart(2, "0")}s` : `${seconds}s`;
+    return `the ${String(nicheLabel).toLowerCase()} moment at ${stamp}`;
+  }
+  let line = trimmed.split(/\s+/).slice(0, 11).join(" ");
+  line = line.replace(/[,;:]+$/, "");
+  if (!/[.!?]$/.test(line)) line += "…";
+  return line;
+}
+
+/** Defaults clipfarm uses when it rebuilds captions after an edit. */
+export const CAPTION_DEFAULTS = Object.freeze({ maxChars: 42, maxSeconds: 3.6, maxGap: 0.5 });
+
+/**
+ * Group word timestamps into caption lines, exactly as
+ * `clipfarm_core::captions::build_captions` does: break on the character budget,
+ * on a pause longer than `maxGap`, on a line older than `maxSeconds`, and always
+ * after sentence punctuation.
+ */
+export function captionLines(words, options = {}) {
+  const { maxChars, maxSeconds, maxGap } = { ...CAPTION_DEFAULTS, ...options };
+  const lines = [];
+  let current = [];
+  let charCount = 0;
+
+  const flush = () => {
+    if (current.length === 0) return;
+    const start = current[0].start;
+    const end = current[current.length - 1].end;
+    lines.push({
+      start,
+      end,
+      text: current.map((word) => word.text).join(" ").replace(/ {2}/g, " "),
+      words: current.map((word) => word.text),
+    });
+    current = [];
+  };
+
+  for (const word of words) {
+    const cleaned = String(word.text ?? "").trim();
+    if (!cleaned) continue;
+    const extra = cleaned.length + (current.length ? 1 : 0);
+    const tooLong = charCount + extra > maxChars;
+    const last = current[current.length - 1];
+    const tooSlow = last ? word.start - last.end > maxGap : false;
+    const first = current[0];
+    const tooTall = first ? word.end - first.start > maxSeconds : false;
+    if (current.length > 0 && (tooLong || tooSlow || tooTall)) {
+      flush();
+      charCount = 0;
+    }
+    charCount += cleaned.length + (current.length ? 1 : 0);
+    current.push({ text: cleaned, start: word.start, end: word.end });
+    if (/[.!?]$/.test(cleaned)) {
+      flush();
+      charCount = 0;
+    }
+  }
+  flush();
+  return lines;
+}
+
+/** Words with the disfluencies dropped, for captions and for scoring text. */
+export function withoutFillers(words) {
+  return words.filter((word) => {
+    const cleaned = String(word.text ?? "")
+      .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")
+      .toLowerCase();
+    return !FILLERS.has(cleaned);
+  });
+}
+
+/**
+ * Conservative UI keep-out for short-form video, as fractions of the frame.
+ * These are the platform chrome edges a caption must not sit under; a template
+ * can move them, and the point of keeping them here is that every surface uses
+ * the same numbers instead of each designer re-guessing them.
+ */
+export const SAFE_ZONES = Object.freeze({
+  "9:16": Object.freeze({ top: 0.12, bottom: 0.24, left: 0.05, right: 0.14 }),
+  "4:5": Object.freeze({ top: 0.1, bottom: 0.22, left: 0.05, right: 0.13 }),
+  "1:1": Object.freeze({ top: 0.1, bottom: 0.2, left: 0.05, right: 0.12 }),
+  "16:9": Object.freeze({ top: 0.06, bottom: 0.12, left: 0.04, right: 0.06 }),
+});
+
+/** Where a caption may be drawn for an aspect, in pixels of a given canvas. */
+export function captionBox(aspect, width, height, placement = "lower-third") {
+  const zone = SAFE_ZONES[aspect] ?? SAFE_ZONES["9:16"];
+  const x = width * zone.left;
+  const width2 = width * (1 - zone.left - zone.right);
+  // A third of the safe band is a caption line's worth at any size; the band
+  // itself is the limit a template should never cross.
+  const bandTop = height * (1 - zone.bottom) - height * 0.18;
+  const y = placement === "center" ? height / 2 - height * 0.09 : Math.max(height * zone.top, bandTop);
+  return { x, y, width: width2, height: height * 0.18, zone };
+}
+
+/**
+ * Framing templates. Every one of them is a *crop* of the source — no scale, no
+ * resample — so a 4K source exports 4K pixels and a phone's own recording is
+ * never stretched to fill.
+ */
+export const REFRAME_PRESETS = Object.freeze({
+  "full-crop": Object.freeze({ mode: "crop", focus: { x: 0.5, y: 0.5 }, label: "Full-screen dynamic crop" }),
+  "focus-left": Object.freeze({ mode: "crop", focus: { x: 0.3, y: 0.42 }, label: "Speaker on the left" }),
+  "focus-right": Object.freeze({ mode: "crop", focus: { x: 0.7, y: 0.42 }, label: "Speaker on the right" }),
+  "split-facecam": Object.freeze({ mode: "split", focus: { x: 0.5, y: 0.2 }, label: "Facecam over gameplay" }),
+  "blurred-backdrop": Object.freeze({ mode: "fit", focus: { x: 0.5, y: 0.5 }, label: "Full frame on a blurred backdrop" }),
+});
+
+const ASPECT_RATIOS = Object.freeze({ "9:16": 9 / 16, "4:5": 4 / 5, "1:1": 1, "16:9": 16 / 9 });
+
+function aspectValue(aspect) {
+  if (typeof aspect === "number" && aspect > 0) return aspect;
+  const named = ASPECT_RATIOS[aspect];
+  if (named) return named;
+  throw new RangeError(`unknown aspect ${String(aspect)}`);
+}
+
+/**
+ * The source-pixel rectangles each viewport shows for a template.
+ *
+ * Returns one rect for `crop`/`fit` and two for `split` (gameplay, then
+ * facecam). Nothing here scales: a rect is always inside the source, which is
+ * what makes "no downscaling" a property of the algorithm rather than a promise
+ * in a comment.
+ */
+export function reframeCrops(source, aspect, preset = "full-crop", focus = null) {
+  const { width, height } = source ?? {};
+  if (!(width > 0) || !(height > 0)) throw new RangeError("source needs a width and a height");
+  const template = REFRAME_PRESETS[preset] ?? REFRAME_PRESETS["full-crop"];
+  const ratio = aspectValue(aspect);
+  const at = focus ?? template.focus;
+
+  if (template.mode === "fit") {
+    return [{ x: 0, y: 0, width, height, mode: "fit", background: "blur" }];
+  }
+
+  if (template.mode === "split") {
+    // The gameplay band takes the top two thirds; the facecam gets the band
+    // above it at the same aspect, both cropped from the same source.
+    const gameHeight = Math.round(height * 0.66);
+    const camHeight = height - gameHeight;
+    const camWidth = Math.min(width, Math.round(camHeight * ratio));
+    const camX = Math.round((width - camWidth) * clamp(at.x, 0, 1));
+    return [
+      { x: Math.round((width - Math.min(width, Math.round(gameHeight * ratio))) / 2), y: 0, width: Math.min(width, Math.round(gameHeight * ratio)), height: gameHeight, mode: "crop" },
+      { x: camX, y: gameHeight, width: camWidth, height: camHeight, mode: "crop" },
+    ];
+  }
+
+  // Crop the largest rect of the target aspect that fits, then slide it inside
+  // the source so the subject's focus point stays in frame.
+  const sourceRatio = width / height;
+  const cropWidth = sourceRatio > ratio ? Math.round(height * ratio) : width;
+  const cropHeight = sourceRatio > ratio ? height : Math.round(width / ratio);
+  const x = Math.round((width - cropWidth) * clamp(at.x, 0, 1));
+  const y = Math.round((height - cropHeight) * clamp(at.y, 0, 1));
+  return [{ x, y, width: cropWidth, height: cropHeight, mode: "crop" }];
+}
+
+/**
+ * Run `worker` over `items` with at most `limit` in flight, preserving order.
+ *
+ * The export queue is the one place a batch job must not become an unthrottled
+ * fan-out: twenty clips each spawning a decoder is how a laptop starts swapping.
+ */
+export async function mapPool(items, limit, worker) {
+  const list = Array.from(items);
+  if (!Number.isFinite(limit) || limit < 1) throw new RangeError("limit must be at least 1");
+  const results = new Array(list.length);
+  let next = 0;
+  const lanes = new Array(Math.min(Math.floor(limit), list.length)).fill(0).map(async () => {
+    while (next < list.length) {
+      const index = next;
+      next += 1;
+      results[index] = await worker(list[index], index);
+    }
+  });
+  await Promise.all(lanes);
+  return results;
+}

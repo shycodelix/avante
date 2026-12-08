@@ -18,7 +18,7 @@ site: no copy, no framework, no `next/*`, no personal lore.
 | `src/async-io.js` | `createCommandBus`, `createTaskScheduler` (priority + queued-task cancellation), `chunkBuffer`/`readInChunks`, `createTelemetrySocket` (jittered backoff), `createWorkerPool`. |
 | `src/render.js` | `detectBackend` (WebGPU → WebGL2 → WebGL → 2D), `resolutionScale`/`pixelSize`, `adaptResolution`, `frustumPlanes`/`sphereInFrustum`, `PRESETS` including `psx`. |
 | `src/physics-input.js` | `createSpatialHash` broadphase, `sweepRay`, `cm360`/`sensitivityFor`/`convertSensitivity`, `normalizeMove`, `createRoomPhysics` (fixed 120 Hz prop simulation with impulses, spring mounts and sleeping) and `LOOK_SENSITIVITY`. |
-| `src/media-compute.js` | `peaks`, `rms`, `downmix`, `meanAbsDiff`, `sceneCuts`, `timelineSegments`, `toTransferable` — mirrors `avante_runtime::media`. |
+| `src/media-compute.js` | `peaks`, `rms`, `downmix`, `meanAbsDiff`, `sceneCuts`, `timelineSegments`, `toTransferable` — mirrors `avante_runtime::media`. Plus `scoreWindow` (the same score as clipfarm's Rust scorer, attributed to hook/pacing/clarity/retention), `captionLines`/`withoutFillers`, `SAFE_ZONES`/`captionBox`, `reframeCrops` (crops, never scales) and `mapPool`. |
 | `src/web.js` | `createSelector` (a subscription wakes for its own key), `createDirtyRegions`, `onIdle`, `createWriteBudget`, `isServer`. |
 | `src/app.js` | `detectPlatform`, `createCancellation`, `createHost` (commands and events routed over the same `createCommandBus`, so it is a namespace on the bus rather than a second one). |
 | `src/ui-rune.js` | `SPRINGS`/`createSpring`/`springStep`, `TOKENS`, `createFocusStack`, `resolveMotion` — Rune-shaped primitives, no Rune crates. |
@@ -37,7 +37,7 @@ module is additive.
 | — | `@shy/avante-engine-sdk/async-io` | bus, task scheduler, chunked IO, socket, workers |
 | — | `@shy/avante-engine-sdk/render` | backend ladder, resolution, culling, contrast |
 | — | `@shy/avante-engine-sdk/physics-input` | broadphase, swept rays, cm/360, room prop physics |
-| — | `@shy/avante-engine-sdk/media-compute` | peaks, loudness, scene cuts |
+| — | `@shy/avante-engine-sdk/media-compute` | peaks, loudness, scene cuts, clip scoring, captions, framing, bounded pool |
 
 Every module is dependency-free and browser-guarded: no `window`, `document`,
 `navigator` or `WebSocket` is touched until a function is called, and each one

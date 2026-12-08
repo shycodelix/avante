@@ -22,3 +22,127 @@ export declare function timelineSegments(
 
 export declare function toTransferable(samples: Signal): ArrayBuffer;
 export declare function fromTransferable(buffer: ArrayBuffer | Float32Array): Float32Array;
+
+export type ClipSignal = "hook" | "pacing" | "clarity" | "retention";
+
+export interface Word {
+  text: string;
+  start: number;
+  end: number;
+  /** Faster-Whisper's confidence; present when the transcript kept it. */
+  probability?: number;
+}
+
+export interface SpeechSegment {
+  start: number;
+  end: number;
+}
+
+export interface ScoreTerm {
+  /** Which rule fired, e.g. `dense-speech`. */
+  id: string;
+  signal: Exclude<ClipSignal, "clarity">;
+  delta: number;
+}
+
+export interface WindowScore {
+  start: number;
+  end: number;
+  duration: number;
+  /** Seconds of speech over window seconds, 0..1. */
+  density: number;
+  /** Words per second. */
+  pace: number;
+  /** The number clipfarm's Rust scorer returns for the same inputs, 0..100. */
+  total: number;
+  /** 0..100 display sub-scores; 50 means no term for that signal fired. */
+  hook: number;
+  pacing: number;
+  retention: number;
+  /** Mean word confidence as 0..100, or null when the transcript has none. */
+  clarity: number | null;
+  terms: ScoreTerm[];
+  reasons: string[];
+  hookLine: string;
+}
+
+export declare const CLIP_SCORE_BASE: number;
+export declare const CLIP_SIGNALS: ReadonlyArray<ClipSignal>;
+
+export declare function scoreWindow(options?: {
+  start?: number;
+  end?: number;
+  words?: Word[];
+  speech?: SpeechSegment[];
+  nicheKeywords?: string[];
+  nicheLabel?: string;
+  /** Peak loudness in dBFS; above -24 counts as high energy. */
+  peakDb?: number;
+  /** The profile's ceiling in seconds. */
+  maxSeconds?: number;
+}): WindowScore;
+
+export declare function hookLine(opening: string, nicheLabel?: string, start?: number): string;
+
+export declare const CAPTION_DEFAULTS: Readonly<{ maxChars: number; maxSeconds: number; maxGap: number }>;
+
+export interface CaptionLine {
+  start: number;
+  end: number;
+  text: string;
+  words: string[];
+}
+
+export declare function captionLines(
+  words: Word[],
+  options?: { maxChars?: number; maxSeconds?: number; maxGap?: number },
+): CaptionLine[];
+
+export declare function withoutFillers(words: Word[]): Word[];
+
+export type Aspect = "9:16" | "4:5" | "1:1" | "16:9";
+
+export interface SafeZone {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+export declare const SAFE_ZONES: Readonly<Record<Aspect, SafeZone>>;
+
+export declare function captionBox(
+  aspect: Aspect | number,
+  width: number,
+  height: number,
+  placement?: "lower-third" | "center",
+): { x: number; y: number; width: number; height: number; zone: SafeZone };
+
+export type ReframePreset = "full-crop" | "focus-left" | "focus-right" | "split-facecam" | "blurred-backdrop";
+
+export interface ViewportRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  mode: "crop" | "fit";
+  background?: "blur";
+}
+
+export declare const REFRAME_PRESETS: Readonly<
+  Record<ReframePreset, { mode: "crop" | "split" | "fit"; focus: { x: number; y: number }; label: string }>
+>;
+
+/** Source-pixel rects for each viewport. Never scales: a crop only. */
+export declare function reframeCrops(
+  source: { width: number; height: number },
+  aspect: Aspect | number,
+  preset?: ReframePreset,
+  focus?: { x: number; y: number } | null,
+): ViewportRect[];
+
+export declare function mapPool<T, R>(
+  items: Iterable<T>,
+  limit: number,
+  worker: (item: T, index: number) => Promise<R>,
+): Promise<R[]>;
