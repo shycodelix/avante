@@ -61,6 +61,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Performance
 
+- answer a window's speech from a prefix sum (197cc33)
 - a move that changes nothing indexes nothing, and a freshness check that reads both artifacts (6edf5d2)
 - normalise a box once, and hold the source list to the crate (205b4db)
 - leave a shape alone when it stays in its cell (4d0f700)
@@ -80,6 +81,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0e0c240)
 - rebuild the avante engine (9400a3c)
 - rebuild the avante engine (fdc27d9)
 - rebuild the avante engine (327dd40)
@@ -208,4 +210,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 210 commits scanned -->
+<!-- 212 commits scanned -->
