@@ -5,14 +5,18 @@ import {
   CAPTION_DEFAULTS,
   CLIP_SCORE_BASE,
   CLIP_SIGNALS,
+  MediaCompute,
   REFRAME_PRESETS,
   SAFE_ZONES,
   captionBox,
   captionLines,
+  captionSrt,
+  clipContext,
   hookLine,
   mapPool,
   reframeCrops,
   scoreWindow,
+  scoreWindows,
   withoutFillers,
 } from "../packages/avante-engine-sdk/src/media-compute.js";
 
@@ -275,4 +279,154 @@ test("mapPool bounds concurrency, keeps order and refuses a bad limit", async ()
   assert.ok(peak <= 3, `peak concurrency ${peak}`);
   assert.equal(peak, 3, "the pool should actually use its limit");
   await assert.rejects(() => mapPool([1], 0, async () => 0), RangeError);
+});
+
+// --- batch scanning, SRT and the golden vector -------------------------------
+
+const GOLDEN_WORDS = [
+  { text: "why", start: 0, end: 0.3 },
+  { text: "does", start: 0.3, end: 0.6 },
+  { text: "this", start: 0.6, end: 0.9 },
+  { text: "haha", start: 0.9, end: 1.2 },
+];
+const GOLDEN_SPEECH = [{ start: 0, end: 30 }];
+const GOLDEN_OPTIONS = { start: 0, end: 30, nicheKeywords: ["this"], peakDb: -10 };
+
+test("the golden vector the Rust port pins is the one the SDK returns", () => {
+  // `crates/avante-engine/src/media.rs` asserts these same numbers; a change on
+  // either side that moves one of them breaks a build.
+  const score = scoreWindow({ ...GOLDEN_OPTIONS, words: GOLDEN_WORDS, speech: GOLDEN_SPEECH });
+  assert.equal(score.total, 62);
+  assert.equal(score.hook, 75);
+  assert.equal(score.pacing, 86);
+  assert.equal(score.retention, 76);
+  assert.equal(score.hookLine, "why does this haha…");
+  assert.deepEqual(score.reasons, [
+    "platform-length",
+    "almost no dead air",
+    "high energy",
+    "1 niche hook words",
+    "reaction in the clip",
+    "strong opening line",
+  ]);
+});
+
+test("a clipContext scores a window exactly like the per-window sweep", () => {
+  const context = clipContext({ words: GOLDEN_WORDS, speech: GOLDEN_SPEECH });
+  const direct = scoreWindow({ ...GOLDEN_OPTIONS, words: GOLDEN_WORDS, speech: GOLDEN_SPEECH });
+  const shared = scoreWindow({ ...GOLDEN_OPTIONS, context });
+  assert.deepEqual(shared, direct);
+});
+
+test("clipContext sorts an out-of-order transcript and answers partial windows", () => {
+  const context = clipContext({
+    words: [
+      { text: "second", start: 5, end: 5.4 },
+      { text: "first", start: 0.5, end: 0.9 },
+    ],
+    speech: [
+      { start: 4, end: 8 },
+      { start: 0, end: 2 },
+    ],
+  });
+  assert.deepEqual(
+    context.words.map((word) => word.text),
+    ["first", "second"],
+  );
+  const left = scoreWindow({ start: 0, end: 3, context });
+  assert.equal(left.pace, 1 / 3, "only the first word is inside the window");
+  assert.ok(Math.abs(left.density - 2 / 3) < 1e-9, `density ${left.density}`);
+  const middle = scoreWindow({ start: 3, end: 6, context });
+  assert.ok(Math.abs(middle.density - 2 / 3) < 1e-9, "the span straddles the window edge");
+});
+
+test("scoreWindows reads the transcript once and keeps window order", () => {
+  const words = Array.from({ length: 200 }, (_, index) => ({
+    text: index % 7 === 0 ? "haha" : "word",
+    start: index * 0.5,
+    end: index * 0.5 + 0.4,
+  }));
+  const windows = [
+    { start: 0, end: 20 },
+    { start: 20, end: 40 },
+    { start: 40, end: 70 },
+  ];
+  const results = scoreWindows(windows, { words, speech: [{ start: 0, end: 100 }] });
+  assert.equal(results.length, 3);
+  for (const [index, result] of results.entries()) {
+    assert.equal(result.start, windows[index].start);
+    const alone = scoreWindow({ ...windows[index], words, speech: [{ start: 0, end: 100 }] });
+    assert.deepEqual(result, alone, `window ${index} must not depend on its batch`);
+  }
+  // Two-element arrays are accepted so a caller can pass a Rust-shaped window.
+  const pairs = scoreWindows(
+    [
+      [0, 20],
+      [20, 40],
+    ],
+    { words, speech: [{ start: 0, end: 100 }] },
+  );
+  assert.deepEqual(
+    pairs.map((result) => result.start),
+    [0, 20],
+  );
+});
+
+test("a 10k-word transcript scores 2,000 windows well inside a frame budget", () => {
+  const words = Array.from({ length: 10_000 }, (_, index) => ({
+    text: "word",
+    start: index * 0.12,
+    end: index * 0.12 + 0.1,
+  }));
+  const speech = [{ start: 0, end: 1200 }];
+  const windows = Array.from({ length: 2_000 }, (_, index) => ({ start: index, end: index + 30 }));
+  const context = clipContext({ words, speech });
+
+  const started = performance.now();
+  for (const window of windows) scoreWindow({ ...window, context });
+  const shared = performance.now() - started;
+
+  // The budget is deliberately loose for CI machines; the per-window sweep is
+  // several seconds over the same input, which is the regression this guards.
+  assert.ok(shared < 500, `shared-context scan took ${shared.toFixed(1)} ms`);
+});
+
+test("an SRT is offset to the clip, numbered and monotonic", () => {
+  const lines = [
+    { start: 60.5, end: 61.2, text: "first", words: ["first"] },
+    { start: 58.0, end: 61.4, text: "second", words: ["second"] },
+    { start: 61.4, end: 62.0, text: "third", words: ["third"] },
+  ];
+  const srt = captionSrt(lines, 60);
+  const cues = srt.trim().split("\n\n");
+  assert.equal(cues.length, 3);
+  assert.match(cues[0], /^1\n00:00:00,500 --> 00:00:01,200\nfirst$/);
+  // The out-of-order cue is clamped to the previous end rather than rewinding.
+  assert.match(cues[1], /^2\n00:00:01,200 --> 00:00:01,400\nsecond$/);
+  assert.match(cues[2], /^3\n00:00:01,400 --> 00:00:02,000\nthird$/);
+});
+
+test("an SRT never prints a millisecond of 1000", () => {
+  const srt = captionSrt([{ start: 0, end: 1.9999, text: "edge", words: ["edge"] }]);
+  assert.match(srt, /00:00:01,999/);
+  assert.doesNotMatch(srt, /,1000/);
+  assert.match(captionSrt([{ start: 3705, end: 3706, text: "late", words: ["late"] }], 3700), /00:00:05,000/);
+});
+
+test("the namespace carries every function a Worker needs", () => {
+  for (const name of [
+    "peaks",
+    "rms",
+    "sceneCuts",
+    "clipContext",
+    "scoreWindow",
+    "scoreWindows",
+    "captionLines",
+    "captionSrt",
+    "reframeCrops",
+    "mapPool",
+  ]) {
+    assert.equal(typeof MediaCompute[name], "function", name);
+  }
+  assert.ok(Object.isFrozen(MediaCompute));
 });
