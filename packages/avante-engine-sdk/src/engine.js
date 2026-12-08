@@ -328,16 +328,19 @@ class Mirror {
     const wanted = (input.steer || 0) * (car.handbrake ? 1.35 : 0.95);
     car.drift += (wanted - car.drift) * (this.fixed * 6) * limit;
     if (car.handbrake) car.speed -= car.speed * 0.004;
-    const scrub = 1 - Math.min(0.35, Math.abs(car.drift) * 0.06);
-    car.speed = Math.min(car.top * 1.02, Math.max(-REVERSE, car.speed * scrub));
     // The nose follows the wheel, then the body follows the nose: the same yaw
     // rule as `Vehicle::step`, wrapped so a car that circles all day keeps a
-    // heading a camera can read.
+    // heading a camera can read. It runs before the slip scrub because Rust's
+    // does: turning the yaw after the speed clamp made the mirror drift a
+    // fraction of a degree per step from the module, and the shared fixture
+    // `tests/fixtures/engine-golden.json` is what keeps the order honest.
     if (car.speed > 0.5) {
       car.heading += car.drift * Math.min(1, car.speed / 30) * 1.9 * this.fixed;
       if (car.heading > Math.PI) car.heading -= Math.PI * 2;
       else if (car.heading < -Math.PI) car.heading += Math.PI * 2;
     }
+    const scrub = 1 - Math.min(0.35, Math.abs(car.drift) * 0.06);
+    car.speed = Math.min(car.top * 1.02, Math.max(-REVERSE, car.speed * scrub));
     const before = { x: this.player.x, z: this.player.z };
     this.player.x += Math.sin(car.heading) * car.speed * this.fixed;
     this.player.z -= Math.cos(car.heading) * car.speed * this.fixed;
