@@ -480,6 +480,59 @@ test("a shared context answers every window edge the same as the sweep does", ()
   }
 });
 
+test("the prefix sum agrees with the span walk even where spans overlap", () => {
+  // The scan now answers a window's speech in one subtraction, which is only
+  // allowed to be an optimisation: the Rust scorer sums the raw spans, overlaps
+  // and all, so a window that swallows a span or opens inside two of them has
+  // to come back with the same number the walk gives.
+  const spans = [
+    { start: 2, end: 9 },
+    { start: 6, end: 11 }, // overlaps the span above
+    { start: 7, end: 30 }, // swallows most of the grid
+    { start: 12, end: 12.5 },
+    { start: 12.2, end: 13 },
+  ];
+  const context = clipContext({ words: [], speech: spans });
+  const direct = (start, end) => {
+    let total = 0;
+    for (const span of spans) total += Math.max(0, Math.min(span.end, end) - Math.max(span.start, start));
+    return Math.min(1, Math.max(0, total / (end - start)));
+  };
+  for (let start = 0; start < 32; start += 0.25) {
+    for (let end = start + 0.25; end <= 33; end += 0.25) {
+      const shared = scoreWindow({ start, end, context }).density;
+      assert.ok(Math.abs(shared - direct(start, end)) < 1e-9, `${start}..${end}: ${shared}`);
+    }
+  }
+
+  // Spans handed over out of order.
+  const messy = [
+    { start: 9, end: 12 },
+    { start: 4, end: 9 },
+    { start: 0, end: 1 },
+    { start: 4.5, end: 20 },
+  ];
+  const shuffled = clipContext({ words: [], speech: messy });
+  let seed = 7;
+  const random = () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  for (let trial = 0; trial < 300; trial += 1) {
+    const start = random() * 20;
+    const end = start + 0.5 + random() * 14;
+    const expected = messy.reduce(
+      (sum, span) => sum + Math.max(0, Math.min(span.end, end) - Math.max(span.start, start)),
+      0,
+    );
+    const { density } = scoreWindow({ start, end, context: shuffled });
+    assert.ok(
+      Math.abs(density - Math.min(1, Math.max(0, expected / (end - start)))) < 1e-9,
+      `trial ${trial} ${start}..${end}`,
+    );
+  }
+});
+
 test("a profile cadence adds a pacing term only for the pace it describes", () => {
   const words = [{ text: "fast", start: 0, end: 0.3 }];
   const fast = scoreWindow({ start: 0, end: 6, words, cutEvery: 6 });

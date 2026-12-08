@@ -172,7 +172,13 @@ export declare function mapPool<T, R>(
 export interface ClipContext {
   readonly words: Word[];
   readonly lower: string[];
+  /** Speech spans, sorted by start. */
   readonly spans: Array<[number, number]>;
+  /**
+   * Running total of the spans' lengths: `prefix[i]` is the length of the first
+   * `i` spans, so the speech wholly inside a window is one subtraction.
+   */
+  readonly prefix: Float64Array;
 }
 
 export declare function clipContext(input?: { words?: Word[]; speech?: SpeechSegment[] }): ClipContext;

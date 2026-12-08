@@ -445,7 +445,25 @@ export function clipContext({ words = [], speech = [] } = {}) {
   const sorted = words.slice().sort((a, b) => a.start - b.start || a.end - b.end);
   const lower = sorted.map((word) => String(word.text ?? "").toLowerCase());
   const spans = speech.map(({ start, end }) => [start, end]).sort((a, b) => a[0] - b[0]);
-  return { words: sorted, lower, spans };
+  // `prefix[i]` is the total length of the first `i` spans, so the spans that
+  // sit wholly inside a window are one subtraction rather than a walk.
+  const prefix = new Float64Array(spans.length + 1);
+  for (let index = 0; index < spans.length; index += 1) {
+    prefix[index + 1] = prefix[index] + Math.max(0, spans[index][1] - spans[index][0]);
+  }
+  return { words: sorted, lower, spans, prefix };
+}
+
+/** First span index that starts at or after `time`, by binary search. */
+function firstSpanStartingFrom(context, time) {
+  let low = 0;
+  let high = context.spans.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (context.spans[middle][0] < time) low = middle + 1;
+    else high = middle;
+  }
+  return low;
 }
 
 /** First span index whose end is after `time`, by binary search. */
@@ -483,16 +501,39 @@ function sliceBetween(context, start, end) {
   const words = context.words.slice(first, last);
   const lower = context.lower.slice(first, last);
 
-  // Seconds of speech inside the window: the prefix sum covers every span
-  // strictly between the two that touch an edge in one subtraction, and only
-  // those two edges are measured by hand.
+  return { words, lower, spoken: spokenBetween(context, start, end) };
+}
+
+/**
+ * Seconds of speech inside `[start, end)`, in two binary searches and a bounded
+ * correction.
+ *
+ * The prefix sum holds every span's own length, so the spans that begin inside
+ * the window are one subtraction. Only the edges are measured by hand: the
+ * spans already running when the window opens (their fronts clip) and any span
+ * that runs past its end (its tail is dropped). Walking the whole span list per
+ * window is what made a 2,000-window scan do 2,000 sweeps; this reads the
+transcript once and then answers a window with two searches.
+ */
+function spokenBetween(context, start, end) {
+  const { spans, prefix } = context;
+  let low = firstSpanEndingAfter(context, start);
+  const high = firstSpanStartingFrom(context, end);
   let spoken = 0;
-  for (let index = firstSpanEndingAfter(context, start); index < context.spans.length; index += 1) {
-    const [spanStart, spanEnd] = context.spans[index];
-    if (spanStart >= end) break;
-    spoken += Math.max(0, Math.min(spanEnd, end) - Math.max(spanStart, start));
+  // A span that started before the window opened still contributes its inside.
+  for (; low < high && spans[low][0] < start; low += 1) {
+    // A span that closed before the window opened contributes nothing, which is
+    // the clamp the sweep applied to it too.
+    spoken += Math.max(0, Math.min(spans[low][1], end) - start);
   }
-  return { words, lower, spoken };
+  if (low < high) {
+    spoken += prefix[high] - prefix[low];
+    // The tail: spans that keep going after the window closes lose that part.
+    for (let index = high - 1; index >= low && spans[index][1] > end; index -= 1) {
+      spoken -= spans[index][1] - end;
+    }
+  }
+  return spoken;
 }
 
 function aspectValue(aspect) {

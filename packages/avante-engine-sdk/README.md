@@ -156,6 +156,15 @@ Scoring a batch: build `clipContext({ words, speech })` once and pass it as
 `context` (or call `scoreWindows(windows, { words, speech })`), which reads the
 transcript once instead of once per candidate.
 
+Captions: `captionLines` breaks the window's words into timed lines inside
+`captionBox`, and `captionSrt` prints them with the clip's start as zero.
+
+```js
+const lines = captionLines(words, { start: 71.4, end: 89.9 });
+// "1\n00:00:00,000 --> 00:00:02,180\nthe first line of the clip\n\n2\n..."
+const srt = captionSrt(lines, 71.4);
+```
+
 Crops only: `reframeCrops` returns rectangles inside the source, never a scale,
 so an exported clip keeps the pixels it was shot at.
 

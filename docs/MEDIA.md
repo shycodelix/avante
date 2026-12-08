@@ -73,12 +73,24 @@ own pace band and from its built cuts, and why a window scored without a profile
 ## Batches
 
 `clipContext` is the window-independent half of a scan: the transcript in time
-order, a lowercased copy for keyword probes, and the speech spans for density.
-Building it once turns 2,000 candidate windows from 2,000 transcript sweeps into
-two binary searches and one span walk each. Measured on a 10,000-word transcript
-with 300 speech spans, 2,000 windows take 47 ms through the sweep and 29 ms
-through a shared context on this machine — a real saving, not an order of
-magnitude, and the test only asserts the ceiling.
+order, a lowercased copy for keyword probes, and the speech spans — sorted, with
+a running total of their lengths — for density. Building it once turns 2,000
+candidate windows from 2,000 transcript sweeps into two binary searches each.
+Measured on a 10,000-word transcript with 300 speech spans, 2,000 windows take
+47 ms through the sweep and 29 ms through a shared context on this machine — a
+real saving, not an order of magnitude, and the test only asserts the ceiling.
+
+Density is the part that used to walk: the prefix sum answers the spans that sit
+wholly inside a window in one subtraction, and only the two edges are measured
+by hand — the spans already running when the window opens (their fronts clip)
+and any span that runs past its end (its tail is dropped). On the same 10,000
+words and 300 spans, 2,000 windows cost 10.0 ms as a span walk and 7.3 ms with
+the prefix sum. The saving is small because the walk was never the whole cost
+and 300 spans is a small list; the reason to keep it is that the span count is
+the one input that grows with recording length, so a three-hour stream pays for
+it in the search, not in the sweep. It is also an optimisation only: overlapping
+spans are summed raw, exactly as the Rust scorer sums them, and an exhaustive
+edge test plus a randomised one hold the two answers to each other.
 
 ## Frames
 
