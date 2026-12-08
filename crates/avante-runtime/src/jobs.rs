@@ -131,7 +131,7 @@ impl<T> JobQueue<T> {
         if removed > 0 {
             // The job was queued, so it is one the run loop no longer has to
             // consider. Counting it here keeps `skipped()` meaningful whether a
-            // consumer watches the counter or inspects `next()`.
+            // consumer watches the counter or inspects `pop_next()`.
             self.skipped += 1;
             return true;
         }
@@ -141,7 +141,11 @@ impl<T> JobQueue<T> {
 
     /// Pop the next job that has not been cancelled, counting the ones that were
     /// skipped on the way so a profiler can see the cost of cancellation.
-    pub fn next(&mut self) -> Option<Job<T>> {
+    ///
+    /// Named `pop_next` rather than `next`: the queue is a pool that takes
+    /// submissions between pops, so it is not an `Iterator`, and a method called
+    /// `next` invites the reader to assume one.
+    pub fn pop_next(&mut self) -> Option<Job<T>> {
         loop {
             if self.pending.is_empty() {
                 return None;
@@ -170,7 +174,7 @@ impl<T> JobQueue<T> {
         F: FnMut(&Job<T>),
     {
         let mut ran = 0;
-        while let Some(job) = self.next() {
+        while let Some(job) = self.pop_next() {
             run(&job);
             ran += 1;
         }
@@ -186,7 +190,7 @@ impl<T> JobQueue<T> {
     {
         let mut ran = 0;
         while !workload.is_exhausted() {
-            let Some(job) = self.next() else {
+            let Some(job) = self.pop_next() else {
                 break;
             };
             run(&job);
@@ -220,7 +224,7 @@ impl<T> JobQueue<T> {
         let run = std::sync::Arc::new(run);
         let mut handles = Vec::new();
 
-        while let Some(job) = self.next() {
+        while let Some(job) = self.pop_next() {
             // Acquire before spawning, so the queue never holds more futures
             // than the limit: a 10 000-chunk timeline must not create 10 000
             // tasks to run two at a time.

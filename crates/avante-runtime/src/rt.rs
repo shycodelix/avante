@@ -524,7 +524,10 @@ mod platform {
         F: Future + Send + 'static,
         F::Output: Send + 'static,
     {
-        let _ = tokio::spawn(future);
+        // The handle is deliberately dropped: `spawn` here means "run this to
+        // completion somewhere else", and nothing in this runtime joins it. The
+        // task's own cancellation path is the hub, not the handle.
+        drop(tokio::spawn(future));
     }
 
     /// CPU-bound media, physics or asset work: off the reactor, onto the pool.

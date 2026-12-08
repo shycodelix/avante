@@ -2,6 +2,8 @@
 //! asserted on the native `tokio` backend. The wasm backend compiles the same
 //! public API; the smoke test for that path lives in the SDK scripts.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::Duration;
 
 use avante_runtime::jobs::plan_chunks;
@@ -96,10 +98,14 @@ async fn a_cancellation_token_wakes_waiters_and_stays_cancelled() {
     let token = CancellationToken::new();
     assert!(!token.is_cancelled());
 
+    // `spawn` is fire-and-forget, so the task records that it woke rather than
+    // handing back a handle: the assertion is the point, not the join.
+    let woke = Arc::new(AtomicBool::new(false));
+    let flag = Arc::clone(&woke);
     let waiter = token.clone();
-    let handle = avante_runtime::spawn(async move {
+    avante_runtime::spawn(async move {
         waiter.cancelled().await;
-        true
+        flag.store(true, Ordering::SeqCst);
     });
 
     avante_runtime::sleep_ms(5).await;
@@ -107,12 +113,15 @@ async fn a_cancellation_token_wakes_waiters_and_stays_cancelled() {
     avante_runtime::sleep_ms(20).await;
 
     assert!(token.is_cancelled());
+    assert!(
+        woke.load(Ordering::SeqCst),
+        "the spawned waiter has to wake on cancel, not only the caller's"
+    );
     // A second cancel is harmless, and a fresh waiter returns immediately.
     token.cancel();
     avante_runtime::timeout(Duration::from_millis(200), token.cancelled())
         .await
         .expect("an already-cancelled token resolves at once");
-    let _ = handle;
 }
 
 #[tokio::test]

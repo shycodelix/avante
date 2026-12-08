@@ -334,7 +334,10 @@ impl<'a> Window<'a> {
 /// The nearest cut point to `time`, searched in `±slack` seconds. `None` when
 /// the window has no cut to snap to and the caller must keep its own edge.
 pub fn snap_to_cut(signals: &[f64], time: f64, slack: f64) -> Option<f64> {
-    if !(slack > 0.0) || signals.is_empty() {
+    // `partial_cmp` rather than `slack > 0.0`: a NaN slack has no order, and a
+    // caller that passes one came from a broken duration, not from a window
+    // that wants every cut.
+    if slack.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) || signals.is_empty() {
         return None;
     }
     let mut best: Option<f64> = None;

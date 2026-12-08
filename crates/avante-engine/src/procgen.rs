@@ -115,8 +115,8 @@ fn sample_q16(seed: u32, wx: f64, wz: f64, octave: usize) -> i64 {
 /// noise, summed in fixed point so the result is identical on every machine.
 pub fn height_cm(seed: u32, world_x: f64, world_z: f64) -> i32 {
     let mut sum = 0i64;
-    for octave in 0..CELLS_M.len() {
-        sum += (sample_q16(seed, world_x, world_z, octave) * AMPS_Q8[octave]) >> 8;
+    for (octave, &amp_q8) in AMPS_Q8.iter().take(CELLS_M.len()).enumerate() {
+        sum += (sample_q16(seed, world_x, world_z, octave) * amp_q8) >> 8;
     }
     let scaled = (sum * 256 * i64::from(HEIGHT_CM)) / (AMP_SUM_Q8 * 65_536);
     scaled.clamp(0, i64::from(HEIGHT_CM)) as i32
