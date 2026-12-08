@@ -82,9 +82,17 @@ export declare function scoreWindow(options?: {
   maxSeconds?: number;
   /** Built once with `clipContext`; replaces `words`/`speech` for this call. */
   context?: ClipContext | null;
+  /** Cut points (scene changes, loudness jumps, word ends) the edges can snap to. */
+  pacingSignals?: number[];
 }): WindowScore;
 
 export declare function hookLine(opening: string, nicheLabel?: string, start?: number): string;
+
+/** How far an edge may sit from a cut point and still count as built. */
+export declare const CUT_SLACK: number;
+
+/** Nearest cut point within `±slack`, or null when the caller keeps its edge. */
+export declare function snapToCut(signals: number[], time: number, slack?: number): number | null;
 
 export declare const CAPTION_DEFAULTS: Readonly<{ maxChars: number; maxSeconds: number; maxGap: number }>;
 
@@ -163,7 +171,6 @@ export interface ClipContext {
   readonly words: Word[];
   readonly lower: string[];
   readonly spans: Array<[number, number]>;
-  readonly prefix: Float64Array;
 }
 
 export declare function clipContext(input?: { words?: Word[]; speech?: SpeechSegment[] }): ClipContext;
@@ -191,6 +198,7 @@ export declare const MediaCompute: Readonly<{
   toTransferable: typeof toTransferable;
   fromTransferable: typeof fromTransferable;
   clipContext: typeof clipContext;
+  snapToCut: typeof snapToCut;
   scoreWindow: typeof scoreWindow;
   scoreWindows: typeof scoreWindows;
   hookLine: typeof hookLine;

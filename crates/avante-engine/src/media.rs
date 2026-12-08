@@ -73,6 +73,9 @@ pub struct Window<'a> {
     pub words: &'a [Word<'a>],
     /// Spoken spans, from VAD or transcript segment bounds.
     pub speech: &'a [(f64, f64)],
+    /// Every place the recording could be cut without an artefact, ascending:
+    /// scene changes, where loudness jumps, and the end of a word.
+    pub pacing_signals: &'a [f64],
     pub niche_keywords: &'a [&'a str],
     pub niche_label: &'a str,
     /// Peak loudness in dBFS.
@@ -252,6 +255,15 @@ pub fn score_window(window: Window<'_>) -> WindowScore {
     {
         add("strong-opening", Signal::Hook, 4.0, Some("strong opening line"));
     }
+    // Built cuts are a proved streaming behaviour; a lucky pace band is a guess.
+    // They are separate terms on purpose: a term that fires at two points and
+    // means nothing makes a score nobody can explain.
+    let built_cuts =
+        snap_to_cut(window.pacing_signals, window.start, 0.24).is_some()
+            && snap_to_cut(window.pacing_signals, window.end, 0.24).is_some();
+    if built_cuts {
+        add("built-cuts", Signal::Pacing, 5.0, Some("beats built into the edit"));
+    }
     if (2.2..=5.2).contains(&pace) {
         add("speech-pace", Signal::Pacing, 5.0, None);
     }
@@ -293,6 +305,29 @@ pub fn score_window(window: Window<'_>) -> WindowScore {
         },
         hook_line: hook_line(&opening, window.niche_label, window.start),
     }
+}
+
+impl<'a> Window<'a> {
+    pub fn pacing_signals(mut self, signals: &'a [f64]) -> Self {
+        self.pacing_signals = signals;
+        self
+    }
+}
+
+/// The nearest cut point to `time`, searched in `±slack` seconds. `None` when
+/// the window has no cut to snap to and the caller must keep its own edge.
+pub fn snap_to_cut(signals: &[f64], time: f64, slack: f64) -> Option<f64> {
+    if !(slack > 0.0) || signals.is_empty() {
+        return None;
+    }
+    let mut best: Option<f64> = None;
+    for &signal in signals {
+        let distance = (signal - time).abs();
+        if distance <= slack && best.is_none_or(|current: f64| (current - time).abs() > distance) {
+            best = Some(signal);
+        }
+    }
+    best
 }
 
 /// The line a creator reads first: the opening words, cut at a word boundary,
@@ -527,6 +562,34 @@ mod tests {
         assert_eq!(lines[0].text, "one two three.");
         assert_eq!((lines[0].start, lines[0].end), (0.0, 0.6));
         assert_eq!(lines[1].words, vec!["four"]);
+    }
+
+    #[test]
+    fn a_cut_point_is_snapped_to_only_inside_the_slack() {
+        let signals = [4.0, 12.5, 30.0];
+        assert_eq!(snap_to_cut(&signals, 12.4, 0.24), Some(12.5));
+        assert_eq!(snap_to_cut(&signals, 12.0, 0.24), None, "0.5 s away is not a cut to snap to");
+        assert_eq!(snap_to_cut(&signals, 30.0, 0.24), Some(30.0));
+        assert_eq!(snap_to_cut(&[], 1.0, 0.24), None);
+        assert_eq!(snap_to_cut(&signals, 1.0, 0.0), None, "no slack is no snap");
+        // The nearest of two candidates wins rather than the first one seen.
+        assert_eq!(snap_to_cut(&[10.0, 10.2], 10.15, 0.24), Some(10.2));
+    }
+
+    #[test]
+    fn built_cuts_award_pacing_only_when_both_edges_sit_on_a_cut() {
+        let words = [Word::new("hello", 0.0, 0.4)];
+        let both = score_window(
+            Window::new(10.0, 30.0)
+                .words(&words)
+                .pacing_signals(&[10.05, 20.0, 29.9]),
+        );
+        assert!(both.terms.iter().any(|term| term.id == "built-cuts"));
+        assert!(both.reasons.contains(&"beats built into the edit".to_string()));
+
+        let edge = score_window(Window::new(10.0, 30.0).words(&words).pacing_signals(&[10.05, 20.0]));
+        assert!(!edge.terms.iter().any(|term| term.id == "built-cuts"), "a loose end is a loose cut");
+        assert!(edge.total < both.total);
     }
 
     #[test]

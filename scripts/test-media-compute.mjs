@@ -12,6 +12,8 @@ import {
   captionLines,
   captionSrt,
   clipContext,
+  CUT_SLACK,
+  snapToCut,
   hookLine,
   mapPool,
   reframeCrops,
@@ -429,4 +431,50 @@ test("the namespace carries every function a Worker needs", () => {
     assert.equal(typeof MediaCompute[name], "function", name);
   }
   assert.ok(Object.isFrozen(MediaCompute));
+});
+
+// --- cut snapping ------------------------------------------------------------
+
+test("an edge snaps to the nearest cut inside the slack, and keeps itself otherwise", () => {
+  assert.equal(snapToCut([4, 12.5, 30], 12.4), 12.5);
+  assert.equal(snapToCut([4, 12.5, 30], 12.0), null, "half a second away is not a cut");
+  assert.equal(snapToCut([10, 10.2], 10.15), 10.2, "the nearest wins, not the first");
+  assert.equal(snapToCut([4], 4, 0), null, "no slack is no snap");
+  assert.equal(snapToCut([], 1), null);
+  assert.equal(CUT_SLACK, 0.24, "the slack the Rust port uses");
+});
+
+test("a clip built on both cuts earns pacing, and one loose end does not", () => {
+  const words = [{ text: "hello", start: 10, end: 10.4 }];
+  const speech = [{ start: 10, end: 30 }];
+  const built = scoreWindow({ start: 10, end: 30, words, speech, pacingSignals: [10.05, 20, 29.9] });
+  assert.ok(built.terms.some((term) => term.id === "built-cuts"));
+  assert.ok(built.reasons.includes("beats built into the edit"));
+
+  const loose = scoreWindow({ start: 10, end: 30, words, speech, pacingSignals: [10.05, 20] });
+  assert.ok(!loose.terms.some((term) => term.id === "built-cuts"), "a loose end is a loose cut");
+  assert.equal(built.total - loose.total, 5, "the built cut is worth exactly its five points");
+});
+
+test("a shared context answers every window edge the same as the sweep does", () => {
+  // Exhaustive on purpose: the only thing that failed here before was a window
+  // whose edges split speech spans, and that is exactly the case a batch hits.
+  const spans = [
+    { start: 0, end: 5 },
+    { start: 8, end: 12 },
+    { start: 20, end: 25 },
+    { start: 26, end: 27 },
+  ];
+  const context = clipContext({ words: [], speech: spans });
+  const direct = (start, end) => {
+    let total = 0;
+    for (const span of spans) total += Math.max(0, Math.min(span.end, end) - Math.max(span.start, start));
+    return Math.min(1, Math.max(0, total / (end - start)));
+  };
+  for (let start = 0; start < 30; start += 0.5) {
+    for (let end = start + 0.5; end <= 31; end += 0.5) {
+      const shared = scoreWindow({ start, end, context }).density;
+      assert.ok(Math.abs(shared - direct(start, end)) < 1e-9, `${start}..${end}: ${shared}`);
+    }
+  }
 });

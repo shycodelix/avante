@@ -81,7 +81,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "8ac74cdcae8390acf175ec9d456b2c3a9f9595b6428bfc94469318949493f161",
+    "sha256": "0b24676f125f7dac0dbe9389e67c0149404226f02b0dd46c61fa5144e01c186c",
     "modules": [
       "index",
       "app",

@@ -28,6 +28,19 @@ speech: 0–30 s, window 0–30 s, niche ["this"], peak −10 dBFS
            1 niche hook words, reaction in the clip, strong opening line
 ```
 
+## Built cuts
+
+A clip that starts and ends on a cut point — a scene change, a loudness jump, or
+the end of a word — is worth pacing points the pace band alone cannot award:
+`built-cuts`, +5, when `snapToCut(signals, start)` and `snapToCut(signals, end)`
+both land within `CUT_SLACK` (0.24 s). The pace band stays a separate term, so a
+score can be explained line by line: "it cut on the beat" and "it talks at a
+good rate" are different compliments.
+
+`snapToCut` is also the nudge a timeline uses: it returns the cut nearest an edge
+or `null`, so a drag that comes within a quarter second of a beat visibly clicks
+onto it, and one that does not stays where the user put it.
+
 ## Batches
 
 `clipContext` is the window-independent half of a scan: the transcript in time

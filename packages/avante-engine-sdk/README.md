@@ -142,6 +142,7 @@ same golden vector in their tests.
 | `niche-keywords` | hook | +3 each (max 3) | niche words spoken |
 | `reaction` | hook | +5 | `haha`/`laugh`/`applause`/`crowd` |
 | `strong-opening` | hook | +4 | opens with `never`/`nobody`/`the truth`/`how`/`why`/`actually` |
+| `built-cuts` | pacing | +5 | both edges land within 0.24 s of a cut point (`snapToCut`) |
 | `speech-pace` | pacing | +5 | 2.2–5.2 words per second |
 | `over-ceiling` | retention | −8 | longer than the profile's ceiling |
 

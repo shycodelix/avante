@@ -24,8 +24,8 @@ pub mod bindings;
 pub use broadphase::Grid;
 pub use ecs::{Allocator, BoxBody, Entity, Rng, Target};
 pub use media::{
-    aspect_ratio, caption_lines, crop_rect, hook_line, score_window, CaptionLine, CropRect, Signal,
-    Term, Window, WindowScore, Word, CAPTION_DEFAULTS, CLIP_SCORE_BASE,
+    aspect_ratio, caption_lines, crop_rect, hook_line, score_window, snap_to_cut, CaptionLine,
+    CropRect, Signal, Term, Window, WindowScore, Word, CAPTION_DEFAULTS, CLIP_SCORE_BASE,
 };
 pub use physics::{ray_aabb, ray_sphere, step_body, Aabb, Ray, Sphere};
 pub use procgen::{

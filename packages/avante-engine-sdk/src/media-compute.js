@@ -107,6 +107,30 @@ export function fromTransferable(buffer) {
    confidences rather than invented as a scoring term.
    --------------------------------------------------------------------------- */
 
+/**
+ * How far a clip edge may sit from a cut point and still count as built. A
+ * quarter second is within a viewer's tolerance of "it cut on the beat".
+ */
+export const CUT_SLACK = 0.24;
+
+/**
+ * The cut point nearest `time`, inside `±slack`. `null` when there is none, so
+ * a caller keeps its own edge rather than being silently moved.
+ */
+export function snapToCut(signals, time, slack = CUT_SLACK) {
+  if (!(slack > 0) || !signals || signals.length === 0) return null;
+  let best = null;
+  let bestDistance = Infinity;
+  for (const signal of signals) {
+    const distance = Math.abs(signal - time);
+    if (distance <= slack && distance < bestDistance) {
+      best = signal;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
 /** The score a window starts from before any of its signals are read. */
 export const CLIP_SCORE_BASE = 28;
 
@@ -189,6 +213,9 @@ export function scoreWindow(options = {}) {
     nicheLabel = "clip",
     peakDb = -60,
     maxSeconds = 60,
+    // Cut points the recording offers: scene changes, loudness jumps and the
+    // ends of words. A clip whose edges both land on one is a built cut.
+    pacingSignals = [],
     // The shared half of a scan: see `clipContext`. Passing it turns N scans of
     // the transcript into one per batch.
     context = null,
@@ -238,6 +265,9 @@ export function scoreWindow(options = {}) {
   if (STRONG_OPENERS.some((opener) => openingLower.startsWith(opener))) {
     add("strong-opening", "hook", 4, "strong opening line");
   }
+  const builtCuts =
+    snapToCut(pacingSignals, start, 0.24) !== null && snapToCut(pacingSignals, end, 0.24) !== null;
+  if (builtCuts) add("built-cuts", "pacing", 5, "beats built into the edit");
   if (pace >= 2.2 && pace <= 5.2) add("speech-pace", "pacing", 5, null);
   if (duration > maxSeconds) add("over-ceiling", "retention", -8, null);
 
@@ -397,8 +427,8 @@ const ASPECT_RATIOS = Object.freeze({ "9:16": 9 / 16, "4:5": 4 / 5, "1:1": 1, "1
 
 /**
  * The half of a scan that does not depend on the window: the transcript in time
- * order with a lowercased copy for keyword probes, and the speech spans as a
- * prefix sum so "seconds spoken inside [a, b)" is two lookups.
+ * order with a lowercased copy for keyword probes, and the speech spans sorted
+ * so a window starts reading at the first span it can touch.
  *
  * Built once per project and passed to every `scoreWindow` call as `context`;
  * a scan of 2,000 candidate windows then reads the transcript once, not 2,000
@@ -408,11 +438,19 @@ export function clipContext({ words = [], speech = [] } = {}) {
   const sorted = words.slice().sort((a, b) => a.start - b.start || a.end - b.end);
   const lower = sorted.map((word) => String(word.text ?? "").toLowerCase());
   const spans = speech.map(({ start, end }) => [start, end]).sort((a, b) => a[0] - b[0]);
-  const prefix = new Float64Array(spans.length + 1);
-  for (let index = 0; index < spans.length; index += 1) {
-    prefix[index + 1] = prefix[index] + Math.max(0, spans[index][1] - spans[index][0]);
+  return { words: sorted, lower, spans };
+}
+
+/** First span index whose end is after `time`, by binary search. */
+function firstSpanEndingAfter(context, time) {
+  let low = 0;
+  let high = context.spans.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (context.spans[middle][1] <= time) low = middle + 1;
+    else high = middle;
   }
-  return { words: sorted, lower, spans, prefix };
+  return low;
 }
 
 /** First word index whose end is after `time`, by binary search. */
@@ -438,12 +476,12 @@ function sliceBetween(context, start, end) {
   const words = context.words.slice(first, last);
   const lower = context.lower.slice(first, last);
 
-  // Seconds of speech inside the window, from the prefix sum minus the parts
-  // of the first and last overlapping spans that fall outside it.
+  // Seconds of speech inside the window: the prefix sum covers every span
+  // strictly between the two that touch an edge in one subtraction, and only
+  // those two edges are measured by hand.
   let spoken = 0;
-  for (let index = 0; index < context.spans.length; index += 1) {
+  for (let index = firstSpanEndingAfter(context, start); index < context.spans.length; index += 1) {
     const [spanStart, spanEnd] = context.spans[index];
-    if (spanEnd <= start) continue;
     if (spanStart >= end) break;
     spoken += Math.max(0, Math.min(spanEnd, end) - Math.max(spanStart, start));
   }
@@ -585,6 +623,7 @@ export const MediaCompute = Object.freeze({
   toTransferable,
   fromTransferable,
   clipContext,
+  snapToCut,
   scoreWindow,
   scoreWindows,
   hookLine,
