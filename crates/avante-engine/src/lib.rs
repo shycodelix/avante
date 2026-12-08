@@ -7,6 +7,7 @@
 
 pub mod broadphase;
 pub mod ecs;
+pub mod media;
 pub mod physics;
 pub mod procgen;
 pub mod vehicle;
@@ -22,6 +23,10 @@ pub mod bindings;
 
 pub use broadphase::Grid;
 pub use ecs::{Allocator, BoxBody, Entity, Rng, Target};
+pub use media::{
+    aspect_ratio, caption_lines, crop_rect, hook_line, score_window, CaptionLine, CropRect, Signal,
+    Term, Window, WindowScore, Word, CAPTION_DEFAULTS, CLIP_SCORE_BASE,
+};
 pub use physics::{ray_aabb, ray_sphere, step_body, Aabb, Ray, Sphere};
 pub use procgen::{
     biome_at, biome_index, hash2, height_cm, index_props, landmarks, mix32, nearest_prop,

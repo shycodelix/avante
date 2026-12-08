@@ -69,12 +69,12 @@
     "raw": {
       "path": "public/avante/avante_engine.wasm",
       "bytes": 88976,
-      "sha256": "100b4c6ca5c65ff0572c9bd1206720b5ada48c2c5f9e0a5045ba6eb12335d8b2"
+      "sha256": "57079d1b48c3f8cf6650bb77385be534dce2f9c92a3413afb8c79e882f951e09"
     },
     "bindings": {
       "path": "public/avante/pkg/avante_engine_bg.wasm",
-      "bytes": 114027,
-      "sha256": "28388cf71a33ebda45f45ffbceef9a8d2bd7ae274cd797fea0b0d51013ce2dc0",
+      "bytes": 114051,
+      "sha256": "b9ddd3e50734b933901c0c7775237a451570748d6f97b4556343d7b27ce63553",
       "glue": "public/avante/pkg/avante_engine.js",
       "glueSha256": "fdfd083b027e9232ede06661fab8b1073ff51ba5b09bbde30af59cb76737f52e"
     }

@@ -18,6 +18,7 @@ export const SOURCES = [
   "crates/avante-engine/Cargo.toml",
   "crates/avante-engine/src/lib.rs",
   "crates/avante-engine/src/ecs.rs",
+  "crates/avante-engine/src/media.rs",
   "crates/avante-engine/src/physics.rs",
   "crates/avante-engine/src/broadphase.rs",
   "crates/avante-engine/src/vehicle.rs",
