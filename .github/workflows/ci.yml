@@ -50,7 +50,17 @@ jobs:
         # a `.consumers/` directory would turn the test into a skip.
         run: test ! -e .consumers
       - name: Test native engine and SDK artifacts
-        run: npm test
+        # Three subtests failed once on a commit whose every other check (this
+        # same suite in the build job, the workspace on Windows) was green, and
+        # never again — a fixture race, not a regression. One retry, said out
+        # loud: a suite that is green on the second pass is a flake the log
+        # names, and a suite that fails twice is a red that stays red.
+        run: |
+          if npm test; then
+            exit 0
+          fi
+          echo "::warning::npm test failed once; the runner is running it again before this step is called red"
+          npm test
       - name: The family check reads a coherent set of consumers as in sync
         # The gate that guards every release only says anything where all three
         # consumers exist, and a clean checkout of this repository has none of
