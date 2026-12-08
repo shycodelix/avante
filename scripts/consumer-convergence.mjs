@@ -91,31 +91,43 @@ async function pinnedRevision(consumer) {
   return { revision, problem: null };
 }
 
-/** How far a pin sits from `master`, and whether it sits on it at all. */
+/** How far a pin sits from `master`, whether it sits on it at all, and how old it is. */
 async function distance(revision) {
   const compare = await get(`${API}/repos/${ENGINE}/compare/${revision}...${BRANCH}`);
-  if (!compare) return { state: "unreachable", behind: null };
+  if (!compare) return { state: "unreachable", behind: null, pinnedAt: null };
   // "behind" is the pin's own word for it: the base is the pin and the head is
   // master, so `behind_by` is how many commits the pin does not have yet.
   if (compare.status === "behind" || compare.status === "identical") {
-    return { state: compare.status === "identical" ? "current" : "behind", behind: compare.behind_by ?? 0 };
+    return {
+      state: compare.status === "identical" ? "current" : "behind",
+      behind: compare.behind_by ?? 0,
+      pinnedAt: compare.base_commit?.commit?.committer?.date ?? null,
+    };
   }
   // "ahead" means the pin carries commits master does not: a side branch, which
   // the next rebase drops. "diverged" is the same problem in both directions.
-  return { state: compare.status === "ahead" ? "on a side branch" : "diverged", behind: null };
+  return { state: compare.status === "ahead" ? "on a side branch" : "diverged", behind: null, pinnedAt: null };
 }
 
 const rows = [];
 const head = await get(`${API}/repos/${ENGINE}/commits/${BRANCH}?per_page=1`);
 
+/** The pin's age in whole hours, from the commit the pin names. */
+const ageHours = (pinnedAt) => {
+  if (!pinnedAt) return null;
+  const then = Date.parse(pinnedAt);
+  if (!Number.isFinite(then)) return null;
+  return Math.max(0, Math.floor((Date.now() - then) / 3_600_000));
+};
+
 for (const consumer of CONSUMERS) {
   const { revision, problem } = await pinnedRevision(consumer);
   if (problem) {
-    rows.push({ id: consumer.id, revision: "-", state: problem, behind: null });
+    rows.push({ id: consumer.id, revision: "-", state: problem, behind: null, pinnedAt: null, ageH: null });
     continue;
   }
-  const { state, behind } = await distance(revision);
-  rows.push({ id: consumer.id, revision, state, behind });
+  const { state, behind, pinnedAt } = await distance(revision);
+  rows.push({ id: consumer.id, revision, state, behind, pinnedAt, ageH: ageHours(pinnedAt) });
 }
 
 const width = Math.max(4, ...rows.map((row) => row.id.length));
@@ -127,7 +139,8 @@ if (JSON_OUT) {
   console.log(`${ENGINE}@${BRANCH}: ${short(head?.sha)}`);
   for (const row of rows) {
     const behind = typeof row.behind === "number" ? `  ${row.behind} behind` : "";
-    console.log(`  ${row.id.padEnd(width)}  ${short(row.revision)}  ${row.state}${behind}`);
+    const age = row.ageH === null ? "" : `  pinned ${row.ageH}h ago`;
+    console.log(`  ${row.id.padEnd(width)}  ${short(row.revision)}  ${row.state}${behind}${age}`);
   }
 }
 
@@ -139,10 +152,13 @@ if (summary) {
     "",
     `Engine \`${ENGINE}\` @ \`${BRANCH}\`: \`${short(head?.sha)}\``,
     "",
-    "| consumer | pinned | state | behind |",
-    "| --- | --- | --- | --- |",
+    "| consumer | pinned | state | behind | pin age |",
+    "| --- | --- | --- | --- | --- |",
     ...rows.map(
-      (row) => `| \`${row.id}\` | \`${short(row.revision)}\` | ${row.state} | ${row.behind ?? "-"} |`,
+      (row) =>
+        `| \`${row.id}\` | \`${short(row.revision)}\` | ${row.state} | ${row.behind ?? "-"} | ${
+          row.ageH === null ? "-" : `${row.ageH} h`
+        } |`,
     ),
     "",
   ];
