@@ -46,6 +46,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- close a doc-comment line that lost its margin (3e67367)
 - fire the parity shots from each side's resting eye (75b1615)
 - judge engine identity by what compiles, not the whole crate tree (b30bb6f)
 - create `.consumers/` before a fixture needs it (0ae835c)
@@ -81,6 +82,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (973ce69)
+- rebuild the avante engine (57d88d4)
 - rebuild the avante engine (0e0c240)
 - rebuild the avante engine (9400a3c)
 - rebuild the avante engine (fdc27d9)
@@ -178,6 +181,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- one fixture both ports answer, and a bench that gates it (fa95a72)
 - import the batch, SRT and namespace helpers the suite uses (a0b8714)
 - name the failing tests at the end of the run (daf1d0a)
 - ask the mirror the same shot from the same eye height (0aecac0)
@@ -210,4 +214,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 212 commits scanned -->
+<!-- 216 commits scanned -->
