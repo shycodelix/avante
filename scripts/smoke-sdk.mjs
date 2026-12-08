@@ -1600,6 +1600,31 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   pool.dispose();
 }
 
+/* ---------- ui-rune: the colourway record, counted before the inventory ---------- */
+{
+  const ui = await import(`${SDK}/ui-rune.js`);
+
+  // Four capsules, each carrying three dark-ground and three paper channels
+  // with real hex values, and an unknown or missing id resolving to the
+  // default instead of undefined tokens. This sits before the check
+  // inventory: the golden contract only counts the checks that have run so
+  // far, and the springs section below the inventory is outside its count.
+  equal(Object.keys(ui.COLORWAYS).length, 4, "four colourway capsules ship");
+  for (const id of ["core", "volt-cobalt", "sunset-mint", "carbon-lime"]) {
+    const capsule = ui.resolveColorway(id);
+    check(
+      capsule.accent.length === 3 &&
+        capsule.paper.length === 3 &&
+        [capsule.accent, capsule.paper].every((steps) =>
+          steps.every((hex) => /^#[0-9a-f]{6}$/.test(hex)),
+        ),
+      `${capsule.label} carries three dark and three paper channels`,
+    );
+  }
+  equal(ui.resolveColorway("gone"), ui.COLORWAYS.core, "an unknown capsule id resolves to the default");
+  equal(ui.resolveColorway(undefined).id, ui.DEFAULT_COLORWAY, "a missing capsule id resolves to the default too");
+}
+
 /* ---------- the check inventory is a contract of its own ---------- */
 {
   const golden = new URL("./sdk-checks.golden.json", import.meta.url);
@@ -1680,24 +1705,6 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   stack.clear();
   equal(stack.depth, 0, "clear empties the stack");
   check(seen.length >= 3, "every change was announced");
-
-  // The colourway record the consumer site mirrors: four capsules, each with
-  // three dark-ground and three paper channels, and an unknown or missing id
-  // falling back to the default instead of rendering undefined tokens.
-  equal(Object.keys(ui.COLORWAYS).length, 4, "four colourway capsules ship");
-  for (const id of ["core", "volt-cobalt", "sunset-mint", "carbon-lime"]) {
-    const capsule = ui.resolveColorway(id);
-    check(
-      capsule.accent.length === 3 &&
-        capsule.paper.length === 3 &&
-        [capsule.accent, capsule.paper].every((steps) =>
-          steps.every((hex) => /^#[0-9a-f]{6}$/.test(hex)),
-        ),
-      `${capsule.label} carries three dark and three paper channels`,
-    );
-  }
-  equal(ui.resolveColorway("gone"), ui.COLORWAYS.core, "an unknown capsule id resolves to the default");
-  equal(ui.resolveColorway(undefined).id, ui.DEFAULT_COLORWAY, "a missing capsule id resolves to the default too");
 }
 
 /* ---------- web: a selector wakes for its own key only ---------- */
