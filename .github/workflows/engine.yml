@@ -125,6 +125,12 @@ jobs:
     name: Consumer drift
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    # The check is read-only, but both notification steps write an issue. The
+    # token is read-only by default on a dispatch, so the close step failed
+    # after a passing check and turned a green family red.
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -174,6 +180,9 @@ jobs:
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
+          # Same reason as the report step: every checkout is a subdirectory,
+          # so gh cannot infer the repository from the working directory.
+          GH_REPO: ${{ github.repository }}
         run: |
           title="Consumer drift: a checkout is not on the current engine"
           existing=$(gh issue list --search "\"$title\" in:title" --state open --json number --jq '.[0].number')
