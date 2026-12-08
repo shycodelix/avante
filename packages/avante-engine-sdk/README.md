@@ -123,3 +123,38 @@ Memory rules, briefly:
 or the module is missing, it constructs the JavaScript `Mirror`, which answers
 every documented call with the same maths over the same `STATE` shape. A game
 therefore always boots; `engine.backend` tells the HUD which one it got.
+
+## Media compute
+
+`media-compute` is the one place a clip is scored, captioned and framed, on both
+sides of the boundary. Clipfarm's Rust scorer
+(`crates/clipfarm-core/src/analyze.rs`) and `crates/avante-engine/src/media.rs`
+share its table with `scoreWindow` here, term for term, and all three pin the
+same golden vector in their tests.
+
+| Term | Signal | Points | When |
+| --- | --- | --- | --- |
+| `platform-length` | retention | +9 | window is 18–52 s |
+| `dense-speech` | pacing | +8 | ≥72 % of the window is speech |
+| `loose-speech` | pacing | −6 | <40 % of the window is speech |
+| `high-energy` | pacing | +5 | peak loudness above −24 dBFS |
+| `opens-with-question` | hook | +6 | a `?` in the first 8 s |
+| `niche-keywords` | hook | +3 each (max 3) | niche words spoken |
+| `reaction` | hook | +5 | `haha`/`laugh`/`applause`/`crowd` |
+| `strong-opening` | hook | +4 | opens with `never`/`nobody`/`the truth`/`how`/`why`/`actually` |
+| `speech-pace` | pacing | +5 | 2.2–5.2 words per second |
+| `over-ceiling` | retention | −8 | longer than the profile's ceiling |
+
+The base is **28**. `total` is the sum clamped to 0–100; `hook`, `pacing` and
+`retention` are that window's points for one signal spread onto 0–100 (50 means
+no term for it fired); `clarity` is the mean word confidence, or `null` when the
+transcript kept none, and never moves the total.
+
+Scoring a batch: build `clipContext({ words, speech })` once and pass it as
+`context` (or call `scoreWindows(windows, { words, speech })`), which reads the
+transcript once instead of once per candidate.
+
+Crops only: `reframeCrops` returns rectangles inside the source, never a scale,
+so an exported clip keeps the pixels it was shot at.
+
+`docs/MEDIA.md` is the longer version.

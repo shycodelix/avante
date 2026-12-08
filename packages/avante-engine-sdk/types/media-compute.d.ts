@@ -80,6 +80,8 @@ export declare function scoreWindow(options?: {
   peakDb?: number;
   /** The profile's ceiling in seconds. */
   maxSeconds?: number;
+  /** Built once with `clipContext`; replaces `words`/`speech` for this call. */
+  context?: ClipContext | null;
 }): WindowScore;
 
 export declare function hookLine(opening: string, nicheLabel?: string, start?: number): string;
@@ -118,6 +120,9 @@ export declare function captionBox(
   placement?: "lower-third" | "center",
 ): { x: number; y: number; width: number; height: number; zone: SafeZone };
 
+/** A crop keeps the whole frame it shows; a fit is letterboxed on a blur. */
+export type CropRect = ViewportRect & { mode: "crop" };
+
 export type ReframePreset = "full-crop" | "focus-left" | "focus-right" | "split-facecam" | "blurred-backdrop";
 
 export interface ViewportRect {
@@ -137,12 +142,62 @@ export declare const REFRAME_PRESETS: Readonly<
 export declare function reframeCrops(
   source: { width: number; height: number },
   aspect: Aspect | number,
-  preset?: ReframePreset,
+  preset?: "blurred-backdrop",
   focus?: { x: number; y: number } | null,
-): ViewportRect[];
+): Array<ViewportRect & { mode: "fit"; background: "blur" }>;
+export declare function reframeCrops(
+  source: { width: number; height: number },
+  aspect: Aspect | number,
+  preset?: Exclude<ReframePreset, "blurred-backdrop">,
+  focus?: { x: number; y: number } | null,
+): CropRect[];
 
 export declare function mapPool<T, R>(
   items: Iterable<T>,
   limit: number,
   worker: (item: T, index: number) => Promise<R>,
 ): Promise<R[]>;
+
+/** The window-independent half of a scan, built once per transcript. */
+export interface ClipContext {
+  readonly words: Word[];
+  readonly lower: string[];
+  readonly spans: Array<[number, number]>;
+  readonly prefix: Float64Array;
+}
+
+export declare function clipContext(input?: { words?: Word[]; speech?: SpeechSegment[] }): ClipContext;
+
+/** Score every window of one transcript against one shared context. */
+export declare function scoreWindows(
+  windows: Array<{ start: number; end: number } | [number, number]>,
+  options?: Omit<Parameters<typeof scoreWindow>[0], "start" | "end" | "context"> & {
+    words?: Word[];
+    speech?: SpeechSegment[];
+  },
+): WindowScore[];
+
+/** Caption lines as an SRT, with `offset` (the clip's start) as zero. */
+export declare function captionSrt(lines: CaptionLine[], offset?: number): string;
+
+/** Every function above, as one frozen namespace a Worker can be handed. */
+export declare const MediaCompute: Readonly<{
+  peaks: typeof peaks;
+  rms: typeof rms;
+  downmix: typeof downmix;
+  meanAbsDiff: typeof meanAbsDiff;
+  sceneCuts: typeof sceneCuts;
+  timelineSegments: typeof timelineSegments;
+  toTransferable: typeof toTransferable;
+  fromTransferable: typeof fromTransferable;
+  clipContext: typeof clipContext;
+  scoreWindow: typeof scoreWindow;
+  scoreWindows: typeof scoreWindows;
+  hookLine: typeof hookLine;
+  captionLines: typeof captionLines;
+  withoutFillers: typeof withoutFillers;
+  captionSrt: typeof captionSrt;
+  captionBox: typeof captionBox;
+  reframeCrops: typeof reframeCrops;
+  mapPool: typeof mapPool;
+}>;

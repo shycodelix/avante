@@ -1,0 +1,56 @@
+# Media compute
+
+The clip pipeline is one table, implemented three times, pinned once.
+
+| Implementation | Where | What it does |
+| --- | --- | --- |
+| Rust, engine | `crates/avante-engine/src/media.rs` | `score_window`, `caption_lines`, `crop_rect` — no dependencies, native and wasm32 |
+| Rust, clipfarm | `crates/clipfarm-core/src/analyze.rs` | the original scorer the table came from |
+| TypeScript | `packages/avante-engine-sdk/src/media-compute.js` | the same table for a tab, a Worker or a Tauri webview |
+
+## Why three
+
+The scorer started in clipfarm, because that is where the product is. A window
+ranked in the desktop app and the same window ranked in a browser preview used
+to disagree the moment either side was tuned, and a disagreeing rank is a bug
+the user sees as "the good clip moved". So the table lives in one document (the
+README section above), every implementation tests the same golden vector, and a
+change that moves one number fails a build on whichever side did not move.
+
+The golden vector:
+
+```
+words:  why(0–0.3) does(0.3–0.6) this(0.6–0.9) haha(0.9–1.2)
+speech: 0–30 s, window 0–30 s, niche ["this"], peak −10 dBFS
+→ total 62, hook 75, pacing 86, retention 76
+→ hook line "why does this haha…"
+→ reasons: platform-length, almost no dead air, high energy,
+           1 niche hook words, reaction in the clip, strong opening line
+```
+
+## Batches
+
+`clipContext` is the window-independent half of a scan: the transcript in time
+order, a lowercased copy for keyword probes, and the speech spans for density.
+Building it once turns 2,000 candidate windows from 2,000 transcript sweeps into
+2,000 binary searches, which is what keeps a 20-minute scan inside a frame
+budget instead of inside a spinner.
+
+## Frames
+
+`reframeCrops` never scales. Every rectangle it returns is inside the source, so
+a 4K clip exports 4K pixels and a phone recording is never stretched to fill a
+9:16 frame. The templates are:
+
+| Preset | Mode | What it shows |
+| --- | --- | --- |
+| `full-crop` | crop | largest rect of the target aspect, centred |
+| `focus-left` / `focus-right` | crop | the same rect slid to the speaker |
+| `split-facecam` | split | gameplay band above a facecam band, both cropped |
+| `blurred-backdrop` | fit | the whole frame, letterboxed on a blur |
+
+## Off the main thread
+
+`mapPool` bounds the export queue: `mapPool(clips, 3, render)` runs three at a
+time and keeps their order. `MediaCompute` is the whole module as one frozen
+namespace, so a Worker can be handed a single import.

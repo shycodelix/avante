@@ -124,15 +124,41 @@ function clamp(value, low, high) {
   return value < low ? low : value > high ? high : value;
 }
 
+/**
+ * Index just past the first word that ends after `time`.
+ *
+ * Caption words arrive in time order, so the window's slice is two binary
+ * searches away. The previous version filtered the whole transcript per
+ * candidate window, which is the difference between O(windows × words) and
+ * O(windows × log words) on a 20-minute scan.
+ */
+function lowerBound(words, time) {
+  let low = 0;
+  let high = words.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (words[middle].end <= time) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 /** The words spoken inside [start, end), in transcript order. */
 function wordsBetween(words, start, end) {
-  return words.filter((word) => word.end > start && word.start < end);
+  const out = [];
+  for (let index = lowerBound(words, start); index < words.length && words[index].start < end; index += 1) {
+    out.push(words[index]);
+  }
+  return out;
+}
+
+/** The words in a slice joined by single spaces, as the scorer reads them. */
+function joined(list) {
+  return list.map((word) => word.text).join(" ");
 }
 
 function textBetween(words, start, end) {
-  return wordsBetween(words, start, end)
-    .map((word) => word.text)
-    .join(" ");
+  return joined(wordsBetween(words, start, end));
 }
 
 /** Seconds of speech inside the window, from VAD or transcript segment bounds. */
@@ -163,15 +189,26 @@ export function scoreWindow(options = {}) {
     nicheLabel = "clip",
     peakDb = -60,
     maxSeconds = 60,
+    // The shared half of a scan: see `clipContext`. Passing it turns N scans of
+    // the transcript into one per batch.
+    context = null,
   } = options;
 
   const duration = Math.max(end - start, 0.1);
-  const density = clamp(speechOverlap(speech, start, end) / duration, 0, 1);
-  const windowWords = wordsBetween(words, start, end);
-  const text = windowWords.map((word) => word.text).join(" ").toLowerCase();
-  const opening = textBetween(windowWords, start, start + 8);
+  const slice = context
+    ? sliceBetween(context, start, end)
+    : { words: wordsBetween(words, start, end), lower: null, spoken: null };
+  const windowWords = slice.words;
+  const text = (slice.lower ? slice.lower.join(" ") : joined(windowWords)).toLowerCase();
+  const opening = context
+    ? joined(windowWords.filter((word) => word.end <= start + 8))
+    : textBetween(words, start, start + 8);
   const openingLower = opening.toLowerCase();
   const pace = windowWords.length / duration;
+  // The density either came from the caller's spans or from the sweep above;
+  // both answer "spoken seconds inside this window".
+  const spokenSeconds = slice.spoken ?? speechOverlap(speech, start, end);
+  const density = clamp(spokenSeconds / duration, 0, 1);
 
   const terms = [];
   const reasons = [];
@@ -358,6 +395,61 @@ export const REFRAME_PRESETS = Object.freeze({
 
 const ASPECT_RATIOS = Object.freeze({ "9:16": 9 / 16, "4:5": 4 / 5, "1:1": 1, "16:9": 16 / 9 });
 
+/**
+ * The half of a scan that does not depend on the window: the transcript in time
+ * order with a lowercased copy for keyword probes, and the speech spans as a
+ * prefix sum so "seconds spoken inside [a, b)" is two lookups.
+ *
+ * Built once per project and passed to every `scoreWindow` call as `context`;
+ * a scan of 2,000 candidate windows then reads the transcript once, not 2,000
+ * times.
+ */
+export function clipContext({ words = [], speech = [] } = {}) {
+  const sorted = words.slice().sort((a, b) => a.start - b.start || a.end - b.end);
+  const lower = sorted.map((word) => String(word.text ?? "").toLowerCase());
+  const spans = speech.map(({ start, end }) => [start, end]).sort((a, b) => a[0] - b[0]);
+  const prefix = new Float64Array(spans.length + 1);
+  for (let index = 0; index < spans.length; index += 1) {
+    prefix[index + 1] = prefix[index] + Math.max(0, spans[index][1] - spans[index][0]);
+  }
+  return { words: sorted, lower, spans, prefix };
+}
+
+/** First word index whose end is after `time`, by binary search. */
+function sliceStart(context, time) {
+  let low = 0;
+  let high = context.words.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (context.words[middle].end <= time) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+/**
+ * The window's slice of a `clipContext`: the words that overlap `[start, end)`,
+ * their lowercased text, and the speech seconds inside it.
+ */
+function sliceBetween(context, start, end) {
+  const first = sliceStart(context, start);
+  let last = first;
+  while (last < context.words.length && context.words[last].start < end) last += 1;
+  const words = context.words.slice(first, last);
+  const lower = context.lower.slice(first, last);
+
+  // Seconds of speech inside the window, from the prefix sum minus the parts
+  // of the first and last overlapping spans that fall outside it.
+  let spoken = 0;
+  for (let index = 0; index < context.spans.length; index += 1) {
+    const [spanStart, spanEnd] = context.spans[index];
+    if (spanEnd <= start) continue;
+    if (spanStart >= end) break;
+    spoken += Math.max(0, Math.min(spanEnd, end) - Math.max(spanStart, start));
+  }
+  return { words, lower, spoken };
+}
+
 function aspectValue(aspect) {
   if (typeof aspect === "number" && aspect > 0) return aspect;
   const named = ASPECT_RATIOS[aspect];
@@ -408,6 +500,56 @@ export function reframeCrops(source, aspect, preset = "full-crop", focus = null)
 }
 
 /**
+ * Score every candidate window of one project, reading the transcript once.
+ *
+ * The context is built here, not by the caller, so a surface that ranks a batch
+ * cannot accidentally fall back to the per-window sweep.
+ */
+export function scoreWindows(windows, options = {}) {
+  const { words = [], speech = [], ...shared } = options;
+  const context = clipContext({ words, speech });
+  return windows.map((window) =>
+    scoreWindow({
+      ...shared,
+      start: window.start ?? window[0],
+      end: window.end ?? window[1],
+      context,
+    }),
+  );
+}
+
+/**
+ * Caption lines as an SRT, with the clip's start as the zero point.
+ *
+ * `offset` is the clip's start in source time: a subtitle track burned beside a
+ * clip begins at zero, not at whatever minute the moment came from.
+ */
+export function captionSrt(lines, offset = 0) {
+  const stamp = (seconds) => {
+    const total = Math.max(0, seconds - offset);
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const secs = Math.floor(total % 60);
+    const millis = Math.round((total - Math.floor(total)) * 1000);
+    // A rounded millisecond can carry into the next second; clamp it back so a
+    // cue never reads `00:00:05,1000`.
+    const millisClamped = Math.min(millis, 999);
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")},${String(millisClamped).padStart(3, "0")}`;
+  };
+  let previousEnd = -1;
+  return lines
+    .map((line, index) => {
+      // Monotonic cues: an edit that moved a word earlier must not produce a
+      // cue that starts before the one above it ends.
+      const start = Math.max(line.start, previousEnd);
+      const end = Math.max(line.end, start);
+      previousEnd = end;
+      return `${index + 1}\n${stamp(start)} --> ${stamp(end)}\n${line.text}\n`;
+    })
+    .join("\n");
+}
+
+/**
  * Run `worker` over `items` with at most `limit` in flight, preserving order.
  *
  * The export queue is the one place a batch job must not become an unthrottled
@@ -428,3 +570,28 @@ export async function mapPool(items, limit, worker) {
   await Promise.all(lanes);
   return results;
 }
+
+/**
+ * One import for a Worker: `importScripts`-style consumers (and anyone tired of
+ * a twelve-line import list) can take the module as a namespace object.
+ */
+export const MediaCompute = Object.freeze({
+  peaks,
+  rms,
+  downmix,
+  meanAbsDiff,
+  sceneCuts,
+  timelineSegments,
+  toTransferable,
+  fromTransferable,
+  clipContext,
+  scoreWindow,
+  scoreWindows,
+  hookLine,
+  captionLines,
+  withoutFillers,
+  captionSrt,
+  captionBox,
+  reframeCrops,
+  mapPool,
+});
