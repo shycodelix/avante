@@ -15,8 +15,15 @@
 //! fastest batch is the one that ran with the machine to itself and is the
 //! closest thing to the code's own cost. The check threshold is still 25 % plus
 //! two nanoseconds, because a committed baseline outlives the machine it was
-//! recorded on — and twice the baseline for a row under 150 ns, where the number
-//! is the cost of the call rather than the cost of the engine.
+//! recorded on — and twice the baseline plus eight nanoseconds for a row under
+//! 150 ns, where the number is the cost of the call rather than the cost of the
+//! engine and a shared runner moves it by whole nanoseconds at a time.
+//!
+//! A row is also never measured in a batch shorter than two milliseconds. An
+//! eight-nanosecond query in a two-thousand-iteration batch is seventeen
+//! microseconds of work, which is the same order as one scheduler hiccup on a
+//! runner building somebody else's repository; the batch is lengthened until it
+//! is long enough for the fastest of five to mean something.
 //!
 //! That machine may also be slower or busier than the one reading the baseline,
 //! so every pass samples a fixed lump of integer work that touches no engine
@@ -46,6 +53,18 @@ const FLOOR_NS: f64 = 2.0;
 /// engine, so cheap rows are gated at twice the baseline instead.
 const CHEAP_NS: f64 = 150.0;
 const CHEAP_REGRESSION: f64 = 2.0;
+/// ...plus this much absolute headroom. A timer, a syscall or a frequency
+/// change moves a sub-microsecond row by a fixed handful of nanoseconds: eight
+/// times a 8.7 ns baseline is 70 ns, but twice it is 19 ns, and 19 ns is a
+/// flake on a runner that is doing anything else.
+const CHEAP_FLOOR_NS: f64 = 8.0;
+/// No timed batch may be shorter than this. Below a millisecond the sample is
+/// measuring interrupt jitter as much as the query, and scaling the batch up is
+/// cheaper than a retry that cannot help.
+const MIN_BATCH_NS: f64 = 2_000_000.0;
+/// The batch growth stops here, so a genuinely instant query cannot spin for a
+/// second per sample.
+const MAX_ITERATIONS: usize = 2_000_000;
 /// How many passes a failing check may take before it reports.
 const ATTEMPTS: usize = 3;
 /// The row that says how fast this host was, so the rest can be scaled to it.
@@ -137,10 +156,16 @@ fn flag(args: &[String], name: &str) -> Option<String> {
 }
 
 /// Times one operation and prints its row.
+///
+/// `iterations` is a starting point, not a promise: the batch is warmed up and
+/// then grown until one batch takes at least [`MIN_BATCH_NS`], so a row whose
+/// cost is a few nanoseconds is still averaged over a window a shared host
+/// cannot fill with one interrupt.
 pub fn report(name: &'static str, count: usize, iterations: usize, mut operation: impl FnMut()) -> Result {
     for _ in 0..(iterations / 10).max(32) {
         operation();
     }
+    let iterations = batch_length(iterations, &mut operation);
 
     let mut samples = [Duration::ZERO; SAMPLES];
     for sample in &mut samples {
@@ -160,6 +185,25 @@ pub fn report(name: &'static str, count: usize, iterations: usize, mut operation
         1_000_000_000.0 / ns_per_query
     );
     Result { name, count, ns: ns_per_query }
+}
+
+/// Grow the batch until one pass of it takes at least [`MIN_BATCH_NS`]. The
+/// growth is geometric (at least double), so a cheap row settles in a couple of
+/// passes instead of measuring its way there.
+fn batch_length(start: usize, operation: &mut impl FnMut()) -> usize {
+    let mut iterations = start.max(1);
+    loop {
+        let started = Instant::now();
+        for _ in 0..iterations {
+            operation();
+        }
+        let elapsed = started.elapsed().as_nanos() as f64;
+        if elapsed >= MIN_BATCH_NS || iterations >= MAX_ITERATIONS {
+            return iterations;
+        }
+        let factor = (MIN_BATCH_NS / elapsed.max(1.0)).clamp(2.0, 64.0);
+        iterations = ((iterations as f64 * factor).ceil() as usize).min(MAX_ITERATIONS);
+    }
 }
 
 /// Rows are `name<TAB>count<TAB>nanoseconds`. A `#` line is a comment, so the
@@ -236,7 +280,7 @@ fn check_baseline(path: &str, results: &[Result]) -> usize {
         };
         compared += 1;
         let allowed = if *previous < CHEAP_NS {
-            previous * scale * CHEAP_REGRESSION + FLOOR_NS
+            previous * scale * CHEAP_REGRESSION + CHEAP_FLOOR_NS
         } else {
             previous * scale * REGRESSION + FLOOR_NS
         };
