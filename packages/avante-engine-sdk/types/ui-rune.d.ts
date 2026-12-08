@@ -39,6 +39,9 @@ export declare const COLORWAYS: Readonly<Record<string, Colorway>>;
 
 export declare const DEFAULT_COLORWAY: "core";
 
+/** The capsule ids in switcher order. */
+export declare const COLORWAY_IDS: readonly string[];
+
 /** Unknown or missing ids resolve to the default capsule. */
 export declare function resolveColorway(id: string | null | undefined): Colorway;
 

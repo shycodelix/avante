@@ -10,6 +10,9 @@
    solver, the broadphase, and the media maths that has to agree with Rust.
 
    Headless on purpose: no browser, no DOM, no site code.
+
+   Adding checks: they must run before the check-inventory block near the end —
+   the golden only counts the checks that have executed by then.
    --------------------------------------------------------------------------- */
 
 const problems = [];
@@ -1610,6 +1613,8 @@ check(typeof facade.detectTier === "function", "the facade lost detectTier");
   // inventory: the golden contract only counts the checks that have run so
   // far, and the springs section below the inventory is outside its count.
   equal(Object.keys(ui.COLORWAYS).length, 4, "four colourway capsules ship");
+  equal(ui.COLORWAY_IDS.length, 4, "the capsule id list names four capsules");
+  equal(ui.COLORWAY_IDS[0], "core", "the id list starts on the default capsule");
   for (const id of ["core", "volt-cobalt", "sunset-mint", "carbon-lime"]) {
     const capsule = ui.resolveColorway(id);
     check(

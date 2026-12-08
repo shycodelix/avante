@@ -93,6 +93,14 @@ export const COLORWAYS = Object.freeze({
 export const DEFAULT_COLORWAY = "core";
 
 /**
+ * The capsule ids in switcher order, as a frozen list. The reference consumer
+ * validates a stored capsule against this list before it touches
+ * `<html data-colorway>`; mirroring the record's keys is safer than a hand-kept
+ * array, which is exactly the second list that drifts.
+ */
+export const COLORWAY_IDS = Object.freeze(Object.keys(COLORWAYS));
+
+/**
  * Resolve a stored capsule id to its record. An unknown, missing or tampered id
  * resolves to the default: a surface never renders with tokens that do not
  * exist, which is how a persisted preference from an older build breaks a page.
