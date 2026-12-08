@@ -47,6 +47,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- count the colourway checks before the golden inventory (ba19b3a)
 - clear the lints a Windows gate would deny (06c6cd1)
 - close a doc-comment line that lost its margin (3e67367)
 - fire the parity shots from each side's resting eye (75b1615)
@@ -84,6 +85,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c8877c1)
 - rebuild the avante engine (374b6d3)
 - rebuild the avante engine (03dee8a)
 - rebuild the avante engine (1bf0863)
@@ -191,6 +193,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- pin the colourway record in smoke-sdk (89170d9)
 - replay one scripted world on both runtimes (bc15dae)
 - count allocations per thread, not per process (f687bea)
 - measure what a fixed step allocates (3c7f8e1)
@@ -227,4 +230,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 232 commits scanned -->
+<!-- 235 commits scanned -->
