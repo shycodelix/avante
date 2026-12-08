@@ -513,7 +513,7 @@ function sliceBetween(context, start, end) {
  * spans already running when the window opens (their fronts clip) and any span
  * that runs past its end (its tail is dropped). Walking the whole span list per
  * window is what made a 2,000-window scan do 2,000 sweeps; this reads the
-transcript once and then answers a window with two searches.
+ * transcript once and then answers a window with two searches.
  */
 function spokenBetween(context, start, end) {
   const { spans, prefix } = context;
