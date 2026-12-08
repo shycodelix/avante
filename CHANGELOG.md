@@ -83,6 +83,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1bf0863)
+- rebuild the avante engine (8c9a374)
 - rebuild the avante engine (c11c71c)
 - rebuild the avante engine (55bb279)
 - rebuild the avante engine (8e2a5a0)
@@ -186,6 +188,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- replay one scripted world on both runtimes (bc15dae)
 - count allocations per thread, not per process (f687bea)
 - measure what a fixed step allocates (3c7f8e1)
 - one fixture both ports answer, and a bench that gates it (fa95a72)
@@ -221,4 +224,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 224 commits scanned -->
+<!-- 228 commits scanned -->
