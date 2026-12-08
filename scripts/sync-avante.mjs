@@ -248,6 +248,20 @@ function buildManifest() {
       "av_stats", "av_stats_len", "av_height", "av_biome", "av_sector", "av_sector_len",
       "av_sector_digest",
     ],
+    // The typed surface, additive: every name below is a `wasm-bindgen` export
+    // that did not exist before the open-world pass. Nothing above changed, so a
+    // consumer on the raw ABI never has to move.
+    bindings: [
+      "Streamer", "Streamer.new", "Streamer.move_to", "Streamer.instantiate",
+      "Streamer.recycled_ids", "Streamer.recycled", "Streamer.live",
+      "Streamer.sector_size", "Streamer.placement_at",
+      "Rig", "Rig.update", "Rig.samples", "Rig.blend", "Rig.state", "Rig.jump",
+      "Nav", "Nav.grid", "Nav.path", "Nav.path_cost", "Nav.nodes", "Nav.add_agent",
+      "Nav.step_crowd", "Nav.agents", "Nav.closest",
+      "WheeledCar", "WheeledCar.controls", "WheeledCar.advance", "WheeledCar.state",
+      "WheeledCar.contacts", "WheeledCar.steering_lock", "WheeledCar.torque_at",
+      "ground_query",
+    ],
     upstream: {
       repo: FAMILY_REPO,
       branch: "master",

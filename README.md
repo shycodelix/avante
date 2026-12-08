@@ -540,3 +540,43 @@ A pin that ships the same engine from far enough back is still wrong, so
 `--check` fails one sitting more than `--max-behind` commits behind (25 by
 default) even though the module bytes match. Raise it deliberately for a release
 train that is mid-flight; do not raise it to make a red check green.
+
+## The open-world modules
+
+The arena modules above (`ecs`, `physics`, `broadphase`, `vehicle`, `procgen`)
+are what the shooting gallery needs. A city needs seven more, and each is its own
+module with its own tests:
+
+| Module | What it owns | The test that keeps it honest |
+| --- | --- | --- |
+| `world` | Sparse-set entity/component storage, typed handles, dense-order queries, a 120 Hz `World::step` | `iteration_order_is_the_insertion_and_removal_sequence`, `seven_step_proves_the_same_inputs_replay_to_the_same_hash` |
+| `colliders` | Capsules and discs, exact capsule-vs-box sweep, exact distance, the ground query | `a_walk_stops_a_radius_from_the_wall`, `distance_is_exact_for_a_capsule_beside_and_above_a_box` |
+| `body` | Fixed-step bodies, gravity, friction, restitution, sleeping, tabletop props | `a_dropped_sphere_lands_and_rests_then_sleeps`, `the_same_inputs_make_the_same_bodies_hash` |
+| `driving` | Torque curve, gearbox with shift points, per-wheel grip/slip, handbrake, speed-sensitive lock, `wheelRadius` contact | `the_gearbox_upshifts_at_its_point_and_does_not_hunt`, `the_contact_solver_reports_contact_and_wheelspin` |
+| `nav` | Waypoint graph + A*, seek/arrive/avoid/follow-lane, a crowd with local avoidance | `a_star_finds_the_shortest_grid_route_in_a_stable_order`, `a_crowd_walking_at_one_goal_never_interpenetrates` |
+| `anim` | Named states, cross-fade transitions, blend tree, clip-time `Mixer` | `a_cross_fade_moves_the_weight_from_one_clip_to_the_other`, `the_blend_tree_interpolates_between_authored_speeds` |
+| `stream` | `(worldSeed, sectorX, sectorZ, slotIndex)` placement, ring loader, recycled counter | `placement_is_a_pure_function_of_the_four_numbers`, `one_sector_forward_recycles_one_column_and_instantiates_one` |
+
+None of them touches a GPU, a window, a file or the clock: they compile for
+`wasm32-unknown-unknown` without a feature flag and run in a worker. The three
+rules they share are the same three the arena keeps — no `HashMap` iteration in a
+simulation path, no wall-clock time inside a step, and a state hash that a replay
+can compare.
+
+### From JavaScript
+
+`packages/avante-engine-sdk/src/sim.js` is the JavaScript side of the same
+modules, exported through `@avante/engine`:
+
+* **Pure functions are mirrored in full** — sector placement, the ring loader's
+  bookkeeping, the blend tree and the fixed-step accumulator — and held to
+  `crates/avante-engine/tests/fixtures/stream-golden.json`, the same file
+  `tests/stream.rs` reads. `scripts/test-sim.mjs` fails if the two ports drift.
+* **Simulations are delegated** to the typed module through `attachSim(wasm)`,
+  which returns adapters for `Streamer`, `Rig`, `Nav`, `WheeledCar` and
+  `ground_query`, or `null` when the module was built without the `bindings`
+  feature. A second physics engine in JavaScript would be a second set of
+  physics, so the seam is explicit instead.
+
+The typed exports are additive: the 25 raw ABI functions are unchanged, and
+`avante.manifest.json` lists every new binding under `bindings`.

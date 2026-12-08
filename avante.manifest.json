@@ -60,28 +60,62 @@
     "av_sector_len",
     "av_sector_digest"
   ],
+  "bindings": [
+    "Streamer",
+    "Streamer.new",
+    "Streamer.move_to",
+    "Streamer.instantiate",
+    "Streamer.recycled_ids",
+    "Streamer.recycled",
+    "Streamer.live",
+    "Streamer.sector_size",
+    "Streamer.placement_at",
+    "Rig",
+    "Rig.update",
+    "Rig.samples",
+    "Rig.blend",
+    "Rig.state",
+    "Rig.jump",
+    "Nav",
+    "Nav.grid",
+    "Nav.path",
+    "Nav.path_cost",
+    "Nav.nodes",
+    "Nav.add_agent",
+    "Nav.step_crowd",
+    "Nav.agents",
+    "Nav.closest",
+    "WheeledCar",
+    "WheeledCar.controls",
+    "WheeledCar.advance",
+    "WheeledCar.state",
+    "WheeledCar.contacts",
+    "WheeledCar.steering_lock",
+    "WheeledCar.torque_at",
+    "ground_query"
+  ],
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "d62e4ffa0bfe4ef941a03d96cfd93a615903f48c"
+    "commit": "30efb1cc1e4703041c9b4c97beb1cd69d1a73303"
   },
   "artifacts": {
     "raw": {
       "path": "public/avante/avante_engine.wasm",
       "bytes": 88971,
-      "sha256": "0e336f96c344dd30398f1d738ced18c8b659870f6ffa4abfa8cadac360985866"
+      "sha256": "93d755da3f4c23eab407a33e11426eb9fd882321cf67c1395c9bc701a99d49f6"
     },
     "bindings": {
       "path": "public/avante/pkg/avante_engine_bg.wasm",
-      "bytes": 114046,
-      "sha256": "bc1a34da343c63d57ad6b0b0b4657e89dc2146bcb4b4d14369c7a3e40d511689",
+      "bytes": 181870,
+      "sha256": "9839b3d5475241c2a2472ec9703086d6ad27815abcec1b4900fc4f1c3ff02f79",
       "glue": "public/avante/pkg/avante_engine.js",
-      "glueSha256": "fdfd083b027e9232ede06661fab8b1073ff51ba5b09bbde30af59cb76737f52e"
+      "glueSha256": "5a2b22aa8431b585b5b3565394bf754a1115a474ca1a9b8ac869280a609f04bd"
     }
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "0e6287f663cd14532783529970f39273882f0a774d45c3571858c6cb253fdcb8",
+    "sha256": "afc6c7687dcd190588e05042d3864d279fa780893f62c2a7d12a340b52f361bd",
     "modules": [
       "index",
       "app",
@@ -94,6 +128,7 @@
       "physics-input",
       "procgen",
       "render",
+      "sim",
       "ui-rune",
       "web"
     ]

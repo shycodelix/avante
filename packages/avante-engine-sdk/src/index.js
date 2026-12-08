@@ -9,6 +9,7 @@
      ./physics-input  spatial hash, swept rays, cm/360 sensitivity
      ./media-compute  waveform peaks, loudness, scene cuts, transferable buffers
      ./procgen        deterministic sectors, terrain, landmarks, streaming
+     ./sim            the open-world modules: stream ring, fixed clock, blend, WASM adapters
      ./assets         the free/CC0 catalogue, dedupe pool, per-frame budget
      ./web            selectors, dirty regions, idle work, write budget
      ./app            host command bus, cancellation, offline manifest
@@ -23,6 +24,7 @@ export * from "./render.js";
 export * from "./physics-input.js";
 export * from "./media-compute.js";
 export * from "./procgen.js";
+export * from "./sim.js";
 export * from "./assets.js";
 export * from "./web.js";
 export * from "./app.js";

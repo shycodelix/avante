@@ -1,0 +1,15 @@
+{
+  "note": "Baked from the Rust engine with `cargo run -p avante-engine --example bake_stream`; asserted by tests/stream.rs and scripts/test-sim.mjs, so the JS mirror and the Rust module cannot drift apart silently.",
+  "seed": 1234,
+  "sector": [2, -1],
+  "slot": 5,
+  "hash": "1549232129398681251",
+  "placement": [0, 146.16837, 0, -16.456385, 6.146084, 0.8343526, 2],
+  "ring": {
+    "first_instantiate": 108,
+    "first_live": 108,
+    "moved_instantiate": 36,
+    "moved_recycle": 36,
+    "moved_recycled": 36
+  }
+}

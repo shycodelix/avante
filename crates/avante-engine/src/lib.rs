@@ -5,13 +5,20 @@
 //! native tests can drive it without a browser and the wasm ABI can hand it
 //! floats across the boundary.
 
+pub mod anim;
+pub mod body;
 pub mod broadphase;
+pub mod colliders;
+pub mod driving;
 pub mod ecs;
 pub mod media;
+pub mod nav;
 pub mod physics;
 pub mod procgen;
 pub mod scene;
+pub mod stream;
 pub mod vehicle;
+pub mod world;
 
 #[cfg(target_arch = "wasm32")]
 pub mod abi;
@@ -22,13 +29,22 @@ pub mod abi;
 #[cfg(all(target_arch = "wasm32", feature = "bindings"))]
 pub mod bindings;
 
+// `Prop` is procgen's scattered scenery; `TableProp` is the rigid prop on a table.
+pub use anim::{BlendTree, ClipSample, Mixer, StateMachine, Transition};
+pub use body::{Accumulator, Body, Bodies, Material, TableProp, Tabletop, FIXED_HZ, GRAVITY};
 pub use broadphase::Grid;
+pub use colliders::{capsule_aabb_distance, ground_check, sweep_capsule, Capsule, Circle, Ground};
+pub use driving::{Car, Contact, Gearbox, Shift, TorqueCurve, Wheel};
 pub use ecs::{Allocator, BoxBody, Entity, Rng, Target};
+// The ECS world keeps its own module path: `crate::World` is the legacy scene
+// the arena runs on, and the two are different things on purpose.
+pub use world::{Comp, Component, Digest, Marker, Position, Velocity};
 pub use media::{
     aspect_ratio, caption_lines, crop_rect, hook_line, score_window, snap_to_cut, CaptionLine,
     CropRect, Signal, Term, Window, WindowScore, Word, CAPTION_DEFAULTS, CLIP_SCORE_BASE,
 };
 pub use physics::{ray_aabb, ray_sphere, step_body, Aabb, Ray, Sphere};
+pub use nav::{Agent, Crowd, NavGraph, Path};
 pub use scene::{
     SceneBox, SceneDocument, SceneError, SceneTarget, MAX_BOXES, MAX_FIXED_STEP, MAX_SCENE_BYTES,
     MAX_TARGETS, SCENE_COORD_LIMIT, SCENE_FORMAT, SCENE_RADIUS_LIMIT, SCENE_VERSION,
@@ -38,6 +54,7 @@ pub use procgen::{
     plan_into, prop_aabb, scatter, sector_plan, Landmark, Prop, SectorHeader, SectorPlan,
     HEIGHT_CM, SECTOR_M,
 };
+pub use stream::{RingLoader, SectorCoord, SlotKind, StreamPlan, STREAM_SECTOR_M};
 pub use vehicle::{Vehicle, GEARS};
 
 /// The six roots every Avante scene has. Named after the tree a Roblox-trained

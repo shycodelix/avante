@@ -24,6 +24,13 @@ export const SOURCES = [
   "crates/avante-engine/src/vehicle.rs",
   "crates/avante-engine/src/procgen.rs",
   "crates/avante-engine/src/scene.rs",
+  "crates/avante-engine/src/world.rs",
+  "crates/avante-engine/src/colliders.rs",
+  "crates/avante-engine/src/body.rs",
+  "crates/avante-engine/src/driving.rs",
+  "crates/avante-engine/src/nav.rs",
+  "crates/avante-engine/src/anim.rs",
+  "crates/avante-engine/src/stream.rs",
   "crates/avante-engine/src/abi.rs",
   "crates/avante-engine/src/bindings.rs",
 ];

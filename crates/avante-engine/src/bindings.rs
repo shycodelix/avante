@@ -186,3 +186,354 @@ impl Avante {
         self.world.car.gear as u32
     }
 }
+
+/* ---------------------------------------------------------------------------
+   The open-world modules.
+
+   Everything above is the arena: one scene, one car, shootable targets. The
+   block below is additive and separate, because a city needs storage, crowds,
+   rigs and a streamer that the arena never did. Each type owns one module from
+   the crate and hands JavaScript numbers, `Vec<f32>` blocks and `bool`s — no
+   serde, no JSON, no allocation a caller cannot see.
+
+   Packing is documented per method and frozen: a JS consumer reads a block by
+   index, so the order is part of the ABI even though these are typed calls.
+--------------------------------------------------------------------------- */
+
+use crate::anim::{BlendPoint, BlendTree, State, StateMachine, Transition};
+use crate::body::Accumulator as Clock;
+use crate::driving::{Car as WheeledCarInner, TorqueCurve, WHEELS};
+use crate::nav::{Agent, Crowd, NavGraph};
+use crate::stream::{RingLoader, SectorCoord, SlotKind, STREAM_SECTOR_M};
+
+/// One sector's worth of streamed output, flat: seven floats per placement.
+pub const PLACEMENT_STRIDE: usize = 7;
+
+fn pack_placement(placement: crate::stream::Placement, out: &mut Vec<f32>) {
+    out.push(match placement.kind {
+        SlotKind::Building => 0.0,
+        SlotKind::Prop => 1.0,
+        SlotKind::Vehicle => 2.0,
+    });
+    out.extend_from_slice(&placement.position);
+    out.push(placement.yaw);
+    out.push(placement.scale);
+    out.push(placement.variant as f32);
+}
+
+/// The ring loader. `move_to` returns the placements to instantiate, packed
+/// [`PLACEMENT_STRIDE`] floats each; the recycled ids come out of `recycled_ids`
+/// as three floats each (sectorX, sectorZ, slot).
+#[wasm_bindgen]
+pub struct Streamer {
+    loader: RingLoader,
+    instantiate: Vec<f32>,
+    recycled: Vec<f32>,
+}
+
+#[wasm_bindgen]
+impl Streamer {
+    #[wasm_bindgen(constructor)]
+    pub fn new(seed: u32, radius: i32) -> Streamer {
+        Streamer { loader: RingLoader::new(seed as u64, radius), instantiate: Vec::new(), recycled: Vec::new() }
+    }
+
+    /// Move the ring. Returns how many instances to create this call.
+    pub fn move_to(&mut self, sector_x: i32, sector_z: i32) -> u32 {
+        let plan = self.loader.update(SectorCoord::new(sector_x, sector_z));
+        self.instantiate.clear();
+        for placement in plan.instantiate {
+            pack_placement(placement, &mut self.instantiate);
+        }
+        self.recycled.clear();
+        for id in plan.recycle {
+            self.recycled.push(id.sector.x as f32);
+            self.recycled.push(id.sector.z as f32);
+            self.recycled.push(id.slot as f32);
+        }
+        (self.instantiate.len() / PLACEMENT_STRIDE) as u32
+    }
+
+    /// The packed placements from the last `move_to`.
+    pub fn instantiate(&self) -> Vec<f32> {
+        self.instantiate.clone()
+    }
+
+    /// The packed ids to recycle from the last `move_to`.
+    pub fn recycled_ids(&self) -> Vec<f32> {
+        self.recycled.clone()
+    }
+
+    /// The counter the site's `check:crowd` gate reads.
+    pub fn recycled(&self) -> f64 {
+        self.loader.recycled_instances as f64
+    }
+
+    pub fn live(&self) -> u32 {
+        self.loader.live() as u32
+    }
+
+    pub fn sector_size(&self) -> f32 {
+        STREAM_SECTOR_M
+    }
+
+    /// A placement without moving the ring: the replay query.
+    pub fn placement_at(&self, sector_x: i32, sector_z: i32, slot: u32, kind: u32) -> Vec<f32> {
+        let kind = match kind {
+            1 => SlotKind::Prop,
+            2 => SlotKind::Vehicle,
+            _ => SlotKind::Building,
+        };
+        let mut out = Vec::with_capacity(PLACEMENT_STRIDE);
+        pack_placement(
+            crate::stream::place(self.loader.world_seed, SectorCoord::new(sector_x, sector_z), slot, kind),
+            &mut out,
+        );
+        out
+    }
+}
+
+/// The animation rig: a four-state locomotion machine and the blend tree beside
+/// it, which is exactly what a rigged pedestrian needs.
+#[wasm_bindgen]
+pub struct Rig {
+    machine: StateMachine,
+    blend: BlendTree,
+    params: Vec<f32>,
+}
+
+#[wasm_bindgen]
+impl Rig {
+    /// Idle, walk, run, jump — clips 0..3, in that order.
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Rig {
+        let states = vec![
+            State::new(0, 2.0),
+            State::new(1, 1.0),
+            State::new(2, 0.8),
+            State::hold(3, 0.5),
+        ];
+        let transitions = vec![
+            Transition::when_above(0, 1, 0, 0.5, 0.2),
+            Transition::when_above(1, 2, 0, 3.0, 0.25),
+            Transition::when_below(2, 1, 0, 2.8, 0.25),
+            Transition::when_below(1, 0, 0, 0.4, 0.2),
+        ];
+        Rig {
+            machine: StateMachine::new(states, transitions),
+            blend: BlendTree::new(vec![
+                BlendPoint { clip: 0, speed: 0.0 },
+                BlendPoint { clip: 1, speed: 1.6 },
+                BlendPoint { clip: 2, speed: 5.0 },
+            ]),
+            params: vec![0.0],
+        }
+    }
+
+    /// One fixed step for a ground speed.
+    pub fn update(&mut self, speed: f32, dt: f32) {
+        self.params[0] = speed;
+        self.machine.update(&self.params, dt);
+    }
+
+    /// Clip playback, packed as (clip, time, weight) triples.
+    pub fn samples(&self) -> Vec<f32> {
+        let mut out = Vec::new();
+        for sample in self.machine.samples() {
+            out.push(sample.clip as f32);
+            out.push(sample.time);
+            out.push(sample.weight);
+        }
+        out
+    }
+
+    /// Blend-tree weights for a speed, packed as (clip, weight) pairs.
+    pub fn blend(&self, speed: f32) -> Vec<f32> {
+        let mut out = Vec::new();
+        for (clip, weight) in self.blend.weights(speed) {
+            out.push(clip as f32);
+            out.push(weight);
+        }
+        out
+    }
+
+    pub fn state(&self) -> u32 {
+        self.machine.current as u32
+    }
+
+    /// Jump, on demand: the same call a script makes for a vault.
+    pub fn jump(&mut self) {
+        self.machine.play(3, 0.1);
+    }
+}
+
+/// The waypoint graph and the crowd, in one handle because a traffic agent looks
+/// up a route and a pedestrian is pushed aside by one.
+#[wasm_bindgen]
+pub struct Nav {
+    graph: NavGraph,
+    crowd: Crowd,
+}
+
+#[wasm_bindgen]
+impl Nav {
+    #[wasm_bindgen(constructor)]
+    pub fn new(crowd_reach: f32) -> Nav {
+        Nav { graph: NavGraph::new(), crowd: Crowd::new(crowd_reach) }
+    }
+
+    /// A rectangular street grid, `cols` by `rows`, `spacing` metres apart.
+    pub fn grid(&mut self, cols: u32, rows: u32, spacing: f32) {
+        self.graph = NavGraph::grid(cols as usize, rows as usize, spacing);
+    }
+
+    /// A* over the graph: node indices packed as floats, empty when unreachable.
+    pub fn path(&mut self, start: u32, goal: u32) -> Vec<f32> {
+        match self.graph.astar(start as usize, goal as usize) {
+            Some(path) => path.nodes.into_iter().map(|node| node as f32).collect(),
+            None => Vec::new(),
+        }
+    }
+
+    pub fn path_cost(&mut self, start: u32, goal: u32) -> f32 {
+        self.graph.astar(start as usize, goal as usize).map(|path| path.cost).unwrap_or(-1.0)
+    }
+
+    pub fn nodes(&self) -> u32 {
+        self.graph.len() as u32
+    }
+
+    pub fn add_agent(&mut self, x: f32, z: f32, radius: f32, speed: f32, goal_x: f32, goal_z: f32) -> u32 {
+        self.crowd.add(Agent::new(x, z, radius, speed), [goal_x, goal_z]) as u32
+    }
+
+    /// One crowd step. Returns how many agents are on their goal.
+    pub fn step_crowd(&mut self, dt: f32) -> u32 {
+        self.crowd.step(dt) as u32
+    }
+
+    /// Agent positions, packed (x, z, vx, vz) per agent.
+    pub fn agents(&self) -> Vec<f32> {
+        let mut out = Vec::with_capacity(self.crowd.agents.len() * 4);
+        for agent in &self.crowd.agents {
+            out.push(agent.position[0]);
+            out.push(agent.position[1]);
+            out.push(agent.velocity[0]);
+            out.push(agent.velocity[1]);
+        }
+        out
+    }
+
+    /// The closest two agents are, surfaces included. Negative is overlapping.
+    pub fn closest(&self) -> f32 {
+        self.crowd.closest_pair()
+    }
+}
+
+/// The wheel-level car: `drive.shift`, per-wheel contact and the state block.
+#[wasm_bindgen]
+pub struct WheeledCar {
+    car: WheeledCarInner,
+    clock: Clock,
+}
+
+#[wasm_bindgen]
+impl WheeledCar {
+    #[wasm_bindgen(constructor)]
+    pub fn new(top_speed: f32) -> WheeledCar {
+        let mut car = WheeledCarInner::default();
+        if top_speed > 0.0 {
+            car.top_speed = top_speed;
+        }
+        WheeledCar { car, clock: Clock::new() }
+    }
+
+    pub fn controls(&mut self, throttle: f32, brake: f32, steer: f32, handbrake: bool) {
+        self.car.throttle = throttle.clamp(0.0, 1.0);
+        self.car.brake = brake.clamp(0.0, 1.0);
+        self.car.steer = steer.clamp(-1.0, 1.0);
+        self.car.handbrake = handbrake;
+    }
+
+    /// Frame delta in, whole 120 Hz steps out.
+    pub fn advance(&mut self, frame_dt: f32) -> u32 {
+        self.car.advance(&mut self.clock, frame_dt);
+        self.clock.completed as u32
+    }
+
+    /// Chassis state: speed, heading, yaw, rpm, gear, then the per-wheel blocks
+    /// `slip`, `lateral`, `spin`, `contact` — four floats each, in wheel order
+    /// front-left, front-right, rear-left, rear-right.
+    pub fn state(&self) -> Vec<f32> {
+        let mut out = vec![
+            self.car.speed,
+            self.car.heading,
+            self.car.yaw,
+            self.car.rpm,
+            self.car.gearbox.gear as f32,
+        ];
+        for wheel in self.car.wheels.iter() {
+            out.push(wheel.slip);
+        }
+        for wheel in self.car.wheels.iter() {
+            out.push(wheel.lateral);
+        }
+        for wheel in self.car.wheels.iter() {
+            out.push(wheel.spin);
+        }
+        for wheel in self.car.wheels.iter() {
+            out.push(if wheel.contact { 1.0 } else { 0.0 });
+        }
+        out
+    }
+
+    /// Solve wheel contact against flat ground at `height`, so the renderer knows
+    /// which wheels are down and how fast each one is spinning.
+    pub fn contacts(&mut self, height: f32) -> Vec<f32> {
+        let origin = [0.0, height + self.car.ride_height + self.car.wheels[0].radius, 0.0];
+        let contacts = self.car.solve_contacts(origin, |_x, _z| Some(height));
+        let mut out = Vec::with_capacity(WHEELS * 2);
+        for contact in contacts.iter() {
+            out.push(if contact.contact { 1.0 } else { 0.0 });
+            out.push(contact.spin);
+        }
+        out
+    }
+
+    /// The steering lock left at the current speed: the number a HUD draws.
+    pub fn steering_lock(&self) -> f32 {
+        crate::driving::lock_at(&self.car)
+    }
+
+    pub fn torque_at(&self, rpm: f32) -> f32 {
+        TorqueCurve::STREET.torque(rpm)
+    }
+}
+
+/// The ground query a debug overlay uses: the tallest floor under a capsule.
+/// `boxes` is a flat list of six floats per box — min xyz then max xyz.
+/// Returns the feet-to-floor distance, or -1 when nothing is under the capsule
+/// within `reach`.
+#[wasm_bindgen]
+pub fn ground_query(
+    px: f32,
+    py: f32,
+    pz: f32,
+    radius: f32,
+    half_height: f32,
+    reach: f32,
+    boxes: &[f32],
+) -> f32 {
+    let capsule = crate::colliders::Capsule::new([px, py, pz], half_height, radius);
+    let mut world: Vec<crate::physics::Aabb> = Vec::with_capacity(boxes.len() / 6);
+    for chunk in boxes.chunks_exact(6) {
+        world.push(crate::physics::Aabb::new(
+            [chunk[0], chunk[1], chunk[2]],
+            [chunk[3], chunk[4], chunk[5]],
+        ));
+    }
+    match crate::colliders::ground_check(&capsule, &world, reach) {
+        Some(ground) => ground.distance,
+        None => -1.0,
+    }
+}

@@ -191,6 +191,385 @@ export class Avante {
     }
 }
 if (Symbol.dispose) Avante.prototype[Symbol.dispose] = Avante.prototype.free;
+
+/**
+ * The waypoint graph and the crowd, in one handle because a traffic agent looks
+ * up a route and a pedestrian is pushed aside by one.
+ */
+export class Nav {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        NavFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_nav_free(ptr, 0);
+    }
+    /**
+     * @param {number} x
+     * @param {number} z
+     * @param {number} radius
+     * @param {number} speed
+     * @param {number} goal_x
+     * @param {number} goal_z
+     * @returns {number}
+     */
+    add_agent(x, z, radius, speed, goal_x, goal_z) {
+        const ret = wasm.nav_add_agent(this.__wbg_ptr, x, z, radius, speed, goal_x, goal_z);
+        return ret >>> 0;
+    }
+    /**
+     * Agent positions, packed (x, z, vx, vz) per agent.
+     * @returns {Float32Array}
+     */
+    agents() {
+        const ret = wasm.nav_agents(this.__wbg_ptr);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * The closest two agents are, surfaces included. Negative is overlapping.
+     * @returns {number}
+     */
+    closest() {
+        const ret = wasm.nav_closest(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+     * A rectangular street grid, `cols` by `rows`, `spacing` metres apart.
+     * @param {number} cols
+     * @param {number} rows
+     * @param {number} spacing
+     */
+    grid(cols, rows, spacing) {
+        wasm.nav_grid(this.__wbg_ptr, cols, rows, spacing);
+    }
+    /**
+     * @param {number} crowd_reach
+     */
+    constructor(crowd_reach) {
+        const ret = wasm.nav_new(crowd_reach);
+        this.__wbg_ptr = ret;
+        NavFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @returns {number}
+     */
+    nodes() {
+        const ret = wasm.nav_nodes(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * A* over the graph: node indices packed as floats, empty when unreachable.
+     * @param {number} start
+     * @param {number} goal
+     * @returns {Float32Array}
+     */
+    path(start, goal) {
+        const ret = wasm.nav_path(this.__wbg_ptr, start, goal);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @param {number} start
+     * @param {number} goal
+     * @returns {number}
+     */
+    path_cost(start, goal) {
+        const ret = wasm.nav_path_cost(this.__wbg_ptr, start, goal);
+        return ret;
+    }
+    /**
+     * One crowd step. Returns how many agents are on their goal.
+     * @param {number} dt
+     * @returns {number}
+     */
+    step_crowd(dt) {
+        const ret = wasm.nav_step_crowd(this.__wbg_ptr, dt);
+        return ret >>> 0;
+    }
+}
+if (Symbol.dispose) Nav.prototype[Symbol.dispose] = Nav.prototype.free;
+
+/**
+ * The animation rig: a four-state locomotion machine and the blend tree beside
+ * it, which is exactly what a rigged pedestrian needs.
+ */
+export class Rig {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        RigFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_rig_free(ptr, 0);
+    }
+    /**
+     * Blend-tree weights for a speed, packed as (clip, weight) pairs.
+     * @param {number} speed
+     * @returns {Float32Array}
+     */
+    blend(speed) {
+        const ret = wasm.rig_blend(this.__wbg_ptr, speed);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * Jump, on demand: the same call a script makes for a vault.
+     */
+    jump() {
+        wasm.rig_jump(this.__wbg_ptr);
+    }
+    /**
+     * Idle, walk, run, jump — clips 0..3, in that order.
+     */
+    constructor() {
+        const ret = wasm.rig_new();
+        this.__wbg_ptr = ret;
+        RigFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * Clip playback, packed as (clip, time, weight) triples.
+     * @returns {Float32Array}
+     */
+    samples() {
+        const ret = wasm.rig_samples(this.__wbg_ptr);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @returns {number}
+     */
+    state() {
+        const ret = wasm.rig_state(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * One fixed step for a ground speed.
+     * @param {number} speed
+     * @param {number} dt
+     */
+    update(speed, dt) {
+        wasm.rig_update(this.__wbg_ptr, speed, dt);
+    }
+}
+if (Symbol.dispose) Rig.prototype[Symbol.dispose] = Rig.prototype.free;
+
+/**
+ * The ring loader. `move_to` returns the placements to instantiate, packed
+ * [`PLACEMENT_STRIDE`] floats each; the recycled ids come out of `recycled_ids`
+ * as three floats each (sectorX, sectorZ, slot).
+ */
+export class Streamer {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        StreamerFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_streamer_free(ptr, 0);
+    }
+    /**
+     * The packed placements from the last `move_to`.
+     * @returns {Float32Array}
+     */
+    instantiate() {
+        const ret = wasm.streamer_instantiate(this.__wbg_ptr);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @returns {number}
+     */
+    live() {
+        const ret = wasm.streamer_live(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    /**
+     * Move the ring. Returns how many instances to create this call.
+     * @param {number} sector_x
+     * @param {number} sector_z
+     * @returns {number}
+     */
+    move_to(sector_x, sector_z) {
+        const ret = wasm.streamer_move_to(this.__wbg_ptr, sector_x, sector_z);
+        return ret >>> 0;
+    }
+    /**
+     * @param {number} seed
+     * @param {number} radius
+     */
+    constructor(seed, radius) {
+        const ret = wasm.streamer_new(seed, radius);
+        this.__wbg_ptr = ret;
+        StreamerFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * A placement without moving the ring: the replay query.
+     * @param {number} sector_x
+     * @param {number} sector_z
+     * @param {number} slot
+     * @param {number} kind
+     * @returns {Float32Array}
+     */
+    placement_at(sector_x, sector_z, slot, kind) {
+        const ret = wasm.streamer_placement_at(this.__wbg_ptr, sector_x, sector_z, slot, kind);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * The counter the site's `check:crowd` gate reads.
+     * @returns {number}
+     */
+    recycled() {
+        const ret = wasm.streamer_recycled(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+     * The packed ids to recycle from the last `move_to`.
+     * @returns {Float32Array}
+     */
+    recycled_ids() {
+        const ret = wasm.streamer_recycled_ids(this.__wbg_ptr);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @returns {number}
+     */
+    sector_size() {
+        const ret = wasm.streamer_sector_size(this.__wbg_ptr);
+        return ret;
+    }
+}
+if (Symbol.dispose) Streamer.prototype[Symbol.dispose] = Streamer.prototype.free;
+
+/**
+ * The wheel-level car: `drive.shift`, per-wheel contact and the state block.
+ */
+export class WheeledCar {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        WheeledCarFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_wheeledcar_free(ptr, 0);
+    }
+    /**
+     * Frame delta in, whole 120 Hz steps out.
+     * @param {number} frame_dt
+     * @returns {number}
+     */
+    advance(frame_dt) {
+        const ret = wasm.wheeledcar_advance(this.__wbg_ptr, frame_dt);
+        return ret >>> 0;
+    }
+    /**
+     * Solve wheel contact against flat ground at `height`, so the renderer knows
+     * which wheels are down and how fast each one is spinning.
+     * @param {number} height
+     * @returns {Float32Array}
+     */
+    contacts(height) {
+        const ret = wasm.wheeledcar_contacts(this.__wbg_ptr, height);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * @param {number} throttle
+     * @param {number} brake
+     * @param {number} steer
+     * @param {boolean} handbrake
+     */
+    controls(throttle, brake, steer, handbrake) {
+        wasm.wheeledcar_controls(this.__wbg_ptr, throttle, brake, steer, handbrake);
+    }
+    /**
+     * @param {number} top_speed
+     */
+    constructor(top_speed) {
+        const ret = wasm.wheeledcar_new(top_speed);
+        this.__wbg_ptr = ret;
+        WheeledCarFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * Chassis state: speed, heading, yaw, rpm, gear, then the per-wheel blocks
+     * `slip`, `lateral`, `spin`, `contact` — four floats each, in wheel order
+     * front-left, front-right, rear-left, rear-right.
+     * @returns {Float32Array}
+     */
+    state() {
+        const ret = wasm.wheeledcar_state(this.__wbg_ptr);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * The steering lock left at the current speed: the number a HUD draws.
+     * @returns {number}
+     */
+    steering_lock() {
+        const ret = wasm.wheeledcar_steering_lock(this.__wbg_ptr);
+        return ret;
+    }
+    /**
+     * @param {number} rpm
+     * @returns {number}
+     */
+    torque_at(rpm) {
+        const ret = wasm.wheeledcar_torque_at(this.__wbg_ptr, rpm);
+        return ret;
+    }
+}
+if (Symbol.dispose) WheeledCar.prototype[Symbol.dispose] = WheeledCar.prototype.free;
+
+/**
+ * The ground query a debug overlay uses: the tallest floor under a capsule.
+ * `boxes` is a flat list of six floats per box — min xyz then max xyz.
+ * Returns the feet-to-floor distance, or -1 when nothing is under the capsule
+ * within `reach`.
+ * @param {number} px
+ * @param {number} py
+ * @param {number} pz
+ * @param {number} radius
+ * @param {number} half_height
+ * @param {number} reach
+ * @param {Float32Array | number[]} boxes
+ * @returns {number}
+ */
+export function ground_query(px, py, pz, radius, half_height, reach, boxes) {
+    const val2 = +px;
+    const val3 = +py;
+    const val4 = +pz;
+    const val5 = +radius;
+    const val6 = +half_height;
+    const val7 = +reach;
+    const ptr0 = passArrayF32ToWasm0(boxes, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.ground_query(val2, val3, val4, val5, val6, val7, ptr0, len0);
+    return ret;
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
@@ -215,6 +594,18 @@ function __wbg_get_imports() {
 const AvanteFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_avante_free(ptr, 1));
+const NavFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_nav_free(ptr, 1));
+const RigFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_rig_free(ptr, 1));
+const StreamerFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_streamer_free(ptr, 1));
+const WheeledCarFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_wheeledcar_free(ptr, 1));
 
 function getArrayF32FromWasm0(ptr, len) {
     ptr = ptr >>> 0;
@@ -242,6 +633,13 @@ function getUint8ArrayMemory0() {
     return cachedUint8ArrayMemory0;
 }
 
+function passArrayF32ToWasm0(arg, malloc) {
+    const ptr = malloc(arg.length * 4, 4) >>> 0;
+    getFloat32ArrayMemory0().set(arg, ptr / 4);
+    WASM_VECTOR_LEN = arg.length;
+    return ptr;
+}
+
 let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
 cachedTextDecoder.decode();
 const MAX_SAFARI_DECODE_BYTES = 2146435072;
@@ -255,6 +653,8 @@ function decodeText(bytes) {
     }
     return cachedTextDecoder.decode(bytes);
 }
+
+let WASM_VECTOR_LEN = 0;
 
 let wasmModule, wasmInstance, wasm;
 function __wbg_finalize_init(instance, module) {
