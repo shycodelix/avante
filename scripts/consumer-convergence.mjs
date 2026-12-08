@@ -27,6 +27,14 @@ const BRANCH = "master";
 const TOKEN = (process.env.GITHUB_TOKEN || "").trim();
 const JSON_OUT = process.argv.includes("--json");
 const STRICT = process.argv.includes("--strict");
+// `--max-age N` (or MAX_AGE_HOURS): in --strict mode, a pin whose commit is
+// older than N hours fails as well. Off by default — behind is what a
+// scheduled relock is for — so only a caller that opts in treats a stale
+// cadence as a failure.
+const maxAgeArg = process.argv.findIndex((arg) => arg === "--max-age");
+const MAX_AGE = Number(
+  maxAgeArg >= 0 ? process.argv[maxAgeArg + 1] : process.env.MAX_AGE_HOURS || "",
+);
 
 /** Where each consumer keeps its pin, and how to read the revision out of it. */
 const CONSUMERS = [
@@ -171,11 +179,20 @@ if (summary) {
 
 if (STRICT) {
   // Behind is not a failure: that is what a scheduled relock is for. A pin that
-  // is not on `master` at all is, because no release will ever carry it.
+  // is not on `master` at all is, because no release will ever carry it — and,
+  // with --max-age, a pin older than the cadence allows is too.
   const diverged = rows.filter((row) => row.state !== "current" && row.state !== "behind");
-  if (diverged.length) {
-    console.error(`consumer-convergence — ${diverged.length} pin(s) are not on ${BRANCH}:`);
-    for (const row of diverged) console.error(`  ✖ ${row.id}: ${row.state}`);
+  const stale = Number.isFinite(MAX_AGE) && MAX_AGE > 0
+    ? rows.filter((row) => row.ageH !== null && row.ageH > MAX_AGE)
+    : [];
+  if (diverged.length || stale.length) {
+    const parts = [];
+    if (diverged.length) parts.push(`${diverged.length} pin(s) not on ${BRANCH}`);
+    if (stale.length) parts.push(`${stale.length} pin(s) older than ${MAX_AGE}h`);
+    console.error(`consumer-convergence — ${parts.join(", ")}:`);
+    for (const row of [...diverged, ...stale]) {
+      console.error(`  ✖ ${row.id}: ${row.state}${row.ageH === null ? "" : `, ${row.ageH}h old`}`);
+    }
     process.exit(1);
   }
 }
