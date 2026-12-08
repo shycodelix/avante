@@ -41,6 +41,14 @@ good rate" are different compliments.
 or `null`, so a drag that comes within a quarter second of a beat visibly clicks
 onto it, and one that does not stays where the user put it.
 
+## The profile's cadence
+
+`profile-cadence`, +4, fires when a window is no longer than 1.25 × the profile's
+`cut_every` — a 6 s feed rewards a 6 s clip, a podcast feed does not pretend to.
+It is a claim about the feed, which is why it is a separate term from the clip's
+own pace band and from its built cuts, and why a window scored without a profile
+(`cutEvery: 0`) never gets it.
+
 ## Batches
 
 `clipContext` is the window-independent half of a scan: the transcript in time

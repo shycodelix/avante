@@ -81,6 +81,8 @@ pub struct Window<'a> {
     /// Peak loudness in dBFS.
     pub peak_db: f32,
     pub max_seconds: f64,
+    /// The profile's cut cadence in seconds; 0 means "no profile".
+    pub cut_every: f64,
 }
 
 impl<'a> Window<'a> {
@@ -122,6 +124,11 @@ impl<'a> Window<'a> {
 
     pub fn max_seconds(mut self, max_seconds: f64) -> Self {
         self.max_seconds = max_seconds;
+        self
+    }
+
+    pub fn cut_every(mut self, cut_every: f64) -> Self {
+        self.cut_every = cut_every;
         self
     }
 }
@@ -266,6 +273,16 @@ pub fn score_window(window: Window<'_>) -> WindowScore {
     }
     if (2.2..=5.2).contains(&pace) {
         add("speech-pace", Signal::Pacing, 5.0, None);
+    }
+    // The profile's own cadence, which is a claim about the feed rather than
+    // about this clip.
+    if window.cut_every > 0.0 && duration <= window.cut_every * 1.25 {
+        add(
+            "profile-cadence",
+            Signal::Pacing,
+            4.0,
+            Some(&format!("faster than {}s cuts", window.cut_every)),
+        );
     }
     if duration > window.max_seconds {
         add("over-ceiling", Signal::Retention, -8.0, None);
@@ -590,6 +607,20 @@ mod tests {
         let edge = score_window(Window::new(10.0, 30.0).words(&words).pacing_signals(&[10.05, 20.0]));
         assert!(!edge.terms.iter().any(|term| term.id == "built-cuts"), "a loose end is a loose cut");
         assert!(edge.total < both.total);
+    }
+
+    #[test]
+    fn a_profile_cadence_rewards_a_clip_cut_to_its_pace() {
+        let words = [Word::new("fast", 0.0, 0.3)];
+        let fast = score_window(Window::new(0.0, 6.0).words(&words).cut_every(6.0));
+        assert!(fast.terms.iter().any(|term| term.id == "profile-cadence"));
+        assert!(fast.reasons.iter().any(|reason| reason == "faster than 6s cuts"));
+
+        let slow = score_window(Window::new(0.0, 40.0).words(&words).cut_every(6.0));
+        assert!(!slow.terms.iter().any(|term| term.id == "profile-cadence"));
+
+        let none = score_window(Window::new(0.0, 6.0).words(&words));
+        assert!(!none.terms.iter().any(|term| term.id == "profile-cadence"), "no profile, no claim");
     }
 
     #[test]

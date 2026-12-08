@@ -478,3 +478,17 @@ test("a shared context answers every window edge the same as the sweep does", ()
     }
   }
 });
+
+test("a profile cadence adds a pacing term only for the pace it describes", () => {
+  const words = [{ text: "fast", start: 0, end: 0.3 }];
+  const fast = scoreWindow({ start: 0, end: 6, words, cutEvery: 6 });
+  assert.ok(fast.terms.some((term) => term.id === "profile-cadence"));
+  assert.ok(fast.reasons.includes("faster than 6s cuts"));
+
+  const slow = scoreWindow({ start: 0, end: 40, words, cutEvery: 6 });
+  assert.ok(!slow.terms.some((term) => term.id === "profile-cadence"));
+
+  const none = scoreWindow({ start: 0, end: 6, words });
+  assert.ok(!none.terms.some((term) => term.id === "profile-cadence"), "no profile claims nothing");
+  assert.equal(fast.total - none.total, 4, "the cadence term is worth its four points");
+});

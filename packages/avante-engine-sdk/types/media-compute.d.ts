@@ -84,6 +84,8 @@ export declare function scoreWindow(options?: {
   context?: ClipContext | null;
   /** Cut points (scene changes, loudness jumps, word ends) the edges can snap to. */
   pacingSignals?: number[];
+  /** The profile's cut cadence in seconds; 0 (the default) means no profile. */
+  cutEvery?: number;
 }): WindowScore;
 
 export declare function hookLine(opening: string, nicheLabel?: string, start?: number): string;

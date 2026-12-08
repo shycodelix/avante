@@ -144,6 +144,7 @@ same golden vector in their tests.
 | `strong-opening` | hook | +4 | opens with `never`/`nobody`/`the truth`/`how`/`why`/`actually` |
 | `built-cuts` | pacing | +5 | both edges land within 0.24 s of a cut point (`snapToCut`) |
 | `speech-pace` | pacing | +5 | 2.2–5.2 words per second |
+| `profile-cadence` | pacing | +4 | window ≤ 1.25 × the profile's `cut_every` |
 | `over-ceiling` | retention | −8 | longer than the profile's ceiling |
 
 The base is **28**. `total` is the sum clamped to 0–100; `hook`, `pacing` and

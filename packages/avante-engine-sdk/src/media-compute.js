@@ -216,6 +216,8 @@ export function scoreWindow(options = {}) {
     // Cut points the recording offers: scene changes, loudness jumps and the
     // ends of words. A clip whose edges both land on one is a built cut.
     pacingSignals = [],
+    // A profile's pacing: a clip cut at this cadence counts as fast pacing.
+    cutEvery = 0,
     // The shared half of a scan: see `clipContext`. Passing it turns N scans of
     // the transcript into one per batch.
     context = null,
@@ -269,6 +271,11 @@ export function scoreWindow(options = {}) {
     snapToCut(pacingSignals, start, 0.24) !== null && snapToCut(pacingSignals, end, 0.24) !== null;
   if (builtCuts) add("built-cuts", "pacing", 5, "beats built into the edit");
   if (pace >= 2.2 && pace <= 5.2) add("speech-pace", "pacing", 5, null);
+  // The profile's own cadence, which is a claim about the feed rather than
+  // about this clip: a 6 s feed rewards a 6 s cut, a podcast feed does not.
+  if (cutEvery > 0 && duration <= cutEvery * 1.25) {
+    add("profile-cadence", "pacing", 4, `faster than ${cutEvery}s cuts`);
+  }
   if (duration > maxSeconds) add("over-ceiling", "retention", -8, null);
 
   const total = clamp(
