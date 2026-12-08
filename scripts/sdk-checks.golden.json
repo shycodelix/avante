@@ -1,5 +1,5 @@
 {
-  "checks": 455,
+  "checks": 462,
   "labels": [
     "the barrel does not export createEngine",
     "the barrel does not export createAvante",
@@ -455,6 +455,13 @@
     "the manifest names the cartridge format the mirror writes",
     "the manifest publishes the cartridge's roots",
     "the manifest publishes the car's fields",
-    "the manifest publishes the counters' fields"
+    "the manifest publishes the counters' fields",
+    "four colourway capsules ship",
+    "01 // Core Tricolour carries three dark and three paper channels",
+    "02 // Two-Tone Volt & Cobalt carries three dark and three paper channels",
+    "03 // Sunset Coral & Mint carries three dark and three paper channels",
+    "04 // Carbon & Acid Lime carries three dark and three paper channels",
+    "an unknown capsule id resolves to the default",
+    "a missing capsule id resolves to the default too"
   ]
 }
