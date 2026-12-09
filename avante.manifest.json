@@ -97,25 +97,25 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "b7fa3b09605dc192699ede42a8901c0c65ec3cf2"
+    "commit": "3e683a508373e8d429f019eeb429134266cc7dc8"
   },
   "artifacts": {
     "raw": {
       "path": "public/avante/avante_engine.wasm",
       "bytes": 88971,
-      "sha256": "f58b6508a364d7dba0365152dde55a374c4b438141e0c3bd56b45617a95882ae"
+      "sha256": "c2dc6ba86f10b3c38e5fff1282d911d34dc452d1088c19fac458723140cfbf4f"
     },
     "bindings": {
       "path": "public/avante/pkg/avante_engine_bg.wasm",
-      "bytes": 189757,
-      "sha256": "bff6d2efa8b1619dc5a6694ae40d0cc3235f8ec2b608b463cb2f20ba328303cc",
+      "bytes": 189789,
+      "sha256": "cb9bd52c769e7dca828e7a57956e00f81582bf76f187735b6230da21811221a8",
       "glue": "public/avante/pkg/avante_engine.js",
       "glueSha256": "b581ac616537461d3247c2ba396b5c52083f4f4460cf00f83d405aeb8786bb7c"
     }
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "0549f06b34f8255afc579b8e41fbfc221ec082c88fc0ed6facfbc71005aa1200",
+    "sha256": "73d157703bcc589700766fda42a8229e25ae2043b6cdfa34c268827b10e1dd71",
     "modules": [
       "index",
       "ai-cli",
@@ -126,6 +126,7 @@
       "engine",
       "facade",
       "media-compute",
+      "model",
       "physics-input",
       "procgen",
       "render",
