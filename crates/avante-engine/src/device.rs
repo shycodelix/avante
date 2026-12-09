@@ -235,10 +235,14 @@ mod tests {
     }
 
     #[test]
-    fn a_hundred_twenty_hertz_desktop_is_high_and_a_hundred_is_balanced() {
+    fn a_hundred_twenty_hertz_desktop_is_high_and_ninety_is_balanced() {
         let high = profile_for(DeviceInput { cores: 6, memory: 16, refresh: 120.0, gpu_tier: 2, ..DeviceInput::default() });
         assert_eq!(high.tier, Tier::High);
-        let mid = profile_for(DeviceInput { cores: 6, memory: 16, refresh: 100.0, gpu_tier: 2, ..DeviceInput::default() });
+        // 100 Hz is not a panel: it buckets to 90, which is the Balanced rung.
+        // The thresholds are read on the bucketed rate, so the test asks with a
+        // rate that exists rather than one that rounds.
+        assert_eq!(bucket_refresh(100.0), 90.0);
+        let mid = profile_for(DeviceInput { cores: 6, memory: 16, refresh: 90.0, gpu_tier: 2, ..DeviceInput::default() });
         assert_eq!(mid.tier, Tier::Balanced);
     }
 
