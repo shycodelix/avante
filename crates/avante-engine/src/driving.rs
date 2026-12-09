@@ -534,7 +534,7 @@ mod tests {
         // Well below the down point, it drops a gear.
         assert_eq!(gearbox.update(2000.0, 1.0, true), Shift::Down(1));
         // Manual mode holds what the driver chose.
-        let manual = Gearbox {
+        let mut manual = Gearbox {
             gear: 3,
             ..Default::default()
         };
@@ -579,7 +579,7 @@ mod tests {
 
     #[test]
     fn the_handbrake_costs_rear_grip_and_adds_rotation() {
-        let plain = Car {
+        let mut plain = Car {
             speed: 20.0,
             steer: 1.0,
             throttle: 1.0,
@@ -603,7 +603,7 @@ mod tests {
 
     #[test]
     fn the_contact_solver_reports_contact_and_wheelspin() {
-        let car = Car {
+        let mut car = Car {
             speed: 12.0,
             ..Default::default()
         };
