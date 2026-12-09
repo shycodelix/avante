@@ -19,7 +19,8 @@
     "./assets": { "types": "./types/assets.d.ts", "default": "./src/assets.js" },
     "./web": { "types": "./types/web.d.ts", "default": "./src/web.js" },
     "./app": { "types": "./types/app.d.ts", "default": "./src/app.js" },
-    "./ui-rune": { "types": "./types/ui-rune.d.ts", "default": "./src/ui-rune.js" }
+    "./ui-rune": { "types": "./types/ui-rune.d.ts", "default": "./src/ui-rune.js" },
+    "./ai-cli": { "types": "./types/ai-cli.d.ts", "default": "./src/ai-cli.js" }
   },
   "sideEffects": false,
   "files": [

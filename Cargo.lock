@@ -3,6 +3,13 @@
 version = 4
 
 [[package]]
+name = "avante-cli"
+version = "0.1.0"
+dependencies = [
+ "avante-engine",
+]
+
+[[package]]
 name = "avante-engine"
 version = "0.1.0"
 dependencies = [

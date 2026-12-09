@@ -14,6 +14,7 @@
      ./web            selectors, dirty regions, idle work, write budget
      ./app            host command bus, cancellation, offline manifest
      ./ui-rune        springs, tokens, focus stack (Rune-shaped, no Rune crates)
+      ./ai-cli         the command and schema layer the `avante` CLI mirrors
    --------------------------------------------------------------------------- */
 
 export * from "./engine.js";
@@ -29,3 +30,4 @@ export * from "./assets.js";
 export * from "./web.js";
 export * from "./app.js";
 export * from "./ui-rune.js";
+export * from "./ai-cli.js";

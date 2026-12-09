@@ -580,3 +580,50 @@ modules, exported through `@avante/engine`:
 
 The typed exports are additive: the 25 raw ABI functions are unchanged, and
 `avante.manifest.json` lists every new binding under `bindings`.
+
+## The `avante` command line
+
+`crates/avante-cli` builds the `avante` binary over the engine core — no
+dependency of its own beyond the path to the crate. Every command answers one
+JSON document on stdout; `--help` is prose. Nothing it does touches the
+network, the clock or a file, so it runs identically on a laptop, in CI and
+inside an agent:
+
+```sh
+cargo run -p avante-cli -- caps                                            # the capability table
+cargo run -p avante-cli -- sens --from valorant --to cs2 --sens 0.382      # cm/360° conversion
+cargo run -p avante-cli -- device --cores 8 --memory 8 --refresh 240       # the scaling profile
+cargo run -p avante-cli -- sector --seed 24301 --x 0 --z -1                # one deterministic sector
+```
+
+The registry (`COMMANDS` in the library) is the whole contract: a command's
+id, its parameters, their kinds and their defaults. That is what makes the CLI
+safe for an LLM to call — a caller can read `caps`, validate an argument set
+against the schema without spawning anything, and get the same answer a script
+would. The schema is mirrored in the SDK as `@avante/ai-cli`, which validates
+in a browser and is held to the CLI by `scripts/test-ai-cli.mjs` through
+`docs/CLI.md`.
+
+## Device scaling profiles
+
+`crates/avante-engine/src/device.rs` is the Rust home of the profile
+decision: signals in (cores, memory, gpu tier, measured refresh, reduced
+motion, mobile), one of four tiers out — `Low`, `Balanced`, `High`, `Ultra`.
+The browser still owns the measuring (`packages/avante-engine/src/device.js`
+reads `requestAnimationFrame` deltas and `navigator`), and the Rust module
+owns the answering, so a native CLI, a worker and a tab cannot disagree about
+what a device can afford.
+
+The profiles never trade resolution for frame time: the render scale only goes
+up (1.0 → 1.15 → 1.35, i.e. supersampling on a device with headroom), and a
+weak device gives up shadows, bloom, draw distance and worker count instead.
+Full native resolution and `devicePixelRatio` crispness are the contract, so
+`scale < 1.0` does not exist in the table.
+
+## Sensitivity, in the engine
+
+`crates/avante-engine/src/sens.rs` is the canonical home of the cm/360°
+converter that used to live in a React component: `cm_per_360`, `edpi`,
+`convert_sensitivity`, `look_gain` and the yaw table, native-tested. The
+converter's only unit is the distance a hand travels, so a visitor who moves
+their VALORANT preset across moves their head the same distance per count.

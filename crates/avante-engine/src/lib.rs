@@ -9,6 +9,7 @@ pub mod anim;
 pub mod body;
 pub mod broadphase;
 pub mod colliders;
+pub mod device;
 pub mod driving;
 pub mod ecs;
 pub mod media;
@@ -16,6 +17,7 @@ pub mod nav;
 pub mod physics;
 pub mod procgen;
 pub mod scene;
+pub mod sens;
 pub mod stream;
 pub mod vehicle;
 pub mod world;
@@ -34,6 +36,12 @@ pub use anim::{BlendTree, ClipSample, Mixer, StateMachine, Transition};
 pub use body::{Accumulator, Body, Bodies, Material, TableProp, Tabletop, FIXED_HZ, GRAVITY};
 pub use broadphase::Grid;
 pub use colliders::{capsule_aabb_distance, ground_check, sweep_capsule, Capsule, Circle, Ground};
+// The device tiers the prompt names: Low, Balanced, High, Ultra. The profile is
+// a pure function of the signals, so a native CLI, a worker and a tab agree.
+pub use device::{
+    bucket_refresh, nearest_rung, percentile, profile_for, profile_for_tier, refresh_from_deltas,
+    DeviceInput, Profile, Tier, PROFILES, REFRESH_STEPS, SCALE_LADDER,
+};
 pub use driving::{Car, Contact, Gearbox, Shift, TorqueCurve, Wheel};
 pub use ecs::{Allocator, BoxBody, Entity, Rng, Target};
 // The ECS world keeps its own module path: `crate::World` is the legacy scene
@@ -53,6 +61,12 @@ pub use procgen::{
     biome_at, biome_index, hash2, height_cm, index_props, landmarks, mix32, nearest_prop,
     plan_into, prop_aabb, scatter, sector_plan, Landmark, Prop, SectorHeader, SectorPlan,
     HEIGHT_CM, SECTOR_M,
+};
+// Sensitivity lives in the engine now, not only in the site: the converter is
+// the canonical copy both the CLI and the vendored fork mirror.
+pub use sens::{
+    cm_per_360, convert_sensitivity, edpi, in_per_360, look_gain, yaw_for, Yaw, CM_PER_INCH,
+    PRESET_DPI, REFERENCE_CM360, TURN_DEGREES, YAWS,
 };
 pub use stream::{RingLoader, SectorCoord, SlotKind, StreamPlan, STREAM_SECTOR_M};
 pub use vehicle::{Vehicle, GEARS};

@@ -1,0 +1,18 @@
+[package]
+name = "avante-cli"
+version = "0.1.0"
+edition = "2021"
+description = "The avante command line: capability inspection, sensitivity conversion, device profiles and deterministic sector dumps over the engine core."
+license = "MIT"
+publish = false
+
+# The CLI is a consumer of the engine, never a part of it: the raw wasm module
+# stays import-free and this crate never compiles for wasm32, so `cargo test
+# --workspace` covers it natively and the two build targets stay separate.
+
+[[bin]]
+name = "avante"
+path = "src/main.rs"
+
+[dependencies]
+avante-engine = { path = "../avante-engine" }
