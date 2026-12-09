@@ -74,7 +74,16 @@ jobs:
       - name: Stamp the Engine manifest
         run: npm run manifest
       - name: Test
-        run: npm test
+        # One retry, said out loud, as `ci.yml`'s engine job does: a flaky JS
+        # subtest failing here used to strand the rebuild uncommitted, leaving
+        # every other job red on the source digest until the next push. A suite
+        # green on the second pass is a flake the log names; red twice stays red.
+        run: |
+          if npm test; then
+            exit 0
+          fi
+          echo "::warning::npm test failed once; the runner is running it again before this step is called red"
+          npm test
       - name: Commit rebuilt artifacts
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         run: |

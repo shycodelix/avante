@@ -537,3 +537,89 @@ pub fn ground_query(
         None => -1.0,
     }
 }
+
+
+/* ---------------------------------------------------------------------------
+   The device and sensitivity answers, as documents.
+
+   The CLI prints these as JSON; the browser needs the same answers without a
+   process. Hand-written, like `World::to_json`, because the crate carries no
+   serde and these are four small documents. A refused input is a document that
+   says so (`{"ok":false,...}`) rather than a panic: a wasm trap reads as a dead
+   page, and a converter that cannot describe a turn is a narrower failure.
+--------------------------------------------------------------------------- */
+
+fn quote(value: &str) -> String {
+    let escaped = value.replace('\\', "\\\\").replace('"', "\\\"");
+    format!("\"{escaped}\"")
+}
+
+fn number(value: f32) -> String {
+    if value.is_finite() {
+        format!("{value}")
+    } else {
+        "null".to_string()
+    }
+}
+
+/// The scaling profile a device's signals imply, as the CLI's `device` prints
+/// it. `reduced` and `mobile` are the switches a settings window already has.
+#[wasm_bindgen]
+pub fn device_profile(cores: u32, memory: u32, refresh: f32, dpr: f32, reduced: bool, gpu_tier: u32, mobile: bool) -> String {
+    let profile = crate::device::profile_for(crate::device::DeviceInput { cores, memory, refresh, dpr, reduced, gpu_tier, mobile });
+    let tier = quote(profile.tier.id());
+    let label = quote(profile.tier.label());
+    let scale = number(profile.scale);
+    let draw = number(profile.draw);
+    let target_fps = profile.target_fps;
+    let shadows = profile.shadows;
+    let bloom = profile.bloom;
+    let workers = profile.workers;
+    format!("{{\"ok\":true,\"tier\":{tier},\"label\":{label},\"targetFps\":{target_fps},\"scale\":{scale},\"shadows\":{shadows},\"bloom\":{bloom},\"draw\":{draw},\"workers\":{workers}}}")
+}
+
+/// The same turn in another game's units, as the CLI's `sens` prints it. An
+/// unknown game or a number that cannot describe a turn answers `ok:false`
+/// with the reason named.
+#[wasm_bindgen]
+pub fn sens_convert(from: &str, to: &str, sens: f32, dpi: f32) -> String {
+    let unknown = |game: &str| {
+        let name = quote(game);
+        format!("{{\"ok\":false,\"error\":\"unknown game {name}; the table is valorant, cs2, roblox, pubg, tarkov, avante\"}}")
+    };
+    let Some(from_yaw) = crate::sens::yaw_for(from) else { return unknown(from) };
+    let Some(to_yaw) = crate::sens::yaw_for(to) else { return unknown(to) };
+    let Some(converted) = crate::sens::convert_sensitivity(sens, from_yaw, to_yaw, dpi, dpi) else {
+        return "{\"ok\":false,\"error\":\"the numbers cannot describe a turn\"}".to_string();
+    };
+    let cm = crate::sens::cm_per_360(dpi, converted, to_yaw).unwrap_or(f32::NAN);
+    let gain = crate::sens::look_gain(dpi, sens, from_yaw);
+    let edpi = crate::sens::edpi(dpi, sens).unwrap_or(f32::NAN);
+    let from_q = quote(from);
+    let to_q = quote(to);
+    let sens_n = number(sens);
+    let dpi_n = number(dpi);
+    let target_n = number(converted);
+    let cm_n = number(cm);
+    let edpi_n = number(edpi);
+    let gain_n = number(gain);
+    format!("{{\"ok\":true,\"from\":{from_q},\"to\":{to_q},\"sens\":{sens_n},\"dpi\":{dpi_n},\"targetSens\":{target_n},\"cm360\":{cm_n},\"edpi\":{edpi_n},\"gain\":{gain_n}}}")
+}
+
+/// One game's yaw in degrees per count, or -1 when the table does not know it:
+/// a caller distinguishes "unknown" from a real yaw of zero, which no game has.
+#[wasm_bindgen]
+pub fn yaw_degrees(game: &str) -> f32 {
+    crate::sens::yaw_for(game).unwrap_or(-1.0)
+}
+
+/// The look multiplier a sensitivity implies for one game, where 1.0 is the
+/// reference feel. An unknown game answers 1.0, the same neutral answer the
+/// converter gives a turn it cannot describe.
+#[wasm_bindgen]
+pub fn look_gain_for(game: &str, sens: f32, dpi: f32) -> f32 {
+    match crate::sens::yaw_for(game) {
+        Some(yaw) => crate::sens::look_gain(dpi, sens, yaw),
+        None => 1.0,
+    }
+}

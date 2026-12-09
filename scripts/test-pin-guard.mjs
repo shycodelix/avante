@@ -21,6 +21,22 @@ import { writeFixtureConsumers } from "./fixture-consumers.mjs";
 import { assertRevision, describePin, describePinLine, onRef, resolveCommit } from "./pin-guard.mjs";
 import { SOURCES } from "./sources.mjs";
 
+/* Fixture git must not depend on the runner's global config or clock. A runner
+   whose `init.defaultBranch` is `main`, or with no identity configured, turned
+   three subtests red on a commit every other job passed — the fixtures read
+   fine and the answer changed with the machine. One branch name, one identity,
+   one timestamp, for every git this suite spawns (the children inherit this
+   process's environment, and the pin-guard the CLI spawns inherits it too). */
+process.env.GIT_CONFIG_COUNT = "1";
+process.env.GIT_CONFIG_KEY_0 = "init.defaultBranch";
+process.env.GIT_CONFIG_VALUE_0 = "master";
+process.env.GIT_AUTHOR_NAME = "pin guard";
+process.env.GIT_AUTHOR_EMAIL = "guard@example.com";
+process.env.GIT_COMMITTER_NAME = "pin guard";
+process.env.GIT_COMMITTER_EMAIL = "guard@example.com";
+process.env.GIT_AUTHOR_DATE = "2024-01-01T00:00:00Z";
+process.env.GIT_COMMITTER_DATE = "2024-01-01T00:00:00Z";
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HEAD = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
 

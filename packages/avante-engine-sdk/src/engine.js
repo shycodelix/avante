@@ -141,6 +141,81 @@ function speedOf(gear) {
   return (7600 / (GEARS[gear - 1] * FINAL_DRIVE)) * 0.075 / 0.32 * 0.42;
 }
 
+/* ---------- device profiles and sensitivity, answered in JS ---------- */
+
+/* The pure twins of `crates/avante-engine/src/device.rs` and `sens.rs`: the
+   same tables and the same decision order, so a backend with no typed module
+   (the raw ABI pair, or the mirror) answers what the bindings module answers.
+   The typed pair is preferred when it is loaded; these are the fallback, and
+   `scripts/test-ai-cli.mjs` plus the CLI's own tests hold the numbers. */
+const YAW_TABLE = { valorant: 0.07, cs2: 0.022, roblox: 0.28437, pubg: 0.0006854, tarkov: 0.088, avante: 0.022 };
+const REFRESH_STEPS = [30, 60, 75, 90, 120, 144, 165, 240, 360];
+const DEVICE_PROFILES = [
+  { tier: "low", label: "Low · 60 FPS", targetFps: 60, scale: 1, shadows: false, bloom: false, draw: 0.5, workers: 2 },
+  { tier: "balanced", label: "Balanced · 120 FPS", targetFps: 120, scale: 1, shadows: true, bloom: false, draw: 0.85, workers: 4 },
+  { tier: "high", label: "High · 144 FPS", targetFps: 144, scale: 1.15, shadows: true, bloom: true, draw: 1, workers: 6 },
+  { tier: "ultra", label: "Ultra · 240 FPS+", targetFps: 240, scale: 1.35, shadows: true, bloom: true, draw: 1, workers: 8 },
+];
+
+function usableTurn(value) {
+  return Number.isFinite(value) && value > 0;
+}
+
+function bucketRefresh(hz) {
+  if (!Number.isFinite(hz) || hz <= 0) return 60;
+  let best = REFRESH_STEPS[0];
+  for (const step of REFRESH_STEPS) if (Math.abs(step - hz) < Math.abs(best - hz)) best = step;
+  return best;
+}
+
+function yawDegreesFor(game) {
+  const yaw = YAW_TABLE[game];
+  return yaw === undefined ? -1 : yaw;
+}
+
+function lookGainFor(game, sens, dpi = 1600) {
+  const yaw = YAW_TABLE[game];
+  if (yaw === undefined || !usableTurn(dpi) || !usableTurn(sens)) return 1;
+  const cm = (360 * 2.54) / (dpi * sens * yaw);
+  return Math.min(4, Math.max(0.2, 21.38 / cm));
+}
+
+function deviceProfileFor(input) {
+  const given = input || {};
+  const cores = given.cores ?? 4;
+  const memory = given.memory ?? 4;
+  const refresh = given.refresh ?? 60;
+  const reduced = Boolean(given.reduced);
+  const gpuTier = given.gpuTier ?? given.gpu_tier ?? 1;
+  const mobile = Boolean(given.mobile);
+  const hz = bucketRefresh(refresh);
+  let tier;
+  if ((mobile && (cores <= 4 || memory <= 3)) || cores <= 2 || memory <= 2 || gpuTier === 0) tier = 0;
+  else if (cores <= 4 || memory <= 4) tier = reduced ? 0 : 1;
+  else if (hz >= 200 && cores >= 8 && gpuTier >= 2) tier = 3;
+  else if (hz >= 120 && cores >= 6) tier = 2;
+  else if (hz >= 100 || reduced) tier = 1;
+  else tier = 2;
+  return { ...DEVICE_PROFILES[tier] };
+}
+
+function sensConvertFor(from, to, sens, dpi = 1600) {
+  const fromYaw = YAW_TABLE[from];
+  const toYaw = YAW_TABLE[to];
+  if (fromYaw === undefined || toYaw === undefined || !usableTurn(sens) || !usableTurn(dpi)) return null;
+  const targetSens = sens * (fromYaw / toYaw);
+  return {
+    from,
+    to,
+    sens,
+    dpi,
+    targetSens,
+    cm360: (360 * 2.54) / (dpi * targetSens * toYaw),
+    edpi: dpi * sens,
+    gain: lookGainFor(from, sens, dpi),
+  };
+}
+
 class Mirror {
   constructor(seed) {
     this.backend = "js";
@@ -243,6 +318,23 @@ class Mirror {
       cells: 0,
       broadphase: false,
     };
+  }
+
+  /** The device profile the signals imply: the pure twin, identical numbers. */
+  deviceProfile(input) {
+    return deviceProfileFor(input);
+  }
+
+  sensConvert(from, to, sens, dpi) {
+    return sensConvertFor(from, to, sens, dpi);
+  }
+
+  yawDegrees(game) {
+    return yawDegreesFor(game);
+  }
+
+  lookGainFor(game, sens, dpi) {
+    return lookGainFor(game, sens, dpi);
   }
 
   /** A ray that answers without counting as a shot. */
@@ -530,6 +622,14 @@ class WasmBackend {
     return { originM: [ox, oz], minCm, maxCm, meanCm, temperatureC, humidity, biome, landmarks, props, samples, lod: detail };
   }
 
+  /* The raw module publishes no device or sensitivity exports, so — like
+     `heightCm` on a module built without the generator — these answer from
+     the JavaScript twin, which holds the same tables by construction. */
+  deviceProfile(input) { return deviceProfileFor(input); }
+  sensConvert(from, to, sens, dpi) { return sensConvertFor(from, to, sens, dpi); }
+  yawDegrees(game) { return yawDegreesFor(game); }
+  lookGainFor(game, sens, dpi) { return lookGainFor(game, sens, dpi); }
+
   /** The broadphase counters, read out of the module's own stats buffer. */
   stats() {
     if (typeof this.exports.av_stats !== "function") return null;
@@ -591,6 +691,51 @@ class BindingsBackend {
     const view = new Float32Array(this.raw.memory.buffer, pointer, this.raw.av_sector_len());
     const [ox, oz, minCm, maxCm, meanCm, temperatureC, humidity, biome, landmarks, props, samples, detail] = view;
     return { originM: [ox, oz], minCm, maxCm, meanCm, temperatureC, humidity, biome, landmarks, props, samples, lod: detail };
+  }
+
+  /* The typed module answers these as JSON documents, the same words the CLI
+     prints. A document that refuses (`ok:false`) is a null here, not a throw:
+     the caller asked a conversion, not for an exception. */
+  deviceProfile(input) {
+    const given = input || {};
+    if (typeof this.instance.device_profile === "function") {
+      try {
+        const profile = JSON.parse(this.instance.device_profile(
+          given.cores ?? 4, given.memory ?? 4, given.refresh ?? 60, given.dpr ?? 1,
+          Boolean(given.reduced), given.gpuTier ?? given.gpu_tier ?? 1, Boolean(given.mobile),
+        ));
+        if (profile && profile.ok) {
+          return {
+            tier: profile.tier, label: profile.label, targetFps: profile.targetFps,
+            scale: profile.scale, shadows: profile.shadows, bloom: profile.bloom,
+            draw: profile.draw, workers: profile.workers,
+          };
+        }
+      } catch { /* the JavaScript twin answers the same question */ }
+    }
+    return deviceProfileFor(input);
+  }
+
+  sensConvert(from, to, sens, dpi = 1600) {
+    if (typeof this.instance.sens_convert === "function") {
+      try {
+        const converted = JSON.parse(this.instance.sens_convert(from, to, sens, dpi));
+        if (!converted || !converted.ok) return null;
+        return {
+          from: converted.from, to: converted.to, sens: converted.sens, dpi: converted.dpi,
+          targetSens: converted.targetSens, cm360: converted.cm360, edpi: converted.edpi, gain: converted.gain,
+        };
+      } catch { /* fall through to the twin */ }
+    }
+    return sensConvertFor(from, to, sens, dpi);
+  }
+
+  yawDegrees(game) {
+    return typeof this.instance.yaw_degrees === "function" ? this.instance.yaw_degrees(game) : yawDegreesFor(game);
+  }
+
+  lookGainFor(game, sens, dpi = 1600) {
+    return typeof this.instance.look_gain_for === "function" ? this.instance.look_gain_for(game, sens, dpi) : lookGainFor(game, sens, dpi);
   }
 
   spawnTarget(x, y, z, r) {
@@ -852,6 +997,16 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high" } = {}) {
       };
     },
     cartridge: () => (backend && backend.cartridge()) || { format: "avante.cartridge", backend: backend ? backend.backend : "disposed" },
+    /**
+     * The scaling profile a device's signals imply, and the sensitivity
+     * answers: pure questions over the engine's tables, answered by the typed
+     * module when it is loaded and by the JavaScript twin otherwise. The scale
+     * is never below 1.0 — a tier gives up effects, never resolution.
+     */
+    deviceProfile: (input) => (backend && typeof backend.deviceProfile === "function" ? backend.deviceProfile(input) : deviceProfileFor(input)),
+    sensConvert: (from, to, sens, dpi) => (backend && typeof backend.sensConvert === "function" ? backend.sensConvert(from, to, sens, dpi) : sensConvertFor(from, to, sens, dpi)),
+    yawDegrees: (game) => (backend && typeof backend.yawDegrees === "function" ? backend.yawDegrees(game) : yawDegreesFor(game)),
+    lookGainFor: (game, sens, dpi) => (backend && typeof backend.lookGainFor === "function" ? backend.lookGainFor(game, sens, dpi) : lookGainFor(game, sens, dpi)),
     /**
      * Drop the world. The wasm instance's linear memory is reclaimed when the
      * last reference goes; the mirror's arrays are cleared here so a tab that

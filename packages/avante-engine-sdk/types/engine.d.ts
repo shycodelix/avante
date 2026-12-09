@@ -118,6 +118,46 @@ export interface SectorSummary {
   lod: number;
 }
 
+/** What a caller knows about a device; every field optional, defaults are the desktop-safe reading. */
+export interface DeviceInput {
+  cores?: number;
+  memory?: number;
+  refresh?: number;
+  dpr?: number;
+  reduced?: boolean;
+  gpuTier?: number;
+  gpu_tier?: number;
+  mobile?: boolean;
+}
+
+/**
+ * The scaling profile a device's signals imply. `scale` is never below 1.0:
+ * a low tier gives up shadows, bloom, draw distance and workers, never
+ * resolution — full native resolution is the contract.
+ */
+export interface DeviceProfile {
+  tier: "low" | "balanced" | "high" | "ultra";
+  label: string;
+  targetFps: number;
+  scale: number;
+  shadows: boolean;
+  bloom: boolean;
+  draw: number;
+  workers: number;
+}
+
+/** One sensitivity, expressed in another game's units through cm per 360°. */
+export interface SensConversion {
+  from: string;
+  to: string;
+  sens: number;
+  dpi: number;
+  targetSens: number;
+  cm360: number;
+  edpi: number;
+  gain: number;
+}
+
 export interface Engine {
   readonly backend: Backend;
   readonly tier: string;
@@ -157,6 +197,14 @@ export interface Engine {
    * that parsed is a scene, not a promise of one.
    */
   cartridge(): Cartridge | null;
+  /** The scaling profile this device's signals imply; scale never below 1.0. */
+  deviceProfile(input?: DeviceInput): DeviceProfile;
+  /** The same turn in another game's units, or `null` for an unknown game or an unusable number. */
+  sensConvert(from: string, to: string, sens: number, dpi?: number): SensConversion | null;
+  /** Degrees of camera rotation per mouse count for a game, or -1 when the table does not know it. */
+  yawDegrees(game: string): number;
+  /** The look multiplier a sensitivity implies, where 1.0 is the reference feel. */
+  lookGainFor(game: string, sens: number, dpi?: number): number;
   dispose(): void;
   frame(now: number): { dt: number; budgetMs: number; overBudget: boolean };
   telemetry(): {
