@@ -152,11 +152,11 @@ test("describePin fetches once when the cached ref predates the pin", () => {
 
     assert.equal(onRef(second, "FETCH_HEAD", seed), false, "the fixture has to start stale to test staleness");
 
-    const plain = describePin(second, { cwd: seed });
+    const plain = describePin(second, { cwd: seed, ref: "FETCH_HEAD" });
     assert.equal(plain.reachable, false, "without `refresh` the scan reports the cache it was given");
     assert.equal(plain.stale, false);
 
-    const refreshed = describePin(second, { cwd: seed, refresh: true });
+    const refreshed = describePin(second, { cwd: seed, ref: "FETCH_HEAD", refresh: true });
     assert.equal(refreshed.reachable, true, "`refresh` must fetch rather than call a pushed pin unreachable");
     assert.equal(refreshed.stale, true, "and say the miss came from the cached ref, not the remote");
     assert.match(describePinLine(refreshed), /on the fetched remote after fetching \(the cached ref was stale\)/);

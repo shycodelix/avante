@@ -63,6 +63,37 @@ export function onRef(revision, ref, cwd) {
   }
 }
 
+/**
+ * Is `revision` on any branch the remote serves? `FETCH_HEAD` answers a narrower
+ * question — "on the ref the last fetch happened to touch" — so a pin on a
+ * feature branch read as unreachable while the remote served it fine. Any
+ * remote-tracking branch is the honest test; `null` means this checkout has no
+ * remote refs to ask.
+ */
+export function onAnyRemoteRef(revision, cwd) {
+  try {
+    const refs = execFileSync("git", ["for-each-ref", "--count=1", "refs/remotes"], { cwd, encoding: "utf8" });
+    if (!refs.trim()) return null;
+    const out = execFileSync("git", ["branch", "-r", "--contains", revision], { cwd, encoding: "utf8" });
+    return out.trim().length > 0;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The default answer to "can a consumer fetch this?": a cached remote branch
+ * first, then — only when asked to refresh — the commit itself, because GitHub
+ * serves any sha reachable from a ref.
+ */
+function defaultReachable(commit, cwd, remote, refresh) {
+  const any = onAnyRemoteRef(commit, cwd);
+  if (any === true) return true;
+  if (any === null) return onRef(commit, "FETCH_HEAD", cwd);
+  if (refresh && fetchRevision(cwd, remote, commit)) return true;
+  return false;
+}
+
 /** Throws unless `revision` is a full sha of a commit this checkout has. */
 export function assertRevision(revision, label, { cwd } = {}) {
   const check = resolveCommit(revision, cwd);
@@ -109,7 +140,7 @@ function fetchRevision(cwd, remote, revision) {
  * asking again separates "the cache was behind" from "the remote does not have
  * it", and `stale` says which one happened.
  */
-export function describePin(revision, { cwd, ref = "FETCH_HEAD", remote = "origin", refresh = false } = {}) {
+export function describePin(revision, { cwd, ref = null, remote = "origin", refresh = false } = {}) {
   const text = String(revision ?? "").trim();
   let fetched = null;
   let check = resolveCommit(text, cwd);
@@ -124,14 +155,14 @@ export function describePin(revision, { cwd, ref = "FETCH_HEAD", remote = "origi
   if (!check.ok) {
     return { revision, ok: false, reason: check.reason, reachable: null, stale: false, fetched: null };
   }
-  const reachable = onRef(check.commit, ref, cwd);
+  const reachable = ref === null ? defaultReachable(check.commit, cwd, remote, refresh) : onRef(check.commit, ref, cwd);
   if (reachable === true || !refresh) {
     return { revision, ok: true, reason: null, reachable, stale: false, fetched };
   }
   if (!fetchRemote(cwd, remote)) {
     return { revision, ok: true, reason: null, reachable, stale: false, fetched, fetchFailed: true };
   }
-  const after = onRef(check.commit, ref, cwd);
+  const after = ref === null ? defaultReachable(check.commit, cwd, remote, true) : onRef(check.commit, ref, cwd);
   return { revision, ok: true, reason: null, reachable: after, stale: after === true, fetched };
 }
 
