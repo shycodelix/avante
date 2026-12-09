@@ -3,6 +3,8 @@
    sync-avante — propagate the engine to the consumers that actually pin it.
 
      node scripts/sync-avante.mjs --write     stamp avante.manifest.json
+     node scripts/sync-avante.mjs --force     move a pin that ships the same
+                                              engine, instead of calling it in sync
      node scripts/sync-avante.mjs             move every consumer pin to HEAD
      node scripts/sync-avante.mjs --build     also rebuild a consumer artifact
      node scripts/sync-avante.mjs --check     fail if any consumer has drifted
@@ -96,6 +98,10 @@ const valueOf = (flag) => {
 };
 
 const WRITE = has("--write");
+// A pin records a commit, not an engine version. Two commits can ship the same
+// engine, and moving to the newer one is still a real change a consumer should
+// take — so `--force` writes it instead of reporting "in sync" and stopping.
+const FORCE = has("--force") || has("--rewrite");
 const CHECK = has("--check");
 const STRICT = has("--strict");
 const BUILD = has("--build");
@@ -782,7 +788,8 @@ for (const consumer of consumers) {
   }
 
   const before = inspect(consumer, consumer.path, target.commit);
-  if (!before.parts.length) {
+  const forced = FORCE && !CHECK && before.pin !== target.commit;
+  if (!before.parts.length && !forced) {
     // Two different commits can ship the same engine: a docs or script push in
     // between changes nothing a consumer runs. Saying so beside the sha is what
     // stops "in sync at an older commit" from reading as drift.
