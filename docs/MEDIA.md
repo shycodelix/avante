@@ -122,3 +122,35 @@ or a rounding rule on either side moves a number the other side has recorded.
 `mapPool` bounds the export queue: `mapPool(clips, 3, render)` runs three at a
 time and keeps their order. `MediaCompute` is the whole module as one frozen
 namespace, so a Worker can be handed a single import.
+
+## Off the main thread
+
+`mapPool` bounds the export queue: `mapPool(clips, 3, render)` runs three at a
+time and keeps their order. `MediaCompute` is the whole module as one frozen
+namespace, so a Worker can be handed a single import.
+
+## The world vocabulary
+
+The simulation half of the engine (`anim`, `body`, `colliders`, `driving`,
+`nav`, `stream`, `world`) shares the media side's rule: one term table, one
+document, implementations pinned to one golden vector. The terms a consumer
+plan or HUD may quote, and where they live:
+
+| Term | Where | What it is |
+| --- | --- | --- |
+| `advance(frame_dt)` | `body.rs`, `world.rs` | whole 1/120 s steps for one frame, clamped; a stall costs one clamped frame, never a fast-forward |
+| `Handle { id, gen }` | `world.rs`, `stream.rs` | the stable reference across sector loads; a stale `gen` is refused, not followed |
+| `sleeping` | `body.rs` | a body whose velocity died stops being integrated until woken |
+| `nav.link` | `nav.rs` | a traversable edge between two nav nodes, the town's walkable graph |
+| `drive.step(throttle)` | `driving.rs` | one fixed-step of the vehicle model the site's cars and garage share |
+| `stream.sector(id)` | `stream.rs` | a deterministic chunk load keyed by `xxHash`; the same seed builds the same sector |
+| `stream-golden.json` | `tests/fixtures/` | the one scripted sector both the Rust test and `scripts/test-sim.mjs` replay |
+
+Two rules carry over from the scorer side. Nothing is invented: a consumer that
+needs a figure the engine does not publish asks for it rather than
+recomputing it. And the page never waits: a world read sits behind the same
+bounded queue, so a slow sector surfaces as an explicit state, not a hang.
+
+The TypeScript mirror of the simulation surface is `sim.js` + `sim.d.ts`; its
+parity cases live in `scripts/test-sim.mjs` and replay the same fixture the
+Rust side records.
