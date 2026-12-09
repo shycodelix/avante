@@ -140,14 +140,20 @@ for (const consumer of CONSUMERS) {
 
 const width = Math.max(4, ...rows.map((row) => row.id.length));
 const short = (sha) => (sha ? String(sha).slice(0, 12) : "-");
+// With MAX_AGE set, a pin older than that is flagged — in every output, not
+// only when --strict would fail. The schedule-only convergence job runs with
+// MAX_AGE_HOURS so a stalled cadence is loud in the nightly summary without
+// turning an informative job into a red one.
+const stale = (row) =>
+  Number.isFinite(MAX_AGE) && MAX_AGE > 0 && row.ageH !== null && row.ageH > MAX_AGE;
 
 if (JSON_OUT) {
-  console.log(JSON.stringify({ engine: `${ENGINE}@${BRANCH}`, head: head?.sha ?? null, consumers: rows }, null, 2));
+  console.log(JSON.stringify({ engine: `${ENGINE}@${BRANCH}`, head: head?.sha ?? null, staleAfterHours: Number.isFinite(MAX_AGE) && MAX_AGE > 0 ? MAX_AGE : null, consumers: rows }, null, 2));
 } else {
   console.log(`${ENGINE}@${BRANCH}: ${short(head?.sha)}`);
   for (const row of rows) {
     const behind = typeof row.behind === "number" ? `  ${row.behind} behind` : "";
-    const age = row.ageH === null ? "" : `  pinned ${row.ageH}h ago`;
+    const age = row.ageH === null ? "" : `  pinned ${row.ageH}h ago${stale(row) ? "  ⚠ stale" : ""}`;
     console.log(`  ${row.id.padEnd(width)}  ${short(row.revision)}  ${row.state}${behind}${age}`);
   }
 }
@@ -165,7 +171,7 @@ if (summary) {
     ...rows.map(
       (row) =>
         `| \`${row.id}\` | \`${short(row.revision)}\` | ${row.state} | ${row.behind ?? "-"} | ${
-          row.ageH === null ? "-" : `${row.ageH} h`
+          row.ageH === null ? "-" : `${row.ageH} h${stale(row) ? " ⚠ stale" : ""}`
         } |`,
     ),
     "",

@@ -205,3 +205,9 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/consumer-convergence.mjs
+        env:
+          # The nightly cadence is ~26 h apart at worst (esports 05:23, clipfarm
+          # 05:47), so a pin older than 26 h is a stalled cadence, not a beat:
+          # the summary flags it ⚠ stale instead of the job turning red, which
+          # is what --strict --max-age is for.
+          MAX_AGE_HOURS: 26
