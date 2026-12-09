@@ -51,6 +51,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- satisfy the Windows clippy gate on the sim burst (fdc329e)
 - count the colourway checks before the golden inventory (ba19b3a)
 - clear the lints a Windows gate would deny (06c6cd1)
 - close a doc-comment line that lost its margin (3e67367)
@@ -89,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8ff7b58)
 - rebuild the avante engine (d022621)
 - rebuild the avante engine (579c280)
 - rebuild the avante engine (12f5751)
@@ -241,4 +243,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 248 commits scanned -->
+<!-- 250 commits scanned -->
