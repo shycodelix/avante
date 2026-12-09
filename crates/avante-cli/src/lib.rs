@@ -11,8 +11,6 @@
    mirror carries, so a schema validated in a browser validates against this.
    --------------------------------------------------------------------------- */
 
-use avante_engine;
-
 /// One command's parameter: the schema a caller reads before it types.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Param {
@@ -317,7 +315,7 @@ impl Flags {
             }
             // A boolean flag is a switch: with no value it means true, and it
             // never swallows the next flag the way `--reduced --mobile` would.
-            if body == "reduced" || body == "mobile" {
+            if matches!(body.as_str(), "reduced" | "mobile") {
                 values.push((body, "true".to_string()));
                 index += 1;
                 continue;
@@ -375,7 +373,7 @@ pub fn run(args: &[String]) -> Result<String, String> {
     let Some(first) = args.first() else {
         return Ok(help());
     };
-    if first == "--help" || first == "-h" || first == "help" {
+    if matches!(first.as_str(), "--help" | "-h" | "help") {
         return Ok(help());
     }
     let flags = Flags::parse(&args[1..])

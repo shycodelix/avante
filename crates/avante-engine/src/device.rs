@@ -235,15 +235,19 @@ mod tests {
     }
 
     #[test]
-    fn a_hundred_twenty_hertz_desktop_is_high_and_ninety_is_balanced() {
+    fn a_fast_panel_needs_six_cores_for_high_and_five_fall_to_balanced() {
+        // The thresholds read the bucketed rate, so 120 Hz is the first rung
+        // that can be High: six cores reaches it, five fall to the `hz >= 100`
+        // arm, which exists for a fast panel a machine cannot feed.
         let high = profile_for(DeviceInput { cores: 6, memory: 16, refresh: 120.0, gpu_tier: 2, ..DeviceInput::default() });
         assert_eq!(high.tier, Tier::High);
-        // 100 Hz is not a panel: it buckets to 90, which is the Balanced rung.
-        // The thresholds are read on the bucketed rate, so the test asks with a
-        // rate that exists rather than one that rounds.
+        let few = profile_for(DeviceInput { cores: 5, memory: 16, refresh: 120.0, gpu_tier: 2, ..DeviceInput::default() });
+        assert_eq!(few.tier, Tier::Balanced);
+        // And 100 Hz is not a step at all: it buckets to 90, which sits under
+        // every fast-panel arm and lands on the desktop default.
         assert_eq!(bucket_refresh(100.0), 90.0);
-        let mid = profile_for(DeviceInput { cores: 6, memory: 16, refresh: 90.0, gpu_tier: 2, ..DeviceInput::default() });
-        assert_eq!(mid.tier, Tier::Balanced);
+        let ninety = profile_for(DeviceInput { cores: 8, memory: 16, refresh: 90.0, gpu_tier: 2, ..DeviceInput::default() });
+        assert_eq!(ninety.tier, Tier::High, "a 90 Hz desktop is the safe default, not a demotion");
     }
 
     #[test]
