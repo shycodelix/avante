@@ -450,7 +450,7 @@ impl World {
     /// delta larger than [`MAX_SUBSTEPS`] steps is dropped rather than queued:
     /// a stall must not become a fast-forward.
     pub fn advance(&mut self, frame_dt: f32) -> u32 {
-        if !(frame_dt > 0.0) {
+        if frame_dt <= 0.0 {
             return 0;
         }
         self.remainder += frame_dt.min(MAX_SUBSTEPS as f32 * STEP);

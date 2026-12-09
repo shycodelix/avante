@@ -52,7 +52,7 @@ impl Accumulator {
     /// The delta is clamped before it is accumulated, so a two-second stall
     /// costs one clamped frame rather than two seconds of simulation.
     pub fn advance(&mut self, frame_dt: f32) -> u32 {
-        if !(frame_dt > 0.0) {
+        if frame_dt <= 0.0 {
             return 0;
         }
         self.remainder += frame_dt.min(MAX_STEPS as f32 * DT) as f64;
@@ -239,8 +239,8 @@ impl Bodies {
                 body.position[axis] += body.velocity[axis] * DT;
             }
             // Air drag, so a thrown prop does not travel forever.
-            for axis in 0..3 {
-                body.velocity[axis] *= 1.0 - 0.02 * DT;
+            for velocity in &mut body.velocity {
+                *velocity *= 1.0 - 0.02 * DT;
             }
         }
 
