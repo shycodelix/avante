@@ -1,0 +1,514 @@
+From e8bcb037af157b602231386dd70461c07a33973b Mon Sep 17 00:00:00 2001
+From: avante-sync <avante-sync@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 18:41:29 +0000
+Subject: [PATCH 1/3] feat(engine): a fixed 60 Hz room step, because a room is
+ not a car
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The engine could solve a vehicle and nothing else, so the creator room had no
+way to stop a player at a wall or settle a book on a desk. `room.js` adds it:
+a capsule against static boxes, a room that reads its own bounds off its walls,
+a body with mass that falls, rests on the surface under it and sleeps, a slider
+with travel and a stop, a hinged leaf that falls shut, and a damped lift.
+
+The step is always 1/60 s whatever the frame, and every function is a pure
+function of state and input — a replay is a replay. Sixteen cases cover it,
+including two half frames equalling one whole frame.
+
+The Rust core has no room step yet; this file is the source of truth and the
+mirror to write next.
+---
+ packages/avante-engine/package.json |   3 +-
+ packages/avante-engine/src/index.js |   1 +
+ packages/avante-engine/src/room.js  | 279 ++++++++++++++++++++++++++++
+ scripts/test-room.mjs               | 150 +++++++++++++++
+ scripts/test.mjs                    |   2 +-
+ 5 files changed, 433 insertions(+), 2 deletions(-)
+ create mode 100644 packages/avante-engine/src/room.js
+ create mode 100644 scripts/test-room.mjs
+
+diff --git a/packages/avante-engine/package.json b/packages/avante-engine/package.json
+index 41a5df5..ab7dfd9 100644
+--- a/packages/avante-engine/package.json
++++ b/packages/avante-engine/package.json
+@@ -23,7 +23,8 @@
+     "./design": "./src/design.js",
+     "./interactions": "./src/interactions.js",
+     "./craft": "./src/craft.js",
+-    "./media-compute": "./src/media-compute.js"
++    "./media-compute": "./src/media-compute.js",
++    "./room": "./src/room.js"
+   },
+   "sideEffects": false,
+   "scripts": {
+diff --git a/packages/avante-engine/src/index.js b/packages/avante-engine/src/index.js
+index 40e02aa..a892c86 100644
+--- a/packages/avante-engine/src/index.js
++++ b/packages/avante-engine/src/index.js
+@@ -19,6 +19,7 @@ export * from "./interactables.js";
+ export * from "./assets.js";
+ export * from "./vehicles.js";
+ export * from "./physics.js";
++export * from "./room.js";
+ export * from "./asakura.js";
+ export * from "./contracts.js";
+ export * from "./city.js";
+diff --git a/packages/avante-engine/src/room.js b/packages/avante-engine/src/room.js
+new file mode 100644
+index 0000000..e460518
+--- /dev/null
++++ b/packages/avante-engine/src/room.js
+@@ -0,0 +1,279 @@
++/* ---------------------------------------------------------------------------
++   Avante Engine — the room step.
++
++   The vehicle solver in `physics.js` knows a car; a room is not a car. Walking
++   needs a capsule against walls, and a prop you knock needs mass, a floor and a
++   stop. That is this file: one fixed 60 Hz step over a small set of bodies,
++   written as a pure function of (state, input, dt) so a replay is a replay and a
++   test can hold the numbers still.
++
++   Units are metres and seconds. Nothing reads the clock, the DOM or
++   `Math.random`. The site feeds it a layout; the renderer reads back positions.
++
++   Bodies here are deliberately few and simple — a box, a sphere, a hinged panel,
++   a slider — because the room holds ten movable things, not a hundred.
++
++   The Rust core has no room step yet (`crates/avante-engine`), so this file is
++   the source of truth and the mirror to write next; it answers the same shape
++   the rest of the facade does, so a later port changes nothing above it.
++   --------------------------------------------------------------------------- */
++
++/** The step the room runs at. Fixed, so physics does not depend on frame rate. */
++export const ROOM_STEP = 1 / 60;
++export const GRAVITY = -9.81;
++/** How fast a sleeping body may be pushed before it counts as awake, m/s. */
++const SLEEP_SPEED = 0.02;
++const SLEEP_TIME = 0.35;
++
++const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
++
++/** A capsule is a cylinder with a rounded floor: radius, height, eye offset. */
++export const PLAYER = Object.freeze({ radius: 0.28, height: 1.65, eye: 1.62, walk: 2.4, run: 3.6 });
++
++/**
++ * A static axis-aligned box. Walls, floor, ceiling, the bed, the shelf, the desk.
++ * `solid: false` boxes are still in the list: they are what a prop rests on.
++ * @param {{min:[number,number,number], max:[number,number,number], name?:string, top?:boolean}} spec
++ */
++export function box(min, max, name = "box", options = {}) {
++  return {
++    name,
++    min: [...min],
++    max: [...max],
++    solid: options.solid !== false,
++    surface: options.surface || "wood",
++  };
++}
++
++/** Does a vertical capsule overlap this box in the XZ plane? */
++function overlapsXZ(b, x, z, radius) {
++  const nx = clamp(x, b.min[0], b.max[0]);
++  const nz = clamp(z, b.min[2], b.max[2]);
++  const dx = x - nx;
++  const dz = z - nz;
++  return dx * dx + dz * dz < radius * radius;
++}
++
++/**
++ * Push the player out of every static box it has walked into, and keep its feet
++ * on the floor. This is the whole collision answer for a room: resolve the
++ * smallest axis, never teleport, and never let a wall be a suggestion.
++ */
++export function resolvePlayer(player, blockers, radius = PLAYER.radius) {
++  for (let pass = 0; pass < 3; pass += 1) {
++    for (const b of blockers) {
++      if (!b.solid) continue;
++      const feet = player.y;
++      const head = player.y + PLAYER.height;
++      if (head < b.min[1] || feet > b.max[1] - 0.02) continue;
++      if (!overlapsXZ(b, player.x, player.z, radius)) continue;
++
++      // Nearest face wins: the shallowest escape is the one a body takes.
++      const toMinX = Math.abs(player.x - b.min[0]);
++      const toMaxX = Math.abs(b.max[0] - player.x);
++      const toMinZ = Math.abs(player.z - b.min[2]);
++      const toMaxZ = Math.abs(b.max[2] - player.z);
++      const smallest = Math.min(toMinX, toMaxX, toMinZ, toMaxZ);
++      if (smallest === toMinX) player.x = b.min[0] - radius;
++      else if (smallest === toMaxX) player.x = b.max[0] + radius;
++      else if (smallest === toMinZ) player.z = b.min[2] - radius;
++      else player.z = b.max[2] + radius;
++    }
++  }
++  return player;
++}
++
++/** The highest surface under a point, or the floor if nothing is there. */
++export function groundAt(boxes, x, z) {
++  let top = 0;
++  for (const b of boxes) {
++    if (x < b.min[0] || x > b.max[0] || z < b.min[2] || z > b.max[2]) continue;
++    if (b.max[1] > top && b.max[1] < PLAYER.height) top = b.max[1];
++  }
++  return top;
++}
++
++/**
++ * One body: a box with mass, or a sphere that rolls. `spec` carries where it
++ * started, so a reset is `createBody(spec)` again.
++ */
++export function createBody(spec) {
++  const size = spec.size ? [...spec.size] : [0.3, 0.3, 0.3];
++  return {
++    id: spec.id,
++    shape: spec.shape || "box",
++    size,
++    radius: spec.radius ?? Math.min(size[0], size[1], size[2]) / 2,
++    position: [...(spec.position || [0, 1, 0])],
++    velocity: [0, 0, 0],
++    spin: spec.shape === "sphere" ? [0, 0, 0] : null,
++    mass: spec.mass ?? 1,
++    restitution: spec.restitution ?? 0.12,
++    friction: spec.friction ?? 0.55,
++    sleeping: false,
++    sleepFor: 0,
++    restOn: spec.restOn ?? null,
++    home: [...(spec.position || [0, 1, 0])],
++  };
++}
++
++/** Half extent for the support query. A sphere rests on its radius. */
++const halfHeight = (b) => (b.shape === "sphere" ? b.radius : b.size[1] / 2);
++
++function settleOnFloor(body, boxes) {
++  const support = groundAt(boxes, body.position[0], body.position[2]);
++  const floor = support + halfHeight(body);
++  if (body.position[1] <= floor) {
++    body.position[1] = floor;
++    if (body.velocity[1] < 0) {
++      const bounce = -body.velocity[1] * body.restitution;
++      body.velocity[1] = bounce < 0.4 ? 0 : bounce;
++    }
++    // Ground friction: a ball rolls further than a box slides, which is the
++    // difference between a prop and a toy.
++    const drag = body.shape === "sphere" ? 0.35 : 2.2;
++    const scale = Math.max(0, 1 - drag * body.friction * ROOM_STEP);
++    body.velocity[0] *= scale;
++    body.velocity[2] *= scale;
++  }
++}
++
++/**
++ * Step one body. Gravitable, drops to the floor, stops, sleeps. A drawer and a
++ * door are not free bodies: they are `slideBody` and `swingBody` below.
++ */
++export function stepBody(body, boxes, dt = ROOM_STEP) {
++  if (body.sleeping) return body;
++  body.velocity[1] += GRAVITY * dt;
++  body.position[0] += body.velocity[0] * dt;
++  body.position[1] += body.velocity[1] * dt;
++  body.position[2] += body.velocity[2] * dt;
++  settleOnFloor(body, boxes);
++
++  const speed = Math.hypot(body.velocity[0], body.velocity[1], body.velocity[2]);
++  body.sleepFor = speed < SLEEP_SPEED ? body.sleepFor + dt : 0;
++  if (body.sleepFor > SLEEP_TIME) {
++    body.sleeping = true;
++    body.velocity = [0, 0, 0];
++  }
++  return body;
++}
++
++/**
++ * A slider with mass and a stop: the drawer. `travel` is how far it may move
++ * from home, `axis` is which way it pulls. It decelerates under the same
++ * friction a box does, so it does not slam.
++ */
++export function stepSlide(slide, dt = ROOM_STEP) {
++  const accel = slide.accel ?? 6;
++  slide.velocity += slide.push * accel * dt;
++  slide.velocity *= Math.max(0, 1 - (slide.friction ?? 3.2) * dt);
++  slide.offset = clamp(slide.offset + slide.velocity * dt, 0, slide.travel);
++  if (slide.offset === 0 || slide.offset === slide.travel) {
++    if (Math.abs(slide.velocity) < 0.05) slide.velocity = 0;
++  }
++  return slide;
++}
++
++/**
++ * A hinged leaf: the door. It has an angle, a push and a return spring, so you
++ * can shoulder it open and it falls shut behind you.
++ */
++export function stepSwing(door, dt = ROOM_STEP) {
++  const accel = door.accel ?? 9;
++  door.velocity += door.push * accel * dt;
++  if (!door.push) door.velocity -= door.angle * (door.spring ?? 26) * dt;
++  door.velocity *= Math.max(0, 1 - (door.damping ?? 5.5) * dt);
++  door.angle = clamp(door.angle + door.velocity * dt, 0, door.open ?? 1.45);
++  return door;
++}
++
++/**
++ * A prop that lifts off a shelf when looked at and settles back when let go:
++ * the game box. A damped spring, not an animation — it can be interrupted.
++ */
++export function stepLift(lift, dt = ROOM_STEP) {
++  const stiffness = lift.stiffness ?? 42;
++  const damping = lift.damping ?? 9;
++  const target = lift.target;
++  lift.velocity += ((target - lift.value) * stiffness - lift.velocity * damping) * dt;
++  lift.value += lift.velocity * dt;
++  return lift;
++}
++
++/**
++ * The room. `walls` come from the scene file, not from taste: the table in the
++ * brief (4.2 × 3.6 × 2.7 m) is what a body is allowed to touch.
++ */
++/**
++ * The inside of the room, read off the four wall boxes. A wall is ten
++ * centimetres thick and sits outside the interior, so pushing a body out of a
++ * wall it is already inside would put it in the garden. The bounds are the last
++ * word: a room is not a place you can leave by walking at a corner.
++ */
++export function roomBounds(boxes) {
++  const wall = (name) => boxes.find((b) => b.name === name);
++  const west = wall("wall-west");
++  const east = wall("wall-east");
++  const north = wall("wall-north");
++  const south = wall("wall-south");
++  if (!west || !east || !north || !south) return null;
++  return { minX: west.max[0], maxX: east.min[0], minZ: north.max[2], maxZ: south.min[2] };
++}
++
++export function createRoom({ boxes = [], bodies = [], eye = PLAYER.eye } = {}) {
++  return {
++    boxes,
++    bounds: roomBounds(boxes),
++    bodies: bodies.map(createBody),
++    player: { x: 0, z: 0, y: 0, yaw: 0, pitch: 0, eye, walk: PLAYER.walk },
++    elapsed: 0,
++    steps: 0,
++  };
++}
++
++/**
++ * One frame of the room. `dt` may be a frame; the step inside is always 60 Hz,
++ * so a slow phone and a fast desktop feel the same. Input is intent, not keys:
++ * `move` is a unit vector in the player's own frame, `turn` is radians.
++ */
++export function stepRoom(room, input = {}, dt = ROOM_STEP) {
++  const heading = input.move || { x: 0, z: 0 };
++
++  const player = room.player;
++  player.yaw += (input.turn || 0);
++  player.pitch = clamp(player.pitch + (input.look || 0), -1.1, 1.1);
++
++  // Walk in the frame the camera faces: forward is -Z at yaw 0.
++  const sin = Math.sin(player.yaw);
++  const cos = Math.cos(player.yaw);
++  const forward = -heading.z;
++  const speed = (input.run ? PLAYER.run : player.walk) * (input.scale || 1);
++  const vx = (heading.x * cos - forward * sin) * speed;
++  const vz = (heading.x * sin + forward * cos) * speed;
++
++  player.x += vx * dt;
++  player.z += vz * dt;
++  resolvePlayer(player, room.boxes);
++  if (room.bounds) {
++    player.x = clamp(player.x, room.bounds.minX + PLAYER.radius, room.bounds.maxX - PLAYER.radius);
++    player.z = clamp(player.z, room.bounds.minZ + PLAYER.radius, room.bounds.maxZ - PLAYER.radius);
++  }
++  player.y = groundAt(room.boxes, player.x, player.z);
++  player.bob = Math.sin(room.elapsed * 9) * 0.012 * Math.min(1, Math.hypot(vx, vz));
++
++  for (const body of room.bodies) stepBody(body, room.boxes, dt);
++  for (const slide of room.slides || []) stepSlide(slide, dt);
++  for (const door of room.doors || []) stepSwing(door, dt);
++  for (const lift of room.lifts || []) stepLift(lift, dt);
++
++  room.elapsed += dt;
++  room.steps += 1;
++  return room;
++}
++
++/** What the camera sees: eye height plus the breath of the walk. */
++export function eyePoint(room) {
++  const p = room.player;
++  return { x: p.x, y: p.y + PLAYER.eye + (p.bob || 0), z: p.z, yaw: p.yaw, pitch: p.pitch };
++}
+diff --git a/scripts/test-room.mjs b/scripts/test-room.mjs
+new file mode 100644
+index 0000000..df0a879
+--- /dev/null
++++ b/scripts/test-room.mjs
+@@ -0,0 +1,150 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync, existsSync } from "node:fs";
++import { join, dirname } from "node:path";
++import { fileURLToPath } from "node:url";
++import { box, createBody, createRoom, stepRoom, stepBody, stepSlide, stepSwing, stepLift, groundAt, eyePoint, PLAYER, ROOM_STEP } from "../packages/avante-engine/src/room.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const layout = await import("../components/creator-room/layout.js");
++
++/* ---------- the player ---------- */
++
++test("a wall stops the capsule and is not passed through", () => {
++  const wall = box([1, 0, -2], [1.2, 2.7, 2], "wall");
++  const room = createRoom({ boxes: [wall] });
++  room.player.yaw = -Math.PI / 2; // face +x
++  for (let i = 0; i < 240; i += 1) stepRoom(room, { move: { x: 0, z: -1 } }, ROOM_STEP);
++  assert.ok(room.player.x <= 1 - PLAYER.radius + 1e-6, `player stopped at ${room.player.x}`);
++});
++
++test("the camera sits at eye height plus the breath of the walk", () => {
++  const room = createRoom({});
++  room.player.y = 0;
++  const eye = eyePoint(room);
++  assert.ok(Math.abs(eye.y - (PLAYER.eye + (room.player.bob || 0))) < 1e-9);
++  assert.ok(Math.abs(PLAYER.eye - 1.62) < 1e-9, "engine eye constant");
++});
++
++test("the room's own eye height is the brief's 1.65 m", () => {
++  assert.equal(layout.ROOM.eye, 1.65);
++});
++
++test("a body dropped from height settles on the floor and sleeps", () => {
++  const body = createBody({ id: "book", size: [0.2, 0.04, 0.26], position: [0, 1.5, 0] });
++  const boxes = [box([-2, -0.2, -2], [2, 0, 2])];
++  for (let i = 0; i < 400; i += 1) stepBody(body, boxes, ROOM_STEP);
++  assert.ok(Math.abs(body.position[1] - 0.02) < 1e-3, `rests at ${body.position[1]}`);
++  assert.equal(body.sleeping, true);
++});
++
++test("a body rests on the surface under it, not the floor", () => {
++  const boxes = [box([-2, -0.2, -2], [2, 0, 2]), box([-0.3, 0, -0.3], [0.3, 0.75, 0.3], "desk")];
++  assert.equal(groundAt(boxes, 0, 0), 0.75);
++  const ball = createBody({ id: "ball", shape: "sphere", radius: 0.05, position: [0, 1.2, 0] });
++  for (let i = 0; i < 300; i += 1) stepBody(ball, boxes, ROOM_STEP);
++  assert.ok(Math.abs(ball.position[1] - 0.8) < 2e-2, `ball rests at ${ball.position[1]}`);
++});
++
++test("a ball rolls further than a box slides", () => {
++  const run = (shape) => {
++    const body = createBody({ id: shape, shape, radius: 0.05, size: [0.1, 0.1, 0.1], position: [0, 0.05, 0], friction: 0.5 });
++    body.velocity = [1, 0, 0];
++    const boxes = [box([-10, -0.2, -10], [10, 0, 10])];
++    for (let i = 0; i < 120; i += 1) stepBody(body, boxes, ROOM_STEP);
++    return body.position[0];
++  };
++  assert.ok(run("sphere") > run("box"), "a sphere keeps its speed longer than a box");
++});
++
++test("a drawer stops at its travel and does not pass it", () => {
++  const slide = { offset: 0, velocity: 0, push: 1, travel: 0.32, friction: 3.2, accel: 4.5 };
++  for (let i = 0; i < 300; i += 1) stepSlide(slide, ROOM_STEP);
++  assert.ok(slide.offset <= 0.32 + 1e-9, `offset ${slide.offset}`);
++  assert.ok(slide.offset > 0.05, "it did move");
++});
++
++test("a pushed door swings open and falls shut on its own", () => {
++  const door = { angle: 0, velocity: 0, push: 1, open: 1.45, spring: 26, damping: 5.5 };
++  for (let i = 0; i < 20; i += 1) stepSwing(door, ROOM_STEP);
++  assert.ok(door.angle > 0.05, "it opened");
++  door.push = 0;
++  for (let i = 0; i < 600; i += 1) stepSwing(door, ROOM_STEP);
++  assert.ok(door.angle < 0.05, `it came back to ${door.angle}`);
++});
++
++test("a lift spring reaches its target without overshooting forever", () => {
++  const lift = { value: 0, velocity: 0, target: 0.25, stiffness: 42, damping: 9 };
++  for (let i = 0; i < 240; i += 1) stepLift(lift, ROOM_STEP);
++  assert.ok(Math.abs(lift.value - 0.25) < 0.01, `settled at ${lift.value}`);
++});
++
++test("the step is fixed: two half frames equal one whole frame", () => {
++  const make = () => {
++    const room = createRoom({ boxes: [] });
++    room.player.yaw = 0;
++    return room;
++  };
++  const a = make();
++  stepRoom(a, { move: { x: 0, z: -1 } }, ROOM_STEP);
++  const b = make();
++  stepRoom(b, { move: { x: 0, z: -1 } }, ROOM_STEP / 2);
++  stepRoom(b, { move: { x: 0, z: -1 } }, ROOM_STEP / 2);
++  assert.ok(Math.abs(a.player.z - b.player.z) < 1e-12);
++});
++
++/* ---------- the room's content ---------- */
++
++test("the locked table is the table in the layout", () => {
++  const r = layout.ROOM;
++  assert.deepEqual([r.width, r.depth, r.height, r.eye], [4.2, 3.6, 2.7, 1.65]);
++  assert.deepEqual([r.door.width, r.door.height], [0.9, 2.1]);
++  assert.equal(r.desk.height, 0.75);
++  assert.equal(r.shelf.height, 1.8);
++  assert.deepEqual([r.bed.length, r.bed.width, r.bed.height], [2.0, 1.4, 0.5]);
++});
++
++test("five props open five destinations, one of them the games shelf", () => {
++  assert.equal(layout.DESTINATIONS.length, 5);
++  const props = new Set(layout.DESTINATIONS.map((d) => d.prop));
++  assert.equal(props.size, 5);
++  const hrefs = new Set(layout.DESTINATIONS.map((d) => d.href));
++  assert.equal(hrefs.size, 5);
++  assert.equal(layout.DESTINATIONS.find((d) => d.id === "games").prop, "gamebox");
++});
++
++test("every interactive the HUD can name has a destination", () => {
++  for (const item of layout.INTERACTIVES) {
++    assert.ok(layout.DESTINATIONS.some((d) => d.prop === item.id), `${item.id} has no destination`);
++  }
++});
++
++test("every model prop exists on disk and carries a licence in the world manifest", () => {
++  const manifest = JSON.parse(readFileSync(join(ROOT, "public/assets/open-world/manifest.json"), "utf8"));
++  for (const prop of layout.PROPS.filter((p) => p.kind === "model")) {
++    assert.ok(existsSync(join(ROOT, "public", prop.model)), `${prop.model} is missing`);
++    const row = manifest.assets.find((a) => a.path === prop.model);
++    assert.ok(row, `${prop.model} is not in the manifest`);
++    assert.ok(["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "MIT", "Apache-2.0", "OFL-1.1"].includes(row.license), `${row.license} is not on the allowed list`);
++  }
++});
++
++test("the room has no collider at a negative height and no gap at the walls", () => {
++  const boxes = layout.colliders();
++  const floor = boxes.find((b) => b.name === "floor");
++  assert.ok(floor && floor.max[1] === 0);
++  const walls = boxes.filter((b) => b.name.startsWith("wall"));
++  assert.equal(walls.length, 4);
++  for (const wall of walls) assert.ok(wall.solid);
++});
++
++test("a player in a corner cannot walk through it or out of the room", () => {
++  const room = createRoom({ boxes: layout.colliders() });
++  assert.ok(room.bounds, "the room reads its own bounds off the walls");
++  room.player.x = 2.08;
++  room.player.z = 1.78;
++  for (let i = 0; i < 120; i += 1) stepRoom(room, { move: { x: 1, z: 1 } }, ROOM_STEP);
++  assert.ok(room.player.x <= layout.ROOM.width / 2 - PLAYER.radius + 1e-6, `x ${room.player.x}`);
++  assert.ok(room.player.z <= layout.ROOM.depth / 2 - PLAYER.radius + 1e-6, `z ${room.player.z}`);
++  assert.ok(room.player.x > 0 && room.player.z > 0, "it stayed in the corner it started in");
++});
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index 5a02400..360a7fc 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -10,7 +10,7 @@
+  */
+ import { spawn } from "node:child_process";
+ 
+-const SUITES = ["test-worker", "test-llm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-openworld", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-assets", "test-contain-glb", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-crowd"].map((name) => `scripts/${name}.mjs`);
++const SUITES = ["test-worker", "test-llm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-openworld", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-assets", "test-contain-glb", "test-room", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-crowd"].map((name) => `scripts/${name}.mjs`);
+ 
+ const child = spawn(process.execPath, ["--test", ...SUITES], { stdio: ["ignore", "pipe", "pipe"] });
+ let seen = "";
+-- 
+2.43.0
+

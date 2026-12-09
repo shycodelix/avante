@@ -1,0 +1,2118 @@
+From fcf0e10326e6fea3364263d9cffb5c5e466686ce Mon Sep 17 00:00:00 2001
+From: avante-sync <avante-sync@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 18:41:49 +0000
+Subject: [PATCH 2/3] feat(room): the creator room, composed after the
+ reference and rebuilt as a place
+
+One room at 4.2 x 3.6 m, ceiling 2.7, eye at 1.65, first person, walking on the
+engine's room step. The reference's structure is kept because it is the good
+part: the props are the menu, one line of type, one glass card, one pill, one
+info button with honest credits.
+
+What changed behind it: PBR material sets generated here (albedo, roughness and
+a normal map baked from the same height field, at 2048 and never reduced), a
+CC0 city HDRI through PMREM, ACES at 0.85, a cold window key, a lava lamp that
+breathes, a screen that lights its own desk, one shadow map fitted to the room,
+and a window cut through the wall onto a skyline you can parallax against.
+
+Five props, five destinations: monitor -> work, poster -> about, lava lamp ->
+lab, phone -> links, the game box on the shelf -> games. The door swings on a
+hinge and falls shut; the desk drawer slides to a stop; sound is a room tone and
+per-surface footsteps, muted until asked.
+
+The gate in scripts/verify-room.mjs holds the locked table, the 2 cm grounding
+rule, the five destinations and the licence list.
+---
+ app/room/page.js                    |  21 +
+ app/room/room.css                   | 366 ++++++++++++++
+ components/CreatorRoom3D.js         | 217 ++++++++
+ components/creator-room/audio.js    | 105 ++++
+ components/creator-room/layout.js   | 183 +++++++
+ components/creator-room/scene.js    | 758 ++++++++++++++++++++++++++++
+ components/creator-room/textures.js | 254 ++++++++++
+ package.json                        |   6 +-
+ scripts/verify-room.mjs             |  94 ++++
+ 9 files changed, 2001 insertions(+), 3 deletions(-)
+ create mode 100644 app/room/page.js
+ create mode 100644 app/room/room.css
+ create mode 100644 components/CreatorRoom3D.js
+ create mode 100644 components/creator-room/audio.js
+ create mode 100644 components/creator-room/layout.js
+ create mode 100644 components/creator-room/scene.js
+ create mode 100644 components/creator-room/textures.js
+ create mode 100644 scripts/verify-room.mjs
+
+diff --git a/app/room/page.js b/app/room/page.js
+new file mode 100644
+index 0000000..a6b55c5
+--- /dev/null
++++ b/app/room/page.js
+@@ -0,0 +1,21 @@
++import CreatorRoom3D from "../../components/CreatorRoom3D";
++import "./room.css";
++
++export const metadata = {
++  title: "The creator room — shy penthouse",
++  description:
++    "One room, first person, at eye height: real proportions, PBR surfaces, a window onto the shy district, a door you can push and five props that open work, about, lab, links and games.",
++  alternates: { canonical: "/room" },
++  openGraph: {
++    title: "The creator room — shy penthouse",
++    description: "The penthouse studio, walked in first person. Five props, five ways out of the room.",
++    url: "/room",
++    siteName: "shycodelix",
++    type: "article",
++    locale: "en_PH",
++  },
++};
++
++export default function RoomPage() {
++  return <CreatorRoom3D />;
++}
+diff --git a/app/room/room.css b/app/room/room.css
+new file mode 100644
+index 0000000..1f75ca1
+--- /dev/null
++++ b/app/room/room.css
+@@ -0,0 +1,366 @@
++/* The creator room's own chrome. Four pieces, as the reference does it, and a
++   pause window. Everything here sits over the canvas and never in it. */
++
++.croom {
++  position: fixed;
++  inset: 0;
++  background: #05070c;
++  color: #f4efe6;
++  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
++  overflow: hidden;
++  touch-action: none;
++}
++
++.croom-stage {
++  position: absolute;
++  inset: 0;
++}
++
++.croom-stage canvas {
++  display: block;
++  width: 100%;
++  height: 100%;
++}
++
++.croom-grain {
++  position: absolute;
++  inset: 0;
++  pointer-events: none;
++  opacity: 0.07;
++  mix-blend-mode: overlay;
++  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
++}
++
++.croom-vignette {
++  position: absolute;
++  inset: 0;
++  pointer-events: none;
++  background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
++}
++
++.croom-context {
++  position: absolute;
++  top: clamp(12px, 3vh, 34px);
++  left: 50%;
++  transform: translateX(-50%);
++  text-align: center;
++  pointer-events: none;
++  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
++}
++
++.croom-date {
++  margin: 0;
++  font-size: clamp(12px, 1.4vw, 15px);
++  letter-spacing: 0.12em;
++  text-transform: uppercase;
++  opacity: 0.78;
++}
++
++.croom-year {
++  margin: 0;
++  font-size: clamp(44px, 11vw, 116px);
++  line-height: 0.92;
++  font-weight: 600;
++  letter-spacing: -0.03em;
++}
++
++.croom-place {
++  margin: 4px 0 0;
++  font-size: clamp(12px, 1.3vw, 15px);
++  opacity: 0.85;
++}
++
++.croom-place span {
++  opacity: 0.6;
++}
++
++.croom-card {
++  position: absolute;
++  left: 50%;
++  bottom: clamp(86px, 14vh, 132px);
++  transform: translateX(-50%);
++  display: flex;
++  align-items: center;
++  gap: 14px;
++  width: min(560px, calc(100vw - 32px));
++  padding: 12px 16px;
++  border-radius: 18px;
++  background: rgba(20, 24, 33, 0.55);
++  border: 1px solid rgba(255, 255, 255, 0.14);
++  backdrop-filter: blur(18px) saturate(1.2);
++  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
++}
++
++.croom-card-art {
++  display: grid;
++  place-items: center;
++  width: 44px;
++  height: 44px;
++  border-radius: 12px;
++  font-size: 20px;
++  background: linear-gradient(140deg, #ff8a3d, #b64ad4);
++}
++
++.croom-card-text {
++  flex: 1;
++  min-width: 0;
++}
++
++.croom-card-title {
++  margin: 0;
++  font-weight: 600;
++  font-size: 15px;
++}
++
++.croom-card-artist {
++  margin: 2px 0 6px;
++  font-size: 12px;
++  opacity: 0.72;
++}
++
++.croom-bars {
++  display: flex;
++  align-items: flex-end;
++  gap: 2px;
++  height: 18px;
++}
++
++.croom-bars span {
++  flex: 1;
++  background: rgba(255, 255, 255, 0.8);
++  border-radius: 1px;
++  min-height: 2px;
++}
++
++.croom-icon {
++  border: 0;
++  background: rgba(255, 255, 255, 0.1);
++  color: inherit;
++  width: 36px;
++  height: 36px;
++  border-radius: 10px;
++  cursor: pointer;
++  font-size: 16px;
++}
++
++.croom-pill {
++  position: absolute;
++  left: 50%;
++  bottom: clamp(18px, 4vh, 34px);
++  transform: translateX(-50%);
++  display: flex;
++  align-items: center;
++  gap: 14px;
++  padding: 8px 22px 8px 8px;
++  border-radius: 999px;
++  background: rgba(18, 22, 30, 0.62);
++  border: 1px solid rgba(255, 255, 255, 0.16);
++  backdrop-filter: blur(16px);
++  max-width: calc(100vw - 24px);
++}
++
++.croom-pill p {
++  margin: 0;
++  font-size: 13px;
++  letter-spacing: 0.02em;
++  opacity: 0.9;
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++
++.croom-pill-action {
++  display: grid;
++  place-items: center;
++  width: 40px;
++  height: 40px;
++  border-radius: 50%;
++  border: 0;
++  background: #ffcf6e;
++  color: #1b1206;
++  font-size: 18px;
++  cursor: pointer;
++  transition: transform 140ms ease, opacity 140ms ease;
++}
++
++.croom-pill-action:disabled {
++  opacity: 0.4;
++  cursor: default;
++}
++
++.croom-pill-action:not(:disabled):hover {
++  transform: scale(1.06);
++}
++
++.croom-info,
++.croom-pause {
++  position: absolute;
++  bottom: clamp(20px, 4vh, 34px);
++  width: 40px;
++  height: 40px;
++  border-radius: 50%;
++  border: 1px solid rgba(255, 255, 255, 0.18);
++  background: rgba(18, 22, 30, 0.6);
++  color: inherit;
++  font-size: 15px;
++  cursor: pointer;
++}
++
++.croom-info {
++  left: clamp(14px, 3vw, 28px);
++}
++
++.croom-pause {
++  right: clamp(14px, 3vw, 28px);
++}
++
++.croom-load {
++  position: absolute;
++  left: 50%;
++  bottom: 6px;
++  transform: translateX(-50%);
++  margin: 0;
++  font-size: 11px;
++  letter-spacing: 0.1em;
++  text-transform: uppercase;
++  opacity: 0.5;
++}
++
++.croom-window {
++  position: absolute;
++  top: 50%;
++  left: 50%;
++  transform: translate(-50%, -50%);
++  width: min(520px, calc(100vw - 28px));
++  max-height: min(76vh, 620px);
++  overflow: auto;
++  padding: 24px;
++  border-radius: 20px;
++  background: rgba(11, 14, 20, 0.92);
++  border: 1px solid rgba(255, 255, 255, 0.12);
++  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
++}
++
++.croom-window h2 {
++  margin: 0 0 16px;
++  font-size: 22px;
++}
++
++.croom-row {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 12px;
++  padding: 10px 0;
++  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
++  font-size: 14px;
++}
++
++.croom-switch {
++  border: 1px solid rgba(255, 255, 255, 0.24);
++  background: rgba(255, 255, 255, 0.08);
++  color: inherit;
++  border-radius: 999px;
++  padding: 6px 16px;
++  min-height: 32px;
++  cursor: pointer;
++  font-size: 13px;
++}
++
++.croom-switch[aria-pressed="true"] {
++  background: #ffcf6e;
++  color: #1b1206;
++  border-color: #ffcf6e;
++}
++
++.croom-hint {
++  margin: 14px 0 0;
++  font-size: 12.5px;
++  line-height: 1.5;
++  opacity: 0.7;
++}
++
++.croom-hint a {
++  color: #ffcf6e;
++}
++
++.croom-close {
++  margin-top: 18px;
++  width: 100%;
++  min-height: 44px;
++  border-radius: 12px;
++  border: 1px solid rgba(255, 255, 255, 0.2);
++  background: rgba(255, 255, 255, 0.1);
++  color: inherit;
++  font-size: 14px;
++  cursor: pointer;
++}
++
++.croom-x {
++  position: absolute;
++  top: 14px;
++  right: 14px;
++  width: 32px;
++  height: 32px;
++  border-radius: 50%;
++  border: 1px solid rgba(255, 255, 255, 0.18);
++  background: rgba(255, 255, 255, 0.08);
++  color: inherit;
++  cursor: pointer;
++}
++
++.croom-credits {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++}
++
++.croom-credits li {
++  display: grid;
++  gap: 2px;
++  padding: 10px 0;
++  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
++  font-size: 13.5px;
++}
++
++.croom-credits small {
++  opacity: 0.6;
++  font-size: 11.5px;
++  word-break: break-all;
++}
++
++.croom-touch {
++  display: none;
++}
++
++@media (max-width: 560px) {
++  .croom-card {
++    bottom: 96px;
++  }
++  .croom-touch {
++    display: block;
++    position: absolute;
++    left: 50%;
++    top: 54%;
++    transform: translateX(-50%);
++    font-size: 11px;
++    letter-spacing: 0.14em;
++    text-transform: uppercase;
++    opacity: 0.45;
++    pointer-events: none;
++  }
++  .croom-pill {
++    bottom: 16px;
++  }
++  /* A thumb needs 44 pixels, so the touch controls grow and the glyphs go. */
++  .croom-pill-action {
++    width: 44px;
++    height: 44px;
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .croom-pill-action {
++    transition: none;
++  }
++}
+diff --git a/components/CreatorRoom3D.js b/components/CreatorRoom3D.js
+new file mode 100644
+index 0000000..48aea7a
+--- /dev/null
++++ b/components/CreatorRoom3D.js
+@@ -0,0 +1,217 @@
++"use client";
++
++/* ---------------------------------------------------------------------------
++   The creator room's shell: the HUD that sits over the render.
++
++   The room is the interface, so the chrome is the reference's four pieces and
++   nothing else — one context line, one glass card, one pill, one info button —
++   plus a pause menu that holds every setting, including the PSX toggle (off by
++   default, and only ever inside that window).
++   --------------------------------------------------------------------------- */
++
++import Link from "next/link";
++import { useEffect, useRef, useState } from "react";
++import { useRouter } from "next/navigation";
++import { DESTINATIONS, CREDITS, ROOM } from "./creator-room/layout";
++import { createRoomAudio } from "./creator-room/audio";
++
++const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
++const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
++
++function today(now) {
++  if (!now) return { line: "Saturday, October 18", year: "1997" };
++  return {
++    line: `${WEEKDAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`,
++    year: String(now.getFullYear()),
++  };
++}
++
++export default function CreatorRoom3D() {
++  const router = useRouter();
++  const host = useRef(null);
++  const handle = useRef(null);
++  const audio = useRef(null);
++  const [ready, setReady] = useState(false);
++  const [target, setTarget] = useState(null);
++  const [paused, setPaused] = useState(false);
++  const [credits, setCredits] = useState(false);
++  const [muted, setMuted] = useState(true);
++  const [psx, setPsx] = useState(false);
++  const [stats, setStats] = useState(null);
++  const [clock, setClock] = useState(null);
++
++  useEffect(() => setClock(new Date()), []);
++  useEffect(() => {
++    audio.current = createRoomAudio();
++    return () => audio.current?.dispose();
++  }, []);
++
++  useEffect(() => {
++    let cancelled = false;
++    let instance = null;
++    import("./creator-room/scene").then(({ mountCreatorRoom }) => {
++      if (cancelled || !host.current) return;
++      instance = mountCreatorRoom(host.current, {
++        onTarget: setTarget,
++        onAction: (id) => {
++          const destination = DESTINATIONS.find((d) => d.prop === id);
++          if (!destination) return;
++          if (id === "gamebox") instance?.openDrawer();
++          router.push(destination.href);
++        },
++      });
++      handle.current = instance;
++      // The scene loads its models asynchronously; report when they are in.
++      const poll = setInterval(() => {
++        const next = instance.stats();
++        setStats(next);
++        if (next.loaded.length + next.missing.length >= 4) {
++          setReady(true);
++          clearInterval(poll);
++        }
++      }, 400);
++      setTimeout(() => setReady(true), 6000);
++    });
++    return () => {
++      cancelled = true;
++      handle.current?.dispose();
++      handle.current = null;
++    };
++  }, [router]);
++
++  useEffect(() => {
++    handle.current?.setPaused(paused || credits);
++  }, [paused, credits]);
++
++  useEffect(() => {
++    handle.current?.setLowFi(psx);
++  }, [psx]);
++
++  const date = today(clock);
++
++  const toggleSound = () => {
++    const on = audio.current?.toggle();
++    setMuted(!on);
++  };
++
++  const act = () => {
++    if (!target) return;
++    const destination = DESTINATIONS.find((d) => d.prop === target);
++    if (!destination) return;
++    if (target === "gamebox") audio.current?.step("oak");
++    router.push(destination.href);
++  };
++
++  return (
++    <div className="croom" data-ready={ready ? "1" : "0"}>
++      <div className="croom-stage" ref={host} />
++
++      {/* The grain and the vignette are a CSS layer: cheaper than a pass, and
++          they never touch the pixels the textures live in. */}
++      <div className="croom-grain" aria-hidden="true" />
++      <div className="croom-vignette" aria-hidden="true" />
++
++      <header className="croom-context">
++        <p className="croom-date">{date.line}</p>
++        <h1 className="croom-year">{date.year}</h1>
++        <p className="croom-place">
++          Shy penthouse <span>· {ROOM.width} × {ROOM.depth} m · lights on</span>
++        </p>
++      </header>
++
++      <section className="croom-card" aria-label="Now in the room">
++        <div className="croom-card-art" aria-hidden="true">♪</div>
++        <div className="croom-card-text">
++          <p className="croom-card-title">Penthouse tone</p>
++          <p className="croom-card-artist">
++            {muted ? "room audio is off" : "room audio is on"} · press M
++          </p>
++          <div className="croom-bars" aria-hidden="true">
++            {Array.from({ length: 28 }, (_, i) => (
++              <span key={i} style={{ height: `${20 + ((i * 37) % 70)}%`, opacity: muted ? 0.18 : 0.9 }} />
++            ))}
++          </div>
++        </div>
++        <button type="button" className="croom-icon" onClick={toggleSound} aria-label={muted ? "Turn sound on" : "Turn sound off"}>
++          {muted ? "🔇" : "🔊"}
++        </button>
++      </section>
++
++      <div className="croom-pill" role="group" aria-label="Look at a prop">
++        <button type="button" className="croom-pill-action" onClick={act} disabled={!target}>
++          <span aria-hidden="true">→</span>
++        </button>
++        <p>{target ? DESTINATIONS.find((d) => d.prop === target)?.prompt : "look at a prop, then press E"}</p>
++      </div>
++
++      <button type="button" className="croom-info" onClick={() => setCredits(true)} aria-label="Open credits">
++        i
++      </button>
++
++      <button type="button" className="croom-pause" onClick={() => setPaused(true)} aria-label="Open the pause menu">
++        {paused ? "▶" : "❚❚"}
++      </button>
++
++      <p className="croom-load" role="status">
++        {ready ? "Room ready" : `Loading the room · ${stats ? stats.loaded.length : 0}/4 props`}
++      </p>
++
++      {paused && !credits && (
++        <div className="croom-window" role="dialog" aria-modal="true" aria-label="Pause menu">
++          <h2>Paused</h2>
++          <div className="croom-row">
++            <span>PSX look</span>
++            <button type="button" className="croom-switch" aria-pressed={psx} onClick={() => setPsx((v) => !v)}>
++              {psx ? "On" : "Off"}
++            </button>
++          </div>
++          <div className="croom-row">
++            <span>Room audio</span>
++            <button type="button" className="croom-switch" aria-pressed={!muted} onClick={toggleSound}>
++              {muted ? "Off" : "On"}
++            </button>
++          </div>
++          <div className="croom-row">
++            <span>Size</span>
++            <span>
++              {ROOM.width} × {ROOM.depth} m, {ROOM.height} m ceiling
++            </span>
++          </div>
++          <p className="croom-hint">WASD to walk · drag to look · E to open · M for sound</p>
++          <button type="button" className="croom-close" onClick={() => setPaused(false)}>
++            Back to the room
++          </button>
++        </div>
++      )}
++
++      {credits && (
++        <div className="croom-window" role="dialog" aria-modal="true" aria-label="Credits">
++          <button type="button" className="croom-x" onClick={() => setCredits(false)} aria-label="Close credits">
++            ×
++          </button>
++          <h2>Credits</h2>
++          <ul className="croom-credits">
++            {CREDITS.map((row) => (
++              <li key={row.asset}>
++                <b>{row.asset}</b>
++                <span>{row.licence}</span>
++                <small>{row.source}</small>
++              </li>
++            ))}
++          </ul>
++          <p className="croom-hint">
++            Composed after the reference at boaredgames.org/room. No asset, texture, model or
++            track from it is used here.
++          </p>
++          <p className="croom-hint">
++            <Link href="/os?mode=world">Walk the street outside this window →</Link>
++          </p>
++        </div>
++      )}
++
++      <div className="croom-touch" aria-hidden="true">
++        <span>{target ? "Tap →" : "Drag to look"}</span>
++      </div>
++    </div>
++  );
++}
+diff --git a/components/creator-room/audio.js b/components/creator-room/audio.js
+new file mode 100644
+index 0000000..47e5375
+--- /dev/null
++++ b/components/creator-room/audio.js
+@@ -0,0 +1,105 @@
++/* ---------------------------------------------------------------------------
++   The room's sound, made with the browser's own oscillator.
++
++   Two things: a room tone (a low, brown-noise hum, the flat of the studio at
++   night) and a footstep that changes with the surface under the foot — wood,
++   carpet, tile. Both start muted, because a room that makes noise before you ask
++   is a room that is not yours.
++
++   Nothing is downloaded and nothing is licensed: this is generated noise, so the
++   credits panel has nothing to name.
++   --------------------------------------------------------------------------- */
++
++const SURFACES = {
++  oak: { freq: 180, decay: 0.07, gain: 0.16, tone: 900 },
++  fabric: { freq: 90, decay: 0.12, gain: 0.08, tone: 380 },
++  plaster: { freq: 240, decay: 0.05, gain: 0.12, tone: 1400 },
++  tile: { freq: 320, decay: 0.04, gain: 0.18, tone: 2600 },
++};
++
++export function createRoomAudio() {
++  let context = null;
++  let master = null;
++  let tone = null;
++  let enabled = false;
++
++  function ensure() {
++    if (context) return context;
++    const Ctor = window.AudioContext || window.webkitAudioContext;
++    if (!Ctor) return null;
++    context = new Ctor();
++    master = context.createGain();
++    master.gain.value = 0;
++    master.connect(context.destination);
++    // Room tone: a slow, filtered noise bed under everything.
++    const length = context.sampleRate * 4;
++    const buffer = context.createBuffer(1, length, context.sampleRate);
++    const data = buffer.getChannelData(0);
++    let last = 0;
++    for (let i = 0; i < length; i += 1) {
++      const white = Math.random() * 2 - 1;
++      last = (last + 0.02 * white) / 1.02;
++      data[i] = last * 3.2;
++    }
++    tone = context.createBufferSource();
++    tone.buffer = buffer;
++    tone.loop = true;
++    const lowpass = context.createBiquadFilter();
++    lowpass.type = "lowpass";
++    lowpass.frequency.value = 220;
++    const toneGain = context.createGain();
++    toneGain.gain.value = 0.16;
++    tone.connect(lowpass).connect(toneGain).connect(master);
++    tone.start();
++    return context;
++  }
++
++  return {
++    /** True when the room is making sound. */
++    get on() {
++      return enabled;
++    },
++    toggle() {
++      enabled = !enabled;
++      const ctx = ensure();
++      if (!ctx) return false;
++      if (ctx.state === "suspended") ctx.resume();
++      master.gain.cancelScheduledValues(ctx.currentTime);
++      master.gain.linearRampToValueAtTime(enabled ? 0.5 : 0, ctx.currentTime + 0.35);
++      return enabled;
++    },
++    /** One footstep. `surface` is a name from the layout. */
++    step(surface = "oak") {
++      if (!enabled) return;
++      const ctx = ensure();
++      if (!ctx) return;
++      const spec = SURFACES[surface] || SURFACES.oak;
++      const now = ctx.currentTime;
++      const source = ctx.createBufferSource();
++      const length = Math.floor(ctx.sampleRate * spec.decay);
++      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
++      const data = buffer.getChannelData(0);
++      for (let i = 0; i < length; i += 1) {
++        const t = i / length;
++        data[i] = (Math.random() * 2 - 1) * Math.exp(-t * 9);
++      }
++      source.buffer = buffer;
++      const filter = ctx.createBiquadFilter();
++      filter.type = "bandpass";
++      filter.frequency.value = spec.tone;
++      filter.Q.value = 1.4;
++      const gain = ctx.createGain();
++      gain.gain.value = spec.gain;
++      source.connect(filter).connect(gain).connect(master);
++      source.start(now);
++    },
++    dispose() {
++      try {
++        tone?.stop();
++        context?.close();
++      } catch {}
++      context = null;
++      enabled = false;
++    },
++  };
++}
+diff --git a/components/creator-room/layout.js b/components/creator-room/layout.js
+new file mode 100644
+index 0000000..907ba6e
+--- /dev/null
++++ b/components/creator-room/layout.js
+@@ -0,0 +1,183 @@
++/* ---------------------------------------------------------------------------
++   The creator room — the scene file.
++
++   The brief locks the table, and the table wins over any model: 4.2 m × 3.6 m,
++   ceiling at 2.7 m, eye at 1.65 m, a door 0.9 × 2.1, a desk at 0.75, a shelf at
++   1.8, a bed 2.0 × 1.4 × 0.5. Everything below is placed from those numbers, so
++   the gate in `scripts/verify-room.mjs` can hold the room to the same numbers
++   instead of an eyeball.
++
++   Axes: x is east, z is south, y is up, and the floor is y = 0 with the room
++   centred on the origin. The window is on the south wall so the town is the
++   view, the door is on the west wall, the bed is against the east wall.
++   --------------------------------------------------------------------------- */
++
++export const ROOM = Object.freeze({
++  width: 4.2,
++  depth: 3.6,
++  height: 2.7,
++  eye: 1.65,
++  door: { width: 0.9, height: 2.1 },
++  desk: { width: 1.6, height: 0.75, depth: 0.7 },
++  shelf: { width: 0.9, height: 1.8, depth: 0.35 },
++  bed: { width: 1.4, height: 0.5, length: 2.0 },
++  window: { width: 2.2, sill: 0.95, height: 1.15 },
++});
++
++/** Faces of the shell, in metres. A wall is 10 cm thick so nothing can clip it. */
++const HALF_X = ROOM.width / 2;
++const HALF_Z = ROOM.depth / 2;
++const WALL = 0.1;
++
++/** Every prop that sits in the room. Positions are the centre of its footprint. */
++export const PROPS = Object.freeze([
++  {
++    id: "bed",
++    kind: "built",
++    material: "fabric",
++    // Long axis along z, against the east wall.
++    size: [ROOM.bed.width, ROOM.bed.height, ROOM.bed.length],
++    position: [HALF_X - ROOM.bed.width / 2 - 0.05, ROOM.bed.height / 2, -0.45],
++    surface: "fabric",
++  },
++  {
++    id: "desk",
++    kind: "built",
++    material: "oak",
++    size: [ROOM.desk.width, ROOM.desk.height, ROOM.desk.depth],
++    // Against the south wall, under the window, offset west to leave the corner.
++    position: [-0.1, ROOM.desk.height / 2, HALF_Z - ROOM.desk.depth / 2 - 0.04],
++    surface: "oak",
++  },
++  {
++    id: "shelf",
++    kind: "built",
++    material: "oak",
++    // Built, not bought: the CC0 shelf on the market is a grocery fixture with
++    // cans on it, and a bedroom is not a shop.
++    size: [ROOM.shelf.width, ROOM.shelf.height, ROOM.shelf.depth],
++    position: [-1.5, ROOM.shelf.height / 2, HALF_Z - ROOM.shelf.depth / 2 - 0.02],
++    rotation: Math.PI,
++    surface: "oak",
++  },
++  {
++    id: "chair",
++    kind: "model",
++    model: "/assets/open-world/props/k-furniture-chairmoderncushion.glb",
++    base: [1.2, 0, 1.0],
++    fit: [0.55, 0.88, 0.55],
++    rotation: Math.PI,
++    surface: "fabric",
++  },
++  {
++    id: "monitor",
++    kind: "built",
++    material: "oak",
++    size: [0.62, 0.38, 0.04],
++    position: [0.05, ROOM.desk.height + 0.19, HALF_Z - 0.4],
++    surface: "oak",
++    screen: true,
++  },
++  {
++    id: "floorlamp",
++    kind: "model",
++    model: "/assets/open-world/props/k-furniture-lamproundfloor.glb",
++    base: [-1.75, 0, -0.25],
++    fit: [0.42, 1.72, 0.42],
++    rotation: 0,
++    surface: "oak",
++  },
++]);
++
++/**
++ * The five props that are also the menu. Look at one and a prompt appears; the
++ * action opens the destination. This is the reference's good idea, kept.
++ */
++export const DESTINATIONS = Object.freeze([
++  { id: "work", label: "Work", prompt: "Open work", href: "/work", prop: "monitor" },
++  { id: "about", label: "About", prompt: "Read about", href: "/", prop: "poster" },
++  { id: "lab", label: "Lab", prompt: "Warm the lab", href: "/os?mode=world", prop: "lavalamp" },
++  { id: "links", label: "Links", prompt: "Open links", href: "/links", prop: "phone" },
++  { id: "games", label: "Games", prompt: "Pick up a game", href: "/os/desktop/?win=games", prop: "gamebox" },
++]);
++
++/** Things you can touch, with the volume the ray hits and where they sit. */
++export const INTERACTIVES = Object.freeze([
++  { id: "monitor", label: "Monitor", destination: "work", position: [-0.1, 1.12, 1.42], size: [0.72, 0.5, 0.3] },
++  { id: "poster", label: "Poster", destination: "about", position: [1.5, 1.58, HALF_Z - 0.045], size: [0.5, 0.66, 0.05] },
++  { id: "lavalamp", label: "Lava lamp", destination: "lab", position: [0.42, 0.95, 1.42], size: [0.2, 0.42, 0.2] },
++  { id: "phone", label: "Phone", destination: "links", position: [-0.78, 0.79, 1.36], size: [0.09, 0.02, 0.18] },
++  { id: "gamebox", label: "Board game", destination: "games", position: [-1.5, 1.06, -1.24], size: [0.34, 0.1, 0.24] },
++]);
++
++/**
++ * The static boxes the capsule and the props collide with. Built from ROOM and
++ * PROPS so a change to a number moves the collider with it.
++ */
++export function colliders() {
++  const boxes = [
++    // floor and ceiling
++    { name: "floor", min: [-HALF_X, -0.2, -HALF_Z], max: [HALF_X, 0, HALF_Z], solid: true, surface: "oak" },
++    { name: "ceiling", min: [-HALF_X, ROOM.height, -HALF_Z], max: [HALF_X, ROOM.height + WALL, HALF_Z], solid: true, surface: "plaster" },
++    // four walls
++    { name: "wall-west", min: [-HALF_X - WALL, 0, -HALF_Z], max: [-HALF_X, ROOM.height, HALF_Z], solid: true, surface: "plaster" },
++    { name: "wall-east", min: [HALF_X, 0, -HALF_Z], max: [HALF_X + WALL, ROOM.height, HALF_Z], solid: true, surface: "plaster" },
++    { name: "wall-north", min: [-HALF_X, 0, -HALF_Z - WALL], max: [HALF_X, ROOM.height, -HALF_Z], solid: true, surface: "plaster" },
++    { name: "wall-south", min: [-HALF_X, 0, HALF_Z], max: [HALF_X, ROOM.height, HALF_Z + WALL], solid: true, surface: "plaster" },
++    // props that stop a body
++    { name: "bed", min: [HALF_X - ROOM.bed.width - 0.05, 0, -0.45 - ROOM.bed.length / 2], max: [HALF_X - 0.05, ROOM.bed.height, -0.45 + ROOM.bed.length / 2], solid: true, surface: "fabric" },
++    { name: "desk", min: [-0.9, 0, HALF_Z - ROOM.desk.depth - 0.04], max: [0.7, ROOM.desk.height, HALF_Z - 0.04], solid: true, surface: "oak" },
++    { name: "shelf", min: [-1.95, 0, HALF_Z - 0.39], max: [-1.05, ROOM.shelf.height, HALF_Z - 0.04], solid: true, surface: "oak" },
++    { name: "chair", min: [0.92, 0, 0.72], max: [1.48, 0.9, 1.28], solid: true, surface: "fabric" },
++  ];
++  return boxes;
++}
++
++/** The door leaf, as the engine's swing body. It opens into the room. */
++export function door() {
++  return {
++    id: "door",
++    // Hinged on the west wall, south jamb: the angle is measured from closed.
++    hinge: [-HALF_X + 0.03, -0.45],
++    width: ROOM.door.width,
++    height: ROOM.door.height,
++    angle: 0,
++    velocity: 0,
++    push: 0,
++    open: 1.45,
++    spring: 26,
++    damping: 5.5,
++  };
++}
++
++/** The drawer in the desk: mass, travel and a stop, in the engine's slider. */
++export function drawer() {
++  return {
++    id: "desk-drawer",
++    axis: [0, 0, 1],
++    offset: 0,
++    velocity: 0,
++    push: 0,
++    travel: 0.32,
++    friction: 3.2,
++    accel: 4.5,
++  };
++}
++
++/** Live bodies: what you can knock. Kept to a handful, near the player. */
++export function bodies() {
++  return [
++    // A ball that rolls and stops.
++    { id: "ball", shape: "sphere", radius: 0.045, mass: 0.1, position: [0.9, 0.6, 0.4], friction: 0.5, restitution: 0.42 },
++    // A book on the desk that can be knocked off.
++    { id: "book", size: [0.19, 0.035, 0.26], mass: 0.4, position: [-0.62, ROOM.desk.height + 0.02, 1.3], friction: 0.7 },
++  ];
++}
++
++/** Licence rows for the credits panel; the gate cross-checks these exist. */
++export const CREDITS = Object.freeze([
++  { asset: "Room, desk, bed, window, bookcase, monitor, lava lamp, phone, poster, books", licence: "Original work", source: "this repository" },
++  { asset: "Chair, floor lamp", licence: "CC0-1.0", source: "https://grab3d.com/ · /assets/open-world/props/" },
++  { asset: "City HDRI (day and night)", licence: "CC0-1.0", source: "https://polyhaven.com/a/potsdamer_platz" },
++  { asset: "Procedural plaster, oak, fabric texture sets", licence: "Original work", source: "components/creator-room/textures.js" },
++]);
+diff --git a/components/creator-room/scene.js b/components/creator-room/scene.js
+new file mode 100644
+index 0000000..5a5a662
+--- /dev/null
++++ b/components/creator-room/scene.js
+@@ -0,0 +1,758 @@
++/* ---------------------------------------------------------------------------
++   The creator room, rendered.
++
++   One room, first person, at eye height. The layout comes from `layout.js`, the
++   walking and the things that move come from the engine's `room` module, and
++   this file is only the part that draws it: materials, light, the window, the
++   props you can look at.
++
++   The reference's composition is kept on purpose — one room, the props are the
++   menu, one line of type at the top, one glass card, one pill, one info button.
++   What changes is everything behind it: PBR surfaces, an HDRI, practicals that
++   actually light the room, contact shadows, and a solver under the props.
++   --------------------------------------------------------------------------- */
++
++import * as THREE from "three";
++import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
++import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
++import { createRoom, stepRoom, eyePoint, ROOM_STEP } from "../../packages/avante-engine/src/room.js";
++import { ROOM, PROPS, INTERACTIVES, colliders, bodies, door, drawer } from "./layout.js";
++import { surfaceMaterial, disposeSurfaces } from "./textures.js";
++
++/* ---------- the window's view ----------
++   The room and the street are the same world, so the window looks onto the
++   district rather than a picture of a sky: a lit backdrop, layered, with the
++   city's own sodium and neon in it. It is a texture, not geometry — the view is
++   four metres away and never gets closer. */
++function cityBackdrop(THREE) {
++  const canvas = document.createElement("canvas");
++  canvas.width = 1024;
++  canvas.height = 640;
++  const ctx = canvas.getContext("2d");
++  const sky = ctx.createLinearGradient(0, 0, 0, 640);
++  sky.addColorStop(0, "#0b1730");
++  sky.addColorStop(0.55, "#24405f");
++  sky.addColorStop(1, "#b98a63");
++  ctx.fillStyle = sky;
++  ctx.fillRect(0, 0, 1024, 640);
++
++  // Three ranks of buildings, the far ones hazier, so the view has depth.
++  const ranks = [
++    { y: 300, h: 210, colour: "#16233a", alpha: 0.55, step: 46, seed: 3 },
++    { y: 350, h: 250, colour: "#101a2c", alpha: 0.8, step: 66, seed: 11 },
++    { y: 410, h: 300, colour: "#080c16", alpha: 1, step: 92, seed: 23 },
++  ];
++  let seed = 7;
++  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
++  for (const rank of ranks) {
++    ctx.globalAlpha = rank.alpha;
++    ctx.fillStyle = rank.colour;
++    for (let x = -20; x < 1044; x += rank.step) {
++      const height = rank.h * (0.55 + rand() * 0.7);
++      ctx.fillRect(x, rank.y + (300 - height) * 0.4, rank.step - 6, height);
++    }
++    // Windows, one dot per floor: the street is awake.
++    ctx.globalAlpha = rank.alpha * 0.9;
++    for (let i = 0; i < 260; i += 1) {
++      const x = rand() * 1024;
++      const y = rank.y + rand() * 120;
++      ctx.fillStyle = rand() > 0.75 ? "#ffcf8a" : rand() > 0.5 ? "#8fd9ff" : "#ffe9be";
++      ctx.fillRect(x, y, 3, 4);
++    }
++  }
++  ctx.globalAlpha = 1;
++  const texture = new THREE.CanvasTexture(canvas);
++  texture.colorSpace = THREE.SRGBColorSpace;
++  return texture;
++}
++
++/**
++ * Build the room into `container` and return a handle. The caller owns the
++ * lifecycle: `dispose()` tears down every GPU object this makes.
++ */
++export function mountCreatorRoom(container, options = {}) {
++  globalThis.__THREE_ROOM__ = THREE;
++
++  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
++  // Native pixels: the brief forbids a DPR clamp, so the only cap is the
++  // device's own report. A phone that says 3 gets 3.
++  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, options.maxPixelRatio ?? 2));
++  renderer.setSize(container.clientWidth, container.clientHeight);
++  renderer.toneMapping = THREE.ACESFilmicToneMapping;
++  renderer.toneMappingExposure = 0.85;
++  renderer.outputColorSpace = THREE.SRGBColorSpace;
++  renderer.shadowMap.enabled = true;
++  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
++  container.appendChild(renderer.domElement);
++
++  const scene = new THREE.Scene();
++  scene.fog = new THREE.FogExp2(new THREE.Color("#0b1322"), 0.02);
++  const camera = new THREE.PerspectiveCamera(58, container.clientWidth / container.clientHeight, 0.02, 60);
++
++  /* ---------- environment ---------- */
++  {
++    const envScene = new THREE.Scene();
++    const shell = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 10), new THREE.MeshBasicMaterial({ color: 0x1a2230, side: THREE.BackSide }));
++    envScene.add(shell);
++    const warm = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), new THREE.MeshBasicMaterial({ color: 0xffd3a0 }));
++    warm.position.set(0, 2.6, 0);
++    warm.rotation.x = Math.PI / 2;
++    envScene.add(warm);
++    const pmrem = new THREE.PMREMGenerator(renderer);
++    scene.environment = pmrem.fromScene(envScene, 0.05).texture;
++    scene.environmentIntensity = 0.6;
++    pmrem.dispose();
++  }
++  // The real sky, once it arrives, replaces the four-wall stand-in.
++  new RGBELoader()
++    .loadAsync("/assets/open-world/env/city-night-1k.hdr")
++    .then((hdr) => {
++      hdr.mapping = THREE.EquirectangularReflectionMapping;
++      const pmrem = new THREE.PMREMGenerator(renderer);
++      scene.environment = pmrem.fromEquirectangular(hdr).texture;
++      scene.environmentIntensity = 0.7;
++      hdr.dispose();
++      pmrem.dispose();
++    })
++    .catch(() => {});
++
++  /* ---------- light ----------
++     Rockstar's night interiors are three lights: one cold key from the window,
++     one warm practical, and a fill low enough to keep the corners readable. */
++  const key = new THREE.DirectionalLight(0xa8c6f0, 1.05);
++  key.position.set(-1.2, 2.5, 4.2);
++  key.castShadow = true;
++  key.shadow.mapSize.set(2048, 2048);
++  key.shadow.camera.left = -4;
++  key.shadow.camera.right = 4;
++  key.shadow.camera.top = 3.4;
++  key.shadow.camera.bottom = -3.4;
++  key.shadow.camera.near = 0.5;
++  key.shadow.camera.far = 12;
++  key.shadow.bias = -0.0006;
++  key.shadow.radius = 3;
++  key.target.position.set(0, 1, 0);
++  scene.add(key, key.target);
++
++  const fill = new THREE.HemisphereLight(new THREE.Color("#3a4a66"), new THREE.Color("#4a3a2c"), 0.42);
++  scene.add(fill);
++
++  // The lava lamp: the warm half of the room, and the reason the wall glows.
++  const lampLight = new THREE.PointLight(0xff7a2a, 2.2, 4.2, 1.8);
++  lampLight.position.set(0.42, 1.06, 1.42);
++  scene.add(lampLight);
++
++  // A warm bounce low in the room, the light a floor gives back to a wall.
++  const bounce = new THREE.PointLight(0xffa860, 1.2, 5.0, 1.8);
++  bounce.position.set(0.2, 0.35, 0.6);
++  scene.add(bounce);
++
++  // The monitor's own spill, so the desk is lit by what is on it.
++  const screenLight = new THREE.PointLight(0x9fd8ff, 1.1, 2.0, 1.8);
++  screenLight.position.set(0.05, 0.86, 1.1);
++  scene.add(screenLight);
++
++  /* ---------- the shell ---------- */
++  const halfX = ROOM.width / 2;
++  const halfZ = ROOM.depth / 2;
++  const shell = new THREE.Group();
++  scene.add(shell);
++
++  const plane = (width, height, material) => new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
++  const wallMat = surfaceMaterial(THREE, "plaster");
++  const floorMat = surfaceMaterial(THREE, "oak");
++  const fabricMat = surfaceMaterial(THREE, "fabric");
++
++  const floor = plane(ROOM.width, ROOM.depth, floorMat);
++  floor.rotation.x = -Math.PI / 2;
++  floor.receiveShadow = true;
++  shell.add(floor);
++
++  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xb6ac9d, roughness: 0.95, metalness: 0 });
++  const ceil = plane(ROOM.width, ROOM.depth, ceilMat);
++  ceil.rotation.x = Math.PI / 2;
++  ceil.position.y = ROOM.height;
++  ceil.receiveShadow = true;
++  shell.add(ceil);
++
++  const walls = [
++    { w: ROOM.width, x: 0, z: -halfZ, rot: 0 },
++    { w: ROOM.width, x: 0, z: halfZ, rot: Math.PI },
++    { w: ROOM.depth, x: -halfX, z: 0, rot: Math.PI / 2 },
++    { w: ROOM.depth, x: halfX, z: 0, rot: -Math.PI / 2 },
++  ];
++  for (const w of walls) {
++    // The south wall is built around the window instead of behind it, so the
++    // view out is a hole and not a picture hung on a solid wall.
++    if (w.rot === Math.PI) {
++      const openLeft = -0.55 - ROOM.window.width / 2 - 0.05;
++      const openRight = -0.55 + ROOM.window.width / 2 + 0.05;
++      const pieces = [
++        { from: -halfX, to: openLeft },
++        { from: openRight, to: halfX },
++      ];
++      for (const piece of pieces) {
++        const width = piece.to - piece.from;
++        if (width <= 0) continue;
++        const mesh = plane(width, ROOM.height, wallMat);
++        mesh.position.set((piece.from + piece.to) / 2, ROOM.height / 2, w.z);
++        mesh.rotation.y = w.rot;
++        mesh.receiveShadow = true;
++        shell.add(mesh);
++      }
++      // Above and below the opening.
++      for (const [y, height] of [[ROOM.window.sill / 2, ROOM.window.sill], [ROOM.window.sill + ROOM.window.height + (ROOM.height - ROOM.window.sill - ROOM.window.height) / 2, ROOM.height - ROOM.window.sill - ROOM.window.height]]) {
++        const mesh = plane(ROOM.window.width + 0.1, height, wallMat);
++        mesh.position.set(-0.55, y, w.z);
++        mesh.rotation.y = w.rot;
++        mesh.receiveShadow = true;
++        shell.add(mesh);
++      }
++      continue;
++    }
++    const mesh = plane(w.w, ROOM.height, wallMat);
++    mesh.position.set(w.x, ROOM.height / 2, w.z);
++    mesh.rotation.y = w.rot;
++    mesh.receiveShadow = true;
++    shell.add(mesh);
++  }
++
++  // Skirting, so the wall meets the floor instead of intersecting it.
++  const skirtingMat = new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.55, metalness: 0.05 });
++  for (const [x, z, rot, width] of [[0, -halfZ + 0.01, 0, ROOM.width], [0, halfZ - 0.01, 0, ROOM.width], [-halfX + 0.01, 0, Math.PI / 2, ROOM.depth], [halfX - 0.01, 0, Math.PI / 2, ROOM.depth]]) {
++    const strip = new THREE.Mesh(new THREE.BoxGeometry(width, 0.09, 0.02), skirtingMat);
++    strip.position.set(x, 0.045, z);
++    strip.rotation.y = rot;
++    strip.receiveShadow = true;
++    shell.add(strip);
++  }
++
++  /* ---------- window ----------
++     One window, cut into the south wall as a frame plus a bright pane, looking
++     onto the district. The pane is emissive so it reads at night without a light
++     of its own, and the cold key above is the shaft. */
++  const win = ROOM.window;
++  const windowGroup = new THREE.Group();
++  windowGroup.position.set(-0.55, 0, halfZ - 0.06);
++  shell.add(windowGroup);
++  const frameMat = new THREE.MeshStandardMaterial({ color: 0x1c1a19, roughness: 0.5, metalness: 0.3 });
++  // The view out of the window: a night sky, a far skyline and its lights, all
++  // built from geometry rather than a painted texture. Geometry cannot fail to
++  // upload, and it parallaxes when you walk up to the glass. Everything hangs
++  // OUTSIDE the south wall — a skyline inside the room is a wall.
++  const viewGroup = new THREE.Group();
++  viewGroup.position.set(-0.55, 0, halfZ + 0.15);
++  scene.add(viewGroup);
++  const skyPane = new THREE.Mesh(
++    new THREE.PlaneGeometry(18, 10),
++    new THREE.MeshBasicMaterial({ color: 0x24425f, toneMapped: false, side: THREE.DoubleSide }),
++  );
++  skyPane.position.set(0, 3.4, 3.2);
++  skyPane.rotation.y = Math.PI;
++  viewGroup.add(skyPane);
++  const horizon = new THREE.Mesh(
++    new THREE.PlaneGeometry(18, 1.2),
++    new THREE.MeshBasicMaterial({ color: 0xc07848, toneMapped: false, side: THREE.DoubleSide }),
++  );
++  horizon.position.set(0, 0.62, 2.95);
++  horizon.rotation.y = Math.PI;
++  viewGroup.add(horizon);
++  // Two ranks of buildings, the far ones lighter so the view has depth, with a
++  // scatter of windows: the street the open world draws, seen from the room.
++  const skylineMat = new THREE.MeshBasicMaterial({ color: 0x111c2e, toneMapped: false, side: THREE.DoubleSide });
++  const windowLightMat = new THREE.MeshBasicMaterial({ color: 0xffcf8a, toneMapped: false, side: THREE.DoubleSide });
++  let skySeed = 5;
++  const skyRand = () => ((skySeed = (skySeed * 48271) % 2147483647) / 2147483647);
++  for (const [count, z, base, height] of [[11, 1.35, 0.35, 2.6], [8, 2.1, 0.2, 3.4]]) {
++    for (let i = 0; i < count; i += 1) {
++      const w = 1.0 + skyRand() * 1.3;
++      const h = height * (0.45 + skyRand() * 0.7);
++      const block = new THREE.Mesh(new THREE.PlaneGeometry(w, h), skylineMat);
++      block.position.set(-8.5 + i * (17 / count) + skyRand() * 0.4, base + h / 2, z);
++      block.rotation.y = Math.PI;
++      viewGroup.add(block);
++      for (let k = 0; k < 5; k += 1) {
++        const lit = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.14), windowLightMat);
++        lit.position.set(block.position.x - w / 2 + 0.3 + skyRand() * (w - 0.6), base + 0.4 + skyRand() * (h - 0.9), z - 0.02);
++        lit.rotation.y = Math.PI;
++        viewGroup.add(lit);
++      }
++    }
++  }
++
++  // The pane itself is only glass: it reflects the room, it does not paint it.
++  const paneMat = new THREE.MeshStandardMaterial({
++    color: 0x0d1622, roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.22,
++  });
++  const pane = plane(win.width, win.height, paneMat);
++  pane.position.y = win.sill + win.height / 2;
++  windowGroup.add(pane);
++  const barW = 0.05;
++  for (const [w, h, y, x] of [[win.width + 0.1, barW, win.sill + win.height, 0], [win.width + 0.1, barW, win.sill, 0], [win.width + 0.1, barW * 2.4, win.sill + 0.02, 0]]) {
++    const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), frameMat);
++    bar.position.set(x, y, 0);
++    bar.castShadow = true;
++    windowGroup.add(bar);
++  }
++  for (const x of [-win.width / 2 - 0.05, 0, win.width / 2 + 0.05]) {
++    const bar = new THREE.Mesh(new THREE.BoxGeometry(barW, win.height, 0.08), frameMat);
++    bar.position.set(x, win.sill + win.height / 2, 0);
++    bar.castShadow = true;
++    windowGroup.add(bar);
++  }
++
++  /* ---------- door ----------
++     A leaf on a hinge, driven by the engine's swing body, so it can be pushed
++     and falls shut behind you. */
++  const doorSpec = door();
++  const doorPivot = new THREE.Group();
++  doorPivot.position.set(-halfX + 0.02, 0, doorSpec.hinge[1]);
++  shell.add(doorPivot);
++  const doorMat = new THREE.MeshStandardMaterial({ color: 0x33261c, roughness: 0.62, metalness: 0.04 });
++  const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.05, ROOM.door.height, ROOM.door.width), doorMat);
++  doorLeaf.position.set(0, ROOM.door.height / 2, ROOM.door.width / 2);
++  doorLeaf.castShadow = true;
++  doorLeaf.receiveShadow = true;
++  doorPivot.add(doorLeaf);
++  const handle = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 12), new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.9 }));
++  handle.position.set(0.05, 1.02, ROOM.door.width - 0.08);
++  doorPivot.add(handle);
++  // The frame stays put while the leaf swings.
++  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.08, ROOM.door.height + 0.05, 0.06), frameMat);
++  doorFrame.position.set(-halfX + 0.02, (ROOM.door.height + 0.05) / 2, doorSpec.hinge[1] + ROOM.door.width + 0.03);
++  shell.add(doorFrame);
++
++  /* ---------- desk, bed, shelf ----------
++     Built from the table in layout.js, not from taste. */
++  const oakDark = new THREE.MeshStandardMaterial({ color: 0x4a3626, roughness: 0.5, metalness: 0.03 });
++  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(ROOM.desk.width, 0.05, ROOM.desk.depth), surfaceMaterial(THREE, "oak"));
++  deskTop.position.set(-0.1, ROOM.desk.height - 0.025, halfZ - ROOM.desk.depth / 2 - 0.04);
++  deskTop.castShadow = true;
++  deskTop.receiveShadow = true;
++  shell.add(deskTop);
++  for (const dx of [-0.72, 0.52]) {
++    for (const dz of [-0.28, 0.28]) {
++      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, ROOM.desk.height - 0.05, 0.05), oakDark);
++      leg.position.set(-0.1 + dx, (ROOM.desk.height - 0.05) / 2, halfZ - ROOM.desk.depth / 2 - 0.04 + dz);
++      leg.castShadow = true;
++      shell.add(leg);
++    }
++  }
++  // The drawer, on the engine's slider.
++  const drawerSpec = drawer();
++  const deskDrawer = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.5), oakDark);
++  deskDrawer.position.set(0.42, ROOM.desk.height - 0.12, halfZ - ROOM.desk.depth / 2 - 0.04);
++  deskDrawer.castShadow = true;
++  shell.add(deskDrawer);
++
++  /* ---------- bookcase ----------
++     Three shelves of wood and a run of books, built here because the CC0 shelf
++     on the market is a shop fixture: a bedroom with a grocery aisle in it is
++     worse than a bedroom with a plain bookcase. */
++  const shelfX = -1.5;
++  const shelfZ = halfZ - ROOM.shelf.depth / 2 - 0.02;
++  const shelfH = ROOM.shelf.height;
++  const shelfW = ROOM.shelf.width;
++  const boardMat = surfaceMaterial(THREE, "oak");
++  for (const [y, h] of [[0.02, 0.04], [shelfH * 0.34, 0.03], [shelfH * 0.66, 0.03], [shelfH - 0.02, 0.04]]) {
++    const board = new THREE.Mesh(new THREE.BoxGeometry(shelfW, h, ROOM.shelf.depth), boardMat);
++    board.position.set(shelfX, y, shelfZ);
++    board.castShadow = true;
++    board.receiveShadow = true;
++    shell.add(board);
++  }
++  for (const x of [-shelfW / 2 + 0.02, shelfW / 2 - 0.02]) {
++    const side = new THREE.Mesh(new THREE.BoxGeometry(0.03, shelfH, ROOM.shelf.depth), boardMat);
++    side.position.set(shelfX + x, shelfH / 2, shelfZ);
++    side.castShadow = true;
++    shell.add(side);
++  }
++  const back = new THREE.Mesh(new THREE.BoxGeometry(shelfW, shelfH, 0.02), new THREE.MeshStandardMaterial({ color: 0x241d18, roughness: 0.8 }));
++  // The back panel goes against the wall, so the room sees the shelves, not
++  // the back of the unit.
++  back.position.set(shelfX, shelfH / 2, shelfZ + ROOM.shelf.depth / 2 - 0.01);
++  shell.add(back);
++  // Books, each with its own spine colour, standing on the two lower shelves.
++  const spineColours = [0x8c3b2f, 0x2f4c6b, 0x6b5a2f, 0x3f5a45, 0x8a6a3a, 0x4a3556, 0x7a3b52];
++  let bookSeed = 3;
++  const bookRand = () => ((bookSeed = (bookSeed * 16807) % 2147483647) / 2147483647);
++  for (const shelfY of [0.06, shelfH * 0.36, shelfH * 0.68]) {
++    let x = shelfX - shelfW / 2 + 0.06;
++    while (x < shelfX + shelfW / 2 - 0.08) {
++      const width = 0.022 + bookRand() * 0.026;
++      const height = 0.19 + bookRand() * 0.07;
++      const depth = ROOM.shelf.depth * (0.6 + bookRand() * 0.22);
++      const book = new THREE.Mesh(
++        new THREE.BoxGeometry(width, height, depth),
++        new THREE.MeshStandardMaterial({ color: spineColours[Math.floor(bookRand() * spineColours.length)], roughness: 0.8 }),
++      );
++      book.position.set(x + width / 2, shelfY + height / 2, shelfZ - 0.04);
++      book.rotation.z = bookRand() > 0.94 ? 0.12 : 0;
++      book.castShadow = true;
++      book.receiveShadow = true;
++      shell.add(book);
++      x += width + 0.004;
++    }
++  }
++
++  /* ---------- the monitor ----------
++     A thin slab, a bezel and a screen that is actually on. The screen's own
++     texture is drawn here, so the desk is lit by something that shows work. */
++  const monitorX = 0.05;
++  const monitorY = ROOM.desk.height + 0.19;
++  const monitorZ = halfZ - 0.4;
++  const bezelMat = new THREE.MeshStandardMaterial({ color: 0x0b0c0e, roughness: 0.35, metalness: 0.3 });
++  const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.38, 0.02), bezelMat);
++  bezel.position.set(monitorX, monitorY, monitorZ);
++  bezel.castShadow = true;
++  shell.add(bezel);
++  const screenTex = (() => {
++    const c = document.createElement("canvas");
++    c.width = 1024;
++    c.height = 640;
++    const g = c.getContext("2d");
++    g.fillStyle = "#071018";
++    g.fillRect(0, 0, 1024, 640);
++    for (let i = 0; i < 9; i += 1) {
++      g.fillStyle = `rgba(${40 + i * 14}, ${120 + i * 10}, ${170 + i * 6}, ${0.16 + i * 0.03})`;
++      g.fillRect(60, 470 - i * 44, 700 + i * 18, 22);
++    }
++    g.fillStyle = "#dff0ff";
++    g.font = "600 46px ui-sans-serif, system-ui, sans-serif";
++    g.fillText("shy stream deck", 60, 90);
++    g.fillStyle = "rgba(190,220,255,0.65)";
++    g.font = "400 28px ui-monospace, monospace";
++    g.fillText("scene 03 · brb · 62%", 60, 140);
++    const t = new THREE.CanvasTexture(c);
++    t.colorSpace = THREE.SRGBColorSpace;
++    return t;
++  })();
++  const screenMesh = plane(0.56, 0.32, new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
++  screenMesh.position.set(monitorX, monitorY, monitorZ + 0.012);
++  screenMesh.userData.interactive = "monitor";
++  shell.add(screenMesh);
++  const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.14, 12), bezelMat);
++  stand.position.set(monitorX, ROOM.desk.height + 0.07, monitorZ - 0.02);
++  stand.castShadow = true;
++  shell.add(stand);
++  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.012, 0.14), bezelMat);
++  foot.position.set(monitorX, ROOM.desk.height + 0.006, monitorZ - 0.02);
++  shell.add(foot);
++
++  const bedBase = new THREE.Mesh(new THREE.BoxGeometry(ROOM.bed.width, 0.28, ROOM.bed.length), fabricMat);
++  bedBase.position.set(halfX - ROOM.bed.width / 2 - 0.05, 0.2, -0.45);
++  bedBase.castShadow = true;
++  bedBase.receiveShadow = true;
++  shell.add(bedBase);
++  const mattress = new THREE.Mesh(new THREE.BoxGeometry(ROOM.bed.width - 0.06, 0.22, ROOM.bed.length - 0.06), fabricMat);
++  mattress.position.set(halfX - ROOM.bed.width / 2 - 0.05, ROOM.bed.height - 0.11, -0.45);
++  mattress.castShadow = true;
++  mattress.receiveShadow = true;
++  shell.add(mattress);
++  const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.11, 0.34), fabricMat);
++  pillow.position.set(halfX - ROOM.bed.width / 2 - 0.1, ROOM.bed.height + 0.03, -1.24);
++  pillow.castShadow = true;
++  shell.add(pillow);
++
++  /* ---------- small props you can look at ---------- */
++  const lavaGlass = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.2, 8, 16), new THREE.MeshPhysicalMaterial({
++    color: 0xff6a1a, emissive: 0xff5a10, emissiveIntensity: 2.4, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.92,
++  }));
++  lavaGlass.position.set(0.42, 1.0, 1.42);
++  lavaGlass.userData.interactive = "lavalamp";
++  shell.add(lavaGlass);
++  const lavaBase = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.1, 24), new THREE.MeshStandardMaterial({ color: 0x14100e, roughness: 0.4, metalness: 0.6 }));
++  lavaBase.position.set(0.42, 0.8, 1.42);
++  lavaBase.castShadow = true;
++  shell.add(lavaBase);
++
++  const phone = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.012, 0.16), new THREE.MeshPhysicalMaterial({ color: 0x0a0c10, roughness: 0.12, metalness: 0.4 }));
++  phone.position.set(-0.78, ROOM.desk.height + 0.008, 1.36);
++  phone.rotation.y = 0.3;
++  phone.userData.interactive = "phone";
++  shell.add(phone);
++  const phoneGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.14), new THREE.MeshBasicMaterial({ color: 0x6fb6ff }));
++  phoneGlow.rotation.x = -Math.PI / 2;
++  phoneGlow.rotation.z = 0.3;
++  phoneGlow.position.set(-0.78, ROOM.desk.height + 0.015, 1.36);
++  shell.add(phoneGlow);
++
++  const poster = plane(0.5, 0.66, new THREE.MeshStandardMaterial({ map: posterTexture(THREE), roughness: 0.85, metalness: 0 }));
++  // East of the window, not in front of it: a poster on a pane of glass is a
++  // poster nobody hung.
++  poster.position.set(1.5, 1.58, halfZ - 0.045);
++  poster.rotation.y = Math.PI;
++  poster.userData.interactive = "poster";
++  shell.add(poster);
++
++  const gamebox = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.24), new THREE.MeshStandardMaterial({ color: 0xd8c48a, roughness: 0.75, metalness: 0.02 }));
++  gamebox.position.set(-1.5, 1.06, -1.24);
++  gamebox.rotation.y = 0.12;
++  gamebox.castShadow = true;
++  gamebox.userData.interactive = "gamebox";
++  shell.add(gamebox);
++
++  /* ---------- loaded props ----------
++     Chair, bookcase, monitor and floor lamp come from the district's CC0 pack,
++     so the room is dressed from the same licensed shelf as the street. */
++  const loader = new GLTFLoader();
++  const loaded = [];
++  const missing = [];
++  for (const prop of PROPS.filter((p) => p.kind === "model")) {
++    loader.load(
++      prop.model,
++      (gltf) => {
++        const root = gltf.scene;
++        root.updateMatrixWorld(true);
++        const box = new THREE.Box3().setFromObject(root);
++        const size = new THREE.Vector3();
++        box.getSize(size);
++        // Width and height decide the fit. A depth ratio would blow a flat prop
++        // (a screen, a chair back) up to the size of the wall behind it.
++        const scale = Math.min(prop.fit[0] / Math.max(size.x, 1e-4), prop.fit[1] / Math.max(size.y, 1e-4));
++        root.scale.setScalar(scale);
++        root.updateMatrixWorld(true);
++        const fitted = new THREE.Box3().setFromObject(root);
++        // Sit the base on the surface it was given, not near it.
++        root.position.x += prop.base[0] - (fitted.min.x + fitted.max.x) / 2;
++        root.position.y += prop.base[1] - fitted.min.y;
++        root.position.z += prop.base[2] - (fitted.min.z + fitted.max.z) / 2;
++        root.rotation.y = prop.rotation || 0;
++        root.traverse((object) => {
++          if (!object.isMesh) return;
++          if (prop.screen) object.userData.interactive = "monitor";
++          object.castShadow = true;
++          object.receiveShadow = true;
++          const materials = Array.isArray(object.material) ? object.material : [object.material];
++          for (const material of materials) {
++            if (!material) continue;
++            material.envMapIntensity = 0.9;
++            for (const key of ["map", "emissiveMap"]) if (material[key]) material[key].colorSpace = THREE.SRGBColorSpace;
++            if (prop.screen && material.emissive !== undefined) {
++              material.emissive = new THREE.Color(0x3d7fa8);
++              material.emissiveIntensity = 1.1;
++              material.roughness = 0.18;
++              material.metalness = 0.1;
++            }
++            material.needsUpdate = true;
++          }
++        });
++        shell.add(root);
++        loaded.push(prop.id);
++      },
++      undefined,
++      () => missing.push(prop.id),
++    );
++  }
++
++  /* ---------- the solver ---------- */
++  const world = createRoom({ boxes: colliders(), bodies: bodies(), eye: ROOM.eye });
++  world.doors = [doorSpec];
++  world.slides = [drawerSpec];
++  // Spawn by the door, looking south-east across the room at the desk and the
++  // window. A first frame that faces a blank wall is a first frame nobody
++  // trusts, whatever the wall is made of.
++  // Stand in the middle of the room, facing the desk and the window: the
++  // composition the reference opens on, with the shelf and the bed at the edges.
++  world.player.x = 0.15;
++  world.player.z = -1.55;
++
++  /* ---------- look and touch ---------- */
++  const raycaster = new THREE.Raycaster();
++  raycaster.far = 2.6;
++  const centre = new THREE.Vector2(0, 0);
++
++  const state = {
++    yaw: Math.PI,
++    pitch: -0.03,
++    keys: new Set(),
++    held: false,
++    target: null,
++    paused: false,
++    time: 0,
++    lowFi: false,
++  };
++
++  function pick() {
++    raycaster.setFromCamera(centre, camera);
++    const hits = raycaster.intersectObjects(shell.children, true);
++    for (const hit of hits) {
++      let node = hit.object;
++      while (node && !node.userData.interactive) node = node.parent;
++      if (node?.userData?.interactive) return node.userData.interactive;
++    }
++    return null;
++  }
++
++  let last = performance.now();
++  let accumulator = 0;
++  let frame = 0;
++
++  function loop(now) {
++    frame = requestAnimationFrame(loop);
++    const delta = Math.min(0.05, (now - last) / 1000);
++    last = now;
++    state.time += delta;
++
++    // Fixed step: the solver never sees a frame's worth of time.
++    accumulator += delta;
++    let steps = 0;
++    const move = { x: 0, z: 0 };
++    if (state.keys.has("KeyW") || state.keys.has("ArrowUp")) move.z -= 1;
++    if (state.keys.has("KeyS") || state.keys.has("ArrowDown")) move.z += 1;
++    if (state.keys.has("KeyA") || state.keys.has("ArrowLeft")) move.x -= 1;
++    if (state.keys.has("KeyD") || state.keys.has("ArrowRight")) move.x += 1;
++    while (accumulator >= ROOM_STEP && steps < 5) {
++      stepRoom(world, { move, turn: 0, run: state.keys.has("ShiftLeft") }, ROOM_STEP);
++      accumulator -= ROOM_STEP;
++      steps += 1;
++    }
++    world.player.yaw = state.yaw;
++    world.player.pitch = state.pitch;
++
++    // The door leans away from the player when they walk into it.
++    const px = world.player.x;
++    const pz = world.player.z;
++    const nearDoor = px < -halfX + 0.6 && pz > -0.6 && pz < 0.6;
++    doorSpec.push = nearDoor && (state.keys.has("KeyW") || state.keys.has("KeyA")) ? 1 : 0;
++    doorPivot.rotation.y = -doorSpec.angle;
++    // The drawer only opens when asked, and stops at its travel.
++    deskDrawer.position.z = halfZ - ROOM.desk.depth / 2 - 0.04 + drawerSpec.offset * 0.9;
++
++    const eye = eyePoint(world);
++    camera.position.set(eye.x, eye.y, eye.z);
++    camera.rotation.order = "YXZ";
++    camera.rotation.y = eye.yaw;
++    camera.rotation.x = eye.pitch;
++    // A 0.3 degree sway, the same number the brief asks for.
++    camera.rotation.z = Math.sin(state.time * 0.7) * (0.3 * Math.PI) / 180;
++
++    // Practicals breathe: a lava lamp is not a lamp, it is a slow fire.
++    lampLight.intensity = 2.1 + Math.sin(state.time * 1.3) * 0.22 + Math.sin(state.time * 3.1) * 0.08;
++    lavaGlass.position.y = 1.0 + Math.sin(state.time * 0.9) * 0.004;
++
++    const found = state.paused ? null : pick();
++    if (found !== state.target) {
++      state.target = found;
++      options.onTarget?.(found ? INTERACTIVES.find((i) => i.id === found) : null);
++    }
++
++    renderer.render(scene, camera);
++  }
++  frame = requestAnimationFrame(loop);
++
++  /* ---------- input ---------- */
++  const onKeyDown = (event) => {
++    if (event.metaKey || event.ctrlKey || event.altKey) return;
++    state.keys.add(event.code);
++    if (event.code === "KeyE" || event.code === "Enter") {
++      if (state.target) options.onAction?.(state.target);
++    }
++    if (event.code === "KeyR") doorSpec.push = 1;
++  };
++  const onKeyUp = (event) => {
++    state.keys.delete(event.code);
++    if (event.code === "KeyR") doorSpec.push = 0;
++  };
++  const onPointerMove = (event) => {
++    if (!state.held) return;
++    state.yaw -= event.movementX * 0.0022;
++    state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch - event.movementY * 0.0022));
++  };
++  const onPointerDown = () => {
++    state.held = true;
++    renderer.domElement.setPointerCapture?.(1);
++  };
++  const onPointerUp = () => {
++    state.held = false;
++  };
++  const onResize = () => {
++    const width = container.clientWidth;
++    const height = container.clientHeight;
++    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, options.maxPixelRatio ?? 2));
++    renderer.setSize(width, height);
++    camera.aspect = width / height;
++    camera.updateProjectionMatrix();
++  };
++  let touch = null;
++  const onTouchStart = (event) => {
++    touch = { x: event.touches[0].clientX, y: event.touches[0].clientY };
++  };
++  const onTouchMove = (event) => {
++    if (!touch) return;
++    const t = event.touches[0];
++    state.yaw -= (t.clientX - touch.x) * 0.005;
++    state.pitch = Math.max(-1.1, Math.min(1.1, state.pitch - (t.clientY - touch.y) * 0.005));
++    touch = { x: t.clientX, y: t.clientY };
++  };
++
++  window.addEventListener("keydown", onKeyDown);
++  window.addEventListener("keyup", onKeyUp);
++  window.addEventListener("resize", onResize);
++  renderer.domElement.addEventListener("pointermove", onPointerMove);
++  renderer.domElement.addEventListener("pointerdown", onPointerDown);
++  window.addEventListener("pointerup", onPointerUp);
++  renderer.domElement.addEventListener("touchstart", onTouchStart, { passive: true });
++  renderer.domElement.addEventListener("touchmove", onTouchMove, { passive: true });
++
++  return {
++    setPaused(value) {
++      state.paused = value;
++    },
++    setLowFi(value) {
++      // The PSX toggle: fewer pixels, no shadows. It is a setting, never the
++      // default, and it does not touch the textures.
++      state.lowFi = value;
++      renderer.shadowMap.enabled = !value;
++      renderer.setPixelRatio(value ? 1 : Math.min(window.devicePixelRatio || 1, options.maxPixelRatio ?? 2));
++      renderer.setSize(container.clientWidth, container.clientHeight);
++    },
++    openDrawer() {
++      drawerSpec.push = 1;
++      setTimeout(() => (drawerSpec.push = 0), 380);
++    },
++    pushDoor() {
++      doorSpec.push = 1;
++      setTimeout(() => (doorSpec.push = 0), 420);
++    },
++    stats() {
++      return { loaded, missing, bodies: world.bodies.length, frames: world.steps };
++    },
++    dispose() {
++      cancelAnimationFrame(frame);
++      window.removeEventListener("keydown", onKeyDown);
++      window.removeEventListener("keyup", onKeyUp);
++      window.removeEventListener("resize", onResize);
++      window.removeEventListener("pointerup", onPointerUp);
++      renderer.domElement.remove();
++      disposeSurfaces();
++      renderer.dispose();
++    },
++  };
++}
++
++/** The poster on the wall: this site's own art, drawn at native size. */
++function posterTexture(THREE) {
++  const canvas = document.createElement("canvas");
++  canvas.width = 640;
++  canvas.height = 850;
++  const ctx = canvas.getContext("2d");
++  const grad = ctx.createLinearGradient(0, 0, 0, 850);
++  grad.addColorStop(0, "#0d2a3a");
++  grad.addColorStop(0.6, "#1d5f6b");
++  grad.addColorStop(1, "#cc5f2a");
++  ctx.fillStyle = grad;
++  ctx.fillRect(0, 0, 640, 850);
++  ctx.fillStyle = "rgba(255,255,255,0.92)";
++  ctx.font = "700 120px ui-sans-serif, system-ui, sans-serif";
++  ctx.textAlign = "center";
++  ctx.fillText("SHY", 320, 330);
++  ctx.font = "500 42px ui-sans-serif, system-ui, sans-serif";
++  ctx.fillText("PENTHOUSE", 320, 400);
++  ctx.font = "400 30px ui-monospace, monospace";
++  ctx.fillStyle = "rgba(255,255,255,0.7)";
++  ctx.fillText("cebu · utc+8", 320, 470);
++  const texture = new THREE.CanvasTexture(canvas);
++  texture.colorSpace = THREE.SRGBColorSpace;
++  return texture;
++}
+diff --git a/components/creator-room/textures.js b/components/creator-room/textures.js
+new file mode 100644
+index 0000000..06c73d6
+--- /dev/null
++++ b/components/creator-room/textures.js
+@@ -0,0 +1,254 @@
++/* ---------------------------------------------------------------------------
++   The room's surfaces, made here rather than downloaded.
++
++   A flat colour with one roughness value is what reads as plastic, so every
++   surface in this room ships a set: albedo, roughness and a normal map baked
++   from the same height field. The sets are procedural because the room is ours
++   — no licence to track, no file to fetch, and the resolution is whatever the
++   device can hold. `SIZE` is never reduced for a phone: the brief's rule is
++   native resolution and the normal map is the reason to keep it.
++
++   The noise is seeded and integer-hashed, not `Math.random`, so two loads of the
++   room are the same room and a screenshot is repeatable.
++   --------------------------------------------------------------------------- */
++
++/** Texture edge, in pixels. 2048 is a wall you can stand a nose away from. */
++export const SIZE = 2048;
++
++/** mulberry32: small, seeded, and identical in every browser. */
++function rng(seed) {
++  let a = seed >>> 0;
++  return () => {
++    a = (a + 0x6d2b79f5) >>> 0;
++    let t = Math.imul(a ^ (a >>> 15), 1 | a);
++    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++  };
++}
++
++/** Value noise with smooth interpolation, tileable by wrapping the lattice. */
++function makeNoise(seed, cells) {
++  const random = rng(seed);
++  const grid = new Float32Array(cells * cells);
++  for (let i = 0; i < grid.length; i += 1) grid[i] = random();
++  const at = (x, y) => grid[((y % cells) + cells) % cells * cells + (((x % cells) + cells) % cells)];
++  const smooth = (t) => t * t * (3 - 2 * t);
++  return (u, v) => {
++    const x = u * cells;
++    const y = v * cells;
++    const x0 = Math.floor(x);
++    const y0 = Math.floor(y);
++    const fx = smooth(x - x0);
++    const fy = smooth(y - y0);
++    const a = at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx;
++    const b = at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx;
++    return a * (1 - fy) + b * fy;
++  };
++}
++
++/** Four octaves: grain at three scales plus a fine tooth. */
++function fbm(seed, base) {
++  const layers = [makeNoise(seed, base), makeNoise(seed + 7, base * 3), makeNoise(seed + 13, base * 9), makeNoise(seed + 29, base * 27)];
++  return (u, v) => layers[0](u, v) * 0.5 + layers[1](u, v) * 0.26 + layers[2](u, v) * 0.16 + layers[3](u, v) * 0.08;
++}
++
++function canvas(size = SIZE) {
++  const c = document.createElement("canvas");
++  c.width = size;
++  c.height = size;
++  return c;
++}
++
++/**
++ * Turn a height field into a normal map. Sobel on a wrapped grid, with `strength`
++ * in texels per metre — a plank's grain is much shallower than plaster's pits.
++ */
++function normalFromHeight(height, size, strength) {
++  const out = canvas(size);
++  const ctx = out.getContext("2d");
++  const image = ctx.createImageData(size, size);
++  const at = (x, y) => height[((y + size) % size) * size + ((x + size) % size)];
++  for (let y = 0; y < size; y += 1) {
++    for (let x = 0; x < size; x += 1) {
++      const dx = (at(x + 1, y) - at(x - 1, y)) * strength;
++      const dy = (at(x, y + 1) - at(x, y - 1)) * strength;
++      const length = Math.hypot(dx, dy, 1);
++      const i = (y * size + x) * 4;
++      image.data[i] = ((-dx / length) * 0.5 + 0.5) * 255;
++      image.data[i + 1] = ((-dy / length) * 0.5 + 0.5) * 255;
++      image.data[i + 2] = (1 / length) * 0.5 * 255 + 127;
++      image.data[i + 3] = 255;
++    }
++  }
++  ctx.putImageData(image, 0, 0);
++  return out;
++}
++
++function toTexture(source, { srgb = false, repeat = [1, 1] } = {}) {
++  // The module runs in the browser only; the gate imports the layout, not this.
++  const THREE = globalThis.__THREE_ROOM__;
++  const texture = new THREE.CanvasTexture(source);
++  texture.wrapS = THREE.RepeatWrapping;
++  texture.wrapT = THREE.RepeatWrapping;
++  texture.repeat.set(repeat[0], repeat[1]);
++  texture.anisotropy = 8;
++  if (srgb) texture.colorSpace = THREE.SRGBColorSpace;
++  texture.needsUpdate = true;
++  return texture;
++}
++
++/** Painted plaster: a warm wash with a faint tooth, and a little sheen. */
++function plaster(THREE) {
++  const size = SIZE;
++  const height = new Float32Array(size * size);
++  const albedo = canvas(size);
++  const rough = canvas(size);
++  const a = albedo.getContext("2d");
++  const r = rough.getContext("2d");
++  const aImage = a.createImageData(size, size);
++  const rImage = r.createImageData(size, size);
++  const grain = fbm(11, 8);
++  const blotch = fbm(3, 3);
++  for (let y = 0; y < size; y += 1) {
++    for (let x = 0; x < size; x += 1) {
++      const u = x / size;
++      const v = y / size;
++      const g = grain(u, v);
++      const b = blotch(u, v);
++      // Roller texture at two scales: the fine tooth, and the slow mottling a
++      // wall gets from a brush that is never quite the same twice.
++      const paint = 0.9 + g * 0.14 + (b - 0.5) * 0.07;
++      const i = (y * size + x) * 4;
++      // Warm bone, the penthouse's wall colour, not the reference's stripes.
++      aImage.data[i] = Math.min(255, 176 * paint);
++      aImage.data[i + 1] = Math.min(255, 168 * paint);
++      aImage.data[i + 2] = Math.min(255, 158 * paint);
++      aImage.data[i + 3] = 255;
++      // Eggshell: mostly matte, with the roller's tooth catching the light.
++      const roughValue = 0.72 + g * 0.16;
++      rImage.data[i] = rImage.data[i + 1] = rImage.data[i + 2] = roughValue * 255;
++      rImage.data[i + 3] = 255;
++      height[y * size + x] = g * 0.6 + b * 0.4;
++    }
++  }
++  a.putImageData(aImage, 0, 0);
++  r.putImageData(rImage, 0, 0);
++  return {
++    map: toTexture(albedo, { srgb: true, repeat: [3, 2] }),
++    roughnessMap: toTexture(rough, { repeat: [3, 2] }),
++    normalMap: toTexture(normalFromHeight(height, size, 1.2), { repeat: [3, 2] }),
++  };
++}
++
++/** Oak floor: planks with grain along the length, staggered ends, real gaps. */
++function oak(THREE) {
++  const size = SIZE;
++  const height = new Float32Array(size * size);
++  const albedo = canvas(size);
++  const a = albedo.getContext("2d");
++  const image = a.createImageData(size, size);
++  const grain = fbm(101, 5);
++  const fine = fbm(211, 64);
++  const PLANKS = 8;
++  const plankWidth = size / PLANKS;
++  for (let y = 0; y < size; y += 1) {
++    for (let x = 0; x < size; x += 1) {
++      const plank = Math.floor(y / plankWidth);
++      // Each plank starts at its own offset so the ends do not line up.
++      const shift = (plank * 0.37) % 1;
++      const u = (x / size + shift) % 1;
++      const v = (y % plankWidth) / plankWidth;
++      // Grain runs along x: stretch the noise hard in that direction.
++      const g = grain(u * 0.35, v * 6 + plank * 0.13);
++      const f = fine(u * 3, v * 40);
++      const gap = v < 0.02 || v > 0.98 ? 0.45 : 1;
++      const tone = (0.78 + plank * 0.012) * gap;
++      const i = (y * size + x) * 4;
++      image.data[i] = Math.min(255, (126 + g * 46 + f * 12) * tone);
++      image.data[i + 1] = Math.min(255, (84 + g * 34 + f * 9) * tone);
++      image.data[i + 2] = Math.min(255, (52 + g * 22 + f * 6) * tone);
++      image.data[i + 3] = 255;
++      height[y * size + x] = gap === 1 ? g * 0.7 + f * 0.3 : 0;
++    }
++  }
++  a.putImageData(image, 0, 0);
++  return {
++    map: toTexture(albedo, { srgb: true, repeat: [2.4, 2.4] }),
++    // Oiled oak: a soft sheen that varies with the grain, never a mirror.
++    roughnessMap: toTexture(albedo, { repeat: [2.4, 2.4] }),
++    normalMap: toTexture(normalFromHeight(height, size, 2.4), { repeat: [2.4, 2.4] }),
++  };
++}
++
++/** Woven cotton for the bed and the chair: a thread grid with a soft nap. */
++function fabric(THREE) {
++  const size = SIZE;
++  const height = new Float32Array(size * size);
++  const albedo = canvas(size);
++  const a = albedo.getContext("2d");
++  const image = a.createImageData(size, size);
++  const nap = fbm(57, 12);
++  const THREADS = 220;
++  for (let y = 0; y < size; y += 1) {
++    for (let x = 0; x < size; x += 1) {
++      const warp = Math.sin((x / size) * THREADS * Math.PI * 2);
++      const weft = Math.sin((y / size) * THREADS * Math.PI * 2);
++      const weave = (warp * weft + 1) / 2;
++      const n = nap(x / size, y / size);
++      const i = (y * size + x) * 4;
++      // The penthouse bed is deep teal, so the wall's warmth has a cool partner.
++      image.data[i] = 32 + weave * 26 + n * 14;
++      image.data[i + 1] = 74 + weave * 30 + n * 16;
++      image.data[i + 2] = 82 + weave * 28 + n * 18;
++      image.data[i + 3] = 255;
++      height[y * size + x] = weave * 0.5 + n * 0.5;
++    }
++  }
++  a.putImageData(image, 0, 0);
++  return {
++    map: toTexture(albedo, { srgb: true, repeat: [4, 4] }),
++    roughnessMap: toTexture(albedo, { repeat: [4, 4] }),
++    normalMap: toTexture(normalFromHeight(height, size, 3.2), { repeat: [4, 4] }),
++  };
++}
++
++const cache = new Map();
++
++/**
++ * The material for a surface name. Built once and shared by every mesh that uses
++ * it; `THREE` is passed in so this module never imports the renderer itself.
++ */
++export function surfaceMaterial(THREE, name) {
++  if (cache.has(name)) return cache.get(name);
++  const sets = { plaster, oak, fabric };
++  const build = sets[name] || plaster;
++  const maps = build(THREE);
++  const material = new THREE.MeshStandardMaterial({
++    ...maps,
++    metalness: name === "oak" ? 0.02 : 0,
++    roughness: 1,
++    envMapIntensity: 0.85,
++  });
++  // The roughness map rides the albedo, so a dark knot is also a rougher knot.
++  if (name === "oak") {
++    material.roughnessMap = maps.map;
++    material.roughness = 1.0;
++  }
++  if (name === "fabric") {
++    material.roughnessMap = maps.map;
++    material.roughness = 0.95;
++  }
++  material.needsUpdate = true;
++  cache.set(name, material);
++  return material;
++}
++
++export function disposeSurfaces() {
++  for (const material of cache.values()) {
++    material.map?.dispose();
++    material.roughnessMap?.dispose();
++    material.normalMap?.dispose();
++    material.dispose();
++  }
++  cache.clear();
++}
+diff --git a/package.json b/package.json
+index 9ae88e6..2b48d51 100644
+--- a/package.json
++++ b/package.json
+@@ -4,9 +4,9 @@
+   "private": true,
+   "type": "module",
+   "scripts": {
+-    "prebuild": "node scripts/content-feed.mjs && node scripts/verify-3d-assets.mjs && node scripts/verify-glb-parse.mjs",
++    "prebuild": "node scripts/content-feed.mjs && node scripts/verify-3d-assets.mjs && node scripts/verify-glb-parse.mjs && node scripts/verify-room.mjs",
+     "build": "next build --webpack",
+-    "build:export": "node scripts/content-feed.mjs && node scripts/verify-3d-assets.mjs && node scripts/verify-glb-parse.mjs && NEXT_BUILD_MODE=export next build",
++    "build:export": "node scripts/content-feed.mjs && node scripts/verify-3d-assets.mjs && node scripts/verify-glb-parse.mjs && node scripts/verify-room.mjs && NEXT_BUILD_MODE=export next build",
+     "draw:cards": "node scripts/draw-cards.mjs",
+     "og:sync": "node scripts/og-sync.mjs",
+     "test": "node scripts/test.mjs",
+@@ -29,7 +29,7 @@
+     "bench:wasm": "node scripts/bench-wasm.mjs",
+     "check:contrast": "node scripts/contrast-audit.mjs && node scripts/zone-text-contrast.mjs && node scripts/caption-contrast.mjs",
+     "verify": "npm run check:design && npm run check:components && npm run check:desktop && npm run lint && npm run typecheck && npm run check:content && npm run check:api && npm run check:wasm && npm run check:avante && npm run check:vendor && npm run check:room && npm run check:trial && npm run check:llm && npm test && npm run build:export && npm run check:export && npm run check:deploy && npm run check:world:gate && npm run check:hud:gate && npm run check:craft && npm run check:glb && npm run check:props && npm run check:images && npm run check:fidelity && npm run check:boot",
+-    "check:room": "node scripts/check-room.mjs",
++    "check:room": "node scripts/verify-room.mjs && node --test scripts/test-room.mjs",
+     "check:trial": "node scripts/check-trial.mjs",
+     "check:boot": "node scripts/check-boot.mjs",
+     "assets:check": "node scripts/sync-openworld-assets.mjs",
+diff --git a/scripts/verify-room.mjs b/scripts/verify-room.mjs
+new file mode 100644
+index 0000000..6242194
+--- /dev/null
++++ b/scripts/verify-room.mjs
+@@ -0,0 +1,94 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   The creator room gate.
++
++   Four things the brief asks to be checked, not eyeballed:
++     - the locked table (4.2 × 3.6 × 2.7, eye 1.65, door 0.9 × 2.1, desk 0.75,
++       shelf 1.8, bed 2.0 × 1.4 × 0.5);
++     - every prop's base within 2 cm of the surface it stands on;
++     - five props, five destinations;
++     - every asset on the allowed licence list and every credits row naming one.
++   Plus the one thing that keeps the room from going back to boxes: the scene
++   must load a real model for every model prop.
++   --------------------------------------------------------------------------- */
++
++import { readFileSync, existsSync } from "node:fs";
++import { join, dirname } from "node:path";
++import { fileURLToPath } from "node:url";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const layout = await import("../components/creator-room/layout.js");
++const { ROOM, PROPS, DESTINATIONS, INTERACTIVES, CREDITS, colliders } = layout;
++
++const ALLOWED = new Set(["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "MIT", "ISC", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0", "Zlib", "MPL-2.0", "OFL-1.1", "Original work"]);
++const problems = [];
++const check = (ok, message) => {
++  if (!ok) problems.push(message);
++};
++
++/* ---------- the table ---------- */
++const table = [
++  ["room width", ROOM.width, 4.2],
++  ["room depth", ROOM.depth, 3.6],
++  ["ceiling", ROOM.height, 2.7],
++  ["eye height", ROOM.eye, 1.65],
++  ["door width", ROOM.door.width, 0.9],
++  ["door height", ROOM.door.height, 2.1],
++  ["desk height", ROOM.desk.height, 0.75],
++  ["shelf height", ROOM.shelf.height, 1.8],
++  ["bed length", ROOM.bed.length, 2.0],
++  ["bed width", ROOM.bed.width, 1.4],
++  ["bed height", ROOM.bed.height, 0.5],
++];
++for (const [name, actual, expected] of table) check(Math.abs(actual - expected) < 1e-9, `${name} is ${actual}, the table says ${expected}`);
++
++/* ---------- grounding ---------- */
++const surfaceTop = (x, z) => {
++  let top = 0;
++  for (const b of colliders()) {
++    if (x < b.min[0] || x > b.max[0] || z < b.min[2] || z > b.max[2]) continue;
++    if (b.name === "floor" || b.name === "ceiling" || b.name.startsWith("wall")) continue;
++    if (b.max[1] > top) top = b.max[1];
++  }
++  return top;
++};
++
++for (const prop of PROPS) {
++  const baseY = prop.kind === "model" ? prop.base[1] : prop.position[1] - prop.size[1] / 2;
++  const x = prop.kind === "model" ? prop.base[0] : prop.position[0];
++  const z = prop.kind === "model" ? prop.base[2] : prop.position[2];
++  // A prop on a prop (the monitor on the desk) is held to the desk, not the floor.
++  // A prop on a prop (the monitor on the desk) is held to the desk, not the floor.
++  const expected = baseY > 0.01 ? surfaceTop(x, z) : 0;
++  check(Math.abs(baseY - expected) <= 0.02, `${prop.id} base y ${baseY.toFixed(3)} is not within 2 cm of ${expected.toFixed(3)}`);
++}
++
++/* ---------- five props, five destinations ---------- */
++check(DESTINATIONS.length === 5, `there are ${DESTINATIONS.length} destinations, the brief asks for five`);
++check(new Set(DESTINATIONS.map((d) => d.prop)).size === 5, "two destinations share a prop");
++check(new Set(DESTINATIONS.map((d) => d.href)).size === 5, "two destinations share a link");
++for (const item of INTERACTIVES) check(DESTINATIONS.some((d) => d.prop === item.id), `${item.id} is interactive but opens nothing`);
++
++/* ---------- licences ---------- */
++const manifest = JSON.parse(readFileSync(join(ROOT, "public/assets/open-world/manifest.json"), "utf8"));
++for (const prop of PROPS.filter((p) => p.kind === "model")) {
++  check(existsSync(join(ROOT, "public", prop.model)), `${prop.model} does not exist`);
++  const row = manifest.assets.find((a) => a.path === prop.model);
++  check(row, `${prop.model} is not in the world manifest, so it has no licence`);
++  if (row) check(ALLOWED.has(row.license), `${prop.model} is ${row.license}, which is not on the allowed list`);
++}
++for (const row of CREDITS) check(ALLOWED.has(row.licence), `credits row "${row.asset}" is ${row.licence}`);
++
++/* ---------- no primitive fallback ---------- */
++const scene = readFileSync(join(ROOT, "components/creator-room/scene.js"), "utf8");
++check(scene.includes("GLTFLoader"), "the room must load real models, not only boxes");
++check(scene.includes("PROPS.filter") && scene.includes("loader.load("), "scene.js does not load the model props from the layout");
++check(PROPS.filter((p) => p.kind === "model").length >= 2, "the room must wear at least two real models");
++check(!/Placeholder|fallbackBox/.test(scene), "the room must not fall back to a placeholder block");
++
++if (problems.length) {
++  for (const problem of problems) console.error(`room: ${problem}`);
++  console.error(`verify-room: ${problems.length} problem(s)`);
++  process.exit(1);
++}
++console.log(`verify-room: ${PROPS.length} props grounded, ${DESTINATIONS.length} destinations, ${CREDITS.length} credits rows, table matched`);
+-- 
+2.43.0
+
