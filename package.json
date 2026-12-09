@@ -27,7 +27,8 @@
     "test:parts": "node scripts/test-parts.mjs",
     "test:cargo": "cargo test --workspace --locked",
     "test:node": "npm run check",
-    "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check"
+    "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check",
+    "check:guards": "node scripts/check-avante.mjs && node scripts/check-licences.mjs && node scripts/sync-skills.mjs --check"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

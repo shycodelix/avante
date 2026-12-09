@@ -13,9 +13,17 @@
 
 import { spawnSync } from "node:child_process";
 
+const has = (binary) => spawnSync(binary, ["--version"], { stdio: "ignore" }).status === 0;
+
+const node = (...suites) => ["node", ["--test", "--test-reporter=spec", ...suites.map((s) => `scripts/${s}`)]];
+
 const PARTS = [
-  { id: "cargo", command: "cargo", args: ["test", "--workspace", "--locked"] },
-  { id: "node", command: "npm", args: ["run", "check"] },
+  { id: "cargo", command: "cargo", args: ["test", "--workspace", "--locked"], needs: "cargo" },
+  { id: "guards", command: "npm", args: ["run", "check:guards"] },
+  // The ten node suites are one command in `npm run check`; split in two so a
+  // slow machine still finishes each half inside one command.
+  { id: "node-a", command: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs")[0], args: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs")[1] },
+  { id: "node-b", command: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-design.mjs")[0], args: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-design.mjs")[1] },
   { id: "smoke", command: "npm", args: ["run", "smoke"] },
   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
@@ -30,6 +38,11 @@ if (parts.length === 0) {
 
 const results = [];
 for (const part of parts) {
+  if (part.needs && !has(part.needs)) {
+    console.log(`test-parts: ${part.id} skipped — ${part.needs} is not installed here`);
+    results.push({ id: part.id, status: 0, seconds: "skipped" });
+    continue;
+  }
   const started = Date.now();
   const run = spawnSync(part.command, part.args, { stdio: "inherit", shell: process.platform === "win32" });
   const seconds = ((Date.now() - started) / 1000).toFixed(1);

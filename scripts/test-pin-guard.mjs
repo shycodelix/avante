@@ -570,6 +570,7 @@ test("--max-behind fails a pin that ships the same engine from too far back", (t
     t.skip("no commit within 60 ships the same engine as HEAD");
     return;
   }
+  const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
   const behind = Number(
     execFileSync("git", ["rev-list", "--count", `${pin}..HEAD`], { cwd: ROOT, encoding: "utf8" }).trim(),
   );
@@ -580,11 +581,13 @@ test("--max-behind fails a pin that ships the same engine from too far back", (t
   try {
     // The bytes match, so this is the case the limit exists for: nothing is
     // broken, the pin is merely old enough to be a release of its own.
-    const tolerated = runSync(["--check", "--root", root, "--max-behind", String(behind)]);
+    // `--at HEAD` because this test measures the distance from this checkout, and
+    // the default target is the published branch.
+    const tolerated = runSync(["--check", "--root", root, "--at", head, "--max-behind", String(behind)]);
     assert.equal(tolerated.status, 0, tolerated.stderr);
     assert.match(tolerated.stdout, /in sync\s+[0-9a-f]{12}\s+same engine/);
 
-    const limited = runSync(["--check", "--root", root, "--max-behind", String(behind - 1)]);
+    const limited = runSync(["--check", "--root", root, "--at", head, "--max-behind", String(behind - 1)]);
     assert.equal(limited.status, 1, "a same-engine pin past the limit has to fail the check");
     assert.match(limited.stderr, new RegExp(`ships the same engine but is ${behind} commit`));
     assert.match(limited.stderr, new RegExp(`\\(limit ${behind - 1}\\)`));
