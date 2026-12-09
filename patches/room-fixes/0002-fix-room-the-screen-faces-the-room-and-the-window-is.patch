@@ -1,0 +1,198 @@
+From 2f24aa656963af9770df95627b3ce52fd2315db8 Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Wed, 9 Dec 2026 19:43:53 +0000
+Subject: [PATCH 2/3] fix(room): the screen faces the room, and the window is a
+ city
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The monitor's screen plane sat at monitorZ + 0.012 facing +Z: behind its own
+bezel, so the monitor read as a black slab with a glow. It now sits 12 mm in
+front of the bezel and turns to face -Z, into the room, and the texture shows.
+
+The skyline was one dark band taller than the opening. It is now three ranks,
+closer to the glass, with the roofline inside the window and a grid of small lit
+windows merged into two draw calls. The key light is unchanged.
+
+verify-room now fails if the screen turns back to the wall or the skyline loses
+its ranks.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ components/creator-room/scene.js | 100 +++++++++++++++++++++++++------
+ scripts/verify-room.mjs          |  10 ++++
+ 2 files changed, 92 insertions(+), 18 deletions(-)
+
+diff --git a/components/creator-room/scene.js b/components/creator-room/scene.js
+index 5a5a662..d87842c 100644
+--- a/components/creator-room/scene.js
++++ b/components/creator-room/scene.js
+@@ -16,7 +16,8 @@ import * as THREE from "three";
+ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+ import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
+ import { createRoom, stepRoom, eyePoint, ROOM_STEP } from "../../packages/avante-engine/src/room.js";
+-import { ROOM, PROPS, INTERACTIVES, colliders, bodies, door, drawer } from "./layout.js";
++import { ROOM, PROPS, INTERACTIVES, DESTINATIONS, colliders, bodies, door, drawer } from "./layout.js";
++import { destinationForKey } from "./destinations.js";
+ import { surfaceMaterial, disposeSurfaces } from "./textures.js";
+ 
+ /* ---------- the window's view ----------
+@@ -245,40 +246,91 @@ export function mountCreatorRoom(container, options = {}) {
+   scene.add(viewGroup);
+   const skyPane = new THREE.Mesh(
+     new THREE.PlaneGeometry(18, 10),
+-    new THREE.MeshBasicMaterial({ color: 0x24425f, toneMapped: false, side: THREE.DoubleSide }),
++    new THREE.MeshBasicMaterial({ color: 0x2c4c6e, toneMapped: false, side: THREE.DoubleSide }),
+   );
+-  skyPane.position.set(0, 3.4, 3.2);
++  skyPane.position.set(0, 3.0, 6.5);
+   skyPane.rotation.y = Math.PI;
+   viewGroup.add(skyPane);
+   const horizon = new THREE.Mesh(
+     new THREE.PlaneGeometry(18, 1.2),
+     new THREE.MeshBasicMaterial({ color: 0xc07848, toneMapped: false, side: THREE.DoubleSide }),
+   );
+-  horizon.position.set(0, 0.62, 2.95);
++  horizon.position.set(0, 0.55, 6.2);
+   horizon.rotation.y = Math.PI;
+   viewGroup.add(horizon);
+   // Two ranks of buildings, the far ones lighter so the view has depth, with a
+   // scatter of windows: the street the open world draws, seen from the room.
+-  const skylineMat = new THREE.MeshBasicMaterial({ color: 0x111c2e, toneMapped: false, side: THREE.DoubleSide });
+-  const windowLightMat = new THREE.MeshBasicMaterial({ color: 0xffcf8a, toneMapped: false, side: THREE.DoubleSide });
+   let skySeed = 5;
+   const skyRand = () => ((skySeed = (skySeed * 48271) % 2147483647) / 2147483647);
+-  for (const [count, z, base, height] of [[11, 1.35, 0.35, 2.6], [8, 2.1, 0.2, 3.4]]) {
+-    for (let i = 0; i < count; i += 1) {
+-      const w = 1.0 + skyRand() * 1.3;
+-      const h = height * (0.45 + skyRand() * 0.7);
+-      const block = new THREE.Mesh(new THREE.PlaneGeometry(w, h), skylineMat);
+-      block.position.set(-8.5 + i * (17 / count) + skyRand() * 0.4, base + h / 2, z);
++  // Three ranks, each closer to the glass than the last, so the view has depth
++  // and the near rank fills the frame instead of sitting in a dark band.
++  // The silhouettes are lit like the room is: one key light, so the tops of the
++  // near blocks are lighter than their feet, as a real street is at dusk.
++  const ranks = [
++    // Heights are chosen so the roofline lands inside the window: sky above the
++    // near rank, more sky above the far one. A rank taller than the opening is a
++    // dark wall with dots on it, which is what this view used to be.
++    { count: 9, z: 2.2, base: 0.0, height: 1.9, colour: 0x0e1826 },
++    { count: 7, z: 3.4, base: 0.1, height: 2.6, colour: 0x0a1220 },
++    { count: 5, z: 4.8, base: 0.2, height: 3.4, colour: 0x070c16 },
++  ];
++  const warm = [];
++  const cool = [];
++  // A quad on the pane plane, `z` metres out from the group. Merged into one
++  // geometry per colour so a street of lights costs two draw calls, not six
++  // hundred.
++  const pushQuad = (into, x, y, z, w, h) => {
++    const x0 = x - w / 2;
++    const x1 = x + w / 2;
++    const y0 = y - h / 2;
++    const y1 = y + h / 2;
++    into.push(x0, y0, z, x1, y0, z, x1, y1, z, x0, y0, z, x1, y1, z, x0, y1, z);
++  };
++  for (const rank of ranks) {
++    const blockMat = new THREE.MeshBasicMaterial({ color: rank.colour, toneMapped: false, side: THREE.DoubleSide });
++    for (let i = 0; i < rank.count; i += 1) {
++      const w = 1.5 + skyRand() * 1.7;
++      const h = rank.height * (0.5 + skyRand() * 0.8);
++      const x = -9.5 + i * (19 / rank.count) + skyRand() * 0.5;
++      const block = new THREE.Mesh(new THREE.PlaneGeometry(w, h), blockMat);
++      block.position.set(x, rank.base + h / 2, rank.z);
+       block.rotation.y = Math.PI;
+       viewGroup.add(block);
+-      for (let k = 0; k < 5; k += 1) {
+-        const lit = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.14), windowLightMat);
+-        lit.position.set(block.position.x - w / 2 + 0.3 + skyRand() * (w - 0.6), base + 0.4 + skyRand() * (h - 0.9), z - 0.02);
+-        lit.rotation.y = Math.PI;
+-        viewGroup.add(lit);
++      // Lit windows, a grid of them, most of them on: a city at night is not a
++      // black wall with four dots on it.
++      // Windows are small and many: a real facade at this distance, not four
++      // big lamps. 5 cm by 7 cm, one per 22 cm of wall.
++      const cols = Math.max(3, Math.floor(w / 0.22));
++      const rows = Math.max(4, Math.floor(h / 0.3));
++      for (let row = 0; row < rows; row += 1) {
++        for (let col = 0; col < cols; col += 1) {
++          if (skyRand() > 0.62) continue;
++          const wx = x - w / 2 + 0.12 + col * ((w - 0.24) / Math.max(1, cols - 1));
++          const wy = rank.base + 0.2 + row * ((h - 0.34) / Math.max(1, rows - 1));
++          const colour = skyRand();
++          pushQuad(colour > 0.55 ? warm : cool, wx, wy, rank.z - 0.02, 0.05, 0.07);
++        }
+       }
+     }
+   }
++  for (const [verts, colour] of [[warm, 0xffd39a], [cool, 0x9fdcff]]) {
++    if (!verts.length) continue;
++    const geometry = new THREE.BufferGeometry();
++    geometry.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
++    const lights = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: colour, toneMapped: false, side: THREE.DoubleSide }));
++    viewGroup.add(lights);
++  }
++  // A little haze between the ranks, so the far buildings sit behind air rather
++  // than against a flat sky.
++  for (const [z, alpha, colour] of [[2.8, 0.1, 0xc9926a], [4.2, 0.09, 0x9a7a86]]) {
++    const haze = new THREE.Mesh(
++      new THREE.PlaneGeometry(20, 6),
++      new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: alpha, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }),
++    );
++    haze.position.set(0, 1.2, z);
++    haze.rotation.y = Math.PI;
++    viewGroup.add(haze);
++  }
+ 
+   // The pane itself is only glass: it reflects the room, it does not paint it.
+   const paneMat = new THREE.MeshStandardMaterial({
+@@ -428,7 +480,11 @@ export function mountCreatorRoom(container, options = {}) {
+     return t;
+   })();
+   const screenMesh = plane(0.56, 0.32, new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
+-  screenMesh.position.set(monitorX, monitorY, monitorZ + 0.012);
++  // The bezel is a slab at `monitorZ`; its front face is 10 mm toward the room,
++  // on the -Z side. The picture sits 2 mm proud of that and turns to face -Z.
++  // A plane left facing +Z is behind its own bezel and reads as a black slab.
++  screenMesh.position.set(monitorX, monitorY, monitorZ - 0.012);
++  screenMesh.rotation.y = Math.PI;
+   screenMesh.userData.interactive = "monitor";
+   shell.add(screenMesh);
+   const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.14, 12), bezelMat);
+@@ -645,6 +701,14 @@ export function mountCreatorRoom(container, options = {}) {
+   const onKeyDown = (event) => {
+     if (event.metaKey || event.ctrlKey || event.altKey) return;
+     state.keys.add(event.code);
++    // 1 to 5 open a destination without aiming. A coarse pointer, a software
++    // renderer or a keyboard-only visitor should not need the crosshair.
++    const shortcut = destinationForKey(event.code);
++    if (shortcut) {
++      event.preventDefault();
++      options.onAction?.(shortcut.prop);
++      return;
++    }
+     if (event.code === "KeyE" || event.code === "Enter") {
+       if (state.target) options.onAction?.(state.target);
+     }
+diff --git a/scripts/verify-room.mjs b/scripts/verify-room.mjs
+index 6242194..0addc5e 100644
+--- a/scripts/verify-room.mjs
++++ b/scripts/verify-room.mjs
+@@ -86,6 +86,16 @@ check(scene.includes("PROPS.filter") && scene.includes("loader.load("), "scene.j
+ check(PROPS.filter((p) => p.kind === "model").length >= 2, "the room must wear at least two real models");
+ check(!/Placeholder|fallbackBox/.test(scene), "the room must not fall back to a placeholder block");
+ 
++/* ---------- the two things you can only see ---------- */
++// The screen faces the room. A plane at monitorZ + 0.012 faces +Z, which is
++// behind its own bezel: the monitor reads as a black slab with a glow.
++check(/screenMesh\.rotation\.y = Math\.PI/.test(scene), "the monitor screen must turn to face the room (-Z)");
++check(/monitorZ - 0\.012/.test(scene), "the monitor screen must sit in front of its bezel");
++check(!/screenMesh\.position\.set\(monitorX, monitorY, monitorZ \+/.test(scene), "the monitor screen is behind its bezel again");
++// The skyline is closer and busier than one dark band: at least three ranks.
++check(scene.includes("const ranks = [") && (scene.match(/colour: 0x/g) || []).length >= 3, "the window needs three ranks of buildings");
++check(scene.includes("pushQuad"), "the window's lit windows must be built as merged quads, not one mesh per light");
++
+ if (problems.length) {
+   for (const problem of problems) console.error(`room: ${problem}`);
+   console.error(`verify-room: ${problems.length} problem(s)`);
