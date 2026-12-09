@@ -398,10 +398,10 @@ mod tests {
         // The new place is deterministic, so coming back re-creates exactly the
         // buildings that were there before.
         let first_here = place(3, SectorCoord::new(200, 200), 0, slot_kind(0));
-        assert!(jump.instantiate.iter().any(|placement| *placement == first_here));
+        assert!(jump.instantiate.contains(&first_here));
         let back = loader.update(SectorCoord::new(0, 0));
         let original = place(3, SectorCoord::new(0, 0), 0, slot_kind(0));
-        assert!(back.instantiate.iter().any(|placement| *placement == original));
+        assert!(back.instantiate.contains(&original));
     }
 
     #[test]

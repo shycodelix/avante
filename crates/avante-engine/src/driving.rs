@@ -534,8 +534,10 @@ mod tests {
         // Well below the down point, it drops a gear.
         assert_eq!(gearbox.update(2000.0, 1.0, true), Shift::Down(1));
         // Manual mode holds what the driver chose.
-        let mut manual = Gearbox::default();
-        manual.gear = 3;
+        let manual = Gearbox {
+            gear: 3,
+            ..Default::default()
+        };
         assert_eq!(manual.update(7000.0, 1.0, false), Shift::Held);
         assert_eq!(manual.gear, 3);
         // Lifting off means no up-shift, even at the limiter.
@@ -557,8 +559,10 @@ mod tests {
 
     #[test]
     fn a_throttle_step_pulls_through_the_gears() {
-        let mut car = Car::default();
-        car.throttle = 1.0;
+        let mut car = Car {
+            throttle: 1.0,
+            ..Default::default()
+        };
         let mut accumulator = Accumulator::new();
         let mut ups = 0;
         // Ten seconds of full throttle.
@@ -575,10 +579,12 @@ mod tests {
 
     #[test]
     fn the_handbrake_costs_rear_grip_and_adds_rotation() {
-        let mut plain = Car::default();
-        plain.speed = 20.0;
-        plain.steer = 1.0;
-        plain.throttle = 1.0;
+        let plain = Car {
+            speed: 20.0,
+            steer: 1.0,
+            throttle: 1.0,
+            ..Default::default()
+        };
         let mut braking = plain;
         braking.handbrake = true;
         for _ in 0..60 {
@@ -597,8 +603,10 @@ mod tests {
 
     #[test]
     fn the_contact_solver_reports_contact_and_wheelspin() {
-        let mut car = Car::default();
-        car.speed = 12.0;
+        let car = Car {
+            speed: 12.0,
+            ..Default::default()
+        };
         // Flat ground at y = 0, chassis at ride height.
         let contacts = car.solve_contacts([0.0, 0.34, 0.0], |_x, _z| Some(0.0));
         for contact in &contacts {
