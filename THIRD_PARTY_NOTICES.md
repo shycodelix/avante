@@ -111,6 +111,86 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Installed under .agents/skills and mirrored into every consumer. One entry, because one lock file names all eight and their licences.
 
+### Awesome Motion Design
+
+- Licence: CC0-1.0
+- Licence text: https://github.com/frankxai/awesome-motion-design-agent-skills/blob/f34fb2581199634686df6df53e3093fc92f53b95/LICENSE
+- Source: https://github.com/frankxai/awesome-motion-design-agent-skills
+- Copyright: Awesome Motion Design contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at f34fb25. Licence text: licences/awesome-motion-design-LICENSE.txt.
+
+### Better Design
+
+- Licence: MIT
+- Licence text: https://github.com/Moddingflow/better-design/blob/c373ad7fa122b8c0d63b1be756443cc93a56e71d/LICENSE
+- Source: https://github.com/Moddingflow/better-design
+- Copyright: Better Design contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at c373ad7. Licence text: licences/better-design-LICENSE.txt.
+
+### cc-skills
+
+- Licence: MIT
+- Licence text: https://github.com/samber/cc-skills/blob/e5d716ee487337a59875121469094e8fa0e84fbe/LICENSE
+- Source: https://github.com/samber/cc-skills
+- Copyright: cc-skills contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at e5d716e. Licence text: licences/cc-skills-LICENSE.txt.
+
+### extract-design-system
+
+- Licence: MIT
+- Licence text: https://github.com/arvindrk/extract-design-system/blob/1873741ba8dea755e35e6e15134f7918cd58e036/LICENSE
+- Source: https://github.com/arvindrk/extract-design-system
+- Copyright: extract-design-system contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at 1873741. Licence text: licences/extract-design-system-LICENSE.txt.
+
+### Logo Design
+
+- Licence: MIT
+- Licence text: https://github.com/kaankiziltug/logo-design-skill/blob/9e92d677c1c4b971c13f492d62d81a3de7d27442/LICENSE
+- Source: https://github.com/kaankiziltug/logo-design-skill
+- Copyright: Logo Design contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at 9e92d67. Licence text: licences/logo-design-LICENSE.txt.
+
+### make-interfaces-feel-better
+
+- Licence: MIT
+- Licence text: https://github.com/jakubkrehel/make-interfaces-feel-better/blob/7e2fab591128e6d41fa03e04f4a4926136c0b3cf/LICENSE
+- Source: https://github.com/jakubkrehel/make-interfaces-feel-better
+- Copyright: make-interfaces-feel-better contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at 7e2fab5. Licence text: licences/make-interfaces-feel-better-LICENSE.txt.
+
+### Remocn
+
+- Licence: MIT
+- Licence text: https://github.com/Remocn/remocn/blob/dcb684f238c6217c7e6e6e96195d1b25def9a998/LICENSE
+- Source: https://github.com/Remocn/remocn
+- Copyright: Remocn contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at dcb684f. Licence text: licences/remocn-LICENSE.txt.
+
+### Spotkit
+
+- Licence: MIT
+- Licence text: https://github.com/Devesh-Shirsath/spotkit/blob/f9b6a611e14c68a88fae44b4c67777a25b9c1d2c/LICENSE
+- Source: https://github.com/Devesh-Shirsath/spotkit
+- Copyright: Spotkit contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at f9b6a61. Licence text: licences/spotkit-LICENSE.txt.
+
 ## Code
 
 ### Original work in this repository

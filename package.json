@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "bash scripts/build-avante.sh",
-    "check": "node scripts/check-avante.mjs && node --test --test-reporter=spec scripts/test-pin-guard.mjs scripts/test-sources.mjs scripts/test-room-physics.mjs scripts/test-media-compute.mjs scripts/test-media-golden.mjs scripts/test-engine-golden.mjs scripts/test-sim.mjs scripts/test-ai-cli.mjs scripts/test-model.mjs",
+    "check": "node scripts/check-avante.mjs && node scripts/check-licences.mjs && node scripts/sync-skills.mjs --check && node --test --test-reporter=spec scripts/test-pin-guard.mjs scripts/test-sources.mjs scripts/test-room-physics.mjs scripts/test-media-compute.mjs scripts/test-media-golden.mjs scripts/test-engine-golden.mjs scripts/test-sim.mjs scripts/test-ai-cli.mjs scripts/test-model.mjs",
     "typecheck": "tsc -p tsconfig.types.json",
     "changelog": "node scripts/changelog.mjs",
     "smoke": "node scripts/smoke-avante.mjs",
@@ -20,7 +20,9 @@
     "guard:check": "node --test scripts/test-pin-guard.mjs",
     "sync:build": "node scripts/sync-avante.mjs --build",
     "dispatch:consumers": "node scripts/dispatch-consumers.mjs",
-    "consumers": "node scripts/consumer-convergence.mjs"
+    "consumers": "node scripts/consumer-convergence.mjs",
+    "skills:sync": "node scripts/sync-skills.mjs",
+    "skills:check": "node scripts/sync-skills.mjs --check"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
