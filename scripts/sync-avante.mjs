@@ -5,7 +5,10 @@
      node scripts/sync-avante.mjs --write     stamp avante.manifest.json
      node scripts/sync-avante.mjs --force     move a pin that ships the same
                                               engine, instead of calling it in sync
-     node scripts/sync-avante.mjs             move every consumer pin to HEAD
+     node scripts/sync-avante.mjs             move every consumer pin to master
+     node scripts/sync-avante.mjs --at SHA    move the pins to one commit
+     node scripts/sync-avante.mjs --back      allow --at to name an older commit
+     node scripts/sync-avante.mjs --remote R  ask remote R instead of origin
      node scripts/sync-avante.mjs --build     also rebuild a consumer artifact
      node scripts/sync-avante.mjs --check     fail if any consumer has drifted
      node scripts/sync-avante.mjs --strict    a missing consumer is a failure
@@ -37,7 +40,15 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { assertRevision, describePin, describePinLine, onRef, resolveCommit } from "./pin-guard.mjs";
+import {
+  assertRevision,
+  backwardsPin,
+  describePin,
+  describePinLine,
+  onRef,
+  resolveCommit,
+  resolveRemoteTarget,
+} from "./pin-guard.mjs";
 import { SOURCES } from "./sources.mjs";
 import { dirname, isAbsolute, join, relative as relativePath, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -117,15 +128,43 @@ const PINS = has("--pins");
 // cut on a feature branch would pin consumers to a commit master does not have.
 // `--at` names it, and the default is the published branch.
 const AT = valueOf("--at");
-const TARGET_COMMIT = AT
-  ? assertRevision(AT, "--at", { cwd: ROOT })
-  : (() => {
-      try {
-        return execFileSync("git", ["rev-parse", "--verify", "origin/master"], { cwd: ROOT, encoding: "utf8" }).trim();
-      } catch {
-        return gitCommit();
-      }
-    })();
+// A pin that goes backwards is a release of an engine the default branch has
+// already left. `--back` is the only way to do it, so it has to be typed out.
+const BACK = has("--back");
+const REMOTE = valueOf("--remote") ?? "origin";
+/** The commit this run writes into every consumer pin, asked of the remote. */
+function resolveTarget() {
+  if (AT) {
+    const fresh = resolveRemoteTarget(AT, { cwd: ROOT, remote: REMOTE });
+    if (!fresh.ok) {
+      console.error(`sync-avante — --at ${AT}: ${fresh.reason}`);
+      process.exit(1);
+    }
+    return fresh.commit;
+  }
+  const fresh = resolveRemoteTarget("master", { cwd: ROOT, remote: REMOTE });
+  if (fresh.ok) return fresh.commit;
+  // A workspace that cannot reach the remote has one answer left: the ref its
+  // last fetch wrote. It is a cache, so the backwards check below is what keeps
+  // a stale default from moving a pin back in time.
+  for (const ref of [`refs/remotes/${REMOTE}/master`, "refs/heads/master", "HEAD"]) {
+    try {
+      const sha = execFileSync("git", ["rev-parse", "--verify", `${ref}^{commit}`], {
+        cwd: ROOT,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim();
+      console.warn(
+        `sync-avante — ${REMOTE}/master was not fetched (${fresh.reason}); using the cached ${sha.slice(0, 12)}`,
+      );
+      return sha;
+    } catch {
+      // Try the next ref; `HEAD` is the last answer and only when there is no remote.
+    }
+  }
+  return gitCommit();
+}
+const TARGET_COMMIT = resolveTarget();
 // "Same engine" stops a docs push from reading as drift, but it also lets a pin
 // sit one release behind forever. Past this distance `--check` fails: the bytes
 // may match, and the pin is still not the release.
@@ -777,6 +816,32 @@ try {
   console.error(`sync-avante — ${error.message}`);
   process.exit(1);
 }
+// A move backwards is refused before any file is touched: the family once took
+// an engine sixty commits behind the default branch because `--at` was read
+// from a stale ref, and every lock and stamp looked right while it happened.
+if (!CHECK && !BACK) {
+  const refusals = [];
+  for (const consumer of consumers) {
+    if (!consumer.path) continue;
+    const pin = inspect(consumer, consumer.path, target.commit).pin;
+    const verdict = backwardsPin(target.commit, pin, ROOT);
+    if (!verdict) continue;
+    refusals.push(
+      `${consumer.id}: ${verdict.target} (${verdict.targetDate ?? "date unknown"}) comes before ` +
+        `${verdict.pin} (${verdict.pinDate ?? "date unknown"})` +
+        `${verdict.commits === null ? "" : `, ${verdict.commits} commit${verdict.commits === 1 ? "" : "s"} older`}`,
+    );
+  }
+  if (refusals.length) {
+    console.error(
+      `sync-avante — refusing to move ${refusals.length} consumer pin${refusals.length === 1 ? "" : "s"} backwards ` +
+        `(pass --back to do it on purpose):`,
+    );
+    for (const refusal of refusals) console.error(`  ✖ ${refusal}`);
+    process.exit(1);
+  }
+}
+
 const rows = [];
 const emitted = [];
 
