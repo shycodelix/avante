@@ -129,7 +129,9 @@ export function validateArgs(id, args = {}) {
       continue;
     }
     if (param.kind === "number") {
-      const value = typeof given === "number" ? given : Number(given);
+      // An empty string is not a number: `Number("")` is 0, which would quietly
+      // turn `--sector --x ""` into sector 0 instead of refusing it.
+      const value = typeof given === "string" && given.trim() === "" ? Number.NaN : typeof given === "number" ? given : Number(given);
       if (!finite(value)) errors.push(`--${param.name} takes a number, got ${JSON.stringify(given)}`);
       else resolved[param.name] = value;
     } else if (param.kind === "bool") {
