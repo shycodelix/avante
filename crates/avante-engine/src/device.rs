@@ -272,7 +272,7 @@ mod tests {
 
     #[test]
     fn the_percentile_is_the_tail_not_the_average() {
-        let samples: Vec<f32> = (1..=10).map(f32::from).collect();
+        let samples: Vec<f32> = (1..=10).map(|value| value as f32).collect();
         assert_eq!(percentile(&samples, 95.0), 10.0);
         assert_eq!(percentile(&samples, 50.0), 5.0);
         assert_eq!(percentile(&[], 95.0), 0.0);
