@@ -107,6 +107,19 @@ const EMIT = valueOf("--emit");
 const APPLY = valueOf("--apply");
 const ROOT_DIR = valueOf("--root");
 const PINS = has("--pins");
+// The commit a pin is written against. `HEAD` is the wrong default: a release
+// cut on a feature branch would pin consumers to a commit master does not have.
+// `--at` names it, and the default is the published branch.
+const AT = valueOf("--at");
+const TARGET_COMMIT = AT
+  ? assertRevision(AT, "--at", { cwd: ROOT })
+  : (() => {
+      try {
+        return execFileSync("git", ["rev-parse", "--verify", "origin/master"], { cwd: ROOT, encoding: "utf8" }).trim();
+      } catch {
+        return gitCommit();
+      }
+    })();
 // "Same engine" stops a docs push from reading as drift, but it also lets a pin
 // sit one release behind forever. Past this distance `--check` fails: the bytes
 // may match, and the pin is still not the release.
@@ -265,7 +278,7 @@ function buildManifest() {
     upstream: {
       repo: FAMILY_REPO,
       branch: "master",
-      commit: gitCommit(),
+      commit: TARGET_COMMIT,
     },
     artifacts: {
       raw: { path: RAW_WASM, bytes: statSync(join(ROOT, RAW_WASM)).size, sha256: raw },
@@ -693,7 +706,7 @@ if (!WRITE) {
   }
 }
 
-const target = { commit: manifest.upstream.commit, version: manifest.version };
+const target = { commit: TARGET_COMMIT, version: manifest.version };
 const consumers = resolveConsumers();
 
 if (PINS) {

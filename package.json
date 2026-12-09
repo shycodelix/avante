@@ -16,14 +16,18 @@
     "sync": "node scripts/sync-avante.mjs",
     "sync:check": "node scripts/sync-avante.mjs --check && node scripts/sync-avante.mjs --pins",
     "pins": "node scripts/sync-avante.mjs --pins",
-    "test": "cargo test --workspace --locked && npm run check && npm run smoke && npm run smoke:sdk && npm run procgen:check",
+    "test": "npm run test:parts",
     "guard:check": "node --test scripts/test-pin-guard.mjs",
     "sync:build": "node scripts/sync-avante.mjs --build",
     "dispatch:consumers": "node scripts/dispatch-consumers.mjs",
     "consumers": "node scripts/consumer-convergence.mjs",
     "skills:sync": "node scripts/sync-skills.mjs",
     "skills:check": "node scripts/sync-skills.mjs --check",
-    "design:lint": "node scripts/design-lint.mjs packages/avante-engine/src"
+    "design:lint": "node scripts/design-lint.mjs packages/avante-engine/src",
+    "test:parts": "node scripts/test-parts.mjs",
+    "test:cargo": "cargo test --workspace --locked",
+    "test:node": "npm run check",
+    "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
