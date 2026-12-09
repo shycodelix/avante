@@ -13,6 +13,7 @@ pub mod device;
 pub mod driving;
 pub mod ecs;
 pub mod media;
+pub mod model;
 pub mod nav;
 pub mod physics;
 pub mod procgen;
@@ -52,6 +53,10 @@ pub use media::{
     CropRect, Signal, Term, Window, WindowScore, Word, CAPTION_DEFAULTS, CLIP_SCORE_BASE,
 };
 pub use physics::{ray_aabb, ray_sphere, step_body, Aabb, Ray, Sphere};
+// The data model and its typed event. `model::Signal` is the event; the
+// `media::Signal` above is the scoring signal a clip term belongs to. They are
+// different things with different jobs, so the event keeps a distinct name here.
+pub use model::{Added, Connection, DataModel, Node, NodeId, Signal as TypedSignal};
 pub use nav::{Agent, Crowd, NavGraph, Path};
 pub use scene::{
     SceneBox, SceneDocument, SceneError, SceneTarget, MAX_BOXES, MAX_FIXED_STEP, MAX_SCENE_BYTES,

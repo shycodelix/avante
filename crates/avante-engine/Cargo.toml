@@ -20,6 +20,14 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = []
 bindings = ["dep:wasm-bindgen"]
+# The compile-time half of the device ladder. A build can cap itself at a tier:
+# a kiosk or a demo module never reports Ultra, whatever it opens on. No feature
+# means the whole ladder, and the lowest named tier wins when several are on,
+# because "I was built for Low" is a stronger promise than "I was built for High".
+tier-low = []
+tier-balanced = []
+tier-high = []
+tier-ultra = []
 
 [dependencies]
 wasm-bindgen = { version = "0.2.130", optional = true }

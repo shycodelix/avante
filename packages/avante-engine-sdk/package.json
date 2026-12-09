@@ -20,7 +20,8 @@
     "./web": { "types": "./types/web.d.ts", "default": "./src/web.js" },
     "./app": { "types": "./types/app.d.ts", "default": "./src/app.js" },
     "./ui-rune": { "types": "./types/ui-rune.d.ts", "default": "./src/ui-rune.js" },
-    "./ai-cli": { "types": "./types/ai-cli.d.ts", "default": "./src/ai-cli.js" }
+    "./ai-cli": { "types": "./types/ai-cli.d.ts", "default": "./src/ai-cli.js" },
+    "./model": { "types": "./types/model.d.ts", "default": "./src/model.js" }
   },
   "sideEffects": false,
   "files": [

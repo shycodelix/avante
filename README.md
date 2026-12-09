@@ -629,3 +629,22 @@ converter that used to live in a React component: `cm_per_360`, `edpi`,
 `convert_sensitivity`, `look_gain` and the yaw table, native-tested. The
 converter's only unit is the distance a hand travels, so a visitor who moves
 their VALORANT preset across moves their head the same distance per count.
+## The data model, and a build that caps itself
+
+The scene tree a creator already knows is now a type. `model::DataModel` holds
+the six roots (`Workspace`, `Players`, `Lighting`, `ReplicatedStorage`,
+`ServerScriptService`, `StarterGui`) plus whatever a script hangs under them.
+`path()` gives the `/`-separated path (`Workspace/Street/Car1`) and `find()`
+resolves it back, in creation order, so the answer is the same on every client.
+
+`model::Signal<T>` is how the tree announces a change. Listeners are `FnMut(&T)`,
+they run in connection order, and a disconnected listener is inert rather than
+dangerous. `model::Signal` is the typed event; `media::Signal` is the clip-scoring
+signal, which is a different thing with a different job.
+
+The device ladder has a compile-time half as well as a runtime one. The
+`tier-low`, `tier-balanced`, `tier-high` and `tier-ultra` features set
+`device::CEILING`; `profile_for` lowers any profile above it through
+`cap_to_ceiling`. A module built for a kiosk therefore reports Low on a
+workstation. The cap never lowers the render scale: what a weaker profile gives
+up is effects, draw distance and workers, never pixels.
