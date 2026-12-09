@@ -51,6 +51,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the struct-literal fixtures still mutate, so keep mut (0f5b00f)
+- the test modules meet the windows clippy gate too (30cc23d)
 - satisfy the Windows clippy gate on the sim burst (fdc329e)
 - count the colourway checks before the golden inventory (ba19b3a)
 - clear the lints a Windows gate would deny (06c6cd1)
@@ -90,6 +92,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9e762cb)
 - rebuild the avante engine (6c930ad)
 - rebuild the avante engine (8ff7b58)
 - rebuild the avante engine (d022621)
@@ -245,4 +248,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 252 commits scanned -->
+<!-- 255 commits scanned -->
