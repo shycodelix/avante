@@ -20,7 +20,9 @@ const strict = args.includes("--strict");
 const json = args.includes("--json");
 const roots = args.filter((arg) => !arg.startsWith("--"));
 const EXTENSIONS = /\.(css|js|jsx|ts|tsx)$/;
-const SKIP = /(^|\/)(node_modules|\.next|out|\.git|\.consumers|target|patches|qa-reports)(\/|$)/;
+// Skip by folder name, not by full path: a checkout can live inside a
+// folder called `.consumers`, and its own `app/` is exactly what we want.
+const SKIP = /^(node_modules|\.next|out|\.git|target|patches|qa-reports)$/;
 
 if (roots.length === 0) {
   console.error("design-lint: give at least one directory");
@@ -30,7 +32,7 @@ if (roots.length === 0) {
 function walk(dir, files = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
-    if (SKIP.test(full)) continue;
+    if (SKIP.test(name)) continue;
     const stat = statSync(full);
     if (stat.isDirectory()) walk(full, files);
     else if (EXTENSIONS.test(name) && stat.size < 400_000) files.push(full);
