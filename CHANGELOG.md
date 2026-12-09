@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the scene tree and its typed events, plus a build-time tier cap (3e683a5)
 - device and sensitivity answers over the typed boundary (c202628)
 - the avante command line, device profiles and the schema layer (16f74a3)
 - flag a stalled cadence in the nightly summary (7f4c6d5)
@@ -99,6 +100,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- stamp the manifest for the model module (4c5a59a)
+- rebuild the avante engine (2864ec0)
 - rebuild the avante engine (5a6fa90)
 - rebuild the avante engine (6bc107e)
 - rebuild the avante engine (9e762cb)
@@ -258,4 +261,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 265 commits scanned -->
+<!-- 268 commits scanned -->
