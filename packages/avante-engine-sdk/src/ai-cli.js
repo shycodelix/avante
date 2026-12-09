@@ -63,6 +63,22 @@ export const COMMANDS = [
       { name: "lod", kind: "number", required: false, default: "0" },
     ],
   },
+  {
+    id: "engine.yaw",
+    summary: "The yaw table — degrees of camera rotation per mouse count — for one game or all of them.",
+    usage: "avante yaw [--game valorant]",
+    params: [{ name: "game", kind: "string", required: false, default: "" }],
+  },
+  {
+    id: "engine.look",
+    summary: "The look multiplier a sensitivity implies for the engine's camera, where 1.0 is the reference feel.",
+    usage: "avante look --game valorant --sens 0.382 [--dpi 1600]",
+    params: [
+      { name: "game", kind: "string", required: false, default: "valorant" },
+      { name: "sens", kind: "number", required: true, default: null },
+      { name: "dpi", kind: "number", required: false, default: "1600" },
+    ],
+  },
 ];
 
 /** The CLI's own names: an id without its `engine.` prefix, the way a person types it. */

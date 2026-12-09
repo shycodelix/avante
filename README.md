@@ -594,6 +594,8 @@ cargo run -p avante-cli -- caps                                            # the
 cargo run -p avante-cli -- sens --from valorant --to cs2 --sens 0.382      # cm/360° conversion
 cargo run -p avante-cli -- device --cores 8 --memory 8 --refresh 240       # the scaling profile
 cargo run -p avante-cli -- sector --seed 24301 --x 0 --z -1                # one deterministic sector
+cargo run -p avante-cli -- yaw --game cs2                                  # the yaw table, or one row
+cargo run -p avante-cli -- look --game valorant --sens 0.382               # the engine's look gain
 ```
 
 The registry (`COMMANDS` in the library) is the whole contract: a command's

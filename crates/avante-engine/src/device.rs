@@ -175,9 +175,14 @@ impl Default for DeviceInput {
 /// is a screen that needs *more* pixels, not fewer.
 pub fn profile_for(input: DeviceInput) -> Profile {
     let hz = bucket_refresh(input.refresh);
-    if input.mobile && (input.cores <= 4 || input.memory <= 3) {
-        profile_for_tier(Tier::Low)
-    } else if input.cores <= 2 || input.memory <= 2 || input.gpu_tier == 0 {
+    // The first two rules are one condition: a phone judged on its cores and a
+    // machine judged on its cores are both `Low`, and two arms with the same
+    // body are one arm.
+    if (input.mobile && (input.cores <= 4 || input.memory <= 3))
+        || input.cores <= 2
+        || input.memory <= 2
+        || input.gpu_tier == 0
+    {
         profile_for_tier(Tier::Low)
     } else if input.cores <= 4 || input.memory <= 4 {
         if input.reduced {
@@ -189,9 +194,7 @@ pub fn profile_for(input: DeviceInput) -> Profile {
         profile_for_tier(Tier::Ultra)
     } else if hz >= 120.0 && input.cores >= 6 {
         profile_for_tier(Tier::High)
-    } else if hz >= 100.0 {
-        profile_for_tier(Tier::Balanced)
-    } else if input.reduced {
+    } else if hz >= 100.0 || input.reduced {
         profile_for_tier(Tier::Balanced)
     } else {
         profile_for_tier(Tier::High)

@@ -80,9 +80,27 @@ const SECTOR: Command = Command {
     ],
 };
 
+const YAW: Command = Command {
+    id: "engine.yaw",
+    summary: "The yaw table — degrees of camera rotation per mouse count — for one game or all of them.",
+    usage: "avante yaw [--game valorant]",
+    params: &[Param { name: "game", kind: "string", required: false, default: "" }],
+};
+
+const LOOK: Command = Command {
+    id: "engine.look",
+    summary: "The look multiplier a sensitivity implies for the engine's camera, where 1.0 is the reference feel.",
+    usage: "avante look --game valorant --sens 0.382 [--dpi 1600]",
+    params: &[
+        Param { name: "game", kind: "string", required: false, default: "valorant" },
+        Param { name: "sens", kind: "number", required: true, default: "" },
+        Param { name: "dpi", kind: "number", required: false, default: "1600" },
+    ],
+};
+
 /// The capability table: adding a command is adding a line here, and the help,
 /// the caps output and the SDK's mirror all read this one list.
-pub const COMMANDS: &[Command] = &[CAPS, SENS, DEVICE, SECTOR];
+pub const COMMANDS: &[Command] = &[CAPS, SENS, DEVICE, SECTOR, YAW, LOOK];
 
 /// A command by id, or `None`.
 pub fn command_by_id(id: &str) -> Option<&'static Command> {
@@ -195,8 +213,8 @@ fn device_json(flags: &Flags) -> Result<String, String> {
     let mobile = flags.boolean("mobile")?;
     let input = avante_engine::DeviceInput { cores, memory, refresh, dpr, reduced, gpu_tier, mobile };
     let profile = avante_engine::profile_for(input);
-    let tier = profile.tier.id();
-    let label = profile.tier.label();
+    let tier = quote(profile.tier.id());
+    let label = quote(profile.tier.label());
     let target_fps = profile.target_fps;
     let scale = number(profile.scale);
     let shadows = profile.shadows;
@@ -235,6 +253,46 @@ fn sector_json(flags: &Flags) -> Result<String, String> {
         plan.samples,
         plan.digest
     ))
+}
+
+fn yaw_json(flags: &Flags) -> Result<String, String> {
+    let unknown = |game: &str| {
+        format!("unknown game `{game}`; the table is {}", avante_engine::YAWS.iter().map(|entry| entry.id).collect::<Vec<_>>().join(", "))
+    };
+    match flags.string("game") {
+        Some(game) => {
+            let yaw = avante_engine::yaw_for(&game).ok_or_else(|| unknown(&game))?;
+            let name = quote(&game);
+            let degrees = number(yaw);
+            Ok(format!("{{\"command\":\"engine.yaw\",\"ok\":true,\"game\":{name},\"yaw\":{degrees}}}\n"))
+        }
+        None => {
+            let games: Vec<String> = avante_engine::YAWS
+                .iter()
+                .map(|entry| {
+                    let name = quote(entry.id);
+                    let degrees = number(entry.degrees);
+                    format!("{{\"game\":{name},\"yaw\":{degrees}}}")
+                })
+                .collect();
+            Ok(format!("{{\"command\":\"engine.yaw\",\"ok\":true,\"games\":[{}]}}\n", games.join(",")))
+        }
+    }
+}
+
+fn look_json(flags: &Flags) -> Result<String, String> {
+    let game = flags.string("game").unwrap_or_else(|| "valorant".to_string());
+    let sense = flags.number("sens")?.ok_or_else(|| "look needs --sens <number>".to_string())?;
+    let dpi = flags.number("dpi")?.unwrap_or(avante_engine::PRESET_DPI);
+    let yaw = avante_engine::yaw_for(&game)
+        .ok_or_else(|| format!("unknown game `{game}`; the table is valorant, cs2, roblox, pubg, tarkov, avante"))?;
+    let gain = number(avante_engine::look_gain(dpi, sense, yaw));
+    let cm = match avante_engine::cm_per_360(dpi, sense, yaw) {
+        Some(cm) => number(cm),
+        None => "null".to_string(),
+    };
+    let name = quote(&game);
+    Ok(format!("{{\"command\":\"engine.look\",\"ok\":true,\"game\":{name},\"gain\":{gain},\"cm360\":{cm}}}\n"))
 }
 
 /* ---------- the flags ---------- */
@@ -327,8 +385,10 @@ pub fn run(args: &[String]) -> Result<String, String> {
         "sens" => sens_json(&flags),
         "device" => device_json(&flags),
         "sector" => sector_json(&flags),
+        "yaw" => yaw_json(&flags),
+        "look" => look_json(&flags),
         other => Err(format!(
-            "unknown command `{other}`; the commands are caps, sens, device and sector"
+            "unknown command `{other}`; the commands are caps, sens, device, sector, yaw and look"
         )),
     }
 }
@@ -357,7 +417,7 @@ mod tests {
 
     #[test]
     fn the_command_list_is_the_registry() {
-        assert_eq!(COMMANDS.len(), 4);
+        assert_eq!(COMMANDS.len(), 6);
         assert_eq!(command_by_name("caps").map(|command| command.id), Some("engine.caps"));
         assert_eq!(
             command_by_id("engine.sector").map(|command| command.usage),
@@ -425,7 +485,7 @@ mod tests {
     #[test]
     fn an_unknown_command_says_what_there_is() {
         let error = run(&args("paint")).expect_err("an unknown command fails");
-        assert!(error.contains("caps, sens, device and sector"), "got {error}");
+        assert!(error.contains("caps, sens, device, sector, yaw and look"), "got {error}");
     }
 
     #[test]
@@ -482,5 +542,31 @@ mod tests {
         // positionally rather than rejected for starting with a dash.
         let document = run(&args("sector --z -1")).expect("a negative sector answers");
         assert!(document.contains("\"sz\":-1"), "got {document}");
+    }
+
+    #[test]
+    fn the_yaw_table_answers_one_game_or_all_of_them() {
+        let all = run(&args("yaw")).expect("the table answers");
+        for id in ["valorant", "cs2", "roblox", "pubg", "tarkov", "avante"] {
+            assert!(all.contains(id), "{id} is missing from the table: {all}");
+        }
+        let one = run(&args("yaw --game cs2")).expect("one game answers");
+        assert!(close(field(&one, "yaw"), 0.022, 1e-9), "got {one}");
+        assert!(!one.contains("\"games\""), "one game is one row: {one}");
+        let error = run(&args("yaw --game chess")).expect_err("an unknown game fails");
+        assert!(error.contains("chess"), "got {error}");
+    }
+
+    #[test]
+    fn the_look_gain_of_the_reference_preset_is_one() {
+        let document = run(&args("look --game valorant --sens 0.382")).expect("look answers");
+        assert!(close(field(&document, "gain"), 1.0, 0.01), "got {document}");
+        assert!(close(field(&document, "cm360"), 21.38, 0.02), "got {document}");
+        // A very fast setup is clamped instead of spinning the camera once per
+        // pixel, and the answer says so rather than returning a huge gain.
+        let fast = run(&args("look --game tarkov --sens 3 --dpi 32000")).expect("a fast setup answers");
+        assert!(field(&fast, "gain") <= 4.0, "got {fast}");
+        let error = run(&args("look")).expect_err("look needs a sensitivity");
+        assert!(error.contains("--sens"), "got {error}");
     }
 }
