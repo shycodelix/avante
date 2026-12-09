@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6c930ad)
 - rebuild the avante engine (8ff7b58)
 - rebuild the avante engine (d022621)
 - rebuild the avante engine (579c280)
@@ -189,6 +190,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- the world vocabulary joins the term-table contract (baf38ad)
 - put the scoring table in the document that owns it (ea5090a)
 - say what the shared scan actually saves (6aae76d)
 - print the workflow beside the row, and record the sweep lesson (327ccdd)
@@ -243,4 +245,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 250 commits scanned -->
+<!-- 252 commits scanned -->
