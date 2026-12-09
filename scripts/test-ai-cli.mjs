@@ -128,3 +128,29 @@ test("the registry cannot drift from the CLI's own documentation", () => {
     assert.ok(commandById(match[1]), `docs/CLI.md names ${match[1]}, which the registry does not`);
   }
 });
+
+test("the engine facade answers the same device and sensitivity numbers as Rust", async () => {
+  // Headless, `createEngine` falls back to the JavaScript mirror, whose tables
+  // are the twins of `device.rs`/`sens.rs`. The expected values are the Rust
+  // tests' own: ultra at 240 Hz/8 cores supersamples at 1.35, and the VALORANT
+  // preset lands on the 21.38 cm reference turn in CS2 units.
+  const { createEngine } = await import("../packages/avante-engine-sdk/src/engine.js");
+  const engine = await createEngine({ seed: 1 });
+  try {
+    const ultra = engine.deviceProfile({ cores: 8, memory: 16, refresh: 240, gpuTier: 2 });
+    assert.equal(ultra.tier, "ultra");
+    assert.equal(ultra.scale, 1.35);
+    assert.equal(engine.deviceProfile({ cores: 4, memory: 3, refresh: 120, mobile: true }).tier, "low");
+    assert.ok(engine.deviceProfile({}).scale >= 1.0, "no tier scales below native resolution");
+
+    const converted = engine.sensConvert("valorant", "cs2", 0.382, 1600);
+    assert.ok(Math.abs(converted.targetSens - 1.2154545) < 0.0005, `got ${converted.targetSens}`);
+    assert.ok(Math.abs(converted.cm360 - 21.38) < 0.02, `got ${converted.cm360}`);
+    assert.equal(engine.sensConvert("chess", "cs2", 1), null, "an unknown game converts to null, not a throw");
+    assert.equal(engine.yawDegrees("cs2"), 0.022);
+    assert.equal(engine.yawDegrees("chess"), -1);
+    assert.ok(Math.abs(engine.lookGainFor("valorant", 0.382) - 1.0) < 0.01);
+  } finally {
+    engine.dispose();
+  }
+});
