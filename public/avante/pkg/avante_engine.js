@@ -545,6 +545,31 @@ export class WheeledCar {
 if (Symbol.dispose) WheeledCar.prototype[Symbol.dispose] = WheeledCar.prototype.free;
 
 /**
+ * The scaling profile a device's signals imply, as the CLI's `device` prints
+ * it. `reduced` and `mobile` are the switches a settings window already has.
+ * @param {number} cores
+ * @param {number} memory
+ * @param {number} refresh
+ * @param {number} dpr
+ * @param {boolean} reduced
+ * @param {number} gpu_tier
+ * @param {boolean} mobile
+ * @returns {string}
+ */
+export function device_profile(cores, memory, refresh, dpr, reduced, gpu_tier, mobile) {
+    let deferred1_0;
+    let deferred1_1;
+    try {
+        const ret = wasm.device_profile(cores, memory, refresh, dpr, reduced, gpu_tier, mobile);
+        deferred1_0 = ret[0];
+        deferred1_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+    }
+}
+
+/**
  * The ground query a debug overlay uses: the tallest floor under a capsule.
  * `boxes` is a flat list of six floats per box — min xyz then max xyz.
  * Returns the feet-to-floor distance, or -1 when nothing is under the capsule
@@ -568,6 +593,73 @@ export function ground_query(px, py, pz, radius, half_height, reach, boxes) {
     const ptr0 = passArrayF32ToWasm0(boxes, wasm.__wbindgen_malloc);
     const len0 = WASM_VECTOR_LEN;
     const ret = wasm.ground_query(val2, val3, val4, val5, val6, val7, ptr0, len0);
+    return ret;
+}
+
+/**
+ * The look multiplier a sensitivity implies for one game, where 1.0 is the
+ * reference feel. An unknown game answers 1.0, the same neutral answer the
+ * converter gives a turn it cannot describe.
+ * @param {string} game
+ * @param {number} sens
+ * @param {number} dpi
+ * @returns {number}
+ */
+export function look_gain_for(game, sens, dpi) {
+    const val2 = +sens;
+    const val3 = +dpi;
+    const ptr0 = passStringToWasm0(game, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.look_gain_for(ptr0, len0, val2, val3);
+    return ret;
+}
+
+/**
+ * The same turn in another game's units, as the CLI's `sens` prints it. An
+ * unknown game or a number that cannot describe a turn answers `ok:false`
+ * with the reason named.
+ * @param {string} from
+ * @param {string} to
+ * @param {number} sens
+ * @param {number} dpi
+ * @returns {string}
+ */
+export function sens_convert(from, to, sens, dpi) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const val3 = +sens;
+        const val4 = +dpi;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(from, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(to, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.sens_convert(ptr0, len0, ptr1, len1, val3, val4);
+        deferred5_0 = ret[0];
+        deferred5_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * One game's yaw in degrees per count, or -1 when the table does not know it:
+ * a caller distinguishes "unknown" from a real yaw of zero, which no game has.
+ * @param {string} game
+ * @returns {number}
+ */
+export function yaw_degrees(game) {
+    const ptr0 = passStringToWasm0(game, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.yaw_degrees(ptr0, len0);
     return ret;
 }
 function __wbg_get_imports() {
@@ -640,6 +732,43 @@ function passArrayF32ToWasm0(arg, malloc) {
     return ptr;
 }
 
+function passStringToWasm0(arg, malloc, realloc) {
+    if (realloc === undefined) {
+        const buf = cachedTextEncoder.encode(arg);
+        const ptr = malloc(buf.length, 1) >>> 0;
+        getUint8ArrayMemory0().subarray(ptr, ptr + buf.length).set(buf);
+        WASM_VECTOR_LEN = buf.length;
+        return ptr;
+    }
+
+    let len = arg.length;
+    let ptr = malloc(len, 1) >>> 0;
+
+    const mem = getUint8ArrayMemory0();
+
+    let offset = 0;
+
+    for (; offset < len; offset++) {
+        const code = arg.charCodeAt(offset);
+        if (code > 0x7F) break;
+        mem[ptr + offset] = code;
+    }
+    if (offset !== len) {
+        if (offset !== 0) {
+            arg = arg.slice(offset);
+        }
+        ptr = realloc(ptr, len, len = offset + arg.length * 3, 1) >>> 0;
+        const view = getUint8ArrayMemory0().subarray(ptr + offset, ptr + len);
+        const ret = cachedTextEncoder.encodeInto(arg, view);
+
+        offset += ret.written;
+        ptr = realloc(ptr, len, offset, 1) >>> 0;
+    }
+
+    WASM_VECTOR_LEN = offset;
+    return ptr;
+}
+
 let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
 cachedTextDecoder.decode();
 const MAX_SAFARI_DECODE_BYTES = 2146435072;
@@ -652,6 +781,19 @@ function decodeText(bytes) {
         numBytesDecoded = bytes.length;
     }
     return cachedTextDecoder.decode(bytes);
+}
+
+const cachedTextEncoder = new TextEncoder();
+
+if (!('encodeInto' in cachedTextEncoder)) {
+    cachedTextEncoder.encodeInto = function (arg, view) {
+        const buf = cachedTextEncoder.encode(arg);
+        view.set(buf);
+        return {
+            read: arg.length,
+            written: buf.length
+        };
+    };
 }
 
 let WASM_VECTOR_LEN = 0;

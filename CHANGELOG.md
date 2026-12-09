@@ -6,6 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- device and sensitivity answers over the typed boundary (c202628)
+- the avante command line, device profiles and the schema layer (16f74a3)
 - flag a stalled cadence in the nightly summary (7f4c6d5)
 - give the crate the seven modules a city needs (7ff7edf)
 - --max-age opts strict mode into cadence enforcement (d62e4ff)
@@ -51,6 +53,11 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- an empty string is not a number (d80f4a9)
+- drop the redundant import and ask the refresh test for a real panel (1f2c629)
+- ask with a rate that exists, not one that buckets (b3c98ed)
+- quote the device tier, merge the profile arms, and add yaw/look (93be679)
+- an integer sample cast, not a From that does not exist (dea12a8)
 - the struct-literal fixtures still mutate, so keep mut (0f5b00f)
 - the test modules meet the windows clippy gate too (30cc23d)
 - satisfy the Windows clippy gate on the sim burst (fdc329e)
@@ -92,6 +99,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6bc107e)
 - rebuild the avante engine (9e762cb)
 - rebuild the avante engine (6c930ad)
 - rebuild the avante engine (8ff7b58)
@@ -248,4 +256,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 255 commits scanned -->
+<!-- 263 commits scanned -->

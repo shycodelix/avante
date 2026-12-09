@@ -1,9 +1,9 @@
 {
   "bytes": 88971,
   "budgetKb": 96,
-  "sha256": "93d755da3f4c23eab407a33e11426eb9fd882321cf67c1395c9bc701a99d49f6",
-  "sources": "1dfb66a753318750",
-  "files": 19,
+  "sha256": "f58b6508a364d7dba0365152dde55a374c4b438141e0c3bd56b45617a95882ae",
+  "sources": "2dbb79712360a77d",
+  "files": 21,
   "exports": [
     "av_advance",
     "av_biome",
@@ -32,9 +32,9 @@
     "memory"
   ],
   "bindings": {
-    "bytes": 181867,
-    "sha256": "ca78c425e32fc002e86e74884d41861f6bcad48c03807eea290a441a0912753b",
-    "glueBytes": 23293,
+    "bytes": 189757,
+    "sha256": "bff6d2efa8b1619dc5a6694ae40d0cc3235f8ec2b608b463cb2f20ba328303cc",
+    "glueBytes": 27727,
     "imports": [
       "__wbg___wbindgen_throw_4c88d8bf264fd984",
       "__wbindgen_init_externref_table"
@@ -50,6 +50,7 @@
       "__wbindgen_externrefs",
       "__wbindgen_free",
       "__wbindgen_malloc",
+      "__wbindgen_realloc",
       "__wbindgen_start",
       "av_advance",
       "av_biome",
@@ -93,7 +94,9 @@
       "avante_state",
       "avante_stats",
       "avante_ticks",
+      "device_profile",
       "ground_query",
+      "look_gain_for",
       "memory",
       "nav_add_agent",
       "nav_agents",
@@ -110,6 +113,7 @@
       "rig_samples",
       "rig_state",
       "rig_update",
+      "sens_convert",
       "streamer_instantiate",
       "streamer_live",
       "streamer_move_to",
@@ -124,7 +128,8 @@
       "wheeledcar_new",
       "wheeledcar_state",
       "wheeledcar_steering_lock",
-      "wheeledcar_torque_at"
+      "wheeledcar_torque_at",
+      "yaw_degrees"
     ]
   }
 }
