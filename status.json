@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "ab7975e",
-    "subject": "fix(ci): the order worker's title line was not valid YAML"
+    "head": "3439d3b",
+    "subject": "feat(bot): the voice, the bits, the memory and the jobs"
   },
   "run": {
     "last": "Pass 21 — the bot gets facts, orders and a sync (10 Dec, late)"
@@ -22,5 +22,32 @@
   "sync": {
     "line": "| 2026-12-10 | 96f50bb | shycodelix/avanteesports | 96f50bb | check-engine-pin --remote: ancestor of main | Vercel: site 200 |"
   },
-  "generated": "2026-12-10T16:47:47.088Z"
+  "memory": [
+    "owner: Andy, Telegram chat id 8576940346, handle shycodelix.",
+    "repos: shycodelix/avante (engine, default branch master), shycodelix-site, clipfarm, avanteesports.",
+    "site: https://shycodelix.vercel.app, deploys on push to main through Vercel, engine wasm served at /avante/avante_engine.wasm.",
+    "esports: https://avante-esports-w8d1fv.freebuff.site.",
+    "the engine builds its wasm from the pinned commit in .cache/avante-engine, never from a copy.",
+    "site changes land as patches/ on the engine repo: base and head SHAs in the README.",
+    "the check gate is npm test in the engine and check:llm plus the build in the site.",
+    "handover notes live only in .internal/HANDOVER_SUMMARY.md, never in a public file.",
+    "the queue is plans/nightly-queue.md; the sync ledger is .internal/SYNC_LEDGER.md.",
+    "the sponsor slot is not live yet, so every lane is a free one."
+  ],
+  "tasks": [
+    {
+      "id": "t1-worker-coding-step",
+      "title": "give the order worker a real coding step",
+      "state": "open",
+      "next": "dispatch one order with a patch and see it land"
+    },
+    {
+      "id": "t2-bot-voice",
+      "title": "ship the voice, the bits, the memory and /jobs",
+      "state": "open",
+      "next": "apply the site patch and try ten prompts from the phone"
+    }
+  ],
+  "generated": "2026-12-10T17:03:50.295Z",
+  "jobs": []
 }
