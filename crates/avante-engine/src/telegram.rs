@@ -185,7 +185,7 @@ mod tests {
     }
 
     #[test]
-    fn the_session_key_is_the_rail's() {
+    fn the_session_key_matches_the_rail() {
         assert_eq!(session_key(-100_200), "tg:-100200");
     }
 }
