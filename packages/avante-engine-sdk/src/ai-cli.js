@@ -1087,6 +1087,47 @@ export function verifyBeforeClose({ golden = false, cargo = false, tsc = false, 
   return { ok: reasons.length === 0, reasons };
 }
 
+/**
+ * The text of a provider's answer, read from every shape a free lane sends.
+ *
+ * A lane is dropped for an empty reply, so a shape this misses is a model that
+ * answered and a bridge that said "no lane answered". The order is: the
+ * message's own content (a string, or an array of parts), the Responses API's
+ * `output_text` and its `output[].content[].text`, then the reasoning fields
+ * some open-weight endpoints put the whole answer in. A reasoning field is a
+ * fallback, never a replacement: a model that sent both sent its answer in
+ * `content`.
+ */
+export function replyText(data) {
+  if (!data || typeof data !== "object") return "";
+  const message = data.choices?.[0]?.message;
+  const content = message?.content;
+  const parts = data.candidates?.[0]?.content?.parts;
+  const output = data.output;
+  const candidates = [
+    typeof content === "string" ? content : Array.isArray(content) ? content.map((part) => part?.text || "").join("") : "",
+    typeof data.output_text === "string" ? data.output_text : "",
+    Array.isArray(output)
+      ? output
+          .map((item) =>
+            Array.isArray(item?.content)
+              ? item.content.map((part) => part?.text || "").join("")
+              : typeof item?.text === "string"
+                ? item.text
+                : ""
+          )
+          .join("")
+      : "",
+    Array.isArray(parts) ? parts.map((part) => part?.text || "").join("") : "",
+    typeof message?.reasoning === "string" ? message.reasoning : "",
+    typeof message?.reasoning_content === "string" ? message.reasoning_content : "",
+    typeof data.reasoning === "string" ? data.reasoning : "",
+    typeof data.text === "string" ? data.text : "",
+  ];
+  const first = candidates.find((text) => typeof text === "string" && text.trim());
+  return first ? first.trim() : "";
+}
+
 /** The four stages as the checklist a Buffy session walks, with the stage that closes it. */
 export function absorbPlan(source, { kind = "repo" } = {}) {
   const name = String(source || "");

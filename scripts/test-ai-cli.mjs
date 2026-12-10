@@ -71,6 +71,7 @@ import {
   noticeEntry,
   verifyBeforeClose,
   absorbPlan,
+  replyText,
   PROMPT_PROFILES,
   profileById,
   SAFETY,
@@ -567,4 +568,32 @@ test("the absorption gate refuses an unlicensed source and closes only on eviden
   assert.equal(plan.stages[3].stage, "verify", "the fourth stage is the gate");
   assert.match(plan.stages[2].ask, /into the Rust core/, "a repo or agent port names the Rust core");
   assert.match(absorbPlan("a tool", { kind: "app" }).stages[2].ask, /discard the framework/, "an app absorption names what it discards");
+});
+
+test("a reply is read from every shape a provider sends", () => {
+  const content = (value) => ({ choices: [{ message: { content: value } }] });
+  assert.equal(replyText(content("the answer")), "the answer");
+  assert.equal(replyText(content([{ text: "two " }, { text: "parts" }])), "two parts", "a content array is joined");
+  assert.equal(replyText({ output_text: "the responses api" }), "the responses api", "output_text is an answer");
+  assert.equal(
+    replyText({ output: [{ content: [{ type: "output_text", text: "from output" }] }] }),
+    "from output",
+    "a bare Responses API output is an answer"
+  );
+  assert.equal(
+    replyText({ choices: [{ message: { content: "", reasoning_content: "the thinking lane" } }] }),
+    "the thinking lane",
+    "reasoning_content answers when content is empty"
+  );
+  assert.equal(replyText({ choices: [{ message: { reasoning: "the reasoning field" } }] }), "the reasoning field");
+  assert.equal(replyText({ reasoning: "at the top level" }), "at the top level");
+  assert.equal(
+    replyText({ choices: [{ message: { content: "the answer", reasoning_content: "the trace" } }] }),
+    "the answer",
+    "content wins; reasoning is a fallback, never a replacement"
+  );
+  assert.equal(replyText({ candidates: [{ content: { parts: [{ text: "gemini shape" }] } }] }), "gemini shape");
+  assert.equal(replyText({}), "");
+  assert.equal(replyText(null), "");
+  assert.equal(replyText({ choices: [{ message: { content: "   " } }] }), "", "whitespace is not an answer");
 });
