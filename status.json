@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "d5359a2",
-    "subject": "ci(jobs-run): let the bot's token start the runner"
+    "head": "4338a34",
+    "subject": "Merge branch 'master' of https://github.com/shycodelix/avante"
   },
   "run": {
     "last": "Pass 24 — the two keys, and the check that could never pass (11 Dec, early)"
@@ -48,7 +48,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T23:19:07.144Z",
+  "generated": "2026-12-10T23:19:37.930Z",
   "jobs": [
     {
       "id": "1",
