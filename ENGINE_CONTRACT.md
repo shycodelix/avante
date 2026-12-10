@@ -65,8 +65,12 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   `/improve` hand back the stage plan and the refusal rules — a serverless
   webhook holds no checkout and no toolchain. The
   `Inspect → Branch → Apply → VerifyBeforeClose → Commit → Push` pipeline runs
-  where git and the toolchains exist (a CI runner, Buffy's worker sessions);
-  the bridge's job is the plan, the gate and the honest report, not the write.
+  where git and the toolchains exist: the **Buffy worker** workflow
+  (`.github/workflows/buffy.yml`, `repository_dispatch: buffy`) verifies the
+  tree with its own checks, and lands a base64 payload patch only when every
+  check is green. The bridge dispatches that session with `GH_DISPATCH_TOKEN`
+  (fail closed: no token, no dispatch) and links the run; the summary is the
+  report.
 
 ## Absorption
 
