@@ -68,6 +68,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- apply the patch before the order is committed (0eb73f0)
 - declare the payload keys as dispatch inputs (f3926c8)
 - the order worker's title line was not valid YAML (ab7975e)
 - a check without a consumer checkout skips it, it does not fail (e9191ad)
@@ -122,6 +123,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (93fc055)
 - rebuild the avante engine (4da84d4)
 - rebuild the avante engine (22cf73c)
 - rebuild the avante engine (19ec438)
@@ -322,4 +324,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 357 commits scanned -->
+<!-- 360 commits scanned -->
