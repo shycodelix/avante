@@ -777,3 +777,78 @@ export function railGroups(sessions = [], now = 0) {
   }
   return groups;
 }
+
+
+/* ---------- prompt profiles, structured output, the ensemble ---------- */
+
+/**
+ * The developer system-prompt presets a user can pick, in the order the picker
+ * lists them. They exist to cut filler prose and false-positive refusals on
+ * ordinary engineering work — not to move the safety boundary, which is stated
+ * once in [`SAFETY`] and applies to every profile.
+ */
+export const PROMPT_PROFILES = [
+  { id: "diff-only", label: "Concise Diff-Only", system: "Answer with a unified diff and nothing else. No preamble, no summary, no restating the question." },
+  { id: "architect", label: "Deep Systems Architect", system: "State the invariant first, then the smallest change that respects it. Name what the change makes impossible." },
+  { id: "direct", label: "Direct Technical", system: "Short declarative sentences. No filler, no apologies, no praise, no closing offer of further help." },
+  { id: "verifier", label: "Multi-Pass Verifier", system: "Before answering, list what would make this change wrong; answer only if it survives that list, and say which check it passed." },
+];
+
+/** The safety boundary every profile inherits. A refusal on these is correct. */
+export const SAFETY = "No malware, cyberattack exploits, CBRNE, weapons or abusive content. A refusal on those is correct behaviour, not a false positive.";
+
+/** A profile by id, never null. */
+export function profileById(id) {
+  return PROMPT_PROFILES.find((profile) => profile.id === id) || PROMPT_PROFILES[0];
+}
+
+/**
+ * Split a model's answer into the parts a surface renders separately: a
+ * collapsible reasoning block, the first fenced patch, and the prose that is
+ * left. Anything missing is an empty string, so a caller never formats
+ * `undefined`.
+ */
+export function parseStructured(text = "") {
+  const source = String(text);
+  const think = /<think(?:ing)?>([\s\S]*?)<\/think(?:ing)?>/i.exec(source);
+  const code = /```([A-Za-z0-9+#.-]*)\r?\n([\s\S]*?)```/.exec(source);
+  const prose = source
+    .replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "")
+    .replace(/```[\s\S]*?```/g, "")
+    .trim();
+  return {
+    reasoning: think ? think[1].trim() : "",
+    language: code ? code[1].toLowerCase() : "",
+    patch: code ? code[2].replace(/\r?\n$/, "") : "",
+    prose,
+  };
+}
+
+/**
+ * The fan-out plan for a critical turn: one candidate per lane, and the judge
+ * model that will pick between them. It is a plan, not a request — a host
+ * dispatches it with `Promise.allSettled` (browser) or `tokio::join!` (native)
+ * and hands the results to [`judgeCandidates`].
+ */
+export function planEnsemble(prompt, { lanes = ["uncensored-code", "deep-synth"], width = 2 } = {}) {
+  const chosen = lanes.slice(0, Math.max(1, Math.min(Number.isFinite(width) ? width : 2, lanes.length)));
+  return {
+    prompt: String(prompt),
+    candidates: chosen.map((lane) => ({ lane, model: modelsForLane(lane)[0] || EDGE_MODEL })),
+    judge: pickModel({ task: "plan", keyed: true }).model,
+    safety: SAFETY,
+  };
+}
+
+/**
+ * Judge the fan-out's answers. A candidate is only better than another when it
+ * is verifiably better: valid syntax and a complete patch outrank a cleaner
+ * sentence, and a candidate that reports its own TODOs loses a point for each.
+ * No verifiable candidate is an honest "none", never the least-bad one.
+ */
+export function judgeCandidates(candidates = []) {
+  const score = (candidate) => (candidate?.ok ? 2 : 0) + (candidate?.complete ? 1 : 0) - Math.max(0, candidate?.todos || 0);
+  const ranked = [...candidates].sort((a, b) => score(b) - score(a) || String(a?.id).localeCompare(String(b?.id)));
+  const best = ranked[0] || null;
+  return { best, ranked, reason: !best ? "empty" : score(best) > 0 ? "verified" : "no verifiable candidate" };
+}

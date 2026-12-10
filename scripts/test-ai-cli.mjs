@@ -51,6 +51,12 @@ import {
   SESSION_VIEWS,
   RAIL_GROUPS,
   railGroups,
+  PROMPT_PROFILES,
+  profileById,
+  SAFETY,
+  parseStructured,
+  planEnsemble,
+  judgeCandidates,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
 
 const KINDS = new Set(["string", "number", "bool"]);
@@ -418,4 +424,50 @@ test("the rail stacks pinned, project, active and history without repeating a ro
   assert.equal(total, 4, "a session appears in exactly one group");
   assert.equal(SESSION_VIEWS.length, 5, "the reference's five views");
   assert.equal(RAIL_GROUPS.length, 4, "the reference's four groups");
+});
+
+
+
+/* ---------- profiles, structured output, the ensemble ---------- */
+
+test("the prompt profiles are complete, and the safety line is theirs too", () => {
+  assert.equal(PROMPT_PROFILES.length, 4);
+  for (const profile of PROMPT_PROFILES) {
+    assert.ok(profile.system.length > 20, `${profile.id} has no system line`);
+    assert.ok(profile.label.length > 0);
+  }
+  assert.equal(profileById("nonsense").id, "diff-only", "an unknown profile reads as the first");
+  assert.match(SAFETY, /refusal/, "the boundary says a refusal is correct");
+});
+
+test("a structured answer is split into reasoning, patch and prose", () => {
+  const parsed = parseStructured("Thinking…\n<thinking>check the invariant</thinking>\nHere:\n```js\nconst a = 1;\n```\nDone.");
+  assert.equal(parsed.reasoning, "check the invariant");
+  assert.equal(parsed.language, "js");
+  assert.equal(parsed.patch, "const a = 1;");
+  assert.match(parsed.prose, /Here:/);
+  assert.doesNotMatch(parsed.prose, /thinking|const a/, "neither block leaks into the prose");
+  const plain = parseStructured("just words");
+  assert.deepEqual(plain, { reasoning: "", language: "", patch: "", prose: "just words" });
+  assert.deepEqual(parseStructured("").patch, "");
+});
+
+test("the ensemble plans one candidate per lane and judges only on evidence", () => {
+  const plan = planEnsemble("tighten the grid walk", { lanes: ["uncensored-code", "deep-synth"] });
+  assert.equal(plan.candidates.length, 2);
+  assert.equal(plan.candidates[0].lane, "uncensored-code");
+  assert.ok(plan.candidates.every((candidate) => candidate.model && candidate.model.id));
+  assert.equal(plan.judge.tier, "reason", "the judge is a reasoning lane");
+  assert.match(plan.safety, /malware/);
+
+  const judged = judgeCandidates([
+    { id: "a", ok: false, complete: true, todos: 0 },
+    { id: "b", ok: true, complete: true, todos: 0 },
+    { id: "c", ok: true, complete: false, todos: 3 },
+  ]);
+  assert.equal(judged.best.id, "b");
+  assert.equal(judged.reason, "verified");
+  assert.deepEqual(judgeCandidates([]).best, null);
+  assert.equal(judgeCandidates([]).reason, "empty");
+  assert.equal(judgeCandidates([{ id: "z", ok: false, complete: false, todos: 2 }]).reason, "no verifiable candidate");
 });
