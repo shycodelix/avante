@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- Part B — the worker, streaming instantiate, a size budget and a host benchmark (322e79d)
 - the skill set — a plan, two tries, a cause, and no claim without a check (bd09662)
 - the voice, the bits, the memory and the jobs (3439d3b)
 - answer from the run's facts, order work safely, sync every repo (60a163d)
@@ -129,6 +130,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (2c0faee)
 - rebuild the avante engine (8c9ea36)
 - rebuild the avante engine (8c42ebc)
 - rebuild the avante engine (4537789)
@@ -349,4 +351,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 395 commits scanned -->
+<!-- 399 commits scanned -->
