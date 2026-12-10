@@ -83,15 +83,19 @@ export function planOrder(prompt, { owner = "", orders = [], now = new Date() } 
 
   const slug = slugOf(goal);
   const id = `${stampOf(now)}-${slug}`;
+  // The branch is unique per order. Two orders with the same words used to
+  // share a branch, and the second push was refused as a non-fast-forward, so
+  // the order died before its gate.
+  const branch = `bot/${slug}-${stampOf(now).slice(0, 16).toLowerCase().replace("t", "-")}`;
   return {
     allowed: true,
     id,
     slug,
-    branch: `bot/${slug}`,
+    branch,
     path: `.internal/ORDERS/${id}.md`,
     title: goal.length > 80 ? `${goal.slice(0, 77)}...` : goal,
     check: "npm test (the engine's own gate), then the consumer build for any synced repo",
-    revert: `git revert -m 1 <merge-sha>   # or: git branch -D bot/${slug}`,
+    revert: `git revert -m 1 <merge-sha>   # or: git branch -D ${branch}`,
   };
 }
 

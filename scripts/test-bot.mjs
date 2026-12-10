@@ -185,7 +185,7 @@ test("a protected path, a second running order and the hourly cap are refused", 
 
 test("an accepted order names its branch, its check and its revert", () => {
   const plan = planOrder("Teach the bot the run's facts!", { owner: BOT_OWNER.id });
-  assert.equal(plan.branch, "bot/teach-the-bot-the-run-s-facts");
+  assert.match(plan.branch, /^bot\/teach-the-bot-the-run-s-facts-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}$/, "a branch per order, so two orders never collide");
   assert.match(plan.path, /^\.internal\/ORDERS\/.+\.md$/);
   const file = orderFile(plan, "Teach the bot the run's facts!");
   assert.match(file, /state: open/);
