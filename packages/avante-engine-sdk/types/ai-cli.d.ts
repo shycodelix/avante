@@ -147,3 +147,91 @@ export interface SlashCommand {
 
 export declare const SLASH_COMMANDS: SlashCommand[];
 export declare function parseSlash(input: string): { command: string; arg: string; known: boolean } | null;
+
+/* ---------- lanes, handling, allowance, jobs, rail ---------- */
+
+export interface ModelLane {
+  id: "uncensored-code" | "fast-scout" | "deep-synth" | "local/byok";
+  label: string;
+  detail: string;
+}
+
+export type DataHandling = "no-retention" | "may-train" | "local";
+
+export declare const MODEL_LANES: ModelLane[];
+export declare const DATA_HANDLING: Record<DataHandling, string>;
+export declare const LANE_BY_MODEL: Record<string, ModelLane["id"]>;
+export declare const HANDLING_BY_MODEL: Record<string, DataHandling>;
+export declare function laneOf(model: ModelEntry | string): ModelLane;
+export declare function handlingOf(model: ModelEntry | string): DataHandling;
+export declare function describeLane(model: ModelEntry | string): string;
+export declare function modelsForLane(
+  lane?: ModelLane["id"] | null,
+  options?: { refuseTraining?: boolean; keyed?: boolean },
+): ModelEntry[];
+
+export interface TierPlan {
+  turnsPerDay: number;
+  cost: Record<ModelLane["id"], number>;
+}
+
+export interface Allowance {
+  readonly day: string;
+  readonly spent: number;
+  readonly plan: TierPlan;
+  costFor(lane?: ModelLane["id"]): number;
+  remaining(): number;
+  canAfford(lane?: ModelLane["id"]): { ok: boolean; cost: number; remaining: number };
+  roll(today: string): Allowance;
+  spend(lane?: ModelLane["id"], today?: string): { ok: boolean; cost: number; remaining: number };
+  save(): Allowance;
+  load(): Allowance;
+}
+
+export declare const FREE_TIER: TierPlan;
+export declare function createAllowance(input?: {
+  store?: { getItem(key: string): string | null; setItem(key: string, value: string): void } | null;
+  key?: string;
+  today?: string;
+  plan?: TierPlan;
+}): Allowance;
+
+export type JobStatus = "queued" | "running" | "done" | "gap";
+
+export interface Job {
+  id: string;
+  repo: string;
+  title: string;
+  status: JobStatus;
+  elapsedMs: number;
+  note: string;
+}
+
+export declare const JOB_STATUS: JobStatus[];
+export declare function planJobs(tasks?: BuffyTask[]): Job[];
+export declare function startJob(jobs: Job[], id: string): Job[];
+export declare function finishJob(jobs: Job[], id: string, result?: { ok?: boolean; note?: string; elapsedMs?: number }): Job[];
+export declare function jobNote(jobs?: Job[]): string;
+
+export interface SessionView {
+  id: "capabilities" | "messaging" | "inbox" | "artifacts" | "jobs";
+  label: string;
+}
+
+export interface RailSession {
+  id: string;
+  title: string;
+  repo?: string;
+  pinned?: boolean;
+  project?: string;
+  active?: boolean;
+  updatedAt?: number;
+}
+
+export declare const SESSION_VIEWS: SessionView[];
+export declare const RAIL_GROUPS: ("pinned" | "projects" | "active" | "sessions")[];
+export declare function relativeAge(now: number, then: number): string;
+export declare function railGroups(
+  sessions?: RailSession[],
+  now?: number,
+): { pinned: (RailSession & { age: string })[]; projects: (RailSession & { age: string })[]; active: (RailSession & { age: string })[]; sessions: (RailSession & { age: string })[] };

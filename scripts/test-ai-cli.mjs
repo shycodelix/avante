@@ -36,6 +36,21 @@ import {
   createAgentSession,
   parseSlash,
   SLASH_COMMANDS,
+  DATA_HANDLING,
+  LANE_BY_MODEL,
+  laneOf,
+  handlingOf,
+  describeLane,
+  modelsForLane,
+  FREE_TIER,
+  createAllowance,
+  planJobs,
+  startJob,
+  finishJob,
+  jobNote,
+  SESSION_VIEWS,
+  RAIL_GROUPS,
+  railGroups,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
 
 const KINDS = new Set(["string", "number", "bool"]);
@@ -319,4 +334,88 @@ test("the composer tells a slash command from a question", () => {
   for (const command of SLASH_COMMANDS) {
     assert.ok(parseSlash(`/${command.id}`).known, `${command.id} is in the list but does not parse`);
   }
+});
+
+
+
+/* ---------- lanes, allowance, jobs, rail ---------- */
+
+test("every model has a lane, and the may-train entries are real", () => {
+  for (const model of [...MODEL_POOL, EDGE_MODEL]) {
+    assert.ok(LANE_BY_MODEL[model.id], `${model.id} has no lane`);
+    assert.ok(DATA_HANDLING[handlingOf(model)], `${model.id} has no disclosure`);
+  }
+  assert.equal(handlingOf(EDGE_MODEL), "local", "the edge profile is local by definition");
+  const mayTrain = MODEL_POOL.filter((model) => handlingOf(model) === "may-train");
+  assert.ok(mayTrain.length >= 1, "a disclosure that never says no is not a disclosure");
+  assert.match(describeLane(MODEL_POOL[0]), /·/, "the picker line names lane and handling");
+  assert.deepEqual(laneOf("nonsense").id, "fast-scout", "an unknown model reads as the scout lane");
+});
+
+test("the selector filters by lane and by what a caller will accept being logged", () => {
+  const code = modelsForLane("uncensored-code");
+  assert.ok(code.length >= 2, "the uncensored lane is not empty");
+  assert.ok(code.every((model) => LANE_BY_MODEL[model.id] === "uncensored-code"));
+  const private_ = modelsForLane(null, { refuseTraining: true });
+  assert.ok(private_.every((model) => handlingOf(model) !== "may-train"), "a may-train model survived the filter");
+  assert.deepEqual(modelsForLane(null, { keyed: false }).map((model) => model.id), [EDGE_MODEL.id], "no key means only the edge profile");
+});
+
+test("the allowance spends per lane, refuses when spent, and rolls over", () => {
+  const memory = new Map();
+  const store = { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v) };
+  const allowance = createAllowance({ store, today: "2026-12-10" });
+  assert.equal(allowance.remaining(), FREE_TIER.turnsPerDay);
+  assert.equal(allowance.costFor("deep-synth"), 3);
+  assert.equal(allowance.spend("local/byok").ok, true, "the local lane is free");
+  assert.equal(allowance.spent, 0, "a free lane spends nothing");
+  assert.equal(allowance.spend("deep-synth").ok, true);
+  assert.equal(allowance.remaining(), FREE_TIER.turnsPerDay - 3);
+  // Spend the day out, then the next turn is refused rather than silently free.
+  let guard = 100;
+  while (allowance.remaining() > 2 && guard-- > 0) allowance.spend("fast-scout");
+  assert.equal(allowance.canAfford("deep-synth").ok, false, "a deep turn that does not fit is refused");
+  assert.equal(allowance.spend("deep-synth").ok, false);
+  assert.equal(allowance.spend("fast-scout").ok, true, "a cheap turn still fits");
+  assert.equal(allowance.roll("2026-12-11").remaining(), FREE_TIER.turnsPerDay, "a new day resets the count");
+  assert.equal(createAllowance({ store }).day, "2026-12-11", "the roll is persisted");
+});
+
+test("a job moves queued → running → done, or stops as a gap", () => {
+  const jobs = planJobs([{ id: "a", repo: "avante", title: "one" }, { id: "b", repo: "site", title: "two" }]);
+  assert.equal(jobs[0].status, "queued");
+  const running = startJob(jobs, "a");
+  assert.equal(running[0].status, "running");
+  assert.equal(startJob(running, "a")[0].status, "running", "starting a running job changes nothing");
+  const gap = finishJob(running, "a", { ok: false, note: "bench could not run here" });
+  assert.equal(gap[0].status, "gap");
+  assert.match(gap[0].note, /bench could not run/);
+  const done = finishJob(gap, "b", { ok: true });
+  assert.equal(done[1].status, "done");
+  assert.equal(jobNote(done), "1 of 2 verified · 1 gap");
+});
+
+test("the rail stacks pinned, project, active and history without repeating a row", () => {
+  const now = 10 * 3_600_000;
+  const groups = railGroups(
+    [
+      { id: "p", title: "Pinned", pinned: true, updatedAt: now - 8 * 3_600_000 },
+      { id: "j", title: "Project", project: "shycodelix-site", updatedAt: now - 11 * 3_600_000 },
+      { id: "a", title: "Active", active: true, updatedAt: now - 30_000 },
+      { id: "h", title: "History", updatedAt: now - 3 * 86_400_000 },
+    ],
+    now,
+  );
+  assert.deepEqual(groups.pinned.map((row) => row.id), ["p"]);
+  assert.deepEqual(groups.projects.map((row) => row.id), ["j"]);
+  assert.deepEqual(groups.active.map((row) => row.id), ["a"]);
+  assert.deepEqual(groups.sessions.map((row) => row.id), ["h"]);
+  assert.equal(groups.pinned[0].age, "8h");
+  assert.equal(groups.projects[0].age, "11h");
+  assert.equal(groups.active[0].age, "now");
+  assert.equal(groups.sessions[0].age, "3d");
+  const total = Object.values(groups).reduce((sum, list) => sum + list.length, 0);
+  assert.equal(total, 4, "a session appears in exactly one group");
+  assert.equal(SESSION_VIEWS.length, 5, "the reference's five views");
+  assert.equal(RAIL_GROUPS.length, 4, "the reference's four groups");
 });

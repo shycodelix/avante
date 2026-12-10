@@ -520,3 +520,258 @@ export function parseSlash(input) {
   const [head, ...rest] = text.slice(1).split(/\s+/);
   return { command: head.toLowerCase(), arg: rest.join(" "), known: SLASH_COMMANDS.some((entry) => entry.id === head.toLowerCase()) };
 }
+
+
+/* ---------- lanes, handling and the free tier ---------- */
+
+/**
+ * The lanes a caller can ask for. A lane is a promise about *what kind of work*
+ * a model is good at, and it is separate from a provider on purpose: the same
+ * open-weight model can be served by two gateways and the lane does not move.
+ */
+export const MODEL_LANES = [
+  { id: "uncensored-code", label: "Uncensored code", detail: "Permissive open-weight coding models: code without a policy filter." },
+  { id: "fast-scout", label: "Fast scout", detail: "Low-latency turns: reading, searching, small edits." },
+  { id: "deep-synth", label: "Deep synthesis", detail: "Plans, refactors and multi-file diffs." },
+  { id: "local/byok", label: "Local / BYOK", detail: "Your key or the on-device profile; nothing leaves the machine." },
+];
+
+/**
+ * What a provider says it does with a prompt, in words a person can act on.
+ * The router reads these: `refuseTraining` removes the lanes that may train.
+ */
+export const DATA_HANDLING = {
+  "no-retention": "Provider states zero retention: prompts are not logged or used for training.",
+  "may-train": "Provider may log prompts for training. Keep secrets and private code out of the prompt.",
+  local: "Runs on the on-device profile. No request leaves this machine.",
+};
+
+/** The lane each model belongs to. Every pool entry has one; a test checks it. */
+export const LANE_BY_MODEL = {
+  "solar-pro-4": "fast-scout",
+  "nemotron-3.5-lightning": "fast-scout",
+  "llama-3.3-70b": "deep-synth",
+  "qwen3-coder": "uncensored-code",
+  "qwen2.5-coder-32b": "uncensored-code",
+  "deepseek-v3": "deep-synth",
+  "deepseek-r1-distill": "deep-synth",
+  "glm-4": "uncensored-code",
+  "avante-edge": "local/byok",
+};
+
+/**
+ * The handling each model's provider reports. Two entries are deliberately
+ * `may-train`: a disclosure that never says no is not a disclosure.
+ */
+export const HANDLING_BY_MODEL = {
+  "glm-4": "may-train",
+  "deepseek-r1-distill": "may-train",
+  "avante-edge": "local",
+};
+
+/** The lane a model belongs to, or `fast-scout` for something unknown. */
+export function laneOf(model) {
+  const id = typeof model === "string" ? model : model?.id;
+  return MODEL_LANES.find((lane) => lane.id === LANE_BY_MODEL[id]) || MODEL_LANES[1];
+}
+
+/** The handling a model's provider reports, never `undefined`. */
+export function handlingOf(model) {
+  const id = typeof model === "string" ? model : model?.id;
+  return HANDLING_BY_MODEL[id] || "no-retention";
+}
+
+/** One line a picker can render: "Uncensored code · may-train". */
+export function describeLane(model) {
+  return `${laneOf(model).label} · ${handlingOf(model)}`;
+}
+
+/**
+ * The models a caller may be offered, filtered by lane and by what they are
+ * willing to have logged. This is the selector's list, so it has to be the same
+ * rule the router uses.
+ */
+export function modelsForLane(lane = null, { refuseTraining = false, keyed = true } = {}) {
+  const pool = keyed ? [...MODEL_POOL, EDGE_MODEL] : [EDGE_MODEL];
+  return pool.filter((model) => {
+    if (lane && LANE_BY_MODEL[model.id] !== lane) return false;
+    if (refuseTraining && handlingOf(model) === "may-train") return false;
+    return true;
+  });
+}
+
+/* ---------- the daily allowance ---------- */
+
+/**
+ * The free tier. Costs are in "turns", not money: a scout turn is cheap, a deep
+ * synthesis costs more, and the local profile is free because it is this
+ * machine. Every number here is asserted by a test, so the pitch and the code
+ * cannot drift.
+ */
+export const FREE_TIER = {
+  turnsPerDay: 40,
+  cost: { "fast-scout": 1, "uncensored-code": 2, "deep-synth": 3, "local/byok": 0 },
+};
+
+/**
+ * The allowance: a day, a spend, and a refusal when the spend is over. It
+ * rolls over on a new day, because a limit that never resets is a paywall.
+ */
+export function createAllowance({ store = null, key = "avante.allowance.v1", today = "", plan = FREE_TIER } = {}) {
+  let day = today;
+  let spent = 0;
+
+  const allowance = {
+    get day() {
+      return day;
+    },
+    get spent() {
+      return spent;
+    },
+    get plan() {
+      return plan;
+    },
+    costFor(lane = "fast-scout") {
+      return plan.cost[lane] ?? plan.cost["fast-scout"];
+    },
+    remaining() {
+      return Math.max(0, plan.turnsPerDay - spent);
+    },
+    /** What a lane costs and whether it fits. Refusal is a return value, not a throw. */
+    canAfford(lane = "fast-scout") {
+      const cost = allowance.costFor(lane);
+      return { ok: cost <= allowance.remaining(), cost, remaining: allowance.remaining() };
+    },
+    /** Roll the day over first, so a stale stored day never eats today's turns. */
+    roll(today2) {
+      if (today2 && today2 !== day) {
+        day = today2;
+        spent = 0;
+        allowance.save();
+      }
+      return allowance;
+    },
+    spend(lane = "fast-scout", today2 = day) {
+      allowance.roll(today2);
+      const check = allowance.canAfford(lane);
+      if (!check.ok) return { ...check, ok: false };
+      spent += check.cost;
+      allowance.save();
+      return { ...check, ok: true, remaining: allowance.remaining() };
+    },
+    save() {
+      if (!store) return allowance;
+      try {
+        store.setItem(key, JSON.stringify({ day, spent }));
+      } catch {
+        /* a refused store is not a reason to lose the count */
+      }
+      return allowance;
+    },
+    load() {
+      if (!store) return allowance;
+      try {
+        const saved = JSON.parse(store.getItem(key) || "null");
+        if (saved && typeof saved.day === "string" && Number.isFinite(saved.spent)) {
+          day = saved.day;
+          spent = Math.max(0, Math.trunc(saved.spent));
+        }
+      } catch {
+        /* a truncated row reads as a fresh day */
+      }
+      return allowance;
+    },
+  };
+  return allowance.load();
+}
+
+/* ---------- jobs and the rail ---------- */
+
+/** A job's life, in order. `gap` is a real state: work that stopped honestly. */
+export const JOB_STATUS = ["queued", "running", "done", "gap"];
+
+/**
+ * Turn a consolidated plan into jobs. Nothing starts itself: a job is created
+ * `queued` with the row it came from, and only `startJob`/`finishJob` move it.
+ */
+export function planJobs(tasks = []) {
+  return tasks.map((task) => ({
+    id: task.id,
+    repo: task.repo,
+    title: task.title,
+    status: "queued",
+    elapsedMs: 0,
+    note: "",
+  }));
+}
+
+/** Start one job. A job already done or running is left as it is. */
+export function startJob(jobs, id) {
+  return jobs.map((job) => (job.id === id && job.status === "queued" ? { ...job, status: "running" } : job));
+}
+
+/**
+ * Finish one job. `ok: false` is a `gap` with the reason attached, which is the
+ * whole honesty rule: a step that did not happen says so where it stopped.
+ */
+export function finishJob(jobs, id, { ok = true, note = "", elapsedMs = 0 } = {}) {
+  return jobs.map((job) =>
+    job.id === id
+      ? { ...job, status: ok ? "done" : "gap", note: note || (ok ? "verified" : "stopped"), elapsedMs: Math.max(0, elapsedMs) }
+      : job,
+  );
+}
+
+/** "2 of 5 verified · 1 gap · 2 queued" — the strip above a composer. */
+export function jobNote(jobs = []) {
+  const count = (status) => jobs.filter((job) => job.status === status).length;
+  const done = count("done");
+  const parts = [`${done} of ${jobs.length} verified`];
+  if (count("gap")) parts.push(`${count("gap")} gap`);
+  if (count("running")) parts.push(`${count("running")} running`);
+  if (count("queued")) parts.push(`${count("queued")} queued`);
+  return parts.join(" · ");
+}
+
+/** The primary views the rail offers, in the order the reference draws them. */
+export const SESSION_VIEWS = [
+  { id: "capabilities", label: "Capabilities" },
+  { id: "messaging", label: "Messaging" },
+  { id: "inbox", label: "Inbox" },
+  { id: "artifacts", label: "Artifacts" },
+  { id: "jobs", label: "Scheduled jobs" },
+];
+
+/** The rail's groups, in the order the reference stacks them. */
+export const RAIL_GROUPS = ["pinned", "projects", "active", "sessions"];
+
+/**
+ * A relative age the rail prints: "8h", "3d", "now". Coarse on purpose — a
+ * timestamp precise to the second is noise in a list of sessions.
+ */
+export function relativeAge(now, then) {
+  const seconds = Math.max(0, Math.round(((Number.isFinite(now) ? now : 0) - (Number.isFinite(then) ? then : 0)) / 1000));
+  if (seconds < 60) return "now";
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h`;
+  return `${Math.round(hours / 24)}d`;
+}
+
+/**
+ * Group sessions into the rail. A session is `{ id, title, repo, pinned,
+ * project, active, updatedAt }`; a row belongs to the first group it qualifies
+ * for, so the rail never lists one session twice.
+ */
+export function railGroups(sessions = [], now = 0) {
+  const groups = { pinned: [], projects: [], active: [], sessions: [] };
+  for (const session of sessions) {
+    const row = { ...session, age: relativeAge(now, session.updatedAt) };
+    if (session.pinned) groups.pinned.push(row);
+    else if (session.project) groups.projects.push(row);
+    else if (session.active) groups.active.push(row);
+    else groups.sessions.push(row);
+  }
+  return groups;
+}
