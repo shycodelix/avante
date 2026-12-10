@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the agent layer — model router, Buffy consolidator, sponsored slot (ed662d7)
 - the scene tree and its typed events, plus a build-time tier cap (3e683a5)
 - device and sensitivity answers over the typed boundary (c202628)
 - the avante command line, device profiles and the schema layer (16f74a3)
@@ -100,6 +101,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b323d3c)
 - stamp the manifest for the model module (4c5a59a)
 - rebuild the avante engine (2864ec0)
 - rebuild the avante engine (5a6fa90)
@@ -261,4 +263,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 268 commits scanned -->
+<!-- 270 commits scanned -->
