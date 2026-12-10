@@ -2,11 +2,11 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "d8b1e6d",
-    "subject": "build: rebuild the avante engine"
+    "head": "8ff3fe3",
+    "subject": "fix(status): the check compares the facts, not the minute of the write"
   },
   "run": {
-    "last": "Pass 23 — the bot has the skill set (11 Dec, early)"
+    "last": "Pass 24 — the two keys, and the check that could never pass (11 Dec, early)"
   },
   "queue": [
     "- [x] site: apply `patches/telegram-bridge/` with the GitHub app, then confirm `check:llm` on main.",
@@ -48,7 +48,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T23:11:56.412Z",
+  "generated": "2026-12-10T23:14:30.366Z",
   "jobs": [
     {
       "id": "1",
