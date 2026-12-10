@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "8e3893a",
-    "subject": "fix(bot): one branch per order, so two orders never collide"
+    "head": "8338a0e",
+    "subject": "Merge remote-tracking branch 'origin/master'"
   },
   "run": {
     "last": "Pass 22 — the bot has a voice, and the worker lands code (10 Dec, late)"
@@ -48,6 +48,6 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T17:50:22.355Z",
+  "generated": "2026-12-10T17:50:30.807Z",
   "jobs": []
 }
