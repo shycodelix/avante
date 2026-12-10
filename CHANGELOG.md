@@ -55,6 +55,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- a slot alias for the listener list; test after the commit-back (0721ba2)
 - an empty string is not a number (d80f4a9)
 - drop the redundant import and ask the refresh test for a real panel (1f2c629)
 - ask with a rate that exists, not one that buckets (b3c98ed)
@@ -101,6 +102,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d73cb4e)
 - rebuild the avante engine (b323d3c)
 - stamp the manifest for the model module (4c5a59a)
 - rebuild the avante engine (2864ec0)
@@ -263,4 +265,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 270 commits scanned -->
+<!-- 272 commits scanned -->
