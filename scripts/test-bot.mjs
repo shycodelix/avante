@@ -26,8 +26,25 @@ import {
   isStateQuestion,
   statusBrief,
   BUDGET_HEADER,
+  BITS,
+  PERSONALITY,
+  VOICE_RULES,
+  ackFor,
+  applyJobCommand,
+  composeReply,
+  cronMatches,
+  cronValid,
+  dueJobs,
+  jobCommand,
+  jobNotice,
+  jobsFrom,
+  memoryFrom,
+  nextRun,
+  quipFor,
+  stripMarkup,
+  taskFrom,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
-import { collect, orderFrom, ordersIn, render, STATUS_NAME } from "./bot-status.mjs";
+import { collect, jobsIn, orderFrom, ordersIn, render, tasksIn, STATUS_NAME } from "./bot-status.mjs";
 import { orderFile, orderReply, planOrder, slugOf } from "./bot-order.mjs";
 import { CONSUMERS, ledgerLine, lockBody, runSync, syncPlan } from "./avante-sync.mjs";
 
@@ -48,8 +65,12 @@ function fixture() {
   const root = mkdtempSync(join(tmpdir(), "avante-bot-"));
   mkdirSync(join(root, ".internal", "ORDERS"), { recursive: true });
   mkdirSync(join(root, "plans"), { recursive: true });
+  mkdirSync(join(root, ".internal", "TASKS"), { recursive: true });
   writeFileSync(join(root, ".internal", "HANDOVER_SUMMARY.md"), HANDOVER);
   writeFileSync(join(root, ".internal", "SYNC_LEDGER.md"), LEDGER);
+  writeFileSync(join(root, ".internal", "AGENT_MEMORY.md"), "# Agent memory\n\n- the site deploys on Vercel\n- the engine default branch is master\n");
+  writeFileSync(join(root, ".internal", "TASKS", "t1.md"), "state: open\nid: t1\ntitle: give the worker a coding step\nnext: land one patch\n");
+  writeFileSync(join(root, "plans", "jobs.json"), JSON.stringify({ jobs: [{ id: "1", cron: "0 8 * * *", prompt: "check the repos", paused: false }] }));
   writeFileSync(join(root, "plans", "nightly-queue.md"), QUEUE);
   writeFileSync(join(root, "package.json"), JSON.stringify({ version: "0.1.0" }));
   writeFileSync(
@@ -234,4 +255,96 @@ test("the budget is the sponsor's money, free lanes come first, long jobs never 
   assert.equal(budgetPlan({ incomeCents: 9_999, task: "long-job" }).paidAllowed, false, "a long job runs free at night");
   assert.equal(budgetLine({ day: "2026-12-11", spendCents: 120, impressions: 4000, clicks: 2, lanes: ["kimi-k3.1-pro"] }), "| 2026-12-11 | 120 | 4000 | 2 | kimi-k3.1-pro |");
   assert.match(BUDGET_HEADER, /\| day \| spend \(cents\)/);
+});
+
+test("the voice is short, the reply opens with an ack and holds one bit", () => {
+  assert.ok(VOICE_RULES.length >= 4);
+  assert.equal(VOICE_RULES.join(" ").includes("email"), true, "the ban is written into the voice rules");
+  assert.ok(PERSONALITY.some((rule) => /never Andy's money/.test(rule)));
+  const reply = composeReply({ ack: "on it", body: "# done\n**all green**", quip: "we are so back" });
+  assert.equal(reply.split("\n")[0], "on it", "the ack is the first line");
+  assert.equal(reply.includes("#"), false, "no heading markers");
+  assert.equal(reply.includes("**"), false, "no bold in a chat reply");
+  assert.ok(reply.endsWith("we are so back"));
+  const once = composeReply({ ack: "on it", body: "we are so not back", quip: "this is fine" });
+  assert.equal(once.includes("this is fine"), false, "one joke per reply, never two");
+  assert.equal(stripMarkup("```js\nx\n```"), "x", "the fence and its language go, the code stays");
+});
+
+test("the running bits are the ones Andy asked for, and the pick is deterministic", () => {
+  assert.equal(BITS.green[0], "we are so back");
+  assert.equal(BITS.red[0], "we are so not back");
+  assert.equal(BITS.weak[0], "the pollinations lane woke up and chose violence");
+  assert.equal(quipFor("green", { seed: 7 }), quipFor("green", { seed: 7 }));
+  assert.equal(quipFor("red", { seed: 0 }), "we are so not back");
+  assert.equal(quipFor("red", { seed: 1 }), "this is fine");
+  assert.equal(quipFor("unknown-kind"), quipFor("none"), "an unknown kind still gets a bit");
+  assert.equal(ackFor("hi"), "hey");
+  assert.equal(ackFor("is the engine up?"), "one sec, checking that");
+  assert.equal(ackFor("add a bench row"), "on it");
+  assert.equal(ackFor(""), "on it");
+});
+
+test("memory and tasks are read at the start of the turn, and open work is named", () => {
+  assert.deepEqual(memoryFrom("- repo: site\n- deploy: vercel\nprose"), ["repo: site", "deploy: vercel"]);
+  const task = taskFrom("state: running\nid: t9\ntitle: ship it\nnext: run the gate", "t9");
+  assert.deepEqual(task, { id: "t9", title: "ship it", state: "running", next: "run the gate" });
+  const context = contextFromSources({
+    memory: "- the site deploys on Vercel",
+    tasks: [{ id: "a", title: "open task", state: "open", next: "do it" }, { id: "b", title: "old", state: "done" }],
+  });
+  assert.deepEqual(context.memory, ["the site deploys on Vercel"]);
+  assert.deepEqual(context.tasks.map((entry) => entry.id), ["a"], "a done task is not open work");
+  const prompt = botSystemPrompt(context);
+  assert.match(prompt, /What you already know/);
+  assert.match(prompt, /the site deploys on Vercel/);
+  assert.match(prompt, /Voice:/);
+  assert.match(prompt, /Personality:/);
+  assert.match(statusBrief(context), /Open tasks: open task \(open\), next: do it/);
+});
+
+test("the status file carries the memory, the tasks and the jobs", () => {
+  const status = collect(fixture(), { generated: "2026-12-11T00:30:00.000Z" });
+  assert.deepEqual(status.memory, ["the site deploys on Vercel", "the engine default branch is master"]);
+  assert.equal(status.tasks[0].title, "give the worker a coding step");
+  assert.equal(status.jobs[0].cron, "0 8 * * *");
+  assert.equal(tasksIn(join(fixture(), ".internal", "TASKS")).length, 1);
+  assert.equal(jobsIn(fixture())[0].prompt, "check the repos");
+});
+
+test("a cron line is parsed and a job is only due at its own minute", () => {
+  assert.equal(cronValid("0 8 * * *"), true);
+  assert.equal(cronValid("*/15 * * * *"), true);
+  assert.equal(cronValid("0 8 * *"), false, "five fields");
+  assert.equal(cronValid("99 8 * * *"), false);
+  const at = new Date("2026-12-11T08:00:00Z");
+  assert.equal(cronMatches("0 8 * * *", at), true);
+  assert.equal(cronMatches("0 8 * * *", new Date("2026-12-11T08:01:00Z")), false);
+  assert.equal(nextRun("0 8 * * *", new Date("2026-12-11T00:10:00Z")), "2026-12-11T08:00:00.000Z");
+  const schedule = { jobs: [{ id: "1", cron: "0 8 * * *", prompt: "check", paused: false }] };
+  assert.equal(dueJobs(schedule, at).length, 1);
+  const ran = { jobs: [{ ...schedule.jobs[0], lastRun: "2026-12-11T08:00:00.000Z" }] };
+  assert.equal(dueJobs(ran, at).length, 0, "one run per minute, even on two passes");
+  assert.equal(dueJobs({ jobs: [{ ...schedule.jobs[0], paused: true }] }, at).length, 0);
+  assert.equal(jobsFrom({ jobs: [{ id: "x" }] }).length, 0, "a job without a cron is not a job");
+});
+
+test("/jobs adds, pauses, resumes and removes, and says one line each time", () => {
+  const add = jobCommand("/jobs add 0 8 * * * check the repos");
+  assert.deepEqual(add, { action: "add", id: "", cron: "0 8 * * *", prompt: "check the repos" });
+  const added = applyJobCommand({ jobs: [] }, add);
+  assert.match(added.reply, /job 1 set: 0 8 \* \* \* — check the repos/);
+  assert.equal(added.schedule.jobs[0].cron, "0 8 * * *");
+  assert.match(applyJobCommand(added.schedule, jobCommand("/jobs pause 1")).reply, /paused/);
+  assert.equal(applyJobCommand(added.schedule, jobCommand("/jobs pause 1")).schedule.jobs[0].paused, true);
+  assert.match(applyJobCommand(added.schedule, jobCommand("/jobs resume 1")).reply, /running again/);
+  assert.match(applyJobCommand(added.schedule, jobCommand("/jobs rm 1")).reply, /removed/);
+  assert.equal(applyJobCommand(added.schedule, jobCommand("/jobs rm 1")).schedule.jobs.length, 0);
+  assert.match(applyJobCommand(added.schedule, jobCommand("/jobs rm 9")).reply, /no job 9/);
+  assert.match(applyJobCommand({ jobs: [] }, jobCommand("/jobs add nope")).reply, /does not name a real minute/);
+  assert.match(applyJobCommand({ jobs: [] }, jobCommand("/jobs")).reply, /no jobs yet/);
+  assert.equal(jobCommand("check the repos"), null, "a plain prompt is not a jobs command");
+  assert.equal(jobNotice({ prompt: "check" }, { ok: true, line: "all green" }), "done: check\nall green");
+  assert.equal(jobNotice({ prompt: "check" }, { ok: false }), "failed: check");
+  assert.equal(jobNotice(null), "", "nothing to say is no message");
 });

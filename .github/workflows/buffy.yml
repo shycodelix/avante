@@ -50,6 +50,7 @@ jobs:
       INSTRUCTION: ${{ github.event.client_payload.instruction || inputs.instruction }}
       OWNER: ${{ github.event.client_payload.owner || inputs.owner || '8576940346' }}
       PATCH_B64: ${{ github.event.client_payload.patch_b64 || '' }}
+      PATCH_URL: ${{ github.event.client_payload.patch_url || '' }}
       # Quoted: an unquoted YAML scalar cannot hold ": ", and this one does.
       TITLE: "${{ github.event.client_payload.title || 'bot: a work order' }}"
     steps:
@@ -98,7 +99,7 @@ jobs:
           # The order file lives in `.internal/`, which is private and ignored:
           # it is a record for the reply, not a commit. Only tracked work (or a
           # patch that adds files) can land.
-          if [ -n "$PATCH_B64" ]; then
+          if [ -n "$PATCH_B64" ] || [ -n "$PATCH_URL" ]; then
             git add -A
           else
             git add -u
@@ -112,14 +113,23 @@ jobs:
             echo "commit=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           fi
 
-      # A patch travels base64-encoded, and an env value is never shell text:
-      # nothing a payload says can reach a command line.
-      - name: Apply the payload's patch, if one came
-        if: env.PATCH_B64 != ''
+      # A patch travels base64-encoded, or as a raw URL to a diff. An env value
+      # is never shell text, so nothing a payload says can reach a command line.
+      - name: Fetch the patch when a url came
+        if: env.PATCH_B64 == '' && env.PATCH_URL != ''
         run: |
-          printf '%s' "$PATCH_B64" | base64 -d > /tmp/buffy.patch
+          curl --fail --silent --show-error --location --max-time 30 "$PATCH_URL" -o /tmp/buffy.patch
+          test -s /tmp/buffy.patch
+          echo "patch fetched: $(wc -l < /tmp/buffy.patch) lines" >> "$GITHUB_STEP_SUMMARY"
+      - name: Write the base64 patch, when that is what came
+        if: env.PATCH_B64 != ''
+        run: printf '%s' "$PATCH_B64" | base64 -d > /tmp/buffy.patch
+      - name: Apply the patch
+        if: env.PATCH_B64 != '' || env.PATCH_URL != ''
+        run: |
           git apply --check /tmp/buffy.patch
           git apply /tmp/buffy.patch
+          git add -A
 
       - name: Refuse a diff that touches a protected path
         run: |
@@ -150,6 +160,22 @@ jobs:
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           git push origin master
           echo "landed: $SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      # The status file must not be a commit behind the head it describes. It
+      # is regenerated after the merge and committed on its own, so the live
+      # bot reads facts for the head it can see.
+      - name: Refresh the status file at the new head
+        if: steps.land.outputs.sha != ''
+        run: |
+          npm run status
+          if git diff --quiet status.json; then
+            echo "status.json already matches ${{ steps.land.outputs.sha }}" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git add status.json
+          git commit -m "chore(status): facts at ${{ steps.land.outputs.sha }}"
+          git push
+          echo "status.json refreshed at $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Sync the consumers
         env:

@@ -22,7 +22,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { contextFromSources } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { contextFromSources, jobsFrom, taskFrom } from "../packages/avante-engine-sdk/src/ai-cli.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const STATUS_NAME = "status.json";
@@ -50,6 +50,24 @@ export function ordersIn(dir) {
     .filter((name) => name.endsWith(".md"))
     .sort()
     .map((name) => orderFrom(readFileSync(join(dir, name), "utf8"), name.replace(/\.md$/, "")));
+}
+
+/** Every task log under `.internal/TASKS/`, the same shape as an order. */
+export function tasksIn(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .map((name) => taskFrom(readFileSync(join(dir, name), "utf8"), name.replace(/\.md$/, "")));
+}
+
+/** The committed schedule (`plans/jobs.json`), so the live bot can list it. */
+export function jobsIn(root) {
+  try {
+    return jobsFrom(JSON.parse(readFileSync(join(root, "plans", "jobs.json"), "utf8")));
+  } catch {
+    return [];
+  }
 }
 
 function readIfPresent(path) {
@@ -84,11 +102,14 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } = 
       queue: readIfPresent(join(root, "plans", "nightly-queue.md")),
       orders: ordersIn(join(internal, "ORDERS")),
       ledger: readIfPresent(join(internal, "SYNC_LEDGER.md")),
+      memory: readIfPresent(join(internal, "AGENT_MEMORY.md")),
+      tasks: tasksIn(join(internal, "TASKS")),
       head: git(root, ["rev-parse", "--short", "HEAD"]),
       subject: git(root, ["log", "-1", "--format=%s"]),
       version,
       generated,
     }),
+    jobs: jobsIn(root),
   };
 }
 

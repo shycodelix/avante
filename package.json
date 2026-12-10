@@ -30,7 +30,8 @@
     "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check",
     "check:guards": "node scripts/check-avante.mjs && node scripts/check-licences.mjs && node scripts/sync-skills.mjs --check",
     "status": "node scripts/bot-status.mjs --write",
-    "sync:all": "node scripts/avante-sync.mjs"
+    "sync:all": "node scripts/avante-sync.mjs",
+    "jobs": "node scripts/bot-jobs.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

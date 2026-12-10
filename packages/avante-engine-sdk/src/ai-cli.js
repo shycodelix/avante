@@ -1196,6 +1196,8 @@ export function contextFromSources({
   queue = "",
   orders = [],
   ledger = "",
+  memory = "",
+  tasks = [],
   head = "",
   subject = "",
   version = "",
@@ -1233,6 +1235,17 @@ export function contextFromSources({
     sync: {
       line: ledgerLines.length ? ledgerLines[ledgerLines.length - 1] : "",
     },
+    // 14.3: what the bot knows about Andy and his repos, and the work still
+    // open. A closed task is history, like a closed order.
+    memory: memoryFrom(memory).slice(0, 20),
+    tasks: (Array.isArray(tasks) ? tasks : [])
+      .filter((task) => task && task.state !== "done" && task.state !== "closed")
+      .map((task) => ({
+        id: String(task.id || ""),
+        title: String(task.title || ""),
+        state: String(task.state || "open"),
+        next: String(task.next || ""),
+      })),
     generated: String(generated || ""),
   };
 }
@@ -1261,6 +1274,9 @@ export function statusBrief(context = {}) {
   );
   lines.push(queue.length ? `Queue, as last written:\n${queue.join("\n")}` : "Queue: nothing written to plans/nightly-queue.md.");
   lines.push(context.sync?.line ? `Last sync: ${context.sync.line}` : "Last sync: no ledger line yet.");
+  if (Array.isArray(context.tasks) && context.tasks.length) {
+    lines.push(`Open tasks: ${context.tasks.map((task) => `${task.title} (${task.state})${task.next ? `, next: ${task.next}` : ""}`).join("; ")}.`);
+  }
   lines.push(
     context.generated
       ? `Source: avante status, generated ${context.generated}. Facts only — no model was asked.`
@@ -1273,16 +1289,26 @@ export function statusBrief(context = {}) {
 /** The prompt a lane gets, so a lane can answer about the work without guessing. */
 export function botSystemPrompt(context = {}) {
   const facts = statusBrief(context).replace(/^Avante Engine status, from the engine's own files\.\n?/, "");
+  const memory = Array.isArray(context.memory) && context.memory.length
+    ? ["What you already know (do not ask again):", ...context.memory.map((line) => `- ${line}`)].join("\n")
+    : "";
   return [
     BOT_PERSONA,
     "You are answering on Telegram, for the owner of this engine.",
+    "Voice:",
+    ...VOICE_RULES.map((rule) => `- ${rule}`),
+    "Personality:",
+    ...PERSONALITY.map((rule) => `- ${rule}`),
     "Answer from the facts below. If a fact is missing, say it is not recorded yet and name the file or command that would record it.",
     "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
     "Name the lane and the model that answered; the transport adds that line.",
+    memory,
     "",
     "Facts:",
     facts,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /* -------------------------------------------------------------------------
@@ -1327,4 +1353,246 @@ export const BUDGET_HEADER = "| day | spend (cents) | impressions | clicks | lan
 export function budgetLine({ day = "", spendCents = 0, impressions = 0, clicks = 0, lanes = [] } = {}) {
   const named = (Array.isArray(lanes) ? lanes : []).filter(Boolean).join(", ") || "none";
   return `| ${day} | ${Math.round(Number(spendCents) || 0)} | ${Math.round(Number(impressions) || 0)} | ${Math.round(Number(clicks) || 0)} | ${named} |`;
+}
+
+/* -------------------------------------------------------------------------
+   Section 14 — the voice, the jokes, the memory and the jobs.
+
+   Andy's rule from 00:36 and 00:44: the bot talks like a friend, does the task
+   and reports it, remembers across restarts, and can be given an automation
+   from a Telegram message. The voice is a list of rules a prompt carries, the
+   jokes are a small table with a deterministic pick (so a test can pin one),
+   and the memory and the jobs are plain text files a turn reads first.
+   ------------------------------------------------------------------------- */
+
+/** 14.1, as the lines a lane's prompt carries. */
+export const VOICE_RULES = [
+  "Short, warm, plain English. One idea per sentence. Lowercase is fine.",
+  "The first line is a short ack, like 'on it' or 'one sec, checking that'. Then the answer.",
+  "No headings, no bullet lists and no bold in a normal reply. A list only when the content is a list.",
+  "No 'Certainly', no 'I would be happy to', no apology chains and no lecture. Never tell the reader to email anyone, and never say the information is not on the system.",
+  "Match Andy's length: a one-word question gets a one-line answer.",
+];
+
+/** 14.1a: one joke per reply, dry, and never about his money or his code. */
+export const PERSONALITY = [
+  "Dry, quick, a little unhinged. Never cringe, never a wall of emoji.",
+  "One joke per reply. Land it in the first line or the last, not in every line.",
+  "You can mock your own mistakes, but never Andy's money, his code quality or a failed order.",
+  "Code, diffs and check reports stay clean: a joke never goes inside a patch or a commit message.",
+  "A serious failure gets one short joke at most, then the plain facts.",
+];
+
+/** The running bits, by kind. A test pins the pick, so it cannot drift. */
+export const BITS = {
+  green: ["we are so back"],
+  red: ["we are so not back", "this is fine"],
+  weak: ["the pollinations lane woke up and chose violence"],
+  self: ["i broke the build. classic me. fixed now, checks green."],
+  hello: ["no thoughts, head empty. what do you need?"],
+  none: ["it's giving 'on it'.", "we ball."],
+};
+
+/** Deterministic pick from the bits of one kind; `seed` is the update id. */
+export function quipFor(kind = "none", { seed = 0 } = {}) {
+  const list = BITS[kind] || BITS.none;
+  const index = Math.abs(Math.trunc(Number(seed) || 0)) % list.length;
+  return list[index];
+}
+
+/** The short ack a reply opens with, shaped by what was asked. */
+export function ackFor(text, { seed = 0 } = {}) {
+  const question = String(text || "").trim();
+  if (!question) return "on it";
+  if (/^(hi|hey|hello|yo)\b/i.test(question)) return "hey";
+  if (/\?$/.test(question) || /^(is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(question)) {
+    return "one sec, checking that";
+  }
+  return "on it";
+}
+
+/**
+ * The reply as Telegram gets it: an ack, the body, and at most one bit. A body
+ * that already carries a bit keeps it; the compose never adds a second joke.
+ */
+export function composeReply({ ack = "", body = "", quip = "" } = {}) {
+  const clean = stripMarkup(body);
+  if (!clean) return [ack, quip].filter(Boolean).join("\n\n");
+  const lines = [ack, clean].filter(Boolean);
+  const already = Object.values(BITS).flat().some((bit) => clean.toLowerCase().includes(bit.toLowerCase()));
+  if (quip && !already) lines.push(quip);
+  return lines.join("\n\n");
+}
+
+/** Markdown a chat reply does not need: headings, bold, code fences. */
+export function stripMarkup(text) {
+  return String(text || "")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/^```[a-z]*\n?/gim, "")
+    .replace(/^```$/gm, "")
+    .trim();
+}
+
+/** The durable facts in `.internal/AGENT_MEMORY.md` (14.3): list lines only. */
+export function memoryFrom(text, { limit = 40 } = {}) {
+  return String(text || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => /^[-*]\s+/.test(line))
+    .map((line) => line.replace(/^[-*]\s+/, ""))
+    .slice(0, limit);
+}
+
+/** One task record, from `.internal/TASKS/<id>.md`. */
+export function taskFrom(text, id) {
+  const fields = {};
+  for (const line of String(text || "").split("\n").slice(0, 12)) {
+    const match = /^([a-z]+):\s*(.+)$/i.exec(line.trim());
+    if (match) fields[match[1].toLowerCase()] = match[2].trim();
+  }
+  const heading = /^#\s+(.+)$/m.exec(String(text || ""));
+  return {
+    id: fields.id || id,
+    title: fields.title || (heading ? heading[1].trim() : id),
+    state: (fields.state || "open").toLowerCase(),
+    next: fields.next || "",
+  };
+}
+
+/* ---- 14.4: a cron line, and the scheduled jobs it describes ---- */
+
+const CRON_RANGES = [
+  [0, 59],
+  [0, 23],
+  [1, 31],
+  [1, 12],
+  [0, 6],
+];
+
+/** One field of a cron line against one value: star, step, single, range, list. */
+export function cronFieldMatches(field, value, [min, max]) {
+  const text = String(field || "*").trim();
+  if (!text) return false;
+  return text.split(",").some((part) => {
+    const step = /^(.+)\/(\d+)$/.exec(part.trim());
+    if (part.trim() === "*") return true;
+    if (step) {
+      const base = step[1] === "*" ? `${min}-${max}` : step[1];
+      const [lo, hi] = base.split("-").map(Number);
+      const every = Number(step[2]);
+      if (!every) return false;
+      return value >= lo && value <= (Number.isFinite(hi) ? hi : max) && (value - lo) % every === 0;
+    }
+    const range = /^(\d+)-(\d+)$/.exec(part.trim());
+    if (range) return value >= Number(range[1]) && value <= Number(range[2]);
+    if (/^\d+$/.test(part.trim())) return Number(part.trim()) === value;
+    return false;
+  });
+}
+
+/** True when every field of a cron line can name at least one real value. */
+export function cronValid(expression) {
+  const fields = String(expression || "").trim().split(/\s+/);
+  if (fields.length !== 5) return false;
+  return fields.every((field, index) => {
+    const [min, max] = CRON_RANGES[index];
+    for (let value = min; value <= max; value += 1) {
+      if (cronFieldMatches(field, value, [min, max])) return true;
+    }
+    return false;
+  });
+}
+
+/** True when a five-field cron line names this minute. */
+export function cronMatches(expression, date = new Date()) {
+  const fields = String(expression || "").trim().split(/\s+/);
+  if (fields.length !== 5) return false;
+  const values = [date.getUTCMinutes(), date.getUTCHours(), date.getUTCDate(), date.getUTCMonth() + 1, date.getUTCDay()];
+  return fields.every((field, index) => cronFieldMatches(field, values[index], CRON_RANGES[index]));
+}
+
+/** The next UTC minute a cron line names, or null within a year. */
+export function nextRun(expression, from = new Date()) {
+  const start = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate(), from.getUTCHours(), from.getUTCMinutes()));
+  for (let minute = 1; minute <= 366 * 24 * 60; minute += 1) {
+    const at = new Date(start.getTime() + minute * 60_000);
+    if (cronMatches(expression, at)) return at.toISOString();
+  }
+  return null;
+}
+
+/** A schedule file as a list of jobs, with only the fields a bot needs. */
+export function jobsFrom(schedule) {
+  const jobs = Array.isArray(schedule?.jobs) ? schedule.jobs : [];
+  return jobs
+    .filter((job) => job && job.id && job.cron)
+    .map((job) => ({
+      id: String(job.id),
+      cron: String(job.cron),
+      prompt: String(job.prompt || ""),
+      paused: Boolean(job.paused),
+      lastRun: job.lastRun ? String(job.lastRun) : "",
+    }));
+}
+
+/** The jobs that should run at this minute and have not run this minute. */
+export function dueJobs(schedule, now = new Date()) {
+  const stamp = now.toISOString().slice(0, 16);
+  return jobsFrom(schedule).filter((job) => !job.paused && cronMatches(job.cron, now) && job.lastRun.slice(0, 16) !== stamp);
+}
+
+/** `/jobs add "<cron>" <prompt>` or `/jobs pause <id>` or `/jobs rm <id>`. */
+export function jobCommand(text) {
+  const match = /^\/jobs(?:\s+(.*))?$/i.exec(String(text || "").trim());
+  if (!match) return null;
+  const rest = (match[1] || "").trim();
+  if (!rest) return { action: "list", id: "" };
+  const [verb, ...tail] = rest.split(/\s+/);
+  if (verb === "pause" || verb === "resume" || verb === "rm") return { action: verb, id: tail[0] || "" };
+  if (verb === "add") {
+    const cron = tail.slice(0, 5).join(" ");
+    const prompt = tail.slice(5).join(" ");
+    return { action: "add", id: "", cron, prompt };
+  }
+  return { action: "unknown", id: "", detail: verb };
+}
+
+/** The schedule after a command, and the line to answer with. */
+export function applyJobCommand(schedule, command) {
+  const jobs = jobsFrom(schedule);
+  if (!command) return { schedule: { jobs }, reply: "that was not a /jobs command." };
+  if (command.action === "list") {
+    return {
+      schedule: { jobs },
+      reply: jobs.length
+        ? jobs.map((job) => `${job.id}${job.paused ? " (paused)" : ""} ${job.cron} — ${job.prompt}`).join("\n")
+        : "no jobs yet. add one like /jobs add 0 8 * * * check the repos.",
+    };
+  }
+  if (command.action === "add") {
+    if (!command.cron || !cronValid(command.cron)) {
+      return { schedule: { jobs }, reply: "that cron line does not name a real minute. five fields, utc." };
+    }
+    const id = String(jobs.length + 1);
+    const prompt = command.prompt || "a scheduled check";
+    return { schedule: { jobs: [...jobs, { id, cron: command.cron, prompt, paused: false, lastRun: "" }] }, reply: `job ${id} set: ${command.cron} — ${prompt}` };
+  }
+  const job = jobs.find((entry) => entry.id === command.id);
+  if (!job) return { schedule: { jobs }, reply: `no job ${command.id}. /jobs lists them.` };
+  if (command.action === "rm") {
+    return { schedule: { jobs: jobs.filter((entry) => entry.id !== command.id) }, reply: `job ${command.id} removed.` };
+  }
+  const paused = command.action === "pause";
+  return {
+    schedule: { jobs: jobs.map((entry) => (entry.id === command.id ? { ...entry, paused } : entry)) },
+    reply: `job ${command.id} ${paused ? "paused" : "running again"}.`,
+  };
+}
+
+/** A finished job's text to Andy. Nothing to say is no message (14.4). */
+export function jobNotice(job, { ok = true, line = "" } = {}) {
+  if (!job) return "";
+  const head = ok ? `done: ${job.prompt}` : `failed: ${job.prompt}`;
+  return line ? `${head}\n${line}` : head;
 }
