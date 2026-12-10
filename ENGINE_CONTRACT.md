@@ -45,9 +45,17 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
 - **The bot's two transports share one pure half.** `@avanteenginebot` is
   `teloxide` long-polling (desktop) and the site's webhook (Node), both reading
   the same command set, 4,000-char chunking, secret check, fail-closed
-  allowlist and `tg:<chatId>` session key. Secrets come from
+  allowlist, `tg:<chatId>` session key and **750 ms coalesce window**
+  (`TELEGRAM_COALESCE_MS` / `COALESCE_MS`): messages posted faster than the
+  window read as one prompt, because Telegram splits a long paste into several
+  updates. Commands are never coalesced; only prompts wait. Secrets come from
   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` and
   `TELEGRAM_ALLOWED_CHAT_IDS` only — never a committed file or log.
+- **A prompt's answer is a lane's answer, or a diagnostic.** The webhook asks
+  the multi-lane router first (`/api/chat`) and falls back to the shell's keyed
+  lane; a persona fallback or zero hops is never presented as a model answer,
+  and every failure names its cause and the env var that fixes it. The
+  provider-resolved `route.id` is what `/model` reports.
 
 ## Absorption
 
@@ -55,7 +63,9 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   permissive licences are absorbed (MIT, Apache-2.0, BSD, ISC, CC0); anything
   else is a refusal, not a review. Every absorbed module records source, kind,
   licence, upstream URL and full commit SHA, and appends its line to
-  `THIRD_PARTY_NOTICES.md`.
+  `THIRD_PARTY_NOTICES.md`. The gate lives in both halves — the SDK's
+  `ai-cli.js` and `crates/avante-engine/src/absorb.rs` — and a refusal is an
+  error on either side, never a warning.
 - **Port, don't vendor.** Compute-heavy paths become idiomatic Rust with typed
   bindings; UI and media patterns become `@avante/ui-rune`, `@avante/render`,
   `@avante/media-compute` or site modules. Framework lock-in is discarded at

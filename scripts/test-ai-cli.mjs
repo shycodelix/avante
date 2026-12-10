@@ -52,10 +52,12 @@ import {
   RAIL_GROUPS,
   railGroups,
   TELEGRAM_LIMIT,
+  TELEGRAM_COALESCE_MS,
   TELEGRAM_COMMANDS,
   TELEGRAM_ALLOWLIST_ENV,
   parseTelegramCommand,
   telegramSessionKey,
+  coalesceTexts,
   chunkReply,
   sameSecret,
   allowlistFromEnv,
@@ -504,7 +506,15 @@ test("the bot's commands are the five, and a sentence is a prompt, not an error"
   assert.equal(parseTelegramCommand("/nonsense").known, false, "unknown but still a command");
   assert.equal(telegramSessionKey(42), "tg:42", "the key the rail mirrors");
   assert.equal(TELEGRAM_LIMIT, 4000);
+  assert.equal(TELEGRAM_COALESCE_MS, 750, "the window both transports share");
   assert.equal(TELEGRAM_ALLOWLIST_ENV, "TELEGRAM_ALLOWED_CHAT_IDS");
+});
+
+test("a paste that Telegram split into updates reads as one prompt", () => {
+  assert.deepEqual(coalesceTexts(["line one", "line two"]), "line one\nline two");
+  assert.deepEqual(coalesceTexts(["  spaced  ", "", "  "]), "spaced", "blank updates are dropped, not joined");
+  assert.equal(coalesceTexts([]), "", "an empty window is an empty prompt, never a crash");
+  assert.equal(coalesceTexts(), "");
 });
 
 test("a reply chunks on the boundaries a reader would break on, and loses nothing", () => {

@@ -240,10 +240,12 @@ export declare function railGroups(
 /* ---------- the Telegram surface and the absorption gate ---------- */
 
 export declare const TELEGRAM_LIMIT: number;
+export declare const TELEGRAM_COALESCE_MS: number;
 export declare const TELEGRAM_COMMANDS: { id: string; summary: string }[];
 export declare const TELEGRAM_ALLOWLIST_ENV: string;
 export declare function parseTelegramCommand(input?: string): { command: string; arg: string; known: boolean } | null;
 export declare function telegramSessionKey(chatId: string | number): string;
+export declare function coalesceTexts(texts?: string[]): string;
 export declare function chunkReply(text?: string, limit?: number): string[];
 export declare function sameSecret(expected?: string, provided?: string): boolean;
 export declare function allowlistFromEnv(value?: string): string[];

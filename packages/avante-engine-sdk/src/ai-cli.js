@@ -872,6 +872,15 @@ export function judgeCandidates(candidates = []) {
 /** Telegram's hard message ceiling. Nothing sends a longer single message. */
 export const TELEGRAM_LIMIT = 4000;
 
+/**
+ * The window a transport waits before answering: messages posted faster than
+ * this read as one prompt, because Telegram splits a long paste into several
+ * updates. Both transports share the constant so a paste never merges on one
+ * transport and splits on the other. `crates/avante-engine/src/telegram.rs`
+ * mirrors it as `COALESCE_MS`.
+ */
+export const TELEGRAM_COALESCE_MS = 750;
+
 /** The commands the bot answers, with what each one does. `improve` is the
  * self-improvement surface: a target, an instruction, and Buffy's gate named
  * in the answer, so a prompt that changes the engine carries its own
@@ -904,6 +913,19 @@ export function parseTelegramCommand(input) {
 /** The session a chat's turns live under, mirrored in the desktop rail. */
 export function telegramSessionKey(chatId) {
   return `tg:${chatId}`;
+}
+
+/**
+ * Messages that arrived inside the coalesce window, as one prompt: trimmed,
+ * blanks dropped, joined with a newline — the text one message with hard
+ * breaks would have carried. The transport owns the window's clock; this is
+ * the join both transports agree on.
+ */
+export function coalesceTexts(texts = []) {
+  return (Array.isArray(texts) ? texts : [])
+    .map((text) => String(text ?? "").trim())
+    .filter(Boolean)
+    .join("\n");
 }
 
 /**

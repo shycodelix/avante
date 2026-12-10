@@ -14,6 +14,27 @@
 /// Telegram's hard message ceiling. Nothing sends a longer single message.
 pub const TELEGRAM_LIMIT: usize = 4000;
 
+/// The window a transport waits before answering: messages posted faster than
+/// this read as one prompt, because Telegram splits a long paste into several
+/// updates. Both transports share the constant so a paste never merges on one
+/// transport and splits on the other.
+pub const COALESCE_MS: u64 = 750;
+
+/// Messages that arrived inside the coalesce window, as one prompt: trimmed,
+/// blanks dropped, joined with a newline — the text one message with hard
+/// breaks would have carried.
+pub fn coalesce_texts<'a, I>(texts: I) -> String
+where
+    I: IntoIterator<Item = &'a str>,
+{
+    texts
+        .into_iter()
+        .map(str::trim)
+        .filter(|text| !text.is_empty())
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
 /// The session a chat's turns live under, mirrored in the desktop rail.
 pub fn session_key(chat_id: i64) -> String {
     format!("tg:{chat_id}")
@@ -187,5 +208,13 @@ mod tests {
     #[test]
     fn the_session_key_matches_the_rail() {
         assert_eq!(session_key(-100_200), "tg:-100200");
+    }
+
+    #[test]
+    fn a_paste_split_across_updates_reads_as_one_prompt() {
+        assert_eq!(COALESCE_MS, 750);
+        assert_eq!(coalesce_texts(["line one", "line two"]), "line one\nline two");
+        assert_eq!(coalesce_texts(["  spaced  ", "", "  "]), "spaced", "blank updates are dropped, not joined");
+        assert_eq!(coalesce_texts(Vec::<&str>::new()), "", "an empty window is an empty prompt, never a crash");
     }
 }
