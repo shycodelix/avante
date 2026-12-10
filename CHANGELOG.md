@@ -68,6 +68,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the land step resets master and says what failed (b9d22e4)
 - apply the patch before the order is committed (0eb73f0)
 - declare the payload keys as dispatch inputs (f3926c8)
 - the order worker's title line was not valid YAML (ab7975e)
@@ -123,6 +124,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c993857)
 - rebuild the avante engine (93fc055)
 - rebuild the avante engine (4da84d4)
 - rebuild the avante engine (22cf73c)
@@ -324,4 +326,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 360 commits scanned -->
+<!-- 363 commits scanned -->
