@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- /absorb in the command table; the mutation boundary in the contract (4584ee1)
 - the absorption gate in std Rust; the bot coalesces split pastes (08c6af7)
 - /improve and /reset in the bot's command table (dd05dda)
 - the Telegram bridge and the absorption gate, as one contract in two languages (63e8321)
@@ -109,6 +110,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (746ea80)
 - rebuild the avante engine (6f5dab5)
 - rebuild the avante engine (5bbd7db)
 - rebuild the avante engine (c599180)
@@ -290,4 +292,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 303 commits scanned -->
+<!-- 305 commits scanned -->
