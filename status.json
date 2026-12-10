@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "c8f420b",
-    "subject": "chore(manifest): restamp after the merge"
+    "head": "24ea021",
+    "subject": "Merge remote-tracking branch 'origin/master'"
   },
   "run": {
     "last": "Pass 22 — the bot has a voice, and the worker lands code (10 Dec, late)"
@@ -48,7 +48,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T18:10:58.158Z",
+  "generated": "2026-12-10T18:11:04.462Z",
   "jobs": [
     {
       "id": "1",
