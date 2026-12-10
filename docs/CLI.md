@@ -78,3 +78,22 @@ card's rotation and disclosure, and a session reloaded from a corrupt store.
 | `FREE_TIER`, `createAllowance` | 40 turns a day, a cost per lane (the local profile free), a refusal when the next turn does not fit, and a reset on a new day. |
 | `planJobs`, `startJob`, `finishJob`, `jobNote` | Buffy's plan as jobs in four states — queued, running, done, and `gap` for a step that stopped — and the "n of m verified · 1 gap" strip a composer prints. |
 | `SESSION_VIEWS`, `RAIL_GROUPS`, `railGroups`, `relativeAge` | The desktop rail: five views, four groups (pinned, projects, active, sessions), each row in exactly one group, with a coarse age. |
+
+
+## The Telegram surface and the absorption gate
+
+| export | what it decides |
+| --- | --- |
+| `TELEGRAM_COMMANDS`, `parseTelegramCommand` | `@avanteenginebot`'s five commands — `/start`, `/buffy <task>`, `/model <lane>`, `/status`, `/clear` — and `null` for a sentence, which is a prompt, not an error. |
+| `TELEGRAM_LIMIT`, `chunkReply` | The 4,000-character ceiling, split on the boundaries a reader would break on: a blank line, then a line, then hard, and nothing is ever dropped. |
+| `TELEGRAM_ALLOWLIST_ENV`, `allowlistFromEnv`, `chatAllowed` | `TELEGRAM_ALLOWED_CHAT_IDS` as a fail-closed list: an unset allowlist allows nobody. |
+| `sameSecret` | The pure reference for the webhook's `X-Telegram-Bot-Api-Secret-Token` check; Node's `timingSafeEqual` is the authoritative one on a Node host. |
+| `telegramSessionKey`, `telegramStatus` | `tg:<chatId>` — the key the desktop rail's `telegram` group mirrors — and the `/status` answer: sessions, jobs and the repo sync SHAs. |
+| `ABSORB_STAGES`, `absorbPlan`, `ABSORB_TARGETS` | The four-stage flow (`inspect → license → distill → verify`) for a `repo`, an `agent` or an `app`. |
+| `PERMISSIVE_LICENSES`, `licenseAccepted`, `absorbRecord`, `noticeEntry` | Only MIT, Apache-2.0, BSD, ISC and CC0 are absorbed; anything else is a refusal. A record carries source, kind, licence, upstream URL and a full 40-character commit, and its line lands in `THIRD_PARTY_NOTICES.md`. |
+| `verifyBeforeClose` | Buffy's gate: goldens, the Rust compile, the declarations, and two counts that must be zero — primitive-block fallbacks and downscaled assets. |
+
+`crates/avante-engine/src/telegram.rs` mirrors the bridge's pure half in std
+Rust (`verify_secret`, `chunk_reply`, `parse_command`, the allowlist) so the
+two transports cannot drift; the transports themselves — `teloxide` long-polling
+and the site's webhook — read it rather than reimplementing it.
