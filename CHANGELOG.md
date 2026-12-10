@@ -120,6 +120,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (19ec438)
 - rebuild the avante engine (cca882b)
 - rebuild the avante engine (e426156)
 - rebuild the avante engine (7e9c267)
@@ -246,6 +247,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- the bot-facts run, and the status file at this head (818a5b5)
 - the absorption ledger opens with its first walked record (469da01)
 - the contract file, and the CLI table for the bridge and the gate (bc675cf)
 - the lanes, the free tier, jobs and the rail in the command table (c45e07e)
@@ -315,4 +317,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 348 commits scanned -->
+<!-- 351 commits scanned -->
