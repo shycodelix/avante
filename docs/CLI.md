@@ -35,3 +35,24 @@ Read `engine.caps` first, then validate the argument set with the SDK's
 with no process — and only then run the command. The two halves cannot drift:
 `scripts/test-ai-cli.mjs` asserts every id in this file appears in the SDK's
 registry and every usage string in its help is a copy of the usage here.
+
+## The agent layer
+
+The same module carries the half a terminal needs to *talk* to the engine, and
+it is pure for the same reason the command registry is: the answers are fixed
+by the arguments, so they can be tested without a browser or a process.
+
+| export | what it decides |
+| --- | --- |
+| `MODEL_POOL`, `EDGE_MODEL` | The open-weight catalog (fast / balanced / code / reason) and the local profile a visitor with no key gets. |
+| `pickModel({ task, keyed, health, prefer })` | One model per turn: the tier the task asks for, `ok` over unknown at the same tier, `down` never, a pin first, the edge profile when nothing is healthy or no key is set. |
+| `PERMISSION_MODES`, `cyclePermission` | Ask Before Edits → Auto-Accept Edits → Bypass Permissions, and an unknown mode reads as the safe one. |
+| `traceStep`, `formatElapsed` | The `Read app/room/page.js` badges and `Worked for 1m 04s`. |
+| `consolidate(tasks)`, `renderPlan(plan)` | The Buffy consolidator: dedupe by repo + normalised title, group by repo, order by dependency, and name a cycle instead of ordering it. |
+| `SPONSORS`, `sponsorFor(turn)`, `adsEnabled` | The one sponsored card a finished turn may show, rotated deterministically, always carrying `SPONSOR_DISCLOSURE`. |
+| `createAgentSession({ store })` | Scrollback (capped), chosen model, permission mode, the ad switch and the turn counter, persisted to any `getItem`/`setItem` pair and tolerant of a truncated row. |
+| `parseSlash(input)` | `/model`, `/buffy`, `/plan`, `/permissions`, `/ads`, `/clear` — and `null` for a sentence, which is a different thing from an unknown command. |
+
+`scripts/test-ai-cli.mjs` drives every branch of the table above: the router's
+five answers, the pill's cycle, the plan's ordering and its cycle report, the
+card's rotation and disclosure, and a session reloaded from a corrupt store.

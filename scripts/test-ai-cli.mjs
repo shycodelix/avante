@@ -17,6 +17,25 @@ import {
   commandById,
   validateArgs,
   renderHelp,
+  MODEL_POOL,
+  EDGE_MODEL,
+  MODEL_TIERS,
+  pickModel,
+  describeModel,
+  PERMISSION_MODES,
+  cyclePermission,
+  permissionMode,
+  traceStep,
+  formatElapsed,
+  consolidate,
+  renderPlan,
+  SPONSORS,
+  SPONSOR_DISCLOSURE,
+  sponsorFor,
+  adsEnabled,
+  createAgentSession,
+  parseSlash,
+  SLASH_COMMANDS,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
 
 const KINDS = new Set(["string", "number", "bool"]);
@@ -152,5 +171,152 @@ test("the engine facade answers the same device and sensitivity numbers as Rust"
     assert.ok(Math.abs(engine.lookGainFor("valorant", 0.382) - 1.0) < 0.01);
   } finally {
     engine.dispose();
+  }
+});
+
+/* ---------- the agent layer ---------- */
+
+test("the model pool is open-weight, tiered and answerable", () => {
+  assert.ok(MODEL_POOL.length >= 6, `a pool of ${MODEL_POOL.length} is not a pool`);
+  const ids = new Set(MODEL_POOL.map((model) => model.id));
+  assert.equal(ids.size, MODEL_POOL.length, "model ids are unique");
+  for (const model of MODEL_POOL) {
+    assert.ok(MODEL_TIERS.includes(model.tier), `${model.id} has tier ${model.tier}`);
+    assert.ok(model.context >= 8192, `${model.id} has no usable context`);
+    assert.ok(model.latencyMs > 0, `${model.id} has no latency estimate`);
+    assert.ok(typeof model.provider === "string" && model.provider.length > 0, `${model.id} names its gateway`);
+  }
+  assert.equal(EDGE_MODEL.provider, "local", "the edge profile says it is local");
+});
+
+test("the router never sends an unkeyed visitor to a gateway", () => {
+  const pick = pickModel({ task: "edit", keyed: false });
+  assert.equal(pick.model.id, EDGE_MODEL.id);
+  assert.equal(pick.reason, "offline");
+});
+
+test("the router answers the tier a task asks for", () => {
+  const edit = pickModel({ task: "edit", keyed: true });
+  assert.equal(edit.model.tier, "code", `an edit went to ${edit.model.id} (${edit.model.tier})`);
+  const plan = pickModel({ task: "plan", keyed: true });
+  assert.equal(plan.model.tier, "reason");
+  const chat = pickModel({ task: "chat", keyed: true });
+  assert.equal(chat.model.tier, "fast");
+});
+
+test("a down model is skipped and a pin outranks the router", () => {
+  const down = pickModel({ task: "edit", keyed: true, health: { "qwen3-coder": "down" } });
+  assert.notEqual(down.model.id, "qwen3-coder", "a down model was chosen");
+  const pinned = pickModel({ task: "chat", keyed: true, prefer: "glm-4" });
+  assert.equal(pinned.model.id, "glm-4");
+  assert.equal(pinned.reason, "pinned");
+  const pinnedDown = pickModel({ task: "chat", keyed: true, prefer: "glm-4", health: { "glm-4": "down" } });
+  assert.notEqual(pinnedDown.model.id, "glm-4", "a pinned model that is down is not used");
+});
+
+test("a pool with nothing healthy falls back to the edge profile", () => {
+  const health = Object.fromEntries(MODEL_POOL.map((model) => [model.id, "down"]));
+  const pick = pickModel({ task: "plan", keyed: true, health });
+  assert.equal(pick.model.id, EDGE_MODEL.id);
+  assert.equal(pick.reason, "all-down");
+});
+
+test("the model label names its lane", () => {
+  assert.match(describeModel(EDGE_MODEL), /offline/, "the edge profile reads as offline");
+  assert.match(describeModel(MODEL_POOL[0]), /free/, "a free gateway model reads as free");
+  assert.equal(describeModel(null), "no model");
+});
+
+test("the permission pill cycles three modes and never lands on an unknown one", () => {
+  assert.deepEqual(PERMISSION_MODES.map((mode) => mode.id), ["ask", "auto", "bypass"]);
+  assert.equal(cyclePermission("ask"), "auto");
+  assert.equal(cyclePermission("auto"), "bypass");
+  assert.equal(cyclePermission("bypass"), "ask");
+  assert.equal(permissionMode("nonsense").id, "ask", "an unknown mode reads as the safe one");
+});
+
+test("a trace badge and the elapsed timer read like an agent's", () => {
+  assert.equal(traceStep("Read", "app/room/page.js").text, "Read app/room/page.js");
+  assert.equal(traceStep("Nonsense").verb, "Read", "an unknown verb falls back to Read");
+  assert.equal(formatElapsed(12_000), "Worked for 12s");
+  assert.equal(formatElapsed(64_000), "Worked for 1m 04s");
+  assert.equal(formatElapsed(0), "Worked for 0s");
+  assert.equal(formatElapsed(Number.NaN), "Worked for 0s");
+});
+
+test("Buffy folds duplicate tasks and orders the rest by dependency", () => {
+  const plan = consolidate([
+    { id: "a", repo: "avante", title: "Re-record the bench baseline", kind: "performance" },
+    { id: "b", repo: "site", title: "Room  route metadata", blockedBy: ["a"], kind: "seo" },
+    { id: "a2", repo: "avante", title: "re-record the BENCH baseline" },
+    { id: "c", repo: "site", title: "Caption sweep verdict" },
+  ]);
+  assert.deepEqual(plan.duplicates, [{ id: "a2", of: "a" }], "the duplicated row is folded into the first");
+  assert.ok(plan.order.indexOf("a") < plan.order.indexOf("b"), "a blocker is ordered before the task it blocks");
+  assert.deepEqual(plan.groups.map((group) => group.repo), ["avante", "site"]);
+  assert.equal(plan.groups[1].tasks.length, 2);
+  assert.deepEqual(plan.cycles, []);
+  const text = renderPlan(plan);
+  assert.match(text, /### avante \(1\)/, "the plan names each repo");
+  assert.match(text, /duplicates folded: a2→a/);
+});
+
+test("a dependency cycle is named, not silently ordered", () => {
+  const plan = consolidate([
+    { id: "x", repo: "a", title: "one", blockedBy: ["y"] },
+    { id: "y", repo: "a", title: "two", blockedBy: ["x"] },
+    { id: "z", repo: "a", title: "three" },
+  ]);
+  assert.deepEqual(plan.cycles, ["x", "y"]);
+  assert.deepEqual(plan.order, ["z"], "the orderable work is still ordered");
+  assert.match(renderPlan(plan), /cannot order \(a cycle\): x, y/);
+  assert.match(renderPlan(consolidate([])), /Nothing to consolidate/);
+});
+
+test("the sponsored card rotates deterministically and is disclosed", () => {
+  assert.equal(sponsorFor(0).id, sponsorFor(SPONSORS.length).id, "the rotation wraps on its own length");
+  assert.equal(sponsorFor(1).id, SPONSORS[1].id);
+  const card = sponsorFor(3);
+  assert.equal(card.sponsored, true);
+  assert.equal(card.disclosure, SPONSOR_DISCLOSURE);
+  assert.match(card.disclosure, /subsidized/, "the card says what pays for it");
+  for (const sponsor of SPONSORS) {
+    assert.ok(!/\.(png|jpg|gif|mp4|webm)$/i.test(sponsor.url), `${sponsor.id} links a page, not an asset`);
+    assert.ok(sponsor.line.length > 20, `${sponsor.id} has a line worth reading`);
+  }
+  assert.equal(adsEnabled({}), true, "the slot is on unless switched off");
+  assert.equal(adsEnabled({ ads: false }), false);
+});
+
+test("the session keeps the newest rows, its settings, and survives a corrupt store", () => {
+  const memory = new Map();
+  const store = { getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) };
+  const session = createAgentSession({ store, limit: 3 });
+  session.append({ line: 1 }).append([{ line: 2 }, { line: 3 }, { line: 4 }]);
+  assert.equal(session.rows.length, 3, "the session is a window, not a log file");
+  session.setPermission("auto").setModel("qwen3-coder").setAds(false);
+  assert.equal(session.setPermission("bypass").permission, "bypass");
+  assert.equal(session.endTurn(), 1);
+  session.save();
+
+  const reloaded = createAgentSession({ store, limit: 3 });
+  assert.equal(reloaded.permission, "bypass", "the mode survives a reload");
+  assert.equal(reloaded.model, "qwen3-coder");
+  assert.equal(reloaded.ads, false);
+  assert.equal(reloaded.turn, 1);
+
+  memory.set("avante.agent.v1", '{"rows":[{"line":1}],"permission":"nonsense"');
+  const corrupt = createAgentSession({ store });
+  assert.equal(corrupt.permission, "ask", "a truncated session reads as the safe default");
+  assert.deepEqual(corrupt.rows, []);
+});
+
+test("the composer tells a slash command from a question", () => {
+  assert.equal(parseSlash("read the room page"), null, "a sentence is not a command");
+  assert.deepEqual(parseSlash("/model qwen3-coder"), { command: "model", arg: "qwen3-coder", known: true });
+  assert.equal(parseSlash("/buffy").known, true);
+  assert.equal(parseSlash("/nope").known, false, "an unknown slash command says so rather than being a question");
+  for (const command of SLASH_COMMANDS) {
+    assert.ok(parseSlash(`/${command.id}`).known, `${command.id} is in the list but does not parse`);
   }
 });
