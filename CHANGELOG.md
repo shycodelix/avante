@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the skill set — a plan, two tries, a cause, and no claim without a check (bd09662)
 - the voice, the bits, the memory and the jobs (3439d3b)
 - answer from the run's facts, order work safely, sync every repo (60a163d)
 - read a lane's answer from every shape a provider sends (bff944e)
@@ -126,6 +127,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (36b38db)
 - rebuild the avante engine (8d474f3)
 - rebuild the avante engine (a2578d3)
 - rebuild the avante engine (c993857)
@@ -309,6 +311,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp after the merge (33336a3)
 - restamp after the merge (c8f420b)
 - apply a /jobs command (77e5e08)
 - facts at dacdbe73714dc402211fcba87b01c5641af4ce67 (2f74e00)
@@ -336,4 +339,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 376 commits scanned -->
+<!-- 380 commits scanned -->
