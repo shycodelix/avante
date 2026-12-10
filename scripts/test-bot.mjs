@@ -348,3 +348,16 @@ test("/jobs adds, pauses, resumes and removes, and says one line each time", () 
   assert.equal(jobNotice({ prompt: "check" }, { ok: false }), "failed: check");
   assert.equal(jobNotice(null), "", "nothing to say is no message");
 });
+
+test("without the private folder the bot still remembers, from MEMORY.md", () => {
+  // CI has no `.internal`: the folder is not committed. The published mirror
+  // and the queue must be enough for status.json to carry memory and tasks.
+  const dir = mkdtempSync(join(tmpdir(), "avante-bot-"));
+  writeFileSync(join(dir, "package.json"), '{"version":"0.1.0"}');
+  writeFileSync(join(dir, "MEMORY.md"), "# Memory\n- the site deploys on Vercel\n- the engine default branch is master\n");
+  mkdirSync(join(dir, "plans"), { recursive: true });
+  writeFileSync(join(dir, "plans", "nightly-queue.md"), "- [ ] ship the voice\n- [x] landed already\n- [ ] apply the patch\n");
+  const status = collect(dir);
+  assert.deepEqual(status.memory, ["the site deploys on Vercel", "the engine default branch is master"]);
+  assert.deepEqual(status.tasks.map((task) => task.title), ["ship the voice", "apply the patch"]);
+});

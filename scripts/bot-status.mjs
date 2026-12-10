@@ -61,6 +61,19 @@ export function tasksIn(dir) {
     .map((name) => taskFrom(readFileSync(join(dir, name), "utf8"), name.replace(/\.md$/, "")));
 }
 
+/**
+ * The open items in `plans/nightly-queue.md`, as tasks. The private task logs
+ * are not committed, so a CI run uses the queue it can see.
+ */
+export function tasksFromQueue(text) {
+  return String(text || "")
+    .split("\n")
+    .map((line) => /^\s*-\s*\[ \]\s*(.+)$/.exec(line))
+    .filter(Boolean)
+    .slice(0, 12)
+    .map((match, index) => ({ id: `q${index + 1}`, title: match[1].trim(), state: "open", next: "" }));
+}
+
 /** The committed schedule (`plans/jobs.json`), so the live bot can list it. */
 export function jobsIn(root) {
   try {
@@ -95,15 +108,24 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } = 
       return "";
     }
   })();
+  const queue = readIfPresent(join(root, "plans", "nightly-queue.md"));
+  // The private folder is not committed, so a CI run has no `.internal` at all.
+  // The published `MEMORY.md` is the mirror that keeps the bot remembering.
+  const memory =
+    readIfPresent(join(internal, "AGENT_MEMORY.md")) || readIfPresent(join(root, "MEMORY.md"));
+  const tasks = (() => {
+    const logged = tasksIn(join(internal, "TASKS"));
+    return logged.length ? logged : tasksFromQueue(queue);
+  })();
   return {
     schema: 1,
     ...contextFromSources({
       handover: readIfPresent(join(internal, "HANDOVER_SUMMARY.md")),
-      queue: readIfPresent(join(root, "plans", "nightly-queue.md")),
+      queue,
       orders: ordersIn(join(internal, "ORDERS")),
       ledger: readIfPresent(join(internal, "SYNC_LEDGER.md")),
-      memory: readIfPresent(join(internal, "AGENT_MEMORY.md")),
-      tasks: tasksIn(join(internal, "TASKS")),
+      memory,
+      tasks,
       head: git(root, ["rev-parse", "--short", "HEAD"]),
       subject: git(root, ["log", "-1", "--format=%s"]),
       version,
