@@ -110,6 +110,24 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # A patch travels base64-encoded, or as a raw URL to a diff. An env value
+      # is never shell text, so nothing a payload says can reach a command line.
+      - name: Fetch the patch when a url came
+        if: env.PATCH_B64 == '' && env.PATCH_URL != ''
+        run: |
+          curl --fail --silent --show-error --location --max-time 30 "$PATCH_URL" -o /tmp/buffy.patch
+          test -s /tmp/buffy.patch
+          echo "patch fetched: $(wc -l < /tmp/buffy.patch) lines" >> "$GITHUB_STEP_SUMMARY"
+      - name: Write the base64 patch, when that is what came
+        if: env.PATCH_B64 != ''
+        run: printf '%s' "$PATCH_B64" | base64 -d > /tmp/buffy.patch
+      - name: Apply the patch
+        if: env.PATCH_B64 != '' || env.PATCH_URL != ''
+        run: |
+          git apply --check /tmp/buffy.patch
+          git apply /tmp/buffy.patch
+          git add -A
+
       - name: Work on the bot branch
         id: work
         run: |
@@ -130,24 +148,6 @@ jobs:
             git push -u origin "${{ steps.order.outputs.branch }}"
             echo "commit=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           fi
-
-      # A patch travels base64-encoded, or as a raw URL to a diff. An env value
-      # is never shell text, so nothing a payload says can reach a command line.
-      - name: Fetch the patch when a url came
-        if: env.PATCH_B64 == '' && env.PATCH_URL != ''
-        run: |
-          curl --fail --silent --show-error --location --max-time 30 "$PATCH_URL" -o /tmp/buffy.patch
-          test -s /tmp/buffy.patch
-          echo "patch fetched: $(wc -l < /tmp/buffy.patch) lines" >> "$GITHUB_STEP_SUMMARY"
-      - name: Write the base64 patch, when that is what came
-        if: env.PATCH_B64 != ''
-        run: printf '%s' "$PATCH_B64" | base64 -d > /tmp/buffy.patch
-      - name: Apply the patch
-        if: env.PATCH_B64 != '' || env.PATCH_URL != ''
-        run: |
-          git apply --check /tmp/buffy.patch
-          git apply /tmp/buffy.patch
-          git add -A
 
       - name: Refuse a diff that touches a protected path
         run: |
