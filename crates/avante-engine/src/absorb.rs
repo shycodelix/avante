@@ -145,9 +145,9 @@ pub struct AbsorbStage {
 pub fn absorb_plan(source: &str, kind: &str) -> (String, String, Vec<AbsorbStage>) {
     let name = source;
     let distill = if kind == "app" {
-        format!("port the patterns, discard the framework")
+        "port the patterns, discard the framework".to_string()
     } else {
-        format!("port the compute-heavy paths into the Rust core with typed bindings")
+        "port the compute-heavy paths into the Rust core with typed bindings".to_string()
     };
     (
         name.to_string(),
