@@ -51,6 +51,24 @@ import {
   SESSION_VIEWS,
   RAIL_GROUPS,
   railGroups,
+  TELEGRAM_LIMIT,
+  TELEGRAM_COMMANDS,
+  TELEGRAM_ALLOWLIST_ENV,
+  parseTelegramCommand,
+  telegramSessionKey,
+  chunkReply,
+  sameSecret,
+  allowlistFromEnv,
+  chatAllowed,
+  telegramStatus,
+  ABSORB_STAGES,
+  ABSORB_TARGETS,
+  PERMISSIVE_LICENSES,
+  licenseAccepted,
+  absorbRecord,
+  noticeEntry,
+  verifyBeforeClose,
+  absorbPlan,
   PROMPT_PROFILES,
   profileById,
   SAFETY,
@@ -401,7 +419,7 @@ test("a job moves queued → running → done, or stops as a gap", () => {
   assert.equal(jobNote(done), "1 of 2 verified · 1 gap");
 });
 
-test("the rail stacks pinned, project, active and history without repeating a row", () => {
+test("the rail stacks pinned, project, active, history and the bot's chats without repeating a row", () => {
   const now = 10 * 3_600_000;
   const groups = railGroups(
     [
@@ -409,6 +427,7 @@ test("the rail stacks pinned, project, active and history without repeating a ro
       { id: "j", title: "Project", project: "shycodelix-site", updatedAt: now - 11 * 3_600_000 },
       { id: "a", title: "Active", active: true, updatedAt: now - 30_000 },
       { id: "h", title: "History", updatedAt: now - 3 * 86_400_000 },
+      { id: "tg", title: "@avanteenginebot", kind: "telegram", updatedAt: now - 90_000 },
     ],
     now,
   );
@@ -416,6 +435,7 @@ test("the rail stacks pinned, project, active and history without repeating a ro
   assert.deepEqual(groups.projects.map((row) => row.id), ["j"]);
   assert.deepEqual(groups.active.map((row) => row.id), ["a"]);
   assert.deepEqual(groups.sessions.map((row) => row.id), ["h"]);
+  assert.deepEqual(groups.telegram.map((row) => row.id), ["tg"], "a remote chat is its own section");
   assert.equal(groups.pinned[0].age, "8h");
   assert.equal(groups.projects[0].age, "11h");
   assert.equal(groups.active[0].age, "now");
@@ -423,7 +443,7 @@ test("the rail stacks pinned, project, active and history without repeating a ro
   const total = Object.values(groups).reduce((sum, list) => sum + list.length, 0);
   assert.equal(total, 4, "a session appears in exactly one group");
   assert.equal(SESSION_VIEWS.length, 5, "the reference's five views");
-  assert.equal(RAIL_GROUPS.length, 4, "the reference's four groups");
+  assert.equal(RAIL_GROUPS.length, 5, "the reference's four groups plus the bot's chats");
 });
 
 
@@ -470,4 +490,71 @@ test("the ensemble plans one candidate per lane and judges only on evidence", ()
   assert.deepEqual(judgeCandidates([]).best, null);
   assert.equal(judgeCandidates([]).reason, "empty");
   assert.equal(judgeCandidates([{ id: "z", ok: false, complete: false, todos: 2 }]).reason, "no verifiable candidate");
+});
+
+/* ---------- the Telegram surface and the absorption gate ---------- */
+
+test("the bot's commands are the five, and a sentence is a prompt, not an error", () => {
+  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "buffy", "model", "status", "clear"]);
+  const buffy = parseTelegramCommand("/buffy re-record the bench");
+  assert.equal(buffy.command, "buffy");
+  assert.equal(buffy.arg, "re-record the bench");
+  assert.equal(buffy.known, true);
+  assert.equal(parseTelegramCommand("fix the bench"), null, "a sentence is a prompt");
+  assert.equal(parseTelegramCommand("/nonsense").known, false, "unknown but still a command");
+  assert.equal(telegramSessionKey(42), "tg:42", "the key the rail mirrors");
+  assert.equal(TELEGRAM_LIMIT, 4000);
+  assert.equal(TELEGRAM_ALLOWLIST_ENV, "TELEGRAM_ALLOWED_CHAT_IDS");
+});
+
+test("a reply chunks on the boundaries a reader would break on, and loses nothing", () => {
+  assert.deepEqual(chunkReply("short"), ["short"]);
+  assert.deepEqual(chunkReply(""), []);
+  const joined = chunkReply("a\n\nb\nc", 4);
+  assert.deepEqual(joined, ["a", "b\nc"], "a blank line first, then a line");
+  const hard = "x".repeat(10_000);
+  const chunks = chunkReply(hard, TELEGRAM_LIMIT);
+  assert.equal(chunks.join(""), hard, "nothing is dropped, not even a hard split");
+  for (const chunk of chunks) assert.ok(chunk.length <= TELEGRAM_LIMIT, "every chunk is sendable");
+});
+
+test("the secret check and the allowlist both fail closed", () => {
+  const long = "a".repeat(64);
+  assert.equal(sameSecret(long, long), true);
+  assert.equal(sameSecret(long, long.slice(0, 63)), false, "a truncated secret is refused");
+  assert.equal(sameSecret("", "x"), false);
+  assert.deepEqual(allowlistFromEnv(" 1, 2,,3 "), ["1", "2", "3"]);
+  assert.equal(chatAllowed([], "1"), false, "an unset allowlist allows nobody");
+  assert.equal(chatAllowed(["1", "2"], "1"), true);
+  assert.equal(chatAllowed(["1", "2"], "3"), false);
+  assert.equal(chatAllowed(["1", "2"], ""), false, "an update without a chat is refused");
+  assert.ok(telegramStatus({ sessions: [{ id: "tg:42" }], jobs: planJobs([{ id: "a", repo: "avante", title: "one" }]) }).includes("1 of 1 verified · 1 queued"));
+  assert.ok(telegramStatus({ pins: [{ consumer: "clipfarm", revision: `${"a".repeat(39)}b` }] }).includes("clipfarm: aaaaaaaaaaa"), "pins print short");
+});
+
+test("the absorption gate refuses an unlicensed source and closes only on evidence", () => {
+  assert.deepEqual(ABSORB_STAGES, ["inspect", "license", "distill", "verify"]);
+  assert.deepEqual(ABSORB_TARGETS, ["repo", "agent", "app"]);
+  for (const id of PERMISSIVE_LICENSES) assert.equal(licenseAccepted(id), true, `${id} is on the list`);
+  assert.equal(licenseAccepted("GPL-3.0"), false, "a copyleft source is refused, not reviewed");
+  const sha = "a".repeat(40);
+  const record = absorbRecord({ source: "anomalyco/rune", kind: "agent", license: "MIT", commit: sha, url: "https://github.com/anomalyco/rune" });
+  assert.equal(record.stages.length, 4, "the record walks the four stages");
+  assert.equal(record.notice, "THIRD_PARTY_NOTICES.md", "attribution has a destination");
+  assert.match(noticeEntry(record), /— MIT — upstream https:\/\/github\.com\/anomalyco\/rune @ a{40}/);
+  assert.throws(() => absorbRecord({ source: "x", license: "GPL-3.0", commit: sha }), /not on the permissive list/, "a licence outside the list is a refusal");
+  assert.throws(() => absorbRecord({ source: "x", license: "MIT", commit: "short" }), /40-character/, "a short sha is refused, the way a pin is");
+  assert.throws(() => absorbRecord({ source: "", license: "MIT", commit: sha }), /source is required/);
+
+  const clean = verifyBeforeClose({ golden: true, cargo: true, tsc: true, primitiveBlocks: 0, downscales: 0 });
+  assert.deepEqual(clean, { ok: true, reasons: [] }, "a clean session closes");
+  const dirty = verifyBeforeClose({ golden: false, cargo: true, tsc: false, primitiveBlocks: 2, downscales: 1 });
+  assert.equal(dirty.ok, false, "every check has to be true before close");
+  assert.match(dirty.reasons.join(" | "), /golden fixtures did not run/);
+  assert.match(dirty.reasons.join(" | "), /2 primitive-block fallback/);
+  assert.match(dirty.reasons.join(" | "), /1 downscaled asset/);
+  const plan = absorbPlan("anomalyco/rune", { kind: "agent" });
+  assert.equal(plan.stages[3].stage, "verify", "the fourth stage is the gate");
+  assert.match(plan.stages[2].ask, /into the Rust core/, "a repo or agent port names the Rust core");
+  assert.match(absorbPlan("a tool", { kind: "app" }).stages[2].ask, /discard the framework/, "an app absorption names what it discards");
 });

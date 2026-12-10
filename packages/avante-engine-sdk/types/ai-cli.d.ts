@@ -222,6 +222,7 @@ export interface RailSession {
   id: string;
   title: string;
   repo?: string;
+  kind?: "telegram";
   pinned?: boolean;
   project?: string;
   active?: boolean;
@@ -229,9 +230,53 @@ export interface RailSession {
 }
 
 export declare const SESSION_VIEWS: SessionView[];
-export declare const RAIL_GROUPS: ("pinned" | "projects" | "active" | "sessions")[];
+export declare const RAIL_GROUPS: ("pinned" | "projects" | "active" | "sessions" | "telegram")[];
 export declare function relativeAge(now: number, then: number): string;
 export declare function railGroups(
   sessions?: RailSession[],
   now?: number,
-): { pinned: (RailSession & { age: string })[]; projects: (RailSession & { age: string })[]; active: (RailSession & { age: string })[]; sessions: (RailSession & { age: string })[] };
+): { pinned: (RailSession & { age: string })[]; projects: (RailSession & { age: string })[]; active: (RailSession & { age: string })[]; sessions: (RailSession & { age: string })[]; telegram: (RailSession & { age: string })[] };
+
+/* ---------- the Telegram surface and the absorption gate ---------- */
+
+export declare const TELEGRAM_LIMIT: number;
+export declare const TELEGRAM_COMMANDS: { id: string; summary: string }[];
+export declare const TELEGRAM_ALLOWLIST_ENV: string;
+export declare function parseTelegramCommand(input?: string): { command: string; arg: string; known: boolean } | null;
+export declare function telegramSessionKey(chatId: string | number): string;
+export declare function chunkReply(text?: string, limit?: number): string[];
+export declare function sameSecret(expected?: string, provided?: string): boolean;
+export declare function allowlistFromEnv(value?: string): string[];
+export declare function chatAllowed(list?: string[], chatId?: string): boolean;
+export declare function telegramStatus(input?: {
+  sessions?: RailSession[];
+  jobs?: Job[];
+  pins?: { consumer?: string; repo?: string; revision?: string }[];
+}): string;
+
+export declare const ABSORB_STAGES: ("inspect" | "license" | "distill" | "verify")[];
+export declare const ABSORB_TARGETS: ("repo" | "agent" | "app")[];
+export declare const PERMISSIVE_LICENSES: string[];
+export declare function licenseAccepted(id?: string): boolean;
+export interface AbsorbRecord {
+  source: string;
+  kind: "repo" | "agent" | "app";
+  license: string;
+  commit: string;
+  url: string;
+  notice: string;
+  stages: { stage: "inspect" | "license" | "distill" | "verify"; done: boolean }[];
+}
+export declare function absorbRecord(input?: { source?: string; kind?: "repo" | "agent" | "app"; license?: string; commit?: string; url?: string }): AbsorbRecord;
+export declare function noticeEntry(record: AbsorbRecord): string;
+export declare function verifyBeforeClose(input?: {
+  golden?: boolean;
+  cargo?: boolean;
+  tsc?: boolean;
+  primitiveBlocks?: number;
+  downscales?: number;
+}): { ok: boolean; reasons: string[] };
+export declare function absorbPlan(
+  source: string,
+  options?: { kind?: "repo" | "agent" | "app" },
+): { source: string; kind: "repo" | "agent" | "app"; stages: { stage: "inspect" | "license" | "distill" | "verify"; ask: string }[] };

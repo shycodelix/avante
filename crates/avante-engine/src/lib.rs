@@ -20,6 +20,7 @@ pub mod procgen;
 pub mod scene;
 pub mod sens;
 pub mod stream;
+pub mod telegram;
 pub mod vehicle;
 pub mod world;
 
