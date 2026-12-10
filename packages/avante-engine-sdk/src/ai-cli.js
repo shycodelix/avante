@@ -891,6 +891,7 @@ export const TELEGRAM_COMMANDS = [
   { id: "model", summary: "List the lanes, or pin one with /model <lane>." },
   { id: "status", summary: "Active worker sessions, cron jobs and the repo sync SHAs." },
   { id: "improve", summary: "Propose a verified change (/improve <target> <instruction>)." },
+  { id: "absorb", summary: "Plan an absorption (/absorb <repo|agent|app> <source>)." },
   { id: "clear", summary: "Reset this chat's session context." },
   { id: "reset", summary: "The same reset, by its plain-English name." },
 ];

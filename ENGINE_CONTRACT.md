@@ -44,7 +44,8 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   anything else.
 - **The bot's two transports share one pure half.** `@avanteenginebot` is
   `teloxide` long-polling (desktop) and the site's webhook (Node), both reading
-  the same command set, 4,000-char chunking, secret check, fail-closed
+  the same command set (`start`, `buffy`, `model`, `status`, `improve`,
+  `absorb`, `clear`, `reset`), 4,000-char chunking, secret check, fail-closed
   allowlist, `tg:<chatId>` session key and **750 ms coalesce window**
   (`TELEGRAM_COALESCE_MS` / `COALESCE_MS`): messages posted faster than the
   window read as one prompt, because Telegram splits a long paste into several
@@ -56,6 +57,16 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   lane; a persona fallback or zero hops is never presented as a model answer,
   and every failure names its cause and the env var that fixes it. The
   provider-resolved `route.id` is what `/model` reports.
+- **The lane that answered last is asked first next turn.** `orderPool` takes a
+  sticky lane id (the circuit's `lastOk`) and promotes it within its own tier:
+  the model that picked up request 1 picks up request 50. A lane that is
+  cooling, pinned away or absent falls through to the plain rotation.
+- **The bridge plans mutations; it never performs them.** `/absorb` and
+  `/improve` hand back the stage plan and the refusal rules — a serverless
+  webhook holds no checkout and no toolchain. The
+  `Inspect → Branch → Apply → VerifyBeforeClose → Commit → Push` pipeline runs
+  where git and the toolchains exist (a CI runner, Buffy's worker sessions);
+  the bridge's job is the plan, the gate and the honest report, not the write.
 
 ## Absorption
 
