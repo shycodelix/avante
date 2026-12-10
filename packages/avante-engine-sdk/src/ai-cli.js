@@ -1142,3 +1142,189 @@ export function absorbPlan(source, { kind = "repo" } = {}) {
     ],
   };
 }
+/* -------------------------------------------------------------------------
+   The bot's context, and what the free budget may buy.
+
+   Andy's report from 00:15 is the reason this section exists: the transport
+   answered, and the answer said "email shycodelix@gmail.com to check". The
+   bridge had a model and no facts. These functions turn the run's own files
+   into the facts, answer a state question from them without a model, and give
+   a lane a prompt that may not send Andy off to email himself.
+   ------------------------------------------------------------------------- */
+
+/** The owner. Only this chat id may start a work order (section 12.3). */
+export const BOT_OWNER = { id: "8576940346", handle: "shycodelix" };
+
+/** Section 12.4's persona, in one sentence, used by every surface. */
+export const BOT_PERSONA =
+  "Avante Engine's assistant, for Andy only. Plain English: say what you know, say what you do not know, offer the next step.";
+
+/**
+ * The questions that ask about the work itself rather than for code. Andy's
+ * two from 00:08 are the fixtures: "are you doing the updates" and "is this
+ * being worked on now". A match is answered from the status file, not a lane,
+ * so the answer cannot be a guess and cannot be "email us".
+ */
+const STATE_PATTERNS = [
+  /\bare (you|we|they) (doing|working on|on|still)\b/i,
+  /\bis (this|it|that) being (worked|done|handled|updated)\b/i,
+  /\bbeing worked on\b/i,
+  /\bwhat('s| is| was) (the )?(status|state)\b/i,
+  /\b(any )?(updates?|progress)\b/i,
+  /\bwhat (changed|happened|did you do)\b/i,
+  /\bwhat('s| is) next\b/i,
+  /\bnightly queue\b/i,
+];
+
+/** True when a prompt asks about the run, the queue or the work orders. */
+export function isStateQuestion(text) {
+  const question = String(text || "");
+  return STATE_PATTERNS.some((pattern) => pattern.test(question));
+}
+
+const HEADING = /^##\s+/;
+
+/**
+ * The facts a bot answers from, read from the files a run writes.
+ *
+ * Every argument is text or a small list, so the caller (a Telegram worker, a
+ * serverless route, a test) decides where the bytes came from. `orders` is the
+ * open list only: a closed order is history, not a claim on the work.
+ */
+export function contextFromSources({
+  handover = "",
+  queue = "",
+  orders = [],
+  ledger = "",
+  head = "",
+  subject = "",
+  version = "",
+  generated = "",
+} = {}) {
+  const headings = String(handover)
+    .split("\n")
+    .filter((line) => HEADING.test(line));
+  const lastRun = headings.length ? headings[headings.length - 1].replace(HEADING, "").trim() : "";
+  const queueRaw = String(queue)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  // A queue file is a list with a paragraph above it. When it has list items,
+  // the list is the queue; the prose stays out of the bot's answer.
+  const listed = queueRaw.filter((line) => /^[-*]\s/.test(line));
+  const queueLines = (listed.length ? listed : queueRaw).slice(-20);
+  const ledgerLines = String(ledger)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const open = (Array.isArray(orders) ? orders : []).filter(
+    (order) => order && order.state !== "closed" && order.state !== "done"
+  );
+  return {
+    version: String(version || ""),
+    engine: { head: String(head || ""), subject: String(subject || "") },
+    run: { last: lastRun },
+    queue: queueLines,
+    orders: open.map((order) => ({
+      id: String(order.id || ""),
+      title: String(order.title || ""),
+      state: String(order.state || "open"),
+    })),
+    sync: {
+      line: ledgerLines.length ? ledgerLines[ledgerLines.length - 1] : "",
+    },
+    generated: String(generated || ""),
+  };
+}
+
+/**
+ * The plain-English answer to a state question. Facts only, and honest about
+ * the edge of what it read. Never names an email address and never claims the
+ * information is missing while it holds the file that answers.
+ */
+export function statusBrief(context = {}) {
+  const engine = context.engine || {};
+  const run = context.run || {};
+  const orders = Array.isArray(context.orders) ? context.orders : [];
+  const queue = Array.isArray(context.queue) ? context.queue : [];
+  const lines = ["Avante Engine status, from the engine's own files."];
+  lines.push(
+    engine.head
+      ? `Engine master: ${engine.head}${engine.subject ? ` — ${engine.subject}` : ""}.`
+      : "Engine head: not recorded in the status file yet."
+  );
+  lines.push(run.last ? `Last recorded run: ${run.last}.` : "Last run: not recorded yet.");
+  lines.push(
+    orders.length
+      ? `Open work orders: ${orders.length} — ${orders.map((order) => `${order.title} (${order.state})`).join("; ")}.`
+      : "Open work orders: none right now."
+  );
+  lines.push(queue.length ? `Queue, as last written:\n${queue.join("\n")}` : "Queue: nothing written to plans/nightly-queue.md.");
+  lines.push(context.sync?.line ? `Last sync: ${context.sync.line}` : "Last sync: no ledger line yet.");
+  lines.push(
+    context.generated
+      ? `Source: avante status, generated ${context.generated}. Facts only — no model was asked.`
+      : "Source: avante status. Facts only — no model was asked."
+  );
+  lines.push("Anything newer than that file is not known to me yet: /status reads it again, /order <task> starts a work order.");
+  return lines.join("\n");
+}
+
+/** The prompt a lane gets, so a lane can answer about the work without guessing. */
+export function botSystemPrompt(context = {}) {
+  const facts = statusBrief(context).replace(/^Avante Engine status, from the engine's own files\.\n?/, "");
+  return [
+    BOT_PERSONA,
+    "You are answering on Telegram, for the owner of this engine.",
+    "Answer from the facts below. If a fact is missing, say it is not recorded yet and name the file or command that would record it.",
+    "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
+    "Name the lane and the model that answered; the transport adds that line.",
+    "",
+    "Facts:",
+    facts,
+  ].join("\n");
+}
+
+/* -------------------------------------------------------------------------
+   Section 13 — the sponsor budget. The router reads this, never a card.
+   ------------------------------------------------------------------------- */
+
+/**
+ * Today's spendable cents from the sponsor slot: impressions at the quoted
+ * cost per mille, plus clicks at the quoted cost per click. Both are the
+ * sponsor's numbers, so a slot that earns nothing yields nothing.
+ */
+export function dailyCap({ impressions = 0, clicks = 0, cpmCents = 0, cpcCents = 0 } = {}) {
+  const perMille = Math.round((Number(impressions) * Number(cpmCents)) / 1000);
+  const perClick = Math.round(Number(clicks) * Number(cpcCents));
+  return Math.max(0, (Number.isFinite(perMille) ? perMille : 0) + (Number.isFinite(perClick) ? perClick : 0));
+}
+
+/**
+ * Whether the router may buy a paid open-weight lane, and the one line it says
+ * when it may not. Free lanes are always tried first; a long job never spends
+ * the budget, so the paid cents go to the short interactive prompts.
+ */
+export function budgetPlan({ incomeCents = 0, spendCents = 0, task = "chat" } = {}) {
+  const remaining = Math.max(0, Math.round(Number(incomeCents) || 0) - Math.round(Number(spendCents) || 0));
+  const paidAllowed = remaining > 0 && task !== "long-job";
+  return {
+    freeFirst: true,
+    paidAllowed,
+    remainingCents: remaining,
+    line: paidAllowed
+      ? `free lanes first; ${remaining} sponsor cents can fill a gap`
+      : task === "long-job"
+        ? "free lanes only: long jobs run at night, the budget is for short prompts"
+        : "free lanes only: the sponsor budget is spent for today",
+  };
+}
+
+/** One row of `.internal/BUDGET.md`. */
+export const BUDGET_HEADER = "| day | spend (cents) | impressions | clicks | lanes bought |\n| --- | --- | --- | --- | --- |";
+
+/** The ledger row for one day, in the order the header names. */
+export function budgetLine({ day = "", spendCents = 0, impressions = 0, clicks = 0, lanes = [] } = {}) {
+  const named = (Array.isArray(lanes) ? lanes : []).filter(Boolean).join(", ") || "none";
+  return `| ${day} | ${Math.round(Number(spendCents) || 0)} | ${Math.round(Number(impressions) || 0)} | ${Math.round(Number(clicks) || 0)} | ${named} |`;
+}

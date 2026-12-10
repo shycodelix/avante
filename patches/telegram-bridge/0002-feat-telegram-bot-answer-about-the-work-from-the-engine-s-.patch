@@ -1,0 +1,379 @@
+From 2fdca38e12353319ed848cacd75f4e9192d1e816 Mon Sep 17 00:00:00 2001
+From: avante-sync <avante-sync@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 16:37:52 +0000
+Subject: [PATCH] feat(telegram,bot): answer about the work from the engine's
+ status file
+
+The bridge had a model and no facts, so a question about the run came back as
+'email shycodelix@gmail.com to check'. It now reads status.json from the
+engine's master branch (60 s cache), answers a state question from those facts
+without asking a lane, and gives every other prompt the same facts as a system
+message. /status carries the brief too. The facts come from ai-cli.js's
+contextFromSources/statusBrief, so the bot and the run read one source.
+---
+ app/api/telegram/webhook/route.server.js | 79 ++++++++++++++++++--
+ packages/avante-engine/src/agent.js      | 95 ++++++++++++++++++++++++
+ scripts/test-telegram-webhook.mjs        | 58 ++++++++++++++-
+ 3 files changed, 222 insertions(+), 10 deletions(-)
+
+diff --git a/app/api/telegram/webhook/route.server.js b/app/api/telegram/webhook/route.server.js
+index 1457664..a6e23b5 100644
+--- a/app/api/telegram/webhook/route.server.js
++++ b/app/api/telegram/webhook/route.server.js
+@@ -20,7 +20,9 @@ import { timingSafeEqual } from "node:crypto";
+ // depth: the server build did, and the deploy failed on it twice.
+ import { askShell } from "../../../../lib/ask.js";
+ import {
++  botSystemPrompt,
+   consolidate,
++  contextFromStatus,
+   createAgentSession,
+   EDGE_MODEL,
+   MODEL_LANES,
+@@ -41,6 +43,8 @@ import {
+   telegramStatus,
+   TELEGRAM_COALESCE_MS,
+   coalesceTexts,
++  isStateQuestion,
++  statusBrief,
+ } from "../../../../packages/avante-engine/src/agent.js";
+ 
+ export const runtime = "nodejs";
+@@ -123,6 +127,33 @@ function buffyPlan(task) {
+   return [renderPlan(plan).trim(), `gate: ${gate.ok ? "VerifyBeforeClose ok — goldens, cargo, tsc, zero primitive blocks, zero downscales" : gate.reasons.join("; ")}`].join("\n\n");
+ }
+ 
++/**
++ * The engine's status file (section 12.4).
++ *
++ * The bot's facts live in `avante/.internal/`, which is private and not in this
++ * deployment. `scripts/bot-status.mjs` writes the same facts, without the
++ * handover prose, to `status.json` at the engine's master branch; this route
++ * reads that file. A minute of caching keeps a chatty session to one fetch, and
++ * a failed read keeps the last good facts rather than answering from nothing.
++ */
++const STATUS_URL =
++  process.env.AVANTE_STATUS_URL || "https://raw.githubusercontent.com/shycodelix/avante/master/status.json";
++let statusCache = { at: 0, context: null };
++
++async function avanteStatus() {
++  if (statusCache.context && Date.now() - statusCache.at < 60_000) return statusCache.context;
++  try {
++    const res = await fetch(STATUS_URL, { headers: { accept: "application/json" } });
++    if (!res.ok) return statusCache.context;
++    const data = await res.json().catch(() => null);
++    if (!data) return statusCache.context;
++    statusCache = { at: Date.now(), context: data };
++    return data;
++  } catch {
++    return statusCache.context;
++  }
++}
++
+ // The lane a chat's last real answer came from, per chat: a `/model` question
+ // is answered with the truth about this deployment, not a table of wishes.
+ const lanes = new Map();
+@@ -215,14 +246,28 @@ async function coalesceWindow(chatId, text) {
+  * hops) is not a model answering, so it is null here and the shell's keyed
+  * lane gets the turn before any diagnostic is rendered.
+  */
+-async function askChatRouter(prompt, origin) {
++async function askChatRouter(prompt, origin, system = "") {
+   const clock = new AbortController();
+   const timer = setTimeout(() => clock.abort(), 20_000);
+   try {
++    // The facts ride as a system message when the deployment has them, so a
++    // lane answers about the work from the same file the facts answer comes
++    // from. Without them the prompt is unchanged.
++    const body = system
++      ? {
++          bot: "freemilk",
++          messages: [
++            { role: "system", content: system },
++            { role: "user", content: prompt },
++          ],
++          rtk: false,
++          pinned: "auto",
++        }
++      : { bot: "freemilk", prompt, rtk: false, pinned: "auto" };
+     const res = await fetch(new URL("/api/chat", origin), {
+       method: "POST",
+       headers: { "content-type": "application/json" },
+-      body: JSON.stringify({ bot: "freemilk", prompt, rtk: false, pinned: "auto" }),
++      body: JSON.stringify(body),
+       signal: clock.signal,
+     });
+     if (!res.ok) return null;
+@@ -288,7 +333,7 @@ async function dispatchBuffy(instruction, target) {
+   return { wired: true, repo, actions: `https://github.com/${repo}/actions/workflows/buffy.yml` };
+ }
+ 
+-function answer(parsed, prompt) {
++function answer(parsed, prompt, status = null) {
+   switch (parsed.command) {
+     case "start":
+       return `Avante Engine — the desk's agent, on the phone. Commands: ${TELEGRAM_COMMANDS.map((entry) => `/${entry.id}`).join(", ")}. A sentence is a prompt.`;
+@@ -311,7 +356,10 @@ function answer(parsed, prompt) {
+       const { session } = chat(prompt.chat.id);
+       const answered = lastLane(prompt.chat.id);
+       const laneLine = answered?.model ? `last answering lane: ${answered.model} (${answered.lane})` : "last answering lane: none — no model is configured or reachable on this host";
+-      return `${telegramStatus({ sessions: [{ id: prompt.chat.id, title: `@${prompt.from?.username || prompt.chat.id}` }], jobs: planJobs([]) })}\nturns: ${session.turn}\n${laneLine}`;
++      // Section 12.4: /status carries the facts, so it answers the same
++      // question the free text does and not only the session's counters.
++      const facts = status ? `\n\n${statusBrief(contextFromStatus(status))}` : "";
++      return `${telegramStatus({ sessions: [{ id: prompt.chat.id, title: `@${prompt.from?.username || prompt.chat.id}` }], jobs: planJobs([]) })}\nturns: ${session.turn}\n${laneLine}${facts}`;
+     }
+     case "absorb": {
+       // The gate's plan, not the mutation itself: a serverless webhook holds
+@@ -386,7 +434,8 @@ export async function POST(request) {
+     : "";
+ 
+   if (parsed && parsed.command !== "improve") {
+-    const reply = answer(parsed, { chat: message.chat, from: message.from });
++    const status = parsed.command === "status" ? await avanteStatus() : null;
++    const reply = answer(parsed, { chat: message.chat, from: message.from }, status);
+     await say(token, chatId, reply);
+     return new Response(null, { status: 204 });
+   }
+@@ -423,8 +472,26 @@ export async function POST(request) {
+     if (!merged) return new Response(null, { status: 204 });
+     askText = merged;
+   }
++  // The engine's facts, from `status.json`. A question about the work is
++  // answered from this file and not from a lane: the 00:15 bug was a model
++  // replying "email shycodelix@gmail.com to check" to exactly this question.
++  const status = await avanteStatus();
++  const facts = status ? contextFromStatus(status) : null;
++  if (!improve && isStateQuestion(askText)) {
++    const brief = facts
++      ? statusBrief(facts)
++      : "The engine's status file could not be read just now, so I have no facts to answer from. Nothing is lost: /status tries again. What I can say is that this bridge is up and your message arrived.";
++    rememberLane(chatId, facts ? "avante status" : "status read failed", facts ? "facts (no model)" : "no model");
++    session.append([
++      { kind: "cmd", text },
++      { kind: "out", text: brief.slice(0, TELEGRAM_LIMIT) },
++    ]);
++    await say(token, chatId, brief);
++    return new Response(null, { status: 204 });
++  }
++
+   let reply = "";
+-  const routed = await askChatRouter(askText, request.url);
++  const routed = await askChatRouter(askText, request.url, facts ? botSystemPrompt(facts) : "");
+   if (routed) {
+     rememberLane(chatId, routed.lane, routed.model);
+     reply = `${routed.reply}\nlane: ${routed.lane}`;
+diff --git a/packages/avante-engine/src/agent.js b/packages/avante-engine/src/agent.js
+index 42684c3..b323ad4 100644
+--- a/packages/avante-engine/src/agent.js
++++ b/packages/avante-engine/src/agent.js
+@@ -752,3 +752,98 @@ export function absorbPlan(source, { kind = "repo" } = {}) {
+     ],
+   };
+ }
++
++/* ---------------------------------------------------------------------------
++   The bot's context (vendored from the engine's `ai-cli.js`, section 12.4).
++
++   The bridge answers about the run from `status.json` at the engine's master
++   branch, which `scripts/bot-status.mjs` writes from the handover summary, the
++   queue, the open orders and the sync ledger. These functions decide whether a
++   prompt is a question about the work, and turn the facts into the answer.
++   The upstream copy is the source of truth; this one is what the route imports.
++   --------------------------------------------------------------------------- */
++
++export const BOT_PERSONA =
++  "Avante Engine's assistant, for Andy only. Plain English: say what you know, say what you do not know, offer the next step.";
++
++const STATE_PATTERNS = [
++  /\bare (you|we|they) (doing|working on|on|still)\b/i,
++  /\bis (this|it|that) being (worked|done|handled|updated)\b/i,
++  /\bbeing worked on\b/i,
++  /\bwhat('s| is| was) (the )?(status|state)\b/i,
++  /\b(any )?(updates?|progress)\b/i,
++  /\bwhat (changed|happened|did you do)\b/i,
++  /\bwhat('s| is) next\b/i,
++  /\bnightly queue\b/i,
++];
++
++/** True when a prompt asks about the run, the queue or the work orders. */
++export function isStateQuestion(text) {
++  const question = String(text || "");
++  return STATE_PATTERNS.some((pattern) => pattern.test(question));
++}
++
++/**
++ * The engine's status file as the facts the answer is built from. Every field
++ * is optional: a file from an older engine still answers, and says less.
++ */
++export function contextFromStatus(data) {
++  const status = data && typeof data === "object" ? data : {};
++  const engine = status.engine || {};
++  const run = status.run || {};
++  return {
++    version: String(status.version || ""),
++    engine: { head: String(engine.head || ""), subject: String(engine.subject || "") },
++    run: { last: String(run.last || "") },
++    queue: Array.isArray(status.queue) ? status.queue.map(String) : [],
++    orders: Array.isArray(status.orders)
++      ? status.orders.filter((order) => order && order.state !== "closed" && order.state !== "done")
++      : [],
++    sync: { line: String(status.sync?.line || "") },
++    generated: String(status.generated || ""),
++  };
++}
++
++/** The plain-English answer to a state question, from the facts alone. */
++export function statusBrief(context = {}) {
++  const engine = context.engine || {};
++  const run = context.run || {};
++  const orders = Array.isArray(context.orders) ? context.orders : [];
++  const queue = Array.isArray(context.queue) ? context.queue : [];
++  const lines = ["Avante Engine status, from the engine's own files."];
++  lines.push(
++    engine.head
++      ? `Engine master: ${engine.head}${engine.subject ? ` — ${engine.subject}` : ""}.`
++      : "Engine head: not recorded in the status file yet."
++  );
++  lines.push(run.last ? `Last recorded run: ${run.last}.` : "Last run: not recorded yet.");
++  lines.push(
++    orders.length
++      ? `Open work orders: ${orders.length} — ${orders.map((order) => `${order.title} (${order.state})`).join("; ")}.`
++      : "Open work orders: none right now."
++  );
++  lines.push(queue.length ? `Queue, as last written:\n${queue.join("\n")}` : "Queue: nothing written to plans/nightly-queue.md.");
++  lines.push(context.sync?.line ? `Last sync: ${context.sync.line}` : "Last sync: no ledger line yet.");
++  lines.push(
++    context.generated
++      ? `Source: avante status, generated ${context.generated}. Facts only — no model was asked.`
++      : "Source: avante status. Facts only — no model was asked."
++  );
++  lines.push("Anything newer than that file is not known to me yet: /status reads it again, /order <task> starts a work order.");
++  return lines.join("\n");
++}
++
++/** The prompt a lane gets, so it answers about the work from the same facts. */
++export function botSystemPrompt(context = {}) {
++  const facts = statusBrief(context).replace(/^Avante Engine status, from the engine's own files\.\n?/, "");
++  return [
++    BOT_PERSONA,
++    "You are answering on Telegram, for the owner of this engine.",
++    "Answer from the facts below. If a fact is missing, say it is not recorded yet and name the file or command that would record it.",
++    "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
++    "Name the lane and the model that answered; the transport adds that line.",
++    "",
++    "Facts:",
++    facts,
++  ].join("\n");
++}
+diff --git a/scripts/test-telegram-webhook.mjs b/scripts/test-telegram-webhook.mjs
+index 479c836..069a555 100644
+--- a/scripts/test-telegram-webhook.mjs
++++ b/scripts/test-telegram-webhook.mjs
+@@ -28,14 +28,27 @@ const SECRET = "s3cret-webhook-value";
+ const BOT = "123:test-token";
+ // The owner first, then the chats this file uses. 999999 is deliberately not
+ // on it: that is the chat the refusal test asks from.
+-const ALLOWED = "8576940346,424242,515151,616161,717171,818181";
++const ALLOWED = "8576940346,424242,515151,616161,717171,818181,919191,929292,939393";
+ 
+ let sends = [];
+ let chatRequests = [];
+ let shellRequests = [];
++let statusRequests = 0;
+ let nextChat = () => new Response("{}", { status: 500 });
+ let nextShell = () => new Response("{}", { status: 500 });
+ 
++// The engine's `status.json`, as `scripts/bot-status.mjs` writes it.
++const STATUS = {
++  schema: 1,
++  version: "0.1.0",
++  engine: { head: "c2564eb", subject: "the master merge" },
++  run: { last: "Pass 20 — the master merge, the lane's answer shape" },
++  queue: ["- [ ] site: apply the patches"],
++  orders: [{ id: "o1", title: "teach the bot the run's facts", state: "open" }],
++  sync: { line: "| 2026-12-10 | 96f50bb | site | 96f50bb | ok | Vercel: live |" },
++  generated: "2026-12-10T16:34:09.590Z",
++};
++
+ function json(body, status = 200) {
+   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+ }
+@@ -44,8 +57,13 @@ function installFetch() {
+   sends = [];
+   chatRequests = [];
+   shellRequests = [];
++  statusRequests = 0;
+   globalThis.fetch = async (url, init = {}) => {
+     const href = typeof url === "string" ? url : url?.href || String(url);
++    if (href.startsWith("https://raw.githubusercontent.com/")) {
++      statusRequests += 1;
++      return json(STATUS);
++    }
+     if (href.startsWith("https://api.telegram.org/")) {
+       const method = href.split("/").pop();
+       sends.push({ method, body: init.body ? JSON.parse(init.body) : {} });
+@@ -172,7 +190,8 @@ test("a real prompt is answered by the lane that answered it", async () => {
+   const res = await POST(post("is the engine up?", 424242));
+   assert.equal(res.status, 204);
+   assert.equal(chatRequests.length, 1, "the prompt went to the multi-lane router");
+-  assert.equal(chatRequests[0].prompt, "is the engine up?");
++  assert.equal(chatRequests[0].messages[1].content, "is the engine up?", "the question is the user message");
++  assert.match(chatRequests[0].messages[0].content, /Avante Engine's assistant/, "the facts ride as a system message");
+   const [text] = sentText();
+   assert.match(text, /the engine is up/);
+   assert.match(text, /lane: OpenRouter \(recursive\/flint-v1\.1:free\)/);
+@@ -200,7 +219,7 @@ test("two updates inside the coalesce window become one prompt and one answer",
+   assert.equal(first.status, 204);
+   assert.equal(second.status, 204);
+   assert.equal(chatRequests.length, 1, "the window produced one question");
+-  assert.equal(chatRequests[0].prompt, "first half of the paste\nsecond half of the paste");
++  assert.equal(chatRequests[0].messages[1].content, "first half of the paste\nsecond half of the paste");
+   assert.equal(sentText().length, 1, "and one answer");
+ });
+ 
+@@ -220,9 +239,40 @@ test("a prompt the router refuses falls to the shell lane, and still names no fa
+   installFetch();
+   nextChat = () => json({ error: "busy" }, 429);
+   nextShell = () => json({ reply: "answered by the shell lane" });
+-  await POST(post("what changed tonight", 818181));
++  await POST(post("explain the lane order", 818181));
+   const [text] = sentText();
+   assert.match(text, /answered by the shell lane/);
+   assert.equal(shellRequests.length, 1, "the second lane was asked");
+   assert.equal(text.includes("No model lane answered"), false);
+ });
++
++test("a question about the work is answered from the status file, not a lane", async () => {
++  installFetch();
++  nextChat = () => json({ reply: "a lane that should not be asked", hops: 1, route: { id: "openrouter", label: "OpenRouter", model: "x", tier: 1 } });
++  await POST(post("are you doing the updates", 919191));
++  const [text] = sentText();
++  assert.equal(chatRequests.length, 0, "no model was asked about the work");
++  assert.match(text, /Engine master: c2564eb/);
++  assert.match(text, /Last recorded run: Pass 20/);
++  assert.match(text, /Open work orders: 1/);
++  assert.equal(/email/i.test(text), false, "the 00:15 answer cannot come back");
++  assert.equal(text.includes("a lane that should not be asked"), false);
++  assert.equal(text.includes("Facts only"), true, "the answer says it holds facts, not a model's guess");
++});
++
++test("is this being worked on now gets the same facts path", async () => {
++  installFetch();
++  await POST(post("is this being worked on now", 929292));
++  const [text] = sentText();
++  assert.match(text, /Avante Engine status/);
++  assert.match(text, /Last sync: \| 2026-12-10/);
++  assert.equal(chatRequests.length, 0);
++});
++
++test("/status carries the facts beside the session counters", async () => {
++  installFetch();
++  await POST(post("/status", 939393));
++  const [text] = sentText();
++  assert.match(text, /Last recorded run: Pass 20/);
++  assert.match(text, /Queue, as last written/);
++});
+-- 
+2.43.0
+

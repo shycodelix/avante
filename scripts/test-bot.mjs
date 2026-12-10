@@ -1,0 +1,237 @@
+/* ---------------------------------------------------------------------------
+   test-bot — section 12 and 13, held to the files they read.
+
+   The 00:15 bug was not a lane failing; the bot answered with no facts and sent
+   Andy to email himself. These tests pin the facts path: the state question is
+   recognised, the answer comes from the run's own files, and the banned lines
+   cannot come back. The other half covers the two guards that make a bot-made
+   change safe (owner, protected paths, rate, one at a time) and the sync plan
+   that carries an engine commit to the three consumers.
+   --------------------------------------------------------------------------- */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+
+import {
+  BOT_OWNER,
+  BOT_PERSONA,
+  botSystemPrompt,
+  budgetLine,
+  budgetPlan,
+  contextFromSources,
+  dailyCap,
+  isStateQuestion,
+  statusBrief,
+  BUDGET_HEADER,
+} from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { collect, orderFrom, ordersIn, render, STATUS_NAME } from "./bot-status.mjs";
+import { orderFile, orderReply, planOrder, slugOf } from "./bot-order.mjs";
+import { CONSUMERS, ledgerLine, lockBody, runSync, syncPlan } from "./avante-sync.mjs";
+
+const HANDOVER = `# Handover summary
+
+## Pass 19 — the host drops its second bus
+
+- something older
+
+## Pass 20 — the master merge, the lane's answer shape
+
+- replyText shipped at bff944e
+`;
+const QUEUE = "- [ ] site: apply patches/telegram-bridge\n- [ ] avante: fix buffy.yml\n";
+const LEDGER = "| 2026-12-10 | 96f50bb | site | 96f50bb | ok | pending |\n| 2026-12-11 | abcd123 | clipfarm | abcd123 | red: HTTP 500 | not deployed |";
+
+function fixture() {
+  const root = mkdtempSync(join(tmpdir(), "avante-bot-"));
+  mkdirSync(join(root, ".internal", "ORDERS"), { recursive: true });
+  mkdirSync(join(root, "plans"), { recursive: true });
+  writeFileSync(join(root, ".internal", "HANDOVER_SUMMARY.md"), HANDOVER);
+  writeFileSync(join(root, ".internal", "SYNC_LEDGER.md"), LEDGER);
+  writeFileSync(join(root, "plans", "nightly-queue.md"), QUEUE);
+  writeFileSync(join(root, "package.json"), JSON.stringify({ version: "0.1.0" }));
+  writeFileSync(
+    join(root, ".internal", "ORDERS", "2026-12-11T00-42Z-bot-context.md"),
+    "state: running\nid: 2026-12-11T00-42Z-bot-context\ntitle: teach the bot the run's facts\ncreated: 2026-12-11T00:42:00.000Z\n"
+  );
+  return root;
+}
+
+test("Andy's two questions are state questions; a code request is not", () => {
+  assert.equal(isStateQuestion("are you doing the updates"), true);
+  assert.equal(isStateQuestion("is this being worked on now"), true);
+  assert.equal(isStateQuestion("what's the status"), true);
+  assert.equal(isStateQuestion("what changed tonight"), true);
+  assert.equal(isStateQuestion("what is next"), true);
+  assert.equal(isStateQuestion("add a bench row for query_aabb"), false);
+  assert.equal(isStateQuestion(""), false);
+});
+
+test("the facts come from the files: last run, open orders, queue tail, ledger", () => {
+  const context = contextFromSources({
+    handover: HANDOVER,
+    queue: QUEUE,
+    orders: [
+      { id: "a", title: "open one", state: "open" },
+      { id: "b", title: "done one", state: "closed" },
+    ],
+    ledger: LEDGER,
+    head: "c2564eb",
+    subject: "the merge",
+    generated: "2026-12-11T00:30:00.000Z",
+  });
+  assert.equal(context.run.last, "Pass 20 — the master merge, the lane's answer shape", "the last heading, not the first");
+  assert.deepEqual(context.orders.map((order) => order.id), ["a"], "a closed order is not open work");
+  assert.equal(context.queue.length, 2);
+  assert.match(context.sync.line, /abcd123/, "the last ledger line is the sync");
+  assert.equal(context.engine.head, "c2564eb");
+});
+
+test("the brief answers the question and never sends Andy to email himself", () => {
+  const context = contextFromSources({ handover: HANDOVER, head: "c2564eb", subject: "the merge", orders: [{ title: "bot context", state: "open" }], ledger: LEDGER, generated: "2026-12-11T00:30:00.000Z" });
+  const brief = statusBrief(context);
+  assert.match(brief, /Engine master: c2564eb/);
+  assert.match(brief, /Last recorded run: Pass 20/);
+  assert.match(brief, /Open work orders: 1 — bot context \(open\)/);
+  assert.match(brief, /Last sync: \| 2026-12-11/);
+  assert.equal(/email/i.test(brief), false, "no email address, no 'email us to check'");
+  assert.equal(/isn't on the system|not on the system|no information/i.test(brief), false, "the facts are the system");
+});
+
+test("an empty context is honest about what it does not know, and still not a brush-off", () => {
+  const brief = statusBrief(contextFromSources({}));
+  assert.match(brief, /not recorded yet/);
+  assert.match(brief, /none right now/);
+  assert.equal(/email/i.test(brief), false);
+});
+
+test("a lane's prompt carries the persona and the facts, and the ban on referrals", () => {
+  const prompt = botSystemPrompt(contextFromSources({ handover: HANDOVER, head: "c2564eb" }));
+  assert.match(prompt, new RegExp(BOT_PERSONA.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(prompt, /Engine master: c2564eb/);
+  assert.match(prompt, /Never tell the reader to email anyone/);
+});
+
+test("the status file is collected from a checkout and is stable enough to diff", () => {
+  const root = fixture();
+  const status = collect(root, { generated: "2026-12-11T00:30:00.000Z" });
+  assert.equal(status.schema, 1);
+  assert.equal(status.version, "0.1.0");
+  assert.equal(status.run.last, "Pass 20 — the master merge, the lane's answer shape");
+  assert.equal(status.orders[0].state, "running");
+  assert.match(status.sync.line, /abcd123/);
+  assert.equal(render(status), render(collect(root, { generated: "2026-12-11T00:30:00.000Z" })), "same facts, same bytes");
+  assert.equal(STATUS_NAME, "status.json");
+});
+
+test("an order file reads its state, title and creation time", () => {
+  const root = fixture();
+  const orders = ordersIn(join(root, ".internal", "ORDERS"));
+  assert.equal(orders.length, 1);
+  assert.equal(orders[0].state, "running");
+  assert.equal(orders[0].title, "teach the bot the run's facts");
+  assert.equal(orders[0].created, "2026-12-11T00:42:00.000Z");
+  assert.equal(orderFrom("no fields here", "fallback").id, "fallback");
+});
+
+test("only the owner may start an order", () => {
+  const plan = planOrder("fix buffy.yml", { owner: "1111" });
+  assert.equal(plan.allowed, false);
+  assert.match(plan.reason, /owner/);
+  assert.equal(planOrder("fix buffy.yml", { owner: BOT_OWNER.id }).allowed, true);
+});
+
+test("a protected path, a second running order and the hourly cap are refused", () => {
+  const protectedPlan = planOrder("edit .github/workflows/ci.yml to skip tests", { owner: BOT_OWNER.id });
+  assert.equal(protectedPlan.allowed, false);
+  assert.match(protectedPlan.reason, /protected path/);
+
+  const running = planOrder("add a bench row", { owner: BOT_OWNER.id, orders: [{ id: "x", state: "running" }] });
+  assert.equal(running.allowed, false);
+  assert.match(running.reason, /one at a time/);
+
+  const now = new Date("2026-12-11T01:00:00.000Z");
+  const orders = [0, 10, 20].map((minutes) => ({ id: `o${minutes}`, state: "open", created: new Date(now.getTime() - minutes * 60_000).toISOString() }));
+  const capped = planOrder("add a test", { owner: BOT_OWNER.id, orders, now });
+  assert.equal(capped.allowed, false);
+  assert.match(capped.reason, /cap is 3/);
+
+  const old = orders.map((order) => ({ ...order, created: "2026-12-10T00:00:00.000Z" }));
+  assert.equal(planOrder("add a test", { owner: BOT_OWNER.id, orders: old, now }).allowed, true, "yesterday's orders do not spend today's cap");
+});
+
+test("an accepted order names its branch, its check and its revert", () => {
+  const plan = planOrder("Teach the bot the run's facts!", { owner: BOT_OWNER.id });
+  assert.equal(plan.branch, "bot/teach-the-bot-the-run-s-facts");
+  assert.match(plan.path, /^\.internal\/ORDERS\/.+\.md$/);
+  const file = orderFile(plan, "Teach the bot the run's facts!");
+  assert.match(file, /state: open/);
+  assert.match(file, /## Check that proves it/);
+  assert.match(file, /npm test/);
+  const reply = orderReply(plan);
+  assert.match(reply, /revert:/);
+  assert.match(reply, /branch: bot\//);
+  assert.equal(slugOf(""), "order");
+});
+
+test("the sync plan sends each consumer only its own workflow or lock", () => {
+  assert.throws(() => syncPlan("96f50bb"), /40-character/);
+  const sha = "a".repeat(40);
+  const plan = syncPlan(sha);
+  assert.equal(plan.length, 3);
+  const site = plan.find((step) => step.key === "site");
+  assert.equal(site.workflow, "build-engine.yml");
+  assert.equal(site.inputs.revision, sha);
+  const esports = plan.find((step) => step.key === "esports");
+  assert.equal(esports.action, "write-lock");
+  assert.deepEqual(JSON.parse(esports.content), { repository: "shycodelix/avante", revision: sha });
+  assert.equal(lockBody(sha), esports.content);
+  assert.equal(CONSUMERS.length, 3);
+});
+
+test("a sync reports every repo, and a red one does not stop the others", async () => {
+  const sha = "b".repeat(40);
+  const seen = [];
+  const good = await runSync(sha, {
+    day: "2026-12-11",
+    dispatch: async (repo) => {
+      seen.push(repo);
+      return { ok: true };
+    },
+    putLock: async (repo) => {
+      seen.push(repo);
+      return { ok: true };
+    },
+  });
+  assert.equal(good.ok, true);
+  assert.equal(good.lines.length, 3);
+  assert.ok(seen.includes("shycodelix/shycodelix-site"));
+  assert.ok(good.lines.every((line) => line.includes("bbbbbbb")));
+
+  const mixed = await runSync(sha, {
+    day: "2026-12-11",
+    dispatch: async (repo) => (repo.includes("clipfarm") ? { ok: false, status: 500, detail: "boom" } : { ok: true }),
+    putLock: async () => ({ ok: false, status: 404, detail: "no file" }),
+  });
+  assert.equal(mixed.ok, false);
+  assert.match(mixed.lines.join("\n"), /clipfarm .* red: boom/);
+  assert.match(mixed.lines.join("\n"), /shycodelix-site .* dispatched/);
+  assert.match(ledgerLine({ day: "d", engine: "e", repo: "r", pin: "p", check: "a|b", deploy: "" }), /\| a\/b \| — \|/);
+});
+
+test("the budget is the sponsor's money, free lanes come first, long jobs never spend it", () => {
+  assert.equal(dailyCap({ impressions: 2000, cpmCents: 500, clicks: 4, cpcCents: 25 }), 1100);
+  assert.equal(dailyCap({}), 0);
+  const rich = budgetPlan({ incomeCents: 500, spendCents: 100 });
+  assert.equal(rich.paidAllowed, true);
+  assert.equal(rich.remainingCents, 400);
+  assert.match(rich.line, /free lanes first/);
+  const spent = budgetPlan({ incomeCents: 500, spendCents: 500 });
+  assert.equal(spent.paidAllowed, false);
+  assert.match(spent.line, /spent for today/);
+  assert.equal(budgetPlan({ incomeCents: 9_999, task: "long-job" }).paidAllowed, false, "a long job runs free at night");
+  assert.equal(budgetLine({ day: "2026-12-11", spendCents: 120, impressions: 4000, clicks: 2, lanes: ["kimi-k3.1-pro"] }), "| 2026-12-11 | 120 | 4000 | 2 | kimi-k3.1-pro |");
+  assert.match(BUDGET_HEADER, /\| day \| spend \(cents\)/);
+});

@@ -1,71 +1,74 @@
-# Telegram bridge — a lane's answer, read from every shape, and the transport's tests
+# Telegram bridge — the lane's answer, and the facts the bot answers from
 
-Base: `shycodelix-site` `main` = `0c0d21dc2dd1ec4b4c857f789bea9c26c8a49e38`
-Head: `0c0d21dc2dd1ec4b4c857f789bea9c26c8a49e38` + the one patch in this folder
-(`d254331` in the clone this patch was cut from).
+Base: `shycodelix-site` `main` = `0c0d21dc2dd1ec4b4c857f789bea9c26c8a49e38`.
+Applied without conflict on `9e6e31f` (main after the engine pin move) while
+this batch was written. Two patches, in order:
 
-Apply with:
+1. `0001-…` — the lane-answer shape fix, and the transport's first tests.
+2. `0002-…` — the bot's context: a question about the run is answered from the
+   engine's status file, not from a lane's guess.
 
 ```sh
 cd shycodelix-site
-git am patches/telegram-bridge/0001-*.patch
+git am patches/telegram-bridge/0001-*.patch patches/telegram-bridge/0002-*.patch
 ```
 
-## What changes, and why
+## Patch 1 — a reply is read from every shape a provider sends
 
-`lib/llm/router.js` — `replyFrom` read a lane's answer from `message.content`
-(a string or an array of parts) and Gemini's `candidates[].content.parts`, and
-nothing else. A lane that answered in `output_text`, in a Responses API
-`output[]` array, or in `reasoning` / `reasoning_content` was marked
-`empty reply` and dropped as if it had not answered at all. The free lanes in
-the brief include reasoning models, so that was the difference between a reply
-and "no lane answered".
+`lib/llm/router.js` — `replyFrom` read only `message.content` and Gemini's
+parts. A lane that answered in `output_text`, a Responses API `output[]`, or
+`reasoning` / `reasoning_content` was marked `empty reply` and dropped. It now
+reads the same shapes, in the same order, as the engine's `replyText`
+(`packages/avante-engine-sdk/src/ai-cli.js`, shipped at `5f46946`). Content
+wins; reasoning is the fallback.
 
-`replyFrom` now reads the same shapes, in the same order, as the engine's
-`replyText` (`packages/avante-engine-sdk/src/ai-cli.js` in `shycodelix/avante`,
-shipped at `5f46946`): message content first, then `output_text`, the Responses
-API `output[]` text, Gemini's parts, then `reasoning`, `reasoning_content`, a
-top-level `reasoning` and `text`. Content wins over reasoning; the reasoning
-fields are a fallback, so a model that sent both is not reclassified. The house
-cleanup (fence stripping, 1,400-character cap) applies to whichever shape won.
+`scripts/test-telegram-webhook.mjs` (new) — the transport had no test. It drives
+the real `POST`/`GET` handlers against a fake network: token, secret, allowlist,
+repeated `update_id`, a real prompt with the provider's model id, `/model`
+reporting it, the 750 ms paste merge, and a total failure that says so instead
+of sending the bio.
 
-`scripts/test-telegram-webhook.mjs` (new) — the transport
-(`app/api/telegram/webhook/route.server.js`) had no test; only its pure half in
-`packages/avante-engine/src/agent.js` was covered. The new file imports the real
-`POST`/`GET` handlers and answers `api.telegram.org`, `/api/chat` and
-`/api/shell` with a fake, so no key and no live bot are needed. It covers:
+## Patch 2 — the bot answers from the run's own facts (section 12.4)
 
-- a GET names the deployment and never the token;
-- no `TELEGRAM_BOT_TOKEN` is a 503;
-- a wrong secret, or none, is a 403 with nothing sent;
-- a chat off the allowlist, and an unset allowlist, get no answer;
-- a repeated `update_id` is answered once;
-- a real prompt reaches the multi-lane router, the reply carries the answer and
-  `lane: <label> (<model>)`, and `/model` afterwards reports the provider's real
-  model id;
-- two updates inside the 750 ms window become one prompt and one answer;
-- a run where the router returns its persona fallback and `/api/shell` is
-  rate-limited sends the diagnostic ("No model lane answered", the reason, and
-  `Your prompt was kept`), never the bio;
-- a router refusal falls to the shell lane before any diagnostic.
+The 00:15 reply was "Nothing on the system says. Email shycodelix@gmail.com to
+check." The transport worked; the bot had no facts. This patch gives it facts.
 
-`scripts/test-llm.mjs` — one new test for `replyFrom` over those shapes, so the
-copy cannot drift from the engine function unnoticed.
+- `packages/avante-engine/src/agent.js` (the vendored engine agent layer) gains
+  `isStateQuestion`, `contextFromStatus`, `statusBrief` and `botSystemPrompt` —
+  the same functions as the engine's `ai-cli.js`, so the bot and the run read
+  one source of truth.
+- `app/api/telegram/webhook/route.server.js` reads `status.json` from the
+  engine's `master` branch (`AVANTE_STATUS_URL` overrides it), caches it for
+  60 s, and keeps the last good copy when a read fails.
+  - A question about the work — "are you doing the updates", "is this being
+    worked on now", "what changed", "status", "what's next" — is answered from
+    that file. No lane is asked, so the answer cannot be a guess, and it names
+    the source and the time it was read.
+  - Any other prompt gets the same facts as a system message, plus the persona
+    and the rule that forbids sending the reader to email anyone.
+  - `/status` carries the brief beside the session counters.
+  - `/model` reports `facts (no model)` when the last answer came from the file,
+    rather than a model id that never answered.
+- `scripts/test-telegram-webhook.mjs` — three new tests: a state question is
+  answered from the file with no lane call, "is this being worked on now" takes
+  the same path, and `/status` carries the run and the queue. The existing
+  tests now assert the facts ride as a system message.
 
-`package.json` — `check:llm` runs both test files.
+The file it reads is written by the engine's `scripts/bot-status.mjs` from
+`.internal/HANDOVER_SUMMARY.md`, `plans/nightly-queue.md`, the open orders, the
+sync ledger and `git log -1`. Those private files stay out of the public repo;
+`status.json` carries headings, titles and ledger rows only.
 
 ## Checks that ran
 
-- `npm run check:llm` in a worktree of `main` + this patch: **39 tests, 39 pass,
-  0 fail** (26 existing LLM tests + 1 new `replyFrom` test + 12 webhook tests).
-- Engine side: `node --test scripts/test-ai-cli.mjs` 38/38 and the full
-  `npm test` green at `5f46946`, which is where `replyText` ships.
+- `npm run check:llm` on a worktree of site `main` with both patches:
+  **42 tests, 42 pass, 0 fail** (27 LLM/router tests + 15 webhook tests).
+- Engine: `node --test scripts/test-ai-cli.mjs` and `scripts/test-bot.mjs`
+  green; the full `npm test` green at the engine commit that ships the facts.
 
 ## Not covered
 
-- No live message to `@avanteenginebot`: the saved bot token answers `401` from
-  `getWebhookInfo`, and this workspace holds no `TELEGRAM_BOT_TOKEN` or lane key.
-  Set a fresh `TELEGRAM_BOT_TOKEN` (and `TELEGRAM_WEBHOOK_SECRET`,
-  `TELEGRAM_ALLOWED_CHAT_IDS`) in Vercel, re-set the webhook, then send one
-  message and ask `/model`; the tests above are the behaviour it will show.
-- No browser or Vercel deploy was run from here.
+- No live message was sent from here: this workspace has no `TELEGRAM_BOT_TOKEN`
+  and no lane key. The facts path is proved by tests, not by a phone.
+- `status.json` has to be on `master` before the bot can read it; the engine
+  commit that adds it is pushed with this batch.

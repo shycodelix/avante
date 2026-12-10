@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   bot-order — Andy's Telegram prompt as a work order (section 12.1).
+
+   The planner is pure: it decides whether the prompt may become an order, names
+   the branch, writes the order body and the revert line. The workflow that
+   calls it (`.github/workflows/buffy.yml`) owns the git work — branch, gate,
+   merge — because a planner that also pushed would be the thing section 12.3
+   forbids.
+
+   Guards, in the order they are checked:
+   - only the owner's chat id may start an order;
+   - a prompt that names a protected path is refused (12.3's list);
+   - one order at a time: a running order waits, it never runs in parallel;
+   - three orders an hour, counted from the order files themselves.
+   --------------------------------------------------------------------------- */
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { BOT_OWNER } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { ordersIn } from "./bot-status.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+export const ORDER_LIMIT_PER_HOUR = 3;
+
+/** 12.3's list. A prompt that names one of these is refused, not reviewed. */
+export const PROTECTED = [
+  "secrets/",
+  ".env",
+  "licenses.json",
+  "LICENSE",
+  ".github/workflows/",
+  "SECURITY.md",
+];
+
+/** A stable, short id from the prompt: the branch name and the file name. */
+export function slugOf(prompt, max = 48) {
+  const slug = String(prompt || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, max)
+    .replace(/-+$/g, "");
+  return slug || "order";
+}
+
+/** `2026-12-11T00-42Z` — sorts by time, and is safe in a file name. */
+export function stampOf(now = new Date()) {
+  return now.toISOString().replace(/\.\d+Z$/, "Z").replace(/:/g, "-");
+}
+
+function protectedHit(prompt) {
+  const lower = String(prompt || "").toLowerCase();
+  return PROTECTED.find((entry) => lower.includes(entry.toLowerCase())) || "";
+}
+
+/**
+ * The decision. `owner` is the Telegram chat id, and it must be Andy's; a
+ * string comparison, so a number and a string agree.
+ */
+export function planOrder(prompt, { owner = "", orders = [], now = new Date() } = {}) {
+  const goal = String(prompt || "").trim();
+  if (String(owner) !== BOT_OWNER.id) {
+    return { allowed: false, reason: "only the owner's chat may start a work order" };
+  }
+  if (!goal) return { allowed: false, reason: "the order needs a goal" };
+  const hit = protectedHit(goal);
+  if (hit) return { allowed: false, reason: `the order names a protected path (${hit})` };
+  const running = orders.find((order) => order.state === "running");
+  if (running) return { allowed: false, reason: `order ${running.id} is still running; one at a time` };
+
+  const hourAgo = now.getTime() - 60 * 60 * 1000;
+  const recent = orders.filter((order) => {
+    const at = Date.parse(order.created || "");
+    return Number.isFinite(at) && at > hourAgo;
+  });
+  if (recent.length >= ORDER_LIMIT_PER_HOUR) {
+    return { allowed: false, reason: `${recent.length} orders in the last hour; the cap is ${ORDER_LIMIT_PER_HOUR}` };
+  }
+
+  const slug = slugOf(goal);
+  const id = `${stampOf(now)}-${slug}`;
+  return {
+    allowed: true,
+    id,
+    slug,
+    branch: `bot/${slug}`,
+    path: `.internal/ORDERS/${id}.md`,
+    title: goal.length > 80 ? `${goal.slice(0, 77)}...` : goal,
+    check: "npm test (the engine's own gate), then the consumer build for any synced repo",
+    revert: `git revert -m 1 <merge-sha>   # or: git branch -D bot/${slug}`,
+  };
+}
+
+/** The order file: goal, expected files, the check that proves it, the revert. */
+export function orderFile(plan, prompt, { now = new Date() } = {}) {
+  return [
+    "# Work order",
+    "",
+    `state: open`,
+    `id: ${plan.id}`,
+    `title: ${plan.title}`,
+    `created: ${now.toISOString()}`,
+    `branch: ${plan.branch}`,
+    `check: ${plan.check}`,
+    "",
+    "## Goal",
+    "",
+    String(prompt || "").trim(),
+    "",
+    "## Files this order expects to touch",
+    "",
+    "- none named yet; the worker records them before it commits",
+    "",
+    "## Check that proves it",
+    "",
+    plan.check,
+    "",
+    "## Revert",
+    "",
+    "```",
+    plan.revert,
+    "```",
+    "",
+  ].join("\n");
+}
+
+/** The reply Telegram gets when an order is accepted. */
+export function orderReply(plan, { commit = "" } = {}) {
+  return [
+    `Work order accepted: ${plan.title}`,
+    `branch: ${plan.branch}`,
+    `order: ${plan.path}`,
+    `check: ${plan.check}`,
+    commit ? `commit: ${commit}` : "commit: not yet — the gate runs first",
+    `revert: ${plan.revert}`,
+  ].join("\n");
+}
+
+function main(argv) {
+  const args = argv.slice(2);
+  const rootIndex = args.indexOf("--root");
+  const root = rootIndex >= 0 ? args[rootIndex + 1] : ROOT;
+  const ownerIndex = args.indexOf("--owner");
+  const owner = ownerIndex >= 0 ? args[ownerIndex + 1] : BOT_OWNER.id;
+  const prompt = args.filter((arg, index) => {
+    if (arg.startsWith("--")) return false;
+    const before = args[index - 1];
+    return before !== "--root" && before !== "--owner";
+  }).join(" ");
+  const orders = ordersIn(join(root, ".internal", "ORDERS"));
+  const plan = planOrder(prompt, { owner, orders });
+  if (!plan.allowed) {
+    console.error(`bot-order: refused: ${plan.reason}`);
+    process.exit(1);
+  }
+  if (args.includes("--write")) {
+    const path = join(root, plan.path);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, orderFile(plan, prompt));
+    console.log(orderReply(plan));
+    return;
+  }
+  process.stdout.write(JSON.stringify(plan, null, 2) + "\n");
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv);

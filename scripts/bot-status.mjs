@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   bot-status — the facts the Telegram bot answers from, in one JSON file.
+
+   Section 12.4: before the bot answers a question about the run, the queue or
+   an order, it reads the handover summary, the tail of the queue, the open
+   orders, the last sync ledger line and the current run state. The Rust bot
+   reads those files from a checkout. The deployed bridge has no checkout, so
+   it reads this file at the engine's master branch instead: it carries the
+   same facts, short enough to be safe in a public repository — headings,
+   titles and ledger rows, never the handover prose.
+
+   Usage:
+     node scripts/bot-status.mjs                 # print the facts
+     node scripts/bot-status.mjs --write         # write status.json
+     node scripts/bot-status.mjs --check         # exit 1 when status.json is stale
+     node scripts/bot-status.mjs --root DIR --write
+   --------------------------------------------------------------------------- */
+
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { contextFromSources } from "../packages/avante-engine-sdk/src/ai-cli.js";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+export const STATUS_NAME = "status.json";
+
+/** `state: open` / `title: …` from an order file's first lines. */
+export function orderFrom(text, id) {
+  const fields = {};
+  for (const line of String(text || "").split("\n").slice(0, 12)) {
+    const match = /^([a-z]+):\s*(.+)$/i.exec(line.trim());
+    if (match) fields[match[1].toLowerCase()] = match[2].trim();
+  }
+  const heading = /^#\s+(.+)$/m.exec(String(text || ""));
+  return {
+    id: fields.id || id,
+    title: fields.title || (heading ? heading[1].trim() : id),
+    state: (fields.state || "open").toLowerCase(),
+    created: fields.created || "",
+  };
+}
+
+/** Every order file under a directory, sorted by name (oldest stamp first). */
+export function ordersIn(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .map((name) => orderFrom(readFileSync(join(dir, name), "utf8"), name.replace(/\.md$/, "")));
+}
+
+function readIfPresent(path) {
+  return existsSync(path) ? readFileSync(path, "utf8") : "";
+}
+
+function git(root, args) {
+  try {
+    return execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * The whole file, from disk. `root` is the repository (or a fixture). The git
+ * fields are optional: a fixture has no history and must still produce facts.
+ */
+export function collect(root = ROOT, { generated = new Date().toISOString() } = {}) {
+  const internal = join(root, ".internal");
+  const version = (() => {
+    try {
+      return JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version || "";
+    } catch {
+      return "";
+    }
+  })();
+  return {
+    schema: 1,
+    ...contextFromSources({
+      handover: readIfPresent(join(internal, "HANDOVER_SUMMARY.md")),
+      queue: readIfPresent(join(root, "plans", "nightly-queue.md")),
+      orders: ordersIn(join(internal, "ORDERS")),
+      ledger: readIfPresent(join(internal, "SYNC_LEDGER.md")),
+      head: git(root, ["rev-parse", "--short", "HEAD"]),
+      subject: git(root, ["log", "-1", "--format=%s"]),
+      version,
+      generated,
+    }),
+  };
+}
+
+/** The same facts as text, so a diff of the file is readable in review. */
+export function render(status) {
+  return JSON.stringify(status, null, 2) + "\n";
+}
+
+function main(argv) {
+  const args = argv.slice(2);
+  const rootIndex = args.indexOf("--root");
+  const root = rootIndex >= 0 ? args[rootIndex + 1] : ROOT;
+  const status = collect(root);
+  if (args.includes("--check")) {
+    const path = join(root, STATUS_NAME);
+    const current = existsSync(path) ? readFileSync(path, "utf8") : "";
+    if (current !== render(status)) {
+      console.error(`bot-status: ${STATUS_NAME} is stale; run node scripts/bot-status.mjs --write`);
+      process.exit(1);
+    }
+    console.log(`bot-status: ${STATUS_NAME} matches the facts on disk`);
+    return;
+  }
+  if (args.includes("--write")) {
+    writeFileSync(join(root, STATUS_NAME), render(status));
+    console.log(`bot-status: wrote ${STATUS_NAME} for ${status.engine.head || "an unknown head"}`);
+    return;
+  }
+  process.stdout.write(render(status));
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv);
