@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the voice, the bits, the memory and the jobs (3439d3b)
 - answer from the run's facts, order work safely, sync every repo (60a163d)
 - read a lane's answer from every shape a provider sends (bff944e)
 - the worker session that verifies and lands a tree (de4ad1d)
@@ -120,6 +121,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (22cf73c)
 - rebuild the avante engine (19ec438)
 - rebuild the avante engine (cca882b)
 - rebuild the avante engine (e426156)
@@ -296,6 +298,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp at the voice-and-jobs commit (fa64fe5)
 - restamp at the bot-facts commit (670212e)
 - restamp @ bff944e (d45f924)
 - the record job merges before it pushes [record-benches] (1ad2e1d)
@@ -317,4 +320,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 351 commits scanned -->
+<!-- 354 commits scanned -->
