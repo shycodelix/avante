@@ -17,6 +17,8 @@ import { tmpdir } from "node:os";
 
 import {
   BOT_OWNER,
+  greetingFor,
+  thanksFor,
   BOT_PERSONA,
   botSystemPrompt,
   budgetLine,
@@ -280,7 +282,9 @@ test("the running bits are the ones Andy asked for, and the pick is deterministi
   assert.equal(quipFor("red", { seed: 0 }), "we are so not back");
   assert.equal(quipFor("red", { seed: 1 }), "this is fine");
   assert.equal(quipFor("unknown-kind"), quipFor("none"), "an unknown kind still gets a bit");
-  assert.equal(ackFor("hi"), "hey");
+  assert.equal(ackFor("hi"), "", "a greeting gets no ack");
+  assert.equal(greetingFor("hi"), "hey");
+  assert.equal(thanksFor("thanks"), "any time");
   assert.equal(ackFor("is the engine up?"), "one sec, checking that");
   assert.equal(ackFor("add a bench row"), "on it");
   assert.equal(ackFor(""), "on it");
@@ -418,4 +422,34 @@ test("the runner names the missing token instead of eating the job", async () =>
   const out = await githubDispatch({ id: "1", prompt: "check the repos" }, { token: "" });
   assert.equal(out.ok, false);
   assert.match(out.why, /GH_DISPATCH_TOKEN is not set/);
+});
+
+test("a greeting is a hello, not a task: no ack, no echo, no bit (Andy, 07:22)", () => {
+  const status = statusBrief(contextFromSources({ queue: "- [ ] ship the bench row" }));
+  const cases = [
+    { text: "hi", want: "hey", body: "on it.hi." },
+    { text: "hey", want: "hey", body: "on it.hey." },
+    { text: "thanks", want: "any time", body: "on it.thanks." },
+    { text: "are you doing the updates", want: "one sec, checking that", body: status },
+  ];
+  for (const { text, want, body } of cases) {
+    const reply = composeReply({ ack: ackFor(text, { seed: 4 }), body, quip: quipFor("none", { seed: 4 }), prompt: text });
+    const lines = reply.split("\n").filter(Boolean);
+    if (want === "hey" || want === "any time") {
+      // A greeting answers a hello with a hello: one line, no ack, no bit.
+      assert.equal(reply, want, `${text}: one warm line, no ack and no bit`);
+      assert.equal(lines.length, 1, `${text}: one line only`);
+    } else {
+      assert.equal(reply.toLowerCase().includes(text.toLowerCase()), false, `${text}: the reply echoes his own words`);
+      assert.equal(lines[0], want, `${text}: the ack opens the reply`);
+      assert.equal(lines.filter((line) => line === want).length, 1, `${text}: one ack, not two`);
+    }
+    assert.equal(/on it\.[a-z]/i.test(reply), false, `${text}: the ack is never glued to the text`);
+  }
+  // the bit that restated the ack cannot come back
+  assert.equal(Object.values(BITS).flat().join(" ").includes("it's giving"), false);
+  // a real task still gets its ack, then the answer on its own line
+  const task = composeReply({ ack: ackFor("add the bench row please"), body: "the bench row is in", quip: "", prompt: "add the bench row please" });
+  assert.equal(task.split("\n")[0], "on it");
+  assert.equal(task.includes("add the bench row please"), false);
 });

@@ -1392,7 +1392,8 @@ export const BITS = {
   weak: ["the pollinations lane woke up and chose violence"],
   self: ["i broke the build. classic me. fixed now, checks green."],
   hello: ["no thoughts, head empty. what do you need?"],
-  none: ["it's giving 'on it'.", "we ball."],
+  // "it's giving 'on it'." is banned (Andy, 07:22): it restates the ack.
+  none: ["we ball."],
 };
 
 /** Deterministic pick from the bits of one kind; `seed` is the update id. */
@@ -1402,27 +1403,73 @@ export function quipFor(kind = "none", { seed = 0 } = {}) {
   return list[index];
 }
 
-/** The short ack a reply opens with, shaped by what was asked. */
+/** A greeting is a hello, not a task: it gets a greeting back and no ack. */
+const GREETING_RULES = [
+  { pattern: /^(good\s+)?morning\b/i, reply: "morning" },
+  { pattern: /^(good\s+)?(evening|night|nights)\b/i, reply: "evening" },
+  { pattern: /^(hi|hey+|hello|yo|howdy|sup|greetings)\b/i, reply: "hey" },
+];
+
+/** A thank-you is a courtesy, not a task either. */
+const THANKS = /^(thanks|thank you|ty|cheers|nice one)\b/i;
+
+/** The greeting line for a hello, or "" when the text is not a hello. */
+export function greetingFor(text) {
+  const question = String(text || "").trim();
+  if (!question || THANKS.test(question)) return "";
+  const rule = GREETING_RULES.find((entry) => entry.pattern.test(question));
+  return rule ? rule.reply : "";
+}
+
+/** The courtesy line for a thank-you, or "" when the text is not one. */
+export function thanksFor(text) {
+  return THANKS.test(String(text || "").trim()) ? "any time" : "";
+}
+
+/**
+ * The short ack a reply opens with, shaped by what was asked. A greeting and a
+ * thank-you get no ack at all: they are not tasks, and "on it" in front of a
+ * hello was the 07:22 bug.
+ */
 export function ackFor(text, { seed = 0 } = {}) {
   const question = String(text || "").trim();
   if (!question) return "on it";
-  if (/^(hi|hey|hello|yo)\b/i.test(question)) return "hey";
+  if (greetingFor(question) || thanksFor(question)) return "";
   if (/\?$/.test(question) || /^(is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(question)) {
     return "one sec, checking that";
   }
   return "on it";
 }
 
+const escapeText = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const bare = (line) => String(line || "").replace(/[.!\u2026]+$/, "").trim();
+
 /**
- * The reply as Telegram gets it: an ack, the body, and at most one bit. A body
- * that already carries a bit keeps it; the compose never adds a second joke.
+ * The reply as Telegram gets it: an ack, the body, and at most one bit.
+ *
+ * Three rules came out of Andy's 07:22 screenshot, and each one is a function
+ * of this:
+ * - a greeting or a thank-you gets its one warm line and nothing else;
+ * - the ack stands alone, and the prompt is never echoed under it ("on it.hi.");
+ * - a body that already opens with the ack keeps one ack, not two;
+ * - the bit goes last, at most one, and never restates the ack.
  */
-export function composeReply({ ack = "", body = "", quip = "" } = {}) {
-  const clean = stripMarkup(body);
-  if (!clean) return [ack, quip].filter(Boolean).join("\n\n");
+export function composeReply({ ack = "", body = "", quip = "", prompt = "" } = {}) {
+  const asked = String(prompt || "").trim();
+  if (greetingFor(asked)) return greetingFor(asked);
+  if (thanksFor(asked)) return thanksFor(asked);
+
+  let clean = stripMarkup(body);
+  // Never echo the reader's own words back at them.
+  if (asked) clean = clean.replace(new RegExp(escapeText(asked), "gi"), "").replace(/^[\s.,!?\u2026]+/, "").trim();
+  // The ack is a line of its own; a body that starts with it loses the copy.
+  const head = bare(ack);
+  if (head) clean = clean.replace(new RegExp(`^${escapeText(head)}[.!\u2026]*[\s,]*`, "i"), "").trim();
+
   const lines = [ack, clean].filter(Boolean);
   const already = Object.values(BITS).flat().some((bit) => clean.toLowerCase().includes(bit.toLowerCase()));
-  if (quip && !already) lines.push(quip);
+  const restates = quip && head && quip.toLowerCase().includes(head.toLowerCase());
+  if (quip && !already && !restates) lines.push(quip);
   return lines.join("\n\n");
 }
 
