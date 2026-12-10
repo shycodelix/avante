@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- read a lane's answer from every shape a provider sends (bff944e)
 - the worker session that verifies and lands a tree (de4ad1d)
 - /absorb in the command table; the mutation boundary in the contract (4584ee1)
 - the absorption gate in std Rust; the bot coalesces split pastes (08c6af7)
@@ -116,6 +117,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d2b44c8)
 - rebuild the avante engine (5c75d6e)
 - rebuild the avante engine (746ea80)
 - rebuild the avante engine (6f5dab5)
@@ -284,6 +286,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp @ bff944e (d45f924)
 - the record job merges before it pushes [record-benches] (1ad2e1d)
 - record the baseline tables (495939e)
 - a deliberate path to record the baselines [record-benches] (d461522)
@@ -303,4 +306,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 327 commits scanned -->
+<!-- 331 commits scanned -->
