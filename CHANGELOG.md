@@ -69,6 +69,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- a greeting gets a greeting, and the ack never wears his text (daab668)
 - the check compares the facts, not the minute of the write (8ff3fe3)
 - the memory survives CI, where .internal does not exist (c727de6)
 - one branch per order, so two orders never collide (8e3893a)
@@ -128,6 +129,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8c42ebc)
 - rebuild the avante engine (4537789)
 - rebuild the avante engine (d8b1e6d)
 - rebuild the avante engine (36b38db)
@@ -314,6 +316,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp after the merge (51e3ac7)
 - regenerate after the merge with master (095ecb0)
 - regenerate from master after the merge (3b1dfd3)
 - restamp after the merge (33336a3)
@@ -344,4 +347,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 387 commits scanned -->
+<!-- 391 commits scanned -->
