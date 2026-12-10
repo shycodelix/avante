@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the Telegram bridge and the absorption gate, as one contract in two languages (63e8321)
 - prompt profiles, structured answers and the ensemble judge (feb1ab3)
 - lanes with disclosures, the daily allowance, jobs and the rail (289667d)
 - the agent layer — model router, Buffy consolidator, sponsored slot (ed662d7)
@@ -57,6 +58,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- an identifier cannot carry an apostrophe (77e1ce6)
 - stamp the derived manifest before the suite reads it (fe2b8d8)
 - a slot alias for the listener list; test after the commit-back (0721ba2)
 - an empty string is not a number (d80f4a9)
@@ -105,6 +107,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (972b84c)
 - rebuild the avante engine (633fa6a)
 - rebuild the avante engine (8732e59)
 - rebuild the avante engine (659bd82)
@@ -217,6 +220,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- the contract file, and the CLI table for the bridge and the gate (bc675cf)
 - the lanes, the free tier, jobs and the rail in the command table (c45e07e)
 - the world vocabulary joins the term-table contract (baf38ad)
 - put the scoring table in the document that owns it (ea5090a)
@@ -277,4 +281,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 287 commits scanned -->
+<!-- 292 commits scanned -->
