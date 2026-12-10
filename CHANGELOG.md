@@ -68,6 +68,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the memory survives CI, where .internal does not exist (c727de6)
 - one branch per order, so two orders never collide (8e3893a)
 - the land step resets master and says what failed (b9d22e4)
 - apply the patch before the order is committed (0eb73f0)
@@ -125,6 +126,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8d474f3)
 - rebuild the avante engine (a2578d3)
 - rebuild the avante engine (c993857)
 - rebuild the avante engine (93fc055)
@@ -257,6 +259,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- how the bot answers, remembers and takes jobs (a4aa7ba)
 - the bot-facts run, and the status file at this head (818a5b5)
 - the absorption ledger opens with its first walked record (469da01)
 - the contract file, and the CLI table for the bridge and the gate (bc675cf)
@@ -306,6 +309,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp after the merge (c8f420b)
+- apply a /jobs command (77e5e08)
+- facts at dacdbe73714dc402211fcba87b01c5641af4ce67 (2f74e00)
 - restamp after the merge (3a534e1)
 - restamp at the per-order branch commit (b56f2d9)
 - restamp at the voice-and-jobs commit (fa64fe5)
@@ -330,4 +336,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 368 commits scanned -->
+<!-- 376 commits scanned -->
