@@ -872,13 +872,18 @@ export function judgeCandidates(candidates = []) {
 /** Telegram's hard message ceiling. Nothing sends a longer single message. */
 export const TELEGRAM_LIMIT = 4000;
 
-/** The commands the bot answers, with what each one does. */
+/** The commands the bot answers, with what each one does. `improve` is the
+ * self-improvement surface: a target, an instruction, and Buffy's gate named
+ * in the answer, so a prompt that changes the engine carries its own
+ * verification contract. `reset` is `clear` by its plain-English name. */
 export const TELEGRAM_COMMANDS = [
   { id: "start", summary: "Name the engine and the commands it answers." },
   { id: "buffy", summary: "Consolidate a task into an ordered, verified plan (/buffy <task>)." },
   { id: "model", summary: "List the lanes, or pin one with /model <lane>." },
   { id: "status", summary: "Active worker sessions, cron jobs and the repo sync SHAs." },
+  { id: "improve", summary: "Propose a verified change (/improve <target> <instruction>)." },
   { id: "clear", summary: "Reset this chat's session context." },
+  { id: "reset", summary: "The same reset, by its plain-English name." },
 ];
 
 /** The environment name the chat allowlist is read from. Never a committed list. */
