@@ -1,9 +1,9 @@
 {
   "bytes": 88971,
   "budgetKb": 96,
-  "sha256": "c2dc6ba86f10b3c38e5fff1282d911d34dc452d1088c19fac458723140cfbf4f",
-  "sources": "b7ba3552716e53f5",
-  "files": 22,
+  "sha256": "90f9113677ea0640b1a7bdc30ea82564a4fbf27f31d8a3253f2987f7bff60ad5",
+  "sources": "f395d77966391432",
+  "files": 24,
   "exports": [
     "av_advance",
     "av_biome",
@@ -33,7 +33,7 @@
   ],
   "bindings": {
     "bytes": 189789,
-    "sha256": "cb9bd52c769e7dca828e7a57956e00f81582bf76f187735b6230da21811221a8",
+    "sha256": "bcb6252a79bf6476aa982cc9e2c97135ee49e13e3967dcc6d4891f74367ea23c",
     "glueBytes": 27727,
     "imports": [
       "__wbg___wbindgen_throw_4c88d8bf264fd984",

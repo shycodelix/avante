@@ -1,0 +1,90 @@
+name: Buffy worker
+
+# One Buffy worker session: a repository_dispatch from the Telegram bridge (or
+# a manual dispatch) verifies the tree with its own checks — and, when the
+# payload carries a patch (base64, so no quoting can bite), applies it,
+# re-verifies, and lands it only if everything is green. The run's summary is
+# the report; the bridge links here rather than pretending a result came back.
+# The worker runs where git and the toolchains exist, which is exactly why the
+# serverless bridge never performs a mutation itself.
+
+on:
+  repository_dispatch:
+    types: [buffy]
+  workflow_dispatch:
+    inputs:
+      patch_b64:
+        description: "Base64 of a unified diff (optional)"
+        required: false
+        default: ""
+      title:
+        description: "What this session is for"
+        required: false
+        default: "a Buffy session"
+
+permissions:
+  contents: write
+
+# A second session on the same tree is queued, not interleaved: two workers
+# rebasing over each other is the race the rebase step exists to avoid.
+concurrency:
+  group: buffy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  session:
+    name: Verify (and, with a patch, land) the tree
+    runs-on: ubuntu-latest
+    env:
+      PATCH_B64: ${{ github.event.client_payload.patch_b64 || inputs.patch_b64 }}
+      TITLE: ${{ github.event.client_payload.title || inputs.title }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch, then rebase onto the branch head
+        run: |
+          git config user.name "buffy worker"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch --all --prune --tags
+          git pull --rebase --autostash origin "$GITHUB_REF_NAME"
+          echo "session on $GITHUB_REPOSITORY @ $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      # The patch travels base64-encoded, and an env value is never shell
+      # text: nothing a payload says can reach a command line.
+      - name: Apply the payload's patch, if one came
+        if: env.PATCH_B64 != ''
+        run: |
+          printf '%s' "$PATCH_B64" | base64 -d > /tmp/buffy.patch
+          git apply --check /tmp/buffy.patch
+          git apply /tmp/buffy.patch
+          echo "a patch was applied; the tree is verified before it can land" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify the tree
+        run: |
+          if [ -f Cargo.toml ] || [ -f rust-toolchain.toml ]; then
+            rustup toolchain install --profile minimal
+          fi
+          if [ -f package.json ]; then
+            npm ci
+            npm test
+          fi
+          if [ -f Cargo.toml ]; then
+            cargo test --workspace
+          fi
+          echo "verify: every check the tree itself declares passed" >> "$GITHUB_STEP_SUMMARY"
+      - name: Land the patch
+        if: env.PATCH_B64 != ''
+        run: |
+          if git diff --quiet; then
+            echo "the patch changed nothing; nothing was committed" >> "$GITHUB_STEP_SUMMARY"
+          else
+            git add -A
+            git commit -m "$TITLE"
+            git push
+            echo "landed: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Read-only sessions report a clean tree
+        if: env.PATCH_B64 == ''
+        run: echo "read-only session: the tree was verified, nothing was written" >> "$GITHUB_STEP_SUMMARY"

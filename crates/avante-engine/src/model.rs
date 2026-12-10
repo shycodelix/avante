@@ -39,10 +39,17 @@ pub struct Added {
     pub path: String,
 }
 
+/// One listener slot: the connection token and the listener, if still live.
+///
+/// Named so [`Signal`]'s slot list stays readable: the inline tuple tripped
+/// `clippy::type_complexity` under the Windows gate, and this alias is the fix
+/// clippy itself suggests.
+type Slot<T> = (u32, Option<Box<dyn FnMut(&T)>>);
+
 /// A typed event: listeners are `FnMut(&T)`, run in connection order.
 #[derive(Default)]
 pub struct Signal<T> {
-    slots: Vec<(u32, Option<Box<dyn FnMut(&T)>>)>,
+    slots: Vec<Slot<T>>,
     next: u32,
     live: usize,
 }

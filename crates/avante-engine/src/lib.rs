@@ -5,6 +5,7 @@
 //! native tests can drive it without a browser and the wasm ABI can hand it
 //! floats across the boundary.
 
+pub mod absorb;
 pub mod anim;
 pub mod body;
 pub mod broadphase;
@@ -20,6 +21,7 @@ pub mod procgen;
 pub mod scene;
 pub mod sens;
 pub mod stream;
+pub mod telegram;
 pub mod vehicle;
 pub mod world;
 

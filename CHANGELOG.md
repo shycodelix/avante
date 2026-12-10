@@ -6,6 +6,14 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- /absorb in the command table; the mutation boundary in the contract (4584ee1)
+- the absorption gate in std Rust; the bot coalesces split pastes (08c6af7)
+- /improve and /reset in the bot's command table (dd05dda)
+- the Telegram bridge and the absorption gate, as one contract in two languages (63e8321)
+- prompt profiles, structured answers and the ensemble judge (feb1ab3)
+- lanes with disclosures, the daily allowance, jobs and the rail (289667d)
+- the agent layer — model router, Buffy consolidator, sponsored slot (ed662d7)
+- the scene tree and its typed events, plus a build-time tier cap (3e683a5)
 - device and sensitivity answers over the typed boundary (c202628)
 - the avante command line, device profiles and the schema layer (16f74a3)
 - flag a stalled cadence in the nightly summary (7f4c6d5)
@@ -53,6 +61,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- an identifier cannot carry an apostrophe (77e1ce6)
+- stamp the derived manifest before the suite reads it (fe2b8d8)
+- a slot alias for the listener list; test after the commit-back (0721ba2)
 - an empty string is not a number (d80f4a9)
 - drop the redundant import and ask the refresh test for a real panel (1f2c629)
 - ask with a rate that exists, not one that buckets (b3c98ed)
@@ -99,6 +110,22 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (746ea80)
+- rebuild the avante engine (6f5dab5)
+- rebuild the avante engine (5bbd7db)
+- rebuild the avante engine (c599180)
+- rebuild the avante engine (5e41516)
+- rebuild the avante engine (0577907)
+- rebuild the avante engine (972b84c)
+- rebuild the avante engine (633fa6a)
+- rebuild the avante engine (8732e59)
+- rebuild the avante engine (659bd82)
+- rebuild the avante engine (3e60d84)
+- rebuild the avante engine (dbc61bd)
+- rebuild the avante engine (d73cb4e)
+- rebuild the avante engine (b323d3c)
+- stamp the manifest for the model module (4c5a59a)
+- rebuild the avante engine (2864ec0)
 - rebuild the avante engine (5a6fa90)
 - rebuild the avante engine (6bc107e)
 - rebuild the avante engine (9e762cb)
@@ -202,6 +229,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- the absorption ledger opens with its first walked record (469da01)
+- the contract file, and the CLI table for the bridge and the gate (bc675cf)
+- the lanes, the free tier, jobs and the rail in the command table (c45e07e)
 - the world vocabulary joins the term-table contract (baf38ad)
 - put the scoring table in the document that owns it (ea5090a)
 - say what the shared scan actually saves (6aae76d)
@@ -219,6 +249,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- pin the rail total and the job note to what the engine prints (cbadb1d)
 - the mirror answers the Rust device/sens numbers (b7fa3b0)
 - the capsule id list joins the colourway contract (5734eaa)
 - pin the colourway record in smoke-sdk (89170d9)
@@ -242,6 +273,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- the record job merges before it pushes [record-benches] (1ad2e1d)
+- record the baseline tables (495939e)
+- a deliberate path to record the baselines [record-benches] (d461522)
 - keep internal handover notes out of the public repository (9ab1600)
 - restamp the manifest over the new ABI (5c9beb0)
 - restamp the manifest over the new ABI (90a085a)
@@ -258,4 +292,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 265 commits scanned -->
+<!-- 305 commits scanned -->

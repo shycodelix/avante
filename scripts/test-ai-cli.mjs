@@ -17,6 +17,66 @@ import {
   commandById,
   validateArgs,
   renderHelp,
+  MODEL_POOL,
+  EDGE_MODEL,
+  MODEL_TIERS,
+  pickModel,
+  describeModel,
+  PERMISSION_MODES,
+  cyclePermission,
+  permissionMode,
+  traceStep,
+  formatElapsed,
+  consolidate,
+  renderPlan,
+  SPONSORS,
+  SPONSOR_DISCLOSURE,
+  sponsorFor,
+  adsEnabled,
+  createAgentSession,
+  parseSlash,
+  SLASH_COMMANDS,
+  DATA_HANDLING,
+  LANE_BY_MODEL,
+  laneOf,
+  handlingOf,
+  describeLane,
+  modelsForLane,
+  FREE_TIER,
+  createAllowance,
+  planJobs,
+  startJob,
+  finishJob,
+  jobNote,
+  SESSION_VIEWS,
+  RAIL_GROUPS,
+  railGroups,
+  TELEGRAM_LIMIT,
+  TELEGRAM_COALESCE_MS,
+  TELEGRAM_COMMANDS,
+  TELEGRAM_ALLOWLIST_ENV,
+  parseTelegramCommand,
+  telegramSessionKey,
+  coalesceTexts,
+  chunkReply,
+  sameSecret,
+  allowlistFromEnv,
+  chatAllowed,
+  telegramStatus,
+  ABSORB_STAGES,
+  ABSORB_TARGETS,
+  PERMISSIVE_LICENSES,
+  licenseAccepted,
+  absorbRecord,
+  noticeEntry,
+  verifyBeforeClose,
+  absorbPlan,
+  PROMPT_PROFILES,
+  profileById,
+  SAFETY,
+  parseStructured,
+  planEnsemble,
+  judgeCandidates,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
 
 const KINDS = new Set(["string", "number", "bool"]);
@@ -153,4 +213,358 @@ test("the engine facade answers the same device and sensitivity numbers as Rust"
   } finally {
     engine.dispose();
   }
+});
+
+/* ---------- the agent layer ---------- */
+
+test("the model pool is open-weight, tiered and answerable", () => {
+  assert.ok(MODEL_POOL.length >= 6, `a pool of ${MODEL_POOL.length} is not a pool`);
+  const ids = new Set(MODEL_POOL.map((model) => model.id));
+  assert.equal(ids.size, MODEL_POOL.length, "model ids are unique");
+  for (const model of MODEL_POOL) {
+    assert.ok(MODEL_TIERS.includes(model.tier), `${model.id} has tier ${model.tier}`);
+    assert.ok(model.context >= 8192, `${model.id} has no usable context`);
+    assert.ok(model.latencyMs > 0, `${model.id} has no latency estimate`);
+    assert.ok(typeof model.provider === "string" && model.provider.length > 0, `${model.id} names its gateway`);
+  }
+  assert.equal(EDGE_MODEL.provider, "local", "the edge profile says it is local");
+});
+
+test("the router never sends an unkeyed visitor to a gateway", () => {
+  const pick = pickModel({ task: "edit", keyed: false });
+  assert.equal(pick.model.id, EDGE_MODEL.id);
+  assert.equal(pick.reason, "offline");
+});
+
+test("the router answers the tier a task asks for", () => {
+  const edit = pickModel({ task: "edit", keyed: true });
+  assert.equal(edit.model.tier, "code", `an edit went to ${edit.model.id} (${edit.model.tier})`);
+  const plan = pickModel({ task: "plan", keyed: true });
+  assert.equal(plan.model.tier, "reason");
+  const chat = pickModel({ task: "chat", keyed: true });
+  assert.equal(chat.model.tier, "fast");
+});
+
+test("a down model is skipped and a pin outranks the router", () => {
+  const down = pickModel({ task: "edit", keyed: true, health: { "qwen3-coder": "down" } });
+  assert.notEqual(down.model.id, "qwen3-coder", "a down model was chosen");
+  const pinned = pickModel({ task: "chat", keyed: true, prefer: "glm-4" });
+  assert.equal(pinned.model.id, "glm-4");
+  assert.equal(pinned.reason, "pinned");
+  const pinnedDown = pickModel({ task: "chat", keyed: true, prefer: "glm-4", health: { "glm-4": "down" } });
+  assert.notEqual(pinnedDown.model.id, "glm-4", "a pinned model that is down is not used");
+});
+
+test("a pool with nothing healthy falls back to the edge profile", () => {
+  const health = Object.fromEntries(MODEL_POOL.map((model) => [model.id, "down"]));
+  const pick = pickModel({ task: "plan", keyed: true, health });
+  assert.equal(pick.model.id, EDGE_MODEL.id);
+  assert.equal(pick.reason, "all-down");
+});
+
+test("the model label names its lane", () => {
+  assert.match(describeModel(EDGE_MODEL), /offline/, "the edge profile reads as offline");
+  assert.match(describeModel(MODEL_POOL[0]), /free/, "a free gateway model reads as free");
+  assert.equal(describeModel(null), "no model");
+});
+
+test("the permission pill cycles three modes and never lands on an unknown one", () => {
+  assert.deepEqual(PERMISSION_MODES.map((mode) => mode.id), ["ask", "auto", "bypass"]);
+  assert.equal(cyclePermission("ask"), "auto");
+  assert.equal(cyclePermission("auto"), "bypass");
+  assert.equal(cyclePermission("bypass"), "ask");
+  assert.equal(permissionMode("nonsense").id, "ask", "an unknown mode reads as the safe one");
+});
+
+test("a trace badge and the elapsed timer read like an agent's", () => {
+  assert.equal(traceStep("Read", "app/room/page.js").text, "Read app/room/page.js");
+  assert.equal(traceStep("Nonsense").verb, "Read", "an unknown verb falls back to Read");
+  assert.equal(formatElapsed(12_000), "Worked for 12s");
+  assert.equal(formatElapsed(64_000), "Worked for 1m 04s");
+  assert.equal(formatElapsed(0), "Worked for 0s");
+  assert.equal(formatElapsed(Number.NaN), "Worked for 0s");
+});
+
+test("Buffy folds duplicate tasks and orders the rest by dependency", () => {
+  const plan = consolidate([
+    { id: "a", repo: "avante", title: "Re-record the bench baseline", kind: "performance" },
+    { id: "b", repo: "site", title: "Room  route metadata", blockedBy: ["a"], kind: "seo" },
+    { id: "a2", repo: "avante", title: "re-record the BENCH baseline" },
+    { id: "c", repo: "site", title: "Caption sweep verdict" },
+  ]);
+  assert.deepEqual(plan.duplicates, [{ id: "a2", of: "a" }], "the duplicated row is folded into the first");
+  assert.ok(plan.order.indexOf("a") < plan.order.indexOf("b"), "a blocker is ordered before the task it blocks");
+  assert.deepEqual(plan.groups.map((group) => group.repo), ["avante", "site"]);
+  assert.equal(plan.groups[1].tasks.length, 2);
+  assert.deepEqual(plan.cycles, []);
+  const text = renderPlan(plan);
+  assert.match(text, /### avante \(1\)/, "the plan names each repo");
+  assert.match(text, /duplicates folded: a2→a/);
+});
+
+test("a dependency cycle is named, not silently ordered", () => {
+  const plan = consolidate([
+    { id: "x", repo: "a", title: "one", blockedBy: ["y"] },
+    { id: "y", repo: "a", title: "two", blockedBy: ["x"] },
+    { id: "z", repo: "a", title: "three" },
+  ]);
+  assert.deepEqual(plan.cycles, ["x", "y"]);
+  assert.deepEqual(plan.order, ["z"], "the orderable work is still ordered");
+  assert.match(renderPlan(plan), /cannot order \(a cycle\): x, y/);
+  assert.match(renderPlan(consolidate([])), /Nothing to consolidate/);
+});
+
+test("the sponsored card rotates deterministically and is disclosed", () => {
+  assert.equal(sponsorFor(0).id, sponsorFor(SPONSORS.length).id, "the rotation wraps on its own length");
+  assert.equal(sponsorFor(1).id, SPONSORS[1].id);
+  const card = sponsorFor(3);
+  assert.equal(card.sponsored, true);
+  assert.equal(card.disclosure, SPONSOR_DISCLOSURE);
+  assert.match(card.disclosure, /subsidized/, "the card says what pays for it");
+  for (const sponsor of SPONSORS) {
+    assert.ok(!/\.(png|jpg|gif|mp4|webm)$/i.test(sponsor.url), `${sponsor.id} links a page, not an asset`);
+    assert.ok(sponsor.line.length > 20, `${sponsor.id} has a line worth reading`);
+  }
+  assert.equal(adsEnabled({}), true, "the slot is on unless switched off");
+  assert.equal(adsEnabled({ ads: false }), false);
+});
+
+test("the session keeps the newest rows, its settings, and survives a corrupt store", () => {
+  const memory = new Map();
+  const store = { getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) };
+  const session = createAgentSession({ store, limit: 3 });
+  session.append({ line: 1 }).append([{ line: 2 }, { line: 3 }, { line: 4 }]);
+  assert.equal(session.rows.length, 3, "the session is a window, not a log file");
+  session.setPermission("auto").setModel("qwen3-coder").setAds(false);
+  assert.equal(session.setPermission("bypass").permission, "bypass");
+  assert.equal(session.endTurn(), 1);
+  session.save();
+
+  const reloaded = createAgentSession({ store, limit: 3 });
+  assert.equal(reloaded.permission, "bypass", "the mode survives a reload");
+  assert.equal(reloaded.model, "qwen3-coder");
+  assert.equal(reloaded.ads, false);
+  assert.equal(reloaded.turn, 1);
+
+  memory.set("avante.agent.v1", '{"rows":[{"line":1}],"permission":"nonsense"');
+  const corrupt = createAgentSession({ store });
+  assert.equal(corrupt.permission, "ask", "a truncated session reads as the safe default");
+  assert.deepEqual(corrupt.rows, []);
+});
+
+test("the composer tells a slash command from a question", () => {
+  assert.equal(parseSlash("read the room page"), null, "a sentence is not a command");
+  assert.deepEqual(parseSlash("/model qwen3-coder"), { command: "model", arg: "qwen3-coder", known: true });
+  assert.equal(parseSlash("/buffy").known, true);
+  assert.equal(parseSlash("/nope").known, false, "an unknown slash command says so rather than being a question");
+  for (const command of SLASH_COMMANDS) {
+    assert.ok(parseSlash(`/${command.id}`).known, `${command.id} is in the list but does not parse`);
+  }
+});
+
+
+
+/* ---------- lanes, allowance, jobs, rail ---------- */
+
+test("every model has a lane, and the may-train entries are real", () => {
+  for (const model of [...MODEL_POOL, EDGE_MODEL]) {
+    assert.ok(LANE_BY_MODEL[model.id], `${model.id} has no lane`);
+    assert.ok(DATA_HANDLING[handlingOf(model)], `${model.id} has no disclosure`);
+  }
+  assert.equal(handlingOf(EDGE_MODEL), "local", "the edge profile is local by definition");
+  const mayTrain = MODEL_POOL.filter((model) => handlingOf(model) === "may-train");
+  assert.ok(mayTrain.length >= 1, "a disclosure that never says no is not a disclosure");
+  assert.match(describeLane(MODEL_POOL[0]), /·/, "the picker line names lane and handling");
+  assert.deepEqual(laneOf("nonsense").id, "fast-scout", "an unknown model reads as the scout lane");
+});
+
+test("the selector filters by lane and by what a caller will accept being logged", () => {
+  const code = modelsForLane("uncensored-code");
+  assert.ok(code.length >= 2, "the uncensored lane is not empty");
+  assert.ok(code.every((model) => LANE_BY_MODEL[model.id] === "uncensored-code"));
+  const private_ = modelsForLane(null, { refuseTraining: true });
+  assert.ok(private_.every((model) => handlingOf(model) !== "may-train"), "a may-train model survived the filter");
+  assert.deepEqual(modelsForLane(null, { keyed: false }).map((model) => model.id), [EDGE_MODEL.id], "no key means only the edge profile");
+});
+
+test("the allowance spends per lane, refuses when spent, and rolls over", () => {
+  const memory = new Map();
+  const store = { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v) };
+  const allowance = createAllowance({ store, today: "2026-12-10" });
+  assert.equal(allowance.remaining(), FREE_TIER.turnsPerDay);
+  assert.equal(allowance.costFor("deep-synth"), 3);
+  assert.equal(allowance.spend("local/byok").ok, true, "the local lane is free");
+  assert.equal(allowance.spent, 0, "a free lane spends nothing");
+  assert.equal(allowance.spend("deep-synth").ok, true);
+  assert.equal(allowance.remaining(), FREE_TIER.turnsPerDay - 3);
+  // Spend the day out, then the next turn is refused rather than silently free.
+  let guard = 100;
+  while (allowance.remaining() > 2 && guard-- > 0) allowance.spend("fast-scout");
+  assert.equal(allowance.canAfford("deep-synth").ok, false, "a deep turn that does not fit is refused");
+  assert.equal(allowance.spend("deep-synth").ok, false);
+  assert.equal(allowance.spend("fast-scout").ok, true, "a cheap turn still fits");
+  assert.equal(allowance.roll("2026-12-11").remaining(), FREE_TIER.turnsPerDay, "a new day resets the count");
+  assert.equal(createAllowance({ store }).day, "2026-12-11", "the roll is persisted");
+});
+
+test("a job moves queued → running → done, or stops as a gap", () => {
+  const jobs = planJobs([{ id: "a", repo: "avante", title: "one" }, { id: "b", repo: "site", title: "two" }]);
+  assert.equal(jobs[0].status, "queued");
+  const running = startJob(jobs, "a");
+  assert.equal(running[0].status, "running");
+  assert.equal(startJob(running, "a")[0].status, "running", "starting a running job changes nothing");
+  const gap = finishJob(running, "a", { ok: false, note: "bench could not run here" });
+  assert.equal(gap[0].status, "gap");
+  assert.match(gap[0].note, /bench could not run/);
+  const done = finishJob(gap, "b", { ok: true });
+  assert.equal(done[1].status, "done");
+  assert.equal(jobNote(done), "1 of 2 verified · 1 gap");
+});
+
+test("the rail stacks pinned, project, active, history and the bot's chats without repeating a row", () => {
+  const now = 10 * 3_600_000;
+  const groups = railGroups(
+    [
+      { id: "p", title: "Pinned", pinned: true, updatedAt: now - 8 * 3_600_000 },
+      { id: "j", title: "Project", project: "shycodelix-site", updatedAt: now - 11 * 3_600_000 },
+      { id: "a", title: "Active", active: true, updatedAt: now - 30_000 },
+      { id: "h", title: "History", updatedAt: now - 3 * 86_400_000 },
+      { id: "tg", title: "@avanteenginebot", kind: "telegram", updatedAt: now - 90_000 },
+    ],
+    now,
+  );
+  assert.deepEqual(groups.pinned.map((row) => row.id), ["p"]);
+  assert.deepEqual(groups.projects.map((row) => row.id), ["j"]);
+  assert.deepEqual(groups.active.map((row) => row.id), ["a"]);
+  assert.deepEqual(groups.sessions.map((row) => row.id), ["h"]);
+  assert.deepEqual(groups.telegram.map((row) => row.id), ["tg"], "a remote chat is its own section");
+  assert.equal(groups.pinned[0].age, "8h");
+  assert.equal(groups.projects[0].age, "11h");
+  assert.equal(groups.active[0].age, "now");
+  assert.equal(groups.sessions[0].age, "3d");
+  const total = Object.values(groups).reduce((sum, list) => sum + list.length, 0);
+  assert.equal(total, 5, "a session appears in exactly one group");
+  assert.equal(SESSION_VIEWS.length, 5, "the reference's five views");
+  assert.equal(RAIL_GROUPS.length, 5, "the reference's four groups plus the bot's chats");
+});
+
+
+
+/* ---------- profiles, structured output, the ensemble ---------- */
+
+test("the prompt profiles are complete, and the safety line is theirs too", () => {
+  assert.equal(PROMPT_PROFILES.length, 4);
+  for (const profile of PROMPT_PROFILES) {
+    assert.ok(profile.system.length > 20, `${profile.id} has no system line`);
+    assert.ok(profile.label.length > 0);
+  }
+  assert.equal(profileById("nonsense").id, "diff-only", "an unknown profile reads as the first");
+  assert.match(SAFETY, /refusal/, "the boundary says a refusal is correct");
+});
+
+test("a structured answer is split into reasoning, patch and prose", () => {
+  const parsed = parseStructured("Thinking…\n<thinking>check the invariant</thinking>\nHere:\n```js\nconst a = 1;\n```\nDone.");
+  assert.equal(parsed.reasoning, "check the invariant");
+  assert.equal(parsed.language, "js");
+  assert.equal(parsed.patch, "const a = 1;");
+  assert.match(parsed.prose, /Here:/);
+  assert.doesNotMatch(parsed.prose, /thinking|const a/, "neither block leaks into the prose");
+  const plain = parseStructured("just words");
+  assert.deepEqual(plain, { reasoning: "", language: "", patch: "", prose: "just words" });
+  assert.deepEqual(parseStructured("").patch, "");
+});
+
+test("the ensemble plans one candidate per lane and judges only on evidence", () => {
+  const plan = planEnsemble("tighten the grid walk", { lanes: ["uncensored-code", "deep-synth"] });
+  assert.equal(plan.candidates.length, 2);
+  assert.equal(plan.candidates[0].lane, "uncensored-code");
+  assert.ok(plan.candidates.every((candidate) => candidate.model && candidate.model.id));
+  assert.equal(plan.judge.tier, "reason", "the judge is a reasoning lane");
+  assert.match(plan.safety, /malware/);
+
+  const judged = judgeCandidates([
+    { id: "a", ok: false, complete: true, todos: 0 },
+    { id: "b", ok: true, complete: true, todos: 0 },
+    { id: "c", ok: true, complete: false, todos: 3 },
+  ]);
+  assert.equal(judged.best.id, "b");
+  assert.equal(judged.reason, "verified");
+  assert.deepEqual(judgeCandidates([]).best, null);
+  assert.equal(judgeCandidates([]).reason, "empty");
+  assert.equal(judgeCandidates([{ id: "z", ok: false, complete: false, todos: 2 }]).reason, "no verifiable candidate");
+});
+
+/* ---------- the Telegram surface and the absorption gate ---------- */
+
+test("the bot's commands are the registry, and a sentence is a prompt, not an error", () => {
+  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "buffy", "model", "status", "improve", "absorb", "clear", "reset"]);
+  const buffy = parseTelegramCommand("/buffy re-record the bench");
+  assert.equal(buffy.command, "buffy");
+  assert.equal(buffy.arg, "re-record the bench");
+  assert.equal(buffy.known, true);
+  assert.equal(parseTelegramCommand("fix the bench"), null, "a sentence is a prompt");
+  assert.equal(parseTelegramCommand("/nonsense").known, false, "unknown but still a command");
+  assert.equal(telegramSessionKey(42), "tg:42", "the key the rail mirrors");
+  assert.equal(TELEGRAM_LIMIT, 4000);
+  assert.equal(TELEGRAM_COALESCE_MS, 750, "the window both transports share");
+  assert.equal(TELEGRAM_ALLOWLIST_ENV, "TELEGRAM_ALLOWED_CHAT_IDS");
+});
+
+test("a paste that Telegram split into updates reads as one prompt", () => {
+  assert.deepEqual(coalesceTexts(["line one", "line two"]), "line one\nline two");
+  assert.deepEqual(coalesceTexts(["  spaced  ", "", "  "]), "spaced", "blank updates are dropped, not joined");
+  assert.equal(coalesceTexts([]), "", "an empty window is an empty prompt, never a crash");
+  assert.equal(coalesceTexts(), "");
+});
+
+test("a reply chunks on the boundaries a reader would break on, and loses nothing", () => {
+  assert.deepEqual(chunkReply("short"), ["short"]);
+  assert.deepEqual(chunkReply(""), []);
+  const joined = chunkReply("a\n\nb\nc", 4);
+  assert.deepEqual(joined, ["a", "b\nc"], "a blank line first, then a line");
+  const hard = "x".repeat(10_000);
+  const chunks = chunkReply(hard, TELEGRAM_LIMIT);
+  assert.equal(chunks.join(""), hard, "nothing is dropped, not even a hard split");
+  for (const chunk of chunks) assert.ok(chunk.length <= TELEGRAM_LIMIT, "every chunk is sendable");
+});
+
+test("the secret check and the allowlist both fail closed", () => {
+  const long = "a".repeat(64);
+  assert.equal(sameSecret(long, long), true);
+  assert.equal(sameSecret(long, long.slice(0, 63)), false, "a truncated secret is refused");
+  assert.equal(sameSecret("", "x"), false);
+  assert.deepEqual(allowlistFromEnv(" 1, 2,,3 "), ["1", "2", "3"]);
+  assert.equal(chatAllowed([], "1"), false, "an unset allowlist allows nobody");
+  assert.equal(chatAllowed(["1", "2"], "1"), true);
+  assert.equal(chatAllowed(["1", "2"], "3"), false);
+  assert.equal(chatAllowed(["1", "2"], ""), false, "an update without a chat is refused");
+  assert.ok(telegramStatus({ sessions: [{ id: "tg:42" }], jobs: planJobs([{ id: "a", repo: "avante", title: "one" }]) }).includes("0 of 1 verified · 1 queued"), "a queued job is not called verified");
+  assert.ok(telegramStatus({ pins: [{ consumer: "clipfarm", revision: `${"a".repeat(39)}b` }] }).includes("clipfarm: aaaaaaaaaaa"), "pins print short");
+});
+
+test("the absorption gate refuses an unlicensed source and closes only on evidence", () => {
+  assert.deepEqual(ABSORB_STAGES, ["inspect", "license", "distill", "verify"]);
+  assert.deepEqual(ABSORB_TARGETS, ["repo", "agent", "app"]);
+  for (const id of PERMISSIVE_LICENSES) assert.equal(licenseAccepted(id), true, `${id} is on the list`);
+  assert.equal(licenseAccepted("GPL-3.0"), false, "a copyleft source is refused, not reviewed");
+  const sha = "a".repeat(40);
+  const record = absorbRecord({ source: "anomalyco/rune", kind: "agent", license: "MIT", commit: sha, url: "https://github.com/anomalyco/rune" });
+  assert.equal(record.stages.length, 4, "the record walks the four stages");
+  assert.equal(record.notice, "THIRD_PARTY_NOTICES.md", "attribution has a destination");
+  assert.match(noticeEntry(record), /— MIT — upstream https:\/\/github\.com\/anomalyco\/rune @ a{40}/);
+  assert.throws(() => absorbRecord({ source: "x", license: "GPL-3.0", commit: sha }), /not on the permissive list/, "a licence outside the list is a refusal");
+  assert.throws(() => absorbRecord({ source: "x", license: "MIT", commit: "short" }), /40-character/, "a short sha is refused, the way a pin is");
+  assert.throws(() => absorbRecord({ source: "", license: "MIT", commit: sha }), /source is required/);
+
+  const clean = verifyBeforeClose({ golden: true, cargo: true, tsc: true, primitiveBlocks: 0, downscales: 0 });
+  assert.deepEqual(clean, { ok: true, reasons: [] }, "a clean session closes");
+  const dirty = verifyBeforeClose({ golden: false, cargo: true, tsc: false, primitiveBlocks: 2, downscales: 1 });
+  assert.equal(dirty.ok, false, "every check has to be true before close");
+  assert.match(dirty.reasons.join(" | "), /golden fixtures did not run/);
+  assert.match(dirty.reasons.join(" | "), /2 primitive-block fallback/);
+  assert.match(dirty.reasons.join(" | "), /1 downscaled asset/);
+  const plan = absorbPlan("anomalyco/rune", { kind: "agent" });
+  assert.equal(plan.stages[3].stage, "verify", "the fourth stage is the gate");
+  assert.match(plan.stages[2].ask, /into the Rust core/, "a repo or agent port names the Rust core");
+  assert.match(absorbPlan("a tool", { kind: "app" }).stages[2].ask, /discard the framework/, "an app absorption names what it discards");
 });

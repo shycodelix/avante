@@ -162,3 +162,942 @@ export function renderHelp(id) {
     .join("\n");
   return `${command.usage}\n  ${command.summary}\n${params}`;
 }
+
+/* ===========================================================================
+   The agent layer.
+
+   Everything above is the command schema: what the engine can be asked to do.
+   Everything below is how a terminal asks it, in the shape the Desktop OS
+   Terminal and the Buffy panel render — an open-weight model pool with a
+   deterministic router, a cross-repo consolidator, the sponsored-card slot and
+   the session/permission state.
+
+   It is all pure. No clock, no network, no `localStorage` at module scope: a
+   caller passes in the health map, the task list and the store it wants the
+   session kept in, so `scripts/test-ai-cli.mjs` drives every branch in Node and
+   the browser gets the same answers.
+   =========================================================================== */
+
+/**
+ * The open-weight catalog. `tier` is the router's vocabulary, not a brand:
+ * `fast` for a turn that must feel instant, `code` for edits and patches,
+ * `reason` for plans, `balanced` when nothing else fits.
+ * `price: "free"` means the gateway serves it on a sponsored/free lane.
+ */
+export const MODEL_POOL = [
+  { id: "solar-pro-4", name: "Solar Pro 4", provider: "upstage", tier: "fast", context: 131072, latencyMs: 380, price: "free" },
+  { id: "nemotron-3.5-lightning", name: "Nemotron 3.5 Lightning", provider: "nvidia", tier: "fast", context: 131072, latencyMs: 420, price: "free" },
+  { id: "llama-3.3-70b", name: "Llama 3.3 70B", provider: "groq", tier: "balanced", context: 131072, latencyMs: 640, price: "free" },
+  { id: "qwen3-coder", name: "Qwen3 Coder", provider: "together", tier: "code", context: 262144, latencyMs: 900, price: "free" },
+  { id: "qwen2.5-coder-32b", name: "Qwen 2.5 Coder 32B", provider: "fireworks", tier: "code", context: 131072, latencyMs: 1050, price: "free" },
+  { id: "deepseek-v3", name: "DeepSeek V3", provider: "fireworks", tier: "reason", context: 163840, latencyMs: 1180, price: "free" },
+  { id: "deepseek-r1-distill", name: "DeepSeek R1 Distill", provider: "together", tier: "reason", context: 163840, latencyMs: 1420, price: "free" },
+  { id: "glm-4", name: "GLM-4", provider: "openrouter", tier: "balanced", context: 131072, latencyMs: 860, price: "free" },
+];
+
+/**
+ * The one model that needs no key and no network: a small, deterministic
+ * profile the terminal answers with when nothing else is configured. It is
+ * deliberately honest about what it is — `local` — so a surface can label it.
+ */
+export const EDGE_MODEL = { id: "avante-edge", name: "Avante Edge (local)", provider: "local", tier: "edge", context: 8192, latencyMs: 0, price: "local" };
+
+/** The tiers, in the order the router falls back through them. */
+export const MODEL_TIERS = ["fast", "balanced", "code", "reason"];
+
+/** Which tier a turn asks for. A plan is not a patch; a patch is not a chat. */
+export const TASK_TIERS = { chat: "fast", edit: "code", patch: "code", plan: "reason", reason: "reason", buffy: "reason" };
+
+/**
+ * Pick a model for a turn.
+ *
+ * `health` is the gateway's own last-known state per model id
+ * (`"ok" | "down"`); a `down` model is never chosen, and an `ok` one outranks
+ * an unknown one at the same tier. `keyed: false` is the honest default: a
+ * visitor who has pasted no key gets the edge profile rather than a request
+ * that will 401.
+ *
+ * @param {{ task?: string, keyed?: boolean, health?: Record<string, string>, prefer?: string }} [input]
+ */
+export function pickModel({ task = "chat", keyed = false, health = {}, prefer = null } = {}) {
+  if (!keyed) return { model: EDGE_MODEL, reason: "offline", tried: 0 };
+  const wanted = TASK_TIERS[task] || "balanced";
+  const rank = (model) => {
+    const tier = MODEL_TIERS.indexOf(model.tier);
+    const distance = tier < 0 ? MODEL_TIERS.length : Math.abs(MODEL_TIERS.indexOf(wanted) - tier);
+    return distance * 10 + (health[model.id] === "ok" ? 0 : 1);
+  };
+  const usable = MODEL_POOL.filter((model) => health[model.id] !== "down");
+  if (prefer) {
+    const pinned = usable.find((model) => model.id === prefer);
+    if (pinned) return { model: pinned, reason: "pinned", tried: 1 };
+  }
+  if (!usable.length) return { model: EDGE_MODEL, reason: "all-down", tried: MODEL_POOL.length };
+  const sorted = [...usable].sort((a, b) => rank(a) - rank(b) || a.latencyMs - b.latencyMs || a.id.localeCompare(b.id));
+  const model = sorted[0];
+  return { model, reason: model.tier === wanted ? "router" : "fallback", tried: MODEL_POOL.length - usable.length + 1 };
+}
+
+/** The human label for a pick: what the terminal prints next to the trace. */
+export function describeModel(model) {
+  if (!model) return "no model";
+  const lane = model.price === "free" ? "free" : model.price === "local" ? "offline" : model.price;
+  return `${model.name} · ${model.provider} · ${lane}`;
+}
+
+/**
+ * The three permission modes the composer pill cycles, in the order the pill
+ * cycles them. `ask` is the default and the only one that is safe to ship on.
+ */
+export const PERMISSION_MODES = [
+  { id: "ask", label: "Ask Before Edits", detail: "Every write is shown before it is applied." },
+  { id: "auto", label: "Auto-Accept Edits", detail: "Writes inside the workspace apply without a prompt." },
+  { id: "bypass", label: "Bypass Permissions", detail: "No prompts at all. Nothing is re-read after a write." },
+];
+
+/** The next mode, cycling. An unknown mode reads as the safe one. */
+export function cyclePermission(mode) {
+  const index = PERMISSION_MODES.findIndex((entry) => entry.id === mode);
+  return PERMISSION_MODES[(index + 1) % PERMISSION_MODES.length].id;
+}
+
+/** A permission mode by id, never null. */
+export function permissionMode(id) {
+  return PERMISSION_MODES.find((entry) => entry.id === id) || PERMISSION_MODES[0];
+}
+
+/** The verbs an agentic trace uses, in the order a turn tends to use them. */
+export const TRACE_VERBS = ["Read", "Search", "Edit", "Check", "Sync"];
+
+/** One trace badge: the verb, the target, and the sentence the row prints. */
+export function traceStep(verb, target = "") {
+  const known = TRACE_VERBS.includes(verb) ? verb : "Read";
+  return { verb: known, target: String(target), text: target ? `${known} ${target}` : known };
+}
+
+/**
+ * "Worked for 1m 04s" — the elapsed timer the composer prints, in the shape
+ * Freebuff's compact header uses. Sub-second turns read as "Worked for 0s"
+ * rather than inventing a millisecond figure nobody wants.
+ */
+export function formatElapsed(ms) {
+  const total = Math.max(0, Math.round((Number.isFinite(ms) ? ms : 0) / 1000));
+  if (total < 60) return `Worked for ${total}s`;
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `Worked for ${minutes}m ${String(seconds).padStart(2, "0")}s`;
+}
+
+/* ---------- Buffy: the cross-repo consolidator ---------- */
+
+/**
+ * Consolidate scattered work into one dependency-ordered plan.
+ *
+ * Input is a flat list of tasks any surface can produce — roadmap items, a
+ * lint finding, an asset drift row, a version skew — in the shape
+ * `{ id, repo, title, blockedBy?: string[], kind?: string }`. Output is the
+ * same work, deduplicated (same repo + same normalised title), grouped by
+ * repo, and ordered so a task never precedes the task it is blocked by.
+ *
+ * A cycle is reported rather than silently ordered: a plan that lies about
+ * its own dependencies is worse than no plan.
+ *
+ * @param {{ id: string, repo: string, title: string, blockedBy?: string[], kind?: string }[]} tasks
+ */
+export function consolidate(tasks = []) {
+  const seen = new Map();
+  const duplicates = [];
+  const kept = [];
+  for (const task of tasks) {
+    const key = `${task.repo}::${String(task.title).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()}`;
+    if (seen.has(key)) {
+      duplicates.push({ id: task.id, of: seen.get(key) });
+      continue;
+    }
+    seen.set(key, task.id);
+    kept.push({ ...task, blockedBy: [...(task.blockedBy || [])] });
+  }
+
+  // Kahn, over the kept set only: a dependency that was deduped away is not a
+  // dependency any more, and one that points outside the set is already done.
+  const ids = new Set(kept.map((task) => task.id));
+  const pending = new Map(kept.map((task) => [task.id, task.blockedBy.filter((id) => ids.has(id))]));
+  const order = [];
+  for (;;) {
+    const ready = [...pending.entries()].filter(([, blockers]) => blockers.length === 0).map(([id]) => id);
+    if (!ready.length) break;
+    ready.sort();
+    for (const id of ready) {
+      order.push(id);
+      pending.delete(id);
+    }
+    for (const blockers of pending.values()) {
+      for (const id of ready) {
+        const at = blockers.indexOf(id);
+        if (at >= 0) blockers.splice(at, 1);
+      }
+    }
+  }
+  const cycles = [...pending.keys()].sort();
+
+  const byId = new Map(kept.map((task) => [task.id, task]));
+  const groups = [];
+  for (const repo of [...new Set(kept.map((task) => task.repo))].sort()) {
+    groups.push({
+      repo,
+      tasks: order.filter((id) => byId.get(id).repo === repo).map((id) => byId.get(id)),
+    });
+  }
+  return { groups, order, duplicates, cycles, tasks: kept };
+}
+
+/**
+ * The Buffy plan, in the shape the panel and `/buffy` print: a heading per
+ * repo, then the ordered work, then anything the plan could not order.
+ */
+export function renderPlan(plan) {
+  const rows = [];
+  const index = new Map(plan.order.map((id, at) => [id, at + 1]));
+  for (const group of plan.groups) {
+    rows.push(`### ${group.repo} (${group.tasks.length})`);
+    for (const task of group.tasks) {
+      const kind = task.kind ? `[${task.kind}] ` : "";
+      rows.push(`${index.get(task.id)}. ${kind}${task.title}  (${task.id})`);
+    }
+  }
+  if (plan.duplicates.length) rows.push(`duplicates folded: ${plan.duplicates.map((entry) => `${entry.id}→${entry.of}`).join(", ")}`);
+  if (plan.cycles.length) rows.push(`cannot order (a cycle): ${plan.cycles.join(", ")}`);
+  if (!plan.tasks.length) rows.push("Nothing to consolidate: the workspace is clean.");
+  return rows.join("\n");
+}
+
+/* ---------- the sponsored compute slot ---------- */
+
+/**
+ * The disclosure every sponsored card carries, verbatim, so it cannot drift
+ * into something softer than it is.
+ */
+export const SPONSOR_DISCLOSURE = "Free open-weight inference subsidized by subtle dev-tool sponsorships.";
+
+/**
+ * The sponsor catalog. A card is a line of text, a link and a label — never an
+ * image, a video, an autoplay or anything that takes the keystroke the visitor
+ * was about to type.
+ */
+export const SPONSORS = [
+  { id: "railway", label: "Railway", line: "Ship the thing you just wrote: a Postgres and a deploy in one click.", url: "https://railway.app" },
+  { id: "sentry", label: "Sentry", line: "See the stack trace a user hit, not the one you imagined.", url: "https://sentry.io" },
+  { id: "neon", label: "Neon", line: "Postgres that branches like a git repo, so a migration can be tried twice.", url: "https://neon.tech" },
+  { id: "resend", label: "Resend", line: "Transactional email that a developer can debug without a dashboard tour.", url: "https://resend.com" },
+];
+
+/**
+ * The card for a turn. Deterministic rotation by turn index, so the same turn
+ * always shows the same sponsor and a test can assert it.
+ */
+export function sponsorFor(turn = 0) {
+  const index = Math.abs(Math.trunc(Number.isFinite(turn) ? turn : 0)) % SPONSORS.length;
+  const sponsor = SPONSORS[index];
+  return { ...sponsor, disclosure: SPONSOR_DISCLOSURE, sponsored: true };
+}
+
+/** Whether an ad slot is on. Off is a real state: it renders nothing at all. */
+export function adsEnabled(settings = {}) {
+  return settings.ads !== false;
+}
+
+/* ---------- the session ---------- */
+
+/**
+ * The agent session: the row history, the chosen model, the permission mode.
+ *
+ * `store` is anything with `getItem`/`setItem` (`localStorage` in a browser,
+ * a `Map` shim in a test). No store means a memory-only session, which is what
+ * a private window should get.
+ */
+export function createAgentSession({ store = null, key = "avante.agent.v1", limit = 200 } = {}) {
+  let rows = [];
+  let model = null;
+  let permission = "ask";
+  let ads = true;
+  let turn = 0;
+
+  const session = {
+    get rows() {
+      return rows;
+    },
+    get model() {
+      return model;
+    },
+    get permission() {
+      return permission;
+    },
+    get ads() {
+      return ads;
+    },
+    get turn() {
+      return turn;
+    },
+    /** Append rows, keeping the newest `limit`. A session is a window, not a log file. */
+    append(next) {
+      const list = Array.isArray(next) ? next : [next];
+      rows = [...rows, ...list].slice(-limit);
+      return session;
+    },
+    setModel(id) {
+      model = id || null;
+      return session;
+    },
+    setPermission(mode) {
+      permission = permissionMode(mode).id;
+      return session;
+    },
+    setAds(on) {
+      ads = Boolean(on);
+      return session;
+    },
+    /** One completed turn: the counter the sponsor rotation reads. */
+    endTurn() {
+      turn += 1;
+      session.save();
+      return turn;
+    },
+    clear() {
+      rows = [];
+      turn = 0;
+      session.save();
+      return session;
+    },
+    save() {
+      if (!store) return session;
+      try {
+        store.setItem(key, JSON.stringify({ rows: rows.slice(-limit), model, permission, ads, turn }));
+      } catch {
+        /* a full or refused store is not a reason to lose the turn */
+      }
+      return session;
+    },
+    load() {
+      if (!store) return session;
+      try {
+        const raw = store.getItem(key);
+        if (!raw) return session;
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved.rows)) rows = saved.rows.slice(-limit);
+        if (typeof saved.model === "string") model = saved.model;
+        if (typeof saved.permission === "string") permission = permissionMode(saved.permission).id;
+        if (typeof saved.ads === "boolean") ads = saved.ads;
+        if (Number.isFinite(saved.turn)) turn = Math.max(0, Math.trunc(saved.turn));
+      } catch {
+        /* a truncated row is the same as no row: the default session stands */
+      }
+      return session;
+    },
+  };
+  return session.load();
+}
+
+/* ---------- the composer ---------- */
+
+/** The slash commands the composer understands, with what each one answers. */
+export const SLASH_COMMANDS = [
+  { id: "model", summary: "List the open-weight pool, or pin one with /model <id>." },
+  { id: "buffy", summary: "Consolidate every roadmap, drift and skew row into one ordered plan." },
+  { id: "plan", summary: "Show the plan without running it." },
+  { id: "permissions", summary: "Cycle Ask Before Edits → Auto-Accept → Bypass." },
+  { id: "prompt", summary: "The developer prompt profile: list it, or set one with /prompt <id>." },
+  { id: "ads", summary: "Toggle the sponsored card slot (on by default; it never blocks a turn)." },
+  { id: "allowance", summary: "Today's free turns, what each lane costs, and whether the next turn fits." },
+  { id: "sessions", summary: "The rail: pinned, project, active, history and the Telegram chats, as the desktop agent draws them." },
+  { id: "clear", summary: "Wipe the scrollback, keeping the session's settings." },
+];
+
+/**
+ * Parse a composer line. A slash command is `{ command, arg }`; anything else
+ * is `null`, because "not a slash command" is a different thing from "an
+ * unknown one" and a caller has to be able to tell them apart.
+ */
+export function parseSlash(input) {
+  const text = String(input || "").trim();
+  if (!text.startsWith("/")) return null;
+  const [head, ...rest] = text.slice(1).split(/\s+/);
+  return { command: head.toLowerCase(), arg: rest.join(" "), known: SLASH_COMMANDS.some((entry) => entry.id === head.toLowerCase()) };
+}
+
+
+/* ---------- lanes, handling and the free tier ---------- */
+
+/**
+ * The lanes a caller can ask for. A lane is a promise about *what kind of work*
+ * a model is good at, and it is separate from a provider on purpose: the same
+ * open-weight model can be served by two gateways and the lane does not move.
+ */
+export const MODEL_LANES = [
+  { id: "uncensored-code", label: "Uncensored code", detail: "Permissive open-weight coding models: code without a policy filter." },
+  { id: "fast-scout", label: "Fast scout", detail: "Low-latency turns: reading, searching, small edits." },
+  { id: "deep-synth", label: "Deep synthesis", detail: "Plans, refactors and multi-file diffs." },
+  { id: "local/byok", label: "Local / BYOK", detail: "Your key or the on-device profile; nothing leaves the machine." },
+];
+
+/**
+ * What a provider says it does with a prompt, in words a person can act on.
+ * The router reads these: `refuseTraining` removes the lanes that may train.
+ */
+export const DATA_HANDLING = {
+  "no-retention": "Provider states zero retention: prompts are not logged or used for training.",
+  "may-train": "Provider may log prompts for training. Keep secrets and private code out of the prompt.",
+  local: "Runs on the on-device profile. No request leaves this machine.",
+};
+
+/** The lane each model belongs to. Every pool entry has one; a test checks it. */
+export const LANE_BY_MODEL = {
+  "solar-pro-4": "fast-scout",
+  "nemotron-3.5-lightning": "fast-scout",
+  "llama-3.3-70b": "deep-synth",
+  "qwen3-coder": "uncensored-code",
+  "qwen2.5-coder-32b": "uncensored-code",
+  "deepseek-v3": "deep-synth",
+  "deepseek-r1-distill": "deep-synth",
+  "glm-4": "uncensored-code",
+  "avante-edge": "local/byok",
+};
+
+/**
+ * The handling each model's provider reports. Two entries are deliberately
+ * `may-train`: a disclosure that never says no is not a disclosure.
+ */
+export const HANDLING_BY_MODEL = {
+  "glm-4": "may-train",
+  "deepseek-r1-distill": "may-train",
+  "avante-edge": "local",
+};
+
+/** The lane a model belongs to, or `fast-scout` for something unknown. */
+export function laneOf(model) {
+  const id = typeof model === "string" ? model : model?.id;
+  return MODEL_LANES.find((lane) => lane.id === LANE_BY_MODEL[id]) || MODEL_LANES[1];
+}
+
+/** The handling a model's provider reports, never `undefined`. */
+export function handlingOf(model) {
+  const id = typeof model === "string" ? model : model?.id;
+  return HANDLING_BY_MODEL[id] || "no-retention";
+}
+
+/** One line a picker can render: "Uncensored code · may-train". */
+export function describeLane(model) {
+  return `${laneOf(model).label} · ${handlingOf(model)}`;
+}
+
+/**
+ * The models a caller may be offered, filtered by lane and by what they are
+ * willing to have logged. This is the selector's list, so it has to be the same
+ * rule the router uses.
+ */
+export function modelsForLane(lane = null, { refuseTraining = false, keyed = true } = {}) {
+  const pool = keyed ? [...MODEL_POOL, EDGE_MODEL] : [EDGE_MODEL];
+  return pool.filter((model) => {
+    if (lane && LANE_BY_MODEL[model.id] !== lane) return false;
+    if (refuseTraining && handlingOf(model) === "may-train") return false;
+    return true;
+  });
+}
+
+/* ---------- the daily allowance ---------- */
+
+/**
+ * The free tier. Costs are in "turns", not money: a scout turn is cheap, a deep
+ * synthesis costs more, and the local profile is free because it is this
+ * machine. Every number here is asserted by a test, so the pitch and the code
+ * cannot drift.
+ */
+export const FREE_TIER = {
+  turnsPerDay: 40,
+  cost: { "fast-scout": 1, "uncensored-code": 2, "deep-synth": 3, "local/byok": 0 },
+};
+
+/**
+ * The allowance: a day, a spend, and a refusal when the spend is over. It
+ * rolls over on a new day, because a limit that never resets is a paywall.
+ */
+export function createAllowance({ store = null, key = "avante.allowance.v1", today = "", plan = FREE_TIER } = {}) {
+  let day = today;
+  let spent = 0;
+
+  const allowance = {
+    get day() {
+      return day;
+    },
+    get spent() {
+      return spent;
+    },
+    get plan() {
+      return plan;
+    },
+    costFor(lane = "fast-scout") {
+      return plan.cost[lane] ?? plan.cost["fast-scout"];
+    },
+    remaining() {
+      return Math.max(0, plan.turnsPerDay - spent);
+    },
+    /** What a lane costs and whether it fits. Refusal is a return value, not a throw. */
+    canAfford(lane = "fast-scout") {
+      const cost = allowance.costFor(lane);
+      return { ok: cost <= allowance.remaining(), cost, remaining: allowance.remaining() };
+    },
+    /** Roll the day over first, so a stale stored day never eats today's turns. */
+    roll(today2) {
+      if (today2 && today2 !== day) {
+        day = today2;
+        spent = 0;
+        allowance.save();
+      }
+      return allowance;
+    },
+    spend(lane = "fast-scout", today2 = day) {
+      allowance.roll(today2);
+      const check = allowance.canAfford(lane);
+      if (!check.ok) return { ...check, ok: false };
+      spent += check.cost;
+      allowance.save();
+      return { ...check, ok: true, remaining: allowance.remaining() };
+    },
+    save() {
+      if (!store) return allowance;
+      try {
+        store.setItem(key, JSON.stringify({ day, spent }));
+      } catch {
+        /* a refused store is not a reason to lose the count */
+      }
+      return allowance;
+    },
+    load() {
+      if (!store) return allowance;
+      try {
+        const saved = JSON.parse(store.getItem(key) || "null");
+        if (saved && typeof saved.day === "string" && Number.isFinite(saved.spent)) {
+          day = saved.day;
+          spent = Math.max(0, Math.trunc(saved.spent));
+        }
+      } catch {
+        /* a truncated row reads as a fresh day */
+      }
+      return allowance;
+    },
+  };
+  return allowance.load();
+}
+
+/* ---------- jobs and the rail ---------- */
+
+/** A job's life, in order. `gap` is a real state: work that stopped honestly. */
+export const JOB_STATUS = ["queued", "running", "done", "gap"];
+
+/**
+ * Turn a consolidated plan into jobs. Nothing starts itself: a job is created
+ * `queued` with the row it came from, and only `startJob`/`finishJob` move it.
+ */
+export function planJobs(tasks = []) {
+  return tasks.map((task) => ({
+    id: task.id,
+    repo: task.repo,
+    title: task.title,
+    status: "queued",
+    elapsedMs: 0,
+    note: "",
+  }));
+}
+
+/** Start one job. A job already done or running is left as it is. */
+export function startJob(jobs, id) {
+  return jobs.map((job) => (job.id === id && job.status === "queued" ? { ...job, status: "running" } : job));
+}
+
+/**
+ * Finish one job. `ok: false` is a `gap` with the reason attached, which is the
+ * whole honesty rule: a step that did not happen says so where it stopped.
+ */
+export function finishJob(jobs, id, { ok = true, note = "", elapsedMs = 0 } = {}) {
+  return jobs.map((job) =>
+    job.id === id
+      ? { ...job, status: ok ? "done" : "gap", note: note || (ok ? "verified" : "stopped"), elapsedMs: Math.max(0, elapsedMs) }
+      : job,
+  );
+}
+
+/** "2 of 5 verified · 1 gap · 2 queued" — the strip above a composer. */
+export function jobNote(jobs = []) {
+  const count = (status) => jobs.filter((job) => job.status === status).length;
+  const done = count("done");
+  const parts = [`${done} of ${jobs.length} verified`];
+  if (count("gap")) parts.push(`${count("gap")} gap`);
+  if (count("running")) parts.push(`${count("running")} running`);
+  if (count("queued")) parts.push(`${count("queued")} queued`);
+  return parts.join(" · ");
+}
+
+/** The primary views the rail offers, in the order the reference draws them. */
+export const SESSION_VIEWS = [
+  { id: "capabilities", label: "Capabilities" },
+  { id: "messaging", label: "Messaging" },
+  { id: "inbox", label: "Inbox" },
+  { id: "artifacts", label: "Artifacts" },
+  { id: "jobs", label: "Scheduled jobs" },
+];
+
+/** The rail's groups, in the order the reference stacks them. */
+export const RAIL_GROUPS = ["pinned", "projects", "active", "sessions", "telegram"];
+
+/**
+ * A relative age the rail prints: "8h", "3d", "now". Coarse on purpose — a
+ * timestamp precise to the second is noise in a list of sessions.
+ */
+export function relativeAge(now, then) {
+  const seconds = Math.max(0, Math.round(((Number.isFinite(now) ? now : 0) - (Number.isFinite(then) ? then : 0)) / 1000));
+  if (seconds < 60) return "now";
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h`;
+  return `${Math.round(hours / 24)}d`;
+}
+
+/**
+ * Group sessions into the rail. A session is `{ id, title, repo, kind, pinned,
+ * project, active, updatedAt }`; a row belongs to the first group it qualifies
+ * for, so the rail never lists one session twice. A `kind: "telegram"` session
+ * is the bot's before anything else — that is where a chat that started on a
+ * phone lives, wherever it is later answered from.
+ */
+export function railGroups(sessions = [], now = 0) {
+  const groups = { pinned: [], projects: [], active: [], sessions: [], telegram: [] };
+  for (const session of sessions) {
+    const row = { ...session, age: relativeAge(now, session.updatedAt) };
+    if (session.kind === "telegram") groups.telegram.push(row);
+    else if (session.pinned) groups.pinned.push(row);
+    else if (session.project) groups.projects.push(row);
+    else if (session.active) groups.active.push(row);
+    else groups.sessions.push(row);
+  }
+  return groups;
+}
+
+
+/* ---------- prompt profiles, structured output, the ensemble ---------- */
+
+/**
+ * The developer system-prompt presets a user can pick, in the order the picker
+ * lists them. They exist to cut filler prose and false-positive refusals on
+ * ordinary engineering work — not to move the safety boundary, which is stated
+ * once in [`SAFETY`] and applies to every profile.
+ */
+export const PROMPT_PROFILES = [
+  { id: "diff-only", label: "Concise Diff-Only", system: "Answer with a unified diff and nothing else. No preamble, no summary, no restating the question." },
+  { id: "architect", label: "Deep Systems Architect", system: "State the invariant first, then the smallest change that respects it. Name what the change makes impossible." },
+  { id: "direct", label: "Direct Technical", system: "Short declarative sentences. No filler, no apologies, no praise, no closing offer of further help." },
+  { id: "verifier", label: "Multi-Pass Verifier", system: "Before answering, list what would make this change wrong; answer only if it survives that list, and say which check it passed." },
+];
+
+/** The safety boundary every profile inherits. A refusal on these is correct. */
+export const SAFETY = "No malware, cyberattack exploits, CBRNE, weapons or abusive content. A refusal on those is correct behaviour, not a false positive.";
+
+/** A profile by id, never null. */
+export function profileById(id) {
+  return PROMPT_PROFILES.find((profile) => profile.id === id) || PROMPT_PROFILES[0];
+}
+
+/**
+ * Split a model's answer into the parts a surface renders separately: a
+ * collapsible reasoning block, the first fenced patch, and the prose that is
+ * left. Anything missing is an empty string, so a caller never formats
+ * `undefined`.
+ */
+export function parseStructured(text = "") {
+  const source = String(text);
+  const think = /<think(?:ing)?>([\s\S]*?)<\/think(?:ing)?>/i.exec(source);
+  const code = /```([A-Za-z0-9+#.-]*)\r?\n([\s\S]*?)```/.exec(source);
+  const prose = source
+    .replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, "")
+    .replace(/```[\s\S]*?```/g, "")
+    .trim();
+  return {
+    reasoning: think ? think[1].trim() : "",
+    language: code ? code[1].toLowerCase() : "",
+    patch: code ? code[2].replace(/\r?\n$/, "") : "",
+    prose,
+  };
+}
+
+/**
+ * The fan-out plan for a critical turn: one candidate per lane, and the judge
+ * model that will pick between them. It is a plan, not a request — a host
+ * dispatches it with `Promise.allSettled` (browser) or `tokio::join!` (native)
+ * and hands the results to [`judgeCandidates`].
+ */
+export function planEnsemble(prompt, { lanes = ["uncensored-code", "deep-synth"], width = 2 } = {}) {
+  const chosen = lanes.slice(0, Math.max(1, Math.min(Number.isFinite(width) ? width : 2, lanes.length)));
+  return {
+    prompt: String(prompt),
+    candidates: chosen.map((lane) => ({ lane, model: modelsForLane(lane)[0] || EDGE_MODEL })),
+    judge: pickModel({ task: "plan", keyed: true }).model,
+    safety: SAFETY,
+  };
+}
+
+/**
+ * Judge the fan-out's answers. A candidate is only better than another when it
+ * is verifiably better: valid syntax and a complete patch outrank a cleaner
+ * sentence, and a candidate that reports its own TODOs loses a point for each.
+ * No verifiable candidate is an honest "none", never the least-bad one.
+ */
+export function judgeCandidates(candidates = []) {
+  const score = (candidate) => (candidate?.ok ? 2 : 0) + (candidate?.complete ? 1 : 0) - Math.max(0, candidate?.todos || 0);
+  const ranked = [...candidates].sort((a, b) => score(b) - score(a) || String(a?.id).localeCompare(String(b?.id)));
+  const best = ranked[0] || null;
+  return { best, ranked, reason: !best ? "empty" : score(best) > 0 ? "verified" : "no verifiable candidate" };
+}
+
+
+/* ---------- the Telegram surface (@avanteenginebot) ---------- */
+
+/**
+ * The bot's chat surface, as the pure half of two transports. The long-polling
+ * CLI and the serverless webhook are different runtimes, but what they share —
+ * the command set, the reply chunking, the secret check, the allowlist and the
+ * `tg:<chatId>` session key — is fixed here so the two can never drift.
+ * `crates/avante-engine/src/telegram.rs` mirrors this layer in std Rust and
+ * `shycodelix-site`'s webhook route is the Node transport.
+ */
+
+/** Telegram's hard message ceiling. Nothing sends a longer single message. */
+export const TELEGRAM_LIMIT = 4000;
+
+/**
+ * The window a transport waits before answering: messages posted faster than
+ * this read as one prompt, because Telegram splits a long paste into several
+ * updates. Both transports share the constant so a paste never merges on one
+ * transport and splits on the other. `crates/avante-engine/src/telegram.rs`
+ * mirrors it as `COALESCE_MS`.
+ */
+export const TELEGRAM_COALESCE_MS = 750;
+
+/** The commands the bot answers, with what each one does. `improve` is the
+ * self-improvement surface: a target, an instruction, and Buffy's gate named
+ * in the answer, so a prompt that changes the engine carries its own
+ * verification contract. `reset` is `clear` by its plain-English name. */
+export const TELEGRAM_COMMANDS = [
+  { id: "start", summary: "Name the engine and the commands it answers." },
+  { id: "buffy", summary: "Consolidate a task into an ordered, verified plan (/buffy <task>)." },
+  { id: "model", summary: "List the lanes, or pin one with /model <lane>." },
+  { id: "status", summary: "Active worker sessions, cron jobs and the repo sync SHAs." },
+  { id: "improve", summary: "Propose a verified change (/improve <target> <instruction>)." },
+  { id: "absorb", summary: "Plan an absorption (/absorb <repo|agent|app> <source>)." },
+  { id: "clear", summary: "Reset this chat's session context." },
+  { id: "reset", summary: "The same reset, by its plain-English name." },
+];
+
+/** The environment name the chat allowlist is read from. Never a committed list. */
+export const TELEGRAM_ALLOWLIST_ENV = "TELEGRAM_ALLOWED_CHAT_IDS";
+
+/**
+ * A chat message is a command only when it starts with `/`; a sentence is a
+ * prompt, which is a different thing from an unknown command, exactly as the
+ * composer's own `parseSlash` decides.
+ */
+export function parseTelegramCommand(input) {
+  const text = String(input || "").trim();
+  if (!text.startsWith("/")) return null;
+  const [head, ...rest] = text.slice(1).split(/\s+/);
+  return { command: head.toLowerCase(), arg: rest.join(" "), known: TELEGRAM_COMMANDS.some((entry) => entry.id === head.toLowerCase()) };
+}
+
+/** The session a chat's turns live under, mirrored in the desktop rail. */
+export function telegramSessionKey(chatId) {
+  return `tg:${chatId}`;
+}
+
+/**
+ * Messages that arrived inside the coalesce window, as one prompt: trimmed,
+ * blanks dropped, joined with a newline — the text one message with hard
+ * breaks would have carried. The transport owns the window's clock; this is
+ * the join both transports agree on.
+ */
+export function coalesceTexts(texts = []) {
+  return (Array.isArray(texts) ? texts : [])
+    .map((text) => String(text ?? "").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+/**
+ * Split a reply into sendable chunks on the boundaries a reader would break on:
+ * a blank line, then a line, then hard, in that order. A single token longer
+ * than the limit is hard-split rather than dropped — a code answer that lost
+ * its tail is worse than a mid-identifier break.
+ */
+export function chunkReply(text = "", limit = TELEGRAM_LIMIT) {
+  const ceiling = Math.max(1, Math.trunc(Number(limit) || TELEGRAM_LIMIT));
+  const source = String(text);
+  if (source.length <= ceiling) return source ? [source] : [];
+  const paragraphs = source.split(/\n{2,}/);
+  const chunks = [];
+  let current = "";
+  const push = (part) => {
+    for (let at = 0; at < part.length; at += ceiling) chunks.push(part.slice(at, at + ceiling));
+  };
+  for (const paragraph of paragraphs) {
+    const block = current ? `${current}\n\n${paragraph}` : paragraph;
+    if (block.length <= ceiling) {
+      current = block;
+      continue;
+    }
+    if (current) {
+      chunks.push(current);
+      current = "";
+    }
+    if (paragraph.length <= ceiling) {
+      current = paragraph;
+      continue;
+    }
+    const lines = paragraph.split("\n");
+    for (const line of lines) {
+      const joined = current ? `${current}\n${line}` : line;
+      if (joined.length <= ceiling) {
+        current = joined;
+        continue;
+      }
+      if (current) {
+        chunks.push(current);
+        current = "";
+      }
+      push(line);
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+/**
+ * The pure reference for the webhook's secret check. Node's `timingSafeEqual`
+ * is the authoritative one on a Node host (and the webhook route uses it);
+ * this is the comparison both transports agree on, written so a caller can
+ * test that a wrong secret is refused and a right one is not.
+ */
+export function sameSecret(expected = "", provided = "") {
+  const left = String(expected);
+  const right = String(provided);
+  const span = Math.max(left.length, right.length);
+  let diff = left.length ^ right.length;
+  for (let at = 0; at < span; at += 1) {
+    diff |= (left.charCodeAt(at) || 0) ^ (right.charCodeAt(at) || 0);
+  }
+  return diff === 0 && span > 0;
+}
+
+/** `TELEGRAM_ALLOWED_CHAT_IDS` as a list: trimmed, no empties, in the order given. */
+export function allowlistFromEnv(value) {
+  return String(value || "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Fail closed. An empty allowlist is a bot that answers nobody, not a bot that
+ * answers everybody — an unset env must never read as "allow all".
+ */
+export function chatAllowed(list = [], chatId = "") {
+  const id = String(chatId ?? "");
+  if (!list.length || !id) return false;
+  return list.some((entry) => String(entry) === id);
+}
+
+/** The `/status` answer: what is running, what is queued, and where each repo sits. */
+export function telegramStatus({ sessions = [], jobs = [], pins = [] } = {}) {
+  const lines = [];
+  lines.push(`sessions: ${sessions.length ? sessions.map((s) => s.id || s.title || "?").join(", ") : "none"}`);
+  if (jobs.length) lines.push(`jobs: ${jobNote(jobs)}`);
+  if (pins.length) {
+    for (const pin of pins) lines.push(`${pin.consumer || pin.repo || "?"}: ${pin.revision ? String(pin.revision).slice(0, 12) : "unpinned"}`);
+  }
+  return lines.join("\n");
+}
+
+/* ---------- the absorption gate (@avante/absorb) ---------- */
+
+/**
+ * What it takes to bring outside work in. Four stages, in order, and the gate
+ * that closes the last one is adversarial on purpose: an absorbed module that
+ * cannot be verified is not merged, it is refused. The policy lives with the
+ * agent layer because Buffy is the one who runs it; the heavy ports land in
+ * `crates/avante-engine/` with typed bindings, never as vendored blobs.
+ */
+
+export const ABSORB_STAGES = ["inspect", "license", "distill", "verify"];
+
+/** `avante absorb <target> <source>` — the three things can be absorbed. */
+export const ABSORB_TARGETS = ["repo", "agent", "app"];
+
+/** Licences that may be absorbed. Anything else is a refusal, not a review. */
+export const PERMISSIVE_LICENSES = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0"];
+
+export function licenseAccepted(id) {
+  return PERMISSIVE_LICENSES.includes(String(id || "").trim());
+}
+
+/**
+ * The provenance record every absorbed module carries: where it came from, at
+ * which commit, under which licence, and where its notice line went. A missing
+ * licence or commit is an error, not a default — an unattributed module is the
+ * one thing this pipeline must never produce.
+ */
+export function absorbRecord({ source, kind = "repo", license, commit = "", url = "" } = {}) {
+  const name = String(source || "").trim();
+  if (!name) throw new Error("absorb: a source is required");
+  const id = String(license || "").trim();
+  if (!licenseAccepted(id)) {
+    throw new Error(`absorb: ${name} is ${id || "unlicensed"} — not on the permissive list, refused`);
+  }
+  const sha = String(commit || "").trim();
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`absorb: ${name} needs a full 40-character upstream commit`);
+  const record = { source: name, kind, license: id, commit: sha, url: url || "", notice: "THIRD_PARTY_NOTICES.md" };
+  record.stages = ABSORB_STAGES.map((stage) => ({ stage, done: false }));
+  return record;
+}
+
+/** The line `THIRD_PARTY_NOTICES.md` gains for an absorbed module. */
+export function noticeEntry(record) {
+  return `- ${record.source} — ${record.license} — upstream ${record.url || record.source} @ ${record.commit}`;
+}
+
+/**
+ * Buffy's VerifyBeforeClose gate. Four checks and two counts, and every one of
+ * them has to be true before a session closes: the golden fixtures ran, the
+ * Rust and the declarations both compile, and the two rules the briefs keep
+ * repeating are zero — no primitive-block fallback where a real asset belongs,
+ * and no graphical asset scaled down from its native resolution.
+ */
+export function verifyBeforeClose({ golden = false, cargo = false, tsc = false, primitiveBlocks = 0, downscales = 0 } = {}) {
+  const reasons = [];
+  if (!golden) reasons.push("the golden fixtures did not run");
+  if (!cargo) reasons.push("the Rust target did not compile");
+  if (!tsc) reasons.push("the declarations did not typecheck");
+  if (Number(primitiveBlocks) > 0) reasons.push(`${primitiveBlocks} primitive-block fallback(s)`);
+  if (Number(downscales) > 0) reasons.push(`${downscales} downscaled asset(s)`);
+  return { ok: reasons.length === 0, reasons };
+}
+
+/** The four stages as the checklist a Buffy session walks, with the stage that closes it. */
+export function absorbPlan(source, { kind = "repo" } = {}) {
+  const name = String(source || "");
+  return {
+    source: name,
+    kind,
+    stages: [
+      { stage: "inspect", ask: `read ${name}'s architecture and name the parts worth porting` },
+      { stage: "license", ask: "find the licence and the upstream commit; refuse anything not permissive" },
+      { stage: "distill", ask: kind === "app" ? "port the patterns, discard the framework" : "port the compute-heavy paths into the Rust core with typed bindings" },
+      { stage: "verify", ask: "run VerifyBeforeClose: goldens, cargo, tsc, zero primitive blocks, zero downscales" },
+    ],
+  };
+}
