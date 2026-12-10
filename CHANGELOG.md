@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- /improve and /reset in the bot's command table (dd05dda)
 - the Telegram bridge and the absorption gate, as one contract in two languages (63e8321)
 - prompt profiles, structured answers and the ensemble judge (feb1ab3)
 - lanes with disclosures, the daily allowance, jobs and the rail (289667d)
@@ -107,6 +108,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0577907)
 - rebuild the avante engine (972b84c)
 - rebuild the avante engine (633fa6a)
 - rebuild the avante engine (8732e59)
@@ -281,4 +283,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 292 commits scanned -->
+<!-- 294 commits scanned -->
