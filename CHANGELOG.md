@@ -105,6 +105,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (633fa6a)
 - rebuild the avante engine (8732e59)
 - rebuild the avante engine (659bd82)
 - rebuild the avante engine (3e60d84)
@@ -257,6 +258,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- the record job merges before it pushes [record-benches] (1ad2e1d)
+- record the baseline tables (495939e)
+- a deliberate path to record the baselines [record-benches] (d461522)
 - keep internal handover notes out of the public repository (9ab1600)
 - restamp the manifest over the new ABI (5c9beb0)
 - restamp the manifest over the new ABI (90a085a)
@@ -273,4 +277,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 282 commits scanned -->
+<!-- 287 commits scanned -->
