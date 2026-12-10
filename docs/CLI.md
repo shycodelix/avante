@@ -56,3 +56,15 @@ by the arguments, so they can be tested without a browser or a process.
 `scripts/test-ai-cli.mjs` drives every branch of the table above: the router's
 five answers, the pill's cycle, the plan's ordering and its cycle report, the
 card's rotation and disclosure, and a session reloaded from a corrupt store.
+
+
+## Lanes, the free tier, jobs and the rail
+
+| export | what it decides |
+| --- | --- |
+| `MODEL_LANES`, `LANE_BY_MODEL`, `laneOf` | Four lanes — `uncensored-code`, `fast-scout`, `deep-synth`, `local/byok` — and which one each pool model belongs to. |
+| `DATA_HANDLING`, `handlingOf`, `describeLane` | What a provider says it does with a prompt. Two pool entries are deliberately `may-train`; the edge profile is `local`. |
+| `modelsForLane(lane, { refuseTraining, keyed })` | The selector's list, filtered by the same rule the router uses. |
+| `FREE_TIER`, `createAllowance` | 40 turns a day, a cost per lane (the local profile free), a refusal when the next turn does not fit, and a reset on a new day. |
+| `planJobs`, `startJob`, `finishJob`, `jobNote` | Buffy's plan as jobs in four states — queued, running, done, and `gap` for a step that stopped — and the "n of m verified · 1 gap" strip a composer prints. |
+| `SESSION_VIEWS`, `RAIL_GROUPS`, `railGroups`, `relativeAge` | The desktop rail: five views, four groups (pinned, projects, active, sessions), each row in exactly one group, with a coarse age. |

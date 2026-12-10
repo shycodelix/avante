@@ -506,6 +506,8 @@ export const SLASH_COMMANDS = [
   { id: "plan", summary: "Show the plan without running it." },
   { id: "permissions", summary: "Cycle Ask Before Edits → Auto-Accept → Bypass." },
   { id: "ads", summary: "Toggle the sponsored card slot (on by default; it never blocks a turn)." },
+  { id: "allowance", summary: "Today's free turns, what each lane costs, and whether the next turn fits." },
+  { id: "sessions", summary: "The rail: pinned, project, active and history, as the desktop agent draws them." },
   { id: "clear", summary: "Wipe the scrollback, keeping the session's settings." },
 ];
 
