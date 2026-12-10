@@ -2,11 +2,11 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "13dd623",
-    "subject": "Merge origin/master (manifest taken from ours, restamped next)"
+    "head": "e8655d3",
+    "subject": "Merge branch 'master' of https://github.com/shycodelix/avante"
   },
   "run": {
-    "last": "Pass 25 — three keys arrive, and the token says what it can do (11 Dec)"
+    "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
   },
   "queue": [
     "- [x] site: apply `patches/telegram-bridge/` with the GitHub app, then confirm `check:llm` on main.",
@@ -48,7 +48,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T23:29:09.066Z",
+  "generated": "2026-12-10T23:35:35.882Z",
   "jobs": [
     {
       "id": "1",
