@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "095ecb0",
-    "subject": "chore(status): regenerate after the merge with master"
+    "head": "13dd623",
+    "subject": "Merge origin/master (manifest taken from ours, restamped next)"
   },
   "run": {
     "last": "Pass 25 — three keys arrive, and the token says what it can do (11 Dec)"
@@ -48,7 +48,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T23:28:46.896Z",
+  "generated": "2026-12-10T23:29:09.066Z",
   "jobs": [
     {
       "id": "1",
