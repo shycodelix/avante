@@ -68,6 +68,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- one branch per order, so two orders never collide (8e3893a)
 - the land step resets master and says what failed (b9d22e4)
 - apply the patch before the order is committed (0eb73f0)
 - declare the payload keys as dispatch inputs (f3926c8)
@@ -124,6 +125,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a2578d3)
 - rebuild the avante engine (c993857)
 - rebuild the avante engine (93fc055)
 - rebuild the avante engine (4da84d4)
@@ -304,6 +306,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp after the merge (3a534e1)
+- restamp at the per-order branch commit (b56f2d9)
 - restamp at the voice-and-jobs commit (fa64fe5)
 - restamp at the bot-facts commit (670212e)
 - restamp @ bff944e (d45f924)
@@ -326,4 +330,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 363 commits scanned -->
+<!-- 368 commits scanned -->

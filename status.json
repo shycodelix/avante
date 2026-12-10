@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "3a534e1",
-    "subject": "chore(manifest,status): restamp after the merge"
+    "head": "c727de6",
+    "subject": "fix(bot): the memory survives CI, where .internal does not exist"
   },
   "run": {
     "last": "Pass 22 — the bot has a voice, and the worker lands code (10 Dec, late)"
@@ -48,6 +48,14 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T17:59:26.303Z",
-  "jobs": []
+  "generated": "2026-12-10T17:59:40.783Z",
+  "jobs": [
+    {
+      "id": "1",
+      "cron": "0 8 * * *",
+      "prompt": "check the repos",
+      "paused": false,
+      "lastRun": ""
+    }
+  ]
 }
