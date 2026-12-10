@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- answer from the run's facts, order work safely, sync every repo (60a163d)
 - read a lane's answer from every shape a provider sends (bff944e)
 - the worker session that verifies and lands a tree (de4ad1d)
 - /absorb in the command table; the mutation boundary in the contract (4584ee1)
@@ -118,6 +119,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7e9c267)
 - rebuild the avante engine (0d41984)
 - rebuild the avante engine (aed4ca4)
 - rebuild the avante engine (d2b44c8)
@@ -289,6 +291,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp at the bot-facts commit (670212e)
 - restamp @ bff944e (d45f924)
 - the record job merges before it pushes [record-benches] (1ad2e1d)
 - record the baseline tables (495939e)
@@ -309,4 +312,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 337 commits scanned -->
+<!-- 340 commits scanned -->
