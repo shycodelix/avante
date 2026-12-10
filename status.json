@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "8ff3fe3",
-    "subject": "fix(status): the check compares the facts, not the minute of the write"
+    "head": "d5359a2",
+    "subject": "ci(jobs-run): let the bot's token start the runner"
   },
   "run": {
     "last": "Pass 24 — the two keys, and the check that could never pass (11 Dec, early)"
@@ -48,7 +48,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T23:14:30.366Z",
+  "generated": "2026-12-10T23:19:07.144Z",
   "jobs": [
     {
       "id": "1",

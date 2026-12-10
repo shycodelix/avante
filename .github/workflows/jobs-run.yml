@@ -12,6 +12,12 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  # The bot's token is a fine-grained PAT with Contents write, which GitHub
+  # accepts for `repository_dispatch` and refuses for `workflow_dispatch`
+  # (403 "Resource not accessible by personal access token"). This type lets
+  # the bot start the runner for real, and a hand run still uses the button.
+  repository_dispatch:
+    types: [jobs-run]
 
 permissions:
   contents: write
