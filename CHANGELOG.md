@@ -57,6 +57,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- stamp the derived manifest before the suite reads it (fe2b8d8)
 - a slot alias for the listener list; test after the commit-back (0721ba2)
 - an empty string is not a number (d80f4a9)
 - drop the redundant import and ask the refresh test for a real panel (1f2c629)
@@ -104,6 +105,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8732e59)
 - rebuild the avante engine (659bd82)
 - rebuild the avante engine (3e60d84)
 - rebuild the avante engine (dbc61bd)
@@ -271,4 +273,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 280 commits scanned -->
+<!-- 282 commits scanned -->
