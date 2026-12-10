@@ -1,0 +1,5 @@
+# avante-engine host baseline (medians; load = ms, step = us)
+load, buffer	ms	0.686
+load, streaming	ms	0.444
+step, main thread	us	0.398
+step, worker	us	58.406

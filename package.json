@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "bash scripts/build-avante.sh",
-    "check": "node scripts/check-avante.mjs && node scripts/check-licences.mjs && node scripts/sync-skills.mjs --check && node --test --test-reporter=spec scripts/test-pin-guard.mjs scripts/test-sources.mjs scripts/test-room-physics.mjs scripts/test-media-compute.mjs scripts/test-media-golden.mjs scripts/test-engine-golden.mjs scripts/test-sim.mjs scripts/test-ai-cli.mjs scripts/test-model.mjs scripts/test-design.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs",
+    "check": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-licences.mjs && node scripts/sync-skills.mjs --check && node --test --test-reporter=spec scripts/test-pin-guard.mjs scripts/test-sources.mjs scripts/test-room-physics.mjs scripts/test-media-compute.mjs scripts/test-media-golden.mjs scripts/test-engine-golden.mjs scripts/test-sim.mjs scripts/test-worker.mjs scripts/test-ai-cli.mjs scripts/test-model.mjs scripts/test-design.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs",
     "typecheck": "tsc -p tsconfig.types.json",
     "changelog": "node scripts/changelog.mjs",
     "smoke": "node scripts/smoke-avante.mjs",
@@ -29,6 +29,8 @@
     "test:node": "npm run check",
     "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check",
     "check:guards": "node scripts/check-avante.mjs && node scripts/check-licences.mjs && node scripts/sync-skills.mjs --check",
+    "check:wasm": "node scripts/check-wasm-budget.mjs",
+    "bench:host": "node scripts/bench-host.mjs --check",
     "status": "node scripts/bot-status.mjs --write",
     "sync:all": "node scripts/avante-sync.mjs",
     "jobs": "node scripts/bot-jobs.mjs",

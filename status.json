@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "e8655d3",
-    "subject": "Merge branch 'master' of https://github.com/shycodelix/avante"
+    "head": "9938dca",
+    "subject": "chore(manifest,status): restamp after the merge"
   },
   "run": {
     "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
@@ -48,7 +48,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T23:35:35.882Z",
+  "generated": "2026-12-10T23:54:18.019Z",
   "jobs": [
     {
       "id": "1",
