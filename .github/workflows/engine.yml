@@ -139,6 +139,11 @@ jobs:
           git add crates/avante-engine/benches/queries.baseline.tsv crates/avante-engine/benches/media.baseline.tsv
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore(bench): record the baseline tables"
+          # The manifest stamp this push also started can land its own commit on
+          # master first, so the push is a merge-and-try, never a force: a rebase
+          # is not available here and a rejected push would strand the tables in
+          # a runner that is about to be recycled.
+          git pull --no-rebase origin master
           git push
 
   # A passing build on master is the only thing that makes a new engine real, so
