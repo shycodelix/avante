@@ -2,11 +2,11 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "60a163d",
-    "subject": "feat(bot): answer from the run's facts, order work safely, sync every repo"
+    "head": "ab7975e",
+    "subject": "fix(ci): the order worker's title line was not valid YAML"
   },
   "run": {
-    "last": "Pass 20 — the master merge, the lane's answer shape, and a guard that survives CI (10 Dec)"
+    "last": "Pass 21 — the bot gets facts, orders and a sync (10 Dec, late)"
   },
   "queue": [
     "- [ ] site: apply `patches/telegram-bridge/` with the GitHub app, then confirm `check:llm` on main.",
@@ -22,5 +22,5 @@
   "sync": {
     "line": "| 2026-12-10 | 96f50bb | shycodelix/avanteesports | 96f50bb | check-engine-pin --remote: ancestor of main | Vercel: site 200 |"
   },
-  "generated": "2026-12-10T16:39:37.153Z"
+  "generated": "2026-12-10T16:47:47.088Z"
 }
