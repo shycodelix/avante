@@ -148,7 +148,18 @@ function main(argv) {
   if (args.includes("--check")) {
     const path = join(root, STATUS_NAME);
     const current = existsSync(path) ? readFileSync(path, "utf8") : "";
-    if (current !== render(status)) {
+    // `generated` is the minute the writer ran, not a fact about the tree. A
+    // check that compared it would fail one minute after every write, so the
+    // two sides are compared without it.
+    const facts = (text) => {
+      try {
+        const { generated: _at, ...rest } = JSON.parse(text);
+        return JSON.stringify(rest);
+      } catch {
+        return null;
+      }
+    };
+    if (facts(current) === null || facts(current) !== facts(render(status))) {
       console.error(`bot-status: ${STATUS_NAME} is stale; run node scripts/bot-status.mjs --write`);
       process.exit(1);
     }

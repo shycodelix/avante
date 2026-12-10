@@ -2,15 +2,15 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "24ea021",
-    "subject": "Merge remote-tracking branch 'origin/master'"
+    "head": "d8b1e6d",
+    "subject": "build: rebuild the avante engine"
   },
   "run": {
-    "last": "Pass 22 — the bot has a voice, and the worker lands code (10 Dec, late)"
+    "last": "Pass 23 — the bot has the skill set (11 Dec, early)"
   },
   "queue": [
-    "- [ ] site: apply `patches/telegram-bridge/` with the GitHub app, then confirm `check:llm` on main.",
-    "- [ ] site: apply the bot-context patch, and send one real message from the owner's chat; the reply must name the lane and the model and must not send him to email.",
+    "- [x] site: apply `patches/telegram-bridge/` with the GitHub app, then confirm `check:llm` on main.",
+    "- [ ] site: send one real message from the owner's chat; the reply must open with an ack and name the lane and the model.",
     "- [ ] avante: `buffy.yml` runs as the order worker — verify one dispatch end to end and the revert line in the reply.",
     "- [ ] avante: `avante-sync --live` needs `GH_TOKEN` in the midnight run; today's three pin moves were made by hand.",
     "- [ ] avante: turn the sponsor slot on in the bot and the CLI, then let the first `BUDGET.md` row record real income.",
@@ -48,7 +48,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T18:11:04.462Z",
+  "generated": "2026-12-10T23:11:56.412Z",
   "jobs": [
     {
       "id": "1",
