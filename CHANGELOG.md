@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the worker session that verifies and lands a tree (de4ad1d)
 - /absorb in the command table; the mutation boundary in the contract (4584ee1)
 - the absorption gate in std Rust; the bot coalesces split pastes (08c6af7)
 - /improve and /reset in the bot's command table (dd05dda)
@@ -13,6 +14,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - prompt profiles, structured answers and the ensemble judge (feb1ab3)
 - lanes with disclosures, the daily allowance, jobs and the rail (289667d)
 - the agent layer — model router, Buffy consolidator, sponsored slot (ed662d7)
+- --at asks the remote, and refuses to move a pin backwards (9313972)
+- --force moves a pin that ships the same engine (47584ec)
+- --at names the commit a pin is written against (0b70e27)
 - the scene tree and its typed events, plus a build-time tier cap (3e683a5)
 - device and sensitivity answers over the typed boundary (c202628)
 - the avante command line, device profiles and the schema layer (16f74a3)
@@ -64,6 +68,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - an identifier cannot carry an apostrophe (77e1ce6)
 - stamp the derived manifest before the suite reads it (fe2b8d8)
 - a slot alias for the listener list; test after the commit-back (0721ba2)
+- reachability asks the remote, not the last fetch (59fb652)
+- skip by folder name, not by full path (14f9832)
 - an empty string is not a number (d80f4a9)
 - drop the redundant import and ask the refresh test for a real panel (1f2c629)
 - ask with a rate that exists, not one that buckets (b3c98ed)
@@ -110,6 +116,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5c75d6e)
 - rebuild the avante engine (746ea80)
 - rebuild the avante engine (6f5dab5)
 - rebuild the avante engine (5bbd7db)
@@ -232,6 +239,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - the absorption ledger opens with its first walked record (469da01)
 - the contract file, and the CLI table for the bridge and the gate (bc675cf)
 - the lanes, the free tier, jobs and the rail in the command table (c45e07e)
+- DESIGN.md, and where each pattern came from (c8f2bb0)
+- carry the creator room to a machine that can push it (7a241d9)
+- carry the world asset pass to a machine that can push it (677094d)
 - the world vocabulary joins the term-table contract (baf38ad)
 - put the scoring table in the document that owns it (ea5090a)
 - say what the shared scan actually saves (6aae76d)
@@ -250,6 +260,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Tests
 
 - pin the rail total and the job note to what the engine prints (cbadb1d)
+- run the suite in parts, and name the target in the distance tests (3c9b405)
 - the mirror answers the Rust device/sens numbers (b7fa3b0)
 - the capsule id list joins the colourway contract (5734eaa)
 - pin the colourway record in smoke-sdk (89170d9)
@@ -292,4 +303,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 305 commits scanned -->
+<!-- 327 commits scanned -->
