@@ -42,15 +42,138 @@ jobs:
     name: Write, check, land and sync one order
     # The owner's id is the only one that starts work. A dispatch from anyone
     # else is answered with a summary line and no job.
-    if: github.event_name == 'workflow_dispatch' || github.event.client_payload.owner == '8576940346'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.client_payload.owner == '8576940346'
     runs-on: ubuntu-latest
     env:
       INSTRUCTION: ${{ github.event.client_payload.instruction || inputs.instruction }}
       OWNER: ${{ github.event.client_payload.owner || inputs.owner || '8576940346' }}
       PATCH_B64: ${{ github.event.client_payload.patch_b64 || '' }}
-      TITLE: ${{ github.event.client_payload.title || 'bot: a work order' }}
+      # Quoted: an unquoted YAML scalar cannot hold ": ", and this one does.
+      TITLE: "${{ github.event.client_payload.title || 'bot: a work order' }}"
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: echo "half probe: $INSTRUCTION / $OWNER"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Fetch, then rebase onto master
+        run: |
+          git config user.name "buffy worker"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch --all --prune --tags
+          git checkout master
+          git pull --rebase --autostash origin master
+          echo "session on $GITHUB_REPOSITORY @ $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Write the order, or say why it is refused
+        id: order
+        run: |
+          set -o pipefail
+          node scripts/bot-order.mjs "$INSTRUCTION" --owner "$OWNER" --write | tee /tmp/order-reply.txt
+          BRANCH=$(node -e 'const t=require("fs").readFileSync("/tmp/order-reply.txt","utf8");const m=/branch: (\S+)/.exec(t);process.stdout.write(m?m[1]:"")')
+          if [ -z "$BRANCH" ]; then
+            echo "::error::the order named no branch"
+            exit 1
+          fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Order accepted"
+            echo '```'
+            cat /tmp/order-reply.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Work on the bot branch
+        id: work
+        run: |
+          git checkout -B "${{ steps.order.outputs.branch }}"
+          # The order file lives in `.internal/`, which is private and ignored:
+          # it is a record for the reply, not a commit. Only tracked work (or a
+          # patch that adds files) can land.
+          if [ -n "$PATCH_B64" ]; then
+            git add -A
+          else
+            git add -u
+          fi
+          if git diff --cached --quiet; then
+            echo "commit=" >> "$GITHUB_OUTPUT"
+            echo "this order changed no tracked file yet: it is recorded, and the gate below still runs" >> "$GITHUB_STEP_SUMMARY"
+          else
+            git commit -m "$TITLE"
+            git push -u origin "${{ steps.order.outputs.branch }}"
+            echo "commit=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A patch travels base64-encoded, and an env value is never shell text:
+      # nothing a payload says can reach a command line.
+      - name: Apply the payload's patch, if one came
+        if: env.PATCH_B64 != ''
+        run: |
+          printf '%s' "$PATCH_B64" | base64 -d > /tmp/buffy.patch
+          git apply --check /tmp/buffy.patch
+          git apply /tmp/buffy.patch
+
+      - name: Refuse a diff that touches a protected path
+        run: |
+          CHANGED=$(git diff --name-only origin/master...HEAD)
+          echo "$CHANGED"
+          if echo "$CHANGED" | grep -Eq '^(secrets/|\.env|licenses\.json|LICENSE|\.github/workflows/|SECURITY\.md)'; then
+            echo "::error::the order touches a path section 12.3 protects"
+            exit 1
+          fi
+
+      - name: The check gate
+        run: |
+          npm ci
+          npm test
+          echo "gate: npm test passed at $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Land it on master only with a green gate
+        id: land
+        run: |
+          git checkout master
+          if [ -z "${{ steps.work.outputs.commit }}" ]; then
+            echo "sha=" >> "$GITHUB_OUTPUT"
+            echo "nothing landed: the order recorded no tracked change, and a red or empty tree never reaches master" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git merge --no-ff --no-edit "${{ steps.order.outputs.branch }}"
+          SHA=$(git rev-parse HEAD)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          git push origin master
+          echo "landed: $SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sync the consumers
+        env:
+          GH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "${{ steps.land.outputs.sha }}" ]; then
+            echo "sync: nothing landed, so the pins stay where they are" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "sync: GH_DISPATCH_TOKEN is not set on this repository; the pins were not moved" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node scripts/avante-sync.mjs --engine "${{ steps.land.outputs.sha }}" --live --ledger .internal/SYNC_LEDGER.md | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: The revert line
+        if: always()
+        run: |
+          SHA="${{ steps.land.outputs.sha }}"
+          BRANCH="${{ steps.order.outputs.branch }}"
+          {
+            echo "### Revert"
+            echo '```'
+            if [ -n "$SHA" ]; then echo "git revert -m 1 $SHA"; else echo "nothing landed; nothing to revert"; fi
+            if [ -n "$BRANCH" ]; then echo "git push origin --delete $BRANCH"; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
