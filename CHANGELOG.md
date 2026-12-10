@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- prompt profiles, structured answers and the ensemble judge (feb1ab3)
 - lanes with disclosures, the daily allowance, jobs and the rail (289667d)
 - the agent layer — model router, Buffy consolidator, sponsored slot (ed662d7)
 - the scene tree and its typed events, plus a build-time tier cap (3e683a5)
@@ -103,6 +104,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (659bd82)
 - rebuild the avante engine (3e60d84)
 - rebuild the avante engine (dbc61bd)
 - rebuild the avante engine (d73cb4e)
@@ -269,4 +271,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 277 commits scanned -->
+<!-- 280 commits scanned -->
