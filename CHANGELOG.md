@@ -108,6 +108,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5e41516)
 - rebuild the avante engine (0577907)
 - rebuild the avante engine (972b84c)
 - rebuild the avante engine (633fa6a)
@@ -241,6 +242,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- pin the rail total and the job note to what the engine prints (cbadb1d)
 - the mirror answers the Rust device/sens numbers (b7fa3b0)
 - the capsule id list joins the colourway contract (5734eaa)
 - pin the colourway record in smoke-sdk (89170d9)
@@ -283,4 +285,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 294 commits scanned -->
+<!-- 296 commits scanned -->
