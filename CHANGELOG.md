@@ -67,6 +67,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the order worker's title line was not valid YAML (ab7975e)
 - a check without a consumer checkout skips it, it does not fail (e9191ad)
 - an identifier cannot carry an apostrophe (77e1ce6)
 - stamp the derived manifest before the suite reads it (fe2b8d8)
@@ -119,6 +120,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (cca882b)
 - rebuild the avante engine (e426156)
 - rebuild the avante engine (7e9c267)
 - rebuild the avante engine (0d41984)
@@ -313,4 +315,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 343 commits scanned -->
+<!-- 348 commits scanned -->
