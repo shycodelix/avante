@@ -505,6 +505,7 @@ export const SLASH_COMMANDS = [
   { id: "buffy", summary: "Consolidate every roadmap, drift and skew row into one ordered plan." },
   { id: "plan", summary: "Show the plan without running it." },
   { id: "permissions", summary: "Cycle Ask Before Edits → Auto-Accept → Bypass." },
+  { id: "prompt", summary: "The developer prompt profile: list it, or set one with /prompt <id>." },
   { id: "ads", summary: "Toggle the sponsored card slot (on by default; it never blocks a turn)." },
   { id: "allowance", summary: "Today's free turns, what each lane costs, and whether the next turn fits." },
   { id: "sessions", summary: "The rail: pinned, project, active and history, as the desktop agent draws them." },

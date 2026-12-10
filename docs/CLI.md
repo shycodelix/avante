@@ -51,11 +51,21 @@ by the arguments, so they can be tested without a browser or a process.
 | `consolidate(tasks)`, `renderPlan(plan)` | The Buffy consolidator: dedupe by repo + normalised title, group by repo, order by dependency, and name a cycle instead of ordering it. |
 | `SPONSORS`, `sponsorFor(turn)`, `adsEnabled` | The one sponsored card a finished turn may show, rotated deterministically, always carrying `SPONSOR_DISCLOSURE`. |
 | `createAgentSession({ store })` | Scrollback (capped), chosen model, permission mode, the ad switch and the turn counter, persisted to any `getItem`/`setItem` pair and tolerant of a truncated row. |
-| `parseSlash(input)` | `/model`, `/buffy`, `/plan`, `/permissions`, `/ads`, `/clear` — and `null` for a sentence, which is a different thing from an unknown command. |
+| `parseSlash(input)` | `/model`, `/buffy`, `/plan`, `/permissions`, `/prompt`, `/ads`, `/allowance`, `/sessions`, `/clear` — and `null` for a sentence, which is a different thing from an unknown command. |
 
 `scripts/test-ai-cli.mjs` drives every branch of the table above: the router's
 five answers, the pill's cycle, the plan's ordering and its cycle report, the
 card's rotation and disclosure, and a session reloaded from a corrupt store.
+
+## Profiles, structured answers and the ensemble
+
+| export | what it decides |
+| --- | --- |
+| `PROMPT_PROFILES`, `profileById` | The four developer presets a composer can pick (concise diff-only, deep systems architect, direct technical, multi-pass verifier), and the first one for an unknown id. |
+| `SAFETY` | The one safety line every profile inherits, stated once: a refusal on malware, exploits, CBRNE, weapons or abuse is correct behaviour. |
+| `parseStructured(text)` | A model's answer as the three things a surface renders separately — the reasoning block, the first fenced patch with its language, and the prose left over. Nothing is `undefined`. |
+| `planEnsemble(prompt, { lanes, width })` | The fan-out plan for a critical turn: one candidate per lane, the judge that will pick, and `SAFETY` carried with it. A plan, not a request. |
+| `judgeCandidates(candidates)` | The pick: verified syntax and a complete patch outrank a cleaner sentence, a candidate's own TODOs cost it, and no verifiable candidate is an honest "none". |
 
 
 ## Lanes, the free tier, jobs and the rail

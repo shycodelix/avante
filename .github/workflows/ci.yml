@@ -49,6 +49,17 @@ jobs:
         # case runs, so the assumption is asserted instead of implied: committing
         # a `.consumers/` directory would turn the test into a skip.
         run: test ! -e .consumers
+      - name: Stamp the derived manifest this job is about to test
+        # `avante.manifest.json` is a derived artifact and `engine.yml` owns it:
+        # it stamps on every run and commits the result on master. A branch's
+        # sources are therefore one stamp ahead of its committed manifest, and
+        # the rebuild commit that closes the gap never lands on a branch. The
+        # suite reads the manifest through the working tree, so comparing the
+        # committed file here made every change to `packages/avante-engine-sdk`
+        # permanently red — not a stale artifact, just a PR. Stamping first is
+        # what the build job does too; the drift gate that matters is the
+        # consumer pins, and a commit does move those.
+        run: npm run manifest
       - name: Test native engine and SDK artifacts
         # Three subtests failed once on a commit whose every other check (this
         # same suite in the build job, the workspace on Windows) was green, and
