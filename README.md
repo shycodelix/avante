@@ -36,6 +36,16 @@ cargo bench --locked -p avante-engine --bench queries
 cargo bench --locked -p avante-engine --bench media
 ```
 
+The two tables those runs print are committed as the gate
+(`crates/avante-engine/benches/*.baseline.tsv`), and `ci.yml` checks every push
+against them with the harness's own calibration and three-attempt retry. When
+the code outgrows its recorded numbers the gate goes red until someone asks for
+the numbers the current code produces: `engine.yml`'s **Record the bench
+baselines** job (a manual `workflow_dispatch`, or a push whose message carries
+`[record-benches]`) runs both benches with `--baseline` on a real runner and
+commits the two tables, so a regression is told apart from a change the
+baseline predates by a deliberate act rather than a nightly.
+
 The benchmark reports query time at 16, 128, 1,024, 4,096 and 10,000
 shapes per kind (targets plus boxes for raycasts, walls for body steps). It
 measures both borrow flavours of the raycast on a near miss, on a hit, through a

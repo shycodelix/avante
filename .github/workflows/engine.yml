@@ -102,6 +102,45 @@ jobs:
           echo "::warning::npm test failed once; the runner is running it again before this step is called red"
           npm test
 
+  # A baseline is a deliberate act, not a side effect of a push. When the media
+  # code outgrew its recorded numbers the gate went red and stayed red — the
+  # table no longer described the code that ships. This job records both tables
+  # on a real runner and commits them, which is how a regression is told apart
+  # from a change the baseline predates: someone asks for it, and the run
+  # summary carries the before/after rows. It never runs on a schedule, and a
+  # push that carries the marker asks for it without a click.
+  bench-record:
+    name: Record the bench baselines
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[record-benches]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            crates/avante-engine/target
+          key: engine-${{ hashFiles('crates/avante-engine/Cargo.lock') }}
+      - name: Record both baselines
+        working-directory: crates/avante-engine
+        run: |
+          cargo bench --locked --bench queries -- --baseline benches/queries.baseline.tsv
+          cargo bench --locked --bench media -- --baseline benches/media.baseline.tsv
+      - name: Commit the tables
+        run: |
+          git config user.name "avante engine"
+          git config user.email "actions@users.noreply.github.com"
+          git add crates/avante-engine/benches/queries.baseline.tsv crates/avante-engine/benches/media.baseline.tsv
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore(bench): record the baseline tables"
+          git push
+
   # A passing build on master is the only thing that makes a new engine real, so
   # a consumer is asked to move its pin only after this job finished — never
   # before, and never with a rebuild that failed. This does not write a sha into
