@@ -28,6 +28,24 @@ on:
         required: false
         default: "8576940346"
         type: string
+      # A dispatch from the GitHub app cannot use repository_dispatch, so the
+      # payload's other keys are declared here too. An undeclared input is an
+      # error, and a patch that cannot travel is a patch that cannot be tested.
+      title:
+        description: "The commit title"
+        required: false
+        default: "bot: a work order"
+        type: string
+      patch_b64:
+        description: "The order's patch, base64-encoded (optional)"
+        required: false
+        default: ""
+        type: string
+      patch_url:
+        description: "A raw URL to the order's diff (optional)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -49,10 +67,10 @@ jobs:
     env:
       INSTRUCTION: ${{ github.event.client_payload.instruction || inputs.instruction }}
       OWNER: ${{ github.event.client_payload.owner || inputs.owner || '8576940346' }}
-      PATCH_B64: ${{ github.event.client_payload.patch_b64 || '' }}
-      PATCH_URL: ${{ github.event.client_payload.patch_url || '' }}
+      PATCH_B64: ${{ github.event.client_payload.patch_b64 || inputs.patch_b64 || '' }}
+      PATCH_URL: ${{ github.event.client_payload.patch_url || inputs.patch_url || '' }}
       # Quoted: an unquoted YAML scalar cannot hold ": ", and this one does.
-      TITLE: "${{ github.event.client_payload.title || 'bot: a work order' }}"
+      TITLE: "${{ github.event.client_payload.title || inputs.title || 'bot: a work order' }}"
     steps:
       - uses: actions/checkout@v4
         with:
