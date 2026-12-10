@@ -103,6 +103,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3e60d84)
 - rebuild the avante engine (dbc61bd)
 - rebuild the avante engine (d73cb4e)
 - rebuild the avante engine (b323d3c)
@@ -211,6 +212,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- the lanes, the free tier, jobs and the rail in the command table (c45e07e)
 - the world vocabulary joins the term-table contract (baf38ad)
 - put the scoring table in the document that owns it (ea5090a)
 - say what the shared scan actually saves (6aae76d)
@@ -267,4 +269,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 274 commits scanned -->
+<!-- 277 commits scanned -->
