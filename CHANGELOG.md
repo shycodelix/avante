@@ -66,6 +66,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- a check without a consumer checkout skips it, it does not fail (e9191ad)
 - an identifier cannot carry an apostrophe (77e1ce6)
 - stamp the derived manifest before the suite reads it (fe2b8d8)
 - a slot alias for the listener list; test after the commit-back (0721ba2)
@@ -117,6 +118,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0d41984)
 - rebuild the avante engine (aed4ca4)
 - rebuild the avante engine (d2b44c8)
 - rebuild the avante engine (5c75d6e)
@@ -307,4 +309,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 334 commits scanned -->
+<!-- 337 commits scanned -->
