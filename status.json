@@ -2,11 +2,11 @@
   "schema": 1,
   "version": "0.1.0",
   "engine": {
-    "head": "3439d3b",
-    "subject": "feat(bot): the voice, the bits, the memory and the jobs"
+    "head": "8e3893a",
+    "subject": "fix(bot): one branch per order, so two orders never collide"
   },
   "run": {
-    "last": "Pass 21 — the bot gets facts, orders and a sync (10 Dec, late)"
+    "last": "Pass 22 — the bot has a voice, and the worker lands code (10 Dec, late)"
   },
   "queue": [
     "- [ ] site: apply `patches/telegram-bridge/` with the GitHub app, then confirm `check:llm` on main.",
@@ -48,6 +48,6 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T17:03:50.295Z",
+  "generated": "2026-12-10T17:50:22.355Z",
   "jobs": []
 }
