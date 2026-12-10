@@ -42,3 +42,16 @@ SOFTWARE.
 
 If Rune source is ever vendored here, its upstream `LICENSE` file must be
 carried alongside it and this notice updated with the exact path.
+
+## Absorption ledger
+
+Every module the absorption pipeline walks gets one line here, in the exact
+format `crates/avante-engine/src/absorb.rs`'s `notice_entry` (and the SDK's
+`noticeEntry`) produce — a record that cannot be produced without a permissive
+licence and a full 40-character upstream commit. The first walked record is
+Rune itself: the gate's `inspect` and `license` stages are the reading and the
+pinned licence above, `distill` is the shape of `@avante/ui-rune` (spring
+presets, neutral theme tokens, focus/escape stack — no source copied), and
+`verify` is the crate, wasm and declaration gates every push runs.
+
+- anomalyco/rune — MIT — upstream https://github.com/anomalyco/rune @ 72f309740cad69de3f8014f798c15426f5bc4a12
