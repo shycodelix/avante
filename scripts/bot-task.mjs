@@ -1,0 +1,218 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   bot-task — the plan the bot works from, and the runner that holds it to the
+   rules in section 15.
+
+   A real job gets `.internal/TASKS/<id>.md`: the goal, the steps in order, the
+   check that proves each step and the state of each step. The runner works the
+   steps in order, marks each as it lands, gives a step two tries (running its
+   `fix` before the second one), stops after two failures and names the blocker.
+   It refuses a step that cannot be undone until it has a yes, and it refuses to
+   say done when no check ran.
+
+     node scripts/bot-task.mjs new "<goal>" --step "text | check: cmd | fix: cmd"
+     node scripts/bot-task.mjs run <id>            work the plan
+     node scripts/bot-task.mjs show <id>           the file, as it stands
+   --------------------------------------------------------------------------- */
+
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  askLine,
+  choiceKind,
+  claimOf,
+  parseTask,
+  renderTask,
+  runSteps,
+  stepFrom,
+} from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { slugOf, stampOf } from "./bot-order.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+export const TASKS = ".internal/TASKS";
+
+export function taskDir(root = ROOT) {
+  return join(root, TASKS);
+}
+
+export function taskPath(id, root = ROOT) {
+  return join(taskDir(root), `${id}.md`);
+}
+
+export function tasksIn(root = ROOT) {
+  const dir = taskDir(root);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .map((name) => ({ ...parseTask(readFileSync(join(dir, name), "utf8"), name.replace(/\.md$/, "")), path: join(dir, name) }));
+}
+
+export function readTask(id, root = ROOT) {
+  const path = taskPath(id, root);
+  if (!existsSync(path)) return null;
+  return { ...parseTask(readFileSync(path, "utf8"), id), path };
+}
+
+export function writeTask(task, root = ROOT) {
+  mkdirSync(taskDir(root), { recursive: true });
+  const path = taskPath(task.id, root);
+  writeFileSync(path, renderTask(task));
+  return path;
+}
+
+/** One shell run, with both streams, so the cause is in the output. */
+export function shellRun(command, { cwd = ROOT, timeout = 600000 } = {}) {
+  try {
+    const output = execFileSync("bash", ["-lc", command], {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout,
+      env: process.env,
+    });
+    return { ok: true, output: String(output || "") };
+  } catch (error) {
+    const out = `${error.stdout || ""}${error.stderr || ""}` || String(error.message || "");
+    return { ok: false, output: out };
+  }
+}
+
+/**
+ * Work a plan. Each step's check runs through bash. A step marked `pick:` is a
+ * small choice the bot made itself; a step whose text is the owner's choice and
+ * that has no pick stops the run with one question and waits.
+ */
+export function runTask(task, { root = ROOT, yes = false, run = shellRun } = {}) {
+  const pending = task.steps.find((step) => step.state !== "done" && !step.pick && choiceKind(step.text) === "owner");
+  if (pending && !yes) {
+    task.state = "waiting";
+    writeTask(task, root);
+    return { task, waiting: askLine(pending.text), report: null };
+  }
+
+  const picked = [];
+  const { task: worked, report } = runSteps(task, {
+    exec(step, attempt, { fix }) {
+      const line = fix ? step.fix : step.check || "true";
+      const out = run(line, { cwd: root });
+      if (!fix && step.pick && attempt === 1) picked.push({ step: step.text, pick: step.pick });
+      return out;
+    },
+  });
+  worked.state = report.stopped ? (report.stopped === "needs a yes" ? "waiting" : "blocked") : "done";
+  const path = writeTask(worked, root);
+  const checks = report.steps.filter((step) => step.tries > 0).map((step) => ({ name: step.text, ran: true }));
+  const claim = claimOf({ says: worked.state === "done" ? "done" : "", checks });
+  return { task: worked, report, path, picked, claim };
+}
+
+/** The reply: the result, the checks that ran, and what is left. */
+export function reportLines(result) {
+  const { report, task, picked = [], claim } = result;
+  const lines = [];
+  if (!report) return [result.waiting || askLine(task.goal)];
+  lines.push(`goal: ${report.goal}`);
+  report.steps.forEach((step, index) => {
+    if (step.state === "done") {
+      lines.push(`${index + 1}. ${step.text} — passed${step.tries > 1 ? ` on try ${step.tries}` : ""}`);
+    } else {
+      lines.push(`${index + 1}. ${step.text} — ${step.state}`);
+    }
+  });
+  for (const item of picked) lines.push(`picked ${item.pick} for ${item.step}: that is my call.`);
+  const first = report.steps.find((step) => step.first);
+  if (first) lines.push(`cause: ${first.first}`);
+  if (report.blocker) lines.push(`blocker: ${report.blocker}`);
+  if (task.state === "done") lines.push("we are so back: the gate is green.");
+  if (claim && claim.ok && claim.line) lines.push(claim.line);
+  if (!claim || claim.ok) {
+    const left = (report.left || []).filter(Boolean);
+    if (left.length) lines.push(`left: ${left.join("; ")}`);
+  } else {
+    lines.push(claim.line);
+  }
+  return lines;
+}
+
+function argOf(args, name, fallback = "") {
+  const index = args.indexOf(name);
+  return index >= 0 ? args[index + 1] ?? fallback : fallback;
+}
+
+function argsNamed(args, name) {
+  const out = [];
+  args.forEach((arg, index) => {
+    if (arg === name && args[index + 1]) out.push(args[index + 1]);
+  });
+  return out;
+}
+
+function main(argv) {
+  const args = argv.slice(2);
+  const root = argOf(args, "--root", ROOT);
+  const command = args[0] || "";
+  const rest = args.slice(1);
+
+  if (command === "new") {
+    // The goal is the first bare word group; every flag takes the value after it.
+    const flagValues = new Set();
+    args.forEach((arg, index) => {
+      if (arg.startsWith("--")) flagValues.add(index + 1);
+    });
+    const goal = rest.filter((arg, index) => !arg.startsWith("--") && !flagValues.has(index + 1)).join(" ");
+    const lines = argsNamed(args, "--step");
+    if (!lines.length) {
+      console.error("bot-task: a plan needs at least one --step");
+      process.exit(1);
+    }
+    const task = {
+      id: `${stampOf().slice(0, 16).toLowerCase().replace("t", "-")}-${slugOf(goal, 32)}`,
+      goal,
+      state: "open",
+      steps: lines.map((line) => stepFrom(line)),
+    };
+    const path = writeTask(task, root);
+    console.log(`task: ${task.id}`);
+    console.log(`file: ${path}`);
+    for (const step of task.steps) console.log(`step: ${step.text}${step.check ? ` (check: ${step.check})` : ""}`);
+    return;
+  }
+
+  if (command === "show") {
+    const task = readTask(rest[0], root);
+    if (!task) {
+      console.error(`bot-task: no task ${rest[0] || ""}`);
+      process.exit(1);
+    }
+    console.log(readFileSync(task.path, "utf8"));
+    return;
+  }
+
+  if (command === "list") {
+    const tasks = tasksIn(root);
+    if (!tasks.length) console.log("no tasks yet.");
+    for (const task of tasks) console.log(`${task.state}  ${task.id}  ${task.goal}`);
+    return;
+  }
+
+  if (command === "run") {
+    const task = readTask(rest[0], root);
+    if (!task) {
+      console.error(`bot-task: no task ${rest[0] || ""}`);
+      process.exit(1);
+    }
+    const result = runTask(task, { root, yes: args.includes("--yes") });
+    console.log(reportLines(result).join("\n"));
+    if (result.waiting) process.exit(3);
+    process.exit(result.task.state === "done" ? 0 : 2);
+  }
+
+  console.error("bot-task: new <goal> --step … | run <id> | show <id> | list");
+  process.exit(1);
+}
+
+if (process.argv[1] && basename(process.argv[1]) === "bot-task.mjs") main(process.argv);

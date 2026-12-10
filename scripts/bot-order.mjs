@@ -99,6 +99,33 @@ export function planOrder(prompt, { owner = "", orders = [], now = new Date() } 
   };
 }
 
+/**
+ * The committed order ledger (`plans/orders.json`). `.internal/ORDERS/` is not
+ * in git, so on a runner the caps saw an empty list and never held. This file
+ * is committed with the order, so the next run — on a laptop or on CI — counts
+ * the orders that came before it.
+ */
+export const LEDGER_PATH = "plans/orders.json";
+
+export function ledgerIn(root = ROOT) {
+  try {
+    const data = JSON.parse(readFileSync(join(root, LEDGER_PATH), "utf8"));
+    return Array.isArray(data.orders) ? data.orders : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Record an accepted order. The last fifty rows are enough for a one-hour cap. */
+export function appendLedger(plan, root = ROOT, { now = new Date() } = {}) {
+  const row = { id: plan.id, created: now.toISOString(), state: "open", branch: plan.branch, title: plan.title };
+  const next = ledgerIn(root).filter((order) => order.id !== row.id).concat(row).slice(-50);
+  const path = join(root, LEDGER_PATH);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, JSON.stringify({ orders: next }, null, 2) + "\n");
+  return next;
+}
+
 /** The order file: goal, expected files, the check that proves it, the revert. */
 export function orderFile(plan, prompt, { now = new Date() } = {}) {
   return [
@@ -155,7 +182,7 @@ function main(argv) {
     const before = args[index - 1];
     return before !== "--root" && before !== "--owner";
   }).join(" ");
-  const orders = ordersIn(join(root, ".internal", "ORDERS"));
+  const orders = ordersIn(join(root, ".internal", "ORDERS")).concat(ledgerIn(root));
   const plan = planOrder(prompt, { owner, orders });
   if (!plan.allowed) {
     console.error(`bot-order: refused: ${plan.reason}`);
@@ -165,6 +192,7 @@ function main(argv) {
     const path = join(root, plan.path);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, orderFile(plan, prompt));
+    appendLedger(plan, root);
     console.log(orderReply(plan));
     return;
   }

@@ -45,7 +45,8 @@ import {
   taskFrom,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { collect, jobsIn, orderFrom, ordersIn, render, tasksIn, STATUS_NAME } from "./bot-status.mjs";
-import { orderFile, orderReply, planOrder, slugOf } from "./bot-order.mjs";
+import { appendLedger, ledgerIn, orderFile, orderReply, planOrder, slugOf } from "./bot-order.mjs";
+import { dueRun, githubDispatch, loadSchedule } from "./bot-jobs.mjs";
 import { CONSUMERS, ledgerLine, lockBody, runSync, syncPlan } from "./avante-sync.mjs";
 
 const HANDOVER = `# Handover summary
@@ -360,4 +361,61 @@ test("without the private folder the bot still remembers, from MEMORY.md", () =>
   const status = collect(dir);
   assert.deepEqual(status.memory, ["the site deploys on Vercel", "the engine default branch is master"]);
   assert.deepEqual(status.tasks.map((task) => task.title), ["ship the voice", "apply the patch"]);
+});
+
+test("the order caps read the committed ledger, so they hold on CI", () => {
+  // `.internal/ORDERS/` is not in git. The ledger is, so a runner counts the
+  // orders that came before it instead of starting from zero every time.
+  const dir = mkdtempSync(join(tmpdir(), "avante-ledger-"));
+  writeFileSync(join(dir, "package.json"), '{"version":"0.1.0"}');
+  const now = new Date("2026-12-11T01:00:00Z");
+  const rows = [0, 10, 20].map((minutes) => ({
+    id: `2026-12-11T00-${String(minutes).padStart(2, "0")}Z-order`,
+    created: new Date(now.getTime() - minutes * 60 * 1000).toISOString(),
+    state: "open",
+    branch: "bot/order",
+    title: "order",
+  }));
+  mkdirSync(join(dir, "plans"), { recursive: true });
+  writeFileSync(join(dir, "plans", "orders.json"), JSON.stringify({ orders: rows }));
+  assert.equal(ledgerIn(dir).length, 3, "the ledger is read");
+  const plan = planOrder("a fourth order", { owner: "8576940346", orders: ledgerIn(dir), now });
+  assert.equal(plan.allowed, false);
+  assert.match(plan.reason, /3 orders in the last hour/);
+
+  const older = rows.map((row) => ({ ...row, created: new Date(now.getTime() - 90 * 60 * 1000).toISOString() }));
+  assert.equal(planOrder("a later order", { owner: "8576940346", orders: older, now }).allowed, true);
+});
+
+test("an accepted order is written to the ledger with its branch", () => {
+  const dir = mkdtempSync(join(tmpdir(), "avante-ledger-"));
+  const plan = planOrder("write the notes", { owner: "8576940346" });
+  const rows = appendLedger(plan, dir);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].branch, plan.branch);
+  assert.equal(rows[0].state, "open");
+  assert.equal(ledgerIn(dir)[0].id, plan.id);
+});
+
+test("a due job is sent once, and only a sent job is stamped", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "avante-jobs-"));
+  mkdirSync(join(dir, "plans"), { recursive: true });
+  writeFileSync(join(dir, "plans", "jobs.json"), JSON.stringify({ jobs: [{ id: "1", cron: "* * * * *", prompt: "check the repos", paused: false, lastRun: "" }] }));
+
+  const refused = await dueRun({ root: dir, dispatch: () => ({ ok: false, why: "no token" }) });
+  assert.equal(refused.sent.length, 1);
+  assert.equal(loadSchedule(dir).jobs[0].lastRun, "", "a job that was not sent is not stamped");
+
+  const sent = await dueRun({ root: dir, dispatch: () => ({ ok: true, why: "dispatched" }) });
+  assert.equal(sent.sent[0].ok, true);
+  assert.notEqual(loadSchedule(dir).jobs[0].lastRun, "", "a sent job is stamped");
+
+  const again = await dueRun({ root: dir, dispatch: () => ({ ok: true }) });
+  assert.equal(again.due.length, 0, "the same minute does not send it twice");
+});
+
+test("the runner names the missing token instead of eating the job", async () => {
+  const out = await githubDispatch({ id: "1", prompt: "check the repos" }, { token: "" });
+  assert.equal(out.ok, false);
+  assert.match(out.why, /GH_DISPATCH_TOKEN is not set/);
 });
