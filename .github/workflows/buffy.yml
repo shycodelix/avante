@@ -167,16 +167,26 @@ jobs:
       - name: Land it on master only with a green gate
         id: land
         run: |
-          git checkout master
+          set -x
+          # A failed checkout or merge must say what failed in the summary, not
+          # only in a log line: the bot links the summary to Andy.
+          fail() {
+            echo "::error::$1"
+            echo "land refused: $1" >> "$GITHUB_STEP_SUMMARY"
+            git status --short >> "$GITHUB_STEP_SUMMARY" 2>&1
+            exit 1
+          }
+          git checkout -f master || fail "could not return to master"
+          git reset --hard origin/master || fail "master did not reset to origin"
           if [ -z "${{ steps.work.outputs.commit }}" ]; then
             echo "sha=" >> "$GITHUB_OUTPUT"
             echo "nothing landed: the order recorded no tracked change, and a red or empty tree never reaches master" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          git merge --no-ff --no-edit "${{ steps.order.outputs.branch }}"
+          git merge --no-ff --no-edit "${{ steps.order.outputs.branch }}" || fail "the order's branch did not merge"
           SHA=$(git rev-parse HEAD)
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
-          git push origin master
+          git push origin "HEAD:refs/heads/master" || fail "the merge could not be pushed"
           echo "landed: $SHA" >> "$GITHUB_STEP_SUMMARY"
 
       # The status file must not be a commit behind the head it describes. It
