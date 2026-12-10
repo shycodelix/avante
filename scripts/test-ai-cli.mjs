@@ -441,7 +441,7 @@ test("the rail stacks pinned, project, active, history and the bot's chats witho
   assert.equal(groups.active[0].age, "now");
   assert.equal(groups.sessions[0].age, "3d");
   const total = Object.values(groups).reduce((sum, list) => sum + list.length, 0);
-  assert.equal(total, 4, "a session appears in exactly one group");
+  assert.equal(total, 5, "a session appears in exactly one group");
   assert.equal(SESSION_VIEWS.length, 5, "the reference's five views");
   assert.equal(RAIL_GROUPS.length, 5, "the reference's four groups plus the bot's chats");
 });
@@ -528,7 +528,7 @@ test("the secret check and the allowlist both fail closed", () => {
   assert.equal(chatAllowed(["1", "2"], "1"), true);
   assert.equal(chatAllowed(["1", "2"], "3"), false);
   assert.equal(chatAllowed(["1", "2"], ""), false, "an update without a chat is refused");
-  assert.ok(telegramStatus({ sessions: [{ id: "tg:42" }], jobs: planJobs([{ id: "a", repo: "avante", title: "one" }]) }).includes("1 of 1 verified · 1 queued"));
+  assert.ok(telegramStatus({ sessions: [{ id: "tg:42" }], jobs: planJobs([{ id: "a", repo: "avante", title: "one" }]) }).includes("0 of 1 verified · 1 queued"), "a queued job is not called verified");
   assert.ok(telegramStatus({ pins: [{ consumer: "clipfarm", revision: `${"a".repeat(39)}b` }] }).includes("clipfarm: aaaaaaaaaaa"), "pins print short");
 });
 
