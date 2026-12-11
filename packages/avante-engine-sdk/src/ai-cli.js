@@ -1013,6 +1013,64 @@ export function resolveCommandName(id) {
   return MANAGER_ALIASES[name] || name;
 }
 
+/* -------------------------------------------------------------------------
+   The skill router's face on a surface.
+
+   The router itself is `./skills.js` and it reads `registry/skills.json`. What
+   lives here is only the small print a surface shows: the pick as one line, the
+   list, and the reason. Nothing here reads a file, so the worker bundle and the
+   desktop rail import it without a filesystem.
+   ------------------------------------------------------------------------- */
+
+/** A reply carries its pick on its own last line: `skills: ponytail`. */
+export function skillLine(picks) {
+  const names = (picks || []).map((pick) => pick.name).filter(Boolean);
+  return `skills: ${names.length ? names.join(", ") : "none"}`;
+}
+
+/** Add the pick line to a reply, once. A reply that already carries it keeps one. */
+export function withSkillLine(reply, picks) {
+  const line = skillLine(picks);
+  const text = String(reply || "").trimEnd();
+  return /^skills:\s/m.test(text) ? text : `${text}\n\n${line}`;
+}
+
+/**
+ * `skills: list` and `skills: why` — the two questions a reader asks about a
+ * pick. A bare `skills:` is the list, because that is the shorter way to ask.
+ */
+export function parseSkillsCommand(input) {
+  const text = String(input || "").trim();
+  if (!/^skills\s*:/i.test(text)) return null;
+  const arg = text.replace(/^skills\s*:/i, "").trim().toLowerCase();
+  if (!arg || arg === "list") return { action: "list" };
+  if (arg === "why") return { action: "why" };
+  return { action: "unknown", arg };
+}
+
+/** The registry as a list a phone can read: name, cost, and where it may run. */
+export function skillsListReply(registry, { limit = 80 } = {}) {
+  const skills = Array.isArray(registry?.skills) ? registry.skills : [];
+  if (!skills.length) return "The skill registry is empty, so no skill can be picked.";
+  const counts = skills.reduce((out, skill) => {
+    out[skill.source === "builtin" ? "builtin" : "own"] += 1;
+    return out;
+  }, { own: 0, builtin: 0 });
+  const lines = skills.slice(0, limit).map((skill) => {
+    const scope = skill.scope === null ? "any repo" : skill.scope.join(", ");
+    return `${skill.name} — ${skill.cost} — ${scope}`;
+  });
+  const head = `${skills.length} skills: ${counts.own} mine, ${counts.builtin} built in.`;
+  return [head, ...lines].join("\n");
+}
+
+/** Why these two, and not the others. */
+export function skillsWhyReply(picks) {
+  const list = Array.isArray(picks) ? picks : [];
+  if (!list.length) return "No skill matched this work, so none was picked. That is a real answer, not a failure.";
+  return list.map((pick) => `${pick.name} — ${pick.cost}, score ${pick.score}, matched: ${pick.why}`).join("\n");
+}
+
 /** The session a chat's turns live under, mirrored in the desktop rail. */
 export function telegramSessionKey(chatId) {
   return `tg:${chatId}`;

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 
-import { LEDGER_PATH, NEEDS_ANDY, nextItem, parseLedger, parseRow, setStatus, stamp } from "./heartbeat.mjs";
+import { LEDGER_PATH, NEEDS_ANDY, nextItem, parseLedger, parseRow, pickForRow, repoName, setStatus, stamp } from "./heartbeat.mjs";
 
 const row = (id, mark, needs = "—", item = "thing") =>
   `| ${id} | ${item} | shycodelix-site | \`a.js\` | \`[${mark}]\` | proof | ${needs} |`;
@@ -84,8 +84,23 @@ test("a row with no pass is not taken, so the beat does not claim and release it
   // R-011 is the top free row and has no pass script, so `plan` must say so and
   // take nothing: no claim, no ledger commit, no noise every 30 minutes.
   const out = execFileSync(process.execPath, ["scripts/heartbeat.mjs", "plan"], { encoding: "utf8" });
-  assert.match(out, /^wait \(no-pass\) on R-\d{3} — scripts\/passes\/R-\d{3}\.mjs does not exist/);
-  assert.doesNotMatch(out, /^take /);
+  // The pass-less rows are named and passed over, so a pass written lower down
+  // the table can still run.
+  assert.match(out, /skipped \(no-pass\): R-\d{3}/);
+  assert.match(out, /^take |^wait /m);
   // And a pass that does exist is taken.
   assert.ok(readFileSync("scripts/passes/R-010.mjs", "utf8").length > 0);
+});
+
+test("the plan names the skills an item carries, from the registry", () => {
+  assert.equal(repoName("shycodelix/avante"), "avante");
+  assert.equal(repoName("shycodelix-site"), "shycodelix-site");
+
+  const rust = { id: "R-900", item: "a Rust and WASM change", repo: "shycodelix/avante", files: "`crates/`" };
+  const picks = pickForRow(rust);
+  assert.equal(picks[0].name, "rust-anything");
+
+  // A row in a repo outside the skill's scope carries nothing from it.
+  const site = { id: "R-901", item: "a Rust and WASM change", repo: "shycodelix/sh-fm", files: "`x`" };
+  assert.ok(!pickForRow(site).some((pick) => pick.name === "rust-anything"));
 });

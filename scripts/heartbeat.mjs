@@ -22,9 +22,37 @@
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
 import { resolve } from "node:path";
 
 export const LEDGER_PATH = "ROADMAP_LEDGER.md";
+
+/** Whether a pass script exists for an item: the only work the beat can do. */
+export function defaultHasPass(id, root = ".") {
+  return existsSync(resolve(root, "scripts", "passes", `${id}.mjs`));
+}
+
+/** Where the skill registry lives, relative to the repo root. */
+export const SKILLS_PATH = "registry/skills.json";
+
+/** `shycodelix/avante` is the `avante` a skill's scope names. */
+export function repoName(repo) {
+  const text = String(repo || "").trim();
+  return text.includes("/") ? text.split("/").pop() : text;
+}
+
+/**
+ * The two skills this item carries, from the registry.
+ *
+ * A pass runs unattended, so the pick is written into the plan before the item
+ * is claimed: the run then has to use what the ledger line already says. A
+ * registry that is missing or broken is a loud error, never a silent empty pick.
+ */
+export function pickForRow(row, { registry, root = "." } = {}) {
+  const doc = registry || JSON.parse(readFileSync(resolve(root, SKILLS_PATH), "utf8"));
+  const text = `${row.item} ${row.files}`;
+  return pickSkills({ registry: doc, text, repo: repoName(row.repo), surface: "heartbeat" });
+}
 
 /** Why a row may not be taken by a machine. */
 export const NEEDS_ANDY = new Set(["deploy", "secret", "account", "money"]);
@@ -82,7 +110,7 @@ export function nextItem(rows) {
     if (NEEDS_ANDY.has(row.needs)) {
       return { action: "mark-waiting", reason: row.needs, row };
     }
-    return { action: "take", row };
+    return { action: "take", row, pending: false };
   }
   if (rows_waiting.length) return { action: "wait", reason: "all-waiting-on-andy", row: rows_waiting[0] };
   return { action: "wait", reason: "nothing-pending", row: null };
@@ -126,14 +154,39 @@ function main(argv) {
     const next = nextItem(rows);
     if (next.action === "take") {
       // A beat that claims a row it cannot work is noise: it touches the ledger
-      // every 30 minutes to release the same claim. Take an item only when a
-      // pass for it exists, and say which one is missing instead.
-      const pass = resolve("scripts", "passes", `${next.row.id}.mjs`);
-      if (!existsSync(pass)) {
-        console.log(`wait (no-pass) on ${next.row.id} — scripts/passes/${next.row.id}.mjs does not exist`);
+      // every 30 minutes to release the same claim. Walk the table in order and
+      // take the first row that has a pass, naming the rows passed over.
+      const skipped = [];
+      let chosen = null;
+      for (const row of rows) {
+        if (row.mark !== " ") continue;
+        if (NEEDS_ANDY.has(row.needs)) {
+          chosen = { row, waiting: row.needs };
+          break;
+        }
+        if (!defaultHasPass(row.id)) {
+          skipped.push(row.id);
+          continue;
+        }
+        chosen = { row };
+        break;
+      }
+      if (!chosen) {
+        if (skipped.length) console.log(`skipped (no-pass): ${skipped.join(", ")}`);
+        console.log(`wait (no-pass) on ${skipped[0] || next.row.id} — no pass script exists for it`);
         return 0;
       }
-      console.log(`take ${next.row.id} — ${next.row.item} (${next.row.repo}; files: ${next.row.files})`);
+      if (skipped.length) console.log(`skipped (no-pass): ${skipped.join(", ")}`);
+      if (chosen.waiting) {
+        console.log(`waiting-on-andy ${chosen.row.id} — needs ${chosen.waiting}; the workflow marks it and takes nothing`);
+        return 0;
+      }
+      console.log(`take ${chosen.row.id} — ${chosen.row.item} (${chosen.row.repo}; files: ${chosen.row.files})`);
+      const picks = pickForRow(chosen.row);
+      console.log(`skills: ${picks.map((pick) => pick.name).join(", ") || "none"}`);
+      if (rest.includes("--why")) {
+        for (const line of whyReport(picks)) console.log(`  ${line}`);
+      }
       return 0;
     }
     if (next.action === "mark-waiting") {
@@ -205,7 +258,7 @@ function main(argv) {
   }
 
   console.error(
-    "heartbeat — usage: plan | claim <id> <run> | after <id> <sha> | release <id> <why> | mark-waiting <id> <reason>",
+    "heartbeat — usage: plan [--why] | claim <id> <run> | after <id> <sha> | release <id> <why> | mark-waiting <id> <reason>",
   );
   return 1;
 }

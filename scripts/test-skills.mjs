@@ -180,3 +180,28 @@ test("the public view carries no value, only a name and a boolean", () => {
   assert.equal(isReady(findIntegration(integrationDoc, "github"), { GH_PAT: "x" }), false);
   assert.equal(isReady(findIntegration(integrationDoc, "github"), { GH_PAT: "x", GH_DISPATCH_TOKEN: "y" }), true);
 });
+
+test("a reply carries its pick, once, and the two questions answer from the registry", async () => {
+  const { skillLine, withSkillLine, parseSkillsCommand, skillsListReply, skillsWhyReply } = await import(
+    "../packages/avante-engine-sdk/src/ai-cli.js"
+  );
+  const picks = pickSkills({ registry, text: "make it smaller, the simplest thing that works", repo: "avante", surface: "chat" });
+  assert.equal(skillLine(picks), "skills: ponytail");
+  assert.equal(skillLine([]), "skills: none");
+
+  const once = withSkillLine("on it\n\nthe change is two lines.", picks);
+  assert.match(once, /^skills: ponytail$/m);
+  assert.equal(withSkillLine(once, picks), once, "the pick line is added once");
+
+  assert.deepEqual(parseSkillsCommand("skills: list"), { action: "list" });
+  assert.deepEqual(parseSkillsCommand("skills:"), { action: "list" });
+  assert.deepEqual(parseSkillsCommand("skills: why"), { action: "why" });
+  assert.equal(parseSkillsCommand("go next"), null);
+  assert.deepEqual(parseSkillsCommand("skills: maybe"), { action: "unknown", arg: "maybe" });
+
+  const list = skillsListReply(registry);
+  assert.match(list, /^67 skills: 34 mine, 33 built in\./);
+  assert.match(list, /ponytail — cheap — avante, shycodelix-site, clipfarm, avanteesports/);
+  assert.match(skillsWhyReply(picks), /^ponytail — cheap, score \d+, matched: /);
+  assert.match(skillsWhyReply([]), /no skill matched/i);
+});
