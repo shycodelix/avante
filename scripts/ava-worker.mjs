@@ -16,7 +16,7 @@
    no other way to be green.
    --------------------------------------------------------------------------- */
 
-import { existsSync } from "node:fs";
+import { appendFileSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -103,6 +103,14 @@ async function main(argv, env = process.env) {
       return result.code;
     }
     console.log(`ava-worker — ${claim.row.id} landed at ${result.sha} in ${result.repo || claim.row.repo}`);
+    if (result.landed === false) {
+      // A pass that prepared a patch but could not land it is not done, and the
+      // workflow must not mark the row `[x]` for it.
+      console.error("ava-worker — the pass says the change did not land; the row is not done");
+      return 1;
+    }
+    // The workflow marks the row done with this commit, so the pass reports it.
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `sha=${result.sha}\n`);
     return 0;
   }
 
