@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the ads gate, the honest model report, and the contract they follow (98f5387)
 - Part B — the worker, streaming instantiate, a size budget and a host benchmark (322e79d)
 - the skill set — a plan, two tries, a cause, and no claim without a check (bd09662)
 - the voice, the bits, the memory and the jobs (3439d3b)
@@ -131,6 +132,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d08c09f)
 - rebuild the avante engine (4f08995)
 - rebuild the avante engine (27d0e56)
 - rebuild the avante engine (82ada63)
@@ -330,6 +332,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp (2e07259)
 - restamp (7e4e730)
 - restamp (bc8ba49)
 - restamp (47cc16e)
@@ -371,4 +374,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 435 commits scanned -->
+<!-- 439 commits scanned -->
