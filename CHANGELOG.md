@@ -137,6 +137,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (43683d7)
 - rebuild the avante engine (db1ef3f)
 - rebuild the avante engine (1354d6d)
 - rebuild the avante engine (eb9b825)
@@ -296,6 +297,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-011 measured at zero, and R-018 records how shallow that zero is (99be384)
 - clear a dead claim, unblock R-010, and record why (8173d74)
 - name the landing run for R-007 and R-008 (c813a75)
 - the ledger takes R-014 done and R-015 waiting on the workflow; the docs say Ava (fc9ed69)
@@ -396,4 +398,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 474 commits scanned -->
+<!-- 477 commits scanned -->
