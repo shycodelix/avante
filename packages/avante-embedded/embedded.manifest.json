@@ -13,7 +13,7 @@
     "docs/ENGINE_CONTRACT.md": "6c736250ab1954ad368b80fa7cb6232437dabb8665759bf2e30db14b04904052",
     "docs/ROADMAP_LEDGER.md": "66e1614304a83b0eef32807adcda4cef72cc5cc841bf33fef51b1946a3261ba9",
     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
-    "src/ai-cli.js": "9d3984a8629b9c67b13d2da83fc731aaa632e9e187a7b156620e76c3bbcffd5d",
+    "src/ai-cli.js": "f3f0a7f5a8dbfe6547c9f345dfd771d1ccfdba72cbbf974bb30a460ac83cb34d",
     "src/app.js": "0f399a594181daa97177702ea78076966ce36d1ed3ba6b2a5fd50550a401d07d",
     "src/assets.js": "32429a41965d1771a72850b4f3bd13367bebfdc2635ebb664a56c91a409a59d4",
     "src/async-io.js": "bf9b91d94b149a0e7c9b6eb84688ac36e4eeed0f7af214dbeff9e50f7703f65a",
