@@ -27,7 +27,7 @@ the live read, not an intention.
 | R-007 | `AVANTE_ADS_LIVE` gate on the sponsor footer, never in tools/HUD | shycodelix-site, shycodelix/avante | `packages/avante-engine/src/agent.js`, `sites-static/serve.js`, `lib/llm/router.js` | `[x] 8980a06 2026-12-11T01:46Z` | avante `d3a0307` 43/43; site `npm test` 470/470; landed by the worker run `48690045018` (success) at site `8980a06` | — |
 | R-008 | `/model` and `/status` name the model id, lane, last ms and the money | shycodelix-site | `app/api/telegram/webhook/route.server.js` | `[x] 8980a06 2026-12-11T01:46Z` | `node --test scripts/test-telegram-webhook.mjs` 19/19; landed by the worker run `48690045018` (success) at site `8980a06` | — |
 | R-009 | clipfarm style decks and an EDL cut list a CLI and the desk can ask for | shycodelix/clipfarm | `crates/clipfarm-core/src/style_profile.rs`, `crates/clipfarm-cli/src/main.rs`, `crates/clipfarm-app/src/app.rs` | `[x] e2ad371d 2026-12-11T01:20Z` | run `48688950852` success: `cargo fmt --check`, `cargo build/test --workspace`; core 115/115; CLI printed a real EDL | — |
-| R-010 | esports live stats block, no fake numbers, READY deploy id | shycodelix/avanteesports | `src/app/api`, `src/app/matches` | `[ ]` | — | — |
+| R-010 | esports live stats block, no fake numbers, READY deploy id | shycodelix/avanteesports | `src/app/api`, `src/app/matches` | `[~] run 48691453417` | — | — |
 | R-011 | Site lint pass to zero, or a written allowlist with one reason per line | shycodelix-site | `eslint.config.*`, `scripts/` | `[ ]` | — | — |
 | R-012 | GTA-style graphics pass | shycodelix-site | `components/`, `public/` | `[ ]` | — | — |
 | R-013 | Andy's 49-item list, in order | shycodelix-site | per item | `[ ]` | — | — |
