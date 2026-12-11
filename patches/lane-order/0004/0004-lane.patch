@@ -1,42 +1,19 @@
 From 2f95e7084963ea140ea77ec869cb7a32e58ab2ad Mon Sep 17 00:00:00 2001
 From: avante-sync <avante@users.noreply.github.com>
-Date: Fri, 11 Dec 2026 00:43:38 +0000
-Subject: [PATCH] fix(llm): an unproven key is not a lane, and a lane nobody
- asked says unknown
+Date: Fri, 11 Dec 2026 09:12:00 +0000
+Subject: [PATCH] fix(llm): an unproven key is not a lane, and a lane nobody asked
+ says unknown
+
+no-workflow-files: the ci.yml hunk was removed by Buffy, because a GitHub
+workflow cannot push a change to a workflow file. The lane check runs in
+.github/workflows/lanes.yml instead, which Buffy commits directly.
 
 ---
- .github/workflows/ci.yml | 15 ++++++++++++++
- components/Freemilk.js   |  9 +++++++-
+ components/Freemilk.js   |  9 ++++++++-
  lib/llm/router.js        | 44 ++++++++++++++++++++++++++++++++--------
- scripts/test-llm.mjs     | 36 +++++++++++++++++++++++++++-----
- 4 files changed, 90 insertions(+), 14 deletions(-)
+ scripts/test-llm.mjs    | 36 +++++++++++++++++++++++++++-----
+ 3 files changed, 75 insertions(+), 14 deletions(-)
 
-diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-index 7c4fa05..c30df3f 100644
---- a/.github/workflows/ci.yml
-+++ b/.github/workflows/ci.yml
-@@ -72,6 +72,21 @@ jobs:
-       # hop that stalls, a cooldown that leaks or a body that skips validation is
-       # cheaper to name here than to find in a browser suite.
-       - run: npm run check:llm
-+      # Ask OpenRouter's own free-model catalogue which ids answer, then ask each
-+      # pool id the same tiny prompt. A pool id that has stopped answering fails
-+      # here, before it can waste a live request. The secret is optional: with no
-+      # key the step says so in the summary and passes, because a missing secret
-+      # is not a broken model list. Reads `secrets.OPENROUTER_API_KEY`.
-+      - name: Ask every model in the pool, for real
-+        env:
-+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-+        run: |
-+          if [ -z "$OPENROUTER_API_KEY" ]; then
-+            echo "OPENROUTER_API_KEY is not set, so the lane check did not run." >> "$GITHUB_STEP_SUMMARY"
-+            echo "OPENROUTER_API_KEY is not set, so the lane check did not run."
-+            exit 0
-+          fi
-+          node scripts/check-lanes.mjs --strict
-       # Unit coverage includes the storage schemas and workbench utilities.
-       - run: npm test
-       # The desk, design tokens, components and free-asset gates are pure node
 diff --git a/components/Freemilk.js b/components/Freemilk.js
 index e1be922..7e4c4fb 100644
 --- a/components/Freemilk.js
@@ -212,4 +189,3 @@ index 8045282..76fede0 100644
     most, and never the next cycle.
 -- 
 2.43.0
-
