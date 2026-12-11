@@ -151,6 +151,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1526efb)
 - rebuild the avante engine (6fab90f)
 - rebuild the avante engine (f1d0107)
 - rebuild the avante engine (8fdcffc)
@@ -353,6 +354,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-049 — the a11y findings fixed at c1eb6be, the lab session persists (c941b79)
 - R-048 — the lab pull-up, the fourth short, the resume link (e972a1c)
 - R-047 — the home is the yx-style editorial portfolio at ab446e7 (139da5f)
 - the three faults the creator home surfaced, fixed at 97cb1bb (e6f444a)
@@ -467,4 +469,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 641 commits scanned -->
+<!-- 644 commits scanned -->
