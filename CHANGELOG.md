@@ -151,6 +151,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8fdcffc)
 - rebuild the avante engine (defb50f)
 - rebuild the avante engine (d47dbb5)
 - rebuild the avante engine (a7b0e4c)
@@ -350,6 +351,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- the three faults the creator home surfaced, fixed at 97cb1bb (e6f444a)
 - R-046 rides the fixed head e19be3f, Vercel READY (4dc58e4)
 - the creator home lands at 4680770, the reel sync is Ava's hot-swap path (c8fdf9b)
 - the registries are documented, and the doc is checked (e57b922)
@@ -461,4 +463,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 632 commits scanned -->
+<!-- 635 commits scanned -->
