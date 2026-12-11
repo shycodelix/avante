@@ -72,6 +72,35 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   (fail closed: no token, no dispatch) and links the run; the summary is the
   report.
 
+## The data layer
+
+- **Handles, not pointers.** A surface holds a `Handle` (an index plus a
+  generation); a node that is replaced takes its handles with it, and a stale
+  handle is a refused call, never a read of freed memory.
+- **DataModel is the only mutable state a signal may read.** A `Signal` carries
+  a value and runs its listeners in connect order; a listener that connects
+  during a `fire` joins the next fire. One tree per frame loop, not thread safe
+  on purpose.
+- **Tenancy is a field, not a query.** Every row that belongs to a user carries
+  its owner; a read that does not name an owner is a bug, not a shortcut.
+
+## The chat surface
+
+- **A lane that cannot answer is not in the pool.** A key must be present and
+  proven; an unproven or absent key means no lane at all.
+- **A lane nobody has asked says `unknown`, never `ok`,** and `ms` is `null`
+  until a request measured it.
+- **Money is read, never assumed.** Paid lanes exist only when
+  `AVANTE_PAID_LANES_ENABLED=true`, the provider reports a real remaining
+  balance, and it is above `AVANTE_MIN_CREDIT_RESERVE_USD`. `null` is unknown,
+  and unknown does not spend. A 402 or 403 drops every paid lane at once.
+- **The report names what answered.** Model id, lane, last ms, and money as
+  `$X.XX left` or `Free $0 tier`. No invented model, no offline bio, no paid
+  claim in Free Mode.
+- **A sponsor line needs a real network.** `AVANTE_ADS_LIVE` must be `true` and a
+  network must be wired; the footer is hidden otherwise. Never in `TOOLS/`, a
+  gameplay HUD or the Open World pause screen.
+
 ## Absorption
 
 - **Four stages, in order:** `inspect → license → distill → verify`. Only

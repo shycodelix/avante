@@ -32,7 +32,14 @@ import {
   SPONSORS,
   SPONSOR_DISCLOSURE,
   sponsorFor,
+  sponsorCard,
+  adsLive,
   adsEnabled,
+  NO_AD_SURFACES,
+  moneyLine,
+  MONEY_FREE,
+  modelReport,
+  statusBrief,
   createAgentSession,
   parseSlash,
   SLASH_COMMANDS,
@@ -326,7 +333,11 @@ test("the sponsored card rotates deterministically and is disclosed", () => {
     assert.ok(!/\.(png|jpg|gif|mp4|webm)$/i.test(sponsor.url), `${sponsor.id} links a page, not an asset`);
     assert.ok(sponsor.line.length > 20, `${sponsor.id} has a line worth reading`);
   }
-  assert.equal(adsEnabled({}), true, "the slot is on unless switched off");
+  // The slot is off until a real network is wired: an unwired card earns
+  // nothing, so the footer stays hidden.
+  assert.equal(adsEnabled({}), false, "an unwired slot is off");
+  assert.equal(adsEnabled({}, { AVANTE_ADS_LIVE: "true" }), true);
+  assert.equal(adsEnabled({ ads: false }, { AVANTE_ADS_LIVE: "true" }), false);
   assert.equal(adsEnabled({ ads: false }), false);
 });
 
@@ -596,4 +607,83 @@ test("a reply is read from every shape a provider sends", () => {
   assert.equal(replyText({}), "");
   assert.equal(replyText(null), "");
   assert.equal(replyText({ choices: [{ message: { content: "   " } }] }), "", "whitespace is not an answer");
+});
+
+/* -------------------------------------------------------------------------
+   The ad gate and the honest model report (Andy's items 4 and 3).
+   ------------------------------------------------------------------------- */
+
+test("the sponsor footer is hidden until a real network is wired", () => {
+  // No flag: nothing is drawn, on any surface.
+  assert.equal(adsLive({}), false);
+  assert.equal(adsLive({ AVANTE_ADS_LIVE: "1" }), false);
+  assert.equal(adsEnabled({}, {}), false);
+  assert.equal(sponsorCard({}), null);
+
+  // The flag is the only way on, and a real card comes back.
+  assert.equal(sponsorCard({ env: { AVANTE_ADS_LIVE: "true" } }).sponsored, true);
+  // The reader can still turn the slot off.
+  assert.equal(sponsorCard({ env: { AVANTE_ADS_LIVE: "true" }, settings: { ads: false } }), null);
+  // A tool, a HUD or a gameplay screen never carries one, whatever the flag says.
+  for (const surface of NO_AD_SURFACES) {
+    assert.equal(sponsorCard({ env: { AVANTE_ADS_LIVE: "true" }, surface }), null, `${surface} carried a card`);
+  }
+  // The terminal and the bot are the two that may.
+  for (const surface of ["terminal", "telegram"]) {
+    assert.ok(sponsorCard({ env: { AVANTE_ADS_LIVE: "true" }, surface }), `${surface} did not carry a card`);
+  }
+});
+
+test("the money line has exactly two forms", () => {
+  assert.equal(moneyLine(null), MONEY_FREE);
+  assert.equal(moneyLine(undefined), MONEY_FREE);
+  assert.equal(moneyLine({ ok: false, reason: "unreachable" }), MONEY_FREE);
+  assert.equal(moneyLine({ limitRemaining: null }), MONEY_FREE);
+  assert.equal(moneyLine(0), "$0.00 left");
+  assert.equal(moneyLine(2.5), "$2.50 left");
+  assert.equal(moneyLine({ limitRemaining: 1.234 }), "$1.23 left");
+});
+
+test("the model report names what answered, or says nothing answered", () => {
+  const answered = modelReport({
+    answered: { model: "meta/muse-ember-1.1:free", lane: "openrouter", ms: 1359 },
+    money: null,
+    paidMode: { on: false, reason: "no-limit" },
+  });
+  assert.match(answered[0], /meta\/muse-ember-1\.1:free/);
+  assert.match(answered[0], /1359 ms/);
+  assert.equal(answered[1], "Money: Free $0 tier.");
+  assert.match(answered[2], /off \(no-limit\)/);
+
+  // No answer: no model name is invented, and no paid lane is claimed.
+  const empty = modelReport({ money: null, paidMode: { on: false, reason: "flag-off" } });
+  assert.match(empty[0], /no model id to name/);
+  assert.doesNotMatch(empty.join(" "), /\$[0-9]+\.[0-9]{2} left/, "no balance is printed");
+  assert.match(empty[2], /off/);
+});
+
+test("a funded key is the only way the report says a paid lane is on", () => {
+  const on = modelReport({ answered: { model: "z-ai/glm-5.3-flash", lane: "openrouter", ms: 900 }, money: { limitRemaining: 4 }, paidMode: { on: true, reason: "funded" } });
+  assert.match(on[1], /\$4\.00 left/);
+  assert.match(on[2], /on \(funded\)/);
+  // Paid Mode off with a paid-looking model id never prints "on".
+  const off = modelReport({ answered: { model: "z-ai/glm-5.3-flash", lane: "openrouter", ms: 900 }, money: null, paidMode: { on: false, reason: "below-reserve" } });
+  assert.match(off[2], /off \(below-reserve\)/);
+  assert.equal(off[1], "Money: Free $0 tier.");
+});
+
+test("the /status brief carries the model report when it has one", () => {
+  const brief = statusBrief({
+    engine: { head: "bc8ba49", subject: "the paid gate" },
+    model: { model: "meta/muse-ember-1.1:free", lane: "openrouter", ms: 1359 },
+    money: null,
+    paidMode: { on: false, reason: "no-limit" },
+  });
+  assert.match(brief, /Answered by meta\/muse-ember-1\.1:free on openrouter, 1359 ms\./);
+  assert.match(brief, /Money: Free \$0 tier\./);
+  assert.match(brief, /Paid lanes: off \(no-limit\)\. Free lanes only\./);
+  // With no model in the context, the brief says nothing about a model.
+  const plain = statusBrief({ engine: { head: "bc8ba49" } });
+  assert.doesNotMatch(plain, /Answered by/);
+  assert.doesNotMatch(plain, /Money:/);
 });
