@@ -38,6 +38,7 @@ Deltas and pass-by-pass notes stay in `.internal/HANDOVER_SUMMARY.md`
 | The lane rotation | `shycodelix-site/lib/llm/router.js` (+ its worker `sites-static/serve.js`) |
 | The absorption gate | `packages/avante-engine-sdk/src/ai-cli.js` + `crates/avante-engine/src/absorb.rs` |
 | The skill router | `packages/avante-engine-sdk/src/skills.js` + `registry/skills.json` (`docs/SKILLS.md`) |
+| The runtime plugins | `packages/avante-engine-sdk/src/plugins.js` (seven, pure; the host acts) |
 | Attribution | `THIRD_PARTY_NOTICES.md` (the absorption ledger opens with Rune) |
 
 ## Routing rules that became invariants

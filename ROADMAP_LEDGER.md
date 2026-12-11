@@ -45,6 +45,9 @@ the live read, not an intention.
 | R-026 | The workbench browser flow hangs instead of answering | shycodelix-site | `scripts/workbench-browser.mjs` | `[ ]` | On Andy's machine the job ran 220 s and ended `page.evaluate: Target page, context or browser has been closed`, with software GL and `GPU stall due to ReadPixels` in the console. That is the page dying, not `phoneOpen: null`. R-022 stays `[x]` for the boolean only | a run that fails or answers |
 | R-024 | Pollinations leaves the pool and "we ball." leaves the words (Andy's words) | shycodelix-site, shycodelix/avante | `lib/llm/router.js`, `sites-static/serve.js`, `packages/avante-engine-sdk/src/ai-cli.js` | `[x] a9b0073 2026-12-11T03:11Z` | live read after deploy: `lanes: 4`, `ready: 1`, `readyLanes: ["openrouter:meta/muse-ember-1.1:free"]`, no pollinations id. Patch set `patches/pollinations-removal/0001` (apply-check on `1bafea8` ok, site 475/475, avante guards 36/36) | — |
 
+| R-026 | Seven runtime plugins as pure decisions, plus the free roster and its three modes | shycodelix/avante | `packages/avante-engine-sdk/src/plugins.js`, `types/plugins.d.ts`, `lib/avante/plugins.js`, `scripts/test-plugins.mjs` | `[ ]` | `node --test scripts/test-plugins.mjs` — authored here, not run on this device; CI's node-b part is the proof | — |
+| R-027 | `/plugins` and `/awake` on the bot, and the roster exposed by the contract | shycodelix/avante, shycodelix-site | `packages/avante-engine-sdk/src/ai-cli.js`, `app/api/telegram/webhook/route.server.js` | `[ ]` | `node --test scripts/test-agent.mjs` + the site's webhook suite; no `dsh-awake` code absorbed — the recipes are public platform APIs, so no notice line is due | — |
+
 ## Next Queue
 
 Append new follow-ups here, newest last. A heartbeat picks the top `[ ]` row of

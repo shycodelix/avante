@@ -59,6 +59,24 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   `parseSkillsCommand`, `skillLine` and the list/why replies are what a
   surface prints, and a prompt that matches nothing picks nothing — a real
   answer, not a failure.
+- **Seven plugins sit on every pipeline, and every one is a pure decision.**
+  `PLUGINS` in `packages/avante-engine-sdk/src/plugins.js` names them in
+  pipeline order: `reasoning-effort-router` (effort from the task, manual
+  override wins, two failures escalate to high), `rea` (bounded trace: steps,
+  checkpoints, token budget), `context-compressor` (at 65% of the window, fold
+  the tail and keep `kind: memory|delta` rows), `system-prompt-rewriter` (one
+  prompt per model family and surface, boilerplate stripped, invariants
+  deduped), `tool-call-leak-guard` (a raw call is removed whole, never posted),
+  `degeneration-guard` (loop, cut stream, repeated gate failure — with a named
+  handoff), and `dsh-awake` (the platform's keep-awake call, released on exit).
+  The host runs the side effect; the plugin only decides.
+- **The roster is data, and a locked gate names no thirsty lane.** `ROSTER`,
+  `MODEL_MODES` and `rosterFor` give Auto (ensemble: the free trio
+  GLM 5.3 Flash → DeepSeek V4.1 → GPT 6 Luna, escalating to Kimi then Opus only
+  on a failed gate or an architecture task), Auto (budget: free lanes only,
+  never an escalation) and Manual (`<model_id>`, the roster not consulted).
+  `allowed: false` — a locked balance gate — strips every allowance-guarded
+  model from the answer rather than pretending it is free.
 - **The lane table is balance-gated and empirically held.** The site's
   `lib/llm/balance.js` answers "is there money, may the engine spend it":
   Paid Mode is on only when `AVANTE_PAID_LANES_ENABLED=true`, the key reports

@@ -23,6 +23,7 @@
     "./app": { "types": "./types/app.d.ts", "default": "./src/app.js" },
     "./ui-rune": { "types": "./types/ui-rune.d.ts", "default": "./src/ui-rune.js" },
     "./ai-cli": { "types": "./types/ai-cli.d.ts", "default": "./src/ai-cli.js" },
+    "./plugins": { "types": "./types/plugins.d.ts", "default": "./src/plugins.js" },
     "./model": { "types": "./types/model.d.ts", "default": "./src/model.js" }
   },
   "sideEffects": false,
