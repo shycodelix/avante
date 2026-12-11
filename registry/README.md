@@ -1,7 +1,7 @@
 # The registries
 
-Two files, both data. Nothing in this repo names a skill or an integration in
-code, so adding one is an edit here.
+Four files, all data. Nothing in this repo names a skill, an integration, a
+lane or a gate in code, so adding one is an edit here.
 
 ## `registry/skills.json`
 
@@ -27,3 +27,17 @@ An MCP server is one row and its command. Add the row, restart nothing, and it
 appears in the same list as GitHub and Vercel. `publicView()` in
 `packages/avante-engine-sdk/src/integrations.js` is the only shape that leaves a
 process, and it carries a name and a boolean, never a value.
+
+## `registry/models.json`
+
+The model policy of master brief section 22: each lane's `id`, `display`,
+`index`, `price_in`, `price_out`, `tier` (free, thirsty, paid), `roles`,
+`enabled` and `never_for`. `packages/avante-engine-sdk/src/policy.js` reads it;
+`scripts/test-policy.mjs` holds the file and the module's default equal. The
+modes and effort values are listed there too, in Andy's names.
+
+## `registry/intents.json`
+
+The intent-to-gate table of section 21.4: `when`, `skills`, and the `gate`
+command that must pass before a commit. `scripts/test-intents.mjs` fails when a
+gate names a script this repository does not have.

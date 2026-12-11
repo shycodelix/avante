@@ -590,6 +590,12 @@ export const SLASH_COMMANDS = [
   { id: "ads", summary: "Toggle the sponsored card slot (on by default; it never blocks a turn)." },
   { id: "allowance", summary: "Today's free turns, what each lane costs, and whether the next turn fits." },
   { id: "sessions", summary: "The rail: pinned, project, active, history and the Telegram chats, as the desktop agent draws them." },
+  { id: "sync", summary: "Show the engine's pin and the consumers' pins, and say which one is behind." },
+  { id: "skills", summary: "List the skills the router may pick, with cost and scope (/skills why for the last pick)." },
+  { id: "absorb", summary: "Plan an absorption through the four stages (/absorb <repo|agent|app> <source>)." },
+  { id: "plugins", summary: "List the seven runtime plugins, on or off, and switch one with /plugins <id>." },
+  { id: "awake", summary: "Hold the machine awake for a long run: /awake on|off|status." },
+  { id: "reset", summary: "Clear the session's context and every pin, back to the default." },
   { id: "clear", summary: "Wipe the scrollback, keeping the session's settings." },
 ];
 
@@ -982,6 +988,10 @@ export const TELEGRAM_COMMANDS = [
   { id: "awake", summary: "The keep-awake watchdog: /awake on, off or status." },
   { id: "clear", summary: "Reset this chat's session context." },
   { id: "reset", summary: "The same reset, by its plain-English name." },
+  { id: "sync", summary: "The engine pin and the consumers' pins, and which one is behind." },
+  { id: "skills", summary: "The skills the router may pick, with cost and scope." },
+  { id: "plugins", summary: "The seven runtime plugins, on or off (/plugins <id> switches one)." },
+  { id: "awake", summary: "Hold the machine awake for a long run (/awake on|off|status)." },
 ];
 
 /** The environment name the chat allowlist is read from. Never a committed list. */
