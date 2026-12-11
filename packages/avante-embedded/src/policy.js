@@ -57,11 +57,14 @@ export const DEFAULT_POLICY = {
     { id: "kimi-k3.1-pro", index: 47, tier: "free", roles: ["deep-read"], enabled: true, never_for: ["cheap churn"] },
     { id: "claude-opus-5.5", index: 58, tier: "paid", roles: ["escalation"], enabled: true, never_for: ["routine work"] },
     { id: "meta/muse-ember-1.1:free", index: 41, tier: "free", roles: ["last-resort"], enabled: true, restricted: true, never_for: ["multi-file code", "anything a user waits on"] },
-    { id: "recursive/flint-v1.1:free", index: 28, tier: "free", roles: ["text", "fallback"], enabled: true, never_for: ["multi-file code"] },
-    { id: "nvidia/nemotron-3-ultra-550b-a55b:free", index: 35, tier: "free", roles: ["code-lead", "fallback"], enabled: true, never_for: ["long prose"] },
-    { id: "google/gemma-4-31b-it:free", index: 27, tier: "free", roles: ["text", "fallback"], enabled: true, never_for: ["multi-file code"] },
-    { id: "nvidia/nemotron-3.5-super-vl:free", index: 26, tier: "free", roles: ["deep-read", "fallback"], enabled: true, never_for: [] },
-    { id: "nvidia/nemotron-3.5-lightning:free", index: 24, tier: "free", roles: ["text", "fallback"], enabled: true, never_for: [] },
+    // Probed 2026-12-11 at 2000 tokens: each of these answered 429
+    // `free-models-per-day` with no text, so none is in the pool until a probe
+    // produces real text. The registry carries the same note.
+    { id: "recursive/flint-v1.1:free", index: 28, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: ["multi-file code"] },
+    { id: "nvidia/nemotron-3-ultra-550b-a55b:free", index: 35, tier: "free", roles: ["code-lead", "fallback"], enabled: false, never_for: ["long prose"] },
+    { id: "google/gemma-4-31b-it:free", index: 27, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: ["multi-file code"] },
+    { id: "nvidia/nemotron-3.5-super-vl:free", index: 26, tier: "free", roles: ["deep-read", "fallback"], enabled: false, never_for: [] },
+    { id: "nvidia/nemotron-3.5-lightning:free", index: 24, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: [] },
     { id: "openrouter/free", index: 30, tier: "free", roles: ["fallback"], enabled: true, never_for: ["multi-file code"] },
   ],
 };

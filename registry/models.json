@@ -2,15 +2,39 @@
   "version": 1,
   "note": "The model policy's one source of truth (master brief section 22). Each lane has one job. `index` is the Artificial Analysis score Andy read; `tier` is free, thirsty or paid. A lane that is not enabled is not in a pick. Paid lanes still sit behind the balance gate, so this file never turns spending on.",
   "modes": [
-    { "id": "ensemble", "label": "Auto (Opus Ensemble)", "summary": "Plan, draft, check, revise; escalate only when a check disagrees twice or a gate fails twice." },
-    { "id": "budget", "label": "Auto (Budget / Free-Only)", "summary": "Plan, draft and check on free lanes. No paid lane, no escalation." },
-    { "id": "manual", "label": "Manual <model_id>", "summary": "The lane the user pinned answers. Nothing is swapped silently." }
+    {
+      "id": "ensemble",
+      "label": "Auto (Opus Ensemble)",
+      "summary": "Plan, draft, check, revise; escalate only when a check disagrees twice or a gate fails twice."
+    },
+    {
+      "id": "budget",
+      "label": "Auto (Budget / Free-Only)",
+      "summary": "Plan, draft and check on free lanes. No paid lane, no escalation."
+    },
+    {
+      "id": "manual",
+      "label": "Manual <model_id>",
+      "summary": "The lane the user pinned answers. Nothing is swapped silently."
+    }
   ],
   "efforts": [
-    { "id": "Auto", "summary": "The router picks the effort from the task." },
-    { "id": "Low", "summary": "Draft only." },
-    { "id": "Balanced", "summary": "Plan, draft and check." },
-    { "id": "High", "summary": "Plan, draft, check and one revise." }
+    {
+      "id": "Auto",
+      "summary": "The router picks the effort from the task."
+    },
+    {
+      "id": "Low",
+      "summary": "Draft only."
+    },
+    {
+      "id": "Balanced",
+      "summary": "Plan, draft and check."
+    },
+    {
+      "id": "High",
+      "summary": "Plan, draft, check and one revise."
+    }
   ],
   "models": [
     {
@@ -20,9 +44,14 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["code-lead"],
+      "roles": [
+        "code-lead"
+      ],
       "enabled": true,
-      "never_for": ["long prose"]
+      "never_for": [
+        "long prose"
+      ],
+      "probed": "answered 270 chars in 2.8 s at 2000 (576 reasoning), 2026-12-11"
     },
     {
       "id": "deepseek/deepseek-v4.1-flash-1017",
@@ -31,9 +60,14 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["text"],
+      "roles": [
+        "text"
+      ],
       "enabled": true,
-      "never_for": ["multi-file code"]
+      "never_for": [
+        "multi-file code"
+      ],
+      "probed": "answered 109 chars in 4.8 s at 2000 (332 reasoning), 2026-12-11"
     },
     {
       "id": "gpt-6-luna",
@@ -42,9 +76,13 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["rescue"],
+      "roles": [
+        "rescue"
+      ],
       "enabled": true,
-      "never_for": ["first choice"]
+      "never_for": [
+        "first choice"
+      ]
     },
     {
       "id": "kimi-k3.1-pro",
@@ -53,9 +91,13 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["deep-read"],
+      "roles": [
+        "deep-read"
+      ],
       "enabled": true,
-      "never_for": ["cheap churn"]
+      "never_for": [
+        "cheap churn"
+      ]
     },
     {
       "id": "claude-opus-5.5",
@@ -64,9 +106,13 @@
       "price_in": 15,
       "price_out": 75,
       "tier": "paid",
-      "roles": ["escalation"],
+      "roles": [
+        "escalation"
+      ],
       "enabled": true,
-      "never_for": ["routine work"]
+      "never_for": [
+        "routine work"
+      ]
     },
     {
       "id": "meta/muse-ember-1.1:free",
@@ -75,10 +121,16 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["last-resort"],
+      "roles": [
+        "last-resort"
+      ],
       "enabled": true,
       "restricted": true,
-      "never_for": ["multi-file code", "anything a user waits on"]
+      "never_for": [
+        "multi-file code",
+        "anything a user waits on"
+      ],
+      "probed": "200 with empty content at 2000 (1998 reasoning, finish length), 2026-12-11"
     },
     {
       "id": "recursive/flint-v1.1:free",
@@ -87,9 +139,15 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["text", "fallback"],
-      "enabled": true,
-      "never_for": ["multi-file code"]
+      "roles": [
+        "text",
+        "fallback"
+      ],
+      "enabled": false,
+      "never_for": [
+        "multi-file code"
+      ],
+      "probed": "429 free-models-per-day, no text, 2026-12-11"
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -98,9 +156,15 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["code-lead", "fallback"],
-      "enabled": true,
-      "never_for": ["long prose"]
+      "roles": [
+        "code-lead",
+        "fallback"
+      ],
+      "enabled": false,
+      "never_for": [
+        "long prose"
+      ],
+      "probed": "429 free-models-per-day, no text, 2026-12-11"
     },
     {
       "id": "google/gemma-4-31b-it:free",
@@ -109,9 +173,15 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["text", "fallback"],
-      "enabled": true,
-      "never_for": ["multi-file code"]
+      "roles": [
+        "text",
+        "fallback"
+      ],
+      "enabled": false,
+      "never_for": [
+        "multi-file code"
+      ],
+      "probed": "429 free-models-per-day, no text, 2026-12-11"
     },
     {
       "id": "nvidia/nemotron-3.5-super-vl:free",
@@ -120,9 +190,13 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["deep-read", "fallback"],
-      "enabled": true,
-      "never_for": []
+      "roles": [
+        "deep-read",
+        "fallback"
+      ],
+      "enabled": false,
+      "never_for": [],
+      "probed": "429 free-models-per-day, no text, 2026-12-11"
     },
     {
       "id": "nvidia/nemotron-3.5-lightning:free",
@@ -131,9 +205,13 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["text", "fallback"],
-      "enabled": true,
-      "never_for": []
+      "roles": [
+        "text",
+        "fallback"
+      ],
+      "enabled": false,
+      "never_for": [],
+      "probed": "429 free-models-per-day, no text, 2026-12-11"
     },
     {
       "id": "openrouter/free",
@@ -142,9 +220,14 @@
       "price_in": 0,
       "price_out": 0,
       "tier": "free",
-      "roles": ["fallback"],
+      "roles": [
+        "fallback"
+      ],
       "enabled": true,
-      "never_for": ["multi-file code"]
+      "never_for": [
+        "multi-file code"
+      ],
+      "probed": "answered 62 chars in 6.7 s at 2000 (1283 reasoning), 2026-12-11"
     }
   ]
 }
