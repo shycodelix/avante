@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- pollinations leaves the pool, and nothing-to-say says nothing (87cc43b)
 - the pick is printed in a reply and in the plan, and the doc is generated (dfe505f)
 - a router that reads the registry, and integrations as data (082e9bc)
 - R-010's pass lands the esports stats block, and a beat skips a row it cannot work (5896c09)
@@ -144,6 +145,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c30a917)
 - rebuild the avante engine (3188349)
 - rebuild the avante engine (7f6f02a)
 - rebuild the avante engine (6796277)
@@ -422,4 +424,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 519 commits scanned -->
+<!-- 521 commits scanned -->
