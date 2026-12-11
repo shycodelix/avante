@@ -144,6 +144,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3188349)
 - rebuild the avante engine (7f6f02a)
 - rebuild the avante engine (6796277)
 - rebuild the avante engine (8deccc8)
@@ -312,6 +313,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- the registries are documented, and the doc is checked (e57b922)
 - the decisions log (3428806)
 - who Andy is, in the repo Ava reads (2735e55)
 - the twelve rules, one for one (21bc675)
@@ -420,4 +422,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 513 commits scanned -->
+<!-- 519 commits scanned -->
