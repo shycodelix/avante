@@ -1,0 +1,450 @@
+diff --git a/components/RoomWalk.js b/components/RoomWalk.js
+index 7f0f205..327bae1 100644
+--- a/components/RoomWalk.js
++++ b/components/RoomWalk.js
+@@ -1401,15 +1401,18 @@ export default function RoomWalk() {
+       if (renderer3d.current) renderer3d.current.render(state, dt);
+       else draw();
+       drawMap(state);
+-      // Adaptive scaling: P95 over two-second windows, one rung at a time.
+-      // Only WebGL has a scale to move; the raycaster is already 320 pixels wide.
++      // Adaptive detail: P95 over two-second windows, one rung at a time. The
++      // rung sheds effects, never pixels — shadow resolution, then post effects,
++      // then draw distance — so the picture stays at the display's own
++      // resolution and the scale above is always 1. Only WebGL has effects to
++      // shed; the raycaster is already 320 pixels wide.
+       if (renderer3d.current && settingsRef.current.autoScale) {
+         const decision = governor.current?.push(performance.now() - drawStart);
+         if (decision) {
+           setFrameMs(Math.round(decision.p95 * 10) / 10);
+           if (decision.direction !== "hold") {
+-            renderer3d.current.setScale(decision.scale);
+-            setScale(decision.scale);
++            renderer3d.current.setDetail(decision.detail);
++            setScale(renderer3d.current.stats?.().scale ?? 1);
+           }
+         }
+       }
+diff --git a/components/creator-room/scene.js b/components/creator-room/scene.js
+index faa18ee..39cb9f0 100644
+--- a/components/creator-room/scene.js
++++ b/components/creator-room/scene.js
+@@ -28,9 +28,11 @@ export function mountCreatorRoom(container, options = {}) {
+   globalThis.__THREE_ROOM__ = THREE;
+ 
+   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+-  // Native pixels: the brief forbids a DPR clamp, so the only cap is the
+-  // device's own report. A phone that says 3 gets 3.
+-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, options.maxPixelRatio ?? 2));
++  // Native pixels: the brief forbids a DPR clamp, so the ratio is the device's
++  // own report and nothing else. A phone that says 3 gets 3 — the old `?? 2`
++  // ceiling said the opposite of this comment, and check:fidelity reads the
++  // code, not the comment.
++  renderer.setPixelRatio(window.devicePixelRatio || 1);
+   renderer.setSize(container.clientWidth, container.clientHeight);
+   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+   renderer.toneMappingExposure = 0.85;
+@@ -686,7 +688,7 @@ export function mountCreatorRoom(container, options = {}) {
+   const onResize = () => {
+     const width = container.clientWidth;
+     const height = container.clientHeight;
+-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, options.maxPixelRatio ?? 2));
++    renderer.setPixelRatio(window.devicePixelRatio || 1);
+     renderer.setSize(width, height);
+     camera.aspect = width / height;
+     camera.updateProjectionMatrix();
+@@ -721,7 +723,7 @@ export function mountCreatorRoom(container, options = {}) {
+       // default, and it does not touch the textures.
+       state.lowFi = value;
+       renderer.shadowMap.enabled = !value;
+-      renderer.setPixelRatio(value ? 1 : Math.min(window.devicePixelRatio || 1, options.maxPixelRatio ?? 2));
++      renderer.setPixelRatio(value ? 1 : (window.devicePixelRatio || 1));
+       renderer.setSize(container.clientWidth, container.clientHeight);
+     },
+     openDrawer() {
+diff --git a/components/openworld/render3d.js b/components/openworld/render3d.js
+index 59cc874..26ecb7c 100644
+--- a/components/openworld/render3d.js
++++ b/components/openworld/render3d.js
+@@ -2062,7 +2062,8 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     scene.fog.color.set(palette.fog);
+     // The fog toggle is a 3D setting too: off is a thinner haze, not an absent
+     // world, because a horizon with no atmosphere is a horizon with no distance.
+-    scene.fog.density = palette.density * (state.fog === false ? 0.32 : 1);
++    fogBase = palette.density * (state.fog === false ? 0.32 : 1);
++    scene.fog.density = fogBase * shed.draw;
+     const angle = nextPhase === "DAY" ? 0.9 : nextPhase === "DAWN" ? 2.3 : nextPhase === "DUSK" ? 3.9 : 5.2;
+     const dir = new THREE.Vector3(Math.cos(angle), palette.sunY, Math.sin(angle)).normalize();
+     skyUniforms.uSunDir.value.copy(dir);
+@@ -2100,10 +2101,12 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     streetFloor.clearcoatRoughness = lerp(0.18, 0.03, wet);
+     streetFloor.metalness = lerp(0.06, 0.3, wet);
+     // Two toggles, two effects: each one is a frame-budget decision, not a mood.
+-    pools.visible = state.reflections !== false;
++    pools.visible = !shed.effects && state.reflections !== false;
+     poolMaterial.opacity = POOL_BASE_OPACITY + wet * POOL_WET_OPACITY;
+-    glows.visible = state.bloom !== false;
+-    vignette.visible = state.bloom !== false;
++    glows.visible = !shed.effects && state.bloom !== false;
++    vignette.visible = !shed.effects && state.bloom !== false;
++    // The palette's density, before the detail rung multiplies it: a shorter
++    // draw distance is a thicker haze, which costs nothing and pops nothing.
+     phase = nextPhase;
+   }
+ 
+@@ -2155,22 +2158,49 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+   }
+ 
+   let lastSize = initial;
+-  // The adaptive governor owns this: one rung of the scale ladder at a time.
+-  // It is a multiplier on the pixel ratio, not a resize, so the CSS box and the
+-  // camera aspect never change when the picture gets cheaper.
++  // The render scale is a multiplier on the pixel ratio, not a resize, so the
++  // CSS box and the camera aspect never change when it moves. It never goes
++  // below 1: the promise is native resolution, and a cheaper frame comes from
++  // the detail ladder (`setDetail`) instead of from a smaller backing store.
+   let renderScale = 1;
+   let lastWalk = 0;
+   const baseRatio = () => window.devicePixelRatio || 1;
+ 
+   function setScale(next) {
+     if (!Number.isFinite(next)) return;
+-    renderScale = Math.min(2, Math.max(0.5, next));
++    // 1 is the floor, 2 the ceiling (a supersampled capture). Never below the
++    // display: check-fidelity has no exemption for this file, on purpose.
++    renderScale = Math.min(2, Math.max(1, next));
+     renderer.setPixelRatio(baseRatio() * renderScale);
+     const live = size();
+     lastSize = live;
+     renderer.setSize(live.width, live.height, false);
+   }
+ 
++  // What a missed frame budget may take away, in the order the governor takes
++  // it: shadow resolution, then the post effects, then the fog that reads as
++  // draw distance. The visitor's own toggles always win — this can take an
++  // effect away, never switch on one they turned off.
++  const shed = { effects: false, draw: 1 };
++  // The palette's own fog density, kept so a rung can be applied without a
++  // phase change to re-run the mood pass.
++  let fogBase = null;
++
++  function setDetail(next) {
++    if (!next || typeof next !== "object") return;
++    if (Number.isFinite(next.shadowMap) && next.shadowMap !== key.shadow.mapSize.x) {
++      key.shadow.mapSize.set(next.shadowMap, next.shadowMap);
++      // A shadow map is allocated at its size, so a new mapSize is ignored
++      // until the old map is thrown away.
++      if (key.shadow.map) {
++        key.shadow.map.dispose();
++        key.shadow.map = null;
++      }
++    }
++    shed.effects = next.effects === false;
++    shed.draw = Number.isFinite(next.draw) && next.draw > 0 ? next.draw : 1;
++  }
++
+   // Rolling cost of the last draws, in ms, for the HUD's before/after numbers.
+   let frameAverage = null;
+   function render(state, dt) {
+@@ -2226,6 +2256,16 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+       moodKey = nextMood;
+       applyMood(palettePhase, state, wetFor(SKY[palettePhase], state));
+     }
++    // The detail rung applies every frame, not only when the mood changes: a
++    // budget that recovers has to hand the effects back without a phase change
++    // to trigger it, and a rung is one boolean and one multiplier.
++    const wantEffects = !shed.effects;
++    const wantPools = wantEffects && state.reflections !== false;
++    const wantGlow = wantEffects && state.bloom !== false;
++    if (pools.visible !== wantPools) pools.visible = wantPools;
++    if (glows.visible !== wantGlow) glows.visible = wantGlow;
++    if (vignette.visible !== wantGlow) vignette.visible = wantGlow;
++    if (fogBase !== null) scene.fog.density = fogBase * shed.draw;
+ 
+     if (rainOn !== Boolean(state.rain)) {
+       rainOn = Boolean(state.rain);
+@@ -2502,6 +2542,7 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     render,
+     resize,
+     setScale,
++    setDetail,
+     setWorld,
+     setVehicle,
+     setGates,
+diff --git a/packages/avante-engine/src/device.js b/packages/avante-engine/src/device.js
+index bafeda1..b1073e5 100644
+--- a/packages/avante-engine/src/device.js
++++ b/packages/avante-engine/src/device.js
+@@ -8,10 +8,12 @@
+       tab is throttled, so the measurement — not the marketing — decides), read
+       the hardware signals that exist, and land on an initial profile.
+ 
+-   2. Governing. Watch P95 frame time in two-second windows and move the render
+-      scale one rung at a time, down when the budget is missed, up when there is
+-      real headroom. A 60 FPS floor is the promise; 120/144/240 is what a device
+-      with the headroom is allowed to take.
++   2. Governing. Watch P95 frame time in two-second windows and shed cost one
++      rung at a time, down when the budget is missed, up when there is real
++      headroom. The cost it sheds is **effects, never pixels**: the render scale
++      is the display's own resolution and stays at 1. Shadow resolution goes
++      first, then post effects, then draw distance. A 60 FPS floor is the
++      promise; 120/144/240 is what a device with the headroom is allowed to take.
+ 
+    Both are pure enough to test in Node: no module-level `window`, and every
+    browser read sits behind a guard with a documented fallback.
+@@ -26,18 +28,36 @@ export const TARGET_FPS = ["auto", "60", "120", "144", "240", "uncapped"];
+ /** Display rates worth naming. A 165 Hz panel buckets to 165, a 59.9 to 60. */
+ export const REFRESH_STEPS = [30, 60, 75, 90, 120, 144, 165, 240, 360];
+ 
+-/** The render-scale ladder. One rung per change, never a jump of three. */
+-export const SCALE_LADDER = [0.6, 0.75, 0.85, 1, 1.15, 1.35];
++/**
++ * The detail ladder: what a missed frame budget takes away, in the order it
++ * goes. One rung per change, never a jump of three.
++ *
++ * The render scale is deliberately absent. A downscaled backing store is the
++ * cheapest rung on paper and the worst in the picture: text and thin geometry
++ * soften at every resolution below the display's, and an exception in a checker
++ * is how "zero downscale" becomes 0.5 without anyone deciding it. Cost comes
++ * off the effects instead — half-resolution shadows, then no post effects, then
++ * a shorter draw distance — and the frame is still drawn at native resolution.
++ */
++export const DETAIL_STEPS = Object.freeze([
++  { id: "full", label: "full detail", shadowMap: 1024, effects: true, draw: 1 },
++  { id: "shadows", label: "half-resolution shadows", shadowMap: 512, effects: true, draw: 1 },
++  { id: "effects", label: "no post effects", shadowMap: 512, effects: false, draw: 1 },
++  { id: "draw", label: "shorter draw distance", shadowMap: 512, effects: false, draw: 0.62 },
++]);
+ 
+ /** @typedef {{ id: string, label: string, targetFps: number, scale: number, shadows: boolean, bloom: boolean, draw: number }} DeviceProfile */
+ 
+ /** @type {Record<string, DeviceProfile>} */
+ export const PROFILES = Object.freeze({
+-  potato: { id: "potato", label: "Potato · 60 FPS", targetFps: 60, scale: 0.75, shadows: false, bloom: false, draw: 0.5 },
+-  performance: { id: "performance", label: "Performance · 60 FPS", targetFps: 60, scale: 0.85, shadows: false, bloom: false, draw: 0.7 },
++  // `scale` is 1 on every profile: a tier buys effects, not pixels. The tiers
++  // still differ, in `shadows`, `bloom` and `draw` — and `draw` only shortens
++  // the fog, never the resolution.
++  potato: { id: "potato", label: "Potato · 60 FPS", targetFps: 60, scale: 1, shadows: false, bloom: false, draw: 0.5 },
++  performance: { id: "performance", label: "Performance · 60 FPS", targetFps: 60, scale: 1, shadows: false, bloom: false, draw: 0.7 },
+   balanced: { id: "balanced", label: "Balanced · 120 FPS", targetFps: 120, scale: 1, shadows: true, bloom: false, draw: 0.85 },
+-  high: { id: "high", label: "High · 144 FPS", targetFps: 144, scale: 1.15, shadows: true, bloom: true, draw: 1 },
+-  ultra: { id: "ultra", label: "Ultra · 240 FPS+", targetFps: 240, scale: 1.35, shadows: true, bloom: true, draw: 1 },
++  high: { id: "high", label: "High · 144 FPS", targetFps: 144, scale: 1, shadows: true, bloom: true, draw: 1 },
++  ultra: { id: "ultra", label: "Ultra · 240 FPS+", targetFps: 240, scale: 1, shadows: true, bloom: true, draw: 1 },
+ });
+ 
+ export const PROFILE_IDS = Object.keys(PROFILES);
+@@ -131,22 +151,24 @@ export function percentile(samples, p = 95) {
+ }
+ 
+ /**
+- * The rolling governor. Feed it real frame times; it answers with the render
+- * scale to use and says whether it moved.
++ * The rolling governor. Feed it real frame times; it answers with the detail
++ * step to use and says whether it moved. `scale` is always 1, because the
++ * picture is never drawn below the display — callers read `detail` and shed.
+  *
+  * Two strikes to step down, three clean windows to step up: a single hitch is
+  * a hitch, not a verdict, and a single good window is not headroom.
+  *
+- * @param {{ targetFps?: number, scale?: number, windowMs?: number, ladder?: number[] }} [options]
++ * @param {{ targetFps?: number, step?: number, windowMs?: number, ladder?: ReadonlyArray<object> }} [options]
+  */
+ export function createAdaptiveGovernor({
+   targetFps = 60,
+-  scale = 1,
++  step = 0,
+   windowMs = 2000,
+-  ladder = SCALE_LADDER,
++  ladder = DETAIL_STEPS,
+ } = {}) {
+   let target = targetFps;
+-  let index = nearestRung(scale, ladder);
++  const start = Math.min(Math.max(Math.round(step) || 0, 0), ladder.length - 1);
++  let index = start;
+   let samples = [];
+   let elapsed = 0;
+   let strikes = 0;
+@@ -154,9 +176,17 @@ export function createAdaptiveGovernor({
+   let lastP95 = 0;
+ 
+   return {
++    /** The render scale. Fixed: native resolution is the promise, not a rung. */
+     get scale() {
++      return 1;
++    },
++    /** The effects the frame may spend right now. */
++    get detail() {
+       return ladder[index];
+     },
++    get step() {
++      return index;
++    },
+     get targetFps() {
+       return target;
+     },
+@@ -173,7 +203,7 @@ export function createAdaptiveGovernor({
+     },
+     /**
+      * @param {number} frameMs
+-     * @returns {null | { scale: number, p95: number, direction: "down" | "up" | "hold" }}
++     * @returns {null | { scale: 1, detail: object, step: number, p95: number, direction: "down" | "up" | "hold" }}
+      */
+     push(frameMs) {
+       if (!Number.isFinite(frameMs) || frameMs <= 0 || frameMs > 1000) return null;
+@@ -185,32 +215,33 @@ export function createAdaptiveGovernor({
+       elapsed = 0;
+       lastP95 = p95;
+       const budget = 1000 / target;
++      const answer = (direction) => ({ scale: 1, detail: ladder[index], step: index, p95, direction });
+ 
+       if (p95 > budget * 1.12) {
+         strikes += 1;
+         lifts = 0;
+-        if (strikes >= 2 && index > 0) {
+-          index -= 1;
++        if (strikes >= 2 && index < ladder.length - 1) {
++          index += 1;
+           strikes = 0;
+-          return { scale: ladder[index], p95, direction: "down" };
++          return answer("down");
+         }
+-        return { scale: ladder[index], p95, direction: "hold" };
++        return answer("hold");
+       }
+ 
+-      if (p95 < budget * 0.62 && index < ladder.length - 1) {
++      if (p95 < budget * 0.62 && index > 0) {
+         lifts += 1;
+         strikes = 0;
+         if (lifts >= 3) {
+-          index += 1;
++          index -= 1;
+           lifts = 0;
+-          return { scale: ladder[index], p95, direction: "up" };
++          return answer("up");
+         }
+-        return { scale: ladder[index], p95, direction: "hold" };
++        return answer("hold");
+       }
+ 
+       strikes = 0;
+       lifts = 0;
+-      return { scale: ladder[index], p95, direction: "hold" };
++      return answer("hold");
+     },
+     reset() {
+       samples = [];
+@@ -218,16 +249,7 @@ export function createAdaptiveGovernor({
+       strikes = 0;
+       lifts = 0;
+       lastP95 = 0;
+-      index = nearestRung(scale, ladder);
++      index = start;
+     },
+   };
+ }
+-
+-/** The ladder rung closest to a scale, so a stored scale survives a ladder edit. */
+-export function nearestRung(scale, ladder = SCALE_LADDER) {
+-  let best = 0;
+-  for (let index = 0; index < ladder.length; index += 1) {
+-    if (Math.abs(ladder[index] - scale) < Math.abs(ladder[best] - scale)) best = index;
+-  }
+-  return best;
+-}
+diff --git a/scripts/check-fidelity.mjs b/scripts/check-fidelity.mjs
+index cb4c39b..74db34b 100644
+--- a/scripts/check-fidelity.mjs
++++ b/scripts/check-fidelity.mjs
+@@ -6,8 +6,12 @@
+  * artwork. Most of that is a habit, and a habit needs a gate — this fails the
+  * build when a canvas is sized with `Math.min(…devicePixelRatio…, N)` again.
+  *
+- * Two surfaces are exempt, and they say why in the allowlist below: both lower
+- * detail for a measured reason (a tier, a frame budget), not to save bytes.
++ * One surface is exempt, and it says why in the allowlist below: a device tier
++ * on a decorative canvas, not a frame budget. The 3D renderer used to be the
++ * other one, with a 0.5 render scale the frame governor could reach; that
++ * exemption is gone. The governor sheds shadow resolution, post effects and
++ * draw distance now and the picture stays at the display's resolution, so the
++ * file that carried the exception no longer needs one.
+  *
+  * Usage:  node scripts/check-fidelity.mjs   (or `npm run check:fidelity`)
+  */
+@@ -17,10 +21,6 @@ import { join } from "node:path";
+ const ROOTS = ["components", "lib", "app", "packages/avante-engine/src"];
+ 
+ const ALLOW = new Map([
+-  [
+-    "components/openworld/render3d.js",
+-    "3D renderer: the frame governor lowers render scale to hold the target FPS; it is a measured frame budget, not asset compression.",
+-  ],
+   [
+     "components/ReaderField.js",
+     "the reader's ambient field: its cap is a device tier (fewer streaks on a phone), and the canvas is decoration behind text.",
+diff --git a/scripts/test-openworld.mjs b/scripts/test-openworld.mjs
+index 1629370..c277fa6 100644
+--- a/scripts/test-openworld.mjs
++++ b/scripts/test-openworld.mjs
+@@ -117,7 +117,7 @@ import {
+ } from "../packages/avante-engine/src/sensitivity.js";
+ import {
+   PROFILES,
+-  SCALE_LADDER,
++  DETAIL_STEPS,
+   bucketRefresh,
+   createAdaptiveGovernor,
+   percentile,
+@@ -351,9 +351,10 @@ test("a target follows the display unless it is explicit", () => {
+   assert.equal(targetFpsFor("nonsense", 60), 60);
+ });
+ 
+-test("the governor steps down after two bad windows and up after three good ones", () => {
+-  const govern = createAdaptiveGovernor({ targetFps: 60, scale: 1, windowMs: 500 });
+-  assert.ok(SCALE_LADDER.includes(govern.scale));
++test("the governor sheds effects after two bad windows and never the scale", () => {
++  const govern = createAdaptiveGovernor({ targetFps: 60, windowMs: 500 });
++  assert.equal(govern.scale, 1, "the picture is drawn at the display's resolution");
++  assert.equal(govern.detail.id, "full");
+   const decisions = [];
+   // Two seconds of 30 ms frames: way past a 16.6 ms budget.
+   for (let index = 0; index < 80; index += 1) {
+@@ -361,15 +362,27 @@ test("the governor steps down after two bad windows and up after three good ones
+     if (decision) decisions.push(decision);
+   }
+   const first = decisions.find((decision) => decision.direction === "down");
+-  assert.ok(first, "the governor demoted");
+-  assert.ok(first.scale < 1, `scale fell to ${first.scale}`);
+-  const demoted = govern.scale;
+-
+-  // Now plenty of headroom for three windows: it climbs back.
+-  // Three clean windows after the polluted one: 500 ms each, 4 ms frames.
+-  for (let index = 0; index < 620; index += 1) govern.push(4);
+-  assert.ok(govern.scale > demoted, "the governor climbed after sustained headroom");
+-  assert.ok(govern.scale <= SCALE_LADDER[SCALE_LADDER.length - 1]);
++  assert.ok(first, "the governor shed a rung");
++  // Shadow resolution first, and the render scale untouched: a budget is paid
++  // in effects here, never in pixels.
++  assert.equal(first.detail.id, "shadows");
++  assert.equal(first.detail.shadowMap, 512);
++  assert.equal(first.scale, 1, `scale stayed 1, was ${first.scale}`);
++  assert.equal(govern.scale, 1);
++
++  // A budget that never recovers walks to the end of the ladder and stops.
++  for (let index = 0; index < 600; index += 1) govern.push(30);
++  assert.equal(govern.detail.id, "draw");
++  assert.equal(govern.detail.effects, false);
++  assert.equal(govern.scale, 1);
++  const demoted = govern.step;
++
++  // Now plenty of headroom for three windows: it climbs back the same way.
++  for (let index = 0; index < 900; index += 1) govern.push(4);
++  assert.ok(govern.step < demoted, "the governor climbed after sustained headroom");
++  assert.equal(govern.scale, 1);
++  // One order, on the way down and on the way up.
++  assert.deepEqual(DETAIL_STEPS.map((step) => step.id), ["full", "shadows", "effects", "draw"]);
+ });
+ 
+ test("the governor ignores nonsense samples and resets cleanly", () => {

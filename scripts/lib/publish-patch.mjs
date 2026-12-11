@@ -60,10 +60,19 @@ export function publishPatchSet({
   gate = () => {},
   readme,
   root = ROOT,
-  branch = "main",
+  // This repository's default branch. A pass that pushed to `main` here would
+  // create a second branch and land nothing.
+  branch = "master",
   note = (line) => process.stdout.write(`${line}\n`),
   seq = "0001",
   dry = false,
+  // Patch files from this repository that this one builds on, applied in order
+  // before `write`. A two-commit change is two patch sets, and the second one
+  // only applies on top of the first.
+  prior = [],
+  // Paths the gate creates but the change does not own: a build's output is not
+  // part of a source change, and staging it would put a whole `out/` in the diff.
+  exclude = [],
 }) {
   const cwd = mkdtempSync(join(tmpdir(), `${name}-`));
   try {
@@ -71,11 +80,22 @@ export function publishPatchSet({
     const dir = join(cwd, "consumer");
     const head = git(dir, ["rev-parse", "--short", "HEAD"]).trim();
 
+    for (const patchFile of prior) git(dir, ["apply", join(root, patchFile)]);
+    let base = head;
+    if (prior.length) {
+      // The base this patch is cut against is head + the patches before it, so
+      // the proof below resets to that, not to head.
+      git(dir, ["add", "-A"]);
+      git(dir, ["-c", "user.name=ava-worker", "-c", "user.email=ava-worker@users.noreply.github.com",
+        "commit", "--quiet", "-m", `base for ${name} ${seq}`]);
+      base = git(dir, ["rev-parse", "HEAD"]).trim();
+    }
+
     write(dir);
     gate(dir);
 
     // Stage so a new file is in the diff: `git diff` alone never shows untracked.
-    git(dir, ["add", "-A"]);
+    git(dir, ["add", "-A", "--", ".", ...exclude.map((path) => `:(exclude)${path}`)]);
     const files = git(dir, ["diff", "--cached", "--name-only"]).trim().split("\n").filter(Boolean);
     if (!files.length) throw new Error(`${name}: the change produced no diff in ${consumer} at ${head}`);
     const patch = git(dir, ["diff", "--cached", "--no-color"]);
@@ -84,8 +104,8 @@ export function publishPatchSet({
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, `${slug}.patch`), patch);
 
-    // The proof: the patch applies to a clean tree of the same head.
-    git(dir, ["reset", "--hard", "--quiet", head]);
+    // The proof: the patch applies to a clean tree of the same base.
+    git(dir, ["reset", "--hard", "--quiet", base]);
     git(dir, ["clean", "-fdq"]);
     git(dir, ["apply", "--check", join(out, `${slug}.patch`)]);
     // And it is the whole change: applying it to the clean tree, then diffing,
@@ -94,7 +114,7 @@ export function publishPatchSet({
     git(dir, ["add", "-A"]);
     const replayed = git(dir, ["diff", "--cached", "--no-color"]);
     if (replayed !== patch) throw new Error(`${name}: the patch does not replay to itself on ${head}`);
-    git(dir, ["reset", "--hard", "--quiet", head]);
+    git(dir, ["reset", "--hard", "--quiet", base]);
 
     writeFileSync(join(out, "README.md"), readme({ consumer, head, files, slug, seq }));
 

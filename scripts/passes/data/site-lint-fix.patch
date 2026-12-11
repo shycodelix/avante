@@ -1,0 +1,1329 @@
+diff --git a/app/work/CaseStudyList.js b/app/work/CaseStudyList.js
+index d9de0eb..a88a93a 100644
+--- a/app/work/CaseStudyList.js
++++ b/app/work/CaseStudyList.js
+@@ -45,11 +45,11 @@ export default function CaseStudyList({ className = "cs-index" }) {
+   const writeClock = useRef(null);
+ 
+   useEffect(() => {
+-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+-    const sync = () => { follow.current.still = query.matches; if (query.matches) setPreview(null); };
++    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
++    const sync = () => { follow.current.still = motion.matches; if (motion.matches) setPreview(null); };
+     sync();
+-    query.addEventListener("change", sync);
+-    return () => query.removeEventListener("change", sync);
++    motion.addEventListener("change", sync);
++    return () => motion.removeEventListener("change", sync);
+   }, []);
+ 
+   // One rAF loop for the card, not one per pointer event: the card chases the
+diff --git a/components/Desktop.js b/components/Desktop.js
+index dc99f26..34ced65 100644
+--- a/components/Desktop.js
++++ b/components/Desktop.js
+@@ -83,7 +83,6 @@ const SystemSettings = dynamic(() => import("./SystemSettings"), { loading: Wind
+ const CapsuleRef = dynamic(() => import("./AvanteCapsules"), { loading: WindowLoading });
+ 
+ const ext = { target: "_blank", rel: "noreferrer" };
+-const mail = `mailto:${profile.email}`;
+ const MAIL_WORK = `mailto:${profile.email}?subject=Let%27s%20work%20together`;
+ 
+ const DEFS = {
+@@ -881,11 +880,11 @@ export default function Desktop() {
+       }
+       if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
+         const list = winsRef.current.filter((w) => !w.hid && !w.out);
+-        const target = list[Number(e.key) - 1];
+-        if (!target) return;
++        const chosen = list[Number(e.key) - 1];
++        if (!chosen) return;
+         e.preventDefault();
+         beep(600);
+-        activate(target.id);
++        activate(chosen.id);
+       }
+       // Cmd/Ctrl+M minimises the focused window, the chord the modern shell's
+       // visitors already have in their fingers. It deliberately stops there:
+diff --git a/components/LiveMonitor.js b/components/LiveMonitor.js
+index f8c16dd..eb5d9d1 100644
+--- a/components/LiveMonitor.js
++++ b/components/LiveMonitor.js
+@@ -53,11 +53,11 @@ export default function LiveMonitor({ say, onBoot, night = false }) {
+ 
+   // One reaction at a time: hold the mood for its beat, then fall back to idle.
+   // A single timer means a scene cut mid-laugh does not leave the laugh running.
+-  const react = useCallback((next, ms) => {
++  const react = useCallback((kind, ms) => {
+     // A laugh holds the frame: the chat rail must not cut it in half.
+-    if (next === "talk" && Date.now() < holdUntil.current) return;
+-    if (next === "laugh") holdUntil.current = Date.now() + ms;
+-    setMood(next);
++    if (kind === "talk" && Date.now() < holdUntil.current) return;
++    if (kind === "laugh") holdUntil.current = Date.now() + ms;
++    setMood(kind);
+     clearTimeout(moodTimer.current);
+     moodTimer.current = setTimeout(() => setMood("idle"), ms);
+   }, []);
+diff --git a/components/NightRun.js b/components/NightRun.js
+index a41aa47..1b30095 100644
+--- a/components/NightRun.js
++++ b/components/NightRun.js
+@@ -37,7 +37,7 @@ function fresh() {
+   };
+ }
+ 
+-export default function NightRun({ sound, beep, say, celebrate }) {
++export default function NightRun({ sound, say, celebrate }) {
+   const canvasRef = useRef(null);
+   const game = useRef(fresh());
+   const audio = useRef(null);
+diff --git a/components/RoomWalk.js b/components/RoomWalk.js
+index 70703b3..7f0f205 100644
+--- a/components/RoomWalk.js
++++ b/components/RoomWalk.js
+@@ -1442,9 +1442,9 @@ export default function RoomWalk() {
+         lastPrompt.current = best;
+         promptAt.current = performance.now();
+       } else if (lastPrompt.current) {
+-        const last = lastPrompt.current;
+-        const away = Math.hypot(last.x - state.x, last.y - state.y);
+-        if (away <= 2.4 && performance.now() - promptAt.current < PROMPT_HOLD) best = last;
++        const held = lastPrompt.current;
++        const away = Math.hypot(held.x - state.x, held.y - state.y);
++        if (away <= 2.4 && performance.now() - promptAt.current < PROMPT_HOLD) best = held;
+         else lastPrompt.current = null;
+       }
+       if ((best?.id || null) !== (promptRef.current?.id || null)) {
+@@ -1685,8 +1685,8 @@ export default function RoomWalk() {
+     const camera = state.car.camera || 0;
+     // The crew unit is taller than the lead, and its camera says so.
+     const eye = PERSONAS[state.persona]?.eye || 0;
+-    const crouch = state.car.active ? [10, 16, 22][camera] : (state.crouch ? 14 : eye);
+-    const horizon = Math.floor(H / 2 + (state.bobOn ? state.bob : 0) - state.up * 7 + crouch);
++    const eyeHeight = state.car.active ? [10, 16, 22][camera] : (state.eyeHeight ? 14 : eye);
++    const horizon = Math.floor(H / 2 + (state.bobOn ? state.bob : 0) - state.up * 7 + eyeHeight);
+     const tier = TIERS[state.quality] || TIERS.high;
+ 
+     // The room is lit now: a cool ceiling wash, a warm bounce off the floor,
+@@ -1729,10 +1729,10 @@ export default function RoomWalk() {
+       context.strokeStyle = "rgba(186, 214, 255, 0.3)";
+       context.lineWidth = 1;
+       context.beginPath();
+-      const drift = Math.floor(state.time * 420);
++      const sway = Math.floor(state.time * 420);
+       for (let drop = 0; drop < 60; drop += 1) {
+-        const x = (drop * 53 + drift) % W;
+-        const y = (drop * 97 + drift * 2) % H;
++        const x = (drop * 53 + sway) % W;
++        const y = (drop * 97 + sway * 2) % H;
+         context.moveTo(x, y);
+         context.lineTo(x - 1, y + 6);
+       }
+@@ -1956,7 +1956,7 @@ export default function RoomWalk() {
+     if (!element || !context) return;
+     const size = element.width;
+     const radius = size / 2;
+-    const scale = (size - 14) / Math.max(MAP[0].length, MAP.length);
++    const cell = (size - 14) / Math.max(MAP[0].length, MAP.length);
+ 
+     context.clearRect(0, 0, size, size);
+     context.save();
+@@ -1968,16 +1968,16 @@ export default function RoomWalk() {
+ 
+     context.translate(radius, radius);
+     context.rotate(-state.dir - Math.PI / 2);
+-    context.translate(-state.x * scale, -state.y * scale);
++    context.translate(-state.x * cell, -state.y * cell);
+ 
+     MAP.forEach((row, y) => {
+-      [...row].forEach((cell, x) => {
+-        if (cell === "0") return;
+-        context.fillStyle = cell === "2" ? "rgba(56,120,190,0.5)" : "rgba(120,132,160,0.32)";
+-        context.fillRect(x * scale, y * scale, scale, scale);
++      [...row].forEach((tile, x) => {
++        if (tile === "0") return;
++        context.fillStyle = tile === "2" ? "rgba(56,120,190,0.5)" : "rgba(120,132,160,0.32)";
++        context.fillRect(x * cell, y * cell, cell, cell);
+         context.strokeStyle = "rgba(150,170,200,0.22)";
+         context.lineWidth = 0.6;
+-        context.strokeRect(x * scale, y * scale, scale, scale);
++        context.strokeRect(x * cell, y * cell, cell, cell);
+       });
+     });
+ 
+@@ -1987,7 +1987,7 @@ export default function RoomWalk() {
+       if (!colour) continue;
+       context.fillStyle = colour;
+       context.beginPath();
+-      context.arc(prop.x * scale, prop.y * scale, prop.id === "coupe" ? 2.6 : 1.7, 0, Math.PI * 2);
++      context.arc(prop.x * cell, prop.y * cell, prop.id === "coupe" ? 2.6 : 1.7, 0, Math.PI * 2);
+       context.fill();
+     }
+     // The trial hoops, so a lap can be planned without remembering where they
+@@ -1996,13 +1996,13 @@ export default function RoomWalk() {
+     for (const gate of GATES) {
+       context.fillStyle = clearedGates.has(gate.id) ? "#7cf0c0" : "#ffb347";
+       context.beginPath();
+-      context.arc(gate.x * scale, gate.z * scale, 1.9, 0, Math.PI * 2);
++      context.arc(gate.x * cell, gate.z * cell, 1.9, 0, Math.PI * 2);
+       context.fill();
+     }
+     const botProp = PROPS.find((prop) => prop.id === "bot");
+     context.fillStyle = "#39d353";
+     context.beginPath();
+-    context.arc(botProp.x * scale, botProp.y * scale, 1.8, 0, Math.PI * 2);
++    context.arc(botProp.x * cell, botProp.y * cell, 1.8, 0, Math.PI * 2);
+     context.fill();
+ 
+     context.restore();
+@@ -2309,7 +2309,6 @@ export default function RoomWalk() {
+   // picture (heat, activity, radio, protagonist) are one setting away rather
+   // than permanent. What stays is what a driver reads at speed: where, when, and
+   // the one key the thing in front of you answers to.
+-  const detailed = settings.hudDetail === "full";
+   // Where the HUD's objective arrow points: the next hoop a trial has not cleared,
+   // the coupe for a drift run, and nothing when the contract has no place of its
+   // own — an arrow to nowhere is worse than no arrow.
+diff --git a/components/Tetris.js b/components/Tetris.js
+index 660b1a0..1a64197 100644
+--- a/components/Tetris.js
++++ b/components/Tetris.js
+@@ -404,7 +404,7 @@ export default function Tetris({ sound, beep, say, celebrate }) {
+ 
+     const onKey = (event) => {
+       if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select")) return;
+-      if (!isTopWindow(canvas)) return;
++      if (!isTopWindow(canvasRef.current)) return;
+       const key = event.key;
+       if (key === "ArrowLeft" || key.toLowerCase() === "a") { event.preventDefault(); move(-1); return; }
+       if (key === "ArrowRight" || key.toLowerCase() === "d") { event.preventDefault(); move(1); return; }
+diff --git a/components/ToolColor.js b/components/ToolColor.js
+index 21f257e..06201de 100644
+--- a/components/ToolColor.js
++++ b/components/ToolColor.js
+@@ -32,7 +32,7 @@ function ratioOf(fg, bg) {
+   return (high + 0.05) / (low + 0.05);
+ }
+ 
+-export default function ToolColor({ say }) {
++export default function ToolColor() {
+   const [fg, setFg] = useState("#16161a");
+   const [bg, setBg] = useState("#f7f7f4");
+   const [angle, setAngle] = useState("135");
+diff --git a/components/ToolMediaLab.js b/components/ToolMediaLab.js
+index 216ad96..e1a5998 100644
+--- a/components/ToolMediaLab.js
++++ b/components/ToolMediaLab.js
+@@ -259,7 +259,7 @@ export default function ToolMediaLab({ onBack, initialPayload }) {
+       made.onstop = () => {
+         stream.getTracks().forEach((track) => track.stop());
+         const blob = new Blob(chunks, { type: made.mimeType || "audio/webm" });
+-        setRecording((old) => ({ blob, url: remember(URL.createObjectURL(blob)), bytes: blob.size, kind: source, type: made.mimeType }));
++        setRecording(() => ({ blob, url: remember(URL.createObjectURL(blob)), bytes: blob.size, kind: source, type: made.mimeType }));
+         setNote(`${source === "mic" ? "Microphone" : "Screen"} capture, ${humanBytes(blob.size)}. It was written in this tab.`);
+       };
+       made.start();
+diff --git a/components/ToolStudio.js b/components/ToolStudio.js
+index ebaa44a..82f0a33 100644
+--- a/components/ToolStudio.js
++++ b/components/ToolStudio.js
+@@ -170,14 +170,14 @@ export default function ToolStudio({ onBack, initialPayload }) {
+   // Side by side: the same rows, paired into a left and a right column, with a
+   // gap where the other side has nothing. The engine's rows are unchanged.
+   const paired = useMemo(() => {
+-    const left = [];
+-    const right = [];
++    const lefts = [];
++    const rights = [];
+     for (const row of diff) {
+-      if (row.kind === "same") { left.push(row); right.push(row); }
+-      else if (row.kind === "del") { left.push(row); right.push(null); }
+-      else { left.push(null); right.push(row); }
++      if (row.kind === "same") { lefts.push(row); rights.push(row); }
++      else if (row.kind === "del") { lefts.push(row); rights.push(null); }
++      else { lefts.push(null); rights.push(row); }
+     }
+-    return left.map((l, i) => [l, right[i]]);
++    return lefts.map((l, i) => [l, rights[i]]);
+   }, [diff]);
+ 
+   async function copyDiff() {
+diff --git a/components/ToolText.js b/components/ToolText.js
+index 251cbde..5114e39 100644
+--- a/components/ToolText.js
++++ b/components/ToolText.js
+@@ -1,5 +1,5 @@
+ "use client";
+-import { useEffect, useRef, useState } from "react";
++import { useEffect, useState } from "react";
+ 
+ /* ---------------------------------------------------------------------------
+    TOOLS/ — TEXT.TXT
+diff --git a/components/Tools.js b/components/Tools.js
+index f2f87c8..7b115ef 100644
+--- a/components/Tools.js
++++ b/components/Tools.js
+@@ -113,7 +113,7 @@ export default function Tools({ open, handoff }) {
+   const items = useMemo(() => searchTools(TOOLS, query, group), [query, group]);
+   const nameOf = (id) => TOOLS.find((tool) => tool.id === id)?.name || id;
+ 
+-  const visit = (id, handoff = null) => {
++  const visit = (id, handover = null) => {
+     const tool = TOOLS.find((item) => item.id === id);
+     if (!tool) {
+       setNote("That tool is not in this folder.");
+@@ -126,9 +126,9 @@ export default function Tools({ open, handoff }) {
+     });
+     if (tool.panel && PANELS[id]) {
+       unlock("tools");
+-      setIncoming(handoff);
++      setIncoming(handover);
+       setPanel(id);
+-    } else open(id, handoff);
++    } else open(id, handover);
+   };
+ 
+   // Smart drop and paste: the folder reads what it is given and opens the tool
+@@ -146,9 +146,9 @@ export default function Tools({ open, handoff }) {
+       setNote("Text files over 10 MiB are too large for the in-tab scratchpad.");
+       return;
+     }
+-    const handoff = { ...routed, file, text: file ? "" : String(payload.text || ""), token: ++handoffCounter.current };
++    const arrival = { ...routed, file, text: file ? "" : String(payload.text || ""), token: ++handoffCounter.current };
+     setNote(routed.label);
+-    visit(routed.id, handoff);
++    visit(routed.id, arrival);
+   };
+ 
+   const paste = (event) => {
+diff --git a/components/Wangan.js b/components/Wangan.js
+index 96caaf9..5ddabfc 100644
+--- a/components/Wangan.js
++++ b/components/Wangan.js
+@@ -179,7 +179,7 @@ function readCard() {
+   }
+ }
+ 
+-export default function Wangan({ sound, say, celebrate }) {
++export default function Wangan({ sound, say }) {
+   const canvasRef = useRef(null);
+   const audio = useRef(null);
+   const music = useRef({ at: 0, step: 0 });
+@@ -345,7 +345,6 @@ export default function Wangan({ sound, say, celebrate }) {
+ 
+       if (now - hudAt > 90) {
+         hudAt = now;
+-        const pct = clamp(state.speed / (car.top * PER_KMH), 0, 1);
+         const rival = state.traffic.find((item) => item.rival);
+         setHud({
+           kmh: Math.round(state.speed / PER_KMH),
+diff --git a/components/creator-room/scene.js b/components/creator-room/scene.js
+index d87842c..faa18ee 100644
+--- a/components/creator-room/scene.js
++++ b/components/creator-room/scene.js
+@@ -20,53 +20,6 @@ import { ROOM, PROPS, INTERACTIVES, DESTINATIONS, colliders, bodies, door, drawe
+ import { destinationForKey } from "./destinations.js";
+ import { surfaceMaterial, disposeSurfaces } from "./textures.js";
+ 
+-/* ---------- the window's view ----------
+-   The room and the street are the same world, so the window looks onto the
+-   district rather than a picture of a sky: a lit backdrop, layered, with the
+-   city's own sodium and neon in it. It is a texture, not geometry — the view is
+-   four metres away and never gets closer. */
+-function cityBackdrop(THREE) {
+-  const canvas = document.createElement("canvas");
+-  canvas.width = 1024;
+-  canvas.height = 640;
+-  const ctx = canvas.getContext("2d");
+-  const sky = ctx.createLinearGradient(0, 0, 0, 640);
+-  sky.addColorStop(0, "#0b1730");
+-  sky.addColorStop(0.55, "#24405f");
+-  sky.addColorStop(1, "#b98a63");
+-  ctx.fillStyle = sky;
+-  ctx.fillRect(0, 0, 1024, 640);
+-
+-  // Three ranks of buildings, the far ones hazier, so the view has depth.
+-  const ranks = [
+-    { y: 300, h: 210, colour: "#16233a", alpha: 0.55, step: 46, seed: 3 },
+-    { y: 350, h: 250, colour: "#101a2c", alpha: 0.8, step: 66, seed: 11 },
+-    { y: 410, h: 300, colour: "#080c16", alpha: 1, step: 92, seed: 23 },
+-  ];
+-  let seed = 7;
+-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+-  for (const rank of ranks) {
+-    ctx.globalAlpha = rank.alpha;
+-    ctx.fillStyle = rank.colour;
+-    for (let x = -20; x < 1044; x += rank.step) {
+-      const height = rank.h * (0.55 + rand() * 0.7);
+-      ctx.fillRect(x, rank.y + (300 - height) * 0.4, rank.step - 6, height);
+-    }
+-    // Windows, one dot per floor: the street is awake.
+-    ctx.globalAlpha = rank.alpha * 0.9;
+-    for (let i = 0; i < 260; i += 1) {
+-      const x = rand() * 1024;
+-      const y = rank.y + rand() * 120;
+-      ctx.fillStyle = rand() > 0.75 ? "#ffcf8a" : rand() > 0.5 ? "#8fd9ff" : "#ffe9be";
+-      ctx.fillRect(x, y, 3, 4);
+-    }
+-  }
+-  ctx.globalAlpha = 1;
+-  const texture = new THREE.CanvasTexture(canvas);
+-  texture.colorSpace = THREE.SRGBColorSpace;
+-  return texture;
+-}
+-
+ /**
+  * Build the room into `container` and return a handle. The caller owns the
+  * lifecycle: `dispose()` tears down every GPU object this makes.
+@@ -533,7 +486,7 @@ export function mountCreatorRoom(container, options = {}) {
+   phoneGlow.position.set(-0.78, ROOM.desk.height + 0.015, 1.36);
+   shell.add(phoneGlow);
+ 
+-  const poster = plane(0.5, 0.66, new THREE.MeshStandardMaterial({ map: posterTexture(THREE), roughness: 0.85, metalness: 0 }));
++  const poster = plane(0.5, 0.66, new THREE.MeshStandardMaterial({ map: posterTexture(), roughness: 0.85, metalness: 0 }));
+   // East of the window, not in front of it: a poster on a pane of glass is a
+   // poster nobody hung.
+   poster.position.set(1.5, 1.58, halfZ - 0.045);
+@@ -583,7 +536,7 @@ export function mountCreatorRoom(container, options = {}) {
+           for (const material of materials) {
+             if (!material) continue;
+             material.envMapIntensity = 0.9;
+-            for (const key of ["map", "emissiveMap"]) if (material[key]) material[key].colorSpace = THREE.SRGBColorSpace;
++            for (const slot of ["map", "emissiveMap"]) if (material[slot]) material[slot].colorSpace = THREE.SRGBColorSpace;
+             if (prop.screen && material.emissive !== undefined) {
+               material.emissive = new THREE.Color(0x3d7fa8);
+               material.emissiveIntensity = 1.1;
+@@ -796,7 +749,7 @@ export function mountCreatorRoom(container, options = {}) {
+ }
+ 
+ /** The poster on the wall: this site's own art, drawn at native size. */
+-function posterTexture(THREE) {
++function posterTexture() {
+   const canvas = document.createElement("canvas");
+   canvas.width = 640;
+   canvas.height = 850;
+diff --git a/components/desktop/Apps.js b/components/desktop/Apps.js
+index 291fc8d..d5fb43a 100644
+--- a/components/desktop/Apps.js
++++ b/components/desktop/Apps.js
+@@ -6,7 +6,7 @@
+    copy of the files. The Terminal is lib/desktop/shell.js; the Code app is a
+    Worker from lib/desktop/runner.js. */
+ 
+-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
++import { useEffect, useMemo, useRef, useState } from "react";
+ import ShyIcon from "../ShyIcon";
+ import { HOME, basename, list, readFile, resolvePath, trash, usage, writeFile, mkdir, move } from "../../lib/desktop/vfs.js";
+ import { complete, run as shellRun } from "../../lib/desktop/shell.js";
+@@ -391,7 +391,7 @@ export function Terminal({ ctx }) {
+   const [profile, setProfile] = useState(() => PROMPT_PROFILES[0].id);
+   const [picker, setPicker] = useState(false);
+   const input = useRef(null);
+-  const list = useRef(null);
++  const terminalList = useRef(null);
+   const asking = useRef(false);
+ 
+   // One pick per model, not one per render: the pill, the turn, the allowance and
+@@ -400,12 +400,12 @@ export function Terminal({ ctx }) {
+   const activePick = useMemo(() => pickModel({ task: "chat", keyed: false, prefer: model }), [model]);
+ 
+   const nextProfile = () => {
+-    const at = PROMPT_PROFILES.findIndex((entry) => entry.id === profile);
+-    setProfile(PROMPT_PROFILES[(at + 1) % PROMPT_PROFILES.length].id);
++    const cursor = PROMPT_PROFILES.findIndex((entry) => entry.id === profile);
++    setProfile(PROMPT_PROFILES[(cursor + 1) % PROMPT_PROFILES.length].id);
+   };
+ 
+   useEffect(() => {
+-    if (list.current) list.current.scrollTop = list.current.scrollHeight;
++    if (terminalList.current) terminalList.current.scrollTop = terminalList.current.scrollHeight;
+   }, [lines]);
+ 
+   const emit = (entry) => {
+@@ -628,7 +628,7 @@ export function Terminal({ ctx }) {
+ 
+   return (
+     <div className="app-shell desk-term-shell">
+-      <div className="desk-term" ref={list} onClick={() => input.current?.focus()}>
++      <div className="desk-term" ref={terminalList} onClick={() => input.current?.focus()}>
+         {lines.map((line, index) =>
+           line.card ? (
+             <div key={index} className="term-sponsor">
+diff --git a/components/desktop/Apps2.js b/components/desktop/Apps2.js
+index 363fed0..37fc9c4 100644
+--- a/components/desktop/Apps2.js
++++ b/components/desktop/Apps2.js
+@@ -5,7 +5,7 @@
+    Achievements and Minesweeper are the old room desktop's own components, mounted
+    here unchanged, so those two are carried forward rather than re-drawn. */
+ 
+-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
++import { useCallback, useEffect, useMemo, useState } from "react";
+ import ShyIcon from "../ShyIcon";
+ import Achievements from "../Achievements";
+ import AimTrainer from "../AimTrainer";
+diff --git a/components/desktop/DesktopShell.js b/components/desktop/DesktopShell.js
+index 5904cc3..7773106 100644
+--- a/components/desktop/DesktopShell.js
++++ b/components/desktop/DesktopShell.js
+@@ -9,7 +9,7 @@
+ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+ import ShyIcon from "../ShyIcon";
+ import { APPS, DOCK_APPS, MENU_BAR, appById } from "../../lib/desktop/apps.js";
+-import { SHORTCUTS, createState, reclampWindows, topWindow, windowsReducer } from "../../lib/desktop/windows.js";
++import { SHORTCUTS, createState, topWindow, windowsReducer } from "../../lib/desktop/windows.js";
+ import { searchApps } from "../../lib/desktop/search.js";
+ import { seedTree, search } from "../../lib/desktop/vfs.js";
+ import { loadTree, quota, saveTree, storageMode } from "../../lib/desktop/idb.js";
+diff --git a/components/openworld/PauseMenu.js b/components/openworld/PauseMenu.js
+index 07d73ad..9534064 100644
+--- a/components/openworld/PauseMenu.js
++++ b/components/openworld/PauseMenu.js
+@@ -398,8 +398,8 @@ export default function PauseMenu({
+                         onSave?.({ seed: event.target.value });
+                       }}
+                     >
+-                      {Object.values(WORLD_PRESETS).map((preset) => (
+-                        <option key={preset.id} value={preset.id}>{preset.label}</option>
++                      {Object.values(WORLD_PRESETS).map((worldPreset) => (
++                        <option key={worldPreset.id} value={worldPreset.id}>{worldPreset.label}</option>
+                       ))}
+                       <option value="custom">Custom seed…</option>
+                     </select>
+@@ -537,8 +537,8 @@ export default function PauseMenu({
+                   </p>
+                   {trialRun?.times?.length ? (
+                     <ol className="ow-trials" aria-label="Recent times on this seed">
+-                      {trialRun.times.map((time, index) => (
+-                        <li key={`${time}-${index}`}>{trialClock(time)}</li>
++                      {trialRun.times.map((split, index) => (
++                        <li key={`${split}-${index}`}>{trialClock(split)}</li>
+                       ))}
+                     </ol>
+                   ) : null}
+diff --git a/components/openworld/district3d.js b/components/openworld/district3d.js
+index 8834915..e3daf0f 100644
+--- a/components/openworld/district3d.js
++++ b/components/openworld/district3d.js
+@@ -556,7 +556,7 @@ export function createDistrictKit(THREE) {
+     node.userData = { kind: "crowd", count: 0, rigged: true, rigs: sources.length, walkers, update() {}, dispose() {} };
+     if (!list.length) return node;
+ 
+-    const box = new THREE.Box3();
++    const bounds = new THREE.Box3();
+     const size = new THREE.Vector3();
+     // Deterministic per-walker look: one seed, one crowd, reproducible frames.
+     let state = 0x9e3779b9;
+@@ -572,14 +572,14 @@ export function createDistrictKit(THREE) {
+       const body = cloneSkeleton(rig.scene);
+       // Height and soles: the clone keeps its rig's proportions, so only the
+       // wrapper is scaled and lifted until min.y sits exactly on the pavement.
+-      box.setFromObject(body);
+-      box.getSize(size);
++      bounds.setFromObject(body);
++      bounds.getSize(size);
+       if (!(size.y > 0)) continue;
+       const wanted = 1.7 * (npc.appearance?.scale || 1);
+       body.scale.multiplyScalar(wanted / size.y);
+       body.updateMatrixWorld(true);
+-      box.setFromObject(body);
+-      body.position.y -= box.min.y;
++      bounds.setFromObject(body);
++      body.position.y -= bounds.min.y;
+ 
+       const hue = random() * 0.14 - 0.07;
+       const brightness = 0.86 + random() * 0.28;
+@@ -1184,9 +1184,9 @@ export function createDistrictKit(THREE) {
+       const mine = slots.filter((slot) => slot.model === modelIndex);
+       if (!mine.length) return;
+       model.gltf.scene.updateMatrixWorld(true);
+-      const box = new THREE.Box3().setFromObject(model.gltf.scene);
++      const bounds = new THREE.Box3().setFromObject(model.gltf.scene);
+       const size = new THREE.Vector3();
+-      box.getSize(size);
++      bounds.getSize(size);
+       const height = size.y || 1;
+       const meshes = [];
+       model.gltf.scene.traverse((object) => {
+@@ -1201,7 +1201,7 @@ export function createDistrictKit(THREE) {
+         instanced.frustumCulled = false;
+         mine.forEach((slot, index) => {
+           const s = slot.wanted / height;
+-          dummy.position.set(slot.x, box.min.y * s, slot.z);
++          dummy.position.set(slot.x, bounds.min.y * s, slot.z);
+           dummy.rotation.set(0, slot.yaw, 0);
+           dummy.scale.setScalar(s);
+           dummy.updateMatrix();
+diff --git a/components/openworld/render3d.js b/components/openworld/render3d.js
+index 70618d0..59cc874 100644
+--- a/components/openworld/render3d.js
++++ b/components/openworld/render3d.js
+@@ -78,26 +78,6 @@ function skyMaterial(THREE, uniforms) {
+   });
+ }
+ 
+-function labelTexture(THREE, { text = "AVANTE", bg = "#0a1220", ink = "#7cf0c0", w = 256, h = 128 } = {}) {
+-  const canvas = document.createElement("canvas");
+-  canvas.width = w;
+-  canvas.height = h;
+-  const ctx = canvas.getContext("2d");
+-  ctx.fillStyle = bg;
+-  ctx.fillRect(0, 0, w, h);
+-  ctx.fillStyle = ink;
+-  ctx.font = `700 ${Math.round(h * 0.32)}px monospace`;
+-  ctx.textAlign = "center";
+-  ctx.textBaseline = "middle";
+-  ctx.fillText(text, w / 2, h / 2);
+-  ctx.strokeStyle = ink;
+-  ctx.globalAlpha = 0.35;
+-  ctx.strokeRect(6, 6, w - 12, h - 12);
+-  const texture = new THREE.CanvasTexture(canvas);
+-  texture.colorSpace = THREE.SRGBColorSpace;
+-  return texture;
+-}
+-
+ function facadeTexture(THREE, { base = "#0d1522", lit = "#f2c777", cool = "#7fd8ff", cols = 8, rows = 10, seed = 1 } = {}) {
+   const canvas = document.createElement("canvas");
+   canvas.width = 128;
+@@ -587,7 +567,6 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+      Both maps are CC0 from Poly Haven; the manifest carries their hashes. */
+   const envMaps = { day: null, night: null };
+   let envWanted = "day";
+-  let envApplied = "synthetic";
+   {
+     const pmrem = new THREE.PMREMGenerator(renderer);
+     const load = async (slot, url) => {
+@@ -598,7 +577,6 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+       hdr.dispose();
+       if (slot === envWanted) {
+         scene.environment = envMaps[slot];
+-        envApplied = `hdr:${slot}`;
+       }
+     };
+     load("day", "/assets/open-world/env/city-day-1k.hdr").catch(() => {});
+@@ -610,7 +588,6 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     envWanted = slot;
+     if (envMaps[slot]) {
+       scene.environment = envMaps[slot];
+-      envApplied = `hdr:${slot}`;
+     }
+   }
+ 
+@@ -726,10 +703,10 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+   /* Sign glow: the halo the fog and the exposure cannot fake on their own. */
+   const glows = new THREE.Group();
+   const glowMap = glowTexture(THREE);
+-  for (const [x, z, color, size] of [[3.5, 9.2, 0xff7a1a, 3.6], [12.2, 9.2, 0x38e1ff, 3.4], [8, 12.4, 0xffd7a0, 2.4]]) {
++  for (const [x, z, color, lightSize] of [[3.5, 9.2, 0xff7a1a, 3.6], [12.2, 9.2, 0x38e1ff, 3.4], [8, 12.4, 0xffd7a0, 2.4]]) {
+     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowMap, color, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+     sprite.position.set(x, 2.1, z);
+-    sprite.scale.setScalar(size);
++    sprite.scale.setScalar(lightSize);
+     glows.add(sprite);
+   }
+   scene.add(glows);
+@@ -994,10 +971,10 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+   // Coffers and light panels. A ceiling with structure reads as the top of a
+   // room; the panels are what the two warm lights below are pretending to come
+   // from, which is what stops the penthouse being a dark box with a lamp.
+-  for (let beam = 0; beam < 3; beam += 1) {
++  for (let bay = 0; bay < 3; bay += 1) {
+     const coffer = new THREE.Mesh(baseGeo, ceilingMat);
+     coffer.scale.set(width - 1.4, 0.18, 0.16);
+-    coffer.position.set(width / 2, WALL_HEIGHT - 0.09, 1.5 + beam * 2.1);
++    coffer.position.set(width / 2, WALL_HEIGHT - 0.09, 1.5 + bay * 2.1);
+     coffer.castShadow = true;
+     scene.add(coffer);
+   }
+@@ -1155,8 +1132,8 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+         add(box, frameMat, [0, 0.014, 0], [0.62, 0.028, 0.24]);
+         add(box, dark, [0, 0.03, 0], [0.58, 0.008, 0.2]);
+         for (let row = 0; row < 4; row += 1) {
+-          for (let key = 0; key < 13; key += 1) {
+-            add(box, bone, [-0.25 + key * 0.0415, 0.038, -0.07 + row * 0.045], [0.034, 0.008, 0.034]);
++          for (let cap = 0; cap < 13; cap += 1) {
++            add(box, bone, [-0.25 + cap * 0.0415, 0.038, -0.07 + row * 0.045], [0.034, 0.008, 0.034]);
+           }
+         }
+         add(box, neonMat(0x7cf0c0), [0.26, 0.04, 0.09], [0.03, 0.004, 0.06]);
+@@ -1409,7 +1386,7 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+   /** The rigged characters the crowd clones, and SkeletonUtils' clone itself.
+    *  Both arrive with the manifest, so the crowd is rebuilt once they do: a
+    *  street of people is a street of skeletons, not a street of limb parts. */
+-  let characterRigs = [];
++  const characterRigs = [];
+   let cloneSkeletonFn = null;
+   /** Why the manifest chain stopped, if it did. A silent catch is how a whole
+    *  quality upgrade disappears and looks like a working scene. */
+@@ -1554,9 +1531,9 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     // Where it actually stands and how big it actually is: a prop you cannot see
+     // in a number is a prop nobody can check.
+     const box = new THREE.Box3().setFromObject(fitted);
+-    const size = new THREE.Vector3();
++    const dims = new THREE.Vector3();
+     const centre = new THREE.Vector3();
+-    box.getSize(size);
++    box.getSize(dims);
+     box.getCenter(centre);
+     furniture.push({
+       id: entry.row.id,
+@@ -1564,7 +1541,7 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+       mounted: true,
+       meshes,
+       at: [Number(centre.x.toFixed(2)), Number(centre.y.toFixed(2)), Number(centre.z.toFixed(2))],
+-      size: [Number(size.x.toFixed(2)), Number(size.y.toFixed(2)), Number(size.z.toFixed(2))],
++      size: [Number(dims.x.toFixed(2)), Number(dims.y.toFixed(2)), Number(dims.z.toFixed(2))],
+     });
+     drawnModels += 1;
+   }
+@@ -1644,7 +1621,7 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+         car.traverse((object) => {
+           const current = object.material;
+           if (current === material) object.material = target;
+-          else if (Array.isArray(current)) object.material = current.map((entry) => (entry === material ? target : entry));
++          else if (Array.isArray(current)) object.material = current.map((slot) => (slot === material ? target : slot));
+         });
+       }
+       target.clearcoat = 1;
+@@ -1706,9 +1683,9 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     let radius = WHEEL_RADIUS * 2;
+     if (wheels.length) {
+       const box = new THREE.Box3().setFromObject(wheels[0]);
+-      const size = new THREE.Vector3();
+-      box.getSize(size);
+-      if (size.y > 0) radius = size.y / 2;
++      const tyre = new THREE.Vector3();
++      box.getSize(tyre);
++      if (tyre.y > 0) radius = tyre.y / 2;
+     }
+ 
+     fleet.push({
+@@ -1751,10 +1728,10 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+       for (const material of materials) {
+         if (!material) continue;
+         material.envMapIntensity = row.role === "vehicle" ? 1.35 : 1.1;
+-        for (const key of ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap", "aoMap"]) {
+-          const texture = material[key];
++        for (const slot of ["map", "emissiveMap", "normalMap", "roughnessMap", "metalnessMap", "aoMap"]) {
++          const texture = material[slot];
+           if (!texture) continue;
+-          if (key === "map" || key === "emissiveMap") texture.colorSpace = THREE.SRGBColorSpace;
++          if (slot === "map" || slot === "emissiveMap") texture.colorSpace = THREE.SRGBColorSpace;
+           texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+           texture.needsUpdate = true;
+         }
+@@ -1832,9 +1809,9 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+ 
+   let seedValue = worldSeed(seed);
+   let chunkCenter = generateAround({ seed: seedValue, radius: 1 })[0];
+-  let ambientTraffic = kit.traffic(chunkCenter);
++  const ambientTraffic = kit.traffic(chunkCenter);
+   scene.add(ambientTraffic);
+-  let ambientPeds = kit.pedestrians(chunkCenter);
++  const ambientPeds = kit.pedestrians(chunkCenter);
+   scene.add(ambientTraffic, ambientPeds);
+ 
+   /* ---------- the living district ----------
+@@ -1875,15 +1852,15 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     }
+     const npcs = [];
+     const cars = [];
+-    const props = [];
++    const worldProps = [];
+     for (const entity of world.workspace.children()) {
+       if (entity.npc) npcs.push(entity.npc);
+       else if (entity.vehicle) cars.push(entity.vehicle);
+-      else if (entity.prop) props.push(entity.prop);
++      else if (entity.prop) worldProps.push(entity.prop);
+     }
+     const life = new THREE.Group();
+     life.add(
+-      kit.streetProps(props),
++      kit.streetProps(worldProps),
+       kit.trafficField(cars, { model: trafficModel }),
+       kit.crowd(npcs, { rigs: characterRigs, cloneSkeleton: cloneSkeletonFn }),
+     );
+@@ -1896,7 +1873,7 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+      are gone: `skyline()` now draws only palms and planters, and this draws the
+      architecture. Buildings arrive after the avatar, so the town group is rebuilt
+      whenever a model lands and whenever the ring streams. */
+-  let townModels = [];
++  const townModels = [];
+   let townGroup = null;
+ 
+   function rebuildTown(chunks) {
+@@ -1986,9 +1963,9 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     const list = Array.isArray(cleared) ? cleared : [];
+     // The sim calls this once per cleared gate; a repeated call with the same
+     // list must not rewrite three matrices and three colours.
+-    const key = [...list].sort().join(",");
+-    if (key === gateKey) return;
+-    gateKey = key;
++    const signature = [...list].sort().join(",");
++    if (signature === gateKey) return;
++    gateKey = signature;
+     const done = new Set(list);
+     // Only a hoop that just turned is worth a puff: a reload restoring three
+     // cleared hoops should not kick up dust in an empty street.
+@@ -2107,8 +2084,8 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     renderer.toneMappingExposure = palette.exposure ?? (nextPhase === "NIGHT" ? 1.25 : 1.05);
+     // The room has its own light. By day the window is the source and the
+     // fixtures step back; at night they carry the room and the window is a view.
+-    const indoor = nextPhase === "DAY" ? 0.5 : nextPhase === "DAWN" ? 0.72 : 1;
+-    for (const lamp of interiorLights) lamp.intensity = lamp.userData.base * indoor;
++    const roomLight = nextPhase === "DAY" ? 0.5 : nextPhase === "DAWN" ? 0.72 : 1;
++    for (const lamp of interiorLights) lamp.intensity = lamp.userData.base * roomLight;
+     sunPatch.material.opacity = nextPhase === "DAY" ? 0.28 : nextPhase === "DUSK" ? 0.34 : nextPhase === "DAWN" ? 0.16 : 0.02;
+     shaft.material.opacity = nextPhase === "DAY" ? 0.13 : nextPhase === "DUSK" ? 0.2 : nextPhase === "DAWN" ? 0.1 : 0.012;
+     applyEnvironment(nextPhase);
+@@ -2256,9 +2233,9 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     }
+     if (rainOn) {
+       const positions = rainGeometry.getAttribute("position");
+-      const step = Math.min(dt, 0.1) * 9;
++      const fall = Math.min(dt, 0.1) * 9;
+       for (let index = 0; index < rainCount; index += 1) {
+-        let y = positions.array[index * 3 + 1] - step;
++        let y = positions.array[index * 3 + 1] - fall;
+         if (y < 0) y += 9;
+         positions.array[index * 3 + 1] = y;
+       }
+@@ -2287,9 +2264,9 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+     // ends, so its wheels and brake lamps are visibly wired to its own motion.
+     if (fleet.length) {
+       const now = performance.now();
+-      const step = Math.min(dt, 0.05);
++      const tick = Math.min(dt, 0.05);
+       for (const car of fleet) {
+-        car.wrapper.position.x += car.dir * FLEET_SPEED * step;
++        car.wrapper.position.x += car.dir * FLEET_SPEED * tick;
+         if (car.wrapper.position.x > FLEET_TO) {
+           car.wrapper.position.x = FLEET_TO;
+           car.dir = -1;
+diff --git a/lib/color.js b/lib/color.js
+index ed83e6e..f9b3275 100644
+--- a/lib/color.js
++++ b/lib/color.js
+@@ -97,11 +97,6 @@ const srgb = (c) => {
+   const v = c / 255;
+   return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+ };
+-const fromLinear = (c) => {
+-  const v = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+-  return Math.round(clamp(v, 0, 1) * 255);
+-};
+-
+ // sRGB → OKLCH, the space a modern palette is actually chosen in.
+ export function toOklch({ r, g, b }) {
+   const lr = srgb(r);
+diff --git a/lib/desktop/tools.js b/lib/desktop/tools.js
+index 6c91124..41ad6b9 100644
+--- a/lib/desktop/tools.js
++++ b/lib/desktop/tools.js
+@@ -69,7 +69,7 @@ export function fromBase64(value) {
+     const binary = atob(value.trim());
+     const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+     return { ok: true, value: new TextDecoder().decode(bytes) };
+-  } catch (error) {
++  } catch {
+     return { ok: false, error: "Not valid Base64" };
+   }
+ }
+diff --git a/lib/llm/router.js b/lib/llm/router.js
+index 37a4c18..40fb66f 100644
+--- a/lib/llm/router.js
++++ b/lib/llm/router.js
+@@ -432,7 +432,7 @@ export function coolingFor(circuit, laneId, now = Date.now()) {
+  * Why a lane is out, from the status it gave, in one word. The health page
+  * prints this, so a lane that is out says which of the reasons it is.
+  */
+-export function reasonFor({ status = 0, timedOut = false, streak = 0 } = {}) {
++export function reasonFor({ status = 0, timedOut = false } = {}) {
+   if (timedOut) return "timeout";
+   if (status === 401 || status === 403) return "bad-key";
+   if (status === 404 || status === 410) return "missing-model";
+@@ -870,7 +870,6 @@ export async function runChat(options = {}) {
+     // Paid Mode comes from `lib/llm/balance.js`, never from the pool itself: a
+     // lane that costs money exists only when the caller has read a funded key.
+     paidOn = false,
+-    paidReason = "flag-off",
+   } = options;
+ 
+   const started = Date.now();
+diff --git a/lib/qr.js b/lib/qr.js
+index 67cd2fd..963d6fb 100644
+--- a/lib/qr.js
++++ b/lib/qr.js
+@@ -176,7 +176,7 @@ function codewords(data, version) {
+ const MASKS = [
+   (x, y) => (x + y) % 2 === 0,
+   (x, y) => y % 2 === 0,
+-  (x, y) => x % 3 === 0,
++  (x) => x % 3 === 0,
+   (x, y) => (x + y) % 3 === 0,
+   (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+   (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
+diff --git a/packages/avante-engine/src/agent.js b/packages/avante-engine/src/agent.js
+index b7e9047..516517a 100644
+--- a/packages/avante-engine/src/agent.js
++++ b/packages/avante-engine/src/agent.js
+@@ -1025,7 +1025,7 @@ export function thanksFor(text) {
+  * thank-you get no ack at all: they are not tasks, and "on it" in front of a
+  * hello was the 07:22 bug.
+  */
+-export function ackFor(text, { seed = 0 } = {}) {
++export function ackFor(text) {
+   const question = String(text || "").trim();
+   if (!question) return "on it";
+   if (greetingFor(question) || thanksFor(question)) return "";
+diff --git a/packages/avante-engine/src/device.js b/packages/avante-engine/src/device.js
+index f8ae5e3..bafeda1 100644
+--- a/packages/avante-engine/src/device.js
++++ b/packages/avante-engine/src/device.js
+@@ -97,7 +97,7 @@ export function profileFor({
+   cores = 4,
+   memory = 4,
+   refresh = 60,
+-  dpr = 1,
++  dpr: _dpr = 1,
+   reduced = false,
+   gpuTier = 1,
+   mobile = false,
+diff --git a/packages/avante-engine/src/engine.js b/packages/avante-engine/src/engine.js
+index cc4b38d..ff897aa 100644
+--- a/packages/avante-engine/src/engine.js
++++ b/packages/avante-engine/src/engine.js
+@@ -430,7 +430,6 @@ class WasmBackend {
+    a native module at runtime rather than bundled — a bundler that rewrote these
+    paths would break the pair. If anything about that fails, the raw ABI below
+    answers with the identical world. */
+-const GLUE_URL = "/avante/pkg/avante_engine.js";
+ const GLUE_WASM = "/avante/pkg/avante_engine_bg.wasm";
+ 
+ class BindingsBackend {
+diff --git a/packages/avante-engine/src/physics.js b/packages/avante-engine/src/physics.js
+index 756376d..58103b6 100644
+--- a/packages/avante-engine/src/physics.js
++++ b/packages/avante-engine/src/physics.js
+@@ -175,7 +175,6 @@ export function stepVehicle(vehicle, input = {}, spec = vehicle.spec, dt = 1 / 6
+     }
+   }
+ 
+-  const ceiling = gearTopSpeed(car.gear, settings.top);
+   car.rpm = rpmFor(car.speed, car.gear, settings.top);
+   // The limiter is a hard cut, not a suggestion: the last 1.5% of the needle
+   // takes 85% of the torque away, which is what makes the needle bounce
+diff --git a/public/tools/tools.worker.js b/public/tools/tools.worker.js
+index 1454066..9f667d0 100644
+--- a/public/tools/tools.worker.js
++++ b/public/tools/tools.worker.js
+@@ -13,8 +13,6 @@
+ import { OPS, isOp, resultTransfers } from "./protocol.js";
+ import { pipelineProgress, rowsFromText, runLocal } from "./engines.js";
+ 
+-let wasm = null;
+-
+ async function load() {
+   try {
+     const module = await import("../wasm/shy_wasm_tools.js");
+@@ -29,7 +27,6 @@ async function load() {
+ // The page is told as soon as the answer is known, so the badge in the tool
+ // window is right before the first file is dropped rather than after it.
+ const ready = load().then((module) => {
+-  wasm = module;
+   self.postMessage({ type: "ready", engine: module ? "wasm" : "worker" });
+   return module;
+ });
+diff --git a/scripts/caption-contrast.mjs b/scripts/caption-contrast.mjs
+index fdb5a4c..783b1c5 100644
+--- a/scripts/caption-contrast.mjs
++++ b/scripts/caption-contrast.mjs
+@@ -107,7 +107,7 @@ for (const line of lines) {
+   const fg = (line.color.match(/[\d.]+/g) || []).map(Number).slice(0, 3);
+   const fgL = L(fg);
+   const stats = await page.evaluate(
+-    async ({ bg, glyph, fgL }) => {
++    async ({ bg, glyph, fgL: glyphL }) => {
+       const lin = (k) => {
+         k /= 255;
+         return k <= 0.03928 ? k / 12.92 : Math.pow((k + 0.055) / 1.055, 2.4);
+@@ -135,8 +135,8 @@ for (const line of lines) {
+         const ratios = [];
+         for (let p = 0; p < bgData.length; p += 4) {
+           const bgL = lum(bgData, p);
+-          const hi = Math.max(fgL, bgL);
+-          const lo = Math.min(fgL, bgL);
++          const hi = Math.max(glyphL, bgL);
++          const lo = Math.min(glyphL, bgL);
+           ratios.push((hi + 0.05) / (lo + 0.05));
+         }
+         return verdict(ratios);
+@@ -150,8 +150,8 @@ for (const line of lines) {
+         // plate, and it is not a pixel the letter sits on.
+         if (glyphData[p] > 220 && glyphData[p + 1] < 60 && glyphData[p + 2] > 220) {
+           const bgL = lum(bgData, p);
+-          const hi = Math.max(fgL, bgL);
+-          const lo = Math.min(fgL, bgL);
++          const hi = Math.max(glyphL, bgL);
++          const lo = Math.min(glyphL, bgL);
+           ratios.push((hi + 0.05) / (lo + 0.05));
+         }
+       }
+diff --git a/scripts/check-design.mjs b/scripts/check-design.mjs
+index bebc45a..8b9dbc6 100644
+--- a/scripts/check-design.mjs
++++ b/scripts/check-design.mjs
+@@ -69,7 +69,6 @@ function stripNoise(file, text) {
+   return out;
+ }
+ 
+-let literals = 0;
+ for (const file of TOUCHED) {
+   if (!existsSync(resolve(ROOT, file))) {
+     fail("missing-file", `${file} is listed as touched but does not exist`);
+@@ -81,7 +80,6 @@ for (const file of TOUCHED) {
+     const hits = text.match(pattern) || [];
+     // `#fff` inside a comment already went away above; a bare 0 is not a colour.
+     if (hits.length) {
+-      literals += hits.length;
+       fail("colour-literal", `${file} has ${hits.length} ${kind} value(s): ${hits.slice(0, 3).join(", ")}`);
+     }
+   }
+diff --git a/scripts/check-export.mjs b/scripts/check-export.mjs
+index 10039df..84f4bcc 100644
+--- a/scripts/check-export.mjs
++++ b/scripts/check-export.mjs
+@@ -465,7 +465,7 @@ for (const chunk of heaviest.chunks) {
+ // nothing on the first screen links. Those are counted and named separately, so
+ // "271 KiB" is read as the desk's first paint and not as the whole desk.
+ const chunkDir = join(ROOT, "_next/static/chunks");
+-let deferred = { count: 0, bytes: 0 };
++const deferred = { count: 0, bytes: 0 };
+ if (existsSync(chunkDir)) {
+   const files = (await readdir(chunkDir, { recursive: true })).filter((file) => file.endsWith(".js"));
+   for (const file of files) {
+diff --git a/scripts/check-hud.mjs b/scripts/check-hud.mjs
+index c0ea2f6..116b3ce 100644
+--- a/scripts/check-hud.mjs
++++ b/scripts/check-hud.mjs
+@@ -135,7 +135,6 @@ try {
+         label: element.getAttribute("aria-label") || element.textContent.trim().slice(0, 24),
+         ...rect(element),
+       }));
+-      const plates = [...hudRoot.querySelectorAll("p")].length ? [] : [];
+       const stick = hudRoot.querySelector('[data-stick="move"]');
+       const actions = hudRoot.querySelector('[data-actions]') || hudRoot.querySelector("div[class*='actions']");
+       const map = hudRoot.querySelector("canvas");
+diff --git a/scripts/check-lanes.mjs b/scripts/check-lanes.mjs
+index 6cbe14d..b7d3be2 100644
+--- a/scripts/check-lanes.mjs
++++ b/scripts/check-lanes.mjs
+@@ -113,9 +113,9 @@ const alive = rows
+   .filter((row) => row.status === 200 || row.status === 429)
+   .map((row) => row.model);
+ console.log(`\nids that are alive (${alive.length}):`);
+-for (const row of rows.filter((row) => alive.includes(row.model))) {
+-  const note = row.status === 429 ? "  (rate-limited, not dead)" : row.reply ? "" : "  (no text this run)";
+-  console.log(`  ${row.model}${note}`);
++for (const lane of rows.filter((row) => alive.includes(row.model))) {
++  const note = lane.status === 429 ? "  (rate-limited, not dead)" : lane.reply ? "" : "  (no text this run)";
++  console.log(`  ${lane.model}${note}`);
+ }
+ 
+ const strict = process.argv.includes("--strict");
+diff --git a/scripts/contrast-audit.mjs b/scripts/contrast-audit.mjs
+index edabc92..c2f5468 100644
+--- a/scripts/contrast-audit.mjs
++++ b/scripts/contrast-audit.mjs
+@@ -151,9 +151,9 @@ await scrollToAudit(0);
+ await page.waitForTimeout(1200);
+ 
+ /** Collect every text element with its composited colour, background, opacity and size. */
+-const collect = (selector, walkAll = false) =>
++const collect = (selector) =>
+   page.evaluate(
+-    (sel, walkAll) => {
++    (sel) => {
+     const root = document.querySelector(sel);
+     if (!root) return { error: `no ${sel}` };
+     // The parser is installed by `addInitScript` (scripts/lib/page-colour.mjs)
+diff --git a/scripts/draw-cards.mjs b/scripts/draw-cards.mjs
+index 832cc07..d479de6 100644
+--- a/scripts/draw-cards.mjs
++++ b/scripts/draw-cards.mjs
+@@ -80,7 +80,7 @@ try {
+     meta: ["Verified profiles", "Avante Esports"], eyebrow: "Links / shycodelix",
+     foot: "Open the page",
+   });
+-} catch (e) {
++} catch {
+   // fall back to hardcoded 12 above
+ }
+ 
+diff --git a/scripts/fetch-world-assets.mjs b/scripts/fetch-world-assets.mjs
+index 933ccec..44acfe7 100644
+--- a/scripts/fetch-world-assets.mjs
++++ b/scripts/fetch-world-assets.mjs
+@@ -24,7 +24,7 @@
+ 
+ import { createHash } from "node:crypto";
+ import { execFileSync } from "node:child_process";
+-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync, copyFileSync } from "node:fs";
++import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { inspect } from "./inspect-glb.mjs";
+diff --git a/scripts/patch-opennext-bundle.mjs b/scripts/patch-opennext-bundle.mjs
+index 145cbf8..093c08a 100644
+--- a/scripts/patch-opennext-bundle.mjs
++++ b/scripts/patch-opennext-bundle.mjs
+@@ -36,7 +36,6 @@
+    --------------------------------------------------------------------------- */
+ 
+ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+-import { dirname } from "node:path";
+ import { manifestSource, pageFromTrace } from "./lib/route-manifest.mjs";
+ 
+ const MARK = "opennext-no-middleware-manifest";
+diff --git a/scripts/sync-openworld-assets.mjs b/scripts/sync-openworld-assets.mjs
+index 82d144c..8ac6a4e 100644
+--- a/scripts/sync-openworld-assets.mjs
++++ b/scripts/sync-openworld-assets.mjs
+@@ -60,7 +60,7 @@ async function json(url, attempt = 1) {
+     // Two retries, then the drop is reported as unavailable. A flaky network is
+     // not a reason to fail a pass that has a procedural fallback for this file.
+     if (attempt >= 3) throw error;
+-    await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
++    await new Promise((done) => setTimeout(done, 250 * attempt));
+     return json(url, attempt + 1);
+   }
+ }
+@@ -72,7 +72,7 @@ async function bytes(url, attempt = 1) {
+     return Buffer.from(await response.arrayBuffer());
+   } catch (error) {
+     if (attempt >= 3) throw error;
+-    await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
++    await new Promise((done) => setTimeout(done, 250 * attempt));
+     return bytes(url, attempt + 1);
+   }
+ }
+diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
+index bccabeb..b7ecfc8 100644
+--- a/scripts/test-llm.mjs
++++ b/scripts/test-llm.mjs
+@@ -890,13 +890,13 @@ test("a reply cut before any sentence ended is not an answer", async () => {
+ });
+ 
+ test("a reasoning field is never printed as the answer", async () => {
+-  const { replyFrom, stripThinking } = await import("../lib/llm/router.js");
++  const { replyFrom: readReply, stripThinking } = await import("../lib/llm/router.js");
+   // The provider's own reasoning field, with no answer at all: the lane did not
+   // answer, so nothing comes out of it.
+-  assert.equal(replyFrom({ choices: [{ message: { role: "assistant", content: "", reasoning: "I should consider the hierarchy of the page first." } }] }), "");
+-  assert.equal(replyFrom({ choices: [{ message: { content: null, reasoning_content: "we are so back" } }] }), "");
++  assert.equal(readReply({ choices: [{ message: { role: "assistant", content: "", reasoning: "I should consider the hierarchy of the page first." } }] }), "");
++  assert.equal(readReply({ choices: [{ message: { content: null, reasoning_content: "we are so back" } }] }), "");
+   // A real answer that also carries reasoning keeps only the answer.
+-  const both = replyFrom({
++  const both = readReply({
+     choices: [{ message: { content: "the board is live at 14 fixtures.", reasoning: "I need to check the board first." } }],
+   });
+   assert.match(both, /14 fixtures/);
+@@ -912,7 +912,13 @@ test("a reasoning field is never printed as the answer", async () => {
+ });
+ 
+ test("a lane that answered is ready until it cools", async () => {
+-  const { readyLanes, healthSnapshot, createCircuit, markSuccess, markFailure } = await import("../lib/llm/router.js");
++  const {
++    readyLanes,
++    healthSnapshot: snapshot,
++    createCircuit: newCircuit,
++    markSuccess: recordOk,
++    markFailure: recordFail,
++  } = await import("../lib/llm/router.js");
+   // The word "ready" is a count derived from the hops, never a lane state: the
+   // old health check counted `state === "ready"` and no lane is ever that word,
+   // so it read 0 while every lane had answered.
+@@ -923,19 +929,19 @@ test("a lane that answered is ready until it cools", async () => {
+   ];
+   assert.deepEqual(readyLanes(providers), ["a"], "a cooling lane is not ready, and an untried lane is not ready");
+ 
+-  const circuit = createCircuit();
+-  markSuccess(circuit, "openrouter:z-ai/glm-5.4", 900);
++  const circuit = newCircuit();
++  recordOk(circuit, "openrouter:z-ai/glm-5.4", 900);
+   // A key builds the pool; with no key there are no lanes to count.
+   const env = { OPENROUTER_API_KEY: "test-key" };
+-  const health = healthSnapshot(env, circuit);
++  const health = snapshot(env, circuit);
+   assert.ok(health.ready.includes("openrouter:z-ai/glm-5.4"), "a lane that just answered is ready");
+   assert.equal(health.ready.length, 1);
+ 
+   // A 429 cools the lane; it may be asked again when the cooldown ends.
+-  markFailure(circuit, "openrouter:z-ai/glm-5.4", Date.now(), { status: 429 });
+-  const after = healthSnapshot(env, circuit, Date.now() + 1000);
++  recordFail(circuit, "openrouter:z-ai/glm-5.4", Date.now(), { status: 429 });
++  const after = snapshot(env, circuit, Date.now() + 1000);
+   assert.ok(!after.ready.includes("openrouter:z-ai/glm-5.4"), "a 429 lane is out while it cools");
+-  const later = healthSnapshot(env, circuit, Date.now() + 24 * 60 * 60 * 1000);
++  const later = snapshot(env, circuit, Date.now() + 24 * 60 * 60 * 1000);
+   const lane = later.providers.find((provider) => provider.id === "openrouter:z-ai/glm-5.4");
+   assert.equal(lane.retryInMs, 0, "the cooldown ends, so the lane may be asked again");
+ });
+diff --git a/scripts/test-openworld.mjs b/scripts/test-openworld.mjs
+index 265d4b4..1629370 100644
+--- a/scripts/test-openworld.mjs
++++ b/scripts/test-openworld.mjs
+@@ -89,7 +89,6 @@ import {
+ import { STREAM_STEP, shouldStream, streamRing } from "../components/openworld/stream.js";
+ import {
+   GATES,
+-  GATE_IDS,
+   TRIAL_SEEDS,
+   clearTrialGate,
+   createTrial,
+@@ -589,7 +588,7 @@ test("the street's traffic is the vendored car, instanced per part", () => {
+   for (const mesh of bodies) assert.ok(geometries.has(mesh.geometry), "a pass draws the model's own geometry");
+   assert.equal(model.parent, null, "the source scene is never re-parented into the street");
+ 
+-  const matrix = new THREE.Matrix4();
++  const placement = new THREE.Matrix4();
+   // The fitted car's nose is +X and the lane's forward is (sin yaw, cos yaw):
+   // at yaw 0 the nose must run along +Z, and at yaw π along −Z. The fitted body
+   // carries the model's own scale — 0.95 here, because a 2 m box is fitted to a
+@@ -597,8 +596,8 @@ test("the street's traffic is the vendored car, instanced per part", () => {
+   // not a unit vector once the model has been fitted, and asserting on its raw
+   // length tested the fit, not the heading.
+   const noseAt = (index) => {
+-    bodies[0].getMatrixAt(index, matrix);
+-    return new THREE.Vector3(matrix.elements[0], matrix.elements[1], matrix.elements[2]).normalize();
++    bodies[0].getMatrixAt(index, placement);
++    return new THREE.Vector3(placement.elements[0], placement.elements[1], placement.elements[2]).normalize();
+   };
+   const nose = noseAt(0);
+   assert.ok(
+@@ -608,8 +607,8 @@ test("the street's traffic is the vendored car, instanced per part", () => {
+   const backwards = noseAt(1);
+   assert.ok(Math.abs(backwards.z + 1) < 1e-6, `a car at yaw π faces −Z (got ${backwards.z.toFixed(4)})`);
+   // The parked car sits where the workspace put it, give or take its own extent.
+-  bodies[0].getMatrixAt(1, matrix);
+-  const parked = new THREE.Vector3(matrix.elements[12], matrix.elements[13], matrix.elements[14]);
++  bodies[0].getMatrixAt(1, placement);
++  const parked = new THREE.Vector3(placement.elements[12], placement.elements[13], placement.elements[14]);
+   assert.ok(Math.hypot(parked.x - 14, parked.z + 3) < 2.5, `the parked car is off its anchor at ${parked.x},${parked.z}`);
+ 
+   const read = () => passes.map((mesh) => Array.from(mesh.instanceMatrix.array));
+@@ -758,7 +757,7 @@ test("a hand-edited mod falls back per field", () => {
+ /* ---------- contracts, heat and the save ---------- */
+ 
+ test("a contract advances and pays exactly once", () => {
+-  let state = createContracts();
++  const state = createContracts();
+   assert.equal(activeContract(state).id, "trial");
+   const one = advanceContract(state, { gates: 1 });
+   assert.equal(one.progress, 1);
+@@ -902,9 +901,8 @@ test("a save from before versions existed is migrated, not reset", () => {
+ });
+ 
+ test("the skyline is instanced: one facade pass and one per zone tint", async () => {
+-  const THREE = await import("three");
+-  const { createDistrictKit } = await import("../components/openworld/district3d.js");
+-  const kit = createDistrictKit(THREE);
++  const { createDistrictKit: makeDistrictKit } = await import("../components/openworld/district3d.js");
++  const kit = makeDistrictKit(THREE);
+   const chunks = generateNear({ seed: "bayshore", x: 0, z: 0, radius: 40 });
+   const node = kit.skyline(chunks, { center: { x: 0, z: 0 } });
+   const meshes = node.children;
+@@ -925,13 +923,13 @@ test("the skyline is instanced: one facade pass and one per zone tint", async ()
+   assert.ok(node.userData.draws <= 4, `skyline spent ${node.userData.draws} passes`);
+ 
+   // The room is never grown through: every tower sits outside the hole.
+-  const matrix = new THREE.Matrix4();
++  const placement = new THREE.Matrix4();
+   const position = new THREE.Vector3();
+   const rotation = new THREE.Quaternion();
+   const scale = new THREE.Vector3();
+   for (let index = 0; index < meshes[0].count; index += 1) {
+-    meshes[0].getMatrixAt(index, matrix);
+-    matrix.decompose(position, rotation, scale);
++    meshes[0].getMatrixAt(index, placement);
++    placement.decompose(position, rotation, scale);
+     assert.ok(Math.hypot(position.x, position.z) >= 30, `tower at ${position.x},${position.z} is inside the room`);
+   }
+ });
+@@ -947,10 +945,9 @@ test("a re-centred ring keeps the towers it shares with the old one", () => {
+ });
+ 
+ test("200 seeds of streaming stay in the radius and out of the room", async () => {
+-  const THREE = await import("three");
+-  const { createDistrictKit } = await import("../components/openworld/district3d.js");
+-  const kit = createDistrictKit(THREE);
+-  const matrix = new THREE.Matrix4();
++  const { createDistrictKit: makeDistrictKit } = await import("../components/openworld/district3d.js");
++  const kit = makeDistrictKit(THREE);
++  const placement = new THREE.Matrix4();
+   const position = new THREE.Vector3();
+   const rotation = new THREE.Quaternion();
+   const scale = new THREE.Vector3();
+@@ -970,8 +967,8 @@ test("200 seeds of streaming stay in the radius and out of the room", async () =
+     const node = kit.skyline(chunks, { center: { x, z } });
+     assert.ok(node.userData.draws <= 8);
+     for (let tower = 0; tower < node.children[0].count; tower += 1) {
+-      node.children[0].getMatrixAt(tower, matrix);
+-      matrix.decompose(position, rotation, scale);
++      node.children[0].getMatrixAt(tower, placement);
++      placement.decompose(position, rotation, scale);
+       assert.ok(Math.hypot(position.x - x, position.z - z) >= 30);
+     }
+   }
+@@ -1073,8 +1070,8 @@ test("a time-trial run is a per-seed stopwatch the save can hold", () => {
+     if (elapsed > 0) propertyBest = propertyBest === null ? elapsed : Math.min(propertyBest, elapsed);
+     assert.equal(propertyRun.best, propertyBest, `best moved the wrong way at run ${index}`);
+     assert.ok(propertyRun.times.length <= 5, "the board never grows past its cap");
+-    for (let index = 1; index < propertyRun.times.length; index += 1) {
+-      assert.ok(propertyRun.times[index] >= propertyRun.times[index - 1], "the board stays fastest first");
++    for (let slot = 1; slot < propertyRun.times.length; slot += 1) {
++      assert.ok(propertyRun.times[slot] >= propertyRun.times[slot - 1], "the board stays fastest first");
+     }
+     for (const time of propertyRun.times) assert.ok(time > 0, "a board time is positive");
+   }
+diff --git a/scripts/test-telegram-webhook.mjs b/scripts/test-telegram-webhook.mjs
+index 9aacd07..49b5b60 100644
+--- a/scripts/test-telegram-webhook.mjs
++++ b/scripts/test-telegram-webhook.mjs
+@@ -33,7 +33,6 @@ const ALLOWED = "8576940346,424242,515151,616161,717171,818181,919191,929292,939
+ let sends = [];
+ let chatRequests = [];
+ let shellRequests = [];
+-let statusRequests = 0;
+ let nextChat = () => new Response("{}", { status: 500 });
+ let nextShell = () => new Response("{}", { status: 500 });
+ 
+@@ -60,11 +59,9 @@ function installFetch() {
+   sends = [];
+   chatRequests = [];
+   shellRequests = [];
+-  statusRequests = 0;
+   globalThis.fetch = async (url, init = {}) => {
+     const href = typeof url === "string" ? url : url?.href || String(url);
+     if (href.startsWith("https://raw.githubusercontent.com/")) {
+-      statusRequests += 1;
+       return json(STATUS);
+     }
+     if (href.startsWith("https://api.telegram.org/")) {
+diff --git a/scripts/test-worker.mjs b/scripts/test-worker.mjs
+index 85183b6..7be2260 100644
+--- a/scripts/test-worker.mjs
++++ b/scripts/test-worker.mjs
+@@ -274,8 +274,8 @@ test("a chat request hands its circuit write to the runtime once, and only with
+     assert.equal(waits.length, 1, "one waitUntil covers both writes");
+     await Promise.all(waits);
+     assert.equal(saved.length, 2, "the circuit and the hop trace are both kept");
+-    assert.ok(saved.some((body) => body.includes('"lastOk"')), "one is the rotation");
+-    assert.ok(saved.some((body) => body.includes('"hops"')), "one is the trace");
++    assert.ok(saved.some((entry) => entry.includes('"lastOk"')), "one is the rotation");
++    assert.ok(saved.some((entry) => entry.includes('"hops"')), "one is the trace");
+ 
+     // No cache on the host: the request still answers, and nothing is scheduled.
+     delete globalThis.caches;
