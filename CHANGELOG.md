@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- /ava answers with /buffy as an alias, and a heartbeat that reads the ledger (f823754)
 - the ads gate, the honest model report, and the contract they follow (98f5387)
 - Part B — the worker, streaming instantiate, a size budget and a host benchmark (322e79d)
 - the skill set — a plan, two tries, a cause, and no claim without a check (bd09662)
@@ -132,6 +133,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (dd1cab6)
 - rebuild the avante engine (5a748be)
 - rebuild the avante engine (2870cd0)
 - rebuild the avante engine (d08c09f)
@@ -284,6 +286,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- name the landing run for R-007 and R-008 (c813a75)
+- the ledger takes R-014 done and R-015 waiting on the workflow; the docs say Ava (fc9ed69)
 - one row per item, with the proof beside it (c46fafc)
 - how the bot answers, remembers and takes jobs (a4aa7ba)
 - the bot-facts run, and the status file at this head (818a5b5)
@@ -335,6 +339,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp (0c117cb)
+- restamp (a75100c)
 - restamp (f0bb65f)
 - restamp (d3a0307)
 - restamp (2e07259)
@@ -379,4 +385,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 448 commits scanned -->
+<!-- 455 commits scanned -->
