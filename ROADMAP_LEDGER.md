@@ -27,12 +27,12 @@ the live read, not an intention.
 | R-007 | `AVANTE_ADS_LIVE` gate on the sponsor footer, never in tools/HUD | shycodelix-site, shycodelix/avante | `packages/avante-engine/src/agent.js`, `sites-static/serve.js`, `lib/llm/router.js` | `[x] 8980a06 2026-12-11T01:46Z` | avante `d3a0307` 43/43; site `npm test` 470/470; landed by the worker run `48690045018` (success) at site `8980a06` | — |
 | R-008 | `/model` and `/status` name the model id, lane, last ms and the money | shycodelix-site | `app/api/telegram/webhook/route.server.js` | `[x] 8980a06 2026-12-11T01:46Z` | `node --test scripts/test-telegram-webhook.mjs` 19/19; landed by the worker run `48690045018` (success) at site `8980a06` | — |
 | R-009 | clipfarm style decks and an EDL cut list a CLI and the desk can ask for | shycodelix/clipfarm | `crates/clipfarm-core/src/style_profile.rs`, `crates/clipfarm-cli/src/main.rs`, `crates/clipfarm-app/src/app.rs` | `[x] e2ad371d 2026-12-11T01:20Z` | run `48688950852` success: `cargo fmt --check`, `cargo build/test --workspace`; core 115/115; CLI printed a real EDL | — |
-| R-010 | esports live stats block, no fake numbers, READY deploy id | shycodelix/avanteesports | `src/app/api`, `src/app/matches` | `[!] waiting-on-andy` | — | deploy |
-| R-011 | Site lint pass to zero, or a written allowlist with one reason per line | shycodelix-site | `eslint.config.*`, `scripts/` | `[~] run 48691259667` | — | — |
+| R-010 | esports live stats block, no fake numbers, READY deploy id | shycodelix/avanteesports | `src/app/api`, `src/app/matches` | `[ ]` | — | — |
+| R-011 | Site lint pass to zero, or a written allowlist with one reason per line | shycodelix-site | `eslint.config.*`, `scripts/` | `[ ]` | — | — |
 | R-012 | GTA-style graphics pass | shycodelix-site | `components/`, `public/` | `[ ]` | — | — |
 | R-013 | Andy's 49-item list, in order | shycodelix-site | per item | `[ ]` | — | — |
 | R-014 | Manager renamed to Ava (`/ava`, `/buffy` kept as alias, rail) | shycodelix/avante | `packages/avante-engine-sdk/src/ai-cli.js`, `docs/CLI.md` | `[x] f823754 2026-12-11T01:52Z` | `node --test scripts/test-ai-cli.mjs` 44/44: `/buffy` parses to `ava` with `known: true`, and the list names both | — |
-| R-015 | 24/7 heartbeat takes the top `[ ]` item, one at a time, ledger line as the lock | shycodelix/avante | `scripts/heartbeat.mjs`, `.github/workflows/ava.yml` | `[!] waiting-on-andy` | code in `f823754`: `scripts/heartbeat.mjs` 8/8 plus `check:guards` green; `ava.yml` must be landed by Andy because a patch set may not carry a workflow file | account |
+| R-015 | 24/7 heartbeat takes the top `[ ]` item, one at a time, ledger line as the lock | shycodelix/avante | `scripts/heartbeat.mjs`, `.github/workflows/ava.yml` | `[!] waiting-on-andy` | code in `f823754`: 8/8 plus `check:guards` green. `ava.yml` landed at `b794603`; first manual run `48691259667` claimed R-011 then failed at the dispatch step because no repo secret carries the token. The next run must use `github.token` for the dispatch, so no secret is needed. | account |
 
 ## Next Queue
 
@@ -44,3 +44,12 @@ the table above, not from this list.
 - R-017 — `muse-ember` answered 200 but with no usable text on one live turn
   (health `error`); measure whether its 800-token budget is enough with the site's
   system prompt.
+
+## Log
+
+- 2026-12-11T01:34Z — Buffy: R-011's claim by run `48691259667` was cleared. That run
+  failed at the dispatch step (no token in the repo secrets), so no worker ever
+  started. A claim nobody works on is a dead lock, not progress.
+- 2026-12-11T01:34Z — Buffy: R-010 is not waiting on Andy. The deploy exists:
+  Vercel project `avante` (`prj_70hvLA3deK7UBCLOOAPI6yorrM9C`) serves
+  `avanteesports.vercel.app`, last production deploy `READY` and `PROMOTED`.
