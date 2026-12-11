@@ -26,10 +26,10 @@ capture, not this pass's.
 |---|---|---|---|
 | 6 | Lighting: one HDRI, one sun, ACES, matched fog | `published` | The four rules were already true in `components/openworld/render3d.js`: a PMREM'd HDRI per hour with a synthetic fallback, one `DirectionalLight` that casts every shadow, `ACESFilmicToneMapping`, and one `applyMood()` that sets fog colour, fog density, exposure and sun from the same palette. `patches/site-lighting-report/0001` (`c036eee`) adds the measurement — `stats().lighting` — and a gate that fails on a second sun, a second fog or a non-ACES mapping; 5/5. **No value was tuned**: that needs a capture of `/os` at 390 and 1440 wide, devicePixelRatio 2, with `stats().lighting`. |
 | 7 | Roughness variation and normal maps | `open` | Material library in the same file; needs the asset set. |
-| 8 | One reflective surface | `open` | Not started; pick the phone screen, not the road, so the cost is bounded. |
-| 9 | Props within 2 cm of the floor, as a gate | `open` | `scripts/check-fidelity.mjs` has the shape to copy; needs the scene's bbox read. |
-| 10 | Sound, muted by default | `open` | Web Audio; no asset recorded yet. |
-| 11 | Camera weight | `open` | Two lines in the room camera; needs the capture to judge. |
+| 8 | One reflective surface | `done` | `e54e5f25` (site `main`): `screenGlass` in `components/openworld/render3d.js`, one `MeshPhysicalMaterial` at metalness 1, roughness 0.045 and envMapIntensity 1.6 on a single plane 1 cm in front of the centre display. It reflects the scene's own environment map, so there is no second load and no second render. The road stays diffuse. **Not seen**: no capture of the room at 390 or 1440 exists yet, so how strong the reflection reads is still Andy's eye, not this pass's. |
+| 9 | Props within 2 cm of the floor, as a gate | `done` (already true) | `scripts/check-props.mjs` rule 1 is exactly this rule: it parses each prop through `GLTFLoader`, takes `Box3.setFromObject` and fails on `bbox.min.y` outside ±0.02 m. It runs in `prebuild`, so every export runs it. `node scripts/check-props.mjs` exit 0: "6 prop(s) sit on the floor and stay inside the contract", one line per prop with its floor and top height. No code was needed; the item was open because nobody had read the existing gate. |
+| 10 | Sound, muted by default | `done` (already true) | The voice is synthesised, so no asset was ever needed: `createEngine()` in `components/RoomWalk.js` builds one Web Audio graph, `play(kind)` routes step, click, coin and horn through it, and `state.sound` gates every call. `settings.sound` defaults to `false`, so the world is silent until the visitor turns it on at Settings → Audio & Radio (the `Sound` switch in `components/openworld/PauseMenu.js`), and the horn says which way to go when it is off. |
+| 11 | Camera weight | `done` (code) | `8b2c19a7` (site `main`): the walk camera's height is eased toward its target at a quarter per frame, in `components/openworld/render3d.js`, so weight comes from the lag between body and eye rather than from a bigger bob. `state.reduce` takes the target with no lag, because lag is motion. **The judgement is still open**: whether the settle reads as weight or as lag is a thing to look at, and this pass has no capture. |
 | 12 | Collision honesty at door, window, bed, car | `open` | `components/RoomWalk.js`; the four spots are named and testable. |
 | 13 | Tooltips: one at a time, safe areas | `open` | HUD module. |
 | 14 | 44 px touch targets, no key glyphs, sticky sensitivity | `open` | HUD module; the sensitivity maths already exist in `TOOLS`. |
@@ -86,10 +86,11 @@ capture, not this pass's.
 
 ### Totals
 
-7 done on existing code or a check (#1, #2, #32, #34, #44, #45, #46), 3
-published and not landed (#6, #25, #47), 2 partial (#15, #33), 2 blocked on a
-decision only Andy can make (#26, #27), 1 cancelled (#3 — one deployment), and
-34 open with the file or the next change named.
+11 done on existing code or a check (#1, #2, #8, #9, #10, #11, #32, #34, #44,
+#45, #46 — #9 and #10 were already true and are recorded with the gate or the
+code that proves it), 3 published and not landed (#6, #25, #47), 2 partial (#15,
+#33), 2 blocked on a decision only Andy can make (#26, #27), 1 cancelled (#3 —
+one deployment), and 30 open with the file or the next change named.
 
 #46 is closed: its cache was already in `src/app/api/chiro/route.ts`
 (`revalidate = 1800`, an ETag, `stale-while-revalidate=86400`), so it is not
