@@ -11,6 +11,8 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
+
+import { readToken } from "../lib/git-token.mjs";
 import { join } from "node:path";
 
 import { PUSH_TRIES, pushWithRebase } from "../lib/git-push.mjs";
@@ -49,11 +51,8 @@ appears in the same list as GitHub and Vercel. \`publicView()\` in
 process, and it carries a name and a boolean, never a value.
 `;
 
-function token() {
-  const value = process.env.GH_PAT || process.env.GH_DISPATCH_TOKEN;
-  if (!value) throw new Error("no token in the environment: set GH_PAT or GH_DISPATCH_TOKEN");
-  return value;
-}
+// The workflow's own `github.token` is enough, so a repo secret is not needed.
+const token = () => readToken();
 
 function git(cwd, args) {
   return execFileSync(

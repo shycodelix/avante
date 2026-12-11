@@ -20,6 +20,8 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+
+import { readToken } from "../lib/git-token.mjs";
 import { join, resolve } from "node:path";
 
 const REPO = "https://github.com/shycodelix/avanteesports.git";
@@ -29,11 +31,8 @@ const TOUCHED = ["src/components/live-stats.tsx", "src/lib/esports/summary.ts", 
 /** How many times a rejected push is retried after a rebase. */
 const PUSH_TRIES = 3;
 
-function token() {
-  const value = process.env.GH_PAT || process.env.GH_DISPATCH_TOKEN;
-  if (!value) throw new Error("no token in the environment: set GH_PAT or GH_DISPATCH_TOKEN");
-  return value;
-}
+// The workflow's own `github.token` is enough, so a repo secret is not needed.
+const token = () => readToken();
 
 /** A git invocation that never sees the token in its arguments. */
 function git(cwd, args, env) {
