@@ -1,0 +1,601 @@
+From 4b6bf79d4935b10e2e27f6b70551256f279ae150 Mon Sep 17 00:00:00 2001
+From: avante-sync <avante@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 01:06:53 +0000
+Subject: [PATCH] feat(llm): the strongest free lane, paid lanes behind a
+ funded balance, and the money line
+
+---
+ lib/llm/balance.js       | 129 +++++++++++++++++++++++++++
+ lib/llm/router.js        |  68 +++++++++++++-
+ package.json             |   2 +-
+ scripts/test-balance.mjs | 188 +++++++++++++++++++++++++++++++++++++++
+ scripts/test-llm.mjs     |  16 +++-
+ sites-static/serve.js    |  18 +++-
+ 6 files changed, 413 insertions(+), 8 deletions(-)
+ create mode 100644 lib/llm/balance.js
+ create mode 100644 scripts/test-balance.mjs
+
+diff --git a/lib/llm/balance.js b/lib/llm/balance.js
+new file mode 100644
+index 0000000..358f1c3
+--- /dev/null
++++ b/lib/llm/balance.js
+@@ -0,0 +1,129 @@
++/* ---------------------------------------------------------------------------
++   balance — is there money, and may the engine spend any of it?
++
++   Andy's rule, in one place: Paid Mode turns on only when the flag is set AND
++   the provider reports a real remaining balance above a reserve. A balance that
++   is `null` is not "zero" and not "plenty": it is "the provider does not report
++   it", which is not a reason to spend. Any 402 or 403 budget error drops to Free
++   Mode at once, on this isolate, with the reason kept for `/status`.
++
++   The probe is cached for 60 s: one `GET /api/v1/key` per minute, not one per
++   chat message. Nothing here charges a card; the engine only reads.
++   --------------------------------------------------------------------------- */
++
++/** How long one balance read is good for. */
++export const BALANCE_TTL_MS = 60_000;
++
++/** Default reserve: below this many dollars, paid lanes are not used. */
++export const MIN_CREDIT_RESERVE_USD = 0.25;
++
++export const BALANCE_ENDPOINT = "https://openrouter.ai/api/v1/key";
++
++let memo = null;
++
++/** Forget the cached read. Tests need this; production never calls it. */
++export function resetBalanceCache() {
++  memo = null;
++}
++
++/**
++ * Read the key's money state, cached for 60 s.
++ *
++ * Returns `{ ok: false, reason }` when the provider cannot be asked. A failed
++ * read is never "free" and never "funded": it is unknown, and Paid Mode stays
++ * off, because guessing in the user's favour spends their money.
++ */
++export async function readBalance(env = {}, fetchImpl = fetch, now = Date.now()) {
++  const key = env.OPENROUTER_API_KEY;
++  if (!key) return { ok: false, reason: "no-key", at: now };
++  if (memo && memo.key === key && now - memo.at < BALANCE_TTL_MS) return memo.balance;
++  try {
++    const res = await fetchImpl(BALANCE_ENDPOINT, {
++      method: "GET",
++      headers: { authorization: `Bearer ${key}` },
++    });
++    if (!res.ok) {
++      const balance = { ok: false, reason: res.status === 401 ? "bad-key" : `http-${res.status}`, at: now };
++      memo = { key, at: now, balance };
++      return balance;
++    }
++    const body = await res.json();
++    const data = body?.data || {};
++    const balance = {
++      ok: true,
++      at: now,
++      // `null` means the provider does not report a limit, not "unlimited".
++      limitRemaining: numberOrNull(data.limit_remaining),
++      limit: numberOrNull(data.limit),
++      resetAt: data.limit_reset || null,
++      effectiveBudget: numberOrNull(data.effective_budget),
++      usageMonthly: numberOrNull(data.usage_monthly),
++    };
++    memo = { key, at: now, balance };
++    return balance;
++  } catch (error) {
++    const balance = { ok: false, reason: "unreachable", detail: error.message, at: now };
++    memo = { key, at: now, balance };
++    return balance;
++  }
++}
++
++function numberOrNull(value) {
++  if (value === null || value === undefined) return null;
++  const n = Number(value);
++  return Number.isFinite(n) ? n : null;
++}
++
++/**
++ * May the engine use a paid lane? Every clause must hold, and the reason is one
++ * word so `/status` can print it beside "Free Mode".
++ */
++export function paidMode(env = {}, balance) {
++  const reserve = Number.isFinite(Number(env.AVANTE_MIN_CREDIT_RESERVE_USD))
++    ? Number(env.AVANTE_MIN_CREDIT_RESERVE_USD)
++    : MIN_CREDIT_RESERVE_USD;
++  if (String(env.AVANTE_PAID_LANES_ENABLED || "").toLowerCase() !== "true") {
++    return { on: false, reason: "flag-off", reserve };
++  }
++  if (!balance || balance.ok !== true) {
++    return { on: false, reason: balance?.reason || "no-balance", reserve };
++  }
++  if (balance.limitRemaining === null) {
++    // The provider reports no limit, so it reports no money. That is not a
++    // funded key: it is an unknown, and unknown does not spend.
++    return { on: false, reason: "no-limit", reserve };
++  }
++  if (balance.limitRemaining <= reserve) {
++    return { on: false, reason: "below-reserve", reserve };
++  }
++  return { on: true, reason: "funded", reserve };
++}
++
++/** The money line a person reads: a real balance, or the honest free tier. */
++export function moneyLabel(balance) {
++  if (balance && balance.ok === true && balance.limitRemaining !== null) {
++    return `$${balance.limitRemaining.toFixed(2)} left`;
++  }
++  return "Free $0 tier";
++}
++
++/**
++ * A 402 or a budget 403 is the provider saying "no money". Record it on the
++ * circuit so every paid lane is skipped for the rest of this isolate's life,
++ * and so `/status` can name the reason. No retry: asking again spends the same
++ * money that was just refused.
++ */
++export function noteBudgetRefusal(circuit, lane, status, now = Date.now()) {
++  if (!circuit) return null;
++  if (status !== 402 && status !== 403) return null;
++  const reason = status === 402 ? "credits" : "budget";
++  const record = { at: now, lane: lane?.id || lane, status, reason };
++  circuit.paidBlocked = record;
++  if (memo) memo = null;
++  return record;
++}
++
++/** Does this circuit still allow paid lanes? */
++export function paidBlocked(circuit) {
++  return circuit?.paidBlocked || null;
++}
+diff --git a/lib/llm/router.js b/lib/llm/router.js
+index d8b86b4..2c3e6e9 100644
+--- a/lib/llm/router.js
++++ b/lib/llm/router.js
+@@ -52,6 +52,8 @@ export const HEDGE_MAX = 2;
+ // it. It is the live median of the pool, not a guess made on a fast laptop.
+ export const BASELINE_MS = 2500;
+ 
++import { moneyLabel, noteBudgetRefusal, paidBlocked, paidMode } from "./balance.js";
++
+ export const MAX_MESSAGES = 12;
+ export const MAX_CONTENT = 2000;
+ 
+@@ -100,11 +102,35 @@ const PROVIDERS = [
+     // and `~moonshotai/kimi-pro-latest` answered nothing in 6001 ms. A dead model
+     // name is removed from the source, not cooled. `scripts/check-lanes.mjs`
+     // asks the provider again, so a list that rots is a check that fails.
++    // `meta/muse-ember-1.1:free` is the strongest free open-weight lane on the
++    // provider's list (Artificial Analysis Intelligence Index 41). It answered
++    // 200 with real text on 2026-12-11: "pong" in 1359 ms at 800 tokens, and a
++    // two-sentence answer in 2640 ms. It needs the bigger budget below: at 300
++    // tokens it spends the budget on reasoning and sends no text at all.
++    //
++    // Tried and NOT added, because each failed the same real request:
++    // `nvidia/nemotron-3-ultra-550b-a55b:free` and
++    // `nvidia/nemotron-3.5-lightning:free` answered 429 (free daily cap already
++    // spent), and `perplexity/pplx-decider-v1.3:free` answered 400: it is not a
++    // chat model. They come back only after a 200 with usable text.
+     models: [
++      "meta/muse-ember-1.1:free",
+       "recursive/flint-v1.1:free",
+       "z-ai/glm-5.4",
+       "amazon/ergo-1.0",
+     ],
++    // A reasoning model needs room to think before it answers. Every other lane
++    // keeps the pool's 400.
++    tokens: { "meta/muse-ember-1.1:free": 800 },
++    // Paid lanes, in Andy's value order. All three are in the provider's own
++    // catalogue (checked 2026-12-11), and none exists unless `paidMode` says the
++    // key reports a real balance above the reserve. Free lanes stay in front of
++    // them: a paid lane is overflow, not the first answer.
++    paidModels: [
++      "z-ai/glm-5.3-flash",
++      "deepseek/deepseek-v4.1-flash-1017",
++      "minimax/minimax-m3.1-flash",
++    ],
+     headers: (key) => ({
+       authorization: `Bearer ${key}`,
+       "http-referer": "https://shy-jble.freemilk.app",
+@@ -246,6 +272,23 @@ function poolFrom(env) {
+         headers: provider.headers(key),
+         keyed: true,
+         demoted: Boolean(provider.demoted),
++        maxTokens: provider.tokens?.[model] || 400,
++      });
++    }
++  }
++
++  for (const provider of PROVIDERS) {
++    if (!provider.paidModels || !env[provider.keyEnv]) continue;
++    for (const model of provider.paidModels) {
++      pool.push({
++        id: `${provider.id}:${model}`,
++        label: provider.label,
++        tier: provider.tier,
++        model,
++        endpoint: provider.endpoint,
++        headers: provider.headers(env[provider.keyEnv]),
++        keyed: true,
++        paid: true,
+         maxTokens: 400,
+       });
+     }
+@@ -821,12 +864,17 @@ export async function runChat(options = {}) {
+     fallback = () => "",
+     signal = null,
+     onAttempt = null,
++    // Paid Mode comes from `lib/llm/balance.js`, never from the pool itself: a
++    // lane that costs money exists only when the caller has read a funded key.
++    paidOn = false,
++    paidReason = "flag-off",
+   } = options;
+ 
+   const started = Date.now();
+   const attempts = [];
+   const full = buildPool(env);
+-  const pool = pinned ? full.filter((lane) => lane.id === pinned || lane.model === pinned) : full;
++  const base = paidOn ? full : full.filter((lane) => !lane.paid);
++  const pool = pinned ? base.filter((lane) => lane.id === pinned || lane.model === pinned) : base;
+   const cursor = stateOf(circuit).cursor++;
+ 
+   // The rule, written down once: **the first lane that answers wins.** Lanes
+@@ -920,6 +968,9 @@ export async function runChat(options = {}) {
+         status: out.status,
+         timedOut: /timed out/i.test(out.detail || ""),
+       });
++      // "No money" is not a lane problem, it is the account's: it drops every
++      // paid lane at once, with no retry.
++      if (settled.lane.paid) noteBudgetRefusal(circuit, settled.lane, out.status, now);
+     }
+     launchOne();
+     armHedge();
+@@ -965,9 +1016,13 @@ export async function runChat(options = {}) {
+  * `GET /api/llm/health`'s body: every lane that exists, whether it is ready or
+  * cooling, and for how long — plus the sponsor the health check is wearing.
+  */
+-export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.now()) {
++export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.now(), money = null) {
+   const pool = buildPool(env);
+-  const providers = pool.map((lane) => {
++  // A paid lane exists in the pool but is not in play unless the money allows
++  // it, and health says which of the two it is.
++  const gate = money ? paidMode(env, money) : paidMode(env, null);
++  const visible = gate.on ? pool : pool.filter((lane) => !lane.paid);
++  const providers = visible.map((lane) => {
+     const cooling = coolingFor(circuit, lane.id, now);
+     const record = circuit?.stats?.get(lane.id);
+     const tried = Boolean(record && (record.ok > 0 || record.fail > 0));
+@@ -996,6 +1051,8 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
+       // lane in the table.
+       ms: tried ? record.ms : null,
+       tried,
++      // A paid lane is a different promise from a free one, so it is named.
++      paid: Boolean(lane.paid),
+       streak: record?.streak || 0,
+       lastAt: record?.at ? new Date(record.at).toISOString() : null,
+       // What this lane has actually done since the circuit was last reset.
+@@ -1017,6 +1074,11 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
+     // word is: a dead model and a rate-limited lane are both not to be asked.
+     cooling: providers.filter((provider) => provider.retryInMs > 0).map((provider) => provider.id),
+     active: circuit?.lastOk || null,
++    // The money line, in the words a person reads: a real balance, or the
++    // honest free tier. Never a claim of a paid lane while Free Mode is on.
++    money: money ? moneyLabel(money) : "Free $0 tier",
++    paidMode: { on: gate.on, reason: gate.reason, reserve: gate.reserve },
++    paidBlocked: paidBlocked(circuit),
+     sponsor: pickSponsor(""),
+     checkedAt: new Date(now).toISOString(),
+   };
+diff --git a/package.json b/package.json
+index f814ebd..1512f28 100644
+--- a/package.json
++++ b/package.json
+@@ -22,7 +22,7 @@
+     "check:seo:live": "node scripts/check-seo-live.mjs",
+     "check:content": "node scripts/check-content.mjs",
+     "check:api": "node scripts/api-docs.mjs",
+-    "check:llm": "node --test scripts/test-llm.mjs scripts/test-telegram-webhook.mjs",
++    "check:llm": "node --test scripts/test-llm.mjs scripts/test-balance.mjs scripts/test-telegram-webhook.mjs",
+     "check:wasm": "node scripts/check-wasm.mjs",
+     "check:avante": "node scripts/check-avante.mjs && node scripts/smoke-avante.mjs",
+     "check:avante:drift": "node scripts/check-avante-drift.mjs",
+diff --git a/scripts/test-balance.mjs b/scripts/test-balance.mjs
+new file mode 100644
+index 0000000..5c6fc88
+--- /dev/null
++++ b/scripts/test-balance.mjs
+@@ -0,0 +1,188 @@
++/* ---------------------------------------------------------------------------
++   The balance gate: may the engine spend money, and does it say so honestly?
++
++   Andy's rule in five clauses, one test each. The cost of a wrong answer is his
++   card, so the defaults are all "no".
++   --------------------------------------------------------------------------- */
++
++import assert from "node:assert/strict";
++import test from "node:test";
++
++import {
++  BALANCE_ENDPOINT,
++  BALANCE_TTL_MS,
++  MIN_CREDIT_RESERVE_USD,
++  moneyLabel,
++  noteBudgetRefusal,
++  paidBlocked,
++  paidMode,
++  readBalance,
++  resetBalanceCache,
++} from "../lib/llm/balance.js";
++import { buildPool, createCircuit, healthSnapshot, markFailure, runChat } from "../lib/llm/router.js";
++
++const keyResponse = (data, status = 200) =>
++  new Response(JSON.stringify({ data }), { status, headers: { "content-type": "application/json" } });
++
++const funded = (limitRemaining, extra = {}) => ({
++  limit: 10,
++  limit_remaining: limitRemaining,
++  limit_reset: "monthly",
++  effective_budget: limitRemaining,
++  usage_monthly: 0.5,
++  ...extra,
++});
++
++test("the probe reads the key's money and asks the documented endpoint", async () => {
++  resetBalanceCache();
++  const seen = [];
++  const fetchImpl = async (url) => {
++    seen.push(url);
++    return keyResponse(funded(1.75));
++  };
++  const balance = await readBalance({ OPENROUTER_API_KEY: "k" }, fetchImpl, 1_000);
++  assert.deepEqual(seen, [BALANCE_ENDPOINT]);
++  assert.equal(BALANCE_ENDPOINT, "https://openrouter.ai/api/v1/key");
++  assert.equal(balance.ok, true);
++  assert.equal(balance.limitRemaining, 1.75);
++  assert.equal(balance.limit, 10);
++  assert.equal(balance.resetAt, "monthly");
++  assert.equal(balance.effectiveBudget, 1.75);
++  assert.equal(balance.usageMonthly, 0.5);
++});
++
++test("one read is good for a minute, and no longer", async () => {
++  resetBalanceCache();
++  let calls = 0;
++  const fetchImpl = async () => {
++    calls += 1;
++    return keyResponse(funded(1));
++  };
++  await readBalance({ OPENROUTER_API_KEY: "k" }, fetchImpl, 10_000);
++  await readBalance({ OPENROUTER_API_KEY: "k" }, fetchImpl, 10_000 + BALANCE_TTL_MS - 1);
++  assert.equal(calls, 1, "a second chat within the minute must not ask again");
++  await readBalance({ OPENROUTER_API_KEY: "k" }, fetchImpl, 10_000 + BALANCE_TTL_MS + 1);
++  assert.equal(calls, 2, "after the minute it asks again");
++});
++
++test("paid mode needs the flag, and only the flag, to be true", async () => {
++  resetBalanceCache();
++  const balance = await readBalance({ OPENROUTER_API_KEY: "k" }, async () => keyResponse(funded(5)), 1);
++  assert.equal(paidMode({}, balance).on, false);
++  assert.equal(paidMode({ AVANTE_PAID_LANES_ENABLED: "false" }, balance).reason, "flag-off");
++  assert.equal(paidMode({ AVANTE_PAID_LANES_ENABLED: "yes" }, balance).reason, "flag-off");
++  const on = paidMode({ AVANTE_PAID_LANES_ENABLED: "true" }, balance);
++  assert.equal(on.on, true);
++  assert.equal(on.reason, "funded");
++});
++
++test("a null limit is not money: it is unknown, and unknown does not spend", async () => {
++  resetBalanceCache();
++  const balance = await readBalance(
++    { OPENROUTER_API_KEY: "k" },
++    async () => keyResponse({ limit: null, limit_remaining: null, usage_monthly: 0.03 }),
++    1,
++  );
++  assert.equal(balance.ok, true);
++  assert.equal(balance.limitRemaining, null);
++  const gate = paidMode({ AVANTE_PAID_LANES_ENABLED: "true" }, balance);
++  assert.equal(gate.on, false);
++  assert.equal(gate.reason, "no-limit");
++  assert.equal(moneyLabel(balance), "Free $0 tier");
++});
++
++test("the reserve is a floor, and it can be moved", () => {
++  const balance = { ok: true, limitRemaining: 0.2 };
++  assert.equal(paidMode({ AVANTE_PAID_LANES_ENABLED: "true" }, balance).reason, "below-reserve");
++  assert.equal(paidMode({ AVANTE_PAID_LANES_ENABLED: "true", AVANTE_MIN_CREDIT_RESERVE_USD: "0.1" }, balance).on, true);
++  assert.equal(MIN_CREDIT_RESERVE_USD, 0.25);
++  assert.equal(paidMode({ AVANTE_PAID_LANES_ENABLED: "true" }, { ok: true, limitRemaining: 1 }).reserve, 0.25);
++});
++
++test("an unreadable balance is never a funded one", async () => {
++  resetBalanceCache();
++  const unreachable = await readBalance({ OPENROUTER_API_KEY: "k" }, async () => { throw new Error("no network"); }, 1);
++  assert.equal(unreachable.ok, false);
++  assert.equal(paidMode({ AVANTE_PAID_LANES_ENABLED: "true" }, unreachable).reason, "unreachable");
++  assert.equal(moneyLabel(unreachable), "Free $0 tier");
++  const noKey = await readBalance({}, async () => keyResponse(funded(9)), 1);
++  assert.equal(noKey.reason, "no-key");
++});
++
++test("the money line is a real balance or the honest free tier", () => {
++  assert.equal(moneyLabel({ ok: true, limitRemaining: 2.5 }), "$2.50 left");
++  assert.equal(moneyLabel({ ok: true, limitRemaining: 0 }), "$0.00 left");
++  assert.equal(moneyLabel(null), "Free $0 tier");
++});
++
++test("a 402 drops every paid lane at once, with the reason kept", async () => {
++  const env = { OPENROUTER_API_KEY: "k" };
++  const circuit = createCircuit();
++  const called = [];
++  const fetchImpl = async (url, init) => {
++    if (url === BALANCE_ENDPOINT) return keyResponse(funded(5));
++    const model = JSON.parse(init.body).model;
++    called.push(model);
++    if (model === "z-ai/glm-5.3-flash") {
++      return new Response(JSON.stringify({ error: { code: 402, message: "openrouter_credits" } }), { status: 402 });
++    }
++    return new Response(JSON.stringify({ choices: [{ message: { content: "free answer." } }] }), {
++      status: 200,
++      headers: { "content-type": "application/json" },
++    });
++  };
++  // Pinned to a paid lane: the provider says there is no money.
++  await runChat({ env, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, paidOn: true, pinned: "openrouter:z-ai/glm-5.3-flash", fallback: () => "facts" });
++  const blocked = paidBlocked(circuit);
++  assert.equal(blocked.reason, "credits");
++  assert.equal(blocked.status, 402);
++  assert.equal(blocked.lane, "openrouter:z-ai/glm-5.3-flash");
++
++  // With the refusal recorded, the caller passes paidOn: false, and no paid lane
++  // is in the pool it races.
++  called.length = 0;
++  const out = await runChat({ env, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, paidOn: false, fallback: () => "facts" });
++  assert.ok(!called.some((model) => model.endsWith("-flash") || model.includes("flash-1017")), `a paid lane was asked: ${called.join(", ")}`);
++  assert.equal(out.fallback, false);
++});
++
++test("health hides the paid lanes in Free Mode and names the money", async () => {
++  resetBalanceCache();
++  const env = { OPENROUTER_API_KEY: "k" };
++  const circuit = createCircuit();
++  const free = healthSnapshot(env, circuit, Date.now(), null);
++  assert.equal(free.money, "Free $0 tier");
++  assert.equal(free.paidMode.on, false);
++  assert.ok(free.providers.every((provider) => !provider.paid), "a paid lane is listed in Free Mode");
++
++  const balance = await readBalance(env, async () => keyResponse(funded(3)), 1);
++  const fundedHealth = healthSnapshot(env, { ...circuit }, Date.now(), balance);
++  // The flag is not set in this env, so the lanes stay hidden even with money.
++  assert.ok(fundedHealth.providers.every((provider) => !provider.paid));
++  const rich = { ...env, AVANTE_PAID_LANES_ENABLED: "true" };
++  const paidHealth = healthSnapshot(rich, createCircuit(), Date.now(), balance);
++  assert.equal(paidHealth.paidMode.on, true);
++  assert.equal(paidHealth.money, "$3.00 left");
++  assert.equal(paidHealth.providers.filter((provider) => provider.paid).length, 3);
++});
++
++test("paid lanes are last, and a free lane still answers first", () => {
++  const env = { OPENROUTER_API_KEY: "k", AVANTE_PAID_LANES_ENABLED: "true" };
++  const pool = buildPool(env);
++  const firstFree = pool.findIndex((lane) => !lane.paid);
++  const firstPaid = pool.findIndex((lane) => lane.paid);
++  assert.ok(firstFree >= 0 && firstPaid > firstFree, "a paid lane is ahead of a free one");
++  assert.deepEqual(
++    pool.filter((lane) => lane.paid).map((lane) => lane.model),
++    ["z-ai/glm-5.3-flash", "deepseek/deepseek-v4.1-flash-1017", "minimax/minimax-m3.1-flash"],
++    "Andy's value order",
++  );
++});
++
++test("a failure on a free lane does not touch the paid tier", () => {
++  const circuit = createCircuit();
++  markFailure(circuit, "openrouter:z-ai/glm-5.4", Date.now(), { status: 500 });
++  assert.equal(paidBlocked(circuit), null);
++  assert.equal(noteBudgetRefusal(circuit, { id: "lane" }, 500), null);
++  assert.equal(paidBlocked(circuit), null);
++});
+diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
+index 76fede0..0a93a84 100644
+--- a/scripts/test-llm.mjs
++++ b/scripts/test-llm.mjs
+@@ -75,7 +75,13 @@ test("every configured provider contributes its free models, and the keyless lan
+   // Three, not nine. Every id here answered 200 on the live site; four `:free`
+   // slugs answered 404 and one alias never answered at all, so they are gone
+   // from the source instead of sitting in the pool to be cooled on every cycle.
+-  assert.equal(ids.filter((id) => id.startsWith("openrouter:")).length, 3);
++  // Four now: `meta/muse-ember-1.1:free` answered 200 with real text, so it
++  // joined the table ahead of the slower free lanes.
++  const orLanes = pool.filter((lane) => lane.id.startsWith("openrouter:"));
++  assert.equal(orLanes.filter((lane) => !lane.paid).length, 4);
++  // Paid lanes exist in the table but never in a race without Paid Mode.
++  assert.equal(orLanes.filter((lane) => lane.paid).length, 3);
++  assert.ok(!buildPool({ GROQ_API_KEY: "k" }).some((lane) => lane.paid), "a paid lane without its key");
+   assert.equal(ids.filter((id) => id.startsWith("groq:")).length, 2);
+   assert.equal(ids[ids.length - 1], "pollinations");
+   assert.equal(pool.every((lane) => lane.endpoint.startsWith("https://")), true);
+@@ -626,7 +632,9 @@ test("a 404 marks a lane dead for a day, and a dead alias is not in the pool at
+     return reply("ok");
+   };
+   const messages = [{ role: "user", content: "hi" }];
+-  await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts" });
++  // Pinned, so the 404 is recorded on the lane under test instead of whichever
++  // lane the cold rotation happened to pick.
++  await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts", pinned: "openrouter:recursive/flint-v1.1:free" });
+   assert.equal(waitForStatus(404), DEAD_MS);
+   const dead = healthSnapshot(env, circuit).providers.find((provider) => provider.id === "openrouter:recursive/flint-v1.1:free");
+   assert.equal(dead.state, "missing-model");
+@@ -672,7 +680,9 @@ test("a slow first lane is hedged, so a faster second answer wins the race", asy
+       await sleep(50);
+       return reply("fast");
+     }
+-    await sleep(900);
++    // The reasoning lane is held past the deadline, so this test races the two
++    // lanes it names and not a third that happens to answer "other".
++    await sleep(5000);
+     return reply("other");
+   };
+   const out = await runChat({
+diff --git a/sites-static/serve.js b/sites-static/serve.js
+index d31b377..65ad2ce 100644
+--- a/sites-static/serve.js
++++ b/sites-static/serve.js
+@@ -19,6 +19,7 @@ import {
+   runChat,
+ } from "../lib/llm/router.js";
+ import { localReply, pickSponsor } from "../lib/llm/bots.js";
++import { moneyLabel, paidBlocked, paidMode, readBalance } from "../lib/llm/balance.js";
+ // The prompts are the worker's half of the personas; the browser gets the rest.
+ import { systemFor } from "../lib/llm/prompts.js";
+ 
+@@ -515,12 +516,19 @@ async function chat(request, env, ctx) {
+   const packed = read.rtk ? compressMessages(raw) : { messages: raw, tokensSaved: 0 };
+ 
+   const circuit = circuitFor();
++  // One cached read a minute, and only when a key exists: the money line and
++  // the paid gate come from the same fact.
++  const balance = env.OPENROUTER_API_KEY ? await readBalance(env) : null;
++  const gate = paidMode(env, balance);
++  const blocked = paidBlocked(circuit);
+   const out = await runChat({
+     env,
+     circuit,
+     messages: packed.messages,
+     pinned: read.pinned,
+     onAttempt: noteHop,
++    paidOn: gate.on && !blocked,
++    paidReason: blocked ? `blocked-${blocked.reason}` : gate.reason,
+     fallback: (question) => localReply(read.bot, question),
+   });
+ 
+@@ -547,6 +555,13 @@ async function chat(request, env, ctx) {
+     hops: out.hops,
+     ms: out.ms,
+     tokensSaved: packed.tokensSaved,
++    // The resolved model id that answered, the lane and its time, and the money
++    // state. Never a model name we did not see answer.
++    model: out.route?.model || null,
++    lane: out.route?.id || null,
++    lastMs: out.attempts.find((attempt) => attempt.lane === out.route?.id)?.ms ?? null,
++    money: moneyLabel(balance),
++    paidMode: { on: gate.on && !blocked, reason: blocked ? `blocked-${blocked.reason}` : gate.reason },
+     attempts: out.attempts.map(({ lane, status, ms }) => ({ lane, status, ms })),
+     sponsor: pickSponsor(question),
+     checkedAt: new Date().toISOString(),
+@@ -558,10 +573,11 @@ async function chat(request, env, ctx) {
+    so a badge never reads a stale route. */
+ async function llmHealth(env) {
+   await ready();
++  const balance = env.OPENROUTER_API_KEY ? await readBalance(env) : null;
+   return json({
+     status: "ok",
+     site: "shycodelix",
+-    ...healthSnapshot(env, circuitFor()),
++    ...healthSnapshot(env, circuitFor(), Date.now(), balance),
+     recent: [...recent].reverse(),
+   });
+ }
+-- 
+2.43.0
+
