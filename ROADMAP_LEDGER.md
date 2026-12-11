@@ -35,6 +35,8 @@ the live read, not an intention.
 | R-015 | 24/7 heartbeat takes the top `[ ]` item, one at a time, ledger line as the lock | shycodelix/avante | `scripts/heartbeat.mjs`, `scripts/ava-worker.mjs`, `.github/workflows/ava.yml`, `.github/workflows/ava-worker.yml` | `[!] waiting-on-andy` | code in `0567fbe`: heartbeat 8/8 and ava-worker 4/4 tests green, `release` proven on R-010's dead claim; `ava.yml` is live, the listener still needs landing | account |
 | R-018 | Site lint is shallow: 0 findings is 0 for nine core rules, not 0 for the repo | shycodelix-site | `eslint.config.js`, `lib/`, `scripts/` | `[ ]` | six standard rules added on top (`no-unused-vars`, `no-undef`, `no-shadow`, `eqeqeq`, `no-var`, `prefer-const`) report **3348** at `555fa1b`; 591 auto-fixable | — |
 
+| R-019 | Section 19: the rules in one place, integrations as data, a skill router shared by every surface | shycodelix/avante | `packages/avante-engine-sdk/src/{skills,integrations}.js`, `registry/{skills,integrations}.json`, `scripts/test-skills.mjs` | `[ ]` | written this turn, **not run**: the shell was unavailable, so `test-skills.mjs` and `check:guards` were never executed and nothing was committed | — |
+
 ## Next Queue
 
 Append new follow-ups here, newest last. A heartbeat picks the top `[ ]` row of
