@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the pick is printed in a reply and in the plan, and the doc is generated (dfe505f)
 - a router that reads the registry, and integrations as data (082e9bc)
 - R-010's pass lands the esports stats block, and a beat skips a row it cannot work (5896c09)
 - the pass reports the commit it landed, and a pass that did not land keeps the row open (817b77d)
@@ -139,6 +140,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (60cb5c0)
 - rebuild the avante engine (e1460d0)
 - rebuild the avante engine (43683d7)
 - rebuild the avante engine (db1ef3f)
@@ -300,6 +302,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-019 is not claimed until a run holds it (5913ec6)
 - R-020 has no run id yet, so it is not claimed (8c89a9a)
 - record the deploy id for R-010 (daec342)
 - R-011 measured at zero, and R-018 records how shallow that zero is (99be384)
@@ -403,4 +406,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 483 commits scanned -->
+<!-- 487 commits scanned -->
