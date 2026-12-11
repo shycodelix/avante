@@ -33,13 +33,13 @@ the live read, not an intention.
 | R-013 | Andy's 49-item list, in order | shycodelix-site | per item | `[ ]` | — | — |
 | R-014 | Manager renamed to Ava (`/ava`, `/buffy` kept as alias, rail) | shycodelix/avante | `packages/avante-engine-sdk/src/ai-cli.js`, `docs/CLI.md` | `[x] f823754 2026-12-11T01:52Z` | `node --test scripts/test-ai-cli.mjs` 44/44: `/buffy` parses to `ava` with `known: true`, and the list names both | — |
 | R-015 | 24/7 heartbeat takes the top `[ ]` item, one at a time, ledger line as the lock | shycodelix/avante | `scripts/heartbeat.mjs`, `scripts/ava-worker.mjs`, `.github/workflows/ava.yml`, `.github/workflows/ava-worker.yml` | `[x] e57b922 2026-12-11T02:44Z` | run `48700417886`: claim `6cd2cf5`, dispatch, pass, landing `e57b922`, ledger line `2e31a29` — all five with no hand on it. The last missing piece was not code: Actions does not put the job's token into a step's environment, so the pass found nothing to push with; `ava-worker.yml` sets `GITHUB_TOKEN` on the pass step (`d1b5114`) | — |
-| R-018 | Site lint is shallow: 0 findings is 0 for nine core rules, not 0 for the repo | shycodelix-site | `eslint.config.js`, `lib/`, `scripts/` | `[ ]` | six standard rules added on top (`no-unused-vars`, `no-undef`, `no-shadow`, `eqeqeq`, `no-var`, `prefer-const`) report **3348** at `555fa1b`; 591 auto-fixable | — |
+| R-018 | Site lint is shallow: 0 findings is 0 for nine core rules, not 0 for the repo | shycodelix-site | `eslint.config.js`, `lib/`, `scripts/` | `[ ]` | two patch sets published: `patches/site-lint-rules/0001` (the six rules, the globals, two documented exemptions) and `0002` (all 327 findings fixed). Both apply to `d424e57` in order and replay to themselves; the gate ran in the clone before they were cut — `eslint .` exit 0 with the six rules on, `npm test` 475/475, `npm run build:export` green. 327 in the site's own source; 620 more are vendored skills and wasm output and are ignored with a reason. Marked `[x]` by whoever lands it, with the site's own sha | — |
 
 | R-019 | Section 19: the rules in one place, integrations as data, a skill router shared by every surface | shycodelix/avante | `packages/avante-engine-sdk/src/{skills,integrations}.js`, `registry/{skills,integrations}.json`, `scripts/{test-skills,skills-doc}.mjs`, `docs/SKILLS.md` | `[x] 2e31a29 2026-12-11T02:44Z` | code and tests green at `dfe505f` (skills 14/14, heartbeat 10/10, guards 28/28); pass `scripts/passes/R-019.mjs` waits for a run | — |
 
 | R-020 | The bot printed the model's planning as the answer, and the reply had no shape | shycodelix-site | `lib/llm/router.js`, `scripts/test-llm.mjs` | `[x] db6f5cd 2026-12-11T04:20Z` | reasoning fields are no longer answers and planning lines are stripped: `node --test scripts/test-llm.mjs` 42/42, `npm test` 471/471; patch `patches/bot-answer-shape/0001`, landed by the site worker run `48696858048`, deploy `dpl_3xSnfRskVhNpQaK2e6jriA8y9VjE` READY (read by Andy). The empty-prompt symptom did NOT reproduce: the built body is `prompt: "go next"`, and with facts the user message is `"go next"` (len 7) | — |
-| R-021 | The caption scrim: every caption clears 4.5:1, worst case named by the CI check | shycodelix-site | `components/`, `scripts/caption-contrast.mjs` | `[ ]` | patch set `patches/caption-scrim/0001` published: applies to `a9b0073`, replays to itself, `scripts/test-caption-scrim.mjs` 1/1 (12.1:1 over white). The browser sweep runs in the site's CI and cannot run here (no libglib, no root). Marked `[x]` by whoever lands it, with the site's own sha | — |
-| R-022 | The workbench phone: `.ow-phone` is in the DOM and its pressed state is a boolean, not the string `"true"` | shycodelix-site | `components/RoomWalk.js`, `scripts/workbench-browser.mjs` | `[ ]` | patch set `patches/workbench-phone/0001` published: applies to `a9b0073`, replays to itself, `scripts/test-phone-state.mjs` 2/2. **The browser flow is unproven here** (no browser on this machine); a red site CI run will say whether the press reaches the world (`phoneOpen: true`) or not | — |
+| R-021 | The caption scrim: every caption clears 4.5:1, worst case named by the CI check | shycodelix-site | `components/`, `scripts/caption-contrast.mjs` | `[x] f0d62b2 2026-12-11T03:21Z` | landed by the site worker at `f0d62b2`: `app/globals.css` carries `rgba(30, 22, 51, 0.88)` and `scripts/test-caption-scrim.mjs` is in the tree; the worker ran `npm ci`, `npm run check:llm` and `npm test` before it committed. The scrim's floor is arithmetic from the stylesheet (12.1:1 over the brightest pixel a photo can hold), so the landing is the whole proof; the pixel sweep runs in the site's own CI | — |
+| R-022 | The workbench phone: `.ow-phone` is in the DOM and its pressed state is a boolean, not the string `"true"` | shycodelix-site | `components/RoomWalk.js`, `scripts/workbench-browser.mjs` | `[x] f0d62b2 2026-12-11T03:21Z` | landed by the site worker at `f0d62b2`: `components/RoomWalk.js` line 643 publishes `phone: Boolean(phone)` and `scripts/test-phone-state.mjs` is in the tree (2/2). **The browser flow is still unproven**: the press reaching the world is what `scripts/workbench-browser.mjs` reads as `phoneOpen`, and that needs a browser. Andy dispatched the site's `ci.yml` at `f0d62b2`, and a push made with `GITHUB_TOKEN` starts no workflow of its own — so that dispatch, not a later push, is the signal | — |
 | R-023 | `/api/health` warms one lane per cold isolate, so the count is never a permanent zero | shycodelix-site | `lib/llm/warm.js`, `sites-static/serve.js` | `[x] 1bafea8 2026-12-11T02:58Z` | live read after deploy: `ready: 1`, `readyLanes: ["openrouter:meta/muse-ember-1.1:free"]`, first request, no chat before it | — |
 | R-024 | Pollinations leaves the pool and "we ball." leaves the words (Andy's words) | shycodelix-site, shycodelix/avante | `lib/llm/router.js`, `sites-static/serve.js`, `packages/avante-engine-sdk/src/ai-cli.js` | `[x] a9b0073 2026-12-11T03:11Z` | live read after deploy: `lanes: 4`, `ready: 1`, `readyLanes: ["openrouter:meta/muse-ember-1.1:free"]`, no pollinations id. Patch set `patches/pollinations-removal/0001` (apply-check on `1bafea8` ok, site 475/475, avante guards 36/36) | — |
 
@@ -52,9 +52,28 @@ the table above, not from this list.
   lane answer into the bot's free-text replies too, not only `/model` and `/status`.
 - R-017 — `muse-ember` answered 200 but with no usable text on one live turn
   (health `error`); measure whether its 800-token budget is enough with the site's
-  system prompt.
+  system prompt. **Measured 2026-12-11:** the budget is the cause. At
+  `max_tokens: 800` the same lane, `openrouter/free`, answers `finish_reason:
+  length` with empty `content`; at 2000 it answers in 1.2 s with
+  `reasoning_tokens: 272` (`muse-ember`: 395), because the planning is spent out
+  of the same budget as the answer. The fix is a budget that covers reasoning
+  plus reply, not a filter on the empty reply.
 
 ## Log
+
+- 2026-12-11T04:25Z — Buffy: R-021 and R-022 landed in one site worker run at
+  `f0d62b2`. The beat then claimed and released R-021 twice (`48704415634`,
+  `48706243306`); both were the publish route failing, not the change: the
+  helper pushed to `main` on a repo whose default is `master`, and its fetch did
+  not move `origin/master`, so the rebase was a no-op and the push was refused.
+  `scripts/lib/git-push.mjs` now fetches with an explicit forced refspec.
+- 2026-12-11T04:25Z — Buffy: probed the new free lanes with a live key. Four
+  (`nemotron-3-ultra`, `gemma-4-31b`, `nemotron-3.5-super-vl`,
+  `nemotron-3.5-lightning`) answered `429` — alive, rate-limited from this host,
+  no text. `openrouter/free` and `muse-ember` answered `200` with real text once
+  the budget covered their reasoning. No lane is added to the pool on a probe
+  that produced no text.
+
 
 - 2026-12-11T01:34Z — Buffy: R-011's claim by run `48691259667` was cleared. That run
   failed at the dispatch step (no token in the repo secrets), so no worker ever

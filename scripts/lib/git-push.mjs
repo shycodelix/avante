@@ -24,7 +24,10 @@ export function pushWithRebase({ gitRun, branch, tries = PUSH_TRIES, note = () =
   let last = "";
   for (let attempt = 1; attempt <= tries; attempt += 1) {
     try {
-      gitRun(["fetch", "--quiet", "origin", branch]);
+      // The refspec is explicit and forced on purpose: a plain `git fetch origin
+      // master` sometimes leaves `origin/master` at its old commit, so the rebase
+      // below becomes a no-op and the push is refused while the work looks clean.
+      gitRun(["fetch", "--quiet", "origin", `${branch}:refs/remotes/origin/${branch}`, "--force"]);
       // A previous attempt may have left a rebase half done; start clean.
       try {
         gitRun(["rebase", "--abort"]);
