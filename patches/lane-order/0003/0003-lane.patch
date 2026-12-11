@@ -1,0 +1,679 @@
+From 480613767eb705be380c7d0b40f13244df61f41e Mon Sep 17 00:00:00 2001
+From: avante-sync <avante@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 00:35:35 +0000
+Subject: [PATCH] fix(llm): throttle the lanes that hang or error, drop the
+ dead model ids, and never return half a reply
+
+---
+ lib/llm/router.js        | 241 ++++++++++++++++++++++++++++++++-------
+ scripts/check-lanes.mjs  |  89 +++++++++++++++
+ scripts/lanes-source.mjs |   7 ++
+ scripts/test-llm.mjs     | 129 ++++++++++++++++++++-
+ 4 files changed, 420 insertions(+), 46 deletions(-)
+ create mode 100644 scripts/check-lanes.mjs
+ create mode 100644 scripts/lanes-source.mjs
+
+diff --git a/lib/llm/router.js b/lib/llm/router.js
+index d157c03..0845abd 100644
+--- a/lib/llm/router.js
++++ b/lib/llm/router.js
+@@ -19,7 +19,20 @@ import { scrubReply } from "./policy.js";
+ 
+ // A hop that has not produced a first token in six seconds is not going to be
+ // the free model that saves this request, and the visitor is still waiting.
+-export const HOP_TIMEOUT_MS = 6000;
++export const HOP_TIMEOUT_MS = 8000;
++// The hard deadline for one lane, and the numbers that take a lane out of the
++// race. Andy's words: a model that does not answer must not cost a cycle.
++export const LANE_DEADLINE_MS = 8000;
++export const TIMEOUT_COOL_MS = 10 * 60_000;
++export const TIMEOUT_COOL_REPEAT_MS = 60 * 60_000;
++export const ERROR_COOL_MS = 60_000;
++export const ERROR_COOL_REPEAT_MS = 60 * 60_000;
++export const RATE_LIMIT_MS = 60_000;
++export const REMOVED_MS = 24 * 60 * 60_000;
++// A lane slower than this many times the median of the lanes that answered in
++// the last hour is dropped from the race, not just ranked lower.
++export const SLOW_FACTOR = 2;
++export const SLOW_WINDOW_MS = 60 * 60_000;
+ // First offence waits 90 seconds; each repeat doubles, capped at fifteen minutes.
+ export const COOLDOWN_MS = 90_000;
+ export const COOLDOWN_MAX_MS = 15 * 60_000;
+@@ -74,15 +87,17 @@ const PROVIDERS = [
+     // ad-funded premium open-weight ones. `~…-latest` slugs are OpenRouter's
+     // own always-current aliases. Anything not on the live list is a dead lane
+     // that answers a 404, so the table only carries what the catalogue named.
++    // Only ids that answered 200 with usable text on the live site are here.
++    // Deleted 2026-12-11, each measured on production: four answered 404
++    // (`meta-llama/llama-3.3-70b-instruct:free`, `qwen/qwen-2.5-coder-32b-instruct:free`,
++    // `deepseek/deepseek-r1-distill-llama-70b:free`, `mistralai/mistral-small-3.1-24b-instruct:free`)
++    // and `~moonshotai/kimi-pro-latest` answered nothing in 6001 ms. A dead model
++    // name is removed from the source, not cooled. `scripts/check-lanes.mjs`
++    // asks the provider again, so a list that rots is a check that fails.
+     models: [
+       "recursive/flint-v1.1:free",
+       "z-ai/glm-5.4",
+       "amazon/ergo-1.0",
+-      "~moonshotai/kimi-pro-latest",
+-      "meta-llama/llama-3.3-70b-instruct:free",
+-      "qwen/qwen-2.5-coder-32b-instruct:free",
+-      "deepseek/deepseek-r1-distill-llama-70b:free",
+-      "mistralai/mistral-small-3.1-24b-instruct:free",
+     ],
+     headers: (key) => ({
+       authorization: `Bearer ${key}`,
+@@ -376,36 +391,111 @@ export function coolingFor(circuit, laneId, now = Date.now()) {
+   return until && until > now ? until - now : 0;
+ }
+ 
+-/** Why a lane is out, from the status it gave. */
++/**
++ * Why a lane is out, from the status it gave, in one word. The health page
++ * prints this, so a lane that is out says which of the reasons it is.
++ */
++export function reasonFor({ status = 0, timedOut = false, streak = 0 } = {}) {
++  if (timedOut) return "timeout";
++  if (status === 401 || status === 403) return "bad-key";
++  if (status === 404 || status === 410) return "missing-model";
++  if (status === 429) return "rate-limit";
++  if (status >= 500 || status <= 0) return "error";
++  return "error";
++}
++
++/** Why a lane is out, from the status it gave. Kept for the callers that ask. */
+ export function waitForStatus(status) {
+   if (status === 401 || status === 403) return BAD_KEY_MS;
+-  if (status === 404) return DEAD_MS;
++  if (status === 404 || status === 410) return DEAD_MS;
++  if (status === 429 || status === 0 || status >= 500) return RATE_LIMIT_MS;
+   return 0;
+ }
+ 
+-export function markFailure(circuit, laneId, now = Date.now(), { ms = null, waitMs = 0 } = {}) {
++/**
++ * Take a lane out, for the length of time its failure earns.
++ *
++ *   timeout       10 min, then an hour if the next try times out too
++ *   bad key       6 h
++ *   dead model    24 h
++ *   429           60 s
++ *   5xx / network 60 s, then an hour when three in a row do it
++ *   3 in a day    24 h ("removed"); it comes back for one probe after that
++ *
++ * `record.streak` is the failures in a row and `record.day` is how many of them
++ * landed on the same date, which is what the 24 h removal counts.
++ */
++export function markFailure(circuit, laneId, now = Date.now(), { ms = null, status = 0, timedOut = false, waitMs = 0 } = {}) {
+   const state = stateOf(circuit);
+   if (!state.stats) state.stats = new Map();
+-  const record = state.stats.get(laneId) || { ok: 0, fail: 0 };
+-  state.stats.set(laneId, { ok: record.ok, fail: record.fail + 1, at: now, ms: record.ms || ms || 0 });
++  const record = state.stats.get(laneId) || { ok: 0, fail: 0, streak: 0, day: "", dayFails: 0, touts: 0 };
++  const streak = (record.streak || 0) + 1;
++  const today = new Date(now).toISOString().slice(0, 10);
++  const dayFails = (record.day === today ? record.dayFails || 0 : 0) + 1;
++  const touts = timedOut ? (record.touts || 0) + 1 : 0;
++  const reason = reasonFor({ status, timedOut, streak });
++
++  let wait = waitMs || 0;
++  if (timedOut) wait = Math.max(wait, touts >= 2 ? TIMEOUT_COOL_REPEAT_MS : TIMEOUT_COOL_MS);
++  else if (status === 401 || status === 403) wait = Math.max(wait, BAD_KEY_MS);
++  else if (status === 404 || status === 410) wait = Math.max(wait, DEAD_MS);
++  else if (status === 429) wait = Math.max(wait, RATE_LIMIT_MS);
++  // Two errors in a row is already a bad run; the third failure in a day is the
++  // removal below, which is stronger than the hour.
++  else wait = Math.max(wait, streak >= 2 ? ERROR_COOL_REPEAT_MS : ERROR_COOL_MS);
++
++  // Three failures in one day is not a bad minute, it is a bad lane. It comes
++  // back after 24 h for one probe; a failed probe puts it out for another day.
++  // A lane that was removed comes back for one probe; a failed probe puts it
++  // out for another day, which is the rule Andy wrote.
++  const removed = dayFails >= 3 || record.reason === "removed";
++  if (removed) wait = Math.max(wait, REMOVED_MS);
++
++  state.stats.set(laneId, {
++    ok: record.ok,
++    fail: record.fail + 1,
++    at: now,
++    ms: record.ms || ms || 0,
++    streak,
++    day: today,
++    dayFails,
++    touts,
++    reason: removed ? "removed" : reason,
++  });
+   const failures = (state.cooldown.get(laneId + "|count") || 0) + 1;
+   state.cooldown.set(laneId + "|count", failures);
+-  const backoff = Math.min(COOLDOWN_MS * 2 ** (failures - 1), COOLDOWN_MAX_MS);
+-  // A refusal that will repeat (a bad key, a dead model) is not a throttle: it
+-  // gets its own long wait, and it is the reason the first hop of the next
+-  // request is a lane that can answer.
+-  const wait = Math.max(backoff, waitMs || 0);
+   state.cooldown.set(laneId, now + wait);
+   state.lastAttempt = {
+     lane: laneId,
+     at: new Date(now).toISOString(),
+     ok: false,
+     failures,
++    reason: removed ? "removed" : reason,
+     until: new Date(now + wait).toISOString(),
+   };
+   return wait;
+ }
+ 
++/** The median measured time of the lanes that answered inside the window. */
++export function medianMs(circuit, now = Date.now()) {
++  const state = stateOf(circuit);
++  const times = [...(state.stats || new Map())]
++    .filter(([, record]) => record.ok > 0 && Number(record.ms) > 0 && now - (record.at || 0) <= SLOW_WINDOW_MS)
++    .map(([, record]) => Number(record.ms))
++    .sort((a, b) => a - b);
++  if (times.length < 2) return 0;
++  const mid = Math.floor(times.length / 2);
++  return times.length % 2 ? times[mid] : Math.round((times[mid - 1] + times[mid]) / 2);
++}
++
++/** A lane that answered, but too slowly to wait on again. */
++export function isSlow(circuit, laneId, now = Date.now()) {
++  const median = medianMs(circuit, now);
++  if (!median) return false;
++  const record = stateOf(circuit).stats?.get(laneId);
++  return Boolean(record && Number(record.ms) > median * SLOW_FACTOR);
++}
++
+ export function markSuccess(circuit, laneId, now = Date.now(), ms = null) {
+   const state = stateOf(circuit);
+   if (!state.stats) state.stats = new Map();
+@@ -417,7 +507,17 @@ export function markSuccess(circuit, laneId, now = Date.now(), ms = null) {
+   // Success halves the failure count rather than clearing it: a lane that
+   // answered once after nine refusals is not a reliable lane yet, and a record
+   // that forgets is a record that cannot say "usually fine, sometimes not".
+-  state.stats.set(laneId, { ok: record.ok + 1, fail: Math.floor(record.fail / 2), at: now, ms: ema });
++  state.stats.set(laneId, {
++    ok: record.ok + 1,
++    fail: Math.floor(record.fail / 2),
++    at: now,
++    ms: ema,
++    streak: 0,
++    day: record.day || "",
++    dayFails: 0,
++    touts: 0,
++    reason: "ok",
++  });
+   state.cooldown.delete(laneId);
+   state.cooldown.delete(laneId + "|count");
+   state.lastOk = laneId;
+@@ -588,15 +688,50 @@ export function replyFrom(data) {
+     typeof data?.text === "string" ? data.text : "",
+   ];
+   const raw = candidates.find((text) => typeof text === "string" && text.trim()) || "";
+-  return String(raw).replace(/```[a-z]*\n?/gi, "").trim().slice(0, 1400);
++  const cleaned = String(raw).replace(/```[a-z]*\n?/gi, "").trim();
++  // The cap is a slice, and a slice cuts mid-word. 1400 characters is the
++  // budget; what comes back is whole sentences inside it.
++  const capped = cleaned.length > 1400 ? lastWholeSentence(cleaned.slice(0, 1400)) : cleaned;
++  return capped;
++}
++
++/**
++ * The text up to its last end of sentence. The live site once answered
++ * `"pong. FREEMILK_AI.EXE, running on Ergo by"` — a token cap, returned as if it
++ * were a finished thought. A reply leaves this function whole, or it leaves
++ * empty and the next lane gets the request.
++ */
++export function lastWholeSentence(text) {
++  const value = String(text || "").trim();
++  if (!value) return "";
++  const match = value.match(/^[\s\S]*[.!?](?=\s|$)/);
++  return match ? match[0].trim() : "";
++}
++
++/** The finish reason the provider sent, if it sent one. */
++export function finishReasonOf(data) {
++  return String(
++    data?.choices?.[0]?.finish_reason ||
++      data?.candidates?.[0]?.finishReason ||
++      data?.stop_reason ||
++      ""
++  ).toLowerCase();
+ }
+ 
+ async function hop(lane, messages, { fetchImpl, timeoutMs, signal }) {
+   const clock = new AbortController();
+   let timedOut = false;
++  // The deadline is ours, not the transport's. A fetch that ignores its abort
++  // signal — a hung socket, a provider that never sends the last byte — must
++  // still end this lane, so the fetch is raced against a timer that rejects.
++  let trip;
++  const deadline = new Promise((_, reject) => {
++    trip = reject;
++  });
+   const timer = setTimeout(() => {
+     timedOut = true;
+     clock.abort();
++    trip(new Error("deadline"));
+   }, timeoutMs);
+ 
+   const forward = () => clock.abort();
+@@ -607,17 +742,20 @@ async function hop(lane, messages, { fetchImpl, timeoutMs, signal }) {
+ 
+   const started = Date.now();
+   try {
+-    const res = await fetchImpl(lane.endpoint, {
+-      method: "POST",
+-      headers: { "content-type": "application/json", ...lane.headers },
+-      body: JSON.stringify({
+-        model: lane.model,
+-        temperature: 0.6,
+-        max_tokens: lane.maxTokens || 400,
+-        messages,
++    const res = await Promise.race([
++      fetchImpl(lane.endpoint, {
++        method: "POST",
++        headers: { "content-type": "application/json", ...lane.headers },
++        body: JSON.stringify({
++          model: lane.model,
++          temperature: 0.6,
++          max_tokens: lane.maxTokens || 400,
++          messages,
++        }),
++        signal: clock.signal,
+       }),
+-      signal: clock.signal,
+-    });
++      deadline,
++    ]);
+ 
+     const ms = Date.now() - started;
+     if (!res.ok) {
+@@ -629,9 +767,17 @@ async function hop(lane, messages, { fetchImpl, timeoutMs, signal }) {
+     let data = null;
+     try { data = await res.json(); } catch {}
+     const reply = replyFrom(data || {});
+-    return reply
+-      ? { ok: true, status: res.status, reply, ms }
+-      : { ok: false, status: res.status, detail: "empty reply", ms, retry: false };
++    if (!reply) return { ok: false, status: res.status, detail: "empty reply", ms, retry: false };
++    // A reply that stopped at its token cap is cut, not finished. Keep the whole
++    // sentences; if there are none, this is not an answer and the lane fails.
++    const reason = finishReasonOf(data || {});
++    if (reason === "length" || reason === "max_tokens") {
++      const whole = lastWholeSentence(reply);
++      return whole
++        ? { ok: true, status: res.status, reply: whole, ms, cut: true }
++        : { ok: false, status: res.status, detail: "cut before a sentence ended", ms, retry: false };
++    }
++    return { ok: true, status: res.status, reply, ms, cut: false };
+   } catch (error) {
+     const ms = Date.now() - started;
+     const detail = timedOut ? `timed out after ${timeoutMs}ms` : `${error?.name || "fetch"} ${error?.message || ""}`.trim();
+@@ -658,7 +804,7 @@ export async function runChat(options = {}) {
+     fetchImpl = globalThis.fetch,
+     circuit = DEFAULT_CIRCUIT,
+     now = Date.now(),
+-    timeoutMs = HOP_TIMEOUT_MS,
++    timeoutMs = LANE_DEADLINE_MS,
+     pinned = null,
+     fallback = () => "",
+     signal = null,
+@@ -684,6 +830,13 @@ export async function runChat(options = {}) {
+       attempts.push({ lane: lane.id, status: "cooling", ms: 0 });
+       continue;
+     }
++    // A lane that answered, but at more than twice the median, is not a
++    // candidate: waiting on it is the cost Andy saw. It is dropped from the
++    // race rather than ranked last, and the health page says `slow`.
++    if (!pinned && isSlow(circuit, lane.id, now)) {
++      attempts.push({ lane: lane.id, status: "slow", ms: stateOf(circuit).stats?.get(lane.id)?.ms || 0 });
++      continue;
++    }
+     queue.push(lane);
+   }
+ 
+@@ -746,11 +899,15 @@ export async function runChat(options = {}) {
+         markFailure(circuit, settled.lane.id, now, { ms: out.ms });
+       } else {
+         markSuccess(circuit, settled.lane.id, now, out.ms);
+-        winner = { lane: settled.lane, reply };
++        winner = { lane: settled.lane, reply, cut: Boolean(out.cut) };
+         break;
+       }
+     } else {
+-      markFailure(circuit, settled.lane.id, now, { ms: out.ms, waitMs: waitForStatus(out.status) });
++      markFailure(circuit, settled.lane.id, now, {
++        ms: out.ms,
++        status: out.status,
++        timedOut: /timed out/i.test(out.detail || ""),
++      });
+     }
+     launchOne();
+     armHedge();
+@@ -773,6 +930,7 @@ export async function runChat(options = {}) {
+       hops: attempts.filter((attempt) => attempt.status !== "cooling").length,
+       attempts,
+       ms: Date.now() - started,
++      cut: Boolean(winner.cut),
+       fallback: false,
+     };
+   }
+@@ -786,6 +944,7 @@ export async function runChat(options = {}) {
+     hops: attempts.filter((attempt) => attempt.status !== "cooling").length,
+     attempts,
+     ms: Date.now() - started,
++    cut: false,
+     fallback: true,
+   };
+ }
+@@ -804,13 +963,13 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
+       label: lane.label,
+       model: lane.model,
+       tier: lane.tier,
+-      // Why it is out matters: "cooling" is a throttle, "dead" is a model name
+-      // that no longer exists, "bad-key" is a key the provider refused.
+-      // Half a day is the 404 wait; an hour or more is a refused key. Both are
+-      // far past the 15-minute throttle ceiling, so the threshold is not close.
+-      state: cooling >= DEAD_MS * 0.5 ? "dead" : cooling > 60 * 60_000 ? "bad-key" : cooling ? "cooling" : "ready",
++      // One word for why: ok, slow, timeout, bad-key, missing-model, rate-limit,
++      // error, removed. A lane that is out says so, and never says a key.
++      state: cooling ? record?.reason || "error" : isSlow(circuit, lane.id, now) ? "slow" : "ok",
+       retryInMs: cooling || 0,
+       ms: record?.ms || 0,
++      streak: record?.streak || 0,
++      lastAt: record?.at ? new Date(record.at).toISOString() : null,
+       // What this lane has actually done since the circuit was last reset.
+       ok: record?.ok || 0,
+       fail: record?.fail || 0,
+@@ -826,7 +985,9 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
+     // the state the UI calls "free, no keys": one lane, one built-in responder.
+     keyless: pool.filter((lane) => !lane.keyed).length,
+     providers,
+-    cooling: providers.filter((provider) => provider.state === "cooling").map((provider) => provider.id),
++    // "cooling" is the set of lanes that are out right now, whatever the reason
++    // word is: a dead model and a rate-limited lane are both not to be asked.
++    cooling: providers.filter((provider) => provider.retryInMs > 0).map((provider) => provider.id),
+     active: circuit?.lastOk || null,
+     sponsor: pickSponsor(""),
+     checkedAt: new Date(now).toISOString(),
+diff --git a/scripts/check-lanes.mjs b/scripts/check-lanes.mjs
+new file mode 100644
+index 0000000..577f253
+--- /dev/null
++++ b/scripts/check-lanes.mjs
+@@ -0,0 +1,89 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   check-lanes — ask the provider which free models actually answer.
++
++   The pool in `lib/llm/router.js` names only ids that passed this check. A model
++   id is not a fact that stays true: OpenRouter retires `:free` slugs without
++   notice, and four of them answered 404 on the live site. So this script asks
++   the provider's own catalogue for the free ids, sends each one the same tiny
++   prompt, and prints a table. `--strict` fails when an id in the source no
++   longer answers, which is the check that keeps the pool honest.
++
++   Needs `OPENROUTER_API_KEY` in the environment. It never prints the key.
++   --------------------------------------------------------------------------- */
++
++import { PROVIDERS_FOR_CHECK } from "./lanes-source.mjs";
++
++const KEY = process.env.OPENROUTER_API_KEY || "";
++const DEADLINE_MS = 8000;
++const PROMPT = [{ role: "user", content: "say pong and name your model" }];
++
++if (!KEY) {
++  console.error("check-lanes — OPENROUTER_API_KEY is not set; nothing was asked, so nothing is proven");
++  process.exit(2);
++}
++
++const headers = { authorization: `Bearer ${KEY}`, "content-type": "application/json" };
++
++async function catalogue() {
++  const res = await fetch("https://openrouter.ai/api/v1/models", { headers });
++  if (!res.ok) throw new Error(`catalogue ${res.status}`);
++  const body = await res.json();
++  return (body.data || []).filter((model) => {
++    const price = model?.pricing?.prompt;
++    return price !== undefined && Number(price) === 0;
++  }).map((model) => model.id);
++}
++
++async function ask(model) {
++  const started = Date.now();
++  const clock = new AbortController();
++  const timer = setTimeout(() => clock.abort(), DEADLINE_MS);
++  try {
++    const res = await Promise.race([
++      fetch("https://openrouter.ai/api/v1/chat/completions", {
++        method: "POST",
++        headers,
++        signal: clock.signal,
++        body: JSON.stringify({ model, max_tokens: 40, messages: PROMPT }),
++      }),
++      new Promise((_, reject) => setTimeout(() => reject(new Error("deadline")), DEADLINE_MS)),
++    ]);
++    const ms = Date.now() - started;
++    const text = await res.text();
++    let reported = "";
++    let reply = "";
++    try {
++      const body = JSON.parse(text);
++      reported = body?.model || "";
++      reply = body?.choices?.[0]?.message?.content || "";
++    } catch {}
++    return { model, status: res.status, ms, reported, reply: String(reply).trim().slice(0, 60) };
++  } catch (error) {
++    return { model, status: 0, ms: Date.now() - started, reported: "", reply: "", detail: error.message };
++  } finally {
++    clearTimeout(timer);
++  }
++}
++
++const free = await catalogue();
++console.log(`openrouter: ${free.length} free ids in the catalogue`);
++const rows = [];
++for (const model of free) {
++  const row = await ask(model);
++  rows.push(row);
++  console.log(`${row.status}\t${row.ms}ms\t${row.model}\t${row.reported ? `reports ${row.reported}` : row.detail || ""}`);
++}
++
++const working = rows.filter((row) => row.status === 200 && row.reply).map((row) => row.model);
++console.log(`\nworking free ids (${working.length}):`);
++for (const id of working) console.log(`  ${id}`);
++
++const strict = process.argv.includes("--strict");
++if (strict) {
++  const missing = PROVIDERS_FOR_CHECK.filter((id) => !working.includes(id));
++  if (missing.length) {
++    console.error(`check-lanes — these ids are in the pool but did not answer: ${missing.join(", ")}`);
++    process.exit(1);
++  }
++}
+diff --git a/scripts/lanes-source.mjs b/scripts/lanes-source.mjs
+new file mode 100644
+index 0000000..933f756
+--- /dev/null
++++ b/scripts/lanes-source.mjs
+@@ -0,0 +1,7 @@
++/* The model ids the router ships, read from the router itself so the check and
++   the pool cannot drift: one list, one source of truth. */
++import { buildPool } from "../lib/llm/router.js";
++
++export const PROVIDERS_FOR_CHECK = buildPool({ OPENROUTER_API_KEY: "present" })
++  .filter((lane) => lane.id.startsWith("openrouter:"))
++  .map((lane) => lane.model);
+diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
+index d389309..8045282 100644
+--- a/scripts/test-llm.mjs
++++ b/scripts/test-llm.mjs
+@@ -27,6 +27,11 @@ import {
+   healthSnapshot,
+   waitForStatus,
+   DEAD_MS,
++  LANE_DEADLINE_MS,
++  HEDGE_MS,
++  ERROR_COOL_MS,
++  ERROR_COOL_REPEAT_MS,
++  REMOVED_MS,
+ } from "../lib/llm/router.js";
+ import { bannedRules, scrubReply } from "../lib/llm/policy.js";
+ import { BOTS, localReply, pickSponsor } from "../lib/llm/bots.js";
+@@ -67,9 +72,10 @@ test("every configured provider contributes its free models, and the keyless lan
+   const ids = pool.map((lane) => lane.id);
+   // OpenRouter's table carries only what the live catalogue named — nine
+   // lanes as of the last verification pass.
+-  // Eight, not nine: `~recursive/flint-latest` answered a 404 on the live
+-  // site, so the dead alias is gone from the table rather than retried.
+-  assert.equal(ids.filter((id) => id.startsWith("openrouter:")).length, 8);
++  // Three, not nine. Every id here answered 200 on the live site; four `:free`
++  // slugs answered 404 and one alias never answered at all, so they are gone
++  // from the source instead of sitting in the pool to be cooled on every cycle.
++  assert.equal(ids.filter((id) => id.startsWith("openrouter:")).length, 3);
+   assert.equal(ids.filter((id) => id.startsWith("groq:")).length, 2);
+   assert.equal(ids[ids.length - 1], "pollinations");
+   assert.equal(pool.every((lane) => lane.endpoint.startsWith("https://")), true);
+@@ -241,7 +247,7 @@ test("health says which lane is cooling and for how long", () => {
+   assert.equal(health.mode, "single");
+   assert.equal(health.keyless, 1);
+   assert.deepEqual(health.cooling, ["pollinations"]);
+-  assert.equal(health.providers[0].state, "cooling");
++  assert.equal(health.providers[0].state, "error");
+   assert.ok(health.providers[0].retryInMs > 0);
+   assert.equal(typeof health.sponsor.label, "string");
+ });
+@@ -566,7 +572,12 @@ test("a reply is read from every shape a provider sends", () => {
+   assert.equal(replyFrom(message({ content: "   " })), "", "whitespace is not an answer");
+   // The house cleanup still applies to the shape that won.
+   assert.equal(replyFrom(message({ reasoning_content: "```js\nconst a = 1;\n```" })), "const a = 1;");
+-  assert.equal(replyFrom(message({ content: "x".repeat(2000) })).length, 1400, "the cap is the cap");
++  // The cap is 1400 characters, and what comes back inside it is whole
++  // sentences: a slice that ends mid-word is the truncated reply Andy saw.
++  const long = ("word. ").repeat(400);
++  const capped = replyFrom(message({ content: long }));
++  assert.ok(capped.length <= 1400, `the cap is the cap: ${capped.length}`);
++  assert.ok(capped.endsWith("."), `a capped reply ends on a sentence: ${JSON.stringify(capped.slice(-20))}`);
+ });
+ 
+ /* -------------------------------------------------------------------------
+@@ -615,7 +626,7 @@ test("a 404 marks a lane dead for a day, and a dead alias is not in the pool at
+   await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts" });
+   assert.equal(waitForStatus(404), DEAD_MS);
+   const dead = healthSnapshot(env, circuit).providers.find((provider) => provider.id === "openrouter:recursive/flint-v1.1:free");
+-  assert.equal(dead.state, "dead");
++  assert.equal(dead.state, "missing-model");
+   const after = calls.length;
+   await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts" });
+   assert.ok(!calls.slice(after).includes("recursive/flint-v1.1:free"), "a 404 lane was asked again");
+@@ -723,3 +734,109 @@ test("a lane that cannot answer is never the first attempt", () => {
+   const pool = buildPool(env);
+   assert.equal(pool.find((lane) => lane.id === "openai:gpt-4o-mini").demoted, true);
+ });
++
++/* -------------------------------------------------------------------------
++   Andy's throttle: a lane that hangs, errors or answers late costs one cycle at
++   most, and never the next cycle.
++   ------------------------------------------------------------------------- */
++
++test("a hung transport ends at the deadline, and the next request skips the lane", async () => {
++  const env = { OPENROUTER_API_KEY: "test-openrouter" };
++  const circuit = createCircuit();
++  const calls = [];
++  const fetchImpl = async (url, init) => {
++    const model = JSON.parse(init.body).model;
++    calls.push(model);
++    // This lane never answers and ignores its abort signal.
++    if (model === "z-ai/glm-5.4") return new Promise(() => {});
++    return reply("answered by " + model);
++  };
++  const started = Date.now();
++  // Pinned, so the hung lane is the one asked: that is the cycle Andy pays for.
++  const out = await runChat({ env, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, fallback: () => "facts", pinned: "openrouter:z-ai/glm-5.4" });
++  const took = Date.now() - started;
++  assert.equal(out.fallback, true, "a pinned hung lane has no answer, and the fallback does");
++  assert.ok(took < LANE_DEADLINE_MS + HEDGE_MS + 1500, `the answer took ${took} ms`);
++  const hung = healthSnapshot(env, circuit).providers.find((provider) => provider.id === "openrouter:z-ai/glm-5.4");
++  assert.equal(hung.state, "timeout");
++  assert.ok(hung.retryInMs > 0);
++  calls.length = 0;
++  await runChat({ env, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, fallback: () => "facts" });
++  assert.ok(!calls.includes("z-ai/glm-5.4"), `the hung lane was asked again: ${calls.join(", ")}`);
++});
++
++test("two 500s in a row put a lane out for an hour, three in a day remove it", () => {
++  const circuit = createCircuit();
++  const now = Date.now();
++  assert.equal(markFailure(circuit, "a", now, { status: 500 }), ERROR_COOL_MS);
++  assert.equal(markFailure(circuit, "a", now + 1, { status: 500 }), ERROR_COOL_REPEAT_MS);
++  markFailure(circuit, "b", now, { status: 500 });
++  markFailure(circuit, "b", now + 1, { status: 500 });
++  const wait = markFailure(circuit, "b", now + 2, { status: 502 });
++  assert.equal(wait, REMOVED_MS);
++  assert.equal(circuit.stats.get("b").reason, "removed", "three in a day is a removal");
++  assert.ok(coolingFor(circuit, "b", now + 3) > REMOVED_MS - 100);
++});
++
++test("a removed lane comes back after its window and goes out again if the probe fails", () => {
++  const circuit = createCircuit();
++  const start = Date.now();
++  for (let i = 0; i < 3; i += 1) markFailure(circuit, "lane", start + i, { status: 500 });
++  assert.ok(coolingFor(circuit, "lane", start + 10) > REMOVED_MS - 100);
++  // The window passes: it is a candidate again.
++  assert.equal(coolingFor(circuit, "lane", start + REMOVED_MS + 10), 0);
++  // The one probe fails, so it is out for another day.
++  const wait = markFailure(circuit, "lane", start + REMOVED_MS + 2, { status: 503 });
++  assert.ok(wait >= REMOVED_MS);
++});
++
++test("a lane at more than twice the median is dropped from the race, not ranked last", async () => {
++  const env = { OPENROUTER_API_KEY: "test-openrouter" };
++  const circuit = createCircuit();
++  const now = Date.now();
++  markSuccess(circuit, "openrouter:z-ai/glm-5.4", now, 900);
++  markSuccess(circuit, "openrouter:recursive/flint-v1.1:free", now, 950);
++  markSuccess(circuit, "openrouter:amazon/ergo-1.0", now, 6000);
++  const calls = [];
++  const fetchImpl = async (url, init) => {
++    calls.push(JSON.parse(init.body).model);
++    return reply("ok.");
++  };
++  const out = await runChat({ env, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, fallback: () => "facts" });
++  assert.ok(!calls.includes("amazon/ergo-1.0"), `the slow lane was asked: ${calls.join(", ")}`);
++  assert.ok(out.attempts.some((attempt) => attempt.lane === "openrouter:amazon/ergo-1.0" && attempt.status === "slow"));
++  const health = healthSnapshot(env, circuit).providers.find((provider) => provider.id === "openrouter:amazon/ergo-1.0");
++  assert.equal(health.state, "slow");
++});
++
++test("a reply that stopped at its token cap comes back whole", async () => {
++  const env = { OPENROUTER_API_KEY: "test-openrouter" };
++  const circuit = createCircuit();
++  const fetchImpl = async () =>
++    new Response(
++      JSON.stringify({ choices: [{ finish_reason: "length", message: { content: "pong. FREEMILK_AI.EXE, running on Ergo by" } }] }),
++      { status: 200, headers: { "content-type": "application/json" } },
++    );
++  const out = await runChat({ env, circuit, messages: [{ role: "user", content: "say pong" }], fetchImpl, fallback: () => "facts" });
++  assert.equal(out.reply, "pong.", "the cut half-sentence is not returned");
++  assert.equal(out.cut, true);
++});
++
++test("a reply cut before any sentence ended is not an answer", async () => {
++  const env = { OPENROUTER_API_KEY: "test-openrouter" };
++  const circuit = createCircuit();
++  let calls = 0;
++  const fetchImpl = async () => {
++    calls += 1;
++    if (calls === 1) {
++      return new Response(
++        JSON.stringify({ choices: [{ finish_reason: "length", message: { content: "running on Ergo by" } }] }),
++        { status: 200, headers: { "content-type": "application/json" } },
++      );
++    }
++    return reply("A whole answer.");
++  };
++  const out = await runChat({ env, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, fallback: () => "facts" });
++  assert.equal(out.reply, "A whole answer.");
++  assert.equal(out.cut, false);
++});
+-- 
+2.43.0
+
