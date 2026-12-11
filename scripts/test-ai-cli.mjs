@@ -40,6 +40,8 @@ import {
   MONEY_FREE,
   modelReport,
   statusBrief,
+  MANAGER_NAME,
+  resolveCommandName,
   createAgentSession,
   parseSlash,
   SLASH_COMMANDS,
@@ -509,9 +511,9 @@ test("the ensemble plans one candidate per lane and judges only on evidence", ()
 /* ---------- the Telegram surface and the absorption gate ---------- */
 
 test("the bot's commands are the registry, and a sentence is a prompt, not an error", () => {
-  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "buffy", "model", "status", "improve", "absorb", "clear", "reset"]);
+  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "ava", "buffy", "model", "status", "improve", "absorb", "clear", "reset"]);
   const buffy = parseTelegramCommand("/buffy re-record the bench");
-  assert.equal(buffy.command, "buffy");
+  assert.equal(buffy.command, "ava", "the old name resolves to the new one");
   assert.equal(buffy.arg, "re-record the bench");
   assert.equal(buffy.known, true);
   assert.equal(parseTelegramCommand("fix the bench"), null, "a sentence is a prompt");
@@ -686,4 +688,31 @@ test("the /status brief carries the model report when it has one", () => {
   const plain = statusBrief({ engine: { head: "bc8ba49" } });
   assert.doesNotMatch(plain, /Answered by/);
   assert.doesNotMatch(plain, /Money:/);
+});
+
+test("the manager is Ava, and the old name still answers", () => {
+  assert.equal(MANAGER_NAME, "Ava");
+  // A live command that stops working is the worst outcome of a rename, so the
+  // old name resolves at the door and never reaches a handler.
+  assert.equal(resolveCommandName("buffy"), "ava");
+  assert.equal(resolveCommandName("BUFFY"), "ava");
+  assert.equal(resolveCommandName("ava"), "ava");
+  assert.equal(resolveCommandName("status"), "status");
+
+  const oldName = parseTelegramCommand("/buffy tighten the cuts");
+  assert.equal(oldName.command, "ava");
+  assert.equal(oldName.known, true, "/buffy is still a known command");
+  assert.equal(oldName.arg, "tighten the cuts");
+
+  const newName = parseTelegramCommand("/ava tighten the cuts");
+  assert.equal(newName.command, "ava");
+  assert.equal(newName.known, true);
+
+  // The list names both, and the alias says what it is.
+  const alias = TELEGRAM_COMMANDS.find((entry) => entry.id === "buffy");
+  assert.equal(alias.aliasOf, "ava");
+  assert.match(alias.summary, /old name/i);
+  // The composer's slash list carries the same pair.
+  assert.ok(SLASH_COMMANDS.some((entry) => entry.id === "ava"));
+  assert.ok(SLASH_COMMANDS.some((entry) => entry.id === "buffy" && entry.aliasOf === "ava"));
 });

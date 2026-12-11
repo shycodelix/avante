@@ -16,23 +16,23 @@ Status grammar, one row per item, machine-parseable:
 **Never `[x]` without a check that ran.** The proof column names the command or
 the live read, not an intention.
 
-| Item ID | Item | Repo | Target files | Status | Verification Proof |
-|---|---|---|---|---|---|
-| R-001 | Strongest free lane in the pool (`meta/muse-ember-1.1:free`, 800-token budget), dead ids removed | shycodelix-site | `lib/llm/router.js` | `[x] 4b6bf79 2026-12-11T01:00Z` | `check-lanes --strict` 4/4 pool ids answered; live chat routed `z-ai/glm-5.4` 578 ms |
-| R-002 | Paid lanes behind a funded balance (`AVANTE_PAID_LANES_ENABLED`, reserve 0.25, 402/403 drops all) | shycodelix-site | `lib/llm/balance.js`, `lib/llm/router.js`, `sites-static/serve.js` | `[x] 4b6bf79 2026-12-11T01:00Z` | live `/api/llm/health`: `money: Free $0 tier`, `paidMode: {on: false, reason: "no-limit"}` |
-| R-003 | A reply is whole or marked cut; never half a sentence | shycodelix-site | `lib/llm/router.js` | `[x] 4806137 2026-12-11T00:40Z` | `npm test` 469/469; replies `cut: null` live |
-| R-004 | Lane throttle: 8 s deadline, cooling, removal, slow-lane drop | shycodelix-site | `lib/llm/router.js` | `[x] 4806137 2026-12-11T00:40Z` | `npm test` 469/469; live attempts show `429` flint then `200` glm |
-| R-005 | A lane nobody asked says `unknown`, never `ok` | shycodelix-site | `lib/llm/router.js`, `components/Freemilk.js` | `[x] 2f95e70 2026-12-11T00:43Z` | live health: four lanes `unknown`, `ms: null` |
-| R-006 | The lane check runs in CI on the provider's own catalogue | shycodelix-site | `scripts/check-lanes.mjs`, `.github/workflows/lanes.yml` | `[x] c6b43f4 2026-12-11T00:55Z` | run in this environment: 15 ids asked, 3/3 pool ids 200 |
-| R-007 | `AVANTE_ADS_LIVE` gate on the sponsor footer, never in tools/HUD | shycodelix-site, shycodelix/avante | `packages/avante-engine/src/agent.js`, `sites-static/serve.js`, `lib/llm/router.js` | `[~] site patch ads-gate/0001 on 5dd712e` | avante `d3a0307`: `node --test scripts/test-ai-cli.mjs` 43/43; site `npm test` 470/470 |
-| R-008 | `/model` and `/status` name the model id, lane, last ms and the money | shycodelix-site | `app/api/telegram/webhook/route.server.js` | `[~] site patch ads-gate/0001 on 5dd712e` | `node --test scripts/test-telegram-webhook.mjs` 19/19 |
-| R-009 | clipfarm style decks and an EDL cut list a CLI and the desk can ask for | shycodelix/clipfarm | `crates/clipfarm-core/src/style_profile.rs`, `crates/clipfarm-cli/src/main.rs`, `crates/clipfarm-app/src/app.rs` | `[x] e2ad371d 2026-12-11T01:20Z` | run `48688950852` success: `cargo fmt --check`, `cargo build/test --workspace`; core 115/115; CLI printed a real EDL |
-| R-010 | esports live stats block, no fake numbers, READY deploy id | shycodelix/avanteesports | `src/app/api`, `src/app/matches` | `[ ]` | — |
-| R-011 | Site lint pass to zero, or a written allowlist with one reason per line | shycodelix-site | `eslint.config.*`, `scripts/` | `[ ]` | — |
-| R-012 | GTA-style graphics pass | shycodelix-site | `components/`, `public/` | `[ ]` | — |
-| R-013 | Andy's 49-item list, in order | shycodelix-site | per item | `[ ]` | — |
-| R-014 | Manager renamed to Ava (`/ava`, `/buffy` kept as alias, `ava.yml`, rail) | shycodelix/avante | `packages/avante-engine-sdk/src/ai-cli.js`, `docs/CLI.md`, `.github/workflows/ava.yml` | `[ ]` | — |
-| R-015 | 24/7 heartbeat takes the top `[ ]` item, one at a time, ledger line as the lock | shycodelix/avante | `.github/workflows/ava.yml`, `scripts/heartbeat.mjs` | `[ ]` | — |
+| Item ID | Item | Repo | Target files | Status | Verification Proof | Needs |
+|---|---|---|---|---|---|---|
+| R-001 | Strongest free lane in the pool (`meta/muse-ember-1.1:free`, 800-token budget), dead ids removed | shycodelix-site | `lib/llm/router.js` | `[x] 4b6bf79 2026-12-11T01:00Z` | `check-lanes --strict` 4/4 pool ids answered; live chat routed `z-ai/glm-5.4` 578 ms | — |
+| R-002 | Paid lanes behind a funded balance (`AVANTE_PAID_LANES_ENABLED`, reserve 0.25, 402/403 drops all) | shycodelix-site | `lib/llm/balance.js`, `lib/llm/router.js`, `sites-static/serve.js` | `[x] 4b6bf79 2026-12-11T01:00Z` | live `/api/llm/health`: `money: Free $0 tier`, `paidMode: {on: false, reason: "no-limit"}` | money |
+| R-003 | A reply is whole or marked cut; never half a sentence | shycodelix-site | `lib/llm/router.js` | `[x] 4806137 2026-12-11T00:40Z` | `npm test` 469/469; replies `cut: null` live | — |
+| R-004 | Lane throttle: 8 s deadline, cooling, removal, slow-lane drop | shycodelix-site | `lib/llm/router.js` | `[x] 4806137 2026-12-11T00:40Z` | `npm test` 469/469; live attempts show `429` flint then `200` glm | — |
+| R-005 | A lane nobody asked says `unknown`, never `ok` | shycodelix-site | `lib/llm/router.js`, `components/Freemilk.js` | `[x] 2f95e70 2026-12-11T00:43Z` | live health: four lanes `unknown`, `ms: null` | — |
+| R-006 | The lane check runs in CI on the provider's own catalogue | shycodelix-site | `scripts/check-lanes.mjs`, `.github/workflows/lanes.yml` | `[x] c6b43f4 2026-12-11T00:55Z` | run in this environment: 15 ids asked, 3/3 pool ids 200 | secret |
+| R-007 | `AVANTE_ADS_LIVE` gate on the sponsor footer, never in tools/HUD | shycodelix-site, shycodelix/avante | `packages/avante-engine/src/agent.js`, `sites-static/serve.js`, `lib/llm/router.js` | `[x] 8980a06 2026-12-11T01:46Z` | avante `d3a0307` 43/43; site `npm test` 470/470; landed by the worker run that wrote `8980a06` | — |
+| R-008 | `/model` and `/status` name the model id, lane, last ms and the money | shycodelix-site | `app/api/telegram/webhook/route.server.js` | `[x] 8980a06 2026-12-11T01:46Z` | `node --test scripts/test-telegram-webhook.mjs` 19/19; landed by the worker run that wrote `8980a06` | — |
+| R-009 | clipfarm style decks and an EDL cut list a CLI and the desk can ask for | shycodelix/clipfarm | `crates/clipfarm-core/src/style_profile.rs`, `crates/clipfarm-cli/src/main.rs`, `crates/clipfarm-app/src/app.rs` | `[x] e2ad371d 2026-12-11T01:20Z` | run `48688950852` success: `cargo fmt --check`, `cargo build/test --workspace`; core 115/115; CLI printed a real EDL | — |
+| R-010 | esports live stats block, no fake numbers, READY deploy id | shycodelix/avanteesports | `src/app/api`, `src/app/matches` | `[!] waiting-on-andy` | — | deploy |
+| R-011 | Site lint pass to zero, or a written allowlist with one reason per line | shycodelix-site | `eslint.config.*`, `scripts/` | `[ ]` | — | — |
+| R-012 | GTA-style graphics pass | shycodelix-site | `components/`, `public/` | `[ ]` | — | — |
+| R-013 | Andy's 49-item list, in order | shycodelix-site | per item | `[ ]` | — | — |
+| R-014 | Manager renamed to Ava (`/ava`, `/buffy` kept as alias, `ava.yml`, rail) | shycodelix/avante | `packages/avante-engine-sdk/src/ai-cli.js`, `docs/CLI.md`, `.github/workflows/ava.yml` | `[ ]` | — | — |
+| R-015 | 24/7 heartbeat takes the top `[ ]` item, one at a time, ledger line as the lock | shycodelix/avante | `.github/workflows/ava.yml`, `scripts/heartbeat.mjs` | `[ ]` | — | — |
 
 ## Next Queue
 

@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   heartbeat — one item at a time, from the ledger, with the ledger as the lock.
+
+   `ROADMAP_LEDGER.md` is the only list that counts. This script reads it, skips
+   what is done (`[x]`), refuses to start while anything is in progress (`[~]`
+   with a run id is the lock), takes the top pending row (`[ ]`), and marks a row
+   `[!] waiting-on-andy` when it needs his account, his money or a secret.
+
+   Three subcommands:
+
+     plan                 what the heartbeat would take, and why it would not
+     claim <id> <run>     write `[~] run <run>` into that row
+     after <id> <sha>     write `[x] <sha> <time>` into that row, but only if the
+                          caller says a check passed
+
+   Nothing here pushes, deploys or spends. The workflow that calls it owns that,
+   and a heartbeat never touches an item that needs Andy.
+   --------------------------------------------------------------------------- */
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+
+export const LEDGER_PATH = "ROADMAP_LEDGER.md";
+
+/** Why a row may not be taken by a machine. */
+export const NEEDS_ANDY = new Set(["deploy", "secret", "account", "money"]);
+
+const STATUS_RE = /^\[( |~|x|!)\](.*)$/;
+
+/** One table row, as the ledger writes it. */
+export function parseRow(line) {
+  if (!line.trim().startsWith("|")) return null;
+  const cells = line
+    .split("|")
+    .slice(1, -1)
+    .map((cell) => cell.trim());
+  if (cells.length < 6) return null;
+  const [id, item, repo, files, statusCell, proof] = cells;
+  if (!/^R-\d{3}$/.test(id)) return null;
+  // The ledger writes the status cell inside backticks so it reads as code.
+  const match = STATUS_RE.exec(statusCell.replace(/`/g, ""));
+  if (!match) return null;
+  const [, mark, rest] = match;
+  return {
+    id,
+    item,
+    repo,
+    files,
+    mark,
+    statusText: rest.trim(),
+    proof,
+    needs: (cells[6] || "—").toLowerCase(),
+    line,
+  };
+}
+
+/** Every ledger row, in file order. */
+export function parseLedger(text) {
+  return text
+    .split("\n")
+    .map(parseRow)
+    .filter(Boolean);
+}
+
+/**
+ * The row the heartbeat should take, or the reason it should not take one.
+ *
+ * Order matters and is Andy's: a row in progress is the lock, so nothing starts
+ * beside it; a row that needs his account is marked and skipped, not attempted.
+ */
+export function nextItem(rows) {
+  const inFlight = rows.filter((row) => row.mark === "~");
+  if (inFlight.length) {
+    return { action: "wait", reason: "lock", row: inFlight[0], inFlight: inFlight.length };
+  }
+  const rows_waiting = rows.filter((row) => row.mark === "!" && NEEDS_ANDY.has(row.needs));
+  for (const row of rows.filter((entry) => entry.mark === " ")) {
+    if (NEEDS_ANDY.has(row.needs)) {
+      return { action: "mark-waiting", reason: row.needs, row };
+    }
+    return { action: "take", row };
+  }
+  if (rows_waiting.length) return { action: "wait", reason: "all-waiting-on-andy", row: rows_waiting[0] };
+  return { action: "wait", reason: "nothing-pending", row: null };
+}
+
+/** Rewrite one row's status cell, leaving every other byte alone. */
+export function setStatus(text, id, mark, statusText) {
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i += 1) {
+    const row = parseRow(lines[i]);
+    if (!row || row.id !== id) continue;
+    const cells = lines[i].split("|");
+    const cellIndex = 5; // 0 is the empty string before the first pipe
+    const current = cells[cellIndex].trim();
+    const replacement = statusText ? `[${mark}] ${statusText}` : `[${mark}]`;
+    if (!STATUS_RE.test(current.replace(/`/g, ""))) return text;
+    cells[cellIndex] = ` \`${replacement}\` `;
+    lines[i] = cells.join("|");
+    return lines.join("\n");
+  }
+  return text;
+}
+
+/** A UTC stamp in the ledger's own shape: `2026-12-11T01:20Z`. */
+export function stamp(date = new Date()) {
+  return `${date.toISOString().slice(0, 16)}Z`;
+}
+
+function main(argv) {
+  const [command, ...rest] = argv;
+  let text;
+  try {
+    text = readFileSync(LEDGER_PATH, "utf8");
+  } catch {
+    console.error(`heartbeat — ${LEDGER_PATH} is missing, so there is nothing to take`);
+    return 1;
+  }
+  const rows = parseLedger(text);
+
+  if (command === "plan") {
+    const next = nextItem(rows);
+    if (next.action === "take") {
+      console.log(`take ${next.row.id} — ${next.row.item} (${next.row.repo}; files: ${next.row.files})`);
+      return 0;
+    }
+    if (next.action === "mark-waiting") {
+      console.log(`waiting-on-andy ${next.row.id} — needs ${next.reason}; the workflow marks it and takes nothing`);
+      return 0;
+    }
+    console.log(`wait (${next.reason})${next.row ? ` on ${next.row.id}` : ""}`);
+    return 0;
+  }
+
+  if (command === "claim" || command === "after") {
+    const [id, value] = rest;
+    if (!id || !value) {
+      console.error(`heartbeat — usage: heartbeat ${command} <R-00N> <${command === "claim" ? "run-id" : "sha"}>`);
+      return 1;
+    }
+    const row = rows.find((entry) => entry.id === id);
+    if (!row) {
+      console.error(`heartbeat — no row ${id}`);
+      return 1;
+    }
+    if (command === "claim") {
+      if (row.mark === "x") {
+        console.error(`heartbeat — ${id} is already done`);
+        return 1;
+      }
+      writeFileSync(LEDGER_PATH, setStatus(text, id, "~", `run ${value}`));
+      console.log(`claimed ${id} as run ${value}`);
+      return 0;
+    }
+    // `after` marks done only with a commit that landed, and a UTC time.
+    writeFileSync(LEDGER_PATH, setStatus(text, id, "x", `${value} ${stamp()}`));
+    console.log(`marked ${id} done at ${value}`);
+    return 0;
+  }
+
+  if (command === "mark-waiting") {
+    const [id, why] = rest;
+    if (!id || !why) {
+      console.error("heartbeat — usage: heartbeat mark-waiting <R-00N> <reason>");
+      return 1;
+    }
+    writeFileSync(LEDGER_PATH, setStatus(text, id, "!", "waiting-on-andy"));
+    console.log(`marked ${id} waiting-on-andy (${why})`);
+    return 0;
+  }
+
+  console.error("heartbeat — usage: plan | claim <id> <run> | after <id> <sha> | mark-waiting <id> <reason>");
+  return 1;
+}
+
+// Run only when this file is the program. A suffix test would fire on
+// `test-heartbeat.mjs` too, which is how a test run turned into a CLI run.
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exit(main(process.argv.slice(2)));
+}

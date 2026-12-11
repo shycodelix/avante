@@ -582,7 +582,8 @@ export function createAgentSession({ store = null, key = "avante.agent.v1", limi
 /** The slash commands the composer understands, with what each one answers. */
 export const SLASH_COMMANDS = [
   { id: "model", summary: "List the open-weight pool, or pin one with /model <id>." },
-  { id: "buffy", summary: "Consolidate every roadmap, drift and skew row into one ordered plan." },
+  { id: "ava", summary: "Consolidate every roadmap, drift and skew row into one ordered plan." },
+  { id: "buffy", aliasOf: "ava", summary: "The old name for /ava; it still answers." },
   { id: "plan", summary: "Show the plan without running it." },
   { id: "permissions", summary: "Cycle Ask Before Edits → Auto-Accept → Bypass." },
   { id: "prompt", summary: "The developer prompt profile: list it, or set one with /prompt <id>." },
@@ -967,7 +968,10 @@ export const TELEGRAM_COALESCE_MS = 750;
  * verification contract. `reset` is `clear` by its plain-English name. */
 export const TELEGRAM_COMMANDS = [
   { id: "start", summary: "Name the engine and the commands it answers." },
-  { id: "buffy", summary: "Consolidate a task into an ordered, verified plan (/buffy <task>)." },
+  { id: "ava", summary: "Consolidate a task into an ordered, verified plan (/ava <task>)." },
+  // The old name, kept working on purpose. A rename that breaks a live command
+  // is worse than the old name, so `/buffy` still answers and says what it is.
+  { id: "buffy", aliasOf: "ava", summary: "The old name for /ava. It still works." },
   { id: "model", summary: "List the lanes, or pin one with /model <lane>." },
   { id: "status", summary: "Active worker sessions, cron jobs and the repo sync SHAs." },
   { id: "improve", summary: "Propose a verified change (/improve <target> <instruction>)." },
@@ -988,7 +992,25 @@ export function parseTelegramCommand(input) {
   const text = String(input || "").trim();
   if (!text.startsWith("/")) return null;
   const [head, ...rest] = text.slice(1).split(/\s+/);
-  return { command: head.toLowerCase(), arg: rest.join(" "), known: TELEGRAM_COMMANDS.some((entry) => entry.id === head.toLowerCase()) };
+  // `/buffy` is `/ava`. The alias resolves at the door, so every handler below
+  // sees one name and the old command keeps answering.
+  const command = resolveCommandName(head);
+  return { command, arg: rest.join(" "), known: TELEGRAM_COMMANDS.some((entry) => entry.id === command) };
+}
+
+/**
+ * The manager's name. One constant, so a surface that prints it cannot drift
+ * from a surface that answers to it.
+ */
+export const MANAGER_NAME = "Ava";
+
+/** The old name, and the command it still resolves to. */
+export const MANAGER_ALIASES = { buffy: "ava" };
+
+/** The command a name resolves to: an alias answers as its target. */
+export function resolveCommandName(id) {
+  const name = String(id || "").toLowerCase();
+  return MANAGER_ALIASES[name] || name;
 }
 
 /** The session a chat's turns live under, mirrored in the desktop rail. */
