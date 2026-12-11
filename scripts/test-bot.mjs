@@ -277,11 +277,13 @@ test("the voice is short, the reply opens with an ack and holds one bit", () => 
 test("the running bits are the ones Andy asked for, and the pick is deterministic", () => {
   assert.equal(BITS.green[0], "we are so back");
   assert.equal(BITS.red[0], "we are so not back");
-  assert.equal(BITS.weak[0], "the pollinations lane woke up and chose violence");
+  // Andy asked for the filler gone: nothing-to-say is an empty bit, not a phrase.
+  assert.equal(BITS.none.length, 0, "nothing to say says nothing");
+  assert.equal(quipFor("none", { seed: 3 }), "");
   assert.equal(quipFor("green", { seed: 7 }), quipFor("green", { seed: 7 }));
   assert.equal(quipFor("red", { seed: 0 }), "we are so not back");
   assert.equal(quipFor("red", { seed: 1 }), "this is fine");
-  assert.equal(quipFor("unknown-kind"), quipFor("none"), "an unknown kind still gets a bit");
+  assert.equal(quipFor("unknown-kind"), quipFor("none"), "an unknown kind follows the same rule");
   assert.equal(ackFor("hi"), "", "a greeting gets no ack");
   assert.equal(greetingFor("hi"), "hey");
   assert.equal(thanksFor("thanks"), "any time");
