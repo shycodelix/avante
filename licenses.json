@@ -1,0 +1,282 @@
+{
+  "$comment": "The only licence source for the Avante Engine and everything built on it. scripts/notices.mjs writes THIRD_PARTY_NOTICES.md from this file; scripts/check-licences.mjs fails a build when a shipped asset has no entry here. Add an entry before you add a file. `paths` are prefixes under the consumer's public/ folder that this entry covers; `modified` means we changed the file and the notice says so.",
+  "allowed": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0",
+    "CC-BY-3.0",
+    "CC-BY-4.0",
+    "OFL-1.1"
+  ],
+  "entries": [
+    {
+      "id": "three",
+      "name": "three.js",
+      "kind": "libraries",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/mrdoob/three.js/blob/dev/LICENSE",
+      "source": "https://github.com/mrdoob/three.js",
+      "copyright": "three.js authors",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "The renderer every 3D surface in this product runs on."
+    },
+    {
+      "id": "react",
+      "name": "React",
+      "kind": "libraries",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/facebook/react/blob/main/LICENSE",
+      "source": "https://github.com/facebook/react",
+      "copyright": "Meta Platforms, Inc. and affiliates",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": ""
+    },
+    {
+      "id": "next",
+      "name": "Next.js",
+      "kind": "libraries",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/vercel/next.js/blob/canary/license.md",
+      "source": "https://github.com/vercel/next.js",
+      "copyright": "Vercel, Inc.",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": ""
+    },
+    {
+      "id": "tokio",
+      "name": "tokio",
+      "kind": "libraries",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/tokio-rs/tokio/blob/master/LICENSE",
+      "source": "https://github.com/tokio-rs/tokio",
+      "copyright": "Tokio contributors",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Native async runtime only; never in the wasm build."
+    },
+    {
+      "id": "rune",
+      "name": "Rune",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/anomalyco/rune/blob/main/LICENSE",
+      "source": "https://github.com/anomalyco/rune",
+      "copyright": "the Rune contributors",
+      "modified": true,
+      "added": "2026-12-09",
+      "note": "Pinned, not vendored. The shape of @avante/ui-rune (spring presets, neutral tokens, focus stack) is adapted from it."
+    },
+    {
+      "id": "grab3d",
+      "name": "Grab3D scanned props",
+      "kind": "3d",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://grab3d.com/license/",
+      "source": "https://grab3d.com/",
+      "copyright": "Grab3D contributors, CC0 1.0 public domain dedication",
+      "modified": true,
+      "added": "2026-12-09",
+      "note": "38 models, embedded at native texture resolution. Per-file hashes are in the site's open-world manifest.",
+      "paths": [
+        "assets/open-world/models/",
+        "assets/open-world/props/",
+        "assets/open-world/town/",
+        "assets/open-world/vehicles/",
+        "assets/open-world/characters/",
+        "assets/open-world/manifest.json"
+      ]
+    },
+    {
+      "id": "polyhaven-hdri",
+      "name": "Poly Haven HDRIs",
+      "kind": "textures",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://polyhaven.com/license",
+      "source": "https://polyhaven.com/a/potsdamer_platz",
+      "copyright": "Jarod Guest / Poly Haven, CC0",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Day and night city maps, 1k, used as the scene environment.",
+      "paths": [
+        "assets/open-world/env/"
+      ]
+    },
+    {
+      "id": "archivo",
+      "name": "Archivo",
+      "kind": "fonts",
+      "licence": "OFL-1.1",
+      "licenceUrl": "https://github.com/Omnibus-Type/Archivo/blob/master/OFL.txt",
+      "source": "https://fonts.google.com/specimen/Archivo",
+      "copyright": "Omnibus-Type",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Display face. The OFL file ships beside the font.",
+      "paths": [
+        "fonts/archivo-variable.ttf",
+        "fonts/archivo-OFL.txt"
+      ]
+    },
+    {
+      "id": "dm-sans",
+      "name": "DM Sans",
+      "kind": "fonts",
+      "licence": "OFL-1.1",
+      "licenceUrl": "https://github.com/googlefonts/dm-fonts/blob/main/Sans/OFL.txt",
+      "source": "https://fonts.google.com/specimen/DM+Sans",
+      "copyright": "Colophon Foundry for Google",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "",
+      "paths": [
+        "fonts/dm-sans-variable.ttf",
+        "fonts/dm-sans-OFL.txt"
+      ]
+    },
+    {
+      "id": "outfit",
+      "name": "Outfit",
+      "kind": "fonts",
+      "licence": "OFL-1.1",
+      "licenceUrl": "https://github.com/Outfitio/Outfit-Fonts/blob/main/OFL.txt",
+      "source": "https://fonts.google.com/specimen/Outfit",
+      "copyright": "Smartsheet Inc.",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Wordmark and UI face, latin subset.",
+      "paths": [
+        "fonts/outfit-latin.woff2"
+      ]
+    },
+    {
+      "id": "agent-skills",
+      "name": "Agent skill pack (eight skills)",
+      "kind": "skills",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jakubkrehel/make-interfaces-feel-better/blob/main/LICENSE",
+      "source": "see .agents/skills/LOCK.json for all eight repositories",
+      "copyright": "the authors of each skill, as named in LOCK.json",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Installed under .agents/skills and mirrored into every consumer. One entry, because one lock file names all eight and their licences.",
+      "paths": [
+        ".agents/skills/"
+      ]
+    },
+    {
+      "id": "shy-original",
+      "name": "Original work in this repository",
+      "kind": "code",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "this repository",
+      "copyright": "shycodelix",
+      "modified": true,
+      "added": "2026-12-09",
+      "note": "Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap."
+    },
+    {
+      "id": "remocn",
+      "name": "Remocn",
+      "kind": "skills",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/Remocn/remocn/blob/dcb684f238c6217c7e6e6e96195d1b25def9a998/LICENSE",
+      "source": "https://github.com/Remocn/remocn",
+      "copyright": "Remocn contributors",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Agent skill, vendored at dcb684f. Licence text: licences/remocn-LICENSE.txt."
+    },
+    {
+      "id": "cc-skills",
+      "name": "cc-skills",
+      "kind": "skills",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/samber/cc-skills/blob/e5d716ee487337a59875121469094e8fa0e84fbe/LICENSE",
+      "source": "https://github.com/samber/cc-skills",
+      "copyright": "cc-skills contributors",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Agent skill, vendored at e5d716e. Licence text: licences/cc-skills-LICENSE.txt."
+    },
+    {
+      "id": "awesome-motion-design",
+      "name": "Awesome Motion Design",
+      "kind": "skills",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://github.com/frankxai/awesome-motion-design-agent-skills/blob/f34fb2581199634686df6df53e3093fc92f53b95/LICENSE",
+      "source": "https://github.com/frankxai/awesome-motion-design-agent-skills",
+      "copyright": "Awesome Motion Design contributors",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Agent skill, vendored at f34fb25. Licence text: licences/awesome-motion-design-LICENSE.txt."
+    },
+    {
+      "id": "spotkit",
+      "name": "Spotkit",
+      "kind": "skills",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/Devesh-Shirsath/spotkit/blob/f9b6a611e14c68a88fae44b4c67777a25b9c1d2c/LICENSE",
+      "source": "https://github.com/Devesh-Shirsath/spotkit",
+      "copyright": "Spotkit contributors",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Agent skill, vendored at f9b6a61. Licence text: licences/spotkit-LICENSE.txt."
+    },
+    {
+      "id": "better-design",
+      "name": "Better Design",
+      "kind": "skills",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/Moddingflow/better-design/blob/c373ad7fa122b8c0d63b1be756443cc93a56e71d/LICENSE",
+      "source": "https://github.com/Moddingflow/better-design",
+      "copyright": "Better Design contributors",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Agent skill, vendored at c373ad7. Licence text: licences/better-design-LICENSE.txt."
+    },
+    {
+      "id": "extract-design-system",
+      "name": "extract-design-system",
+      "kind": "skills",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/arvindrk/extract-design-system/blob/1873741ba8dea755e35e6e15134f7918cd58e036/LICENSE",
+      "source": "https://github.com/arvindrk/extract-design-system",
+      "copyright": "extract-design-system contributors",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Agent skill, vendored at 1873741. Licence text: licences/extract-design-system-LICENSE.txt."
+    },
+    {
+      "id": "logo-design",
+      "name": "Logo Design",
+      "kind": "skills",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/kaankiziltug/logo-design-skill/blob/9e92d677c1c4b971c13f492d62d81a3de7d27442/LICENSE",
+      "source": "https://github.com/kaankiziltug/logo-design-skill",
+      "copyright": "Logo Design contributors",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Agent skill, vendored at 9e92d67. Licence text: licences/logo-design-LICENSE.txt."
+    },
+    {
+      "id": "make-interfaces-feel-better",
+      "name": "make-interfaces-feel-better",
+      "kind": "skills",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jakubkrehel/make-interfaces-feel-better/blob/7e2fab591128e6d41fa03e04f4a4926136c0b3cf/LICENSE",
+      "source": "https://github.com/jakubkrehel/make-interfaces-feel-better",
+      "copyright": "make-interfaces-feel-better contributors",
+      "modified": false,
+      "added": "2026-12-09",
+      "note": "Agent skill, vendored at 7e2fab5. Licence text: licences/make-interfaces-feel-better-LICENSE.txt."
+    }
+  ]
+}

@@ -14,6 +14,10 @@ Deltas and pass-by-pass notes stay in `.internal/HANDOVER_SUMMARY.md`
   Ava consolidates the work, fans a critical turn across lanes, and closes a
   session only through **VerifyBeforeClose** — goldens, Rust compile,
   declarations, **zero primitive-block fallbacks**, **zero downscales**.
+- **Ava is the manager's name; `/buffy` is the old one.** One table in both
+  halves (`MANAGER_NAME`, `MANAGER_ALIASES`, `resolveCommandName` upstream;
+  `COMMAND_ALIASES` in `telegram.rs`) resolves the old name at the door, so
+  every handler sees one name and the rename breaks no live command.
 - **The bridge plans mutations; it never performs them.** A serverless
   webhook holds no checkout and no toolchain, so `/improve` and `/absorb`
   hand back stage plans and dispatch a worker (`.github/workflows/buffy.yml`,
@@ -33,6 +37,7 @@ Deltas and pass-by-pass notes stay in `.internal/HANDOVER_SUMMARY.md`
 | The bot's Node transport | `shycodelix-site/app/api/telegram/webhook/route.server.js` |
 | The lane rotation | `shycodelix-site/lib/llm/router.js` (+ its worker `sites-static/serve.js`) |
 | The absorption gate | `packages/avante-engine-sdk/src/ai-cli.js` + `crates/avante-engine/src/absorb.rs` |
+| The skill router | `packages/avante-engine-sdk/src/skills.js` + `registry/skills.json` (`docs/SKILLS.md`) |
 | Attribution | `THIRD_PARTY_NOTICES.md` (the absorption ledger opens with Rune) |
 
 ## Routing rules that became invariants
@@ -45,13 +50,19 @@ Deltas and pass-by-pass notes stay in `.internal/HANDOVER_SUMMARY.md`
   fails, the diagnostic says so; when none is configured, it says that. The
   two variants replaced one hardcoded sentence that claimed "no keyed lane is
   configured" even when a key was set and failing.
-- **The lane that answered last is asked first next turn** — the sticky
-  guarantee (`orderPool`, promoted within its tier). No bait-and-switch: the
-  model that picked up request 1 picks up request 50.
+- **The lane that answered last is asked first while it is still
+  competitive** — the sticky guarantee (`orderPool`, promoted within its tier
+  at up to 1.5× the best measured time). No bait-and-switch: the model that
+  picked up request 1 picks up request 50, unless it stopped being the fast
+  one.
 - **The paid lane tier is balance-gated**, fail-closed. No key, a null cap,
   a failed credit check or `AVANTE_PAID_LANES_ENABLED` unset all read as
-  locked; a 402/403 mid-request drops the tier for the rest of the request.
-  No spend is the default. (This pass.)
+  locked; a 402/403 drops every paid lane on the circuit with no retry
+  (`lib/llm/balance.js`, `noteBudgetRefusal`). No spend is the default.
+- **Only a lane that answered belongs in the table.** A model id that
+  answered 404 on the live site is deleted from the source, not cooled;
+  `scripts/check-lanes.mjs --strict` is the gate that keeps the list
+  honest, and an unproven key keeps its lane out of the pool entirely.
 - **Memoisable state is per instance.** A serverless isolate's memory (the
   coalesce buffer, the `/model` lane memory, the seen-update set) is
   best-effort and dies with a cold start; an endpoint that would have to lie

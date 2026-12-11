@@ -1,0 +1,396 @@
+From 1e0b2c5b94a36a68db4b046dd2770dce1b48a317 Mon Sep 17 00:00:00 2001
+From: avante-sync <avante@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 01:24:06 +0000
+Subject: [PATCH] feat(chat): the sponsor chip needs a real network, and the
+ bot reports money and the lane that answered
+
+---
+ app/api/telegram/webhook/route.server.js | 37 +++++++++--
+ lib/llm/router.js                        |  6 +-
+ packages/avante-engine/src/agent.js      | 85 +++++++++++++++++++++++-
+ scripts/test-agent.mjs                   | 29 ++++++--
+ scripts/test-llm.mjs                     |  9 ++-
+ scripts/test-worker.mjs                  | 10 ++-
+ sites-static/serve.js                    |  7 +-
+ 7 files changed, 164 insertions(+), 19 deletions(-)
+
+diff --git a/app/api/telegram/webhook/route.server.js b/app/api/telegram/webhook/route.server.js
+index 5e7a50a..df2f41b 100644
+--- a/app/api/telegram/webhook/route.server.js
++++ b/app/api/telegram/webhook/route.server.js
+@@ -50,7 +50,18 @@ import {
+   jobCommand,
+   quipFor,
+   statusBrief,
++  modelReport,
+ } from "../../../../packages/avante-engine/src/agent.js";
++import { moneyLabel, paidMode, readBalance } from "../../../../lib/llm/balance.js";
++
++/**
++ * The money state and the paid gate for the bot's own answers. One cached read a
++ * minute; a failed read is the free tier, never a funded one.
++ */
++async function lastMoney(env = process.env) {
++  const balance = env.OPENROUTER_API_KEY ? await readBalance(env) : null;
++  return { label: moneyLabel(balance), paid: paidMode(env, balance), balance };
++}
+ 
+ export const runtime = "nodejs";
+ export const dynamic = "force-dynamic";
+@@ -359,7 +370,7 @@ async function dispatchBuffy(instruction, target) {
+   return { wired: true, repo, actions: `https://github.com/${repo}/actions/workflows/buffy.yml` };
+ }
+ 
+-function answer(parsed, prompt, status = null) {
++async function answer(parsed, prompt, status = null) {
+   switch (parsed.command) {
+     case "start":
+       return `Avante Engine — the desk's agent, on the phone. Commands: ${TELEGRAM_COMMANDS.map((entry) => `/${entry.id}`).join(", ")}. A sentence is a prompt.`;
+@@ -367,9 +378,16 @@ function answer(parsed, prompt, status = null) {
+       return buffyPlan(parsed.arg);
+     case "model": {
+       const answered = lastLane(prompt.chat.id);
+-      const header = answered?.model
+-        ? `The lane that answered this chat last: ${answered.model} (${answered.lane}) — ${new Date(answered.at).toISOString()}.\n`
+-        : "No lane has answered this chat yet (or none is configured).\n";
++      // The header is the engine's own report: model id, lane, last ms, money.
++      // A lane that never answered prints no model name at all.
++      const money = await lastMoney();
++      const header = `${modelReport({
++        answered: answered
++          ? { model: answered.model, lane: answered.lane, ms: answered.ms }
++          : null,
++        money: money.balance,
++        paidMode: money.paid,
++      }).join("\n")}\n`;
+       if (!parsed.arg) {
+         return `${header}${MODEL_LANES.map((lane) => `${lane.id} — ${lane.detail}`).join("\n")}`;
+       }
+@@ -381,7 +399,14 @@ function answer(parsed, prompt, status = null) {
+     case "status": {
+       const { session } = chat(prompt.chat.id);
+       const answered = lastLane(prompt.chat.id);
+-      const laneLine = answered?.model ? `last answering lane: ${answered.model} (${answered.lane})` : "last answering lane: none — no model is configured or reachable on this host";
++      const money = await lastMoney();
++      const laneLine = modelReport({
++        answered: answered
++          ? { model: answered.model, lane: answered.lane, ms: answered.ms }
++          : null,
++        money: money.balance,
++        paidMode: money.paid,
++      }).join("\n");
+       // Section 12.4: /status carries the facts, so it answers the same
+       // question the free text does and not only the session's counters.
+       const facts = status ? `\n\n${statusBrief(contextFromStatus(status))}` : "";
+@@ -484,7 +509,7 @@ export async function POST(request) {
+ 
+   if (parsed && parsed.command !== "improve") {
+     const status = parsed.command === "status" ? await avanteStatus() : null;
+-    const reply = answer(parsed, { chat: message.chat, from: message.from }, status);
++    const reply = await answer(parsed, { chat: message.chat, from: message.from }, status);
+     await say(token, chatId, reply);
+     return new Response(null, { status: 204 });
+   }
+diff --git a/lib/llm/router.js b/lib/llm/router.js
+index 2c3e6e9..d28d757 100644
+--- a/lib/llm/router.js
++++ b/lib/llm/router.js
+@@ -53,6 +53,7 @@ export const HEDGE_MAX = 2;
+ export const BASELINE_MS = 2500;
+ 
+ import { moneyLabel, noteBudgetRefusal, paidBlocked, paidMode } from "./balance.js";
++import { adsLive } from "../../packages/avante-engine/src/agent.js";
+ 
+ export const MAX_MESSAGES = 12;
+ export const MAX_CONTENT = 2000;
+@@ -1077,9 +1078,12 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
+     // The money line, in the words a person reads: a real balance, or the
+     // honest free tier. Never a claim of a paid lane while Free Mode is on.
+     money: money ? moneyLabel(money) : "Free $0 tier",
++    // No network, no chip. `AVANTE_ADS_LIVE` is the only switch.
++    adsLive: adsLive(env),
+     paidMode: { on: gate.on, reason: gate.reason, reserve: gate.reserve },
+     paidBlocked: paidBlocked(circuit),
+-    sponsor: pickSponsor(""),
++    // No network, no chip.
++    sponsor: adsLive(env) ? pickSponsor("") : null,
+     checkedAt: new Date(now).toISOString(),
+   };
+ }
+diff --git a/packages/avante-engine/src/agent.js b/packages/avante-engine/src/agent.js
+index 448d85c..c91c601 100644
+--- a/packages/avante-engine/src/agent.js
++++ b/packages/avante-engine/src/agent.js
+@@ -151,10 +151,93 @@ export function sponsorFor(turn = 0) {
+   return { ...SPONSORS[index], disclosure: SPONSOR_DISCLOSURE, sponsored: true };
+ }
+ 
+-export function adsEnabled(settings = {}) {
++/** The environment name that says a real ad network is wired. Never a constant. */
++export const ADS_LIVE_ENV = "AVANTE_ADS_LIVE";
++
++/** Is a real ad network wired? Default no: an unwired slot earns nothing. */
++export function adsLive(env = {}) {
++  return String(env[ADS_LIVE_ENV] || "").toLowerCase() === "true";
++}
++
++/** Surfaces that never carry an ad, whatever the flag says. */
++export const NO_AD_SURFACES = ["tools", "hud", "gameplay"];
++
++/** May this surface carry a sponsor line at all? */
++export function sponsorAllowed(surface = "") {
++  return !NO_AD_SURFACES.includes(String(surface).toLowerCase());
++}
++
++/**
++ * Whether an ad slot is on. Two things must both hold: a real network is wired
++ * (`AVANTE_ADS_LIVE=true`) and the visitor has not turned the slot off. A
++ * sponsor line that pays nobody is a lie, so the default is off and the footer
++ * stays hidden until the network exists.
++ */
++export function adsEnabled(settings = {}, env = {}) {
++  if (!adsLive(env)) return false;
+   return settings.ads !== false;
+ }
+ 
++/**
++ * The card a surface may draw, or `null`. `null` is the honest answer when no
++ * network is wired, when the surface is a tool or a HUD, and when the slot is
++ * switched off — the caller then renders nothing at all.
++ */
++export function sponsorCard({ turn = 0, settings = {}, env = {}, surface = "terminal" } = {}) {
++  if (!sponsorAllowed(surface)) return null;
++  if (!adsEnabled(settings, env)) return null;
++  return sponsorFor(turn);
++}
++
++/* ---------- the honest model report ---------- */
++
++/** The one line the money state gets. Never a third form. */
++export const MONEY_FREE = "Free $0 tier";
++
++/**
++ * `$X.XX left` or `Free $0 tier`. A number, a `limitRemaining` object, or a
++ * string is accepted; anything unknown is the free tier, because claiming money
++ * that may not exist is the worse error.
++ */
++export function moneyLine(money) {
++  let value = NaN;
++  if (typeof money === "number") value = money;
++  else if (money && typeof money === "object" && money.limitRemaining !== null) {
++    value = Number(money.limitRemaining);
++  }
++  if (!Number.isFinite(value)) return MONEY_FREE;
++  return `$${value.toFixed(2)} left`;
++}
++
++/**
++ * What answered, in the words worth trusting: the resolved model id, the lane,
++ * the last measured time, and the money state.
++ *
++ * `answered` is what a lane actually reported (`{ model, lane, ms, at }`). With
++ * no answer, this says so: it never guesses a model name, never returns a bio,
++ * and never claims a paid lane while Paid Mode is off.
++ */
++export function modelReport({ answered = null, money = null, paidMode = null } = {}) {
++  const lines = [];
++  if (answered && answered.model) {
++    const where = answered.lane ? ` on ${answered.lane}` : "";
++    const howLong = Number.isFinite(Number(answered.ms)) ? `, ${Number(answered.ms)} ms` : "";
++    lines.push(`Answered by ${answered.model}${where}${howLong}.`);
++  } else {
++    lines.push("No lane has answered in this chat yet, so there is no model id to name.");
++  }
++  lines.push(`Money: ${moneyLine(money)}.`);
++  if (paidMode && paidMode.on === true) {
++    lines.push(`Paid lanes: on (${paidMode.reason || "funded"}).`);
++  } else {
++    const why = paidMode?.reason ? ` (${paidMode.reason})` : "";
++    lines.push(`Paid lanes: off${why}. Free lanes only.`);
++  }
++  return lines;
++}
++
++
++
+ export function createAgentSession({ store = null, key = "avante.agent.v1", limit = 200 } = {}) {
+   let rows = [];
+   let model = null;
+diff --git a/scripts/test-agent.mjs b/scripts/test-agent.mjs
+index 04a669e..dccbddc 100644
+--- a/scripts/test-agent.mjs
++++ b/scripts/test-agent.mjs
+@@ -24,6 +24,7 @@ import {
+   SPONSORS,
+   sponsorFor,
+   adsEnabled,
++  sponsorCard,
+   createAgentSession,
+   parseSlash,
+   SLASH_COMMANDS,
+@@ -97,10 +98,14 @@ test("the sponsored card is deterministic, disclosed, and can be off", () => {
+   // One card per turn, and the next turn is somebody else's: a slot that showed
+   // the same sponsor forever would be a banner, not a rotation.
+   if (SPONSORS.length > 1) assert.notEqual(sponsorFor(0).id, sponsorFor(1).id);
+-  assert.equal(createAgentSession().ads, true, "the slot is on by default");
+-  assert.equal(adsEnabled({ ads: true }), true);
+-  assert.equal(adsEnabled({ ads: false }), false, "off means no card is rendered at all");
+-  assert.equal(adsEnabled(), true, "an unset setting is the shipping default");
++  assert.equal(createAgentSession().ads, true, "the setting starts on");
++  // The setting is not enough any more: the network has to be real. No flag, no
++  // card, whatever the visitor's setting says.
++  assert.equal(adsEnabled({ ads: true }), false, "an unwired slot is off");
++  assert.equal(adsEnabled({ ads: true }, { AVANTE_ADS_LIVE: "true" }), true);
++  assert.equal(adsEnabled({ ads: false }, { AVANTE_ADS_LIVE: "true" }), false, "off means no card is rendered at all");
++  assert.equal(adsEnabled(), false, "an unset setting with no network renders nothing");
++  assert.equal(sponsorCard({ env: { AVANTE_ADS_LIVE: "true" }, surface: "hud" }), null, "never in a HUD");
+ });
+ 
+ test("the session persists a mode and survives a corrupt row", () => {
+@@ -230,11 +235,18 @@ test("the copy carries every export upstream's agent half has, and only those",
+   // site has no surface for them and never imports them. Everything else must be
+   // present: a re-vendor that forgets a table fails here rather than at the
+   // first turn that reads it.
++  //
++  // Added with the greeting fix: upstream `ai-cli.js` exports both, and the
++  // vendored copy carries them, so the parity list names them. The ads gate
++  // (`ADS_LIVE_ENV`, `NO_AD_SURFACES`, `adsLive`, `sponsorAllowed`,
++  // `sponsorCard`) and the money report (`MONEY_FREE`, `moneyLine`,
++  // `modelReport`) came with section 17 and are held the same way.
+   assert.deepEqual(
+     Object.keys(agentModule).sort(),
+     [
+       "ABSORB_STAGES",
+       "ABSORB_TARGETS",
++      "ADS_LIVE_ENV",
+       "BITS",
+       "BOT_PERSONA",
+       "DATA_HANDLING",
+@@ -246,6 +258,8 @@ test("the copy carries every export upstream's agent half has, and only those",
+       "MODEL_LANES",
+       "MODEL_POOL",
+       "MODEL_TIERS",
++      "MONEY_FREE",
++      "NO_AD_SURFACES",
+       "PERMISSION_MODES",
+       "PERMISSIVE_LICENSES",
+       "PERSONALITY",
+@@ -267,6 +281,7 @@ test("the copy carries every export upstream's agent half has, and only those",
+       "absorbRecord",
+       "ackFor",
+       "adsEnabled",
++      "adsLive",
+       "allowlistFromEnv",
+       "applyJobCommand",
+       "botSystemPrompt",
+@@ -287,8 +302,6 @@ test("the copy carries every export upstream's agent half has, and only those",
+       "dueJobs",
+       "finishJob",
+       "formatElapsed",
+-      // Added with the greeting fix: upstream `ai-cli.js` exports both, and the
+-      // vendored copy carries them, so the parity list must name them.
+       "greetingFor",
+       "handlingOf",
+       "isStateQuestion",
+@@ -300,7 +313,9 @@ test("the copy carries every export upstream's agent half has, and only those",
+       "laneOf",
+       "licenseAccepted",
+       "memoryFrom",
++      "modelReport",
+       "modelsForLane",
++      "moneyLine",
+       "nextRun",
+       "noticeEntry",
+       "parseSlash",
+@@ -316,6 +331,8 @@ test("the copy carries every export upstream's agent half has, and only those",
+       "relativeAge",
+       "renderPlan",
+       "sameSecret",
++      "sponsorAllowed",
++      "sponsorCard",
+       "sponsorFor",
+       "startJob",
+       "statusBrief",
+diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
+index 0a93a84..30f866e 100644
+--- a/scripts/test-llm.mjs
++++ b/scripts/test-llm.mjs
+@@ -255,7 +255,11 @@ test("health says which lane is cooling and for how long", () => {
+   assert.deepEqual(health.cooling, ["pollinations"]);
+   assert.equal(health.providers[0].state, "error");
+   assert.ok(health.providers[0].retryInMs > 0);
+-  assert.equal(typeof health.sponsor.label, "string");
++  assert.equal(health.sponsor, null, "no network, no chip");
++  assert.equal(health.adsLive, false);
++  const live = healthSnapshot({ ...POLLINATIONS_ONLY, AVANTE_ADS_LIVE: "true" }, circuit, 1_000);
++  assert.equal(typeof live.sponsor.label, "string", "a wired network shows a chip");
++  assert.equal(live.adsLive, true);
+ });
+ 
+ test("a persona still answers when no lane does, and stays in its lane", () => {
+@@ -409,7 +413,8 @@ test("chat answers from the built-in responder when no lane can be reached", asy
+     assert.match(body.reply, /ffmpeg/);
+     assert.equal(typeof body.tokensSaved, "number");
+     assert.equal(typeof body.hops, "number");
+-    assert.equal(body.sponsor.label, "OBS + FFmpeg");
++    // No ad network, no chip: the footer stays hidden until AVANTE_ADS_LIVE.
++    assert.equal(body.sponsor, null, "a sponsor line with no network behind it");
+     assert.equal(Array.isArray(body.attempts), true);
+   } finally {
+     globalThis.fetch = real;
+diff --git a/scripts/test-worker.mjs b/scripts/test-worker.mjs
+index e13aa53..398dcf5 100644
+--- a/scripts/test-worker.mjs
++++ b/scripts/test-worker.mjs
+@@ -338,7 +338,15 @@ test("a throttled chat still answers with the chip row's fields", async () => {
+   assert.equal(last.status, 429);
+   const body = await last.json();
+   assert.ok(body.error);
+-  assert.ok(body.sponsor?.label, "the chip row still has a sponsor to show");
++  // No network, no chip: the row is empty until AVANTE_ADS_LIVE is true.
++  assert.equal(body.sponsor, null, "a chip with no network behind it");
++  const live = await handler.fetch(new Request("https://shy-jble.freemilk.app/api/chat", {
++    method: "POST",
++    headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.98" },
++    body: JSON.stringify({ bot: "freemilk", prompt: "hi", pinned: "no-such-lane" }),
++  }), { ...env, AVANTE_ADS_LIVE: "true" });
++  const liveBody = await live.json();
++  assert.ok(liveBody.sponsor?.label, "a wired network shows a chip");
+   assert.ok(body.checkedAt, "and a timestamp for the badge");
+ });
+ 
+diff --git a/sites-static/serve.js b/sites-static/serve.js
+index 65ad2ce..4d5d4f9 100644
+--- a/sites-static/serve.js
++++ b/sites-static/serve.js
+@@ -20,6 +20,7 @@ import {
+ } from "../lib/llm/router.js";
+ import { localReply, pickSponsor } from "../lib/llm/bots.js";
+ import { moneyLabel, paidBlocked, paidMode, readBalance } from "../lib/llm/balance.js";
++import { adsLive } from "../packages/avante-engine/src/agent.js";
+ // The prompts are the worker's half of the personas; the browser gets the rest.
+ import { systemFor } from "../lib/llm/prompts.js";
+ 
+@@ -495,7 +496,9 @@ async function chat(request, env, ctx) {
+     return json(
+       {
+         error: "Too many messages. Try again in a few minutes.",
+-        sponsor: pickSponsor(""),
++        // No network, no chip. `AVANTE_ADS_LIVE` is the only switch, and the
++        // footer stays hidden until a real ad network is wired.
++        sponsor: adsLive(env) ? pickSponsor("") : null,
+         checkedAt: new Date().toISOString(),
+       },
+       429
+@@ -563,7 +566,7 @@ async function chat(request, env, ctx) {
+     money: moneyLabel(balance),
+     paidMode: { on: gate.on && !blocked, reason: blocked ? `blocked-${blocked.reason}` : gate.reason },
+     attempts: out.attempts.map(({ lane, status, ms }) => ({ lane, status, ms })),
+-    sponsor: pickSponsor(question),
++    sponsor: adsLive(env) ? pickSponsor(question) : null,
+     checkedAt: new Date().toISOString(),
+   });
+ }
+-- 
+2.43.0
+

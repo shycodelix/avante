@@ -1,0 +1,390 @@
+diff --git a/lib/llm/router.js b/lib/llm/router.js
+index dc3d3bf..37a4c18 100644
+--- a/lib/llm/router.js
++++ b/lib/llm/router.js
+@@ -176,18 +176,6 @@ const PROVIDERS = [
+   },
+ ];
+ 
+-// The keyless lane that already backs the terminal. It throttles to about one
+-// reply every 45 seconds per shared address, so it is the last thing asked and
+-// the first thing to go quiet.
+-const POLLINATIONS = {
+-  id: "pollinations",
+-  label: "Pollinations",
+-  tier: 1,
+-  endpoint: "https://text.pollinations.ai/openai",
+-  model: "openai-fast",
+-  keyless: true,
+-};
+-
+ const trimSlash = (url) => String(url || "").replace(/\/+$/, "");
+ 
+ // The env does not change inside an isolate and a conversation asks for the pool
+@@ -211,9 +199,13 @@ function envSignature(env) {
+ 
+ /**
+  * Every lane that exists for this environment, in tier order: the local 9Router
+- * daemon first, then whichever hosted free tiers have a key, then the keyless
+- * lane. A provider without its key is simply not a lane — there is no lane that
+- * exists only to fail.
++ * daemon first, then whichever hosted free tiers have a key. A provider without
++ * its key is simply not a lane — there is no lane that exists only to fail.
++ *
++ * There is no keyless lane. One used to sit here, and it was slow, weak and
++ * throttled to one reply every 45 seconds, so it answered with filler while a
++ * stronger lane waited behind it (Andy, "remove pollinations from model list").
++ * With no key the pool is empty and the persona's own answer is the answer.
+  *
+  * The returned array is shared and read-only: callers order and filter it, they
+  * never mutate it. That is what makes the memo safe.
+@@ -295,17 +287,6 @@ function poolFrom(env) {
+     }
+   }
+ 
+-  pool.push({
+-    id: POLLINATIONS.id,
+-    label: POLLINATIONS.label,
+-    tier: POLLINATIONS.tier,
+-    model: POLLINATIONS.model,
+-    endpoint: POLLINATIONS.endpoint,
+-    headers: {},
+-    keyed: false,
+-    maxTokens: 180,
+-  });
+-
+   return pool;
+ }
+ 
+@@ -1101,8 +1082,8 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
+   return {
+     mode: pool.length > 1 ? "auto-rotate" : "single",
+     memoised: Boolean(poolMemo && poolMemo.key === envSignature(env)),
+-    // With no key and no local daemon only the keyless lane is left, which is
+-    // the state the UI calls "free, no keys": one lane, one built-in responder.
++    // With no key and no local daemon there is no lane at all any more, which is
++    // the state the UI calls "free, no keys": zero lanes, one built-in responder.
+     keyless: pool.filter((lane) => !lane.keyed).length,
+     providers,
+     // The count a monitor reads. One source: `readyLanes`, so health and the
+diff --git a/packages/avante-engine/src/agent.js b/packages/avante-engine/src/agent.js
+index c91c601..b7e9047 100644
+--- a/packages/avante-engine/src/agent.js
++++ b/packages/avante-engine/src/agent.js
+@@ -980,16 +980,19 @@ export const PERSONALITY = [
+ export const BITS = {
+   green: ["we are so back"],
+   red: ["we are so not back", "this is fine"],
+-  weak: ["the pollinations lane woke up and chose violence"],
+   self: ["i broke the build. classic me. fixed now, checks green."],
+   hello: ["no thoughts, head empty. what do you need?"],
+   // "it's giving 'on it'." is banned (Andy, 07:22): it restates the ack.
+-  none: ["we ball."],
++  // "we ball." lived here as the nothing-to-say filler, and Andy asked for it
++  // gone: a reply with nothing to say says nothing.
++  none: [],
+ };
+ 
+ /** Deterministic pick from the bits of one kind; `seed` is the update id. */
+ export function quipFor(kind = "none", { seed = 0 } = {}) {
+   const list = BITS[kind] || BITS.none;
++  // An empty list is not an error: it is the reply that has nothing to add.
++  if (!list.length) return "";
+   const index = Math.abs(Math.trunc(Number(seed) || 0)) % list.length;
+   return list[index];
+ }
+diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
+index f0fd47c..bccabeb 100644
+--- a/scripts/test-llm.mjs
++++ b/scripts/test-llm.mjs
+@@ -47,14 +47,14 @@ function reply(text) {
+ }
+ 
+ const OPEN_LANES = { OPENROUTER_API_KEY: "test-openrouter", GROQ_API_KEY: "test-groq" };
+-const POLLINATIONS_ONLY = {};
++// One keyed lane, so a single-lane behaviour has a real lane to test with. The
++// keyless lane that used to serve this purpose is gone (Andy, "remove
++// pollinations from model list"): it was slow and it answered with filler.
++const SINGLE_LANE = { CEREBRAS_API_KEY: "test-cerebras" };
++const SINGLE_ID = "cerebras:llama3.3-70b";
+ 
+-test("no key means one keyless lane and nothing to fail", () => {
+-  const pool = buildPool(POLLINATIONS_ONLY);
+-  assert.equal(pool.length, 1);
+-  assert.equal(pool[0].id, "pollinations");
+-  assert.equal(pool[0].tier, 1);
+-  assert.equal(pool[0].keyed, false);
++test("no key means no lane at all: nothing is asked, so nothing can fail", () => {
++  assert.equal(buildPool({}).length, 0, "a lane that exists only to fail is not a lane");
+ });
+ 
+ test("the local 9Router daemon is tier zero and only exists when it is given", () => {
+@@ -83,7 +83,7 @@ test("every configured provider contributes its free models, and the keyless lan
+   assert.equal(orLanes.filter((lane) => lane.paid).length, 3);
+   assert.ok(!buildPool({ GROQ_API_KEY: "k" }).some((lane) => lane.paid), "a paid lane without its key");
+   assert.equal(ids.filter((id) => id.startsWith("groq:")).length, 2);
+-  assert.equal(ids[ids.length - 1], "pollinations");
++  assert.equal(pool.some((lane) => lane.keyed === false), false, "the pool carries no keyless lane");
+   assert.equal(pool.every((lane) => lane.endpoint.startsWith("https://")), true);
+ });
+ 
+@@ -151,14 +151,14 @@ test("a cooling lane is skipped without a request", async () => {
+     return new Response("quota", { status: 429 });
+   };
+ 
+-  const first = await runChat({ env: POLLINATIONS_ONLY, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, fallback: () => "facts" });
++  const first = await runChat({ env: SINGLE_LANE, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, fallback: () => "facts" });
+   assert.equal(first.fallback, true);
+   assert.equal(first.mode, "local");
+   assert.equal(first.route.tier, 2);
+   assert.equal(calls, 1);
+ 
+-  markFailure(circuit, "pollinations");
+-  const second = await runChat({ env: POLLINATIONS_ONLY, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, fallback: () => "facts" });
++  markFailure(circuit, SINGLE_ID);
++  const second = await runChat({ env: SINGLE_LANE, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, fallback: () => "facts" });
+   assert.equal(second.fallback, true);
+   assert.equal(calls, 1, "a cooling lane is not asked again");
+   assert.equal(second.attempts[0].status, "cooling");
+@@ -167,7 +167,7 @@ test("a cooling lane is skipped without a request", async () => {
+ test("a lane that never answers is abandoned at its clock", async () => {
+   const circuit = createCircuit();
+   const out = await runChat({
+-    env: POLLINATIONS_ONLY,
++    env: SINGLE_LANE,
+     circuit,
+     messages: [{ role: "user", content: "hi" }],
+     timeoutMs: 15,
+@@ -247,17 +247,17 @@ test("the body is validated before anything is sent", () => {
+ 
+ test("health says which lane is cooling and for how long", () => {
+   const circuit = createCircuit();
+-  markFailure(circuit, "pollinations", 1_000);
+-  const health = healthSnapshot(POLLINATIONS_ONLY, circuit, 1_000);
++  markFailure(circuit, SINGLE_ID, 1_000);
++  const health = healthSnapshot(SINGLE_LANE, circuit, 1_000);
+ 
+   assert.equal(health.mode, "single");
+-  assert.equal(health.keyless, 1);
+-  assert.deepEqual(health.cooling, ["pollinations"]);
++  assert.equal(health.keyless, 0, "there is no keyless lane to count");
++  assert.deepEqual(health.cooling, [SINGLE_ID]);
+   assert.equal(health.providers[0].state, "error");
+   assert.ok(health.providers[0].retryInMs > 0);
+   assert.equal(health.sponsor, null, "no network, no chip");
+   assert.equal(health.adsLive, false);
+-  const live = healthSnapshot({ ...POLLINATIONS_ONLY, AVANTE_ADS_LIVE: "true" }, circuit, 1_000);
++  const live = healthSnapshot({ ...SINGLE_LANE, AVANTE_ADS_LIVE: "true" }, circuit, 1_000);
+   assert.equal(typeof live.sponsor.label, "string", "a wired network shows a chip");
+   assert.equal(live.adsLive, true);
+ });
+@@ -437,7 +437,10 @@ test("llm health reports the pool and refuses the methods it does not have", asy
+   const body = await res.json();
+   assert.equal(body.status, "ok");
+   assert.equal(Array.isArray(body.providers), true);
+-  assert.ok(body.providers.length >= 1);
++  // No key in this environment and no keyless lane any more: the honest pool is
++  // empty, and the endpoint still answers rather than inventing a provider.
++  assert.equal(body.providers.length, 0);
++  assert.equal(body.ready.length, 0);
+   assert.equal(typeof body.checkedAt, "string");
+ 
+   const post = await handler.fetch(
+@@ -891,7 +894,7 @@ test("a reasoning field is never printed as the answer", async () => {
+   // The provider's own reasoning field, with no answer at all: the lane did not
+   // answer, so nothing comes out of it.
+   assert.equal(replyFrom({ choices: [{ message: { role: "assistant", content: "", reasoning: "I should consider the hierarchy of the page first." } }] }), "");
+-  assert.equal(replyFrom({ choices: [{ message: { content: null, reasoning_content: "we ball." } }] }), "");
++  assert.equal(replyFrom({ choices: [{ message: { content: null, reasoning_content: "we are so back" } }] }), "");
+   // A real answer that also carries reasoning keeps only the answer.
+   const both = replyFrom({
+     choices: [{ message: { content: "the board is live at 14 fixtures.", reasoning: "I need to check the board first." } }],
+diff --git a/scripts/test-telegram-webhook.mjs b/scripts/test-telegram-webhook.mjs
+index ae0559b..9aacd07 100644
+--- a/scripts/test-telegram-webhook.mjs
++++ b/scripts/test-telegram-webhook.mjs
+@@ -288,7 +288,7 @@ test("a model answer opens with an ack, holds one bit and ends with the lane", a
+   const lines = text.split("\n");
+   assert.equal(lines[0], "on it", "the first line is the ack");
+   assert.equal(lines[lines.length - 1], "lane: OpenRouter (recursive/flint-v1.1:free)", "the lane is the last line");
+-  const bits = ["we are so back", "we are so not back", "this is fine", "we ball.", "it's giving 'on it'.", "no thoughts, head empty. what do you need?", "the pollinations lane woke up and chose violence"];
++  const bits = ["we are so back", "we are so not back", "this is fine", "it's giving 'on it'.", "no thoughts, head empty. what do you need?"];
+   const found = bits.filter((bit) => text.includes(bit));
+   assert.ok(found.length <= 1, `one bit per reply, found ${found.join(" | ")}`);
+ });
+diff --git a/scripts/test-warm.mjs b/scripts/test-warm.mjs
+index 4d54a3e..092c351 100644
+--- a/scripts/test-warm.mjs
++++ b/scripts/test-warm.mjs
+@@ -44,14 +44,11 @@ test("a warm circuit is not asked again", async () => {
+   assert.equal(calls, 0, "a lane that answered is not asked again by a health check");
+ });
+ 
+-test("with no key the only lane is the built-in, and it is the one measured", async () => {
++test("no key means no lane, so there is nothing to warm and no request", async () => {
+   resetWarm();
+-  const circuit = createCircuit();
+-  const bare = healthSnapshot({}, circuit);
+-  assert.equal(bare.providers.length, 1, "a keyless deployment is one built-in lane, not zero");
+-  const runChat = async ({ circuit: live }) => markSuccess(live, bare.providers[0].id, 5);
+-  const result = await warmIfCold({ env: {}, circuit, runChat });
+-  assert.equal(result.warmed, true);
+-  assert.equal(healthSnapshot({}, circuit).ready.length, 1);
++  let calls = 0;
++  const result = await warmIfCold({ env: {}, circuit: createCircuit(), runChat: async () => { calls += 1; } });
++  assert.equal(result.reason, "no-lanes");
++  assert.equal(calls, 0, "a health check does not invent a lane to ask");
+ });
+ 
+diff --git a/scripts/test-worker.mjs b/scripts/test-worker.mjs
+index 398dcf5..85183b6 100644
+--- a/scripts/test-worker.mjs
++++ b/scripts/test-worker.mjs
+@@ -46,8 +46,8 @@ const env = {
+   },
+ };
+ 
+-const call = (path, init = {}) =>
+-  handler.fetch(new Request(`https://shy-jble.freemilk.app${path}`, init), env);
++const call = (path, init = {}, envOverride = env) =>
++  handler.fetch(new Request(`https://shy-jble.freemilk.app${path}`, init), envOverride);
+ 
+ test("a URL becomes the file the export wrote", () => {
+   assert.equal(assetPathFor("/"), "/index.html");
+@@ -174,11 +174,14 @@ test("upstream answers are shape-checked and returned with source timestamps", a
+     });
+   };
+   try {
++    // There is no keyless lane to answer any more, so this test carries the key
++    // its own keyed lane needs. The shape check is what is under test here.
++    const keyed = { ...env, OPENAI_API_KEY: "test-key" };
+     const res = await call("/api/shell", {
+       method: "POST",
+       headers: { "content-type": "application/json", "cf-connecting-ip": "198.51.100.41" },
+       body: JSON.stringify({ question: "a fresh question" }),
+-    });
++    }, keyed);
+     const answer = await res.json();
+     assert.equal(res.status, 200);
+     assert.equal(answer.reply, "model reply");
+@@ -189,7 +192,7 @@ test("upstream answers are shape-checked and returned with source timestamps", a
+       method: "POST",
+       headers: { "content-type": "application/json", "cf-connecting-ip": "198.51.100.42" },
+       body: JSON.stringify({ question: "  A   fresh QUESTION " }),
+-    });
++    }, keyed);
+     const cachedAnswerBody = await cached.json();
+     assert.equal(cachedAnswerBody.source, "cache");
+     assert.equal(cachedAnswerBody.cachedAt, answer.cachedAt);
+@@ -245,7 +248,9 @@ test("health answers for the model pool as well as the files", async () => {
+   const res = await call("/api/health");
+   const body = await res.json();
+   assert.ok(body.llm, "the health check carries the pool's own state");
+-  assert.ok(body.llm.lanes >= 1, "the keyless lane always exists");
++  // No key in this environment and no keyless lane any more: the pool is empty,
++  // and the health check says so rather than inventing a provider.
++  assert.equal(body.llm.lanes, 0, "no key, no lane");
+   assert.ok(Array.isArray(body.llm.cooling) && Array.isArray(body.llm.hops));
+ });
+ 
+@@ -363,24 +368,27 @@ test("the hop trace survives an isolate that was recycled", async () => {
+   try {
+     // A second import is a second module instance: a new isolate with the same
+     // cache, which is the only way to test what a recycle actually keeps.
++    // No keyless lane any more, so this test gives the pool one keyed lane. The
++    // hop it records is the point: a recycled isolate must still report it.
++    const keyedEnv = { ...env, OPENAI_API_KEY: "test-key", OPENAI_LANE_VERIFIED: "1" };
+     const first = await import("../sites-static/serve.js?isolate=1");
+     const waits = [];
+     await first.default.fetch(new Request("https://shy-jble.freemilk.app/api/chat", {
+       method: "POST",
+       headers: { "content-type": "application/json", "cf-connecting-ip": "198.51.100.90" },
+-      body: JSON.stringify({ bot: "freemilk", prompt: "hello", pinned: "pollinations" }),
+-    }), env, { waitUntil: (promise) => waits.push(promise) });
++      body: JSON.stringify({ bot: "freemilk", prompt: "hello", pinned: "openai:gpt-4o-mini" }),
++    }), keyedEnv, { waitUntil: (promise) => waits.push(promise) });
+     await Promise.all(waits);
+     assert.ok(store.size >= 2, "the circuit and the trace are both written");
+ 
+     const second = await import("../sites-static/serve.js?isolate=2");
+     const res = await second.default.fetch(
+       new Request("https://shy-jble.freemilk.app/api/llm/health"),
+-      env
++      keyedEnv
+     );
+     const body = await res.json();
+     assert.ok(body.recent.length >= 1, "a recycled isolate still reports what happened");
+-    assert.equal(body.recent[0].lane, "pollinations");
++    assert.equal(body.recent[0].lane, "openai:gpt-4o-mini");
+     assert.equal(body.recent[0].status, 503);
+   } finally {
+     globalThis.caches = originalCaches;
+@@ -395,7 +403,7 @@ test("a degraded deployment still reports the model pool", async () => {
+   const body = await res.json();
+   assert.equal(body.status, "degraded");
+   assert.equal(body.snapshot, "missing");
+-  assert.ok(body.llm && body.llm.lanes >= 1, "a broken mirror still says whether a lane could answer");
++  assert.ok(body.llm && body.llm.lanes === 0, "a broken mirror still says whether a lane could answer");
+ });
+ 
+ 
+diff --git a/sites-static/serve.js b/sites-static/serve.js
+index 5b52a3e..594359c 100644
+--- a/sites-static/serve.js
++++ b/sites-static/serve.js
+@@ -28,14 +28,11 @@ import { systemFor } from "../lib/llm/prompts.js";
+ const HTML_CACHE = "public, max-age=0, must-revalidate";
+ const ASSET_CACHE = "public, max-age=86400, immutable";
+ 
+-// apiaifree refuses every request from Cloudflare's shared egress with a 403, so
+-// it is gone. A keyed lane answers when a key is configured; otherwise the
+-// keyless Pollinations lane tries, and it throttles to one reply every 45s per
+-// shared address, so the facts answer is the real safety net.
++// A keyed lane answers when a key is configured. There is no hardcoded endpoint
++// after it: a fallback that bypasses the router is how a dead lane answers, and
++// the router's own rotation already covers every configured lane.
+ const KEY_ENDPOINT = "https://api.openai.com/v1/chat/completions";
+ const KEY_MODEL = "gpt-4o-mini";
+-const FALLBACK = "https://text.pollinations.ai/openai";
+-const FALLBACK_MODEL = "openai-fast";
+ const WINDOW_MS = 10 * 60 * 1000;
+ const MAX_CALLS = 8;
+ const MAX_BODY_BYTES = 8 * 1024;
+@@ -262,9 +259,8 @@ export function clearAnswerCache() {
+   answers.clear();
+ }
+ 
+-// The keyed lane is first when a key exists; the keyless lane is always last.
+-// Only the keyless lane counts as "cooling down" — its 402/429 is a throttle,
+-// not a reason to stop asking.
++// The keyed lane answers when a key exists. There is no keyless lane under it
++// any more: the one that used to sit here was slow and filled the silence.
+ function lanesFor(env, messages) {
+   const lanes = [];
+   const key = env?.OPENAI_API_KEY;
+@@ -297,14 +293,6 @@ function lanesFor(env, messages) {
+       },
+     });
+   }
+-  lanes.push({
+-    endpoint: FALLBACK,
+-    keyed: false,
+-    label: `${FALLBACK_MODEL} (keyless, throttle-prone)`,
+-    model: FALLBACK_MODEL,
+-    headers: { "content-type": "application/json" },
+-    body: { model: FALLBACK_MODEL, temperature: 0.6, max_tokens: 180, messages },
+-  });
+   return lanes;
+ }
+ 
+@@ -469,8 +457,8 @@ async function shell(request, env) {
+     reply: offlineAnswer(question),
+     source: "facts",
+     lane: keyed
+-      ? "no lane answered (the keyed lane failed or was unreachable — check OPENAI_API_KEY / OPENAI_BASE_URL on this host — and the keyless lane is throttled or unreachable)"
+-      : "no lane answered (the keyless lane is throttled or unreachable, and no keyed lane is configured)",
++      ? "no lane answered (the keyed lane failed or was unreachable — check OPENAI_API_KEY / OPENAI_BASE_URL on this host)"
++      : "no lane answered (no keyed lane is configured)",
+     ...(debug ? { trace } : {}),
+   });
+ }

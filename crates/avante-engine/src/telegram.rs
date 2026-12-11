@@ -82,11 +82,11 @@ pub fn parse_command(input: &str) -> Option<Command> {
     })
 }
 
-/// Command aliases, resolved before a command is looked up: `/ava` is the
-/// name the manager answers to, and it is `/buffy`. The SDK half carries the
-/// same map as `TELEGRAM_COMMAND_ALIASES`; an alias never hides the command
-/// it points at.
-pub const COMMAND_ALIASES: &[(&str, &str)] = &[("ava", "buffy")];
+/// Command aliases, resolved before a command is looked up: Ava is the
+/// manager's name, and `/buffy` is the old name that still answers. The SDK
+/// half carries the same map as `MANAGER_ALIASES`; an alias never hides the
+/// command it points at.
+pub const COMMAND_ALIASES: &[(&str, &str)] = &[("buffy", "ava")];
 
 /// The command a name resolves to, alias applied.
 pub fn resolve_command(name: &str) -> String {
@@ -203,7 +203,7 @@ mod tests {
     fn a_sentence_is_a_prompt_and_a_slash_is_a_command() {
         assert!(parse_command("fix the bench").is_none());
         let buffy = parse_command("/buffy fix the bench").unwrap();
-        assert_eq!(buffy.name, "buffy");
+        assert_eq!(buffy.name, "ava", "the old name resolves to the new one");
         assert_eq!(buffy.arg, "fix the bench");
         assert_eq!(parse_command("/STATUS").unwrap().name, "status");
         assert_eq!(parse_command("/clear").unwrap().arg, "");
@@ -211,12 +211,12 @@ mod tests {
 
     #[test]
     fn an_alias_is_the_command_it_points_at() {
-        assert_eq!(resolve_command("Ava"), "buffy", "/ava is /buffy, on both transports");
+        assert_eq!(resolve_command("Buffy"), "ava", "/buffy is /ava, on both transports");
         assert_eq!(resolve_command("status"), "status", "a command without an alias passes through");
-        let ava = parse_command("/ava fix the bench").unwrap();
-        assert_eq!(ava.name, "buffy");
-        assert_eq!(ava.arg, "fix the bench", "the alias keeps the argument with it");
-        assert!(parse_command("/ava").is_some());
+        let old = parse_command("/buffy fix the bench").unwrap();
+        assert_eq!(old.name, "ava");
+        assert_eq!(old.arg, "fix the bench", "the alias keeps the argument with it");
+        assert_eq!(parse_command("/ava").unwrap().name, "ava");
     }
 
     #[test]

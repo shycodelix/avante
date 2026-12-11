@@ -1,0 +1,60 @@
+diff --git a/app/globals.css b/app/globals.css
+index 4ea2771..6eb8db5 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -139,7 +139,7 @@ h3 { font-size: 1.1rem; margin-bottom: 0.6rem; }
+ .shot { flex: none; height: 58vh; aspect-ratio: var(--ar); position: relative; overflow: hidden; scroll-snap-align: center; background: var(--lav); border: 2px solid var(--ink); box-shadow: 6px 6px 0 rgba(30, 22, 51, 0.25); }
+ .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+ .shot:hover img { transform: scale(1.04); }
+-.shot figcaption { position: absolute; inset: auto 0 0 0; display: grid; padding: 1.5rem 1.1rem 0.9rem; color: #fff; background: linear-gradient(transparent, rgba(30, 22, 51, 0.85)); }
++.shot figcaption { position: absolute; inset: auto 0 0 0; display: grid; padding: 1.5rem 1.1rem 0.9rem; color: #fff; background: linear-gradient(rgba(30, 22, 51, 0.88), rgba(30, 22, 51, 0.96)); }
+ .shot figcaption b { font-size: 1.05rem; }
+ @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+   .hs-stick { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; align-items: center; padding: 0; }
+diff --git a/scripts/test-caption-scrim.mjs b/scripts/test-caption-scrim.mjs
+new file mode 100644
+index 0000000..fee0902
+--- /dev/null
++++ b/scripts/test-caption-scrim.mjs
+@@ -0,0 +1,41 @@
++/**
++ * Every caption clears 4.5:1, by arithmetic rather than by a photograph.
++ *
++ * A caption plate is `rgba(base, a)` under white text. The worst background it
++ * can sit on is the brightest pixel a photograph can hold, which is white, so
++ * the worst case is the plate composited over #fff — no screenshot needed.
++ */
++
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import test from "node:test";
++
++const CSS = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
++
++const lin = (k) => {
++  const c = k / 255;
++  return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
++};
++const L = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
++const contrast = (a, b) => {
++  const [hi, lo] = L(a) >= L(b) ? [L(a), L(b)] : [L(b), L(a)];
++  return (hi + 0.05) / (lo + 0.05);
++};
++
++test("the caption scrim clears 4.5:1 over the brightest pixel a photo can hold", () => {
++  const rule = CSS.match(/\.shot figcaption \{[^}]*\}/);
++  assert.ok(rule, "the caption rule is where this test expects it");
++  const stops = [...rule[0].matchAll(/rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/g)];
++  assert.ok(stops.length >= 1, "the scrim is a column of rgba stops");
++  for (const stop of stops) {
++    const [, r, g, b, alpha] = stop;
++    const a = Number(alpha);
++    // The plate over pure white: the brightest background a caption can sit on.
++    const over = [r, g, b].map((channel) => a * Number(channel) + (1 - a) * 255);
++    const ratio = contrast([255, 255, 255], over);
++    assert.ok(
++      ratio >= 4.5,
++      `a stop at alpha ${a} is ${ratio.toFixed(2)}:1 over white, under the 4.5:1 floor`,
++    );
++  }
++});

@@ -1,0 +1,51 @@
+From 0e4fcc9f56dcd016c691d5387c4d7310445c246c Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Wed, 9 Dec 2026 20:21:32 +0000
+Subject: [PATCH 2/4] fix(world): the vignette uses the token's paper white,
+ not pure white
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The frame's vignette started at #ffffff. It now starts at PRIMITIVES.neutral[50],
+the token layer's warm paper white, so the picture keeps the room's warmth and
+the lint has no pure white left in the renderer.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ components/openworld/render3d.js | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/components/openworld/render3d.js b/components/openworld/render3d.js
+index 6b8afba..70618d0 100644
+--- a/components/openworld/render3d.js
++++ b/components/openworld/render3d.js
+@@ -23,6 +23,7 @@ import { createDataModel } from "../../packages/avante-engine/src/datamodel.js";
+ import { generateAround, worldSeed } from "../../packages/avante-engine/src/procgen.js";
+ import { parseStreamRadius, ringFor, shouldStream } from "./stream";
+ import { GATES } from "../../packages/avante-engine/src/gates.js";
++import { PRIMITIVES } from "../../packages/avante-engine/src/design/tokens.js";
+ 
+ const CELL = 1;
+ const WALL_HEIGHT = 2.6;
+@@ -144,15 +145,16 @@ function glowTexture(THREE) {
+   return texture;
+ }
+ 
+-/** White in the middle, dim at the corners: multiplied over the frame, it is a
+- *  vignette without a post-process pass. */
++/** Bright in the middle, dim at the corners: multiplied over the frame, it is a
++ *  vignette without a post-process pass. The centre is the token layer's warm
++ *  paper white, not pure white, so the frame keeps the room's warmth. */
+ function vignetteTexture(THREE) {
+   const canvas = document.createElement("canvas");
+   canvas.width = 128;
+   canvas.height = 128;
+   const ctx = canvas.getContext("2d");
+   const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 92);
+-  gradient.addColorStop(0, "#ffffff");
++  gradient.addColorStop(0, PRIMITIVES.neutral[50]);
+   gradient.addColorStop(0.62, "#efeff3");
+   gradient.addColorStop(1, "#7a7d88");
+   ctx.fillStyle = gradient;

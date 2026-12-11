@@ -1,0 +1,95 @@
+name: ava
+
+on:
+  schedule:
+    # Every 30 minutes. The ledger's `[~]` line is the lock, so an overlap waits.
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+# One heartbeat at a time, first-come. A cancelled run would leave a claim.
+concurrency:
+  group: ava-heartbeat
+  cancel-in-progress: false
+
+jobs:
+  heartbeat:
+    name: Take one item from the ledger
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: What would the heartbeat take
+        id: plan
+        run: |
+          OUT=$(node scripts/heartbeat.mjs plan)
+          echo "$OUT"
+          if [[ "$OUT" == take\ R-* ]]; then
+            ITEM=$(echo "$OUT" | sed -E 's/^take (R-[0-9]{3}).*/\1/')
+            echo "action=take"  >> "$GITHUB_OUTPUT"
+            echo "item=$ITEM"   >> "$GITHUB_OUTPUT"
+          elif [[ "$OUT" == waiting-on-andy\ R-* ]]; then
+            ITEM=$(echo "$OUT" | sed -E 's/^waiting-on-andy (R-[0-9]{3}).*/\1/')
+            WHY=$(echo "$OUT" | sed -E 's/.*needs ([a-z]+);.*/\1/')
+            echo "action=mark"  >> "$GITHUB_OUTPUT"
+            echo "item=$ITEM"   >> "$GITHUB_OUTPUT"
+            echo "why=$WHY"     >> "$GITHUB_OUTPUT"
+          else
+            echo "action=wait"  >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Claim the ledger line as the lock
+        if: steps.plan.outputs.action == 'take'
+        run: |
+          node scripts/heartbeat.mjs claim "${{ steps.plan.outputs.item }}" "${{ github.run_id }}"
+          git config user.name  "ava-heartbeat"
+          git config user.email "ava@users.noreply.github.com"
+          git add ROADMAP_LEDGER.md
+          git commit -m "ava: claim ${{ steps.plan.outputs.item }} (run ${{ github.run_id }})"
+          git pull --rebase --autostash
+          git push
+
+      - name: Dispatch the worker for that item
+        if: steps.plan.outputs.action == 'take'
+        env:
+          GH_PAT: ${{ secrets.GH_PAT || secrets.GH_DISPATCH_TOKEN || github.token }}
+        run: |
+          # `github.token` is the fallback on purpose: a repository_dispatch needs
+          # contents:write, which this workflow declares, so a missing repo secret
+          # must not stop the heartbeat. Run 48691259667 failed here and left a
+          # dead claim on R-011.
+          if [ -z "$GH_PAT" ]; then
+            echo "::error::no token to dispatch with"
+            exit 1
+          fi
+          curl -sS -o /tmp/dispatch.out -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer $GH_PAT" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/shycodelix/avante/dispatches \
+            -d "{\"event_type\":\"ava-heartbeat\",\"client_payload\":{\"item\":\"${{ steps.plan.outputs.item }}\",\"heartbeat_run\":\"${{ github.run_id }}\"}}" | tee /tmp/code
+          echo
+          test "$(cat /tmp/code)" = "204"
+
+      - name: Mark an item that needs Andy
+        if: steps.plan.outputs.action == 'mark'
+        run: |
+          node scripts/heartbeat.mjs mark-waiting "${{ steps.plan.outputs.item }}" "${{ steps.plan.outputs.why }}"
+          git config user.name  "ava-heartbeat"
+          git config user.email "ava@users.noreply.github.com"
+          git add ROADMAP_LEDGER.md
+          git commit -m "ava: ${{ steps.plan.outputs.item }} waits on Andy (${{ steps.plan.outputs.why }})"
+          git pull --rebase --autostash
+          git push
+
+      - name: Nothing to do
+        if: steps.plan.outputs.action == 'wait'
+        run: echo "The ledger has no item to take. Nothing was started."

@@ -1,0 +1,191 @@
+/* ---------------------------------------------------------------------------
+   test-bot-task — the four checks at the end of section 15, run for real.
+
+   Each test builds a small repository in a temp folder, plants a real failure
+   and runs the real runner against it. Nothing is mocked: the build and the
+   check are node processes, and the fix is a real file copy.
+
+     1. a broken build and a broken check: the runner reads the cause from the
+        output, changes one thing, and proves the fix with the check.
+     2. a missing detail it may decide: it picks, finishes and says what it
+        picked.
+     3. a detail only Andy decides: it asks one question and waits.
+     4. a step that always fails: it stops after two tries and names the
+        blocker, and the step after it never runs.
+   --------------------------------------------------------------------------- */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+
+import { claimOf, parseTask, renderTask, runSteps } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { reportLines, runTask, shellRun, writeTask } from "./bot-task.mjs";
+
+/** A repository with a broken build and a broken check, and the fix for each. */
+function brokenRepo() {
+  const dir = mkdtempSync(join(tmpdir(), "avante-task-"));
+  writeFileSync(join(dir, "build.mjs"), "const = 1;\n");
+  writeFileSync(join(dir, "build.good.mjs"), 'console.log("build ok");\n');
+  writeFileSync(
+    join(dir, "check.mjs"),
+    'console.error("check.mjs:1 assertion failed: expected 2, got 1");\nprocess.exit(1);\n',
+  );
+  writeFileSync(join(dir, "check.good.mjs"), 'console.log("check ok");\n');
+  return dir;
+}
+
+test("a broken build and a broken check: it reads the cause, fixes it, proves it", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "proof",
+    goal: "get the build and the check green",
+    state: "open",
+    steps: [
+      { text: "build", check: "node build.mjs", fix: "cp build.good.mjs build.mjs", state: "open" },
+      { text: "run the check", check: "node check.mjs", fix: "cp check.good.mjs check.mjs", state: "open" },
+    ],
+  };
+  writeTask(task, root);
+  const result = runTask(task, { root });
+  const lines = reportLines(result).join("\n");
+
+  assert.equal(result.task.state, "done", "the plan finished");
+  assert.equal(result.report.steps[0].tries, 2, "the build took two tries");
+  assert.equal(result.report.steps[1].tries, 2, "the check took two tries");
+  assert.match(result.report.steps[0].first, /build\.mjs:1/, "the cause names the file and the line");
+  assert.match(result.report.steps[1].first, /check\.mjs:1/, "the second cause names its file");
+  assert.match(lines, /cause: .*build\.mjs:1/, "the report carries the cause");
+  assert.match(lines, /1\. build — passed on try 2/);
+  assert.match(lines, /2\. run the check — passed on try 2/);
+  assert.match(lines, /we are so back/, "a green plan says so");
+  assert.equal(shellRun("node build.mjs", { cwd: root }).ok, true, "the fix is in the tree, not only in the report");
+});
+
+test("a missing detail it may decide: it picks, finishes and says what it picked", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "decide",
+    goal: "write the watcher notes",
+    state: "open",
+    steps: [{ text: "write the docs file", check: "node build.good.mjs", pick: "docs/WATCH.md", state: "open" }],
+  };
+  const result = runTask(task, { root });
+  const lines = reportLines(result).join("\n");
+  assert.equal(result.task.state, "done");
+  assert.match(lines, /picked docs\/WATCH\.md for write the docs file: that is my call\./);
+  assert.equal((lines.match(/\?/g) || []).length, 0, "a decision it may make asks nothing");
+});
+
+test("a detail only Andy decides: one question, and it waits", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "ask",
+    goal: "set the sponsor price",
+    state: "open",
+    steps: [
+      { text: "set the sponsor price", check: "node build.good.mjs", state: "open" },
+      { text: "publish it", check: "node check.good.mjs", state: "open" },
+    ],
+  };
+  writeTask(task, root);
+  const result = runTask(task, { root });
+  const lines = reportLines(result);
+  assert.equal(result.task.state, "waiting", "the plan waits for him");
+  assert.equal(lines.length, 1, "one line, not a list");
+  assert.match(lines[0], /^i need one thing from you: set the sponsor price\?/);
+  assert.equal((lines[0].match(/\?/g) || []).length, 1, "exactly one question");
+  assert.equal(result.report, null, "no step ran while the question is open");
+});
+
+test("a step that always fails: it stops after two tries and names the blocker", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "stuck",
+    goal: "run a step that cannot pass",
+    state: "open",
+    steps: [
+      { text: "the flaky step", check: "exit 1", state: "open" },
+      { text: "the step after it", check: "node check.good.mjs", state: "open" },
+    ],
+  };
+  const result = runTask(task, { root });
+  const lines = reportLines(result).join("\n");
+  assert.equal(result.task.state, "blocked");
+  assert.equal(result.report.steps.length, 1, "the run stopped at the failing step");
+  assert.equal(result.report.steps[0].tries, 2, "two tries, not a loop");
+  assert.match(result.report.blocker, /the flaky step\) failed twice/);
+  assert.match(lines, /blocker: step 1 \(the flaky step\) failed twice/);
+  assert.equal(result.task.steps[1].state, "open", "the step after it never ran");
+});
+
+test("a step it cannot undo waits for a yes, and runs nothing", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "unsafe",
+    goal: "clean the branch",
+    state: "open",
+    steps: [{ text: "force-push the branch", check: "node build.good.mjs", state: "open" }],
+  };
+  const result = runTask(task, { root });
+  assert.equal(result.task.state, "waiting");
+  assert.match(result.report.blocker, /a force-push needs your yes/);
+  assert.equal(result.report.steps[0].tries, 0, "nothing ran");
+});
+
+test("no claim without a check, and a claim with one names it", () => {
+  assert.equal(claimOf({ says: "done" }).ok, false);
+  assert.match(claimOf({ says: "done" }).line, /no check ran/);
+  const ok = claimOf({ says: "the gate is green", checks: [{ name: "npm test", ran: true }] });
+  assert.equal(ok.ok, true);
+  assert.match(ok.line, /1 check ran: npm test/);
+});
+
+test("a plan file survives a round trip, marks and all", () => {
+  const text = "# get it green\n\nid: t9\nstate: open\ngoal: get it green\n\n- [x] build | check: node build.mjs\n- [ ] check | check: node check.mjs | fix: cp check.good.mjs check.mjs | note: check.mjs:1\n";
+  const task = parseTask(text, "t9");
+  assert.equal(task.goal, "get it green");
+  assert.deepEqual(task.steps.map((step) => step.state), ["done", "open"]);
+  assert.equal(task.steps[1].fix, "cp check.good.mjs check.mjs");
+  const again = parseTask(renderTask(task), "t9");
+  assert.deepEqual(again.steps.map((step) => [step.text, step.state, step.fix]), [
+    ["build", "done", ""],
+    ["check", "open", "cp check.good.mjs check.mjs"],
+  ]);
+});
+
+test("the runner reports a step it could not even start", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "missing",
+    goal: "run a command that is not there",
+    state: "open",
+    steps: [{ text: "run the missing tool", check: "no-such-tool-avante --check", state: "open" }],
+  };
+  const result = runTask(task, { root });
+  assert.equal(result.task.state, "blocked");
+  assert.match(result.report.blocker, /no-such-tool-avante/);
+});
+
+test("runSteps is pure: the caller supplies the executor", () => {
+  const calls = [];
+  const task = {
+    id: "pure",
+    goal: "two steps",
+    state: "open",
+    steps: [
+      { text: "one", check: "a", state: "open" },
+      { text: "two", check: "b", state: "open" },
+    ],
+  };
+  const { report } = runSteps(task, {
+    exec(step, attempt) {
+      calls.push(`${step.text}:${attempt}`);
+      return { ok: step.text === "two" ? attempt === 2 : true, output: "" };
+    },
+  });
+  assert.deepEqual(calls, ["one:1", "two:1", "two:2"]);
+  assert.equal(report.steps[1].tries, 2);
+  assert.equal(report.stopped, "");
+});

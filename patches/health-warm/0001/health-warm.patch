@@ -1,0 +1,160 @@
+diff --git a/lib/llm/warm.js b/lib/llm/warm.js
+new file mode 100644
+index 0000000..9955819
+--- /dev/null
++++ b/lib/llm/warm.js
+@@ -0,0 +1,56 @@
++/* ---------------------------------------------------------------------------
++   Warming the circuit from a health check.
++
++   A health check that reports nothing until someone else has warmed a lane will
++   always say zero. Vercel may answer `/api/health` in an isolate that no chat
++   request has touched, so its circuit is empty, every lane is `unknown`, and the
++   monitor reads `ready 0 of 5` while the same deployment answers questions.
++
++   So a cold health request asks one lane, once per isolate, and then reports what
++   it learned. One small request is cheaper than a monitor that always lies.
++   --------------------------------------------------------------------------- */
++
++import { healthSnapshot } from "./router.js";
++
++/** The one warm per isolate, shared by every request that arrives while it runs. */
++let inflight = null;
++
++/** Tests only: forget that this isolate was warmed. */
++export function resetWarm() {
++  inflight = null;
++}
++
++/**
++ * Ask one lane, if and only if nothing is known yet.
++ *
++ * Returns what it did, so a caller can log it: `ready` and `cooling` mean the
++ * circuit already had something to say, `no-lanes` means there is no key to warm
++ * with, and `shared` means another request's warm was already running.
++ */
++export async function warmIfCold({ env = {}, circuit, runChat, now = Date.now(), timeoutMs = 4000 }) {
++  const snapshot = healthSnapshot(env, circuit, now);
++  if (!snapshot.providers?.length) return { warmed: false, reason: "no-lanes" };
++  if (snapshot.ready?.length) return { warmed: false, reason: "ready" };
++  if (snapshot.providers.some((provider) => provider.retryInMs > 0)) return { warmed: false, reason: "cooling" };
++  if (inflight) {
++    await inflight;
++    return { warmed: false, reason: "shared" };
++  }
++  inflight = (async () => {
++    try {
++      await runChat({
++        env,
++        circuit,
++        messages: [{ role: "user", content: "ping" }],
++        timeoutMs,
++        // The answer is thrown away: this is a measurement, not a reply. A lane
++        // that fails here is cooled by the router like any other failure.
++        fallback: () => "",
++      });
++    } catch {
++      /* a failed warm is still information: it cooled a lane for the next caller */
++    }
++  })();
++  await inflight;
++  return { warmed: true };
++}
+diff --git a/scripts/test-warm.mjs b/scripts/test-warm.mjs
+new file mode 100644
+index 0000000..4d54a3e
+--- /dev/null
++++ b/scripts/test-warm.mjs
+@@ -0,0 +1,57 @@
++/* ---------------------------------------------------------------------------
++   A health check that says zero forever is not a health check.
++   --------------------------------------------------------------------------- */
++
++import assert from "node:assert/strict";
++import test from "node:test";
++
++import { createCircuit, healthSnapshot, markSuccess } from "../lib/llm/router.js";
++import { resetWarm, warmIfCold } from "../lib/llm/warm.js";
++
++const env = { OPENROUTER_API_KEY: "test-key" };
++
++test("a cold circuit is warmed by the health request itself", async () => {
++  resetWarm();
++  const circuit = createCircuit();
++  const before = healthSnapshot(env, circuit);
++  assert.equal(before.ready.length, 0, "nothing is known before the warm");
++
++  const asked = [];
++  const runChat = async ({ circuit: live }) => {
++    // The router records the hop; the warm only has to ask.
++    markSuccess(live, before.providers[0].id, 200);
++    asked.push(before.providers[0].id);
++  };
++  const result = await warmIfCold({ env, circuit, runChat });
++  assert.equal(result.warmed, true);
++  assert.equal(asked.length, 1, "exactly one lane is asked");
++
++  const after = healthSnapshot(env, circuit);
++  assert.ok(after.ready.length > 0, "the health payload now has a lane that answered");
++});
++
++test("a warm circuit is not asked again", async () => {
++  resetWarm();
++  const circuit = createCircuit();
++  const id = healthSnapshot(env, circuit).providers[0].id;
++  const runChat = async ({ circuit: live }) => markSuccess(live, id, 200);
++
++  await warmIfCold({ env, circuit, runChat });
++  let calls = 0;
++  const again = await warmIfCold({ env, circuit, runChat: async () => { calls += 1; } });
++  assert.equal(again.warmed, false);
++  assert.equal(again.reason, "ready");
++  assert.equal(calls, 0, "a lane that answered is not asked again by a health check");
++});
++
++test("with no key the only lane is the built-in, and it is the one measured", async () => {
++  resetWarm();
++  const circuit = createCircuit();
++  const bare = healthSnapshot({}, circuit);
++  assert.equal(bare.providers.length, 1, "a keyless deployment is one built-in lane, not zero");
++  const runChat = async ({ circuit: live }) => markSuccess(live, bare.providers[0].id, 5);
++  const result = await warmIfCold({ env: {}, circuit, runChat });
++  assert.equal(result.warmed, true);
++  assert.equal(healthSnapshot({}, circuit).ready.length, 1);
++});
++
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index a8c746d..9d2ea5b 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -10,7 +10,7 @@
+  */
+ import { spawn } from "node:child_process";
+ 
+-const SUITES = ["test-worker", "test-llm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-openworld", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-assets", "test-contain-glb", "test-room", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-crowd", "test-agent"].map((name) => `scripts/${name}.mjs`);
++const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-openworld", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-assets", "test-contain-glb", "test-room", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-crowd", "test-agent"].map((name) => `scripts/${name}.mjs`);
+ 
+ const child = spawn(process.execPath, ["--test", ...SUITES], { stdio: ["ignore", "pipe", "pipe"] });
+ let seen = "";
+diff --git a/sites-static/serve.js b/sites-static/serve.js
+index 76a6fd0..5b52a3e 100644
+--- a/sites-static/serve.js
++++ b/sites-static/serve.js
+@@ -18,6 +18,7 @@ import {
+   restoreCircuit,
+   runChat,
+ } from "../lib/llm/router.js";
++import { warmIfCold } from "../lib/llm/warm.js";
+ import { localReply, pickSponsor } from "../lib/llm/bots.js";
+ import { moneyLabel, paidBlocked, paidMode, readBalance } from "../lib/llm/balance.js";
+ import { adsLive } from "../packages/avante-engine/src/agent.js";
+@@ -643,6 +644,9 @@ async function health(env, request) {
+   // read, not asked — a health check that spends a lane's quota is a health
+   // check that causes the outage it reports.
+   await ready();
++  // A cold isolate knows nothing about any lane, and reporting that as `ready 0`
++  // is a lie a monitor cannot tell apart from an outage. Ask one lane, once.
++  await warmIfCold({ env, circuit: circuitFor(), runChat });
+   const llm = healthSnapshot(env, circuitFor());
+   // The home document has two names, and which one answers depends on the host:
+   // a static export is a directory of files, so its front door is

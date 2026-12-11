@@ -32,7 +32,16 @@ import {
   SPONSORS,
   SPONSOR_DISCLOSURE,
   sponsorFor,
+  sponsorCard,
+  adsLive,
   adsEnabled,
+  NO_AD_SURFACES,
+  moneyLine,
+  MONEY_FREE,
+  modelReport,
+  statusBrief,
+  MANAGER_NAME,
+  resolveCommandName,
   createAgentSession,
   parseSlash,
   SLASH_COMMANDS,
@@ -54,8 +63,6 @@ import {
   TELEGRAM_LIMIT,
   TELEGRAM_COALESCE_MS,
   TELEGRAM_COMMANDS,
-  TELEGRAM_COMMAND_ALIASES,
-  resolveTelegramCommand,
   TELEGRAM_ALLOWLIST_ENV,
   parseTelegramCommand,
   telegramSessionKey,
@@ -73,10 +80,7 @@ import {
   noticeEntry,
   verifyBeforeClose,
   absorbPlan,
-  SKILL_ROUTES,
-  resolveSkillRoute,
-  SYNC_REPOS,
-  syncLedger,
+  replyText,
   PROMPT_PROFILES,
   profileById,
   SAFETY,
@@ -331,7 +335,11 @@ test("the sponsored card rotates deterministically and is disclosed", () => {
     assert.ok(!/\.(png|jpg|gif|mp4|webm)$/i.test(sponsor.url), `${sponsor.id} links a page, not an asset`);
     assert.ok(sponsor.line.length > 20, `${sponsor.id} has a line worth reading`);
   }
-  assert.equal(adsEnabled({}), true, "the slot is on unless switched off");
+  // The slot is off until a real network is wired: an unwired card earns
+  // nothing, so the footer stays hidden.
+  assert.equal(adsEnabled({}), false, "an unwired slot is off");
+  assert.equal(adsEnabled({}, { AVANTE_ADS_LIVE: "true" }), true);
+  assert.equal(adsEnabled({ ads: false }, { AVANTE_ADS_LIVE: "true" }), false);
   assert.equal(adsEnabled({ ads: false }), false);
 });
 
@@ -503,55 +511,17 @@ test("the ensemble plans one candidate per lane and judges only on evidence", ()
 /* ---------- the Telegram surface and the absorption gate ---------- */
 
 test("the bot's commands are the registry, and a sentence is a prompt, not an error", () => {
-  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "buffy", "model", "status", "improve", "absorb", "sync", "skills", "clear", "reset"]);
+  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "ava", "buffy", "model", "status", "improve", "absorb", "clear", "reset"]);
   const buffy = parseTelegramCommand("/buffy re-record the bench");
-  assert.equal(buffy.command, "buffy");
+  assert.equal(buffy.command, "ava", "the old name resolves to the new one");
   assert.equal(buffy.arg, "re-record the bench");
   assert.equal(buffy.known, true);
   assert.equal(parseTelegramCommand("fix the bench"), null, "a sentence is a prompt");
   assert.equal(parseTelegramCommand("/nonsense").known, false, "unknown but still a command");
-  // `/ava` is Ava's own name in the chat and it resolves to the manager, not a
-  // second surface: the alias is one table, mirrored in telegram.rs.
-  assert.deepEqual(TELEGRAM_COMMAND_ALIASES, { ava: "buffy" });
-  assert.equal(resolveTelegramCommand("Ava"), "buffy");
-  assert.equal(resolveTelegramCommand("status"), "status", "a command without an alias passes through");
-  const ava = parseTelegramCommand("/ava fix the bench");
-  assert.equal(ava.command, "buffy");
-  assert.equal(ava.known, true, "an alias is as known as the command it points at");
-  assert.equal(parseTelegramCommand("/ava").arg, "");
   assert.equal(telegramSessionKey(42), "tg:42", "the key the rail mirrors");
   assert.equal(TELEGRAM_LIMIT, 4000);
   assert.equal(TELEGRAM_COALESCE_MS, 750, "the window both transports share");
   assert.equal(TELEGRAM_ALLOWLIST_ENV, "TELEGRAM_ALLOWED_CHAT_IDS");
-});
-
-test("the skill router maps intent to skills, and a plain prompt matches nothing", () => {
-  assert.ok(SKILL_ROUTES.length >= 4, "the router covers the work the briefs name");
-  const ids = new Set(SKILL_ROUTES.map((route) => route.id));
-  assert.deepEqual([...ids].sort(), ["3d", "absorb", "rust", "ui", "video"]);
-  for (const route of SKILL_ROUTES) {
-    assert.ok(route.intent.length > 5, `${route.id} names its intent`);
-    assert.ok(route.skills.length > 0, `${route.id} loads something`);
-    assert.ok(route.tools.length > 0, `${route.id} checks something`);
-    assert.ok(route.match.every((word) => word === word.toLowerCase()), "keywords match case-insensitively by construction");
-  }
-  assert.equal(resolveSkillRoute("port the shader to wgpu").id, "rust", "a wasm prompt lands on the engine lane");
-  assert.equal(resolveSkillRoute("the penthouse glb loads twice").id, "3d");
-  assert.equal(resolveSkillRoute("cut a 9:16 clip with ffmpeg").id, "video");
-  assert.equal(resolveSkillRoute("absorb anomalyco/rune").id, "absorb");
-  assert.equal(resolveSkillRoute("delete the temp file"), null, "a plain prompt is plain, not an error");
-  assert.equal(resolveSkillRoute(""), null);
-  assert.equal(resolveSkillRoute(null), null);
-});
-
-test("the sync matrix names every wired repo and the one push order", () => {
-  assert.deepEqual(SYNC_REPOS.map((row) => row.repo), ["shycodelix/avante", "shycodelix/shycodelix-site", "shycodelix/clipfarm", "shycodelix/avanteesports"]);
-  for (const row of SYNC_REPOS) assert.ok(row.role.length > 10, `${row.repo} says what it is for`);
-  const ledger = syncLedger();
-  assert.match(ledger, /push order: avante first/, "upstream moves before its consumers");
-  assert.match(ledger, /never a force/, "the guardrail is stated, not implied");
-  assert.match(ledger, /standalone snapshot/, "each repo carries its own copy — no single point of failure");
-  for (const row of SYNC_REPOS) assert.ok(ledger.includes(row.repo), `the ledger lists ${row.repo}`);
 });
 
 test("a paste that Telegram split into updates reads as one prompt", () => {
@@ -611,4 +581,138 @@ test("the absorption gate refuses an unlicensed source and closes only on eviden
   assert.equal(plan.stages[3].stage, "verify", "the fourth stage is the gate");
   assert.match(plan.stages[2].ask, /into the Rust core/, "a repo or agent port names the Rust core");
   assert.match(absorbPlan("a tool", { kind: "app" }).stages[2].ask, /discard the framework/, "an app absorption names what it discards");
+});
+
+test("a reply is read from every shape a provider sends", () => {
+  const content = (value) => ({ choices: [{ message: { content: value } }] });
+  assert.equal(replyText(content("the answer")), "the answer");
+  assert.equal(replyText(content([{ text: "two " }, { text: "parts" }])), "two parts", "a content array is joined");
+  assert.equal(replyText({ output_text: "the responses api" }), "the responses api", "output_text is an answer");
+  assert.equal(
+    replyText({ output: [{ content: [{ type: "output_text", text: "from output" }] }] }),
+    "from output",
+    "a bare Responses API output is an answer"
+  );
+  assert.equal(
+    replyText({ choices: [{ message: { content: "", reasoning_content: "the thinking lane" } }] }),
+    "the thinking lane",
+    "reasoning_content answers when content is empty"
+  );
+  assert.equal(replyText({ choices: [{ message: { reasoning: "the reasoning field" } }] }), "the reasoning field");
+  assert.equal(replyText({ reasoning: "at the top level" }), "at the top level");
+  assert.equal(
+    replyText({ choices: [{ message: { content: "the answer", reasoning_content: "the trace" } }] }),
+    "the answer",
+    "content wins; reasoning is a fallback, never a replacement"
+  );
+  assert.equal(replyText({ candidates: [{ content: { parts: [{ text: "gemini shape" }] } }] }), "gemini shape");
+  assert.equal(replyText({}), "");
+  assert.equal(replyText(null), "");
+  assert.equal(replyText({ choices: [{ message: { content: "   " } }] }), "", "whitespace is not an answer");
+});
+
+/* -------------------------------------------------------------------------
+   The ad gate and the honest model report (Andy's items 4 and 3).
+   ------------------------------------------------------------------------- */
+
+test("the sponsor footer is hidden until a real network is wired", () => {
+  // No flag: nothing is drawn, on any surface.
+  assert.equal(adsLive({}), false);
+  assert.equal(adsLive({ AVANTE_ADS_LIVE: "1" }), false);
+  assert.equal(adsEnabled({}, {}), false);
+  assert.equal(sponsorCard({}), null);
+
+  // The flag is the only way on, and a real card comes back.
+  assert.equal(sponsorCard({ env: { AVANTE_ADS_LIVE: "true" } }).sponsored, true);
+  // The reader can still turn the slot off.
+  assert.equal(sponsorCard({ env: { AVANTE_ADS_LIVE: "true" }, settings: { ads: false } }), null);
+  // A tool, a HUD or a gameplay screen never carries one, whatever the flag says.
+  for (const surface of NO_AD_SURFACES) {
+    assert.equal(sponsorCard({ env: { AVANTE_ADS_LIVE: "true" }, surface }), null, `${surface} carried a card`);
+  }
+  // The terminal and the bot are the two that may.
+  for (const surface of ["terminal", "telegram"]) {
+    assert.ok(sponsorCard({ env: { AVANTE_ADS_LIVE: "true" }, surface }), `${surface} did not carry a card`);
+  }
+});
+
+test("the money line has exactly two forms", () => {
+  assert.equal(moneyLine(null), MONEY_FREE);
+  assert.equal(moneyLine(undefined), MONEY_FREE);
+  assert.equal(moneyLine({ ok: false, reason: "unreachable" }), MONEY_FREE);
+  assert.equal(moneyLine({ limitRemaining: null }), MONEY_FREE);
+  assert.equal(moneyLine(0), "$0.00 left");
+  assert.equal(moneyLine(2.5), "$2.50 left");
+  assert.equal(moneyLine({ limitRemaining: 1.234 }), "$1.23 left");
+});
+
+test("the model report names what answered, or says nothing answered", () => {
+  const answered = modelReport({
+    answered: { model: "meta/muse-ember-1.1:free", lane: "openrouter", ms: 1359 },
+    money: null,
+    paidMode: { on: false, reason: "no-limit" },
+  });
+  assert.match(answered[0], /meta\/muse-ember-1\.1:free/);
+  assert.match(answered[0], /1359 ms/);
+  assert.equal(answered[1], "Money: Free $0 tier.");
+  assert.match(answered[2], /off \(no-limit\)/);
+
+  // No answer: no model name is invented, and no paid lane is claimed.
+  const empty = modelReport({ money: null, paidMode: { on: false, reason: "flag-off" } });
+  assert.match(empty[0], /no model id to name/);
+  assert.doesNotMatch(empty.join(" "), /\$[0-9]+\.[0-9]{2} left/, "no balance is printed");
+  assert.match(empty[2], /off/);
+});
+
+test("a funded key is the only way the report says a paid lane is on", () => {
+  const on = modelReport({ answered: { model: "z-ai/glm-5.3-flash", lane: "openrouter", ms: 900 }, money: { limitRemaining: 4 }, paidMode: { on: true, reason: "funded" } });
+  assert.match(on[1], /\$4\.00 left/);
+  assert.match(on[2], /on \(funded\)/);
+  // Paid Mode off with a paid-looking model id never prints "on".
+  const off = modelReport({ answered: { model: "z-ai/glm-5.3-flash", lane: "openrouter", ms: 900 }, money: null, paidMode: { on: false, reason: "below-reserve" } });
+  assert.match(off[2], /off \(below-reserve\)/);
+  assert.equal(off[1], "Money: Free $0 tier.");
+});
+
+test("the /status brief carries the model report when it has one", () => {
+  const brief = statusBrief({
+    engine: { head: "bc8ba49", subject: "the paid gate" },
+    model: { model: "meta/muse-ember-1.1:free", lane: "openrouter", ms: 1359 },
+    money: null,
+    paidMode: { on: false, reason: "no-limit" },
+  });
+  assert.match(brief, /Answered by meta\/muse-ember-1\.1:free on openrouter, 1359 ms\./);
+  assert.match(brief, /Money: Free \$0 tier\./);
+  assert.match(brief, /Paid lanes: off \(no-limit\)\. Free lanes only\./);
+  // With no model in the context, the brief says nothing about a model.
+  const plain = statusBrief({ engine: { head: "bc8ba49" } });
+  assert.doesNotMatch(plain, /Answered by/);
+  assert.doesNotMatch(plain, /Money:/);
+});
+
+test("the manager is Ava, and the old name still answers", () => {
+  assert.equal(MANAGER_NAME, "Ava");
+  // A live command that stops working is the worst outcome of a rename, so the
+  // old name resolves at the door and never reaches a handler.
+  assert.equal(resolveCommandName("buffy"), "ava");
+  assert.equal(resolveCommandName("BUFFY"), "ava");
+  assert.equal(resolveCommandName("ava"), "ava");
+  assert.equal(resolveCommandName("status"), "status");
+
+  const oldName = parseTelegramCommand("/buffy tighten the cuts");
+  assert.equal(oldName.command, "ava");
+  assert.equal(oldName.known, true, "/buffy is still a known command");
+  assert.equal(oldName.arg, "tighten the cuts");
+
+  const newName = parseTelegramCommand("/ava tighten the cuts");
+  assert.equal(newName.command, "ava");
+  assert.equal(newName.known, true);
+
+  // The list names both, and the alias says what it is.
+  const alias = TELEGRAM_COMMANDS.find((entry) => entry.id === "buffy");
+  assert.equal(alias.aliasOf, "ava");
+  assert.match(alias.summary, /old name/i);
+  // The composer's slash list carries the same pair.
+  assert.ok(SLASH_COMMANDS.some((entry) => entry.id === "ava"));
+  assert.ok(SLASH_COMMANDS.some((entry) => entry.id === "buffy" && entry.aliasOf === "ava"));
 });

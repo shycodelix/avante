@@ -89,7 +89,16 @@ jobs:
           git add public/avante avante.manifest.json CHANGELOG.md
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "build: rebuild the avante engine"
-          git push
+          # The push races every other writer on master: a claim lands while
+          # this builds, and `git push` is refused as non-fast-forward, which
+          # made three green builds look red. Rebase and try again.
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase --autostash origin master || { echo "::error::rebase failed"; exit 1; }
+            sleep $(( attempt * 5 ))
+          done
+          echo "::error::could not push the rebuild after three tries"
+          exit 1
       - name: Test
         # One retry, said out loud, as `ci.yml`'s engine job does: a flaky JS
         # subtest failing here used to strand the rebuild uncommitted, leaving

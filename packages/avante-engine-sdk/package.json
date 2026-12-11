@@ -9,6 +9,8 @@
   "exports": {
     ".": { "types": "./types/index.d.ts", "default": "./src/index.js" },
     "./engine": { "types": "./types/engine.d.ts", "default": "./src/engine.js" },
+    "./worker": { "types": "./types/worker.d.ts", "default": "./src/worker.js" },
+    "./worker-host": { "types": "./types/worker-host.d.ts", "default": "./src/worker-host.js" },
     "./facade": { "types": "./types/facade.d.ts", "default": "./src/facade.js" },
     "./core": { "types": "./types/core.d.ts", "default": "./src/core.js" },
     "./async-io": { "types": "./types/async-io.d.ts", "default": "./src/async-io.js" },

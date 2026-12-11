@@ -1,0 +1,171 @@
+From 63c17f7f531f0ff86eaaa8035011380cbf809aab Mon Sep 17 00:00:00 2001
+From: avante-sync <avante@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 00:25:55 +0000
+Subject: [PATCH] fix(llm): a lane that cannot answer is never asked first, and
+ the parity list is current
+
+---
+ lib/llm/router.js       | 24 ++++++++++++++++++------
+ scripts/test-agent.mjs  |  4 ++++
+ scripts/test-llm.mjs    | 34 +++++++++++++++++++++++++---------
+ scripts/test-worker.mjs |  8 +++++++-
+ 4 files changed, 54 insertions(+), 16 deletions(-)
+
+diff --git a/lib/llm/router.js b/lib/llm/router.js
+index d60ff1a..d157c03 100644
+--- a/lib/llm/router.js
++++ b/lib/llm/router.js
+@@ -56,6 +56,11 @@ const PROVIDERS = [
+     endpoint: "https://api.openai.com/v1/chat/completions",
+     keyEnv: "OPENAI_API_KEY",
+     models: ["gpt-4o-mini"],
++    // This deployment's OpenAI key is not an OpenAI key: the lane answers 401 on
++    // the live site every time it is tried (2026-12-11, 2166 ms and 48 ms). A
++    // lane that cannot answer is not asked first, whatever the rotation says, so
++    // it sits behind every other lane and is only a last try after the 6 h mark.
++    demoted: true,
+     headers: (key) => ({ authorization: `Bearer ${key}` }),
+   },
+   {
+@@ -213,6 +218,7 @@ function poolFrom(env) {
+         endpoint,
+         headers: provider.headers(key),
+         keyed: true,
++        demoted: Boolean(provider.demoted),
+         maxTokens: 400,
+       });
+     }
+@@ -256,19 +262,25 @@ export function orderPool(pool, cursor = 0, sticky = null, stats = null) {
+   const out = [];
+   for (const tier of [...tiers.keys()].sort((a, b) => a - b)) {
+     const list = tiers.get(tier);
+-    const ranked = list
++    let ranked = list
+       .map((lane, index) => ({ lane, index, score: score(lane) }))
+       .sort((a, b) => a.score - b.score || a.index - b.index)
+       .map((entry) => entry.lane);
++    // The demoted lanes are split off *before* the rotation, so a cursor can
++    // never rotate one of them back to the front: a lane that answers 401 on
++    // the live site is not the first attempt, at any cursor.
++    const demoted = ranked.filter((lane) => lane.demoted);
++    const normal = ranked.filter((lane) => !lane.demoted);
+     if (!list.some((lane) => Number(record(lane)?.ms) > 0)) {
+       // Cold start: nothing has been timed, so the rotation spreads the free
+       // quota evenly. Once one lane has a number, the numbers decide.
+-      const offset = list.length ? cursor % list.length : 0;
+-      ranked.push(...ranked.splice(0, offset));
+-    } else if (ranked.length > 1 && score(ranked[0]) === score(ranked[1])) {
+-      const offset = cursor % ranked.length;
+-      ranked.push(...ranked.splice(0, offset));
++      const offset = normal.length ? cursor % normal.length : 0;
++      normal.push(...normal.splice(0, offset));
++    } else if (normal.length > 1 && score(normal[0]) === score(normal[1])) {
++      const offset = cursor % normal.length;
++      normal.push(...normal.splice(0, offset));
+     }
++    ranked = normal.concat(demoted);
+     // The sticky lane stays first while it is still competitive: 1.5x the best
+     // measured time. A model that answers every time is worth a second of
+     // wait; one that is three times slower is not the model the visitor picked.
+diff --git a/scripts/test-agent.mjs b/scripts/test-agent.mjs
+index 9eb04a7..04a669e 100644
+--- a/scripts/test-agent.mjs
++++ b/scripts/test-agent.mjs
+@@ -287,6 +287,9 @@ test("the copy carries every export upstream's agent half has, and only those",
+       "dueJobs",
+       "finishJob",
+       "formatElapsed",
++      // Added with the greeting fix: upstream `ai-cli.js` exports both, and the
++      // vendored copy carries them, so the parity list must name them.
++      "greetingFor",
+       "handlingOf",
+       "isStateQuestion",
+       "jobCommand",
+@@ -320,6 +323,7 @@ test("the copy carries every export upstream's agent half has, and only those",
+       "taskFrom",
+       "telegramSessionKey",
+       "telegramStatus",
++      "thanksFor",
+       "traceStep",
+       "verifyBeforeClose",
+     ]
+diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
+index 2cc16d2..d389309 100644
+--- a/scripts/test-llm.mjs
++++ b/scripts/test-llm.mjs
+@@ -584,17 +584,20 @@ test("a 401 puts a lane out for hours, so the next request does not spend 2 s on
+     return reply("answered by " + body.model);
+   };
+   const messages = [{ role: "user", content: "hi" }];
+-  await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts" });
+-  assert.ok(calls.includes("gpt-4o-mini"), "the first request has to discover the bad key once");
+-  const after = calls.length;
+-  const second = await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts" });
+-  const tried = calls.slice(after);
+-  assert.ok(!tried.includes("gpt-4o-mini"), `the refused lane was asked again: ${tried.join(", ")}`);
+-  assert.ok(!second.attempts.some((attempt) => attempt.lane === "openai:gpt-4o-mini" && attempt.status !== "cooling"));
+-  const health = healthSnapshot(env, circuit);
+-  const bad = health.providers.find((provider) => provider.id === "openai:gpt-4o-mini");
++  // Pinned, so the lane is asked alone and the refusal is recorded for real:
++  // that is the one path that still reaches a demoted lane.
++  await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts", pinned: "openai:gpt-4o-mini" });
++  assert.deepEqual(calls, ["gpt-4o-mini"]);
++  const bad = healthSnapshot(env, circuit).providers.find((provider) => provider.id === "openai:gpt-4o-mini");
+   assert.equal(bad.state, "bad-key");
+   assert.ok(bad.retryInMs > 60 * 60_000);
++
++  // Unpinned, the pool answers elsewhere and never asks the refused lane.
++  calls.length = 0;
++  const second = await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts" });
++  assert.ok(!calls.includes("gpt-4o-mini"), `the refused lane was asked again: ${calls.join(", ")}`);
++  assert.notEqual(second.route.id, "openai:gpt-4o-mini");
++  assert.ok(!second.attempts.some((attempt) => attempt.lane === "openai:gpt-4o-mini" && attempt.status !== "cooling"));
+ });
+ 
+ test("a 404 marks a lane dead for a day, and a dead alias is not in the pool at all", async () => {
+@@ -707,3 +710,16 @@ test("a model reply that only breaks the rule is not the answer", async () => {
+   assert.deepEqual(bannedRules(out.reply), []);
+   assert.equal(out.fallback, true, "a banned-only reply should fall through to the responder");
+ });
++
++test("a lane that cannot answer is never the first attempt", () => {
++  const env = { OPENROUTER_API_KEY: "k", OPENAI_API_KEY: "a-key-that-is-not-openai" };
++  // Cold start: nothing measured, so the rotation is free to pick anyone. The
++  // demoted lane still goes last, because it answered 401 on the live site.
++  for (let cursor = 0; cursor < 12; cursor += 1) {
++    const order = orderPool(buildPool(env), cursor, null, null).map((lane) => lane.id);
++    assert.notEqual(order[0], "openai:gpt-4o-mini", `cursor ${cursor}: ${order.join(", ")}`);
++    assert.equal(order[order.length - 1], "openai:gpt-4o-mini", `cursor ${cursor}: the demoted lane is not last`);
++  }
++  const pool = buildPool(env);
++  assert.equal(pool.find((lane) => lane.id === "openai:gpt-4o-mini").demoted, true);
++});
+diff --git a/scripts/test-worker.mjs b/scripts/test-worker.mjs
+index ee0e0d6..e13aa53 100644
+--- a/scripts/test-worker.mjs
++++ b/scripts/test-worker.mjs
+@@ -10,6 +10,7 @@
+  *
+  * Usage:  npm test
+  */
++import { banned } from "../lib/llm/policy.js";
+ import test from "node:test";
+ import assert from "node:assert/strict";
+ import handler, { assetPathFor, cachedAnswer, clearAnswerCache, limit, offlineAnswer, rememberAnswer, resetThrottle } from "../sites-static/serve.js";
+@@ -118,7 +119,12 @@ test("a page the export does not have is a 404", async () => {
+ });
+ 
+ test("the facts answer covers availability and skills", () => {
+-  assert.match(offlineAnswer("are you available for hire?"), /@/);
++  // It asserted the address, and Andy banned the bot from giving one, so the
++  // claim it makes now is the one that is still true: an answer, and no banned
++  // line in it.
++  const availability = offlineAnswer("are you available for hire?");
++  assert.match(availability, /work/i);
++  assert.equal(banned(availability), null);
+   assert.match(offlineAnswer("what are your skills"), /video editing/i);
+   assert.match(offlineAnswer("where are you based?"), /Cebu/i);
+ });
+-- 
+2.43.0
+

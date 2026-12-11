@@ -1,43 +1,76 @@
 name: Buffy worker
 
-# One Buffy worker session: a repository_dispatch from the Telegram bridge (or
-# a manual dispatch) verifies the tree with its own checks — and, when the
-# payload carries a patch (base64, so no quoting can bite), applies it,
-# re-verifies, and lands it only if everything is green. The run's summary is
-# the report; the bridge links here rather than pretending a result came back.
-# The worker runs where git and the toolchains exist, which is exactly why the
-# serverless bridge never performs a mutation itself.
+# Andy's Telegram prompt as a work order (section 12.1). The bridge on Vercel
+# cannot run code, so it dispatches this job with the instruction and his chat
+# id. The job writes the order file, works on a `bot/<slug>` branch, runs the
+# check gate, and merges to master only when the gate is green — then syncs the
+# three consumers and reports the revert line.
+#
+# The guards live in `scripts/bot-order.mjs` (owner only, protected paths, one
+# order at a time, three an hour). This file adds the git half and two more:
+# a diff that touches a protected path is refused before the merge, and a red
+# gate never reaches master.
+#
+# The run's summary is the report the bot links to. It is written even when a
+# step fails, so a refusal says why.
 
 on:
   repository_dispatch:
-    types: [buffy]
+    types: [buffy, order]
   workflow_dispatch:
     inputs:
+      instruction:
+        description: "The work order, in plain words"
+        required: true
+        type: string
+      owner:
+        description: "The owner's Telegram chat id (8576940346)"
+        required: false
+        default: "8576940346"
+        type: string
+      # A dispatch from the GitHub app cannot use repository_dispatch, so the
+      # payload's other keys are declared here too. An undeclared input is an
+      # error, and a patch that cannot travel is a patch that cannot be tested.
+      title:
+        description: "The commit title"
+        required: false
+        default: "bot: a work order"
+        type: string
       patch_b64:
-        description: "Base64 of a unified diff (optional)"
+        description: "The order's patch, base64-encoded (optional)"
         required: false
         default: ""
-      title:
-        description: "What this session is for"
+        type: string
+      patch_url:
+        description: "A raw URL to the order's diff (optional)"
         required: false
-        default: "a Buffy session"
+        default: ""
+        type: string
 
 permissions:
   contents: write
 
-# A second session on the same tree is queued, not interleaved: two workers
-# rebasing over each other is the race the rebase step exists to avoid.
+# One order at a time. A queued order waits; it never runs beside another.
 concurrency:
-  group: buffy-${{ github.ref }}
+  group: buffy-order
   cancel-in-progress: false
 
 jobs:
-  session:
-    name: Verify (and, with a patch, land) the tree
+  order:
+    name: Write, check, land and sync one order
+    # The owner's id is the only one that starts work. A dispatch from anyone
+    # else is answered with a summary line and no job.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.client_payload.owner == '8576940346'
     runs-on: ubuntu-latest
     env:
-      PATCH_B64: ${{ github.event.client_payload.patch_b64 || inputs.patch_b64 }}
-      TITLE: ${{ github.event.client_payload.title || inputs.title }}
+      INSTRUCTION: ${{ github.event.client_payload.instruction || inputs.instruction }}
+      OWNER: ${{ github.event.client_payload.owner || inputs.owner || '8576940346' }}
+      PATCH_B64: ${{ github.event.client_payload.patch_b64 || inputs.patch_b64 || '' }}
+      PATCH_URL: ${{ github.event.client_payload.patch_url || inputs.patch_url || '' }}
+      # Quoted: an unquoted YAML scalar cannot hold ": ", and this one does.
+      TITLE: "${{ github.event.client_payload.title || inputs.title || 'bot: a work order' }}"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,46 +78,156 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Fetch, then rebase onto the branch head
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Fetch, then rebase onto master
         run: |
           git config user.name "buffy worker"
           git config user.email "actions@users.noreply.github.com"
           git fetch --all --prune --tags
-          git pull --rebase --autostash origin "$GITHUB_REF_NAME"
+          git checkout master
+          git pull --rebase --autostash origin master
           echo "session on $GITHUB_REPOSITORY @ $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
-      # The patch travels base64-encoded, and an env value is never shell
-      # text: nothing a payload says can reach a command line.
-      - name: Apply the payload's patch, if one came
-        if: env.PATCH_B64 != ''
+
+      - name: Write the order, or say why it is refused
+        id: order
         run: |
-          printf '%s' "$PATCH_B64" | base64 -d > /tmp/buffy.patch
+          set -o pipefail
+          node scripts/bot-order.mjs "$INSTRUCTION" --owner "$OWNER" --write | tee /tmp/order-reply.txt
+          BRANCH=$(node -e 'const t=require("fs").readFileSync("/tmp/order-reply.txt","utf8");const m=/branch: (\S+)/.exec(t);process.stdout.write(m?m[1]:"")')
+          if [ -z "$BRANCH" ]; then
+            echo "::error::the order named no branch"
+            exit 1
+          fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Order accepted"
+            echo '```'
+            cat /tmp/order-reply.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # A patch travels base64-encoded, or as a raw URL to a diff. An env value
+      # is never shell text, so nothing a payload says can reach a command line.
+      - name: Fetch the patch when a url came
+        if: env.PATCH_B64 == '' && env.PATCH_URL != ''
+        run: |
+          curl --fail --silent --show-error --location --max-time 30 "$PATCH_URL" -o /tmp/buffy.patch
+          test -s /tmp/buffy.patch
+          echo "patch fetched: $(wc -l < /tmp/buffy.patch) lines" >> "$GITHUB_STEP_SUMMARY"
+      - name: Write the base64 patch, when that is what came
+        if: env.PATCH_B64 != ''
+        run: printf '%s' "$PATCH_B64" | base64 -d > /tmp/buffy.patch
+      - name: Apply the patch
+        if: env.PATCH_B64 != '' || env.PATCH_URL != ''
+        run: |
           git apply --check /tmp/buffy.patch
           git apply /tmp/buffy.patch
-          echo "a patch was applied; the tree is verified before it can land" >> "$GITHUB_STEP_SUMMARY"
-      - name: Verify the tree
+          git add -A
+
+      - name: Work on the bot branch
+        id: work
         run: |
-          if [ -f Cargo.toml ] || [ -f rust-toolchain.toml ]; then
-            rustup toolchain install --profile minimal
-          fi
-          if [ -f package.json ]; then
-            npm ci
-            npm test
-          fi
-          if [ -f Cargo.toml ]; then
-            cargo test --workspace
-          fi
-          echo "verify: every check the tree itself declares passed" >> "$GITHUB_STEP_SUMMARY"
-      - name: Land the patch
-        if: env.PATCH_B64 != ''
-        run: |
-          if git diff --quiet; then
-            echo "the patch changed nothing; nothing was committed" >> "$GITHUB_STEP_SUMMARY"
-          else
+          git checkout -B "${{ steps.order.outputs.branch }}"
+          # The order file lives in `.internal/`, which is private and ignored:
+          # it is a record for the reply, not a commit. Only tracked work (or a
+          # patch that adds files) can land.
+          if [ -n "$PATCH_B64" ] || [ -n "$PATCH_URL" ]; then
             git add -A
-            git commit -m "$TITLE"
-            git push
-            echo "landed: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            git add -u
           fi
-      - name: Read-only sessions report a clean tree
-        if: env.PATCH_B64 == ''
-        run: echo "read-only session: the tree was verified, nothing was written" >> "$GITHUB_STEP_SUMMARY"
+          if git diff --cached --quiet; then
+            echo "commit=" >> "$GITHUB_OUTPUT"
+            echo "this order changed no tracked file yet: it is recorded, and the gate below still runs" >> "$GITHUB_STEP_SUMMARY"
+          else
+            git commit -m "$TITLE"
+            git push -u origin "${{ steps.order.outputs.branch }}"
+            echo "commit=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Refuse a diff that touches a protected path
+        run: |
+          CHANGED=$(git diff --name-only origin/master...HEAD)
+          echo "$CHANGED"
+          if echo "$CHANGED" | grep -Eq '^(secrets/|\.env|licenses\.json|LICENSE|\.github/workflows/|SECURITY\.md)'; then
+            echo "::error::the order touches a path section 12.3 protects"
+            exit 1
+          fi
+
+      - name: The check gate
+        run: |
+          npm ci
+          npm test
+          echo "gate: npm test passed at $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Land it on master only with a green gate
+        id: land
+        run: |
+          set -x
+          # A failed checkout or merge must say what failed in the summary, not
+          # only in a log line: the bot links the summary to Andy.
+          fail() {
+            echo "::error::$1"
+            echo "land refused: $1" >> "$GITHUB_STEP_SUMMARY"
+            git status --short >> "$GITHUB_STEP_SUMMARY" 2>&1
+            exit 1
+          }
+          git checkout -f master || fail "could not return to master"
+          git reset --hard origin/master || fail "master did not reset to origin"
+          if [ -z "${{ steps.work.outputs.commit }}" ]; then
+            echo "sha=" >> "$GITHUB_OUTPUT"
+            echo "nothing landed: the order recorded no tracked change, and a red or empty tree never reaches master" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git merge --no-ff --no-edit "${{ steps.order.outputs.branch }}" || fail "the order's branch did not merge"
+          SHA=$(git rev-parse HEAD)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          git push origin "HEAD:refs/heads/master" || fail "the merge could not be pushed"
+          echo "landed: $SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      # The status file must not be a commit behind the head it describes. It
+      # is regenerated after the merge and committed on its own, so the live
+      # bot reads facts for the head it can see.
+      - name: Refresh the status file at the new head
+        if: steps.land.outputs.sha != ''
+        run: |
+          npm run status
+          if git diff --quiet status.json; then
+            echo "status.json already matches ${{ steps.land.outputs.sha }}" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git add status.json
+          git commit -m "chore(status): facts at ${{ steps.land.outputs.sha }}"
+          git push
+          echo "status.json refreshed at $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Sync the consumers
+        env:
+          GH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "${{ steps.land.outputs.sha }}" ]; then
+            echo "sync: nothing landed, so the pins stay where they are" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "sync: GH_DISPATCH_TOKEN is not set on this repository; the pins were not moved" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node scripts/avante-sync.mjs --engine "${{ steps.land.outputs.sha }}" --live --ledger .internal/SYNC_LEDGER.md | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: The revert line
+        if: always()
+        run: |
+          SHA="${{ steps.land.outputs.sha }}"
+          BRANCH="${{ steps.order.outputs.branch }}"
+          {
+            echo "### Revert"
+            echo '```'
+            if [ -n "$SHA" ]; then echo "git revert -m 1 $SHA"; else echo "nothing landed; nothing to revert"; fi
+            if [ -n "$BRANCH" ]; then echo "git push origin --delete $BRANCH"; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -299,6 +299,11 @@ export declare function verifyBeforeClose(input?: {
   primitiveBlocks?: number;
   downscales?: number;
 }): { ok: boolean; reasons: string[] };
+/**
+ * The text of a provider's answer, from the message content, the Responses
+ * API's `output_text`/`output`, Gemini's parts, or the reasoning fields.
+ */
+export declare function replyText(data: unknown): string;
 export declare function absorbPlan(
   source: string,
   options?: { kind?: "repo" | "agent" | "app" },

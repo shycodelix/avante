@@ -44,35 +44,30 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   anything else.
 - **The bot's two transports share one pure half.** `@avanteenginebot` is
   `teloxide` long-polling (desktop) and the site's webhook (Node), both reading
-  the same command set (`start`, `buffy` — `/ava` is its alias, one table in
-  both halves —, `model`, `status`, `improve`, `absorb`, `sync`, `skills`,
-  `clear`, `reset`), 4,000-char chunking, secret check, fail-closed
+  the same command set (`start`, `ava` — the manager's name, `buffy` is its
+  alias and still answers —, `model`, `status`, `improve`, `absorb`, `sync`,
+  `skills`, `clear`, `reset`), 4,000-char chunking, secret check, fail-closed
   allowlist, `tg:<chatId>` session key and **750 ms coalesce window**
   (`TELEGRAM_COALESCE_MS` / `COALESCE_MS`): messages posted faster than the
   window read as one prompt, because Telegram splits a long paste into several
   updates. Commands are never coalesced; only prompts wait. Secrets come from
   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` and
   `TELEGRAM_ALLOWED_CHAT_IDS` only — never a committed file or log.
-- **The skill router is a table, and `/skills` reads it.** `SKILL_ROUTES`
-  maps intent to skills and gates — 3D/shaders/open-world, Rust/WASM core,
-  desktop/web UI, video/audio, absorption — and `resolveSkillRoute` picks by
-  the keywords a prompt already uses, so a scheduled heartbeat auto-loads the
-  same skills the answer names. A prompt that matches nothing is plain, not
-  gapped.
-- **The lane table is balance-gated.** The OpenRouter pool in the site's
-  `lib/llm/router.js` is a $0 free open-weight tier (`nvidia/nemotron-*:free`,
-  `google/gemma-4-31b-it:free`, `recursive/flint-v1.1:free`,
-  `openrouter/free`, the llama/qwen/deepseek/mistral free lanes, plus the
-  direct `GROQ_API_KEY` / `GEMINI_API_KEY` / `CEREBRAS_API_KEY` lanes) and a
-  paid best-value open-weight tier (`z-ai/glm-5.3-flash`,
-  `minimax/minimax-m3.1-flash`, `deepseek/deepseek-v4.1-flash-1017`, and the
-  existing glm-5.4 / ergo / kimi-pro lanes). The paid tier is asked only when
-  `AVANTE_PAID_LANES_ENABLED=true` and `GET
-  https://openrouter.ai/api/v1/key` reports `limit_remaining` above
-  `AVANTE_MIN_CREDIT_RESERVE_USD` (default `0.25`), cached 60 s per key; an
-  HTTP 402/403 from a paid lane drops the tier for the rest of that request.
-  A missing key, a failed credit check or a null cap all read as locked —
-  **no spend is the default, never the opt-in.**
+- **The skill router is a registry, and `/skills` reads it.**
+  `packages/avante-engine-sdk/src/skills.js` scores every skill in
+  `registry/skills.json` against a prompt and picks by cost and trigger;
+  `parseSkillsCommand`, `skillLine` and the list/why replies are what a
+  surface prints, and a prompt that matches nothing picks nothing — a real
+  answer, not a failure.
+- **The lane table is balance-gated and empirically held.** The site's
+  `lib/llm/balance.js` answers "is there money, may the engine spend it":
+  Paid Mode is on only when `AVANTE_PAID_LANES_ENABLED=true`, the key reports
+  a real `limit_remaining` above `AVANTE_MIN_CREDIT_RESERVE_USD` (default
+  `0.25`), and the read is cached 60 s; a null cap is unknown, and unknown
+  does not spend. A 402/403 drops every paid lane on the circuit with no
+  retry. The table itself is measured, not aspirational: an id that answers
+  404 on the live site is deleted from the source, and an unproven key keeps
+  its lane out of the pool.
 - **A prompt's answer is a lane's answer, or a diagnostic.** The webhook asks
   the multi-lane router first (`/api/chat`) and falls back to the shell's keyed
   lane; a persona fallback or zero hops is never presented as a model answer,
@@ -92,6 +87,35 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   check is green. The bridge dispatches that session with `GH_DISPATCH_TOKEN`
   (fail closed: no token, no dispatch) and links the run; the summary is the
   report.
+
+## The data layer
+
+- **Handles, not pointers.** A surface holds a `Handle` (an index plus a
+  generation); a node that is replaced takes its handles with it, and a stale
+  handle is a refused call, never a read of freed memory.
+- **DataModel is the only mutable state a signal may read.** A `Signal` carries
+  a value and runs its listeners in connect order; a listener that connects
+  during a `fire` joins the next fire. One tree per frame loop, not thread safe
+  on purpose.
+- **Tenancy is a field, not a query.** Every row that belongs to a user carries
+  its owner; a read that does not name an owner is a bug, not a shortcut.
+
+## The chat surface
+
+- **A lane that cannot answer is not in the pool.** A key must be present and
+  proven; an unproven or absent key means no lane at all.
+- **A lane nobody has asked says `unknown`, never `ok`,** and `ms` is `null`
+  until a request measured it.
+- **Money is read, never assumed.** Paid lanes exist only when
+  `AVANTE_PAID_LANES_ENABLED=true`, the provider reports a real remaining
+  balance, and it is above `AVANTE_MIN_CREDIT_RESERVE_USD`. `null` is unknown,
+  and unknown does not spend. A 402 or 403 drops every paid lane at once.
+- **The report names what answered.** Model id, lane, last ms, and money as
+  `$X.XX left` or `Free $0 tier`. No invented model, no offline bio, no paid
+  claim in Free Mode.
+- **A sponsor line needs a real network.** `AVANTE_ADS_LIVE` must be `true` and a
+  network must be wired; the footer is hidden otherwise. Never in `TOOLS/`, a
+  gameplay HUD or the Open World pause screen.
 
 ## Absorption
 
@@ -120,3 +144,19 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   stream; PSX low-poly only in the Open World pause settings (off by default);
   8-bit only in the desktop's System Settings (off by default); no graphical
   asset is ever scaled below native.
+
+## Consumer repos: a pass publishes, it never pushes
+
+- **A pass holds this repository's token and nothing else.** Run `48704459589` is
+  the proof: `git push` to `shycodelix-site` answers `403 ... denied to
+  github-actions[bot]`. No secret is asked for to change that, because the route
+  chosen for every consumer change is a patch set.
+- **The route.** A pass reads the consumer (shallow clone, no writes), makes the
+  change there, runs the gate there, cuts `patches/<name>/000N/<slug>.patch` plus
+  a README into this repo, proves `git apply --check` on a clean tree of the same
+  head, and commits and pushes **this repo only**. `scripts/lib/publish-patch.mjs`
+  is the one implementation.
+- **A failed gate publishes nothing** and the pass exits non-zero.
+- **Success means published and proven against head X**, and it prints the patch
+  path, the consumer head and the files. The row is marked `[x]` by whoever lands
+  the patch, with the consumer's own commit as the proof, never the pass's.

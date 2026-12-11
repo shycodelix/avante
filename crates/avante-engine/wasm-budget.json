@@ -1,0 +1,6 @@
+{
+  "_comment": "Ceilings for the committed artifacts. raw is the import-free module under public/avante/, bindings is the wasm-bindgen pair. Both are bytes on disk and gzip -9, which is what a server sends.",
+  "tiers": ["low", "balanced", "high", "ultra"],
+  "raw": { "rawKb": 96, "gzipKb": 40 },
+  "bindings": { "rawKb": 200, "gzipKb": 80 }
+}
