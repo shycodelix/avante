@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "note": "The model policy's one source of truth (master brief section 22). Each lane has one job. `index` is the Artificial Analysis score Andy read; `tier` is free, thirsty or paid. A lane that is not enabled is not in a pick. Paid lanes still sit behind the balance gate, so this file never turns spending on.",
+  "modes": [
+    { "id": "ensemble", "label": "Auto (Opus Ensemble)", "summary": "Plan, draft, check, revise; escalate only when a check disagrees twice or a gate fails twice." },
+    { "id": "budget", "label": "Auto (Budget / Free-Only)", "summary": "Plan, draft and check on free lanes. No paid lane, no escalation." },
+    { "id": "manual", "label": "Manual <model_id>", "summary": "The lane the user pinned answers. Nothing is swapped silently." }
+  ],
+  "efforts": [
+    { "id": "Auto", "summary": "The router picks the effort from the task." },
+    { "id": "Low", "summary": "Draft only." },
+    { "id": "Balanced", "summary": "Plan, draft and check." },
+    { "id": "High", "summary": "Plan, draft, check and one revise." }
+  ],
+  "models": [
+    {
+      "id": "z-ai/glm-5.4",
+      "display": "GLM 5.4",
+      "index": 42,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["code-lead"],
+      "enabled": true,
+      "never_for": ["long prose"]
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "display": "DeepSeek V4.1 Flash",
+      "index": 32,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["text"],
+      "enabled": true,
+      "never_for": ["multi-file code"]
+    },
+    {
+      "id": "gpt-6-luna",
+      "display": "GPT 6 Luna",
+      "index": 30,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["rescue"],
+      "enabled": true,
+      "never_for": ["first choice"]
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "display": "Kimi K3.1 Pro",
+      "index": 47,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["deep-read"],
+      "enabled": true,
+      "never_for": ["cheap churn"]
+    },
+    {
+      "id": "claude-opus-5.5",
+      "display": "Claude Opus 5.5",
+      "index": 58,
+      "price_in": 15,
+      "price_out": 75,
+      "tier": "paid",
+      "roles": ["escalation"],
+      "enabled": true,
+      "never_for": ["routine work"]
+    },
+    {
+      "id": "meta/muse-ember-1.1:free",
+      "display": "Muse Ember",
+      "index": 41,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["last-resort"],
+      "enabled": true,
+      "restricted": true,
+      "never_for": ["multi-file code", "anything a user waits on"]
+    },
+    {
+      "id": "recursive/flint-v1.1:free",
+      "display": "Flint 1.1",
+      "index": 28,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["text", "fallback"],
+      "enabled": true,
+      "never_for": ["multi-file code"]
+    },
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "display": "Nemotron 3 Ultra",
+      "index": 35,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["code-lead", "fallback"],
+      "enabled": true,
+      "never_for": ["long prose"]
+    },
+    {
+      "id": "google/gemma-4-31b-it:free",
+      "display": "Gemma 4 31B",
+      "index": 27,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["text", "fallback"],
+      "enabled": true,
+      "never_for": ["multi-file code"]
+    },
+    {
+      "id": "nvidia/nemotron-3.5-super-vl:free",
+      "display": "Nemotron 3.5 Super VL",
+      "index": 26,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["deep-read", "fallback"],
+      "enabled": true,
+      "never_for": []
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning:free",
+      "display": "Nemotron 3.5 Lightning",
+      "index": 24,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["text", "fallback"],
+      "enabled": true,
+      "never_for": []
+    },
+    {
+      "id": "openrouter/free",
+      "display": "OpenRouter free",
+      "index": 30,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": ["fallback"],
+      "enabled": true,
+      "never_for": ["multi-file code"]
+    }
+  ]
+}
