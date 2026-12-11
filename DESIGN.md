@@ -92,3 +92,15 @@ and no model:
   engine's half. When they disagree, the site file wins for the site.
 - The lint reports findings on the site today. Fixing them is the next pass, in
   small commits, one rule at a time.
+
+## Attribution
+
+A block that shows another source's data credits that source in the block: one
+muted line, `Source · <name>`, placed under the numbers and inside the same
+card. Name the source as a reader can check it (`chiro.gg/data/query`, not "our
+data partner"), link it when it has a page, and date it when the data is a
+snapshot. No logo wall, and never a claim of a partnership.
+
+This applies to every surface that renders outside data — the esports site's
+live stats and pro board first — and a block that counts only our own rows does
+not need a line.
