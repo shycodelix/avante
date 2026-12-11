@@ -1,53 +1,8 @@
 diff --git a/lib/llm/router.js b/lib/llm/router.js
-index d28d757..dc3d3bf 100644
+index 5919971..dc3d3bf 100644
 --- a/lib/llm/router.js
 +++ b/lib/llm/router.js
-@@ -738,19 +738,40 @@ export function replyFrom(data) {
-           .join("")
-       : "",
-     Array.isArray(parts) ? parts.map((part) => part?.text || "").join("") : "",
--    typeof message?.reasoning === "string" ? message.reasoning : "",
--    typeof message?.reasoning_content === "string" ? message.reasoning_content : "",
--    typeof data?.reasoning === "string" ? data.reasoning : "",
-     typeof data?.text === "string" ? data.text : "",
-   ];
-+  // A provider's reasoning field is not an answer. It used to be read here as a
-+  // fallback, so a model that thought out loud had its private planning printed
-+  // as the reply ("I should consider the hierarchy…", "The honest answer: …").
-+  // Now a lane that sends only reasoning is an empty reply, and gets dropped.
-   const raw = candidates.find((text) => typeof text === "string" && text.trim()) || "";
--  const cleaned = String(raw).replace(/```[a-z]*\n?/gi, "").trim();
-+  const cleaned = stripThinking(String(raw).replace(/```[a-z]*\n?/gi, "").trim());
-   // The cap is a slice, and a slice cuts mid-word. 1400 characters is the
-   // budget; what comes back is whole sentences inside it.
-   const capped = cleaned.length > 1400 ? lastWholeSentence(cleaned.slice(0, 1400)) : cleaned;
-   return capped;
- }
- 
-+/** A line that is planning, not reply. */
-+const THINKING_LINE =
-+  /^(i|we)\s+(should|need|will|can|could|must|have to|might|think|am going to|are going to|will need)\b|^let me\b|^let's\b|^first,? i\b|^okay,?\s+(so|let)\b|^hmm\b|^the honest answer:?$/i;
-+
-+/**
-+ * The reply, with the model's own planning taken out.
-+ *
-+ * Some models put their reasoning in the answer field on purpose: "I should
-+ * consider the hierarchy… then I'll write the table." A reader does not want
-+ * that. Planning lines are dropped, and when nothing is left the answer is
-+ * empty, which the caller treats as a lane that did not answer.
-+ */
-+export function stripThinking(text) {
-+  const value = String(text || "").trim();
-+  if (!value) return "";
-+  const lines = value.split("\n");
-+  const kept = lines.filter((line) => !THINKING_LINE.test(line.trim()));
-+  return kept.join("\n").trim();
-+}
-+
- /**
-  * The text up to its last end of sentence. The live site once answered
-  * `"pong. FREEMILK_AI.EXE, running on Ergo by"` — a token cap, returned as if it
-@@ -1013,6 +1034,19 @@ export async function runChat(options = {}) {
+@@ -1034,6 +1034,19 @@ export async function runChat(options = {}) {
    };
  }
  
@@ -67,7 +22,7 @@ index d28d757..dc3d3bf 100644
  /**
   * `GET /api/llm/health`'s body: every lane that exists, whether it is ready or
   * cooling, and for how long — plus the sponsor the health check is wearing.
-@@ -1071,6 +1105,9 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
+@@ -1092,6 +1105,9 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
      // the state the UI calls "free, no keys": one lane, one built-in responder.
      keyless: pool.filter((lane) => !lane.keyed).length,
      providers,
@@ -78,71 +33,13 @@ index d28d757..dc3d3bf 100644
      // word is: a dead model and a rate-limited lane are both not to be asked.
      cooling: providers.filter((provider) => provider.retryInMs > 0).map((provider) => provider.id),
 diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
-index 30f866e..e28f678 100644
+index 1c90538..f0fd47c 100644
 --- a/scripts/test-llm.mjs
 +++ b/scripts/test-llm.mjs
-@@ -564,25 +564,29 @@ test("a lane's failure record decays when it answers", () => {
- test("a reply is read from every shape a provider sends", () => {
-   // The engine's `replyText` is the canonical list; this is the worker's copy
-   // of it, and the shapes it misses are lanes marked "empty reply" and
--  // dropped. A model that answered in `reasoning_content` did answer.
-+  // dropped. A provider's reasoning field is NOT one of the shapes: reading it
-+  // as an answer printed a model's private planning as the reply, which is the
-+  // bug Andy saw on 2026-12-11 ("I should consider the hierarchy…").
-   const message = (value) => ({ choices: [{ message: value }] });
-   assert.equal(replyFrom(message({ content: "the answer" })), "the answer");
-   assert.equal(replyFrom(message({ content: [{ text: "two " }, { text: "parts" }] })), "two parts");
-   assert.equal(replyFrom({ output_text: "the responses api" }), "the responses api");
-   assert.equal(replyFrom({ output: [{ content: [{ text: "from output" }] }] }), "from output");
--  assert.equal(replyFrom(message({ content: "", reasoning_content: "the thinking lane" })), "the thinking lane");
--  assert.equal(replyFrom(message({ reasoning: "the reasoning field" })), "the reasoning field");
--  assert.equal(replyFrom({ reasoning: "at the top level" }), "at the top level");
-+  // A lane that sends only reasoning did not answer, so it is dropped and the
-+  // next lane gets the request.
-+  assert.equal(replyFrom(message({ content: "", reasoning_content: "the thinking lane" })), "", "reasoning is not an answer");
-+  assert.equal(replyFrom(message({ reasoning: "the reasoning field" })), "", "reasoning is not an answer");
-+  assert.equal(replyFrom({ reasoning: "at the top level" }), "", "reasoning is not an answer");
-   assert.equal(
-     replyFrom(message({ content: "the answer", reasoning_content: "the trace" })),
-     "the answer",
--    "content wins; reasoning is a fallback"
-+    "the answer is the answer, and the trace is never shown"
-   );
-   assert.equal(replyFrom({ candidates: [{ content: { parts: [{ text: "gemini shape" }] } }] }), "gemini shape");
-   assert.equal(replyFrom({}), "", "an empty body is not an answer");
-   assert.equal(replyFrom(message({ content: "   " })), "", "whitespace is not an answer");
-   // The house cleanup still applies to the shape that won.
--  assert.equal(replyFrom(message({ reasoning_content: "```js\nconst a = 1;\n```" })), "const a = 1;");
-+  assert.equal(replyFrom(message({ content: "```js\nconst a = 1;\n```" })), "const a = 1;");
-   // The cap is 1400 characters, and what comes back inside it is whole
-   // sentences: a slice that ends mid-word is the truncated reply Andy saw.
-   const long = ("word. ").repeat(400);
-@@ -881,3 +885,55 @@ test("a reply cut before any sentence ended is not an answer", async () => {
-   assert.equal(out.reply, "A whole answer.");
-   assert.equal(out.cut, false);
+@@ -907,3 +907,32 @@ test("a reasoning field is never printed as the answer", async () => {
+   // A reply that is only planning leaves nothing, so the lane is dropped.
+   assert.equal(stripThinking("I should consider the hierarchy…"), "");
  });
-+
-+test("a reasoning field is never printed as the answer", async () => {
-+  const { replyFrom, stripThinking } = await import("../lib/llm/router.js");
-+  // The provider's own reasoning field, with no answer at all: the lane did not
-+  // answer, so nothing comes out of it.
-+  assert.equal(replyFrom({ choices: [{ message: { role: "assistant", content: "", reasoning: "I should consider the hierarchy of the page first." } }] }), "");
-+  assert.equal(replyFrom({ choices: [{ message: { content: null, reasoning_content: "we ball." } }] }), "");
-+  // A real answer that also carries reasoning keeps only the answer.
-+  const both = replyFrom({
-+    choices: [{ message: { content: "the board is live at 14 fixtures.", reasoning: "I need to check the board first." } }],
-+  });
-+  assert.match(both, /14 fixtures/);
-+  assert.doesNotMatch(both, /I need to check/);
-+
-+  // Planning lines inside the content are dropped; the reply is what is left.
-+  const thinking = "I should consider the hierarchy…\nThen the table.\nThe board is live at 14 fixtures. Nothing else is up.";
-+  const stripped = stripThinking(thinking);
-+  assert.doesNotMatch(stripped, /I should consider/);
-+  assert.match(stripped, /14 fixtures/);
-+  // A reply that is only planning leaves nothing, so the lane is dropped.
-+  assert.equal(stripThinking("I should consider the hierarchy…"), "");
-+});
 +
 +test("a lane that answered is ready until it cools", async () => {
 +  const { readyLanes, healthSnapshot, createCircuit, markSuccess, markFailure } = await import("../lib/llm/router.js");
@@ -164,8 +61,7 @@ index 30f866e..e28f678 100644
 +  assert.ok(health.ready.includes("openrouter:z-ai/glm-5.4"), "a lane that just answered is ready");
 +  assert.equal(health.ready.length, 1);
 +
-+  // A 429 cools the lane for a while; it comes back when the cooldown ends.
-+  // (circuit, laneId, now, { status }) — a 429 is the option object, not a word.
++  // A 429 cools the lane; it may be asked again when the cooldown ends.
 +  markFailure(circuit, "openrouter:z-ai/glm-5.4", Date.now(), { status: 429 });
 +  const after = healthSnapshot(env, circuit, Date.now() + 1000);
 +  assert.ok(!after.ready.includes("openrouter:z-ai/glm-5.4"), "a 429 lane is out while it cools");

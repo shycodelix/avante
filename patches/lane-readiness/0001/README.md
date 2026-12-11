@@ -1,6 +1,6 @@
 # lane-readiness/0001 — a lane that answered is ready
 
-Base: `shycodelix-site` at `db6f5cd`.
+Base: `shycodelix-site` at **`db6f5cd`** (rebased 2026-12-11 after the bot fix landed).
 
 ## What this fixes
 
@@ -31,7 +31,11 @@ health ready: 1 of 5 -> openrouter:meta/muse-ember-1.1:free
 
 ## Checked here
 
+- `git apply --check` on a fresh clone of `db6f5cd` — **ok** (the first cut failed
+  on `lib/llm/router.js:738` and `scripts/test-llm.mjs:564` because it was made
+  before the bot fix landed; this one is cut against `db6f5cd`).
 - `node --test scripts/test-llm.mjs` — 43/43.
 - `npm test` — 472/472.
+- 50 insertions, 1 deletion across the three files.
 
 Not checked: the deployed `/api/health` body. That needs this patch on `main`.

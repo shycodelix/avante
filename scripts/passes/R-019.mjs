@@ -62,7 +62,10 @@ function git(cwd, args) {
   );
 }
 
-export default async function pass() {
+export default async function pass({ argv = process.argv } = {}) {
+  // `--check` runs every gate and stops before the commit: a hand run that
+  // proves the pass works without taking the item the worker is meant to land.
+  const dryRun = argv.includes("--check");
   const work = mkdtempSync(join(tmpdir(), "ava-R-019-"));
   try {
     git(work, ["clone", "--quiet", REPO, "repo"]);
@@ -79,8 +82,20 @@ export default async function pass() {
     const gate = execFileSync("npm", ["run", "check:guards"], { cwd, encoding: "utf8", stdio: "pipe" });
     process.stdout.write(gate.split("\n").slice(-3).join("\n") + "\n");
 
+    // `commit -a` stages modified tracked files only. `registry/README.md` is a
+    // new file, so `-a` staged nothing and the commit failed with "nothing to
+    // commit" — which is how this pass failed in run 48698657127. Stage by name.
+    for (const file of FILES) git(cwd, ["add", "--", file]);
+    const staged = git(cwd, ["diff", "--cached", "--name-only"]).trim();
+    if (!staged) throw new Error(`nothing to land: ${FILES.join(", ")} are already at their generated content`);
+
+    if (dryRun) {
+      process.stdout.write(`R-019 — would land ${staged.split("\n").join(", ")}\n`);
+      return { dryRun: true, files: staged.split("\n") };
+    }
+
     git(cwd, ["-c", "user.name=ava-worker", "-c", "user.email=ava-worker@users.noreply.github.com",
-      "commit", "--quiet", "-am", "docs(skills): the registries are documented, and the doc is checked\n\nAdding a skill or an MCP server is an edit to a JSON row. This says where the\nrows are, what each field means, and how the document is kept honest."]);
+      "commit", "--quiet", "-m", "docs(skills): the registries are documented, and the doc is checked\n\nAdding a skill or an MCP server is an edit to a JSON row. This says where the\nrows are, what each field means, and how the document is kept honest."]);
     for (const file of FILES) if (!existsSync(join(cwd, file))) throw new Error(`${file} is missing after the pass`);
 
     for (let attempt = 1; attempt <= PUSH_TRIES; attempt += 1) {
