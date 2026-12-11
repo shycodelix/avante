@@ -132,6 +132,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5a748be)
 - rebuild the avante engine (2870cd0)
 - rebuild the avante engine (d08c09f)
 - rebuild the avante engine (4f08995)
@@ -283,6 +284,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- one row per item, with the proof beside it (c46fafc)
 - how the bot answers, remembers and takes jobs (a4aa7ba)
 - the bot-facts run, and the status file at this head (818a5b5)
 - the absorption ledger opens with its first walked record (469da01)
@@ -333,6 +335,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- restamp (f0bb65f)
 - restamp (d3a0307)
 - restamp (2e07259)
 - restamp (7e4e730)
@@ -376,4 +379,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 443 commits scanned -->
+<!-- 448 commits scanned -->
