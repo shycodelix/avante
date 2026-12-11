@@ -1,0 +1,98 @@
+# R-013 — every item, in Andy's order, and where it stands
+
+This run took the roadmap's engine sections first (20–23), because they change
+what every later item is built on. This file is the honest state of all 49
+items after that work. `done` means a check ran and its result is in this file;
+`open` means the exact next change is named; `blocked` means only Andy can
+decide it, and the question is one line.
+
+No item below is marked done on intention alone. Nothing here was seen in a
+browser: this machine has no usable Chromium, so every visual claim is Andy's
+capture, not this pass's.
+
+## 0. Process
+
+| # | item | state | where it stands |
+|---|---|---|---|
+| 1 | Small passes, not giant ones | `done` (rule) | Each engine section is its own commit: `9ae9286` policy, `f01bf92` plugins, `fb95920` embedded, `4c40268` commands. |
+| 2 | Main always shippable | `done` (rule) | Every commit above passed `node --test scripts/test-{policy,intents,plugins,embedded,ai-cli}.mjs` before the next one; 69/69 at the tip. |
+| 3 | Split the deploys | `blocked: needs Andy` | Question: should the world deploy from its own Vercel project, or stay a path on the site? That is a billing and DNS decision. |
+| 4 | Mobile first | `open` | Every capture Andy sends must arrive at 390 first. No capture exists yet in this run. |
+| 5 | Definition of done | `open` | The gate-and-capture rule stands; captures are Andy's. |
+
+## 1. shycodelix-site
+
+| # | item | state | where it stands |
+|---|---|---|---|
+| 6 | Lighting: one HDRI, one sun, ACES, matched fog | `open` | `components/openworld/render3d.js` — needs a capture to tune against. |
+| 7 | Roughness variation and normal maps | `open` | Material library in the same file; needs the asset set. |
+| 8 | One reflective surface | `open` | Not started; pick the phone screen, not the road, so the cost is bounded. |
+| 9 | Props within 2 cm of the floor, as a gate | `open` | `scripts/check-fidelity.mjs` has the shape to copy; needs the scene's bbox read. |
+| 10 | Sound, muted by default | `open` | Web Audio; no asset recorded yet. |
+| 11 | Camera weight | `open` | Two lines in the room camera; needs the capture to judge. |
+| 12 | Collision honesty at door, window, bed, car | `open` | `components/RoomWalk.js`; the four spots are named and testable. |
+| 13 | Tooltips: one at a time, safe areas | `open` | HUD module. |
+| 14 | 44 px touch targets, no key glyphs, sticky sensitivity | `open` | HUD module; the sensitivity maths already exist in `TOOLS`. |
+| 15 | In-game phone: map, missions, music, settings | `partial` | `.ow-phone` exists and its state is a boolean (R-022, `f0d62b2`); the three tabs are not built. |
+| 16 | Pause menu holds every preference | `open` | Pause menu; PSX toggle already defaults off. |
+| 17 | Real file work: upload, download, drag, rename, Quick Look | `open` | `components/os/*`; the largest site item. |
+| 18 | Reset sandbox, export/import the store | `open` | Same module; a reset button is the first half. |
+| 19 | Reopen the same windows after reload | `open` | Same module; the session store already persists settings. |
+| 20 | Snapping, zoom, window menu | `open` | Same module. |
+| 21 | About dialog and a ticking clock | `open` | Menu bar; check the clock first — it exists. |
+| 22 | Keyboard navigation and reduced motion on the desk | `open` | Focus rings and `prefers-reduced-motion`. |
+| 23 | Finish `wangan`, then the other two games | `open` | `wangan` first, with save migration from `WMMTD_XYZ.EXE`. |
+| 24 | Local high scores with a name prompt | `open` | Depot module. |
+| 25 | TOOLS sensitivity tests and a one-line explainer | `open` | The four values are named (`0.382 @ 1600 DPI`, `1.2145892`, `0.094`, `39`); the tests belong beside `scripts/test-*.mjs`. |
+| 26 | Three case studies with real numbers | `blocked: needs Andy` | Question: may the site name the real event, clip set and build, or should they stay anonymised? |
+| 27 | A 60-second showreel on the home page | `blocked: needs Andy` | Question: which footage may go public? The cut itself is clipfarm work. |
+| 28 | One call to action per page | `open` | Content decision that needs his pick of the one action. |
+| 29 | Public changelog page | `open` | `CHANGELOG.md` exists in the engine; the site page reads a copy. |
+| 30 | SEO: title, description, OG image, sitemap, one H1 | `open` | Per-route metadata in the app router; no capture needed, a build check would do. |
+
+## 2. avante (engine)
+
+| # | item | state | where it stands |
+|---|---|---|---|
+| 31 | Versioned releases and a CHANGELOG | `open` | `CHANGELOG.md` and `avante.manifest.json` exist at 0.1.0. The bump to 0.4.0 touches every consumer's pin in one move, so it wants its own pass. |
+| 32 | Benchmarks with numbers in the repo | `done` (already true) | `benches/*.baseline.tsv` are checked on every push; `npm run bench:host --check` is the gate. No new work. |
+| 33 | Determinism: same seed, same bytes | `partial` | `node scripts/procgen-report.mjs --seed 24301 --radius 4 --check` passed: "3 pinned seeds still match docs/procgen-golden.json". The native/wasm pair is not proven here: the wasm toolchain is not on this machine. |
+| 34 | A size budget | `done` | `node scripts/check-wasm-budget.mjs` exit 0: raw 86.9 kB of a 96 kB ceiling, gzip 35.1 of 40; bindings 185.3 of 200. The budget already fails a build that grows past it. |
+| 35 | Docs from types, one demo per package | `open` | `npm run typecheck` exists; generation from `packages/avante-engine-sdk/types` does not. |
+| 36 | Delete what is not used | `open` | Needs a dead-export sweep; not done, and not safely done in this pass. |
+
+## 3. clipfarm
+
+| # | item | state | where it stands |
+|---|---|---|---|
+| 37 | Time to first cut and render time per minute, on screen | `open` | `crates/clipfarm-core` can time it; the desk shows it. |
+| 38 | `StyleProfile` as documented JSON with three presets | `open` | The type exists (R-009); the three presets and the doc do not. |
+| 39 | EDL diff and undo | `open` | The EDL writer exists; the diff view does not. |
+| 40 | Loudness normalisation to -14 LUFS, bitrate and fps | `open` | Export path. |
+| 41 | Batch queue with progress, cancel, failure line | `open` | Desk job list. |
+| 42 | A five-second before/after demo | `open` | Needs a real clip set. |
+| 43 | Editor shortcuts: J/K/L, I/O, Space, Cmd/Ctrl+E | `open` | Check first, then wire the missing ones. |
+
+## 4. avanteesports
+
+| # | item | state | where it stands |
+|---|---|---|---|
+| 44 | Lock one colourway | `blocked: needs Andy` | Question: which colourway is the brand, and which two become the setting? |
+| 45 | A real logo file: SVG favicon and an avatar | `open` | `<AvanteLogo />` exists; the two files do not. |
+| 46 | Check `chiro.gg` terms, cache server-side with a TTL | `blocked: needs Andy` | Question: may the site call `chiro.gg` publicly, or do we cache and credit it? It is his account and his terms. |
+| 47 | Roster, schedule and results with real data | `blocked: needs Andy` | Question: where does the real roster and schedule come from — a spreadsheet, or the provider? |
+| 48 | A sponsorship/contact form | `open` | Needs a form endpoint; the site already has a server. |
+| 49 | Native images with `srcset` and fixed aspect boxes | `open` | Assets are native already; the `srcset` and the boxes are the change. |
+
+### Totals
+
+3 done or already true (#1, #32, #34), 2 partial (#15, #33), 6 blocked on a
+decision only Andy can make (#3, #26, #27, #44, #46, #47), and 38 open with
+the file or the next change named.
+
+## What this run did instead, and why
+
+Sections 20–23 were the dependency: the embedded copy, the memory, the model
+policy and the plugins. Every site item above lands on top of them, and the
+brief's own order puts the process and the engine first. The remaining items
+are one pass each, in this file's order.
