@@ -1,0 +1,135 @@
+diff --git a/app/editorial.css b/app/editorial.css
+index 695cd51b..52ecbe85 100644
+--- a/app/editorial.css
++++ b/app/editorial.css
+@@ -94,6 +94,20 @@
+   transform: scaleX(1);
+ }
+ 
++/* A bar item is a tap target: its box grows to 44 px in each direction under the
++   hand, and the layout does not move, because the box is a pseudo-element. */
++.cb-mark,
++.cb-item {
++  position: relative;
++}
++
++.cb-mark::before,
++.cb-item::before {
++  content: "";
++  position: absolute;
++  inset: -10px -12px;
++}
++
+ .cb-item:focus-visible,
+ .cb-mark:focus-visible {
+   outline: 2px solid currentColor;
+@@ -134,6 +148,7 @@
+ 
+ .cb-desk-close {
+   flex: none;
++  min-width: 44px;
+   min-height: 44px;
+   padding: 0 18px;
+   border: 1px solid var(--ed-ink);
+@@ -156,11 +171,20 @@
+ .stmt {
+   font-family: var(--ed-display);
+   color: var(--ed-ink);
++  /* The statement is its own container, so `cqw` below is the width of the
++     column it sits in — 912 px inside the home's hero grid at 1440, 357 px at
++     390 — not the width of the window. */
++  container-type: inline-size;
+ }
+ 
+ .stmt-rows {
+   margin: 0;
+-  font-size: clamp(2rem, 7.4vw, 6.4rem);
++  /* One row is one line. The longest row, `shycodelix is a video editor`, is
++     10.6 times the font size wide in the display face, so 10.7 fits it with a
++     hair to spare: the words fill the column and no row can wrap. The old fixed
++     clamp put `editor` on a line of its own at 1440. If the face or the words
++     change, measure the ratio again — it is the one number this rule trusts. */
++  font-size: min(clamp(2rem, 7.4vw, 6.4rem), calc(100cqw / 10.7));
+   line-height: 0.94;
+   letter-spacing: -0.045em;
+   font-weight: 800;
+@@ -170,6 +194,10 @@
+ .stmt-row {
+   display: block;
+   overflow: hidden;
++  /* A row that ran out of room would wrap and break the sentence across a line
++     the design did not choose. The size above guarantees the fit, and this
++     keeps a row to its one line even if that size is ever wrong. */
++  white-space: nowrap;
+ }
+ 
+ .stmt-word {
+@@ -533,6 +561,42 @@
+   color: var(--ed-ink);
+ }
+ 
++/* The bottom bar is fixed, so the page leaves a lane of its own under the last
++   block: the stamp is not covered by the bar at the end of a scroll. */
++.page.cr {
++  padding-bottom: var(--ed-bar);
++}
++
++/* Foot and record links are single taps, not running text: 44 px tall, and the
++   dense row keeps its rhythm with a box that reaches past its own line. */
++.page.cr .cr-foot-links a,
++.page.cr .cr-socials a,
++.st-foot-links a {
++  display: inline-flex;
++  align-items: center;
++  min-height: 44px;
++}
++
++/* `view all work` sits alone at the end of the featured block, so it is a target
++   of its own: 22 px of type in a 22 px box was a line, not a button. The rule
++   names the wrapper rather than the shared button class, which only shy-ui.css
++   may declare. */
++.page.cr .cr-viewall a {
++  display: inline-flex;
++  align-items: center;
++  min-height: 44px;
++}
++
++.ab-profile a {
++  position: relative;
++}
++
++.ab-profile a::before {
++  content: "";
++  position: absolute;
++  inset: -13px -8px;
++}
++
+ .page.cr .cr-hero {
+   display: grid;
+   grid-template-columns: minmax(0, 1.6fr) minmax(220px, 360px);
+@@ -674,16 +738,19 @@
+   padding-bottom: clamp(20px, 3vw, 36px);
+ }
+ 
++/* The pale repeat of the title, on a line of its own above it. It used to be
++   absolute at the head's top edge, which put its letters under the *second*
++   line of any title long enough to wrap: a ghost crossed by live type reads as
++   a mistake, not a shadow. In the flow it can never touch the title, and the
++   crop at the right edge is the same crop it always had. */
+ .st-ghost {
+-  position: absolute;
+-  top: 0.1em;
+-  left: 0;
+-  right: 0;
++  position: relative;
+   display: block;
++  margin: 0 0 clamp(2px, 0.6vw, 8px);
+   overflow: hidden;
+   font-family: var(--ed-display);
+-  font-size: clamp(3rem, 12vw, 10rem);
+-  line-height: 0.9;
++  font-size: clamp(2.6rem, 11vw, 9rem);
++  line-height: 1.02;
+   letter-spacing: -0.05em;
+   font-weight: 800;
+   color: var(--ed-line);
