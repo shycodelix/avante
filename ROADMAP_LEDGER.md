@@ -50,6 +50,8 @@ the live read, not an intention.
 | R-030 | Section 23: the seven runtime plugins, each loadable and switchable off | avante | `packages/avante-engine-sdk/src/plugins/*.js` | `[x] f01bf92 2026-12-11T09:30Z` | `node --test scripts/test-plugins.mjs` 8/8: seven plugins, each with a free licence; each answers its hook; **each one is switched off and proven not to run, then switched back on**; a host starts with one off and the others still answer; a loop, a cut reply and a repeated patch each name `gpt-6-luna`; keep-awake covers macOS, Linux, Windows, a tab, and releases. One commit per plugin file, the host in its own commit. **Not wired to the five surfaces yet**: no site Terminal or clipfarm desk call reaches the host, and no `/plugins` handler exists in the site webhook | wire the host into the site Terminal, the clipfarm desk and `ava.yml` |
 | R-017 | A lane's budget covers its reasoning and its reply | shycodelix-site | `lib/llm/router.js` | `[ ]` | Measured 2026-12-11: at 800 the same lane answered `finish_reason: length` with empty `content`; at 2000 it answered in 1.2 s with 272 reasoning tokens (`muse-ember`: 395). `patches/lane-budget-2000/0001` (`510bbcf`) published against site `d97795f`: every `maxTokens` is 2000, including the provider table's one 800. Gate in the clone: `node --check` and a built pool — **7 lanes at 2000** | land it, then one live turn per lane |
 
+| R-032 | Lane probe at 2000 tokens: keep only the lanes that answer with real text | avante | `registry/models.json`, `packages/avante-engine-sdk/src/policy.js`, `scripts/lane-probe.mjs` | `[x] 3619aab 2026-12-11T10:20Z` | Live probe, 9 lanes, `max_tokens: 2000`: **kept 3** — `z-ai/glm-5.4` 200/270 chars/576 reasoning, `deepseek/deepseek-v4.1-flash-1017` 200/109 chars/332 reasoning, `openrouter/free` 200/62 chars/1283 reasoning. **Dropped 5** — `recursive/flint`, `nemotron-3-ultra`, `gemma-4-31b`, `nemotron-3.5-super-vl`, `nemotron-3.5-lightning` all 429 `free-models-per-day`, no text. `meta/muse-ember-1.1:free`: 200, **empty content at 2000** (1998 reasoning, `finish_reason: length`) — kept only as a hand-pinned last resort. The five disabled rows carry the probe note; `node --test scripts/test-policy.mjs` 10/10 after | re-probe before a lane rejoins the pool |
+
 ## Next Queue
 
 Append new follow-ups here, newest last. A heartbeat picks the top `[ ]` row of
@@ -75,6 +77,14 @@ the table above, not from this list.
   plus reply, not a filter on the empty reply.
 
 ## Log
+
+- 2026-12-11T10:20Z — Buffy: probed nine lanes live at 2000 tokens. Three
+  answered with real text (`glm-5.4`, `deepseek-v4.1-flash`, `openrouter/free`),
+  five answered `429 free-models-per-day` with no text, and `muse-ember` answered
+  200 with empty content after 1998 reasoning tokens. The five are switched off
+  with the probe note; `muse-ember` stays as a hand-pinned last resort only.
+  This is the R-017 budget rule in practice: a lane that spends the budget on
+  planning is not a lane.
 
 - 2026-12-11T09:45Z — Buffy: the engine half of the master brief landed on
   `master`. Section 22 is `registry/models.json` plus `policy.js` (`9ae9286`),
