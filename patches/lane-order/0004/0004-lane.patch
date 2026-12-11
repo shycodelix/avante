@@ -1,0 +1,215 @@
+From 2f95e7084963ea140ea77ec869cb7a32e58ab2ad Mon Sep 17 00:00:00 2001
+From: avante-sync <avante@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 00:43:38 +0000
+Subject: [PATCH] fix(llm): an unproven key is not a lane, and a lane nobody
+ asked says unknown
+
+---
+ .github/workflows/ci.yml | 15 ++++++++++++++
+ components/Freemilk.js   |  9 +++++++-
+ lib/llm/router.js        | 44 ++++++++++++++++++++++++++++++++--------
+ scripts/test-llm.mjs     | 36 +++++++++++++++++++++++++++-----
+ 4 files changed, 90 insertions(+), 14 deletions(-)
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 7c4fa05..c30df3f 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -72,6 +72,21 @@ jobs:
+       # hop that stalls, a cooldown that leaks or a body that skips validation is
+       # cheaper to name here than to find in a browser suite.
+       - run: npm run check:llm
++      # Ask OpenRouter's own free-model catalogue which ids answer, then ask each
++      # pool id the same tiny prompt. A pool id that has stopped answering fails
++      # here, before it can waste a live request. The secret is optional: with no
++      # key the step says so in the summary and passes, because a missing secret
++      # is not a broken model list. Reads `secrets.OPENROUTER_API_KEY`.
++      - name: Ask every model in the pool, for real
++        env:
++          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
++        run: |
++          if [ -z "$OPENROUTER_API_KEY" ]; then
++            echo "OPENROUTER_API_KEY is not set, so the lane check did not run." >> "$GITHUB_STEP_SUMMARY"
++            echo "OPENROUTER_API_KEY is not set, so the lane check did not run."
++            exit 0
++          fi
++          node scripts/check-lanes.mjs --strict
+       # Unit coverage includes the storage schemas and workbench utilities.
+       - run: npm test
+       # The desk, design tokens, components and free-asset gates are pure node
+diff --git a/components/Freemilk.js b/components/Freemilk.js
+index e1be922..7e4c4fb 100644
+--- a/components/Freemilk.js
++++ b/components/Freemilk.js
+@@ -326,7 +326,14 @@ export default function Freemilk({ say }) {
+             {lanes.map((lane) => (
+               <option key={lane.id} value={lane.id}>
+                 {lane.label} · {lane.model}
+-                {lane.state === "cooling" ? " (cooling)" : ""}
++                {/* A lane that is out says why, in the same one word health
++                    uses; a lane this instance has not asked says so rather
++                    than looking ready. */}
++                {lane.retryInMs > 0
++                  ? ` (${lane.state})`
++                  : lane.state === "unknown"
++                    ? " (not tried)"
++                    : ""}
+               </option>
+             ))}
+           </select>
+diff --git a/lib/llm/router.js b/lib/llm/router.js
+index 0845abd..d8b86b4 100644
+--- a/lib/llm/router.js
++++ b/lib/llm/router.js
+@@ -69,10 +69,16 @@ const PROVIDERS = [
+     endpoint: "https://api.openai.com/v1/chat/completions",
+     keyEnv: "OPENAI_API_KEY",
+     models: ["gpt-4o-mini"],
+-    // This deployment's OpenAI key is not an OpenAI key: the lane answers 401 on
+-    // the live site every time it is tried (2026-12-11, 2166 ms and 48 ms). A
+-    // lane that cannot answer is not asked first, whatever the rotation says, so
+-    // it sits behind every other lane and is only a last try after the 6 h mark.
++    // This deployment's `OPENAI_API_KEY` is not an OpenAI key: the lane answers
++    // 401 on the live site every time (2026-12-11, 2166 ms and 48 ms), and a
++    // fresh isolate has no memory of that, so it was tried again and again.
++    // A lane is in the pool only when its key is present AND has passed a real
++    // check. There is no such pass here, so the lane is not in the pool at all:
++    // it cannot be attempted, and it cannot be listed as `ok` on a cold start.
++    // After `node scripts/check-lanes.mjs --strict` proves the key, an operator
++    // sets `OPENAI_LANE_VERIFIED=1` and the lane returns, still last.
++    // The flag reads `OPENAI_LANE_VERIFIED=1`. Even proven, the lane goes last.
++    verifyEnv: "OPENAI_LANE_VERIFIED",
+     demoted: true,
+     headers: (key) => ({ authorization: `Bearer ${key}` }),
+   },
+@@ -164,6 +170,8 @@ const POOL_KEYS = [
+   "NINEROUTER_BASE_URL", "NINEROUTER_AUTO", "NINEROUTER_MODEL", "NINEROUTER_API_KEY",
+   "OPENAI_API_KEY", "OPENAI_BASE_URL", "SHELL_MODEL", "OPENROUTER_API_KEY", "GROQ_API_KEY",
+   "GEMINI_API_KEY", "CEREBRAS_API_KEY", "HF_TOKEN",
++  // A verification flag changes the pool, so it is part of the pool's identity.
++  "OPENAI_LANE_VERIFIED",
+ ];
+ let poolMemo = null;
+ 
+@@ -214,6 +222,10 @@ function poolFrom(env) {
+   for (const provider of PROVIDERS) {
+     const key = env[provider.keyEnv];
+     if (!key) continue;
++    // A lane whose key has not been proven against the provider is not in the
++    // pool: an unproven key is the same cost as a missing one, and a cold
++    // isolate cannot remember that the key was refused last time.
++    if (provider.verifyEnv && env[provider.verifyEnv] !== "1") continue;
+     // SHELL_MODEL is the name the existing terminal deployment already sets.
+     const models = provider.id === "openai" && env.SHELL_MODEL ? [env.SHELL_MODEL] : provider.models;
+     // OPENAI_BASE_URL is how the shell's keyed lane is pointed at any
+@@ -958,16 +970,32 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
+   const providers = pool.map((lane) => {
+     const cooling = coolingFor(circuit, lane.id, now);
+     const record = circuit?.stats?.get(lane.id);
++    const tried = Boolean(record && (record.ok > 0 || record.fail > 0));
+     return {
+       id: lane.id,
+       label: lane.label,
+       model: lane.model,
+       tier: lane.tier,
+-      // One word for why: ok, slow, timeout, bad-key, missing-model, rate-limit,
+-      // error, removed. A lane that is out says so, and never says a key.
+-      state: cooling ? record?.reason || "error" : isSlow(circuit, lane.id, now) ? "slow" : "ok",
++      // One word for why: unknown, ok, slow, timeout, bad-key, missing-model,
++      // rate-limit, error, removed. A lane that is out says so, and never says
++      // a key.
++      //
++      // `unknown` is not a courtesy: a cold isolate has not asked this lane, so
++      // it does not know. Saying `ok` there is a lie that reads exactly like a
++      // healthy lane, which is how a fresh instance ended up trying the 401
++      // lane first. Only a lane that answered on this circuit says `ok`.
++      state: cooling
++        ? record?.reason || "error"
++        : !tried
++          ? "unknown"
++          : isSlow(circuit, lane.id, now)
++            ? "slow"
++            : "ok",
+       retryInMs: cooling || 0,
+-      ms: record?.ms || 0,
++      // No measurement is not 0 ms: 0 reads as instant, which is the fastest
++      // lane in the table.
++      ms: tried ? record.ms : null,
++      tried,
+       streak: record?.streak || 0,
+       lastAt: record?.at ? new Date(record.at).toISOString() : null,
+       // What this lane has actually done since the circuit was last reset.
+diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
+index 8045282..76fede0 100644
+--- a/scripts/test-llm.mjs
++++ b/scripts/test-llm.mjs
+@@ -493,7 +493,7 @@ test("a conversation is trimmed by what it costs, not by how many turns it has",
+    A lane that is up but has never answered is not the same as a lane that
+    answers every time, and the health snapshot is where that difference shows. */
+ test("the circuit records what each lane has actually done", async () => {
+-  const env = { GROQ_API_KEY: "k", OPENAI_API_KEY: "k" };
++  const env = { GROQ_API_KEY: "k", OPENAI_API_KEY: "k", OPENAI_LANE_VERIFIED: "1" };
+   const pool = buildPool(env);
+   const groq = pool.find((lane) => lane.label === "Groq");
+   const openai = pool.find((lane) => lane.id.startsWith("openai:"));
+@@ -585,7 +585,10 @@ test("a reply is read from every shape a provider sends", () => {
+    ------------------------------------------------------------------------- */
+ 
+ test("a 401 puts a lane out for hours, so the next request does not spend 2 s on it", async () => {
+-  const env = { OPENROUTER_API_KEY: "test-openrouter", OPENAI_API_KEY: "a-key-that-is-not-openai" };
++  // `OPENAI_LANE_VERIFIED=1` is the operator's word that the key passed a real
++  // check. Without it the lane is not in the pool at all, so this test uses it
++  // to keep covering the 401 path.
++  const env = { OPENROUTER_API_KEY: "test-openrouter", OPENAI_API_KEY: "a-key-that-is-not-openai", OPENAI_LANE_VERIFIED: "1" };
+   const circuit = createCircuit();
+   const calls = [];
+   const fetchImpl = async (url, init) => {
+@@ -722,19 +725,42 @@ test("a model reply that only breaks the rule is not the answer", async () => {
+   assert.equal(out.fallback, true, "a banned-only reply should fall through to the responder");
+ });
+ 
+-test("a lane that cannot answer is never the first attempt", () => {
+-  const env = { OPENROUTER_API_KEY: "k", OPENAI_API_KEY: "a-key-that-is-not-openai" };
++test("an unproven key is not in the pool, and a proven one is still last", () => {
++  // The key is present, but nothing has proved it answers, so the lane does not
++  // exist: a cold isolate cannot try it and cannot call it `ok`.
++  const unproven = buildPool({ OPENROUTER_API_KEY: "k", OPENAI_API_KEY: "a-key-that-is-not-openai" });
++  assert.ok(!unproven.some((lane) => lane.id === "openai:gpt-4o-mini"), "an unproven lane is in the pool");
++  const env = { OPENROUTER_API_KEY: "k", OPENAI_API_KEY: "a-key-that-is-not-openai", OPENAI_LANE_VERIFIED: "1" };
+   // Cold start: nothing measured, so the rotation is free to pick anyone. The
+   // demoted lane still goes last, because it answered 401 on the live site.
+   for (let cursor = 0; cursor < 12; cursor += 1) {
+     const order = orderPool(buildPool(env), cursor, null, null).map((lane) => lane.id);
+     assert.notEqual(order[0], "openai:gpt-4o-mini", `cursor ${cursor}: ${order.join(", ")}`);
+-    assert.equal(order[order.length - 1], "openai:gpt-4o-mini", `cursor ${cursor}: the demoted lane is not last`);
++    assert.equal(order[order.length - 1], "openai:gpt-4o-mini", `cursor ${cursor}: the demoted lane is not last: ${order.join(", ")}`);
+   }
+   const pool = buildPool(env);
+   assert.equal(pool.find((lane) => lane.id === "openai:gpt-4o-mini").demoted, true);
+ });
+ 
++test("a lane this instance has not asked says unknown, never ok, and has no ms", () => {
++  const env = { OPENROUTER_API_KEY: "k" };
++  const circuit = createCircuit();
++  const cold = healthSnapshot(env, circuit);
++  for (const provider of cold.providers) {
++    assert.equal(provider.state, "unknown", `${provider.id} claimed ${provider.state} on a cold start`);
++    assert.equal(provider.ms, null, `${provider.id} claimed ${provider.ms} ms without a request`);
++    assert.equal(provider.tried, false);
++  }
++  const now = Date.now();
++  markSuccess(circuit, "openrouter:z-ai/glm-5.4", now, 1400);
++  const warm = healthSnapshot(env, circuit, now + 10);
++  const glm = warm.providers.find((provider) => provider.id === "openrouter:z-ai/glm-5.4");
++  assert.equal(glm.state, "ok");
++  assert.equal(glm.ms, 1400);
++  const never = warm.providers.find((provider) => provider.id === "openrouter:amazon/ergo-1.0");
++  assert.equal(never.state, "unknown", "one lane answering must not make the others look healthy");
++});
++
+ /* -------------------------------------------------------------------------
+    Andy's throttle: a lane that hangs, errors or answers late costs one cycle at
+    most, and never the next cycle.
+-- 
+2.43.0
+
