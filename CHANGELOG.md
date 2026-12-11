@@ -70,6 +70,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- 0004 without the CI workflow hunk, so the site worker can land it (2dd0d38)
 - a greeting gets a greeting, and the ack never wears his text (daab668)
 - the check compares the facts, not the minute of the write (8ff3fe3)
 - the memory survives CI, where .internal does not exist (c727de6)
@@ -130,6 +131,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4f08995)
 - rebuild the avante engine (27d0e56)
 - rebuild the avante engine (82ada63)
 - rebuild the avante engine (35dce45)
@@ -369,4 +371,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 433 commits scanned -->
+<!-- 435 commits scanned -->
