@@ -511,7 +511,7 @@ test("the ensemble plans one candidate per lane and judges only on evidence", ()
 /* ---------- the Telegram surface and the absorption gate ---------- */
 
 test("the bot's commands are the registry, and a sentence is a prompt, not an error", () => {
-  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "ava", "buffy", "model", "status", "improve", "absorb", "clear", "reset"]);
+  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "ava", "buffy", "model", "status", "improve", "absorb", "clear", "reset", "sync", "skills", "plugins", "awake"]);
   const buffy = parseTelegramCommand("/buffy re-record the bench");
   assert.equal(buffy.command, "ava", "the old name resolves to the new one");
   assert.equal(buffy.arg, "re-record the bench");
