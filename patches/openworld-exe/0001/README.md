@@ -80,11 +80,16 @@ New gate: `node scripts/check-world-entry.mjs` — 377 source files, fails on an
 an installer), uploads it as **`avante-open-world-windows`**, and attaches it to
 a release on a `v*` tag. `src-tauri/` is the shell it builds.
 
-**Not green, not run.** This pass had no Windows runner and no Rust toolchain,
-so the workflow and the shell have never been compiled. The first run is the
-first test. Until it passes, the desktop window's line and the release link are
-the only proof of a download, and the `.exe` icon runs the web build — never
-native code in a browser.
+**Landed and green.** The workflow and the shell are in `shycodelix-site` now.
+Run 3 (`48853536380`, site `c3783737`) completed green and uploaded
+`avante-open-world-windows`, a 47.3 MB `.exe`. Two runs failed first, both repo
+faults: `build:export` sets `NEXT_BUILD_MODE=export` inline, which cmd.exe on
+Windows cannot run (the mode is a step env var now), and `tauri-build` needs
+`icons/icon.ico` for the Windows resource file (the mark is rendered to a 1024
+PNG and `tauri icon` writes the set). The icon set is committed with the shell.
+A tagged `v*` push is what attaches the `.exe` to a release; a dispatch only
+uploads the artifact. The `.exe` icon still runs the web build in a browser —
+never native code.
 
 ## Measured in a browser (exported build, DPR 2, 1440×900)
 
