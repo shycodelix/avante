@@ -139,6 +139,16 @@ export function stamp(date = new Date()) {
   return `${date.toISOString().slice(0, 16)}Z`;
 }
 
+/** The one line a workflow parses. Everything else this script says goes to stderr. */
+function decide(line) {
+  process.stdout.write(`${line}\n`);
+}
+
+/** A note for a human reading the log. Never parsed, never on stdout. */
+function note(line) {
+  process.stderr.write(`${line}\n`);
+}
+
 function main(argv) {
   const [command, ...rest] = argv;
   let text;
@@ -171,29 +181,35 @@ function main(argv) {
         chosen = { row };
         break;
       }
+      if (skipped.length) note(`skipped (no-pass): ${skipped.join(", ")}`);
       if (!chosen) {
-        if (skipped.length) console.log(`skipped (no-pass): ${skipped.join(", ")}`);
-        console.log(`wait (no-pass) on ${skipped[0] || next.row.id} — no pass script exists for it`);
+        note(`no pass exists for ${skipped[0] || next.row.id}, so nothing can be taken`);
+        decide("wait");
         return 0;
       }
-      if (skipped.length) console.log(`skipped (no-pass): ${skipped.join(", ")}`);
       if (chosen.waiting) {
-        console.log(`waiting-on-andy ${chosen.row.id} — needs ${chosen.waiting}; the workflow marks it and takes nothing`);
+        note(`${chosen.row.id} needs ${chosen.waiting}; the workflow marks it and takes nothing`);
+        decide(`waiting-on-andy ${chosen.row.id} needs ${chosen.waiting};`);
         return 0;
       }
-      console.log(`take ${chosen.row.id} — ${chosen.row.item} (${chosen.row.repo}; files: ${chosen.row.files})`);
+      // The decision is the whole of stdout. A workflow reads this line and
+      // nothing else, so one note in front of it silently stops the loop.
+      decide(`take ${chosen.row.id}`);
+      note(`${chosen.row.id} — ${chosen.row.item} (${chosen.row.repo}; files: ${chosen.row.files})`);
       const picks = pickForRow(chosen.row);
-      console.log(`skills: ${picks.map((pick) => pick.name).join(", ") || "none"}`);
+      note(`skills: ${picks.map((pick) => pick.name).join(", ") || "none"}`);
       if (rest.includes("--why")) {
-        for (const line of whyReport(picks)) console.log(`  ${line}`);
+        for (const line of whyReport(picks)) note(`  ${line}`);
       }
       return 0;
     }
     if (next.action === "mark-waiting") {
-      console.log(`waiting-on-andy ${next.row.id} — needs ${next.reason}; the workflow marks it and takes nothing`);
+      note(`${next.row.id} needs ${next.reason}; a machine may not touch it`);
+      decide(`waiting-on-andy ${next.row.id} needs ${next.reason};`);
       return 0;
     }
-    console.log(`wait (${next.reason})${next.row ? ` on ${next.row.id}` : ""}`);
+    note(next.row ? `wait (${next.reason}) on ${next.row.id}` : `wait (${next.reason})`);
+    decide("wait");
     return 0;
   }
 
@@ -214,12 +230,12 @@ function main(argv) {
         return 1;
       }
       writeFileSync(LEDGER_PATH, setStatus(text, id, "~", `run ${value}`));
-      console.log(`claimed ${id} as run ${value}`);
+      note(`claimed ${id} as run ${value}`);
       return 0;
     }
     // `after` marks done only with a commit that landed, and a UTC time.
     writeFileSync(LEDGER_PATH, setStatus(text, id, "x", `${value} ${stamp()}`));
-    console.log(`marked ${id} done at ${value}`);
+    note(`marked ${id} done at ${value}`);
     return 0;
   }
 
@@ -241,8 +257,8 @@ function main(argv) {
       return 1;
     }
     writeFileSync(LEDGER_PATH, setStatus(text, id, " ", ""));
-    console.log(`released ${id} back to [ ] — ${reason}`);
-    console.log(`the claim was ${row.statusText}`);
+    note(`released ${id} back to [ ] — ${reason}`);
+    note(`the claim was ${row.statusText}`);
     return 0;
   }
 
@@ -253,7 +269,7 @@ function main(argv) {
       return 1;
     }
     writeFileSync(LEDGER_PATH, setStatus(text, id, "!", "waiting-on-andy"));
-    console.log(`marked ${id} waiting-on-andy (${why})`);
+    note(`marked ${id} waiting-on-andy (${why})`);
     return 0;
   }
 

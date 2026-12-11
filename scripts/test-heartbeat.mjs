@@ -84,10 +84,9 @@ test("a row with no pass is not taken, so the beat does not claim and release it
   // R-011 is the top free row and has no pass script, so `plan` must say so and
   // take nothing: no claim, no ledger commit, no noise every 30 minutes.
   const out = execFileSync(process.execPath, ["scripts/heartbeat.mjs", "plan"], { encoding: "utf8" });
-  // The pass-less rows are named and passed over, so a pass written lower down
-  // the table can still run.
-  assert.match(out, /skipped \(no-pass\): R-\d{3}/);
-  assert.match(out, /^take |^wait /m);
+  // stdout is one decision, and nothing else: a workflow parses this one line.
+  assert.match(out, /^(take R-\d{3}|wait|waiting-on-andy R-\d{3} needs [a-z]+)\n$/, `stdout was ${JSON.stringify(out)}`);
+  assert.doesNotMatch(out, /skipped|skills:/);
   // And a pass that does exist is taken.
   assert.ok(readFileSync("scripts/passes/R-010.mjs", "utf8").length > 0);
 });
@@ -103,4 +102,14 @@ test("the plan names the skills an item carries, from the registry", () => {
   // A row in a repo outside the skill's scope carries nothing from it.
   const site = { id: "R-901", item: "a Rust and WASM change", repo: "shycodelix/sh-fm", files: "`x`" };
   assert.ok(!pickForRow(site).some((pick) => pick.name === "rust-anything"));
+});
+
+test("stdout is one decision even when rows are skipped or a pick is made", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const run = execFileSync(process.execPath, ["scripts/heartbeat.mjs", "plan", "--why"], {
+    encoding: "utf8",
+    // stderr is captured separately so a note cannot pass for a decision.
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  assert.equal(run.trim().split("\n").length, 1, `stdout had more than one line: ${JSON.stringify(run)}`);
 });

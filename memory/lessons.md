@@ -12,3 +12,5 @@ Each line is a fault that cost real time. Read this before touching the same are
 - **A keyword matched inside a word.** `ui` matched inside "build", so a Rust change picked a design skill. Keywords match whole words; non-ASCII keywords stay substrings.
 - **Two skills of the same kind ran together.** `frontend-design` and `impeccable` both fired. Rows carry a `group`; only the better one runs.
 - **A test asserted the bug.** An old test said a reasoning-only reply "did answer". When a fix contradicts a test, the test may be the bug: change it and say why in the comment.
+- **The decision was not alone on stdout.** `plan` printed the skip list first, so the workflow's `if [[ "$OUT" == take\ R-* ]]` never matched, and the beat took nothing for hours while every step looked healthy. Fixed: stdout carries exactly one decision (`take R-019`, `wait`, `waiting-on-andy R-015 needs account;`), and every note goes to stderr.
+- **A state word nobody sets.** `/api/health` counted `state === "ready"`, and the router has no such state, so `ready: 0` before and after every successful hop. Derive a count from what happened, never from a word.
