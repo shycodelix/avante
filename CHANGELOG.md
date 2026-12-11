@@ -151,6 +151,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d47dbb5)
 - rebuild the avante engine (a7b0e4c)
 - rebuild the avante engine (c21c125)
 - rebuild the avante engine (bb4a4c4)
@@ -348,6 +349,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- the creator home lands at 4680770, the reel sync is Ava's hot-swap path (c8fdf9b)
 - the registries are documented, and the doc is checked (e57b922)
 - the decisions log (3428806)
 - who Andy is, in the repo Ava reads (2735e55)
@@ -457,4 +459,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 626 commits scanned -->
+<!-- 629 commits scanned -->
