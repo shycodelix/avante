@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- R-021 raises the caption scrim, and the floor is computed not photographed (7c5e9c0)
 - pollinations leaves the pool, and nothing-to-say says nothing (87cc43b)
 - the pick is printed in a reply and in the plan, and the doc is generated (dfe505f)
 - a router that reads the registry, and integrations as data (082e9bc)
@@ -145,6 +146,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1d02e3f)
 - rebuild the avante engine (c30a917)
 - rebuild the avante engine (3188349)
 - rebuild the avante engine (7f6f02a)
@@ -424,4 +426,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 521 commits scanned -->
+<!-- 523 commits scanned -->
