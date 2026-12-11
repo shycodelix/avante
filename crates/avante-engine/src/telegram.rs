@@ -77,9 +77,26 @@ pub fn parse_command(input: &str) -> Option<Command> {
         return None;
     }
     Some(Command {
-        name: name.to_ascii_lowercase(),
+        name: resolve_command(name),
         arg: arg.to_string(),
     })
+}
+
+/// Command aliases, resolved before a command is looked up: `/ava` is the
+/// name the manager answers to, and it is `/buffy`. The SDK half carries the
+/// same map as `TELEGRAM_COMMAND_ALIASES`; an alias never hides the command
+/// it points at.
+pub const COMMAND_ALIASES: &[(&str, &str)] = &[("ava", "buffy")];
+
+/// The command a name resolves to, alias applied.
+pub fn resolve_command(name: &str) -> String {
+    let lowered = name.trim().to_ascii_lowercase();
+    for (alias, target) in COMMAND_ALIASES {
+        if lowered == *alias {
+            return (*target).to_string();
+        }
+    }
+    lowered
 }
 
 /// The pure reference for the webhook's secret check. Node's `timingSafeEqual`
@@ -190,6 +207,16 @@ mod tests {
         assert_eq!(buffy.arg, "fix the bench");
         assert_eq!(parse_command("/STATUS").unwrap().name, "status");
         assert_eq!(parse_command("/clear").unwrap().arg, "");
+    }
+
+    #[test]
+    fn an_alias_is_the_command_it_points_at() {
+        assert_eq!(resolve_command("Ava"), "buffy", "/ava is /buffy, on both transports");
+        assert_eq!(resolve_command("status"), "status", "a command without an alias passes through");
+        let ava = parse_command("/ava fix the bench").unwrap();
+        assert_eq!(ava.name, "buffy");
+        assert_eq!(ava.arg, "fix the bench", "the alias keeps the argument with it");
+        assert!(parse_command("/ava").is_some());
     }
 
     #[test]

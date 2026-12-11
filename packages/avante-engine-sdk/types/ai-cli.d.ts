@@ -242,6 +242,8 @@ export declare function railGroups(
 export declare const TELEGRAM_LIMIT: number;
 export declare const TELEGRAM_COALESCE_MS: number;
 export declare const TELEGRAM_COMMANDS: { id: string; summary: string }[];
+export declare const TELEGRAM_COMMAND_ALIASES: Record<string, string>;
+export declare function resolveTelegramCommand(command?: string): string;
 export declare const TELEGRAM_ALLOWLIST_ENV: string;
 export declare function parseTelegramCommand(input?: string): { command: string; arg: string; known: boolean } | null;
 export declare function telegramSessionKey(chatId: string | number): string;
@@ -255,6 +257,25 @@ export declare function telegramStatus(input?: {
   jobs?: Job[];
   pins?: { consumer?: string; repo?: string; revision?: string }[];
 }): string;
+
+export interface SkillRoute {
+  id: string;
+  intent: string;
+  match: string[];
+  skills: string[];
+  tools: string[];
+}
+
+export declare const SKILL_ROUTES: SkillRoute[];
+export declare function resolveSkillRoute(prompt?: string): SkillRoute | null;
+
+export interface SyncRepo {
+  repo: string;
+  role: string;
+}
+
+export declare const SYNC_REPOS: SyncRepo[];
+export declare function syncLedger(): string;
 
 export declare const ABSORB_STAGES: ("inspect" | "license" | "distill" | "verify")[];
 export declare const ABSORB_TARGETS: ("repo" | "agent" | "app")[];

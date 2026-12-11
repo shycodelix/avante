@@ -54,6 +54,8 @@ import {
   TELEGRAM_LIMIT,
   TELEGRAM_COALESCE_MS,
   TELEGRAM_COMMANDS,
+  TELEGRAM_COMMAND_ALIASES,
+  resolveTelegramCommand,
   TELEGRAM_ALLOWLIST_ENV,
   parseTelegramCommand,
   telegramSessionKey,
@@ -71,6 +73,10 @@ import {
   noticeEntry,
   verifyBeforeClose,
   absorbPlan,
+  SKILL_ROUTES,
+  resolveSkillRoute,
+  SYNC_REPOS,
+  syncLedger,
   PROMPT_PROFILES,
   profileById,
   SAFETY,
@@ -497,17 +503,55 @@ test("the ensemble plans one candidate per lane and judges only on evidence", ()
 /* ---------- the Telegram surface and the absorption gate ---------- */
 
 test("the bot's commands are the registry, and a sentence is a prompt, not an error", () => {
-  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "buffy", "model", "status", "improve", "absorb", "clear", "reset"]);
+  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "buffy", "model", "status", "improve", "absorb", "sync", "skills", "clear", "reset"]);
   const buffy = parseTelegramCommand("/buffy re-record the bench");
   assert.equal(buffy.command, "buffy");
   assert.equal(buffy.arg, "re-record the bench");
   assert.equal(buffy.known, true);
   assert.equal(parseTelegramCommand("fix the bench"), null, "a sentence is a prompt");
   assert.equal(parseTelegramCommand("/nonsense").known, false, "unknown but still a command");
+  // `/ava` is Ava's own name in the chat and it resolves to the manager, not a
+  // second surface: the alias is one table, mirrored in telegram.rs.
+  assert.deepEqual(TELEGRAM_COMMAND_ALIASES, { ava: "buffy" });
+  assert.equal(resolveTelegramCommand("Ava"), "buffy");
+  assert.equal(resolveTelegramCommand("status"), "status", "a command without an alias passes through");
+  const ava = parseTelegramCommand("/ava fix the bench");
+  assert.equal(ava.command, "buffy");
+  assert.equal(ava.known, true, "an alias is as known as the command it points at");
+  assert.equal(parseTelegramCommand("/ava").arg, "");
   assert.equal(telegramSessionKey(42), "tg:42", "the key the rail mirrors");
   assert.equal(TELEGRAM_LIMIT, 4000);
   assert.equal(TELEGRAM_COALESCE_MS, 750, "the window both transports share");
   assert.equal(TELEGRAM_ALLOWLIST_ENV, "TELEGRAM_ALLOWED_CHAT_IDS");
+});
+
+test("the skill router maps intent to skills, and a plain prompt matches nothing", () => {
+  assert.ok(SKILL_ROUTES.length >= 4, "the router covers the work the briefs name");
+  const ids = new Set(SKILL_ROUTES.map((route) => route.id));
+  assert.deepEqual([...ids].sort(), ["3d", "absorb", "rust", "ui", "video"]);
+  for (const route of SKILL_ROUTES) {
+    assert.ok(route.intent.length > 5, `${route.id} names its intent`);
+    assert.ok(route.skills.length > 0, `${route.id} loads something`);
+    assert.ok(route.tools.length > 0, `${route.id} checks something`);
+    assert.ok(route.match.every((word) => word === word.toLowerCase()), "keywords match case-insensitively by construction");
+  }
+  assert.equal(resolveSkillRoute("port the shader to wgpu").id, "rust", "a wasm prompt lands on the engine lane");
+  assert.equal(resolveSkillRoute("the penthouse glb loads twice").id, "3d");
+  assert.equal(resolveSkillRoute("cut a 9:16 clip with ffmpeg").id, "video");
+  assert.equal(resolveSkillRoute("absorb anomalyco/rune").id, "absorb");
+  assert.equal(resolveSkillRoute("delete the temp file"), null, "a plain prompt is plain, not an error");
+  assert.equal(resolveSkillRoute(""), null);
+  assert.equal(resolveSkillRoute(null), null);
+});
+
+test("the sync matrix names every wired repo and the one push order", () => {
+  assert.deepEqual(SYNC_REPOS.map((row) => row.repo), ["shycodelix/avante", "shycodelix/shycodelix-site", "shycodelix/clipfarm", "shycodelix/avanteesports"]);
+  for (const row of SYNC_REPOS) assert.ok(row.role.length > 10, `${row.repo} says what it is for`);
+  const ledger = syncLedger();
+  assert.match(ledger, /push order: avante first/, "upstream moves before its consumers");
+  assert.match(ledger, /never a force/, "the guardrail is stated, not implied");
+  assert.match(ledger, /standalone snapshot/, "each repo carries its own copy — no single point of failure");
+  for (const row of SYNC_REPOS) assert.ok(ledger.includes(row.repo), `the ledger lists ${row.repo}`);
 });
 
 test("a paste that Telegram split into updates reads as one prompt", () => {

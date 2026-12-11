@@ -884,7 +884,9 @@ export const TELEGRAM_COALESCE_MS = 750;
 /** The commands the bot answers, with what each one does. `improve` is the
  * self-improvement surface: a target, an instruction, and Buffy's gate named
  * in the answer, so a prompt that changes the engine carries its own
- * verification contract. `reset` is `clear` by its plain-English name. */
+ * verification contract. `reset` is `clear` by its plain-English name; `sync`
+ * and `skills` are the two read-only answers the roadmap reads from — where
+ * every repo sits, and what a prompt would auto-load before any code. */
 export const TELEGRAM_COMMANDS = [
   { id: "start", summary: "Name the engine and the commands it answers." },
   { id: "buffy", summary: "Consolidate a task into an ordered, verified plan (/buffy <task>)." },
@@ -892,9 +894,25 @@ export const TELEGRAM_COMMANDS = [
   { id: "status", summary: "Active worker sessions, cron jobs and the repo sync SHAs." },
   { id: "improve", summary: "Propose a verified change (/improve <target> <instruction>)." },
   { id: "absorb", summary: "Plan an absorption (/absorb <repo|agent|app> <source>)." },
+  { id: "sync", summary: "The sync matrix: every wired repo, its role and the push order." },
+  { id: "skills", summary: "The skill router: what a prompt auto-loads, by intent." },
   { id: "clear", summary: "Reset this chat's session context." },
   { id: "reset", summary: "The same reset, by its plain-English name." },
 ];
+
+/** Command aliases, resolved before a command is looked up: `/ava` is the
+ * name the manager answers to in the chat, and it is `/buffy` — the same
+ * surface, not a second one. An alias never hides the command it points at.
+ * `crates/avante-engine/src/telegram.rs` mirrors this map as
+ * `COMMAND_ALIASES`. */
+export const TELEGRAM_COMMAND_ALIASES = { ava: "buffy" };
+
+/** The command a name resolves to, alias applied. A bare resolver, so a
+ * transport never keeps a private alias table of its own. */
+export function resolveTelegramCommand(command) {
+  const name = String(command || "").trim().toLowerCase();
+  return TELEGRAM_COMMAND_ALIASES[name] || name;
+}
 
 /** The environment name the chat allowlist is read from. Never a committed list. */
 export const TELEGRAM_ALLOWLIST_ENV = "TELEGRAM_ALLOWED_CHAT_IDS";
@@ -908,7 +926,8 @@ export function parseTelegramCommand(input) {
   const text = String(input || "").trim();
   if (!text.startsWith("/")) return null;
   const [head, ...rest] = text.slice(1).split(/\s+/);
-  return { command: head.toLowerCase(), arg: rest.join(" "), known: TELEGRAM_COMMANDS.some((entry) => entry.id === head.toLowerCase()) };
+  const command = resolveTelegramCommand(head);
+  return { command, arg: rest.join(" "), known: TELEGRAM_COMMANDS.some((entry) => entry.id === command) };
 }
 
 /** The session a chat's turns live under, mirrored in the desktop rail. */
@@ -1021,6 +1040,85 @@ export function telegramStatus({ sessions = [], jobs = [], pins = [] } = {}) {
     for (const pin of pins) lines.push(`${pin.consumer || pin.repo || "?"}: ${pin.revision ? String(pin.revision).slice(0, 12) : "unpinned"}`);
   }
   return lines.join("\n");
+}
+
+/* ---------- the skill router (Freemilk-style intent → skill dispatch) ---------- */
+
+/**
+ * What a prompt auto-loads before a line is written. The router is a table,
+ * not a runtime: it matches the keywords a prompt already uses and names the
+ * skills and gates that intent implies, so `/skills <prompt>` and a scheduled
+ * heartbeat answer with the same map the engine would load. A prompt that
+ * matches nothing is a plain prompt, answered by the lane rotation with
+ * nothing auto-loaded — that is a correct answer, not a gap.
+ */
+export const SKILL_ROUTES = [
+  {
+    id: "3d",
+    intent: "3D, shaders, open world, garage",
+    match: ["3d", "shader", "glb", "gltf", "penthouse", "garage", "open world"],
+    skills: ["MengTo/Skills", "three.js / wgpu"],
+    tools: ["scripts/verify-3d-assets.mjs (0x46546C67; zero primitive-block fallbacks)"],
+  },
+  {
+    id: "rust",
+    intent: "Rust, WASM, SoA, engine core",
+    match: ["rust", "wasm", "wasm-bindgen", "soa", "cargo", "wgpu"],
+    skills: ["rust / tokio / wasm-bindgen"],
+    tools: ["cargo check", "wasm-pack"],
+  },
+  {
+    id: "ui",
+    intent: "Desktop OS, liquid glass, web, esports",
+    match: ["desktop", "liquid glass", "tailwind", "next", "esports", "css"],
+    skills: ["Apple HIG / liquid glass", "tailwind / motion / zod"],
+    tools: ["tsc --noEmit", "next build"],
+  },
+  {
+    id: "video",
+    intent: "Video, audio, clipfarm",
+    match: ["video", "audio", "ffmpeg", "clip", "caption", "edl"],
+    skills: ["faster-whisper", "pyscenedetect", "auto-editor"],
+    tools: ["off-thread tokio/worker ffmpeg"],
+  },
+  {
+    id: "absorb",
+    intent: "Repo, agent or app assimilation",
+    match: ["absorb", "assimilat"],
+    skills: ["@avante/absorb"],
+    tools: ["THIRD_PARTY_NOTICES.md ledger", "VerifyBeforeClose"],
+  },
+];
+
+/** The route a prompt would take, or null: the first skill route whose
+ * keywords the prompt uses. `null` is a plain prompt, not an error. */
+export function resolveSkillRoute(prompt) {
+  const text = String(prompt || "").toLowerCase();
+  if (!text.trim()) return null;
+  return SKILL_ROUTES.find((route) => route.match.some((word) => text.includes(word))) || null;
+}
+
+/* ---------- the multi-repo sync matrix ---------- */
+
+/** Every wired repository and its role. Each runs a standalone snapshot of
+ * `@avante/core` + `@avante/ai-cli`, so no repository depends on another
+ * being reachable; this table is the order they move in, not a dependency. */
+export const SYNC_REPOS = [
+  { repo: "shycodelix/avante", role: "engine: core, ai-cli, absorb, the Rust and wasm builds, the bridge's pure half" },
+  { repo: "shycodelix/shycodelix-site", role: "consumer: desktop OS terminal, @avanteenginebot webhook, the embedded runtime" },
+  { repo: "shycodelix/clipfarm", role: "consumer: the clip studio, its own embedded copy" },
+  { repo: "shycodelix/avanteesports", role: "consumer: the esports storefront, its own embedded copy" },
+];
+
+/** The `/sync` answer: the matrix, the push order, and the guardrail that
+ * makes an offline consumer a queue rather than an outage. */
+export function syncLedger() {
+  return [
+    "Sync matrix — every repo runs a standalone snapshot of @avante/core + @avante/ai-cli:",
+    ...SYNC_REPOS.map((row) => `  ${row.repo} — ${row.role}`),
+    "push order: avante first, then the consumers it dispatched; fetch + merge before every push, never a force.",
+    "a consumer that is offline queues its deltas in its own avante.manifest.json until it recovers — no single point of failure.",
+  ].join("\n");
 }
 
 /* ---------- the absorption gate (@avante/absorb) ---------- */

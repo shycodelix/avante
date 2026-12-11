@@ -44,14 +44,35 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   anything else.
 - **The bot's two transports share one pure half.** `@avanteenginebot` is
   `teloxide` long-polling (desktop) and the site's webhook (Node), both reading
-  the same command set (`start`, `buffy`, `model`, `status`, `improve`,
-  `absorb`, `clear`, `reset`), 4,000-char chunking, secret check, fail-closed
+  the same command set (`start`, `buffy` — `/ava` is its alias, one table in
+  both halves —, `model`, `status`, `improve`, `absorb`, `sync`, `skills`,
+  `clear`, `reset`), 4,000-char chunking, secret check, fail-closed
   allowlist, `tg:<chatId>` session key and **750 ms coalesce window**
   (`TELEGRAM_COALESCE_MS` / `COALESCE_MS`): messages posted faster than the
   window read as one prompt, because Telegram splits a long paste into several
   updates. Commands are never coalesced; only prompts wait. Secrets come from
   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` and
   `TELEGRAM_ALLOWED_CHAT_IDS` only — never a committed file or log.
+- **The skill router is a table, and `/skills` reads it.** `SKILL_ROUTES`
+  maps intent to skills and gates — 3D/shaders/open-world, Rust/WASM core,
+  desktop/web UI, video/audio, absorption — and `resolveSkillRoute` picks by
+  the keywords a prompt already uses, so a scheduled heartbeat auto-loads the
+  same skills the answer names. A prompt that matches nothing is plain, not
+  gapped.
+- **The lane table is balance-gated.** The OpenRouter pool in the site's
+  `lib/llm/router.js` is a $0 free open-weight tier (`nvidia/nemotron-*:free`,
+  `google/gemma-4-31b-it:free`, `recursive/flint-v1.1:free`,
+  `openrouter/free`, the llama/qwen/deepseek/mistral free lanes, plus the
+  direct `GROQ_API_KEY` / `GEMINI_API_KEY` / `CEREBRAS_API_KEY` lanes) and a
+  paid best-value open-weight tier (`z-ai/glm-5.3-flash`,
+  `minimax/minimax-m3.1-flash`, `deepseek/deepseek-v4.1-flash-1017`, and the
+  existing glm-5.4 / ergo / kimi-pro lanes). The paid tier is asked only when
+  `AVANTE_PAID_LANES_ENABLED=true` and `GET
+  https://openrouter.ai/api/v1/key` reports `limit_remaining` above
+  `AVANTE_MIN_CREDIT_RESERVE_USD` (default `0.25`), cached 60 s per key; an
+  HTTP 402/403 from a paid lane drops the tier for the rest of that request.
+  A missing key, a failed credit check or a null cap all read as locked —
+  **no spend is the default, never the opt-in.**
 - **A prompt's answer is a lane's answer, or a diagnostic.** The webhook asks
   the multi-lane router first (`/api/chat`) and falls back to the shell's keyed
   lane; a persona fallback or zero hops is never presented as a model answer,
