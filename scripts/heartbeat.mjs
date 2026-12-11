@@ -13,6 +13,8 @@
      claim <id> <run>     write `[~] run <run>` into that row
      after <id> <sha>     write `[x] <sha> <time>` into that row, but only if the
                           caller says a check passed
+     release <id> <why>   put a claimed row back to `[ ]`, so a dead claim
+                          cannot block every later heartbeat
 
    Nothing here pushes, deploys or spends. The workflow that calls it owns that,
    and a heartbeat never touches an item that needs Andy.
@@ -160,6 +162,29 @@ function main(argv) {
     return 0;
   }
 
+  if (command === "release") {
+    const [id, ...reasonParts] = rest;
+    const reason = reasonParts.join(" ").trim() || "no reason given";
+    if (!id) {
+      console.error("heartbeat — usage: heartbeat release <R-00N> <reason>");
+      return 1;
+    }
+    const row = rows.find((entry) => entry.id === id);
+    if (!row) {
+      console.error(`heartbeat — no row ${id}`);
+      return 1;
+    }
+    if (row.mark !== "~") {
+      // Releasing something nobody holds would erase a real state.
+      console.error(`heartbeat — ${id} is not claimed (status ${row.mark}); nothing to release`);
+      return 1;
+    }
+    writeFileSync(LEDGER_PATH, setStatus(text, id, " ", ""));
+    console.log(`released ${id} back to [ ] — ${reason}`);
+    console.log(`the claim was ${row.statusText}`);
+    return 0;
+  }
+
   if (command === "mark-waiting") {
     const [id, why] = rest;
     if (!id || !why) {
@@ -171,7 +196,9 @@ function main(argv) {
     return 0;
   }
 
-  console.error("heartbeat — usage: plan | claim <id> <run> | after <id> <sha> | mark-waiting <id> <reason>");
+  console.error(
+    "heartbeat — usage: plan | claim <id> <run> | after <id> <sha> | release <id> <why> | mark-waiting <id> <reason>",
+  );
   return 1;
 }
 

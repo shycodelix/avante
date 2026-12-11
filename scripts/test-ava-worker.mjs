@@ -1,0 +1,45 @@
+/* ---------------------------------------------------------------------------
+   The listener trusts this script, so the script refuses more than it accepts.
+   --------------------------------------------------------------------------- */
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+
+import { NO_PASS, passPath, readClaim } from "./ava-worker.mjs";
+
+const ledger = [
+  "| R-001 | done | shycodelix-site | `a.js` | `[x] abc1234 2026-12-11T01:00Z` | proof | — |",
+  "| R-002 | held | shycodelix-site | `b.js` | `[~] run 48691453417` | — | — |",
+  "| R-003 | free | shycodelix-site | `c.js` | `[ ]` | — | — |",
+].join("\n");
+
+test("a claim is worked only by the run that holds it", () => {
+  const mine = readClaim(ledger, "R-002", "48691453417");
+  assert.equal(mine.ok, true);
+  assert.equal(mine.row.id, "R-002");
+
+  const other = readClaim(ledger, "R-002", "111");
+  assert.equal(other.ok, false);
+  assert.match(other.reason, /claimed by run 48691453417/);
+});
+
+test("a row that is done, free or missing is refused", () => {
+  assert.match(readClaim(ledger, "R-001", "1").reason, /already done/);
+  assert.match(readClaim(ledger, "R-003", "1").reason, /not claimed/);
+  assert.match(readClaim(ledger, "R-404", "1").reason, /no row R-404/);
+  assert.match(readClaim(ledger, "", "1").reason, /names no item/);
+  assert.match(readClaim(ledger, "R-0", "1").reason, /not an item id/);
+});
+
+test("a pass lives at scripts/passes/<id>.mjs, and a missing one says so", () => {
+  assert.match(passPath("R-010", "/repo"), /scripts\/passes\/R-010\.mjs$/);
+  assert.equal(NO_PASS, 78);
+});
+
+test("the ledger on disk is readable by the worker's parser", () => {
+  const rows = readClaim(readFileSync("ROADMAP_LEDGER.md", "utf8"), "R-010", "");
+  // R-010 has no claim right now, so the worker must refuse to work it.
+  assert.equal(rows.ok, false);
+  assert.match(rows.reason, /not claimed|no row/);
+});

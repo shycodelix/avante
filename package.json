@@ -28,7 +28,7 @@
     "test:cargo": "cargo test --workspace --locked",
     "test:node": "npm run check",
     "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check",
-    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs",
+    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs",
     "check:orders": "node scripts/check-orders.mjs",
     "check:wasm": "node scripts/check-wasm-budget.mjs",
     "bench:host": "node scripts/bench-host.mjs --check",
