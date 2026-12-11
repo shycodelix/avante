@@ -78,6 +78,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- a pass reads GITHUB_TOKEN instead of demanding a secret (a28794a)
 - a pass rebases and retries its push, and a failure is readable (249891d)
 - R-019's pass stages its new file, and the lane patch is rebased (ce174f0)
 - stdout carries one decision, and a lane that answered is ready (694ba1a)
@@ -143,6 +144,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6796277)
 - rebuild the avante engine (8deccc8)
 - rebuild the avante engine (fe9de3a)
 - rebuild the avante engine (60cb783)
@@ -417,4 +419,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 504 commits scanned -->
+<!-- 509 commits scanned -->
