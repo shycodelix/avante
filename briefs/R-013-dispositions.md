@@ -43,7 +43,7 @@ capture, not this pass's.
 | 22 | Keyboard navigation and reduced motion on the desk | `open` | Focus rings and `prefers-reduced-motion`. |
 | 23 | Finish `wangan`, then the other two games | `open` | `wangan` first, with save migration from `WMMTD_XYZ.EXE`. |
 | 24 | Local high scores with a name prompt | `open` | Depot module. |
-| 25 | TOOLS sensitivity tests and a one-line explainer | `open` | The four values are named (`0.382 @ 1600 DPI`, `1.2145892`, `0.094`, `39`); the tests belong beside `scripts/test-*.mjs`. |
+| 25 | TOOLS sensitivity tests and a one-line explainer | `done` (tests) | `patches/site-tools-sens-tests/0001` (`8094350`, site `cc70347`): `scripts/test-tools-sens.mjs` proves the four named presets are one 21.38 cm turn, that the conversion keeps it, and that a zero sensitivity is refused; 5/5 in the clone. It found that `0.382 → cs2` gives `1.2154545`, so the table's `1.2145892` is a rounded preset — the test allows 0.1%. The one-line explainer under each tool is still `open`; it needs a capture to judge. |
 | 26 | Three case studies with real numbers | `blocked: needs Andy` | Question: may the site name the real event, clip set and build, or should they stay anonymised? |
 | 27 | A 60-second showreel on the home page | `blocked: needs Andy` | Question: which footage may go public? The cut itself is clipfarm work. |
 | 28 | One call to action per page | `open` | Content decision that needs his pick of the one action. |
@@ -86,9 +86,9 @@ capture, not this pass's.
 
 ### Totals
 
-3 done or already true (#1, #32, #34), 2 partial (#15, #33), 6 blocked on a
-decision only Andy can make (#3, #26, #27, #44, #46, #47), and 38 open with
-the file or the next change named.
+4 done (#1, #25, #32, #34), 2 partial (#15, #33), 6 blocked on a decision
+only Andy can make (#3, #26, #27, #44, #46, #47), and 37 open with the file or
+the next change named.
 
 ## What this run did instead, and why
 
