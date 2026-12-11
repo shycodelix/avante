@@ -78,6 +78,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- stdout carries one decision, and a lane that answered is ready (694ba1a)
 - the model's reasoning is not the answer (da5545c)
 - 0004 without the CI workflow hunk, so the site worker can land it (2dd0d38)
 - a greeting gets a greeting, and the ack never wears his text (daab668)
@@ -140,6 +141,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (60cb783)
 - rebuild the avante engine (4450dd3)
 - rebuild the avante engine (60cb5c0)
 - rebuild the avante engine (e1460d0)
@@ -411,4 +413,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 492 commits scanned -->
+<!-- 494 commits scanned -->
