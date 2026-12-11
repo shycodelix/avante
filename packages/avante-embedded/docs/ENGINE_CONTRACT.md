@@ -44,14 +44,30 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   anything else.
 - **The bot's two transports share one pure half.** `@avanteenginebot` is
   `teloxide` long-polling (desktop) and the site's webhook (Node), both reading
-  the same command set (`start`, `buffy`, `model`, `status`, `improve`,
-  `absorb`, `clear`, `reset`), 4,000-char chunking, secret check, fail-closed
+  the same command set (`start`, `ava` — the manager's name, `buffy` is its
+  alias and still answers —, `model`, `status`, `improve`, `absorb`, `sync`,
+  `skills`, `clear`, `reset`), 4,000-char chunking, secret check, fail-closed
   allowlist, `tg:<chatId>` session key and **750 ms coalesce window**
   (`TELEGRAM_COALESCE_MS` / `COALESCE_MS`): messages posted faster than the
   window read as one prompt, because Telegram splits a long paste into several
   updates. Commands are never coalesced; only prompts wait. Secrets come from
   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` and
   `TELEGRAM_ALLOWED_CHAT_IDS` only — never a committed file or log.
+- **The skill router is a registry, and `/skills` reads it.**
+  `packages/avante-engine-sdk/src/skills.js` scores every skill in
+  `registry/skills.json` against a prompt and picks by cost and trigger;
+  `parseSkillsCommand`, `skillLine` and the list/why replies are what a
+  surface prints, and a prompt that matches nothing picks nothing — a real
+  answer, not a failure.
+- **The lane table is balance-gated and empirically held.** The site's
+  `lib/llm/balance.js` answers "is there money, may the engine spend it":
+  Paid Mode is on only when `AVANTE_PAID_LANES_ENABLED=true`, the key reports
+  a real `limit_remaining` above `AVANTE_MIN_CREDIT_RESERVE_USD` (default
+  `0.25`), and the read is cached 60 s; a null cap is unknown, and unknown
+  does not spend. A 402/403 drops every paid lane on the circuit with no
+  retry. The table itself is measured, not aspirational: an id that answers
+  404 on the live site is deleted from the source, and an unproven key keeps
+  its lane out of the pool.
 - **A prompt's answer is a lane's answer, or a diagnostic.** The webhook asks
   the multi-lane router first (`/api/chat`) and falls back to the shell's keyed
   lane; a persona fallback or zero hops is never presented as a model answer,
