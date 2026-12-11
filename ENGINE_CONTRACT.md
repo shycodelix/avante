@@ -128,3 +128,19 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
   stream; PSX low-poly only in the Open World pause settings (off by default);
   8-bit only in the desktop's System Settings (off by default); no graphical
   asset is ever scaled below native.
+
+## Consumer repos: a pass publishes, it never pushes
+
+- **A pass holds this repository's token and nothing else.** Run `48704459589` is
+  the proof: `git push` to `shycodelix-site` answers `403 ... denied to
+  github-actions[bot]`. No secret is asked for to change that, because the route
+  chosen for every consumer change is a patch set.
+- **The route.** A pass reads the consumer (shallow clone, no writes), makes the
+  change there, runs the gate there, cuts `patches/<name>/000N/<slug>.patch` plus
+  a README into this repo, proves `git apply --check` on a clean tree of the same
+  head, and commits and pushes **this repo only**. `scripts/lib/publish-patch.mjs`
+  is the one implementation.
+- **A failed gate publishes nothing** and the pass exits non-zero.
+- **Success means published and proven against head X**, and it prints the patch
+  path, the consumer head and the files. The row is marked `[x]` by whoever lands
+  the patch, with the consumer's own commit as the proof, never the pass's.
