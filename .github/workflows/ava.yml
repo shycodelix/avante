@@ -55,18 +55,29 @@ jobs:
           git config user.email "ava@users.noreply.github.com"
           git add ROADMAP_LEDGER.md
           git commit -m "ava: claim ${{ steps.plan.outputs.item }} (run ${{ github.run_id }})"
+          git pull --rebase --autostash
           git push
 
       - name: Dispatch the worker for that item
         if: steps.plan.outputs.action == 'take'
         env:
-          GH_PAT: ${{ secrets.GH_PAT || secrets.GH_DISPATCH_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT || secrets.GH_DISPATCH_TOKEN || github.token }}
         run: |
-          curl -sSf -X POST \
+          # `github.token` is the fallback on purpose: a repository_dispatch needs
+          # contents:write, which this workflow declares, so a missing repo secret
+          # must not stop the heartbeat. Run 48691259667 failed here and left a
+          # dead claim on R-011.
+          if [ -z "$GH_PAT" ]; then
+            echo "::error::no token to dispatch with"
+            exit 1
+          fi
+          curl -sS -o /tmp/dispatch.out -w "%{http_code}" -X POST \
             -H "Authorization: Bearer $GH_PAT" \
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/shycodelix/avante/dispatches \
-            -d "{\"event_type\":\"ava-heartbeat\",\"client_payload\":{\"item\":\"${{ steps.plan.outputs.item }}\",\"heartbeat_run\":\"${{ github.run_id }}\"}}"
+            -d "{\"event_type\":\"ava-heartbeat\",\"client_payload\":{\"item\":\"${{ steps.plan.outputs.item }}\",\"heartbeat_run\":\"${{ github.run_id }}\"}}" | tee /tmp/code
+          echo
+          test "$(cat /tmp/code)" = "204"
 
       - name: Mark an item that needs Andy
         if: steps.plan.outputs.action == 'mark'
@@ -76,6 +87,7 @@ jobs:
           git config user.email "ava@users.noreply.github.com"
           git add ROADMAP_LEDGER.md
           git commit -m "ava: ${{ steps.plan.outputs.item }} waits on Andy (${{ steps.plan.outputs.why }})"
+          git pull --rebase --autostash
           git push
 
       - name: Nothing to do
