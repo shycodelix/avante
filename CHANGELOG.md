@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the seven runtime middleware plugins and the free roster (deb8e01)
 - /ava, /sync and /skills; the shared memory and the gate in the contract (6a2d877)
 - consumer passes publish a patch set, and R-022 stops guessing (12c91f4)
 - R-021 raises the caption scrim, and the floor is computed not photographed (7c5e9c0)
@@ -148,6 +149,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (bf94e0b)
 - rebuild the avante engine (8d07e87)
 - rebuild the avante engine (4cef0a3)
 - rebuild the avante engine (fd7e530)
@@ -442,4 +444,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 593 commits scanned -->
+<!-- 598 commits scanned -->
