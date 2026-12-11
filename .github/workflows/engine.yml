@@ -87,14 +87,30 @@ jobs:
           git config user.name "avante engine"
           git config user.email "actions@users.noreply.github.com"
           git add public/avante avante.manifest.json CHANGELOG.md
-          if git diff --cached --quiet; then exit 0; fi
+          # A tree the rebuild did not change is not a commit. Saying so also
+          # keeps a run that reproduces the same bytes from looking like a push
+          # that failed.
+          if git diff --cached --quiet; then
+            echo "nothing to commit: the rebuild matches what is committed"
+            exit 0
+          fi
           git commit -m "build: rebuild the avante engine"
-          # The push races every other writer on master: a claim lands while
-          # this builds, and `git push` is refused as non-fast-forward, which
-          # made three green builds look red. Rebase and try again.
+          # The push races every other writer on master: a claim lands while this
+          # builds and the push is refused as non-fast-forward, which made three
+          # green builds look red. The branch is therefore read and the commit
+          # replayed onto it *before* every attempt — a push tried first is a
+          # push refused by construction. Never forced: a rebase that cannot
+          # replay stops the job and names the line that stopped it.
           for attempt in 1 2 3; do
-            git push && exit 0
-            git pull --rebase --autostash origin master || { echo "::error::rebase failed"; exit 1; }
+            git fetch --quiet origin master
+            if ! git rebase --autostash origin/master; then
+              echo "::error::the rebuild no longer replays onto origin/master"
+              exit 1
+            fi
+            if git push; then
+              echo "pushed the rebuild on attempt $attempt"
+              exit 0
+            fi
             sleep $(( attempt * 5 ))
           done
           echo "::error::could not push the rebuild after three tries"
