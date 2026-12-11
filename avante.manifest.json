@@ -1,12 +1,12 @@
 {
   "name": "@avante/engine",
   "format": 1,
-  "version": "0.1.0",
+  "version": "0.4.0",
   "versions": {
-    "engine": "0.1.0",
-    "runtime": "0.1.0",
-    "sdk": "0.1.0",
-    "root": "0.1.0"
+    "engine": "0.4.0",
+    "runtime": "0.4.0",
+    "sdk": "0.4.0",
+    "root": "0.4.0"
   },
   "runtimeCrate": "avante-runtime",
   "stateFloats": 20,
@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "66900cd1d62d4b2954e0d47e2308cb77554f9256"
+    "commit": "c52d2e7f34cc20c3f5b3640e2a8c28f55848a6c2"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "5a5593ed0e2a5521be1e355e8fe3c30f90e2166a5e150103b3bb0894a19a12f6",
+    "sha256": "94ec7fa4d862bdb77b9a1fef55db0c1fcca93fb4d4516b949c72f6ee3fcd298f",
     "modules": [
       "index",
       "ai-cli",

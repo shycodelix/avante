@@ -1,6 +1,6 @@
 [package]
 name = "avante-engine"
-version = "0.1.0"
+version = "0.4.0"
 edition = "2021"
 description = "Avante Engine: a data-oriented scene, physics and vehicle core for the shy* desk, compiled to WebAssembly. Raw ABI by default, wasm-bindgen behind the `bindings` feature."
 license = "MIT"
