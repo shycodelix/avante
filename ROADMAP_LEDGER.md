@@ -37,6 +37,8 @@ the live read, not an intention.
 
 | R-019 | Section 19: the rules in one place, integrations as data, a skill router shared by every surface | shycodelix/avante | `packages/avante-engine-sdk/src/{skills,integrations}.js`, `registry/{skills,integrations}.json`, `scripts/test-skills.mjs` | `[ ]` | written this turn, **not run**: the shell was unavailable, so `test-skills.mjs` and `check:guards` were never executed and nothing was committed | — |
 
+| R-020 | The bot printed the model's planning as the answer, and the reply had no shape | shycodelix-site | `lib/llm/router.js`, `scripts/test-llm.mjs` | `[~] run 48691453417` | reasoning fields are no longer answers and planning lines are stripped: `node --test scripts/test-llm.mjs` 42/42, `npm test` 471/471; patch `patches/bot-answer-shape/0001`. The empty-prompt symptom did NOT reproduce: the built body is `prompt: "go next"`, and with facts the user message is `"go next"` (len 7) | — |
+
 ## Next Queue
 
 Append new follow-ups here, newest last. A heartbeat picks the top `[ ]` row of
