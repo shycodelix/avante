@@ -73,6 +73,8 @@ the live read, not an intention.
 | R-048 | The `lab` pull-up opens the Desktop OS in place (no navigation, Esc/Close back), the fourth verified Short joins the drops row, and the résumé (PDF) sits beside `view all work` | shycodelix-site | `components/CreatorLab.js`, `app/creator.js`, `app/creator.css`, `data/reels.js` | `[x] e81f6e7 2026-12-11T17:20Z` | pushed to site `main` at `e81f6e7`. The overlay loads `/os/desktop/` in a full-viewport frame on click (the desk mounts straight into its shell, so there is no confirmation step); 8-bit stays behind the desk's System Settings (default off), PSX behind the Open World's pause settings. `data/reels.js` now carries `the hidden emotional cost of putting everyone else first for years` (352+ views, `_TOuNSnRv4o`), passing the content gate's 11-char YouTube id check. One gate fault caught on the way: `.cr-hero-foot > .shy-btn` read as a second declaration of the shared button class and failed `check:components` on `ab446e7` — the CTA is wrapped in `.cr-hero-cta` now | the Drive portraits; the four IG flagship slots; the queued CI run on `e81f6e7` |
 | R-049 | The a11y sweep's three findings fixed and the lab session survives a close | shycodelix-site | `app/creator.js`, `app/creator.css`, `components/CreatorLab.js` | `[x] c1eb6be 2026-12-11T18:10Z` | pushed to site `main` at `c1eb6be`; the sweep is the gate on the push. On `e81f6e7` the run read: `Build the export` 59s **passed**, `Motion contract` **passed**, `Vercel` **READY**, `Accessibility` failed on the creator home with three serious findings — `.cr-mark`'s accessible name did not carry its visible `sc*` (fixed: `sc* — top of the page`), and the 320px document scrolled 8px past the viewport (fixed: `overflow-x: clip` on the page box; the reels row keeps its own scroll container). CreatorLab now keeps its frame mounted while hidden, so the desk's windows, terminal history and running game survive close → reopen | the Drive portraits; the four IG flagship slots; the queued Contrast/Workbench runs on `e81f6e7`; the fresh sweep on `c1eb6be` |
 
+| R-050 | The `experience*` résumé list and the System Settings Automation section (keep-awake toggle + the seven-plugin map) | shycodelix-site | `app/creator.js`, `app/creator.css`, `components/SystemSettings.js`, `app/pixel-os.css` | `[x] 3076645 2026-12-11T19:00Z` | pushed to site `main` at `3076645`; the export build is the gate on the push. `experience*` renders all fifteen organisations with a role only where the record states one (Avante's content creator, Drippy Lab's team manager, Glitch's talent lead, AXA's unit head) and the organisation alone where it does not. System Settings gains an Automation section: dsh-awake's browser half as a real `navigator.wakeLock` toggle (released on unmount or tab hide, and the status says which) plus the seven runtime plugins listed from `PLUGINS` as the map the Terminal's `/plugins` switches off from | the Drive portraits; the four IG flagship slots; the queued sweeps on `3076645` |
+
 ## Next Queue
 
 Append new follow-ups here, newest last. A heartbeat picks the top `[ ]` row of
@@ -98,6 +100,17 @@ the table above, not from this list.
   plus reply, not a filter on the empty reply.
 
 ## Log
+
+- 2026-12-11T19:00Z — Ava: the last two yx items closed at site `3076645`.
+  `experience*` is the full résumé — fifteen organisations, a role only where
+  the record states one, the organisation alone where it does not, and no
+  invented titles or dates. System Settings gained an Automation section:
+  dsh-awake's browser half as a real `navigator.wakeLock` toggle (it releases
+  on unmount or when the tab hides and says which), and the seven runtime
+  plugins listed from `PLUGINS` as the map — the switches stay in the
+  Terminal's `/plugins`, so the two surfaces cannot disagree about state.
+  Standing engine state unchanged: seven plugins, free ensemble with
+  manual/auto `/model`, embedded offline snapshots in all three consumers.
 
 - 2026-12-11T18:10Z — Ava: the yx rebuild's pending items closed where the
   repo could close them. Verified on `e81f6e7`: export build passed,
