@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- consumer passes publish a patch set, and R-022 stops guessing (12c91f4)
 - R-021 raises the caption scrim, and the floor is computed not photographed (7c5e9c0)
 - pollinations leaves the pool, and nothing-to-say says nothing (87cc43b)
 - the pick is printed in a reply and in the plan, and the doc is generated (dfe505f)
@@ -146,6 +147,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (2091ecf)
 - rebuild the avante engine (1d02e3f)
 - rebuild the avante engine (c30a917)
 - rebuild the avante engine (3188349)
@@ -426,4 +428,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 523 commits scanned -->
+<!-- 527 commits scanned -->
