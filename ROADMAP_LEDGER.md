@@ -284,6 +284,14 @@ the table above, not from this list.
   #9 and #10 were already true — `check-props` rule 1 is the 2 cm floor rule and the
   synthesised audio graph was already muted by default — so they are recorded, not built.
 
+- 2026-12-11T20:05Z — Buffy: the world has pictures now, taken on a runner. Capture run
+  **4** (`capture-world-1440`, 1 488 880 bytes, 2880x1800) and run **5** (`capture-world-390`,
+  232 940 bytes, 748x1000) both completed green under SwiftShader, and both PNGs are kept in
+  `qa/captures/`. That is what moved R-013 #8 and #11 from `done (code)` to `done`. The two
+  frames also show a fault neither item covers: at spawn the camera sits inside geometry, so a
+  large untextured surface fills the middle of the view. That belongs to #12 (collision
+  honesty), and it is named there rather than papered over.
+
 
 - 2026-12-11T01:34Z — Buffy: R-011's claim by run `48691259667` was cleared. That run
   failed at the dispatch step (no token in the repo secrets), so no worker ever
