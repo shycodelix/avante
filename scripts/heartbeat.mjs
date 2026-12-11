@@ -20,7 +20,7 @@
    and a heartbeat never touches an item that needs Andy.
    --------------------------------------------------------------------------- */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
@@ -125,6 +125,14 @@ function main(argv) {
   if (command === "plan") {
     const next = nextItem(rows);
     if (next.action === "take") {
+      // A beat that claims a row it cannot work is noise: it touches the ledger
+      // every 30 minutes to release the same claim. Take an item only when a
+      // pass for it exists, and say which one is missing instead.
+      const pass = resolve("scripts", "passes", `${next.row.id}.mjs`);
+      if (!existsSync(pass)) {
+        console.log(`wait (no-pass) on ${next.row.id} — scripts/passes/${next.row.id}.mjs does not exist`);
+        return 0;
+      }
       console.log(`take ${next.row.id} — ${next.row.item} (${next.row.repo}; files: ${next.row.files})`);
       return 0;
     }

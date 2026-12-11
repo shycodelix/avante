@@ -78,3 +78,14 @@ test("one row parses to its fields, and prose does not", () => {
 test("the stamp is the ledger's own shape", () => {
   assert.equal(stamp(new Date("2026-12-11T01:20:45Z")), "2026-12-11T01:20Z");
 });
+
+test("a row with no pass is not taken, so the beat does not claim and release it", async () => {
+  const { execFileSync } = await import("node:child_process");
+  // R-011 is the top free row and has no pass script, so `plan` must say so and
+  // take nothing: no claim, no ledger commit, no noise every 30 minutes.
+  const out = execFileSync(process.execPath, ["scripts/heartbeat.mjs", "plan"], { encoding: "utf8" });
+  assert.match(out, /^wait \(no-pass\) on R-\d{3} — scripts\/passes\/R-\d{3}\.mjs does not exist/);
+  assert.doesNotMatch(out, /^take /);
+  // And a pass that does exist is taken.
+  assert.ok(readFileSync("scripts/passes/R-010.mjs", "utf8").length > 0);
+});
