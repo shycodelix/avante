@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the worker refuses a row it does not hold, and a claim it cannot keep is released (0567fbe)
 - /ava answers with /buffy as an alias, and a heartbeat that reads the ledger (f823754)
 - the ads gate, the honest model report, and the contract they follow (98f5387)
 - Part B — the worker, streaming instantiate, a size budget and a host benchmark (322e79d)
@@ -133,6 +134,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5af8ff0)
 - rebuild the avante engine (dd1cab6)
 - rebuild the avante engine (5a748be)
 - rebuild the avante engine (2870cd0)
@@ -286,6 +288,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- clear a dead claim, unblock R-010, and record why (8173d74)
 - name the landing run for R-007 and R-008 (c813a75)
 - the ledger takes R-014 done and R-015 waiting on the workflow; the docs say Ava (fc9ed69)
 - one row per item, with the proof beside it (c46fafc)
@@ -385,4 +388,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 455 commits scanned -->
+<!-- 462 commits scanned -->
