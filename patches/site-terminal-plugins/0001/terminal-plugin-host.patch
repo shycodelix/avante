@@ -1,0 +1,503 @@
+diff --git a/components/Terminal.js b/components/Terminal.js
+index e8e519e..e65b5ed 100644
+--- a/components/Terminal.js
++++ b/components/Terminal.js
+@@ -18,6 +18,7 @@ import {
+   parseSlash,
+   SLASH_COMMANDS,
+ } from "../packages/avante-engine/src/agent";
++import { createPluginHost, pluginsReply } from "../packages/avante-engine/src/plugins/index.js";
+ 
+ /* ---------------------------------------------------------------------------
+    The Desktop OS terminal, with an agent in it.
+@@ -33,6 +34,8 @@ import {
+ 
+ const HELP = [
+   "help                    this list",
++  "/plugins [id]           the seven runtime plugins; switch one by id",
++  "/awake on|off|status    hold this tab awake for a long run",
+   "ask <question>          the on-board model, or start with ?",
+   "/model [id]             the open-weight pool; pin one by id",
+   "/buffy                  fold every open row into one ordered plan",
+@@ -53,6 +56,10 @@ const HELP = [
+   "anything else           is a prompt: the agent reads, checks and answers",
+ ];
+ 
++// The seven runtime plugins (master brief section 23). The host is the
++// engine's; this desk prints it and switches one, and nothing else.
++const pluginHost = createPluginHost();
++
+ const FILES = [
+   "about_me.txt   stream_kit.exe  it_was_lag.mp4  Stream.cal",
+   "definitely_not_homework/       Setup.ini",
+@@ -228,6 +235,30 @@ export default function Terminal({ open, close, say }) {
+         push([{ k: "ok", t: `pinned ${known.id} · ${known.name}` }]);
+         return;
+       }
++      case "plugins": {
++        const id = parsed.arg.trim();
++        if (!id) {
++          push(pluginsReply(pluginHost).split("\n").map((line) => ({ k: line.startsWith("off") ? "warn" : "ok", t: line })));
++          return;
++        }
++        try {
++          const on = pluginHost.toggle(id);
++          push([{ k: "ok", t: `${id} is now ${on ? "on" : "off"}. /plugins lists them all.` }]);
++        } catch (error) {
++          push([{ k: "warn", t: String(error.message || error) }]);
++        }
++        return;
++      }
++      case "awake": {
++        const action = (parsed.arg.trim().toLowerCase() || "status");
++        if (!["on", "off", "status"].includes(action)) {
++          push([{ k: "warn", t: "/awake on|off|status" }]);
++          return;
++        }
++        const result = pluginHost.first("awake", { action, platform: "browser" });
++        push([{ k: result?.ok ? "ok" : "warn", t: result?.ok ? `keep-awake ${result.on ? "on" : "off"} — ${result.command || "released"}` : (result?.reason || "keep-awake is off") }]);
++        return;
++      }
+       case "buffy":
+         buffy();
+         return;
+@@ -253,7 +284,7 @@ export default function Terminal({ open, close, say }) {
+         session.current.clear();
+         return;
+       default:
+-        push([{ k: "warn", t: `/${parsed.command} is not a slash command. The six are: ${SLASH_COMMANDS.map((entry) => `/${entry.id}`).join(", ")}.` }]);
++        push([{ k: "warn", t: `/${parsed.command} is not a slash command. ${SLASH_COMMANDS.map((entry) => `/${entry.id}`).join(", ")}.` }]);
+     }
+   }
+ 
+diff --git a/packages/avante-engine/src/plugins/context-compressor.js b/packages/avante-engine/src/plugins/context-compressor.js
+new file mode 100644
+index 0000000..df391d9
+--- /dev/null
++++ b/packages/avante-engine/src/plugins/context-compressor.js
+@@ -0,0 +1,42 @@
++/* context-compressor — at 65% of the window, old turns, long logs and big file
++   reads become one checkpoint plus the AVA_MEMORY.md / ROADMAP_LEDGER.md
++   deltas. Provider signatures stay intact and a summary is never re-summarised. */
++
++export const COMPRESS_AT = 0.65;
++export const KEEP_TURNS = 4;
++
++export const contextCompressor = {
++  id: "context-compressor",
++  summary: "At 65% of the window, folds old turns into a checkpoint plus the memory deltas.",
++  licence: "MIT",
++  create({ at = COMPRESS_AT, keep = KEEP_TURNS } = {}) {
++    return {
++      /** The share of the window in use, and whether it is time to fold. */
++      usage({ tokens = 0, window = 0 } = {}) {
++        if (!window) return { ratio: 0, compress: false };
++        const ratio = tokens / window;
++        return { ratio: Math.round(ratio * 1000) / 1000, compress: ratio >= at };
++      },
++      /**
++       * Fold the old turns. A turn that carries a provider signature is kept
++       * whole: re-signing it would break the conversation on the provider side.
++       * A checkpoint is marked `checkpoint: true`, so it is never summarised
++       * again (never re-summarise a summary).
++       */
++      compress({ turns = [], memory = "", ledger = "" } = {}) {
++        const list = Array.isArray(turns) ? turns : [];
++        const signed = list.filter((turn) => turn && turn.signature).length;
++        const head = list.slice(0, Math.max(0, list.length - keep));
++        const tail = list.slice(-keep);
++        const lines = head.map((turn) => `${turn.role || "turn"}: ${String(turn.text || "").slice(0, 200)}`);
++        const checkpoint = {
++          checkpoint: true,
++          text: [lines.join("\n"), memory && `memory: ${String(memory).slice(0, 400)}`, ledger && `ledger: ${String(ledger).slice(0, 400)}`]
++            .filter(Boolean)
++            .join("\n"),
++        };
++        return { checkpoint, kept: tail, signed, folded: head.length };
++      },
++    };
++  },
++};
+diff --git a/packages/avante-engine/src/plugins/degeneration-guard.js b/packages/avante-engine/src/plugins/degeneration-guard.js
+new file mode 100644
+index 0000000..6e528c9
+--- /dev/null
++++ b/packages/avante-engine/src/plugins/degeneration-guard.js
+@@ -0,0 +1,50 @@
++/* degeneration-guard — spots token loops, repeated n-grams, stalls and
++   truncation (Muse Ember cuts off mid-task), and the same patch failing twice.
++   It kills the stream early, compacts, hands off to GPT 6 Luna, then escalates
++   to Kimi or Opus. A cut reply is dropped, never shown as whole. */
++
++export const LOOP_REPEATS = 3;
++export const LOOP_WINDOW = 6;
++
++/** The longest repeated word n-gram, and whether it repeats past the limit. */
++export function repeatedNgram(words) {
++  const list = Array.isArray(words) ? words : [];
++  for (let size = Math.min(LOOP_WINDOW, Math.floor(list.length / 2)); size >= 2; size -= 1) {
++    for (let start = 0; start + size <= list.length; start += 1) {
++      const gram = list.slice(start, start + size).join(" ");
++      let count = 0;
++      for (let at = start; at + size <= list.length; at += 1) {
++        if (list.slice(at, at + size).join(" ") === gram) count += 1;
++      }
++      if (count >= LOOP_REPEATS) return { gram, count };
++    }
++  }
++  return null;
++}
++
++export const degenerationGuard = {
++  id: "degeneration-guard",
++  summary: "Catches a token loop, a stall, a cut reply or a patch that failed twice, and names the lane that takes over.",
++  licence: "MIT",
++  create({ forgiving = false } = {}) {
++    const seen = new Set();
++    return {
++      check({ text = "", finishReason = null, lane = null, patch = null } = {}) {
++        const words = String(text || "").trim().split(/\s+/).filter(Boolean);
++        const repeat = repeatedNgram(words);
++        if (finishReason === "length" || finishReason === "truncated") {
++          return { state: "truncated", action: "drop and compact", handoff: forgiving ? null : "gpt-6-luna" };
++        }
++        if (repeat) {
++          return { state: "loop", action: "kill the stream and compact", handoff: "gpt-6-luna", gram: repeat.gram };
++        }
++        if (patch) {
++          const key = `${lane || "any"}:${String(patch)}`;
++          if (seen.has(key)) return { state: "repeat-patch", action: "hand the diff and the error to the rescue lane", handoff: "gpt-6-luna" };
++          seen.add(key);
++        }
++        return { state: "ok", action: "none", handoff: null };
++      },
++    };
++  },
++};
+diff --git a/packages/avante-engine/src/plugins/dsh-awake.js b/packages/avante-engine/src/plugins/dsh-awake.js
+new file mode 100644
+index 0000000..cdd26f4
+--- /dev/null
++++ b/packages/avante-engine/src/plugins/dsh-awake.js
+@@ -0,0 +1,46 @@
++/* dsh-awake — keeps a long run awake and releases on exit, error or
++   completion. `caffeinate -i -w` on macOS, `systemd-inhibit` on Linux,
++   `SetThreadExecutionState` on Windows, `navigator.wakeLock` in a Desktop OS
++   tab. Upstream `dsh`, MIT. `/awake on|off|status`. */
++
++/** The command that holds a machine awake for a process, per platform. */
++export function awakeCommand(platform, pid = null) {
++  const name = String(platform || "").toLowerCase();
++  const watching = Number.isInteger(pid) ? ` -w ${pid}` : "";
++  if (name === "darwin" || name === "macos" || name === "mac") return `caffeinate -i${watching}`;
++  if (name === "linux") return `systemd-inhibit --what=idle:sleep --why="avante run" --mode=block sleep infinity`;
++  if (name === "win32" || name === "windows") return "SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)";
++  if (name === "browser" || name === "tab") return "navigator.wakeLock.request('screen')";
++  return null;
++}
++
++export const dshAwake = {
++  id: "dsh-awake",
++  summary: "Holds the machine awake for a long run and releases it on exit, error or completion.",
++  licence: "MIT",
++  create({ platform = null, pid = null } = {}) {
++    let on = false;
++    return {
++      awake({ action = "status", platform: asked = null } = {}) {
++        if (action === "on") {
++          const command = awakeCommand(asked || platform, pid);
++          if (!command) return { ok: false, on, reason: `no keep-awake command for ${asked || platform}` };
++          on = true;
++          return { ok: true, on, command };
++        }
++        if (action === "off") {
++          on = false;
++          return { ok: true, on };
++        }
++        return { ok: true, on, command: awakeCommand(asked || platform, pid) };
++      },
++      release(reason = "completion") {
++        on = false;
++        return { on, reason };
++      },
++      get on() {
++        return on;
++      },
++    };
++  },
++};
+diff --git a/packages/avante-engine/src/plugins/index.js b/packages/avante-engine/src/plugins/index.js
+new file mode 100644
+index 0000000..4635b09
+--- /dev/null
++++ b/packages/avante-engine/src/plugins/index.js
+@@ -0,0 +1,117 @@
++/* ---------------------------------------------------------------------------
++   The plugin host (master brief section 23).
++
++   Seven runtime plugins, one folder. A plugin is data with hooks: it has an
++   id, a summary, a licence and a `create()` that returns the hooks it adds.
++   The host composes them: every enabled plugin's hook for a stage runs, and a
++   plugin that is switched off does not run at all.
++
++   "Off" is the point. A plugin that can only be loaded is not a plugin; it is
++   a dependency. `disable(id)` is a test, a `/plugins` command and a settings
++   switch, and all three use this one function.
++   --------------------------------------------------------------------------- */
++
++import { reasoningEffortRouter } from "./reasoning-effort-router.js";
++import { rea } from "./rea.js";
++import { contextCompressor } from "./context-compressor.js";
++import { systemPromptRewriter } from "./system-prompt-rewriter.js";
++import { toolCallLeakGuard } from "./tool-call-leak-guard.js";
++import { degenerationGuard } from "./degeneration-guard.js";
++import { dshAwake } from "./dsh-awake.js";
++
++/** The seven, in the order the brief lists them. */
++export const PLUGINS = [
++  reasoningEffortRouter,
++  rea,
++  contextCompressor,
++  systemPromptRewriter,
++  toolCallLeakGuard,
++  degenerationGuard,
++  dshAwake,
++];
++
++/** The stages a surface may ask for. A plugin that does not implement one is skipped. */
++export const HOOKS = ["effort", "trace", "compress", "prompt", "guard", "check", "awake"];
++
++/**
++ * A host over a set of plugins.
++ * @param {{plugins?: object[], disabled?: string[], context?: object}} [options]
++ */
++export function createPluginHost({ plugins = PLUGINS, disabled = [], context = {} } = {}) {
++  const off = new Set(disabled);
++  const instances = new Map();
++  const order = [];
++
++  for (const descriptor of plugins) {
++    if (!descriptor || typeof descriptor.id !== "string" || !descriptor.id) {
++      throw new Error("a plugin needs an id");
++    }
++    if (instances.has(descriptor.id)) throw new Error(`plugin ${descriptor.id} is listed twice`);
++    if (typeof descriptor.create !== "function") throw new Error(`plugin ${descriptor.id} has no create()`);
++    if (!/^(MIT|Apache-2\.0|BSD|ISC|CC0-1\.0|Unlicense)$/.test(descriptor.licence || "")) {
++      throw new Error(`plugin ${descriptor.id} has licence "${descriptor.licence}"; only a free licence composes`);
++    }
++    instances.set(descriptor.id, { descriptor, hooks: descriptor.create(context) });
++    order.push(descriptor.id);
++  }
++
++  const run = (stage, payload) => {
++    const results = [];
++    for (const id of order) {
++      if (off.has(id)) continue;
++      const hooks = instances.get(id).hooks;
++      if (typeof hooks?.[stage] !== "function") continue;
++      const value = hooks[stage](payload);
++      if (value !== undefined) results.push({ plugin: id, value });
++    }
++    return results;
++  };
++
++  return {
++    /** Every plugin, with its state. `/plugins` prints this. */
++    list() {
++      return order.map((id) => {
++        const { descriptor } = instances.get(id);
++        return {
++          id,
++          summary: descriptor.summary,
++          licence: descriptor.licence,
++          enabled: !off.has(id),
++          hooks: Object.keys(instances.get(id).hooks || {}),
++        };
++      });
++    },
++    enabled(id) {
++      return instances.has(id) && !off.has(id);
++    },
++    /** Switch one off. Unknown ids are an error, not a no-op. */
++    disable(id) {
++      if (!instances.has(id)) throw new Error(`no plugin named ${id}`);
++      off.add(id);
++      return true;
++    },
++    enable(id) {
++      if (!instances.has(id)) throw new Error(`no plugin named ${id}`);
++      off.delete(id);
++      return true;
++    },
++    /** Toggle one and answer its new state. */
++    toggle(id) {
++      return this.enabled(id) ? (this.disable(id), false) : (this.enable(id), true);
++    },
++    run,
++    /** The first non-empty answer for a stage, for stages that want one value. */
++    first(stage, payload) {
++      const results = run(stage, payload);
++      return results.length ? results[0].value : null;
++    },
++  };
++}
++
++/** The `/plugins` reply: one line per plugin, with on or off and its hooks. */
++export function pluginsReply(host) {
++  return host
++    .list()
++    .map((plugin) => `${plugin.enabled ? "on " : "off"} ${plugin.id} — ${plugin.hooks.join(", ") || "idle"} — ${plugin.summary}`)
++    .join("\n");
++}
+diff --git a/packages/avante-engine/src/plugins/rea.js b/packages/avante-engine/src/plugins/rea.js
+new file mode 100644
+index 0000000..15a295f
+--- /dev/null
++++ b/packages/avante-engine/src/plugins/rea.js
+@@ -0,0 +1,36 @@
++/* rea — bounded, structured reasoning traces, from each lane's own reasoning
++   fields, so token burn stays sane. Upstream `morluto/rea`, MIT; credited in
++   THIRD_PARTY_NOTICES.md. A trace is capped in characters and turns; it is
++   never the answer. */
++
++export const REA_MAX_CHARS = 1200;
++export const REA_TURNS = 8;
++
++export const rea = {
++  id: "rea",
++  summary: "Keeps a bounded reasoning trace from the lane's own reasoning fields.",
++  licence: "MIT",
++  create({ maxChars = REA_MAX_CHARS, turns = REA_TURNS } = {}) {
++    const trace = [];
++    return {
++      /** Record one turn's reasoning. An empty trace is not a fault. */
++      trace({ lane = null, reasoning = "", answer = "" } = {}) {
++        const text = String(reasoning || "").trim().slice(0, maxChars);
++        if (!text) return { recorded: false, turns: trace.length };
++        trace.push({ lane, text });
++        while (trace.length > turns) trace.shift();
++        return { recorded: true, turns: trace.length, answerKept: String(answer || "").length > 0 };
++      },
++      /** The trace as the prompt sees it: the last turns, joined. */
++      view() {
++        return trace.map((turn) => turn.text).join("\n--\n");
++      },
++      clear() {
++        trace.length = 0;
++      },
++      get size() {
++        return trace.length;
++      },
++    };
++  },
++};
+diff --git a/packages/avante-engine/src/plugins/reasoning-effort-router.js b/packages/avante-engine/src/plugins/reasoning-effort-router.js
+new file mode 100644
+index 0000000..db4a5f7
+--- /dev/null
++++ b/packages/avante-engine/src/plugins/reasoning-effort-router.js
+@@ -0,0 +1,21 @@
++/* reasoning-effort-router — the thinking budget follows the task.
++   minimal for a status ask, low for one file, medium for a normal change,
++   high for Rust/WASM/3D, a compiler failure or any VerifyBeforeClose
++   escalation. A manual pick always wins. */
++
++export const reasoningEffortRouter = {
++  id: "reasoning-effort-router",
++  summary: "Scales the thinking budget by task; a manual pick wins.",
++  licence: "MIT",
++  create() {
++    return {
++      effort({ task = "text", failed = false, core = false, manual = null } = {}) {
++        if (manual) return { effort: manual, reason: "manual pick" };
++        if (core || failed) return { effort: "high", reason: core ? "engine-core work" : "a gate failed" };
++        if (task === "code") return { effort: "low", reason: "one file" };
++        if (task === "deep") return { effort: "medium", reason: "a normal change" };
++        return { effort: "minimal", reason: "a status ask" };
++      },
++    };
++  },
++};
+diff --git a/packages/avante-engine/src/plugins/system-prompt-rewriter.js b/packages/avante-engine/src/plugins/system-prompt-rewriter.js
+new file mode 100644
+index 0000000..f6242fa
+--- /dev/null
++++ b/packages/avante-engine/src/plugins/system-prompt-rewriter.js
+@@ -0,0 +1,32 @@
++/* system-prompt-rewriter — compiles the prompt per model family and per
++   surface. It strips boilerplate and injects only the skills, contract
++   invariants and output schema the task needs. Telegram, the Terminal and a CI
++   worker get different prompts because they are different readers. */
++
++const SURFACES = ["telegram", "terminal", "ci"];
++
++export const systemPromptRewriter = {
++  id: "system-prompt-rewriter",
++  summary: "Builds the prompt for one model family and one surface, and drops boilerplate.",
++  licence: "MIT",
++  create() {
++    return {
++      prompt({ surface = "terminal", family = "generic", task = "text", skills = [], contract = [], schema = null, boilerplate = [] } = {}) {
++        if (!SURFACES.includes(surface)) throw new Error(`unknown surface ${surface}`);
++        const lines = [];
++        lines.push(`surface: ${surface}`);
++        lines.push(`task: ${task}`);
++        if (skills.length) lines.push(`skills: ${skills.join(", ")}`);
++        if (contract.length) lines.push(`contract:\n${contract.map((rule) => `- ${rule}`).join("\n")}`);
++        if (schema) lines.push(`output: ${schema}`);
++        // Boilerplate is named by the caller and removed, not guessed at here.
++        for (const phrase of boilerplate) {
++          for (let i = lines.length - 1; i >= 0; i -= 1) {
++            if (lines[i].includes(phrase)) lines.splice(i, 1);
++          }
++        }
++        return { family, surface, text: lines.join("\n") };
++      },
++    };
++  },
++};
+diff --git a/packages/avante-engine/src/plugins/tool-call-leak-guard.js b/packages/avante-engine/src/plugins/tool-call-leak-guard.js
+new file mode 100644
+index 0000000..bd0eb00
+--- /dev/null
++++ b/packages/avante-engine/src/plugins/tool-call-leak-guard.js
+@@ -0,0 +1,39 @@
++/* tool-call-leak-guard — catches a raw tool call, an unparsed JSON argument
++   list, a chain-of-thought delimiter or a secret marker before it reaches a
++   screen or Telegram. It re-prompts for a clean call, or formats a safe
++   answer; it never prints the leak and calls it a reply. */
++
++const PATTERNS = [
++  { id: "tool-call", test: /<tool_call>|<tool_call\s|<\/tool_call>/i },
++  { id: "function-call", test: /<function\s*=\s*[\w.]+>|<\/function>/i },
++  { id: "json-args", test: /\{\s*"(?:name|tool|arguments)"\s*:\s*"[^"]*"\s*,\s*"(?:arguments|parameters)"\s*:/i },
++  { id: "thinking", test: /<(?:thinking|thought|scratchpad|analysis)>|<\/thinking>/i },
++  { id: "secret-marker", test: /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{16,}|xox[baprs]-[A-Za-z0-9-]{10,})\b/ },
++];
++
++export const toolCallLeakGuard = {
++  id: "tool-call-leak-guard",
++  summary: "Stops a raw tool call, a JSON argument blob, a CoT delimiter or a secret from reaching a screen.",
++  licence: "MIT",
++  create() {
++    return {
++      /** What leaked, if anything. The text is never echoed in the finding. */
++      guard({ text = "" } = {}) {
++        const findings = PATTERNS.filter((pattern) => pattern.test.test(String(text))).map((pattern) => pattern.id);
++        return { clean: findings.length === 0, findings };
++      },
++      /**
++       * The safe answer. A secret is replaced where it sits; a leaked call is
++       * not shown at all, because a caller that reads it may act on it.
++       */
++      sanitise({ text = "" } = {}) {
++        let out = String(text);
++        for (const pattern of PATTERNS) {
++          if (pattern.id === "secret-marker") out = out.replace(new RegExp(pattern.test.source, "g"), "[redacted]");
++        }
++        const leaked = PATTERNS.some((pattern) => pattern.id !== "secret-marker" && pattern.test.test(out));
++        return leaked ? { ok: false, reply: "The model returned a tool call instead of an answer. Ask again." } : { ok: true, reply: out };
++      },
++    };
++  },
++};

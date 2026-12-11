@@ -1,0 +1,46 @@
+diff --git a/app/api/telegram/webhook/route.server.js b/app/api/telegram/webhook/route.server.js
+index 2dc7c8c..7d4f218 100644
+--- a/app/api/telegram/webhook/route.server.js
++++ b/app/api/telegram/webhook/route.server.js
+@@ -56,6 +56,7 @@ import {
+   modelReport,
+ } from "../../../../packages/avante-engine/src/agent.js";
+ import { moneyLabel, paidMode, readBalance } from "../../../../lib/llm/balance.js";
++import { createPluginHost, pluginsReply } from "../../../../packages/avante-engine/src/plugins/index.js";
+ 
+ /**
+  * The money state and the paid gate for the bot's own answers. One cached read a
+@@ -177,6 +178,9 @@ async function avanteStatus() {
+ // is answered with the truth about this deployment, not a table of wishes.
+ const lanes = new Map();
+ const LANE_LIMIT = 256;
++// The seven runtime plugins (section 23), one host per process. A switch lasts
++// for the life of this instance, and the reply says so.
++const pluginHost = createPluginHost();
+ 
+ function rememberLane(chatId, lane, model) {
+   if (!lane && !model) return;
+@@ -464,6 +468,23 @@ async function answer(parsed, prompt, status = null) {
+       if (!route) return `"${arg}" matches no skill route — a plain prompt, answered by the lane rotation with nothing auto-loaded.`;
+       return `"${arg}" → ${route.id}: loads ${route.skills.join(" + ")}; checks ${route.tools.join(", ")}.`;
+     }
++    case "plugins": {
++      const id = parsed.arg.trim();
++      if (!id) return pluginsReply(pluginHost);
++      try {
++        const on = pluginHost.toggle(id);
++        return `${id} is now ${on ? "on" : "off"}. /plugins lists them all.`;
++      } catch (error) {
++        return String(error.message || error);
++      }
++    }
++    case "awake": {
++      const action = (parsed.arg.trim().toLowerCase() || "status");
++      if (!["on", "off", "status"].includes(action)) return "/awake on|off|status";
++      const result = pluginHost.first("awake", { action, platform: process.platform });
++      if (!result?.ok) return result?.reason || "keep-awake is off";
++      return `keep-awake ${result.on ? "on" : "off"} — ${result.command || "released"}`;
++    }
+     default:
+       return `/${parsed.command} is not one of the bot's commands: ${TELEGRAM_COMMANDS.map((entry) => `/${entry.id}`).join(", ")}.`;
+   }
