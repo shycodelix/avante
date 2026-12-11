@@ -1,0 +1,1048 @@
+diff --git a/app/desktop.css b/app/desktop.css
+index 504f966e..6f3e20d2 100644
+--- a/app/desktop.css
++++ b/app/desktop.css
+@@ -367,10 +367,14 @@
+   position: absolute;
+   inset: var(--menubar-h) 0 calc(var(--dock-h) + 10px);
+   z-index: 10;
++  /* The layer spans the desk, but only its windows are a surface. Without this
++     the empty part of the layer ate every press meant for a desktop icon. */
++  pointer-events: none;
+ }
+ 
+ .desk-win {
+   position: absolute;
++  pointer-events: auto;
+   display: flex;
+   flex-direction: column;
+   min-width: 320px;
+@@ -1799,3 +1803,92 @@
+   outline: 2px solid #ffcf6e;
+   outline-offset: 2px;
+ }
++
++/* ---------------------------------------------------------------------------
++   AVANTE_OPEN_WORLD.EXE
++
++   One icon on the desktop, one item in the Dock, one entry in Launchpad, and
++   one window where the world runs. The scene is `.rw`, which owns the viewport
++   on its own route with `position: fixed; z-index: 60`; embedded here it takes
++   the window's box instead, so it paints inside the frame and never over the
++   desk's own chrome.
++   --------------------------------------------------------------------------- */
++
++.desk-icons {
++  position: absolute;
++  top: calc(var(--menubar-h) + 14px);
++  right: 18px;
++  z-index: 1;
++  display: grid;
++  gap: 10px;
++}
++
++.desk-icon {
++  display: grid;
++  justify-items: center;
++  gap: 4px;
++  width: 108px;
++  padding: 8px 6px;
++  border: 1px solid transparent;
++  border-radius: 8px;
++  background: none;
++  color: var(--glass-ink, #f2f4f8);
++  font-family: var(--font-mono);
++  font-size: 10px;
++  line-height: 1.25;
++  text-align: center;
++  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
++  cursor: pointer;
++}
++
++.desk-icon:hover,
++.desk-icon:focus-visible {
++  background: rgba(255, 255, 255, 0.12);
++  border-color: rgba(255, 255, 255, 0.24);
++}
++
++.ow-app {
++  display: flex;
++  flex-direction: column;
++  height: 100%;
++  min-height: 0;
++  background: #05060a;
++}
++
++.ow-app-frame {
++  position: relative;
++  flex: 1;
++  min-height: 0;
++  overflow: hidden;
++}
++
++.ow-app .rw {
++  position: absolute;
++  inset: 0;
++  z-index: 0;
++}
++
++.ow-app-line {
++  margin: 0;
++  padding: 7px 11px;
++  border-top: 1px solid rgba(186, 206, 236, 0.18);
++  background: #0a0c12;
++  color: #c8d2e0;
++  font-family: var(--font-mono);
++  font-size: 11px;
++  line-height: 1.4;
++}
++
++.ow-app-line code {
++  font-family: inherit;
++  color: #f2f4f8;
++}
++
++.ow-app-line a {
++  color: #7cf0c0;
++  text-underline-offset: 2px;
++}
++
++@media (max-width: 640px) {
++  .desk-icons { display: none; }
++}
+diff --git a/app/links/page.js b/app/links/page.js
+index 5969f3ac..728d4c77 100644
+--- a/app/links/page.js
++++ b/app/links/page.js
+@@ -110,7 +110,7 @@ export default function Links() {
+ 
+         <Hairline className="lb-rule" />
+         <div className="lb-foot">
+-          <Link href="/os">Open world &rarr;</Link>
++          <Link href="/os/desktop/">Desktop OS &rarr;</Link>
+           <Link href="/">Reader mode &rarr;</Link>
+           <a href={mail}>{profile.email}</a>
+         </div>
+diff --git a/app/not-found.js b/app/not-found.js
+index cb7153f0..162688a3 100644
+--- a/app/not-found.js
++++ b/app/not-found.js
+@@ -43,7 +43,7 @@ export default function NotFound() {
+                     <Link href={`/work/${study.slug}`}>{study.title}</Link>
+                   </li>
+                 ))}
+-                <li><Link href="/os">Open world</Link></li>
++                <li><Link href="/os/desktop/">Desktop OS</Link></li>
+                 <li><Link href="/links">Links</Link></li>
+               </ul>
+             </>
+diff --git a/app/os/WorldRedirect.js b/app/os/WorldRedirect.js
+new file mode 100644
+index 00000000..be81f3f5
+--- /dev/null
++++ b/app/os/WorldRedirect.js
+@@ -0,0 +1,24 @@
++"use client";
++/* `/os` is not a place any more: the world is a window on the desktop, opened by
++   AVANTE_OPEN_WORLD.EXE. A saved link, a bookmark or a search result that still
++   says `/os` lands on the desktop, with the `.exe` closed — never inside the
++   game. The move is a replace, so Back does not loop through here. */
++
++import { useEffect } from "react";
++import Link from "next/link";
++
++export default function WorldRedirect() {
++  useEffect(() => {
++    window.location.replace("/os/desktop/");
++  }, []);
++
++  return (
++    <main id="content" data-skip-target tabIndex={-1} className="page cr" style={{ padding: "64px 24px", fontFamily: "var(--ed-text, system-ui)" }}>
++      <h1 style={{ fontSize: "1.4rem", margin: "0 0 8px" }}>Opening the desktop…</h1>
++      <p style={{ margin: 0 }}>
++        Avante Open World is <b>AVANTE_OPEN_WORLD.EXE</b> on the desktop.{" "}
++        <Link href="/os/desktop/">Open the desktop</Link> if nothing happens.
++      </p>
++    </main>
++  );
++}
+diff --git a/app/os/page.js b/app/os/page.js
+index 2334840c..6bc15595 100644
+--- a/app/os/page.js
++++ b/app/os/page.js
+@@ -1,72 +1,35 @@
+-import RoomGate from "../../components/RoomGate";
++import WorldRedirect from "./WorldRedirect";
+ import "../creator-room.css";
+ import "../shy.css";
+ 
++/* The world route used to boot the game. It boots nothing now: it sends the
++   visitor to the desktop, where AVANTE_OPEN_WORLD.EXE is the one door, and the
++   canonical says so, so a crawler indexes the desk and not a dead scene. */
++
+ export const metadata = {
+-  title: "Avante Open World",
++  title: "Desktop — shycodelix OS",
+   description:
+-    "Avante Open World: walk the shy district — a penthouse studio, a coastal boulevard and a neon city block — on the Avante Engine, with four seeded procedural districts around you, street contracts, heat, and a save that remembers the seed.",
++    "The shycodelix desktop. Avante Open World runs from AVANTE_OPEN_WORLD.EXE, one window on this desk.",
+   alternates: { canonical: "/os" },
++  robots: { index: false, follow: true },
+   openGraph: {
+-    title: "Avante Open World — shy district",
+-    description:
+-      "Walk the district on Avante Engine: the studio, the boulevard and the block, a drivable coupe, two protagonists and a pause menu with a settings window.",
++    title: "Desktop — shycodelix OS",
++    description: "Avante Open World runs from AVANTE_OPEN_WORLD.EXE on this desk.",
+     url: "/os",
+     siteName: "shycodelix",
+-    type: "article",
+-    locale: "en_PH",
+-    images: [{ url: "/og/os.png", width: 1200, height: 630, alt: "Avante Open World — the district at golden hour" }],
+-  },
+-  twitter: {
+-    card: "summary_large_image",
+-    title: "Avante Open World — shy district",
+-    description: "The studio, the boulevard and the block, walked in first person.",
+-    images: ["/og/os.png"],
++    type: "website",
++    images: [{ url: "/og/os-desktop.png", width: 1200, height: 630, alt: "shycodelix OS — the desktop" }],
+   },
+ };
+ 
+-// The room is one stop past the reader, and this says so to a crawler: the same
+-// trail the rail draws, in the same order.
++// The trail a crawler reads here is the one a visitor walks: the reader, then
++// the desk the world's window lives on.
+ const breadcrumb = {
+   "@context": "https://schema.org",
+-  "@graph": [
+-    {
+-      "@type": "BreadcrumbList",
+-      itemListElement: [
+-        { "@type": "ListItem", position: 1, name: "Reader mode", item: "https://shy-jble.freemilk.app/" },
+-        { "@type": "ListItem", position: 2, name: "Avante Open World", item: "https://shy-jble.freemilk.app/os" },
+-      ],
+-    },
+-    {
+-      // The time trial is a thing you can do here, so it is described as a
+-      // thing you can do: the three hoops, in order, and the saved clock.
+-      "@type": "HowTo",
+-      name: "Run the Midnight Time-Trial in Avante Open World",
+-      description: "Clear the three boulevard hoops in one run. Each hoop turns mint, and the run is saved per seed, so a reload resumes the same clock.",
+-      totalTime: "PT3M",
+-      step: [
+-        { "@type": "HowToStep", name: "Get in the coupe", text: "Walk from the penthouse studio through the east doorway to the boulevard and press E at the Midnight Coupe." },
+-        { "@type": "HowToStep", name: "Clear the hoops", text: "Drive through the west, mid and east hoops on the boulevard. Each one turns mint as it counts." },
+-                  { "@type": "HowToStep", name: "Beat the clock", text: "The HUD runs a stopwatch while you are in the coupe. Finishing banks the time and keeps the five fastest laps and the best on that seed." },
+-          { "@type": "HowToStep", name: "Try again", text: "Pause, open Settings, then World & Contracts and press Restart the time trial. The lane is clean and the clock is at zero; the best time stays." },
+-      ],
+-    },
+-    {
+-      // The four seeded districts are the thing this page is about; naming them
+-      // in the structured data is the difference between "a game" and "a place
+-      // with a penthouse, a boulevard and a block".
+-      "@type": "Place",
+-      name: "Avante Open World — the shy district",
+-      description: "Four seeded procedural districts around a walkable penthouse studio, coastal boulevard and neon city block.",
+-      url: "https://shy-jble.freemilk.app/os",
+-      containsPlace: [
+-        { "@type": "Place", name: "Penthouse studio", description: "The creator's desk, the radio and the rig." },
+-        { "@type": "Place", name: "Coastal boulevard", description: "Wet asphalt, palms, ambient traffic and the promenade." },
+-        { "@type": "Place", name: "Neon city block", description: "The strip, the kiosk and the mod bay." },
+-        { "@type": "Place", name: "Stunt ramp", description: "The north end launch, counted by the air contract." },
+-        { "@type": "Place", name: "Boulevard hoops", description: "Three time-trial gates on the coastal boulevard, counted in order by the Midnight Time-Trial." },
+-      ],
+-    },
++  "@type": "BreadcrumbList",
++  itemListElement: [
++    { "@type": "ListItem", position: 1, name: "Reader mode", item: "https://shy-jble.freemilk.app/" },
++    { "@type": "ListItem", position: 2, name: "Desktop", item: "https://shy-jble.freemilk.app/os/desktop" },
+   ],
+ };
+ 
+@@ -74,7 +37,7 @@ export default function Lab() {
+   return (
+     <>
+       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+-      <RoomGate />
++      <WorldRedirect />
+     </>
+   );
+ }
+diff --git a/app/reader.js b/app/reader.js
+index 0c512703..a6897918 100644
+--- a/app/reader.js
++++ b/app/reader.js
+@@ -183,7 +183,7 @@ export default function Profile() {
+                   <a className="rd-link" href="/resume.pdf" target="_blank" rel="noreferrer"><ShyIcon name="file" size="0.95em" /> Résumé (PDF)</a>
+                 </ReaderMagnetic>
+                 <ReaderMagnetic pull={10}>
+-                  <Link className="rd-link" href="/os/?mode=room"><ShyIcon name="globe" size="0.95em" /> Open world</Link>
++                  <Link className="rd-link" href="/os/desktop/"><ShyIcon name="globe" size="0.95em" /> Desktop OS</Link>
+                 </ReaderMagnetic>
+               </div>
+             </div>
+@@ -440,24 +440,17 @@ export default function Profile() {
+           <LabMonitor />
+           <div className="rd-launch">
+             <span className="rd-mono">First-person · 320×200 · keyboard or two thumbs</span>
+-            <Link className="rd-launch-go" href="/os/?mode=room" prefetch={false}>
+-              Launch Avante Open World <span>[WASD + E]</span>
+-            </Link>
+             <span className="rd-launch-note">
+-              A penthouse studio that opens onto a coastal boulevard and a neon block. The monitor boots the desktop; Esc pauses.
++              The game boots from the desktop as <b>AVANTE_OPEN_WORLD.EXE</b>: one icon, one window, and Esc returns to the desk.
+             </span>
+           </div>
+           <div className="rd-lab-links">
+-            <Link href="/os/?mode=room" prefetch={false}>
+-              <b>Avante Open World</b>
+-              <span>Walk the district: WASD to move, the mouse to look, E to use what is in front of you, P to pause.</span>
+-            </Link>
+             <Link href="/os/desktop" prefetch={false}>
+               <b>Windows XP desktop</b>
+               <span>Open the nested desktop directly.</span>
+             </Link>
+           </div>
+-          <a className="rd-kit" href="/os">
++          <a className="rd-kit" href="/os/desktop/">
+             <img src="/kit/scene-starting.webp" alt="Starting scene from the Pixels-3 stream overlay pack" width={1200} height={675} loading="lazy" />
+             <span className="rd-kit-body">
+               <em className="rd-mono">Stream kit</em>
+@@ -482,7 +475,7 @@ export default function Profile() {
+ 
+       <footer className="rd-foot">
+         <p>Gamer tag: {profile.tag} · reader mode of shycodelix OS</p>
+-        <p><Link href="/links">Links</Link> · <Link href="/os/?mode=room">Open world</Link> · <a href={profile.source} target="_blank" rel="noreferrer">Konect</a></p>
++        <p><Link href="/links">Links</Link> · <Link href="/os/desktop/">Desktop</Link> · <a href={profile.source} target="_blank" rel="noreferrer">Konect</a></p>
+         {/* Provenance, not decoration: the stamp is the newest content file's
+             mtime, so this says when the record last changed rather than when
+             the page was built. */}
+diff --git a/app/sitemap.js b/app/sitemap.js
+index dfb52cf9..6aa70877 100644
+--- a/app/sitemap.js
++++ b/app/sitemap.js
+@@ -16,7 +16,6 @@ export default function sitemap() {
+     { path: "/", changeFrequency: "monthly", priority: 1 },
+     { path: "/work", changeFrequency: "monthly", priority: 0.8 },
+     { path: "/about", changeFrequency: "monthly", priority: 0.8 },
+-    { path: "/os", changeFrequency: "yearly", priority: 0.6 },
+     { path: "/os/desktop", changeFrequency: "yearly", priority: 0.6 },
+     { path: "/room", changeFrequency: "yearly", priority: 0.6 },
+     { path: "/links", changeFrequency: "monthly", priority: 0.7 },
+diff --git a/components/CreatorRoom.js b/components/CreatorRoom.js
+index 8ecf7608..801c7453 100644
+--- a/components/CreatorRoom.js
++++ b/components/CreatorRoom.js
+@@ -52,7 +52,7 @@ function Panel({ id, close, eggs }) {
+         </p>
+         <p className="room-note">
+           Monitor boots the old OS. The tower shows what is inside the case. Everything is a
+-          button; nothing here is a render. <Link href="/os?mode=room">Walk Avante Open World instead →</Link>{" "}
++          button; nothing here is a render. <Link href="/os/desktop/">Open the desk and its AVANTE_OPEN_WORLD.EXE →</Link>{" "}
+           <Link href="/os/desktop/?win=studio">Open Avante Studio →</Link>
+         </p>
+       </div>
+diff --git a/components/CreatorRoom3D.js b/components/CreatorRoom3D.js
+index bc4926c1..049bff9f 100644
+--- a/components/CreatorRoom3D.js
++++ b/components/CreatorRoom3D.js
+@@ -246,7 +246,7 @@ export default function CreatorRoom3D() {
+             track from it is used here.
+           </p>
+           <p className="croom-hint">
+-            <Link href="/os?mode=world">Walk the street outside this window →</Link>
++            <Link href="/os/desktop/">Open the desk, then AVANTE_OPEN_WORLD.EXE →</Link>
+           </p>
+         </div>
+       )}
+diff --git a/components/Curtain.js b/components/Curtain.js
+index 58f4cc23..d5bdb58d 100644
+--- a/components/Curtain.js
++++ b/components/Curtain.js
+@@ -11,8 +11,9 @@ const DESKTOP = "/os/desktop";
+ let lastPath = null;
+ let lastSurface = null;
+ 
+-// The reader and the room are the two modes; every other route is neither.
+-const surfaceOf = (path) => (path === "/" || path === "/os" ? path : null);
++// The reader is the only full surface left: the world is a window on the desk
++// now, so crossing into it is opening an app, not a mode change.
++const surfaceOf = (path) => (path === "/" ? path : null);
+ 
+ /** The mode curtain: the arriving surface wipes the accent off the screen in
+  *  240ms, but only when the move came from the other surface. A cold load, a
+diff --git a/components/Desktop.js b/components/Desktop.js
+index 34ced653..6f101a21 100644
+--- a/components/Desktop.js
++++ b/components/Desktop.js
+@@ -545,7 +545,7 @@ export default function Desktop() {
+     for (const id of TOOL_IDS) add(id, "Tool", "window");
+     for (const id of ICON_IDS) add(id, "Window", "window");
+     for (const id of START_ONLY) add(id, "System", "window");
+-    items.push({ key: "scene-room", group: "District", label: "Avante Open World · walk the district", hint: "?mode=room", run: () => router.push("/os/?mode=room") });
++    items.push({ key: "scene-room", group: "District", label: "AVANTE_OPEN_WORLD.EXE · the desk", hint: "/os/desktop", run: () => router.push("/os/desktop/") });
+     items.push({ key: "scene-reader", group: "Site", label: "Reader mode", hint: "/", run: () => router.push("/") });
+     items.push({ key: "scene-avante", group: "Avante", label: "Avante Engine case study", hint: "/work/avante", run: () => router.push("/work/avante/") });
+     // An id can appear in more than one list; the palette should show it once.
+@@ -1197,13 +1197,13 @@ export default function Desktop() {
+         <span className="brand"><Wordmark /> OS</span>
+         <span className="topbar-links">
+           <Link href="/links">Links</Link>
+-          <Link href="/os">Creator room</Link>
++          <Link href="/os/desktop/">Desktop</Link>
+           <Link href="/">Reader mode &rarr;</Link>
+         </span>
+       </header>
+ 
+       {fromRoom && (
+-        <Link className="room-back" href="/os">← Back to the room</Link>
++        <Link className="room-back" href="/os/desktop/">← Back to the desk</Link>
+       )}
+ 
+       <div className="icons">
+diff --git a/components/LabMonitor.js b/components/LabMonitor.js
+index 9794666c..5b16c8f3 100644
+--- a/components/LabMonitor.js
++++ b/components/LabMonitor.js
+@@ -127,7 +127,7 @@ export default function LabMonitor() {
+         </p>
+         <p className="rd-lab-note">{now.note}</p>
+         <p className="rd-lab-actions">
+-          <Link href="/os" prefetch={false}>Enter the room</Link>
++          <Link href="/os/desktop/" prefetch={false}>Open the desk</Link>
+           <Link href="/os/desktop" prefetch={false}>Boot the desktop</Link>
+         </p>
+       </div>
+diff --git a/components/Nav.js b/components/Nav.js
+index 94c67eda..9297c5cd 100644
+--- a/components/Nav.js
++++ b/components/Nav.js
+@@ -215,7 +215,7 @@ export default function Nav() {
+       if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) return;
+       if (event.key === "r" || event.key === "R") {
+         event.preventDefault();
+-        router.push("/os/?mode=room");
++        router.push("/os/desktop/");
+         return;
+       }
+       const step = event.key === "]" ? 1 : event.key === "[" ? -1 : 0;
+@@ -288,17 +288,17 @@ export default function Nav() {
+           >
+             <kbd aria-hidden="true">⌘</kbd>K
+           </button>
+-          {/* The door is the only way into the room from here, so it stays on
+-              every width. On a phone it drops to "Room" rather than vanishing:
+-              the long label is what there is no space for, not the door. */}
++          {/* The rail's door opens the desktop, not the game. The game has one
++              door and it is AVANTE_OPEN_WORLD.EXE on that desk; a rail link
++              that dropped a reader into the scene was a second door. */}
+           <Link
+             className="rd-rail-room"
+-            href="/os/?mode=room"
++            href="/os/desktop/"
+             prefetch={false}
+-            title="Enter Avante Open World — press R"
++            title="Open the desktop — press R"
+           >
+-            <span className="rd-rail-room-long">Enter open world</span>{" "}
+-            <span className="rd-rail-room-short">Room</span>{" "}
++            <span className="rd-rail-room-long">Open the desk</span>{" "}
++            <span className="rd-rail-room-short">Desk</span>{" "}
+             <kbd className="rd-rail-room-key">R</kbd>
+           </Link>
+         </div>
+diff --git a/components/OpenWorldApp.js b/components/OpenWorldApp.js
+new file mode 100644
+index 00000000..0b14b81e
+--- /dev/null
++++ b/components/OpenWorldApp.js
+@@ -0,0 +1,52 @@
++"use client";
++/* AVANTE_OPEN_WORLD.EXE — the one door into Avante Open World.
++
++   The game is the web build: it runs here, in this window, on the same engine
++   the site already ships. It is not a native binary and this window never
++   pretends it is. The downloadable Windows build is a real `.exe` cut by the
++   `windows-build.yml` workflow and attached to the repo's latest release; the
++   line under the title carries that link.
++
++   Esc returns to the desktop: the key is taken in the capture phase, before
++   the world's own Escape (pause) handler sees it, and it closes this window.
++   The window lights do the same thing, because they are the desk's own. */
++
++import { useCallback, useEffect } from "react";
++import dynamic from "next/dynamic";
++
++const RoomWalk = dynamic(() => import("./RoomWalk"), { ssr: false });
++
++const RELEASE = "https://github.com/shycodelix/shycodelix-site/releases/latest";
++
++export default function OpenWorldApp({ ctx, win }) {
++  const close = useCallback(() => {
++    if (win?.id != null && ctx?.closeWindow) ctx.closeWindow(win.id);
++  }, [ctx, win]);
++
++  useEffect(() => {
++    const onKey = (event) => {
++      if (event.key !== "Escape") return;
++      event.preventDefault();
++      event.stopPropagation();
++      close();
++    };
++    window.addEventListener("keydown", onKey, true);
++    return () => window.removeEventListener("keydown", onKey, true);
++  }, [close]);
++
++  return (
++    <div className="ow-app">
++      <div className="ow-app-frame">
++        <RoomWalk embedded onExit={close} />
++      </div>
++      <p className="ow-app-line">
++        Web build, running here. The Windows <code>.exe</code> is built by the repo's
++        Windows workflow:{" "}
++        <a href={RELEASE} target="_blank" rel="noreferrer">
++          download AVANTE_OPEN_WORLD.EXE
++        </a>
++        .
++      </p>
++    </div>
++  );
++}
+diff --git a/components/ReaderPalette.js b/components/ReaderPalette.js
+index edea1e77..55eaf04d 100644
+--- a/components/ReaderPalette.js
++++ b/components/ReaderPalette.js
+@@ -14,8 +14,8 @@ const SECTIONS = [
+ const SURFACES = [["dark", "Dark"], ["light", "Light"]];
+ const SIZES = [["minus", "Smaller"], ["default", "Default"], ["plus", "Larger"]];
+ const PAGES = [
+-  ["/", "Reader mode"], ["/work", "Selected work"], ["/os", "Creator room"],
+-  ["/os?mode=room", "Avante Open World"], ["/os/desktop", "Desktop"], ["/links", "Links"],
++  ["/", "Reader mode"], ["/work", "Selected work"],
++  ["/os/desktop", "Desktop"], ["/links", "Links"],
+ ];
+ 
+ // One fetch per tab, not one per open: the index is a file the build wrote, and
+diff --git a/components/RoomGate.js b/components/RoomGate.js
+index a05c7498..8cf2aa09 100644
+--- a/components/RoomGate.js
++++ b/components/RoomGate.js
+@@ -8,9 +8,9 @@ import CreatorRoom from "./CreatorRoom";
+    as it has always been. The walk is a canvas, loaded lazily and never on the
+    server, so the flat room's load pays nothing for it.
+ 
+-   `?mode=world` and `?mode=open-world` are the names the district answers to
+-   now. The old address keeps working: a link someone saved in 2024 is not a
+-   link that gets to 404 because the copy changed. */
++   The world's own flags still select the walk, because the desk opens it in a
++   window and the review harnesses pass them through. No public URL reaches the
++   scene any more: the one door is AVANTE_OPEN_WORLD.EXE on the desktop. */
+ const RoomWalk = dynamic(() => import("./RoomWalk"), { ssr: false });
+ 
+ function RoomRoute() {
+diff --git a/components/RoomWalk.js b/components/RoomWalk.js
+index 327bae16..1b19b67c 100644
+--- a/components/RoomWalk.js
++++ b/components/RoomWalk.js
+@@ -319,7 +319,11 @@ const insideMap = (x, y) => {
+ };
+ const wall = (seed, x, y) => (insideMap(x, y) ? solid(x, y) : blockedAt(seed, x, y));
+ 
+-export default function RoomWalk() {
++/* `embedded` and `onExit` are the desk's two hooks. Embedded, the world sits in
++   a desktop window instead of owning the viewport: it keeps its own id off the
++   document (the desk already has `#content`) and every "leave" closes the
++   window instead of navigating to the world route, which no longer exists. */
++export default function RoomWalk({ embedded = false, onExit = null }) {
+ 
+   // Leaving the room is leaving the scene: the district holds a WebGL context,
+   // a simulation loop and an audio graph, and a client-side transition started
+@@ -461,7 +465,12 @@ export default function RoomWalk() {
+   // The one thing the HUD reports that the room does not need React for.
+   const frames = useRef({ count: 0, since: 0 });
+ 
+-  backRef.current = () => go("/os");
++  const leave = useCallback(() => {
++    if (onExit) return onExit();
++    return go("/os/desktop/");
++  }, [go, onExit]);
++
++  backRef.current = leave;
+ 
+   const primeSound = useCallback(() => {
+     if (!world.current.sound) return;
+@@ -2328,7 +2337,7 @@ export default function RoomWalk() {
+ 
+   return (
+     <main
+-      id="content"
++      id={embedded ? undefined : "content"}
+       data-skip-target
+       tabIndex={-1}
+       className="rw"
+@@ -2524,7 +2533,7 @@ export default function RoomWalk() {
+               {driving ? (
+                 <button type="button" className="rw-btn" onClick={toggleVehicle}>Exit coupe</button>
+               ) : (
+-                <button type="button" className="rw-btn" onClick={() => go("/os")}>Step back</button>
++                <button type="button" className="rw-btn" onClick={leave}>Step back</button>
+               )}
+               <button type="button" className="rw-btn" onClick={() => go("/os/desktop/?from=room")}>Boot OS</button>
+               <button type="button" className="rw-btn" onClick={() => go("/os/desktop/?win=studio")}>Avante Studio</button>
+@@ -2651,7 +2660,7 @@ export default function RoomWalk() {
+           yaw: driving ? world.current.car.yaw : world.current.dir || 0,
+         })}
+         prefabs={renderer3d.current?.prefabs?.() || []}
+-        onLeave={() => go("/os")}
++        onLeave={leave}
+         onPhoto={() => { setPause(false); setPhotoMode(true); world.current.frames = (world.current.frames || 0) + 1; }}
+       />
+ 
+diff --git a/components/creator-room/layout.js b/components/creator-room/layout.js
+index 7daf581e..36c75a95 100644
+--- a/components/creator-room/layout.js
++++ b/components/creator-room/layout.js
+@@ -99,7 +99,7 @@ export const DESTINATIONS = Object.freeze([
+   // away in the bars, so the room's screen is the desk.
+   { id: "desktop", label: "Desktop", prompt: "Open the desktop", href: "/os/desktop/", prop: "monitor" },
+   { id: "about", label: "About", prompt: "Read about", href: "/about/", prop: "poster" },
+-  { id: "lab", label: "Lab", prompt: "Warm the lab", href: "/os?mode=world", prop: "lavalamp" },
++  { id: "lab", label: "Lab", prompt: "Warm the lab", href: "/os/desktop/?app=terminal", prop: "lavalamp" },
+   { id: "links", label: "Links", prompt: "Open links", href: "/links", prop: "phone" },
+   { id: "games", label: "Games", prompt: "Pick up a game", href: "/os/desktop/?win=games", prop: "gamebox" },
+ ]);
+diff --git a/components/desktop/AppBody.js b/components/desktop/AppBody.js
+index b6051c73..7b65b5ef 100644
+--- a/components/desktop/AppBody.js
++++ b/components/desktop/AppBody.js
+@@ -5,6 +5,11 @@
+ import { Browser, Code, Finder, Terminal, TextEdit } from "./Apps";
+ import { Activity, Aim, Calculator, Launchpad, OldAchievements, OldMines, Preview, Scenes, Settings, TrashApp } from "./Apps2";
+ import AvanteCapsules from "../AvanteCapsules";
++import dynamic from "next/dynamic";
++
++/* The world is a canvas, a renderer and a simulation loop: it must never be in
++   the desk's first bundle, and it must never run on the server. */
++const OpenWorld = dynamic(() => import("../OpenWorldApp"), { ssr: false });
+ 
+ /* The capsule panel is a static reference sheet, not a desk app with store
+    state: it mounts framed, because the window shell already draws the frame
+@@ -27,6 +32,7 @@ const BODIES = {
+   scenes: Scenes,
+   achievements: OldAchievements,
+   capsules: Capsules,
++  openworld: OpenWorld,
+   trash: TrashApp,
+ };
+ 
+diff --git a/components/desktop/Apps2.js b/components/desktop/Apps2.js
+index 37fc9c44..9b99f7de 100644
+--- a/components/desktop/Apps2.js
++++ b/components/desktop/Apps2.js
+@@ -444,7 +444,7 @@ export function Scenes() {
+       <figure className="app-pane" style={{ margin: 0 }}>
+         <img src={still.path} alt={still.note} style={{ width: "100%", height: "auto", borderRadius: 6 }} />
+         <figcaption className="app-muted">
+-          {still.note}. <a className="desk-term-link" href="/os/?mode=world">Walk it →</a>
++          {still.note}. <a className="desk-term-link" href="/os/desktop/">Open the desk →</a>
+         </figcaption>
+       </figure>
+     </div>
+diff --git a/components/desktop/DesktopShell.js b/components/desktop/DesktopShell.js
+index 77731062..917d809f 100644
+--- a/components/desktop/DesktopShell.js
++++ b/components/desktop/DesktopShell.js
+@@ -445,6 +445,8 @@ export default function DesktopShell() {
+     notify,
+     resetFiles,
+     area,
++    // An app can close its own window: AVANTE_OPEN_WORLD.EXE does, on Esc.
++    closeWindow: (id) => dispatch({ type: "close", id }),
+   };
+ 
+   const unread = notifications.length;
+@@ -470,9 +472,18 @@ export default function DesktopShell() {
+       <div className="desk-scrim" aria-hidden="true" />
+ 
+       {fromRoom && (
+-        <a className="room-back" href="/os">← Back to the room</a>
++        <a className="room-back" href="/os/desktop/">← Back to the desk</a>
+       )}
+ 
++      {/* The desktop's own icon, beside the wallpaper. The world is reachable
++          from here, from the Dock and from Launchpad, and from nowhere else. */}
++      <div className="desk-icons">
++        <button type="button" className="desk-icon" onClick={() => openApp("openworld")}>
++          <ShyIcon name="play" size="1.7em" />
++          <span>AVANTE_OPEN_WORLD.EXE</span>
++        </button>
++      </div>
++
+       {/* menu bar */}
+       {/* No `role="menubar"`: a menubar requires `menu`/`menuitem` children and
+           this bar is a disclosure pattern — buttons that open panels — so the
+diff --git a/lib/desktop/apps.js b/lib/desktop/apps.js
+index e0a0d238..5ee9d945 100644
+--- a/lib/desktop/apps.js
++++ b/lib/desktop/apps.js
+@@ -138,6 +138,19 @@ export const APPS = [
+     w: 640,
+     h: 540,
+   },
++  {
++    // The only door into Avante Open World. The extension stays visible because
++    // the file is what the visitor is opening, the same way TOOLS carries
++    // SENS_CONVERTER.EXE. The window runs the web build; the link inside it
++    // points at the Windows binary the repo's workflow cuts.
++    id: "openworld",
++    title: "AVANTE_OPEN_WORLD.EXE",
++    icon: "play",
++    blurb: "Walk the shy district, in this window",
++    keywords: ["avante", "open", "world", "game", "district", "exe", "walk", "carte", "3d"],
++    w: 980,
++    h: 620,
++  },
+   {
+     id: "trash",
+     title: "Trash",
+@@ -151,7 +164,9 @@ export const APPS = [
+ 
+ /* The dock is a row a phone can still read: eight items, and the launchpad
+    carries the rest. */
+-export const DOCK_APPS = ["launchpad", "finder", "textedit", "terminal", "code", "browser", "settings", "trash"];
++/* Eight, because a phone can hold eight (check:desktop). Browser gives its place
++   to the world and stays one keystroke away in Launchpad and Spotlight. */
++export const DOCK_APPS = ["launchpad", "finder", "openworld", "textedit", "terminal", "code", "settings", "trash"];
+ 
+ export function appById(id) {
+   return APPS.find((app) => app.id === id) || null;
+@@ -202,7 +217,8 @@ export const MENU_BAR = [
+     items: [
+       { label: "Terminal commands", action: "open:terminal", key: "?" },
+       { label: "Read the site", action: "link:/" },
+-      { label: "Walk the world", action: "link:/os/?mode=world" },
++      // One door: the app in this desk, never a URL into the scene.
++      { label: "AVANTE_OPEN_WORLD.EXE", action: "open:openworld" },
+     ],
+   },
+ ];
+diff --git a/scripts/a11y-audit.mjs b/scripts/a11y-audit.mjs
+index 005f62d5..ae9c0f76 100644
+--- a/scripts/a11y-audit.mjs
++++ b/scripts/a11y-audit.mjs
+@@ -55,10 +55,8 @@ const ROUTES = [
+   ["/work/vcl-ph/", "VCL Philippines case study"],
+   ["/work/avante/", "Avante case study"],
+   ["/links/", "the Links page"],
+-  ["/os/", "the creator room"],
+-  ["/os/?mode=room", "the walked creator room"],
+-  ["/os/?mode=world&debug=1", "the streamed world (debug surface)"],
+-  ["/os/desktop/", "the desktop"],
++  ["/os/", "the world route, which redirects to the desk"],
++  ["/os/desktop/", "the desktop, with AVANTE_OPEN_WORLD.EXE closed"],
+   // The agent terminal is the desk's window with the most chrome of its own: the
+   // permission pill, the lane pill that opens the picker, the profile pill and
+   // the picker's rows are labels inside the same surface the desk has always
+@@ -249,9 +247,10 @@ const thumb = (box) => !box || (box.w >= 44 && box.h >= 44);
+ 
+ {
+   const where = "the walked room at 320×800";
+-  console.log(`\n${where} (/os/?mode=room)`);
++  console.log(`\n${where} (AVANTE_OPEN_WORLD.EXE on the desk)`);
+   await page.setViewportSize({ width: 320, height: 800 });
+-  await page.goto(`${BASE}/os/?mode=room`, { waitUntil: "load", timeout: 45000 });
++  const { openWorld } = await import("./lib/open-world.mjs");
++  await openWorld(page, { origin: BASE, timeout: 45000 });
+   await page.waitForTimeout(2100);
+   if (await page.locator(".rw").count()) {
+     await audit(where);
+@@ -296,7 +295,7 @@ const thumb = (box) => !box || (box.w >= 44 && box.h >= 44);
+       where,
+       id: "surface-not-audited",
+       impact: "serious",
+-      help: "The walked room did not mount from /os/?mode=room for the accessibility audit.",
++      help: "The world did not mount inside AVANTE_OPEN_WORLD.EXE for the accessibility audit.",
+       helpUrl: "",
+       nodes: [],
+       count: 0,
+diff --git a/scripts/check-boot.mjs b/scripts/check-boot.mjs
+index 79a9266c..e18b55fb 100644
+--- a/scripts/check-boot.mjs
++++ b/scripts/check-boot.mjs
+@@ -3,7 +3,7 @@
+    check:boot — the built open world, booted in a real browser.
+ 
+    Every other check here proves a module's logic. This one proves the page
+-   actually mounts: it serves `out/`, loads `/os/?mode=world&debug=1` in
++   actually mounts: it serves `out/`, opens the desk with `debug=1`, presses
+    headless Chromium and fails on any client exception, on the route error
+    boundary, or on a missing debug hook. A `useCallback` dependency that names
+    a `const` declared below it throws only at mount, which is exactly the bug
+@@ -125,7 +125,10 @@ try {
+     }));
+   });
+ 
+-  await page.goto(`${ORIGIN}/os/?mode=world&debug=1&contract=trial`, { waitUntil: "load", timeout: 30000 });
++  // One door: the desk, then AVANTE_OPEN_WORLD.EXE. The review flags ride on
++  // the desk's URL and the world reads them from it.
++  const { openWorld } = await import("./lib/open-world.mjs");
++  await openWorld(page, { origin: ORIGIN, search: "debug=1&contract=trial", timeout: 30000 });
+ 
+   // The HUD paints a frame before the renderer's first ring query, so the
+   // counters are part of the readiness condition: misses > 0 means the streamer
+diff --git a/scripts/check-hud.mjs b/scripts/check-hud.mjs
+index 116b3ce6..24e84c2e 100644
+--- a/scripts/check-hud.mjs
++++ b/scripts/check-hud.mjs
+@@ -115,7 +115,8 @@ try {
+         "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+     });
+     const page = await context.newPage();
+-    await page.goto(`${origin}/os/?mode=world&debug=1`, { waitUntil: "domcontentloaded", timeout: TIMEOUT }).catch(() => {});
++    const { openWorld } = await import("./lib/open-world.mjs");
++    await openWorld(page, { origin, search: "debug=1", timeout: TIMEOUT }).catch(() => {});
+     const hud = await page
+       .waitForSelector('[data-ohud="true"]', { timeout: TIMEOUT })
+       .catch(() => null);
+diff --git a/scripts/check-world-entry.mjs b/scripts/check-world-entry.mjs
+new file mode 100644
+index 00000000..0f2ffb07
+--- /dev/null
++++ b/scripts/check-world-entry.mjs
+@@ -0,0 +1,83 @@
++#!/usr/bin/env node
++/* One door into Avante Open World.
++
++   The game used to have many: a hero button, a rail door, a `?mode=room` URL
++   and a route that booted the scene. All of them are gone. This gate fails if
++   one comes back, and it fails if the one door is missing.
++
++   Run: node scripts/check-world-entry.mjs */
++
++import { readFileSync, readdirSync, statSync } from "node:fs";
++import { join, relative } from "node:path";
++
++const ROOT = process.cwd();
++const SKIP = new Set(["node_modules", ".next", "out", ".git", "public", "patches", "packages", "licences"]);
++
++const files = [];
++const walk = (dir) => {
++  for (const entry of readdirSync(dir)) {
++    if (SKIP.has(entry)) continue;
++    const path = join(dir, entry);
++    const stat = statSync(path);
++    if (stat.isDirectory()) walk(path);
++    else if (/\.(js|mjs|jsx)$/.test(entry)) files.push(path);
++  }
++};
++walk(ROOT);
++
++/* A link into the scene, in any spelling the tree has used. The world route is
++   `/os`; the desk is `/os/desktop`. `url: "/os"` in the redirect page's own
++   metadata is not a link, so the patterns name an href. */
++const FORBIDDEN = [
++  [String.raw`href="/os"`, "href=\"/os\""],
++  [String.raw`href={'/os'}`, "href={'/os'}"],
++  [String.raw`href={"/os"}`, "href={\"/os\"}"],
++  [String.raw`/os/\?mode=`, "/os/?mode=…"],
++  [String.raw`/os\?mode=`, "/os?mode=…"],
++  [String.raw`\?mode=world`, "?mode=world"],
++  [String.raw`\?mode=open-world`, "?mode=open-world"],
++];
++
++/* This gate and the door helper name the forbidden spellings on purpose. */
++const SELF = new Set(["scripts/check-world-entry.mjs", "scripts/lib/open-world.mjs"]);
++
++const bad = [];
++for (const file of files) {
++  const rel = relative(ROOT, file);
++  if (SELF.has(rel)) continue;
++  const text = readFileSync(file, "utf8").split("\n");
++  text.forEach((line, index) => {
++    if (line.trimStart().startsWith("*") || line.trimStart().startsWith("//")) return;
++    for (const [pattern, label] of FORBIDDEN) {
++      if (new RegExp(pattern).test(line)) bad.push(`${rel}:${index + 1}  ${label}  ${line.trim().slice(0, 90)}`);
++    }
++  });
++}
++
++/* The one door: an app with the visible extension, in the registry, the dock
++   and the app body, plus a window that says what the build is. */
++const required = [
++  ["lib/desktop/apps.js", /title: "AVANTE_OPEN_WORLD\.EXE"/],
++  ["lib/desktop/apps.js", /DOCK_APPS = \[[^\]]*"openworld"/],
++  ["components/desktop/AppBody.js", /openworld: OpenWorld/],
++  ["components/OpenWorldApp.js", /releases\/latest/],
++  ["app/os/page.js", /WorldRedirect/],
++];
++const missing = required.filter(([file, pattern]) => {
++  try {
++    return !pattern.test(readFileSync(join(ROOT, file), "utf8"));
++  } catch {
++    return true;
++  }
++});
++
++if (bad.length) {
++  console.error(`check-world-entry — ${bad.length} direct world link(s) left:`);
++  for (const row of bad) console.error(`  ✗ ${row}`);
++}
++if (missing.length) {
++  console.error(`check-world-entry — the one door is incomplete:`);
++  for (const [file, pattern] of missing) console.error(`  ✗ ${file} does not match ${pattern}`);
++}
++if (bad.length || missing.length) process.exit(1);
++console.log(`check-world-entry — ok: ${files.length} source files, no direct world link, one door (AVANTE_OPEN_WORLD.EXE)`);
+diff --git a/scripts/check-world.mjs b/scripts/check-world.mjs
+index 4c53e74e..f918743c 100644
+--- a/scripts/check-world.mjs
++++ b/scripts/check-world.mjs
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env node
+ /* ---------------------------------------------------------------------------
+-   check:world — the guard that would have caught a dead `/os/?mode=world`.
++   check:world — the guard that opens the desk, presses AVANTE_OPEN_WORLD.EXE and
++   checks the world inside that window.
+ 
+    A green build that serves a route the browser cannot boot is worse than a red
+    one, so this drives the *production export* in real Chromium and fails on:
+@@ -110,14 +111,15 @@ page.on("console", (message) => {
+   if (message.type() === "error") consoleErrors.push(message.text());
+ });
+ 
+-const target = `${origin}/os/?mode=world&debug=1`;
++const target = `${origin}/os/desktop/?debug=1`;
+ let canvasUp = false;
+ try {
+-  await page.goto(target, { waitUntil: "domcontentloaded", timeout: TIMEOUT });
+-  await page.waitForSelector("canvas", { timeout: TIMEOUT });
++  // The desk, then the one door: AVANTE_OPEN_WORLD.EXE.
++  const { openWorld } = await import("./lib/open-world.mjs");
++  await openWorld(page, { origin, search: "debug=1", timeout: TIMEOUT });
+   canvasUp = true;
+ } catch {
+-  report(`no <canvas> on ${target} within ${TIMEOUT} ms`);
++  report(`no world canvas behind ${target} within ${TIMEOUT} ms`);
+ }
+ 
+ const body = await page.evaluate(() => document.body?.innerText?.slice(0, 2000) || "").catch(() => "");
+diff --git a/scripts/contrast-audit.mjs b/scripts/contrast-audit.mjs
+index f12a9368..03366933 100644
+--- a/scripts/contrast-audit.mjs
++++ b/scripts/contrast-audit.mjs
+@@ -62,9 +62,9 @@ const ROOT = ROOM ? ".rw" : RAIL ? ".page.rd .rd-rail-actions" : DESK ? '.desk[d
+ // The desk walk opens the re-shelled desk plain: the desk's own text is on one
+ // glass surface, so one pass is the whole of it. The room walk opens the
+ // first-person surface the way `?mode=room` does.
+-const START = ROOM
+-  ? `${URL.replace(/\/$/, "")}/os/?mode=room`
+-  : DESK ? `${URL.replace(/\/$/, "")}/os/desktop/${DESK_APP ? `?app=${DESK_APP}` : ""}` : URL;
++// The room walk opens the one door: the desk, then AVANTE_OPEN_WORLD.EXE.
++const START = DESK ? `${URL.replace(/\/$/, "")}/os/desktop/${DESK_APP ? `?app=${DESK_APP}` : ""}` : URL;
++const OPEN_WORLD = ROOM;
+ import { existsSync } from "node:fs";
+ // A local Chrome when this machine has one, otherwise the browser Playwright
+ // installed — the hard-coded path only ever worked on one Windows machine.
+@@ -90,7 +90,12 @@ page.on("console", (m) => {
+ 
+ // RASTER is the panel whose chrome the sweep is for, so the desk walk opens
+ // the folder on it and everything .wb-* is mounted.
+-await page.goto(START, { waitUntil: "load", timeout: 45000 });
++if (OPEN_WORLD) {
++  const { openWorld } = await import("./lib/open-world.mjs");
++  await openWorld(page, { origin: URL.replace(/\/$/, ""), timeout: 45000 });
++} else {
++  await page.goto(START, { waitUntil: "load", timeout: 45000 });
++}
+ await page.waitForTimeout(1600);
+ 
+ if (ZOOM !== 100) {
+diff --git a/scripts/lib/open-world.mjs b/scripts/lib/open-world.mjs
+new file mode 100644
+index 00000000..de152689
+--- /dev/null
++++ b/scripts/lib/open-world.mjs
+@@ -0,0 +1,17 @@
++/* The one door, for the checks.
++
++   Every harness that used to load the world's old route now opens the desk and
++   presses AVANTE_OPEN_WORLD.EXE, because that is the only way a visitor gets
++   in. The world still reads `?debug=1` and the review flags off the URL, so a
++   caller passes them as `search` and the desk carries them through. */
++
++export const WORLD_DOOR = "/os/desktop/";
++
++export async function openWorld(page, { origin, search = "", waitFor = "canvas", timeout = 30000 } = {}) {
++  const query = search ? `?${search}` : "";
++  await page.goto(`${origin}${WORLD_DOOR}${query}`, { waitUntil: "domcontentloaded", timeout });
++  const icon = await page.waitForSelector(".desk-icon", { timeout });
++  await icon.click();
++  await page.waitForSelector(waitFor, { timeout });
++  return page;
++}
+diff --git a/scripts/shoot-world.mjs b/scripts/shoot-world.mjs
+index a3424806..1ce0b1b6 100644
+--- a/scripts/shoot-world.mjs
++++ b/scripts/shoot-world.mjs
+@@ -28,7 +28,7 @@ const flag = (name, fallback) => {
+   return index >= 0 && argv[index + 1] ? argv[index + 1] : fallback;
+ };
+ 
+-const URL = flag("url", "http://127.0.0.1:3000") + "/os?mode=world";
++const ORIGIN = flag("url", "http://127.0.0.1:3000");
+ const OUT = resolve(ROOT, flag("out", "qa-reports/world-pass"));
+ const PREFIX = flag("prefix", "world");
+ const SETTLE_MS = Number(flag("settle", "18000"));
+@@ -53,7 +53,9 @@ for (const size of WIDTHS) {
+   const page = await context.newPage();
+   const errors = [];
+   page.on("pageerror", (error) => errors.push(error.message));
+-  await page.goto(URL, { waitUntil: "domcontentloaded", timeout: 120000 });
++  // The one door: the desk, then AVANTE_OPEN_WORLD.EXE.
++  const { openWorld } = await import("./lib/open-world.mjs");
++  await openWorld(page, { origin: ORIGIN, timeout: 120000 });
+   // The canvas is created before the models arrive; the HUD's own counter is the
+   // honest signal that the stream has landed.
+   await page.waitForSelector("canvas", { timeout: 60000 }).catch(() => {});
+diff --git a/scripts/workbench-browser.mjs b/scripts/workbench-browser.mjs
+index 3a9f1d1b..e316f48f 100644
+--- a/scripts/workbench-browser.mjs
++++ b/scripts/workbench-browser.mjs
+@@ -1,5 +1,7 @@
+ import assert from "node:assert/strict";
+ import { chromium } from "playwright";
++// The world has one door now: the desk, then AVANTE_OPEN_WORLD.EXE.
++import { openWorld } from "./lib/open-world.mjs";
+ 
+ const base = (process.env.BASE || "http://127.0.0.1:3001").replace(/\/$/, "");
+ const browser = await chromium.launch({ headless: true, args: ["--autoplay-policy=no-user-gesture-required"] });
+@@ -189,7 +191,7 @@ try {
+   // rather than a spiral whose heading depends on how many sim-seconds a cold
+   // runner granted each held key. The spiral in walkToPrompt stays as the
+   // fallback for any heading the flag does not cover.
+-  await page.goto(`${base}/os/?mode=room&facing=desk`, { waitUntil: "domcontentloaded" });
++  await openWorld(page, { origin: base, search: "facing=desk" });
+   // The HUD is the room's own nameplate: the district card says where the
+   // player is standing, and the radar draws the map beside it.
+   const district = page.locator(".rw-district .rw-card-label");
+@@ -213,7 +215,7 @@ try {
+   assert.equal(await page.locator(".rw").count(), 0, "the door back leaves the walk");
+ 
+   /* ---------- the streamed city ---------- */
+-  await page.goto(`${base}/os/?mode=room&debug=1`, { waitUntil: "domcontentloaded" });
++  await openWorld(page, { origin: base, search: "debug=1" });
+   const placeLabel = page.locator(".rw-district .rw-card-label");
+   await placeLabel.waitFor({ timeout: 25000 });
+   await page.locator(".rw-actions .rw-btn").first().waitFor({ timeout: 20000 });
+@@ -295,7 +297,7 @@ try {
+   // The HUD's switches are controls, not decor: each flips its own state. The
+   // stream line is the room's scene state, and the low-poly switch is the PS1
+   // look the district grew up with, kept as a toggle.
+-  await page.goto(`${base}/os/?mode=room`, { waitUntil: "domcontentloaded" });
++  await openWorld(page, { origin: base });
+   await page.locator(".rw").waitFor({ timeout: 20000 });
+   // The clean HUD does not print the stream card, so the scene's state lives on
+   // the shell where a visitor's assistive tech and this check both read it.

@@ -1,0 +1,74 @@
+# Avante Open World — the Windows binary.
+#
+# This file is published with the patch set and lands as
+# `.github/workflows/windows-build.yml` in shycodelix-site. It was NOT touched in
+# the consumer repo by this pass, and it has NOT been run: no Windows runner and
+# no Rust toolchain exist where the set was cut. Treat the first run as the
+# first real test.
+#
+# It builds the exported site into a Tauri shell and uploads the plain `.exe`
+# (`--no-bundle`, so no installer and no icon set is needed). Free tooling only:
+# Node, Rust (MIT/Apache-2.0), Tauri (MIT/Apache-2.0), windows-latest.
+
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the site
+        run: npm ci --no-audit --no-fund
+
+      - name: Export the site
+        run: npm run build:export
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust build cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Build the .exe
+        run: npm exec --yes --package @tauri-apps/cli@^2 -- tauri build --no-bundle --target x86_64-pc-windows-msvc
+
+      - name: Name the artifact
+        shell: pwsh
+        run: |
+          $src = "src-tauri/target/x86_64-pc-windows-msvc/release/avante-open-world.exe"
+          if (-not (Test-Path $src)) { throw "no .exe at $src" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item $src dist/AVANTE_OPEN_WORLD-windows-x64.exe
+          Get-Item dist/AVANTE_OPEN_WORLD-windows-x64.exe | Select-Object Name, Length
+
+      - name: Upload the artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: avante-open-world-windows
+          path: dist/AVANTE_OPEN_WORLD-windows-x64.exe
+          if-no-files-found: error
+
+      - name: Attach it to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/AVANTE_OPEN_WORLD-windows-x64.exe
