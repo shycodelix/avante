@@ -54,7 +54,17 @@ jobs:
         # `scripts/passes/<id>.mjs` holds the patch logic and the push to the
         # target repo. No pass for the item exits 78, and the claim is released.
         # continue-on-error keeps the release step reachable.
+        #
+        # GITHUB_TOKEN is passed in by hand on purpose: Actions does not put the
+        # job's token into the environment for a step, so a pass that reads
+        # `process.env.GITHUB_TOKEN` got nothing and failed with "no token in the
+        # environment" while the token sat one indirection away. Three runs in a
+        # row died on that. `github.token` is the same value as
+        # `secrets.GITHUB_TOKEN`, and `permissions: contents: write` above is what
+        # gives it the right to push.
         continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/ava-worker.mjs pass
 
       - name: Mark the row done with the commit the pass landed
