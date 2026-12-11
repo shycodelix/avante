@@ -16,7 +16,7 @@ capture, not this pass's.
 |---|---|---|---|
 | 1 | Small passes, not giant ones | `done` (rule) | Each engine section is its own commit: `9ae9286` policy, `f01bf92` plugins, `fb95920` embedded, `4c40268` commands. |
 | 2 | Main always shippable | `done` (rule) | Every commit above passed `node --test scripts/test-{policy,intents,plugins,embedded,ai-cli}.mjs` before the next one; 69/69 at the tip. |
-| 3 | Split the deploys | `blocked: needs Andy` | Held: a second Vercel project must exist before the patch lands.  Andy said GO. `patches/site-split-deploys/0001` (`e95ff71`, site `37bb1e7`): `build:world` and `build:pages`, each redirecting the other surface's routes; `docs/DEPLOYS.md` has the one-time Vercel steps. Gate 5/5. |
+| 3 | Split the deploys | `cancelled` — Andy now wants one deployment | Closed, not built. `patches/site-split-deploys/0001` (`e95ff71`, site `37bb1e7`) stays cut and unpublished; do not land it. The site deploys as one project from `main`. |
 | 4 | Mobile first | `open` | Every capture Andy sends must arrive at 390 first. No capture exists yet in this run. |
 | 5 | Definition of done | `open` | The gate-and-capture rule stands; captures are Andy's. |
 
@@ -87,9 +87,9 @@ capture, not this pass's.
 ### Totals
 
 7 done on existing code or a check (#1, #2, #32, #34, #44, #45, #46), 3
-published and not landed (#6, #25, #47), 2 partial (#15, #33), 3 blocked on a
-decision or a project only Andy can make (#3, #26, #27), and 34 open with the
-file or the next change named.
+published and not landed (#6, #25, #47), 2 partial (#15, #33), 2 blocked on a
+decision only Andy can make (#26, #27), 1 cancelled (#3 — one deployment), and
+34 open with the file or the next change named.
 
 #46 is closed: its cache was already in `src/app/api/chiro/route.ts`
 (`revalidate = 1800`, an ETag, `stale-while-revalidate=86400`), so it is not
