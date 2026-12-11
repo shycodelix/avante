@@ -16,7 +16,7 @@
    no other way to be green.
    --------------------------------------------------------------------------- */
 
-import { appendFileSync, existsSync } from "node:fs";
+import { appendFileSync, existsSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -49,6 +49,30 @@ export function passPath(item, root = ROOT) {
   return resolve(root, "scripts", "passes", `${item}.mjs`);
 }
 
+/**
+ * A failure nobody can read costs a turn every time.
+ *
+ * The job log is cut before the real error often enough that this is the rule
+ * now: the last 40 lines go to `pass-failure.log` and every line is printed as
+ * an annotation, which GitHub keeps in the summary even when the log is short.
+ */
+export function reportFailure(item, error, { root = ROOT } = {}) {
+  const text = [error?.stdout, error?.stderr, error?.message, String(error)]
+    .filter(Boolean)
+    .join("\n")
+    .trim();
+  const lines = text.split("\n").filter(Boolean);
+  const tail = lines.slice(-40);
+  try {
+    writeFileSync(resolve(root, "pass-failure.log"), `${item} failed\n${text}\n`);
+  } catch (writeError) {
+    // A read-only tree must not hide the error either: say the file is missing.
+    process.stdout.write(`::warning::could not write pass-failure.log: ${writeError?.message || writeError}\n`);
+  }
+  for (const line of tail) process.stdout.write(`::error::${line.replace(/[\r\n]+/g, " ")}\n`);
+  return tail.join("\n");
+}
+
 async function runPass(item, root = ROOT) {
   const file = passPath(item, root);
   if (!existsSync(file)) return { ok: false, code: NO_PASS, reason: `no pass for ${item} at scripts/passes/${item}.mjs` };
@@ -56,9 +80,17 @@ async function runPass(item, root = ROOT) {
   if (typeof mod.default !== "function") {
     return { ok: false, code: 1, reason: `scripts/passes/${item}.mjs has no default export` };
   }
-  const result = await mod.default({ root, item });
-  if (!result || !result.sha) return { ok: false, code: 1, reason: `the pass for ${item} returned no commit` };
-  return { ok: true, ...result };
+  try {
+    const result = await mod.default({ root, item });
+    if (!result || (!result.sha && !result.dryRun)) {
+      reportFailure(item, new Error("the pass returned no commit"), { root });
+      return { ok: false, code: 1, reason: `the pass for ${item} returned no commit` };
+    }
+    return { ok: true, ...result };
+  } catch (error) {
+    reportFailure(item, error, { root });
+    return { ok: false, code: 1, reason: String(error?.message || error).split("\n")[0] };
+  }
 }
 
 async function main(argv, env = process.env) {

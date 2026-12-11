@@ -13,9 +13,10 @@ import { mkdtempSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { PUSH_TRIES, pushWithRebase } from "../lib/git-push.mjs";
+
 const REPO = "https://github.com/shycodelix/avante.git";
 const FILES = ["registry/README.md", "docs/SKILLS.md"];
-const PUSH_TRIES = 3;
 
 const README = `# The registries
 
@@ -98,22 +99,17 @@ export default async function pass({ argv = process.argv } = {}) {
       "commit", "--quiet", "-m", "docs(skills): the registries are documented, and the doc is checked\n\nAdding a skill or an MCP server is an edit to a JSON row. This says where the\nrows are, what each field means, and how the document is kept honest."]);
     for (const file of FILES) if (!existsSync(join(cwd, file))) throw new Error(`${file} is missing after the pass`);
 
-    for (let attempt = 1; attempt <= PUSH_TRIES; attempt += 1) {
-      git(cwd, ["fetch", "--quiet", "origin", branch]);
-      try {
-        git(cwd, ["rebase", "--quiet", `origin/${branch}`]);
-        git(cwd, ["push", "--quiet", "origin", `HEAD:${branch}`]);
-        const sha = git(cwd, ["rev-parse", "--short", "HEAD"]).trim();
-        process.stdout.write(`R-019 — pushed ${sha}\n`);
-        return { sha, repo: "shycodelix/avante", landed: true };
-      } catch (error) {
-        if (attempt === PUSH_TRIES) {
-          const out = [error.stdout, error.stderr].filter(Boolean).join("\n").trim().split("\n").slice(-8).join("\n");
-          throw new Error(`could not push after ${PUSH_TRIES} tries\n${out}`);
-        }
-      }
-    }
-    throw new Error("unreachable");
+    // The rebuild commit fires on nearly every push, so the push is expected to
+    // lose a race at least once. One helper, three tries, git's words on failure.
+    const { attempts } = pushWithRebase({
+      gitRun: (args) => git(cwd, args),
+      branch,
+      sleep: (ms) => execFileSync(process.execPath, ["-e", `setTimeout(() => {}, ${ms})`]),
+      note: (line) => process.stdout.write(`${line}\n`),
+    });
+    const sha = git(cwd, ["rev-parse", "--short", "HEAD"]).trim();
+    process.stdout.write(`R-019 — pushed ${sha} on attempt ${attempts}\n`);
+    return { sha, repo: "shycodelix/avante", landed: true };
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

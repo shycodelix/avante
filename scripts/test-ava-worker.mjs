@@ -4,9 +4,11 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-import { NO_PASS, passPath, readClaim } from "./ava-worker.mjs";
+import { NO_PASS, passPath, readClaim, reportFailure } from "./ava-worker.mjs";
 
 const ledger = [
   "| R-001 | done | shycodelix-site | `a.js` | `[x] abc1234 2026-12-11T01:00Z` | proof | — |",
@@ -42,4 +44,15 @@ test("the ledger on disk is readable by the worker's parser", () => {
   // R-010 is now done, so the worker must refuse to work it again.
   assert.equal(rows.ok, false);
   assert.match(rows.reason, /already done|not claimed|no row/);
+});
+
+test("a pass failure is readable: annotations, and the last 40 lines on disk", () => {
+  const root = mkdtempSync(join(tmpdir(), "ava-fail-"));
+  const error = new Error("Command failed: git push");
+  error.stderr = ["push attempt 3 of 3 failed:", "! [rejected] master -> master (non-fast-forward)", "hint: Updates were rejected"].join("\n");
+  const tail = reportFailure("R-019", error, { root });
+  assert.match(tail, /non-fast-forward/);
+  const file = readFileSync(join(root, "pass-failure.log"), "utf8");
+  assert.match(file, /R-019 failed/);
+  assert.match(file, /non-fast-forward/);
 });
