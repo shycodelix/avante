@@ -11,7 +11,7 @@
   "files": {
     "docs/AVA_MEMORY.md": "38fcf892a36220a4df3e0982b45d5aa7bac4ea52af566a2880ca83afc820979a",
     "docs/ENGINE_CONTRACT.md": "6c736250ab1954ad368b80fa7cb6232437dabb8665759bf2e30db14b04904052",
-    "docs/ROADMAP_LEDGER.md": "66e1614304a83b0eef32807adcda4cef72cc5cc841bf33fef51b1946a3261ba9",
+    "docs/ROADMAP_LEDGER.md": "00a7e46afafde83c74b4ca4233701418cd593bf334d761e5b8a7cdb94c27bc87",
     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
     "src/ai-cli.js": "f3f0a7f5a8dbfe6547c9f345dfd771d1ccfdba72cbbf974bb30a460ac83cb34d",
     "src/app.js": "0f399a594181daa97177702ea78076966ce36d1ed3ba6b2a5fd50550a401d07d",
