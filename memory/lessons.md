@@ -1,0 +1,14 @@
+# What broke, and why
+
+Each line is a fault that cost real time. Read this before touching the same area.
+
+- **The bot printed the model's thinking.** `replyFrom` read `message.reasoning`, `reasoning_content` and `data.reasoning` as answers. Fixed: a lane that sends only reasoning is an empty reply, and `stripThinking()` removes planning lines before the length cap. `db6f5cd`.
+- **The bot saw an empty message.** The prompt was right in the tree, so the fault is in the live shell path or the update parse, not the prompt. Reproduce through `api/shell` with a fake update before guessing.
+- **A green build read as red.** The rebuild commit lost a race on `master` and `git push` was refused as non-fast-forward. Fixed: rebase and retry three times, then fail with the reason.
+- **A workflow file cannot be pushed by a workflow.** `GITHUB_TOKEN` is refused. Buffy lands those with the GitHub app.
+- **`buffy.yml` was invalid YAML**: a plain scalar with `": "` in it. Quote such strings.
+- **A patch set outside the repo is empty.** Registries and specs must be committed, or a pass reads nothing.
+- **The lane pool fell to the slowest lane.** All five lanes answered a health probe, but the router counted zero ready, so every reply fell through to Pollinations. Readiness must come from the probe result, not a flag nobody sets.
+- **A keyword matched inside a word.** `ui` matched inside "build", so a Rust change picked a design skill. Keywords match whole words; non-ASCII keywords stay substrings.
+- **Two skills of the same kind ran together.** `frontend-design` and `impeccable` both fired. Rows carry a `group`; only the better one runs.
+- **A test asserted the bug.** An old test said a reasoning-only reply "did answer". When a fix contradicts a test, the test may be the bug: change it and say why in the comment.
