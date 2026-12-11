@@ -28,7 +28,7 @@ the live read, not an intention.
 | R-008 | `/model` and `/status` name the model id, lane, last ms and the money | shycodelix-site | `app/api/telegram/webhook/route.server.js` | `[x] 8980a06 2026-12-11T01:46Z` | `node --test scripts/test-telegram-webhook.mjs` 19/19; landed by the worker run `48690045018` (success) at site `8980a06` | — |
 | R-009 | clipfarm style decks and an EDL cut list a CLI and the desk can ask for | shycodelix/clipfarm | `crates/clipfarm-core/src/style_profile.rs`, `crates/clipfarm-cli/src/main.rs`, `crates/clipfarm-app/src/app.rs` | `[x] e2ad371d 2026-12-11T01:20Z` | run `48688950852` success: `cargo fmt --check`, `cargo build/test --workspace`; core 115/115; CLI printed a real EDL | — |
 | R-010 | esports live stats block, no fake numbers, READY deploy id | shycodelix/avanteesports | `src/app/api`, `src/app/matches` | `[!] waiting-on-andy` | — | deploy |
-| R-011 | Site lint pass to zero, or a written allowlist with one reason per line | shycodelix-site | `eslint.config.*`, `scripts/` | `[ ]` | — | — |
+| R-011 | Site lint pass to zero, or a written allowlist with one reason per line | shycodelix-site | `eslint.config.*`, `scripts/` | `[~] run 48691259667` | — | — |
 | R-012 | GTA-style graphics pass | shycodelix-site | `components/`, `public/` | `[ ]` | — | — |
 | R-013 | Andy's 49-item list, in order | shycodelix-site | per item | `[ ]` | — | — |
 | R-014 | Manager renamed to Ava (`/ava`, `/buffy` kept as alias, rail) | shycodelix/avante | `packages/avante-engine-sdk/src/ai-cli.js`, `docs/CLI.md` | `[x] f823754 2026-12-11T01:52Z` | `node --test scripts/test-ai-cli.mjs` 44/44: `/buffy` parses to `ava` with `known: true`, and the list names both | — |
