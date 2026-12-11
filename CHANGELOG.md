@@ -140,6 +140,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4450dd3)
 - rebuild the avante engine (60cb5c0)
 - rebuild the avante engine (e1460d0)
 - rebuild the avante engine (43683d7)
@@ -302,6 +303,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- the decisions log (3428806)
+- who Andy is, in the repo Ava reads (2735e55)
+- the twelve rules, one for one (21bc675)
+- the lessons log (d456d7c)
 - R-019 is not claimed until a run holds it (5913ec6)
 - R-020 has no run id yet, so it is not claimed (8c89a9a)
 - record the deploy id for R-010 (daec342)
@@ -406,4 +411,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 487 commits scanned -->
+<!-- 492 commits scanned -->
