@@ -83,6 +83,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the merge took both deletions and left nine commands (c1d777f)
+- one entry per command, in the order the pin names (2c2f2c9)
 - a pass reads GITHUB_TOKEN instead of demanding a secret (a28794a)
 - a pass rebases and retries its push, and a failure is readable (249891d)
 - R-019's pass stages its new file, and the lane patch is rebased (ce174f0)
@@ -149,6 +151,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a7b0e4c)
 - rebuild the avante engine (c21c125)
 - rebuild the avante engine (bb4a4c4)
 - rebuild the avante engine (8164ed0)
@@ -454,4 +457,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 621 commits scanned -->
+<!-- 626 commits scanned -->
