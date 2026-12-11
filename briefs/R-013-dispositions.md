@@ -43,7 +43,7 @@ capture, not this pass's.
 | 22 | Keyboard navigation and reduced motion on the desk | `open` | Focus rings and `prefers-reduced-motion`. |
 | 23 | Finish `wangan`, then the other two games | `open` | `wangan` first, with save migration from `WMMTD_XYZ.EXE`. |
 | 24 | Local high scores with a name prompt | `open` | Depot module. |
-| 25 | TOOLS sensitivity tests and a one-line explainer | `done` (tests) | `patches/site-tools-sens-tests/0001` (`8094350`, site `cc70347`): `scripts/test-tools-sens.mjs` proves the four named presets are one 21.38 cm turn, that the conversion keeps it, and that a zero sensitivity is refused; 5/5 in the clone. It found that `0.382 → cs2` gives `1.2154545`, so the table's `1.2145892` is a rounded preset — the test allows 0.1%. The one-line explainer under each tool is still `open`; it needs a capture to judge. |
+| 25 | TOOLS sensitivity tests and a one-line explainer | `published` | `patches/site-tools-sens-tests/0001` (`8094350`, site `cc70347`) is published but not landed yet. It adds `scripts/test-tools-sens.mjs` proves the four named presets are one 21.38 cm turn, that the conversion keeps it, and that a zero sensitivity is refused; 5/5 in the clone. It found that `0.382 → cs2` gives `1.2154545`, so the table's `1.2145892` is a rounded preset — the test allows 0.1%. The one-line explainer under each tool is still `open`; it needs a capture to judge. |
 | 26 | Three case studies with real numbers | `blocked: needs Andy` | Question: may the site name the real event, clip set and build, or should they stay anonymised? |
 | 27 | A 60-second showreel on the home page | `blocked: needs Andy` | Question: which footage may go public? The cut itself is clipfarm work. |
 | 28 | One call to action per page | `open` | Content decision that needs his pick of the one action. |
@@ -78,7 +78,7 @@ capture, not this pass's.
 | # | item | state | where it stands |
 |---|---|---|---|
 | 44 | Lock one colourway | `blocked: needs Andy` | Question: which colourway is the brand, and which two become the setting? |
-| 45 | A real logo file: SVG favicon and an avatar | `open` | `<AvanteLogo />` exists; the two files do not. |
+| 45 | A real logo file: SVG favicon and an avatar | `published` | `patches/esports-logo-files/0001` (`7b6f8ea`, esports `4ebe365`): `src/app/icon.svg` is byte-identical to the mark, and `public/brand/avante-avatar.svg` is a 512 square of the same drawing on the brand ground. `svgo` parsed both in the gate. The 16 px read is still a picture nobody has taken. |
 | 46 | Check `chiro.gg` terms, cache server-side with a TTL | `blocked: needs Andy` | Question: may the site call `chiro.gg` publicly, or do we cache and credit it? It is his account and his terms. |
 | 47 | Roster, schedule and results with real data | `blocked: needs Andy` | Question: where does the real roster and schedule come from — a spreadsheet, or the provider? |
 | 48 | A sponsorship/contact form | `open` | Needs a form endpoint; the site already has a server. |
@@ -86,9 +86,9 @@ capture, not this pass's.
 
 ### Totals
 
-4 done (#1, #25, #32, #34), 2 partial (#15, #33), 6 blocked on a decision
-only Andy can make (#3, #26, #27, #44, #46, #47), and 37 open with the file or
-the next change named.
+3 done by a check or a rule (#1, #32, #34), 2 published and not landed (#25,
+#45), 2 partial (#15, #33), 6 blocked on a decision only Andy can make (#3,
+#26, #27, #44, #46, #47), and 36 open with the file or the next change named.
 
 ## What this run did instead, and why
 
