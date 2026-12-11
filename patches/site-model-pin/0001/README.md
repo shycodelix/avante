@@ -27,3 +27,9 @@ Supersedes `patches/site-model-picker/0001`, which did not land.
 This pass publishes a patch set into `shycodelix/avante`. It does not push to the
 consumer: its token has no rights there (run `48704459589`). The item is marked
 `[x]` by whoever lands the patch, with the consumer's own commit as the proof.
+
+## It also applies at `333965e`
+
+The site moved once after this set was cut (`2943d2a4 → 333965ea`, a merge that
+puts the webhook's `/plugins` and `/awake` on the real host). `git apply --check`
+on a clean clone of `333965e` passes, so apply it there.
