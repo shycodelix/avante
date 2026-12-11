@@ -16,7 +16,7 @@ capture, not this pass's.
 |---|---|---|---|
 | 1 | Small passes, not giant ones | `done` (rule) | Each engine section is its own commit: `9ae9286` policy, `f01bf92` plugins, `fb95920` embedded, `4c40268` commands. |
 | 2 | Main always shippable | `done` (rule) | Every commit above passed `node --test scripts/test-{policy,intents,plugins,embedded,ai-cli}.mjs` before the next one; 69/69 at the tip. |
-| 3 | Split the deploys | `published` | Andy said GO. `patches/site-split-deploys/0001` (`e95ff71`, site `37bb1e7`): `build:world` and `build:pages`, each redirecting the other surface's routes; `docs/DEPLOYS.md` has the one-time Vercel steps. Gate 5/5. |
+| 3 | Split the deploys | `blocked: needs Andy` | Held: a second Vercel project must exist before the patch lands.  Andy said GO. `patches/site-split-deploys/0001` (`e95ff71`, site `37bb1e7`): `build:world` and `build:pages`, each redirecting the other surface's routes; `docs/DEPLOYS.md` has the one-time Vercel steps. Gate 5/5. |
 | 4 | Mobile first | `open` | Every capture Andy sends must arrive at 390 first. No capture exists yet in this run. |
 | 5 | Definition of done | `open` | The gate-and-capture rule stands; captures are Andy's. |
 
@@ -24,7 +24,7 @@ capture, not this pass's.
 
 | # | item | state | where it stands |
 |---|---|---|---|
-| 6 | Lighting: one HDRI, one sun, ACES, matched fog | `open` | `components/openworld/render3d.js` — needs a capture to tune against. |
+| 6 | Lighting: one HDRI, one sun, ACES, matched fog | `published` | The four rules were already true in `components/openworld/render3d.js`: a PMREM'd HDRI per hour with a synthetic fallback, one `DirectionalLight` that casts every shadow, `ACESFilmicToneMapping`, and one `applyMood()` that sets fog colour, fog density, exposure and sun from the same palette. `patches/site-lighting-report/0001` (`c036eee`) adds the measurement — `stats().lighting` — and a gate that fails on a second sun, a second fog or a non-ACES mapping; 5/5. **No value was tuned**: that needs a capture of `/os` at 390 and 1440 wide, devicePixelRatio 2, with `stats().lighting`. |
 | 7 | Roughness variation and normal maps | `open` | Material library in the same file; needs the asset set. |
 | 8 | One reflective surface | `open` | Not started; pick the phone screen, not the road, so the cost is bounded. |
 | 9 | Props within 2 cm of the floor, as a gate | `open` | `scripts/check-fidelity.mjs` has the shape to copy; needs the scene's bbox read. |
@@ -77,22 +77,20 @@ capture, not this pass's.
 
 | # | item | state | where it stands |
 |---|---|---|---|
-| 44 | Lock one colourway | `published` | Andy said black and white is the brand. `patches/esports-mono-default/0001` (`8f81ce4`, esports `f0da852`): a `mono` capsule is the default and first; colour stays a setting. Gate imports the parsed module. |
-| 45 | A real logo file: SVG favicon and an avatar | `published` | `patches/esports-logo-files/0001` (`7b6f8ea`, esports `4ebe365`): `src/app/icon.svg` is byte-identical to the mark, and `public/brand/avante-avatar.svg` is a 512 square of the same drawing on the brand ground. `svgo` parsed both in the gate. The 16 px read is still a picture nobody has taken. |
+| 44 | Lock one colourway | `done` | Andy said black and white is the brand. `patches/esports-mono-default/0001` (`8f81ce4`, esports `f0da852`): a `mono` capsule is the default and first; colour stays a setting. Gate imports the parsed module. |
+| 45 | A real logo file: SVG favicon and an avatar | `done` | `patches/esports-logo-files/0001` (`7b6f8ea`, esports `4ebe365`): `src/app/icon.svg` is byte-identical to the mark, and `public/brand/avante-avatar.svg` is a 512 square of the same drawing on the brand ground. `svgo` parsed both in the gate. The 16 px read is still a picture nobody has taken. |
 | 46 | Check `chiro.gg` terms, cache server-side with a TTL | `done` | Andy said GO. The cache was already true: `src/app/api/chiro/route.ts` has `revalidate = 1800`, an ETag and `stale-while-revalidate=86400`, and the page printed `Source · chiro.gg/data/query`. The credit becomes the shared line in #47. |
-| 47 | Roster, schedule and results with real data | `published` (attribution) | The data source is unchanged; the attribution rule Andy asked for is `patches/esports-source-credit/0001` (`2c495cb`): one `<SourceCredit>` line under the live stats and chiro blocks, and the rule in `docs/ATTRIBUTION.md` and `AGENTS.md`. Real roster and schedule data is still open. |
+| 47 | Roster, schedule and results with real data | `published` (attribution, not landed) | The data source is unchanged; the attribution rule Andy asked for is `patches/esports-source-credit/0001` (`2c495cb`): one `<SourceCredit>` line under the live stats and chiro blocks, and the rule in `docs/ATTRIBUTION.md` and `AGENTS.md`. Real roster and schedule data is still open. |
 | 48 | A sponsorship/contact form | `open` | Needs a form endpoint; the site already has a server. |
 | 49 | Native images with `srcset` and fixed aspect boxes | `open` | Assets are native already; the `srcset` and the boxes are the change. |
 
 ### Totals
 
-3 done by a check or a rule (#1, #32, #34), 2 published and not landed (#25,
-#45), 2 partial (#15, #33), 6 blocked on a decision only Andy can make (#3,
-#26, #27, #44, #46, #47), and 36 open with the file or the next change named.
+7 done on existing code or a check (#1, #2, #32, #34, #44, #45, #46), 3
+published and not landed (#6, #25, #47), 2 partial (#15, #33), 3 blocked on a
+decision or a project only Andy can make (#3, #26, #27), and 34 open with the
+file or the next change named.
 
-## What this run did instead, and why
-
-Sections 20–23 were the dependency: the embedded copy, the memory, the model
-policy and the plugins. Every site item above lands on top of them, and the
-brief's own order puts the process and the engine first. The remaining items
-are one pass each, in this file's order.
+#46 is closed: its cache was already in `src/app/api/chiro/route.ts`
+(`revalidate = 1800`, an ETag, `stale-while-revalidate=86400`), so it is not
+open work and must not be counted as such.
