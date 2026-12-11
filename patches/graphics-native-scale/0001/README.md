@@ -1,6 +1,6 @@
 # 0001 — Hold native resolution and shed effects instead of pixels
 
-Consumer: `shycodelix/shycodelix-site` at **`61a0cbb`**. Patch: `graphics-hold-native-resolution.patch`.
+Consumer: `shycodelix/shycodelix-site` at **`5b7efe9`**. Patch: `graphics-hold-native-resolution.patch`.
 Files: `components/RoomWalk.js`, `components/creator-room/scene.js`, `components/openworld/render3d.js`, `packages/avante-engine/src/device.js`, `scripts/check-fidelity.mjs`, `scripts/test-openworld.mjs`.
 
 The frame governor no longer lowers the render scale. It keeps the picture at
@@ -21,7 +21,7 @@ screenshot review after it lands.
 
 ## How this was checked
 
-- `git apply --check` on a clean tree of `61a0cbb` — ok.
+- `git apply --check` on a clean tree of `5b7efe9` — ok.
 - The patch replays to itself: apply, diff, compare — identical.
 - A failed gate publishes nothing and the pass exits non-zero.
 
