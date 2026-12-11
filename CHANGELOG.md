@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- a router that reads the registry, and integrations as data (082e9bc)
 - R-010's pass lands the esports stats block, and a beat skips a row it cannot work (5896c09)
 - the pass reports the commit it landed, and a pass that did not land keeps the row open (817b77d)
 - a live stats block that counts provider rows, and a patch set to land it (3bd449a)
@@ -76,6 +77,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the model's reasoning is not the answer (da5545c)
 - 0004 without the CI workflow hunk, so the site worker can land it (2dd0d38)
 - a greeting gets a greeting, and the ack never wears his text (daab668)
 - the check compares the facts, not the minute of the write (8ff3fe3)
@@ -137,6 +139,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e1460d0)
 - rebuild the avante engine (43683d7)
 - rebuild the avante engine (db1ef3f)
 - rebuild the avante engine (1354d6d)
@@ -297,6 +300,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-020 has no run id yet, so it is not claimed (8c89a9a)
+- record the deploy id for R-010 (daec342)
 - R-011 measured at zero, and R-018 records how shallow that zero is (99be384)
 - clear a dead claim, unblock R-010, and record why (8173d74)
 - name the landing run for R-007 and R-008 (c813a75)
@@ -398,4 +403,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 477 commits scanned -->
+<!-- 483 commits scanned -->
