@@ -68,6 +68,7 @@ the live read, not an intention.
 | R-044 | R-013 #3: the world deploys apart from the pages | shycodelix-site | `scripts/build-surface.mjs`, `scripts/lib/surface-map.mjs`, `docs/DEPLOYS.md` | `[ ] blocked: needs Andy` | `patches/site-split-deploys/0001` (`e95ff71`) published against site `37bb1e7`: `npm run build:world` and `build:pages`, each replacing the other surface's routes with a redirect page (meta refresh, canonical, script) and writing `out/surface.json`. Gate: `node --test scripts/test-surface-split.mjs` 5/5 — the sets are disjoint, every `app/**/page.js` has exactly one owner, and the redirect page names the other deployment three ways. **Not proven**: a real export and a deploy, which need `npm ci` and Vercel; `docs/DEPLOYS.md` carries the one-time Vercel steps | Andy says the second Vercel project must exist before this lands. Do not land it until he says it does |
 
 | R-045 | R-013 #6: one HDRI, one sun, ACES, a fog that matches | shycodelix-site | `components/openworld/render3d.js` | `[ ]` | `patches/site-lighting-report/0001` (`c036eee`) published against site `169833fe`: `stats().lighting` reports phase, exposure, tone mapping, fog colour and density, whether the environment is the HDRI or the synthetic fallback, the one sun (intensity, colour, height, map size, radius) and the hemisphere fill. No value tuned. Gate: `node --test scripts/check-lighting.mjs` 5/5 (ACES set once, one `DirectionalLight`, one `FogExp2`, fog/exposure/sun all from the phase palette, the snapshot reports them) plus an esbuild parse | land it; then capture `/os` at 390 and 1440, with `stats().lighting` |
+| R-046 | The creator home: archerperezz.net structure leads `/` — portrait hero with role pills, 01 the reach, 02 the portraits, 03 the reels, 04 services & brands, 05 the booking drawer; the reader moves to `/reader-mode` | shycodelix-site | `app/creator.js`, `app/creator.css`, `app/page.js`, `data/reels.js`, `scripts/fetch-reels.mjs`, `components/Creator*.js` | `[x] 4680770 2026-12-11T14:05Z` | pushed to site `main` at `4680770`; CI (lint, checks, export) is the gate and runs on the push. Portraits render only the verified archive frames at native size — the Drive pull (shycorporate, shycodelix, Aseniero, IMG_4795, event folders) is not reachable from this chat and is the named follow-up | the Drive asset pull; the four IG flagship slots (empty until the reel sync pins them) |
 
 ## Next Queue
 
@@ -94,6 +95,15 @@ the table above, not from this list.
   plus reply, not a filter on the empty reply.
 
 ## Log
+
+- 2026-12-11T14:05Z — Ava: the creator home landed on site `main` at `4680770`
+  (`/` is now the archerperezz-style creator page; the reader keeps its file and
+  gains `/reader-mode`). The reels module (`data/reels.js`) plus
+  `scripts/fetch-reels.mjs` give Ava a hot-swap path: the Graph API sync with
+  `INSTAGRAM_ACCESS_TOKEN` in env, or a hand pin with
+  `--add "URL | Title | views"`, writing `data/reels.generated.json` which the
+  page merges at build time. The four IG flagship slots are empty and the rail
+  leads until that sync runs; the Drive portrait pull is the other named gap.
 
 - 2026-12-11T13:20Z — Buffy: two bot faults fixed in `site-improve-scan/0001`
   (`2eac6d7`): `/improve` now scans the ledger and the failing runs instead of
