@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- /ava, /sync and /skills; the shared memory and the gate in the contract (6a2d877)
 - consumer passes publish a patch set, and R-022 stops guessing (12c91f4)
 - R-021 raises the caption scrim, and the floor is computed not photographed (7c5e9c0)
 - pollinations leaves the pool, and nothing-to-say says nothing (87cc43b)
@@ -147,6 +148,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (53bce77)
 - rebuild the avante engine (3da4591)
 - rebuild the avante engine (38f405c)
 - rebuild the avante engine (473f2a2)
@@ -434,4 +436,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 545 commits scanned -->
+<!-- 549 commits scanned -->
