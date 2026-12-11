@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- R-010's pass lands the esports stats block, and a beat skips a row it cannot work (5896c09)
 - the pass reports the commit it landed, and a pass that did not land keeps the row open (817b77d)
 - a live stats block that counts provider rows, and a patch set to land it (3bd449a)
 - the worker refuses a row it does not hold, and a claim it cannot keep is released (0567fbe)
@@ -136,6 +137,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (db1ef3f)
 - rebuild the avante engine (1354d6d)
 - rebuild the avante engine (eb9b825)
 - rebuild the avante engine (d244842)
@@ -394,4 +396,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 472 commits scanned -->
+<!-- 474 commits scanned -->
