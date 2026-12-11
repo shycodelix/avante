@@ -277,7 +277,9 @@ the table above, not from this list.
   `R-027 is done without a SHA and a time`, because its status cell held three shas where
   the guard wants one. The second R-050 is R-052 now, R-027 carries `cc70347` and names
   the two consumer shas in its note, and `node --test scripts/test-heartbeat.mjs` is
-  11/11 again. R-013 items #8 to #11 are in `briefs/R-013-dispositions.md` with their
+  11/11 again. Run 266 on that commit (`af02e0c1`) is green end to end — the step printed
+  `pushed the rebuild on attempt 1` and `Test` passed — so the CI family is green for the
+  first time since the rebuild commit started racing master. R-013 items #8 to #11 are in `briefs/R-013-dispositions.md` with their
   shas: #8 and #11 are site commits `e54e5f25` and `8b2c19a7` in the world renderer, and
   #9 and #10 were already true — `check-props` rule 1 is the 2 cm floor rule and the
   synthesised audio graph was already muted by default — so they are recorded, not built.
