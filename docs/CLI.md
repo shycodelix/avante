@@ -51,7 +51,7 @@ by the arguments, so they can be tested without a browser or a process.
 | `consolidate(tasks)`, `renderPlan(plan)` | The Buffy consolidator: dedupe by repo + normalised title, group by repo, order by dependency, and name a cycle instead of ordering it. |
 | `SPONSORS`, `sponsorFor(turn)`, `adsEnabled` | The one sponsored card a finished turn may show, rotated deterministically, always carrying `SPONSOR_DISCLOSURE`. |
 | `createAgentSession({ store })` | Scrollback (capped), chosen model, permission mode, the ad switch and the turn counter, persisted to any `getItem`/`setItem` pair and tolerant of a truncated row. |
-| `parseSlash(input)` | `/model`, `/buffy`, `/plan`, `/permissions`, `/prompt`, `/ads`, `/allowance`, `/sessions`, `/clear` — and `null` for a sentence, which is a different thing from an unknown command. |
+| `parseSlash(input)` | `/model`, `/ava` (and `/buffy`, kept as an alias), `/plan`, `/permissions`, `/prompt`, `/ads`, `/allowance`, `/sessions`, `/clear` — and `null` for a sentence, which is a different thing from an unknown command. |
 
 `scripts/test-ai-cli.mjs` drives every branch of the table above: the router's
 five answers, the pill's cycle, the plan's ordering and its cycle report, the
@@ -84,7 +84,7 @@ card's rotation and disclosure, and a session reloaded from a corrupt store.
 
 | export | what it decides |
 | --- | --- |
-| `TELEGRAM_COMMANDS`, `parseTelegramCommand` | `@avanteenginebot`'s five commands — `/start`, `/buffy <task>`, `/model <lane>`, `/status`, `/clear` — and `null` for a sentence, which is a prompt, not an error. |
+| `TELEGRAM_COMMANDS`, `parseTelegramCommand` | `@avanteenginebot`'s five commands — `/start`, `/ava <task>` (and `/buffy <task>`, the old name, still answered), `/model <lane>`, `/status`, `/clear` — and `null` for a sentence, which is a prompt, not an error. |
 | `TELEGRAM_LIMIT`, `chunkReply` | The 4,000-character ceiling, split on the boundaries a reader would break on: a blank line, then a line, then hard, and nothing is ever dropped. |
 | `TELEGRAM_ALLOWLIST_ENV`, `allowlistFromEnv`, `chatAllowed` | `TELEGRAM_ALLOWED_CHAT_IDS` as a fail-closed list: an unset allowlist allows nobody. |
 | `sameSecret` | The pure reference for the webhook's `X-Telegram-Bot-Api-Secret-Token` check; Node's `timingSafeEqual` is the authoritative one on a Node host. |

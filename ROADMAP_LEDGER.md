@@ -31,8 +31,8 @@ the live read, not an intention.
 | R-011 | Site lint pass to zero, or a written allowlist with one reason per line | shycodelix-site | `eslint.config.*`, `scripts/` | `[ ]` | — | — |
 | R-012 | GTA-style graphics pass | shycodelix-site | `components/`, `public/` | `[ ]` | — | — |
 | R-013 | Andy's 49-item list, in order | shycodelix-site | per item | `[ ]` | — | — |
-| R-014 | Manager renamed to Ava (`/ava`, `/buffy` kept as alias, `ava.yml`, rail) | shycodelix/avante | `packages/avante-engine-sdk/src/ai-cli.js`, `docs/CLI.md`, `.github/workflows/ava.yml` | `[ ]` | — | — |
-| R-015 | 24/7 heartbeat takes the top `[ ]` item, one at a time, ledger line as the lock | shycodelix/avante | `.github/workflows/ava.yml`, `scripts/heartbeat.mjs` | `[ ]` | — | — |
+| R-014 | Manager renamed to Ava (`/ava`, `/buffy` kept as alias, rail) | shycodelix/avante | `packages/avante-engine-sdk/src/ai-cli.js`, `docs/CLI.md` | `[x] f823754 2026-12-11T01:52Z` | `node --test scripts/test-ai-cli.mjs` 44/44: `/buffy` parses to `ava` with `known: true`, and the list names both | — |
+| R-015 | 24/7 heartbeat takes the top `[ ]` item, one at a time, ledger line as the lock | shycodelix/avante | `scripts/heartbeat.mjs`, `.github/workflows/ava.yml` | `[!] waiting-on-andy` | code in `f823754`: `scripts/heartbeat.mjs` 8/8 plus `check:guards` green; `ava.yml` must be landed by Andy because a patch set may not carry a workflow file | account |
 
 ## Next Queue
 

@@ -441,7 +441,7 @@ What the layer holds, and where it is used:
 | `pickModel`, `describeModel`, `MODEL_POOL`, `EDGE_MODEL` | which open-weight model the next turn uses, offline first | the desk's terminal pill, the site's ask route |
 | `PERMISSION_MODES`, `cyclePermission` | Ask Before Edits → Auto-Accept → Bypass | the permission pill |
 | `traceStep`, `formatElapsed` | the turn's trace lines and the elapsed stamp | the scrollback |
-| `consolidate`, `renderPlan` | one ordered plan from every open row, with dependencies | `/buffy`, `/plan` |
+| `consolidate`, `renderPlan` | one ordered plan from every open row, with dependencies | `/ava`, `/plan` (`/buffy` is the same command, kept working) |
 | `SPONSORS`, `sponsorFor`, `adsEnabled` | one disclosed sponsor card per turn, never a blocker | the desk's agent stream only |
 | `MODEL_LANES`, `DATA_HANDLING`, `laneOf`, `handlingOf`, `describeLane`, `modelsForLane` | which lane a model is in and what happens to a prompt there | the free-tier ledger and the pill |
 | `FREE_TIER`, `createAllowance` | 40 free turns a day, priced per lane, persisted | `/allowance` |
