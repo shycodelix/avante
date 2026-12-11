@@ -33,7 +33,7 @@ the live read, not an intention.
 | R-013 | Andy's 49-item list, in order | shycodelix-site | per item | `[ ]` | — | — |
 | R-014 | Manager renamed to Ava (`/ava`, `/buffy` kept as alias, rail) | shycodelix/avante | `packages/avante-engine-sdk/src/ai-cli.js`, `docs/CLI.md` | `[x] f823754 2026-12-11T01:52Z` | `node --test scripts/test-ai-cli.mjs` 44/44: `/buffy` parses to `ava` with `known: true`, and the list names both | — |
 | R-015 | 24/7 heartbeat takes the top `[ ]` item, one at a time, ledger line as the lock | shycodelix/avante | `scripts/heartbeat.mjs`, `scripts/ava-worker.mjs`, `.github/workflows/ava.yml`, `.github/workflows/ava-worker.yml` | `[x] e57b922 2026-12-11T02:44Z` | run `48700417886`: claim `6cd2cf5`, dispatch, pass, landing `e57b922`, ledger line `2e31a29` — all five with no hand on it. The last missing piece was not code: Actions does not put the job's token into a step's environment, so the pass found nothing to push with; `ava-worker.yml` sets `GITHUB_TOKEN` on the pass step (`d1b5114`) | — |
-| R-018 | Site lint is shallow: 0 findings is 0 for nine core rules, not 0 for the repo | shycodelix-site | `eslint.config.js`, `lib/`, `scripts/` | `[ ]` | two patch sets published in `1878be1`/`30f866e`: `patches/site-lint-rules/0001` (the six rules, the globals, two documented exemptions) and `0002` (all 327 findings fixed). Both apply to `d424e57` in order and replay to themselves; the gate ran in the clone before they were cut — `eslint .` exit 0 with the six rules on, `npm test` 475/475, `npm run build:export` green. 327 in the site's own source; 620 more are vendored skills and wasm output and are ignored with a reason. Marked `[x]` by whoever lands it, with the site's own sha | — |
+| R-018 | Site lint is shallow: 0 findings is 0 for nine core rules, not 0 for the repo | shycodelix-site | `eslint.config.js`, `lib/`, `scripts/` | `[x] 37218d3 2026-12-11T05:20Z` | **landed by the site worker at `37218d3`**, which applied `0001` then `0002` in order and committed after `npm ci`, `check:llm` and `npm test` passed (read by Andy). The patch work itself: two patch sets published in `1878be1`/`30f866e`: `patches/site-lint-rules/0001` (the six rules, the globals, two documented exemptions) and `0002` (all 327 findings fixed). Both apply to `d424e57` in order and replay to themselves; the gate ran in the clone before they were cut — `eslint .` exit 0 with the six rules on, `npm test` 475/475, `npm run build:export` green. 327 in the site's own source; 620 more are vendored skills and wasm output and are ignored with a reason | — |
 
 | R-019 | Section 19: the rules in one place, integrations as data, a skill router shared by every surface | shycodelix/avante | `packages/avante-engine-sdk/src/{skills,integrations}.js`, `registry/{skills,integrations}.json`, `scripts/{test-skills,skills-doc}.mjs`, `docs/SKILLS.md` | `[x] 2e31a29 2026-12-11T02:44Z` | code and tests green at `dfe505f` (skills 14/14, heartbeat 10/10, guards 28/28); pass `scripts/passes/R-019.mjs` waits for a run | — |
 
@@ -50,6 +50,14 @@ the table above, not from this list.
 
 - R-016 — pass `context.model`, `context.money`, `context.paidMode` from the last
   lane answer into the bot's free-text replies too, not only `/model` and `/status`.
+- R-025 — the caption sweep can read a moving strip: `scripts/caption-contrast.mjs`
+  takes two shots 60 ms apart, and the frames strip is pinned and scrubbed, so a
+  line measured while it coasts reads photo pixels as plate. Freeze the motion and
+  name the element that paints under the worst glyph.
+- R-026 — the workbench browser flow (`scripts/workbench-browser.mjs`) hangs:
+  on Andy's machine it ran 220 s and ended `Target page, context or browser has
+  been closed` with software GL and `GPU stall due to ReadPixels`. It is its own
+  fault, not a `phoneOpen` value.
 - R-017 — `muse-ember` answered 200 but with no usable text on one live turn
   (health `error`); measure whether its 800-token budget is enough with the site's
   system prompt. **Measured 2026-12-11:** the budget is the cause. At
@@ -61,6 +69,11 @@ the table above, not from this list.
 
 ## Log
 
+- 2026-12-11T05:20Z — Buffy: R-018 landed at site `37218d3`; Andy's worker
+  applied `patches/site-lint-rules/0001` then `0002`, and the six rules plus the
+  327 fixes are now the site's own lint. The publish route worked in order, first
+  try. R-021 and R-022 stay `[x] f0d62b2`; the workbench browser flow moved to
+  R-026 because the job died rather than answered.
 - 2026-12-11T04:25Z — Buffy: R-021 and R-022 landed in one site worker run at
   `f0d62b2`. The beat then claimed and released R-021 twice (`48704415634`,
   `48706243306`); both were the publish route failing, not the change: the
