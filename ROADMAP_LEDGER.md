@@ -96,6 +96,18 @@ the table above, not from this list.
 
 ## Log
 
+- 2026-12-11T15:30Z — Ava: three faults the new home surfaced, fixed and pushed
+  to site `main` at `97cb1bb`. (1) The Vercel build died on
+  `Can't resolve './reels.generated.json'`: webpack statically resolves
+  `new URL(..., import.meta.url)`, so the reels merge now reads the generated
+  file from `process.cwd()` and tolerates its absence. (2) The two `/model`
+  reply-shape tests still pinned the retired `lane:` line; the webhook sends
+  Section 22.5's `model: <id>` and the pins now match. (3) The four browser
+  checks (motion contract, contrast audit, zone sweep, caption sweep) visited
+  `/` expecting the reader and now visit `/reader-mode/`; the a11y audit walks
+  both surfaces by name. Production: Vercel READY at `e19be3f`
+  (`dpl_82BtNTCPr8zt2fSVaXnwDcWDqKKr`); the export build passed on the same head.
+
 - 2026-12-11T14:05Z — Ava: the creator home landed on site `main` at `4680770`
   (`/` is now the archerperezz-style creator page; the reader keeps its file and
   gains `/reader-mode`). The reels module (`data/reels.js`) plus
