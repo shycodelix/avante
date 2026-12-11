@@ -41,6 +41,9 @@ export function git(cwd, args, env = process.env) {
     cwd,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
+    // A patch that carries share cards is megabytes of base85: the default 1 MB
+    // limit kills the diff of a set with a few PNGs in it.
+    maxBuffer: 256 * 1024 * 1024,
     env: { ...env, PASS_TOKEN: readToken(env) },
   });
 }
@@ -98,7 +101,9 @@ export function publishPatchSet({
     git(dir, ["add", "-A", "--", ".", ...exclude.map((path) => `:(exclude)${path}`)]);
     const files = git(dir, ["diff", "--cached", "--name-only"]).trim().split("\n").filter(Boolean);
     if (!files.length) throw new Error(`${name}: the change produced no diff in ${consumer} at ${head}`);
-    const patch = git(dir, ["diff", "--cached", "--no-color"]);
+    // `--binary` because a share card is a PNG: without it the diff carries
+    // "Binary files differ" and the patch applies to a tree with no card in it.
+    const patch = git(dir, ["diff", "--cached", "--binary", "--no-color"]);
 
     const out = join(root, "patches", name, seq);
     mkdirSync(out, { recursive: true });
@@ -112,7 +117,7 @@ export function publishPatchSet({
     // must reproduce the same patch text.
     git(dir, ["apply", join(out, `${slug}.patch`)]);
     git(dir, ["add", "-A"]);
-    const replayed = git(dir, ["diff", "--cached", "--no-color"]);
+    const replayed = git(dir, ["diff", "--cached", "--binary", "--no-color"]);
     if (replayed !== patch) throw new Error(`${name}: the patch does not replay to itself on ${head}`);
     git(dir, ["reset", "--hard", "--quiet", base]);
 
