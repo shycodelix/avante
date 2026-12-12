@@ -18,8 +18,12 @@ const LAYOUT_PROPERTY = /(?:^|[\s,;(])(?:width|height|min-width|max-width|min-he
 /** A transition or animation declaration that names properties on its own line. */
 const TRANSITION_DECL = /(?:^|[\s;{])(?:transition|transition-property)\s*:\s*([^;\n]*)/i;
 
-/** Any declaration that animates something at all, `none` and `0s` excepted. */
-const ANIMATES = /(?:^|[\s;{])(?:transition|transition-property|animation|animation-name)\s*:\s*(?!none\b)(?!0s\b)[^;\n]+/i;
+/** Any declaration that animates something at all, `none` and `0s` excepted.
+ *  The lookahead must sit after the whitespace it skips: `(?!none\b)` placed
+ *  after `\s*` never fires (the space is already consumed), so `transition:
+ *  none` matched as animating — every reduced-motion kill in the motion
+ *  packages read as a finding. Assert the whole value is not a bare kill. */
+const ANIMATES = /(?:^|[\s;{])(?:transition|transition-property|animation|animation-name)\s*:\s*(?![\s]*(?:none|0s|0ms)(?:\s*[;}]|$))[^;\n]+/i;
 
 /** A CSS custom-property *definition*: where a number is allowed to live. */
 const TOKEN_DEFINITION = /^\s*--[\w-]+\s*:/;

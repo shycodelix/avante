@@ -66,6 +66,20 @@ test("a guard in the file, or a guard stylesheet it imports, settles it", () => 
   );
 });
 
+test("a reduced-motion kill is not an animation: `transition: none` settles nothing and flags nothing", () => {
+  // Regression: ANIMATES' lookaheads sat after the consumed whitespace, so
+  // `transition: none` matched as animating and every kill was a finding.
+  // A file whose only transition is a kill has nothing to guard.
+  const killOnly = ".a {\n  transition: none;\n}\n.b { animation: none; }";
+  assert.deepEqual(motion(killOnly).filter((f) => f.rule === "animation-without-reduced-motion"), []);
+  assert.deepEqual(motion(killOnly).filter((f) => f.rule === "hardcoded-timing"), []);
+
+  // The kill still settles a real animation when a guard block is present.
+  const guarded = ".a { transition: transform 200ms ease; }\n@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; animation-duration: 0s; }\n}";
+  assert.deepEqual(motion(guarded).filter((f) => f.rule === "animation-without-reduced-motion"), []);
+  assert.deepEqual(motion(guarded).filter((f) => f.rule === "hardcoded-timing"), []);
+});
+
 test("a capped pixel ratio is a downscale", () => {
   for (const line of ["const r = Math.min(window.devicePixelRatio, 2);", "const r = Math.min(devicePixelRatio, 1.5);"]) {
     const found = motion(line, { file: "a.js" }).filter((f) => f.rule === "media-downscale");
