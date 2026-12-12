@@ -107,14 +107,16 @@ the table above, not from this list.
   `reasoning_tokens: 272` (`muse-ember`: 395), because the planning is spent out
   of the same budget as the answer. The fix is a budget that covers reasoning
   plus reply, not a filter on the empty reply.
-- R-055 — capture site `0e04653`'s export at 390 and 1440 DPR 2 through
+- R-055 — capture site `ef87843`'s export at 390 and 1440 DPR 2 through
   `.github/workflows/capture.yml` in page mode (`app=0`): `/` scrolled to its
   featured rows, `/about` to its pillars, `/work` to its list, and one of those
   three again under `reduced=1`. The live Freebuff host still serves an older
   build (`/about/` 404s there, `/work` has no `.reveal`), so it is not evidence
   for this head. Written ahead of the run: on `8eaf969` the build job passed
-  with `check:motion` inside it, and the motion job failed only on a probe
-  counting the old `.cs-index-item` rows; `0e04653` points it at `.wx-row`.
+  with `check:motion` inside it; the motion job failed only on a probe counting
+  the old `.cs-index-item` rows (fixed at `0e04653`), and the accessibility job
+  timed out waiting for `.desk-icon` at 320px, where the icon is hidden and the
+  Dock is the door (fixed at `ef87843`).
 
 ## Log
 
