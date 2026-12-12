@@ -57,6 +57,13 @@ export function pickForRow(row, { registry, root = "." } = {}) {
 /** Why a row may not be taken by a machine. */
 export const NEEDS_ANDY = new Set(["deploy", "secret", "account", "money"]);
 
+export function needsAndy(needs) {
+  const text = String(needs || "").toLowerCase();
+  if (!text || text === "—") return false;
+  if (NEEDS_ANDY.has(text)) return true;
+  return /\bandy\b/.test(text);
+}
+
 const STATUS_RE = /^\[( |~|x|!)\](.*)$/;
 
 /** One table row, as the ledger writes it. */
@@ -105,9 +112,9 @@ export function nextItem(rows) {
   if (inFlight.length) {
     return { action: "wait", reason: "lock", row: inFlight[0], inFlight: inFlight.length };
   }
-  const rows_waiting = rows.filter((row) => row.mark === "!" && NEEDS_ANDY.has(row.needs));
+  const rows_waiting = rows.filter((row) => row.mark === "!" && needsAndy(row.needs));
   for (const row of rows.filter((entry) => entry.mark === " ")) {
-    if (NEEDS_ANDY.has(row.needs)) {
+    if (needsAndy(row.needs)) {
       return { action: "mark-waiting", reason: row.needs, row };
     }
     return { action: "take", row, pending: false };
@@ -170,7 +177,7 @@ function main(argv) {
       let chosen = null;
       for (const row of rows) {
         if (row.mark !== " ") continue;
-        if (NEEDS_ANDY.has(row.needs)) {
+        if (needsAndy(row.needs)) {
           chosen = { row, waiting: row.needs };
           break;
         }

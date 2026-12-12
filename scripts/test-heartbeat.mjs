@@ -85,7 +85,7 @@ test("a row with no pass is not taken, so the beat does not claim and release it
   // take nothing: no claim, no ledger commit, no noise every 30 minutes.
   const out = execFileSync(process.execPath, ["scripts/heartbeat.mjs", "plan"], { encoding: "utf8" });
   // stdout is one decision, and nothing else: a workflow parses this one line.
-  assert.match(out, /^(take R-\d{3}|wait|waiting-on-andy R-\d{3} needs [a-z]+)\n$/, `stdout was ${JSON.stringify(out)}`);
+  assert.match(out, /^(take R-\d{3}|wait|waiting-on-andy R-\d{3} needs .+;)\n$/, `stdout was ${JSON.stringify(out)}`);
   assert.doesNotMatch(out, /skipped|skills:/);
   // And a pass that does exist is taken.
   assert.ok(readFileSync("scripts/passes/R-010.mjs", "utf8").length > 0);
