@@ -91,6 +91,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- a 32x32 RGBA icon for generate_context (1c8e765)
 - one canonical bucket per package tail, suffix-matched (3f1d300)
 - timeout the open reads, suffix-match the package tail (ff33af2)
 - fps var, gate deep-src, browse timer, tauri icon, embedded rebuild (42d2bc0)
@@ -194,6 +195,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3726272)
 - rebuild the avante engine (2917a3d)
 - rebuild the avante engine (59746ed)
 - rebuild the avante engine (1f3cf70)
@@ -615,4 +617,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 908 commits scanned -->
+<!-- 911 commits scanned -->
