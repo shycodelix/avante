@@ -43,14 +43,20 @@ export function importSpecifiers(source) {
 
 /**
  * One package, two spellings: `@shy/avante-engine-sdk` and
- * `@avante/engine-sdk` name the same package. The canonical name is the one
- * with the scope the repo itself publishes (`@shy/...` for the SDK); any
- * second spelling of the same tail is a duplicate copy.
+ * `@avante/engine-sdk` name the same package. The canonical key is the
+ * longest known package tail the spelling matches by suffix (`engine-sdk`
+ * is the tail of `avante-engine-sdk`), so both spellings land in one bucket
+ * and a second scope for the same package reads as a duplicate copy.
  */
-function canonicalPackage(spec) {
+function canonicalPackage(spec, entries) {
   const match = /^@([^/]+)\/(.+)$/.exec(spec) || /^([^@/][^/]*)\/(.+)$/.exec(spec);
   if (!match) return null;
-  return match[2].split("/")[0]; // avante-engine-sdk
+  const tail = match[2].split("/")[0];
+  const known = [...entries.keys()]
+    .map((key) => key.split("/").pop())
+    .filter((name) => name === tail || name.endsWith(`-${tail}`) || tail.endsWith(`-${name}`))
+    .sort((a, b) => b.length - a.length)[0];
+  return known || tail;
 }
 
 function subpathOf(spec) {
@@ -89,7 +95,7 @@ export function assertConsumerImports(files, { entries = new Map(), root = ".", 
         continue;
       }
       const [, name, rest] = scoped;
-      const tail = canonicalPackage(spec);
+      const tail = canonicalPackage(spec, entries);
       if (tail) {
         if (!spellings.has(tail)) spellings.set(tail, new Set());
         spellings.get(tail).add(name);
