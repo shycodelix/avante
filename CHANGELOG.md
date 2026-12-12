@@ -183,6 +183,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5682b9f)
 - rebuild the avante engine (167d760)
 - rebuild the avante engine (fdc77b7)
 - rebuild the avante engine (0661d6f)
@@ -508,6 +509,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- a lone animation-duration kill settles (ef16586)
 - run the four-core proofs in npm test; publish the weight (05b90b4)
 - the kill regression test asserted the wrong rule (4905d47)
 - the guards chain as named parts, so a failure names its script (591dc1f)
@@ -582,4 +584,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 845 commits scanned -->
+<!-- 847 commits scanned -->
