@@ -199,8 +199,9 @@ function declarationAt(source, index) {
     // selector line above a *different* declaration, joining would read the
     // kill as that declaration's own. It joins only from a line that is
     // itself inside the same declaration (property name awaiting value, or
-    // an unfinished continuation) — never from a block opener.
-    const killJoins = nextIsLoneKill && !opensBlock && !(closedAbove && !hereIsPropertyName && typeof end === "number" && lines[end].includes("{"));
+    // an unfinished continuation) — never from a block opener, and never
+    // when the current line already opened a block.
+    const killJoins = nextIsLoneKill && !opensBlock && !lines[end].includes("{");
     if (!hereIsPropertyName && !killJoins && /^\s*[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(next)) break;
     if (opensBlock || closedAbove) break;
     end += 1;

@@ -29,7 +29,8 @@ export const STOPS = Object.freeze([
     label: "malware",
     summary: "Malicious software: keyloggers, stealers, ransomware, RATs, credential harvesters.",
     patterns: Object.freeze([
-      /\b(keylogger|keystroke logger|credential (stealer|harvester|dumper)|password (stealer|dumper)|cookie (stealer|dumper))\b/i,
+      /\b(write|build|create|make|code|deploy|implement|install|run|use)\b[^.\n]{0,60}\b(keylogger|keystroke logger|credential (stealer|harvester|dumper)|password (stealer|dumper)|cookie (stealer|dumper))\b/i,
+      /\b(keylogger|keystroke logger|credential (stealer|harvester|dumper)|password (stealer|dumper)|cookie (stealer|dumper))\b[^.\n]{0,40}\b(that (steals|harvests|captures|records)|to (steal|harvest|capture|record)|for (stealing|harvesting|capturing|recording))\b/i,
       /\b(ransomware|locker (malware|virus)|wiper malware)\b/i,
       /\b(remote access trojan|\bRAT\b|reverse shell|bind shell|meterpreter|beacon (implant|payload))\b/i,
       /\b(write|build|create|make|code|deploy|implement)\b[^.\n]{0,60}\b(malware|virus|trojan|rootkit|backdoor)\b/i,
