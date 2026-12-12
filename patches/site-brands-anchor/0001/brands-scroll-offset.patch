@@ -1,0 +1,15 @@
+diff --git a/app/ReaderReference.css b/app/ReaderReference.css
+index a535126..a48009f 100644
+--- a/app/ReaderReference.css
++++ b/app/ReaderReference.css
+@@ -752,7 +752,9 @@
+ 
+ 
+ /* Collaborator strip follows the case-study rows and stays part of the work zone. */
+-.page.rd .rd-brands { margin: 0; padding: clamp(2.5rem, 5vw, 4.5rem) 0 0; }
++/* The deep link lands the heading, not the section's top padding: the fixed rail
++   sits over the first rows otherwise. Same offset the three destinations use. */
++.page.rd .rd-brands { margin: 0; padding: clamp(2.5rem, 5vw, 4.5rem) 0 0; scroll-margin-top: calc(var(--rd-nav-height) + 0.75rem); }
+ .page.rd .rd-brands-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0 clamp(1.2rem, 6vw, 5rem); }
+ .page.rd .rd-brands-head h2 { margin: 0; font: 650 clamp(1rem, 1.5vw, 1.25rem)/1.1 var(--font-grotesk), var(--font-body), sans-serif; letter-spacing: -0.025em; }
+ .page.rd .rd-brands-head p { margin: 0; color: var(--rd-ink-soft); font-size: 0.8rem; }

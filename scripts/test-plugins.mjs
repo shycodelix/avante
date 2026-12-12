@@ -60,10 +60,15 @@ test("the compressor folds old turns and keeps signed ones whole", () => {
   const host = createPluginHost();
   const turns = Array.from({ length: 7 }, (_, i) => ({ role: "user", text: `turn ${i}`, signature: i === 1 ? "sig" : null }));
   const { value } = host.run("compress", { turns, memory: "m", ledger: "l" })[0];
-  assert.equal(value.folded, 3);
-  assert.equal(value.kept.length, 4);
+  // The one compaction path: the signed turn (index 1) is never folded — it
+  // stays whole wherever it sits — so 2 of the 3 head turns fold and the
+  // kept set is the signed turn plus the last four.
+  assert.equal(value.folded, 2);
+  assert.equal(value.kept.length, 5);
+  assert.ok(value.kept.some((t) => t.signature === "sig"), "the signed turn stayed whole");
   assert.equal(value.checkpoint.checkpoint, true);
   assert.match(value.checkpoint.text, /ledger: l/);
+  assert.doesNotMatch(value.checkpoint.text, /turn 1/, "the signed turn was not folded into the checkpoint");
 });
 
 test("a loop, a cut reply and a repeated patch each name a rescue lane", () => {

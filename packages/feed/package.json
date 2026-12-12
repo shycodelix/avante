@@ -1,0 +1,9 @@
+{
+  "name": "@avante/feed",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "exports": { ".": "./index.js" },
+  "description": "RSS parsing, cross-source de-duplication, ordering, compact timestamp formatting, keyword classification and credit rendering for feed items."
+}

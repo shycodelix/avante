@@ -1,0 +1,11 @@
+{
+  "format": "avante.assets",
+  "version": 1,
+  "license": "CC0-1.0",
+  "entries": [
+    { "id": "harbour.crane", "url": "/assets/harbour/crane.glb", "kind": "model", "bytes": 942000, "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "license": "CC0-1.0", "magic": 1179937895 },
+    { "id": "harbour.buoy", "url": "/assets/harbour/buoy.glb", "kind": "model", "bytes": 32000, "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "license": "MIT", "magic": 1179937895 },
+    { "id": "harbour.bad-licence", "url": "/assets/harbour/bad.glb", "kind": "model", "bytes": 10, "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "license": "GPL-3.0", "magic": 1179937895 },
+    { "id": "harbour.not-glb", "url": "/assets/harbour/box.bin", "kind": "model", "bytes": 10, "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "license": "CC0-1.0", "magic": 1234 }
+  ]
+}

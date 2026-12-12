@@ -203,6 +203,76 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
 
+### Auto-Editor
+
+- Licence: Unlicense
+- Licence text: https://github.com/WyattBlue/auto-editor/blob/master/LICENSE
+- Source: https://github.com/WyattBlue/auto-editor
+- Copyright: WyattBlue
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for the keep/cut label and dead-air margin model. Ideas only.
+
+### clipfarm media table
+
+- Licence: MIT
+- Licence text: https://github.com/shycodelix/clipfarm/blob/main/LICENSE
+- Source: https://github.com/shycodelix/clipfarm
+- Copyright: shycodelix
+- Modified: yes
+- Added: 2026-12-12
+- Note: The additive scoring table, caption grouping and framing mirrored in media-compute and the @avante/media|jobs|captions|score packages; golden-pinned Rust and JS.
+
+### Clipper
+
+- Licence: MIT
+- Licence text: https://github.com/jameselle/clipper/blob/main/LICENSE
+- Source: https://github.com/jameselle/clipper
+- Copyright: jameselle
+- Modified: no
+- Added: 2026-12-12
+- Note: QA contract (word survival, loudness) reimplemented in clipfarm qa.rs. Ideas only.
+
+### ClippyMe
+
+- Licence: MIT
+- Licence text: https://github.com/fralapo/clippyme/blob/main/LICENSE
+- Source: https://github.com/fralapo/clippyme
+- Copyright: fralapo
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only.
+
+### Chopify
+
+- Licence: MIT
+- Licence text: https://github.com/mehbul/chopify/blob/main/LICENSE
+- Source: https://github.com/mehbul/chopify
+- Copyright: Mehbul Islam
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for resumable checkpoints, layered brand presets and the SRT-edit contract. Ideas only.
+
+### Open Clipper
+
+- Licence: MIT
+- Licence text: https://github.com/GrepCut/OpenClipper/blob/master/LICENSE
+- Source: https://github.com/GrepCut/OpenClipper
+- Copyright: GrepCut
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for retained layout decision reasons in the job file. Ideas only.
+
+### ShortsFlow
+
+- Licence: MIT
+- Licence text: https://github.com/ghost1412/shortsflow/blob/main/LICENSE
+- Source: https://github.com/ghost1412/shortsflow
+- Copyright: ghost1412
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for the clipfarm autoclipper (MCP job shape, per-clip fix pattern). Ideas only; no code copied.
+
 ### Rune
 
 - Licence: MIT
@@ -217,3 +287,52 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 
 - Archivo: `public/fonts/archivo-OFL.txt`
 - DM Sans: `public/fonts/dm-sans-OFL.txt`
+
+## Media pipeline (clipfarm autoclipper work, 2026-12-12)
+
+Source URL, licence name and author for every adopted file in the media
+packages (`@avante/media`, `@avante/jobs`, `@avante/captions`, `@avante/score`
+and the `media-compute` table). Copying is allowed only from
+MIT / Apache-2.0 / BSD / Unlicense; `scripts/check-media.mjs` gates the
+no-downscale and safe-area invariants alongside this list.
+
+- Source: https://github.com/shycodelix/clipfarm
+- Licence: MIT
+- Author: shycodelix
+- Note: The additive scoring table (`crates/avante-engine/src/media.rs`,
+  `media-compute.js`) originated in clipfarm and is golden-pinned Rust ↔ JS.
+
+- Source: https://github.com/ghost1412/shortsflow
+- Licence: MIT
+- Author: ghost1412
+- Note: Ideas only (MCP job shape, per-clip note + fix). No code copied.
+
+- Source: https://github.com/fralapo/clippyme
+- Licence: MIT
+- Author: fralapo
+- Note: Ideas only (resumable jobs, still-camera-in-shot, contain fallback).
+
+- Source: https://github.com/jameselle/clipper
+- Licence: MIT
+- Author: jameselle
+- Note: QA contract thresholds (word survival, loudness) reimplemented in clipfarm `qa.rs`.
+
+- Source: https://github.com/mehbul/chopify
+- Licence: MIT
+- Author: Mehbul Islam
+- Note: Ideas only (stage checkpoints, layered brand presets, SRT edit).
+
+- Source: https://github.com/GrepCut/OpenClipper
+- Licence: MIT
+- Author: GrepCut
+- Note: Ideas only (layout decision reasons retained in the job file).
+
+- Source: https://github.com/WyattBlue/auto-editor
+- Licence: Unlicense
+- Author: WyattBlue
+- Note: Ideas only (keep/cut labels, dead-air margin).
+
+Studied, never copied — AGPL-3.0 (reelsaw, neonclipping), noncommercial custom
+licence (supoclip) and paid company licence (Remotion) code was read for ideas
+and reimplemented from scratch in clipfarm/avante code. See clipfarm
+`docs/RESEARCH.md` for the per-project record.

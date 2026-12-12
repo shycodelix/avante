@@ -1,0 +1,15 @@
+{
+  "name": "@avante/app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The shared app shell: window frame model, menus, a crash-safe settings store and an updater hook. Framework-agnostic and Tauri-free — the Desktop OS surfaces and clipfarm mount the same shell in a browser window or a native one over the same state store.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./shell": "./src/shell.js",
+    "./settings": "./src/settings.js"
+  },
+  "sideEffects": false,
+  "files": ["src", "README.md"]
+}

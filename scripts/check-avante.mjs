@@ -264,6 +264,13 @@ try {
   note(`bindings artifact unreadable: ${error.message}`);
 }
 
+// Data packages (@avante/datasource, /feed, /esports): the gate in
+// scripts/check-datasources.mjs must stay wired into this check.
+for (const pkg of ["datasource", "feed", "esports"]) {
+  if (!existsSync(`packages/${pkg}/index.js`)) note(`packages/${pkg}/index.js is missing (data package)`);
+}
+if (!existsSync("scripts/check-datasources.mjs")) note("scripts/check-datasources.mjs is missing");
+
 if (problems.length) {
   console.error(`check:avante — ${problems.length} problem${problems.length === 1 ? "" : "s"}:`);
   for (const problem of problems) console.error(`  ✖ ${problem}`);

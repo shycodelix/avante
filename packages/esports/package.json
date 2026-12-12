@@ -1,0 +1,9 @@
+{
+  "name": "@avante/esports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "exports": { ".": "./index.js" },
+  "description": "Normalised esports types (plain shapes), source trust order, team abbreviation, and provider mappers shared by Avante sites."
+}

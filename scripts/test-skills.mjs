@@ -32,11 +32,13 @@ const integrationDoc = JSON.parse(readFileSync("registry/integrations.json", "ut
 
 test("the skill registry has every row, and every row is complete", () => {
   validateRegistry(registry);
+  // 34 user rows + 33 builtin rows (29 phaser:*, 3 threejs:*, 1 ios:*) = 67.
   assert.equal(registry.skills.length, 67);
   const names = registry.skills.map((skill) => skill.name);
   assert.equal(new Set(names).size, 67, "a duplicate skill name");
   // Andy's 34 own skills plus the built-in sets.
   assert.equal(registry.skills.filter((skill) => skill.source === "user").length, 34);
+  assert.equal(registry.skills.filter((skill) => skill.source === "builtin").length, 33);
   assert.ok(registry.skills.some((skill) => skill.name.startsWith("phaser:")));
   assert.ok(registry.skills.some((skill) => skill.name.startsWith("threejs:")));
   assert.ok(registry.skills.some((skill) => skill.name === "ios:imessage-extension-ui"));

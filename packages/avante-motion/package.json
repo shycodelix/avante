@@ -1,0 +1,21 @@
+{
+  "name": "@avante/motion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The engine's motion layer: Rune-derived springs as CSS easings and GSAP functions, a one-shot reveal, a stagger index, the reduced-motion guard and the frame budget that picks the scale. Dependency-free and DOM-optional, so a browser, a worker and a test can share it.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./easing": "./src/easing.js",
+    "./reveal": "./src/reveal.js",
+    "./guard": "./src/guard.js",
+    "./budget": "./src/budget.js",
+    "./follower": "./src/follower.js"
+  },
+  "sideEffects": false,
+  "files": [
+    "src",
+    "README.md"
+  ]
+}

@@ -19,11 +19,27 @@ const node = (...suites) => ["node", ["--test", "--test-reporter=spec", ...suite
 
 const PARTS = [
   { id: "cargo", command: "cargo", args: ["test", "--workspace", "--locked"], needs: "cargo" },
-  { id: "guards", command: "npm", args: ["run", "check:guards"] },
+  // The guards chain, split one script per part: a chain that fails in 0.2s
+  // with inherited output names nothing; a named part names its script.
+  { id: "guards-avante", command: "node", args: ["scripts/check-avante.mjs"] },
+  { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
+  { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
+  { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
+  { id: "guards-media", command: "node", args: ["scripts/check-media.mjs"] },
+  { id: "guards-skills", command: "node", args: ["scripts/sync-skills.mjs", "--check"] },
+  { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs"] },
+  { id: "guards-doc", command: "node", args: ["scripts/skills-doc.mjs", "--check"] },
+  { id: "guards-motion", command: "node", args: ["--test", "scripts/test-motion-gate.mjs"] },
+  { id: "guards-motion-gate", command: "node", args: ["scripts/check-motion.mjs", "packages/avante-motion", "packages/avante-editorial", "packages/avante-engine/src/design"] },
   // The ten node suites are one command in `npm run check`; split in two so a
   // slow machine still finishes each half inside one command.
-  { id: "node-a", command: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs")[0], args: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs")[1] },
+  { id: "node-a", command: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[0], args: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[1] },
   { id: "node-b", command: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[0], args: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[1] },
+  // The four-core proofs (npm run check runs them; they were absent here, so
+  // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
+  // absorb, the shared app shell, the data-only sandbox, and the site-min
+  // starter build. CI runs npm test, so they belong in the parts.
+  { id: "cores", command: node("test-ava.mjs", "test-app-shell.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-app-shell.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
   { id: "smoke", command: "npm", args: ["run", "smoke"] },
   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },

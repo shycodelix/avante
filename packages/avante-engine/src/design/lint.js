@@ -9,6 +9,10 @@
 
    A rule that fires on the token file itself is a rule that is wrong: the token
    layer is where a literal is allowed to live.
+
+   The motion gate is not here. It is `motion-gate.js`, beside this file, because
+   it is a separate decision: a tree adopts this list once, and adopts the gate
+   when it is ready to be held to it.
    --------------------------------------------------------------------------- */
 
 import { GRID } from "./tokens.js";

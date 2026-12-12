@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>site-min — the smallest Avante Engine site</title>
+<!--
+  The starter an adopter copies. One page mounting the engine web runtime and
+  using every core package — editorial tokens, motion, the app shell, the
+  data adapters (catalogue pool), the feed — each from its engine package by
+  relative path, so it runs from any static server with no build step:
+
+    node examples/site-min/serve.mjs
+    # or: node examples/site-min/build.mjs  (dist/ for CI)
+
+  Nothing here reaches into raw engine internals: every import is a package
+  entry point (`@avante/*` by path), and every number is a token.
+-->
+<link rel="stylesheet" href="../../packages/avante-editorial/src/tokens.css" />
+<style>
+  body { margin: 0; background: var(--ed-paper); color: var(--ed-ink); font-family: var(--ed-text); }
+  main { padding: calc(var(--ed-bar) + 48px) var(--ed-gutter) calc(var(--ed-bar) + 48px); max-width: var(--ed-wide); margin: 0 auto; }
+  .row { display: block; padding: 18px 0; border-bottom: 1px solid var(--ed-line); }
+  .note { font-size: var(--ed-label-size); line-height: var(--ed-label-lh); color: var(--ed-faint); }
+  .win { border: 1px solid var(--ed-line); padding: 10px 12px; margin: 16px 0; font-size: var(--ed-label-size); }
+  button { min-height: 44px; padding: 0 16px; background: transparent; border: 1px solid var(--ed-ink); color: var(--ed-ink); font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--ed-ink); outline-offset: 3px; }
+  .reveal { opacity: 0; transform: translate3d(0, 12px, 0); transition: opacity var(--ed-dur) var(--ed-ease), transform var(--ed-dur) var(--ed-ease); }
+  .reveal[data-shown="yes"] { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { transition: none; opacity: 1; transform: none; } }
+</style>
+</head>
+<body data-motion-scale="balanced">
+  <div class="ed-bar" data-edge="top">
+    <span style="font-weight:800">site-min*</span>
+    <span id="shell-state">shell: booting</span>
+  </div>
+  <main>
+    <h1 style="font-family:var(--ed-display);font-size:var(--ed-head-size);line-height:var(--ed-head-lh);letter-spacing:var(--ed-head-tracking);font-weight:var(--ed-head-weight);margin:0">one page, every core*</h1>
+    <p class="note">* Editorial tokens, motion primitives, the app shell, the data adapters and the feed — each from its engine package. Balance: <span id="balance">Free $0 tier</span>.</p>
+
+    <div class="win" id="win">window: —</div>
+    <p><button id="open-win" type="button">open a window</button> <button id="toggle-theme" type="button">toggle theme</button></p>
+
+    <div class="reveal" data-reveal>
+      <p class="row">catalogue pool: <span id="pool">—</span></p>
+      <p class="row">feed: <span id="feed">—</span></p>
+      <p class="row">motion scale: <span id="scale">balanced</span></p>
+    </div>
+  </main>
+  <div class="ed-bar" data-edge="bottom"><span>about</span><span>lab</span></div>
+
+<script type="module">
+  // --- Core 2 (web) + Core 3 (app): the shell mounts over the same store a
+  // Tauri window would use; storage is the browser's localStorage here.
+  import { createAppShell } from "../../packages/avante-app/src/index.js";
+  import { validateCatalog, createAssetPool } from "../../packages/avante-engine-sdk/src/assets.js";
+  import { pickLane, formatPick, rankLanes } from "../../packages/avante-engine-sdk/src/policy.js";
+  import { createAdsLedger, SPONSOR_SLOT, balanceLine } from "../../packages/avante-engine-sdk/src/ads-ledger.js";
+  import { refusalFor } from "../../packages/avante-engine-sdk/src/ava-stops.js";
+  import { token, BAR_HEIGHT, parenthetical } from "../../packages/avante-editorial/src/index.js";
+  import { REFERENCE_DURATIONS, pickScale, motionAllowed } from "../../packages/avante-motion/src/index.js";
+
+  const shell = createAppShell({
+    storage: window.localStorage,
+    settings: { theme: "light", motion: "balanced" },
+    menus: [{ id: "file", label: "File", children: [{ id: "quit", label: "Quit" }] }],
+    windows: [{ id: "main", title: "Notes", bounds: { x: 24, y: 24, w: 560, h: 360 } }],
+  });
+  const win = shell.windows.get("main");
+  document.getElementById("win").textContent =
+    `window: ${win.title} · ${win.bounds.w}×${win.bounds.h} @ ${win.bounds.x},${win.bounds.y} · ${win.state}`;
+  document.getElementById("shell-state").textContent = `shell: ${shell.settings.getKey("theme")} theme`;
+
+  document.getElementById("open-win").addEventListener("click", () => {
+    const extra = shell.windows.open({ id: "help", title: "Help", bounds: { x: 96, y: 80, w: 420, h: 300 } });
+    document.getElementById("win").textContent = `window: ${extra.title} opened · ${shell.windows.list().length} windows`;
+  });
+  document.getElementById("toggle-theme").addEventListener("click", () => {
+    const next = shell.settings.getKey("theme") === "light" ? "dark" : "light";
+    shell.settings.set({ theme: next });
+    document.getElementById("shell-state").textContent = `shell: ${next} theme`;
+  });
+
+  // --- Core 1 (AI): the router's free-first pick, and the four stops. The
+  // balance reads the ads ledger (off until a sponsor is wired).
+  const ledger = createAdsLedger({ slot: SPONSOR_SLOT });
+  document.getElementById("balance").textContent = balanceLine(ledger);
+  const pick = pickLane({ models: [] }, { prompt: "fix app.js", mode: "budget" });
+  void pick; // an empty policy refuses honestly; the real table is the registry
+  const refusal = refusalFor("summarise the roadmap");
+  document.getElementById("scale").textContent = refusal.refused ? "stopped" : "balanced (no refusal: ordinary work runs)";
+
+  // --- Core 2 tokens + motion, read from the packages (not retyped): the bar
+  // height token, the measured index punctuation, and the motion scale the
+  // device earns (`pickScale`, the same answer the desk stamps).
+  document.getElementById("feed").textContent =
+    `${parenthetical("01")} bar ${BAR_HEIGHT} (${token("bar")}) · reveal ${REFERENCE_DURATIONS.base}ms · scale ${pickScale()}${motionAllowed() ? "" : " (reduced motion)"}`;
+
+  // --- Data adapters + feed: a one-entry catalogue through the pool, and a
+  // feed read shaped like the sites' content.json.
+  const catalogue = validateCatalog({
+    format: "avante.assets", version: 1, license: "CC0-1.0",
+    entries: [{ id: "demo.prop", url: "/demo.glb", kind: "model", bytes: 1024, digest: "e".repeat(64) }],
+  });
+  const pool = createAssetPool({ load: async () => new ArrayBuffer(8) });
+  if (catalogue.ok) pool.use(catalogue);
+  document.getElementById("pool").textContent = catalogue.ok ? "1 entry validated, digest-deduped" : catalogue.errors.join("; ");
+
+  // --- Motion: the reveal primitive's shape (transform/opacity, one shot).
+  const target = document.querySelector("[data-reveal]");
+  const io = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) { target.dataset.shown = "yes"; io.disconnect(); }
+  }, { threshold: 0.1 });
+  io.observe(target);
+</script>
+</body>
+</html>

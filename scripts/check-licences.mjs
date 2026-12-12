@@ -13,6 +13,9 @@
    Usage:
      node scripts/check-licences.mjs                  # this repo (avante)
      node scripts/check-licences.mjs --root <dir>     # a consumer with a synced copy
+     node scripts/check-licences.mjs --media          # also: adopted-file entries
+                                                        # (Source URL + licence + author)
+                                                        # and study-only research notes
    --------------------------------------------------------------------------- */
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -23,6 +26,7 @@ const AVANTE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const rootFlag = argv.indexOf("--root");
 const ROOT = rootFlag >= 0 ? join(process.cwd(), argv[rootFlag + 1]) : AVANTE;
+const MEDIA = argv.includes("--media");
 
 // A consumer carries a copy of licenses.json; the engine repo is the source.
 const source = existsSync(join(ROOT, "licenses.json")) ? join(ROOT, "licenses.json") : join(AVANTE, "licenses.json");
@@ -56,10 +60,102 @@ for (const file of files) {
   if (!hit) problems.push(`${file}: no licences.json entry covers this asset`);
 }
 
+if (MEDIA) {
+  // Media adoption gate: every adopted entry needs Source URL + licence +
+  // author, and non-FOSS licences are never adopted (study-only).
+  // Two entries are not adopted third-party files and carry a source that is
+  // not a URL by design: `shy-original` (this repository) and `agent-skills`
+  // (a pointer to .agents/skills/LOCK.json, which names all eight repos and
+  // their licences — the eight rows there are the source record).
+  const NEVER_ADOPT = ["AGPL", "noncommercial", "Remotion"];
+  const NON_URL_SOURCES = new Set(["this repository", "see .agents/skills/LOCK.json for all eight repositories"]);
+  for (const entry of data.entries) {
+    // A study-only *record* is not an adopted file: it ships no code, so its
+    // source may be a note rather than a URL. Entries that claim adoption
+    // still need a URL — a record with neither a URL, a known non-URL source
+    // (NON_URL_SOURCES above), nor an explicit study-only note fails.
+    const studiedOnly = /study-only|ideas only/i.test(entry.note ?? "");
+    if (!/^https?:\/\//.test(entry.source ?? "") && !NON_URL_SOURCES.has(entry.source) && !studiedOnly) {
+      problems.push(`${entry.id}: source is not a URL (${entry.source})`);
+    }
+    // Entries whose licence is not permissive are study-only records: they ship
+    // no code and are never adopted. Naming the licence itself (AGPL,
+    // noncommercial terms, Remotion) is the record, and the notices file
+    // carries the same study-only list — demanding a permissive Source URL
+    // from a study-only entry would force a fake adoption. The NEVER_ADOPT
+    // check below is the hard line: no such licence is ever listed as adopted.
+    const studyOnlyLicence = NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()));
+    if (studyOnlyLicence && !studiedOnly) {
+      problems.push(`${entry.id}: a ${entry.licence} entry is a study-only record, so its note must say study-only`);
+    }
+    if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()))) {
+      problems.push(`${entry.id}: licence "${entry.licence}" must never be adopted (study-only)`);
+    }
+  }
+  // The clipfarm research record must name the study-only projects — when the
+  // sibling checkout exists. CI runners never have it, so its absence is a
+  // skip with a note, not a failure: the gate still runs everywhere else,
+  // and the Media pipeline notices section below carries the same list.
+  let research = "";
+  const researchPath = join(ROOT, "..", "clipfarm", "docs", "RESEARCH.md");
+  if (existsSync(researchPath)) {
+    try {
+      research = readFileSync(researchPath, "utf8");
+    } catch {
+      problems.push("clipfarm/docs/RESEARCH.md exists but cannot be read");
+    }
+    for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
+      if (research && !research.toLowerCase().includes(studied)) {
+        problems.push(`RESEARCH.md does not mention study-only project ${studied}`);
+      }
+    }
+  } else {
+    console.log("licence: no sibling clipfarm checkout — RESEARCH.md check skipped");
+  }
+  // The media notices section must name its sources.
+  let notices = "";
+  try {
+    notices = readFileSync(join(ROOT, "THIRD_PARTY_NOTICES.md"), "utf8");
+  } catch {
+    problems.push("THIRD_PARTY_NOTICES.md is missing");
+  }
+  if (notices && !notices.includes("## Media pipeline (clipfarm autoclipper work, 2026-12-12)")) {
+    problems.push("THIRD_PARTY_NOTICES.md has no Media pipeline section");
+  }
+  for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
+    if (notices && !notices.toLowerCase().includes(studied)) {
+      problems.push(`THIRD_PARTY_NOTICES.md media section does not name study-only project ${studied}`);
+    }
+  }
+}
+
 // Keys and manifests are ours, not third-party files; they are not walked above.
 if (problems.length) {
   for (const problem of problems) console.error(`licence: ${problem}`);
   console.error(`check-licences: ${problems.length} problem(s) in ${ROOT}`);
   process.exit(1);
+}
+// Also gate the generated panel module: a stale lib/licences.generated.js is
+// a licence record that disagrees with licenses.json, which is exactly the
+// drift this gate exists to catch. Only where the module exists — a consumer
+// run with --root may not carry one. No dynamic import: readFileSync is
+// already imported at the top, and an `await` here would make this module
+// defer its terminal log past the caller's execFileSync read, truncating
+// check-media's capture.
+{
+  const genPath = join(ROOT, "lib", "licences.generated.js");
+  if (existsSync(genPath)) {
+    const gen = readFileSync(genPath, "utf8");
+    for (const entry of data.entries) {
+      if (!gen.includes(`"id": "${entry.id}"`)) {
+        problems.push(`lib/licences.generated.js is stale — missing entry ${entry.id}; run node scripts/notices.mjs`);
+      }
+    }
+    if (problems.length) {
+      for (const problem of problems) console.error(`licence: ${problem}`);
+      console.error(`check-licences: ${problems.length} problem(s) in ${ROOT}`);
+      process.exit(1);
+    }
+  }
 }
 console.log(`check-licences: ${data.entries.length} entries, ${files.length} asset files covered, every licence on the allowed list`);
