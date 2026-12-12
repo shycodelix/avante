@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the malware stop matches intent, not the word (0655362)
 - a kill joins only its own rule; the refusal reason follows the row (b0717d6)
 - the downward join stops at a closed block; motion joins the required mounts (89c6b63)
 - a lone kill below its rule still settles (1a2c614)
@@ -185,6 +186,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (484ca97)
 - rebuild the avante engine (869ca3f)
 - rebuild the avante engine (a9b4d61)
 - rebuild the avante engine (d8f1af8)
@@ -592,4 +594,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 861 commits scanned -->
+<!-- 864 commits scanned -->
