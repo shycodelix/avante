@@ -33,6 +33,7 @@
     "./ava-stops": { "types": "./types/ava-stops.d.ts", "default": "./src/ava-stops.js" },
     "./ads-ledger": { "types": "./types/ads-ledger.d.ts", "default": "./src/ads-ledger.js" },
     "./absorb-url": { "types": "./types/absorb-url.d.ts", "default": "./src/absorb-url.js" },
+    "./ava-browse": { "types": "./types/ava-browse.d.ts", "default": "./src/ava-browse.js" },
     "./sandbox": { "types": "./types/sandbox.d.ts", "default": "./src/sandbox.js" }
   },
   "sideEffects": false,

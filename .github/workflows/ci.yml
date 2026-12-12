@@ -218,3 +218,70 @@ jobs:
         run: npm ci
       - name: Test with one commit of history
         run: npm test
+
+
+  consumer-build:
+    # Part C: both sites build from their pins. The import gate fails on a
+    # raw-internal import (anything reaching past a package's public entry)
+    # and on a duplicated package spelling. --selftest plants one of each,
+    # proves the gate catches both, then removes the plants.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: shycodelix/shycodelix-site
+          path: .consumers/shycodelix-site
+      - uses: actions/checkout@v5
+        with:
+          repository: shycodelix/avanteesports
+          path: .consumers/avanteesports
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Plant one of each, prove the gate fails, remove the plants
+        run: node scripts/consumer-build.mjs --selftest
+      - name: Both sites against their pins
+        env:
+          CONSUMERS_DIR: ${{ github.workspace }}/.consumers
+        run: node scripts/consumer-build.mjs
+
+  tauri:
+    # Part D: @avante/app in a real Tauri window. The job builds a minimal
+    # Tauri host, launches it under xvfb, and fails if the window or the app
+    # does not come up within 60 s.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tauri Linux prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev xvfb
+      - name: Open the window, load the app
+        run: xvfb-run -a node scripts/tauri-window.mjs
+
+  numbers:
+    # Part E: cold start, idle memory and sandbox fps, measured on this
+    # runner (SwiftShader, DPR 2). Writes benches/runner-numbers.json as an
+    # artifact; the values land in the docs with their source.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save playwright@1.65.1
+      - run: npx playwright install --with-deps chromium
+      - name: Measure cold start, idle memory, sandbox fps
+        run: xvfb-run -a node scripts/bench-runner.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runner-numbers
+          path: benches/runner-numbers.json
+          if-no-files-found: error

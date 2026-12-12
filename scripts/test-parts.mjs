@@ -39,7 +39,7 @@ const PARTS = [
   // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
   // absorb, the shared app shell, the data-only sandbox, and the site-min
   // starter build. CI runs npm test, so they belong in the parts.
-  { id: "cores", command: node("test-ava.mjs", "test-app-shell.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-app-shell.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
+  { id: "cores", command: node("test-ava.mjs", "test-ava-browse.mjs", "test-app-shell.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-browse.mjs", "test-app-shell.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
   { id: "smoke", command: "npm", args: ["run", "smoke"] },
   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },

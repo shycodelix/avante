@@ -14,6 +14,18 @@
   ],
   "entries": [
     {
+      "id": "playwright",
+      "name": "Playwright",
+      "kind": "libraries",
+      "licence": "Apache-2.0",
+      "licenceUrl": "https://github.com/microsoft/playwright/blob/main/LICENSE",
+      "source": "https://github.com/microsoft/playwright",
+      "copyright": "Microsoft Corporation",
+      "modified": false,
+      "added": "2026-12-12",
+      "note": "Ava's headless browser (her worker process) and the capture/bench jobs. Free and open source, no Pro tier."
+    },
+    {
       "id": "three",
       "name": "three.js",
       "kind": "libraries",

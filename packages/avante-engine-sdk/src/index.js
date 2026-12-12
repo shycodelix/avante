@@ -23,6 +23,7 @@
      ./ava-stops      Andrew's four stops, the only refusals Ava may give
      ./ads-ledger     what the sponsor slot earned, and what it may buy
      ./absorb-url     `/absorb <url>`: read, note with a source, propose a patch
+     ./ava-browse     Ava's own headless browser: the policy half of her browse tool
      ./sandbox        the game core as data: scenes, prefabs, rules, level tool
    --------------------------------------------------------------------------- */
 
@@ -53,4 +54,5 @@ export * from "./compaction.js";
 export * from "./ava-stops.js";
 export * from "./ads-ledger.js";
 export * from "./absorb-url.js";
+export * from "./ava-browse.js";
 export * from "./sandbox.js";

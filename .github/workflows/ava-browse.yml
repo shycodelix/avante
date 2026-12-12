@@ -1,0 +1,43 @@
+name: ava-browse
+
+# Ava, woken by a schedule: she browses headless in her own worker Chromium,
+# saves what she read into knowledge/, and posts a two-line summary to
+# Telegram when the bot token is wired. No window, no chat, no desktop app.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "URL to read"
+        required: false
+        default: "https://example.com"
+
+permissions:
+  contents: read
+
+jobs:
+  browse:
+    name: Ava browses headless
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      # Playwright is free and open source (Apache-2.0); installed --no-save so
+      # the lockfile stays untouched, same as the captures job.
+      - run: npm install --no-save playwright@1.65.1
+      - run: npx playwright install --with-deps chromium
+      - name: Browse and save a knowledge note
+        env:
+          BROWSE_TARGET: ${{ inputs.target || 'https://example.com' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          AVA_TELEGRAM_CHAT_ID: ${{ secrets.AVA_TELEGRAM_CHAT_ID }}
+        run: node scripts/ava-browse-proof.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ava-knowledge
+          path: knowledge/
+          if-no-files-found: warn

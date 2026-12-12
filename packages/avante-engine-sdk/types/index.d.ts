@@ -22,6 +22,7 @@ export * from "./compaction.js";
 export * from "./ava-stops.js";
 export * from "./ads-ledger.js";
 export * from "./absorb-url.js";
+export * from "./ava-browse.js";
 // `policy`'s `Lane` and `score`'s `Lane` are different types with one name, so
 // policy is a subpath import (`@avante/engine-sdk/policy`), never a barrel
 // member — the same treatment `model`'s `Signal` gets below.
