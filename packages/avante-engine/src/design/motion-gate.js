@@ -117,6 +117,9 @@ export const MOTION_RULES = Object.freeze([
     // value is a token reference.
     test: (line) => {
       if (/^\s*--[\w-]+\s*:/.test(line)) return false;
+      // A token fallback `var(--ed-dur, 400ms)` reads its timing from the token
+      // file first; the number after the comma is only the no-token default,
+      // so the whole declaration is a token read, not a typed duration.
       if (TOKEN_TIMING.test(line)) return false;
       if (!HARDCODED_TIMING.test(line)) return false;
       // A `transition: none` / `animation: none` reduced-motion kill is not a timing.

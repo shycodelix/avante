@@ -19,7 +19,18 @@ const node = (...suites) => ["node", ["--test", "--test-reporter=spec", ...suite
 
 const PARTS = [
   { id: "cargo", command: "cargo", args: ["test", "--workspace", "--locked"], needs: "cargo" },
-  { id: "guards", command: "npm", args: ["run", "check:guards"] },
+  // The guards chain, split one script per part: a chain that fails in 0.2s
+  // with inherited output names nothing; a named part names its script.
+  { id: "guards-avante", command: "node", args: ["scripts/check-avante.mjs"] },
+  { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
+  { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
+  { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
+  { id: "guards-media", command: "node", args: ["scripts/check-media.mjs"] },
+  { id: "guards-skills", command: "node", args: ["scripts/sync-skills.mjs", "--check"] },
+  { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs"] },
+  { id: "guards-doc", command: "node", args: ["scripts/skills-doc.mjs", "--check"] },
+  { id: "guards-motion", command: "node", args: ["--test", "scripts/test-motion-gate.mjs"] },
+  { id: "guards-motion-gate", command: "node", args: ["scripts/check-motion.mjs", "packages/avante-motion", "packages/avante-editorial", "packages/avante-engine/src/design"] },
   // The ten node suites are one command in `npm run check`; split in two so a
   // slow machine still finishes each half inside one command.
   { id: "node-a", command: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[0], args: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[1] },

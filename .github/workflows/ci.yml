@@ -21,12 +21,11 @@ permissions:
 
 jobs:
   guards-diagnostic:
-    # The guards part of test-parts has been red on master since before the
-    # editorial pass (the run that merged ce00030: guards fail in 0.5s while
-    # every node suite passes). The `npm test` output is inherited, so the
-    # failing guard's own lines scroll past; this job runs the same chain
-    # alone, one script per step, so CI names it. CI only — it never runs on
-    # the device this repository is written on.
+    # The guards chain, one script per step, so CI names the failing script
+    # instead of scrolling past its output inside `npm test`. This mirrors
+    # `check:guards` in package.json exactly (licence gate in --media mode,
+    # heartbeat/skills/git-push/git-token tests, motion gate test + lint).
+    # CI only — it never runs on the device this repository is written on.
     if: github.event_name == 'issues' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
@@ -40,10 +39,13 @@ jobs:
       - run: node scripts/check-avante.mjs
       - run: node scripts/check-wasm-budget.mjs
       - run: node scripts/check-orders.mjs
-      - run: node scripts/check-licences.mjs
+      - run: node scripts/check-licences.mjs --media
+      - run: node scripts/check-media.mjs
       - run: node scripts/sync-skills.mjs --check
       - run: node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs
       - run: node scripts/skills-doc.mjs --check
+      - run: node --test scripts/test-motion-gate.mjs
+      - run: node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design
 
   engine:
     # The job is not renamed, because a ruleset can require this check by name

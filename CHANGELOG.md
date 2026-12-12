@@ -90,6 +90,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- heartbeat decision shape, media notices heading, motion token fallbacks (4ae780b)
+- licence gate non-URL sources, heartbeat stdout shape, guards chain parity (738b13f)
+- the original-work entry's source is not a URL (4e14fb8)
 - media licence gate must pass a lone avante checkout (18102e7)
 - the plugin fold count follows the one path; media licence gate skips a missing sibling (61dcace)
 - policy out of the barrel at runtime too; compaction test window sized to fold (7d7156f)
@@ -165,6 +168,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (771752d)
+- rebuild the avante engine (275672e)
+- rebuild the avante engine (196fe49)
+- rebuild the avante engine (891f539)
 - rebuild the avante engine (7076950)
 - rebuild the avante engine (c2fac1e)
 - rebuild the avante engine (4100575)
@@ -470,6 +477,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- the guards chain as named parts, so a failure names its script (591dc1f)
 - pin the rail total and the job note to what the engine prints (cbadb1d)
 - run the suite in parts, and name the target in the distance tests (3c9b405)
 - the mirror answers the Rust device/sens numbers (b7fa3b0)
@@ -541,4 +549,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 778 commits scanned -->
+<!-- 790 commits scanned -->

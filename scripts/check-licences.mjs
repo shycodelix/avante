@@ -63,14 +63,19 @@ for (const file of files) {
 if (MEDIA) {
   // Media adoption gate: every adopted entry needs Source URL + licence +
   // author, and non-FOSS licences are never adopted (study-only).
+  // Two entries are not adopted third-party files and carry a source that is
+  // not a URL by design: `shy-original` (this repository) and `agent-skills`
+  // (a pointer to .agents/skills/LOCK.json, which names all eight repos and
+  // their licences — the eight rows there are the source record).
   const NEVER_ADOPT = ["AGPL", "noncommercial", "Remotion"];
+  const NON_URL_SOURCES = new Set(["this repository", "see .agents/skills/LOCK.json for all eight repositories"]);
   for (const entry of data.entries) {
     // A study-only *record* is not an adopted file: it ships no code, so its
     // source may be a note rather than a URL. Entries that claim adoption
-    // (no paths changed, or a note that says "ideas only") still need a URL —
-    // a record with neither a URL nor an explicit study-only note fails.
+    // still need a URL — a record with neither a URL, a known non-URL source
+    // (NON_URL_SOURCES above), nor an explicit study-only note fails.
     const studiedOnly = /study-only|ideas only/i.test(entry.note ?? "");
-    if (!/^https?:\/\//.test(entry.source ?? "") && entry.source !== "this repository" && !studiedOnly) {
+    if (!/^https?:\/\//.test(entry.source ?? "") && !NON_URL_SOURCES.has(entry.source) && !studiedOnly) {
       problems.push(`${entry.id}: source is not a URL (${entry.source})`);
     }
     if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()))) {
@@ -104,7 +109,7 @@ if (MEDIA) {
   } catch {
     problems.push("THIRD_PARTY_NOTICES.md is missing");
   }
-  if (notices && !notices.includes("## Media pipeline")) {
+  if (notices && !notices.includes("## Media pipeline (clipfarm autoclipper work, 2026-12-12)")) {
     problems.push("THIRD_PARTY_NOTICES.md has no Media pipeline section");
   }
   for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
