@@ -63,9 +63,14 @@ for (const file of files) {
 if (MEDIA) {
   // Media adoption gate: every adopted entry needs Source URL + licence +
   // author, and non-FOSS licences are never adopted (study-only).
+  // Two entries are not adopted third-party files and carry a source that is
+  // not a URL by design: `shy-original` (this repository) and `agent-skills`
+  // (a pointer to .agents/skills/LOCK.json, which names all eight repos and
+  // their licences — the eight rows there are the source record).
   const NEVER_ADOPT = ["AGPL", "noncommercial", "Remotion"];
+  const NON_URL_SOURCES = new Set(["this repository", "see .agents/skills/LOCK.json for all eight repositories"]);
   for (const entry of data.entries) {
-    if (!/^https?:\/\//.test(entry.source ?? "") && entry.source !== "this repository") {
+    if (!/^https?:\/\//.test(entry.source ?? "") && !NON_URL_SOURCES.has(entry.source)) {
       problems.push(`${entry.id}: source is not a URL (${entry.source})`);
     }
     if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()))) {
