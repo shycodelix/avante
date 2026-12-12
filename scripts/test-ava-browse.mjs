@@ -19,7 +19,7 @@ function fakePage({ url = "https://example.com/", title = "Example", text = "hel
   const page = {
     calls,
     _url: url,
-    goto: async (u) => { page._url = u; calls.push(`goto ${u}`); },
+    goto: async (u) => { if (hang) return new Promise(() => {}); page._url = u; calls.push(`goto ${u}`); },
     title: async () => title,
     text: async () => (hang ? new Promise(() => {}) : text),
     links: async () => [{ text: "more", href: "https://example.com/more" }],
