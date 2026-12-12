@@ -13,6 +13,7 @@
    headless (scripts/test-app-shell.mjs) and this job covers the window.
    --------------------------------------------------------------------------- */
 
+import { deflateSync } from "node:zlib";
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -80,6 +81,46 @@ function run(cmd, args, opts = {}) {
   });
 }
 
+/** A 32x32 opaque RGBA PNG (mint), with correct CRCs — no dependencies. */
+function png32x32Rgba() {
+  const crcTable = [];
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    crcTable[n] = c >>> 0;
+  }
+  const crc32 = (buf) => {
+    let c = 0xffffffff;
+    for (const byte of buf) c = crcTable[(c ^ byte) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(32, 0);
+  ihdr.writeUInt32BE(32, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // RGBA
+  const row = Buffer.alloc(1 + 32 * 4);
+  for (let x = 0; x < 32; x += 1) {
+    row[1 + x * 4] = 0x3e; row[2 + x * 4] = 0xd6; row[3 + x * 4] = 0xa0; row[4 + x * 4] = 0xff;
+  }
+  const raw = Buffer.concat(Array.from({ length: 32 }, () => row));
+  const idat = deflateSync(raw);
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", ihdr),
+    chunk("IDAT", idat),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
 const work = mkdtempSync(join(tmpdir(), "avante-tauri-"));
 try {
   const dist = join(work, "dist");
@@ -98,13 +139,10 @@ try {
   writeFileSync(join(srcTauri, "build.rs"), "fn main() { tauri_build::build() }\n");
   writeFileSync(join(srcTauri, "Cargo.toml"), CARGO_TOML + `\n[build-dependencies]\ntauri-build = "2"\n`);
   // generate_context!() embeds icons/icon.png at compile time and requires
-  // RGBA; a 32x32 RGBA PNG is the smallest honest icon. The proof is the
-  // window + app load, not the art.
+  // RGBA with a stride gdk-pixbuf accepts. A 32x32 opaque RGBA PNG, built
+  // here with correct per-row filter bytes, is the smallest honest icon.
   mkdirSync(join(srcTauri, "icons"), { recursive: true });
-  writeFileSync(
-    join(srcTauri, "icons", "icon.png"),
-    Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42mP8z8DwHwAFBQIAiI/vHwAAAABJRU5ErkJggg==", "base64"),
-  );
+  writeFileSync(join(srcTauri, "icons", "icon.png"), png32x32Rgba());
 
   console.log("tauri-window: building the host (cargo build in a temp dir)…");
   await run("cargo", ["build", "--manifest-path", join(srcTauri, "Cargo.toml")]);

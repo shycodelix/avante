@@ -73,6 +73,12 @@ jobs:
         run: npm run build
       - name: Stamp the Engine manifest
         run: npm run manifest
+      - name: Rebuild the embedded copy
+        # packages/avante-embedded/ is a full SDK copy with per-file digests.
+        # A new SDK file (ava-browse.js) left it stale and the guards went red
+        # on every run after. Rebuilding here, beside the wasm rebuild, keeps
+        # the copy whole; the commit-back below carries it to master.
+        run: node scripts/build-embedded.mjs
       # The rebuild and the manifest are committed before the JavaScript suite,
       # not after it, and that order is the fix for a loop that cost three
       # pushes: `test-pin-guard` reads the manifest through git, so on a commit
@@ -86,7 +92,7 @@ jobs:
         run: |
           git config user.name "avante engine"
           git config user.email "actions@users.noreply.github.com"
-          git add public/avante avante.manifest.json CHANGELOG.md
+          git add public/avante avante.manifest.json CHANGELOG.md packages/avante-embedded
           # A tree the rebuild did not change is not a commit. Saying so also
           # keeps a run that reproduces the same bytes from looking like a push
           # that failed.
