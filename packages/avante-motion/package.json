@@ -10,7 +10,8 @@
     "./easing": "./src/easing.js",
     "./reveal": "./src/reveal.js",
     "./guard": "./src/guard.js",
-    "./budget": "./src/budget.js"
+    "./budget": "./src/budget.js",
+    "./follower": "./src/follower.js"
   },
   "sideEffects": false,
   "files": [

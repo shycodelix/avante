@@ -7,6 +7,9 @@
    --------------------------------------------------------------------------- */
 
 export {
+  REFERENCE_DURATIONS,
+  REFERENCE_EASE,
+  REFERENCE_SPRINGS,
   SPRINGS,
   SPRING_PAIRS,
   SCALES,
@@ -33,7 +36,9 @@ export {
   scaleWithinBudget,
 } from "./budget.js";
 
-export { Reveal, observeOnce, staggerDelay, staggerStyle } from "./reveal.js";
+export { Reveal, observeOnce, staggerDelay, staggerStyle, wordMark, wordStyle } from "./reveal.js";
+
+export { FOLLOWER_CSS, routeDelay, routeTransition, useCursorFollower } from "./follower.js";
 
 /** The stylesheet that makes `Reveal` animate: one file, one place. */
 export const REVEAL_CSS = `

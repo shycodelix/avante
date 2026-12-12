@@ -29,6 +29,12 @@ const DPR_CAP = /Math\.min\(\s*(?:window\.)?devicePixelRatio\b|devicePixelRatio\
 
 const SCALED_MEDIA = /\b(img|picture|video|canvas|figure|media|plate|shot|photo|thumb|still)\b/i;
 
+/** A hardcoded timing: a duration or delay typed as a number, not read from a token. */
+const HARDCODED_TIMING = /(?:transition|animation|duration|delay)\s*[:=]\s*(?:[^;\n]*?\b\d+(?:\.\d+)?(?:ms|s)\b|[^;\n]*?\b\d{2,4}\b\s*(?:[,)\n]|$))/i;
+
+/** A timing read from the tokens: a custom property, a scaled spring, or the engine's own tables. */
+const TOKEN_TIMING = /var\(--|scaledSpring|springCss|springTokens|REFERENCE_DURATIONS|REFERENCE_EASE|REFERENCE_SPRINGS|motionAllowed|data-motion-scale|data-ed-motion|reducedMotion|--motion-factor|--reveal-|--word-|--mark-|--route-/;
+
 /** The selector a declaration at `index` sits under: the nearest line that opened a block. */
 function enclosingSelector(source, index) {
   const lines = source.split("\n");
@@ -100,6 +106,22 @@ export const MOTION_RULES = Object.freeze([
       const scale = /scale(?:3d)?\(\s*(0?\.\d+)/.exec(line);
       if (!scale || Number(scale[1]) >= 1) return false;
       return SCALED_MEDIA.test(enclosingSelector(source, index)) || SCALED_MEDIA.test(line);
+    },
+  },
+  {
+    id: "hardcoded-timing",
+    message: "a duration or delay typed as a number does not come from the tokens file; read it from REFERENCE_DURATIONS / --ed-dur* / scaledSpring",
+    applies: (file) => /\.(css|jsx?|tsx?)$/.test(file),
+    // Token definitions themselves are exempt: the file that declares
+    // --ed-dur-fast is where the number lives. So is a declaration whose whole
+    // value is a token reference.
+    test: (line, source) => {
+      if (/^\s*--[\w-]+\s*:/.test(line)) return false;
+      if (TOKEN_TIMING.test(line)) return false;
+      if (!HARDCODED_TIMING.test(line)) return false;
+      // A `transition: none` / `animation: none` reduced-motion kill is not a timing.
+      if (/:\s*(?:none|0s|0ms)\b/.test(line) && !/\b\d+(?:\.\d+)?(?:ms|s)\b/.test(line.replace(/:\s*(?:none|0s|0ms)\b/, ""))) return false;
+      return true;
     },
   },
 ]);

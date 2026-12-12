@@ -7,15 +7,15 @@ import { MOTION_RULES, lintMotion, lintMotionFiles } from "../packages/avante-en
    The motion gate's own tests.
 
    A gate nobody has seen fire is a gate that might be matching nothing: these
-   are the three rules, one positive and one negative each, so a regex that
+   are the four rules, one positive and one negative each, so a regex that
    quietly stopped matching fails here instead of in a build six weeks later.
    --------------------------------------------------------------------------- */
 
 const motion = (source, options = {}) => lintMotion(source, { file: "x.css", ...options });
 
 test("the gate is its own module, and the design lint is untouched by it", () => {
-  assert.equal(MOTION_RULES.length, 3);
-  assert.equal(new Set(MOTION_RULES.map((rule) => rule.id)).size, 3);
+  assert.equal(MOTION_RULES.length, 4);
+  assert.equal(new Set(MOTION_RULES.map((rule) => rule.id)).size, 4);
   assert.equal(RULES.length, 7);
   // A file the motion set would flag is still clean to the design lint: the two
   // lists are separate on purpose, so a tree adopts them one at a time.
@@ -94,4 +94,21 @@ test("lintMotionFiles keeps the files that have findings, and only those", () =>
   assert.equal(results.length, 1);
   assert.equal(results[0].file, "b.css");
   assert.equal(results[0].findings[0].rule, "animated-layout-property");
+});
+
+
+test("a hardcoded timing is a finding, a token timing is not", () => {
+  const typed = motion(".a {\n  transition: transform 240ms ease;\n}");
+  assert.ok(typed.some((f) => f.rule === "hardcoded-timing"), "240ms typed inline was not caught");
+
+  const tokened = motion(".a {\n  transition: transform var(--ed-dur) var(--ed-ease);\n}");
+  assert.deepEqual(tokened.filter((f) => f.rule === "hardcoded-timing"), []);
+
+  // The token definition itself is where the number lives.
+  const defined = motion(":root {\n  --ed-dur: 400ms;\n}");
+  assert.deepEqual(defined.filter((f) => f.rule === "hardcoded-timing"), []);
+
+  // A reduced-motion kill is not a timing.
+  const killed = motion("@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; animation: none; }\n}");
+  assert.deepEqual(killed.filter((f) => f.rule === "hardcoded-timing"), []);
 });

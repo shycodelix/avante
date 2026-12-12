@@ -146,3 +146,45 @@ export function scaledSpring(name, scale = "balanced", samples = 24) {
   const ms = Math.round(css.ms * factor.duration);
   return { ms, easing: css.easing, duration: `${ms}ms` };
 }
+
+
+/* ---------------------------------------------------------------------------
+   The reference curves, verbatim.
+
+   Read from yanxinzhang.com's bundles on 2026-12-12 (see
+   `packages/avante-editorial/REFERENCE-TOKENS.md`): the CSS has no
+   cubic-bezier at all, and the JS spring configs carry three curve arrays and
+   durations of 200 / 400 / 500 / 800 ms, every spring at bounce 0 except one
+   at 0.2. These are copied, not approximated — a surface that wants the
+   reference's settling reads them from here.
+   --------------------------------------------------------------------------- */
+
+/** The three measured curve arrays, as CSS cubic-bezier. */
+export const REFERENCE_EASE = Object.freeze({
+  out: "cubic-bezier(0.25, 0.1, 0.35, 1)",
+  inOut: "cubic-bezier(0.44, 0, 0.56, 1)",
+  snap: "cubic-bezier(0.4, 0, 0.1, 1)",
+});
+
+/** The measured durations, in ms: the only four the reference uses. */
+export const REFERENCE_DURATIONS = Object.freeze({
+  fast: 200,
+  base: 400,
+  slow: 500,
+  long: 800,
+});
+
+/**
+ * Motion One / Framer-style spring configs, as measured: `{duration, bounce}`
+ * is the only spelling the reference uses, so these are the tokens a surface
+ * reads when it wants that settling without a spring solver.
+ */
+export const REFERENCE_SPRINGS = Object.freeze({
+  intro: Object.freeze({ duration: 0.4, bounce: 0, delay: 3.5 }),
+  appear: Object.freeze({ duration: 0.4, bounce: 0.2, stiffness: 500, damping: 60 }),
+  quick: Object.freeze({ duration: 0.2, bounce: 0 }),
+  base: Object.freeze({ duration: 0.4, bounce: 0 }),
+  slow: Object.freeze({ duration: 0.5, bounce: 0 }),
+  scroll: Object.freeze({ duration: 0.4, bounce: 0, stiffness: 100, damping: 20 }),
+  settle800: Object.freeze({ duration: 0.8, bounce: 0.3, stiffness: 100, damping: 10, mass: 1 }),
+});

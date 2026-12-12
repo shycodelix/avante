@@ -85,3 +85,40 @@ export function Reveal({
 export function staggerStyle(index, options) {
   return { "--reveal-i": index, "--reveal-delay": `${staggerDelay(index, options)}ms` };
 }
+
+/* ---------------------------------------------------------------------------
+   The word rows.
+
+   A broken-word row plays in word by word — on load, and again when it scrolls
+   back into view, because a statement the reader left and returned to is read
+   again. A word may carry an inline mark (a colon, a parenthetical, an
+   asterisk): the mark is its own span with its own smaller offset and a delay
+   one step behind its word, which is how the reference floats `(` and `)` next
+   to a word instead of setting them inside it. Under reduced motion — or at
+   scale `none` — every word is at its final state on the first paint.
+   --------------------------------------------------------------------------- */
+
+/**
+ * One word of a row: `{ text, mark?, alt? }`. `mark` is the inline punctuation
+ * that travels a half-step behind the word; `alt` sets the word in the
+ * alternate cut (the italic serif the reference drops into its sentences).
+ */
+export function wordMark(word) {
+  if (typeof word === "string") return { text: word };
+  return { text: String(word?.text ?? ""), mark: word?.mark, alt: Boolean(word?.alt) };
+}
+
+/**
+ * The inline style for the `index`-th word of a row. `--i` is the stagger slot
+ * (capped by the scale's stagger factor through `staggerDelay`); a mark reads
+ * `--mark-delay` instead, one step later and on a shorter travel.
+ */
+export function wordStyle(index, { scale = "balanced", step = 55 } = {}) {
+  return {
+    "--i": index,
+    "--word-delay": `${staggerDelay(index, { step, scale })}ms`,
+    "--mark-delay": `${staggerDelay(index, { step, scale }) + Math.round(step * 0.5 * factorsFor(scale).stagger)}ms`,
+  };
+}
+
+
