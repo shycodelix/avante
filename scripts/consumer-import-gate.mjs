@@ -15,7 +15,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-/** Package name -> its public export keys, read from every packages/*/package.json. */
+/** Package name to its public export keys, read from every packages/*/package.json. */
 export function publicEntries(root) {
   const entries = new Map();
   const base = join(root, "packages");

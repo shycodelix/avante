@@ -14,7 +14,8 @@
 
 import { chromium } from "playwright";
 import { createServer } from "node:http";
-import { mkdir, readFile, writeFileSync } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
+import { writeFileSync } from "node:fs";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 

@@ -16,10 +16,10 @@ import {
 
 function fakePage({ url = "https://example.com/", title = "Example", text = "hello world", hang = false } = {}) {
   const calls = [];
-  return {
+  const page = {
     calls,
     _url: url,
-    goto: async (u) => { this._url = u; calls.push(`goto ${u}`); },
+    goto: async (u) => { page._url = u; calls.push(`goto ${u}`); },
     title: async () => title,
     text: async () => (hang ? new Promise(() => {}) : text),
     links: async () => [{ text: "more", href: "https://example.com/more" }],
@@ -27,8 +27,9 @@ function fakePage({ url = "https://example.com/", title = "Example", text = "hel
     type: async (sel, value) => { calls.push(`type ${sel} ${value}`); },
     screenshot: async (path) => { calls.push(`shot ${path}`); },
     eval: async (js) => (js.includes("title") ? title : 42),
-    url: () => url,
+    url: () => page._url,
   };
+  return page;
 }
 
 test("open, read and eval work on an ordinary page", async () => {
