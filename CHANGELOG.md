@@ -90,7 +90,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the kill check reads the whole declaration too (5458ef7)
 - strip every kill on a line, not just the first (a5c8bcf)
+- the declaration join, the Needs gate, the study-only record (d243bd9)
 - kill fixture reads its timing from the token (4a950a9)
 - caption safe-area wrap, motion token sources, R-054 stamp (4a3fe2f)
 - ANIMATES kill lookahead, heartbeat take contract (6673c89)
@@ -175,6 +177,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e89e67c)
 - rebuild the avante engine (427137f)
 - rebuild the avante engine (402bf59)
 - rebuild the avante engine (e859b1a)
@@ -565,4 +568,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 814 commits scanned -->
+<!-- 821 commits scanned -->
