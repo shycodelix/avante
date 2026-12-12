@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- the site's look and its motion come out as engine parts (64678cc)
 - the seven runtime middleware plugins and the free roster (deb8e01)
 - /ava, /sync and /skills; the shared memory and the gate in the contract (6a2d877)
 - consumer passes publish a patch set, and R-022 stops guessing (12c91f4)
@@ -151,6 +152,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5eb1e05)
 - rebuild the avante engine (ec42fa8)
 - rebuild the avante engine (f31f34a)
 - rebuild the avante engine (737ec1e)
@@ -497,4 +499,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 702 commits scanned -->
+<!-- 705 commits scanned -->
