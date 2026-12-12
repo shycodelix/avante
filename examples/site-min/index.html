@@ -58,6 +58,8 @@
   import { pickLane, formatPick, rankLanes } from "../../packages/avante-engine-sdk/src/policy.js";
   import { createAdsLedger, SPONSOR_SLOT, balanceLine } from "../../packages/avante-engine-sdk/src/ads-ledger.js";
   import { refusalFor } from "../../packages/avante-engine-sdk/src/ava-stops.js";
+  import { token, BAR_HEIGHT, parenthetical } from "../../packages/avante-editorial/src/index.js";
+  import { REFERENCE_DURATIONS, pickScale, motionAllowed } from "../../packages/avante-motion/src/index.js";
 
   const shell = createAppShell({
     storage: window.localStorage,
@@ -89,6 +91,12 @@
   const refusal = refusalFor("summarise the roadmap");
   document.getElementById("scale").textContent = refusal.refused ? "stopped" : "balanced (no refusal: ordinary work runs)";
 
+  // --- Core 2 tokens + motion, read from the packages (not retyped): the bar
+  // height token, the measured index punctuation, and the motion scale the
+  // device earns (`pickScale`, the same answer the desk stamps).
+  document.getElementById("feed").textContent =
+    `${parenthetical("01")} bar ${BAR_HEIGHT} (${token("bar")}) · reveal ${REFERENCE_DURATIONS.base}ms · scale ${pickScale()}${motionAllowed() ? "" : " (reduced motion)"}`;
+
   // --- Data adapters + feed: a one-entry catalogue through the pool, and a
   // feed read shaped like the sites' content.json.
   const catalogue = validateCatalog({
@@ -98,7 +106,6 @@
   const pool = createAssetPool({ load: async () => new ArrayBuffer(8) });
   if (catalogue.ok) pool.use(catalogue);
   document.getElementById("pool").textContent = catalogue.ok ? "1 entry validated, digest-deduped" : catalogue.errors.join("; ");
-  document.getElementById("feed").textContent = "content.json shape: { posts: [...] } (the sites' feed adapter reads the same)";
 
   // --- Motion: the reveal primitive's shape (transform/opacity, one shot).
   const target = document.querySelector("[data-reveal]");
