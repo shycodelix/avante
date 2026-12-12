@@ -110,7 +110,9 @@ test("free lanes rank first, paid last, and the walk stops", () => {
 
   const opus = DEFAULT_POLICY.models.find((lane) => lane.id === "claude-opus-5.5");
   assert.ok(laneValue(opus) < laneValue(DEFAULT_POLICY.models[0]), "a 90¢ lane's value is below a free lane's");
-  assert.match(laneReport(first), /free lane · quality 42/);
+  // The report names the walked lane's own quality — derive it from the lane
+  // rather than pinning 42 (glm), because value order puts kimi (47) first.
+  assert.match(laneReport(first), new RegExp(`free lane · quality ${first.index}`));
 });
 
 test("the registry prices agree with the module's default (one table)", () => {

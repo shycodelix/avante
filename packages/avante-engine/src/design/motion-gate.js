@@ -185,12 +185,11 @@ function declarationAt(source, index) {
   while (end < lines.length - 1 && !lines[end].includes(";")) {
     const next = lines[end + 1];
     if (/^\s*(?:[.#\[]|@media|@keyframes|\})/.test(next)) break;
-    if (/^\s*[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(next) && !/(?:transition|animation|duration|delay)\s*$/.test(lines[end].trimEnd())) {
-      // A fresh property name starts a new declaration — unless this line is
-      // itself the property name waiting for its value on the next line
-      // (`transition:` then a token), which is the split this walk exists for.
-      if (!/(?:transition|animation|duration|delay)\s*[:=]\s*$/.test(lines[end].trimEnd())) break;
-    }
+    // A continuation line (a value wrapped onto the next line) starts with a
+    // property name too (`opacity var(…),`), so this must not stop there when
+    // the current line is the property name itself awaiting its value.
+    const hereIsPropertyName = /(?:transition|animation|duration|delay)\s*[:=]\s*$/.test(lines[end].trimEnd());
+    if (!hereIsPropertyName && /^\s*[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(next)) break;
     end += 1;
     if (end - index > 6) break;
   }
