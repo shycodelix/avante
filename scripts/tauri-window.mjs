@@ -97,13 +97,13 @@ try {
   writeFileSync(join(srcTauri, "tauri.conf.json"), TAURI_CONF);
   writeFileSync(join(srcTauri, "build.rs"), "fn main() { tauri_build::build() }\n");
   writeFileSync(join(srcTauri, "Cargo.toml"), CARGO_TOML + `\n[build-dependencies]\ntauri-build = "2"\n`);
-  // generate_context!() embeds icons/icon.png at compile time; without it the
-  // proc macro panics before a window can exist. A 1x1 transparent PNG is the
-  // smallest honest icon: the proof is the window + app load, not the art.
+  // generate_context!() embeds icons/icon.png at compile time and requires
+  // RGBA; a 32x32 RGBA PNG is the smallest honest icon. The proof is the
+  // window + app load, not the art.
   mkdirSync(join(srcTauri, "icons"), { recursive: true });
   writeFileSync(
     join(srcTauri, "icons", "icon.png"),
-    Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=", "base64"),
+    Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR42mP8z8DwHwAFBQIAiI/vHwAAAABJRU5ErkJggg==", "base64"),
   );
 
   console.log("tauri-window: building the host (cargo build in a temp dir)…");
