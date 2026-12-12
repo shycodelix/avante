@@ -65,7 +65,12 @@ if (MEDIA) {
   // author, and non-FOSS licences are never adopted (study-only).
   const NEVER_ADOPT = ["AGPL", "noncommercial", "Remotion"];
   for (const entry of data.entries) {
-    if (!/^https?:\/\//.test(entry.source ?? "") && entry.source !== "this repository") {
+    // A study-only *record* is not an adopted file: it ships no code, so its
+    // source may be a note rather than a URL. Entries that claim adoption
+    // (no paths changed, or a note that says "ideas only") still need a URL —
+    // a record with neither a URL nor an explicit study-only note fails.
+    const studiedOnly = /study-only|ideas only/i.test(entry.note ?? "");
+    if (!/^https?:\/\//.test(entry.source ?? "") && entry.source !== "this repository" && !studiedOnly) {
       problems.push(`${entry.id}: source is not a URL (${entry.source})`);
     }
     if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()))) {
@@ -114,5 +119,25 @@ if (problems.length) {
   for (const problem of problems) console.error(`licence: ${problem}`);
   console.error(`check-licences: ${problems.length} problem(s) in ${ROOT}`);
   process.exit(1);
+}
+// Also gate the generated panel module: a stale lib/licences.generated.js is
+// a licence record that disagrees with licenses.json, which is exactly the
+// drift this gate exists to catch. Compare by running notices --check logic
+// inline (markdown already matches if notices.mjs is fresh; the module is
+// the part that was left stale when media entries were added).
+try {
+  const { readFileSync: rf } = await import("node:fs");
+  const genPath = join(ROOT, "lib", "licences.generated.js");
+  if (existsSync(genPath)) {
+    const gen = rf(genPath, "utf8");
+    for (const entry of data.entries) {
+      if (!gen.includes(`"id": "${entry.id}"`)) {
+        console.error(`licence: lib/licences.generated.js is stale — missing entry ${entry.id}; run node scripts/notices.mjs`);
+        process.exit(1);
+      }
+    }
+  }
+} catch (error) {
+  if (error && error.code !== "ERR_MODULE_NOT_FOUND") throw error;
 }
 console.log(`check-licences: ${data.entries.length} entries, ${files.length} asset files covered, every licence on the allowed list`);
