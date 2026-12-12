@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the declaration walk down stops at a new declaration (d09d494)
 - the declaration walk stops at a completed declaration (3c7f862)
 - mount the editorial and motion packages for real (453a965)
 - the kill check reads the whole declaration too (5458ef7)
@@ -179,6 +180,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (63e6300)
 - rebuild the avante engine (fc54241)
 - rebuild the avante engine (0601be2)
 - rebuild the avante engine (99bad15)
@@ -574,4 +576,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 830 commits scanned -->
+<!-- 833 commits scanned -->
