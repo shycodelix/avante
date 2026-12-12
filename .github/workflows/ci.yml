@@ -184,7 +184,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --ignore-scripts
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Capture the sandbox space
         run: xvfb-run -a node scripts/capture-sandbox.mjs
