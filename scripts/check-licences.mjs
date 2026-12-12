@@ -74,7 +74,8 @@ if (MEDIA) {
   }
   // The clipfarm research record must name the study-only projects — when the
   // sibling checkout exists. CI runners never have it, so its absence is a
-  // skip with a note, not a failure: the gate still runs everywhere else.
+  // skip with a note, not a failure: the gate still runs everywhere else,
+  // and the Media pipeline notices section below carries the same list.
   let research = "";
   const researchPath = join(ROOT, "..", "clipfarm", "docs", "RESEARCH.md");
   if (existsSync(researchPath)) {
@@ -100,6 +101,11 @@ if (MEDIA) {
   }
   if (notices && !notices.includes("## Media pipeline")) {
     problems.push("THIRD_PARTY_NOTICES.md has no Media pipeline section");
+  }
+  for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
+    if (notices && !notices.toLowerCase().includes(studied)) {
+      problems.push(`THIRD_PARTY_NOTICES.md media section does not name study-only project ${studied}`);
+    }
   }
 }
 

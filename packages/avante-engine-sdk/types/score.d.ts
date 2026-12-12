@@ -1,14 +1,14 @@
 export declare const PAID_RESERVE_USD: number;
 export declare const STAGE_EFFORT: Readonly<Record<string, string>>;
 
-export type Lane = "local-free" | "paid" | "queued-offline";
+export type ScoreLane = "local-free" | "paid" | "queued-offline";
 
 export interface Resolution {
-  lane: Lane;
+  lane: ScoreLane;
   model: string;
   effort: string;
   reason: string;
-  previousLane?: Lane | null;
+  previousLane?: ScoreLane | null;
 }
 
 export interface RouterRequest {

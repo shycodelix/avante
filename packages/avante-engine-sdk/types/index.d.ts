@@ -8,7 +8,10 @@ export * from "./media-compute.js";
 export * from "./media.js";
 export * from "./jobs.js";
 export * from "./captions.js";
-export * from "./score.js";
+// `score`'s lane type is `ScoreLane` (policy owns `Lane`), so its functions
+// are barrel members but the type travels by subpath too.
+export { PAID_RESERVE_USD, STAGE_EFFORT, onCreditError, resolveModel, scoreMoment } from "./score.js";
+export type { Resolution, RouterRequest, ScoreLane } from "./score.js";
 export * from "./procgen.js";
 export * from "./sim.js";
 export * from "./assets.js";

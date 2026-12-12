@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the plugin fold count follows the one path; media licence gate skips a missing sibling (61dcace)
 - policy out of the barrel at runtime too; compaction test window sized to fold (7d7156f)
 - run media gates in check:guards and test-parts (b0043f5)
 - keep policy out of the barrel — its Lane is not score's Lane (d24c67d)
@@ -163,6 +164,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4100575)
 - rebuild the avante engine (9018c7c)
 - rebuild the avante engine (6add125)
 - rebuild the avante engine (aa1bb78)
@@ -536,4 +538,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 768 commits scanned -->
+<!-- 771 commits scanned -->
