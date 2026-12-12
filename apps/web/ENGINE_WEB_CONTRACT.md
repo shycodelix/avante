@@ -96,11 +96,12 @@ implementation.
 | Check | Command | Fails when |
 | --- | --- | --- |
 | Design lint | `node scripts/design-lint.mjs <dir>` | a generated-screen tell: pure black, `transition: all`, gradient text, an off-grid pad |
-| Motion gate | `node scripts/check-motion.mjs <dir>` | an animated layout property, an animation with no reduced-motion guard, a capped pixel ratio or a scaled-down picture |
+| Motion gate | `node scripts/check-motion.mjs <dir>` | an animated layout property, an animation with no reduced-motion guard, a capped pixel ratio or a scaled-down picture (`design/motion-gate.js`) |
 | Licences | `node scripts/check-licences.mjs` | a dependency or asset with no entry |
 
-The rules for both lints live in `packages/avante-engine/src/design/lint.js`, so
-a consumer that vendors that file runs the same list. A tree that predates the
-motion rules adopts them by adding the gate to its own CI; the rules are their
-own set (`MOTION_RULES`) precisely so that adoption is a separate decision from
-the design lint that already runs everywhere.
+The rules for both lints live beside each other in
+`packages/avante-engine/src/design/`: `lint.js` is the design lint,
+`motion-gate.js` is the gate. They are separate modules and separate rule sets
+on purpose — a tree adopts the design lint once, and adopts the gate when it is
+ready to be held to it — so a consumer vendors whichever of the two it has
+signed up for and runs exactly the list in the file it copied.

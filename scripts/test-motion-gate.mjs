@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MOTION_RULES, RULES, lintSource } from "../packages/avante-engine/src/design/lint.js";
+import { RULES, lintSource } from "../packages/avante-engine/src/design/lint.js";
+import { MOTION_RULES, lintMotion, lintMotionFiles } from "../packages/avante-engine/src/design/motion-gate.js";
 
 /* ---------------------------------------------------------------------------
    The motion gate's own tests.
@@ -10,9 +11,9 @@ import { MOTION_RULES, RULES, lintSource } from "../packages/avante-engine/src/d
    quietly stopped matching fails here instead of in a build six weeks later.
    --------------------------------------------------------------------------- */
 
-const motion = (source, options = {}) => lintSource(source, { file: "x.css", rules: MOTION_RULES, ...options });
+const motion = (source, options = {}) => lintMotion(source, { file: "x.css", ...options });
 
-test("the gate is its own rule set, and the design lint is untouched by it", () => {
+test("the gate is its own module, and the design lint is untouched by it", () => {
   assert.equal(MOTION_RULES.length, 3);
   assert.equal(new Set(MOTION_RULES.map((rule) => rule.id)).size, 3);
   assert.equal(RULES.length, 7);
@@ -20,6 +21,7 @@ test("the gate is its own rule set, and the design lint is untouched by it", () 
   // lists are separate on purpose, so a tree adopts them one at a time.
   const source = ".a {\n  transition: width var(--dur-base) var(--ease-standard);\n}";
   assert.deepEqual(lintSource(source, { file: "x.css" }), []);
+  assert.ok(motion(source).some((finding) => finding.rule === "animated-layout-property"));
 });
 
 test("an animated layout property is a finding, an animated transform is not", () => {
@@ -82,4 +84,14 @@ test("a picture drawn below its own resolution is a downscale, a scaled-up one i
   // An underline that draws with `scaleX(0)` is not a picture, and must not be.
   const rule = ".ed-row-name::after {\n  transform: scaleX(0);\n}";
   assert.deepEqual(motion(rule).filter((f) => f.rule === "media-downscale"), []);
+});
+
+test("lintMotionFiles keeps the files that have findings, and only those", () => {
+  const results = lintMotionFiles([
+    { file: "a.css", source: "@media (prefers-reduced-motion: reduce) { .a { transition: none; } }\n.a { transition: transform 200ms ease; }" },
+    { file: "b.css", source: "@media (prefers-reduced-motion: reduce) { .b { transition: none; } }\n.b { transition: width 200ms ease; }" },
+  ]);
+  assert.equal(results.length, 1);
+  assert.equal(results[0].file, "b.css");
+  assert.equal(results[0].findings[0].rule, "animated-layout-property");
 });

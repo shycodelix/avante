@@ -16,16 +16,16 @@
      media-downscale                 a picture or a canvas drawn below its own
                                      resolution, or a pixel ratio capped by hand.
 
-   The rules live in `packages/avante-engine/src/design/lint.js` as
-   `MOTION_RULES`, beside the design lint and sharing its finding shape, so a
-   consumer that vendors that one file runs the same list. This script is the
-   walk, the options and the exit code; it holds no rules of its own.
+   The rules live in `packages/avante-engine/src/design/motion-gate.js`, beside
+   the design lint and sharing its finding shape, so a consumer that vendors
+   that one file runs the same list. This script is the walk, the options and
+   the exit code; it holds no rules of its own.
    --------------------------------------------------------------------------- */
 
 import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { MOTION_RULES, formatFindings, lintFiles } from "../packages/avante-engine/src/design/lint.js";
+import { MOTION_RULES, formatFindings, lintMotionFiles } from "../packages/avante-engine/src/design/motion-gate.js";
 
 const EXTENSIONS = /\.(css|js|jsx|ts|tsx)$/;
 // Skip by folder name, not by full path: a checkout can live inside a folder
@@ -97,7 +97,7 @@ const picked = touched
   : all;
 
 const files = picked.map((file) => ({ file: relative(process.cwd(), file), source: readFileSync(file, "utf8") }));
-const results = lintFiles(files, { rules: MOTION_RULES, guards });
+const results = lintMotionFiles(files, { guards });
 const total = results.reduce((sum, entry) => sum + entry.findings.length, 0);
 
 if (json) {
