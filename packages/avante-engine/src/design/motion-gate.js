@@ -161,10 +161,14 @@ function declarationAt(source, index) {
   const lines = source.split("\n");
   let start = index;
   // Walk up through continuation lines (indented, no declaration of their
-  // own) to the line that names the property.
+  // own) to the line that names the property. A line that ends with `;` has
+  // already closed its declaration, so the walk stops there: joining across
+  // it would marry a kill to the real declaration above it and leave the
+  // kill's `0s` standing beside a typed duration it never had.
   while (start > 0 && !/(?:transition|animation|duration|delay)\s*[:=]/i.test(lines[start])) {
     if (!/^\s/.test(lines[start])) break;
     if (/^\s*(?:[.#\[]|@media|@keyframes|\})/.test(lines[start])) break;
+    if (/;\s*$/.test(lines[start - 1])) break;
     start -= 1;
     if (index - start > 6) break;
   }
