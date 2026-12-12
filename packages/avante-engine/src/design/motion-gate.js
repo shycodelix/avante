@@ -117,13 +117,16 @@ export const MOTION_RULES = Object.freeze([
     // value is a token reference.
     test: (line) => {
       if (/^\s*--[\w-]+\s*:/.test(line)) return false;
+      // A reduced-motion kill is not a timing, and must be settled before the
+      // hardcoded check: `animation: none` / `: 0s` carry no typed duration —
+      // the `0s` in a kill is the absence of motion, not a timing someone
+      // typed. Checking it after HARDCODED_TIMING flagged every kill.
+      if (/:\s*(?:none|0s|0ms)\b/.test(line) && !/\b\d+(?:\.\d+)?(?:ms|s)\b/.test(line.replace(/:\s*(?:none|0s|0ms)\b/, ""))) return false;
       // A token fallback `var(--ed-dur, 400ms)` reads its timing from the token
       // file first; the number after the comma is only the no-token default,
       // so the whole declaration is a token read, not a typed duration.
       if (TOKEN_TIMING.test(line)) return false;
       if (!HARDCODED_TIMING.test(line)) return false;
-      // A `transition: none` / `animation: none` reduced-motion kill is not a timing.
-      if (/:\s*(?:none|0s|0ms)\b/.test(line) && !/\b\d+(?:\.\d+)?(?:ms|s)\b/.test(line.replace(/:\s*(?:none|0s|0ms)\b/, ""))) return false;
       return true;
     },
   },
