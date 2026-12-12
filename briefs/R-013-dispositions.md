@@ -124,3 +124,11 @@ Still missing, with the reason:
 | Gazoop | not in `simple-icons`; no free SVG on Commons |
 
 Roster page: every mark renders in one fixed 56 px box (`li` fixed height, `img` `height: 56px`, `object-fit: contain`, `width`/`height` attributes on the tag), so the wall does not move as files load. The two white-ink files (Tencent Games, VNG Corporation) are inverted on the wall; nothing was redrawn. One credit line sits under the wall. Capture: run **31**, 1440x900 at DPR 2, route `/#clients` — `qa/captures/roster-marks-1440-run31.png`.
+
+## Brand marks (pass 6, site `b109fe19`)
+
+- **Avante Esports** — `public/brands/avante-esports.png`, cropped from the client's `AVANTE ESPORTS - NEWSROOM GRAPHICS (4).png` (glyph only, 210x263, black ink on transparent). Licence `Client-supplied`: permission from the client, no public licence claimed.
+- **BOOM Esports, Drippy Lab, Mineski Philippines, Webmasters Esports** — the five Drive files (four logos plus the newsroom graphic) are byte-identical to the files already in `public/brands/`, so nothing was replaced.
+- **Eleven wordmarks** — Glitch Agency, AXA Philippines, Whatnot, Abaddon Esports, Lionne Esports, Polaris Esports, UNITY Productions, Alorica, IntouchCX, Nooga Taxi, Gazoop: type chips, black on white, in the same 56 px box, with one line under the wall. `app/brandWall.js` is the one list for the wall and the strip.
+- **Dark theme** — the reader strip forces every mark to the ink of its surface (`brightness(0)` on light, `brightness(0) invert(1)` on dark), which covers the two white-ink files and every chip. The wall inverts only the files whose ink is light.
+- Captures: run **34** wall 1440 (`qa/captures/wall-1440-run34.png`), run **32** ticker 1440 (`qa/captures/ticker-1440-run32.png`).
