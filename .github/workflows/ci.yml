@@ -185,6 +185,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Playwright is a captures-only tool: installed --no-save so the lockfile
+      # (and every other job's npm ci) stays untouched.
+      - run: npm install --no-save playwright@1.65.1
       - run: npx playwright install --with-deps chromium
       - name: Capture the sandbox space
         run: xvfb-run -a node scripts/capture-sandbox.mjs

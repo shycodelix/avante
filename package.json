@@ -44,7 +44,6 @@
     "task": "node scripts/bot-task.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.65.1",
     "typescript": "^5.9.3"
   }
 }
