@@ -195,7 +195,13 @@ function declarationAt(source, index) {
     const nextIsLoneKill = /^\s*(?:transition|animation|duration|delay)[a-z-]*\s*:\s*(?:none|0s|0ms)\s*;\s*$/.test(next);
     const opensBlock = lines[end].includes("{") && !/[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(lines[end].slice(lines[end].lastIndexOf("{") + 1));
     const closedAbove = /;\s*$/.test(lines[end]);
-    if (!hereIsPropertyName && !nextIsLoneKill && /^\s*[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(next)) break;
+    // A lone kill settles only the rule it sits in: when it is reached from a
+    // selector line above a *different* declaration, joining would read the
+    // kill as that declaration's own. It joins only from a line that is
+    // itself inside the same declaration (property name awaiting value, or
+    // an unfinished continuation) — never from a block opener.
+    const killJoins = nextIsLoneKill && !opensBlock && !(closedAbove && !hereIsPropertyName && typeof end === "number" && lines[end].includes("{"));
+    if (!hereIsPropertyName && !killJoins && /^\s*[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(next)) break;
     if (opensBlock || closedAbove) break;
     end += 1;
     if (end - index > 6) break;
