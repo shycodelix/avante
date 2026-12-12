@@ -1,0 +1,62 @@
+name: Bot job runner
+
+# The runner for a due job (14.4, 15.5). The schedule lives in `plans/jobs.json`;
+# every quarter hour this job asks which jobs are due and turns each one into a
+# work order, which the `Buffy worker` then does. A job is marked as run only
+# when the dispatch went through, so a missing token never eats a job.
+#
+# A scheduled workflow runs only from the default branch, which is where the
+# schedule is committed.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  # The bot's token is a fine-grained PAT with Contents write, which GitHub
+  # accepts for `repository_dispatch` and refuses for `workflow_dispatch`
+  # (403 "Resource not accessible by personal access token"). This type lets
+  # the bot start the runner for real, and a hand run still uses the button.
+  repository_dispatch:
+    types: [jobs-run]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-job-runner
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: Send the jobs that are due
+    runs-on: ubuntu-latest
+    env:
+      GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Send what is due
+        run: |
+          git config user.name "bot job runner"
+          git config user.email "actions@users.noreply.github.com"
+          git pull --rebase --autostash origin master
+          node scripts/bot-jobs.mjs --run | tee /tmp/run.txt
+          {
+            echo "### Due jobs"
+            echo '```'
+            cat /tmp/run.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the run stamps
+        run: |
+          git add plans/jobs.json
+          if git diff --cached --quiet; then
+            echo "no job was sent, so nothing moved" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "chore(jobs): stamp the jobs that ran"
+          git push

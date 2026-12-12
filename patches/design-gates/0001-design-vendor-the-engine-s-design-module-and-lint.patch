@@ -1,0 +1,440 @@
+From b3c6eda78353f1379bb400956b19bce1a617b9ef Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Wed, 9 Dec 2026 20:21:31 +0000
+Subject: [PATCH 1/4] design: vendor the engine's design module and lint
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The token layer, the motion scale and the seven rules, copied from
+avante/packages/avante-engine/src/design so the site and the engine check the
+same list. npm run design:lint reports; --strict fails.
+
+First run on this base: 391 findings in 28 of 212 files.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ package.json                                |   3 +-
+ packages/avante-engine/src/design/lint.js   | 110 ++++++++++++++
+ packages/avante-engine/src/design/motion.js |  54 +++++++
+ packages/avante-engine/src/design/tokens.js | 154 ++++++++++++++++++++
+ scripts/design-lint.mjs                     |  56 +++++++
+ 5 files changed, 376 insertions(+), 1 deletion(-)
+ create mode 100644 packages/avante-engine/src/design/lint.js
+ create mode 100644 packages/avante-engine/src/design/motion.js
+ create mode 100644 packages/avante-engine/src/design/tokens.js
+ create mode 100644 scripts/design-lint.mjs
+
+diff --git a/package.json b/package.json
+index 7ebfdb3..05733fe 100644
+--- a/package.json
++++ b/package.json
+@@ -55,7 +55,8 @@
+     "measure:glass": "node scripts/measure-glass.mjs",
+     "check:props": "node scripts/check-props.mjs",
+     "shoot:world": "node scripts/shoot-world.mjs",
+-    "check:licences": "node scripts/check-licences.mjs --root . && node --test scripts/test-licences.mjs"
++    "check:licences": "node scripts/check-licences.mjs --root . && node --test scripts/test-licences.mjs",
++    "design:lint": "node scripts/design-lint.mjs app components"
+   },
+   "dependencies": {
+     "gsap": "^3.15.1",
+diff --git a/packages/avante-engine/src/design/lint.js b/packages/avante-engine/src/design/lint.js
+new file mode 100644
+index 0000000..0697ab9
+--- /dev/null
++++ b/packages/avante-engine/src/design/lint.js
+@@ -0,0 +1,110 @@
++/* ---------------------------------------------------------------------------
++   Avante Engine — the design lint.
++
++   Impeccable's good idea is that taste can be checked: a fixed list of rules
++   that catch the tells of a generated screen, run without a model. This is our
++   own list, written for our own product, and it is small on purpose. Each rule
++   is a line of text in, a finding out, so it runs in a test and in CI with no
++   browser and no network.
++
++   A rule that fires on the token file itself is a rule that is wrong: the token
++   layer is where a literal is allowed to live.
++   --------------------------------------------------------------------------- */
++
++import { GRID } from "./tokens.js";
++
++const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
++
++/** Files where a colour literal or a raw duration is the point. */
++export function isTokenFile(file = "") {
++  return /(^|\/)(tokens|rune-tokens|design-tokens)\.css$/.test(file) || /design\/tokens\.js$/.test(file);
++}
++
++export const RULES = Object.freeze([
++  {
++    id: "no-pure-black-white",
++    message: "use a token (--paper, --ink, --n-*) instead of pure black or white",
++    applies: (file) => !isTokenFile(file),
++    test: (line) => /#(000000|000|ffffff|fff)\b/i.test(line),
++  },
++  {
++    id: "no-transition-all",
++    message: "name the property; animating every property costs frames",
++    applies: () => true,
++    test: (line) => /transition\s*:\s*all\b/i.test(line),
++  },
++  {
++    id: "no-gradient-text",
++    message: "gradient text is the house style of a generated page; use a solid ink",
++    applies: () => true,
++    test: (line) => /background-clip\s*:\s*text/i.test(line),
++  },
++  {
++    id: "no-emoji-label",
++    message: "an emoji is not an icon; use the sprite or a Spotkit SVG",
++    applies: (file) => /\.(jsx?|tsx?)$/.test(file),
++    test: (line) => EMOJI.test(line) && /(aria-label|alt=|>\s*[^<{]*[\u{1F300}-\u{1FAFF}])/u.test(line),
++  },
++  {
++    id: "raw-duration",
++    message: "a duration comes from --dur-* (or MOTION.duration), not a number typed here",
++    applies: (file) => /\.css$/.test(file) && !isTokenFile(file),
++    test: (line) => /transition\s*:[^;]*\b\d*\.?\d+m?s\b/i.test(line) && !/var\(--dur-/.test(line),
++  },
++  {
++    id: "off-grid-spacing",
++    message: `spacing sits on the ${GRID}px grid`,
++    applies: (file) => /\.css$/.test(file) && !isTokenFile(file),
++    test: (line) => {
++      const match = /(?:padding|margin|gap|row-gap|column-gap)(?:-[a-z]+)?\s*:\s*([^;]+);/i.exec(line);
++      if (!match) return false;
++      // Hairlines and optical nudges of 1 to 3 px are allowed; anything larger
++      // has to be on the grid.
++      return match[1]
++        .split(/\s+/)
++        .map((part) => /^(-?\d+(?:\.\d+)?)px$/.exec(part))
++        .filter(Boolean)
++        .some(([, value]) => Math.abs(Number(value)) > 3 && Number(value) % GRID !== 0);
++    },
++  },
++  {
++    id: "idle-animation",
++    message: "no infinite animation without a prefers-reduced-motion guard in the same file",
++    applies: (file) => /\.css$/.test(file),
++    test: (line, source) => /animation[^;]*\binfinite\b/i.test(line) && !/prefers-reduced-motion/.test(source),
++  },
++]);
++
++/**
++ * Lint one file's text. Returns `[{ rule, line, text, message }]`, in file order.
++ * `file` is used for the rules that only apply to CSS or only to JSX.
++ */
++export function lintSource(source, { file = "input.css" } = {}) {
++  const findings = [];
++  const lines = String(source).split("\n");
++  for (const rule of RULES) {
++    if (!rule.applies(file)) continue;
++    lines.forEach((line, index) => {
++      if (rule.test(line, source)) {
++        findings.push({ rule: rule.id, line: index + 1, text: line.trim().slice(0, 120), message: rule.message });
++      }
++    });
++  }
++  return findings;
++}
++
++/** Lint many files: `[{ file, findings }]`, only the files that have findings. */
++export function lintFiles(files) {
++  return files
++    .map(({ file, source }) => ({ file, findings: lintSource(source, { file }) }))
++    .filter((entry) => entry.findings.length > 0);
++}
++
++/** One line per finding, the shape a terminal and a CI log both want. */
++export function formatFindings(results) {
++  const lines = [];
++  for (const { file, findings } of results) {
++    for (const finding of findings) lines.push(`${file}:${finding.line}  ${finding.rule}  ${finding.message}`);
++  }
++  return lines.join("\n");
++}
+diff --git a/packages/avante-engine/src/design/motion.js b/packages/avante-engine/src/design/motion.js
+new file mode 100644
+index 0000000..6aaad49
+--- /dev/null
++++ b/packages/avante-engine/src/design/motion.js
+@@ -0,0 +1,54 @@
++/* ---------------------------------------------------------------------------
++   Avante Engine — motion, as a scale rather than a habit.
++
++   Every duration, curve and stagger in the product comes from here. A component
++   that types `transition: 0.3s ease` is a component that will disagree with the
++   next one, so the lint fails it and this module is the way out.
++
++   The idea is the one Transitions.dev sells, written from scratch: a small set
++   of named movements, each with a reason. No snippet from that library is
++   copied — its licence allows use in a product but not redistribution, and it
++   is not on our allowed list, so we took the shape and wrote the values.
++   --------------------------------------------------------------------------- */
++
++import { MOTION } from "./tokens.js";
++
++export const DURATION = MOTION.duration;
++export const EASING = MOTION.easing;
++export const STAGGER = MOTION.stagger;
++
++/** The properties that are cheap to animate. Anything else is a layout thrash. */
++export const SAFE_PROPERTIES = Object.freeze(["transform", "opacity", "color", "background-color", "border-color", "box-shadow", "filter"]);
++
++/**
++ * A transition string from tokens: `transition("transform", "base", "standard")`
++ * → `transform 180ms cubic-bezier(0.2, 0, 0, 1)`.
++ */
++export function transition(property = "transform", duration = "base", easing = "standard", delay = 0) {
++  if (!(duration in DURATION)) throw new Error(`motion: no duration "${duration}"`);
++  if (!(easing in EASING)) throw new Error(`motion: no easing "${easing}"`);
++  const head = `${property} ${DURATION[duration]}ms ${EASING[easing]}`;
++  return delay ? `${head} ${delay}ms` : head;
++}
++
++/** A stagger delay for the nth item of a list: `staggerDelay(3)` → 120. */
++export function staggerDelay(index, step = "base") {
++  if (!(step in STAGGER)) throw new Error(`motion: no stagger "${step}"`);
++  return Math.max(0, Math.floor(index)) * STAGGER[step];
++}
++
++/**
++ * The reduced-motion rule, as a value a component can branch on. The caller
++ * passes the media query result, so this module stays free of the DOM.
++ */
++export function reduced(prefersReducedMotion) {
++  return prefersReducedMotion
++    ? { duration: DURATION.instant, easing: EASING.standard, transition: "none" }
++    : { duration: DURATION.base, easing: EASING.standard, transition: transition("transform", "base", "standard") };
++}
++
++/** True when a transition string names a property that is safe to animate. */
++export function isSafeTransition(value) {
++  const property = String(value).trim().split(/\s+/)[0];
++  return SAFE_PROPERTIES.includes(property);
++}
+diff --git a/packages/avante-engine/src/design/tokens.js b/packages/avante-engine/src/design/tokens.js
+new file mode 100644
+index 0000000..8b4347c
+--- /dev/null
++++ b/packages/avante-engine/src/design/tokens.js
+@@ -0,0 +1,154 @@
++/* ---------------------------------------------------------------------------
++   Avante Engine — the design tokens.
++
++   One place for the numbers a screen is built from: colour ramps, the semantic
++   roles a page actually uses, type sizes, the spacing scale, radii, shadows and
++   the motion scale. A consumer reads these and emits CSS custom properties with
++   `cssVariables()`, so the site, the desk, esports and clipfarm cannot drift
++   into four slightly different greys.
++
++   The shape follows the shadcn registry convention that Knowns UI and 21st both
++   use — primitives, then semantic roles that point at them — because it is the
++   one convention every agent already knows how to read.
++
++   Nothing here is copied from a paid source. The values are Shy's own: warm
++   paper, one mint signal, amber for warning, red for danger.
++   --------------------------------------------------------------------------- */
++
++/** Raw ramps. Nothing on a page references these directly. */
++export const PRIMITIVES = Object.freeze({
++  neutral: Object.freeze({
++    0: "#ffffff",
++    50: "#f7f5ef",
++    100: "#efece2",
++    200: "#ded9cc",
++    300: "#bdb7a8",
++    400: "#8f8979",
++    500: "#6a6558",
++    600: "#4b473d",
++    700: "#33302a",
++    800: "#201e1a",
++    850: "#171613",
++    900: "#111110",
++    950: "#0a0a09",
++  }),
++  mint: Object.freeze({ 200: "#c9fbe8", 400: "#7cf0c0", 500: "#3ed6a0", 700: "#12836a" }),
++  amber: Object.freeze({ 300: "#ffd79a", 400: "#ffc75c", 700: "#9a6412" }),
++  red: Object.freeze({ 400: "#ff6b5e", 700: "#a12a22" }),
++});
++
++/**
++ * Semantic roles. A page uses these names and never a ramp step, so a palette
++ * change is one edit here and not a search across four repos.
++ */
++export const SEMANTIC = Object.freeze({
++  paper: "var(--n-900)",
++  "paper-raised": "var(--n-850)",
++  "paper-sunk": "var(--n-950)",
++  ink: "var(--n-50)",
++  "ink-dim": "color-mix(in oklab, var(--n-50) 62%, var(--paper))",
++  "ink-faint": "color-mix(in oklab, var(--n-50) 38%, var(--paper))",
++  line: "color-mix(in oklab, var(--n-50) 14%, var(--paper))",
++  "line-strong": "color-mix(in oklab, var(--n-50) 26%, var(--paper))",
++  signal: "var(--mint-400)",
++  "signal-ink": "#062018",
++  warn: "var(--amber-400)",
++  danger: "var(--red-400)",
++});
++
++/** Type sizes in px. The site's own scale; the engine does not invent a second. */
++export const TYPE = Object.freeze({
++  "2xs": 10,
++  xs: 11,
++  sm: 13,
++  base: 15,
++  md: 17,
++  lg: 21,
++  xl: 28,
++  "2xl": 38,
++  "3xl": 52,
++});
++
++/** The spacing scale, in px, on a 4 px grid. */
++export const SPACE = Object.freeze({
++  0: 0,
++  1: 4,
++  2: 8,
++  3: 12,
++  4: 16,
++  5: 20,
++  6: 24,
++  8: 32,
++  10: 40,
++  12: 48,
++  16: 64,
++  20: 80,
++  24: 96,
++});
++
++export const RADIUS = Object.freeze({ none: 0, sm: 4, md: 8, lg: 12, xl: 18, pill: 999 });
++
++export const SHADOW = Object.freeze({
++  none: "none",
++  sm: "0 1px 2px rgba(0, 0, 0, 0.28)",
++  md: "0 6px 18px rgba(0, 0, 0, 0.34)",
++  lg: "0 18px 44px rgba(0, 0, 0, 0.42)",
++  sheet: "0 28px 70px rgba(0, 0, 0, 0.55)",
++});
++
++/**
++ * The motion scale. Four durations and four curves is enough for a whole
++ * product; a fifth is a decision, not a habit.
++ */
++export const MOTION = Object.freeze({
++  duration: Object.freeze({ instant: 0, fast: 120, base: 180, slow: 320, settle: 420 }),
++  easing: Object.freeze({
++    standard: "cubic-bezier(0.2, 0, 0, 1)",
++    enter: "cubic-bezier(0.16, 1, 0.3, 1)",
++    exit: "cubic-bezier(0.4, 0, 1, 1)",
++    stepped: "steps(4, end)",
++  }),
++  stagger: Object.freeze({ tight: 24, base: 40, loose: 72 }),
++});
++
++/** The 4 px grid, as a check the lint can call. */
++export const GRID = 4;
++
++/** True when a px value sits on the grid. */
++export function onGrid(value, grid = GRID) {
++  return Number.isFinite(value) && value % grid === 0;
++}
++
++/** A token by dotted path: `token("motion.duration.base")` → 180. */
++export function token(path) {
++  // Both spellings work: `motion.duration.base` for a reader, `MOTION` for code.
++  const root = { PRIMITIVES, SEMANTIC, TYPE, SPACE, RADIUS, SHADOW, MOTION, primitives: PRIMITIVES, semantic: SEMANTIC, type: TYPE, space: SPACE, radius: RADIUS, shadow: SHADOW, motion: MOTION };
++  return String(path)
++    .split(".")
++    .reduce((node, key) => (node == null ? undefined : node[key]), root);
++}
++
++/**
++ * The token layer as CSS custom properties, in the order a stylesheet wants
++ * them: primitives, then semantics, then the scales. `prefix` keeps two
++ * surfaces on one page from colliding.
++ */
++export function cssVariables({ prefix = "", selector = ":root" } = {}) {
++  const lines = [`${selector} {`];
++  const p = (name) => `--${prefix ? `${prefix}-` : ""}${name}`;
++  for (const [step, value] of Object.entries(PRIMITIVES.neutral)) lines.push(`  ${p(`n-${step}`)}: ${value};`);
++  for (const [name, ramp] of Object.entries(PRIMITIVES)) {
++    if (name === "neutral") continue;
++    for (const [step, value] of Object.entries(ramp)) lines.push(`  ${p(`${name}-${step}`)}: ${value};`);
++  }
++  for (const [name, value] of Object.entries(SEMANTIC)) lines.push(`  ${p(name)}: ${value};`);
++  for (const [name, value] of Object.entries(TYPE)) lines.push(`  ${p(`text-${name}`)}: ${value}px;`);
++  for (const [name, value] of Object.entries(SPACE)) lines.push(`  ${p(`space-${name}`)}: ${value}px;`);
++  for (const [name, value] of Object.entries(RADIUS)) lines.push(`  ${p(`radius-${name}`)}: ${value}px;`);
++  for (const [name, value] of Object.entries(SHADOW)) lines.push(`  ${p(`shadow-${name}`)}: ${value};`);
++  for (const [name, value] of Object.entries(MOTION.duration)) lines.push(`  ${p(`dur-${name}`)}: ${value}ms;`);
++  for (const [name, value] of Object.entries(MOTION.easing)) lines.push(`  ${p(`ease-${name}`)}: ${value};`);
++  for (const [name, value] of Object.entries(MOTION.stagger)) lines.push(`  ${p(`stagger-${name}`)}: ${value}ms;`);
++  lines.push("}");
++  return lines.join("\n") + "\n";
++}
+diff --git a/scripts/design-lint.mjs b/scripts/design-lint.mjs
+new file mode 100644
+index 0000000..1546d4f
+--- /dev/null
++++ b/scripts/design-lint.mjs
+@@ -0,0 +1,56 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   design-lint — run the engine's design rules over a tree.
++
++   Usage:
++     node scripts/design-lint.mjs <dir> [<dir> ...]      # report, exit 0
++     node scripts/design-lint.mjs <dir> --strict         # exit 1 on any finding
++     node scripts/design-lint.mjs <dir> --json           # machine-readable
++
++   The rules live in `packages/avante-engine/src/design/lint.js`, so the site,
++   the desk and the two other consumers all run the same list.
++   --------------------------------------------------------------------------- */
++
++import { readFileSync, readdirSync, statSync } from "node:fs";
++import { join, relative, resolve } from "node:path";
++import { formatFindings, lintFiles } from "../packages/avante-engine/src/design/lint.js";
++
++const args = process.argv.slice(2);
++const strict = args.includes("--strict");
++const json = args.includes("--json");
++const roots = args.filter((arg) => !arg.startsWith("--"));
++const EXTENSIONS = /\.(css|js|jsx|ts|tsx)$/;
++// Skip by folder name, not by full path: a checkout can live inside a
++// folder called `.consumers`, and its own `app/` is exactly what we want.
++const SKIP = /^(node_modules|\.next|out|\.git|target|patches|qa-reports)$/;
++
++if (roots.length === 0) {
++  console.error("design-lint: give at least one directory");
++  process.exit(2);
++}
++
++function walk(dir, files = []) {
++  for (const name of readdirSync(dir)) {
++    const full = join(dir, name);
++    if (SKIP.test(name)) continue;
++    const stat = statSync(full);
++    if (stat.isDirectory()) walk(full, files);
++    else if (EXTENSIONS.test(name) && stat.size < 400_000) files.push(full);
++  }
++  return files;
++}
++
++const files = roots.flatMap((root) => walk(resolve(root))).map((file) => ({ file: relative(process.cwd(), file), source: readFileSync(file, "utf8") }));
++const results = lintFiles(files);
++const total = results.reduce((sum, entry) => sum + entry.findings.length, 0);
++
++if (json) {
++  console.log(JSON.stringify({ files: files.length, findings: total, results }, null, 2));
++} else if (total === 0) {
++  console.log(`design-lint: ${files.length} files, no findings`);
++} else {
++  console.log(formatFindings(results));
++  console.log(`\ndesign-lint: ${total} finding(s) in ${results.length} of ${files.length} files`);
++}
++
++process.exit(strict && total > 0 ? 1 : 0);

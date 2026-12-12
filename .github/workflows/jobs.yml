@@ -1,0 +1,71 @@
+name: Bot jobs
+
+# /jobs from Telegram, done where a write can persist (14.4). The bridge on
+# Vercel cannot commit, so it dispatches this job with the command text; the job
+# runs the same `scripts/bot-jobs.mjs` a laptop runs, commits `plans/jobs.json`
+# and pushes. The schedule is committed because a serverless route has to read
+# it and a CI job cannot keep a gitignored file between runs.
+#
+# Only the owner's id may change the schedule, and a command that is not one of
+# list/add/pause/resume/rm is refused by the script, not by this file.
+
+on:
+  repository_dispatch:
+    types: [jobs]
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "The /jobs command, in Andy's words"
+        required: true
+        type: string
+      owner:
+        description: "The owner's Telegram chat id"
+        required: false
+        default: "8576940346"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-jobs
+  cancel-in-progress: false
+
+jobs:
+  schedule:
+    name: Change the schedule and commit it
+    if: github.event_name == 'workflow_dispatch' || github.event.client_payload.owner == '8576940346'
+    runs-on: ubuntu-latest
+    env:
+      COMMAND: ${{ github.event.client_payload.command || inputs.command }}
+      OWNER: ${{ github.event.client_payload.owner || inputs.owner || '8576940346' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply the command
+        id: apply
+        run: |
+          git config user.name "bot jobs"
+          git config user.email "actions@users.noreply.github.com"
+          git pull --rebase --autostash origin master
+          node scripts/bot-jobs.mjs "$COMMAND" | tee /tmp/jobs-reply.txt
+          {
+            echo "### /jobs"
+            echo '```'
+            cat /tmp/jobs-reply.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the schedule when it moved
+        run: |
+          git add plans/jobs.json
+          if git diff --cached --quiet; then
+            echo "the schedule did not move" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m "chore(jobs): apply a /jobs command"
+          git push
+          echo "schedule at $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"

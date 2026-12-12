@@ -1,100 +1,114 @@
 #!/usr/bin/env node
-/* check-motion — the hard gate for measured motion.
-   Fails on: animating a layout property (height/width/margin/top/left),
-   a primitive that ignores reduced motion, a timing not in
-   REFERENCE-TOKENS.md, and a shipped media file smaller than its source
-   record in public/media/manifest.json. */
-import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+/* ---------------------------------------------------------------------------
+   check-motion — the motion gate.
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const failures = [];
-const fail = (rule, detail) => failures.push(`${rule}: ${detail}`);
+   Usage:
+     node scripts/check-motion.mjs <dir> [<dir> ...]          # fail on findings
+     node scripts/check-motion.mjs <dir> --report             # print, exit 0
+     node scripts/check-motion.mjs <dir> --changed[=<rev>]    # only what a commit touched
+     node scripts/check-motion.mjs <dir> --guard <file>       # a stylesheet that carries the guard
+     node scripts/check-motion.mjs <dir> --json               # machine-readable
 
-const tokens = readFileSync(join(ROOT, "packages/editorial/REFERENCE-TOKENS.md"), "utf8");
-const { EASINGS, DURATIONS } = await import(join(ROOT, "packages/motion/index.js"));
+   Three rules, and each one is a bug that shipped somewhere:
 
-for (const [name, easing] of Object.entries(EASINGS)) {
-  if (easing.startsWith("cubic-bezier") && !tokens.includes(easing)) {
-    fail("tokens", `${name} easing ${easing} is not in REFERENCE-TOKENS.md`);
+     animated-layout-property        `transition: width` is a reflow per frame.
+     animation-without-reduced-motion a reader who asked for stillness gets motion.
+     media-downscale                 a picture or a canvas drawn below its own
+                                     resolution, or a pixel ratio capped by hand.
+
+   The rules live in `packages/avante-engine/src/design/motion-gate.js`, beside
+   the design lint and sharing its finding shape, so a consumer that vendors
+   that one file runs the same list. This script is the walk, the options and
+   the exit code; it holds no rules of its own.
+   --------------------------------------------------------------------------- */
+
+import { execFileSync } from "node:child_process";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { MOTION_RULES, formatFindings, lintMotionFiles } from "../packages/avante-engine/src/design/motion-gate.js";
+
+const EXTENSIONS = /\.(css|js|jsx|ts|tsx)$/;
+// Skip by folder name, not by full path: a checkout can live inside a folder
+// called `.consumers`, and its own `app/` is exactly what we want.
+const SKIP = /^(node_modules|\.next|out|\.git|target|patches|qa-reports|dist|build)$/;
+
+const args = process.argv.slice(2);
+const json = args.includes("--json");
+const report = args.includes("--report");
+const changedAt = args.findIndex((arg) => arg === "--changed" || arg.startsWith("--changed="));
+const changed = changedAt >= 0;
+const changedRev = changed && args[changedAt].includes("=") ? args[changedAt].split("=")[1] : "HEAD~1";
+
+const guards = [];
+const roots = [];
+for (let i = 0; i < args.length; i += 1) {
+  const arg = args[i];
+  if (arg === "--guard") {
+    if (!args[i + 1]) {
+      console.error("check-motion: --guard needs a file");
+      process.exit(2);
+    }
+    guards.push(args[i + 1]);
+    i += 1;
+  } else if (!arg.startsWith("--")) {
+    roots.push(arg);
   }
 }
-for (const [name, ms] of Object.entries(DURATIONS)) {
-  if (!tokens.includes(`${ms}ms`)) fail("tokens", `${name} duration ${ms}ms is not in REFERENCE-TOKENS.md`);
+
+if (roots.length === 0) {
+  console.error("check-motion: give at least one directory");
+  process.exit(2);
 }
 
-const LAYOUT = ["height", "width", "margin", "top", "left", "padding", "bottom", "right"];
-function scan(file) {
-  const text = readFileSync(file, "utf8");
-  for (const prop of LAYOUT) {
-    const re = new RegExp(`transition[^;{}]*\\b${prop}\\b|animate\\([^)]*${prop}|${prop}\\s*:`);
-    if (prop !== "top" && re.test(text) && /transition|animation|@keyframes|animate/.test(text)) {
-      const hit = text.match(new RegExp(`[^\\n]*\\b${prop}\\b[^\\n]*(transition|animation)[^\\n]*`));
-      if (hit) fail("layout-anim", `${file}: animates ${prop} — ${hit[0].trim().slice(0, 120)}`);
-    }
-  }
-  for (const m of text.matchAll(/cubic-bezier\([^)]+\)/g)) {
-    if (!Object.values(EASINGS).includes(m[0]) && !tokens.includes(m[0])) {
-      fail("tokens", `${file}: easing ${m[0]} not in tokens`);
-    }
-  }
-  for (const m of text.matchAll(/transition(?:Property)?\s*[:=]\s*["'`]([^"'`]+)["'`]/g)) {
-    for (const part of m[1].split(",").map((s) => s.trim().split(" ")[0])) {
-      if (LAYOUT.includes(part)) fail("layout-anim", `${file}: transitions ${part}`);
-    }
-  }
-  return text;
-}
-
-function walk(dir, exts, out = []) {
-  if (!existsSync(dir)) return out;
+function walk(dir, files = []) {
   for (const name of readdirSync(dir)) {
+    if (SKIP.test(name)) continue;
     const full = join(dir, name);
-    if (statSync(full).isDirectory()) walk(full, exts, out);
-    else if (exts.some((e) => name.endsWith(e))) out.push(full);
+    const stat = statSync(full);
+    if (stat.isDirectory()) walk(full, files);
+    else if (EXTENSIONS.test(name) && stat.size < 400_000) files.push(full);
   }
-  return out;
+  return files;
 }
 
-for (const dir of ["packages/motion", "components", "app"]) {
-  for (const file of walk(join(ROOT, dir), [".js", ".css"])) {
-    if (file.includes("RoomWalk") || file.includes("render3d") || file.includes("pixel-os")) continue;
-    scan(file);
-  }
-}
-
-/* Every primitive passes through the one reduced-motion guard. */
-const motionSrc = readFileSync(join(ROOT, "packages/motion/index.js"), "utf8");
-if (!motionSrc.includes("prefersReducedMotion") || !motionSrc.includes("motionAllowed")) {
-  fail("reduced-motion", "packages/motion has no single reduced-motion guard");
-}
-const { guarded } = await import(join(ROOT, "packages/motion/index.js"));
-const off = guarded("high", true, "reveal");
-if (off.duration !== 1 || off.offsetY !== 0) fail("reduced-motion", "guarded() does not collapse to the end state when motion is off");
-const low = guarded("low", false, "reveal");
-if (low.duration !== 1) fail("reduced-motion", "Low scale must still respect the guard's instant end state via motionAllowed");
-
-/* Native resolution: a shipped file may not be smaller than its source. */
-const manifestPath = join(ROOT, "public/media/manifest.json");
-if (existsSync(manifestPath)) {
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  for (const entry of manifest.files || []) {
-    const shipped = join(ROOT, entry.path);
-    if (!existsSync(shipped)) {
-      fail("media", `${entry.path} is in the manifest but not shipped`);
-      continue;
-    }
-    const size = statSync(shipped).size;
-    if (entry.bytes && size < entry.bytes) {
-      fail("media", `${entry.path} (${size}B) is smaller than its source (${entry.bytes}B)`);
-    }
+/**
+ * The files one commit touched, relative to the repo root. `--changed` is how a
+ * tree that predates these rules adopts them: the gate holds the new commit and
+ * says nothing about the history it inherited. A tree without git — a tarball, a
+ * vendored copy — falls back to the whole walk and says so.
+ */
+function changedPaths(rev) {
+  try {
+    const out = execFileSync("git", ["diff", "--name-only", "--diff-filter=ACMR", rev, "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    return new Set(out.split("\n").filter(Boolean));
+  } catch {
+    console.log(`check-motion: no git answer for ${rev}; checking every file`);
+    return null;
   }
 }
 
-if (failures.length) {
-  console.error(`check-motion — ${failures.length} failure(s)`);
-  for (const f of failures) console.error(`  ✗ ${f}`);
-  process.exit(1);
+const touched = changed ? changedPaths(changedRev) : null;
+const all = roots.flatMap((root) => walk(resolve(root)));
+const picked = touched
+  ? all.filter((file) => touched.has(relative(process.cwd(), file).split("\\").join("/")))
+  : all;
+
+const files = picked.map((file) => ({ file: relative(process.cwd(), file), source: readFileSync(file, "utf8") }));
+const results = lintMotionFiles(files, { guards });
+const total = results.reduce((sum, entry) => sum + entry.findings.length, 0);
+
+if (json) {
+  console.log(JSON.stringify({ scope: changed ? changedRev : "all", files: files.length, findings: total, results }, null, 2));
+} else if (total === 0) {
+  console.log(`check-motion: ${files.length} files, no findings${changed ? ` (${changedRev}..HEAD)` : ""}`);
+} else {
+  console.log(formatFindings(results));
+  console.log(`\ncheck-motion: ${total} finding(s) in ${results.length} of ${files.length} files`);
+  console.log(`rules: ${MOTION_RULES.map((rule) => rule.id).join(", ")}`);
+  if (report) console.log("check-motion: --report, so this is not a failure");
 }
-console.log("check-motion — clean (layout props untouched, easings/durations in REFERENCE-TOKENS.md, reduced-motion guard on every primitive, media native)");
+
+process.exit(!report && total > 0 ? 1 : 0);

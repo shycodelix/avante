@@ -15,6 +15,10 @@
      ./app            host command bus, cancellation, offline manifest
      ./ui-rune        springs, tokens, focus stack (Rune-shaped, no Rune crates)
       ./ai-cli         the command and schema layer the `avante` CLI mirrors
+     ./model          the scene tree and its typed `added` event
+     ./policy         the model policy: modes, effort, the pick and its line
+     ./intents        intent to skill and gate, as one table
+     ./plugins        the seven runtime plugins, and the host that turns them off
    --------------------------------------------------------------------------- */
 
 export * from "./engine.js";
@@ -31,3 +35,7 @@ export * from "./web.js";
 export * from "./app.js";
 export * from "./ui-rune.js";
 export * from "./ai-cli.js";
+export * from "./model.js";
+export * from "./policy.js";
+export * from "./intents.js";
+export * from "./plugins/index.js";

@@ -1,0 +1,252 @@
+From 25588981fef0dc199ac4fec07e95aa2fb4686320 Mon Sep 17 00:00:00 2001
+From: avante-sync <avante-sync@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 17:16:36 +0000
+Subject: [PATCH 1/4] fix(world): contain-glb strips only the textures that are
+ actually missing
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+`stripExternalTextures` walked every material binding and deleted it, so a
+model that shipped one broken texture uri arrived with no textures at all —
+the flat, plasticky look the world has been wearing.
+
+It now knows which image failed and removes only the bindings that read it.
+BufferView images are never touched: those are embedded, not external, and
+the old pass was deleting them too. Six cases cover it, and `test.mjs` runs
+them with the rest of the suite (407 pass).
+---
+ scripts/contain-glb.mjs      |  49 ++++++++++-----
+ scripts/test-contain-glb.mjs | 116 +++++++++++++++++++++++++++++++++++
+ scripts/test.mjs             |   2 +-
+ 3 files changed, 152 insertions(+), 15 deletions(-)
+ create mode 100644 scripts/test-contain-glb.mjs
+
+diff --git a/scripts/contain-glb.mjs b/scripts/contain-glb.mjs
+index 53c256a..b6590f4 100644
+--- a/scripts/contain-glb.mjs
++++ b/scripts/contain-glb.mjs
+@@ -22,7 +22,7 @@
+    --------------------------------------------------------------------------- */
+ 
+ import { readFileSync, writeFileSync, existsSync } from "node:fs";
+-import { dirname, join } from "node:path";
++import { basename, dirname, join } from "node:path";
+ 
+ const JSON_CHUNK = 0x4e4f534a;
+ const BIN_CHUNK = 0x004e4942;
+@@ -141,34 +141,55 @@ export async function embedImages(json, rest, resolve) {
+ }
+ 
+ /**
+- * Last resort, and only for images that could not be fetched: drop the external
+- * texture graph. Returns the list of bindings removed, so a caller can report
+- * exactly what a model lost instead of mutating it silently.
++ * Last resort, and only for images that could not be fetched: drop the bindings
++ * that point at *those* images and nothing else. Returns the list of bindings
++ * removed, so a caller can report exactly what a model lost.
++ *
++ * The first version of this function deleted every image and texture in the
++ * file, which is the bug it was written to avoid: a model with two embedded
++ * PNGs and one dead link came out grey. An image that already lives in a
++ * bufferView is never a candidate — it cannot fail to arrive, because it is
++ * already here.
+  */
+-export function stripExternalTextures(json) {
++export function stripExternalTextures(json, missing = []) {
+   const removed = [];
++  if (!missing.length) return removed;
++  const dead = new Set(missing);
++
++  // A texture is dead when the image it sources is one of the failures.
++  const deadTextures = new Set();
++  (json.textures || []).forEach((texture, index) => {
++    const source = texture?.source
++      ?? texture?.extensions?.EXT_texture_webp?.source
++      ?? texture?.extensions?.KHR_texture_basisu?.source;
++    if (!Number.isInteger(source)) return;
++    const image = json.images?.[source];
++    if (image && typeof image.uri === "string" && dead.has(image.uri)) deadTextures.add(index);
++  });
++
+   const dropTextureKeys = (node, trail) => {
+     if (!node || typeof node !== "object") return;
+     for (const key of Object.keys(node)) {
+       const value = node[key];
+       if (/Texture$/i.test(key)) {
+-        removed.push(`${trail}.${key}`);
+-        delete node[key];
++        const index = value?.index;
++        // Only a binding to a dead texture leaves. An embedded one stays.
++        if (Number.isInteger(index) && deadTextures.has(index)) {
++          removed.push(`${trail}.${key}`);
++          delete node[key];
++        }
+         continue;
+       }
+       if (value && typeof value === "object") dropTextureKeys(value, `${trail}.${key}`);
+     }
+   };
+   for (const material of json.materials || []) dropTextureKeys(material, material.name || "material");
+-  if (json.images?.length || json.textures?.length || json.samplers?.length) {
+-    delete json.images;
+-    delete json.textures;
+-    delete json.samplers;
+-  }
+   return removed;
+ }
+ 
+-if (process.argv[1]?.endsWith("contain-glb.mjs")) {
++// Exact basename, not `endsWith`: `test-contain-glb.mjs` ends with this file's
++// name, so an imported module would run the CLI on the test runner's argv.
++if (basename(process.argv[1] || "") === "contain-glb.mjs") {
+   const stripMissing = process.argv.includes("--strip-missing");
+   const files = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
+   if (!files.length) {
+@@ -190,7 +211,7 @@ if (process.argv[1]?.endsWith("contain-glb.mjs")) {
+     };
+     const failed = await embedImages(json, rest, resolve);
+     let removed = [];
+-    if (failed.length && stripMissing) removed = stripExternalTextures(json);
++    if (failed.length && stripMissing) removed = stripExternalTextures(json, failed);
+     const after = writeGlb(json, rest);
+     const embeddedAfter = (json.images || []).filter((image) => image.bufferView != null).length;
+     if (!failed.length && after.equals(before)) {
+diff --git a/scripts/test-contain-glb.mjs b/scripts/test-contain-glb.mjs
+new file mode 100644
+index 0000000..9ccd103
+--- /dev/null
++++ b/scripts/test-contain-glb.mjs
+@@ -0,0 +1,116 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   test-contain-glb — the texture bug, as a test instead of a memory.
++
++   `contain-glb.mjs` has one job and it failed it once in two ways: it deleted
++   every texture binding, and it deleted images that were already inside the
++   file. Both are cheap to reproduce with a four-pixel GLB, so they are tests
++   now. The cases:
++
++     1. a bufferView image survives a full pass, untouched;
++     2. a `data:` uri is moved into the binary chunk and the material keeps it;
++     3. a relative uri is resolved, embedded, and given a mimeType;
++     4. an image that cannot be resolved is reported, and stays external unless
++        `--strip-missing` asked for it — and then only its own binding goes.
++   --------------------------------------------------------------------------- */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++
++import { embedImages, readGlb, stripExternalTextures, writeGlb } from "./contain-glb.mjs";
++
++/** A 1×1 PNG, so an "image" in a fixture is real bytes. */
++const PNG = Buffer.from(
++  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
++  "base64",
++);
++
++/** Build a minimal GLB: one mesh-less scene, N images, one textured material. */
++function glb({ images, embedded = 0 }) {
++  const json = {
++    asset: { version: "2.0" },
++    images: images.map((image, index) => (index < embedded ? { bufferView: index, mimeType: "image/png" } : image)),
++    textures: images.map((_, index) => ({ source: index, sampler: 0 })),
++    samplers: [{}],
++    materials: [
++      {
++        name: "body",
++        pbrMetallicRoughness: { baseColorTexture: { index: 0 }, baseColorFactor: [1, 1, 1, 1] },
++        normalTexture: { index: images.length - 1 },
++      },
++    ],
++  };
++  const rest = [];
++  if (embedded) {
++    const body = Buffer.concat([PNG, Buffer.alloc((4 - (PNG.length % 4)) % 4, 0)]);
++    for (let index = 0; index < embedded; index += 1) {
++      json.bufferViews = json.bufferViews || [];
++      json.bufferViews.push({ buffer: 0, byteOffset: index * body.length, byteLength: PNG.length });
++      rest.push({ type: 0x004e4942, body });
++    }
++    // One BIN chunk holding every embedded image back to back.
++    const bin = { type: 0x004e4942, body: Buffer.concat(rest.map((chunk) => chunk.body)) };
++    rest.length = 0;
++    rest.push(bin);
++    json.buffers = [{ byteLength: bin.body.length }];
++  }
++  return writeGlb(json, rest);
++}
++
++test("a bufferView image is never touched", async () => {
++  const file = glb({ images: [{}, {}], embedded: 2 });
++  const { json, rest } = readGlb(file);
++  const failed = await embedImages(json, rest, async () => null);
++  assert.deepEqual(failed, []);
++  assert.equal(json.images[0].bufferView, 0, "the first embedded image keeps its view");
++  assert.equal(json.images[1].bufferView, 1, "the second embedded image keeps its view");
++  assert.ok(!json.images[0].uri, "an embedded image has no uri");
++  assert.deepEqual(json.materials[0].pbrMetallicRoughness.baseColorTexture, { index: 0 });
++  assert.equal(json.materials[0].normalTexture.index, 1);
++});
++
++test("a data uri moves into the binary chunk", async () => {
++  const uri = `data:image/png;base64,${PNG.toString("base64")}`;
++  const { json, rest } = readGlb(glb({ images: [{ uri }] }));
++  assert.deepEqual(await embedImages(json, rest, async () => null), []);
++  assert.equal(json.images[0].uri, undefined);
++  assert.equal(json.images[0].mimeType, "image/png");
++  assert.ok(Number.isInteger(json.images[0].bufferView));
++});
++
++test("a relative uri is fetched once and embedded with its mimeType", async () => {
++  const calls = [];
++  const { json, rest } = readGlb(glb({ images: [{ uri: "Textures/colormap.png" }] }));
++  const failed = await embedImages(json, rest, async (uri) => {
++    calls.push(uri);
++    return { bytes: PNG, mime: "image/png" };
++  });
++  assert.deepEqual(failed, []);
++  assert.deepEqual(calls, ["Textures/colormap.png"]);
++  assert.equal(json.images[0].uri, undefined);
++  assert.equal(json.images[0].mimeType, "image/png");
++  assert.equal(json.buffers[0].byteLength, readGlb(writeGlb(json, rest)).rest[0].body.length);
++});
++
++test("an unresolved image is reported and stays external by default", async () => {
++  const { json, rest } = readGlb(glb({ images: [{}, { uri: "missing.png" }], embedded: 1 }));
++  const failed = await embedImages(json, rest, async () => null);
++  assert.deepEqual(failed, ["missing.png"]);
++  assert.equal(json.images[1].uri, "missing.png", "nothing was guessed into its place");
++  assert.equal(json.images[0].bufferView, 0, "the embedded one is still embedded");
++});
++
++test("stripping a missing image removes only its own binding", async () => {
++  const { json } = readGlb(glb({ images: [{}, { uri: "missing.png" }], embedded: 1 }));
++  const removed = stripExternalTextures(json, ["missing.png"]);
++  assert.deepEqual(removed, ["body.normalTexture"], "the missing image's binding goes");
++  assert.deepEqual(json.materials[0].pbrMetallicRoughness.baseColorTexture, { index: 0 }, "the embedded binding stays");
++  assert.equal(json.images.length, 2, "the image array is not thrown away");
++  assert.equal(json.images[0].bufferView, 0);
++});
++
++test("stripping with no failures changes nothing", () => {
++  const { json } = readGlb(glb({ images: [{ uri: "fine.png" }] }));
++  assert.deepEqual(stripExternalTextures(json), []);
++  assert.equal(json.materials[0].pbrMetallicRoughness.baseColorTexture.index, 0);
++});
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index 0c6018a..5a02400 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -10,7 +10,7 @@
+  */
+ import { spawn } from "node:child_process";
+ 
+-const SUITES = ["test-worker", "test-llm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-openworld", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-assets", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-crowd"].map((name) => `scripts/${name}.mjs`);
++const SUITES = ["test-worker", "test-llm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-openworld", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-assets", "test-contain-glb", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-crowd"].map((name) => `scripts/${name}.mjs`);
+ 
+ const child = spawn(process.execPath, ["--test", ...SUITES], { stdio: ["ignore", "pipe", "pipe"] });
+ let seen = "";
+-- 
+2.43.0
+

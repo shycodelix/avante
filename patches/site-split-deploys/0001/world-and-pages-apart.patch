@@ -1,0 +1,203 @@
+diff --git a/docs/DEPLOYS.md b/docs/DEPLOYS.md
+new file mode 100644
+index 0000000..c4ba7f4
+--- /dev/null
++++ b/docs/DEPLOYS.md
+@@ -0,0 +1,31 @@
++# Deploys: the world apart from the pages
++
++One repository, two Vercel projects. The world (3D, heavy, experimental) cannot
++take the pages down, and a broken `Hero.glb` cannot take the front door with it.
++
++## What each project builds
++
++| project | command | owns |
++| :--- | :--- | :--- |
++| the current site | `npm run build:pages` | `/`, `/links/`, `/work/**`, `/os/desktop/` |
++| the world | `npm run build:world` | `/os`, `/room` |
++
++Both build the same export. After the build, every route the other surface owns
++is replaced with a small redirect page (meta refresh, canonical, script) that
++sends the reader to the project that owns it. The world build also writes
++`out/surface.json`, so a deploy can be read back: its surface, the routes it
++owns and the routes it redirects.
++
++## What you must create in Vercel, once
++
++1. A second project from this same repository. Name it for the world.
++2. On the world project: `AVANTE_SURFACE=world`, `AVANTE_MAIN_SITE_URL=https://shycodelix.vercel.app`,
++   build command `npm run build:world`.
++3. On the current project: `AVANTE_SURFACE=pages`,
++   `AVANTE_WORLD_SITE_URL=https://<the world project's production URL>`,
++   build command `npm run build:pages`.
++4. Point the world's domain (or path) at the world project. The site keeps
++   `shycodelix.vercel.app`.
++
++A missing URL variable stops the build with its name, rather than shipping a
++redirect to nowhere.
+diff --git a/package.json b/package.json
+index 1512f28..536f1bb 100644
+--- a/package.json
++++ b/package.json
+@@ -56,7 +56,9 @@
+     "check:props": "node scripts/check-props.mjs",
+     "shoot:world": "node scripts/shoot-world.mjs",
+     "check:licences": "node scripts/check-licences.mjs --root . && node --test scripts/test-licences.mjs",
+-    "design:lint": "node scripts/design-lint.mjs app components"
++    "design:lint": "node scripts/design-lint.mjs app components",
++    "build:world": "node scripts/build-surface.mjs world",
++    "build:pages": "node scripts/build-surface.mjs pages"
+   },
+   "dependencies": {
+     "gsap": "^3.15.1",
+diff --git a/scripts/build-surface.mjs b/scripts/build-surface.mjs
+new file mode 100644
+index 0000000..47f40b7
+--- /dev/null
++++ b/scripts/build-surface.mjs
+@@ -0,0 +1,43 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   build-surface — build one surface of the site.
++
++     node scripts/build-surface.mjs world   # /os and /room, the 3D world
++     node scripts/build-surface.mjs pages   # everything else
++
++   Both build the same export, then the routes the other surface owns are
++   replaced with a redirect page that names the other project. A static host
++   serves that page, so a route can never be answered by the wrong deploy.
++   --------------------------------------------------------------------------- */
++
++import { existsSync, writeFileSync } from "node:fs";
++import { execFileSync } from "node:child_process";
++import { join } from "node:path";
++
++import { ROUTE_MAP, SURFACES, redirectPage, targetFor } from "./lib/surface-map.mjs";
++
++const surface = process.argv[2];
++if (!SURFACES.includes(surface)) {
++  console.error("build-surface: use world or pages");
++  process.exit(2);
++}
++const other = surface === "world" ? "pages" : "world";
++const otherUrl = (surface === "world" ? process.env.AVANTE_MAIN_SITE_URL : process.env.AVANTE_WORLD_SITE_URL) || "";
++if (!otherUrl) {
++  console.error(`build-surface: ${surface === "world" ? "AVANTE_MAIN_SITE_URL" : "AVANTE_WORLD_SITE_URL"} is not set`);
++  process.exit(2);
++}
++
++execFileSync("npm", ["run", "build:export"], { stdio: "inherit", env: { ...process.env, NEXT_BUILD_MODE: "export" } });
++
++const moved = [];
++for (const route of ROUTE_MAP[other]) {
++  const file = join("out", route, "index.html");
++  if (!existsSync(file)) continue;
++  writeFileSync(file, redirectPage(targetFor(route, otherUrl)));
++  moved.push(route || "/");
++}
++
++const manifest = { surface, owns: ROUTE_MAP[surface], redirects: moved, otherUrl };
++writeFileSync(join("out", "surface.json"), `${JSON.stringify(manifest, null, 2)}\n`);
++console.log(`build-surface: ${surface} built; redirects for ${moved.join(", ")}`);
+diff --git a/scripts/lib/surface-map.mjs b/scripts/lib/surface-map.mjs
+new file mode 100644
+index 0000000..ae4ff94
+--- /dev/null
++++ b/scripts/lib/surface-map.mjs
+@@ -0,0 +1,38 @@
++/* Which surface owns which route, and the page served for the other one. */
++export const ROUTE_MAP = {
++  world: ["os", "room"],
++  pages: ["", "links", "work", "work/avante", "work/lilith", "work/pubg-mobile", "work/red-bull-wings-cup", "work/shycodelix-site", "work/ti11", "work/vcl-ph", "os/desktop"],
++};
++
++export const SURFACES = Object.keys(ROUTE_MAP);
++
++/** The URL a route's redirect sends the reader to. */
++export function targetFor(route, otherUrl) {
++  const path = route ? "/" + route + "/" : "/";
++  return new URL(path, otherUrl).href;
++}
++
++/**
++ * The page served in place of a route the other surface owns. A meta refresh,
++ * a canonical link and a script: three ways, because one is blocked somewhere.
++ */
++export function redirectPage(url) {
++  const safe = String(url).replace(/"/g, "&quot;");
++  return [
++    "<!doctype html>",
++    '<html lang="en">',
++    "<head>",
++    '<meta charset="utf-8">',
++    '<meta http-equiv="refresh" content="0; url=' + safe + '">',
++    '<link rel="canonical" href="' + safe + '">',
++    '<meta name="robots" content="noindex">',
++    "<title>Moved</title>",
++    "</head>",
++    "<body>",
++    '<p>This page lives on the other deployment: <a href="' + safe + '">' + safe + '</a>.</p>',
++    '<script>location.replace("' + safe + '");</script>',
++    "</body>",
++    "</html>",
++    "",
++  ].join("\n");
++}
+diff --git a/scripts/test-surface-split.mjs b/scripts/test-surface-split.mjs
+new file mode 100644
+index 0000000..001059c
+--- /dev/null
++++ b/scripts/test-surface-split.mjs
+@@ -0,0 +1,52 @@
++#!/usr/bin/env node
++/* The two surfaces own every route once, and the redirect page is honest. */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { readdirSync, statSync } from "node:fs";
++import { join } from "node:path";
++
++import { ROUTE_MAP, redirectPage, targetFor } from "../scripts/lib/surface-map.mjs";
++
++const routes = (dir = "app") => {
++  const out = [];
++  for (const name of readdirSync(dir)) {
++    const full = join(dir, name);
++    if (statSync(full).isDirectory()) out.push(...routes(full));
++    else if (name === "page.js") out.push(dir === "app" ? "" : dir.slice(4).replace(/\\/g, "/"));
++  }
++  return out;
++};
++
++test("the two surfaces are disjoint", () => {
++  const shared = ROUTE_MAP.world.filter((route) => ROUTE_MAP.pages.includes(route));
++  assert.deepEqual(shared, []);
++});
++
++test("every route in app/ is owned by exactly one surface", () => {
++  for (const route of routes()) {
++    const owners = ["world", "pages"].filter((surface) => ROUTE_MAP[surface].includes(route));
++    assert.equal(owners.length, 1, `/${route} is owned by ${owners.length} surfaces`);
++  }
++});
++
++test("the world owns /os and /room, and the pages own the desk", () => {
++  assert.ok(ROUTE_MAP.world.includes("os"));
++  assert.ok(ROUTE_MAP.world.includes("room"));
++  assert.ok(ROUTE_MAP.pages.includes("os/desktop"));
++  assert.ok(ROUTE_MAP.pages.includes(""));
++});
++
++test("a redirect page names the other deployment, three ways", () => {
++  const url = targetFor("os", "https://pages.example");
++  assert.equal(url, "https://pages.example/os/");
++  const page = redirectPage(url);
++  assert.match(page, /http-equiv="refresh" content="0; url=https:\/\/pages\.example\/os\/"/);
++  assert.match(page, /rel="canonical" href="https:\/\/pages\.example\/os\/"/);
++  assert.match(page, /location\.replace\("https:\/\/pages\.example\/os\/"\)/);
++  assert.match(page, /name="robots" content="noindex"/);
++});
++
++test("the home route resolves to the origin root", () => {
++  assert.equal(targetFor("", "https://world.example"), "https://world.example/");
++});

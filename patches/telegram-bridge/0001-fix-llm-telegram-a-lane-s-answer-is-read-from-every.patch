@@ -1,0 +1,368 @@
+From d254331697f4c8df1a223d294eb837c878bc4d6d Mon Sep 17 00:00:00 2001
+From: avante-sync <avante-sync@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 16:16:01 +0000
+Subject: [PATCH] fix(llm,telegram): a lane's answer is read from every
+ provider shape, and the webhook has a test
+
+replyFrom dropped a lane that answered in output_text, a Responses API output
+array, or reasoning/reasoning_content and reported an empty reply. It now reads
+the same shapes as the engine's replyText, content first.
+
+The transport had no test: test-telegram-webhook covers the token, the secret,
+the allowlist, a repeated update_id, a real prompt answered with the provider's
+model id and the model /model reports, a 750 ms paste becoming one prompt, and
+a total failure that says so instead of sending the bio.
+---
+ lib/llm/router.js                 |  42 ++++--
+ package.json                      |   2 +-
+ scripts/test-llm.mjs              |  26 ++++
+ scripts/test-telegram-webhook.mjs | 228 ++++++++++++++++++++++++++++++
+ 4 files changed, 288 insertions(+), 10 deletions(-)
+ create mode 100644 scripts/test-telegram-webhook.mjs
+
+diff --git a/lib/llm/router.js b/lib/llm/router.js
+index 1d4d26d..99c2037 100644
+--- a/lib/llm/router.js
++++ b/lib/llm/router.js
+@@ -492,17 +492,41 @@ export function readChatBody(body) {
+    The hop, and the rotation
+    ------------------------------------------------------------------------- */
+ 
+-/** The reply text out of an OpenAI-shaped body, or a bare Gemini one. */
++/**
++ * The reply text out of every shape a provider sends, then the house cleanup.
++ *
++ * The shapes are the engine's `replyText` (`packages/avante-engine-sdk/src/
++ * ai-cli.js`) read in the same order: the message's content, the Responses
++ * API's `output_text` and `output[].content[].text`, Gemini's parts, then the
++ * reasoning fields. A lane that answers in a shape this misses is marked
++ * "empty reply" and dropped, so each shape here is a model that can answer.
++ */
+ export function replyFrom(data) {
+-  const choice = data?.choices?.[0]?.message?.content;
++  const message = data?.choices?.[0]?.message;
++  const content = message?.content;
+   const parts = data?.candidates?.[0]?.content?.parts;
+-  const raw = typeof choice === "string"
+-    ? choice
+-    : Array.isArray(choice)
+-      ? choice.map((part) => part?.text || "").join("")
+-      : Array.isArray(parts)
+-        ? parts.map((part) => part?.text || "").join("")
+-        : "";
++  const output = data?.output;
++  const candidates = [
++    typeof content === "string" ? content : Array.isArray(content) ? content.map((part) => part?.text || "").join("") : "",
++    typeof data?.output_text === "string" ? data.output_text : "",
++    Array.isArray(output)
++      ? output
++          .map((item) =>
++            Array.isArray(item?.content)
++              ? item.content.map((part) => part?.text || "").join("")
++              : typeof item?.text === "string"
++                ? item.text
++                : ""
++          )
++          .join("")
++      : "",
++    Array.isArray(parts) ? parts.map((part) => part?.text || "").join("") : "",
++    typeof message?.reasoning === "string" ? message.reasoning : "",
++    typeof message?.reasoning_content === "string" ? message.reasoning_content : "",
++    typeof data?.reasoning === "string" ? data.reasoning : "",
++    typeof data?.text === "string" ? data.text : "",
++  ];
++  const raw = candidates.find((text) => typeof text === "string" && text.trim()) || "";
+   return String(raw).replace(/```[a-z]*\n?/gi, "").trim().slice(0, 1400);
+ }
+ 
+diff --git a/package.json b/package.json
+index 05733fe..f814ebd 100644
+--- a/package.json
++++ b/package.json
+@@ -22,7 +22,7 @@
+     "check:seo:live": "node scripts/check-seo-live.mjs",
+     "check:content": "node scripts/check-content.mjs",
+     "check:api": "node scripts/api-docs.mjs",
+-    "check:llm": "node --test scripts/test-llm.mjs",
++    "check:llm": "node --test scripts/test-llm.mjs scripts/test-telegram-webhook.mjs",
+     "check:wasm": "node scripts/check-wasm.mjs",
+     "check:avante": "node scripts/check-avante.mjs && node scripts/smoke-avante.mjs",
+     "check:avante:drift": "node scripts/check-avante-drift.mjs",
+diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
+index 79392ea..6607e10 100644
+--- a/scripts/test-llm.mjs
++++ b/scripts/test-llm.mjs
+@@ -22,6 +22,7 @@ import {
+   restoreCircuit,
+   compressMessages,
+   readChatBody,
++  replyFrom,
+   runChat,
+   healthSnapshot,
+ } from "../lib/llm/router.js";
+@@ -534,3 +535,28 @@ test("a lane's failure record decays when it answers", () => {
+   markSuccess(circuit, "groq:x");
+   assert.equal(circuit.stats.get("groq:x").fail, 1, "one good answer halves the record, it does not erase it");
+ });
++
++test("a reply is read from every shape a provider sends", () => {
++  // The engine's `replyText` is the canonical list; this is the worker's copy
++  // of it, and the shapes it misses are lanes marked "empty reply" and
++  // dropped. A model that answered in `reasoning_content` did answer.
++  const message = (value) => ({ choices: [{ message: value }] });
++  assert.equal(replyFrom(message({ content: "the answer" })), "the answer");
++  assert.equal(replyFrom(message({ content: [{ text: "two " }, { text: "parts" }] })), "two parts");
++  assert.equal(replyFrom({ output_text: "the responses api" }), "the responses api");
++  assert.equal(replyFrom({ output: [{ content: [{ text: "from output" }] }] }), "from output");
++  assert.equal(replyFrom(message({ content: "", reasoning_content: "the thinking lane" })), "the thinking lane");
++  assert.equal(replyFrom(message({ reasoning: "the reasoning field" })), "the reasoning field");
++  assert.equal(replyFrom({ reasoning: "at the top level" }), "at the top level");
++  assert.equal(
++    replyFrom(message({ content: "the answer", reasoning_content: "the trace" })),
++    "the answer",
++    "content wins; reasoning is a fallback"
++  );
++  assert.equal(replyFrom({ candidates: [{ content: { parts: [{ text: "gemini shape" }] } }] }), "gemini shape");
++  assert.equal(replyFrom({}), "", "an empty body is not an answer");
++  assert.equal(replyFrom(message({ content: "   " })), "", "whitespace is not an answer");
++  // The house cleanup still applies to the shape that won.
++  assert.equal(replyFrom(message({ reasoning_content: "```js\nconst a = 1;\n```" })), "const a = 1;");
++  assert.equal(replyFrom(message({ content: "x".repeat(2000) })).length, 1400, "the cap is the cap");
++});
+diff --git a/scripts/test-telegram-webhook.mjs b/scripts/test-telegram-webhook.mjs
+new file mode 100644
+index 0000000..479c836
+--- /dev/null
++++ b/scripts/test-telegram-webhook.mjs
+@@ -0,0 +1,228 @@
++/**
++ * The Telegram transport's tests.
++ *
++ * `app/api/telegram/webhook/route.server.js` is the one file that stands
++ * between Telegram and the lanes, and it was the only part of the bridge with
++ * no test: the pure half (`packages/avante-engine/src/agent.js`) is covered by
++ * `test-agent.mjs`, but the transport's own rules were checked by hand.
++ *
++ * What is held here, in the order the handler runs them: the token is
++ * configured, the secret matches, the chat is on the allowlist, a repeated
++ * `update_id` answers nothing, a real prompt is answered by the lane that
++ * answered it (and `/model` reports that lane's real model id), two updates
++ * inside the coalesce window become one prompt, and a run where every lane
++ * fails says so instead of dressing the built-in bio up as a model answer.
++ *
++ * The network is a fake: `api.telegram.org`, `/api/chat` and `/api/shell` are
++ * answered here, so no key and no live bot are needed.
++ *
++ * Usage:  node --test scripts/test-telegram-webhook.mjs
++ */
++import test from "node:test";
++import assert from "node:assert/strict";
++
++import { POST, GET } from "../app/api/telegram/webhook/route.server.js";
++
++const ORIGIN = "https://site.test";
++const SECRET = "s3cret-webhook-value";
++const BOT = "123:test-token";
++// The owner first, then the chats this file uses. 999999 is deliberately not
++// on it: that is the chat the refusal test asks from.
++const ALLOWED = "8576940346,424242,515151,616161,717171,818181";
++
++let sends = [];
++let chatRequests = [];
++let shellRequests = [];
++let nextChat = () => new Response("{}", { status: 500 });
++let nextShell = () => new Response("{}", { status: 500 });
++
++function json(body, status = 200) {
++  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
++}
++
++function installFetch() {
++  sends = [];
++  chatRequests = [];
++  shellRequests = [];
++  globalThis.fetch = async (url, init = {}) => {
++    const href = typeof url === "string" ? url : url?.href || String(url);
++    if (href.startsWith("https://api.telegram.org/")) {
++      const method = href.split("/").pop();
++      sends.push({ method, body: init.body ? JSON.parse(init.body) : {} });
++      return json({ ok: true, result: {} });
++    }
++    if (href === `${ORIGIN}/api/chat`) {
++      chatRequests.push(JSON.parse(init.body));
++      return nextChat();
++    }
++    if (href === `${ORIGIN}/api/shell`) {
++      shellRequests.push(JSON.parse(init.body));
++      return nextShell();
++    }
++    throw new Error(`the test made an unexpected request: ${href}`);
++  };
++}
++
++function setEnv(values) {
++  for (const [key, value] of Object.entries(values)) {
++    if (value === undefined) delete process.env[key];
++    else process.env[key] = value;
++  }
++}
++
++// The handler reads the environment per request, so each test sets the host it
++// means to describe. `TELEGRAM_ALLOWED_CHAT_IDS` carries the owner only.
++setEnv({
++  TELEGRAM_BOT_TOKEN: BOT,
++  TELEGRAM_WEBHOOK_SECRET: SECRET,
++  TELEGRAM_ALLOWED_CHAT_IDS: ALLOWED,
++  GH_DISPATCH_TOKEN: undefined,
++});
++
++let updateId = 5000;
++
++function post(text, chatId = 424242, { secret = SECRET, id = null } = {}) {
++  return new Request(`${ORIGIN}/api/telegram/webhook`, {
++    method: "POST",
++    headers: { "content-type": "application/json", "X-Telegram-Bot-Api-Secret-Token": secret },
++    body: JSON.stringify({
++      update_id: id ?? (updateId += 1),
++      message: { chat: { id: chatId }, from: { username: "andy", id: chatId }, text },
++    }),
++  });
++}
++
++/** A real hop: one lane answered, and the provider named the model it resolved. */
++function laneAnswer(reply = "the engine is up", model = "recursive/flint-v1.1:free") {
++  return () =>
++    json({
++      reply,
++      hops: 1,
++      mode: "auto-rotate",
++      route: { id: "openrouter", label: "OpenRouter", model, tier: 1 },
++    });
++}
++
++function sentText() {
++  return sends.filter((entry) => entry.method === "sendMessage").map((entry) => entry.body.text);
++}
++
++test("a GET names the deployment without naming a secret", async () => {
++  installFetch();
++  const res = await GET();
++  const body = await res.json();
++  assert.equal(body.webhook, true);
++  assert.ok(body.limit > 0);
++  assert.equal(JSON.stringify(body).includes(BOT), false, "the token is not in the answer");
++});
++
++test("no bot token is a 503, not a silent drop", async () => {
++  installFetch();
++  setEnv({ TELEGRAM_BOT_TOKEN: undefined });
++  const res = await POST(post("hello"));
++  assert.equal(res.status, 503);
++  assert.equal(sends.length, 0);
++  setEnv({ TELEGRAM_BOT_TOKEN: BOT });
++});
++
++test("a wrong secret is a 403 and nothing is sent", async () => {
++  installFetch();
++  const res = await POST(post("hello", 424242, { secret: "not-the-secret" }));
++  assert.equal(res.status, 403);
++  assert.equal(sends.length, 0, "a refused request does not type or answer");
++});
++
++test("a missing secret header is refused the same way", async () => {
++  installFetch();
++  const res = await POST(post("hello", 424242, { secret: "" }));
++  assert.equal(res.status, 403);
++  assert.equal(sends.length, 0);
++});
++
++test("a chat that is not on the allowlist gets no answer", async () => {
++  installFetch();
++  const res = await POST(post("let me in", 999999));
++  assert.equal(res.status, 204);
++  assert.equal(sends.length, 0, "an unlisted chat is not even typed at");
++});
++
++test("an unset allowlist allows nobody", async () => {
++  installFetch();
++  setEnv({ TELEGRAM_ALLOWED_CHAT_IDS: undefined });
++  const res = await POST(post("let me in", 424242));
++  assert.equal(res.status, 204);
++  assert.equal(sends.length, 0);
++  setEnv({ TELEGRAM_ALLOWED_CHAT_IDS: ALLOWED });
++});
++
++test("a repeated update_id is answered once", async () => {
++  installFetch();
++  nextChat = laneAnswer();
++  const id = 7001;
++  assert.equal((await POST(post("/start", 424242, { id }))).status, 204);
++  const before = sentText().length;
++  assert.equal(before, 1);
++  assert.equal((await POST(post("/start", 424242, { id }))).status, 204);
++  assert.equal(sentText().length, before, "Telegram's retry does not send a second line");
++});
++
++test("a real prompt is answered by the lane that answered it", async () => {
++  installFetch();
++  nextChat = laneAnswer("the engine is up", "recursive/flint-v1.1:free");
++  const res = await POST(post("is the engine up?", 424242));
++  assert.equal(res.status, 204);
++  assert.equal(chatRequests.length, 1, "the prompt went to the multi-lane router");
++  assert.equal(chatRequests[0].prompt, "is the engine up?");
++  const [text] = sentText();
++  assert.match(text, /the engine is up/);
++  assert.match(text, /lane: OpenRouter \(recursive\/flint-v1\.1:free\)/);
++  assert.equal(sends.some((entry) => entry.method === "sendChatAction" && entry.body.action === "typing"), true);
++});
++
++test("after an answer, /model reports the provider's real model id", async () => {
++  installFetch();
++  nextChat = laneAnswer("answered", "nvidia/nemotron-3-ultra-550b-a55b:free");
++  await POST(post("read the manifest", 515151));
++  sends = [];
++  await POST(post("/model", 515151));
++  const [text] = sentText();
++  assert.match(text, /nvidia\/nemotron-3-ultra-550b-a55b:free/);
++  assert.match(text, /OpenRouter/, "the lane is named beside the model");
++});
++
++test("two updates inside the coalesce window become one prompt and one answer", async () => {
++  installFetch();
++  nextChat = laneAnswer("one answer for one paste");
++  const [first, second] = await Promise.all([
++    POST(post("first half of the paste", 616161)),
++    POST(post("second half of the paste", 616161)),
++  ]);
++  assert.equal(first.status, 204);
++  assert.equal(second.status, 204);
++  assert.equal(chatRequests.length, 1, "the window produced one question");
++  assert.equal(chatRequests[0].prompt, "first half of the paste\nsecond half of the paste");
++  assert.equal(sentText().length, 1, "and one answer");
++});
++
++test("when every lane fails the reply is a diagnostic, never the bio", async () => {
++  installFetch();
++  nextChat = () => json({ reply: "a stock persona line", mode: "local", hops: 0, route: { id: "local", label: "Built-in responder", model: "none", tier: 2 } });
++  nextShell = () => json({ reply: "" }, 429);
++  await POST(post("explain the pin guard", 717171));
++  const [text] = sentText();
++  assert.match(text, /No model lane answered/);
++  assert.match(text, /rate-limited/, "the reason is named");
++  assert.match(text, /Your prompt was kept/, "the prompt is not lost");
++  assert.equal(text.includes("a stock persona line"), false, "the persona fallback is never presented as an answer");
++});
++
++test("a prompt the router refuses falls to the shell lane, and still names no fake", async () => {
++  installFetch();
++  nextChat = () => json({ error: "busy" }, 429);
++  nextShell = () => json({ reply: "answered by the shell lane" });
++  await POST(post("what changed tonight", 818181));
++  const [text] = sentText();
++  assert.match(text, /answered by the shell lane/);
++  assert.equal(shellRequests.length, 1, "the second lane was asked");
++  assert.equal(text.includes("No model lane answered"), false);
++});
+-- 
+2.43.0
+

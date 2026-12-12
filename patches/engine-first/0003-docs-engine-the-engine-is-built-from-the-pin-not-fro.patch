@@ -1,0 +1,225 @@
+From 056580271eb19821008d9a2a209fba7ec9fd25e3 Mon Sep 17 00:00:00 2001
+From: avante-sync <avante-sync@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 21:21:14 +0000
+Subject: [PATCH 3/4] docs(engine): the engine is built from the pin, not from
+ a copy
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+`docs/engine.md` said the served bytes could not be upstream's because the crate
+was a fork. That is no longer true, so the section now describes the pin, the
+fetch, and what the site deliberately does not take from the engine. The SDK
+README, the extraction list and the handover say the same.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ HANDOVER.md                          | 33 ++++-------
+ docs/engine.md                       | 84 ++++++++++++----------------
+ packages/avante-engine/EXTRACTION.md |  2 +-
+ packages/avante-engine/README.md     | 13 +++--
+ 4 files changed, 57 insertions(+), 75 deletions(-)
+
+diff --git a/HANDOVER.md b/HANDOVER.md
+index 17e6e2b..39faf62 100644
+--- a/HANDOVER.md
++++ b/HANDOVER.md
+@@ -223,28 +223,17 @@ target, and wasm-bindgen 0.2.130 installed, `cargo clean` plus
+ `scripts/build-avante.sh` reproduces the committed module exactly — 63 350 B,
+ `9dab1bee` — so the served artifact really is this repo's Rust and nothing else.
+ 
+-The pin is the part that was wrong. `crates/avante-engine` is a **fork**: it has
+-`gates.rs` and `sens.rs`, upstream has `broadphase.rs`, and its `[profile.release]`
+-is sized and stripped where upstream's is default. Upstream at the pinned
+-`4e3edd33` publishes 84 339 B / `c518c825`; this fork cannot produce those bytes.
+-Every re-pin since `fb41fc81` (`90a085aa`, `5c9beb0`, `4e3edd3`) moved the
+-revision and restamped `build.json` without changing a single byte of Rust, which
+-is why the drift job stayed red through all of them.
+-
+-So the lock now says both things: `revision` is the upstream contract this fork
+-follows, and `artifact.origin: "site-fork"` with `artifact.sources` is what is
+-actually served. `stamp-avante.mjs` records the toolchain that made the bytes,
+-and `check:avante` fails if the lock's source hash, digest or byte count is not
+-the module's. Equalling upstream's digest requires vendoring upstream's crate
+-instead of this fork — a real migration, tracked in `docs/engine.md`.
+-
+-**Upstream's digest reproduces, so the migration is proven before it starts.**
+-A scratch checkout of `avante@d92a46af` built with the workspace manifest on
+-rustc 1.100.1 yields 84 406 B / `90cefa95` — the published artifact, byte for
+-byte. The profile is identical to this crate's, so the size difference is code
+-(`broadphase.rs`, `av_biome`, `av_height`, `av_sector`) and not flags. One trap
+-worth remembering: copying only `crates/avante-engine` drops the workspace
+-`[profile.release]` and produces 105 280 B, which reads as irreproducible.
++The pin was the part that was wrong, and the copy was why. `crates/avante-engine`
++was a **fork** — its own `gates.rs`, an older `device.rs`, no `model.rs` — and the
++build compiled the fork, not the pin. Every re-pin moved the revision and
++restamped `build.json` without changing a byte of Rust.
++
++**2026-12-09: the fork is gone.** The crate is deleted, `scripts/fetch-engine.sh`
++checks out `shycodelix/avante` at the pin under `.cache/avante-engine/<sha>`, and
++the build compiles it in the engine's own workspace. At `b323d3c` the module is
++88 971 B / `c2dc6ba8…` — the engine's published artifact, byte for byte — and
++`check:avante` holds the committed module against the engine's own manifest.
++`artifact.origin` is `upstream`. `docs/engine.md` carries the migration note.
+ 
+ `rust-toolchain.toml` now pins 1.100.1 plus the wasm target, `npm run
+ engine:rebuild` names the build, and the `Engine rebuild` CI job rebuilds from
+diff --git a/docs/engine.md b/docs/engine.md
+index 01d7f34..59332dc 100644
+--- a/docs/engine.md
++++ b/docs/engine.md
+@@ -91,8 +91,8 @@ what the same machine thought of both roads, not two machines compared.
+ 
+ ## Reading the pin: `check:avante:drift`
+ 
+-`engine.lock.json` records the upstream commit the vendored engine came from,
+-and `check:avante` proves the committed WASM matches that snapshot. Neither can
++`engine.lock.json` records the upstream commit the module is built from, and
++`check:avante` proves the committed WASM matches that snapshot. Neither can
+ see that upstream has moved, or that a second consumer pinned a different
+ commit, and that is the drift that actually hurts: two apps claim the same SDK
+ and are built from two different contracts.
+@@ -142,56 +142,46 @@ or `artifact.bytes` disagrees with `public/avante/avante_engine.wasm`, and
+ A consumer that agrees on revision and disagrees on bytes is the dangerous one,
+ and it now has a name instead of being invisible.
+ 
+-## Why the served bytes are not upstream's bytes
+-
+-`crates/avante-engine` here is a fork, not a copy of upstream's crate:
+-
+-| | this repository | `shycodelix/avante@4e3edd33` |
+-| --- | --- | --- |
+-| modules | `gates.rs`, `sens.rs`, `procgen.rs` | `broadphase.rs`, no `gates.rs`, a different `procgen.rs` |
+-| release profile | `opt-level = "s"`, `lto`, `codegen-units = 1`, `strip` | none, so the default profile |
+-| artifact | 63 350 B, `9dab1bee` | 84 339 B, `c518c825` |
+-
+-Rebuilding the fork is deterministic: `cargo clean` then `scripts/build-avante.sh`
+-on rustc 1.100.1 with wasm-bindgen 0.2.130 reproduces `9dab1bee` byte for byte.
+-It also cannot produce upstream's digest, because the Rust going in is different.
+-So `engine.lock.json` separates the two facts it used to conflate:`revision` is
+-the upstream commit whose contract this fork follows, and
+-`artifact.origin`/`artifact.sources` describe what is actually served.
+-`check:avante` fails when the lock's source hash is not the stamp's.
+-
+-Equalling upstream's digest is a different job — replacing the fork with
+-upstream's crate and accepting its ABI and behaviour. Until that happens the
+-drift audit reports `pin d92a46af → artifact digest differs`, and it is right.
+-
+-### Upstream's artifact does reproduce here
+-
+-Built in a scratch checkout of `shycodelix/avante@d92a46af`, on rustc 1.100.1 and
+-wasm-bindgen 0.2.130:
+-
+-```
+-cargo build --release --locked -p avante-engine --target wasm32-unknown-unknown
+-# 84 406 bytes, 90cefa95…  (the published digest, byte for byte)
+-```
+-
+-The recipe has one trap: `[profile.release]` lives in upstream's **workspace**
+-manifest, not in `crates/avante-engine/Cargo.toml`. Copy only the crate and the
+-build lands at 105 280 bytes with default flags and looks irreproducible; build
+-it from the workspace root and the published digest appears exactly.
+-
+-The profile is the same one this repo pins (`opt-level = "s"`, `lto`,
+-`codegen-units = 1`, `panic = "abort"`, `strip`), so the 84 406 vs 63 350 gap is
+-the code — `broadphase.rs`, `av_biome`, `av_height`, `av_sector` — and not the
+-optimiser. Adopting that crate would therefore reproduce `90cefa95` here and
+-close the drift line honestly, which is the migration the roadmap tracks.
++## The engine is built from the pin, not from a copy
++
++`engine.lock.json` names a commit of `shycodelix/avante`, and that commit is the
++only place the engine's Rust comes from. `scripts/fetch-engine.sh` checks it out
++under `.cache/avante-engine/<sha>` (gitignored), and `scripts/build-avante.sh`
++builds the module there, inside the engine's own workspace so its release
++profile applies. A pin bump changes the tree the module is built from, and so
++the bytes a browser loads.
++
++There is no `crates/avante-engine` here any more. The copy that used to live
++there was a fork — its own `gates.rs`, an older `device.rs`, no `model.rs` — and
++it was built instead of the pin. A bump moved the lock and left the module
++byte-identical, which is how the site came to serve an engine sixty commits
++behind the one it claimed.
++
++The module is now the one the engine publishes for the pin. At `b323d3c` that is
++88 971 bytes, `c2dc6ba8…`; `check:avante` recomputes the source digest from the
++checkout and holds the module against the engine's own `avante.manifest.json`,
++and `check:avante:drift` compares the committed digest with upstream's published
++one instead of explaining a difference away.
++
++### What this site takes from the engine
++
++- The Rust core: the raw `av_*` ABI, the typed `Avante`/`Nav`/`Rig`/`Streamer`/
++  `WheeledCar` bindings, `device_profile`, `sens_convert`, `yaw_degrees` and
++  `look_gain_for`.
++- Not the engine's CLI, runtime crate or SDK package. The browser runtime in
++  `packages/avante-engine/src/engine.js` is the site's own, with a JavaScript
++  mirror for browsers that refuse wasm.
++- The boulevard hoops are site content (`packages/avante-engine/src/gates.js`),
++  not engine code. The Rust mirror of them was deleted with the fork.
+ 
+ ## Rebuilding: the toolchain is part of the recipe
+ 
+ `rust-toolchain.toml` pins `1.100.1` and the wasm target, because the bytes are
+ an artifact of one compiler. `npm run engine:rebuild` is `scripts/build-avante.sh`
+-behind a name, and the `Engine rebuild` CI job runs it on every push and fails
+-when `public/avante` or `engine.lock.json` differs from a fresh build — the only
+-check that notices Rust edited without a rebuild.
++behind a name; it fetches the pin first, so the rebuild is of the pinned commit.
++The `Engine rebuild` CI job runs it on every push and fails when `public/avante`
++or `engine.lock.json` differs from a fresh build — the only check that notices a
++pin that moved without its artifact.
+ 
+ ## `check:boot -- --install-deps`
+ 
+diff --git a/packages/avante-engine/EXTRACTION.md b/packages/avante-engine/EXTRACTION.md
+index 919f95c..9c316ea 100644
+--- a/packages/avante-engine/EXTRACTION.md
++++ b/packages/avante-engine/EXTRACTION.md
+@@ -18,7 +18,7 @@ unchanged in the copy.
+ | `packages/avante-engine/src/media-compute.js` | The vendored SDK media half (scoring, captions, framing). Pinned by `VENDOR.md` and checked by `scripts/test-avante-vendor.mjs`. |
+ | `packages/avante-engine/VENDOR.md` | The commit and digests the vendored copy must match. |
+ | `packages/avante-engine/scripts/vendor-media.mjs` | Refreshes the vendored copy from a commit, refusing a digest that moved without `--accept`. |
+-| `crates/avante-engine/` | The Rust core: ECS, physics, vehicle, the raw ABI, the wasm-bindgen bindings behind the `bindings` feature. |
++| `engine.lock.json` | The pin: the `shycodelix/avante` commit the Rust core is built from. `scripts/fetch-engine.sh` turns it into a checkout; the crate is not copied. |
+ | `public/avante/avante_engine.wasm` | The built raw artifact, import-free by contract. |
+ | `public/avante/build.json` | The stamp: byte count, digest, ABI exports, source hash. |
+ | `public/avante/pkg/` | The wasm-bindgen artifact and glue (`avante_engine_bg.wasm`, `avante_engine.js`). |
+diff --git a/packages/avante-engine/README.md b/packages/avante-engine/README.md
+index 84e68ef..ffd0c3d 100644
+--- a/packages/avante-engine/README.md
++++ b/packages/avante-engine/README.md
+@@ -1,8 +1,9 @@
+ # Avante Engine SDK
+ 
+ The browser half of Avante Engine. The other half is Rust in
+-[`crates/avante-engine`](../../crates/avante-engine), compiled to a raw-ABI
+-WebAssembly module and committed as `public/avante/avante_engine.wasm`.
++`shycodelix/avante`, at the commit `engine.lock.json` pins; `scripts/fetch-engine.sh`
++checks that commit out and the build compiles it to a raw-ABI WebAssembly module,
++committed as `public/avante/avante_engine.wasm`.
+ 
+ This package exists so that the engine can be lifted into a standalone
+ repository without untangling it from the site. It knows nothing about the
+@@ -58,7 +59,8 @@ so glue/module drift fails a check instead of a canvas.
+ ## The contract that must not drift
+ 
+ `STATE` in `src/engine.js` is the layout of the float block `av_state` returns,
+-and the export list in `crates/avante-engine/src/abi.rs` is the call surface.
++and the export list in the engine's `crates/avante-engine/src/abi.rs` is the call
++surface.
+ Both sides must change together. `npm run check:avante` at the site root guards
+ the committed module: wasm magic, the export set, the stamp digest and the size
+ budget.
+@@ -73,8 +75,9 @@ Memory rules, briefly:
+ 
+ ## Extraction checklist (to a standalone proprietary repo)
+ 
+-1. Copy `crates/avante-engine/` and this package (`packages/avante-engine/`).
+-   `EXTRACTION.md` is the full list, and `scripts/export.mjs` performs it.
++1. Copy `engine.lock.json`, `scripts/fetch-engine.sh` and this package
++   (`packages/avante-engine/`). `EXTRACTION.md` is the full list, and
++   `scripts/export.mjs` performs it.
+ 2. Move the built modules to whatever the new host serves, and change three
+    constants in `src/engine.js`: `WASM_URL`, `GLUE_URL` and `GLUE_WASM`.
+    Nothing else in the SDK knows a URL.

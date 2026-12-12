@@ -1,0 +1,296 @@
+diff --git a/app/api/telegram/webhook/route.server.js b/app/api/telegram/webhook/route.server.js
+index 3fcb09a..aa160ef 100644
+--- a/app/api/telegram/webhook/route.server.js
++++ b/app/api/telegram/webhook/route.server.js
+@@ -56,6 +56,7 @@ import {
+   modelReport,
+ } from "../../../../packages/avante-engine/src/agent.js";
+ import { moneyLabel, paidMode, readBalance } from "../../../../lib/llm/balance.js";
++import { defectPrompt, dispatchLine, runVerdict, singleLane } from "../../../../lib/llm/improve.js";
+ import {
+   MODES,
+   formatPick,
+@@ -199,10 +200,6 @@ function rememberPin(key, value) {
+ function pinnedLane(chatId) {
+   return pins.get(telegramSessionKey(chatId))?.model || "";
+ }
+-// The seven runtime plugins (section 23), one host per process. A switch lasts
+-// for the life of this instance, and the reply says so.
+-const pluginHost = createPluginHost();
+-
+ function rememberLane(chatId, lane, model) {
+   if (!lane && !model) return;
+   if (lanes.size >= LANE_LIMIT) lanes.delete(lanes.keys().next().value);
+@@ -350,6 +347,41 @@ const BUFFY_REPOS = new Map([
+ // partial failure — one repo wired, one not — says exactly which is which.
+ const BUFFY_ALL = new Set(["all", "repos", "both", "everything"]);
+ 
++/**
++ * The named tree's own defects, as it publishes them: the ledger's first open
++ * row, and the repository's last failing run. A read that fails is a fact the
++ * prompt says out loud, never a blank.
++ */
++async function scanTarget(target) {
++  const repo = BUFFY_REPOS.get(String(target || "").trim().toLowerCase()) || "shycodelix/avante";
++  const scan = { repo, openRow: null, failingRun: null };
++  try {
++    const res = await fetch("https://raw.githubusercontent.com/shycodelix/avante/master/ROADMAP_LEDGER.md", {
++      headers: { accept: "text/plain" },
++      signal: AbortSignal.timeout(5000),
++    });
++    if (res.ok) {
++      const rows = (await res.text()).split("\n").filter((line) => line.startsWith("| R-") && line.includes("`[ ]`"));
++      if (rows.length) scan.openRow = rows[0].slice(0, 300);
++    }
++  } catch {
++    scan.openRow = null;
++  }
++  try {
++    const res = await fetch(`https://api.github.com/repos/${repo}/actions/runs?per_page=5&status=failure`, {
++      headers: { accept: "application/vnd.github+json", "user-agent": "avanteenginebot" },
++      signal: AbortSignal.timeout(5000),
++    });
++    if (res.ok) {
++      const run = (await res.json()).workflow_runs?.[0];
++      if (run) scan.failingRun = { name: run.name, url: run.html_url, at: run.created_at };
++    }
++  } catch {
++    scan.failingRun = null;
++  }
++  return scan;
++}
++
+ function wiredTargets(requested) {
+   const want = String(requested || "").trim().toLowerCase();
+   return BUFFY_ALL.has(want) ? ["site", "avante"] : [want];
+@@ -376,6 +408,38 @@ async function dispatchEngine(eventType, payload) {
+   }
+ }
+ 
++/** The run this repository's last repository_dispatch made, or null in 10 s. */
++async function latestDispatchRun(repo, token) {
++  for (let attempt = 0; attempt < 4; attempt += 1) {
++    if (attempt) await new Promise((resolve) => setTimeout(resolve, 2500));
++    try {
++      const res = await fetch(`https://api.github.com/repos/${repo}/actions/runs?event=repository_dispatch&per_page=1`, {
++        headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "avanteenginebot" },
++        signal: AbortSignal.timeout(4000),
++      });
++      if (!res.ok) continue;
++      const run = (await res.json()).workflow_runs?.[0];
++      if (run) return run;
++    } catch {
++      /* a read that fails is a retry, not a claim */
++    }
++  }
++  return null;
++}
++
++async function runJobs(repo, id, token) {
++  try {
++    const res = await fetch(`https://api.github.com/repos/${repo}/actions/runs/${id}/jobs`, {
++      headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "avanteenginebot" },
++      signal: AbortSignal.timeout(4000),
++    });
++    if (!res.ok) return [];
++    return (await res.json()).jobs || [];
++  } catch {
++    return [];
++  }
++}
++
+ async function dispatchBuffy(instruction, target) {
+   const token = process.env.GH_DISPATCH_TOKEN || "";
+   const repo = BUFFY_REPOS.get(String(target || "").trim().toLowerCase());
+@@ -395,7 +459,12 @@ async function dispatchBuffy(instruction, target) {
+     }),
+   });
+   if (!res.ok) return { wired: false, why: `GitHub refused the dispatch (HTTP ${res.status})` };
+-  return { wired: true, repo, actions: `https://github.com/${repo}/actions/workflows/buffy.yml` };
++  // A dispatch answers 204 and names no run, so the run is read back. A link is
++  // a claim: it is printed only when a job actually ran.
++  const run = await latestDispatchRun(repo, token);
++  const jobs = run ? await runJobs(repo, run.id, token) : [];
++  const verdict = runVerdict(run, jobs);
++  return { wired: true, repo, ...verdict };
+ }
+ 
+ // One host per process: the seven plugins, each one switchable from /plugins.
+@@ -609,7 +678,8 @@ export async function POST(request) {
+   let askText = "";
+   let buffyNote = "";
+   if (improve) {
+-    askText = `Improve ${improve} — answer with the smallest change that closes the task, then the VerifyBeforeClose gate it must pass: goldens, cargo, tsc, zero primitive-block fallbacks, zero downscaled assets.`;
++    const scan = await scanTarget(improve.trim().split(/\s+/)[0]);
++    askText = defectPrompt(improve, scan);
+     // The plan is dispatched before the answer is asked for, so the note rides
+     // with the reply: what was dispatched, where its report will appear, or —
+     // in the bridge's own words — why nothing was.
+@@ -618,9 +688,7 @@ export async function POST(request) {
+     );
+     buffyNote = dispatches
+       .map((dispatched) =>
+-        dispatched.wired
+-          ? `Buffy session dispatched to ${dispatched.repo} — the Actions run verifies the tree with its own checks and its summary is the report: ${dispatched.actions}`
+-          : `No Buffy session was dispatched: ${dispatched.why}.`
++        dispatched.wired ? dispatchLine(dispatched.repo, dispatched) : `No Buffy session was dispatched: ${dispatched.why}.`
+       )
+       .join("\n");
+   } else {
+@@ -677,6 +745,8 @@ export async function POST(request) {
+     reply = composeReply({ ack: ackFor(askText, { seed }), body: modelAnswer(out, text), quip: quipFor(kind, { seed }), prompt: askText || text });
+   }
+   if (buffyNote) reply = `${reply}\n${buffyNote}`;
++  // The resolved model is reported once, and it is the one that answered.
++  reply = singleLane(reply, routed?.model || lastLane(chatId)?.model || "");
+   const answered = lastLane(chatId);
+   session.append([
+     { kind: "cmd", text: text },
+diff --git a/lib/llm/improve.js b/lib/llm/improve.js
+new file mode 100644
+index 0000000..37f29e8
+--- /dev/null
++++ b/lib/llm/improve.js
+@@ -0,0 +1,72 @@
++/* ---------------------------------------------------------------------------
++   The /improve scan, the dispatch verdict, and one lane per reply.
++
++   A serverless webhook holds no checkout, so "scan the named tree" means read
++   what the tree publishes: the ledger's first open row and the repository's
++   last failing workflow run. That is enough to name a real defect, and it is
++   never a question back to the reader: if the scan finds nothing, the answer
++   says so and names the check to add first.
++   --------------------------------------------------------------------------- */
++
++/**
++ * The instruction /improve sends to the model. The scan's findings are the
++ * symptom; the model never asks for one the scan can find.
++ */
++export function defectPrompt(target, scan = {}) {
++  const name = String(target || "").trim() || "the engine";
++  const repo = scan.repo || "shycodelix/avante";
++  const facts = [];
++  if (scan.openRow) facts.push(`The first open ledger row: ${scan.openRow}`);
++  if (scan.failingRun) facts.push(`The last failing run: ${scan.failingRun.name} (${scan.failingRun.url}) at ${scan.failingRun.at}`);
++  const head = `Improve ${name} (${repo}).`;
++  if (!facts.length) {
++    return `${head} The scan found no red gate and no open ledger row. Answer with the one check you would add first, and why. Do not ask for a symptom.`;
++  }
++  return [
++    head,
++    ...facts,
++    "Build the smallest change that kills the defect the scan names, then the VerifyBeforeClose gate it must pass.",
++    "Do not ask for a symptom: the scan is the symptom. If the change cannot be made from here, say exactly which check is red and why.",
++  ].join("\n");
++}
++
++/**
++ * What a dispatch really did.
++ *
++ * A run that is `skipped`, or that has no jobs, did not run. Its link is not a
++ * report, so it is not printed. `run` is a GitHub run object, `jobs` its job list.
++ */
++export function runVerdict(run, jobs = []) {
++  if (!run) {
++    return { ran: false, link: null, line: "the dispatch was accepted, but no run appeared within 10 s" };
++  }
++  const list = Array.isArray(jobs) ? jobs : [];
++  if (run.conclusion === "skipped" || (run.status === "completed" && list.length === 0)) {
++    const reason = run.conclusion_reason || (list.length === 0 ? "no job ran" : "the workflow was skipped");
++    return { ran: false, link: null, line: `the worker skipped the run: ${reason}` };
++  }
++  if (run.status === "completed" && run.conclusion && run.conclusion !== "success") {
++    return { ran: true, link: run.html_url, line: `the run finished "${run.conclusion}" — its log is the report` };
++  }
++  return { ran: true, link: run.html_url, line: run.status === "completed" ? "the run finished" : `the run is running (${run.status})` };
++}
++
++/** The one line a dispatch adds to a reply. No link unless a job ran. */
++export function dispatchLine(repo, verdict) {
++  return verdict.link
++    ? `Buffy session in ${repo}: ${verdict.line}. ${verdict.link}`
++    : `Buffy session in ${repo}: ${verdict.line}.`;
++}
++
++const LANE_LINE = /^\s*(?:model|lane|resolved model)\s*:\s*\S.*$/gim;
++
++/**
++ * One lane per reply: every model line the body or the composer added is
++ * removed, then the resolved model is written once. A second lane in the text
++ * is how a reader learns to distrust the first.
++ */
++export function singleLane(reply, model) {
++  const text = String(reply || "").replace(LANE_LINE, "").replace(/\n{3,}/g, "\n\n").trimEnd();
++  const name = String(model || "").trim();
++  return name ? `${text}\n\nmodel: ${name}` : text;
++}
+diff --git a/scripts/test-improve.mjs b/scripts/test-improve.mjs
+new file mode 100644
+index 0000000..a2b81dc
+--- /dev/null
++++ b/scripts/test-improve.mjs
+@@ -0,0 +1,64 @@
++#!/usr/bin/env node
++/* The /improve scan, the dispatch verdict and the one lane line. */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++
++import { defectPrompt, dispatchLine, runVerdict, singleLane } from "../lib/llm/improve.js";
++
++test("/improve names the open row and the failing run, and forbids a symptom question", () => {
++  const prompt = defectPrompt("avante engine", {
++    repo: "shycodelix/avante",
++    openRow: "| R-012 | graphics | `[ ]` |",
++    failingRun: { name: "ci", url: "https://github.com/x/y/actions/runs/1", at: "2026-12-11T06:10:00Z" },
++  });
++  assert.match(prompt, /^Improve avante engine \(shycodelix\/avante\)\./);
++  assert.match(prompt, /first open ledger row/);
++  assert.match(prompt, /last failing run: ci/);
++  assert.match(prompt, /Do not ask for a symptom/);
++});
++
++test("a clean scan still answers with a check, never a question", () => {
++  const prompt = defectPrompt("engine", { repo: "shycodelix/avante" });
++  assert.match(prompt, /found no red gate/);
++  assert.match(prompt, /one check you would add first/);
++  assert.doesNotMatch(prompt, /give me the symptom/i);
++});
++
++test("a skipped run is not a report, and has no link", () => {
++  const skipped = runVerdict({ status: "completed", conclusion: "skipped", html_url: "https://x/1", conclusion_reason: "the workflow condition did not match" }, []);
++  assert.equal(skipped.ran, false);
++  assert.equal(skipped.link, null);
++  assert.match(skipped.line, /^the worker skipped the run: /);
++  assert.doesNotMatch(dispatchLine("shycodelix/avante", skipped), /https?:/);
++});
++
++test("a completed run with no jobs is a skip too", () => {
++  const empty = runVerdict({ status: "completed", conclusion: null, html_url: "https://x/2" }, []);
++  assert.equal(empty.ran, false);
++  assert.equal(empty.link, null);
++});
++
++test("a run that really ran gets its link, once", () => {
++  const running = runVerdict({ status: "in_progress", conclusion: null, html_url: "https://x/3" }, [{ name: "Write, check, land and sync one order" }]);
++  assert.equal(running.ran, true);
++  const line = dispatchLine("shycodelix/avante", running);
++  assert.match(line, /^Buffy session in shycodelix\/avante: /);
++  assert.equal((line.match(/https?:\/\//g) || []).length, 1);
++});
++
++test("no run yet says so, without a link", () => {
++  const none = runVerdict(null, []);
++  assert.equal(none.ran, false);
++  assert.equal(none.link, null);
++  assert.match(dispatchLine("shycodelix/avante", none), /no run appeared/);
++});
++
++test("one lane per reply: the body's model lines are removed, the resolved one is written once", () => {
++  const body = "Use amazon/ergo-1.0 for this.\nmodel: amazon/ergo-1.0\n\nlane: z-ai/glm-5.4\n\nThe patch is small.";
++  const out = singleLane(body, "z-ai/glm-5.4");
++  assert.equal((out.match(/^model: /gm) || []).length, 1);
++  assert.ok(out.endsWith("model: z-ai/glm-5.4"));
++  assert.doesNotMatch(out, /^lane: /m);
++  assert.equal((out.match(/z-ai\/glm-5\.4/g) || []).length, 1);
++});

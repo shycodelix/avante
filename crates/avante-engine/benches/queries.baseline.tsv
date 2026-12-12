@@ -1,60 +1,60 @@
 # avante-engine benchmark baseline
 # name	count	ns_per_query
-cpu calibration	0	2153.332
-raycast miss	16	22.267
-raycast hit	16	104.529
-raycast lane miss	16	23.453
-raycast street miss	16	66.097
-query_aabb (broadphase)	16	23.468
-grid reinsert (same cell)	16	27.779
-raycast_mut miss	16	21.125
-raycast_mut hit	16	99.549
-step_body without contact	16	44.912
-step_body with contact	16	60.147
-step_walk (broadphase)	16	27.824
-raycast miss	128	270.105
-raycast hit	128	291.777
-raycast lane miss	128	24.869
-raycast street miss	128	396.288
-query_aabb (broadphase)	128	33.960
-grid reinsert (same cell)	128	30.951
-raycast_mut miss	128	256.875
-raycast_mut hit	128	275.863
-step_body without contact	128	273.380
-step_body with contact	128	286.245
-step_walk (broadphase)	128	38.884
-raycast miss	1024	1876.984
-raycast hit	1024	274.039
-raycast lane miss	1024	32.064
-raycast street miss	1024	449.670
-query_aabb (broadphase)	1024	32.811
-grid reinsert (same cell)	1024	35.109
-raycast_mut miss	1024	1694.533
-raycast_mut hit	1024	275.674
-step_body without contact	1024	2096.115
-step_body with contact	1024	2105.371
-step_walk (broadphase)	1024	40.785
-cpu calibration	1	2146.129
-raycast miss	4096	2441.461
-raycast hit	4096	294.297
-raycast lane miss	4096	34.055
-raycast street miss	4096	483.492
-query_aabb (broadphase)	4096	27.875
-grid reinsert (same cell)	4096	38.750
-raycast_mut miss	4096	2389.633
-raycast_mut hit	4096	280.680
-step_body without contact	4096	8464.953
-step_body with contact	4096	8378.820
-step_walk (broadphase)	4096	70.711
-raycast miss	10000	2436.727
-raycast hit	10000	288.914
-raycast lane miss	10000	31.359
-raycast street miss	10000	761.047
-query_aabb (broadphase)	10000	50.594
-grid reinsert (same cell)	10000	42.391
-raycast_mut miss	10000	2455.070
-raycast_mut hit	10000	290.945
-step_body without contact	10000	20488.234
-step_body with contact	10000	19999.719
-step_walk (broadphase)	10000	38.305
-cpu calibration	2	2118.054
+cpu calibration	0	2965.382
+raycast miss	16	26.247
+raycast hit	16	120.595
+raycast lane miss	16	30.079
+raycast street miss	16	72.707
+query_aabb (broadphase)	16	33.855
+grid reinsert (same cell)	16	33.547
+raycast_mut miss	16	26.752
+raycast_mut hit	16	119.938
+step_body without contact	16	51.290
+step_body with contact	16	75.757
+step_walk (broadphase)	16	38.390
+raycast miss	128	310.450
+raycast hit	128	313.201
+raycast lane miss	128	30.896
+raycast street miss	128	488.734
+query_aabb (broadphase)	128	38.402
+grid reinsert (same cell)	128	39.528
+raycast_mut miss	128	307.798
+raycast_mut hit	128	310.395
+step_body without contact	128	318.853
+step_body with contact	128	341.941
+step_walk (broadphase)	128	41.454
+raycast miss	1024	1929.901
+raycast hit	1024	317.382
+raycast lane miss	1024	37.685
+raycast street miss	1024	516.971
+query_aabb (broadphase)	1024	38.520
+grid reinsert (same cell)	1024	46.426
+raycast_mut miss	1024	1934.830
+raycast_mut hit	1024	316.268
+step_body without contact	1024	2424.730
+step_body with contact	1024	2449.092
+step_walk (broadphase)	1024	42.206
+cpu calibration	1	2965.133
+raycast miss	4096	2748.664
+raycast hit	4096	327.993
+raycast lane miss	4096	39.163
+raycast street miss	4096	562.918
+query_aabb (broadphase)	4096	39.119
+grid reinsert (same cell)	4096	51.223
+raycast_mut miss	4096	2738.810
+raycast_mut hit	4096	329.562
+step_body without contact	4096	9651.270
+step_body with contact	4096	9686.555
+step_walk (broadphase)	4096	41.981
+raycast miss	10000	2795.733
+raycast hit	10000	337.718
+raycast lane miss	10000	37.154
+raycast street miss	10000	601.472
+query_aabb (broadphase)	10000	38.550
+grid reinsert (same cell)	10000	55.787
+raycast_mut miss	10000	2786.388
+raycast_mut hit	10000	336.745
+step_body without contact	10000	23559.289
+step_body with contact	10000	23609.062
+step_walk (broadphase)	10000	43.576
+cpu calibration	2	2965.345

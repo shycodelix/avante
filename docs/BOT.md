@@ -1,0 +1,41 @@
+# The bot
+
+`@avanteenginebot` is the engine's phone surface. It is not a lookup box: it
+answers from the run's own files, does a task when it is asked for one, and can
+be given a schedule.
+
+## What it reads before it answers
+
+`status.json` at the engine's `master`, which `scripts/bot-status.mjs` writes
+from the handover summary, the queue, the open orders, the open tasks, the
+memory file, the last sync ledger row and `git log -1`. The private prose stays
+in `.internal/`; the public file carries headings, titles and ledger rows.
+
+## The voice
+
+Short, warm, plain English. An ack first, the answer, one dry bit at the end,
+the lane last. A normal reply has no headings and no bold. The bits are in
+`BITS` in `ai-cli.js`: "we are so back" for a green run, "we are so not back"
+for a red one, and "the pollinations lane woke up and chose violence" when the
+weakest lane is the one that answered.
+
+## Memory
+
+`.internal/AGENT_MEMORY.md` holds the durable facts, and `.internal/TASKS/`
+holds one short file per task. Both are read at the start of a turn and mirrored
+into `status.json`, so a restart does not lose them.
+
+## Jobs
+
+`/jobs` lists the schedule. `/jobs add <cron> <prompt>`, `/jobs pause <id>`,
+`/jobs resume <id>` and `/jobs rm <id>` change it. The schedule is
+`plans/jobs.json`, committed, because a serverless route cannot commit and a CI
+job cannot keep a gitignored file. The `Bot jobs` workflow applies a change.
+
+## Orders
+
+A Telegram prompt that asks for work is an order. `scripts/bot-order.mjs`
+refuses a prompt from anyone but the owner, one that names a protected path, a
+second running order and a fourth order in an hour. The `Buffy worker` workflow
+writes the order, works on `bot/<slug>`, runs `npm test`, lands it only when the
+gate is green, refreshes `status.json`, and prints the revert line.

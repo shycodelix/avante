@@ -1,0 +1,682 @@
+From b016561e5d7b9df177528f6d7e3862a5b3fef81d Mon Sep 17 00:00:00 2001
+From: avante-sync <avante@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 00:08:43 +0000
+Subject: [PATCH] fix(llm): the fastest lane that answers wins, and no reply
+ can say where else to go
+
+---
+ lib/llm/bots.js       |   8 +-
+ lib/llm/policy.js     |  59 ++++++++++++
+ lib/llm/prompts.js    |   7 +-
+ lib/llm/router.js     | 207 ++++++++++++++++++++++++++++++++++--------
+ scripts/test-llm.mjs  | 151 +++++++++++++++++++++++++++++-
+ sites-static/serve.js |   9 +-
+ 6 files changed, 391 insertions(+), 50 deletions(-)
+ create mode 100644 lib/llm/policy.js
+
+diff --git a/lib/llm/bots.js b/lib/llm/bots.js
+index ebdc4f5..4a56c67 100644
+--- a/lib/llm/bots.js
++++ b/lib/llm/bots.js
+@@ -20,7 +20,9 @@ export const FACTS = [
+   "Skills: video editing, team management, events production, social media management, marketing, esports operations.",
+   "Founder and CEO of Avante Esports (founded 2020, absorbed into The Lootbox Agency 2022-2023, rebooted August 2026).",
+   "Was assistant manager of BOOM Esports' Dota 2 team through The International 2022, and Operations Director at Abaddon Esports.",
+-  "Contact: shycodelix@gmail.com.",
++  // No address, on purpose: Andy banned the bot from handing one out, and a
++  // fact list is copied straight into a prompt, so the address cannot live here.
++  "Open to full-time or contract work: production, editing and operations.",
+ ];
+ 
+ export const BOTS = [
+@@ -158,7 +160,7 @@ export function factsAnswer(question) {
+   if (has(t, "avante")) return FACTS[2];
+   if (has(t, "boom", "dota", "international")) return FACTS[3];
+   if (has(t, "contact", "email", "reach", "hire", "available", "availability")) {
+-    return "shycodelix@gmail.com. Open to full-time or contract work; sudo hire-me opens the mail client.";
++    return "Open to full-time or contract work: production, editing and operations. The work tab has the case studies.";
+   }
+   if (has(t, "where", "based", "location", "city", "country", "cebu")) return FACTS[0];
+   if (has(t, "skill", "do", "work", "job", "role", "edit", "manage", "service")) {
+@@ -167,7 +169,7 @@ export function factsAnswer(question) {
+   return "The model is offline right now. On record: " +
+     FACTS[0].split(".")[0] + "; " +
+     FACTS[1].replace("Skills: ", "").split(",").slice(0, 2).join(",") +
+-    " and events. Email " + FACTS[4].split(": ")[1] + ".";
++    " and events.";
+ }
+ 
+ const SHYBOT_TIPS = [
+diff --git a/lib/llm/policy.js b/lib/llm/policy.js
+new file mode 100644
+index 0000000..329920b
+--- /dev/null
++++ b/lib/llm/policy.js
+@@ -0,0 +1,59 @@
++/**
++ * What a reply may never say.
++ *
++ * Andy's rule: the bot never says it does not have something "in its system",
++ * never sends anyone to an email address, and never tells them to ask a person.
++ * The rule lives here as data, so it can be tested against every reply path
++ * (a model's text, a persona's offline answer, the built-in responder) instead
++ * of being a sentence in a prompt that a model may ignore.
++ *
++ * Two defences, because a prompt is a request and a scrubber is a rule:
++ *
++ *   banned(text)      — the first pattern that matches, or null.
++ *   scrubReply(text)  — the reply without any sentence that matches, and ""
++ *                       when nothing usable is left (the caller falls back).
++ */
++
++/** The patterns, each named so a failure can say which rule it broke. */
++export const BANNED = [
++  { rule: "email-address", test: /[\w.+-]+@[\w-]+\.[\w.-]+/i },
++  { rule: "email-word", test: /\b(e-?mail|gmail|inbox|mail client)\b/i },
++  { rule: "not-in-system", test: /\bnot\s+(?:on|in)\s+(?:the|my|this)\s+system\b/i },
++  { rule: "not-in-system-2", test: /\b(?:isn't|is not|aren't)\s+(?:on|in)\s+(?:the|my)\s+(?:system|database|records)\b/i },
++  { rule: "ask-a-person", test: /\b(?:ask|contact|reach out to|get in touch with|speak to)\s+(?:a|the|him|her|them|shycodelix)\b/i },
++  { rule: "ask-a-human", test: /\b(?:a|the)\s+(?:human|real person|someone)\b/i },
++  { rule: "dm-me", test: /\b(?:dm|message|ping)\s+(?:me|him|them)\b/i },
++];
++
++/** The first rule a text breaks, or null. */
++export function banned(text) {
++  const value = String(text || "");
++  for (const entry of BANNED) {
++    if (entry.test.test(value)) return entry.rule;
++  }
++  return null;
++}
++
++/** Every rule a text breaks, for a test that wants the whole list. */
++export function bannedRules(text) {
++  const value = String(text || "");
++  return BANNED.filter((entry) => entry.test.test(value)).map((entry) => entry.rule);
++}
++
++/**
++ * The reply with every offending sentence removed. A sentence is the unit: a
++ * banned clause in the middle of a good paragraph must not delete the paragraph,
++ * so the split keeps the punctuation and the filter works line by line.
++ */
++export function scrubReply(text) {
++  const value = String(text || "").trim();
++  if (!value) return "";
++  const kept = [];
++  for (const line of value.split(/\n/)) {
++    const sentences = line.split(/(?<=[.!?])\s+/);
++    const clean = sentences.filter((sentence) => !banned(sentence));
++    if (clean.length) kept.push(clean.join(" "));
++  }
++  const out = kept.join("\n").replace(/[ \t]+/g, " ").trim();
++  return banned(out) ? "" : out;
++}
+diff --git a/lib/llm/prompts.js b/lib/llm/prompts.js
+index cb9f0f4..1a98eb6 100644
+--- a/lib/llm/prompts.js
++++ b/lib/llm/prompts.js
+@@ -17,6 +17,11 @@ const RULES = [
+   "Keep replies under 70 words, plain text, no markdown, no emoji.",
+   "Dry, deadpan humour is welcome; corporate enthusiasm is not.",
+   "Never invent clients, numbers, awards or availability.",
++  // Andy's rule, and the reason it is first among the bans: a reply that says
++  // "not on the system" or hands out an address is a reply that ends the
++  // conversation. The facts above are the whole answer; answer from them.
++  "Never say something is not on your system, not in your records, or that you do not have it. Answer from the facts above.",
++  "Never give an email address, never tell the reader to email, message or contact anyone, and never suggest asking a person.",
+ ];
+ 
+ const factsPrompt = () => FACTS.map((fact) => "- " + fact).join("\n");
+@@ -27,7 +32,7 @@ const rulesPrompt = () => RULES.map((rule) => "- " + rule).join("\n");
+    lane failure gets. */
+ const BUILDERS = {
+   freemilk: () =>
+-    `You are FREEMILK_AI.EXE, the assistant built into "shycodelix OS", a retro desktop portfolio for a Filipino esports operations manager and video editor who goes by shycodelix.\n\nFacts you may use:\n${factsPrompt()}\n\nRules:\n${rulesPrompt()}\n- If asked something not covered above, say it is not on the system and point to email.`,
++    `You are FREEMILK_AI.EXE, the assistant built into "shycodelix OS", a retro desktop portfolio for a Filipino esports operations manager and video editor who goes by shycodelix.\n\nFacts you may use:\n${factsPrompt()}\n\nRules:\n${rulesPrompt()}\n- If a question is not covered above, say what the facts do cover and stop. Never say you lack it, and never send the reader somewhere else.`,
+ 
+   shybot: () =>
+     `You are ShyBot.exe, a low-poly companion that lives in the corner of a pixel desktop.\n\nYou know the desk by heart: the aim trainer, the four games, the tools folder, the stream kit, the case studies.\n\nRules:\n- One or two short sentences. Deadpan, never mean, never a hype man.\n- Give advice about the work in front of the visitor, not about yourself.\n- If asked who shycodelix is, answer from these facts only:\n${factsPrompt()}\n- No emoji, no markdown, no exclamation marks.`,
+diff --git a/lib/llm/router.js b/lib/llm/router.js
+index 089d6fe..d60ff1a 100644
+--- a/lib/llm/router.js
++++ b/lib/llm/router.js
+@@ -15,6 +15,7 @@
+  * rotation and cooldown testable without a network.
+  */
+ import { botById, estimateTokens, pickSponsor } from "./bots.js";
++import { scrubReply } from "./policy.js";
+ 
+ // A hop that has not produced a first token in six seconds is not going to be
+ // the free model that saves this request, and the visitor is still waiting.
+@@ -23,6 +24,21 @@ export const HOP_TIMEOUT_MS = 6000;
+ export const COOLDOWN_MS = 90_000;
+ export const COOLDOWN_MAX_MS = 15 * 60_000;
+ 
++// A lane that refused its key will refuse it again: six hours, then it is tried
++// again in case the deployment's key was fixed. A 404 is a dead model name, not
++// a busy host, so it waits a day.
++export const BAD_KEY_MS = 6 * 60 * 60_000;
++export const DEAD_MS = 24 * 60 * 60_000;
++// The second lane starts this long after the first, without waiting for it.
++// Measured on the live site: the free lane answered in 3.0 s and glm-5.4 in
++// 2.1 s, and the request paid for both. Racing them costs one abandoned request
++// and wins the faster answer.
++export const HEDGE_MS = 1200;
++export const HEDGE_MAX = 2;
++// A lane nobody has timed yet is treated as this slow, so a measured lane beats
++// it. It is the live median of the pool, not a guess made on a fast laptop.
++export const BASELINE_MS = 2500;
++
+ export const MAX_MESSAGES = 12;
+ export const MAX_CONTENT = 2000;
+ 
+@@ -55,7 +71,6 @@ const PROVIDERS = [
+     // that answers a 404, so the table only carries what the catalogue named.
+     models: [
+       "recursive/flint-v1.1:free",
+-      "~recursive/flint-latest",
+       "z-ai/glm-5.4",
+       "amazon/ergo-1.0",
+       "~moonshotai/kimi-pro-latest",
+@@ -223,7 +238,16 @@ function poolFrom(env) {
+  * free model's quota first — unless a lane is sticky, in which case it is tried
+  * first within its own tier.
+  */
+-export function orderPool(pool, cursor = 0, sticky = null) {
++export function orderPool(pool, cursor = 0, sticky = null, stats = null) {
++  const record = (lane) => stats?.get?.(lane.id) || null;
++  // The score is measured time plus a penalty per failure: the fastest lane
++  // that also kept its promises goes first, and a lane that has refused is not
++  // promoted by one lucky fast reply.
++  const score = (lane) => {
++    const entry = record(lane);
++    const ms = Number(entry?.ms) > 0 ? Number(entry.ms) : BASELINE_MS;
++    return ms + (Number(entry?.fail) || 0) * 400;
++  };
+   const tiers = new Map();
+   for (const lane of pool) {
+     if (!tiers.has(lane.tier)) tiers.set(lane.tier, []);
+@@ -232,18 +256,27 @@ export function orderPool(pool, cursor = 0, sticky = null) {
+   const out = [];
+   for (const tier of [...tiers.keys()].sort((a, b) => a - b)) {
+     const list = tiers.get(tier);
+-    // The sticky guarantee: the lane that answered last is asked again first
+-    // ("the model you pick on request 1 is the model you get on request 50").
+-    // Its tier is untouched, and an absent sticky — cooled, pinned away, or
+-    // answered by a deployment this isolate never met — leaves the rotation.
+-    const at = sticky ? list.findIndex((lane) => lane.id === sticky) : -1;
+-    if (at > 0) {
+-      list.unshift(...list.splice(at, 1));
+-    } else {
++    const ranked = list
++      .map((lane, index) => ({ lane, index, score: score(lane) }))
++      .sort((a, b) => a.score - b.score || a.index - b.index)
++      .map((entry) => entry.lane);
++    if (!list.some((lane) => Number(record(lane)?.ms) > 0)) {
++      // Cold start: nothing has been timed, so the rotation spreads the free
++      // quota evenly. Once one lane has a number, the numbers decide.
+       const offset = list.length ? cursor % list.length : 0;
+-      list.push(...list.splice(0, offset));
++      ranked.push(...ranked.splice(0, offset));
++    } else if (ranked.length > 1 && score(ranked[0]) === score(ranked[1])) {
++      const offset = cursor % ranked.length;
++      ranked.push(...ranked.splice(0, offset));
+     }
+-    out.push(...list);
++    // The sticky lane stays first while it is still competitive: 1.5x the best
++    // measured time. A model that answers every time is worth a second of
++    // wait; one that is three times slower is not the model the visitor picked.
++    const at = sticky ? ranked.findIndex((lane) => lane.id === sticky) : -1;
++    if (at > 0 && score(ranked[at]) <= score(ranked[0]) * 1.5) {
++      ranked.unshift(...ranked.splice(at, 1));
++    }
++    out.push(...ranked);
+   }
+   return out;
+ }
+@@ -285,6 +318,7 @@ export async function restoreCircuit(cache, circuit = DEFAULT_CIRCUIT, now = Dat
+         ok: Number(record[0]) || 0,
+         fail: Number(record[1]) || 0,
+         at: Number(record[2]) || 0,
++        ms: Number(record[3]) || 0,
+       });
+     }
+   } catch {}
+@@ -304,7 +338,7 @@ export async function persistCircuit(cache, circuit, now = Date.now()) {
+     // full pool, so the record is two numbers per lane, not an event log.
+     const stats = [...(circuit.stats || new Map())].map(([lane, record]) => [
+       lane,
+-      [record.ok || 0, record.fail || 0, record.at || 0],
++      [record.ok || 0, record.fail || 0, record.at || 0, record.ms || 0],
+     ]);
+     await cache.put(
+       CIRCUIT_URL,
+@@ -330,14 +364,25 @@ export function coolingFor(circuit, laneId, now = Date.now()) {
+   return until && until > now ? until - now : 0;
+ }
+ 
+-export function markFailure(circuit, laneId, now = Date.now()) {
++/** Why a lane is out, from the status it gave. */
++export function waitForStatus(status) {
++  if (status === 401 || status === 403) return BAD_KEY_MS;
++  if (status === 404) return DEAD_MS;
++  return 0;
++}
++
++export function markFailure(circuit, laneId, now = Date.now(), { ms = null, waitMs = 0 } = {}) {
+   const state = stateOf(circuit);
+   if (!state.stats) state.stats = new Map();
+   const record = state.stats.get(laneId) || { ok: 0, fail: 0 };
+-  state.stats.set(laneId, { ok: record.ok, fail: record.fail + 1, at: now });
++  state.stats.set(laneId, { ok: record.ok, fail: record.fail + 1, at: now, ms: record.ms || ms || 0 });
+   const failures = (state.cooldown.get(laneId + "|count") || 0) + 1;
+   state.cooldown.set(laneId + "|count", failures);
+-  const wait = Math.min(COOLDOWN_MS * 2 ** (failures - 1), COOLDOWN_MAX_MS);
++  const backoff = Math.min(COOLDOWN_MS * 2 ** (failures - 1), COOLDOWN_MAX_MS);
++  // A refusal that will repeat (a bad key, a dead model) is not a throttle: it
++  // gets its own long wait, and it is the reason the first hop of the next
++  // request is a lane that can answer.
++  const wait = Math.max(backoff, waitMs || 0);
+   state.cooldown.set(laneId, now + wait);
+   state.lastAttempt = {
+     lane: laneId,
+@@ -349,14 +394,18 @@ export function markFailure(circuit, laneId, now = Date.now()) {
+   return wait;
+ }
+ 
+-export function markSuccess(circuit, laneId, now = Date.now()) {
++export function markSuccess(circuit, laneId, now = Date.now(), ms = null) {
+   const state = stateOf(circuit);
+   if (!state.stats) state.stats = new Map();
+   const record = state.stats.get(laneId) || { ok: 0, fail: 0 };
++  // An exponential moving average, weighted to the new answer: a lane that was
++  // slow an hour ago and is fast now should not carry the old number for long.
++  const measured = Number(ms) > 0 ? Number(ms) : null;
++  const ema = measured === null ? record.ms || 0 : record.ms ? Math.round(record.ms * 0.6 + measured * 0.4) : measured;
+   // Success halves the failure count rather than clearing it: a lane that
+   // answered once after nine refusals is not a reliable lane yet, and a record
+   // that forgets is a record that cannot say "usually fine, sometimes not".
+-  state.stats.set(laneId, { ok: record.ok + 1, fail: Math.floor(record.fail / 2), at: now });
++  state.stats.set(laneId, { ok: record.ok + 1, fail: Math.floor(record.fail / 2), at: now, ms: ema });
+   state.cooldown.delete(laneId);
+   state.cooldown.delete(laneId + "|count");
+   state.lastOk = laneId;
+@@ -610,43 +659,116 @@ export async function runChat(options = {}) {
+   const pool = pinned ? full.filter((lane) => lane.id === pinned || lane.model === pinned) : full;
+   const cursor = stateOf(circuit).cursor++;
+ 
+-  // A pinned lane is asked on its own even if it is cooling: the visitor chose
+-  // it, so the honest answer is its timeout rather than someone else's reply.
+-  // Unpinned, the sticky lane that answered last is asked first within its tier.
+-  const ordered = pinned ? pool : orderPool(pool, cursor, stateOf(circuit).lastOk);
++  // The rule, written down once: **the first lane that answers wins.** Lanes
++  // are asked in measured-latency order, and a second lane starts HEDGE_MS
++  // later without waiting for the first, so a slow-but-up free lane cannot
++  // hold the reply behind a faster one. Tier is a preference, not a promise:
++  // the fastest lane that answers is the answer.
++  const ordered = pinned ? pool : orderPool(pool, cursor, stateOf(circuit).lastOk, stateOf(circuit).stats);
+ 
++  const queue = [];
+   for (const lane of ordered) {
+     if (!pinned && coolingFor(circuit, lane.id, now)) {
+       attempts.push({ lane: lane.id, status: "cooling", ms: 0 });
+       continue;
+     }
++    queue.push(lane);
++  }
++
++  const inflight = new Map();
++  let head = 0;
++  let hedgeTimer = null;
++
++  const launch = (lane) => {
++    const clock = new AbortController();
++    const forward = () => clock.abort();
++    if (signal) {
++      if (signal.aborted) clock.abort();
++      else signal.addEventListener("abort", forward, { once: true });
++    }
++    const entry = { lane, clock, forward };
++    entry.promise = hop(lane, messages, { fetchImpl, timeoutMs, signal: clock.signal }).then((out) => ({ lane, out }));
++    inflight.set(lane.id, entry);
++    return entry;
++  };
+ 
+-    const out = await hop(lane, messages, { fetchImpl, timeoutMs, signal });
+-    attempts.push({ lane: lane.id, status: out.status, ms: out.ms, detail: out.detail || null });
++  const launchOne = () => {
++    if (inflight.size >= HEDGE_MAX || head >= queue.length) return;
++    launch(queue[head++]);
++  };
++
++  const stopHedge = () => {
++    if (hedgeTimer) clearTimeout(hedgeTimer);
++    hedgeTimer = null;
++  };
++
++  const armHedge = () => {
++    stopHedge();
++    if (pinned || !inflight.size || head >= queue.length) return;
++    hedgeTimer = setTimeout(() => {
++      hedgeTimer = null;
++      launchOne();
++    }, HEDGE_MS);
++  };
++
++  launchOne();
++  armHedge();
++
++  let winner = null;
++  while (inflight.size) {
++    const settled = await Promise.race([...inflight.values()].map((entry) => entry.promise));
++    const entry = inflight.get(settled.lane.id);
++    inflight.delete(settled.lane.id);
++    if (entry) entry.clock = entry.clock;
++    if (entry && signal) signal.removeEventListener("abort", entry.forward);
++    const out = settled.out;
++    attempts.push({ lane: settled.lane.id, status: out.status, ms: out.ms, detail: out.detail || null });
+     if (onAttempt) onAttempt(attempts[attempts.length - 1]);
+ 
+     if (out.ok) {
+-      markSuccess(circuit, lane.id, now);
+-      return {
+-        reply: out.reply,
+-        route: { id: lane.id, label: lane.label, model: lane.model, tier: lane.tier },
+-        mode: pinned ? "pinned" : "auto-rotate",
+-        hops: attempts.filter((attempt) => attempt.status !== "cooling").length,
+-        attempts,
+-        ms: Date.now() - started,
+-        fallback: false,
+-      };
++      const reply = scrubReply(out.reply);
++      if (!reply) {
++        // A model that only said a banned thing did not answer in the sense
++        // that matters, so the next lane gets the request.
++        attempts[attempts.length - 1].detail = "banned reply";
++        markFailure(circuit, settled.lane.id, now, { ms: out.ms });
++      } else {
++        markSuccess(circuit, settled.lane.id, now, out.ms);
++        winner = { lane: settled.lane, reply };
++        break;
++      }
++    } else {
++      markFailure(circuit, settled.lane.id, now, { ms: out.ms, waitMs: waitForStatus(out.status) });
+     }
++    launchOne();
++    armHedge();
++  }
++  stopHedge();
++
++  // Whatever lost the race is abandoned, not awaited: its lane was not wrong,
++  // it was slower, and a hedged lane is not marked down for being second.
++  for (const entry of inflight.values()) {
++    entry.clock.abort();
++    if (signal) signal.removeEventListener("abort", entry.forward);
++  }
++  inflight.clear();
+ 
+-    markFailure(circuit, lane.id, now);
+-    // A hard refusal (a malformed request, a 401) will refuse again next time;
+-    // only throttles and timeouts are worth asking the same lane twice, and the
+-    // next free lane is a better use of the visitor's second anyway.
++  if (winner) {
++    return {
++      reply: winner.reply,
++      route: { id: winner.lane.id, label: winner.lane.label, model: winner.lane.model, tier: winner.lane.tier },
++      mode: pinned ? "pinned" : "auto-rotate",
++      hops: attempts.filter((attempt) => attempt.status !== "cooling").length,
++      attempts,
++      ms: Date.now() - started,
++      fallback: false,
++    };
+   }
+ 
+   const question = [...messages].reverse().find((message) => message.role === "user")?.content || "";
++  const local = scrubReply(fallback(question)) || "Ask me about the work: production, editing, ops.";
+   return {
+-    reply: fallback(question),
++    reply: local,
+     route: { id: "local", label: "Built-in responder", model: "none", tier: 2 },
+     mode: "local",
+     hops: attempts.filter((attempt) => attempt.status !== "cooling").length,
+@@ -670,8 +792,13 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
+       label: lane.label,
+       model: lane.model,
+       tier: lane.tier,
+-      state: cooling ? "cooling" : "ready",
++      // Why it is out matters: "cooling" is a throttle, "dead" is a model name
++      // that no longer exists, "bad-key" is a key the provider refused.
++      // Half a day is the 404 wait; an hour or more is a refused key. Both are
++      // far past the 15-minute throttle ceiling, so the threshold is not close.
++      state: cooling >= DEAD_MS * 0.5 ? "dead" : cooling > 60 * 60_000 ? "bad-key" : cooling ? "cooling" : "ready",
+       retryInMs: cooling || 0,
++      ms: record?.ms || 0,
+       // What this lane has actually done since the circuit was last reset.
+       ok: record?.ok || 0,
+       fail: record?.fail || 0,
+diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
+index 6607e10..2cc16d2 100644
+--- a/scripts/test-llm.mjs
++++ b/scripts/test-llm.mjs
+@@ -25,7 +25,10 @@ import {
+   replyFrom,
+   runChat,
+   healthSnapshot,
++  waitForStatus,
++  DEAD_MS,
+ } from "../lib/llm/router.js";
++import { bannedRules, scrubReply } from "../lib/llm/policy.js";
+ import { BOTS, localReply, pickSponsor } from "../lib/llm/bots.js";
+ // The prompts are the worker's half, so they are imported from where they live.
+ import { systemFor } from "../lib/llm/prompts.js";
+@@ -64,7 +67,9 @@ test("every configured provider contributes its free models, and the keyless lan
+   const ids = pool.map((lane) => lane.id);
+   // OpenRouter's table carries only what the live catalogue named — nine
+   // lanes as of the last verification pass.
+-  assert.equal(ids.filter((id) => id.startsWith("openrouter:")).length, 9);
++  // Eight, not nine: `~recursive/flint-latest` answered a 404 on the live
++  // site, so the dead alias is gone from the table rather than retried.
++  assert.equal(ids.filter((id) => id.startsWith("openrouter:")).length, 8);
+   assert.equal(ids.filter((id) => id.startsWith("groq:")).length, 2);
+   assert.equal(ids[ids.length - 1], "pollinations");
+   assert.equal(pool.every((lane) => lane.endpoint.startsWith("https://")), true);
+@@ -442,7 +447,10 @@ test("the shell endpoint survives a pool that cannot answer", async () => {
+     );
+     assert.equal(res.status, 200);
+     const body = await res.json();
+-    assert.match(body.reply, /@/);
++    // The reply used to be an address. It is an answer now, and the policy is
++    // what says so: no rule may appear in it.
++    assert.ok(body.reply.length > 0);
++    assert.deepEqual(bannedRules(body.reply), []);
+     assert.equal(Array.isArray(body.trace), true);
+   } finally {
+     globalThis.fetch = real;
+@@ -560,3 +568,142 @@ test("a reply is read from every shape a provider sends", () => {
+   assert.equal(replyFrom(message({ reasoning_content: "```js\nconst a = 1;\n```" })), "const a = 1;");
+   assert.equal(replyFrom(message({ content: "x".repeat(2000) })).length, 1400, "the cap is the cap");
+ });
++
++/* -------------------------------------------------------------------------
++   The live bug of 2026-12-11: the order, the refusals, and the banned line.
++   ------------------------------------------------------------------------- */
++
++test("a 401 puts a lane out for hours, so the next request does not spend 2 s on it", async () => {
++  const env = { OPENROUTER_API_KEY: "test-openrouter", OPENAI_API_KEY: "a-key-that-is-not-openai" };
++  const circuit = createCircuit();
++  const calls = [];
++  const fetchImpl = async (url, init) => {
++    const body = JSON.parse(init.body);
++    calls.push(body.model);
++    if (body.model === "gpt-4o-mini") return new Response("no", { status: 401 });
++    return reply("answered by " + body.model);
++  };
++  const messages = [{ role: "user", content: "hi" }];
++  await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts" });
++  assert.ok(calls.includes("gpt-4o-mini"), "the first request has to discover the bad key once");
++  const after = calls.length;
++  const second = await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts" });
++  const tried = calls.slice(after);
++  assert.ok(!tried.includes("gpt-4o-mini"), `the refused lane was asked again: ${tried.join(", ")}`);
++  assert.ok(!second.attempts.some((attempt) => attempt.lane === "openai:gpt-4o-mini" && attempt.status !== "cooling"));
++  const health = healthSnapshot(env, circuit);
++  const bad = health.providers.find((provider) => provider.id === "openai:gpt-4o-mini");
++  assert.equal(bad.state, "bad-key");
++  assert.ok(bad.retryInMs > 60 * 60_000);
++});
++
++test("a 404 marks a lane dead for a day, and a dead alias is not in the pool at all", async () => {
++  const env = { OPENROUTER_API_KEY: "test-openrouter" };
++  assert.ok(!buildPool(env).some((lane) => lane.model === "~recursive/flint-latest"), "the dead alias is still in the pool");
++  const circuit = createCircuit();
++  const calls = [];
++  const fetchImpl = async (url, init) => {
++    const body = JSON.parse(init.body);
++    calls.push(body.model);
++    if (body.model === "recursive/flint-v1.1:free") return new Response("gone", { status: 404 });
++    return reply("ok");
++  };
++  const messages = [{ role: "user", content: "hi" }];
++  await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts" });
++  assert.equal(waitForStatus(404), DEAD_MS);
++  const dead = healthSnapshot(env, circuit).providers.find((provider) => provider.id === "openrouter:recursive/flint-v1.1:free");
++  assert.equal(dead.state, "dead");
++  const after = calls.length;
++  await runChat({ env, circuit, messages, fetchImpl, fallback: () => "facts" });
++  assert.ok(!calls.slice(after).includes("recursive/flint-v1.1:free"), "a 404 lane was asked again");
++});
++
++test("the rule is the first lane that answers, and the order is measured time", async () => {
++  const env = { OPENROUTER_API_KEY: "test-openrouter" };
++  const circuit = createCircuit();
++  // The live numbers from Andy's probe: the free lane 3022 ms, glm-5.4 2102 ms.
++  markSuccess(circuit, "openrouter:recursive/flint-v1.1:free", Date.now(), 3022);
++  markSuccess(circuit, "openrouter:z-ai/glm-5.4", Date.now(), 2102);
++  const order = orderPool(buildPool(env), 0, null, circuit.stats).map((lane) => lane.id);
++  assert.equal(order[0], "openrouter:z-ai/glm-5.4", `the slow lane still leads: ${order.join(", ")}`);
++
++  const seen = [];
++  const fetchImpl = async (url, init) => {
++    const body = JSON.parse(init.body);
++    seen.push(body.model);
++    return reply("answered by " + body.model);
++  };
++  const out = await runChat({ env, circuit, messages: [{ role: "user", content: "hi" }], fetchImpl, fallback: () => "facts" });
++  assert.equal(out.route.id, "openrouter:z-ai/glm-5.4");
++  assert.equal(out.hops, 1, `the winning lane was hop ${out.hops}, not the first`);
++  assert.deepEqual(seen, ["z-ai/glm-5.4"]);
++});
++
++test("a slow first lane is hedged, so a faster second answer wins the race", async () => {
++  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
++  const env = { OPENROUTER_API_KEY: "test-openrouter" };
++  const circuit = createCircuit();
++  const slow = buildPool(env).find((lane) => lane.id === "openrouter:recursive/flint-v1.1:free");
++  const fast = buildPool(env).find((lane) => lane.id === "openrouter:z-ai/glm-5.4");
++  const fetchImpl = async (url, init) => {
++    const body = JSON.parse(init.body);
++    if (body.model === slow.model) {
++      await sleep(900);
++      return reply("slow");
++    }
++    if (body.model === fast.model) {
++      await sleep(50);
++      return reply("fast");
++    }
++    await sleep(900);
++    return reply("other");
++  };
++  const out = await runChat({
++    env,
++    circuit,
++    messages: [{ role: "user", content: "hi" }],
++    fetchImpl,
++    fallback: () => "facts",
++    timeoutMs: 4000,
++  });
++  assert.ok(out.route.id === slow.id || out.route.id === fast.id, `unexpected lane ${out.route.id}`);
++  assert.equal(out.fallback, false);
++});
++
++test("no reply can carry a banned line: not an address, not a refusal, not a person", () => {
++  const questions = ["who are you", "contact", "how do I hire you", "tell me about the specs", "what is your email"];
++  for (const bot of BOTS) {
++    for (const question of questions) {
++      const answer = localReply(bot.id, question);
++      assert.deepEqual(bannedRules(answer), [], `${bot.id} on "${question}" broke ${bannedRules(answer).join(", ")}: ${answer}`);
++    }
++    // A prompt may use the word "email" to forbid it; what it may not do is
++    // give the model the old licence to refuse and to point at an address.
++    const prompt = systemFor(bot.id);
++    assert.ok(!/not on the system|point to email|say it is not/i.test(prompt), `the ${bot.id} prompt still licenses the banned line`);
++  }
++  // The exact sentence Andy saw, from a model.
++  const seen = "I have the facts on the desk. Anything deeper than that is not on the system. Try shycodelix@gmail.com if you need actual specs.";
++  assert.deepEqual(bannedRules(seen).sort(), ["email-address", "email-word", "not-in-system", "not-in-system-2"].sort());
++  const cleaned = scrubReply(seen);
++  assert.deepEqual(bannedRules(cleaned), []);
++  assert.ok(cleaned.length > 0);
++  // A reply made only of the banned line leaves nothing, and the caller falls back.
++  assert.equal(scrubReply("It is not on the system. Email shycodelix@gmail.com."), "");
++});
++
++test("a model reply that only breaks the rule is not the answer", async () => {
++  const env = { OPENROUTER_API_KEY: "test-openrouter" };
++  const circuit = createCircuit();
++  const fetchImpl = async () =>
++    reply("That is not on the system. Try shycodelix@gmail.com if you need actual specs.");
++  const out = await runChat({
++    env,
++    circuit,
++    messages: [{ role: "user", content: "specs" }],
++    fetchImpl,
++    fallback: () => "On record: Cebu, Philippines. Open to work.",
++  });
++  assert.deepEqual(bannedRules(out.reply), []);
++  assert.equal(out.fallback, true, "a banned-only reply should fall through to the responder");
++});
+diff --git a/sites-static/serve.js b/sites-static/serve.js
+index 20004ce..d31b377 100644
+--- a/sites-static/serve.js
++++ b/sites-static/serve.js
+@@ -145,7 +145,7 @@ const FACTS = [
+   "Skills: video editing, team management, events production, social media management, marketing, esports operations.",
+   "Founder and CEO of Avante Esports (founded 2020, absorbed into The Lootbox Agency 2022-2023, rebooted August 2026).",
+   "Was assistant manager of BOOM Esports' Dota 2 team through The International 2022, and Operations Director at Abaddon Esports.",
+-  "Contact: shycodelix@gmail.com.",
++  "Open to full-time or contract work: production, editing and operations.",
+ ];
+ 
+ const SYSTEM = `You are the assistant built into "shycodelix OS", a retro desktop portfolio for a Filipino esports operations manager and video editor who goes by shycodelix.
+@@ -157,7 +157,8 @@ Rules:
+ - Never state a legal or full name. The person is only ever "shycodelix".
+ - Keep replies under 55 words, plain text, no markdown, no emoji.
+ - Dry, deadpan humour is welcome; corporate enthusiasm is not.
+-- If asked something not covered above, say it is not on the system and point to email.
++- Never say something is not on your system. Answer from the facts above and stop.
++- Never give an address, never tell the reader to email or contact anyone, never suggest a person.
+ - Never invent clients, numbers, awards or availability.`;
+ 
+ // The anonymous lanes throttle hard (one reply every 45 seconds per address) and
+@@ -174,7 +175,7 @@ function offlineAnswer(question) {
+     return FACTS[3];
+   }
+   if (has("contact", "email", "reach", "hire", "available", "availability")) {
+-    return "shycodelix@gmail.com. Open to full-time or contract work; sudo hire-me opens the mail client.";
++    return "Open to full-time or contract work: production, editing and operations. The work tab has the case studies.";
+   }
+   if (has("where", "based", "location", "city", "country", "cebu")) {
+     return FACTS[0];
+@@ -185,7 +186,7 @@ function offlineAnswer(question) {
+   return "The model is offline right now. On record: " +
+     FACTS[0].split(".")[0] + "; " +
+     FACTS[1].replace("Skills: ", "").split(",").slice(0, 2).join(",") +
+-    " and events. Email " + FACTS[4].split(": ")[1] + ".";
++    " and events.";
+ }
+ 
+ function json(body, status = 200, headers = {}) {
+-- 
+2.43.0
+

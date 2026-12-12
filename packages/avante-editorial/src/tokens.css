@@ -1,0 +1,188 @@
+/* ---------------------------------------------------------------------------
+   @avante/editorial — the tokens.
+
+   Every value below is measured, not chosen: see `../REFERENCE-TOKENS.md`
+   (yanxinzhang.com, read 2026-12-12, 1280×800 and 393×852). One display face
+   (Outfit), one text face (Outfit), one italic alternate cut (EB Garamond),
+   black ink on white paper; the asterisk and the parenthetical number are the
+   only ornament. Every value is a custom property so a surface can read it and
+   a stylesheet can be swapped without touching a component.
+
+   The two rules that are not negotiable:
+     - the bars are 64 px (50 px on a phone) and they blend by difference, so
+       they read on any ground without a second colour;
+     - no media is ever scaled below its own resolution. There is no token for
+       a downscale because there is no downscale.
+
+   Colour ≠ black and white: the reference carries exactly two accents, the
+   orange `rgb(254,60,1)` (asterisks, chips, the email line, the case code) and
+   the blue `rgb(11,29,255)` (inverted asterisks, pillar numbers, empty slots).
+   They are tokens, not stray literals, and a surface that cannot use them
+   should not invent a third.
+   --------------------------------------------------------------------------- */
+
+:root {
+  /* ---------- the ground ---------- */
+  --ed-ink: #0b0b0b;
+  --ed-paper: #fff;
+  --ed-line: #0b0b0b24;
+  --ed-faint: #0b0b0b8f;
+  --ed-tag: #ababab;
+
+  /* The two measured accents. */
+  --ed-accent: rgb(254, 60, 1);
+  --ed-accent-ink: #fff;
+  --ed-blue: rgb(11, 29, 255);
+
+  /* The dark section: a case page's closing block and the client wall. */
+  --ed-ink-inverse: #f4f2ec;
+  --ed-paper-inverse: #080808;
+
+  /* ---------- type ---------- */
+  --ed-display: var(--font-display, "Outfit", system-ui, sans-serif);
+  --ed-text: var(--font-body, "Outfit", system-ui, sans-serif);
+  --ed-alt: var(--font-alt, "EB Garamond", Georgia, serif);
+  --ed-mono: var(--font-mono, ui-monospace, monospace);
+
+  /* The measured scale. Two sizes exist in the reference (desktop / phone);
+     fluid sizes interpolate between them and land on both ends exactly. */
+  --ed-head-size: clamp(60px, 12.97vw, 166px);
+  --ed-head-lh: 1;
+  --ed-head-tracking: -0.04em;
+  --ed-head-weight: 600;
+
+  --ed-words-size: clamp(18px, 4.69vw, 36px);
+  --ed-words-lh: 1;
+  --ed-words-weight: 400;
+
+  --ed-row-size: clamp(20px, 2.03vw, 26px);
+  --ed-row-lh: 1;
+  --ed-row-weight: 600;
+
+  --ed-case-title-size: clamp(60px, 7.81vw, 100px);
+  --ed-case-title-lh: 0.94;
+  --ed-case-title-tracking: -0.05em;
+  --ed-case-title-weight: 400;
+
+  --ed-stamp-size: clamp(90px, 15.63vw, 200px);
+  --ed-stamp-lh: 0.9;
+  --ed-stamp-weight: 900;
+
+  --ed-label-size: 13px;
+  --ed-label-lh: 1.2;
+  --ed-label-weight: 500;
+
+  --ed-display-size: var(--ed-head-size);
+  --ed-title-size: var(--ed-row-size);
+  --ed-body-size: var(--ed-label-size);
+  --ed-display-tracking: var(--ed-head-tracking);
+  --ed-label-tracking: 0;
+
+  /* If a surface has no EB Garamond cut, the alternate is an italic Outfit
+     span — the shape, with a font the surface already holds. */
+  --ed-alt-family: var(--ed-alt);
+  --ed-alt-weight: 700;
+
+  /* ---------- measure and gutters ---------- */
+  --ed-measure: 62ch;
+  --ed-wide: 1500px;
+  --ed-gutter: clamp(16px, 3.91vw, 50px);
+  --ed-row-gutter: 25px;
+  --ed-grid: 4px;
+
+  /* ---------- the two fixed bars ---------- */
+  --ed-bar: 64px;
+  --ed-bar-blend: difference;
+
+  /* ---------- motion, from @avante/motion ---------- */
+  --ed-ease: cubic-bezier(0.25, 0.1, 0.35, 1);
+  --ed-ease-in-out: cubic-bezier(0.44, 0, 0.56, 1);
+  --ed-ease-snap: cubic-bezier(0.4, 0, 0.1, 1);
+  --ed-dur-fast: 200ms;
+  --ed-dur: 400ms;
+  --ed-dur-slow: 500ms;
+  --ed-dur-long: 800ms;
+}
+
+@media (max-width: 640px) {
+  :root { --ed-bar: 50px; }
+}
+
+/* A section that inverts: ink becomes paper and paper becomes ink, and the
+   hairlines invert with them. One block, so a dark section cannot half-invert. */
+[data-ed-ground="inverse"] {
+  --ed-ink: var(--ed-ink-inverse);
+  --ed-paper: var(--ed-paper-inverse);
+  --ed-line: #f4f2ec2e;
+  --ed-faint: #f4f2ec99;
+}
+
+/* ---------- the bars ---------- */
+
+.ed-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--ed-bar);
+  margin: 0;
+  padding: 0 var(--ed-gutter);
+  /* Difference against whatever is under it: no colour, no scrim, and the bar
+     stays legible over a photograph and over paper alike. */
+  color: #fff;
+  mix-blend-mode: var(--ed-bar-blend);
+  pointer-events: none;
+}
+
+.ed-bar[data-edge="top"] { top: 0; }
+.ed-bar[data-edge="bottom"] { bottom: 0; }
+
+/* Only the interactive children take a press: the bar itself must not eat one. */
+.ed-bar a,
+.ed-bar button { pointer-events: auto; }
+
+/* ---------- the type ---------- */
+
+.ed-display {
+  font-family: var(--ed-display);
+  font-size: var(--ed-display-size);
+  line-height: var(--ed-head-lh);
+  letter-spacing: var(--ed-display-tracking);
+  font-weight: var(--ed-head-weight);
+  text-wrap: balance;
+}
+
+.ed-label {
+  font-family: var(--ed-display);
+  font-size: var(--ed-label-size);
+  line-height: var(--ed-label-lh);
+  letter-spacing: var(--ed-label-tracking);
+  color: var(--ed-faint);
+}
+
+/* The alternate cut: one italic word inside a sentence of the display face. */
+.ed-alt {
+  font-family: var(--ed-alt-family);
+  font-style: italic;
+  font-weight: var(--ed-alt-weight);
+}
+
+/* The asterisk that marks a footnoted section, and the number that marks an
+   index. Both are ornament with meaning: the asterisk always has a note. */
+.ed-mark { color: currentColor; }
+.ed-mark[data-kind="accent"] { color: var(--ed-accent); font-weight: 900; }
+.ed-mark[data-kind="index"] { font-family: var(--ed-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- reduced motion: the whole contract in one block ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ed-dur-fast: 0ms;
+    --ed-dur: 0ms;
+    --ed-dur-slow: 0ms;
+    --ed-dur-long: 0ms;
+  }
+}

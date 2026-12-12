@@ -1,0 +1,88 @@
+diff --git a/lib/llm/router.js b/lib/llm/router.js
+index 5919971..dc3d3bf 100644
+--- a/lib/llm/router.js
++++ b/lib/llm/router.js
+@@ -1034,6 +1034,19 @@ export async function runChat(options = {}) {
+   };
+ }
+ 
++/**
++ * The lanes that may be trusted right now: each one answered on this circuit and
++ * is not cooling.
++ *
++ * This is derived from the hops, never from a flag. The health payload used to
++ * count `state === "ready"`, and no lane's state is ever the word "ready" — it is
++ * ok, slow, unknown, or the word for why it is out — so the count read 0 while
++ * five lanes answered 200, and every reply fell through to the slowest one.
++ */
++export function readyLanes(providers = []) {
++  return providers.filter((lane) => lane.retryInMs === 0 && lane.ok > 0).map((lane) => lane.id);
++}
++
+ /**
+  * `GET /api/llm/health`'s body: every lane that exists, whether it is ready or
+  * cooling, and for how long — plus the sponsor the health check is wearing.
+@@ -1092,6 +1105,9 @@ export function healthSnapshot(env = {}, circuit = DEFAULT_CIRCUIT, now = Date.n
+     // the state the UI calls "free, no keys": one lane, one built-in responder.
+     keyless: pool.filter((lane) => !lane.keyed).length,
+     providers,
++    // The count a monitor reads. One source: `readyLanes`, so health and the
++    // summary cannot disagree.
++    ready: readyLanes(providers),
+     // "cooling" is the set of lanes that are out right now, whatever the reason
+     // word is: a dead model and a rate-limited lane are both not to be asked.
+     cooling: providers.filter((provider) => provider.retryInMs > 0).map((provider) => provider.id),
+diff --git a/scripts/test-llm.mjs b/scripts/test-llm.mjs
+index 1c90538..f0fd47c 100644
+--- a/scripts/test-llm.mjs
++++ b/scripts/test-llm.mjs
+@@ -907,3 +907,32 @@ test("a reasoning field is never printed as the answer", async () => {
+   // A reply that is only planning leaves nothing, so the lane is dropped.
+   assert.equal(stripThinking("I should consider the hierarchy…"), "");
+ });
++
++test("a lane that answered is ready until it cools", async () => {
++  const { readyLanes, healthSnapshot, createCircuit, markSuccess, markFailure } = await import("../lib/llm/router.js");
++  // The word "ready" is a count derived from the hops, never a lane state: the
++  // old health check counted `state === "ready"` and no lane is ever that word,
++  // so it read 0 while every lane had answered.
++  const providers = [
++    { id: "a", ok: 1, retryInMs: 0, state: "ok" },
++    { id: "b", ok: 0, retryInMs: 0, state: "unknown" },
++    { id: "c", ok: 2, retryInMs: 30000, state: "rate-limit" },
++  ];
++  assert.deepEqual(readyLanes(providers), ["a"], "a cooling lane is not ready, and an untried lane is not ready");
++
++  const circuit = createCircuit();
++  markSuccess(circuit, "openrouter:z-ai/glm-5.4", 900);
++  // A key builds the pool; with no key there are no lanes to count.
++  const env = { OPENROUTER_API_KEY: "test-key" };
++  const health = healthSnapshot(env, circuit);
++  assert.ok(health.ready.includes("openrouter:z-ai/glm-5.4"), "a lane that just answered is ready");
++  assert.equal(health.ready.length, 1);
++
++  // A 429 cools the lane; it may be asked again when the cooldown ends.
++  markFailure(circuit, "openrouter:z-ai/glm-5.4", Date.now(), { status: 429 });
++  const after = healthSnapshot(env, circuit, Date.now() + 1000);
++  assert.ok(!after.ready.includes("openrouter:z-ai/glm-5.4"), "a 429 lane is out while it cools");
++  const later = healthSnapshot(env, circuit, Date.now() + 24 * 60 * 60 * 1000);
++  const lane = later.providers.find((provider) => provider.id === "openrouter:z-ai/glm-5.4");
++  assert.equal(lane.retryInMs, 0, "the cooldown ends, so the lane may be asked again");
++});
+diff --git a/sites-static/serve.js b/sites-static/serve.js
+index 4d5d4f9..76a6fd0 100644
+--- a/sites-static/serve.js
++++ b/sites-static/serve.js
+@@ -675,7 +675,11 @@ async function health(env, request) {
+       snapshot: snapshot.ok ? "present" : "missing",
+       llm: {
+         lanes: llm.providers.length,
+-        ready: llm.providers.filter((lane) => lane.state === "ready").length,
++        // Counted from the hops: a lane that answered 200 is ready until it
++        // cools. The old test asked for a state no lane has, so this read 0
++        // while every lane had answered.
++        ready: llm.ready.length,
++        readyLanes: llm.ready,
+         cooling: llm.cooling,
+         hops: [...recent].reverse().slice(0, 5),
+       },

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "note": "Integrations are data. A bespoke client and an MCP server are one shape: adding one is an edit here, never a code change. `env` holds variable NAMES, never values.",
+  "integrations": [
+    {
+      "id": "github",
+      "kind": "bespoke",
+      "scopes": ["repo", "issues", "actions", "contents"],
+      "env": ["GH_PAT", "GH_DISPATCH_TOKEN"],
+      "health": "/repos/shycodelix/avante",
+      "actions": ["read_repo", "list_issues", "dispatch_workflow", "read_run"]
+    },
+    {
+      "id": "vercel",
+      "kind": "bespoke",
+      "scopes": ["deployments", "projects"],
+      "env": ["VERCEL_TOKEN"],
+      "health": "/v9/projects",
+      "actions": ["read_deploy", "list_deploys", "promote"]
+    },
+    {
+      "id": "gmail",
+      "kind": "mcp",
+      "scopes": ["mail.read", "mail.send"],
+      "env": [],
+      "health": "mcp:gmail",
+      "command": "npx -y @modelcontextprotocol/server-gmail",
+      "actions": ["search_mail", "read_mail", "send_mail"]
+    },
+    {
+      "id": "calendar",
+      "kind": "mcp",
+      "scopes": ["events.read", "events.write"],
+      "env": [],
+      "health": "mcp:calendar",
+      "command": "npx -y @modelcontextprotocol/server-google-calendar",
+      "actions": ["list_events", "create_event"]
+    },
+    {
+      "id": "drive",
+      "kind": "mcp",
+      "scopes": ["files.read", "files.write"],
+      "env": [],
+      "health": "mcp:drive",
+      "command": "npx -y @modelcontextprotocol/server-gdrive",
+      "actions": ["search_files", "read_file", "write_file"]
+    },
+    {
+      "id": "sheets",
+      "kind": "mcp",
+      "scopes": ["sheets.read", "sheets.write"],
+      "env": [],
+      "health": "mcp:sheets",
+      "command": "npx -y @modelcontextprotocol/server-google-sheets",
+      "actions": ["read_range", "append_row"]
+    }
+  ]
+}

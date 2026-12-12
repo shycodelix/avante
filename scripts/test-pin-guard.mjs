@@ -18,7 +18,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { writeFixtureConsumers } from "./fixture-consumers.mjs";
-import { assertRevision, describePin, describePinLine, onRef, resolveCommit } from "./pin-guard.mjs";
+import { assertRevision, describePin, describePinLine, onRef, resolveCommit, resolveRemoteTarget } from "./pin-guard.mjs";
 import { SOURCES } from "./sources.mjs";
 
 /* Fixture git must not depend on the runner's global config or clock. A runner
@@ -152,11 +152,11 @@ test("describePin fetches once when the cached ref predates the pin", () => {
 
     assert.equal(onRef(second, "FETCH_HEAD", seed), false, "the fixture has to start stale to test staleness");
 
-    const plain = describePin(second, { cwd: seed });
+    const plain = describePin(second, { cwd: seed, ref: "FETCH_HEAD" });
     assert.equal(plain.reachable, false, "without `refresh` the scan reports the cache it was given");
     assert.equal(plain.stale, false);
 
-    const refreshed = describePin(second, { cwd: seed, refresh: true });
+    const refreshed = describePin(second, { cwd: seed, ref: "FETCH_HEAD", refresh: true });
     assert.equal(refreshed.reachable, true, "`refresh` must fetch rather than call a pushed pin unreachable");
     assert.equal(refreshed.stale, true, "and say the miss came from the cached ref, not the remote");
     assert.match(describePinLine(refreshed), /on the fetched remote after fetching \(the cached ref was stale\)/);
@@ -570,6 +570,7 @@ test("--max-behind fails a pin that ships the same engine from too far back", (t
     t.skip("no commit within 60 ships the same engine as HEAD");
     return;
   }
+  const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
   const behind = Number(
     execFileSync("git", ["rev-list", "--count", `${pin}..HEAD`], { cwd: ROOT, encoding: "utf8" }).trim(),
   );
@@ -580,11 +581,13 @@ test("--max-behind fails a pin that ships the same engine from too far back", (t
   try {
     // The bytes match, so this is the case the limit exists for: nothing is
     // broken, the pin is merely old enough to be a release of its own.
-    const tolerated = runSync(["--check", "--root", root, "--max-behind", String(behind)]);
+    // `--at HEAD` because this test measures the distance from this checkout, and
+    // the default target is the published branch.
+    const tolerated = runSync(["--check", "--root", root, "--at", head, "--max-behind", String(behind)]);
     assert.equal(tolerated.status, 0, tolerated.stderr);
     assert.match(tolerated.stdout, /in sync\s+[0-9a-f]{12}\s+same engine/);
 
-    const limited = runSync(["--check", "--root", root, "--max-behind", String(behind - 1)]);
+    const limited = runSync(["--check", "--root", root, "--at", head, "--max-behind", String(behind - 1)]);
     assert.equal(limited.status, 1, "a same-engine pin past the limit has to fail the check");
     assert.match(limited.stderr, new RegExp(`ships the same engine but is ${behind} commit`));
     assert.match(limited.stderr, new RegExp(`\\(limit ${behind - 1}\\)`));
@@ -789,5 +792,151 @@ test("--emit writes a payload that reproduces the same consumer tree", needsHist
     assert.equal(existsSync(path.join(applied, "stepped-out.txt")), false, "nothing may be written outside the checkout");
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+/* ---------- the target a pin moves to ---------- */
+
+/**
+ * A remote with `count` commits on master, each a day later than the one before
+ * so a refusal can show which commit is older. Returns the shas in order.
+ */
+function fixtureRemote(root, count = 3) {
+  const remote = path.join(root, "remote.git");
+  const seed = path.join(root, "seed");
+  execFileSync("git", ["init", "--quiet", "--bare", remote], { stdio: "ignore" });
+  mkdirSync(seed);
+  const git = (args, env = process.env) =>
+    execFileSync("git", args, { cwd: seed, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env }).trim();
+  git(["init", "--quiet"]);
+  git(["config", "user.email", "guard@example.com"]);
+  git(["config", "user.name", "pin guard"]);
+  git(["remote", "add", "origin", remote]);
+  const shas = [];
+  for (let index = 1; index <= count; index += 1) {
+    const date = `2024-01-0${index}T00:00:00Z`;
+    writeFileSync(path.join(seed, `c${index}.txt`), `${index}\n`);
+    git(["add", "."]);
+    git(["commit", "-qm", `c${index}`], { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
+    shas.push(git(["rev-parse", "HEAD"]));
+  }
+  git(["push", "-q", "origin", "HEAD:master"]);
+  return { remote, seed, shas };
+}
+
+/** A consumer pinned to `revision`, beside a remote that serves the fixture. */
+function pinFixture(revision) {
+  const fixture = consumerFixture(revision);
+  const remoteState = fixtureRemote(fixture.root);
+  // The engine checkout has to hold the commits a consumer pins, or the
+  // ancestor question cannot be asked at all.
+  execFileSync("git", ["fetch", "--quiet", "--no-tags", remoteState.remote, "refs/heads/master"], {
+    cwd: ROOT,
+    stdio: "ignore",
+  });
+  return { ...fixture, ...remoteState };
+}
+
+/** The revision a consumer lock holds, so a test can see whether it moved. */
+function pinnedRevision(root) {
+  return JSON.parse(readFileSync(path.join(root, "avanteesports", "engine.lock.json"), "utf8")).revision;
+}
+
+test("a target is resolved against the remote, not the cached tracking ref", () => {
+  // The incident: this workspace fetched with no refspec, so `origin/master`
+  // named a commit the default branch had left sixty commits behind, and `--at`
+  // read that cache. The clone below is the same shape — its tracking ref is
+  // stale by one commit — and the answer has to be the remote's tip.
+  const root = fixtureDir("sync-fresh-");
+  const { remote, seed, shas } = fixtureRemote(root, 2);
+  const workspace = path.join(root, "workspace");
+  try {
+    execFileSync("git", ["clone", "--quiet", remote, workspace], { stdio: "ignore" });
+    const stale = execFileSync("git", ["rev-parse", "refs/remotes/origin/master"], {
+      cwd: workspace,
+      encoding: "utf8",
+    }).trim();
+    assert.equal(stale, shas[1], "the clone has to start one commit behind the remote");
+
+    writeFileSync(path.join(seed, "c3.txt"), "3\n");
+    execFileSync("git", ["add", "."], { cwd: seed, stdio: "ignore" });
+    execFileSync("git", ["commit", "-qm", "c3"], { cwd: seed, stdio: "ignore" });
+    const tip = execFileSync("git", ["rev-parse", "HEAD"], { cwd: seed, encoding: "utf8" }).trim();
+    execFileSync("git", ["push", "-q", "origin", "HEAD:master"], { cwd: seed, stdio: "ignore" });
+
+    const fresh = resolveRemoteTarget("master", { cwd: workspace, remote: "origin" });
+    assert.equal(fresh.ok, true, fresh.reason);
+    assert.equal(fresh.commit, tip, "the answer has to be the remote's tip, not the cached ref");
+    assert.notEqual(fresh.commit, stale);
+    assert.equal(fresh.fresh, true);
+
+    const absent = resolveRemoteTarget("no-such-branch", { cwd: workspace, remote: "origin" });
+    assert.equal(absent.ok, false, "a name the remote does not serve must be refused, not guessed");
+    assert.match(absent.reason, /has no no-such-branch/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("--at moves a pin forward", () => {
+  const fixture = pinFixture(INVENTED);
+  try {
+    // The lock starts on the second commit and the target is the third: newer,
+    // so nothing may object.
+    writeFileSync(
+      path.join(fixture.root, "avanteesports", "engine.lock.json"),
+      `${JSON.stringify({ repository: "shycodelix/avante", revision: fixture.shas[1] }, null, 2)}\n`,
+    );
+    const result = runSync(["--at", fixture.shas[2], "--root", fixture.arg, "--remote", fixture.remote]);
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.equal(pinnedRevision(fixture.root), fixture.shas[2], "a forward target has to be written");
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test("--at refuses a target older than the pinned commit, and names both dates", () => {
+  const fixture = pinFixture(INVENTED);
+  try {
+    writeFileSync(
+      path.join(fixture.root, "avanteesports", "engine.lock.json"),
+      `${JSON.stringify({ repository: "shycodelix/avante", revision: fixture.shas[2] }, null, 2)}\n`,
+    );
+    const result = runSync(["--at", fixture.shas[1], "--root", fixture.arg, "--remote", fixture.remote]);
+    assert.equal(result.status, 1, "a target the pin already contains must stop the run");
+    assert.match(result.stderr, /refusing to move 1 consumer pin backwards/);
+    assert.match(result.stderr, /avanteesports: /, "the refusal has to name the consumer");
+    assert.ok(result.stderr.includes(fixture.shas[1]), "the target sha has to be printed in full");
+    assert.ok(result.stderr.includes(fixture.shas[2]), "and the pinned sha too");
+    assert.match(result.stderr, /2024-01-02/, "with the target's date");
+    assert.match(result.stderr, /2024-01-03/, "and the pinned commit's date");
+    assert.match(result.stderr, /1 commit older/);
+    assert.match(result.stderr, /--back/);
+    assert.equal(pinnedRevision(fixture.root), fixture.shas[2], "a refused run must not touch the lock");
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test("--at --back moves a pin backwards on purpose", () => {
+  const fixture = pinFixture(INVENTED);
+  try {
+    writeFileSync(
+      path.join(fixture.root, "avanteesports", "engine.lock.json"),
+      `${JSON.stringify({ repository: "shycodelix/avante", revision: fixture.shas[2] }, null, 2)}\n`,
+    );
+    const result = runSync([
+      "--at",
+      fixture.shas[1],
+      "--back",
+      "--root",
+      fixture.arg,
+      "--remote",
+      fixture.remote,
+    ]);
+    assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+    assert.equal(pinnedRevision(fixture.root), fixture.shas[1], "--back has to write the older commit");
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
   }
 });

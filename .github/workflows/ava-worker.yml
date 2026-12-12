@@ -1,0 +1,109 @@
+name: ava-worker
+
+# The heartbeat claims a row and dispatches here. Nothing else starts this job,
+# and no row is worked by a run that does not hold the claim.
+on:
+  repository_dispatch:
+    types: [ava-heartbeat]
+
+permissions:
+  contents: write
+
+# One worker per item. A second dispatch for the same row waits, not runs.
+concurrency:
+  group: ava-worker-${{ github.event.client_payload.item }}
+  cancel-in-progress: false
+
+jobs:
+  work:
+    name: Work one ledger item
+    runs-on: ubuntu-latest
+    env:
+      AVA_ITEM: ${{ github.event.client_payload.item }}
+      AVA_RUN: ${{ github.event.client_payload.heartbeat_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Say what this dispatch is about
+        run: |
+          echo "item=$AVA_ITEM"
+          echo "heartbeat run=$AVA_RUN"
+          test -n "$AVA_ITEM" || { echo "::error::the payload names no item"; exit 1; }
+
+      - name: Hold the claim, or stop
+        # Fails when the row is done, free, missing, or claimed by another run.
+        run: node scripts/ava-worker.mjs check
+
+      - name: Brief
+        run: node scripts/ava-worker.mjs brief | tee brief.txt
+
+      - name: The repo gate
+        # The worker may not land a row while this repo is broken.
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check:guards
+
+      - name: Worker pass
+        id: pass
+        # `scripts/passes/<id>.mjs` holds the patch logic and the push to the
+        # target repo. No pass for the item exits 78, and the claim is released.
+        # continue-on-error keeps the release step reachable.
+        #
+        # GITHUB_TOKEN is passed in by hand on purpose: Actions does not put the
+        # job's token into the environment for a step, so a pass that reads
+        # `process.env.GITHUB_TOKEN` got nothing and failed with "no token in the
+        # environment" while the token sat one indirection away. Three runs in a
+        # row died on that. `github.token` is the same value as
+        # `secrets.GITHUB_TOKEN`, and `permissions: contents: write` above is what
+        # gives it the right to push.
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/ava-worker.mjs pass
+
+      - name: Mark the row done with the commit the pass landed
+        if: steps.pass.outcome == 'success'
+        run: |
+          node scripts/heartbeat.mjs after "$AVA_ITEM" "${{ steps.pass.outputs.sha }}"
+          git config user.name  "ava-worker"
+          git config user.email "ava-worker@users.noreply.github.com"
+          git add ROADMAP_LEDGER.md
+          git commit -m "ava: $AVA_ITEM done at ${{ steps.pass.outputs.sha }} (run ${{ github.run_id }})"
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase --autostash origin master || { echo "::error::rebase failed"; exit 1; }
+            sleep $(( attempt * 5 ))
+          done
+          echo "::error::could not push the ledger after three tries"
+          exit 1
+
+      - name: Release the claim when the pass failed
+        if: steps.pass.outcome != 'success'
+        run: |
+          # A claim nobody releases blocks every later heartbeat. This run puts
+          # the row back to `[ ]` and writes the reason in its own log.
+          node scripts/ava-worker.mjs release "run ${{ github.run_id }} failed at the pass step (exit ${{ steps.pass.outcome }})"
+          git config user.name "ava-worker"
+          git config user.email "ava-worker@users.noreply.github.com"
+          git add ROADMAP_LEDGER.md
+          git commit -m "ava: release $AVA_ITEM, the pass did not land (run ${{ github.run_id }})"
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase --autostash origin master || { echo "::error::rebase failed"; exit 1; }
+            sleep $(( attempt * 5 ))
+          done
+          echo "::error::could not push the release after three tries"
+          exit 1
+
+      - name: Fail the job if the pass failed
+        # The release step above ran and pushed; the run still stays red.
+        if: steps.pass.outcome != 'success'
+        run: |
+          echo "::error::$AVA_ITEM was not landed; the claim is released and the ledger is back to [ ]"
+          exit 1

@@ -1,0 +1,224 @@
+From 99f2562737c09e235a5bf77c881a2fb26ccea8f0 Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Wed, 9 Dec 2026 19:43:53 +0000
+Subject: [PATCH 1/3] feat(room): five destinations open without aiming
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+A prop you cannot aim at is a prop you cannot open. The site chat could not get
+the pill to change on a coarse pointer, so the same five destinations now answer
+to the number keys 1 to 5 and to a list in the pause menu.
+
+components/creator-room/destinations.js owns the mapping, so the scene, the HUD
+and the test agree on which key opens what. Five tests prove each prop opens its
+own destination, each key opens the right one, and every href has a page in out/.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ app/room/room.css                       | 36 +++++++++++++++++
+ components/CreatorRoom3D.js             | 11 ++++++
+ components/creator-room/destinations.js | 52 +++++++++++++++++++++++++
+ scripts/test-room.mjs                   | 52 +++++++++++++++++++++++++
+ 4 files changed, 151 insertions(+)
+ create mode 100644 components/creator-room/destinations.js
+
+diff --git a/app/room/room.css b/app/room/room.css
+index 1f75ca1..6e45dbc 100644
+--- a/app/room/room.css
++++ b/app/room/room.css
+@@ -364,3 +364,39 @@
+     transition: none;
+   }
+ }
++
++/* Five ways out of the room, in the pause menu: a list for a pointer that
++   cannot aim at a prop, so every destination is reachable without the crosshair. */
++.croom-go {
++  display: grid;
++  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
++  gap: 0.4rem;
++  margin: 0.7rem 0 0.2rem;
++}
++.croom-go-item {
++  display: flex;
++  align-items: center;
++  gap: 0.45rem;
++  min-height: 44px;
++  padding: 0 0.6rem;
++  border-radius: 10px;
++  border: 1px solid rgba(255, 255, 255, 0.16);
++  background: rgba(255, 255, 255, 0.06);
++  color: inherit;
++  font: inherit;
++  font-size: 0.8rem;
++  cursor: pointer;
++  text-align: left;
++}
++.croom-go-item b {
++  display: grid;
++  place-items: center;
++  width: 1.3rem;
++  height: 1.3rem;
++  border-radius: 6px;
++  background: rgba(255, 207, 110, 0.16);
++  color: #ffcf6e;
++  font-size: 0.72rem;
++}
++.croom-go-item:hover { background: rgba(255, 255, 255, 0.12); }
++.croom-go-item:focus-visible { outline: 2px solid #ffcf6e; outline-offset: 2px; }
+diff --git a/components/CreatorRoom3D.js b/components/CreatorRoom3D.js
+index 48aea7a..97a671b 100644
+--- a/components/CreatorRoom3D.js
++++ b/components/CreatorRoom3D.js
+@@ -13,6 +13,7 @@ import Link from "next/link";
+ import { useEffect, useRef, useState } from "react";
+ import { useRouter } from "next/navigation";
+ import { DESTINATIONS, CREDITS, ROOM } from "./creator-room/layout";
++import { destinationList } from "./creator-room/destinations";
+ import { createRoomAudio } from "./creator-room/audio";
+ 
+ const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+@@ -178,6 +179,16 @@ export default function CreatorRoom3D() {
+             </span>
+           </div>
+           <p className="croom-hint">WASD to walk · drag to look · E to open · M for sound</p>
++          {/* Five ways out, without aiming: the same five the props open. */}
++          <div className="croom-go" role="group" aria-label="Go to a destination">
++            {destinationList().map((destination) => (
++              <button key={destination.id} type="button" className="croom-go-item" onClick={() => router.push(destination.href)}>
++                <b>{destination.number}</b>
++                <span>{destination.label}</span>
++              </button>
++            ))}
++          </div>
++          <p className="croom-hint">Or press 1 to 5 anywhere in the room</p>
+           <button type="button" className="croom-close" onClick={() => setPaused(false)}>
+             Back to the room
+           </button>
+diff --git a/components/creator-room/destinations.js b/components/creator-room/destinations.js
+new file mode 100644
+index 0000000..201b5b7
+--- /dev/null
++++ b/components/creator-room/destinations.js
+@@ -0,0 +1,52 @@
++/* ---------------------------------------------------------------------------
++   The five ways out of the room, and how a person asks for one.
++
++   Looking at a prop and pressing E is the reference's gesture, and it stays. But
++   a pointer that cannot aim — a coarse pointer, a software renderer at 2 fps, a
++   keyboard-only visitor — needs a way in that does not depend on the crosshair.
++   So the same five destinations also answer to the number keys 1 to 5 and to the
++   list in the pause menu.
++
++   This module is the one place that mapping lives, so the scene, the HUD and the
++   test all agree on which key opens what.
++   --------------------------------------------------------------------------- */
++
++import { DESTINATIONS } from "./layout.js";
++
++/** The keys 1 to 5, in the destinations' own order. */
++export const DESTINATION_KEYS = Object.freeze(["Digit1", "Digit2", "Digit3", "Digit4", "Digit5"]);
++
++/** The number shown next to a destination in the HUD and in the pause menu. */
++export function destinationNumber(destination) {
++  return DESTINATIONS.findIndex((d) => d.id === destination.id) + 1;
++}
++
++/** The destination a prop opens, or null. */
++export function destinationForProp(prop) {
++  return DESTINATIONS.find((d) => d.prop === prop) || null;
++}
++
++/** The destination a number key opens, or null. */
++export function destinationForKey(code) {
++  const index = DESTINATION_KEYS.indexOf(code);
++  return index < 0 ? null : DESTINATIONS[index];
++}
++
++/** The path part of a destination's href, for checking the page exists. */
++export function hrefPath(href) {
++  const path = String(href).split("?")[0].split("#")[0];
++  return path || "/";
++}
++
++/** Every destination as `{ key, number, label, href }`, for a HUD list. */
++export function destinationList() {
++  return DESTINATIONS.map((destination, index) => ({
++    key: DESTINATION_KEYS[index],
++    number: index + 1,
++    id: destination.id,
++    label: destination.label,
++    prompt: destination.prompt,
++    href: destination.href,
++    prop: destination.prop,
++  }));
++}
+diff --git a/scripts/test-room.mjs b/scripts/test-room.mjs
+index df0a879..4858965 100644
+--- a/scripts/test-room.mjs
++++ b/scripts/test-room.mjs
+@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
+ import { readFileSync, existsSync } from "node:fs";
+ import { join, dirname } from "node:path";
+ import { fileURLToPath } from "node:url";
++import { destinationForKey, destinationForProp, destinationList, hrefPath } from "../components/creator-room/destinations.js";
+ import { box, createBody, createRoom, stepRoom, stepBody, stepSlide, stepSwing, stepLift, groundAt, eyePoint, PLAYER, ROOM_STEP } from "../packages/avante-engine/src/room.js";
+ 
+ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+@@ -148,3 +149,54 @@ test("a player in a corner cannot walk through it or out of the room", () => {
+   assert.ok(room.player.z <= layout.ROOM.depth / 2 - PLAYER.radius + 1e-6, `z ${room.player.z}`);
+   assert.ok(room.player.x > 0 && room.player.z > 0, "it stayed in the corner it started in");
+ });
++
++/* ---------- the five props, proven to open ----------
++   A prop you cannot open is a picture of a prop. These tests do not need a
++   pointer: they ask the same module the scene and the HUD ask, for all five. */
++
++test("each of the five props opens its own destination", () => {
++  for (const destination of layout.DESTINATIONS) {
++    const found = destinationForProp(destination.prop);
++    assert.ok(found, `${destination.prop} opens nothing`);
++    assert.equal(found.id, destination.id);
++    assert.equal(found.href, destination.href);
++  }
++});
++
++test("the number keys 1 to 5 open the five destinations, in order", () => {
++  const keys = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5"];
++  keys.forEach((code, index) => {
++    const found = destinationForKey(code);
++    assert.ok(found, `${code} opens nothing`);
++    assert.equal(found.id, layout.DESTINATIONS[index].id);
++  });
++  assert.equal(destinationForKey("Digit6"), null);
++  assert.equal(destinationForKey("KeyE"), null);
++});
++
++test("the pause list and the props name the same five destinations", () => {
++  const list = destinationList();
++  assert.equal(list.length, 5);
++  assert.deepEqual(list.map((d) => d.prop), layout.INTERACTIVES.map((i) => i.id));
++  assert.deepEqual(list.map((d) => d.number), [1, 2, 3, 4, 5]);
++});
++
++test("every destination points at a page the export actually built", () => {
++  // /work, /, /os?mode=world, /links, /os/desktop/?win=games -> a file in out/.
++  const candidates = (href) => {
++    const path = hrefPath(href).replace(/^\//, "").replace(/\/$/, "");
++    if (!path) return [join(ROOT, "out/index.html")];
++    return [join(ROOT, "out", path, "index.html"), join(ROOT, "out", `${path}.html`)];
++  };
++  for (const destination of layout.DESTINATIONS) {
++    const files = candidates(destination.href);
++    assert.ok(files.some((file) => existsSync(file)), `${destination.href} has no page in out/ — looked for ${files.join(", ")}`);
++  }
++});
++
++test("the monitor's screen faces the room, not the wall", () => {
++  const scene = readFileSync(join(ROOT, "components/creator-room/scene.js"), "utf8");
++  assert.match(scene, /screenMesh\.position\.set\(monitorX, monitorY, monitorZ - 0\.012\)/, "the screen plane must sit in front of the bezel");
++  assert.match(scene, /screenMesh\.rotation\.y = Math\.PI/, "the screen plane must turn to face -Z, into the room");
++  assert.ok(!/monitorZ \+ 0\.012/.test(scene), "the screen plane is still behind its own bezel");
++});

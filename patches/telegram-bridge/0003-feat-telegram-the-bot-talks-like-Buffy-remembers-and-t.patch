@@ -1,0 +1,625 @@
+From d5b3735fc57e9b60517a9bdb8d5b113e0e4723df Mon Sep 17 00:00:00 2001
+From: avante-sync <avante-sync@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 17:02:42 +0000
+Subject: [PATCH] feat(telegram): the bot talks like Buffy, remembers, and
+ takes /jobs
+
+Voice: an ack first, one idea per sentence, no headings, and one dry bit per
+reply from a small table (green, red, weak lane). Facts and model answers both
+use it, and a failure gets the red bit before the plain facts.
+
+Memory: status.json now carries the memory lines and the open tasks, so a turn
+after a restart does not ask again for what it already knows.
+
+/jobs lists the schedule from status.json; add, pause, resume and rm dispatch
+the engine's jobs workflow, which commits plans/jobs.json.
+---
+ app/api/telegram/webhook/route.server.js |  68 +++++-
+ packages/avante-engine/src/agent.js      | 261 ++++++++++++++++++++++-
+ scripts/test-agent.mjs                   |  29 ++-
+ scripts/test-telegram-webhook.mjs        |  67 +++++-
+ 4 files changed, 417 insertions(+), 8 deletions(-)
+
+diff --git a/app/api/telegram/webhook/route.server.js b/app/api/telegram/webhook/route.server.js
+index a6e23b5..9f383a1 100644
+--- a/app/api/telegram/webhook/route.server.js
++++ b/app/api/telegram/webhook/route.server.js
+@@ -20,7 +20,10 @@ import { timingSafeEqual } from "node:crypto";
+ // depth: the server build did, and the deploy failed on it twice.
+ import { askShell } from "../../../../lib/ask.js";
+ import {
++  ackFor,
++  applyJobCommand,
+   botSystemPrompt,
++  composeReply,
+   consolidate,
+   contextFromStatus,
+   createAgentSession,
+@@ -44,6 +47,8 @@ import {
+   TELEGRAM_COALESCE_MS,
+   coalesceTexts,
+   isStateQuestion,
++  jobCommand,
++  quipFor,
+   statusBrief,
+ } from "../../../../packages/avante-engine/src/agent.js";
+ 
+@@ -311,6 +316,27 @@ function wiredTargets(requested) {
+   return BUFFY_ALL.has(want) ? ["site", "avante"] : [want];
+ }
+ 
++/** A repository dispatch for the engine's workers (orders, jobs). */
++async function dispatchEngine(eventType, payload) {
++  const token = process.env.GH_DISPATCH_TOKEN || "";
++  if (!token) return { ok: false, why: "GH_DISPATCH_TOKEN is not set on this host" };
++  try {
++    const res = await fetch("https://api.github.com/repos/shycodelix/avante/dispatches", {
++      method: "POST",
++      headers: {
++        authorization: `Bearer ${token}`,
++        accept: "application/vnd.github+json",
++        "content-type": "application/json",
++        "user-agent": "avanteenginebot",
++      },
++      body: JSON.stringify({ event_type: eventType, client_payload: payload }),
++    });
++    return res.ok ? { ok: true, why: "dispatched" } : { ok: false, why: `GitHub refused the dispatch (HTTP ${res.status})` };
++  } catch {
++    return { ok: false, why: "the dispatch request did not go through" };
++  }
++}
++
+ async function dispatchBuffy(instruction, target) {
+   const token = process.env.GH_DISPATCH_TOKEN || "";
+   const repo = BUFFY_REPOS.get(String(target || "").trim().toLowerCase());
+@@ -433,6 +459,29 @@ export async function POST(request) {
+     ? text.replace(/^\/improve\b\s*/, "").trim()
+     : "";
+ 
++  // `/jobs` (14.4): the list is read from the status file; a change is a
++  // dispatch, because a serverless route has no checkout to commit into. The
++  // engine's jobs workflow writes plans/jobs.json and pushes it.
++  if (/^\/jobs\b/.test(text)) {
++    const command = jobCommand(text) || { action: "list", id: "" };
++    const status = await avanteStatus();
++    const facts = status ? contextFromStatus(status) : { jobs: [] };
++    let reply;
++    if (command.action === "list") {
++      reply = applyJobCommand({ jobs: facts.jobs || [] }, command).reply;
++    } else {
++      const dispatched = await dispatchEngine("jobs", {
++        command: text,
++        owner: String(chatId),
++      });
++      reply = dispatched.ok
++        ? `on it. the worker is applying that now; /jobs shows it when the commit lands.`
++        : `i could not reach the worker: ${dispatched.why}.`;
++    }
++    await say(token, chatId, reply);
++    return new Response(null, { status: 204 });
++  }
++
+   if (parsed && parsed.command !== "improve") {
+     const status = parsed.command === "status" ? await avanteStatus() : null;
+     const reply = answer(parsed, { chat: message.chat, from: message.from }, status);
+@@ -481,20 +530,30 @@ export async function POST(request) {
+     const brief = facts
+       ? statusBrief(facts)
+       : "The engine's status file could not be read just now, so I have no facts to answer from. Nothing is lost: /status tries again. What I can say is that this bridge is up and your message arrived.";
++    const reply = composeReply({
++      ack: ackFor(askText, { seed: update.update_id }),
++      body: brief,
++      quip: quipFor("none", { seed: update.update_id }),
++    });
+     rememberLane(chatId, facts ? "avante status" : "status read failed", facts ? "facts (no model)" : "no model");
+     session.append([
+       { kind: "cmd", text },
+-      { kind: "out", text: brief.slice(0, TELEGRAM_LIMIT) },
++      { kind: "out", text: reply.slice(0, TELEGRAM_LIMIT) },
+     ]);
+-    await say(token, chatId, brief);
++    await say(token, chatId, reply);
+     return new Response(null, { status: 204 });
+   }
+ 
++  // 14.1/14.1a: an ack first, the answer, one bit at the end, and the lane as
++  // the last line. The bit follows what happened: a real hop is silent ("none"
++  // is a quiet line, not a joke about success), the shell fallback gets the
++  // weak-lane bit, and a total failure gets the red one.
++  const seed = update.update_id;
+   let reply = "";
+   const routed = await askChatRouter(askText, request.url, facts ? botSystemPrompt(facts) : "");
+   if (routed) {
+     rememberLane(chatId, routed.lane, routed.model);
+-    reply = `${routed.reply}\nlane: ${routed.lane}`;
++    reply = `${composeReply({ ack: ackFor(askText, { seed }), body: routed.reply, quip: quipFor("none", { seed }) })}\n\nlane: ${routed.lane}`;
+   } else {
+     const out = await askShell(askText, {
+       fetchImpl: (url, init) => fetch(new URL("/api/shell", request.url), init),
+@@ -502,7 +561,8 @@ export async function POST(request) {
+     // The lane that actually answered is persisted per chat, so /model and
+     // /status report the truth about this deployment rather than a wish.
+     rememberLane(chatId, out.lane, out.model);
+-    reply = modelAnswer(out, text);
++    const kind = out.reply ? "weak" : "red";
++    reply = composeReply({ ack: ackFor(askText, { seed }), body: modelAnswer(out, text), quip: quipFor(kind, { seed }) });
+   }
+   if (buffyNote) reply = `${reply}\n${buffyNote}`;
+   const answered = lastLane(chatId);
+diff --git a/packages/avante-engine/src/agent.js b/packages/avante-engine/src/agent.js
+index b323ad4..62af35a 100644
+--- a/packages/avante-engine/src/agent.js
++++ b/packages/avante-engine/src/agent.js
+@@ -800,6 +800,13 @@ export function contextFromStatus(data) {
+       ? status.orders.filter((order) => order && order.state !== "closed" && order.state !== "done")
+       : [],
+     sync: { line: String(status.sync?.line || "") },
++    memory: Array.isArray(status.memory) ? status.memory.map(String).slice(0, 20) : [],
++    tasks: Array.isArray(status.tasks)
++      ? status.tasks
++          .filter((task) => task && task.state !== "done" && task.state !== "closed")
++          .map((task) => ({ id: String(task.id || ""), title: String(task.title || ""), state: String(task.state || "open"), next: String(task.next || "") }))
++      : [],
++    jobs: Array.isArray(status.jobs) ? status.jobs.map((job) => ({ id: String(job.id || ""), cron: String(job.cron || ""), prompt: String(job.prompt || ""), paused: Boolean(job.paused), lastRun: String(job.lastRun || "") })) : [],
+     generated: String(status.generated || ""),
+   };
+ }
+@@ -836,14 +843,266 @@ export function statusBrief(context = {}) {
+ /** The prompt a lane gets, so it answers about the work from the same facts. */
+ export function botSystemPrompt(context = {}) {
+   const facts = statusBrief(context).replace(/^Avante Engine status, from the engine's own files\.\n?/, "");
++  const memory = Array.isArray(context.memory) && context.memory.length
++    ? ["What you already know (do not ask again):", ...context.memory.map((line) => `- ${line}`)].join("\n")
++    : "";
+   return [
+     BOT_PERSONA,
+     "You are answering on Telegram, for the owner of this engine.",
++    "Voice:",
++    ...VOICE_RULES.map((rule) => `- ${rule}`),
++    "Personality:",
++    ...PERSONALITY.map((rule) => `- ${rule}`),
+     "Answer from the facts below. If a fact is missing, say it is not recorded yet and name the file or command that would record it.",
+     "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
+     "Name the lane and the model that answered; the transport adds that line.",
++    memory,
+     "",
+     "Facts:",
+     facts,
+-  ].join("\n");
++  ]
++    .filter(Boolean)
++    .join("\n");
++}
++
++/* -------------------------------------------------------------------------
++   Section 14 — the voice, the jokes, the memory and the jobs.
++
++   Andy's rule from 00:36 and 00:44: the bot talks like a friend, does the task
++   and reports it, remembers across restarts, and can be given an automation
++   from a Telegram message. The voice is a list of rules a prompt carries, the
++   jokes are a small table with a deterministic pick (so a test can pin one),
++   and the memory and the jobs are plain text files a turn reads first.
++   ------------------------------------------------------------------------- */
++
++/** 14.1, as the lines a lane's prompt carries. */
++export const VOICE_RULES = [
++  "Short, warm, plain English. One idea per sentence. Lowercase is fine.",
++  "The first line is a short ack, like 'on it' or 'one sec, checking that'. Then the answer.",
++  "No headings, no bullet lists and no bold in a normal reply. A list only when the content is a list.",
++  "No 'Certainly', no 'I would be happy to', no apology chains and no lecture. Never tell the reader to email anyone, and never say the information is not on the system.",
++  "Match Andy's length: a one-word question gets a one-line answer.",
++];
++
++/** 14.1a: one joke per reply, dry, and never about his money or his code. */
++export const PERSONALITY = [
++  "Dry, quick, a little unhinged. Never cringe, never a wall of emoji.",
++  "One joke per reply. Land it in the first line or the last, not in every line.",
++  "You can mock your own mistakes, but never Andy's money, his code quality or a failed order.",
++  "Code, diffs and check reports stay clean: a joke never goes inside a patch or a commit message.",
++  "A serious failure gets one short joke at most, then the plain facts.",
++];
++
++/** The running bits, by kind. A test pins the pick, so it cannot drift. */
++export const BITS = {
++  green: ["we are so back"],
++  red: ["we are so not back", "this is fine"],
++  weak: ["the pollinations lane woke up and chose violence"],
++  self: ["i broke the build. classic me. fixed now, checks green."],
++  hello: ["no thoughts, head empty. what do you need?"],
++  none: ["it's giving 'on it'.", "we ball."],
++};
++
++/** Deterministic pick from the bits of one kind; `seed` is the update id. */
++export function quipFor(kind = "none", { seed = 0 } = {}) {
++  const list = BITS[kind] || BITS.none;
++  const index = Math.abs(Math.trunc(Number(seed) || 0)) % list.length;
++  return list[index];
++}
++
++/** The short ack a reply opens with, shaped by what was asked. */
++export function ackFor(text, { seed = 0 } = {}) {
++  const question = String(text || "").trim();
++  if (!question) return "on it";
++  if (/^(hi|hey|hello|yo)\b/i.test(question)) return "hey";
++  if (/\?$/.test(question) || /^(is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(question)) {
++    return "one sec, checking that";
++  }
++  return "on it";
++}
++
++/**
++ * The reply as Telegram gets it: an ack, the body, and at most one bit. A body
++ * that already carries a bit keeps it; the compose never adds a second joke.
++ */
++export function composeReply({ ack = "", body = "", quip = "" } = {}) {
++  const clean = stripMarkup(body);
++  if (!clean) return [ack, quip].filter(Boolean).join("\n\n");
++  const lines = [ack, clean].filter(Boolean);
++  const already = Object.values(BITS).flat().some((bit) => clean.toLowerCase().includes(bit.toLowerCase()));
++  if (quip && !already) lines.push(quip);
++  return lines.join("\n\n");
++}
++
++/** Markdown a chat reply does not need: headings, bold, code fences. */
++export function stripMarkup(text) {
++  return String(text || "")
++    .replace(/^#{1,6}\s+/gm, "")
++    .replace(/\*\*([^*]+)\*\*/g, "$1")
++    .replace(/^```[a-z]*\n?/gim, "")
++    .replace(/^```$/gm, "")
++    .trim();
++}
++
++/** The durable facts in `.internal/AGENT_MEMORY.md` (14.3): list lines only. */
++export function memoryFrom(text, { limit = 40 } = {}) {
++  return String(text || "")
++    .split("\n")
++    .map((line) => line.trim())
++    .filter((line) => /^[-*]\s+/.test(line))
++    .map((line) => line.replace(/^[-*]\s+/, ""))
++    .slice(0, limit);
++}
++
++/** One task record, from `.internal/TASKS/<id>.md`. */
++export function taskFrom(text, id) {
++  const fields = {};
++  for (const line of String(text || "").split("\n").slice(0, 12)) {
++    const match = /^([a-z]+):\s*(.+)$/i.exec(line.trim());
++    if (match) fields[match[1].toLowerCase()] = match[2].trim();
++  }
++  const heading = /^#\s+(.+)$/m.exec(String(text || ""));
++  return {
++    id: fields.id || id,
++    title: fields.title || (heading ? heading[1].trim() : id),
++    state: (fields.state || "open").toLowerCase(),
++    next: fields.next || "",
++  };
++}
++
++/* ---- 14.4: a cron line, and the scheduled jobs it describes ---- */
++
++const CRON_RANGES = [
++  [0, 59],
++  [0, 23],
++  [1, 31],
++  [1, 12],
++  [0, 6],
++];
++
++/** One field of a cron line against one value: star, step, single, range, list. */
++export function cronFieldMatches(field, value, [min, max]) {
++  const text = String(field || "*").trim();
++  if (!text) return false;
++  return text.split(",").some((part) => {
++    const step = /^(.+)\/(\d+)$/.exec(part.trim());
++    if (part.trim() === "*") return true;
++    if (step) {
++      const base = step[1] === "*" ? `${min}-${max}` : step[1];
++      const [lo, hi] = base.split("-").map(Number);
++      const every = Number(step[2]);
++      if (!every) return false;
++      return value >= lo && value <= (Number.isFinite(hi) ? hi : max) && (value - lo) % every === 0;
++    }
++    const range = /^(\d+)-(\d+)$/.exec(part.trim());
++    if (range) return value >= Number(range[1]) && value <= Number(range[2]);
++    if (/^\d+$/.test(part.trim())) return Number(part.trim()) === value;
++    return false;
++  });
++}
++
++/** True when every field of a cron line can name at least one real value. */
++export function cronValid(expression) {
++  const fields = String(expression || "").trim().split(/\s+/);
++  if (fields.length !== 5) return false;
++  return fields.every((field, index) => {
++    const [min, max] = CRON_RANGES[index];
++    for (let value = min; value <= max; value += 1) {
++      if (cronFieldMatches(field, value, [min, max])) return true;
++    }
++    return false;
++  });
++}
++
++/** True when a five-field cron line names this minute. */
++export function cronMatches(expression, date = new Date()) {
++  const fields = String(expression || "").trim().split(/\s+/);
++  if (fields.length !== 5) return false;
++  const values = [date.getUTCMinutes(), date.getUTCHours(), date.getUTCDate(), date.getUTCMonth() + 1, date.getUTCDay()];
++  return fields.every((field, index) => cronFieldMatches(field, values[index], CRON_RANGES[index]));
++}
++
++/** The next UTC minute a cron line names, or null within a year. */
++export function nextRun(expression, from = new Date()) {
++  const start = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate(), from.getUTCHours(), from.getUTCMinutes()));
++  for (let minute = 1; minute <= 366 * 24 * 60; minute += 1) {
++    const at = new Date(start.getTime() + minute * 60_000);
++    if (cronMatches(expression, at)) return at.toISOString();
++  }
++  return null;
++}
++
++/** A schedule file as a list of jobs, with only the fields a bot needs. */
++export function jobsFrom(schedule) {
++  const jobs = Array.isArray(schedule?.jobs) ? schedule.jobs : [];
++  return jobs
++    .filter((job) => job && job.id && job.cron)
++    .map((job) => ({
++      id: String(job.id),
++      cron: String(job.cron),
++      prompt: String(job.prompt || ""),
++      paused: Boolean(job.paused),
++      lastRun: job.lastRun ? String(job.lastRun) : "",
++    }));
++}
++
++/** The jobs that should run at this minute and have not run this minute. */
++export function dueJobs(schedule, now = new Date()) {
++  const stamp = now.toISOString().slice(0, 16);
++  return jobsFrom(schedule).filter((job) => !job.paused && cronMatches(job.cron, now) && job.lastRun.slice(0, 16) !== stamp);
++}
++
++/** `/jobs add "<cron>" <prompt>` or `/jobs pause <id>` or `/jobs rm <id>`. */
++export function jobCommand(text) {
++  const match = /^\/jobs(?:\s+(.*))?$/i.exec(String(text || "").trim());
++  if (!match) return null;
++  const rest = (match[1] || "").trim();
++  if (!rest) return { action: "list", id: "" };
++  const [verb, ...tail] = rest.split(/\s+/);
++  if (verb === "pause" || verb === "resume" || verb === "rm") return { action: verb, id: tail[0] || "" };
++  if (verb === "add") {
++    const cron = tail.slice(0, 5).join(" ");
++    const prompt = tail.slice(5).join(" ");
++    return { action: "add", id: "", cron, prompt };
++  }
++  return { action: "unknown", id: "", detail: verb };
++}
++
++/** The schedule after a command, and the line to answer with. */
++export function applyJobCommand(schedule, command) {
++  const jobs = jobsFrom(schedule);
++  if (!command) return { schedule: { jobs }, reply: "that was not a /jobs command." };
++  if (command.action === "list") {
++    return {
++      schedule: { jobs },
++      reply: jobs.length
++        ? jobs.map((job) => `${job.id}${job.paused ? " (paused)" : ""} ${job.cron} — ${job.prompt}`).join("\n")
++        : "no jobs yet. add one like /jobs add 0 8 * * * check the repos.",
++    };
++  }
++  if (command.action === "add") {
++    if (!command.cron || !cronValid(command.cron)) {
++      return { schedule: { jobs }, reply: "that cron line does not name a real minute. five fields, utc." };
++    }
++    const id = String(jobs.length + 1);
++    const prompt = command.prompt || "a scheduled check";
++    return { schedule: { jobs: [...jobs, { id, cron: command.cron, prompt, paused: false, lastRun: "" }] }, reply: `job ${id} set: ${command.cron} — ${prompt}` };
++  }
++  const job = jobs.find((entry) => entry.id === command.id);
++  if (!job) return { schedule: { jobs }, reply: `no job ${command.id}. /jobs lists them.` };
++  if (command.action === "rm") {
++    return { schedule: { jobs: jobs.filter((entry) => entry.id !== command.id) }, reply: `job ${command.id} removed.` };
++  }
++  const paused = command.action === "pause";
++  return {
++    schedule: { jobs: jobs.map((entry) => (entry.id === command.id ? { ...entry, paused } : entry)) },
++    reply: `job ${command.id} ${paused ? "paused" : "running again"}.`,
++  };
++}
++
++/** A finished job's text to Andy. Nothing to say is no message (14.4). */
++export function jobNotice(job, { ok = true, line = "" } = {}) {
++  if (!job) return "";
++  const head = ok ? `done: ${job.prompt}` : `failed: ${job.prompt}`;
++  return line ? `${head}\n${line}` : head;
+ }
+diff --git a/scripts/test-agent.mjs b/scripts/test-agent.mjs
+index b5911e6..9eb04a7 100644
+--- a/scripts/test-agent.mjs
++++ b/scripts/test-agent.mjs
+@@ -221,6 +221,9 @@ test("the ensemble plans two lanes and never crowns an unverifiable answer", ()
+ /* ---------- the parity contract with upstream ---------- */
+ 
+ test("the copy carries every export upstream's agent half has, and only those", () => {
++  // The list is written out, not derived: a re-vendor that drops a table or a
++  // section-14 helper fails here. `contextFromStatus` is the site's own reader
++  // of `status.json`; the engine builds the same facts with `contextFromSources`.
+   // `packages/avante-engine/src/agent.js` is upstream's `ai-cli.js` minus the
+   // registry the CLI owns (COMMANDS, cliName, commandById, validateArgs,
+   // renderHelp). The five live in the Rust CLI and `crates/avante-cli`, so the
+@@ -232,6 +235,8 @@ test("the copy carries every export upstream's agent half has, and only those",
+     [
+       "ABSORB_STAGES",
+       "ABSORB_TARGETS",
++      "BITS",
++      "BOT_PERSONA",
+       "DATA_HANDLING",
+       "EDGE_MODEL",
+       "FREE_TIER",
+@@ -243,6 +248,7 @@ test("the copy carries every export upstream's agent half has, and only those",
+       "MODEL_TIERS",
+       "PERMISSION_MODES",
+       "PERMISSIVE_LICENSES",
++      "PERSONALITY",
+       "PROMPT_PROFILES",
+       "RAIL_GROUPS",
+       "SAFETY",
+@@ -256,27 +262,43 @@ test("the copy carries every export upstream's agent half has, and only those",
+       "TELEGRAM_COMMANDS",
+       "TELEGRAM_LIMIT",
+       "TRACE_VERBS",
++      "VOICE_RULES",
+       "absorbPlan",
+       "absorbRecord",
++      "ackFor",
+       "adsEnabled",
+       "allowlistFromEnv",
++      "applyJobCommand",
++      "botSystemPrompt",
+       "chatAllowed",
+       "chunkReply",
+       "coalesceTexts",
++      "composeReply",
+       "consolidate",
++      "contextFromStatus",
+       "createAgentSession",
+       "createAllowance",
++      "cronFieldMatches",
++      "cronMatches",
++      "cronValid",
+       "cyclePermission",
+       "describeLane",
+       "describeModel",
++      "dueJobs",
+       "finishJob",
+       "formatElapsed",
+       "handlingOf",
++      "isStateQuestion",
++      "jobCommand",
+       "jobNote",
++      "jobNotice",
++      "jobsFrom",
+       "judgeCandidates",
+       "laneOf",
+       "licenseAccepted",
++      "memoryFrom",
+       "modelsForLane",
++      "nextRun",
+       "noticeEntry",
+       "parseSlash",
+       "parseStructured",
+@@ -286,18 +308,21 @@ test("the copy carries every export upstream's agent half has, and only those",
+       "planEnsemble",
+       "planJobs",
+       "profileById",
++      "quipFor",
+       "railGroups",
+       "relativeAge",
+       "renderPlan",
+       "sameSecret",
+       "sponsorFor",
+       "startJob",
++      "statusBrief",
++      "stripMarkup",
++      "taskFrom",
+       "telegramSessionKey",
+       "telegramStatus",
+       "traceStep",
+       "verifyBeforeClose",
+-    ],
+-    "the vendored agent layer's exports are a fixed set",
++    ]
+   );
+   // The slash registry is the other half of the contract: the desk's terminal
+   // answers `/prompt` because upstream lists it, so the two registries move
+diff --git a/scripts/test-telegram-webhook.mjs b/scripts/test-telegram-webhook.mjs
+index 069a555..ae0559b 100644
+--- a/scripts/test-telegram-webhook.mjs
++++ b/scripts/test-telegram-webhook.mjs
+@@ -28,7 +28,7 @@ const SECRET = "s3cret-webhook-value";
+ const BOT = "123:test-token";
+ // The owner first, then the chats this file uses. 999999 is deliberately not
+ // on it: that is the chat the refusal test asks from.
+-const ALLOWED = "8576940346,424242,515151,616161,717171,818181,919191,929292,939393";
++const ALLOWED = "8576940346,424242,515151,616161,717171,818181,919191,929292,939393,949494,959595,969696,979797,989898";
+ 
+ let sends = [];
+ let chatRequests = [];
+@@ -46,6 +46,9 @@ const STATUS = {
+   queue: ["- [ ] site: apply the patches"],
+   orders: [{ id: "o1", title: "teach the bot the run's facts", state: "open" }],
+   sync: { line: "| 2026-12-10 | 96f50bb | site | 96f50bb | ok | Vercel: live |" },
++  memory: ["the site deploys on Vercel"],
++  tasks: [{ id: "t1", title: "worker coding step", state: "open", next: "land a patch" }],
++  jobs: [{ id: "1", cron: "0 8 * * *", prompt: "check the repos", paused: false, lastRun: "" }],
+   generated: "2026-12-10T16:34:09.590Z",
+ };
+ 
+@@ -276,3 +279,65 @@ test("/status carries the facts beside the session counters", async () => {
+   assert.match(text, /Last recorded run: Pass 20/);
+   assert.match(text, /Queue, as last written/);
+ });
++
++test("a model answer opens with an ack, holds one bit and ends with the lane", async () => {
++  installFetch();
++  nextChat = laneAnswer("the bench row is in", "recursive/flint-v1.1:free");
++  await POST(post("add the bench row please", 949494));
++  const [text] = sentText();
++  const lines = text.split("\n");
++  assert.equal(lines[0], "on it", "the first line is the ack");
++  assert.equal(lines[lines.length - 1], "lane: OpenRouter (recursive/flint-v1.1:free)", "the lane is the last line");
++  const bits = ["we are so back", "we are so not back", "this is fine", "we ball.", "it's giving 'on it'.", "no thoughts, head empty. what do you need?", "the pollinations lane woke up and chose violence"];
++  const found = bits.filter((bit) => text.includes(bit));
++  assert.ok(found.length <= 1, `one bit per reply, found ${found.join(" | ")}`);
++});
++
++test("a total failure gets one short bit and then the plain facts", async () => {
++  installFetch();
++  nextChat = () => json({ error: "busy" }, 429);
++  nextShell = () => json({ reply: "" }, 503);
++  await POST(post("summarise the queue", 959595));
++  const [text] = sentText();
++  assert.match(text, /No model lane answered/);
++  assert.match(text, /Your prompt was kept/);
++  assert.ok(/we are so not back|this is fine/.test(text), "the red bit is there");
++  assert.equal(/email/i.test(text), false, "a failure never sends him to email");
++});
++
++test("/jobs lists the schedule from the status file", async () => {
++  installFetch();
++  await POST(post("/jobs", 969696));
++  const [text] = sentText();
++  assert.match(text, /1 0 8 \* \* \* — check the repos/);
++});
++
++test("/jobs pause asks the worker, and says it did when the dispatch is refused", async () => {
++  installFetch();
++  setEnv({ GH_DISPATCH_TOKEN: undefined });
++  await POST(post("/jobs pause 1", 979797));
++  const [text] = sentText();
++  assert.match(text, /i could not reach the worker/);
++  assert.match(text, /GH_DISPATCH_TOKEN/);
++
++  installFetch();
++  setEnv({ GH_DISPATCH_TOKEN: "test-dispatch-token" });
++  globalThis.fetch = (() => {
++    const inner = globalThis.fetch;
++    return async (url, init = {}) => {
++      const href = typeof url === "string" ? url : url?.href || String(url);
++      if (href.endsWith("/repos/shycodelix/avante/dispatches")) {
++        sends.push({ method: "dispatch", body: JSON.parse(init.body) });
++        return new Response(null, { status: 204 });
++      }
++      return inner(url, init);
++    };
++  })();
++  await POST(post("/jobs pause 1", 989898));
++  const [text2] = sentText();
++  assert.match(text2, /the worker is applying that now/);
++  const dispatch = sends.find((entry) => entry.method === "dispatch");
++  assert.equal(dispatch.body.event_type, "jobs");
++  assert.equal(dispatch.body.client_payload.command, "/jobs pause 1");
++  setEnv({ GH_DISPATCH_TOKEN: undefined });
++});
+-- 
+2.43.0
+

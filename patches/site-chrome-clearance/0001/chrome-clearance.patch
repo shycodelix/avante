@@ -1,0 +1,68 @@
+diff --git a/app/room/room.css b/app/room/room.css
+index e7a4f42..083f603 100644
+--- a/app/room/room.css
++++ b/app/room/room.css
+@@ -48,7 +48,11 @@
+ 
+ .croom-context {
+   position: absolute;
+-  top: clamp(12px, 3vh, 34px);
++  /* The editorial corner bar is fixed over this page at 64 px top and bottom
++     (--ed-bar in editorial.css). The HUD starts below it rather than under it:
++     measured at 390, the date sat at y 26–45 and the year's cap height at 44
++     inside the bar's 0–64 band. */
++  top: calc(var(--ed-bar, 64px) + env(safe-area-inset-top, 0px) + clamp(4px, 1.5vh, 14px));
+   left: 50%;
+   transform: translateX(-50%);
+   text-align: center;
+@@ -154,7 +158,9 @@
+ .croom-pill {
+   position: absolute;
+   left: 50%;
+-  bottom: clamp(18px, 4vh, 34px);
++  /* Clear of the fixed bottom bar (--ed-bar, 64 px). The pill's lower edge was
++     inside that band at 390, so the nav links ran through it. */
++  bottom: calc(var(--ed-bar, 64px) + env(safe-area-inset-bottom, 0px) + clamp(8px, 2vh, 18px));
+   transform: translateX(-50%);
+   display: flex;
+   align-items: center;
+@@ -203,7 +209,9 @@
+ .croom-info,
+ .croom-pause {
+   position: absolute;
+-  bottom: clamp(20px, 4vh, 34px);
++  /* The same clearance as the pill: both sit on the bottom row, and the bar is
++     over them at 390. */
++  bottom: calc(var(--ed-bar, 64px) + env(safe-area-inset-bottom, 0px) + clamp(8px, 2vh, 18px));
+   /* 44 px: the same touch target the walked room's sticks and Use button are
+      held to. 40 was a mouse-sized button on a surface a thumb has to reach. */
+   width: 44px;
+@@ -227,7 +235,9 @@
+ .croom-load {
+   position: absolute;
+   left: 50%;
+-  bottom: 6px;
++  /* Above the bottom bar, not under it: at 390 the status line sat at y 829 in
++     the bar's 788–852 band, so "Room ready" was painted through the nav. */
++  bottom: calc(var(--ed-bar, 64px) + env(safe-area-inset-bottom, 0px) + 6px);
+   transform: translateX(-50%);
+   margin: 0;
+   font-size: 11px;
+diff --git a/app/shy.css b/app/shy.css
+index 4c8204e..c048a4c 100644
+--- a/app/shy.css
++++ b/app/shy.css
+@@ -51,7 +51,12 @@ body {
+ 
+ /* ---------- the hero ---------- */
+ .page.rd .rd-hero {
+-  background: var(--paper);
++  /* The reader's own paper, not the shared sheet's: `--paper` is the site's dark
++     token (--n-900) and never follows the reader's surface, so on the light
++     reading theme this plate stayed #111110 while the heading inked at #111 —
++     the statement was invisible at 390 and 1440. Every other reader section
++     already reads --rd-paper. */
++  background: var(--rd-paper);
+   padding: clamp(72px, 9vh, 120px) var(--gutter) var(--space-7);
+ }
+ 
