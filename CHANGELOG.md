@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the downward join stops at a closed block; motion joins the required mounts (89c6b63)
 - a lone kill below its rule still settles (1a2c614)
 - the split join, and the stale lane-report pin (d60e9e2)
 - correct glTF magic; join only inside a declaration (7afb7e0)
@@ -183,6 +184,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9cb09af)
 - rebuild the avante engine (5682b9f)
 - rebuild the avante engine (167d760)
 - rebuild the avante engine (fdc77b7)
@@ -584,4 +586,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 847 commits scanned -->
+<!-- 852 commits scanned -->
