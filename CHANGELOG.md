@@ -89,6 +89,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- namespace the barrel exports (no collisions) (c5b1207)
 - the merge took both deletions and left nine commands (c1d777f)
 - one entry per command, in the order the pin names (2c2f2c9)
 - a pass reads GITHUB_TOKEN instead of demanding a secret (a28794a)
@@ -158,6 +159,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9977b0b)
 - rebuild the avante engine (0b36172)
 - rebuild the avante engine (98b9caf)
 - rebuild the avante engine (3a6805f)
@@ -526,4 +528,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 748 commits scanned -->
+<!-- 751 commits scanned -->
