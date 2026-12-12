@@ -55,7 +55,21 @@ export function pickForRow(row, { registry, root = "." } = {}) {
 }
 
 /** Why a row may not be taken by a machine. */
-export const NEEDS_ANDY = new Set(["deploy", "secret", "account", "money"]);
+export const NEEDS_ANDY = new Set(["deploy", "secret", "account", "money", "6 decisions"]);
+
+/**
+ * Whether a Needs cell names Andy's account at all — the exact four causes
+ * plus any cell written in his register (`6 decisions`, `a run that fails`,
+ * `land it, then …`). A row whose Needs names him is marked, never attempted,
+ * whatever the exact wording: the gate is the man's name in the cell, not a
+ * four-word list a new phrasing would slip past.
+ */
+export function needsAndy(needs) {
+  const text = String(needs || "").toLowerCase();
+  if (!text || text === "—") return false;
+  if (NEEDS_ANDY.has(text)) return true;
+  return /\bandy\b/.test(text);
+}
 
 const STATUS_RE = /^\[( |~|x|!)\](.*)$/;
 
@@ -105,9 +119,9 @@ export function nextItem(rows) {
   if (inFlight.length) {
     return { action: "wait", reason: "lock", row: inFlight[0], inFlight: inFlight.length };
   }
-  const rows_waiting = rows.filter((row) => row.mark === "!" && NEEDS_ANDY.has(row.needs));
+  const rows_waiting = rows.filter((row) => row.mark === "!" && needsAndy(row.needs));
   for (const row of rows.filter((entry) => entry.mark === " ")) {
-    if (NEEDS_ANDY.has(row.needs)) {
+    if (needsAndy(row.needs)) {
       return { action: "mark-waiting", reason: row.needs, row };
     }
     return { action: "take", row, pending: false };
@@ -170,7 +184,7 @@ function main(argv) {
       let chosen = null;
       for (const row of rows) {
         if (row.mark !== " ") continue;
-        if (NEEDS_ANDY.has(row.needs)) {
+        if (needsAndy(row.needs)) {
           chosen = { row, waiting: row.needs };
           break;
         }

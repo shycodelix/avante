@@ -109,6 +109,12 @@ test("a hardcoded timing is a finding, a token timing is not", () => {
   const fallback = motion(".a {\n  transition: opacity var(--ed-dur-fast, 200ms) var(--ed-ease, cubic-bezier(0.25, 0.1, 0.35, 1));\n}\n@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; }\n}");
   assert.deepEqual(fallback.filter((f) => f.rule === "hardcoded-timing"), []);
 
+  // A declaration split over lines (`transition:` then a token on line one,
+  // a fallback on line two) still reads as one token timing — the gate joins
+  // the whole declaration, down to its semicolon.
+  const split = motion(".a {\n  transition:\n    opacity var(--av-reveal-duration, 420ms) var(--av-reveal-ease, cubic-bezier(0.22, 1, 0.36, 1)),\n    transform var(--av-reveal-duration, 420ms) var(--av-reveal-ease, cubic-bezier(0.22, 1, 0.36, 1));\n}\n@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; }\n}");
+  assert.deepEqual(split.filter((f) => f.rule === "hardcoded-timing"), []);
+
   // The token definition itself is where the number lives.
   const defined = motion(":root {\n  --ed-dur: 400ms;\n}");
   assert.deepEqual(defined.filter((f) => f.rule === "hardcoded-timing"), []);

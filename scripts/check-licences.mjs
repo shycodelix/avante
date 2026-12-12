@@ -78,6 +78,16 @@ if (MEDIA) {
     if (!/^https?:\/\//.test(entry.source ?? "") && !NON_URL_SOURCES.has(entry.source) && !studiedOnly) {
       problems.push(`${entry.id}: source is not a URL (${entry.source})`);
     }
+    // Entries whose licence is not permissive are study-only records: they ship
+    // no code and are never adopted. Naming the licence itself (AGPL,
+    // noncommercial terms, Remotion) is the record, and the notices file
+    // carries the same study-only list — demanding a permissive Source URL
+    // from a study-only entry would force a fake adoption. The NEVER_ADOPT
+    // check below is the hard line: no such licence is ever listed as adopted.
+    const studyOnlyLicence = NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()));
+    if (studyOnlyLicence && !studiedOnly) {
+      problems.push(`${entry.id}: a ${entry.licence} entry is a study-only record, so its note must say study-only`);
+    }
     if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()))) {
       problems.push(`${entry.id}: licence "${entry.licence}" must never be adopted (study-only)`);
     }

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 
-import { LEDGER_PATH, NEEDS_ANDY, nextItem, parseLedger, parseRow, pickForRow, repoName, setStatus, stamp } from "./heartbeat.mjs";
+import { LEDGER_PATH, NEEDS_ANDY, needsAndy, nextItem, parseLedger, parseRow, pickForRow, repoName, setStatus, stamp } from "./heartbeat.mjs";
 
 const row = (id, mark, needs = "—", item = "thing") =>
   `| ${id} | ${item} | shycodelix-site | \`a.js\` | \`[${mark}]\` | proof | ${needs} |`;
@@ -81,16 +81,24 @@ test("the stamp is the ledger's own shape", () => {
 
 test("a row with no pass is not taken, so the beat does not claim and release it", async () => {
   const { execFileSync } = await import("node:child_process");
-  // The ledger's top free row is R-013 (`[ ]`, needs `6 decisions`): it is not
-  // in NEEDS_ANDY, so `nextItem` says take, but it has no pass script and the
-  // walk finds nothing takeable after it either — `plan` must decide `wait`
-  // and take nothing: no claim, no ledger commit, no noise every 30 minutes.
+  // Whatever the ledger's top free row is today, `plan` answers with exactly
+  // one decision line and nothing else: a workflow parses that line, so a
+  // pick, a skip note or a skills line on stdout would silently stop the
+  // loop. The notes belong on stderr.
   const out = execFileSync(process.execPath, ["scripts/heartbeat.mjs", "plan"], { encoding: "utf8" });
-  // stdout is one decision, and nothing else: a workflow parses this one line.
   assert.match(out, /^(take R-\d{3}|wait|waiting-on-andy R-\d{3} needs .+;)\n$/, `stdout was ${JSON.stringify(out)}`);
   assert.doesNotMatch(out, /skipped|skills:/);
   // And a pass that does exist is taken.
   assert.ok(readFileSync("scripts/passes/R-010.mjs", "utf8").length > 0);
+});
+
+test("the Needs gate names Andy in any wording, not only the four causes", () => {
+  assert.equal(needsAndy("6 decisions"), true);
+  assert.equal(needsAndy("a run that fails"), false, "a machine outcome is not Andy's account");
+  assert.equal(needsAndy("deploy"), true);
+  assert.equal(needsAndy("—"), false);
+  assert.equal(needsAndy("land it, then a screenshot read"), false, "no name, no gate: the row is takeable work");
+  assert.equal(NEEDS_ANDY.has("6 decisions"), true);
 });
 
 test("the plan names the skills an item carries, from the registry", () => {

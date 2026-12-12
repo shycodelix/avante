@@ -70,6 +70,35 @@ function firstAnimatingLine(lines) {
   return at < 0 ? 0 : at + 1;
 }
 
+/**
+ * The declaration a line belongs to, read across line breaks to the closing
+ * semicolon: a value split over lines (`transition:` then
+ * `opacity var(--x, 420ms),`) still carries its timing on the following
+ * lines, and a token reference on the first line still covers a fallback on
+ * the next. The token checks below read the whole declaration — from the
+ * property name to its semicolon — not one line, in both directions.
+ */
+function declarationAt(source, index) {
+  const lines = source.split("\n");
+  let start = index;
+  // Walk up through continuation lines (indented, no declaration of their
+  // own) to the line that names the property.
+  while (start > 0 && !/(?:transition|animation|duration|delay)\s*[:=]/i.test(lines[start])) {
+    if (!/^\s/.test(lines[start])) break;
+    if (/^\s*(?:[.#\[]|@media|@keyframes|\})/.test(lines[start])) break;
+    start -= 1;
+    if (index - start > 6) break;
+  }
+  // And down to the semicolon that ends this declaration, so a token on a
+  // following line covers the first.
+  let end = index;
+  while (end < lines.length - 1 && !lines[end].includes(";")) {
+    end += 1;
+    if (end - index > 6) break;
+  }
+  return lines.slice(start, end + 1).join(" ");
+}
+
 export const MOTION_RULES = Object.freeze([
   {
     id: "animated-layout-property",
@@ -121,14 +150,15 @@ export const MOTION_RULES = Object.freeze([
     // Token definitions themselves are exempt: the file that declares
     // --ed-dur-fast is where the number lives. So is a declaration whose whole
     // value is a token reference.
-    test: (line) => {
+    test: (line, source, index) => {
       if (TOKEN_DEFINITION.test(line)) return false;
       // A token fallback `var(--ed-dur, 400ms)` reads its timing from the token
       // file first; the number after the comma is only the no-token default,
       // so the whole declaration is a token read, not a typed duration.
-      if (TOKEN_FALLBACK.test(line)) return false;
-      if (TOKEN_TIMING.test(line)) return false;
-      if (!HARDCODED_TIMING.test(line)) return false;
+      const decl = declarationAt(source, index);
+      if (TOKEN_FALLBACK.test(decl)) return false;
+      if (TOKEN_TIMING.test(decl)) return false;
+      if (!HARDCODED_TIMING.test(decl)) return false;
       // A `transition: none` / `animation: none` reduced-motion kill is not a timing.
       if (/:\s*(?:none|0s|0ms)\b/.test(line) && !/\b\d+(?:\.\d+)?(?:ms|s)\b/.test(line.replace(/:\s*(?:none|0s|0ms)\b/, ""))) return false;
       return true;
