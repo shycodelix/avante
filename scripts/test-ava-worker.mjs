@@ -41,9 +41,11 @@ test("a pass lives at scripts/passes/<id>.mjs, and a missing one says so", () =>
 
 test("the ledger on disk is readable by the worker's parser", () => {
   const rows = readClaim(readFileSync("ROADMAP_LEDGER.md", "utf8"), "R-010", "");
-  // R-010 is now done, so the worker must refuse to work it again.
+  // Whatever state R-010 is in today, the worker must refuse to work it
+  // again — never claim it. The exact reason follows the row: done, or
+  // (in a ledger that has since renumbered) no such row.
   assert.equal(rows.ok, false);
-  assert.match(rows.reason, /already done|not claimed|no row/);
+  assert.match(rows.reason, /already done|not claimed|no row|has no row/);
 });
 
 test("a pass failure is readable: annotations, and the last 40 lines on disk", () => {
