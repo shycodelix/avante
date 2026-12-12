@@ -80,6 +80,8 @@ the live read, not an intention.
 
 | R-053 | The 390/1440 read of `/room` and `/reader-mode/` (R-013 #4's capture, #16's gate): the reader hero was ink on ink, the room HUD sat under both fixed bars, and the pause menu's 26 preferences got a gate | shycodelix-site | `app/shy.css`, `app/room/room.css`, `scripts/test-pause-prefs.mjs`, `scripts/test.mjs`, `package.json` | `[ ]` | **Published, not landed.** Three sets against site `2b9f197`: `patches/site-pause-prefs/0001` (R-013 #16 — all 26 persisted fields already have a control, so the set adds the gate that says so, 3 tests, wired into `npm test`), `patches/site-brands-anchor/0001` (the `#brands` heading lands under the rail; `scroll-margin-top` now copies the three destinations' offset), `patches/site-chrome-clearance/0001` (the two faults below). **Read on the live site, full render, DPR 3**: `/reader-mode/` at 393×852 and 1280×800 — `.rd-hero` computed `rgb(17,17,16)` under type at `rgb(17,17,17)`, so "operations, production, content*" was invisible; `app/shy.css` gave the hero the shared `--paper` (`--n-900`) instead of the reader's `--rd-paper`. `/room` at 393×852 with WebGL running — `.cb.cb-top` `0,0,393,64` over the date line `98,26,197,19` and the year `98,44,197,40`, and `.cb.cb-bottom` `0,788,393,64` over `Room ready` `154,829,85,17`; the HUD now clears `--ed-bar` plus the safe-area inset. Captures: `room-hud-at-390-full-render.jpg`, `reader-mode-at-390.jpg`, `reader-mode-at-1440.jpg` | **Not landed; the fixes themselves were not captured** (no shell here: `git apply`, `npm test` and the build did not run). Andy's next 390 read is the proof |
 
+| R-054 | The site's motion and editorial work, published as engine parts: `@avante/motion` (springs, reveal, reduced-motion guard, frame budget, four scales), `@avante/editorial` (tokens, work row, ghost title, numbered pillar), the web contract, and `scripts/check-motion.mjs` with its three rules wired into the engine's own `check` | avante | `packages/avante-motion/`, `packages/avante-editorial/`, `apps/web/ENGINE_WEB_CONTRACT.md`, `packages/avante-engine/src/design/lint.js`, `scripts/check-motion.mjs`, `scripts/test-motion-gate.mjs`, `package.json`, `patches/motion-gate/0001/` | `[x]` | The new packages are original MIT work in this repo, so no notice line is due. The gate is its own rule set (`MOTION_RULES`) and not part of `RULES`, deliberately: the design lint already runs on every consumer, and folding three unrelated rules into it would turn trees that predate them red in a push nobody was working on. `check-motion` reads `packages/avante-motion`, `packages/avante-editorial` and `packages/avante-engine/src/design` and is the last link of `npm run check`; `test-motion-gate.mjs` proves each rule fires and stops firing where it should. The site half is `patches/motion-gate/0001` against site `2b9f197`: a `scripts/check-motion.mjs` that imports the vendored `MOTION_RULES` and exits 2 when the copy predates them, plus `check:motion`. **Not executed here** (no shell): `node --test scripts/test-motion-gate.mjs`, `npm run check` and `git apply --check` did not run, so neither the gate nor the patch is proven by a run — the first `npm run check` on a machine with node is the proof |
+
 ## Next Queue
 
 Append new follow-ups here, newest last. A heartbeat picks the top `[ ]` row of
@@ -105,6 +107,24 @@ the table above, not from this list.
   plus reply, not a filter on the empty reply.
 
 ## Log
+
+- 2026-12-12T15:20Z — Ava: the site's motion is now an engine part instead of a
+  habit. `@avante/motion` carries the springs, the once-only IntersectionObserver
+  reveal, the reduced-motion guard and the frame budget with its four scales
+  (`pickScale` from the device, `scaleWithinBudget` down one rung per overrun and
+  never back up on its own); `@avante/editorial` carries the ink-on-paper tokens,
+  the 64 px difference bars and the three primitives — work row, ghost title,
+  numbered pillar — as a class and data-attribute contract with one stylesheet.
+  `apps/web/ENGINE_WEB_CONTRACT.md` is the recipe: two imports, one `Reveal`,
+  one `pickScale`, and the two rules that are not negotiable (bars by
+  difference; no downscale, ever). `scripts/check-motion.mjs` is the gate, and
+  the three rules are their own set in `design/lint.js` so a tree that predates
+  them adopts them a directory at a time rather than going red on its history.
+  The site half is `patches/motion-gate/0001` against `2b9f197`: the same walk
+  over the vendored rules, refusing with exit 2 when the copy has none. Nothing
+  is proven by a run — this machine has no shell, so the engine's `npm run check`
+  and the patch's `git apply --check` are the first things to do on a machine
+  that has one.
 
 - 2026-12-12T13:10Z — Ava: item #4's read was taken on the live site, and it
   found two faults that no earlier pass could see because no earlier pass had a

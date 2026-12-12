@@ -1,0 +1,129 @@
+/* ---------------------------------------------------------------------------
+   @avante/editorial — the tokens.
+
+   One display face, one text face, one mono label face; black ink on white
+   paper; asterisks and parenthetical numbers as the only ornament. Every value
+   is a custom property so a surface can read them and a stylesheet can be
+   swapped without touching a component.
+
+   The two rules that are not negotiable:
+     - the bars are 64 px and they blend by difference, so they read on any
+       ground without a second colour;
+     - no media is ever scaled below its own resolution. There is no token for
+       a downscale because there is no downscale.
+   --------------------------------------------------------------------------- */
+
+:root {
+  /* ---------- the ground ---------- */
+  --ed-ink: #0b0b0b;
+  --ed-paper: #fff;
+  --ed-line: #0b0b0b24;
+  --ed-faint: #0b0b0b8f;
+
+  /* The dark section: a case page's ghost title block and the client wall. */
+  --ed-ink-inverse: #f4f2ec;
+  --ed-paper-inverse: #080808;
+
+  /* ---------- type ---------- */
+  --ed-display: var(--font-display, "Archivo", system-ui, sans-serif);
+  --ed-text: var(--font-body, "DM Sans", system-ui, sans-serif);
+  --ed-mono: var(--font-mono, ui-monospace, monospace);
+
+  /* A display size that is a function of the viewport, floored so a phone still
+     gets a poster and capped so a 4K panel does not get a billboard. */
+  --ed-display-size: clamp(2.6rem, 11.4vw, 11rem);
+  --ed-title-size: clamp(1.5rem, 3.2vw, 2.5rem);
+  --ed-body-size: clamp(0.95rem, 1.1vw, 1.0625rem);
+  --ed-label-size: 0.6875rem;
+
+  /* Tracking: display type closes, labels open. */
+  --ed-display-tracking: -0.035em;
+  --ed-label-tracking: 0.12em;
+
+  /* ---------- measure and gutters ---------- */
+  --ed-measure: 62ch;
+  --ed-wide: 92rem;
+  --ed-gutter: clamp(16px, 4.2vw, 56px);
+  --ed-grid: 4px;
+
+  /* ---------- the two fixed bars ---------- */
+  --ed-bar: 64px;
+  --ed-bar-blend: difference;
+
+  /* ---------- motion, from @avante/motion ---------- */
+  --ed-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ed-dur-fast: 120ms;
+  --ed-dur: 240ms;
+  --ed-dur-slow: 420ms;
+}
+
+/* A section that inverts: ink becomes paper and paper becomes ink, and the
+   hairlines invert with them. One block, so a dark section cannot half-invert. */
+[data-ed-ground="inverse"] {
+  --ed-ink: var(--ed-ink-inverse);
+  --ed-paper: var(--ed-paper-inverse);
+  --ed-line: #f4f2ec2e;
+  --ed-faint: #f4f2ec99;
+}
+
+/* ---------- the bars ---------- */
+
+.ed-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--ed-bar);
+  margin: 0;
+  padding: 0 var(--ed-gutter);
+  /* Difference against whatever is under it: no colour, no scrim, and the bar
+     stays legible over a photograph and over paper alike. */
+  color: #fff;
+  mix-blend-mode: var(--ed-bar-blend);
+  pointer-events: none;
+}
+
+.ed-bar[data-edge="top"] { top: 0; }
+.ed-bar[data-edge="bottom"] { bottom: 0; }
+
+/* Only the interactive children take a press: the bar itself must not eat one. */
+.ed-bar a,
+.ed-bar button { pointer-events: auto; }
+
+/* ---------- the type ---------- */
+
+.ed-display {
+  font-family: var(--ed-display);
+  font-size: var(--ed-display-size);
+  line-height: 0.88;
+  letter-spacing: var(--ed-display-tracking);
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.ed-label {
+  font-family: var(--ed-mono);
+  font-size: var(--ed-label-size);
+  letter-spacing: var(--ed-label-tracking);
+  text-transform: uppercase;
+  color: var(--ed-faint);
+}
+
+/* The asterisk that marks a footnoted section, and the number that marks an
+   index. Both are ornament with meaning: the asterisk always has a note. */
+.ed-mark { color: currentColor; }
+.ed-mark[data-kind="asterisk"] { font-feature-settings: "case" 1; }
+.ed-mark[data-kind="index"] { font-family: var(--ed-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- reduced motion: the whole contract in one block ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ed-dur-fast: 0ms;
+    --ed-dur: 0ms;
+    --ed-dur-slow: 0ms;
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@avante/editorial",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The engine's editorial layer: the black-on-white token set, the fixed 64 px difference bars, the work-row and case-page primitives and the numbered pillars. Tokens are CSS custom properties; the primitives are the class and data-attribute contract any page can render.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./tokens.css": "./src/tokens.css",
+    "./primitives": "./src/primitives.js"
+  },
+  "sideEffects": [
+    "./src/tokens.css"
+  ],
+  "files": [
+    "src",
+    "README.md"
+  ]
+}
