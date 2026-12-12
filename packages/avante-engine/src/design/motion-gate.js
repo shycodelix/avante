@@ -185,11 +185,15 @@ function declarationAt(source, index) {
   while (end < lines.length - 1 && !lines[end].includes(";")) {
     const next = lines[end + 1];
     if (/^\s*(?:[.#\[]|@media|@keyframes|\})/.test(next)) break;
-    // A continuation line (a value wrapped onto the next line) starts with a
-    // property name too (`opacity var(…),`), so this must not stop there when
-    // the current line is the property name itself awaiting its value.
+    // A fresh property name starts a new declaration — unless this line is
+    // itself the property name awaiting its value (`transition:` then a
+    // token), or the next line is a lone kill (`animation-duration: 0s;`)
+    // under a rule whose own line carries no value of its own. A selector
+    // line (`{`) above a declaration must never pull it in, so the walk
+    // stops at a block opener either way.
     const hereIsPropertyName = /(?:transition|animation|duration|delay)\s*[:=]\s*$/.test(lines[end].trimEnd());
-    if (!hereIsPropertyName && /^\s*[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(next)) break;
+    const nextIsLoneKill = /^\s*(?:transition|animation|duration|delay)[a-z-]*\s*:\s*(?:none|0s|0ms)\s*;\s*$/.test(next);
+    if (!hereIsPropertyName && !nextIsLoneKill && /^\s*[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(next)) break;
     end += 1;
     if (end - index > 6) break;
   }
