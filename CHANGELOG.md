@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- measured absorption — Outfit, reference easings, word rows that replay (a26b014)
 - the site's look and its motion come out as engine parts (64678cc)
 - the seven runtime middleware plugins and the free roster (deb8e01)
 - /ava, /sync and /skills; the shared memory and the gate in the contract (6a2d877)
@@ -153,6 +154,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8a092e4)
 - rebuild the avante engine (d9300f3)
 - rebuild the avante engine (e733462)
 - rebuild the avante engine (8253d22)
@@ -515,4 +517,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 729 commits scanned -->
+<!-- 732 commits scanned -->
