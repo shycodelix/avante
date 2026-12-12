@@ -215,8 +215,6 @@ export const MOTION_RULES = Object.freeze([
     applies: (file) => /\.(css|jsx?|tsx?)$/.test(file),
     // Token definitions themselves are exempt: the file that declares
     // --ed-dur-fast is where the number lives. So is a declaration whose whole
-    // Token definitions themselves are exempt: the file that declares
-    // --ed-dur-fast is where the number lives. So is a declaration whose whole
     // value is a token reference. Token-source files (the allowlist above)
     // are exempt on every rule: their numbers are the source of truth.
     test: (line, source, index, file) => {
@@ -229,14 +227,14 @@ export const MOTION_RULES = Object.freeze([
       // Every kill on the line is stripped, not just the first: a kill block
       // written on one line (`transition: none; animation-duration: 0s;`)
       // otherwise leaves the second `0s` standing as a typed duration.
-      const withoutKills = line.replace(/:\s*(?:none|0s|0ms)\b/g, ":");
-      if (withoutKills !== line && !/\b\d+(?:\.\d+)?(?:ms|s)\b/.test(withoutKills)) return false;
+      // The whole declaration is read (see `declarationAt`), so the kill
+      // check runs on it too: a kill split over lines still settles.
+      const decl = declarationAt(source, index);
+      const withoutKills = decl.replace(/:\s*(?:none|0s|0ms)\b/g, ":");
+      if (withoutKills !== decl && !/\b\d+(?:\.\d+)?(?:ms|s)\b/.test(withoutKills)) return false;
       // A token fallback `var(--ed-dur, 400ms)` reads its timing from the token
       // file first; the number after the comma is only the no-token default,
-      // so the whole declaration is a token read, not a typed duration. The
-      // declaration is read whole (see `declarationAt`), so a value split
-      // over lines still counts as one token timing.
-      const decl = declarationAt(source, index);
+      // so the whole declaration is a token read, not a typed duration.
       if (TOKEN_FALLBACK.test(decl)) return false;
       if (TOKEN_TIMING.test(decl)) return false;
       if (!HARDCODED_TIMING.test(decl)) return false;
