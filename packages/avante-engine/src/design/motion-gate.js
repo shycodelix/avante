@@ -168,6 +168,10 @@ function declarationAt(source, index) {
     start -= 1;
     if (index - start > 6) break;
   }
+  // Only a line that sits inside a declaration which started at or above it
+  // expands: a selector or block opener above the declaration must not pull
+  // the next declaration in and fire on its own line.
+  if (!/(?:transition|animation|duration|delay)\s*[:=]/i.test(lines[start])) return lines[index];
   // And down to the semicolon that ends this declaration, so a token on a
   // following line covers the first.
   let end = index;
