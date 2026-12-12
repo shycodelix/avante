@@ -153,6 +153,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1553da4)
 - rebuild the avante engine (bc39213)
 - rebuild the avante engine (aa4b6c2)
 - rebuild the avante engine (5eb1e05)
@@ -387,6 +388,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-055 records the site's half, committed at 8b8ccaa (8e61e6c)
 - R-054 says the gate moved and why (95b7fce)
 - R-049 — the a11y findings fixed at c1eb6be, the lab session persists (c941b79)
 - R-048 — the lab pull-up, the fourth short, the resume link (e972a1c)
@@ -503,4 +505,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 711 commits scanned -->
+<!-- 714 commits scanned -->
