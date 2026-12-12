@@ -27,7 +27,7 @@ jobs:
     # failing guard's own lines scroll past; this job runs the same chain
     # alone, one script per step, so CI names it. CI only — it never runs on
     # the device this repository is written on.
-    if: github.event_name == 'issues'
+    if: github.event_name == 'issues' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
