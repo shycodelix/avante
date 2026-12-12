@@ -91,6 +91,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- comment glob close, unref the timeout timer (72d80a6)
 - fake page this, stray comment close, fs import (0d48658)
 - disabled lanes carry their registry prices (545c87f)
 - token timings from the tables, stops match intent (e215f61)
@@ -190,6 +191,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (577e5fc)
 - rebuild the avante engine (46d3de1)
 - rebuild the avante engine (3d88fa9)
 - rebuild the avante engine (90c2e4d)
@@ -605,4 +607,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 893 commits scanned -->
+<!-- 896 commits scanned -->
