@@ -1,6 +1,6 @@
 {
   "name": "@shy/avante-engine-sdk",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Avante Engine browser SDK: the JavaScript runtime, quality tiers and the frame governor for the Rust core in crates/avante-engine, plus the core, async-io, render, physics-input and media-compute modules that mirror avante-runtime, and the web, app and ui-rune entry points a page or a host imports on its own.",
   "type": "module",
@@ -9,6 +9,8 @@
   "exports": {
     ".": { "types": "./types/index.d.ts", "default": "./src/index.js" },
     "./engine": { "types": "./types/engine.d.ts", "default": "./src/engine.js" },
+    "./worker": { "types": "./types/worker.d.ts", "default": "./src/worker.js" },
+    "./worker-host": { "types": "./types/worker-host.d.ts", "default": "./src/worker-host.js" },
     "./facade": { "types": "./types/facade.d.ts", "default": "./src/facade.js" },
     "./core": { "types": "./types/core.d.ts", "default": "./src/core.js" },
     "./async-io": { "types": "./types/async-io.d.ts", "default": "./src/async-io.js" },
@@ -24,7 +26,8 @@
     "./web": { "types": "./types/web.d.ts", "default": "./src/web.js" },
     "./app": { "types": "./types/app.d.ts", "default": "./src/app.js" },
     "./ui-rune": { "types": "./types/ui-rune.d.ts", "default": "./src/ui-rune.js" },
-    "./ai-cli": { "types": "./types/ai-cli.d.ts", "default": "./src/ai-cli.js" }
+    "./ai-cli": { "types": "./types/ai-cli.d.ts", "default": "./src/ai-cli.js" },
+    "./model": { "types": "./types/model.d.ts", "default": "./src/model.js" }
   },
   "sideEffects": false,
   "files": [

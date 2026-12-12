@@ -1,0 +1,12 @@
+[package]
+name = "avante-open-world"
+version = "0.1.0"
+edition = "2021"
+description = "Avante Open World — the Windows shell for the exported web build"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

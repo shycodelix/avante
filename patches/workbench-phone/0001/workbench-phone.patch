@@ -1,0 +1,60 @@
+diff --git a/components/RoomWalk.js b/components/RoomWalk.js
+index 0f91a2f..70703b3 100644
+--- a/components/RoomWalk.js
++++ b/components/RoomWalk.js
+@@ -637,6 +637,10 @@ export default function RoomWalk() {
+           done: [...(state.contract?.done || [])],
+         },
+         paused: Boolean(state.paused),
++        // The world's own answer, as a boolean. The rail's `aria-pressed` is an
++        // attribute, so reading it back gave the string "true" — true-looking
++        // and useless to a check that wants to know whether the phone is open.
++        phone: Boolean(phone),
+         // The ring cache's counters: a review of the streamed district can see
+         // whether the LRU is doing its job instead of guessing.
+         stream: ringStats(),
+diff --git a/scripts/test-phone-state.mjs b/scripts/test-phone-state.mjs
+new file mode 100644
+index 0000000..b60f97b
+--- /dev/null
++++ b/scripts/test-phone-state.mjs
+@@ -0,0 +1,25 @@
++/**
++ * The phone's state is a boolean, and the workbench reads it as one.
++ *
++ * This is a source check, not a browser flow: the flow needs a browser, and the
++ * patch set says plainly that it is unproven here. What this proves is the part
++ * that cannot depend on a viewport — the world publishes a boolean, and the
++ * check consumes a boolean instead of a string read back from an attribute.
++ */
++
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import test from "node:test";
++
++const room = readFileSync(new URL("../components/RoomWalk.js", import.meta.url), "utf8");
++const workbench = readFileSync(new URL("./workbench-browser.mjs", import.meta.url), "utf8");
++
++test("the world publishes the phone's state as a boolean", () => {
++  assert.match(room, /phone: Boolean\(phone\)/, "the debug state carries a boolean, not an attribute");
++  assert.match(room, /aria-pressed=\{phone\}/, "the rail button still carries the state for axe");
++});
++
++test("the workbench reads a boolean, and can tell 'open' from 'pressed'", () => {
++  assert.match(workbench, /phonePressed: .*=== "true"/, "the attribute is compared, not passed through");
++  assert.match(workbench, /phoneOpen:/, "the world's own state is read");
++});
+diff --git a/scripts/workbench-browser.mjs b/scripts/workbench-browser.mjs
+index 2e14344..3a9f1d1 100644
+--- a/scripts/workbench-browser.mjs
++++ b/scripts/workbench-browser.mjs
+@@ -45,7 +45,8 @@ function deskStateSummary() {
+       dock: document.querySelectorAll(".desk-dock-item").length,
+       room: document.querySelector(".rw")
+         ? {
+-            phonePressed: phoneButton()?.getAttribute("aria-pressed") ?? null,
++            phonePressed: phoneButton()?.getAttribute("aria-pressed") === "true",
++            phoneOpen: typeof state?.phone === "boolean" ? state.phone : null,
+             phoneOverlays: document.querySelectorAll(".ow-phone").length,
+             paused: typeof state?.paused === "boolean" ? state.paused : null,
+             driving: typeof state?.car?.active === "boolean" ? state.car.active : null,

@@ -4,14 +4,14 @@ version = 4
 
 [[package]]
 name = "avante-cli"
-version = "0.1.0"
+version = "0.4.0"
 dependencies = [
  "avante-engine",
 ]
 
 [[package]]
 name = "avante-engine"
-version = "0.1.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
  "wasm-bindgen",
@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "avante-runtime"
-version = "0.1.0"
+version = "0.4.0"
 dependencies = [
  "js-sys",
  "tokio",

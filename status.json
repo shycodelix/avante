@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "engine": {
+    "head": "f1cf578",
+    "subject": "build: rebuild the avante engine"
+  },
+  "run": {
+    "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
+  },
+  "queue": [
+    "- [x] site: apply `patches/telegram-bridge/` with the GitHub app, then confirm `check:llm` on main.",
+    "- [ ] site: send one real message from the owner's chat; the reply must open with an ack and name the lane and the model.",
+    "- [ ] avante: `buffy.yml` runs as the order worker — verify one dispatch end to end and the revert line in the reply.",
+    "- [ ] avante: `avante-sync --live` needs `GH_TOKEN` in the midnight run; today's three pin moves were made by hand.",
+    "- [ ] avante: turn the sponsor slot on in the bot and the CLI, then let the first `BUDGET.md` row record real income.",
+    "- [ ] site: browser check at 390 and 1440 DPR 2 for `/room`, `/os`, the world (needs Chromium's shared libraries, which need root).",
+    "- [ ] engine: Part B of engine-first adoption — worker and OffscreenCanvas, streaming instantiate, wasm-opt budget, benchmark harness.",
+    "- [ ] site: the 384 lint findings (desktop.css off-grid, raw durations, the idle animations)."
+  ],
+  "orders": [],
+  "sync": {
+    "line": "| 2026-12-10 | 96f50bb | shycodelix/avanteesports | 96f50bb | check-engine-pin --remote: ancestor of main | Vercel: site 200 |"
+  },
+  "memory": [
+    "owner: Andy, Telegram chat id 8576940346, handle shycodelix.",
+    "repos: shycodelix/avante (engine, default branch master), shycodelix-site, clipfarm, avanteesports.",
+    "site: https://shycodelix.vercel.app, deploys on push to main through Vercel, engine wasm served at /avante/avante_engine.wasm.",
+    "esports: https://avante-esports-w8d1fv.freebuff.site.",
+    "the engine builds its wasm from the pinned commit in .cache/avante-engine, never from a copy.",
+    "site changes land as patches/ on the engine repo: base and head SHAs in the README.",
+    "the check gate is npm test in the engine and check:llm plus the build in the site.",
+    "handover notes live only in .internal/HANDOVER_SUMMARY.md, never in a public file.",
+    "the queue is plans/nightly-queue.md; the sync ledger is .internal/SYNC_LEDGER.md.",
+    "the sponsor slot is not live yet, so every lane is a free one."
+  ],
+  "tasks": [
+    {
+      "id": "t1-worker-coding-step",
+      "title": "give the order worker a real coding step",
+      "state": "open",
+      "next": "dispatch one order with a patch and see it land"
+    },
+    {
+      "id": "t2-bot-voice",
+      "title": "ship the voice, the bits, the memory and /jobs",
+      "state": "open",
+      "next": "apply the site patch and try ten prompts from the phone"
+    }
+  ],
+  "generated": "2026-12-10T23:59:26.710Z",
+  "jobs": [
+    {
+      "id": "1",
+      "cron": "0 8 * * *",
+      "prompt": "check the repos",
+      "paused": false,
+      "lastRun": ""
+    }
+  ]
+}

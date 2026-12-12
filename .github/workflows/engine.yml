@@ -73,6 +73,48 @@ jobs:
         run: npm run build
       - name: Stamp the Engine manifest
         run: npm run manifest
+      # The rebuild and the manifest are committed before the JavaScript suite,
+      # not after it, and that order is the fix for a loop that cost three
+      # pushes: `test-pin-guard` reads the manifest through git, so on a commit
+      # that changed the SDK tree it compared the new sources against the
+      # manifest this job had only just written into the working tree — red, no
+      # commit-back, and the next push repeated it. Committing first makes the
+      # tree the suite reads the tree it built; a genuine failure still fails
+      # this job, it just no longer strands the artifacts behind it.
+      - name: Commit rebuilt artifacts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: |
+          git config user.name "avante engine"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/avante avante.manifest.json CHANGELOG.md
+          # A tree the rebuild did not change is not a commit. Saying so also
+          # keeps a run that reproduces the same bytes from looking like a push
+          # that failed.
+          if git diff --cached --quiet; then
+            echo "nothing to commit: the rebuild matches what is committed"
+            exit 0
+          fi
+          git commit -m "build: rebuild the avante engine"
+          # The push races every other writer on master: a claim lands while this
+          # builds and the push is refused as non-fast-forward, which made three
+          # green builds look red. The branch is therefore read and the commit
+          # replayed onto it *before* every attempt — a push tried first is a
+          # push refused by construction. Never forced: a rebase that cannot
+          # replay stops the job and names the line that stopped it.
+          for attempt in 1 2 3; do
+            git fetch --quiet origin master
+            if ! git rebase --autostash origin/master; then
+              echo "::error::the rebuild no longer replays onto origin/master"
+              exit 1
+            fi
+            if git push; then
+              echo "pushed the rebuild on attempt $attempt"
+              exit 0
+            fi
+            sleep $(( attempt * 5 ))
+          done
+          echo "::error::could not push the rebuild after three tries"
+          exit 1
       - name: Test
         # One retry, said out loud, as `ci.yml`'s engine job does: a flaky JS
         # subtest failing here used to strand the rebuild uncommitted, leaving
@@ -84,14 +126,49 @@ jobs:
           fi
           echo "::warning::npm test failed once; the runner is running it again before this step is called red"
           npm test
-      - name: Commit rebuilt artifacts
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+
+  # A baseline is a deliberate act, not a side effect of a push. When the media
+  # code outgrew its recorded numbers the gate went red and stayed red — the
+  # table no longer described the code that ships. This job records both tables
+  # on a real runner and commits them, which is how a regression is told apart
+  # from a change the baseline predates: someone asks for it, and the run
+  # summary carries the before/after rows. It never runs on a schedule, and a
+  # push that carries the marker asks for it without a click.
+  bench-record:
+    name: Record the bench baselines
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[record-benches]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            crates/avante-engine/target
+          key: engine-${{ hashFiles('crates/avante-engine/Cargo.lock') }}
+      - name: Record both baselines
+        working-directory: crates/avante-engine
+        run: |
+          cargo bench --locked --bench queries -- --baseline benches/queries.baseline.tsv
+          cargo bench --locked --bench media -- --baseline benches/media.baseline.tsv
+      - name: Commit the tables
         run: |
           git config user.name "avante engine"
           git config user.email "actions@users.noreply.github.com"
-          git add public/avante avante.manifest.json CHANGELOG.md
+          git add crates/avante-engine/benches/queries.baseline.tsv crates/avante-engine/benches/media.baseline.tsv
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "build: rebuild the avante engine"
+          git commit -m "chore(bench): record the baseline tables"
+          # The manifest stamp this push also started can land its own commit on
+          # master first, so the push is a merge-and-try, never a force: a rebase
+          # is not available here and a rejected push would strand the tables in
+          # a runner that is about to be recycled.
+          git pull --no-rebase origin master
           git push
 
   # A passing build on master is the only thing that makes a new engine real, so

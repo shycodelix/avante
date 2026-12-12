@@ -1,0 +1,25 @@
+diff --git a/engine.lock.json b/engine.lock.json
+index 36bd2b2..069d9d7 100644
+--- a/engine.lock.json
++++ b/engine.lock.json
+@@ -1,6 +1,6 @@
+ {
+   "repository": "shycodelix/avante",
+-  "revision": "96f50bbcdfa22b12d351ec4e496e66d54f4ceddb",
++  "revision": "8ea97e2ffad00e4a3f77686bcd22d7ba7e4c886b",
+   "artifact": {
+     "path": "public/avante/avante_engine.wasm",
+     "sha256": "90f9113677ea0640b1a7bdc30ea82564a4fbf27f31d8a3253f2987f7bff60ad5",
+diff --git a/public/avante/build.json b/public/avante/build.json
+index c06d98f..b00ca44 100644
+--- a/public/avante/build.json
++++ b/public/avante/build.json
+@@ -10,7 +10,7 @@
+   },
+   "upstream": {
+     "repository": "shycodelix/avante",
+-    "revision": "96f50bbcdfa22b12d351ec4e496e66d54f4ceddb"
++    "revision": "8ea97e2ffad00e4a3f77686bcd22d7ba7e4c886b"
+   },
+   "files": 23,
+   "exports": [

@@ -1,0 +1,88 @@
+# Avante Open World — the Windows binary.
+#
+# Builds the exported site into a Tauri shell and uploads the plain `.exe`
+# (`--no-bundle`, so no installer and no icon set is needed). Free tooling only:
+# Node, Rust (MIT/Apache-2.0), Tauri (MIT/Apache-2.0), windows-latest.
+#
+# The desktop app's own line points at `releases/latest`, so a tagged run also
+# attaches the binary to the release.
+#
+# The export runs as two steps, not as `npm run build:export`: that script sets
+# `NEXT_BUILD_MODE=export` inline, which is POSIX syntax, and the Windows runner
+# runs npm scripts through cmd.exe. Run 1 died on exactly that (`'NEXT_BUILD_MODE'
+# is not recognized`), so the mode is a step environment variable here.
+
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install the site
+        run: npm ci --no-audit --no-fund
+
+      - name: Export the site
+        env:
+          NEXT_BUILD_MODE: export
+        run: |
+          npm run prebuild
+          npx next build --webpack
+
+      - name: Check the export
+        run: |
+          if (-not (Test-Path out/index.html)) { throw "no out/index.html after the export" }
+          Get-ChildItem out | Select-Object -First 5 Name
+        shell: pwsh
+
+      - name: Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Rust build cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Build the .exe
+        run: npm exec --yes --package @tauri-apps/cli@^2 -- tauri build --no-bundle --target x86_64-pc-windows-msvc
+
+      - name: Name the artifact
+        shell: pwsh
+        run: |
+          $src = "src-tauri/target/x86_64-pc-windows-msvc/release/avante-open-world.exe"
+          if (-not (Test-Path $src)) { throw "no .exe at $src" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item $src dist/AVANTE_OPEN_WORLD-windows-x64.exe
+          Get-Item dist/AVANTE_OPEN_WORLD-windows-x64.exe | Select-Object Name, Length
+
+      - name: Upload the artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: avante-open-world-windows
+          path: dist/AVANTE_OPEN_WORLD-windows-x64.exe
+          if-no-files-found: error
+
+      - name: Attach it to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/AVANTE_OPEN_WORLD-windows-x64.exe

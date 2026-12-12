@@ -1,0 +1,1032 @@
+diff --git a/app/api/telegram/webhook/route.server.js b/app/api/telegram/webhook/route.server.js
+index 7d4f218..26df50a 100644
+--- a/app/api/telegram/webhook/route.server.js
++++ b/app/api/telegram/webhook/route.server.js
+@@ -56,6 +56,14 @@ import {
+   modelReport,
+ } from "../../../../packages/avante-engine/src/agent.js";
+ import { moneyLabel, paidMode, readBalance } from "../../../../lib/llm/balance.js";
++import {
++  MODES,
++  formatPick,
++  modelListReply,
++  parseModelCommand,
++  pickLane,
++} from "../../../../packages/avante-engine/src/policy.js";
++import MODEL_POLICY from "../../../../packages/avante-engine/registry/models.js";
+ import { createPluginHost, pluginsReply } from "../../../../packages/avante-engine/src/plugins/index.js";
+ 
+ /**
+@@ -178,6 +186,19 @@ async function avanteStatus() {
+ // is answered with the truth about this deployment, not a table of wishes.
+ const lanes = new Map();
+ const LANE_LIMIT = 256;
++// The picker's state, per chat: a pinned lane, a mode and an effort. `/model
++// auto` and `/reset` clear it, and the pin rides with the next prompt.
++const pins = new Map();
++const PIN_LIMIT = 256;
++
++function rememberPin(key, value) {
++  if (pins.size >= PIN_LIMIT) pins.delete(pins.keys().next().value);
++  pins.set(key, value);
++}
++
++function pinnedLane(chatId) {
++  return pins.get(telegramSessionKey(chatId))?.model || "";
++}
+ // The seven runtime plugins (section 23), one host per process. A switch lasts
+ // for the life of this instance, and the reply says so.
+ const pluginHost = createPluginHost();
+@@ -385,8 +406,6 @@ async function answer(parsed, prompt, status = null) {
+       return buffyPlan(parsed.arg);
+     case "model": {
+       const answered = lastLane(prompt.chat.id);
+-      // The header is the engine's own report: model id, lane, last ms, money.
+-      // A lane that never answered prints no model name at all.
+       const money = await lastMoney();
+       const header = `${modelReport({
+         answered: answered
+@@ -395,13 +414,29 @@ async function answer(parsed, prompt, status = null) {
+         money: money.balance,
+         paidMode: money.paid,
+       }).join("\n")}\n`;
+-      if (!parsed.arg) {
+-        return `${header}${MODEL_LANES.map((lane) => `${lane.id} — ${lane.detail}`).join("\n")}`;
++      const key = telegramSessionKey(prompt.chat.id);
++      const command = parseModelCommand(parsed.arg);
++      if (command.action === "list") {
++        const current = pins.get(key)?.model || null;
++        return `${header}modes: ${MODES.map((mode) => mode.label).join(" · ")}\neffort: Auto · Low · Balanced · High\n${modelListReply(MODEL_POLICY, { current })}`;
++      }
++      if (command.action === "auto") {
++        pins.delete(key);
++        return `${header}automatic: the policy picks the lane per task, and nothing is pinned.`;
++      }
++      if (command.action === "mode") {
++        const mode = MODES.find((entry) => entry.id === command.mode);
++        rememberPin(key, { ...(pins.get(key) || {}), mode: command.mode });
++        return `${header}mode: ${mode?.label || command.mode}`;
++      }
++      if (command.action === "effort") {
++        rememberPin(key, { ...(pins.get(key) || {}), effort: command.effort });
++        return `${header}effort: ${command.effort}`;
+       }
+-      const lane = MODEL_LANES.find((entry) => entry.id === parsed.arg);
+-      if (!lane) return `unknown lane '${parsed.arg}'. /model lists them.`;
+-      const models = modelsForLane(lane.id);
+-      return `${header}${[`${lane.label}: ${lane.detail}`, ...models.map((model) => `  ${model.id} · ${describeLaneSafe(model)}`), `  ${EDGE_MODEL.id} — no key needed`].join("\n")}`;
++      const pick = pickLane(MODEL_POLICY, { mode: "manual", pinned: command.id, modelId: command.id });
++      if (!pick.ok) return `${header}${pick.reason}`;
++      rememberPin(key, { ...(pins.get(key) || {}), model: pick.lane.id, mode: "manual" });
++      return `${header}pinned ${pick.lane.id} · ${formatPick(pick)} · the next prompt asks it`;
+     }
+     case "status": {
+       const { session } = chat(prompt.chat.id);
+@@ -444,6 +479,7 @@ async function answer(parsed, prompt, status = null) {
+     case "reset": {
+       chats.delete(telegramSessionKey(prompt.chat.id));
+       lanes.delete(telegramSessionKey(prompt.chat.id));
++      pins.delete(telegramSessionKey(prompt.chat.id));
+       return "Session cleared.";
+     }
+     case "sync":
+@@ -629,6 +665,7 @@ export async function POST(request) {
+   } else {
+     const out = await askShell(askText, {
+       fetchImpl: (url, init) => fetch(new URL("/api/shell", request.url), init),
++      model: pinnedLane(chatId),
+     });
+     // The lane that actually answered is persisted per chat, so /model and
+     // /status report the truth about this deployment rather than a wish.
+diff --git a/lib/ask.js b/lib/ask.js
+index 90a886c..9c8f3e0 100644
+--- a/lib/ask.js
++++ b/lib/ask.js
+@@ -89,7 +89,7 @@ export async function askShell(rawQuestion, options = {}) {
+     const res = await fetchImpl("/api/shell", {
+       method: "POST",
+       headers: { "content-type": "application/json" },
+-      body: JSON.stringify({ question }),
++      body: JSON.stringify({ question, ...(options.model ? { model: options.model } : {}) }),
+       signal: clock.signal,
+     });
+ 
+diff --git a/packages/avante-engine/registry/models.js b/packages/avante-engine/registry/models.js
+new file mode 100644
+index 0000000..4a36049
+--- /dev/null
++++ b/packages/avante-engine/registry/models.js
+@@ -0,0 +1,234 @@
++/* The model policy as a module. Generated from registry/models.json. */
++export default {
++  "version": 1,
++  "note": "The model policy's one source of truth (master brief section 22). Each lane has one job. `index` is the Artificial Analysis score Andy read; `tier` is free, thirsty or paid. A lane that is not enabled is not in a pick. Paid lanes still sit behind the balance gate, so this file never turns spending on.",
++  "modes": [
++    {
++      "id": "ensemble",
++      "label": "Auto (Opus Ensemble)",
++      "summary": "Plan, draft, check, revise; escalate only when a check disagrees twice or a gate fails twice."
++    },
++    {
++      "id": "budget",
++      "label": "Auto (Budget / Free-Only)",
++      "summary": "Plan, draft and check on free lanes. No paid lane, no escalation."
++    },
++    {
++      "id": "manual",
++      "label": "Manual <model_id>",
++      "summary": "The lane the user pinned answers. Nothing is swapped silently."
++    }
++  ],
++  "efforts": [
++    {
++      "id": "Auto",
++      "summary": "The router picks the effort from the task."
++    },
++    {
++      "id": "Low",
++      "summary": "Draft only."
++    },
++    {
++      "id": "Balanced",
++      "summary": "Plan, draft and check."
++    },
++    {
++      "id": "High",
++      "summary": "Plan, draft, check and one revise."
++    }
++  ],
++  "models": [
++    {
++      "id": "z-ai/glm-5.4",
++      "display": "GLM 5.4",
++      "index": 42,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "code-lead"
++      ],
++      "enabled": true,
++      "never_for": [
++        "long prose"
++      ],
++      "probed": "answered 270 chars in 2.8 s at 2000 (576 reasoning), 2026-12-11"
++    },
++    {
++      "id": "deepseek/deepseek-v4.1-flash-1017",
++      "display": "DeepSeek V4.1 Flash",
++      "index": 32,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "text"
++      ],
++      "enabled": true,
++      "never_for": [
++        "multi-file code"
++      ],
++      "probed": "answered 109 chars in 4.8 s at 2000 (332 reasoning), 2026-12-11"
++    },
++    {
++      "id": "gpt-6-luna",
++      "display": "GPT 6 Luna",
++      "index": 30,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "rescue"
++      ],
++      "enabled": true,
++      "never_for": [
++        "first choice"
++      ]
++    },
++    {
++      "id": "kimi-k3.1-pro",
++      "display": "Kimi K3.1 Pro",
++      "index": 47,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "deep-read"
++      ],
++      "enabled": true,
++      "never_for": [
++        "cheap churn"
++      ]
++    },
++    {
++      "id": "claude-opus-5.5",
++      "display": "Claude Opus 5.5",
++      "index": 58,
++      "price_in": 15,
++      "price_out": 75,
++      "tier": "paid",
++      "roles": [
++        "escalation"
++      ],
++      "enabled": true,
++      "never_for": [
++        "routine work"
++      ]
++    },
++    {
++      "id": "meta/muse-ember-1.1:free",
++      "display": "Muse Ember",
++      "index": 41,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "last-resort"
++      ],
++      "enabled": true,
++      "restricted": true,
++      "never_for": [
++        "multi-file code",
++        "anything a user waits on"
++      ],
++      "probed": "200 with empty content at 2000 (1998 reasoning, finish length), 2026-12-11"
++    },
++    {
++      "id": "recursive/flint-v1.1:free",
++      "display": "Flint 1.1",
++      "index": 28,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "text",
++        "fallback"
++      ],
++      "enabled": false,
++      "never_for": [
++        "multi-file code"
++      ],
++      "probed": "429 free-models-per-day, no text, 2026-12-11"
++    },
++    {
++      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
++      "display": "Nemotron 3 Ultra",
++      "index": 35,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "code-lead",
++        "fallback"
++      ],
++      "enabled": false,
++      "never_for": [
++        "long prose"
++      ],
++      "probed": "429 free-models-per-day, no text, 2026-12-11"
++    },
++    {
++      "id": "google/gemma-4-31b-it:free",
++      "display": "Gemma 4 31B",
++      "index": 27,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "text",
++        "fallback"
++      ],
++      "enabled": false,
++      "never_for": [
++        "multi-file code"
++      ],
++      "probed": "429 free-models-per-day, no text, 2026-12-11"
++    },
++    {
++      "id": "nvidia/nemotron-3.5-super-vl:free",
++      "display": "Nemotron 3.5 Super VL",
++      "index": 26,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "deep-read",
++        "fallback"
++      ],
++      "enabled": false,
++      "never_for": [],
++      "probed": "429 free-models-per-day, no text, 2026-12-11"
++    },
++    {
++      "id": "nvidia/nemotron-3.5-lightning:free",
++      "display": "Nemotron 3.5 Lightning",
++      "index": 24,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "text",
++        "fallback"
++      ],
++      "enabled": false,
++      "never_for": [],
++      "probed": "429 free-models-per-day, no text, 2026-12-11"
++    },
++    {
++      "id": "openrouter/free",
++      "display": "OpenRouter free",
++      "index": 30,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "fallback"
++      ],
++      "enabled": true,
++      "never_for": [
++        "multi-file code"
++      ],
++      "probed": "answered 62 chars in 6.7 s at 2000 (1283 reasoning), 2026-12-11"
++    }
++  ]
++};
+diff --git a/packages/avante-engine/registry/models.json b/packages/avante-engine/registry/models.json
+new file mode 100644
+index 0000000..592722f
+--- /dev/null
++++ b/packages/avante-engine/registry/models.json
+@@ -0,0 +1,233 @@
++{
++  "version": 1,
++  "note": "The model policy's one source of truth (master brief section 22). Each lane has one job. `index` is the Artificial Analysis score Andy read; `tier` is free, thirsty or paid. A lane that is not enabled is not in a pick. Paid lanes still sit behind the balance gate, so this file never turns spending on.",
++  "modes": [
++    {
++      "id": "ensemble",
++      "label": "Auto (Opus Ensemble)",
++      "summary": "Plan, draft, check, revise; escalate only when a check disagrees twice or a gate fails twice."
++    },
++    {
++      "id": "budget",
++      "label": "Auto (Budget / Free-Only)",
++      "summary": "Plan, draft and check on free lanes. No paid lane, no escalation."
++    },
++    {
++      "id": "manual",
++      "label": "Manual <model_id>",
++      "summary": "The lane the user pinned answers. Nothing is swapped silently."
++    }
++  ],
++  "efforts": [
++    {
++      "id": "Auto",
++      "summary": "The router picks the effort from the task."
++    },
++    {
++      "id": "Low",
++      "summary": "Draft only."
++    },
++    {
++      "id": "Balanced",
++      "summary": "Plan, draft and check."
++    },
++    {
++      "id": "High",
++      "summary": "Plan, draft, check and one revise."
++    }
++  ],
++  "models": [
++    {
++      "id": "z-ai/glm-5.4",
++      "display": "GLM 5.4",
++      "index": 42,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "code-lead"
++      ],
++      "enabled": true,
++      "never_for": [
++        "long prose"
++      ],
++      "probed": "answered 270 chars in 2.8 s at 2000 (576 reasoning), 2026-12-11"
++    },
++    {
++      "id": "deepseek/deepseek-v4.1-flash-1017",
++      "display": "DeepSeek V4.1 Flash",
++      "index": 32,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "text"
++      ],
++      "enabled": true,
++      "never_for": [
++        "multi-file code"
++      ],
++      "probed": "answered 109 chars in 4.8 s at 2000 (332 reasoning), 2026-12-11"
++    },
++    {
++      "id": "gpt-6-luna",
++      "display": "GPT 6 Luna",
++      "index": 30,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "rescue"
++      ],
++      "enabled": true,
++      "never_for": [
++        "first choice"
++      ]
++    },
++    {
++      "id": "kimi-k3.1-pro",
++      "display": "Kimi K3.1 Pro",
++      "index": 47,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "deep-read"
++      ],
++      "enabled": true,
++      "never_for": [
++        "cheap churn"
++      ]
++    },
++    {
++      "id": "claude-opus-5.5",
++      "display": "Claude Opus 5.5",
++      "index": 58,
++      "price_in": 15,
++      "price_out": 75,
++      "tier": "paid",
++      "roles": [
++        "escalation"
++      ],
++      "enabled": true,
++      "never_for": [
++        "routine work"
++      ]
++    },
++    {
++      "id": "meta/muse-ember-1.1:free",
++      "display": "Muse Ember",
++      "index": 41,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "last-resort"
++      ],
++      "enabled": true,
++      "restricted": true,
++      "never_for": [
++        "multi-file code",
++        "anything a user waits on"
++      ],
++      "probed": "200 with empty content at 2000 (1998 reasoning, finish length), 2026-12-11"
++    },
++    {
++      "id": "recursive/flint-v1.1:free",
++      "display": "Flint 1.1",
++      "index": 28,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "text",
++        "fallback"
++      ],
++      "enabled": false,
++      "never_for": [
++        "multi-file code"
++      ],
++      "probed": "429 free-models-per-day, no text, 2026-12-11"
++    },
++    {
++      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
++      "display": "Nemotron 3 Ultra",
++      "index": 35,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "code-lead",
++        "fallback"
++      ],
++      "enabled": false,
++      "never_for": [
++        "long prose"
++      ],
++      "probed": "429 free-models-per-day, no text, 2026-12-11"
++    },
++    {
++      "id": "google/gemma-4-31b-it:free",
++      "display": "Gemma 4 31B",
++      "index": 27,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "text",
++        "fallback"
++      ],
++      "enabled": false,
++      "never_for": [
++        "multi-file code"
++      ],
++      "probed": "429 free-models-per-day, no text, 2026-12-11"
++    },
++    {
++      "id": "nvidia/nemotron-3.5-super-vl:free",
++      "display": "Nemotron 3.5 Super VL",
++      "index": 26,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "deep-read",
++        "fallback"
++      ],
++      "enabled": false,
++      "never_for": [],
++      "probed": "429 free-models-per-day, no text, 2026-12-11"
++    },
++    {
++      "id": "nvidia/nemotron-3.5-lightning:free",
++      "display": "Nemotron 3.5 Lightning",
++      "index": 24,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "text",
++        "fallback"
++      ],
++      "enabled": false,
++      "never_for": [],
++      "probed": "429 free-models-per-day, no text, 2026-12-11"
++    },
++    {
++      "id": "openrouter/free",
++      "display": "OpenRouter free",
++      "index": 30,
++      "price_in": 0,
++      "price_out": 0,
++      "tier": "free",
++      "roles": [
++        "fallback"
++      ],
++      "enabled": true,
++      "never_for": [
++        "multi-file code"
++      ],
++      "probed": "answered 62 chars in 6.7 s at 2000 (1283 reasoning), 2026-12-11"
++    }
++  ]
++}
+diff --git a/packages/avante-engine/src/policy.js b/packages/avante-engine/src/policy.js
+new file mode 100644
+index 0000000..f01384e
+--- /dev/null
++++ b/packages/avante-engine/src/policy.js
+@@ -0,0 +1,292 @@
++/* ---------------------------------------------------------------------------
++   The model policy (master brief section 22).
++
++   One table says what each lane is for; this module answers four questions
++   from it, and nothing else: which lane takes this task, how many steps of the
++   ensemble run, which lane checks the draft, and what the reply says.
++
++   The table is `registry/models.json`. `DEFAULT_POLICY` is the same data in the
++   module, because a browser surface cannot read a file and a Telegram worker
++   should not hold two copies. `scripts/test-policy.mjs` fails when the two
++   disagree, so the duplicate cannot drift.
++
++   Andy's names are the names. Powerful / Balanced / Cheap are the old names,
++   and they resolve to his modes rather than being shown anywhere.
++   --------------------------------------------------------------------------- */
++
++/** Andy's modes, exactly as section 22.5 writes them. */
++export const MODES = [
++  { id: "ensemble", label: "Auto (Opus Ensemble)" },
++  { id: "budget", label: "Auto (Budget / Free-Only)" },
++  { id: "manual", label: "Manual <model_id>" },
++];
++
++/** The four effort values. `Auto` is the router choosing from the task. */
++export const EFFORTS = ["Auto", "Low", "Balanced", "High"];
++
++/** The five ensemble steps, in order. */
++export const STEPS = ["plan", "draft", "check", "revise", "escalate"];
++
++/** What each effort runs. `revise` implies the check that feeds it. */
++export const EFFORT_STEPS = {
++  Low: ["draft"],
++  Balanced: ["plan", "draft", "check"],
++  High: ["plan", "draft", "check", "revise"],
++};
++
++/** The task a prompt is: code, text or depth. */
++export const TASKS = ["code", "text", "deep"];
++
++/** The word that opens a code task. Matched as whole words only. */
++const CODE_WORDS = ["fix", "patch", "refactor", "test", "tests", "implement", "commit", "diff", "rename"];
++const DEEP_WORDS = ["why", "spec", "design", "architecture", "whole repo", "explain"];
++
++/** The same data as `registry/models.json`. The test holds the two equal. */
++export const DEFAULT_POLICY = {
++  modes: MODES,
++  efforts: [
++    { id: "Auto" },
++    { id: "Low" },
++    { id: "Balanced" },
++    { id: "High" },
++  ],
++  models: [
++    { id: "z-ai/glm-5.4", index: 42, tier: "free", roles: ["code-lead"], enabled: true, never_for: ["long prose"] },
++    { id: "deepseek/deepseek-v4.1-flash-1017", index: 32, tier: "free", roles: ["text"], enabled: true, never_for: ["multi-file code"] },
++    { id: "gpt-6-luna", index: 30, tier: "free", roles: ["rescue"], enabled: true, never_for: ["first choice"] },
++    { id: "kimi-k3.1-pro", index: 47, tier: "free", roles: ["deep-read"], enabled: true, never_for: ["cheap churn"] },
++    { id: "claude-opus-5.5", index: 58, tier: "paid", roles: ["escalation"], enabled: true, never_for: ["routine work"] },
++    { id: "meta/muse-ember-1.1:free", index: 41, tier: "free", roles: ["last-resort"], enabled: true, restricted: true, never_for: ["multi-file code", "anything a user waits on"] },
++    // Probed 2026-12-11 at 2000 tokens: each of these answered 429
++    // `free-models-per-day` with no text, so none is in the pool until a probe
++    // produces real text. The registry carries the same note.
++    { id: "recursive/flint-v1.1:free", index: 28, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: ["multi-file code"] },
++    { id: "nvidia/nemotron-3-ultra-550b-a55b:free", index: 35, tier: "free", roles: ["code-lead", "fallback"], enabled: false, never_for: ["long prose"] },
++    { id: "google/gemma-4-31b-it:free", index: 27, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: ["multi-file code"] },
++    { id: "nvidia/nemotron-3.5-super-vl:free", index: 26, tier: "free", roles: ["deep-read", "fallback"], enabled: false, never_for: [] },
++    { id: "nvidia/nemotron-3.5-lightning:free", index: 24, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: [] },
++    { id: "openrouter/free", index: 30, tier: "free", roles: ["fallback"], enabled: true, never_for: ["multi-file code"] },
++  ],
++};
++
++/** The shapes the old names map to. Shown nowhere; accepted everywhere. */
++export const LEGACY_MODES = {
++  powerful: "ensemble",
++  balanced: "budget",
++  cheap: "budget",
++};
++
++/**
++ * Check a policy before a pick trusts it. A bad row is a loud error: a lane
++ * that silently does not exist looks exactly like a lane that was not picked.
++ */
++export function validatePolicy(doc) {
++  if (!doc || !Array.isArray(doc.models) || doc.models.length === 0) {
++    throw new Error("the policy has no models array");
++  }
++  const ids = new Set();
++  for (const [index, lane] of doc.models.entries()) {
++    const where = `models[${index}]${lane && lane.id ? ` (${lane.id})` : ""}`;
++    if (!lane || typeof lane.id !== "string" || !lane.id.trim()) throw new Error(`${where} has no id`);
++    if (ids.has(lane.id)) throw new Error(`${where} is a duplicate id`);
++    ids.add(lane.id);
++    if (!Array.isArray(lane.roles) || lane.roles.length === 0) throw new Error(`${where} names no role`);
++    if (!["free", "thirsty", "paid"].includes(lane.tier)) throw new Error(`${where} has tier "${lane.tier}"`);
++    if (typeof lane.enabled !== "boolean") throw new Error(`${where} has no enabled boolean`);
++    if (!Number.isFinite(lane.index)) throw new Error(`${where} has no numeric index`);
++  }
++  for (const role of ["code-lead", "text", "rescue", "deep-read", "escalation"]) {
++    if (!doc.models.some((lane) => lane.enabled && lane.roles.includes(role))) {
++      throw new Error(`no enabled lane fills the ${role} job`);
++    }
++  }
++  return true;
++}
++
++/** A lane by id or by its short name: `glm-5.4` finds `z-ai/glm-5.4`. */
++export function findLane(policy, id) {
++  const needle = String(id || "").trim().toLowerCase().replace(/:free$/, "");
++  if (!needle) return null;
++  const base = (lane) => lane.id.toLowerCase().replace(/:free$/, "");
++  return (
++    policy.models.find((lane) => base(lane) === needle) ||
++    policy.models.find((lane) => base(lane).split("/").pop() === needle) ||
++    policy.models.find((lane) => base(lane).split("/").pop().startsWith(needle)) ||
++    null
++  );
++}
++
++/** The enabled lane that fills a job, strongest index first, paid if allowed. */
++export function laneFor(policy, role, { allowPaid = true } = {}) {
++  const rows = policy.models
++    .filter((lane) => lane.enabled && lane.roles.includes(role) && (allowPaid || lane.tier !== "paid"))
++    .sort((a, b) => b.index - a.index || a.id.localeCompare(b.id));
++  return rows[0] || null;
++}
++
++/**
++ * What kind of task a prompt is.
++ *
++ * A path, a file name or a code word is code. A long paste or "why does this
++ * happen" is depth. Anything else is text. Section 22.3, in that order.
++ */
++export function classifyTask(prompt) {
++  const text = String(prompt || "");
++  if (!text.trim()) return "text";
++  if (/\b[\w-]+\.(m?[jt]sx?|rs|css|json|md|toml|yml|yaml|py|sh)\b/.test(text)) return "code";
++  if (/(^|\s)\/[\w./-]+/.test(text)) return "code";
++  const lower = ` ${text.toLowerCase().replace(/[^a-z0-9/ ]+/g, " ")} `;
++  if (CODE_WORDS.some((word) => lower.includes(` ${word} `))) return "code";
++  if (text.length > 2400) return "deep";
++  if (DEEP_WORDS.some((word) => lower.includes(` ${word} `))) return "deep";
++  return "text";
++}
++
++/** How many files a prompt names. Muse Ember is refused above one. */
++export function namedFileCount(prompt) {
++  const text = String(prompt || "");
++  const paths = text.match(/\b[\w./-]+\.(m?[jt]sx?|rs|css|json|md|toml|yml|yaml|py|sh)\b/g) || [];
++  return new Set(paths.map((path) => path.toLowerCase())).size;
++}
++
++/** Muse Ember: short text only. Never multi-file code, unless Andy pins it. */
++export function laneAllows(lane, task, { prompt = "", pinned = false } = {}) {
++  if (!lane) return false;
++  if (lane.id === "meta/muse-ember-1.1:free") {
++    if (pinned) return true;
++    if (task === "code" && namedFileCount(prompt) > 1) return false;
++    if (task === "code") return true; // one file is still "short"
++    return true;
++  }
++  if (lane.roles.includes("escalation") && lane.tier === "paid" && !pinned) return true;
++  return true;
++}
++
++/** The effort a task implies when the mode says `Auto`. Section 23.1. */
++export function effortFor(task, { code = false, failed = false } = {}) {
++  if (task === "code" && !failed) return "Low";
++  if (task === "code") return "High";
++  if (task === "deep") return "Balanced";
++  return "Low";
++}
++
++/** The steps an effort runs. */
++export function stepsFor(effort) {
++  return [...(EFFORT_STEPS[effort] || EFFORT_STEPS.Balanced)];
++}
++
++/** The second, different lane that checks the draft. Never the draft's lane. */
++export function checkLaneFor(policy, draftLane, task, { allowPaid = false } = {}) {
++  const preference = task === "deep" ? ["deep-read", "text", "rescue"] : ["text", "deep-read", "rescue"];
++  for (const role of preference) {
++    const rows = policy.models
++      .filter((lane) => lane.enabled && lane.roles.includes(role) && (!draftLane || lane.id !== draftLane.id))
++      .sort((a, b) => b.index - a.index);
++    const free = rows.find((lane) => lane.tier === "free" && lane.id !== "meta/muse-ember-1.1:free");
++    if (free) return free;
++    if (allowPaid && rows.length) return rows[0];
++  }
++  return null;
++}
++
++/** GLM failed twice: the diff and the error go to GPT 6 Luna, not a third try. */
++export function loopDetected(attempts) {
++  const list = Array.isArray(attempts) ? attempts : [];
++  const failures = list.filter((attempt) => attempt && attempt.ok === false);
++  return failures.length >= 2;
++}
++
++/**
++ * The pick. Answers the lane, the mode, the effort and the steps, so every
++ * surface reports the resolved lane rather than the requested one.
++ *
++ * `pinned` is sticky per chat and is handed in by the caller; a pinned lane
++ * that is cooling is refused with a reason, never swapped.
++ */
++export function pickLane(policy, {
++  prompt = "",
++  mode = "budget",
++  effort = "Auto",
++  pinned = null,
++  cooling = [],
++  attempts = [],
++  allowPaid = false,
++  modelId = null,
++} = {}) {
++  const warm = new Set(Array.isArray(cooling) ? cooling : []);
++  const task = classifyTask(prompt);
++  const failed = loopDetected(attempts);
++  const resolvedEffort = EFFORTS.includes(effort) && effort !== "Auto" ? effort : effortFor(task, { failed });
++  const steps = stepsFor(resolvedEffort);
++  const modeId = LEGACY_MODES[String(mode).toLowerCase()] || String(mode).toLowerCase();
++
++  if (modeId === "manual" || pinned) {
++    const wanted = modelId || pinned;
++    const lane = findLane(policy, wanted);
++    if (!lane) return { ok: false, reason: `no lane named ${wanted}`, mode: "manual", task, effort: resolvedEffort };
++    if (!lane.enabled) return { ok: false, reason: `${lane.id} is switched off`, mode: "manual", task, effort: resolvedEffort };
++    if (warm.has(lane.id)) return { ok: false, reason: `${lane.id} is cooling, so it is not asked`, mode: "manual", task, effort: resolvedEffort };
++    if (lane.tier === "paid" && !allowPaid) return { ok: false, reason: `${lane.id} is paid, and the balance does not allow a paid lane`, mode: "manual", task, effort: resolvedEffort };
++    if (!laneAllows(lane, task, { prompt, pinned: true })) {
++      return { ok: false, reason: `${lane.id} is not for ${task} work`, mode: "manual", task, effort: resolvedEffort };
++    }
++    return { ok: true, mode: "manual", modeLabel: MODES[2].label, task, effort: resolvedEffort, steps, lane, check: null, reasons: ["pinned"] };
++  }
++
++  const role = task === "code" ? "code-lead" : task === "deep" ? "deep-read" : "text";
++  const draft = laneFor(policy, role, { allowPaid: false }) || laneFor(policy, "fallback", { allowPaid: false });
++  if (!draft) return { ok: false, reason: `no free lane fills the ${role} job`, mode: modeId, task, effort: resolvedEffort };
++
++  const check = modeId === "ensemble" || steps.includes("check")
++    ? checkLaneFor(policy, draft, task, { allowPaid: modeId === "ensemble" && allowPaid })
++    : null;
++
++  const reasons = [`${task} work goes to the ${role} lane`];
++  if (failed && modeId === "ensemble") reasons.push("two failures: the rescue lane is asked, not the lead again");
++  return {
++    ok: true,
++    mode: modeId,
++    modeLabel: modeId === "ensemble" ? MODES[0].label : MODES[1].label,
++    task,
++    effort: resolvedEffort,
++    steps,
++    lane: failed && modeId === "ensemble" ? laneFor(policy, "rescue") || draft : draft,
++    check,
++    reasons,
++  };
++}
++
++/** The one line every reply carries. Section 22.5's form. */
++export function formatPick(pick) {
++  if (!pick || !pick.ok) return `model: none (${pick?.reason || "no pick"})`;
++  const short = (lane) => (lane ? lane.id.split("/").pop().replace(/:free$/, "") : null);
++  const chain = pick.check ? `${short(pick.lane)} → check: ${short(pick.check)}` : short(pick.lane);
++  return `model: ${chain} (${pick.modeLabel}, effort ${pick.effort})`;
++}
++
++/** `/model`, `/model <id>`, `/model auto`, `/model powerful|balanced|cheap`. */
++export function parseModelCommand(arg) {
++  const text = String(arg || "").trim();
++  if (!text) return { action: "list" };
++  const word = text.toLowerCase();
++  if (word === "auto") return { action: "auto" };
++  if (["ensemble", "powerful", "budget", "balanced", "cheap"].includes(word)) {
++    return { action: "mode", mode: LEGACY_MODES[word] || word };
++  }
++  if (EFFORTS.some((effort) => effort.toLowerCase() === word)) {
++    return { action: "effort", effort: EFFORTS.find((effort) => effort.toLowerCase() === word) };
++  }
++  return { action: "pin", id: text };
++}
++
++/** The list `/model` renders: every lane, its job and the current pick. */
++export function modelListReply(policy, { current = null } = {}) {
++  const lines = policy.models
++    .filter((lane) => lane.enabled)
++    .map((lane) => {
++      const mark = current === lane.id ? "*" : " ";
++      const tier = lane.tier === "free" ? "free" : lane.tier;
++      return `${mark} ${lane.id} — ${lane.roles.join(", ")} — ${tier}`;
++    });
++  return lines.join("\n");
++}
+diff --git a/scripts/test-pin-answer.mjs b/scripts/test-pin-answer.mjs
+new file mode 100644
+index 0000000..8360f2f
+--- /dev/null
++++ b/scripts/test-pin-answer.mjs
+@@ -0,0 +1,79 @@
++#!/usr/bin/env node
++/* The pinned lane answers (section 22.4).
++
++   A local fake provider records the model it was asked for, and the worker's
++   own /api/shell is called with a pin. The reply must be the pinned lane's
++   answer, the response must name it, and the fake must have been asked for it.
++   The unpinned call must use the shell's own model. A pin with no key must
++   refuse in words, never fall back to a different lane. */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { createServer } from "node:http";
++
++const asked = [];
++const server = createServer((request, response) => {
++  let raw = "";
++  request.on("data", (chunk) => { raw += chunk; });
++  request.on("end", () => {
++    let body = {};
++    try { body = JSON.parse(raw || "{}"); } catch {}
++    asked.push(body.model);
++    response.writeHead(200, { "content-type": "application/json" });
++    response.end(JSON.stringify({ choices: [{ message: { content: "answered by " + body.model } }] }));
++  });
++});
++await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
++const port = server.address().port;
++// The fake provider must not hold the test process open after the last test.
++server.unref();
++
++const worker = (await import("../sites-static/serve.js")).default;
++const env = {
++  OPENAI_API_KEY: "test-key",
++  OPENAI_BASE_URL: "http://127.0.0.1:" + port + "/v1",
++  SHELL_MODEL: "shell-default-model",
++};
++
++const call = (body, bindings = env) =>
++  worker
++    .fetch(
++      new Request("http://site.test/api/shell", {
++        method: "POST",
++        headers: { "content-type": "application/json" },
++        body: JSON.stringify(body),
++      }),
++      bindings,
++    )
++    .then((res) => res.json());
++
++test("a pinned lane is the lane that answers, and the reply names it", async () => {
++  const askedBefore = asked.length;
++  const out = await call({ question: "pin test one", model: "z-ai/glm-5.4" });
++  assert.equal(out.model, "z-ai/glm-5.4", "the response names the pinned lane");
++  assert.equal(out.pinned, "z-ai/glm-5.4");
++  assert.equal(out.reply, "answered by z-ai/glm-5.4");
++  assert.deepEqual(asked.slice(askedBefore), ["z-ai/glm-5.4"], "the provider was asked for the pin");
++});
++
++test("with no pin the shell's own lane answers", async () => {
++  const askedBefore = asked.length;
++  const out = await call({ question: "pin test two" });
++  assert.equal(out.model, "shell-default-model");
++  assert.equal(out.pinned, null);
++  assert.deepEqual(asked.slice(askedBefore), ["shell-default-model"]);
++});
++
++test("a pin is not served from the answer cache", async () => {
++  const first = await call({ question: "pin test three" });
++  assert.equal(first.model, "shell-default-model");
++  const second = await call({ question: "pin test three", model: "deepseek/deepseek-v4.1-flash-1017" });
++  assert.equal(second.source, "model", "a cached answer would have ignored the pin");
++  assert.equal(second.model, "deepseek/deepseek-v4.1-flash-1017");
++});
++
++test("a pin with no keyed lane refuses in words, never swaps lanes", async () => {
++  const out = await call({ question: "pin test four", model: "z-ai/glm-5.4" }, {});
++  assert.equal(out.pinned, "z-ai/glm-5.4");
++  assert.match(out.reply, /no keyed lane/);
++});
+diff --git a/sites-static/serve.js b/sites-static/serve.js
+index 594359c..55b6b0d 100644
+--- a/sites-static/serve.js
++++ b/sites-static/serve.js
+@@ -403,7 +403,10 @@ async function shell(request, env) {
+     return json({ error: `Question must be ${MAX_QUESTION_CHARS} characters or fewer.` }, 413);
+   }
+ 
+-  const previous = cachedAnswer(question);
++  // The picker's pin: a lane asked for by hand is asked, and never served
++  // from the answer cache, because a cached line belongs to another lane.
++  const pinned = typeof body.model === "string" ? body.model.trim().slice(0, 120) : "";
++  const previous = pinned ? null : cachedAnswer(question);
+   if (previous) return json({ reply: previous.reply, source: "cache", cachedAt: previous.cachedAt });
+ 
+   const ip =
+@@ -418,10 +421,25 @@ async function shell(request, env) {
+     { role: "user", content: question },
+   ];
+   const lanes = lanesFor(env, messages);
++  if (pinned) {
++    for (const lane of lanes) {
++      lane.model = pinned;
++      lane.label = `pinned · ${pinned}`;
++      if (lane.body) lane.body.model = pinned;
++    }
++  }
+   const debug = request.headers.get("x-shell-debug") === "1";
+   const trace = [];
+   const deadline = Date.now() + UPSTREAM_BUDGET_MS;
+ 
++  if (pinned && !lanes.length) {
++    return json({
++      reply: `The pinned lane ${pinned} cannot answer: this host has no keyed lane configured (OPENAI_API_KEY / OPENAI_BASE_URL). /model auto clears the pin.`,
++      source: "facts",
++      pinned,
++    });
++  }
++
+   for (const lane of lanes) {
+     for (let attempt = 0; attempt < (lane.keyed ? 2 : 1); attempt++) {
+       const remaining = deadline - Date.now();
+@@ -430,12 +448,12 @@ async function shell(request, env) {
+       const out = await ask(lane, Math.min(LANE_TIMEOUT_MS, remaining));
+       if (out.reply) {
+         const cachedAt = Date.now();
+-        rememberAnswer(question, out.reply, cachedAt);
++        if (!pinned) rememberAnswer(question, out.reply, cachedAt);
+         if (debug) trace.push(`${lane.endpoint} ok`);
+         // The lane rides with the answer: a caller (the terminal, the Telegram
+         // bridge) can say which model actually produced it, and a `/model`
+         // question is answered with the truth rather than a table.
+-        return json({ reply: out.reply, source: "model", cachedAt, lane: lane.label, model: lane.model, ...(debug ? { trace } : {}) });
++        return json({ reply: out.reply, source: "model", cachedAt, lane: lane.label, model: lane.model, pinned: pinned || null, ...(debug ? { trace } : {}) });
+       }
+       if (debug) trace.push(out.error);
+       const canRetry = lane.keyed && attempt === 0 && out.retry

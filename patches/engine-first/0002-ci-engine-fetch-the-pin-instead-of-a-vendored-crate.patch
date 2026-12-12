@@ -1,0 +1,161 @@
+From 1501243a9f94bea23a65b07feafb7ecf571a5315 Mon Sep 17 00:00:00 2001
+From: avante-sync <avante-sync@users.noreply.github.com>
+Date: Wed, 9 Dec 2026 21:21:14 +0000
+Subject: [PATCH 2/4] ci(engine): fetch the pin instead of a vendored crate
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The rebuild job, the scheduled pin job and the wasm job all named
+`crates/avante-engine`, which no longer exists. They now ask
+`scripts/fetch-engine.sh` for the checkout and run the engine's tests there, and
+the rebuild cache holds `.cache/avante-engine` keyed by `engine.lock.json`.
+
+The export list drops the crate and carries the pin and the two scripts that
+turn it into a checkout, so an exported tree builds the same commit.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ .github/workflows/build-engine.yml        | 23 +++++++++++++----------
+ .github/workflows/ci.yml                  |  6 +++---
+ .github/workflows/wasm.yml                |  4 +++-
+ packages/avante-engine/scripts/export.mjs | 14 +++++++++-----
+ 4 files changed, 28 insertions(+), 19 deletions(-)
+
+diff --git a/.github/workflows/build-engine.yml b/.github/workflows/build-engine.yml
+index 2317ede..d385bfe 100644
+--- a/.github/workflows/build-engine.yml
++++ b/.github/workflows/build-engine.yml
+@@ -1,11 +1,11 @@
+ name: Build engine artifact
+ 
+-# An engine bump is three files that have to move together: the pin in
+-# engine.lock.json, the sources under crates/avante-engine, and the two committed
+-# artifacts the page loads. Only the last one needs a Rust toolchain, which is why
+-# it happens here: push the sources, dispatch this with the upstream revision, and
+-# the artifacts land in the same commit as the pin. `wasm.yml` handles the case
+-# where the sources moved on their own; this handles the case where the pin did.
++# An engine bump is two things that have to move together: the pin in
++# engine.lock.json and the two committed artifacts the page loads. The sources
++# are not in this repository — the build fetches the engine at the pin — so a
++# dispatch with an upstream revision is all it takes, and the artifacts land in
++# the same commit as the pin. `wasm.yml` handles the case where the engine moved
++# on its own; this handles the case where the pin did.
+ on:
+   workflow_dispatch:
+     inputs:
+@@ -107,13 +107,14 @@ jobs:
+           # value of the whole script in addition to anything it logs, so
+           # `VERSION` came out as "0.2.130\nundefined" and `cargo install` refused
+           # it. The shape check below is the same mistake caught one step later.
++          ENGINE=$(bash scripts/fetch-engine.sh)
+           VERSION=$(node -e '
+             const fs = require("fs");
+-            const toml = fs.readFileSync("crates/avante-engine/Cargo.toml", "utf8");
++            const toml = fs.readFileSync(process.argv[1], "utf8");
+             const m = /wasm-bindgen\s*=\s*\{\s*version\s*=\s*"([0-9.]+)"/.exec(toml);
+-            if (!m) { console.error("crates/avante-engine/Cargo.toml names no wasm-bindgen version"); process.exit(1); }
++            if (!m) { console.error("the engine crate names no wasm-bindgen version"); process.exit(1); }
+             process.stdout.write(m[1]);
+-          ')
++          ' "$ENGINE/crates/avante-engine/Cargo.toml")
+           case "$VERSION" in
+             [0-9]*.[0-9]*.[0-9]*) ;;
+             *) echo "::error::wasm-bindgen version read as '$VERSION'"; exit 1 ;;
+@@ -125,7 +126,9 @@ jobs:
+           wasm-bindgen --version
+ 
+       - name: Test the crate natively
+-        run: cargo test --manifest-path crates/avante-engine/Cargo.toml --locked
++        run: |
++          ENGINE=$(bash scripts/fetch-engine.sh)
++          cargo test --manifest-path "$ENGINE/crates/avante-engine/Cargo.toml" --locked
+ 
+       - name: Build and stamp both artifacts
+         run: bash scripts/build-avante.sh
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 2f77d28..ac106a7 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -394,8 +394,8 @@ jobs:
+           path: |
+             ~/.cargo/registry
+             ~/.cargo/bin/wasm-bindgen
+-            crates/avante-engine/target
+-          key: engine-rebuild-${{ runner.os }}-wb0.2.130-${{ hashFiles('rust-toolchain.toml', 'crates/avante-engine/Cargo.lock') }}
++            .cache/avante-engine
++          key: engine-rebuild-${{ runner.os }}-wb0.2.130-${{ hashFiles('rust-toolchain.toml', 'engine.lock.json') }}
+       # The cache restores whatever wasm-bindgen it saved, and a glue produced by
+       # another version differs byte for byte — which is exactly what a red
+       # rebuild guard reported while a fresh build elsewhere was green. Ask for
+@@ -411,6 +411,6 @@ jobs:
+       - name: The committed module is what the crate builds
+         run: |
+           if ! git diff --exit-code -- public/avante engine.lock.json; then
+-            echo "::error::public/avante does not match a fresh build of crates/avante-engine — run npm run engine:rebuild and commit the result"
++            echo "::error::public/avante does not match a fresh build of the engine at the pin — run npm run engine:rebuild and commit the result"
+             exit 1
+           fi
+diff --git a/.github/workflows/wasm.yml b/.github/workflows/wasm.yml
+index 760236f..6919b8c 100644
+--- a/.github/workflows/wasm.yml
++++ b/.github/workflows/wasm.yml
+@@ -138,7 +138,9 @@ jobs:
+         run: command -v wasm-bindgen || cargo install wasm-bindgen-cli --version 0.2.130 --locked
+       - name: Test Avante Engine
+         if: steps.avante-fresh.outputs.skip != 'true'
+-        run: cargo test --manifest-path crates/avante-engine/Cargo.toml --locked
++        run: |
++          ENGINE=$(bash scripts/fetch-engine.sh)
++          cargo test --manifest-path "$ENGINE/crates/avante-engine/Cargo.toml" --locked
+       - name: Build Avante Engine artifacts
+         if: steps.avante-fresh.outputs.skip != 'true'
+         run: bash scripts/build-avante.sh
+diff --git a/packages/avante-engine/scripts/export.mjs b/packages/avante-engine/scripts/export.mjs
+index 632ff41..17a309e 100644
+--- a/packages/avante-engine/scripts/export.mjs
++++ b/packages/avante-engine/scripts/export.mjs
+@@ -4,9 +4,9 @@
+ 
+    The layout is the *same* layout as this repo, on purpose. The build, stamp,
+    guard and smoke scripts are path-relative to the repository root
+-   (`crates/avante-engine`, `public/avante`, `lib/avante`, `scripts/…`), so an
++   (`engine.lock.json`, `public/avante`, `lib/avante`, `scripts/…`), so an
+    export that flattened them into `crate/` and `artifacts/` produced a tree
+-   whose own scripts could not find the crate they were supposed to build. A
++   whose own scripts could not find the pin they were supposed to build. A
+    copied script has to run unchanged in the copy, or the copy is not an export.
+ 
+    So: preserve the paths, write a root `package.json` that wires the scripts up,
+@@ -44,7 +44,11 @@ const LAYOUT = [
+   // copy but loses the only record of which engine revision it came from.
+   "packages/avante-engine/VENDOR.md",
+   "packages/avante-engine/scripts/vendor-media.mjs",
+-  "crates/avante-engine",
++  // The engine's Rust is not copied: the export carries the pin and the two
++  // scripts that turn it into a checkout, so the copy builds the same commit.
++  "engine.lock.json",
++  "scripts/fetch-engine.sh",
++  "scripts/engine-cache.mjs",
+   "public/avante/avante_engine.wasm",
+   "public/avante/build.json",
+   "public/avante/pkg",
+@@ -112,7 +116,7 @@ scripts in \`scripts/\` run here unchanged.
+ | Path | What it is |
+ | --- | --- |
+ | \`packages/avante-engine/src/\` | The JavaScript runtime (\`engine.js\`), the device/tier facade (\`facade.js\`), the sensitivity catalogue (\`sensitivity.js\`), the adaptive device profiler and frame governor (\`device.js\`), the procedural districts (\`procgen.js\`), the asset registry (\`assets.js\`), the vehicle catalogue (\`vehicles.js\`), contracts and heat (\`contracts.js\`), the spec-sheet recompiler (\`asakura.js\`) and the barrel. |
+-| \`crates/avante-engine/\` | The Rust core: ECS, physics, vehicle model, the raw ABI, optional wasm-bindgen bindings. |
++| \`engine.lock.json\` | The pin: the \`shycodelix/avante\` commit the module is built from, fetched by \`scripts/fetch-engine.sh\`. |
+ | \`public/avante/\` | The committed artifacts: the import-free raw module, the wasm-bindgen pair, and \`build.json\`. |
+ | \`lib/avante/\` | Two-line re-export shims kept so the site's imports stayed unchanged. |
+ | \`scripts/\` | \`build-avante.sh\` (raw → copy → bindings → stamp → check), \`smoke-avante.mjs\`. |
+@@ -125,7 +129,7 @@ npm test        # cargo test + check + smoke
+ Read \`EXTRACTION.md\` for the boundary: what is engine, what stayed with the site.
+ `);
+ 
+-  writeFileSync(join(target, ".gitignore"), "crates/avante-engine/target/\nnode_modules/\n");
++  writeFileSync(join(target, ".gitignore"), ".cache/avante-engine/\nnode_modules/\n");
+   console.log("wrote package.json, README.md and .gitignore");
+ }
+ 

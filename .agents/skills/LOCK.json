@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "updated": "2026-12-09",
+  "note": "The eight agent skills, vendored from upstream at the commits below. A re-pull is a decision: change a commit here, copy the folder again, and update the licences.json entry in the same commit. Do not edit a vendored skill; put our differences in .agents/skills/<name>-shy/.",
+  "skills": [
+    {
+      "name": "remocn",
+      "title": "Remocn",
+      "repo": "https://github.com/Remocn/remocn",
+      "commit": "dcb684f238c6217c7e6e6e96195d1b25def9a998",
+      "licence": "MIT",
+      "licenceFile": "licences/remocn-LICENSE.txt",
+      "path": ".agents/skills/remocn",
+      "copied": "2026-12-09",
+      "took": "plugins/remocn/skills/ (add, changelog, remocn, setup, video)",
+      "omitted": "the Next.js docs site and the Dockerfile; the skills do not need them"
+    },
+    {
+      "name": "cc-skills",
+      "title": "cc-skills",
+      "repo": "https://github.com/samber/cc-skills",
+      "commit": "e5d716ee487337a59875121469094e8fa0e84fbe",
+      "licence": "MIT",
+      "licenceFile": "licences/cc-skills-LICENSE.txt",
+      "path": ".agents/skills/cc-skills",
+      "copied": "2026-12-09",
+      "took": "skills/frontend-design-deslop, skills/skill-progressive-disclosure-design",
+      "omitted": "the copywriting, research and ops skills; the brief says take the design and frontend ones"
+    },
+    {
+      "name": "awesome-motion-design",
+      "title": "Awesome Motion Design",
+      "repo": "https://github.com/frankxai/awesome-motion-design-agent-skills",
+      "commit": "f34fb2581199634686df6df53e3093fc92f53b95",
+      "licence": "CC0-1.0",
+      "licenceFile": "licences/awesome-motion-design-LICENSE.txt",
+      "path": ".agents/skills/awesome-motion-design",
+      "copied": "2026-12-09",
+      "took": "skills/ (generative-media-director, motion-director, remotion-video-agent, site-motion-excellence-director, web-motion-auditor)",
+      "omitted": "the plugin manifests and the business case"
+    },
+    {
+      "name": "spotkit",
+      "title": "Spotkit",
+      "repo": "https://github.com/Devesh-Shirsath/spotkit",
+      "commit": "f9b6a611e14c68a88fae44b4c67777a25b9c1d2c",
+      "licence": "MIT",
+      "licenceFile": "licences/spotkit-LICENSE.txt",
+      "path": ".agents/skills/spotkit",
+      "copied": "2026-12-09",
+      "took": "SKILL.md, SPEC.md, assets, examples, references, icons.py, build.py, check.py",
+      "omitted": "site/ (the demo page)"
+    },
+    {
+      "name": "better-design",
+      "title": "Better Design",
+      "repo": "https://github.com/Moddingflow/better-design",
+      "commit": "c373ad7fa122b8c0d63b1be756443cc93a56e71d",
+      "licence": "MIT",
+      "licenceFile": "licences/better-design-LICENSE.txt",
+      "path": ".agents/skills/better-design",
+      "copied": "2026-12-09",
+      "took": "skills/better-design",
+      "omitted": "demo/ (the before-and-after bench)"
+    },
+    {
+      "name": "extract-design-system",
+      "title": "extract-design-system",
+      "repo": "https://github.com/arvindrk/extract-design-system",
+      "commit": "1873741ba8dea755e35e6e15134f7918cd58e036",
+      "licence": "MIT",
+      "licenceFile": "licences/extract-design-system-LICENSE.txt",
+      "path": ".agents/skills/extract-design-system",
+      "copied": "2026-12-09",
+      "took": "skills/extract-design-system",
+      "omitted": "the plugin manifests and the npm package"
+    },
+    {
+      "name": "logo-design",
+      "title": "Logo Design",
+      "repo": "https://github.com/kaankiziltug/logo-design-skill",
+      "commit": "9e92d677c1c4b971c13f492d62d81a3de7d27442",
+      "licence": "MIT",
+      "licenceFile": "licences/logo-design-LICENSE.txt",
+      "path": ".agents/skills/logo-design",
+      "copied": "2026-12-09",
+      "took": "SKILL.md, references, scripts, templates",
+      "omitted": "assets/ (11 MB of example images, not needed to follow the skill)"
+    },
+    {
+      "name": "make-interfaces-feel-better",
+      "title": "make-interfaces-feel-better",
+      "repo": "https://github.com/jakubkrehel/make-interfaces-feel-better",
+      "commit": "7e2fab591128e6d41fa03e04f4a4926136c0b3cf",
+      "licence": "MIT",
+      "licenceFile": "licences/make-interfaces-feel-better-LICENSE.txt",
+      "path": ".agents/skills/make-interfaces-feel-better",
+      "copied": "2026-12-09",
+      "took": "skills/make-interfaces-feel-better",
+      "omitted": "nothing"
+    }
+  ]
+}

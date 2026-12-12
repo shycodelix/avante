@@ -1,74 +1,268 @@
 # Third-party notices
 
-This repository contains no vendored third-party source. The notices below are for
-upstream projects we build against and pin, whose licence requires attribution
-where its work is referenced or redistributed. Every adopted entry carries its
-source URL, licence name and author; `scripts/check-licences.mjs` gates this file.
+Every asset and library in this product is free and open source. Nothing paid is used.
 
-## Rune
+This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the JSON, not this file.
 
-- Project: Rune, a native GPU-rendered Rust UI framework
-- Source: https://github.com/anomalyco/rune
+## Fonts
+
+### Archivo
+
+- Licence: OFL-1.1
+- Licence text: https://github.com/Omnibus-Type/Archivo/blob/master/OFL.txt
+- Source: https://fonts.google.com/specimen/Archivo
+- Copyright: Omnibus-Type
+- Modified: no
+- Added: 2026-12-09
+- Note: Display face. The OFL file ships beside the font.
+
+### DM Sans
+
+- Licence: OFL-1.1
+- Licence text: https://github.com/googlefonts/dm-fonts/blob/main/Sans/OFL.txt
+- Source: https://fonts.google.com/specimen/DM+Sans
+- Copyright: Colophon Foundry for Google
+- Modified: no
+- Added: 2026-12-09
+
+### Outfit
+
+- Licence: OFL-1.1
+- Licence text: https://github.com/Outfitio/Outfit-Fonts/blob/main/OFL.txt
+- Source: https://fonts.google.com/specimen/Outfit
+- Copyright: Smartsheet Inc.
+- Modified: no
+- Added: 2026-12-09
+- Note: Wordmark and UI face, latin subset.
+
+## 3D models
+
+### Grab3D scanned props
+
+- Licence: CC0-1.0
+- Licence text: https://grab3d.com/license/
+- Source: https://grab3d.com/
+- Copyright: Grab3D contributors, CC0 1.0 public domain dedication
+- Modified: yes
+- Added: 2026-12-09
+- Note: 38 models, embedded at native texture resolution. Per-file hashes are in the site's open-world manifest.
+
+## Textures
+
+### Poly Haven HDRIs
+
+- Licence: CC0-1.0
+- Licence text: https://polyhaven.com/license
+- Source: https://polyhaven.com/a/potsdamer_platz
+- Copyright: Jarod Guest / Poly Haven, CC0
+- Modified: no
+- Added: 2026-12-09
+- Note: Day and night city maps, 1k, used as the scene environment.
+
+## Libraries
+
+### Next.js
+
 - Licence: MIT
-- Author: the Rune contributors
-- Pinned: branch `dev`, commit `72f309740cad69de3f8014f798c15426f5bc4a12`
-- Used for: the shape of `@avante/ui-rune` (spring presets, neutral theme
-  tokens, focus/escape stack). No Rune source is copied into this repository;
-  see `docs/RUNE.md` for why the upstream is pinned rather than vendored.
+- Licence text: https://github.com/vercel/next.js/blob/canary/license.md
+- Source: https://github.com/vercel/next.js
+- Copyright: Vercel, Inc.
+- Modified: no
+- Added: 2026-12-09
 
-## clipfarm media table
+### React
 
-- Project: clipfarm (score table, caption grouping, framing)
+- Licence: MIT
+- Licence text: https://github.com/facebook/react/blob/main/LICENSE
+- Source: https://github.com/facebook/react
+- Copyright: Meta Platforms, Inc. and affiliates
+- Modified: no
+- Added: 2026-12-09
+
+### three.js
+
+- Licence: MIT
+- Licence text: https://github.com/mrdoob/three.js/blob/dev/LICENSE
+- Source: https://github.com/mrdoob/three.js
+- Copyright: three.js authors
+- Modified: no
+- Added: 2026-12-09
+- Note: The renderer every 3D surface in this product runs on.
+
+### tokio
+
+- Licence: MIT
+- Licence text: https://github.com/tokio-rs/tokio/blob/master/LICENSE
+- Source: https://github.com/tokio-rs/tokio
+- Copyright: Tokio contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Native async runtime only; never in the wasm build.
+
+## Agent skills
+
+### Agent skill pack (eight skills)
+
+- Licence: MIT
+- Licence text: https://github.com/jakubkrehel/make-interfaces-feel-better/blob/main/LICENSE
+- Source: see .agents/skills/LOCK.json for all eight repositories
+- Copyright: the authors of each skill, as named in LOCK.json
+- Modified: no
+- Added: 2026-12-09
+- Note: Installed under .agents/skills and mirrored into every consumer. One entry, because one lock file names all eight and their licences.
+
+### Awesome Motion Design
+
+- Licence: CC0-1.0
+- Licence text: https://github.com/frankxai/awesome-motion-design-agent-skills/blob/f34fb2581199634686df6df53e3093fc92f53b95/LICENSE
+- Source: https://github.com/frankxai/awesome-motion-design-agent-skills
+- Copyright: Awesome Motion Design contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at f34fb25. Licence text: licences/awesome-motion-design-LICENSE.txt.
+
+### Better Design
+
+- Licence: MIT
+- Licence text: https://github.com/Moddingflow/better-design/blob/c373ad7fa122b8c0d63b1be756443cc93a56e71d/LICENSE
+- Source: https://github.com/Moddingflow/better-design
+- Copyright: Better Design contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at c373ad7. Licence text: licences/better-design-LICENSE.txt.
+
+### cc-skills
+
+- Licence: MIT
+- Licence text: https://github.com/samber/cc-skills/blob/e5d716ee487337a59875121469094e8fa0e84fbe/LICENSE
+- Source: https://github.com/samber/cc-skills
+- Copyright: cc-skills contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at e5d716e. Licence text: licences/cc-skills-LICENSE.txt.
+
+### extract-design-system
+
+- Licence: MIT
+- Licence text: https://github.com/arvindrk/extract-design-system/blob/1873741ba8dea755e35e6e15134f7918cd58e036/LICENSE
+- Source: https://github.com/arvindrk/extract-design-system
+- Copyright: extract-design-system contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at 1873741. Licence text: licences/extract-design-system-LICENSE.txt.
+
+### Logo Design
+
+- Licence: MIT
+- Licence text: https://github.com/kaankiziltug/logo-design-skill/blob/9e92d677c1c4b971c13f492d62d81a3de7d27442/LICENSE
+- Source: https://github.com/kaankiziltug/logo-design-skill
+- Copyright: Logo Design contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at 9e92d67. Licence text: licences/logo-design-LICENSE.txt.
+
+### make-interfaces-feel-better
+
+- Licence: MIT
+- Licence text: https://github.com/jakubkrehel/make-interfaces-feel-better/blob/7e2fab591128e6d41fa03e04f4a4926136c0b3cf/LICENSE
+- Source: https://github.com/jakubkrehel/make-interfaces-feel-better
+- Copyright: make-interfaces-feel-better contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at 7e2fab5. Licence text: licences/make-interfaces-feel-better-LICENSE.txt.
+
+### Remocn
+
+- Licence: MIT
+- Licence text: https://github.com/Remocn/remocn/blob/dcb684f238c6217c7e6e6e96195d1b25def9a998/LICENSE
+- Source: https://github.com/Remocn/remocn
+- Copyright: Remocn contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at dcb684f. Licence text: licences/remocn-LICENSE.txt.
+
+### Spotkit
+
+- Licence: MIT
+- Licence text: https://github.com/Devesh-Shirsath/spotkit/blob/f9b6a611e14c68a88fae44b4c67777a25b9c1d2c/LICENSE
+- Source: https://github.com/Devesh-Shirsath/spotkit
+- Copyright: Spotkit contributors
+- Modified: no
+- Added: 2026-12-09
+- Note: Agent skill, vendored at f9b6a61. Licence text: licences/spotkit-LICENSE.txt.
+
+## Code
+
+### Original work in this repository
+
+- Licence: CC0-1.0
+- Licence text: https://creativecommons.org/publicdomain/zero/1.0/
+- Source: this repository
+- Copyright: shycodelix
+- Modified: yes
+- Added: 2026-12-09
+- Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
+
+### Rune
+
+- Licence: MIT
+- Licence text: https://github.com/anomalyco/rune/blob/main/LICENSE
+- Source: https://github.com/anomalyco/rune
+- Copyright: the Rune contributors
+- Modified: yes
+- Added: 2026-12-09
+- Note: Pinned, not vendored. The shape of @avante/ui-rune (spring presets, neutral tokens, focus stack) is adapted from it.
+
+## Full licence texts that travel with the files
+
+- Archivo: `public/fonts/archivo-OFL.txt`
+- DM Sans: `public/fonts/dm-sans-OFL.txt`
+
+## Media pipeline (clipfarm autoclipper work, 2026-12-12)
+
+Source URL, licence name and author for every adopted file in the media
+packages (`@avante/media`, `@avante/jobs`, `@avante/captions`, `@avante/score`
+and the `media-compute` table). Copying is allowed only from
+MIT / Apache-2.0 / BSD / Unlicense; `scripts/check-media.mjs` gates the
+no-downscale and safe-area invariants alongside this list.
+
 - Source: https://github.com/shycodelix/clipfarm
 - Licence: MIT
 - Author: shycodelix
-- Used for: the additive scoring table in `crates/avante-engine/src/media.rs`
-  and `packages/avante-engine-sdk/src/media-compute.js`, golden-pinned by
-  `crates/avante-engine/tests/fixtures/media-golden.json`. The table was
-  written for the engine; clipfarm's Rust scorer and the SDK mirror agree
-  number for number.
+- Note: The additive scoring table (`crates/avante-engine/src/media.rs`,
+  `media-compute.js`) originated in clipfarm and is golden-pinned Rust ↔ JS.
 
-## Autoclipper survey (study only — no code adopted)
+- Source: https://github.com/ghost1412/shortsflow
+- Licence: MIT
+- Author: ghost1412
+- Note: Ideas only (MCP job shape, per-clip note + fix). No code copied.
 
-- Project: shortsflow, clippyme, clipper, chopify, OpenClipper, auto-editor
-- Source: https://github.com/ghost1412/shortsflow (and the repos in clipfarm `docs/RESEARCH.md`)
-- Licence: MIT / Unlicense (auto-editor)
-- Author: respective upstreams
-- Used for: nothing copied. Ideas only (see clipfarm `docs/RESEARCH.md`).
+- Source: https://github.com/fralapo/clippyme
+- Licence: MIT
+- Author: fralapo
+- Note: Ideas only (resumable jobs, still-camera-in-shot, contain fallback).
 
-## Studied, never copied (AGPL / noncommercial / paid)
+- Source: https://github.com/jameselle/clipper
+- Licence: MIT
+- Author: jameselle
+- Note: QA contract thresholds (word survival, loudness) reimplemented in clipfarm `qa.rs`.
 
-- Project: reelsaw (AGPL-3.0), neonclipping (AGPL-3.0), supoclip (noncommercial custom licence), Remotion (paid company licence)
-- Source: https://github.com/osbytes/reelsaw · https://github.com/iamajmeena/neonclipping · https://github.com/FujiwaraChoki/supoclip · https://www.remotion.dev/license
-- Licence: AGPL-3.0 / noncommercial / paid company licence — study only
-- Author: respective upstreams
-- Used for: nothing. Reimplemented from ideas in clipfarm's own code.
+- Source: https://github.com/mehbul/chopify
+- Licence: MIT
+- Author: Mehbul Islam
+- Note: Ideas only (stage checkpoints, layered brand presets, SRT edit).
 
-MIT licence, as published by the upstream project:
+- Source: https://github.com/GrepCut/OpenClipper
+- Licence: MIT
+- Author: GrepCut
+- Note: Ideas only (layout decision reasons retained in the job file).
 
-```
-MIT License
+- Source: https://github.com/WyattBlue/auto-editor
+- Licence: Unlicense
+- Author: WyattBlue
+- Note: Ideas only (keep/cut labels, dead-air margin).
 
-Copyright (c) the Rune contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-If Rune source is ever vendored here, its upstream `LICENSE` file must be
-carried alongside it and this notice updated with the exact path.
+Studied, never copied — AGPL-3.0 (reelsaw, neonclipping), noncommercial custom
+licence (supoclip) and paid company licence (Remotion) code was read for ideas
+and reimplemented from scratch in clipfarm/avante code. See clipfarm
+`docs/RESEARCH.md` for the per-project record.

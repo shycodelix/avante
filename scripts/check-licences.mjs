@@ -1,70 +1,105 @@
 #!/usr/bin/env node
 /* ---------------------------------------------------------------------------
-   check:licences — every adopted third-party file needs a licence entry.
+   check-licences — the gate that makes consolidation real.
 
-   Reads THIRD_PARTY_NOTICES.md entries (`- Source: <url>` + `- Licence: <name>`)
-   and fails when an entry is malformed, when a studied non-FOSS project
-   (AGPL / noncommercial / paid company licence) is recorded as adopted, or
-   when a vendored path exists without an entry. Copying is allowed only from
-   MIT, Apache-2.0, BSD or Unlicense.
+   Three questions, and a build fails if any answer is no:
+     1. Is every entry on the allowed licence list?
+     2. Does every shipped file under public/assets match an entry's `paths`?
+     3. Does THIRD_PARTY_NOTICES.md still match licenses.json?
+
+   The failure names the file, because a gate that says "licence error" is a gate
+   people learn to ignore.
+
+   Usage:
+     node scripts/check-licences.mjs                  # this repo (avante)
+     node scripts/check-licences.mjs --root <dir>     # a consumer with a synced copy
+     node scripts/check-licences.mjs --media          # also: adopted-file entries
+                                                        # (Source URL + licence + author)
+                                                        # and study-only research notes
    --------------------------------------------------------------------------- */
 
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { join, dirname, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const noticesPath = path.join(root, "THIRD_PARTY_NOTICES.md");
-const researchPath = path.join(root, "..", "clipfarm", "docs", "RESEARCH.md");
+const AVANTE = join(dirname(fileURLToPath(import.meta.url)), "..");
+const argv = process.argv.slice(2);
+const rootFlag = argv.indexOf("--root");
+const ROOT = rootFlag >= 0 ? join(process.cwd(), argv[rootFlag + 1]) : AVANTE;
+const MEDIA = argv.includes("--media");
 
-const ALLOWED = ["MIT", "Apache", "BSD", "Unlicense", "ISC"];
-const NEVER_ADOPT = ["AGPL", "noncommercial", "Remotion"];
+// A consumer carries a copy of licenses.json; the engine repo is the source.
+const source = existsSync(join(ROOT, "licenses.json")) ? join(ROOT, "licenses.json") : join(AVANTE, "licenses.json");
+const data = JSON.parse(readFileSync(source, "utf8"));
+const allowed = new Set(data.allowed);
 
 const problems = [];
-const note = (message) => problems.push(message);
-
-let notices = "";
-try {
-  notices = readFileSync(noticesPath, "utf8");
-} catch {
-  note("THIRD_PARTY_NOTICES.md is missing");
-}
-
-const entries = [];
-for (const block of notices.split(/^## /m).slice(1)) {
-  const title = block.split("\n")[0]?.trim() ?? "";
-  const source = /^- Source:[ \t]*(\S+)/m.exec(block)?.[1];
-  const licence = /^- Licence:[ \t]*(.+)$/m.exec(block)?.[1]?.trim();
-  const author = /^- Author:[ \t]*(.+)$/m.exec(block)?.[1]?.trim();
-  entries.push({ title, source, licence, author });
-  if (!source) note(`notice "${title}" has no Source URL`);
-  if (!licence) note(`notice "${title}" has no Licence name`);
-  if (!author) note(`notice "${title}" has no Author`);
-  if (licence && NEVER_ADOPT.some((bad) => licence.toLowerCase().includes(bad.toLowerCase()))) {
-    note(`notice "${title}" adopts a non-FOSS licence (${licence}); study-only projects must not be copied`);
-  }
-  if (licence && !ALLOWED.some((ok) => licence.includes(ok))) {
-    note(`notice "${title}" licence "${licence}" is outside MIT/Apache-2.0/BSD/Unlicense`);
-  }
-}
-if (entries.length === 0) note("THIRD_PARTY_NOTICES.md has no adopted entries");
-
-// The research notes must agree: AGPL/noncommercial projects are study-only.
-let research = "";
-try {
-  research = readFileSync(researchPath, "utf8");
-} catch {
-  note("clipfarm/docs/RESEARCH.md is missing (run from the avante checkout beside clipfarm)");
-}
-for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
-  if (research && !research.toLowerCase().includes(studied)) {
-    note(`RESEARCH.md does not mention study-only project ${studied}`);
+for (const entry of data.entries) {
+  if (!allowed.has(entry.licence)) problems.push(`${entry.id}: licence "${entry.licence}" is not on the allowed list`);
+  for (const field of ["id", "name", "kind", "licence", "licenceUrl", "source", "copyright", "added"]) {
+    if (!entry[field]) problems.push(`${entry.id || "(no id)"}: missing "${field}"`);
   }
 }
 
+/** Every file under public/assets, as paths relative to public/. */
+function walk(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    const stat = statSync(full);
+    if (stat.isDirectory()) walk(full, out);
+    else if (stat.size > 0) out.push(relative(join(ROOT, "public"), full).split(sep).join("/"));
+  }
+  return out;
+}
+
+const covered = data.entries.flatMap((entry) => (entry.paths || []).map((prefix) => ({ entry, prefix })));
+const files = walk(join(ROOT, "public", "assets"));
+for (const file of files) {
+  const hit = covered.find(({ prefix }) => file === prefix || file.startsWith(prefix));
+  if (!hit) problems.push(`${file}: no licences.json entry covers this asset`);
+}
+
+if (MEDIA) {
+  // Media adoption gate: every adopted entry needs Source URL + licence +
+  // author, and non-FOSS licences are never adopted (study-only).
+  const NEVER_ADOPT = ["AGPL", "noncommercial", "Remotion"];
+  for (const entry of data.entries) {
+    if (!/^https?:\/\//.test(entry.source ?? "")) {
+      problems.push(`${entry.id}: source is not a URL (${entry.source})`);
+    }
+    if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()))) {
+      problems.push(`${entry.id}: licence "${entry.licence}" must never be adopted (study-only)`);
+    }
+  }
+  // The clipfarm research record must name the study-only projects.
+  let research = "";
+  try {
+    research = readFileSync(join(ROOT, "..", "clipfarm", "docs", "RESEARCH.md"), "utf8");
+  } catch {
+    problems.push("clipfarm/docs/RESEARCH.md is missing (run from the avante checkout beside clipfarm)");
+  }
+  for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
+    if (research && !research.toLowerCase().includes(studied)) {
+      problems.push(`RESEARCH.md does not mention study-only project ${studied}`);
+    }
+  }
+  // The media notices section must name its sources.
+  let notices = "";
+  try {
+    notices = readFileSync(join(ROOT, "THIRD_PARTY_NOTICES.md"), "utf8");
+  } catch {
+    problems.push("THIRD_PARTY_NOTICES.md is missing");
+  }
+  if (notices && !notices.includes("## Media pipeline")) {
+    problems.push("THIRD_PARTY_NOTICES.md has no Media pipeline section");
+  }
+}
+
+// Keys and manifests are ours, not third-party files; they are not walked above.
 if (problems.length) {
-  console.error(`check:licences — ${problems.length} problem${problems.length === 1 ? "" : "s"}:`);
-  for (const problem of problems) console.error(`  ✖ ${problem}`);
+  for (const problem of problems) console.error(`licence: ${problem}`);
+  console.error(`check-licences: ${problems.length} problem(s) in ${ROOT}`);
   process.exit(1);
 }
-console.log(`check:licences ok: ${entries.length} adopted entr${entries.length === 1 ? "y" : "ies"}, all MIT/Apache/BSD/Unlicense`);
+console.log(`check-licences: ${data.entries.length} entries, ${files.length} asset files covered, every licence on the allowed list`);

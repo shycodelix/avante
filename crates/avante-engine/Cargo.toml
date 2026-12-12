@@ -1,6 +1,6 @@
 [package]
 name = "avante-engine"
-version = "0.1.0"
+version = "0.4.0"
 edition = "2021"
 description = "Avante Engine: a data-oriented scene, physics and vehicle core for the shy* desk, compiled to WebAssembly. Raw ABI by default, wasm-bindgen behind the `bindings` feature."
 license = "MIT"
@@ -20,6 +20,14 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = []
 bindings = ["dep:wasm-bindgen"]
+# The compile-time half of the device ladder. A build can cap itself at a tier:
+# a kiosk or a demo module never reports Ultra, whatever it opens on. No feature
+# means the whole ladder, and the lowest named tier wins when several are on,
+# because "I was built for Low" is a stronger promise than "I was built for High".
+tier-low = []
+tier-balanced = []
+tier-high = []
+tier-ultra = []
 
 [dependencies]
 wasm-bindgen = { version = "0.2.130", optional = true }

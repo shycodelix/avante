@@ -58,9 +58,9 @@ if (fitsSafeArea("a very long caption line that surely overflows the safe box", 
   note("safe-area check accepts an overflowing line");
 }
 
-// 3. Licence gate.
+// 3. Licence gate (media mode: adopted entries need Source + licence + author).
 try {
-  execFileSync(process.execPath, [path.join(root, "scripts", "check-licences.mjs")], {
+  execFileSync(process.execPath, [path.join(root, "scripts", "check-licences.mjs"), "--media"], {
     stdio: "pipe",
     cwd: root,
   });

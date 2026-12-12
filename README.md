@@ -36,6 +36,16 @@ cargo bench --locked -p avante-engine --bench queries
 cargo bench --locked -p avante-engine --bench media
 ```
 
+The two tables those runs print are committed as the gate
+(`crates/avante-engine/benches/*.baseline.tsv`), and `ci.yml` checks every push
+against them with the harness's own calibration and three-attempt retry. When
+the code outgrows its recorded numbers the gate goes red until someone asks for
+the numbers the current code produces: `engine.yml`'s **Record the bench
+baselines** job (a manual `workflow_dispatch`, or a push whose message carries
+`[record-benches]`) runs both benches with `--baseline` on a real runner and
+commits the two tables, so a regression is told apart from a change the
+baseline predates by a deliberate act rather than a nightly.
+
 The benchmark reports query time at 16, 128, 1,024, 4,096 and 10,000
 shapes per kind (targets plus boxes for raycasts, walls for body steps). It
 measures both borrow flavours of the raycast on a near miss, on a hit, through a
@@ -413,6 +423,40 @@ shapes are read. A document that names any other `version` is refused with the
 version it asked for (`SceneError::UnsupportedVersion`) instead of being guessed
 at. The reader is dependency-free because it ships inside the raw WASM module.
 
+## The agent layer
+
+`packages/avante-engine-sdk/src/ai-cli.js` is two halves. The CLI registry at the
+top is what `docs/CLI.md` documents and what `crates/avante-cli` compiles
+against. Everything below it is the **agent layer**: the pure JavaScript a
+surface imports when it wants an agent without a second implementation.
+
+```sh
+node scripts/test-ai-cli.mjs   # both halves, in one suite
+```
+
+What the layer holds, and where it is used:
+
+| part | what it answers | the surface that reads it |
+| --- | --- | --- |
+| `pickModel`, `describeModel`, `MODEL_POOL`, `EDGE_MODEL` | which open-weight model the next turn uses, offline first | the desk's terminal pill, the site's ask route |
+| `PERMISSION_MODES`, `cyclePermission` | Ask Before Edits → Auto-Accept → Bypass | the permission pill |
+| `traceStep`, `formatElapsed` | the turn's trace lines and the elapsed stamp | the scrollback |
+| `consolidate`, `renderPlan` | one ordered plan from every open row, with dependencies | `/ava`, `/plan` (`/buffy` is the same command, kept working) |
+| `SPONSORS`, `sponsorFor`, `adsEnabled` | one disclosed sponsor card per turn, never a blocker | the desk's agent stream only |
+| `MODEL_LANES`, `DATA_HANDLING`, `laneOf`, `handlingOf`, `describeLane`, `modelsForLane` | which lane a model is in and what happens to a prompt there | the free-tier ledger and the pill |
+| `FREE_TIER`, `createAllowance` | 40 free turns a day, priced per lane, persisted | `/allowance` |
+| `JOB_STATUS`, `planJobs`, `startJob`, `finishJob`, `jobNote` | the strip of work a session is carrying | `/sessions` |
+| `SESSION_VIEWS`, `RAIL_GROUPS`, `railGroups`, `relativeAge` | the rail: pinned, project, active, history | the desktop agent's rail |
+| `PROMPT_PROFILES`, `profileById`, `SAFETY` | four developer prompt presets and the one safety line above them | the composer's profile pill, `/prompt` |
+| `parseStructured`, `planEnsemble`, `judgeCandidates` | split an answer, fan out a critical turn, crown only a verified candidate | the terminal's patch view, the ensemble path |
+
+`shycodelix-site` vendors the pure half as `packages/avante-engine/src/agent.js`
+(a hand-kept copy: upstream wins on disagreement) and holds it to the same
+claims with `scripts/test-agent.mjs` — its export set is fixed and its tables
+are pinned by value, so this suite and that one fail on whichever side a change
+lands on first. The CLI's own command set stays here: the site never imports
+`COMMANDS` or `renderHelp`.
+
 ## Releasing to the consumers
 
 `avante.manifest.json` is the version lock: engine and SDK versions, the upstream
@@ -629,3 +673,22 @@ converter that used to live in a React component: `cm_per_360`, `edpi`,
 `convert_sensitivity`, `look_gain` and the yaw table, native-tested. The
 converter's only unit is the distance a hand travels, so a visitor who moves
 their VALORANT preset across moves their head the same distance per count.
+## The data model, and a build that caps itself
+
+The scene tree a creator already knows is now a type. `model::DataModel` holds
+the six roots (`Workspace`, `Players`, `Lighting`, `ReplicatedStorage`,
+`ServerScriptService`, `StarterGui`) plus whatever a script hangs under them.
+`path()` gives the `/`-separated path (`Workspace/Street/Car1`) and `find()`
+resolves it back, in creation order, so the answer is the same on every client.
+
+`model::Signal<T>` is how the tree announces a change. Listeners are `FnMut(&T)`,
+they run in connection order, and a disconnected listener is inert rather than
+dangerous. `model::Signal` is the typed event; `media::Signal` is the clip-scoring
+signal, which is a different thing with a different job.
+
+The device ladder has a compile-time half as well as a runtime one. The
+`tier-low`, `tier-balanced`, `tier-high` and `tier-ultra` features set
+`device::CEILING`; `profile_for` lowers any profile above it through
+`cap_to_ceiling`. A module built for a kiosk therefore reports Low on a
+workstation. The cap never lowers the render scale: what a weaker profile gives
+up is effects, draw distance and workers, never pixels.

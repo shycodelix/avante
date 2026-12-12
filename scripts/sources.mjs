@@ -32,7 +32,10 @@ export const SOURCES = [
   "crates/avante-engine/src/anim.rs",
   "crates/avante-engine/src/stream.rs",
   "crates/avante-engine/src/sens.rs",
+  "crates/avante-engine/src/model.rs",
   "crates/avante-engine/src/device.rs",
+  "crates/avante-engine/src/absorb.rs",
+  "crates/avante-engine/src/telegram.rs",
   "crates/avante-engine/src/abi.rs",
   "crates/avante-engine/src/bindings.rs",
 ];

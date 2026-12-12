@@ -1,0 +1,75 @@
+From 0bd0176f22047372be21c4711bab1e498dac65b7 Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Wed, 9 Dec 2026 20:21:32 +0000
+Subject: [PATCH 3/4] fix(world): the mobile HUD sits on the 4 px grid
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Six spacings were off the grid: 6px and 9px padding, 5px and 6px gaps, a 6px
+bottom pad and a 7px side pad. They are 8px, 4px and 8px now, so the plates line
+up with the token layer's scale.
+
+🤖 Generated with Codebuff
+Co-Authored-By: Codebuff <noreply@codebuff.com>
+---
+ components/openworld/MobileHud.module.css | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/components/openworld/MobileHud.module.css b/components/openworld/MobileHud.module.css
+index 397a370..951f1f8 100644
+--- a/components/openworld/MobileHud.module.css
++++ b/components/openworld/MobileHud.module.css
+@@ -38,7 +38,7 @@
+   top: var(--pad-t);
+   display: grid;
+   gap: 2px;
+-  padding: 6px 9px;
++  padding: 8px;
+   border-radius: 10px;
+   background: var(--plate);
+   border: 1px solid var(--edge);
+@@ -60,7 +60,7 @@
+   margin: 0;
+   display: flex;
+   align-items: center;
+-  gap: 5px;
++  gap: 4px;
+   font-size: 9px;
+   letter-spacing: 0.16em;
+   color: var(--dim);
+@@ -97,14 +97,14 @@
+   right: var(--pad-r);
+   top: var(--pad-t);
+   display: grid;
+-  gap: 6px;
++  gap: 8px;
+   justify-items: end;
+   width: min(40vw, 168px);
+   pointer-events: none;
+ }
+ 
+ .objective {
+-  padding: 6px 9px;
++  padding: 8px;
+   border-radius: 9px;
+   background: var(--plate);
+   border: 1px solid var(--edge);
+@@ -165,7 +165,7 @@
+   display: flex;
+   align-items: flex-end;
+   justify-content: center;
+-  padding-bottom: 6px;
++  padding-bottom: 8px;
+ }
+ 
+ /* The hint teaches once and then leaves: a permanent caption on a live view is
+@@ -354,7 +354,7 @@
+ /* A short viewport (small phones, landscape with browser chrome) keeps every
+    target legal but shrinks the plates so nothing is clipped. */
+ @media (max-height: 420px) {
+-  .objective { padding: 4px 7px; }
++  .objective { padding: 4px 8px; }
+   .objectiveMeta { display: none; }
+   .stick { width: 92px; height: 92px; }
+ }

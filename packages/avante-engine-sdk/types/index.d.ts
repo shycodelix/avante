@@ -15,3 +15,7 @@ export * from "./assets.js";
 export * from "./web.js";
 export * from "./app.js";
 export * from "./ui-rune.js";
+// `media-compute` already owns the type name `Signal` (a sample array), so the
+// model's typed event is exported by name here and by type from `./model`.
+export { MODEL_ROOTS, createDataModel, createSignal } from "./model.js";
+export type { Added, DataModel, ModelNode } from "./model.js";

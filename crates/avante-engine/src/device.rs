@@ -21,8 +21,9 @@ pub const REFRESH_STEPS: [f32; 9] = [30.0, 60.0, 75.0, 90.0, 120.0, 144.0, 165.0
 /// 1.0 — see the module doc for why there is no downward rung.
 pub const SCALE_LADDER: [f32; 3] = [1.0, 1.15, 1.35];
 
-/// The four device tiers, in the order a device climbs them.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The four device tiers, in the order a device climbs them. Ordered, so a
+/// compile-time ceiling can be a comparison rather than a table.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Tier {
     /// A phone, a tablet, a decade-old laptop: 60 FPS, effects off.
     Low,
@@ -35,6 +36,21 @@ pub enum Tier {
 }
 
 impl Tier {
+    /// Every tier, cheapest first.
+    pub fn all() -> [Tier; 4] {
+        [Tier::Low, Tier::Balanced, Tier::High, Tier::Ultra]
+    }
+
+    /// The tier for an id, or the safest one for an id nothing wrote.
+    pub fn from_id(id: &str) -> Tier {
+        match id {
+            "low" => Tier::Low,
+            "high" => Tier::High,
+            "ultra" => Tier::Ultra,
+            _ => Tier::Balanced,
+        }
+    }
+
     /// The stable id: a settings row, a URL parameter and a log line all read it.
     pub fn id(self) -> &'static str {
         match self {
@@ -83,6 +99,37 @@ pub const PROFILES: [Profile; 4] = [
 /// The profile for a tier.
 pub fn profile_for_tier(tier: Tier) -> Profile {
     PROFILES[tier as usize]
+}
+
+/// The highest tier this build may report. Set by the `tier-*` features; no
+/// feature means the full ladder. The lowest named feature wins, because a
+/// module built for a kiosk must not claim more than the kiosk asked for.
+#[cfg(feature = "tier-low")]
+pub const CEILING: Tier = Tier::Low;
+#[cfg(all(feature = "tier-balanced", not(feature = "tier-low")))]
+pub const CEILING: Tier = Tier::Balanced;
+#[cfg(all(
+    feature = "tier-high",
+    not(any(feature = "tier-low", feature = "tier-balanced"))
+))]
+pub const CEILING: Tier = Tier::High;
+#[cfg(not(any(
+    feature = "tier-low",
+    feature = "tier-balanced",
+    feature = "tier-high",
+    feature = "tier-ultra"
+)))]
+pub const CEILING: Tier = Tier::Ultra;
+
+/// A profile, lowered to the build's [`CEILING`] if it is above it. One place,
+/// so a caller cannot forget the cap: the answer to "what tier is this device"
+/// and the answer to "what may this build report" are the same answer.
+pub fn cap_to_ceiling(profile: Profile) -> Profile {
+    if profile.tier > CEILING {
+        profile_for_tier(CEILING)
+    } else {
+        profile
+    }
 }
 
 /// Nearest named refresh rate, biased to the panel's own rate, not the one
@@ -174,6 +221,12 @@ impl Default for DeviceInput {
 /// tier down. `dpr` is read but does not demote: a high-density phone screen
 /// is a screen that needs *more* pixels, not fewer.
 pub fn profile_for(input: DeviceInput) -> Profile {
+    cap_to_ceiling(device_profile(input))
+}
+
+/// The device's own answer, before the build's ceiling is applied. The policy
+/// tests read this one: they are about the device, not about the build.
+pub(crate) fn device_profile(input: DeviceInput) -> Profile {
     let hz = bucket_refresh(input.refresh);
     // The first two rules are one condition: a phone judged on its cores and a
     // machine judged on its cores are both `Low`, and two arms with the same
@@ -208,28 +261,28 @@ mod tests {
     #[test]
     fn a_phone_is_the_low_tier_before_its_screen_is_read() {
         // A 120 Hz phone with four cores and 3 GB is a phone.
-        let profile = profile_for(DeviceInput { cores: 4, memory: 3, refresh: 120.0, mobile: true, ..DeviceInput::default() });
+        let profile = device_profile(DeviceInput { cores: 4, memory: 3, refresh: 120.0, mobile: true, ..DeviceInput::default() });
         assert_eq!(profile.tier, Tier::Low);
     }
 
     #[test]
     fn a_core_poor_machine_is_low_whatever_its_panel_says() {
-        let profile = profile_for(DeviceInput { cores: 2, memory: 8, refresh: 240.0, ..DeviceInput::default() });
+        let profile = device_profile(DeviceInput { cores: 2, memory: 8, refresh: 240.0, ..DeviceInput::default() });
         assert_eq!(profile.tier, Tier::Low);
-        let software = profile_for(DeviceInput { cores: 8, memory: 8, refresh: 240.0, gpu_tier: 0, ..DeviceInput::default() });
+        let software = device_profile(DeviceInput { cores: 8, memory: 8, refresh: 240.0, gpu_tier: 0, ..DeviceInput::default() });
         assert_eq!(software.tier, Tier::Low);
     }
 
     #[test]
     fn a_mid_machine_is_balanced_and_a_reduced_motion_one_is_low() {
         let base = DeviceInput { cores: 4, memory: 4, refresh: 60.0, ..DeviceInput::default() };
-        assert_eq!(profile_for(base).tier, Tier::Balanced);
-        assert_eq!(profile_for(DeviceInput { reduced: true, ..base }).tier, Tier::Low);
+        assert_eq!(device_profile(base).tier, Tier::Balanced);
+        assert_eq!(device_profile(DeviceInput { reduced: true, ..base }).tier, Tier::Low);
     }
 
     #[test]
     fn a_high_refresh_desktop_with_a_real_gpu_is_ultra() {
-        let profile = profile_for(DeviceInput { cores: 8, memory: 16, refresh: 240.0, gpu_tier: 2, ..DeviceInput::default() });
+        let profile = device_profile(DeviceInput { cores: 8, memory: 16, refresh: 240.0, gpu_tier: 2, ..DeviceInput::default() });
         assert_eq!(profile.tier, Tier::Ultra);
         assert!(profile.scale > 1.0, "ultra supersamples rather than crops");
     }
@@ -239,14 +292,14 @@ mod tests {
         // The thresholds read the bucketed rate, so 120 Hz is the first rung
         // that can be High: six cores reaches it, five fall to the `hz >= 100`
         // arm, which exists for a fast panel a machine cannot feed.
-        let high = profile_for(DeviceInput { cores: 6, memory: 16, refresh: 120.0, gpu_tier: 2, ..DeviceInput::default() });
+        let high = device_profile(DeviceInput { cores: 6, memory: 16, refresh: 120.0, gpu_tier: 2, ..DeviceInput::default() });
         assert_eq!(high.tier, Tier::High);
-        let few = profile_for(DeviceInput { cores: 5, memory: 16, refresh: 120.0, gpu_tier: 2, ..DeviceInput::default() });
+        let few = device_profile(DeviceInput { cores: 5, memory: 16, refresh: 120.0, gpu_tier: 2, ..DeviceInput::default() });
         assert_eq!(few.tier, Tier::Balanced);
         // And 100 Hz is not a step at all: it buckets to 90, which sits under
         // every fast-panel arm and lands on the desktop default.
         assert_eq!(bucket_refresh(100.0), 90.0);
-        let ninety = profile_for(DeviceInput { cores: 8, memory: 16, refresh: 90.0, gpu_tier: 2, ..DeviceInput::default() });
+        let ninety = device_profile(DeviceInput { cores: 8, memory: 16, refresh: 90.0, gpu_tier: 2, ..DeviceInput::default() });
         assert_eq!(ninety.tier, Tier::High, "a 90 Hz desktop is the safe default, not a demotion");
     }
 
@@ -300,9 +353,31 @@ mod tests {
     }
 
     #[test]
+    fn a_build_never_reports_a_tier_above_its_ceiling() {
+        let deck = DeviceInput { cores: 16, memory: 32, refresh: 240.0, gpu_tier: 2, ..DeviceInput::default() };
+        let profile = profile_for(deck);
+        assert!(profile.tier <= CEILING, "a build promised at most {:?}", CEILING);
+        // The cap lowers the tier without inventing a new ladder: the profile
+        // that comes back is the ceiling's own row, native resolution included.
+        assert_eq!(profile, cap_to_ceiling(profile));
+        assert!(profile.scale >= 1.0, "a cap is a smaller effects row, not a downscale");
+    }
+
+    #[test]
+    fn a_tier_id_round_trips_and_an_unknown_one_is_balanced() {
+        for tier in Tier::all() {
+            assert_eq!(Tier::from_id(tier.id()), tier);
+        }
+        assert_eq!(Tier::from_id("potato"), Tier::Balanced);
+        assert_eq!(Tier::from_id(""), Tier::Balanced);
+    }
+
+    #[test]
     fn the_default_reading_is_the_desktop_safe_one() {
         assert_eq!(DeviceInput::default().cores, 4);
         // Four cores, 4 GB, 60 Hz, a discrete-less GPU: Balanced, not Low.
-        assert_eq!(profile_for(DeviceInput::default()).tier, Tier::Balanced);
+        assert_eq!(device_profile(DeviceInput::default()).tier, Tier::Balanced);
+        // ...and the surface a caller uses never exceeds what this build promised.
+        assert!(profile_for(DeviceInput::default()).tier <= CEILING);
     }
 }

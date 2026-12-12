@@ -1,0 +1,84 @@
+diff --git a/components/openworld/render3d.js b/components/openworld/render3d.js
+index 26ecb7c..8024dad 100644
+--- a/components/openworld/render3d.js
++++ b/components/openworld/render3d.js
+@@ -2589,6 +2589,30 @@ export async function createRenderer(canvas, { props = [], map = [], seed = "bay
+         reflections: pools.visible,
+         glow: glows.visible,
+         scale: renderScale,
++        // What the light settled on, so a capture can be tied to a number: the
++        // phase, the exposure the palette chose, the fog the same palette set, the
++        // one sun, and whether the HDRI or the synthetic room is standing in as
++        // the environment. "synthetic" is honest, not a failure: it is the first
++        // second of every load, and the fallback if the HDR never arrives.
++        lighting: {
++          phase,
++          exposure: renderer.toneMappingExposure,
++          toneMapping: renderer.toneMapping === THREE.ACESFilmicToneMapping ? "aces" : String(renderer.toneMapping),
++          fogColor: "#" + scene.fog.color.getHexString(),
++          fogDensity: Number(scene.fog.density.toFixed(5)),
++          environment: envMaps[envWanted] ? "hdri" : "synthetic",
++          environmentSlot: envWanted,
++          environmentIntensity: scene.environmentIntensity,
++          sun: {
++            intensity: key.intensity,
++            color: "#" + key.color.getHexString(),
++            y: Number(key.position.y.toFixed(2)),
++            shadowMap: key.shadow.mapSize.x,
++            shadowRadius: key.shadow.radius,
++            castShadow: key.castShadow,
++          },
++          hemisphere: { intensity: hemi.intensity, sky: "#" + hemi.color.getHexString() },
++        },
+         // How many manifest models actually took a slot, so a review can tell
+         // "the binary loaded and stood in" from "the capsule fell back".
+         models: drawnModels,
+diff --git a/scripts/check-lighting.mjs b/scripts/check-lighting.mjs
+new file mode 100644
+index 0000000..2d84448
+--- /dev/null
++++ b/scripts/check-lighting.mjs
+@@ -0,0 +1,43 @@
++#!/usr/bin/env node
++/* The lighting stays one HDRI, one sun, ACES and a fog that follows the palette. */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++
++const file = readFileSync("components/openworld/render3d.js", "utf8");
++
++test("tone mapping is ACES, once", () => {
++  // The negative lookahead keeps the snapshot's read of renderer.toneMapping out.
++  assert.equal((file.match(/toneMapping\s*=(?!=)/g) || []).length, 1);
++  assert.match(file, /renderer\.toneMapping = THREE\.ACESFilmicToneMapping;/);
++});
++
++test("one sun casts every shadow", () => {
++  assert.equal((file.match(/new THREE\.DirectionalLight/g) || []).length, 1);
++  assert.equal((file.match(/new THREE\.FogExp2/g) || []).length, 1);
++});
++
++test("the fog, the exposure and the sun come from the phase palette", () => {
++  for (const line of [
++    "scene.fog.color.set(palette.fog);",
++    "scene.fog.density = fogBase",
++    "renderer.toneMappingExposure = palette.exposure",
++    "key.intensity = palette.sunI;",
++    "key.color.set(palette.sun);",
++  ]) {
++    assert.ok(file.includes(line), "missing: " + line);
++  }
++});
++
++test("the environment is a PMREM'd HDRI, with a named fallback", () => {
++  assert.match(file, /new THREE\.PMREMGenerator\(renderer\)/);
++  assert.match(file, /pmrem\.fromEquirectangular\(hdr\)/);
++  assert.ok(file.includes("scene.environment = envMaps[slot];"));
++});
++
++test("the snapshot reports what the light settled on", () => {
++  for (const key of ["lighting:", "exposure:", "fogDensity:", "environment:", "sun: {", "toneMapping:"]) {
++    assert.ok(file.includes(key), "the snapshot does not report " + key);
++  }
++});

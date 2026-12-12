@@ -1,0 +1,28 @@
+From 7aa04c71ffb1bc283b0da21eb1c2b59c116006ac Mon Sep 17 00:00:00 2001
+From: avante-sync <avante@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 23:52:59 +0000
+Subject: [PATCH] ci(buffy): the read-only summary line is a block scalar, so
+ the file parses
+
+---
+ .github/workflows/buffy.yml | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/.github/workflows/buffy.yml b/.github/workflows/buffy.yml
+index 98cdf34..fd13821 100644
+--- a/.github/workflows/buffy.yml
++++ b/.github/workflows/buffy.yml
+@@ -87,4 +87,9 @@ jobs:
+           fi
+       - name: Read-only sessions report a clean tree
+         if: env.PATCH_B64 == ''
+-        run: echo "read-only session: the tree was verified, nothing was written" >> "$GITHUB_STEP_SUMMARY"
++        # A block scalar, because a plain one cannot hold ": ": the colon
++        # inside the sentence ended the value and made the whole file invalid
++        # YAML, so GitHub never parsed it and every push opened a failed run
++        # with no jobs.
++        run: |
++          echo "read-only session: the tree was verified, nothing was written" >> "$GITHUB_STEP_SUMMARY"
+-- 
+2.43.0
+

@@ -1,6 +1,6 @@
 [package]
 name = "avante-runtime"
-version = "0.1.0"
+version = "0.4.0"
 edition = "2021"
 description = "Avante Engine async spine: one task/channel/time abstraction over tokio natively and wasm-bindgen-futures in the browser, so engine subsystems compile unchanged on desktop, server, mobile and web."
 license = "MIT"

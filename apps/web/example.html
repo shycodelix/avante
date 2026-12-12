@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Editorial example — @avante/editorial + @avante/motion</title>
+<!--
+  A working example page for apps/web/ENGINE_WEB_CONTRACT.md.
+
+  It loads the two packages by relative path, so it runs from any static
+  server with no build step:
+
+    npx serve .        (from the avante repo root)
+    open apps/web/example.html
+
+  Everything measured lives in the tokens; this file only composes them.
+-->
+<link rel="stylesheet" href="../../packages/avante-editorial/src/tokens.css" />
+<style>
+  /* The example's own sheet: layout only, every value a token. */
+  body { margin: 0; background: var(--ed-paper); color: var(--ed-ink); font-family: var(--ed-text); }
+  main { padding: calc(var(--ed-bar) + 48px) var(--ed-gutter) calc(var(--ed-bar) + 48px); max-width: var(--ed-wide); margin: 0 auto; }
+  .ex-rows { font-family: var(--ed-display); font-size: var(--ed-words-size); line-height: var(--ed-words-lh); font-weight: var(--ed-words-weight); margin: 0; }
+  .ex-row { display: block; overflow: hidden; white-space: nowrap; }
+  .ex-word { display: inline-block; transform: translate3d(0, .42em, 0); opacity: 0; transition: transform var(--ed-dur-slow) var(--ed-ease), opacity var(--ed-dur-slow) var(--ed-ease); transition-delay: var(--word-delay, 0ms); }
+  .ex-mark { display: inline-block; transform: translate3d(0, .18em, 0); opacity: 0; transition: transform var(--ed-dur) var(--ed-ease), opacity var(--ed-dur) var(--ed-ease); transition-delay: var(--mark-delay, 0ms); }
+  .ex-alt { font-family: var(--ed-alt); font-style: italic; font-weight: 700; }
+  [data-shown="yes"] .ex-word, [data-shown="yes"] .ex-mark { transform: none; opacity: 1; }
+  .ex-head { font-family: var(--ed-display); font-size: var(--ed-head-size); line-height: var(--ed-head-lh); letter-spacing: var(--ed-head-tracking); font-weight: var(--ed-head-weight); margin: 56px 0 8px; }
+  .ex-star { color: var(--ed-accent); font-weight: 900; }
+  .ex-note { font-size: var(--ed-label-size); line-height: var(--ed-label-lh); font-weight: var(--ed-label-weight); color: var(--ed-faint); max-width: 58ch; }
+  .ex-rowlink { display: block; padding: 22px 0; border-bottom: 1px solid var(--ed-line); color: var(--ed-ink); text-decoration: none; }
+  .ex-rowname { font-family: var(--ed-display); font-size: var(--ed-row-size); line-height: var(--ed-row-lh); font-weight: var(--ed-row-weight); display: inline-block; transition: transform var(--ed-dur-fast) var(--ed-ease); }
+  .ex-rowlink:hover .ex-rowname, .ex-rowlink:focus-visible .ex-rowname { transform: translate3d(-7px, 0, 0) scale(.940928, 1); }
+  .route-enter { animation: ex-in var(--ed-dur) var(--ed-ease) both; }
+  @keyframes ex-in { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ex-word, .ex-mark, .ex-rowname, .route-enter { transition: none !important; animation: none !important; }
+    .ex-word, .ex-mark { transform: none !important; opacity: 1 !important; }
+  }
+</style>
+</head>
+<body data-motion-scale="balanced">
+  <div class="ed-bar" data-edge="top">
+    <a href="#" style="color:inherit;text-decoration:none;font-weight:800">yx*</a>
+    <span>work · about · lab</span>
+  </div>
+  <div class="ed-bar" data-edge="bottom">
+    <span>about</span><span>lab</span>
+  </div>
+
+  <main class="route-enter">
+    <p class="ex-rows" data-shown="no" id="rows" aria-label="shycodelix is a video editor who holds the work together">
+      <span class="ex-row">
+        <span class="ex-word" style="--word-delay:0ms;--mark-delay:28ms">shycodelix</span>
+        <span class="ex-word" style="--word-delay:55ms;--mark-delay:83ms">is</span>
+        <span class="ex-word" style="--word-delay:110ms;--mark-delay:138ms">a<span class="ex-mark">:</span></span>
+        <span class="ex-word ex-alt" style="--word-delay:165ms;--mark-delay:193ms">video</span>
+        <span class="ex-word" style="--word-delay:220ms;--mark-delay:248ms">editor</span>
+      </span>
+      <span class="ex-row">
+        <span class="ex-word" style="--word-delay:275ms;--mark-delay:303ms">and</span>
+        <span class="ex-word" style="--word-delay:330ms;--mark-delay:358ms">the</span>
+        <span class="ex-word" style="--word-delay:385ms;--mark-delay:413ms">work<span class="ex-mark">*</span></span>
+        <span class="ex-word ex-alt" style="--word-delay:440ms;--mark-delay:468ms">holds.</span>
+      </span>
+    </p>
+
+    <h1 class="ex-head">featured work<span class="ex-star">*</span></h1>
+    <p class="ex-note"><span class="ex-star">*</span> Every row is a project from the record. The asterisk always has a note.</p>
+
+    <a class="ex-rowlink" href="#">
+      <span class="ex-rowname">(</span>
+      <span class="ex-rowname">PUBG Mobile Esports short-form</span>
+      <span class="ex-rowname">)</span>
+    </a>
+    <a class="ex-rowlink" href="#">
+      <span class="ex-rowname">(</span>
+      <span class="ex-rowname">Avante Esports</span>
+      <span class="ex-rowname">)</span>
+    </a>
+
+    <p class="ex-note" style="margin-top:32px">
+      (01 ) with the space before the bracket on home; (01) without it on about.
+      Both forms are the reference's own, kept as measured.
+    </p>
+  </main>
+
+  <script type="module">
+    // The word rows: play in on load, replay on re-entry; settled at once
+    // under reduced motion. Transform and opacity only.
+    const rows = document.getElementById("rows");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !("IntersectionObserver" in window)) {
+      rows.dataset.shown = "yes";
+    } else {
+      let timer = 0;
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          clearTimeout(timer);
+          rows.dataset.shown = "no";
+          timer = setTimeout(() => { rows.dataset.shown = "yes"; }, 60);
+        } else {
+          clearTimeout(timer);
+          rows.dataset.shown = "no";
+        }
+      }, { threshold: 0.1, rootMargin: "-12% 0px -12% 0px" });
+      io.observe(rows);
+    }
+  </script>
+</body>
+</html>

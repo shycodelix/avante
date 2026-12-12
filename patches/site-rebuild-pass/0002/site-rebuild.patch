@@ -1,0 +1,50 @@
+diff --git a/app/editorial.css b/app/editorial.css
+index cd9d116..695cd51 100644
+--- a/app/editorial.css
++++ b/app/editorial.css
+@@ -494,6 +494,45 @@
+ 
+ /* ---------- the home, rebuilt ---------- */
+ 
++/* The home's ground. Andy's brand is black on white, and the editorial layer
++   draws its ink in `--ed-ink` while the shared sheet paints the page with
++   `--paper`. On every other route `.ab-wrap` pairs the two; on `/` the page was
++   still the dark token surface, so the statement was #0b0b0b on #111110 — read
++   by nobody. The pairing is fixed here once, at the page box: the semantic
++   surface tokens are swapped inside `.page.cr`, so the portrait frame, the
++   hairlines, the faint labels and every hover follow the same paper instead of
++   keeping the reader's dark defaults. */
++.page.cr {
++  --paper: var(--ed-paper);
++  /* Raised is a hair off the paper, so a row's hover still reads on white. */
++  --paper-raised: color-mix(in oklab, var(--ed-ink) 3%, var(--ed-paper));
++  --paper-sunk: color-mix(in oklab, var(--ed-ink) 6%, var(--ed-paper));
++  --ink: var(--ed-ink);
++  --ink-dim: color-mix(in oklab, var(--ed-ink) 78%, var(--ed-paper));
++  --ink-faint: var(--ed-faint);
++  --line: var(--ed-line);
++  --line-strong: color-mix(in oklab, var(--ed-ink) 30%, var(--ed-paper));
++  /* The mint at the reader's 400 step is a 1.4:1 label on white. The 700 step is
++     the same hue and reads 4.74:1, so the accent stays an accent on paper, and
++     its ink is the paper: 4.74:1 the other way. The primary button's hover
++     lightens to the 200 step, which is 1.2:1 under paper-white ink, so on this
++     page the hover deepens instead of lightening — the same accent, one step
++     darker. */
++  --signal: var(--mint-700);
++  --signal-ink: var(--ed-paper);
++  --mint-200: color-mix(in oklab, var(--mint-700) 70%, var(--ed-ink));
++  background: var(--ed-paper);
++  color: var(--ed-ink);
++}
++
++/* The reader's foot bar is a black band with lavender type (globals.css
++   `.page footer`). On the dark home that read as a band; on paper it read as a
++   stranger. The editorial foot is a hairline and ink, like every other page. */
++.page.cr .cr-foot {
++  background: var(--ed-paper);
++  color: var(--ed-ink);
++}
++
+ .page.cr .cr-hero {
+   display: grid;
+   grid-template-columns: minmax(0, 1.6fr) minmax(220px, 360px);

@@ -1,0 +1,268 @@
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -57,6 +57,7 @@
+     "shoot:world": "node scripts/shoot-world.mjs",
+     "check:licences": "node scripts/check-licences.mjs --root . && node --test scripts/test-licences.mjs",
+     "design:lint": "node scripts/design-lint.mjs app components",
++    "check:motion": "node scripts/check-motion.mjs app components lib --changed",
+     "build:world": "node scripts/build-surface.mjs world",
+     "build:pages": "node scripts/build-surface.mjs pages"
+   },
+diff --git a/packages/avante-engine/src/design/motion-gate.js b/packages/avante-engine/src/design/motion-gate.js
+new file mode 100644
+--- /dev/null
++++ b/packages/avante-engine/src/design/motion-gate.js
+@@ -0,0 +1,136 @@
++/* ---------------------------------------------------------------------------
++   Avante Engine — the motion gate.
++
++   Three rules that are not about taste but about cost, kept beside the design
++   lint and deliberately not inside it. The design lint already runs on every
++   consumer; these are rules a tree adopts when it is ready to be held to them,
++   which is why they are a module of their own and a set of their own.
++
++   `scripts/check-motion.mjs` is the walk and the exit code; this is the rules.
++   A consumer that vendors this file and that script runs exactly this list.
++   --------------------------------------------------------------------------- */
++
++import { formatFindings } from "./lint.js";
++
++/** The properties whose animation forces layout; the whole first rule. */
++const LAYOUT_PROPERTY = /(?:^|[\s,;(])(?:width|height|min-width|max-width|min-height|max-height|inline-size|block-size|inset(?:-[a-z]+)?|top|right|bottom|left|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|gap|row-gap|column-gap|font-size|line-height|border-width|grid-template(?:-[a-z]+)?|flex-basis)(?=$|[\s,;):])/i;
++
++/** A transition or animation declaration that names properties on its own line. */
++const TRANSITION_DECL = /(?:^|[\s;{])(?:transition|transition-property)\s*:\s*([^;\n]*)/i;
++
++/** Any declaration that animates something at all, `none` and `0s` excepted. */
++const ANIMATES = /(?:^|[\s;{])(?:transition|transition-property|animation|animation-name)\s*:\s*(?!none\b)(?!0s\b)[^;\n]+/i;
++
++/** A reduced-motion guard, written as CSS or taken from `@avante/motion`. */
++const MOTION_GUARD = /prefers-reduced-motion|motionAllowed\s*\(|prefersReduced\s*\(|prefersReducedMotion|data-ed-motion|data-motion-scale/;
++
++/** A pixel ratio capped by hand: the downscale the site may never do. */
++const DPR_CAP = /Math\.min\(\s*(?:window\.)?devicePixelRatio\b|devicePixelRatio\s*[><]=?\s*\d+\s*\?\s*\d+\s*:/;
++
++const SCALED_MEDIA = /\b(img|picture|video|canvas|figure|media|plate|shot|photo|thumb|still)\b/i;
++
++/** The selector a declaration at `index` sits under: the nearest line that opened a block. */
++function enclosingSelector(source, index) {
++  const lines = source.split("\n");
++  for (let i = Math.min(index, lines.length - 1); i >= 0; i -= 1) {
++    if (lines[i].includes("{")) return lines[i];
++  }
++  return "";
++}
++
++/** True when the line at `index` sits inside an `@keyframes` block. */
++function insideKeyframes(source, index) {
++  const lines = source.split("\n");
++  let depth = 0;
++  let open = null;
++  for (let i = 0; i <= Math.min(index, lines.length - 1); i += 1) {
++    const line = lines[i];
++    if (open === null && /@(?:-webkit-)?keyframes\b/.test(line)) open = depth + 1;
++    depth += (line.match(/\{/g) || []).length - (line.match(/\}/g) || []).length;
++    if (open !== null && depth < open) open = null;
++  }
++  return open !== null;
++}
++
++/** The first line in `source` that animates, 1-based, or 0 for a still file. */
++function firstAnimatingLine(lines) {
++  const at = lines.findIndex((line) => ANIMATES.test(line));
++  return at < 0 ? 0 : at + 1;
++}
++
++export const MOTION_RULES = Object.freeze([
++  {
++    id: "animated-layout-property",
++    message: "animate transform and opacity; width, height, top, margin and the rest cost a reflow per frame",
++    applies: (file) => /\.(css|jsx?|tsx?)$/.test(file),
++    test: (line, source, index) => {
++      // Inside a keyframe the animated property is the declaration's own name.
++      // A step is often written on one line (`0% { width: 0; }`), so each
++      // declaration in the line is read on its own, after the block's brace.
++      if (insideKeyframes(source, index)) {
++        return line.split(";").some((part) => {
++          const body = part.slice(part.lastIndexOf("{") + 1);
++          const property = /^\s*(?:-webkit-)?([a-z-]+)\s*:/i.exec(body);
++          return !!property && LAYOUT_PROPERTY.test(`${property[1]}:`);
++        });
++      }
++      const declared = TRANSITION_DECL.exec(line);
++      return !!declared && LAYOUT_PROPERTY.test(declared[1]);
++    },
++  },
++  {
++    id: "animation-without-reduced-motion",
++    message: "a file that animates needs a prefers-reduced-motion block (or a guard imported from @avante/motion)",
++    applies: (file) => /\.(css|jsx?|tsx?)$/.test(file),
++    // One finding per file, on the first line that animates: a reader of the log
++    // wants the file, and eight findings for one missing block is noise.
++    test: (line, source) => {
++      const lines = source.split("\n");
++      if (lines.indexOf(line) + 1 !== firstAnimatingLine(lines)) return false;
++      if (MOTION_GUARD.test(source)) return false;
++      return ANIMATES.test(line);
++    },
++  },
++  {
++    id: "media-downscale",
++    message: "no downscale: a pixel ratio is never capped and a picture is never scaled below its own resolution",
++    applies: (file) => /\.(css|jsx?|tsx?)$/.test(file),
++    test: (line, source, index) => {
++      if (DPR_CAP.test(line)) return true;
++      const scale = /scale(?:3d)?\(\s*(0?\.\d+)/.exec(line);
++      if (!scale || Number(scale[1]) >= 1) return false;
++      return SCALED_MEDIA.test(enclosingSelector(source, index)) || SCALED_MEDIA.test(line);
++    },
++  },
++]);
++
++/**
++ * The gate, for one file: `[{ rule, line, text, message }]`. `guards` names a
++ * stylesheet whose `prefers-reduced-motion` block covers a file that imports it,
++ * so a shared motion sheet is a pass only where the import is real.
++ */
++export function lintMotion(source, { file = "input.css", guards = [] } = {}) {
++  const findings = [];
++  const text = String(source);
++  const lines = text.split("\n");
++  for (const rule of MOTION_RULES) {
++    if (!rule.applies(file)) continue;
++    lines.forEach((line, index) => {
++      if (rule.test(line, text, index)) {
++        findings.push({ rule: rule.id, line: index + 1, text: line.trim().slice(0, 120), message: rule.message });
++      }
++    });
++  }
++  const imported = guards.length > 0 && guards.some((guard) => text.includes(guard));
++  if (!imported) return findings;
++  return findings.filter((finding) => finding.rule !== "animation-without-reduced-motion");
++}
++
++/** The gate, for many files: `[{ file, findings }]`, only the files with findings. */
++export function lintMotionFiles(files, options = {}) {
++  return files
++    .map(({ file, source }) => ({ file, findings: lintMotion(source, { ...options, file }) }))
++    .filter((entry) => entry.findings.length > 0);
++}
++
++export { formatFindings };
+diff --git a/scripts/check-motion.mjs b/scripts/check-motion.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/check-motion.mjs
+@@ -0,0 +1,111 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   check-motion — the motion gate, on the site.
++
++   Three rules, each of which is a bug that shipped here once:
++
++     animated-layout-property         `transition: width` is a reflow per frame.
++     animation-without-reduced-motion  a reader who asked for stillness gets motion.
++     media-downscale                  a picture drawn below its own resolution, or
++                                      a pixel ratio capped by hand.
++
++   The rules are not in this file. They are `MOTION_RULES` in the engine's
++   `design/motion-gate.js`, which this tree vendors, so there is one text and
++   not two. A vendored copy that predates them refuses here with exit 2 rather
++   than passing every file: a gate that finds no rules has checked nothing.
++
++   Usage:
++     node scripts/check-motion.mjs <dir> [<dir> ...]        # fail on findings
++     node scripts/check-motion.mjs <dir> --report           # print, exit 0
++     node scripts/check-motion.mjs <dir> --changed[=<rev>]  # only what a commit touched
++     node scripts/check-motion.mjs <dir> --guard <file>     # a stylesheet that carries the guard
++   --------------------------------------------------------------------------- */
++
++import { execFileSync } from "node:child_process";
++import { readFileSync, readdirSync, statSync } from "node:fs";
++import { join, relative, resolve } from "node:path";
++import * as gate from "../packages/avante-engine/src/design/motion-gate.js";
++
++const EXTENSIONS = /\.(css|js|jsx|ts|tsx)$/;
++// Skip by folder name, not by full path: a checkout can live inside a folder
++// called `.consumers`, and its own `app/` is exactly what we want.
++const SKIP = /^(node_modules|\.next|out|\.git|target|patches|qa-reports|dist|build)$/;
++
++if (!Array.isArray(gate.MOTION_RULES) || gate.MOTION_RULES.length === 0) {
++  console.error("check-motion: the vendored packages/avante-engine/src/design/motion-gate.js has no MOTION_RULES.");
++  console.error("check-motion: re-copy that file from avante at the pin, then run this again. Exiting 2, not 0.");
++  process.exit(2);
++}
++
++const args = process.argv.slice(2);
++const report = args.includes("--report");
++const changedAt = args.findIndex((arg) => arg === "--changed" || arg.startsWith("--changed="));
++const changed = changedAt >= 0;
++const changedRev = changed && args[changedAt].includes("=") ? args[changedAt].split("=")[1] : "HEAD~1";
++
++const guards = [];
++const roots = [];
++for (let i = 0; i < args.length; i += 1) {
++  if (args[i] === "--guard") {
++    if (!args[i + 1]) {
++      console.error("check-motion: --guard needs a file");
++      process.exit(2);
++    }
++    guards.push(args[i + 1]);
++    i += 1;
++  } else if (!args[i].startsWith("--")) {
++    roots.push(args[i]);
++  }
++}
++
++if (roots.length === 0) {
++  console.error("check-motion: give at least one directory");
++  process.exit(2);
++}
++
++function walk(dir, files = []) {
++  for (const name of readdirSync(dir)) {
++    if (SKIP.test(name)) continue;
++    const full = join(dir, name);
++    const stat = statSync(full);
++    if (stat.isDirectory()) walk(full, files);
++    else if (EXTENSIONS.test(name) && stat.size < 400_000) files.push(full);
++  }
++  return files;
++}
++
++/**
++ * The files one commit touched, relative to the repo root. This is how a tree
++ * with history adopts new rules: the gate holds the new commit and says nothing
++ * about what it inherited. A tree without git — a tarball — checks every file.
++ */
++function changedPaths(rev) {
++  try {
++    const out = execFileSync("git", ["diff", "--name-only", "--diff-filter=ACMR", rev, "HEAD"], {
++      encoding: "utf8",
++      stdio: ["ignore", "pipe", "ignore"],
++    });
++    return new Set(out.split("\n").filter(Boolean));
++  } catch {
++    console.log(`check-motion: no git answer for ${rev}; checking every file`);
++    return null;
++  }
++}
++
++const touched = changed ? changedPaths(changedRev) : null;
++const all = roots.flatMap((root) => walk(resolve(root)));
++const picked = touched ? all.filter((file) => touched.has(relative(process.cwd(), file).split("\\").join("/"))) : all;
++const files = picked.map((file) => ({ file: relative(process.cwd(), file), source: readFileSync(file, "utf8") }));
++const results = gate.lintMotionFiles(files, { guards });
++const total = results.reduce((sum, entry) => sum + entry.findings.length, 0);
++
++if (total === 0) {
++  console.log(`check-motion: ${files.length} files, no findings${changed ? ` (${changedRev}..HEAD)` : ""}`);
++} else {
++  console.log(gate.formatFindings(results));
++  console.log(`\ncheck-motion: ${total} finding(s) in ${results.length} of ${files.length} files`);
++  console.log(`rules: ${gate.MOTION_RULES.map((rule) => rule.id).join(", ")}`);
++  if (report) console.log("check-motion: --report, so this is not a failure");
++}
++
++process.exit(!report && total > 0 ? 1 : 0);
