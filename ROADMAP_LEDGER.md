@@ -82,6 +82,8 @@ the live read, not an intention.
 
 | R-054 | The site's motion and editorial work, published as engine parts: `@avante/motion` (springs, reveal, reduced-motion guard, frame budget, four scales), `@avante/editorial` (tokens, work row, ghost title, numbered pillar), the web contract, and `scripts/check-motion.mjs` with its three rules wired into the engine's own `check` | avante | `packages/avante-motion/`, `packages/avante-editorial/`, `apps/web/ENGINE_WEB_CONTRACT.md`, `packages/avante-engine/src/design/lint.js`, `scripts/check-motion.mjs`, `scripts/test-motion-gate.mjs`, `package.json`, `patches/motion-gate/0001/` | `[x]` | The new packages are original MIT work in this repo, so no notice line is due. The gate is its own rule set (`MOTION_RULES`) and not part of `RULES`, deliberately: the design lint already runs on every consumer, and folding three unrelated rules into it would turn trees that predate them red in a push nobody was working on. `check-motion` reads `packages/avante-motion`, `packages/avante-editorial` and `packages/avante-engine/src/design` and is the last link of `npm run check`; `test-motion-gate.mjs` proves each rule fires and stops firing where it should. The site half is `patches/motion-gate/0001` against site `2b9f197`, re-cut so it lands a working gate in one go: `packages/avante-engine/src/design/motion-gate.js` (a byte-for-byte copy of the engine's, so the site runs the engine's list) plus `scripts/check-motion.mjs` and `check:motion`. The rules were moved out of `lint.js` into that module for this reason: a set that only shipped the walk would have landed a gate that exits 2 until the next engine sync, which is a gate nobody can use. **Not executed here** (no shell): `node --test scripts/test-motion-gate.mjs`, `npm run check` and `git apply --check` did not run, so neither the gate nor the patch is proven by a run — the first `npm run check` on a machine with node is the proof |
 
+| R-055 | The yanxinzhang look and motion on the site itself: the one `Reveal` mounted on the work index's rows, the three numbered pillars, the mark wall and its names, the client cells and the closing block on `/`, and on the pillars, the dated record and the portraits on `/about`; `app/globals.css` holds the `.reveal` escape and `check:design` holds that block from now on | shycodelix-site | `components/Reveal.js`, `app/globals.css`, `app/creator.js`, `app/about/page.js`, `scripts/check-design.mjs` | `[ ]` | **Committed at site `8b8ccaa`, not pushed**, so nothing renders it yet. No second animation system was written: `Reveal` is still the one reveal (one shot per element, `--d` as the only knob), and it now takes `id` and a merged `style` through, so `#contact` stays a section with its skip target instead of gaining a wrapper div. `app/globals.css` gained the `prefers-reduced-motion` block the class never had — before it, a reader who asked for stillness got `opacity: 0` and only the observer's callback brought the content back — and `scripts/check-design.mjs` now fails a `.reveal` that loses it; the new regex was traced by hand against the new sheet (`@media` + the block's `{` + `[^}]*` + `.reveal`), and it matches. **Not executed** (no shell, no browser here): `node scripts/check-design.mjs`, `npm test`, `build:export`, `check:a11y`, `check:contrast` and `check:motion` did not run, and no capture was taken, so the stagger, the wall's rise and the about page's rhythm are unread. `contrast-audit` does not judge text that is still fading in, which is why the new rows are expected to pass it — untested | push `8b8ccaa`, then a 390 and 1440 capture of `/` and `/about`; the site's own `check:motion` still waits on `patches/motion-gate/0001` |
+
 ## Next Queue
 
 Append new follow-ups here, newest last. A heartbeat picks the top `[ ]` row of
@@ -105,8 +107,31 @@ the table above, not from this list.
   `reasoning_tokens: 272` (`muse-ember`: 395), because the planning is spent out
   of the same budget as the answer. The fix is a budget that covers reasoning
   plus reply, not a filter on the empty reply.
+- R-055 — push site `8b8ccaa`, then read `/` and `/about` at 390 and 1440 (DPR 2):
+  the stagger, the wall's rise and the closing block. The reduced-motion read is the
+  browser set to "reduce", not a smaller viewport. Then land
+  `patches/motion-gate/0001`, so the site holds its own gate.
 
 ## Log
+
+- 2026-12-12T06:20Z — Ava: section 3's site half was the half that was missing. The
+  engine carried the parts (`@avante/motion`, `@avante/editorial`) and the site carried
+  nothing: `components/Reveal.js` was in the tree with one caller (`app/reader.js`) and
+  no escape in the sheet that defines it, so a reader who asked for less motion saw
+  content stuck at `opacity: 0` until they scrolled to it. The fix was not a second
+  animation system — the site has one reveal and still has one. `Reveal` gained `id`
+  and a merged `style` so the closing block stays a `<section id="contact">` with its
+  skip target instead of gaining a wrapper; the creator home mounted it on the six
+  places yanxinzhang puts them (the index's rows, the three pillars, the mark wall, its
+  names, the client cells, the close) and `/about` on three (pillars, the dated record,
+  the portraits); `app/globals.css` gained the `prefers-reduced-motion` block, which is
+  content at rest and no entrance, and `scripts/check-design.mjs` holds that block from
+  now on, so the shortfall cannot come back quietly. What is still not true: nothing was
+  built, run or captured — no shell and no browser here — so the stagger and the
+  reduced-motion read are Andy's next 390/1440 read, and the site's own `check:motion`
+  still waits on `patches/motion-gate/0001`. The ledger clock is the real one now
+  (06:20Z); the older rows above were written 16:05Z for a pass that ran before this
+  one, so they are not ordered by this clock.
 
 - 2026-12-12T16:05Z — Ava: section 3's site half was published but not usable, and
   the fix was structural. The first cut shipped only the walk, and the walk
