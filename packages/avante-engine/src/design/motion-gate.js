@@ -21,6 +21,12 @@ const TRANSITION_DECL = /(?:^|[\s;{])(?:transition|transition-property)\s*:\s*([
 /** Any declaration that animates something at all, `none` and `0s` excepted. */
 const ANIMATES = /(?:^|[\s;{])(?:transition|transition-property|animation|animation-name)\s*:\s*(?!none\b)(?!0s\b)[^;\n]+/i;
 
+/** A CSS custom-property *definition*: where a number is allowed to live. */
+const TOKEN_DEFINITION = /^\s*--[\w-]+\s*:/;
+
+/** A token reference with a fallback: `var(--ed-dur, 400ms)`. */
+const TOKEN_FALLBACK = /var\(\s*--[\w-]+\s*,/;
+
 /** A reduced-motion guard, written as CSS or taken from `@avante/motion`. */
 const MOTION_GUARD = /prefers-reduced-motion|motionAllowed\s*\(|prefersReduced\s*\(|prefersReducedMotion|data-ed-motion|data-motion-scale/;
 
@@ -116,10 +122,11 @@ export const MOTION_RULES = Object.freeze([
     // --ed-dur-fast is where the number lives. So is a declaration whose whole
     // value is a token reference.
     test: (line) => {
-      if (/^\s*--[\w-]+\s*:/.test(line)) return false;
+      if (TOKEN_DEFINITION.test(line)) return false;
       // A token fallback `var(--ed-dur, 400ms)` reads its timing from the token
       // file first; the number after the comma is only the no-token default,
       // so the whole declaration is a token read, not a typed duration.
+      if (TOKEN_FALLBACK.test(line)) return false;
       if (TOKEN_TIMING.test(line)) return false;
       if (!HARDCODED_TIMING.test(line)) return false;
       // A `transition: none` / `animation: none` reduced-motion kill is not a timing.

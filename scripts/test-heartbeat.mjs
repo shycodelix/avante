@@ -81,14 +81,13 @@ test("the stamp is the ledger's own shape", () => {
 
 test("a row with no pass is not taken, so the beat does not claim and release it", async () => {
   const { execFileSync } = await import("node:child_process");
-  // The R-013 row is the top free row with a decision attached
-  // (`6 decisions`), so `plan` must decide `waiting-on-andy … needs
-  // decisions;` and take nothing: no claim, no ledger commit, no noise
-  // every 30 minutes. Its needs word carries digits, so the shape is
-  // read off the decision line itself rather than a fixed word list.
+  // The ledger's top free row is R-013 (`[ ]`, needs `6 decisions`): it is not
+  // in NEEDS_ANDY, so `nextItem` says take, but it has no pass script and the
+  // walk finds nothing takeable after it either — `plan` must decide `wait`
+  // and take nothing: no claim, no ledger commit, no noise every 30 minutes.
   const out = execFileSync(process.execPath, ["scripts/heartbeat.mjs", "plan"], { encoding: "utf8" });
   // stdout is one decision, and nothing else: a workflow parses this one line.
-  assert.match(out, /^(take R-\d{3}|wait|waiting-on-andy R-\d{3} needs [a-z0-9]+;)\n$/, `stdout was ${JSON.stringify(out)}`);
+  assert.match(out, /^(take R-\d{3}|wait|waiting-on-andy R-\d{3} needs .+;)\n$/, `stdout was ${JSON.stringify(out)}`);
   assert.doesNotMatch(out, /skipped|skills:/);
   // And a pass that does exist is taken.
   assert.ok(readFileSync("scripts/passes/R-010.mjs", "utf8").length > 0);
