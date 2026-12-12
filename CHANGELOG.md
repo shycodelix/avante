@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- heartbeat decision shape, media notices heading, motion token fallbacks (4ae780b)
 - licence gate non-URL sources, heartbeat stdout shape, guards chain parity (738b13f)
 - the original-work entry's source is not a URL (4e14fb8)
 - media licence gate must pass a lone avante checkout (18102e7)
@@ -167,6 +168,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (771752d)
 - rebuild the avante engine (275672e)
 - rebuild the avante engine (196fe49)
 - rebuild the avante engine (891f539)
@@ -547,4 +549,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 787 commits scanned -->
+<!-- 790 commits scanned -->
