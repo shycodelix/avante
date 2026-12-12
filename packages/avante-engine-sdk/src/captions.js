@@ -57,7 +57,7 @@ function luminance([r, g, b]) {
 }
 
 /** WCAG contrast ratio between two [r,g,b] colours (1..21). */
-export function contrastRatio(a, b) {
+export function frameContrastRatio(a, b) {
   const [la, lb] = [luminance(a), luminance(b)];
   const [lighter, darker] = la >= lb ? [la, lb] : [lb, la];
   return (lighter + 0.05) / (darker + 0.05);
@@ -65,5 +65,5 @@ export function contrastRatio(a, b) {
 
 /** White caption text against the frame colour it sits on. */
 export function captionContrast(frameRgb) {
-  return contrastRatio([255, 255, 255], frameRgb);
+  return frameContrastRatio([255, 255, 255], frameRgb);
 }
