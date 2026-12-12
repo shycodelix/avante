@@ -65,7 +65,7 @@ if (MEDIA) {
   // author, and non-FOSS licences are never adopted (study-only).
   const NEVER_ADOPT = ["AGPL", "noncommercial", "Remotion"];
   for (const entry of data.entries) {
-    if (!/^https?:\/\//.test(entry.source ?? "")) {
+    if (!/^https?:\/\//.test(entry.source ?? "") && entry.source !== "this repository") {
       problems.push(`${entry.id}: source is not a URL (${entry.source})`);
     }
     if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()))) {
