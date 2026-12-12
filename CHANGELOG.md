@@ -166,6 +166,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (196fe49)
 - rebuild the avante engine (891f539)
 - rebuild the avante engine (7076950)
 - rebuild the avante engine (c2fac1e)
@@ -472,6 +473,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- the guards chain as named parts, so a failure names its script (591dc1f)
 - pin the rail total and the job note to what the engine prints (cbadb1d)
 - run the suite in parts, and name the target in the distance tests (3c9b405)
 - the mirror answers the Rust device/sens numbers (b7fa3b0)
@@ -543,4 +545,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 781 commits scanned -->
+<!-- 784 commits scanned -->
