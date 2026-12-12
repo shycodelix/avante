@@ -190,10 +190,13 @@ function declarationAt(source, index) {
     // token), or the next line is a lone kill (`animation-duration: 0s;`)
     // under a rule whose own line carries no value of its own. A selector
     // line (`{`) above a declaration must never pull it in, so the walk
-    // stops at a block opener either way.
+    // stops at a block opener or a closed declaration either way.
     const hereIsPropertyName = /(?:transition|animation|duration|delay)\s*[:=]\s*$/.test(lines[end].trimEnd());
     const nextIsLoneKill = /^\s*(?:transition|animation|duration|delay)[a-z-]*\s*:\s*(?:none|0s|0ms)\s*;\s*$/.test(next);
+    const opensBlock = lines[end].includes("{") && !/[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(lines[end].slice(lines[end].lastIndexOf("{") + 1));
+    const closedAbove = /;\s*$/.test(lines[end]);
     if (!hereIsPropertyName && !nextIsLoneKill && /^\s*[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(next)) break;
+    if (opensBlock || closedAbove) break;
     end += 1;
     if (end - index > 6) break;
   }

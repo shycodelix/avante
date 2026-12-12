@@ -34,7 +34,7 @@ test("site-min builds, and imports only package entry points", () => {
     assert.doesNotMatch(spec, /crates\//, `raw engine internal imported: ${spec}`);
   }
   const packages = new Set(imports.map((s) => s.match(/packages\/(avante-[a-z-]+)\//)[1]));
-  for (const pkg of ["avante-app", "avante-engine-sdk", "avante-editorial"]) {
+  for (const pkg of ["avante-app", "avante-engine-sdk", "avante-editorial", "avante-motion"]) {
     assert.ok(packages.has(pkg), `site-min does not mount ${pkg}`);
   }
 });
