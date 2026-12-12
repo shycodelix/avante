@@ -38,7 +38,7 @@ export {
 
 export { Reveal, observeOnce, staggerDelay, staggerStyle, wordMark, wordStyle } from "./reveal.js";
 
-export { FOLLOWER_CSS, routeDelay, routeTransition, useCursorFollower } from "./follower.js";
+export { FOLLOWER_CSS, routeDelay, routeTransition, sharedTitle, useCursorFollower } from "./follower.js";
 
 /** The stylesheet that makes `Reveal` animate: one file, one place. */
 export const REVEAL_CSS = `

@@ -89,6 +89,19 @@ export function routeDelay(index, { scale = "balanced", step = 55 } = {}) {
   return staggerDelay(index, { step, scale });
 }
 
+/**
+ * The shared element between a work row and its case page, as one name and one
+ * style: give the row's name and the case's `h1` the same `viewTransitionName`
+ * (`case-<slug>`), and a browser with View Transitions travels the title across
+ * the navigation instead of dissolving it. No support, reduced motion, or
+ * scale `none` and nothing happens — the route fade-and-rise above is the
+ * fallback, so the move is never required to read correctly.
+ */
+export function sharedTitle(slug) {
+  const name = `case-${String(slug || "")}`.trim();
+  return { viewTransitionName: name === "case-" ? undefined : name };
+}
+
 /** The stylesheet for both. Tokens only; the reduced block settles instead of hiding. */
 export const FOLLOWER_CSS = `
 .follow-box {
@@ -122,6 +135,10 @@ export const FOLLOWER_CSS = `
 .route-enter {
   animation: av-route-in var(--route-dur, 400ms) var(--ed-ease, cubic-bezier(0.25, 0.1, 0.35, 1)) both;
 }
+::view-transition-group(*.case-title) {
+  animation-duration: var(--route-dur, 400ms);
+  animation-timing-function: var(--ed-ease, cubic-bezier(0.25, 0.1, 0.35, 1));
+}
 @keyframes av-route-in {
   from { opacity: 0; transform: translate3d(0, var(--route-rise, 12px), 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
@@ -129,6 +146,9 @@ export const FOLLOWER_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .follow-box { display: none; }
   .route-enter { animation: none; }
+  ::view-transition-group(*) { animation-duration: 0s; }
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none; }
 }
 @media (hover: none), (pointer: coarse) {
   .follow-box { display: none; }

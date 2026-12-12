@@ -10,7 +10,11 @@ estimated from a screenshot.
 Sources: <https://yanxinzhang.com/>, <https://yanxinzhang.com/work>,
 <https://yanxinzhang.com/work/jinqiu-jiayuan-by-bytedance>,
 <https://yanxinzhang.com/about>, <https://yanxinzhang.com/lab> — all measured
-2026-12-12.
+2026-12-12. Re-verified by computed styles on 2026-12-12 at 1280×800 and
+393×852 (nav `yx` 30/25px at 800 with 0.7px tracking, bottom `about`/`lab`
+29/24px at 700, case title 100px/94px at −5px on the ByteDance case, heads
+166/60 at −0.04em, lab labels 14px/12.6px at x=50 inset — every value below
+unchanged; the re-read found no drift).
 
 ## The build
 

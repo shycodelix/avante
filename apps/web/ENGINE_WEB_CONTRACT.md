@@ -100,7 +100,11 @@ classes. The work row's hover is a parenthesis that slides and an underline that
 draws — both `transform`, both gone under reduced motion. The reference's row
 hover is a 2.35×1.125 squash-and-stretch media layer at −16px y; the cursor
 follower (`useCursorFollower`, `@avante/motion`) is ours, timed to the same
-200 ms spring, and is off on touch and under reduced motion.
+200 ms spring, and is off on touch and under reduced motion. The row and its
+case share one title through View Transitions: put
+`sharedTitle(slug)`'s `viewTransitionName` on the row's name and on the case's
+`h1`, and the title travels on browsers that support it; everywhere else the
+400 ms route fade-and-rise (`routeTransition`) carries the move.
 
 ## 5. A working example page
 
