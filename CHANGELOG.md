@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- the split join, and the stale lane-report pin (d60e9e2)
 - correct glTF magic; join only inside a declaration (7afb7e0)
 - the declaration walk down stops at a new declaration (d09d494)
 - the declaration walk stops at a completed declaration (3c7f862)
@@ -181,6 +182,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fdc77b7)
 - rebuild the avante engine (0661d6f)
 - rebuild the avante engine (63e6300)
 - rebuild the avante engine (fc54241)
@@ -578,4 +580,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 838 commits scanned -->
+<!-- 841 commits scanned -->
