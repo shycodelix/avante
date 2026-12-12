@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- mirror the full live SDK into the offline copy (5c4c983)
 - headless browse tool, consumer/Tauri/numbers jobs, Ava's shape (566dff2)
 - four-core first steps — Ava, web starter, app shell, sandbox (35d6cd0)
 - publish @avante/media|jobs|captions|score + gates (3529dae)
@@ -196,6 +197,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f3cfa1c)
 - rebuild the avante engine (f132e99)
 - rebuild the avante engine (3726272)
 - rebuild the avante engine (2917a3d)
@@ -619,4 +621,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 914 commits scanned -->
+<!-- 917 commits scanned -->
