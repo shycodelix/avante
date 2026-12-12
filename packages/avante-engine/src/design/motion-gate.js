@@ -115,7 +115,7 @@ export const MOTION_RULES = Object.freeze([
     // Token definitions themselves are exempt: the file that declares
     // --ed-dur-fast is where the number lives. So is a declaration whose whole
     // value is a token reference.
-    test: (line, source) => {
+    test: (line) => {
       if (/^\s*--[\w-]+\s*:/.test(line)) return false;
       if (TOKEN_TIMING.test(line)) return false;
       if (!HARDCODED_TIMING.test(line)) return false;
