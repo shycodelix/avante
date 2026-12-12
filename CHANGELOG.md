@@ -90,6 +90,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- ANIMATES kill lookahead, heartbeat take contract (6673c89)
+- licence module check without await, motion kill order, heartbeat shape (63fedb6)
 - stale licence module, heartbeat shape, motion token fallbacks (10122fe)
 - regenerate notices + generated module; study-only source rule (282346d)
 - heartbeat decision shape, media notices heading, motion token fallbacks (4ae780b)
@@ -170,6 +172,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (78e89e7)
+- rebuild the avante engine (ad8ebaf)
 - rebuild the avante engine (3e8d50c)
 - rebuild the avante engine (ef8b2fc)
 - rebuild the avante engine (771752d)
@@ -553,4 +557,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 796 commits scanned -->
+<!-- 802 commits scanned -->

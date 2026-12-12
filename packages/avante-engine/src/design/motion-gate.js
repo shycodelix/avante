@@ -96,8 +96,12 @@ const LAYOUT_PROPERTY = /(?:^|[\s,;(])(?:width|height|min-width|max-width|min-he
 /** A transition or animation declaration that names properties on its own line. */
 const TRANSITION_DECL = /(?:^|[\s;{])(?:transition|transition-property)\s*:\s*([^;\n]*)/i;
 
-/** Any declaration that animates something at all, `none` and `0s` excepted. */
-const ANIMATES = /(?:^|[\s;{])(?:transition|transition-property|animation|animation-name)\s*:\s*(?!none\b)(?!0s\b)[^;\n]+/i;
+/** Any declaration that animates something at all, `none` and `0s` excepted.
+ *  The lookahead must sit after the whitespace it skips: `(?!none\b)` placed
+ *  after `\s*` never fires (the space is already consumed), so `transition:
+ *  none` matched as animating — every reduced-motion kill in the motion
+ *  packages read as a finding. Assert the whole value is not a bare kill. */
+const ANIMATES = /(?:^|[\s;{])(?:transition|transition-property|animation|animation-name)\s*:\s*(?![\s]*(?:none|0s|0ms)(?:\s*[;}]|$))[^;\n]+/i;
 
 /** A CSS custom-property *definition*: where a number is allowed to live. */
 const TOKEN_DEFINITION = /^\s*--[\w-]+\s*:/;
@@ -181,14 +185,17 @@ export const MOTION_RULES = Object.freeze([
     test: (line, source, index, file) => {
       if (file && isTokenSourceFile(file)) return false;
       if (TOKEN_DEFINITION.test(line)) return false;
+      // A reduced-motion kill is not a timing, and must be settled before the
+      // hardcoded check: `animation: none` / `: 0s` carry no typed duration —
+      // the `0s` in a kill is the absence of motion, not a timing someone
+      // typed. Checking it after HARDCODED_TIMING flagged every kill.
+      if (/:\s*(?:none|0s|0ms)\b/.test(line) && !/\b\d+(?:\.\d+)?(?:ms|s)\b/.test(line.replace(/:\s*(?:none|0s|0ms)\b/, ""))) return false;
       // A token fallback `var(--ed-dur, 400ms)` reads its timing from the token
       // file first; the number after the comma is only the no-token default,
       // so the whole declaration is a token read, not a typed duration.
       if (TOKEN_FALLBACK.test(line)) return false;
       if (TOKEN_TIMING.test(line)) return false;
       if (!HARDCODED_TIMING.test(line)) return false;
-      // A `transition: none` / `animation: none` reduced-motion kill is not a timing.
-      if (/:\s*(?:none|0s|0ms)\b/.test(line) && !/\b\d+(?:\.\d+)?(?:ms|s)\b/.test(line.replace(/:\s*(?:none|0s|0ms)\b/, ""))) return false;
       return true;
     },
   },
