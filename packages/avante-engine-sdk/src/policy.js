@@ -10,9 +10,72 @@
    should not hold two copies. `scripts/test-policy.mjs` fails when the two
    disagree, so the duplicate cannot drift.
 
-   Andy's names are the names. Powerful / Balanced / Cheap are the old names,
+    Andy's names are the names. Powerful / Balanced / Cheap are the old names,
    and they resolve to his modes rather than being shown anywhere.
+
+   Free-first ranking sits on top of the pick: `rankLanes` orders the enabled
+   lanes by measured quality per cost — free lanes first, then cheap
+   open-weight lanes ranked by index over price, then paid only when the
+   balance unlocks them — and `nextLane` walks that order once when a lane
+   rate-limits or runs out of credit, then reports. The table it reads is
+   `registry/models.json`, the one table in the repo; the ranking is computed
+   from it, never hand-copied.
    --------------------------------------------------------------------------- */
+
+/** The free-first order every pick walks: free, then cheap open-weight, then paid. */
+export const LANE_RANK = Object.freeze(["free", "thirsty", "paid"]);
+
+/**
+ * A lane's measured quality per cost. `index` is the measured quality score
+ * the registry carries; cost is the blended token price in cents per million,
+ * floored so a free lane (price 0) ranks by quality alone and never divides
+ * by zero. Higher is better.
+ */
+export function laneValue(lane) {
+  const index = Number.isFinite(lane?.index) ? lane.index : 0;
+  const cost = Math.max(0.01, (Number(lane?.price_in) || 0) + (Number(lane?.price_out) || 0));
+  return Math.round((index / cost) * 1000) / 1000;
+}
+
+/**
+ * The enabled lanes, ranked free-first by measured value. `allowPaid` gates
+ * the paid tier: false (the default) stops the walk at the cheap lanes, so a
+ * pick can never reach a paid lane the balance has not unlocked.
+ */
+export function rankLanes(policy, { allowPaid = false, role = null } = {}) {
+  const tiers = allowPaid ? LANE_RANK : LANE_RANK.filter((tier) => tier !== "paid");
+  return (policy?.models || [])
+    .filter((lane) => lane?.enabled && tiers.includes(lane.tier) && (!role || lane.roles?.includes(role)))
+    .sort((a, b) => {
+      const tier = LANE_RANK.indexOf(a.tier) - LANE_RANK.indexOf(b.tier);
+      if (tier) return tier;
+      return laneValue(b) - laneValue(a) || b.index - a.index || a.id.localeCompare(b.id);
+    });
+}
+
+/**
+ * The next lane after `currentId` in the free-first order — the one step a
+ * rate limit or credit error may take. Returns null at the end of the walk:
+ * the router tries once more, then reports, never loops.
+ */
+export function nextLane(policy, currentId, options = {}) {
+  const ranked = rankLanes(policy, options);
+  const at = ranked.findIndex((lane) => lane.id === currentId);
+  if (at < 0) return ranked[0] || null;
+  return ranked[at + 1] || null;
+}
+
+/**
+ * Record which lane won and why — the one line a surface appends next to the
+ * pick. `why` names the tier it came from, so a reader can see the walk:
+ * "free lane · quality 42 at 0.00¢" or "2nd free lane after a rate limit".
+ */
+export function laneReport(lane, { why = "" } = {}) {
+  if (!lane) return "model: none (no lane won)";
+  const cost = (Number(lane.price_in) || 0) + (Number(lane.price_out) || 0);
+  const tier = lane.tier === "free" ? "free lane" : lane.tier === "paid" ? "paid lane (balance unlocked)" : "cheap lane";
+  return `${tier} · quality ${lane.index} at ${cost.toFixed(2)}¢/M${why ? ` · ${why}` : ""}`;
+}
 
 /** Andy's modes, exactly as section 22.5 writes them. */
 export const MODES = [
@@ -51,12 +114,12 @@ export const DEFAULT_POLICY = {
     { id: "High" },
   ],
   models: [
-    { id: "z-ai/glm-5.4", index: 42, tier: "free", roles: ["code-lead"], enabled: true, never_for: ["long prose"] },
-    { id: "deepseek/deepseek-v4.1-flash-1017", index: 32, tier: "free", roles: ["text"], enabled: true, never_for: ["multi-file code"] },
-    { id: "gpt-6-luna", index: 30, tier: "free", roles: ["rescue"], enabled: true, never_for: ["first choice"] },
-    { id: "kimi-k3.1-pro", index: 47, tier: "free", roles: ["deep-read"], enabled: true, never_for: ["cheap churn"] },
-    { id: "claude-opus-5.5", index: 58, tier: "paid", roles: ["escalation"], enabled: true, never_for: ["routine work"] },
-    { id: "meta/muse-ember-1.1:free", index: 41, tier: "free", roles: ["last-resort"], enabled: true, restricted: true, never_for: ["multi-file code", "anything a user waits on"] },
+    { id: "z-ai/glm-5.4", index: 42, price_in: 0, price_out: 0, tier: "free", roles: ["code-lead"], enabled: true, never_for: ["long prose"] },
+    { id: "deepseek/deepseek-v4.1-flash-1017", index: 32, price_in: 0, price_out: 0, tier: "free", roles: ["text"], enabled: true, never_for: ["multi-file code"] },
+    { id: "gpt-6-luna", index: 30, price_in: 0, price_out: 0, tier: "free", roles: ["rescue"], enabled: true, never_for: ["first choice"] },
+    { id: "kimi-k3.1-pro", index: 47, price_in: 0, price_out: 0, tier: "free", roles: ["deep-read"], enabled: true, never_for: ["cheap churn"] },
+    { id: "claude-opus-5.5", index: 58, price_in: 15, price_out: 75, tier: "paid", roles: ["escalation"], enabled: true, never_for: ["routine work"] },
+    { id: "meta/muse-ember-1.1:free", index: 41, price_in: 0, price_out: 0, tier: "free", roles: ["last-resort"], enabled: true, restricted: true, never_for: ["multi-file code", "anything a user waits on"] },
     // Probed 2026-12-11 at 2000 tokens: each of these answered 429
     // `free-models-per-day` with no text, so none is in the pool until a probe
     // produces real text. The registry carries the same note.

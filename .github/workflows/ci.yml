@@ -148,6 +148,52 @@ jobs:
       - name: Test the workspace natively
         run: cargo test --workspace --locked
 
+  mobile:
+    # iOS and Android to the compile stage only — honestly: `cargo check`
+    # proves the crate compiles for aarch64-apple-ios and
+    # aarch64-linux-android. Nothing runs on a device, nothing is signed;
+    # both need Andrew's store/signing credentials before more can be proven
+    # (docs/PLATFORMS.md says the same).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-ios
+            name: iOS compile
+          - target: aarch64-linux-android
+            name: Android compile
+    runs-on: ubuntu-latest
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Check ${{ matrix.target }}
+        run: cargo check --locked -p avante-engine --target ${{ matrix.target }}
+
+  captures:
+    # The Core 4 gate: the data-only harbour space (new space, new prop, new
+    # rule) shot at 390 and 1440, DPR 2, on the software renderer. A blank or
+    # rule-less frame fails the job — the capture is the proof, not a picture
+    # of one.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Capture the sandbox space
+        run: xvfb-run -a node scripts/capture-sandbox.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-captures
+          path: qa/captures/sandbox-*.png
+          if-no-files-found: error
+
   shallow:
     # Every consumer clones this repository with `fetch-depth: 1`, so the suite
     # has to pass in a checkout that holds one commit: the cases that need

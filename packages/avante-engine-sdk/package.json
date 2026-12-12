@@ -23,7 +23,13 @@
     "./app": { "types": "./types/app.d.ts", "default": "./src/app.js" },
     "./ui-rune": { "types": "./types/ui-rune.d.ts", "default": "./src/ui-rune.js" },
     "./ai-cli": { "types": "./types/ai-cli.d.ts", "default": "./src/ai-cli.js" },
-    "./model": { "types": "./types/model.d.ts", "default": "./src/model.js" }
+    "./model": { "types": "./types/model.d.ts", "default": "./src/model.js" },
+    "./policy": { "types": "./types/policy.d.ts", "default": "./src/policy.js" },
+    "./compaction": { "types": "./types/compaction.d.ts", "default": "./src/compaction.js" },
+    "./ava-stops": { "types": "./types/ava-stops.d.ts", "default": "./src/ava-stops.js" },
+    "./ads-ledger": { "types": "./types/ads-ledger.d.ts", "default": "./src/ads-ledger.js" },
+    "./absorb-url": { "types": "./types/absorb-url.d.ts", "default": "./src/absorb-url.js" },
+    "./sandbox": { "types": "./types/sandbox.d.ts", "default": "./src/sandbox.js" }
   },
   "sideEffects": false,
   "files": [

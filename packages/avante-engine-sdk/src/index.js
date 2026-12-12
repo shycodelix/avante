@@ -19,6 +19,10 @@
      ./policy         the model policy: modes, effort, the pick and its line
      ./intents        intent to skill and gate, as one table
      ./plugins        the seven runtime plugins, and the host that turns them off
+     ./compaction     the one compaction path: measured 65% checkpoints
+     ./ava-stops      Andrew's four stops, the only refusals Ava may give
+     ./ads-ledger     what the sponsor slot earned, and what it may buy
+     ./absorb-url     `/absorb <url>`: read, note with a source, propose a patch
    --------------------------------------------------------------------------- */
 
 export * from "./engine.js";
@@ -39,3 +43,7 @@ export * from "./model.js";
 export * from "./policy.js";
 export * from "./intents.js";
 export * from "./plugins/index.js";
+export * from "./compaction.js";
+export * from "./ava-stops.js";
+export * from "./ads-ledger.js";
+export * from "./absorb-url.js";

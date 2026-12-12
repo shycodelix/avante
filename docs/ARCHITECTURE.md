@@ -1,0 +1,48 @@
+# Architecture
+
+Avante Engine is four cores over one Rust heart. Everything a consumer touches
+is a package with a contract; nothing lives only in a site.
+
+## The four cores
+
+| Core | Where it lives | What it is |
+|---|---|---|
+| **AI (Ava)** | `packages/avante-engine-sdk/src/{policy,compaction,ava-stops,ads-ledger,absorb-url,ai-cli}.js`, `crates/avante-engine/src/{absorb,telegram}.rs` | The manager: model policy and free-first lane ranking, the one compaction path, Andrew's four stops, the sponsor ledger, `/absorb`, the ledger and heartbeat, seven runtime plugins. Surfaces: the Telegram bot and the Desktop OS terminal — same brain, same ledger. |
+| **Web** | `packages/avante-editorial`, `packages/avante-motion`, `packages/avante-engine-sdk/src/{web,assets,facade,engine}.js`, `examples/site-min` | Consumer sites built from engine packages alone: editorial tokens, motion primitives, data adapters, the feed. `examples/site-min` is the starter an adopter copies. |
+| **App** | `packages/avante-app`, `packages/avante-engine-sdk/src/{app,core}.js` | One app shell (window frame, menus, crash-safe settings store, updater hook) shared by the Desktop OS surfaces and clipfarm. Tauri stays the desktop shell; the package never depends on it. |
+| **Game** | `crates/avante-engine/src/{scene,world,procgen,model,stream}.rs`, `packages/avante-engine-sdk/src/{sandbox,procgen,render,physics-input,sim}.js`, `examples/sandbox-space` | The sandbox: scene format, prefab pipeline, rules layer, level tool — data files, hot-reloaded, over the Rust core's deterministic simulation. |
+
+## The Rust heart
+
+`crates/avante-engine` is dependency-free std Rust compiled to WASM (raw and
+wasm-bindgen bindings) and native. It owns the simulation (ECS, broadphase,
+colliders, vehicle, navigation, animation, streaming, procgen, the scene
+reader) and the agent policy mirror (`absorb.rs`, `telegram.rs`). The JS SDK
+mirrors it module for module; `scripts/check-avante.mjs` holds the two halves
+to the same ABI, exports and source digest, so they cannot drift silently.
+
+## Packages and their contracts
+
+| Package | Contract |
+|---|---|
+| `@shy/avante-engine-sdk` | The browser SDK: runtime, tiers, governor, and the web/app/ui-rune/AI entry points. `docs/API.md`. |
+| `@avante/editorial` | Measured tokens + primitives; `packages/avante-editorial/REFERENCE-TOKENS.md`, `apps/web/ENGINE_WEB_CONTRACT.md`. |
+| `@avante/motion` | Springs, reveal/stagger, follower, route transition, reduced-motion guard, frame budget. |
+| `@avante/app` | The app shell: windows, menus, settings store, updater hook. `packages/avante-app/README.md`. |
+| `@avante/embedded` | The SDK copied whole with a digest manifest, for consumers building with the engine repo unreachable (`scripts/build-embedded.mjs`). |
+
+## Consumers and pins
+
+Three consumers pin this repository by commit: shycodelix-site (WASM artifact
++ stamp), clipfarm (Cargo), avanteesports (lock). Pins move only through the
+gate: `scripts/dispatch-consumers.mjs` asks each consumer to move its own pin
+after a green build on master, and `scripts/pin-guard.mjs` +
+`scripts/consumer-convergence.mjs` verify drift and convergence. A pin is
+never edited by hand in another repo from here.
+
+## Gates
+
+Every claim names its check. The full list — cargo, tsc, WASM budget, licence,
+motion, data, pin, drift, convergence, captures — is wired in `.github/`:
+`ci.yml` (engine job), `engine.yml` (build + consumer dispatch), and the
+site-side workflows for the consumers' own builds.
