@@ -1,0 +1,22 @@
+{
+  "format": "avante.space",
+  "version": 1,
+  "name": "harbour-test",
+  "props": [
+    { "id": "crane", "asset": "harbour.crane", "at": [4, 0, -6], "rotate": 0.4, "license": "CC0-1.0" },
+    { "id": "buoy", "asset": "harbour.buoy", "at": [-3, 0, 2], "license": "MIT" }
+  ],
+  "lights": [
+    { "id": "sun", "kind": "dir", "at": [10, 20, 5] }
+  ],
+  "spawns": [
+    { "id": "dock", "at": [0, 1.6, 8] }
+  ],
+  "triggers": [
+    { "id": "buoy-ring", "at": [-3, 0, 2], "radius": 2.5, "on": "buoy.reached" }
+  ],
+  "rules": [
+    { "id": "buoy-lights", "kind": "trigger", "on": "buoy.reached", "target": "buoy" },
+    { "id": "crane-slews", "kind": "move", "on": "crane.turn", "target": "crane", "to": [4, 0, -2] }
+  ]
+}

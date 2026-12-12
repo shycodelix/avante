@@ -1,0 +1,11 @@
+{
+  "name": "site-min",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "node serve.mjs",
+    "build": "node build.mjs"
+  },
+  "description": "The smallest Avante Engine site: one page mounting the engine web runtime and every core package. Copy this folder to start; it builds with no install step."
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Harbour test space — @avante/sandbox</title>
+<!--
+  The Core 4 gate page. One new space (`harbour-test`), one new prop the
+  base scene did not have (`buoy`), one new rule (`buoy-lights`: entering
+  the buoy ring fires the trigger rule) — all data files, no renderer code
+  beyond this page's drawing.
+
+  Run:  node examples/sandbox-space/serve.mjs   (serves this folder + the SDK)
+  Gate: scripts/capture-sandbox.mjs shoots it at 390 and 1440, DPR 2.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0e12; color: #e8eef4; font: 400 14px/1.5 ui-monospace, monospace; }
+  #stage { position: relative; height: 100%; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .hud { position: absolute; left: 12px; bottom: 12px; padding: 8px 10px; background: rgba(0,0,0,.55); border: 1px solid #2a3644; }
+  .hud b { color: #ffb454; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" width="1440" height="900" aria-label="Harbour test space: a crane, a buoy and its trigger ring"></canvas>
+  <div class="hud" id="hud">harbour-test · walking to the buoy…</div>
+</div>
+<script type="module">
+  import { createWorld } from "../../packages/avante-engine-sdk/src/sandbox.js";
+
+  const scene = await (await fetch("./scene.json")).json();
+  const world = createWorld(scene);
+
+  // The level tool, exercised the way a developer would: place a prop,
+  // snap it, rotate it — the scene file is rewritten from the result.
+  world.place({ id: "lantern", asset: "harbour.lantern", at: [1.37, 2.2, 3.91], license: "CC0-1.0" });
+  world.snapTo("lantern", { step: 0.5 });
+  world.rotateBy("lantern", Math.PI / 8);
+
+  const canvas = document.getElementById("view");
+  const hud = document.getElementById("hud");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const project = (p) => [W / 2 + (p[0] - p[2]) * 52, H * 0.72 - p[1] * 46 - (p[0] + p[2]) * 6];
+
+  function draw(stepped) {
+    ctx.fillStyle = "#0b0e12"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#12202e"; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+    // Trigger ring around the buoy.
+    const [bx, by] = project([-3, 0, 2]);
+    ctx.strokeStyle = stepped.length ? "#ffb454" : "#3d5a73";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(bx, by, 130, 44, 0, 0, Math.PI * 2); ctx.stroke();
+    // Props.
+    for (const prop of world.scene.props) {
+      const [x, y] = project(prop.at);
+      const rot = prop.rotate || 0;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.fillStyle = prop.id === "buoy" ? "#ff5a3c" : prop.id === "crane" ? "#e8eef4" : "#ffd166";
+      ctx.fillRect(-14, -30, 28, 30);
+      ctx.restore();
+      ctx.fillStyle = "#e8eef4"; ctx.font = "12px ui-monospace, monospace"; ctx.textAlign = "center";
+      ctx.fillText(`${prop.id} ${prop.at.map((n) => n.toFixed(1)).join(",")}`, x, y - 38);
+    }
+    // The walker crosses the ring on the captured frame.
+    const [wx, wy] = project([-3.4, 0, 2.6]);
+    ctx.fillStyle = "#7dd87d"; ctx.beginPath(); ctx.arc(wx, wy, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e8eef4"; ctx.fillText("walker", wx, wy - 14);
+    hud.innerHTML = stepped.length
+      ? `harbour-test · <b>buoy.reached</b> fired: ${stepped.map((s) => s.rule).join(", ")}`
+      : "harbour-test · buoy ring armed";
+  }
+
+  const happened = world.step([{ id: "walker", at: [-3.4, 0, 2.6] }]);
+  draw(happened);
+  document.title = happened.length ? "Harbour test space — rule fired" : "Harbour test space";
+</script>
+</body>
+</html>

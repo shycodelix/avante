@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+/* Serve site-min (and the engine packages it imports by relative path).
+   Usage: node examples/site-min/serve.mjs [port] */
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, "..", "..");
+const PORT = Number(process.argv[2] || 4320);
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm" };
+
+createServer(async (req, res) => {
+  const path = normalize(decodeURIComponent(String(req.url || "/").split("?")[0]));
+  const candidates = path.startsWith("/packages/")
+    ? [join(ROOT, path)]
+    : [join(HERE, path === "/" ? "index.html" : path)];
+  for (const candidate of candidates) {
+    try {
+      const body = await readFile(candidate);
+      res.writeHead(200, { "content-type": TYPES[extname(candidate)] || "application/octet-stream" });
+      res.end(body);
+      return;
+    } catch { /* try the next */ }
+  }
+  res.writeHead(404, { "content-type": "text/plain" });
+  res.end("not found");
+}).listen(PORT, "127.0.0.1", () => console.log(`site-min: http://127.0.0.1:${PORT}/`));
