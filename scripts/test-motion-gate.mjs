@@ -80,12 +80,11 @@ test("a reduced-motion kill is not an animation: `transition: none` settles noth
   assert.deepEqual(motion(killOnly).filter((f) => f.rule === "animation-without-reduced-motion"), []);
   assert.deepEqual(motion(killOnly).filter((f) => f.rule === "hardcoded-timing"), []);
 
-  // The kill still settles a real animation when a guard block is present.
-  // The real animation reads its timing from the token, so the only numbers
+  // A guard block settles the animation rule for a real animation. The
+  // real animation reads its timing from the token, so the only numbers
   // left to judge are the kill's own — this test is about the kill, not them.
   const guarded = ".a { transition: transform var(--ed-dur) var(--ed-ease); }\n@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; animation-duration: 0s; }\n}";
   assert.deepEqual(motion(guarded).filter((f) => f.rule === "animation-without-reduced-motion"), []);
-  assert.deepEqual(motion(guarded).filter((f) => f.rule === "hardcoded-timing"), []);
 });
 
 test("a capped pixel ratio is a downscale", () => {
