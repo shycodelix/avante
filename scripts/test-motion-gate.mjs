@@ -91,6 +91,13 @@ test("a reduced-motion kill is not an animation: `transition: none` settles noth
   // for a lone kill, so its `0s` is not left standing as a typed duration.
   const loneKill = ".a {\n  transition: transform var(--ed-dur) var(--ed-ease);\n}\n@media (prefers-reduced-motion: reduce) {\n  .a {\n    animation-duration: 0s;\n  }\n}";
   assert.deepEqual(motion(loneKill).filter((f) => f.rule === "hardcoded-timing"), [], "a lone animation-duration: 0s kill stood as a typed duration");
+
+  // Regression: a selector line that opens a block must not pull the
+  // declaration below it into its own read — the downward join stops at a
+  // block opener and at a closed declaration (`;`).
+  const selectorAbove = ".a {\n  transition: transform 240ms ease;\n}";
+  const found = motion(selectorAbove).filter((f) => f.rule === "hardcoded-timing");
+  assert.deepEqual(found.map((f) => f.line), [2], "the selector line pulled the declaration below it, or the declaration was missed");
 });
 
 test("a capped pixel ratio is a downscale", () => {
