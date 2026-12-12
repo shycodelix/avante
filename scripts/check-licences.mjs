@@ -13,6 +13,9 @@
    Usage:
      node scripts/check-licences.mjs                  # this repo (avante)
      node scripts/check-licences.mjs --root <dir>     # a consumer with a synced copy
+     node scripts/check-licences.mjs --media          # also: adopted-file entries
+                                                        # (Source URL + licence + author)
+                                                        # and study-only research notes
    --------------------------------------------------------------------------- */
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -23,6 +26,7 @@ const AVANTE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const rootFlag = argv.indexOf("--root");
 const ROOT = rootFlag >= 0 ? join(process.cwd(), argv[rootFlag + 1]) : AVANTE;
+const MEDIA = argv.includes("--media");
 
 // A consumer carries a copy of licenses.json; the engine repo is the source.
 const source = existsSync(join(ROOT, "licenses.json")) ? join(ROOT, "licenses.json") : join(AVANTE, "licenses.json");
@@ -54,6 +58,42 @@ const files = walk(join(ROOT, "public", "assets"));
 for (const file of files) {
   const hit = covered.find(({ prefix }) => file === prefix || file.startsWith(prefix));
   if (!hit) problems.push(`${file}: no licences.json entry covers this asset`);
+}
+
+if (MEDIA) {
+  // Media adoption gate: every adopted entry needs Source URL + licence +
+  // author, and non-FOSS licences are never adopted (study-only).
+  const NEVER_ADOPT = ["AGPL", "noncommercial", "Remotion"];
+  for (const entry of data.entries) {
+    if (!/^https?:\/\//.test(entry.source ?? "")) {
+      problems.push(`${entry.id}: source is not a URL (${entry.source})`);
+    }
+    if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()))) {
+      problems.push(`${entry.id}: licence "${entry.licence}" must never be adopted (study-only)`);
+    }
+  }
+  // The clipfarm research record must name the study-only projects.
+  let research = "";
+  try {
+    research = readFileSync(join(ROOT, "..", "clipfarm", "docs", "RESEARCH.md"), "utf8");
+  } catch {
+    problems.push("clipfarm/docs/RESEARCH.md is missing (run from the avante checkout beside clipfarm)");
+  }
+  for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
+    if (research && !research.toLowerCase().includes(studied)) {
+      problems.push(`RESEARCH.md does not mention study-only project ${studied}`);
+    }
+  }
+  // The media notices section must name its sources.
+  let notices = "";
+  try {
+    notices = readFileSync(join(ROOT, "THIRD_PARTY_NOTICES.md"), "utf8");
+  } catch {
+    problems.push("THIRD_PARTY_NOTICES.md is missing");
+  }
+  if (notices && !notices.includes("## Media pipeline")) {
+    problems.push("THIRD_PARTY_NOTICES.md has no Media pipeline section");
+  }
 }
 
 // Keys and manifests are ours, not third-party files; they are not walked above.

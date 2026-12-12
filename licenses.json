@@ -277,6 +277,90 @@
       "modified": false,
       "added": "2026-12-09",
       "note": "Agent skill, vendored at 7e2fab5. Licence text: licences/make-interfaces-feel-better-LICENSE.txt."
+    },
+    {
+      "id": "clipfarm-media-table",
+      "name": "clipfarm media table",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/shycodelix/clipfarm/blob/main/LICENSE",
+      "source": "https://github.com/shycodelix/clipfarm",
+      "copyright": "shycodelix",
+      "modified": true,
+      "added": "2026-12-12",
+      "note": "The additive scoring table, caption grouping and framing mirrored in media-compute and the @avante/media|jobs|captions|score packages; golden-pinned Rust and JS."
+    },
+    {
+      "id": "shortsflow",
+      "name": "ShortsFlow",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/ghost1412/shortsflow/blob/main/LICENSE",
+      "source": "https://github.com/ghost1412/shortsflow",
+      "copyright": "ghost1412",
+      "modified": false,
+      "added": "2026-12-12",
+      "note": "Studied for the clipfarm autoclipper (MCP job shape, per-clip fix pattern). Ideas only; no code copied."
+    },
+    {
+      "id": "clippyme",
+      "name": "ClippyMe",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/fralapo/clippyme/blob/main/LICENSE",
+      "source": "https://github.com/fralapo/clippyme",
+      "copyright": "fralapo",
+      "modified": false,
+      "added": "2026-12-12",
+      "note": "Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only."
+    },
+    {
+      "id": "clipper-jameselle",
+      "name": "Clipper",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jameselle/clipper/blob/main/LICENSE",
+      "source": "https://github.com/jameselle/clipper",
+      "copyright": "jameselle",
+      "modified": false,
+      "added": "2026-12-12",
+      "note": "QA contract (word survival, loudness) reimplemented in clipfarm qa.rs. Ideas only."
+    },
+    {
+      "id": "chopify",
+      "name": "Chopify",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/mehbul/chopify/blob/main/LICENSE",
+      "source": "https://github.com/mehbul/chopify",
+      "copyright": "Mehbul Islam",
+      "modified": false,
+      "added": "2026-12-12",
+      "note": "Studied for resumable checkpoints, layered brand presets and the SRT-edit contract. Ideas only."
+    },
+    {
+      "id": "openclipper",
+      "name": "Open Clipper",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/GrepCut/OpenClipper/blob/master/LICENSE",
+      "source": "https://github.com/GrepCut/OpenClipper",
+      "copyright": "GrepCut",
+      "modified": false,
+      "added": "2026-12-12",
+      "note": "Studied for retained layout decision reasons in the job file. Ideas only."
+    },
+    {
+      "id": "auto-editor",
+      "name": "Auto-Editor",
+      "kind": "code",
+      "licence": "Unlicense",
+      "licenceUrl": "https://github.com/WyattBlue/auto-editor/blob/master/LICENSE",
+      "source": "https://github.com/WyattBlue/auto-editor",
+      "copyright": "WyattBlue",
+      "modified": false,
+      "added": "2026-12-12",
+      "note": "Studied for the keep/cut label and dead-air margin model. Ideas only."
     }
   ]
 }

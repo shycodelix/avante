@@ -217,3 +217,52 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 
 - Archivo: `public/fonts/archivo-OFL.txt`
 - DM Sans: `public/fonts/dm-sans-OFL.txt`
+
+## Media pipeline (clipfarm autoclipper work, 2026-12-12)
+
+Source URL, licence name and author for every adopted file in the media
+packages (`@avante/media`, `@avante/jobs`, `@avante/captions`, `@avante/score`
+and the `media-compute` table). Copying is allowed only from
+MIT / Apache-2.0 / BSD / Unlicense; `scripts/check-media.mjs` gates the
+no-downscale and safe-area invariants alongside this list.
+
+- Source: https://github.com/shycodelix/clipfarm
+- Licence: MIT
+- Author: shycodelix
+- Note: The additive scoring table (`crates/avante-engine/src/media.rs`,
+  `media-compute.js`) originated in clipfarm and is golden-pinned Rust ↔ JS.
+
+- Source: https://github.com/ghost1412/shortsflow
+- Licence: MIT
+- Author: ghost1412
+- Note: Ideas only (MCP job shape, per-clip note + fix). No code copied.
+
+- Source: https://github.com/fralapo/clippyme
+- Licence: MIT
+- Author: fralapo
+- Note: Ideas only (resumable jobs, still-camera-in-shot, contain fallback).
+
+- Source: https://github.com/jameselle/clipper
+- Licence: MIT
+- Author: jameselle
+- Note: QA contract thresholds (word survival, loudness) reimplemented in clipfarm `qa.rs`.
+
+- Source: https://github.com/mehbul/chopify
+- Licence: MIT
+- Author: Mehbul Islam
+- Note: Ideas only (stage checkpoints, layered brand presets, SRT edit).
+
+- Source: https://github.com/GrepCut/OpenClipper
+- Licence: MIT
+- Author: GrepCut
+- Note: Ideas only (layout decision reasons retained in the job file).
+
+- Source: https://github.com/WyattBlue/auto-editor
+- Licence: Unlicense
+- Author: WyattBlue
+- Note: Ideas only (keep/cut labels, dead-air margin).
+
+Studied, never copied — AGPL-3.0 (reelsaw, neonclipping), noncommercial custom
+licence (supoclip) and paid company licence (Remotion) code was read for ideas
+and reimplemented from scratch in clipfarm/avante code. See clipfarm
+`docs/RESEARCH.md` for the per-project record.
