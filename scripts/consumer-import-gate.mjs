@@ -96,8 +96,14 @@ export function assertConsumerImports(files, { entries = new Map(), root = ".", 
       }
       const allowed = entries.get(name);
       if (!allowed) {
-        // Unknown scoped package: not ours to judge here, but a known tail
-        // under a foreign scope is still a duplicate spelling (caught above).
+        // Unknown scoped spelling of a known package tail: a deep src/ path
+        // past the public entry is still a raw-internal import, whatever the
+        // scope says. `@avante/engine-sdk/src/policy.js` must fail even
+        // though the package publishes as `@shy/avante-engine-sdk`.
+        const knownTail = [...entries.keys()].some((key) => key.endsWith(`/${tail}`));
+        if (knownTail && /^\/src\//.test(rest)) {
+          problems.push(`${file}: raw-internal import "${spec}" reaches past ${name}'s public entry`);
+        }
         continue;
       }
       const sub = subpathOf(spec);

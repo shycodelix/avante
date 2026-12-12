@@ -39,7 +39,6 @@ function withTimeout(promise, ms, label) {
     timer = setTimeout(() => {
       if (!settled) reject(new Error(`browse ${label} timed out after ${ms}ms`));
     }, ms);
-    timer.unref?.();
   });
   return Promise.race([promise, timeout]).finally(() => { settled = true; clearTimeout(timer); });
 }

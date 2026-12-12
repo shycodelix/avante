@@ -88,7 +88,7 @@ try {
     coldStartMs,
     idleHeapBytes: heap?.usedJSHeapSize ?? null,
     idleRssBytes: rssBytes,
-    sandboxFps,
+    sandboxFps: fps,
   };
   await context.close();
 } finally {

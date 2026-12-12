@@ -68,6 +68,13 @@ jobs:
           node-version: 22
       - name: Install the dev toolchain
         run: npm ci
+      - name: Rebuild the embedded copy from the live SDK
+        # packages/avante-embedded/ is a full copy with per-file digests; a new
+        # SDK file leaves it stale and the guards go red. Rebuilding here (the
+        # same step engine.yml's commit-back does for the wasm) keeps the copy
+        # whole on every run; the committed copy is refreshed by the rebuild
+        # commit that follows a green build.
+        run: node scripts/build-embedded.mjs
       - name: Typecheck the SDK declarations
         run: npm run typecheck
       - name: Changelog is current
