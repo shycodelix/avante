@@ -6,11 +6,89 @@
    consumer; these are rules a tree adopts when it is ready to be held to them,
    which is why they are a module of their own and a set of their own.
 
+   Motion policy: motion plays for everyone — no reduced-motion downgrade, no
+   auto-lowered scale. There is therefore no `animation-without-reduced-motion`
+   rule; a `prefers-reduced-motion` block is ordinary CSS, not a violation.
+
    `scripts/check-motion.mjs` is the walk and the exit code; this is the rules.
    A consumer that vendors this file and that script runs exactly this list.
    --------------------------------------------------------------------------- */
 
 import { formatFindings } from "./lint.js";
+
+/**
+ * Files that define the motion tokens. The numbers in them are the source of
+ * truth, so `hardcoded-timing` never fires there; every other file is held
+ * strict, and a number typed in a component still fails.
+ */
+export const TOKEN_SOURCE_FILES = Object.freeze([
+  "packages/avante-motion/src/easing.js",
+  "packages/avante-engine/src/design/tokens.js",
+  "packages/avante-engine/src/design/motion.js",
+]);
+
+const normalizePath = (file) => String(file).replace(/\\/g, "/").replace(/^\.\//, "");
+
+export function isTokenSourceFile(file) {
+  const path = normalizePath(file);
+  return TOKEN_SOURCE_FILES.some((source) => path === source || path.endsWith(`/${source}`));
+}
+
+/**
+ * The `source` with comments blanked out (same length, line structure kept),
+ * so a quoted anti-pattern in a doc comment is never read as a declaration.
+ * Handles `//`, `/* … *\/` and CSS `/* … *\/`; string contents are left alone.
+ */
+export function stripComments(source) {
+  const text = String(source);
+  let out = "";
+  let i = 0;
+  let quote = null;
+  while (i < text.length) {
+    const ch = text[i];
+    const next = text[i + 1] ?? "";
+    if (quote) {
+      out += ch;
+      if (ch === "\\" && i + 1 < text.length) {
+        out += text[i + 1];
+        i += 2;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      i += 1;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") {
+      quote = ch;
+      out += ch;
+      i += 1;
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      while (i < text.length && text[i] !== "\n") {
+        out += " ";
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      out += "  ";
+      i += 2;
+      while (i < text.length && !(text[i] === "*" && text[i + 1] === "/")) {
+        out += text[i] === "\n" ? "\n" : " ";
+        i += 1;
+      }
+      if (i < text.length) {
+        out += "  ";
+        i += 2;
+      }
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
 
 /** The properties whose animation forces layout; the whole first rule. */
 const LAYOUT_PROPERTY = /(?:^|[\s,;(])(?:width|height|min-width|max-width|min-height|max-height|inline-size|block-size|inset(?:-[a-z]+)?|top|right|bottom|left|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|gap|row-gap|column-gap|font-size|line-height|border-width|grid-template(?:-[a-z]+)?|flex-basis)(?=$|[\s,;):])/i;
@@ -18,17 +96,18 @@ const LAYOUT_PROPERTY = /(?:^|[\s,;(])(?:width|height|min-width|max-width|min-he
 /** A transition or animation declaration that names properties on its own line. */
 const TRANSITION_DECL = /(?:^|[\s;{])(?:transition|transition-property)\s*:\s*([^;\n]*)/i;
 
-/** Any declaration that animates something at all, `none` and `0s` excepted. */
-const ANIMATES = /(?:^|[\s;{])(?:transition|transition-property|animation|animation-name)\s*:\s*(?!none\b)(?!0s\b)[^;\n]+/i;
+/** Any declaration that animates something at all, `none` and `0s` excepted.
+ *  The lookahead must sit after the whitespace it skips: `(?!none\b)` placed
+ *  after `\s*` never fires (the space is already consumed), so `transition:
+ *  none` matched as animating — every reduced-motion kill in the motion
+ *  packages read as a finding. Assert the whole value is not a bare kill. */
+const ANIMATES = /(?:^|[\s;{])(?:transition|transition-property|animation|animation-name)\s*:\s*(?![\s]*(?:none|0s|0ms)(?:\s*[;}]|$))[^;\n]+/i;
 
 /** A CSS custom-property *definition*: where a number is allowed to live. */
 const TOKEN_DEFINITION = /^\s*--[\w-]+\s*:/;
 
 /** A token reference with a fallback: `var(--ed-dur, 400ms)`. */
 const TOKEN_FALLBACK = /var\(\s*--[\w-]+\s*,/;
-
-/** A reduced-motion guard, written as CSS or taken from `@avante/motion`. */
-const MOTION_GUARD = /prefers-reduced-motion|motionAllowed\s*\(|prefersReduced\s*\(|prefersReducedMotion|data-ed-motion|data-motion-scale/;
 
 /** A pixel ratio capped by hand: the downscale the site may never do. */
 const DPR_CAP = /Math\.min\(\s*(?:window\.)?devicePixelRatio\b|devicePixelRatio\s*[><]=?\s*\d+\s*\?\s*\d+\s*:/;
@@ -120,19 +199,6 @@ export const MOTION_RULES = Object.freeze([
     },
   },
   {
-    id: "animation-without-reduced-motion",
-    message: "a file that animates needs a prefers-reduced-motion block (or a guard imported from @avante/motion)",
-    applies: (file) => /\.(css|jsx?|tsx?)$/.test(file),
-    // One finding per file, on the first line that animates: a reader of the log
-    // wants the file, and eight findings for one missing block is noise.
-    test: (line, source) => {
-      const lines = source.split("\n");
-      if (lines.indexOf(line) + 1 !== firstAnimatingLine(lines)) return false;
-      if (MOTION_GUARD.test(source)) return false;
-      return ANIMATES.test(line);
-    },
-  },
-  {
     id: "media-downscale",
     message: "no downscale: a pixel ratio is never capped and a picture is never scaled below its own resolution",
     applies: (file) => /\.(css|jsx?|tsx?)$/.test(file),
@@ -149,43 +215,54 @@ export const MOTION_RULES = Object.freeze([
     applies: (file) => /\.(css|jsx?|tsx?)$/.test(file),
     // Token definitions themselves are exempt: the file that declares
     // --ed-dur-fast is where the number lives. So is a declaration whose whole
-    // value is a token reference.
-    test: (line, source, index) => {
+    // Token definitions themselves are exempt: the file that declares
+    // --ed-dur-fast is where the number lives. So is a declaration whose whole
+    // value is a token reference. Token-source files (the allowlist above)
+    // are exempt on every rule: their numbers are the source of truth.
+    test: (line, source, index, file) => {
+      if (file && isTokenSourceFile(file)) return false;
       if (TOKEN_DEFINITION.test(line)) return false;
+      // A reduced-motion kill is not a timing, and must be settled before the
+      // hardcoded check: `animation: none` / `: 0s` carry no typed duration —
+      // the `0s` in a kill is the absence of motion, not a timing someone
+      // typed. Checking it after HARDCODED_TIMING flagged every kill.
+      if (/:\s*(?:none|0s|0ms)\b/.test(line) && !/\b\d+(?:\.\d+)?(?:ms|s)\b/.test(line.replace(/:\s*(?:none|0s|0ms)\b/, ""))) return false;
       // A token fallback `var(--ed-dur, 400ms)` reads its timing from the token
       // file first; the number after the comma is only the no-token default,
-      // so the whole declaration is a token read, not a typed duration.
+      // so the whole declaration is a token read, not a typed duration. The
+      // declaration is read whole (see `declarationAt`), so a value split
+      // over lines still counts as one token timing.
       const decl = declarationAt(source, index);
       if (TOKEN_FALLBACK.test(decl)) return false;
       if (TOKEN_TIMING.test(decl)) return false;
       if (!HARDCODED_TIMING.test(decl)) return false;
-      // A `transition: none` / `animation: none` reduced-motion kill is not a timing.
-      if (/:\s*(?:none|0s|0ms)\b/.test(line) && !/\b\d+(?:\.\d+)?(?:ms|s)\b/.test(line.replace(/:\s*(?:none|0s|0ms)\b/, ""))) return false;
       return true;
     },
   },
 ]);
 
 /**
- * The gate, for one file: `[{ rule, line, text, message }]`. `guards` names a
- * stylesheet whose `prefers-reduced-motion` block covers a file that imports it,
- * so a shared motion sheet is a pass only where the import is real.
+ * The gate, for one file: `[{ rule, line, text, message }]`.
+ *
+ * Motion policy: motion plays for everyone, so there is no reduced-motion
+ * rule and no guard-import exemption. `guards` is accepted for call-site
+ * compatibility and ignored.
  */
 export function lintMotion(source, { file = "input.css", guards = [] } = {}) {
+  void guards;
   const findings = [];
-  const text = String(source);
+  const text = stripComments(String(source));
   const lines = text.split("\n");
+  const clean = String(source).split("\n");
   for (const rule of MOTION_RULES) {
     if (!rule.applies(file)) continue;
     lines.forEach((line, index) => {
-      if (rule.test(line, text, index)) {
-        findings.push({ rule: rule.id, line: index + 1, text: line.trim().slice(0, 120), message: rule.message });
+      if (rule.test(line, text, index, file)) {
+        findings.push({ rule: rule.id, line: index + 1, text: clean[index].trim().slice(0, 120), message: rule.message });
       }
     });
   }
-  const imported = guards.length > 0 && guards.some((guard) => text.includes(guard));
-  if (!imported) return findings;
-  return findings.filter((finding) => finding.rule !== "animation-without-reduced-motion");
+  return findings;
 }
 
 /** The gate, for many files: `[{ file, findings }]`, only the files with findings. */

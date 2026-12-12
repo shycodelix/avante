@@ -137,22 +137,25 @@ if (problems.length) {
 }
 // Also gate the generated panel module: a stale lib/licences.generated.js is
 // a licence record that disagrees with licenses.json, which is exactly the
-// drift this gate exists to catch. Compare by running notices --check logic
-// inline (markdown already matches if notices.mjs is fresh; the module is
-// the part that was left stale when media entries were added).
-try {
-  const { readFileSync: rf } = await import("node:fs");
+// drift this gate exists to catch. Only where the module exists — a consumer
+// run with --root may not carry one. No dynamic import: readFileSync is
+// already imported at the top, and an `await` here would make this module
+// defer its terminal log past the caller's execFileSync read, truncating
+// check-media's capture.
+{
   const genPath = join(ROOT, "lib", "licences.generated.js");
   if (existsSync(genPath)) {
-    const gen = rf(genPath, "utf8");
+    const gen = readFileSync(genPath, "utf8");
     for (const entry of data.entries) {
       if (!gen.includes(`"id": "${entry.id}"`)) {
-        console.error(`licence: lib/licences.generated.js is stale — missing entry ${entry.id}; run node scripts/notices.mjs`);
-        process.exit(1);
+        problems.push(`lib/licences.generated.js is stale — missing entry ${entry.id}; run node scripts/notices.mjs`);
       }
     }
+    if (problems.length) {
+      for (const problem of problems) console.error(`licence: ${problem}`);
+      console.error(`check-licences: ${problems.length} problem(s) in ${ROOT}`);
+      process.exit(1);
+    }
   }
-} catch (error) {
-  if (error && error.code !== "ERR_MODULE_NOT_FOUND") throw error;
 }
 console.log(`check-licences: ${data.entries.length} entries, ${files.length} asset files covered, every licence on the allowed list`);

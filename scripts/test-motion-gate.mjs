@@ -1,21 +1,37 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { RULES, lintSource } from "../packages/avante-engine/src/design/lint.js";
-import { MOTION_RULES, lintMotion, lintMotionFiles } from "../packages/avante-engine/src/design/motion-gate.js";
+import {
+  MOTION_RULES,
+  TOKEN_SOURCE_FILES,
+  isTokenSourceFile,
+  lintMotion,
+  lintMotionFiles,
+  stripComments,
+} from "../packages/avante-engine/src/design/motion-gate.js";
 
 /* ---------------------------------------------------------------------------
    The motion gate's own tests.
 
    A gate nobody has seen fire is a gate that might be matching nothing: these
-   are the four rules, one positive and one negative each, so a regex that
+   are the rules, one positive and one negative each, so a regex that
    quietly stopped matching fails here instead of in a build six weeks later.
+
+   Motion policy: motion plays for everyone. There is no
+   `animation-without-reduced-motion` rule — a reduced-motion block is
+   ordinary CSS, never a violation, and never required.
    --------------------------------------------------------------------------- */
 
 const motion = (source, options = {}) => lintMotion(source, { file: "x.css", ...options });
 
 test("the gate is its own module, and the design lint is untouched by it", () => {
-  assert.equal(MOTION_RULES.length, 4);
-  assert.equal(new Set(MOTION_RULES.map((rule) => rule.id)).size, 4);
+  assert.equal(MOTION_RULES.length, 3);
+  assert.equal(new Set(MOTION_RULES.map((rule) => rule.id)).size, 3);
+  assert.deepEqual(
+    MOTION_RULES.map((rule) => rule.id).sort(),
+    ["animated-layout-property", "hardcoded-timing", "media-downscale"]
+  );
+  assert.ok(!MOTION_RULES.some((rule) => rule.id === "animation-without-reduced-motion"));
   assert.equal(RULES.length, 7);
   // A file the motion set would flag is still clean to the design lint: the two
   // lists are separate on purpose, so a tree adopts them one at a time.
@@ -33,7 +49,7 @@ test("an animated layout property is a finding, an animated transform is not", (
 });
 
 test("a keyframe that animates a size is caught, including on the step line", () => {
-  const source = "@keyframes grow {\n  0% { width: 0; }\n  100% { width: 100%; }\n}\n.a {\n  animation: grow 1s ease;\n}\n@media (prefers-reduced-motion: reduce) {\n  .a { animation: none; }\n}";
+  const source = "@keyframes grow {\n  0% { width: 0; }\n  100% { width: 100%; }\n}\n.a {\n  animation: grow 1s ease;\n}";
   const found = motion(source).filter((f) => f.rule === "animated-layout-property");
   assert.deepEqual(found.map((f) => f.line), [2, 3]);
 });
@@ -43,27 +59,33 @@ test("a keyframe that animates a transform is not a finding", () => {
   assert.deepEqual(motion(source).filter((f) => f.rule === "animated-layout-property"), []);
 });
 
-test("an animation with no reduced-motion guard is one finding per file", () => {
-  const source = ".a {\n  transition: transform 200ms ease;\n}\n.b {\n  transition: opacity 200ms ease;\n}";
-  const found = motion(source).filter((f) => f.rule === "animation-without-reduced-motion");
-  assert.equal(found.length, 1);
-  assert.equal(found[0].line, 2);
+test("motion is never reduced: no reduced-motion rule, guard or finding", () => {
+  assert.ok(!MOTION_RULES.some((rule) => rule.id === "animation-without-reduced-motion"));
+  // Animating with no @media block at all is not a finding under any rule id.
+  const plain = motion(".a {\n  transition: transform var(--ed-dur) var(--ed-ease);\n}");
+  assert.deepEqual(plain.filter((f) => f.rule === "animation-without-reduced-motion"), []);
+  // A reduced-motion block is ordinary CSS: it neither creates nor cures one.
+  const guarded = ".a { transition: transform var(--ed-dur) var(--ed-ease); }\n@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; }\n}";
+  assert.deepEqual(motion(guarded), []);
+  const imported = 'import "./ui-motion.css";\n.a { transition: transform var(--ed-dur) var(--ed-ease); }';
+  assert.deepEqual(motion(imported, { file: "a.js", guards: ["ui-motion.css"] }), []);
+  assert.deepEqual(motion(imported, { file: "a.js" }).filter((f) => f.rule === "animation-without-reduced-motion"), []);
 });
 
-test("a guard in the file, or a guard stylesheet it imports, settles it", () => {
-  const guarded = ".a { transition: transform 200ms ease; }\n@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; }\n}";
-  assert.deepEqual(motion(guarded).filter((f) => f.rule === "animation-without-reduced-motion"), []);
+test("a reduced-motion kill is not an animation: `transition: none` settles nothing and flags nothing", () => {
+  // Regression: ANIMATES' lookaheads sat after the consumed whitespace, so
+  // `transition: none` matched as animating and every kill was a finding.
+  // A file whose only transition is a kill has nothing to guard.
+  const killOnly = ".a {\n  transition: none;\n}\n.b { animation: none; }";
+  assert.deepEqual(motion(killOnly).filter((f) => f.rule === "animation-without-reduced-motion"), []);
+  assert.deepEqual(motion(killOnly).filter((f) => f.rule === "hardcoded-timing"), []);
 
-  const imported = 'import "./ui-motion.css";\n.a { transition: transform 200ms ease; }';
-  assert.deepEqual(
-    motion(imported, { file: "a.js", guards: ["ui-motion.css"] }).filter((f) => f.rule === "animation-without-reduced-motion"),
-    []
-  );
-  assert.equal(
-    motion(imported, { file: "a.js" }).filter((f) => f.rule === "animation-without-reduced-motion").length,
-    1,
-    "without the guard named, the import is not a pass"
-  );
+  // The kill still settles a real animation when a guard block is present.
+  // The real animation reads its timing from the token, so the only numbers
+  // left to judge are the kill's own — this test is about the kill, not them.
+  const guarded = ".a { transition: transform var(--ed-dur) var(--ed-ease); }\n@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; animation-duration: 0s; }\n}";
+  assert.deepEqual(motion(guarded).filter((f) => f.rule === "animation-without-reduced-motion"), []);
+  assert.deepEqual(motion(guarded).filter((f) => f.rule === "hardcoded-timing"), []);
 });
 
 test("a capped pixel ratio is a downscale", () => {
@@ -88,14 +110,13 @@ test("a picture drawn below its own resolution is a downscale, a scaled-up one i
 
 test("lintMotionFiles keeps the files that have findings, and only those", () => {
   const results = lintMotionFiles([
-    { file: "a.css", source: "@media (prefers-reduced-motion: reduce) { .a { transition: none; } }\n.a { transition: transform 200ms ease; }" },
-    { file: "b.css", source: "@media (prefers-reduced-motion: reduce) { .b { transition: none; } }\n.b { transition: width 200ms ease; }" },
+    { file: "a.css", source: ".a { transition: transform var(--ed-dur) var(--ed-ease); }" },
+    { file: "b.css", source: ".b { transition: width 200ms ease; }" },
   ]);
   assert.equal(results.length, 1);
   assert.equal(results[0].file, "b.css");
   assert.equal(results[0].findings[0].rule, "animated-layout-property");
 });
-
 
 test("a hardcoded timing is a finding, a token timing is not", () => {
   const typed = motion(".a {\n  transition: transform 240ms ease;\n}");
@@ -106,7 +127,7 @@ test("a hardcoded timing is a finding, a token timing is not", () => {
 
   // A token fallback reads its timing from the token file first; the number
   // after the comma is only the no-token default, not a typed duration.
-  const fallback = motion(".a {\n  transition: opacity var(--ed-dur-fast, 200ms) var(--ed-ease, cubic-bezier(0.25, 0.1, 0.35, 1));\n}\n@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; }\n}");
+  const fallback = motion(".a {\n  transition: opacity var(--ed-dur-fast, 200ms) var(--ed-ease, cubic-bezier(0.25, 0.1, 0.35, 1));\n}");
   assert.deepEqual(fallback.filter((f) => f.rule === "hardcoded-timing"), []);
 
   // A declaration split over lines (`transition:` then a token on line one,
@@ -122,4 +143,45 @@ test("a hardcoded timing is a finding, a token timing is not", () => {
   // A reduced-motion kill is not a timing.
   const killed = motion("@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; animation: none; }\n}");
   assert.deepEqual(killed.filter((f) => f.rule === "hardcoded-timing"), []);
+});
+
+test("token-source files are the source of truth, not violations; components stay strict", () => {
+  assert.deepEqual(TOKEN_SOURCE_FILES, [
+    "packages/avante-motion/src/easing.js",
+    "packages/avante-engine/src/design/tokens.js",
+    "packages/avante-engine/src/design/motion.js",
+  ]);
+  assert.ok(isTokenSourceFile("packages/avante-motion/src/easing.js"));
+  assert.ok(isTokenSourceFile("packages/avante-engine/src/design/tokens.js"));
+  assert.ok(isTokenSourceFile("./packages/avante-engine/src/design/motion.js"));
+  assert.ok(isTokenSourceFile("/checkout/avante-engine/packages/avante-motion/src/easing.js"));
+  assert.ok(!isTokenSourceFile("packages/avante-motion/src/reveal.js"));
+  assert.ok(!isTokenSourceFile("src/Button.js"));
+
+  const springTable = "export const REFERENCE_SPRINGS = Object.freeze({ quick: Object.freeze({ duration: 0.2, bounce: 0 }) });";
+  assert.deepEqual(
+    lintMotion(springTable, { file: "packages/avante-motion/src/easing.js" }).filter((f) => f.rule === "hardcoded-timing"),
+    []
+  );
+  const tokenTable = "export const MOTION = Object.freeze({ duration: Object.freeze({ fast: 120, base: 180 }) });";
+  assert.deepEqual(
+    lintMotion(tokenTable, { file: "packages/avante-engine/src/design/tokens.js" }).filter((f) => f.rule === "hardcoded-timing"),
+    []
+  );
+  // The same number typed in a component still fails.
+  const component = lintMotion(".a {\n  transition: transform 180ms ease;\n}", { file: "src/Button.js" });
+  assert.ok(component.some((f) => f.rule === "hardcoded-timing"), "180ms typed in a component was not caught");
+});
+
+test("comments are ignored: a quoted anti-pattern is not a declaration", () => {
+  const doc = "/*\n   A component that types `transition: 0.3s ease` fails.\n*/\n.a { transition: transform var(--ed-dur) var(--ed-ease); }";
+  assert.deepEqual(motion(doc).filter((f) => f.rule === "hardcoded-timing"), []);
+  const line = "// transition: width 200ms ease;\n.a { transition: transform var(--ed-dur) var(--ed-ease); }";
+  assert.deepEqual(motion(line).filter((f) => f.rule === "animated-layout-property"), []);
+  // Stripping keeps line numbers: the real declaration after a block comment
+  // is still caught, on its own line.
+  const after = "/* one\ntwo */\n.a {\n  transition: transform 240ms ease;\n}";
+  const found = motion(after).filter((f) => f.rule === "hardcoded-timing");
+  assert.deepEqual(found.map((f) => f.line), [4]);
+  assert.equal(stripComments("a /* x\ny */ b").split("\n").length, 2);
 });

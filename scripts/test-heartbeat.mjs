@@ -81,15 +81,21 @@ test("the stamp is the ledger's own shape", () => {
 
 test("a row with no pass is not taken, so the beat does not claim and release it", async () => {
   const { execFileSync } = await import("node:child_process");
-  // Whatever the ledger's top free row is today, `plan` answers with exactly
-  // one decision line and nothing else: a workflow parses that line, so a
-  // pick, a skip note or a skills line on stdout would silently stop the
-  // loop. The notes belong on stderr.
+  // The take-path in `plan` walks pending rows in order and takes the first
+  // one with a pass script, naming the rows it passed over on stderr. So the
+  // decision is whichever of the three forms the walk reaches — `take
+  // R-NNN`, `wait`, or `waiting-on-andy R-NNN needs <needs>;` — and the needs
+  // word comes from the ledger's last cell lowercased (`6 decisions`,
+  // `money`), so it may carry digits and a space. Pin the one-line-stdout
+  // contract and that a take, if any, names a row with a pass script —
+  // never the ledger's current top row by assumption, which drifts.
   const out = execFileSync(process.execPath, ["scripts/heartbeat.mjs", "plan"], { encoding: "utf8" });
-  assert.match(out, /^(take R-\d{3}|wait|waiting-on-andy R-\d{3} needs .+;)\n$/, `stdout was ${JSON.stringify(out)}`);
+  assert.match(out, /^(take R-\d{3}|wait|waiting-on-andy R-\d{3} needs [a-z0-9 ]+;)\n$/, `stdout was ${JSON.stringify(out)}`);
   assert.doesNotMatch(out, /skipped|skills:/);
-  // And a pass that does exist is taken.
-  assert.ok(readFileSync("scripts/passes/R-010.mjs", "utf8").length > 0);
+  const take = /^take (R-\d{3})\n$/.exec(out);
+  if (take) {
+    assert.ok(readFileSync(`scripts/passes/${take[1]}.mjs`, "utf8").length > 0, `take ${take[1]} has no pass script`);
+  }
 });
 
 test("the Needs gate names Andy in any wording, not only the four causes", () => {

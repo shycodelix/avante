@@ -90,6 +90,11 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- kill fixture reads its timing from the token (4a950a9)
+- caption safe-area wrap, motion token sources, R-054 stamp (4a3fe2f)
+- ANIMATES kill lookahead, heartbeat take contract (6673c89)
+- licence module check without await, motion kill order, heartbeat shape (63fedb6)
+- stale licence module, heartbeat shape, motion token fallbacks (10122fe)
 - regenerate notices + generated module; study-only source rule (282346d)
 - heartbeat decision shape, media notices heading, motion token fallbacks (4ae780b)
 - licence gate non-URL sources, heartbeat stdout shape, guards chain parity (738b13f)
@@ -169,6 +174,11 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e859b1a)
+- rebuild the avante engine (e7e4308)
+- rebuild the avante engine (78e89e7)
+- rebuild the avante engine (ad8ebaf)
+- rebuild the avante engine (3e8d50c)
 - rebuild the avante engine (ef8b2fc)
 - rebuild the avante engine (771752d)
 - rebuild the avante engine (275672e)
@@ -551,4 +561,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 793 commits scanned -->
+<!-- 808 commits scanned -->
