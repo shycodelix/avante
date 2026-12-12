@@ -91,6 +91,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- rebuild embedded beside the wasm; a stride-correct RGBA icon (fd206d7)
 - a 32x32 RGBA icon for generate_context (1c8e765)
 - one canonical bucket per package tail, suffix-matched (3f1d300)
 - timeout the open reads, suffix-match the package tail (ff33af2)
@@ -195,6 +196,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f132e99)
 - rebuild the avante engine (3726272)
 - rebuild the avante engine (2917a3d)
 - rebuild the avante engine (59746ed)
@@ -617,4 +619,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 911 commits scanned -->
+<!-- 914 commits scanned -->
