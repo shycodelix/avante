@@ -137,7 +137,14 @@ export const SCALE_FACTORS = Object.freeze({
   ultra: Object.freeze({ duration: 1.3, stagger: 1.6, distance: 1.7 }),
 });
 
-/** A token's CSS for a scale: the same curve, scaled, or removed at `none`. */
+/**
+ * A token's CSS for a scale: the same curve, scaled, or removed at `none`.
+ *
+ * Policy: motion plays for everyone at the picked scale. There is no
+ * reduced-motion downgrade and no auto-lowered scale in this module; the
+ * `none`/zero entries above are kept only as data for callers that already
+ * read them, and nothing here returns them on the visitor's behalf.
+ */
 export function scaledSpring(name, scale = "balanced", samples = 24) {
   const spring = SPRINGS[name] || SPRINGS.settle;
   const factor = SCALE_FACTORS[scale] || SCALE_FACTORS.balanced;

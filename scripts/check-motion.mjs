@@ -12,9 +12,13 @@
    Three rules, and each one is a bug that shipped somewhere:
 
      animated-layout-property        `transition: width` is a reflow per frame.
-     animation-without-reduced-motion a reader who asked for stillness gets motion.
      media-downscale                 a picture or a canvas drawn below its own
                                      resolution, or a pixel ratio capped by hand.
+     hardcoded-timing                a duration typed as a number in a
+                                     component, instead of read from the tokens.
+
+   Motion policy: motion plays for everyone. There is no
+   `animation-without-reduced-motion` rule, because nothing is reduced.
 
    The rules live in `packages/avante-engine/src/design/motion-gate.js`, beside
    the design lint and sharing its finding shape, so a consumer that vendors
