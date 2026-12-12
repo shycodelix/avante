@@ -128,7 +128,7 @@ export const DEFAULT_POLICY = {
     { id: "google/gemma-4-31b-it:free", index: 27, price_in: 0, price_out: 0, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: ["multi-file code"] },
     { id: "nvidia/nemotron-3.5-super-vl:free", index: 26, price_in: 0, price_out: 0, tier: "free", roles: ["deep-read", "fallback"], enabled: false, never_for: [] },
     { id: "nvidia/nemotron-3.5-lightning:free", index: 24, price_in: 0, price_out: 0, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: [] },
-    { id: "openrouter/free", index: 30, tier: "free", roles: ["fallback"], enabled: true, never_for: ["multi-file code"] },
+    { id: "openrouter/free", index: 30, price_in: 0, price_out: 0, tier: "free", roles: ["fallback"], enabled: true, never_for: ["multi-file code"] },
   ],
 };
 
