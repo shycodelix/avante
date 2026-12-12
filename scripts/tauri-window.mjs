@@ -49,15 +49,10 @@ tauri = "2"
 
 const MAIN_RS = `
 fn main() {
+    // The window comes from tauri.conf.json (label "main"). Building a second
+    // one here panics with "a webview with label main already exists" — the
+    // first tauri failure, named by CI. One window, from the config.
     tauri::Builder::default()
-        .setup(|app| {
-            let window = tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::App("index.html".into()))
-                .title("avante-app tauri proof")
-                .inner_size(800.0, 600.0)
-                .build()?;
-            window.show()?;
-            Ok(())
-        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
