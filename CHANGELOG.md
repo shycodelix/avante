@@ -185,6 +185,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (869ca3f)
 - rebuild the avante engine (a9b4d61)
 - rebuild the avante engine (d8f1af8)
 - rebuild the avante engine (9cb09af)
@@ -514,6 +515,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- the scan roots lint clean under their own paths (3fcc36a)
 - a selector line does not pull the declaration below it (e111217)
 - a lone animation-duration kill settles (ef16586)
 - run the four-core proofs in npm test; publish the weight (05b90b4)
@@ -590,4 +592,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 858 commits scanned -->
+<!-- 861 commits scanned -->
