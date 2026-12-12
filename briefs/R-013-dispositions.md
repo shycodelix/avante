@@ -95,3 +95,32 @@ one deployment), and 30 open with the file or the next change named.
 #46 is closed: its cache was already in `src/app/api/chiro/route.ts`
 (`revalidate = 1800`, an ETag, `stale-while-revalidate=86400`), so it is not
 open work and must not be counted as such.
+
+## Brand marks (pass 5, site `88fcb647`)
+
+Added three marks, all from `simple-icons` (CC0, monochrome SVG, 24x24 viewBox), each with a `licenses.json` entry and a line in `THIRD_PARTY_NOTICES.md`:
+
+| Mark | File | Source | Licence |
+| --- | --- | --- | --- |
+| Amazon | `public/brands/amazon.svg` | `https://cdn.jsdelivr.net/npm/simple-icons@13/icons/amazon.svg` | CC0-1.0 |
+| DoorDash | `public/brands/doordash.svg` | `https://cdn.jsdelivr.net/npm/simple-icons@13/icons/doordash.svg` | CC0-1.0 |
+| McDonald's | `public/brands/mcdonalds.svg` | `https://cdn.jsdelivr.net/npm/simple-icons@13/icons/mcdonalds.svg` | CC0-1.0 |
+
+Still missing, with the reason:
+
+| Brand | Reason |
+| --- | --- |
+| Avante Esports | not in `simple-icons`; no free SVG of the team's mark on Commons |
+| Glitch Agency | `simple-icons` has `glitch` (the hosting platform), not this agency — a different company's mark is not used |
+| Whatnot | not in `simple-icons`; no free SVG on Commons |
+| AXA Philippines | not in `simple-icons`; the AXA logo on Commons is a non-free trademark file |
+| Abaddon Esports | not in `simple-icons`; no free SVG on Commons |
+| Lionne Esports | not in `simple-icons`; no free SVG on Commons |
+| Polaris Esports | not in `simple-icons`; the `polaris` names on Commons are other companies or vehicles |
+| UNITY Productions | `simple-icons` has `unity` (Unity Technologies), a different company — not used |
+| Alorica | not in `simple-icons`; no free SVG on Commons |
+| IntouchCX | not in `simple-icons`; no free SVG on Commons |
+| Nooga Taxi | not in `simple-icons`; no free SVG on Commons |
+| Gazoop | not in `simple-icons`; no free SVG on Commons |
+
+Roster page: every mark renders in one fixed 56 px box (`li` fixed height, `img` `height: 56px`, `object-fit: contain`, `width`/`height` attributes on the tag), so the wall does not move as files load. The two white-ink files (Tencent Games, VNG Corporation) are inverted on the wall; nothing was redrawn. One credit line sits under the wall. Capture: run **31**, 1440x900 at DPR 2, route `/#clients` — `qa/captures/roster-marks-1440-run31.png`.
