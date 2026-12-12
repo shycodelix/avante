@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- media licence gate must pass a lone avante checkout (18102e7)
 - the plugin fold count follows the one path; media licence gate skips a missing sibling (61dcace)
 - policy out of the barrel at runtime too; compaction test window sized to fold (7d7156f)
 - run media gates in check:guards and test-parts (b0043f5)
@@ -164,6 +165,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c2fac1e)
 - rebuild the avante engine (4100575)
 - rebuild the avante engine (9018c7c)
 - rebuild the avante engine (6add125)
@@ -538,4 +540,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 771 commits scanned -->
+<!-- 774 commits scanned -->
