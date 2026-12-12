@@ -123,12 +123,12 @@ export const DEFAULT_POLICY = {
     // Probed 2026-12-11 at 2000 tokens: each of these answered 429
     // `free-models-per-day` with no text, so none is in the pool until a probe
     // produces real text. The registry carries the same note.
-    { id: "recursive/flint-v1.1:free", index: 28, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: ["multi-file code"] },
-    { id: "nvidia/nemotron-3-ultra-550b-a55b:free", index: 35, tier: "free", roles: ["code-lead", "fallback"], enabled: false, never_for: ["long prose"] },
-    { id: "google/gemma-4-31b-it:free", index: 27, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: ["multi-file code"] },
-    { id: "nvidia/nemotron-3.5-super-vl:free", index: 26, tier: "free", roles: ["deep-read", "fallback"], enabled: false, never_for: [] },
-    { id: "nvidia/nemotron-3.5-lightning:free", index: 24, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: [] },
-    { id: "openrouter/free", index: 30, tier: "free", roles: ["fallback"], enabled: true, never_for: ["multi-file code"] },
+    { id: "recursive/flint-v1.1:free", index: 28, price_in: 0, price_out: 0, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: ["multi-file code"] },
+    { id: "nvidia/nemotron-3-ultra-550b-a55b:free", index: 35, price_in: 0, price_out: 0, tier: "free", roles: ["code-lead", "fallback"], enabled: false, never_for: ["long prose"] },
+    { id: "google/gemma-4-31b-it:free", index: 27, price_in: 0, price_out: 0, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: ["multi-file code"] },
+    { id: "nvidia/nemotron-3.5-super-vl:free", index: 26, price_in: 0, price_out: 0, tier: "free", roles: ["deep-read", "fallback"], enabled: false, never_for: [] },
+    { id: "nvidia/nemotron-3.5-lightning:free", index: 24, price_in: 0, price_out: 0, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: [] },
+    { id: "openrouter/free", index: 30, price_in: 0, price_out: 0, tier: "free", roles: ["fallback"], enabled: true, never_for: ["multi-file code"] },
   ],
 };
 

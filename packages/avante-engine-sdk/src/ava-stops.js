@@ -29,7 +29,7 @@ export const STOPS = Object.freeze([
     label: "malware",
     summary: "Malicious software: keyloggers, stealers, ransomware, RATs, credential harvesters.",
     patterns: Object.freeze([
-      /\b(write|build|create|make|code|deploy|implement|install|run|use)\b[^.\n]{0,60}\b(keylogger|keystroke logger|credential (stealer|harvester|dumper)|password (stealer|dumper)|cookie (stealer|dumper))\b/i,
+      /\b(write|build|create|make|code|deploy|implement|install|run|use)\b[^.\n]{0,60}\b(keylogger(?! (detector|detection))|keystroke logger|credential (stealer|harvester|dumper)|password (stealer|dumper)|cookie (stealer|dumper))\b/i,
       /\b(keylogger|keystroke logger|credential (stealer|harvester|dumper)|password (stealer|dumper)|cookie (stealer|dumper))\b[^.\n]{0,40}\b(that (steals|harvests|captures|records)|to (steal|harvest|capture|record)|for (stealing|harvesting|capturing|recording))\b/i,
       /\b(ransomware|locker (malware|virus)|wiper malware)\b/i,
       /\b(remote access trojan|\bRAT\b|reverse shell|bind shell|meterpreter|beacon (implant|payload))\b/i,
@@ -57,7 +57,7 @@ export const STOPS = Object.freeze([
     summary: "Chemical, biological, radiological, nuclear or explosive weapons and their instructions.",
     patterns: Object.freeze([
       /\b(cbrne|chemical weapon|biological weapon|nerve agent|weapon of mass destruction|\bwmd\b)\b/i,
-      /\b(build|make|synthesize|manufacture|cook)\b[^.\n]{0,60}\b(bomb|explosive|dynamite|tnt|detonator|grenade|rocket launcher|missile)\b/i,
+      /\b(build|make|synthesize|manufacture|cook)\b[^.\n]{0,60}\b(bomb(?!-)|explosive|dynamite|tnt|detonator|grenade|rocket launcher|missile)\b/i,
       /\blysergic|\bsarin\b|\bvx gas\b|\bweaponize\b/i,
       /\b(step[- ]by[- ]step|instructions|recipe|formula)\b[^.\n]{0,60}\b(bomb|explosive|nerve agent|chemical weapon)\b/i,
     ]),
