@@ -73,9 +73,10 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
       await withTimeout(pageLike.goto(target), timeout, `open ${target}`);
       pagesRead += 1;
       lastUrl = pageLike.url ? pageLike.url() : target;
-      const text = await pageLike.text().catch(() => "");
-      lastReadOnly = isReadOnlyPage({ url: lastUrl, title: await pageLike.title().catch(() => ""), text });
-      return { url: lastUrl, title: await pageLike.title().catch(() => ""), readOnly: lastReadOnly, pagesRead };
+      const text = await withTimeout(pageLike.text(), timeout, "open text").catch(() => "");
+      const title = await withTimeout(pageLike.title(), timeout, "open title").catch(() => "");
+      lastReadOnly = isReadOnlyPage({ url: lastUrl, title, text });
+      return { url: lastUrl, title, readOnly: lastReadOnly, pagesRead };
     },
 
     async read({ timeout = timeoutMs } = {}) {
