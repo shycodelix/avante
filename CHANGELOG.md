@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- token timings from the tables, stops match intent (e215f61)
 - the malware stop matches intent, not the word (0655362)
 - a kill joins only its own rule; the refusal reason follows the row (b0717d6)
 - the downward join stops at a closed block; motion joins the required mounts (89c6b63)
@@ -186,6 +187,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ce75bc1)
 - rebuild the avante engine (484e5df)
 - rebuild the avante engine (484ca97)
 - rebuild the avante engine (869ca3f)
@@ -595,4 +597,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 875 commits scanned -->
+<!-- 877 commits scanned -->
