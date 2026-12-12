@@ -34,10 +34,14 @@ export function isReadOnlyPage({ url = "", title = "", text = "" } = {}) {
 
 function withTimeout(promise, ms, label) {
   let timer;
+  let settled = false;
   const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`browse ${label} timed out after ${ms}ms`)), ms);
+    timer = setTimeout(() => {
+      if (!settled) reject(new Error(`browse ${label} timed out after ${ms}ms`));
+    }, ms);
+    timer.unref?.();
   });
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  return Promise.race([promise, timeout]).finally(() => { settled = true; clearTimeout(timer); });
 }
 
 /**
