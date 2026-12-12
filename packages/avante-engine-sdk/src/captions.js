@@ -13,20 +13,38 @@ export const SAFE_AREA_916 = Object.freeze({ top: 0.12, bottom: 0.24, left: 0.05
 /**
  * Group words into pop lines of at most `maxWords` (3–5). Each line keeps
  * its words with timings so a renderer can highlight the current one.
+ *
+ * A line is also broken before it would leave the safe box: adding the next
+ * word must still satisfy `fitsSafeArea` at `width`/`fontSize` (the 1080px,
+ * 48px phone defaults), so a legal five-word line wraps instead of running
+ * outside the 9:16 chrome keep-out. Pass `width: null` to opt out of the
+ * safe-area break and chunk by word count alone.
  */
-export function popLines(words, maxWords = 4) {
+export function popLines(words, maxWords = 4, { width = 1080, fontSize = 48 } = {}) {
   const cap = Math.min(5, Math.max(1, Math.floor(maxWords) || 4));
   const lines = [];
   const list = words ?? [];
-  for (let at = 0; at < list.length; at += cap) {
-    const chunk = list.slice(at, at + cap);
+  let chunk = [];
+  const flush = () => {
+    if (!chunk.length) return;
     lines.push({
       start: chunk[0].start,
       end: chunk[chunk.length - 1].end,
       text: chunk.map((word) => word.text).join(" "),
       words: chunk.map((word) => ({ text: word.text, start: word.start, end: word.end })),
     });
+    chunk = [];
+  };
+  for (const word of list) {
+    if (chunk.length) {
+      const candidate = `${chunk.map((entry) => entry.text).join(" ")} ${word.text}`;
+      const tooMany = chunk.length >= cap;
+      const tooWide = width != null && fontSize != null && !fitsSafeArea(candidate, width, fontSize);
+      if (tooMany || tooWide) flush();
+    }
+    chunk.push(word);
   }
+  flush();
   return lines;
 }
 
@@ -37,6 +55,21 @@ export function activeWordIndex(line, time) {
     if (time >= words[index].start && time < words[index].end) return index;
   }
   return -1;
+}
+
+/** The number of characters that fit the safe box, at `width`/`fontSize`. */
+export function safeAreaCharBudget(width, fontSize) {
+  if (!Number.isFinite(width) || !Number.isFinite(fontSize) || width <= 0 || fontSize <= 0) return Number.POSITIVE_INFINITY;
+  const boxWidth = width * (1 - SAFE_AREA_916.left - SAFE_AREA_916.right);
+  return Math.floor(boxWidth / (fontSize * 0.62));
+}
+
+/** The largest font size at which `text` still fits the safe box. */
+export function fitFontSize(text, width, fontSize) {
+  const length = String(text).length;
+  if (!length || !Number.isFinite(width) || width <= 0 || !Number.isFinite(fontSize) || fontSize <= 0) return fontSize;
+  const boxWidth = width * (1 - SAFE_AREA_916.left - SAFE_AREA_916.right);
+  return Math.min(fontSize, Math.floor(boxWidth / (length * 0.62)));
 }
 
 /**
