@@ -107,10 +107,13 @@ the table above, not from this list.
   `reasoning_tokens: 272` (`muse-ember`: 395), because the planning is spent out
   of the same budget as the answer. The fix is a budget that covers reasoning
   plus reply, not a filter on the empty reply.
-- R-055 — push site `8b8ccaa..9eb09c6`, then read `/`, `/about` and `/work` at 390
-  and 1440 (DPR 2): the stagger, the wall's rise and the closing block. The
-  reduced-motion read is the browser set to "reduce", not a smaller viewport. Then
-  land `patches/motion-gate/0001`, so the site holds its own gate.
+- R-055 — capture site `eddea23`'s export at 390 and 1440 DPR 2 through
+  `.github/workflows/capture.yml` in page mode (`app=0`): `/` scrolled to its
+  featured rows, `/about` to its pillars, `/work` to its list, and one of those
+  three again under `reduced=1`. The live Freebuff host still serves an older
+  build (`/about/` 404s there, `/work` has no `.reveal`), so it is not evidence
+  for this head. Then confirm the build job's `check:motion` step stayed green
+  on `eddea23`.
 
 ## Log
 
