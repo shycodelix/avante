@@ -91,6 +91,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- timeout the open reads, suffix-match the package tail (ff33af2)
 - fps var, gate deep-src, browse timer, tauri icon, embedded rebuild (42d2bc0)
 - comment glob close, unref the timeout timer (72d80a6)
 - fake page this, stray comment close, fs import (0d48658)
@@ -192,6 +193,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1f3cf70)
 - rebuild the avante engine (d861f88)
 - rebuild the avante engine (577e5fc)
 - rebuild the avante engine (46d3de1)
@@ -609,4 +611,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 899 commits scanned -->
+<!-- 902 commits scanned -->
