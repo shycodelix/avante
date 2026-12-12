@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- disabled lanes carry their registry prices (545c87f)
 - token timings from the tables, stops match intent (e215f61)
 - the malware stop matches intent, not the word (0655362)
 - a kill joins only its own rule; the refusal reason follows the row (b0717d6)
@@ -187,6 +188,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (afeb148)
 - rebuild the avante engine (d65e613)
 - rebuild the avante engine (ce75bc1)
 - rebuild the avante engine (484e5df)
@@ -598,4 +600,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 881 commits scanned -->
+<!-- 884 commits scanned -->
