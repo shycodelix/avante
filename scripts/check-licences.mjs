@@ -72,19 +72,25 @@ if (MEDIA) {
       problems.push(`${entry.id}: licence "${entry.licence}" must never be adopted (study-only)`);
     }
   }
-  // The clipfarm research record must name the study-only projects. It ships
-  // in the sibling clipfarm checkout when there is one (local family tree);
-  // avante's own CI checks out avante alone, where the record is absent by
-  // design and the Media pipeline notices section below carries the same list.
+  // The clipfarm research record must name the study-only projects — when the
+  // sibling checkout exists. CI runners never have it, so its absence is a
+  // skip with a note, not a failure: the gate still runs everywhere else,
+  // and the Media pipeline notices section below carries the same list.
   let research = "";
   const researchPath = join(ROOT, "..", "clipfarm", "docs", "RESEARCH.md");
   if (existsSync(researchPath)) {
-    research = readFileSync(researchPath, "utf8");
+    try {
+      research = readFileSync(researchPath, "utf8");
+    } catch {
+      problems.push("clipfarm/docs/RESEARCH.md exists but cannot be read");
+    }
     for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
-      if (!research.toLowerCase().includes(studied)) {
+      if (research && !research.toLowerCase().includes(studied)) {
         problems.push(`RESEARCH.md does not mention study-only project ${studied}`);
       }
     }
+  } else {
+    console.log("licence: no sibling clipfarm checkout — RESEARCH.md check skipped");
   }
   // The media notices section must name its sources.
   let notices = "";

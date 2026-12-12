@@ -43,8 +43,10 @@ test("the 200-turn job survives three compactions and answers turn 4", () => {
     memory: "owner: Andrew",
     ledger: "shycodelix-site a8cff95",
   };
-  // 200 turns of filler, compacting on the one path the whole way.
-  const window = 4000; // tokens, estimated by the shared counter
+  // 200 turns of filler, compacting on the one path the whole way. The window
+  // is sized so the 65% line is crossed well before turn 200 and crossed
+  // again as folds accumulate — three folds minimum, by measurement.
+  const window = 2600; // tokens, estimated by the shared counter
   let compactions = 0;
   for (let n = 2; n <= 200; n += 1) {
     state.turns.push({ role: n % 2 ? "assistant" : "user", text: `turn ${n}: ordinary filler text for the long job.` });
