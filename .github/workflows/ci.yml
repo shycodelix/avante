@@ -12,11 +12,39 @@ on:
   # head, and long enough that the schedule costs one run a night.
   schedule:
     - cron: "0 6 * * *"
+  issues:
+    types: [opened]
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
+  guards-diagnostic:
+    # The guards part of test-parts has been red on master since before the
+    # editorial pass (the run that merged ce00030: guards fail in 0.5s while
+    # every node suite passes). The `npm test` output is inherited, so the
+    # failing guard's own lines scroll past; this job runs the same chain
+    # alone, one script per step, so CI names it. CI only — it never runs on
+    # the device this repository is written on.
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/check-avante.mjs
+      - run: node scripts/check-wasm-budget.mjs
+      - run: node scripts/check-orders.mjs
+      - run: node scripts/check-licences.mjs
+      - run: node scripts/sync-skills.mjs --check
+      - run: node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs
+      - run: node scripts/skills-doc.mjs --check
+
   engine:
     # The job is not renamed, because a ruleset can require this check by name
     # and a rename would silently stop protecting master. Read a red run here
