@@ -38,7 +38,8 @@ Deltas and pass-by-pass notes stay in `.internal/HANDOVER_SUMMARY.md`
 | The lane rotation | `shycodelix-site/lib/llm/router.js` (+ its worker `sites-static/serve.js`) |
 | The absorption gate | `packages/avante-engine-sdk/src/ai-cli.js` + `crates/avante-engine/src/absorb.rs` |
 | The skill router | `packages/avante-engine-sdk/src/skills.js` + `registry/skills.json` (`docs/SKILLS.md`) |
-| The runtime plugins | `packages/avante-engine-sdk/src/plugins.js` (seven, pure; the host acts) |
+| The model policy | `registry/models.json` + `packages/avante-engine-sdk/src/policy.js` (`docs/MODELS.md`) |
+| The runtime plugins | `packages/avante-engine-sdk/src/plugins/index.js` (seven, pure; `createPluginHost` acts) |
 | Attribution | `THIRD_PARTY_NOTICES.md` (the absorption ledger opens with Rune) |
 
 ## Routing rules that became invariants
@@ -178,5 +179,7 @@ Each line is a fault that cost real time. Read this before touching the same are
 - **A patch that edits a number must assert the built result.** The lane-budget fix replaced `maxTokens: 400` and `maxTokens: 180`; the site had moved to `d97795f` in between and added a provider table with `tokens: { "meta/muse-ember-1.1:free": 800 }`, so the text replacement passed its own gate on paper and the built pool still held an 800. The gate now builds `buildPool()` and fails if any lane asks for less than 2000. Read the value a caller will see, not the string you replaced.
 - **A generated file can collide with a hand-written one.** `AVA_MEMORY.md` was already written by hand on `master` when a pass added a generator that replaced it; the rebase hit an add/add conflict. The generator now keeps everything before a marker and appends the mirrored `memory/*.md` under it, so a person's text and a generated mirror can share one file. Check whether the file already exists before a generator owns it.
 - **A pass cannot push a consumer repo.** Its `GITHUB_TOKEN` belongs to `avante`; `shycodelix-site` answers `403 ... denied to github-actions[bot]` (run 48704459589). Consumer passes publish a patch set into this repo and prove `git apply --check` against the consumer's head. `scripts/lib/publish-patch.mjs` is the only implementation.
+- **A green gate hid a red tree four times.** The site's apply workflow ran `npm ci` and `npm test`, and the webhook held a duplicate module-level `const pluginHost` — a SyntaxError that no test loaded. `npm run build` failed on Vercel three times before the workflow was changed to build before it commits (`169833fe`). A gate that does not build is not a gate: a syntax error lives in the file the tests never import. Every pass now names the build in its gate, and a set that cannot be built where it is cut says so in its README.
+- **A queued landing is not a landing, and its absence can be the fault.** After the dispatch, `site main` was still red at `169833fe` with the duplicate at lines 204 and 402, and `esports` had `mono` (landed `f7f87c8`) but no `source-credit`. Read the head, grep the symbol, then say which of the two it is. The same fault appearing twice in a row is a dispatch problem, not a patch problem.
 
 <!-- generated:memory-mirror:end -->
