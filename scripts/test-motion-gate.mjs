@@ -91,6 +91,13 @@ test("a reduced-motion kill is not an animation: `transition: none` settles noth
   // for a lone kill, so its `0s` is not left standing as a typed duration.
   const loneKill = ".a {\n  transition: transform var(--ed-dur) var(--ed-ease);\n}\n@media (prefers-reduced-motion: reduce) {\n  .a {\n    animation-duration: 0s;\n  }\n}";
   assert.deepEqual(motion(loneKill).filter((f) => f.rule === "hardcoded-timing"), [], "a lone animation-duration: 0s kill stood as a typed duration");
+
+  // Regression: a selector line that opens a block must not pull the
+  // declaration below it into its own read — the downward join stops at a
+  // block opener and at a closed declaration (`;`).
+  const selectorAbove = ".a {\n  transition: transform 240ms ease;\n}";
+  const found = motion(selectorAbove).filter((f) => f.rule === "hardcoded-timing");
+  assert.deepEqual(found.map((f) => f.line), [2], "the selector line pulled the declaration below it, or the declaration was missed");
 });
 
 test("a capped pixel ratio is a downscale", () => {
@@ -189,4 +196,27 @@ test("comments are ignored: a quoted anti-pattern is not a declaration", () => {
   const found = motion(after).filter((f) => f.rule === "hardcoded-timing");
   assert.deepEqual(found.map((f) => f.line), [4]);
   assert.equal(stripComments("a /* x\ny */ b").split("\n").length, 2);
+});
+
+
+test("the scan roots lint clean under their own paths", async () => {
+  // The three roots `check-motion` is wired to run over, linted under the
+  // paths `check-motion.mjs` hands the gate (repo-relative), so a finding
+  // here names its file and line in the test output instead of scrolling
+  // past inside the scan's own log.
+  const { readdirSync, readFileSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const roots = ["packages/avante-motion", "packages/avante-editorial", "packages/avante-engine/src/design"];
+  const files = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (/\.(css|js|jsx|ts|tsx)$/.test(name)) files.push(full.split("\\").join("/"));
+    }
+  };
+  for (const root of roots) walk(root);
+  const results = lintMotionFiles(files.map((file) => ({ file, source: readFileSync(file, "utf8") })));
+  const summary = results.flatMap((entry) => entry.findings.map((f) => `${entry.file}:${f.line} ${f.rule} ${f.text}`));
+  assert.deepEqual(summary, [], `the scan roots are not clean:\n${summary.join("\n")}`);
 });
