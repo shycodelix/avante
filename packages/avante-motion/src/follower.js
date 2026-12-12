@@ -17,7 +17,7 @@ import { useEffect, useRef } from "react";
 import { factorsFor } from "./budget.js";
 import { motionAllowed } from "./guard.js";
 import { staggerDelay } from "./reveal.js";
-import { REFERENCE_EASE } from "./easing.js";
+import { REFERENCE_DURATIONS, REFERENCE_EASE } from "./easing.js";
 
 /**
  * The cursor-following preview, as a hook: returns a ref to attach to the box
@@ -79,7 +79,7 @@ export function routeTransition({ scale = "balanced", distance = 12 } = {}) {
   const factor = factorsFor(scale);
   if (!allowed) return { duration: 0, distance: 0, easing: "linear" };
   return {
-    duration: Math.round(400 * factor.duration),
+    duration: Math.round(REFERENCE_DURATIONS.base * factor.duration),
     distance: Math.round(distance * factor.distance),
     easing: REFERENCE_EASE.out,
   };
