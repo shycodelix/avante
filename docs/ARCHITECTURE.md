@@ -46,3 +46,22 @@ Every claim names its check. The full list — cargo, tsc, WASM budget, licence,
 motion, data, pin, drift, convergence, captures — is wired in `.github/`:
 `ci.yml` (engine job), `engine.yml` (build + consumer dispatch), and the
 site-side workflows for the consumers' own builds.
+
+## Weight
+
+Published numbers, measured on the CI software renderer and in the committed
+stamp (`bash scripts/build-avante.sh`; `node scripts/check-wasm-budget.mjs`):
+
+| Measure | Value (2026-12-12) | Gate |
+|---|---|---|
+| Raw WASM | 88,971 bytes | `crates/avante-engine/wasm-budget.json`: ≤96 kB raw, ≤40 kB gzip |
+| Bindings WASM pair | ≤200 kB raw, ≤80 kB gzip | same file; `check-wasm-budget` fails over either |
+| Node suites | cargo workspace tests, 518 SDK smoke checks, the four-core proofs (`cores` part) | `npm test` (`scripts/test-parts.mjs`) |
+| Captures | sandbox at 390 + 1440, DPR 2, SwiftShader | `captures` job in `ci.yml` — a blank or rule-less frame fails |
+| Sandbox frames | `(fill: numbers)` — no frame-rate figure is claimed until the capture job prints one | — |
+
+Cold start and idle memory are **not yet published**: no check in this repo
+measures them, so no figure is invented here. A change that grows either
+artifact past its ceiling fails `check-wasm-budget` before it lands; a change
+that slows either committed bench baseline (queries, media) by more than its
+gate fails `ci.yml`'s bench steps.

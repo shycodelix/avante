@@ -35,6 +35,11 @@ const PARTS = [
   // slow machine still finishes each half inside one command.
   { id: "node-a", command: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[0], args: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[1] },
   { id: "node-b", command: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[0], args: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[1] },
+  // The four-core proofs (npm run check runs them; they were absent here, so
+  // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
+  // absorb, the shared app shell, the data-only sandbox, and the site-min
+  // starter build. CI runs npm test, so they belong in the parts.
+  { id: "cores", command: node("test-ava.mjs", "test-app-shell.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-app-shell.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
   { id: "smoke", command: "npm", args: ["run", "smoke"] },
   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
