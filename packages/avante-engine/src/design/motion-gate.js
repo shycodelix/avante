@@ -177,9 +177,20 @@ function declarationAt(source, index) {
   // the next declaration in and fire on its own line.
   if (!/(?:transition|animation|duration|delay)\s*[:=]/i.test(lines[start])) return lines[index];
   // And down to the semicolon that ends this declaration, so a token on a
-  // following line covers the first.
+  // following line covers the first. The walk stops at a line that opens a
+  // new block or a new declaration: from a selector line (`{`) the next `;`
+  // belongs to a *different* declaration below, and joining through it would
+  // read that declaration's timing (or kill) as this line's own.
   let end = index;
   while (end < lines.length - 1 && !lines[end].includes(";")) {
+    const next = lines[end + 1];
+    if (/^\s*(?:[.#\[]|@media|@keyframes|\})/.test(next)) break;
+    if (/^\s*[a-z-]+(?:-[a-z]+)*\s*[:=]/i.test(next) && !/(?:transition|animation|duration|delay)\s*$/.test(lines[end].trimEnd())) {
+      // A fresh property name starts a new declaration — unless this line is
+      // itself the property name waiting for its value on the next line
+      // (`transition:` then a token), which is the split this walk exists for.
+      if (!/(?:transition|animation|duration|delay)\s*[:=]\s*$/.test(lines[end].trimEnd())) break;
+    }
     end += 1;
     if (end - index > 6) break;
   }
