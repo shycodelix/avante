@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- a kill joins only its own rule; the refusal reason follows the row (b0717d6)
 - the downward join stops at a closed block; motion joins the required mounts (89c6b63)
 - a lone kill below its rule still settles (1a2c614)
 - the split join, and the stale lane-report pin (d60e9e2)
@@ -184,6 +185,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d8f1af8)
 - rebuild the avante engine (9cb09af)
 - rebuild the avante engine (5682b9f)
 - rebuild the avante engine (167d760)
@@ -586,4 +588,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 852 commits scanned -->
+<!-- 855 commits scanned -->
