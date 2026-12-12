@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- headless browse tool, consumer/Tauri/numbers jobs, Ava's shape (566dff2)
 - four-core first steps — Ava, web starter, app shell, sandbox (35d6cd0)
 - publish @avante/media|jobs|captions|score + gates (3529dae)
 - datasource, feed and esports packages with auto-hide rule (bbee6ef)
@@ -188,6 +189,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3d88fa9)
 - rebuild the avante engine (90c2e4d)
 - rebuild the avante engine (afeb148)
 - rebuild the avante engine (d65e613)
@@ -601,4 +603,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 886 commits scanned -->
+<!-- 889 commits scanned -->
