@@ -85,6 +85,12 @@ test("a reduced-motion kill is not an animation: `transition: none` settles noth
   // left to judge are the kill's own — this test is about the kill, not them.
   const guarded = ".a { transition: transform var(--ed-dur) var(--ed-ease); }\n@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; animation-duration: 0s; }\n}";
   assert.deepEqual(motion(guarded).filter((f) => f.rule === "animation-without-reduced-motion"), []);
+
+  // Regression: a lone kill on its own line under its own rule (`follower.js`'s
+  // `animation-duration: 0s;`) must settle too — the downward join continues
+  // for a lone kill, so its `0s` is not left standing as a typed duration.
+  const loneKill = ".a {\n  transition: transform var(--ed-dur) var(--ed-ease);\n}\n@media (prefers-reduced-motion: reduce) {\n  .a {\n    animation-duration: 0s;\n  }\n}";
+  assert.deepEqual(motion(loneKill).filter((f) => f.rule === "hardcoded-timing"), [], "a lone animation-duration: 0s kill stood as a typed duration");
 });
 
 test("a capped pixel ratio is a downscale", () => {
