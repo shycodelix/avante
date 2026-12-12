@@ -203,6 +203,76 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
 
+### Auto-Editor
+
+- Licence: Unlicense
+- Licence text: https://github.com/WyattBlue/auto-editor/blob/master/LICENSE
+- Source: https://github.com/WyattBlue/auto-editor
+- Copyright: WyattBlue
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for the keep/cut label and dead-air margin model. Ideas only.
+
+### clipfarm media table
+
+- Licence: MIT
+- Licence text: https://github.com/shycodelix/clipfarm/blob/main/LICENSE
+- Source: https://github.com/shycodelix/clipfarm
+- Copyright: shycodelix
+- Modified: yes
+- Added: 2026-12-12
+- Note: The additive scoring table, caption grouping and framing mirrored in media-compute and the @avante/media|jobs|captions|score packages; golden-pinned Rust and JS.
+
+### Clipper
+
+- Licence: MIT
+- Licence text: https://github.com/jameselle/clipper/blob/main/LICENSE
+- Source: https://github.com/jameselle/clipper
+- Copyright: jameselle
+- Modified: no
+- Added: 2026-12-12
+- Note: QA contract (word survival, loudness) reimplemented in clipfarm qa.rs. Ideas only.
+
+### ClippyMe
+
+- Licence: MIT
+- Licence text: https://github.com/fralapo/clippyme/blob/main/LICENSE
+- Source: https://github.com/fralapo/clippyme
+- Copyright: fralapo
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only.
+
+### Chopify
+
+- Licence: MIT
+- Licence text: https://github.com/mehbul/chopify/blob/main/LICENSE
+- Source: https://github.com/mehbul/chopify
+- Copyright: Mehbul Islam
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for resumable checkpoints, layered brand presets and the SRT-edit contract. Ideas only.
+
+### Open Clipper
+
+- Licence: MIT
+- Licence text: https://github.com/GrepCut/OpenClipper/blob/master/LICENSE
+- Source: https://github.com/GrepCut/OpenClipper
+- Copyright: GrepCut
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for retained layout decision reasons in the job file. Ideas only.
+
+### ShortsFlow
+
+- Licence: MIT
+- Licence text: https://github.com/ghost1412/shortsflow/blob/main/LICENSE
+- Source: https://github.com/ghost1412/shortsflow
+- Copyright: ghost1412
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for the clipfarm autoclipper (MCP job shape, per-clip fix pattern). Ideas only; no code copied.
+
 ### Rune
 
 - Licence: MIT
