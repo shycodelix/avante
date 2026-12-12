@@ -104,6 +104,11 @@ test("a hardcoded timing is a finding, a token timing is not", () => {
   const tokened = motion(".a {\n  transition: transform var(--ed-dur) var(--ed-ease);\n}");
   assert.deepEqual(tokened.filter((f) => f.rule === "hardcoded-timing"), []);
 
+  // A token fallback reads its timing from the token file first; the number
+  // after the comma is only the no-token default, not a typed duration.
+  const fallback = motion(".a {\n  transition: opacity var(--ed-dur-fast, 200ms) var(--ed-ease, cubic-bezier(0.25, 0.1, 0.35, 1));\n}\n@media (prefers-reduced-motion: reduce) {\n  .a { transition: none; }\n}");
+  assert.deepEqual(fallback.filter((f) => f.rule === "hardcoded-timing"), []);
+
   // The token definition itself is where the number lives.
   const defined = motion(":root {\n  --ed-dur: 400ms;\n}");
   assert.deepEqual(defined.filter((f) => f.rule === "hardcoded-timing"), []);

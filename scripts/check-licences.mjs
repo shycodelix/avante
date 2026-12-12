@@ -104,7 +104,7 @@ if (MEDIA) {
   } catch {
     problems.push("THIRD_PARTY_NOTICES.md is missing");
   }
-  if (notices && !notices.includes("## Media pipeline")) {
+  if (notices && !notices.includes("## Media pipeline (clipfarm autoclipper work, 2026-12-12)")) {
     problems.push("THIRD_PARTY_NOTICES.md has no Media pipeline section");
   }
   for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
