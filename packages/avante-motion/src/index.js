@@ -45,9 +45,7 @@ export const REVEAL_CSS = `
 .av-reveal [data-reveal] {
   opacity: 0;
   transform: translate3d(0, var(--reveal-distance, 12px), 0);
-  transition:
-    opacity var(--av-reveal-duration, 420ms) var(--av-reveal-ease, cubic-bezier(0.22, 1, 0.36, 1)),
-    transform var(--av-reveal-duration, 420ms) var(--av-reveal-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  transition: opacity var(--av-reveal-duration, 420ms) var(--av-reveal-ease, cubic-bezier(0.22, 1, 0.36, 1)), transform var(--av-reveal-duration, 420ms) var(--av-reveal-ease, cubic-bezier(0.22, 1, 0.36, 1));
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
