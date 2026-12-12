@@ -153,6 +153,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8253d22)
 - rebuild the avante engine (aab2aa5)
 - rebuild the avante engine (27b8c49)
 - rebuild the avante engine (1553da4)
@@ -390,6 +391,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-055 capture names site 8eaf969 (f600f51)
 - R-055's next steps name the pushed head and the capture workflow (e070246)
 - R-055 names both site commits and the work index (a902b43)
 - R-055 records the site's half, committed at 8b8ccaa (8e61e6c)
@@ -509,4 +511,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 720 commits scanned -->
+<!-- 723 commits scanned -->
