@@ -90,6 +90,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- regenerate notices + generated module; study-only source rule (282346d)
 - heartbeat decision shape, media notices heading, motion token fallbacks (4ae780b)
 - licence gate non-URL sources, heartbeat stdout shape, guards chain parity (738b13f)
 - the original-work entry's source is not a URL (4e14fb8)
@@ -168,6 +169,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ef8b2fc)
 - rebuild the avante engine (771752d)
 - rebuild the avante engine (275672e)
 - rebuild the avante engine (196fe49)
@@ -549,4 +551,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 790 commits scanned -->
+<!-- 793 commits scanned -->
