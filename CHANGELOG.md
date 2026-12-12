@@ -177,6 +177,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (99bad15)
 - rebuild the avante engine (e89e67c)
 - rebuild the avante engine (427137f)
 - rebuild the avante engine (402bf59)
@@ -495,6 +496,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- run the four-core proofs in npm test; publish the weight (05b90b4)
 - the kill regression test asserted the wrong rule (4905d47)
 - the guards chain as named parts, so a failure names its script (591dc1f)
 - pin the rail total and the job note to what the engine prints (cbadb1d)
@@ -568,4 +570,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 821 commits scanned -->
+<!-- 824 commits scanned -->
