@@ -92,6 +92,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- hand the Part C gate the package manifests (d520a8c)
 - use the saved note's slug on both screenshot lines (c1dac2e)
 - load the embedded dist, not a dev URL nothing serves (6682d3e)
 - report the boot over loopback, and prove each CI step speaks (656110c)
@@ -202,6 +203,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3283a80)
 - rebuild the avante engine (aa8d9da)
 - rebuild the avante engine (c10b17e)
 - rebuild the avante engine (9d0f6ac)
@@ -633,4 +635,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 933 commits scanned -->
+<!-- 935 commits scanned -->
