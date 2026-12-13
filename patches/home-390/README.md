@@ -1,10 +1,10 @@
 # Home page at 390 — patches for `shycodelix/shycodelix-site`
 
-The site commits are on `main` already. This is the same content as five patches.
+The site commits are on `main` already. This is the same content as seven patches.
 
 - Base: `3d0e055e` (R-013 #23)
 - Head: `df747292`
-- Apply in order: `git am 0001-*.patch … 0005-*.patch`
+- Apply in order: `git am 0001-*.patch … 0007-*.patch`
 
 ## What changed, and why
 
@@ -20,10 +20,10 @@ The site commits are on `main` already. This is the same content as five patches
    - `.rd-portrait` has a real box with the picture in it at both widths.
    - `.rd-motion-strip` was a canvas nothing drew; it goes.
    - the five named tests and the measured gate at 390 and 1440.
-2. `e8f7997c`, `fef7026a`, `6743f914` — the gate itself: composite the real
+2. `0001`–`0004` (`e8f7997c`, `fef7026a`, `6743f914`, `0bedf0b5`) — the gate itself: composite the real
    background down the ancestors, measure words not spaces, decode pictures
    before judging a plate.
-3. `0bedf0b5`, `6c732961`, `df747292` — the chip's clear space, measured until
+3. `0005`–`0007` (`0bedf0b5`, `6c732961`, `df747292`) — the chip's clear space, measured until
    no word's box touched it at either width.
 
 ## Gate
