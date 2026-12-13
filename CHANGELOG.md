@@ -203,6 +203,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ae0c0df)
 - rebuild the avante engine (6cd4056)
 - rebuild the avante engine (94bfd16)
 - rebuild the avante engine (598f50b)
@@ -574,6 +575,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- hold the mean, not the tail, to one millisecond (a884ab0)
 - hang the goto, where the timeout actually fires (ac7b387)
 - the scan roots lint clean under their own paths (3fcc36a)
 - a selector line does not pull the declaration below it (e111217)
@@ -652,4 +654,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 975 commits scanned -->
+<!-- 977 commits scanned -->
