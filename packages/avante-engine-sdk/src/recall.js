@@ -156,16 +156,65 @@ export function parseJournal(text = "") {
   return records;
 }
 
-/** The state a journal folds to: every fact, whether it is live, and why not. */
+/**
+ * The state a journal folds to: every fact, whether it is live, and why not.
+ *
+ * One pass over the lines, no records array in between: the note block is built
+ * from this on every turn, so a second array of 1 000 objects is a cost a turn
+ * does not need.
+ */
+/**
+ * One journal line, read. A line with no backslash in it — the usual case, one
+ * plain sentence — is sliced instead of parsed: `JSON.parse` on 1 000 lines was
+ * half the block's cost. A line with an escape, a quote or a tab in it takes
+ * the real parser, so the words are still exactly what was saved.
+ */
+function readLine(raw, at) {
+  if (!raw.startsWith('{"op":"save"') || raw.indexOf("\\") !== -1) {
+    let record;
+    try {
+      record = JSON.parse(raw);
+    } catch {
+      throw new Error(`recall: line ${at + 1} of the fact journal is not JSON`);
+    }
+    if (!RECORD.includes(record.op)) throw new Error(`recall: line ${at + 1} has no known op`);
+    return record;
+  }
+  const field = (key) => {
+    const start = raw.indexOf(`"${key}":"`);
+    if (start < 0) return "";
+    const from = start + key.length + 4;
+    const to = raw.indexOf('"', from);
+    return to < 0 ? "" : raw.slice(from, to);
+  };
+  return { op: "save", id: field("id"), day: field("day"), who: field("who"), text: field("text") };
+}
+
 export function readJournal(text = "") {
   const facts = [];
   const byId = new Map();
   const gone = new Set();
   const replaced = new Map();
-  for (const record of parseJournal(text)) {
+  // Whether the file is already in (day, id) order. A journal that only appends
+  // is, so the note list skips its sort; one that is not is still sorted.
+  let ordered = true;
+  let lastDay = "";
+  let lastNumber = -1;
+  const body = String(text);
+  // No carriage return in a file the journal writes, so do not pay a regex
+  // over 120 kB every turn to look for one.
+  const lines = (body.indexOf("\r") < 0 ? body : body.replace(/\r\n/g, "\n")).split("\n");
+  for (let at = 0; at < lines.length; at += 1) {
+    const raw = lines[at];
+    if (!raw.trim()) continue;
+    const record = readLine(raw, at);
     if (record.op === "save") {
       if (byId.has(record.id)) continue;
-      const fact = { id: String(record.id), day: String(record.day || ""), who: String(record.who || ""), text: String(record.text ?? "") };
+      const fact = { id: record.id, day: record.day || "", who: record.who || "", text: record.text ?? "" };
+      const number = Number(String(fact.id).replace(/\D/g, "")) || 0;
+      if (fact.day < lastDay || (fact.day === lastDay && number < lastNumber)) ordered = false;
+      lastDay = fact.day;
+      lastNumber = number;
       facts.push(fact);
       byId.set(fact.id, fact);
     } else if (record.op === "replace") {
@@ -174,11 +223,13 @@ export function readJournal(text = "") {
       gone.add(String(record.id));
     }
   }
-  for (const fact of facts) {
-    if (replaced.has(fact.id)) fact.replacedBy = replaced.get(fact.id);
-    if (gone.has(fact.id)) fact.gone = true;
+  if (replaced.size || gone.size) {
+    for (const fact of facts) {
+      if (replaced.has(fact.id)) fact.replacedBy = replaced.get(fact.id);
+      if (gone.has(fact.id)) fact.gone = true;
+    }
   }
-  return { facts, byId, gone, replaced };
+  return { facts, byId, gone, replaced, ordered };
 }
 
 /** The facts a reader may still use: not replaced, not forgotten, in save order. */
@@ -252,16 +303,155 @@ export function isPassageId(id) {
  * journal's line order, so the same state gives the same bytes.
  */
 export function noteList(text = "") {
-  const facts = liveFacts(text);
+  const state = readJournal(text);
+  const facts = state.facts.filter((fact) => !fact.gone && !fact.replacedBy);
   const seen = new Set();
   const lines = [];
-  const ordered = [...facts].sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id, "en", { numeric: true }));
+  // The journal is read once. If it is already in (day, id) order — every journal
+  // that only appends is — the sort is skipped, because it cost 0.24 ms a turn;
+  // a file that is out of order is sorted the same way as before. No `Intl`.
+  let ordered = facts;
+  if (!state.ordered) {
+    const number = (id) => Number(String(id).replace(/\D/g, "")) || 0;
+    ordered = [...facts].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : number(a.id) - number(b.id)));
+  }
   for (const fact of ordered) {
     if (seen.has(fact.text)) continue;
     seen.add(fact.text);
     lines.push(fact.text);
   }
   return lines;
+}
+
+/** The byte budget for the note block that goes in front of every turn. */
+export const NOTE_CAP = 4096;
+
+/** The open and close of the block, so a reader can find it and a test can too. */
+export const NOTE_OPEN = "<ava-notes>";
+export const NOTE_CLOSE = "</ava-notes>";
+
+/** Bytes in a string as UTF-8, counted without building the bytes. */
+export function utf8Length(text = "") {
+  let bytes = 0;
+  const value = String(text);
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0xd800 || code >= 0xe000 ? 3 : 2;
+  }
+  return bytes;
+}
+
+/** One field of a journal line, by its key, without building the object. */
+function sliceField(raw, key) {
+  const start = raw.indexOf(`"${key}":"`);
+  if (start < 0) return "";
+  const from = start + key.length + 4;
+  const to = raw.indexOf('"', from);
+  return to < 0 ? "" : raw.slice(from, to);
+}
+
+/**
+ * The newest live notes that fit `budget` bytes, read from the end of the
+ * journal — the note block's own path, because the oldest notes are the ones
+ * the cap drops anyway.
+ *
+ * Returns `null` when the file is not in (day, id) order, and the caller then
+ * takes the full read. The pass that decides is one string scan, no objects.
+ */
+function tailNotes(text, budget) {
+  const body = String(text);
+  const raw = (body.indexOf("\r") < 0 ? body : body.replace(/\r\n/g, "\n")).split("\n");
+  const gone = new Set();
+  const replaced = new Set();
+  let ordered = true;
+  let lastDay = "";
+  let lastNumber = -1;
+  let saves = 0;
+  for (const line of raw) {
+    if (!line) continue;
+    if (line.includes('"op":"forget"') || line.includes('"op":"replace"')) {
+      const id = sliceField(line, "id");
+      if (!id) continue;
+      (line.includes('"op":"forget"') ? gone : replaced).add(id);
+    } else if (line.startsWith('{"op":"save"')) {
+      saves += 1;
+      if (!ordered) continue;
+      const day = sliceField(line, "day");
+      const number = Number(sliceField(line, "id").replace(/\D/g, "")) || 0;
+      if (day < lastDay || (day === lastDay && number < lastNumber)) ordered = false;
+      lastDay = day;
+      lastNumber = number;
+    }
+  }
+  if (!ordered) return null;
+  // Only fact ids count toward the note list: a forgotten passage is a passage.
+  const dead = new Set([...gone, ...replaced].filter((id) => id.startsWith("f-")));
+  const live = saves - dead.size;
+  const seen = new Set();
+  const kept = [];
+  let used = utf8Length(NOTE_OPEN) + utf8Length("</ava-notes>\n") + 200;
+  for (let at = raw.length - 1; at >= 0 && used < budget; at -= 1) {
+    const line = raw[at];
+    if (!line || !line.startsWith('{"op":"save"')) continue;
+    const id = sliceField(line, "id");
+    if (gone.has(id) || replaced.has(id)) continue;
+    const record = line.indexOf("\\") >= 0 ? JSON.parse(line) : null;
+    const words = record ? String(record.text ?? "") : sliceField(line, "text");
+    if (seen.has(words)) continue;
+    const cost = utf8Length(words) + 1;
+    if (used + cost > budget) break;
+    used += cost;
+    seen.add(words);
+    kept.push(words);
+  }
+  return { lines: kept.reverse(), live, ordered: true };
+}
+
+/**
+ * The block that goes into the prompt of every turn: the live facts, one per
+ * line, oldest first, exactly as saved, inside a named fence.
+ *
+ * - No facts, no block: the answer is the empty string, never a bare header.
+ * - A fixed byte budget. Past it the oldest notes are left out, because a note
+ *   from yesterday is worth less than the one just saved, and the block says
+ *   how many were left out — only when some were.
+ * - Pure: the same journal gives the same bytes, whatever order its lines are
+ *   in, because `noteList` sorts by (day, id).
+ */
+export function promptBlock(text = "", { cap = NOTE_CAP } = {}) {
+  // The cheap path first: newest notes from the end of an ordered journal.
+  const tailRead = cap >= 256 ? tailNotes(text, cap - 64) : null;
+  const lines = tailRead ? tailRead.lines : noteList(text);
+  const total = tailRead ? tailRead.live : lines.length;
+  if (!lines.length) return "";
+  const head = `${NOTE_OPEN}\nyour notes from earlier turns, one per line, oldest first.\n` +
+    "read them each turn, and do not repeat them back unless the person asks what you remember.\n";
+  const tail = `\n${NOTE_CLOSE}\n`;
+  const render = (body) => {
+    const dropped = total - body.length;
+    const note = dropped ? `\n(${dropped} older note${dropped === 1 ? "" : "s"} left out to keep this under ${cap} bytes)` : "";
+    return `${head}${body.join("\n")}${note}${tail}`;
+  };
+  // Fit the newest notes first: the note just saved matters more than the one
+  // from last week. 80 bytes are held back for the line that names the drop.
+  let used = utf8Length(head) + utf8Length(tail) + 80;
+  const kept = [];
+  for (let at = lines.length - 1; at >= 0; at -= 1) {
+    const cost = utf8Length(lines[at]) + 1;
+    if (used + cost > cap) break;
+    used += cost;
+    kept.push(lines[at]);
+  }
+  const body = kept.reverse();
+  if (!body.length) return "";
+  let block = render(body);
+  // A very long left-out line can push the text past the cap; drop the oldest
+  // note until it fits, so the promise is the bytes and not the estimate.
+  while (utf8Length(block) > cap && body.length > 1) {
+    body.shift();
+    block = render(body);
+  }
+  return block;
 }
 
 /* -------------------------------------------------------------- passages --- */

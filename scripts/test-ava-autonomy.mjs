@@ -30,8 +30,9 @@ import {
 } from "../packages/avante-engine-sdk/src/knowledge.js";
 import { compact, checkpointText, factsFrom } from "../packages/avante-engine-sdk/src/compaction.js";
 import {
-  buildIndex, forgetIds, liveFacts, noteList, passages, queryIndex, readJournal, saveFact, searchMemory,
+  NOTE_CAP, NOTE_OPEN, buildIndex, forgetIds, liveFacts, noteList, passages, promptBlock, queryIndex, readJournal, saveFact, searchMemory,
 } from "../packages/avante-engine-sdk/src/recall.js";
+import { createPluginHost } from "../packages/avante-engine-sdk/src/plugins/index.js";
 
 const table = loadAuthority();
 const LEDGER = "ROADMAP_LEDGER.md";
@@ -446,6 +447,128 @@ test("search answers in under a millisecond at 1 000 facts and 10 000 passages",
   assert.ok(mean < 1, `mean under a millisecond, measured ${mean.toFixed(3)}`);
   assert.ok(p95 < 3, `no tail regression: p95 under 3 ms, measured ${p95.toFixed(3)}`);
   assert.equal(passages({ "memory/a.md": "one\n\ntwo is long enough to be a passage\n\nthree is long enough too" }).length, 2, "a short block is not a passage");
+});
+
+/* ------------------------------------------------ 5. notes in the prompt --- */
+
+/** The prompt one turn composes, through the plugin host, for one surface. */
+function turnPrompt(notes, { surface = "telegram", cap = NOTE_CAP } = {}) {
+  const host = createPluginHost();
+  return host.run("prompt", { surface, notes, cap })[0].value;
+}
+
+test("the notes reach the prompt every turn, once, and a forgotten fact never does", () => {
+  const unicode = "Licence: MIT — café ± 3 · 中文 kept verbatim.\t(and a tab)";
+  // Turn 1 saves a fact. The next turn's prompt carries it.
+  let journal = saveFact("", { text: unicode, who: "andy", day: "2026-12-13" }).text;
+  journal = saveFact(journal, { text: "The deploy waits until the card move clears.", who: "andy", day: "2026-12-14" }).text;
+  const first = turnPrompt(journal);
+  assert.ok(first.text.includes(unicode), "unicode and the tab survive journal to prompt, byte for byte");
+  assert.equal(first.text.split(unicode).length - 1, 1, "the fact is in the prompt once");
+  assert.ok(first.text.includes("The deploy waits until the card move clears."), "a fact saved in turn N is in the prompt of turn N+1");
+  assert.ok(first.text.indexOf(NOTE_OPEN) < first.text.indexOf(unicode), "the block is a named section, not a loose line");
+  assert.match(first.text, /do not repeat them back unless the person asks what you remember/);
+
+  // Saving the same words again does not put them in twice.
+  const again = turnPrompt(saveFact(journal, { text: unicode, day: "2026-12-15" }).text);
+  assert.equal(again.text.split(unicode).length - 1, 1, "a duplicate fact is written once");
+
+  // A forgotten fact never reaches the prompt, and the next turn proves it.
+  const factId = readJournal(journal).facts[0].id;
+  const forgotten = forgetIds(journal, [factId]).text;
+  const after = turnPrompt(forgotten);
+  assert.equal(after.text.includes(unicode), false, "a forgotten fact is not in the prompt");
+  assert.ok(after.text.includes("The deploy waits until the card move clears."), "the other fact stays");
+
+  // A replaced fact leaves the prompt; its line stays in the journal.
+  const replaced = saveFact(journal, { text: "The licence is signed.", day: "2026-12-16", replaces: factId });
+  assert.equal(turnPrompt(replaced.text).text.includes(unicode), false);
+  assert.ok(replaced.text.includes(JSON.stringify(unicode).slice(1, -1)));
+
+  // Every surface gets the block, and an empty journal gives no block at all.
+  for (const surface of ["telegram", "terminal", "ci"]) {
+    assert.ok(turnPrompt(journal, { surface }).text.includes(NOTE_OPEN), `${surface} carries the block`);
+    assert.equal(turnPrompt("", { surface }).text.includes(NOTE_OPEN), false, `${surface}: no facts, no header`);
+    assert.equal(turnPrompt("", { surface }).noteBlock, "");
+  }
+
+  // A line break cannot reach the prompt: a fact is one line, refused at save.
+  assert.throws(() => saveFact("", { text: "two\nlines" }), /one line/);
+});
+
+test("the note block is a pure function of the live journal, and the cap drops the oldest", () => {
+  const random = dice(777);
+  let journal = "";
+  for (let i = 0; i < 40; i += 1) {
+    journal = saveFact(journal, { text: `note ${String(i).padStart(2, "0")}: ${sentence(random)}`, day: `2026-12-${String(1 + (i % 20)).padStart(2, "0")}`, who: "buffy" }).text;
+  }
+  const block = promptBlock(journal);
+  assert.equal(promptBlock(journal), block, "the same journal gives the same bytes");
+  assert.ok(NOTE_OPEN && block.includes(NOTE_OPEN) && block.trimEnd().endsWith("</ava-notes>"), "the block is closed");
+  const lines = promptBlock(journal).split("\n").filter((line) => /^note \d\d:/.test(line));
+  assert.equal(lines.length, 40, "every live fact is one line in the block");
+  assert.equal(new Set(lines).size, 40, "no fact twice");
+  // The lines are exactly the saved words, oldest first.
+  assert.deepEqual(lines, noteList(journal));
+
+  // The journal's line order does not change a byte, because the block is sorted.
+  const raw = journal.trimEnd().split("\n");
+  assert.equal(promptBlock(`${[...raw].reverse().join("\n")}\n`), block, "reversed journal, same block");
+  assert.equal(promptBlock(`${[...raw.slice(3), ...raw.slice(0, 3)].join("\n")}\n`), block, "rotated journal, same block");
+
+  // The cap: 1 000 facts, a 4 KB block, the newest kept and the oldest left out.
+  let many = "";
+  for (let i = 0; i < 1000; i += 1) {
+    many = saveFact(many, { text: `fact ${String(i).padStart(4, "0")} ${sentence(random)}`, day: "2026-12-13", who: "buffy" }).text;
+  }
+  const capped = promptBlock(many);
+  const bytes = new TextEncoder().encode(capped).length;
+  assert.ok(bytes <= NOTE_CAP, `the block fits the cap: ${bytes} of ${NOTE_CAP} bytes`);
+  assert.ok(capped.includes("fact 0999 "), "the newest fact is kept");
+  assert.equal(capped.includes("fact 0000 "), false, "the oldest is left out");
+  assert.match(capped, /older notes? left out to keep this under 4096 bytes/, "the block says what it dropped");
+  // Nothing dropped, no line about dropping.
+  assert.equal(/(older notes? left out)/.test(block), false, "a block inside the cap says nothing about dropping");
+  // A zero cap is no block, not a broken one.
+  assert.equal(promptBlock(journal, { cap: 0 }), "");
+});
+
+test("the note block adds less than a millisecond to a turn at 1 000 facts", () => {
+  const random = dice(31337);
+  let journal = "";
+  for (let i = 0; i < 1000; i += 1) {
+    journal = saveFact(journal, { text: `fact ${String(i).padStart(4, "0")} ${sentence(random)}`, day: "2026-12-13", who: "buffy" }).text;
+  }
+  const host = createPluginHost();
+  const rounds = 200;
+  /** Per-turn times, then the median: a garbage-collection pause is not a turn. */
+  const measure = (run) => {
+    for (let i = 0; i < 20; i += 1) run();
+    const times = [];
+    for (let i = 0; i < rounds; i += 1) {
+      const start = performance.now();
+      run();
+      times.push(performance.now() - start);
+    }
+    times.sort((a, b) => a - b);
+    return {
+      median: times[Math.floor(times.length / 2)],
+      mean: times.reduce((sum, value) => sum + value, 0) / times.length,
+      p95: times[Math.floor(times.length * 0.95)],
+    };
+  };
+  // Before: the prompt path as it was, with no notes.
+  const before = measure(() => host.run("prompt", { surface: "telegram" }));
+  // After: the same path, one call per turn with the journal's text.
+  const after = measure(() => host.run("prompt", { surface: "telegram", notes: journal }));
+  const added = after.median - before.median;
+  const block = promptBlock(journal);
+  console.log(`prompt build at 1 000 facts, ${rounds} turns each: without notes ${before.median.toFixed(4)} ms, with notes ${after.median.toFixed(4)} ms (mean ${after.mean.toFixed(4)}, p95 ${after.p95.toFixed(4)}), the block adds ${added.toFixed(4)} ms a turn; block ${new TextEncoder().encode(block).length} bytes of ${NOTE_CAP}`);
+  assert.ok(added < 1, `the block adds less than a millisecond a turn, measured ${added.toFixed(4)} ms`);
+  // And the block alone: one build a turn, a pure function of the journal.
+  const alone = measure(() => promptBlock(journal));
+  console.log(`the block alone at 1 000 facts: ${alone.median.toFixed(4)} ms a turn (mean ${alone.mean.toFixed(4)}, p95 ${alone.p95.toFixed(4)})`);
+  assert.ok(alone.median < 1, `the block alone is under a millisecond, measured ${alone.median.toFixed(4)} ms`);
 });
 
 /* -------------------------------------------------------------- numbers --- */

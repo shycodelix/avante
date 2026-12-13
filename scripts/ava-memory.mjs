@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 import {
-  FACTS_PATH, PASSAGE_SOURCES, forgetIds, liveFacts, noteList, passages, readJournal, saveFact, searchMemory,
+  FACTS_PATH, PASSAGE_SOURCES, forgetIds, liveFacts, noteList, passages, promptBlock, readJournal, saveFact, searchMemory,
 } from "../packages/avante-engine-sdk/src/recall.js";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -118,9 +118,12 @@ if (command === "--write") {
   if (out.count) writeFacts(out.text);
   console.log(`forgot ${out.count} of ${rest.length}: ${out.forgotten.join(" ") || "nothing"}`);
 } else if (command === "notes") {
-  const lines = noteList(readFacts());
-  for (const line of lines) console.log(line);
-  console.log(`${lines.length} note(s)`);
+  // The same block the prompt carries, so what a reader sees here is what Ava
+  // reads: capped at 4 KB, oldest notes dropped first, and no block at all when
+  // there is nothing to remember.
+  const block = promptBlock(readFacts(), { cap: flag("cap") ? Number(flag("cap")) : undefined });
+  console.log(block || "no notes: the prompt carries no block");
+  console.log(`${noteList(readFacts()).length} note(s)`);
 } else if (command === "list") {
   const state = readJournal(readFacts());
   for (const fact of state.facts) {
