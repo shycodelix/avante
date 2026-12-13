@@ -92,6 +92,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- boot the app from the embedded dist and report the result (64b8e37)
 - config window only; the missing ava-browse shim (1b03e5a)
 - rebuild embedded beside the wasm; a stride-correct RGBA icon (fd206d7)
 - a 32x32 RGBA icon for generate_context (1c8e765)
@@ -198,6 +199,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ba61018)
 - rebuild the avante engine (71e03fc)
 - rebuild the avante engine (34f901b)
 - rebuild the avante engine (f3cfa1c)
@@ -624,4 +626,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 922 commits scanned -->
+<!-- 925 commits scanned -->
