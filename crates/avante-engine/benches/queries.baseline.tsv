@@ -1,5 +1,16 @@
 # avante-engine benchmark baseline
 # name	count	ns_per_query
+# Measured twice at commit d520a8c on 2026-12-13, to see whether the gate was
+# reading the code or the runner:
+#   run 49135810823 attempt 1 (job 151149182230): engine RED. 15-17 of 55 rows
+#     regressed, every one of them a ray row, at +26% to +32%, while the
+#     calibration row read 4% FASTER than this file (2838.9 ns vs 2965.4 ns).
+#   run 49135810823 attempt 2 (job 151151062374): engine GREEN. All 55 rows
+#     within 25%, calibration at 0.74x.
+# No file under crates/ or packages/ changed between those runs. The difference
+# is the host, so the numbers below stay as recorded. The gate's arithmetic is
+# now in crates/avante-engine/src/bench_gate.rs with tests that plant a 2x
+# slowdown and a calibrated 20% slower host.
 cpu calibration	0	2965.382
 raycast miss	16	26.247
 raycast hit	16	120.595

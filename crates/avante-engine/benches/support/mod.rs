@@ -36,28 +36,18 @@
 //! This lives in `benches/support/` rather than `benches/harness.rs` because
 //! every `.rs` file directly inside `benches/` becomes a bench target of its own.
 
-use std::collections::HashMap;
 use std::hint::black_box;
 use std::time::{Duration, Instant};
+
+// The gate's arithmetic lives in the library so its tests can run without a bench
+// build: run 49135810823 failed 15 of 55 rows on one runner and passed all 55 on
+// the next, at the same commit, which is the difference between the code and the
+// host that `bench_gate` exists to measure.
+use avante_engine::bench_gate::{self, Row, CALIBRATION, CHEAP_NS, CHEAP_REGRESSION, REGRESSION};
 
 /// Timed batches a row takes; the fastest is the one it reports.
 pub const SAMPLES: usize = 5;
 
-/// A regression has to be this much slower than the baseline before it fails:
-/// a shared VM's batches move by tens of percent between identical runs.
-const REGRESSION: f64 = 1.25;
-/// ...and this much in absolute terms, so a 6 ns query does not fail on noise.
-const FLOOR_NS: f64 = 2.0;
-/// Below this the measurement is mostly the cost of calling into the query at
-/// all, and two hosts disagree about that far more than they disagree about the
-/// engine, so cheap rows are gated at twice the baseline instead.
-const CHEAP_NS: f64 = 150.0;
-const CHEAP_REGRESSION: f64 = 2.0;
-/// ...plus this much absolute headroom. A timer, a syscall or a frequency
-/// change moves a sub-microsecond row by a fixed handful of nanoseconds: eight
-/// times a 8.7 ns baseline is 70 ns, but twice it is 19 ns, and 19 ns is a
-/// flake on a runner that is doing anything else.
-const CHEAP_FLOOR_NS: f64 = 8.0;
 /// No timed batch may be shorter than this. Below a millisecond the sample is
 /// measuring interrupt jitter as much as the query, and scaling the batch up is
 /// cheaper than a retry that cannot help.
@@ -67,8 +57,6 @@ const MIN_BATCH_NS: f64 = 2_000_000.0;
 const MAX_ITERATIONS: usize = 2_000_000;
 /// How many passes a failing check may take before it reports.
 const ATTEMPTS: usize = 3;
-/// The row that says how fast this host was, so the rest can be scaled to it.
-const CALIBRATION: &str = "cpu calibration";
 
 /// One measured row: a named operation at a named size, in nanoseconds.
 pub struct Result {
@@ -230,7 +218,7 @@ fn check_baseline(path: &str, results: &[Result]) -> usize {
         }
     };
 
-    let mut baseline = HashMap::new();
+    let mut baseline: Vec<Row> = Vec::new();
     for line in text.lines() {
         if line.starts_with('#') || line.trim().is_empty() {
             continue;
@@ -240,28 +228,16 @@ fn check_baseline(path: &str, results: &[Result]) -> usize {
             continue;
         };
         if let (Ok(count), Ok(ns)) = (count.parse::<usize>(), ns.parse::<f64>()) {
-            baseline.insert((name.to_string(), count), ns);
+            baseline.push(Row::new(name, count, ns));
         }
     }
 
+    let today: Vec<Row> = results.iter().map(|row| Row::new(row.name, row.count, row.ns)).collect();
+
     // How much slower this host is than the one the baseline was recorded on, as
-    // the worst of the samples both runs took. Clamped, because a lucky
-    // calibration batch must not hand every query a free pass, and a burst of
-    // contention on somebody else's container must not fail every row either.
-    let mut worst: Option<f64> = None;
-    for slot in 0..3 {
-        let key = (CALIBRATION.to_string(), slot);
-        let today = results
-            .iter()
-            .find(|row| row.name == CALIBRATION && row.count == slot);
-        if let (Some(recorded), Some(today)) = (baseline.get(&key), today) {
-            if *recorded > 0.0 {
-                let ratio = today.ns / recorded;
-                worst = Some(worst.map_or(ratio, |seen: f64| seen.max(ratio)));
-            }
-        }
-    }
-    let scale = worst.unwrap_or(1.0).clamp(0.5, 3.0);
+    // the worst of the samples both runs took. `bench_gate::scale` is the whole
+    // rule; it is read from the library so its tests hold it.
+    let scale = bench_gate::scale(&baseline, &today);
     if (scale - 1.0).abs() > 0.05 {
         println!(
             "bench: this host runs {scale:.2}x the baseline's cost, so every row is compared scaled"
@@ -270,33 +246,25 @@ fn check_baseline(path: &str, results: &[Result]) -> usize {
 
     let mut failures = 0;
     let mut compared = 0;
-    for result in results {
-        if result.name == CALIBRATION {
-            continue;
-        }
-        let Some(previous) = baseline.get(&(result.name.to_string(), result.count)) else {
-            println!("bench: {} @ {} has no baseline row", result.name, result.count);
-            continue;
-        };
+    for verdict in bench_gate::verdicts(&baseline, &today, scale) {
         compared += 1;
-        let allowed = if *previous < CHEAP_NS {
-            previous * scale * CHEAP_REGRESSION + CHEAP_FLOOR_NS
-        } else {
-            previous * scale * REGRESSION + FLOOR_NS
-        };
-        let today = result.ns / scale;
-        let delta = (today - previous) / previous * 100.0;
-        if result.ns > allowed {
+        let mark = if verdict.failed {
             failures += 1;
-            println!(
-                "bench: ✖ {} @ {} is {delta:+.1}% ({today:.1} ns, baseline {previous:.1} ns)",
-                result.name, result.count
-            );
+            "✖ "
         } else {
-            println!(
-                "bench: {} @ {} is {delta:+.1}% ({today:.1} ns, baseline {previous:.1} ns)",
-                result.name, result.count
-            );
+            ""
+        };
+        println!(
+            "bench: {mark}{} @ {} is {:+.1}% ({:.1} ns, baseline {:.1} ns, limit {:.1} ns)",
+            verdict.name, verdict.count, verdict.delta, verdict.today, verdict.baseline, verdict.allowed
+        );
+    }
+    for row in today.iter().filter(|row| row.name != CALIBRATION) {
+        let known = baseline
+            .iter()
+            .any(|entry| entry.name == row.name && entry.count == row.count);
+        if !known {
+            println!("bench: {} @ {} has no baseline row", row.name, row.count);
         }
     }
 

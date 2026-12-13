@@ -1,0 +1,143 @@
+//! The benchmark gate's arithmetic, out of the harness so a test can run it.
+//!
+//! A committed baseline outlives the machine that recorded it, so the gate has to
+//! answer one question on a host it has never seen: did this row get slower, or is
+//! this host slower? A calibration row answers it by measuring a fixed lump of
+//! integer work in the same pass, and every row is compared after both are moved
+//! by the same factor.
+//!
+//! Run `49135810823` is why this lives in the library rather than in
+//! `benches/support/`. Its first attempt failed 15–17 of 55 rows, all of them
+//! ray casts, at +26 % to +32 %, while the calibration row read 4 % *faster* than
+//! the baseline; its second attempt on a fresh runner, same commit, passed all 55
+//! with the calibration at 0.74×. Nothing in `crates/` or `packages/` had changed
+//! between those runs. The gate was measuring the runner. Its arithmetic now has
+//! tests of its own (`crates/avante-engine/tests/bench_gate.rs`) that plant a
+//! slowdown and a calibrated host and check the answer, so a threshold change
+//! cannot pass unnoticed.
+//!
+//! Nothing in this module is on the wasm path: it is `f64` comparisons, and the
+//! bench harness is the only caller.
+
+/// The row that says how fast this host was, so the rest can be scaled to it.
+pub const CALIBRATION: &str = "cpu calibration";
+
+/// A regression has to be this much slower than the baseline before it fails.
+pub const REGRESSION: f64 = 1.25;
+/// ...and this much in absolute terms, so a 6 ns query does not fail on noise.
+pub const FLOOR_NS: f64 = 2.0;
+/// Below this the measurement is mostly the cost of the call, so cheap rows are
+/// gated at twice the baseline instead.
+pub const CHEAP_NS: f64 = 150.0;
+pub const CHEAP_REGRESSION: f64 = 2.0;
+/// ...plus this much absolute headroom for a sub-microsecond row.
+pub const CHEAP_FLOOR_NS: f64 = 8.0;
+/// A host may be at most this much slower or faster than the baseline's before
+/// the scale stops being believed.
+pub const SCALE_MIN: f64 = 0.5;
+pub const SCALE_MAX: f64 = 3.0;
+/// The slots the harness samples the calibration row in: start, middle, end.
+pub const SLOTS: usize = 3;
+
+/// One measured row: a named operation at a named size, in nanoseconds.
+#[derive(Clone, Debug)]
+pub struct Row {
+    pub name: String,
+    pub count: usize,
+    pub ns: f64,
+}
+
+impl Row {
+    pub fn new(name: &str, count: usize, ns: f64) -> Row {
+        Row { name: name.to_string(), count, ns }
+    }
+}
+
+/// What the gate decided about one row.
+#[derive(Clone, Debug)]
+pub struct Verdict {
+    pub name: String,
+    pub count: usize,
+    /// The committed number, in nanoseconds.
+    pub baseline: f64,
+    /// This run's number after the calibration moved it, in nanoseconds.
+    pub today: f64,
+    /// The worst number this row may read and still pass.
+    pub allowed: f64,
+    /// `today` against `baseline`, in percent.
+    pub delta: f64,
+    pub failed: bool,
+}
+
+/// How much slower this host is than the baseline's, as the worst of the
+/// calibration samples both runs took.
+///
+/// The worst, not the middle: one lucky calibration batch must not hand every
+/// query a free pass, and a burst of contention must not fail every row either,
+/// which is what the clamp is for. Missing calibration rows mean "no idea", and a
+/// scale of 1.0 is the honest answer then.
+pub fn scale(baseline: &[Row], today: &[Row]) -> f64 {
+    let mut worst: Option<f64> = None;
+    for slot in 0..SLOTS {
+        let recorded = baseline.iter().find(|row| row.name == CALIBRATION && row.count == slot);
+        let now = today.iter().find(|row| row.name == CALIBRATION && row.count == slot);
+        if let (Some(recorded), Some(now)) = (recorded, now) {
+            if recorded.ns > 0.0 {
+                let ratio = now.ns / recorded.ns;
+                worst = Some(match worst {
+                    Some(seen) => seen.max(ratio),
+                    None => ratio,
+                });
+            }
+        }
+    }
+    worst.unwrap_or(1.0).clamp(SCALE_MIN, SCALE_MAX)
+}
+
+/// The worst number a row may read at this scale and still pass.
+pub fn allowed(baseline: f64, scale: f64) -> f64 {
+    if baseline < CHEAP_NS {
+        baseline * scale * CHEAP_REGRESSION + CHEAP_FLOOR_NS
+    } else {
+        baseline * scale * REGRESSION + FLOOR_NS
+    }
+}
+
+/// Every row that has a baseline, with what the gate decided about it.
+pub fn verdicts(baseline: &[Row], today: &[Row], scale: f64) -> Vec<Verdict> {
+    let mut out = Vec::new();
+    for row in today {
+        if row.name == CALIBRATION {
+            continue;
+        }
+        let Some(previous) = baseline
+            .iter()
+            .find(|known| known.name == row.name && known.count == row.count)
+        else {
+            continue;
+        };
+        let limit = allowed(previous.ns, scale);
+        let scaled = row.ns / scale;
+        out.push(Verdict {
+            name: row.name.clone(),
+            count: row.count,
+            baseline: previous.ns,
+            today: scaled,
+            allowed: limit,
+            delta: (scaled - previous.ns) / previous.ns * 100.0,
+            failed: row.ns > limit,
+        });
+    }
+    out
+}
+
+/// The scale and the rows that failed, which is what the harness prints and
+/// what the process exit code is built from.
+pub fn failures(baseline: &[Row], today: &[Row]) -> (f64, Vec<Verdict>) {
+    let scale = scale(baseline, today);
+    let failed: Vec<Verdict> = verdicts(baseline, today, scale)
+        .into_iter()
+        .filter(|verdict| verdict.failed)
+        .collect();
+    (scale, failed)
+}

@@ -7,6 +7,7 @@
 
 pub mod absorb;
 pub mod anim;
+pub mod bench_gate;
 pub mod body;
 pub mod broadphase;
 pub mod colliders;
