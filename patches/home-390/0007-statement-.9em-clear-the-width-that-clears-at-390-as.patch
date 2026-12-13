@@ -1,0 +1,44 @@
+From df747292a27f2e563c9d9e1c6f4c6eb68e82e9a7 Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Sun, 13 Dec 2026 20:14:03 +0000
+Subject: [PATCH 7/7] statement: .9em clear, the width that clears at 390 as
+ well as 1440
+
+---
+ app/live-home/home.css       | 9 +++++----
+ scripts/test-home-review.mjs | 2 +-
+ 2 files changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/app/live-home/home.css b/app/live-home/home.css
+index 7cc78fcd..6c55be99 100644
+--- a/app/live-home/home.css
++++ b/app/live-home/home.css
+@@ -8941,10 +8941,11 @@ background:#111}
+ display:inline-flex;
+ height:1.12em;
+ min-width:3.2em;
+-/* .6em, not .12em: measured in the browser, the word before it ended inside
+-   the chip's border box at .12em and still touched it at .3em. At .6em the
+-   word's own box clears the chip's on both sides at 390 and 1440. */
+-margin:0 .6em;
++/* Measured, not guessed: at .12em and .3em the word before the chip ended
++   inside the chip's border box at 390, and at .6em it still overlapped by two
++   pixels. .9em clears it at both widths, and reads as the space the sentence
++   needs anyway. */
++margin:0 .9em;
+ vertical-align:-.22em;
+ overflow:hidden}
+ #live-home .page.rd .rd-statement-chip img{
+diff --git a/scripts/test-home-review.mjs b/scripts/test-home-review.mjs
+index 7d4f5a7b..553377df 100644
+--- a/scripts/test-home-review.mjs
++++ b/scripts/test-home-review.mjs
+@@ -82,7 +82,7 @@ test("the statement chip never covers a word", async () => {
+   const chip = rule("#live-home .page.rd .rd-statement-chip{") || "";
+   assert.ok(chip, "the chip has a rule");
+   assert.match(chip, /height:1\.12em/, "it is a little over one em of its own line");
+-  assert.match(chip, /margin:0 \.6em/, "and it keeps clear of the word before it");
++  assert.match(chip, /margin:0 \.9em/, "and it keeps clear of the word before it");
+   assert.doesNotMatch(chip, /position:absolute/, "it stays in the flow, so it cannot sit over the sentence");
+   assert.match(chip, /overflow:hidden/, "its picture is clipped to the chip");
+   const label = rule("#live-home .page.rd .rd-statement-chip span{") || "";

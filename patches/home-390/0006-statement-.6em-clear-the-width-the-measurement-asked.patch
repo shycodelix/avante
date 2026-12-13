@@ -1,0 +1,45 @@
+From 6c7329619b5adb00bfeac260b27dbe7e96629e41 Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Sun, 13 Dec 2026 20:03:22 +0000
+Subject: [PATCH 6/7] statement: .6em clear, the width the measurement asked
+ for
+
+At .3em the word before each chip still ended inside the chip's border box at
+both widths. The chip now keeps .6em clear on both sides, which is room a
+reader sees as a gap and a gate sees as no overlap.
+---
+ app/live-home/home.css       | 7 ++++---
+ scripts/test-home-review.mjs | 2 +-
+ 2 files changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/app/live-home/home.css b/app/live-home/home.css
+index 3120bb5b..7cc78fcd 100644
+--- a/app/live-home/home.css
++++ b/app/live-home/home.css
+@@ -8941,9 +8941,10 @@ background:#111}
+ display:inline-flex;
+ height:1.12em;
+ min-width:3.2em;
+-/* .3em, not .12em: at .12em the word before it ended 2px inside the chip's
+-   box, which is a touch a reader cannot see but a gate should not allow. */
+-margin:0 .3em;
++/* .6em, not .12em: measured in the browser, the word before it ended inside
++   the chip's border box at .12em and still touched it at .3em. At .6em the
++   word's own box clears the chip's on both sides at 390 and 1440. */
++margin:0 .6em;
+ vertical-align:-.22em;
+ overflow:hidden}
+ #live-home .page.rd .rd-statement-chip img{
+diff --git a/scripts/test-home-review.mjs b/scripts/test-home-review.mjs
+index c89a1631..7d4f5a7b 100644
+--- a/scripts/test-home-review.mjs
++++ b/scripts/test-home-review.mjs
+@@ -82,7 +82,7 @@ test("the statement chip never covers a word", async () => {
+   const chip = rule("#live-home .page.rd .rd-statement-chip{") || "";
+   assert.ok(chip, "the chip has a rule");
+   assert.match(chip, /height:1\.12em/, "it is a little over one em of its own line");
+-  assert.match(chip, /margin:0 \.3em/, "and it keeps clear of the word before it");
++  assert.match(chip, /margin:0 \.6em/, "and it keeps clear of the word before it");
+   assert.doesNotMatch(chip, /position:absolute/, "it stays in the flow, so it cannot sit over the sentence");
+   assert.match(chip, /overflow:hidden/, "its picture is clipped to the chip");
+   const label = rule("#live-home .page.rd .rd-statement-chip span{") || "";

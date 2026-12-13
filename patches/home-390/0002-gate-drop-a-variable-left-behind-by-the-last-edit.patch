@@ -1,0 +1,30 @@
+From 346a4aa671d4aa8f625658e1a0b256409a04eafc Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Sun, 13 Dec 2026 19:26:21 +0000
+Subject: [PATCH 2/7] gate: drop a variable left behind by the last edit
+
+---
+ scripts/home-reader-gate.mjs | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/scripts/home-reader-gate.mjs b/scripts/home-reader-gate.mjs
+index 53debbc3..c54632ef 100644
+--- a/scripts/home-reader-gate.mjs
++++ b/scripts/home-reader-gate.mjs
+@@ -105,7 +105,6 @@ export async function runHomeReaderGate(url = URL_ARG) {
+         const el = document.querySelector(`#live-home ${sel}`);
+         if (!el) return { sel, missing: true };
+         const { base, media } = behind(el, pageRoot);
+-        const sectionFill = getComputedStyle(el).backgroundColor;
+         let worst = { ratio: 99, text: "", size: 0, large: false };
+         let measured = 0;
+         let overMedia = 0;
+@@ -132,7 +131,7 @@ export async function runHomeReaderGate(url = URL_ARG) {
+           measured += 1;
+           if (value < worst.ratio) worst = { ratio: Number(value.toFixed(2)), text: text.slice(0, 34), size, large };
+         }
+-        return { sel, bg: `rgb(${base.join(" ")})`, sectionFill: getComputedStyle(el).backgroundColor, media, worst, measured, overMedia };
++        return { sel, bg: `rgb(${base.join(" ")})`, media, worst, measured, overMedia };
+       });
+ 
+       const band = document.querySelector("#live-home .rd-capability-band");

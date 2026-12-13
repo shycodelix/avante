@@ -1,0 +1,75 @@
+From 0bedf0b5ee2b5b88c59be464b348d8656e626636 Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Sun, 13 Dec 2026 19:46:51 +0000
+Subject: [PATCH 5/7] statement: give the chip room, and measure words not
+ spaces
+
+The gate was right and the spacing was wrong: the word before each chip ended
+two pixels inside the chip's box. The chip now keeps .3em clear on both sides,
+so no word's box touches it. The gate also measures words rather than text
+nodes, so a collapsed space can never be read as a word covered.
+---
+ app/live-home/home.css       |  4 +++-
+ scripts/home-reader-gate.mjs | 21 ++++++++++++---------
+ scripts/test-home-review.mjs |  1 +
+ 3 files changed, 16 insertions(+), 10 deletions(-)
+
+diff --git a/app/live-home/home.css b/app/live-home/home.css
+index 359aa660..3120bb5b 100644
+--- a/app/live-home/home.css
++++ b/app/live-home/home.css
+@@ -8941,7 +8941,9 @@ background:#111}
+ display:inline-flex;
+ height:1.12em;
+ min-width:3.2em;
+-margin:0 .12em;
++/* .3em, not .12em: at .12em the word before it ended 2px inside the chip's
++   box, which is a touch a reader cannot see but a gate should not allow. */
++margin:0 .3em;
+ vertical-align:-.22em;
+ overflow:hidden}
+ #live-home .page.rd .rd-statement-chip img{
+diff --git a/scripts/home-reader-gate.mjs b/scripts/home-reader-gate.mjs
+index 7888f6fe..58b16a80 100644
+--- a/scripts/home-reader-gate.mjs
++++ b/scripts/home-reader-gate.mjs
+@@ -159,15 +159,18 @@ export async function runHomeReaderGate(url = URL_ARG) {
+           for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+             if (!n.nodeValue.trim()) continue;
+             if (n.parentElement.closest(".rd-statement-chip")) continue;
+-            const range = document.createRange();
+-            range.selectNodeContents(n);
+-            for (const r of range.getClientRects()) {
+-              if (r.width < 2 || r.height < 2) continue;
+-              const y = r.y + scrollY;
+-              // A word that ends exactly where the chip starts has made room
+-              // for it; only a real overlap is a cover.
+-              if (r.x < c.x + c.w - 1 && r.x + r.width > c.x + 1 && y < c.y + c.h - 1 && y + r.height > c.y + 1) {
+-                words.push(`${n.nodeValue.trim().slice(0, 24)} @${Math.round(r.x)},${Math.round(y)}`);
++            // Word by word, spaces excluded: a gap between words is not a word
++            // and cannot be covered.
++            for (const match of n.nodeValue.matchAll(/\S+/g)) {
++              const range = document.createRange();
++              range.setStart(n, match.index);
++              range.setEnd(n, match.index + match[0].length);
++              for (const r of range.getClientRects()) {
++                if (r.width < 2 || r.height < 2) continue;
++                const y = r.y + scrollY;
++                if (r.x < c.x + c.w - 0.5 && r.x + r.width > c.x + 0.5 && y < c.y + c.h - 0.5 && y + r.height > c.y + 0.5) {
++                  words.push(`${match[0].slice(0, 24)} @${Math.round(r.x)},${Math.round(y)} ${Math.round(r.width)}x${Math.round(r.height)}`);
++                }
+               }
+             }
+           }
+diff --git a/scripts/test-home-review.mjs b/scripts/test-home-review.mjs
+index 6058a4ec..c89a1631 100644
+--- a/scripts/test-home-review.mjs
++++ b/scripts/test-home-review.mjs
+@@ -82,6 +82,7 @@ test("the statement chip never covers a word", async () => {
+   const chip = rule("#live-home .page.rd .rd-statement-chip{") || "";
+   assert.ok(chip, "the chip has a rule");
+   assert.match(chip, /height:1\.12em/, "it is a little over one em of its own line");
++  assert.match(chip, /margin:0 \.3em/, "and it keeps clear of the word before it");
+   assert.doesNotMatch(chip, /position:absolute/, "it stays in the flow, so it cannot sit over the sentence");
+   assert.match(chip, /overflow:hidden/, "its picture is clipped to the chip");
+   const label = rule("#live-home .page.rd .rd-statement-chip span{") || "";

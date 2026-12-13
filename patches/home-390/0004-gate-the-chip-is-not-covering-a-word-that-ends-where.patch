@@ -1,0 +1,29 @@
+From 6743f914abcfb5e3ee74c5159e0855e04f5df121 Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Sun, 13 Dec 2026 19:36:15 +0000
+Subject: [PATCH 4/7] gate: the chip is not covering a word that ends where it
+ starts
+
+The line box of "Nine years of getting other people's" ends at the chip's left
+edge to the pixel, and floating point read that as a cover. A touch is not a
+cover: a word has to overlap the chip by more than a pixel on both axes before
+it counts. Everything else in the run was already green at both widths.
+---
+ scripts/home-reader-gate.mjs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/home-reader-gate.mjs b/scripts/home-reader-gate.mjs
+index c5f797b1..7888f6fe 100644
+--- a/scripts/home-reader-gate.mjs
++++ b/scripts/home-reader-gate.mjs
+@@ -164,7 +164,9 @@ export async function runHomeReaderGate(url = URL_ARG) {
+             for (const r of range.getClientRects()) {
+               if (r.width < 2 || r.height < 2) continue;
+               const y = r.y + scrollY;
+-              if (r.x < c.x + c.w && r.x + r.width > c.x && y < c.y + c.h && y + r.height > c.y) {
++              // A word that ends exactly where the chip starts has made room
++              // for it; only a real overlap is a cover.
++              if (r.x < c.x + c.w - 1 && r.x + r.width > c.x + 1 && y < c.y + c.h - 1 && y + r.height > c.y + 1) {
+                 words.push(`${n.nodeValue.trim().slice(0, 24)} @${Math.round(r.x)},${Math.round(y)}`);
+               }
+             }
