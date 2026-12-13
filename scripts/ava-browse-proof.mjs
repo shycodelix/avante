@@ -81,9 +81,9 @@ try {
   const saved = saveNote({ read });
   say(`ava-browse: knowledge saved — knowledge/${saved.slug}.md (${existsSync(saved.file) ? "exists" : "MISSING"})`);
 
-  const shot = join(KNOWLEDGE, `${slug}.png`);
+  const shot = join(KNOWLEDGE, `${saved.slug}.png`);
   await tool.screenshot(shot);
-  say(`ava-browse: screenshot saved — knowledge/${slug}.png`);
+  say(`ava-browse: screenshot saved — knowledge/${saved.slug}.png`);
 } finally {
   await browser.close();
 }

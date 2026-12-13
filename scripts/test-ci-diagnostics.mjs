@@ -60,6 +60,17 @@ test("the tauri proof names its cause on every path out", () => {
   assert.match(source, /on_page_load/, "the host says when a page arrives, so silence is diagnosable");
 });
 
+test("the browse proof names the note's slug only through saveNote's return", () => {
+  // Run 49133394517: moving the write into saveNote() left `${slug}` behind in
+  // the screenshot lines, so the run died with "ReferenceError: slug is not
+  // defined" after the note was already saved. One use is the function's own
+  // template; the run must reach the value through `saved`.
+  const source = readFileSync(join(ROOT, "scripts", "ava-browse-proof.mjs"), "utf8");
+  const bare = source.split("${slug}").length - 1;
+  assert.equal(bare, 1, `a bare \${slug} outside saveNote is an undefined name at run time (found ${bare})`);
+  assert.equal(source.split("saved.slug").length - 1, 3, "the note and both screenshot lines use saved.slug");
+});
+
 test("the browse proof writes the note through the path the test also uses", () => {
   const source = readFileSync(join(ROOT, "scripts", "ava-browse-proof.mjs"), "utf8");
   assert.match(source, /export function saveNote\(/, "the write path is exported for a test");
