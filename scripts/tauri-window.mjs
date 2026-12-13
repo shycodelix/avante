@@ -12,26 +12,31 @@
    needs Tauri's Linux prerequisites; the npm test suite covers the shell
    headless (scripts/test-app-shell.mjs) and this job covers the window.
 
-   Two things the first version got wrong, both found in the job log
-   (run 49098924556, step "Open the window, load the app"):
+   Three failures this file has been through, each named by its job log:
 
-     1. The page imported `/packages/avante-app/src/index.js` by an absolute
-        path with no server behind it — the window loads the embedded
-        `dist/`, where that URL does not exist, so the module never loaded
-        and the boot marker never flipped. The app sources are now copied
-        into `dist/packages/avante-app/src/` and imported relatively.
-     2. Nothing ever reported the boot. WebKitGTK does not send a page's
-        console to the process stdout, and no Rust code wrote the marker the
-        job waits for. The page now calls a `proof_report` command with
-        Tauri's global API, and the command prints the message and writes the
-        marker file. A failure inside the page reports `boot failed: …` the
-        same way, so the job names the cause instead of timing out.
+     1. Run 49098924556: the page imported `/packages/avante-app/src/index.js`
+        by an absolute URL that the embedded `dist/` does not serve, so the
+        module never loaded. The app sources now ship inside `dist/` and are
+        imported relatively.
+     2. Run 49100324817: nothing reported the boot either way — WebKitGTK does
+        not forward a page's console to the process stdout, and the Tauri
+        global API route produced no line at all. The page now reports to a
+        loopback HTTP server this process owns: a message arrives only if the
+        window exists, the page ran and the app module loaded, and it cannot
+        be swallowed by a missing binding.
+     3. The same log: a blank window under xvfb with no diagnostics. The
+        webview launches with compositing off (WEBKIT_DISABLE_COMPOSITING_MODE,
+        the documented workaround for a software renderer under xvfb), and the
+        host prints every page-load event, so a page that never arrives says
+        so in the log.
 
-   `proofPage()` is exported so a test can boot the same page in Node.
+   `proofPage()` and `writeDist()` are exported so a test boots the same page
+   in Node, against a stub document and a real loopback server.
    --------------------------------------------------------------------------- */
 
 import { deflateSync } from "node:zlib";
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -44,23 +49,19 @@ export const APP_FILES = ["index.js", "shell.js", "settings.js"];
 /** Where they land inside the embedded `dist/`. */
 export const APP_DIST = "packages/avante-app/src";
 
-export const APP_HTML = `<!doctype html>
+/** The proof page. `reportUrl` is the loopback endpoint this process serves. */
+export function proofPage(reportUrl) {
+  const url = JSON.stringify(reportUrl);
+  return `<!doctype html>
 <html><head><meta charset="utf-8"><title>avante-app tauri proof</title></head>
 <body><div id="root">loading</div>
 <script type="module">
   window.__appBooted = false;
-  // The report goes two ways: the window title (a human sees it) and the
-  // proof_report command (the job reads it — WebKitGTK does not forward a
-  // page's console to the process stdout).
   window.__appReport = (message) => {
     document.title = message;
-    try {
-      if (window.__TAURI__ && window.__TAURI__.core) {
-        window.__TAURI__.core.invoke("proof_report", { message });
-      }
-    } catch (e) {
-      // A plain browser has no Tauri global; the title is then the report.
-    }
+    // The job reads this request. WebKitGTK does not forward console output to
+    // the process stdout, so the page has to speak to the process directly.
+    try { fetch(${url} + "?message=" + encodeURIComponent(message)); } catch (e) {}
   };
   // The shell mounts over the same store a browser window uses. Tauri-free:
   // @avante/app never imports Tauri, so this page is the whole surface.
@@ -77,6 +78,7 @@ export const APP_HTML = `<!doctype html>
     window.__appReport("app loaded: " + ids);
   }).catch((e) => window.__appReport("boot failed: " + e.message));
 </script></body></html>`;
+}
 
 const CARGO_TOML = `[package]
 name = "avante-tauri-proof"
@@ -87,23 +89,13 @@ edition = "2021"
 tauri = "2"
 `;
 
-const MAIN_RS = `use std::io::Write;
-
-/// Print a line and flush it: the job reads this process's stdout.
+// The host's only job is the window: the page reports to the loopback
+// server, so a missing Tauri binding cannot hide a boot. The page-load line
+// is the diagnostic that tells "no page" from "page ran and said nothing".
+const MAIN_RS = `/// Print a line and flush it: the job reads this process's stdout.
 fn say(message: &str) {
     println!("tauri-window: {message}");
-    let _ = std::io::stdout().flush();
-}
-
-/// Called from the page when the shell mounts, or when it fails. This is the
-/// assertion of the job: a message only arrives here if the WebView exists,
-/// the page ran and the app module loaded.
-#[tauri::command]
-fn proof_report(message: String) {
-    say(&message);
-    if let Ok(path) = std::env::var("AVANTE_TAURI_PROOF_MARKER") {
-        let _ = std::fs::write(path, &message);
-    }
+    let _ = std::io::Write::flush(&mut std::io::stdout());
 }
 
 fn main() {
@@ -111,7 +103,9 @@ fn main() {
     // one here panics with "a webview with label main already exists" — the
     // first tauri failure, named by CI. One window, from the config.
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![proof_report])
+        .on_page_load(|_webview, payload| {
+            say(&format!("page {:?} {}", payload.event(), payload.url()));
+        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
@@ -123,7 +117,7 @@ const TAURI_CONF = `{
   "version": "0.1.0",
   "identifier": "app.avante.proof",
   "build": { "frontendDist": "../dist", "devUrl": "http://localhost:4319", "beforeDevCommand": "", "beforeBuildCommand": "" },
-  "app": { "withGlobalTauri": true, "windows": [{ "label": "main", "title": "avante-app tauri proof", "width": 800, "height": 600 }] }
+  "app": { "windows": [{ "label": "main", "title": "avante-app tauri proof", "width": 800, "height": 600 }] }
 }
 `;
 
@@ -176,23 +170,56 @@ function png32x32Rgba() {
 }
 
 /** Write the proof page and the app sources it imports into `dir`. */
-export function writeDist(dir, { src = APP_SRC } = {}) {
+export function writeDist(dir, { src = APP_SRC, reportUrl = "http://127.0.0.1:9/boot" } = {}) {
   mkdirSync(join(dir, APP_DIST), { recursive: true });
   for (const file of APP_FILES) {
     const from = join(src, file);
     if (!existsSync(from)) throw new Error(`tauri-window: missing app source ${from}`);
     copyFileSync(from, join(dir, APP_DIST, file));
   }
-  writeFileSync(join(dir, "index.html"), APP_HTML);
+  writeFileSync(join(dir, "index.html"), proofPage(reportUrl));
+}
+
+/** The loopback endpoint the page reports to. */
+export function reportServer() {
+  const messages = [];
+  const waiters = [];
+  const server = createServer((req, res) => {
+    const url = new URL(req.url, "http://127.0.0.1");
+    const message = url.searchParams.get("message") || "";
+    messages.push(message);
+    res.writeHead(204, { "access-control-allow-origin": "*" });
+    res.end();
+    for (const waiter of waiters.splice(0)) waiter(message);
+  });
+  return new Promise((resolve) => {
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      resolve({
+        url: `http://127.0.0.1:${port}/boot`,
+        messages,
+        /** Resolves with the next message, or null after `ms`. */
+        next(ms) {
+          return new Promise((done) => {
+            const timer = setTimeout(() => done(null), ms);
+            waiters.push((message) => { clearTimeout(timer); done(message); });
+          });
+        },
+        close: () => new Promise((done) => server.close(done)),
+      });
+    });
+  });
 }
 
 async function main() {
   const work = mkdtempSync(join(tmpdir(), "avante-tauri-"));
+  let reports = null;
   try {
     const dist = join(work, "dist");
     const srcTauri = join(work, "src-tauri");
+    reports = await reportServer();
     mkdirSync(join(srcTauri, "src"), { recursive: true });
-    writeDist(dist);
+    writeDist(dist, { reportUrl: reports.url });
 
     writeFileSync(join(srcTauri, "Cargo.toml"), CARGO_TOML + `\n[build-dependencies]\ntauri-build = "2"\n`);
     writeFileSync(join(srcTauri, "src", "main.rs"), MAIN_RS);
@@ -211,20 +238,33 @@ async function main() {
     if (!existsSync(bin)) throw new Error(`tauri-window: binary missing at ${bin}`);
 
     console.log("tauri-window: launching under xvfb — the window must open and the app must load…");
-    const marker = join(work, "booted.txt");
-    const proof = spawn(bin, [], { stdio: "pipe", env: { ...process.env, AVANTE_TAURI_PROOF_MARKER: marker } });
+    const proof = spawn(bin, [], {
+      stdio: "pipe",
+      env: {
+        ...process.env,
+        // Software renderer under xvfb: the documented fix for a blank window
+        // (tauri-apps/tauri#15936). The page still runs without it, but the
+        // web process can die before it does.
+        WEBKIT_DISABLE_COMPOSITING_MODE: process.env.WEBKIT_DISABLE_COMPOSITING_MODE || "1",
+        LIBGL_ALWAYS_SOFTWARE: process.env.LIBGL_ALWAYS_SOFTWARE || "1",
+      },
+    });
     let out = "";
     proof.stdout.on("data", (d) => { out += d; });
     proof.stderr.on("data", (d) => { out += d; });
 
-    const booted = await new Promise((resolve) => {
-      const deadline = Date.now() + 60000;
-      const timer = setInterval(() => {
-        if (out.includes("app loaded") || existsSync(marker)) { clearInterval(timer); resolve(true); return; }
-        if (out.includes("boot failed")) { clearInterval(timer); resolve(false); return; }
-        if (proof.exitCode !== null || Date.now() > deadline) { clearInterval(timer); resolve(false); return; }
-      }, 500);
-    });
+    let booted = false;
+    const deadline = Date.now() + 60000;
+    while (Date.now() < deadline) {
+      const message = await reports.next(Math.min(1000, deadline - Date.now()));
+      if (message === null) {
+        if (proof.exitCode !== null) break;
+        continue;
+      }
+      console.log(`tauri-window: page reported "${message}"`);
+      if (message.startsWith("app loaded")) { booted = true; break; }
+      if (message.startsWith("boot failed")) break;
+    }
 
     proof.kill("SIGTERM");
     if (!booted) {
@@ -234,6 +274,7 @@ async function main() {
       console.log("tauri-window ok: Tauri window opened and @avante/app loaded inside it");
     }
   } finally {
+    if (reports) await reports.close();
     rmSync(work, { recursive: true, force: true });
   }
 }

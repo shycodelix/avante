@@ -2,11 +2,16 @@
 /* ---------------------------------------------------------------------------
    test-tauri-page — the page the tauri job boots, without the window.
 
-   The job itself needs WebKitGTK and xvfb. Two of its failures did not: the
-   page imported the app by an absolute URL that the embedded `dist/` does not
-   serve, and nothing reported a boot either way (run 49098924556). This test
-   boots the same exported page in Node against a stub document, so a broken
-   import path or a silent failure fails here in a second, not in CI in 60.
+   The job itself needs WebKitGTK and xvfb. Three of its failures did not:
+
+     - run 49098924556: the page imported the app by an absolute URL that the
+       embedded `dist/` does not serve, so it never loaded;
+     - run 49100324817: no boot was ever reported, and a page that says
+       nothing is indistinguishable from a window that never appeared.
+
+   This test boots the same exported page in Node against a stub document and
+   the real loopback report server, so a broken import path or a silent
+   failure fails here in a second, not in CI in 60.
 
    `node scripts/test-tauri-page.mjs`
    --------------------------------------------------------------------------- */
@@ -15,14 +20,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { APP_HTML, writeDist } from "./tauri-window.mjs";
+import { APP_FILES, reportServer, writeDist } from "./tauri-window.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** The inline module the page runs, as its own file beside the copied app. */
 function pageModule(dir) {
-  const match = APP_HTML.match(/<script type="module">([\s\S]*?)<\/script>/);
+  const html = readFileSync(join(dir, "index.html"), "utf8");
+  const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
   assert.ok(match, "the proof page must carry one module script");
   const file = join(dir, "page.mjs");
   writeFileSync(file, match[1]);
@@ -40,40 +48,44 @@ function stubDom() {
 
 test("the page loads the app from the embedded dist and reports the boot", async () => {
   const dir = mkdtempSync(join(tmpdir(), "avante-tauri-page-"));
+  const reports = await reportServer();
   try {
-    writeDist(dir);
-    const { document, window } = stubDom();
+    writeDist(dir, { reportUrl: reports.url });
+    const { document } = stubDom();
     await import(pathToFileURL(pageModule(dir)).href);
-    for (let i = 0; i < 100 && !window.__appBooted; i += 1) await new Promise((r) => setTimeout(r, 10));
-    assert.equal(window.__appBooted, true, "the page must boot from a relative import");
+    const message = await reports.next(5000);
+    assert.equal(message, "app loaded: main", "the page must boot from a relative import");
     assert.equal(document.title, "app loaded: main");
   } finally {
     delete globalThis.document;
     delete globalThis.window;
+    await reports.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("a broken app import is reported as boot failed, not left silent", async () => {
   const dir = mkdtempSync(join(tmpdir(), "avante-tauri-page-"));
+  const reports = await reportServer();
   try {
-    writeDist(dir);
+    writeDist(dir, { reportUrl: reports.url });
     unlinkSync(join(dir, "packages", "avante-app", "src", "settings.js"));
-    const { document, window } = stubDom();
+    const { window } = stubDom();
     await import(pathToFileURL(pageModule(dir)).href);
-    for (let i = 0; i < 100 && !document.title.startsWith("boot failed"); i += 1) await new Promise((r) => setTimeout(r, 10));
+    const message = await reports.next(5000);
     assert.equal(window.__appBooted, false);
-    assert.match(document.title, /^boot failed: /, "the failure must reach the job by name");
+    assert.match(message ?? "", /^boot failed: /, "the failure must reach the job by name");
   } finally {
     delete globalThis.document;
     delete globalThis.window;
+    await reports.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("the Rust proof reports the message to the job's marker file", () => {
-  const script = readFileSync(join(fileURLToPath(import.meta.url), "..", "tauri-window.mjs"), "utf8");
-  assert.match(script, /fn proof_report\(message: String\)/);
-  assert.match(script, /AVANTE_TAURI_PROOF_MARKER/);
-  assert.match(script, /withGlobalTauri": true/);
+test("the host prints page loads and turns compositing off under xvfb", () => {
+  const script = readFileSync(join(HERE, "tauri-window.mjs"), "utf8");
+  assert.match(script, /on_page_load/, "a page that never arrives must say so in the log");
+  assert.match(script, /WEBKIT_DISABLE_COMPOSITING_MODE/);
+  assert.ok(APP_FILES.every((file) => script.includes(`"${file}"`)), "the copied sources are named");
 });

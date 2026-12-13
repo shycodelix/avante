@@ -10,9 +10,32 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import {
   createBrowseTool, isReadOnlyPage, isReadOnlyUrl, knowledgeNote,
 } from "../packages/avante-engine-sdk/src/ava-browse.js";
+// The scheduled run's own write path (scripts/ava-browse-proof.mjs exports it
+// for this test), so a file the CI run cannot write fails here first.
+import { saveNote } from "./ava-browse-proof.mjs";
+
+test("the browse run writes a note file with its source and its date", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ava-knowledge-"));
+  try {
+    const read = { url: "https://example.com/facts", title: "Facts", text: "  a   fact  ", readOnly: false };
+    const saved = saveNote({ read, dir, date: "2026-12-13" });
+    assert.equal(saved.slug, "example-com");
+    const file = readFileSync(saved.file, "utf8");
+    assert.match(file, /^# Facts/);
+    assert.match(file, /- Source: https:\/\/example\.com\/facts/);
+    assert.match(file, /- Read: 2026-12-13/);
+    assert.match(file, /a fact/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
 
 function fakePage({ url = "https://example.com/", title = "Example", text = "hello world", hang = false } = {}) {
   const calls = [];

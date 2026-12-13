@@ -15,7 +15,7 @@
 
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { createBrowseTool, knowledgeNote } from "../packages/avante-engine-sdk/src/ava-browse.js";
 import { assertConsumerImports } from "./consumer-import-gate.mjs";
@@ -50,6 +50,23 @@ async function playwrightPage() {
   };
 }
 
+/**
+ * Save what was read as a knowledge note: source, date and the text.
+ *
+ * The scheduled run and the test call this same function, so a write path
+ * that works in one works in the other. The run 49069310264 failure was a
+ * callback-form `fs.mkdir` awaited with no callback, and no log line named it.
+ */
+export function saveNote({ read, dir = KNOWLEDGE, date = new Date().toISOString().slice(0, 10) }) {
+  const note = knowledgeNote({ read, date });
+  mkdirSync(dir, { recursive: true });
+  const slug = new URL(note.source).hostname.replace(/[^a-z0-9]+/gi, "-");
+  const file = join(dir, `${slug}.md`);
+  writeFileSync(file, `# ${note.title || note.source}\n\n- Source: ${note.source}\n- Read: ${note.date}\n\n${note.text.slice(0, 2000)}\n`);
+  return { note, slug, file };
+}
+
+async function main() {
 const started = Date.now();
 say(`ava-browse: woken by schedule, target ${TARGET}`);
 
@@ -61,15 +78,8 @@ try {
   const read = await tool.read();
   say(`ava-browse: read ${read.text.length} chars, ${read.links.length} links`);
 
-  // `fs.mkdir` is the callback form and throws ERR_INVALID_ARG_TYPE when
-  // awaited with no callback — the bug that failed the scheduled browse run
-  // 49069310264 after the page had been read. The sync form takes options only.
-  mkdirSync(KNOWLEDGE, { recursive: true });
-  const note = knowledgeNote({ read, date: new Date().toISOString().slice(0, 10) });
-  const slug = new URL(note.source).hostname.replace(/[^a-z0-9]+/gi, "-");
-  const file = join(KNOWLEDGE, `${slug}.md`);
-  writeFileSync(file, `# ${note.title || note.source}\n\n- Source: ${note.source}\n- Read: ${note.date}\n\n${note.text.slice(0, 2000)}\n`);
-  say(`ava-browse: knowledge saved — knowledge/${slug}.md (${existsSync(file) ? "exists" : "MISSING"})`);
+  const saved = saveNote({ read });
+  say(`ava-browse: knowledge saved — knowledge/${saved.slug}.md (${existsSync(saved.file) ? "exists" : "MISSING"})`);
 
   const shot = join(KNOWLEDGE, `${slug}.png`);
   await tool.screenshot(shot);
@@ -106,4 +116,8 @@ if (token && chatId) {
 
 const ok = plants.rawInternal && dup.duplicate;
 say(`ava-browse: ${ok ? "ok" : "FAILED"} — ${lines.length} lines`);
-process.exit(ok ? 0 : 1);
+return ok;
+}
+
+const invoked = process.argv[1] ? pathToFileURL(process.argv[1]).href : "";
+if (import.meta.url === invoked) process.exit((await main()) ? 0 : 1);
