@@ -1,0 +1,716 @@
+From 3d0e055e689407c27f88289cc0230522bbdae291 Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Sun, 13 Dec 2026 18:43:42 +0000
+Subject: [PATCH] wangan: a run with an end, and the card that outlived its
+ cabinet
+
+R-013 #23, wangan first.
+
+What it already had, and was not redesigned: a seamless loop (the track wraps
+segment (i+1) % count and the camera folds position past track.length), a rival
+that keeps station ahead, records written the moment they improve, four courses,
+six gears, three cameras.
+
+What was missing, added here:
+- lib/wangan/race.js: three minutes or 5.2 km, whichever comes first; elapsed
+  stops at the limit; a paused or finished run takes no time and no distance.
+- Pause on P or Escape, a paused plate, and a result plate with time, distance
+  and top speed that offers "Race again" and "Back to the cabinet".
+- lib/wangan/card.js: the card, versioned. The old cabinet's save is the same
+  JSON under shycodelix.wmmt.card with no version field; it is read once and
+  copied forward under the versioned key. A truncated file, a file that is not
+  a save and a newer build's card are all refused without wiping anything.
+
+There is no binary WMMTD_XYZ.EXE save format documented anywhere in this
+repository; this reads the save that exists and says so in the module header.
+
+Gate: scripts/test-wangan.mjs, 8 tests (fixture scripts/fixtures/wmmtd-card-v1.json),
+wired into npm test (445 tests, 444 pass, 0 fail); eslint 0, tsc 0,
+build:export exit 0. Not viewed: the pause and result plates in a browser.
+---
+ app/pixel-os.css                    |  47 ++++++++++
+ components/Wangan.js                | 131 +++++++++++++++++---------
+ lib/wangan/card.js                  | 130 ++++++++++++++++++++++++++
+ lib/wangan/race.js                  |  78 ++++++++++++++++
+ scripts/fixtures/wmmtd-card-v1.json |   7 ++
+ scripts/test-wangan.mjs             | 140 ++++++++++++++++++++++++++++
+ scripts/test.mjs                    |   2 +-
+ 7 files changed, 490 insertions(+), 45 deletions(-)
+ create mode 100644 lib/wangan/card.js
+ create mode 100644 lib/wangan/race.js
+ create mode 100644 scripts/fixtures/wmmtd-card-v1.json
+ create mode 100644 scripts/test-wangan.mjs
+
+diff --git a/app/pixel-os.css b/app/pixel-os.css
+index a30255b8..f2a44b45 100644
+--- a/app/pixel-os.css
++++ b/app/pixel-os.css
+@@ -4409,3 +4409,50 @@ html.has-cursor .px-cursor { display: none !important; }
+   line-height: 1.5;
+   color: #5f6676;
+ }
++
++/* The wangan hold: a pause and a result, on the same glass as the rest of the
++   desk. Motion is never reduced here — there is no reduced-motion branch in
++   this file, on purpose. */
++.wmm-hold {
++  position: absolute;
++  inset: auto 0 0 0;
++  margin: 0 auto 18px;
++  width: min(420px, calc(100% - 32px));
++  padding: 16px 18px;
++  display: grid;
++  gap: 10px;
++  justify-items: start;
++  background: rgba(6, 10, 18, 0.92);
++  border: 1px solid rgba(255, 255, 255, 0.18);
++  border-radius: 12px;
++  color: #eef2f7;
++  text-align: left;
++}
++
++.wmm-hold h3 {
++  margin: 0;
++  font-size: 1rem;
++  letter-spacing: 0.04em;
++}
++
++.wmm-hold p {
++  margin: 0;
++  opacity: 0.75;
++}
++
++.wmm-hold dl {
++  display: grid;
++  grid-template-columns: repeat(3, auto);
++  gap: 4px 18px;
++  margin: 0;
++  font-variant-numeric: tabular-nums;
++}
++
++.wmm-hold dt {
++  opacity: 0.6;
++  font-size: 0.75rem;
++}
++
++.wmm-hold dd {
++  margin: 0;
++}
+diff --git a/components/Wangan.js b/components/Wangan.js
+index 5ddabfca..85f8fd7b 100644
+--- a/components/Wangan.js
++++ b/components/Wangan.js
+@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
+ import { createEngine } from "./Chiptune";
+ import { createVehicle, draftStrength, shiftVehicle, stepVehicle } from "../packages/avante-engine/src/physics.js";
+ import { isTopWindow } from "./desktopFocus";
++import { emptyCard as blankCard, readCard as loadCard, writeCard } from "../lib/wangan/card.js";
++import { createRace, formatClock, pauseRace, raceResult, remainingMs, resumeRace, stepRace } from "../lib/wangan/race.js";
+ 
+ /* ---------------------------------------------------------------------------
+    WANGAN.EXE — midnight expressway
+@@ -40,11 +42,9 @@ function wanganSpec(car) {
+     spool: car.spool,
+   };
+ }
+-const CARD_KEY = "shycodelix.wangan.card";
+-// The cabinet was WMMTD_XYZ before it was WANGAN, so the card it wrote then is
+-// still this browser's card. The old key is read once and copied forward: a
+-// renamed save is not a lost save.
+-const LEGACY_CARD_KEY = "shycodelix.wmmt.card";
++// The card key, the old cabinet's key and the copy forward all live in
++// `lib/wangan/card.js` now: a renamed save is not a lost save, and the reader
++// that proves it has tests.
+ 
+ const CARS = [
+   { id: "s30", name: "Devil Z S30", spec: "3.1 L L28 · FR", hp: 600, top: 318, accel: 3300, grip: 0.72, spool: 0.55, body: "#1b2634", trim: "#5fd4ff" },
+@@ -145,39 +145,12 @@ function auraFor(km) {
+   return found;
+ }
+ 
+-function emptyCard() {
+-  return { name: "SHY-032", car: 0, course: 0, km: 0, records: { distance: 0, top: 0, split: 0, rival: 0 } };
+-}
+-
+-function readCard() {
+-  try {
+-    let stored = localStorage.getItem(CARD_KEY);
+-    if (!stored) {
+-      const legacy = localStorage.getItem(LEGACY_CARD_KEY);
+-      if (legacy) {
+-        stored = legacy;
+-        try { localStorage.setItem(CARD_KEY, legacy); } catch {}
+-      }
+-    }
+-    const raw = JSON.parse(stored || "null");
+-    if (!raw || typeof raw !== "object") return emptyCard();
+-    const records = raw.records && typeof raw.records === "object" ? raw.records : {};
+-    return {
+-      name: typeof raw.name === "string" && raw.name.trim() ? raw.name.slice(0, 12).toUpperCase() : "SHY-032",
+-      car: clamp(Number(raw.car) || 0, 0, CARS.length - 1),
+-      course: clamp(Number(raw.course) || 0, 0, COURSES.length - 1),
+-      km: Math.max(0, Number(raw.km) || 0),
+-      records: {
+-        distance: Math.max(0, Number(records.distance) || 0),
+-        top: Math.max(0, Number(records.top) || 0),
+-        split: Math.max(0, Number(records.split) || 0),
+-        rival: Math.max(0, Number(records.rival) || 0),
+-      },
+-    };
+-  } catch {
+-    return emptyCard();
+-  }
+-}
++const emptyCard = blankCard;
++// The card, its old key and its migration are `lib/wangan/card.js`: one reader,
++// one version stamp, and a test for a truncated file and a file that is not a
++// save at all.
++const readCard = () => loadCard(localStorage).card;
++const saveCardTo = (next) => writeCard(localStorage, next);
+ 
+ export default function Wangan({ sound, say }) {
+   const canvasRef = useRef(null);
+@@ -193,6 +166,11 @@ export default function Wangan({ sound, say }) {
+   const [camera, setCamera] = useState("chase");
+   const [hud, setHud] = useState({ kmh: 0, gear: 1, rpm: 0, boost: 0, distance: 0, delta: 0, rival: "", top: 0, place: 1 });
+   const [note, setNote] = useState("");
++  // The run itself: a clock with an end, a pause that stops it, and a result
++  // the player can start again from.
++  const race = useRef(null);
++  const held = useRef(null);
++  const [overlay, setOverlay] = useState(null);
+ 
+   useEffect(() => {
+     const stored = readCard();
+@@ -203,9 +181,7 @@ export default function Wangan({ sound, say }) {
+ 
+   const saveCard = useCallback((next) => {
+     setCard(next);
+-    try {
+-      localStorage.setItem(CARD_KEY, JSON.stringify(next));
+-    } catch {}
++    saveCardTo(next);
+   }, []);
+ 
+   const play = useCallback((name) => {
+@@ -253,10 +229,43 @@ export default function Wangan({ sound, say }) {
+     setMode("race");
+     setNote("");
+     music.current = { at: 0, step: 0 };
++    race.current = createRace(performance.now());
++    held.current = null;
++    setOverlay(null);
+     play("level");
+     say?.("Wangan: the card is inserted. Six gears, four routes, and a rival somewhere up the expressway.");
+   }, [carId, courseId, play, say]);
+ 
++  const holdRace = useCallback(() => {
++    if (!race.current || race.current.finished) return;
++    if (held.current === "pause") {
++      held.current = null;
++      race.current = resumeRace(race.current);
++      setOverlay(null);
++    } else {
++      held.current = "pause";
++      race.current = pauseRace(race.current);
++      setOverlay({ kind: "pause" });
++    }
++  }, []);
++
++  const finish = useCallback((state) => {
++    held.current = "result";
++    const result = raceResult(race.current);
++    setOverlay({
++      kind: "result",
++      result,
++      kmh: Math.round(state?.top || 0),
++      rival: state?.rivalGap ?? null,
++    });
++    const metres = result.distance;
++    if (metres > 0) {
++      const next = { ...card, km: Math.round(card.km + metres / 1000) };
++      saveCard(next);
++    }
++    say?.(`Run finished: ${result.clock}, ${result.distance} metres, top speed ${Math.round(state?.top || 0)} km/h.`);
++  }, [card, saveCard, say]);
++
+   const stop = useCallback(() => {
+     const state = sim.current;
+     setMode("cabinet");
+@@ -283,9 +292,7 @@ export default function Wangan({ sound, say }) {
+       }
+       if (!changed) return prev;
+       const next = { ...prev, records, km: Math.round(prev.km) };
+-      try {
+-        localStorage.setItem(CARD_KEY, JSON.stringify(next));
+-      } catch {}
++      saveCardTo(next);
+       return next;
+     });
+   }, []);
+@@ -320,7 +327,14 @@ export default function Wangan({ sound, say }) {
+       const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+       last = now;
+ 
++      // A held run takes no time and no distance: the pause is a pause, not a
++      // slower race.
++      if (held.current) {
++        render(ctx, state, track.current, course, car, camera);
++        return;
++      }
+       stepPhysics(state, track.current, car, dt, auto);
++      race.current = stepRace(race.current, dt * 1000, state.distance);
+ 
+       // The music is the expressway's own: a bass arpeggio whose tempo rises
+       // with the needle, and an engine note that follows the revs.
+@@ -356,7 +370,10 @@ export default function Wangan({ sound, say }) {
+           rival: rival ? rival.name : "",
+           top: state.top,
+           place: state.passed + 1,
++          clock: formatClock(race.current?.elapsed || 0),
++          left: formatClock(remainingMs(race.current)),
+         });
++        if (race.current?.finished) finish(state);
+         if (state.distance > 1000 && state.distance > card.records.distance) record({ distance: Math.round(state.distance) });
+         if (state.top > card.records.top) record({ top: state.top });
+       }
+@@ -384,6 +401,7 @@ export default function Wangan({ sound, say }) {
+       else if (key === "q" || key === "Control") shift(state, -1, auto, play);
+       else if (key === "m") setAuto((value) => !value);
+       else if (key === "r") resetCar(state);
++      else if (key === "p" || key === "Escape") holdRace();
+     };
+     const up = (event) => {
+       const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+@@ -557,7 +575,31 @@ export default function Wangan({ sound, say }) {
+               role="img"
+               aria-label={`${COURSES[courseId].name}: drive the expressway with the arrow keys.`}
+             />
++            {overlay ? (
++              <div className="wmm-hold" role="dialog" aria-modal="true" aria-label={overlay.kind === "pause" ? "Race paused" : "Race result"}>
++                {overlay.kind === "pause" ? (
++                  <>
++                    <h3>Paused</h3>
++                    <p>The clock is stopped. The expressway is not going anywhere.</p>
++                    <button type="button" className="px-btn primary" onClick={holdRace}>Resume</button>
++                    <button type="button" className="px-btn" onClick={() => { held.current = null; setOverlay(null); stop(); }}>End run</button>
++                  </>
++                ) : (
++                  <>
++                    <h3>{overlay.result.reason === "distance" ? "Course complete" : "Time up"}</h3>
++                    <dl>
++                      <div><dt>Time</dt><dd>{overlay.result.clock}</dd></div>
++                      <div><dt>Distance</dt><dd>{overlay.result.distance.toLocaleString()} m</dd></div>
++                      <div><dt>Top speed</dt><dd>{overlay.kmh} km/h</dd></div>
++                    </dl>
++                    <button type="button" className="px-btn primary" onClick={start}>Race again</button>
++                    <button type="button" className="px-btn" onClick={stop}>Back to the cabinet</button>
++                  </>
++                )}
++              </div>
++            ) : null}
+             <div className="wmm-overlay">
++              <span className="wmm-chip">{overlay?.kind === "pause" ? "paused" : `time ${hud.clock || "0:00"} · ${hud.left || "3:00"} left`}</span>
+               <span className="wmm-chip">{hud.rival ? `rival ${hud.delta >= 0 ? "+" : ""}${hud.delta} m` : "clear road"}</span>
+               <span className="wmm-chip">{COURSES[courseId].marks}</span>
+               <span className="wmm-chip">{camera}</span>
+@@ -589,6 +631,7 @@ export default function Wangan({ sound, say }) {
+             </button>
+             <button type="button" className="px-btn" onClick={() => setAuto((value) => !value)}>{auto ? "AT" : "MT"}</button>
+             <button type="button" className="px-btn" onClick={() => sim.current && resetCar(sim.current)}>Reset car</button>
++            <button type="button" className="px-btn" onClick={holdRace}>{overlay?.kind === "pause" ? "Resume" : "Pause"}</button>
+             <button type="button" className="px-btn" onClick={stop}>End run</button>
+           </div>
+           <p className="px-help">
+diff --git a/lib/wangan/card.js b/lib/wangan/card.js
+new file mode 100644
+index 00000000..d6231ad0
+--- /dev/null
++++ b/lib/wangan/card.js
+@@ -0,0 +1,130 @@
++/* ---------------------------------------------------------------------------
++   The Wangan card, and the one save that came before it.
++
++   The cabinet writes one record per browser: the driver's name, the car, the
++   course, the mileage and four bests. It lives under a versioned key so a run
++   written by an older build can be read and moved forward once, and never twice.
++
++   What the old save holds, in full, because this file is where that is written
++   down: the cabinet was `wmmtd` and its card is the same JSON under the key
++   `shycodelix.wmmt.card` — `name`, `car`, `course`, `km` and
++   `records: { distance, top, split, rival }`, with **no version field**. There
++   is no binary `WMMTD_XYZ.EXE` save file in this repository and no documented
++   layout for one; if one ever arrives, its reader belongs beside this one and
++   not inside it. A guessed layout is worse than none.
++   --------------------------------------------------------------------------- */
++
++/** The shape this build writes. A save without this is the old cabinet's. */
++export const CARD_VERSION = 2;
++
++/** Where this build's card lives. */
++export const CARD_KEY = "shycodelix.wangan.card";
++
++/** Where the cabinet that wrote before it kept the same card. */
++export const LEGACY_CARD_KEY = "shycodelix.wmmt.card";
++
++export const NAME = "SHY-032";
++export const CARS = 4;
++export const COURSES = 4;
++
++const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
++const count = (value) => {
++  const n = Number(value);
++  return Number.isFinite(n) && n > 0 ? n : 0;
++};
++
++export function emptyCard() {
++  return { version: CARD_VERSION, name: NAME, car: 0, course: 0, km: 0, records: { distance: 0, top: 0, split: 0, rival: 0 } };
++}
++
++/**
++ * One card from whatever a store held.
++ *
++ * Every field is checked, because a store is data and data can be wrong: a name
++ * that is not a string, a car index past the end of the list, a record that is
++ * text. `version` in the answer says which one it was read from, so the caller
++ * knows whether a write is a migration or a plain save.
++ */
++export function migrate(raw) {
++  const value = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : null;
++  if (!value) return { card: emptyCard(), version: 0, migrated: false };
++  const from = Number(value.version) || 0;
++  const records = value.records && typeof value.records === "object" ? value.records : {};
++  const card = {
++    version: Math.max(CARD_VERSION, from),
++    name: typeof value.name === "string" && value.name.trim() ? value.name.trim().slice(0, 12).toUpperCase() : NAME,
++    car: clamp(Math.round(Number(value.car) || 0), 0, CARS - 1),
++    course: clamp(Math.round(Number(value.course) || 0), 0, COURSES - 1),
++    km: count(value.km),
++    records: {
++      distance: count(records.distance),
++      top: count(records.top),
++      split: count(records.split),
++      rival: count(records.rival),
++    },
++  };
++  // Forward only: a card written by a newer build is read as it is and the
++  // version is never lowered, so a downgraded page cannot make it older.
++  if (from > CARD_VERSION) return { card, version: from, migrated: false };
++  return { card, version: CARD_VERSION, migrated: from !== CARD_VERSION };
++}
++
++/** Parse text a store held. Returns null for anything that is not a card. */
++export function parseCard(text) {
++  if (typeof text !== "string" || !text.trim()) return null;
++  try {
++    const value = JSON.parse(text);
++    // Only an object is a card. `null`, `42`, `"card"` and `[]` all parse, and
++    // none of them is a save: reading them as an empty card would turn a wrong
++    // file into a silent wipe.
++    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
++    return migrate(value);
++  } catch {
++    return null;
++  }
++}
++
++/**
++ * The card this browser has, reading the old key once and copying it forward.
++ *
++ * `migrated` is true only when the card came from somewhere other than the
++ * versioned key, which is what makes the copy a one-time act: the second read
++ * finds the new key and does nothing.
++ */
++export function readCard(storage) {
++  try {
++    const current = storage?.getItem?.(CARD_KEY);
++    const fresh = parseCard(current);
++    if (fresh) return { card: fresh.card, migrated: false, version: fresh.version };
++    const legacy = storage?.getItem?.(LEGACY_CARD_KEY);
++    const old = parseCard(legacy);
++    if (old) {
++      // Copied forward under the new key, so the migration happens once.
++      try { storage.setItem(CARD_KEY, JSON.stringify(old.card)); } catch { /* a full store still reads */ }
++      return { card: old.card, migrated: true, version: CARD_VERSION };
++    }
++    return { card: emptyCard(), migrated: false, version: CARD_VERSION };
++  } catch {
++    // A store that throws on read is a store with nothing in it; the card the
++    // player sees is empty, and nothing is written.
++    return { card: emptyCard(), migrated: false, version: CARD_VERSION };
++  }
++}
++
++/**
++ * Write the card, stamped.
++ *
++ * Returns false when a newer build's card is already there: the version only
++ * goes forward, so an older page cannot overwrite a newer save. Never throws.
++ */
++export function writeCard(storage, card) {
++  try {
++    const existing = parseCard(storage?.getItem?.(CARD_KEY));
++    if (existing && existing.version > CARD_VERSION) return false;
++    const next = { ...migrate({ ...card, version: CARD_VERSION }).card, version: CARD_VERSION };
++    storage.setItem(CARD_KEY, JSON.stringify(next));
++    return true;
++  } catch {
++    return false;
++  }
++}
+diff --git a/lib/wangan/race.js b/lib/wangan/race.js
+new file mode 100644
+index 00000000..c38e71fa
+--- /dev/null
++++ b/lib/wangan/race.js
+@@ -0,0 +1,78 @@
++/* ---------------------------------------------------------------------------
++   One run of the expressway: the clock, the finish, the pause and the result.
++
++   A cabinet run has an end. Without one the mileage climbs for ever and the
++   player has no reason to look at the clock; with one, the timer is the rival
++   that never overtakes you. Three minutes or the course's distance, whichever
++   comes first, and a result the player can race again from.
++
++   Pure state, so the gate can run a whole race in a millisecond and a paused
++   frame cannot count towards the time.
++   --------------------------------------------------------------------------- */
++
++/** A run lasts this long, in milliseconds. */
++export const RACE_MS = 180_000;
++
++/** ...or this far, in metres. The Wangan course is 5.2 km; this is its length. */
++export const DISTANCE_GOAL = 5_200;
++
++export function createRace(startedAt = 0) {
++  return { startedAt, elapsed: 0, paused: false, finished: false, reason: null, distance: 0 };
++}
++
++/**
++ * One frame.
++ *
++ * A paused or finished run takes no time and no distance: `dtMs` is dropped on
++ * the floor, so a paused tab cannot advance the clock, which is the whole point
++ * of a pause. `elapsed` stops at the limit rather than passing it.
++ */
++export function stepRace(race, dtMs, distance) {
++  if (!race) return race;
++  const at = Number.isFinite(distance) ? Math.max(0, distance) : race.distance;
++  if (race.finished || race.paused) return { ...race, distance: at };
++  const elapsed = race.elapsed + Math.max(0, Number.isFinite(dtMs) ? dtMs : 0);
++  const there = at >= DISTANCE_GOAL;
++  const timeUp = elapsed >= RACE_MS;
++  return {
++    ...race,
++    elapsed: Math.min(elapsed, RACE_MS),
++    distance: at,
++    finished: there || timeUp,
++    reason: there ? "distance" : timeUp ? "time" : null,
++  };
++}
++
++export function pauseRace(race) {
++  return race && !race.finished ? { ...race, paused: true } : race;
++}
++
++export function resumeRace(race) {
++  return race ? { ...race, paused: false } : race;
++}
++
++export function togglePause(race) {
++  if (!race || race.finished) return race;
++  return race.paused ? resumeRace(race) : pauseRace(race);
++}
++
++export function remainingMs(race) {
++  return Math.max(0, RACE_MS - (race?.elapsed || 0));
++}
++
++/** `m:ss`, the way a cabinet counts down. */
++export function formatClock(ms) {
++  const total = Math.max(0, Math.round((Number.isFinite(ms) ? ms : 0) / 1000));
++  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
++}
++
++/** What the result screen reads, and what the card is written from. */
++export function raceResult(race) {
++  return {
++    finished: Boolean(race?.finished),
++    reason: race?.reason || null,
++    elapsedMs: race?.elapsed || 0,
++    clock: formatClock(race?.elapsed || 0),
++    distance: Math.round(race?.distance || 0),
++  };
++}
+diff --git a/scripts/fixtures/wmmtd-card-v1.json b/scripts/fixtures/wmmtd-card-v1.json
+new file mode 100644
+index 00000000..12391ee1
+--- /dev/null
++++ b/scripts/fixtures/wmmtd-card-v1.json
+@@ -0,0 +1,7 @@
++{
++  "name": "SHY-032",
++  "car": 2,
++  "course": 1,
++  "km": 412,
++  "records": { "distance": 4980, "top": 331, "split": 21.48, "rival": 640 }
++}
+diff --git a/scripts/test-wangan.mjs b/scripts/test-wangan.mjs
+new file mode 100644
+index 00000000..7204bc16
+--- /dev/null
++++ b/scripts/test-wangan.mjs
+@@ -0,0 +1,140 @@
++/* ---------------------------------------------------------------------------
++   R-013 #23 — the Wangan card, its old save, and one run of the expressway.
++
++   The fixture is the old cabinet's card exactly as its own reader expects it:
++   `name`, `car`, `course`, `km`, `records{distance,top,split,rival}` and no
++   version field. It is built from the layout this repository documents in
++   `lib/wangan/card.js`; there is no binary WMMTD_XYZ.EXE file format documented
++   anywhere in the repository, and this test does not invent one.
++   --------------------------------------------------------------------------- */
++
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import test from "node:test";
++
++import { CARD_KEY, CARD_VERSION, emptyCard, LEGACY_CARD_KEY, parseCard, readCard, writeCard } from "../lib/wangan/card.js";
++import { createRace, DISTANCE_GOAL, formatClock, pauseRace, raceResult, remainingMs, RACE_MS, stepRace, togglePause } from "../lib/wangan/race.js";
++
++const FIXTURE = readFileSync("scripts/fixtures/wmmtd-card-v1.json", "utf8");
++
++function store(initial = {}) {
++  const data = new Map(Object.entries(initial));
++  const writes = [];
++  return {
++    writes,
++    getItem: (key) => (data.has(key) ? data.get(key) : null),
++    setItem: (key, value) => {
++      writes.push(key);
++      data.set(key, value);
++    },
++  };
++}
++
++test("a real old card lands on the right values", () => {
++  const storage = store({ [LEGACY_CARD_KEY]: FIXTURE });
++  const { card, migrated } = readCard(storage);
++  console.log(`[#23] migrated card: ${JSON.stringify(card)}`);
++  assert.equal(migrated, true);
++  assert.equal(card.version, CARD_VERSION);
++  assert.equal(card.name, "SHY-032");
++  assert.equal(card.car, 2);
++  assert.equal(card.course, 1);
++  assert.equal(card.km, 412);
++  assert.deepEqual(card.records, { distance: 4980, top: 331, split: 21.48, rival: 640 });
++  assert.deepEqual(storage.writes, [CARD_KEY], "it is copied forward exactly once");
++});
++
++test("the migration is idempotent: a second read does not migrate again", () => {
++  const storage = store({ [LEGACY_CARD_KEY]: FIXTURE });
++  const first = readCard(storage);
++  const second = readCard(storage);
++  console.log(`[#23] second read: migrated ${second.migrated}, writes ${storage.writes.length}`);
++  assert.equal(first.migrated, true);
++  assert.equal(second.migrated, false);
++  assert.deepEqual(second.card, first.card);
++  assert.equal(storage.writes.length, 1, "one write, not one per load");
++});
++
++test("a truncated file is not a card, and it never wipes a good one", () => {
++  const good = JSON.stringify({ ...emptyCard(), km: 900 });
++  for (const text of ['{"name":"SHY', "", "  ", "{]"]) {
++    const storage = store({ [CARD_KEY]: text, [LEGACY_CARD_KEY]: good });
++    const { card } = readCard(storage);
++    // The truncated new key is ignored and the old card is read instead: a
++    // damaged save must not cost the driver a good one.
++    assert.equal(card.km, 900, `a truncated value does not win: ${JSON.stringify(text)}`);
++    assert.notEqual(card.km, 0);
++  }
++  assert.equal(parseCard('{"name":"SHY'), null);
++});
++
++test("a file that is not a save at all is refused, not read as zeros", () => {
++  for (const junk of ["hello", "42", "[]", "null", '"card"', "{}"]) {
++    const parsed = parseCard(junk);
++    if (junk === "{}") {
++      assert.equal(parsed.card.km, 0, "an empty object is an empty card, not a crash");
++    } else {
++      assert.equal(parsed, null, `${junk} is not a card`);
++    }
++  }
++  const storage = store({ [CARD_KEY]: "hello" });
++  const { card, migrated } = readCard(storage);
++  assert.deepEqual(card, emptyCard());
++  assert.equal(migrated, false);
++  assert.equal(storage.writes.length, 0, "nothing is written from a file that is not a save");
++});
++
++test("a card written by a newer build is never made older", () => {
++  const future = JSON.stringify({ ...emptyCard(), version: CARD_VERSION + 5, km: 1234 });
++  const storage = store({ [CARD_KEY]: future });
++  const { card, version, migrated } = readCard(storage);
++  assert.equal(version, CARD_VERSION + 5);
++  assert.equal(card.km, 1234);
++  assert.equal(migrated, false);
++  const wrote = writeCard(storage, { ...card, km: 1 });
++  assert.equal(wrote, false, "the version only goes forward");
++  assert.equal(storage.writes.length, 0);
++});
++
++test("a corrupt store never wipes a good card", () => {
++  const good = store({ [CARD_KEY]: JSON.stringify({ ...emptyCard(), km: 77 }) });
++  assert.equal(writeCard(good, { ...emptyCard(), km: 78 }), true);
++  assert.equal(JSON.parse(good.getItem(CARD_KEY)).km, 78);
++  const broken = { getItem: () => { throw new Error("nope"); }, setItem: () => { throw new Error("nope"); } };
++  assert.doesNotThrow(() => readCard(broken));
++  assert.equal(writeCard(broken, emptyCard()), false);
++  assert.deepEqual(readCard(broken).card, emptyCard());
++});
++
++test("a run counts down, and a paused run counts nothing", () => {
++  let race = createRace(0);
++  race = stepRace(race, 1000, 10);
++  assert.equal(race.elapsed, 1000);
++  race = pauseRace(race);
++  race = stepRace(race, 5000, 20);
++  assert.equal(race.elapsed, 1000, "a paused frame takes no time");
++  assert.equal(race.distance, 20, "but the car's position is kept");
++  race = togglePause(race);
++  race = stepRace(race, 500, 30);
++  assert.equal(race.elapsed, 1500);
++});
++
++test("a run finishes on distance or on time, once, and says which", () => {
++  let byDistance = createRace(0);
++  byDistance = stepRace(byDistance, 1000, DISTANCE_GOAL);
++  assert.equal(byDistance.finished, true);
++  assert.equal(byDistance.reason, "distance");
++  const again = stepRace(byDistance, 60_000, DISTANCE_GOAL + 900);
++  assert.equal(again.elapsed, byDistance.elapsed, "a finished run stops the clock");
++
++  let byTime = createRace(0);
++  byTime = stepRace(byTime, RACE_MS, 10);
++  assert.equal(byTime.finished, true);
++  assert.equal(byTime.reason, "time");
++  assert.equal(remainingMs(byTime), 0);
++  const result = raceResult(byTime);
++  console.log(`[#23] result: ${JSON.stringify(result)}`);
++  assert.equal(result.clock, "3:00");
++  assert.equal(formatClock(RACE_MS + 900), "3:01", "the formatter is not a clamp");
++  assert.equal(raceResult(stepRace(createRace(0), RACE_MS + 900, 10)).clock, "3:00", "the race is: elapsed stops at the limit");
++});
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index 884326e3..e80cf762 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -10,7 +10,7 @@
+  */
+ import { spawn } from "node:child_process";
+ 
+-const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
++const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
+ 
+ const child = spawn(process.execPath, ["--test", ...SUITES], { stdio: ["ignore", "pipe", "pipe"] });
+ let seen = "";
