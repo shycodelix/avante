@@ -41,3 +41,36 @@ The live Telegram reply is composed in the site repo (`shycodelix-site`,
 `lib/llm/router.js`), not in this one. This repository owns the engine and the
 block. A consumer feeds it by passing the journal's text as `notes` to the
 `prompt` hook — one argument. That call is not made here.
+
+## The published notes (`status.json`)
+
+The live Telegram bridge has no checkout. It reads
+`https://raw.githubusercontent.com/shycodelix/avante/master/status.json` and
+turns `status.memory` into the "What you already know" part of the prompt.
+
+`scripts/bot-status.mjs` now writes that array from the same journal and the
+same ranker the prompt block uses, through `notesForStatus()` in `recall.js`:
+the live facts, oldest first, one string each, exactly as saved, each once.
+
+- **Cap: 20 entries**, the drop marker included. Past 20 the newest are kept and
+  the oldest dropped, and the first line says so: `(N older notes left out)`.
+- No `<ava-notes>` tags, no Markdown bullets, no duplicates.
+- `node scripts/bot-status.mjs --check` fails when `status.json` is stale, and
+  `scripts/test-ava-autonomy.mjs` fails when `status.json`'s `memory` is not what
+  the journal gives today — that test runs in the CI step, so a stale file is
+  caught on every push.
+- The hand-written `MEMORY.md` is gone: its nine lines are facts in the journal
+  now (`who: repo`, day `2026-12-14`), so there is one list, not two.
+
+### One-line site patch, ready to land
+
+The site keeps only the first 20 entries. It should keep the newest 60 instead,
+so the marker line and the newest notes all survive:
+
+```diff
+-  memory: contextFromStatus(status).memory.slice(0, 20)
++  memory: contextFromStatus(status).memory.slice(-60)
+```
+
+in `packages/avante-engine/src/agent.js` of `shycodelix-site`. Andy lands that on
+the site himself. This repo does not push to a consumer.

@@ -30,9 +30,10 @@ import {
 } from "../packages/avante-engine-sdk/src/knowledge.js";
 import { compact, checkpointText, factsFrom } from "../packages/avante-engine-sdk/src/compaction.js";
 import {
-  NOTE_CAP, NOTE_OPEN, buildIndex, forgetIds, liveFacts, noteList, passages, promptBlock, queryIndex, readJournal, saveFact, searchMemory,
+  NOTE_CAP, NOTE_OPEN, buildIndex, forgetIds, liveFacts, noteList, notesForStatus, passages, promptBlock, queryIndex, readJournal, saveFact, searchMemory,
 } from "../packages/avante-engine-sdk/src/recall.js";
 import { createPluginHost } from "../packages/avante-engine-sdk/src/plugins/index.js";
+import { collect } from "./bot-status.mjs";
 
 const table = loadAuthority();
 const LEDGER = "ROADMAP_LEDGER.md";
@@ -569,6 +570,76 @@ test("the note block adds less than a millisecond to a turn at 1 000 facts", () 
   const alone = measure(() => promptBlock(journal));
   console.log(`the block alone at 1 000 facts: ${alone.median.toFixed(4)} ms a turn (mean ${alone.mean.toFixed(4)}, p95 ${alone.p95.toFixed(4)})`);
   assert.ok(alone.median < 1, `the block alone is under a millisecond, measured ${alone.median.toFixed(4)} ms`);
+});
+
+/* -------------------------------------------- 6. the notes the bot reads --- */
+
+test("status.json publishes the live journal, once each, unicode whole, and never a forgotten fact", () => {
+  const unicode = "Licence: MIT — café ± 3 · 中文, kept as it was given.";
+  let journal = saveFact("", { text: unicode, who: "andy", day: "2026-12-13" }).text;
+  journal = saveFact(journal, { text: "The deploy waits until the card move clears.", who: "andy", day: "2026-12-14" }).text;
+  // The same words again is one line, in the journal and in the published array.
+  journal = saveFact(journal, { text: unicode, day: "2026-12-15" }).text;
+  const published = notesForStatus(journal);
+  assert.equal(published.filter((line) => line === unicode).length, 1, "a duplicate fact is one line");
+  assert.equal(published[0], unicode, "oldest first, and the words byte for byte");
+  assert.equal(new Set(published).size, published.length, "no duplicate entry");
+  assert.equal(published.some((line) => line.startsWith("-") || line.includes("<ava-notes>")), false, "no bullets and no tags");
+
+  // A forgotten fact is not published, and the next write proves it.
+  const factId = readJournal(journal).facts[0].id;
+  const afterForget = notesForStatus(forgetIds(journal, [factId]).text);
+  assert.equal(afterForget.includes(unicode), false, "a forgotten fact is absent from status.json");
+  assert.ok(afterForget.includes("The deploy waits until the card move clears."));
+
+  // The array is a pure function of the journal, whatever order its lines are in.
+  const raw = journal.trimEnd().split("\n");
+  assert.deepEqual(notesForStatus(`${[...raw].reverse().join("\n")}\n`), published, "reversed journal, same array");
+  assert.deepEqual(notesForStatus(journal), published, "the same journal, the same array");
+  assert.deepEqual(notesForStatus(""), [], "no facts, no lines");
+});
+
+test("the published notes stop at 20, keep the newest and say what went", () => {
+  const random = dice(606);
+  let journal = "";
+  for (let i = 0; i < 60; i += 1) {
+    journal = saveFact(journal, { text: `fact ${String(i).padStart(2, "0")} ${sentence(random)}`, day: "2026-12-14", who: "buffy" }).text;
+  }
+  const published = notesForStatus(journal);
+  assert.equal(published.length, 20, "at most 20 entries, the marker included");
+  // 20 entries includes the marker line, so 19 facts are kept and 41 went.
+  assert.match(published[0], /^\(41 older notes left out\)$/, "one short first line, only when something went");
+  assert.ok(published[1].startsWith("fact 41 "), "the oldest kept is the newest that fits");
+  assert.ok(published[19].startsWith("fact 59 "), "the newest fact survives");
+  assert.equal(published.some((line) => line.startsWith("fact 40 ")), false, "the oldest went first");
+  assert.equal(new Set(published.slice(1)).size, 19, "each fact once");
+
+  // Under the cap: no marker at all.
+  const few = notesForStatus(journal, { limit: 100 });
+  assert.equal(few.length, 60);
+  assert.equal(few.some((line) => /left out/.test(line)), false, "no marker when nothing was left out");
+  assert.deepEqual(notesForStatus(journal, { limit: 3 }), ["(58 older notes left out)", ...[...noteList(journal)].slice(-2)]);
+});
+
+test("a fact saved before the status write is in the published status.json", () => {
+  // The real file on master: what the deployed bridge reads. A stale one fails
+  // here, in the CI step that already runs this file, so no workflow is edited.
+  const journal = readFileSync("memory/facts.jsonl", "utf8");
+  const status = JSON.parse(readFileSync("status.json", "utf8"));
+  assert.deepEqual(status.memory, notesForStatus(journal), "status.json memory matches the journal");
+  assert.ok(status.memory.length <= 20, "the site keeps the first 20");
+
+  // Turn order: a fact saved after the last write is not in the old file, and is
+  // in the next one. This is the property, on a throwaway root.
+  const root = mkdtempSync(join(tmpdir(), "ava-status-"));
+  mkdirSync(join(root, "memory"), { recursive: true });
+  writeFileSync(join(root, "package.json"), JSON.stringify({ version: "0.4.0" }));
+  let facts = saveFact("", { text: "first fact before the write", who: "buffy", day: "2026-12-14" }).text;
+  writeFileSync(join(root, "memory", "facts.jsonl"), facts);
+  assert.deepEqual(collect(root).memory, ["first fact before the write"]);
+  facts = saveFact(facts, { text: "second fact before the next write", who: "andy", day: "2026-12-14" }).text;
+  writeFileSync(join(root, "memory", "facts.jsonl"), facts);
+  assert.deepEqual(collect(root).memory, ["first fact before the write", "second fact before the next write"], "a saved fact is in the next status write");
 });
 
 /* -------------------------------------------------------------- numbers --- */

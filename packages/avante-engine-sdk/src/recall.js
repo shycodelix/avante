@@ -358,7 +358,7 @@ function sliceField(raw, key) {
  * Returns `null` when the file is not in (day, id) order, and the caller then
  * takes the full read. The pass that decides is one string scan, no objects.
  */
-function tailNotes(text, budget) {
+function tailNotes(text, budget, max = Infinity) {
   const body = String(text);
   const raw = (body.indexOf("\r") < 0 ? body : body.replace(/\r\n/g, "\n")).split("\n");
   const gone = new Set();
@@ -390,7 +390,7 @@ function tailNotes(text, budget) {
   const seen = new Set();
   const kept = [];
   let used = utf8Length(NOTE_OPEN) + utf8Length("</ava-notes>\n") + 200;
-  for (let at = raw.length - 1; at >= 0 && used < budget; at -= 1) {
+  for (let at = raw.length - 1; at >= 0 && used < budget && kept.length < max; at -= 1) {
     const line = raw[at];
     if (!line || !line.startsWith('{"op":"save"')) continue;
     const id = sliceField(line, "id");
@@ -452,6 +452,31 @@ export function promptBlock(text = "", { cap = NOTE_CAP } = {}) {
     block = render(body);
   }
   return block;
+}
+
+/** How many notes `status.json` publishes. The site keeps the first 20. */
+export const STATUS_NOTES = 20;
+
+/**
+ * The notes as `status.json` publishes them: the live facts, oldest first, one
+ * string each, exactly as saved — no tags, no bullets, no duplicates.
+ *
+ * At most `limit` entries, the marker included. Past that, the newest notes are
+ * kept and the oldest dropped, and the first line says how many went, in the
+ * same words the prompt block uses. Below the cap there is no marker at all.
+ */
+export function notesForStatus(text = "", { limit = STATUS_NOTES } = {}) {
+  if (limit < 1) return [];
+  // Newest first from the end of an ordered journal, as the prompt block does:
+  // only the entries that can be published are read.
+  const tail = tailNotes(text, Number.MAX_SAFE_INTEGER, limit);
+  const total = tail ? tail.live : noteList(text).length;
+  const lines = tail ? tail.lines : noteList(text);
+  if (!lines.length) return [];
+  if (total <= limit) return tail ? lines : lines.slice(-limit);
+  const kept = (tail ? lines : lines.slice(-(limit - 1))).slice(-(limit - 1));
+  const dropped = total - kept.length;
+  return [`(${dropped} older note${dropped === 1 ? "" : "s"} left out)`, ...kept];
 }
 
 /* -------------------------------------------------------------- passages --- */

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "0.1.0",
+  "version": "0.4.0",
   "engine": {
-    "head": "f1cf578",
+    "head": "0919351",
     "subject": "build: rebuild the avante engine"
   },
   "run": {
@@ -23,15 +23,20 @@
     "line": "| 2026-12-10 | 96f50bb | shycodelix/avanteesports | 96f50bb | check-engine-pin --remote: ancestor of main | Vercel: site 200 |"
   },
   "memory": [
+    "Free and open source only: no paid pack, plan, licence or Pro tier.",
+    "The site head is f2d4bb8f and stays until the room pass lands.",
+    "A workflow file cannot be pushed by a workflow: Buffy lands it with the GitHub app.",
+    "The daily allowance can run out mid-pass, so a pass stops cleanly and says what is left.",
+    "A fact is found offline from an index in the repo: BM25 over words plus cosine over character trigrams, no key and no network call.",
+    "The note list is the live facts, one per line, oldest first, exactly as saved, built by noteList() in recall.js.",
     "owner: Andy, Telegram chat id 8576940346, handle shycodelix.",
-    "repos: shycodelix/avante (engine, default branch master), shycodelix-site, clipfarm, avanteesports.",
-    "site: https://shycodelix.vercel.app, deploys on push to main through Vercel, engine wasm served at /avante/avante_engine.wasm.",
+    "repos: shycodelix/avante (the engine, default branch master), shycodelix-site, clipfarm, avanteesports.",
+    "site: https://shycodelix.vercel.app, deployed by Vercel on a push to main; the engine wasm is served at /avante/avante_engine.wasm.",
     "esports: https://avante-esports-w8d1fv.freebuff.site.",
-    "the engine builds its wasm from the pinned commit in .cache/avante-engine, never from a copy.",
-    "site changes land as patches/ on the engine repo: base and head SHAs in the README.",
-    "the check gate is npm test in the engine and check:llm plus the build in the site.",
-    "handover notes live only in .internal/HANDOVER_SUMMARY.md, never in a public file.",
-    "the queue is plans/nightly-queue.md; the sync ledger is .internal/SYNC_LEDGER.md.",
+    "the engine wasm is built from the pinned commit in `.cache/avante-engine`, never from a copy.",
+    "site changes land as `patches/<name>/` on the engine repo, with the base and head SHAs in its README.",
+    "the check gate is `npm test` in the engine; the site adds `npm run check:llm` and a build.",
+    "the queue is `plans/nightly-queue.md`; the sync ledger is `.internal/SYNC_LEDGER.md`.",
     "the sponsor slot is not live yet, so every lane is a free one."
   ],
   "tasks": [
@@ -48,7 +53,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-10T23:59:26.710Z",
+  "generated": "2026-12-13T23:55:55.654Z",
   "jobs": [
     {
       "id": "1",

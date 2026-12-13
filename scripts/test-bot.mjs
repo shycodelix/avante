@@ -71,7 +71,13 @@ function fixture() {
   mkdirSync(join(root, ".internal", "TASKS"), { recursive: true });
   writeFileSync(join(root, ".internal", "HANDOVER_SUMMARY.md"), HANDOVER);
   writeFileSync(join(root, ".internal", "SYNC_LEDGER.md"), LEDGER);
-  writeFileSync(join(root, ".internal", "AGENT_MEMORY.md"), "# Agent memory\n\n- the site deploys on Vercel\n- the engine default branch is master\n");
+  // What she remembers is the fact journal, not a hand-written list.
+  mkdirSync(join(root, "memory"), { recursive: true });
+  writeFileSync(
+    join(root, "memory", "facts.jsonl"),
+    `${JSON.stringify({ op: "save", id: "f-0001", day: "2026-12-11", who: "repo", text: "the site deploys on Vercel" })}\n` +
+      `${JSON.stringify({ op: "save", id: "f-0002", day: "2026-12-11", who: "repo", text: "the engine default branch is master" })}\n`,
+  );
   writeFileSync(join(root, ".internal", "TASKS", "t1.md"), "state: open\nid: t1\ntitle: give the worker a coding step\nnext: land one patch\n");
   writeFileSync(join(root, "plans", "jobs.json"), JSON.stringify({ jobs: [{ id: "1", cron: "0 8 * * *", prompt: "check the repos", paused: false }] }));
   writeFileSync(join(root, "plans", "nightly-queue.md"), QUEUE);
@@ -356,12 +362,17 @@ test("/jobs adds, pauses, resumes and removes, and says one line each time", () 
   assert.equal(jobNotice(null), "", "nothing to say is no message");
 });
 
-test("without the private folder the bot still remembers, from MEMORY.md", () => {
-  // CI has no `.internal`: the folder is not committed. The published mirror
-  // and the queue must be enough for status.json to carry memory and tasks.
+test("without the private folder the bot still remembers, from the fact journal", () => {
+  // CI has no `.internal`: the folder is not committed. The journal and the
+  // queue must be enough for status.json to carry memory and tasks.
   const dir = mkdtempSync(join(tmpdir(), "avante-bot-"));
   writeFileSync(join(dir, "package.json"), '{"version":"0.1.0"}');
-  writeFileSync(join(dir, "MEMORY.md"), "# Memory\n- the site deploys on Vercel\n- the engine default branch is master\n");
+  mkdirSync(join(dir, "memory"), { recursive: true });
+  writeFileSync(
+    join(dir, "memory", "facts.jsonl"),
+    `${JSON.stringify({ op: "save", id: "f-0001", day: "2026-12-11", who: "repo", text: "the site deploys on Vercel" })}\n` +
+      `${JSON.stringify({ op: "save", id: "f-0002", day: "2026-12-11", who: "repo", text: "the engine default branch is master" })}\n`,
+  );
   mkdirSync(join(dir, "plans"), { recursive: true });
   writeFileSync(join(dir, "plans", "nightly-queue.md"), "- [ ] ship the voice\n- [x] landed already\n- [ ] apply the patch\n");
   const status = collect(dir);

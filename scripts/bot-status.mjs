@@ -23,6 +23,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { contextFromSources, jobsFrom, taskFrom } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { FACTS_PATH, notesForStatus } from "../packages/avante-engine-sdk/src/recall.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const STATUS_NAME = "status.json";
@@ -109,10 +110,11 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } = 
     }
   })();
   const queue = readIfPresent(join(root, "plans", "nightly-queue.md"));
-  // The private folder is not committed, so a CI run has no `.internal` at all.
-  // The published `MEMORY.md` is the mirror that keeps the bot remembering.
-  const memory =
-    readIfPresent(join(internal, "AGENT_MEMORY.md")) || readIfPresent(join(root, "MEMORY.md"));
+  // What she remembers is the fact journal, the same source the prompt block
+  // reads, so `status.json` and the prompt cannot drift. The hand-written
+  // `MEMORY.md` / `.internal/AGENT_MEMORY.md` lists are gone: two lists is two
+  // answers, and the one a deployed bridge read was not the one a turn saw.
+  const facts = readIfPresent(join(root, FACTS_PATH));
   const tasks = (() => {
     const logged = tasksIn(join(internal, "TASKS"));
     return logged.length ? logged : tasksFromQueue(queue);
@@ -124,13 +126,15 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } = 
       queue,
       orders: ordersIn(join(internal, "ORDERS")),
       ledger: readIfPresent(join(internal, "SYNC_LEDGER.md")),
-      memory,
       tasks,
       head: git(root, ["rev-parse", "--short", "HEAD"]),
       subject: git(root, ["log", "-1", "--format=%s"]),
       version,
       generated,
     }),
+    // The notes the live bot reads, built from the journal above. Capped at 20
+    // because the site keeps the first 20 of this array.
+    memory: notesForStatus(facts),
     jobs: jobsIn(root),
   };
 }

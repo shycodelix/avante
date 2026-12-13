@@ -4,3 +4,12 @@
 {"op":"save","id":"f-0004","day":"2026-12-13","who":"andy","text":"The daily allowance can run out mid-pass, so a pass stops cleanly and says what is left."}
 {"op":"save","id":"f-0005","day":"2026-12-13","who":"buffy","text":"A fact is found offline from an index in the repo: BM25 over words plus cosine over character trigrams, no key and no network call."}
 {"op":"save","id":"f-0006","day":"2026-12-13","who":"buffy","text":"The note list is the live facts, one per line, oldest first, exactly as saved, built by noteList() in recall.js."}
+{"op":"save","id":"f-0007","day":"2026-12-14","who":"repo","text":"owner: Andy, Telegram chat id 8576940346, handle shycodelix."}
+{"op":"save","id":"f-0008","day":"2026-12-14","who":"repo","text":"repos: shycodelix/avante (the engine, default branch master), shycodelix-site, clipfarm, avanteesports."}
+{"op":"save","id":"f-0009","day":"2026-12-14","who":"repo","text":"site: https://shycodelix.vercel.app, deployed by Vercel on a push to main; the engine wasm is served at /avante/avante_engine.wasm."}
+{"op":"save","id":"f-0010","day":"2026-12-14","who":"repo","text":"esports: https://avante-esports-w8d1fv.freebuff.site."}
+{"op":"save","id":"f-0011","day":"2026-12-14","who":"repo","text":"the engine wasm is built from the pinned commit in `.cache/avante-engine`, never from a copy."}
+{"op":"save","id":"f-0012","day":"2026-12-14","who":"repo","text":"site changes land as `patches/<name>/` on the engine repo, with the base and head SHAs in its README."}
+{"op":"save","id":"f-0013","day":"2026-12-14","who":"repo","text":"the check gate is `npm test` in the engine; the site adds `npm run check:llm` and a build."}
+{"op":"save","id":"f-0014","day":"2026-12-14","who":"repo","text":"the queue is `plans/nightly-queue.md`; the sync ledger is `.internal/SYNC_LEDGER.md`."}
+{"op":"save","id":"f-0015","day":"2026-12-14","who":"repo","text":"the sponsor slot is not live yet, so every lane is a free one."}
