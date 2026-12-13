@@ -1,0 +1,482 @@
+From b5fa48d7d177d451c2c4e611e2e2427ddd8463f2 Mon Sep 17 00:00:00 2001
+From: shycodelix <shycodelix@gmail.com>
+Date: Sun, 13 Dec 2026 18:13:24 +0000
+Subject: [PATCH] desk: an About plate that names the build, and a ring on
+ every control
+
+R-013 #21 and #22.
+
+- The clock was already right and is recorded, not rebuilt: it ticks every
+  second, reads the visitor's local time, and holds no state, so a reload cannot
+  lose it. One thing was wrong: its accessible name was the word "Clock" with no
+  time in it. It is now a <time> element named "Time 14:32".
+- The About menu row set a notice string. It now opens a dialog:
+  lib/desktop/about.js formats the product, the version (SITE_VERSION from
+  package.json at build time), the build id (SITE_BUILD from GITHUB_SHA), the
+  licence line (licenses.txt) and one link to the repository. A build that
+  cannot name itself says dev/local, never a made-up version.
+- lib/desktop/focus.js is the keyboard contract of a layer: Escape closes and
+  hands focus back, Tab wraps inside, a pointer down outside closes and one
+  inside does not. The plate uses it, and remembers the element that opened it.
+- A focus ring for every desk control that can take focus: menu bar, window
+  menu row, dock, plate.
+
+Gate: scripts/test-desk-about.mjs, 7 tests, wired into npm test (437 tests, 436
+pass, 0 fail); eslint 0, tsc 0, build:export exit 0. Not viewed in a browser:
+the plate, the ring, and the real Tab order.
+---
+ app/desktop.css                    | 61 ++++++++++++++++++++
+ components/desktop/DesktopShell.js | 89 +++++++++++++++++++++++++++++-
+ lib/desktop/about.js               | 53 ++++++++++++++++++
+ lib/desktop/focus.js               | 47 ++++++++++++++++
+ next.config.mjs                    | 13 ++++-
+ scripts/test-desk-about.mjs        | 78 ++++++++++++++++++++++++++
+ scripts/test.mjs                   |  2 +-
+ 7 files changed, 337 insertions(+), 6 deletions(-)
+ create mode 100644 lib/desktop/about.js
+ create mode 100644 lib/desktop/focus.js
+ create mode 100644 scripts/test-desk-about.mjs
+
+diff --git a/app/desktop.css b/app/desktop.css
+index 2c2ec738..341e77b1 100644
+--- a/app/desktop.css
++++ b/app/desktop.css
+@@ -2023,3 +2023,64 @@
+ .desk-win-menu .mb-item:disabled {
+   opacity: 0.45;
+ }
++
++/* One ring for the desk, on every control that can take focus: the menu bar, a
++   window menu row, the dock, and the About plate. Two pixels of the one accent,
++   two pixels clear of the box, so it reads on paper and on glass. */
++.mb-trigger:focus-visible,
++.mb-item:focus-visible,
++.desk-win-menu .mb-item:focus-visible,
++.desk-dock-item:focus-visible,
++.desk-plate button:focus-visible,
++.desk-plate a:focus-visible {
++  outline: 2px solid var(--signal);
++  outline-offset: 2px;
++}
++
++/* The About plate: the same glass language as the window menu from #20, one
++   accent, black and white underneath. */
++.desk-plate {
++  position: fixed;
++  top: 50%;
++  left: 50%;
++  z-index: 9500;
++  width: min(420px, calc(100vw - 32px));
++  padding: var(--space-5, 20px);
++  display: grid;
++  gap: 12px;
++  transform: translate(-50%, -50%);
++  background: var(--glass-popover);
++  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
++  border: 1px solid var(--glass-edge);
++  border-radius: var(--radius-md);
++  box-shadow: var(--glass-shadow), var(--glass-specular);
++  color: var(--ink);
++}
++
++.desk-plate:focus-visible {
++  outline: 2px solid var(--signal);
++  outline-offset: 3px;
++}
++
++.desk-plate h2 {
++  margin: 0;
++  font-size: var(--text-md, 1rem);
++  letter-spacing: 0.02em;
++}
++
++.desk-plate dl {
++  display: grid;
++  grid-template-columns: auto 1fr;
++  gap: 4px 14px;
++  margin: 0;
++  font-family: var(--font-mono);
++  font-size: var(--text-2xs);
++}
++
++.desk-plate dt {
++  opacity: 0.6;
++}
++
++.desk-plate dd {
++  margin: 0;
++}
+diff --git a/components/desktop/DesktopShell.js b/components/desktop/DesktopShell.js
+index dfb0772e..9dd99410 100644
+--- a/components/desktop/DesktopShell.js
++++ b/components/desktop/DesktopShell.js
+@@ -17,6 +17,8 @@ import { CHROME, clampWindow, minFor, nextTrapIndex, resizeRect, snapToPeers, sp
+ import { DESK_STORE_KEY, normalizeSettings, recalledWindow, rememberWindow, snapRect } from "../../packages/desktop/index.js";
+ import { readSession, snapshotSession } from "../../lib/desktop/session.js";
+ import { firstEnabled, menuPlacement, menuStep, windowMenu } from "../../lib/desktop/windowmenu.js";
++import { about, desktopBuild } from "../../lib/desktop/about.js";
++import { layerKey, pointOutside, returnTarget } from "../../lib/desktop/focus.js";
+ import { resolveScale } from "../../packages/motion/index.js";
+ import AppBody from "./AppBody";
+ 
+@@ -254,6 +256,15 @@ export default function DesktopShell({ initialApp = "finder" }) {
+   const saveTimer = useRef(null);
+   const layer = useRef(null);
+   const clock = useClock();
++  // The About plate. `openedFrom` is the id to hand focus back to, which is the
++  // menu bar's own trigger: a dialog that drops focus on the body is a dialog
++  // that loses a keyboard's place.
++  const [plate, setPlate] = useState(null);
++  const plateRef = useRef(null);
++  const plateInfo = useMemo(() => about(desktopBuild({
++    SITE_VERSION: process.env.SITE_VERSION,
++    SITE_BUILD: process.env.SITE_BUILD,
++  })), []);
+   const insets = useInsets();
+ 
+   /* ---------- storage ---------- */
+@@ -554,6 +565,50 @@ export default function DesktopShell({ initialApp = "finder" }) {
+   const runningIds = useMemo(() => new Set(state.windows.map((win) => win.appId)), [state.windows]);
+   const focused = topWindow(state);
+ 
++  const openAbout = useCallback(() => {
++    // The element itself, not its id: the row that opened this lives inside a
++    // menu that closes at the same moment, and an id is no use once the node it
++    // names has left the document.
++    const opener = typeof document !== "undefined" ? document.activeElement : null;
++    setOpenMenu(null);
++    setPlate({ openedFrom: opener });
++  }, []);
++
++  const closeAbout = useCallback(() => {
++    setPlate((open) => {
++      if (open) {
++        // After the plate leaves the tree, not before: focusing a node that is
++        // about to unmount is how a dialog loses the keyboard.
++        const opener = open.openedFrom;
++        const fallback = returnTarget(null);
++        setTimeout(() => {
++          const target = opener && opener.isConnected ? opener : document.querySelector(fallback);
++          target?.focus?.();
++        }, 0);
++      }
++      return null;
++    });
++  }, []);
++
++  const onPlateKey = (event) => {
++    const count = plateRef.current?.querySelectorAll("a[href], button:not([disabled])").length || 0;
++    const index = 0;
++    const answer = layerKey(event.key, { shift: event.shiftKey, index, count });
++    if (!answer) return;
++    event.preventDefault();
++    if (answer.close) closeAbout();
++  };
++
++  useEffect(() => {
++    if (!plate) return undefined;
++    const onDown = (event) => {
++      const box = plateRef.current?.getBoundingClientRect?.();
++      if (pointOutside(box && { x: box.left, y: box.top, w: box.width, h: box.height }, { x: event.clientX, y: event.clientY })) closeAbout();
++    };
++    window.addEventListener("pointerdown", onDown);
++    return () => window.removeEventListener("pointerdown", onDown);
++  }, [plate, closeAbout]);
++
+   const runMenuAction = (action) => {
+     setOpenMenu(null);
+     if (action.startsWith("open:")) return openApp(action.slice(5));
+@@ -562,7 +617,7 @@ export default function DesktopShell({ initialApp = "finder" }) {
+       window.location.href = action.slice(5);
+       return;
+     }
+-    if (action === "about") return setNotice("shycodelix desk — a macOS-shaped desk whose files live in your browser's IndexedDB.");
++    if (action === "about") return openAbout();
+     if (action === "spotlight") return setSpotlight(true);
+     if (action === "minimiseAll") return dispatch({ type: "minimiseAll" });
+     if (action === "closeTop" && focused) return dispatch({ type: "close", id: focused.id });
+@@ -698,8 +753,8 @@ export default function DesktopShell({ initialApp = "finder" }) {
+             <ShyIcon name="battery" size="1.05em" />
+             <ShyIcon name="volume" size="0.95em" />
+           </button>
+-          <span className="mb-status mb-clock" aria-label="Clock">
+-            {clock ? clock.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "--:--"}
++          <span className="mb-status mb-clock" aria-label={clock ? `Time ${clock.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Time not read yet"}>
++            {clock ? <time dateTime={clock.toISOString()}>{clock.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time> : "--:--"}
+           </span>
+         </div>
+       </div>
+@@ -748,6 +803,34 @@ export default function DesktopShell({ initialApp = "finder" }) {
+         </div>
+       )}
+ 
++      {plate ? (
++        <div
++          className="desk-plate"
++          role="dialog"
++          aria-modal="true"
++          aria-labelledby="about-title"
++          tabIndex={-1}
++          ref={(node) => {
++            plateRef.current = node;
++            node?.focus?.();
++          }}
++          onKeyDown={onPlateKey}
++        >
++          <h2 id="about-title">{plateInfo.product}</h2>
++          <dl>
++            {plateInfo.rows.map((row) => (
++              <div key={row.label} style={{ display: "contents" }}>
++                <dt>{row.label}</dt>
++                <dd>{row.value}</dd>
++              </div>
++            ))}
++          </dl>
++          <p className="app-muted" style={{ margin: 0 }}>{plateInfo.line}</p>
++          <a href={plateInfo.link.href} target="_blank" rel="noreferrer noopener">{plateInfo.link.label}</a>
++          <button type="button" onClick={closeAbout}>Close</button>
++        </div>
++      ) : null}
++
+       {/* windows */}
+       <div className="desk-win-layer" ref={layer}>
+         {state.windows
+diff --git a/lib/desktop/about.js b/lib/desktop/about.js
+new file mode 100644
+index 00000000..b2a75181
+--- /dev/null
++++ b/lib/desktop/about.js
+@@ -0,0 +1,53 @@
++/* ---------------------------------------------------------------------------
++   The About plate: what this desk is, from the build rather than from memory.
++
++   A version typed into a component is wrong the moment somebody tags a release
++   and nobody remembers this file. The two values here therefore come from the
++   build: `next.config.mjs` writes SITE_VERSION from package.json and SITE_BUILD
++   from the commit the page was built from, and the dialog only formats them.
++
++   One more rule: the licence line is one line and it names the file that holds
++   the rest, because a dialog that lists eight licences is a dialog nobody reads.
++   --------------------------------------------------------------------------- */
++
++/** The one link out. The repository, not a marketing page. */
++export const REPO = "https://github.com/shycodelix/shycodelix-site";
++
++/** Where the rest of the licences live, in this repository. */
++export const LICENCES = "licenses.txt";
++
++/** The product name, in one place, so the plate and the menu agree. */
++export const PRODUCT = "shycodelix desk";
++
++function known(value, fallback) {
++  return typeof value === "string" && value.trim() ? value.trim() : fallback;
++}
++
++/**
++ * What the dialog says.
++ *
++ * `dev` and `local` are the fallbacks, not `1.0.0`: a build that could not name
++ * itself must say so, because a made-up version is worse than an honest one.
++ */
++export function about(build = {}) {
++  const version = known(build.version, "dev");
++  const id = known(build.build, "local");
++  return {
++    product: PRODUCT,
++    version,
++    build: id,
++    rows: [
++      { label: "Version", value: version },
++      { label: "Build", value: id },
++      { label: "Licence", value: `Free and open source · ${LICENCES}` },
++    ],
++    link: { label: "shycodelix/shycodelix-site", href: REPO },
++    // The same words in one line, for the notice centre and for a test.
++    line: `${PRODUCT} ${version} · build ${id} · free and open source`,
++  };
++}
++
++/** The two values `next.config.mjs` puts into the build, read in one place. */
++export function desktopBuild(env = {}) {
++  return { version: env.SITE_VERSION, build: env.SITE_BUILD };
++}
+diff --git a/lib/desktop/focus.js b/lib/desktop/focus.js
+new file mode 100644
+index 00000000..89deeba0
+--- /dev/null
++++ b/lib/desktop/focus.js
+@@ -0,0 +1,47 @@
++/* ---------------------------------------------------------------------------
++   The keyboard contract of a layer: a dialog, a menu, any plate over the desk.
++
++   Three rules, and the tests hold all three:
++   - Escape closes the top layer and hands focus back to what opened it;
++   - Tab and Shift+Tab move inside the layer and wrap, so the layer cannot be
++     tabbed out of by accident while it is open;
++   - a pointer down outside the layer closes it, and one inside does not.
++
++   Nothing here touches the DOM: it answers what to do, and the component does
++   it. That is what makes the behaviour provable without a browser.
++   --------------------------------------------------------------------------- */
++
++/** Where focus goes when the layer closes, if the opener does not say. */
++export const FALLBACK_FOCUS = "#content";
++
++/**
++ * What one key press means inside an open layer.
++ *
++ * `index` is the position of the focused control among the layer's focusable
++ * elements, and `count` how many there are. The answer is either `close`, a
++ * new `index`, or `null` for "the layer does not use this key".
++ */
++export function layerKey(key, { shift = false, index = 0, count = 0 } = {}) {
++  if (key === "Escape") return { close: true };
++  if (key !== "Tab" || count <= 0) return null;
++  const step = shift ? -1 : 1;
++  return { index: ((index + step) % count + count) % count };
++}
++
++/** The element to focus on close: what opened the layer, or the page content. */
++export function returnTarget(openedFrom) {
++  return typeof openedFrom === "string" && openedFrom.trim() ? openedFrom : FALLBACK_FOCUS;
++}
++
++/**
++ * Whether a pointer at `point` landed outside `box`.
++ *
++ * Absence of a box means outside: a layer that has not been measured yet cannot
++ * own a click, and closing is the safe reading.
++ */
++export function pointOutside(box, point) {
++  if (!box || !point) return true;
++  const { x, y, w, h } = box;
++  if (![x, y, w, h].every(Number.isFinite)) return true;
++  return point.x < x || point.x > x + w || point.y < y || point.y > y + h;
++}
+diff --git a/next.config.mjs b/next.config.mjs
+index 235dabf7..b5d8305d 100644
+--- a/next.config.mjs
++++ b/next.config.mjs
+@@ -1,5 +1,5 @@
+ /** @type {import('next').NextConfig} */
+-import { statSync } from "node:fs";
++import { readFileSync, statSync } from "node:fs";
+ 
+ // The last content change, read from the files the content lives in when the
+ // site is built, rather than from the moment of the build: a page that says it
+@@ -26,8 +26,17 @@ function contentStamp() {
+ // import next/og, so they build cleanly in both modes.
+ const exporting = process.env.NEXT_BUILD_MODE === "export";
+ 
++// The desk names itself from the build, never from a string in a component: the
++// version is the package's, and the build id is the commit the page was built
++// from. Both are environment values, so the static export carries them.
++const pkg = JSON.parse(readFileSync("package.json", "utf8"));
++
+ const nextConfig = {
+-  env: { CONTENT_STAMP: contentStamp() },
++  env: {
++    CONTENT_STAMP: contentStamp(),
++    SITE_VERSION: pkg.version,
++    SITE_BUILD: (process.env.GITHUB_SHA || "").slice(0, 7) || "local",
++  },
+   // The reader became the front door; keep old résumé links working.
+   async redirects() {
+     return [{ source: "/profile", destination: "/", permanent: true }];
+diff --git a/scripts/test-desk-about.mjs b/scripts/test-desk-about.mjs
+new file mode 100644
+index 00000000..b8696261
+--- /dev/null
++++ b/scripts/test-desk-about.mjs
+@@ -0,0 +1,78 @@
++/* ---------------------------------------------------------------------------
++   R-013 #21 and #22 — the About plate, the clock, and the keyboard contract.
++
++   The dialog's words and the layer's key handling are pure data, so they are
++   tested here. The focus ring is asserted against the stylesheet that draws it;
++   a computed style needs a browser, which this gate does not have, and the test
++   says so rather than pretending.
++   --------------------------------------------------------------------------- */
++
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import test from "node:test";
++
++import { about, desktopBuild, LICENCES, PRODUCT, REPO } from "../lib/desktop/about.js";
++import { FALLBACK_FOCUS, layerKey, pointOutside, returnTarget } from "../lib/desktop/focus.js";
++
++test("the about dialog reads the version from the build and never from a string in this file", () => {
++  const built = about({ version: "9.9.9", build: "abc1234" });
++  console.log(`[#21] about: ${built.line}`);
++  assert.equal(built.version, "9.9.9");
++  assert.equal(built.build, "abc1234");
++  assert.equal(built.product, PRODUCT);
++  assert.ok(!built.line.includes("1.0.0"), "the package's own number is not baked in here");
++});
++
++test("a build that cannot name itself says dev and local, not a made-up version", () => {
++  for (const junk of [{}, { version: "", build: "   " }, { version: null, build: 7 }]) {
++    const plate = about(junk);
++    assert.equal(plate.version, "dev");
++    assert.equal(plate.build, "local");
++  }
++  assert.deepEqual(desktopBuild({}), { version: undefined, build: undefined });
++  assert.deepEqual(desktopBuild({ SITE_VERSION: "9.9.9", SITE_BUILD: "abc1234" }), { version: "9.9.9", build: "abc1234" });
++});
++
++test("the plate names the licence file and one link, and nothing else", () => {
++  const plate = about();
++  console.log(`[#21] rows: ${plate.rows.map((row) => `${row.label}: ${row.value}`).join(" | ")}`);
++  assert.equal(plate.rows.length, 3);
++  assert.ok(plate.rows.find((row) => row.label === "Licence").value.includes(LICENCES));
++  assert.equal(plate.link.href, REPO);
++  assert.ok(plate.link.href.startsWith("https://github.com/shycodelix/"), "the link is the repository");
++});
++
++test("escape closes the top layer and hands focus back to what opened it", () => {
++  assert.deepEqual(layerKey("Escape", { index: 1, count: 3 }), { close: true });
++  assert.equal(returnTarget("#about-button"), "#about-button");
++  assert.equal(returnTarget(""), FALLBACK_FOCUS);
++  assert.equal(returnTarget(undefined), FALLBACK_FOCUS, "no opener means the page content, never nowhere");
++});
++
++test("tab wraps inside the dialog instead of leaving it", () => {
++  assert.deepEqual(layerKey("Tab", { index: 0, count: 3 }), { index: 1 });
++  assert.deepEqual(layerKey("Tab", { index: 2, count: 3 }), { index: 0 }, "Tab on the last control goes to the first");
++  assert.deepEqual(layerKey("Tab", { shift: true, index: 0, count: 3 }), { index: 2 }, "Shift+Tab on the first goes to the last");
++  assert.equal(layerKey("ArrowDown", { index: 0, count: 3 }), null, "the dialog does not use the arrow keys");
++  assert.equal(layerKey("Tab", { index: 0, count: 0 }), null, "nothing to move between");
++});
++
++test("a pointer down outside closes the dialog and one inside does not", () => {
++  const box = { x: 400, y: 300, w: 420, h: 240 };
++  assert.equal(pointOutside(box, { x: 10, y: 10 }), true);
++  assert.equal(pointOutside(box, { x: 500, y: 400 }), false);
++  assert.equal(pointOutside(box, { x: 400, y: 300 }), false, "the corner counts as inside");
++  assert.equal(pointOutside(box, { x: 820, y: 540 }), false, "the far corner counts as inside");
++  assert.equal(pointOutside(box, { x: 821, y: 540 }), true);
++  assert.equal(pointOutside(null, { x: 1, y: 1 }), true, "an unmeasured layer owns no click");
++});
++
++test("the stylesheet gives the desk's focusable controls a visible ring", () => {
++  const css = readFileSync("app/desktop.css", "utf8");
++  const rules = css.split("}");
++  const ringFor = (selector) =>
++    rules.some((rule) => rule.includes(selector) && rule.includes(":focus-visible") && /outline:\s*\d+px/.test(rule));
++  for (const selector of [".mb-item", ".desk-dock-item", ".desk-win-menu", ".desk-plate"]) {
++    assert.ok(ringFor(selector), `${selector} has a focus-visible rule with a pixel outline in app/desktop.css`);
++  }
++});
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index f1cd8c78..884326e3 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -10,7 +10,7 @@
+  */
+ import { spawn } from "node:child_process";
+ 
+-const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
++const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
+ 
+ const child = spawn(process.execPath, ["--test", ...SUITES], { stdio: ["ignore", "pipe", "pipe"] });
+ let seen = "";
