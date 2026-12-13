@@ -13,7 +13,7 @@
    Playwright is free and open source (Apache-2.0); see THIRD_PARTY_NOTICES.md.
    --------------------------------------------------------------------------- */
 
-import { mkdir, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -61,7 +61,10 @@ try {
   const read = await tool.read();
   say(`ava-browse: read ${read.text.length} chars, ${read.links.length} links`);
 
-  await mkdir(KNOWLEDGE, { recursive: true });
+  // `fs.mkdir` is the callback form and throws ERR_INVALID_ARG_TYPE when
+  // awaited with no callback — the bug that failed the scheduled browse run
+  // 49069310264 after the page had been read. The sync form takes options only.
+  mkdirSync(KNOWLEDGE, { recursive: true });
   const note = knowledgeNote({ read, date: new Date().toISOString().slice(0, 10) });
   const slug = new URL(note.source).hostname.replace(/[^a-z0-9]+/gi, "-");
   const file = join(KNOWLEDGE, `${slug}.md`);

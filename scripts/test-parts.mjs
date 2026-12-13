@@ -26,6 +26,9 @@ const PARTS = [
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
   { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
   { id: "guards-media", command: "node", args: ["scripts/check-media.mjs"] },
+  // The generated licence files against licenses.json, in a temp dir: a stale
+  // THIRD_PARTY_NOTICES.md or lib/licences.generated.js fails here.
+  { id: "guards-notices", command: "node", args: ["--test", "scripts/test-notices.mjs"] },
   { id: "guards-skills", command: "node", args: ["scripts/sync-skills.mjs", "--check"] },
   { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs"] },
   { id: "guards-doc", command: "node", args: ["scripts/skills-doc.mjs", "--check"] },
@@ -39,7 +42,7 @@ const PARTS = [
   // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
   // absorb, the shared app shell, the data-only sandbox, and the site-min
   // starter build. CI runs npm test, so they belong in the parts.
-  { id: "cores", command: node("test-ava.mjs", "test-ava-browse.mjs", "test-app-shell.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-browse.mjs", "test-app-shell.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
+  { id: "cores", command: node("test-ava.mjs", "test-ava-browse.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-browse.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
   { id: "smoke", command: "npm", args: ["run", "smoke"] },
   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },

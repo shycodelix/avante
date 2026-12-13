@@ -19,13 +19,17 @@
    --------------------------------------------------------------------------- */
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
-import { join, dirname, relative, sep } from "node:path";
+import { join, dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const AVANTE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const rootFlag = argv.indexOf("--root");
-const ROOT = rootFlag >= 0 ? join(process.cwd(), argv[rootFlag + 1]) : AVANTE;
+// `resolve`, not `join`: `join(cwd, "/tmp/x")` returns `<cwd>/tmp/x`, so an
+// absolute --root silently checked a tree that does not exist, fell back to
+// this repository's licenses.json and reported green. `--root` is used with
+// absolute paths by the pin checks; the gate has to read the tree it is given.
+const ROOT = rootFlag >= 0 ? resolve(process.cwd(), argv[rootFlag + 1]) : AVANTE;
 const MEDIA = argv.includes("--media");
 
 // A consumer carries a copy of licenses.json; the engine repo is the source.
