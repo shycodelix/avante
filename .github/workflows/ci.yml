@@ -109,6 +109,13 @@ jobs:
           fi
           echo "::warning::npm test failed once; the runner is running it again before this step is called red"
           npm test
+      - name: The Ava ladder, lesson base and fold properties, by name
+        # `npm test` reaches these through test-parts' `cores` row, but a
+        # failure there is one line inside a suite the step above retries. Named
+        # here, each property of the port (the ladder is total, a fold is
+        # idempotent, the log only appends) is a step that turns red by name
+        # instead of disappearing into a retry.
+        run: node --test scripts/test-ava.mjs scripts/test-ava-autonomy.mjs
       - name: The family check reads a coherent set of consumers as in sync
         # The gate that guards every release only says anything where all three
         # consumers exist, and a clean checkout of this repository has none of
