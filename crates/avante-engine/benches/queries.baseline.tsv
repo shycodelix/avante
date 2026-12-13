@@ -11,6 +11,11 @@
 # is the host, so the numbers below stay as recorded. The gate's arithmetic is
 # now in crates/avante-engine/src/bench_gate.rs with tests that plant a 2x
 # slowdown and a calibrated 20% slower host.
+# Two classes, one table, no number changed: cpu rows fail at +25%, raycast rows
+# (memory-bound) at +60%, because the fleet has two host classes that differ by
+# about 28% on those rows with the same CPU speed: run 49135810823 (job
+# 151149182230) read calibration 0.96x with +26..31% on every raycast row, and
+# job 151151062374 read 0.74x with all 55 inside. 60% still catches a doubling.
 cpu calibration	0	2965.382
 raycast miss	16	26.247
 raycast hit	16	120.595

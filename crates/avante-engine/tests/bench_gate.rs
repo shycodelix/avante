@@ -7,7 +7,7 @@
 //! a fresh runner, same commit, passed all 55. These tests pin what the gate must
 //! still say after any change to its thresholds.
 
-use avante_engine::bench_gate::{failures, scale, verdicts, Row, CALIBRATION};
+use avante_engine::bench_gate::{class, failures, scale, verdicts, Class, Row, CALIBRATION};
 
 fn calibration(compute: f64, memory: f64) -> Vec<Row> {
     vec![
@@ -22,7 +22,9 @@ fn baseline() -> Vec<Row> {
     let mut rows = calibration(2965.0, 7200.0);
     rows.push(Row::new("raycast hit", 1024, 317.0));
     rows.push(Row::new("raycast miss", 1024, 512.0));
-    rows.push(Row::new("sector load", 256, 40.0));
+    // Above the cheap floor, so it is judged by the cpu limit: the class split
+    // needs a cpu row that is not a ray row.
+    rows.push(Row::new("sector load", 256, 200.0));
     rows
 }
 
@@ -103,4 +105,65 @@ fn a_missing_calibration_falls_back_to_one_and_says_so() {
     let baseline: Vec<Row> = vec![Row::new("raycast hit", 1024, 317.0)];
     let today: Vec<Row> = vec![Row::new("raycast hit", 1024, 317.0)];
     assert!((scale(&baseline, &today) - 1.0).abs() < 1e-9);
+}
+
+/* Two classes, one table: a ray row that reads through the cache is gated at
+   60 %, because measured hosts differ by about 28 % on exactly those rows while
+   the CPU speed is the same. The ceiling still has to catch a doubling. */
+#[test]
+fn a_planted_hundred_percent_regression_on_a_memory_row_still_fails_at_sixty_percent() {
+    let baseline = baseline();
+    let today: Vec<Row> = baseline
+        .iter()
+        .map(|row| {
+            let factor = if row.name == "raycast hit" { 2.0 } else { 1.0 };
+            Row::new(row.name.as_str(), row.count, row.ns * factor)
+        })
+        .collect();
+    let (scale, failed) = failures(&baseline, &today);
+    assert!((scale - 1.0).abs() < 1e-9, "a same-speed host is not scaled");
+    assert_eq!(failed.len(), 1, "exactly the planted row fails: {failed:?}");
+    assert_eq!(failed[0].name, "raycast hit");
+    assert_eq!(failed[0].class, Class::Memory, "a 317 ns ray row is memory class");
+    assert!(
+        (failed[0].allowed / failed[0].baseline - 1.6).abs() < 0.02,
+        "its limit is 1.60x the baseline: {:.3}",
+        failed[0].allowed / failed[0].baseline
+    );
+    assert!(failed[0].delta > 99.0, "the log shows the real change: {}", failed[0].delta);
+}
+
+/* The same runner class that failed run 49135810823: 28 % slower on the memory
+   path, at the same CPU speed, with the code unchanged on one row and a real
+   30 % slowdown planted on another. The planted 30 % must pass the memory
+   ceiling, and a CPU row of the same +30 % must still fail it, which is what
+   makes the two limits two limits and not one loose one. */
+#[test]
+fn a_planted_thirty_percent_memory_slowdown_on_a_slow_runner_passes() {
+    let baseline = baseline();
+    const HOST: f64 = 1.28;
+    let today: Vec<Row> = baseline
+        .iter()
+        .map(|row| {
+            let factor = if row.name == CALIBRATION {
+                HOST
+            } else if row.name == "raycast hit" || row.name == "sector load" {
+                HOST * 1.30
+            } else {
+                HOST
+            };
+            Row::new(row.name.as_str(), row.count, row.ns * factor)
+        })
+        .collect();
+    let scale = scale(&baseline, &today);
+    assert!((scale - HOST).abs() < 1e-9, "the gate reads the host: {scale}");
+    let compared = verdicts(&baseline, &today, scale);
+    let memory = compared.iter().find(|v| v.name == "raycast hit").unwrap();
+    let cpu = compared.iter().find(|v| v.name == "sector load").unwrap();
+    assert!((memory.delta - 30.0).abs() < 0.5, "the memory row reads +30 %: {}", memory.delta);
+    assert_eq!(memory.class, Class::Memory);
+    assert!(!memory.failed, "30 % on a memory row passes at 60 %: {memory:?}");
+    assert!(cpu.failed, "30 % on a cpu row still fails at 25 %: {cpu:?}");
+    assert_eq!(class("raycast miss", 26.2), Class::Cheap, "a 26 ns ray row is cheap class");
+    assert_eq!(class("sector load", 40.0), Class::Cheap);
 }

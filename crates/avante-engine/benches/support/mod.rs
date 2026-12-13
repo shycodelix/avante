@@ -255,8 +255,14 @@ fn check_baseline(path: &str, results: &[Result]) -> usize {
             ""
         };
         println!(
-            "bench: {mark}{} @ {} is {:+.1}% ({:.1} ns, baseline {:.1} ns, limit {:.1} ns)",
-            verdict.name, verdict.count, verdict.delta, verdict.today, verdict.baseline, verdict.allowed
+            "bench: {mark}[{}] {} @ {} is {:+.1}% ({:.1} ns, baseline {:.1} ns, limit {:.1} ns)",
+            verdict.class.label(),
+            verdict.name,
+            verdict.count,
+            verdict.delta,
+            verdict.today,
+            verdict.baseline,
+            verdict.allowed
         );
     }
     for row in today.iter().filter(|row| row.name != CALIBRATION) {
@@ -274,8 +280,9 @@ fn check_baseline(path: &str, results: &[Result]) -> usize {
     }
     if failures == 0 {
         println!(
-            "bench: {compared} queries within {:.0}% of {path} ({:.0}x below {CHEAP_NS:.0} ns)",
+            "bench: {compared} queries within {:.0}% of {path} (memory rows {:.0}%, cheap rows {:.0}x below {CHEAP_NS:.0} ns)",
             (REGRESSION - 1.0) * 100.0,
+            (bench_gate::MEMORY_REGRESSION - 1.0) * 100.0,
             CHEAP_REGRESSION
         );
     } else {
