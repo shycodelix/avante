@@ -70,6 +70,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-09
 
+### Playwright
+
+- Licence: Apache-2.0
+- Licence text: https://github.com/microsoft/playwright/blob/main/LICENSE
+- Source: https://github.com/microsoft/playwright
+- Copyright: Microsoft Corporation
+- Modified: no
+- Added: 2026-12-12
+- Note: Ava's headless browser (her worker process) and the capture/bench jobs. Free and open source, no Pro tier.
+
 ### React
 
 - Licence: MIT
@@ -193,16 +203,6 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 
 ## Code
 
-### Original work in this repository
-
-- Licence: CC0-1.0
-- Licence text: https://creativecommons.org/publicdomain/zero/1.0/
-- Source: this repository
-- Copyright: shycodelix
-- Modified: yes
-- Added: 2026-12-09
-- Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
-
 ### Auto-Editor
 
 - Licence: Unlicense
@@ -212,6 +212,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-12
 - Note: Studied for the keep/cut label and dead-air margin model. Ideas only.
+
+### Chopify
+
+- Licence: MIT
+- Licence text: https://github.com/mehbul/chopify/blob/main/LICENSE
+- Source: https://github.com/mehbul/chopify
+- Copyright: Mehbul Islam
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for resumable checkpoints, layered brand presets and the SRT-edit contract. Ideas only.
 
 ### clipfarm media table
 
@@ -243,16 +253,6 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only.
 
-### Chopify
-
-- Licence: MIT
-- Licence text: https://github.com/mehbul/chopify/blob/main/LICENSE
-- Source: https://github.com/mehbul/chopify
-- Copyright: Mehbul Islam
-- Modified: no
-- Added: 2026-12-12
-- Note: Studied for resumable checkpoints, layered brand presets and the SRT-edit contract. Ideas only.
-
 ### Open Clipper
 
 - Licence: MIT
@@ -263,15 +263,15 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for retained layout decision reasons in the job file. Ideas only.
 
-### ShortsFlow
+### Original work in this repository
 
-- Licence: MIT
-- Licence text: https://github.com/ghost1412/shortsflow/blob/main/LICENSE
-- Source: https://github.com/ghost1412/shortsflow
-- Copyright: ghost1412
-- Modified: no
-- Added: 2026-12-12
-- Note: Studied for the clipfarm autoclipper (MCP job shape, per-clip fix pattern). Ideas only; no code copied.
+- Licence: CC0-1.0
+- Licence text: https://creativecommons.org/publicdomain/zero/1.0/
+- Source: this repository
+- Copyright: shycodelix
+- Modified: yes
+- Added: 2026-12-09
+- Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
 
 ### Rune
 
@@ -282,6 +282,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: yes
 - Added: 2026-12-09
 - Note: Pinned, not vendored. The shape of @avante/ui-rune (spring presets, neutral tokens, focus stack) is adapted from it.
+
+### ShortsFlow
+
+- Licence: MIT
+- Licence text: https://github.com/ghost1412/shortsflow/blob/main/LICENSE
+- Source: https://github.com/ghost1412/shortsflow
+- Copyright: ghost1412
+- Modified: no
+- Added: 2026-12-12
+- Note: Studied for the clipfarm autoclipper (MCP job shape, per-clip fix pattern). Ideas only; no code copied.
 
 ## Full licence texts that travel with the files
 
