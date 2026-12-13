@@ -1,0 +1,197 @@
+{
+  "about": "The fixture the memory search is measured on. Each question asks for one fact without using its words: a synonym, a different word order, a different inflection, or a wider question. `want` is a substring only the right fact carries. 20 questions, read by scripts/test-ava-autonomy.mjs.",
+  "facts": [
+    {
+      "who": "andy",
+      "day": "2026-12-01",
+      "text": "The deploy waits until the card move clears, because the licence is not signed yet."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-02",
+      "text": "A workflow file cannot be pushed by a workflow; Buffy lands it with the GitHub app."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-03",
+      "text": "The fold keeps every open question, every sha and every check result, each once."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-04",
+      "text": "Search costs nothing: it runs offline from an index in the repo, with no key and no network call."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-05",
+      "text": "Forget removes the given ids and nothing else, and a forgotten id leaves a journal record."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-06",
+      "text": "The note list is the live facts, one per line, oldest first, exactly as saved."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-07",
+      "text": "Andy works from Batangas and Makati, and his timezone is Asia/Manila."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-08",
+      "text": "npm test is red only in the sdk part on a machine without cargo."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-09",
+      "text": "The site head is f2d4bb8f and stays until the room pass lands."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-09",
+      "text": "A pass must never push a secret or print a token."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-10",
+      "text": "The ladder has three rungs: alone, tell, and ask."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-10",
+      "text": "A lesson is read before the module is touched, and a stale lesson is never used."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-11",
+      "text": "The ledger row is marked done only with a commit and a check that ran."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-11",
+      "text": "Motion is never reduced, at any screen size or device."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-11",
+      "text": "The engine budget is 96 kB of wasm, and the build is 87 kB."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-12",
+      "text": "The room pass measured 390 at two device pixels and 1440 at one."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-12",
+      "text": "Pull requests are never used; a pass pushes straight to master after the gate."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-12",
+      "text": "A fact that is replaced keeps its line in the journal and is only never read again."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-13",
+      "text": "The daily allowance can run out mid-pass, so a pass stops cleanly and says what is left."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-13",
+      "text": "Free and open source only: no paid pack, plan or Pro tier."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-13",
+      "text": "The bot answers in lowercase, short lines and no emoji."
+    },
+    {
+      "who": "buffy",
+      "day": "2026-12-13",
+      "text": "Two screenshots of a moving element measure the movement, not the element."
+    }
+  ],
+  "questions": [
+    {
+      "q": "when can the deploy ship",
+      "want": "card move clears"
+    },
+    {
+      "q": "who lands a workflow file",
+      "want": "GitHub app"
+    },
+    {
+      "q": "does compaction keep open questions",
+      "want": "every open question"
+    },
+    {
+      "q": "is finding a fact free and offline",
+      "want": "costs nothing"
+    },
+    {
+      "q": "how do I remove a fact",
+      "want": "removes the given ids"
+    },
+    {
+      "q": "what is in the note list each turn",
+      "want": "oldest first"
+    },
+    {
+      "q": "where does andy work",
+      "want": "Batangas"
+    },
+    {
+      "q": "why is npm test red here",
+      "want": "without cargo"
+    },
+    {
+      "q": "which site commit is live",
+      "want": "f2d4bb8f"
+    },
+    {
+      "q": "can a pass print a token",
+      "want": "print a token"
+    },
+    {
+      "q": "how many rungs does the ladder have",
+      "want": "three rungs"
+    },
+    {
+      "q": "what is read before touching a module",
+      "want": "stale lesson"
+    },
+    {
+      "q": "when is a ledger row done",
+      "want": "commit and a check"
+    },
+    {
+      "q": "can motion be reduced on a small screen",
+      "want": "never reduced"
+    },
+    {
+      "q": "how big is the engine wasm budget",
+      "want": "96 kB"
+    },
+    {
+      "q": "what did the room pass measure",
+      "want": "two device pixels"
+    },
+    {
+      "q": "are pull requests used",
+      "want": "straight to master"
+    },
+    {
+      "q": "what happens to an older fact that a newer one replaces",
+      "want": "keeps its line"
+    },
+    {
+      "q": "what if the daily allowance runs out mid-pass",
+      "want": "stops cleanly"
+    },
+    {
+      "q": "is there a paid tier",
+      "want": "no paid pack"
+    }
+  ]
+}

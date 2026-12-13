@@ -26,6 +26,8 @@
    learned nothing writes nothing.
    --------------------------------------------------------------------------- */
 
+import { buildIndex, queryIndex } from "./recall.js";
+
 /** Where the lesson base lives, relative to the repo root. */
 export const LESSONS_PATH = "knowledge/LESSONS.md";
 
@@ -113,14 +115,22 @@ export function before(entries = [], path) {
   });
 }
 
-/** Free-text search over live entries: every word must appear somewhere in the entry. */
-export function search(entries = [], query = "") {
-  const words = String(query).toLowerCase().split(/\s+/).filter(Boolean);
-  return entries.filter((entry) => {
-    if (staleAt(entry).stale) return false;
-    const hay = `${entry.module} ${entry.trap} ${entry.check} ${entry.proof}`.toLowerCase();
-    return words.every((word) => hay.includes(word));
-  });
+/**
+ * Search the live entries by meaning. The old filter demanded every word as a
+ * substring; it is folded into one ranker with the memory search (BM25 over the
+ * words plus cosine over the letters), so there is one way to find a thing and
+ * a query that spells it differently still finds it. A stale entry is not a
+ * document, so it can never be returned.
+ */
+export function search(entries = [], query = "", { limit = 8 } = {}) {
+  const live = entries.filter((entry) => !staleAt(entry).stale);
+  const docs = live.map((entry) => ({
+    id: entry.id,
+    kind: "lesson",
+    label: entry.module,
+    text: `${entry.module} ${entry.trap} ${entry.check} ${entry.proof}`,
+  }));
+  return queryIndex(buildIndex(docs), query, { limit }).map((hit) => live.find((entry) => entry.id === hit.id));
 }
 
 /** The next free id, zero-padded, so a merge and an append can share one counter. */

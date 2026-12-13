@@ -27,3 +27,10 @@ trap: fast-check's fc.double yields NaN unless noNaN is set, so a property over 
 check: for s in 1 2 3 4 5; do FC_SEED=$s node --test scripts/test-room07-skills.mjs; done
 proof: 3e5bcffc
 status: live
+
+## k-0004
+module: packages/avante-engine-sdk/src/recall.js
+trap: A trigram cosine over every candidate costs more than the index saves. The first version scored all 11 000 documents of the speed fixture and answered in 22 ms, ten times over the budget, because each document paid for a Map lookup per query trigram.
+check: node --test scripts/test-ava-autonomy.mjs (search answers in under a millisecond at 1 000 facts and 10 000 passages)
+proof: R-070
+status: live

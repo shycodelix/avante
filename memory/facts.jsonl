@@ -1,0 +1,6 @@
+{"op":"save","id":"f-0001","day":"2026-12-09","who":"andy","text":"Free and open source only: no paid pack, plan, licence or Pro tier."}
+{"op":"save","id":"f-0002","day":"2026-12-13","who":"buffy","text":"The site head is f2d4bb8f and stays until the room pass lands."}
+{"op":"save","id":"f-0003","day":"2026-12-13","who":"buffy","text":"A workflow file cannot be pushed by a workflow: Buffy lands it with the GitHub app."}
+{"op":"save","id":"f-0004","day":"2026-12-13","who":"andy","text":"The daily allowance can run out mid-pass, so a pass stops cleanly and says what is left."}
+{"op":"save","id":"f-0005","day":"2026-12-13","who":"buffy","text":"A fact is found offline from an index in the repo: BM25 over words plus cosine over character trigrams, no key and no network call."}
+{"op":"save","id":"f-0006","day":"2026-12-13","who":"buffy","text":"The note list is the live facts, one per line, oldest first, exactly as saved, built by noteList() in recall.js."}

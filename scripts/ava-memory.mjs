@@ -1,23 +1,35 @@
 #!/usr/bin/env node
 /* ---------------------------------------------------------------------------
-   ava-memory — mirror memory/*.md into AVA_MEMORY.md.
+   ava-memory — the facts Ava keeps, and the mirror of memory/*.md.
 
-   `AVA_MEMORY.md` is the live brain the brief (section 21.2) names. Its
-   hand-written half — identity, where things live — is the file's own text and
-   this script never touches it. The four `memory/*.md` files are mirrored
-   below a generated marker, so the private files cannot drift from the public
-   copy and a person's edit to the top of the file survives a regeneration.
+   Two jobs, one command:
 
-     node scripts/ava-memory.mjs --write   refresh the mirrored section
-     node scripts/ava-memory.mjs --check   fail when the two disagree
+     node scripts/ava-memory.mjs save "the words, exactly" --who andy --day 2026-12-13
+     node scripts/ava-memory.mjs save "…" --replaces f-0003
+     node scripts/ava-memory.mjs search "which commit is live"
+     node scripts/ava-memory.mjs forget f-0002 p-1a2b3c4d
+     node scripts/ava-memory.mjs notes
+     node scripts/ava-memory.mjs list
+     node scripts/ava-memory.mjs --write   refresh the mirror in AVA_MEMORY.md
+     node scripts/ava-memory.mjs --check   fail when the mirror is stale
+
+   The fact journal is `memory/facts.jsonl` and only ever grows: a save is a
+   line, a replace is a line, a forget is a line. The facts' own words are never
+   rewritten. `notes` prints the note list that goes in front of Ava every turn:
+   the live facts, one per line, oldest first, exactly as saved.
    --------------------------------------------------------------------------- */
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
+import {
+  FACTS_PATH, PASSAGE_SOURCES, forgetIds, liveFacts, noteList, passages, readJournal, saveFact, searchMemory,
+} from "../packages/avante-engine-sdk/src/recall.js";
+
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const OUT = join(ROOT, "AVA_MEMORY.md");
+const FACTS = join(ROOT, FACTS_PATH);
 
 export const START = "<!-- generated:memory-mirror:start -->";
 export const END = "<!-- generated:memory-mirror:end -->";
@@ -33,15 +45,10 @@ export const SOURCES = [
 /** The hand-written part: everything before the generated marker. */
 export function lead(text) {
   const at = text.indexOf(START);
-  const head = at >= 0 ? text.slice(0, at) : text;
-  return head.trimEnd();
+  return (at >= 0 ? text.slice(0, at) : text).trimEnd();
 }
 
-/**
- * The file's new text: the lead unchanged, then the four sources under the
- * marker. The first heading of each source is dropped because the section
- * heading here already says it; every other line is kept verbatim.
- */
+/** The file's new text: the lead unchanged, then the four sources under the marker. */
 export function render(root = ROOT) {
   const current = existsSync(OUT) ? readFileSync(OUT, "utf8") : "# Ava's memory\n";
   const parts = [lead(current), "", START, ""];
@@ -56,19 +63,73 @@ export function render(root = ROOT) {
   return `${parts.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd()}\n`;
 }
 
-const arg = process.argv[2] || "--check";
-const text = render();
-if (arg === "--write") {
+const flag = (name) => {
+  const at = process.argv.indexOf(`--${name}`);
+  return at >= 0 ? process.argv[at + 1] : "";
+};
+
+const readFacts = () => (existsSync(FACTS) ? readFileSync(FACTS, "utf8") : "");
+const writeFacts = (text) => writeFileSync(FACTS, text, "utf8");
+
+/** Every memory file, as a map of path to text, for the passage index. */
+function passageFiles() {
+  const files = {};
+  for (const path of PASSAGE_SOURCES) {
+    const full = join(ROOT, path);
+    if (existsSync(full)) files[path] = readFileSync(full, "utf8");
+  }
+  return files;
+}
+
+const [command, ...rest] = process.argv.slice(2);
+
+if (command === "--write") {
+  const text = render();
   writeFileSync(OUT, text);
   console.log(`ava-memory: wrote AVA_MEMORY.md (${text.split("\n").length} lines)`);
-} else if (arg === "--check") {
+} else if (command === "--check" || command === undefined) {
+  const text = render();
   const current = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";
   if (current !== text) {
     console.error("ava-memory: AVA_MEMORY.md is stale. Run: node scripts/ava-memory.mjs --write");
     process.exit(1);
   }
   console.log("ava-memory: AVA_MEMORY.md matches memory/*.md");
+} else if (command === "save") {
+  const words = rest.filter((word, at) => !word.startsWith("--") && !(at && rest[at - 1].startsWith("--"))).join(" ");
+  const out = saveFact(readFacts(), {
+    text: words,
+    who: flag("who"),
+    day: flag("day") || new Date().toISOString().slice(0, 10),
+    replaces: flag("replaces"),
+  });
+  if (out.created) writeFacts(out.text);
+  console.log(`${out.created ? "saved" : "already saved as"} ${out.id}`);
+} else if (command === "search") {
+  const query = rest.join(" ");
+  const hits = searchMemory(readFacts(), passageFiles(), query, { limit: 8 });
+  if (!hits.length) console.log(`no fact or passage means "${query}"`);
+  for (const hit of hits) {
+    console.log(`${hit.id} · ${hit.kind} · ${hit.score.toFixed(3)} · ${hit.label} · ${hit.text.slice(0, 120)}`);
+  }
+  console.log(`${hits.length} hit(s) for "${query}"`);
+} else if (command === "forget") {
+  const out = forgetIds(readFacts(), rest);
+  if (out.count) writeFacts(out.text);
+  console.log(`forgot ${out.count} of ${rest.length}: ${out.forgotten.join(" ") || "nothing"}`);
+} else if (command === "notes") {
+  const lines = noteList(readFacts());
+  for (const line of lines) console.log(line);
+  console.log(`${lines.length} note(s)`);
+} else if (command === "list") {
+  const state = readJournal(readFacts());
+  for (const fact of state.facts) {
+    const gone = fact.gone ? "forgotten" : fact.replacedBy ? `replaced by ${fact.replacedBy}` : "live";
+    console.log(`${fact.id} · ${fact.day} · ${fact.who} · ${gone} · ${fact.text}`);
+  }
+  const kept = passages(passageFiles()).filter((passage) => !state.gone.has(passage.id));
+  console.log(`${liveFacts(readFacts()).length} live fact(s), ${kept.length} passage(s)`);
 } else {
-  console.error("ava-memory: use --write or --check");
-  process.exit(2);
+  console.error("usage: ava-memory <save|search|forget|notes|list|--write|--check> …");
+  process.exitCode = 2;
 }

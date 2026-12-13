@@ -29,6 +29,9 @@ import {
   before, mergeLesson, parseLessons, renderLessons, search, staleAt, staleLesson,
 } from "../packages/avante-engine-sdk/src/knowledge.js";
 import { compact, checkpointText, factsFrom } from "../packages/avante-engine-sdk/src/compaction.js";
+import {
+  buildIndex, forgetIds, liveFacts, noteList, passages, queryIndex, readJournal, saveFact, searchMemory,
+} from "../packages/avante-engine-sdk/src/recall.js";
 
 const table = loadAuthority();
 const LEDGER = "ROADMAP_LEDGER.md";
@@ -240,6 +243,206 @@ test("compaction run twice writes the same summary, not two", () => {
   assert.equal(grown.checkpoints.length, 2);
   assert.equal(grown.checkpoints[0].text, once.checkpoints[0].text, "the first summary carried forward verbatim");
   assert.ok(checkpointText(grown).includes("who signs the licence?"));
+});
+
+/* ---------------------------------------------------- 4. memory that lasts --- */
+
+/** A tiny seeded generator, so a property test is random and still repeatable. */
+function dice(seed) {
+  let state = seed >>> 0;
+  return () => ((state = (Math.imul(state, 1103515245) + 12345) >>> 0) / 4294967296);
+}
+
+const WORDS = "licence card move deploy waits fold keeps open question sha check ledger row ladder rung lesson trap stale module gate motion engine budget wasm room pixel Andy Batangas Manila cargo build token secret repo commit".split(" ");
+
+function sentence(random) {
+  const count = 4 + Math.floor(random() * 8);
+  const parts = [];
+  for (let i = 0; i < count; i += 1) parts.push(WORDS[Math.floor(random() * WORDS.length)]);
+  return parts.join(" ");
+}
+
+test("a saved fact reads back byte-identical, and saving it twice does not duplicate the note list", () => {
+  // Words as given: leading and trailing spaces, a tab, and text that is not ASCII.
+  const odd = "  Licence: MIT.\tCafé ± 3 · 中文 and an em dash — kept.  ";
+  const first = saveFact("", { text: odd, who: "andy", day: "2026-12-13" });
+  assert.equal(first.created, true);
+  const stored = readJournal(first.text).facts.find((fact) => fact.id === first.id);
+  assert.equal(stored.text, odd, "the fact reads back byte for byte");
+  assert.equal(stored.who, "andy");
+  assert.equal(stored.day, "2026-12-13");
+
+  // The same words again is the same fact: no second line, no second note.
+  const twice = saveFact(first.text, { text: odd, who: "buffy", day: "2026-12-14" });
+  assert.equal(twice.created, false);
+  assert.equal(twice.id, first.id);
+  assert.equal(twice.text, first.text, "saving it again writes nothing");
+  assert.deepEqual(noteList(twice.text), [odd], "the note list holds it once");
+
+  // A property: 200 random facts, each read back whole, each noted once.
+  const random = dice(20261213);
+  let journal = "";
+  const saved = [];
+  for (let i = 0; i < 200; i += 1) {
+    const text = `fact ${i}: ${sentence(random)}`;
+    const out = saveFact(journal, { text, who: i % 2 ? "andy" : "buffy", day: `2026-12-${String(1 + (i % 13)).padStart(2, "0")}` });
+    assert.equal(out.created, true);
+    journal = out.text;
+    saved.push(text);
+  }
+  const notes = noteList(journal);
+  assert.equal(notes.length, saved.length, "every distinct fact is one note");
+  for (const text of saved) assert.ok(notes.includes(text), `the note list holds exactly: ${text.slice(0, 30)}`);
+  assert.equal(new Set(notes).size, notes.length, "no note twice");
+  assert.equal(liveFacts(journal).length, saved.length);
+  // Saving all 200 again adds nothing at all.
+  let again = journal;
+  for (const text of saved) again = saveFact(again, { text }).text;
+  assert.equal(again, journal, "no second copy of any fact");
+
+  // One fact is one line, so a fact with a break is refused, not folded.
+  assert.throws(() => saveFact("", { text: "a\nb" }), /one line/);
+  assert.throws(() => saveFact("", { text: "   " }), /needs words/);
+  assert.throws(() => saveFact(journal, { text: "new", replaces: "f-9999" }), /no fact f-9999/);
+});
+
+test("a forget is total: search finds nothing and the note list holds nothing", () => {
+  const files = {
+    "memory/rules.md": "The licence is signed only after the card move clears, and the deploy waits for it.\n\nA second passage about the ladder and its three rungs, which is long enough to index.",
+    "memory/andy.md": "Andy works from Batangas and Makati, and his timezone is Asia/Manila.",
+  };
+  let journal = saveFact("", { text: "The deploy waits until the card move clears, because the licence is not signed yet.", who: "andy", day: "2026-12-01" }).text;
+  journal = saveFact(journal, { text: "Andy works from Batangas and Makati, and his timezone is Asia/Manila.", who: "andy", day: "2026-12-07" }).text;
+  const before = searchMemory(journal, files, "when can the deploy ship", { limit: 5 });
+  const factHit = before.find((hit) => hit.kind === "fact");
+  assert.ok(factHit, "the fact is found before the forget");
+  const passageHit = searchMemory(journal, files, "three rungs of the ladder", { limit: 5 }).find((hit) => hit.kind === "passage");
+  assert.ok(passageHit, "the passage is found before the forget");
+
+  const out = forgetIds(journal, [factHit.id, passageHit.id]);
+  assert.equal(out.count, 2, "the count says how many were forgotten");
+  journal = out.text;
+  assert.equal(readJournal(journal).gone.has(factHit.id), true);
+
+  // The proof: the same query, after the forget, returns neither.
+  for (const query of ["when can the deploy ship", "deploy", "card move", "three rungs of the ladder"]) {
+    const hits = searchMemory(journal, files, query, { limit: 8 });
+    assert.equal(hits.some((hit) => hit.id === factHit.id), false, `no fact for "${query}"`);
+    assert.equal(hits.some((hit) => hit.id === passageHit.id), false, `no passage for "${query}"`);
+  }
+  // And the note list no longer holds it.
+  assert.equal(noteList(journal).some((line) => line.includes("card move clears")), false);
+  // A second forget of the same ids forgets nothing and writes nothing.
+  const twice = forgetIds(journal, [factHit.id]);
+  assert.equal(twice.count, 0);
+  assert.equal(twice.text, journal, "a second forget writes no line");
+  // Only those ids went: the other fact is still live and still found.
+  assert.equal(liveFacts(journal).length, 1);
+  assert.ok(searchMemory(journal, files, "where does andy work", { limit: 3 }).some((hit) => hit.text.includes("Batangas")));
+  assert.throws(() => forgetIds(journal, ["f-9999"]), /no fact or passage f-9999/);
+});
+
+test("the note list is stable: twice the same bytes, and the order is not the file's order", () => {
+  let journal = "";
+  const facts = [
+    { text: "The oldest fact about the card move.", day: "2026-11-01" },
+    { text: "A middle fact about the ledger row.", day: "2026-12-01" },
+    { text: "A newer fact about the engine budget.", day: "2026-12-10" },
+  ];
+  for (const fact of facts) journal = saveFact(journal, { ...fact, who: "buffy" }).text;
+  const once = noteList(journal);
+  assert.deepEqual(once, [facts[0].text, facts[1].text, facts[2].text], "oldest first");
+  assert.deepEqual(noteList(journal), once, "built twice, the same bytes");
+
+  // The order is (day, id), not the order of the journal's lines.
+  const lines = journal.trimEnd().split("\n");
+  const shuffled = `${[...lines].reverse().join("\n")}\n`;
+  assert.deepEqual(noteList(shuffled), once, "the file's line order does not matter");
+  const rotated = `${[...lines.slice(1), lines[0]].join("\n")}\n`;
+  assert.deepEqual(noteList(rotated), once);
+
+  // A replaced fact leaves the notes but keeps its line in the journal.
+  const replaced = saveFact(journal, { text: "The card move cleared; the licence is signed.", day: "2026-12-13", who: "andy", replaces: readJournal(journal).facts[0].id });
+  assert.equal(replaced.created, true);
+  const notes = noteList(replaced.text);
+  assert.equal(notes.includes(facts[0].text), false, "the older fact is not read again");
+  assert.ok(replaced.text.includes(JSON.stringify(facts[0].text).slice(1, -1)), "its line stays in the journal");
+  assert.equal(notes[notes.length - 1], "The card move cleared; the licence is signed.", "the newer fact is in its day's place");
+  assert.equal(new Set(notes).size, notes.length);
+
+  // A property: 50 random journals, one note per distinct fact, in day order.
+  const random = dice(424242);
+  let seeded = "";
+  for (let i = 0; i < 50; i += 1) {
+    seeded = saveFact(seeded, { text: `note ${i}: ${sentence(random)}`, day: `2026-12-${String(1 + (i % 13)).padStart(2, "0")}`, who: "buffy" }).text;
+  }
+  const first = noteList(seeded);
+  assert.equal(first.length, 50);
+  const days = liveFacts(seeded).map((fact) => fact.day).sort();
+  const inOrder = [...liveFacts(seeded)].sort((a, b) => a.day.localeCompare(b.day) || a.id.localeCompare(b.id, "en", { numeric: true })).map((fact) => fact.text);
+  assert.deepEqual(first, inOrder);
+  assert.equal(days.length, 50);
+  assert.deepEqual(noteList(seeded), first);
+});
+
+test("a fact is found by meaning, not only by its words: 20 questions", () => {
+  const fixture = JSON.parse(readFileSync("qa/recall/questions.json", "utf8"));
+  let journal = "";
+  for (const fact of fixture.facts) journal = saveFact(journal, { text: fact.text, who: fact.who, day: fact.day }).text;
+  let hit = 0;
+  let top = 0;
+  const misses = [];
+  for (const question of fixture.questions) {
+    const hits = searchMemory(journal, {}, question.q, { limit: 3 });
+    const at = hits.findIndex((found) => found.text.includes(question.want));
+    if (at >= 0) {
+      hit += 1;
+      if (at === 0) top += 1;
+    } else {
+      misses.push(question.q);
+    }
+  }
+  console.log(`memory search on qa/recall/questions.json: ${hit} of ${fixture.questions.length} questions answered in the top 3 (${top} at rank 1), ${fixture.facts.length} facts, no network, no key`);
+  assert.ok(hit >= 15, `at least 15 of 20 by meaning, measured ${hit}`);
+  if (misses.length) console.log(`  missed: ${misses.join(" | ")}`);
+});
+
+test("search answers in under a millisecond at 1 000 facts and 10 000 passages", () => {
+  const source = ["memory/andy.md", "memory/rules.md", "memory/decisions.md", "memory/lessons.md", "knowledge/LESSONS.md", "AVA.md"]
+    .map((path) => readFileSync(path, "utf8")).join(" ");
+  const words = source.toLowerCase().match(/[a-z0-9]{3,}/g);
+  const random = dice(90210);
+  const pick = () => words[Math.floor(random() * words.length)];
+  const say = (count) => Array.from({ length: count }, pick).join(" ");
+  const docs = [];
+  for (let i = 0; i < 1000; i += 1) docs.push({ id: `f-${i}`, kind: "fact", text: say(12) });
+  for (let i = 0; i < 10000; i += 1) docs.push({ id: `p-${i}`, kind: "passage", text: say(45) });
+  const built = performance.now();
+  const index = buildIndex(docs);
+  const buildMs = performance.now() - built;
+  const queries = [
+    "when can the deploy ship", "who lands a workflow file", "which commit is live on the site",
+    "how do i forget a fact", "what is the wasm budget", "why is npm test red",
+    "where does andy work", "can a pass print a token", "how many rungs does the ladder have",
+    "when is a ledger row done",
+  ];
+  // Warm the code paths first, as a real pass would, then measure.
+  for (let i = 0; i < 5; i += 1) for (const query of queries) queryIndex(index, query);
+  const times = [];
+  for (let round = 0; round < 30; round += 1) {
+    for (const query of queries) {
+      const start = performance.now();
+      queryIndex(index, query, { limit: 8 });
+      times.push(performance.now() - start);
+    }
+  }
+  times.sort((a, b) => a - b);
+  const mean = times.reduce((sum, value) => sum + value, 0) / times.length;
+  const p95 = times[Math.floor(times.length * 0.95)];
+  console.log(`memory search at ${docs.length} documents (1 000 facts, 10 000 passages): index build ${buildMs.toFixed(0)} ms, ${times.length} queries, mean ${mean.toFixed(3)} ms, p50 ${times[Math.floor(times.length / 2)].toFixed(3)} ms, p95 ${p95.toFixed(3)} ms, worst ${times[times.length - 1].toFixed(3)} ms`);
+  assert.ok(mean < 1, `mean under a millisecond, measured ${mean.toFixed(3)}`);
+  assert.ok(p95 < 1, `95 out of 100 under a millisecond, measured ${p95.toFixed(3)}`);
+  assert.equal(passages({ "memory/a.md": "one\n\ntwo is long enough to be a passage\n\nthree is long enough too" }).length, 2, "a short block is not a passage");
 });
 
 /* -------------------------------------------------------------- numbers --- */

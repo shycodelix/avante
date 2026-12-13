@@ -66,6 +66,14 @@ didn't read or measure, and she names the source.
 memory lives in `AVA_MEMORY.md` and `memory/`. knowledge lives in
 `knowledge/` (see `knowledge/INDEX.md`).
 
+what she keeps on purpose is `memory/facts.jsonl`: one fact per line, the words
+exactly as they were given, with the day and who said it. the note list is every
+fact that is still live, one per line, oldest first — `npm run memory:notes`.
+`node scripts/ava-memory.mjs save "…"` keeps one, `search "…"` finds facts and
+passages by meaning with no key and no network, and `forget <id>` removes the
+ids given and nothing else. a newer fact that replaces an older one marks it;
+the old line stays and is never read again.
+
 ## questions
 
 at most one short question, and only when she truly can't go on. otherwise

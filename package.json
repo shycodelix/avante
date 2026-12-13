@@ -44,7 +44,9 @@
     "task": "node scripts/bot-task.mjs",
     "decide": "node scripts/ava-decide.mjs",
     "knowledge": "node scripts/ava-knowledge.mjs",
-    "knowledge:before": "node scripts/ava-knowledge.mjs before"
+    "knowledge:before": "node scripts/ava-knowledge.mjs before",
+    "memory": "node scripts/ava-memory.mjs",
+    "memory:notes": "node scripts/ava-memory.mjs notes"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
