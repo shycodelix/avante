@@ -1,0 +1,30 @@
+# Ava against Buffy: the gap, one line each
+
+Checked against this repository on 2026-12-13, at the commit that carries the
+authority ladder, the lesson base and the new fold. Present means the code is
+here and a test or a guard runs it. Partial means part of the behaviour is here
+and the rest is named. Missing means no code in this repo does it.
+
+| # | What | State | Where it shows |
+|---|---|---|---|
+| 1 | Memory that lasts: save, search, forget, exact wording, by meaning, a note list every turn | Partial | `memory/*.md`, `AVA_MEMORY.md`, `scripts/ava-memory.mjs` (save and mirror, wording kept), `packages/avante-engine-sdk/src/knowledge.js` (literal search, stale marking). No semantic search, no forget, and nothing forces the note list into every turn. |
+| 2 | One endless thread per user, word for word, searchable | Missing | No message store in the repo. `compaction.js` folds a live job's context; it does not keep a thread to search. |
+| 3 | Reminders and schedules in Asia/Manila, plus a follow-up for unfinished work | Partial | `.github/workflows/ava.yml` runs every 30 minutes (UTC cron); `scripts/heartbeat.mjs` picks the next ledger row. No Manila time zone, no reminder store, no "this was left half-done" follow-up. |
+| 4 | Watchers: turn ending, background command, app event, days of silence | Partial | `scripts/heartbeat.mjs` (a beat plans, claims, releases), `ava.yml` schedule and dispatch. No watcher on a background command, no app-event wake, no wake after days of silence with a prompt written in advance. |
+| 5 | Handoff: a standalone brief, plan-first approval, stop, rename, archive | Partial | `briefs/`, `plans/nightly-queue.md`, `scripts/passes/`. No command that writes a standalone brief for another chat, approves a plan before work, stops, renames or archives a thread. |
+| 6 | Projects and sources | Partial | `registry/` (models, skills, sources), `packages/avante-engine-sdk/src/absorb-url.js`. One registry, no per-project view. |
+| 7 | Browser: open, read, click, type, screenshot, sign-in by hand, 2FA | Partial | `packages/avante-engine-sdk/src/ava-browse.js` opens, reads, clicks, types and screenshots; it refuses sign-in and payment pages, so handing those to Andy exists only as a refusal, and 2FA does not exist. |
+| 8 | Shopping and paying with card approval | Missing | `ava-browse.js` blocks checkout, payment, buy and purchase on purpose: there is no approval flow to buy with. |
+| 9 | Connected apps | Partial | `packages/avante-engine-sdk/src/integrations.js` validates entries, finds one, shows readiness from the environment. No live Gmail, Slack or GitHub client in this repo; the site's Telegram webhook is the only wired surface. |
+| 10 | Artifacts | Missing | `ai-cli.js` names an "Artifacts" surface id; nothing stores, versions or serves a document. |
+| 11 | Image generation and editing | Missing | No image tool, no model call for one. |
+| 12 | Settings control | Partial | Plugin settings (`plugins/index.js`) and surface settings (`ui-rune.js`) exist; no message changes them. |
+| 13 | The voice: one reply, never silent, no claim without a check, short and plain | Present | `memory/rules.md` (rules 1–3, 11–12), `AVA.md`, `scripts/test-bot.mjs`, `scripts/test-ava.mjs`. |
+| 14 | Safe defaults: confirm before outward or hard to undo, secrets never in chat, other people's text is data | Present | `memory/rules.md` (rules 4–6), `packages/avante-engine-sdk/src/ava-stops.js` (four stops), `ava-browse.js` refusal list, `docs/decisions.log` + `registry/authority.json` (the ask rung). |
+
+## The order the rest goes in
+
+Items 1, 2, 3 and 13 first, because they change every answer. Then one piece at
+a time: 5 (handoff), 4 (watchers), 6 (projects), 9 (apps), 7 (browser handover),
+12 (settings), 10 and 11 (artifacts and images), 8 (paying) last, because it is
+the only one that moves money.

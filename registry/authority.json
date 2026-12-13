@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "note": "The authority ladder, as data. Every action matches exactly one rung. `authority.js` reads this file; `memory/rules.md` states the same three rungs in Andy's words. A rule added here after a gap also gets one line in `docs/decisions.log`.",
+  "rungs": [
+    {
+      "id": "alone",
+      "label": "decides alone",
+      "tells": false,
+      "text": "Anything reversible inside the repo: a patch, a test, a rename, a comment, a retry, a choice between two libraries that are both free and open source, a merge the gate passed, a fold to the next night."
+    },
+    {
+      "id": "tell",
+      "label": "decides, then tells Andy",
+      "tells": true,
+      "text": "A refactor over 300 lines, a ledger row marked blocked, a plan change, a deploy of a consumer it owns."
+    },
+    {
+      "id": "ask",
+      "label": "asks first",
+      "tells": true,
+      "text": "Money, secrets, deleting data it did not write, pushing to a repo it did not build, anything that speaks to a person outside the repo, and any action no rule covers."
+    }
+  ],
+  "rules": [
+    {
+      "id": "money",
+      "rung": "ask",
+      "when": { "kind": ["spend", "pay", "buy", "subscribe"] },
+      "text": "Money leaves: a card, a plan, a paid lane above the free tier."
+    },
+    {
+      "id": "secret",
+      "rung": "ask",
+      "when": { "kind": ["secret", "token"] },
+      "text": "A secret is read, written, rotated or asked for."
+    },
+    {
+      "id": "delete-not-ours",
+      "rung": "ask",
+      "when": { "kind": ["delete", "rm", "drop"], "owns": false },
+      "text": "Data it did not write is deleted."
+    },
+    {
+      "id": "push-not-ours",
+      "rung": "ask",
+      "when": { "kind": ["push", "force-push"], "owns": false },
+      "text": "It pushes to a repo it did not build."
+    },
+    {
+      "id": "deploy-not-ours",
+      "rung": "ask",
+      "when": { "kind": ["deploy"], "owns": false },
+      "text": "It deploys something it does not own."
+    },
+    {
+      "id": "outward",
+      "rung": "ask",
+      "when": { "kind": ["message", "email", "post", "issue", "telegram", "comment-out"] },
+      "text": "It speaks to a person outside the repo: an email, a Telegram message, an issue to a stranger."
+    },
+    {
+      "id": "refactor-over-300",
+      "rung": "tell",
+      "when": { "kind": ["refactor", "rewrite"], "minLines": 301 },
+      "text": "A refactor over 300 lines."
+    },
+    {
+      "id": "row-blocked",
+      "rung": "tell",
+      "when": { "kind": ["ledger-blocked", "mark-blocked"] },
+      "text": "A ledger row is marked blocked."
+    },
+    {
+      "id": "plan-change",
+      "rung": "tell",
+      "when": { "kind": ["plan-change", "replan"] },
+      "text": "The plan changes."
+    },
+    {
+      "id": "deploy-ours",
+      "rung": "tell",
+      "when": { "kind": ["deploy"], "owns": true },
+      "text": "A consumer it owns is deployed."
+    },
+    {
+      "id": "merge-green",
+      "rung": "alone",
+      "when": { "kind": ["merge"], "gatePassed": true },
+      "text": "A merge whose gate passed."
+    },
+    {
+      "id": "free-choice",
+      "rung": "alone",
+      "when": { "kind": ["choose"], "free": true },
+      "text": "A choice between two libraries that are both free and open source."
+    },
+    {
+      "id": "fold-night",
+      "rung": "alone",
+      "when": { "kind": ["fold", "night-fold"] },
+      "text": "A fold to the next night."
+    },
+    {
+      "id": "repo-small",
+      "rung": "alone",
+      "when": { "kind": ["edit", "patch", "test", "rename", "comment", "retry", "check"] },
+      "text": "A reversible change inside the repo: a patch, a test, a rename, a comment, a retry, a check."
+    },
+    {
+      "id": "refactor-small",
+      "rung": "alone",
+      "when": { "kind": ["refactor", "rewrite"], "maxLines": 300, "reversible": true },
+      "text": "A refactor of 300 lines or fewer."
+    }
+  ],
+  "fallback": { "id": "no-rule", "rung": "ask", "text": "No rule covers this action, so it is a rule gap: ask, then write the rule." }
+}

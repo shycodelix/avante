@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "bash scripts/build-avante.sh",
-    "check": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test --test-reporter=spec scripts/test-pin-guard.mjs scripts/test-sources.mjs scripts/test-room-physics.mjs scripts/test-media-compute.mjs scripts/test-media-golden.mjs scripts/test-media-packages.mjs scripts/test-engine-golden.mjs scripts/test-sim.mjs scripts/test-worker.mjs scripts/test-ai-cli.mjs scripts/test-model.mjs scripts/test-plugins.mjs scripts/test-design.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs scripts/test-motion-gate.mjs scripts/test-ava.mjs scripts/test-ava-browse.mjs scripts/test-app-shell.mjs scripts/test-sandbox.mjs scripts/test-site-min.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
-    "check:policy": "node --test scripts/test-policy.mjs scripts/test-intents.mjs scripts/test-plugins.mjs scripts/test-embedded.mjs scripts/test-ava.mjs scripts/test-app-shell.mjs scripts/test-sandbox.mjs scripts/test-site-min.mjs --test-reporter=spec",
+    "check": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test --test-reporter=spec scripts/test-pin-guard.mjs scripts/test-sources.mjs scripts/test-room-physics.mjs scripts/test-media-compute.mjs scripts/test-media-golden.mjs scripts/test-media-packages.mjs scripts/test-engine-golden.mjs scripts/test-sim.mjs scripts/test-worker.mjs scripts/test-ai-cli.mjs scripts/test-model.mjs scripts/test-plugins.mjs scripts/test-design.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs scripts/test-motion-gate.mjs scripts/test-ava.mjs scripts/test-ava-autonomy.mjs scripts/test-ava-browse.mjs scripts/test-app-shell.mjs scripts/test-sandbox.mjs scripts/test-site-min.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+    "check:policy": "node --test scripts/test-policy.mjs scripts/test-intents.mjs scripts/test-plugins.mjs scripts/test-embedded.mjs scripts/test-ava.mjs scripts/test-ava-autonomy.mjs scripts/test-app-shell.mjs scripts/test-sandbox.mjs scripts/test-site-min.mjs --test-reporter=spec",
     "typecheck": "tsc -p tsconfig.types.json",
     "changelog": "node scripts/changelog.mjs",
     "smoke": "node scripts/smoke-avante.mjs",
@@ -41,7 +41,10 @@
     "status": "node scripts/bot-status.mjs --write",
     "sync:all": "node scripts/avante-sync.mjs",
     "jobs": "node scripts/bot-jobs.mjs",
-    "task": "node scripts/bot-task.mjs"
+    "task": "node scripts/bot-task.mjs",
+    "decide": "node scripts/ava-decide.mjs",
+    "knowledge": "node scripts/ava-knowledge.mjs",
+    "knowledge:before": "node scripts/ava-knowledge.mjs before"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

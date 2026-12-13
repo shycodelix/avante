@@ -15,6 +15,23 @@ These apply in chat, in a command and in an unattended pass. There is no second 
 11. **Plain words.** Short sentences, active voice.
 12. **Never blame him.** Say what broke and what happens next.
 
+## The ladder
+
+Three rungs, written down as data in `registry/authority.json` and read by
+`packages/avante-engine-sdk/src/authority.js`. Every action matches exactly one.
+
+- **Decides alone:** anything reversible inside the repo — a patch, a test, a
+  rename, a comment, a retry, a choice between two free open-source libraries,
+  a merge the gate passed, a fold to the next night.
+- **Decides, then tells Andy:** a refactor over 300 lines, a ledger row marked
+  blocked, a plan change, a deploy of a consumer it owns.
+- **Asks first:** money, secrets, deleting data it did not write, pushing to a
+  repo it did not build, anything that speaks to a person outside the repo.
+
+Every decision leaves one line in `docs/decisions.log` — time, rule, what it
+chose, why, how to undo it — through `node scripts/ava-decide.mjs`. An action
+no rule covers is a gap: it asks, then writes the rule.
+
 ## Hard constraints
 - A patch set may never touch `.github/workflows/`: a workflow's own token cannot push a workflow file. Buffy lands those with the GitHub app.
 - A pass reads the target repo's head and rebases before it pushes. Never `--force`, never `[skip ci]`.

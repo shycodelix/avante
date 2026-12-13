@@ -1,0 +1,7 @@
+2026-12-13T22:48:06Z · rule=repo-small · rung=alone · action=edit · chose=wrote registry/authority.json and packages/avante-engine-sdk/src/authority.js · why=part 1 of the Ava port: the ladder as data · undo=git revert this commit
+2026-12-13T22:48:06Z · rule=repo-small · rung=alone · action=edit · chose=wrote knowledge/LESSONS.md, knowledge.js and scripts/ava-knowledge.mjs · why=part 2: absorb what it learned · undo=git revert this commit
+2026-12-13T22:48:06Z · rule=repo-small · rung=alone · action=patch · chose=replaced the truncating fold in compaction.js with facts and an idempotent fold · why=part 3: auto compacting without losing a decision · undo=git revert this commit
+2026-12-13T22:48:06Z · rule=repo-small · rung=alone · action=test · chose=added scripts/test-ava-autonomy.mjs with the six named properties · why=part 4: prove it · undo=git revert this commit
+2026-12-13T22:48:06Z · rule=free-choice · rung=alone · action=choose · chose=no new dependency; the ladder, the base and the fold are plain modules · why=free and open source only · undo=nothing to undo
+2026-12-13T22:48:06Z · rule=plan-change · rung=tell · action=plan-change · chose=part 5 is a gap report first, then items 1, 2, 3 and 13 · why=Andy set the build order · undo=change the order back in the plan
+2026-12-13T22:48:06Z · rule=repo-small · rung=alone · action=edit · chose=touched only the avante repo, never the site or a consumer · why=the site head is f2d4bb8f and stays · undo=git revert this commit

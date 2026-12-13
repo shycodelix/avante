@@ -1,0 +1,17 @@
+{
+  "note": "A real thread from this chat, copied word for word: Andy's two briefs and his acceptance of the room. Used to measure compaction, because no chat transcript is stored in the repo.",
+  "turns": [
+    {
+      "role": "user",
+      "text": "Room 07 accepted: five skills usable, six named properties green, 456 tests 455 pass 0 fail, CI as far as it ran, live at `f2d4bb8f`, R-065. Two things to note but do not fix now: the fps numbers are SwiftShader and there is no DPR 2 \"before\", so they prove nothing about a real phone."
+    },
+    {
+      "role": "user",
+      "text": "Next piece: **Ava = Buffy, ported whole. Andy's words, 02:35 and wider at 02:37: \"can you improve Ava so that it is smarter, can decide on things on their own, absorb what they research and code on, auto compacting messages\" then \"make Ava like buffy entirely\".**\n\n**Part 1 — smarter, decides on its own.** Write the authority ladder as data in the repo, not as prose: **decides alone** (anything reversible inside the repo — a patch, a test, a rename, a comment, a retry, a choice between two libraries that are both free and open source, a merge the gate passed, a fold to the next night); **decides and tells Andy after** (a refactor over 300 lines, a ledger row marked blocked, a plan change, a deploy of a consumer it owns); **asks first** (money, secrets, deleting data it did not write, pushing to a repo it did not build, anything that speaks to a person outside the repo — email, Telegram, an issue to a stranger). Every decision leaves one line in `docs/decisions.log`: time, rule matched, what it chose, why, how to undo it. A decision that matches no rule is a rule gap: it asks, then writes the new rule. Stop asking Andy what it can answer from the repo, the plan or its own notes — that is the real test of smarter."
+    },
+    {
+      "role": "assistant",
+      "text": "Room 07 is finished on the five MengTo skills. Site head `f2d4bb8f`, avante head `8a91ffc`.\n\nTests: npm test 456 tests, 455 pass, 0 fail. eslint 0. tsc 0. build:export exit 0.\n\nFrame cost, CI browser at DPR 2: 390x844 5 fps / 200.0 ms / 6 calls / 3690 triangles; 1440x900 3 fps / 333.3 ms / 6 calls / 3690 triangles. A DPR 2 before was not measured, because this chat has no browser.\n\nCaptures at 390 and 1440 at DPR 2 looked at. The faults they showed (four-hue spines, a green monitor, a cropped sign at 390) are fixed in the same patch.\n\nPatch set: patches/room07/0001-room-07-the-five-MengTo-skills.patch, ledger R-065.\n\nNothing needs you."
+    }
+  ]
+}

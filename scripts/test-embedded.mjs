@@ -43,8 +43,11 @@ test("the copy imports from outside the repository and answers", async () => {
     const entry = pathToFileURL(join(out, "src", "index.js")).href;
     const sdk = await import(entry);
     assert.equal(typeof sdk.createDataModel, "function");
-    assert.equal(typeof sdk.pickLane, "function");
     assert.equal(typeof sdk.createPluginHost, "function");
+    // `policy` is a subpath, not a barrel member: its names collide with
+    // `score`'s in the star export, so the copy is read where it lives.
+    const policy = await import(pathToFileURL(join(out, "src", "policy.js")).href);
+    assert.equal(typeof policy.pickLane, "function");
     assert.equal(sdk.createDataModel().size, 6);
 
     const { createPluginHost } = await import(pathToFileURL(join(out, "src", "plugins", "index.js")).href);
