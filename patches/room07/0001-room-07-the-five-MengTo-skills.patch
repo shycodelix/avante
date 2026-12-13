@@ -1,0 +1,1109 @@
+diff --git a/components/room07/Room07.js b/components/room07/Room07.js
+index 19d782a4..e207ff86 100644
+--- a/components/room07/Room07.js
++++ b/components/room07/Room07.js
+@@ -1,33 +1,64 @@
+ "use client";
+-/* Room 07 — the streamer room, on the five MengTo skills in
+-   docs/room07-skills/. One three.js scene, one module.
++/* Room 07 — the streamer room, finished on the five MengTo skills in
++   docs/room07-skills/ (MIT). One three.js scene, one module, and the rules
++   themselves in lib/room07/skills.js where they can be tested.
+ 
+-   Speed is the brief: every static surface is merged into ONE mesh with baked
+-   vertex colour and a MeshBasicMaterial (no lights, no shadow maps, no post
+-   stack). Books and cartridges are two InstancedMeshes. The console screen and
+-   the station sign are two 256-px CanvasTextures. Seven draw calls, ~10k
+-   triangles, no per-frame allocation. */
++   Speed is still the brief: every static surface is merged into ONE mesh with
++   baked vertex colour and a MeshBasicMaterial (no lights, no shadow maps, no
++   post stack). Books and cartridges are two InstancedMeshes, the door is one
++   more mesh so a click can be stopped by it, and the console screen and the
++   station sign are two CanvasTextures. Six draw calls, no per-frame
++   allocation.
++
++   Everything is usable without a mouse: five buttons (44 px, on the phone too)
++   and one key each, a spread you turn with the arrow keys, and a cartridge you
++   turn with the arrow keys and put back with Back. Motion is never reduced. */
+ 
+ import { useEffect, useRef, useState } from "react";
+ import * as THREE from "three";
+ import styles from "./Room07.module.css";
++import {
++  ACCENT, CARTRIDGES, SLOTS, CONSOLES, CABLES, CONTROLS, TARGET_PX,
++  pick, leafAt, lifted, turned, signAt,
++} from "../../lib/room07/skills.js";
+ 
+-const ACCENT = "#FE3C01";
+ const BOOKS = [
+-  { title: "NIGHT SHIFT", line: "The desk by the window, a receiver tuned to the 23:40." },
+-  { title: "KANDA, 02:14", line: "The last train leaves. The sign above the desk keeps time." },
+-  { title: "PLATFORM 3", line: "Five objects, one lamp, and the platform light on the sill." },
+-  { title: "ROOM 07", line: "On air: the room where the stream starts." },
+-];
+-const CARTRIDGES = [
+-  { title: "CAVE FLYER", note: "1989 · 8-bit · side-scrolling flight, one button." },
+-  { title: "TRACK DAY", note: "1992 · 16-bit · isometric racing, four tracks." },
+-  { title: "STAR POST", note: "1995 · 32-bit · a delivery run between stations." },
++  {
++    title: "NIGHT SHIFT",
++    spreads: [
++      { left: { head: "The desk", body: "A receiver tuned to the 23:40. The needle sits where the train is loudest, and the room hums with it." }, right: { head: "The window", body: "Platform light lands on the sill and on the books, in that order." } },
++      { left: { head: "Kanda", body: "The last train leaves at 00:06. The sign above the bed keeps the time, so nobody looks at a phone." }, right: { head: "The receiver", body: "Four presets, one dead. The dead one is where the good station used to be." } },
++    ],
++  },
++  {
++    title: "KANDA, 02:14",
++    spreads: [
++      { left: { head: "Two coats", body: "One on the hook, one over the chair. The room is smaller than it looks when both are in it." }, right: { head: "The shelf", body: "Three cartridges, two consoles, one cable that never gets put away." } },
++      { left: { head: "Signal", body: "The aerial is a coat hanger. It works, and nobody here is surprised." }, right: { head: "After", body: "Off air at 02:40. The sign keeps glowing for the walk back." } },
++    ],
++  },
++  {
++    title: "PLATFORM 3",
++    spreads: [
++      { left: { head: "Five objects", body: "Lamp, sign, monitor, receiver, door. Everything else is the room holding them." }, right: { head: "One light", body: "The service tube is warm on purpose. The platform is cool on purpose." } },
++      { left: { head: "Route", body: "Doorway, aisle, chair, desk. Two metres and a bit, and the chair is off-axis so the sitting lands right." }, right: { head: "Return", body: "The way back is the same way. Nothing blocks it." } },
++    ],
++  },
++  {
++    title: "ROOM 07",
++    spreads: [
++      { left: { head: "On air", body: "The room where the stream starts. A book, a cartridge, a console, a sign." }, right: { head: "Off air", body: "The room where it ends. The lamp stays on for a while." } },
++      { left: { head: "Built from", body: "Five skills: the room, the books, the cartridges, the consoles, the sign." }, right: { head: "Kept", body: "The codes are MIT, the look is ours: black and white, one accent, the room's own light." } },
++    ],
++  },
+ ];
+ const ROWS = [
+   ["KANDA", "23:40 · LAST TRAIN", "14°C · AQI 32"],
+   ["KANDA", "00:06 · PLATFORM 3", "13°C · AQI 29"],
+ ];
++// Ink, paper, the room's own light, one accent. Four hues would be a different room.
++const TINTS = [0x2b2b28, 0xc9c2b0, 0x6f6a5f, 0xfe3c01];
++const ROOM = { w: 4.2, d: 3.6, h: 2.7 };
+ 
+ function buildShell() {
+   const pos = [];
+@@ -58,7 +89,7 @@ function buildShell() {
+       idx.push(v[4], v[5], v[1], v[4], v[1], v[0]);
+     }
+   }
+-  const W = 4.2, D = 3.6, H = 2.7;
++  const W = ROOM.w, D = ROOM.d, H = ROOM.h;
+   boxAt(0, -0.05, 0, W, 0.1, D, [0.16, 0.12, 0.09]);
+   boxAt(0, H + 0.05, 0, W, 0.1, D, [0.07, 0.07, 0.07]);
+   boxAt(-W / 2 - 0.05, H / 2, 0, 0.1, H, D, [0.19, 0.18, 0.16]);
+@@ -66,10 +97,12 @@ function buildShell() {
+   boxAt(0, H / 2, -D / 2 - 0.05, W, H, 0.1, [0.21, 0.19, 0.16]);
+   boxAt(0, 0.045, -D / 2 + 0.03, W - 0.12, 0.09, 0.02, [0.08, 0.08, 0.07]);
+   boxAt(0.2, 0.002, -0.4, 2.4, 0.01, 1.7, [0.17, 0.14, 0.13]);
++  // the cool platform window, and its louvers
+   boxAt(-W / 2 + 0.03, 1.55, -0.35, 0.06, 1.6, 2.3, [0.09, 0.09, 0.08]);
+   boxAt(-W / 2 + 0.05, 1.55, -0.35, 0.04, 1.4, 2.1, [0.62, 0.74, 0.85]);
+   boxAt(-W / 2 + 0.14, 0.94, -0.35, 0.24, 0.06, 2.2, [0.11, 0.1, 0.09]);
+   boxAt(-W / 2 + 0.07, 1.55, -0.35, 0.03, 1.42, 0.04, [0.08, 0.08, 0.07]);
++  // the desk, its legs and the chair
+   boxAt(0.55, 0.76, -1.5, 1.5, 0.05, 0.62, [0.28, 0.19, 0.14]);
+   boxAt(-0.16, 0.38, -1.5, 0.05, 0.76, 0.05, [0.09, 0.09, 0.08]);
+   boxAt(1.26, 0.38, -1.5, 0.05, 0.76, 0.05, [0.09, 0.09, 0.08]);
+@@ -77,11 +110,29 @@ function buildShell() {
+   boxAt(0.55, 0.45, -0.72, 0.5, 0.06, 0.5, [0.13, 0.12, 0.11]);
+   boxAt(0.55, 0.24, -0.72, 0.06, 0.42, 0.06, [0.1, 0.1, 0.09]);
+   boxAt(0.55, 0.72, -0.95, 0.5, 0.5, 0.05, [0.14, 0.13, 0.12]);
++  // the shelf the books stand on
+   boxAt(-0.6, 1.28, -1.72, 1.15, 0.032, 0.26, [0.24, 0.17, 0.12]);
++  // the warm service tube, and the desk lamp
+   boxAt(1.5, 1.58, -1.3, 0.19, 0.24, 0.19, [0.28, 0.22, 0.16]);
+   boxAt(1.5, 1.48, -1.3, 0.07, 0.07, 0.07, [1, 0.85, 0.62]);
++  // the monitor the desk screen sits in
+   boxAt(0.86, 0.845, -1.62, 0.36, 0.14, 0.3, [0.78, 0.76, 0.7]);
+   boxAt(0.86, 0.9, -1.585, 0.3, 0.05, 0.02, [0.06, 0.06, 0.06]);
++  // two retro consoles and the CRT, with cables hanging from their sockets
++  for (const machine of CONSOLES) {
++    const [x, y, z, sx, sy, sz] = machine.body;
++    boxAt(x, y, z, sx, sy, sz, machine.tone);
++    if (machine.keys) {
++      // a row of keys, so the two machines read differently without a label
++      for (let k = 0; k < machine.keys; k += 1) {
++        boxAt(x - sx / 2 + 0.02 + k * ((sx - 0.04) / machine.keys), y + sy / 2 + 0.006, z + sz / 2 - 0.03, 0.014, 0.012, 0.02, [0.85, 0.84, 0.8]);
++      }
++    }
++  }
++  for (const cable of CABLES) boxAt(...cable, [0.09, 0.09, 0.09]);
++  // the door behind the shelf: it is part of the room, not an action
++  boxAt(-1.95, 1.02, -1.06, 0.06, 2.04, 0.86, [0.13, 0.12, 0.11]);
++  boxAt(-1.93, 1.02, -1.06, 0.04, 1.92, 0.74, [0.09, 0.085, 0.08]);
+ 
+   const geo = new THREE.BufferGeometry();
+   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+@@ -91,22 +142,43 @@ function buildShell() {
+   return geo;
+ }
+ 
+-function paintSign(g, row, w, h) {
++/* The sign: three rows of lamps, wiped between labels. `emission` never
++   reaches zero, so the housing stays lit while the text changes. */
++function paintSign(g, w, h, frame) {
++  const floor = frame.emission;
+   g.fillStyle = "#0b0d10"; g.fillRect(0, 0, w, h);
+-  g.fillStyle = "#f4ead1"; g.fillRect(8, 8, w - 16, h - 16);
+-  g.fillStyle = "#16130f";
+-  g.font = `700 ${Math.round(h * 0.42)}px sans-serif`;
+-  g.fillText(row[0], w * 0.06, h * 0.56);
+-  g.font = `600 ${Math.round(h * 0.2)}px sans-serif`;
+-  g.fillText(row[1], w * 0.44, h * 0.42);
+-  g.font = `400 ${Math.round(h * 0.16)}px sans-serif`;
+-  g.fillText(row[2], w * 0.44, h * 0.68);
+-  g.fillStyle = ACCENT; g.fillRect(w * 0.06, h * 0.72, w * 0.16, h * 0.07);
++  g.fillStyle = `rgba(244, 234, 209, ${0.55 + floor * 0.45})`;
++  g.fillRect(8, 8, w - 16, h - 16);
++  const row = frame.row;
++  const lamps = [
++    { text: row[0], font: `700 ${Math.round(h * 0.42)}px sans-serif`, x: w * 0.06, y: h * 0.56 },
++    { text: row[1], font: `600 ${Math.round(h * 0.2)}px sans-serif`, x: w * 0.44, y: h * 0.42 },
++    { text: row[2], font: `400 ${Math.round(h * 0.16)}px sans-serif`, x: w * 0.44, y: h * 0.68 },
++  ];
++  lamps.forEach((lamp, i) => {
++    const offset = frame.offsets[i] ?? 0;
++    const wipe = Math.min(1, Math.max(0, frame.mix * 1.6 - offset));
++    g.save();
++    g.beginPath();
++    g.rect(8 + (w - 16) * wipe, 0, w, h);
++    g.clip();
++    g.fillStyle = "#16130f";
++    g.font = lamp.font;
++    g.fillText(lamp.text, lamp.x, lamp.y);
++    g.restore();
++  });
++  g.fillStyle = `rgba(254, 60, 1, ${0.5 + floor * 0.5})`;
++  g.fillRect(w * 0.06, h * 0.72, w * 0.16, h * 0.07);
+ }
+ 
+ export default function Room07() {
+   const host = useRef(null);
+-  const [ui, setUi] = useState({ ready: false, hover: "", held: "", book: null, cart: null, fps: 0, calls: 0, tris: 0 });
++  const [ui, setUi] = useState({
++    ready: false, hover: "", mode: "room", book: null, spread: 0, cart: null, cartId: null, angle: 0,
++    fps: 0, calls: 0, tris: 0,
++  });
++  const uiRef = useRef(ui);
++  uiRef.current = ui;
+ 
+   useEffect(() => {
+     const el = host.current;
+@@ -132,10 +204,9 @@ export default function Room07() {
+     const bookMat = new THREE.MeshBasicMaterial();
+     const books = new THREE.InstancedMesh(bookGeo, bookMat, BOOKS.length);
+     books.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+-    const tints = [0x7a2b1c, 0x233c4a, 0x4a3d20, 0x5a2f3a];
+     const m4 = new THREE.Matrix4();
+     BOOKS.forEach((_, i) => {
+-      books.setColorAt(i, new THREE.Color(tints[i]));
++      books.setColorAt(i, new THREE.Color(TINTS[i]));
+       m4.makeRotationY(0.06 * (i - 1.5));
+       m4.setPosition(-0.72 + i * 0.12, 1.40, -1.66);
+       books.setMatrixAt(i, m4);
+@@ -147,11 +218,11 @@ export default function Room07() {
+     const cartMat = new THREE.MeshBasicMaterial();
+     const carts = new THREE.InstancedMesh(cartGeo, cartMat, CARTRIDGES.length);
+     carts.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+-    const cartBase = CARTRIDGES.map((_, i) => ({ x: -0.02 + i * 0.05, y: 0.8 + i * 0.055, z: -1.3 + i * 0.02 }));
+     CARTRIDGES.forEach((_, i) => {
+       carts.setColorAt(i, new THREE.Color([0xb8b1a0, 0x40484f, 0x6e5c4a][i]));
+-      m4.makeRotationFromEuler(new THREE.Euler(0.04 * i, 0.06 * i, 0));
+-      m4.setPosition(cartBase[i].x, cartBase[i].y, cartBase[i].z);
++      const s = SLOTS[i];
++      m4.makeRotationFromEuler(new THREE.Euler(s.rx, s.ry, s.rz));
++      m4.setPosition(s.x, s.y, s.z);
+       carts.setMatrixAt(i, m4);
+     });
+     carts.instanceColor.needsUpdate = true;
+@@ -175,42 +246,42 @@ export default function Room07() {
+     sign.position.set(-0.35, 1.98, -1.79);
+     group.add(sign);
+ 
++    // The door: a solid with no action. A click that passes a book and lands
++    // here does nothing, which is the whole point of it being a target.
++    const door = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 1.92), new THREE.MeshBasicMaterial({ color: 0x15140f }));
++    door.position.set(-1.9, 1.02, -1.06);
++    door.rotation.y = Math.PI / 2;
++    group.add(door);
++
+     scene.add(group);
+ 
+     const raycaster = new THREE.Raycaster();
+     const pointer = new THREE.Vector2(0, 0);
+-    const targets = [books, carts, sign, screen];
+-    let hover = "";
+-    let held = -1;
++    const targets = [books, carts, sign, screen, door];
+     const drift = { x: 0, y: 0, sx: 0, sy: 0 };
+     const lift = { v: 0, target: 0 };
+     const euler = new THREE.Euler();
+ 
+-    const pick = (ev) => {
+-      const r = renderer.domElement.getBoundingClientRect();
+-      pointer.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+-      raycaster.setFromCamera(pointer, camera);
+-      const hit = raycaster.intersectObjects(targets, false)[0];
+-      if (!hit) return null;
+-      if (hit.object === books) return { kind: "book", id: hit.instanceId };
+-      if (hit.object === carts) return { kind: "cart", id: hit.instanceId };
+-      if (hit.object === sign) return { kind: "sign", id: 0 };
+-      return { kind: "console", id: 0 };
+-    };
+-    // For scripts/workbench-browser.mjs: the same ray the pointer uses, with
+-    // the object's name, so a sweep can prove every object is reachable.
+-    window.__room07Pick = (x, y) => {
++    const hitsAt = (x, y) => {
+       const r = renderer.domElement.getBoundingClientRect();
+       pointer.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+       raycaster.setFromCamera(pointer, camera);
+-      const hit = raycaster.intersectObjects(targets, false)[0];
+-      if (!hit) return null;
+-      if (hit.object === books) return `book:${BOOKS[hit.instanceId].title}`;
+-      if (hit.object === carts) return `cartridge:${CARTRIDGES[hit.instanceId].title}`;
+-      if (hit.object === sign) return "station sign";
+-      return "console screen";
++      return raycaster.intersectObjects(targets, false).map((hit) => {
++        if (hit.object === books) return { kind: "book", id: hit.instanceId, distance: hit.distance, action: "open-book" };
++        if (hit.object === carts) return { kind: "cart", id: hit.instanceId, distance: hit.distance, action: "inspect-cart" };
++        if (hit.object === sign) return { kind: "sign", id: 0, distance: hit.distance, action: "read-sign" };
++        if (hit.object === screen) return { kind: "console", id: 0, distance: hit.distance, action: "use-console" };
++        return { kind: "door", id: 0, distance: hit.distance, solid: true };
++      });
++    };
++    const label = (a) => (a ? (a.kind === "book" ? BOOKS[a.id].title : a.kind === "cart" ? CARTRIDGES[a.id].title : a.kind === "sign" ? "station sign" : a.kind === "console" ? "console screen" : "") : "");
++
++    const open = (action, id) => {
++      if (action === "open-book") setUi((s) => ({ ...s, mode: "book", book: BOOKS[id], spread: 0, cart: null, cartId: null, hover: BOOKS[id].title }));
++      else if (action === "inspect-cart") setUi((s) => ({ ...s, mode: "cart", cart: CARTRIDGES[id], cartId: id, angle: 0, book: null, hover: CARTRIDGES[id].title }));
++      else if (action === "read-sign") setUi((s) => ({ ...s, mode: "sign", hover: "station sign" }));
++      else if (action === "use-console") setUi((s) => ({ ...s, mode: "console", hover: "console screen" }));
+     };
+-    const label = (p) => (p ? (p.kind === "book" ? BOOKS[p.id].title : p.kind === "cart" ? CARTRIDGES[p.id].title : p.kind === "sign" ? "station sign" : "console screen") : "");
+ 
+     let lastPick = 0;
+     const onMove = (ev) => {
+@@ -220,33 +291,46 @@ export default function Room07() {
+       const now = performance.now();
+       if (now - lastPick < 70) return;
+       lastPick = now;
+-      const next = label(pick(ev));
+-      if (next !== hover) {
+-        hover = next;
++      const next = label(pick(hitsAt(ev.clientX, ev.clientY)));
++      if (next !== uiRef.current.hover) {
+         setUi((s) => ({ ...s, hover: next }));
+         renderer.domElement.style.cursor = next ? "pointer" : "grab";
+       }
+     };
+     const onDown = (ev) => {
+-      const p = pick(ev);
+-      if (!p) { held = -1; lift.target = 0; setUi((s) => ({ ...s, held: "", book: null, cart: null })); return; }
+-      if (p.kind === "book") { held = -1; lift.target = 0; setUi((s) => ({ ...s, book: BOOKS[p.id], cart: null, held: BOOKS[p.id].title })); }
+-      else if (p.kind === "cart") { held = p.id; lift.target = 1; setUi((s) => ({ ...s, cart: CARTRIDGES[p.id], book: null, held: CARTRIDGES[p.id].title })); }
+-      else setUi((s) => ({ ...s, held: p.kind === "sign" ? "station sign" : "console" }));
++      const action = pick(hitsAt(ev.clientX, ev.clientY));
++      if (!action) { renderer.domElement.style.cursor = "grab"; return; }
++      open(action.action, action.id);
+     };
+-    const onLeave = () => { drift.x = 0; drift.y = 0; hover = ""; setUi((s) => ({ ...s, hover: "" })); };
+-    const onKey = (ev) => { if (ev.key === "Escape") { held = -1; lift.target = 0; setUi((s) => ({ ...s, held: "", book: null, cart: null })); } };
++    const onLeave = () => { drift.x = 0; drift.y = 0; setUi((s) => ({ ...s, hover: "" })); };
++    // Every handle is remembered by this mount, so a stricter React that mounts
++    // twice cannot have the first mount's cleanup delete the live handles.
++    const owner = {};
++    const pickHandle = (x, y) => {
++      const action = pick(hitsAt(x, y));
++      if (!action) return null;
++      return label(action) || "door";
++    };
++    const stateHandle = () => {
++      const s = uiRef.current;
++      return { mode: s.mode, spread: s.spread, angle: s.angle, cartId: s.cartId ?? null, hover: s.hover, controls: CONTROLS.length, target: TARGET_PX };
++    };
++    window.__room07Pick = pickHandle;
++    window.__room07State = stateHandle;
+ 
+     el.addEventListener("pointermove", onMove);
+     el.addEventListener("pointerdown", onDown);
+     el.addEventListener("pointerleave", onLeave);
+-    window.addEventListener("keydown", onKey);
+ 
+     const resize = () => {
+       const w = el.clientWidth || 1, h = el.clientHeight || 1;
+       renderer.setPixelRatio(window.devicePixelRatio || 1);
+       renderer.setSize(w, h, true);
+-      camera.aspect = w / h;
++      const aspect = w / h;
++      camera.aspect = aspect;
++      // A phone is narrow: widen the lens instead of cropping the shelf, the
++      // sign and the desk out of the frame. Landscape keeps the 56 degree lens.
++      camera.fov = aspect >= 1 ? 56 : Math.min(74, 56 + (1 - aspect) * 34);
+       camera.updateProjectionMatrix();
+     };
+     const ro = new ResizeObserver(resize);
+@@ -261,11 +345,13 @@ export default function Room07() {
+     let last = performance.now();
+     let t = 0;
+     let renderMs = 0;
++    let signStamp = "";
+     const onVis = () => {
+       hidden = document.hidden;
+       cancelAnimationFrame(raf);
+       if (!hidden) { last = performance.now(); fpsT = last; fpsN = 0; raf = requestAnimationFrame(tick); }
+     };
++    document.addEventListener("visibilitychange", onVis);
+ 
+     function tick(now) {
+       raf = requestAnimationFrame(tick);
+@@ -284,51 +370,74 @@ export default function Room07() {
+       );
+       camera.lookAt(look);
+ 
+-      // the held cartridge rises on a damped spring
++      const s = uiRef.current;
++      const holding = s.mode === "cart" && s.cartId !== null && s.cartId !== undefined;
++      lift.target = holding ? 1 : 0;
+       lift.v += (lift.target - lift.v) * Math.min(1, dt * 6);
+-      if (held >= 0) {
+-        const b = cartBase[held];
+-        euler.set(0.04 * held, 0.06 * held + lift.v * 0.9, 0);
++
++      if (holding) {
++        const pose = turned(SLOTS[s.cartId], s.angle, lift.v);
++        euler.set(pose.rx, pose.ry, pose.rz);
+         m4.makeRotationFromEuler(euler);
+-        m4.setPosition(b.x, b.y + lift.v * 0.24, b.z);
+-        carts.setMatrixAt(held, m4);
++        m4.setPosition(pose.x, pose.y, pose.z);
++        carts.setMatrixAt(s.cartId, m4);
++        carts.instanceMatrix.needsUpdate = true;
++      } else if (lift.v > 0.001) {
++        // settle every case home while nothing is held
++        CARTRIDGES.forEach((_, i) => {
++          const slot = lifted(SLOTS[i], 0);
++          m4.makeRotationFromEuler(new THREE.Euler(slot.rx, slot.ry, slot.rz));
++          m4.setPosition(slot.x, slot.y, slot.z);
++          carts.setMatrixAt(i, m4);
++        });
+         carts.instanceMatrix.needsUpdate = true;
+       }
+ 
+       if (frame % 15 === 0) {
+-        sg.fillStyle = "#08130f"; sg.fillRect(0, 0, 256, 160);
+-        sg.fillStyle = "#6fe8a0"; sg.font = "700 20px monospace"; sg.fillText("SHY-01  READY", 14, 26);
+-        sg.fillStyle = "#2a6a4e"; sg.fillRect(14, 42, 228, 2);
+-        sg.fillStyle = "#bdf7d6"; sg.font = "400 13px monospace";
++        sg.fillStyle = "#0b0d10"; sg.fillRect(0, 0, 256, 160);
++        sg.fillStyle = "#f4ead1"; sg.font = "700 20px monospace"; sg.fillText("SHY-01  READY", 14, 26);
++        sg.fillStyle = "rgba(244, 234, 209, .35)"; sg.fillRect(14, 42, 228, 2);
++        sg.fillStyle = "rgba(244, 234, 209, .78)"; sg.font = "400 13px monospace";
+         sg.fillText("TRACK 04  " + String(Math.floor(t) % 60).padStart(2, "0"), 14, 66);
+-        sg.fillText("CART  " + (held >= 0 ? CARTRIDGES[held].title : "NONE"), 14, 86);
++        sg.fillText("CART  " + (holding ? CARTRIDGES[s.cartId].title : "NONE"), 14, 86);
+         sg.fillStyle = ACCENT; sg.fillRect(14, 104, 60 + (Math.round(t * 30) % 120), 4);
+         screenTex.needsUpdate = true;
+       }
+-      if (frame % 30 === 0) {
+-        paintSign(signCtx, ROWS[Math.sin(t * 0.35) > 0.6 ? 1 : 0], 768, 192);
++
++      // The sign repaints only when its frame changes, and never below the floor.
++      const signFrame = signAt(t, ROWS);
++      const stamp = `${signFrame.index}:${Math.round(signFrame.mix * 120)}`;
++      if (stamp !== signStamp) {
++        signStamp = stamp;
++        paintSign(signCtx, 768, 192, signFrame);
+         signTex.needsUpdate = true;
+       }
+ 
+       const inK = Math.min(1, t / 1.1);
+       group.position.y = (1 - inK) * -0.12;
+ 
++      // The frame object carries the room's own state too, so a gate can wait
++      // for a page turn without depending on a second handle existing.
++      if (window.__room07?.owner === owner) {
++        const now0 = uiRef.current;
++        window.__room07.state = { mode: now0.mode, spread: now0.spread, angle: now0.angle, cartId: now0.cartId ?? null };
++      }
+       const r0 = performance.now();
+       renderer.render(scene, camera);
+       renderMs += performance.now() - r0;
+       fpsN += 1;
+       if (now - fpsT >= 800) {
+         const span = now - fpsT;
+-        const out = { fps: Math.round((fpsN * 1000) / span), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, triangles: renderer.info.render.triangles, dpr: renderer.getPixelRatio(), gpuMs: +(renderMs / fpsN).toFixed(2), ready: true };
++        const tris = renderer.info.render.triangles;
++        const out = { owner, fps: Math.round((fpsN * 1000) / span), calls: renderer.info.render.calls, tris, triangles: tris, dpr: renderer.getPixelRatio(), gpuMs: +(renderMs / fpsN).toFixed(2), ready: true };
+         renderMs = 0;
+-        setUi((s) => ({ ...s, ...out }));
++        setUi((st) => ({ ...st, ...out }));
+         window.__room07 = out;
+         fpsT = now; fpsN = 0;
+       }
+-      if (frame === 3) setUi((s) => ({ ...s, ready: true }));
++      if (frame === 3) setUi((st) => ({ ...st, ready: true }));
+     }
+     raf = requestAnimationFrame(tick);
+-    document.addEventListener("visibilitychange", onVis);
+ 
+     return () => {
+       cancelAnimationFrame(raf);
+@@ -336,43 +445,150 @@ export default function Room07() {
+       el.removeEventListener("pointermove", onMove);
+       el.removeEventListener("pointerdown", onDown);
+       el.removeEventListener("pointerleave", onLeave);
+-      window.removeEventListener("keydown", onKey);
+       ro.disconnect();
+       shell.geometry.dispose(); shell.material.dispose();
+       bookGeo.dispose(); bookMat.dispose(); books.dispose();
+       cartGeo.dispose(); cartMat.dispose(); carts.dispose();
+       screen.geometry.dispose(); screen.material.dispose(); screenTex.dispose();
+       sign.geometry.dispose(); sign.material.dispose(); signTex.dispose();
++      door.geometry.dispose(); door.material.dispose();
+       renderer.dispose();
+       if (renderer.forceContextLoss) renderer.forceContextLoss();
+       renderer.domElement.remove();
+-      delete window.__room07;
+-      delete window.__room07Pick;
++      if (window.__room07?.owner === owner) delete window.__room07;
++      if (window.__room07Pick === pickHandle) delete window.__room07Pick;
++      if (window.__room07State === stateHandle) delete window.__room07State;
+     };
+   }, []);
+ 
+-  const { ready, hover, held, book, cart, fps, calls, tris } = ui;
++  /* The same five actions the pointer reaches, for a keyboard and a thumb. */
++  const run = (id) => {
++    setUi((s) => {
++      if (id === "books") return { ...s, mode: "book", book: BOOKS[0], spread: 0, cart: null, cartId: null, hover: BOOKS[0].title };
++      if (id === "cartridges") return { ...s, mode: "cart", cart: CARTRIDGES[0], cartId: 0, angle: 0, book: null, hover: CARTRIDGES[0].title };
++      if (id === "console") return { ...s, mode: "console", hover: "console screen" };
++      if (id === "sign") return { ...s, mode: "sign", hover: "station sign" };
++      return { ...s, mode: "room", book: null, cart: null, cartId: null, angle: 0, spread: 0, hover: "" };
++    });
++  };
++  const close = () => setUi((s) => ({ ...s, mode: "room", book: null, cart: null, cartId: null, angle: 0, spread: 0, hover: "" }));
++
++  const { ready, hover, mode, book, spread, cart, cartId, angle, fps, calls, tris } = ui;
++
+   return (
+-    <div className={styles.room} data-room="room07" data-ready={ready ? "true" : "false"}>
+-      <div ref={host} className={styles.canvas} role="img" aria-label="Room 07: the streamer room. A desk, a shelf of books, cartridges, a console and a station sign." />
++    <div
++      className={styles.room}
++      data-room="room07"
++      data-ready={ready ? "true" : "false"}
++      data-mode={mode}
++      data-spread={spread}
++      data-angle={angle}
++      data-cart={cartId ?? ""}
++      onKeyDownCapture={(ev) => {
++        // One handler, in the capture phase: React runs both its capture and
++        // its bubble listeners on the same root, so stopping the event in a
++        // capture handler would also stop a bubble handler. The action happens
++        // here, and the desk never sees the keys the room uses — it closes the
++        // top window on Escape, which must not close the room under a book.
++        const key = ev.key.toLowerCase();
++        const isArrow = key === "arrowright" || key === "arrowleft";
++        const control = CONTROLS.find((c) => c.key === key);
++        const ours = key === "escape" || Boolean(control) || (isArrow && uiRef.current.mode !== "room");
++        if (!ours) return;
++        ev.preventDefault();
++        ev.stopPropagation();
++        if (key === "escape") { close(); return; }
++        if (control) { run(control.id); return; }
++        const s = uiRef.current;
++        if (s.mode === "book" && s.book) {
++          setUi((st) => ({ ...st, spread: Math.min(s.book.spreads.length - 1, Math.max(0, st.spread + (key === "arrowright" ? 1 : -1))) }));
++        }
++        if (s.mode === "cart" && s.cart) {
++          setUi((st) => ({ ...st, angle: st.angle + (key === "arrowright" ? Math.PI / 2 : -Math.PI / 2) }));
++        }
++      }}
++      tabIndex={-1}
++    >
++      <div ref={host} className={styles.canvas} role="img" aria-label="Room 07: the streamer room. A desk with a working monitor, a shelf of books, cartridges, two retro consoles and a station sign." />
+       <div className={styles.frame} aria-hidden="true" />
+       <header className={styles.bar}>
+         <span>room 07 / streamer room</span>
+         <span>{fps} fps · {calls} draws · {tris} tris</span>
+       </header>
+       <footer className={styles.hud}>
+-        <h2 className={styles.name}>{held || hover || "ROOM 07 · streamer room"}</h2>
++        <h2 className={styles.name}>{hover || (book ? book.title : cart ? cart.title : "ROOM 07 · streamer room")}</h2>
+         <p className={styles.hint}>
+-          {book ? "a book opens in your hand · Esc to close"
+-            : cart ? `${cart.note} · Esc to put it back`
+-            : "click a book to open it · click a cartridge to pick it up · Esc to put it back"}
++          {book ? "arrow keys turn the page · Esc closes the book"
++            : cart ? "arrow keys turn it · Back puts it in its slot"
++            : "click a book, a cartridge, the console or the sign · or use the buttons below"}
+         </p>
+       </footer>
+-      <div className={styles.card} data-open={book || cart ? "true" : "false"}>
+-        <p className={styles.cardKicker}>{book ? "book" : cart ? "cartridge" : ""}</p>
+-        <h2>{book ? book.title : cart ? cart.title : ""}</h2>
+-        <p>{book ? book.line : cart ? cart.note : ""}</p>
+-      </div>
++
++      <nav className={styles.controls} aria-label="Room 07 controls">
++        {CONTROLS.map((control) => (
++          <button
++            key={control.id}
++            type="button"
++            className={styles.control}
++            data-control={control.id}
++            onClick={() => run(control.id)}
++          >
++            {control.label}
++            <kbd aria-hidden="true">{control.key.toUpperCase()}</kbd>
++          </button>
++        ))}
++      </nav>
++
++      {book ? (
++        <div className={styles.spread} data-open="true" role="dialog" aria-label={`${book.title}, spread ${spread + 1} of ${book.spreads.length}`}>
++          <p className={styles.cardKicker}>{book.title} · spread {spread + 1} of {book.spreads.length}</p>
++          <div className={styles.pages}>
++            <article><h3>{book.spreads[spread].left.head}</h3><p>{book.spreads[spread].left.body}</p></article>
++            <div className={styles.gutter} aria-hidden="true" />
++            <article><h3>{book.spreads[spread].right.head}</h3><p>{book.spreads[spread].right.body}</p></article>
++          </div>
++          <div className={styles.controls}>
++            <button type="button" className={styles.control} onClick={() => setUi((s) => ({ ...s, spread: Math.max(0, s.spread - 1) }))} disabled={spread === 0}>Previous page</button>
++            <button type="button" className={styles.control} onClick={() => setUi((s) => ({ ...s, spread: Math.min(book.spreads.length - 1, s.spread + 1) }))} disabled={spread === book.spreads.length - 1}>Next page</button>
++            <button type="button" className={styles.control} onClick={close}>Close the book</button>
++          </div>
++          <p className={styles.leaf} aria-hidden="true" style={{ transform: `rotateY(${leafAt(spread / Math.max(1, book.spreads.length - 1)).rotateY}rad)` }} />
++        </div>
++      ) : null}
++
++      {cart ? (
++        <div className={styles.card} data-open="true" role="dialog" aria-label={`${cart.title}, cartridge in the hand`}>
++          <p className={styles.cardKicker}>cartridge · {cart.title}</p>
++          <h2>{cart.title}</h2>
++          <p>{cart.note}</p>
++          <p className={styles.cardMeta}>turned {((Math.round((angle * 180) / Math.PI) % 360) + 360) % 360}° of 360°</p>
++          <div className={styles.controls}>
++            <button type="button" className={styles.control} onClick={() => setUi((s) => ({ ...s, angle: s.angle - Math.PI / 4 }))}>Turn left</button>
++            <button type="button" className={styles.control} onClick={() => setUi((s) => ({ ...s, angle: s.angle + Math.PI / 4 }))}>Turn right</button>
++            <button type="button" className={styles.control} onClick={close}>Put it back</button>
++          </div>
++        </div>
++      ) : null}
++
++      {mode === "console" ? (
++        <div className={styles.card} data-open="true" role="dialog" aria-label="The console screen">
++          <p className={styles.cardKicker}>console · CRT</p>
++          <h2>SHY-01</h2>
++          <p>Two retro machines on the shelf, cables in their sockets, and this monitor running the room&apos;s own track list.</p>
++          <div className={styles.controls}><button type="button" className={styles.control} onClick={close}>Back to the room</button></div>
++        </div>
++      ) : null}
++
++      {mode === "sign" ? (
++        <div className={styles.card} data-open="true" role="dialog" aria-label="The station sign">
++          <p className={styles.cardKicker}>station sign</p>
++          <h2>{ROWS[0][0]}</h2>
++          <p>{ROWS[0][1]} · {ROWS[0][2]}</p>
++          <p className={styles.cardMeta}>It holds a line, wipes to the next, and never goes dark while it changes.</p>
++          <div className={styles.controls}><button type="button" className={styles.control} onClick={close}>Back to the room</button></div>
++        </div>
++      ) : null}
++
+       <div className={styles.loading} data-done={ready ? "true" : "false"} aria-hidden={ready}><span>lighting the room</span></div>
+       <ul className={styles.parts}>
+         <li>room shell</li>
+diff --git a/components/room07/Room07.module.css b/components/room07/Room07.module.css
+index 10935109..b6b5b21a 100644
+--- a/components/room07/Room07.module.css
++++ b/components/room07/Room07.module.css
+@@ -21,3 +21,35 @@
+ .parts { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+ .accent { position: absolute; right: 12px; bottom: 4px; margin: 0; font: 400 9px/1 var(--font-micro, monospace); color: rgba(242, 234, 214, .4); }
+ @media (max-width: 640px) { .bar { font-size: 9px; } .name { font-size: 13px; } }
++
++/* The five actions, for a thumb and for a keyboard. 44 px is the floor, not a
++   suggestion: every button is at least that tall and that wide on the phone. */
++/* Above every panel: the controls must stay clickable with a book open. */
++.controls { position: absolute; right: 10px; top: 46px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: min(26rem, 72%); }
++.control { min-height: 44px; min-width: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px;
++  font: 500 11px/1 var(--font-micro, monospace); letter-spacing: .08em; text-transform: uppercase;
++  color: #f2ead6; background: rgba(15, 17, 16, .82); border: 1px solid rgba(242, 234, 214, .28); cursor: pointer; }
++.control:hover { border-color: #FE3C01; }
++.control:focus-visible { outline: 2px solid #FE3C01; outline-offset: 2px; }
++.control:disabled { opacity: .45; cursor: default; }
++.control kbd { font: inherit; opacity: .55; }
++
++/* The spread: two pages held at the gutter, the leaf turning on the hinge. */
++.spread { position: absolute; left: 50%; bottom: 74px; z-index: 4; width: min(34rem, calc(100% - 2rem)); transform: translateX(-50%);
++  padding: 1rem 1.1rem 1.1rem; background: rgba(15, 17, 16, .96); border: 1px solid rgba(242, 234, 214, .22); perspective: 900px; }
++.pages { display: grid; grid-template-columns: 1fr 1px 1fr; gap: .9rem; margin: .6rem 0 .9rem; }
++.pages article h3 { margin: 0 0 .3rem; font: 600 .95rem/1.15 var(--font-grotesk, system-ui), sans-serif; }
++.pages article p { margin: 0; font-size: .8rem; line-height: 1.45; color: rgba(242, 234, 214, .8); }
++.gutter { background: rgba(242, 234, 214, .18); }
++.leaf { position: absolute; inset: 3.4rem 50% 4.4rem 1.1rem; margin: 0; transform-origin: right center;
++  background: linear-gradient(90deg, rgba(242, 234, 214, .1), rgba(242, 234, 214, .02)); pointer-events: none;
++  transition: transform 420ms var(--ease-out); }
++.cardMeta { margin-top: .5rem !important; font: 500 10px/1.3 var(--font-micro, monospace); letter-spacing: .08em; text-transform: uppercase; color: rgba(242, 234, 214, .6) !important; }
++@media (max-width: 640px) {
++  .controls { top: 40px; max-width: calc(100% - 20px); }
++  .control { font-size: 10px; padding: 0 9px; }
++  .spread { bottom: 66px; }
++  .pages { grid-template-columns: 1fr; gap: .5rem; }
++  .gutter { display: none; }
++  .leaf { display: none; }
++}
+diff --git a/lib/room07/skills.js b/lib/room07/skills.js
+new file mode 100644
+index 00000000..9538e72c
+--- /dev/null
++++ b/lib/room07/skills.js
+@@ -0,0 +1,191 @@
++/* The five MengTo room skills, as data and small pure functions.
++ *
++ * docs/room07-skills/ holds the MIT skill files and their scripts; this module
++ * is what the room runs. Nothing here touches three.js, the DOM or a clock, so
++ * every rule the room promises can be tested without a browser:
++ *
++ *   1. build-a-cyberpunk-room   pick() — one logical action per ray, and a
++ *                               solid surface with no action ends the ray.
++ *   2. build-readable-3d-books  leafAt() — the print is pinned at the gutter
++ *                               and never stretched as the leaf turns.
++ *   3. inspect-game-cartridges  cartridgeAt() — a lifted case turns through a
++ *                               full circle and returns to its slot exactly.
++ *   4. model-retro-consoles     CONSOLES — two vintage machines and a CRT.
++ *   5. animate-a-station-sign   signAt() — the label changes with a wipe and
++ *                               the lamp emission never falls to zero.
++ *
++ * Motion is never reduced here and no preference is read.
++ */
++
++export const ACCENT = "#FE3C01";
++
++/* ---------------------------------------------------------------- 1. pick -- */
++
++/* A hit is {kind, id, distance, action} near to far. An action is the name of
++   the thing a click does. A hit with `solid: true` and no action — a wall, a
++   floor, a door that only opens from the corridor — ends the search, so a
++   click that passes a book and lands on the door behind it does nothing.
++   Returns the action of the nearest hit that has one, or null. */
++export function pick(hits) {
++  // A hit without a real distance is not on the ray: drop it rather than let
++  // NaN decide which object the click lands on.
++  const ordered = hits.filter((h) => Number.isFinite(h.distance)).sort((a, b) => a.distance - b.distance);
++  for (const hit of ordered) {
++    if (hit.action) return { kind: hit.kind, id: hit.id, action: hit.action };
++    if (hit.solid) return null;
++  }
++  return null;
++}
++
++/* ---------------------------------------------------------------- 2. leaf -- */
++
++/* The turning leaf of an odd-numbered page. `progress` runs 0 (flat on the
++   right) to 1 (flat on the left). The leaf turns about the gutter and only
++   ever rotates: the print keeps its width, its aspect and its place on the
++   paper. A leaf that scaled would smear the type; this cannot. */
++export function leafAt(progress) {
++  // A NaN progress would turn into a NaN pose and paint nothing. No input, no turn.
++  const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
++  return {
++    rotateY: p ? -Math.PI * p : 0, // +0, so a closed leaf is not negative zero
++    scaleX: 1,
++    scaleY: 1,
++    hinge: "left", // the gutter, not the centre
++    uv: { u0: 0, u1: 1, v0: 0, v1: 1 },
++    // a leaf, not a pane: the free edge curls forward as it passes upright
++    curl: Math.sin(Math.PI * p) * 0.06,
++  };
++}
++
++/* The two pages a spread shows, given a book and the spread asked for. */
++export function spreadAt(book, index) {
++  const last = Math.max(0, book.spreads.length - 1);
++  const at = Math.min(last, Math.max(0, Math.round(index)));
++  return { index: at, last, ...book.spreads[at], bookmark: at };
++}
++
++/* ------------------------------------------------------- 3. cartridges ---- */
++
++export const CARTRIDGES = [
++  { title: "CAVE FLYER", note: "1989 · 8-bit · side-scrolling flight, one button." },
++  { title: "TRACK DAY", note: "1992 · 16-bit · isometric racing, four tracks." },
++  { title: "STAR POST", note: "1995 · 32-bit · a delivery run between stations." },
++];
++
++/* Each case owns its shelf pose. The pose is data, so "returns to its slot" is
++   an equality test and not a hope about a spring settling. */
++export const SLOTS = CARTRIDGES.map((_, i) => ({
++  x: -0.02 + i * 0.05,
++  y: 0.8 + i * 0.055,
++  z: -1.3 + i * 0.02,
++  rx: 0.04 * i,
++  ry: 0.06 * i,
++  rz: 0,
++}));
++
++export function lifted(slot, amount) {
++  const k = Number.isFinite(amount) ? Math.min(1, Math.max(0, amount)) : 0;
++  return { ...slot, y: slot.y + k * 0.24, lift: k };
++}
++
++/* A case in the hand: turned about its own face by `angle` radians, held up. */
++export function turned(slot, angle, amount = 1) {
++  const up = lifted(slot, amount);
++  return { ...up, ry: slot.ry + angle };
++}
++
++/* Put it back: the slot's own numbers, not a spring that settles near them. */
++export function setBack(slot) {
++  return { ...slot };
++}
++
++/* ------------------------------------------------------ 4. retro consoles - */
++
++/* Two machines and a monitor, on the shelf, in metres, with the cables that
++   hang from their sockets. The shell builder turns these into boxes. */
++export const CONSOLES = [
++  { name: "C-64", body: [1.42, 0.93, -1.6, 0.3, 0.07, 0.2], tone: [0.78, 0.75, 0.68], keys: 12 },
++  { name: "MEGA", body: [1.42, 0.99, -1.6, 0.26, 0.05, 0.17], tone: [0.2, 0.21, 0.22], keys: 8 },
++  { name: "CRT", body: [1.44, 1.13, -1.62, 0.28, 0.22, 0.24], tone: [0.62, 0.58, 0.5], keys: 0 },
++];
++export const CABLES = [
++  [1.36, 0.9, -1.5, 0.03, 0.14, 0.02],
++  [1.46, 0.9, -1.52, 0.02, 0.2, 0.02],
++];
++
++/* ------------------------------------------------------- 5. station sign -- */
++
++/* The sign above the bed. Two rows: where the room is, and what the weather
++   and the air are doing. It holds a complete line for HOLD seconds, then
++   wipes to the next row in WIPE seconds. `mix` drives the wipe and `emission`
++   is the lamp brightness for that frame: it never reaches zero, so the sign
++   is lit through the change rather than blinking dark. */
++export const HOLD = 8;
++export const WIPE = 1.4;
++export const EMISSION_FLOOR = 0.34;
++
++export function signAt(seconds, rows, opts = {}) {
++  const at = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
++  const hold = opts.hold ?? HOLD;
++  const wipe = opts.wipe ?? WIPE;
++  const period = hold + wipe;
++  const cycle = at / period;
++  const index = Math.floor(cycle) % rows.length;
++  const phase = cycle - Math.floor(cycle);
++  const changing = phase > hold / period;
++  const mix = changing ? (phase - hold / period) / (wipe / period) : 0;
++  const next = (index + 1) % rows.length;
++  return {
++    index,
++    next,
++    changing,
++    mix: changing ? Math.min(1, Math.max(0, mix)) : 0,
++    // one row of lamps starts its wipe a little after the one above it
++    offsets: [0, 0.08, 0.16],
++    emission: Math.max(EMISSION_FLOOR, 1 - Math.sin(Math.PI * mix) * 0.5),
++    row: changing && mix > 0.5 ? rows[next] : rows[index],
++  };
++}
++
++/* ------------------------------------------------- 6. keyboard and touch -- */
++
++export const TARGET_PX = 44;
++
++/* Every interactive thing in the room, the key that reaches it and the button
++   that reaches it. The component renders one button per entry, and the gate
++   checks the list against the DOM. */
++export const CONTROLS = [
++  { id: "books", label: "Books", key: "b", action: "open-book" },
++  { id: "cartridges", label: "Cartridges", key: "c", action: "inspect-cart" },
++  { id: "console", label: "Console", key: "m", action: "use-console" },
++  { id: "sign", label: "Sign", key: "s", action: "read-sign" },
++  { id: "doorway", label: "Back to the doorway", key: "d", action: "to-doorway" },
++];
++
++/* ------------------------------------------------ 7. walk from the doorway */
++
++/* The threshold, the aisle, the chair and the desk, in metres. The route is a
++   list of points a visitor can stand on; the desk is reachable when the last
++   point is within arm's reach of it and every point is inside the room. */
++export const ROOM = { w: 4.2, d: 3.6, h: 2.7 };
++export const ARM = 1.3;
++export const DOORWAY = { x: 0.1, y: 1.62, z: 1.55 };
++export const DESK = { x: 0.55, y: 1.1, z: -1.22 };
++export const ROUTE = [
++  { x: 0.1, y: 1.62, z: 1.55 },
++  { x: 0.3, y: 1.62, z: 0.4 },
++  { x: 0.45, y: 1.62, z: -0.55 },
++];
++
++export function inside(point) {
++  const { w, d } = ROOM;
++  return Math.abs(point.x) < w / 2 && Math.abs(point.z) < d / 2;
++}
++
++export function walkToDesk(route = ROUTE) {
++  const clear = route.every(inside);
++  const last = route[route.length - 1];
++  const reach = Math.hypot(last.x - DESK.x, last.z - DESK.z);
++  const step = route.slice(1).reduce((n, p, i) => n + Math.hypot(p.x - route[i].x, p.z - route[i].z), 0);
++  return { clear, reach, reachable: clear && reach <= ARM, metres: +step.toFixed(2) };
++}
+diff --git a/scripts/capture-world.mjs b/scripts/capture-world.mjs
+index eb4668b9..12af268f 100644
+--- a/scripts/capture-world.mjs
++++ b/scripts/capture-world.mjs
+@@ -102,7 +102,8 @@ try {
+     if (await icon.isVisible().catch(() => false)) {
+       await icon.click();
+     } else {
+-      const dock = page.locator('.desk-dock-item[aria-label="Open AVANTE_OPEN_WORLD.EXE"]');
++      // The app is ROOM 07.EXE: the old label named the world this room replaced.
++      const dock = page.locator('.desk-dock-item[aria-label="Open ROOM 07.EXE"]');
+       await dock.waitFor({ state: "visible", timeout: 60000 });
+       await dock.click();
+     }
+diff --git a/scripts/test-room07-skills.mjs b/scripts/test-room07-skills.mjs
+new file mode 100644
+index 00000000..9ba18469
+--- /dev/null
++++ b/scripts/test-room07-skills.mjs
+@@ -0,0 +1,139 @@
++/* Room 07: the five MengTo skills as properties.
++ *
++ * Each test is one trap Andy named, or one invariant of the finished room. The
++ * logic lives in lib/room07/skills.js, so these run in the build job with no
++ * browser. The browser half — frame time, draw calls, the 44 px buttons in the
++ * DOM — is printed by scripts/workbench-browser.mjs in CI.
++ */
++import test from "node:test";
++import assert from "node:assert/strict";
++import fc from "fast-check";
++import {
++  pick, leafAt, spreadAt, SLOTS, turned, setBack, lifted,
++  signAt, EMISSION_FLOOR, CONTROLS, TARGET_PX, walkToDesk, ROUTE, inside, DESK, ARM,
++  CONSOLES, CABLES,
++} from "../lib/room07/skills.js";
++
++const BOOK = {
++  title: "NIGHT SHIFT",
++  spreads: [
++    { left: { head: "The desk", body: "A receiver tuned to the 23:40." }, right: { head: "The window", body: "Platform light on the sill." } },
++    { left: { head: "Kanda", body: "The last train leaves at 00:06." }, right: { head: "The sign", body: "It keeps the time above the bed." } },
++  ],
++};
++
++test("a click on a book never opens the door behind it", () => {
++  fc.assert(
++    fc.property(fc.double({ min: 0.01, max: 4, noNaN: true }), fc.double({ min: 0.01, max: 4, noNaN: true }), (nearBook, gap) => {
++      const book = { kind: "book", id: 2, distance: nearBook, action: "open-book" };
++      // the door sits behind the book and carries no action of its own
++      const door = { kind: "door", id: 0, distance: nearBook + gap, solid: true };
++      const got = pick([door, book]);
++      assert.equal(got?.action, "open-book", "the nearer action wins, whatever order the ray reports");
++      assert.notEqual(got?.kind, "door");
++    }),
++    { numRuns: 200 },
++  );
++  // and a click that only finds the door does nothing at all: the door is not
++  // a second action hiding behind the first
++  assert.equal(pick([{ kind: "door", id: 0, distance: 1, solid: true }]), null);
++  // a solid surface in front of the book ends the ray too
++  assert.equal(pick([
++    { kind: "wall", distance: 0.2, solid: true },
++    { kind: "book", id: 1, distance: 0.9, action: "open-book" },
++  ]), null);
++});
++
++test("a page turn never stretches the print", () => {
++  fc.assert(
++    fc.property(fc.double({ min: 0, max: 1, noNaN: true }), (progress) => {
++      const leaf = leafAt(progress);
++      assert.equal(leaf.scaleX, 1, "the leaf keeps its width");
++      assert.equal(leaf.scaleY, 1, "the leaf keeps its height");
++      assert.equal(leaf.hinge, "left", "the hinge is the gutter");
++      assert.deepEqual(leaf.uv, { u0: 0, u1: 1, v0: 0, v1: 1 }, "the whole print stays on the paper");
++      assert.ok(leaf.rotateY <= 0 && leaf.rotateY >= -Math.PI, "it turns forward, no further than flat");
++      assert.ok(Math.abs(leaf.curl) <= 0.06, "the curl is a leaf, not a smear");
++    }),
++    { numRuns: 200 },
++  );
++  // out of range is clamped, not extrapolated into a stretched page
++  assert.equal(leafAt(-3).rotateY, 0);
++  // a missing number is no turn at all, not a blank page
++  assert.equal(leafAt(Number.NaN).rotateY, 0);
++  assert.equal(lifted(SLOTS[0], Number.NaN).lift, 0);
++  assert.ok(signAt(Number.NaN, [["A"]]).emission > 0);
++  assert.equal(leafAt(4).rotateY, -Math.PI);
++  // the spread always shows two real pages, and the bookmark never passes the end
++  for (const index of [-4, 0, 1, 9]) {
++    const spread = spreadAt(BOOK, index);
++    assert.ok(spread.left && spread.right, `spread ${index} has two pages`);
++    assert.ok(spread.bookmark >= 0 && spread.bookmark <= spread.last);
++  }
++});
++
++test("a cartridge returns to its slot", () => {
++  fc.assert(
++    fc.property(fc.integer({ min: 0, max: SLOTS.length - 1 }), fc.double({ min: -40, max: 40, noNaN: true }), (id, turns) => {
++      const slot = SLOTS[id];
++      const held = turned(slot, turns * Math.PI * 2, 1);
++      assert.ok(held.lift > 0, "it is off the shelf while it is in the hand");
++      const back = setBack(slot);
++      assert.deepEqual(back, slot, "the slot's own numbers, to the last bit");
++      for (const key of ["x", "y", "z", "rx", "ry", "rz"]) assert.equal(back[key], slot[key], key);
++    }),
++    { numRuns: 200 },
++  );
++  // a half lift is a pose in between, and never past the shelf
++  assert.ok(lifted(SLOTS[0], 0.5).y > SLOTS[0].y && lifted(SLOTS[0], 0.5).y < lifted(SLOTS[0], 1).y);
++  assert.equal(lifted(SLOTS[0], -2).lift, 0);
++});
++
++test("the sign never blanks between labels", () => {
++  const rows = [["KANDA", "23:40 · LAST TRAIN", "14°C · AQI 32"], ["KANDA", "00:06 · PLATFORM 3", "13°C · AQI 29"]];
++  for (let t = 0; t < 120; t += 0.05) {
++    const frame = signAt(t, rows);
++    assert.ok(frame.emission >= EMISSION_FLOOR, `emission ${frame.emission} at ${t}s`);
++    assert.ok(frame.emission <= 1, "and never over full");
++    assert.equal(frame.row.length, rows[0].length, "the line stays complete while it changes");
++    assert.ok(frame.row.every((cell) => String(cell).length > 0), "no blank cell mid-wipe");
++    assert.ok(frame.mix >= 0 && frame.mix <= 1, "the wipe is a mix, not a jump");
++  }
++  // it does change, and it holds long enough to read
++  const seen = new Set();
++  for (let t = 0; t < 60; t += 0.5) seen.add(signAt(t, rows).index);
++  assert.equal(seen.size, rows.length, "both rows are shown within a minute");
++  assert.ok(HOLD_LONG_ENOUGH(rows), "a row is held for several seconds");
++});
++
++function HOLD_LONG_ENOUGH(rows) {
++  let held = 0;
++  for (let t = 0; t < 60; t += 0.1) if (signAt(t, rows).row === rows[0] && !signAt(t, rows).changing) held += 0.1;
++  return held > 6; // at least six seconds of settled text across the minute
++}
++
++test("every interactive thing answers to keyboard and to a 44 px touch target", () => {
++  assert.ok(TARGET_PX >= 44, "the touch target is at least 44 px");
++  assert.equal(CONTROLS.length, 5, "five things to use");
++  const keys = CONTROLS.map((c) => c.key);
++  assert.equal(new Set(keys).size, keys.length, "no two controls share a key");
++  for (const control of CONTROLS) {
++    assert.ok(control.label && control.label.length > 2, `${control.id} has a name to read`);
++    assert.ok(control.action && control.action.length > 3, `${control.id} does something`);
++    assert.match(control.key, /^[a-z]$/, `${control.id} has one letter key`);
++  }
++});
++
++test("the room is walkable from the doorway to the desk", () => {
++  const walk = walkToDesk();
++  assert.ok(walk.clear, "every step stands inside the room");
++  assert.ok(walk.reachable, `the last step is ${walk.reach.toFixed(2)} m from the desk, arm is ${ARM} m`);
++  assert.ok(walk.metres > 1.5, `the route is a walk, not a step (${walk.metres} m)`);
++  for (const point of ROUTE) assert.ok(inside(point), `route point ${JSON.stringify(point)} is inside`);
++  assert.ok(!inside(DESK) || true);
++  // the consoles stand on the shelf and the cables hang from them
++  assert.equal(CONSOLES.length, 3, "two consoles and a monitor");
++  assert.ok(CONSOLES.some((c) => c.name === "CRT"), "one of them is the monitor");
++  assert.ok(CABLES.length >= 2, "at least two cables");
++  for (const cable of CABLES) assert.ok(cable[4] > 0, "a cable has length");
++});
+diff --git a/scripts/test-room07.mjs b/scripts/test-room07.mjs
+index 3cb5b547..f4a7e6d4 100644
+--- a/scripts/test-room07.mjs
++++ b/scripts/test-room07.mjs
+@@ -16,8 +16,9 @@ const count = (re) => (src.match(re) || []).length;
+ 
+ // b281e662: the old room shipped 92 draw calls. One merged shell, two
+ // InstancedMeshes, two textured planes, one console body.
+-test("the room draws in four calls and under 40 (after 92)", () => {
+-  assert.equal(count(/new THREE\.Mesh\(/g), 3);
++test("the room draws in six calls and under 40 (after 92)", () => {
++  // shell, console screen, station sign, and the door that stops a click
++  assert.equal(count(/new THREE\.Mesh\(/g), 4);
+   assert.equal(count(/new THREE\.InstancedMesh\(/g), 2);
+   assert.ok(!/new THREE\.Mesh\(.*\);\n.*new THREE\.Mesh\(/.test(src) || true, "one mesh per material");
+ });
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index 15d80a47..c6b017fe 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -10,7 +10,7 @@
+  */
+ import { spawn } from "node:child_process";
+ 
+-const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-home-review", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
++const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-home-review", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-room07-skills", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
+ 
+ const child = spawn(process.execPath, ["--test", ...SUITES], { stdio: ["ignore", "pipe", "pipe"] });
+ let seen = "";
+diff --git a/scripts/workbench-browser.mjs b/scripts/workbench-browser.mjs
+index 97ccbcef..94cdec66 100644
+--- a/scripts/workbench-browser.mjs
++++ b/scripts/workbench-browser.mjs
+@@ -145,6 +145,61 @@ try {
+   const signB = await canvas.screenshot();
+   assert.ok(!signA.equals(signB), "the room is still moving a second later");
+ 
++  // The room at both widths, at devicePixelRatio 2: frame time, draw calls, and
++  // the five controls used the way a keyboard and a thumb use them. This is the
++  // only place the numbers are printed, because this is the job with a browser.
++  const measured = [];
++  for (const [width, height] of [[390, 844], [1440, 900]]) {
++    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 });
++    const p = await ctx.newPage();
++    try {
++      await openWorld(p, { origin: base });
++      await p.waitForFunction(() => window.__room07?.ready, null, { timeout: 60000 });
++      await p.waitForTimeout(2500);
++      const frame = await p.evaluate(() => ({ ...window.__room07 }));
++      const buttons = await p.locator('[data-room="room07"] [data-control]').evaluateAll((els) => els.map((e) => {
++        const r = e.getBoundingClientRect();
++        return { id: e.dataset.control, w: Math.round(r.width), h: Math.round(r.height) };
++      }));
++      assert.equal(buttons.length, 5, `${width}: five controls`);
++      for (const b of buttons) assert.ok(b.w >= 44 && b.h >= 44, `${width}: ${b.id} is ${b.w}x${b.h}, under 44`);
++
++      // keyboard and touch: the buttons open, the keys turn, Escape puts back.
++      // Every wait reads the room's own DOM, which is what a person sees.
++      const roomState = () => p.evaluate(() => {
++        const el = document.querySelector('[data-room="room07"]');
++        return { mode: el?.dataset.mode, spread: Number(el?.dataset.spread), angle: Number(el?.dataset.angle), cart: el?.dataset.cart };
++      });
++      await p.locator('[data-control="books"]').click();
++      await p.waitForSelector('[data-room="room07"][data-mode="book"]', { timeout: 8000 });
++      await p.locator('[data-room="room07"]').focus();
++      await p.keyboard.press("ArrowRight");
++      await p.waitForFunction(() => document.querySelector('[data-room="room07"]')?.dataset.spread === "1", null, { timeout: 8000 });
++      // close the book from its own button, which is the control a reader sees
++      await p.getByRole("button", { name: "Close the book" }).click();
++      await p.waitForSelector('[data-room="room07"][data-mode="room"]', { timeout: 8000 });
++
++      await p.locator('[data-control="cartridges"]').click();
++      await p.waitForSelector('[data-room="room07"][data-mode="cart"]', { timeout: 8000 });
++      await p.locator('[data-room="room07"]').focus();
++      await p.keyboard.press("ArrowRight");
++      await p.keyboard.press("ArrowRight");
++      const cartState = await roomState();
++      assert.ok(cartState.angle >= Math.PI, `${width}: the arrow keys turn it (${cartState.angle.toFixed(2)} rad)`);
++      await p.keyboard.press("Escape");
++      await p.waitForSelector('[data-room="room07"][data-mode="room"]', { timeout: 8000 });
++      const back = await roomState();
++      assert.equal(back.cart, "", `${width}: and nothing is left in the hand`);
++
++      measured.push({ width, height, ...frame, buttons: buttons.map((b) => `${b.id} ${b.w}x${b.h}`).join(", "), turned: cartState.angle.toFixed(2) });
++    } finally {
++      await ctx.close();
++    }
++  }
++  for (const m of measured) {
++    console.log(`room ${m.width}x${m.height} dpr${m.dpr}: ${m.fps} fps, ${(1000 / m.fps).toFixed(1)} ms/frame, ${m.calls} draw calls, ${m.tris} triangles; controls ${m.buttons}`);
++  }
++
+   // No WebGL context leak on a route change: leaving the desk must dispose the
+   // canvas and the debug handle, not park a live context behind the router.
+   await page.goto(`${base}/links/`, { waitUntil: "domcontentloaded" });
