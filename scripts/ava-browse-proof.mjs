@@ -18,7 +18,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { createBrowseTool, knowledgeNote } from "../packages/avante-engine-sdk/src/ava-browse.js";
-import { assertConsumerImports } from "./consumer-import-gate.mjs";
+import { assertConsumerImports, publicEntries } from "./consumer-import-gate.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)); // scripts/
 const ROOT = join(HERE, "..");
@@ -90,14 +90,19 @@ try {
 
 // Part C proof: the consumer gate must fail on a planted raw-internal import
 // and on a planted duplicate package, then pass clean. Plants are removed.
+// The gate needs the package manifests to know which subpaths are public:
+// without `entries` both plants slipped through (run 49135212327 printed
+// "gate PASSED (bad)"), because an unknown scope looked like an unknown
+// package rather than a deep path past a known one.
+const ENTRIES = publicEntries(ROOT);
 const plants = assertConsumerImports([
   { file: "planted-raw.ts", source: `import { thing } from "@avante/engine-sdk/src/policy.js";` },
-], { label: "planted raw-internal" });
+], { entries: ENTRIES, root: ROOT, label: "planted raw-internal" });
 say(`ava-browse: planted raw-internal import — gate ${plants.rawInternal ? "FAILED as planted (good)" : "PASSED (bad)"}`);
 const dup = assertConsumerImports([
   { file: "a.ts", source: `import x from "@shy/avante-engine-sdk";` },
   { file: "b.ts", source: `import y from "@avante/engine-sdk";` },
-], { label: "planted duplicate" });
+], { entries: ENTRIES, root: ROOT, label: "planted duplicate" });
 say(`ava-browse: planted duplicate package — gate ${dup.duplicate ? "FAILED as planted (good)" : "PASSED (bad)"}`);
 
 const summary = `ava browsed ${TARGET} headless in ${((Date.now() - started) / 1000).toFixed(1)}s and saved a knowledge note. plants caught: raw-internal=${plants.rawInternal} duplicate=${dup.duplicate}.`;

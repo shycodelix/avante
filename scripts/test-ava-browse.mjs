@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   createBrowseTool, isReadOnlyPage, isReadOnlyUrl, knowledgeNote,
@@ -20,6 +21,7 @@ import {
 // The scheduled run's own write path (scripts/ava-browse-proof.mjs exports it
 // for this test), so a file the CI run cannot write fails here first.
 import { saveNote } from "./ava-browse-proof.mjs";
+import { assertConsumerImports, publicEntries } from "./consumer-import-gate.mjs";
 
 test("the browse run writes a note file with its source and its date", () => {
   const dir = mkdtempSync(join(tmpdir(), "ava-knowledge-"));
@@ -111,4 +113,32 @@ test("a read page becomes a knowledge note with source and date", () => {
   assert.equal(note.source, "https://example.com/facts");
   assert.equal(note.date, "2026-12-12");
   assert.equal(note.text, "a fact");
+});
+
+test("the Part C plants fail with the repository's own public entries", () => {
+  // Run 49135212327 printed "gate PASSED (bad)": the browse proof called the
+  // gate with no package manifests, so an unknown scope read as an unknown
+  // package instead of a deep path past a known one. The proof now passes
+  // `publicEntries`, and this holds both plants to their answer.
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const entries = publicEntries(root);
+  assert.ok(entries.size > 0, "the manifests under packages/ must load");
+  const raw = assertConsumerImports(
+    [{ file: "planted-raw.ts", source: `import { thing } from "@avante/engine-sdk/src/policy.js";` }],
+    { entries, root, label: "planted raw-internal" },
+  );
+  assert.equal(raw.rawInternal, true, "a raw-internal import must fail the gate");
+  const dup = assertConsumerImports(
+    [
+      { file: "a.ts", source: `import x from "@shy/avante-engine-sdk";` },
+      { file: "b.ts", source: `import y from "@avante/engine-sdk";` },
+    ],
+    { entries, root, label: "planted duplicate" },
+  );
+  assert.equal(dup.duplicate, true, "two spellings of one package must fail the gate");
+  const clean = assertConsumerImports(
+    [{ file: "ok.ts", source: `import { createAppShell } from "@avante/app";` }],
+    { entries, root, label: "clean" },
+  );
+  assert.deepEqual([clean.rawInternal, clean.duplicate], [false, false], "a public import passes");
 });
