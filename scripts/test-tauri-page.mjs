@@ -87,5 +87,9 @@ test("the host prints page loads and turns compositing off under xvfb", () => {
   const script = readFileSync(join(HERE, "tauri-window.mjs"), "utf8");
   assert.match(script, /on_page_load/, "a page that never arrives must say so in the log");
   assert.match(script, /WEBKIT_DISABLE_COMPOSITING_MODE/);
+  // Run 49132267400: a devUrl in the config made the debug build load
+  // http://localhost:4319/ — a page nothing serves — instead of the embedded
+  // dist/. The config must carry frontendDist only.
+  assert.doesNotMatch(script, /"devUrl"/, "no devUrl: the window must load the embedded dist");
   assert.ok(APP_FILES.every((file) => script.includes(`"${file}"`)), "the copied sources are named");
 });

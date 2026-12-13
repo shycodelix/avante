@@ -24,11 +24,14 @@
         loopback HTTP server this process owns: a message arrives only if the
         window exists, the page ran and the app module loaded, and it cannot
         be swallowed by a missing binding.
-     3. The same log: a blank window under xvfb with no diagnostics. The
-        webview launches with compositing off (WEBKIT_DISABLE_COMPOSITING_MODE,
-        the documented workaround for a software renderer under xvfb), and the
-        host prints every page-load event, so a page that never arrives says
-        so in the log.
+     3. Run 49132267400 named the cause: `page Finished http://localhost:4319/`
+        — the dev URL, which nothing serves here. A `devUrl` in the config made
+        the debug build load an empty page instead of the embedded `dist/`.
+        The config now carries `frontendDist` only, and the host prints every
+        page-load event, so a page that never arrives says so in the log. The
+        webview also launches with compositing off
+        (WEBKIT_DISABLE_COMPOSITING_MODE, the documented workaround for a
+        blank window under xvfb).
 
    `proofPage()` and `writeDist()` are exported so a test boots the same page
    in Node, against a stub document and a real loopback server.
@@ -116,7 +119,7 @@ const TAURI_CONF = `{
   "productName": "avante-tauri-proof",
   "version": "0.1.0",
   "identifier": "app.avante.proof",
-  "build": { "frontendDist": "../dist", "devUrl": "http://localhost:4319", "beforeDevCommand": "", "beforeBuildCommand": "" },
+  "build": { "frontendDist": "../dist", "beforeBuildCommand": "" },
   "app": { "windows": [{ "label": "main", "title": "avante-app tauri proof", "width": 800, "height": 600 }] }
 }
 `;
