@@ -108,7 +108,13 @@ jobs:
           # push refused by construction. Never forced: a rebase that cannot
           # replay stops the job and names the line that stopped it.
           for attempt in 1 2 3; do
-            git fetch --quiet origin master
+            # Say which attempt this is before it can fail: the log of a refused
+            # push used to be one bare line, with no way to tell a race from a
+            # broken tree. `--force` on the remote ref, because `actions/checkout`
+            # leaves `origin/master` as the commit it cloned, so a rebase onto it
+            # replays onto a stale branch and the push is refused for that reason.
+            echo "rebuild push attempt $attempt of 3: fetch, rebase onto origin/master, push"
+            git fetch --force --quiet origin "master:refs/remotes/origin/master"
             if ! git rebase --autostash origin/master; then
               echo "::error::the rebuild no longer replays onto origin/master"
               exit 1
