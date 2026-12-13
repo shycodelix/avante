@@ -1,0 +1,478 @@
+diff --git a/MEMORY.md b/MEMORY.md
+deleted file mode 100644
+index 61df5f2..0000000
+--- a/MEMORY.md
++++ /dev/null
+@@ -1,16 +0,0 @@
+-# Memory
+-
+-The durable facts the bot reads at the start of a turn (section 14.3). The
+-private working copy is `.internal/AGENT_MEMORY.md`, which is not committed; this
+-file is the published mirror, so the deployed bridge — which has no checkout of
+-the private folder — still knows them. Keep every line true in public.
+-
+-- owner: Andy, Telegram chat id 8576940346, handle shycodelix.
+-- repos: shycodelix/avante (the engine, default branch master), shycodelix-site, clipfarm, avanteesports.
+-- site: https://shycodelix.vercel.app, deployed by Vercel on a push to main; the engine wasm is served at /avante/avante_engine.wasm.
+-- esports: https://avante-esports-w8d1fv.freebuff.site.
+-- the engine wasm is built from the pinned commit in `.cache/avante-engine`, never from a copy.
+-- site changes land as `patches/<name>/` on the engine repo, with the base and head SHAs in its README.
+-- the check gate is `npm test` in the engine; the site adds `npm run check:llm` and a build.
+-- the queue is `plans/nightly-queue.md`; the sync ledger is `.internal/SYNC_LEDGER.md`.
+-- the sponsor slot is not live yet, so every lane is a free one.
+diff --git a/avante.manifest.json b/avante.manifest.json
+index b3d2324..2708c2e 100644
+--- a/avante.manifest.json
++++ b/avante.manifest.json
+@@ -97,7 +97,7 @@
+   "upstream": {
+     "repo": "shycodelix/avante",
+     "branch": "master",
+-    "commit": "63e20e0affc8703662652e04ef3a6d31c14c7a1a"
++    "commit": "09193516120ad6affd3fcd73902cc2f9b1849caf"
+   },
+   "artifacts": {
+     "raw": {
+@@ -115,7 +115,7 @@
+   },
+   "sdk": {
+     "path": "packages/avante-engine-sdk",
+-    "sha256": "e4d647d20b32d24afe4d8e3ffd95b506dd5d22bc4d9270bf3b4fa6263310d687",
++    "sha256": "807e3474198f2cea9d83495a0a2c309100ec9907902d07c5c96060b85976d040",
+     "modules": [
+       "index",
+       "absorb-url",
+diff --git a/docs/ava-gap.md b/docs/ava-gap.md
+index bdf6365..a8ff390 100644
+--- a/docs/ava-gap.md
++++ b/docs/ava-gap.md
+@@ -7,7 +7,7 @@ and the rest is named. Missing means no code in this repo does it.
+ 
+ | # | What | State | Where it shows |
+ |---|---|---|---|
+-| 1 | Memory that lasts: save, search, forget, exact wording, by meaning, a note list every turn | Present | `memory/facts.jsonl` (append-only journal: `save`, `replace`, `forget`; a fact's words are never rewritten), `packages/avante-engine-sdk/src/recall.js` (`saveFact`, `forgetIds`, `noteList`, and one ranker: BM25 over words plus cosine over character trigrams), `scripts/ava-memory.mjs` (`save`, `search`, `forget`, `notes`, `list`). Offline: no key, no network, no model. Measured on `qa/recall/questions.json`: 20 of 20 questions answered in the top 3 (17 at rank 1); 0.248 ms mean per query at 1 000 facts and 10 000 passages. The note block is in the prompt of every turn through `system-prompt-rewriter.prompt()` (`docs/ava-memory.md`: 4 KB cap, oldest dropped first, no block when empty). Limit: the site's reply prompt (`lib/llm/router.js`) is in another repo and must pass the journal's text as `notes`; that call is not in this repo. |
++| 1 | Memory that lasts: save, search, forget, exact wording, by meaning, a note list every turn | Present | `memory/facts.jsonl` (append-only journal: `save`, `replace`, `forget`; a fact's words are never rewritten), `packages/avante-engine-sdk/src/recall.js` (`saveFact`, `forgetIds`, `noteList`, and one ranker: BM25 over words plus cosine over character trigrams), `scripts/ava-memory.mjs` (`save`, `search`, `forget`, `notes`, `list`). Offline: no key, no network, no model. Measured on `qa/recall/questions.json`: 20 of 20 questions answered in the top 3 (17 at rank 1); 0.248 ms mean per query at 1 000 facts and 10 000 passages. The note block is in the prompt of every turn through `system-prompt-rewriter.prompt()` (`docs/ava-memory.md`: 4 KB cap, oldest dropped first, no block when empty). The notes also go out to the live bridge in `status.json` (`notesForStatus()`, cap 20, newest kept, `node scripts/bot-status.mjs --check`), which the site reads into its \"What you already know\" block; the site should raise its own cap to 60 (`docs/ava-memory.md`). |
+ | 2 | One endless thread per user, word for word, searchable | Missing | No message store in the repo. `compaction.js` folds a live job's context; it does not keep a thread to search. |
+ | 3 | Reminders and schedules in Asia/Manila, plus a follow-up for unfinished work | Partial | `.github/workflows/ava.yml` runs every 30 minutes (UTC cron); `scripts/heartbeat.mjs` picks the next ledger row. No Manila time zone, no reminder store, no "this was left half-done" follow-up. |
+ | 4 | Watchers: turn ending, background command, app event, days of silence | Partial | `scripts/heartbeat.mjs` (a beat plans, claims, releases), `ava.yml` schedule and dispatch. No watcher on a background command, no app-event wake, no wake after days of silence with a prompt written in advance. |
+diff --git a/docs/ava-memory.md b/docs/ava-memory.md
+index 55ce5ac..16ef77b 100644
+--- a/docs/ava-memory.md
++++ b/docs/ava-memory.md
+@@ -41,3 +41,36 @@ The live Telegram reply is composed in the site repo (`shycodelix-site`,
+ `lib/llm/router.js`), not in this one. This repository owns the engine and the
+ block. A consumer feeds it by passing the journal's text as `notes` to the
+ `prompt` hook — one argument. That call is not made here.
++
++## The published notes (`status.json`)
++
++The live Telegram bridge has no checkout. It reads
++`https://raw.githubusercontent.com/shycodelix/avante/master/status.json` and
++turns `status.memory` into the "What you already know" part of the prompt.
++
++`scripts/bot-status.mjs` now writes that array from the same journal and the
++same ranker the prompt block uses, through `notesForStatus()` in `recall.js`:
++the live facts, oldest first, one string each, exactly as saved, each once.
++
++- **Cap: 20 entries**, the drop marker included. Past 20 the newest are kept and
++  the oldest dropped, and the first line says so: `(N older notes left out)`.
++- No `<ava-notes>` tags, no Markdown bullets, no duplicates.
++- `node scripts/bot-status.mjs --check` fails when `status.json` is stale, and
++  `scripts/test-ava-autonomy.mjs` fails when `status.json`'s `memory` is not what
++  the journal gives today — that test runs in the CI step, so a stale file is
++  caught on every push.
++- The hand-written `MEMORY.md` is gone: its nine lines are facts in the journal
++  now (`who: repo`, day `2026-12-14`), so there is one list, not two.
++
++### One-line site patch, ready to land
++
++The site keeps only the first 20 entries. It should keep the newest 60 instead,
++so the marker line and the newest notes all survive:
++
++```diff
++-  memory: contextFromStatus(status).memory.slice(0, 20)
+++  memory: contextFromStatus(status).memory.slice(-60)
++```
++
++in `packages/avante-engine/src/agent.js` of `shycodelix-site`. Andy lands that on
++the site himself. This repo does not push to a consumer.
+diff --git a/docs/decisions.log b/docs/decisions.log
+index 3770b53..48145a3 100644
+--- a/docs/decisions.log
++++ b/docs/decisions.log
+@@ -12,3 +12,6 @@
+ 2026-12-13T23:41:21Z · rule=free-choice · rung=alone · action=choose · chose=the note block lives in the system-prompt-rewriter prompt hook, capped at 4096 bytes, oldest notes dropped first · why=one prompt builder in this repo, so every surface reads the same notes · undo=git revert this commit
+ 2026-12-13T23:41:21Z · rule=repo-small · rung=alone · action=edit · chose=the block reads the newest live notes from the end of an ordered journal, and falls back to the full read and sort when the file is out of order · why=one full parse per turn cost 1.2 ms, and the cap drops the oldest anyway · undo=git revert this commit
+ 2026-12-13T23:41:21Z · rule=repo-small · rung=alone · action=test · chose=the four prompt properties and the before/after number run in test-ava-autonomy.mjs, which the CI step already runs · why=no workflow file is touched by a pass · undo=git revert this commit
++2026-12-13T23:56:23Z · rule=repo-small · rung=alone · action=edit · chose=bot-status writes status.json memory from memory/facts.jsonl through notesForStatus(), and MEMORY.md is deleted after its nine lines move into the journal · why=one list of what she remembers, so the published notes cannot drift from the prompt · undo=git revert this commit
++2026-12-13T23:56:23Z · rule=free-choice · rung=alone · action=choose · chose=the published array keeps the newest entries under a 20-entry cap, drop marker included, because the site keeps the first 20 · why=the site change is a one-line patch and the newest notes matter more · undo=git revert this commit
++2026-12-13T23:56:23Z · rule=repo-small · rung=alone · action=test · chose=the freshness check of status.json lives in test-ava-autonomy.mjs, which CI already runs, and docs/ava-memory.md carries the ready site patch · why=a pass cannot push a workflow file or a consumer repo · undo=git revert this commit
+diff --git a/memory/facts.jsonl b/memory/facts.jsonl
+index b57882b..7447f87 100644
+--- a/memory/facts.jsonl
++++ b/memory/facts.jsonl
+@@ -4,3 +4,12 @@
+ {"op":"save","id":"f-0004","day":"2026-12-13","who":"andy","text":"The daily allowance can run out mid-pass, so a pass stops cleanly and says what is left."}
+ {"op":"save","id":"f-0005","day":"2026-12-13","who":"buffy","text":"A fact is found offline from an index in the repo: BM25 over words plus cosine over character trigrams, no key and no network call."}
+ {"op":"save","id":"f-0006","day":"2026-12-13","who":"buffy","text":"The note list is the live facts, one per line, oldest first, exactly as saved, built by noteList() in recall.js."}
++{"op":"save","id":"f-0007","day":"2026-12-14","who":"repo","text":"owner: Andy, Telegram chat id 8576940346, handle shycodelix."}
++{"op":"save","id":"f-0008","day":"2026-12-14","who":"repo","text":"repos: shycodelix/avante (the engine, default branch master), shycodelix-site, clipfarm, avanteesports."}
++{"op":"save","id":"f-0009","day":"2026-12-14","who":"repo","text":"site: https://shycodelix.vercel.app, deployed by Vercel on a push to main; the engine wasm is served at /avante/avante_engine.wasm."}
++{"op":"save","id":"f-0010","day":"2026-12-14","who":"repo","text":"esports: https://avante-esports-w8d1fv.freebuff.site."}
++{"op":"save","id":"f-0011","day":"2026-12-14","who":"repo","text":"the engine wasm is built from the pinned commit in `.cache/avante-engine`, never from a copy."}
++{"op":"save","id":"f-0012","day":"2026-12-14","who":"repo","text":"site changes land as `patches/<name>/` on the engine repo, with the base and head SHAs in its README."}
++{"op":"save","id":"f-0013","day":"2026-12-14","who":"repo","text":"the check gate is `npm test` in the engine; the site adds `npm run check:llm` and a build."}
++{"op":"save","id":"f-0014","day":"2026-12-14","who":"repo","text":"the queue is `plans/nightly-queue.md`; the sync ledger is `.internal/SYNC_LEDGER.md`."}
++{"op":"save","id":"f-0015","day":"2026-12-14","who":"repo","text":"the sponsor slot is not live yet, so every lane is a free one."}
+diff --git a/packages/avante-embedded/embedded.manifest.json b/packages/avante-embedded/embedded.manifest.json
+index 626da56..caf343d 100644
+--- a/packages/avante-embedded/embedded.manifest.json
++++ b/packages/avante-embedded/embedded.manifest.json
+@@ -46,7 +46,7 @@
+     "src/plugins/tool-call-leak-guard.js": "dcb66cf38b525f0cf4c484fc7cc37ccacf86968c4fd16ffbb86a6423b27b34ec",
+     "src/policy.js": "69581da46ed3681a1328091ea25c9494bf4770f3ac0e3c73fb3104963e489a85",
+     "src/procgen.js": "2b9e00b4166e3fe70a9ee13c0d176fcc0ab8783aef2ad80245afff2b115f404d",
+-    "src/recall.js": "8ca914739f808598cebef08b71ac1960dc183ca570b6ce42c02ecb0c117f5baf",
++    "src/recall.js": "94cb332149462676f0e5ce8ba682d82f8b367b19c6a8ef2f3b6aa0f677cd5ec5",
+     "src/render.js": "09d7173f551ddcd95c6edac7aed3ce4fbb3c697cdca36060b662e6106c03e672",
+     "src/sandbox.js": "ba3b8ee400536a440257057e20dfbb116ac6914d50b3e68d8d93e261795a8860",
+     "src/score.js": "0571c8953a820c7efcb779b8f80d4f499cf8df716e53f6d0ca292bd807308523",
+diff --git a/packages/avante-embedded/src/recall.js b/packages/avante-embedded/src/recall.js
+index 0201385..e1d01ea 100644
+--- a/packages/avante-embedded/src/recall.js
++++ b/packages/avante-embedded/src/recall.js
+@@ -358,7 +358,7 @@ function sliceField(raw, key) {
+  * Returns `null` when the file is not in (day, id) order, and the caller then
+  * takes the full read. The pass that decides is one string scan, no objects.
+  */
+-function tailNotes(text, budget) {
++function tailNotes(text, budget, max = Infinity) {
+   const body = String(text);
+   const raw = (body.indexOf("\r") < 0 ? body : body.replace(/\r\n/g, "\n")).split("\n");
+   const gone = new Set();
+@@ -390,7 +390,7 @@ function tailNotes(text, budget) {
+   const seen = new Set();
+   const kept = [];
+   let used = utf8Length(NOTE_OPEN) + utf8Length("</ava-notes>\n") + 200;
+-  for (let at = raw.length - 1; at >= 0 && used < budget; at -= 1) {
++  for (let at = raw.length - 1; at >= 0 && used < budget && kept.length < max; at -= 1) {
+     const line = raw[at];
+     if (!line || !line.startsWith('{"op":"save"')) continue;
+     const id = sliceField(line, "id");
+@@ -454,6 +454,31 @@ export function promptBlock(text = "", { cap = NOTE_CAP } = {}) {
+   return block;
+ }
+ 
++/** How many notes `status.json` publishes. The site keeps the first 20. */
++export const STATUS_NOTES = 20;
++
++/**
++ * The notes as `status.json` publishes them: the live facts, oldest first, one
++ * string each, exactly as saved — no tags, no bullets, no duplicates.
++ *
++ * At most `limit` entries, the marker included. Past that, the newest notes are
++ * kept and the oldest dropped, and the first line says how many went, in the
++ * same words the prompt block uses. Below the cap there is no marker at all.
++ */
++export function notesForStatus(text = "", { limit = STATUS_NOTES } = {}) {
++  if (limit < 1) return [];
++  // Newest first from the end of an ordered journal, as the prompt block does:
++  // only the entries that can be published are read.
++  const tail = tailNotes(text, Number.MAX_SAFE_INTEGER, limit);
++  const total = tail ? tail.live : noteList(text).length;
++  const lines = tail ? tail.lines : noteList(text);
++  if (!lines.length) return [];
++  if (total <= limit) return tail ? lines : lines.slice(-limit);
++  const kept = (tail ? lines : lines.slice(-(limit - 1))).slice(-(limit - 1));
++  const dropped = total - kept.length;
++  return [`(${dropped} older note${dropped === 1 ? "" : "s"} left out)`, ...kept];
++}
++
+ /* -------------------------------------------------------------- passages --- */
+ 
+ /**
+diff --git a/packages/avante-engine-sdk/src/recall.js b/packages/avante-engine-sdk/src/recall.js
+index 0201385..e1d01ea 100644
+--- a/packages/avante-engine-sdk/src/recall.js
++++ b/packages/avante-engine-sdk/src/recall.js
+@@ -358,7 +358,7 @@ function sliceField(raw, key) {
+  * Returns `null` when the file is not in (day, id) order, and the caller then
+  * takes the full read. The pass that decides is one string scan, no objects.
+  */
+-function tailNotes(text, budget) {
++function tailNotes(text, budget, max = Infinity) {
+   const body = String(text);
+   const raw = (body.indexOf("\r") < 0 ? body : body.replace(/\r\n/g, "\n")).split("\n");
+   const gone = new Set();
+@@ -390,7 +390,7 @@ function tailNotes(text, budget) {
+   const seen = new Set();
+   const kept = [];
+   let used = utf8Length(NOTE_OPEN) + utf8Length("</ava-notes>\n") + 200;
+-  for (let at = raw.length - 1; at >= 0 && used < budget; at -= 1) {
++  for (let at = raw.length - 1; at >= 0 && used < budget && kept.length < max; at -= 1) {
+     const line = raw[at];
+     if (!line || !line.startsWith('{"op":"save"')) continue;
+     const id = sliceField(line, "id");
+@@ -454,6 +454,31 @@ export function promptBlock(text = "", { cap = NOTE_CAP } = {}) {
+   return block;
+ }
+ 
++/** How many notes `status.json` publishes. The site keeps the first 20. */
++export const STATUS_NOTES = 20;
++
++/**
++ * The notes as `status.json` publishes them: the live facts, oldest first, one
++ * string each, exactly as saved — no tags, no bullets, no duplicates.
++ *
++ * At most `limit` entries, the marker included. Past that, the newest notes are
++ * kept and the oldest dropped, and the first line says how many went, in the
++ * same words the prompt block uses. Below the cap there is no marker at all.
++ */
++export function notesForStatus(text = "", { limit = STATUS_NOTES } = {}) {
++  if (limit < 1) return [];
++  // Newest first from the end of an ordered journal, as the prompt block does:
++  // only the entries that can be published are read.
++  const tail = tailNotes(text, Number.MAX_SAFE_INTEGER, limit);
++  const total = tail ? tail.live : noteList(text).length;
++  const lines = tail ? tail.lines : noteList(text);
++  if (!lines.length) return [];
++  if (total <= limit) return tail ? lines : lines.slice(-limit);
++  const kept = (tail ? lines : lines.slice(-(limit - 1))).slice(-(limit - 1));
++  const dropped = total - kept.length;
++  return [`(${dropped} older note${dropped === 1 ? "" : "s"} left out)`, ...kept];
++}
++
+ /* -------------------------------------------------------------- passages --- */
+ 
+ /**
+diff --git a/scripts/bot-status.mjs b/scripts/bot-status.mjs
+index c2c9c14..f5da2d7 100644
+--- a/scripts/bot-status.mjs
++++ b/scripts/bot-status.mjs
+@@ -23,6 +23,7 @@ import { join, dirname } from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ import { contextFromSources, jobsFrom, taskFrom } from "../packages/avante-engine-sdk/src/ai-cli.js";
++import { FACTS_PATH, notesForStatus } from "../packages/avante-engine-sdk/src/recall.js";
+ 
+ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+ export const STATUS_NAME = "status.json";
+@@ -109,10 +110,11 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } =
+     }
+   })();
+   const queue = readIfPresent(join(root, "plans", "nightly-queue.md"));
+-  // The private folder is not committed, so a CI run has no `.internal` at all.
+-  // The published `MEMORY.md` is the mirror that keeps the bot remembering.
+-  const memory =
+-    readIfPresent(join(internal, "AGENT_MEMORY.md")) || readIfPresent(join(root, "MEMORY.md"));
++  // What she remembers is the fact journal, the same source the prompt block
++  // reads, so `status.json` and the prompt cannot drift. The hand-written
++  // `MEMORY.md` / `.internal/AGENT_MEMORY.md` lists are gone: two lists is two
++  // answers, and the one a deployed bridge read was not the one a turn saw.
++  const facts = readIfPresent(join(root, FACTS_PATH));
+   const tasks = (() => {
+     const logged = tasksIn(join(internal, "TASKS"));
+     return logged.length ? logged : tasksFromQueue(queue);
+@@ -124,13 +126,15 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } =
+       queue,
+       orders: ordersIn(join(internal, "ORDERS")),
+       ledger: readIfPresent(join(internal, "SYNC_LEDGER.md")),
+-      memory,
+       tasks,
+       head: git(root, ["rev-parse", "--short", "HEAD"]),
+       subject: git(root, ["log", "-1", "--format=%s"]),
+       version,
+       generated,
+     }),
++    // The notes the live bot reads, built from the journal above. Capped at 20
++    // because the site keeps the first 20 of this array.
++    memory: notesForStatus(facts),
+     jobs: jobsIn(root),
+   };
+ }
+diff --git a/scripts/test-ava-autonomy.mjs b/scripts/test-ava-autonomy.mjs
+index 2513bf6..3e124c5 100644
+--- a/scripts/test-ava-autonomy.mjs
++++ b/scripts/test-ava-autonomy.mjs
+@@ -30,9 +30,10 @@ import {
+ } from "../packages/avante-engine-sdk/src/knowledge.js";
+ import { compact, checkpointText, factsFrom } from "../packages/avante-engine-sdk/src/compaction.js";
+ import {
+-  NOTE_CAP, NOTE_OPEN, buildIndex, forgetIds, liveFacts, noteList, passages, promptBlock, queryIndex, readJournal, saveFact, searchMemory,
++  NOTE_CAP, NOTE_OPEN, buildIndex, forgetIds, liveFacts, noteList, notesForStatus, passages, promptBlock, queryIndex, readJournal, saveFact, searchMemory,
+ } from "../packages/avante-engine-sdk/src/recall.js";
+ import { createPluginHost } from "../packages/avante-engine-sdk/src/plugins/index.js";
++import { collect } from "./bot-status.mjs";
+ 
+ const table = loadAuthority();
+ const LEDGER = "ROADMAP_LEDGER.md";
+@@ -571,6 +572,76 @@ test("the note block adds less than a millisecond to a turn at 1 000 facts", ()
+   assert.ok(alone.median < 1, `the block alone is under a millisecond, measured ${alone.median.toFixed(4)} ms`);
+ });
+ 
++/* -------------------------------------------- 6. the notes the bot reads --- */
++
++test("status.json publishes the live journal, once each, unicode whole, and never a forgotten fact", () => {
++  const unicode = "Licence: MIT — café ± 3 · 中文, kept as it was given.";
++  let journal = saveFact("", { text: unicode, who: "andy", day: "2026-12-13" }).text;
++  journal = saveFact(journal, { text: "The deploy waits until the card move clears.", who: "andy", day: "2026-12-14" }).text;
++  // The same words again is one line, in the journal and in the published array.
++  journal = saveFact(journal, { text: unicode, day: "2026-12-15" }).text;
++  const published = notesForStatus(journal);
++  assert.equal(published.filter((line) => line === unicode).length, 1, "a duplicate fact is one line");
++  assert.equal(published[0], unicode, "oldest first, and the words byte for byte");
++  assert.equal(new Set(published).size, published.length, "no duplicate entry");
++  assert.equal(published.some((line) => line.startsWith("-") || line.includes("<ava-notes>")), false, "no bullets and no tags");
++
++  // A forgotten fact is not published, and the next write proves it.
++  const factId = readJournal(journal).facts[0].id;
++  const afterForget = notesForStatus(forgetIds(journal, [factId]).text);
++  assert.equal(afterForget.includes(unicode), false, "a forgotten fact is absent from status.json");
++  assert.ok(afterForget.includes("The deploy waits until the card move clears."));
++
++  // The array is a pure function of the journal, whatever order its lines are in.
++  const raw = journal.trimEnd().split("\n");
++  assert.deepEqual(notesForStatus(`${[...raw].reverse().join("\n")}\n`), published, "reversed journal, same array");
++  assert.deepEqual(notesForStatus(journal), published, "the same journal, the same array");
++  assert.deepEqual(notesForStatus(""), [], "no facts, no lines");
++});
++
++test("the published notes stop at 20, keep the newest and say what went", () => {
++  const random = dice(606);
++  let journal = "";
++  for (let i = 0; i < 60; i += 1) {
++    journal = saveFact(journal, { text: `fact ${String(i).padStart(2, "0")} ${sentence(random)}`, day: "2026-12-14", who: "buffy" }).text;
++  }
++  const published = notesForStatus(journal);
++  assert.equal(published.length, 20, "at most 20 entries, the marker included");
++  // 20 entries includes the marker line, so 19 facts are kept and 41 went.
++  assert.match(published[0], /^\(41 older notes left out\)$/, "one short first line, only when something went");
++  assert.ok(published[1].startsWith("fact 41 "), "the oldest kept is the newest that fits");
++  assert.ok(published[19].startsWith("fact 59 "), "the newest fact survives");
++  assert.equal(published.some((line) => line.startsWith("fact 40 ")), false, "the oldest went first");
++  assert.equal(new Set(published.slice(1)).size, 19, "each fact once");
++
++  // Under the cap: no marker at all.
++  const few = notesForStatus(journal, { limit: 100 });
++  assert.equal(few.length, 60);
++  assert.equal(few.some((line) => /left out/.test(line)), false, "no marker when nothing was left out");
++  assert.deepEqual(notesForStatus(journal, { limit: 3 }), ["(58 older notes left out)", ...[...noteList(journal)].slice(-2)]);
++});
++
++test("a fact saved before the status write is in the published status.json", () => {
++  // The real file on master: what the deployed bridge reads. A stale one fails
++  // here, in the CI step that already runs this file, so no workflow is edited.
++  const journal = readFileSync("memory/facts.jsonl", "utf8");
++  const status = JSON.parse(readFileSync("status.json", "utf8"));
++  assert.deepEqual(status.memory, notesForStatus(journal), "status.json memory matches the journal");
++  assert.ok(status.memory.length <= 20, "the site keeps the first 20");
++
++  // Turn order: a fact saved after the last write is not in the old file, and is
++  // in the next one. This is the property, on a throwaway root.
++  const root = mkdtempSync(join(tmpdir(), "ava-status-"));
++  mkdirSync(join(root, "memory"), { recursive: true });
++  writeFileSync(join(root, "package.json"), JSON.stringify({ version: "0.4.0" }));
++  let facts = saveFact("", { text: "first fact before the write", who: "buffy", day: "2026-12-14" }).text;
++  writeFileSync(join(root, "memory", "facts.jsonl"), facts);
++  assert.deepEqual(collect(root).memory, ["first fact before the write"]);
++  facts = saveFact(facts, { text: "second fact before the next write", who: "andy", day: "2026-12-14" }).text;
++  writeFileSync(join(root, "memory", "facts.jsonl"), facts);
++  assert.deepEqual(collect(root).memory, ["first fact before the write", "second fact before the next write"], "a saved fact is in the next status write");
++});
++
+ /* -------------------------------------------------------------- numbers --- */
+ 
+ test("the numbers, measured on the real thread", () => {
+diff --git a/scripts/test-bot.mjs b/scripts/test-bot.mjs
+index 522709d..f7f2168 100644
+--- a/scripts/test-bot.mjs
++++ b/scripts/test-bot.mjs
+@@ -71,7 +71,13 @@ function fixture() {
+   mkdirSync(join(root, ".internal", "TASKS"), { recursive: true });
+   writeFileSync(join(root, ".internal", "HANDOVER_SUMMARY.md"), HANDOVER);
+   writeFileSync(join(root, ".internal", "SYNC_LEDGER.md"), LEDGER);
+-  writeFileSync(join(root, ".internal", "AGENT_MEMORY.md"), "# Agent memory\n\n- the site deploys on Vercel\n- the engine default branch is master\n");
++  // What she remembers is the fact journal, not a hand-written list.
++  mkdirSync(join(root, "memory"), { recursive: true });
++  writeFileSync(
++    join(root, "memory", "facts.jsonl"),
++    `${JSON.stringify({ op: "save", id: "f-0001", day: "2026-12-11", who: "repo", text: "the site deploys on Vercel" })}\n` +
++      `${JSON.stringify({ op: "save", id: "f-0002", day: "2026-12-11", who: "repo", text: "the engine default branch is master" })}\n`,
++  );
+   writeFileSync(join(root, ".internal", "TASKS", "t1.md"), "state: open\nid: t1\ntitle: give the worker a coding step\nnext: land one patch\n");
+   writeFileSync(join(root, "plans", "jobs.json"), JSON.stringify({ jobs: [{ id: "1", cron: "0 8 * * *", prompt: "check the repos", paused: false }] }));
+   writeFileSync(join(root, "plans", "nightly-queue.md"), QUEUE);
+@@ -356,12 +362,17 @@ test("/jobs adds, pauses, resumes and removes, and says one line each time", ()
+   assert.equal(jobNotice(null), "", "nothing to say is no message");
+ });
+ 
+-test("without the private folder the bot still remembers, from MEMORY.md", () => {
+-  // CI has no `.internal`: the folder is not committed. The published mirror
+-  // and the queue must be enough for status.json to carry memory and tasks.
++test("without the private folder the bot still remembers, from the fact journal", () => {
++  // CI has no `.internal`: the folder is not committed. The journal and the
++  // queue must be enough for status.json to carry memory and tasks.
+   const dir = mkdtempSync(join(tmpdir(), "avante-bot-"));
+   writeFileSync(join(dir, "package.json"), '{"version":"0.1.0"}');
+-  writeFileSync(join(dir, "MEMORY.md"), "# Memory\n- the site deploys on Vercel\n- the engine default branch is master\n");
++  mkdirSync(join(dir, "memory"), { recursive: true });
++  writeFileSync(
++    join(dir, "memory", "facts.jsonl"),
++    `${JSON.stringify({ op: "save", id: "f-0001", day: "2026-12-11", who: "repo", text: "the site deploys on Vercel" })}\n` +
++      `${JSON.stringify({ op: "save", id: "f-0002", day: "2026-12-11", who: "repo", text: "the engine default branch is master" })}\n`,
++  );
+   mkdirSync(join(dir, "plans"), { recursive: true });
+   writeFileSync(join(dir, "plans", "nightly-queue.md"), "- [ ] ship the voice\n- [x] landed already\n- [ ] apply the patch\n");
+   const status = collect(dir);
+diff --git a/status.json b/status.json
+index 4e3cfa2..c858130 100644
+--- a/status.json
++++ b/status.json
+@@ -1,8 +1,8 @@
+ {
+   "schema": 1,
+-  "version": "0.1.0",
++  "version": "0.4.0",
+   "engine": {
+-    "head": "f1cf578",
++    "head": "0919351",
+     "subject": "build: rebuild the avante engine"
+   },
+   "run": {
+@@ -23,15 +23,20 @@
+     "line": "| 2026-12-10 | 96f50bb | shycodelix/avanteesports | 96f50bb | check-engine-pin --remote: ancestor of main | Vercel: site 200 |"
+   },
+   "memory": [
++    "Free and open source only: no paid pack, plan, licence or Pro tier.",
++    "The site head is f2d4bb8f and stays until the room pass lands.",
++    "A workflow file cannot be pushed by a workflow: Buffy lands it with the GitHub app.",
++    "The daily allowance can run out mid-pass, so a pass stops cleanly and says what is left.",
++    "A fact is found offline from an index in the repo: BM25 over words plus cosine over character trigrams, no key and no network call.",
++    "The note list is the live facts, one per line, oldest first, exactly as saved, built by noteList() in recall.js.",
+     "owner: Andy, Telegram chat id 8576940346, handle shycodelix.",
+-    "repos: shycodelix/avante (engine, default branch master), shycodelix-site, clipfarm, avanteesports.",
+-    "site: https://shycodelix.vercel.app, deploys on push to main through Vercel, engine wasm served at /avante/avante_engine.wasm.",
++    "repos: shycodelix/avante (the engine, default branch master), shycodelix-site, clipfarm, avanteesports.",
++    "site: https://shycodelix.vercel.app, deployed by Vercel on a push to main; the engine wasm is served at /avante/avante_engine.wasm.",
+     "esports: https://avante-esports-w8d1fv.freebuff.site.",
+-    "the engine builds its wasm from the pinned commit in .cache/avante-engine, never from a copy.",
+-    "site changes land as patches/ on the engine repo: base and head SHAs in the README.",
+-    "the check gate is npm test in the engine and check:llm plus the build in the site.",
+-    "handover notes live only in .internal/HANDOVER_SUMMARY.md, never in a public file.",
+-    "the queue is plans/nightly-queue.md; the sync ledger is .internal/SYNC_LEDGER.md.",
++    "the engine wasm is built from the pinned commit in `.cache/avante-engine`, never from a copy.",
++    "site changes land as `patches/<name>/` on the engine repo, with the base and head SHAs in its README.",
++    "the check gate is `npm test` in the engine; the site adds `npm run check:llm` and a build.",
++    "the queue is `plans/nightly-queue.md`; the sync ledger is `.internal/SYNC_LEDGER.md`.",
+     "the sponsor slot is not live yet, so every lane is a free one."
+   ],
+   "tasks": [
+@@ -48,7 +53,7 @@
+       "next": "apply the site patch and try ten prompts from the phone"
+     }
+   ],
+-  "generated": "2026-12-10T23:59:26.710Z",
++  "generated": "2026-12-13T23:55:55.654Z",
+   "jobs": [
+     {
+       "id": "1",
