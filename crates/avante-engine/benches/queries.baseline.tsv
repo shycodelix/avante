@@ -16,6 +16,9 @@
 # about 28% on those rows with the same CPU speed: run 49135810823 (job
 # 151149182230) read calibration 0.96x with +26..31% on every raycast row, and
 # job 151151062374 read 0.74x with all 55 inside. 60% still catches a doubling.
+# "caption lines" joined the memory class with its own measurement: 707066 ns on
+# the 0.80x host of run 49138650447 and 1173502 ns on the 1.00x host of run
+# 49142754669, a 66% move with the CPU calibration equal.
 cpu calibration	0	2965.382
 raycast miss	16	26.247
 raycast hit	16	120.595

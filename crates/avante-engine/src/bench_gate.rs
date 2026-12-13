@@ -29,9 +29,13 @@ pub const REGRESSION: f64 = 1.25;
 /// committed number cannot hold 25 % across the fleet. 1.60 still catches a
 /// doubling, and it is the only class with a second limit.
 pub const MEMORY_REGRESSION: f64 = 1.60;
-/// The row-name prefix that marks that class. `raycast` and `raycast_mut` are
-/// the two spellings the table uses.
-pub const MEMORY_PREFIX: &str = "raycast";
+/// The row names that mark that class, as prefixes. `raycast` covers
+/// `raycast` and `raycast_mut`; `caption lines` joined them with its own
+/// measurement: 707 066 ns on the 0.80x host of run 49138650447 and 1 173 502 ns
+/// on the 1.00x host of run 49142754669, so the row moves 66 % while the CPU
+/// calibration says the two hosts run one instruction stream at the same speed.
+/// A row joins this list with a measurement like that, never by opinion.
+pub const MEMORY_ROWS: &[&str] = &["raycast", "caption lines"];
 /// ...and this much in absolute terms, so a 6 ns query does not fail on noise.
 pub const FLOOR_NS: f64 = 2.0;
 /// Below this the measurement is mostly the cost of the call, so cheap rows are
@@ -141,7 +145,7 @@ impl Class {
 pub fn class(name: &str, baseline: f64) -> Class {
     if baseline < CHEAP_NS {
         Class::Cheap
-    } else if name.starts_with(MEMORY_PREFIX) {
+    } else if MEMORY_ROWS.iter().any(|prefix| name.starts_with(prefix)) {
         Class::Memory
     } else {
         Class::Cpu

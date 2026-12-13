@@ -166,4 +166,26 @@ fn a_planted_thirty_percent_memory_slowdown_on_a_slow_runner_passes() {
     assert!(cpu.failed, "30 % on a cpu row still fails at 25 %: {cpu:?}");
     assert_eq!(class("raycast miss", 26.2), Class::Cheap, "a 26 ns ray row is cheap class");
     assert_eq!(class("sector load", 40.0), Class::Cheap);
+    assert_eq!(class("caption lines", 910975.9), Class::Memory, "caption layout is memory class");
+    assert_eq!(class("caption lines", 40.0), Class::Cheap, "a cheap row stays cheap whatever its name");
+}
+
+/* The row that made the media bench red at run 49142754669: 1 173 502 ns there
+   against 707 066 ns on the 0.80x host, with the CPU calibration equal. A real
+   doubling on it still has to fail. */
+#[test]
+fn a_planted_doubling_on_caption_lines_still_fails_the_media_gate() {
+    let mut baseline = calibration(2965.0, 7200.0);
+    baseline.push(Row::new("caption lines", 10000, 910_975.9));
+    let today: Vec<Row> = baseline
+        .iter()
+        .map(|row| {
+            let factor = if row.name == "caption lines" { 2.0 } else { 1.0 };
+            Row::new(row.name.as_str(), row.count, row.ns * factor)
+        })
+        .collect();
+    let (_, failed) = failures(&baseline, &today);
+    assert_eq!(failed.len(), 1, "exactly the planted row fails: {failed:?}");
+    assert_eq!(failed[0].class, Class::Memory);
+    assert!(failed[0].delta > 99.0, "the log shows the doubling: {}", failed[0].delta);
 }
