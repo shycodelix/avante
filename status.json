@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "603b520",
-    "subject": "build: rebuild the avante engine"
+    "head": "e393927",
+    "subject": "docs: R-077 handoff row and the patches/ava-handoff/0001 patch set"
   },
   "run": {
     "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
@@ -53,7 +53,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-14T01:42:20.924Z",
+  "generated": "2026-12-14T01:42:32.230Z",
   "thread": [
     {
       "who": "andy",
