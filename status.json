@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "275cd04",
-    "subject": "bot-status: --check ignores the head subject too, as it ignores the head"
+    "head": "134690f",
+    "subject": "ava: watchers, a wake that comes from nothing"
   },
   "run": {
     "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
@@ -53,7 +53,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-14T01:17:45.324Z",
+  "generated": "2026-12-14T01:18:26.937Z",
   "thread": [
     {
       "who": "andy",
