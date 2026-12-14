@@ -1,0 +1,1027 @@
+diff --git a/app/desktop.css b/app/desktop.css
+index 341e77b..73e5b91 100644
+--- a/app/desktop.css
++++ b/app/desktop.css
+@@ -1067,10 +1067,15 @@
+   min-height: 0;
+ }
+ 
++/* Finder is a tile grid, on the reference's proportions: a 96 px tile, 12 px
++   between tiles, 12 px corners, the name under the tile at 11 px. Auto-fill
++   with a 140 px minimum at desk width; three columns on a phone. */
+ .finder-list {
+   display: grid;
++  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
++  gap: 12px;
+   align-content: start;
+-  gap: 1px;
++  padding: 12px;
+   min-height: 0;
+   max-height: 100%;
+   overflow: auto;
+@@ -1079,55 +1084,71 @@
+   background: color-mix(in oklab, var(--paper-sunk) 60%, transparent);
+ }
+ 
+-.finder-head,
+ .finder-row {
+   display: grid;
+-  grid-template-columns: minmax(0, 1fr) 74px 128px;
+-  gap: 8px;
+-  align-items: center;
+-  padding: 6px 9px;
+-  text-align: left;
+-}
+-
+-.finder-head {
+-  position: sticky;
+-  top: 0;
+-  font-family: var(--font-mono);
+-  font-size: var(--text-2xs);
+-  letter-spacing: var(--tracking-label);
+-  text-transform: uppercase;
+-  color: var(--ink-dim);
+-  background: var(--paper-raised);
+-  border-bottom: 1px solid var(--line);
+-  z-index: 1;
+-}
+-
+-.finder-row {
+-  border: 0;
++  justify-items: center;
++  align-content: start;
++  gap: 0;
++  padding: 6px;
++  border: 1px solid transparent;
++  border-radius: 12px;
+   background: none;
+   color: var(--ink);
+   font: inherit;
+-  font-size: var(--text-sm);
++  font-size: 11px;
++  text-align: center;
+   cursor: pointer;
+-  border-radius: var(--radius-xs);
++  transition: transform 140ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 140ms ease-out, background-color 140ms ease-out;
+ }
+ 
+ .finder-row:hover {
++  transform: translateY(-2px);
++  border-color: var(--line-strong);
+   background: color-mix(in oklab, var(--n-0) 8%, transparent);
+ }
+ 
++.finder-row:focus-visible {
++  outline: 2px solid var(--signal);
++  outline-offset: 2px;
++  border-color: var(--signal);
++}
++
+ .finder-row[aria-selected="true"] {
+-  background: var(--signal);
+-  color: var(--signal-ink);
++  border-color: var(--signal);
++  background: color-mix(in oklab, var(--signal) 14%, transparent);
+ }
+ 
+-.finder-row > span:not(.finder-name) {
+-  font-family: var(--font-mono);
+-  font-size: var(--text-2xs);
+-  opacity: 0.8;
+-  white-space: nowrap;
++.finder-name {
++  display: grid;
++  grid-template-rows: 96px auto;
++  justify-items: center;
++  gap: 8px;
++  width: 100%;
++  min-width: 0;
++}
++
++.finder-thumb {
++  display: grid;
++  place-items: center;
++  width: 96px;
++  height: 96px;
++  border: 1px solid var(--line);
++  border-radius: 12px;
++  background: color-mix(in oklab, var(--paper-raised) 80%, transparent);
++}
++
++.finder-row .finder-label {
++  width: 100%;
++  font-size: 11px;
++  line-height: 14px;
+   overflow: hidden;
+   text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++/* The size and the modified time are in the tile's tooltip now, not in a column. */
++.finder-row > span:not(.finder-name) {
++  display: none;
+ }
+ 
+ /* .lab-file-time uses editorial tokens that are too faint on the glass
+@@ -1137,15 +1158,7 @@
+   opacity: 1;
+ }
+ 
+-.finder-name {
+-  display: inline-flex;
+-  align-items: center;
+-  gap: 7px;
+-  min-width: 0;
+-  overflow: hidden;
+-  text-overflow: ellipsis;
+-  white-space: nowrap;
+-}
++
+ 
+ .finder-empty {
+   padding: 12px;
+@@ -1584,15 +1597,10 @@
+     grid-template-columns: minmax(0, 1fr);
+   }
+ 
+-  .finder-head,
+-  .finder-row {
+-    grid-template-columns: minmax(0, 1fr) 62px;
+-    gap: 6px;
+-  }
+-
+-  .finder-head > span:nth-child(3),
+-  .finder-row > span:nth-child(3) {
+-    display: none;
++  .finder-list {
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++    gap: 12px;
++    padding: 10px;
+   }
+ 
+   .finder-actions {
+diff --git a/app/editorial.css b/app/editorial.css
+index f1c0063..e354071 100644
+--- a/app/editorial.css
++++ b/app/editorial.css
+@@ -64,8 +64,12 @@ a:focus-visible .alt-cut { display: inline; }
+ .ow-exe:fullscreen { width: 100%; height: 100%; }
+ .lab-grid { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 16px; padding: 18px; }
+ .lab-stamp { position: absolute; top: 8px; right: 12px; margin: 0; font-family: var(--font-ui); font-size: 12px; line-height: 1.4; text-align: right; opacity: 0.8; white-space: pre-line; }
+-.lab-file { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+-.lab-thumb { display: grid; place-items: center; width: 60px; height: 60px; border: 1px dashed var(--line-strong); border-radius: 6px; }
++.lab-file { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; transition: transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1); }
++.lab-thumb { display: grid; place-items: center; width: 60px; height: 60px; border: 1px dashed var(--line-strong); border-radius: 6px; transition: border-color 160ms ease-out, border-style 160ms step-end, transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color 160ms ease-out; }
++/* The lab grid is a file browser that reads as one: the tile lifts 2 px and its
++   dashed edge goes solid and accent, the same lift the desk's tiles use. */
++.lab-file:hover .lab-thumb, .lab-file:focus-within .lab-thumb { transform: translateY(-2px); border-style: solid; border-color: var(--signal); background: color-mix(in oklab, var(--signal) 8%, transparent); }
++.lab-file:hover .lab-name { text-decoration: underline; text-underline-offset: 2px; }
+ .lab-name { font-family: var(--font-ui); font-size: 13px; word-break: break-word; }
+ .lab-note { font-size: 11px; opacity: 0.7; }
+ /* editorial.css — the site shell, on the reference measured 2026-12-11.
+diff --git a/components/ReaderPalette.js b/components/ReaderPalette.js
+index 55eaf04..597bc5b 100644
+--- a/components/ReaderPalette.js
++++ b/components/ReaderPalette.js
+@@ -1,5 +1,6 @@
+ "use client";
+ import { usePathname, useRouter } from "next/navigation";
++import { SHORTCUTS } from "../lib/desktop/windows.js";
+ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+ import { TOTAL, foundCount, unlock } from "./achievementStore";
+ import { pushEscape } from "./escStack";
+@@ -88,7 +89,10 @@ export default function ReaderPalette() {
+ 
+   useEffect(() => {
+     const onKey = (event) => {
+-      const combo = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
++      // The desk's Spotlight owns Cmd/Ctrl+K while the desk is on screen. This
++      // listener is in the capture phase, so without the check it took the key
++      // before the desk ever saw it.
++      const combo = SHORTCUTS.sitePalette(event, { desk: Boolean(document.querySelector(".desk")) });
+       if (!combo) return;
+       event.preventDefault();
+       event.stopPropagation();
+diff --git a/components/desktop/Apps.js b/components/desktop/Apps.js
+index 8ad2392..ef1a19c 100644
+--- a/components/desktop/Apps.js
++++ b/components/desktop/Apps.js
+@@ -54,9 +54,13 @@ const size = (n) => (n > 1024 * 1024 ? `${(n / 1048576).toFixed(1)} MB` : n > 10
+ const isImage = (name) => /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(name);
+ 
+ /* ---------- Finder ---------- */
+-export function Finder({ ctx }) {
++export function Finder({ ctx, win }) {
+   const { tree, apply, openApp, notify } = ctx;
+-  const [at, setAt] = useState(HOME);
++  // A Finder opened from Spotlight starts in the folder the hit came from.
++  const [at, setAt] = useState(win?.path || HOME);
++  useEffect(() => {
++    if (win?.path) setAt(win.path);
++  }, [win?.path]);
+   const [pick, setPick] = useState(null);
+   const [draft, setDraft] = useState(null);
+   const [note, setNote] = useState("");
+@@ -352,11 +356,6 @@ export function Finder({ ctx }) {
+             </div>
+           ) : (
+           <>
+-          <div className="finder-head">
+-            <span>Name</span>
+-            <span>Size</span>
+-            <span>Modified</span>
+-          </div>
+           {!rows.length && <p className="app-muted finder-empty">This folder is empty. Make a file or upload one.</p>}
+           {rows.map((row) => (
+             <button
+@@ -366,6 +365,7 @@ export function Finder({ ctx }) {
+               aria-selected={pick === row.path}
+               className="finder-row"
+               data-kind={row.kind}
++              title={`${row.name} · ${row.kind === "dir" ? "Folder" : size(row.bytes)}${row.updated ? ` · ${new Date(row.updated).toLocaleString()}` : ""}`}
+               onClick={() => setPick(row.path)}
+               onDoubleClick={() => open(row)}
+               draggable
+@@ -376,7 +376,9 @@ export function Finder({ ctx }) {
+               }}
+             >
+               <span className="finder-name lab-file">
+-                <ShyIcon name={row.kind === "dir" ? "folder" : isImage(row.name) ? "image" : "file"} size="0.95em" />
++                <span className="finder-thumb">
++                  <ShyIcon name={row.kind === "dir" ? "folder" : isImage(row.name) ? "image" : "file"} size="1.6em" />
++                </span>
+                 {editing?.path === row.path ? (
+                   <input
+                     className="finder-rename"
+diff --git a/components/desktop/DesktopShell.js b/components/desktop/DesktopShell.js
+index 9dd9941..9d87caf 100644
+--- a/components/desktop/DesktopShell.js
++++ b/components/desktop/DesktopShell.js
+@@ -11,7 +11,8 @@ import ShyIcon from "../ShyIcon";
+ import { APPS, DOCK_APPS, MENU_BAR, appById } from "../../lib/desktop/apps.js";
+ import { SHORTCUTS, createState, moveFocusedWindow, topWindow, windowsReducer } from "../../lib/desktop/windows.js";
+ import { searchApps } from "../../lib/desktop/search.js";
+-import { seedTree, search } from "../../lib/desktop/vfs.js";
++import { seedTree } from "../../lib/desktop/vfs.js";
++import { createHomeIndex, searchIndex } from "../../lib/desktop/fileindex.js";
+ import { loadTree, quota, saveTree, storageMode } from "../../lib/desktop/idb.js";
+ import { CHROME, clampWindow, minFor, nextTrapIndex, resizeRect, snapToPeers, spotFor, workArea } from "../../lib/desktop/layout.js";
+ import { DESK_STORE_KEY, normalizeSettings, recalledWindow, rememberWindow, snapRect } from "../../packages/desktop/index.js";
+@@ -242,6 +243,10 @@ export default function DesktopShell({ initialApp = "finder" }) {
+   const [fromRoom, setFromRoom] = useState(false);
+   const [query, setQuery] = useState("");
+   const [activeRow, setActiveRow] = useState(0);
++  // The home tree, indexed once on the first open of Spotlight. One walk, one
++  // job: the indexer answers the same promise to every caller while it runs.
++  const [fileIndex, setFileIndex] = useState(null);
++  const [indexNote, setIndexNote] = useState("");
+   const [brightness, setBrightness] = useState(100);
+   const [volume, setVolume] = useState(65);
+   const [fps, setFps] = useState(0);
+@@ -542,21 +547,38 @@ export default function DesktopShell({ initialApp = "finder" }) {
+   }, []);
+ 
+   const appHits = useMemo(() => searchApps(query), [query]);
++
++  const indexer = useMemo(() => createHomeIndex({ get: () => tree }), [tree]);
++  useEffect(() => {
++    if (!spotlight) return undefined;
++    let live = true;
++    indexer.index().then((built) => {
++      if (!live) return;
++      setFileIndex(built);
++      setIndexNote(built.capped ? `File index stopped at ${built.cap.toLocaleString()} entries.` : "");
++    });
++    return () => {
++      live = false;
++    };
++  }, [spotlight, indexer]);
++
+   const fileHits = useMemo(() => {
+-    if (!tree || query.trim().length < 2) return [];
+-    return search(tree, query).slice(0, 5);
+-  }, [tree, query]);
++    if (!fileIndex || query.trim().length < 2) return [];
++    return searchIndex(fileIndex, query, 5);
++  }, [fileIndex, query]);
+ 
+   const results = useMemo(
+     () => [
+       ...appHits.map((hit) => ({ ...hit, kind: hit.kind || "app" })),
+       ...fileHits.map((row) => ({
+         id: `file:${row.path}`,
+-        title: row.path.split("/").pop(),
+-        blurb: row.path,
++        title: row.name,
++        // The folder under each hit, not the whole path: the name is above it.
++        blurb: row.folder,
+         path: row.path,
+-        kind: "file",
+-        appId: /\.(png|jpe?g|gif|webp|svg)$/i.test(row.path) ? "preview" : "textedit",
++        folder: row.folder,
++        kind: row.kind === "dir" ? "folder" : "file",
++        appId: row.kind === "dir" ? "finder" : /\.(png|jpe?g|gif|webp|svg)$/i.test(row.path) ? "preview" : "textedit",
+       })),
+     ],
+     [appHits, fileHits],
+@@ -932,11 +954,19 @@ export default function DesktopShell({ initialApp = "finder" }) {
+                   event.preventDefault();
+                   const hit = results[activeRow];
+                   if (!hit) return;
+-                  openApp(hit.appId, hit.kind === "file" ? { path: hit.path, title: hit.title } : {});
++                  // Enter on a file opens the folder that holds it, so the hit is
++                  // seen in its place; a click still opens the file itself.
++                  if (hit.kind === "file" || hit.kind === "folder") {
++                    openApp("finder", { path: hit.folder, title: "Finder" });
++                    setNotice(`Showing ${hit.folder} in Finder.`);
++                    return;
++                  }
++                  openApp(hit.appId, {});
+                   if (hit.kind === "setting") setNotice(`${hit.title} is in Settings.`);
+                 }
+               }}
+             />
++            {indexNote && <p className="spot-note">{indexNote}</p>}
+             {results.length === 0 ? (
+               <p className="spot-empty">Nothing matches “{query}”. Try an app name or a file: Finder, Terminal, Code, notes.txt.</p>
+             ) : (
+@@ -960,7 +990,9 @@ export default function DesktopShell({ initialApp = "finder" }) {
+                         <b>{hit.title}</b>
+                         <small>{hit.blurb}</small>
+                       </span>
+-                      <small className="spot-kind">{hit.kind === "app" ? "App" : hit.kind === "file" ? "File" : "Setting"}</small>
++                      <small className="spot-kind">
++                        {hit.kind === "app" ? "App" : hit.kind === "file" ? "File" : hit.kind === "folder" ? "Folder" : "Setting"}
++                      </small>
+                     </button>
+                   </li>
+                 ))}
+diff --git a/components/room07/Room07.js b/components/room07/Room07.js
+index 9e8fee5..0de2b7c 100644
+--- a/components/room07/Room07.js
++++ b/components/room07/Room07.js
+@@ -21,6 +21,7 @@ import {
+   ACCENT, CARTRIDGES, SLOTS, CONSOLES, CABLES, CONTROLS, TARGET_PX,
+   pick, leafAt, lifted, turned, signAt, bakeLight, LAMPS,
+ } from "../../lib/room07/skills.js";
++import { enterFullscreen, exitFullscreen, isFullscreen, loadDisplay, nextDisplay, saveDisplay, shownDisplay } from "../../lib/desktop/display.js";
+ 
+ const BOOKS = [
+   {
+@@ -186,6 +187,21 @@ export default function Room07() {
+     fps: 0, calls: 0, tris: 0,
+   });
+   const uiRef = useRef(ui);
++
++  /* Display mode. `display` is what was asked for; `fullscreen` is what the
++     browser actually granted, and the two settle through shownDisplay(). */
++  const root = useRef(null);
++  const [display, setDisplay] = useState("windowed");
++  const [fullscreen, setFullscreen] = useState(false);
++
++  useEffect(() => {
++    if (typeof window === "undefined") return undefined;
++    setDisplay(loadDisplay(window.localStorage).mode);
++    const doc = document;
++    const onChange = () => setFullscreen(Boolean(root.current && isFullscreen(root.current)));
++    doc.addEventListener("fullscreenchange", onChange);
++    return () => doc.removeEventListener("fullscreenchange", onChange);
++  }, []);
+   uiRef.current = ui;
+ 
+   useEffect(() => {
+@@ -499,8 +515,42 @@ export default function Room07() {
+ 
+   const { ready, hover, mode, book, spread, cart, cartId, angle, fps, calls, tris } = ui;
+ 
++  /* Three ways to fill the screen, one key. F cycles windowed → borderless →
++     fullscreen; Shift+F also writes the mode down, so only a mode a person
++     chose to remember comes back after a reload. The canvas and its renderer
++     are never touched: only the box around them changes. */
++  const shown = shownDisplay({ mode: display, fullscreen });
++  const cycle = (remember) => {
++    setDisplay((current) => {
++      const next = nextDisplay(current);
++      if (next === "fullscreen") enterFullscreen(root.current).then((ok) => setFullscreen(ok));
++      else exitFullscreen(root.current);
++      if (remember) saveDisplay(typeof window === "undefined" ? null : window.localStorage, next);
++      return next;
++    });
++  };
++
++  /* F belongs to the room while the room is the window in front. A listener on
++     the room's own box only hears keys when focus is already inside it, and the
++     desk keeps focus on its chrome, so the key is heard at the window and the
++     focused-window check decides whether it is ours. */
++  useEffect(() => {
++    const onKey = (ev) => {
++      if (["INPUT", "TEXTAREA", "SELECT"].includes(ev.target?.tagName) || ev.target?.isContentEditable) return;
++      if (ev.key.toLowerCase() !== "f" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
++      const frame = root.current?.closest(".desk-win");
++      if (frame && frame.getAttribute("data-focused") !== "true") return;
++      ev.preventDefault();
++      cycle(ev.shiftKey);
++    };
++    window.addEventListener("keydown", onKey, true);
++    return () => window.removeEventListener("keydown", onKey, true);
++  }, []);
++
+   return (
+     <div
++      ref={root}
++      data-display={shown}
+       className={styles.room}
+       data-room="room07"
+       data-ready={ready ? "true" : "false"}
+@@ -549,6 +599,9 @@ export default function Room07() {
+       </footer>
+ 
+       <nav className={styles.controls} aria-label="Room 07 controls">
++        <button type="button" className={styles.control} data-control="display" onClick={(ev) => cycle(ev.shiftKey)} title="F cycles windowed, borderless and fullscreen · Shift+F remembers it">
++          {shown === "windowed" ? "DISPLAY F" : shown === "borderless" ? "BORDERLESS F" : "FULLSCREEN F"}
++        </button>
+         {CONTROLS.map((control) => (
+           <button
+             key={control.id}
+diff --git a/components/room07/Room07.module.css b/components/room07/Room07.module.css
+index 7b9fe3f..7f8c816 100644
+--- a/components/room07/Room07.module.css
++++ b/components/room07/Room07.module.css
+@@ -1,4 +1,11 @@
+ .room { position: relative; width: 100%; height: 100%; min-height: 280px; overflow: hidden; background: #0f1110; color: #f2ead6; }
++/* Borderless: the frame, the top bar and the HUD go, and the canvas has the
++   whole page. The canvas is not re-created; only the box it fills changes. */
++.room[data-display="borderless"] .frame,
++.room[data-display="borderless"] .bar,
++.room[data-display="borderless"] .hud { display: none; }
++.room[data-display="fullscreen"] { position: fixed; inset: 0; z-index: 60; border-radius: 0; }
++.room:fullscreen { width: 100vw; height: 100vh; }
+ .canvas { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+ .canvas canvas { display: block; }
+ .frame { position: absolute; inset: 10px; border: 1px solid rgba(242, 234, 214, .16); pointer-events: none; }
+diff --git a/lib/desktop/display.js b/lib/desktop/display.js
+new file mode 100644
+index 0000000..cf99d44
+--- /dev/null
++++ b/lib/desktop/display.js
+@@ -0,0 +1,119 @@
++/* ---------------------------------------------------------------------------
++   Three ways for the room to fill a screen, as data.
++
++   - `windowed`: the room sits in its frame, with its HUD, as it ships.
++   - `borderless`: the frame and the HUD go, the canvas keeps its size and its
++     renderer. No reload, no re-init.
++   - `fullscreen`: the same as borderless, plus the browser's own full screen.
++
++   F cycles the three. Shift+F (or the Remember button) writes the mode down;
++   a plain cycle does not, so a visitor who pressed F once does not find the
++   room in full screen next week. That is the whole rule the test holds: the
++   mode survives a reload **only** if it was set as the saved mode.
++
++   Nothing here touches the DOM: `enter`/`exit` are handed an element, and a
++   browser that refuses is a mode that stayed transient, not a crash.
++   --------------------------------------------------------------------------- */
++
++export const DISPLAY_MODES = ["windowed", "borderless", "fullscreen"];
++
++/** Where the saved mode lives. One key, one value. */
++export const DISPLAY_KEY = "shy.room.display";
++
++export function isDisplay(mode) {
++  return DISPLAY_MODES.includes(mode);
++}
++
++/** The next mode, and the one after `fullscreen` is `windowed` again. */
++export function nextDisplay(mode) {
++  const at = DISPLAY_MODES.indexOf(mode);
++  return DISPLAY_MODES[(at < 0 ? 0 : at + 1) % DISPLAY_MODES.length];
++}
++
++/** Which mode a stored value means. A wrong value is `windowed`, never a crash. */
++export function readDisplay(store, key = DISPLAY_KEY) {
++  try {
++    const saved = store?.getItem(key);
++    return isDisplay(saved) ? saved : "windowed";
++  } catch {
++    return "windowed";
++  }
++}
++
++/** Write the mode down as the saved one. A store that refuses is not an error. */
++export function saveDisplay(store, mode, key = DISPLAY_KEY) {
++  if (!isDisplay(mode)) return false;
++  try {
++    store?.setItem(key, mode);
++    return true;
++  } catch {
++    return false;
++  }
++}
++
++/** Forget the saved mode, so the next load is windowed. */
++export function clearDisplay(store, key = DISPLAY_KEY) {
++  try {
++    store?.removeItem(key);
++    return true;
++  } catch {
++    return false;
++  }
++}
++
++/**
++ * The mode a load should start in, and whether it came from the store.
++ *
++ * A saved `fullscreen` is a request the browser will refuse on load without a
++ * gesture, so it comes back as `borderless`: the room fills the page, and the
++ * browser's own full screen is one key away.
++ */
++export function loadDisplay(store, key = DISPLAY_KEY) {
++  const saved = readDisplay(store, key);
++  if (saved === "fullscreen") return { mode: "borderless", saved, fromStore: true, refused: "fullscreen needs a gesture" };
++  return { mode: saved, saved, fromStore: saved !== "windowed", refused: null };
++}
++
++/** Is the element the browser's full-screen element? */
++export function isFullscreen(element) {
++  if (!element) return false;
++  const doc = element.ownerDocument;
++  return Boolean(doc && doc.fullscreenElement === element);
++}
++
++/**
++ * Ask for the browser's full screen. Answers whether the element is now the
++ * full-screen element; a refusal is `false`, not a throw.
++ */
++export async function enterFullscreen(element) {
++  if (!element || typeof element.requestFullscreen !== "function") return false;
++  try {
++    await element.requestFullscreen({ navigationUI: "hide" });
++    return isFullscreen(element);
++  } catch {
++    return false;
++  }
++}
++
++/** Leave the browser's full screen, if it is ours. */
++export async function exitFullscreen(element) {
++  if (!isFullscreen(element)) return true;
++  try {
++    await element.ownerDocument.exitFullscreen();
++    return true;
++  } catch {
++    return false;
++  }
++}
++
++/**
++ * The mode to show, given the transient mode and what the browser actually did.
++ *
++ * `fullscreen` is only shown when the browser really is in full screen; a refused
++ * request falls back to `borderless`, so the page never claims a mode it is not
++ * in. This is the one place the two can disagree, and it settles it.
++ */
++export function shownDisplay({ mode, fullscreen = false }) {
++  if (mode === "fullscreen" && !fullscreen) return "borderless";
++  return isDisplay(mode) ? mode : "windowed";
++}
+diff --git a/lib/desktop/fileindex.js b/lib/desktop/fileindex.js
+new file mode 100644
+index 0000000..2b0ca60
+--- /dev/null
++++ b/lib/desktop/fileindex.js
+@@ -0,0 +1,152 @@
++/* ---------------------------------------------------------------------------
++   The home tree, as one index Spotlight can search.
++
++   One pass over the files on the first open, not one pass per keystroke: the
++   desk's files change rarely and a person types constantly. The index is a flat
++   list of rows `{ path, name, folder, kind }`, capped, because a tab that walks
++   an unbounded tree on the first keypress is a tab that freezes.
++
++   Two rules are stated here so a test can hold them:
++
++   - every indexed path is inside the home root. A name that is `.`, `..`, or
++     carries a slash is refused at the door: joining `${dir}/${name}` is how a
++     path leaves a tree it was never given;
++   - the walk is one job. Calling `createHomeIndex` twice while the first is
++     running answers the same promise, so the walk cannot be started twice.
++
++   Nothing here reads a clock or the DOM; the tree is the caller's.
++   --------------------------------------------------------------------------- */
++
++import { HOME, list } from "./vfs.js";
++
++/** The most rows one index may hold before it stops and says it stopped. */
++export const INDEX_CAP = 50000;
++
++/** A name a directory can hold safely: not a dot-segment, no separator. */
++export function isName(name) {
++  return typeof name === "string" && name.length > 0 && name !== "." && name !== ".." && !name.includes("/");
++}
++
++/** Resolve `.` and `..` the way a shell does, without touching a disk. */
++export function normalise(path) {
++  const out = [];
++  for (const part of String(path).split("/")) {
++    if (!part || part === ".") continue;
++    if (part === "..") {
++      out.pop();
++      continue;
++    }
++    out.push(part);
++  }
++  return `/${out.join("/")}`;
++}
++
++/** Is `path` at or under `root`, after both are normalised? */
++export function inside(path, root = HOME) {
++  const p = normalise(path);
++  const r = normalise(root);
++  return p === r || p.startsWith(r === "/" ? "/" : `${r}/`);
++}
++
++/**
++ * One pass over `tree`, from `root`, into a flat index.
++ *
++ * A directory is pushed once and popped once; the stack is a plain array so the
++ * walk is breadth-first in directory terms and never recurses deeper than the
++ * tree is wide. Returns `{ root, rows, capped, cap }`; `capped` is true only
++ * when the cap stopped the walk, never when the tree happened to end.
++ */
++export function homeIndex(tree, { root = HOME, cap = INDEX_CAP } = {}) {
++  const rows = [];
++  const start = normalise(root);
++  const stack = [start];
++  let capped = false;
++  while (stack.length) {
++    const at = stack.shift();
++    if (!inside(at, start)) continue; // a parent that could not be trusted
++    let entries = [];
++    try {
++      entries = list(tree, at);
++    } catch {
++      continue; // a folder that is gone is not a reason to stop indexing
++    }
++    for (const entry of entries) {
++      if (rows.length >= cap) {
++        capped = true;
++        break;
++      }
++      if (!isName(entry.name)) continue;
++      const path = at === "/" ? `/${entry.name}` : `${at}/${entry.name}`;
++      if (!inside(path, start)) continue;
++      rows.push({ path, name: entry.name, folder: at, kind: entry.kind });
++      if (entry.kind === "dir") stack.push(path);
++    }
++    if (capped) break;
++  }
++  return { root: start, rows, capped, cap };
++}
++
++/**
++ * Substring first, then prefix, on the name, and the same on the path.
++ *
++ * "prefix" wins over "substring" at the same place, and the name wins over the
++ * path, so typing `no` puts `notes.txt` above `Documents/notes/old.md`. Ties go
++ * to the shorter path, because the nearer file is the likelier one.
++ */
++export function scoreFile(row, query) {
++  const q = String(query || "").toLowerCase().trim();
++  if (!q || !row) return 0;
++  const name = String(row.name || "").toLowerCase();
++  const path = String(row.path || "").toLowerCase();
++  let score = 0;
++  if (name === q) score = 1000;
++  else if (name.startsWith(q)) score = 800;
++  else if (name.includes(q)) score = 600;
++  else if (path.startsWith(q)) score = 400;
++  else if (path.includes(q)) score = 200;
++  else return 0;
++  return score + Math.max(0, 60 - path.length);
++}
++
++/** The best `limit` rows for `query`, best first. Never returns a dead row. */
++export function searchIndex(index, query, limit = 5) {
++  const rows = Array.isArray(index?.rows) ? index.rows : [];
++  const scored = [];
++  for (const row of rows) {
++    const score = scoreFile(row, query);
++    if (score > 0) scored.push({ row, score });
++  }
++  scored.sort((a, b) => b.score - a.score || a.row.name.localeCompare(b.row.name) || a.row.path.localeCompare(b.row.path));
++  return scored.slice(0, Math.max(0, limit)).map((entry) => entry.row);
++}
++
++/**
++ * The index, built once per tree.
++ *
++ * `createHomeIndex({ tree, get })` answers `index()`: the first call starts the
++ * walk, every later call answers the same promise, and a new tree starts a new
++ * walk. One worker means one job here: no second walk while the first runs.
++ */
++export function createHomeIndex({ tree, get = () => tree, cap = INDEX_CAP } = {}) {
++  let built = null;
++  let building = null;
++  let source = null;
++  return {
++    index() {
++      const current = get();
++      if (built && source === current) return Promise.resolve(built);
++      if (building && source === current) return building;
++      source = current;
++      building = Promise.resolve().then(() => {
++        const next = homeIndex(current, { cap });
++        built = next;
++        building = null;
++        return next;
++      });
++      return building;
++    },
++    peek() {
++      return built;
++    },
++  };
++}
+diff --git a/lib/desktop/windows.js b/lib/desktop/windows.js
+index b33f4e4..c36705b 100644
+--- a/lib/desktop/windows.js
++++ b/lib/desktop/windows.js
+@@ -233,6 +233,11 @@ export const SHORTCUTS = {
+   /* Cmd+Shift+K is the shortcut the brief names, and Cmd+K stays as the older
+      alias. Both are the same action, so a keyboard-only visitor has one key to
+      learn and an existing habit keeps working. */
++  /* The site's own command palette answers Cmd/Ctrl+K on every page, and the
++     desk's Spotlight answers the same key. On the desk the desk wins: two
++     palettes on one key is one palette too many. */
++  sitePalette: (event, { desk = false } = {}) =>
++    !desk && (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k",
+   spotlight: (event) =>
+     (event.metaKey || event.ctrlKey) &&
+     !event.altKey &&
+diff --git a/scripts/test-desk-display.mjs b/scripts/test-desk-display.mjs
+new file mode 100644
+index 0000000..56f1988
+--- /dev/null
++++ b/scripts/test-desk-display.mjs
+@@ -0,0 +1,93 @@
++/* The three display modes, as data. What the gate can hold without a browser:
++ * the cycle is a cycle of three, a wrong store value is not a crash, and a mode
++ * is remembered only when it was saved.
++ */
++import test from "node:test";
++import assert from "node:assert/strict";
++import fc from "fast-check";
++import {
++  DISPLAY_KEY,
++  DISPLAY_MODES,
++  clearDisplay,
++  isDisplay,
++  isFullscreen,
++  loadDisplay,
++  nextDisplay,
++  readDisplay,
++  saveDisplay,
++  shownDisplay,
++} from "../lib/desktop/display.js";
++
++const memory = (seed = {}) => {
++  const map = new Map(Object.entries(seed));
++  return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k), map };
++};
++
++test("F cycles windowed, borderless, fullscreen, and back", () => {
++  assert.deepEqual(DISPLAY_MODES, ["windowed", "borderless", "fullscreen"]);
++  assert.equal(nextDisplay("windowed"), "borderless");
++  assert.equal(nextDisplay("borderless"), "fullscreen");
++  assert.equal(nextDisplay("fullscreen"), "windowed");
++  assert.equal(nextDisplay("nonsense"), "windowed", "an unknown mode lands on the first mode, not a fourth one");
++  let mode = "windowed";
++  for (let i = 0; i < 3; i += 1) mode = nextDisplay(mode);
++  assert.equal(mode, "windowed", "three presses is where it started");
++});
++
++test("a plain cycle is not written down; a saved one is", () => {
++  const store = memory();
++  let mode = "windowed";
++  mode = nextDisplay(mode); // F
++  assert.equal(store.getItem(DISPLAY_KEY), null, "F does not write the store");
++  assert.equal(saveDisplay(store, mode), true, "Remember writes it");
++  assert.equal(store.getItem(DISPLAY_KEY), "borderless");
++  // A reload now starts in the saved mode.
++  assert.equal(readDisplay(store), "borderless");
++  assert.deepEqual(loadDisplay(store), { mode: "borderless", saved: "borderless", fromStore: true, refused: null });
++  clearDisplay(store);
++  assert.equal(readDisplay(store), "windowed", "forgotten is windowed");
++  assert.equal(loadDisplay(store).fromStore, false);
++});
++
++test("a wrong store value is a windowed room, never a crash", () => {
++  const broken = ["", "null", "FULL", "full-screen", "3", "{}", " borderless"];
++  for (const raw of broken) {
++    const store = memory({ [DISPLAY_KEY]: raw });
++    assert.equal(readDisplay(store), "windowed", `${JSON.stringify(raw)} reads as windowed`);
++  }
++  const thrower = { getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("denied"); }, removeItem: () => { throw new Error("denied"); } };
++  assert.equal(readDisplay(thrower), "windowed", "a store that throws is windowed");
++  assert.equal(saveDisplay(thrower, "borderless"), false, "a store that throws is not written");
++  assert.equal(clearDisplay(thrower), false);
++  fc.assert(
++    fc.property(fc.string({ maxLength: 40 }), (raw) => {
++      assert.ok(DISPLAY_MODES.includes(readDisplay(memory({ [DISPLAY_KEY]: raw }))));
++    }),
++    { numRuns: 200 },
++  );
++});
++
++test("a saved fullscreen comes back as borderless, because a load has no gesture", () => {
++  const store = memory({ [DISPLAY_KEY]: "fullscreen" });
++  const load = loadDisplay(store);
++  assert.equal(load.mode, "borderless");
++  assert.equal(load.fromStore, true);
++  assert.match(load.refused, /gesture/);
++  assert.equal(shownDisplay({ mode: "fullscreen", fullscreen: false }), "borderless", "a refused request is not shown as full screen");
++  assert.equal(shownDisplay({ mode: "fullscreen", fullscreen: true }), "fullscreen");
++  assert.equal(shownDisplay({ mode: "borderless", fullscreen: false }), "borderless");
++  assert.equal(shownDisplay({ mode: "windowed", fullscreen: false }), "windowed");
++  assert.equal(shownDisplay({ mode: "junk", fullscreen: false }), "windowed");
++  assert.equal(isDisplay("fullscreen"), true);
++  assert.equal(isDisplay("Fullscreen"), false);
++});
++
++test("full-screen state is read from the document, not assumed", () => {
++  assert.equal(isFullscreen(null), false);
++  const element = { ownerDocument: { fullscreenElement: null } };
++  assert.equal(isFullscreen(element), false);
++  element.ownerDocument.fullscreenElement = element;
++  assert.equal(isFullscreen(element), true, "the element the document names is the full-screen one");
++  const other = { ownerDocument: { fullscreenElement: element } };
++  assert.equal(isFullscreen(other), false, "a different element is not in full screen");
++});
+diff --git a/scripts/test-desk-fileindex.mjs b/scripts/test-desk-fileindex.mjs
+new file mode 100644
+index 0000000..726609a
+--- /dev/null
++++ b/scripts/test-desk-fileindex.mjs
+@@ -0,0 +1,130 @@
++/* The file index, as data. Two properties matter more than the ranking: every
++ * indexed path is inside the home root, and a name of `..` never escapes it.
++ * Both are proven here, including over random trees.
++ */
++import test from "node:test";
++import assert from "node:assert/strict";
++import fc from "fast-check";
++import { HOME, dir, file, mkdir, writeFile, seedTree } from "../lib/desktop/vfs.js";
++import { INDEX_CAP, createHomeIndex, homeIndex, inside, isName, normalise, scoreFile, searchIndex } from "../lib/desktop/fileindex.js";
++
++test("every indexed path is inside the home root", () => {
++  const tree = seedTree(1);
++  mkdir(tree, `${HOME}/Documents/deep/deeper`, { parents: true });
++  writeFile(tree, `${HOME}/Documents/deep/deeper/target.txt`, "x");
++  const index = homeIndex(tree);
++  assert.ok(index.rows.length >= 8, "the seed tree is indexed");
++  for (const row of index.rows) {
++    assert.ok(inside(row.path, HOME), `${row.path} is inside ${HOME}`);
++    assert.ok(row.path.startsWith(`${HOME}/`), `${row.path} names the home folder`);
++    assert.ok(isName(row.name), `${row.path} has a safe name`);
++    assert.equal(index.capped, false, "a small tree is not capped");
++  }
++});
++
++test("a name of .. or . or one with a slash never escapes the root", () => {
++  // A tree built by hand, the way a corrupt store could arrive: the children map
++  // holds the names a person cannot type. The index must refuse all of them.
++  const tree = dir({
++    home: dir({
++      shy: dir({
++        "..": dir({ secret: file("no") }),
++        ".": file("no"),
++        "a/b": file("no"),
++        ok: file("yes"),
++      }),
++    }),
++  });
++  const index = homeIndex(tree, { root: "/home/shy" });
++  const names = index.rows.map((row) => row.name);
++  assert.deepEqual(names, ["ok"], "only the safe name is indexed");
++  for (const row of index.rows) assert.ok(inside(row.path, "/home/shy"), `${row.path} stays inside`);
++  assert.equal(normalise("/home/shy/../.."), "/", "normalise climbs, and stops at the root");
++  assert.equal(inside("/home/shy/../secret", "/home/shy"), false, "a climbing path is outside");
++  assert.equal(inside("/home/shyx", "/home/shy"), false, "a shared prefix is not inside");
++});
++
++test("random trees: the index is always a subset of the root, and the cap holds", () => {
++  const names = ["a", "b", "notes.txt", "Reports", "x y", "café", "Deep", "z.txt"];
++  const treeOf = (spec) => {
++    const tree = dir({});
++    const make = (node, depth) => {
++      for (const entry of spec) {
++        if (entry.kind === "dir" && depth < 3) {
++          node.children[entry.name] = dir({});
++          make(node.children[entry.name], depth + 1);
++        } else if (depth < 3) {
++          node.children[entry.name] = file("x");
++        }
++      }
++    };
++    make(tree, 0);
++    return tree;
++  };
++  fc.assert(
++    fc.property(
++      fc.array(fc.record({ name: fc.constantFrom(...names), kind: fc.constantFrom("dir", "file") }), { maxLength: 8 }),
++      fc.integer({ min: 1, max: 40 }),
++      (spec, cap) => {
++        const index = homeIndex(treeOf(spec), { root: "/", cap });
++        assert.ok(index.rows.length <= cap, "never more rows than the cap");
++        for (const row of index.rows) {
++          assert.ok(inside(row.path, "/"), `${row.path} is inside the root`);
++          assert.ok(isName(row.name));
++        }
++        const paths = new Set(index.rows.map((row) => row.path));
++        assert.equal(paths.size, index.rows.length, "no path is indexed twice");
++      },
++    ),
++    { numRuns: 120 },
++  );
++});
++
++test("the cap is 50k rows and it says when it stopped", () => {
++  assert.equal(INDEX_CAP, 50000);
++  const wide = dir({});
++  const home = dir({});
++  wide.children.home = home;
++  const shy = dir({});
++  home.children.shy = shy;
++  for (let i = 0; i < 30; i += 1) shy.children[`f${i}.txt`] = file("x");
++  const small = homeIndex(wide, { root: "/home/shy", cap: 10 });
++  assert.equal(small.rows.length, 10);
++  assert.equal(small.capped, true, "a capped walk says so");
++  const whole = homeIndex(wide, { root: "/home/shy", cap: 100 });
++  assert.equal(whole.rows.length, 30);
++  assert.equal(whole.capped, false);
++});
++
++test("ranking: name before path, prefix before substring", () => {
++  const index = homeIndex(seedTree(1));
++  const rows = [
++    { path: `${HOME}/Documents/notes/old.md`, name: "old.md" },
++    { path: `${HOME}/Documents/older-notes.txt`, name: "older-notes.txt" },
++    { path: `${HOME}/notes.txt`, name: "notes.txt" },
++    { path: `${HOME}/Documents/annotations.md`, name: "annotations.md" },
++  ];
++  const ranked = searchIndex({ rows }, "no", 4).map((row) => row.name);
++  // notes.txt is a name prefix; older-notes.txt and annotations.md both only
++  // contain the query, so the shorter path wins that tie; old.md is a path hit.
++  assert.deepEqual(ranked, ["notes.txt", "annotations.md", "older-notes.txt", "old.md"], "prefix on the name first");
++  assert.ok(scoreFile({ name: "a", path: "/a" }, "a") > scoreFile({ name: "ba", path: "/ba" }, "a"), "exact beats prefix");
++  assert.ok(scoreFile({ name: "ab", path: "/ab" }, "a") > scoreFile({ name: "ba", path: "/ba" }, "a"), "prefix beats substring");
++  assert.equal(scoreFile({ name: "x", path: "/x" }, "qq"), 0, "a miss scores nothing");
++  assert.deepEqual(searchIndex({ rows: [] }, "x"), []);
++  assert.ok(index.rows.length > 0);
++});
++
++test("one worker: two calls while the first runs answer one walk", async () => {
++  const tree = seedTree(2);
++  const worker = createHomeIndex({ tree });
++  const [a, b] = await Promise.all([worker.index(), worker.index()]);
++  assert.equal(a, b, "both callers get the same index object");
++  const again = await worker.index();
++  assert.equal(again, a, "a built index is answered without a second walk");
++  const other = seedTree(3);
++  const fresh = createHomeIndex({ tree, get: () => other });
++  const next = await fresh.index();
++  assert.notEqual(next, a, "a new tree is a new index");
++  assert.equal(worker.peek(), a);
++});
+diff --git a/scripts/test-desk-repair.mjs b/scripts/test-desk-repair.mjs
+index 82a106b..801c193 100644
+--- a/scripts/test-desk-repair.mjs
++++ b/scripts/test-desk-repair.mjs
+@@ -102,6 +102,14 @@ test("Spotlight answers Cmd+Shift+K, and the alias still works", () => {
+   assert.equal(SHORTCUTS.spotlight(key({ metaKey: true, key: "j" })), false, "another letter is another key");
+ });
+ 
++test("the desk owns Cmd+K while it is on screen, and the site palette owns it elsewhere", () => {
++  const key = (opts) => ({ key: "k", code: "KeyK", metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...opts });
++  assert.equal(SHORTCUTS.sitePalette(key({ metaKey: true }), { desk: false }), true, "on a page, the site palette takes Cmd+K");
++  assert.equal(SHORTCUTS.sitePalette(key({ metaKey: true }), { desk: true }), false, "on the desk, it leaves the key alone");
++  assert.equal(SHORTCUTS.sitePalette(key({ ctrlKey: true, shiftKey: true }), { desk: true }), false, "and leaves Cmd+Shift+K alone too");
++  assert.equal(SHORTCUTS.spotlight(key({ metaKey: true, shiftKey: true })), true, "the desk answers it instead");
++});
++
+ test("the store key is one entry", () => {
+   assert.equal(SESSION_KEY, "session");
+   assert.equal(typeof SESSION_KEY, "string");
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index 499ed21..baf1217 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -10,7 +10,7 @@
+  */
+ import { spawn } from "node:child_process";
+ 
+-const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-desk-repair", "test-room-sign", "test-home-review", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-room07-skills", "test-corner-labels", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
++const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-desk-repair", "test-desk-fileindex", "test-desk-display", "test-room-sign", "test-home-review", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-room07-skills", "test-corner-labels", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
+ 
+ const child = spawn(process.execPath, ["--test", ...SUITES], { stdio: ["ignore", "pipe", "pipe"] });
+ let seen = "";
