@@ -1320,7 +1320,9 @@ test("--due and --finished stay cheap at 10 000 watchers", async () => {
   assert.ok(doneAfter <= doneBefore, "the end pass is not slower than parsing every line");
   // These caps are a guard against a collapse, not a benchmark: the suite runs
   // its files at the same time, so a loaded machine must not fail a timing test.
-  assert.ok(dueAfter < 250, `the due pass does not collapse, measured ${dueAfter.toFixed(3)} ms for 5 000 schedules`);
+  // Relative to the same run's "before", plus a floor: the ratio is the property,
+  // the absolute number is the machine.
+  assert.ok(dueAfter < Math.max(250, dueBefore * 10), `the due pass does not collapse, measured ${dueAfter.toFixed(3)} ms for 5 000 schedules against ${dueBefore.toFixed(3)} ms to parse every line`);
   // The cost a heartbeat pays for having watchers at all.
   const dir = mkdtempSync(join(tmpdir(), "ava-watch-perf-"));
   mkdirSync(join(dir, "memory"), { recursive: true });
@@ -1335,7 +1337,15 @@ test("--due and --finished stay cheap at 10 000 watchers", async () => {
   const withFile = await time(dir);
   const without = await time(empty);
   console.log(`one heartbeat wake pass: ${without.toFixed(3)} ms with no watchers, ${withFile.toFixed(3)} ms with 10 000 on disk, so the watchers add ${(withFile - without).toFixed(3)} ms`);
-  assert.ok(withFile < 400, `the pass does not collapse, measured ${withFile.toFixed(3)} ms`);
+  // The floor of any implementation is reading the journal once. A collapse is
+  // hundreds of reads, so the pass is allowed 100 of them and no more. This is a
+  // ratio, so a loaded machine moves both numbers together.
+  const readCost = (() => {
+    const start = performance.now();
+    for (let i = 0; i < 5; i += 1) readFileSync(join(dir, "memory", "watchers.jsonl"), "utf8");
+    return (performance.now() - start) / 5;
+  })();
+  assert.ok(withFile < without + readCost * 100, `the pass does not collapse, measured ${withFile.toFixed(3)} ms against ${readCost.toFixed(3)} ms to read the journal`);
 });
 
 /* ------------------------------- 9. reminders on his clock ----------------- */
