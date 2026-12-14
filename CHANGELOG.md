@@ -203,6 +203,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (22ddfcc)
 - rebuild the avante engine (053afe6)
 - rebuild the avante engine (603b520)
 - rebuild the avante engine (37cc104)
@@ -592,6 +593,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- make the timing guard a ratio, so load cannot fail it (dfc9494)
 - hold the mean, not the tail, to one millisecond (a884ab0)
 - hang the goto, where the timeout actually fires (ac7b387)
 - the scan roots lint clean under their own paths (3fcc36a)
@@ -671,4 +673,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1015 commits scanned -->
+<!-- 1017 commits scanned -->
