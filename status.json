@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "15497a1",
-    "subject": "ledger: R-076, watchers, and their patch set"
+    "head": "059676a",
+    "subject": "merge: the rebuild that landed mid-push"
   },
   "run": {
     "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
@@ -53,7 +53,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-14T01:18:41.958Z",
+  "generated": "2026-12-14T01:26:40.813Z",
   "thread": [
     {
       "who": "andy",

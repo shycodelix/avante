@@ -52,7 +52,7 @@ export const quietDecider = async () => NO_REPLY;
  * and the fire is written whatever the run decides, so a watcher that said
  * nothing is not asked again for the same slot.
  */
-export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null } = {}) {
+export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null, commandCap = 5 * 60000 } = {}) {
   const file = resolve(root, WATCHERS_PATH);
   if (!existsSync(file)) return { wakes: 0, spoke: 0, sent: 0, reason: "no watchers" };
   const before = readFileSync(file, "utf8");
@@ -65,7 +65,7 @@ export async function fireWatches({ root = ".", now = Date.now(), token = proces
     for (const watcher of watcherState(text).filter((entry) => entry.watch === "command" && !entry.cancelled)) {
       // The beat starts the command and waits, up to five minutes. The result is
       // written by this process, so a wake is never half-written.
-      const result = runCommand(watcher.spec, { cwd: resolve(root) });
+      const result = runCommand(watcher.spec, { cwd: resolve(root), cap: commandCap });
       for (const wake of finishedWatches(text, { orderId: "", exitCode: result.exitCode, tail: result.tail, now })) {
         if (wake.id === watcher.id) wakes.push(wake);
       }

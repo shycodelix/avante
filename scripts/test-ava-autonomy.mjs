@@ -17,7 +17,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -589,6 +589,154 @@ test("the note block adds less than a millisecond to a turn at 1 000 facts", () 
   const alone = measure(() => promptBlock(journal));
   console.log(`the block alone at 1 000 facts: ${alone.mean.toFixed(4)} ms a turn (batches ${alone.min.toFixed(4)} to ${alone.max.toFixed(4)})`);
   assert.ok(alone.mean < 1, `the block alone is under a millisecond, measured ${alone.mean.toFixed(4)} ms`);
+});
+
+/* ---------------------------- 11. rule 4: the invariants the code implies ---- */
+
+const R4_NOON = Date.parse("2026-12-14T12:00:00+08:00");
+
+test("rule 4.1 — a watcher line is never rewritten, and stopped stays false on disk", () => {
+  const added = addWatcher("", { kind: "schedule", spec: "0 8 * * *", prompt: "say what moved", now: R4_NOON });
+  const line = JSON.parse(added.text.trimEnd());
+  assert.equal(line.stopped, false, "a new watcher is not stopped on disk");
+  const stop = stopWatcher(added.text, added.id, R4_NOON);
+  assert.equal(stop.created, true);
+  // The file after a stop is the order line plus a stop line, byte for byte.
+  assert.equal(stop.text.slice(0, added.text.length), added.text, "the watcher line is the same bytes");
+  assert.deepEqual(stop.text.slice(added.text.length).trimEnd().split("\n").map((row) => JSON.parse(row).kind), ["stop"], "exactly one line was added");
+  assert.equal(JSON.parse(stop.text.trimEnd().split("\n")[0]).stopped, false, "stopped is still false on disk");
+  assert.equal(watcherState(stop.text)[0].cancelled, true, "and the state says stopped");
+  // A second stop does not rewrite anything either.
+  const twice = stopWatcher(stop.text, added.id, R4_NOON);
+  assert.equal(twice.created, false);
+  assert.equal(twice.text, stop.text, "byte for byte the same");
+});
+
+test("rule 4.2 — any number of due calls in one Manila minute are one fire and one wake", async () => {
+  let journal = addWatcher("", { kind: "schedule", spec: "*/30 * * * *", prompt: "say what moved", now: Date.parse("2026-12-14T12:15:00+08:00") }).text;
+  const minute = Date.parse("2026-12-14T12:30:20+08:00");
+  let wakes = 0;
+  for (let call = 0; call < 5; call += 1) {
+    for (const wake of dueScheduleWatches(journal, minute + call * 1000)) {
+      wakes += 1;
+      journal = markWatched(journal, wake).text;
+    }
+  }
+  assert.equal(wakes, 1, "one wake in five due calls");
+  assert.equal(watcherState(journal)[0].fired.length, 1, "one fire line");
+  assert.equal(journal.trimEnd().split("\n").length, 2, "the watcher line and one fire line");
+  // Two beats in the same minute, through the beat itself.
+  const dir = mkdtempSync(join(tmpdir(), "ava-watch-r4-"));
+  mkdirSync(join(dir, "memory"), { recursive: true });
+  writeFileSync(join(dir, "memory", "watchers.jsonl"), addWatcher("", { kind: "schedule", spec: "*/30 * * * *", prompt: "say it", now: Date.parse("2026-12-14T12:15:00+08:00") }).text, "utf8");
+  const said = [];
+  const decide = async () => {
+    said.push(1);
+    return "One thing moved.";
+  };
+  const send = async () => ({ sent: true });
+  const first = await fireWatches({ root: dir, now: minute, token: "t", chat: "1", send, decide });
+  const second = await fireWatches({ root: dir, now: minute + 20000, token: "t", chat: "1", send, decide });
+  assert.deepEqual([first.wakes, second.wakes], [1, 0], "the first beat wakes, the second does not");
+  assert.equal(said.length, 1, "the run was asked once, so one text");
+  const lines = readFileSync(join(dir, "memory", "watchers.jsonl"), "utf8").trimEnd().split("\n");
+  assert.equal(lines.filter((line) => line.includes('"kind":"fire"')).length, 1, "one fire line on disk");
+});
+
+test("rule 4.3 — a once watcher never fires twice", () => {
+  let journal = addWatcher("", { kind: "schedule", spec: "0 8 * * *", prompt: "one look", once: true, now: R4_NOON }).text;
+  const first = dueScheduleWatches(journal, Date.parse("2026-12-15T08:00:30+08:00"));
+  assert.equal(first.length, 1);
+  const marks = markWatched(journal, first[0]);
+  journal = marks.text;
+  assert.equal(marks.stopped, true, "it wrote its own stop line");
+  assert.deepEqual(journal.trimEnd().split("\n").map((line) => JSON.parse(line).kind), ["schedule", "fire", "stop"], "watcher, fire, stop");
+  // A minute later, and a day later, nothing.
+  assert.deepEqual(dueScheduleWatches(journal, Date.parse("2026-12-15T08:01:30+08:00")), [], "a minute later, nothing");
+  assert.deepEqual(dueScheduleWatches(journal, Date.parse("2026-12-16T08:00:30+08:00")), [], "a day later, nothing");
+  assert.equal(watcherState(journal)[0].fired.length, 1, "one fire, ever");
+  assert.deepEqual(checkWatches(journal), [], "and the file is well-formed");
+});
+
+test("rule 4.4 — a command that hits the cap exits 124 and still writes exactly one fire", async () => {
+  // The cap is 300 ms here instead of five minutes: the path is the same one, and
+  // a test that waited five minutes would be a test nobody runs.
+  const capped = runCommand("sleep 5", { cap: 300 });
+  assert.equal(capped.timedOut, true, "the cap was hit");
+  assert.equal(capped.exitCode, 124, "the code is 124");
+  assert.equal(typeof capped.tail, "string", "and a tail is there, empty or not");
+  const dir = mkdtempSync(join(tmpdir(), "ava-watch-cap-"));
+  mkdirSync(join(dir, "memory"), { recursive: true });
+  writeFileSync(join(dir, "memory", "watchers.jsonl"), addWatcher("", { kind: "command", spec: "sleep 5", prompt: "report the run", now: R4_NOON }).text, "utf8");
+  const asked = [];
+  const decide = async (turn) => {
+    asked.push(turn);
+    return "It was cut off.";
+  };
+  const out = await fireWatches({ root: dir, now: R4_NOON, token: "t", chat: "1", send: async () => ({ sent: true }), decide, commandCap: 300 });
+  assert.deepEqual([out.wakes, out.spoke, out.sent], [1, 1, 1], "one wake, one text");
+  assert.match(asked[0], /exit code 124/, "the woken run is told the code");
+  const lines = readFileSync(join(dir, "memory", "watchers.jsonl"), "utf8").trimEnd().split("\n");
+  assert.equal(lines.filter((line) => line.includes('"kind":"fire"')).length, 1, "exactly one fire line");
+  assert.deepEqual(JSON.parse(lines.find((line) => line.includes('"kind":"fire"'))), {
+    kind: "fire",
+    id: "w-000001",
+    slot: `cmd:124:${shortHash("")}`,
+    detail: "exit 124",
+    day: "2026-12-14",
+  }, "the fire carries the state that woke it");
+  // A second beat does not write a second fire for the same result.
+  const again = await fireWatches({ root: dir, now: R4_NOON + 1000, token: "t", chat: "1", send: async () => ({ sent: true }), decide, commandCap: 300 });
+  assert.equal(again.wakes, 0, "the same result twice is one wake");
+});
+
+test("rule 4.5 — --check fails loudly on a fire whose watcher line is missing", () => {
+  const orphan = '{"kind":"fire","id":"w-000009","slot":"order:9","detail":"exit 0","day":"2026-12-14"}\n';
+  assert.deepEqual(checkWatches(orphan), ["line 1 fires a watcher that has no line"], "the checker names the orphan");
+  const dir = mkdtempSync(join(tmpdir(), "ava-watch-orphan-"));
+  const file = join(dir, "w.jsonl");
+  writeFileSync(file, orphan, "utf8");
+  const run = spawnSync(process.execPath, ["scripts/ava-watch.mjs", "--file", file, "--check"], { encoding: "utf8" });
+  assert.equal(run.status, 1, "the CLI exits 1, it does not ignore the orphan");
+  assert.match(run.stderr, /fires a watcher that has no line/, "and says which line");
+  // A well-formed file passes, so the failure is the orphan and not the check.
+  writeFileSync(file, addWatcher("", { kind: "order", spec: "9", prompt: "say it", now: R4_NOON }).text, "utf8");
+  const clean = spawnSync(process.execPath, ["scripts/ava-watch.mjs", "--file", file, "--check"], { encoding: "utf8" });
+  assert.equal(clean.status, 0, "a clean file exits 0");
+});
+
+test("rule 4.6 — NO_REPLY writes the fire and sends nothing; any other reply sends and writes it", async () => {
+  const run = async (reply) => {
+    const dir = mkdtempSync(join(tmpdir(), "ava-watch-reply-"));
+    mkdirSync(join(dir, "memory"), { recursive: true });
+    writeFileSync(join(dir, "memory", "watchers.jsonl"), addWatcher("", { kind: "order", spec: "7", prompt: "say it", now: R4_NOON }).text, "utf8");
+    const sent = [];
+    const out = await fireWatches({
+      root: dir,
+      now: R4_NOON,
+      token: "t",
+      chat: "1",
+      send: async (chat, text) => {
+        sent.push(text);
+        return { sent: true };
+      },
+      decide: async () => reply,
+      finished: { orderId: "7", exitCode: 0, tail: "green" },
+    });
+    const lines = readFileSync(join(dir, "memory", "watchers.jsonl"), "utf8").trimEnd().split("\n");
+    return { out, sent, fires: lines.filter((line) => line.includes('"kind":"fire"')).length };
+  };
+  const quiet = await run("NO_REPLY");
+  assert.deepEqual([quiet.out.wakes, quiet.out.spoke, quiet.out.sent], [1, 0, 0], "the quiet run speaks to nobody");
+  assert.deepEqual(quiet.sent, [], "nothing was sent");
+  assert.equal(quiet.fires, 1, "and the fire is still written");
+  const loud = await run("The order landed.");
+  assert.deepEqual([loud.out.wakes, loud.out.spoke, loud.out.sent], [1, 1, 1], "the loud run speaks");
+  assert.deepEqual(loud.sent, ["The order landed."], "with its own words");
+  assert.equal(loud.fires, 1, "and one fire");
+  // The near-miss: a reply that starts with NO_REPLY is a reply, not silence.
+  const near = await run("NO_REPLY — the deploy is still running");
+  assert.equal(near.out.sent, 1, "only the exact word is silence");
 });
 
 /* ---------------------------------- 10. watchers: a wake from nothing -------- */

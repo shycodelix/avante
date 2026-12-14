@@ -62,6 +62,43 @@ write the fire in the same run. `--check` fails when a line is malformed, when a
 fire names a watcher with no line, when a fire comes after its stop, or when the
 same slot is fired twice.
 
+## Rule 4 — what the code promises, and where it stops
+
+Six invariants the watcher code implies, each a test in
+`scripts/test-ava-autonomy.mjs` (section 11):
+
+1. **A watcher line is never rewritten.** After `--stop`, `stopped` on disk is
+   still `false`: the file is the watcher line, byte for byte, plus one `stop`
+   line. A second stop writes nothing.
+2. **One fire per slot.** Five `--due` calls in the same Manila minute, and two
+   beats in that minute, give one fire line and one wake.
+3. **A `once` watcher never fires twice.** It writes its own `stop` line after
+   the first fire; a minute later, and a day later, `--due` finds nothing.
+4. **A capped command still writes one fire.** A run that hits the cap exits 124
+   and the wake is written once, with `cmd:124:<hash>` as its key, so a second
+   beat does not wake it again. (The test uses a 300 ms cap, not five minutes:
+   the same path, without a five-minute test.)
+5. **`--check` fails on an orphan.** A fire whose watcher line is missing is
+   named with its line number, and the CLI exits 1.
+6. **`NO_REPLY` writes the fire and sends nothing**; any other reply sends and
+   writes it too. Only the exact word is silence: `NO_REPLY — the deploy is still
+   running` is a reply.
+
+### The real limits
+
+- **The cap kills the command, not its children.** A command that forks and
+  exits — `sleep 30 & echo started` — is recorded with its own exit code and
+  returns at the cap, but the forked `sleep` keeps running with nobody reading
+  its output. A watcher command should be one foreground process.
+- **Two writers at the same instant are last-write-wins.** The file is read, one
+  line is added and the whole text is written back, so two processes appending
+  in the same millisecond can lose one line. The heartbeat's `concurrency: 1`
+  in `ava.yml` is the guard; `--check` shows a lost fire as a fire that is not
+  there, never as a broken file.
+- **A fire is keyed by the result, so a command with the same exit code and the
+  same tail twice in one beat is one wake.** That is deliberate: the same result
+  is not news.
+
 ## The heartbeat
 
 `heartbeat.mjs plan` runs the reminder pass, then the watcher pass, on every
