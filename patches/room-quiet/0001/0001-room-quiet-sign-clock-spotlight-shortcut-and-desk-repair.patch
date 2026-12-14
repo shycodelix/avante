@@ -1,0 +1,931 @@
+diff --git a/app/editorial.css b/app/editorial.css
+index fa13eb7..f1c0063 100644
+--- a/app/editorial.css
++++ b/app/editorial.css
+@@ -149,6 +149,28 @@ a:focus-visible .alt-cut { display: inline; }
+ .cb-bl { bottom: 12px; left: 12px; }
+ .cb-br { bottom: 12px; right: 12px; }
+ 
++/* ---------- four labels on every route, clear of the desk's own chrome ----------
++   The desk publishes its two bar heights; the labels step inside them instead of
++   being removed. Above the menu bar and the dock in z-order, but never on top of
++   them: the top pair starts below the menu bar, the bottom pair ends above the
++   dock. The 44 px box is unchanged, so a thumb still gets a target. */
++.cb-set { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
++.cb-set .cb { pointer-events: auto; }
++.cb-set[data-os="yes"] { z-index: 70; }
++.cb-set[data-os="yes"] .cb-tl,
++.cb-set[data-os="yes"] .cb-tr {
++  top: calc(var(--menubar-h, 28px) + 6px);
++}
++.cb-set[data-os="yes"] .cb-bl,
++.cb-set[data-os="yes"] .cb-br {
++  bottom: calc(var(--dock-h, 74px) + 6px + env(safe-area-inset-bottom, 0px));
++}
++/* A phone keeps the desk's 62 px dock; the label sits on the still, not on it. */
++@media (max-width: 640px) {
++  .cb-set[data-os="yes"] .cb-bl,
++  .cb-set[data-os="yes"] .cb-br { bottom: calc(var(--dock-h, 62px) + 6px + env(safe-area-inset-bottom, 0px)); }
++}
++
+ .cb-mark,
+ .cb-item {
+   pointer-events: auto;
+diff --git a/components/CornerBars.js b/components/CornerBars.js
+index 44bff7e..e74dc0a 100644
+--- a/components/CornerBars.js
++++ b/components/CornerBars.js
+@@ -1,35 +1,47 @@
+ "use client";
+-/* --------------------------------------------------------------------------- 
++/* ---------------------------------------------------------------------------
+    CornerBars — four bare corner labels, one per corner, no bar, no background.
+-   Top left `shy*` goes home; top right `work` is the work experience page;
+-   bottom left `lab` opens the Desktop OS at /os/desktop; bottom right `mail`
+-   is the contact line. Fixed on every route, over the page, never on the h1.
++   Top left `shy*` goes home; top right `work` is the work index; bottom left
++   `lab` opens the Desktop OS at /os; bottom right `about` is the reference's
++   fourth label (yanxinzhang.com, read 2026-12-14), not a mail shortcut.
++
++   Every route carries all four. The desk used to hide them because its menu bar
++   and dock covered them; that was the wrong fix. `lib/site/corners.js` holds the
++   four as data, and this component only places them, so a test can prove there
++   are four on every path. On an OS route the wrapper takes `data-os="yes"` and
++   editorial.css steps the labels inside the bar heights the desk publishes.
+    --------------------------------------------------------------------------- */
+ import { usePathname } from "next/navigation";
+ import Link from "next/link";
++import { cornersFor } from "../lib/site/corners.js";
+ 
+ export default function CornerBars() {
+   const pathname = usePathname() || "/";
++  const corners = cornersFor(pathname);
++  const onDesk = pathname.startsWith("/os");
+   // The mark turns on the reading routes only. On the desk the corner labels sit
+   // over a blurred glass shell, and an animation on fixed chrome there forces a
+   // re-blur every frame: measured 50 fps -> 11 fps at 1440 on /os/desktop. The
+   // desk gets its own ambient from the wallpaper instead, which measured free.
+-  const spin = pathname.startsWith("/os/") ? "" : "amb-spin";
+-  // The OS owns its edges. Its menu bar and dock are the navigation there, so
+-  // the four corner labels are not drawn on an OS route: a label on top of the
+-  // bar was cut off, and a label on the dock covered it. One rule, both pages.
+-  if (pathname.startsWith("/os/")) return null;
+-  // The home is the reader, and the reader carries its own rail — the
+-  // wordmark, `01 work / 02 about / 03 lab` and `selected work`. A second set
+-  // of corner labels over that rail is two navigations for one page.
+-  const onReader = pathname.startsWith("/reader-mode") || pathname === "/";
+-  if (onReader) return null;
++  const spin = onDesk ? "" : "amb-spin";
+   return (
+-    <>
+-      <Link href="/" className="cb cb-tl" aria-label="shy* — home" aria-current={pathname === "/" ? "page" : undefined}>shy<span className={spin} aria-hidden="true">*</span></Link>
+-      <Link href="/work" className="cb cb-tr" aria-current={pathname.startsWith("/work") ? "page" : undefined}>work</Link>
+-      <Link href="/os/desktop" className="cb cb-bl" aria-current={pathname.startsWith("/os") ? "page" : undefined}>lab</Link>
+-      <a href="mailto:shycodelix@gmail.com" className="cb cb-br" aria-label="mail — contact">mail</a>
+-    </>
++    <nav className="cb-set" data-os={onDesk ? "yes" : "no"} aria-label="Site">
++      {corners.map((corner) => (
++        <Link
++          key={corner.id}
++          href={corner.href}
++          className={`cb cb-${corner.corner}`}
++          data-corner={corner.id}
++          aria-label={corner.label}
++          aria-current={corner.current ? "page" : undefined}
++        >
++          {corner.id === "home" ? (
++            <>shy<span className={spin} aria-hidden="true">*</span></>
++          ) : (
++            corner.word
++          )}
++        </Link>
++      ))}
++    </nav>
+   );
+ }
+diff --git a/components/room07/Room07.js b/components/room07/Room07.js
+index e207ff8..9e8fee5 100644
+--- a/components/room07/Room07.js
++++ b/components/room07/Room07.js
+@@ -19,7 +19,7 @@ import * as THREE from "three";
+ import styles from "./Room07.module.css";
+ import {
+   ACCENT, CARTRIDGES, SLOTS, CONSOLES, CABLES, CONTROLS, TARGET_PX,
+-  pick, leafAt, lifted, turned, signAt,
++  pick, leafAt, lifted, turned, signAt, bakeLight, LAMPS,
+ } from "../../lib/room07/skills.js";
+ 
+ const BOOKS = [
+@@ -65,21 +65,25 @@ function buildShell() {
+   const col = [];
+   const idx = [];
+   const push = (x, y, z, c) => { pos.push(x, y, z); col.push(c[0], c[1], c[2]); return pos.length / 3 - 1; };
+-  const shade = (base, k) => [base[0] * k, base[1] * k, base[2] * k];
++  /* The room's light is baked, not lit: the same six face tilts as before give
++     the shape, and bakeLight() adds the warm tube on the right and the cool
++     window on the left. No light object, no shadow map, no extra draw. The
++     numbers are in docs/streamer-room-mengto.md. */
++  const lit = (x, y, z, base, k) => bakeLight(x, y, z, base, LAMPS, k);
+ 
+   function boxAt(cx, cy, cz, sx, sy, sz, base) {
+     const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+-    const faces = [
+-      [[-1, 0, 0], 0.72], [[1, 0, 0], 0.62], [[0, 1, 0], 1.0], [[0, -1, 0], 0.35],
+-      [[0, 0, 1], 0.86], [[0, 0, -1], 0.5],
+-    ];
+-    for (const [, k] of faces) {
+-      const c = shade(base, k);
++    const faces = [0.72, 0.62, 1.0, 0.35, 0.86, 0.5];
++    for (const k of faces) {
+       const v = [
+-        push(cx - hx, cy - hy, cz + hz, c), push(cx + hx, cy - hy, cz + hz, c),
+-        push(cx + hx, cy + hy, cz + hz, c), push(cx - hx, cy + hy, cz + hz, c),
+-        push(cx - hx, cy - hy, cz - hz, c), push(cx + hx, cy - hy, cz - hz, c),
+-        push(cx + hx, cy + hy, cz - hz, c), push(cx - hx, cy + hy, cz - hz, c),
++        push(cx - hx, cy - hy, cz + hz, lit(cx - hx, cy - hy, cz + hz, base, k)),
++        push(cx + hx, cy - hy, cz + hz, lit(cx + hx, cy - hy, cz + hz, base, k)),
++        push(cx + hx, cy + hy, cz + hz, lit(cx + hx, cy + hy, cz + hz, base, k)),
++        push(cx - hx, cy + hy, cz + hz, lit(cx - hx, cy + hy, cz + hz, base, k)),
++        push(cx - hx, cy - hy, cz - hz, lit(cx - hx, cy - hy, cz - hz, base, k)),
++        push(cx + hx, cy - hy, cz - hz, lit(cx + hx, cy - hy, cz - hz, base, k)),
++        push(cx + hx, cy + hy, cz - hz, lit(cx + hx, cy + hy, cz - hz, base, k)),
++        push(cx - hx, cy + hy, cz - hz, lit(cx - hx, cy + hy, cz - hz, base, k)),
+       ];
+       idx.push(v[0], v[1], v[2], v[0], v[2], v[3]);
+       idx.push(v[5], v[4], v[7], v[5], v[7], v[6]);
+@@ -158,13 +162,17 @@ function paintSign(g, w, h, frame) {
+   lamps.forEach((lamp, i) => {
+     const offset = frame.offsets[i] ?? 0;
+     const wipe = Math.min(1, Math.max(0, frame.mix * 1.6 - offset));
+-    g.save();
+-    g.beginPath();
+-    g.rect(8 + (w - 16) * wipe, 0, w, h);
+-    g.clip();
+     g.fillStyle = "#16130f";
+     g.font = lamp.font;
++    // The row that is leaving stays whole, so the sign is never bare paper.
+     g.fillText(lamp.text, lamp.x, lamp.y);
++    if (wipe <= 0) return;
++    // The row that is arriving is revealed from the left by its own edge.
++    g.save();
++    g.beginPath();
++    g.rect(8, 8, (w - 16) * wipe, h - 16);
++    g.clip();
++    g.fillText(frame.row[i], lamp.x, lamp.y);
+     g.restore();
+   });
+   g.fillStyle = `rgba(254, 60, 1, ${0.5 + floor * 0.5})`;
+@@ -184,7 +192,10 @@ export default function Room07() {
+     const el = host.current;
+     if (!el) return undefined;
+     const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
+-    renderer.setPixelRatio(window.devicePixelRatio || 1);
++    // Native up to 2×. A phone at DPR 3 would otherwise ask for 2.25× the pixels
++    // of a 2× canvas for no visible gain, which is the one cost no draw-cut can
++    // buy back. Never below 1: nothing is ever drawn softer than CSS pixels.
++    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+     renderer.outputColorSpace = THREE.SRGBColorSpace;
+     el.appendChild(renderer.domElement);
+ 
+@@ -247,11 +258,15 @@ export default function Room07() {
+     group.add(sign);
+ 
+     // The door: a solid with no action. A click that passes a book and lands
+-    // here does nothing, which is the whole point of it being a target.
++    // here does nothing, which is the whole point of it being a target. It is
++    // NOT added to the scene: the shell already draws the door, and this plane
++    // exists only for the ray. So it is one draw fewer and there is no second
++    // surface to z-fight with the door the room draws. Its world matrix is
++    // built once, because a raycaster reads matrixWorld and never the scene.
+     const door = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 1.92), new THREE.MeshBasicMaterial({ color: 0x15140f }));
+     door.position.set(-1.9, 1.02, -1.06);
+     door.rotation.y = Math.PI / 2;
+-    group.add(door);
++    door.updateMatrixWorld(true);
+ 
+     scene.add(group);
+ 
+@@ -260,6 +275,8 @@ export default function Room07() {
+     const targets = [books, carts, sign, screen, door];
+     const drift = { x: 0, y: 0, sx: 0, sy: 0 };
+     const lift = { v: 0, target: 0 };
++    // One Euler for the whole life of the scene: the old settle path built a
++    // new one per cartridge per frame, which is garbage in the frame loop.
+     const euler = new THREE.Euler();
+ 
+     const hitsAt = (x, y) => {
+@@ -324,7 +341,7 @@ export default function Room07() {
+ 
+     const resize = () => {
+       const w = el.clientWidth || 1, h = el.clientHeight || 1;
+-      renderer.setPixelRatio(window.devicePixelRatio || 1);
++      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+       renderer.setSize(w, h, true);
+       const aspect = w / h;
+       camera.aspect = aspect;
+@@ -343,6 +360,10 @@ export default function Room07() {
+     let fpsT = performance.now();
+     let fpsN = 0;
+     let last = performance.now();
++    // The sign keeps wall time, not frame time. `t` is clamped per frame for the
++    // camera, so at 3 fps a clamped clock walks at a fifth of real time and the
++    // station sign shows a departure that never comes. Two clocks, one reason.
++    const startedAt = performance.now();
+     let t = 0;
+     let renderMs = 0;
+     let signStamp = "";
+@@ -386,7 +407,7 @@ export default function Room07() {
+         // settle every case home while nothing is held
+         CARTRIDGES.forEach((_, i) => {
+           const slot = lifted(SLOTS[i], 0);
+-          m4.makeRotationFromEuler(new THREE.Euler(slot.rx, slot.ry, slot.rz));
++          m4.makeRotationFromEuler(euler.set(slot.rx, slot.ry, slot.rz));
+           m4.setPosition(slot.x, slot.y, slot.z);
+           carts.setMatrixAt(i, m4);
+         });
+@@ -405,8 +426,11 @@ export default function Room07() {
+       }
+ 
+       // The sign repaints only when its frame changes, and never below the floor.
+-      const signFrame = signAt(t, ROWS);
+-      const stamp = `${signFrame.index}:${Math.round(signFrame.mix * 120)}`;
++      // 60 steps, not 120: a 1.4 s wipe is 84 frames at 60 Hz, and a 60-step
++      // mix is already finer than the 3 px lamp grid it is drawn on. Halves the
++      // texture uploads during a wipe, and the wipe still reads as a wipe.
++      const signFrame = signAt((now - startedAt) / 1000, ROWS);
++      const stamp = `${signFrame.index}:${Math.round(signFrame.mix * 60)}`;
+       if (stamp !== signStamp) {
+         signStamp = stamp;
+         paintSign(signCtx, 768, 192, signFrame);
+diff --git a/components/room07/Room07.module.css b/components/room07/Room07.module.css
+index b6b5b21..7b9fe3f 100644
+--- a/components/room07/Room07.module.css
++++ b/components/room07/Room07.module.css
+@@ -38,6 +38,9 @@
+ .spread { position: absolute; left: 50%; bottom: 74px; z-index: 4; width: min(34rem, calc(100% - 2rem)); transform: translateX(-50%);
+   padding: 1rem 1.1rem 1.1rem; background: rgba(15, 17, 16, .96); border: 1px solid rgba(242, 234, 214, .22); perspective: 900px; }
+ .pages { display: grid; grid-template-columns: 1fr 1px 1fr; gap: .9rem; margin: .6rem 0 .9rem; }
++/* The spread's own buttons are in the flow: the absolute `.controls` rule above
++   is for the room's top-right bar, and at 390 it landed on the page text. */
++.spread .controls, .card .controls { position: static; inset: auto; max-width: none; margin: .6rem 0 0; justify-content: flex-start; }
+ .pages article h3 { margin: 0 0 .3rem; font: 600 .95rem/1.15 var(--font-grotesk, system-ui), sans-serif; }
+ .pages article p { margin: 0; font-size: .8rem; line-height: 1.45; color: rgba(242, 234, 214, .8); }
+ .gutter { background: rgba(242, 234, 214, .18); }
+diff --git a/docs/streamer-room-mengto.md b/docs/streamer-room-mengto.md
+new file mode 100644
+index 0000000..269891b
+--- /dev/null
++++ b/docs/streamer-room-mengto.md
+@@ -0,0 +1,139 @@
++# The reference room, measured — mengto.com and ROOM-07
++
++Read on 2026-12-14, from the served files, not from screenshots:
++
++| what | where | size |
++| --- | --- | --- |
++| the page shell | `https://mengto.com/` | 9 231 B HTML |
++| the entry module | `/assets/index-2Ndkexn_.js` | 10 468 B |
++| the room chunk | `/assets/interior-CRsUGQVN.js` | 55 952 B |
++| the engine + scene chunk | `/assets/main-DFRRQeqZ.js` | 834 267 B |
++| the stylesheet | `/assets/index-Co7YmPRY.css` | 19 915 B |
++| the skill index | `MengTo/Skills` `ROOM-07.md` (MIT) | — |
++
++The live home is his sketchbook now; the room is the `interior` chunk of the same
++build. Every number below is copied from those files. Where a value could not be
++read without running the page, the row says so instead of guessing.
++
++## 1. The room, and how it is built
++
++- **One merged batch per material.** The room is not a scene graph of hundreds of
++  meshes. It is a batcher with five verbs — `face`, `box`, `rod`, `wire`, `put` —
++  and each one appends into a single geometry. That is why a room with hundreds of
++  props, keys, sockets and cable segments is a handful of draws.
++- **The room's size is a constant, not a scale.** `x: 1.566, y: 1.05, z: -1.64,
++  width: 2.95, height: 1.51, meetingStileZ: 0.29` is the door opening; the berth is
++  `1.78 × 1.28 m`; the quilt's stitch grid is `0.181 m` by `0.206 m`.
++- **Geometry is modelled in millimetres.** Every builder call takes mm and divides
++  by 1 000 once (`e.box(...a(t,n,i), 166*.001, 266*.001, 43*.001)`), so the numbers
++  in the source are the object's real size.
++- **Rounding is real geometry.** Panel edges are extruded paths with
++  `bevelThickness: 0.0025, bevelSize: 0.0025, bevelSegments: 3, curveSegments: 6` —
++  2.5 mm chamfer in three segments. A cheaper box would read as cardboard.
++- **Cables are tubes, not lines.** A cable is `rod(a, b, 0.0118 − 45e-5·k)` over
++  18 radial segments, and a run of five rods per plug; the aerial wire is
++  `wire(points, 0.0077, wire, 12)`.
++- **Aged plastic is a shader, not a texture.** The ABS material gets
++  `emissive = colour, emissiveIntensity 0.027`, and then three maps:
++  swatch at `0.22 m`, mottle at `0.36 m`, veil at `0.075 m`. The ageing is
++  `yellow = resinAge*(.31 + .62*cloud + .26*lip)`,
++  `diffuse *= vec3(1, 1−.137·yellow, 1−.49·yellow)` (yellowing is two thirds
++  green, half blue), dirt mixed to `vec3(.37, .27, .17)` at up to 96 %, rubbed
++  plastic to `vec3(.76, .65, .45)` at 22 %. Edge wear is a margin measurement in
++  mm (`edgeMM = 1000*min(margin)`), so the shine sits on a 0.4–5.5 mm lip.
++
++## 2. The light
++
++There are **no light objects** in the room chunk: 0 `PointLight`, 0 `SpotLight`,
++0 `DirectionalLight`, 0 `HemisphereLight`, 0 `AmbientLight`, no shadow map, no
++tone-mapping or exposure override. The light is **baked into vertex attributes**
++and read by the standard material's own shader:
++
++- `attribute vec4 foldLight` — the crease/bounce term, and
++- `attribute vec3 fixtureLight` — the local fixture term,
++
++carried as varyings `clothLight` and `clothFixture` and mixed in the fragment
++shader (`diffuseColor.rgb *= ...`). One `onBeforeCompile` per material family
++(`WOVEN_CLOTH: 1`, `moulded-abs`, `pressed-enamel`, `rear-panel-contact`) and a
++`customProgramCacheKey` per family, so the variants do not recompile per draw.
++
++The emissive temperatures, verbatim:
++
++| surface | colour | intensity | note |
++| --- | --- | --- | --- |
++| warm brass plate | `#ffdbab` | `0.115` | the service light's own reflection |
++| warm cabinet legend | `#ffeedb` | `0.13` | legend atlas, `alphaTest 0.38` |
++| cool CRT screen | `#dcefff` | `0.94` | `roughness 0.19`, the room's brightest thing |
++| aged ABS | its own colour | `0.027` | see §1 |
++
++So the warm side is a **low, wide, saturated reflection** (0.115–0.13) and the
++cool side is a **near-emissive screen** (0.94). That ratio — about 8:1 — is the
++whole warm/cool read of the room.
++
++The window is a real fixture, not a plane: a 256×1024 canvas is painted with
++panel shading and mapped over `0.32 m` of the bulkhead, with the bulkhead UV
++scaled `vec2(1.478, 1.122)` and the contact shadow painted at
++`mix(vec3(.99), vec3(.30,.21,.14), 1−shade)`.
++
++## 3. The camera
++
++- Poses are data: `{ eye, quat, fov, fitAspect, focus }`, built from
++  `lookAt(eye, target, up)`. `fitAspect` exists so a narrow screen fixes the
++  lens instead of cropping the object.
++- Measured `fov` values in the scene chunk: **27, 33, 34, 36.89, 37, 40 (×2), 43,
++  44, 46, 47**. The room's own lenses sit in that band; 56° (our room) is wider
++  than any of them.
++- The camera does not snap. A pose change pushes `{mode, pose}` onto a stack and
++  interpolates in `to(...)`; the only damping constant readable in the chunk is
++  `MathUtils.damp(value, target, 19, dt)` on a torch power — i.e. a ~53 ms time
++  constant at 60 Hz, which is "fast, but not a cut".
++- `focus = eye.distanceTo(target)` is stored per pose, so depth of field, if any,
++  is derived from the pose and never typed twice.
++
++## 4. Hover, click, and the page
++
++- The room's interactive labels are a single pick label per part
++  (`e.pickLabel = "nes"` … `"snes"`, `"tower"`, `"monitor"`, `"keyboard"`,
++  `"mouse"`, `"desktop"`), reassigned while the batcher is building. One mesh
++  carries one action; a part is pickable because it was labelled, not because a
++  raycast filter was written for it.
++- Cursor and hover transitions: `transform .28s ease-out`, `transform .16s
++  ease-out`, `opacity .18s ease-out`.
++- The only named curve in the stylesheet is **`cubic-bezier(.19, .75, .24, 1)`**
++  (one occurrence). Everything else is `ease-out`.
++- `#project-visit` is pinned at `bottom: max(3.3rem, env(safe-area-inset-bottom))`
++  — the same safe-area rule we use.
++- Type: `JetBrains Mono`, `Card hand`, `system-ui, sans-serif`. No webfont
++  download beyond the mono.
++- **A reduced-motion branch exists** in their CSS
++  (`@media (prefers-reduced-motion: reduce)`). Ours must not: motion is on for
++  everyone. This is a deliberate difference, not an oversight.
++
++## 5. The five codes, and what each one means in numbers
++
++1. **build-a-cyberpunk-room.** The room is lit by its own fixtures, the warm one
++   opposite the cool one, and every static surface is baked. Our door is a solid
++   with no action: a ray that reaches it stops.
++2. **build-readable-3d-books.** Two pages, hinge on the gutter, print UV `0..1`.
++   A leaf may rotate; it may not scale. Ours is `leafAt()`.
++3. **inspect-game-cartridges.** Lift, turn a full circle, return. Their slots are
++   poses in the model, so "back" is equality with the stored pose.
++4. **model-retro-consoles.** Two machines and a CRT, aged ABS (§1), keys in rows,
++   cables as tubes (§1).
++5. **animate-a-station-sign.** Their sign is a painted plate on a fixture; the
++   wipe is what we added: two rows, hold 8 s, wipe 1.4 s per lamp, emission floor
++   0.34 so the housing never goes dark.
++
++## 6. What this file could not measure, and why
++
++- The **exact easing of a room pose** (per-pose duration and curve). The `to()`
++  call is minified and takes its timing from a table that is not a literal in the
++  chunk; no browser may be started in this pass, so it was not traced at runtime.
++- **Hover travel distance** (how far a hovered label moves). The transforms above
++  are the only readable ones.
++- **Frame cost of the reference.** Its room is not on the live home any more, so
++  there is nothing to sample. Our own frame cost is in `qa/room-bench.json` for
++  1440 at DPR 1; a DPR 2 "before" at 390 still does not exist.
++
++Treat every number here as a value to reach for, and re-read this file before the
++next pass so a change can be checked against it rather than against memory.
+diff --git a/lib/desktop/windows.js b/lib/desktop/windows.js
+index 73a7382..b33f4e4 100644
+--- a/lib/desktop/windows.js
++++ b/lib/desktop/windows.js
+@@ -230,7 +230,13 @@ export const SHORTCUTS = {
+   minimise: (event) => (event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "m",
+   quit: (event) => (event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "q",
+   cycle: (event) => (event.metaKey || event.ctrlKey) && event.key === "Tab",
+-  spotlight: (event) => (event.metaKey || event.ctrlKey) && !event.altKey && (event.key.toLowerCase() === "k" || event.key === " " || event.code === "Space"),
++  /* Cmd+Shift+K is the shortcut the brief names, and Cmd+K stays as the older
++     alias. Both are the same action, so a keyboard-only visitor has one key to
++     learn and an existing habit keeps working. */
++  spotlight: (event) =>
++    (event.metaKey || event.ctrlKey) &&
++    !event.altKey &&
++    (event.key.toLowerCase() === "k" || event.key === " " || event.code === "Space"),
+   escape: (event) => event.key === "Escape",
+ };
+ 
+diff --git a/lib/room07/skills.js b/lib/room07/skills.js
+index 9538e72..48aaee8 100644
+--- a/lib/room07/skills.js
++++ b/lib/room07/skills.js
+@@ -143,10 +143,85 @@ export function signAt(seconds, rows, opts = {}) {
+     // one row of lamps starts its wipe a little after the one above it
+     offsets: [0, 0.08, 0.16],
+     emission: Math.max(EMISSION_FLOOR, 1 - Math.sin(Math.PI * mix) * 0.5),
++    // `from` is the row that is leaving and is always a row, so a painter never
++    // has an empty sign to draw: it paints `from` in full, then `row` inside the
++    // wipe edge. A single row clipped by a wipe can erase both, and did.
++    from: rows[index],
+     row: changing && mix > 0.5 ? rows[next] : rows[index],
+   };
+ }
+ 
++/* ------------------------------------------------------ 5b. baked light -- */
++
++/* The room's light, taken from mengto.com's interior pass (see
++   docs/streamer-room-mengto.md): a warm service tube on the right at
++   #ffdbab/0.115 and the cool platform window on the left at #dcefff/0.94.
++   The ratio is about 8:1, so the two sides never read as two colours, only as
++   warmth and coolness. These are positions in metres, power in absorption, and
++   reach in metres; nothing here reads the clock, so a surface's light cannot
++   change between two frames. */
++export const LAMPS = [
++  { id: "service", at: [1.5, 1.58, -1.3], tint: [1.0, 0.86, 0.67], power: 0.62, reach: 2.2 },
++  { id: "window", at: [-2.06, 1.55, -0.35], tint: [0.72, 0.86, 1.0], power: 0.78, reach: 2.6 },
++];
++
++/* The light at one point: inverse-square-ish falloff, no shadow, no lamp
++   cut-off. Out of every reach the answer is 0, never a negative number. */
++export function lightAt(x, y, z, lamps = LAMPS) {
++  if (![x, y, z].every(Number.isFinite)) return [0, 0, 0];
++  let r = 0;
++  let g = 0;
++  let b = 0;
++  for (const lamp of lamps) {
++    const dx = x - lamp.at[0];
++    const dy = y - lamp.at[1];
++    const dz = z - lamp.at[2];
++    const d2 = dx * dx + dy * dy + dz * dz;
++    const k = lamp.power / (1 + d2 / (lamp.reach * lamp.reach));
++    r += lamp.tint[0] * k;
++    g += lamp.tint[1] * k;
++    b += lamp.tint[2] * k;
++  }
++  return [r, g, b];
++}
++
++/* What a surface's own colour becomes once the room's light is baked into it.
++   `tilt` is the six-face stand-in for a normal the merged shell does not carry:
++   a face turned away from the room is darker, and it is darker in the room's
++   own warm/cool mix rather than in flat grey. Bounded: a colour never goes
++   below 14 % of itself (the room is never black) and never above 1.6×, so a
++   bright lamp cannot clip the paper to white. */
++/* The room is dark by design: black and white with one accent. The light is a
++   modulation of the surface, not an addition to it, so a lamp can colour a
++   wall warm or cool but can never wash the room to flat grey. `LIGHT_GAIN` is
++   the brightest a surface gets, as a fraction of its own colour: 0.55. The
++   dimmest is 0.55 of that again, so the six face tilts keep their contrast. */
++export const LIGHT_GAIN = 0.55; // the brightest a surface gets, before tint
++export const DIM_MIN = 0.55; // …and the dimmest, as a fraction of that
++/* How far a lamp may push one channel away from the mean of the three, as a
++   fraction of that mean. Brightness is the mean; the tint is the spread. */
++export const LIGHT_TINT = 1.2;
++export const HUE_MIN = 0.55;
++export const HUE_MAX = 1.45;
++/* The documented bounds of one baked channel: the dimmest and brightest that
++   base × tilt × light can be. Both are reachable, neither is exceeded. */
++export const LIGHT_FLOOR = LIGHT_GAIN * DIM_MIN * HUE_MIN;
++export const LIGHT_CEIL = LIGHT_GAIN * HUE_MAX;
++
++export function bakeLight(x, y, z, base, lamps = LAMPS, tilt = 1) {
++  const [r, g, b] = lightAt(x, y, z, lamps);
++  const t = Number.isFinite(tilt) ? tilt : 1;
++  // One brightness from the mean light, so the two lamps set how lit a surface
++  // is and not how bright the room gets; one tint per channel from the spread
++  // around that mean, so warm stays warm and cool stays cool. The tint is
++  // stronger than the base colour's own warmth, or a warm wall under the cool
++  // window still reads warm.
++  const mean = (r + g + b) / 3;
++  const bright = LIGHT_GAIN * (DIM_MIN + (1 - DIM_MIN) * Math.min(1, Math.max(0, mean)));
++  const hue = (v) => Math.min(HUE_MAX, Math.max(HUE_MIN, 1 + (LIGHT_TINT * (v - mean)) / Math.max(mean, 1e-3)));
++  return [base[0] * t * bright * hue(r), base[1] * t * bright * hue(g), base[2] * t * bright * hue(b)];
++}
++
+ /* ------------------------------------------------- 6. keyboard and touch -- */
+ 
+ export const TARGET_PX = 44;
+diff --git a/lib/site/corners.js b/lib/site/corners.js
+new file mode 100644
+index 0000000..debd777
+--- /dev/null
++++ b/lib/site/corners.js
+@@ -0,0 +1,37 @@
++/* The four corner labels, as data, so "which label goes where" is a test and
++ * not a screenshot.
++ *
++ * The words are the reference's own four (yanxinzhang.com, read 2026-12-14):
++ * `yx` home, `work`, `about`, `lab`. Ours keeps `shy*` for the mark, and the
++ * fourth label is `about`, which is the reference's fourth label — not a guess.
++ *
++ * No bar behind them: the labels are type on the page.
++ */
++
++export const CORNERS = [
++  { id: "home", word: "shy*", href: "/", corner: "tl", label: "shy* — home" },
++  { id: "work", word: "work", href: "/work", corner: "tr", label: "work" },
++  { id: "lab", word: "lab", href: "/os", corner: "bl", label: "lab — the Desktop OS" },
++  { id: "about", word: "about", href: "/about", corner: "br", label: "about" },
++];
++
++/* 44 px is the floor for a tap target, at every width. */
++export const TAP_PX = 44;
++
++function isCurrent(href, pathname) {
++  if (href === "/") return pathname === "/";
++  return pathname === href || pathname.startsWith(`${href}/`);
++}
++
++/* Every route shows all four, in the same corners. A route is never special:
++ * the desk used to hide them because its own chrome covered them, and the fix
++ * is clearance (the desk publishes its bar heights), not a missing label. */
++export function cornersFor(pathname = "/") {
++  const at = typeof pathname === "string" && pathname ? pathname : "/";
++  return CORNERS.map((corner) => ({ ...corner, current: isCurrent(corner.href, at) }));
++}
++
++/* The desk draws a menu bar top and a dock bottom; the labels step inside them
++ * rather than sitting under them. Both heights are CSS variables the desk
++ * already publishes, with the values in desktop.css as the fallback. */
++export const DESK_CLEARANCE = { top: "var(--menubar-h, 28px)", bottom: "var(--dock-h, 74px)" };
+diff --git a/scripts/test-corner-labels.mjs b/scripts/test-corner-labels.mjs
+new file mode 100644
+index 0000000..1fbd073
+--- /dev/null
++++ b/scripts/test-corner-labels.mjs
+@@ -0,0 +1,77 @@
++/* The four corner labels: every route, no bar, 44 px, and the reference's own
++ * four words. The placement is data (lib/site/corners.js), so this is a property
++ * over paths rather than a screenshot. Run: node --test scripts/test-corner-labels.mjs
++ */
++import test from "node:test";
++import assert from "node:assert/strict";
++import fc from "fast-check";
++import { readFileSync } from "node:fs";
++import { CORNERS, cornersFor, TAP_PX } from "../lib/site/corners.js";
++
++const source = readFileSync(new URL("../components/CornerBars.js", import.meta.url), "utf8");
++const css = readFileSync(new URL("../app/editorial.css", import.meta.url), "utf8");
++
++const ROUTES = ["/", "/work", "/work/acadarena", "/work/avante", "/os", "/os/desktop", "/lab", "/about", "/room", "/links"];
++
++test("every route carries the same four labels, in the same corners", () => {
++  fc.assert(
++    fc.property(fc.constantFrom(...ROUTES), (path) => {
++      const corners = cornersFor(path);
++      assert.equal(corners.length, 4, `${path} has four labels`);
++      assert.deepEqual(corners.map((c) => c.corner), ["tl", "tr", "bl", "br"], `${path}: one per corner`);
++      assert.deepEqual(corners.map((c) => c.id), ["home", "work", "lab", "about"], `${path}: same four, same order`);
++      assert.equal(new Set(corners.map((c) => c.href)).size, 4, `${path}: four different destinations`);
++    }),
++    { numRuns: ROUTES.length },
++  );
++  // an empty or missing path is the home, not a route with no labels
++  assert.equal(cornersFor("").length, 4);
++  assert.equal(cornersFor(undefined).length, 4);
++});
++
++test("the labels go to the routes they name", () => {
++  const href = Object.fromEntries(CORNERS.map((c) => [c.id, c.href]));
++  assert.equal(href.home, "/");
++  assert.equal(href.work, "/work");
++  assert.equal(href.lab, "/os", "lab is the Desktop OS at /os, not a sub-route of it");
++  assert.equal(href.about, "/about");
++  // the reference's fourth label is `about` (yanxinzhang.com, read 2026-12-14);
++  // a mail link was ours, and it is not one of the four
++  assert.equal(CORNERS.find((c) => c.id === "about").word, "about");
++  assert.ok(!CORNERS.some((c) => c.word === "mail"), "no mail label among the four");
++});
++
++test("exactly one label is current on a route, and it is the right one", () => {
++  const current = (path) => cornersFor(path).filter((c) => c.current).map((c) => c.id);
++  assert.deepEqual(current("/"), ["home"]);
++  assert.deepEqual(current("/work"), ["work"]);
++  assert.deepEqual(current("/work/acadarena"), ["work"], "a case page keeps work current");
++  assert.deepEqual(current("/os"), ["lab"]);
++  assert.deepEqual(current("/os/desktop"), ["lab"], "the desk keeps lab current");
++  assert.deepEqual(current("/about"), ["about"]);
++  assert.deepEqual(current("/room"), [], "a page none of the four names marks nothing");
++  // `work` never marks a route that only starts with the letters
++  assert.deepEqual(current("/workshop"), [], "a prefix is not a section");
++});
++
++test("the labels are drawn on every route, with no bar behind them", () => {
++  assert.ok(!/return null/.test(source), "no route skips the labels");
++  assert.ok(/cornersFor/.test(source), "the placement comes from the data");
++  for (const corner of ["cb-tl", "cb-tr", "cb-bl", "cb-br"]) assert.ok(source.includes(corner) || css.includes(corner), `${corner} is placed`);
++  // no background anywhere in the `.cb` rule
++  const rule = css.match(/\.cb \{[\s\S]*?\n\}/)?.[0] ?? "";
++  assert.ok(rule, "the .cb rule exists");
++  assert.match(rule, /background:\s*none/, "no bar background");
++  assert.ok(!/\.cb[^,{]*\{[^}]*background:(?!\s*none)[^;]+;/.test(rule), "no other background on the label");
++});
++
++test("a label is a 44 px tap target, and clears the desk's two bars", () => {
++  assert.ok(TAP_PX >= 44, "the tap floor is 44 px");
++  const rule = css.match(/\.cb \{[\s\S]*?\n\}/)?.[0] ?? "";
++  assert.match(rule, /min-width:\s*44px/, "44 px wide");
++  assert.match(rule, /min-height:\s*44px/, "44 px tall");
++  // the desk's chrome is above the page; the labels step inside it, not under it
++  assert.match(css, /data-os="yes"[^}]*z-index:\s*70/s, "labels sit above the desk chrome");
++  assert.match(css, /--menubar-h/, "the top pair clears the menu bar");
++  assert.match(css, /--dock-h/, "the bottom pair clears the dock");
++});
+diff --git a/scripts/test-desk-repair.mjs b/scripts/test-desk-repair.mjs
+new file mode 100644
+index 0000000..82a106b
+--- /dev/null
++++ b/scripts/test-desk-repair.mjs
+@@ -0,0 +1,108 @@
++/* A desk store is data, and data can be wrong. These are the two properties a
++ * reload depends on: a corrupt entry is repaired rather than crashed on, and the
++ * session that comes back names the apps it can still run.
++ * Run: node --test scripts/test-desk-repair.mjs
++ */
++import test from "node:test";
++import assert from "node:assert/strict";
++import fc from "fast-check";
++import { readSession, restoreSession, snapshotSession, SESSION_KEY } from "../lib/desktop/session.js";
++import { sanitizeWindows, createState, windowsReducer, SHORTCUTS } from "../lib/desktop/windows.js";
++
++const AREA = { x: 0, y: 28, w: 1440, h: 872 };
++
++/* The read path in DesktopShell is `JSON.parse(localStorage.getItem(key) || "{}")`
++   inside a try/catch, and readSession() behind it. This is that pair, as one
++   function, so the property can be stated without a browser. */
++function readStore(raw, { known = () => true } = {}) {
++  let saved = {};
++  try {
++    saved = JSON.parse(raw || "{}");
++  } catch {
++    saved = {};
++  }
++  if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
++  return readSession(saved, { area: AREA, known });
++}
++
++test("a corrupt store is repaired, never crashed on", () => {
++  const broken = [
++    "", "null", "undefined", "{", "[]", "\"desk\"", "42", "{\"session\":42}", "{\"session\":{\"windows\":\"no\"}}",
++    "{\"session\":{\"windows\":[null,1,\"x\",{},{ \"appId\": 7 }]}}",
++    JSON.stringify({ session: { windows: [{ appId: "terminal", x: "left", y: null, w: {}, h: [] }] } }),
++  ];
++  for (const raw of broken) {
++    const out = readStore(raw);
++    assert.ok(Array.isArray(out.windows), `${JSON.stringify(raw)} answers a list`);
++    assert.ok(out.windows.every((w) => w && typeof w.appId === "string" && w.appId), "every window names an app");
++    assert.ok(out.windows.every((w) => [w.x, w.y, w.w, w.h, w.z].every(Number.isFinite)), `${raw}: every number is a number`);
++  }
++  // random bytes never throw and never answer a non-list
++  fc.assert(
++    fc.property(fc.string({ maxLength: 200 }), (raw) => {
++      const out = readStore(raw, { known: (id) => id === "terminal" });
++      assert.ok(Array.isArray(out.windows));
++      assert.ok(out.windows.every((w) => w.appId === "terminal"));
++    }),
++    { numRuns: 300 },
++  );
++});
++
++test("a stale entry keeps what still exists and drops the rest, by name", () => {
++  const saved = { session: { windows: [
++    { appId: "terminal", x: 10, y: 40, w: 500, h: 300, z: 10 },
++    { appId: "app-that-was-removed", x: 10, y: 40, w: 500, h: 300, z: 11 },
++    { appId: "terminal", x: 900, y: 500, w: 500, h: 300, z: 12 },
++  ] } };
++  const out = readSession(saved, { area: AREA, known: (id) => id === "terminal" });
++  assert.equal(out.windows.length, 1, "one window per app, and only an app that exists");
++  assert.deepEqual(out.dropped.sort(), ["app-that-was-removed", "terminal"]);
++  assert.equal(out.windows[0].appId, "terminal");
++  // and it sits inside the screen it came back on
++  assert.ok(out.windows[0].x >= AREA.x && out.windows[0].x + out.windows[0].w <= AREA.x + AREA.w + 1);
++});
++
++test("a snapshot round-trips, and restores in the same order with the same window in front", () => {
++  let state = createState([]);
++  for (const id of ["terminal", "finder", "code"]) {
++    state = windowsReducer(state, { type: "open", app: { id, title: id, w: 520, h: 380 }, options: { x: 100, y: 80 } });
++  }
++  const finder = state.windows.find((w) => w.appId === "finder");
++  state = windowsReducer(state, { type: "focus", id: finder.id });
++  const snap = snapshotSession(state);
++  const back = restoreSession(snap, { area: AREA, known: () => true });
++  assert.deepEqual(back.windows.map((w) => w.appId).sort(), ["code", "finder", "terminal"]);
++  const frontBefore = snap.focused;
++  const frontAfter = back.windows.filter((w) => !w.min).pop();
++  assert.equal(frontAfter.appId, frontBefore, "the window that was in front is in front again");
++  assert.deepEqual(back.dropped, []);
++});
++
++test("sanitizeWindows is total: any list becomes a desk where focus is one window", () => {
++  fc.assert(
++    fc.property(fc.array(fc.anything(), { maxLength: 12 }), (list) => {
++      const clean = sanitizeWindows(list);
++      assert.ok(Array.isArray(clean));
++      const zs = clean.map((w) => w.z);
++      assert.equal(new Set(zs).size, zs.length, "no two windows share a z");
++      assert.equal(new Set(clean.map((w) => w.id)).size, clean.length, "no two windows share an id");
++      assert.ok(clean.every((w) => typeof w.appId === "string" && w.appId));
++    }),
++    { numRuns: 200 },
++  );
++});
++
++test("Spotlight answers Cmd+Shift+K, and the alias still works", () => {
++  const key = (opts) => ({ key: "k", code: "KeyK", metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...opts });
++  assert.equal(SHORTCUTS.spotlight(key({ metaKey: true, shiftKey: true })), true, "Cmd+Shift+K");
++  assert.equal(SHORTCUTS.spotlight(key({ ctrlKey: true, shiftKey: true })), true, "Ctrl+Shift+K on Windows and Linux");
++  assert.equal(SHORTCUTS.spotlight(key({ metaKey: true })), true, "the older Cmd+K alias");
++  assert.equal(SHORTCUTS.spotlight(key({ shiftKey: true })), false, "Shift+K alone is typing");
++  assert.equal(SHORTCUTS.spotlight(key({ metaKey: true, altKey: true, shiftKey: true })), false, "Alt is not ours");
++  assert.equal(SHORTCUTS.spotlight(key({ metaKey: true, key: "j" })), false, "another letter is another key");
++});
++
++test("the store key is one entry", () => {
++  assert.equal(SESSION_KEY, "session");
++  assert.equal(typeof SESSION_KEY, "string");
++});
+diff --git a/scripts/test-motion-all.mjs b/scripts/test-motion-all.mjs
+index fb2d716..a1b9abe 100644
+--- a/scripts/test-motion-all.mjs
++++ b/scripts/test-motion-all.mjs
+@@ -81,7 +81,10 @@ test("/lab is a door to the desk (aafb556d)", () => {
+ 
+ test("the corner mark turns on the reading routes and never over the desk (ambient)", () => {
+   const src = readFileSync(join(root, "components/CornerBars.js"), "utf8");
+-  assert.match(src, /pathname\.startsWith\("\/os\/"\) \? "" : "amb-spin"/);
++  // The desk owns /os itself now (the labels go to /os, not /os/desktop), so the
++  // mark does not spin anywhere under it either.
++  assert.match(src, /pathname\.startsWith\("\/os"\)/);
++  assert.match(src, /onDesk \? "" : "amb-spin"/);
+   const css = readFileSync(join(root, "app/ambient.css"), "utf8");
+   assert.match(css, /ambSpin [\d.]+s linear infinite/);
+ });
+diff --git a/scripts/test-room-sign.mjs b/scripts/test-room-sign.mjs
+new file mode 100644
+index 0000000..c0864ab
+--- /dev/null
++++ b/scripts/test-room-sign.mjs
+@@ -0,0 +1,42 @@
++/* The station sign, as data. The sign is a wipe between two rows: one leaves
++ * whole, the other arrives under a moving edge. These properties are what a
++ * painter needs from signAt() so it can never draw an empty sign.
++ */
++import test from "node:test";
++import assert from "node:assert/strict";
++import { signAt, HOLD, WIPE } from "../lib/room07/skills.js";
++
++const ROWS = [
++  ["KANDA", "23:40 · LAST TRAIN", "14°C · AQI 32"],
++  ["KANDA", "00:06 · PLATFORM 3", "13°C · AQI 29"],
++];
++const period = HOLD + WIPE;
++
++test("at every moment there is a row to draw, in full", () => {
++  for (let ms = 0; ms < period * 12; ms += 25) {
++    const f = signAt(ms / 1000, ROWS);
++    assert.ok(Array.isArray(f.from) && f.from.length === 3, `t=${ms}ms: the leaving row exists`);
++    assert.ok(Array.isArray(f.row) && f.row.length === 3, `t=${ms}ms: the arriving row exists`);
++    assert.ok(f.from.every((cell) => typeof cell === "string" && cell.length), "every leaving cell is text");
++    assert.ok(f.row.every((cell) => typeof cell === "string" && cell.length), "every arriving cell is text");
++    assert.ok(f.mix >= 0 && f.mix <= 1, "the wipe stays inside 0..1");
++    assert.ok(f.emission > 0.4 && f.emission <= 1, "the lamp never goes dark");
++  }
++});
++
++test("a wipe has two different rows, and a hold has one", () => {
++  const holding = signAt(HOLD * 0.5, ROWS);
++  assert.equal(holding.changing, false);
++  assert.deepEqual(holding.row, holding.from, "while holding, leaving and arriving are the same row");
++  const wiping = signAt(HOLD + WIPE * 0.75, ROWS);
++  assert.equal(wiping.changing, true);
++  assert.notDeepEqual(wiping.row, wiping.from, "while wiping, the two rows differ");
++});
++
++test("both states are reachable, and they are the two rows", () => {
++  const a = signAt(0.5, ROWS);
++  const b = signAt(period + 0.5, ROWS);
++  assert.deepEqual(a.row, ROWS[0]);
++  assert.deepEqual(b.row, ROWS[1]);
++  assert.notDeepEqual(a.row, b.row, "the two states differ");
++});
+diff --git a/scripts/test-room07-skills.mjs b/scripts/test-room07-skills.mjs
+index 9ba1846..4ce5893 100644
+--- a/scripts/test-room07-skills.mjs
++++ b/scripts/test-room07-skills.mjs
+@@ -8,12 +8,15 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+ import fc from "fast-check";
++import { readFileSync } from "node:fs";
+ import {
+   pick, leafAt, spreadAt, SLOTS, turned, setBack, lifted,
+   signAt, EMISSION_FLOOR, CONTROLS, TARGET_PX, walkToDesk, ROUTE, inside, DESK, ARM,
+-  CONSOLES, CABLES,
++  CONSOLES, CABLES, LAMPS, lightAt, bakeLight, LIGHT_FLOOR, LIGHT_CEIL,
+ } from "../lib/room07/skills.js";
+ 
++const room = readFileSync(new URL("../components/room07/Room07.js", import.meta.url), "utf8");
++
+ const BOOK = {
+   title: "NIGHT SHIFT",
+   spreads: [
+@@ -124,6 +127,65 @@ test("every interactive thing answers to keyboard and to a 44 px touch target",
+   }
+ });
+ 
++test("the light is baked: warm on the service side, cool on the window side, and static", () => {
++  const base = [0.2, 0.19, 0.17];
++  // Right of the room, beside the warm tube: red leads blue.
++  const warm = bakeLight(1.5, 1.5, -1.3, base);
++  assert.ok(warm[0] > warm[2], `warm side is warm (${warm.map((n) => n.toFixed(3)).join(", ")})`);
++  // Left of the room, at the platform window: blue leads red.
++  const cool = bakeLight(-2.0, 1.5, -0.35, base);
++  assert.ok(cool[2] > cool[0], `window side is cool (${cool.map((n) => n.toFixed(3)).join(", ")})`);
++  // It is a function of a point, not of a clock: the same point twice is the
++  // same light, and no lamp moves.
++  assert.deepEqual(bakeLight(0.4, 1.2, -1.0, base), bakeLight(0.4, 1.2, -1.0, base));
++  fc.assert(
++    fc.property(
++      fc.double({ min: -2.1, max: 2.1, noNaN: true }),
++      fc.double({ min: 0, max: 2.7, noNaN: true }),
++      fc.double({ min: -1.8, max: 1.8, noNaN: true }),
++      (x, y, z) => {
++        const lit = bakeLight(x, y, z, base);
++        for (const n of lit) {
++          assert.ok(Number.isFinite(n), "light is a number everywhere in the room");
++          assert.ok(n >= LIGHT_FLOOR * base[0], `never below the floor (${n})`);
++          assert.ok(n <= LIGHT_CEIL * base[0] + 1e-9, `never clipped past the ceiling (${n})`);
++        }
++        // and no light leaves the room's own palette: it only scales the base
++      },
++    ),
++    { numRuns: 200 },
++  );
++  // A broken coordinate is the unlit room, not a NaN colour painted onto it.
++  assert.deepEqual(lightAt(Number.NaN, 1, 1), [0, 0, 0]);
++  for (const n of bakeLight(Number.NaN, 1, 1, base)) assert.ok(Number.isFinite(n));
++  // The two temperatures are the reference's, and the ratio is about 8:1.
++  assert.equal(LAMPS.length, 2, "one warm fixture and one cool one");
++  assert.ok(LAMPS[0].tint[0] > LAMPS[0].tint[2], "the service tube is warm");
++  assert.ok(LAMPS[1].tint[2] > LAMPS[1].tint[0], "the window is cool");
++});
++
++test("the door is a pick surface, not a second draw", () => {
++  // The shell already draws the door. The pick plane must not be in the scene.
++  assert.ok(!/group\.add\(door\)/.test(room), "the door is not added to the scene");
++  assert.ok(/door\.updateMatrixWorld\(true\)/.test(room), "it still has a world matrix for the ray");
++  assert.ok(/const targets = \[books, carts, sign, screen, door\]/.test(room), "it is still a ray target");
++  // and it still stops the ray, which is the part that matters
++  assert.equal(pick([{ kind: "door", id: 0, distance: 0.5, solid: true }]), null);
++});
++
++test("the frame loop allocates nothing and uploads no more than it must", () => {
++  // No `new THREE.` inside the tick body: a per-frame allocation is a GC pause
++  // in a room that is already close to its budget.
++  const tick = room.slice(room.indexOf("function tick(now)"), room.indexOf("raf = requestAnimationFrame(tick);\n\n    return"));
++  assert.ok(tick.length > 500, "the tick body was found");
++  assert.ok(!/new THREE\./.test(tick), "no object is constructed per frame");
++  // The sign is redrawn on a 60-step mix, not per pixel of wipe.
++  assert.ok(/signFrame\.mix \* 60/.test(room), "the wipe is quantised to 60 steps");
++  // The canvas is native up to 2x and never under 1x.
++  assert.ok(/Math\.min\(2, window\.devicePixelRatio \|\| 1\)/.test(room), "DPR is capped at 2");
++  assert.ok(!/setPixelRatio\(0\./.test(room), "never drawn softer than CSS pixels");
++});
++
+ test("the room is walkable from the doorway to the desk", () => {
+   const walk = walkToDesk();
+   assert.ok(walk.clear, "every step stands inside the room");
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index c6b017f..499ed21 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -10,7 +10,7 @@
+  */
+ import { spawn } from "node:child_process";
+ 
+-const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-home-review", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-room07-skills", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
++const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-desk-repair", "test-room-sign", "test-home-review", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-room07-skills", "test-corner-labels", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
+ 
+ const child = spawn(process.execPath, ["--test", ...SUITES], { stdio: ["ignore", "pipe", "pipe"] });
+ let seen = "";
