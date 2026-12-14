@@ -46,7 +46,8 @@
     "knowledge": "node scripts/ava-knowledge.mjs",
     "knowledge:before": "node scripts/ava-knowledge.mjs before",
     "memory": "node scripts/ava-memory.mjs",
-    "memory:notes": "node scripts/ava-memory.mjs notes"
+    "memory:notes": "node scripts/ava-memory.mjs notes",
+    "history": "node scripts/ava-history.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

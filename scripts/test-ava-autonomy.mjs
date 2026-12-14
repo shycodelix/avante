@@ -34,6 +34,10 @@ import {
 } from "../packages/avante-engine-sdk/src/recall.js";
 import { createPluginHost } from "../packages/avante-engine-sdk/src/plugins/index.js";
 import { collect } from "./bot-status.mjs";
+import { createAgentSession } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import {
+  appendTurn, foldText, foldThread, parseThread, promptThread, readBack, renderTurn, tailTurns, threadBlock, threadLines, turnsOf,
+} from "../packages/avante-engine-sdk/src/thread.js";
 
 const table = loadAuthority();
 const LEDGER = "ROADMAP_LEDGER.md";
@@ -536,40 +540,43 @@ test("the note block is a pure function of the live journal, and the cap drops t
 
 test("the note block adds less than a millisecond to a turn at 1 000 facts", () => {
   const random = dice(31337);
-  let journal = "";
+  // Built as lines and joined once: 1 000 `saveFact` calls are a parse each, and
+  // their garbage is what a measurement taken right after them is measuring.
+  const lines = [];
   for (let i = 0; i < 1000; i += 1) {
-    journal = saveFact(journal, { text: `fact ${String(i).padStart(4, "0")} ${sentence(random)}`, day: "2026-12-13", who: "buffy" }).text;
+    lines.push(JSON.stringify({ op: "save", id: `f-${String(i + 1).padStart(4, "0")}`, day: "2026-12-13", who: "buffy", text: `fact ${String(i).padStart(4, "0")} ${sentence(random)}` }));
   }
+  const journal = `${lines.join("\n")}\n`;
   const host = createPluginHost();
   const rounds = 200;
-  /** Per-turn times, then the median: a garbage-collection pause is not a turn. */
+  /**
+   * Per-turn cost, measured as a batch divided by its turns: five batches of
+   * 200, then the mean. One turn at a time measures the scheduler and the
+   * garbage collector; a batch measures the work a turn costs.
+   */
   const measure = (run) => {
     for (let i = 0; i < 20; i += 1) run();
-    const times = [];
-    for (let i = 0; i < rounds; i += 1) {
+    const batches = [];
+    for (let batch = 0; batch < 5; batch += 1) {
       const start = performance.now();
-      run();
-      times.push(performance.now() - start);
+      for (let i = 0; i < 200; i += 1) run();
+      batches.push((performance.now() - start) / 200);
     }
-    times.sort((a, b) => a - b);
-    return {
-      median: times[Math.floor(times.length / 2)],
-      mean: times.reduce((sum, value) => sum + value, 0) / times.length,
-      p95: times[Math.floor(times.length * 0.95)],
-    };
+    const mean = batches.reduce((sum, value) => sum + value, 0) / batches.length;
+    return { mean, min: Math.min(...batches), max: Math.max(...batches) };
   };
   // Before: the prompt path as it was, with no notes.
   const before = measure(() => host.run("prompt", { surface: "telegram" }));
   // After: the same path, one call per turn with the journal's text.
   const after = measure(() => host.run("prompt", { surface: "telegram", notes: journal }));
-  const added = after.median - before.median;
+  const added = after.mean - before.mean;
   const block = promptBlock(journal);
-  console.log(`prompt build at 1 000 facts, ${rounds} turns each: without notes ${before.median.toFixed(4)} ms, with notes ${after.median.toFixed(4)} ms (mean ${after.mean.toFixed(4)}, p95 ${after.p95.toFixed(4)}), the block adds ${added.toFixed(4)} ms a turn; block ${new TextEncoder().encode(block).length} bytes of ${NOTE_CAP}`);
+  console.log(`prompt build at 1 000 facts, ${rounds} turns each: without notes ${before.mean.toFixed(4)} ms, with notes ${after.mean.toFixed(4)} ms (batches ${after.min.toFixed(4)} to ${after.max.toFixed(4)}), the block adds ${added.toFixed(4)} ms a turn; block ${new TextEncoder().encode(block).length} bytes of ${NOTE_CAP}`);
   assert.ok(added < 1, `the block adds less than a millisecond a turn, measured ${added.toFixed(4)} ms`);
   // And the block alone: one build a turn, a pure function of the journal.
   const alone = measure(() => promptBlock(journal));
-  console.log(`the block alone at 1 000 facts: ${alone.median.toFixed(4)} ms a turn (mean ${alone.mean.toFixed(4)}, p95 ${alone.p95.toFixed(4)})`);
-  assert.ok(alone.median < 1, `the block alone is under a millisecond, measured ${alone.median.toFixed(4)} ms`);
+  console.log(`the block alone at 1 000 facts: ${alone.mean.toFixed(4)} ms a turn (batches ${alone.min.toFixed(4)} to ${alone.max.toFixed(4)})`);
+  assert.ok(alone.mean < 1, `the block alone is under a millisecond, measured ${alone.mean.toFixed(4)} ms`);
 });
 
 /* -------------------------------------------- 6. the notes the bot reads --- */
@@ -640,6 +647,146 @@ test("a fact saved before the status write is in the published status.json", () 
   facts = saveFact(facts, { text: "second fact before the next write", who: "andy", day: "2026-12-14" }).text;
   writeFileSync(join(root, "memory", "facts.jsonl"), facts);
   assert.deepEqual(collect(root).memory, ["first fact before the write", "second fact before the next write"], "a saved fact is in the next status write");
+});
+
+/* ------------------------------------------- 7. one thread that never restarts --- */
+
+/** A journal of `count` turns, with the words a real turn carries. */
+function threadOf(count, { keep = 0, random = dice(4242) } = {}) {
+  let journal = "";
+  for (let i = 0; i < count; i += 1) {
+    journal = appendTurn(journal, { day: "2026-12-14", who: i % 2 ? "andy" : "buffy", role: i % 2 ? "user" : "assistant", text: `turn ${i}: ${sentence(random)}` }).text;
+  }
+  if (keep) journal = foldThread(journal, { keep }).text;
+  return journal;
+}
+
+test("a restart resumes the same thread, and a duplicate turn is written once", () => {
+  const store = { data: null, getItem() { return this.data; }, setItem(_key, value) { this.data = value; } };
+  const first = createAgentSession({ store, day: "2026-12-14" });
+  first.append({ text: "the first turn of this chat" }).append([{ text: "the second turn" }]);
+  first.save();
+  const turns = first.rows;
+  assert.equal(turns.length, 2);
+
+  // A restart is a new session over the same store: same thread, same words.
+  const after = createAgentSession({ store, day: "2026-12-14" });
+  assert.deepEqual(after.rows, turns, "the same thread after a restart");
+  const before = after.journal;
+
+  // A retried send carries the id it already has: one line, not two.
+  const retried = appendTurn(after.journal, { id: turns[0].id, day: "2026-12-14", who: "andy", text: "the first turn of this chat" });
+  assert.equal(retried.created, false);
+  assert.equal(retried.text, before, "a duplicate turn writes nothing");
+  assert.equal(parseThread(retried.text).filter((record) => record.id === turns[0].id).length, 1);
+
+  // Append-only: a write only adds, and a read twice is the same bytes.
+  const grown = appendTurn(after.journal, { day: "2026-12-14", who: "andy", text: "a third turn" });
+  assert.ok(grown.text.startsWith(before), "a turn never changes the lines above it");
+  assert.equal(threadLines(grown.text).length, threadLines(before).length + 1, "one turn is one line");
+  assert.equal(grown.text, appendTurn(after.journal, { day: "2026-12-14", who: "andy", text: "a third turn" }).text, "the same append twice gives the same bytes");
+});
+
+test("a folded turn is still readable in full, and the fold is a pure function of the turns below it", () => {
+  const random = dice(999);
+  const journal = threadOf(20, { random });
+  const folded = foldThread(journal, { keep: 5 });
+  assert.equal(folded.created, true);
+  assert.equal(folded.covered, 15);
+  assert.ok(folded.text.startsWith(journal), "the fold is appended, never a rewrite");
+  // Every original line is still there, byte for byte.
+  for (const line of threadLines(journal)) assert.ok(folded.text.includes(line), `the line survives: ${line.slice(0, 40)}`);
+  // Read-back prints the folded turns whole, in order.
+  const all = readBack(folded.text);
+  assert.equal(all.length, 20);
+  assert.deepEqual(all.map((turn) => turn.text), turnsOf(parseThread(journal)).map((turn) => turn.text));
+  assert.equal(all[0].text, turnsOf(parseThread(journal))[0].text, "byte for byte, folded or not");
+  assert.equal(readBack(folded.text, { query: "turn 3:" }).length, 1, "the folded turns are found by their words");
+  assert.equal(readBack(folded.text, { day: "2026-12-14" }).length, 20);
+
+  // The fold covers the oldest 15 and the prompt keeps the rest, with the fold.
+  const prompt = promptThread(folded.text, { keep: 5 });
+  assert.equal(prompt.turns.length, 5);
+  assert.deepEqual(prompt.turns.map((turn) => turn.text), turnsOf(parseThread(journal)).slice(-5).map((turn) => turn.text));
+  assert.ok(prompt.fold.includes("15 turns"), "the fold says how many it covers");
+  assert.equal(threadBlock(folded.text, { keep: 5 }).split("turn 15:").length - 1, 1, "a folded turn is not repeated in the prompt");
+
+  // A second fold of the same turns writes nothing: same id, same bytes.
+  assert.equal(foldThread(folded.text, { keep: 5 }).created, false);
+  assert.equal(foldThread(folded.text, { keep: 5 }).text, folded.text);
+  // And the fold's words are a function of its turns only: fold the same turns twice.
+  assert.equal(foldText(turnsOf(parseThread(journal)).slice(0, 15)), foldText(turnsOf(parseThread(journal)).slice(0, 15).map((turn) => ({ ...turn }))));
+});
+
+test("unicode and a line break in a turn: the first survives whole, the second is refused", () => {
+  const odd = "Licence: MIT — café ± 3 · 中文, and a tab\there.";
+  let journal = appendTurn("", { day: "2026-12-14", who: "andy", role: "user", text: odd }).text;
+  journal = foldThread(appendTurn(journal, { day: "2026-12-14", who: "buffy", role: "assistant", text: "a later turn" }).text, { keep: 1 }).text;
+  assert.equal(readBack(journal)[0].text, odd, "unicode survives journal to read-back byte for byte");
+  const block = threadBlock(journal, { keep: 1 });
+  assert.equal(block.split(odd).length - 1 <= 1, true, "the turn is in the prompt at most once");
+  // One turn is one line, so a break is refused at the door.
+  assert.throws(() => appendTurn("", { text: "two\nlines" }), /one line/);
+  assert.throws(() => appendTurn("", { text: "   " }), /needs words/);
+});
+
+test("the prompt of turn N holds the last min(K, N) turns, in order", () => {
+  const keep = 5;
+  let journal = "";
+  for (let n = 0; n <= 30; n += 1) {
+    const { turns } = promptThread(journal, { keep });
+    assert.equal(turns.length, Math.min(keep, n), `turn ${n}: ${Math.min(keep, n)} turns`);
+    const want = turnsOf(parseThread(journal)).slice(-Math.min(keep, n)).map((turn) => turn.text);
+    assert.deepEqual(turns.map((turn) => turn.text), want, `turn ${n}: the last turns, in order`);
+    assert.equal(new Set(turns.map((turn) => turn.id)).size, turns.length, `turn ${n}: no turn twice`);
+    // The block puts them in the same order.
+    const block = threadBlock(journal, { keep });
+    let at = -1;
+    for (const turn of turns) {
+      const next = block.indexOf(`${turn.who} (${turn.role}): ${turn.text}`, at + 1);
+      assert.ok(next > at, `turn ${n}: the block keeps the order`);
+      at = next;
+    }
+    journal = appendTurn(journal, { day: "2026-12-14", who: "andy", text: `turn ${n}` }).text;
+  }
+});
+
+test("reading back the last 20 turns and building the prompt stay fast at 10 000 turns", () => {
+  const random = dice(10000);
+  // 10 000 turns, built as lines and joined once: appending one at a time is a
+  // parse per turn, which is the cost this test is not about.
+  const lines = [];
+  for (let i = 0; i < 10000; i += 1) {
+    lines.push(renderTurn({ id: `t-${String(i + 1).padStart(6, "0")}`, day: "2026-12-14", who: i % 2 ? "andy" : "buffy", role: i % 2 ? "user" : "assistant", text: `turn ${i}: ${sentence(random)}` }));
+  }
+  let journal = `${lines.join("\n")}\n`;
+  journal = foldThread(journal, { keep: 12 }).text;
+
+  // Before: the old session was a window in one JSON blob, read with a parse and
+  // a slice. At 10 000 turns that blob is what the old code would have to hold.
+  const blob = JSON.stringify({ rows: turnsOf(parseThread(journal)) });
+  const measure = (run) => {
+    for (let i = 0; i < 5; i += 1) run();
+    const times = [];
+    for (let i = 0; i < 50; i += 1) {
+      const start = performance.now();
+      run();
+      times.push(performance.now() - start);
+    }
+    times.sort((a, b) => a - b);
+    return { median: times[Math.floor(times.length / 2)], mean: times.reduce((sum, value) => sum + value, 0) / times.length };
+  };
+  const before = measure(() => JSON.parse(blob).rows.slice(-20));
+  const after = measure(() => tailTurns(journal, 20));
+  const promptBefore = measure(() => JSON.parse(blob).rows);
+  const promptAfter = measure(() => promptThread(journal, { keep: 12 }));
+  console.log(`thread at 10 000 turns: read the last 20 — before ${before.median.toFixed(3)} ms (parse a 10 000-row blob), after ${after.median.toFixed(3)} ms (walk the journal from the end), ${(before.median / after.median).toFixed(1)}x faster`);
+  console.log(`prompt at 10 000 turns — before ${promptBefore.median.toFixed(3)} ms (hand the whole window over), after ${promptAfter.median.toFixed(3)} ms (fold plus the last 12 turns), ${(promptBefore.median / promptAfter.median).toFixed(1)}x faster; the fold covers ${promptThread(journal, { keep: 12 }).covered} turns`);
+  assert.ok(tailTurns(journal, 20).turns.length === 20, "the tail is 20 turns");
+  assert.equal(tailTurns(journal, 20).turns[19].text, turnsOf(parseThread(journal)).slice(-1)[0].text);
+  assert.equal(promptThread(journal, { keep: 12 }).turns.length, 12);
+  assert.ok(after.median < before.median, `the journal tail beats the blob, measured ${after.median.toFixed(3)} vs ${before.median.toFixed(3)}`);
+  assert.ok(promptAfter.median < promptBefore.median, `the fold beats the whole window, measured ${promptAfter.median.toFixed(3)} vs ${promptBefore.median.toFixed(3)}`);
 });
 
 /* -------------------------------------------------------------- numbers --- */

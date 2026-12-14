@@ -19,6 +19,8 @@
  * @typedef {{ ok: true, args: Record<string, string | number | boolean> } | { ok: false, errors: string[] }} Validation
  */
 
+import { appendTurns, parseThread, turnsOf } from "./thread.js";
+
 /** @type {CommandSchema[]} */
 export const COMMANDS = [
   {
@@ -489,22 +491,31 @@ export function modelReport({ answered = null, money = null, paidMode = null } =
 /* ---------- the session ---------- */
 
 /**
- * The agent session: the row history, the chosen model, the permission mode.
+ * The agent session: the turn journal, the chosen model, the permission mode.
+ *
+ * The turns live in `thread.js`'s journal, in full: this used to keep the newest
+ * 200 rows and drop the rest, so a long chat lost its start. Nothing is dropped
+ * now. A fold in the journal keeps the prompt small; the file stays whole.
  *
  * `store` is anything with `getItem`/`setItem` (`localStorage` in a browser,
  * a `Map` shim in a test). No store means a memory-only session, which is what
- * a private window should get.
+ * a private window should get. An old stored `{rows}` blob is read once as the
+ * first turns, so a session in a browser does not restart either.
  */
-export function createAgentSession({ store = null, key = "avante.agent.v1", limit = 200 } = {}) {
-  let rows = [];
+export function createAgentSession({ store = null, key = "avante.agent.v1", day = "" } = {}) {
+  let journal = "";
   let model = null;
   let permission = "ask";
   let ads = true;
   let turn = 0;
 
   const session = {
+    /** Every turn, oldest first. The journal is the only copy, so a read is a read. */
     get rows() {
-      return rows;
+      return turnsOf(parseThread(journal));
+    },
+    get journal() {
+      return journal;
     },
     get model() {
       return model;
@@ -518,10 +529,10 @@ export function createAgentSession({ store = null, key = "avante.agent.v1", limi
     get turn() {
       return turn;
     },
-    /** Append rows, keeping the newest `limit`. A session is a window, not a log file. */
+    /** Append turns to the journal: one line each, no window, no rewrite. */
     append(next) {
       const list = Array.isArray(next) ? next : [next];
-      rows = [...rows, ...list].slice(-limit);
+      journal = appendTurns(journal, list, { day: day || new Date().toISOString().slice(0, 10) });
       return session;
     },
     setModel(id) {
@@ -542,8 +553,9 @@ export function createAgentSession({ store = null, key = "avante.agent.v1", limi
       session.save();
       return turn;
     },
+    /** A new journal, because a cleared session is a new thread. */
     clear() {
-      rows = [];
+      journal = "";
       turn = 0;
       session.save();
       return session;
@@ -551,7 +563,7 @@ export function createAgentSession({ store = null, key = "avante.agent.v1", limi
     save() {
       if (!store) return session;
       try {
-        store.setItem(key, JSON.stringify({ rows: rows.slice(-limit), model, permission, ads, turn }));
+        store.setItem(key, JSON.stringify({ journal, model, permission, ads, turn }));
       } catch {
         /* a full or refused store is not a reason to lose the turn */
       }
@@ -563,7 +575,9 @@ export function createAgentSession({ store = null, key = "avante.agent.v1", limi
         const raw = store.getItem(key);
         if (!raw) return session;
         const saved = JSON.parse(raw);
-        if (Array.isArray(saved.rows)) rows = saved.rows.slice(-limit);
+        if (typeof saved.journal === "string") journal = saved.journal;
+        // The old shape held a window of rows. Read it once, as the first turns.
+        else if (Array.isArray(saved.rows)) journal = appendTurns("", saved.rows, { day: day || "before" });
         if (typeof saved.model === "string") model = saved.model;
         if (typeof saved.permission === "string") permission = permissionMode(saved.permission).id;
         if (typeof saved.ads === "boolean") ads = saved.ads;

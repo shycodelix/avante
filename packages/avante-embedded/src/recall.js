@@ -369,10 +369,10 @@ function tailNotes(text, budget, max = Infinity) {
   let saves = 0;
   for (const line of raw) {
     if (!line) continue;
-    if (line.includes('"op":"forget"') || line.includes('"op":"replace"')) {
+    if (line.startsWith('{"op":"forget"') || line.startsWith('{"op":"replace"')) {
       const id = sliceField(line, "id");
       if (!id) continue;
-      (line.includes('"op":"forget"') ? gone : replaced).add(id);
+      (line.startsWith('{"op":"forget"') ? gone : replaced).add(id);
     } else if (line.startsWith('{"op":"save"')) {
       saves += 1;
       if (!ordered) continue;

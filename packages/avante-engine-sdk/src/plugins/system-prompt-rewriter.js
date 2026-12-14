@@ -8,6 +8,7 @@
    the oldest notes are dropped first when the block would go past it. */
 
 import { NOTE_CAP, promptBlock } from "../recall.js";
+import { KEEP_TURNS, threadBlock } from "../thread.js";
 
 const SURFACES = ["telegram", "terminal", "ci"];
 
@@ -33,21 +34,27 @@ export const systemPromptRewriter = {
         boilerplate = [],
         notes = "",
         cap = NOTE_CAP,
+        thread = "",
+        keep = KEEP_TURNS,
       } = {}) {
         if (!SURFACES.includes(surface)) throw new Error(`unknown surface ${surface}`);
         const block = promptBlock(notes, { cap });
+        // The thread: the latest fold plus the last K turns, so a restart
+        // continues the same conversation instead of starting a new one.
+        const turns = threadBlock(thread, { keep });
         // One list, then one filter: a named boilerplate phrase is dropped
         // wherever it lands. The old loop walked the lines backwards instead.
         const sections = [
           `surface: ${surface}`,
           `task: ${task}`,
           block,
+          turns,
           skills.length ? `skills: ${skills.join(", ")}` : "",
           contract.length ? `contract:\n${contract.map((rule) => `- ${rule}`).join("\n")}` : "",
           schema ? `output: ${schema}` : "",
         ];
         const text = sections.filter((section) => section && !boilerplate.some((phrase) => section.includes(phrase))).join("\n");
-        return { family, surface, text, noteBlock: block, noteBytes: bytes(block) };
+        return { family, surface, text, noteBlock: block, noteBytes: bytes(block), threadBlock: turns };
       },
     };
   },

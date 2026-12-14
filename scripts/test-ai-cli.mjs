@@ -343,22 +343,34 @@ test("the sponsored card rotates deterministically and is disclosed", () => {
   assert.equal(adsEnabled({ ads: false }), false);
 });
 
-test("the session keeps the newest rows, its settings, and survives a corrupt store", () => {
+test("the session keeps every turn, its settings, and survives a corrupt store", () => {
+  // This test used to assert `rows.length === 3` with `limit: 3` and the comment
+  // "a session is a window, not a log file". That window was the bug: a long
+  // chat lost its start. The session is the journal now, so all four turns stay.
   const memory = new Map();
   const store = { getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) };
-  const session = createAgentSession({ store, limit: 3 });
-  session.append({ line: 1 }).append([{ line: 2 }, { line: 3 }, { line: 4 }]);
-  assert.equal(session.rows.length, 3, "the session is a window, not a log file");
+  const session = createAgentSession({ store });
+  session.append({ text: "one" }).append([{ text: "two" }, { text: "three" }, { text: "four" }]);
+  assert.equal(session.rows.length, 4, "a session is a journal: no turn drops off the end");
+  assert.equal(session.rows[0].text, "one", "the first turn survives, past the old 200-row window");
   session.setPermission("auto").setModel("qwen3-coder").setAds(false);
   assert.equal(session.setPermission("bypass").permission, "bypass");
   assert.equal(session.endTurn(), 1);
   session.save();
 
-  const reloaded = createAgentSession({ store, limit: 3 });
+  const reloaded = createAgentSession({ store });
   assert.equal(reloaded.permission, "bypass", "the mode survives a reload");
   assert.equal(reloaded.model, "qwen3-coder");
   assert.equal(reloaded.ads, false);
   assert.equal(reloaded.turn, 1);
+  assert.deepEqual(reloaded.rows.map((turn) => turn.text), ["one", "two", "three", "four"], "a restart resumes the same thread");
+
+  // The old shape held a window of rows. It is read once, as the first turns,
+  // so a session already in a browser does not start again from nothing.
+  memory.set("avante.agent.v1", JSON.stringify({ rows: [{ text: "old one" }, { text: "old two" }], permission: "auto" }));
+  const migrated = createAgentSession({ store });
+  assert.deepEqual(migrated.rows.map((turn) => turn.text), ["old one", "old two"], "the old rows become the first turns");
+  assert.equal(migrated.permission, "auto");
 
   memory.set("avante.agent.v1", '{"rows":[{"line":1}],"permission":"nonsense"');
   const corrupt = createAgentSession({ store });
