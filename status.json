@@ -2,7 +2,7 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "30e9d56",
+    "head": "c8f2d5e",
     "subject": "ledger: R-075, reminders in Manila, and their patch set"
   },
   "run": {
@@ -53,7 +53,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-14T00:45:55.749Z",
+  "generated": "2026-12-14T00:46:28.520Z",
   "thread": [
     {
       "who": "andy",

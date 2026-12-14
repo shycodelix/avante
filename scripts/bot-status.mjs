@@ -174,10 +174,14 @@ function main(argv) {
     // `generated` is the minute the writer ran, not a fact about the tree. A
     // check that compared it would fail one minute after every write, so the
     // two sides are compared without it.
+    // `generated` and `engine.head` are when and from where the writer ran, not
+    // facts about the tree: a check that compared them would fail on every commit
+    // that carries the file, which is every commit after the one that wrote it.
     const facts = (text) => {
       try {
-        const { generated: _at, ...rest } = JSON.parse(text);
-        return JSON.stringify(rest);
+        const { generated: _at, engine, ...rest } = JSON.parse(text);
+        const { head: _head, ...engineRest } = engine || {};
+        return JSON.stringify({ ...rest, engine: engineRest });
       } catch {
         return null;
       }
