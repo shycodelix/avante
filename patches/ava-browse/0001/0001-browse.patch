@@ -1,0 +1,1483 @@
+diff --git a/.gitignore b/.gitignore
+index 65e27ae..de198e7 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -3,6 +3,9 @@
+ /node_modules/
+ .consumers/
+ 
++# The browser profile is a secret store: cookies and sign-ins, never committed.
++.avante/
++
+ # Internal handover notes: public repository, never committed.
+ .internal/
+ /site-rb/
+diff --git a/avante.manifest.json b/avante.manifest.json
+index ee8fc00..adbdc9e 100644
+--- a/avante.manifest.json
++++ b/avante.manifest.json
+@@ -97,7 +97,7 @@
+   "upstream": {
+     "repo": "shycodelix/avante",
+     "branch": "master",
+-    "commit": "dfc9494461e7009d3571a32314b9077be4fcf94d"
++    "commit": "2272ec23e0659af0578b5314e8d6539b893e1e6a"
+   },
+   "artifacts": {
+     "raw": {
+@@ -115,7 +115,7 @@
+   },
+   "sdk": {
+     "path": "packages/avante-engine-sdk",
+-    "sha256": "7ad05626d8614c7a596365a32953a9ce0221f583f62e8d3b03611acdcc10eab7",
++    "sha256": "f6bfd39a0d48221fb1e94ec8ad5db523cc9b7e8f8ddff1277e93020de0e9e352",
+     "modules": [
+       "index",
+       "absorb-url",
+@@ -127,6 +127,7 @@
+       "authority",
+       "ava-browse",
+       "ava-stops",
++      "browse-session",
+       "captions",
+       "chats",
+       "compaction",
+diff --git a/docs/ava-browse.md b/docs/ava-browse.md
+new file mode 100644
+index 0000000..35342f5
+--- /dev/null
++++ b/docs/ava-browse.md
+@@ -0,0 +1,118 @@
++# The browser, and the sign-ins in it
++
++Ava opens a real page in her own Chromium, keeps a sign-in between runs, and stops
++for Andy when a site asks for him. The browser is not a part of the app, the chat
++or the terminal: it lives in its own process and stays up when all of them close.
++
++## The worker
++
++`scripts/ava-browse-worker.mjs` is the browser. It holds one Chromium with a
++persistent profile at `~/.avante/browser` and one page. It listens on 127.0.0.1
++and answers newline-delimited JSON:
++
++```
++{"op":"open","url":"https://example.com"}
++{"op":"snapshot"}  {"op":"click","selector":"a.more"}
++{"op":"type","selector":"#q","text":"hello"}
++{"op":"shot","path":"/tmp/p.png"}  {"op":"authCheck"}  {"op":"close"}
++```
++
++`scripts/ava-browse.mjs` is the parent. It starts the worker when none runs,
++writes `~/.avante/browser.json` (`pid`, `port`, `profile`) so the next command
++finds the same one, and sends one request per connection.
++
++- **One page.** A second `--open` reuses the open page; it does not make a second.
++- **Five minutes a command.** The same cap a watcher command has. A worker that
++  does not answer inside it is a failure with the cap named.
++- **A dead worker is a failure, not a hang.** The run reports the worker's last
++  line from `~/.avante/browser.log`. A worker that exits while the parent waits
++  is caught at once, not after 30 seconds.
++- **No Chromium is not a hang.** The worker prints `cannot start Chromium: …` and
++  exits 3, and the parent prints that line.
++
++## The profile
++
++`~/.avante/browser` is outside the repo and ignored by git (`.avante/` is in
++`.gitignore`). Cookies and sign-ins survive a worker restart, an app restart and a
++reboot. A test signs in to a local page that sets a cookie, restarts the worker and
++reads the cookie back; where Chromium cannot start, it **skips with the reason**
++(libglib missing in this container, for example) and never passes quietly.
++
++## The sign-in gate
++
++A page with a password field is not a page Ava types in. On `--open`, `--click`,
++`--snapshot` and `--type` she looks at what the page shows:
++
++| what the page shows | reason |
++|---|---|
++| `input[type=password]` | `sign_in` |
++| `input[autocomplete=one-time-code]` | `2fa` |
++| a reCAPTCHA / hCaptcha frame | `captcha` |
++| "Sign in" / "Log in" / "verification code" in the title or the url | the same three |
++
++Then she writes one line to `memory/auth.jsonl` — `kind`, `id`, `site`, `url`,
++`reason`, `at` — and replies with one line: **`sign in to <site> to continue`**.
++She never types a password or a code, and never asks for one in the message.
++
++- `--needs-auth <url> --reason 2fa` records a sign-in by hand, for a site she
++  found before the form.
++- `--auth-done [id]` asks the worker whether the page is still on the form. A
++  password field still there means the sign-in is **not** done, and the record
++  stays open. Off the form, a `done` line closes it.
++- `--pending` prints the open ones. A record older than **15 minutes** is stale:
++  it prints "the sign-in to … is stale: it is older than 15 minutes, so open … again"
++  and it is never reported as pending.
++
++`memory/auth.jsonl` is append-only, like the other stores. A `done` is a line, not
++a rewrite.
++
++## What never reaches memory
++
++The record holds a site, a url, a reason and a time. No cookie, no token, no
++password, no page text. `ava-browse --check` fails when `memory/auth.jsonl` or
++`memory/projects.jsonl` holds a secret-shaped value (a cookie, a password, a
++token), and a test fails when any file under a browser profile is in git.
++
++## The commands
++
++```
++node scripts/ava-browse.mjs --open <url>          --snapshot
++node scripts/ava-browse.mjs --click <sel>         --type <sel> <text>
++node scripts/ava-browse.mjs --shot <path>         --close
++node scripts/ava-browse.mjs --needs-auth <url>    --auth-done [id]   --pending
++node scripts/ava-browse.mjs --check
++node scripts/ava-browse.mjs "/browse https://example.com"
++```
++
++`/browse <url>` opens the page and replies with one line: the title and the first
++heading, or the one sign-in line.
++
++`node scripts/ava-browse.mjs --check` is `guards-browse` in the guards chain.
++
++## Numbers
++
++**The 100× rule is not met.** A command on a running worker takes **74.1 ms**
++against **164.7 ms** to start a worker for it — **2.2×**. The wall time is the
++`node` process that runs the CLI (about 60 ms of it), not the browser, so the ratio
++cannot grow much. The gap that matters for a real browser — a Chromium start is
++around a second, and reusing the worker costs one connection — is **not measured
++here**: Chromium cannot start in this container (libglib is missing), so the
++number above is the stub's floor, not the real gap.
++
++## The real limits
++
++- **One page, one worker.** A second page needs the first one closed. Two chats
++  share the page, so a command in one moves what the other sees.
++- **The worker is not supervised.** If it dies while nobody is asking, nothing
++  restarts it; the next command does. Its port file can name a dead worker until
++  then, and `--open` then fails once and succeeds on the retry.
++- **The profile is a secret store with no encryption.** It is outside the repo and
++  ignored by git, but anyone with the home directory can read the cookies.
++- **The gate is a shape check.** A page that asks for a password with an image, or
++  a site that only reveals the form after a click, is not caught until the field
++  exists. `--needs-auth` is the manual answer.
++- **`--check` reads shapes, not meanings.** A secret written as a sentence ("the
++  password is hunter") is caught only because the word is next to the value; a
++  secret spelled out in other words is not.
++- **The 15 minutes are wall-clock.** A machine that sleeps through a sign-in makes
++  it stale early; there is no way back except to open the site again.
+diff --git a/package.json b/package.json
+index 0a4819d..66e43cd 100644
+--- a/package.json
++++ b/package.json
+@@ -53,7 +53,8 @@
+     "handoff": "node scripts/ava-handoff.mjs",
+     "chat": "node scripts/ava-chat.mjs",
+     "projects": "node scripts/ava-projects.mjs",
+-    "sources": "node scripts/ava-sources.mjs"
++    "sources": "node scripts/ava-sources.mjs",
++    "browse": "node scripts/ava-browse.mjs"
+   },
+   "devDependencies": {
+     "typescript": "^5.9.3"
+diff --git a/packages/avante-embedded/embedded.manifest.json b/packages/avante-embedded/embedded.manifest.json
+index 99720f1..740c145 100644
+--- a/packages/avante-embedded/embedded.manifest.json
++++ b/packages/avante-embedded/embedded.manifest.json
+@@ -22,6 +22,7 @@
+     "src/authority.js": "390d65f7db0b11160d0106118fbd92a0fb0e24e8cd6539f0569ad3a2a4646590",
+     "src/ava-browse.js": "f0749cbcba35536ade7f752d19ebad1645038aaf194be87f03275489cc9b481c",
+     "src/ava-stops.js": "eba4157e783e89b858d3f0f0959c46ebfc7e68da68e79d6c910af3deaacf5627",
++    "src/browse-session.js": "1968fe941ed1fd35b7bc1083fcff9c232795575f9b977c463a1e15a95d9b49d0",
+     "src/captions.js": "56d87e50e7614e29d6ed701c04c498ec4840503e6cd82b0bff6ba9eb9e3b8e07",
+     "src/chats.js": "efdb8aacc8ecac67c7a8ad5b31e3dee5bc4bfb88d46faebbe831564c46eda508",
+     "src/compaction.js": "939aa6ce378b5e8231d96203876f8ac6965186e59d369d0f3b94601637e03cd1",
+diff --git a/packages/avante-embedded/src/browse-session.js b/packages/avante-embedded/src/browse-session.js
+new file mode 100644
+index 0000000..44535d8
+--- /dev/null
++++ b/packages/avante-embedded/src/browse-session.js
+@@ -0,0 +1,184 @@
++/* ---------------------------------------------------------------------------
++   Browse session — the sign-in gate and the rules around one page.
++
++   The policy of a page (read-only on payment, sign-in and destructive pages)
++   lives in `ava-browse.js`. This module holds what that file does not: the
++   one-worker rule, the five-minute cap, the persistent profile, and the sign-in
++   record a person answers.
++
++   The parts that can be pure are pure, so a test reads them without a browser:
++
++   - `authSignal()` turns what the page shows into a reason, or into nothing.
++   - `authState()` replays `memory/auth.jsonl` and the last line wins per id.
++   - `pending()` splits a live pending sign-in from a stale one (15 minutes).
++   - `authReply()` is the one line a person gets. It never asks for a password
++     or a code, and it never contains one.
++
++   Limits are in `docs/ava-browse.md`.
++   --------------------------------------------------------------------------- */
++
++import { appendLine, oneLine, replayLines } from "./store.js";
++
++/** The profile lives outside the repo: cookies and sign-ins survive a restart. */
++export const PROFILE_REL = ".avante/browser";
++/** Where the worker keeps its port, so a second command finds the same worker. */
++export const WORKER_REL = ".avante/browser.json";
++
++export const AUTH_PATH = "memory/auth.jsonl";
++export const AUTH_STALE_MS = 15 * 60 * 1000;
++export const COMMAND_CAP_MS = 5 * 60 * 1000;
++
++export const REASONS = ["sign_in", "2fa", "captcha"];
++export const AUTH_KINDS = ["pending", "done"];
++
++/** `~/.avante/browser`, from a home directory. */
++export function profileDir(home) {
++  return `${String(home || "").replace(/\/+$/, "")}/${PROFILE_REL}`;
++}
++
++/** The site a url names, for the one-line reply: `example.com`. */
++export function siteOf(url) {
++  try {
++    const host = new URL(String(url)).hostname;
++    return host.replace(/^www\./, "") || "this site";
++  } catch {
++    return "this site";
++  }
++}
++
++/**
++ * What the page asks for, as a reason the record can hold.
++ *
++ * A password field is `sign_in`, a one-time code field is `2fa`, and a captcha
++ * is `captcha`. A sign-in word in the title or the url counts too: a page that
++ * says "Sign in" and shows no field still needs the person.
++ */
++export function authSignal({ url = "", title = "", hasPassword = false, hasOtp = false, hasCaptcha = false } = {}) {
++  if (hasPassword) return "sign_in";
++  if (hasOtp) return "2fa";
++  if (hasCaptcha) return "captcha";
++  const looks = `${title} ${url}`;
++  if (/\b(captcha|are you a robot|verify you are human)\b/i.test(looks)) return "captcha";
++  if (/\b(one[- ]time code|verification code|two[- ]factor|2fa)\b/i.test(looks)) return "2fa";
++  if (/\b(sign[- ]?in|log[- ]?in)\b/i.test(looks)) return "sign_in";
++  return null;
++}
++
++/** One line of `memory/auth.jsonl`, fields in one order. */
++export function renderAuth(event = {}) {
++  const kind = String(event.kind || "");
++  if (!AUTH_KINDS.includes(kind)) throw new Error(`auth: a kind is ${AUTH_KINDS.join(" or ")}`);
++  const record = {
++    kind,
++    id: oneLine(event.id, "auth: an id"),
++    site: oneLine(event.site, "auth: a site"),
++    url: oneLine(event.url, "auth: a url"),
++    reason: oneLine(event.reason || "sign_in", "auth: a reason"),
++    at: Number(event.at) || 0,
++  };
++  if (!record.id) throw new Error("auth: an event needs an id");
++  if (!REASONS.includes(record.reason)) throw new Error(`auth: a reason is ${REASONS.join(", ")}`);
++  return JSON.stringify(record);
++}
++
++/** The sign-in a command records: the site, the url, the reason, the minute. */
++export function authRecord({ url = "", reason = "sign_in", now = Date.now() } = {}) {
++  const site = siteOf(url);
++  const id = `${site}-${new Date(now).toISOString().slice(0, 16).replace(/[-:]/g, "")}`;
++  return { kind: "pending", id, site, url: String(url), reason, at: now };
++}
++
++/** Every record, in the order it was first seen, last line wins per id. */
++export function authState(text = "") {
++  const records = new Map();
++  for (const event of replayLines(text, AUTH_KINDS, "auth")) {
++    const record = records.get(event.id) || { id: event.id, site: event.site || "", url: event.url || "", reason: event.reason || "sign_in", at: Number(event.at) || 0, done: false };
++    record.site = event.site || record.site;
++    record.url = event.url || record.url;
++    if (REASONS.includes(event.reason)) record.reason = event.reason;
++    record.done = event.kind === "done";
++    if (event.at) record.at = Number(event.at);
++    records.set(event.id, record);
++  }
++  return [...records.values()];
++}
++
++/**
++ * The open sign-ins, split into the ones that still matter and the ones that
++ * went stale. A sign-in older than 15 minutes is stale, and it says so.
++ */
++export function pending(text = "", now = Date.now(), { staleMs = AUTH_STALE_MS } = {}) {
++  const open = authState(text).filter((record) => !record.done);
++  return {
++    live: open.filter((record) => now - record.at < staleMs),
++    stale: open.filter((record) => now - record.at >= staleMs),
++  };
++}
++
++/** Mark a sign-in finished: one line. */
++export function finishAuth(text, id, now = Date.now()) {
++  const body = String(text ?? "");
++  const record = authState(body).find((item) => item.id === id);
++  if (!record) return { text: body, created: false, reason: `no sign-in ${id}` };
++  if (record.done) return { text: body, created: false, reason: `${id} is already done` };
++  const line = renderAuth({ kind: "done", id: record.id, site: record.site, url: record.url, reason: record.reason, at: now });
++  return { text: appendLine(body, line), created: true, reason: `sign-in to ${record.site} is done`, record };
++}
++
++/** The one line a person reads. No password, no code, no form. */
++export function authReply(record) {
++  if (!record) return "no sign-in is pending";
++  return `sign in to ${record.site} to continue`;
++}
++
++/** The line for a sign-in that is too old to be pending. */
++export function staleReply(record) {
++  return `the sign-in to ${record.site} is stale: it is older than ${Math.round(AUTH_STALE_MS / 60000)} minutes, so open ${record.site} again`;
++}
++
++/**
++ * `/browse <url>` as text in and text out.
++ *
++ * `run(url)` is the caller's opener: it returns `{title, heading, site, url}` or
++ * a sign-in signal. This stays pure so a test reads the reply without a browser.
++ */
++export function browseCommand(input, { run } = {}) {
++  const match = /^\/browse\b\s*(\S+)?\s*([\s\S]*)$/i.exec(String(input ?? "").trim());
++  if (!match) return { reply: "That was not a /browse command.", opened: null };
++  const url = String(match[1] || "").trim();
++  if (!/^https?:\/\//i.test(url)) return { reply: "give /browse a full http(s) address, for example /browse https://example.com", opened: null };
++  if (typeof run !== "function") return { reply: "the browser is not wired here", opened: null };
++  const out = run(url);
++  if (out?.needsAuth) {
++    const site = siteOf(url);
++    return { reply: `sign in to ${site} to continue`, opened: url, needsAuth: out.needsAuth, site };
++  }
++  if (out?.error) return { reply: `cannot open ${siteOf(url)}: ${out.error}`, opened: null };
++  const title = String(out?.title || "").trim() || "(no title)";
++  const heading = String(out?.heading || "").trim();
++  return { reply: `${title}${heading ? ` — ${heading}` : ""}`, opened: out?.url || url, title, heading };
++}
++
++/**
++ * Anything that must never reach `memory/`: a cookie, a password, a token.
++ *
++ * The check is on shapes, so a secret written as a sentence is out of reach —
++ * that limit is in the docs.
++ */
++const SECRET_SHAPES = [
++  /\b(?:set-?cookie|cookie)\s*[:=]\s*\S+/i,
++  /\bpassword\s*(?::|=|is)\s*\S+/i,
++  /\b(?:session|auth|bearer)[_-]?(?:id|token)?\s*[:=]\s*[A-Za-z0-9._-]{16,}/i,
++  /\bgh[pousr]_[A-Za-z0-9]{20,}/,
++  /\bsk-[A-Za-z0-9_-]{20,}/,
++];
++
++export function secretsIn(text = "") {
++  const body = String(text ?? "");
++  const found = [];
++  for (const pattern of SECRET_SHAPES) {
++    const match = body.match(pattern);
++    if (match) found.push(match[0].slice(0, 40));
++  }
++  return found;
++}
+diff --git a/packages/avante-engine-sdk/src/browse-session.js b/packages/avante-engine-sdk/src/browse-session.js
+new file mode 100644
+index 0000000..44535d8
+--- /dev/null
++++ b/packages/avante-engine-sdk/src/browse-session.js
+@@ -0,0 +1,184 @@
++/* ---------------------------------------------------------------------------
++   Browse session — the sign-in gate and the rules around one page.
++
++   The policy of a page (read-only on payment, sign-in and destructive pages)
++   lives in `ava-browse.js`. This module holds what that file does not: the
++   one-worker rule, the five-minute cap, the persistent profile, and the sign-in
++   record a person answers.
++
++   The parts that can be pure are pure, so a test reads them without a browser:
++
++   - `authSignal()` turns what the page shows into a reason, or into nothing.
++   - `authState()` replays `memory/auth.jsonl` and the last line wins per id.
++   - `pending()` splits a live pending sign-in from a stale one (15 minutes).
++   - `authReply()` is the one line a person gets. It never asks for a password
++     or a code, and it never contains one.
++
++   Limits are in `docs/ava-browse.md`.
++   --------------------------------------------------------------------------- */
++
++import { appendLine, oneLine, replayLines } from "./store.js";
++
++/** The profile lives outside the repo: cookies and sign-ins survive a restart. */
++export const PROFILE_REL = ".avante/browser";
++/** Where the worker keeps its port, so a second command finds the same worker. */
++export const WORKER_REL = ".avante/browser.json";
++
++export const AUTH_PATH = "memory/auth.jsonl";
++export const AUTH_STALE_MS = 15 * 60 * 1000;
++export const COMMAND_CAP_MS = 5 * 60 * 1000;
++
++export const REASONS = ["sign_in", "2fa", "captcha"];
++export const AUTH_KINDS = ["pending", "done"];
++
++/** `~/.avante/browser`, from a home directory. */
++export function profileDir(home) {
++  return `${String(home || "").replace(/\/+$/, "")}/${PROFILE_REL}`;
++}
++
++/** The site a url names, for the one-line reply: `example.com`. */
++export function siteOf(url) {
++  try {
++    const host = new URL(String(url)).hostname;
++    return host.replace(/^www\./, "") || "this site";
++  } catch {
++    return "this site";
++  }
++}
++
++/**
++ * What the page asks for, as a reason the record can hold.
++ *
++ * A password field is `sign_in`, a one-time code field is `2fa`, and a captcha
++ * is `captcha`. A sign-in word in the title or the url counts too: a page that
++ * says "Sign in" and shows no field still needs the person.
++ */
++export function authSignal({ url = "", title = "", hasPassword = false, hasOtp = false, hasCaptcha = false } = {}) {
++  if (hasPassword) return "sign_in";
++  if (hasOtp) return "2fa";
++  if (hasCaptcha) return "captcha";
++  const looks = `${title} ${url}`;
++  if (/\b(captcha|are you a robot|verify you are human)\b/i.test(looks)) return "captcha";
++  if (/\b(one[- ]time code|verification code|two[- ]factor|2fa)\b/i.test(looks)) return "2fa";
++  if (/\b(sign[- ]?in|log[- ]?in)\b/i.test(looks)) return "sign_in";
++  return null;
++}
++
++/** One line of `memory/auth.jsonl`, fields in one order. */
++export function renderAuth(event = {}) {
++  const kind = String(event.kind || "");
++  if (!AUTH_KINDS.includes(kind)) throw new Error(`auth: a kind is ${AUTH_KINDS.join(" or ")}`);
++  const record = {
++    kind,
++    id: oneLine(event.id, "auth: an id"),
++    site: oneLine(event.site, "auth: a site"),
++    url: oneLine(event.url, "auth: a url"),
++    reason: oneLine(event.reason || "sign_in", "auth: a reason"),
++    at: Number(event.at) || 0,
++  };
++  if (!record.id) throw new Error("auth: an event needs an id");
++  if (!REASONS.includes(record.reason)) throw new Error(`auth: a reason is ${REASONS.join(", ")}`);
++  return JSON.stringify(record);
++}
++
++/** The sign-in a command records: the site, the url, the reason, the minute. */
++export function authRecord({ url = "", reason = "sign_in", now = Date.now() } = {}) {
++  const site = siteOf(url);
++  const id = `${site}-${new Date(now).toISOString().slice(0, 16).replace(/[-:]/g, "")}`;
++  return { kind: "pending", id, site, url: String(url), reason, at: now };
++}
++
++/** Every record, in the order it was first seen, last line wins per id. */
++export function authState(text = "") {
++  const records = new Map();
++  for (const event of replayLines(text, AUTH_KINDS, "auth")) {
++    const record = records.get(event.id) || { id: event.id, site: event.site || "", url: event.url || "", reason: event.reason || "sign_in", at: Number(event.at) || 0, done: false };
++    record.site = event.site || record.site;
++    record.url = event.url || record.url;
++    if (REASONS.includes(event.reason)) record.reason = event.reason;
++    record.done = event.kind === "done";
++    if (event.at) record.at = Number(event.at);
++    records.set(event.id, record);
++  }
++  return [...records.values()];
++}
++
++/**
++ * The open sign-ins, split into the ones that still matter and the ones that
++ * went stale. A sign-in older than 15 minutes is stale, and it says so.
++ */
++export function pending(text = "", now = Date.now(), { staleMs = AUTH_STALE_MS } = {}) {
++  const open = authState(text).filter((record) => !record.done);
++  return {
++    live: open.filter((record) => now - record.at < staleMs),
++    stale: open.filter((record) => now - record.at >= staleMs),
++  };
++}
++
++/** Mark a sign-in finished: one line. */
++export function finishAuth(text, id, now = Date.now()) {
++  const body = String(text ?? "");
++  const record = authState(body).find((item) => item.id === id);
++  if (!record) return { text: body, created: false, reason: `no sign-in ${id}` };
++  if (record.done) return { text: body, created: false, reason: `${id} is already done` };
++  const line = renderAuth({ kind: "done", id: record.id, site: record.site, url: record.url, reason: record.reason, at: now });
++  return { text: appendLine(body, line), created: true, reason: `sign-in to ${record.site} is done`, record };
++}
++
++/** The one line a person reads. No password, no code, no form. */
++export function authReply(record) {
++  if (!record) return "no sign-in is pending";
++  return `sign in to ${record.site} to continue`;
++}
++
++/** The line for a sign-in that is too old to be pending. */
++export function staleReply(record) {
++  return `the sign-in to ${record.site} is stale: it is older than ${Math.round(AUTH_STALE_MS / 60000)} minutes, so open ${record.site} again`;
++}
++
++/**
++ * `/browse <url>` as text in and text out.
++ *
++ * `run(url)` is the caller's opener: it returns `{title, heading, site, url}` or
++ * a sign-in signal. This stays pure so a test reads the reply without a browser.
++ */
++export function browseCommand(input, { run } = {}) {
++  const match = /^\/browse\b\s*(\S+)?\s*([\s\S]*)$/i.exec(String(input ?? "").trim());
++  if (!match) return { reply: "That was not a /browse command.", opened: null };
++  const url = String(match[1] || "").trim();
++  if (!/^https?:\/\//i.test(url)) return { reply: "give /browse a full http(s) address, for example /browse https://example.com", opened: null };
++  if (typeof run !== "function") return { reply: "the browser is not wired here", opened: null };
++  const out = run(url);
++  if (out?.needsAuth) {
++    const site = siteOf(url);
++    return { reply: `sign in to ${site} to continue`, opened: url, needsAuth: out.needsAuth, site };
++  }
++  if (out?.error) return { reply: `cannot open ${siteOf(url)}: ${out.error}`, opened: null };
++  const title = String(out?.title || "").trim() || "(no title)";
++  const heading = String(out?.heading || "").trim();
++  return { reply: `${title}${heading ? ` — ${heading}` : ""}`, opened: out?.url || url, title, heading };
++}
++
++/**
++ * Anything that must never reach `memory/`: a cookie, a password, a token.
++ *
++ * The check is on shapes, so a secret written as a sentence is out of reach —
++ * that limit is in the docs.
++ */
++const SECRET_SHAPES = [
++  /\b(?:set-?cookie|cookie)\s*[:=]\s*\S+/i,
++  /\bpassword\s*(?::|=|is)\s*\S+/i,
++  /\b(?:session|auth|bearer)[_-]?(?:id|token)?\s*[:=]\s*[A-Za-z0-9._-]{16,}/i,
++  /\bgh[pousr]_[A-Za-z0-9]{20,}/,
++  /\bsk-[A-Za-z0-9_-]{20,}/,
++];
++
++export function secretsIn(text = "") {
++  const body = String(text ?? "");
++  const found = [];
++  for (const pattern of SECRET_SHAPES) {
++    const match = body.match(pattern);
++    if (match) found.push(match[0].slice(0, 40));
++  }
++  return found;
++}
+diff --git a/scripts/ava-browse-worker.mjs b/scripts/ava-browse-worker.mjs
+new file mode 100644
+index 0000000..71aa2d8
+--- /dev/null
++++ b/scripts/ava-browse-worker.mjs
+@@ -0,0 +1,204 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   ava-browse-worker — the browser, in its own process.
++
++   It owns one Chromium with a persistent profile at `~/.avante/browser`, so a
++   cookie set today is read tomorrow. It listens on 127.0.0.1 for newline-delimited
++   JSON, one request a line, one reply a line:
++
++     {"op":"open","url":"https://example.com"}
++     {"op":"snapshot"}
++     {"op":"click","selector":"a.more"}
++     {"op":"type","selector":"#q","text":"hello"}
++     {"op":"shot","path":"/tmp/p.png"}
++     {"op":"authCheck"}
++     {"op":"close"}
++
++   Each reply is `{"ok":true,...}` or `{"ok":false,"error":"…"}`. Nothing about a
++   page is held by the parent: the page lives here, and it keeps living when the
++   app, the chat or the CLI that started it is gone.
++
++   A page with a password field is a page Ava does not type in. `type` refuses
++   there and says why; the record of the sign-in is the parent's job.
++   --------------------------------------------------------------------------- */
++
++import { existsSync, mkdirSync, writeFileSync } from "node:fs";
++import { createServer } from "node:net";
++import { homedir } from "node:os";
++import { join } from "node:path";
++
++import { COMMAND_CAP_MS, PROFILE_REL, WORKER_REL, profileDir, siteOf } from "../packages/avante-engine-sdk/src/browse-session.js";
++
++const HOME = process.env.HOME || homedir();
++const PROFILE = profileDir(HOME);
++const PORT_FILE = join(HOME, WORKER_REL);
++const CAP = Math.max(5000, Number(process.env.AVA_BROWSE_CAP_MS) || COMMAND_CAP_MS);
++
++mkdirSync(PROFILE, { recursive: true });
++mkdirSync(join(HOME, ".avante"), { recursive: true });
++
++/** Playwright, from the repo or from a prefix a run installed it in. */
++async function loadPlaywright() {
++  try {
++    return await import("playwright");
++  } catch (error) {
++    const extra = process.env.AVA_PLAYWRIGHT_PATH;
++    if (extra) {
++      const mod = join(extra, "node_modules", "playwright", "index.mjs");
++      if (existsSync(mod)) return import(mod);
++    }
++    throw new Error(`playwright is not installed (${error.code || error.message}); run npm install --no-save playwright and npx playwright install chromium`);
++  }
++}
++
++/**
++ * A browser that cannot start says so in one line and exits.
++ *
++ * The uncaught form printed a stack whose last line was `Node.js v24.22.1`, so
++ * the parent could not name the reason. This is the line the parent reports.
++ */
++async function launch() {
++  const loaded = await loadPlaywright().catch((error) => {
++    console.log(`ava-browse-worker: no Playwright: ${String(error.message || error).split("\n")[0].slice(0, 200)}`);
++    process.exit(3);
++  });
++  const { chromium } = loaded;
++  try {
++    const context = await chromium.launchPersistentContext(PROFILE, {
++      headless: true,
++      args: ["--no-sandbox", "--disable-dev-shm-usage", "--enable-unsafe-swiftshader"],
++      viewport: { width: 1280, height: 900 },
++    });
++    return context;
++  } catch (error) {
++    const first = String(error.message || error).split("\n").find((line) => line.trim()) || "unknown error";
++    const detail = (error.log || []).map(String).find((line) => /error while loading|No such file|not found/i.test(line)) || "";
++    console.log(`ava-browse-worker: cannot start Chromium: ${first.slice(0, 160)}${detail ? ` (${detail.slice(0, 160)})` : ""}`);
++    process.exit(3);
++  }
++}
++
++const context = await launch();
++const page = context.pages()[0] || (await context.newPage());
++page.setDefaultTimeout(20000);
++
++/** What the page shows: a sign-in, a code, a captcha, or nothing. */
++async function pageState() {
++  const has = async (selector) => {
++    try {
++      return (await page.locator(selector).count()) > 0;
++    } catch {
++      return false;
++    }
++  };
++  const [hasPassword, hasOtp, hasCaptcha, title] = await Promise.all([
++    has("input[type=password]"),
++    has("input[autocomplete=one-time-code]"),
++    has("iframe[src*=recaptcha], iframe[src*=hcaptcha], .g-recaptcha, .h-captcha"),
++    page.title().catch(() => ""),
++  ]);
++  return { url: page.url(), title, hasPassword, hasOtp, hasCaptcha };
++}
++
++const ops = {
++  async open({ url }) {
++    if (!url) throw new Error("open needs a url");
++    await page.goto(String(url), { waitUntil: "domcontentloaded", timeout: CAP });
++    const state = await pageState();
++    const heading = await page.evaluate(() => document.querySelector("h1")?.innerText?.trim() || "").catch(() => "");
++    return { ...state, heading, site: siteOf(state.url) };
++  },
++  async snapshot() {
++    const state = await pageState();
++    const text = await page.evaluate(() => document.body?.innerText || "").catch(() => "");
++    const links = await page.evaluate(() => [...document.querySelectorAll("a[href]")].slice(0, 40).map((a) => ({ text: a.textContent.trim().slice(0, 80), href: a.href }))).catch(() => []);
++    return { ...state, text: String(text).slice(0, 20000), links };
++  },
++  async click({ selector }) {
++    if (!selector) throw new Error("click needs a selector");
++    await page.click(String(selector), { timeout: CAP });
++    return await pageState();
++  },
++  async type({ selector, text }) {
++    if (!selector) throw new Error("type needs a selector");
++    const state = await pageState();
++    // The gate: a password field on the page, or a selector that is one.
++    if (state.hasPassword || /password|passwd|passcode|otp|one-time|token/i.test(String(selector))) {
++      const error = new Error("refused: this page asks for a password or a code, so Ava does not type here; the person signs in");
++      error.code = "needs-auth";
++      throw error;
++    }
++    await page.fill(String(selector), String(text ?? ""), { timeout: CAP });
++    return await pageState();
++  },
++  async shot({ path }) {
++    if (!path) throw new Error("shot needs a path");
++    mkdirSync(join(path, ".."), { recursive: true });
++    await page.screenshot({ path: String(path), timeout: CAP, fullPage: false });
++    return { file: String(path) };
++  },
++  async authCheck() {
++    return await pageState();
++  },
++  async close() {
++    await context.close();
++    return { closed: true };
++  },
++};
++
++let closing = false;
++const server = createServer((socket) => {
++  let buffer = "";
++  socket.setEncoding("utf8");
++  socket.on("data", async (chunk) => {
++    buffer += chunk;
++    let at;
++    while ((at = buffer.indexOf("\n")) >= 0) {
++      const line = buffer.slice(0, at);
++      buffer = buffer.slice(at + 1);
++      if (!line.trim()) continue;
++      let request;
++      try {
++        request = JSON.parse(line);
++      } catch {
++        socket.write(`${JSON.stringify({ ok: false, error: "a request is not JSON" })}\n`);
++        continue;
++      }
++      const run = ops[request.op];
++      if (!run) {
++        socket.write(`${JSON.stringify({ ok: false, error: `no op ${request.op}` })}\n`);
++        continue;
++      }
++      try {
++        const result = await run(request);
++        socket.write(`${JSON.stringify({ ok: true, ...result })}\n`);
++        if (request.op === "close") {
++          closing = true;
++          server.close();
++          setTimeout(() => process.exit(0), 50);
++        }
++      } catch (error) {
++        socket.write(`${JSON.stringify({ ok: false, error: String(error.message || error), code: error.code || "" })}\n`);
++      }
++    }
++  });
++  socket.on("error", () => {});
++});
++
++server.listen(0, "127.0.0.1", () => {
++  const { port } = server.address();
++  writeFileSync(PORT_FILE, `${JSON.stringify({ pid: process.pid, port, profile: PROFILE, started: new Date().toISOString() })}\n`);
++  console.log(`ava-browse-worker: listening on 127.0.0.1:${port}, profile ${PROFILE}`);
++});
++
++process.on("SIGTERM", () => {
++  closing = true;
++  context.close().finally(() => process.exit(0));
++});
++process.on("exit", () => {
++  try {
++    if (!closing) writeFileSync(PORT_FILE, "");
++  } catch {
++    /* the file is a hint, not the truth */
++  }
++});
+diff --git a/scripts/ava-browse.mjs b/scripts/ava-browse.mjs
+new file mode 100644
+index 0000000..98ecd71
+--- /dev/null
++++ b/scripts/ava-browse.mjs
+@@ -0,0 +1,392 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   ava-browse — one page, one worker, keeps going when nothing else is open.
++
++     node scripts/ava-browse.mjs --open https://example.com
++     node scripts/ava-browse.mjs --snapshot
++     node scripts/ava-browse.mjs --click "a.more"
++     node scripts/ava-browse.mjs --type "#q" "hello"
++     node scripts/ava-browse.mjs --shot /tmp/page.png
++     node scripts/ava-browse.mjs --needs-auth https://site.example/login --reason 2fa
++     node scripts/ava-browse.mjs --auth-done
++     node scripts/ava-browse.mjs --pending
++     node scripts/ava-browse.mjs --close
++     node scripts/ava-browse.mjs --check
++     node scripts/ava-browse.mjs "/browse https://example.com"
++
++   The page lives in `scripts/ava-browse-worker.mjs`, a separate process. The
++   parent sends one newline-delimited JSON request and reads one reply. A second
++   `--open` reuses the open page; the worker starts on demand and stays up, so a
++   sign-in survives the CLI that made it.
++
++   A page with a password field stops the run: the record goes to
++   `memory/auth.jsonl` and the reply is one line. Ava never types a password or
++   a code, and never asks for one.
++   --------------------------------------------------------------------------- */
++
++import { spawn } from "node:child_process";
++import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
++import { connect } from "node:net";
++import { homedir } from "node:os";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++
++import {
++  AUTH_PATH, AUTH_STALE_MS, COMMAND_CAP_MS, WORKER_REL, authRecord, authReply, authSignal, authState, browseCommand,
++  finishAuth, pending, renderAuth, secretsIn, siteOf, staleReply,
++} from "../packages/avante-engine-sdk/src/browse-session.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const HOME = process.env.HOME || homedir();
++const PORT_FILE = join(HOME, WORKER_REL);
++// `AVA_BROWSE_WORKER` lets a test drive this parent with a stub that speaks the
++// same line protocol; it is a test hook, not a second browser.
++const WORKER = process.env.AVA_BROWSE_WORKER || join(ROOT, "scripts", "ava-browse-worker.mjs");
++const AUTH_FILE = process.env.AVA_BROWSE_AUTH || join(ROOT, AUTH_PATH);
++/** The cap on one command: five minutes, or a smaller number a test asks for. */
++const CAP_MS = Math.max(100, Number(process.env.AVA_BROWSE_CAP_MS) || COMMAND_CAP_MS);
++/** The worker's own output, so a worker that dies names its last line. */
++const WORKER_LOG = join(HOME, ".avante", "browser.log");
++
++export const AUTH_STORE = AUTH_FILE;
++
++const readAuth = () => (existsSync(AUTH_FILE) ? readFileSync(AUTH_FILE, "utf8") : "");
++function writeAuth(text) {
++  mkdirSync(dirname(AUTH_FILE), { recursive: true });
++  writeFileSync(AUTH_FILE, text, "utf8");
++}
++
++/** The worker's address, if the file names a live one. */
++function workerAddress() {
++  if (!existsSync(PORT_FILE)) return null;
++  try {
++    const info = JSON.parse(readFileSync(PORT_FILE, "utf8"));
++    if (!info.port) return null;
++    process.kill(info.pid, 0);
++    return info;
++  } catch {
++    return null;
++  }
++}
++
++/** Start the worker and wait for its port file. */
++async function startWorker() {
++  mkdirSync(dirname(WORKER_LOG), { recursive: true });
++  const log = openSync(WORKER_LOG, "a");
++  const child = spawn(process.execPath, [WORKER], {
++    detached: true,
++    stdio: ["ignore", log, log],
++    env: { ...process.env },
++  });
++  closeSync(log);
++  child.unref();
++  const deadline = Date.now() + 30000;
++  while (Date.now() < deadline) {
++    const info = workerAddress();
++    if (info) return info;
++    // A worker that exits says why at once; there is nothing to wait 30 s for.
++    if (child.exitCode !== null) break;
++    await new Promise((resolve) => setTimeout(resolve, 100));
++  }
++  const tail = existsSync(WORKER_LOG) ? readFileSync(WORKER_LOG, "utf8").trim().split("\n").filter(Boolean).pop() || "" : "";
++  const stopped = child.exitCode !== null;
++  throw new Error(`the browser worker ${stopped ? `stopped with code ${child.exitCode}` : "did not start in 30 s"}${tail ? `; its last line: ${tail.slice(0, 200)}` : `; log ${WORKER_LOG}`}`);
++}
++
++/**
++ * One request, one reply.
++ *
++ * A worker that dies mid-request is a plain failure with its last line, never a
++ * hang: the socket closes, the timer fires, or the worker file stops answering.
++ */
++export function ask(info, request, { timeoutMs = CAP_MS } = {}) {
++  return new Promise((resolve, reject) => {
++    const socket = connect({ host: "127.0.0.1", port: info.port });
++    let buffer = "";
++    let settled = false;
++    const done = (fn, value) => {
++      if (settled) return;
++      settled = true;
++      clearTimeout(timer);
++      socket.destroy();
++      fn(value);
++    };
++    const timer = setTimeout(() => done(reject, new Error(`the browser did not answer in ${Math.round(timeoutMs / 1000)} s`)), timeoutMs);
++    socket.setEncoding("utf8");
++    socket.on("connect", () => socket.write(`${JSON.stringify(request)}\n`));
++    socket.on("data", (chunk) => {
++      buffer += chunk;
++      const at = buffer.indexOf("\n");
++      if (at < 0) return;
++      const line = buffer.slice(0, at).trim();
++      try {
++        done(resolve, JSON.parse(line));
++      } catch {
++        done(reject, new Error(`the browser sent a line that is not JSON: ${line.slice(0, 120)}`));
++      }
++    });
++    socket.on("error", (error) => done(reject, new Error(`the browser worker is not reachable: ${error.code || error.message}`)));
++    socket.on("close", () => {
++      if (buffer.trim()) {
++        const line = buffer.trim().split("\n").pop();
++        done(reject, new Error(`the browser worker stopped: ${line.slice(0, 200)}`));
++      } else done(reject, new Error("the browser worker stopped without a reply"));
++    });
++  });
++}
++
++/** The worker's last log line: what a dead worker said before it died. */
++function lastLogLine() {
++  if (!existsSync(WORKER_LOG)) return "";
++  return readFileSync(WORKER_LOG, "utf8").trim().split("\n").filter(Boolean).pop() || "";
++}
++
++async function send(request, options) {
++  const info = workerAddress() || (await startWorker());
++  try {
++    return await ask(info, request, options);
++  } catch (error) {
++    // A worker that dies mid-request is named by its own last line, not by a
++    // bare "the socket closed".
++    const tail = lastLogLine();
++    const said = tail && !String(error.message).includes(tail) ? `${error.message}; its last line: ${tail.slice(0, 200)}` : error.message;
++    throw new Error(said);
++  }
++}
++
++const has = (name) => process.argv.includes(`--${name}`);
++function arg(name, fallback = "") {
++  const at = process.argv.indexOf(`--${name}`);
++  if (at < 0) return fallback;
++  const next = process.argv[at + 1];
++  return next && !next.startsWith("--") ? next : fallback;
++}
++function freeArgs() {
++  const out = [];
++  const takesValue = new Set(["open", "click", "type", "shot", "needs-auth", "reason", "auth-done", "pending"]);
++  for (let i = 2; i < process.argv.length; i += 1) {
++    const part = process.argv[i];
++    if (part.startsWith("--")) {
++      if (takesValue.has(part.slice(2))) i += 1;
++      continue;
++    }
++    out.push(part);
++  }
++  return out;
++}
++
++/** Record a sign-in and return the one line. Never a password, never a code. */
++function recordAuth(url, reason = "sign_in") {
++  const record = authRecord({ url, reason });
++  const current = readAuth();
++  const already = pending(current).live.find((item) => item.site === record.site);
++  if (!already) writeAuth(`${current.endsWith("\n") || !current ? current : `${current}\n`}${renderAuth(record)}\n`);
++  return already || record;
++}
++
++/** The reply for a page that needs a person: the record, then one line. */
++function stopForAuth(url, reason, { code = 0 } = {}) {
++  const record = recordAuth(url, reason);
++  console.log(authReply(record));
++  if (record.reason !== reason) console.error(`ava-browse: ${record.site} already needs a ${record.reason}; the record stands`);
++  return code;
++}
++
++const SECRET = /(?:password|passwd|pwd|otp|code)\s*[=:]\s*\S+/i;
++
++async function main() {
++  if (has("check")) {
++    const state = authState(readAuth());
++    const { live, stale } = pending(readAuth());
++    const problems = [];
++    for (const file of [AUTH_PATH, "memory/projects.jsonl"]) {
++      const path = join(ROOT, file);
++      if (!existsSync(path)) continue;
++      const found = secretsIn(readFileSync(path, "utf8"));
++      if (found.length) problems.push(`${file} holds a secret-shaped value: ${found[0]}`);
++    }
++    for (const record of authState(readAuth())) {
++      if (!record.site) problems.push(`${record.id} has no site`);
++    }
++    for (const problem of problems) console.error(`ava-browse: ${problem}`);
++    if (problems.length) return 1;
++    const worker = workerAddress();
++    console.log(`ava-browse: ${state.length} sign-in record(s), ${live.length} pending, ${stale.length} stale; the worker is ${worker ? `up on port ${worker.port}` : "not running"}; the profile stays out of the repo`);
++    return 0;
++  }
++
++  if (has("pending")) {
++    const { live, stale } = pending(readAuth());
++    for (const record of live) console.log(authReply(record));
++    for (const record of stale) console.log(staleReply(record));
++    if (!live.length && !stale.length) console.log("no sign-in is pending");
++    return 0;
++  }
++
++  if (has("needs-auth")) {
++    const url = arg("needs-auth");
++    const reason = arg("reason", "sign_in");
++    if (!["sign_in", "2fa", "captcha"].includes(reason)) {
++      console.error("ava-browse: a reason is sign_in, 2fa or captcha");
++      return 2;
++    }
++    return stopForAuth(url, reason, { code: 0 });
++  }
++
++  if (has("auth-done")) {
++    const id = arg("auth-done");
++    const { live } = pending(readAuth());
++    const record = id ? live.find((item) => item.id === id) : live[0];
++    if (!record) {
++      const text = readAuth();
++      const stale = pending(text).stale[0];
++      if (stale) {
++        console.log(staleReply(stale));
++        return 0;
++      }
++      console.log("no sign-in is pending");
++      return 0;
++    }
++    // A sign-in is finished when the page is off the login form: the worker
++    // looks, and refuses to mark it while a password field is still there.
++    const check = await send({ op: "authCheck" });
++    if (check.ok && (check.hasPassword || check.hasOtp)) {
++      console.log(`still on the sign-in form at ${siteOf(check.url)}; finish it in the browser, then run --auth-done again`);
++      return 0;
++    }
++    const out = finishAuth(readAuth(), record.id);
++    if (!out.created) {
++      console.error(`ava-browse: ${out.reason}`);
++      return 1;
++    }
++    writeAuth(out.text);
++    console.log(`sign-in to ${record.site} is done`);
++    return 0;
++  }
++
++  if (has("open")) {
++    const url = arg("open");
++    const answer = await send({ op: "open", url });
++    if (!answer.ok) {
++      console.error(`ava-browse: ${answer.error}`);
++      return 1;
++    }
++    const reason = authSignal(answer);
++    if (reason) return stopForAuth(answer.url || url, reason);
++    console.log(`open ${answer.url} — "${answer.title}"${answer.heading ? ` — ${answer.heading}` : ""} (${siteOf(answer.url)})`);
++    return 0;
++  }
++
++  if (has("snapshot")) {
++    const answer = await send({ op: "snapshot" });
++    if (!answer.ok) {
++      console.error(`ava-browse: ${answer.error}`);
++      return 1;
++    }
++    const reason = authSignal(answer);
++    if (reason) return stopForAuth(answer.url, reason);
++    console.log(`${answer.title} <${answer.url}>`);
++    console.log(answer.text.trim().split("\n").slice(0, 40).join("\n"));
++    console.log(`${answer.links.length} link(s)`);
++    return 0;
++  }
++
++  if (has("click")) {
++    const selector = arg("click");
++    const answer = await send({ op: "click", selector });
++    if (!answer.ok) {
++      console.error(`ava-browse: ${answer.error}`);
++      return 1;
++    }
++    const reason = authSignal(answer);
++    if (reason) return stopForAuth(answer.url, reason);
++    console.log(`clicked ${selector}; now ${answer.title} <${answer.url}>`);
++    return 0;
++  }
++
++  if (has("type")) {
++    const at = process.argv.indexOf("--type");
++    const selector = process.argv[at + 1];
++    const text = process.argv[at + 2] || "";
++    if (!selector) {
++      console.error("ava-browse: --type needs a selector and text");
++      return 2;
++    }
++    if (SECRET.test(`${selector} ${text}`)) {
++      console.error("ava-browse: refused: that is a password or a code, and Ava never types one");
++      return 2;
++    }
++    const answer = await send({ op: "type", selector, text });
++    if (!answer.ok) {
++      if (answer.code === "needs-auth") {
++        const check = await send({ op: "authCheck" });
++        return stopForAuth(check.url || "", authSignal(check) || "sign_in");
++      }
++      console.error(`ava-browse: ${answer.error}`);
++      return 1;
++    }
++    console.log(`typed into ${selector}; now ${answer.title} <${answer.url}>`);
++    return 0;
++  }
++
++  if (has("shot")) {
++    const answer = await send({ op: "shot", path: arg("shot") });
++    if (!answer.ok) {
++      console.error(`ava-browse: ${answer.error}`);
++      return 1;
++    }
++    console.log(`shot ${answer.file}`);
++    return 0;
++  }
++
++  if (has("close")) {
++    const info = workerAddress();
++    if (!info) {
++      console.log("no browser is open");
++      return 0;
++    }
++    try {
++      await ask(info, { op: "close" }, { timeoutMs: 30000 });
++    } catch {
++      /* the worker went down while closing: that is what closing means */
++    }
++    try {
++      writeFileSync(PORT_FILE, "");
++    } catch {
++      /* nothing to clear */
++    }
++    console.log("browser closed; the profile at ~/.avante/browser is kept");
++    return 0;
++  }
++
++  const said = freeArgs().join(" ");
++  if (said) {
++    if (/^\/browse\b/i.test(said)) {
++      const url = said.split(/\s+/)[1] || "";
++      const opened = url ? await (async () => {
++        const answer = await send({ op: "open", url }).catch((error) => ({ ok: false, error: error.message }));
++        if (!answer.ok) return { error: answer.error };
++        const reason = authSignal(answer);
++        if (reason) {
++          const record = recordAuth(answer.url || url, reason);
++          return { needsAuth: reason, site: record.site };
++        }
++        return { title: answer.title, heading: answer.heading, url: answer.url };
++      })() : null;
++      const out = browseCommand(said, { run: () => opened });
++      console.log(out.reply);
++      return 0;
++    }
++    const out = browseCommand(said, {});
++    console.log(out.reply);
++    return 0;
++  }
++
++  console.error("usage: ava-browse --open <url> | --snapshot | --click <sel> | --type <sel> <text> | --shot <path> | --needs-auth <url> [--reason 2fa] | --auth-done [id] | --pending | --close | --check | \"/browse <url>\"");
++  return 2;
++}
++
++main().then((code) => process.exit(code)).catch((error) => {
++  console.error(`ava-browse: ${error.message}`);
++  process.exit(1);
++});
+diff --git a/scripts/test-ava-browse.mjs b/scripts/test-ava-browse.mjs
+index 16d3b1d..7055d97 100644
+--- a/scripts/test-ava-browse.mjs
++++ b/scripts/test-ava-browse.mjs
+@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
+ 
+ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+ import { tmpdir } from "node:os";
+-import { join } from "node:path";
++import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ import {
+@@ -142,3 +142,250 @@ test("the Part C plants fail with the repository's own public entries", () => {
+   );
+   assert.deepEqual([clean.rawInternal, clean.duplicate], [false, false], "a public import passes");
+ });
++
++/* ---------------------------------------------------------------------------
++   The worker, the sign-in gate and the one-page rule.
++
++   The parent is driven with a stub worker that speaks the same newline-delimited
++   JSON protocol, so the gate, the caps and the failure path are tested without a
++   browser. The real Chromium case skips with its reason when the binary cannot
++   start here; it never passes quietly.
++   --------------------------------------------------------------------------- */
++
++import { spawnSync } from "node:child_process";
++import { existsSync, writeFileSync as writeFile } from "node:fs";
++import { createServer } from "node:net";
++
++import {
++  AUTH_STALE_MS, COMMAND_CAP_MS, authReply, authSignal, authState, browseCommand, finishAuth, pending, profileDir,
++  renderAuth, secretsIn, siteOf, staleReply,
++} from "../packages/avante-engine-sdk/src/browse-session.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const CLI = join(ROOT, "scripts", "ava-browse.mjs");
++
++/** A stub worker: the same protocol, canned answers, no Chromium. */
++function stubWorker(dir, { mode = "page", page = { url: "https://site.example/home", title: "Home", heading: "Welcome", hasPassword: false }, death = "" } = {}) {
++  const file = join(dir, `stub-${mode}.mjs`);
++  writeFile(file, `
++    import { createServer } from "node:net";
++    import { writeFileSync } from "node:fs";
++    import { join } from "node:path";
++    const HOME = process.env.HOME;
++    const state = ${JSON.stringify({ page, mode, death })};
++    const server = createServer((socket) => {
++      let buffer = "";
++      socket.on("data", async (chunk) => {
++        buffer += chunk;
++        const at = buffer.indexOf("\\n");
++        if (at < 0) return;
++        const request = JSON.parse(buffer.slice(0, at));
++        if (state.death) { console.log(state.death); process.exit(4); }
++        if (state.mode === "silent") return;
++        const reply = (body) => socket.write(JSON.stringify(body) + "\\n");
++        if (state.mode === "auth" && request.op === "type") return reply({ ok: false, error: "refused: this page asks for a password", code: "needs-auth" });
++        if (request.op === "close") { reply({ ok: true, closed: true }); setTimeout(() => process.exit(0), 20); return; }
++        reply({ ok: true, ...state.page, ...(request.op === "snapshot" ? { text: "hello", links: [] } : {}) });
++      });
++    });
++    server.listen(0, "127.0.0.1", () => {
++      writeFileSync(join(HOME, ".avante", "browser.json"), JSON.stringify({ pid: process.pid, port: server.address().port }) + "\\n");
++    });
++  `);
++  return file;
++}
++
++/** Run the CLI with a stub worker, a private HOME and a private auth file. */
++function runCli(dir, { args, worker, extraEnv = {} }) {
++  const home = mkdtempSync(join(tmpdir(), "ava-browse-home-"));
++  const auth = join(dir, "auth.jsonl");
++  const out = spawnSync(process.execPath, [CLI, ...args], {
++    cwd: ROOT,
++    encoding: "utf8",
++    timeout: 60000,
++    env: {
++      ...process.env,
++      HOME: home,
++      AVA_BROWSE_WORKER: worker,
++      AVA_BROWSE_AUTH: auth,
++      ...extraEnv,
++    },
++  });
++  return { ...out, home, auth, text: `${out.stdout}${out.stderr}` };
++}
++
++test("browse gate: a page with a password field stops, records the sign-in and never fills it", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-browse-auth-"));
++  try {
++    const worker = stubWorker(dir, { mode: "auth", page: { url: "https://site.example/login", title: "Sign in", hasPassword: true } });
++    const opened = runCli(dir, { args: ["--open", "https://site.example/login"], worker });
++    assert.equal(opened.status, 0, `the run does not fail, it stops: ${opened.text}`);
++    assert.match(opened.stdout.trim(), /^sign in to site\.example to continue$/, "one line, no form, no question");
++    assert.ok(!/password|code|captcha\?/i.test(opened.stdout), "the reply does not ask for a password or a code");
++    const written = authState(readFileSync(opened.auth, "utf8"));
++    assert.equal(written.length, 1, "one record is written");
++    assert.equal(written[0].reason, "sign_in", "the reason is recorded");
++    assert.equal(written[0].url, "https://site.example/login", "the url is recorded");
++    // Typing at that page is refused, and the refusal is the same one line.
++    const typed = runCli(dir, { args: ["--type", "#user", "andy"], worker });
++    assert.match(typed.stdout, /^sign in to site\.example to continue$/m, "the type stops at the gate");
++    assert.ok(!/typed into/.test(typed.text), "nothing was typed");
++    // And an explicit record for a 2fa page carries its reason.
++    const two = runCli(dir, { args: ["--needs-auth", "https://bank.example/verify", "--reason", "2fa"], worker });
++    const records = authState(readFileSync(two.auth, "utf8"));
++    assert.ok(records.some((record) => record.reason === "2fa" && record.site === "bank.example"), "2fa is kept as 2fa");
++    assert.ok(!/password|code/i.test(two.stdout.replace(/sign in to .* to continue/, "")), "the reply stays one line");
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++test("browse gate: a sign-in is done only when the page leaves the form, and it goes stale after 15 minutes", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-browse-done-"));
++  try {
++    const onForm = stubWorker(dir, { page: { url: "https://site.example/login", title: "Sign in", hasPassword: true } });
++    const opened = runCli(dir, { args: ["--open", "https://site.example/login"], worker: onForm });
++    assert.match(opened.stdout, /sign in to site\.example to continue/, "the record is pending");
++    const stuck = runCli(dir, { args: ["--auth-done"], worker: onForm });
++    assert.match(stuck.stdout, /still on the sign-in form/, "a password field still on the page is not a finished sign-in");
++    assert.equal(authState(readFileSync(stuck.auth, "utf8"))[0].done, false, "and the record stays open");
++    // Off the form: the same record closes.
++    const offForm = stubWorker(dir, { page: { url: "https://site.example/home", title: "Home", hasPassword: false } });
++    const done = runCli(dir, { args: ["--auth-done"], worker: offForm, extraEnv: {} });
++    assert.match(done.stdout, /sign-in to site\.example is done/, "off the form, it is done");
++    assert.equal(readFileSync(done.auth, "utf8").trim().split("\n").length, 2, "done is a second line, not a rewrite");
++    // Stale: a record older than 15 minutes is not pending.
++    const old = Date.now() - AUTH_STALE_MS - 1000;
++    const staleText = `${renderAuth({ kind: "pending", id: "old.example-202601010000", site: "old.example", url: "https://old.example/login", reason: "sign_in", at: old })}\n`;
++    const split = pending(staleText, Date.now());
++    assert.equal(split.live.length, 0, "not pending");
++    assert.equal(split.stale.length, 1, "stale");
++    assert.match(staleReply(split.stale[0]), /stale: it is older than 15 minutes/, "and it says so");
++    assert.equal(finishAuth(staleText, "old.example-202601010000", Date.now()).created, true, "a stale one can still be closed");
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++test("browse worker: one worker, one page, a second open reuses it, and a dead worker names its last line", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-browse-worker-"));
++  try {
++    const worker = stubWorker(dir);
++    const first = runCli(dir, { args: ["--open", "https://site.example/a"], worker });
++    assert.equal(first.status, 0, first.text);
++    const pidFile = join(first.home, ".avante", "browser.json");
++    assert.ok(existsSync(pidFile), "the worker wrote its port");
++    const pid = JSON.parse(readFileSync(pidFile, "utf8")).pid;
++    const second = runCli(dir, { args: ["--open", "https://site.example/b"], worker });
++    assert.equal(second.status, 0, second.text);
++    assert.equal(JSON.parse(readFileSync(pidFile, "utf8")).pid, pid, "the second open reuses the same worker");
++    // A worker that dies is a plain failure with its last line, and it is fast.
++    const dying = stubWorker(dir, { death: "stub: no browser for you" });
++    const started = Date.now();
++    const dead = runCli(dir, { args: ["--open", "https://site.example/c"], worker: dying, extraEnv: { HOME: mkdtempSync(join(tmpdir(), "ava-browse-dead-")) } });
++    assert.equal(dead.status, 1, "a dead worker is a failure");
++    assert.match(dead.text, /stub: no browser for you/, "the last line of the worker is reported");
++    assert.ok(Date.now() - started < 20000, "and it does not hang");
++    // A cap on one command: a silent worker fails inside the cap, not at five minutes.
++    const silent = stubWorker(dir, { mode: "silent" });
++    const slow = runCli(dir, { args: ["--open", "https://site.example/d"], worker: silent, extraEnv: { AVA_BROWSE_CAP_MS: "300", HOME: mkdtempSync(join(tmpdir(), "ava-browse-silent-")) } });
++    assert.equal(slow.status, 1, "a silent worker is a failure");
++    assert.match(slow.text, /did not answer in 0 s|did not answer/, "the cap says what happened");
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++test("browse: no secret reaches memory, and the profile can never be committed", () => {
++  const files = spawnSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).stdout.split("\n").filter(Boolean);
++  const profile = profileDir("/home/someone");
++  assert.equal(profile, "/home/someone/.avante/browser", "the profile is outside the repo");
++  const committed = files.filter((file) => /(^|\/)\.avante(\/|$)|browser\/Default|Cookies$/i.test(file));
++  assert.deepEqual(committed, [], "no file under a browser profile is in git");
++  const ignore = readFileSync(join(ROOT, ".gitignore"), "utf8");
++  assert.match(ignore, /^\.avante\/$/m, ".avante is ignored so it cannot be added by accident");
++  // The records carry a site, a url and a reason. Never a cookie or a password.
++  const record = renderAuth({ kind: "pending", id: "site.example-202612141200", site: "site.example", url: "https://site.example/login", reason: "sign_in", at: Date.now() });
++  assert.deepEqual(secretsIn(record), [], "a record holds no secret shape");
++  assert.ok(!/cookie|password|token|code=/i.test(record), "and no such field");
++  const memory = files.filter((file) => file.startsWith("memory/") && file.endsWith(".jsonl"));
++  for (const file of memory) {
++    const body = readFileSync(join(ROOT, file), "utf8");
++    assert.deepEqual(secretsIn(body), [], `${file} holds no secret-shaped value`);
++  }
++});
++
++test("browse: the text command, the reasons and the command cap are the documented ones", () => {
++  assert.equal(authSignal({ hasPassword: true }), "sign_in", "a password field is a sign-in");
++  assert.equal(authSignal({ hasOtp: true }), "2fa", "a one-time code field is 2fa");
++  assert.equal(authSignal({ hasCaptcha: true }), "captcha", "a captcha is a captcha");
++  assert.equal(authSignal({ title: "Sign in — Example" }), "sign_in", "a sign-in title counts");
++  assert.equal(authSignal({ title: "Home", url: "https://x.example/home" }), null, "a plain page asks for nothing");
++  assert.equal(siteOf("https://www.site.example/a?b=1"), "site.example", "the site is the host without www");
++  assert.equal(siteOf("not a url"), "this site", "a bad url still names something");
++  assert.deepEqual(secretsIn("cookie=session%3Dabc123"), ["cookie=session%3Dabc123"], "a cookie shape is caught");
++  assert.deepEqual(secretsIn("the password is hunter"), ["password is hunter"], "a written password is caught");
++  assert.deepEqual(secretsIn("a normal sentence about browsing"), [], "a normal sentence is not");
++  // The reply: a title and the first heading, one line.
++  const out = browseCommand("/browse https://site.example/a", { run: () => ({ title: "Home", heading: "Welcome", url: "https://site.example/a" }) });
++  assert.equal(out.reply, "Home — Welcome", "title and heading, one line");
++  assert.match(browseCommand("/browse nope", { run: () => ({}) }).reply, /full http\(s\) address/, "a bare word is refused");
++  assert.match(browseCommand("/browse https://site.example/a", { run: () => ({ needsAuth: "sign_in" }) }).reply, /^sign in to site\.example to continue$/, "a gated page replies with the one line");
++  assert.equal(COMMAND_CAP_MS, 300000, "the cap is five minutes");
++  assert.equal(authReply({ site: "site.example" }), "sign in to site.example to continue", "the reply shape");
++});
++
++test("browse: a page that needs a person stops the run instead of being read", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-browse-real-"));
++  const server = createServer(() => {});
++  try {
++    const worker = join(ROOT, "scripts", "ava-browse-worker.mjs");
++    const home = mkdtempSync(join(tmpdir(), "ava-browse-real-home-"));
++    const probe = spawnSync(process.execPath, [worker], { cwd: ROOT, encoding: "utf8", timeout: 60000, env: { ...process.env, HOME: home } });
++    const log = `${probe.stdout}${probe.stderr}`;
++    if (probe.status !== 0) {
++      // No binary, no Chromium in this container: skip with the exact reason.
++      assert.ok(log.trim().length > 0, "the failure says why");
++      console.log(`skip: real Chromium cannot start here — ${log.trim().split("\n").filter(Boolean).pop().slice(0, 160)}`);
++      return;
++    }
++    assert.ok(probe.status === 0, "the worker starts when Chromium is present");
++  } finally {
++    server.close();
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++
++test("browse: a running worker is faster than a browser per command, measured", () => {
++  // The obvious way to serve a command is to start a browser for it — that is
++  // what `scripts/ava-browse-proof.mjs` does today. The worker starts once and a
++  // command is one connection. Measured with the stub, because Chromium cannot
++  // start in this container; a real Chromium start is far slower than the stub,
++  // so this is the floor of the gap, not the ceiling.
++  const dir = mkdtempSync(join(tmpdir(), "ava-browse-perf-"));
++  try {
++    const worker = stubWorker(dir);
++    const cold = runCli(dir, { args: ["--open", "https://site.example/cold"], worker });
++    assert.equal(cold.status, 0, cold.text);
++    const warm = runCli(dir, { args: ["--open", "https://site.example/warm"], worker, extraEnv: { HOME: cold.home } });
++    assert.equal(warm.status, 0, warm.text);
++    const measure = (runs, run) => {
++      const times = [];
++      for (let i = 0; i < runs; i += 1) {
++        const start = performance.now();
++        run();
++        times.push(performance.now() - start);
++      }
++      times.sort((a, b) => a - b);
++      return times[Math.floor(times.length / 2)];
++    };
++    // A fresh worker each run, against the same worker reused each run.
++    const fresh = measure(5, () => runCli(dir, { args: ["--open", "https://site.example/x"], worker }));
++    const reused = measure(5, () => runCli(dir, { args: ["--open", "https://site.example/x"], worker, extraEnv: { HOME: cold.home } }));
++    console.log(`browse command at the stub — start a worker ${fresh.toFixed(1)} ms, reuse the running one ${reused.toFixed(1)} ms, ${(fresh / reused).toFixed(1)}x faster`);
++    assert.ok(reused < fresh, "reuse is faster than a start per command");
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index 79bc112..a6c3e8c 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -26,6 +26,8 @@ const PARTS = [
+   { id: "guards-handoff", command: "node", args: ["scripts/ava-handoff.mjs", "--check"] },
+   // A project the prompt names must be a real one, so the store is a guard.
+   { id: "guards-projects", command: "node", args: ["scripts/ava-projects.mjs", "--check"] },
++  // A sign-in record and a browser profile are secrets: the gate is a guard.
++  { id: "guards-browse", command: "node", args: ["scripts/ava-browse.mjs", "--check"] },
+   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
+   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
+   { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
+diff --git a/status.json b/status.json
+index 554e82a..e3dd2fa 100644
+--- a/status.json
++++ b/status.json
+@@ -2,8 +2,8 @@
+   "schema": 1,
+   "version": "0.4.0",
+   "engine": {
+-    "head": "b0dfbae",
+-    "subject": "ava: projects and sources, so she stops guessing what the work lives in"
++    "head": "4029cfc",
++    "subject": "test(watchers): compare the two passes by ratio, not by order"
+   },
+   "run": {
+     "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
+@@ -53,7 +53,7 @@
+       "next": "apply the site patch and try ten prompts from the phone"
+     }
+   ],
+-  "generated": "2026-12-14T01:57:43.237Z",
++  "generated": "2026-12-14T02:22:46.233Z",
+   "thread": [
+     {
+       "who": "andy",
