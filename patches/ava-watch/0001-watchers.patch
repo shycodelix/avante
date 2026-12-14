@@ -1,3 +1,36 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index ef429d4..9b59c31 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -203,6 +203,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
+ 
+ ### Build
+ 
++- restamp status.json after the rebuild that landed mid-push (28a72e2)
++- restamp status.json for the reminders head (71cc18a)
++- rebuild the avante engine (d2c8bf7)
+ - rebuild the avante engine (24dc180)
+ - rebuild the avante engine (9e81a67)
+ - rebuild the avante engine (de79f93)
+@@ -661,4 +664,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
+ - restamp avante manifest at 951279a (ff4719e)
+ - stamp avante manifest at 730a0c8 (cf6c687)
+ 
+-<!-- 996 commits scanned -->
++<!-- 1001 commits scanned -->
+diff --git a/ROADMAP_LEDGER.md b/ROADMAP_LEDGER.md
+index 3a6a1cc..13eaa41 100644
+--- a/ROADMAP_LEDGER.md
++++ b/ROADMAP_LEDGER.md
+@@ -93,6 +93,8 @@ the live read, not an intention.
+ 
+ | R-075 | Ava = Buffy, part 10: reminders that fire on his clock | shycodelix/avante | `packages/avante-engine-sdk/src/reminders.js`, `scripts/ava-remind.mjs`, `scripts/heartbeat.mjs`, `scripts/test-ava-autonomy.mjs`, `docs/ava-reminders.md`, `patches/ava-remind/` | `[x] 18d3d39 2026-12-14T05:10Z` | `memory/reminders.jsonl` is append-only: a `remind` line, a `fire` line per slot, a `cancel` line. The slot key is the reminder id plus the Manila minute, so a heartbeat that runs twice in one minute sends one text and writes one line; a reminder line is never rewritten, so `fired` on disk stays `[]` and the fire lines below it are what was sent. Every time is Asia/Manila (UTC+8, no DST), computed from the instant, never from the machine: a child process under `TZ=UTC`, `TZ=America/New_York` and `TZ=Asia/Manila` prints the same `2026-12-14T15:00:00+08:00` and the same next 09:00 slot. A repeat is the same five-field cron the jobs use, matched on the Manila wall clock. `scripts/ava-remind.mjs` adds, lists, cancels, checks and prints what is due; `heartbeat.mjs plan` runs the reminder pass first, so the `*/30` beat delivers them, and a send that throws is not marked. `/remind`, `/reminders` and `/remind off <id>` are answered by `remindCommand()`, each reply naming the next fire in Manila time. **Numbers at 10 000 reminders: `--due` 4.807 ms against 9.632 ms for parsing every line and filtering (2.0×)**; one heartbeat decision with 10 000 reminders on disk is 48.4 ms. **The 100× rule is not met**: 2.0× is the honest ratio, because a due pass must still look at every line. Lines: **8 deleted against 1 427 added** — there was no per-reminder file and no whole-file rewrite to replace, so rule (b) is **not** met. Properties: a reminder fires once per slot when the check runs twice; a repeat fires at every cron slot and only at cron slots; a cancelled reminder never fires and the file keeps both lines; `TZ=UTC` and `TZ=America/New_York` give the same Manila next fire; the same slot key is written once. Invariants: `--due` at T returns exactly the reminders whose next slot is at or before T and not yet fired (checked against the naive set at three instants); `--list` shows a slot strictly after now; the file is append-only, an old text plus one line byte for byte. 142 tests pass across the seven ava suites (`test-ava-autonomy` 38); `tsc` 0; `check:avante` ok; `bot-status --check` ok; `memory:check` ok. The workflow step is `patches/ava-remind/ava.yml.step.patch`, not an edit: the automation token cannot write `.github/workflows/`. **No reminder is stored yet**: nothing was invented, so the file is absent until the first `/remind`. | — |
+ 
++| R-076 | Ava = Buffy, part 11: watchers, a wake from nothing | shycodelix/avante | `packages/avante-engine-sdk/src/watchers.js`, `packages/avante-engine-sdk/src/reminders.js`, `scripts/ava-watch.mjs`, `scripts/heartbeat.mjs`, `scripts/bot-order.mjs`, `scripts/test-ava-autonomy.mjs`, `docs/ava-watchers.md` | `[x] 134690f 2026-12-14T07:40Z` | `memory/watchers.jsonl` is append-only: an `order`, `schedule` or `command` watcher line, a `fire` line, a `stop` line. A watcher line is never rewritten, so `stopped` on disk stays `false`; a `once` watcher writes its own stop line after one fire. An order watcher fires the moment its order ends, through `finishOrder()` and `bot-order --finish`, and the wake carries the order's last reply; a schedule is the same five-field cron the jobs use, read in Manila and keyed by the minute, so two beats in one minute are one wake; a command is started by the beat, capped at five minutes, and its exit code and last 40 lines travel with the wake, a capped run recorded as 124 so nothing is half written. A wake is a real turn: `wakeText()` gives the watcher's prompt plus what fired, exactly `NO_REPLY` sends nothing and any other reply is sent, and the fire is written either way. The cron match is a parsed set now, so a next-slot search skips whole hours and days a line does not name: **100 000 matches in 89 ms**. **Numbers at 10 000 watchers: `--finished` 9.372 ms against 13.709 ms (1.5×); `--due` 39.390 ms against 18.046 ms (0.5×, slower — the plain filter never reads a cron line, so it does not answer the question); one beat pass adds 42.3 ms.** The 100× rule is not met. Lines: **20 deleted against 1 414 added** — there was no watcher state in a second place to delete, so rule (b) is **not** met. Properties: a `once` watcher fires once then stops; a stopped watcher never fires; two beats in one minute are one schedule wake; an order wake names the order's last reply; a tail is cut to 2 000 characters and never splits a surrogate pair; a `NO_REPLY` wake sends nothing. Invariants: `--due` at T is exactly the schedules whose next slot is at or before T and not yet fired (checked against a minute-by-minute naive set at three instants); a watcher line is never rewritten (add, fire and stop are prefixes of each other); every fire names a watcher with a line and none comes after its stop (`--check` catches both). 149 tests pass across the seven ava suites (`test-ava-autonomy` 45); `tsc` 0; `check:avante` ok; `bot-status --check` ok; `memory:check` ok; `ava-watch --check` ok. **No watcher is stored yet**: nothing was invented, so the file appears with the first `--add`. **Rule 4, follow-up `e00dec6e`:** six invariant tests added, `rule 4.1` a watcher line is never rewritten (`stopped` stays `false`, the file is the line plus a `stop`), `4.2` one fire per slot across five `--due` calls and two beats in one minute, `4.3` a `once` watcher never fires twice, `4.4` a capped command exits 124 and writes exactly one fire with `cmd:124:<hash>`, `4.5` `--check` exits 1 on a fire with no watcher line, `4.6` `NO_REPLY` writes the fire and sends nothing while any other reply sends — **all six pass**; limits written in `docs/ava-watchers.md`: a capped command's forked children keep running, and two writers at the same instant are last-write-wins (the beat's `concurrency: 1` is the guard). | — |
++
+ | R-045 | R-013 #6: one HDRI, one sun, ACES, a fog that matches | shycodelix-site | `components/openworld/render3d.js` | `[ ]` | `patches/site-lighting-report/0001` (`c036eee`) published against site `169833fe`: `stats().lighting` reports phase, exposure, tone mapping, fog colour and density, whether the environment is the HDRI or the synthetic fallback, the one sun (intensity, colour, height, map size, radius) and the hemisphere fill. No value tuned. Gate: `node --test scripts/check-lighting.mjs` 5/5 (ACES set once, one `DirectionalLight`, one `FogExp2`, fog/exposure/sun all from the phase palette, the snapshot reports them) plus an esbuild parse | land it; then capture `/os` at 390 and 1440, with `stats().lighting` |
+ | R-046 | The creator home: archerperezz.net structure leads `/` — portrait hero with role pills, 01 the reach, 02 the portraits, 03 the reels, 04 services & brands, 05 the booking drawer; the reader moves to `/reader-mode` | shycodelix-site | `app/creator.js`, `app/creator.css`, `app/page.js`, `data/reels.js`, `scripts/fetch-reels.mjs`, `components/Creator*.js` | `[x] e19be3f 2026-12-11T15:10Z` | pushed to site `main` at `e19be3f`; Vercel production deployed READY at `fcc9c31` (`dpl_ChkWhHWFN91dZh531uqi37AvnTCk`) and the export gate is the remaining check on that head. Two faults found and fixed on the way: `new URL(..., import.meta.url)` made webpack demand the absent generated reels file (Vercel "Can't resolve './reels.generated.json'") — the merge now reads from `process.cwd()` — and `/reader-mode` needed the og:url/card and the BreadcrumbList every sub-page carries. Portraits render only the verified archive frames at native size — the Drive pull (shycorporate, shycodelix, Aseniero, IMG_4795, event folders) is not reachable from this chat and is the named follow-up | the Drive asset pull; the four IG flagship slots (empty until the reel sync pins them) |
+ | R-047 | The home is the yx-style editorial portfolio: monogram bar (work / edits / talent / about / lab), hero statement with the tri-lane bio, `featured work*` with footnote + playable reels/shorts + case rows + `view all work`, the numbered `what i do*` matrix (01–03, sub-indexed), `clients*`, the `got a project in mind?` close with quick-select asks, `sc* /26` footer | shycodelix-site | `app/creator.js`, `app/creator.css`, `app/page.js` | `[x] ab446e7 2026-12-11T16:40Z` | pushed to site `main` at `ab446e7`; the export build is the gate on the push. Featured rows read the case-study record itself; `edits`/`talent` ride the `/work` discipline filter (`?discipline=Editing` / `Operations`); the filterable brand wall is replaced by one typographic `clients*` roster (21 names, zero broken images); Desktop OS stays on the bar's `lab` link and the hero CTA, the reader keeps `/reader-mode`, the reels hot-swap and the booking drawer keep their behaviour | Drive portraits (unchanged); the four IG flagship slots; the queued Motion/Contrast/Accessibility runs on this head |
 diff --git a/avante.manifest.json b/avante.manifest.json
 index 38fed3b..ee96c3c 100644
 --- a/avante.manifest.json
@@ -30,10 +63,10 @@ index 38fed3b..ee96c3c 100644
        "worker-host"
 diff --git a/docs/ava-watchers.md b/docs/ava-watchers.md
 new file mode 100644
-index 0000000..d500d30
+index 0000000..8d69f9a
 --- /dev/null
 +++ b/docs/ava-watchers.md
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,121 @@
 +# Watchers: a wake that comes from nothing
 +
 +Buffy could be woken by nothing at all. Ava can now too.
@@ -98,6 +131,43 @@ index 0000000..d500d30
 +fire names a watcher with no line, when a fire comes after its stop, or when the
 +same slot is fired twice.
 +
++## Rule 4 — what the code promises, and where it stops
++
++Six invariants the watcher code implies, each a test in
++`scripts/test-ava-autonomy.mjs` (section 11):
++
++1. **A watcher line is never rewritten.** After `--stop`, `stopped` on disk is
++   still `false`: the file is the watcher line, byte for byte, plus one `stop`
++   line. A second stop writes nothing.
++2. **One fire per slot.** Five `--due` calls in the same Manila minute, and two
++   beats in that minute, give one fire line and one wake.
++3. **A `once` watcher never fires twice.** It writes its own `stop` line after
++   the first fire; a minute later, and a day later, `--due` finds nothing.
++4. **A capped command still writes one fire.** A run that hits the cap exits 124
++   and the wake is written once, with `cmd:124:<hash>` as its key, so a second
++   beat does not wake it again. (The test uses a 300 ms cap, not five minutes:
++   the same path, without a five-minute test.)
++5. **`--check` fails on an orphan.** A fire whose watcher line is missing is
++   named with its line number, and the CLI exits 1.
++6. **`NO_REPLY` writes the fire and sends nothing**; any other reply sends and
++   writes it too. Only the exact word is silence: `NO_REPLY — the deploy is still
++   running` is a reply.
++
++### The real limits
++
++- **The cap kills the command, not its children.** A command that forks and
++  exits — `sleep 30 & echo started` — is recorded with its own exit code and
++  returns at the cap, but the forked `sleep` keeps running with nobody reading
++  its output. A watcher command should be one foreground process.
++- **Two writers at the same instant are last-write-wins.** The file is read, one
++  line is added and the whole text is written back, so two processes appending
++  in the same millisecond can lose one line. The heartbeat's `concurrency: 1`
++  in `ava.yml` is the guard; `--check` shows a lost fire as a fire that is not
++  there, never as a broken file.
++- **A fire is keyed by the result, so a command with the same exit code and the
++  same tail twice in one beat is one wake.** That is deliberate: the same result
++  is not news.
++
 +## The heartbeat
 +
 +`heartbeat.mjs plan` runs the reminder pass, then the watcher pass, on every
@@ -132,10 +202,32 @@ index d18c57b..71cde84 100644
    },
    "devDependencies": {
      "typescript": "^5.9.3"
+diff --git a/packages/avante-embedded/docs/ROADMAP_LEDGER.md b/packages/avante-embedded/docs/ROADMAP_LEDGER.md
+index 3a6a1cc..8e9324d 100644
+--- a/packages/avante-embedded/docs/ROADMAP_LEDGER.md
++++ b/packages/avante-embedded/docs/ROADMAP_LEDGER.md
+@@ -93,6 +93,8 @@ the live read, not an intention.
+ 
+ | R-075 | Ava = Buffy, part 10: reminders that fire on his clock | shycodelix/avante | `packages/avante-engine-sdk/src/reminders.js`, `scripts/ava-remind.mjs`, `scripts/heartbeat.mjs`, `scripts/test-ava-autonomy.mjs`, `docs/ava-reminders.md`, `patches/ava-remind/` | `[x] 18d3d39 2026-12-14T05:10Z` | `memory/reminders.jsonl` is append-only: a `remind` line, a `fire` line per slot, a `cancel` line. The slot key is the reminder id plus the Manila minute, so a heartbeat that runs twice in one minute sends one text and writes one line; a reminder line is never rewritten, so `fired` on disk stays `[]` and the fire lines below it are what was sent. Every time is Asia/Manila (UTC+8, no DST), computed from the instant, never from the machine: a child process under `TZ=UTC`, `TZ=America/New_York` and `TZ=Asia/Manila` prints the same `2026-12-14T15:00:00+08:00` and the same next 09:00 slot. A repeat is the same five-field cron the jobs use, matched on the Manila wall clock. `scripts/ava-remind.mjs` adds, lists, cancels, checks and prints what is due; `heartbeat.mjs plan` runs the reminder pass first, so the `*/30` beat delivers them, and a send that throws is not marked. `/remind`, `/reminders` and `/remind off <id>` are answered by `remindCommand()`, each reply naming the next fire in Manila time. **Numbers at 10 000 reminders: `--due` 4.807 ms against 9.632 ms for parsing every line and filtering (2.0×)**; one heartbeat decision with 10 000 reminders on disk is 48.4 ms. **The 100× rule is not met**: 2.0× is the honest ratio, because a due pass must still look at every line. Lines: **8 deleted against 1 427 added** — there was no per-reminder file and no whole-file rewrite to replace, so rule (b) is **not** met. Properties: a reminder fires once per slot when the check runs twice; a repeat fires at every cron slot and only at cron slots; a cancelled reminder never fires and the file keeps both lines; `TZ=UTC` and `TZ=America/New_York` give the same Manila next fire; the same slot key is written once. Invariants: `--due` at T returns exactly the reminders whose next slot is at or before T and not yet fired (checked against the naive set at three instants); `--list` shows a slot strictly after now; the file is append-only, an old text plus one line byte for byte. 142 tests pass across the seven ava suites (`test-ava-autonomy` 38); `tsc` 0; `check:avante` ok; `bot-status --check` ok; `memory:check` ok. The workflow step is `patches/ava-remind/ava.yml.step.patch`, not an edit: the automation token cannot write `.github/workflows/`. **No reminder is stored yet**: nothing was invented, so the file is absent until the first `/remind`. | — |
+ 
++| R-076 | Ava = Buffy, part 11: watchers, a wake from nothing | shycodelix/avante | `packages/avante-engine-sdk/src/watchers.js`, `packages/avante-engine-sdk/src/reminders.js`, `scripts/ava-watch.mjs`, `scripts/heartbeat.mjs`, `scripts/bot-order.mjs`, `scripts/test-ava-autonomy.mjs`, `docs/ava-watchers.md` | `[x] 134690f 2026-12-14T07:40Z` | `memory/watchers.jsonl` is append-only: an `order`, `schedule` or `command` watcher line, a `fire` line, a `stop` line. A watcher line is never rewritten, so `stopped` on disk stays `false`; a `once` watcher writes its own stop line after one fire. An order watcher fires the moment its order ends, through `finishOrder()` and `bot-order --finish`, and the wake carries the order's last reply; a schedule is the same five-field cron the jobs use, read in Manila and keyed by the minute, so two beats in one minute are one wake; a command is started by the beat, capped at five minutes, and its exit code and last 40 lines travel with the wake, a capped run recorded as 124 so nothing is half written. A wake is a real turn: `wakeText()` gives the watcher's prompt plus what fired, exactly `NO_REPLY` sends nothing and any other reply is sent, and the fire is written either way. The cron match is a parsed set now, so a next-slot search skips whole hours and days a line does not name: **100 000 matches in 89 ms**. **Numbers at 10 000 watchers: `--finished` 9.372 ms against 13.709 ms (1.5×); `--due` 39.390 ms against 18.046 ms (0.5×, slower — the plain filter never reads a cron line, so it does not answer the question); one beat pass adds 42.3 ms.** The 100× rule is not met. Lines: **20 deleted against 1 414 added** — there was no watcher state in a second place to delete, so rule (b) is **not** met. Properties: a `once` watcher fires once then stops; a stopped watcher never fires; two beats in one minute are one schedule wake; an order wake names the order's last reply; a tail is cut to 2 000 characters and never splits a surrogate pair; a `NO_REPLY` wake sends nothing. Invariants: `--due` at T is exactly the schedules whose next slot is at or before T and not yet fired (checked against a minute-by-minute naive set at three instants); a watcher line is never rewritten (add, fire and stop are prefixes of each other); every fire names a watcher with a line and none comes after its stop (`--check` catches both). 149 tests pass across the seven ava suites (`test-ava-autonomy` 45); `tsc` 0; `check:avante` ok; `bot-status --check` ok; `memory:check` ok; `ava-watch --check` ok. **No watcher is stored yet**: nothing was invented, so the file appears with the first `--add`. | — |
++
+ | R-045 | R-013 #6: one HDRI, one sun, ACES, a fog that matches | shycodelix-site | `components/openworld/render3d.js` | `[ ]` | `patches/site-lighting-report/0001` (`c036eee`) published against site `169833fe`: `stats().lighting` reports phase, exposure, tone mapping, fog colour and density, whether the environment is the HDRI or the synthetic fallback, the one sun (intensity, colour, height, map size, radius) and the hemisphere fill. No value tuned. Gate: `node --test scripts/check-lighting.mjs` 5/5 (ACES set once, one `DirectionalLight`, one `FogExp2`, fog/exposure/sun all from the phase palette, the snapshot reports them) plus an esbuild parse | land it; then capture `/os` at 390 and 1440, with `stats().lighting` |
+ | R-046 | The creator home: archerperezz.net structure leads `/` — portrait hero with role pills, 01 the reach, 02 the portraits, 03 the reels, 04 services & brands, 05 the booking drawer; the reader moves to `/reader-mode` | shycodelix-site | `app/creator.js`, `app/creator.css`, `app/page.js`, `data/reels.js`, `scripts/fetch-reels.mjs`, `components/Creator*.js` | `[x] e19be3f 2026-12-11T15:10Z` | pushed to site `main` at `e19be3f`; Vercel production deployed READY at `fcc9c31` (`dpl_ChkWhHWFN91dZh531uqi37AvnTCk`) and the export gate is the remaining check on that head. Two faults found and fixed on the way: `new URL(..., import.meta.url)` made webpack demand the absent generated reels file (Vercel "Can't resolve './reels.generated.json'") — the merge now reads from `process.cwd()` — and `/reader-mode` needed the og:url/card and the BreadcrumbList every sub-page carries. Portraits render only the verified archive frames at native size — the Drive pull (shycorporate, shycodelix, Aseniero, IMG_4795, event folders) is not reachable from this chat and is the named follow-up | the Drive asset pull; the four IG flagship slots (empty until the reel sync pins them) |
+ | R-047 | The home is the yx-style editorial portfolio: monogram bar (work / edits / talent / about / lab), hero statement with the tri-lane bio, `featured work*` with footnote + playable reels/shorts + case rows + `view all work`, the numbered `what i do*` matrix (01–03, sub-indexed), `clients*`, the `got a project in mind?` close with quick-select asks, `sc* /26` footer | shycodelix-site | `app/creator.js`, `app/creator.css`, `app/page.js` | `[x] ab446e7 2026-12-11T16:40Z` | pushed to site `main` at `ab446e7`; the export build is the gate on the push. Featured rows read the case-study record itself; `edits`/`talent` ride the `/work` discipline filter (`?discipline=Editing` / `Operations`); the filterable brand wall is replaced by one typographic `clients*` roster (21 names, zero broken images); Desktop OS stays on the bar's `lab` link and the hero CTA, the reader keeps `/reader-mode`, the reels hot-swap and the booking drawer keep their behaviour | Drive portraits (unchanged); the four IG flagship slots; the queued Motion/Contrast/Accessibility runs on this head |
 diff --git a/packages/avante-embedded/embedded.manifest.json b/packages/avante-embedded/embedded.manifest.json
-index 4d5350e..66a3f02 100644
+index 4d5350e..a420956 100644
 --- a/packages/avante-embedded/embedded.manifest.json
 +++ b/packages/avante-embedded/embedded.manifest.json
+@@ -11,7 +11,7 @@
+   "files": {
+     "docs/AVA_MEMORY.md": "7f3144229719e646424d9ebea76f9e61a1a688fdaf909af54ccb176a740d853d",
+     "docs/ENGINE_CONTRACT.md": "365d998d3264a4b7ac1d4000d3711c6c8f59c8d5f1b0da6a0b2846d6d88d05ba",
+-    "docs/ROADMAP_LEDGER.md": "682d974013c338058c201a6415aa97167085a82d7ce1f032c1ef34bac4607bd8",
++    "docs/ROADMAP_LEDGER.md": "41686adca9a206c21095035dc5bb0eb948aa79c670560ea682f0ba09028c6e37",
+     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
+     "src/absorb-url.js": "483e149f3f9abd980875ebf0c46fb7772d218ea0d4e731bdbd8c3b26c2f23b31",
+     "src/ads-ledger.js": "72fccba9bb8e60d7838bcf0a60c0028b17cc4f63038d16b26de84d09e33bca1f",
 @@ -47,7 +47,7 @@
      "src/policy.js": "69581da46ed3681a1328091ea25c9494bf4770f3ac0e3c73fb3104963e489a85",
      "src/procgen.js": "2b9e00b4166e3fe70a9ee13c0d176fcc0ab8783aef2ad80245afff2b115f404d",
@@ -1109,6 +1201,1701 @@ index 0000000..4b99efa
 +    timedOut: Boolean(timedOut),
 +  };
 +}
+diff --git a/patches/ava-watch/0001-watchers.patch b/patches/ava-watch/0001-watchers.patch
+new file mode 100644
+index 0000000..8846ed5
+--- /dev/null
++++ b/patches/ava-watch/0001-watchers.patch
+@@ -0,0 +1,1636 @@
++diff --git a/avante.manifest.json b/avante.manifest.json
++index 38fed3b..ee96c3c 100644
++--- a/avante.manifest.json
+++++ b/avante.manifest.json
++@@ -97,7 +97,7 @@
++   "upstream": {
++     "repo": "shycodelix/avante",
++     "branch": "master",
++-    "commit": "c8f2d5e7a1292a74d381528412b504333e2cb398"
+++    "commit": "8d324c1b64619300b9c949e464200c93ab1afb2f"
++   },
++   "artifacts": {
++     "raw": {
++@@ -115,7 +115,7 @@
++   },
++   "sdk": {
++     "path": "packages/avante-engine-sdk",
++-    "sha256": "ceb904f5b7e1ca5237450b4797ef987dc9650178190e1066b920cab3b81473b0",
+++    "sha256": "b6e25f44230bbb0eb7aeee2ff17f27c5ea2a20cba610b00f96f8b78a056352ab",
++     "modules": [
++       "index",
++       "absorb-url",
++@@ -151,6 +151,7 @@
++       "skills",
++       "thread",
++       "ui-rune",
+++      "watchers",
++       "web",
++       "worker",
++       "worker-host"
++diff --git a/docs/ava-watchers.md b/docs/ava-watchers.md
++new file mode 100644
++index 0000000..d500d30
++--- /dev/null
+++++ b/docs/ava-watchers.md
++@@ -0,0 +1,84 @@
+++# Watchers: a wake that comes from nothing
+++
+++Buffy could be woken by nothing at all. Ava can now too.
+++
+++## The file
+++
+++`memory/watchers.jsonl`, append-only, the same shape as reminders:
+++
+++```json
+++{"kind":"order","id":"w-000001","label":"tell me when the deploy lands","prompt":"report the order's last reply","spec":"101","once":false,"created":"2026-12-14T09:00:00+08:00","stopped":false}
+++{"kind":"schedule","id":"w-000002","label":"morning look","prompt":"say what moved","spec":"0 8 * * *","once":false,"created":"…","stopped":false}
+++{"kind":"command","id":"w-000003","label":"tests","prompt":"report a red test","spec":"npm test","once":false,"created":"…","stopped":false}
+++{"kind":"fire","id":"w-000001","slot":"order:101","detail":"exit 0","day":"2026-12-14"}
+++{"kind":"stop","id":"w-000001","day":"2026-12-14"}
+++```
+++
+++- A watcher line is **never rewritten**, so `stopped` on disk stays `false`. The
+++  `stop` line is what ended it, and a `once` watcher writes that line itself
+++  after its first fire.
+++- A fire is keyed by what woke it: the order id, the exit code plus a short hash
+++  of the tail, or the Manila minute of a schedule. The same key written twice is
+++  nothing.
+++
+++## The three wakes
+++
+++- **order** — `spec` is an order id. The wake fires the moment the order ends,
+++  through `finishOrder()` and `node scripts/bot-order.mjs --finish <id> <exit>`,
+++  not on the next beat. The wake carries the order's last reply.
+++- **schedule** — `spec` is the same five-field cron the jobs use, read in
+++  Asia/Manila. Two beats in one minute are one wake.
+++- **command** — `spec` is a shell command. The beat starts it, waits, and records
+++  the exit code and the tail. It is killed at five minutes and recorded as exit
+++  code 124, so a wake is never half-written: the same process that starts the
+++  command writes its result.
+++
+++## What a woken run gets
+++
+++`wakeText()` builds a real turn: the watcher's `prompt`, then what fired, then
+++the convention. A run that replies exactly `NO_REPLY` sends nothing; any other
+++reply is sent. `shouldSpeak()` is that rule, and `fireWatches()` writes the fire
+++whether or not the run speaks, so a quiet wake is not asked again.
+++
+++The tail is the last 40 lines, cut to 2 000 characters from the front: the newest
+++words are kept, and a cut never splits a surrogate pair.
+++
+++## The CLI
+++
+++```
+++node scripts/ava-watch.mjs --add-order 101 --prompt "say what the order did"
+++node scripts/ava-watch.mjs --add-schedule "0 8 * * *" --prompt "say what moved" --once
+++node scripts/ava-watch.mjs --add-command "npm test" --prompt "report a red test"
+++node scripts/ava-watch.mjs --list
+++node scripts/ava-watch.mjs --stop w-000001
+++node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
+++node scripts/ava-watch.mjs --finished 101 0 "the tail of the run"
+++node scripts/ava-watch.mjs --run
+++node scripts/ava-watch.mjs --check
+++```
+++
+++`--due` and `--finished` print one JSON line per wake, with the wake text, and
+++write the fire in the same run. `--check` fails when a line is malformed, when a
+++fire names a watcher with no line, when a fire comes after its stop, or when the
+++same slot is fired twice.
+++
+++## The heartbeat
+++
+++`heartbeat.mjs plan` runs the reminder pass, then the watcher pass, on every
+++`*/30` beat. The engine has no model in the beat, so the default decider says
+++`NO_REPLY` and the beat stays quiet; the site passes its own decider to
+++`fireWatches()` and gets a real turn.
+++
+++## Numbers
+++
+++At 10 000 watchers:
+++
+++- `--due`: **39.390 ms**, against **18.046 ms** for "parse every line and filter"
+++  — **0.5×, slower**. The plain filter does not answer the question: it never
+++  reads a cron line. Computing the due slot is the work.
+++- `--finished`: **9.372 ms**, against **13.709 ms** — 1.5×.
+++- One beat pass: **42.3 ms** added by 10 000 watchers on disk.
+++- A cron match is a set lookup now: 100 000 matches in 89 ms, and a next-slot
+++  search skips whole hours and days a line does not name.
+++
+++The 100× rule is not met.
++diff --git a/package.json b/package.json
++index d18c57b..71cde84 100644
++--- a/package.json
+++++ b/package.json
++@@ -48,7 +48,8 @@
++     "memory": "node scripts/ava-memory.mjs",
++     "memory:notes": "node scripts/ava-memory.mjs notes",
++     "history": "node scripts/ava-history.mjs",
++-    "remind": "node scripts/ava-remind.mjs"
+++    "remind": "node scripts/ava-remind.mjs",
+++    "watch": "node scripts/ava-watch.mjs"
++   },
++   "devDependencies": {
++     "typescript": "^5.9.3"
++diff --git a/packages/avante-embedded/embedded.manifest.json b/packages/avante-embedded/embedded.manifest.json
++index 4d5350e..66a3f02 100644
++--- a/packages/avante-embedded/embedded.manifest.json
+++++ b/packages/avante-embedded/embedded.manifest.json
++@@ -47,7 +47,7 @@
++     "src/policy.js": "69581da46ed3681a1328091ea25c9494bf4770f3ac0e3c73fb3104963e489a85",
++     "src/procgen.js": "2b9e00b4166e3fe70a9ee13c0d176fcc0ab8783aef2ad80245afff2b115f404d",
++     "src/recall.js": "e0714b125a632d1d7d9e725b9ba70c661cecdc4829b55a2f0933adecf74984bd",
++-    "src/reminders.js": "725acb54d9f33c524e6da901c36a10cd294afcd7858a18700a50599727fbae2f",
+++    "src/reminders.js": "13abb0182c24a96e341985274af72fd447b7ebd4f392aa3cf079ee0cc139c562",
++     "src/render.js": "09d7173f551ddcd95c6edac7aed3ce4fbb3c697cdca36060b662e6106c03e672",
++     "src/sandbox.js": "ba3b8ee400536a440257057e20dfbb116ac6914d50b3e68d8d93e261795a8860",
++     "src/score.js": "0571c8953a820c7efcb779b8f80d4f499cf8df716e53f6d0ca292bd807308523",
++@@ -55,6 +55,7 @@
++     "src/skills.js": "cef045f83e940b838a7d680720c732022f4a4051f2696afbe73f2509b8b003b8",
++     "src/thread.js": "bd84bd0736fd32d82a6ae4d6ccedae9a0b54ab623e80a339f5efd94f7a86164c",
++     "src/ui-rune.js": "fc6e890791c8bbe0d021dd588d8afdc530be61ef53c83132b269f75f21a2a876",
+++    "src/watchers.js": "3d60b3431e72613f07e0e70b65ad6a19f7a61be8c3ed360348e4e5537309d3fd",
++     "src/web.js": "7be3c5498fe7f03c9535707611135745841b047700916f8884e74002008804cf",
++     "src/worker-host.js": "0ee9f81c400d2b8513da81de1cbcaae7e55c269ee4944a30ada37967d7898aed",
++     "src/worker.js": "d6f6317e17347621bce90aa7bf7e3e430882f1cc1d74d79fce6805d717988e9b"
++diff --git a/packages/avante-embedded/src/reminders.js b/packages/avante-embedded/src/reminders.js
++index c15f8b5..c886369 100644
++--- a/packages/avante-embedded/src/reminders.js
+++++ b/packages/avante-embedded/src/reminders.js
++@@ -124,20 +124,67 @@ export function parseManila(input, now = Date.now()) {
++ 
++ /* ------------------------------------------------------------ the cron --- */
++ 
+++/**
+++ * A cron line as five sets of values, built once.
+++ *
+++ * A repeat is matched a minute at a time, and a minute at a time over a day is
+++ * 1 440 matches: parsing the fields with a regular expression on each one is what
+++ * made a 10 000-watcher beat crawl. The line is parsed once, then it is a lookup.
+++ */
+++const CRON_SETS = new Map();
+++
+++export function cronSets(expression) {
+++  const key = String(expression || "").trim().replace(/\s+/g, " ");
+++  if (CRON_SETS.has(key)) return CRON_SETS.get(key);
+++  const fields = key.split(" ");
+++  let sets = null;
+++  if (fields.length === 5) {
+++    sets = fields.map((field, index) => {
+++      const [min, max] = RANGES[index];
+++      const values = new Set();
+++      for (let value = min; value <= max; value += 1) if (cronFieldMatches(field, value, [min, max])) values.add(value);
+++      return values;
+++    });
+++    if (sets.some((set) => set.size === 0)) sets = null;
+++  }
+++  if (CRON_SETS.size > 500) CRON_SETS.clear();
+++  CRON_SETS.set(key, sets);
+++  return sets;
+++}
+++
++ /** True when a five-field cron line names this Manila minute. */
++ export function cronMatchesManila(expression, instant) {
++-  const fields = String(expression || "").trim().split(/\s+/);
++-  if (fields.length !== 5) return false;
+++  const sets = cronSets(expression);
+++  if (!sets) return false;
++   const f = manilaFields(instant);
++-  const values = [f.minute, f.hour, f.day, f.month, f.weekday];
++-  return fields.every((field, index) => cronFieldMatches(field, values[index], RANGES[index]));
+++  return sets[0].has(f.minute) && sets[1].has(f.hour) && sets[2].has(f.day) && sets[3].has(f.month) && sets[4].has(f.weekday);
++ }
++ 
++ /** The first Manila minute a cron line names at or after `instant`. */
++ export function nextCronSlot(expression, instant, limitDays = 400) {
+++  const sets = cronSets(expression);
+++  if (!sets) return 0;
++   let at = minuteFloor(instant);
++   const end = at + limitDays * DAY_MS;
++-  for (; at <= end; at += MINUTE_MS) if (cronMatchesManila(expression, at)) return at;
+++  while (at <= end) {
+++    const f = manilaFields(at);
+++    const dayMatches = sets[2].has(f.day) && sets[3].has(f.month) && sets[4].has(f.weekday);
+++    // A day the line does not name is skipped whole, an hour it does not name is
+++    // skipped whole: only the minutes inside a named hour are looked at one by one.
+++    if (!dayMatches) {
+++      at += DAY_MS - (at % DAY_MS);
+++      continue;
+++    }
+++    if (!sets[1].has(f.hour)) {
+++      at += 3600000 - (at % 3600000);
+++      continue;
+++    }
+++    if (!sets[0].has(f.minute)) {
+++      at += MINUTE_MS;
+++      continue;
+++    }
+++    return at;
+++  }
++   return 0;
++ }
++ 
++diff --git a/packages/avante-embedded/src/watchers.js b/packages/avante-embedded/src/watchers.js
++new file mode 100644
++index 0000000..4b99efa
++--- /dev/null
+++++ b/packages/avante-embedded/src/watchers.js
++@@ -0,0 +1,395 @@
+++/* ---------------------------------------------------------------------------
+++   Watchers — a wake that comes from nothing at all.
+++
+++   `memory/watchers.jsonl`, append-only, the same shape as reminders:
+++
+++     {"kind":"order","id":"w-000001","label":"tell me when the deploy lands","prompt":"report the order's last reply","spec":"101","once":false,"created":"2026-12-14T09:00:00+08:00","stopped":false}
+++     {"kind":"schedule","id":"w-000002","label":"morning look","prompt":"say what moved","spec":"0 8 * * *","once":true,"created":"…","stopped":false}
+++     {"kind":"command","id":"w-000003","label":"tests","prompt":"report a red test","spec":"npm test","once":false,"created":"…","stopped":false}
+++     {"kind":"fire","id":"w-000001","slot":"order:101","detail":"…","day":"2026-12-14"}
+++     {"kind":"stop","id":"w-000001","day":"2026-12-14"}
+++
+++   - A watcher line is never rewritten; `stopped` on disk stays `false`. What
+++     ended it is the `stop` line, so a cancelled watcher can never fire again.
+++   - A wake is a real turn: `wakeText()` gives the run the watcher's `prompt` and
+++     what fired. The run decides whether to text, with one convention:
+++     a reply of exactly `NO_REPLY` sends nothing, any other reply is sent.
+++   - `once` watchers stop themselves after one fire, by writing a `stop` line of
+++     their own. Repeating ones keep going until stopped.
+++   - A schedule is judged in Asia/Manila, and its slot key is the watcher id plus
+++     the Manila minute, so two beats in one minute are one wake.
+++   - An order or command wake is keyed by what ended: the order id, or the exit
+++     code and a short hash of the tail, so the same result written twice is one
+++     wake.
+++   --------------------------------------------------------------------------- */
+++
+++import { spawnSync } from "node:child_process";
+++
+++import { manilaMinute, manilaStamp, minuteFloor, nextCronSlot } from "./reminders.js";
+++
+++/** Where the watchers live, relative to the repo root. */
+++export const WATCHERS_PATH = "memory/watchers.jsonl";
+++
+++/** The three things that can wake a run. */
+++export const WATCH_KINDS = ["order", "schedule", "command"];
+++
+++/** The one convention: exactly this reply means "nothing to say". */
+++export const NO_REPLY = "NO_REPLY";
+++
+++/** How much of a command or an order tail a wake carries. */
+++export const TAIL_CAP = 2000;
+++
+++/** How many lines of output a wake carries at most. */
+++export const TAIL_LINES = 40;
+++
+++/** A command watcher is killed after five minutes. */
+++export const COMMAND_CAP_MS = 5 * 60000;
+++
+++const MINUTE_MS = 60000;
+++const DAY_MS = 86400000;
+++
+++/* --------------------------------------------------------------- the cuts --- */
+++
+++// Half a pair is either a high surrogate at the end or a low one at the start.
+++const isHigh = (code) => code >= 0xd800 && code <= 0xdbff;
+++const isLow = (code) => code >= 0xdc00 && code <= 0xdfff;
+++
+++/** The last `n` lines of a text, as one string. */
+++export function lastLines(text, n = TAIL_LINES) {
+++  const lines = String(text ?? "").split(/\r?\n/);
+++  return lines.slice(Math.max(0, lines.length - n)).join("\n");
+++}
+++
+++/**
+++ * The tail of an output, cut to `cap` characters, unicode intact.
+++ *
+++ * The newest words are the ones worth keeping, so the cut takes from the front.
+++ * A cut never splits a surrogate pair: half a letter is not a letter.
+++ */
+++export function cutTail(text, cap = TAIL_CAP) {
+++  const flat = String(text ?? "");
+++  if (flat.length <= cap) return flat;
+++  let start = flat.length - cap;
+++  // A low surrogate at the cut is the second half of a letter, so the cut moves
+++  // one character later and keeps the pair whole.
+++  if (isLow(flat.charCodeAt(start))) start += 1;
+++  else if (isHigh(flat.charCodeAt(start - 1))) start -= 1;
+++  return flat.slice(start);
+++}
+++
+++/** A short stable hash of a text, for an event key. */
+++export function shortHash(text) {
+++  let hash = 0x811c9dc5;
+++  const body = String(text ?? "");
+++  for (let i = 0; i < body.length; i += 1) {
+++    hash ^= body.charCodeAt(i);
+++    hash = Math.imul(hash, 0x01000193) >>> 0;
+++  }
+++  return hash.toString(16).padStart(8, "0").slice(0, 8);
+++}
+++
+++/* ------------------------------------------------------------ the journal --- */
+++
+++/** One watcher line, fields in one order. */
+++export function renderWatcher(watcher = {}) {
+++  const kind = String(watcher.kind || "");
+++  if (!WATCH_KINDS.includes(kind)) throw new Error("watchers: a kind is order, schedule or command");
+++  const record = {
+++    kind,
+++    id: String(watcher.id || ""),
+++    label: String(watcher.label || ""),
+++    prompt: String(watcher.prompt || ""),
+++    spec: String(watcher.spec ?? ""),
+++    once: Boolean(watcher.once),
+++    created: String(watcher.created || ""),
+++    stopped: false,
+++  };
+++  if (!record.id) throw new Error("watchers: a watcher needs an id");
+++  if (!record.prompt.trim()) throw new Error("watchers: a watcher needs a prompt");
+++  if (!record.spec.trim()) throw new Error("watchers: a watcher needs a spec");
+++  for (const value of Object.values(record)) {
+++    if (typeof value === "string" && /[\r\n]/.test(value)) throw new Error("watchers: one watcher is one line");
+++  }
+++  return JSON.stringify(record);
+++}
+++
+++const appendLine = (text, line) => {
+++  const body = String(text ?? "");
+++  const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
+++  return `${prefix}${line}\n`;
+++};
+++
+++/** A field of a line, without parsing it. */
+++function peek(line, key) {
+++  const at = line.indexOf(`"${key}":"`);
+++  if (at < 0) return "";
+++  const from = at + key.length + 4;
+++  const to = line.indexOf('"', from);
+++  return to < 0 ? "" : line.slice(from, to);
+++}
+++
+++/** The watchers in the journal, oldest first, each with what fired and the stop. */
+++export function watcherState(text = "") {
+++  const body = String(text ?? "");
+++  const live = new Map();
+++  const firedBy = new Map();
+++  const stopped = new Set();
+++  for (const line of body ? body.split("\n") : []) {
+++    if (!line) continue;
+++    if (line.startsWith('{"kind":"fire"')) {
+++      const id = peek(line, "id");
+++      if (!id) continue;
+++      if (!firedBy.has(id)) firedBy.set(id, []);
+++      firedBy.get(id).push({ slot: peek(line, "slot"), detail: peek(line, "detail"), day: peek(line, "day") });
+++    } else if (line.startsWith('{"kind":"stop"')) {
+++      stopped.add(peek(line, "id"));
+++    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"schedule"') || line.startsWith('{"kind":"command"')) {
+++      const record = JSON.parse(line);
+++      live.set(record.id, record);
+++    } else {
+++      throw new Error("watchers: a line is not a watcher, a fire or a stop");
+++    }
+++  }
+++  return [...live.values()].map((record) => ({
+++    ...record,
+++    watch: record.kind,
+++    fired: (firedBy.get(record.id) || []).map((entry) => entry.slot),
+++    cancelled: stopped.has(record.id),
+++  }));
+++}
+++
+++/** True when the watcher can still fire. */
+++export function isLiveWatch(watcher) {
+++  return Boolean(watcher) && !watcher.cancelled;
+++}
+++
+++/* ------------------------------------------------------------- the keys --- */
+++
+++/**
+++ * The key of one fire, so a second write of the same event is nothing.
+++ *
+++ * An order arrives once, by its id. A command arrives with an exit code and a
+++ * tail, so the key is that pair, hashed short. A schedule arrives at a minute.
+++ */
+++export function eventKey(watcher, event = {}) {
+++  if (watcher.watch === "order") return `order:${String(event.orderId || "")}`;
+++  if (watcher.watch === "command") return `cmd:${Number(event.exitCode ?? 0)}:${shortHash(cutTail(event.tail, TAIL_CAP))}`;
+++  return manilaMinute(Number(event.at ?? Date.now()));
+++}
+++
+++/* ------------------------------------------------------------ the journal --- */
+++
+++/** Add a watcher: one line, and its id. */
+++export function addWatcher(text, { kind, spec, prompt, label = "", once = false, now = Date.now() } = {}) {
+++  const body = String(text ?? "");
+++  const top = watcherState(body).reduce((max, entry) => Math.max(max, Number(String(entry.id).replace(/\D/g, "")) || 0), 0);
+++  const id = `w-${String(top + 1).padStart(6, "0")}`;
+++  const line = renderWatcher({ kind, id, label: label || String(prompt || "").slice(0, 60), prompt, spec, once, created: manilaStamp(now) });
+++  return { text: appendLine(body, line), id };
+++}
+++
+++/** Stop a watcher: one line. The watcher line stays, so the file keeps both. */
+++export function stopWatcher(text, id, now = Date.now()) {
+++  const body = String(text ?? "");
+++  const watcher = watcherState(body).find((entry) => entry.id === id);
+++  if (!watcher) return { text: body, created: false, reason: "no such watcher" };
+++  if (watcher.cancelled) return { text: body, created: false, reason: "already stopped" };
+++  return { text: appendLine(body, JSON.stringify({ kind: "stop", id, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "stopped" };
+++}
+++
+++/* ------------------------------------------------------------- the fires --- */
+++
+++/**
+++ * The schedules due at `now`: each with its slot key.
+++ *
+++ * Read by prefix, like the reminders: a watcher that cannot be due is not
+++ * parsed. The slot is the Manila minute the schedule names.
+++ */
+++export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackDays = 1 } = {}) {
+++  const body = String(text ?? "");
+++  if (!body) return [];
+++  const nowMinute = manilaMinute(now);
+++  const fired = new Set();
+++  const stopped = new Set();
+++  const rows = [];
+++  for (const line of body.split("\n")) {
+++    if (!line) continue;
+++    if (line.startsWith('{"kind":"fire"')) {
+++      const id = peek(line, "id");
+++      if (id) fired.add(`${id}|${peek(line, "slot")}`);
+++    } else if (line.startsWith('{"kind":"stop"')) {
+++      stopped.add(peek(line, "id"));
+++    } else if (line.startsWith('{"kind":"schedule"')) {
+++      rows.push(line);
+++    }
+++  }
+++  const due = [];
+++  for (const line of rows) {
+++    const id = peek(line, "id");
+++    if (!id || stopped.has(id)) continue;
+++    const record = JSON.parse(line);
+++    const from = Math.max(minuteFloor(Date.parse(record.created) || 0), minuteFloor(now) - lookBackDays * DAY_MS);
+++    let at = nextCronSlot(record.spec, from);
+++    let taken = 0;
+++    while (at && at <= now && taken < cap) {
+++      const slot = manilaMinute(at);
+++      if (!fired.has(`${id}|${slot}`)) {
+++        due.push({ id, watcher: record, slot, at, now: nowMinute });
+++        taken += 1;
+++      }
+++      at = nextCronSlot(record.spec, at + MINUTE_MS);
+++    }
+++  }
+++  return due.sort((a, b) => a.at - b.at);
+++}
+++
+++/**
+++ * The watchers an end wakes: an order by its id, a command by its result.
+++ *
+++ * Called by the beat, and by the order finish path, so an order watcher fires
+++ * the moment its order ends rather than on the next beat.
+++ */
+++export function finishedWatches(text, { orderId = "", exitCode = 0, tail = "", now = Date.now() } = {}) {
+++  const body = String(text ?? "");
+++  if (!body) return [];
+++  const fired = new Set();
+++  const stopped = new Set();
+++  const rows = [];
+++  for (const line of body.split("\n")) {
+++    if (!line) continue;
+++    if (line.startsWith('{"kind":"fire"')) {
+++      const id = peek(line, "id");
+++      if (id) fired.add(`${id}|${peek(line, "slot")}`);
+++    } else if (line.startsWith('{"kind":"stop"')) {
+++      stopped.add(peek(line, "id"));
+++    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"command"')) {
+++      rows.push(line);
+++    }
+++  }
+++  const wakes = [];
+++  for (const line of rows) {
+++    const id = peek(line, "id");
+++    if (!id || stopped.has(id)) continue;
+++    const record = JSON.parse(line);
+++    const isOrder = line.startsWith('{"kind":"order"');
+++    if (isOrder && String(record.spec) !== String(orderId)) continue;
+++    const key = isOrder ? `order:${orderId}` : `cmd:${Number(exitCode)}:${shortHash(cutTail(tail, TAIL_CAP))}`;
+++    if (fired.has(`${id}|${key}`)) continue;
+++    wakes.push({ id, watcher: record, slot: key, at: now, event: { orderId, exitCode, tail } });
+++  }
+++  return wakes;
+++}
+++
+++/** Append one fire, and a stop when the watcher is `once`. */
+++export function markWatched(text, wake, now = Date.now()) {
+++  const body = String(text ?? "");
+++  const watcher = wake.watcher || {};
+++  const slot = String(wake.slot || "");
+++  const detail = String(wake.detail ?? "");
+++  const fire = JSON.stringify({ kind: "fire", id: watcher.id || wake.id, slot, detail, day: manilaMinute(now).slice(0, 10) });
+++  let out = appendLine(body, fire);
+++  let stopped = false;
+++  // A `once` watcher writes its own stop line: one fire, then nothing.
+++  if (watcher.once) {
+++    out = appendLine(out, JSON.stringify({ kind: "stop", id: watcher.id || wake.id, day: manilaMinute(now).slice(0, 10) }));
+++    stopped = true;
+++  }
+++  return { text: out, stopped };
+++}
+++
+++/* ---------------------------------------------------------------- the wake --- */
+++
+++/** What a wake carries: the watcher's prompt, then what fired. */
+++export function wakeText(watcher, wake = {}) {
+++  const lines = [String(watcher.prompt || "").trim() || "Say what happened."];
+++  if (wake.event && Object.prototype.hasOwnProperty.call(wake.event, "orderId")) {
+++    const { orderId, exitCode, tail } = wake.event;
+++    lines.push("", `What fired: order ${orderId} ended with exit code ${exitCode}.`);
+++    const cut = cutTail(lastLines(tail, TAIL_LINES), TAIL_CAP);
+++    if (cut.trim()) lines.push("Last lines:", cut);
+++  } else {
+++    lines.push("", `What fired: the schedule's slot ${wake.slot} in Manila.`);
+++  }
+++  lines.push("", `If there is nothing worth saying, reply exactly ${NO_REPLY} and I will stay quiet.`);
+++  return lines.join("\n");
+++}
+++
+++/** The one convention: exactly `NO_REPLY` is nothing to say. */
+++export function shouldSpeak(reply) {
+++  return String(reply ?? "").trim() !== NO_REPLY;
+++}
+++
+++/* --------------------------------------------------------------- the check --- */
+++
+++/** Every problem with the journal, or none. `--check` is this function. */
+++export function checkWatches(text = "") {
+++  const problems = [];
+++  const lines = String(text ?? "").split("\n");
+++  const ids = new Set();
+++  const stoppedAt = new Map();
+++  const fires = new Set();
+++  for (let at = 0; at < lines.length; at += 1) {
+++    const line = lines[at];
+++    if (!line) continue;
+++    let record;
+++    try {
+++      record = JSON.parse(line);
+++    } catch {
+++      problems.push(`line ${at + 1} is not JSON`);
+++      continue;
+++    }
+++    if (WATCH_KINDS.includes(record.kind)) {
+++      if (!record.id || !record.prompt || !record.spec) problems.push(`line ${at + 1} is missing a field`);
+++      if (ids.has(record.id)) problems.push(`line ${at + 1} repeats id ${record.id}`);
+++      ids.add(record.id);
+++      continue;
+++    }
+++    if (record.kind === "stop") {
+++      if (!ids.has(record.id)) problems.push(`line ${at + 1} stops a watcher that has no line`);
+++      if (!stoppedAt.has(record.id)) stoppedAt.set(record.id, at);
+++      continue;
+++    }
+++    if (record.kind === "fire") {
+++      // Every fire names a watcher with a line, and no fire comes after its stop.
+++      if (!ids.has(record.id)) problems.push(`line ${at + 1} fires a watcher that has no line`);
+++      const stop = stoppedAt.get(record.id);
+++      if (stop !== undefined && at > stop) problems.push(`line ${at + 1} fires after ${record.id} was stopped`);
+++      const key = `${record.id}|${record.slot}`;
+++      if (fires.has(key)) problems.push(`line ${at + 1} fires ${key} twice`);
+++      fires.add(key);
+++      continue;
+++    }
+++    problems.push(`line ${at + 1} has no known kind`);
+++  }
+++  return problems;
+++}
+++
+++/** A watcher as one line of a list. */
+++export function describeWatcher(watcher) {
+++  const state = watcher.cancelled ? "stopped" : watcher.once ? "once" : "repeating";
+++  const fires = watcher.fired.length;
+++  return `${watcher.id} · ${watcher.watch} · ${watcher.spec} · ${state} · ${fires} fire(s) · ${watcher.prompt}`;
+++}
+++
+++/* ------------------------------------------------------------- the command --- */
+++
+++/**
+++ * Run a watcher's command, once, with a five-minute cap.
+++ *
+++ * The result is written by the same process that started the command, so a wake
+++ * is never half-written: either the child ends (with its code and tail) or the
+++ * cap kills it and the code is 124. A command that outlives the beat is killed
+++ * by the cap, not left running behind a fire line.
+++ */
+++export function runCommand(spec, { cap = COMMAND_CAP_MS, cwd = process.cwd() } = {}) {
+++  const started = Date.now();
+++  const result = spawnSync(String(spec), { shell: true, cwd, encoding: "utf8", timeout: cap, maxBuffer: 8 * 1024 * 1024 });
+++  const timedOut = result.error && result.error.code === "ETIMEDOUT";
+++  const output = `${result.stdout || ""}${result.stderr || ""}`;
+++  return {
+++    exitCode: timedOut ? 124 : Number.isFinite(result.status) ? result.status : 1,
+++    tail: cutTail(lastLines(output, TAIL_LINES), TAIL_CAP),
+++    ms: Date.now() - started,
+++    timedOut: Boolean(timedOut),
+++  };
+++}
++diff --git a/packages/avante-engine-sdk/src/reminders.js b/packages/avante-engine-sdk/src/reminders.js
++index c15f8b5..c886369 100644
++--- a/packages/avante-engine-sdk/src/reminders.js
+++++ b/packages/avante-engine-sdk/src/reminders.js
++@@ -124,20 +124,67 @@ export function parseManila(input, now = Date.now()) {
++ 
++ /* ------------------------------------------------------------ the cron --- */
++ 
+++/**
+++ * A cron line as five sets of values, built once.
+++ *
+++ * A repeat is matched a minute at a time, and a minute at a time over a day is
+++ * 1 440 matches: parsing the fields with a regular expression on each one is what
+++ * made a 10 000-watcher beat crawl. The line is parsed once, then it is a lookup.
+++ */
+++const CRON_SETS = new Map();
+++
+++export function cronSets(expression) {
+++  const key = String(expression || "").trim().replace(/\s+/g, " ");
+++  if (CRON_SETS.has(key)) return CRON_SETS.get(key);
+++  const fields = key.split(" ");
+++  let sets = null;
+++  if (fields.length === 5) {
+++    sets = fields.map((field, index) => {
+++      const [min, max] = RANGES[index];
+++      const values = new Set();
+++      for (let value = min; value <= max; value += 1) if (cronFieldMatches(field, value, [min, max])) values.add(value);
+++      return values;
+++    });
+++    if (sets.some((set) => set.size === 0)) sets = null;
+++  }
+++  if (CRON_SETS.size > 500) CRON_SETS.clear();
+++  CRON_SETS.set(key, sets);
+++  return sets;
+++}
+++
++ /** True when a five-field cron line names this Manila minute. */
++ export function cronMatchesManila(expression, instant) {
++-  const fields = String(expression || "").trim().split(/\s+/);
++-  if (fields.length !== 5) return false;
+++  const sets = cronSets(expression);
+++  if (!sets) return false;
++   const f = manilaFields(instant);
++-  const values = [f.minute, f.hour, f.day, f.month, f.weekday];
++-  return fields.every((field, index) => cronFieldMatches(field, values[index], RANGES[index]));
+++  return sets[0].has(f.minute) && sets[1].has(f.hour) && sets[2].has(f.day) && sets[3].has(f.month) && sets[4].has(f.weekday);
++ }
++ 
++ /** The first Manila minute a cron line names at or after `instant`. */
++ export function nextCronSlot(expression, instant, limitDays = 400) {
+++  const sets = cronSets(expression);
+++  if (!sets) return 0;
++   let at = minuteFloor(instant);
++   const end = at + limitDays * DAY_MS;
++-  for (; at <= end; at += MINUTE_MS) if (cronMatchesManila(expression, at)) return at;
+++  while (at <= end) {
+++    const f = manilaFields(at);
+++    const dayMatches = sets[2].has(f.day) && sets[3].has(f.month) && sets[4].has(f.weekday);
+++    // A day the line does not name is skipped whole, an hour it does not name is
+++    // skipped whole: only the minutes inside a named hour are looked at one by one.
+++    if (!dayMatches) {
+++      at += DAY_MS - (at % DAY_MS);
+++      continue;
+++    }
+++    if (!sets[1].has(f.hour)) {
+++      at += 3600000 - (at % 3600000);
+++      continue;
+++    }
+++    if (!sets[0].has(f.minute)) {
+++      at += MINUTE_MS;
+++      continue;
+++    }
+++    return at;
+++  }
++   return 0;
++ }
++ 
++diff --git a/packages/avante-engine-sdk/src/watchers.js b/packages/avante-engine-sdk/src/watchers.js
++new file mode 100644
++index 0000000..4b99efa
++--- /dev/null
+++++ b/packages/avante-engine-sdk/src/watchers.js
++@@ -0,0 +1,395 @@
+++/* ---------------------------------------------------------------------------
+++   Watchers — a wake that comes from nothing at all.
+++
+++   `memory/watchers.jsonl`, append-only, the same shape as reminders:
+++
+++     {"kind":"order","id":"w-000001","label":"tell me when the deploy lands","prompt":"report the order's last reply","spec":"101","once":false,"created":"2026-12-14T09:00:00+08:00","stopped":false}
+++     {"kind":"schedule","id":"w-000002","label":"morning look","prompt":"say what moved","spec":"0 8 * * *","once":true,"created":"…","stopped":false}
+++     {"kind":"command","id":"w-000003","label":"tests","prompt":"report a red test","spec":"npm test","once":false,"created":"…","stopped":false}
+++     {"kind":"fire","id":"w-000001","slot":"order:101","detail":"…","day":"2026-12-14"}
+++     {"kind":"stop","id":"w-000001","day":"2026-12-14"}
+++
+++   - A watcher line is never rewritten; `stopped` on disk stays `false`. What
+++     ended it is the `stop` line, so a cancelled watcher can never fire again.
+++   - A wake is a real turn: `wakeText()` gives the run the watcher's `prompt` and
+++     what fired. The run decides whether to text, with one convention:
+++     a reply of exactly `NO_REPLY` sends nothing, any other reply is sent.
+++   - `once` watchers stop themselves after one fire, by writing a `stop` line of
+++     their own. Repeating ones keep going until stopped.
+++   - A schedule is judged in Asia/Manila, and its slot key is the watcher id plus
+++     the Manila minute, so two beats in one minute are one wake.
+++   - An order or command wake is keyed by what ended: the order id, or the exit
+++     code and a short hash of the tail, so the same result written twice is one
+++     wake.
+++   --------------------------------------------------------------------------- */
+++
+++import { spawnSync } from "node:child_process";
+++
+++import { manilaMinute, manilaStamp, minuteFloor, nextCronSlot } from "./reminders.js";
+++
+++/** Where the watchers live, relative to the repo root. */
+++export const WATCHERS_PATH = "memory/watchers.jsonl";
+++
+++/** The three things that can wake a run. */
+++export const WATCH_KINDS = ["order", "schedule", "command"];
+++
+++/** The one convention: exactly this reply means "nothing to say". */
+++export const NO_REPLY = "NO_REPLY";
+++
+++/** How much of a command or an order tail a wake carries. */
+++export const TAIL_CAP = 2000;
+++
+++/** How many lines of output a wake carries at most. */
+++export const TAIL_LINES = 40;
+++
+++/** A command watcher is killed after five minutes. */
+++export const COMMAND_CAP_MS = 5 * 60000;
+++
+++const MINUTE_MS = 60000;
+++const DAY_MS = 86400000;
+++
+++/* --------------------------------------------------------------- the cuts --- */
+++
+++// Half a pair is either a high surrogate at the end or a low one at the start.
+++const isHigh = (code) => code >= 0xd800 && code <= 0xdbff;
+++const isLow = (code) => code >= 0xdc00 && code <= 0xdfff;
+++
+++/** The last `n` lines of a text, as one string. */
+++export function lastLines(text, n = TAIL_LINES) {
+++  const lines = String(text ?? "").split(/\r?\n/);
+++  return lines.slice(Math.max(0, lines.length - n)).join("\n");
+++}
+++
+++/**
+++ * The tail of an output, cut to `cap` characters, unicode intact.
+++ *
+++ * The newest words are the ones worth keeping, so the cut takes from the front.
+++ * A cut never splits a surrogate pair: half a letter is not a letter.
+++ */
+++export function cutTail(text, cap = TAIL_CAP) {
+++  const flat = String(text ?? "");
+++  if (flat.length <= cap) return flat;
+++  let start = flat.length - cap;
+++  // A low surrogate at the cut is the second half of a letter, so the cut moves
+++  // one character later and keeps the pair whole.
+++  if (isLow(flat.charCodeAt(start))) start += 1;
+++  else if (isHigh(flat.charCodeAt(start - 1))) start -= 1;
+++  return flat.slice(start);
+++}
+++
+++/** A short stable hash of a text, for an event key. */
+++export function shortHash(text) {
+++  let hash = 0x811c9dc5;
+++  const body = String(text ?? "");
+++  for (let i = 0; i < body.length; i += 1) {
+++    hash ^= body.charCodeAt(i);
+++    hash = Math.imul(hash, 0x01000193) >>> 0;
+++  }
+++  return hash.toString(16).padStart(8, "0").slice(0, 8);
+++}
+++
+++/* ------------------------------------------------------------ the journal --- */
+++
+++/** One watcher line, fields in one order. */
+++export function renderWatcher(watcher = {}) {
+++  const kind = String(watcher.kind || "");
+++  if (!WATCH_KINDS.includes(kind)) throw new Error("watchers: a kind is order, schedule or command");
+++  const record = {
+++    kind,
+++    id: String(watcher.id || ""),
+++    label: String(watcher.label || ""),
+++    prompt: String(watcher.prompt || ""),
+++    spec: String(watcher.spec ?? ""),
+++    once: Boolean(watcher.once),
+++    created: String(watcher.created || ""),
+++    stopped: false,
+++  };
+++  if (!record.id) throw new Error("watchers: a watcher needs an id");
+++  if (!record.prompt.trim()) throw new Error("watchers: a watcher needs a prompt");
+++  if (!record.spec.trim()) throw new Error("watchers: a watcher needs a spec");
+++  for (const value of Object.values(record)) {
+++    if (typeof value === "string" && /[\r\n]/.test(value)) throw new Error("watchers: one watcher is one line");
+++  }
+++  return JSON.stringify(record);
+++}
+++
+++const appendLine = (text, line) => {
+++  const body = String(text ?? "");
+++  const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
+++  return `${prefix}${line}\n`;
+++};
+++
+++/** A field of a line, without parsing it. */
+++function peek(line, key) {
+++  const at = line.indexOf(`"${key}":"`);
+++  if (at < 0) return "";
+++  const from = at + key.length + 4;
+++  const to = line.indexOf('"', from);
+++  return to < 0 ? "" : line.slice(from, to);
+++}
+++
+++/** The watchers in the journal, oldest first, each with what fired and the stop. */
+++export function watcherState(text = "") {
+++  const body = String(text ?? "");
+++  const live = new Map();
+++  const firedBy = new Map();
+++  const stopped = new Set();
+++  for (const line of body ? body.split("\n") : []) {
+++    if (!line) continue;
+++    if (line.startsWith('{"kind":"fire"')) {
+++      const id = peek(line, "id");
+++      if (!id) continue;
+++      if (!firedBy.has(id)) firedBy.set(id, []);
+++      firedBy.get(id).push({ slot: peek(line, "slot"), detail: peek(line, "detail"), day: peek(line, "day") });
+++    } else if (line.startsWith('{"kind":"stop"')) {
+++      stopped.add(peek(line, "id"));
+++    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"schedule"') || line.startsWith('{"kind":"command"')) {
+++      const record = JSON.parse(line);
+++      live.set(record.id, record);
+++    } else {
+++      throw new Error("watchers: a line is not a watcher, a fire or a stop");
+++    }
+++  }
+++  return [...live.values()].map((record) => ({
+++    ...record,
+++    watch: record.kind,
+++    fired: (firedBy.get(record.id) || []).map((entry) => entry.slot),
+++    cancelled: stopped.has(record.id),
+++  }));
+++}
+++
+++/** True when the watcher can still fire. */
+++export function isLiveWatch(watcher) {
+++  return Boolean(watcher) && !watcher.cancelled;
+++}
+++
+++/* ------------------------------------------------------------- the keys --- */
+++
+++/**
+++ * The key of one fire, so a second write of the same event is nothing.
+++ *
+++ * An order arrives once, by its id. A command arrives with an exit code and a
+++ * tail, so the key is that pair, hashed short. A schedule arrives at a minute.
+++ */
+++export function eventKey(watcher, event = {}) {
+++  if (watcher.watch === "order") return `order:${String(event.orderId || "")}`;
+++  if (watcher.watch === "command") return `cmd:${Number(event.exitCode ?? 0)}:${shortHash(cutTail(event.tail, TAIL_CAP))}`;
+++  return manilaMinute(Number(event.at ?? Date.now()));
+++}
+++
+++/* ------------------------------------------------------------ the journal --- */
+++
+++/** Add a watcher: one line, and its id. */
+++export function addWatcher(text, { kind, spec, prompt, label = "", once = false, now = Date.now() } = {}) {
+++  const body = String(text ?? "");
+++  const top = watcherState(body).reduce((max, entry) => Math.max(max, Number(String(entry.id).replace(/\D/g, "")) || 0), 0);
+++  const id = `w-${String(top + 1).padStart(6, "0")}`;
+++  const line = renderWatcher({ kind, id, label: label || String(prompt || "").slice(0, 60), prompt, spec, once, created: manilaStamp(now) });
+++  return { text: appendLine(body, line), id };
+++}
+++
+++/** Stop a watcher: one line. The watcher line stays, so the file keeps both. */
+++export function stopWatcher(text, id, now = Date.now()) {
+++  const body = String(text ?? "");
+++  const watcher = watcherState(body).find((entry) => entry.id === id);
+++  if (!watcher) return { text: body, created: false, reason: "no such watcher" };
+++  if (watcher.cancelled) return { text: body, created: false, reason: "already stopped" };
+++  return { text: appendLine(body, JSON.stringify({ kind: "stop", id, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "stopped" };
+++}
+++
+++/* ------------------------------------------------------------- the fires --- */
+++
+++/**
+++ * The schedules due at `now`: each with its slot key.
+++ *
+++ * Read by prefix, like the reminders: a watcher that cannot be due is not
+++ * parsed. The slot is the Manila minute the schedule names.
+++ */
+++export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackDays = 1 } = {}) {
+++  const body = String(text ?? "");
+++  if (!body) return [];
+++  const nowMinute = manilaMinute(now);
+++  const fired = new Set();
+++  const stopped = new Set();
+++  const rows = [];
+++  for (const line of body.split("\n")) {
+++    if (!line) continue;
+++    if (line.startsWith('{"kind":"fire"')) {
+++      const id = peek(line, "id");
+++      if (id) fired.add(`${id}|${peek(line, "slot")}`);
+++    } else if (line.startsWith('{"kind":"stop"')) {
+++      stopped.add(peek(line, "id"));
+++    } else if (line.startsWith('{"kind":"schedule"')) {
+++      rows.push(line);
+++    }
+++  }
+++  const due = [];
+++  for (const line of rows) {
+++    const id = peek(line, "id");
+++    if (!id || stopped.has(id)) continue;
+++    const record = JSON.parse(line);
+++    const from = Math.max(minuteFloor(Date.parse(record.created) || 0), minuteFloor(now) - lookBackDays * DAY_MS);
+++    let at = nextCronSlot(record.spec, from);
+++    let taken = 0;
+++    while (at && at <= now && taken < cap) {
+++      const slot = manilaMinute(at);
+++      if (!fired.has(`${id}|${slot}`)) {
+++        due.push({ id, watcher: record, slot, at, now: nowMinute });
+++        taken += 1;
+++      }
+++      at = nextCronSlot(record.spec, at + MINUTE_MS);
+++    }
+++  }
+++  return due.sort((a, b) => a.at - b.at);
+++}
+++
+++/**
+++ * The watchers an end wakes: an order by its id, a command by its result.
+++ *
+++ * Called by the beat, and by the order finish path, so an order watcher fires
+++ * the moment its order ends rather than on the next beat.
+++ */
+++export function finishedWatches(text, { orderId = "", exitCode = 0, tail = "", now = Date.now() } = {}) {
+++  const body = String(text ?? "");
+++  if (!body) return [];
+++  const fired = new Set();
+++  const stopped = new Set();
+++  const rows = [];
+++  for (const line of body.split("\n")) {
+++    if (!line) continue;
+++    if (line.startsWith('{"kind":"fire"')) {
+++      const id = peek(line, "id");
+++      if (id) fired.add(`${id}|${peek(line, "slot")}`);
+++    } else if (line.startsWith('{"kind":"stop"')) {
+++      stopped.add(peek(line, "id"));
+++    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"command"')) {
+++      rows.push(line);
+++    }
+++  }
+++  const wakes = [];
+++  for (const line of rows) {
+++    const id = peek(line, "id");
+++    if (!id || stopped.has(id)) continue;
+++    const record = JSON.parse(line);
+++    const isOrder = line.startsWith('{"kind":"order"');
+++    if (isOrder && String(record.spec) !== String(orderId)) continue;
+++    const key = isOrder ? `order:${orderId}` : `cmd:${Number(exitCode)}:${shortHash(cutTail(tail, TAIL_CAP))}`;
+++    if (fired.has(`${id}|${key}`)) continue;
+++    wakes.push({ id, watcher: record, slot: key, at: now, event: { orderId, exitCode, tail } });
+++  }
+++  return wakes;
+++}
+++
+++/** Append one fire, and a stop when the watcher is `once`. */
+++export function markWatched(text, wake, now = Date.now()) {
+++  const body = String(text ?? "");
+++  const watcher = wake.watcher || {};
+++  const slot = String(wake.slot || "");
+++  const detail = String(wake.detail ?? "");
+++  const fire = JSON.stringify({ kind: "fire", id: watcher.id || wake.id, slot, detail, day: manilaMinute(now).slice(0, 10) });
+++  let out = appendLine(body, fire);
+++  let stopped = false;
+++  // A `once` watcher writes its own stop line: one fire, then nothing.
+++  if (watcher.once) {
+++    out = appendLine(out, JSON.stringify({ kind: "stop", id: watcher.id || wake.id, day: manilaMinute(now).slice(0, 10) }));
+++    stopped = true;
+++  }
+++  return { text: out, stopped };
+++}
+++
+++/* ---------------------------------------------------------------- the wake --- */
+++
+++/** What a wake carries: the watcher's prompt, then what fired. */
+++export function wakeText(watcher, wake = {}) {
+++  const lines = [String(watcher.prompt || "").trim() || "Say what happened."];
+++  if (wake.event && Object.prototype.hasOwnProperty.call(wake.event, "orderId")) {
+++    const { orderId, exitCode, tail } = wake.event;
+++    lines.push("", `What fired: order ${orderId} ended with exit code ${exitCode}.`);
+++    const cut = cutTail(lastLines(tail, TAIL_LINES), TAIL_CAP);
+++    if (cut.trim()) lines.push("Last lines:", cut);
+++  } else {
+++    lines.push("", `What fired: the schedule's slot ${wake.slot} in Manila.`);
+++  }
+++  lines.push("", `If there is nothing worth saying, reply exactly ${NO_REPLY} and I will stay quiet.`);
+++  return lines.join("\n");
+++}
+++
+++/** The one convention: exactly `NO_REPLY` is nothing to say. */
+++export function shouldSpeak(reply) {
+++  return String(reply ?? "").trim() !== NO_REPLY;
+++}
+++
+++/* --------------------------------------------------------------- the check --- */
+++
+++/** Every problem with the journal, or none. `--check` is this function. */
+++export function checkWatches(text = "") {
+++  const problems = [];
+++  const lines = String(text ?? "").split("\n");
+++  const ids = new Set();
+++  const stoppedAt = new Map();
+++  const fires = new Set();
+++  for (let at = 0; at < lines.length; at += 1) {
+++    const line = lines[at];
+++    if (!line) continue;
+++    let record;
+++    try {
+++      record = JSON.parse(line);
+++    } catch {
+++      problems.push(`line ${at + 1} is not JSON`);
+++      continue;
+++    }
+++    if (WATCH_KINDS.includes(record.kind)) {
+++      if (!record.id || !record.prompt || !record.spec) problems.push(`line ${at + 1} is missing a field`);
+++      if (ids.has(record.id)) problems.push(`line ${at + 1} repeats id ${record.id}`);
+++      ids.add(record.id);
+++      continue;
+++    }
+++    if (record.kind === "stop") {
+++      if (!ids.has(record.id)) problems.push(`line ${at + 1} stops a watcher that has no line`);
+++      if (!stoppedAt.has(record.id)) stoppedAt.set(record.id, at);
+++      continue;
+++    }
+++    if (record.kind === "fire") {
+++      // Every fire names a watcher with a line, and no fire comes after its stop.
+++      if (!ids.has(record.id)) problems.push(`line ${at + 1} fires a watcher that has no line`);
+++      const stop = stoppedAt.get(record.id);
+++      if (stop !== undefined && at > stop) problems.push(`line ${at + 1} fires after ${record.id} was stopped`);
+++      const key = `${record.id}|${record.slot}`;
+++      if (fires.has(key)) problems.push(`line ${at + 1} fires ${key} twice`);
+++      fires.add(key);
+++      continue;
+++    }
+++    problems.push(`line ${at + 1} has no known kind`);
+++  }
+++  return problems;
+++}
+++
+++/** A watcher as one line of a list. */
+++export function describeWatcher(watcher) {
+++  const state = watcher.cancelled ? "stopped" : watcher.once ? "once" : "repeating";
+++  const fires = watcher.fired.length;
+++  return `${watcher.id} · ${watcher.watch} · ${watcher.spec} · ${state} · ${fires} fire(s) · ${watcher.prompt}`;
+++}
+++
+++/* ------------------------------------------------------------- the command --- */
+++
+++/**
+++ * Run a watcher's command, once, with a five-minute cap.
+++ *
+++ * The result is written by the same process that started the command, so a wake
+++ * is never half-written: either the child ends (with its code and tail) or the
+++ * cap kills it and the code is 124. A command that outlives the beat is killed
+++ * by the cap, not left running behind a fire line.
+++ */
+++export function runCommand(spec, { cap = COMMAND_CAP_MS, cwd = process.cwd() } = {}) {
+++  const started = Date.now();
+++  const result = spawnSync(String(spec), { shell: true, cwd, encoding: "utf8", timeout: cap, maxBuffer: 8 * 1024 * 1024 });
+++  const timedOut = result.error && result.error.code === "ETIMEDOUT";
+++  const output = `${result.stdout || ""}${result.stderr || ""}`;
+++  return {
+++    exitCode: timedOut ? 124 : Number.isFinite(result.status) ? result.status : 1,
+++    tail: cutTail(lastLines(output, TAIL_LINES), TAIL_CAP),
+++    ms: Date.now() - started,
+++    timedOut: Boolean(timedOut),
+++  };
+++}
++diff --git a/scripts/ava-watch.mjs b/scripts/ava-watch.mjs
++new file mode 100644
++index 0000000..cb35c41
++--- /dev/null
+++++ b/scripts/ava-watch.mjs
++@@ -0,0 +1,137 @@
+++#!/usr/bin/env node
+++/* ---------------------------------------------------------------------------
+++   ava-watch — a wake that comes from nothing at all.
+++
+++     node scripts/ava-watch.mjs --add-order 101 --prompt "say what the order did"
+++     node scripts/ava-watch.mjs --add-schedule "every 30 minutes, 5 fields" --prompt "say what moved"
+++     node scripts/ava-watch.mjs --add-command "npm test" --prompt "report a red test"
+++     node scripts/ava-watch.mjs --list
+++     node scripts/ava-watch.mjs --stop w-000001
+++     node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
+++     node scripts/ava-watch.mjs --finished 101 0 "the tail of the run"
+++     node scripts/ava-watch.mjs --run        run the command watchers once
+++     node scripts/ava-watch.mjs --check
+++
+++   `--due` prints one JSON line per schedule wake and writes its slot. `--finished`
+++   prints one JSON line per order or command wake. Both write the fire, so a
+++   second call is quiet.
+++
+++   memory/watchers.jsonl is append-only: a watcher line, a fire line, a stop line.
+++   --------------------------------------------------------------------------- */
+++
+++import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+++import { dirname, join } from "node:path";
+++import { fileURLToPath } from "node:url";
+++
+++import {
+++  WATCHERS_PATH, addWatcher, checkWatches, cutTail, describeWatcher, dueScheduleWatches, finishedWatches, markWatched,
+++  runCommand, stopWatcher, wakeText, watcherState,
+++} from "../packages/avante-engine-sdk/src/watchers.js";
+++import { manilaStamp, parseManila } from "../packages/avante-engine-sdk/src/reminders.js";
+++
+++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+++export const WATCHERS_FILE = join(ROOT, WATCHERS_PATH);
+++
+++/** The journal as text, or empty when there is none yet. */
+++export function readWatchers(file = WATCHERS_FILE) {
+++  return existsSync(file) ? readFileSync(file, "utf8") : "";
+++}
+++
+++function save(text, file = WATCHERS_FILE) {
+++  mkdirSync(dirname(file), { recursive: true });
+++  writeFileSync(file, text, "utf8");
+++}
+++
+++const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "add-order", "add-schedule", "add-command", "stop", "finished"]);
+++const has = (name) => process.argv.includes(`--${name}`);
+++function arg(name, fallback = "") {
+++  const at = process.argv.indexOf(`--${name}`);
+++  if (at < 0) return fallback;
+++  const next = process.argv[at + 1];
+++  return next && !next.startsWith("--") ? next : fallback;
+++}
+++function freeArgs() {
+++  const out = [];
+++  for (let i = 2; i < process.argv.length; i += 1) {
+++    const part = process.argv[i];
+++    if (part.startsWith("--")) {
+++      if (VALUE_FLAGS.has(part.slice(2))) i += 1;
+++      continue;
+++    }
+++    out.push(part);
+++  }
+++  return out;
+++}
+++
+++const file = arg("file", "") || WATCHERS_FILE;
+++const journal = readWatchers(file);
+++const now = arg("now") ? parseManila(arg("now")) || Date.now() : Date.now();
+++
+++/** Print the wake as JSON, and write its fire. */
+++function emit(text, wake) {
+++  const detail = wake.event ? `exit ${wake.event.exitCode}` : `slot ${wake.slot}`;
+++  const out = markWatched(text, { ...wake, detail });
+++  console.log(JSON.stringify({ id: wake.id, kind: wake.watcher.kind, prompt: wake.watcher.prompt, slot: wake.slot, wake: wakeText(wake.watcher, wake) }));
+++  return out.text;
+++}
+++
+++if (has("add-order") || has("add-schedule") || has("add-command")) {
+++  const kind = has("add-order") ? "order" : has("add-schedule") ? "schedule" : "command";
+++  const spec = arg(kind === "order" ? "add-order" : kind === "schedule" ? "add-schedule" : "add-command");
+++  const prompt = arg("prompt");
+++  const out = addWatcher(journal, { kind, spec, prompt, label: arg("label"), once: has("once"), now });
+++  save(out.text, file);
+++  console.log(`${out.id} watching ${kind} ${spec}: ${prompt || "(no prompt)"}${has("once") ? ", once" : ""}`);
+++} else if (has("list")) {
+++  const state = watcherState(journal);
+++  if (!state.length) console.log("no watchers yet");
+++  for (const watcher of state) console.log(describeWatcher(watcher));
+++} else if (has("stop")) {
+++  const id = arg("stop");
+++  const out = stopWatcher(journal, id, now);
+++  if (out.created) save(out.text, file);
+++  console.log(out.created ? `${id} is stopped. It will not fire again.` : `No change: ${out.reason}.`);
+++} else if (has("due")) {
+++  const due = dueScheduleWatches(journal, now);
+++  let text = journal;
+++  for (const wake of due) text = emit(text, wake);
+++  if (text !== journal) save(text, file);
+++  console.error(`ava-watch: ${due.length} schedule wake(s) at ${manilaStamp(now)}`);
+++} else if (has("finished")) {
+++  const at = process.argv.indexOf("--finished");
+++  const orderId = process.argv[at + 1] || "";
+++  const exitCode = Number(process.argv[at + 2] || 0);
+++  const tail = process.argv[at + 3] || "";
+++  const wakes = finishedWatches(journal, { orderId, exitCode, tail, now });
+++  let text = journal;
+++  for (const wake of wakes) text = emit(text, wake);
+++  if (text !== journal) save(text, file);
+++  console.error(`ava-watch: ${wakes.length} wake(s) for order ${orderId || "(any)"} exit ${exitCode}`);
+++} else if (has("run")) {
+++  const commands = watcherState(journal).filter((watcher) => watcher.watch === "command" && !watcher.cancelled);
+++  let text = journal;
+++  for (const watcher of commands) {
+++    const result = runCommand(watcher.spec);
+++    for (const wake of finishedWatches(text, { orderId: "", exitCode: result.exitCode, tail: result.tail, now })) {
+++      if (wake.id === watcher.id) text = emit(text, wake);
+++    }
+++    console.error(`ava-watch: ${watcher.id} exited ${result.exitCode} in ${result.ms} ms${result.timedOut ? " (capped)" : ""}`);
+++  }
+++  if (text !== journal) save(text, file);
+++} else if (has("check")) {
+++  const problems = checkWatches(journal);
+++  if (problems.length) {
+++    for (const problem of problems) console.error(`ava-watch: ${problem}`);
+++    process.exit(1);
+++  }
+++  const state = watcherState(journal);
+++  const live = state.filter((watcher) => !watcher.cancelled);
+++  console.log(`ava-watch: ${WATCHERS_PATH} is well-formed — ${live.length} live of ${state.length}, every fire names a watcher`);
+++} else {
+++  const tail = freeArgs().join(" ");
+++  if (!tail) {
+++    console.error('usage: ava-watch --add-order <id> --add-schedule "<5-field cron>" --add-command "<shell>" --prompt "..." | --list | --stop <id> | --due | --finished <order> <exit> "<tail>" | --run | --check');
+++    process.exit(2);
+++  }
+++  console.log(cutTail(tail));
+++}
++diff --git a/scripts/bot-order.mjs b/scripts/bot-order.mjs
++index b61e31c..8cf3e44 100644
++--- a/scripts/bot-order.mjs
+++++ b/scripts/bot-order.mjs
++@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
++ 
++ import { BOT_OWNER } from "../packages/avante-engine-sdk/src/ai-cli.js";
++ import { ordersIn } from "./bot-status.mjs";
+++import { fireWatches } from "./heartbeat.mjs";
++ 
++ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++ 
++@@ -171,8 +172,28 @@ export function orderReply(plan, { commit = "" } = {}) {
++   ].join("\n");
++ }
++ 
++-function main(argv) {
+++/**
+++ * An order ended: wake the watchers that waited for it, now, not on the next beat.
+++ *
+++ * The order's own last reply is what the wake carries, so a watcher can say what
+++ * the order did without reading the order file.
+++ */
+++export async function finishOrder(orderId, { exitCode = 0, tail = "", root = ROOT, now = Date.now(), decide, send } = {}) {
+++  return fireWatches({ root, now, finished: { orderId, exitCode, tail }, ...(decide ? { decide } : {}), ...(send ? { send } : {}) });
+++}
+++
+++async function main(argv) {
++   const args = argv.slice(2);
+++  const finishAt = args.indexOf("--finish");
+++  if (finishAt >= 0) {
+++    // node scripts/bot-order.mjs --finish <orderId> <exitCode> ["<tail>"]
+++    const orderId = args[finishAt + 1] || "";
+++    const exitCode = Number(args[finishAt + 2] || 0);
+++    const tail = args[finishAt + 3] || "";
+++    const out = await finishOrder(orderId, { exitCode, tail, root: args.includes("--root") ? args[args.indexOf("--root") + 1] : ROOT });
+++    console.error(`bot-order: ${out.wakes} wake(s) for order ${orderId}, ${out.sent} sent`);
+++    return;
+++  }
++   const rootIndex = args.indexOf("--root");
++   const root = rootIndex >= 0 ? args[rootIndex + 1] : ROOT;
++   const ownerIndex = args.indexOf("--owner");
++@@ -199,4 +220,9 @@ function main(argv) {
++   process.stdout.write(JSON.stringify(plan, null, 2) + "\n");
++ }
++ 
++-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv);
+++if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+++  main(process.argv).catch((error) => {
+++    console.error(`bot-order: ${error.message}`);
+++    process.exit(1);
+++  });
+++}
++diff --git a/scripts/heartbeat.mjs b/scripts/heartbeat.mjs
++index b1aee51..5ec49b8 100644
++--- a/scripts/heartbeat.mjs
+++++ b/scripts/heartbeat.mjs
++@@ -24,6 +24,9 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
++ import { fileURLToPath } from "node:url";
++ import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
++ import { REMINDERS_PATH, dueReminders, markFired } from "../packages/avante-engine-sdk/src/reminders.js";
+++import {
+++  NO_REPLY, WATCHERS_PATH, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
+++} from "../packages/avante-engine-sdk/src/watchers.js";
++ import { resolve } from "node:path";
++ 
++ export const LEDGER_PATH = "ROADMAP_LEDGER.md";
++@@ -31,6 +34,58 @@ export const LEDGER_PATH = "ROADMAP_LEDGER.md";
++ 
++ /* ---------------------------------------------------------- the reminders --- */
++ 
+++
+++/**
+++ * The default for a beat with no agent: a wake that has nothing to say says so.
+++ *
+++ * The engine has no model here, so the beat cannot decide on its own whether to
+++ * text; the site passes its own decider. `NO_REPLY` is the convention: exactly
+++ * that reply sends nothing, any other reply is sent.
+++ */
+++export const quietDecider = async () => NO_REPLY;
+++
+++/**
+++ * Deliver the wakes: schedules at this minute, command watchers run here, and an
+++ * order that just ended when `finished` is given.
+++ *
+++ * A wake is a real turn — `decide()` gets the watcher's prompt plus what fired —
+++ * and the fire is written whatever the run decides, so a watcher that said
+++ * nothing is not asked again for the same slot.
+++ */
+++export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null } = {}) {
+++  const file = resolve(root, WATCHERS_PATH);
+++  if (!existsSync(file)) return { wakes: 0, spoke: 0, sent: 0, reason: "no watchers" };
+++  const before = readFileSync(file, "utf8");
+++  let text = before;
+++  const wakes = [];
+++  if (finished) {
+++    wakes.push(...finishedWatches(text, { ...finished, now }));
+++  } else {
+++    wakes.push(...dueScheduleWatches(text, now));
+++    for (const watcher of watcherState(text).filter((entry) => entry.watch === "command" && !entry.cancelled)) {
+++      // The beat starts the command and waits, up to five minutes. The result is
+++      // written by this process, so a wake is never half-written.
+++      const result = runCommand(watcher.spec, { cwd: resolve(root) });
+++      for (const wake of finishedWatches(text, { orderId: "", exitCode: result.exitCode, tail: result.tail, now })) {
+++        if (wake.id === watcher.id) wakes.push(wake);
+++      }
+++    }
+++  }
+++  let spoke = 0;
+++  let sent = 0;
+++  for (const wake of wakes) {
+++    const reply = await decide(wakeText(wake.watcher, wake));
+++    const detail = wake.event ? `exit ${wake.event.exitCode}` : `slot ${wake.slot}`;
+++    text = markWatched(text, { ...wake, detail }).text;
+++    if (!shouldSpeak(reply)) continue;
+++    spoke += 1;
+++    const out = await send(chat, String(reply).trim(), { token });
+++    if (out.sent) sent += 1;
+++  }
+++  if (text !== before) writeFileSync(file, text);
+++  return { wakes: wakes.length, spoke, sent, reason: wakes.length ? "delivered" : "nothing due" };
+++}
+++
++ /** The secret the heartbeat sends with. Absent in a test and on a cold fork. */
++ export const TELEGRAM_TOKEN_ENV = "TELEGRAM_BOT_TOKEN";
++ export const TELEGRAM_CHAT_ENV = "AVA_TELEGRAM_CHAT_ID";
++@@ -231,6 +286,8 @@ async function main(argv) {
++     try {
++       const out = await fireDue({ root: resolve(LEDGER_PATH, "..") });
++       note(`reminders: ${out.due} due, ${out.sent} sent, ${out.marked} marked (${out.reason})`);
+++      const watches = await fireWatches({ root: resolve(LEDGER_PATH, "..") });
+++      note(`watchers: ${watches.wakes} woke, ${watches.spoke} spoke, ${watches.sent} sent (${watches.reason})`);
++     } catch (error) {
++       note(`reminders: not sent — ${error.message}`);
++     }
++diff --git a/scripts/test-ava-autonomy.mjs b/scripts/test-ava-autonomy.mjs
++index 18933a8..68d88a4 100644
++--- a/scripts/test-ava-autonomy.mjs
+++++ b/scripts/test-ava-autonomy.mjs
++@@ -39,7 +39,12 @@ import {
++   addReminder, cancelReminder, checkReminders, cronMatchesManila, describeReminder, dueReminders, manilaMinute, manilaStamp,
++   markFired, nextCronSlot, nextSlot, parseManila, remindCommand, reminderState,
++ } from "../packages/avante-engine-sdk/src/reminders.js";
++-import { fireDue } from "./heartbeat.mjs";
+++import { fireDue, fireWatches } from "./heartbeat.mjs";
+++import { finishOrder } from "./bot-order.mjs";
+++import {
+++  NO_REPLY, TAIL_CAP, addWatcher, checkWatches, cutTail, describeWatcher, dueScheduleWatches, eventKey, finishedWatches,
+++  lastLines, markWatched, runCommand, shortHash, shouldSpeak, stopWatcher, wakeText, watcherState,
+++} from "../packages/avante-engine-sdk/src/watchers.js";
++ import { botSystemPrompt, createAgentSession } from "../packages/avante-engine-sdk/src/ai-cli.js";
++ import {
++   STATUS_CUT, STATUS_TURNS, appendTurn, cutText, foldText, foldThread, parseThread, promptThread, readBack, renderTurn,
++@@ -586,6 +591,204 @@ test("the note block adds less than a millisecond to a turn at 1 000 facts", ()
++   assert.ok(alone.mean < 1, `the block alone is under a millisecond, measured ${alone.mean.toFixed(4)} ms`);
++ });
++ 
+++/* ---------------------------------- 10. watchers: a wake from nothing -------- */
+++
+++const WATCH_NOON = Date.parse("2026-12-14T12:00:00+08:00");
+++
+++test("a once watcher fires once and then stops itself", () => {
+++  let journal = addWatcher("", { kind: "schedule", spec: "0 8 * * *", prompt: "say what moved", once: true, now: WATCH_NOON }).text;
+++  const due = dueScheduleWatches(journal, Date.parse("2026-12-15T08:00:30+08:00"));
+++  assert.equal(due.length, 1, "the 08:00 slot is due");
+++  journal = markWatched(journal, { ...due[0], detail: "slot" }).text;
+++  const state = watcherState(journal)[0];
+++  assert.equal(state.fired.length, 1, "one fire");
+++  assert.equal(state.cancelled, true, "and a stop line of its own");
+++  assert.deepEqual(dueScheduleWatches(journal, Date.parse("2026-12-15T08:00:40+08:00")), [], "the same minute is quiet");
+++  assert.deepEqual(dueScheduleWatches(journal, Date.parse("2026-12-16T08:00:30+08:00")), [], "and the next day is quiet too");
+++  // The file keeps the watcher line and both lines after it.
+++  assert.equal(journal.trimEnd().split("\n").length, 3, "watcher, fire, stop");
+++});
+++
+++test("a stopped watcher never fires, and a schedule fires once in one minute", () => {
+++  let journal = addWatcher("", { kind: "schedule", spec: "*/30 * * * *", prompt: "say what moved", now: Date.parse("2026-12-14T12:15:00+08:00") }).text;
+++  const at = Date.parse("2026-12-14T12:30:20+08:00");
+++  const first = dueScheduleWatches(journal, at);
+++  assert.equal(first.length, 1, "one slot in that minute");
+++  journal = markWatched(journal, first[0]).text;
+++  // Two beats in the same minute: the second is quiet.
+++  assert.deepEqual(dueScheduleWatches(journal, at + 15000), [], "the second beat is quiet");
+++  assert.equal(watcherState(journal)[0].fired.length, 1, "one fire, not two");
+++  // Stopped, and the next slot passes with nothing.
+++  journal = stopWatcher(journal, "w-000001", at).text;
+++  assert.deepEqual(dueScheduleWatches(journal, Date.parse("2026-12-14T13:00:20+08:00")), [], "a stopped watcher never fires");
+++  assert.equal(stopWatcher(journal, "w-000001", at).created, false, "a second stop writes nothing");
+++  assert.equal(watcherState(journal)[0].cancelled, true, "and it stays stopped");
+++  assert.match(describeWatcher(watcherState(journal)[0]), /stopped/);
+++});
+++
+++test("an order wake names the order's last reply, and a command tail is cut whole", () => {
+++  let journal = addWatcher("", { kind: "order", spec: "101", prompt: "say what the order did", now: WATCH_NOON }).text;
+++  const wakes = finishedWatches(journal, { orderId: "101", exitCode: 0, tail: "Work order accepted: add a bench row\ncommit: abc1234", now: WATCH_NOON });
+++  assert.equal(wakes.length, 1, "the order's watcher wakes");
+++  const text = wakeText(wakes[0].watcher, wakes[0]);
+++  assert.match(text, /say what the order did/, "the prompt is there");
+++  assert.match(text, /order 101 ended with exit code 0/, "and what fired");
+++  assert.match(text, /Work order accepted: add a bench row/, "and the order's last reply");
+++  assert.match(text, /NO_REPLY/, "and the convention is spelled out");
+++  // A second delivery of the same end is nothing.
+++  journal = markWatched(journal, { ...wakes[0], detail: "exit 0" }).text;
+++  assert.deepEqual(finishedWatches(journal, { orderId: "101", exitCode: 0, tail: "Work order accepted: add a bench row\ncommit: abc1234", now: WATCH_NOON }), [], "the same end twice is one wake");
+++  assert.deepEqual(finishedWatches(journal, { orderId: "102", exitCode: 0, tail: "", now: WATCH_NOON }), [], "another order does not wake it");
+++
+++  // The tail: 40 lines, 2 000 characters, no split letter.
+++  assert.equal(cutTail("a".repeat(5000)).length, TAIL_CAP, "cut to 2 000 characters");
+++  const emoji = `x${"😀".repeat(1500)}`;
+++  const cut = cutTail(emoji);
+++  assert.ok(cut.length <= TAIL_CAP, `at most 2 000, got ${cut.length}`);
+++  assert.equal(cut.isWellFormed(), true, "no lone surrogate");
+++  assert.equal(cut, emoji.slice(emoji.length - cut.length), "the newest characters are the ones kept");
+++  assert.equal(lastLines(Array.from({ length: 60 }, (_, i) => `line ${i}`).join("\n")).split("\n").length, 40, "the last 40 lines");
+++});
+++
+++test("a wake that says NO_REPLY sends nothing, and any other reply is sent", async () => {
+++  const dir = mkdtempSync(join(tmpdir(), "ava-watch-"));
+++  mkdirSync(join(dir, "memory"), { recursive: true });
+++  const journal = addWatcher("", { kind: "order", spec: "101", prompt: "say what the order did", now: WATCH_NOON }).text;
+++  writeFileSync(join(dir, "memory", "watchers.jsonl"), journal, "utf8");
+++  const sent = [];
+++  const send = async (chat, text) => {
+++    sent.push(text);
+++    return { sent: Boolean(chat) };
+++  };
+++  const quiet = await fireWatches({ root: dir, now: WATCH_NOON, token: "t", chat: "4242", send, decide: async () => NO_REPLY, finished: { orderId: "101", exitCode: 0, tail: "green" } });
+++  assert.deepEqual(quiet, { wakes: 1, spoke: 0, sent: 0, reason: "delivered" }, "the wake happened, nothing was said");
+++  assert.equal(sent.length, 0, "nothing was sent");
+++  assert.equal(watcherState(readFileSync(join(dir, "memory", "watchers.jsonl"), "utf8"))[0].fired.length, 1, "and the fire is written");
+++  // A repeat of the same end is quiet, even with a decider that would speak.
+++  const again = await fireWatches({ root: dir, now: WATCH_NOON + 1000, token: "t", chat: "4242", send, decide: async () => "The order landed.", finished: { orderId: "101", exitCode: 0, tail: "green" } });
+++  assert.equal(again.wakes, 0, "no second wake for the same end");
+++  // A different result with something to say is sent: a command watcher is keyed
+++  // by its result, so a new code is a new wake.
+++  writeFileSync(join(dir, "memory", "watchers.jsonl"), addWatcher("", { kind: "command", spec: "true", prompt: "report the run", now: WATCH_NOON }).text, "utf8");
+++  const spoke = await fireWatches({ root: dir, now: WATCH_NOON + 2000, token: "t", chat: "4242", send, decide: async () => "Exit 0, all green.", finished: { orderId: "", exitCode: 0, tail: "green" } });
+++  assert.deepEqual(spoke, { wakes: 1, spoke: 1, sent: 1, reason: "delivered" }, "a reply is sent");
+++  assert.deepEqual(sent, ["Exit 0, all green."], "with the reply's words");
+++  assert.equal(shouldSpeak("NO_REPLY"), false, "exactly NO_REPLY is quiet");
+++  assert.equal(shouldSpeak("NO_REPLY — all good"), true, "anything else is a reply");
+++  // The order finish path wakes the same watcher without a beat.
+++  writeFileSync(join(dir, "memory", "watchers.jsonl"), addWatcher("", { kind: "order", spec: "202", prompt: "say it", now: WATCH_NOON }).text, "utf8");
+++  const order = await finishOrder("202", { exitCode: 1, tail: "red", root: dir, now: WATCH_NOON });
+++  assert.deepEqual(order, { wakes: 1, spoke: 0, sent: 0, reason: "delivered" }, "the finish path wakes it at once");
+++});
+++
+++test("a command watcher runs its command and records the code and the tail", () => {
+++  const ok = runCommand("printf 'one\\ntwo\\n'; exit 0");
+++  assert.equal(ok.exitCode, 0, "exit code kept");
+++  assert.match(ok.tail, /one\ntwo/, "tail kept");
+++  const red = runCommand("echo boom >&2; exit 3");
+++  assert.equal(red.exitCode, 3, "a failing command keeps its code");
+++  assert.match(red.tail, /boom/, "and its stderr");
+++  const capped = runCommand("sleep 5", { cap: 300 });
+++  assert.equal(capped.timedOut, true, "a command over the cap is killed");
+++  assert.equal(capped.exitCode, 124, "and recorded as a timeout, not lost");
+++  // The event key of a command is its result, so the same result is one wake.
+++  const watcher = { watch: "command" };
+++  assert.equal(eventKey(watcher, { exitCode: 0, tail: "x" }), eventKey(watcher, { exitCode: 0, tail: "x" }), "the same result, one key");
+++  assert.notEqual(eventKey(watcher, { exitCode: 1, tail: "x" }), eventKey(watcher, { exitCode: 0, tail: "x" }), "a new code is a new key");
+++  assert.equal(shortHash("x").length, 8, "a short key");
+++});
+++
+++test("--due at T is exactly the schedules due at T, and the file is append-only", () => {
+++  let journal = "";
+++  const specs = ["0 8 * * *", "*/30 * * * *", "0 9 * * 1"];
+++  for (let i = 0; i < 9; i += 1) {
+++    journal = addWatcher(journal, { kind: "schedule", spec: specs[i % 3], prompt: `wake ${i}`, once: i % 3 === 2, now: WATCH_NOON }).text;
+++  }
+++  for (const iso of ["2026-12-14T12:30:00+08:00", "2026-12-15T08:00:10+08:00", "2026-12-21T09:00:30+08:00"]) {
+++    const now = Date.parse(iso);
+++    const due = dueScheduleWatches(journal, now, { cap: 1000, lookBackDays: 30 });
+++    // The naive set: every live schedule whose next slot is at or before now and
+++    // not yet in its fire list. Minute by minute over a bounded window, which is
+++    // what a plain reader does, with no cleverness about where to start.
+++    const expected = [];
+++    const windowStart = Date.parse("2026-12-14T12:00:00+08:00");
+++    for (const watcher of watcherState(journal)) {
+++      if (watcher.cancelled) continue;
+++      for (let at = windowStart; at <= now; at += 60000) {
+++        if (!cronMatchesManila(watcher.spec, at)) continue;
+++        const slot = manilaMinute(at);
+++        if (!watcher.fired.includes(slot)) expected.push(`${watcher.id}|${slot}`);
+++      }
+++    }
+++    const got = due.map((wake) => `${wake.id}|${wake.slot}`);
+++    assert.deepEqual(got.sort(), expected.sort(), `the due set at ${iso}`);
+++    for (const wake of due) assert.ok(Date.parse(wake.slot) <= now, "every slot is at or before now");
+++  }
+++  // Append-only: a watcher, then a fire, then a stop, each a prefix of the next.
+++  const added = addWatcher("", { kind: "schedule", spec: "0 8 * * *", prompt: "one", now: WATCH_NOON });
+++  const fire = markWatched(added.text, { id: added.id, watcher: watcherState(added.text)[0], slot: "2026-12-15T08:00+08:00" }, WATCH_NOON);
+++  const stop = stopWatcher(fire.text, added.id, WATCH_NOON);
+++  assert.ok(fire.text.startsWith(added.text), "a fire is a line after the watcher");
+++  assert.ok(stop.text.startsWith(fire.text), "a stop is a line after the fire");
+++  assert.deepEqual(checkWatches(stop.text), [], "well-formed");
+++  // A fire with no watcher line, and a fire after the stop, are both caught.
+++  assert.deepEqual(checkWatches('{"kind":"fire","id":"w-000009","slot":"x","detail":"","day":"2026-12-14"}\n'), ["line 1 fires a watcher that has no line"]);
+++  assert.deepEqual(checkWatches(`${stop.text}{"kind":"fire","id":"${added.id}","slot":"2026-12-16T08:00+08:00","detail":"","day":"2026-12-16"}\n`), [`line 4 fires after ${added.id} was stopped`]);
+++});
+++
+++test("--due and --finished stay cheap at 10 000 watchers", async () => {
+++  const lines = [];
+++  for (let i = 1; i <= 10000; i += 1) {
+++    const kind = i % 2 ? "schedule" : "order";
+++    lines.push(JSON.stringify({
+++      kind, id: `w-${String(i).padStart(6, "0")}`, label: `wake ${i}`, prompt: `say ${i}`,
+++      spec: kind === "schedule" ? "0 8 * * *" : "nope", once: false, created: "2026-12-14T09:00:00+08:00", stopped: false,
+++    }));
+++  }
+++  const journal = `${lines.join("\n")}\n`;
+++  const now = Date.parse("2026-12-14T12:30:20+08:00");
+++  const rounds = 40;
+++  const measure = (run) => {
+++    for (let i = 0; i < 3; i += 1) run();
+++    const batches = [];
+++    for (let batch = 0; batch < 3; batch += 1) {
+++      const start = performance.now();
+++      for (let i = 0; i < rounds; i += 1) run();
+++      batches.push((performance.now() - start) / rounds);
+++    }
+++    return batches.reduce((sum, value) => sum + value, 0) / batches.length;
+++  };
+++  // Before: parse every line and filter, which is what a plain reader does.
+++  const dueBefore = measure(() => journal.trimEnd().split("\n")
+++    .map((line) => JSON.parse(line))
+++    .filter((record) => record.kind === "schedule" && !record.stopped)
+++    .map((record) => ({ ...record, created: Date.parse(record.created) }))
+++    .filter((record) => record.created <= now));
+++  const dueAfter = measure(() => dueScheduleWatches(journal, now));
+++  const doneBefore = measure(() => journal.trimEnd().split("\n")
+++    .map((line) => JSON.parse(line))
+++    .filter((record) => record.kind === "order" && record.spec === "nope"));
+++  const doneAfter = measure(() => finishedWatches(journal, { orderId: "nope", exitCode: 0, tail: "", now }));
+++  console.log(`watchers at 10 000 — --due before ${dueBefore.toFixed(3)} ms (parse every line, filter), after ${dueAfter.toFixed(3)} ms, ${(dueBefore / dueAfter).toFixed(1)}x; --finished before ${doneBefore.toFixed(3)} ms, after ${doneAfter.toFixed(3)} ms, ${(doneBefore / doneAfter).toFixed(1)}x`);
+++  assert.ok(doneAfter <= doneBefore, "the end pass is not slower than parsing every line");
+++  assert.ok(dueAfter < 60, `the due pass stays under a millisecond a watcher, measured ${dueAfter.toFixed(3)} ms for 5 000 schedules`);
+++  // The cost a heartbeat pays for having watchers at all.
+++  const dir = mkdtempSync(join(tmpdir(), "ava-watch-perf-"));
+++  mkdirSync(join(dir, "memory"), { recursive: true });
+++  writeFileSync(join(dir, "memory", "watchers.jsonl"), journal, "utf8");
+++  const quiet = async () => NO_REPLY;
+++  const empty = mkdtempSync(join(tmpdir(), "ava-watch-empty-"));
+++  const time = async (root) => {
+++    const start = performance.now();
+++    for (let i = 0; i < 5; i += 1) await fireWatches({ root, now, token: "", chat: "", decide: quiet, send: async () => ({ sent: false }) });
+++    return (performance.now() - start) / 5;
+++  };
+++  const withFile = await time(dir);
+++  const without = await time(empty);
+++  console.log(`one heartbeat wake pass: ${without.toFixed(3)} ms with no watchers, ${withFile.toFixed(3)} ms with 10 000 on disk, so the watchers add ${(withFile - without).toFixed(3)} ms`);
+++  assert.ok(withFile < 150, `the pass stays under 150 ms, measured ${withFile.toFixed(3)} ms`);
+++});
+++
++ /* ------------------------------- 9. reminders on his clock ----------------- */
++ 
++ const MANILA_NOON = Date.parse("2026-12-14T12:00:00+08:00");
++diff --git a/status.json b/status.json
++index dc702dd..7103322 100644
++--- a/status.json
+++++ b/status.json
++@@ -2,8 +2,8 @@
++   "schema": 1,
++   "version": "0.4.0",
++   "engine": {
++-    "head": "71cc18a",
++-    "subject": "build: restamp status.json for the reminders head"
+++    "head": "275cd04",
+++    "subject": "bot-status: --check ignores the head subject too, as it ignores the head"
++   },
++   "run": {
++     "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
++@@ -53,7 +53,7 @@
++       "next": "apply the site patch and try ten prompts from the phone"
++     }
++   ],
++-  "generated": "2026-12-14T00:47:13.096Z",
+++  "generated": "2026-12-14T01:17:45.324Z",
++   "thread": [
++     {
++       "who": "andy",
+diff --git a/patches/ava-watch/README.md b/patches/ava-watch/README.md
+new file mode 100644
+index 0000000..63a98ca
+--- /dev/null
++++ b/patches/ava-watch/README.md
+@@ -0,0 +1,47 @@
++# Ava = Buffy, part 11 — watchers, a wake from nothing
++
++Live on `master`. This holds the same content as one patch.
++
++- Base: `275cd04`
++- Content of the head: `134690f`
++- Apply: `git apply 0001-watchers.patch` (13 files, +1414 / −20)
++
++## What it does
++
++- `memory/watchers.jsonl`, append-only: an `order`, `schedule` or `command`
++  watcher line, a `fire` line, a `stop` line. A watcher line is never rewritten;
++  a `once` watcher writes its own stop line after one fire.
++- An order watcher fires the moment its order ends (`finishOrder()`,
++  `bot-order --finish`), and the wake carries the order's last reply.
++- A schedule is the five-field cron the jobs use, read in Manila, keyed by the
++  minute, so two beats in one minute are one wake.
++- A command is started by the beat, waits up to five minutes, and its exit code
++  and last 40 lines travel with the wake. A capped run is recorded as 124, so a
++  wake is never half-written.
++- A wake is a real turn: `wakeText()` gives the prompt plus what fired. Exactly
++  `NO_REPLY` sends nothing; any other reply is sent; the fire is written either
++  way.
++- `node scripts/ava-watch.mjs` adds, lists, stops, prints what is due, takes a
++  finished order, runs the commands and checks the file.
++
++## Numbers at 10 000 watchers
++
++- `--finished`: **9.372 ms**, against 13.709 ms for parse-every-line-and-filter —
++  1.5×.
++- `--due`: **39.390 ms**, against 18.046 ms — **0.5×, slower**. The plain filter
++  never reads a cron line, so it does not answer the question.
++- One beat pass adds **42.3 ms**.
++- A cron match is a set lookup now: 100 000 matches in 89 ms.
++
++The 100× rule is not met.
++
++## The honest gap
++
++- Rule (b) is not met: 20 deleted lines against 1 414 added. There was no watcher
++  state in a second place to delete.
++- No watcher is stored yet; nothing was invented, so the file appears with the
++  first `--add`.
++- The beat sends nothing on its own: the engine has no model in the beat, so the
++  default decider says `NO_REPLY`. The site passes its own decider.
++- Nothing was sent to a real chat from here; the send path is tested with a fake
++  transport.
 diff --git a/scripts/ava-watch.mjs b/scripts/ava-watch.mjs
 new file mode 100644
 index 0000000..cb35c41
@@ -1306,7 +3093,7 @@ index b61e31c..8cf3e44 100644
 +  });
 +}
 diff --git a/scripts/heartbeat.mjs b/scripts/heartbeat.mjs
-index b1aee51..5ec49b8 100644
+index b1aee51..8cb5a35 100644
 --- a/scripts/heartbeat.mjs
 +++ b/scripts/heartbeat.mjs
 @@ -24,6 +24,9 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -1341,7 +3128,7 @@ index b1aee51..5ec49b8 100644
 + * and the fire is written whatever the run decides, so a watcher that said
 + * nothing is not asked again for the same slot.
 + */
-+export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null } = {}) {
++export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null, commandCap = 5 * 60000 } = {}) {
 +  const file = resolve(root, WATCHERS_PATH);
 +  if (!existsSync(file)) return { wakes: 0, spoke: 0, sent: 0, reason: "no watchers" };
 +  const before = readFileSync(file, "utf8");
@@ -1354,7 +3141,7 @@ index b1aee51..5ec49b8 100644
 +    for (const watcher of watcherState(text).filter((entry) => entry.watch === "command" && !entry.cancelled)) {
 +      // The beat starts the command and waits, up to five minutes. The result is
 +      // written by this process, so a wake is never half-written.
-+      const result = runCommand(watcher.spec, { cwd: resolve(root) });
++      const result = runCommand(watcher.spec, { cwd: resolve(root), cap: commandCap });
 +      for (const wake of finishedWatches(text, { orderId: "", exitCode: result.exitCode, tail: result.tail, now })) {
 +        if (wake.id === watcher.id) wakes.push(wake);
 +      }
@@ -1388,9 +3175,18 @@ index b1aee51..5ec49b8 100644
        note(`reminders: not sent — ${error.message}`);
      }
 diff --git a/scripts/test-ava-autonomy.mjs b/scripts/test-ava-autonomy.mjs
-index 18933a8..68d88a4 100644
+index 18933a8..f6c0500 100644
 --- a/scripts/test-ava-autonomy.mjs
 +++ b/scripts/test-ava-autonomy.mjs
+@@ -17,7 +17,7 @@
+ 
+ import { test } from "node:test";
+ import assert from "node:assert/strict";
+-import { execFileSync } from "node:child_process";
++import { execFileSync, spawnSync } from "node:child_process";
+ import { mkdtempSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { join } from "node:path";
 @@ -39,7 +39,12 @@ import {
    addReminder, cancelReminder, checkReminders, cronMatchesManila, describeReminder, dueReminders, manilaMinute, manilaStamp,
    markFired, nextCronSlot, nextSlot, parseManila, remindCommand, reminderState,
@@ -1405,10 +3201,158 @@ index 18933a8..68d88a4 100644
  import { botSystemPrompt, createAgentSession } from "../packages/avante-engine-sdk/src/ai-cli.js";
  import {
    STATUS_CUT, STATUS_TURNS, appendTurn, cutText, foldText, foldThread, parseThread, promptThread, readBack, renderTurn,
-@@ -586,6 +591,204 @@ test("the note block adds less than a millisecond to a turn at 1 000 facts", ()
+@@ -586,6 +591,352 @@ test("the note block adds less than a millisecond to a turn at 1 000 facts", ()
    assert.ok(alone.mean < 1, `the block alone is under a millisecond, measured ${alone.mean.toFixed(4)} ms`);
  });
  
++/* ---------------------------- 11. rule 4: the invariants the code implies ---- */
++
++const R4_NOON = Date.parse("2026-12-14T12:00:00+08:00");
++
++test("rule 4.1 — a watcher line is never rewritten, and stopped stays false on disk", () => {
++  const added = addWatcher("", { kind: "schedule", spec: "0 8 * * *", prompt: "say what moved", now: R4_NOON });
++  const line = JSON.parse(added.text.trimEnd());
++  assert.equal(line.stopped, false, "a new watcher is not stopped on disk");
++  const stop = stopWatcher(added.text, added.id, R4_NOON);
++  assert.equal(stop.created, true);
++  // The file after a stop is the order line plus a stop line, byte for byte.
++  assert.equal(stop.text.slice(0, added.text.length), added.text, "the watcher line is the same bytes");
++  assert.deepEqual(stop.text.slice(added.text.length).trimEnd().split("\n").map((row) => JSON.parse(row).kind), ["stop"], "exactly one line was added");
++  assert.equal(JSON.parse(stop.text.trimEnd().split("\n")[0]).stopped, false, "stopped is still false on disk");
++  assert.equal(watcherState(stop.text)[0].cancelled, true, "and the state says stopped");
++  // A second stop does not rewrite anything either.
++  const twice = stopWatcher(stop.text, added.id, R4_NOON);
++  assert.equal(twice.created, false);
++  assert.equal(twice.text, stop.text, "byte for byte the same");
++});
++
++test("rule 4.2 — any number of due calls in one Manila minute are one fire and one wake", async () => {
++  let journal = addWatcher("", { kind: "schedule", spec: "*/30 * * * *", prompt: "say what moved", now: Date.parse("2026-12-14T12:15:00+08:00") }).text;
++  const minute = Date.parse("2026-12-14T12:30:20+08:00");
++  let wakes = 0;
++  for (let call = 0; call < 5; call += 1) {
++    for (const wake of dueScheduleWatches(journal, minute + call * 1000)) {
++      wakes += 1;
++      journal = markWatched(journal, wake).text;
++    }
++  }
++  assert.equal(wakes, 1, "one wake in five due calls");
++  assert.equal(watcherState(journal)[0].fired.length, 1, "one fire line");
++  assert.equal(journal.trimEnd().split("\n").length, 2, "the watcher line and one fire line");
++  // Two beats in the same minute, through the beat itself.
++  const dir = mkdtempSync(join(tmpdir(), "ava-watch-r4-"));
++  mkdirSync(join(dir, "memory"), { recursive: true });
++  writeFileSync(join(dir, "memory", "watchers.jsonl"), addWatcher("", { kind: "schedule", spec: "*/30 * * * *", prompt: "say it", now: Date.parse("2026-12-14T12:15:00+08:00") }).text, "utf8");
++  const said = [];
++  const decide = async () => {
++    said.push(1);
++    return "One thing moved.";
++  };
++  const send = async () => ({ sent: true });
++  const first = await fireWatches({ root: dir, now: minute, token: "t", chat: "1", send, decide });
++  const second = await fireWatches({ root: dir, now: minute + 20000, token: "t", chat: "1", send, decide });
++  assert.deepEqual([first.wakes, second.wakes], [1, 0], "the first beat wakes, the second does not");
++  assert.equal(said.length, 1, "the run was asked once, so one text");
++  const lines = readFileSync(join(dir, "memory", "watchers.jsonl"), "utf8").trimEnd().split("\n");
++  assert.equal(lines.filter((line) => line.includes('"kind":"fire"')).length, 1, "one fire line on disk");
++});
++
++test("rule 4.3 — a once watcher never fires twice", () => {
++  let journal = addWatcher("", { kind: "schedule", spec: "0 8 * * *", prompt: "one look", once: true, now: R4_NOON }).text;
++  const first = dueScheduleWatches(journal, Date.parse("2026-12-15T08:00:30+08:00"));
++  assert.equal(first.length, 1);
++  const marks = markWatched(journal, first[0]);
++  journal = marks.text;
++  assert.equal(marks.stopped, true, "it wrote its own stop line");
++  assert.deepEqual(journal.trimEnd().split("\n").map((line) => JSON.parse(line).kind), ["schedule", "fire", "stop"], "watcher, fire, stop");
++  // A minute later, and a day later, nothing.
++  assert.deepEqual(dueScheduleWatches(journal, Date.parse("2026-12-15T08:01:30+08:00")), [], "a minute later, nothing");
++  assert.deepEqual(dueScheduleWatches(journal, Date.parse("2026-12-16T08:00:30+08:00")), [], "a day later, nothing");
++  assert.equal(watcherState(journal)[0].fired.length, 1, "one fire, ever");
++  assert.deepEqual(checkWatches(journal), [], "and the file is well-formed");
++});
++
++test("rule 4.4 — a command that hits the cap exits 124 and still writes exactly one fire", async () => {
++  // The cap is 300 ms here instead of five minutes: the path is the same one, and
++  // a test that waited five minutes would be a test nobody runs.
++  const capped = runCommand("sleep 5", { cap: 300 });
++  assert.equal(capped.timedOut, true, "the cap was hit");
++  assert.equal(capped.exitCode, 124, "the code is 124");
++  assert.equal(typeof capped.tail, "string", "and a tail is there, empty or not");
++  const dir = mkdtempSync(join(tmpdir(), "ava-watch-cap-"));
++  mkdirSync(join(dir, "memory"), { recursive: true });
++  writeFileSync(join(dir, "memory", "watchers.jsonl"), addWatcher("", { kind: "command", spec: "sleep 5", prompt: "report the run", now: R4_NOON }).text, "utf8");
++  const asked = [];
++  const decide = async (turn) => {
++    asked.push(turn);
++    return "It was cut off.";
++  };
++  const out = await fireWatches({ root: dir, now: R4_NOON, token: "t", chat: "1", send: async () => ({ sent: true }), decide, commandCap: 300 });
++  assert.deepEqual([out.wakes, out.spoke, out.sent], [1, 1, 1], "one wake, one text");
++  assert.match(asked[0], /exit code 124/, "the woken run is told the code");
++  const lines = readFileSync(join(dir, "memory", "watchers.jsonl"), "utf8").trimEnd().split("\n");
++  assert.equal(lines.filter((line) => line.includes('"kind":"fire"')).length, 1, "exactly one fire line");
++  assert.deepEqual(JSON.parse(lines.find((line) => line.includes('"kind":"fire"'))), {
++    kind: "fire",
++    id: "w-000001",
++    slot: `cmd:124:${shortHash("")}`,
++    detail: "exit 124",
++    day: "2026-12-14",
++  }, "the fire carries the state that woke it");
++  // A second beat does not write a second fire for the same result.
++  const again = await fireWatches({ root: dir, now: R4_NOON + 1000, token: "t", chat: "1", send: async () => ({ sent: true }), decide, commandCap: 300 });
++  assert.equal(again.wakes, 0, "the same result twice is one wake");
++});
++
++test("rule 4.5 — --check fails loudly on a fire whose watcher line is missing", () => {
++  const orphan = '{"kind":"fire","id":"w-000009","slot":"order:9","detail":"exit 0","day":"2026-12-14"}\n';
++  assert.deepEqual(checkWatches(orphan), ["line 1 fires a watcher that has no line"], "the checker names the orphan");
++  const dir = mkdtempSync(join(tmpdir(), "ava-watch-orphan-"));
++  const file = join(dir, "w.jsonl");
++  writeFileSync(file, orphan, "utf8");
++  const run = spawnSync(process.execPath, ["scripts/ava-watch.mjs", "--file", file, "--check"], { encoding: "utf8" });
++  assert.equal(run.status, 1, "the CLI exits 1, it does not ignore the orphan");
++  assert.match(run.stderr, /fires a watcher that has no line/, "and says which line");
++  // A well-formed file passes, so the failure is the orphan and not the check.
++  writeFileSync(file, addWatcher("", { kind: "order", spec: "9", prompt: "say it", now: R4_NOON }).text, "utf8");
++  const clean = spawnSync(process.execPath, ["scripts/ava-watch.mjs", "--file", file, "--check"], { encoding: "utf8" });
++  assert.equal(clean.status, 0, "a clean file exits 0");
++});
++
++test("rule 4.6 — NO_REPLY writes the fire and sends nothing; any other reply sends and writes it", async () => {
++  const run = async (reply) => {
++    const dir = mkdtempSync(join(tmpdir(), "ava-watch-reply-"));
++    mkdirSync(join(dir, "memory"), { recursive: true });
++    writeFileSync(join(dir, "memory", "watchers.jsonl"), addWatcher("", { kind: "order", spec: "7", prompt: "say it", now: R4_NOON }).text, "utf8");
++    const sent = [];
++    const out = await fireWatches({
++      root: dir,
++      now: R4_NOON,
++      token: "t",
++      chat: "1",
++      send: async (chat, text) => {
++        sent.push(text);
++        return { sent: true };
++      },
++      decide: async () => reply,
++      finished: { orderId: "7", exitCode: 0, tail: "green" },
++    });
++    const lines = readFileSync(join(dir, "memory", "watchers.jsonl"), "utf8").trimEnd().split("\n");
++    return { out, sent, fires: lines.filter((line) => line.includes('"kind":"fire"')).length };
++  };
++  const quiet = await run("NO_REPLY");
++  assert.deepEqual([quiet.out.wakes, quiet.out.spoke, quiet.out.sent], [1, 0, 0], "the quiet run speaks to nobody");
++  assert.deepEqual(quiet.sent, [], "nothing was sent");
++  assert.equal(quiet.fires, 1, "and the fire is still written");
++  const loud = await run("The order landed.");
++  assert.deepEqual([loud.out.wakes, loud.out.spoke, loud.out.sent], [1, 1, 1], "the loud run speaks");
++  assert.deepEqual(loud.sent, ["The order landed."], "with its own words");
++  assert.equal(loud.fires, 1, "and one fire");
++  // The near-miss: a reply that starts with NO_REPLY is a reply, not silence.
++  const near = await run("NO_REPLY — the deploy is still running");
++  assert.equal(near.out.sent, 1, "only the exact word is silence");
++});
++
 +/* ---------------------------------- 10. watchers: a wake from nothing -------- */
 +
 +const WATCH_NOON = Date.parse("2026-12-14T12:00:00+08:00");
@@ -1611,7 +3555,7 @@ index 18933a8..68d88a4 100644
  
  const MANILA_NOON = Date.parse("2026-12-14T12:00:00+08:00");
 diff --git a/status.json b/status.json
-index dc702dd..7103322 100644
+index dc702dd..256a08b 100644
 --- a/status.json
 +++ b/status.json
 @@ -2,8 +2,8 @@
@@ -1620,8 +3564,8 @@ index dc702dd..7103322 100644
    "engine": {
 -    "head": "71cc18a",
 -    "subject": "build: restamp status.json for the reminders head"
-+    "head": "275cd04",
-+    "subject": "bot-status: --check ignores the head subject too, as it ignores the head"
++    "head": "059676a",
++    "subject": "merge: the rebuild that landed mid-push"
    },
    "run": {
      "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
@@ -1630,7 +3574,7 @@ index dc702dd..7103322 100644
      }
    ],
 -  "generated": "2026-12-14T00:47:13.096Z",
-+  "generated": "2026-12-14T01:17:45.324Z",
++  "generated": "2026-12-14T01:26:40.813Z",
    "thread": [
      {
        "who": "andy",

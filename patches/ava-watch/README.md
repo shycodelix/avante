@@ -3,8 +3,8 @@
 Live on `master`. This holds the same content as one patch.
 
 - Base: `275cd04`
-- Content of the head: `134690f`
-- Apply: `git apply 0001-watchers.patch` (13 files, +1414 / −20)
+- Content of the head: `4a9de4f` (rule 4 added on top of `134690f`)
+- Apply: `git apply 0001-watchers.patch`
 
 ## What it does
 
@@ -45,3 +45,14 @@ The 100× rule is not met.
   default decider says `NO_REPLY`. The site passes its own decider.
 - Nothing was sent to a real chat from here; the send path is tested with a fake
   transport.
+
+## Rule 4
+
+Six invariant tests, section 11 of `scripts/test-ava-autonomy.mjs`: a watcher
+line is never rewritten; one fire per slot across any number of `--due` calls and
+two beats in a minute; a `once` watcher never fires twice; a capped command exits
+124 and writes exactly one fire; `--check` exits 1 on an orphan fire; `NO_REPLY`
+writes the fire and sends nothing. All six pass.
+
+Two limits are written in `docs/ava-watchers.md`: the cap kills the command but
+not children it forks, and two writers at the same instant are last-write-wins.
