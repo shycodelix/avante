@@ -1,0 +1,50 @@
+diff --git a/packages/avante-engine/src/agent.js b/packages/avante-engine/src/agent.js
+index c5607ce..6a3b2af 100644
+--- a/packages/avante-engine/src/agent.js
++++ b/packages/avante-engine/src/agent.js
+@@ -983,7 +983,10 @@ export function contextFromStatus(data) {
+       ? status.orders.filter((order) => order && order.state !== "closed" && order.state !== "done")
+       : [],
+     sync: { line: String(status.sync?.line || "") },
+-    memory: Array.isArray(status.memory) ? status.memory.map(String).slice(0, 20) : [],
++    // The notes Ava keeps, as the engine publishes them in `memory`. The newest
++    // 60 are kept and the oldest drop first, the same way her own prompt block
++    // drops them, so a note saved in a later turn is never the one cut.
++    memory: Array.isArray(status.memory) ? status.memory.map(String).slice(-60) : [],
+     tasks: Array.isArray(status.tasks)
+       ? status.tasks
+           .filter((task) => task && task.state !== "done" && task.state !== "closed")
+diff --git a/scripts/test-telegram-webhook.mjs b/scripts/test-telegram-webhook.mjs
+index afc658c..85127cd 100644
+--- a/scripts/test-telegram-webhook.mjs
++++ b/scripts/test-telegram-webhook.mjs
+@@ -22,6 +22,7 @@ import test from "node:test";
+ import assert from "node:assert/strict";
+ 
+ import { POST, GET } from "../app/api/telegram/webhook/route.server.js";
++import { botSystemPrompt, contextFromStatus } from "../packages/avante-engine/src/agent.js";
+ 
+ const ORIGIN = "https://site.test";
+ const SECRET = "s3cret-webhook-value";
+@@ -339,3 +340,21 @@ test("/jobs pause asks the worker, and says it did when the dispatch is refused"
+   assert.equal(dispatch.body.client_payload.command, "/jobs pause 1");
+   setEnv({ GH_DISPATCH_TOKEN: undefined });
+ });
++
++test("the engine's notes reach the prompt, once each, newest kept", () => {
++  // The pure half: the transport caches `status.json` for a minute, so the cap
++  // and the order are held here on the functions the route calls, not on a
++  // fetch the cache could answer from an earlier test.
++  const status = { ...STATUS, memory: Array.from({ length: 70 }, (_, i) => `fact ${i}`) };
++  const context = contextFromStatus(status);
++  assert.equal(context.memory.length, 60, "the cap holds at 60 notes");
++  assert.equal(context.memory[0], "fact 10", "the oldest note kept is the 61st newest");
++  assert.equal(context.memory.at(-1), "fact 69", "the newest note is kept");
++  const system = botSystemPrompt(context);
++  assert.match(system, /What you already know/, "the notes are their own block");
++  const written = system.split("\n").map((line) => line.trim()).filter((line) => /^- fact \d+$/.test(line));
++  assert.equal(written.length, 60, "each note is written once");
++  assert.equal(new Set(written).size, 60, "no note is repeated");
++  assert.equal(system.includes("- fact 9\n"), false, "notes past the cap are cut");
++  assert.equal(botSystemPrompt(contextFromStatus({ ...STATUS, memory: [] })).includes("What you already know"), false, "no notes, no block");
++});
