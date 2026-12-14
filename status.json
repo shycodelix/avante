@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "526e612",
-    "subject": "ledger: R-074, the thread published in status.json, and patch 0002"
+    "head": "30e9d56",
+    "subject": "ledger: R-075, reminders in Manila, and their patch set"
   },
   "run": {
     "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
@@ -53,7 +53,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-14T00:44:48.815Z",
+  "generated": "2026-12-14T00:45:55.749Z",
   "thread": [
     {
       "who": "andy",
