@@ -1,0 +1,3 @@
+{"kind":"project","id":"avante","name":"avante","mode":"code","where":"this repo","branch":"master","repo":"https://github.com/shycodelix/avante"}
+{"kind":"project","id":"telegram","name":"telegram","mode":"chat","where":"Telegram, the Ava bridge","branch":"","repo":""}
+{"kind":"source-add","project":"avante","id":"02cccc88690d","path":"memory/sources/avante/02cccc88690de942a37e621b5eefa0234dadc9f785c26e2d0140c840fdaaad3b-ava-handoff.md","bytes":4165,"sha256":"02cccc88690de942a37e621b5eefa0234dadc9f785c26e2d0140c840fdaaad3b"}

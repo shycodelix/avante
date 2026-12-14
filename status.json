@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "e393927",
-    "subject": "docs: R-077 handoff row and the patches/ava-handoff/0001 patch set"
+    "head": "053afe6",
+    "subject": "build: rebuild the avante engine"
   },
   "run": {
     "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
@@ -53,7 +53,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-14T01:42:32.230Z",
+  "generated": "2026-12-14T01:57:34.849Z",
   "thread": [
     {
       "who": "andy",
@@ -109,6 +109,27 @@
       "who": "andy",
       "day": "2026-12-14",
       "text": "Thread piece landed — thanks. Now close the gap you named: the live Telegram reply cannot read a journal file on Vercel, so publish the thread the same way you publish the notes."
+    }
+  ],
+  "projects": [
+    {
+      "name": "avante",
+      "mode": "code",
+      "repo": "https://github.com/shycodelix/avante",
+      "branch": "master",
+      "where": "this repo",
+      "sources": [
+        {
+          "name": "ava-handoff.md",
+          "bytes": 4165
+        }
+      ]
+    },
+    {
+      "name": "telegram",
+      "mode": "chat",
+      "where": "Telegram, the Ava bridge",
+      "sources": []
     }
   ],
   "jobs": [

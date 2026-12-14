@@ -20,6 +20,7 @@
  */
 
 import { appendTurns, parseThread, turnsOf } from "./thread.js";
+import { projectBlock } from "./projects.js";
 
 /** @type {CommandSchema[]} */
 export const COMMANDS = [
@@ -1487,6 +1488,9 @@ export function botSystemPrompt(context = {}) {
       ...context.thread.map((turn) => `${turn.who === "ava" ? "Ava" : "Andy"} (${turn.day || "before"}): ${turn.text}`),
     ].join("\n")
     : "";
+  // The projects are facts about the work, so they go with the facts and not in
+  // the instructions: a source name in them is data, and a source is never read.
+  const projects = projectBlock(Array.isArray(context.projects) ? context.projects : []);
   const memory = Array.isArray(context.memory) && context.memory.length
     ? ["What you already know (do not ask again):", ...context.memory.map((line) => `- ${line}`)].join("\n")
     : "";
@@ -1506,7 +1510,7 @@ export function botSystemPrompt(context = {}) {
     memory,
     "",
     "Facts:",
-    facts,
+    [facts, projects].filter(Boolean).join("\n\n"),
   ]
     .filter(Boolean)
     .join("\n");

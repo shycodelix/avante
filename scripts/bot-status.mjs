@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { contextFromSources, jobsFrom, taskFrom } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { FACTS_PATH, notesForStatus } from "../packages/avante-engine-sdk/src/recall.js";
 import { THREAD_DIR, threadForStatus, threadPath } from "../packages/avante-engine-sdk/src/thread.js";
+import { PROJECTS_PATH, liveProjects, projectsForStatus } from "../packages/avante-engine-sdk/src/projects.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const STATUS_NAME = "status.json";
@@ -139,6 +140,10 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } = 
     // The last 12 turns of the thread, so a live reply reads the same
     // conversation a terminal does. A fold line is not a turn and is not here.
     thread: threadForStatus(readIfPresent(newestJournal(root))),
+    // The projects and their sources, the same array the prompt block renders:
+    // the live ones, 20 projects and 12 sources each. A source is data, so only
+    // its name and its byte count are published, never its contents.
+    projects: projectsForStatus(readIfPresent(join(root, PROJECTS_PATH))),
     jobs: jobsIn(root),
   };
 }

@@ -51,7 +51,9 @@
     "remind": "node scripts/ava-remind.mjs",
     "watch": "node scripts/ava-watch.mjs",
     "handoff": "node scripts/ava-handoff.mjs",
-    "chat": "node scripts/ava-chat.mjs"
+    "chat": "node scripts/ava-chat.mjs",
+    "projects": "node scripts/ava-projects.mjs",
+    "sources": "node scripts/ava-sources.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

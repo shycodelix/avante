@@ -24,6 +24,8 @@ const PARTS = [
   { id: "guards-avante", command: "node", args: ["scripts/check-avante.mjs"] },
   // A handoff is the first thing a fresh agent reads, so its format is a guard.
   { id: "guards-handoff", command: "node", args: ["scripts/ava-handoff.mjs", "--check"] },
+  // A project the prompt names must be a real one, so the store is a guard.
+  { id: "guards-projects", command: "node", args: ["scripts/ava-projects.mjs", "--check"] },
   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
   { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },

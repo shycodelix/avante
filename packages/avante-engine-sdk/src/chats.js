@@ -16,38 +16,26 @@
      readable: archiving hides a chat, it does not delete one word.
    --------------------------------------------------------------------------- */
 
+import { appendLine, oneLine, replayLines } from "./store.js";
+
 /** Where the chat store lives, relative to the repo root. */
 export const CHATS_PATH = "memory/chats.jsonl";
 
 /** One line of the store, fields in one order. */
 export function renderChat(event = {}) {
   const kind = String(event.kind || "chat");
-  if (!["chat", "rename", "archive", "restore"].includes(kind)) throw new Error("chats: a kind is chat, rename, archive or restore");
-  const record = { kind, chat: String(event.chat || ""), title: String(event.title || ""), day: String(event.day || "") };
+  if (!KINDS.includes(kind)) throw new Error("chats: a kind is chat, rename, archive or restore");
+  const record = { kind, chat: oneLine(event.chat, "chats: a chat"), title: oneLine(event.title, "chats: a title"), day: oneLine(event.day, "chats: a day") };
   if (!record.chat) throw new Error("chats: an event needs a chat");
-  for (const value of Object.values(record)) if (/[\r\n]/.test(value)) throw new Error("chats: one event is one line");
   return JSON.stringify(record);
 }
 
-const appendLine = (text, line) => {
-  const body = String(text ?? "");
-  const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
-  return `${prefix}${line}\n`;
-};
+const KINDS = ["chat", "rename", "archive", "restore"];
 
 /** Every chat in the store, in the order it was first seen. */
 export function chatState(text = "") {
-  const body = String(text ?? "");
   const chats = new Map();
-  for (const line of body ? body.split("\n") : []) {
-    if (!line) continue;
-    let record;
-    try {
-      record = JSON.parse(line);
-    } catch {
-      throw new Error("chats: a line is not JSON");
-    }
-    if (!["chat", "rename", "archive", "restore"].includes(record.kind)) throw new Error("chats: a line has no known kind");
+  for (const record of replayLines(text, KINDS, "chats")) {
     if (!record.chat) throw new Error("chats: a line has no chat");
     const entry = chats.get(record.chat) || { chat: record.chat, title: record.chat, archived: false, renamed: 0 };
     if (record.kind === "rename" && record.title) {
