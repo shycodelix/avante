@@ -180,7 +180,9 @@ function main(argv) {
     const facts = (text) => {
       try {
         const { generated: _at, engine, ...rest } = JSON.parse(text);
-        const { head: _head, ...engineRest } = engine || {};
+        // `subject` is the head commit's title, read from git: it moves with
+        // every commit, so it is not a fact about the tree either.
+        const { head: _head, subject: _subject, ...engineRest } = engine || {};
         return JSON.stringify({ ...rest, engine: engineRest });
       } catch {
         return null;
