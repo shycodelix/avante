@@ -203,6 +203,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8d324c1)
+- rebuild the avante engine (ac947f9)
 - restamp status.json after the rebuild that landed mid-push (28a72e2)
 - restamp status.json for the reminders head (71cc18a)
 - rebuild the avante engine (d2c8bf7)
@@ -664,4 +666,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1001 commits scanned -->
+<!-- 1006 commits scanned -->
