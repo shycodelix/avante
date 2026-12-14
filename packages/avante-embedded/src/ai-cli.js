@@ -1478,6 +1478,15 @@ export function statusBrief(context = {}) {
 /** The prompt a lane gets, so a lane can answer about the work without guessing. */
 export function botSystemPrompt(context = {}) {
   const facts = statusBrief(context).replace(/^Avante Engine status, from the engine's own files\.\n?/, "");
+  // The thread before the facts: what was said in the earlier turns of this
+  // conversation, oldest first, one line each. A turn cut by the publisher ends
+  // in `…`, so a reader knows the rest is in the journal.
+  const thread = Array.isArray(context.thread) && context.thread.length
+    ? [
+      "What was said before (earlier turns of this thread, oldest first):",
+      ...context.thread.map((turn) => `${turn.who === "ava" ? "Ava" : "Andy"} (${turn.day || "before"}): ${turn.text}`),
+    ].join("\n")
+    : "";
   const memory = Array.isArray(context.memory) && context.memory.length
     ? ["What you already know (do not ask again):", ...context.memory.map((line) => `- ${line}`)].join("\n")
     : "";
@@ -1493,6 +1502,7 @@ export function botSystemPrompt(context = {}) {
     "Answer from the facts below. If a fact is missing, say it is not recorded yet and name the file or command that would record it.",
     "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
     "Name the lane and the model that answered; the transport adds that line.",
+    thread,
     memory,
     "",
     "Facts:",

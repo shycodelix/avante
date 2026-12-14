@@ -95,10 +95,27 @@ export function foldsOf(records = []) {
   return records.filter((record) => record.kind === "fold");
 }
 
+/**
+ * The highest turn id in the journal, read from the end of the text.
+ *
+ * The append path used to parse the whole journal to find the highest id and to
+ * look for a duplicate. Ids only go up, so the last turn line answers both, and
+ * 10 000 turns cost what one turn costs.
+ */
+export function lastTurnId(text = "") {
+  let top = 0;
+  backLines(String(text), (line) => {
+    if (!line.startsWith('{"kind":"turn"')) return true;
+    const match = /"id":"t-(\d+)"/.exec(line);
+    top = match ? Number(match[1]) : 0;
+    return false;
+  });
+  return top;
+}
+
 /** The next turn id: zero-padded, so ids sort as text and as numbers. */
-export function nextTurnId(records = []) {
-  const top = turnsOf(records).reduce((max, turn) => Math.max(max, Number(String(turn.id).replace(/\D/g, "")) || 0), 0);
-  return `t-${String(top + 1).padStart(6, "0")}`;
+export function nextTurnId(text = "") {
+  return `t-${String(lastTurnId(text) + 1).padStart(6, "0")}`;
 }
 
 /** One turn, as one line. The words are stored as given. */
@@ -131,9 +148,14 @@ const appendLine = (text, line) => {
  * the journal is the same string. That is what makes a retried send safe.
  */
 export function appendTurn(text, turn = {}) {
-  const records = parseThread(text);
-  const id = String(turn.id || nextTurnId(records));
-  if (records.some((record) => record.id === id)) return { text, id, created: false };
+  const top = lastTurnId(text);
+  const id = String(turn.id || `t-${String(top + 1).padStart(6, "0")}`);
+  const number = /^t-(\d+)$/.exec(id);
+  // An id at or below the highest one is already in the file, or is below a
+  // turn that is: either way this append is not a new turn.
+  if (number && Number(number[1]) <= top) return { text, id, created: false };
+  // A hand-made id is not in that order, so it is looked for the long way.
+  if (!number && parseThread(text).some((record) => record.id === id)) return { text, id, created: false };
   const line = renderTurn({ ...turn, id });
   return { text: appendLine(text, line), id, created: true };
 }
@@ -225,7 +247,11 @@ export function tailTurns(text = "", n = KEEP_TURNS) {
   const turns = [];
   backLines(String(text), (line, at) => {
     if (line.startsWith('{"kind":"turn"')) turns.push(parseLine(line, at));
-    else if (!line.startsWith('{"kind":"fold"')) throw new Error(`thread: line ${at + 1} has no known kind`);
+    else if (!line.startsWith('{"kind":"fold"')) {
+      // `at` is a character offset, not a line number: count the lines to it.
+      const line = text.slice(0, at).split("\n").length;
+      throw new Error(`thread: line ${line} has no known kind (expected {"kind":"turn"} or {"kind":"fold"})`);
+    }
     return turns.length < n;
   });
   return { turns: turns.reverse(), fold: null };
@@ -296,6 +322,38 @@ export function readBack(text = "", { day = "", query = "" } = {}) {
     if (words && !turn.text.includes(words)) return false;
     return true;
   });
+}
+
+/** How many turns `status.json` publishes, and how long one may be. */
+export const STATUS_TURNS = 12;
+export const STATUS_CUT = 300;
+
+/** A turn's words on one line, cut to `cut` characters, ending in `…` when cut. */
+export function cutText(text = "", cut = STATUS_CUT) {
+  const flat = String(text).replace(/\s+/g, " ").trim();
+  if (flat.length <= cut) return flat;
+  // Do not cut a character in half: a surrogate pair is one letter.
+  let end = cut - 1;
+  const code = flat.charCodeAt(end - 1);
+  if (code >= 0xd800 && code <= 0xdbff) end -= 1;
+  return `${flat.slice(0, end).trimEnd()}…`;
+}
+
+/**
+ * The thread as `status.json` publishes it: the last `keep` turns, oldest first,
+ * `{ who, day, text }`. `who` is `andy` or `ava`, and a fold line is not a turn,
+ * so it never appears here.
+ *
+ * Read from the end of the journal, so 10 000 turns cost what 12 cost. The same
+ * journal gives the same array, byte for byte.
+ */
+export function threadForStatus(text = "", { keep = STATUS_TURNS, cut = STATUS_CUT } = {}) {
+  const { turns } = tailTurns(String(text), Math.max(1, keep));
+  return turns.map((turn) => ({
+    who: turn.role === "assistant" || /^(ava|buffy)$/i.test(turn.who || "") ? "ava" : "andy",
+    day: turn.day || "",
+    text: cutText(turn.text, cut),
+  }));
 }
 
 /** The journal as a plain list of lines: what a diff shows. */

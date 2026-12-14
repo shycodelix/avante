@@ -33,10 +33,11 @@ import {
   NOTE_CAP, NOTE_OPEN, buildIndex, forgetIds, liveFacts, noteList, notesForStatus, passages, promptBlock, queryIndex, readJournal, saveFact, searchMemory,
 } from "../packages/avante-engine-sdk/src/recall.js";
 import { createPluginHost } from "../packages/avante-engine-sdk/src/plugins/index.js";
-import { collect } from "./bot-status.mjs";
-import { createAgentSession } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { collect, newestJournal } from "./bot-status.mjs";
+import { botSystemPrompt, createAgentSession } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import {
-  appendTurn, foldText, foldThread, parseThread, promptThread, readBack, renderTurn, tailTurns, threadBlock, threadLines, turnsOf,
+  STATUS_CUT, STATUS_TURNS, appendTurn, cutText, foldText, foldThread, parseThread, promptThread, readBack, renderTurn,
+  tailTurns, threadBlock, threadForStatus, threadLines, turnsOf,
 } from "../packages/avante-engine-sdk/src/thread.js";
 
 const table = loadAuthority();
@@ -577,6 +578,114 @@ test("the note block adds less than a millisecond to a turn at 1 000 facts", () 
   const alone = measure(() => promptBlock(journal));
   console.log(`the block alone at 1 000 facts: ${alone.mean.toFixed(4)} ms a turn (batches ${alone.min.toFixed(4)} to ${alone.max.toFixed(4)})`);
   assert.ok(alone.mean < 1, `the block alone is under a millisecond, measured ${alone.mean.toFixed(4)} ms`);
+});
+
+/* ------------------------------- 8. the thread the live bot reads ---------- */
+
+test("the published thread is the last 12 turns, oldest first, newest last", () => {
+  let journal = "";
+  for (let i = 1; i <= 30; i += 1) {
+    journal = appendTurn(journal, { day: `2026-12-${String(10 + (i % 5)).padStart(2, "0")}`, who: i % 2 ? "andy" : "ava", role: i % 2 ? "user" : "assistant", text: `turn ${i}` }).text;
+  }
+  const published = threadForStatus(journal);
+  assert.equal(published.length, STATUS_TURNS, "exactly 12 turns");
+  assert.equal(published[0].text, "turn 19", "the oldest kept is the 12th from the end");
+  assert.equal(published[11].text, "turn 30", "the newest is last");
+  assert.deepEqual(published.map((turn) => turn.who).slice(-2), ["andy", "ava"], "who is andy or ava");
+  assert.equal(published.every((turn) => turn.who === "andy" || turn.who === "ava"), true, "no other name ships");
+  assert.deepEqual(threadForStatus(journal, { keep: 3 }).map((turn) => turn.text), ["turn 28", "turn 29", "turn 30"], "keep N means the last N");
+  assert.deepEqual(threadForStatus(""), [], "an empty journal is an empty thread");
+});
+
+test("a turn is cut at 300 characters and says so, and a letter is never cut in half", () => {
+  const long = "z".repeat(500);
+  assert.equal(cutText(long).length, STATUS_CUT, "a cut turn is 300 characters, the ellipsis included");
+  assert.ok(cutText(long).endsWith("…"), "a cut turn ends with an ellipsis");
+  assert.equal(cutText("short enough"), "short enough", "a short turn is not cut");
+  assert.equal(cutText("x".repeat(300)).endsWith("…"), false, "300 characters exactly is not cut");
+  // A surrogate pair is one letter: the cut never leaves half of one behind.
+  const emoji = `a${"😀".repeat(400)}`;
+  const cut = cutText(emoji);
+  assert.ok(cut.length <= STATUS_CUT, `the cut is at most 300 characters, got ${cut.length}`);
+  assert.equal(cut.isWellFormed(), true, "no lone surrogate after the cut");
+  assert.ok(cut.endsWith("…"));
+  // A line break in the words is one line in the array.
+  assert.equal(cutText("one\ntwo\r\nthree"), "one two three", "one line, the words kept");
+});
+
+test("unicode goes journal to status.json byte for byte, and a fold line is never a turn", () => {
+  const unicode = "Licence: MIT — café ± 3 · 中文, kept as it was given.";
+  let journal = appendTurn("", { day: "2026-12-13", who: "andy", role: "user", text: unicode }).text;
+  journal = appendTurn(journal, { day: "2026-12-13", who: "ava", role: "assistant", text: "Noted." }).text;
+  const published = threadForStatus(journal);
+  assert.equal(published[0].text, unicode, "the words are the same string");
+  // Through JSON, as status.json carries them, and back: the same bytes.
+  assert.equal(JSON.parse(JSON.stringify(published))[0].text, unicode, "survives the file");
+  assert.deepEqual(threadForStatus(journal), published, "the same journal gives the same array twice");
+  assert.deepEqual([...published], [...threadForStatus(journal)], "and it is a fresh array, not a shared one");
+
+  // Fold the first turn away: the fold is a line in the file, not a turn here.
+  const folded = foldThread(journal, { keep: 1, day: "2026-12-14" });
+  assert.equal(folded.created, true, "the fold was written");
+  assert.ok(folded.text.includes('"kind":"fold"'), "the fold is a line of the journal");
+  const afterFold = threadForStatus(folded.text);
+  assert.equal(afterFold.some((turn) => turn.text.startsWith("…") || turn.text.includes("fold")), false, "a fold is not a turn");
+  assert.equal(afterFold[afterFold.length - 1].text, "Noted.", "the open turn is still there");
+  assert.ok(readBack(folded.text, { query: unicode }).length === 1, "the folded turn is still readable in the file");
+});
+
+test("status.json publishes the same thread the journal holds, so a stale file cannot ship", () => {
+  const path = newestJournal(process.cwd());
+  assert.ok(path, "a journal exists for the live bot");
+  const published = JSON.parse(readFileSync("status.json", "utf8")).thread;
+  assert.ok(Array.isArray(published), "status.json carries a thread");
+  assert.deepEqual(published, threadForStatus(readFileSync(path, "utf8")), "status.json equals the journal's last 12 turns");
+  assert.ok(published.length > 0 && published.length <= STATUS_TURNS, `at most 12 turns, got ${published.length}`);
+  assert.equal(published.at(-1).text.startsWith("Thread piece landed"), true, "the newest turn is last");
+});
+
+test("the live prompt carries every published turn exactly once, before the facts", () => {
+  // A fixture shaped like the array status.json publishes.
+  const published = threadForStatus(
+    appendTurn("", { day: "2026-12-13", who: "andy", role: "user", text: "The deploy waits until the card move clears." }).text
+      + appendTurn("", { day: "2026-12-13", who: "ava", role: "assistant", text: "Then I hold the merge." }).text,
+  );
+  const prompt = botSystemPrompt({ memory: ["The note list is in the prompt."], thread: published });
+  assert.ok(prompt.includes("What was said before (earlier turns of this thread, oldest first):"), "the block is named");
+  for (const turn of published) {
+    const line = `${turn.who === "ava" ? "Ava" : "Andy"} (${turn.day}): ${turn.text}`;
+    assert.equal(prompt.split(line).length - 1, 1, `a turn appears once: ${line}`);
+  }
+  assert.ok(prompt.indexOf("What was said before") < prompt.indexOf("What you already know"), "the thread comes before the facts");
+  assert.ok(prompt.indexOf("What was said before") < prompt.indexOf("Facts:"), "the thread comes before the facts");
+  assert.equal(botSystemPrompt({}), botSystemPrompt({ thread: [] }), "no thread and an empty thread are the same prompt");
+});
+
+test("publishing the thread costs the tail, not the whole journal, at 10 000 turns", () => {
+  const lines = [];
+  for (let i = 1; i <= 10000; i += 1) {
+    lines.push(renderTurn({ id: `t-${String(i).padStart(6, "0")}`, day: "2026-12-14", who: i % 2 ? "andy" : "ava", role: i % 2 ? "user" : "assistant", text: `turn ${i} ${"w".repeat(80)}` }));
+  }
+  const journal = `${lines.join("\n")}\n`;
+  const rounds = 200;
+  const measure = (run) => {
+    for (let i = 0; i < 20; i += 1) run();
+    const batches = [];
+    for (let batch = 0; batch < 5; batch += 1) {
+      const start = performance.now();
+      for (let i = 0; i < rounds; i += 1) run();
+      batches.push((performance.now() - start) / rounds);
+    }
+    return batches.reduce((sum, value) => sum + value, 0) / batches.length;
+  };
+  // Before: the old way to get a thread out of a journal — parse all of it.
+  const before = measure(() => journal.trimEnd().split("\n").map((line) => JSON.parse(line)));
+  const after = measure(() => threadForStatus(journal));
+  console.log(`threadForStatus at 10 000 turns — before ${before.toFixed(3)} ms (split and JSON.parse every line), after ${after.toFixed(3)} ms (walk the end, 12 turns), ${(before / after).toFixed(1)}x faster`);
+  assert.ok(after < before, "the tail is faster than the whole journal");
+  const published = threadForStatus(journal);
+  assert.equal(published.length, STATUS_TURNS);
+  assert.equal(published[11].text, `turn 10000 ${"w".repeat(80)}`.slice(0, STATUS_CUT - 1), "the newest turn is last and cut");
 });
 
 /* -------------------------------------------- 6. the notes the bot reads --- */

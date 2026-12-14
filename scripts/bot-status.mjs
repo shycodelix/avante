@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 
 import { contextFromSources, jobsFrom, taskFrom } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { FACTS_PATH, notesForStatus } from "../packages/avante-engine-sdk/src/recall.js";
+import { THREAD_DIR, threadForStatus, threadPath } from "../packages/avante-engine-sdk/src/thread.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const STATUS_NAME = "status.json";
@@ -135,8 +136,26 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } = 
     // The notes the live bot reads, built from the journal above. Capped at 20
     // because the site keeps the first 20 of this array.
     memory: notesForStatus(facts),
+    // The last 12 turns of the thread, so a live reply reads the same
+    // conversation a terminal does. A fold line is not a turn and is not here.
+    thread: threadForStatus(readIfPresent(newestJournal(root))),
     jobs: jobsIn(root),
   };
+}
+
+/**
+ * The journal the live bot answers from: the chat named by `AVANTE_CHAT`, or the
+ * newest file under `memory/threads/`. Missing is an empty thread, not an error.
+ */
+export function newestJournal(root, chat = process.env.AVANTE_CHAT || "") {
+  const dir = join(root, THREAD_DIR);
+  if (chat) {
+    const named = join(root, threadPath(chat));
+    return existsSync(named) ? named : "";
+  }
+  if (!existsSync(dir)) return "";
+  const files = readdirSync(dir).filter((name) => name.endsWith(".jsonl")).sort();
+  return files.length ? join(dir, files[files.length - 1]) : "";
 }
 
 /** The same facts as text, so a diff of the file is readable in review. */

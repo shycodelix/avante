@@ -1,0 +1,11 @@
+{"kind":"turn","id":"t-000001","day":"2026-12-14","who":"andy","role":"user","text":"can you improve Ava so that it is smarter, can decide on things on their own, absorb what they research and code on, auto compacting messages"}
+{"kind":"turn","id":"t-000002","day":"2026-12-14","who":"ava","role":"assistant","text":"Four parts are in, and the head is green where CI ran."}
+{"kind":"turn","id":"t-000003","day":"2026-12-14","who":"andy","role":"user","text":"make Ava like buffy entirely"}
+{"kind":"turn","id":"t-000004","day":"2026-12-14","who":"ava","role":"assistant","text":"The memory piece landed on master, and CI is green on it."}
+{"kind":"turn","id":"t-000005","day":"2026-12-14","who":"andy","role":"user","text":"Yes to your open question: the note list must feed the worker's prompt every turn. Do that now, as one small piece, then stop."}
+{"kind":"turn","id":"t-000006","day":"2026-12-14","who":"ava","role":"assistant","text":"The note block is in the prompt of every turn, and CI is green."}
+{"kind":"turn","id":"t-000007","day":"2026-12-14","who":"andy","role":"user","text":"Good — the notes block is in, CI green. Now close the one gap you named: the live Telegram reply never carries her notes, because the prompt is composed in shycodelix-site. Fix it on the engine side, where the site already reads."}
+{"kind":"turn","id":"t-000008","day":"2026-12-14","who":"ava","role":"assistant","text":"The notes now reach the live bot through status.json, and CI is green."}
+{"kind":"turn","id":"t-000009","day":"2026-12-14","who":"andy","role":"user","text":"Notes are in status.json and the site reads them — thanks. Next piece of the Ava = Buffy port, part 2: one endless thread."}
+{"kind":"turn","id":"t-000010","day":"2026-12-14","who":"ava","role":"assistant","text":"The thread piece is in, and CI is green."}
+{"kind":"turn","id":"t-000011","day":"2026-12-14","who":"andy","role":"user","text":"Thread piece landed — thanks. Now close the gap you named: the live Telegram reply cannot read a journal file on Vercel, so publish the thread the same way you publish the notes."}

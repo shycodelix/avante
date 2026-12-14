@@ -2,7 +2,7 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "0919351",
+    "head": "9e81a67",
     "subject": "build: rebuild the avante engine"
   },
   "run": {
@@ -53,7 +53,64 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-13T23:55:55.654Z",
+  "generated": "2026-12-14T00:28:55.770Z",
+  "thread": [
+    {
+      "who": "andy",
+      "day": "2026-12-14",
+      "text": "can you improve Ava so that it is smarter, can decide on things on their own, absorb what they research and code on, auto compacting messages"
+    },
+    {
+      "who": "ava",
+      "day": "2026-12-14",
+      "text": "Four parts are in, and the head is green where CI ran."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-14",
+      "text": "make Ava like buffy entirely"
+    },
+    {
+      "who": "ava",
+      "day": "2026-12-14",
+      "text": "The memory piece landed on master, and CI is green on it."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-14",
+      "text": "Yes to your open question: the note list must feed the worker's prompt every turn. Do that now, as one small piece, then stop."
+    },
+    {
+      "who": "ava",
+      "day": "2026-12-14",
+      "text": "The note block is in the prompt of every turn, and CI is green."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-14",
+      "text": "Good — the notes block is in, CI green. Now close the one gap you named: the live Telegram reply never carries her notes, because the prompt is composed in shycodelix-site. Fix it on the engine side, where the site already reads."
+    },
+    {
+      "who": "ava",
+      "day": "2026-12-14",
+      "text": "The notes now reach the live bot through status.json, and CI is green."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-14",
+      "text": "Notes are in status.json and the site reads them — thanks. Next piece of the Ava = Buffy port, part 2: one endless thread."
+    },
+    {
+      "who": "ava",
+      "day": "2026-12-14",
+      "text": "The thread piece is in, and CI is green."
+    },
+    {
+      "who": "andy",
+      "day": "2026-12-14",
+      "text": "Thread piece landed — thanks. Now close the gap you named: the live Telegram reply cannot read a journal file on Vercel, so publish the thread the same way you publish the notes."
+    }
+  ],
   "jobs": [
     {
       "id": "1",
