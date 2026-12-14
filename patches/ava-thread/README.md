@@ -43,3 +43,20 @@ The change is on `master` already. This holds the same content as one patch.
   feeds this journal by passing the text as `thread`; that call is not in this
   repo.
 - Nothing was pushed to a consumer repo.
+
+## 0002 — the live reply reads the thread (`9e81a67` → `7b71e61`)
+
+- Base: `9e81a67`
+- Apply: `git apply 0002-status-thread.patch` (11 files, +329 / −21)
+
+`status.json` carries `thread`: the last 12 turns of the journal, `{who, day,
+text}`, oldest first, each cut to 300 characters with a trailing `…`. A fold
+line never enters the array. `bot-status --check` fails when the array is not
+what the journal gives today.
+
+Numbers: `threadForStatus()` at 10 000 turns takes 0.012 ms, against 5.208 ms to
+split and parse every line (423.9×). The whole `bot-status --write` went from
+67.1 ms to 79.3 ms, because it now writes 11 turns into the file.
+
+Not proved: the writer is slower, not faster; 21 deleted lines are not half of
+329; the site's own `agent.js` change is Andy's, not in this patch.

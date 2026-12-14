@@ -1,0 +1,625 @@
+diff --git a/avante.manifest.json b/avante.manifest.json
+index 429998a..8f907cc 100644
+--- a/avante.manifest.json
++++ b/avante.manifest.json
+@@ -97,7 +97,7 @@
+   "upstream": {
+     "repo": "shycodelix/avante",
+     "branch": "master",
+-    "commit": "e0aca82650ad9ac7a9645435404986831d88b19d"
++    "commit": "9e81a67b182621bcc37cbcc9ecacd3391538f445"
+   },
+   "artifacts": {
+     "raw": {
+@@ -115,7 +115,7 @@
+   },
+   "sdk": {
+     "path": "packages/avante-engine-sdk",
+-    "sha256": "05cd225fa9c20990085bb364edcdc23f50c8603d49f9ec794f07e0faa59d2ec6",
++    "sha256": "f8a3d818c01ed239bac22d66f0ce17198e1da2fa5c72b362875be0c1d26da750",
+     "modules": [
+       "index",
+       "absorb-url",
+diff --git a/docs/ava-memory.md b/docs/ava-memory.md
+index 16ef77b..71d3238 100644
+--- a/docs/ava-memory.md
++++ b/docs/ava-memory.md
+@@ -62,6 +62,39 @@ the live facts, oldest first, one string each, exactly as saved, each once.
+ - The hand-written `MEMORY.md` is gone: its nine lines are facts in the journal
+   now (`who: repo`, day `2026-12-14`), so there is one list, not two.
+ 
++## The published thread (`status.thread`)
++
++The live reply cannot open a journal file: Vercel has no checkout, and the file
++lives in this repo. So the thread travels the same way the notes do.
++
++`scripts/bot-status.mjs` reads the journal the bot answers from — the chat named
++by `AVANTE_CHAT`, or the newest file under `memory/threads/` — and writes
++`status.thread` through `threadForStatus()` in `thread.js`:
++
++```json
++"thread": [
++  { "who": "andy", "day": "2026-12-14", "text": "Thread piece landed — thanks. ..." },
++  { "who": "ava",  "day": "2026-12-14", "text": "The thread piece is in, and CI is green." }
++]
++```
++
++- **The last 12 turns**, oldest first, the newest last. `who` is `andy` or `ava`.
++- **Each turn is cut at 300 characters** in `status.json`, and a cut turn ends
++  in `…`; `…` counts inside the 300. The journal keeps the full words. Unicode is
++  not cut in half: a surrogate pair stays whole, and a line break becomes one
++  space, so one turn is one line.
++- **A fold line is not a turn.** A fold makes the prompt small; it never enters
++  this array.
++- `--check` fails when `thread` is not what the journal gives today, and
++  `scripts/test-ava-autonomy.mjs` asserts the same, so a stale array cannot ship.
++- The site writes the array into the prompt as *What was said before (earlier
++  turns of this thread, oldest first):*, before the facts. `botSystemPrompt()`
++  builds the same block in the engine, so a test can read the real prompt.
++
++Read it from the end of the journal, never the whole file: at 10 000 turns
++`threadForStatus()` takes 0.012 ms, against 5.208 ms to split and parse every
++line.
++
+ ### One-line site patch, ready to land
+ 
+ The site keeps only the first 20 entries. It should keep the newest 60 instead,
+diff --git a/memory/threads/main.jsonl b/memory/threads/main.jsonl
+new file mode 100644
+index 0000000..a195892
+--- /dev/null
++++ b/memory/threads/main.jsonl
+@@ -0,0 +1,11 @@
++{"kind":"turn","id":"t-000001","day":"2026-12-14","who":"andy","role":"user","text":"can you improve Ava so that it is smarter, can decide on things on their own, absorb what they research and code on, auto compacting messages"}
++{"kind":"turn","id":"t-000002","day":"2026-12-14","who":"ava","role":"assistant","text":"Four parts are in, and the head is green where CI ran."}
++{"kind":"turn","id":"t-000003","day":"2026-12-14","who":"andy","role":"user","text":"make Ava like buffy entirely"}
++{"kind":"turn","id":"t-000004","day":"2026-12-14","who":"ava","role":"assistant","text":"The memory piece landed on master, and CI is green on it."}
++{"kind":"turn","id":"t-000005","day":"2026-12-14","who":"andy","role":"user","text":"Yes to your open question: the note list must feed the worker's prompt every turn. Do that now, as one small piece, then stop."}
++{"kind":"turn","id":"t-000006","day":"2026-12-14","who":"ava","role":"assistant","text":"The note block is in the prompt of every turn, and CI is green."}
++{"kind":"turn","id":"t-000007","day":"2026-12-14","who":"andy","role":"user","text":"Good — the notes block is in, CI green. Now close the one gap you named: the live Telegram reply never carries her notes, because the prompt is composed in shycodelix-site. Fix it on the engine side, where the site already reads."}
++{"kind":"turn","id":"t-000008","day":"2026-12-14","who":"ava","role":"assistant","text":"The notes now reach the live bot through status.json, and CI is green."}
++{"kind":"turn","id":"t-000009","day":"2026-12-14","who":"andy","role":"user","text":"Notes are in status.json and the site reads them — thanks. Next piece of the Ava = Buffy port, part 2: one endless thread."}
++{"kind":"turn","id":"t-000010","day":"2026-12-14","who":"ava","role":"assistant","text":"The thread piece is in, and CI is green."}
++{"kind":"turn","id":"t-000011","day":"2026-12-14","who":"andy","role":"user","text":"Thread piece landed — thanks. Now close the gap you named: the live Telegram reply cannot read a journal file on Vercel, so publish the thread the same way you publish the notes."}
+diff --git a/packages/avante-embedded/embedded.manifest.json b/packages/avante-embedded/embedded.manifest.json
+index 5202673..7b411f2 100644
+--- a/packages/avante-embedded/embedded.manifest.json
++++ b/packages/avante-embedded/embedded.manifest.json
+@@ -15,7 +15,7 @@
+     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
+     "src/absorb-url.js": "483e149f3f9abd980875ebf0c46fb7772d218ea0d4e731bdbd8c3b26c2f23b31",
+     "src/ads-ledger.js": "72fccba9bb8e60d7838bcf0a60c0028b17cc4f63038d16b26de84d09e33bca1f",
+-    "src/ai-cli.js": "62c26cc5fab6c744da35c56feacec9950fb4373d0e7f6fc0936d8690439abf6f",
++    "src/ai-cli.js": "ada8de2dd273627a0b8c7412ecd4eb4c67692f5cc253dde53255f98d4b2daeca",
+     "src/app.js": "0f399a594181daa97177702ea78076966ce36d1ed3ba6b2a5fd50550a401d07d",
+     "src/assets.js": "32429a41965d1771a72850b4f3bd13367bebfdc2635ebb664a56c91a409a59d4",
+     "src/async-io.js": "bf9b91d94b149a0e7c9b6eb84688ac36e4eeed0f7af214dbeff9e50f7703f65a",
+@@ -52,7 +52,7 @@
+     "src/score.js": "0571c8953a820c7efcb779b8f80d4f499cf8df716e53f6d0ca292bd807308523",
+     "src/sim.js": "489169dce4aee57e87c6771a93b250208206bd7ebd6d2168e2dce36becadfb06",
+     "src/skills.js": "cef045f83e940b838a7d680720c732022f4a4051f2696afbe73f2509b8b003b8",
+-    "src/thread.js": "e802b00a0caaeb541071342e427a09fa65b0eca74e5af69877fef1951550bdb4",
++    "src/thread.js": "bd84bd0736fd32d82a6ae4d6ccedae9a0b54ab623e80a339f5efd94f7a86164c",
+     "src/ui-rune.js": "fc6e890791c8bbe0d021dd588d8afdc530be61ef53c83132b269f75f21a2a876",
+     "src/web.js": "7be3c5498fe7f03c9535707611135745841b047700916f8884e74002008804cf",
+     "src/worker-host.js": "0ee9f81c400d2b8513da81de1cbcaae7e55c269ee4944a30ada37967d7898aed",
+diff --git a/packages/avante-embedded/src/ai-cli.js b/packages/avante-embedded/src/ai-cli.js
+index eb47c47..0a20f45 100644
+--- a/packages/avante-embedded/src/ai-cli.js
++++ b/packages/avante-embedded/src/ai-cli.js
+@@ -1478,6 +1478,15 @@ export function statusBrief(context = {}) {
+ /** The prompt a lane gets, so a lane can answer about the work without guessing. */
+ export function botSystemPrompt(context = {}) {
+   const facts = statusBrief(context).replace(/^Avante Engine status, from the engine's own files\.\n?/, "");
++  // The thread before the facts: what was said in the earlier turns of this
++  // conversation, oldest first, one line each. A turn cut by the publisher ends
++  // in `…`, so a reader knows the rest is in the journal.
++  const thread = Array.isArray(context.thread) && context.thread.length
++    ? [
++      "What was said before (earlier turns of this thread, oldest first):",
++      ...context.thread.map((turn) => `${turn.who === "ava" ? "Ava" : "Andy"} (${turn.day || "before"}): ${turn.text}`),
++    ].join("\n")
++    : "";
+   const memory = Array.isArray(context.memory) && context.memory.length
+     ? ["What you already know (do not ask again):", ...context.memory.map((line) => `- ${line}`)].join("\n")
+     : "";
+@@ -1493,6 +1502,7 @@ export function botSystemPrompt(context = {}) {
+     "Answer from the facts below. If a fact is missing, say it is not recorded yet and name the file or command that would record it.",
+     "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
+     "Name the lane and the model that answered; the transport adds that line.",
++    thread,
+     memory,
+     "",
+     "Facts:",
+diff --git a/packages/avante-embedded/src/thread.js b/packages/avante-embedded/src/thread.js
+index 5a8f8ba..a289960 100644
+--- a/packages/avante-embedded/src/thread.js
++++ b/packages/avante-embedded/src/thread.js
+@@ -95,10 +95,27 @@ export function foldsOf(records = []) {
+   return records.filter((record) => record.kind === "fold");
+ }
+ 
++/**
++ * The highest turn id in the journal, read from the end of the text.
++ *
++ * The append path used to parse the whole journal to find the highest id and to
++ * look for a duplicate. Ids only go up, so the last turn line answers both, and
++ * 10 000 turns cost what one turn costs.
++ */
++export function lastTurnId(text = "") {
++  let top = 0;
++  backLines(String(text), (line) => {
++    if (!line.startsWith('{"kind":"turn"')) return true;
++    const match = /"id":"t-(\d+)"/.exec(line);
++    top = match ? Number(match[1]) : 0;
++    return false;
++  });
++  return top;
++}
++
+ /** The next turn id: zero-padded, so ids sort as text and as numbers. */
+-export function nextTurnId(records = []) {
+-  const top = turnsOf(records).reduce((max, turn) => Math.max(max, Number(String(turn.id).replace(/\D/g, "")) || 0), 0);
+-  return `t-${String(top + 1).padStart(6, "0")}`;
++export function nextTurnId(text = "") {
++  return `t-${String(lastTurnId(text) + 1).padStart(6, "0")}`;
+ }
+ 
+ /** One turn, as one line. The words are stored as given. */
+@@ -131,9 +148,14 @@ const appendLine = (text, line) => {
+  * the journal is the same string. That is what makes a retried send safe.
+  */
+ export function appendTurn(text, turn = {}) {
+-  const records = parseThread(text);
+-  const id = String(turn.id || nextTurnId(records));
+-  if (records.some((record) => record.id === id)) return { text, id, created: false };
++  const top = lastTurnId(text);
++  const id = String(turn.id || `t-${String(top + 1).padStart(6, "0")}`);
++  const number = /^t-(\d+)$/.exec(id);
++  // An id at or below the highest one is already in the file, or is below a
++  // turn that is: either way this append is not a new turn.
++  if (number && Number(number[1]) <= top) return { text, id, created: false };
++  // A hand-made id is not in that order, so it is looked for the long way.
++  if (!number && parseThread(text).some((record) => record.id === id)) return { text, id, created: false };
+   const line = renderTurn({ ...turn, id });
+   return { text: appendLine(text, line), id, created: true };
+ }
+@@ -225,7 +247,11 @@ export function tailTurns(text = "", n = KEEP_TURNS) {
+   const turns = [];
+   backLines(String(text), (line, at) => {
+     if (line.startsWith('{"kind":"turn"')) turns.push(parseLine(line, at));
+-    else if (!line.startsWith('{"kind":"fold"')) throw new Error(`thread: line ${at + 1} has no known kind`);
++    else if (!line.startsWith('{"kind":"fold"')) {
++      // `at` is a character offset, not a line number: count the lines to it.
++      const line = text.slice(0, at).split("\n").length;
++      throw new Error(`thread: line ${line} has no known kind (expected {"kind":"turn"} or {"kind":"fold"})`);
++    }
+     return turns.length < n;
+   });
+   return { turns: turns.reverse(), fold: null };
+@@ -298,6 +324,38 @@ export function readBack(text = "", { day = "", query = "" } = {}) {
+   });
+ }
+ 
++/** How many turns `status.json` publishes, and how long one may be. */
++export const STATUS_TURNS = 12;
++export const STATUS_CUT = 300;
++
++/** A turn's words on one line, cut to `cut` characters, ending in `…` when cut. */
++export function cutText(text = "", cut = STATUS_CUT) {
++  const flat = String(text).replace(/\s+/g, " ").trim();
++  if (flat.length <= cut) return flat;
++  // Do not cut a character in half: a surrogate pair is one letter.
++  let end = cut - 1;
++  const code = flat.charCodeAt(end - 1);
++  if (code >= 0xd800 && code <= 0xdbff) end -= 1;
++  return `${flat.slice(0, end).trimEnd()}…`;
++}
++
++/**
++ * The thread as `status.json` publishes it: the last `keep` turns, oldest first,
++ * `{ who, day, text }`. `who` is `andy` or `ava`, and a fold line is not a turn,
++ * so it never appears here.
++ *
++ * Read from the end of the journal, so 10 000 turns cost what 12 cost. The same
++ * journal gives the same array, byte for byte.
++ */
++export function threadForStatus(text = "", { keep = STATUS_TURNS, cut = STATUS_CUT } = {}) {
++  const { turns } = tailTurns(String(text), Math.max(1, keep));
++  return turns.map((turn) => ({
++    who: turn.role === "assistant" || /^(ava|buffy)$/i.test(turn.who || "") ? "ava" : "andy",
++    day: turn.day || "",
++    text: cutText(turn.text, cut),
++  }));
++}
++
+ /** The journal as a plain list of lines: what a diff shows. */
+ export function threadLines(text = "") {
+   return String(text).split("\n").filter((line) => line.trim());
+diff --git a/packages/avante-engine-sdk/src/ai-cli.js b/packages/avante-engine-sdk/src/ai-cli.js
+index eb47c47..0a20f45 100644
+--- a/packages/avante-engine-sdk/src/ai-cli.js
++++ b/packages/avante-engine-sdk/src/ai-cli.js
+@@ -1478,6 +1478,15 @@ export function statusBrief(context = {}) {
+ /** The prompt a lane gets, so a lane can answer about the work without guessing. */
+ export function botSystemPrompt(context = {}) {
+   const facts = statusBrief(context).replace(/^Avante Engine status, from the engine's own files\.\n?/, "");
++  // The thread before the facts: what was said in the earlier turns of this
++  // conversation, oldest first, one line each. A turn cut by the publisher ends
++  // in `…`, so a reader knows the rest is in the journal.
++  const thread = Array.isArray(context.thread) && context.thread.length
++    ? [
++      "What was said before (earlier turns of this thread, oldest first):",
++      ...context.thread.map((turn) => `${turn.who === "ava" ? "Ava" : "Andy"} (${turn.day || "before"}): ${turn.text}`),
++    ].join("\n")
++    : "";
+   const memory = Array.isArray(context.memory) && context.memory.length
+     ? ["What you already know (do not ask again):", ...context.memory.map((line) => `- ${line}`)].join("\n")
+     : "";
+@@ -1493,6 +1502,7 @@ export function botSystemPrompt(context = {}) {
+     "Answer from the facts below. If a fact is missing, say it is not recorded yet and name the file or command that would record it.",
+     "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
+     "Name the lane and the model that answered; the transport adds that line.",
++    thread,
+     memory,
+     "",
+     "Facts:",
+diff --git a/packages/avante-engine-sdk/src/thread.js b/packages/avante-engine-sdk/src/thread.js
+index 5a8f8ba..a289960 100644
+--- a/packages/avante-engine-sdk/src/thread.js
++++ b/packages/avante-engine-sdk/src/thread.js
+@@ -95,10 +95,27 @@ export function foldsOf(records = []) {
+   return records.filter((record) => record.kind === "fold");
+ }
+ 
++/**
++ * The highest turn id in the journal, read from the end of the text.
++ *
++ * The append path used to parse the whole journal to find the highest id and to
++ * look for a duplicate. Ids only go up, so the last turn line answers both, and
++ * 10 000 turns cost what one turn costs.
++ */
++export function lastTurnId(text = "") {
++  let top = 0;
++  backLines(String(text), (line) => {
++    if (!line.startsWith('{"kind":"turn"')) return true;
++    const match = /"id":"t-(\d+)"/.exec(line);
++    top = match ? Number(match[1]) : 0;
++    return false;
++  });
++  return top;
++}
++
+ /** The next turn id: zero-padded, so ids sort as text and as numbers. */
+-export function nextTurnId(records = []) {
+-  const top = turnsOf(records).reduce((max, turn) => Math.max(max, Number(String(turn.id).replace(/\D/g, "")) || 0), 0);
+-  return `t-${String(top + 1).padStart(6, "0")}`;
++export function nextTurnId(text = "") {
++  return `t-${String(lastTurnId(text) + 1).padStart(6, "0")}`;
+ }
+ 
+ /** One turn, as one line. The words are stored as given. */
+@@ -131,9 +148,14 @@ const appendLine = (text, line) => {
+  * the journal is the same string. That is what makes a retried send safe.
+  */
+ export function appendTurn(text, turn = {}) {
+-  const records = parseThread(text);
+-  const id = String(turn.id || nextTurnId(records));
+-  if (records.some((record) => record.id === id)) return { text, id, created: false };
++  const top = lastTurnId(text);
++  const id = String(turn.id || `t-${String(top + 1).padStart(6, "0")}`);
++  const number = /^t-(\d+)$/.exec(id);
++  // An id at or below the highest one is already in the file, or is below a
++  // turn that is: either way this append is not a new turn.
++  if (number && Number(number[1]) <= top) return { text, id, created: false };
++  // A hand-made id is not in that order, so it is looked for the long way.
++  if (!number && parseThread(text).some((record) => record.id === id)) return { text, id, created: false };
+   const line = renderTurn({ ...turn, id });
+   return { text: appendLine(text, line), id, created: true };
+ }
+@@ -225,7 +247,11 @@ export function tailTurns(text = "", n = KEEP_TURNS) {
+   const turns = [];
+   backLines(String(text), (line, at) => {
+     if (line.startsWith('{"kind":"turn"')) turns.push(parseLine(line, at));
+-    else if (!line.startsWith('{"kind":"fold"')) throw new Error(`thread: line ${at + 1} has no known kind`);
++    else if (!line.startsWith('{"kind":"fold"')) {
++      // `at` is a character offset, not a line number: count the lines to it.
++      const line = text.slice(0, at).split("\n").length;
++      throw new Error(`thread: line ${line} has no known kind (expected {"kind":"turn"} or {"kind":"fold"})`);
++    }
+     return turns.length < n;
+   });
+   return { turns: turns.reverse(), fold: null };
+@@ -298,6 +324,38 @@ export function readBack(text = "", { day = "", query = "" } = {}) {
+   });
+ }
+ 
++/** How many turns `status.json` publishes, and how long one may be. */
++export const STATUS_TURNS = 12;
++export const STATUS_CUT = 300;
++
++/** A turn's words on one line, cut to `cut` characters, ending in `…` when cut. */
++export function cutText(text = "", cut = STATUS_CUT) {
++  const flat = String(text).replace(/\s+/g, " ").trim();
++  if (flat.length <= cut) return flat;
++  // Do not cut a character in half: a surrogate pair is one letter.
++  let end = cut - 1;
++  const code = flat.charCodeAt(end - 1);
++  if (code >= 0xd800 && code <= 0xdbff) end -= 1;
++  return `${flat.slice(0, end).trimEnd()}…`;
++}
++
++/**
++ * The thread as `status.json` publishes it: the last `keep` turns, oldest first,
++ * `{ who, day, text }`. `who` is `andy` or `ava`, and a fold line is not a turn,
++ * so it never appears here.
++ *
++ * Read from the end of the journal, so 10 000 turns cost what 12 cost. The same
++ * journal gives the same array, byte for byte.
++ */
++export function threadForStatus(text = "", { keep = STATUS_TURNS, cut = STATUS_CUT } = {}) {
++  const { turns } = tailTurns(String(text), Math.max(1, keep));
++  return turns.map((turn) => ({
++    who: turn.role === "assistant" || /^(ava|buffy)$/i.test(turn.who || "") ? "ava" : "andy",
++    day: turn.day || "",
++    text: cutText(turn.text, cut),
++  }));
++}
++
+ /** The journal as a plain list of lines: what a diff shows. */
+ export function threadLines(text = "") {
+   return String(text).split("\n").filter((line) => line.trim());
+diff --git a/scripts/bot-status.mjs b/scripts/bot-status.mjs
+index f5da2d7..d4c5673 100644
+--- a/scripts/bot-status.mjs
++++ b/scripts/bot-status.mjs
+@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
+ 
+ import { contextFromSources, jobsFrom, taskFrom } from "../packages/avante-engine-sdk/src/ai-cli.js";
+ import { FACTS_PATH, notesForStatus } from "../packages/avante-engine-sdk/src/recall.js";
++import { THREAD_DIR, threadForStatus, threadPath } from "../packages/avante-engine-sdk/src/thread.js";
+ 
+ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+ export const STATUS_NAME = "status.json";
+@@ -135,10 +136,28 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } =
+     // The notes the live bot reads, built from the journal above. Capped at 20
+     // because the site keeps the first 20 of this array.
+     memory: notesForStatus(facts),
++    // The last 12 turns of the thread, so a live reply reads the same
++    // conversation a terminal does. A fold line is not a turn and is not here.
++    thread: threadForStatus(readIfPresent(newestJournal(root))),
+     jobs: jobsIn(root),
+   };
+ }
+ 
++/**
++ * The journal the live bot answers from: the chat named by `AVANTE_CHAT`, or the
++ * newest file under `memory/threads/`. Missing is an empty thread, not an error.
++ */
++export function newestJournal(root, chat = process.env.AVANTE_CHAT || "") {
++  const dir = join(root, THREAD_DIR);
++  if (chat) {
++    const named = join(root, threadPath(chat));
++    return existsSync(named) ? named : "";
++  }
++  if (!existsSync(dir)) return "";
++  const files = readdirSync(dir).filter((name) => name.endsWith(".jsonl")).sort();
++  return files.length ? join(dir, files[files.length - 1]) : "";
++}
++
+ /** The same facts as text, so a diff of the file is readable in review. */
+ export function render(status) {
+   return JSON.stringify(status, null, 2) + "\n";
+diff --git a/scripts/test-ava-autonomy.mjs b/scripts/test-ava-autonomy.mjs
+index bfff4be..3788f90 100644
+--- a/scripts/test-ava-autonomy.mjs
++++ b/scripts/test-ava-autonomy.mjs
+@@ -33,10 +33,11 @@ import {
+   NOTE_CAP, NOTE_OPEN, buildIndex, forgetIds, liveFacts, noteList, notesForStatus, passages, promptBlock, queryIndex, readJournal, saveFact, searchMemory,
+ } from "../packages/avante-engine-sdk/src/recall.js";
+ import { createPluginHost } from "../packages/avante-engine-sdk/src/plugins/index.js";
+-import { collect } from "./bot-status.mjs";
+-import { createAgentSession } from "../packages/avante-engine-sdk/src/ai-cli.js";
++import { collect, newestJournal } from "./bot-status.mjs";
++import { botSystemPrompt, createAgentSession } from "../packages/avante-engine-sdk/src/ai-cli.js";
+ import {
+-  appendTurn, foldText, foldThread, parseThread, promptThread, readBack, renderTurn, tailTurns, threadBlock, threadLines, turnsOf,
++  STATUS_CUT, STATUS_TURNS, appendTurn, cutText, foldText, foldThread, parseThread, promptThread, readBack, renderTurn,
++  tailTurns, threadBlock, threadForStatus, threadLines, turnsOf,
+ } from "../packages/avante-engine-sdk/src/thread.js";
+ 
+ const table = loadAuthority();
+@@ -579,6 +580,114 @@ test("the note block adds less than a millisecond to a turn at 1 000 facts", ()
+   assert.ok(alone.mean < 1, `the block alone is under a millisecond, measured ${alone.mean.toFixed(4)} ms`);
+ });
+ 
++/* ------------------------------- 8. the thread the live bot reads ---------- */
++
++test("the published thread is the last 12 turns, oldest first, newest last", () => {
++  let journal = "";
++  for (let i = 1; i <= 30; i += 1) {
++    journal = appendTurn(journal, { day: `2026-12-${String(10 + (i % 5)).padStart(2, "0")}`, who: i % 2 ? "andy" : "ava", role: i % 2 ? "user" : "assistant", text: `turn ${i}` }).text;
++  }
++  const published = threadForStatus(journal);
++  assert.equal(published.length, STATUS_TURNS, "exactly 12 turns");
++  assert.equal(published[0].text, "turn 19", "the oldest kept is the 12th from the end");
++  assert.equal(published[11].text, "turn 30", "the newest is last");
++  assert.deepEqual(published.map((turn) => turn.who).slice(-2), ["andy", "ava"], "who is andy or ava");
++  assert.equal(published.every((turn) => turn.who === "andy" || turn.who === "ava"), true, "no other name ships");
++  assert.deepEqual(threadForStatus(journal, { keep: 3 }).map((turn) => turn.text), ["turn 28", "turn 29", "turn 30"], "keep N means the last N");
++  assert.deepEqual(threadForStatus(""), [], "an empty journal is an empty thread");
++});
++
++test("a turn is cut at 300 characters and says so, and a letter is never cut in half", () => {
++  const long = "z".repeat(500);
++  assert.equal(cutText(long).length, STATUS_CUT, "a cut turn is 300 characters, the ellipsis included");
++  assert.ok(cutText(long).endsWith("…"), "a cut turn ends with an ellipsis");
++  assert.equal(cutText("short enough"), "short enough", "a short turn is not cut");
++  assert.equal(cutText("x".repeat(300)).endsWith("…"), false, "300 characters exactly is not cut");
++  // A surrogate pair is one letter: the cut never leaves half of one behind.
++  const emoji = `a${"😀".repeat(400)}`;
++  const cut = cutText(emoji);
++  assert.ok(cut.length <= STATUS_CUT, `the cut is at most 300 characters, got ${cut.length}`);
++  assert.equal(cut.isWellFormed(), true, "no lone surrogate after the cut");
++  assert.ok(cut.endsWith("…"));
++  // A line break in the words is one line in the array.
++  assert.equal(cutText("one\ntwo\r\nthree"), "one two three", "one line, the words kept");
++});
++
++test("unicode goes journal to status.json byte for byte, and a fold line is never a turn", () => {
++  const unicode = "Licence: MIT — café ± 3 · 中文, kept as it was given.";
++  let journal = appendTurn("", { day: "2026-12-13", who: "andy", role: "user", text: unicode }).text;
++  journal = appendTurn(journal, { day: "2026-12-13", who: "ava", role: "assistant", text: "Noted." }).text;
++  const published = threadForStatus(journal);
++  assert.equal(published[0].text, unicode, "the words are the same string");
++  // Through JSON, as status.json carries them, and back: the same bytes.
++  assert.equal(JSON.parse(JSON.stringify(published))[0].text, unicode, "survives the file");
++  assert.deepEqual(threadForStatus(journal), published, "the same journal gives the same array twice");
++  assert.deepEqual([...published], [...threadForStatus(journal)], "and it is a fresh array, not a shared one");
++
++  // Fold the first turn away: the fold is a line in the file, not a turn here.
++  const folded = foldThread(journal, { keep: 1, day: "2026-12-14" });
++  assert.equal(folded.created, true, "the fold was written");
++  assert.ok(folded.text.includes('"kind":"fold"'), "the fold is a line of the journal");
++  const afterFold = threadForStatus(folded.text);
++  assert.equal(afterFold.some((turn) => turn.text.startsWith("…") || turn.text.includes("fold")), false, "a fold is not a turn");
++  assert.equal(afterFold[afterFold.length - 1].text, "Noted.", "the open turn is still there");
++  assert.ok(readBack(folded.text, { query: unicode }).length === 1, "the folded turn is still readable in the file");
++});
++
++test("status.json publishes the same thread the journal holds, so a stale file cannot ship", () => {
++  const path = newestJournal(process.cwd());
++  assert.ok(path, "a journal exists for the live bot");
++  const published = JSON.parse(readFileSync("status.json", "utf8")).thread;
++  assert.ok(Array.isArray(published), "status.json carries a thread");
++  assert.deepEqual(published, threadForStatus(readFileSync(path, "utf8")), "status.json equals the journal's last 12 turns");
++  assert.ok(published.length > 0 && published.length <= STATUS_TURNS, `at most 12 turns, got ${published.length}`);
++  assert.equal(published.at(-1).text.startsWith("Thread piece landed"), true, "the newest turn is last");
++});
++
++test("the live prompt carries every published turn exactly once, before the facts", () => {
++  // A fixture shaped like the array status.json publishes.
++  const published = threadForStatus(
++    appendTurn("", { day: "2026-12-13", who: "andy", role: "user", text: "The deploy waits until the card move clears." }).text
++      + appendTurn("", { day: "2026-12-13", who: "ava", role: "assistant", text: "Then I hold the merge." }).text,
++  );
++  const prompt = botSystemPrompt({ memory: ["The note list is in the prompt."], thread: published });
++  assert.ok(prompt.includes("What was said before (earlier turns of this thread, oldest first):"), "the block is named");
++  for (const turn of published) {
++    const line = `${turn.who === "ava" ? "Ava" : "Andy"} (${turn.day}): ${turn.text}`;
++    assert.equal(prompt.split(line).length - 1, 1, `a turn appears once: ${line}`);
++  }
++  assert.ok(prompt.indexOf("What was said before") < prompt.indexOf("What you already know"), "the thread comes before the facts");
++  assert.ok(prompt.indexOf("What was said before") < prompt.indexOf("Facts:"), "the thread comes before the facts");
++  assert.equal(botSystemPrompt({}), botSystemPrompt({ thread: [] }), "no thread and an empty thread are the same prompt");
++});
++
++test("publishing the thread costs the tail, not the whole journal, at 10 000 turns", () => {
++  const lines = [];
++  for (let i = 1; i <= 10000; i += 1) {
++    lines.push(renderTurn({ id: `t-${String(i).padStart(6, "0")}`, day: "2026-12-14", who: i % 2 ? "andy" : "ava", role: i % 2 ? "user" : "assistant", text: `turn ${i} ${"w".repeat(80)}` }));
++  }
++  const journal = `${lines.join("\n")}\n`;
++  const rounds = 200;
++  const measure = (run) => {
++    for (let i = 0; i < 20; i += 1) run();
++    const batches = [];
++    for (let batch = 0; batch < 5; batch += 1) {
++      const start = performance.now();
++      for (let i = 0; i < rounds; i += 1) run();
++      batches.push((performance.now() - start) / rounds);
++    }
++    return batches.reduce((sum, value) => sum + value, 0) / batches.length;
++  };
++  // Before: the old way to get a thread out of a journal — parse all of it.
++  const before = measure(() => journal.trimEnd().split("\n").map((line) => JSON.parse(line)));
++  const after = measure(() => threadForStatus(journal));
++  console.log(`threadForStatus at 10 000 turns — before ${before.toFixed(3)} ms (split and JSON.parse every line), after ${after.toFixed(3)} ms (walk the end, 12 turns), ${(before / after).toFixed(1)}x faster`);
++  assert.ok(after < before, "the tail is faster than the whole journal");
++  const published = threadForStatus(journal);
++  assert.equal(published.length, STATUS_TURNS);
++  assert.equal(published[11].text, `turn 10000 ${"w".repeat(80)}`.slice(0, STATUS_CUT - 1), "the newest turn is last and cut");
++});
++
+ /* -------------------------------------------- 6. the notes the bot reads --- */
+ 
+ test("status.json publishes the live journal, once each, unicode whole, and never a forgotten fact", () => {
+diff --git a/status.json b/status.json
+index c858130..359dab1 100644
+--- a/status.json
++++ b/status.json
+@@ -2,7 +2,7 @@
+   "schema": 1,
+   "version": "0.4.0",
+   "engine": {
+-    "head": "0919351",
++    "head": "9e81a67",
+     "subject": "build: rebuild the avante engine"
+   },
+   "run": {
+@@ -53,7 +53,64 @@
+       "next": "apply the site patch and try ten prompts from the phone"
+     }
+   ],
+-  "generated": "2026-12-13T23:55:55.654Z",
++  "generated": "2026-12-14T00:28:55.770Z",
++  "thread": [
++    {
++      "who": "andy",
++      "day": "2026-12-14",
++      "text": "can you improve Ava so that it is smarter, can decide on things on their own, absorb what they research and code on, auto compacting messages"
++    },
++    {
++      "who": "ava",
++      "day": "2026-12-14",
++      "text": "Four parts are in, and the head is green where CI ran."
++    },
++    {
++      "who": "andy",
++      "day": "2026-12-14",
++      "text": "make Ava like buffy entirely"
++    },
++    {
++      "who": "ava",
++      "day": "2026-12-14",
++      "text": "The memory piece landed on master, and CI is green on it."
++    },
++    {
++      "who": "andy",
++      "day": "2026-12-14",
++      "text": "Yes to your open question: the note list must feed the worker's prompt every turn. Do that now, as one small piece, then stop."
++    },
++    {
++      "who": "ava",
++      "day": "2026-12-14",
++      "text": "The note block is in the prompt of every turn, and CI is green."
++    },
++    {
++      "who": "andy",
++      "day": "2026-12-14",
++      "text": "Good — the notes block is in, CI green. Now close the one gap you named: the live Telegram reply never carries her notes, because the prompt is composed in shycodelix-site. Fix it on the engine side, where the site already reads."
++    },
++    {
++      "who": "ava",
++      "day": "2026-12-14",
++      "text": "The notes now reach the live bot through status.json, and CI is green."
++    },
++    {
++      "who": "andy",
++      "day": "2026-12-14",
++      "text": "Notes are in status.json and the site reads them — thanks. Next piece of the Ava = Buffy port, part 2: one endless thread."
++    },
++    {
++      "who": "ava",
++      "day": "2026-12-14",
++      "text": "The thread piece is in, and CI is green."
++    },
++    {
++      "who": "andy",
++      "day": "2026-12-14",
++      "text": "Thread piece landed — thanks. Now close the gap you named: the live Telegram reply cannot read a journal file on Vercel, so publish the thread the same way you publish the notes."
++    }
++  ],
+   "jobs": [
+     {
+       "id": "1",
