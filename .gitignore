@@ -3,6 +3,9 @@
 /node_modules/
 .consumers/
 
+# The browser profile is a secret store: cookies and sign-ins, never committed.
+.avante/
+
 # Internal handover notes: public repository, never committed.
 .internal/
 /site-rb/

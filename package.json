@@ -53,7 +53,8 @@
     "handoff": "node scripts/ava-handoff.mjs",
     "chat": "node scripts/ava-chat.mjs",
     "projects": "node scripts/ava-projects.mjs",
-    "sources": "node scripts/ava-sources.mjs"
+    "sources": "node scripts/ava-sources.mjs",
+    "browse": "node scripts/ava-browse.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

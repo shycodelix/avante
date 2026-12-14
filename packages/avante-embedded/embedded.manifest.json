@@ -22,6 +22,7 @@
     "src/authority.js": "390d65f7db0b11160d0106118fbd92a0fb0e24e8cd6539f0569ad3a2a4646590",
     "src/ava-browse.js": "f0749cbcba35536ade7f752d19ebad1645038aaf194be87f03275489cc9b481c",
     "src/ava-stops.js": "eba4157e783e89b858d3f0f0959c46ebfc7e68da68e79d6c910af3deaacf5627",
+    "src/browse-session.js": "1968fe941ed1fd35b7bc1083fcff9c232795575f9b977c463a1e15a95d9b49d0",
     "src/captions.js": "56d87e50e7614e29d6ed701c04c498ec4840503e6cd82b0bff6ba9eb9e3b8e07",
     "src/chats.js": "efdb8aacc8ecac67c7a8ad5b31e3dee5bc4bfb88d46faebbe831564c46eda508",
     "src/compaction.js": "939aa6ce378b5e8231d96203876f8ac6965186e59d369d0f3b94601637e03cd1",

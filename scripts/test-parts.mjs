@@ -26,6 +26,8 @@ const PARTS = [
   { id: "guards-handoff", command: "node", args: ["scripts/ava-handoff.mjs", "--check"] },
   // A project the prompt names must be a real one, so the store is a guard.
   { id: "guards-projects", command: "node", args: ["scripts/ava-projects.mjs", "--check"] },
+  // A sign-in record and a browser profile are secrets: the gate is a guard.
+  { id: "guards-browse", command: "node", args: ["scripts/ava-browse.mjs", "--check"] },
   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
   { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
