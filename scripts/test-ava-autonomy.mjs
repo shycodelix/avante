@@ -39,7 +39,12 @@ import {
   addReminder, cancelReminder, checkReminders, cronMatchesManila, describeReminder, dueReminders, manilaMinute, manilaStamp,
   markFired, nextCronSlot, nextSlot, parseManila, remindCommand, reminderState,
 } from "../packages/avante-engine-sdk/src/reminders.js";
-import { fireDue } from "./heartbeat.mjs";
+import { fireDue, fireWatches } from "./heartbeat.mjs";
+import { finishOrder } from "./bot-order.mjs";
+import {
+  NO_REPLY, TAIL_CAP, addWatcher, checkWatches, cutTail, describeWatcher, dueScheduleWatches, eventKey, finishedWatches,
+  lastLines, markWatched, runCommand, shortHash, shouldSpeak, stopWatcher, wakeText, watcherState,
+} from "../packages/avante-engine-sdk/src/watchers.js";
 import { botSystemPrompt, createAgentSession } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import {
   STATUS_CUT, STATUS_TURNS, appendTurn, cutText, foldText, foldThread, parseThread, promptThread, readBack, renderTurn,
@@ -584,6 +589,204 @@ test("the note block adds less than a millisecond to a turn at 1 000 facts", () 
   const alone = measure(() => promptBlock(journal));
   console.log(`the block alone at 1 000 facts: ${alone.mean.toFixed(4)} ms a turn (batches ${alone.min.toFixed(4)} to ${alone.max.toFixed(4)})`);
   assert.ok(alone.mean < 1, `the block alone is under a millisecond, measured ${alone.mean.toFixed(4)} ms`);
+});
+
+/* ---------------------------------- 10. watchers: a wake from nothing -------- */
+
+const WATCH_NOON = Date.parse("2026-12-14T12:00:00+08:00");
+
+test("a once watcher fires once and then stops itself", () => {
+  let journal = addWatcher("", { kind: "schedule", spec: "0 8 * * *", prompt: "say what moved", once: true, now: WATCH_NOON }).text;
+  const due = dueScheduleWatches(journal, Date.parse("2026-12-15T08:00:30+08:00"));
+  assert.equal(due.length, 1, "the 08:00 slot is due");
+  journal = markWatched(journal, { ...due[0], detail: "slot" }).text;
+  const state = watcherState(journal)[0];
+  assert.equal(state.fired.length, 1, "one fire");
+  assert.equal(state.cancelled, true, "and a stop line of its own");
+  assert.deepEqual(dueScheduleWatches(journal, Date.parse("2026-12-15T08:00:40+08:00")), [], "the same minute is quiet");
+  assert.deepEqual(dueScheduleWatches(journal, Date.parse("2026-12-16T08:00:30+08:00")), [], "and the next day is quiet too");
+  // The file keeps the watcher line and both lines after it.
+  assert.equal(journal.trimEnd().split("\n").length, 3, "watcher, fire, stop");
+});
+
+test("a stopped watcher never fires, and a schedule fires once in one minute", () => {
+  let journal = addWatcher("", { kind: "schedule", spec: "*/30 * * * *", prompt: "say what moved", now: Date.parse("2026-12-14T12:15:00+08:00") }).text;
+  const at = Date.parse("2026-12-14T12:30:20+08:00");
+  const first = dueScheduleWatches(journal, at);
+  assert.equal(first.length, 1, "one slot in that minute");
+  journal = markWatched(journal, first[0]).text;
+  // Two beats in the same minute: the second is quiet.
+  assert.deepEqual(dueScheduleWatches(journal, at + 15000), [], "the second beat is quiet");
+  assert.equal(watcherState(journal)[0].fired.length, 1, "one fire, not two");
+  // Stopped, and the next slot passes with nothing.
+  journal = stopWatcher(journal, "w-000001", at).text;
+  assert.deepEqual(dueScheduleWatches(journal, Date.parse("2026-12-14T13:00:20+08:00")), [], "a stopped watcher never fires");
+  assert.equal(stopWatcher(journal, "w-000001", at).created, false, "a second stop writes nothing");
+  assert.equal(watcherState(journal)[0].cancelled, true, "and it stays stopped");
+  assert.match(describeWatcher(watcherState(journal)[0]), /stopped/);
+});
+
+test("an order wake names the order's last reply, and a command tail is cut whole", () => {
+  let journal = addWatcher("", { kind: "order", spec: "101", prompt: "say what the order did", now: WATCH_NOON }).text;
+  const wakes = finishedWatches(journal, { orderId: "101", exitCode: 0, tail: "Work order accepted: add a bench row\ncommit: abc1234", now: WATCH_NOON });
+  assert.equal(wakes.length, 1, "the order's watcher wakes");
+  const text = wakeText(wakes[0].watcher, wakes[0]);
+  assert.match(text, /say what the order did/, "the prompt is there");
+  assert.match(text, /order 101 ended with exit code 0/, "and what fired");
+  assert.match(text, /Work order accepted: add a bench row/, "and the order's last reply");
+  assert.match(text, /NO_REPLY/, "and the convention is spelled out");
+  // A second delivery of the same end is nothing.
+  journal = markWatched(journal, { ...wakes[0], detail: "exit 0" }).text;
+  assert.deepEqual(finishedWatches(journal, { orderId: "101", exitCode: 0, tail: "Work order accepted: add a bench row\ncommit: abc1234", now: WATCH_NOON }), [], "the same end twice is one wake");
+  assert.deepEqual(finishedWatches(journal, { orderId: "102", exitCode: 0, tail: "", now: WATCH_NOON }), [], "another order does not wake it");
+
+  // The tail: 40 lines, 2 000 characters, no split letter.
+  assert.equal(cutTail("a".repeat(5000)).length, TAIL_CAP, "cut to 2 000 characters");
+  const emoji = `x${"😀".repeat(1500)}`;
+  const cut = cutTail(emoji);
+  assert.ok(cut.length <= TAIL_CAP, `at most 2 000, got ${cut.length}`);
+  assert.equal(cut.isWellFormed(), true, "no lone surrogate");
+  assert.equal(cut, emoji.slice(emoji.length - cut.length), "the newest characters are the ones kept");
+  assert.equal(lastLines(Array.from({ length: 60 }, (_, i) => `line ${i}`).join("\n")).split("\n").length, 40, "the last 40 lines");
+});
+
+test("a wake that says NO_REPLY sends nothing, and any other reply is sent", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ava-watch-"));
+  mkdirSync(join(dir, "memory"), { recursive: true });
+  const journal = addWatcher("", { kind: "order", spec: "101", prompt: "say what the order did", now: WATCH_NOON }).text;
+  writeFileSync(join(dir, "memory", "watchers.jsonl"), journal, "utf8");
+  const sent = [];
+  const send = async (chat, text) => {
+    sent.push(text);
+    return { sent: Boolean(chat) };
+  };
+  const quiet = await fireWatches({ root: dir, now: WATCH_NOON, token: "t", chat: "4242", send, decide: async () => NO_REPLY, finished: { orderId: "101", exitCode: 0, tail: "green" } });
+  assert.deepEqual(quiet, { wakes: 1, spoke: 0, sent: 0, reason: "delivered" }, "the wake happened, nothing was said");
+  assert.equal(sent.length, 0, "nothing was sent");
+  assert.equal(watcherState(readFileSync(join(dir, "memory", "watchers.jsonl"), "utf8"))[0].fired.length, 1, "and the fire is written");
+  // A repeat of the same end is quiet, even with a decider that would speak.
+  const again = await fireWatches({ root: dir, now: WATCH_NOON + 1000, token: "t", chat: "4242", send, decide: async () => "The order landed.", finished: { orderId: "101", exitCode: 0, tail: "green" } });
+  assert.equal(again.wakes, 0, "no second wake for the same end");
+  // A different result with something to say is sent: a command watcher is keyed
+  // by its result, so a new code is a new wake.
+  writeFileSync(join(dir, "memory", "watchers.jsonl"), addWatcher("", { kind: "command", spec: "true", prompt: "report the run", now: WATCH_NOON }).text, "utf8");
+  const spoke = await fireWatches({ root: dir, now: WATCH_NOON + 2000, token: "t", chat: "4242", send, decide: async () => "Exit 0, all green.", finished: { orderId: "", exitCode: 0, tail: "green" } });
+  assert.deepEqual(spoke, { wakes: 1, spoke: 1, sent: 1, reason: "delivered" }, "a reply is sent");
+  assert.deepEqual(sent, ["Exit 0, all green."], "with the reply's words");
+  assert.equal(shouldSpeak("NO_REPLY"), false, "exactly NO_REPLY is quiet");
+  assert.equal(shouldSpeak("NO_REPLY — all good"), true, "anything else is a reply");
+  // The order finish path wakes the same watcher without a beat.
+  writeFileSync(join(dir, "memory", "watchers.jsonl"), addWatcher("", { kind: "order", spec: "202", prompt: "say it", now: WATCH_NOON }).text, "utf8");
+  const order = await finishOrder("202", { exitCode: 1, tail: "red", root: dir, now: WATCH_NOON });
+  assert.deepEqual(order, { wakes: 1, spoke: 0, sent: 0, reason: "delivered" }, "the finish path wakes it at once");
+});
+
+test("a command watcher runs its command and records the code and the tail", () => {
+  const ok = runCommand("printf 'one\\ntwo\\n'; exit 0");
+  assert.equal(ok.exitCode, 0, "exit code kept");
+  assert.match(ok.tail, /one\ntwo/, "tail kept");
+  const red = runCommand("echo boom >&2; exit 3");
+  assert.equal(red.exitCode, 3, "a failing command keeps its code");
+  assert.match(red.tail, /boom/, "and its stderr");
+  const capped = runCommand("sleep 5", { cap: 300 });
+  assert.equal(capped.timedOut, true, "a command over the cap is killed");
+  assert.equal(capped.exitCode, 124, "and recorded as a timeout, not lost");
+  // The event key of a command is its result, so the same result is one wake.
+  const watcher = { watch: "command" };
+  assert.equal(eventKey(watcher, { exitCode: 0, tail: "x" }), eventKey(watcher, { exitCode: 0, tail: "x" }), "the same result, one key");
+  assert.notEqual(eventKey(watcher, { exitCode: 1, tail: "x" }), eventKey(watcher, { exitCode: 0, tail: "x" }), "a new code is a new key");
+  assert.equal(shortHash("x").length, 8, "a short key");
+});
+
+test("--due at T is exactly the schedules due at T, and the file is append-only", () => {
+  let journal = "";
+  const specs = ["0 8 * * *", "*/30 * * * *", "0 9 * * 1"];
+  for (let i = 0; i < 9; i += 1) {
+    journal = addWatcher(journal, { kind: "schedule", spec: specs[i % 3], prompt: `wake ${i}`, once: i % 3 === 2, now: WATCH_NOON }).text;
+  }
+  for (const iso of ["2026-12-14T12:30:00+08:00", "2026-12-15T08:00:10+08:00", "2026-12-21T09:00:30+08:00"]) {
+    const now = Date.parse(iso);
+    const due = dueScheduleWatches(journal, now, { cap: 1000, lookBackDays: 30 });
+    // The naive set: every live schedule whose next slot is at or before now and
+    // not yet in its fire list. Minute by minute over a bounded window, which is
+    // what a plain reader does, with no cleverness about where to start.
+    const expected = [];
+    const windowStart = Date.parse("2026-12-14T12:00:00+08:00");
+    for (const watcher of watcherState(journal)) {
+      if (watcher.cancelled) continue;
+      for (let at = windowStart; at <= now; at += 60000) {
+        if (!cronMatchesManila(watcher.spec, at)) continue;
+        const slot = manilaMinute(at);
+        if (!watcher.fired.includes(slot)) expected.push(`${watcher.id}|${slot}`);
+      }
+    }
+    const got = due.map((wake) => `${wake.id}|${wake.slot}`);
+    assert.deepEqual(got.sort(), expected.sort(), `the due set at ${iso}`);
+    for (const wake of due) assert.ok(Date.parse(wake.slot) <= now, "every slot is at or before now");
+  }
+  // Append-only: a watcher, then a fire, then a stop, each a prefix of the next.
+  const added = addWatcher("", { kind: "schedule", spec: "0 8 * * *", prompt: "one", now: WATCH_NOON });
+  const fire = markWatched(added.text, { id: added.id, watcher: watcherState(added.text)[0], slot: "2026-12-15T08:00+08:00" }, WATCH_NOON);
+  const stop = stopWatcher(fire.text, added.id, WATCH_NOON);
+  assert.ok(fire.text.startsWith(added.text), "a fire is a line after the watcher");
+  assert.ok(stop.text.startsWith(fire.text), "a stop is a line after the fire");
+  assert.deepEqual(checkWatches(stop.text), [], "well-formed");
+  // A fire with no watcher line, and a fire after the stop, are both caught.
+  assert.deepEqual(checkWatches('{"kind":"fire","id":"w-000009","slot":"x","detail":"","day":"2026-12-14"}\n'), ["line 1 fires a watcher that has no line"]);
+  assert.deepEqual(checkWatches(`${stop.text}{"kind":"fire","id":"${added.id}","slot":"2026-12-16T08:00+08:00","detail":"","day":"2026-12-16"}\n`), [`line 4 fires after ${added.id} was stopped`]);
+});
+
+test("--due and --finished stay cheap at 10 000 watchers", async () => {
+  const lines = [];
+  for (let i = 1; i <= 10000; i += 1) {
+    const kind = i % 2 ? "schedule" : "order";
+    lines.push(JSON.stringify({
+      kind, id: `w-${String(i).padStart(6, "0")}`, label: `wake ${i}`, prompt: `say ${i}`,
+      spec: kind === "schedule" ? "0 8 * * *" : "nope", once: false, created: "2026-12-14T09:00:00+08:00", stopped: false,
+    }));
+  }
+  const journal = `${lines.join("\n")}\n`;
+  const now = Date.parse("2026-12-14T12:30:20+08:00");
+  const rounds = 40;
+  const measure = (run) => {
+    for (let i = 0; i < 3; i += 1) run();
+    const batches = [];
+    for (let batch = 0; batch < 3; batch += 1) {
+      const start = performance.now();
+      for (let i = 0; i < rounds; i += 1) run();
+      batches.push((performance.now() - start) / rounds);
+    }
+    return batches.reduce((sum, value) => sum + value, 0) / batches.length;
+  };
+  // Before: parse every line and filter, which is what a plain reader does.
+  const dueBefore = measure(() => journal.trimEnd().split("\n")
+    .map((line) => JSON.parse(line))
+    .filter((record) => record.kind === "schedule" && !record.stopped)
+    .map((record) => ({ ...record, created: Date.parse(record.created) }))
+    .filter((record) => record.created <= now));
+  const dueAfter = measure(() => dueScheduleWatches(journal, now));
+  const doneBefore = measure(() => journal.trimEnd().split("\n")
+    .map((line) => JSON.parse(line))
+    .filter((record) => record.kind === "order" && record.spec === "nope"));
+  const doneAfter = measure(() => finishedWatches(journal, { orderId: "nope", exitCode: 0, tail: "", now }));
+  console.log(`watchers at 10 000 — --due before ${dueBefore.toFixed(3)} ms (parse every line, filter), after ${dueAfter.toFixed(3)} ms, ${(dueBefore / dueAfter).toFixed(1)}x; --finished before ${doneBefore.toFixed(3)} ms, after ${doneAfter.toFixed(3)} ms, ${(doneBefore / doneAfter).toFixed(1)}x`);
+  assert.ok(doneAfter <= doneBefore, "the end pass is not slower than parsing every line");
+  assert.ok(dueAfter < 60, `the due pass stays under a millisecond a watcher, measured ${dueAfter.toFixed(3)} ms for 5 000 schedules`);
+  // The cost a heartbeat pays for having watchers at all.
+  const dir = mkdtempSync(join(tmpdir(), "ava-watch-perf-"));
+  mkdirSync(join(dir, "memory"), { recursive: true });
+  writeFileSync(join(dir, "memory", "watchers.jsonl"), journal, "utf8");
+  const quiet = async () => NO_REPLY;
+  const empty = mkdtempSync(join(tmpdir(), "ava-watch-empty-"));
+  const time = async (root) => {
+    const start = performance.now();
+    for (let i = 0; i < 5; i += 1) await fireWatches({ root, now, token: "", chat: "", decide: quiet, send: async () => ({ sent: false }) });
+    return (performance.now() - start) / 5;
+  };
+  const withFile = await time(dir);
+  const without = await time(empty);
+  console.log(`one heartbeat wake pass: ${without.toFixed(3)} ms with no watchers, ${withFile.toFixed(3)} ms with 10 000 on disk, so the watchers add ${(withFile - without).toFixed(3)} ms`);
+  assert.ok(withFile < 150, `the pass stays under 150 ms, measured ${withFile.toFixed(3)} ms`);
 });
 
 /* ------------------------------- 9. reminders on his clock ----------------- */

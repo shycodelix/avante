@@ -124,20 +124,67 @@ export function parseManila(input, now = Date.now()) {
 
 /* ------------------------------------------------------------ the cron --- */
 
+/**
+ * A cron line as five sets of values, built once.
+ *
+ * A repeat is matched a minute at a time, and a minute at a time over a day is
+ * 1 440 matches: parsing the fields with a regular expression on each one is what
+ * made a 10 000-watcher beat crawl. The line is parsed once, then it is a lookup.
+ */
+const CRON_SETS = new Map();
+
+export function cronSets(expression) {
+  const key = String(expression || "").trim().replace(/\s+/g, " ");
+  if (CRON_SETS.has(key)) return CRON_SETS.get(key);
+  const fields = key.split(" ");
+  let sets = null;
+  if (fields.length === 5) {
+    sets = fields.map((field, index) => {
+      const [min, max] = RANGES[index];
+      const values = new Set();
+      for (let value = min; value <= max; value += 1) if (cronFieldMatches(field, value, [min, max])) values.add(value);
+      return values;
+    });
+    if (sets.some((set) => set.size === 0)) sets = null;
+  }
+  if (CRON_SETS.size > 500) CRON_SETS.clear();
+  CRON_SETS.set(key, sets);
+  return sets;
+}
+
 /** True when a five-field cron line names this Manila minute. */
 export function cronMatchesManila(expression, instant) {
-  const fields = String(expression || "").trim().split(/\s+/);
-  if (fields.length !== 5) return false;
+  const sets = cronSets(expression);
+  if (!sets) return false;
   const f = manilaFields(instant);
-  const values = [f.minute, f.hour, f.day, f.month, f.weekday];
-  return fields.every((field, index) => cronFieldMatches(field, values[index], RANGES[index]));
+  return sets[0].has(f.minute) && sets[1].has(f.hour) && sets[2].has(f.day) && sets[3].has(f.month) && sets[4].has(f.weekday);
 }
 
 /** The first Manila minute a cron line names at or after `instant`. */
 export function nextCronSlot(expression, instant, limitDays = 400) {
+  const sets = cronSets(expression);
+  if (!sets) return 0;
   let at = minuteFloor(instant);
   const end = at + limitDays * DAY_MS;
-  for (; at <= end; at += MINUTE_MS) if (cronMatchesManila(expression, at)) return at;
+  while (at <= end) {
+    const f = manilaFields(at);
+    const dayMatches = sets[2].has(f.day) && sets[3].has(f.month) && sets[4].has(f.weekday);
+    // A day the line does not name is skipped whole, an hour it does not name is
+    // skipped whole: only the minutes inside a named hour are looked at one by one.
+    if (!dayMatches) {
+      at += DAY_MS - (at % DAY_MS);
+      continue;
+    }
+    if (!sets[1].has(f.hour)) {
+      at += 3600000 - (at % 3600000);
+      continue;
+    }
+    if (!sets[0].has(f.minute)) {
+      at += MINUTE_MS;
+      continue;
+    }
+    return at;
+  }
   return 0;
 }
 

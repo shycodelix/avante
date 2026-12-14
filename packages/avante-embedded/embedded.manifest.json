@@ -47,7 +47,7 @@
     "src/policy.js": "69581da46ed3681a1328091ea25c9494bf4770f3ac0e3c73fb3104963e489a85",
     "src/procgen.js": "2b9e00b4166e3fe70a9ee13c0d176fcc0ab8783aef2ad80245afff2b115f404d",
     "src/recall.js": "e0714b125a632d1d7d9e725b9ba70c661cecdc4829b55a2f0933adecf74984bd",
-    "src/reminders.js": "725acb54d9f33c524e6da901c36a10cd294afcd7858a18700a50599727fbae2f",
+    "src/reminders.js": "13abb0182c24a96e341985274af72fd447b7ebd4f392aa3cf079ee0cc139c562",
     "src/render.js": "09d7173f551ddcd95c6edac7aed3ce4fbb3c697cdca36060b662e6106c03e672",
     "src/sandbox.js": "ba3b8ee400536a440257057e20dfbb116ac6914d50b3e68d8d93e261795a8860",
     "src/score.js": "0571c8953a820c7efcb779b8f80d4f499cf8df716e53f6d0ca292bd807308523",
@@ -55,6 +55,7 @@
     "src/skills.js": "cef045f83e940b838a7d680720c732022f4a4051f2696afbe73f2509b8b003b8",
     "src/thread.js": "bd84bd0736fd32d82a6ae4d6ccedae9a0b54ab623e80a339f5efd94f7a86164c",
     "src/ui-rune.js": "fc6e890791c8bbe0d021dd588d8afdc530be61ef53c83132b269f75f21a2a876",
+    "src/watchers.js": "3d60b3431e72613f07e0e70b65ad6a19f7a61be8c3ed360348e4e5537309d3fd",
     "src/web.js": "7be3c5498fe7f03c9535707611135745841b047700916f8884e74002008804cf",
     "src/worker-host.js": "0ee9f81c400d2b8513da81de1cbcaae7e55c269ee4944a30ada37967d7898aed",
     "src/worker.js": "d6f6317e17347621bce90aa7bf7e3e430882f1cc1d74d79fce6805d717988e9b"

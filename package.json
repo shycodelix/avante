@@ -48,7 +48,8 @@
     "memory": "node scripts/ava-memory.mjs",
     "memory:notes": "node scripts/ava-memory.mjs notes",
     "history": "node scripts/ava-history.mjs",
-    "remind": "node scripts/ava-remind.mjs"
+    "remind": "node scripts/ava-remind.mjs",
+    "watch": "node scripts/ava-watch.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 
 import { BOT_OWNER } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { ordersIn } from "./bot-status.mjs";
+import { fireWatches } from "./heartbeat.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -171,8 +172,28 @@ export function orderReply(plan, { commit = "" } = {}) {
   ].join("\n");
 }
 
-function main(argv) {
+/**
+ * An order ended: wake the watchers that waited for it, now, not on the next beat.
+ *
+ * The order's own last reply is what the wake carries, so a watcher can say what
+ * the order did without reading the order file.
+ */
+export async function finishOrder(orderId, { exitCode = 0, tail = "", root = ROOT, now = Date.now(), decide, send } = {}) {
+  return fireWatches({ root, now, finished: { orderId, exitCode, tail }, ...(decide ? { decide } : {}), ...(send ? { send } : {}) });
+}
+
+async function main(argv) {
   const args = argv.slice(2);
+  const finishAt = args.indexOf("--finish");
+  if (finishAt >= 0) {
+    // node scripts/bot-order.mjs --finish <orderId> <exitCode> ["<tail>"]
+    const orderId = args[finishAt + 1] || "";
+    const exitCode = Number(args[finishAt + 2] || 0);
+    const tail = args[finishAt + 3] || "";
+    const out = await finishOrder(orderId, { exitCode, tail, root: args.includes("--root") ? args[args.indexOf("--root") + 1] : ROOT });
+    console.error(`bot-order: ${out.wakes} wake(s) for order ${orderId}, ${out.sent} sent`);
+    return;
+  }
   const rootIndex = args.indexOf("--root");
   const root = rootIndex >= 0 ? args[rootIndex + 1] : ROOT;
   const ownerIndex = args.indexOf("--owner");
@@ -199,4 +220,9 @@ function main(argv) {
   process.stdout.write(JSON.stringify(plan, null, 2) + "\n");
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv);
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main(process.argv).catch((error) => {
+    console.error(`bot-order: ${error.message}`);
+    process.exit(1);
+  });
+}

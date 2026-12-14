@@ -24,12 +24,67 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
 import { REMINDERS_PATH, dueReminders, markFired } from "../packages/avante-engine-sdk/src/reminders.js";
+import {
+  NO_REPLY, WATCHERS_PATH, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
+} from "../packages/avante-engine-sdk/src/watchers.js";
 import { resolve } from "node:path";
 
 export const LEDGER_PATH = "ROADMAP_LEDGER.md";
 
 
 /* ---------------------------------------------------------- the reminders --- */
+
+
+/**
+ * The default for a beat with no agent: a wake that has nothing to say says so.
+ *
+ * The engine has no model here, so the beat cannot decide on its own whether to
+ * text; the site passes its own decider. `NO_REPLY` is the convention: exactly
+ * that reply sends nothing, any other reply is sent.
+ */
+export const quietDecider = async () => NO_REPLY;
+
+/**
+ * Deliver the wakes: schedules at this minute, command watchers run here, and an
+ * order that just ended when `finished` is given.
+ *
+ * A wake is a real turn — `decide()` gets the watcher's prompt plus what fired —
+ * and the fire is written whatever the run decides, so a watcher that said
+ * nothing is not asked again for the same slot.
+ */
+export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null } = {}) {
+  const file = resolve(root, WATCHERS_PATH);
+  if (!existsSync(file)) return { wakes: 0, spoke: 0, sent: 0, reason: "no watchers" };
+  const before = readFileSync(file, "utf8");
+  let text = before;
+  const wakes = [];
+  if (finished) {
+    wakes.push(...finishedWatches(text, { ...finished, now }));
+  } else {
+    wakes.push(...dueScheduleWatches(text, now));
+    for (const watcher of watcherState(text).filter((entry) => entry.watch === "command" && !entry.cancelled)) {
+      // The beat starts the command and waits, up to five minutes. The result is
+      // written by this process, so a wake is never half-written.
+      const result = runCommand(watcher.spec, { cwd: resolve(root) });
+      for (const wake of finishedWatches(text, { orderId: "", exitCode: result.exitCode, tail: result.tail, now })) {
+        if (wake.id === watcher.id) wakes.push(wake);
+      }
+    }
+  }
+  let spoke = 0;
+  let sent = 0;
+  for (const wake of wakes) {
+    const reply = await decide(wakeText(wake.watcher, wake));
+    const detail = wake.event ? `exit ${wake.event.exitCode}` : `slot ${wake.slot}`;
+    text = markWatched(text, { ...wake, detail }).text;
+    if (!shouldSpeak(reply)) continue;
+    spoke += 1;
+    const out = await send(chat, String(reply).trim(), { token });
+    if (out.sent) sent += 1;
+  }
+  if (text !== before) writeFileSync(file, text);
+  return { wakes: wakes.length, spoke, sent, reason: wakes.length ? "delivered" : "nothing due" };
+}
 
 /** The secret the heartbeat sends with. Absent in a test and on a cold fork. */
 export const TELEGRAM_TOKEN_ENV = "TELEGRAM_BOT_TOKEN";
@@ -231,6 +286,8 @@ async function main(argv) {
     try {
       const out = await fireDue({ root: resolve(LEDGER_PATH, "..") });
       note(`reminders: ${out.due} due, ${out.sent} sent, ${out.marked} marked (${out.reason})`);
+      const watches = await fireWatches({ root: resolve(LEDGER_PATH, "..") });
+      note(`watchers: ${watches.wakes} woke, ${watches.spoke} spoke, ${watches.sent} sent (${watches.reason})`);
     } catch (error) {
       note(`reminders: not sent — ${error.message}`);
     }
