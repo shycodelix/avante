@@ -1,0 +1,71 @@
+diff --git a/packages/avante-engine/src/agent.js b/packages/avante-engine/src/agent.js
+index 6a3b2af..6aa7a1c 100644
+--- a/packages/avante-engine/src/agent.js
++++ b/packages/avante-engine/src/agent.js
+@@ -987,6 +987,15 @@ export function contextFromStatus(data) {
+     // 60 are kept and the oldest drop first, the same way her own prompt block
+     // drops them, so a note saved in a later turn is never the one cut.
+     memory: Array.isArray(status.memory) ? status.memory.map(String).slice(-60) : [],
++    // The thread, as the engine publishes it in `thread`: the last turns of the
++    // one endless journal, oldest first. A turn with no text is not a turn, and
++    // an older engine that publishes no thread simply has none.
++    thread: Array.isArray(status.thread)
++      ? status.thread
++          .filter((turn) => turn && typeof turn.text === "string" && turn.text)
++          .slice(-12)
++          .map((turn) => ({ who: String(turn.who || ""), day: String(turn.day || ""), text: String(turn.text).slice(0, 300) }))
++      : [],
+     tasks: Array.isArray(status.tasks)
+       ? status.tasks
+           .filter((task) => task && task.state !== "done" && task.state !== "closed")
+@@ -1032,6 +1041,12 @@ export function botSystemPrompt(context = {}) {
+   const memory = Array.isArray(context.memory) && context.memory.length
+     ? ["What you already know (do not ask again):", ...context.memory.map((line) => `- ${line}`)].join("\n")
+     : "";
++  const thread = Array.isArray(context.thread) && context.thread.length
++    ? [
++        "What was said before (earlier turns of this thread, oldest first):",
++        ...context.thread.map((turn) => `- ${turn.day ? `${turn.day} ` : ""}${turn.who || "someone"}: ${turn.text}`),
++      ].join("\n")
++    : "";
+   return [
+     BOT_PERSONA,
+     "You are answering on Telegram, for the owner of this engine.",
+@@ -1043,6 +1058,7 @@ export function botSystemPrompt(context = {}) {
+     "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
+     "Name the lane and the model that answered; the transport adds that line.",
+     memory,
++    thread,
+     "",
+     "Facts:",
+     facts,
+diff --git a/scripts/test-telegram-webhook.mjs b/scripts/test-telegram-webhook.mjs
+index 85127cd..da3c9e7 100644
+--- a/scripts/test-telegram-webhook.mjs
++++ b/scripts/test-telegram-webhook.mjs
+@@ -358,3 +358,25 @@ test("the engine's notes reach the prompt, once each, newest kept", () => {
+   assert.equal(system.includes("- fact 9\n"), false, "notes past the cap are cut");
+   assert.equal(botSystemPrompt(contextFromStatus({ ...STATUS, memory: [] })).includes("What you already know"), false, "no notes, no block");
+ });
++
++test("earlier turns of the one thread reach the prompt, oldest first", () => {
++  const turns = Array.from({ length: 20 }, (_, i) => ({
++    who: i % 2 ? "ava" : "andy",
++    day: "2026-12-14",
++    text: `turn ${i}`,
++  }));
++  const context = contextFromStatus({ ...STATUS, thread: turns });
++  assert.equal(context.thread.length, 12, "the window holds 12 turns");
++  assert.equal(context.thread[0].text, "turn 8", "the oldest turn kept is the 12th newest");
++  assert.equal(context.thread.at(-1).text, "turn 19", "the newest turn is kept");
++  assert.equal(context.thread[0].who, "andy", "who spoke survives");
++  const system = botSystemPrompt(context);
++  assert.match(system, /What was said before/, "the thread is its own block");
++  for (let i = 8; i < 20; i += 1) {
++    assert.ok(system.includes(`: turn ${i}\n`), `turn ${i} is written`);
++  }
++  assert.equal(system.includes("turn 7\n"), false, "turns past the window are cut");
++  assert.equal(system.split("turn 19").length - 1, 1, "each turn is written once");
++  assert.equal(botSystemPrompt(contextFromStatus({ ...STATUS, thread: [{ who: "andy" }] })).includes("What was said before"), false, "no turns, no block");
++  assert.equal(botSystemPrompt(contextFromStatus({ ...STATUS, thread: [] })).includes("What was said before"), false, "an empty thread adds nothing");
++});
