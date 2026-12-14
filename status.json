@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "31c51d3",
-    "subject": "bot-status: --check ignores the head the file was written from"
+    "head": "71cc18a",
+    "subject": "build: restamp status.json for the reminders head"
   },
   "run": {
     "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
@@ -53,7 +53,7 @@
       "next": "apply the site patch and try ten prompts from the phone"
     }
   ],
-  "generated": "2026-12-14T00:46:58.944Z",
+  "generated": "2026-12-14T00:47:13.096Z",
   "thread": [
     {
       "who": "andy",
