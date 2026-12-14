@@ -47,6 +47,7 @@
     "src/policy.js": "69581da46ed3681a1328091ea25c9494bf4770f3ac0e3c73fb3104963e489a85",
     "src/procgen.js": "2b9e00b4166e3fe70a9ee13c0d176fcc0ab8783aef2ad80245afff2b115f404d",
     "src/recall.js": "e0714b125a632d1d7d9e725b9ba70c661cecdc4829b55a2f0933adecf74984bd",
+    "src/reminders.js": "725acb54d9f33c524e6da901c36a10cd294afcd7858a18700a50599727fbae2f",
     "src/render.js": "09d7173f551ddcd95c6edac7aed3ce4fbb3c697cdca36060b662e6106c03e672",
     "src/sandbox.js": "ba3b8ee400536a440257057e20dfbb116ac6914d50b3e68d8d93e261795a8860",
     "src/score.js": "0571c8953a820c7efcb779b8f80d4f499cf8df716e53f6d0ca292bd807308523",

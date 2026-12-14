@@ -1,0 +1,15 @@
+--- a/.github/workflows/ava.yml
++++ b/.github/workflows/ava.yml
+@@ -??,3 +??,10 @@ jobs:
+       - name: Nothing to do
+         if: steps.plan.outputs.action == 'wait'
+         run: echo "The ledger has no item to take. Nothing was started."
++
++      # Reminders first, whatever the ledger says: a due reminder is a text to
++      # Andy, not a work item. Safe to repeat — a slot already sent is skipped.
++      - name: Send the due reminders
++        if: always()
++        env:
++          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
++          AVA_TELEGRAM_CHAT_ID: ${{ secrets.AVA_TELEGRAM_CHAT_ID }}
++        run: node scripts/heartbeat.mjs remind

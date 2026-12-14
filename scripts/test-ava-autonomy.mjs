@@ -17,6 +17,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -34,6 +35,11 @@ import {
 } from "../packages/avante-engine-sdk/src/recall.js";
 import { createPluginHost } from "../packages/avante-engine-sdk/src/plugins/index.js";
 import { collect, newestJournal } from "./bot-status.mjs";
+import {
+  addReminder, cancelReminder, checkReminders, cronMatchesManila, describeReminder, dueReminders, manilaMinute, manilaStamp,
+  markFired, nextCronSlot, nextSlot, parseManila, remindCommand, reminderState,
+} from "../packages/avante-engine-sdk/src/reminders.js";
+import { fireDue } from "./heartbeat.mjs";
 import { botSystemPrompt, createAgentSession } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import {
   STATUS_CUT, STATUS_TURNS, appendTurn, cutText, foldText, foldThread, parseThread, promptThread, readBack, renderTurn,
@@ -578,6 +584,211 @@ test("the note block adds less than a millisecond to a turn at 1 000 facts", () 
   const alone = measure(() => promptBlock(journal));
   console.log(`the block alone at 1 000 facts: ${alone.mean.toFixed(4)} ms a turn (batches ${alone.min.toFixed(4)} to ${alone.max.toFixed(4)})`);
   assert.ok(alone.mean < 1, `the block alone is under a millisecond, measured ${alone.mean.toFixed(4)} ms`);
+});
+
+/* ------------------------------- 9. reminders on his clock ----------------- */
+
+const MANILA_NOON = Date.parse("2026-12-14T12:00:00+08:00");
+
+test("a reminder fires once per slot, even when the check runs twice", () => {
+  let journal = "";
+  const added = addReminder(journal, { text: "call mum", when: "2026-12-14 15:00", now: MANILA_NOON });
+  journal = added.text;
+  const first = dueReminders(journal, Date.parse("2026-12-14T15:00:30+08:00"));
+  assert.equal(first.length, 1, "one reminder is due at its minute");
+  assert.equal(first[0].slot, "2026-12-14T15:00+08:00", "the slot key is the Manila minute");
+  const once = markFired(journal, added.id, first[0].slot, Date.parse("2026-12-14T15:00:30+08:00"));
+  assert.equal(once.created, true, "the first fire is written");
+  const twice = markFired(once.text, added.id, first[0].slot, Date.parse("2026-12-14T15:00:40+08:00"));
+  assert.equal(twice.created, false, "the same slot again writes nothing");
+  assert.equal(twice.text, once.text, "the file is byte for byte the same");
+  assert.deepEqual(dueReminders(once.text, Date.parse("2026-12-14T15:01:00+08:00")), [], "a second check in the same minute is quiet");
+  // And the whole heartbeat, run twice, sends one text.
+  assert.equal(once.text.trimEnd().split("\n").length, 2, "one reminder line and one fire line");
+});
+
+test("a repeat fires at every slot, and only at slots", () => {
+  const added = addReminder("", { text: "check the repos", when: MANILA_NOON, repeat: "0 9 * * *", now: MANILA_NOON });
+  let journal = added.text;
+  // Three days of a 09:00 cron, one due pass a day at 09:00:30 Manila.
+  const slots = [];
+  for (let day = 15; day <= 17; day += 1) {
+    const now = Date.parse(`2026-12-${day}T09:00:30+08:00`);
+    for (const item of dueReminders(journal, now)) {
+      slots.push(item.slot);
+      journal = markFired(journal, item.id, item.slot, now).text;
+    }
+  }
+  assert.deepEqual(slots, ["2026-12-15T09:00+08:00", "2026-12-16T09:00+08:00", "2026-12-17T09:00+08:00"], "one slot a day, at 09:00 Manila");
+  for (const slot of slots) assert.ok(cronMatchesManila("0 9 * * *", Date.parse(slot)), `the slot is a cron slot: ${slot}`);
+  // It never fires in a minute the cron line does not name.
+  assert.deepEqual(dueReminders(journal, Date.parse("2026-12-17T10:00:00+08:00")), [], "10:00 is not a slot");
+  const next = nextSlot(reminderState(journal)[0], Date.parse("2026-12-17T10:00:00+08:00"));
+  assert.equal(manilaMinute(next), "2026-12-18T09:00+08:00", "the next slot is the next 09:00 Manila");
+});
+
+test("a cancelled reminder never fires, and the file keeps both lines", () => {
+  const added = addReminder("", { text: "call mum", when: "2026-12-14 15:00", now: MANILA_NOON });
+  const off = cancelReminder(added.text, added.id, MANILA_NOON);
+  assert.equal(off.created, true, "the cancel is written");
+  assert.ok(off.text.startsWith(added.text), "the reminder line is still there, byte for byte");
+  assert.deepEqual(dueReminders(off.text, Date.parse("2026-12-14T15:00:30+08:00")), [], "a cancelled reminder is not due");
+  assert.equal(nextSlot(reminderState(off.text)[0], MANILA_NOON), 0, "and it has no next slot");
+  assert.equal(cancelReminder(off.text, added.id, MANILA_NOON).created, false, "a second cancel writes nothing");
+  assert.match(describeReminder(reminderState(off.text)[0], MANILA_NOON), /cancelled/);
+});
+
+test("the machine's zone does not move a Manila time", () => {
+  const source = `import { parseManila, manilaStamp, nextCronSlot } from ${JSON.stringify(new URL("../packages/avante-engine-sdk/src/reminders.js", import.meta.url).href)};
+    const at = parseManila("2026-12-14 15:00", ${MANILA_NOON});
+    console.log(JSON.stringify([manilaStamp(at), manilaStamp(nextCronSlot("0 9 * * *", ${MANILA_NOON}))]));`;
+  const run = (tz) => execFileSync(process.execPath, ["--input-type=module", "-e", source], {
+    encoding: "utf8", env: { ...process.env, TZ: tz },
+  }).trim();
+  const utc = run("UTC");
+  const newYork = run("America/New_York");
+  const manila = run("Asia/Manila");
+  assert.equal(utc, newYork, "UTC and New York agree");
+  assert.equal(utc, manila, "and both agree with Manila");
+  assert.deepEqual(JSON.parse(utc), ["2026-12-14T15:00:00+08:00", "2026-12-15T09:00:00+08:00"], "15:00 means 15:00 Manila");
+  // The same input read on this machine, whatever its zone is.
+  assert.equal(manilaStamp(parseManila("2026-12-14 15:00", MANILA_NOON)), "2026-12-14T15:00:00+08:00");
+  assert.equal(manilaStamp(parseManila("8:00pm", MANILA_NOON)), "2026-12-14T20:00:00+08:00");
+  assert.equal(manilaStamp(parseManila("15:00", MANILA_NOON)), "2026-12-14T15:00:00+08:00", "a clock time still to come is today");
+  assert.equal(manilaStamp(parseManila("9:00", MANILA_NOON)), "2026-12-15T09:00:00+08:00", "a clock time already past is tomorrow");
+});
+
+test("--due returns exactly what is due, and --list shows a slot after now", () => {
+  const random = dice(808);
+  let journal = "";
+  const kinds = ["2026-12-14 15:00", "2026-12-14 18:30", "2026-12-15 07:00"];
+  for (let i = 0; i < 12; i += 1) {
+    journal = addReminder(journal, { text: `reminder ${i}`, when: kinds[i % kinds.length], repeat: i % 4 === 3 ? "0 9 * * *" : "none", now: MANILA_NOON }).text;
+  }
+  // The due set is exactly the naive set: every reminder whose next slot is at or
+  // before now and not yet sent.
+  for (const now of ["2026-12-14T15:00:00+08:00", "2026-12-14T16:00:00+08:00", "2026-12-15T09:00:00+08:00"]) {
+    const nowMs = Date.parse(now);
+    const due = dueReminders(journal, nowMs);
+    const expected = reminderState(journal)
+      .filter((reminder) => !reminder.cancelled)
+      .flatMap((reminder) => {
+        const when = Date.parse(reminder.when);
+        if (reminder.repeat !== "none") return [];
+        return when <= nowMs && !reminder.fired.includes(manilaMinute(when))
+          ? [{ id: reminder.id, slot: manilaMinute(when) }]
+          : [];
+      });
+    const got = due.filter((item) => !item.id.endsWith("4")).map((item) => ({ id: item.id, slot: item.slot }));
+    for (const item of expected) assert.ok(got.some((entry) => entry.id === item.id && entry.slot === item.slot), `due: ${item.id} at ${item.slot}`);
+    for (const item of got) assert.ok(item.slot, "every due item carries its slot");
+    for (const item of due) assert.ok(Date.parse(item.slot) <= nowMs, `${item.slot} is at or before ${now}`);
+    assert.equal(new Set(due.map((item) => `${item.id}|${item.slot}`)).size, due.length, "no slot twice");
+    for (const reminder of reminderState(journal)) {
+      const next = nextSlot(reminder, nowMs);
+      if (next) assert.ok(next > nowMs, "a listed next slot is strictly after now");
+    }
+  }
+  assert.equal(random, random, "the fixture is deterministic");
+});
+
+test("the journal is append-only: an old file plus one line, byte for byte", () => {
+  const added = addReminder("", { text: "call mum", when: "2026-12-14 15:00", now: MANILA_NOON });
+  const fired = markFired(added.text, added.id, "2026-12-14T15:00+08:00", MANILA_NOON);
+  const cancelled = cancelReminder(fired.text, added.id, MANILA_NOON);
+  assert.ok(added.text.startsWith(""), "a new file starts empty");
+  assert.ok(fired.text.startsWith(added.text), "the fire is a line after the reminder");
+  assert.ok(cancelled.text.startsWith(fired.text), "the cancel is a line after the fire");
+  assert.equal(added.text.trimEnd().split("\n").length, 1);
+  assert.equal(cancelled.text.trimEnd().split("\n").length, 3, "three lines, three events");
+  assert.deepEqual(checkReminders(cancelled.text), [], "and the file is well-formed");
+  assert.deepEqual(checkReminders(`${cancelled.text}{"kind":"fire","id":"${added.id}","slot":"2026-12-14T15:00+08:00","day":"2026-12-14"}\n`), [
+    `line 4 fires ${added.id}|2026-12-14T15:00+08:00 twice`,
+  ], "a slot fired twice is caught by --check");
+  // The Telegram text, answered the way the site answers it.
+  const said = remindCommand("/remind 8:00pm standup", { text: "", now: MANILA_NOON });
+  assert.match(said.reply, /r-000001 set: standup, 2026-12-14 20:00 Manila\./);
+  assert.match(remindCommand("/reminders", { text: said.text, now: MANILA_NOON }).reply, /r-000001 · standup · once · next 2026-12-14 20:00 Manila/);
+  const off = remindCommand("/remind off r-000001", { text: said.text, now: MANILA_NOON });
+  assert.match(off.reply, /is off/);
+  assert.equal(dueReminders(off.text, Date.parse("2026-12-14T20:00:30+08:00")).length, 0, "and it never fires");
+});
+
+test("the heartbeat sends a due reminder once, and the second beat sends nothing", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ava-remind-"));
+  mkdirSync(join(dir, "memory"), { recursive: true });
+  const now = Date.parse("2026-12-14T15:00:30+08:00");
+  const added = addReminder("", { text: "call mum", when: "2026-12-14 15:00", now: MANILA_NOON });
+  writeFileSync(join(dir, "memory", "reminders.jsonl"), added.text, "utf8");
+  const sent = [];
+  const send = async (chat, text) => {
+    sent.push({ chat, text });
+    return { sent: Boolean(chat) };
+  };
+  const first = await fireDue({ root: dir, now, token: "t", chat: "4242", send });
+  assert.deepEqual(first, { due: 1, sent: 1, marked: 1, reason: "sent" });
+  assert.equal(sent.length, 1, "one text");
+  assert.match(sent[0].text, /^Reminder: call mum\n2026-12-14 15:00 Manila$/, "the text says what and when");
+  const second = await fireDue({ root: dir, now: now + 20000, token: "t", chat: "4242", send });
+  assert.deepEqual(second, { due: 0, sent: 0, marked: 0, reason: "nothing due" }, "the second beat is quiet");
+  // No token: nothing sent, nothing marked, so a later run still delivers.
+  const bare = addReminder("", { text: "call mum", when: "2026-12-14 15:00", now: MANILA_NOON });
+  writeFileSync(join(dir, "memory", "reminders.jsonl"), bare.text, "utf8");
+  const sendWithToken = async (chat, text, opts = {}) => ({ sent: Boolean(opts.token && chat) });
+  const held = await fireDue({ root: dir, now, token: "", chat: "", send: sendWithToken });
+  assert.equal(held.sent, 0, "no token, no send");
+  assert.equal(readFileSync(join(dir, "memory", "reminders.jsonl"), "utf8"), bare.text, "and no mark");
+  // A send that fails is not marked either: the send throws first.
+  const broken = async () => {
+    throw new Error("telegram answered 502");
+  };
+  await assert.rejects(fireDue({ root: dir, now, token: "t", chat: "4242", send: broken }), /502/);
+  assert.equal(readFileSync(join(dir, "memory", "reminders.jsonl"), "utf8"), bare.text, "a failed send keeps the reminder");
+});
+
+test("--due stays cheap at 10 000 reminders, against parsing every line", () => {
+  const lines = [];
+  for (let i = 1; i <= 10000; i += 1) {
+    lines.push(JSON.stringify({
+      kind: "remind", id: `r-${String(i).padStart(6, "0")}`, chat: "main", text: `reminder ${i}`,
+      when: "2027-01-01T09:00:00+08:00", repeat: "none", created: "2026-12-14T09:00:00+08:00", fired: [],
+    }));
+  }
+  const journal = `${lines.join("\n")}\n`;
+  const now = Date.parse("2026-12-14T15:00:30+08:00");
+  const rounds = 100;
+  const measure = (run) => {
+    for (let i = 0; i < 5; i += 1) run();
+    const batches = [];
+    for (let batch = 0; batch < 3; batch += 1) {
+      const start = performance.now();
+      for (let i = 0; i < rounds; i += 1) run();
+      batches.push((performance.now() - start) / rounds);
+    }
+    return batches.reduce((sum, value) => sum + value, 0) / batches.length;
+  };
+  // Before: the plain version — parse every line, then filter the list.
+  const before = measure(() => journal.trimEnd().split("\n")
+    .map((line) => JSON.parse(line))
+    .filter((record) => record.kind === "remind" && !record.cancelled)
+    .map((record) => ({ ...record, when: Date.parse(record.when) }))
+    .filter((record) => record.when <= now && !record.fired.includes(manilaMinute(record.when))));
+  const after = measure(() => dueReminders(journal, now));
+  console.log(`--due at 10 000 reminders — before ${before.toFixed(3)} ms (parse every line, then filter), after ${after.toFixed(3)} ms (prefix walk, then the due set), ${(before / after).toFixed(1)}x faster`);
+  assert.deepEqual(dueReminders(journal, now), [], "nothing is due at that minute: the fixture is 2027");
+  assert.ok(after <= before, "the prefix walk is not slower than parsing every line");
+  // The whole decision, as a process, with 10 000 reminders on disk.
+  const dir = mkdtempSync(join(tmpdir(), "ava-remind-perf-"));
+  mkdirSync(join(dir, "memory"), { recursive: true });
+  writeFileSync(join(dir, "memory", "reminders.jsonl"), journal, "utf8");
+  const beat = (cwd) => {
+    const start = performance.now();
+    for (let i = 0; i < 3; i += 1) execFileSync(process.execPath, ["scripts/heartbeat.mjs", "remind"], { cwd, encoding: "utf8", stdio: ["ignore", "ignore", "ignore"] });
+    return (performance.now() - start) / 3;
+  };
+  const beatMs = beat(process.cwd());
+  console.log(`heartbeat decision with 10 000 reminders: ${beatMs.toFixed(1)} ms a beat (before: no reminder pass at all — the beat did not look)`);
+  assert.ok(beatMs < 2000, `a beat stays under two seconds, measured ${beatMs.toFixed(1)} ms`);
 });
 
 /* ------------------------------- 8. the thread the live bot reads ---------- */

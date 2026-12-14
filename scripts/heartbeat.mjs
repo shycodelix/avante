@@ -23,9 +23,60 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
+import { REMINDERS_PATH, dueReminders, markFired } from "../packages/avante-engine-sdk/src/reminders.js";
 import { resolve } from "node:path";
 
 export const LEDGER_PATH = "ROADMAP_LEDGER.md";
+
+
+/* ---------------------------------------------------------- the reminders --- */
+
+/** The secret the heartbeat sends with. Absent in a test and on a cold fork. */
+export const TELEGRAM_TOKEN_ENV = "TELEGRAM_BOT_TOKEN";
+export const TELEGRAM_CHAT_ENV = "AVA_TELEGRAM_CHAT_ID";
+
+/** Send one text. Throws when Telegram says no, so a failed send is not marked. */
+export async function telegramSend(chat, text, { token = process.env[TELEGRAM_TOKEN_ENV], fetchImpl = globalThis.fetch } = {}) {
+  if (!token || !chat) return { sent: false, reason: "no token or chat" };
+  const res = await fetchImpl(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: chat, text }),
+  });
+  if (!res.ok) throw new Error(`telegram answered ${res.status}`);
+  return { sent: true };
+}
+
+/**
+ * Send every reminder that is due, and mark each slot sent.
+ *
+ * Safe to repeat: the marker is the slot key, and a slot already in the file is
+ * not sent again. Without a token nothing is sent and nothing is marked, so a
+ * run that cannot deliver does not eat the reminder.
+ */
+export async function fireDue({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend } = {}) {
+  const file = resolve(root, REMINDERS_PATH);
+  if (!existsSync(file)) return { due: 0, sent: 0, marked: 0, reason: "no reminders" };
+  const before = readFileSync(file, "utf8");
+  let text = before;
+  const due = dueReminders(text, now);
+  let sent = 0;
+  let marked = 0;
+  for (const item of due) {
+    const line = `Reminder: ${item.text}\n${item.slot.slice(0, 16).replace("T", " ")} Manila`;
+    const out = await send(chat || item.chat, line, { token });
+    if (!out.sent) break;
+    const result = markFired(text, item.id, item.slot, now);
+    if (result.created) {
+      text = result.text;
+      marked += 1;
+    }
+    sent += 1;
+  }
+  if (text !== before) writeFileSync(file, text);
+  const reason = !due.length ? "nothing due" : sent ? "sent" : token ? "not sent" : "no token";
+  return { due: due.length, sent, marked, reason };
+}
 
 /** Whether a pass script exists for an item: the only work the beat can do. */
 export function defaultHasPass(id, root = ".") {
@@ -163,7 +214,7 @@ function note(line) {
   process.stderr.write(`${line}\n`);
 }
 
-function main(argv) {
+async function main(argv) {
   const [command, ...rest] = argv;
   let text;
   try {
@@ -173,6 +224,18 @@ function main(argv) {
     return 1;
   }
   const rows = parseLedger(text);
+
+  // The reminders first, every beat: a due reminder does not wait for the ledger.
+  // stdout stays the decision alone, so a note here cannot confuse the workflow.
+  if (command === "plan" || command === "remind") {
+    try {
+      const out = await fireDue({ root: resolve(LEDGER_PATH, "..") });
+      note(`reminders: ${out.due} due, ${out.sent} sent, ${out.marked} marked (${out.reason})`);
+    } catch (error) {
+      note(`reminders: not sent — ${error.message}`);
+    }
+    if (command === "remind") return 0;
+  }
 
   if (command === "plan") {
     const next = nextItem(rows);
@@ -296,5 +359,10 @@ function main(argv) {
 // Run only when this file is the program. A suffix test would fire on
 // `test-heartbeat.mjs` too, which is how a test run turned into a CLI run.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exit(main(process.argv.slice(2)));
+  main(process.argv.slice(2))
+    .then((code) => process.exit(code))
+    .catch((error) => {
+      console.error(`heartbeat — ${error.message}`);
+      process.exit(1);
+    });
 }
