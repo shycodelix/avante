@@ -203,6 +203,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (603b520)
 - rebuild the avante engine (37cc104)
 - rebuild the avante engine (8d324c1)
 - rebuild the avante engine (ac947f9)
@@ -537,6 +538,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-077 handoff row and the patches/ava-handoff/0001 patch set (41fabd0)
 - R-055 capture names site ef87843 (071dc37)
 - R-055 capture names site 0e04653, gate already green (2aa6308)
 - R-055 capture names site 8eaf969 (f600f51)
@@ -667,4 +669,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1009 commits scanned -->
+<!-- 1012 commits scanned -->
