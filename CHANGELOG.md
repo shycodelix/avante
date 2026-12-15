@@ -111,6 +111,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- feedTurn accepts plain messages; scrub landed report titles (081a614)
 - name the update asset lifetime; keep CI green (18f6908)
 - refuse card numbers before redaction; page card keeps its path (4f18888)
 - parity test expectations, question words and narration regex (bf2be36)
@@ -228,6 +229,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7247039)
 - rebuild the avante engine (1ce2bcc)
 - rebuild the avante engine (1af2444)
 - rebuild the avante engine (0717440)
@@ -748,4 +750,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1144 commits scanned -->
+<!-- 1147 commits scanned -->

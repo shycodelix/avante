@@ -498,7 +498,8 @@ export function renderReportMd({ day = "", wake = NIGHT_WAKE_DEFAULT, tasks = []
     lines.push("## Landed changes");
     for (const item of landed) {
       const sha = item.sha || item.commit || "";
-      lines.push(`- ${sha} — ${item.title || "change"}${item.kind ? ` (${item.kind})` : ""} · revert: ${item.revert || `git revert ${sha}`}`);
+      const title = scrubSecrets(String(item.title || "change"), []);
+      lines.push(`- ${sha} — ${title}${item.kind ? ` (${item.kind})` : ""} · revert: ${item.revert || `git revert ${sha}`}`);
       if (item.files && item.files.length) lines.push(`  files: ${item.files.join(", ")}`);
     }
     lines.push("");

@@ -354,7 +354,55 @@ export function feedCommand(input = {}, {
 export function feedTurn({ surface = "cli", text = "", journal = "", day = "", who = "", secrets = [], rulesText = "", meta = {} } = {}) {
   if (!FEED_SURFACES.includes(surface)) throw new Error(`feeds: unknown surface ${surface}`);
   const out = feedCommand(text, { journal, day, who, surface, secrets, rulesText, meta });
-  return { ...out, surface, dataOnly: true, instructionExecuted: false };
+  if (out.handled) return { ...out, surface, dataOnly: true, instructionExecuted: false };
+  // A plain message handed to feedTurn is a feed too (the user is feeding Ava).
+  const words = String(text ?? "").trim();
+  const rules = rulesBlock(rulesText);
+  if (!words && !String(meta.summary || "").trim()) {
+    return {
+      handled: true,
+      ok: false,
+      command: "feed",
+      reply: "what should I feed you? add words, a link, a repo, a path or a summary.",
+      journal,
+      feed: null,
+      rulesRead: Boolean(String(rulesText || "").trim()),
+      rulesBlock: rules,
+      surface,
+      dataOnly: true,
+      instructionExecuted: false,
+    };
+  }
+  try {
+    const added = addFeed(journal, { ...meta, text: words }, { day, surface, secrets });
+    return {
+      handled: true,
+      ok: true,
+      command: "feed",
+      reply: added.duplicate ? `already saved as ${added.id}.` : replyForFeed(added.feed),
+      journal: added.text,
+      feed: added.feed,
+      rulesRead: Boolean(String(rulesText || "").trim()),
+      rulesBlock: rules,
+      surface,
+      dataOnly: true,
+      instructionExecuted: false,
+    };
+  } catch (error) {
+    return {
+      handled: true,
+      ok: false,
+      command: "feed",
+      reply: String(error?.message || error),
+      journal,
+      feed: null,
+      rulesRead: Boolean(String(rulesText || "").trim()),
+      rulesBlock: rules,
+      surface,
+      dataOnly: true,
+      instructionExecuted: false,
+    };
+  }
 }
 
 /** A plain HTTP-shaped feed API: GET /api/feed, POST /api/feed, POST /api/feed/review. */
