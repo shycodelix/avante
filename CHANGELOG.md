@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb clipfarm as an Ava skill and one video job path (77adece)
 - desktop GUI parity view model and preview (86a6c67)
 - the voice — ack first, no narration, honest claims (7f06c2f)
 - workspot handoff plan and completion wake (bbd64f4)
@@ -222,6 +223,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3c840a8)
 - rebuild the avante engine (1bae6e5)
 - rebuild the avante engine (b48ef6a)
 - rebuild the avante engine (032d80a)
@@ -732,4 +734,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1116 commits scanned -->
+<!-- 1120 commits scanned -->
