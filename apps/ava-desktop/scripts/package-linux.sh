@@ -10,7 +10,7 @@ if [ ! -f "$BIN" ]; then echo "package-linux: build the release binary first" >&
 if [ ! -f "$RES/bundle.manifest.json" ]; then echo "package-linux: stage resources first" >&2; exit 1; fi
 rm -rf "$ROOT/dist/deb"
 PKG="$ROOT/dist/deb/ava-desktop_${VERSION}_${ARCH}"
-mkdir -p "$PKG/DEBIAN" "$PKG/usr/lib/ava-desktop" "$PKG/usr/bin" \
+mkdir -p "$PKG/DEBIAN" "$PKG/usr/lib/ava-desktop/resources" "$PKG/usr/bin" \
   "$PKG/usr/share/applications" "$PKG/usr/share/icons/hicolor/256x256/apps" \
   "$PKG/usr/share/doc/ava-desktop"
 cp "$BIN" "$PKG/usr/lib/ava-desktop/ava-desktop"

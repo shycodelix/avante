@@ -34,7 +34,6 @@ S0="$(date +%s)"
 set +e
 env AVA_DATA_DIR="$DATA" AVA_OFFLINE=1 PATH="/usr/bin:/bin:/usr/sbin:/sbin" "$APP/Contents/MacOS/ava-desktop" --smoke-chat "hello from a clean mac" >"$OUT/smoke.log" 2>&1
 SMOKE_EXIT=$?
-set -e
 S1="$(date +%s)"
 SMOKE_MS=$(( (S1 - S0) * 1000 ))
 cat "$OUT/smoke.log"

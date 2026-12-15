@@ -15,7 +15,6 @@ fn print_json(value: &impl serde::Serialize) {
 }
 
 fn main() {
-    let started = Instant::now();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let data = UserPaths::discover();
     let res = process::Resources::discover();
@@ -68,6 +67,7 @@ fn main() {
         println!("smoke: doctor ok ({} checks)", report.checks.len());
     }
 
+    let started = Instant::now();
     let mut app = match app::AvaApp::open(data, res, smoke_text.clone()) {
         Ok(app) => app,
         Err(e) => {

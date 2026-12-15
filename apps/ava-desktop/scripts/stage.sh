@@ -19,7 +19,7 @@ WORK="${RUNNER_TEMP:-/tmp}/ava-desktop-stage"
 STAGE="$ROOT/stage"
 RES="$STAGE/resources"
 rm -rf "$STAGE" "$WORK"
-mkdir -p "$RES/bin" "$RES/fcc/src" "$RES/certs" "$RES/fonts" "$RES/icons" "$RES/licenses" "$WORK/llama" "$WORK/dl"
+mkdir -p "$RES/bin" "$RES/fcc/src" "$RES/fcc/python" "$RES/fcc/site-packages" "$RES/certs" "$RES/fonts" "$RES/icons" "$RES/licenses" "$WORK/llama" "$WORK/dl"
 
 say() { printf 'stage[%s]: %s\n' "$PLATFORM" "$*"; }
 

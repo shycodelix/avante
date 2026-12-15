@@ -21,8 +21,14 @@ the memory tests, clears warnings and makes CI capture cargo output without
 colour. The next fix names the toast text as String (the one ava-desktop
 E0599) and uses explicit format arguments inside prop_assert (the remaining six
 ava-core test errors); the Linux build job runs on ubuntu-24.04 so its glibc
-matches the clean smoke container. Measured numbers and proof rows are pending
-a green CI run.
+matches the clean smoke container. The next fix binds the formatted strings
+before prop_assert (proptest's macro rewrites format strings), makes the
+smoke first-frame timing start after the doctor preflight, adds mkdir guards
+before staging copies, normalises the Windows smoke data path, and keeps smoke
+scripts from exiting early on an empty grep. The Windows packaging script now
+resolves makensis with one explicit path variable (the first Windows stage
+passed at 299.8 MB; the Linux .deb built at 98,935,356 bytes). Measured numbers
+and proof rows are pending a green CI run.
 
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as
 one installer per platform with every runtime dependency inside it. After

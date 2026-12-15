@@ -17,19 +17,19 @@ done
 EXE_WIN="$(cygpath -w "$EXE")"
 T0="$(date +%s%3N 2>/dev/null || echo $(( $(date +%s) * 1000 )))"
 # /S is the NSIS silent install. start /wait keeps the shell until it finishes.
-if ! powershell.exe -NoProfile -Command "Start-Process -FilePath '$EXE_WIN' -ArgumentList '/S' -Wait"; then echo "installer failed"; exit 1; fi
+if ! powershell.exe -NoProfile -Command "\$p = Start-Process -FilePath '$EXE_WIN' -ArgumentList '/S' -PassThru -Wait; exit \$p.ExitCode"; then echo "installer failed"; exit 1; fi
 T1="$(date +%s%3N 2>/dev/null || echo $(( $(date +%s) * 1000 )))"
 INSTALL_MS=$(( T1 - T0 ))
 INSTDIR="$(cygpath -u "$LOCALAPPDATA")/Ava Desktop"
 APP="$INSTDIR/ava-desktop.exe"
 if [ ! -f "$APP" ]; then echo "app not installed at $APP"; ls -la "$INSTDIR" 2>/dev/null || true; exit 1; fi
 echo "after: installed $APP size_bytes=$SIZE install_time_ms=$INSTALL_MS"
-DATA="$(cygpath -u "$TEMP")/ava-smoke-data-$$"
+DATA_WIN="$(cygpath -w "$TEMP")\\ava-smoke-data-$$"
+DATA="$(cygpath -u "$DATA_WIN")"
 S0="$(date +%s%3N 2>/dev/null || echo $(( $(date +%s) * 1000 )))"
 set +e
-env AVA_DATA_DIR="$DATA" AVA_OFFLINE=1 PATH="$CLEAN_PATH" "$APP" --smoke-chat "hello from a clean windows runner" >"$OUT/smoke.log" 2>&1
+env AVA_DATA_DIR="$DATA_WIN" AVA_OFFLINE=1 PATH="$CLEAN_PATH" "$APP" --smoke-chat "hello from a clean windows runner" >"$OUT/smoke.log" 2>&1
 SMOKE_EXIT=$?
-set -e
 S1="$(date +%s%3N 2>/dev/null || echo $(( $(date +%s) * 1000 )))"
 SMOKE_MS=$(( S1 - S0 ))
 cat "$OUT/smoke.log"
@@ -37,7 +37,7 @@ FIRST_FRAME="$(grep -o 'first-frame-ms=[0-9]*' "$OUT/smoke.log" | tail -1 | cut 
 SMOKE_OK=0
 if grep -q '^smoke: ok ' "$OUT/smoke.log" && [ "$SMOKE_EXIT" -eq 0 ]; then SMOKE_OK=1; fi
 OUTSIDE=0
-if [ -d "$HOME/.avante/desktop" ] && [ "$(cd "$HOME/.avante/desktop" 2>/dev/null && pwd)" != "$DATA" ]; then
+if [ -d "$HOME/.avante/desktop" ] && [ "$(cd "$HOME/.avante/desktop" 2>/dev/null && pwd)" != "$DATA_WIN" ]; then
   # DATA is under TEMP, not ~/.avante/desktop; any file there means a write escaped.
   if [ "$(find "$HOME/.avante/desktop" -type f 2>/dev/null | wc -l | tr -d ' ')" != "0" ]; then OUTSIDE=1; fi
 fi

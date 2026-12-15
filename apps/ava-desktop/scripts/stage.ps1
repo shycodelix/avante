@@ -83,7 +83,8 @@ New-Item -ItemType Directory -Force -Path "$Res\fcc\site-packages" | Out-Null
 $sp = Get-ChildItem -Path "$Work\fcc-venv" -Recurse -Directory -Filter "site-packages" | Select-Object -First 1
 if (-not $sp) { throw "FCC site-packages not found" }
 Copy-Item -Recurse -Force "$($sp.FullName)\*" "$Res\fcc\site-packages\"
-Copy-Item -Recurse -Force "$Repo\vendor\free-claude-code\src\free_claude_code" "$Res\fcc\src\free_claude_code"
+New-Item -ItemType Directory -Force -Path "$Res\fcc\src\free_claude_code" | Out-Null
+Copy-Item -Recurse -Force "$Repo\vendor\free-claude-code\src\free_claude_code\*" "$Res\fcc\src\free_claude_code\"
 Copy-Item "$Root\packaging\fcc\run_fcc.py" "$Res\fcc\run_fcc.py"
 python "$Root\scripts\sanitize_python.py" "$Res\fcc"
 if ($LASTEXITCODE -ne 0) { throw "sanitize_python failed" }

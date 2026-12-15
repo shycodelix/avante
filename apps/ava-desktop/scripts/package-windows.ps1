@@ -11,13 +11,15 @@ New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 $Out = Join-Path $Dist "ava-desktop-windows-setup.exe"
 $Icon = Join-Path $Res "icons\icon.ico"
 $Nsi = Join-Path $Root "packaging\windows\installer.nsi"
-$makensis = (Get-Command makensis -ErrorAction SilentlyContinue)
-if (-not $makensis) {
+$makensisCmd = Get-Command makensis -ErrorAction SilentlyContinue
+if ($makensisCmd) {
+  $makensisPath = $makensisCmd.Source
+} else {
   # NSIS default install path on Windows runners
   $candidate = Join-Path ${env:ProgramFiles(x86)} "NSIS\makensis.exe"
-  if (Test-Path $candidate) { $makensis = Get-Item $candidate } else { throw "makensis not found; install NSIS (choco install nsis -y)" }
-} else { $makensis = Get-Item $makensis.Source }
-& $makensis.Source "/DVERSION=$Version" "/DSTAGE=$Res" "/DAPPEXE=$Bin" "/DICON=$Icon" "/DOUTFILE=$Out" $Nsi
+  if (Test-Path $candidate) { $makensisPath = $candidate } else { throw "makensis not found; install NSIS (choco install nsis -y)" }
+}
+& $makensisPath "/DVERSION=$Version" "/DSTAGE=$Res" "/DAPPEXE=$Bin" "/DICON=$Icon" "/DOUTFILE=$Out" $Nsi
 if ($LASTEXITCODE -ne 0) { throw "makensis failed with exit code $LASTEXITCODE" }
 $bytes = (Get-Item $Out).Length
 Write-Host "packaged: $Out ($bytes bytes)"

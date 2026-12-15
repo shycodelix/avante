@@ -40,7 +40,6 @@ S0="$(date +%s%N)"
 set +e
 su -s /bin/bash tester -c "cd /home/tester && env AVA_DATA_DIR=$DATA AVA_OFFLINE=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1280x800x24' ava-desktop --smoke-chat 'hello from a clean container'" >"$OUT/smoke.log" 2>&1
 SMOKE_EXIT=$?
-set -e
 S1="$(date +%s%N)"
 SMOKE_MS=$(( (S1 - S0) / 1000000 ))
 cat "$OUT/smoke.log"
