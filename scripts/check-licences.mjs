@@ -46,9 +46,16 @@ const isSeparateProcessAgpl = (entry) => entry.separateProcess === true
   && Array.isArray(entry.paths) && entry.paths.length > 0
   && entry.paths.every((prefix) => prefix.startsWith(SEPARATE_PROCESS_ROOT));
 
+// Second narrow exception: GPL-3.0 is allowed only for a whole vendor tree that
+// opts in (optIn: true) and is never mixed into Avante's MIT source.
+const isOptInCopyleft = (entry) => entry.optIn === true
+  && entry.licence === "GPL-3.0"
+  && Array.isArray(entry.paths) && entry.paths.length > 0
+  && entry.paths.every((prefix) => prefix.startsWith("vendor/"));
+
 const problems = [];
 for (const entry of data.entries) {
-  if (!allowed.has(entry.licence) && !isSeparateProcessAgpl(entry)) problems.push(`${entry.id}: licence "${entry.licence}" is not on the allowed list`);
+  if (!allowed.has(entry.licence) && !isSeparateProcessAgpl(entry) && !isOptInCopyleft(entry)) problems.push(`${entry.id}: licence "${entry.licence}" is not on the allowed list`);
   if (entry.separateProcess === true && !isSeparateProcessAgpl(entry)) {
     problems.push(`${entry.id}: a separateProcess AGPL entry must cover only ${SEPARATE_PROCESS_ROOT}`);
   }
@@ -104,7 +111,7 @@ if (MEDIA) {
     if (studyOnlyLicence && !studiedOnly && !isSeparateProcessAgpl(entry)) {
       problems.push(`${entry.id}: a ${entry.licence} entry is a study-only record, so its note must say study-only`);
     }
-    if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase())) && !isSeparateProcessAgpl(entry)) {
+    if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase())) && !isSeparateProcessAgpl(entry) && !isOptInCopyleft(entry)) {
       problems.push(`${entry.id}: licence "${entry.licence}" must never be adopted (study-only)`);
     }
   }

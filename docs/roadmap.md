@@ -188,6 +188,42 @@ skills through the existing skill registry and picker.
 - The Rust desktop shell was not changed; Desktop OS chat reads the same skill
   registry through `ava-desktop.js`.
 
+## R-116 — Absorb pentest-builder as an opt-in command builder (done)
+
+Goal: absorb `cicero343/pentest-builder` (GPL-3.0) whole under
+`vendor/pentest-builder` at a fixed `main` commit, keep it separate and off by
+default, and let Ava list, search and build text commands without ever running
+a command or sending traffic.
+
+- [x] **R-116.1 — vendoring**: whole tree at
+  `1b5021d36951569071ca31449fc2fdee9e3de4ae` in its own
+  `vendor/pentest-builder` folder with `LICENSE`, `AVANTE-PROVENANCE.md` and a
+  sha256 manifest in `registry/vendor-repos.json`; the sixth repo is covered by
+  `scripts/vendor-agents.mjs` and `check-absorb`.
+- [x] **R-116.2 — opt-in tool**: `/pentest list`, `/pentest search` and
+  `/pentest build` work only when `AVANTE_PENTEST_BUILDER=1`; two pure/loader
+  modules read the vendored JSON as data and never spawn a process, scan a host
+  or open a socket. A built line always prints the safety line first.
+- [x] **R-116.3 — licence guard and clean failure**: GPL-3.0 passes only as a
+  whole opt-in vendor tree (`optIn: true`), never in MIT source; missing folder
+  or missing PyYAML path returns one clean line and the engine keeps running.
+- [x] **R-116.4 — docs, guards and publish**: `docs/absorb-pentest-builder.md`,
+  property tests for the five invariants, ledger row R-116, patch set
+  `patches/absorb-pentest-builder/0001/`, pushed to master.
+
+### Decisions recorded for this pass
+
+- No speed target: no speedup claim and no before/after timing.
+- Licence ruling: GPL-3.0 allows commercial use and changes, so it passes the
+  free/open gate. Copyleft keeps the tree whole in `vendor/pentest-builder` and
+  it is never mixed into Avante's MIT source (same precedent as
+  `sculta/mcp-for-blender`). NC, ND, AGPL without a separate process and
+  proprietary licences stay refused.
+- No existing working code was deleted; the command is a thin parser, loader
+  and formatter, so the change cannot be halved.
+- The upstream interactive `pentest-builder.py` (which has `--run`) is not
+  called; the tool only reads `commands.json` and returns text.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

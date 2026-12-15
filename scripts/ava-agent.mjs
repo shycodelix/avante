@@ -22,7 +22,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { DEFAULT_TURN_CAP, parseModelToolCalls, runAgentTurn } from "../packages/avante-engine-sdk/src/ava-agent.js";
-import { parseResearchCommand, parseSkillsCommand, skillsListReply } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { parsePentestCommand, parseResearchCommand, parseSkillsCommand, skillsListReply } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { pickSkillsForEntryPoint } from "../packages/avante-engine-sdk/src/skills.js";
 import { readSkillRegistry, runResearchTask, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
 import { createChatSecrets } from "../packages/avante-engine-sdk/src/ava-secrets.js";
@@ -32,6 +32,7 @@ import { createFccClient, validateFccConfig } from "../packages/avante-engine-sd
 import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store.mjs";
 import { chatSecretStorePath, createChatSecretFileStore } from "./lib/ava-chat-secrets.mjs";
 import { runBrowserCode } from "./ava-python-browser.mjs";
+import { runPentestCommand } from "./lib/pentest-builder.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -80,6 +81,14 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
   const chatSecrets = createChatSecrets({ store });
   const prompt = chatSecrets.scrub(rawPrompt);
   const registry = readSkillRegistry(ROOT);
+  const pentestCmd = parsePentestCommand(prompt);
+  if (pentestCmd) {
+    const result = runPentestCommand({ command: pentestCmd, env, root: ROOT });
+    const safe = { ...result, reply: chatSecrets.scrub(result.reply) };
+    if (json) stdout(JSON.stringify(safe, null, 2));
+    else stdout(safe.reply);
+    return 0;
+  }
   const researchCmd = parseResearchCommand(prompt);
   if (researchCmd) {
     const task = runResearchTask({ root: ROOT, registry, target: researchCmd.target, env, entryPoint: "cli" });

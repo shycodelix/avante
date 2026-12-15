@@ -483,6 +483,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
 
+### pentest-builder
+
+- Licence: GPL-3.0
+- Licence text: https://github.com/cicero343/pentest-builder/blob/1b5021d36951569071ca31449fc2fdee9e3de4ae/LICENSE
+- Source: https://github.com/cicero343/pentest-builder
+- Copyright: cicero343
+- Modified: no
+- Added: 2026-12-15
+- Note: Vendored whole at commit 1b5021d36951569071ca31449fc2fdee9e3de4ae in vendor/pentest-builder with its GPL-3.0 LICENSE and AVANTE-PROVENANCE.md. Copyleft: it stays whole under vendor/, is off by default, and no file from it enters or mixes with Avante MIT source.
+
 ### Rune
 
 - Licence: MIT
