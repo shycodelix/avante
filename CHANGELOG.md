@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor youtube research skills and add /research (a2dca99)
 - vendor four agent skill repos and load their skills in place (d265b56)
 - self-developing assistant with feeds, sourced index, lessons and self-improvement loop (431754f)
 - show the video-editing skill in the desktop OS BOTS and SESSIONS (d3e34eb)
@@ -242,6 +243,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b8920eb)
 - rebuild the avante engine (95da4c5)
 - rebuild the avante engine (06f4c68)
 - rebuild the avante engine (294d817)
@@ -632,6 +634,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-115 ledger row and patch set (fe19a16)
 - R-114 ledger row and patch set (c73cfcc)
 - measured proof, R-100 ledger row and patch set README (8ad7727)
 - publish the absorb-clipfarm/0001 README and cutter (84492c0)
@@ -786,4 +789,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1202 commits scanned -->
+<!-- 1206 commits scanned -->
