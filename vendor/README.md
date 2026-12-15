@@ -30,6 +30,12 @@ The chat that wrote this cannot run it — there is no shell there, and no clone
 so `.github/workflows/absorb-vendor.yml` runs it in Actions on a `freebuff-absorb-*`
 branch, or when dispatched by hand, and commits the result back to that branch.
 
+## Where the trees live
+
+Decided 2026-12-16: the vendored trees stay on the `freebuff-absorb-*` branch they
+were copied to, and move to `master` only after a technique from a tree has been
+rewritten in Avante's own code. Being here is reading material, not adoption.
+
 ## Weights
 
 Model weights are never here. `registry/absorb-vendor.json` records the link and

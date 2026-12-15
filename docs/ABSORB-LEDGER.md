@@ -82,6 +82,14 @@ question left is which `code` rows are worth the disk. Every one listed in the p
 is cloned whole; a `reference` row is never cloned, and the script refuses it even
 if the plan were wrong.
 
+### Where the vendored trees live
+
+Decided 2026-12-16: **`vendor/` moves to `master` only after a technique from it
+has been rewritten in Avante's own code.** Until then the twelve trees stay on
+`freebuff-absorb-1`; `master` carries none of them. Nothing inside `vendor/`
+changes under this rule — it is still the upstream tree, untouched — and the
+rewrite lands in Avante's own source, linked to the row that accepted it.
+
 ### What the run actually put in the tree
 
 Twelve trees, one commit each, written by `.github/workflows/absorb-vendor.yml` on

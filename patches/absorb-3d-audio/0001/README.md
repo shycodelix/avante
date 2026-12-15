@@ -109,8 +109,8 @@ clone time for other people's repositories and says nothing about Avante.
 1. **Vendoring costs disk.** Twelve trees, several of them large (`armory` and
    `infinigen` especially). If the answer is "not all of them", say which, and the
    run takes `--only`.
-2. **Whether `vendor/` belongs on `master` at all**, or only on the absorb branch
-   until a technique has been re-written in Avante's own code. The rule that
-   matters is already enforced either way: nothing in `vendor/` is edited.
+2. **Decided 2026-12-16: `vendor/` moves to `master` only after a technique has
+   been re-written in Avante's own code.** Until then the twelve trees stay on
+   `freebuff-absorb-1` and `master` carries none of them.
 3. **Passes 2 and 3 are not started.** Their patch directories do not exist,
    because an empty set is a claim that a pass happened.
