@@ -1,0 +1,44 @@
+From 1987c40118b076bcc8a0caf46bf2d56716f1c47d Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:49:46 +0800
+Subject: [PATCH] fix(watchers): allow a wildcard app in an app watcher spec;
+ keep settings last in the parts log
+
+---
+ packages/avante-engine-sdk/src/watchers.js | 2 +-
+ scripts/test-parts.mjs                     | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/packages/avante-engine-sdk/src/watchers.js b/packages/avante-engine-sdk/src/watchers.js
+index 10f8ae46..b7c1ee47 100644
+--- a/packages/avante-engine-sdk/src/watchers.js
++++ b/packages/avante-engine-sdk/src/watchers.js
+@@ -109,7 +109,7 @@ export function renderWatcher(watcher = {}) {
+   if (!record.id) throw new Error("watchers: a watcher needs an id");
+   if (!record.prompt.trim()) throw new Error("watchers: a watcher needs a prompt");
+   if (!record.spec.trim()) throw new Error("watchers: a watcher needs a spec");
+-  if (kind === "app" && !/^[a-z0-9_-]+:[a-z0-9_*-]+$/i.test(record.spec.trim())) throw new Error("watchers: an app watcher's spec is app:event");
++  if (kind === "app" && !/^[a-z0-9_*-]+:[a-z0-9_*-]+$/i.test(record.spec.trim())) throw new Error("watchers: an app watcher's spec is app:event");
+   if (kind === "silence" && !/^\d+$/.test(record.spec.trim())) throw new Error("watchers: a silence watcher's spec is whole days");
+   for (const value of Object.values(record)) {
+     if (typeof value === "string" && /[\r\n]/.test(value)) throw new Error("watchers: one watcher is one line");
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index fc813d49..593530b4 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -75,7 +75,6 @@ const PARTS = [
+   { id: "guards-image", command: "node", args: ["scripts/ava-image.mjs", "check"] },
+   { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
+   { id: "guards-settings", command: "node", args: ["scripts/ava-settings.mjs", "check"] },
+-  { id: "settings", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-settings.mjs"] },
+   { id: "guards-voice", command: "node", args: ["scripts/ava-voice.mjs", "--check"] },
+   { id: "voice", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-voice.mjs"] },
+   { id: "guards-safety", command: "node", args: ["scripts/ava-safety.mjs", "--check"] },
+@@ -84,6 +83,7 @@ const PARTS = [
+   { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
+   { id: "chats", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-chats.mjs"] },
+   { id: "shop-order", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-shop-order.mjs"] },
++  { id: "settings", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-settings.mjs"] },
+ ];
+ 
+ const wanted = process.argv.slice(2);

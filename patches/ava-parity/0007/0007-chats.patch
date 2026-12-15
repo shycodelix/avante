@@ -1,0 +1,401 @@
+From 7e0a439841e089de46ad158d11d899671fc99871 Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:35:06 +0800
+Subject: [PATCH] feat(ava): stop and resume a chat beside rename and archive
+
+- chats.js: memory/chats.jsonl gains stop and resume lines, append-only.
+  stopChat records an optional scrubbed reason; a stopped chat keeps its
+  journal, stays listed with a stopped marker, and can still be renamed or
+  archived; resumeChat clears the stop; chatCommand answers /stop and /resume.
+- ava-chat.mjs: --stop <chat> [--reason], --resume <chat>, --check and the
+  /stop and /resume text form.
+- test-ava-chats.mjs: append-only, idempotent stop/resume, rename/archive
+  independence, secret-scrubbed reason, CLI and --check.
+- docs/ava-handoff.md updated; guards and test-parts wiring.
+---
+ docs/ava-handoff.md                     |  18 +++-
+ package.json                            |   2 +-
+ packages/avante-engine-sdk/src/chats.js |  71 ++++++++++++++--
+ scripts/ava-chat.mjs                    |  46 +++++++++-
+ scripts/test-ava-chats.mjs              | 108 ++++++++++++++++++++++++
+ scripts/test-parts.mjs                  |   2 +
+ 6 files changed, 232 insertions(+), 15 deletions(-)
+ create mode 100644 scripts/test-ava-chats.mjs
+
+diff --git a/docs/ava-handoff.md b/docs/ava-handoff.md
+index 8a478dbef..15d4c46a0 100644
+--- a/docs/ava-handoff.md
++++ b/docs/ava-handoff.md
+@@ -58,18 +58,28 @@ format cannot land.
+ 
+ ## The chat store
+ 
+-`memory/chats.jsonl`, append-only, one line per event: `chat`, `rename`, `archive`,
+-`restore`. No line is rewritten.
++`memory/chats.jsonl`, append-only, one line per event: `chat`, `rename`,
++`stop`, `resume`, `archive`, `restore`. No line is rewritten.
+ 
+ ```
+ node scripts/ava-chat.mjs --rename main "the Ava port"
++node scripts/ava-chat.mjs --stop main --reason "waiting on the gate"
++node scripts/ava-chat.mjs --resume main
+ node scripts/ava-chat.mjs --archive main
+ node scripts/ava-chat.mjs --restore main
+ node scripts/ava-chat.mjs --list [--all]
++node scripts/ava-chat.mjs --check
++node scripts/ava-chat.mjs "/stop main waiting on the gate"
+ ```
+ 
+-An archived chat is out of `--list` unless `--all`, and its journal is still on
+-disk and still readable. Archiving hides a chat; it does not delete a word.
++**Stop** ends a chat's running work with one line and an optional reason; the
++reason is scrubbed of token-shaped strings before it is written. A stopped chat
++keeps its journal, stays in `--list` with a `stopped` marker, can still be
++renamed or archived, and `--resume` (or `/resume <chat>`) lets it work again. A
++second stop or resume writes nothing. **Archive** hides a chat from `--list`
++unless `--all`; its journal is still on disk and still readable. Archiving
++hides a chat; it does not delete a word. `--check` fails on a line that is not
++JSON or has an unknown kind.
+ 
+ ## Numbers
+ 
+diff --git a/package.json b/package.json
+index 4d574fdd4..7ef876ccb 100644
+--- a/package.json
++++ b/package.json
+@@ -33,7 +33,7 @@
+     "test:cargo": "cargo test --workspace --locked",
+     "test:node": "npm run check",
+     "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check",
+-    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-ava-artifacts.mjs scripts/test-ava-image.mjs scripts/test-ava-settings.mjs scripts/test-ava-voice.mjs scripts/test-ava-safety.mjs scripts/test-ava-followup.mjs scripts/test-ava-watchers.mjs && node scripts/ava-shop.mjs --check && node scripts/ava-fcc.mjs check && node scripts/ava-artifacts.mjs check && node scripts/ava-image.mjs check && node scripts/ava-settings.mjs check && node scripts/ava-voice.mjs --check && node scripts/ava-safety.mjs --check && node scripts/ava-remind.mjs --check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
++    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-ava-artifacts.mjs scripts/test-ava-image.mjs scripts/test-ava-settings.mjs scripts/test-ava-voice.mjs scripts/test-ava-safety.mjs scripts/test-ava-followup.mjs scripts/test-ava-watchers.mjs scripts/test-ava-chats.mjs && node scripts/ava-shop.mjs --check && node scripts/ava-fcc.mjs check && node scripts/ava-artifacts.mjs check && node scripts/ava-image.mjs check && node scripts/ava-settings.mjs check && node scripts/ava-voice.mjs --check && node scripts/ava-safety.mjs --check && node scripts/ava-remind.mjs --check && node scripts/ava-chat.mjs --check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:orders": "node scripts/check-orders.mjs",
+     "check:motion": "node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:wasm": "node scripts/check-wasm-budget.mjs",
+diff --git a/packages/avante-engine-sdk/src/chats.js b/packages/avante-engine-sdk/src/chats.js
+index a61aebbc7..59a98f086 100644
+--- a/packages/avante-engine-sdk/src/chats.js
++++ b/packages/avante-engine-sdk/src/chats.js
+@@ -8,36 +8,45 @@
+ 
+      {"kind":"chat","chat":"main","title":"the port","day":"2026-12-14"}
+      {"kind":"rename","chat":"main","title":"the Ava port","day":"2026-12-14"}
++     {"kind":"stop","chat":"main","reason":"the gate failed","day":"2026-12-14"}
++     {"kind":"resume","chat":"main","day":"2026-12-14"}
+      {"kind":"archive","chat":"main","day":"2026-12-14"}
+      {"kind":"restore","chat":"main","day":"2026-12-14"}
+ 
+-   - No line is rewritten. A rename is a line, an archive is a line.
++   - No line is rewritten. A rename, a stop, a resume and an archive are lines.
++   - A stopped chat keeps its journal and stays in the live list with a
++     `stopped` marker; a resume line makes it work again. The reason is
++     scrubbed of token-shaped strings before it is written.
+    - An archived chat is out of `--list` unless `--all`, and its journal is still
+      readable: archiving hides a chat, it does not delete one word.
+    --------------------------------------------------------------------------- */
+ 
+ import { appendLine, oneLine, replayLines } from "./store.js";
++import { redactText } from "./apps.js";
+ 
+ /** Where the chat store lives, relative to the repo root. */
+ export const CHATS_PATH = "memory/chats.jsonl";
+ 
++const KINDS = ["chat", "rename", "archive", "restore", "stop", "resume"];
++
+ /** One line of the store, fields in one order. */
+ export function renderChat(event = {}) {
+   const kind = String(event.kind || "chat");
+-  if (!KINDS.includes(kind)) throw new Error("chats: a kind is chat, rename, archive or restore");
++  if (!KINDS.includes(kind)) throw new Error("chats: a kind is chat, rename, archive, restore, stop or resume");
+   const record = { kind, chat: oneLine(event.chat, "chats: a chat"), title: oneLine(event.title, "chats: a title"), day: oneLine(event.day, "chats: a day") };
++  if ((kind === "stop" || kind === "resume") && event.reason !== undefined && event.reason !== "") {
++    record.reason = oneLine(redactText(String(event.reason)), "chats: a reason");
++  }
+   if (!record.chat) throw new Error("chats: an event needs a chat");
+   return JSON.stringify(record);
+ }
+ 
+-const KINDS = ["chat", "rename", "archive", "restore"];
+-
+ /** Every chat in the store, in the order it was first seen. */
+ export function chatState(text = "") {
+   const chats = new Map();
+   for (const record of replayLines(text, KINDS, "chats")) {
+     if (!record.chat) throw new Error("chats: a line has no chat");
+-    const entry = chats.get(record.chat) || { chat: record.chat, title: record.chat, archived: false, renamed: 0 };
++    const entry = chats.get(record.chat) || { chat: record.chat, title: record.chat, archived: false, renamed: 0, stopped: false, stopReason: "" };
+     if (record.kind === "rename" && record.title) {
+       entry.title = record.title;
+       entry.renamed += 1;
+@@ -45,6 +54,14 @@ export function chatState(text = "") {
+     if (record.kind === "chat" && record.title && !entry.renamed) entry.title = record.title;
+     if (record.kind === "archive") entry.archived = true;
+     if (record.kind === "restore") entry.archived = false;
++    if (record.kind === "stop") {
++      entry.stopped = true;
++      entry.stopReason = String(record.reason || "");
++    }
++    if (record.kind === "resume") {
++      entry.stopped = false;
++      entry.stopReason = "";
++    }
+     chats.set(record.chat, entry);
+   }
+   return [...chats.values()];
+@@ -88,7 +105,49 @@ export function restoreChat(text, chat, now = Date.now()) {
+   return { text: appendLine(body, renderChat({ kind: "restore", chat: name, day: new Date(now).toISOString().slice(0, 10) })), created: true, reason: "restored" };
+ }
+ 
++/** Stop a chat's running work: one line, with a scrubbed reason. */
++export function stopChat(text, chat, reason = "", now = Date.now()) {
++  const body = String(text ?? "");
++  const name = String(chat || "").trim();
++  const entry = chatState(body).find((item) => item.chat === name);
++  if (!entry) return { text: body, created: false, reason: "no such chat" };
++  if (entry.stopped) return { text: body, created: false, reason: "already stopped" };
++  const line = renderChat({ kind: "stop", chat: name, title: "", reason: String(reason ?? ""), day: new Date(now).toISOString().slice(0, 10) });
++  return { text: appendLine(body, line), created: true, reason: "stopped" };
++}
++
++/** Let a stopped chat work again: one line. */
++export function resumeChat(text, chat, now = Date.now()) {
++  const body = String(text ?? "");
++  const name = String(chat || "").trim();
++  const entry = chatState(body).find((item) => item.chat === name);
++  if (!entry) return { text: body, created: false, reason: "no such chat" };
++  if (!entry.stopped) return { text: body, created: false, reason: "not stopped" };
++  return { text: appendLine(body, renderChat({ kind: "resume", chat: name, title: "", day: new Date(now).toISOString().slice(0, 10) })), created: true, reason: "resumed" };
++}
++
++/** `/stop <chat> [reason]` and `/resume <chat>` as text in and text out. */
++export function chatCommand(input, { text = "", now = Date.now() } = {}) {
++  const raw = String(input ?? "").trim();
++  const stop = /^\/stop(?:\s+(\S+))?(?:\s+([\s\S]*))?$/i.exec(raw);
++  if (stop) {
++    const chat = stop[1] || "main";
++    const why = String(stop[2] || "").trim();
++    const out = stopChat(text, chat, why, now);
++    if (!out.created) return { reply: `No change: ${out.reason}.`, chat, text: out.text, created: false };
++    return { reply: `${chat} is stopped.${why ? ` (${redactText(why)})` : ""} Its journal stays; /resume ${chat} starts it again.`, chat, text: out.text, created: true };
++  }
++  const resume = /^\/resume(?:\s+(\S+))?$/i.exec(raw);
++  if (resume) {
++    const chat = resume[1] || "main";
++    const out = resumeChat(text, chat, now);
++    if (!out.created) return { reply: `No change: ${out.reason}.`, chat, text: out.text, created: false };
++    return { reply: `${chat} is back. It can work again.`, chat, text: out.text, created: true };
++  }
++  return { reply: "That was not a /stop or /resume command.", chat: "", text, created: false };
++}
++
+ /** A chat as one line of a list. */
+ export function describeChat(entry) {
+-  return `${entry.chat} · ${entry.title}${entry.archived ? " · archived" : ""}`;
++  return `${entry.chat} · ${entry.title}${entry.archived ? " · archived" : ""}${entry.stopped ? " · stopped" : ""}`;
+ }
+diff --git a/scripts/ava-chat.mjs b/scripts/ava-chat.mjs
+index b5606e790..300627d08 100644
+--- a/scripts/ava-chat.mjs
++++ b/scripts/ava-chat.mjs
+@@ -8,9 +8,13 @@
+    word of it.
+ 
+      node scripts/ava-chat.mjs --rename main "the Ava port"
++     node scripts/ava-chat.mjs --stop main --reason "waiting on the gate"
++     node scripts/ava-chat.mjs --resume main
+      node scripts/ava-chat.mjs --archive main
+      node scripts/ava-chat.mjs --restore main
+      node scripts/ava-chat.mjs --list [--all]
++     node scripts/ava-chat.mjs --check
++     node scripts/ava-chat.mjs "/stop main waiting on the gate"
+    --------------------------------------------------------------------------- */
+ 
+ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+@@ -18,7 +22,7 @@ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ import {
+-  CHATS_PATH, archiveChat, chatState, describeChat, liveChats, renameChat, restoreChat,
++  CHATS_PATH, archiveChat, chatCommand, chatState, describeChat, liveChats, renameChat, resumeChat, restoreChat, stopChat,
+ } from "../packages/avante-engine-sdk/src/chats.js";
+ 
+ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+@@ -44,7 +48,34 @@ function arg(name, fallback = "") {
+ const file = arg("file", "") || CHATS_FILE;
+ const journal = readChats(file);
+ 
+-if (has("rename")) {
++if (has("stop")) {
++  const chat = arg("stop");
++  if (!chat) {
++    console.error('usage: ava-chat --stop <chat> [--reason "..."]');
++    process.exit(2);
++  }
++  const out = stopChat(journal, chat, arg("reason", ""), Date.now());
++  if (out.created) save(out.text, file);
++  console.log(out.created ? `${chat} is stopped.${arg("reason", "") ? ` (${arg("reason")})` : ""} Its journal stays; --resume ${chat} starts it again.` : `No change: ${out.reason}.`);
++} else if (has("resume")) {
++  const out = resumeChat(journal, arg("resume"), Date.now());
++  if (out.created) save(out.text, file);
++  console.log(out.created ? `${arg("resume")} is back. It can work again.` : `No change: ${out.reason}.`);
++} else if (has("check")) {
++  let problems = [];
++  try {
++    chatState(journal);
++  } catch (error) {
++    problems = [String(error.message || error)];
++  }
++  if (problems.length) {
++    for (const problem of problems) console.error(`ava-chat: ${problem}`);
++    process.exit(1);
++  }
++  const state = chatState(journal);
++  const stopped = state.filter((entry) => entry.stopped).length;
++  console.log(`ava-chat: ${CHATS_PATH} is well-formed — ${state.length} chat(s), ${stopped} stopped, every line a known event`);
++} else if (has("rename")) {
+   // `--rename main "the Ava port"` and `--rename main --title "the Ava port"`.
+   const chat = arg("rename");
+   const at = process.argv.indexOf("--rename");
+@@ -66,6 +97,13 @@ if (has("rename")) {
+   if (!entries.length) console.log(has("all") ? "no chats yet" : "no open chats; --all shows the archived ones");
+   for (const entry of entries) console.log(describeChat(entry));
+ } else {
+-  console.error('usage: ava-chat --rename <chat> "<title>" | --archive <chat> | --restore <chat> | --list [--all]');
+-  process.exit(2);
++  const said = process.argv.slice(2).filter((part) => !part.startsWith("--")).join(" ");
++  if (/^\/(?:stop|resume)\b/i.test(said)) {
++    const out = chatCommand(said, { text: journal, now: Date.now() });
++    if (out.created) save(out.text, file);
++    console.log(out.reply);
++  } else {
++    console.error('usage: ava-chat --rename <chat> "<title>" | --stop <chat> [--reason "..."] | --resume <chat> | --archive <chat> | --restore <chat> | --list [--all] | --check | "/stop <chat> [reason]"');
++    process.exit(2);
++  }
+ }
+diff --git a/scripts/test-ava-chats.mjs b/scripts/test-ava-chats.mjs
+new file mode 100644
+index 000000000..c9aac6e42
+--- /dev/null
++++ b/scripts/test-ava-chats.mjs
+@@ -0,0 +1,108 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   test-ava-chats — stop and resume a chat, beside rename and archive.
++
++   The named properties:
++   - stop appends one line, never rewrites, and a second stop writes nothing;
++   - a stopped chat keeps its journal, stays listed with a stopped marker, and
++     is not the same as archived;
++   - resume clears the stop; a token-shaped reason is scrubbed;
++   - /stop, /resume and the CLI behave the same way, and --check validates.
++
++   Invariants touched: the store is append-only; stop never deletes a word;
++   every line is a known event.
++   --------------------------------------------------------------------------- */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { execFileSync } from "node:child_process";
++import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++
++import {
++  archiveChat, chatCommand, chatState, describeChat, liveChats, renameChat, renderChat, resumeChat, restoreChat, stopChat,
++} from "../packages/avante-engine-sdk/src/chats.js";
++
++const AT = Date.parse("2026-12-16T00:00:00Z");
++
++test("property: stop is one appended line, idempotent, and keeps the journal", () => {
++  let journal = renameChat("", "main", "the Ava port", AT).text;
++  const before = journal;
++  const stopped = stopChat(journal, "main", "waiting on the gate", AT);
++  assert.equal(stopped.created, true);
++  assert.equal(stopped.text.startsWith(before), true, "the old lines are a prefix");
++  const line = JSON.parse(stopped.text.slice(before.length).trim());
++  assert.deepEqual(line, { kind: "stop", chat: "main", title: "", day: "2026-12-16", reason: "waiting on the gate" });
++  assert.equal(stopChat(stopped.text, "main", "again", AT).created, false, "a second stop writes nothing");
++  journal = stopped.text;
++  const entry = chatState(journal)[0];
++  assert.equal(entry.stopped, true);
++  assert.equal(entry.stopReason, "waiting on the gate");
++  assert.equal(entry.archived, false, "stopped is not archived");
++  assert.match(describeChat(entry), /stopped/);
++  assert.deepEqual(liveChats(journal).map((row) => row.chat), ["main"], "a stopped chat stays in the list");
++  // Rename still works and keeps the stop; archive hides it and restore keeps the stop.
++  journal = renameChat(journal, "main", "the port", AT).text;
++  assert.equal(chatState(journal)[0].stopped, true);
++  assert.equal(chatState(journal)[0].title, "the port");
++  const archived = archiveChat(journal, "main", AT);
++  assert.equal(archived.created, true, "a stopped chat can still be archived");
++  const restored = restoreChat(archived.text, "main", AT);
++  assert.equal(chatState(restored.text)[0].stopped, true, "restore keeps the stop");
++  // Resume clears the stop; a second resume writes nothing.
++  const resumed = resumeChat(restored.text, "main", AT);
++  assert.equal(resumed.created, true);
++  assert.equal(chatState(resumed.text)[0].stopped, false);
++  assert.equal(describeChat(chatState(resumed.text)[0]).includes("stopped"), false);
++  assert.equal(resumeChat(resumed.text, "main", AT).created, false);
++  assert.equal(stopChat(journal, "nope", "x", AT).created, false, "an unknown chat is not stopped");
++  assert.equal(resumeChat(journal, "nope", AT).created, false);
++  assert.throws(() => renderChat({ kind: "stop", chat: "a\nb" }), /one line/);
++});
++
++test("property: a reason is scrubbed before it is stored, and /stop + /resume answer", () => {
++  const journal = renameChat("", "main", "port", AT).text;
++  const stopped = stopChat(journal, "main", "failed with ghp_abcdefghijklmnopqrstuvwxyz0123", AT);
++  assert.equal(stopped.text.includes("ghp_abcdefghijklmnopqrstuvwxyz0123"), false, "a token-shaped reason is redacted");
++  assert.match(stopped.text, /\[redacted\]/);
++  const command = chatCommand("/stop main waiting on the gate", { text: journal, now: AT });
++  assert.equal(command.created, true);
++  assert.match(command.reply, /main is stopped\. \(waiting on the gate\)/);
++  assert.equal(JSON.parse(command.text.trim().split("\n").pop()).reason, "waiting on the gate");
++  const again = chatCommand("/stop main", { text: command.text, now: AT });
++  assert.equal(again.created, false);
++  assert.match(again.reply, /No change/);
++  const resumed = chatCommand("/resume main", { text: command.text, now: AT });
++  assert.equal(resumed.created, true);
++  assert.match(resumed.reply, /main is back/);
++  assert.equal(chatState(resumed.text)[0].stopped, false);
++  assert.equal(chatCommand("not a command", { text: journal }).created, false);
++});
++
++test("the chat CLI stops, lists, resumes and checks the store", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-chats-"));
++  try {
++    const file = join(dir, "chats.jsonl");
++    writeFileSync(file, renameChat("", "main", "the Ava port", AT).text);
++    const run = (args) => execFileSync(process.execPath, ["scripts/ava-chat.mjs", "--file", file, ...args], { encoding: "utf8" });
++    assert.match(run(["--stop", "main", "--reason", "the gate failed"]), /main is stopped/);
++    assert.match(run(["--list"]), /main · the Ava port · stopped/);
++    assert.match(run(["--check"]), /well-formed — 1 chat\(s\), 1 stopped/);
++    assert.match(run(["/resume", "main"]), /main is back/);
++    assert.match(run(["--list"]), /main · the Ava port$/m);
++    assert.match(run(["/stop", "main"]), /main is stopped/);
++    const lines = readFileSync(file, "utf8").trimEnd().split("\n").map((line) => JSON.parse(line));
++    assert.deepEqual(lines.map((line) => line.kind), ["rename", "stop", "resume", "stop"]);
++    writeFileSync(file, "{}\n");
++    let failed = null;
++    try {
++      run(["--check"]);
++    } catch (error) {
++      failed = error;
++    }
++    assert.equal(failed.status, 1, "a bad line fails --check");
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index 10af13024..47d2f6e80 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -58,6 +58,8 @@ const PARTS = [
+   { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
+   // Watchers: app events and days of silence, plus the heartbeat's queued event read.
+   { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
++  // Chat store: stop, resume, rename, archive, restore; append-only.
++  { id: "chats", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-chats.mjs"] },
+   // A cart store must be append-only, one store per cart, and hold no card.
+   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
+   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },

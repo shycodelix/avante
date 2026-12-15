@@ -14,6 +14,8 @@
    `createPlaywrightBrowser` in the worker; this module holds the policy.
    --------------------------------------------------------------------------- */
 
+import { cardInText, clickNeedsYes, screenText } from "./safety.js";
+
 export const BROWSE_DEFAULT_TIMEOUT_MS = 15000;
 export const BROWSE_DEFAULT_PAGE_BUDGET = 25;
 
@@ -76,7 +78,8 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
       const text = await withTimeout(pageLike.text(), timeout, "open text").catch(() => "");
       const title = await withTimeout(pageLike.title(), timeout, "open title").catch(() => "");
       lastReadOnly = isReadOnlyPage({ url: lastUrl, title, text });
-      return { url: lastUrl, title, readOnly: lastReadOnly, pagesRead };
+      const screened = screenText({ title, text });
+      return { url: lastUrl, title, readOnly: lastReadOnly, pagesRead, untrusted: true, injection: screened.injection, notices: screened.notices };
     },
 
     async read({ timeout = timeoutMs } = {}) {
@@ -86,12 +89,19 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
         withTimeout(pageLike.links(), timeout, "read links"),
       ]);
       lastReadOnly = isReadOnlyPage({ url: lastUrl, title, text });
-      return { url: lastUrl, title, text: String(text || "").slice(0, 20000), links: Array.isArray(links) ? links : [], readOnly: lastReadOnly };
+      const full = String(text || "").slice(0, 20000);
+      const list = Array.isArray(links) ? links : [];
+      const screened = screenText({ title, text: full, links: list });
+      return { url: lastUrl, title, text: full, links: list, readOnly: lastReadOnly, untrusted: true, injection: screened.injection, notices: screened.notices };
     },
 
-    async click(selector, { timeout = timeoutMs } = {}) {
+    async click(selector, { timeout = timeoutMs, approved = false, label = "" } = {}) {
       if (lastReadOnly) refuse("click");
       if (!selector) throw new Error("browse click: a selector is required");
+      const outward = clickNeedsYes({ selector, label });
+      if (outward.needsYes && !approved) {
+        throw new Error(`browse: needs your yes before clicking ${label ? `"${label}"` : selector} — that can act outward (${outward.term})`);
+      }
       await withTimeout(pageLike.click(selector), timeout, `click ${selector}`);
       return { clicked: selector };
     },
@@ -99,6 +109,8 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
     async type(selector, text, { timeout = timeoutMs } = {}) {
       if (lastReadOnly) refuse("type");
       if (!selector) throw new Error("browse type: a selector is required");
+      const card = cardInText(text);
+      if (card.refused) throw new Error(`browse: ${card.message}`);
       await withTimeout(pageLike.type(selector, String(text ?? "")), timeout, `type ${selector}`);
       return { typed: selector };
     },

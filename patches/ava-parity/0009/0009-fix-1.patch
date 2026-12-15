@@ -1,0 +1,113 @@
+From 830203f56e49d553d8f4b94a2ae78d937144f6ba Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:39:10 +0800
+Subject: [PATCH] fix(ava): numeric setting parse, backup test, voice guard,
+ part order
+
+- settings.js: explicit size/volume phrases produce numbers, not strings.
+- test-ava-settings: a second change creates the backup before the corrupt
+  main recovery check.
+- ava-voice --check: a greeting's empty ack is an empty string, not a failure.
+- test-parts: the Ava parity parts run last so a failure's own lines are the
+  tail of the CI log.
+---
+ packages/avante-engine-sdk/src/settings.js |  6 ++--
+ scripts/ava-voice.mjs                      |  3 +-
+ scripts/test-ava-settings.mjs              |  2 ++
+ scripts/test-parts.mjs                     | 32 ++++++++--------------
+ 4 files changed, 19 insertions(+), 24 deletions(-)
+
+diff --git a/packages/avante-engine-sdk/src/settings.js b/packages/avante-engine-sdk/src/settings.js
+index 4a33b4285..1adae6414 100644
+--- a/packages/avante-engine-sdk/src/settings.js
++++ b/packages/avante-engine-sdk/src/settings.js
+@@ -174,9 +174,9 @@ export function parseSettingsRequest(input, current = DEFAULT_SETTINGS) {
+       const field = settingField(m[1]);
+       if (field) patch[field.key] = m[2];
+     } },
+-    { re: /\b(?:sound ?volume|volume)\s+(\d{1,3})\b/gi, run: (m) => { patch.soundVolume = m[1]; } },
+-    { re: /\b(?:text|font) ?size\s+(\d{1,2})\b/gi, run: (m) => { patch.textSize = m[1]; } },
+-    { re: /\bicon ?size\s+(\d{1,2})\b/gi, run: (m) => { patch.iconSize = m[1]; } },
++    { re: /\b(?:sound ?volume|volume)\s+(\d{1,3})\b/gi, run: (m) => { patch.soundVolume = Number(m[1]); } },
++    { re: /\b(?:text|font) ?size\s+(\d{1,2})\b/gi, run: (m) => { patch.textSize = Number(m[1]); } },
++    { re: /\bicon ?size\s+(\d{1,2})\b/gi, run: (m) => { patch.iconSize = Number(m[1]); } },
+     { re: /\b(set|change|make)\s+(?:the\s+)?theme\s+(\S+)\b/gi, run: (m) => { patch.theme = m[2]; } },
+   ];
+   for (const { re, run } of patterns) {
+diff --git a/scripts/ava-voice.mjs b/scripts/ava-voice.mjs
+index 1ee552f20..9e580494a 100644
+--- a/scripts/ava-voice.mjs
++++ b/scripts/ava-voice.mjs
+@@ -47,7 +47,8 @@ function runCheck() {
+   if (!languageLine("Salamat po").includes("person's own language")) problems.push("languageLine lost its framing");
+   if (checkEvidence([{ ran: true, ok: true }]).ok !== true) problems.push("checkEvidence misread a pass");
+   if (!detectLanguage("gracias por favor").name) problems.push("detectLanguage has no name");
+-  if (!localLine("ack", "hi")) problems.push("a greeting was given an ack");
++  if (localLine("ack", "hi") !== "") problems.push("a greeting was given an ack");
++  if (!localLine("ack", "arregla el router").trim()) problems.push("a task got no ack");
+   if (problems.length) {
+     for (const problem of problems) console.error(`ava-voice: ${problem}`);
+     return 1;
+diff --git a/scripts/test-ava-settings.mjs b/scripts/test-ava-settings.mjs
+index 876442e14..336260b93 100644
+--- a/scripts/test-ava-settings.mjs
++++ b/scripts/test-ava-settings.mjs
+@@ -177,6 +177,8 @@ test("settings persist across a new store, and the CLI show/set/check work outsi
+     assert.equal(reloaded.load(), "main");
+     assert.equal(reloaded.get().theme, "dark");
+     assert.equal(reloaded.get().sounds, true);
++    // A second change writes the previous good value to the backup key.
++    settingsCommand("/settings text size 18", { store: reloaded });
+     // A corrupt main falls back to the backup, not to a broken screen.
+     const map = JSON.parse(readFileSync(file, "utf8"));
+     map["avante.settings.v1"] = "{broken";
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index 47d2f6e80..018c1a771 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -40,26 +40,6 @@ const PARTS = [
+   { id: "guards-artifacts", command: "node", args: ["scripts/ava-artifacts.mjs", "check"] },
+   // The artifact properties: read-back, revision history, share yes, size cap.
+   { id: "artifacts", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-artifacts.mjs"] },
+-  // The image store: free lanes only, full size, revisions outside the repo.
+-  { id: "guards-image", command: "node", args: ["scripts/ava-image.mjs", "check"] },
+-  // The image properties: PNG round-trip, determinism, full-size edits, local lane.
+-  { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
+-  // Settings: the store's crash-safe file, schema and CLI check.
+-  { id: "guards-settings", command: "node", args: ["scripts/ava-settings.mjs", "check"] },
+-  // The settings properties: synchronous apply, atomic refusal, idempotence, round-trip.
+-  { id: "settings", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-settings.mjs"] },
+-  // Voice: one reply, never silent, no claim without a check, own language.
+-  { id: "guards-voice", command: "node", args: ["scripts/ava-voice.mjs", "--check"] },
+-  { id: "voice", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-voice.mjs"] },
+-  // Safe defaults: outward asks, secrets scrubbed, untrusted text fenced.
+-  { id: "guards-safety", command: "node", args: ["scripts/ava-safety.mjs", "--check"] },
+-  { id: "safety", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-safety.mjs"] },
+-  // Follow-ups for work left unfinished: one per cycle after the Manila-day threshold.
+-  { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
+-  // Watchers: app events and days of silence, plus the heartbeat's queued event read.
+-  { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
+-  // Chat store: stop, resume, rename, archive, restore; append-only.
+-  { id: "chats", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-chats.mjs"] },
+   // A cart store must be append-only, one store per cart, and hold no card.
+   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
+   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
+@@ -91,6 +71,18 @@ const PARTS = [
+   { id: "smoke", command: "npm", args: ["run", "smoke"] },
+   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
+   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
++  // The Ava parity parts, kept last so a failure's own lines are the tail of the log.
++  { id: "guards-image", command: "node", args: ["scripts/ava-image.mjs", "check"] },
++  { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
++  { id: "guards-settings", command: "node", args: ["scripts/ava-settings.mjs", "check"] },
++  { id: "settings", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-settings.mjs"] },
++  { id: "guards-voice", command: "node", args: ["scripts/ava-voice.mjs", "--check"] },
++  { id: "voice", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-voice.mjs"] },
++  { id: "guards-safety", command: "node", args: ["scripts/ava-safety.mjs", "--check"] },
++  { id: "safety", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-safety.mjs"] },
++  { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
++  { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
++  { id: "chats", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-chats.mjs"] },
+ ];
+ 
+ const wanted = process.argv.slice(2);

@@ -1,0 +1,105 @@
+From 07bb1527866abaf068a9fb164dc958c3a738d2cc Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:44:23 +0800
+Subject: [PATCH] fix(ava): validate camelCase settings, local-lane refusal
+ wording, localized question ack, app event id, chat CLI args
+
+- settings.js: validateSettings recognizes camelCase field keys.
+- images.js: the non-http local-lane refusal says local only.
+- voice.js: localLine treats a question in Spanish/other known languages as a
+  question and returns the checking line.
+- watchers.js: appEventWatches accepts a queued event's `id` as the event id.
+- ava-chat.mjs: free args skip the values of --file/--reason flags so
+  "/resume main" is read as a command.
+---
+ packages/avante-engine-sdk/src/images.js   |  2 +-
+ packages/avante-engine-sdk/src/settings.js |  2 +-
+ packages/avante-engine-sdk/src/voice.js    |  6 +++---
+ packages/avante-engine-sdk/src/watchers.js |  4 ++--
+ scripts/ava-chat.mjs                       | 12 +++++++++++-
+ 5 files changed, 18 insertions(+), 8 deletions(-)
+
+diff --git a/packages/avante-engine-sdk/src/images.js b/packages/avante-engine-sdk/src/images.js
+index 7206166bf..9b669b1bb 100644
+--- a/packages/avante-engine-sdk/src/images.js
++++ b/packages/avante-engine-sdk/src/images.js
+@@ -934,7 +934,7 @@ export function localBaseUrl(url) {
+   } catch {
+     throw new Error("image: the local lane needs a full http://127.0.0.1:PORT address");
+   }
+-  if (parsed.protocol !== "http:") throw new Error("image: the local lane must be plain http on this machine");
++  if (parsed.protocol !== "http:") throw new Error("image: the local lane is local only and plain http on this machine");
+   if (parsed.username || parsed.password) throw new Error("image: the local lane carries no credentials");
+   const host = parsed.hostname.toLowerCase();
+   if (!["localhost", "127.0.0.1", "[::1]", "::1"].includes(host)) {
+diff --git a/packages/avante-engine-sdk/src/settings.js b/packages/avante-engine-sdk/src/settings.js
+index 1adae6414..934a5ab7a 100644
+--- a/packages/avante-engine-sdk/src/settings.js
++++ b/packages/avante-engine-sdk/src/settings.js
+@@ -78,7 +78,7 @@ export function validateSettings(input) {
+   const errors = [];
+   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, errors: ["settings must be an object"], settings: { ...DEFAULT_SETTINGS } };
+   for (const key of Object.keys(input)) {
+-    if (!FIELD_BY_KEY.has(key)) errors.push(`unknown setting ${key}`);
++    if (!FIELD_BY_KEY.has(key.toLowerCase())) errors.push(`unknown setting ${key}`);
+   }
+   const settings = { ...DEFAULT_SETTINGS };
+   for (const field of SETTING_FIELDS) {
+diff --git a/packages/avante-engine-sdk/src/voice.js b/packages/avante-engine-sdk/src/voice.js
+index 3ca5bae42..010b0d30d 100644
+--- a/packages/avante-engine-sdk/src/voice.js
++++ b/packages/avante-engine-sdk/src/voice.js
+@@ -126,9 +126,9 @@ export function localLine(kind, text = "") {
+   const lines = linesFor(language.code);
+   if (kind === "ack") {
+     if (greetingFor(text) || thanksFor(text)) return "";
+-    return /[?？]$/.test(String(text).trim()) || /^(is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(String(text).trim())
+-      ? lines.checking
+-      : lines.onIt;
++    const asked = String(text).trim();
++    const question = /[?？]$/.test(asked) || /^(is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(asked) || /\b(what|why|how|where|when|who|is|are|do|does|did|can|could|would|should|que|qué|como|cómo|cuando|cuándo|donde|dónde|quien|quién|por que|por qué|cual|cuál|es|está|esta|son|puedes|pode|qual|onde|quando|comment|pourquoi|quoi|est|wie|was|warum|wer|apa|bagaimana|kenapa|dimana|kapan|siapa|ano|paano|saan|bakit|kailan|sino)\b/i.test(asked);
++    return question ? lines.checking : lines.onIt;
+   }
+   return lines[kind] || lines.nothing;
+ }
+diff --git a/packages/avante-engine-sdk/src/watchers.js b/packages/avante-engine-sdk/src/watchers.js
+index 3c56a9ff2..10f8ae46f 100644
+--- a/packages/avante-engine-sdk/src/watchers.js
++++ b/packages/avante-engine-sdk/src/watchers.js
+@@ -297,11 +297,11 @@ function watchSpecMatches(spec, app, event) {
+  * Connected-app event watchers: an app event (`gmail:new-mail`, `github:push`,
+  * …) wakes every live watcher whose spec matches, once per event id.
+  */
+-export function appEventWatches(text, { app = "", event = "", eventId = "", detail = "", now = Date.now() } = {}) {
++export function appEventWatches(text, { app = "", event = "", eventId = "", id = "", detail = "", now = Date.now() } = {}) {
+   const a = String(app || "").trim();
+   const e = String(event || "").trim();
+   if (!a || !e) return [];
+-  const idKey = String(eventId || shortHash(detail || `${a}:${e}`));
++  const idKey = String(eventId || id || shortHash(detail || `${a}:${e}`));
+   const slot = `app:${a}:${e}:${idKey}`;
+   const wakes = [];
+   for (const watcher of watcherState(String(text ?? ""))) {
+diff --git a/scripts/ava-chat.mjs b/scripts/ava-chat.mjs
+index 300627d08..516e85c72 100644
+--- a/scripts/ava-chat.mjs
++++ b/scripts/ava-chat.mjs
+@@ -97,7 +97,17 @@ if (has("stop")) {
+   if (!entries.length) console.log(has("all") ? "no chats yet" : "no open chats; --all shows the archived ones");
+   for (const entry of entries) console.log(describeChat(entry));
+ } else {
+-  const said = process.argv.slice(2).filter((part) => !part.startsWith("--")).join(" ");
++  const VALUE_FLAGS = new Set(["file", "rename", "stop", "resume", "archive", "restore", "reason", "title"]);
++  const parts = [];
++  for (let i = 2; i < process.argv.length; i += 1) {
++    const part = process.argv[i];
++    if (part.startsWith("--")) {
++      if (VALUE_FLAGS.has(part.slice(2))) i += 1;
++      continue;
++    }
++    parts.push(part);
++  }
++  const said = parts.join(" ");
+   if (/^\/(?:stop|resume)\b/i.test(said)) {
+     const out = chatCommand(said, { text: journal, now: Date.now() });
+     if (out.created) save(out.text, file);

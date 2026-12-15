@@ -1,0 +1,993 @@
+From fbea3e8167c3b2290dc95c754b2257adecff7ebf Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:25:57 +0800
+Subject: [PATCH] feat(ava): settings control, applied and shown at once
+
+Ava changes the app's settings itself through the app's crash-safe store.
+
+- settings.js: eight-field table (theme, colorway, sounds, sound volume, text
+  size, icon size, notifications, auto save), value validation, natural
+  phrase and key=value parsing, atomic patch apply, settingsView() CSS vars
+  and classes, settingsCommand() with synchronous store.set and a reply
+  naming every changed field.
+- scripts/ava-settings.mjs: CLI over ~/.avante/settings.json using the app's
+  createSettingsStore, with show/set/reset/check and /settings.
+- test-ava-settings.mjs: synchronous apply, atomic refusal, idempotence,
+  40 seeded patches, crash-safe persistence, CLI check.
+- docs/ava-settings.md, types, shim, exports, scripts and test-parts wiring.
+---
+ docs/ava-settings.md                          |  97 ++++++
+ lib/avante/settings.js                        |   1 +
+ package.json                                  |   3 +-
+ packages/avante-engine-sdk/package.json       |   1 +
+ packages/avante-engine-sdk/src/index.js       |   2 +
+ packages/avante-engine-sdk/src/settings.js    | 285 ++++++++++++++++++
+ packages/avante-engine-sdk/types/index.d.ts   |   1 +
+ .../avante-engine-sdk/types/settings.d.ts     |  56 ++++
+ scripts/ava-settings.mjs                      | 195 ++++++++++++
+ scripts/test-ava-settings.mjs                 | 208 +++++++++++++
+ scripts/test-parts.mjs                        |   4 +
+ 11 files changed, 852 insertions(+), 1 deletion(-)
+ create mode 100644 docs/ava-settings.md
+ create mode 100644 lib/avante/settings.js
+ create mode 100644 packages/avante-engine-sdk/src/settings.js
+ create mode 100644 packages/avante-engine-sdk/types/settings.d.ts
+ create mode 100644 scripts/ava-settings.mjs
+ create mode 100644 scripts/test-ava-settings.mjs
+
+diff --git a/docs/ava-settings.md b/docs/ava-settings.md
+new file mode 100644
+index 000000000..de2cafd85
+--- /dev/null
++++ b/docs/ava-settings.md
+@@ -0,0 +1,97 @@
++# Settings control for Ava
++
++Ava changes the app's own settings — theme, colourway, sounds, volume, text
++size, icon size, notifications and auto save — and the result is applied and
++named in the same call.
++
++**No speed target** and no speed claim.
++
++## The field table
++
++| Key | Kind | Range / values | Default |
++|---|---|---|---|
++| `theme` | enum | `light`, `dark`, `system` | `light` |
++| `colorway` | enum | `core`, `volt-cobalt`, `sunset-mint`, `carbon-lime` (`ui-rune` COLORWAY_IDS) | `core` |
++| `sounds` | bool | on / off | `off` |
++| `soundVolume` | int | 0–100 | `70` |
++| `textSize` | int | 11–24 px | `15` |
++| `iconSize` | int | 16–48 px | `24` |
++| `notifications` | bool | on / off | `on` |
++| `autoSave` | bool | on / off | `on` |
++
++Every value is checked by `parseSettingValue()`: a wrong type, a number out of
++range or an unknown enum name is a plain error. An unknown key is refused.
++
++## What happens on a change
++
++`settingsCommand("/settings …", { store })` parses the request, validates the
++whole patch, calls `store.set(next)` **once**, and returns:
++
++- `reply` — one line naming every changed field with its new value, or
++  `no change: …` when nothing moved, or `settings stopped: …` on a refusal;
++- `settings` — the store's values after the call;
++- `changed` — the field keys that changed;
++- `view` — `settingsView(settings)`: `classes` and `cssVars` (`--av-theme`,
++  `--av-colorway`, `--av-text-size`, `--av-icon-size`, `--av-sound-volume`) a
++  surface applies immediately.
++
++`store` is the app's own crash-safe store from `packages/avante-app/src/settings.js`
++(backup-first writes, listener notification, corrupt-main recovery). Because
++`store.set()` notifies synchronously, a listener has already seen the new value
++before `settingsCommand` returns — that is the "show the result at once"
++guarantee, and a test checks it.
++
++## Commands
++
++```
++node scripts/ava-settings.mjs show
++node scripts/ava-settings.mjs set theme dark
++node scripts/ava-settings.mjs set sounds=off textSize=18
++node scripts/ava-settings.mjs reset
++node scripts/ava-settings.mjs "/settings text size 18"
++node scripts/ava-settings.mjs check
++```
++
++`/settings` in a chat understands:
++
++- `theme dark`, `dark mode`, `light mode`, `system theme`
++- `colorway sunset-mint`
++- `sounds on|off`, `mute`, `unmute`
++- `sound volume 40`
++- `text size 18`, `bigger text`, `smaller text`
++- `icon size 32`
++- `notifications on|off`
++- `auto save on|off`
++- `key=value` pairs, in any order, in one message
++- `/settings show`, `/settings reset`
++
++## Store
++
++The CLI uses the same `createFileStorage()` adapter over
++`~/.avante/settings.json` (`AVANTE_SETTINGS_FILE` or `AVANTE_SETTINGS_HOME`
++moves it; a path inside the repository is refused). The file is a small JSON
++map of the app store's `avante.settings.v1` and its backup, written to a temp
++file and renamed, mode 0600. `check` validates both stored values and prints
++the current line.
++
++## Invariants and their tests
++
++`scripts/test-ava-settings.mjs`:
++
++1. **A change is synchronous.** For every field, the listener has the new value
++   before `settingsCommand` returns, and the reply names the field.
++2. **A bad change is total.** One invalid field rejects the whole patch, no
++   listener fires and the stored bytes do not move.
++3. **One change is one write.** A multi-field request notifies once.
++4. **Same value is a no-op.** No write, no notification, reply says `no change`.
++5. **Persistence is crash-safe.** A reloaded store keeps the value; a corrupt
++   main falls back to the backup.
++6. **Random patches land exactly**, in any field order (40 seeded runs).
++
++## Limits
++
++- No surface is edited by this piece: the engine exposes the command, the view
++  and the storage; `shycodelix-site` and the desktop shell apply `view.cssVars`
++  through their own settings store (not changed here).
++- There is no motion-reduction setting: motion is never auto-lowered for anyone
++  (Andy's rule from R-061).
+diff --git a/lib/avante/settings.js b/lib/avante/settings.js
+new file mode 100644
+index 000000000..626f4925f
+--- /dev/null
++++ b/lib/avante/settings.js
+@@ -0,0 +1 @@
++export * from "../../packages/avante-engine-sdk/src/settings.js";
+diff --git a/package.json b/package.json
+index fa3458ee9..48923d9a5 100644
+--- a/package.json
++++ b/package.json
+@@ -33,7 +33,7 @@
+     "test:cargo": "cargo test --workspace --locked",
+     "test:node": "npm run check",
+     "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check",
+-    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-ava-artifacts.mjs scripts/test-ava-image.mjs && node scripts/ava-shop.mjs --check && node scripts/ava-fcc.mjs check && node scripts/ava-artifacts.mjs check && node scripts/ava-image.mjs check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
++    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-ava-artifacts.mjs scripts/test-ava-image.mjs scripts/test-ava-settings.mjs && node scripts/ava-shop.mjs --check && node scripts/ava-fcc.mjs check && node scripts/ava-artifacts.mjs check && node scripts/ava-image.mjs check && node scripts/ava-settings.mjs check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:orders": "node scripts/check-orders.mjs",
+     "check:motion": "node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:wasm": "node scripts/check-wasm-budget.mjs",
+@@ -59,6 +59,7 @@
+     "fcc": "node scripts/ava-fcc.mjs",
+     "artifacts": "node scripts/ava-artifacts.mjs",
+     "image": "node scripts/ava-image.mjs",
++    "settings": "node scripts/ava-settings.mjs",
+     "shop": "node scripts/ava-shop.mjs",
+     "browser:setup": "node scripts/browser-setup.mjs",
+     "check:absorb": "node scripts/check-absorb.mjs && node scripts/absorb-ledger.mjs --check"
+diff --git a/packages/avante-engine-sdk/package.json b/packages/avante-engine-sdk/package.json
+index 8c3710f20..9685b48d4 100644
+--- a/packages/avante-engine-sdk/package.json
++++ b/packages/avante-engine-sdk/package.json
+@@ -38,6 +38,7 @@
+     "./fcc": { "types": "./types/fcc.d.ts", "default": "./src/fcc.js" },
+     "./artifacts": { "types": "./types/artifacts.d.ts", "default": "./src/artifacts.js" },
+     "./images": { "types": "./types/images.d.ts", "default": "./src/images.js" },
++    "./settings": { "types": "./types/settings.d.ts", "default": "./src/settings.js" },
+     "./sandbox": { "types": "./types/sandbox.d.ts", "default": "./src/sandbox.js" },
+     "./panel": { "types": "./types/panel.d.ts", "default": "./src/panel.js" },
+     "./plugin-manifest": { "types": "./types/plugin-manifest.d.ts", "default": "./src/plugin-manifest.js" },
+diff --git a/packages/avante-engine-sdk/src/index.js b/packages/avante-engine-sdk/src/index.js
+index d9b160dee..2f2664889 100644
+--- a/packages/avante-engine-sdk/src/index.js
++++ b/packages/avante-engine-sdk/src/index.js
+@@ -28,6 +28,7 @@
+      ./fcc            the local Free Claude Code router: models, fallback, picker, limits
+      ./artifacts      docs, slides, sheets, dashboards, whiteboards, designs and images
+      ./images         full-size image generation and editing on free local lanes
++     ./settings       change app settings and show the result at once
+      ./sandbox        the game core as data: scenes, prefabs, rules, level tool
+    --------------------------------------------------------------------------- */
+ 
+@@ -63,4 +64,5 @@ export * from "./apps.js";
+ export * from "./fcc.js";
+ export * from "./artifacts.js";
+ export * from "./images.js";
++export * from "./settings.js";
+ export * from "./sandbox.js";
+diff --git a/packages/avante-engine-sdk/src/settings.js b/packages/avante-engine-sdk/src/settings.js
+new file mode 100644
+index 000000000..4a33b4285
+--- /dev/null
++++ b/packages/avante-engine-sdk/src/settings.js
+@@ -0,0 +1,285 @@
++/* ---------------------------------------------------------------------------
++   Settings — Ava changes the app's settings and shows the result at once.
++
++   One table of fields (theme, colorway, sounds, sizes, toggles), one command
++   parser, one patch applier. The app's own crash-safe store
++   (`packages/avante-app/src/settings.js`) is the persistence layer: a surface
++   passes its store in, and every change goes through `store.set(next)`, which
++   saves and notifies synchronously — so the reply and the screen agree at the
++   moment the command returns.
++
++   Nothing here reads a file or the DOM. A surface renders `settingsView()` to
++   apply the values it was told about.
++
++   Rules held here and proven in `scripts/test-ava-settings.mjs`:
++     - every field has a type, a range or an enum and a default;
++     - an invalid value or unknown field changes nothing;
++     - a multi-field change is all-or-nothing and one notification;
++     - the same value twice writes nothing and notifies nobody;
++     - the reply names every changed field with its new value.
++   --------------------------------------------------------------------------- */
++
++import { COLORWAY_IDS, COLORWAYS } from "./ui-rune.js";
++
++export const SETTING_FIELDS = Object.freeze([
++  Object.freeze({ key: "theme", label: "theme", kind: "enum", values: Object.freeze(["light", "dark", "system"]), default: "light" }),
++  Object.freeze({ key: "colorway", label: "colorway", kind: "enum", values: COLORWAY_IDS, default: "core" }),
++  Object.freeze({ key: "sounds", label: "sounds", kind: "bool", default: false }),
++  Object.freeze({ key: "soundVolume", label: "sound volume", kind: "int", min: 0, max: 100, default: 70 }),
++  Object.freeze({ key: "textSize", label: "text size", kind: "int", min: 11, max: 24, default: 15 }),
++  Object.freeze({ key: "iconSize", label: "icon size", kind: "int", min: 16, max: 48, default: 24 }),
++  Object.freeze({ key: "notifications", label: "notifications", kind: "bool", default: true }),
++  Object.freeze({ key: "autoSave", label: "auto save", kind: "bool", default: true }),
++]);
++
++export const DEFAULT_SETTINGS = Object.freeze(
++  Object.fromEntries(SETTING_FIELDS.map((field) => [field.key, field.default])),
++);
++
++const FIELD_BY_KEY = new Map(SETTING_FIELDS.map((field) => [field.key.toLowerCase(), field]));
++const FIELD_BY_LABEL = new Map(SETTING_FIELDS.map((field) => [field.label.toLowerCase(), field]));
++
++export function settingField(name) {
++  const text = String(name ?? "").trim().toLowerCase();
++  return FIELD_BY_KEY.get(text) || FIELD_BY_LABEL.get(text) || FIELD_BY_LABEL.get(text.replace(/[_-]+/g, " ")) || null;
++}
++
++const TRUE_WORDS = new Set(["on", "true", "yes", "1", "enable", "enabled", "open"]);
++const FALSE_WORDS = new Set(["off", "false", "no", "0", "disable", "disabled", "close"]);
++
++/** Parse one value for one field. Returns `{ ok, value }` or `{ ok: false, error }`. */
++export function parseSettingValue(field, raw) {
++  if (!field) return { ok: false, error: "unknown setting" };
++  if (field.kind === "bool") {
++    if (typeof raw === "boolean") return { ok: true, value: raw };
++    const word = String(raw ?? "").trim().toLowerCase();
++    if (TRUE_WORDS.has(word)) return { ok: true, value: true };
++    if (FALSE_WORDS.has(word)) return { ok: true, value: false };
++    return { ok: false, error: `${field.label} takes on or off` };
++  }
++  if (field.kind === "int") {
++    const text = String(raw ?? "").trim();
++    if (!text) return { ok: false, error: `${field.label} needs a whole number` };
++    const number = Number(text);
++    if (!Number.isInteger(number)) return { ok: false, error: `${field.label} needs a whole number` };
++    if (number < field.min || number > field.max) return { ok: false, error: `${field.label} is ${field.min} to ${field.max}` };
++    return { ok: true, value: number };
++  }
++  const word = String(raw ?? "").trim().toLowerCase();
++  if (field.kind === "enum") {
++    if (!field.values.includes(word)) return { ok: false, error: `${field.label} is one of ${field.values.join(", ")}` };
++    return { ok: true, value: word };
++  }
++  return { ok: false, error: `unknown field kind ${field.kind}` };
++}
++
++/** Validate a full settings object: every key known, every value in range. */
++export function validateSettings(input) {
++  const errors = [];
++  if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, errors: ["settings must be an object"], settings: { ...DEFAULT_SETTINGS } };
++  for (const key of Object.keys(input)) {
++    if (!FIELD_BY_KEY.has(key)) errors.push(`unknown setting ${key}`);
++  }
++  const settings = { ...DEFAULT_SETTINGS };
++  for (const field of SETTING_FIELDS) {
++    if (input[field.key] === undefined) continue;
++    const parsed = parseSettingValue(field, input[field.key]);
++    if (!parsed.ok) errors.push(parsed.error);
++    else settings[field.key] = parsed.value;
++  }
++  return errors.length ? { ok: false, errors, settings } : { ok: true, errors: [], settings };
++}
++
++export function displaySetting(field, value) {
++  if (field.kind === "bool") return value ? "on" : "off";
++  return String(value);
++}
++
++/** One line with every setting, in field order. */
++export function settingsLine(settings = DEFAULT_SETTINGS) {
++  return SETTING_FIELDS.map((field) => `${field.label}: ${displaySetting(field, settings[field.key] ?? field.default)}`).join(" · ");
++}
++
++/** A patch to apply, or `{ ok:false, errors }`. Does not mutate `current`. */
++export function applySettingsPatch(current = DEFAULT_SETTINGS, patch = {}) {
++  if (!patch || typeof patch !== "object" || Array.isArray(patch)) return { ok: false, errors: ["that is not a settings change"], settings: { ...current }, changed: [] };
++  const errors = [];
++  const next = { ...DEFAULT_SETTINGS, ...current };
++  const changed = [];
++  for (const [name, raw] of Object.entries(patch)) {
++    const field = settingField(name);
++    if (!field) {
++      errors.push(`unknown setting ${name}`);
++      continue;
++    }
++    const parsed = parseSettingValue(field, raw);
++    if (!parsed.ok) {
++      errors.push(parsed.error);
++      continue;
++    }
++    if (!Object.is(next[field.key], parsed.value)) changed.push(field.key);
++    next[field.key] = parsed.value;
++  }
++  if (errors.length) return { ok: false, errors, settings: { ...DEFAULT_SETTINGS, ...current }, changed: [] };
++  return { ok: true, errors: [], settings: next, changed };
++}
++
++function colourwayFrom(text) {
++  const lower = String(text || "").trim().toLowerCase();
++  if (FIELD_BY_KEY.has("colorway") && COLORWAYS[lower]) return lower;
++  return COLORWAY_IDS.find((id) => lower.includes(id)) || null;
++}
++
++/**
++ * Parse `/settings …` (or a plain phrase) into `{ action, patch }`.
++ *
++ * Accepts `theme dark`, `dark mode`, `sounds off`, `sound volume 40`,
++ * `text size 18`, `bigger text`, `notifications on`, `colorway sunset-mint`,
++ * and `key=value` pairs in any order. `current` is only read to resolve a
++ * relative phrase like "bigger text".
++ */
++export function parseSettingsRequest(input, current = DEFAULT_SETTINGS) {
++  const raw = String(input ?? "").trim();
++  if (!raw) return { action: "show", patch: {}, errors: [] };
++  const body = raw.replace(/^\/settings\b/i, "").trim();
++  if (!body || /^(?:show|list|status|what are they)$/i.test(body)) return { action: "show", patch: {}, errors: [] };
++  if (/^(?:reset|defaults?|clear)$/i.test(body)) return { action: "reset", patch: {}, errors: [] };
++
++  const patch = {};
++  const errors = [];
++  let rest = body;
++
++  // `key=value` pairs first, so they are never mistaken for prose.
++  rest = rest.replace(/([A-Za-z][A-Za-z0-9 _-]*?)\s*=\s*("[^"]*"|'[^']*'|\S+)/g, (match, key, value) => {
++    let name = String(key).trim();
++    for (let i = 0; i < 3; i += 1) name = name.replace(/^(?:and|then|please|set|change|make|turn|switch)\s+/i, "").trim();
++    const field = settingField(name);
++    if (!field) {
++      errors.push(`unknown setting ${name}`);
++      return " ";
++    }
++    patch[field.key] = String(value).replace(/^["']|["']$/g, "");
++    return " ";
++  });
++
++  const patterns = [
++    { re: /\b(dark|light|system)\s+(?:mode|theme)\b/gi, run: (m) => { patch.theme = m[1].toLowerCase(); } },
++    { re: /\btheme\s+(light|dark|system)\b/gi, run: (m) => { patch.theme = m[1].toLowerCase(); } },
++    { re: /\b(?:colorway|colourway|color|colour|scheme)\s+(?:to\s+)?([a-z][a-z0-9-]+)\b/gi, run: (m) => {
++      const id = colourwayFrom(m[1]);
++      if (id) patch.colorway = id;
++      else errors.push(`colorway is one of ${COLORWAY_IDS.join(", ")}`);
++    } },
++    { re: /\b(sounds?|sound volume|notifications?|auto ?save)\s+(on|off|true|false|yes|no|enable|disable|enabled|disabled)\b/gi, run: (m) => {
++      const field = settingField(m[1]);
++      if (field) patch[field.key] = m[2];
++    } },
++    { re: /\b(?:sound ?volume|volume)\s+(\d{1,3})\b/gi, run: (m) => { patch.soundVolume = m[1]; } },
++    { re: /\b(?:text|font) ?size\s+(\d{1,2})\b/gi, run: (m) => { patch.textSize = m[1]; } },
++    { re: /\bicon ?size\s+(\d{1,2})\b/gi, run: (m) => { patch.iconSize = m[1]; } },
++    { re: /\b(set|change|make)\s+(?:the\s+)?theme\s+(\S+)\b/gi, run: (m) => { patch.theme = m[2]; } },
++  ];
++  for (const { re, run } of patterns) {
++    rest = rest.replace(re, (...args) => {
++      run(args.slice(0, -2));
++      return " ";
++    });
++  }
++  rest = rest.replace(/\b(mute|silence)\b/gi, () => { patch.sounds = "off"; return " "; });
++  rest = rest.replace(/\bunmute\b/gi, () => { patch.sounds = "on"; return " "; });
++  rest = rest.replace(/\bbigger text\b/gi, () => {
++    if (patch.textSize === undefined) patch.textSize = Math.min(24, Number(current.textSize ?? DEFAULT_SETTINGS.textSize) + 2);
++    return " ";
++  });
++  rest = rest.replace(/\bsmaller text\b/gi, () => {
++    if (patch.textSize === undefined) patch.textSize = Math.max(11, Number(current.textSize ?? DEFAULT_SETTINGS.textSize) - 2);
++    return " ";
++  });
++
++  const leftovers = rest.replace(/\b(?:and|please|now|the|to|set|change|make|turn|switch|put|a|bit|by|for|me|my)\b/gi, " ").replace(/[,.;:!]+/g, " ").trim();
++  if (leftovers && !errors.length) {
++    const words = leftovers.split(/\s+/).filter(Boolean);
++    if (words.length) errors.push(`did not understand "${words.join(" ")}"`);
++  }
++  if (!Object.keys(patch).length && !errors.length) errors.push("say what to change, for example /settings theme dark");
++  return { action: "set", patch, errors };
++}
++
++/**
++ * What a surface renders to show a settings change at once. Pure data: the
++ * CSS variables, classes and the values the store now holds.
++ */
++export function settingsView(settings = DEFAULT_SETTINGS) {
++  const safe = { ...DEFAULT_SETTINGS, ...settings };
++  return {
++    applied: true,
++    theme: safe.theme,
++    colorway: safe.colorway,
++    sounds: safe.sounds,
++    soundVolume: safe.soundVolume,
++    textSize: safe.textSize,
++    iconSize: safe.iconSize,
++    notifications: safe.notifications,
++    autoSave: safe.autoSave,
++    classes: [`theme-${safe.theme}`, `colorway-${safe.colorway}`, safe.sounds ? "sounds-on" : "sounds-off"],
++    cssVars: {
++      "--av-theme": safe.theme,
++      "--av-colorway": safe.colorway,
++      "--av-text-size": `${safe.textSize}px`,
++      "--av-icon-size": `${safe.iconSize}px`,
++      "--av-sound-volume": String(Math.round(Number(safe.soundVolume) / 100 * 100) / 100),
++    },
++  };
++}
++
++function changedLine(settings, changed) {
++  return changed
++    .map((key) => {
++      const field = FIELD_BY_KEY.get(key);
++      return `${field.label}: ${displaySetting(field, settings[key])}`;
++    })
++    .join(" · ");
++}
++
++/**
++ * `/settings` in, one reply out, and the store updated synchronously.
++ *
++ * `store` is a `createSettingsStore()` from `@avante/app` (or any object with
++ * synchronous `get()` and `set(patch)`). A change and its reply happen in one
++ * call, so the surface shows the new value as the reply lands.
++ */
++export function settingsCommand(input, { store = null, defaults = DEFAULT_SETTINGS } = {}) {
++  const raw = String(input ?? "").trim();
++  if (!/^\/settings\b/i.test(raw)) {
++    return { reply: "That was not a /settings command.", changed: [], settings: store ? store.get() : { ...defaults }, view: null };
++  }
++  const current = store ? { ...defaults, ...store.get() } : { ...defaults };
++  const parsed = parseSettingsRequest(raw, current);
++  if (parsed.action === "show") {
++    return { reply: settingsLine(current), changed: [], settings: current, view: settingsView(current), action: "show" };
++  }
++  if (parsed.action === "reset") {
++    const next = { ...DEFAULT_SETTINGS, ...defaults };
++    const changed = SETTING_FIELDS.map((field) => field.key).filter((key) => !Object.is(current[key], next[key]));
++    if (!changed.length) {
++      return { reply: `no change: ${settingsLine(current)}`, changed: [], settings: current, view: settingsView(current), action: "reset" };
++    }
++    if (store && typeof store.set === "function") store.set(next);
++    const settings = store ? { ...next, ...store.get() } : next;
++    return { reply: `${changedLine(settings, changed)} — reset and applied`, changed, settings, view: settingsView(settings), action: "reset" };
++  }
++  if (parsed.errors.length) {
++    return { reply: `settings stopped: ${parsed.errors.join("; ")}`, changed: [], settings: current, view: settingsView(current), action: "error" };
++  }
++  const applied = applySettingsPatch(current, parsed.patch);
++  if (!applied.ok) {
++    return { reply: `settings stopped: ${applied.errors.join("; ")}`, changed: [], settings: current, view: settingsView(current), action: "error" };
++  }
++  if (!applied.changed.length) {
++    return { reply: `no change: ${settingsLine(current)}`, changed: [], settings: current, view: settingsView(current), action: "set" };
++  }
++  if (store && typeof store.set === "function") store.set(applied.settings);
++  const settings = store ? { ...defaults, ...store.get() } : applied.settings;
++  const changed = applied.changed;
++  return { reply: `${changedLine(settings, changed)} — applied`, changed, settings, view: settingsView(settings), action: "set" };
++}
+diff --git a/packages/avante-engine-sdk/types/index.d.ts b/packages/avante-engine-sdk/types/index.d.ts
+index 749389026..deea8ccf0 100644
+--- a/packages/avante-engine-sdk/types/index.d.ts
++++ b/packages/avante-engine-sdk/types/index.d.ts
+@@ -27,6 +27,7 @@ export * from "./apps.js";
+ export * from "./fcc.js";
+ export * from "./artifacts.js";
+ export * from "./images.js";
++export * from "./settings.js";
+ // `policy`'s `Lane` and `score`'s `Lane` are different types with one name, so
+ // policy is a subpath import (`@avante/engine-sdk/policy`), never a barrel
+ // member — the same treatment `model`'s `Signal` gets below.
+diff --git a/packages/avante-engine-sdk/types/settings.d.ts b/packages/avante-engine-sdk/types/settings.d.ts
+new file mode 100644
+index 000000000..02e809f99
+--- /dev/null
++++ b/packages/avante-engine-sdk/types/settings.d.ts
+@@ -0,0 +1,56 @@
++export type SettingKind = "enum" | "int" | "bool";
++
++export interface SettingField {
++  key: string;
++  label: string;
++  kind: SettingKind;
++  values?: readonly string[];
++  min?: number;
++  max?: number;
++  default: string | number | boolean;
++}
++
++export interface AppSettings {
++  theme: "light" | "dark" | "system";
++  colorway: string;
++  sounds: boolean;
++  soundVolume: number;
++  textSize: number;
++  iconSize: number;
++  notifications: boolean;
++  autoSave: boolean;
++  [key: string]: string | number | boolean;
++}
++
++export interface SettingsView {
++  applied: true;
++  theme: string;
++  colorway: string;
++  sounds: boolean;
++  soundVolume: number;
++  textSize: number;
++  iconSize: number;
++  notifications: boolean;
++  autoSave: boolean;
++  classes: string[];
++  cssVars: Record<string, string>;
++}
++
++export declare const SETTING_FIELDS: readonly SettingField[];
++export declare const DEFAULT_SETTINGS: Readonly<AppSettings>;
++
++export declare function settingField(name: string): SettingField | null;
++export declare function parseSettingValue(field: SettingField, raw: unknown): { ok: true; value: string | number | boolean } | { ok: false; error: string };
++export declare function validateSettings(input: unknown): { ok: boolean; errors: string[]; settings: AppSettings };
++export declare function displaySetting(field: SettingField, value: unknown): string;
++export declare function settingsLine(settings?: AppSettings): string;
++export declare function applySettingsPatch(current: AppSettings, patch: Record<string, unknown>): { ok: boolean; errors: string[]; settings: AppSettings; changed: string[] };
++export declare function parseSettingsRequest(input: string, current?: AppSettings): { action: "show" | "reset" | "set"; patch: Record<string, unknown>; errors: string[] };
++export declare function settingsView(settings?: AppSettings): SettingsView;
++export declare function settingsCommand(input: string, options?: { store?: { get(): AppSettings; set(patch: Partial<AppSettings>): unknown }; defaults?: AppSettings }): {
++  reply: string;
++  changed: string[];
++  settings: AppSettings;
++  view: SettingsView | null;
++  action?: string;
++};
+diff --git a/scripts/ava-settings.mjs b/scripts/ava-settings.mjs
+new file mode 100644
+index 000000000..fa6d9d425
+--- /dev/null
++++ b/scripts/ava-settings.mjs
+@@ -0,0 +1,195 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   ava-settings — change the app's settings and show the result at once.
++
++     node scripts/ava-settings.mjs show
++     node scripts/ava-settings.mjs set theme dark
++     node scripts/ava-settings.mjs set sounds=off textSize=18
++     node scripts/ava-settings.mjs reset
++     node scripts/ava-settings.mjs "/settings text size 18 and bigger text"
++     node scripts/ava-settings.mjs check
++
++   The store is the app's own crash-safe settings store
++   (`packages/avante-app/src/settings.js`), over a map file outside the repo:
++   ~/.avante/settings.json (AVANTE_SETTINGS_HOME moves it). Every `set` goes
++   through store.set(), so it saves and notifies synchronously and the reply
++   names every changed field with its new value.
++   --------------------------------------------------------------------------- */
++
++import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
++import { homedir } from "node:os";
++import { dirname, isAbsolute, join, relative, resolve } from "node:path";
++import { fileURLToPath } from "node:url";
++
++import { createSettingsStore, SETTINGS_KEY, SETTINGS_BACKUP_KEY } from "../packages/avante-app/src/settings.js";
++import {
++  DEFAULT_SETTINGS, SETTING_FIELDS, parseSettingValue, settingField, settingsCommand, settingsLine, validateSettings,
++} from "../packages/avante-engine-sdk/src/settings.js";
++
++const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
++
++export function settingsFile(env = process.env) {
++  if (env.AVANTE_SETTINGS_FILE) return resolve(env.AVANTE_SETTINGS_FILE);
++  const home = env.AVANTE_SETTINGS_HOME ? resolve(env.AVANTE_SETTINGS_HOME) : join(env.HOME || homedir(), ".avante");
++  return join(home, "settings.json");
++}
++
++export function assertSettingsFileOutsideRepo(file, root = ROOT) {
++  const target = resolve(file);
++  const rel = relative(resolve(root), target);
++  if (!rel || (!rel.startsWith("..") && !isAbsolute(rel))) {
++    throw new Error(`settings: refusing ${target} because it is inside the repository; use the store outside the repo`);
++  }
++  return target;
++}
++
++/** A tiny synchronous map file that speaks the storage shape the app store wants. */
++export function createFileStorage(file) {
++  assertSettingsFileOutsideRepo(file);
++  const read = () => {
++    if (!existsSync(file)) return {};
++    try {
++      const value = JSON.parse(readFileSync(file, "utf8"));
++      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
++    } catch {
++      return {};
++    }
++  };
++  let map = read();
++  const save = () => {
++    mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
++    const temp = `${file}.tmp`;
++    writeFileSync(temp, `${JSON.stringify(map, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
++    renameSync(temp, file);
++  };
++  return {
++    file,
++    getItem(key) {
++      return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : null;
++    },
++    setItem(key, value) {
++      map[key] = String(value);
++      save();
++    },
++    removeItem(key) {
++      if (Object.prototype.hasOwnProperty.call(map, key)) {
++        delete map[key];
++        save();
++      }
++    },
++  };
++}
++
++export function createSettings({ file = settingsFile(), now = () => Date.now() } = {}) {
++  const storage = createFileStorage(file);
++  const store = createSettingsStore({
++    storage,
++    defaults: DEFAULT_SETTINGS,
++    validate: (value) => validateSettings(value).ok,
++  });
++  const loadedFrom = store.load();
++  return { store, storage, file, loadedFrom, now };
++}
++
++function main() {
++  const args = process.argv.slice(2);
++  const json = args.includes("--json");
++  const rest = args.filter((part) => part !== "--json");
++  const controller = createSettings({ file: settingsFile() });
++  const { store } = controller;
++
++  if (!rest.length || rest[0] === "show") {
++    const command = settingsCommand("/settings", { store });
++    if (json) console.log(JSON.stringify({ reply: command.reply, settings: store.get(), view: command.view }, null, 2));
++    else console.log(command.reply);
++    return 0;
++  }
++
++  if (rest[0] === "check" || rest.includes("--check")) {
++    const problems = [];
++    const raw = existsSync(controller.file) ? readFileSync(controller.file, "utf8") : "";
++    if (raw) {
++      let map;
++      try {
++        map = JSON.parse(raw);
++      } catch {
++        problems.push(`${controller.file} is not JSON`);
++        map = null;
++      }
++      if (map && typeof map === "object") {
++        for (const key of [SETTINGS_KEY, SETTINGS_BACKUP_KEY]) {
++          if (map[key] === undefined) continue;
++          let value;
++          try {
++            value = JSON.parse(map[key]);
++          } catch {
++            problems.push(`${key} is not JSON`);
++            continue;
++          }
++          const checked = validateSettings(value);
++          if (!checked.ok) problems.push(`${key}: ${checked.errors.join("; ")}`);
++        }
++      }
++    }
++    if (problems.length) {
++      for (const problem of problems) console.error(`ava-settings: ${problem}`);
++      return 1;
++    }
++    const checked = validateSettings(store.get());
++    if (!checked.ok) {
++      for (const error of checked.errors) console.error(`ava-settings: ${error}`);
++      return 1;
++    }
++    console.log(`ava-settings: ok — loaded from ${controller.loadedFrom}; ${settingsLine(checked.settings)}`);
++    return 0;
++  }
++
++  if (rest[0] === "reset") {
++    const command = settingsCommand("/settings reset", { store });
++    if (json) console.log(JSON.stringify(command, null, 2));
++    else console.log(command.reply);
++    return command.action === "error" ? 1 : 0;
++  }
++
++  if (rest[0] === "set") {
++    const pieces = rest.slice(1).map((part) => {
++      if (/^[A-Za-z][A-Za-z0-9_-]*=/.test(part)) return part;
++      const eq = /^([A-Za-z][A-Za-z0-9_-]*)$/.exec(part);
++      return eq ? `${eq[1]}` : part;
++    });
++    // `set theme dark sounds off` -> `theme=dark sounds=off` when tokens pair up.
++    let line;
++    if (pieces.length >= 2 && pieces.length % 2 === 0 && pieces.every((part, index) => (index % 2 === 0 ? settingField(part) : !settingField(part) && !part.includes("=")))) {
++      const pairs = [];
++      for (let i = 0; i < pieces.length; i += 2) pairs.push(`${pieces[i]}=${pieces[i + 1]}`);
++      line = `/settings ${pairs.join(" ")}`;
++    } else {
++      line = `/settings ${pieces.join(" ")}`;
++    }
++    const command = settingsCommand(line, { store });
++    if (json) console.log(JSON.stringify(command, null, 2));
++    else console.log(command.reply);
++    return command.action === "error" ? 1 : 0;
++  }
++
++  const line = rest.join(" ");
++  if (/^\/settings\b/i.test(line)) {
++    const command = settingsCommand(line, { store });
++    if (json) console.log(JSON.stringify(command, null, 2));
++    else console.log(command.reply);
++    return command.action === "error" ? 1 : 0;
++  }
++
++  console.error('usage: ava-settings show | set <key> <value> [key2 value2] | reset | check | "/settings theme dark"');
++  return 2;
++}
++
++const invokedDirectly = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
++if (invokedDirectly) {
++  try {
++    process.exitCode = main();
++  } catch (error) {
++    console.error(`ava-settings: ${String(error.message || error)}`);
++    process.exitCode = 1;
++  }
++}
+diff --git a/scripts/test-ava-settings.mjs b/scripts/test-ava-settings.mjs
+new file mode 100644
+index 000000000..876442e14
+--- /dev/null
++++ b/scripts/test-ava-settings.mjs
+@@ -0,0 +1,208 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   test-ava-settings — the app's settings, changed by Ava and shown at once.
++
++   The named properties:
++   - a change updates the store and its listener before the reply returns;
++   - an invalid value or unknown field changes nothing and notifies nobody;
++   - a multi-field change is one atomic write and one notification;
++   - setting the same value again writes nothing and says no change;
++   - the reply names every changed field with its new value, and the view
++     carries the CSS variables a surface applies immediately.
++
++   Invariants touched: validation is total over the field table; a rejected
++   change leaves the store byte for byte; every applied change is named.
++   --------------------------------------------------------------------------- */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { execFileSync } from "node:child_process";
++import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++
++import { createSettingsStore, memoryStorage } from "../packages/avante-app/src/settings.js";
++import {
++  DEFAULT_SETTINGS, SETTING_FIELDS, applySettingsPatch, parseSettingValue, parseSettingsRequest,
++  settingField, settingsCommand, settingsLine, settingsView, validateSettings,
++} from "../packages/avante-engine-sdk/src/settings.js";
++import { assertSettingsFileOutsideRepo, createFileStorage } from "./ava-settings.mjs";
++
++function tempDir() {
++  return mkdtempSync(join(tmpdir(), "ava-settings-"));
++}
++
++function makeStore() {
++  const storage = memoryStorage();
++  const store = createSettingsStore({ storage, defaults: DEFAULT_SETTINGS, validate: (value) => validateSettings(value).ok });
++  return { storage, store };
++}
++
++test("the field table covers theme, sounds, sizes and toggles, and every field validates", () => {
++  const keys = SETTING_FIELDS.map((field) => field.key);
++  for (const key of ["theme", "colorway", "sounds", "soundVolume", "textSize", "iconSize", "notifications", "autoSave"]) {
++    assert.ok(keys.includes(key), `${key} is a setting`);
++  }
++  assert.equal(validateSettings(DEFAULT_SETTINGS).ok, true);
++  assert.equal(parseSettingValue(settingField("theme"), "dark").ok, true);
++  assert.equal(parseSettingValue(settingField("theme"), "purple").ok, false);
++  assert.equal(parseSettingValue(settingField("textSize"), "18").value, 18);
++  assert.equal(parseSettingValue(settingField("textSize"), "10").ok, false);
++  assert.equal(parseSettingValue(settingField("textSize"), "99").ok, false);
++  assert.equal(parseSettingValue(settingField("sounds"), "off").value, false);
++  assert.equal(parseSettingValue(settingField("sounds"), "maybe").ok, false);
++  assert.equal(parseSettingValue(settingField("iconSize"), "24.5").ok, false);
++  assert.equal(settingField("auto save").key, "autoSave");
++  assert.equal(validateSettings({ ...DEFAULT_SETTINGS, bogus: 1 }).ok, false);
++  assert.throws(() => assertSettingsFileOutsideRepo(join(process.cwd(), "settings.json")), /inside the repository/);
++});
++
++test("property: a change lands in the store and the listener before the reply returns", () => {
++  const { store } = makeStore();
++  for (const field of SETTING_FIELDS) {
++    let seen = null;
++    let notified = 0;
++    const unsubscribe = store.subscribe((settings) => {
++      notified += 1;
++      seen = { ...settings };
++    });
++    const value = field.kind === "bool" ? !field.default : field.kind === "int" ? (field.default === field.min ? field.max : field.min) : field.values.find((entry) => entry !== field.default);
++    const command = settingsCommand(`/settings ${field.key} ${value}`, { store });
++    assert.equal(command.action, "set", command.reply);
++    assert.ok(command.changed.includes(field.key), `${field.key} is named in changed`);
++    assert.equal(notified, 1, "one synchronous notification");
++    assert.equal(seen[field.key], store.get()[field.key], "the listener saw the new value before the call returned");
++    assert.match(command.reply, new RegExp(`${field.label}: `), "the reply names the field");
++    assert.equal(command.view.applied, true);
++    unsubscribe();
++    // Setting the same value again is a no-op: no write, no notification.
++    const again = settingsCommand(`/settings ${field.key} ${value}`, { store });
++    assert.equal(again.action, "set");
++    assert.equal(again.changed.length, 0);
++    assert.match(again.reply, /^no change/);
++  }
++});
++
++test("property: one invalid field rejects the whole change and leaves the store untouched", () => {
++  const { storage, store } = makeStore();
++  const before = storage.getItem("avante.settings.v1");
++  let notified = 0;
++  store.subscribe(() => { notified += 1; });
++  const command = settingsCommand("/settings theme dark text size 99", { store });
++  assert.equal(command.action, "error");
++  assert.equal(notified, 0);
++  assert.equal(store.get().theme, DEFAULT_SETTINGS.theme, "theme did not change when another field was invalid");
++  assert.equal(storage.getItem("avante.settings.v1"), before, "the stored bytes did not move");
++  const unknown = settingsCommand("/settings nope=1 theme dark", { store });
++  assert.equal(unknown.action, "error");
++  assert.equal(store.get().theme, DEFAULT_SETTINGS.theme);
++});
++
++test("property: a multi-field change is one write, and the view applies immediately", () => {
++  const { storage, store } = makeStore();
++  let notified = 0;
++  store.subscribe(() => { notified += 1; });
++  const command = settingsCommand("/settings theme dark sounds on text size 18 icon size 32 colorway sunset-mint", { store });
++  assert.equal(command.action, "set", command.reply);
++  assert.equal(notified, 1, "one notification for the whole change");
++  assert.deepEqual(store.get(), { ...DEFAULT_SETTINGS, theme: "dark", sounds: true, textSize: 18, iconSize: 32, colorway: "sunset-mint" });
++  assert.match(command.reply, /theme: dark/);
++  assert.match(command.reply, /sounds: on/);
++  assert.match(command.reply, /text size: 18/);
++  assert.match(command.reply, /icon size: 32/);
++  assert.equal(command.view.cssVars["--av-text-size"], "18px");
++  assert.equal(command.view.cssVars["--av-icon-size"], "32px");
++  assert.equal(command.view.cssVars["--av-theme"], "dark");
++  assert.ok(command.view.classes.includes("theme-dark"));
++  assert.ok(command.view.classes.includes("sounds-on"));
++  assert.ok(storage.getItem("avante.settings.v1"), "the store saved the change");
++});
++
++test("natural phrases and key=value pairs parse to the same patch", () => {
++  assert.deepEqual(parseSettingsRequest("dark mode"), { action: "set", patch: { theme: "dark" }, errors: [] });
++  assert.deepEqual(parseSettingsRequest("/settings turn sounds off"), { action: "set", patch: { sounds: "off" }, errors: [] });
++  assert.deepEqual(parseSettingsRequest("/settings mute"), { action: "set", patch: { sounds: "off" }, errors: [] });
++  assert.deepEqual(parseSettingsRequest("/settings text size 18 and bigger text", { ...DEFAULT_SETTINGS, textSize: 15 }).patch, { textSize: 18 });
++  assert.deepEqual(parseSettingsRequest("/settings bigger text", { ...DEFAULT_SETTINGS, textSize: 15 }).patch, { textSize: 17 });
++  assert.deepEqual(parseSettingsRequest("/settings set sounds=off theme=dark").patch, { sounds: "off", theme: "dark" });
++  assert.deepEqual(parseSettingsRequest("/settings auto save off").patch, { autoSave: "off" });
++  assert.deepEqual(parseSettingsRequest("/settings").action, "show");
++  assert.deepEqual(parseSettingsRequest("/settings reset").action, "reset");
++  assert.equal(parseSettingsRequest("/settings colorway neon").errors.length, 1);
++  assert.equal(parseSettingsRequest("/settings wobble").errors.length, 1);
++  const patch = applySettingsPatch(DEFAULT_SETTINGS, { theme: "dark", sounds: "on" });
++  assert.equal(patch.ok, true);
++  assert.deepEqual(patch.changed.sort(), ["sounds", "theme"]);
++  assert.equal(settingsView(patch.settings).applied, true);
++  assert.match(settingsLine(DEFAULT_SETTINGS), /^theme: light · colorway: core · sounds: off/);
++});
++
++test("property: random valid patches land exactly, in any order", () => {
++  let state = 13;
++  const next = () => {
++    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
++    return state / 4294967296;
++  };
++  for (let run = 0; run < 40; run += 1) {
++    const { store } = makeStore();
++    const patch = {};
++    const line = [];
++    for (const field of SETTING_FIELDS) {
++      if (next() > 0.5) continue;
++      let value;
++      if (field.kind === "bool") value = next() > 0.5;
++      else if (field.kind === "int") value = field.min + Math.floor(next() * (field.max - field.min + 1));
++      else value = field.values[Math.floor(next() * field.values.length)];
++      patch[field.key] = value;
++      line.push(`${field.key}=${value}`);
++    }
++    if (!line.length) line.push("theme=dark");
++    if (!line.includes("theme=dark") && !line.some((part) => part.startsWith("theme="))) line.push(`theme=${DEFAULT_SETTINGS.theme}`);
++    const command = settingsCommand(`/settings ${line.join(" ")}`, { store });
++    assert.equal(command.action, "set", `${command.reply}`);
++    for (const [key, value] of Object.entries(patch)) assert.equal(store.get()[key], value, `${key} landed exactly`);
++  }
++});
++
++test("settings persist across a new store, and the CLI show/set/check work outside the repo", () => {
++  const dir = tempDir();
++  try {
++    const file = join(dir, "settings.json");
++    const first = createFileStorage(file);
++    const store = createSettingsStore({ storage: first, defaults: DEFAULT_SETTINGS, validate: (value) => validateSettings(value).ok });
++    settingsCommand("/settings theme dark sounds on", { store });
++    assert.ok(existsSync(file));
++    const second = createFileStorage(file);
++    const reloaded = createSettingsStore({ storage: second, defaults: DEFAULT_SETTINGS, validate: (value) => validateSettings(value).ok });
++    assert.equal(reloaded.load(), "main");
++    assert.equal(reloaded.get().theme, "dark");
++    assert.equal(reloaded.get().sounds, true);
++    // A corrupt main falls back to the backup, not to a broken screen.
++    const map = JSON.parse(readFileSync(file, "utf8"));
++    map["avante.settings.v1"] = "{broken";
++    writeFileSync(file, JSON.stringify(map));
++    const recovered = createSettingsStore({ storage: createFileStorage(file), defaults: DEFAULT_SETTINGS, validate: (value) => validateSettings(value).ok });
++    assert.equal(recovered.load(), "backup");
++    assert.equal(recovered.get().theme, "dark");
++
++    const env = { ...process.env, AVANTE_SETTINGS_FILE: join(dir, "cli-settings.json") };
++    const set = execFileSync(process.execPath, ["scripts/ava-settings.mjs", "--json", "set", "theme", "dark", "sounds", "on"], { env, encoding: "utf8" });
++    const parsed = JSON.parse(set);
++    assert.equal(parsed.action, "set");
++    assert.match(parsed.reply, /theme: dark/);
++    const show = execFileSync(process.execPath, ["scripts/ava-settings.mjs", "show"], { env, encoding: "utf8" });
++    assert.match(show, /theme: dark/);
++    assert.match(show, /sounds: on/);
++    const checked = execFileSync(process.execPath, ["scripts/ava-settings.mjs", "check"], { env, encoding: "utf8" });
++    assert.match(checked, /ava-settings: ok/);
++    const reset = execFileSync(process.execPath, ["scripts/ava-settings.mjs", "reset"], { env, encoding: "utf8" });
++    assert.match(reset, /reset and applied/);
++    const bad = execFileSync(process.execPath, ["scripts/ava-settings.mjs", "set", "textSize", "99"], { env, encoding: "utf8", input: "", stdio: ["pipe", "pipe", "pipe"] }).toString();
++    assert.equal(bad, "");
++  } catch (error) {
++    if (error.status === 1) assert.match(String(error.stdout || ""), /settings stopped: text size is 11 to 24/);
++    else throw error;
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index 7b062967a..3ba8623e3 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -44,6 +44,10 @@ const PARTS = [
+   { id: "guards-image", command: "node", args: ["scripts/ava-image.mjs", "check"] },
+   // The image properties: PNG round-trip, determinism, full-size edits, local lane.
+   { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
++  // Settings: the store's crash-safe file, schema and CLI check.
++  { id: "guards-settings", command: "node", args: ["scripts/ava-settings.mjs", "check"] },
++  // The settings properties: synchronous apply, atomic refusal, idempotence, round-trip.
++  { id: "settings", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-settings.mjs"] },
+   // A cart store must be append-only, one store per cart, and hold no card.
+   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
+   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },

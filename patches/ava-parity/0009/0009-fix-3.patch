@@ -1,0 +1,28 @@
+From 50cf7cc1c3a07dc4300ae9ed1832aa72ed54ed97 Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:53:57 +0800
+Subject: [PATCH] fix(settings): changedLine resolves camelCase field keys
+
+The changed field list carries the table's own keys (soundVolume, textSize,
+iconSize, autoSave); the field lookup is lowercase, so a change to one of
+them threw before the reply was built. Look up by the lowercased key and fall
+back to settingField().
+---
+ packages/avante-engine-sdk/src/settings.js | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/packages/avante-engine-sdk/src/settings.js b/packages/avante-engine-sdk/src/settings.js
+index 934a5ab7..0556b71e 100644
+--- a/packages/avante-engine-sdk/src/settings.js
++++ b/packages/avante-engine-sdk/src/settings.js
+@@ -235,8 +235,8 @@ export function settingsView(settings = DEFAULT_SETTINGS) {
+ function changedLine(settings, changed) {
+   return changed
+     .map((key) => {
+-      const field = FIELD_BY_KEY.get(key);
+-      return `${field.label}: ${displaySetting(field, settings[key])}`;
++      const field = FIELD_BY_KEY.get(String(key).toLowerCase()) || settingField(key);
++      return `${field.label}: ${displaySetting(field, settings[field.key])}`;
+     })
+     .join(" · ");
+ }

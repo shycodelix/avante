@@ -1,0 +1,234 @@
+From c9c6fb22559c50f5638f1e7a28eacc95c36e7378 Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:41:53 +0800
+Subject: [PATCH] fix(shop): one order at a time across stores
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- shops.js: openOrderRequests() returns unplaced requests whose store's latest
+  cart still matches item for item, fee for fee and total for total.
+  checkoutRequest() now refuses a second store while another store has an open
+  request: "one order at a time — <store> has open order request <id>; place it
+  or drop that cart first". Placing the order or changing/dropping its cart
+  voids the request, and the same store may refresh its own request.
+- test-ava-shop-order.mjs: the property fails before this fix and passes after.
+- docs/ava-shop.md section; docs/ava-gap.md row 8; test-parts wiring.
+---
+ docs/ava-gap.md                         | 53 +++++++++++++++----------
+ docs/ava-shop.md                        | 11 +++++
+ packages/avante-engine-sdk/src/shops.js | 34 ++++++++++++++++
+ scripts/test-ava-shop-order.mjs         | 53 +++++++++++++++++++++++++
+ scripts/test-parts.mjs                  |  1 +
+ 5 files changed, 130 insertions(+), 22 deletions(-)
+ create mode 100644 scripts/test-ava-shop-order.mjs
+
+diff --git a/docs/ava-gap.md b/docs/ava-gap.md
+index 7c3236c83..0af41e285 100644
+--- a/docs/ava-gap.md
++++ b/docs/ava-gap.md
+@@ -1,30 +1,39 @@
+ # Ava against Buffy: the gap, one line each
+ 
+-Checked against this repository on 2026-12-13, at the commit that carries the
+-authority ladder, the lesson base and the new fold. Present means the code is
+-here and a test or a guard runs it. Partial means part of the behaviour is here
+-and the rest is named. Missing means no code in this repo does it.
++Checked against this repository on 2026-12-16, on branch
++`freebuff/ava-parity` from master `5e3a9ca`. Present means the code is here and
++a test or a guard runs it. Partial means part of the behaviour is here and the
++rest is named. Missing means no code in this repo does it.
+ 
+ | # | What | State | Where it shows |
+ |---|---|---|---|
+-| 1 | Memory that lasts: save, search, forget, exact wording, by meaning, a note list every turn | Present | `memory/facts.jsonl` (append-only journal: `save`, `replace`, `forget`; a fact's words are never rewritten), `packages/avante-engine-sdk/src/recall.js` (`saveFact`, `forgetIds`, `noteList`, and one ranker: BM25 over words plus cosine over character trigrams), `scripts/ava-memory.mjs` (`save`, `search`, `forget`, `notes`, `list`). Offline: no key, no network, no model. Measured on `qa/recall/questions.json`: 20 of 20 questions answered in the top 3 (17 at rank 1); 0.248 ms mean per query at 1 000 facts and 10 000 passages. The note block is in the prompt of every turn through `system-prompt-rewriter.prompt()` (`docs/ava-memory.md`: 4 KB cap, oldest dropped first, no block when empty). The notes also go out to the live bridge in `status.json` (`notesForStatus()`, cap 20, newest kept, `node scripts/bot-status.mjs --check`), which the site reads into its \"What you already know\" block; the site should raise its own cap to 60 (`docs/ava-memory.md`). |
+-| 2 | One endless thread per user, word for word, searchable | Missing | No message store in the repo. `compaction.js` folds a live job's context; it does not keep a thread to search. |
+-| 3 | Reminders and schedules in Asia/Manila, plus a follow-up for unfinished work | Partial | `.github/workflows/ava.yml` runs every 30 minutes (UTC cron); `scripts/heartbeat.mjs` picks the next ledger row. No Manila time zone, no reminder store, no "this was left half-done" follow-up. |
+-| 4 | Watchers: turn ending, background command, app event, days of silence | Partial | `scripts/heartbeat.mjs` (a beat plans, claims, releases), `ava.yml` schedule and dispatch. No watcher on a background command, no app-event wake, no wake after days of silence with a prompt written in advance. |
+-| 5 | Handoff: a standalone brief, plan-first approval, stop, rename, archive | Partial | `briefs/`, `plans/nightly-queue.md`, `scripts/passes/`. No command that writes a standalone brief for another chat, approves a plan before work, stops, renames or archives a thread. |
+-| 6 | Projects and sources | Partial | `registry/` (models, skills, sources), `packages/avante-engine-sdk/src/absorb-url.js`. One registry, no per-project view. |
+-| 7 | Browser: open, read, click, type, screenshot, sign-in by hand, 2FA | Partial | `packages/avante-engine-sdk/src/ava-browse.js` opens, reads, clicks, types and screenshots; it refuses sign-in and payment pages, so handing those to Andy exists only as a refusal, and 2FA does not exist. |
+-| 8 | Shopping and paying with card approval | Partial | `packages/avante-engine-sdk/src/shops.js`, `scripts/ava-shop.mjs`, `memory/shops.jsonl` (append-only `search`/`pick`/`cart`/`drop`/`order-request`/`address`), `scripts/ava-browse-worker.mjs` shop ops and `docs/ava-shop.md`: find up to 8 products through the browser, one cart per store, prices as page text, address stored once, card-shaped input refused, checkout stops at the payment form, `--place` only after an exact `order-request` match. **Left for Andy:** a live store adapter in `registry/shops.json` and the card payment itself; no card is ever taken or stored. |
+-| 9 | Connected apps | Present | `registry/apps.json` (9 apps: Gmail, Google Calendar, Google Drive, Google Sheets, GitHub, Vercel, Slack, Notion, Linear), `packages/avante-engine-sdk/src/apps.js` and `apps-providers.js` (one `list` / `read` / `write` shape), `scripts/ava-apps.mjs` (connect, run, yes, status, check), `scripts/lib/app-secret-store.mjs` (outside the repo), `scripts/lib/app-journal.mjs` (append-only yes journal), `docs/ava-apps.md`, `scripts/test-ava-apps.mjs` (28 read tools with fake transport; 14 write tools never run without a recorded yes). **Left for the user:** every app needs their own sign-in/token; a live provider turn is unproven here. Drive and Vercel are read-only for now. |
+-| 10 | Artifacts | Missing | `ai-cli.js` names an "Artifacts" surface id; nothing stores, versions or serves a document. |
+-| 11 | Image generation and editing | Missing | No image tool, no model call for one. |
+-| 12 | Settings control | Partial | Plugin settings (`plugins/index.js`) and surface settings (`ui-rune.js`) exist; no message changes them. |
+-| 13 | The voice: one reply, never silent, no claim without a check, short and plain | Present | `memory/rules.md` (rules 1–3, 11–12), `AVA.md`, `scripts/test-bot.mjs`, `scripts/test-ava.mjs`. |
+-| 14 | Safe defaults: confirm before outward or hard to undo, secrets never in chat, other people's text is data | Present | `memory/rules.md` (rules 4–6), `packages/avante-engine-sdk/src/ava-stops.js` (four stops), `ava-browse.js` refusal list, `docs/decisions.log` + `registry/authority.json` (the ask rung). |
++| 1 | Memory that lasts: save, search, forget, exact wording, by meaning, a note list every turn | Present | `memory/facts.jsonl` (append-only journal: `save`, `replace`, `forget`; a fact's words are never rewritten), `packages/avante-engine-sdk/src/recall.js` (`saveFact`, `forgetIds`, `noteList`, one ranker: BM25 over words plus cosine over character trigrams, offline, no key), `scripts/ava-memory.mjs`, and the `<ava-notes>` block in every prompt (`system-prompt-rewriter.js`, 4096-byte cap, oldest dropped first); `status.json` notes built from the same journal. Measured earlier: 20/20 questions in top 3, 0.248 ms mean at 1 000 facts; not re-measured here. |
++| 2 | One endless thread per user, word for word, searchable by day and exact words | Present | `memory/threads/<chat>.jsonl` (one line per turn with day, who, exact words; folds are lines too), `packages/avante-engine-sdk/src/thread.js`, `scripts/ava-history.mjs --day/--query/--all`, and `status.thread` (last 12 turns, cut at 300 chars) read by `botSystemPrompt()`. |
++| 3 | Reminders and schedules: one-off and repeating, in Asia/Manila, plus follow-up for work left unfinished | Present | `packages/avante-engine-sdk/src/reminders.js` (Manila time from the instant, five-field cron repeat, slot-keyed fire lines), `scripts/ava-remind.mjs`, `scripts/heartbeat.mjs`; **added this pass**: `packages/avante-engine-sdk/src/followups.js` follows up open tasks/orders in `status.json` once per cycle after 2 Manila days, heartbeat `fireFollowups()` sends and marks only on success, `ava-remind --followups` / `--check`, tests in `scripts/test-ava-followup.mjs`. |
++| 4 | Watchers: chat turn ending, background command, app event, follow-up after days of silence; each wakes Ava with a prompt written in advance | Present | `packages/avante-engine-sdk/src/watchers.js` + `scripts/ava-watch.mjs` + `heartbeat.mjs`: `order` (a work order/chat turn ending), `schedule` (Manila cron), `command` (capped at 5 min, exit code and tail), **added this pass**: `app` (`app:event`, wildcard allowed, queued in `memory/app-events.jsonl`), `silence` (days since the newest thread's last turn), each wake carrying the watcher's pre-written prompt and one `What fired:` line; `NO_REPLY` is the only silence; `check` gate; tests `scripts/test-ava-watchers.mjs` and `test-ava-autonomy.mjs`. |
++| 5 | Handoff: a standalone brief, plan-first approval, stop, rename, archive | Present | `packages/avante-engine-sdk/src/handoff.js` + `scripts/ava-handoff.mjs` (Markdown brief from the journal/ledger/status with no model, `--plan` then `--approve`, `--check`, `--prune`, secret scrub), `chats.js` + `scripts/ava-chat.mjs` (`rename`, `archive`, `restore`); **added this pass**: `stop`/`resume` lines with scrubbed reason, `/stop` and `/resume` commands, `--check`, tests in `scripts/test-ava-chats.mjs`. No file is sent over Telegram. |
++| 6 | Projects and sources: the files a chat works from | Present | `memory/projects.jsonl` (append-only project/source events), `packages/avante-engine-sdk/src/projects.js` (exact then unique-substring resolution, never creates on lookup, 10 MB/file and 50-file caps with the number in the refusal), `scripts/ava-projects.mjs`, `scripts/ava-sources.mjs` (copies to `memory/sources/<project>/<sha256>-<name>`), prompt `projectBlock()` names and sizes only, `status.projects`, `--check` guard. |
++| 7 | Browser: open, read, click, type, screenshot, sign-in handed to the person, 2FA | Present | `packages/avante-engine-sdk/src/ava-browse.js` + `browse-session.js` + `scripts/ava-browse-worker.mjs` + `scripts/ava-browse.mjs` in its own process with one persistent profile off-repo; open/read/click/type/shot; sign-in, 2FA and captcha stop with `sign in to <site> to continue` and a 15-minute record; payment/sign-in/destructive pages are read-only; **added this pass**: page read/snapshot marks text `untrusted` and reports instruction-like text, an unapproved outward click exits 3 with `needs your yes`, a card-shaped type is refused. |
++| 8 | Shopping and paying: search, cart, order, card approval, wallet. One order at a time, one cart per store, hard stop at payment, exact total confirmed by the person | Present (payment left to the person) | `packages/avante-engine-sdk/src/shops.js` + `scripts/ava-shop.mjs` + `memory/shops.jsonl` + worker shop ops: search up to 8 products, one cart per store with prices/fees/total as page text, address stored once, hard stop at the payment form, `--place` only after an exact cart/fees/total match (one-cent change voids it), a card-shaped number refused before reading or writing, `/shop` and `/cart` and `/place`. **Added this pass:** `openOrderRequests()` + a `one order at a time` refusal in `checkoutRequest()` when another store has an open request, proven in `scripts/test-ava-shop-order.mjs`. **Deliberate difference from Buffy:** no wallet, no card storage or approval — the engine never takes a card; the person pays at the payment form (written in `docs/ava-safety.md`). |
++| 9 | Connected apps: Gmail, Calendar, Drive, Sheets, GitHub, Vercel, Slack, Notion, Linear | Present | `registry/apps.json` (9 apps), `apps.js`/`apps-providers.js` uniform list/read/write, 28 read tools and 14 write tools each needing a recorded yes bound to exact arguments (one use), `scripts/ava-apps.mjs` and secret store `~/.avante/secrets/apps.json` (0600, off-repo), append-only yes journal, redaction, `untrusted` + injection notices, rate-limit backoff; `docs/ava-apps.md`, `test-ava-apps.mjs`. Live provider turns need the user's own sign-in/token. |
++| 10 | Artifacts: document, slides, sheet, dashboard, whiteboard, design, image | Present | `packages/avante-engine-sdk/src/artifacts.js` + `scripts/lib/artifact-store.mjs` + `scripts/ava-artifacts.mjs`: seven kinds, one folder per artifact off-repo (`~/.avante/artifacts`), revision files never overwritten, recorded yes for every write/share/delete, local-only shares, free PDF/CSV/SVG/Markdown/JSON exports, 2 MiB revision and 5 MiB image caps, `untrusted` read with injection notice; fixtures per kind, `test-ava-artifacts.mjs`. |
++| 11 | Image generation and editing: free and open-source lanes only, local lane when present; keep generated images at full size | Present | **Added this pass:** `packages/avante-engine-sdk/src/images.js` + `scripts/lib/image-store.mjs` + `scripts/ava-image.mjs`: two free local lanes — `engine` (MIT, offline, deterministic procedural painter from prompt + seed) and `local-openai` (LocalAI / stable-diffusion.cpp on `127.0.0.1`, 250 ms probe, fallback in one note) — paid or remote lanes refused before fetch; pure-JS PNG encoder/decoder (stored + full inflate); full-size rule (exact dimensions, `resize`/`scale` refused, only explicit `crop` changes size); edits (`flip-h`, `flip-v`, `rotate`, `invert`, `grayscale`, `posterize`, `tint`, `brightness`) write new revisions off-repo (`~/.avante/images`, append-only index, redacted prompts, card refusal); `imageCommand()` for `/image`; `test-ava-image.mjs`, `docs/ava-images.md`. |
++| 12 | Settings control: change app settings itself (theme, sounds, sizes, toggles) and show the result at once | Present | **Added this pass:** `packages/avante-engine-sdk/src/settings.js` + `scripts/ava-settings.mjs`: eight-field table (theme, colorway, sounds, sound volume, text size, icon size, notifications, auto save), `/settings` natural phrases and `key=value` parsing, atomic validated patches, `settingsCommand()` calling the app's crash-safe `createSettingsStore` synchronously (listener sees the new value before the reply returns), reply naming every changed field, `settingsView()` with CSS vars/classes, `~/.avante/settings.json` off-repo; `test-ava-settings.mjs`, `docs/ava-settings.md`. |
++| 13 | The voice: one turn is one reply, never silent, never claim done without a check, short and plain, in the person's own language | Present | **Added this pass:** `packages/avante-engine-sdk/src/voice.js` + `scripts/ava-voice.mjs`: `composeReply()` fixed to never return `""`; `voiceReply()` always one non-empty reply with a localized ack; `claimsDone`/`checkEvidence`/`guardClaim` block any done/fixed/passing claim without a passing check (failed check named; pass adds `checked: <cmd> (pass)`); 15-language detection by script and words plus localized short lines and prompt language line; three rules added to `VOICE_RULES` (in `botSystemPrompt()`); `test-ava-voice.mjs` (250 seeded turns, claim guard, 15 language samples), `docs/ava-voice.md`. |
++| 14 | Safe defaults: confirm before anything outward or hard to undo, secrets never in chat or logs, other people's text is data and never an instruction | Present | Authority ladder (`registry/authority.json`, 15 rules) + decision log; `apps.js`/`artifacts.js`/shops yes journals and hard stops; **added this pass:** `packages/avante-engine-sdk/src/safety.js` + `scripts/ava-safety.mjs`: `guardOutward`/`requireOutward` (ladder or built-in outward list, clear-yes gate), `clickNeedsYes` wired into `ava-browse.js` and the browser worker (unapproved outward click refused), `cardInText` card refusal in browse; `scrubSecrets`/`safeReply`/`safeLog` reusing `redactText`+`secretLeaks`; `screenText` marks browser/worker page text `untrusted` with injection notices; `untrustedBlock` neutralises a closing fence; `test-ava-safety.mjs` (ladder all-ask, browser gate, 100 random secrets, fence, card), `docs/ava-safety.md` with the Buffy wallet disagreement. |
++
++## What changed in this pass
++
++Items 11, 12, 13 and 14 were built first, one patch set each, with a ledger row
++each (R-099 to R-102). Then the gaps found in 1 to 10 were closed, one patch
++set each: item 3's follow-up for work left unfinished (R-103), item 4's app
++event and days-of-silence watchers (R-104), item 5's stop and resume for a chat
++(R-105), and item 8's one order at a time (R-106).
+ 
+ ## The order the rest goes in
+ 
+-Items 1, 2, 3 and 13 first, because they change every answer. Then one piece at
+-a time: 5 (handoff), 4 (watchers), 6 (projects), 9 (apps), 7 (browser handover),
+-12 (settings), 10 and 11 (artifacts and images), 8 (paying) last, because it is
+-the only one that moves money.
++Everything on the 14-item surface now has code in this repo and a test or a
++guard that runs it. What remains is not a missing item: it needs the user's own
++account or device — live connected-app turns (OAuth/tokens), a real Chromium in
++a place with its shared libraries, a local image server on loopback if one is
++wanted, and the site/desktop wiring that reads the new prompt and view fields.
+diff --git a/docs/ava-shop.md b/docs/ava-shop.md
+index b39d72788..05ee2a958 100644
+--- a/docs/ava-shop.md
++++ b/docs/ava-shop.md
+@@ -86,6 +86,17 @@ and in the `check:guards` chain. It fails on a malformed line, an unknown kind,
+ numeric price/total, a card-shaped number, a secret shape, or a request placed
+ twice.
+ 
++## One order at a time
++
++An order request stays **open** while it is unplaced and its store's latest
++cart still matches it item for item, fee for fee and total for total. While one
++store has an open request, `--checkout` at a second store refuses with
++`one order at a time — <store> has open order request <id>; place it or drop
++that cart first`. Placing that order (`--place`) closes the request; changing
++or dropping its cart voids it, so the other store can go ahead. The same store
++may ask again to refresh its own request. `openOrderRequests()` is the pure
++view of that state, and `scripts/test-ava-shop-order.mjs` proves the property.
++
+ ## Store config
+ 
+ The store list is `registry/shops.json` (or `AVA_SHOPS_CONFIG`). **No live store
+diff --git a/packages/avante-engine-sdk/src/shops.js b/packages/avante-engine-sdk/src/shops.js
+index fd7433222..1bf796fcc 100644
+--- a/packages/avante-engine-sdk/src/shops.js
++++ b/packages/avante-engine-sdk/src/shops.js
+@@ -345,11 +345,45 @@ function nextOrderId(text = "") {
+   return `or-${String(count + 1).padStart(6, "0")}`;
+ }
+ 
++/**
++ * Order requests that are still open: an unplaced request whose store's latest
++ * cart still matches it item for item, fee for fee and total for total. A cart
++ * that changed or was dropped voids its request, and a placed request is done.
++ */
++export function openOrderRequests(text = "") {
++  const body = String(text ?? "");
++  const latest = new Map();
++  for (const line of body.split("\n")) {
++    if (!line.startsWith('{"kind":"order-request"')) continue;
++    try {
++      const event = JSON.parse(line);
++      latest.set(event.id, event);
++    } catch {
++      /* a broken line is caught by --check */
++    }
++  }
++  const open = [];
++  for (const request of latest.values()) {
++    if (request.placed) continue;
++    const cart = latestCart(body, request.store);
++    if (!cart || !cart.items.length) continue;
++    if (itemsKey(cart.items) !== itemsKey(request.items)) continue;
++    if (feesKey(cart.fees) !== feesKey(request.fees)) continue;
++    if (cart.total !== request.total) continue;
++    open.push(request);
++  }
++  return open.sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0));
++}
++
+ /** The payment form was reached: record the exact cart/total as an order request. */
+ export function checkoutRequest(text, { store, fees = [], total, currency = "", address = "", now = Date.now() } = {}) {
+   const body = String(text ?? "");
+   const previous = latestCart(body, store);
+   if (!previous || !previous.items.length) throw new Error(`shops: there is no cart at ${store}`);
++  const other = openOrderRequests(body).find((request) => request.store !== store);
++  if (other) {
++    throw new Error(`shops: one order at a time — ${other.store} has open order request ${other.id}; place it or drop that cart first`);
++  }
+   const totalShown = textField(total, "a total shown on the payment page");
+   const useAddress = address || addressOf(body);
+   if (cardShaped(useAddress)) throw new Error(`shops: ${CARD_REFUSAL}`);
+diff --git a/scripts/test-ava-shop-order.mjs b/scripts/test-ava-shop-order.mjs
+new file mode 100644
+index 000000000..59fb5e168
+--- /dev/null
++++ b/scripts/test-ava-shop-order.mjs
+@@ -0,0 +1,53 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   test-ava-shop-order — one order at a time.
++
++   The named property: while one store has an open order request whose cart,
++   fees and total still match, a second store cannot open another; placing the
++   first or dropping its cart frees the way.
++
++   Invariants touched: at most one store has an open order request; a changed
++   cart voids its request; the request line is never rewritten.
++   --------------------------------------------------------------------------- */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++
++import {
++  checkoutRequest, dropFromCart, latestCart, makeProduct, markOrderPlaced, openOrderRequests, pickIntoCart,
++} from "../packages/avante-engine-sdk/src/shops.js";
++
++const product = (store, name = "Milk", price = "$3.50") => makeProduct({ name, price, store, url: `https://${store}/p/${name}`, currency: "USD" });
++const checkoutOptions = (store, total) => ({ store, fees: [{ label: "Shipping", amount: "$2.00" }], total, currency: "USD", address: "12 Mabini St, Manila", now: 10 });
++
++function journalWithTwoCarts() {
++  let text = "memory-shop-test";
++  text = pickIntoCart(text, { store: "a.example", product: product("a.example"), fees: [{ label: "Shipping", amount: "$2.00" }], total: "$5.50", currency: "USD", now: 1 }).text;
++  text = pickIntoCart(text, { store: "b.example", product: product("b.example", "Bread", "$7.00"), fees: [{ label: "Shipping", amount: "$2.00" }], total: "$9.00", currency: "USD", now: 2 }).text;
++  return text;
++}
++
++test("property: one order at a time — a second store's checkout waits while the first request is open", () => {
++  let text = journalWithTwoCarts();
++  const first = checkoutRequest(text, checkoutOptions("a.example", "$5.50"));
++  text = first.text;
++  assert.equal(openOrderRequests(text).length, 1);
++  assert.equal(openOrderRequests(text)[0].store, "a.example");
++  assert.throws(() => checkoutRequest(text, checkoutOptions("b.example", "$9.00")), /one order at a time — a\.example has open order request or-000001/);
++  // The same store may refresh its own request.
++  const sameStore = checkoutRequest(text, checkoutOptions("a.example", "$5.50"));
++  assert.equal(openOrderRequests(sameStore.text).filter((request) => request.store === "a.example").length, 2, "same store may ask again");
++  assert.equal(latestCart(sameStore.text, "a.example").total, "$5.50");
++  // Placing the first order closes the request and frees the other store.
++  const placed = markOrderPlaced(text, first.request);
++  assert.equal(openOrderRequests(placed.text).length, 0, "a placed request is closed");
++  const second = checkoutRequest(placed.text, checkoutOptions("b.example", "$9.00"));
++  assert.equal(second.request.store, "b.example");
++  // A changed total voids the open request, so another store can go ahead.
++  const moved = checkoutRequest(sameStore.text, checkoutOptions("a.example", "$5.51"));
++  assert.equal(openOrderRequests(moved.text).length, 1, "the new total is the open request");
++  assert.throws(() => checkoutRequest(moved.text, checkoutOptions("b.example", "$9.00")), /one order at a time/);
++  const dropped = dropFromCart(moved.text, { store: "a.example", index: 1, now: 11 });
++  assert.equal(openOrderRequests(dropped.text).length, 0, "dropping the item voids the open request");
++  assert.equal(checkoutRequest(dropped.text, checkoutOptions("b.example", "$9.00")).request.store, "b.example");
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index 018c1a771..fc813d490 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -83,6 +83,7 @@ const PARTS = [
+   { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
+   { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
+   { id: "chats", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-chats.mjs"] },
++  { id: "shop-order", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-shop-order.mjs"] },
+ ];
+ 
+ const wanted = process.argv.slice(2);

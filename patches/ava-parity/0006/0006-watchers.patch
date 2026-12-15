@@ -1,0 +1,615 @@
+From f22c2f692418b49b14346d24972a6f96872bc9bb Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:33:14 +0800
+Subject: [PATCH] feat(ava): watchers for app events and days of silence
+
+- watchers.js: two new kinds, app (spec app:event, wildcard allowed) and
+  silence (spec days). appEventWatches wakes once per event id; silenceWatches
+  wakes once per silent stretch from the last thread turn in Manila;
+  wakeText names what fired; lastTurnAt reads a journal; renderWatcher and
+  checkWatches validate both.
+- heartbeat.mjs: fireWatches reads memory/app-events.jsonl and the newest
+  thread journal on every beat so both wakes happen with no hand on it; detail
+  names app/silence/exit.
+- ava-watch.mjs: --add-app, --add-silence, --app-event and --due
+  --last-activity/--thread.
+- test-ava-watchers.mjs: one fire per event, wildcard, stopped never wakes,
+  one silence per stretch, new stretch after activity, heartbeat queue and
+  thread read, CLI.
+- docs/ava-watchers.md updated; guards and test-parts wiring.
+---
+ docs/ava-watchers.md                       |  32 ++++-
+ package.json                               |   2 +-
+ packages/avante-engine-sdk/src/watchers.js | 103 +++++++++++++--
+ scripts/ava-watch.mjs                      |  44 +++++--
+ scripts/heartbeat.mjs                      |  56 ++++++++-
+ scripts/test-ava-watchers.mjs              | 138 +++++++++++++++++++++
+ scripts/test-parts.mjs                     |   2 +
+ 7 files changed, 352 insertions(+), 25 deletions(-)
+ create mode 100644 scripts/test-ava-watchers.mjs
+
+diff --git a/docs/ava-watchers.md b/docs/ava-watchers.md
+index 8d69f9adc..f674e456c 100644
+--- a/docs/ava-watchers.md
++++ b/docs/ava-watchers.md
+@@ -21,7 +21,7 @@ Buffy could be woken by nothing at all. Ava can now too.
+   of the tail, or the Manila minute of a schedule. The same key written twice is
+   nothing.
+ 
+-## The three wakes
++## The five wakes
+ 
+ - **order** — `spec` is an order id. The wake fires the moment the order ends,
+   through `finishOrder()` and `node scripts/bot-order.mjs --finish <id> <exit>`,
+@@ -32,6 +32,26 @@ Buffy could be woken by nothing at all. Ava can now too.
+   the exit code and the tail. It is killed at five minutes and recorded as exit
+   code 124, so a wake is never half-written: the same process that starts the
+   command writes its result.
++- **app** — `spec` is `app:event` (for example `gmail:new-mail`,
++  `github:push`, `slack:mention`, `calendar:event`; `*` matches any app or
++  event on one side). `appEventWatches()` wakes every live matching watcher once
++  per event id. The event arrives through `ava-watch.mjs --app-event <app>
++  <event> <id> [detail]`, through `fireWatches({ appEvent })`, or queued as one
++  JSON line in `memory/app-events.jsonl` (`{app, event, id, detail, at}`) which
++  the heartbeat reads on every beat; a fired event is skipped by its slot, so
++  replaying the file is harmless.
++- **silence** — `spec` is whole days. `silenceWatches()` wakes when the newest
++  thread journal's last turn is at least that many days old, one wake per
++  silent stretch: the slot carries the last active Manila day and the watcher's
++  days, so a second beat is quiet, and new activity followed by another
++  silence can wake again. The wake says how many quiet days and since which
++  Manila day. The heartbeat computes the last turn from the newest
++  `memory/threads/*.jsonl`; `ava-watch.mjs --due --last-activity <instant>` (or
++  `--thread <file>`) does the same by hand.
++
++Every wake carries the watcher's `prompt` written in advance, then one
++`What fired:` line — app event, silence, order ending, command exit, or Manila
++schedule slot.
+ 
+ ## What a woken run gets
+ 
+@@ -49,14 +69,24 @@ words are kept, and a cut never splits a surrogate pair.
+ node scripts/ava-watch.mjs --add-order 101 --prompt "say what the order did"
+ node scripts/ava-watch.mjs --add-schedule "0 8 * * *" --prompt "say what moved" --once
+ node scripts/ava-watch.mjs --add-command "npm test" --prompt "report a red test"
++node scripts/ava-watch.mjs --add-app "gmail:new-mail" --prompt "say who wrote"
++node scripts/ava-watch.mjs --add-silence 3 --prompt "check in on Andy"
+ node scripts/ava-watch.mjs --list
+ node scripts/ava-watch.mjs --stop w-000001
+ node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
++node scripts/ava-watch.mjs --due --last-activity 2026-12-14T09:00:00+08:00
+ node scripts/ava-watch.mjs --finished 101 0 "the tail of the run"
++node scripts/ava-watch.mjs --app-event gmail new-mail m-7 "From: Ana"
+ node scripts/ava-watch.mjs --run
+ node scripts/ava-watch.mjs --check
+ ```
+ 
++`scripts/test-ava-watchers.mjs` proves the app and silence wakes: one fire per
++event id, wildcard match, a stopped watcher never wakes, one silence wake per
++stretch after its days in Manila, a new stretch after new activity, and the
++heartbeat reading `memory/app-events.jsonl` and the newest thread with no hand
++on it.
++
+ `--due` and `--finished` print one JSON line per wake, with the wake text, and
+ write the fire in the same run. `--check` fails when a line is malformed, when a
+ fire names a watcher with no line, when a fire comes after its stop, or when the
+diff --git a/package.json b/package.json
+index 105b7dd32..4d574fdd4 100644
+--- a/package.json
++++ b/package.json
+@@ -33,7 +33,7 @@
+     "test:cargo": "cargo test --workspace --locked",
+     "test:node": "npm run check",
+     "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check",
+-    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-ava-artifacts.mjs scripts/test-ava-image.mjs scripts/test-ava-settings.mjs scripts/test-ava-voice.mjs scripts/test-ava-safety.mjs scripts/test-ava-followup.mjs && node scripts/ava-shop.mjs --check && node scripts/ava-fcc.mjs check && node scripts/ava-artifacts.mjs check && node scripts/ava-image.mjs check && node scripts/ava-settings.mjs check && node scripts/ava-voice.mjs --check && node scripts/ava-safety.mjs --check && node scripts/ava-remind.mjs --check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
++    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-ava-artifacts.mjs scripts/test-ava-image.mjs scripts/test-ava-settings.mjs scripts/test-ava-voice.mjs scripts/test-ava-safety.mjs scripts/test-ava-followup.mjs scripts/test-ava-watchers.mjs && node scripts/ava-shop.mjs --check && node scripts/ava-fcc.mjs check && node scripts/ava-artifacts.mjs check && node scripts/ava-image.mjs check && node scripts/ava-settings.mjs check && node scripts/ava-voice.mjs --check && node scripts/ava-safety.mjs --check && node scripts/ava-remind.mjs --check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:orders": "node scripts/check-orders.mjs",
+     "check:motion": "node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:wasm": "node scripts/check-wasm-budget.mjs",
+diff --git a/packages/avante-engine-sdk/src/watchers.js b/packages/avante-engine-sdk/src/watchers.js
+index 4b99efa8a..3c56a9ff2 100644
+--- a/packages/avante-engine-sdk/src/watchers.js
++++ b/packages/avante-engine-sdk/src/watchers.js
+@@ -6,6 +6,8 @@
+      {"kind":"order","id":"w-000001","label":"tell me when the deploy lands","prompt":"report the order's last reply","spec":"101","once":false,"created":"2026-12-14T09:00:00+08:00","stopped":false}
+      {"kind":"schedule","id":"w-000002","label":"morning look","prompt":"say what moved","spec":"0 8 * * *","once":true,"created":"…","stopped":false}
+      {"kind":"command","id":"w-000003","label":"tests","prompt":"report a red test","spec":"npm test","once":false,"created":"…","stopped":false}
++     {"kind":"app","id":"w-000004","label":"mail","prompt":"say what arrived","spec":"gmail:new-mail","once":false,"created":"…","stopped":false}
++     {"kind":"silence","id":"w-000005","label":"quiet days","prompt":"check in","spec":"3","once":true,"created":"…","stopped":false}
+      {"kind":"fire","id":"w-000001","slot":"order:101","detail":"…","day":"2026-12-14"}
+      {"kind":"stop","id":"w-000001","day":"2026-12-14"}
+ 
+@@ -25,13 +27,13 @@
+ 
+ import { spawnSync } from "node:child_process";
+ 
+-import { manilaMinute, manilaStamp, minuteFloor, nextCronSlot } from "./reminders.js";
++import { fromManila, manilaMinute, manilaStamp, minuteFloor, nextCronSlot } from "./reminders.js";
+ 
+ /** Where the watchers live, relative to the repo root. */
+ export const WATCHERS_PATH = "memory/watchers.jsonl";
+ 
+-/** The three things that can wake a run. */
+-export const WATCH_KINDS = ["order", "schedule", "command"];
++/** The five things that can wake a run. */
++export const WATCH_KINDS = ["order", "schedule", "command", "app", "silence"];
+ 
+ /** The one convention: exactly this reply means "nothing to say". */
+ export const NO_REPLY = "NO_REPLY";
+@@ -93,7 +95,7 @@ export function shortHash(text) {
+ /** One watcher line, fields in one order. */
+ export function renderWatcher(watcher = {}) {
+   const kind = String(watcher.kind || "");
+-  if (!WATCH_KINDS.includes(kind)) throw new Error("watchers: a kind is order, schedule or command");
++  if (!WATCH_KINDS.includes(kind)) throw new Error("watchers: a kind is order, schedule, command, app or silence");
+   const record = {
+     kind,
+     id: String(watcher.id || ""),
+@@ -107,6 +109,8 @@ export function renderWatcher(watcher = {}) {
+   if (!record.id) throw new Error("watchers: a watcher needs an id");
+   if (!record.prompt.trim()) throw new Error("watchers: a watcher needs a prompt");
+   if (!record.spec.trim()) throw new Error("watchers: a watcher needs a spec");
++  if (kind === "app" && !/^[a-z0-9_-]+:[a-z0-9_*-]+$/i.test(record.spec.trim())) throw new Error("watchers: an app watcher's spec is app:event");
++  if (kind === "silence" && !/^\d+$/.test(record.spec.trim())) throw new Error("watchers: a silence watcher's spec is whole days");
+   for (const value of Object.values(record)) {
+     if (typeof value === "string" && /[\r\n]/.test(value)) throw new Error("watchers: one watcher is one line");
+   }
+@@ -143,7 +147,7 @@ export function watcherState(text = "") {
+       firedBy.get(id).push({ slot: peek(line, "slot"), detail: peek(line, "detail"), day: peek(line, "day") });
+     } else if (line.startsWith('{"kind":"stop"')) {
+       stopped.add(peek(line, "id"));
+-    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"schedule"') || line.startsWith('{"kind":"command"')) {
++    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"schedule"') || line.startsWith('{"kind":"command"') || line.startsWith('{"kind":"app"') || line.startsWith('{"kind":"silence"')) {
+       const record = JSON.parse(line);
+       live.set(record.id, record);
+     } else {
+@@ -174,6 +178,8 @@ export function isLiveWatch(watcher) {
+ export function eventKey(watcher, event = {}) {
+   if (watcher.watch === "order") return `order:${String(event.orderId || "")}`;
+   if (watcher.watch === "command") return `cmd:${Number(event.exitCode ?? 0)}:${shortHash(cutTail(event.tail, TAIL_CAP))}`;
++  if (watcher.watch === "app") return `app:${String(event.app || "")}:${String(event.event || "")}:${String(event.eventId || "")}`;
++  if (watcher.watch === "silence") return `silence:${String(event.lastDay || "")}:${String(watcher.spec || "")}`;
+   return manilaMinute(Number(event.at ?? Date.now()));
+ }
+ 
+@@ -280,8 +286,77 @@ export function finishedWatches(text, { orderId = "", exitCode = 0, tail = "", n
+   return wakes;
+ }
+ 
+-/** Append one fire, and a stop when the watcher is `once`. */
+-export function markWatched(text, wake, now = Date.now()) {
++function watchSpecMatches(spec, app, event) {
++  const [wantApp, wantEvent] = String(spec || "").toLowerCase().split(":");
++  const a = String(app || "").toLowerCase();
++  const e = String(event || "").toLowerCase();
++  return (wantApp === "*" || wantApp === a) && (wantEvent === "*" || wantEvent === e);
++}
++
++/**
++ * Connected-app event watchers: an app event (`gmail:new-mail`, `github:push`,
++ * …) wakes every live watcher whose spec matches, once per event id.
++ */
++export function appEventWatches(text, { app = "", event = "", eventId = "", detail = "", now = Date.now() } = {}) {
++  const a = String(app || "").trim();
++  const e = String(event || "").trim();
++  if (!a || !e) return [];
++  const idKey = String(eventId || shortHash(detail || `${a}:${e}`));
++  const slot = `app:${a}:${e}:${idKey}`;
++  const wakes = [];
++  for (const watcher of watcherState(String(text ?? ""))) {
++    if (watcher.watch !== "app" || watcher.cancelled) continue;
++    if (!watchSpecMatches(watcher.spec, a, e)) continue;
++    if (watcher.fired.includes(slot)) continue;
++    wakes.push({ id: watcher.id, watcher, slot, at: now, event: { app: a, event: e, eventId: idKey, detail: String(detail ?? "") } });
++  }
++  return wakes;
++}
++
++/**
++ * Follow-up after days of silence: `lastActivityAt` is the last message's
++ * instant and the spec is whole days. One wake per silent stretch: the slot
++ * carries the last active Manila day and the watcher's own days.
++ */
++export function silenceWatches(text, { lastActivityAt = 0, now = Date.now() } = {}) {
++  const last = Number(lastActivityAt);
++  if (!Number.isFinite(last) || last <= 0) return [];
++  const quiet = now - last;
++  const lastDay = manilaMinute(last).slice(0, 10);
++  const wakes = [];
++  for (const watcher of watcherState(String(text ?? ""))) {
++    if (watcher.watch !== "silence" || watcher.cancelled) continue;
++    const days = Number(watcher.spec);
++    if (!Number.isFinite(days) || days < 1) continue;
++    if (quiet < days * DAY_MS) continue;
++    const slot = `silence:${lastDay}:${days}`;
++    if (watcher.fired.includes(slot)) continue;
++    wakes.push({
++      id: watcher.id,
++      watcher,
++      slot,
++      at: now,
++      event: { silence: true, lastActivityAt: last, lastDay, days, quietDays: Math.floor(quiet / DAY_MS) },
++    });
++  }
++  return wakes;
++}
++
++/** The instant of the last turn in a thread journal, or 0 when there is none. */
++export function lastTurnAt(journalText = "") {
++  let day = "";
++  for (const line of String(journalText ?? "").split("\n")) {
++    if (!line.startsWith('{"kind":"turn"')) continue;
++    const found = /"day":"(\d{4}-\d{2}-\d{2})"/.exec(line);
++    if (found) day = found[1];
++  }
++  if (!day) return 0;
++  const [year, month, date] = day.split("-").map(Number);
++  // End of that Manila day, so a whole quiet day is counted after it.
++  return fromManila(year, month, date, 23, 59, 59);
++}
++
++/** Append one fire, and a stop when the watcher is `once`. */export function markWatched(text, wake, now = Date.now()) {
+   const body = String(text ?? "");
+   const watcher = wake.watcher || {};
+   const slot = String(wake.slot || "");
+@@ -302,11 +377,23 @@ export function markWatched(text, wake, now = Date.now()) {
+ /** What a wake carries: the watcher's prompt, then what fired. */
+ export function wakeText(watcher, wake = {}) {
+   const lines = [String(watcher.prompt || "").trim() || "Say what happened."];
+-  if (wake.event && Object.prototype.hasOwnProperty.call(wake.event, "orderId")) {
++  if (wake.event && wake.event.app) {
++    const { app, event, eventId, detail } = wake.event;
++    lines.push("", `What fired: app event ${app}:${event}${eventId ? ` (${eventId})` : ""}.`);
++    if (detail) lines.push("Detail:", cutTail(String(detail), TAIL_CAP));
++  } else if (wake.event && wake.event.silence) {
++    const { lastDay, days, quietDays } = wake.event;
++    lines.push("", `What fired: no message for ${days} day${Number(days) === 1 ? "" : "s"} (${quietDays} quiet day${quietDays === 1 ? "" : "s"} since ${lastDay} Manila).`);
++  } else if (wake.event && Object.prototype.hasOwnProperty.call(wake.event, "orderId") && wake.event.orderId) {
+     const { orderId, exitCode, tail } = wake.event;
+     lines.push("", `What fired: order ${orderId} ended with exit code ${exitCode}.`);
+     const cut = cutTail(lastLines(tail, TAIL_LINES), TAIL_CAP);
+     if (cut.trim()) lines.push("Last lines:", cut);
++  } else if (wake.event && Object.prototype.hasOwnProperty.call(wake.event, "exitCode")) {
++    const { exitCode, tail } = wake.event;
++    lines.push("", `What fired: the command ended with exit code ${exitCode}.`);
++    const cut = cutTail(lastLines(tail, TAIL_LINES), TAIL_CAP);
++    if (cut.trim()) lines.push("Last lines:", cut);
+   } else {
+     lines.push("", `What fired: the schedule's slot ${wake.slot} in Manila.`);
+   }
+diff --git a/scripts/ava-watch.mjs b/scripts/ava-watch.mjs
+index cb35c41cc..48fd785a4 100644
+--- a/scripts/ava-watch.mjs
++++ b/scripts/ava-watch.mjs
+@@ -24,8 +24,8 @@ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ import {
+-  WATCHERS_PATH, addWatcher, checkWatches, cutTail, describeWatcher, dueScheduleWatches, finishedWatches, markWatched,
+-  runCommand, stopWatcher, wakeText, watcherState,
++  WATCHERS_PATH, addWatcher, appEventWatches, checkWatches, cutTail, describeWatcher, dueScheduleWatches, finishedWatches, lastTurnAt, markWatched,
++  runCommand, silenceWatches, stopWatcher, wakeText, watcherState,
+ } from "../packages/avante-engine-sdk/src/watchers.js";
+ import { manilaStamp, parseManila } from "../packages/avante-engine-sdk/src/reminders.js";
+ 
+@@ -42,7 +42,7 @@ function save(text, file = WATCHERS_FILE) {
+   writeFileSync(file, text, "utf8");
+ }
+ 
+-const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "add-order", "add-schedule", "add-command", "stop", "finished"]);
++const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "add-order", "add-schedule", "add-command", "add-app", "add-silence", "stop", "finished", "app-event", "last-activity", "thread"]);
+ const has = (name) => process.argv.includes(`--${name}`);
+ function arg(name, fallback = "") {
+   const at = process.argv.indexOf(`--${name}`);
+@@ -69,15 +69,16 @@ const now = arg("now") ? parseManila(arg("now")) || Date.now() : Date.now();
+ 
+ /** Print the wake as JSON, and write its fire. */
+ function emit(text, wake) {
+-  const detail = wake.event ? `exit ${wake.event.exitCode}` : `slot ${wake.slot}`;
++  const event = wake.event || {};
++  const detail = event.app ? `app ${event.app}:${event.event}` : event.silence ? `silence ${event.days}d` : event.exitCode !== undefined ? `exit ${event.exitCode}` : `slot ${wake.slot}`;
+   const out = markWatched(text, { ...wake, detail });
+   console.log(JSON.stringify({ id: wake.id, kind: wake.watcher.kind, prompt: wake.watcher.prompt, slot: wake.slot, wake: wakeText(wake.watcher, wake) }));
+   return out.text;
+ }
+ 
+-if (has("add-order") || has("add-schedule") || has("add-command")) {
+-  const kind = has("add-order") ? "order" : has("add-schedule") ? "schedule" : "command";
+-  const spec = arg(kind === "order" ? "add-order" : kind === "schedule" ? "add-schedule" : "add-command");
++if (has("add-order") || has("add-schedule") || has("add-command") || has("add-app") || has("add-silence")) {
++  const kind = has("add-order") ? "order" : has("add-schedule") ? "schedule" : has("add-command") ? "command" : has("add-app") ? "app" : "silence";
++  const spec = arg(kind === "order" ? "add-order" : kind === "schedule" ? "add-schedule" : kind === "command" ? "add-command" : kind === "app" ? "add-app" : "add-silence");
+   const prompt = arg("prompt");
+   const out = addWatcher(journal, { kind, spec, prompt, label: arg("label"), once: has("once"), now });
+   save(out.text, file);
+@@ -91,12 +92,37 @@ if (has("add-order") || has("add-schedule") || has("add-command")) {
+   const out = stopWatcher(journal, id, now);
+   if (out.created) save(out.text, file);
+   console.log(out.created ? `${id} is stopped. It will not fire again.` : `No change: ${out.reason}.`);
++} else if (has("app-event")) {
++  const at = process.argv.indexOf("--app-event");
++  let app = process.argv[at + 1] || "";
++  let event = process.argv[at + 2] || "";
++  let eventId = process.argv[at + 3] || "";
++  let detail = process.argv[at + 4] || "";
++  if (app.includes(":")) {
++    const [a, e] = app.split(":");
++    app = a;
++    event = e;
++    eventId = process.argv[at + 2] || "";
++    detail = process.argv[at + 3] || "";
++  }
++  const wakes = appEventWatches(journal, { app, event, eventId, detail, now });
++  let text = journal;
++  for (const wake of wakes) text = emit(text, wake);
++  if (text !== journal) save(text, file);
++  console.error(`ava-watch: ${wakes.length} wake(s) for app event ${app}:${event}`);
+ } else if (has("due")) {
+-  const due = dueScheduleWatches(journal, now);
++  const due = [...dueScheduleWatches(journal, now)];
++  const lastFlag = arg("last-activity");
++  let last = lastFlag ? parseManila(lastFlag) || 0 : 0;
++  if (!last && !lastFlag) {
++    const threadFile = arg("thread", join(ROOT, "memory", "threads", "main.jsonl"));
++    if (existsSync(threadFile)) last = lastTurnAt(readFileSync(threadFile, "utf8"));
++  }
++  if (last) due.push(...silenceWatches(journal, { lastActivityAt: last, now }));
+   let text = journal;
+   for (const wake of due) text = emit(text, wake);
+   if (text !== journal) save(text, file);
+-  console.error(`ava-watch: ${due.length} schedule wake(s) at ${manilaStamp(now)}`);
++  console.error(`ava-watch: ${due.length} schedule/silence wake(s) at ${manilaStamp(now)}`);
+ } else if (has("finished")) {
+   const at = process.argv.indexOf("--finished");
+   const orderId = process.argv[at + 1] || "";
+diff --git a/scripts/heartbeat.mjs b/scripts/heartbeat.mjs
+index 26dc9e049..f8586db59 100644
+--- a/scripts/heartbeat.mjs
++++ b/scripts/heartbeat.mjs
+@@ -20,18 +20,18 @@
+    and a heartbeat never touches an item that needs Andy.
+    --------------------------------------------------------------------------- */
+ 
+-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
++import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+ import { fileURLToPath } from "node:url";
+-import { dirname } from "node:path";
++import { dirname, join, resolve } from "node:path";
+ import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
+ import { REMINDERS_PATH, dueReminders, markFired } from "../packages/avante-engine-sdk/src/reminders.js";
+ import {
+   DEFAULT_DAYS, FOLLOWUPS_PATH, dueFollowups, markFollowupFired, openWorkFromStatus,
+ } from "../packages/avante-engine-sdk/src/followups.js";
+ import {
+-  NO_REPLY, WATCHERS_PATH, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
++  NO_REPLY, WATCHERS_PATH, appEventWatches, dueScheduleWatches, finishedWatches, lastTurnAt, markWatched, runCommand,
++  shouldSpeak, silenceWatches, wakeText, watcherState,
+ } from "../packages/avante-engine-sdk/src/watchers.js";
+-import { resolve } from "node:path";
+ 
+ export const LEDGER_PATH = "ROADMAP_LEDGER.md";
+ 
+@@ -56,7 +56,7 @@ export const quietDecider = async () => NO_REPLY;
+  * and the fire is written whatever the run decides, so a watcher that said
+  * nothing is not asked again for the same slot.
+  */
+-export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null, commandCap = 5 * 60000 } = {}) {
++export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null, commandCap = 5 * 60000, appEvent = null, lastActivityAt = null } = {}) {
+   const file = resolve(root, WATCHERS_PATH);
+   if (!existsSync(file)) return { wakes: 0, spoke: 0, sent: 0, reason: "no watchers" };
+   const before = readFileSync(file, "utf8");
+@@ -74,12 +74,56 @@ export async function fireWatches({ root = ".", now = Date.now(), token = proces
+         if (wake.id === watcher.id) wakes.push(wake);
+       }
+     }
++    if (appEvent) wakes.push(...appEventWatches(text, { ...appEvent, now }));
++    // App events queued for the beat live in memory/app-events.jsonl; a fired
++    // event is skipped by its slot, so replaying the file is harmless.
++    const eventsFile = resolve(root, "memory", "app-events.jsonl");
++    if (existsSync(eventsFile)) {
++      for (const line of readFileSync(eventsFile, "utf8").split("\n")) {
++        if (!line.trim()) continue;
++        try {
++          const event = JSON.parse(line);
++          if (event.app && event.event) wakes.push(...appEventWatches(text, { ...event, now }));
++        } catch {
++          /* a broken event line is skipped, not fatal to the beat */
++        }
++      }
++    }
++    let last = lastActivityAt;
++    if (last === null || last === undefined) {
++      const threadDir = resolve(root, "memory", "threads");
++      if (existsSync(threadDir)) {
++        const files = readdirSync(threadDir).filter((name) => name.endsWith(".jsonl")).map((name) => join(threadDir, name));
++        if (files.length) {
++          const newest = files.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
++          last = lastTurnAt(readFileSync(newest, "utf8"));
++        }
++      }
++    }
++    if (last) wakes.push(...silenceWatches(text, { lastActivityAt: last, now }));
++  }
++  const seen = new Set();
++  const unique = [];
++  for (const wake of wakes) {
++    const key = `${wake.id}|${wake.slot}`;
++    if (seen.has(key)) continue;
++    seen.add(key);
++    unique.push(wake);
+   }
++  wakes.length = 0;
++  wakes.push(...unique);
+   let spoke = 0;
+   let sent = 0;
+   for (const wake of wakes) {
+     const reply = await decide(wakeText(wake.watcher, wake));
+-    const detail = wake.event ? `exit ${wake.event.exitCode}` : `slot ${wake.slot}`;
++    const event = wake.event || {};
++    const detail = event.app
++      ? `app ${event.app}:${event.event}`
++      : event.silence
++        ? `silence ${event.days}d`
++        : event.exitCode !== undefined
++          ? `exit ${event.exitCode}`
++          : `slot ${wake.slot}`;
+     text = markWatched(text, { ...wake, detail }, now).text;
+     if (!shouldSpeak(reply)) continue;
+     spoke += 1;
+diff --git a/scripts/test-ava-watchers.mjs b/scripts/test-ava-watchers.mjs
+new file mode 100644
+index 000000000..aebd499a5
+--- /dev/null
++++ b/scripts/test-ava-watchers.mjs
+@@ -0,0 +1,138 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   test-ava-watchers — the two wakes that were missing: an app event and days
++   of silence.
++
++   The named properties:
++   - an app watcher wakes once per event id, matches app:event (and wildcards),
++     and a stopped watcher never wakes;
++   - a silence watcher wakes once per silent stretch after its days, in Manila,
++     and wakes again only after new activity and another silence;
++   - both wakes carry the prompt written in advance and a plain "what fired"
++     line, and both journals stay well-formed;
++   - the heartbeat reads memory/app-events.jsonl and the newest thread journal
++     so the beat wakes with no hand on it.
++
++   Invariants touched: one fire per event slot; an event never wakes twice; a
++   stopped watcher never fires; the fire is written whether or not the run speaks.
++   --------------------------------------------------------------------------- */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { execFileSync, spawnSync } from "node:child_process";
++import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++
++import {
++  addWatcher, appEventWatches, checkWatches, lastTurnAt, markWatched, silenceWatches, stopWatcher, wakeText, watcherState,
++} from "../packages/avante-engine-sdk/src/watchers.js";
++import { parseManila } from "../packages/avante-engine-sdk/src/reminders.js";
++import { fireWatches } from "./heartbeat.mjs";
++
++const NOON = parseManila("2026-12-14 12:00");
++
++test("property: an app event wakes its watcher once per event id, with the prompt written in advance", () => {
++  const added = addWatcher("", { kind: "app", spec: "gmail:new-mail", prompt: "say who wrote and what it is about", label: "mail", now: NOON });
++  assert.equal(added.id, "w-000001");
++  let journal = added.text;
++  assert.equal(watcherState(journal)[0].watch, "app");
++  const first = appEventWatches(journal, { app: "gmail", event: "new-mail", eventId: "m-1", detail: "From: Ana\nSubject: lunch", now: NOON });
++  assert.equal(first.length, 1);
++  assert.match(wakeText(first[0].watcher, first[0]), /say who wrote and what it is about/);
++  assert.match(wakeText(first[0].watcher, first[0]), /app event gmail:new-mail \(m-1\)/);
++  assert.match(wakeText(first[0].watcher, first[0]), /From: Ana/);
++  journal = markWatched(journal, first[0], NOON).text;
++  assert.deepEqual(appEventWatches(journal, { app: "gmail", event: "new-mail", eventId: "m-1", now: NOON }), [], "the same event id is one wake");
++  const second = appEventWatches(journal, { app: "gmail", event: "new-mail", eventId: "m-2", detail: "second", now: NOON });
++  assert.equal(second.length, 1, "a new event id wakes again");
++  assert.deepEqual(appEventWatches(journal, { app: "github", event: "push", eventId: "p-1", now: NOON }), [], "another app does not match");
++  assert.deepEqual(appEventWatches(journal, { app: "gmail", event: "new-mail", now: NOON, eventId: "m-1" }), [], "already fired");
++  assert.deepEqual(checkWatches(journal), []);
++
++  const wildcard = addWatcher("", { kind: "app", spec: "*:new-mail", prompt: "triage the mail", now: NOON }).text;
++  assert.equal(appEventWatches(wildcard, { app: "outlook", event: "new-mail", eventId: "x1", now: NOON }).length, 1, "a wildcard app matches");
++  const stopped = stopWatcher(journal, added.id, NOON).text;
++  assert.deepEqual(appEventWatches(stopped, { app: "gmail", event: "new-mail", eventId: "m-3", now: NOON }), [], "a stopped watcher never wakes");
++  assert.throws(() => addWatcher("", { kind: "app", spec: "gmail", prompt: "x", now: NOON }), /app:event/);
++});
++
++test("property: silence wakes once per silent stretch after its days, in Manila", () => {
++  const added = addWatcher("", { kind: "silence", spec: "3", prompt: "check in on Andy", now: NOON });
++  let journal = added.text;
++  const lastActivityAt = parseManila("2026-12-14 09:00");
++  const before = parseManila("2026-12-16 09:00");
++  assert.deepEqual(silenceWatches(journal, { lastActivityAt, now: before }), [], "two days is not three");
++  const now = parseManila("2026-12-18 09:00");
++  const wakes = silenceWatches(journal, { lastActivityAt, now });
++  assert.equal(wakes.length, 1);
++  assert.match(wakeText(wakes[0].watcher, wakes[0]), /check in on Andy/);
++  assert.match(wakeText(wakes[0].watcher, wakes[0]), /no message for 3 days.*since 2026-12-14 Manila/);
++  journal = markWatched(journal, wakes[0], now).text;
++  assert.deepEqual(silenceWatches(journal, { lastActivityAt, now: parseManila("2026-12-20 09:00") }), [], "one wake per silent stretch");
++  assert.deepEqual(silenceWatches(journal, { lastActivityAt: parseManila("2026-12-19 09:00"), now: parseManila("2026-12-23 09:00") }).length, 1, "new activity starts a new stretch");
++  assert.deepEqual(silenceWatches(journal, { lastActivityAt: 0, now }), [], "no activity instant means no silence wake");
++  assert.throws(() => addWatcher("", { kind: "silence", spec: "three", prompt: "x", now: NOON }), /whole days/);
++  assert.deepEqual(checkWatches(journal), []);
++
++  const thread = [
++    '{"kind":"turn","id":"t-000001","day":"2026-12-14","who":"andy","role":"user","text":"hi"}',
++    '{"kind":"fold","id":"d-1","day":"2026-12-14"}',
++    '{"kind":"turn","id":"t-000002","day":"2026-12-15","who":"ava","role":"assistant","text":"hello"}',
++  ].join("\n");
++  assert.equal(lastTurnAt(thread), parseManila("2026-12-15 23:59:59"));
++  assert.equal(lastTurnAt(""), 0);
++});
++
++test("the heartbeat wakes on a queued app event and on silence from the newest thread", async () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-watch-app-"));
++  try {
++    mkdirSync(join(dir, "memory", "threads"), { recursive: true });
++    let journal = addWatcher("", { kind: "app", spec: "gmail:new-mail", prompt: "say what arrived", now: NOON }).text;
++    journal = addWatcher(journal, { kind: "silence", spec: "3", prompt: "check in", now: NOON }).text;
++    writeFileSync(join(dir, "memory", "watchers.jsonl"), journal);
++    writeFileSync(join(dir, "memory", "app-events.jsonl"), `${JSON.stringify({ app: "gmail", event: "new-mail", id: "m-9", detail: "hello from Ana" })}\n`);
++    writeFileSync(join(dir, "memory", "threads", "main.jsonl"), '{"kind":"turn","id":"t-000001","day":"2026-12-14","who":"andy","role":"user","text":"hi"}\n');
++    const asked = [];
++    const decide = async (turn) => { asked.push(turn); return "One thing."; };
++    const send = async () => ({ sent: true });
++    const first = await fireWatches({ root: dir, now: parseManila("2026-12-18 09:00"), token: "t", chat: "1", send, decide });
++    assert.equal(first.wakes, 2, "one app event and one silence wake");
++    assert.equal(first.sent, 2);
++    assert.ok(asked.some((turn) => /app event gmail:new-mail \(m-9\)/.test(turn)));
++    assert.ok(asked.some((turn) => /no message for 3 days/.test(turn)));
++    const second = await fireWatches({ root: dir, now: parseManila("2026-12-18 09:01"), token: "t", chat: "1", send, decide });
++    assert.equal(second.wakes, 0, "a second beat does not repeat either wake");
++    assert.deepEqual(checkWatches(readFileSync(join(dir, "memory", "watchers.jsonl"), "utf8")), []);
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++test("the watch CLI adds, fires and lists the two new kinds", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-watch-cli-"));
++  try {
++    const file = join(dir, "watchers.jsonl");
++    const run = (args) => execFileSync(process.execPath, ["scripts/ava-watch.mjs", "--file", file, ...args], { encoding: "utf8" });
++    assert.match(run(["--add-app", "gmail:new-mail", "--prompt", "say what arrived", "--now", "2026-12-14 12:00"]), /w-000001 watching app gmail:new-mail/);
++    assert.match(run(["--add-silence", "3", "--prompt", "check in", "--now", "2026-12-14 12:00"]), /w-000002 watching silence 3/);
++    const fired = run(["--app-event", "gmail", "new-mail", "m-7", "a detail", "--now", "2026-12-14 12:05"]);
++    assert.match(fired, /"kind":"app"/);
++    assert.match(fired, /app event gmail:new-mail/);
++    const due = run(["--due", "--last-activity", "2026-12-14T09:00:00+08:00", "--now", "2026-12-18 09:00"]);
++    assert.match(due, /"kind":"silence"/);
++    assert.match(due, /no message for 3 days/);
++    const twice = run(["--due", "--last-activity", "2026-12-14T09:00:00+08:00", "--now", "2026-12-18 09:01"]);
++    assert.equal(twice.trim(), "", "a second due call is quiet");
++    const checked = run(["--check"]);
++    assert.match(checked, /well-formed/);
++    const list = run(["--list"]);
++    assert.match(list, /w-000001 · app · gmail:new-mail/);
++    assert.match(list, /w-000002 · silence · 3/);
++    const listed = JSON.parse(readFileSync(file, "utf8").trim().split("\n")[0]);
++    assert.equal(listed.kind, "app");
++    void spawnSync;
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index d06ac7b32..10af13024 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -56,6 +56,8 @@ const PARTS = [
+   { id: "safety", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-safety.mjs"] },
+   // Follow-ups for work left unfinished: one per cycle after the Manila-day threshold.
+   { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
++  // Watchers: app events and days of silence, plus the heartbeat's queued event read.
++  { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
+   // A cart store must be append-only, one store per cart, and hold no card.
+   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
+   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },

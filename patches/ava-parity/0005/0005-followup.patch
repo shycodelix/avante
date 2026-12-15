@@ -1,0 +1,616 @@
+From b91719cc71791247139833ddfd1593a6aa2de3ab Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:29:47 +0800
+Subject: [PATCH] feat(ava): follow up on work left unfinished
+
+- followups.js: append-only memory/followups.jsonl (seen, close, fire). Open
+  tasks and orders from status.json are tracked by Manila day; after 2 days
+  still open each gets exactly one follow-up per cycle, closed work never
+  fires, a reopened key starts a new cycle, and titles are scrubbed.
+- heartbeat.mjs: fireFollowups() reads status.json, sends through the beat,
+  writes the fire only after a successful send so a failure retries; plan now
+  runs it after reminders and before watchers.
+- ava-remind.mjs: --followups [--status] [--days] and --check validates the
+  follow-up journal too.
+- test-ava-followup.mjs: threshold, once-per-cycle, close/reopen, failed send
+  retry, secret scrub, broken journal checks.
+- docs/ava-reminders.md follow-up section; guards and test-parts wiring.
+---
+ docs/ava-reminders.md                       |  32 +++
+ package.json                                |   2 +-
+ packages/avante-engine-sdk/src/followups.js | 234 ++++++++++++++++++++
+ scripts/ava-remind.mjs                      |  21 +-
+ scripts/heartbeat.mjs                       |  47 +++-
+ scripts/test-ava-followup.mjs               | 138 ++++++++++++
+ scripts/test-parts.mjs                      |   2 +
+ 7 files changed, 471 insertions(+), 5 deletions(-)
+ create mode 100644 packages/avante-engine-sdk/src/followups.js
+ create mode 100644 scripts/test-ava-followup.mjs
+
+diff --git a/docs/ava-reminders.md b/docs/ava-reminders.md
+index 83f8b4e55..abe3a843c 100644
+--- a/docs/ava-reminders.md
++++ b/docs/ava-reminders.md
+@@ -73,6 +73,38 @@ patch and not an edit because the automation token cannot write
+ says the next fire in Manila time. The site calls it with the journal it holds;
+ `scripts/ava-remind.mjs "/remind …"` runs the same function by hand.
+ 
++## Follow-up for work left unfinished
++
++Open tasks and open orders in `status.json` are followed up automatically, in
++`memory/followups.jsonl` (append-only):
++
++```json
++{"kind":"seen","key":"task:t1","title":"…","next":"…","day":"2026-12-14"}
++{"kind":"close","key":"task:t1","day":"2026-12-16"}
++{"kind":"fire","key":"task:t1","slot":"followup:task:t1:2026-12-14","title":"…","day":"2026-12-16"}
++```
++
++- A key is `task:<id>` or `order:<id>` from `status.json`.
++- The first Manila day a key is seen open starts its cycle. After **2 days**
++  (`DEFAULT_DAYS`, `--days N` to change) still open, it earns exactly **one**
++  follow-up for that cycle and then stops nagging until it is closed and
++  reopened. A closed key gets a `close` line and never fires; a reopened key
++  starts a new cycle with a new first day.
++- Titles and `next` lines are scrubbed with `redactText` before they are
++  written: a token-shaped string becomes `[redacted]`.
++- The heartbeat's `plan` calls `fireFollowups()` after reminders: it sends one
++  Telegram line per due follow-up and writes the fire only when the send
++  succeeded, so a failed send retries on the next beat. `commit: false` lets the
++  caller mark after sending.
++- `node scripts/ava-remind.mjs --followups [--status status.json] [--days 2]`
++  prints the due follow-ups and marks them; `--check` also validates the
++  follow-up journal.
++
++The tests in `scripts/test-ava-followup.mjs` prove: one follow-up per cycle
++after the Manila-day threshold; closed work never fires; a reopened key starts
++a new cycle; a failed send is retried and a successful send marks exactly one
++fire; a secret-shaped title is scrubbed; a broken journal fails `--check`.
++
+ ## Numbers
+ 
+ `--due` at 10 000 reminders: 4.807 ms against 9.632 ms for the plain "parse every
+diff --git a/package.json b/package.json
+index 0122c9ab8..105b7dd32 100644
+--- a/package.json
++++ b/package.json
+@@ -33,7 +33,7 @@
+     "test:cargo": "cargo test --workspace --locked",
+     "test:node": "npm run check",
+     "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check",
+-    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-ava-artifacts.mjs scripts/test-ava-image.mjs scripts/test-ava-settings.mjs scripts/test-ava-voice.mjs scripts/test-ava-safety.mjs && node scripts/ava-shop.mjs --check && node scripts/ava-fcc.mjs check && node scripts/ava-artifacts.mjs check && node scripts/ava-image.mjs check && node scripts/ava-settings.mjs check && node scripts/ava-voice.mjs --check && node scripts/ava-safety.mjs --check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
++    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-ava-artifacts.mjs scripts/test-ava-image.mjs scripts/test-ava-settings.mjs scripts/test-ava-voice.mjs scripts/test-ava-safety.mjs scripts/test-ava-followup.mjs && node scripts/ava-shop.mjs --check && node scripts/ava-fcc.mjs check && node scripts/ava-artifacts.mjs check && node scripts/ava-image.mjs check && node scripts/ava-settings.mjs check && node scripts/ava-voice.mjs --check && node scripts/ava-safety.mjs --check && node scripts/ava-remind.mjs --check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:orders": "node scripts/check-orders.mjs",
+     "check:motion": "node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:wasm": "node scripts/check-wasm-budget.mjs",
+diff --git a/packages/avante-engine-sdk/src/followups.js b/packages/avante-engine-sdk/src/followups.js
+new file mode 100644
+index 000000000..02c0a3362
+--- /dev/null
++++ b/packages/avante-engine-sdk/src/followups.js
+@@ -0,0 +1,234 @@
++/* ---------------------------------------------------------------------------
++   Follow-ups — a nudge for work left unfinished.
++
++   `memory/followups.jsonl`, append-only, one line per event:
++
++     {"kind":"seen","key":"task:t1","title":"give the worker a coding step","next":"dispatch one order","day":"2026-12-14"}
++     {"kind":"close","key":"task:t1","day":"2026-12-16"}
++     {"kind":"fire","key":"task:t1","slot":"followup:task:t1:2026-12-14","title":"…","day":"2026-12-16"}
++
++   - A key is `task:<id>` or `order:<id>` from `status.json` (`openWorkFromStatus`).
++   - A key starts its cycle the first Manila day it is seen open; after `days`
++     days still open it earns exactly one follow-up for that cycle, then stops
++     nagging until it is closed and reopened.
++   - A closed key gets a `close` line and never fires. A reopened key starts a
++     new cycle with a new first day.
++   - One line is one event, never rewritten. The text is scrubbed of
++     token-shaped strings before it is recorded.
++
++   Pure: no filesystem, no network. The heartbeat and `ava-remind.mjs` own the
++   file and the send.
++   --------------------------------------------------------------------------- */
++
++import { appendLine, oneLine } from "./store.js";
++import { redactText } from "./apps.js";
++import { manilaFields } from "./reminders.js";
++
++export const FOLLOWUPS_PATH = "memory/followups.jsonl";
++export const KINDS = Object.freeze(["seen", "close", "fire"]);
++export const DEFAULT_DAYS = 2;
++const DAY_MS = 86400000;
++
++/** The Manila calendar day of an instant: `YYYY-MM-DD`. */
++export function manilaDay(instant = Date.now()) {
++  const f = manilaFields(instant);
++  return `${f.year}-${String(f.month).padStart(2, "0")}-${String(f.day).padStart(2, "0")}`;
++}
++
++/** Whole Manila calendar days from `fromDay` to `toDay`. */
++export function daysBetween(fromDay, toDay) {
++  const a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(fromDay || ""));
++  const b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(toDay || ""));
++  if (!a || !b) return 0;
++  const start = Date.UTC(Number(a[1]), Number(a[2]) - 1, Number(a[3]));
++  const end = Date.UTC(Number(b[1]), Number(b[2]) - 1, Number(b[3]));
++  return Math.max(0, Math.round((end - start) / DAY_MS));
++}
++
++/** Open tasks and orders from a status.json-shaped object. */
++export function openWorkFromStatus(status = {}) {
++  const out = [];
++  const clean = (value) => oneLine(redactText(String(value ?? "")), "follow-up text").trim();
++  for (const task of Array.isArray(status.tasks) ? status.tasks : []) {
++    if (!task || ["done", "closed", "cancelled"].includes(String(task.state || "").toLowerCase())) continue;
++    const title = clean(task.title || task.id);
++    if (!title) continue;
++    const key = `task:${clean(task.id || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))}`;
++    out.push({ key, title, next: clean(task.next || "") });
++  }
++  for (const order of Array.isArray(status.orders) ? status.orders : []) {
++    if (!order || ["done", "closed", "cancelled"].includes(String(order.state || "").toLowerCase())) continue;
++    const title = clean(order.title || order.id);
++    if (!title) continue;
++    out.push({ key: `order:${clean(order.id || title)}`, title, next: clean(order.next || "") });
++  }
++  return out;
++}
++
++/** Replay the journal into one state per key. */
++export function followupState(text = "") {
++  const map = new Map();
++  for (const line of String(text ?? "").split("\n")) {
++    if (!line) continue;
++    let record;
++    try {
++      record = JSON.parse(line);
++    } catch {
++      throw new Error("followups: a line is not JSON");
++    }
++    if (!KINDS.includes(record.kind)) throw new Error("followups: a line has no known kind");
++    const key = String(record.key || "");
++    if (!key) throw new Error("followups: a line has no key");
++    if (record.kind === "seen") {
++      const previous = map.get(key);
++      if (previous && previous.live) {
++        previous.title = String(record.title ?? previous.title);
++        previous.next = String(record.next ?? previous.next);
++      } else {
++        map.set(key, {
++          key,
++          title: String(record.title ?? ""),
++          next: String(record.next ?? ""),
++          cycleDay: String(record.day || ""),
++          live: true,
++          fired: false,
++          firedSlot: "",
++        });
++      }
++    } else if (record.kind === "close") {
++      const entry = map.get(key);
++      if (entry) entry.live = false;
++      else map.set(key, { key, title: "", next: "", cycleDay: "", live: false, fired: false, firedSlot: "" });
++    } else if (record.kind === "fire") {
++      const entry = map.get(key);
++      if (entry && entry.live) {
++        entry.fired = true;
++        entry.firedSlot = String(record.slot || "");
++      }
++    }
++  }
++  return map;
++}
++
++/** The one line a wake carries. */
++export function followupText(item = {}) {
++  const title = String(item.title || item.key || "unfinished work");
++  const next = String(item.next || "").trim();
++  return `Follow-up on work left unfinished: ${title} (open since ${item.firstDay}, ${item.days} days).${next ? ` Next: ${next}.` : ""}`;
++}
++
++/**
++ * Work through the journal once: record newly open work, close keys no longer
++ * open, and return the keys that have been open `days` days with one follow-up
++ * each. With `commit: false`, fire lines are left to the caller (so a send that
++ * fails is retried on the next beat).
++ */
++export function dueFollowups(text = "", { work = [], now = Date.now(), days = DEFAULT_DAYS, commit = true, chat = "main" } = {}) {
++  const body = String(text ?? "");
++  const state = followupState(body);
++  const today = manilaDay(now);
++  const threshold = Math.max(1, Math.trunc(Number(days) || DEFAULT_DAYS));
++  let out = body;
++  const clean = (value) => oneLine(redactText(String(value ?? "")), "follow-up text").trim();
++  const wanted = new Map();
++  for (const item of Array.isArray(work) ? work : []) {
++    const key = clean(item?.key);
++    const title = clean(item?.title || key);
++    if (!key || !title) continue;
++    wanted.set(key, { key, title, next: clean(item?.next || "") });
++  }
++
++  for (const entry of [...state.values()]) {
++    if (entry.live && !wanted.has(entry.key)) {
++      out = appendLine(out, JSON.stringify({ kind: "close", key: entry.key, day: today }));
++      entry.live = false;
++    }
++  }
++
++  for (const item of wanted.values()) {
++    let entry = state.get(item.key);
++    if (!entry || !entry.live) {
++      out = appendLine(out, JSON.stringify({ kind: "seen", key: item.key, title: item.title, next: item.next, day: today }));
++      entry = { key: item.key, title: item.title, next: item.next, cycleDay: today, live: true, fired: false, firedSlot: "" };
++      state.set(item.key, entry);
++    } else if (entry.title !== item.title || entry.next !== item.next) {
++      out = appendLine(out, JSON.stringify({ kind: "seen", key: item.key, title: item.title, next: item.next, day: today }));
++      entry.title = item.title;
++      entry.next = item.next;
++    }
++  }
++
++  const due = [];
++  for (const item of wanted.values()) {
++    const entry = state.get(item.key);
++    if (!entry || !entry.live) continue;
++    const age = daysBetween(entry.cycleDay, today);
++    if (age < threshold || entry.fired) continue;
++    const slot = `followup:${item.key}:${entry.cycleDay}`;
++    const record = { key: item.key, title: entry.title, next: entry.next, days: age, firstDay: entry.cycleDay, slot, chat };
++    record.text = followupText(record);
++    due.push(record);
++    if (commit) {
++      out = appendLine(out, JSON.stringify({ kind: "fire", key: item.key, slot, title: entry.title, day: today }));
++      entry.fired = true;
++      entry.firedSlot = slot;
++    }
++  }
++  return { text: out, due, changed: out !== body };
++}
++
++/** Append the fire line after a successful send. Idempotent per slot. */
++export function markFollowupFired(text, item, now = Date.now()) {
++  const body = String(text ?? "");
++  const slot = String(item?.slot || "");
++  if (!slot) return { text: body, created: false, reason: "no slot" };
++  if (body.includes(`"slot":${JSON.stringify(slot)}`)) return { text: body, created: false, reason: "already fired" };
++  const line = JSON.stringify({ kind: "fire", key: String(item.key || ""), slot, title: String(item.title || ""), day: manilaDay(now) });
++  return { text: appendLine(body, line), created: true, reason: "fired" };
++}
++
++/** Every problem with the journal, or none. `--check` is this. */
++export function checkFollowups(text = "") {
++  const problems = [];
++  const lines = String(text ?? "").split("\n");
++  const seen = new Set();
++  const live = new Map();
++  const fires = new Set();
++  for (let i = 0; i < lines.length; i += 1) {
++    const line = lines[i];
++    if (!line) continue;
++    let record;
++    try {
++      record = JSON.parse(line);
++    } catch {
++      problems.push(`line ${i + 1} is not JSON`);
++      continue;
++    }
++    if (!KINDS.includes(record.kind)) {
++      problems.push(`line ${i + 1} has no known kind`);
++      continue;
++    }
++    if (!record.key) {
++      problems.push(`line ${i + 1} has no key`);
++      continue;
++    }
++    if (record.kind === "seen") {
++      if (!record.title) problems.push(`line ${i + 1} is missing a title`);
++      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(record.day || ""))) problems.push(`line ${i + 1} has no Manila day`);
++      seen.add(record.key);
++      live.set(record.key, true);
++      continue;
++    }
++    if (record.kind === "close") {
++      if (!seen.has(record.key)) problems.push(`line ${i + 1} closes a key that was never seen`);
++      live.set(record.key, false);
++      continue;
++    }
++    if (!seen.has(record.key)) problems.push(`line ${i + 1} fires a key that was never seen`);
++    else if (!live.get(record.key)) problems.push(`line ${i + 1} fires ${record.key} after it was closed`);
++    if (!String(record.slot || "").startsWith(`followup:${record.key}:`)) problems.push(`line ${i + 1} has a slot that does not name its key`);
++    if (fires.has(record.slot)) problems.push(`line ${i + 1} fires ${record.slot} twice`);
++    fires.add(record.slot);
++  }
++  return problems;
++}
+diff --git a/scripts/ava-remind.mjs b/scripts/ava-remind.mjs
+index ea85b78eb..39a362369 100644
+--- a/scripts/ava-remind.mjs
++++ b/scripts/ava-remind.mjs
+@@ -29,6 +29,9 @@ import {
+   REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, manilaStamp, markFired,
+   nextSlot, parseManila, remindCommand, reminderState,
+ } from "../packages/avante-engine-sdk/src/reminders.js";
++import {
++  DEFAULT_DAYS, FOLLOWUPS_PATH, checkFollowups, dueFollowups, openWorkFromStatus,
++} from "../packages/avante-engine-sdk/src/followups.js";
+ 
+ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+ export const REMINDERS_FILE = join(ROOT, REMINDERS_PATH);
+@@ -74,7 +77,7 @@ export function nowFrom(value) {
+  * `--now 2026-12-14T09:00:00+08:00 "/remind 8:00pm standup"` has one command in
+  * it, and the offset is not part of it.
+  */
+-const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel"]);
++const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel", "status", "days", "followups-file"]);
+ function freeArgs() {
+   const out = [];
+   for (let i = 2; i < process.argv.length; i += 1) {
+@@ -92,7 +95,17 @@ const file = arg("file", "") ? arg("file") : REMINDERS_FILE;
+ const journal = readReminders(file);
+ const now = nowFrom(arg("now"));
+ 
+-if (has("add")) {
++if (has("followups")) {
++  const statusPath = arg("status", join(ROOT, "status.json"));
++  const status = existsSync(statusPath) ? JSON.parse(readFileSync(statusPath, "utf8")) : {};
++  const followFile = arg("followups-file", join(ROOT, FOLLOWUPS_PATH));
++  const prior = existsSync(followFile) ? readFileSync(followFile, "utf8") : "";
++  const days = Number(arg("days", DEFAULT_DAYS)) || DEFAULT_DAYS;
++  const out = dueFollowups(prior, { work: openWorkFromStatus(status), now, days });
++  if (out.changed) save(out.text, followFile);
++  for (const item of out.due) console.log(JSON.stringify(item));
++  console.error(`ava-remind: ${out.due.length} follow-up(s) due at ${manilaStamp(now)}`);
++} else if (has("add")) {
+   const at = process.argv.indexOf("--add");
+   const parts = words(at + 1);
+   // `"every 0 9 * * *"` in one shell word, or `every 0 9 * * *` in five.
+@@ -137,13 +150,15 @@ if (has("add")) {
+   console.log(out.created ? `${arg("cancel")} is off. It will not fire again.` : `No change: ${out.reason}.`);
+ } else if (has("check")) {
+   const problems = checkReminders(journal);
++  const followFile = join(ROOT, FOLLOWUPS_PATH);
++  if (existsSync(followFile)) problems.push(...checkFollowups(readFileSync(followFile, "utf8")));
+   if (problems.length) {
+     for (const problem of problems) console.error(`ava-remind: ${problem}`);
+     process.exit(1);
+   }
+   const state = reminderState(journal);
+   const live = state.filter((reminder) => !reminder.cancelled);
+-  console.log(`ava-remind: ${REMINDERS_PATH} is well-formed — ${live.length} live of ${state.length}, no slot fired twice`);
++  console.log(`ava-remind: ${REMINDERS_PATH} is well-formed — ${live.length} live of ${state.length}, no slot fired twice; follow-ups clean`);
+ } else if (has("next")) {
+   const reminder = reminderState(journal).find((entry) => entry.id === arg("next"));
+   const at = reminder ? nextSlot(reminder, now) : 0;
+diff --git a/scripts/heartbeat.mjs b/scripts/heartbeat.mjs
+index d4cf1f813..26dc9e049 100644
+--- a/scripts/heartbeat.mjs
++++ b/scripts/heartbeat.mjs
+@@ -20,10 +20,14 @@
+    and a heartbeat never touches an item that needs Andy.
+    --------------------------------------------------------------------------- */
+ 
+-import { existsSync, readFileSync, writeFileSync } from "node:fs";
++import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+ import { fileURLToPath } from "node:url";
++import { dirname } from "node:path";
+ import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
+ import { REMINDERS_PATH, dueReminders, markFired } from "../packages/avante-engine-sdk/src/reminders.js";
++import {
++  DEFAULT_DAYS, FOLLOWUPS_PATH, dueFollowups, markFollowupFired, openWorkFromStatus,
++} from "../packages/avante-engine-sdk/src/followups.js";
+ import {
+   NO_REPLY, WATCHERS_PATH, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
+ } from "../packages/avante-engine-sdk/src/watchers.js";
+@@ -138,6 +142,45 @@ export function defaultHasPass(id, root = ".") {
+   return existsSync(resolve(root, "scripts", "passes", `${id}.mjs`));
+ }
+ 
++/**
++ * Follow up on work left unfinished: read status.json, record the open work
++ * that has just appeared or gone, and send one follow-up per cycle after
++ * `days` days. A failed send leaves the fire unwritten so the next beat retries.
++ */
++export async function fireFollowups({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, days = DEFAULT_DAYS } = {}) {
++  const statusFile = resolve(root, "status.json");
++  const file = resolve(root, FOLLOWUPS_PATH);
++  let status = {};
++  try {
++    if (existsSync(statusFile)) status = JSON.parse(readFileSync(statusFile, "utf8"));
++  } catch {
++    status = {};
++  }
++  const prior = existsSync(file) ? readFileSync(file, "utf8") : "";
++  const work = openWorkFromStatus(status);
++  if (!work.length && !prior) return { due: 0, sent: 0, marked: 0, reason: "no unfinished work" };
++  const planned = dueFollowups(prior, { work, now, days, commit: false });
++  let text = planned.text;
++  let sent = 0;
++  let marked = 0;
++  for (const item of planned.due) {
++    const out = await send(chat || item.chat, item.text, { token });
++    if (!out?.sent) continue;
++    const done = markFollowupFired(text, item, now);
++    if (done.created) {
++      text = done.text;
++      marked += 1;
++    }
++    sent += 1;
++  }
++  if (text !== prior) {
++    mkdirSync(dirname(file), { recursive: true });
++    writeFileSync(file, text);
++  }
++  const reason = !planned.due.length ? "nothing due" : sent ? "sent" : token ? "not sent" : "no token";
++  return { due: planned.due.length, sent, marked, reason };
++}
++
+ /** Where the skill registry lives, relative to the repo root. */
+ export const SKILLS_PATH = "registry/skills.json";
+ 
+@@ -286,6 +329,8 @@ async function main(argv) {
+     try {
+       const out = await fireDue({ root: resolve(LEDGER_PATH, "..") });
+       note(`reminders: ${out.due} due, ${out.sent} sent, ${out.marked} marked (${out.reason})`);
++      const followups = await fireFollowups({ root: resolve(LEDGER_PATH, "..") });
++      note(`follow-ups: ${followups.due} due, ${followups.sent} sent, ${followups.marked} marked (${followups.reason})`);
+       const watches = await fireWatches({ root: resolve(LEDGER_PATH, "..") });
+       note(`watchers: ${watches.wakes} woke, ${watches.spoke} spoke, ${watches.sent} sent (${watches.reason})`);
+     } catch (error) {
+diff --git a/scripts/test-ava-followup.mjs b/scripts/test-ava-followup.mjs
+new file mode 100644
+index 000000000..2a1c39795
+--- /dev/null
++++ b/scripts/test-ava-followup.mjs
+@@ -0,0 +1,138 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   test-ava-followup — follow-ups for work left unfinished.
++
++   The named properties:
++   - open work is followed up exactly once after the threshold, in Manila days;
++   - work closed before the threshold never fires, and a reopened key starts a
++     new cycle with one new follow-up;
++   - running twice changes nothing (idempotent), and a failed send is retried;
++   - a logged title never keeps a token-shaped secret.
++
++   Invariants touched: the journal is append-only; one fire per cycle; a close
++   prevents later fires until a fresh seen.
++   --------------------------------------------------------------------------- */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++
++import {
++  DEFAULT_DAYS, FOLLOWUPS_PATH, checkFollowups, daysBetween, dueFollowups, followupState, followupText,
++  manilaDay, markFollowupFired, openWorkFromStatus,
++} from "../packages/avante-engine-sdk/src/followups.js";
++import { parseManila } from "../packages/avante-engine-sdk/src/reminders.js";
++import { fireFollowups } from "./heartbeat.mjs";
++
++const DAY0 = parseManila("2026-12-14 09:00");
++const DAY1 = parseManila("2026-12-15 09:00");
++const DAY2 = parseManila("2026-12-16 09:00");
++const DAY3 = parseManila("2026-12-17 09:00");
++const WORK = [
++  { key: "task:t1-worker", title: "give the order worker a real coding step", next: "dispatch one order" },
++  { key: "order:101", title: "ship the router", next: "run the gate" },
++];
++
++test("open work is followed up once after the threshold, in Manila days", () => {
++  const first = dueFollowups("", { work: WORK, now: DAY0, days: 2 });
++  assert.equal(first.due.length, 0);
++  assert.match(first.text, /"kind":"seen"/);
++  assert.equal(first.changed, true);
++  const early = dueFollowups(first.text, { work: WORK, now: DAY1, days: 2 });
++  assert.equal(early.due.length, 0, "one day is not two");
++  assert.equal(early.changed, false, "nothing new is written before the threshold");
++  const due = dueFollowups(early.text, { work: WORK, now: DAY2, days: 2 });
++  assert.equal(due.due.length, 2);
++  const task = due.due.find((item) => item.key === "task:t1-worker");
++  assert.equal(task.days, 2);
++  assert.match(task.text, /^Follow-up on work left unfinished: give the order worker a real coding step \(open since 2026-12-14, 2 days\)\. Next: dispatch one order\.$/);
++  const again = dueFollowups(due.text, { work: WORK, now: DAY2, days: 2 });
++  assert.equal(again.due.length, 0, "one follow-up per cycle, even if the pass runs twice");
++  assert.equal(again.changed, false);
++  const later = dueFollowups(again.text, { work: WORK, now: DAY3, days: 2 });
++  assert.equal(later.due.length, 0, "still the same cycle");
++  assert.equal(checkFollowups(later.text).length, 0);
++  // Manila day boundaries: 23:30Z on the 15th is already the 16th in Manila.
++  assert.equal(manilaDay(Date.parse("2026-12-15T23:30:00Z")), "2026-12-16");
++  assert.equal(daysBetween("2026-12-14", "2026-12-16"), 2);
++});
++
++test("closed work never fires, and a reopened key gets one new follow-up in its new cycle", () => {
++  const seed = dueFollowups("", { work: WORK, now: DAY0, days: DEFAULT_DAYS });
++  const closed = dueFollowups(seed.text, { work: [WORK[0]], now: DAY1, days: 2 });
++  const state = followupState(closed.text);
++  assert.equal(state.get("order:101").live, false, "the missing order is closed");
++  assert.match(closed.text, /"kind":"close","key":"order:101"/);
++  const early = dueFollowups(closed.text, { work: [WORK[0]], now: DAY2, days: 2 });
++  assert.equal(early.due.length, 1, "the closed order never fires");
++  assert.equal(early.due[0].key, "task:t1-worker");
++  const allClosed = dueFollowups(early.text, { work: [], now: DAY3, days: 2 });
++  assert.equal(allClosed.due.length, 0);
++  const reopened = dueFollowups(allClosed.text, { work: [WORK[1]], now: DAY3, days: 2 });
++  assert.equal(reopened.due.length, 0, "a reopened key starts a new cycle today");
++  const dueAgain = dueFollowups(reopened.text, { work: [WORK[1]], now: parseManila("2026-12-17 09:00") + 2 * 86400000, days: 2 });
++  assert.equal(dueAgain.due.length, 1);
++  assert.equal(dueAgain.due[0].key, "order:101");
++  assert.equal(dueAgain.due[0].firstDay, "2026-12-17");
++  assert.equal(checkFollowups(dueAgain.text).length, 0);
++});
++
++test("a failed send is not marked and is retried; a successful send marks exactly one fire", async () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-followup-"));
++  try {
++    writeFileSync(join(dir, "status.json"), JSON.stringify({
++      tasks: [{ id: "t1", title: "finish the brief", state: "open", next: "send it" }, { id: "t2", title: "done already", state: "done" }],
++      orders: [],
++    }));
++    // Seed a seen line on DAY0 so DAY2 is due.
++    mkdirSync(join(dir, "memory"), { recursive: true });
++    const seed = dueFollowups("", { work: openWorkFromStatus(JSON.parse(readFileSync(join(dir, "status.json"), "utf8"))), now: DAY0, days: 2 });
++    writeFileSync(join(dir, FOLLOWUPS_PATH), seed.text);
++    const seenBefore = readFileSync(join(dir, FOLLOWUPS_PATH), "utf8");
++    const failed = await fireFollowups({ root: dir, now: DAY2, token: "t", chat: "c", send: async () => ({ sent: false }) });
++    assert.equal(failed.due, 1);
++    assert.equal(failed.sent, 0);
++    assert.equal(failed.marked, 0);
++    const afterFail = readFileSync(join(dir, FOLLOWUPS_PATH), "utf8");
++    assert.ok(afterFail.startsWith(seenBefore), "append-only: the old lines stay");
++    assert.equal(afterFail.includes('"kind":"fire"'), false, "a failed send writes no fire");
++    const sent = await fireFollowups({ root: dir, now: DAY2, token: "t", chat: "c", send: async () => ({ sent: true }) });
++    assert.equal(sent.due, 1);
++    assert.equal(sent.sent, 1);
++    assert.equal(sent.marked, 1);
++    const afterSend = readFileSync(join(dir, FOLLOWUPS_PATH), "utf8");
++    assert.equal((afterSend.match(/"kind":"fire"/g) || []).length, 1);
++    const again = await fireFollowups({ root: dir, now: DAY2, token: "t", chat: "c", send: async () => ({ sent: true }) });
++    assert.equal(again.due, 0, "one follow-up per cycle");
++    // The appended fire matches markFollowupFired's slot and check is clean.
++    assert.equal(checkFollowups(afterSend).length, 0);
++    const state = followupState(afterSend);
++    assert.equal(state.get("task:t1").fired, true);
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++test("a secret-shaped title is scrubbed before it is written and check catches a broken journal", () => {
++  const work = [{ key: "task:t1", title: "rotate the key ghp_abcdefghijklmnopqrstuvwxyz0123 today", next: "" }];
++  const out = dueFollowups("", { work, now: DAY0, days: 2 });
++  assert.equal(out.text.includes("ghp_abcdefghijklmnopqrstuvwxyz0123"), false, "a token-shaped title is redacted");
++  assert.equal(checkFollowups(out.text).length, 0);
++  assert.match(followupText({ key: "task:x", title: "t", firstDay: "2026-12-14", days: 3, next: "" }), /3 days/);
++  const bad = [
++    '{"kind":"fire","key":"task:t1","slot":"followup:task:t1:2026-12-14","title":"x","day":"2026-12-16"}',
++    "{not json",
++    '{"kind":"wobble","key":"k"}',
++  ].join("\n");
++  const problems = checkFollowups(bad);
++  assert.ok(problems.some((problem) => /never seen/.test(problem)));
++  assert.ok(problems.some((problem) => /not JSON/.test(problem)));
++  assert.ok(problems.some((problem) => /no known kind/.test(problem)));
++  const outOfOrder = '{"kind":"close","key":"task:t9","day":"2026-12-16"}';
++  assert.ok(checkFollowups(outOfOrder).some((problem) => /never seen/.test(problem)));
++  const fired = markFollowupFired(out.text, { key: "task:t1", slot: "followup:task:t1:2026-12-14", title: "t" }, DAY2);
++  assert.equal(fired.created, true);
++  assert.equal(markFollowupFired(fired.text, { key: "task:t1", slot: "followup:task:t1:2026-12-14" }, DAY2).created, false);
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index 4fa241b17..d06ac7b32 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -54,6 +54,8 @@ const PARTS = [
+   // Safe defaults: outward asks, secrets scrubbed, untrusted text fenced.
+   { id: "guards-safety", command: "node", args: ["scripts/ava-safety.mjs", "--check"] },
+   { id: "safety", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-safety.mjs"] },
++  // Follow-ups for work left unfinished: one per cycle after the Manila-day threshold.
++  { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
+   // A cart store must be append-only, one store per cart, and hold no card.
+   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
+   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },

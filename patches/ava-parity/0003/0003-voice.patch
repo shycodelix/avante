@@ -1,0 +1,792 @@
+From d03700fe366f40a26422dd3743393d30665ff60a Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 01:26:23 +0800
+Subject: [PATCH] =?UTF-8?q?feat(ava):=20the=20voice=20=E2=80=94=20one=20re?=
+ =?UTF-8?q?ply,=20never=20silent,=20honest,=20in=20their=20language?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- voice.js: language detection (15 languages by script and words), the prompt
+  language line, localized short lines, checkEvidence, claimsDone,
+  guardClaim and voiceReply. A done claim without a passing check becomes the
+  honest not-done line; a passing check keeps the claim and adds
+  checked: <command> (pass).
+- ai-cli.js: composeReply never returns "" (the silent-task bug), VOICE_RULES
+  gains the language, never-silent and check-before-done rules.
+- scripts/ava-voice.mjs: --language, --reply and the --check guard.
+- test-ava-voice.mjs: 250 seeded never-silent turns, claim guard, 15 language
+  samples, prompt rules, CLI.
+- docs/ava-voice.md, types, shim, exports, scripts and test-parts wiring.
+---
+ docs/ava-voice.md                           |  95 ++++++++
+ lib/avante/voice.js                         |   1 +
+ package.json                                |   3 +-
+ packages/avante-engine-sdk/package.json     |   1 +
+ packages/avante-engine-sdk/src/ai-cli.js    |   7 +-
+ packages/avante-engine-sdk/src/index.js     |   2 +
+ packages/avante-engine-sdk/src/voice.js     | 232 ++++++++++++++++++++
+ packages/avante-engine-sdk/types/index.d.ts |   1 +
+ packages/avante-engine-sdk/types/voice.d.ts |  44 ++++
+ scripts/ava-voice.mjs                       |  93 ++++++++
+ scripts/test-ava-voice.mjs                  | 148 +++++++++++++
+ scripts/test-parts.mjs                      |   3 +
+ 12 files changed, 628 insertions(+), 2 deletions(-)
+ create mode 100644 docs/ava-voice.md
+ create mode 100644 lib/avante/voice.js
+ create mode 100644 packages/avante-engine-sdk/src/voice.js
+ create mode 100644 packages/avante-engine-sdk/types/voice.d.ts
+ create mode 100644 scripts/ava-voice.mjs
+ create mode 100644 scripts/test-ava-voice.mjs
+
+diff --git a/docs/ava-voice.md b/docs/ava-voice.md
+new file mode 100644
+index 000000000..062296e96
+--- /dev/null
++++ b/docs/ava-voice.md
+@@ -0,0 +1,95 @@
++# The voice: one reply, never silent, honest, in their language
++
++Three rules from the Buffy surface are enforced in code, not just written in a
++prompt: `packages/avante-engine-sdk/src/voice.js`, with the rules also carried
++by `VOICE_RULES` in `ai-cli.js` (and therefore by `botSystemPrompt()` on every
++surface).
++
++**No speed target** and no speed claim.
++
++## 1. One turn is one reply, never silent
++
++- `composeReply()` never returns an empty string. Before this piece, a task
++  with no ack and no body returned `""` (a silent turn); it now returns `on it`.
++  A greeting still returns exactly one greeting line (`hey`, `morning`), and a
++  thank-you returns `any time`.
++- `voiceReply()` returns one string, marks `replies: 1`, `silent: false`, and
++  never returns blank for 250 seeded turns.
++- `voiceReply()` supplies a short ack in the person's language when the caller
++  gave none, so a task always opens with one line.
++
++## 2. Never claim done without a check
++
++`claimsDone(text)` looks for completion words (`done`, `fixed`, `finished`,
++`landed`, `shipped`, `completed`, `resolved`, `all green`, `tests pass`,
++`verified`, `it works`, `working now`, `deployed`, `built`, `ready`) after
++removing plain negatives (`not done yet`, `haven't finished`, `isn't fixed`, …).
++
++`checkEvidence(checks)` reads a check result or a list:
++
++```json
++{ "ran": true, "ok": true, "command": "node --test scripts/test-ava-voice.mjs", "result": "6 passed" }
++```
++
++- A claim with a passing check is kept and the reply carries
++  `checked: <command> (pass)`.
++- A claim with no check is replaced by
++  `not done yet: no check ran. i will run the check and report what it says.`
++- A claim whose check failed is replaced by
++  `not done yet: the check failed. (<command>: <result>)`.
++- A reply with no completion word is unchanged.
++
++## 3. The person's own language
++
++`detectLanguage(text)` reads scripts first (Han, Kana, Hangul, Arabic,
++Cyrillic, Devanagari, Thai) and then common words for Filipino/Tagalog,
++Spanish, French, German, Indonesian, Portuguese and Vietnamese; English is the
++fallback. `languageLine(text)` gives the one prompt line naming the language,
++and `voiceSystemRules(text)` returns the three rule lines. The fixed short lines
++(ack, nothing to add, honest not-done lines) exist in all fifteen languages.
++
++`detectLanguage` is a heuristic: a short single word in a language it knows may
++read as English. The model is still told to follow the person's language.
++
++## The commands
++
++```
++node scripts/ava-voice.mjs --language "Salamat po, kumusta ka?"
++node scripts/ava-voice.mjs --reply --prompt "ship it" --body "done, tests pass"
++node scripts/ava-voice.mjs --reply --prompt "ship it" --body "done" --check "node --test|pass"
++node scripts/ava-voice.mjs --check
++```
++
++`--check` is the guard: it proves the rules are in `VOICE_RULES` and the bot
++prompt, that a silent turn is impossible, that a claim without a check is
++blocked, that a passing check keeps the claim with its evidence and that the
++Filipino sample answers in Filipino.
++
++## Invariants and their tests
++
++`scripts/test-ava-voice.mjs`:
++
++1. **Totality of reply.** `composeReply` and `voiceReply` return a non-empty
++   string for every prompt/body pair (250 seeded turns + the exact regression
++   case that returned `""` before).
++2. **A done claim implies a passing check.** No check and a failed check both
++   instead give the honest line; a passing check adds `checked: … (pass)`.
++3. **Language.** 15 samples detect as expected; the Filipino silent turn gets
++   `sige`; the Spanish unchecked claim gets the Spanish honest line.
++4. **The prompt carries the rules.** `VOICE_RULES` and `botSystemPrompt()`
++   contain the language, never-silent and check-before-done lines.
++
++## What changed in the old code
++
++`composeReply()` in `ai-cli.js` gained a one-line non-empty fallback (lines
++added, no old behaviour removed); `VOICE_RULES` gained three rules. The rest is
++the new module and its tests. The change cannot be halved further without
++dropping one of the three Buffy rules.
++
++## Limits
++
++- Language detection reads shapes and common words, not a model; mixed
++  languages go to the dominant script or the first two matching words.
++- The check evidence is supplied by the caller; the guard proves the reply and
++  the evidence agree, not that the command ran. A surface must pass the result
++  it actually observed (the engine's own scripts do).
+diff --git a/lib/avante/voice.js b/lib/avante/voice.js
+new file mode 100644
+index 000000000..53568bcf1
+--- /dev/null
++++ b/lib/avante/voice.js
+@@ -0,0 +1 @@
++export * from "../../packages/avante-engine-sdk/src/voice.js";
+diff --git a/package.json b/package.json
+index 48923d9a5..1dad24e3a 100644
+--- a/package.json
++++ b/package.json
+@@ -33,7 +33,7 @@
+     "test:cargo": "cargo test --workspace --locked",
+     "test:node": "npm run check",
+     "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check",
+-    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-ava-artifacts.mjs scripts/test-ava-image.mjs scripts/test-ava-settings.mjs && node scripts/ava-shop.mjs --check && node scripts/ava-fcc.mjs check && node scripts/ava-artifacts.mjs check && node scripts/ava-image.mjs check && node scripts/ava-settings.mjs check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
++    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-ava-artifacts.mjs scripts/test-ava-image.mjs scripts/test-ava-settings.mjs scripts/test-ava-voice.mjs && node scripts/ava-shop.mjs --check && node scripts/ava-fcc.mjs check && node scripts/ava-artifacts.mjs check && node scripts/ava-image.mjs check && node scripts/ava-settings.mjs check && node scripts/ava-voice.mjs --check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:orders": "node scripts/check-orders.mjs",
+     "check:motion": "node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:wasm": "node scripts/check-wasm-budget.mjs",
+@@ -60,6 +60,7 @@
+     "artifacts": "node scripts/ava-artifacts.mjs",
+     "image": "node scripts/ava-image.mjs",
+     "settings": "node scripts/ava-settings.mjs",
++    "voice": "node scripts/ava-voice.mjs",
+     "shop": "node scripts/ava-shop.mjs",
+     "browser:setup": "node scripts/browser-setup.mjs",
+     "check:absorb": "node scripts/check-absorb.mjs && node scripts/absorb-ledger.mjs --check"
+diff --git a/packages/avante-engine-sdk/package.json b/packages/avante-engine-sdk/package.json
+index 9685b48d4..234b1c995 100644
+--- a/packages/avante-engine-sdk/package.json
++++ b/packages/avante-engine-sdk/package.json
+@@ -39,6 +39,7 @@
+     "./artifacts": { "types": "./types/artifacts.d.ts", "default": "./src/artifacts.js" },
+     "./images": { "types": "./types/images.d.ts", "default": "./src/images.js" },
+     "./settings": { "types": "./types/settings.d.ts", "default": "./src/settings.js" },
++    "./voice": { "types": "./types/voice.d.ts", "default": "./src/voice.js" },
+     "./sandbox": { "types": "./types/sandbox.d.ts", "default": "./src/sandbox.js" },
+     "./panel": { "types": "./types/panel.d.ts", "default": "./src/panel.js" },
+     "./plugin-manifest": { "types": "./types/plugin-manifest.d.ts", "default": "./src/plugin-manifest.js" },
+diff --git a/packages/avante-engine-sdk/src/ai-cli.js b/packages/avante-engine-sdk/src/ai-cli.js
+index a6a96a23f..c7e465e70 100644
+--- a/packages/avante-engine-sdk/src/ai-cli.js
++++ b/packages/avante-engine-sdk/src/ai-cli.js
+@@ -1579,6 +1579,9 @@ export const VOICE_RULES = [
+   "No headings, no bullet lists and no bold in a normal reply. A list only when the content is a list.",
+   "No 'Certainly', no 'I would be happy to', no apology chains and no lecture. Never tell the reader to email anyone, and never say the information is not on the system.",
+   "Match Andy's length: a one-word question gets a one-line answer.",
++  "Write in the person's own language, short and plain, like a friend.",
++  "One turn is one reply and never silent: if there is nothing to add, say so in one line.",
++  "Never claim something is done, fixed, landed or passing unless a check ran in this turn and its result is in the reply.",
+ ];
+ 
+ /** 14.1a: one joke per reply, dry, and never about his money or his code. */
+@@ -1677,7 +1680,9 @@ export function composeReply({ ack = "", body = "", quip = "", prompt = "" } = {
+   const already = Object.values(BITS).flat().some((bit) => clean.toLowerCase().includes(bit.toLowerCase()));
+   const restates = quip && head && quip.toLowerCase().includes(head.toLowerCase());
+   if (quip && !already && !restates) lines.push(quip);
+-  return lines.join("\n\n");
++  // One turn is one reply: never silent, even when the caller gave no ack and
++  // no body. A greeting and a thank-you already returned their own one line.
++  return lines.join("\n\n") || "on it";
+ }
+ 
+ /** Markdown a chat reply does not need: headings, bold, code fences. */
+diff --git a/packages/avante-engine-sdk/src/index.js b/packages/avante-engine-sdk/src/index.js
+index 2f2664889..326ed7e8d 100644
+--- a/packages/avante-engine-sdk/src/index.js
++++ b/packages/avante-engine-sdk/src/index.js
+@@ -29,6 +29,7 @@
+      ./artifacts      docs, slides, sheets, dashboards, whiteboards, designs and images
+      ./images         full-size image generation and editing on free local lanes
+      ./settings       change app settings and show the result at once
++     ./voice          one reply, never silent, no claim without a check, own language
+      ./sandbox        the game core as data: scenes, prefabs, rules, level tool
+    --------------------------------------------------------------------------- */
+ 
+@@ -65,4 +66,5 @@ export * from "./fcc.js";
+ export * from "./artifacts.js";
+ export * from "./images.js";
+ export * from "./settings.js";
++export * from "./voice.js";
+ export * from "./sandbox.js";
+diff --git a/packages/avante-engine-sdk/src/voice.js b/packages/avante-engine-sdk/src/voice.js
+new file mode 100644
+index 000000000..3ca5bae42
+--- /dev/null
++++ b/packages/avante-engine-sdk/src/voice.js
+@@ -0,0 +1,232 @@
++/* ---------------------------------------------------------------------------
++   The voice — one turn is one reply, never silent, honest about checks, and
++   in the person's own language.
++
++   Three rules from the Buffy surface are enforced here, on top of the one
++   reply builder (`composeReply` in `ai-cli.js`):
++
++     1. Never silent. An interactive turn always has words: a greeting gets a
++        greeting, a task gets an ack and an answer, and an empty body gets the
++        one-line ack in the person's language instead of "".
++     2. Never claim done without a check. A completion word (done, fixed,
++        landed, tests pass…) is allowed only when the turn carries a passing
++        check; no check gives an honest "not done yet" line, and a failed check
++        is named. A negative phrase ("not done yet") is not a claim.
++     3. The person's own language. `detectLanguage()` reads scripts and common
++        words (Filipino, Spanish, French, German, Indonesian, Portuguese,
++        Chinese, Japanese, Korean, Arabic, Russian, Hindi, Thai, Vietnamese),
++        and the prompt carries one line naming that language. The fixed short
++        lines exist in the same languages; a language not covered falls back
++        to English.
++
++   Pure: no filesystem, no network, no clock.
++   --------------------------------------------------------------------------- */
++
++import { ackFor, composeReply, greetingFor, stripMarkup, thanksFor } from "./ai-cli.js";
++
++export const LANGUAGE_NAMES = Object.freeze({
++  en: "English",
++  tl: "Filipino/Tagalog",
++  es: "Spanish",
++  fr: "French",
++  de: "German",
++  id: "Indonesian",
++  pt: "Portuguese",
++  zh: "Chinese",
++  ja: "Japanese",
++  ko: "Korean",
++  ar: "Arabic",
++  ru: "Russian",
++  hi: "Hindi",
++  th: "Thai",
++  vi: "Vietnamese",
++});
++
++const WORDS = {
++  tl: ["ang", "mga", "ako", "ikaw", "siya", "salamat", "po", "opo", "oo", "hindi", "ba", "kumusta", "nang", "pero", "lang", "ito", "iyan", "mo", "ko", "niya", "tayo", "kami", "kayo", "sila", "magandang", "umaga", "hapon", "gabi", "paano", "saan", "bakit", "kailan", "ano", "sino", "gusto", "ayaw", "pwede", "paki"],
++  es: ["hola", "gracias", "por", "favor", "que", "como", "estas", "buenos", "dias", "si", "no", "pero", "para", "con", "una", "los", "las", "el", "la", "de", "en", "mi", "tu", "su", "muy", "bien", "quiero", "puedes", "ayuda", "cambiar", "modo", "oscuro"],
++  fr: ["bonjour", "merci", "pour", "quoi", "comment", "ça", "va", "oui", "non", "mais", "avec", "une", "les", "des", "le", "la", "de", "du", "mon", "ma", "est", "bien", "veux", "peux", "aider", "mode", "sombre"],
++  de: ["hallo", "danke", "bitte", "wie", "geht", "ja", "nein", "aber", "mit", "eine", "der", "die", "das", "und", "ist", "nicht", "ich", "du", "mein", "kannst", "hilfe", "änder", "modus", "dunkel"],
++  id: ["halo", "terima", "kasih", "apa", "kabar", "ya", "tidak", "tapi", "dengan", "yang", "dan", "di", "ini", "itu", "saya", "kamu", "bisa", "tolong", "ubah", "mode", "gelap"],
++  pt: ["olá", "ola", "obrigado", "obrigada", "por", "favor", "como", "você", "voce", "sim", "não", "nao", "mas", "com", "uma", "um", "os", "as", "de", "do", "da", "em", "eu", "pode", "ajuda", "mudar", "modo", "escuro"],
++  vi: ["xin", "chào", "chao", "cảm", "cám", "ơn", "bạn", "ban", "có", "không", "khong", "tôi", "toi", "và", "là", "đổi", "chế", "độ", "tối"],
++};
++
++const LETTERS = /[\p{L}]/u;
++
++/** Which language the person wrote in, by script first and then common words. */
++export function detectLanguage(text = "") {
++  const body = String(text ?? "");
++  if (!body.trim()) return { code: "en", name: LANGUAGE_NAMES.en, by: "empty" };
++  const counts = { zh: 0, ja: 0, ko: 0, ar: 0, ru: 0, hi: 0, th: 0 };
++  for (const ch of body) {
++    const code = ch.codePointAt(0);
++    if (code >= 0x3040 && code <= 0x30ff) counts.ja += 1;
++    else if (code >= 0x4e00 && code <= 0x9fff) counts.zh += 1;
++    else if (code >= 0xac00 && code <= 0xd7af) counts.ko += 1;
++    else if (code >= 0x0600 && code <= 0x06ff) counts.ar += 1;
++    else if (code >= 0x0400 && code <= 0x04ff) counts.ru += 1;
++    else if (code >= 0x0900 && code <= 0x097f) counts.hi += 1;
++    else if (code >= 0x0e00 && code <= 0x0e7f) counts.th += 1;
++  }
++  if (counts.ja >= 2) return { code: "ja", name: LANGUAGE_NAMES.ja, by: "script" };
++  if (counts.ko >= 2) return { code: "ko", name: LANGUAGE_NAMES.ko, by: "script" };
++  if (counts.ar >= 2) return { code: "ar", name: LANGUAGE_NAMES.ar, by: "script" };
++  if (counts.ru >= 2) return { code: "ru", name: LANGUAGE_NAMES.ru, by: "script" };
++  if (counts.hi >= 2) return { code: "hi", name: LANGUAGE_NAMES.hi, by: "script" };
++  if (counts.th >= 2) return { code: "th", name: LANGUAGE_NAMES.th, by: "script" };
++  if (counts.zh >= 2) return { code: "zh", name: LANGUAGE_NAMES.zh, by: "script" };
++
++  const words = body.toLowerCase().split(/[^\p{L}]+/u).filter((word) => word && LETTERS.test(word));
++  let best = { code: "en", score: 0 };
++  for (const [code, list] of Object.entries(WORDS)) {
++    const set = new Set(list);
++    let score = 0;
++    for (const word of words) if (set.has(word)) score += 1;
++    if (score > best.score) best = { code, score };
++  }
++  if (best.score >= 2 || (best.score === 1 && words.length <= 3)) {
++    return { code: best.code, name: LANGUAGE_NAMES[best.code], by: "words" };
++  }
++  return { code: "en", name: LANGUAGE_NAMES.en, by: "default" };
++}
++
++/** The one line a prompt carries so the model answers in the same language. */
++export function languageLine(text = "") {
++  const language = detectLanguage(text);
++  if (language.code === "en") return "Reply in the person's own language: English, short and plain, like a friend.";
++  return `Reply in the person's own language: ${language.name}. The person wrote in ${language.name}; keep it short and plain.`;
++}
++
++const LINES = {
++  en: { onIt: "on it", checking: "one sec, checking that", nothing: "i have nothing to add yet.", notChecked: "not done yet: no check ran. i will run the check and report what it says.", checkFailed: "not done yet: the check failed." },
++  tl: { onIt: "sige", checking: "sandali, titingnan ko", nothing: "wala pa akong masasabi.", notChecked: "hindi pa tapos: wala pang check na tumakbo. patatakbuhin ko at sasabihin ang resulta.", checkFailed: "hindi pa tapos: pumalya ang check." },
++  es: { onIt: "va", checking: "un momento, lo compruebo", nothing: "no tengo nada que añadir todavía.", notChecked: "aún no está hecho: no ha corrido ninguna comprobación. la ejecuto y te digo qué salió.", checkFailed: "aún no está hecho: la comprobación falló." },
++  fr: { onIt: "d'accord", checking: "un instant, je vérifie", nothing: "je n'ai rien à ajouter pour le moment.", notChecked: "pas encore terminé : aucune vérification n'a tourné. je la lance et je te dis ce qu'elle dit.", checkFailed: "pas encore terminé : la vérification a échoué." },
++  de: { onIt: "okay", checking: "einen Moment, ich prüfe das", nothing: "ich habe noch nichts hinzuzufügen.", notChecked: "noch nicht fertig: es lief keine Prüfung. ich starte sie und sage dir das Ergebnis.", checkFailed: "noch nicht fertig: die Prüfung ist fehlgeschlagen." },
++  id: { onIt: "siap", checking: "sebentar, saya cek", nothing: "belum ada yang perlu ditambahkan.", notChecked: "belum selesai: belum ada pemeriksaan yang jalan. saya jalankan dan kasih tahu hasilnya.", checkFailed: "belum selesai: pemeriksaan gagal." },
++  pt: { onIt: "certo", checking: "um momento, vou verificar", nothing: "não tenho nada a acrescentar por agora.", notChecked: "ainda não está feito: nenhuma verificação correu. vou correr e digo o que deu.", checkFailed: "ainda não está feito: a verificação falhou." },
++  zh: { onIt: "好的", checking: "稍等，我查一下", nothing: "暂时没有要补充的。", notChecked: "还没完成：还没跑检查。我跑一下再告诉你结果。", checkFailed: "还没完成：检查没通过。" },
++  ja: { onIt: "了解", checking: "ちょっと確認します", nothing: "今は付け足すことはありません。", notChecked: "まだ完了していません: チェックが走っていません。実行して結果を伝えます。", checkFailed: "まだ完了していません: チェックに失敗しました。" },
++  ko: { onIt: "알겠어요", checking: "잠깐 확인해 볼게요", nothing: "지금은 덧붙일 말이 없어요.", notChecked: "아직 끝나지 않았어요: 검사를 안 돌렸어요. 돌리고 결과를 알려줄게요.", checkFailed: "아직 끝나지 않았어요: 검사가 실패했어요." },
++  ar: { onIt: "حسناً", checking: "لحظة، أتحقق من ذلك", nothing: "لا شيء لأضيفه الآن.", notChecked: "لم يكتمل بعد: لم يجرِ أي تحقق. سأشغّله وأخبرك بالنتيجة.", checkFailed: "لم يكتمل بعد: فشل التحقق." },
++  ru: { onIt: "хорошо", checking: "секунду, проверяю", nothing: "пока нечего добавить.", notChecked: "ещё не готово: проверка не запускалась. запущу и скажу результат.", checkFailed: "ещё не готово: проверка не прошла." },
++  hi: { onIt: "ठीक है", checking: "एक सेकंड, जाँच रहा हूँ", nothing: "अभी कुछ जोड़ने को नहीं है।", notChecked: "अभी पूरा नहीं हुआ: कोई जाँच नहीं चली। मैं चलाकर बताता हूँ।", checkFailed: "अभी पूरा नहीं हुआ: जाँच विफल रही।" },
++  th: { onIt: "ได้เลย", checking: "เดี๋ยวขอตรวจสอบก่อน", nothing: "ยังไม่มีอะไรจะเพิ่มเติม", notChecked: "ยังไม่เสร็จ: ยังไม่ได้รันการตรวจสอบ เดี๋ยวรันแล้วบอกผล", checkFailed: "ยังไม่เสร็จ: การตรวจสอบไม่ผ่าน" },
++  vi: { onIt: "được", checking: "đợi chút, để tôi kiểm tra", nothing: "hiện chưa có gì để thêm.", notChecked: "chưa xong: chưa có kiểm tra nào chạy. tôi sẽ chạy và báo kết quả.", checkFailed: "chưa xong: kiểm tra đã thất bại." },
++};
++
++function linesFor(code) {
++  return LINES[code] || LINES.en;
++}
++
++/** A short line in the person's language, for callers that need words fast. */
++export function localLine(kind, text = "") {
++  const language = detectLanguage(text);
++  const lines = linesFor(language.code);
++  if (kind === "ack") {
++    if (greetingFor(text) || thanksFor(text)) return "";
++    return /[?？]$/.test(String(text).trim()) || /^(is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(String(text).trim())
++      ? lines.checking
++      : lines.onIt;
++  }
++  return lines[kind] || lines.nothing;
++}
++
++/* ------------------------------------------------------------ the check --- */
++
++const DONE_CLAIM = /(?:\b(?:done|fixed|finished|landed|shipped|completed|resolved|all green|tests? (?:pass|passed|green)|verified|it works|working now|deployed|built|ready|hecho|lista|listo|terminado|arreglado|fait|terminé|fini|fertig|gemacht|selesai|beres|feito|pronto|готово|сделано|xong)\b|完成|完了|できた|완료|끝났|تم|خلص|हो गया|पूरा|เสร็จ)/i;
++const NOT_CLAIM = /(?:\b(?:not|never|isn't|is not|aren't|are not|wasn't|was not|won't|will not|haven't|hasn't|didn't|doesn't|has not|have not|did not)\s+(?:yet\s+)?(?:done|fixed|finished|landed|shipped|completed|resolved|verified|green|passing|working|ready)\b|\bno\s+(?:está|esta)\s+(?:hecho|listo|terminado)|\bn['’]est pas\s+(?:fait|terminé)|\bnicht\s+(?:fertig|gemacht)|\bbelum\s+selesai|\bnão\s+(?:está|esta)\s+(?:feito|pronto)|не\s+готово|还没有完成|还没完成|まだ完了していません|아직\s+끝나지)/gi;
++
++/** Read the turn's check results into one evidence record. */
++export function checkEvidence(checks = []) {
++  const list = Array.isArray(checks) ? checks : checks ? [checks] : [];
++  const items = [];
++  for (const entry of list) {
++    if (!entry || typeof entry !== "object") continue;
++    const ran = entry.ran === true || entry.ran !== false && (entry.ok !== undefined || entry.passed !== undefined || entry.status !== undefined || entry.exitCode !== undefined);
++    if (!ran) continue;
++    const ok = entry.ok === true || entry.passed === true || entry.status === "pass" || entry.status === "passed" || entry.status === "ok" || entry.exitCode === 0;
++    items.push({
++      command: String(entry.command || entry.name || "check").replace(/\s+/g, " ").trim().slice(0, 120),
++      ok,
++      result: String(entry.result || entry.summary || (entry.exitCode !== undefined ? `exit ${entry.exitCode}` : ok ? "pass" : "fail")).replace(/\s+/g, " ").trim().slice(0, 160),
++    });
++  }
++  const passed = items.filter((item) => item.ok).length;
++  const failed = items.filter((item) => !item.ok);
++  return {
++    ran: items.length,
++    passed,
++    failed: failed.length,
++    ok: items.length > 0 && failed.length === 0,
++    items,
++    failedItems: failed,
++    line: items.length ? `checked: ${items.map((item) => `${item.command} (${item.ok ? "pass" : "fail"})`).join("; ")}` : "",
++  };
++}
++
++/** True when the text claims the work is done, false for a plain negative. */
++export function claimsDone(text = "") {
++  const stripped = String(text ?? "").replace(NOT_CLAIM, " ");
++  return DONE_CLAIM.test(stripped);
++}
++
++/** Guard one reply against an unchecked completion claim. */
++export function guardClaim({ reply = "", checks = [], language = null, prompt = "" } = {}) {
++  const code = language?.code || detectLanguage(prompt).code;
++  const lines = linesFor(code);
++  const evidence = checkEvidence(checks);
++  const claimed = claimsDone(reply);
++  if (!claimed) return { allowed: true, claimed: false, evidence, reply: String(reply || "") };
++  if (evidence.ok) {
++    const text = String(reply);
++    const withLine = /(?:^|\n)checked:\s/.test(text) ? text : `${text}\n\n${evidence.line}`;
++    return { allowed: true, claimed: true, evidence, reply: withLine };
++  }
++  const detail = evidence.failedItems[0];
++  const honesty = detail
++    ? `${lines.checkFailed} (${detail.command}: ${detail.result})`
++    : lines.notChecked;
++  return { allowed: false, claimed: true, evidence, reply: honesty };
++}
++
++/**
++ * The one reply for a turn: never silent, one message, honest about checks and
++ * in the person's language.
++ *
++ * `checks` is a check result or a list of them:
++ *   { ran: true, ok: true, command: "node --test scripts/test-ava-voice.mjs", result: "6 passed" }
++ * A claim without a passing check is replaced by an honest line; a passing
++ * check adds `checked: <command> (pass)` so the done claim always carries its
++ * proof.
++ */
++export function voiceReply({ prompt = "", ack = "", body = "", quip = "", checks = [], language = null } = {}) {
++  const lang = language && language.code ? language : detectLanguage(prompt);
++  const lines = linesFor(lang.code);
++  const asked = String(prompt ?? "").trim();
++  const fallbackAck = greetingFor(asked) || thanksFor(asked)
++    ? ""
++    : ack || (lines.onIt || ackFor(asked)) || ackFor(asked);
++  let reply = composeReply({ ack: fallbackAck, body: stripMarkup(body), quip, prompt: asked });
++  if (!String(reply || "").trim()) reply = fallbackAck || lines.nothing;
++  const guarded = guardClaim({ reply, checks, language: lang, prompt: asked });
++  const evidence = guarded.evidence;
++  return {
++    reply: guarded.reply,
++    language: { code: lang.code, name: lang.name || LANGUAGE_NAMES[lang.code] || "English" },
++    claim: { claimed: guarded.claimed, allowed: guarded.allowed },
++    check: evidence,
++    silent: false,
++    replies: 1,
++  };
++}
++
++/** The three voice rules as prompt lines, with the person's language named. */
++export function voiceSystemRules(personText = "") {
++  return [
++    languageLine(personText),
++    "One turn is one reply and never silent: if there is nothing to add, say so in one line.",
++    "Never claim something is done, fixed, landed or passing unless a check ran in this turn and its result is in the reply.",
++  ];
++}
+diff --git a/packages/avante-engine-sdk/types/index.d.ts b/packages/avante-engine-sdk/types/index.d.ts
+index deea8ccf0..f2ef4f067 100644
+--- a/packages/avante-engine-sdk/types/index.d.ts
++++ b/packages/avante-engine-sdk/types/index.d.ts
+@@ -28,6 +28,7 @@ export * from "./fcc.js";
+ export * from "./artifacts.js";
+ export * from "./images.js";
+ export * from "./settings.js";
++export * from "./voice.js";
+ // `policy`'s `Lane` and `score`'s `Lane` are different types with one name, so
+ // policy is a subpath import (`@avante/engine-sdk/policy`), never a barrel
+ // member — the same treatment `model`'s `Signal` gets below.
+diff --git a/packages/avante-engine-sdk/types/voice.d.ts b/packages/avante-engine-sdk/types/voice.d.ts
+new file mode 100644
+index 000000000..32a531ae6
+--- /dev/null
++++ b/packages/avante-engine-sdk/types/voice.d.ts
+@@ -0,0 +1,44 @@
++export interface VoiceLanguage {
++  code: string;
++  name: string;
++  by?: string;
++}
++
++export interface VoiceCheck {
++  ran: boolean;
++  ok: boolean;
++  command: string;
++  result: string;
++}
++
++export interface CheckEvidence {
++  ran: number;
++  passed: number;
++  failed: number;
++  ok: boolean;
++  items: { command: string; ok: boolean; result: string }[];
++  failedItems: { command: string; ok: boolean; result: string }[];
++  line: string;
++}
++
++export declare const LANGUAGE_NAMES: Record<string, string>;
++export declare function detectLanguage(text?: string): VoiceLanguage;
++export declare function languageLine(text?: string): string;
++export declare function localLine(kind: "ack" | "onIt" | "checking" | "nothing" | "notChecked" | "checkFailed", text?: string): string;
++export declare function checkEvidence(checks?: unknown): CheckEvidence;
++export declare function claimsDone(text?: string): boolean;
++export declare function guardClaim(options?: { reply?: string; checks?: unknown; language?: VoiceLanguage | null; prompt?: string }): {
++  allowed: boolean;
++  claimed: boolean;
++  evidence: CheckEvidence;
++  reply: string;
++};
++export declare function voiceReply(options?: { prompt?: string; ack?: string; body?: string; quip?: string; checks?: unknown; language?: VoiceLanguage | null }): {
++  reply: string;
++  language: { code: string; name: string };
++  claim: { claimed: boolean; allowed: boolean };
++  check: CheckEvidence;
++  silent: false;
++  replies: 1;
++};
++export declare function voiceSystemRules(personText?: string): string[];
+diff --git a/scripts/ava-voice.mjs b/scripts/ava-voice.mjs
+new file mode 100644
+index 000000000..1ee552f20
+--- /dev/null
++++ b/scripts/ava-voice.mjs
+@@ -0,0 +1,93 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   ava-voice — one reply, never silent, no claim without a check, the person's
++   own language.
++
++     node scripts/ava-voice.mjs --language "Salamat po, kumusta ka?"
++     node scripts/ava-voice.mjs --reply --prompt "add a bench row" --body "done, tests pass" [--check "node --test|pass"]
++     node scripts/ava-voice.mjs --check
++
++   `--check` proves the three rules the engine owns: composeReply never returns
++   an empty turn, a completion claim without a passing check is replaced by an
++   honest line, a passing check keeps the claim and names the check, and the
++   language line plus the voice rules are in the bot prompt.
++   --------------------------------------------------------------------------- */
++
++import {
++  VOICE_RULES, botSystemPrompt, composeReply,
++} from "../packages/avante-engine-sdk/src/ai-cli.js";
++import {
++  checkEvidence, claimsDone, detectLanguage, guardClaim, languageLine, localLine, voiceReply, voiceSystemRules,
++} from "../packages/avante-engine-sdk/src/voice.js";
++
++function parseCheckSpec(spec) {
++  const [command, result = "pass"] = String(spec).split("|");
++  return { ran: true, ok: result !== "fail", command, result };
++}
++
++function runCheck() {
++  const problems = [];
++  const rules = VOICE_RULES.join(" ");
++  if (!/person's own language/i.test(rules)) problems.push("VOICE_RULES has no language rule");
++  if (!/never silent/i.test(rules)) problems.push("VOICE_RULES has no never-silent rule");
++  if (!/Never claim .* unless a check ran/i.test(rules)) problems.push("VOICE_RULES has no check-before-done rule");
++  if (!/person's own language/i.test(botSystemPrompt({}))) problems.push("botSystemPrompt does not carry the language rule");
++  const silent = composeReply({ prompt: "add a bench row please" });
++  if (!String(silent).trim()) problems.push("composeReply returned an empty reply for a task");
++  const noCheck = voiceReply({ prompt: "add a bench row", body: "done, tests pass", checks: [] });
++  if (!/not done yet/i.test(noCheck.reply) || noCheck.claim.allowed) problems.push("a claim without a check was not blocked");
++  const passed = voiceReply({ prompt: "add a bench row", body: "done, tests pass", checks: { ran: true, ok: true, command: "node --test", result: "6 passed" } });
++  if (!passed.claim.allowed || !/checked: node --test \(pass\)/.test(passed.reply)) problems.push("a passing check did not keep the claim with its evidence");
++  const failed = voiceReply({ prompt: "add a bench row", body: "done, fixed", checks: { ran: true, ok: false, command: "node --test", result: "1 failed" } });
++  if (failed.claim.allowed || !/check failed/i.test(failed.reply)) problems.push("a failed check did not block the claim");
++  const tl = voiceReply({ prompt: "Salamat po, kumusta ka?", body: "" });
++  if (tl.language.code !== "tl" || !tl.reply.trim()) problems.push("the Filipino sample did not answer in Filipino");
++  if (voiceSystemRules("hola, gracias por tu ayuda").length !== 3) problems.push("voiceSystemRules did not return three lines");
++  if (!claimsDone("all green") || claimsDone("not done yet")) problems.push("claimsDone misread a claim or a negative");
++  if (!languageLine("Salamat po").includes("person's own language")) problems.push("languageLine lost its framing");
++  if (checkEvidence([{ ran: true, ok: true }]).ok !== true) problems.push("checkEvidence misread a pass");
++  if (!detectLanguage("gracias por favor").name) problems.push("detectLanguage has no name");
++  if (!localLine("ack", "hi")) problems.push("a greeting was given an ack");
++  if (problems.length) {
++    for (const problem of problems) console.error(`ava-voice: ${problem}`);
++    return 1;
++  }
++  console.log("ava-voice: ok — one reply, never silent, no claim without a check, language line present");
++  return 0;
++}
++
++function main() {
++  const args = process.argv.slice(2);
++  if (args.includes("--check")) return runCheck();
++  const value = (name) => {
++    const at = args.indexOf(`--${name}`);
++    return at >= 0 ? args[at + 1] ?? "" : "";
++  };
++  if (args.includes("--language")) {
++    const text = value("language");
++    const language = detectLanguage(text);
++    if (args.includes("--json")) console.log(JSON.stringify({ language, line: languageLine(text) }, null, 2));
++    else console.log(`${language.code} — ${language.name}\n${languageLine(text)}`);
++    return 0;
++  }
++  if (args.includes("--reply")) {
++    const checks = [];
++    for (let i = 0; i < args.length; i += 1) {
++      if (args[i] === "--check" && args[i + 1]) checks.push(parseCheckSpec(args[i + 1]));
++    }
++    const out = voiceReply({
++      prompt: value("prompt"),
++      ack: value("ack"),
++      body: value("body"),
++      quip: value("quip"),
++      checks,
++    });
++    if (args.includes("--json")) console.log(JSON.stringify(out, null, 2));
++    else console.log(out.reply);
++    return 0;
++  }
++  console.error('usage: ava-voice --language "<text>" | --reply --prompt "<text>" --body "<text>" [--check "cmd|pass"] | --check');
++  return 2;
++}
++
++process.exitCode = main();
+diff --git a/scripts/test-ava-voice.mjs b/scripts/test-ava-voice.mjs
+new file mode 100644
+index 000000000..dea887f75
+--- /dev/null
++++ b/scripts/test-ava-voice.mjs
+@@ -0,0 +1,148 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   test-ava-voice — the voice, held to the four rules.
++
++   The named properties:
++   - one turn is one reply and never silent (200+ random turns, plus the empty
++     body case that used to return "");
++   - never claim done without a check: no check → honest line, failed check →
++     names the failure, passing check → keeps the claim and shows the check;
++   - the reply is in the person's own language for the languages it knows;
++   - the prompt carries the language, never-silent and check-before-done rules.
++
++   Invariants touched: composeReply/voiceReply total over inputs (always a
++   non-empty string); a done claim implies a passing check in the same reply.
++   --------------------------------------------------------------------------- */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { execFileSync } from "node:child_process";
++
++import { VOICE_RULES, botSystemPrompt, composeReply } from "../packages/avante-engine-sdk/src/ai-cli.js";
++import {
++  LANGUAGE_NAMES, checkEvidence, claimsDone, detectLanguage, guardClaim, languageLine, localLine, voiceReply, voiceSystemRules,
++} from "../packages/avante-engine-sdk/src/voice.js";
++
++function seeded(seed = 1) {
++  let state = seed >>> 0;
++  return () => {
++    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
++    return state / 4294967296;
++  };
++}
++
++const PROMPTS = [
++  "hi", "thanks", "are you doing the updates", "add a bench row", "fix the build",
++  "what changed tonight", "Salamat po, kumusta ka?", "hola, como estas?", "dark mode",
++  "", "   ", "?", "3", "ship it", "check the tests",
++];
++const BODIES = ["", "on it", "done", "it works", "all green", "fixed the router, tests pass", "there is nothing to add", "not done yet", "the check failed", "maybe later"];
++
++test("the prompt carries the voice rules: one reply, never silent, no claim without a check, own language", () => {
++  const rules = VOICE_RULES.join(" ");
++  assert.match(rules, /person's own language/i);
++  assert.match(rules, /never silent/i);
++  assert.match(rules, /Never claim .* unless a check ran/i);
++  assert.match(rules, /email/i, "the old no-referral rule still holds");
++  const prompt = botSystemPrompt({});
++  assert.match(prompt, /person's own language/i);
++  assert.match(prompt, /never silent/i);
++  assert.match(prompt, /unless a check ran/i);
++  const lines = voiceSystemRules("hola, gracias por favor");
++  assert.equal(lines.length, 3);
++  assert.match(lines[0], /person's own language/);
++});
++
++test("property: an interactive turn is never silent — composeReply and voiceReply always return words", () => {
++  // This exact case returned "" before the fix: a task with no body and no ack.
++  const fixed = composeReply({ prompt: "add a bench row please" });
++  assert.ok(fixed.trim().length > 0, "composeReply never returns an empty reply for a task");
++  assert.equal(composeReply({ prompt: "hi" }), "hey", "a greeting is still one warm line");
++  assert.equal(composeReply({ prompt: "thanks" }), "any time");
++  const rng = seeded(21);
++  for (let i = 0; i < 250; i += 1) {
++    const prompt = PROMPTS[Math.floor(rng() * PROMPTS.length)];
++    const body = BODIES[Math.floor(rng() * BODIES.length)];
++    const ack = rng() > 0.5 ? "on it" : "";
++    const out = voiceReply({ prompt, body, ack });
++    assert.equal(typeof out.reply, "string");
++    assert.ok(out.reply.trim().length > 0, `silent turn: prompt=${JSON.stringify(prompt)} body=${JSON.stringify(body)}`);
++    assert.equal(out.silent, false);
++    assert.equal(out.replies, 1);
++    assert.ok(out.language.code in LANGUAGE_NAMES);
++  }
++});
++
++test("property: never claim done without a check", () => {
++  const noCheck = voiceReply({ prompt: "ship the router", body: "done — fixed it, tests pass and it works" });
++  assert.equal(noCheck.claim.claimed, true);
++  assert.equal(noCheck.claim.allowed, false, "a claim with no check is not allowed");
++  assert.match(noCheck.reply, /not done yet/);
++  assert.equal(/tests pass|it works|fixed it/i.test(noCheck.reply), false, "the unchecked claim is not repeated");
++
++  const failed = voiceReply({ prompt: "ship it", body: "done, all green", checks: { ran: true, ok: false, command: "node --test", result: "1 failed" } });
++  assert.equal(failed.claim.allowed, false);
++  assert.match(failed.reply, /check failed/);
++  assert.match(failed.reply, /node --test/);
++
++  const passed = voiceReply({ prompt: "ship it", body: "done, the router is fixed", checks: { ran: true, ok: true, command: "node --test scripts/test-ava.mjs", result: "9 passed" } });
++  assert.equal(passed.claim.allowed, true);
++  assert.match(passed.reply, /done, the router is fixed/);
++  assert.match(passed.reply, /checked: node --test scripts\/test-ava\.mjs \(pass\)/);
++
++  const plain = voiceReply({ prompt: "say something", body: "here is what i found in the ledger" });
++  assert.equal(plain.claim.claimed, false);
++  assert.equal(plain.claim.allowed, true);
++  assert.match(plain.reply, /ledger/);
++
++  assert.equal(claimsDone("all green"), true);
++  assert.equal(claimsDone("not done yet"), false);
++  assert.equal(claimsDone("i have not finished"), false);
++  assert.equal(claimsDone("the check failed, so it is not fixed"), false);
++  assert.equal(guardClaim({ reply: "done", checks: [{ ran: false }] }).allowed, false);
++  assert.equal(guardClaim({ reply: "verified", checks: [{ ran: true, exitCode: 0, command: "cargo test" }] }).allowed, true);
++  assert.equal(checkEvidence([{ ran: true, ok: true }, { ran: true, ok: false }]).ok, false);
++  assert.equal(checkEvidence([]).ok, false);
++});
++
++test("property: the reply is in the person's own language", () => {
++  const samples = [
++    ["Salamat po, kumusta ka?", "tl"],
++    ["hola, gracias por tu ayuda", "es"],
++    ["bonjour, merci pour votre aide", "fr"],
++    ["hallo, danke für die Hilfe bitte", "de"],
++    ["halo, terima kasih, apa kabar", "id"],
++    ["olá, obrigado pela ajuda por favor", "pt"],
++    ["你好，请问怎么设置", "zh"],
++    ["こんにちは、ありがとうございます", "ja"],
++    ["안녕하세요 감사합니다", "ko"],
++    ["مرحبا، شكرا على المساعدة", "ar"],
++    ["привет, спасибо за помощь", "ru"],
++    ["नमस्ते, मदद के लिए धन्यवाद", "hi"],
++    ["xin chào, cảm ơn bạn", "vi"],
++    ["hello, how are you today", "en"],
++    ["", "en"],
++  ];
++  for (const [text, code] of samples) {
++    assert.equal(detectLanguage(text).code, code, `${JSON.stringify(text)} is ${code}`);
++    assert.match(languageLine(text), /person's own language/);
++  }
++  assert.match(languageLine("Salamat po"), /Filipino\/Tagalog/);
++  const tl = voiceReply({ prompt: "Salamat po, kumusta ka?", body: "" });
++  assert.equal(tl.language.code, "tl");
++  assert.equal(tl.reply, "sige", "the silent Filipino turn gets a Filipino ack");
++  assert.equal(localLine("ack", "hola, como estas"), "un momento, lo compruebo");
++  assert.equal(localLine("ack", "hey"), "", "a greeting gets no ack");
++  const es = voiceReply({ prompt: "arregla el router", body: "listo, ya está hecho", checks: [] });
++  assert.equal(es.language.code, "es");
++  assert.match(es.reply, /aún no está hecho/, "the honest line is in Spanish");
++});
++
++test("the voice CLI guard runs and prints one ok line", () => {
++  const out = execFileSync(process.execPath, ["scripts/ava-voice.mjs", "--check"], { encoding: "utf8" });
++  assert.match(out, /ava-voice: ok/);
++  const language = execFileSync(process.execPath, ["scripts/ava-voice.mjs", "--language", "Salamat po"], { encoding: "utf8" });
++  assert.match(language, /^tl — Filipino\/Tagalog/);
++  const reply = execFileSync(process.execPath, ["scripts/ava-voice.mjs", "--reply", "--prompt", "ship it", "--body", "done, tests pass"], { encoding: "utf8" });
++  assert.match(reply, /not done yet/);
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index 3ba8623e3..b8f0e6a03 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -48,6 +48,9 @@ const PARTS = [
+   { id: "guards-settings", command: "node", args: ["scripts/ava-settings.mjs", "check"] },
+   // The settings properties: synchronous apply, atomic refusal, idempotence, round-trip.
+   { id: "settings", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-settings.mjs"] },
++  // Voice: one reply, never silent, no claim without a check, own language.
++  { id: "guards-voice", command: "node", args: ["scripts/ava-voice.mjs", "--check"] },
++  { id: "voice", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-voice.mjs"] },
+   // A cart store must be append-only, one store per cart, and hold no card.
+   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
+   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
