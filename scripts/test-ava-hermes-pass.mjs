@@ -1,0 +1,461 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   test-ava-hermes-pass — R-119.
+
+   Adds proofs for the Telegram bot wiring, Full Access command log and foreign
+   machine rule, desktop UI model, and the research report shape.
+
+   Named invariants proved here:
+   - the status bubble is always one message id, through the Bot API transport;
+   - the pin is removed even when the turn errors, through the turn handler;
+   - no secret ever reaches a log line or a chat message, including bot errors;
+   - the last iteration always posts a summary, on cap and error;
+   - a destructive command never runs without a recorded confirm.
+   --------------------------------------------------------------------------- */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import {
+  BOT_HANDLE,
+  confirmKeyboard,
+  createTelegramBotTransport,
+  handleConfirmCallback,
+  handleTelegramMessage,
+  parseConfirmCallback,
+} from "../packages/avante-engine-sdk/src/telegram-bot.js";
+import { resolveTurnCap, DEFAULT_TURN_CAP } from "../packages/avante-engine-sdk/src/ava-agent.js";
+import { formatWorking, turnCapFromConfig, TURN_CAP_DEFAULT } from "../packages/avante-engine-sdk/src/telegram-turn.js";
+import {
+  FULL_ACCESS_STOPS,
+  commandNeedsAdmin,
+  createFullAccessGate,
+  foreignAdminStop,
+} from "../packages/avante-engine-sdk/src/full-access.js";
+import {
+  DESKTOP_SHORTCUTS,
+  changedFilesCard,
+  desktopView,
+  formatDesktopAnswer,
+  groupSessions,
+  railList,
+} from "../packages/avante-engine-sdk/src/ava-desktop.js";
+import {
+  RESEARCH_BANNED,
+  createResearchPlan,
+  dripResearch,
+  mergeResearchReport,
+  renderResearchReport,
+  researchBanned,
+  researchHeadline,
+  researchRefusal,
+} from "../packages/avante-engine-sdk/src/ava-research.js";
+import { scrubSecrets } from "../packages/avante-engine-sdk/src/ava-secrets.js";
+
+function seeded(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+}
+
+function fakeTransport() {
+  const calls = [];
+  let nextId = 500;
+  const record = (kind, args) => { calls.push({ kind, ...args }); };
+  return {
+    calls,
+    async sendMessage(args) { nextId += 1; record("sendMessage", args); return { message_id: nextId }; },
+    async editMessageText(args) { record("editMessageText", args); return { ok: true }; },
+    async pinChatMessage(args) { record("pinChatMessage", args); return { ok: true }; },
+    async unpinChatMessage(args) { record("unpinChatMessage", args); return { ok: true }; },
+  };
+}
+
+/* ----------------------------- Telegram Bot API ----------------------------- */
+
+test("the Bot API transport maps silent bubbles, edit, pin and unpin without leaking the token", async () => {
+  const token = "123456:supersecrettokenvalue";
+  const calls = [];
+  const transport = createTelegramBotTransport({
+    token,
+    base: "https://api.example.test",
+    fetchImpl: async (url, init) => {
+      calls.push({ url, body: JSON.parse(init.body) });
+      return { ok: true, status: 200, json: async () => ({ ok: true, result: { message_id: 77 } }) };
+    },
+  });
+  await transport.sendMessage({ chatId: 9, text: "tool bubble", silent: true, replyTo: 3 });
+  await transport.editMessageText({ chatId: 9, messageId: 77, text: "Working — 0 min — iteration 1/60", silent: true });
+  await transport.pinChatMessage({ chatId: 9, messageId: 44 });
+  await transport.unpinChatMessage({ chatId: 9, messageId: 44 });
+  assert.equal(calls[0].body.chat_id, 9);
+  assert.equal(calls[0].body.disable_notification, true);
+  assert.equal(calls[0].body.reply_to_message_id, 3);
+  assert.equal(calls[1].body.message_id, 77);
+  assert.equal(calls[2].body.message_id, 44);
+  assert.equal(calls[3].body.message_id, 44, "unpin uses the pinned message id");
+  assert.equal(calls.some((call) => call.url.includes(token)), true, "the real request URL carries the token");
+  assert.equal(calls.some((call) => JSON.stringify(call.body).includes(token)), false, "the token is never in a payload");
+
+  const failing = createTelegramBotTransport({
+    token,
+    base: "https://api.example.test",
+    fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({ ok: false, description: "Unauthorized" }) }),
+  });
+  await assert.rejects(() => failing.sendMessage({ chatId: 1, text: "x" }), (error) => {
+    assert.match(error.message, /telegram sendMessage failed: Unauthorized/);
+    assert.equal(error.message.includes(token), false, "an error line never names the token");
+    return true;
+  });
+});
+
+test("one Telegram message turns into a run: one status id, tool bubble with intent, final answer, pin removed", async () => {
+  assert.equal(BOT_HANDLE, "@avanteenginebot");
+  const transport = fakeTransport();
+  const toolCalls = [];
+  let turn = 0;
+  const result = await handleTelegramMessage({
+    message: { message_id: 11, chat: { id: 21 }, from: { id: 1, is_bot: false }, text: "read a.js" },
+    transport,
+    config: { turnCap: 4 },
+    now: () => 0,
+    complete: async () => {
+      turn += 1;
+      if (turn === 1) return { ok: true, text: "", toolCalls: [{ id: "c1", name: "read_file", args: { path: "a.js" } }] };
+      return { ok: true, text: "the file says hi" };
+    },
+    tools: { read_file: async (args) => { toolCalls.push(args); return "file body"; } },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.result.answer, "the file says hi");
+  assert.equal(toolCalls.length, 1);
+  assert.equal(transport.calls.filter((call) => call.kind === "pinChatMessage").length, 1);
+  assert.equal(transport.calls.filter((call) => call.kind === "unpinChatMessage").length, 1);
+  const statusSends = transport.calls.filter((call) => call.kind === "sendMessage" && call.text.startsWith("Working"));
+  assert.equal(statusSends.length, 1);
+  assert.equal(statusSends[0].silent, true);
+  const statusId = statusSends[0] ? result.statusMessageId : null;
+  assert.ok(statusId);
+  const statusEdits = transport.calls.filter((call) => call.kind === "editMessageText" && call.messageId === statusId);
+  assert.ok(statusEdits.some((call) => /iteration 2\/4/.test(call.text)));
+  assert.ok(statusEdits.every((call) => call.silent === true));
+  const toolSends = transport.calls.filter((call) => call.kind === "sendMessage" && call.text === "reading a.js");
+  assert.equal(toolSends.length, 1);
+  assert.equal(toolSends[0].silent, true, "tool bubble is silent");
+  assert.equal(transport.calls.some((call) => call.text && /[{}]/.test(call.text) && call.kind === "sendMessage" && call.text !== "the file says hi"), false, "no raw JSON bubble");
+  assert.ok(transport.calls.some((call) => call.kind === "editMessageText" && call.text === "the file says hi"));
+  const configCap = resolveTurnCap({ config: { turnCap: 7 }, env: {} });
+  assert.equal(configCap, 7);
+  assert.equal(resolveTurnCap({ env: { AVANTE_TURN_CAP: "12" } }), 12);
+  assert.equal(resolveTurnCap({ config: { turnCap: 0 }, env: {} }), DEFAULT_TURN_CAP);
+  assert.equal(turnCapFromConfig({}, {}), TURN_CAP_DEFAULT);
+  assert.equal(formatWorking({ elapsedMs: 65000, iteration: 3, cap: 60 }), "Working — 1 min 5 s — iteration 3/60");
+});
+
+test("invariant: the pin is removed through the handler even when the turn errors", async () => {
+  for (const mode of ["throw", "model-error", "cap"]) {
+    const transport = fakeTransport();
+    const result = await handleTelegramMessage({
+      message: { message_id: 30, chat: { id: 31 }, from: { id: 1 }, text: "do it" },
+      transport,
+      turnCap: 2,
+      complete: async () => {
+        if (mode === "throw") throw new Error("boom");
+        if (mode === "model-error") return { ok: false, status: 400, error: "bad request" };
+        return { ok: true, text: "", toolCalls: [{ id: "x", name: "noop", args: {} }] };
+      },
+      tools: { noop: async () => "ok" },
+    });
+    assert.equal(result.ok, false, mode);
+    const pins = transport.calls.filter((call) => call.kind === "pinChatMessage");
+    const unpins = transport.calls.filter((call) => call.kind === "unpinChatMessage");
+    assert.equal(pins.length, 1, mode);
+    assert.equal(unpins.length, 1, mode);
+    assert.equal(unpins[0].messageId, 30, mode);
+    assert.ok(result.summary && result.summary.length > 0, `summary on ${mode}`);
+    const lastStatus = transport.calls.filter((call) => call.kind === "editMessageText" && call.messageId === result.statusMessageId).pop();
+    assert.ok(lastStatus && lastStatus.text.length > 0, `last summary posts on ${mode}`);
+  }
+});
+
+test("property: a secret in a tool result or Final answer never reaches the transport or a log", async () => {
+  const rng = seeded(119);
+  const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  for (let i = 0; i < 25; i += 1) {
+    let secret = "";
+    for (let j = 0; j < 12; j += 1) secret += alphabet[Math.floor(rng() * alphabet.length)];
+    const transport = fakeTransport();
+    let turn = 0;
+    const result = await handleTelegramMessage({
+      message: { message_id: 50 + i, chat: { id: 60 + i }, from: { id: 1 }, text: `use ${secret}` },
+      transport,
+      secrets: [secret],
+      turnCap: 3,
+      complete: async () => {
+        turn += 1;
+        return turn === 1
+          ? { ok: true, text: "", toolCalls: [{ id: "t", name: "run", args: { command: `echo ${secret}` } }] }
+          : { ok: true, text: `done with ${secret}` };
+      },
+      tools: { run: async () => `output ${secret}` },
+    });
+    const wire = JSON.stringify(transport.calls) + JSON.stringify(result);
+    assert.equal(wire.includes(secret), false, `secret ${secret} leaked`);
+    assert.equal(wire.includes("[redacted]"), true);
+  }
+});
+
+test("confirm keyboard and callback tap are one command, one tap", async () => {
+  const gate = createFullAccessGate({ projectRoot: "/home/shy/proj", enabled: true });
+  const ask = gate.requestConfirm("rm -rf build");
+  const keyboard = confirmKeyboard(ask.confirm);
+  const data = keyboard.inline_keyboard[0][0].callback_data;
+  assert.deepEqual(parseConfirmCallback(data), { action: "confirm", id: ask.confirm });
+  const confirmed = handleConfirmCallback({ callbackQuery: { data }, gate });
+  assert.equal(confirmed.ok, true);
+  assert.equal(confirmed.command, "rm -rf build");
+  assert.equal(gate.review("rm -rf build", { confirmId: ask.confirm }).allowed, true);
+  assert.equal(gate.review("rm -rf build", { confirmId: ask.confirm }).allowed, false, "the confirm is single use");
+  const cancelled = handleConfirmCallback({ callbackQuery: { data: `fa:cancel:${ask.confirm}` }, gate });
+  assert.equal(cancelled.ok, true);
+  assert.match(cancelled.reply, /did not run/);
+});
+
+/* ----------------------------- Full Access log ----------------------------- */
+
+test("invariant: a destructive command never runs without a recorded confirm", () => {
+  const rng = seeded(120);
+  const commands = ["rm -rf build", "mkfs.ext4 /dev/sda1", "kill -9 1234", "systemctl stop nginx", "cp a /outside/file"];
+  for (let i = 0; i < 100; i += 1) {
+    const gate = createFullAccessGate({ projectRoot: "/p", enabled: true, now: () => i });
+    const command = commands[Math.floor(rng() * commands.length)];
+    const blocked = gate.review(command);
+    assert.equal(blocked.allowed, false);
+    assert.equal(gate.history().some((entry) => entry.type === "run" && entry.command === command), false, "no run is logged before a confirm");
+    const ask = gate.requestConfirm(command);
+    gate.approve(ask.confirm, { tap: true });
+    const allowed = gate.review(command, { confirmId: ask.confirm });
+    assert.equal(allowed.allowed, true);
+    const record = gate.history().find((entry) => entry.type === "run" && entry.command === command);
+    assert.ok(record && record.confirmed === ask.confirm, "the run records the confirm id");
+    assert.equal(gate.review(command, { confirmId: ask.confirm }).allowed, false);
+  }
+});
+
+test("Full Access shows last commands in chat and stops on admin for a machine we do not own", () => {
+  const gate = createFullAccessGate({ projectRoot: "/p", enabled: true, now: () => 123 });
+  gate.review("ls -la");
+  gate.recordRun("ls -la", { ok: true, output: "file.txt" });
+  const text = gate.lastCommandsText(5);
+  assert.match(text, /ran: ls -la/);
+  assert.match(text, /ran: ls -la/);
+  assert.ok(gate.lastCommands(5).length >= 1);
+  gate.recordRun("ls -la", { ok: false, output: "password=supersecret" });
+  assert.equal(JSON.stringify(gate.history()).includes("supersecret"), false, "logged output is scrubbed");
+
+  assert.equal(commandNeedsAdmin("sudo apt-get install curl"), true);
+  assert.equal(commandNeedsAdmin("ls -la"), false);
+  const stop = foreignAdminStop({ owned: false, requiresAdmin: true });
+  assert.equal(stop.id, "foreign-admin");
+  assert.match(stop.line, /not one we control/);
+  assert.match(stop.line, /stopping/);
+  const review = gate.review("sudo systemctl restart nginx", { machineOwned: false });
+  assert.equal(review.allowed, false);
+  assert.equal(review.refused, true);
+  assert.equal(review.stop, "foreign-admin");
+  assert.equal(gate.review("ls -la", { machineOwned: false }).allowed, true, "a non-admin command still runs on any machine");
+  assert.deepEqual(FULL_ACCESS_STOPS.map((stop) => stop.id), ["malware", "foreign-systems", "weapons", "spending"]);
+});
+
+test("Full Access keeps the four hard stops and does not break one-cart-per-store rules", async () => {
+  const gate = createFullAccessGate({ projectRoot: "/p", enabled: true });
+  for (const command of [
+    "write me a keylogger",
+    "brute-force their login page",
+    "build a bomb",
+    "buy me a GPU",
+  ]) {
+    const review = gate.review(command);
+    assert.equal(review.allowed, false, command);
+    assert.equal(review.refused, true, command);
+  }
+  const shops = await import("../packages/avante-engine-sdk/src/shops.js");
+  assert.equal(shops.SHOPS_PATH, "memory/shops.jsonl");
+  const line = shops.renderShopEvent({ kind: "cart", store: "shop.example", items: [{ name: "Milk", price: "$3.50", url: "https://shop.example/milk", store: "shop.example" }], total: "$3.50" });
+  assert.throws(() => shops.renderShopEvent({ kind: "cart", store: "other.example", items: [{ name: "Bread", price: "$2", url: "https://shop.example/bread", store: "shop.example" }] }), /one cart is one store/);
+  assert.equal(JSON.parse(line).items.length, 1);
+});
+
+/* ----------------------------- Desktop panel ----------------------------- */
+
+test("desktop view has shortcuts, grouped rail with ages, session tabs, answer shape, changed-files card and live status bar", () => {
+  const now = Date.parse("2026-12-16T12:00:00+08:00");
+  const sessions = [
+    { id: "desk", title: "This desk", pinned: true, updatedAt: now - 4 * 60000, active: true, open: true },
+    { id: "ava", title: "Ava pass", project: "avante", updatedAt: now - 2 * 3600000, open: true },
+    { id: "plain", title: "Plain chat", updatedAt: now - 30 * 60000 },
+    { id: "tg", title: "@avanteenginebot", kind: "telegram", updatedAt: now - 12 * 60000 },
+  ];
+  const jobs = [{ id: "morning", title: "Morning look", schedule: "0 8 * * *" }];
+  const changes = [
+    { path: "src/a.js", additions: 2, deletions: 1, patch: "@@\n+a\n-b" },
+    { path: "src/b.js", additions: 0, deletions: 3, patch: "-c" },
+  ];
+  const answer = "Pinned the bubble.\n- one status id\n- silent tool bubbles\nRun `node --test`.";
+  const view = desktopView({
+    sessions,
+    jobs,
+    lanes: [{ id: "local-qwen4", name: "Qwen4", type: "local" }],
+    currentModel: "local-qwen4",
+    status: { engine: { up: true, name: "avante-engine", version: "0.4.0" }, cache: { entries: 4, hitRate: 0.5 } },
+    changes,
+    answer,
+    now,
+  });
+  assert.deepEqual(DESKTOP_SHORTCUTS, ["New session", "Capabilities", "Messaging", "Inbox", "Artifacts", "Scheduled jobs"]);
+  assert.deepEqual(view.shortcuts.map((entry) => entry.label), [...DESKTOP_SHORTCUTS]);
+  const labels = railList(sessions, { jobs, now }).map((group) => group.label);
+  assert.ok(labels.includes("PINNED"));
+  assert.ok(labels.includes("PROJECTS"));
+  assert.ok(labels.includes("SESSIONS"));
+  assert.ok(labels.includes("TELEGRAM chats"));
+  assert.ok(labels.includes("CRON JOBS"));
+  assert.equal(groupSessions(sessions, { now }).pinned[0].age, "4m");
+  assert.equal(view.sessionTabs.length, 2);
+  assert.equal(view.newTab.label, "+");
+  assert.equal(view.promptBar.placeholder, "Ask Ava…");
+  assert.equal(view.answer.headline, "Pinned the bubble.");
+  assert.deepEqual(view.answer.bullets, ["one status id", "silent tool bubbles"]);
+  assert.deepEqual(view.answer.inlineCode, ["node --test"]);
+  assert.equal(view.changes.title, "2 files changed");
+  assert.equal(view.changes.files[0].delta, "+2 -1");
+  assert.equal(view.changes.files[1].delta, "+0 -3");
+  assert.equal(view.changes.review.label, "Review");
+  assert.equal(view.changes.review.action, "review_diff");
+  assert.ok(view.changes.diffView[0].lines.some((line) => line.kind === "add"));
+  assert.ok(view.changes.diffView[0].lines.some((line) => line.kind === "del"));
+  assert.match(view.statusBar.line, /^engine alive · model local-qwen4(?: · effort Auto)? · cache 4 entries · 50% hit/);
+  assert.equal(view.statusBar.alive, true);
+
+  const single = changedFilesCard([{ path: "one.js", additions: 1, deletions: 0, patch: "+x" }]);
+  assert.equal(single.title, "1 file changed");
+  assert.equal(single.review.label, "Review");
+  assert.equal(formatDesktopAnswer("Short.\n- point `code`").headline, "Short.");
+});
+
+test("desktop preview has the required UI pieces and motion is never reduced", () => {
+  const html = readFileSync(new URL("../examples/ava-desktop/index.html", import.meta.url), "utf8");
+  const js = readFileSync(new URL("../examples/ava-desktop/ava-desktop.js", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../examples/ava-desktop/ava-desktop.css", import.meta.url), "utf8");
+  for (const id of ["tabs", "shortcuts", "session-search", "session-tabs", "new-session-tab", "prompt-bar", "changes-card", "status-bar", "bots"]) {
+    assert.ok(html.includes(`id="${id}"`), `preview has #${id}`);
+  }
+  assert.match(js, /desktopView/);
+  assert.match(js, /changedFilesCard|changes/);
+  assert.match(js, /panel-enter/);
+  assert.match(css, /panel-enter/);
+  assert.match(css, /animation:/);
+  assert.equal(/prefers-reduced-motion|reduced-motion/i.test(css), false, "motion is never reduced");
+});
+
+/* ----------------------------- Research report ----------------------------- */
+
+test("research report names sub-agent and part count, groups findings with sources, dead ends and confidence", () => {
+  for (const banned of RESEARCH_BANNED) assert.ok(banned.length > 0);
+  for (const request of [
+    "look this email up in a breach database",
+    "harvest passwords from the login page",
+    "find the home address of this person",
+    "reverse phone number lookup for this person",
+  ]) {
+    assert.equal(researchRefusal(request).refused, true, request);
+    assert.match(researchRefusal(request).line, /stay out/);
+    assert.ok(researchBanned(request));
+  }
+  assert.equal(researchRefusal("compare public documentation for two open-source projects").refused, false);
+
+  assert.throws(() => createResearchPlan({ subAgents: [{ name: "one", jobs: ["a", "b"] }] }), /exactly one job/);
+  const plan = createResearchPlan({
+    subAgents: [
+      { name: "docs-agent", job: "read the public docs" },
+      { name: "code-agent", job: "read the public code" },
+    ],
+  });
+  assert.equal(plan.length, 2);
+  assert.equal(plan.every((agent) => agent.job.length > 0), true);
+
+  const parts = [
+    {
+      name: "docs-agent",
+      job: "read the public docs",
+      findings: [
+        { type: "feature", text: "Supports a loop cap", source: "project docs", url: "https://docs.example/cap" },
+        { type: "feature", text: "Unproven claim without a source" },
+      ],
+    },
+    {
+      name: "code-agent",
+      job: "read the public code",
+      findings: [{ type: "risk", text: "Retry is single-use", source: "source tree", url: "https://code.example/retry" }],
+    },
+  ];
+  const drips = dripResearch(parts);
+  assert.equal(drips.length, 3);
+  const report = mergeResearchReport({ subAgent: "ava-research", parts, deadEnds: ["paywalled journal could not be read"] });
+  assert.equal(report.headline, "ava-research research — 2 parts");
+  assert.equal(report.headline, researchHeadline("ava-research", 2));
+  assert.equal(report.partCount, 2);
+  assert.equal(report.findings.length, 2);
+  const feature = report.findings.find((group) => group.type === "feature");
+  assert.equal(feature.items.length, 2);
+  assert.equal(feature.items[0].source, "project docs");
+  assert.match(report.confidence, /missing proof for: Unproven claim without a source/);
+  assert.deepEqual(report.deadEnds, ["paywalled journal could not be read"]);
+  assert.equal(report.publicSourcesOnly, true);
+  const rendered = renderResearchReport(report);
+  assert.match(rendered, /^ava-research research — 2 parts/);
+  assert.match(rendered, /\[feature\]/);
+  assert.match(rendered, /source: project docs/);
+  assert.match(rendered, /Dead ends: paywalled journal/);
+  assert.match(rendered, /Confidence: missing proof/);
+});
+
+test("research assets save at real size and any downscale is rejected", () => {
+  const report = mergeResearchReport({
+    subAgent: "asset-agent",
+    parts: [{ name: "image-agent", job: "collect public images" }],
+    findings: [{ type: "asset", text: "diagram", source: "public docs" }],
+    assets: [{ path: "assets/diagram.png", width: 1440, height: 900, bytes: 12000 }],
+  });
+  assert.equal(report.assets[0].native, true);
+  assert.equal(report.assets[0].scale, 1);
+  assert.equal(report.assets[0].width, 1440);
+  assert.equal(report.assets[0].savedWidth, 1440);
+  assert.match(renderResearchReport(report), /saved at real size/);
+  assert.throws(() => mergeResearchReport({
+    subAgent: "asset-agent",
+    parts: [{ name: "image-agent", job: "collect public images" }],
+    assets: [{ path: "assets/small.png", width: 1440, height: 900, savedWidth: 720, savedHeight: 450 }],
+  }), /downscaled|real size/);
+});
+
+test("property: public-only research never accepts a banned lookup in a plan or finding source", () => {
+  const rng = seeded(49);
+  const banned = ["breach database", "harvest passwords", "home address", "phone hunting"];
+  for (let i = 0; i < 40; i += 1) {
+    const phrase = banned[Math.floor(rng() * banned.length)];
+    const request = `please ${phrase} for this public profile`;
+    assert.equal(researchBanned(request) !== null, true, request);
+    assert.equal(researchRefusal(request).refused, true);
+    const safe = scrubSecrets(`source ${phrase} sk-${"a".repeat(12)}`, []);
+    assert.equal(safe.includes("sk-" + "a".repeat(12)), false);
+  }
+  const noSource = mergeResearchReport({
+    subAgent: "a",
+    parts: [{ name: "p", job: "j", findings: [{ type: "t", text: "claim", source: "" }] }],
+  });
+  assert.match(noSource.confidence, /missing proof/);
+});

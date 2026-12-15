@@ -9,9 +9,20 @@ this piece and no timing claim.
 ## Tabs and panels
 
 - **SESSIONS / BOTS tabs.** `DESKTOP_TABS` is the one list of tab ids and
-  labels; `desktopView({ tab })` marks the active tab. The BOTS tab lists each
-  bot's name, handle, scope and model (`botsList`), while the sessions rail
-  stays in place.
+  labels; `desktopView({ tab })` marks the active tab. The tabs sit on the
+  left above the shortcuts. The BOTS tab lists each bot's name, handle, scope
+  and model (`botsList`), while the sessions rail stays in place.
+- **Shortcuts row.** `DESKTOP_SHORTCUTS` is New session, Capabilities,
+  Messaging, Inbox, Artifacts and Scheduled jobs; `desktopView().shortcuts`
+  carries one entry per label for the row under the tabs.
+- **Session tabs and prompt bar.** `desktopView().sessionTabs` lists the open
+  sessions with the active one marked, `newTab` is the `+` button, and
+  `promptBar` is the plain ask field.
+- **Answer shape.** `formatDesktopAnswer()` returns a short headline, bullets
+  and inline code; `desktopView().answer` is that shape for the main pane.
+- **Changed-files card.** `changedFilesCard()` returns `N files changed`, one
+  row per file with a `+N -N` delta, a `Review` button and a real diff view
+  (`diffView` lines marked add, del or meta).
 - **Session search.** `searchSessions(sessions, query)` matches every word of
   the query against title, project, chat and id, ranks by hit count, and
   returns the unchanged rows for an empty query.
@@ -19,8 +30,9 @@ this piece and no timing claim.
   session in the first group it qualifies for, in the order pinned → projects
   → chats → bots. `kind: "telegram"` and `kind: "bot"` land in bots; a pinned
   session lands in pinned and never appears twice. `railList()` is the ordered
-  non-empty grouping a renderer draws, with a coarse age (`now`, `8m`, `3h`,
-  `2d`).
+  non-empty grouping a renderer draws, with the labels PINNED, PROJECTS,
+  SESSIONS, TELEGRAM chats and CRON JOBS and a coarse age (`now`, `8m`, `3h`,
+  `2d`). The open session carries a thin left accent in the preview.
 - **Cron jobs list.** `cronJobsList(jobs, now)` shows every job's title,
   schedule, paused state and next fire in Manila time (`next 2026-12-17 08:00
   Manila`), or `paused`.
@@ -38,7 +50,12 @@ this piece and no timing claim.
 - **Live status for engine, model and cache.** `liveStatus({ engine, model,
   cache })` builds three rows — engine up/down and version/pid, current model
   and effort, cache entries/hit rate/bytes — with every value scrubbed of token
-  shapes, so a secret cannot reach the status box.
+  shapes, so a secret cannot reach the status box. `desktopView().statusBar`
+  is the one-line bottom bar: `engine alive · model <id> · cache <n> entries ·
+  <hit>% hit`.
+- **Motion on every panel change.** The preview replays a 180 ms `panel-in`
+  animation on every card, rail group and the status bar. There is no
+  `prefers-reduced-motion` rule; motion is never reduced.
 
 ## The desktop OS look
 
@@ -56,7 +73,8 @@ visible tang focus ring. The layout collapses to one column under 720px.
 Open `examples/ava-desktop/index.html` from a local static server (the script
 imports the SDK module as ESM, so `file://` will not load it). The sample data
 is declared in `ava-desktop.js`; nothing calls the network and no key exists.
-The five proofs live in `scripts/test-ava-parity-7-desktop.mjs`.
+The five proofs live in `scripts/test-ava-parity-7-desktop.mjs`; the new view
+fields and the preview motion are proved in `scripts/test-ava-hermes-pass.mjs`.
 
 ## Limits
 

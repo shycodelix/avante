@@ -8,8 +8,8 @@ import { VIDEO_SKILL_BOT } from "../../packages/avante-engine-sdk/src/video-edit
 const NOW = Date.parse("2026-12-16T12:00:00+08:00");
 
 const SESSIONS = [
-  { id: "desk", title: "This desk", pinned: true, updatedAt: NOW - 4 * 60000, active: true },
-  { id: "ava-parity", title: "Ava parity pass", project: "avante", chat: "main", updatedAt: NOW - 2 * 3600000 },
+  { id: "desk", title: "This desk", pinned: true, updatedAt: NOW - 4 * 60000, active: true, open: true },
+  { id: "ava-parity", title: "Ava parity pass", project: "avante", chat: "main", updatedAt: NOW - 2 * 3600000, open: true },
   { id: "shop-card", title: "Shop approval card", project: "avante", chat: "shop", updatedAt: NOW - 26 * 3600000 },
   { id: "site-brief", title: "Site brief", project: "shycodelix-site", updatedAt: NOW - 3 * 86400000 },
   { id: "video-editing", title: "Video editing — clipfarm", project: "clipfarm", chat: "video", updatedAt: NOW - 5 * 60000 },
@@ -38,6 +38,13 @@ const STATUS = {
   cache: { entries: 128, hitRate: 0.62, bytes: 48210 },
 };
 
+const ANSWER = [
+  "Pinned one status bubble and removed the pin cleanly.",
+  "- one bubble per tool call with a human intent line",
+  "- final answer edits the same answer bubble",
+  "Run `node --test scripts/test-ava-hermes.mjs` to prove the turn.",
+].join("\n");
+
 const DIFF = {
   kind: "diff",
   title: "src/ava-voice.js",
@@ -54,11 +61,26 @@ const DIFF = {
   ].join("\n"),
 };
 
+const CHANGES = [
+  { path: "src/ava-voice.js", additions: 2, deletions: 1, patch: DIFF.patch },
+  { path: "scripts/test-ava-hermes.mjs", additions: 18, deletions: 0, patch: "+test(\"a new case\");" },
+];
+
 let tab = "sessions";
 let query = "";
 let pick = "local-qwen4";
+let reviewing = false;
 
 const $ = (id) => document.getElementById(id);
+
+function animatePanels() {
+  for (const node of document.querySelectorAll(".ava-card, .rail-group, #status-bar")) {
+    node.classList.remove("panel-enter");
+    // Force a layout read so every panel change replays the motion.
+    void node.offsetWidth;
+    node.classList.add("panel-enter");
+  }
+}
 
 function render() {
   const view = desktopView({
@@ -71,6 +93,8 @@ function render() {
     currentModel: pick,
     status: STATUS,
     diff: DIFF,
+    changes: CHANGES,
+    answer: ANSWER,
     now: NOW,
   });
 
@@ -82,6 +106,20 @@ function render() {
     button.setAttribute("aria-selected", String(entry.active));
     button.addEventListener("click", () => {
       tab = entry.id;
+      render();
+    });
+    return button;
+  }));
+
+  $("shortcuts").replaceChildren(...view.shortcuts.map((shortcut) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = shortcut.label;
+    button.addEventListener("click", () => {
+      if (shortcut.label === "New session") {
+        query = "";
+        $("session-search").value = "";
+      }
       render();
     });
     return button;
@@ -101,7 +139,8 @@ function render() {
     head.textContent = group.label;
     box.append(head);
     for (const row of group.rows) {
-      const item = document.createElement("div");
+      const item = document.createElement("button");
+      item.type = "button";
       item.className = "rail-row";
       if (row.active) item.dataset.active = "true";
       const title = document.createElement("span");
@@ -109,11 +148,105 @@ function render() {
       title.title = [row.project, row.chat, row.kind].filter(Boolean).join(" · ");
       const age = document.createElement("span");
       age.className = "age";
-      age.textContent = row.stopped ? "stopped" : row.age;
+      age.textContent = row.stopped ? "paused" : row.age;
       item.append(title, age);
+      item.addEventListener("click", () => {
+        for (const session of SESSIONS) session.active = session.id === row.id;
+        render();
+      });
       box.append(item);
     }
     rail.append(box);
+  }
+
+  $("session-tabs").replaceChildren(...view.sessionTabs.map((entry) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.role = "tab";
+    button.className = "ava-session-tab";
+    button.setAttribute("aria-selected", String(entry.active));
+    button.textContent = entry.title;
+    button.addEventListener("click", () => {
+      for (const session of SESSIONS) session.active = session.id === entry.id;
+      render();
+    });
+    return button;
+  }));
+  $("new-session-tab").textContent = view.newTab.label;
+
+  const answer = $("answer");
+  answer.replaceChildren();
+  if (view.answer.headline) {
+    const headline = document.createElement("h2");
+    headline.textContent = view.answer.headline;
+    answer.append(headline);
+  }
+  if (view.answer.bullets.length) {
+    const list = document.createElement("ul");
+    for (const text of view.answer.bullets) {
+      const item = document.createElement("li");
+      item.textContent = text;
+      list.append(item);
+    }
+    answer.append(list);
+  }
+  for (const code of view.answer.inlineCode) {
+    const inline = document.createElement("code");
+    inline.textContent = code;
+    answer.append(" ", inline);
+  }
+
+  $("prompt-input").placeholder = view.promptBar.placeholder;
+  $("prompt-bar").onsubmit = (event) => {
+    event.preventDefault();
+    render();
+  };
+
+  const changes = $("changes");
+  changes.replaceChildren();
+  if (view.changes) {
+    const title = document.createElement("h2");
+    title.textContent = view.changes.title;
+    changes.append(title);
+    for (const file of view.changes.files) {
+      const row = document.createElement("div");
+      row.className = "changed-file";
+      const path = document.createElement("code");
+      path.textContent = file.path;
+      const delta = document.createElement("span");
+      delta.textContent = file.delta;
+      row.append(path, delta);
+      changes.append(row);
+    }
+    const review = document.createElement("button");
+    review.type = "button";
+    review.className = "ava-review";
+    review.textContent = view.changes.review.label;
+    review.setAttribute("aria-expanded", String(reviewing));
+    review.addEventListener("click", () => {
+      reviewing = !reviewing;
+      render();
+    });
+    changes.append(review);
+    if (reviewing) {
+      const diffView = document.createElement("div");
+      diffView.className = "ava-diff-view";
+      for (const file of view.changes.diffView) {
+        const head = document.createElement("p");
+        head.className = "ava-sendrow";
+        head.textContent = `${file.path} — ${file.delta}`;
+        const pre = document.createElement("pre");
+        pre.className = "ava-diff";
+        for (const line of file.lines) {
+          const span = document.createElement("span");
+          span.className = line.kind === "add" ? "add" : line.kind === "del" ? "del" : "meta";
+          span.textContent = `${line.text}\n`;
+          pre.append(span);
+        }
+        diffView.append(head, pre);
+      }
+      changes.append(diffView);
+    }
   }
 
   const cron = $("cron");
@@ -161,6 +294,7 @@ function render() {
     li.textContent = `${row.label}: ${row.value}`;
     return li;
   }));
+  $("status-bar").textContent = view.statusBar.line;
 
   const bots = $("bots");
   bots.replaceChildren(...view.bots.map((bot) => {
@@ -170,6 +304,7 @@ function render() {
   }));
   $("bots-panel").hidden = view.tab !== "bots";
   document.querySelector(".wbar span").textContent = `AVA.EXE — ${DESKTOP_TABS.find((entry) => entry.id === view.tab)?.label || "SESSIONS"}`;
+  animatePanels();
 }
 
 const search = $("session-search");

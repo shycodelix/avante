@@ -224,6 +224,53 @@ a command or sending traffic.
 - The upstream interactive `pentest-builder.py` (which has `--run`) is not
   called; the tool only reads `commands.json` and returns text.
 
+## R-119 — Absorb Hermes Agent lessons into Ava's Telegram bot, Full Access, Desktop UI and research report (done)
+
+Goal: absorb what works from `NousResearch/hermes-agent` (Nous Research, MIT),
+`ada682/hermes-telegram-userbot` (MIT) and `browser-use/browser-harness` (MIT)
+without replacing the stack, and wire the surfaces the first Hermes pass left
+as modules.
+
+- [x] **R-119.1 — Telegram bot** (`telegram-bot.js`, `ava-telegram-bot.mjs`):
+  Bot API transport for `@avanteenginebot` with an injected `fetch`; one status
+  bubble edited in place; one silent bubble per tool call with a human intent
+  line; the final answer sent once and edited in the same bubble; 20 calls per
+  5 s; the user message pinned and unpinned even on error; configurable turn
+  cap default 60 with a one-line stop summary.
+- [x] **R-119.2 — Full Access** (`full-access.js`): every run logged with
+  scrubbed output; last commands visible in chat; destructive commands need
+  one short confirm tap showing the exact command and are recorded only after
+  it; a command that needs admin on a machine we do not own stops with one
+  plain line; the four hard stops and one-cart-per-store rules are unchanged.
+- [x] **R-119.3 — Desktop UI** (`ava-desktop.js`, `examples/ava-desktop/`):
+  SESSIONS/BOTS tabs on the left, shortcuts row, session search, PINNED /
+  PROJECTS / SESSIONS / TELEGRAM chats / CRON JOBS groups, open-session left
+  accent, session tabs plus `+`, plain prompt bar, headline/bullets/inline-code
+  answers, `N files changed` card with per-file `+N -N` and a Review button
+  behind a real diff view, bottom status bar with engine/model/cache, and
+  motion on every panel change with no reduced-motion rule.
+- [x] **R-119.4 — Research report** (`ava-research.js`): public sources only;
+  headline names the sub-agent and part count; findings grouped by type with a
+  source each; dead-ends line; confidence note where proof is missing; assets
+  saved at real size; one job per sub-agent and a drip merge; breach-database,
+  password, home-address and phone-hunting requests stay out.
+- [x] **R-119.5 — proofs and publish**: `scripts/test-ava-hermes-pass.mjs`
+  13/13, existing Hermes 22/22 and desktop 5/5 still pass; ledger row R-119;
+  patch set `patches/ava-hermes/0001/` with README and base sha.
+
+### Decisions recorded for this pass
+
+- No speed target: this pass adds surfaces and has no before/after timing, so
+  no speedup is claimed. The status bubble and pin are correctness and noise
+  changes, not measured latency changes.
+- No existing working code was deleted; the change cannot be halved because
+  the bot transport, Full Access log, desktop view fields and research report
+  are each required by the brief.
+- The bot was not run against a live token or chat; the transport is injected
+  and tested with a recording fake. No browser or Python run happened here.
+- The four safety stops and the one-order-at-a-time cart rules were kept as
+  hard blocks; the new Full Access admin stop is separate from those four.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
