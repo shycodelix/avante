@@ -99,7 +99,7 @@ test("order: APINEX and OpenRouter free lanes share the set order, Muse Spark la
   }
   assert.equal(config.apinex.models.length, 15);
   assert.ok(config.apinex.models.every((model) => model.startsWith("free/")));
-  assert.equal(config.apinex.requestsPerMinute, 15);
+  assert.equal(config.apinex.requestsPerMinute, 5, "the live gateway reports max 5 requests per minute for this account");
   assert.ok(config.apinex.allowanceCacheMs > 0 && config.apinex.allowanceCacheMs <= 120000, "allowance cache is short");
   assert.equal(fccApinexBaseUrl(config, {}), "https://api.apinex.bond/v1");
   assert.equal(fccApinexBaseUrl(config, { APINEX_BASE_URL: `${APINEX_BASE}/` }), APINEX_BASE);
@@ -232,6 +232,49 @@ test("allowance: a 429 moves to the next lane once, never retries APINEX, and ca
   const third = await client.turn({ prompt: "fix src/app.js", task: "coding", endpoint: "chat" });
   assert.equal(third.ok, true);
   assert.equal(transport.calls.filter((call) => call.url.startsWith(APINEX_BASE)).length, 2, "APINEX is tried after the cache expires");
+});
+
+test("allowance: the live 402 top-up gate falls back once, caches for 60s, and never fans out across APINEX lanes", async () => {
+  const clock = fakeClock();
+  const transport = fakeTransport((request) => {
+    assert.ok(request.url.startsWith(APINEX_BASE), "no OpenRouter key: APINEX is the only lane");
+    assert.equal(request.body && JSON.parse(request.body).model, "free/glm-5.3-flash");
+    return reply({ error: { message: "Top up at least $7 in total to unlock 25M free tokens daily for life. Top up at https://apinex.bond/billing" } }, 402);
+  });
+  const client = createFccClient({ config, secrets: {}, env: APINEX_ENV, transport, now: clock.now, sleep: clock.sleep });
+  const first = await client.turn({ prompt: "fix src/app.js", task: "coding" });
+  assert.equal(first.ok, false);
+  assert.equal(first.attempts.length, 1, "one APINEX request, not one per free lane");
+  assert.equal(first.attempts[0].status, 402);
+  assert.match(first.line, /Top up at least \$7/);
+  assert.ok(first.skipped.some((entry) => entry.error === "allowance_cached"), "the rest of the APINEX lanes are skipped by the cache");
+  const callsAfterFirst = transport.calls.length;
+  assert.equal(callsAfterFirst, 1);
+  const second = await client.turn({ prompt: "fix src/app.js", task: "coding" });
+  assert.equal(second.ok, false);
+  assert.equal(second.code, "allowance_cached");
+  assert.equal(transport.calls.length, callsAfterFirst, "the 60s cache blocks further APINEX calls");
+  const status = await client.apinexStatus();
+  assert.equal(status.rateLimited, true);
+  assert.equal(status.status, 402, "the cached status keeps the real HTTP status");
+  assert.match(status.line, /rate\/allowance limited/);
+  assert.equal(transport.calls.length, callsAfterFirst, "status is served from the cache, not a new probe");
+  clock.advance(config.apinex.allowanceCacheMs + 1);
+  const third = await client.turn({ prompt: "fix src/app.js", task: "coding", model: "apinex-glm-5.3-flash" });
+  assert.equal(transport.calls.length, callsAfterFirst + 1, "one request after the 60s cache expires");
+  assert.equal(third.attempts.length, 1);
+});
+
+test("invariant: no secret, key prefix or sk- string reaches status.json, the ledger or the APINEX docs", () => {
+  const marker = ["sk", "-"].join("");
+  const prefix = APINEX_SECRET.slice(0, APINEX_SECRET.indexOf("-", 3));
+  const keyShape = new RegExp(`(^|[^A-Za-z0-9])${marker}[A-Za-z0-9._-]{4,}`);
+  for (const name of ["status.json", "ROADMAP_LEDGER.md", "docs/apinex-lane.md"]) {
+    const text = readFileSync(join(ROOT, name), "utf8");
+    assert.equal(text.includes(APINEX_SECRET), false, `${name} holds no full test key`);
+    assert.equal(text.includes(prefix), false, `${name} holds no key prefix`);
+    assert.equal(keyShape.test(text), false, `${name} holds no key-shaped ${marker} token`);
+  }
 });
 
 test("allowance: a non-429 allowance error also falls back once and caches", async () => {

@@ -14,8 +14,8 @@
      is no loop.
    - The APINEX lane accepts only free/ model ids. A paid or non-free id is
      refused before any request is sent, with one plain line.
-   - APINEX allowance and rate-limit errors fall back once and are cached for a
-     short time so a spent allowance cannot cause a retry storm.
+   - APINEX allowance, rate-limit and 402 top-up errors fall back once and are
+     cached for a short time so a spent allowance cannot cause a retry storm.
    - A missing key or a down router returns one plain line and a result, never a
      throw. A turn carries on without a model.
    - A stored key is redacted from the prompt, the result, the report and every
@@ -470,8 +470,8 @@ function apinexAllowance(response) {
 }
 
 function isApinexAllowanceError(response, text) {
-  if (response?.status === 429) return true;
-  return /allowance|quota|free[- ]?tier|rate.?limit|too many requests|insufficient.*(?:token|credit|allowance)/i.test(String(text || ""));
+  if (response?.status === 429 || response?.status === 402) return true;
+  return /allowance|quota|free[- ]?tier|rate.?limit|too many requests|insufficient.*(?:token|credit|allowance)|top[- ]?up|payment required|billing|unlock.*free tokens/i.test(String(text || ""));
 }
 
 /**
@@ -502,7 +502,7 @@ export function createFccClient({
   const envApinexKey = String(envMap[config.apinex.keyEnv] || "").trim();
   if (envApinexKey) secretMap[config.apinex.id] = [envApinexKey];
   const secretValues = fccSecretValues(secretMap);
-  const allowanceCache = { until: 0, reason: null };
+  const allowanceCache = { until: 0, reason: null, status: 0 };
   const apinexCacheMs = config.apinex.allowanceCacheMs;
   const apinexRoute = (task = "coding") => {
     const order = config.fallbackOrder[task] || config.fallbackOrder.coding || [];
@@ -513,8 +513,9 @@ export function createFccClient({
     return config.routes.find((entry) => entry.providerId === config.apinex.id) || null;
   };
   const allowanceCached = () => Boolean(allowanceCache.reason) && now() < allowanceCache.until;
-  const markAllowance = (reason) => {
+  const markAllowance = (reason, status) => {
     allowanceCache.reason = reason;
+    allowanceCache.status = status || 429;
     allowanceCache.until = now() + apinexCacheMs;
   };
 
@@ -597,7 +598,7 @@ export function createFccClient({
       const status = {
         ...base,
         up: true,
-        status: 429,
+        status: allowanceCache.status || 429,
         allowance: null,
         rateLimited: true,
         cacheMs: Math.max(0, allowanceCache.until - now()),
@@ -615,7 +616,7 @@ export function createFccClient({
       return { ...status, line: fccApinexStatusLine(status) };
     }
     if (response.status === 429) {
-      markAllowance("rate_limit");
+      markAllowance("rate_limit", response.status);
       const status = { ...base, up: true, status: 429, allowance: apinexAllowance(response), rateLimited: true };
       return { ...status, line: fccApinexStatusLine(status) };
     }
@@ -898,7 +899,7 @@ export function createFccClient({
           : errorText(response, secretValues);
         if (isApinex) {
           if (isApinexAllowanceError(response, lastError)) {
-            markAllowance(response.status === 429 ? "rate_limit" : "allowance");
+            markAllowance(response.status === 429 ? "rate_limit" : "allowance", response.status);
             fallbackKind = "apinex_rate_limit";
             break;
           }

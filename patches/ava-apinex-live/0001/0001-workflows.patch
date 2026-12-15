@@ -1,0 +1,80 @@
+diff --git a/.github/workflows/apinex-live.yml b/.github/workflows/apinex-live.yml
+new file mode 100644
+index 0000000..aebe0c7
+--- /dev/null
++++ b/.github/workflows/apinex-live.yml
+@@ -0,0 +1,59 @@
++name: apinex-live
++
++# Live proof for the APINEX lane. It runs only on workflow_dispatch and maps
++# both repo secrets into the job env. The log prints no key and no header.
++
++on:
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++jobs:
++  live:
++    runs-on: ubuntu-latest
++    env:
++      APINEX_API_KEY: ${{ secrets.APINEX_API_KEY }}
++      APINEX_BASE_URL: ${{ secrets.APINEX_BASE_URL }}
++    steps:
++      - uses: actions/checkout@v4
++        with:
++          ref: master
++      - uses: actions/setup-node@v4
++        with:
++          node-version: "22"
++      - name: APINEX status
++        run: node scripts/ava-fcc.mjs status
++      - name: APINEX turn
++        continue-on-error: true
++        run: node scripts/ava-fcc.mjs turn "fix src/app.js" --task coding
++      - name: APINEX live numbers
++        run: |
++          node --input-type=module <<'NODE'
++          import { readFileSync } from "node:fs";
++          import { createFccClient, fccSecretValues, validateFccConfig } from "./packages/avante-engine-sdk/src/fcc.js";
++          import { redactText } from "./packages/avante-engine-sdk/src/apps.js";
++          const config = validateFccConfig(JSON.parse(readFileSync("registry/fcc.json", "utf8")));
++          const client = createFccClient({ config, secrets: {}, env: process.env });
++          const started = Date.now();
++          const result = await client.turn({ prompt: "fix src/app.js", task: "coding" });
++          const latencyMs = Date.now() - started;
++          const status = await client.apinexStatus();
++          const safe = {
++            ok: result.ok,
++            code: result.code || null,
++            requestedModel: result.attempts?.[0]?.model || null,
++            route: result.attempts?.[0]?.route || null,
++            lane: result.attempts?.[0]?.provider || null,
++            status: result.attempts?.[0]?.status || null,
++            attempts: (result.attempts || []).length,
++            skippedCached: (result.skipped || []).filter((entry) => entry.error === "allowance_cached").length,
++            usage: result.usage || null,
++            latencyMs,
++            line: result.line || null,
++            cachedStatus: status.rateLimited ? status.status : null,
++            cachedStatusLine: status.line || null,
++          };
++          const values = fccSecretValues({ apinex: [process.env.APINEX_API_KEY || ""] });
++          console.log(redactText(JSON.stringify(safe), values));
++          NODE
+diff --git a/.github/workflows/ava-worker.yml b/.github/workflows/ava-worker.yml
+index 90881af..3d6b803 100644
+--- a/.github/workflows/ava-worker.yml
++++ b/.github/workflows/ava-worker.yml
+@@ -21,6 +21,10 @@ jobs:
+     env:
+       AVA_ITEM: ${{ github.event.client_payload.item }}
+       AVA_RUN: ${{ github.event.client_payload.heartbeat_run }}
++      # The model passes read these from the job env. GitHub masks both values
++      # as *** in logs; the passes and the FCC client redact any echoed key.
++      APINEX_API_KEY: ${{ secrets.APINEX_API_KEY }}
++      APINEX_BASE_URL: ${{ secrets.APINEX_BASE_URL }}
+     steps:
+       - uses: actions/checkout@v4
+         with:

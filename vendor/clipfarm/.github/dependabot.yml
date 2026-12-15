@@ -1,0 +1,40 @@
+version: 2
+
+# Keep the Rust crates and the workflow actions current. The pinned runtime
+# binaries are *not* here on purpose: they are bumped in
+# scripts/binaries.manifest.json with their checksums, verified in CI, so an update
+# PR can never swap a binary without a checksum change alongside it.
+updates:
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      crates-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      actions-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # The scripts/ toolchain (profile comparison, release manifests).
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
