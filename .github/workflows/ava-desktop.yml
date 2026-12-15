@@ -1,0 +1,15 @@
+name: ava-desktop
+
+# Placeholder while the desktop pass is being written; replaced with the real
+# build + clean-install matrix before this pass ends.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "ava-desktop workflow placeholder"
