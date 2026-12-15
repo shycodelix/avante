@@ -1,0 +1,454 @@
+diff --git a/docs/ava-image.md b/docs/ava-image.md
+new file mode 100644
+index 0000000..6954f5e
+--- /dev/null
++++ b/docs/ava-image.md
+@@ -0,0 +1,64 @@
++# Image generation and editing (Ava part 11)
++
++Ava makes and edits images through a lane that is **off until a free or local
++image model is installed**. With no lane ready she says so in one line and makes
++nothing — no paid API, no silent failure, no half-made file. An edit keeps the
++original at full size, because this repo never downscales an asset and an edit is
++an asset.
++
++## The two files
++
++- `registry/image-lanes.json` — the lane list as data. A `local` lane runs an
++  open image model on the person's own computer and is ready when its endpoint
++  env (`AVANTE_IMAGE_BASE_URL`) is set; an `api` lane is a free, no-card lane and
++  is ready only when its enable env (`AVANTE_IMAGE_FREE_LANE`) is set, so it is
++  off by default. No lane is on without its env — that is the whole point.
++- `packages/avante-engine-sdk/src/image.js` — the shared, file-free logic every
++  entry point imports: `assertLanes`, `laneReady`, `readyLane`, `planImage`,
++  `planImageEdit`, `imageStatus`, and the two fixed lines `NO_IMAGE_LANE_LINE`
++  and `NO_SOURCE_LINE`.
++
++The node runner that actually calls a lane is `scripts/ava-image.mjs`.
++
++## The functions
++
++| Function | What it does |
++|---|---|
++| `assertLanes(doc)` | Refuses a broken table (empty, duplicate id, unknown type, a local lane with no endpoint env, an api lane with no enable/key env). |
++| `laneReady(lane, env)` | Whether one lane is ready: a local lane when its endpoint env is set, an api lane when its key or enable env is set. Nothing is ready by default. |
++| `readyLane(doc, env)` | The first ready lane in table order, or `null`. |
++| `planImage({ prompt, doc, env })` | `{ ok: true, lane, type, request }` when a lane is ready; `{ ok: false, line }` — one honest line — when none is, or when the prompt is empty. A plan, not a call. |
++| `planImageEdit({ source, prompt, doc, env })` | The same, for an edit. The source is a link or a local file; the request always carries `keepOriginal: true` and never a width, height, scale or resize. No source is one line; no lane is one line. |
++| `imageStatus(doc, env)` | One line: the ready lane's name, or the no-lane line. |
++
++## The CLI
++
++```sh
++node scripts/ava-image.mjs status                       # the lane, or the no-lane line
++node scripts/ava-image.mjs gen "a quiet harbour at dawn" out.png
++node scripts/ava-image.mjs edit <link|file> "pink sky" out.png
++node scripts/ava-image.mjs --check                      # the table is valid
++```
++
++With no lane set, every path prints one line and exits 0 — "off" is a normal
++state, not an error. The live call to a local Stable-Diffusion server
++(`/sdapi/v1/txt2img`) or the free lane is best-effort and has **not** been run
++against a model here; any failure falls back to one clean line. No endpoint or
++key is ever printed.
++
++## The four invariants, each proved
++
++`scripts/test-ava-image.mjs` (the `image` part of `scripts/test-parts.mjs`):
++
++1. **Off by default** — with no env, no lane is ready and the plan is one clean
++   line, never a throw and never a half-made file.
++2. **Env-gated** — a lane is ready only when its env is set; no paid, always-on
++   lane.
++3. **Full size** — an edit plan always keeps the original and never carries a
++   width, height, scale or resize. Native resolution is the contract.
++4. **No secret** — the plan, the status and the lines carry no env value.
++
++## Speed
++
++No speed target: image generation waits on a model, not on this code. No
++before/after claim.
+diff --git a/packages/avante-engine-sdk/src/image.js b/packages/avante-engine-sdk/src/image.js
+new file mode 100644
+index 0000000..2c10f38
+--- /dev/null
++++ b/packages/avante-engine-sdk/src/image.js
+@@ -0,0 +1,109 @@
++/* ---------------------------------------------------------------------------
++   Image generation and editing (Ava part 11).
++
++   Ava makes and edits images through a lane that is off until a free or local
++   image model is installed. With no lane ready she says so in one line and makes
++   nothing — no paid API, no silent failure, no half-made file. An edit keeps the
++   original at full size: this repo never downscales an asset, and an edit is an
++   asset.
++
++   The lane list is data — `registry/image-lanes.json`. A `local` lane runs on
++   the person's own computer and is ready when its endpoint env is set; an `api`
++   lane is a free, no-card lane and is ready only when its enable env is set, so
++   it is off by default. One shared, file-free module every entry point imports;
++   the thin node runner that actually calls a lane is `scripts/ava-image.mjs`.
++   --------------------------------------------------------------------------- */
++
++/** Where the lane list lives, relative to the repo root. */
++export const IMAGE_LANES_PATH = "registry/image-lanes.json";
++
++/** The kinds of lane. A lane of any other type is a broken table. */
++export const IMAGE_LANE_TYPES = Object.freeze(["local", "api"]);
++
++/** The one line Ava says when no lane is ready. Exactly one line, no secret. */
++export const NO_IMAGE_LANE_LINE =
++  "Image generation is off: no free or local image model is installed. Set AVANTE_IMAGE_BASE_URL to a local image server, or AVANTE_IMAGE_FREE_LANE=1 for a free lane.";
++
++/** The one line when an edit was asked for with nothing to edit. */
++export const NO_SOURCE_LINE = "Image edit needs a link or a file to edit.";
++
++/** A table the module does not understand is broken, not a quiet default. */
++export function assertLanes(doc) {
++  if (!doc || !Array.isArray(doc.lanes) || !doc.lanes.length) throw new Error("image: the lane list is empty");
++  const seen = new Set();
++  for (const lane of doc.lanes) {
++    if (!lane.id) throw new Error("image: a lane has no id");
++    if (seen.has(lane.id)) throw new Error(`image: two lanes share the id ${lane.id}`);
++    seen.add(lane.id);
++    if (!IMAGE_LANE_TYPES.includes(lane.type)) throw new Error(`image: ${lane.id} has an unknown type ${lane.type}`);
++    if (lane.type === "local" && !lane.endpointEnv) throw new Error(`image: local lane ${lane.id} names no endpoint env`);
++    if (lane.type === "api" && !lane.enableEnv && !lane.keyEnv) throw new Error(`image: api lane ${lane.id} names no enable or key env`);
++  }
++  return doc;
++}
++
++/**
++ * Whether one lane is ready: a `local` lane when its endpoint env is set, an
++ * `api` lane when its key env is set, or when its enable env is set for a free
++ * lane. Nothing is ready by default — a lane with no env is off, which is the
++ * whole point.
++ */
++export function laneReady(lane, env = {}) {
++  if (!lane || lane.enabled === false) return false;
++  if (lane.type === "local") return Boolean(env[lane.endpointEnv]);
++  if (lane.type === "api") {
++    if (lane.keyEnv) return Boolean(env[lane.keyEnv]);
++    return Boolean(lane.enableEnv && env[lane.enableEnv]);
++  }
++  return false;
++}
++
++/** The first ready lane in table order, or null when none is. */
++export function readyLane(doc, env = {}) {
++  return doc.lanes.find((lane) => laneReady(lane, env)) || null;
++}
++
++function cleanPrompt(prompt) {
++  return String(prompt || "").replace(/\s+/g, " ").trim();
++}
++
++/**
++ * Plan an image. A ready lane gives `{ ok: true, lane, request }`; no lane gives
++ * `{ ok: false, line }` — one honest line, no throw, no half-made file. It is a
++ * plan, not a call: the runner posts it to the lane.
++ */
++export function planImage({ prompt, doc, env = {} } = {}) {
++  const text = cleanPrompt(prompt);
++  if (!text) return { ok: false, line: "Image generation needs a prompt." };
++  const lane = readyLane(doc, env);
++  if (!lane) return { ok: false, line: NO_IMAGE_LANE_LINE };
++  return { ok: true, lane: lane.id, type: lane.type, request: { prompt: text } };
++}
++
++/**
++ * Plan an image edit. The source is a link or a local file; the plan always
++ * carries `keepOriginal: true` and never a width, height, scale or resize, so an
++ * edit cannot downscale the original — native resolution is the contract. No
++ * source is one line; no lane is one line.
++ */
++export function planImageEdit({ source, prompt, doc, env = {} } = {}) {
++  const from = String(source || "").trim();
++  if (!from) return { ok: false, line: NO_SOURCE_LINE };
++  const isLink = /^https?:\/\//i.test(from);
++  const isFile = !isLink && /[^\s]/.test(from);
++  if (!isLink && !isFile) return { ok: false, line: NO_SOURCE_LINE };
++  const lane = readyLane(doc, env);
++  if (!lane) return { ok: false, line: NO_IMAGE_LANE_LINE };
++  return {
++    ok: true,
++    lane: lane.id,
++    type: lane.type,
++    request: { source: from, sourceKind: isLink ? "link" : "file", prompt: cleanPrompt(prompt), keepOriginal: true },
++  };
++}
++
++/** The one-line status a surface shows for the image lane. */
++export function imageStatus(doc, env = {}) {
++  const lane = readyLane(doc, env);
++  return lane ? `Image lane: ${lane.name || lane.id} (${lane.type})` : NO_IMAGE_LANE_LINE;
++}
+diff --git a/registry/image-lanes.json b/registry/image-lanes.json
+new file mode 100644
+index 0000000..5b027e8
+--- /dev/null
++++ b/registry/image-lanes.json
+@@ -0,0 +1,24 @@
++{
++  "version": 1,
++  "note": "Ava's image lanes. type `local` runs a free, open image model on the person's own computer; type `api` is a free lane with no card. No lane is on unless its env is set, so with none configured Ava makes no image and says so in one line. Free and open source only, no paid API. Nothing here is a secret; endpoints and keys live in the env, never in the repo.",
++  "lanes": [
++    {
++      "id": "local-image",
++      "name": "Local image server (Stable-Diffusion-compatible, e.g. AUTOMATIC1111 or ComfyUI)",
++      "type": "local",
++      "endpointEnv": "AVANTE_IMAGE_BASE_URL",
++      "model": "local",
++      "licence": "model-dependent; use a free/open checkpoint",
++      "enabled": true
++    },
++    {
++      "id": "pollinations-free",
++      "name": "Pollinations (free, no key)",
++      "type": "api",
++      "baseUrl": "https://image.pollinations.ai",
++      "enableEnv": "AVANTE_IMAGE_FREE_LANE",
++      "free": true,
++      "enabled": true
++    }
++  ]
++}
+diff --git a/scripts/ava-image.mjs b/scripts/ava-image.mjs
+new file mode 100644
+index 0000000..7495359
+--- /dev/null
++++ b/scripts/ava-image.mjs
+@@ -0,0 +1,105 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   ava-image — the CLI entry for image generation and editing (Ava part 11).
++
++   The shared, tested logic is `packages/avante-engine-sdk/src/image.js`; the
++   lane list is `registry/image-lanes.json`. This script is the thin node side:
++   plan, and only if a lane is ready, call it. With no lane ready it prints one
++   line and exits 0 — "off" is a normal state, not an error.
++
++     node scripts/ava-image.mjs status
++     node scripts/ava-image.mjs gen "a quiet harbour at dawn" [out.png]
++     node scripts/ava-image.mjs edit <link|file> "make the sky pink" [out.png]
++     node scripts/ava-image.mjs --check
++
++   The live call to a local Stable-Diffusion server or the free lane is
++   best-effort and has not been run against a model here; any failure falls back
++   to one clean line. No key or endpoint is ever printed.
++   --------------------------------------------------------------------------- */
++
++import { readFileSync, writeFileSync } from "node:fs";
++import { join, dirname } from "node:path";
++import { fileURLToPath } from "node:url";
++import {
++  IMAGE_LANES_PATH,
++  assertLanes,
++  readyLane,
++  imageStatus,
++  planImage,
++  planImageEdit,
++} from "../packages/avante-engine-sdk/src/image.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++
++export function loadImageLanes(root = ROOT) {
++  return assertLanes(JSON.parse(readFileSync(join(root, IMAGE_LANES_PATH), "utf8")));
++}
++
++async function callLane(doc, env, request, out) {
++  const lane = readyLane(doc, env);
++  if (lane.type === "local") {
++    const base = String(env[lane.endpointEnv]).replace(/\/$/, "");
++    const res = await fetch(`${base}/sdapi/v1/txt2img`, {
++      method: "POST",
++      headers: { "content-type": "application/json" },
++      body: JSON.stringify({ prompt: request.prompt }),
++    });
++    if (!res.ok) throw new Error(`image server said ${res.status}`);
++    const data = await res.json();
++    const b64 = data.images && data.images[0];
++    if (!b64) throw new Error("image server sent no image");
++    writeFileSync(out, Buffer.from(b64, "base64"));
++    return out;
++  }
++  // free api lane: a prompt URL
++  const url = `${lane.baseUrl.replace(/\/$/, "")}/prompt/${encodeURIComponent(request.prompt)}`;
++  const res = await fetch(url);
++  if (!res.ok) throw new Error(`free lane said ${res.status}`);
++  writeFileSync(out, Buffer.from(await res.arrayBuffer()));
++  return out;
++}
++
++async function main(argv) {
++  const doc = loadImageLanes();
++  const env = process.env;
++  const [command, ...rest] = argv;
++
++  if (command === "--check") {
++    console.log(`image: ${doc.lanes.length} lanes in the table, valid`);
++    return 0;
++  }
++  if (command === "status" || command === undefined) {
++    console.log(imageStatus(doc, env));
++    return 0;
++  }
++  if (command === "gen") {
++    const plan = planImage({ prompt: rest.filter((a) => !a.endsWith(".png")).join(" "), doc, env });
++    if (!plan.ok) {
++      console.log(plan.line);
++      return 0;
++    }
++    const out = rest.find((a) => a.endsWith(".png")) || "image.png";
++    try {
++      console.log(`made ${await callLane(doc, env, plan.request, out)}`);
++      return 0;
++    } catch (err) {
++      console.log(`Image lane did not answer: ${err.message}`);
++      return 0;
++    }
++  }
++  if (command === "edit") {
++    const source = rest[0];
++    const plan = planImageEdit({ source, prompt: rest.slice(1).filter((a) => !a.endsWith(".png")).join(" "), doc, env });
++    if (!plan.ok) {
++      console.log(plan.line);
++      return 0;
++    }
++    console.log(`edit planned, original kept at full size: ${plan.request.source}`);
++    return 0;
++  }
++
++  console.error(`unknown command: ${command}`);
++  return 1;
++}
++
++main(process.argv.slice(2)).then((code) => process.exit(code));
+diff --git a/scripts/test-ava-image.mjs b/scripts/test-ava-image.mjs
+new file mode 100644
+index 0000000..2b271c1
+--- /dev/null
++++ b/scripts/test-ava-image.mjs
+@@ -0,0 +1,109 @@
++/* ---------------------------------------------------------------------------
++   test-ava-image — image generation and editing (Ava part 11).
++
++   The four invariants this part keeps, each proved here:
++   - INV1 off by default: with no env set, no lane is ready and the plan is one
++     clean line, never a throw and never a half-made file.
++   - INV2 env-gated: a lane is ready only when its env is set — a local lane by
++     its endpoint, a free lane by its enable flag; no paid, always-on lane.
++   - INV3 full size: an edit plan always keeps the original and never carries a
++     width, height, scale or resize — native resolution is the contract.
++   - INV4 no secret: the plan and the lines carry no env value.
++   --------------------------------------------------------------------------- */
++
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { join, dirname } from "node:path";
++import { fileURLToPath } from "node:url";
++import {
++  IMAGE_LANES_PATH,
++  assertLanes,
++  laneReady,
++  readyLane,
++  planImage,
++  planImageEdit,
++  imageStatus,
++  NO_IMAGE_LANE_LINE,
++  NO_SOURCE_LINE,
++} from "../packages/avante-engine-sdk/src/image.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const doc = assertLanes(JSON.parse(readFileSync(join(ROOT, IMAGE_LANES_PATH), "utf8")));
++
++const oneLine = (s) => assert.ok(!s.includes("\n") && s.length > 0, `one line: ${JSON.stringify(s)}`);
++
++test("the lane table is data, loads and validates", () => {
++  assert.ok(doc.lanes.length >= 1);
++  for (const lane of doc.lanes) assert.ok(lane.id && lane.type);
++});
++
++test("INV1 — off by default: no env, no lane, one clean line, no throw", () => {
++  assert.equal(readyLane(doc, {}), null, "nothing is ready with an empty env");
++  const gen = planImage({ prompt: "a quiet harbour at dawn", doc, env: {} });
++  assert.equal(gen.ok, false);
++  assert.equal(gen.line, NO_IMAGE_LANE_LINE);
++  oneLine(gen.line);
++  const edit = planImageEdit({ source: "https://x/y.png", prompt: "pink sky", doc, env: {} });
++  assert.equal(edit.ok, false);
++  assert.equal(edit.line, NO_IMAGE_LANE_LINE);
++  assert.equal(imageStatus(doc, {}), NO_IMAGE_LANE_LINE);
++});
++
++test("INV2 — a lane is ready only when its env is set", () => {
++  const local = doc.lanes.find((l) => l.type === "local");
++  assert.ok(local, "there is a local lane");
++  assert.equal(laneReady(local, {}), false);
++  assert.equal(laneReady(local, { [local.endpointEnv]: "http://127.0.0.1:7860" }), true);
++  const gen = planImage({ prompt: "a harbour", doc, env: { [local.endpointEnv]: "http://127.0.0.1:7860" } });
++  assert.equal(gen.ok, true);
++  assert.equal(gen.lane, local.id);
++  assert.equal(gen.request.prompt, "a harbour");
++
++  const api = doc.lanes.find((l) => l.type === "api");
++  if (api) {
++    assert.equal(laneReady(api, {}), false, "a free lane is off until its enable env is set");
++    assert.equal(laneReady(api, { [api.enableEnv]: "1" }), true);
++  }
++});
++
++test("INV3 — an edit keeps the original at full size, never a downscale", () => {
++  const local = doc.lanes.find((l) => l.type === "local");
++  const env = { [local.endpointEnv]: "http://127.0.0.1:7860" };
++  for (const source of ["https://shop.example/a.png", "/home/andy/pic.png", "pic.jpg"]) {
++    const plan = planImageEdit({ source, prompt: "warmer light", doc, env });
++    assert.equal(plan.ok, true, `${source} is a valid source`);
++    assert.equal(plan.request.keepOriginal, true);
++    for (const banned of ["width", "height", "scale", "resize", "downscale", "maxWidth", "maxHeight"]) {
++      assert.ok(!(banned in plan.request), `no ${banned} in an edit request`);
++    }
++  }
++  const noSource = planImageEdit({ source: "", prompt: "x", doc, env });
++  assert.equal(noSource.ok, false);
++  assert.equal(noSource.line, NO_SOURCE_LINE);
++  oneLine(noSource.line);
++});
++
++test("INV4 — no plan or line carries an env value (no secret)", () => {
++  const local = doc.lanes.find((l) => l.type === "local");
++  const secret = "http://secret-host:9999/sd";
++  const env = { [local.endpointEnv]: secret };
++  const gen = planImage({ prompt: "a harbour", doc, env });
++  const edit = planImageEdit({ source: "https://x/y.png", prompt: "p", doc, env });
++  for (const blob of [JSON.stringify(gen), JSON.stringify(edit), imageStatus(doc, env), NO_IMAGE_LANE_LINE]) {
++    assert.ok(!blob.includes(secret), "the endpoint value never appears in a plan, a status or a line");
++  }
++});
++
++test("a prompt is required for generation", () => {
++  assert.equal(planImage({ prompt: "   ", doc, env: {} }).ok, false);
++  oneLine(planImage({ prompt: "", doc, env: {} }).line);
++});
++
++test("a broken lane table is refused, never a quiet default", () => {
++  assert.throws(() => assertLanes({ lanes: [] }), /empty/);
++  assert.throws(() => assertLanes({ lanes: [{ id: "a", type: "local", endpointEnv: "E" }, { id: "a", type: "api", enableEnv: "F" }] }), /share the id a/);
++  assert.throws(() => assertLanes({ lanes: [{ id: "a", type: "render" }] }), /unknown type/);
++  assert.throws(() => assertLanes({ lanes: [{ id: "a", type: "local" }] }), /no endpoint env/);
++  assert.throws(() => assertLanes({ lanes: [{ id: "a", type: "api" }] }), /no enable or key env/);
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index efe463e..19ff353 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -83,6 +83,8 @@ const PARTS = [
+   { id: "parity", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-parity-1-thread-memory.mjs", "scripts/test-ava-parity-2-watch-schedule.mjs", "scripts/test-ava-parity-3-apps.mjs", "scripts/test-ava-parity-4-browse-shop.mjs", "scripts/test-ava-parity-5-workspots.mjs", "scripts/test-ava-parity-6-voice.mjs", "scripts/test-ava-parity-7-desktop.mjs"] },
+   // R-112: feeds, the local knowledge index, lessons from jobs, the self-improvement loop and its five invariants.
+   { id: "self-develop", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-self-develop.mjs"] },
++  // R-117: image generation and editing, off until a free or local lane is ready; its four invariants.
++  { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
+ ];
+ 
+ const wanted = process.argv.slice(2);

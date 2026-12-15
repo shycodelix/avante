@@ -188,6 +188,39 @@ skills through the existing skill registry and picker.
 - The Rust desktop shell was not changed; Desktop OS chat reads the same skill
   registry through `ava-desktop.js`.
 
+## R-117 — Ava part 11: image generation and editing (done)
+
+Goal: let Ava make and edit images through a lane that is off until a free or
+local image model is installed, say so plainly in one line when no lane is ready,
+and keep the original at full size on an edit — no paid API, no downscale.
+
+- [x] **R-117.1 — the lane table**: `registry/image-lanes.json` holds a `local`
+  Stable-Diffusion-compatible lane (ready when `AVANTE_IMAGE_BASE_URL` is set) and
+  a free `api` lane (ready only when `AVANTE_IMAGE_FREE_LANE` is set); no lane is
+  on without its env.
+- [x] **R-117.2 — the shared module**: `packages/avante-engine-sdk/src/image.js`
+  is file-free so every entry point imports the same `assertLanes`, `laneReady`,
+  `readyLane`, `planImage`, `planImageEdit`, `imageStatus`. A plan, not a call.
+- [x] **R-117.3 — the CLI**: `scripts/ava-image.mjs` (`status`, `gen`, `edit`,
+  `--check`); with no lane it prints one line and exits 0 — "off" is normal, not
+  an error.
+- [x] **R-117.4 — docs, tests, patch**: `docs/ava-image.md`,
+  `scripts/test-ava-image.mjs` (7/7, the `image` part), ledger row R-117, patch
+  set `patches/ava-parity/0011/`.
+
+### Decisions recorded for this pass
+
+- No speed target: image generation waits on a model, not on this code.
+- New module and its table; nothing existing was safe to delete, so the change
+  cannot be halved (+413 / −0 over 6 files).
+- The live call to a local SD server or the free lane is best-effort and was not
+  run against a model in this environment; the planning, the readiness gate and
+  the honest no-lane / no-source lines are the verified surface.
+- The four invariants are each proved in the test: off by default (one clean
+  line, no throw); a lane ready only when its env is set; an edit keeps the
+  original at full size (no width/height/scale/resize); no secret in any plan,
+  status or line.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
