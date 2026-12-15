@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add connected apps with yes journal and secret store (db21c73)
 - publish brand-marks 0002 (fa415ca)
 - add 46-link ledger and built absorb pieces (064280c)
 - publish home-parity 0001 (fa9cfb3)
@@ -208,6 +209,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (388a7d6)
 - rebuild the avante engine (44efd11)
 - rebuild the avante engine (6a71bd3)
 - rebuild the avante engine (ce8fc2a)
@@ -556,6 +558,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- re-cut ava-apps 0001 on 388a7d6 (658b3f4)
+- R-081 to R-089 connected app rows and patches/ava-apps/0001 (ab7e94b)
 - correct R-080 added-line count (1f0d845)
 - R-080 shopping row and patches/ava-shop/0001 (eebb395)
 - R-079 browse row and the patches/ava-browse/0001 patch set (71961fc)
@@ -693,4 +697,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1044 commits scanned -->
+<!-- 1049 commits scanned -->
