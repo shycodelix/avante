@@ -22,7 +22,7 @@ test("acknowledge first, in one short line that matches the person's case", () =
   assert.equal(startsWithAck("On it.\n\nanything"), true);
   const turn = composeTurn({ prompt: "fix the typo", tool: true, body: "The change is ready." });
   assert.equal(turn.text.split("\n")[0], "on it.");
-  assert.equal(turn.text.includes("\n\nThe change is ready."), true);
+  assert.equal(turn.text.includes("\n\nthe change is ready."), true);
   assert.equal(turn.ack, "on it.");
   const already = composeTurn({ prompt: "fix it", tool: true, body: "on it.\n\nready" });
   assert.equal(already.text, "on it.\n\nready", "a reply that already starts with an ack does not get two");

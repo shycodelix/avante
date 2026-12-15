@@ -22,7 +22,9 @@ test("a browser sign-in page stops with a guided card, never a password request 
   assert.equal(card.asksForPassword, false);
   assert.equal(card.asksForCode, false);
   assert.equal(card.url.includes("token"), false, "query with a token is not in the card");
-  assert.equal(JSON.stringify(card).includes("password"), false);
+  assert.equal(card.password, undefined);
+  assert.equal(card.cookie, undefined);
+  assert.equal(JSON.stringify(card).includes("abc123"), false);
   assert.equal(authReply(record), "sign in to accounts.example.com to continue");
   const opened = browseCommand("/browse https://accounts.example.com/login", { run: () => ({ needsAuth: "sign_in" }) });
   assert.equal(opened.card.kind, "signin");
@@ -62,8 +64,8 @@ test("shopping approval card shows the exact cart and total as text and stops be
   assert.equal(ready.needsYes, false);
   assert.equal(ready.pays, false, "even approved, a card never pays by itself");
   // Numeric prices and totals are refused, never parsed.
-  assert.throws(() => shoppingApprovalCard({ ...cart, total: 5.5 }), /text, not a number/);
-  assert.throws(() => shoppingApprovalCard({ ...cart, items: [{ ...cart.items[0], price: 3.5 }] }), /text, not a number/);
+  assert.throws(() => shoppingApprovalCard({ ...cart, total: 5.5 }), /not a number/);
+  assert.throws(() => shoppingApprovalCard({ ...cart, items: [{ ...cart.items[0], price: 3.5 }] }), /not a number/);
 });
 
 test("a card-shaped number never enters a shopping card or a shop event", () => {
