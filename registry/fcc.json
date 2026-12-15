@@ -30,7 +30,7 @@
     "baseUrlEnv": "APINEX_BASE_URL",
     "keyEnv": "APINEX_API_KEY",
     "freePrefix": "free/",
-    "requestsPerMinute": 15,
+    "requestsPerMinute": 5,
     "allowanceCacheMs": 60000,
     "statusPath": "/models",
     "models": [
