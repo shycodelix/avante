@@ -382,7 +382,9 @@ mod tests {
         let after_bytes = fs::read_to_string(thread.path()).unwrap();
         assert!(after_bytes.starts_with(&before_bytes), "the journal is append-only");
         let lines = thread.prompt_lines(KEEP_TURNS);
-        assert!(lines[0].contains("friday") && lines[0].contains("abc1234def"), "fold keeps open question and sha: {}", lines[0]);
+        assert!(lines[0].contains("friday"), "fold keeps the open question: {}", lines[0]);
+        assert!(lines[0].contains("decision: we keep the sidecar bundled"), "fold keeps the decision: {}", lines[0]);
+        assert!(lines.iter().any(|line| line.contains("abc1234def")), "every original turn stays readable");
         assert_eq!(thread.turns_count(), before_turns, "no original turn left the file");
         let entries_after_first = thread.entries().len();
         assert!(!thread.fold_if_needed(KEEP_TURNS, "2026-12-15").unwrap(), "a second fold writes nothing");

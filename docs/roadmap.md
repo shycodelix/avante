@@ -39,7 +39,10 @@ smoke installed the NSIS exe in 25,192 ms and doctor passed 20 checks, then the
 window hit `egui_glow requires opengl 2.0+` on the runner's basic display
 adapter; Windows is now built with the `wgpu-render` feature (eframe/wgpu,
 Direct3D 12 with WARP fallback) while Linux and macOS keep glow. Measured
-numbers and proof rows are pending a green CI run.
+numbers and proof rows are pending a green CI run. The thread fold test checked
+for a sha from a turn that is kept in the recent window (turn 11, not in the
+folded first eight); it now checks the folded open question and decision on
+lines[0] and the sha on the recent turn lines.
 
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as
 one installer per platform with every runtime dependency inside it. After
