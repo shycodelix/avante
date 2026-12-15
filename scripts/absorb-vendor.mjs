@@ -55,9 +55,18 @@ function sizeMb(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const at = join(dir, entry.name);
     if (entry.isDirectory()) bytes += sizeMb(at);
-    else bytes += statSync(at).size;
+    else if (entry.isFile()) bytes += statSync(at).size;
+    // A symlink is not followed. A dangling one (laravel-crm's .ai/skills) is
+    // part of the upstream tree as it ships and must not break the size report.
   }
   return bytes;
+}
+
+/* The size walker is also a tiny CLI, so a tree with a dangling symlink can be
+   checked by the property test without cloning a repository. */
+if (args[0] === "--size") {
+  console.log(sizeMb(args[1]));
+  process.exit(0);
 }
 
 const verdicts = ledgerVerdicts();

@@ -41,6 +41,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: test the vendoring script
+        run: node --test scripts/test-absorb-vendor.mjs
+
       # The licence gate runs first, as a step, because the script refuses a row
       # whose ledger verdict is not `code` — but a reader should see it said out
       # loud before forty megabytes arrive.

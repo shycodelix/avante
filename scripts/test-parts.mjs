@@ -24,6 +24,9 @@ const PARTS = [
   { id: "guards-avante", command: "node", args: ["scripts/check-avante.mjs"] },
   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
+  // The vendoring script's size walker: a dangling symlink in an upstream tree
+  // must be counted as zero, never followed (laravel-crm's .ai/skills).
+  { id: "guards-absorb-vendor", command: "node", args: ["--test", "scripts/test-absorb-vendor.mjs"] },
   { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
   { id: "guards-media", command: "node", args: ["scripts/check-media.mjs"] },
   { id: "guards-skills", command: "node", args: ["scripts/sync-skills.mjs", "--check"] },

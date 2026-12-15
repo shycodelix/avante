@@ -53,9 +53,18 @@ code.
 3. **No weights are downloaded.** No Pass 2 repo carries weights; model-based
    helpers stay link-only.
 
-No bug was fixed in this pass, so there is no property test to add (rule 3). No
-engine code was deleted or added: lines removed 0; lines added are the ledger
+No engine code was deleted or added: lines removed 0; lines added are the ledger
 rows, the vendor-plan rows and this note (rule 2).
+
+### One bug fixed in the machinery
+
+The first vendor run for this pass crashed after copying `laravel-crm`: its tree
+carries a dangling `.ai/skills` symlink and `sizeMb` followed symlinks with
+`statSync`, so the job exited 1 before writing `PROVENANCE.md`. The walker now
+counts regular files only and never follows a symlink. `scripts/test-absorb-vendor.mjs`
+is the property test: a tree with a regular file and a dangling symlink sizes to
+the regular file's bytes with exit 0 (before the fix, exit 1 `ENOENT`), and it
+runs in `npm test` and in the vendor workflow.
 
 ## Speed
 
