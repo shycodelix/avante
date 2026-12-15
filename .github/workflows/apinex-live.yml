@@ -19,7 +19,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: APINEX diagnostic
+      - name: APINEX status
+        run: node scripts/ava-fcc.mjs status
+      - name: APINEX turn
+        continue-on-error: true
+        run: node scripts/ava-fcc.mjs turn "fix src/app.js" --task coding
+      - name: APINEX live numbers
         run: |
           node --input-type=module <<'NODE'
           import { readFileSync } from "node:fs";
@@ -28,17 +33,23 @@ jobs:
           const config = validateFccConfig(JSON.parse(readFileSync("registry/fcc.json", "utf8")));
           const client = createFccClient({ config, secrets: {}, env: process.env });
           const started = Date.now();
-          const result = await client.turn({ prompt: "fix src/app.js", task: "coding", model: "apinex-glm-5.3-flash", maxTokens: 16 });
+          const result = await client.turn({ prompt: "fix src/app.js", task: "coding" });
+          const latencyMs = Date.now() - started;
+          const status = await client.apinexStatus();
           const safe = {
             ok: result.ok,
-            model: result.model || null,
-            route: result.route || null,
-            lane: result.lane || null,
-            endpoint: result.endpoint || null,
+            code: result.code || null,
+            requestedModel: result.attempts?.[0]?.model || null,
+            route: result.attempts?.[0]?.route || null,
+            lane: result.attempts?.[0]?.provider || null,
+            status: result.attempts?.[0]?.status || null,
+            attempts: (result.attempts || []).length,
+            skippedCached: (result.skipped || []).filter((entry) => entry.error === "allowance_cached").length,
             usage: result.usage || null,
-            latencyMs: Date.now() - started,
-            attempts: (result.attempts || []).map((a) => ({ route: a.route, model: a.model, provider: a.provider, status: a.status, ok: a.ok, error: a.error || null })),
+            latencyMs,
             line: result.line || null,
+            cachedStatus: status.rateLimited ? status.status : null,
+            cachedStatusLine: status.line || null,
           };
           const values = fccSecretValues({ apinex: [process.env.APINEX_API_KEY || ""] });
           console.log(redactText(JSON.stringify(safe), values));
