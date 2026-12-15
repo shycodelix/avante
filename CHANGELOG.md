@@ -6,6 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- self-developing assistant with feeds, sourced index, lessons and self-improvement loop (431754f)
+- show the video-editing skill in the desktop OS BOTS and SESSIONS (d3e34eb)
 - pure Rust UI, core, sidecar and first CI check (f519266)
 - absorb clipfarm as an Ava skill and one video job path (77adece)
 - desktop GUI parity view model and preview (86a6c67)
@@ -109,6 +111,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- name the update asset lifetime; keep CI green (18f6908)
 - refuse card numbers before redaction; page card keeps its path (4f18888)
 - parity test expectations, question words and narration regex (bf2be36)
 - reject out-of-range night picker index; dry run states safety rule (75fe333)
@@ -225,6 +228,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1ce2bcc)
 - rebuild the avante engine (1af2444)
 - rebuild the avante engine (0717440)
 - rebuild the avante engine (aefe3c3)
@@ -744,4 +748,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1139 commits scanned -->
+<!-- 1144 commits scanned -->

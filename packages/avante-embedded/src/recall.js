@@ -442,14 +442,16 @@ export function promptBlock(text = "", { cap = NOTE_CAP } = {}) {
     used += cost;
     kept.push(lines[at]);
   }
-  const body = kept.reverse();
+  let body = kept.reverse();
   if (!body.length) return "";
   let block = render(body);
   // A very long left-out line can push the text past the cap; drop the oldest
-  // note until it fits, so the promise is the bytes and not the estimate.
-  while (utf8Length(block) > cap && body.length > 1) {
+  // note until it fits, so the promise is the bytes and not the estimate. If
+  // even the newest note cannot fit, there is no block at all (never an
+  // oversized one and never a bare header).
+  while (utf8Length(block) > cap && body.length > 0) {
     body.shift();
-    block = render(body);
+    block = body.length ? render(body) : "";
   }
   return block;
 }

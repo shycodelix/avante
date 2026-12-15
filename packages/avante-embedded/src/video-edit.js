@@ -16,6 +16,15 @@
 /** The skill name registered in registry/skills.json. */
 export const VIDEO_SKILL = "video-editing";
 
+/** The desktop OS BOTS row for the video-editing skill (SESSIONS / BOTS). */
+export const VIDEO_SKILL_BOT = Object.freeze({
+  id: VIDEO_SKILL,
+  name: "ClipfarmBot",
+  handle: "@clipfarm",
+  scope: "Video editing: /edit, /clip, /captions, /reframe, /status, /cancel",
+  model: "clipfarm",
+});
+
 /** The one line a request without a file gets back. */
 export const VIDEO_ASK_FOR_FILE = "send the video file or a link and I'll edit it.";
 
