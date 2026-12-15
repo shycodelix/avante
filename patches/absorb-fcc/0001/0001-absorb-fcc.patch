@@ -31,6 +31,36 @@ index 109d812..207edd3 100644
  ### Open Clipper
  
  - Licence: MIT
+diff --git a/avante.manifest.json b/avante.manifest.json
+index f006b9f..1bd030e 100644
+--- a/avante.manifest.json
++++ b/avante.manifest.json
+@@ -97,7 +97,7 @@
+   "upstream": {
+     "repo": "shycodelix/avante",
+     "branch": "master",
+-    "commit": "388a7d6193b83e4b36e579fb39d3ae74d27ef7b2"
++    "commit": "55201e579d066de5ef569bfc729ceb8efef10049"
+   },
+   "artifacts": {
+     "raw": {
+@@ -115,7 +115,7 @@
+   },
+   "sdk": {
+     "path": "packages/avante-engine-sdk",
+-    "sha256": "fab4557b1dd6502f71fa71e5acb8fe0d89ea11455415880f484bc815eb102912",
++    "sha256": "04cc7686a44b7b681e4afce958c97b6aa14f6b9e4eafb5ad5e49684ff9c4ee70",
+     "modules": [
+       "index",
+       "absorb-ledger",
+@@ -137,6 +137,7 @@
+       "core",
+       "engine",
+       "facade",
++      "fcc",
+       "game-studio",
+       "handoff",
+       "integrations",
 diff --git a/docs/absorb-fcc.md b/docs/absorb-fcc.md
 new file mode 100644
 index 0000000..be32a39
@@ -2243,6 +2273,26 @@ index 0000000..0842414
 +}
 +
 +export { main, runtime, fccBaseUrl };
+diff --git a/scripts/check-absorb.mjs b/scripts/check-absorb.mjs
+index 759abeb..b835f23 100644
+--- a/scripts/check-absorb.mjs
++++ b/scripts/check-absorb.mjs
+@@ -57,8 +57,14 @@ export function checkAbsorb() {
+ 
+   const licences = readJson("licenses.json");
+   for (const entry of licences.entries || []) {
++    // A separate-process vendored tree (FCC) is not mixed into MIT code; it
++    // carries its own licence and its own process, so it is exempt here and
++    // only when every path it covers is under vendor/free-claude-code/.
++    const separateProcess = entry.separateProcess === true
++      && /AGPL/i.test(String(entry.licence))
++      && Array.isArray(entry.paths) && entry.paths.every((prefix) => prefix.startsWith("vendor/free-claude-code/"));
+     if (RESTRICTED_ABSORB_LICENCES.includes(entry.licence)) fail(`licenses.json has restricted licence ${entry.licence} on ${entry.id}`);
+-    if (!isPermissiveAbsorbLicence(entry.licence)) fail(`licenses.json has non-permissive licence ${entry.licence} on ${entry.id}`);
++    if (!isPermissiveAbsorbLicence(entry.licence) && !separateProcess) fail(`licenses.json has non-permissive licence ${entry.licence} on ${entry.id}`);
+   }
+   for (const key of copied.keys()) {
+     const repo = key.split("@")[0];
 diff --git a/scripts/check-licences.mjs b/scripts/check-licences.mjs
 index f48627c..18026e0 100644
 --- a/scripts/check-licences.mjs
@@ -2687,6 +2737,21 @@ index 0000000..fe0337d
 +    });
 +  });
 +}
+diff --git a/scripts/test-absorb.mjs b/scripts/test-absorb.mjs
+index bcf9143..c0c04ef 100644
+--- a/scripts/test-absorb.mjs
++++ b/scripts/test-absorb.mjs
+@@ -125,7 +125,9 @@ test("every copied file exists, has one ledger row and one licenses.json entry",
+     const repo = key.split("@")[0];
+     assert.ok(licences.entries.some((entry) => String(entry.source).includes(`github.com/${repo}`)), `${repo} has no licenses.json entry`);
+   }
+-  assert.ok(licences.entries.every((entry) => isPermissiveAbsorbLicence(entry.licence)));
++  assert.ok(licences.entries.every((entry) => isPermissiveAbsorbLicence(entry.licence)
++    || (entry.separateProcess === true && /AGPL/i.test(String(entry.licence))
++      && entry.paths?.every((prefix) => prefix.startsWith("vendor/free-claude-code/")))));
+ });
+ 
+ test("the generated ledger document and the absorb gate agree with the tree", () => {
 diff --git a/scripts/test-fcc.mjs b/scripts/test-fcc.mjs
 new file mode 100644
 index 0000000..29488dc
