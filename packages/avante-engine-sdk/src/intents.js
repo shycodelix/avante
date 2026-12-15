@@ -9,7 +9,7 @@
 export const DEFAULT_INTENTS = [
   { id: "3d", when: "3D, shaders, open world, garage", skills: ["three.js", "wgpu", "mengto-3d"], gate: "node scripts/check-avante.mjs" },
   { id: "rust", when: "Rust, WASM, SoA, engine core", skills: ["rust-anything", "karpaty-llm-wiki"], gate: "cargo check --workspace --locked" },
-  { id: "web", when: "Desktop OS, Liquid Glass, web, esports", skills: ["frontend-design", "impeccable", "unslop"], gate: "node scripts/design-lint.mjs packages/avante-engine/src" },
+  { id: "web", when: "Desktop OS, Liquid Glass, web, esports", skills: ["frontend-design", "impeccable", "unslop"], checklist: ".agents/skills/design-taste-tobi/CHECKLIST.md", gate: "node scripts/design-lint.mjs packages/avante-engine/src" },
   { id: "video", when: "video, audio, clipfarm", skills: ["video-editing", "remocn"], gate: "node --test scripts/test-media-golden.mjs" },
   { id: "absorb", when: "absorb a repo or agent", skills: ["absorb"], gate: "node scripts/check-licences.mjs" },
 ];

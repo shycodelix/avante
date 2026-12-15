@@ -5,6 +5,11 @@ source: https://github.com/bitjaru/styleseed
 commit: 8ecb3027c0bb482083a24a9141e7a74b0b8ae133
 licence: MIT
 ---
+
+Design method: read the shared checklist at `.agents/skills/design-taste-tobi/CHECKLIST.md`
+before you build or review. Source: Tobi, "How to Make Claude Design Like a Real Studio",
+https://x.com/tobiadonadon_/article/2124269680122638822.
+
 # StyleSeed
 
 Use when a page or component needs a project-specific design method instead of a generic template.

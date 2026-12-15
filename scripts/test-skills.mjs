@@ -7,7 +7,8 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 
 import {
   COST_ORDER,
@@ -29,6 +30,29 @@ import {
 
 const registry = JSON.parse(readFileSync("registry/skills.json", "utf8"));
 const integrationDoc = JSON.parse(readFileSync("registry/integrations.json", "utf8"));
+
+const CHECKLIST = ".agents/skills/design-taste-tobi/CHECKLIST.md";
+const DESIGN_SKILL_FILES = [
+  ".agents/skills/better-design/better-design/SKILL.md",
+  ".agents/skills/cc-skills/frontend-design-deslop/SKILL.md",
+  ".agents/skills/make-interfaces-feel-better/SKILL.md",
+  ".agents/skills/extract-design-system/extract-design-system/SKILL.md",
+  ".agents/skills/logo-design/SKILL.md",
+  "skills/absorbed/styleseed/SKILL.md",
+  "skills/absorbed/mengto-web-design/SKILL.md",
+];
+const DESIGN_SKILL_ROWS = [
+  "frontend-design",
+  "impeccable",
+  "unslop",
+  "make-interfaces-feel-better",
+  "better-design",
+  "design-taste-frontend",
+  "extract-design-system",
+  "ui-ux-pro-max",
+  "styleseed",
+  "mengto-web-design",
+];
 
 test("the skill registry has every row, and every row is complete", () => {
   validateRegistry(registry);
@@ -207,4 +231,65 @@ test("a reply carries its pick, once, and the two questions answer from the regi
   assert.match(list, /ponytail — cheap — avante, shycodelix-site, clipfarm, avanteesports/);
   assert.match(skillsWhyReply(picks), /^ponytail — cheap, score \d+, matched: /);
   assert.match(skillsWhyReply([]), /no skill matched/i);
+});
+
+test("the design-method checklist exists, is credited, and every design skill points to it", () => {
+  assert.ok(existsSync(CHECKLIST), `${CHECKLIST} is missing`);
+  const checklist = readFileSync(CHECKLIST, "utf8");
+  for (const needle of [
+    "paper edition",
+    "launch page",
+    "dashboard",
+    "dark dev tool",
+    "signature move",
+    "swap test",
+    "shares three features",
+    "studio portfolio",
+    "every choice left on the default",
+    "code and the prompt",
+    "colour,\n  word and light",
+    "https://x.com/tobiadonadon_/article/2124269680122638822",
+  ]) {
+    assert.ok(checklist.includes(needle), `checklist is missing: ${needle}`);
+  }
+  for (const file of DESIGN_SKILL_FILES) {
+    const body = readFileSync(file, "utf8");
+    assert.ok(body.includes(CHECKLIST), `${file} does not point at ${CHECKLIST}`);
+    assert.ok(body.includes("tobiadonadon_"), `${file} does not credit the source post`);
+  }
+  for (const name of DESIGN_SKILL_ROWS) {
+    const row = registry.skills.find((skill) => skill.name === name);
+    assert.ok(row, `design row ${name} is missing from registry/skills.json`);
+    assert.equal(row.checklist, CHECKLIST, `${name} does not point at ${CHECKLIST}`);
+  }
+  const intents = JSON.parse(readFileSync("registry/intents.json", "utf8"));
+  const web = intents.intents.find((intent) => intent.id === "web");
+  assert.equal(web.checklist, CHECKLIST, "the web intent does not point at the checklist");
+  assert.ok(existsSync(web.checklist), "the web intent checklist path does not exist");
+});
+
+test("no reference to the paid design library or its MCP endpoint is in the repo", () => {
+  const pattern = new RegExp(
+    ["construct", "\\s*[._-]?\\s*(?:design|mcp)|(?:design|mcp)", "\\s*[._-]?\\s*construct"].join(""),
+    "i",
+  );
+  const skipDirs = new Set([".git", "node_modules", "target", ".consumers", ".cache", "dist", "build", "out"]);
+  const binary = /\.(png|jpe?g|gif|webp|ico|wasm|woff2?|ttf|otf|eot|mp3|mp4|webm|mov|wav|ogg|pdf|zip|gz|tgz|tar|jar|class|so|dylib|dll|exe|bin|a|o|rlib|pdb|icns|heic)$/i;
+  const hits = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (!skipDirs.has(entry.name)) walk(join(dir, entry.name));
+        continue;
+      }
+      if (!entry.isFile() || binary.test(entry.name)) continue;
+      const full = join(dir, entry.name);
+      if (statSync(full).size > 2_000_000) continue;
+      const body = readFileSync(full, "utf8");
+      if (body.includes("\u0000")) continue;
+      if (pattern.test(body)) hits.push(full);
+    }
+  };
+  walk(".");
+  assert.deepEqual(hits, [], `paid library or MCP reference found in: ${hits.join(", ")}`);
 });

@@ -7,8 +7,9 @@ lane or a gate in code, so adding one is an edit here.
 
 One row per skill: `name`, `when`, `keywords`, `cost` (`cheap`, `normal`,
 `heavy`), `applies_to` (`chat`, `command`, `heartbeat`), `scope` (a repo list,
-or `null` for any repo), and an optional `group` when two rows answer the same
-question (only the better one is picked).
+or `null` for any repo), an optional `checklist` path a design row points at,
+and an optional `group` when two rows answer the same question (only the better
+one is picked).
 
 The router reads it before a pass: at most two skills, cheapest first, narrower
 scope wins a tie, and a skill that failed twice is skipped for a day. A pick is

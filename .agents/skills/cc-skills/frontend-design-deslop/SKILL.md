@@ -13,6 +13,10 @@ metadata:
 allowed-tools: Read Edit Write Glob Grep Agent AskUserQuestion WebSearch WebFetch
 ---
 
+Design method: read the shared checklist at `.agents/skills/design-taste-tobi/CHECKLIST.md`
+before you build or review. Source: Tobi, "How to Make Claude Design Like a Real Studio",
+https://x.com/tobiadonadon_/article/2124269680122638822.
+
 **Questions:** Ask the user through the environment's question tool — never as plain-text prose. One question at a time, 2–4 tappable options, wait for the answer. If the environment has no question tool, ask in prose with the same options, one at a time.
 
 # frontend design deslop

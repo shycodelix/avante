@@ -142,6 +142,7 @@ test("a lane's prompt carries the persona and the facts, and the ban on referral
   assert.match(prompt, new RegExp(BOT_PERSONA.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.match(prompt, /Engine master: c2564eb/);
   assert.match(prompt, /Never tell the reader to email anyone/);
+  assert.match(prompt, /\.agents\/skills\/design-taste-tobi\/CHECKLIST\.md/);
 });
 
 test("the status file is collected from a checkout and is stable enough to diff", () => {

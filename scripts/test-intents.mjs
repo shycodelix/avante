@@ -27,6 +27,12 @@ test("every intent names a skill and a gate, and the gate has a command", () => 
   }
 });
 
+test("the web intent points at the design-method checklist", () => {
+  const web = registry.intents.find((intent) => intent.id === "web");
+  assert.equal(web.checklist, ".agents/skills/design-taste-tobi/CHECKLIST.md");
+  assert.ok(existsSync(join(ROOT, web.checklist)), "the checklist path does not exist");
+});
+
 test("a prompt finds its intent, and a prompt with no intent gets no gate", () => {
   assert.equal(intentFor("fix the shader in the garage").id, "3d");
   assert.equal(intentFor("a Rust safety pass over the SoA store").id, "rust");

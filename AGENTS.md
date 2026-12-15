@@ -19,7 +19,12 @@ clipfarm take their copy from here. Read this before you change anything.
 ## The eight agent skills
 
 They live in `.agents/skills/`, pinned by commit in `.agents/skills/LOCK.json`.
-Do not edit a vendored skill: our differences go in `.agents/skills/<name>-shy/`.
+Do not edit a vendored skill's rules: our differences go in `.agents/skills/<name>-shy/`.
+A shared design-method pointer is the one local note added to the design skills.
+
+The design skills also read the shared free checklist at
+`.agents/skills/design-taste-tobi/CHECKLIST.md` (source: Tobi, "How to Make
+Claude Design Like a Real Studio", https://x.com/tobiadonadon_/article/2124269680122638822).
 
 ### make-interfaces-feel-better — `jakubkrehel/make-interfaces-feel-better` (MIT)
 - For: micro-interactions, spacing, type and hierarchy on screens that already exist.

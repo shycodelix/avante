@@ -5,6 +5,11 @@ source: https://github.com/MengTo/Skills
 commit: f83641b8d988b3fb63e20365fd3d47d9cb29dbb7
 licence: MIT
 ---
+
+Design method: read the shared checklist at `.agents/skills/design-taste-tobi/CHECKLIST.md`
+before you build or review. Source: Tobi, "How to Make Claude Design Like a Real Studio",
+https://x.com/tobiadonadon_/article/2124269680122638822.
+
 # Web design without the slop
 
 Use when a page reads like a template: purple gradients, glass cards, emoji labels or weak hierarchy.

@@ -6,6 +6,10 @@ metadata:
   version: "1.8.0"
 ---
 
+Design method: read the shared checklist at `.agents/skills/design-taste-tobi/CHECKLIST.md`
+before you build or review. Source: Tobi, "How to Make Claude Design Like a Real Studio",
+https://x.com/tobiadonadon_/article/2124269680122638822.
+
 # Better Design
 
 Make the requested task clear and actionable: the user can see where they are,

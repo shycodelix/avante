@@ -3,6 +3,10 @@ name: extract-design-system
 description: Extract design primitives from a public website and generate starter token files for your project.
 ---
 
+Design method: read the shared checklist at `.agents/skills/design-taste-tobi/CHECKLIST.md`
+before you build or review. Source: Tobi, "How to Make Claude Design Like a Real Studio",
+https://x.com/tobiadonadon_/article/2124269680122638822.
+
 # Extract Design System
 
 Use this skill when the user wants to reverse-engineer a public website's design primitives into project-local starter token files.

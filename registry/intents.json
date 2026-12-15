@@ -18,6 +18,7 @@
       "id": "web",
       "when": "Desktop OS, Liquid Glass, web, esports",
       "skills": ["frontend-design", "impeccable", "unslop"],
+      "checklist": ".agents/skills/design-taste-tobi/CHECKLIST.md",
       "gate": "node scripts/design-lint.mjs packages/avante-engine/src"
     },
     {
