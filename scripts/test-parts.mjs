@@ -58,6 +58,8 @@ const PARTS = [
   { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
   // Watchers: app events and days of silence, plus the heartbeat's queued event read.
   { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
+  // Chat store: stop, resume, rename, archive, restore; append-only.
+  { id: "chats", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-chats.mjs"] },
   // A cart store must be append-only, one store per cart, and hold no card.
   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },

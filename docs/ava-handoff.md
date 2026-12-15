@@ -58,18 +58,28 @@ format cannot land.
 
 ## The chat store
 
-`memory/chats.jsonl`, append-only, one line per event: `chat`, `rename`, `archive`,
-`restore`. No line is rewritten.
+`memory/chats.jsonl`, append-only, one line per event: `chat`, `rename`,
+`stop`, `resume`, `archive`, `restore`. No line is rewritten.
 
 ```
 node scripts/ava-chat.mjs --rename main "the Ava port"
+node scripts/ava-chat.mjs --stop main --reason "waiting on the gate"
+node scripts/ava-chat.mjs --resume main
 node scripts/ava-chat.mjs --archive main
 node scripts/ava-chat.mjs --restore main
 node scripts/ava-chat.mjs --list [--all]
+node scripts/ava-chat.mjs --check
+node scripts/ava-chat.mjs "/stop main waiting on the gate"
 ```
 
-An archived chat is out of `--list` unless `--all`, and its journal is still on
-disk and still readable. Archiving hides a chat; it does not delete a word.
+**Stop** ends a chat's running work with one line and an optional reason; the
+reason is scrubbed of token-shaped strings before it is written. A stopped chat
+keeps its journal, stays in `--list` with a `stopped` marker, can still be
+renamed or archived, and `--resume` (or `/resume <chat>`) lets it work again. A
+second stop or resume writes nothing. **Archive** hides a chat from `--list`
+unless `--all`; its journal is still on disk and still readable. Archiving
+hides a chat; it does not delete a word. `--check` fails on a line that is not
+JSON or has an unknown kind.
 
 ## Numbers
 

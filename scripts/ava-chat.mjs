@@ -8,9 +8,13 @@
    word of it.
 
      node scripts/ava-chat.mjs --rename main "the Ava port"
+     node scripts/ava-chat.mjs --stop main --reason "waiting on the gate"
+     node scripts/ava-chat.mjs --resume main
      node scripts/ava-chat.mjs --archive main
      node scripts/ava-chat.mjs --restore main
      node scripts/ava-chat.mjs --list [--all]
+     node scripts/ava-chat.mjs --check
+     node scripts/ava-chat.mjs "/stop main waiting on the gate"
    --------------------------------------------------------------------------- */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -18,7 +22,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  CHATS_PATH, archiveChat, chatState, describeChat, liveChats, renameChat, restoreChat,
+  CHATS_PATH, archiveChat, chatCommand, chatState, describeChat, liveChats, renameChat, resumeChat, restoreChat, stopChat,
 } from "../packages/avante-engine-sdk/src/chats.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -44,7 +48,34 @@ function arg(name, fallback = "") {
 const file = arg("file", "") || CHATS_FILE;
 const journal = readChats(file);
 
-if (has("rename")) {
+if (has("stop")) {
+  const chat = arg("stop");
+  if (!chat) {
+    console.error('usage: ava-chat --stop <chat> [--reason "..."]');
+    process.exit(2);
+  }
+  const out = stopChat(journal, chat, arg("reason", ""), Date.now());
+  if (out.created) save(out.text, file);
+  console.log(out.created ? `${chat} is stopped.${arg("reason", "") ? ` (${arg("reason")})` : ""} Its journal stays; --resume ${chat} starts it again.` : `No change: ${out.reason}.`);
+} else if (has("resume")) {
+  const out = resumeChat(journal, arg("resume"), Date.now());
+  if (out.created) save(out.text, file);
+  console.log(out.created ? `${arg("resume")} is back. It can work again.` : `No change: ${out.reason}.`);
+} else if (has("check")) {
+  let problems = [];
+  try {
+    chatState(journal);
+  } catch (error) {
+    problems = [String(error.message || error)];
+  }
+  if (problems.length) {
+    for (const problem of problems) console.error(`ava-chat: ${problem}`);
+    process.exit(1);
+  }
+  const state = chatState(journal);
+  const stopped = state.filter((entry) => entry.stopped).length;
+  console.log(`ava-chat: ${CHATS_PATH} is well-formed — ${state.length} chat(s), ${stopped} stopped, every line a known event`);
+} else if (has("rename")) {
   // `--rename main "the Ava port"` and `--rename main --title "the Ava port"`.
   const chat = arg("rename");
   const at = process.argv.indexOf("--rename");
@@ -66,6 +97,13 @@ if (has("rename")) {
   if (!entries.length) console.log(has("all") ? "no chats yet" : "no open chats; --all shows the archived ones");
   for (const entry of entries) console.log(describeChat(entry));
 } else {
-  console.error('usage: ava-chat --rename <chat> "<title>" | --archive <chat> | --restore <chat> | --list [--all]');
-  process.exit(2);
+  const said = process.argv.slice(2).filter((part) => !part.startsWith("--")).join(" ");
+  if (/^\/(?:stop|resume)\b/i.test(said)) {
+    const out = chatCommand(said, { text: journal, now: Date.now() });
+    if (out.created) save(out.text, file);
+    console.log(out.reply);
+  } else {
+    console.error('usage: ava-chat --rename <chat> "<title>" | --stop <chat> [--reason "..."] | --resume <chat> | --archive <chat> | --restore <chat> | --list [--all] | --check | "/stop <chat> [reason]"');
+    process.exit(2);
+  }
 }
