@@ -13,8 +13,6 @@
    drive every branch, including cancellation, with fakes.
    --------------------------------------------------------------------------- */
 
-import { loudnormFilter } from "./media.js";
-
 /** The skill name registered in registry/skills.json. */
 export const VIDEO_SKILL = "video-editing";
 
@@ -59,7 +57,7 @@ export const VIDEO_REJECTED = Object.freeze([
 ]);
 
 /** The one filter string for audio cleanup; clipfarm's export already normalises loudness. */
-export const VIDEO_AUDIO_CLEANUP_FILTER = `highpass=f=80,afftdn,${loudnormFilter("tiktok")}`;
+export const VIDEO_AUDIO_CLEANUP_FILTER = "highpass=f=80,afftdn,loudnorm=I=-14:TP=-1.5:LRA=11";
 
 export const VIDEO_COMMAND_IDS = Object.freeze(["edit", "clip", "captions", "reframe", "status", "cancel"]);
 
@@ -262,7 +260,8 @@ function refineInstructionFor(kind, instruction, args) {
   const text = String(instruction ?? "").trim();
   const parts = [];
   if (text) parts.push(text);
-  if (kind === "captions" && !/\bcaptions?\b/i.test(text)) parts.push("captions on");
+  const saysCaptionsOn = /\bcaptions?\s+on\b|\badd captions?\b|\bburn captions?\b|\bshow captions?\b/i.test(text);
+  if ((kind === "captions" || (args.captions && !args.captionsOff)) && !saysCaptionsOn) parts.push("captions on");
   if (kind === "reframe") {
     if (args.aspect === "16:9") parts.push("horizontal");
     else if (args.aspect === "9:16" && !/\bvertical\b|\b9:16\b/i.test(text)) parts.push("vertical");

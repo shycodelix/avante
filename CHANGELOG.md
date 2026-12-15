@@ -224,6 +224,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c9ce121)
 - rebuild the avante engine (b5f8f5f)
 - rebuild the avante engine (3c840a8)
 - rebuild the avante engine (1bae6e5)
@@ -651,6 +652,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- refine captions-on planning and add a temporary probe (57c939a)
 - compare Full Access stop ids with deepEqual (ee42436)
 - compare the two passes by ratio, not by order (4029cfc)
 - make the timing guard a ratio, so load cannot fail it (dfc9494)
@@ -736,4 +738,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1124 commits scanned -->
+<!-- 1127 commits scanned -->
