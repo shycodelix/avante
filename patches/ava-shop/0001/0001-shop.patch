@@ -1,0 +1,2650 @@
+diff --git a/avante.manifest.json b/avante.manifest.json
+index 4bbfef7..6bd3c0d 100644
+--- a/avante.manifest.json
++++ b/avante.manifest.json
+@@ -97,7 +97,7 @@
+   "upstream": {
+     "repo": "shycodelix/avante",
+     "branch": "master",
+-    "commit": "ddde09c99734365d37a86f09ba758e432c01e7dd"
++    "commit": "05b17aa92a0d3d39790d3392fbbc2dd337075f16"
+   },
+   "artifacts": {
+     "raw": {
+@@ -115,7 +115,7 @@
+   },
+   "sdk": {
+     "path": "packages/avante-engine-sdk",
+-    "sha256": "f6bfd39a0d48221fb1e94ec8ad5db523cc9b7e8f8ddff1277e93020de0e9e352",
++    "sha256": "59fac77314caaccd2e68423fd1bd78f174afee55c9af8586743417a4d56df730",
+     "modules": [
+       "index",
+       "absorb-url",
+@@ -151,6 +151,7 @@
+       "render",
+       "sandbox",
+       "score",
++      "shops",
+       "sim",
+       "skills",
+       "store",
+diff --git a/docs/ava-browse.md b/docs/ava-browse.md
+index 35342f5..663a14a 100644
+--- a/docs/ava-browse.md
++++ b/docs/ava-browse.md
+@@ -35,8 +35,9 @@ finds the same one, and sends one request per connection.
+ `~/.avante/browser` is outside the repo and ignored by git (`.avante/` is in
+ `.gitignore`). Cookies and sign-ins survive a worker restart, an app restart and a
+ reboot. A test signs in to a local page that sets a cookie, restarts the worker and
+-reads the cookie back; where Chromium cannot start, it **skips with the reason**
+-(libglib missing in this container, for example) and never passes quietly.
++reads the cookie back; where Chromium cannot start, it **skips with one line**
++that names the reason and what it would have proved (a real Chromium starts and
++the sign-in gate stops before typing), so it never reads as a pass.
+ 
+ ## The sign-in gate
+ 
+@@ -73,6 +74,42 @@ password, no page text. `ava-browse --check` fails when `memory/auth.jsonl` or
+ `memory/projects.jsonl` holds a secret-shaped value (a cookie, a password, a
+ token), and a test fails when any file under a browser profile is in git.
+ 
++## Install Chromium on Linux
++
++Chromium in CI fails with `libglib-2.0.so.0: cannot open shared object file` when
++the GTK/GLib libraries are missing. One command fixes it on a Linux box:
++
++```
++npm run browser:setup
++```
++
++That runs `scripts/browser-setup.mjs`, which does three things:
++
++1. `npm install --no-save playwright@1.65.1` (the lockfile stays untouched).
++2. `npx playwright install-deps chromium` with root or passwordless sudo, so
++   Playwright picks the right package names for the distro; if that fails and
++   `apt-get` exists, it installs the explicit list below.
++3. `npx playwright install chromium`.
++
++Exact manual steps on Ubuntu 22.04 or Debian 12:
++
++```
++sudo apt-get update
++sudo apt-get install -y libglib2.0-0 libnss3 libnspr4 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2 libpango-1.0-0 libcairo2 libx11-6 libxcb1 libxext6 libxshmfence1
++npm install --no-save playwright@1.65.1
++npx playwright install chromium
++```
++
++On Ubuntu 24.04 or Debian 13, use the `t64` package names for the renamed ones:
++`libglib2.0-0t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libasound2t64
++libpango-1.0-0t64` (keep the other packages above). `npx playwright install-deps
++chromium` chooses these automatically. `libglib-2.0.so.0` comes from
++`libglib2.0-0` or `libglib2.0-0t64`.
++
++In the browser test, when Chromium cannot start, the test is **skipped** with one
++line that names the reason and what it would have proved: a real Chromium starts,
++opens a page, and the sign-in gate stops before typing.
++
+ ## The commands
+ 
+ ```
+diff --git a/docs/ava-gap.md b/docs/ava-gap.md
+index a8ff390..07b2f2b 100644
+--- a/docs/ava-gap.md
++++ b/docs/ava-gap.md
+@@ -14,7 +14,7 @@ and the rest is named. Missing means no code in this repo does it.
+ | 5 | Handoff: a standalone brief, plan-first approval, stop, rename, archive | Partial | `briefs/`, `plans/nightly-queue.md`, `scripts/passes/`. No command that writes a standalone brief for another chat, approves a plan before work, stops, renames or archives a thread. |
+ | 6 | Projects and sources | Partial | `registry/` (models, skills, sources), `packages/avante-engine-sdk/src/absorb-url.js`. One registry, no per-project view. |
+ | 7 | Browser: open, read, click, type, screenshot, sign-in by hand, 2FA | Partial | `packages/avante-engine-sdk/src/ava-browse.js` opens, reads, clicks, types and screenshots; it refuses sign-in and payment pages, so handing those to Andy exists only as a refusal, and 2FA does not exist. |
+-| 8 | Shopping and paying with card approval | Missing | `ava-browse.js` blocks checkout, payment, buy and purchase on purpose: there is no approval flow to buy with. |
++| 8 | Shopping and paying with card approval | Partial | `packages/avante-engine-sdk/src/shops.js`, `scripts/ava-shop.mjs`, `memory/shops.jsonl` (append-only `search`/`pick`/`cart`/`drop`/`order-request`/`address`), `scripts/ava-browse-worker.mjs` shop ops and `docs/ava-shop.md`: find up to 8 products through the browser, one cart per store, prices as page text, address stored once, card-shaped input refused, checkout stops at the payment form, `--place` only after an exact `order-request` match. **Left for Andy:** a live store adapter in `registry/shops.json` and the card payment itself; no card is ever taken or stored. |
+ | 9 | Connected apps | Partial | `packages/avante-engine-sdk/src/integrations.js` validates entries, finds one, shows readiness from the environment. No live Gmail, Slack or GitHub client in this repo; the site's Telegram webhook is the only wired surface. |
+ | 10 | Artifacts | Missing | `ai-cli.js` names an "Artifacts" surface id; nothing stores, versions or serves a document. |
+ | 11 | Image generation and editing | Missing | No image tool, no model call for one. |
+diff --git a/docs/ava-shop.md b/docs/ava-shop.md
+new file mode 100644
+index 0000000..b39d727
+--- /dev/null
++++ b/docs/ava-shop.md
+@@ -0,0 +1,187 @@
++# Shopping: one cart at one store, and a hard stop at payment
++
++Ava can find a thing, put it in one store's cart, show the cart and the total the
++page shows, store a delivery address once, and walk to the payment form. She does
++not take a card and does not place an order on her own. `--place` is only Andy's
++yes, and it refuses unless an exact `order-request` matches the cart and total.
++
++## The store
++
++`memory/shops.jsonl` is append-only, one line per event:
++
++```
++{"kind":"search","query":"milk","store":"shop.example","results":[{"name":"Milk","price":"$3.50","currency":"USD","url":"https://shop.example/p/milk","store":"shop.example"}],"at":…}
++{"kind":"pick","store":"shop.example","product":{…},"at":…}
++{"kind":"cart","store":"shop.example","items":[…],"fees":[{"label":"Shipping","amount":"$2.00"}],"total":"$5.50","currency":"USD","at":…}
++{"kind":"drop","store":"shop.example","name":"Milk","url":"https://shop.example/p/milk","at":…}
++{"kind":"order-request","id":"or-000001","store":"shop.example","items":[…],"fees":[…],"total":"$5.50","currency":"USD","address":"12 Mabini St, Manila","placed":false,"at":…}
++{"kind":"address","address":"12 Mabini St, Manila","at":…}
++```
++
++- **One cart per store.** A cart snapshot names one store, and every item in it
++  must name that same store. A pick for another store starts that store's own
++  cart; two stores never share a cart.
++- **The last `cart` line for a store is its cart.** Every pick and drop writes a
++  full snapshot. `latestCart()` reads backwards and parses only cart lines,
++  instead of replaying every search and pick.
++- **Prices are text, never a float.** `price`, fee `amount` and `total` are the
++  strings the page showed (`"$3.50"`). Nothing parses them, adds them, or rounds
++  them. `--cart` prints a total only when the page showed one; otherwise it says
++  `Total: not shown on the page`. Fees are shown only when the page shows them.
++- **The address is stored once.** The first `--address "<text>"` writes one
++  `address` line. Later calls print the saved address and write nothing, and
++  `--checkout` passes it to the browser on every checkout.
++- **A card number is refused before anything is read or written.** Any argument to
++  any command that contains a 13–19 digit card-shaped number (spaces or dashes
++  allowed, Luhn checked) exits 2 with one line: `refused: that looks like a card
++  number; Ava never asks for or stores a card`. `--check` fails if a card-shaped
++  number is in the store. A card number is never requested, typed, or stored.
++
++## The commands
++
++```
++node scripts/ava-shop.mjs --find "<what he said>" [--store <name>]
++node scripts/ava-shop.mjs --pick <n>
++node scripts/ava-shop.mjs --drop <n> [--store <name>]
++node scripts/ava-shop.mjs --cart [--store <name>]
++node scripts/ava-shop.mjs --address ["<delivery address>"]
++node scripts/ava-shop.mjs --checkout [--store <name>]
++node scripts/ava-shop.mjs --place [--store <name>] [--total "<page total>"]
++node scripts/ava-shop.mjs --check
++node scripts/ava-shop.mjs "/shop <what>" | "/cart" | "/place"
++```
++
++`--find` searches the configured stores **one at a time** through the browser
++worker (`scripts/ava-browse-worker.mjs` ops `shopSearch`, `shopAdd`,
++`shopCheckout`, `shopPlace`). It returns up to **8** products: name, price as
++text, currency, url, and store. A store that fails to load prints one line and
++stops; it does not retry and does not silently try the store again. A search that
++finds nothing prints `nothing found for "<q>"; what should I try next?`.
++
++`--pick <n>` takes result `n` from the latest search, opens its product page in
++the browser, clicks the store's add control, reads the cart page's fees/total if
++shown, then writes a `pick` line and a `cart` snapshot. `--drop <n>` removes item
++`n` and writes a new snapshot with no total, because the old total is void.
++
++`--checkout` opens the cart, applies the saved address, walks to the payment
++form, and **stops there**. It never fills a card field and never clicks the
++payment button. It writes a fresh `cart` snapshot with the page fees/total and
++an `order-request` with the exact items, fees, total, currency and address, then
++prints the store, items and total. If the store has no payment form or shows no
++total, it prints one line and writes no request.
++
++`--place` is the only path that can submit. It refuses unless an `order-request`
++matches this store's current cart, items, fees and total **exactly**. A total
++that moved by one cent is a different string and voids the yes. No request, a
++changed item, a changed fee, or a request already placed all refuse before the
++browser is called. A successful place appends a second `order-request` line with
++`placed: true`; it never rewrites the first one.
++
++The text commands answer from the same functions: `/shop <what>` searches and
++records, `/cart` prints the cart, `/place` uses the same exact-match check and
++submit path.
++
++`node scripts/ava-shop.mjs --check` is `guards-shop` in `scripts/test-parts.mjs`
++and in the `check:guards` chain. It fails on a malformed line, an unknown kind, a
++numeric price/total, a card-shaped number, a secret shape, or a request placed
++twice.
++
++## Store config
++
++The store list is `registry/shops.json` (or `AVA_SHOPS_CONFIG`). **No live store
++adapter is shipped in the file.** Put one store per entry; a store is matched by
++name and never invented from a lookup:
++
++```json
++{
++  "stores": [
++    {
++      "name": "shop.example",
++      "search": "https://shop.example/search?q={query}",
++      "cart": "https://shop.example/cart",
++      "add": "button.add",
++      "checkout": "button.checkout",
++      "checkoutUrl": "https://shop.example/checkout",
++      "addressSelector": "#address",
++      "continueSelector": "button.continue",
++      "place": "button.place",
++      "selectors": {
++        "item": ".product", "name": ".name", "price": ".price", "link": "a",
++        "currency": "USD", "total": ".total",
++        "fees": { "row": ".fee", "label": ".label", "amount": ".amount" }
++      }
++    }
++  ]
++}
++```
++
++Every selector is site-specific. A real store has to be checked against its own
++DOM before `--find` or `--checkout` is trusted.
++
++## Numbers
++
++At **10 000 events** (9 998 searches with 8 products each, plus one cart
++snapshot), reading the cart is **0.005 ms** with `latestCart()` against
++**67.418 ms to 96.218 ms** for the full replay (`shopState()`) on this VM —
++**14 486× to 21 377× faster** across two measured runs, so the 100× rule is met
++for this read. The before is the obvious full parse and replay of every line; the
++after is a backward search for the latest `cart` snapshot, which every mutation
++writes. The ratio shrinks if the latest cart is at the start of a huge file, or
++if every line is a cart line.
++
++## Rule 2: lines deleted
++
++**0 old shopping lines existed to delete**; this part adds new modules. Changed
++existing files are touched only for the requested wiring: `package.json`,
++`scripts/test-parts.mjs`, `scripts/ava-browse-worker.mjs`, `scripts/test-ava-browse.mjs`
++and docs. Rule (b), delete half of what you touch, is **not met** in this pass.
++
++## Properties and invariants
++
++- A product price is text; a number passed as a price throws; results are capped
++  at 8 (`test-ava-shop.mjs`).
++- One cart is one store; mixing stores throws; two stores keep two carts.
++- Every write is an append: new text starts with the old text byte for byte.
++- The address is stored once; the second call writes no line and checkout reuses
++  it (CLI test records the exact address the browser received).
++- A card-shaped number pasted into any command exits 2 and writes nothing;
++  `--check` catches one already in the store.
++- Checkout stops at the payment form and writes the exact request; a shop that
++  never reaches a payment form writes no request.
++- `--place` with no request refuses before the browser; a total moved by one cent
++  refuses and writes nothing; an already placed request refuses again.
++- A failing store produces one line, one browser call, and no retry.
++- An empty search says so and asks what to try next.
++- `--check` rejects malformed lines, unknown kinds, numeric totals, card numbers
++  and double placement.
++
++## The real limits
++
++- **No live store is verified here.** Chromium cannot start in this container
++  (libglib is missing), and `registry/shops.json` ships empty. The browser
++  protocol is tested with a stub; the worker ops and selectors are not run
++  against a real checkout.
++- **Payment can still ask for a card.** `--place` only clicks the configured
++  place control and never fills a card field. If the store requires card details,
++  the order stays with Andy.
++- **Card detection is a shape check.** A card number with fewer than 13 digits,
++  a non-Luhn test number, or one split with other characters can avoid the
++  check; `--check` is the same shape check. The refusal is a guard, not a vault.
++  Counterexample found in testing: a 13-digit epoch-millisecond `at` value can
++  pass Luhn and look card-shaped, so `--check` strips the generated `at` field
++  before scanning; a card hidden inside `at` itself would not be caught (the CLI
++  never lets a caller set `at`).
++- **Fees depend on selectors.** If the page shows fees in a shape the config does
++  not match, the store records `Fees: not shown on the page`; total is still only
++  the page's text when `selectors.total` matches.
++- **Address is one free-text field.** A store with separate street/city/postcode
++  fields needs its adapter extended; the saved address is passed to the one
++  configured `addressSelector`.
++- **The journal read is O(bytes scanned) backwards.** The fast path assumes every
++  cart mutation wrote a `cart` snapshot; a hand-written journal that omits one
++  would make `--cart` read an older snapshot.
++- **Two writers at the same instant are last-write-wins.** The store is read,
++  appended and written back like the other JSONL stores.
++- **Nothing places an order without `--place`.** The checkout stop and the
++  exact-match gate are code; a store whose `place` selector does something else
++  is the config's responsibility.
+diff --git a/package.json b/package.json
+index 66e43cd..dc9df2c 100644
+--- a/package.json
++++ b/package.json
+@@ -33,7 +33,7 @@
+     "test:cargo": "cargo test --workspace --locked",
+     "test:node": "npm run check",
+     "test:smoke": "npm run smoke && npm run smoke:sdk && npm run procgen:check",
+-    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
++    "check:guards": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs && node scripts/ava-shop.mjs --check && node scripts/skills-doc.mjs --check && node --test scripts/test-motion-gate.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:orders": "node scripts/check-orders.mjs",
+     "check:motion": "node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:wasm": "node scripts/check-wasm-budget.mjs",
+@@ -54,7 +54,9 @@
+     "chat": "node scripts/ava-chat.mjs",
+     "projects": "node scripts/ava-projects.mjs",
+     "sources": "node scripts/ava-sources.mjs",
+-    "browse": "node scripts/ava-browse.mjs"
++    "browse": "node scripts/ava-browse.mjs",
++    "shop": "node scripts/ava-shop.mjs",
++    "browser:setup": "node scripts/browser-setup.mjs"
+   },
+   "devDependencies": {
+     "typescript": "^5.9.3"
+diff --git a/packages/avante-embedded/embedded.manifest.json b/packages/avante-embedded/embedded.manifest.json
+index c198323..b1d5c2e 100644
+--- a/packages/avante-embedded/embedded.manifest.json
++++ b/packages/avante-embedded/embedded.manifest.json
+@@ -55,6 +55,7 @@
+     "src/render.js": "09d7173f551ddcd95c6edac7aed3ce4fbb3c697cdca36060b662e6106c03e672",
+     "src/sandbox.js": "ba3b8ee400536a440257057e20dfbb116ac6914d50b3e68d8d93e261795a8860",
+     "src/score.js": "0571c8953a820c7efcb779b8f80d4f499cf8df716e53f6d0ca292bd807308523",
++    "src/shops.js": "11b5c4f624812fc71b1ded9184e28c17e90e324f402c9b8aab9e41d8fd3243eb",
+     "src/sim.js": "489169dce4aee57e87c6771a93b250208206bd7ebd6d2168e2dce36becadfb06",
+     "src/skills.js": "cef045f83e940b838a7d680720c732022f4a4051f2696afbe73f2509b8b003b8",
+     "src/store.js": "25a61abb019e5d63ab0db1bff81bf151f210ba7493bc019b4cd449d224cd06c8",
+diff --git a/packages/avante-embedded/src/shops.js b/packages/avante-embedded/src/shops.js
+new file mode 100644
+index 0000000..fd74332
+--- /dev/null
++++ b/packages/avante-embedded/src/shops.js
+@@ -0,0 +1,554 @@
++/* ---------------------------------------------------------------------------
++   Shops — one cart at one store, prices as text, and a hard stop at payment.
++
++   `memory/shops.jsonl` is append-only, one line per event:
++
++     {"kind":"search",...}
++     {"kind":"pick",...}
++     {"kind":"cart",...}          a full snapshot of one store's cart
++     {"kind":"drop",...}
++     {"kind":"order-request",...} the exact cart and total Andy was shown
++     {"kind":"address",...}       the delivery address, stored once
++
++   The last `cart` line for a store is that store's cart. Every mutation writes
++   one, so `latestCart()` can read backwards and stop at the first snapshot
++   instead of replaying the whole file.
++
++   Prices and totals are strings exactly as the page shows them. Nothing here
++   parses one into a number, adds one up, or compares one as money. A total
++   that moved by one character is a different total and voids the yes.
++   --------------------------------------------------------------------------- */
++
++import { appendLine, oneLine, replayLines } from "./store.js";
++import { secretsIn } from "./browse-session.js";
++
++export const SHOPS_PATH = "memory/shops.jsonl";
++export const MAX_RESULTS = 8;
++export const KINDS = ["search", "pick", "cart", "drop", "order-request", "address"];
++export const CARD_REFUSAL = "refused: that looks like a card number; Ava never asks for or stores a card";
++
++const clean = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
++
++/** A text field that must stay text: a number passed for a price is a bug. */
++function textField(value, what, { allowEmpty = false, numberOk = false } = {}) {
++  if (typeof value === "number" && !numberOk) throw new Error(`shops: ${what} must be text as the page shows it, not a number`);
++  const out = clean(value);
++  if (!allowEmpty && !out) throw new Error(`shops: ${what} is missing`);
++  return out;
++}
++
++function luhn(digits) {
++  let sum = 0;
++  let double = false;
++  for (let i = digits.length - 1; i >= 0; i -= 1) {
++    let n = digits.charCodeAt(i) - 48;
++    if (double) {
++      n *= 2;
++      if (n > 9) n -= 9;
++    }
++    sum += n;
++    double = !double;
++  }
++  return sum % 10 === 0;
++}
++
++/** True when the text holds a card-shaped number (13-19 digits, optional spaces or dashes). */
++export function cardShaped(value) {
++  const body = String(value ?? "");
++  const candidates = body.match(/(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g) || [];
++  return candidates.some((raw) => {
++    const digits = raw.replace(/\D/g, "");
++    return digits.length >= 13 && digits.length <= 19 && luhn(digits);
++  });
++}
++
++/** A product as the page shows it: every field text, store and url present. */
++export function makeProduct(input = {}) {
++  if (cardShaped(input.name) || cardShaped(input.url) || cardShaped(input.price)) {
++    throw new Error(`shops: ${CARD_REFUSAL}`);
++  }
++  const product = {
++    name: textField(input.name, "a product name"),
++    price: textField(input.price, "a price"),
++    currency: textField(input.currency, "a currency", { allowEmpty: true }),
++    url: textField(input.url, "a product url"),
++    store: textField(input.store, "a store"),
++  };
++  return product;
++}
++
++function makeFee(input = {}) {
++  return {
++    label: textField(input.label, "a fee label"),
++    amount: textField(input.amount, "a fee amount"),
++  };
++}
++
++const money = (value, what) => textField(value, what, { allowEmpty: true });
++const totalText = (value) => (value === null || value === undefined ? null : textField(value, "a total"));
++
++function makeItems(items, store) {
++  if (!Array.isArray(items)) throw new Error("shops: cart items must be a list");
++  return items.map((item) => {
++    const product = makeProduct(item);
++    if (product.store !== store) throw new Error(`shops: one cart is one store (${store}), not ${product.store}`);
++    return product;
++  });
++}
++
++function makeFees(fees) {
++  if (fees === null || fees === undefined) return [];
++  if (!Array.isArray(fees)) throw new Error("shops: fees must be a list");
++  return fees.map(makeFee);
++}
++
++/** One line of the store, fields in one order. Unknown kinds and cards throw. */
++export function renderShopEvent(event = {}) {
++  const kind = String(event.kind || "");
++  if (!KINDS.includes(kind)) throw new Error(`shops: a kind is ${KINDS.join(", ")}`);
++  const at = Number(event.at) || 0;
++  if (kind === "search") {
++    const query = textField(event.query, "a query");
++    if (cardShaped(query)) throw new Error(`shops: ${CARD_REFUSAL}`);
++    const results = Array.isArray(event.results) ? event.results.slice(0, MAX_RESULTS).map(makeProduct) : [];
++    return JSON.stringify({ kind, query, store: textField(event.store, "a store"), results, at });
++  }
++  if (kind === "pick") {
++    const store = textField(event.store, "a store");
++    if (event.product?.store && clean(event.product.store) !== store) throw new Error(`shops: one cart is one store (${store}), not ${clean(event.product.store)}`);
++    return JSON.stringify({ kind, store, product: makeProduct({ ...event.product, store }), at });
++  }
++  if (kind === "cart") {
++    const store = textField(event.store, "a store");
++    return JSON.stringify({
++      kind,
++      store,
++      items: makeItems(event.items || [], store),
++      fees: makeFees(event.fees),
++      total: totalText(event.total),
++      currency: money(event.currency, "a currency"),
++      at,
++    });
++  }
++  if (kind === "drop") {
++    const name = clean(event.name);
++    const url = clean(event.url);
++    if (!name && !url) throw new Error("shops: a drop needs an item name or url");
++    return JSON.stringify({ kind, store: textField(event.store, "a store"), name, url, at });
++  }
++  if (kind === "order-request") {
++    const store = textField(event.store, "a store");
++    const items = makeItems(event.items || [], store);
++    if (!items.length) throw new Error("shops: an order request needs at least one item");
++    const total = textField(event.total, "a total");
++    const address = textField(event.address, "a delivery address", { allowEmpty: true });
++    if (cardShaped(address)) throw new Error(`shops: ${CARD_REFUSAL}`);
++    return JSON.stringify({
++      kind,
++      id: textField(event.id, "an order request id"),
++      store,
++      items,
++      fees: makeFees(event.fees),
++      total,
++      currency: money(event.currency, "a currency"),
++      address,
++      placed: Boolean(event.placed),
++      at,
++    });
++  }
++  const address = textField(event.address, "a delivery address");
++  if (cardShaped(address)) throw new Error(`shops: ${CARD_REFUSAL}`);
++  return JSON.stringify({ kind, address, at });
++}
++
++function snapshotOf(event) {
++  return {
++    store: event.store,
++    items: event.items || [],
++    fees: event.fees || [],
++    total: event.total ?? null,
++    currency: event.currency || "",
++    at: event.at || 0,
++  };
++}
++
++/**
++ * The latest cart for one store, or one in every store, by reading snapshots
++ * backwards. Only `cart` lines are parsed, so the search history is skipped.
++ */
++export function latestCart(text = "", store = "") {
++  const body = String(text ?? "");
++  let at = body.length;
++  while (at > 0) {
++    const start = body.lastIndexOf('{"kind":"cart"', at - 1);
++    if (start < 0) break;
++    const end = body.indexOf("\n", start);
++    const line = body.slice(start, end < 0 ? undefined : end);
++    at = start;
++    let event;
++    try {
++      event = JSON.parse(line);
++    } catch {
++      continue;
++    }
++    if (event.kind === "cart" && event.store === store) return snapshotOf(event);
++  }
++  return null;
++}
++
++export function cartState(text = "", { store = "" } = {}) {
++  if (store) {
++    const cart = latestCart(text, store);
++    return cart ? [cart] : [];
++  }
++  const body = String(text ?? "");
++  const byStore = new Map();
++  let at = body.length;
++  while (at > 0) {
++    const start = body.lastIndexOf('{"kind":"cart"', at - 1);
++    if (start < 0) break;
++    const end = body.indexOf("\n", start);
++    const line = body.slice(start, end < 0 ? undefined : end);
++    at = start;
++    let event;
++    try {
++      event = JSON.parse(line);
++    } catch {
++      continue;
++    }
++    if (event.kind === "cart" && event.store && !byStore.has(event.store)) byStore.set(event.store, snapshotOf(event));
++  }
++  return [...byStore.values()].sort((a, b) => a.store.localeCompare(b.store));
++}
++
++/** Full replay, for `--check` and for the before/after measurement. */
++export function shopState(text = "") {
++  const state = { searches: [], picks: [], drops: [], carts: new Map(), addresses: [], orderRequests: [] };
++  for (const event of replayLines(text, KINDS, "shops")) {
++    if (event.kind === "search") state.searches.push(event);
++    else if (event.kind === "pick") state.picks.push(event);
++    else if (event.kind === "drop") state.drops.push(event);
++    else if (event.kind === "cart") state.carts.set(event.store, snapshotOf(event));
++    else if (event.kind === "address") state.addresses.push(event);
++    else if (event.kind === "order-request") state.orderRequests.push(event);
++  }
++  return state;
++}
++
++/** The latest search, read from the end, so a pick uses the results just shown. */
++export function latestSearch(text = "") {
++  const body = String(text ?? "");
++  let at = body.length;
++  while (at > 0) {
++    const start = body.lastIndexOf('{"kind":"search"', at - 1);
++    if (start < 0) break;
++    const end = body.indexOf("\n", start);
++    const line = body.slice(start, end < 0 ? undefined : end);
++    at = start;
++    try {
++      const event = JSON.parse(line);
++      if (event.kind === "search") return event;
++    } catch {
++      continue;
++    }
++  }
++  return null;
++}
++
++export function addressOf(text = "") {
++  const body = String(text ?? "");
++  let at = body.length;
++  while (at > 0) {
++    const start = body.lastIndexOf('{"kind":"address"', at - 1);
++    if (start < 0) break;
++    const end = body.indexOf("\n", start);
++    const line = body.slice(start, end < 0 ? undefined : end);
++    at = start;
++    try {
++      const event = JSON.parse(line);
++      if (event.kind === "address") return event.address || "";
++    } catch {
++      continue;
++    }
++  }
++  return "";
++}
++
++/** Record a search: up to 8 results, every price the text the page showed. */
++export function recordSearch(text, { query, store, products = [], now = Date.now() } = {}) {
++  const body = String(text ?? "");
++  if (cardShaped(query)) throw new Error(`shops: ${CARD_REFUSAL}`);
++  const line = renderShopEvent({ kind: "search", query, store, results: products.slice(0, MAX_RESULTS), at: now });
++  const event = JSON.parse(line);
++  return { text: appendLine(body, line), event, created: true };
++}
++
++/** Save the delivery address once, then reuse it without writing another line. */
++export function saveAddress(text, address, now = Date.now()) {
++  const body = String(text ?? "");
++  if (cardShaped(address)) throw new Error(`shops: ${CARD_REFUSAL}`);
++  const existing = addressOf(body);
++  if (existing) return { text: body, created: false, address: existing, reason: "delivery address already saved" };
++  const line = renderShopEvent({ kind: "address", address, at: now });
++  const event = JSON.parse(line);
++  return { text: appendLine(body, line), created: true, address: event.address, reason: "delivery address saved" };
++}
++
++/** Put one picked product in that store's cart, with fees/total only if shown. */
++export function pickIntoCart(text, { store, product, fees = [], total = null, currency = "", now = Date.now() } = {}) {
++  const body = String(text ?? "");
++  if (product?.store && clean(product.store) !== clean(store)) throw new Error(`shops: one cart is one store (${clean(store)}), not ${clean(product.store)}`);
++  const item = makeProduct({ ...product, store });
++  const line = renderShopEvent({ kind: "pick", store, product: item, at: now });
++  const previous = latestCart(body, store);
++  const items = [...(previous?.items || []), item];
++  const cartLine = renderShopEvent({
++    kind: "cart",
++    store,
++    items,
++    fees,
++    total,
++    currency: currency || item.currency || previous?.currency || "",
++    at: now,
++  });
++  const next = appendLine(appendLine(body, line), cartLine);
++  return { text: next, pick: JSON.parse(line), cart: JSON.parse(cartLine) };
++}
++
++/** Remove one item from a store cart by 1-based position. A new cart has no total yet. */
++export function dropFromCart(text, { store, index, now = Date.now() } = {}) {
++  const body = String(text ?? "");
++  const previous = latestCart(body, store);
++  if (!previous || !previous.items.length) throw new Error(`shops: there is no cart at ${store}`);
++  const at = Number(index);
++  if (!Number.isInteger(at) || at < 1 || at > previous.items.length) {
++    throw new Error(`shops: say which item to drop, 1 to ${previous.items.length}`);
++  }
++  const dropped = previous.items[at - 1];
++  const items = previous.items.filter((_, i) => i !== at - 1);
++  const dropLine = renderShopEvent({ kind: "drop", store, name: dropped.name, url: dropped.url, at: now });
++  const cartLine = renderShopEvent({
++    kind: "cart",
++    store,
++    items,
++    fees: [],
++    total: null,
++    currency: previous.currency || dropped.currency || "",
++    at: now,
++  });
++  const next = appendLine(appendLine(body, dropLine), cartLine);
++  return { text: next, dropped, cart: JSON.parse(cartLine) };
++}
++
++function nextOrderId(text = "") {
++  const count = (String(text ?? "").match(/\{"kind":"order-request"/g) || []).length;
++  return `or-${String(count + 1).padStart(6, "0")}`;
++}
++
++/** The payment form was reached: record the exact cart/total as an order request. */
++export function checkoutRequest(text, { store, fees = [], total, currency = "", address = "", now = Date.now() } = {}) {
++  const body = String(text ?? "");
++  const previous = latestCart(body, store);
++  if (!previous || !previous.items.length) throw new Error(`shops: there is no cart at ${store}`);
++  const totalShown = textField(total, "a total shown on the payment page");
++  const useAddress = address || addressOf(body);
++  if (cardShaped(useAddress)) throw new Error(`shops: ${CARD_REFUSAL}`);
++  const cartLine = renderShopEvent({
++    kind: "cart",
++    store,
++    items: previous.items,
++    fees,
++    total: totalShown,
++    currency: currency || previous.currency || "",
++    at: now,
++  });
++  const cart = JSON.parse(cartLine);
++  const requestLine = renderShopEvent({
++    kind: "order-request",
++    id: nextOrderId(body),
++    store,
++    items: cart.items,
++    fees: cart.fees,
++    total: cart.total,
++    currency: cart.currency,
++    address: useAddress,
++    at: now,
++  });
++  const request = JSON.parse(requestLine);
++  return { text: appendLine(appendLine(body, cartLine), requestLine), cart, request };
++}
++
++const itemsKey = (items = []) => JSON.stringify(items.map((p) => [p.store, p.name, p.price, p.currency, p.url]));
++const feesKey = (fees = []) => JSON.stringify(fees.map((f) => [f.label, f.amount]));
++
++/**
++ * Does an order request match this cart and this total exactly?
++ *
++ * A changed total — even one cent, because the text differs — voids the yes.
++ * No matching request refuses. An already placed request refuses again.
++ */
++export function matchOrderRequest(text = "", { store = "", observedTotal = null } = {}) {
++  const body = String(text ?? "");
++  const carts = cartState(body).filter((cart) => cart.items.length > 0);
++  let cart = null;
++  if (store) cart = latestCart(body, store);
++  else if (carts.length === 1) cart = carts[0];
++  else if (carts.length > 1) {
++    return { ok: false, reason: `more than one store has a cart (${carts.map((c) => c.store).join(", ")}); name the store` };
++  }
++  if (!cart || !cart.items.length) return { ok: false, reason: "there is no cart to place" };
++  if (!cart.total) return { ok: false, reason: "the store has not shown a total; run --checkout first" };
++  const seenTotal = observedTotal === null || observedTotal === undefined || observedTotal === "" ? cart.total : textField(observedTotal, "the observed total");
++  if (seenTotal !== cart.total) {
++    return { ok: false, reason: `the total moved from ${cart.total} to ${seenTotal}; the yes is void, run --checkout again` };
++  }
++  const requestsForStore = [];
++  for (const line of body.split("\n")) {
++    if (!line.startsWith('{"kind":"order-request"')) continue;
++    try {
++      const event = JSON.parse(line);
++      if (event.store === cart.store) requestsForStore.push(event);
++    } catch {
++      /* a broken line is caught by --check, not hidden here */
++    }
++  }
++  const latestById = new Map();
++  for (const request of requestsForStore) latestById.set(request.id, request);
++  const exact = [...latestById.values()].filter((request) =>
++    request.total === cart.total && itemsKey(request.items) === itemsKey(cart.items) && feesKey(request.fees) === feesKey(cart.fees));
++  if (!exact.length) {
++    const last = requestsForStore[requestsForStore.length - 1];
++    if (last && last.total !== cart.total) {
++      return { ok: false, reason: `the total changed from ${last.total} to ${cart.total}; the yes is void, run --checkout again` };
++    }
++    if (last && itemsKey(last.items) !== itemsKey(cart.items)) {
++      return { ok: false, reason: "the cart changed since the order request; run --checkout again" };
++    }
++    return { ok: false, reason: "no order-request matches this cart and total; run --checkout and get Andy's yes first" };
++  }
++  const request = exact[exact.length - 1];
++  const latest = latestById.get(request.id);
++  if (latest?.placed) return { ok: false, reason: `order request ${request.id} was already placed` };
++  return { ok: true, request, cart, store: cart.store, observedTotal: seenTotal };
++}
++
++/** Append the placed copy of the same order request; never rewrites the first line. */
++export function markOrderPlaced(text, request, now = Date.now()) {
++  const line = renderShopEvent({ ...request, kind: "order-request", placed: true, at: now });
++  return { text: appendLine(text, line), request: JSON.parse(line) };
++}
++
++export function formatSearchResults(products = []) {
++  return products.slice(0, MAX_RESULTS).map((product, i) =>
++    `${i + 1}. ${product.name} — ${product.price}${product.currency ? ` ${product.currency}` : ""} — store: ${product.store} — ${product.url}`,
++  );
++}
++
++export function formatCarts(text = "", { store = "" } = {}) {
++  const carts = cartState(text, { store }).filter((cart) => cart.items.length > 0);
++  if (!carts.length) return "the cart is empty";
++  return carts.map((cart) => {
++    const lines = [`Cart at ${cart.store}:`];
++    for (const item of cart.items) lines.push(`- ${item.name} — ${item.price}${item.currency ? ` ${item.currency}` : ""}`);
++    lines.push(cart.fees.length
++      ? `Fees: ${cart.fees.map((fee) => `${fee.label} ${fee.amount}`.trim()).join("; ")}`
++      : "Fees: not shown on the page");
++    lines.push(cart.total ? `Total: ${cart.total} (as shown on the page)` : "Total: not shown on the page");
++    return lines.join("\n");
++  }).join("\n\n");
++}
++
++/** A store in the config, by name; no store is ever invented from a lookup. */
++export function resolveStore(stores = [], name = "") {
++  const wanted = clean(name).toLowerCase();
++  if (!wanted) return { error: "a store name is needed" };
++  const store = (Array.isArray(stores) ? stores : []).find((entry) => clean(entry.name).toLowerCase() === wanted);
++  return store ? { store } : { error: `no store called "${name}" is configured` };
++}
++
++/** Everything wrong with the store itself, or none. `--check` is this function. */
++export function checkShops(text = "") {
++  const problems = [];
++  const placedIds = new Set();
++  const lines = String(text ?? "").split("\n");
++  for (let i = 0; i < lines.length; i += 1) {
++    const line = lines[i];
++    if (!line) continue;
++    // `at` is an epoch-millisecond timestamp, not a card; scan the rest of the line.
++    const scan = line.replace(/"at":\d+/g, '"at":0');
++    if (cardShaped(scan)) problems.push(`line ${i + 1} holds a card-shaped number`);
++    for (const secret of secretsIn(scan)) problems.push(`line ${i + 1} holds a secret-shaped value: ${secret}`);
++    let event;
++    try {
++      event = JSON.parse(line);
++    } catch {
++      problems.push(`line ${i + 1} is not JSON`);
++      continue;
++    }
++    try {
++      const checked = JSON.parse(renderShopEvent(event));
++      if (event.kind === "cart" && event.total !== null && event.total !== undefined && typeof event.total !== "string") {
++        problems.push(`line ${i + 1} has a total that is not text`);
++      }
++      if (event.kind === "order-request") {
++        if (event.total !== checked.total) problems.push(`line ${i + 1} total changed on replay`);
++        if (checked.placed) {
++          if (placedIds.has(checked.id)) problems.push(`line ${i + 1} places order request ${checked.id} twice`);
++          placedIds.add(checked.id);
++        }
++      }
++    } catch (error) {
++      problems.push(`line ${i + 1}: ${error.message}`);
++    }
++  }
++  return problems;
++}
++
++/**
++ * `/shop <what>`, `/cart` and `/place` as text in and text out.
++ *
++ * `find(query)` returns `{products, store}` or `{error}`. `place(match)` is the
++ * caller's submit path; without it the command reports that the yes matches.
++ */
++export async function shopCommand(input, { text = "", find, place, now = Date.now() } = {}) {
++  const body = String(text ?? "");
++  const line = clean(input);
++  const shop = /^\/shop\b\s*([\s\S]*)$/i.exec(line);
++  if (shop) {
++    const query = clean(shop[1]);
++    if (!query) return { reply: "say /shop <what to buy>", text: body };
++    if (cardShaped(query)) return { reply: CARD_REFUSAL, text: body };
++    if (typeof find !== "function") return { reply: "the shop is not wired here", text: body };
++    let out;
++    try {
++      out = await find(query);
++    } catch (error) {
++      return { reply: `shop stopped: ${error.message}`, text: body };
++    }
++    if (out?.error) return { reply: `shop stopped: ${out.error}`, text: body };
++    if (!out?.products?.length) return { reply: `nothing found for "${query}"; what should I try next?`, text: body };
++    const recorded = recordSearch(body, { query, store: out.store, products: out.products, now });
++    return { reply: formatSearchResults(recorded.event.results).join("\n"), text: recorded.text, store: out.store };
++  }
++  if (/^\/cart\b/i.test(line)) return { reply: formatCarts(body, {}), text: body };
++  const placeMatch = /^\/place\b\s*(.*)$/i.exec(line);
++  if (placeMatch) {
++    const requestedStore = clean(placeMatch[1]);
++    if (cardShaped(requestedStore)) return { reply: CARD_REFUSAL, text: body };
++    const match = matchOrderRequest(body, { store: requestedStore });
++    if (!match.ok) return { reply: `cannot place: ${match.reason}`, text: body };
++    if (typeof place !== "function") {
++      return { reply: `order request ${match.request.id} matches this cart and total; run --place to submit`, text: body, match };
++    }
++    let done;
++    try {
++      done = await place(match);
++    } catch (error) {
++      return { reply: `cannot place: ${error.message}`, text: body };
++    }
++    return { reply: done.reply, text: done.text ?? body, match };
++  }
++  return { reply: "That was not a /shop, /cart or /place command.", text: body };
++}
++
++export { oneLine };
+diff --git a/packages/avante-engine-sdk/src/shops.js b/packages/avante-engine-sdk/src/shops.js
+new file mode 100644
+index 0000000..fd74332
+--- /dev/null
++++ b/packages/avante-engine-sdk/src/shops.js
+@@ -0,0 +1,554 @@
++/* ---------------------------------------------------------------------------
++   Shops — one cart at one store, prices as text, and a hard stop at payment.
++
++   `memory/shops.jsonl` is append-only, one line per event:
++
++     {"kind":"search",...}
++     {"kind":"pick",...}
++     {"kind":"cart",...}          a full snapshot of one store's cart
++     {"kind":"drop",...}
++     {"kind":"order-request",...} the exact cart and total Andy was shown
++     {"kind":"address",...}       the delivery address, stored once
++
++   The last `cart` line for a store is that store's cart. Every mutation writes
++   one, so `latestCart()` can read backwards and stop at the first snapshot
++   instead of replaying the whole file.
++
++   Prices and totals are strings exactly as the page shows them. Nothing here
++   parses one into a number, adds one up, or compares one as money. A total
++   that moved by one character is a different total and voids the yes.
++   --------------------------------------------------------------------------- */
++
++import { appendLine, oneLine, replayLines } from "./store.js";
++import { secretsIn } from "./browse-session.js";
++
++export const SHOPS_PATH = "memory/shops.jsonl";
++export const MAX_RESULTS = 8;
++export const KINDS = ["search", "pick", "cart", "drop", "order-request", "address"];
++export const CARD_REFUSAL = "refused: that looks like a card number; Ava never asks for or stores a card";
++
++const clean = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
++
++/** A text field that must stay text: a number passed for a price is a bug. */
++function textField(value, what, { allowEmpty = false, numberOk = false } = {}) {
++  if (typeof value === "number" && !numberOk) throw new Error(`shops: ${what} must be text as the page shows it, not a number`);
++  const out = clean(value);
++  if (!allowEmpty && !out) throw new Error(`shops: ${what} is missing`);
++  return out;
++}
++
++function luhn(digits) {
++  let sum = 0;
++  let double = false;
++  for (let i = digits.length - 1; i >= 0; i -= 1) {
++    let n = digits.charCodeAt(i) - 48;
++    if (double) {
++      n *= 2;
++      if (n > 9) n -= 9;
++    }
++    sum += n;
++    double = !double;
++  }
++  return sum % 10 === 0;
++}
++
++/** True when the text holds a card-shaped number (13-19 digits, optional spaces or dashes). */
++export function cardShaped(value) {
++  const body = String(value ?? "");
++  const candidates = body.match(/(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g) || [];
++  return candidates.some((raw) => {
++    const digits = raw.replace(/\D/g, "");
++    return digits.length >= 13 && digits.length <= 19 && luhn(digits);
++  });
++}
++
++/** A product as the page shows it: every field text, store and url present. */
++export function makeProduct(input = {}) {
++  if (cardShaped(input.name) || cardShaped(input.url) || cardShaped(input.price)) {
++    throw new Error(`shops: ${CARD_REFUSAL}`);
++  }
++  const product = {
++    name: textField(input.name, "a product name"),
++    price: textField(input.price, "a price"),
++    currency: textField(input.currency, "a currency", { allowEmpty: true }),
++    url: textField(input.url, "a product url"),
++    store: textField(input.store, "a store"),
++  };
++  return product;
++}
++
++function makeFee(input = {}) {
++  return {
++    label: textField(input.label, "a fee label"),
++    amount: textField(input.amount, "a fee amount"),
++  };
++}
++
++const money = (value, what) => textField(value, what, { allowEmpty: true });
++const totalText = (value) => (value === null || value === undefined ? null : textField(value, "a total"));
++
++function makeItems(items, store) {
++  if (!Array.isArray(items)) throw new Error("shops: cart items must be a list");
++  return items.map((item) => {
++    const product = makeProduct(item);
++    if (product.store !== store) throw new Error(`shops: one cart is one store (${store}), not ${product.store}`);
++    return product;
++  });
++}
++
++function makeFees(fees) {
++  if (fees === null || fees === undefined) return [];
++  if (!Array.isArray(fees)) throw new Error("shops: fees must be a list");
++  return fees.map(makeFee);
++}
++
++/** One line of the store, fields in one order. Unknown kinds and cards throw. */
++export function renderShopEvent(event = {}) {
++  const kind = String(event.kind || "");
++  if (!KINDS.includes(kind)) throw new Error(`shops: a kind is ${KINDS.join(", ")}`);
++  const at = Number(event.at) || 0;
++  if (kind === "search") {
++    const query = textField(event.query, "a query");
++    if (cardShaped(query)) throw new Error(`shops: ${CARD_REFUSAL}`);
++    const results = Array.isArray(event.results) ? event.results.slice(0, MAX_RESULTS).map(makeProduct) : [];
++    return JSON.stringify({ kind, query, store: textField(event.store, "a store"), results, at });
++  }
++  if (kind === "pick") {
++    const store = textField(event.store, "a store");
++    if (event.product?.store && clean(event.product.store) !== store) throw new Error(`shops: one cart is one store (${store}), not ${clean(event.product.store)}`);
++    return JSON.stringify({ kind, store, product: makeProduct({ ...event.product, store }), at });
++  }
++  if (kind === "cart") {
++    const store = textField(event.store, "a store");
++    return JSON.stringify({
++      kind,
++      store,
++      items: makeItems(event.items || [], store),
++      fees: makeFees(event.fees),
++      total: totalText(event.total),
++      currency: money(event.currency, "a currency"),
++      at,
++    });
++  }
++  if (kind === "drop") {
++    const name = clean(event.name);
++    const url = clean(event.url);
++    if (!name && !url) throw new Error("shops: a drop needs an item name or url");
++    return JSON.stringify({ kind, store: textField(event.store, "a store"), name, url, at });
++  }
++  if (kind === "order-request") {
++    const store = textField(event.store, "a store");
++    const items = makeItems(event.items || [], store);
++    if (!items.length) throw new Error("shops: an order request needs at least one item");
++    const total = textField(event.total, "a total");
++    const address = textField(event.address, "a delivery address", { allowEmpty: true });
++    if (cardShaped(address)) throw new Error(`shops: ${CARD_REFUSAL}`);
++    return JSON.stringify({
++      kind,
++      id: textField(event.id, "an order request id"),
++      store,
++      items,
++      fees: makeFees(event.fees),
++      total,
++      currency: money(event.currency, "a currency"),
++      address,
++      placed: Boolean(event.placed),
++      at,
++    });
++  }
++  const address = textField(event.address, "a delivery address");
++  if (cardShaped(address)) throw new Error(`shops: ${CARD_REFUSAL}`);
++  return JSON.stringify({ kind, address, at });
++}
++
++function snapshotOf(event) {
++  return {
++    store: event.store,
++    items: event.items || [],
++    fees: event.fees || [],
++    total: event.total ?? null,
++    currency: event.currency || "",
++    at: event.at || 0,
++  };
++}
++
++/**
++ * The latest cart for one store, or one in every store, by reading snapshots
++ * backwards. Only `cart` lines are parsed, so the search history is skipped.
++ */
++export function latestCart(text = "", store = "") {
++  const body = String(text ?? "");
++  let at = body.length;
++  while (at > 0) {
++    const start = body.lastIndexOf('{"kind":"cart"', at - 1);
++    if (start < 0) break;
++    const end = body.indexOf("\n", start);
++    const line = body.slice(start, end < 0 ? undefined : end);
++    at = start;
++    let event;
++    try {
++      event = JSON.parse(line);
++    } catch {
++      continue;
++    }
++    if (event.kind === "cart" && event.store === store) return snapshotOf(event);
++  }
++  return null;
++}
++
++export function cartState(text = "", { store = "" } = {}) {
++  if (store) {
++    const cart = latestCart(text, store);
++    return cart ? [cart] : [];
++  }
++  const body = String(text ?? "");
++  const byStore = new Map();
++  let at = body.length;
++  while (at > 0) {
++    const start = body.lastIndexOf('{"kind":"cart"', at - 1);
++    if (start < 0) break;
++    const end = body.indexOf("\n", start);
++    const line = body.slice(start, end < 0 ? undefined : end);
++    at = start;
++    let event;
++    try {
++      event = JSON.parse(line);
++    } catch {
++      continue;
++    }
++    if (event.kind === "cart" && event.store && !byStore.has(event.store)) byStore.set(event.store, snapshotOf(event));
++  }
++  return [...byStore.values()].sort((a, b) => a.store.localeCompare(b.store));
++}
++
++/** Full replay, for `--check` and for the before/after measurement. */
++export function shopState(text = "") {
++  const state = { searches: [], picks: [], drops: [], carts: new Map(), addresses: [], orderRequests: [] };
++  for (const event of replayLines(text, KINDS, "shops")) {
++    if (event.kind === "search") state.searches.push(event);
++    else if (event.kind === "pick") state.picks.push(event);
++    else if (event.kind === "drop") state.drops.push(event);
++    else if (event.kind === "cart") state.carts.set(event.store, snapshotOf(event));
++    else if (event.kind === "address") state.addresses.push(event);
++    else if (event.kind === "order-request") state.orderRequests.push(event);
++  }
++  return state;
++}
++
++/** The latest search, read from the end, so a pick uses the results just shown. */
++export function latestSearch(text = "") {
++  const body = String(text ?? "");
++  let at = body.length;
++  while (at > 0) {
++    const start = body.lastIndexOf('{"kind":"search"', at - 1);
++    if (start < 0) break;
++    const end = body.indexOf("\n", start);
++    const line = body.slice(start, end < 0 ? undefined : end);
++    at = start;
++    try {
++      const event = JSON.parse(line);
++      if (event.kind === "search") return event;
++    } catch {
++      continue;
++    }
++  }
++  return null;
++}
++
++export function addressOf(text = "") {
++  const body = String(text ?? "");
++  let at = body.length;
++  while (at > 0) {
++    const start = body.lastIndexOf('{"kind":"address"', at - 1);
++    if (start < 0) break;
++    const end = body.indexOf("\n", start);
++    const line = body.slice(start, end < 0 ? undefined : end);
++    at = start;
++    try {
++      const event = JSON.parse(line);
++      if (event.kind === "address") return event.address || "";
++    } catch {
++      continue;
++    }
++  }
++  return "";
++}
++
++/** Record a search: up to 8 results, every price the text the page showed. */
++export function recordSearch(text, { query, store, products = [], now = Date.now() } = {}) {
++  const body = String(text ?? "");
++  if (cardShaped(query)) throw new Error(`shops: ${CARD_REFUSAL}`);
++  const line = renderShopEvent({ kind: "search", query, store, results: products.slice(0, MAX_RESULTS), at: now });
++  const event = JSON.parse(line);
++  return { text: appendLine(body, line), event, created: true };
++}
++
++/** Save the delivery address once, then reuse it without writing another line. */
++export function saveAddress(text, address, now = Date.now()) {
++  const body = String(text ?? "");
++  if (cardShaped(address)) throw new Error(`shops: ${CARD_REFUSAL}`);
++  const existing = addressOf(body);
++  if (existing) return { text: body, created: false, address: existing, reason: "delivery address already saved" };
++  const line = renderShopEvent({ kind: "address", address, at: now });
++  const event = JSON.parse(line);
++  return { text: appendLine(body, line), created: true, address: event.address, reason: "delivery address saved" };
++}
++
++/** Put one picked product in that store's cart, with fees/total only if shown. */
++export function pickIntoCart(text, { store, product, fees = [], total = null, currency = "", now = Date.now() } = {}) {
++  const body = String(text ?? "");
++  if (product?.store && clean(product.store) !== clean(store)) throw new Error(`shops: one cart is one store (${clean(store)}), not ${clean(product.store)}`);
++  const item = makeProduct({ ...product, store });
++  const line = renderShopEvent({ kind: "pick", store, product: item, at: now });
++  const previous = latestCart(body, store);
++  const items = [...(previous?.items || []), item];
++  const cartLine = renderShopEvent({
++    kind: "cart",
++    store,
++    items,
++    fees,
++    total,
++    currency: currency || item.currency || previous?.currency || "",
++    at: now,
++  });
++  const next = appendLine(appendLine(body, line), cartLine);
++  return { text: next, pick: JSON.parse(line), cart: JSON.parse(cartLine) };
++}
++
++/** Remove one item from a store cart by 1-based position. A new cart has no total yet. */
++export function dropFromCart(text, { store, index, now = Date.now() } = {}) {
++  const body = String(text ?? "");
++  const previous = latestCart(body, store);
++  if (!previous || !previous.items.length) throw new Error(`shops: there is no cart at ${store}`);
++  const at = Number(index);
++  if (!Number.isInteger(at) || at < 1 || at > previous.items.length) {
++    throw new Error(`shops: say which item to drop, 1 to ${previous.items.length}`);
++  }
++  const dropped = previous.items[at - 1];
++  const items = previous.items.filter((_, i) => i !== at - 1);
++  const dropLine = renderShopEvent({ kind: "drop", store, name: dropped.name, url: dropped.url, at: now });
++  const cartLine = renderShopEvent({
++    kind: "cart",
++    store,
++    items,
++    fees: [],
++    total: null,
++    currency: previous.currency || dropped.currency || "",
++    at: now,
++  });
++  const next = appendLine(appendLine(body, dropLine), cartLine);
++  return { text: next, dropped, cart: JSON.parse(cartLine) };
++}
++
++function nextOrderId(text = "") {
++  const count = (String(text ?? "").match(/\{"kind":"order-request"/g) || []).length;
++  return `or-${String(count + 1).padStart(6, "0")}`;
++}
++
++/** The payment form was reached: record the exact cart/total as an order request. */
++export function checkoutRequest(text, { store, fees = [], total, currency = "", address = "", now = Date.now() } = {}) {
++  const body = String(text ?? "");
++  const previous = latestCart(body, store);
++  if (!previous || !previous.items.length) throw new Error(`shops: there is no cart at ${store}`);
++  const totalShown = textField(total, "a total shown on the payment page");
++  const useAddress = address || addressOf(body);
++  if (cardShaped(useAddress)) throw new Error(`shops: ${CARD_REFUSAL}`);
++  const cartLine = renderShopEvent({
++    kind: "cart",
++    store,
++    items: previous.items,
++    fees,
++    total: totalShown,
++    currency: currency || previous.currency || "",
++    at: now,
++  });
++  const cart = JSON.parse(cartLine);
++  const requestLine = renderShopEvent({
++    kind: "order-request",
++    id: nextOrderId(body),
++    store,
++    items: cart.items,
++    fees: cart.fees,
++    total: cart.total,
++    currency: cart.currency,
++    address: useAddress,
++    at: now,
++  });
++  const request = JSON.parse(requestLine);
++  return { text: appendLine(appendLine(body, cartLine), requestLine), cart, request };
++}
++
++const itemsKey = (items = []) => JSON.stringify(items.map((p) => [p.store, p.name, p.price, p.currency, p.url]));
++const feesKey = (fees = []) => JSON.stringify(fees.map((f) => [f.label, f.amount]));
++
++/**
++ * Does an order request match this cart and this total exactly?
++ *
++ * A changed total — even one cent, because the text differs — voids the yes.
++ * No matching request refuses. An already placed request refuses again.
++ */
++export function matchOrderRequest(text = "", { store = "", observedTotal = null } = {}) {
++  const body = String(text ?? "");
++  const carts = cartState(body).filter((cart) => cart.items.length > 0);
++  let cart = null;
++  if (store) cart = latestCart(body, store);
++  else if (carts.length === 1) cart = carts[0];
++  else if (carts.length > 1) {
++    return { ok: false, reason: `more than one store has a cart (${carts.map((c) => c.store).join(", ")}); name the store` };
++  }
++  if (!cart || !cart.items.length) return { ok: false, reason: "there is no cart to place" };
++  if (!cart.total) return { ok: false, reason: "the store has not shown a total; run --checkout first" };
++  const seenTotal = observedTotal === null || observedTotal === undefined || observedTotal === "" ? cart.total : textField(observedTotal, "the observed total");
++  if (seenTotal !== cart.total) {
++    return { ok: false, reason: `the total moved from ${cart.total} to ${seenTotal}; the yes is void, run --checkout again` };
++  }
++  const requestsForStore = [];
++  for (const line of body.split("\n")) {
++    if (!line.startsWith('{"kind":"order-request"')) continue;
++    try {
++      const event = JSON.parse(line);
++      if (event.store === cart.store) requestsForStore.push(event);
++    } catch {
++      /* a broken line is caught by --check, not hidden here */
++    }
++  }
++  const latestById = new Map();
++  for (const request of requestsForStore) latestById.set(request.id, request);
++  const exact = [...latestById.values()].filter((request) =>
++    request.total === cart.total && itemsKey(request.items) === itemsKey(cart.items) && feesKey(request.fees) === feesKey(cart.fees));
++  if (!exact.length) {
++    const last = requestsForStore[requestsForStore.length - 1];
++    if (last && last.total !== cart.total) {
++      return { ok: false, reason: `the total changed from ${last.total} to ${cart.total}; the yes is void, run --checkout again` };
++    }
++    if (last && itemsKey(last.items) !== itemsKey(cart.items)) {
++      return { ok: false, reason: "the cart changed since the order request; run --checkout again" };
++    }
++    return { ok: false, reason: "no order-request matches this cart and total; run --checkout and get Andy's yes first" };
++  }
++  const request = exact[exact.length - 1];
++  const latest = latestById.get(request.id);
++  if (latest?.placed) return { ok: false, reason: `order request ${request.id} was already placed` };
++  return { ok: true, request, cart, store: cart.store, observedTotal: seenTotal };
++}
++
++/** Append the placed copy of the same order request; never rewrites the first line. */
++export function markOrderPlaced(text, request, now = Date.now()) {
++  const line = renderShopEvent({ ...request, kind: "order-request", placed: true, at: now });
++  return { text: appendLine(text, line), request: JSON.parse(line) };
++}
++
++export function formatSearchResults(products = []) {
++  return products.slice(0, MAX_RESULTS).map((product, i) =>
++    `${i + 1}. ${product.name} — ${product.price}${product.currency ? ` ${product.currency}` : ""} — store: ${product.store} — ${product.url}`,
++  );
++}
++
++export function formatCarts(text = "", { store = "" } = {}) {
++  const carts = cartState(text, { store }).filter((cart) => cart.items.length > 0);
++  if (!carts.length) return "the cart is empty";
++  return carts.map((cart) => {
++    const lines = [`Cart at ${cart.store}:`];
++    for (const item of cart.items) lines.push(`- ${item.name} — ${item.price}${item.currency ? ` ${item.currency}` : ""}`);
++    lines.push(cart.fees.length
++      ? `Fees: ${cart.fees.map((fee) => `${fee.label} ${fee.amount}`.trim()).join("; ")}`
++      : "Fees: not shown on the page");
++    lines.push(cart.total ? `Total: ${cart.total} (as shown on the page)` : "Total: not shown on the page");
++    return lines.join("\n");
++  }).join("\n\n");
++}
++
++/** A store in the config, by name; no store is ever invented from a lookup. */
++export function resolveStore(stores = [], name = "") {
++  const wanted = clean(name).toLowerCase();
++  if (!wanted) return { error: "a store name is needed" };
++  const store = (Array.isArray(stores) ? stores : []).find((entry) => clean(entry.name).toLowerCase() === wanted);
++  return store ? { store } : { error: `no store called "${name}" is configured` };
++}
++
++/** Everything wrong with the store itself, or none. `--check` is this function. */
++export function checkShops(text = "") {
++  const problems = [];
++  const placedIds = new Set();
++  const lines = String(text ?? "").split("\n");
++  for (let i = 0; i < lines.length; i += 1) {
++    const line = lines[i];
++    if (!line) continue;
++    // `at` is an epoch-millisecond timestamp, not a card; scan the rest of the line.
++    const scan = line.replace(/"at":\d+/g, '"at":0');
++    if (cardShaped(scan)) problems.push(`line ${i + 1} holds a card-shaped number`);
++    for (const secret of secretsIn(scan)) problems.push(`line ${i + 1} holds a secret-shaped value: ${secret}`);
++    let event;
++    try {
++      event = JSON.parse(line);
++    } catch {
++      problems.push(`line ${i + 1} is not JSON`);
++      continue;
++    }
++    try {
++      const checked = JSON.parse(renderShopEvent(event));
++      if (event.kind === "cart" && event.total !== null && event.total !== undefined && typeof event.total !== "string") {
++        problems.push(`line ${i + 1} has a total that is not text`);
++      }
++      if (event.kind === "order-request") {
++        if (event.total !== checked.total) problems.push(`line ${i + 1} total changed on replay`);
++        if (checked.placed) {
++          if (placedIds.has(checked.id)) problems.push(`line ${i + 1} places order request ${checked.id} twice`);
++          placedIds.add(checked.id);
++        }
++      }
++    } catch (error) {
++      problems.push(`line ${i + 1}: ${error.message}`);
++    }
++  }
++  return problems;
++}
++
++/**
++ * `/shop <what>`, `/cart` and `/place` as text in and text out.
++ *
++ * `find(query)` returns `{products, store}` or `{error}`. `place(match)` is the
++ * caller's submit path; without it the command reports that the yes matches.
++ */
++export async function shopCommand(input, { text = "", find, place, now = Date.now() } = {}) {
++  const body = String(text ?? "");
++  const line = clean(input);
++  const shop = /^\/shop\b\s*([\s\S]*)$/i.exec(line);
++  if (shop) {
++    const query = clean(shop[1]);
++    if (!query) return { reply: "say /shop <what to buy>", text: body };
++    if (cardShaped(query)) return { reply: CARD_REFUSAL, text: body };
++    if (typeof find !== "function") return { reply: "the shop is not wired here", text: body };
++    let out;
++    try {
++      out = await find(query);
++    } catch (error) {
++      return { reply: `shop stopped: ${error.message}`, text: body };
++    }
++    if (out?.error) return { reply: `shop stopped: ${out.error}`, text: body };
++    if (!out?.products?.length) return { reply: `nothing found for "${query}"; what should I try next?`, text: body };
++    const recorded = recordSearch(body, { query, store: out.store, products: out.products, now });
++    return { reply: formatSearchResults(recorded.event.results).join("\n"), text: recorded.text, store: out.store };
++  }
++  if (/^\/cart\b/i.test(line)) return { reply: formatCarts(body, {}), text: body };
++  const placeMatch = /^\/place\b\s*(.*)$/i.exec(line);
++  if (placeMatch) {
++    const requestedStore = clean(placeMatch[1]);
++    if (cardShaped(requestedStore)) return { reply: CARD_REFUSAL, text: body };
++    const match = matchOrderRequest(body, { store: requestedStore });
++    if (!match.ok) return { reply: `cannot place: ${match.reason}`, text: body };
++    if (typeof place !== "function") {
++      return { reply: `order request ${match.request.id} matches this cart and total; run --place to submit`, text: body, match };
++    }
++    let done;
++    try {
++      done = await place(match);
++    } catch (error) {
++      return { reply: `cannot place: ${error.message}`, text: body };
++    }
++    return { reply: done.reply, text: done.text ?? body, match };
++  }
++  return { reply: "That was not a /shop, /cart or /place command.", text: body };
++}
++
++export { oneLine };
+diff --git a/registry/shops.json b/registry/shops.json
+new file mode 100644
+index 0000000..653d4cd
+--- /dev/null
++++ b/registry/shops.json
+@@ -0,0 +1,3 @@
++{
++  "stores": []
++}
+diff --git a/scripts/ava-browse-worker.mjs b/scripts/ava-browse-worker.mjs
+index 71aa2d8..19ca6be 100644
+--- a/scripts/ava-browse-worker.mjs
++++ b/scripts/ava-browse-worker.mjs
+@@ -100,6 +100,56 @@ async function pageState() {
+   return { url: page.url(), title, hasPassword, hasOtp, hasCaptcha };
+ }
+ 
++const clean = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
++
++/** Read the shop selectors from a store config: every price stays page text. */
++async function extractProducts(selectors = {}, store = "", max = 8) {
++  return await page.evaluate(({ selectors: sel, store: storeName, max: limit }) => {
++    const text = (el) => (el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : "");
++    const pick = (root, selector) => (selector ? root.querySelector(selector) : null);
++    const rows = sel.item ? [...document.querySelectorAll(sel.item)].slice(0, limit) : [];
++    return rows.map((row) => {
++      const nameEl = pick(row, sel.name);
++      const priceEl = pick(row, sel.price);
++      const linkEl = sel.link ? pick(row, sel.link) : row.querySelector("a[href]");
++      const url = linkEl ? linkEl.href || linkEl.getAttribute("href") || "" : "";
++      const currency = (priceEl && priceEl.getAttribute("data-currency")) || row.getAttribute("data-currency") || sel.currency || "";
++      return { name: text(nameEl), price: text(priceEl), currency, url, store: storeName };
++    }).filter((product) => product.name && product.price);
++  }, { selectors, store, max });
++}
++
++async function extractCart(selectors = {}, store = "") {
++  return await page.evaluate(({ selectors: sel, store: storeName }) => {
++    const text = (el) => (el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : "");
++    const feeConfig = sel.fees && typeof sel.fees === "object" ? sel.fees : null;
++    const feeRows = feeConfig?.row ? [...document.querySelectorAll(feeConfig.row)] : [];
++    const fees = feeRows.map((row) => ({
++      label: text(feeConfig.label ? row.querySelector(feeConfig.label) : row),
++      amount: text(feeConfig.amount ? row.querySelector(feeConfig.amount) : row),
++    })).filter((fee) => fee.label || fee.amount);
++    const totalEl = sel.total ? document.querySelector(sel.total) : null;
++    const total = text(totalEl);
++    const currency = (totalEl && totalEl.getAttribute("data-currency")) || sel.currency || "";
++    const body = document.body?.innerText || "";
++    const hasPaymentForm = Boolean(
++      document.querySelector('input[autocomplete="cc-number"], input[name*="card" i], input[id*="card" i], input[name*="cvv" i], input[name*="cvc" i]') ||
++      /\b(payment|credit card|card number)\b/i.test(body),
++    );
++    return { fees, total: total || null, currency, hasPaymentForm, url: location.href, title: document.title || "", store: storeName };
++  }, { selectors, store });
++}
++
++async function pageAskAuth() {
++  const state = await pageState();
++  if (state.hasPassword || state.hasOtp || state.hasCaptcha) {
++    const error = new Error("this store asks for a sign-in; stopped");
++    error.code = "needs-auth";
++    throw error;
++  }
++  return state;
++}
++
+ const ops = {
+   async open({ url }) {
+     if (!url) throw new Error("open needs a url");
+@@ -140,6 +190,48 @@ const ops = {
+   async authCheck() {
+     return await pageState();
+   },
++  async shopSearch({ url, selectors, store = "", max = 8 }) {
++    if (!url) throw new Error("shopSearch needs a url");
++    await page.goto(String(url), { waitUntil: "domcontentloaded", timeout: CAP });
++    const state = await pageAskAuth();
++    const products = await extractProducts(selectors || {}, store, Math.min(8, Number(max) || 8));
++    return { ...state, products };
++  },
++  async shopAdd({ productUrl, addSelector, cartUrl, selectors, store = "" }) {
++    if (!productUrl) throw new Error("shopAdd needs a product url");
++    if (!addSelector) throw new Error("this store has no add control configured");
++    await page.goto(String(productUrl), { waitUntil: "domcontentloaded", timeout: CAP });
++    await pageAskAuth();
++    await page.click(String(addSelector), { timeout: CAP });
++    if (cartUrl) await page.goto(String(cartUrl), { waitUntil: "domcontentloaded", timeout: CAP });
++    await pageAskAuth();
++    return await extractCart(selectors || {}, store);
++  },
++  async shopCheckout({ cartUrl, checkoutSelector, checkoutUrl, address, addressSelector, continueSelector, selectors, store = "" }) {
++    if (cartUrl) await page.goto(String(cartUrl), { waitUntil: "domcontentloaded", timeout: CAP });
++    await pageAskAuth();
++    if (checkoutSelector) {
++      await page.click(String(checkoutSelector), { timeout: CAP });
++      await page.waitForLoadState("domcontentloaded", { timeout: CAP }).catch(() => {});
++    }
++    if (checkoutUrl) await page.goto(String(checkoutUrl), { waitUntil: "domcontentloaded", timeout: CAP });
++    await pageAskAuth();
++    if (address && addressSelector) await page.fill(String(addressSelector), String(address), { timeout: CAP });
++    if (continueSelector) {
++      await page.click(String(continueSelector), { timeout: CAP });
++      await page.waitForLoadState("domcontentloaded", { timeout: CAP }).catch(() => {});
++    }
++    await pageAskAuth();
++    return await extractCart(selectors || {}, store);
++  },
++  async shopPlace({ placeUrl, placeSelector }) {
++    if (!placeSelector) throw new Error("this store has no place control configured");
++    if (placeUrl) await page.goto(String(placeUrl), { waitUntil: "domcontentloaded", timeout: CAP });
++    await pageAskAuth();
++    await page.click(String(placeSelector), { timeout: CAP });
++    await page.waitForLoadState("domcontentloaded", { timeout: CAP }).catch(() => {});
++    return { url: page.url(), title: await page.title().catch(() => "") };
++  },
+   async close() {
+     await context.close();
+     return { closed: true };
+diff --git a/scripts/ava-shop.mjs b/scripts/ava-shop.mjs
+new file mode 100644
+index 0000000..9e19323
+--- /dev/null
++++ b/scripts/ava-shop.mjs
+@@ -0,0 +1,423 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   ava-shop — find a thing, keep one cart per store, stop at payment.
++
++     node scripts/ava-shop.mjs --find "<what he said>"
++     node scripts/ava-shop.mjs --pick <n>
++     node scripts/ava-shop.mjs --cart [--store <name>]
++     node scripts/ava-shop.mjs --drop <n> [--store <name>]
++     node scripts/ava-shop.mjs --address ["<delivery address>"]
++     node scripts/ava-shop.mjs --checkout [--store <name>]
++     node scripts/ava-shop.mjs --place [--store <name>] [--total "<page total>"]
++     node scripts/ava-shop.mjs --check
++     node scripts/ava-shop.mjs "/shop <what>" | "/cart" | "/place"
++
++   The store list is `registry/shops.json` (or AVA_SHOPS_CONFIG). Each search
++   opens one store at a time through the browser worker. A load failure prints
++   one line and stops: there is no retry loop. A card-shaped number in any
++   argument is refused before the store is read or written.
++   --------------------------------------------------------------------------- */
++
++import { spawn } from "node:child_process";
++import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
++import { connect } from "node:net";
++import { homedir } from "node:os";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++
++import {
++  CARD_REFUSAL, MAX_RESULTS, SHOPS_PATH, addressOf, cardShaped, cartState, checkShops, checkoutRequest, dropFromCart,
++  formatCarts, formatSearchResults, latestCart, latestSearch, makeProduct, markOrderPlaced, matchOrderRequest,
++  pickIntoCart, recordSearch, resolveStore, saveAddress, shopCommand,
++} from "../packages/avante-engine-sdk/src/shops.js";
++import { siteOf, COMMAND_CAP_MS } from "../packages/avante-engine-sdk/src/browse-session.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const HOME = process.env.HOME || homedir();
++const PORT_FILE = join(HOME, ".avante", "browser.json");
++const WORKER = process.env.AVA_SHOP_WORKER || join(ROOT, "scripts", "ava-browse-worker.mjs");
++const STORE_FILE = process.env.AVA_SHOPS_STORE || join(ROOT, SHOPS_PATH);
++const CONFIG_FILE = process.env.AVA_SHOPS_CONFIG || join(ROOT, "registry", "shops.json");
++const CAP_MS = Math.max(100, Number(process.env.AVA_BROWSE_CAP_MS) || COMMAND_CAP_MS);
++const WORKER_LOG = join(HOME, ".avante", "browser.log");
++
++const readShop = () => (existsSync(STORE_FILE) ? readFileSync(STORE_FILE, "utf8") : "");
++function saveShop(text) {
++  mkdirSync(dirname(STORE_FILE), { recursive: true });
++  writeFileSync(STORE_FILE, text, "utf8");
++}
++
++function workerAddress() {
++  if (!existsSync(PORT_FILE)) return null;
++  try {
++    const info = JSON.parse(readFileSync(PORT_FILE, "utf8"));
++    if (!info.port) return null;
++    process.kill(info.pid, 0);
++    return info;
++  } catch {
++    return null;
++  }
++}
++
++async function startWorker() {
++  mkdirSync(dirname(WORKER_LOG), { recursive: true });
++  const log = openSync(WORKER_LOG, "a");
++  const child = spawn(process.execPath, [WORKER], {
++    detached: true,
++    stdio: ["ignore", log, log],
++    env: { ...process.env },
++  });
++  closeSync(log);
++  child.unref();
++  const deadline = Date.now() + 30000;
++  while (Date.now() < deadline) {
++    const info = workerAddress();
++    if (info) return info;
++    if (child.exitCode !== null) break;
++    await new Promise((resolve) => setTimeout(resolve, 100));
++  }
++  const tail = existsSync(WORKER_LOG) ? readFileSync(WORKER_LOG, "utf8").trim().split("\n").filter(Boolean).pop() || "" : "";
++  throw new Error(`the browser worker ${child.exitCode !== null ? `stopped with code ${child.exitCode}` : "did not start in 30 s"}${tail ? `; its last line: ${tail.slice(0, 200)}` : ""}`);
++}
++
++function ask(info, request, timeoutMs = CAP_MS) {
++  return new Promise((resolve, reject) => {
++    const socket = connect({ host: "127.0.0.1", port: info.port });
++    let buffer = "";
++    let settled = false;
++    const done = (fn, value) => {
++      if (settled) return;
++      settled = true;
++      clearTimeout(timer);
++      socket.destroy();
++      fn(value);
++    };
++    const timer = setTimeout(() => done(reject, new Error(`the browser did not answer in ${Math.round(timeoutMs / 1000)} s`)), timeoutMs);
++    socket.setEncoding("utf8");
++    socket.on("connect", () => socket.write(`${JSON.stringify(request)}\n`));
++    socket.on("data", (chunk) => {
++      buffer += chunk;
++      const at = buffer.indexOf("\n");
++      if (at < 0) return;
++      try {
++        done(resolve, JSON.parse(buffer.slice(0, at).trim()));
++      } catch {
++        done(reject, new Error(`the browser sent a line that is not JSON: ${buffer.slice(0, 120)}`));
++      }
++    });
++    socket.on("error", (error) => done(reject, new Error(`the browser worker is not reachable: ${error.code || error.message}`)));
++    socket.on("close", () => {
++      if (!settled) done(reject, new Error("the browser worker stopped without a reply"));
++    });
++  });
++}
++
++async function send(request) {
++  const info = workerAddress() || (await startWorker());
++  const answer = await ask(info, request);
++  if (!answer.ok) throw new Error(answer.error || "the browser said no");
++  return answer;
++}
++
++function loadStores() {
++  if (!existsSync(CONFIG_FILE)) return { stores: [], error: `no store config at ${CONFIG_FILE}; see docs/ava-shop.md` };
++  try {
++    const parsed = JSON.parse(readFileSync(CONFIG_FILE, "utf8"));
++    return { stores: Array.isArray(parsed.stores) ? parsed.stores : [], error: null };
++  } catch (error) {
++    return { stores: [], error: `the store config is not JSON: ${error.message}` };
++  }
++}
++
++async function findViaWorker(query, { storeName = "" } = {}) {
++  const { stores, error } = loadStores();
++  if (error) return { error };
++  if (cardShaped(query)) return { error: CARD_REFUSAL };
++  let candidates = stores;
++  if (storeName) {
++    const found = resolveStore(stores, storeName);
++    if (found.error) return { error: found.error };
++    candidates = [found.store];
++  }
++  if (!candidates.length) return { error: "no store is configured; add one to registry/shops.json" };
++  let lastStore = "";
++  // One forward pass, one store at a time. A load failure stops; nothing retries.
++  for (const store of candidates) {
++    const name = String(store.name || "").trim() || siteOf(store.search);
++    if (!store.search) return { error: `${name} has no search url configured` };
++    const url = String(store.search).replaceAll("{query}", encodeURIComponent(query));
++    let answer;
++    try {
++      answer = await send({ op: "shopSearch", url, selectors: store.selectors || {}, store: name, max: MAX_RESULTS });
++    } catch (error) {
++      return { error: `${name} failed to load: ${error.message}; stopped` };
++    }
++    let products;
++    try {
++      products = (answer.products || []).slice(0, MAX_RESULTS).map((product) => makeProduct({ ...product, store: name }));
++    } catch (error) {
++      return { error: `${name} returned a product that is not text: ${error.message}; stopped` };
++    }
++    lastStore = name;
++    if (products.length) return { products, store: name };
++  }
++  return { products: [], store: lastStore };
++}
++
++function argsOf(argv) {
++  const has = (name) => argv.includes(`--${name}`);
++  const arg = (name, fallback = "") => {
++    const at = argv.indexOf(`--${name}`);
++    if (at < 0) return fallback;
++    const next = argv[at + 1];
++    return next && !next.startsWith("--") ? next : fallback;
++  };
++  const VALUE = new Set(["find", "pick", "drop", "store", "address", "config", "total"]);
++  const free = [];
++  for (let i = 0; i < argv.length; i += 1) {
++    const part = argv[i];
++    if (part.startsWith("--")) {
++      if (VALUE.has(part.slice(2))) i += 1;
++      continue;
++    }
++    free.push(part);
++  }
++  return { has, arg, free };
++}
++
++async function placeMatch(match, text, now = Date.now()) {
++  const { stores, error } = loadStores();
++  if (error) return { ok: false, message: error };
++  const found = resolveStore(stores, match.store);
++  if (found.error) return { ok: false, message: found.error };
++  const store = found.store;
++  let answer;
++  try {
++    answer = await send({ op: "shopPlace", placeUrl: store.checkoutUrl || store.cart || "", placeSelector: store.place || "", store: store.name });
++  } catch (error) {
++    return { ok: false, message: `${match.store} could not place the order: ${error.message}; stopped` };
++  }
++  const done = markOrderPlaced(text, match.request, now);
++  saveShop(done.text);
++  const items = match.request.items.map((item) => `${item.name} (${item.price}${item.currency ? ` ${item.currency}` : ""})`).join(", ");
++  return {
++    ok: true,
++    text: done.text,
++    reply: `order placed at ${match.store}: ${items} — total ${match.request.total} (request ${match.request.id})${answer.url ? ` at ${answer.url}` : ""}`,
++  };
++}
++
++async function main() {
++  const argv = process.argv.slice(2);
++  // Before any store, any command: a card-shaped number is refused and never written.
++  if (cardShaped(argv.join(" "))) {
++    console.error(`ava-shop: ${CARD_REFUSAL}`);
++    return 2;
++  }
++  const { has, arg, free } = argsOf(argv);
++  const now = Date.now();
++
++  if (has("check")) {
++    const text = readShop();
++    const problems = checkShops(text);
++    if (problems.length) {
++      for (const problem of problems) console.error(`ava-shop: ${problem}`);
++      return 1;
++    }
++    const count = text.split("\n").filter(Boolean).length;
++    console.log(`ava-shop: ${SHOPS_PATH} is well-formed — ${count} event(s), one cart per store, no card-shaped value`);
++    return 0;
++  }
++
++  if (has("find")) {
++    const query = arg("find");
++    if (!query) return fail("usage: ava-shop --find \"<what to buy>\" [--store <name>]");
++    const out = await findViaWorker(query, { storeName: arg("store") });
++    if (out.error) return fail(out.error);
++    if (!out.products.length) {
++      console.log(`nothing found for "${query}"; what should I try next?`);
++      return 0;
++    }
++    const recorded = recordSearch(readShop(), { query, store: out.store, products: out.products, now });
++    saveShop(recorded.text);
++    console.log(`found ${out.products.length} at ${out.store} for "${query}":`);
++    for (const line of formatSearchResults(out.products)) console.log(line);
++    return 0;
++  }
++
++  if (has("pick")) {
++    const text = readShop();
++    const search = latestSearch(text);
++    if (!search || !search.results?.length) return fail("no search result to pick; run --find first");
++    const at = Number(arg("pick"));
++    if (!Number.isInteger(at) || at < 1 || at > search.results.length) return fail(`say which product to pick, 1 to ${search.results.length}`);
++    const product = search.results[at - 1];
++    const { stores, error } = loadStores();
++    if (error) return fail(error);
++    const found = resolveStore(stores, product.store);
++    if (found.error) return fail(found.error);
++    const store = found.store;
++    if (!store.add) return fail(`${store.name} has no add control configured; nothing was put in a cart`);
++    let answer;
++    try {
++      answer = await send({ op: "shopAdd", productUrl: product.url, addSelector: store.add, cartUrl: store.cart || "", selectors: store.selectors || {}, store: store.name });
++    } catch (error) {
++      return fail(`${store.name} failed to add the item: ${error.message}; stopped`);
++    }
++    const out = pickIntoCart(text, {
++      store: store.name,
++      product,
++      fees: answer.fees || [],
++      total: answer.total ?? null,
++      currency: answer.currency || product.currency || "",
++      now,
++    });
++    saveShop(out.text);
++    console.log(`picked ${product.name} at ${product.price}${product.currency ? ` ${product.currency}` : ""}; ${out.cart.total ? `cart total ${out.cart.total}` : "cart total not shown yet"} at ${store.name}`);
++    return 0;
++  }
++
++  if (has("drop")) {
++    const text = readShop();
++    const requested = arg("store");
++    let store = requested;
++    if (!store) {
++      const carts = cartState(text).filter((cart) => cart.items.length);
++      if (!carts.length) return fail("there is no cart to drop from");
++      if (carts.length > 1) return fail(`more than one store has a cart (${carts.map((c) => c.store).join(", ")}); name the store with --store`);
++      store = carts[0].store;
++    }
++    try {
++      const out = dropFromCart(text, { store, index: arg("drop"), now });
++      saveShop(out.text);
++      console.log(`dropped ${out.dropped.name} from the cart at ${store}; the old total is void until the page shows one again`);
++      return 0;
++    } catch (error) {
++      return fail(error.message);
++    }
++  }
++
++  if (has("cart")) {
++    console.log(formatCarts(readShop(), { store: arg("store") }));
++    return 0;
++  }
++
++  if (has("address")) {
++    const text = readShop();
++    const wanted = arg("address");
++    if (!wanted) {
++      const saved = addressOf(text);
++      console.log(saved ? `delivery address: ${saved}` : "no delivery address saved; say --address \"<address>\" once");
++      return 0;
++    }
++    try {
++      const out = saveAddress(text, wanted, now);
++      if (out.created) saveShop(out.text);
++      console.log(`${out.reason}: ${out.address}`);
++      return 0;
++    } catch (error) {
++      return fail(error.message);
++    }
++  }
++
++  if (has("checkout")) {
++    const text = readShop();
++    let storeName = arg("store");
++    let cart;
++    if (storeName) cart = latestCart(text, storeName);
++    else {
++      const carts = cartState(text).filter((entry) => entry.items.length);
++      if (carts.length > 1) return fail(`more than one store has a cart (${carts.map((c) => c.store).join(", ")}); name the store with --store`);
++      if (!carts.length) return fail("there is no cart to check out");
++      cart = carts[0];
++      storeName = cart.store;
++    }
++    if (!cart || !cart.items.length) return fail(`there is no cart at ${storeName}`);
++    const { stores, error } = loadStores();
++    if (error) return fail(error);
++    const found = resolveStore(stores, storeName);
++    if (found.error) return fail(found.error);
++    const store = found.store;
++    const address = addressOf(text);
++    let answer;
++    try {
++      answer = await send({
++        op: "shopCheckout",
++        cartUrl: store.cart || "",
++        checkoutSelector: store.checkout || "",
++        checkoutUrl: store.checkoutUrl || "",
++        address,
++        addressSelector: store.addressSelector || "",
++        continueSelector: store.continueSelector || "",
++        selectors: store.selectors || {},
++        store: store.name,
++      });
++    } catch (err) {
++      return fail(`${store.name} failed to reach checkout: ${err.message}; stopped`);
++    }
++    if (!answer.hasPaymentForm) return fail(`${store.name} did not reach a payment form; stopped, nothing ordered`);
++    if (!answer.total) return fail(`${store.name} payment page showed no total; stopped, no order request written`);
++    const out = checkoutRequest(text, {
++      store: store.name,
++      fees: answer.fees || [],
++      total: answer.total,
++      currency: answer.currency || cart.currency || "",
++      address,
++      now,
++    });
++    saveShop(out.text);
++    const request = out.request;
++    const lines = [`Store: ${request.store}`, "Items:"];
++    for (const item of request.items) lines.push(`- ${item.name} — ${item.price}${item.currency ? ` ${item.currency}` : ""}`);
++    if (request.fees.length) lines.push(`Fees: ${request.fees.map((fee) => `${fee.label} ${fee.amount}`.trim()).join("; ")}`);
++    lines.push(`Total: ${request.total}`);
++    lines.push(`Stopped at the payment form. Order request ${request.id} is written; placing needs Andy's yes, then --place.`);
++    console.log(lines.join("\n"));
++    return 0;
++  }
++
++  if (has("place")) {
++    const text = readShop();
++    const match = matchOrderRequest(text, { store: arg("store"), observedTotal: arg("total") || null });
++    if (!match.ok) return fail(`refused: ${match.reason}`);
++    const out = await placeMatch(match, text, now);
++    if (!out.ok) return fail(out.message);
++    console.log(out.reply);
++    return 0;
++  }
++
++  const said = free.join(" ");
++  if (said) {
++    const before = readShop();
++    const out = await shopCommand(said, {
++      text: before,
++      now,
++      find: async (query) => {
++        const found = await findViaWorker(query, {});
++        return found;
++      },
++      place: async (match) => {
++        const done = await placeMatch(match, readShop(), now);
++        if (!done.ok) throw new Error(done.message);
++        return { reply: done.reply, text: done.text };
++      },
++    });
++    if (typeof out.text === "string" && out.text !== before) saveShop(out.text);
++    console.log(out.reply);
++    if (/^\/place\b/i.test(said) && out.reply.startsWith("cannot place:")) return 1;
++    return 0;
++  }
++
++  console.error('usage: ava-shop --find "<what>" | --pick <n> | --cart | --drop <n> | --address ["<address>"] | --checkout | --place | --check | "/shop <what>" | "/cart" | "/place"');
++  return 2;
++}
++
++function fail(message, code = 1) {
++  console.error(`ava-shop: ${message}`);
++  return code;
++}
++
++main().then((code) => process.exit(code)).catch((error) => {
++  console.error(`ava-shop: ${error.message}`);
++  process.exit(1);
++});
+diff --git a/scripts/browser-setup.mjs b/scripts/browser-setup.mjs
+new file mode 100644
+index 0000000..07f536f
+--- /dev/null
++++ b/scripts/browser-setup.mjs
+@@ -0,0 +1,79 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   browser-setup — install Playwright and the Chromium system libraries.
++
++     npm run browser:setup
++
++   One command on a Linux box (Ubuntu, Debian, Fedora, Arch, Alpine): install
++   Playwright with --no-save so the lockfile stays untouched, let Playwright's
++   install-deps pick the distro's package names (libglib2.0-0 / libglib2.0-0t64
++   and the rest), then install Chromium. On macOS and Windows only Chromium is
++   installed.
++   --------------------------------------------------------------------------- */
++
++import { spawnSync } from "node:child_process";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++
++function run(command, args, { quiet = false } = {}) {
++  if (!quiet) console.log(`browser:setup: ${command} ${args.join(" ")}`);
++  const result = spawnSync(command, args, { cwd: ROOT, stdio: "inherit" });
++  return result.status === 0;
++}
++
++function has(command, args = ["--version"]) {
++  return spawnSync(command, args, { cwd: ROOT, stdio: "ignore" }).status === 0;
++}
++
++function playwrightInstalled() {
++  return spawnSync(process.execPath, ["--input-type=module", "-e", "await import('playwright')"], {
++    cwd: ROOT,
++    stdio: "ignore",
++  }).status === 0;
++}
++
++const linux = process.platform === "linux";
++const isRoot = typeof process.getuid === "function" && process.getuid() === 0;
++const sudo = linux && !isRoot && has("sudo", ["-n", "true"]) ? "sudo" : null;
++
++if (!playwrightInstalled()) {
++  if (!run("npm", ["install", "--no-save", "playwright@1.65.1"])) {
++    console.error("browser:setup: playwright could not be installed");
++    process.exit(1);
++  }
++}
++
++if (linux) {
++  // Playwright knows the package names for each distro. It needs root.
++  const deps = sudo ? ["npx", ["playwright", "install-deps", "chromium"]] : isRoot ? ["npx", ["playwright", "install-deps", "chromium"]] : null;
++  let depsOk = false;
++  if (deps) {
++    depsOk = sudo ? run(sudo, deps[1]) : run(deps[0], deps[1]);
++  } else {
++    console.error("browser:setup: run as root or with passwordless sudo so system packages can be installed; continuing with Chromium only");
++  }
++  if (!depsOk && has("apt-get")) {
++    // Exact fallback for the libglib failure, with the t64 names used by
++    // Ubuntu 24.04 / Debian 13 first, then the older names.
++    const common = ["libnss3", "libnspr4", "libdbus-1-3", "libdrm2", "libxkbcommon0", "libxcomposite1", "libxdamage1", "libxfixes3", "libxrandr2", "libgbm1", "libcairo2", "libx11-6", "libxcb1", "libxext6", "libxshmfence1"];
++    const newer = ["libglib2.0-0t64", "libatk1.0-0t64", "libatk-bridge2.0-0t64", "libcups2t64", "libasound2t64", "libpango-1.0-0t64"];
++    const older = ["libglib2.0-0", "libatk1.0-0", "libatk-bridge2.0-0", "libcups2", "libasound2", "libpango-1.0-0"];
++    const apt = (args) => (sudo ? run(sudo, ["apt-get", ...args]) : run("apt-get", args));
++    apt(["update"]);
++    if (!apt(["install", "-y", ...newer, ...common])) {
++      const installed = apt(["install", "-y", ...older, ...common]);
++      if (!installed) {
++        console.error("browser:setup: apt could not install the Chromium libraries; see docs/ava-browse.md");
++        process.exit(1);
++      }
++    }
++  }
++}
++
++if (!run("npx", ["playwright", "install", "chromium"])) {
++  console.error("browser:setup: Chromium could not be installed");
++  process.exit(1);
++}
++console.log("browser:setup: done — Playwright and Chromium are installed");
+diff --git a/scripts/test-ava-browse.mjs b/scripts/test-ava-browse.mjs
+index 7055d97..63af688 100644
+--- a/scripts/test-ava-browse.mjs
++++ b/scripts/test-ava-browse.mjs
+@@ -335,7 +335,7 @@ test("browse: the text command, the reasons and the command cap are the document
+   assert.equal(authReply({ site: "site.example" }), "sign in to site.example to continue", "the reply shape");
+ });
+ 
+-test("browse: a page that needs a person stops the run instead of being read", () => {
++test("browse: a page that needs a person stops the run instead of being read", (t) => {
+   const dir = mkdtempSync(join(tmpdir(), "ava-browse-real-"));
+   const server = createServer(() => {});
+   try {
+@@ -346,7 +346,8 @@ test("browse: a page that needs a person stops the run instead of being read", (
+     if (probe.status !== 0) {
+       // No binary, no Chromium in this container: skip with the exact reason.
+       assert.ok(log.trim().length > 0, "the failure says why");
+-      console.log(`skip: real Chromium cannot start here — ${log.trim().split("\n").filter(Boolean).pop().slice(0, 160)}`);
++      const reason = log.trim().split("\n").filter(Boolean).pop().replace(/[\r\n]+/g, " ").slice(0, 180);
++      t.skip(`real Chromium cannot start here — ${reason}; this test would have proved a real Chromium starts, opens a page and the sign-in gate stops before typing`);
+       return;
+     }
+     assert.ok(probe.status === 0, "the worker starts when Chromium is present");
+diff --git a/scripts/test-ava-shop.mjs b/scripts/test-ava-shop.mjs
+new file mode 100644
+index 0000000..13dad38
+--- /dev/null
++++ b/scripts/test-ava-shop.mjs
+@@ -0,0 +1,515 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   test-ava-shop — Part 8: shopping, with paying left to Andy.
++
++   Prices stay text, one cart is one store, the address is stored once, a card
++   is refused before anything is written, and --place refuses unless an exact
++   order-request matches the cart and total. The browser is a stub here; the
++   real worker uses the same newline-delimited protocol.
++   --------------------------------------------------------------------------- */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { spawnSync } from "node:child_process";
++import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++
++import {
++  CARD_REFUSAL, MAX_RESULTS, SHOPS_PATH, addressOf, cardShaped, cartState, checkShops, checkoutRequest, dropFromCart,
++  formatCarts, formatSearchResults, latestCart, latestSearch, makeProduct, markOrderPlaced, matchOrderRequest,
++  pickIntoCart, recordSearch, renderShopEvent, saveAddress, shopCommand, shopState,
++} from "../packages/avante-engine-sdk/src/shops.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const CLI = join(ROOT, "scripts", "ava-shop.mjs");
++const CARD = "4111 1111 1111 1111";
++
++const product = (name, price, store = "shop.example", url = `https://shop.example/p/${encodeURIComponent(name)}`) => ({
++  name, price, currency: "USD", url, store,
++});
++
++test("a product price stays the text the page showed, and a numeric price is refused", () => {
++  assert.equal(cardShaped(CARD), true, "a spaced card number is card-shaped");
++  assert.equal(cardShaped("4111111111111111"), true, "a bare card number is card-shaped");
++  assert.equal(cardShaped("$12.00"), false, "a price is not a card");
++  assert.equal(cardShaped("or-000001"), false, "an order id is not a card");
++  assert.throws(() => makeProduct({ ...product("Milk", "$3.50"), price: 3.5 }), /must be text/);
++  const recorded = recordSearch("", { query: "milk", store: "shop.example", products: [product("Milk", "$3.50")], now: 1 });
++  const stored = JSON.parse(recorded.text.trim());
++  assert.equal(stored.results[0].price, "$3.50");
++  assert.equal(typeof stored.results[0].price, "string");
++  assert.equal(stored.results[0].currency, "USD");
++  assert.equal(stored.results[0].store, "shop.example");
++  assert.equal(stored.results[0].url, "https://shop.example/p/Milk");
++});
++
++test("a search keeps at most eight results", () => {
++  const many = Array.from({ length: 12 }, (_, i) => product(`Item ${i + 1}`, `$${i + 1}.00`));
++  const recorded = recordSearch("", { query: "item", store: "shop.example", products: many, now: 1 });
++  const stored = JSON.parse(recorded.text.trim());
++  assert.equal(stored.results.length, MAX_RESULTS);
++  assert.equal(MAX_RESULTS, 8);
++  const lines = formatSearchResults(many);
++  assert.equal(lines.length, 8);
++  assert.match(lines[0], /^1\. Item 1 — \$1\.00 USD — store: shop\.example — https:\/\/shop\.example\/p\/Item%201$/);
++});
++
++test("a cart is one store; two stores keep two carts and never mix items", () => {
++  let text = "";
++  text = pickIntoCart(text, { store: "shop.example", product: product("Milk", "$3.50"), now: 1 }).text;
++  text = pickIntoCart(text, { store: "other.example", product: product("Bread", "$2.25", "other.example"), now: 2 }).text;
++  const carts = cartState(text);
++  assert.equal(carts.length, 2, "one cart per store");
++  assert.deepEqual(carts.find((cart) => cart.store === "shop.example").items.map((item) => item.name), ["Milk"]);
++  assert.deepEqual(carts.find((cart) => cart.store === "other.example").items.map((item) => item.name), ["Bread"]);
++  assert.throws(
++    () => pickIntoCart(text, { store: "shop.example", product: product("Bread", "$2.25", "other.example"), now: 3 }),
++    /one cart is one store/,
++  );
++});
++
++test("cart formatting shows prices, fees only when shown, and total only when the page showed one", () => {
++  let text = pickIntoCart("", { store: "shop.example", product: product("Milk", "$3.50"), now: 1 }).text;
++  const before = formatCarts(text);
++  assert.match(before, /- Milk — \$3\.50 USD/);
++  assert.match(before, /Fees: not shown on the page/);
++  assert.match(before, /Total: not shown on the page/);
++  assert.doesNotMatch(before, /\$3\.50.*Total: \$3\.50/);
++  const checked = checkoutRequest(text, {
++    store: "shop.example",
++    fees: [{ label: "Shipping", amount: "$2.00" }],
++    total: "$5.50",
++    currency: "USD",
++    now: 2,
++  });
++  const after = formatCarts(checked.text);
++  assert.match(after, /Fees: Shipping \$2\.00/);
++  assert.match(after, /Total: \$5\.50 \(as shown on the page\)/);
++  assert.equal(checked.request.total, "$5.50");
++  assert.equal(typeof checked.request.total, "string");
++});
++
++test("drop removes one item and makes the old total no longer shown", () => {
++  let text = pickIntoCart("", { store: "shop.example", product: product("Milk", "$3.50"), now: 1 }).text;
++  text = pickIntoCart(text, { store: "shop.example", product: product("Eggs", "$4.00"), now: 2 }).text;
++  text = checkoutRequest(text, { store: "shop.example", total: "$7.50", currency: "USD", now: 3 }).text;
++  const out = dropFromCart(text, { store: "shop.example", index: 1, now: 4 });
++  assert.equal(out.dropped.name, "Milk");
++  assert.deepEqual(out.cart.items.map((item) => item.name), ["Eggs"]);
++  assert.equal(out.cart.total, null, "a changed cart has no shown total");
++  assert.match(formatCarts(out.text), /Total: not shown on the page/);
++  assert.ok(out.text.startsWith(text), "drop appends; it never rewrites the store");
++});
++
++test("the delivery address is stored the first time and reused, never asked for twice", () => {
++  const first = saveAddress("", "12 Mabini St, Manila", 1);
++  assert.equal(first.created, true);
++  assert.equal(first.address, "12 Mabini St, Manila");
++  const second = saveAddress(first.text, "99 Another Rd", 2);
++  assert.equal(second.created, false);
++  assert.equal(second.address, "12 Mabini St, Manila");
++  assert.equal(second.text, first.text, "no new state on reuse");
++  assert.equal(addressOf(first.text), "12 Mabini St, Manila");
++  assert.equal(first.text.split("\n").filter(Boolean).length, 1);
++});
++
++test("a card-shaped number is refused in every shape and never reaches the store", () => {
++  for (const value of [CARD, "4111111111111111", "5555 5555 5555 4444"]) {
++    assert.throws(() => saveAddress("", value, 1), /card number/);
++    assert.throws(() => recordSearch("", { query: value, store: "shop.example", products: [], now: 1 }), /card number/);
++    assert.throws(() => renderShopEvent({ kind: "pick", store: "shop.example", product: product(value, "$1.00"), at: 1 }), /card number/);
++  }
++  assert.match(CARD_REFUSAL, /never asks for or stores a card/);
++});
++
++test("--place refuses with no matching request, and a total moved by one cent voids the yes", () => {
++  let text = pickIntoCart("", { store: "shop.example", product: product("Milk", "$3.50"), total: "$5.50", currency: "USD", now: 1 }).text;
++  const noRequest = matchOrderRequest(text, { store: "shop.example" });
++  assert.equal(noRequest.ok, false);
++  assert.match(noRequest.reason, /no order-request matches/);
++
++  const checked = checkoutRequest(text, { store: "shop.example", total: "$5.50", currency: "USD", now: 2 });
++  text = checked.text;
++  const exact = matchOrderRequest(text, { store: "shop.example" });
++  assert.equal(exact.ok, true);
++  assert.equal(exact.request.id, "or-000001");
++
++  const oneCent = matchOrderRequest(text, { store: "shop.example", observedTotal: "$5.51" });
++  assert.equal(oneCent.ok, false);
++  assert.match(oneCent.reason, /total moved from \$5\.50 to \$5\.51; the yes is void/);
++
++  // The cart itself moved by one cent after checkout: same refusal without an override.
++  const movedCart = JSON.parse(JSON.stringify(checked.request));
++  movedCart.kind = "cart";
++  movedCart.total = "$5.51";
++  const movedText = `${text}${JSON.stringify(movedCart)}\n`;
++  const moved = matchOrderRequest(movedText, { store: "shop.example" });
++  assert.equal(moved.ok, false);
++  assert.match(moved.reason, /total changed|total moved/);
++
++  const placed = markOrderPlaced(text, exact.request, 3);
++  assert.equal(placed.text.startsWith(text), true, "placing appends a copy, never rewrites the request");
++  assert.equal(matchOrderRequest(placed.text, { store: "shop.example" }).ok, false, "a placed request cannot be placed twice");
++});
++
++test("--check catches malformed lines, card numbers and a numeric total", () => {
++  const clean = pickIntoCart("", { store: "shop.example", product: product("Milk", "$3.50"), now: 1 }).text;
++  assert.deepEqual(checkShops(clean), []);
++  assert.match(checkShops(`${clean}not json\n`)[0], /not JSON/);
++  assert.match(checkShops(`${clean}${JSON.stringify({ kind: "address", address: CARD, at: 2 })}\n`)[0], /card-shaped/);
++  const numeric = `${JSON.stringify({ kind: "cart", store: "shop.example", items: [product("Milk", "$3.50")], fees: [], total: 5.5, currency: "USD", at: 2 })}\n`;
++  assert.match(checkShops(numeric)[0], /must be text/);
++  assert.match(checkShops(`${clean}${JSON.stringify({ kind: "nope" })}\n`)[0], /unknown kind|kind is/);
++});
++
++test("the text commands /shop, /cart and /place answer from the store", async () => {
++  let text = "";
++  const found = await shopCommand("/shop milk", {
++    text,
++    find: async () => ({ products: [product("Milk", "$3.50")], store: "shop.example" }),
++  });
++  assert.match(found.reply, /1\. Milk — \$3\.50 USD — store: shop\.example/);
++  text = found.text;
++  assert.equal(latestSearch(text).query, "milk");
++  const none = await shopCommand("/shop unicorn", { text, find: async () => ({ products: [], store: "shop.example" }) });
++  assert.equal(none.reply, 'nothing found for "unicorn"; what should I try next?');
++  const cart = await shopCommand("/cart", { text });
++  assert.match(cart.reply, /the cart is empty/);
++  const no = await shopCommand("/place", { text });
++  assert.match(no.reply, /cannot place: there is no cart to place/);
++  const picked = pickIntoCart(text, { store: "shop.example", product: product("Milk", "$3.50"), now: 1 });
++  text = checkoutRequest(picked.text, { store: "shop.example", total: "$3.50", currency: "USD", now: 2 }).text;
++  const yes = await shopCommand("/place", { text });
++  assert.match(yes.reply, /order request or-000001 matches this cart and total/);
++  const done = await shopCommand("/place", { text, place: async () => ({ reply: "order placed", text }) });
++  assert.equal(done.reply, "order placed");
++});
++
++test("shopping commands are append-only: each write keeps the old text byte for byte", () => {
++  const steps = [];
++  let text = "";
++  steps.push((text = recordSearch(text, { query: "milk", store: "shop.example", products: [product("Milk", "$3.50")], now: 1 }).text));
++  steps.push((text = pickIntoCart(text, { store: "shop.example", product: product("Milk", "$3.50"), now: 2 }).text));
++  steps.push((text = saveAddress(text, "12 Mabini St", 3).text));
++  steps.push((text = checkoutRequest(text, { store: "shop.example", total: "$5.50", currency: "USD", now: 4 }).text));
++  for (let i = 1; i < steps.length; i += 1) assert.ok(steps[i].startsWith(steps[i - 1]), `step ${i} rewrote earlier bytes`);
++  assert.equal(steps.at(-1).split("\n").filter(Boolean).length, 6, "search, pick, cart, address, cart snapshot, order-request");
++});
++
++/* ---------------------------------------------------------- the CLI + stub --- */
++
++function stubWorker(dir, { mode = "ok", products, checkoutTotal = "$5.50", cartTotal = "$5.50" } = {}) {
++  const file = join(dir, `stub-shop-${mode}.mjs`);
++  const log = join(dir, `stub-shop-${mode}.log`);
++  const state = { mode, products: products || [product("Milk", "$3.50")], checkoutTotal, cartTotal, log };
++  writeFileSync(file, `
++    import { createServer } from "node:net";
++    import { appendFileSync, writeFileSync } from "node:fs";
++    import { join } from "node:path";
++    const HOME = process.env.HOME;
++    const state = ${JSON.stringify(state)};
++    const log = (entry) => appendFileSync(state.log, JSON.stringify(entry) + "\\n");
++    const server = createServer((socket) => {
++      let buffer = "";
++      socket.on("data", (chunk) => {
++        buffer += chunk;
++        const at = buffer.indexOf("\\n");
++        if (at < 0) return;
++        let request;
++        try { request = JSON.parse(buffer.slice(0, at)); } catch { socket.write(JSON.stringify({ ok: false, error: "bad json" }) + "\\n"); return; }
++        const reply = (body) => socket.write(JSON.stringify(body) + "\\n");
++        log({ op: request.op, url: request.url || request.productUrl || request.cartUrl || "", address: request.address || "" });
++        if (state.mode === "fail" && request.op === "shopSearch") return reply({ ok: false, error: "connection refused" });
++        if (state.mode === "empty" && request.op === "shopSearch") return reply({ ok: true, products: [] });
++        if (request.op === "shopSearch") return reply({ ok: true, products: state.products, url: request.url, title: "Shop" });
++        if (request.op === "shopAdd") return reply({ ok: true, fees: [{ label: "Shipping", amount: "$2.00" }], total: state.cartTotal, currency: "USD", hasPaymentForm: false, url: request.cartUrl || "" });
++        if (request.op === "shopCheckout") return reply({ ok: true, fees: [{ label: "Shipping", amount: "$2.00" }], total: state.checkoutTotal, currency: "USD", hasPaymentForm: true, url: "https://shop.example/payment" });
++        if (request.op === "shopPlace") return reply({ ok: true, url: "https://shop.example/confirmed", title: "Confirmed" });
++        return reply({ ok: false, error: "no op " + request.op });
++      });
++    });
++    server.listen(0, "127.0.0.1", () => {
++      writeFileSync(join(HOME, ".avante", "browser.json"), JSON.stringify({ pid: process.pid, port: server.address().port }) + "\\n");
++    });
++  `);
++  return { worker: file, log };
++}
++
++function config(dir, stores) {
++  const file = join(dir, "shops.json");
++  writeFileSync(file, JSON.stringify({ stores }));
++  return file;
++}
++
++function storeConfig(name = "shop.example", search = "https://shop.example/search?q={query}") {
++  return {
++    name,
++    search,
++    cart: "https://shop.example/cart",
++    add: "button.add",
++    checkout: "button.checkout",
++    checkoutUrl: "https://shop.example/checkout",
++    addressSelector: "#address",
++    continueSelector: "button.continue",
++    place: "button.place",
++    selectors: {
++      item: ".product", name: ".name", price: ".price", link: "a", currency: "USD",
++      fees: { row: ".fee", label: ".label", amount: ".amount" }, total: ".total",
++    },
++  };
++}
++
++function runCli({ args, home, worker, store, configFile }) {
++  const out = spawnSync(process.execPath, [CLI, ...args], {
++    cwd: ROOT,
++    encoding: "utf8",
++    timeout: 30000,
++    env: {
++      ...process.env,
++      HOME: home,
++      AVA_SHOP_WORKER: worker,
++      AVA_SHOPS_STORE: store,
++      AVA_SHOPS_CONFIG: configFile,
++      AVA_BROWSE_CAP_MS: "3000",
++    },
++  });
++  return { ...out, text: `${out.stdout}${out.stderr}` };
++}
++
++function stopStub(home) {
++  const file = join(home, ".avante", "browser.json");
++  if (!existsSync(file)) return;
++  try {
++    const info = JSON.parse(readFileSync(file, "utf8"));
++    if (info.pid) process.kill(info.pid);
++  } catch {
++    /* already gone */
++  }
++}
++
++test("CLI: find, pick, cart, address reuse, checkout stop, then place with the exact request", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-shop-cli-"));
++  const home = join(dir, "home");
++  const store = join(dir, "shops.jsonl");
++  const configFile = config(dir, [storeConfig()]);
++  const stub = stubWorker(dir, { products: [product("Milk", "$3.50")], checkoutTotal: "$5.50" });
++  try {
++    const find = runCli({ args: ["--find", "milk"], home, worker: stub.worker, store, configFile });
++    assert.equal(find.status, 0, find.text);
++    assert.match(find.stdout, /found 1 at shop\.example/);
++    assert.match(find.stdout, /1\. Milk — \$3\.50 USD — store: shop\.example/);
++
++    const pick = runCli({ args: ["--pick", "1"], home, worker: stub.worker, store, configFile });
++    assert.equal(pick.status, 0, pick.text);
++    assert.match(pick.stdout, /picked Milk at \$3\.50 USD; cart total \$5\.50 at shop\.example/);
++
++    const cart = runCli({ args: ["--cart"], home, worker: stub.worker, store, configFile });
++    assert.equal(cart.status, 0, cart.text);
++    assert.match(cart.stdout, /- Milk — \$3\.50 USD/);
++    assert.match(cart.stdout, /Fees: Shipping \$2\.00/);
++    assert.match(cart.stdout, /Total: \$5\.50 \(as shown on the page\)/);
++
++    const addr1 = runCli({ args: ["--address", "12 Mabini St, Manila"], home, worker: stub.worker, store, configFile });
++    assert.equal(addr1.status, 0, addr1.text);
++    const beforeSecond = readFileSync(store, "utf8");
++    const addr2 = runCli({ args: ["--address"], home, worker: stub.worker, store, configFile });
++    assert.equal(addr2.status, 0, addr2.text);
++    assert.match(addr2.stdout, /delivery address: 12 Mabini St, Manila/);
++    assert.equal(readFileSync(store, "utf8"), beforeSecond, "asking again writes nothing");
++
++    const checkout = runCli({ args: ["--checkout"], home, worker: stub.worker, store, configFile });
++    assert.equal(checkout.status, 0, checkout.text);
++    assert.match(checkout.stdout, /Store: shop\.example/);
++    assert.match(checkout.stdout, /- Milk — \$3\.50 USD/);
++    assert.match(checkout.stdout, /Total: \$5\.50/);
++    assert.match(checkout.stdout, /Stopped at the payment form\. Order request or-000001/);
++    const journal = readFileSync(store, "utf8");
++    assert.match(journal, /"kind":"order-request"/);
++    assert.match(journal, /"address":"12 Mabini St, Manila"/);
++    const log = readFileSync(stub.log, "utf8").trim().split("\n").map((line) => JSON.parse(line));
++    const checkoutRequestLog = log.find((entry) => entry.op === "shopCheckout");
++    assert.equal(checkoutRequestLog.address, "12 Mabini St, Manila", "the stored address was reused by the checkout browser call");
++    assert.ok(!journal.includes(CARD));
++
++    const noPlace = runCli({ args: ["--place", "--total", "$5.51"], home, worker: stub.worker, store, configFile });
++    assert.equal(noPlace.status, 1, "one cent moved: refused");
++    assert.match(noPlace.text, /total moved from \$5\.50 to \$5\.51; the yes is void/);
++
++    const place = runCli({ args: ["--place"], home, worker: stub.worker, store, configFile });
++    assert.equal(place.status, 0, place.text);
++    assert.match(place.stdout, /order placed at shop\.example: Milk \(\$3\.50 USD\) — total \$5\.50 \(request or-000001\)/);
++    const twice = runCli({ args: ["--place"], home, worker: stub.worker, store, configFile });
++    assert.equal(twice.status, 1, "the same yes cannot be placed twice");
++    assert.match(twice.text, /already placed/);
++
++    const check = runCli({ args: ["--check"], home, worker: stub.worker, store, configFile });
++    assert.equal(check.status, 0, check.text);
++    assert.match(check.stdout, /is well-formed/);
++  } finally {
++    stopStub(home);
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++test("CLI: a place with no matching request is refused before the browser is called", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-shop-noplace-"));
++  const home = join(dir, "home");
++  const store = join(dir, "shops.jsonl");
++  const configFile = config(dir, [storeConfig()]);
++  const stub = stubWorker(dir, { products: [product("Milk", "$3.50")] });
++  try {
++    const find = runCli({ args: ["--find", "milk"], home, worker: stub.worker, store, configFile });
++    assert.equal(find.status, 0, find.text);
++    const pick = runCli({ args: ["--pick", "1"], home, worker: stub.worker, store, configFile });
++    assert.equal(pick.status, 0, pick.text);
++    const before = readFileSync(store, "utf8");
++    const place = runCli({ args: ["--place"], home, worker: stub.worker, store, configFile });
++    assert.equal(place.status, 1);
++    assert.match(place.text, /refused: no order-request matches this cart and total/);
++    assert.equal(readFileSync(store, "utf8"), before, "refusal writes nothing");
++    const ops = readFileSync(stub.log, "utf8").trim().split("\n").map((line) => JSON.parse(line).op);
++    assert.ok(!ops.includes("shopPlace"), "the browser was never asked to place");
++  } finally {
++    stopStub(home);
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++test("CLI: a card-shaped number pasted into any command is refused and not written", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-shop-card-"));
++  const home = join(dir, "home");
++  const store = join(dir, "shops.jsonl");
++  const configFile = config(dir, [storeConfig()]);
++  const stub = stubWorker(dir, { products: [product("Milk", "$3.50")] });
++  try {
++    for (const args of [["--find", CARD], ["--address", CARD], ["--cart", CARD], ["--place", "--store", CARD], ["--check", CARD], ["/shop " + CARD]]) {
++      const out = runCli({ args, home, worker: stub.worker, store, configFile });
++      assert.equal(out.status, 2, `${args.join(" ")} must be refused: ${out.text}`);
++      assert.match(out.text, /refused: that looks like a card number; Ava never asks for or stores a card/);
++      assert.equal(existsSync(store), false, `${args[0]} must not write the store`);
++    }
++    assert.equal(existsSync(stub.log), false, "the store was never contacted for a card command");
++  } finally {
++    stopStub(home);
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++test("CLI: a store that fails to load gives one line and stops, and an empty search asks what to try next", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-shop-fail-"));
++  const home = join(dir, "home");
++  const store = join(dir, "shops.jsonl");
++  const failConfig = config(dir, [storeConfig("store-a.example"), storeConfig("store-b.example", "https://store-b.example/s?q={query}")]);
++  const failed = stubWorker(dir, { mode: "fail" });
++  try {
++    const out = runCli({ args: ["--find", "milk"], home, worker: failed.worker, store, configFile: failConfig });
++    assert.equal(out.status, 1, out.text);
++    assert.equal(out.stdout, "", "nothing is printed to stdout");
++    assert.equal(out.text.trim().split("\n").length, 1, "one line and stop");
++    assert.match(out.text, /store-a\.example failed to load: connection refused; stopped/);
++    const calls = readFileSync(failed.log, "utf8").trim().split("\n").filter(Boolean);
++    assert.equal(calls.length, 1, "no silent retry and no second store after a failure");
++    assert.equal(existsSync(store), false);
++  } finally {
++    stopStub(home);
++    rmSync(dir, { recursive: true, force: true });
++  }
++
++  const dir2 = mkdtempSync(join(tmpdir(), "ava-shop-empty-"));
++  const home2 = join(dir2, "home");
++  const store2 = join(dir2, "shops.jsonl");
++  const config2 = config(dir2, [storeConfig()]);
++  const empty = stubWorker(dir2, { mode: "empty" });
++  try {
++    const out = runCli({ args: ["--find", "unicorn"], home: home2, worker: empty.worker, store: store2, configFile: config2 });
++    assert.equal(out.status, 0, out.text);
++    assert.equal(out.stdout.trim(), 'nothing found for "unicorn"; what should I try next?');
++    assert.equal(existsSync(store2), false);
++  } finally {
++    stopStub(home2);
++    rmSync(dir2, { recursive: true, force: true });
++  }
++});
++
++test("CLI: text /shop, /cart and /place work through the same store", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-shop-text-"));
++  const home = join(dir, "home");
++  const store = join(dir, "shops.jsonl");
++  const configFile = config(dir, [storeConfig()]);
++  const stub = stubWorker(dir, { products: [product("Milk", "$3.50")], checkoutTotal: "$5.50" });
++  try {
++    const shop = runCli({ args: ["/shop milk"], home, worker: stub.worker, store, configFile });
++    assert.equal(shop.status, 0, shop.text);
++    assert.match(shop.stdout, /1\. Milk — \$3\.50 USD/);
++    const pick = runCli({ args: ["--pick", "1"], home, worker: stub.worker, store, configFile });
++    assert.equal(pick.status, 0, pick.text);
++    const cart = runCli({ args: ["/cart"], home, worker: stub.worker, store, configFile });
++    assert.equal(cart.status, 0, cart.text);
++    assert.match(cart.stdout, /Total: \$5\.50/);
++    const no = runCli({ args: ["/place"], home, worker: stub.worker, store, configFile });
++    assert.equal(no.status, 1);
++    assert.match(no.text, /cannot place: no order-request matches this cart and total/);
++    const checkout = runCli({ args: ["--checkout"], home, worker: stub.worker, store, configFile });
++    assert.equal(checkout.status, 0, checkout.text);
++    const yes = runCli({ args: ["/place"], home, worker: stub.worker, store, configFile });
++    assert.equal(yes.status, 0, yes.text);
++    assert.match(yes.stdout, /order placed at shop\.example/);
++  } finally {
++    stopStub(home);
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++test("CLI: checkout refuses when the page total moved by one cent before --place", () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-shop-cent-"));
++  const home = join(dir, "home");
++  const store = join(dir, "shops.jsonl");
++  const configFile = config(dir, [storeConfig()]);
++  const stub = stubWorker(dir, { products: [product("Milk", "$3.50")], checkoutTotal: "$5.50" });
++  try {
++    assert.equal(runCli({ args: ["--find", "milk"], home, worker: stub.worker, store, configFile }).status, 0);
++    assert.equal(runCli({ args: ["--pick", "1"], home, worker: stub.worker, store, configFile }).status, 0);
++    assert.equal(runCli({ args: ["--checkout"], home, worker: stub.worker, store, configFile }).status, 0);
++    const before = readFileSync(store, "utf8");
++    const moved = runCli({ args: ["--place", "--total", "$5.51"], home, worker: stub.worker, store, configFile });
++    assert.equal(moved.status, 1);
++    assert.match(moved.text, /total moved from \$5\.50 to \$5\.51; the yes is void/);
++    assert.equal(readFileSync(store, "utf8"), before, "a voided yes writes nothing");
++  } finally {
++    stopStub(home);
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
++
++/* --------------------------------------------------------- speed and shape --- */
++
++test("the cart read is 100x faster than replaying the whole journal, measured at 10 000 events", () => {
++  const lines = [];
++  const samples = Array.from({ length: 8 }, (_, i) => product(`Item ${i + 1}`, `$${i + 1}.00`));
++  for (let i = 0; i < 9998; i += 1) {
++    lines.push(renderShopEvent({ kind: "search", query: `query ${i}`, store: "shop.example", results: samples, at: i + 1 }));
++  }
++  lines.push(JSON.stringify({ kind: "cart", store: "shop.example", items: [product("Milk", "$3.50")], fees: [], total: "$5.50", currency: "USD", at: 10000 }));
++  const text = `${lines.join("\n")}\n`;
++  const measure = (fn) => {
++    const times = [];
++    for (let i = 0; i < 5; i += 1) {
++      const started = performance.now();
++      fn();
++      times.push(performance.now() - started);
++    }
++    times.sort((a, b) => a - b);
++    return times[Math.floor(times.length / 2)];
++  };
++  // Before: split and parse every line, then replay the whole journal.
++  const before = measure(() => shopState(text));
++  // After: read backwards; only the latest cart snapshot line is parsed.
++  const after = measure(() => latestCart(text, "shop.example"));
++  const ratio = before / after;
++  console.log(`shop cart at 10 000 events — full replay ${before.toFixed(3)} ms, latestCart ${after.toFixed(3)} ms, ${ratio.toFixed(1)}x faster`);
++  assert.equal(latestCart(text, "shop.example").total, "$5.50");
++  assert.ok(after < before, "the snapshot read is faster than the full replay");
++  assert.ok(ratio >= 100, `the 100x rule is not met: ${ratio.toFixed(1)}x`);
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index a6c3e8c..1896e11 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -28,6 +28,8 @@ const PARTS = [
+   { id: "guards-projects", command: "node", args: ["scripts/ava-projects.mjs", "--check"] },
+   // A sign-in record and a browser profile are secrets: the gate is a guard.
+   { id: "guards-browse", command: "node", args: ["scripts/ava-browse.mjs", "--check"] },
++  // A cart store must be append-only, one store per cart, and hold no card.
++  { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
+   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
+   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
+   { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
+@@ -51,7 +53,7 @@ const PARTS = [
+   // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
+   // absorb, the shared app shell, the data-only sandbox, and the site-min
+   // starter build. CI runs npm test, so they belong in the parts.
+-  { id: "cores", command: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
++  { id: "cores", command: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
+   { id: "smoke", command: "npm", args: ["run", "smoke"] },
+   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
+   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
