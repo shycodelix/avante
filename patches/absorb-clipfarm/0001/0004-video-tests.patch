@@ -1,0 +1,61 @@
+diff --git a/packages/avante-engine-sdk/src/video-edit.js b/packages/avante-engine-sdk/src/video-edit.js
+index 5eb5d076..1cad1880 100644
+--- a/packages/avante-engine-sdk/src/video-edit.js
++++ b/packages/avante-engine-sdk/src/video-edit.js
+@@ -13,8 +13,6 @@
+    drive every branch, including cancellation, with fakes.
+    --------------------------------------------------------------------------- */
+ 
+-import { loudnormFilter } from "./media.js";
+-
+ /** The skill name registered in registry/skills.json. */
+ export const VIDEO_SKILL = "video-editing";
+ 
+@@ -59,7 +57,7 @@ export const VIDEO_REJECTED = Object.freeze([
+ ]);
+ 
+ /** The one filter string for audio cleanup; clipfarm's export already normalises loudness. */
+-export const VIDEO_AUDIO_CLEANUP_FILTER = `highpass=f=80,afftdn,${loudnormFilter("tiktok")}`;
++export const VIDEO_AUDIO_CLEANUP_FILTER = "highpass=f=80,afftdn,loudnorm=I=-14:TP=-1.5:LRA=11";
+ 
+ export const VIDEO_COMMAND_IDS = Object.freeze(["edit", "clip", "captions", "reframe", "status", "cancel"]);
+ 
+@@ -262,7 +260,8 @@ function refineInstructionFor(kind, instruction, args) {
+   const text = String(instruction ?? "").trim();
+   const parts = [];
+   if (text) parts.push(text);
+-  if (kind === "captions" && !/\bcaptions?\b/i.test(text)) parts.push("captions on");
++  const saysCaptionsOn = /\bcaptions?\s+on\b|\badd captions?\b|\bburn captions?\b|\bshow captions?\b/i.test(text);
++  if ((kind === "captions" || (args.captions && !args.captionsOff)) && !saysCaptionsOn) parts.push("captions on");
+   if (kind === "reframe") {
+     if (args.aspect === "16:9") parts.push("horizontal");
+     else if (args.aspect === "9:16" && !/\bvertical\b|\b9:16\b/i.test(text)) parts.push("vertical");
+diff --git a/scripts/test-video-edit.mjs b/scripts/test-video-edit.mjs
+index d7256081..8054ebf4 100644
+--- a/scripts/test-video-edit.mjs
++++ b/scripts/test-video-edit.mjs
+@@ -207,11 +207,12 @@ test("a planned job uses clipfarm and ffmpeg only and covers the requested steps
+   assert.ok(exportStep.argv.includes("--aspect") && exportStep.argv.includes("16:9"));
+   assert.ok(reframe.steps.some((step) => step.argv[0] === "refine" && step.argv.join(" ").includes("horizontal")));
+ 
+-  const withExtras = planVideoJob(parseVideoRequest("/clip clip.mp4 make 2 clips, thumbnail, clean audio"), { outDir: "/tmp/out" });
+-  assert.ok(withExtras.steps.some((step) => step.argv[0] === "export-all"));
++  const withExtras = planVideoJob(parseVideoRequest("/clip clip.mp4 thumbnail, clean audio"), { outDir: "/tmp/out" });
+   assert.ok(withExtras.steps.some((step) => step.argv[0] === "frame" && step.category === "thumbnails"));
+   assert.ok(withExtras.steps.some((step) => step.tool === "ffmpeg" && step.category === "audio"));
+-  for (const plan of [captions, reframe, withExtras]) {
++  const many = planVideoJob(parseVideoRequest("/edit clip.mp4 make 2 clips"), { outDir: "/tmp/out" });
++  assert.ok(many.steps.some((step) => step.argv[0] === "export-all"));
++  for (const plan of [captions, reframe, withExtras, many]) {
+     for (const step of plan.steps) {
+       assert.ok(["clipfarm", "ffmpeg"].includes(step.tool), `${step.stage} uses a free tool`);
+       assert.doesNotMatch(step.argv.join(" "), /remotion/i);
+@@ -468,7 +469,7 @@ test("the child-process runner drives ingest, refine and export and returns the
+     assert.match(result.note, /edited/);
+     const calls = readFileSync(logPath, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+     assert.equal(calls[0][0], "ingest");
+-    assert.ok(calls.some((args) => args[0] === "refine" && args[1] === "proj-1" && args.includes("captions on")));
++    assert.ok(calls.some((args) => args[0] === "refine" && args[1] === "proj-1" && args.join(" ").includes("captions on")));
+     const exportCall = calls.find((args) => args[0] === "export");
+     assert.ok(exportCall, "export ran");
+     assert.equal(exportCall[1], "proj-1", "the project id from ingest reached export");
