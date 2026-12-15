@@ -111,6 +111,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- pin FCC on Python 3.12 and fix first build failures (f9a8af8)
 - dedupe learned rules by their bare text; publish the R-112 patch set (18a7364)
 - feedTurn accepts plain messages; scrub landed report titles (081a614)
 - name the update asset lifetime; keep CI green (18f6908)
@@ -230,6 +231,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (294d9a7)
 - rebuild the avante engine (c0679bd)
 - rebuild the avante engine (7d31b56)
 - rebuild the avante engine (7247039)
@@ -706,6 +708,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- cut the absorb-clipfarm/0001 pass patches (1c4133e)
 - vendor the whole clipfarm repository at its pinned commit (5544a66)
 - add the whole-repo vendoring tool and pin (e392348)
 - remove temporary probe workflow (8ea6dcb)
@@ -755,4 +758,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1154 commits scanned -->
+<!-- 1157 commits scanned -->
