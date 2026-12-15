@@ -111,6 +111,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- land the first Linux installer and fix Windows packaging (8e65256)
 - convert toast text with into and fix macro format args (030cec8)
 - convert toast text with into and fix macro format args (63121fa)
 - serialize the bundle manifest in tests and silence warnings (71cefae)
@@ -235,6 +236,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (587ca02)
 - rebuild the avante engine (42d262a)
 - rebuild the avante engine (913d1ec)
 - rebuild the avante engine (7c93b6c)
@@ -766,4 +768,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1170 commits scanned -->
+<!-- 1173 commits scanned -->
