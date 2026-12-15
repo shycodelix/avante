@@ -7,8 +7,8 @@ import { readFileSync } from "node:fs";
 
 import {
   DEFAULT_POLICY, MODES, EFFORTS, LEGACY_MODES, validatePolicy, findLane, laneFor,
-  classifyTask, namedFileCount, laneAllows, effortFor, stepsFor, checkLaneFor,
-  loopDetected, pickLane, formatPick, parseModelCommand, modelListReply,
+  rankLanes, nextLane, classifyTask, namedFileCount, laneAllows, effortFor, stepsFor,
+  checkLaneFor, loopDetected, pickLane, formatPick, parseModelCommand, modelListReply,
 } from "../packages/avante-engine-sdk/src/policy.js";
 
 const registry = JSON.parse(readFileSync(new URL("../registry/models.json", import.meta.url), "utf8"));
@@ -22,6 +22,39 @@ test("registry/models.json and the module's default are the same lanes", () => {
     assert.deepEqual(twin.roles, lane.roles, `${lane.id} roles`);
   }
   validatePolicy(registry);
+});
+
+test("DeepSeek V4.1 Flash 1214 takes the quick slot and 1017 stays a fallback", () => {
+  const quick = pickLane(registry, { prompt: "hello there", mode: "budget" });
+  assert.equal(quick.lane.id, "deepseek/deepseek-v4.1-flash-1214");
+  const text = rankLanes(registry, { role: "text" }).map((lane) => lane.id);
+  assert.deepEqual(text.slice(0, 3), [
+    "deepseek/deepseek-v4.1-flash-1214",
+    "free/deepseek-v4.1-flash",
+    "deepseek/deepseek-v4.1-flash-1017",
+  ]);
+  assert.equal(nextLane(registry, "free/deepseek-v4.1-flash", { role: "text" }).id, "deepseek/deepseek-v4.1-flash-1017");
+  assert.ok(findLane(registry, "deepseek-v4.1-flash-1017"), "1017 is still a pinnable lane");
+  assert.match(modelListReply(registry), /deepseek\/deepseek-v4\.1-flash-1214/);
+  assert.match(modelListReply(registry), /deepseek\/deepseek-v4\.1-flash-1017/);
+});
+
+test("1214 has 1017's role, price class and never_for rules", () => {
+  const replacement = registry.models.find((lane) => lane.id === "deepseek/deepseek-v4.1-flash-1214");
+  const fallback = registry.models.find((lane) => lane.id === "deepseek/deepseek-v4.1-flash-1017");
+  for (const key of ["tier", "price_in", "price_out", "roles", "never_for", "enabled"]) {
+    assert.deepEqual(replacement[key], fallback[key], key);
+  }
+});
+
+test("invariant: the balanced preset and its coding and deep picks stay unchanged with 1214", () => {
+  const coding = pickLane(registry, { prompt: "fix lib/a.js", mode: "ensemble" });
+  assert.equal(coding.lane.id, "z-ai/glm-5.4");
+  const deep = pickLane(registry, { prompt: "explain the architecture of the whole repo", mode: "budget" });
+  assert.equal(deep.lane.id, "kimi-k3.1-pro");
+  assert.deepEqual(registry.modes.map((mode) => mode.id), ["ensemble", "budget", "manual"]);
+  assert.deepEqual(registry.efforts.map((effort) => effort.id), ["Auto", "Low", "Balanced", "High"]);
+  assert.deepEqual(stepsFor("Balanced"), ["plan", "draft", "check"]);
 });
 
 test("Andy's mode names are the names, and the old names resolve to them", () => {

@@ -18,6 +18,7 @@ const PROMPT = "Reply with one short sentence: what is a frame governor?";
 
 export const LANES = [
   "z-ai/glm-5.4",
+  "deepseek/deepseek-v4.1-flash-1214",
   "deepseek/deepseek-v4.1-flash-1017",
   "recursive/flint-v1.1:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",

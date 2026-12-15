@@ -115,7 +115,10 @@ export const DEFAULT_POLICY = {
   ],
   models: [
     { id: "z-ai/glm-5.4", index: 42, price_in: 0, price_out: 0, tier: "free", roles: ["code-lead"], enabled: true, never_for: ["long prose"] },
-    { id: "deepseek/deepseek-v4.1-flash-1017", index: 32, price_in: 0, price_out: 0, tier: "free", roles: ["text"], enabled: true, never_for: ["multi-file code"] },
+    // 1214 takes 1017's quick slot; 1017 slides under the APINEX twin (31) as
+    // the fallback, so the balanced default still means the same quick lane.
+    { id: "deepseek/deepseek-v4.1-flash-1214", index: 32, price_in: 0, price_out: 0, tier: "free", roles: ["text"], enabled: true, never_for: ["multi-file code"] },
+    { id: "deepseek/deepseek-v4.1-flash-1017", index: 30, price_in: 0, price_out: 0, tier: "free", roles: ["text"], enabled: true, never_for: ["multi-file code"] },
     { id: "gpt-6-luna", index: 30, price_in: 0, price_out: 0, tier: "free", roles: ["rescue"], enabled: true, never_for: ["first choice"] },
     { id: "kimi-k3.1-pro", index: 47, price_in: 0, price_out: 0, tier: "free", roles: ["deep-read"], enabled: true, never_for: ["cheap churn"] },
     { id: "claude-opus-5.5", index: 58, price_in: 15, price_out: 75, tier: "paid", roles: ["escalation"], enabled: true, never_for: ["routine work"] },

@@ -56,6 +56,7 @@ test("config: the fallback order is data and keeps the requested lanes", () => {
   assert.deepEqual(config.fallbackOrder.coding, [
     "glm-5.3-flash", "apinex-glm-5.3-flash",
     "deepseek-v4.1-flash", "apinex-deepseek-v4.1-flash",
+    "deepseek-v4.1-flash-1017",
     "gpt-6-luna", "apinex-gpt-6-luna",
     "apinex-kimi-k3", "apinex-deepseek-v4-pro",
     "muse-ember", "apinex-muse-spark",
@@ -63,6 +64,9 @@ test("config: the fallback order is data and keeps the requested lanes", () => {
   assert.equal(config.fallbackOrder.quick[0], "deepseek-v4.1-flash");
   assert.equal(config.fallbackOrder.coding.at(-1), "apinex-muse-spark");
   assert.equal(config.fallbackOrder.hard[0], "apinex-kimi-k3");
+  assert.equal(config.routes.find((route) => route.id === "deepseek-v4.1-flash").policyModel, "deepseek/deepseek-v4.1-flash-1214");
+  assert.equal(config.routes.find((route) => route.id === "deepseek-v4.1-flash").fccModel, "open_router/deepseek/deepseek-v4.1-flash-1214");
+  assert.equal(config.routes.find((route) => route.id === "deepseek-v4.1-flash-1017").fccModel, "open_router/deepseek/deepseek-v4.1-flash-1017");
   assert.equal(config.service.host, "127.0.0.1");
   assert.equal(config.service.port, 8082);
   for (const route of config.routes) assert.match(route.hint, /strong|fast|cheap|local/);
@@ -81,6 +85,8 @@ test("invariant: the balanced preset is never changed by this module", () => {
   const models = JSON.parse(readFileSync(join(ROOT, "registry/models.json"), "utf8"));
   const before = JSON.stringify(models);
   const source = readFileSync(join(ROOT, "packages/avante-engine-sdk/src/fcc.js"), "utf8");
+  assert.deepEqual(models.modes?.map((mode) => mode.id), ["ensemble", "budget", "manual"]);
+  assert.deepEqual(models.efforts?.map((effort) => effort.id), ["Auto", "Low", "Balanced", "High"]);
   assert.ok(models.efforts?.some((effort) => effort.id === "Balanced"), "registry/models.json has the Balanced effort");
   assert.ok(models.modes?.some((mode) => mode.id === "ensemble"), "the ensemble mode is the balanced default");
   assert.doesNotMatch(source, /from "node:fs"|writeFileSync|readFileSync/, "the router client never reads or writes the model policy");
@@ -132,7 +138,7 @@ test("fallback: a down provider moves to the next route once, in order", async (
   const transport = fakeTransport((request) => {
     const body = JSON.parse(request.body);
     if (body.model.includes("glm")) return reply({ error: { message: "upstream 503" } }, 503);
-    return messagesReply("fixed", "open_router/deepseek/deepseek-v4.1-flash-1017");
+    return messagesReply("fixed", "open_router/deepseek/deepseek-v4.1-flash-1214");
   });
   const client = createFccClient({ config: oneTry, secrets: SECRETS, transport, ...fastClock() });
   const result = await client.turn({ prompt: "fix src/app.js", task: "coding" });
@@ -141,6 +147,27 @@ test("fallback: a down provider moves to the next route once, in order", async (
   assert.deepEqual(result.attempts.map((attempt) => attempt.route), ["glm-5.3-flash", "deepseek-v4.1-flash"]);
   assert.equal(result.attempts.length, 2, "one try per model, no loop");
   assert.equal(transport.calls.length, 2);
+});
+
+test("invariant: 1214 sits in 1017's quick slot and 1017 still answers as a fallback", async () => {
+  const quick = fccRouteCandidates(config, { task: "quick" }).map((route) => route.id);
+  assert.deepEqual(quick.slice(0, 3), ["deepseek-v4.1-flash", "apinex-deepseek-v4.1-flash", "deepseek-v4.1-flash-1017"]);
+  const oneTry = structuredClone(config);
+  oneTry.limits.maxAttemptsPerModel = 1;
+  const transport = fakeTransport((request) => {
+    const body = JSON.parse(request.body);
+    if (body.model === "open_router/deepseek/deepseek-v4.1-flash-1214") return reply({ error: { message: "down" } }, 500);
+    if (body.model === "open_router/deepseek/deepseek-v4.1-flash-1017") {
+      return messagesReply("1017 answered", "open_router/deepseek/deepseek-v4.1-flash-1017");
+    }
+    return reply({ error: { message: "unexpected " + body.model } }, 500);
+  });
+  const client = createFccClient({ config: oneTry, secrets: SECRETS, transport, ...fastClock() });
+  const result = await client.turn({ prompt: "quick typo fix", task: "quick" });
+  assert.equal(result.ok, true);
+  assert.equal(result.route, "deepseek-v4.1-flash-1017");
+  assert.equal(result.model, "open_router/deepseek/deepseek-v4.1-flash-1017");
+  assert.deepEqual(result.attempts.map((attempt) => attempt.route), ["deepseek-v4.1-flash", "deepseek-v4.1-flash-1017"]);
 });
 
 test("fallback: a retryable failure retries the same model, then moves on", async () => {
@@ -165,7 +192,7 @@ test("fallback: every route down ends with one plain line and a bounded attempt 
   assert.equal(result.line.split("\n").length, 1);
   const fccRoutes = config.routes.filter((route) => route.providerId !== config.apinex.id);
   assert.equal(result.attempts.length, fccRoutes.length * config.limits.maxAttemptsPerModel);
-  assert.ok(result.attempts.length <= 8);
+  assert.ok(result.attempts.length <= 10);
 });
 
 test("missing key: one plain line with the connect step, and the turn carries on", async () => {
@@ -309,7 +336,8 @@ test("runtime: FCC gets loopback, no messaging, the coding order and JSON key ar
   assert.equal(env.PROXY_AUTH_ENABLED, "false");
   assert.equal(env.MODEL, "open_router/z-ai/glm-5.4");
   assert.deepEqual(JSON.parse(env.MODEL_FALLBACKS).map((entry) => entry.model), [
-    "open_router/deepseek/deepseek-v4.1-flash-1017", "open_router/gpt-6-luna", "open_router/meta/muse-ember-1.1:free",
+    "open_router/deepseek/deepseek-v4.1-flash-1214", "open_router/deepseek/deepseek-v4.1-flash-1017",
+    "open_router/gpt-6-luna", "open_router/meta/muse-ember-1.1:free",
   ]);
   assert.deepEqual(JSON.parse(env.OPENROUTER_API_KEY), [SECRET]);
   assert.equal(env.LM_STUDIO_BASE_URL, "http://127.0.0.1:1234/v1");

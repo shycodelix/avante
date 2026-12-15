@@ -38,18 +38,26 @@ The free-category ids known at the time of wiring are listed in
 
 The fallback order stays Shy's order and is data in `registry/fcc.json`:
 
-- **coding:** GLM 5.3 Flash first, then DeepSeek V4.1 Flash, GPT 6 Luna as the
+- **coding:** GLM 5.3 Flash first, then DeepSeek V4.1 Flash 1214, GPT 6 Luna as the
   fallback, Kimi K3 / DeepSeek V4 Pro for hard work, Muse Spark last.
-- **quick:** DeepSeek V4.1 Flash first, then the same shared order.
+- **quick:** DeepSeek V4.1 Flash 1214 first, then the same shared order.
 - **hard:** Kimi K3, then DeepSeek V4 Pro, then the shared order.
-- **default:** DeepSeek V4.1 Flash, then GPT 6 Luna, then the shared order.
+- **default:** DeepSeek V4.1 Flash 1214, then GPT 6 Luna, then the shared order.
 
 APINEX and OpenRouter free lanes share that order: each OpenRouter slot is
 followed by its APINEX twin (`glm-5.3-flash` → `apinex-glm-5.3-flash`,
 `deepseek-v4.1-flash` → `apinex-deepseek-v4.1-flash`, `gpt-6-luna` →
 `apinex-gpt-6-luna`), then the hard-work lanes and finally `muse-ember` →
-`apinex-muse-spark`. Local servers are never in the remote fallback list and
-remain last in the picker.
+`apinex-muse-spark`. The OpenRouter DeepSeek slot now carries
+`deepseek/deepseek-v4.1-flash-1214`; its APINEX twin
+`apinex-deepseek-v4.1-flash` is `free/deepseek-v4.1-flash` (DeepSeek V4.1 Flash
+1017), and `deepseek-v4.1-flash-1017` follows as the OpenRouter fallback.
+Local servers are never in the remote fallback list and remain last in the
+picker.
+
+APINEX's public catalogue lists `free/deepseek-v4.1-flash` as DeepSeek V4.1
+Flash 1017 and has no 1214 entry; `GET /v1/models` returned HTTP 403 from the
+wiring machine. No guessed `free/` 1214 id was added to `apinex.models`.
 
 The policy picker (`registry/models.json` and
 `packages/avante-engine-sdk/src/policy.js`) lists the APINEX free lanes too,

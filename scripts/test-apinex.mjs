@@ -34,7 +34,7 @@ import {
   fccSecretValues,
   validateFccConfig,
 } from "../packages/avante-engine-sdk/src/fcc.js";
-import { modelListReply, pickLane } from "../packages/avante-engine-sdk/src/policy.js";
+import { modelListReply, nextLane, pickLane, rankLanes } from "../packages/avante-engine-sdk/src/policy.js";
 import { fccEnv } from "./lib/fcc-runtime.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -82,13 +82,21 @@ test("order: APINEX and OpenRouter free lanes share the set order, Muse Spark la
   const coding = config.fallbackOrder.coding;
   assert.deepEqual(coding.slice(0, 2), ["glm-5.3-flash", "apinex-glm-5.3-flash"]);
   assert.deepEqual(coding.slice(2, 4), ["deepseek-v4.1-flash", "apinex-deepseek-v4.1-flash"]);
-  assert.deepEqual(coding.slice(4, 6), ["gpt-6-luna", "apinex-gpt-6-luna"]);
+  assert.equal(coding[4], "deepseek-v4.1-flash-1017");
+  assert.deepEqual(coding.slice(5, 7), ["gpt-6-luna", "apinex-gpt-6-luna"]);
   assert.ok(coding.includes("apinex-kimi-k3"));
   assert.ok(coding.includes("apinex-deepseek-v4-pro"));
   assert.equal(coding.at(-1), "apinex-muse-spark");
   assert.equal(config.fallbackOrder.hard[0], "apinex-kimi-k3");
   assert.equal(config.fallbackOrder.hard[1], "apinex-deepseek-v4-pro");
   assert.equal(config.fallbackOrder.quick[0], "deepseek-v4.1-flash");
+  assert.equal(config.fallbackOrder.quick[2], "deepseek-v4.1-flash-1017");
+  const openDeepseek = config.routes.find((route) => route.id === "deepseek-v4.1-flash");
+  assert.equal(openDeepseek.policyModel, "deepseek/deepseek-v4.1-flash-1214");
+  assert.equal(openDeepseek.fccModel, "open_router/deepseek/deepseek-v4.1-flash-1214");
+  const fallbackDeepseek = config.routes.find((route) => route.id === "deepseek-v4.1-flash-1017");
+  assert.equal(fallbackDeepseek.policyModel, "deepseek/deepseek-v4.1-flash-1017");
+  assert.equal(fallbackDeepseek.fccModel, "open_router/deepseek/deepseek-v4.1-flash-1017");
   for (const task of ["coding", "quick", "default", "hard"]) {
     assert.equal(config.fallbackOrder[task].at(-1), "apinex-muse-spark", `${task} ends with Muse Spark`);
     for (const local of config.localProviders) assert.equal(config.fallbackOrder[task].includes(local.id), false, `${local.id} stays out of the remote order`);
@@ -99,6 +107,8 @@ test("order: APINEX and OpenRouter free lanes share the set order, Muse Spark la
   }
   assert.equal(config.apinex.models.length, 15);
   assert.ok(config.apinex.models.every((model) => model.startsWith("free/")));
+  assert.ok(config.apinex.models.includes("free/deepseek-v4.1-flash"));
+  assert.equal(config.apinex.models.some((model) => model.includes("1214")), false, "APINEX lists 1017 only; no guessed 1214 id");
   assert.equal(config.apinex.requestsPerMinute, 15);
   assert.ok(config.apinex.allowanceCacheMs > 0 && config.apinex.allowanceCacheMs <= 120000, "allowance cache is short");
   assert.equal(fccApinexBaseUrl(config, {}), "https://api.apinex.bond/v1");
@@ -107,17 +117,61 @@ test("order: APINEX and OpenRouter free lanes share the set order, Muse Spark la
   assert.equal(fccRouteCandidates(config, { task: "quick" })[0].id, "deepseek-v4.1-flash");
 });
 
-test("invariant: the pick order is never changed without a yes (policy default picks stay the same)", () => {
+test("invariant: the balanced preset and coding/deep defaults stay the same; 1214 takes the quick slot and 1017 stays a fallback", () => {
   const coding = pickLane(registry, { prompt: "fix lib/a.js", mode: "ensemble" });
   assert.equal(coding.lane.id, "z-ai/glm-5.4");
   const quick = pickLane(registry, { prompt: "hello there", mode: "budget" });
-  assert.equal(quick.lane.id, "deepseek/deepseek-v4.1-flash-1017");
+  assert.equal(quick.lane.id, "deepseek/deepseek-v4.1-flash-1214");
   const deep = pickLane(registry, { prompt: "explain the architecture of the whole repo", mode: "budget" });
   assert.equal(deep.lane.id, "kimi-k3.1-pro");
+  assert.deepEqual(registry.modes.map((mode) => mode.id), ["ensemble", "budget", "manual"]);
+  assert.deepEqual(registry.efforts.map((effort) => effort.id), ["Auto", "Low", "Balanced", "High"]);
+  const text = rankLanes(registry, { role: "text" }).map((lane) => lane.id);
+  assert.deepEqual(text.slice(0, 3), ["deepseek/deepseek-v4.1-flash-1214", "free/deepseek-v4.1-flash", "deepseek/deepseek-v4.1-flash-1017"]);
+  assert.equal(nextLane(registry, "free/deepseek-v4.1-flash", { role: "text" }).id, "deepseek/deepseek-v4.1-flash-1017");
   const model = modelListReply(registry);
-  for (const id of ["free/glm-5.3-flash", "free/deepseek-v4.1-flash", "free/gpt-6-luna", "free/kimi-k3", "free/deepseek-v4-pro-0813", "free/muse-spark-1.3"]) {
+  for (const id of ["deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash-1017", "free/glm-5.3-flash", "free/deepseek-v4.1-flash", "free/gpt-6-luna", "free/kimi-k3", "free/deepseek-v4-pro-0813", "free/muse-spark-1.3"]) {
     assert.ok(model.includes(id), `/model lists ${id}`);
   }
+});
+
+// OpenRouter /api/v1/models ids checked 2026-12-16; APINEX's list is the
+// recorded free/ list in registry/fcc.json (live /v1/models returned HTTP 403).
+const OPENROUTER_CATALOGUE = new Set([
+  "z-ai/glm-5.4",
+  "deepseek/deepseek-v4.1-flash-1214",
+  "deepseek/deepseek-v4.1-flash-1017",
+  "openai/gpt-6-luna",
+  "moonshotai/kimi-k3.1-pro",
+  "anthropic/claude-opus-5.5",
+  "meta/muse-ember-1.1:free",
+  "recursive/flint-v1.1:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "openrouter/free",
+]);
+const OPENROUTER_ALIAS = {
+  "gpt-6-luna": "openai/gpt-6-luna",
+  "kimi-k3.1-pro": "moonshotai/kimi-k3.1-pro",
+  "claude-opus-5.5": "anthropic/claude-opus-5.5",
+};
+
+test("invariant: every registry model id exists in its lane's list or is marked unverified", () => {
+  const apinex = new Set(config.apinex.models);
+  for (const lane of registry.models) {
+    if (lane.id.startsWith("free/")) {
+      assert.ok(apinex.has(lane.id) || /unverified/i.test(lane.probed || ""), `${lane.id} is in the APINEX free/ list or marked unverified`);
+      continue;
+    }
+    const catalogueId = OPENROUTER_ALIAS[lane.id] || lane.id;
+    assert.ok(
+      OPENROUTER_CATALOGUE.has(catalogueId) || /unverified/i.test(lane.probed || "") || lane.verified === false,
+      `${catalogueId} is in the OpenRouter model list or marked unverified`,
+    );
+  }
+  assert.ok(registry.models.some((lane) => lane.id === "deepseek/deepseek-v4.1-flash-1214"));
 });
 
 test("guard: a non-free APINEX model id is refused before any request is sent", async () => {
@@ -196,8 +250,8 @@ test("allowance: a 429 moves to the next lane once, never retries APINEX, and ca
       return messagesReply("unexpected APINEX model " + body.model, body.model);
     }
     if (body.model === "open_router/z-ai/glm-5.4") return reply({ error: { message: "bad request" } }, 400);
-    if (body.model === "open_router/deepseek/deepseek-v4.1-flash-1017") {
-      return messagesReply("fixed by deepseek", "open_router/deepseek/deepseek-v4.1-flash-1017");
+    if (body.model === "open_router/deepseek/deepseek-v4.1-flash-1214") {
+      return messagesReply("fixed by deepseek", "open_router/deepseek/deepseek-v4.1-flash-1214");
     }
     return reply({ error: { message: "unexpected" } }, 500);
   });
@@ -212,10 +266,10 @@ test("allowance: a 429 moves to the next lane once, never retries APINEX, and ca
   assert.deepEqual(first.attempts.map((attempt) => attempt.route), ["glm-5.3-flash", "apinex-glm-5.3-flash", "deepseek-v4.1-flash"]);
   assert.match(first.fallbackLine, /APINEX rate limit\/allowance hit/);
   assert.match(first.fallbackLine, /used deepseek-v4\.1-flash/);
-  assert.match(first.line, /^model: open_router\/deepseek\/deepseek-v4\.1-flash-1017/);
+  assert.match(first.line, /^model: open_router\/deepseek\/deepseek-v4\.1-flash-1214/);
   assert.equal(first.line.includes("\n"), false, "the fallback notice is one plain line");
-  assert.equal(first.model, "open_router/deepseek/deepseek-v4.1-flash-1017", "the report names the answering model");
-  assert.match(fccReportLine(first), /open_router\/deepseek\/deepseek-v4\.1-flash-1017/);
+  assert.equal(first.model, "open_router/deepseek/deepseek-v4.1-flash-1214", "the report names the answering model");
+  assert.match(fccReportLine(first), /open_router\/deepseek\/deepseek-v4\.1-flash-1214/);
 
   // Second turn during the cache window: APINEX is skipped with no request.
   const callsBefore = transport.calls.length;
@@ -240,7 +294,7 @@ test("allowance: a non-429 allowance error also falls back once and caches", asy
     const body = JSON.parse(request.body);
     if (request.url.startsWith(APINEX_BASE)) return reply({ error: { message: "daily free-tier quota reached" } }, 402);
     if (body.model === "open_router/z-ai/glm-5.4") return reply({ error: { message: "down" } }, 400);
-    return messagesReply("answer", "open_router/deepseek/deepseek-v4.1-flash-1017");
+    return messagesReply("answer", "open_router/deepseek/deepseek-v4.1-flash-1214");
   });
   const client = createFccClient({ config, secrets: SECRETS, env: APINEX_ENV, transport, now: clock.now, sleep: clock.sleep });
   const result = await client.turn({ prompt: "fix src/app.js", task: "coding" });
@@ -280,7 +334,7 @@ test("invariant: an unreachable APINEX lane moves on once and never blocks a tur
     const body = JSON.parse(request.body);
     if (request.url.startsWith(APINEX_BASE)) throw Object.assign(new Error("connect ETIMEDOUT"), { code: "ETIMEDOUT" });
     if (body.model === "open_router/z-ai/glm-5.4") return reply({ error: { message: "down" } }, 400);
-    return messagesReply("fixed", "open_router/deepseek/deepseek-v4.1-flash-1017");
+    return messagesReply("fixed", "open_router/deepseek/deepseek-v4.1-flash-1214");
   });
   const client = createFccClient({ config, secrets: SECRETS, env: APINEX_ENV, transport, ...fakeClock() });
   const result = await client.turn({ prompt: "fix src/app.js", task: "coding" });
@@ -288,6 +342,27 @@ test("invariant: an unreachable APINEX lane moves on once and never blocks a tur
   assert.equal(result.route, "deepseek-v4.1-flash");
   assert.equal(transport.calls.filter((call) => call.url.startsWith(APINEX_BASE)).length, 1, "an unreachable APINEX lane is not retried");
   assert.equal(result.attempts.find((attempt) => attempt.route === "apinex-glm-5.3-flash").error, "lane_down");
+});
+
+test("invariant: 1017 answers when 1214 is down and the APINEX free lane has no key", async () => {
+  const oneTry = structuredClone(config);
+  oneTry.limits.maxAttemptsPerModel = 1;
+  const transport = fakeTransport((request) => {
+    const body = JSON.parse(request.body);
+    assert.equal(request.url.startsWith(APINEX_BASE), false, "no APINEX request without a key");
+    if (body.model === "open_router/deepseek/deepseek-v4.1-flash-1214") return reply({ error: { message: "down" } }, 500);
+    if (body.model === "open_router/deepseek/deepseek-v4.1-flash-1017") {
+      return messagesReply("1017 fallback", "open_router/deepseek/deepseek-v4.1-flash-1017");
+    }
+    return reply({ error: { message: "unexpected " + body.model } }, 500);
+  });
+  const client = createFccClient({ config: oneTry, secrets: SECRETS, env: {}, transport, ...fakeClock() });
+  const result = await client.turn({ prompt: "quick typo fix", task: "quick" });
+  assert.equal(result.ok, true);
+  assert.equal(result.route, "deepseek-v4.1-flash-1017");
+  assert.equal(result.model, "open_router/deepseek/deepseek-v4.1-flash-1017");
+  assert.deepEqual(result.attempts.map((attempt) => attempt.route), ["deepseek-v4.1-flash", "deepseek-v4.1-flash-1017"]);
+  assert.ok(result.skipped.some((entry) => entry.route === "apinex-deepseek-v4.1-flash" && entry.error === "missing_key"));
 });
 
 test("apinex-only key: when OpenRouter has no key, the APINEX free lane answers", async () => {
@@ -411,6 +486,7 @@ test("invariant: the paid wallet is never used and the APINEX key never reaches 
   const fallbacks = JSON.parse(env.MODEL_FALLBACKS).map((entry) => entry.model);
   assert.ok(fallbacks.every((model) => !model.startsWith("free/")), "FCC's own fallback loop does not include APINEX lanes");
   assert.deepEqual(fallbacks, [
+    "open_router/deepseek/deepseek-v4.1-flash-1214",
     "open_router/deepseek/deepseek-v4.1-flash-1017",
     "open_router/gpt-6-luna",
     "open_router/meta/muse-ember-1.1:free",

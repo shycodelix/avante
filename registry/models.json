@@ -54,9 +54,25 @@
       "probed": "answered 270 chars in 2.8 s at 2000 (576 reasoning), 2026-12-11"
     },
     {
-      "id": "deepseek/deepseek-v4.1-flash-1017",
-      "display": "DeepSeek V4.1 Flash",
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "display": "DeepSeek V4.1 Flash 1214",
       "index": 32,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": [
+        "text"
+      ],
+      "enabled": true,
+      "never_for": [
+        "multi-file code"
+      ],
+      "probed": "listed in OpenRouter /api/v1/models as deepseek/deepseek-v4.1-flash-1214 (prompt $0.15/M, completion $0.60/M), 2026-12-16; not key-probed; APINEX /v1/models returned HTTP 403 and its catalogue lists free/deepseek-v4.1-flash as 1017 only"
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "display": "DeepSeek V4.1 Flash 1017",
+      "index": 30,
       "price_in": 0,
       "price_out": 0,
       "tier": "free",

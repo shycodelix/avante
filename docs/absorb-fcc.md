@@ -74,9 +74,9 @@ node scripts/ava-fcc.mjs check       # the guard: licence, keys, preset
    `/v1/models`.
 3. **Engine client.** `packages/avante-engine-sdk/src/fcc.js` lists models and
    sends a turn. The fallback order is data in `registry/fcc.json`: GLM first
-   for coding, DeepSeek V4.1 Flash first for quick fixes, GPT 6 Luna as the
-   rescue, Muse Ember last. The turn report names the model the router named in
-   its reply, not the model the engine asked for.
+   for coding, DeepSeek V4.1 Flash 1214 first for quick fixes with 1017 as the
+   fallback, GPT 6 Luna as the rescue, Muse Ember last. The turn report names
+   the model the router named in its reply, not the model the engine asked for.
 4. **Fallback and limits.** Retries per model, a sliding rate window, a
    concurrency bulkhead, several keys per provider, and one plain failure line.
    The attempt list is bounded; there is no silent loop.

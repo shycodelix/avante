@@ -30,7 +30,8 @@ these three. They are never shown.
 | lane | job | never for |
 | --- | --- | --- |
 | `z-ai/glm-5.4` | code lead | long prose |
-| `deepseek/deepseek-v4.1-flash-1017` | text and commands | multi-file code |
+| `deepseek/deepseek-v4.1-flash-1214` | text and commands | multi-file code |
+| `deepseek/deepseek-v4.1-flash-1017` | text and commands (fallback after 1214) | multi-file code |
 | `gpt-6-luna` | rescue after two failures | first choice |
 | `kimi-k3.1-pro` | deep read | cheap churn |
 | `claude-opus-5.5` | escalation only | routine work |
@@ -40,10 +41,16 @@ Muse Ember reaches more only when Andy pins it by hand. GLM is the free lead;
 `z-ai/glm-5.3-flash` is a paid lane and stays behind the balance gate. A silent
 swap of the free lead is a quality change, so it does not happen.
 
+DeepSeek V4.1 Flash 1214 took the quick slot from 1017 on 2026-12-16; its id
+`deepseek/deepseek-v4.1-flash-1214` was found in OpenRouter's `/api/v1/models`
+list (prompt $0.15/M, completion $0.60/M) and 1017 stays as the fallback.
+APINEX's public catalogue lists `free/deepseek-v4.1-flash` as 1017 and has no
+1214 entry, so no guessed APINEX id was added.
+
 ## The line every reply carries
 
 ```
-model: glm-5.4 → check: deepseek-v4.1-flash-1017 (Auto (Opus Ensemble), effort Balanced)
+model: glm-5.4 → check: deepseek-v4.1-flash-1214 (Auto (Opus Ensemble), effort Balanced)
 ```
 
 `/status` reports the **resolved** lane and the mode, never the requested one.
