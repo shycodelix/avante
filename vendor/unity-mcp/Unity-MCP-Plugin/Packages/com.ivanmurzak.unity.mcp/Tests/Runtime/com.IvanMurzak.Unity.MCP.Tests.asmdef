@@ -1,0 +1,53 @@
+{
+    "name": "com.IvanMurzak.Unity.MCP.Tests",
+    "rootNamespace": "",
+    "references": [
+        "com.IvanMurzak.Unity.MCP.Runtime",
+        "com.IvanMurzak.Unity.MCP.TestFiles",
+        "AiGameDev.EngineTypes.GameTools",
+        "UnityEngine.UI",
+        "Unity.Mathematics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "System.Text.Json.dll",
+        "Microsoft.Extensions.Logging.Abstractions.dll",
+        "Microsoft.AspNetCore.SignalR.Client.dll",
+        "Microsoft.AspNetCore.SignalR.Client.Core.dll",
+        "McpPlugin.dll",
+        "McpPlugin.Common.dll",
+        "McpPlugin.Rql.dll",
+        "R3.dll",
+        "Rql.Contracts.dll",
+        "Rql.Parser.dll",
+        "Rql.Execution.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "UNITY_MCP_READY",
+        "UNITY_MCP_DEPS_63",
+        "!UNITY_MCP_EXCLUDE_FROM_COMPILATION",
+        "UNITY_EDITOR || UNITY_MCP_RUNTIME"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ugui",
+            "expression": "1.0.0",
+            "define": "UNITY_MCP_TESTS_UGUI"
+        },
+        {
+            "name": "com.unity.mathematics",
+            "expression": "1.0.0",
+            "define": "UNITY_MCP_TESTS_MATHEMATICS"
+        }
+    ],
+    "noEngineReferences": false
+}
