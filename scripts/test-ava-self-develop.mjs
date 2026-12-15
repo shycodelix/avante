@@ -771,7 +771,7 @@ test("bug property: promptBlock never exceeds its byte cap, even with one oversi
     }
   }
   const one = saveFact("", { text: "y".repeat(5000), day: "2026-12-16", who: "test" }).text;
-  assert.equal(promptBlock(one, { cap: 512 }), "", "one note too large gives no block, not an oversized one");
+  assert.equal(promptBlock(one, { cap: 128 }), "", "one note too large gives no block, not an oversized one");
 });
 
 test("array equality helpers: Full Access stop ids and the feed journal parse cleanly", () => {
