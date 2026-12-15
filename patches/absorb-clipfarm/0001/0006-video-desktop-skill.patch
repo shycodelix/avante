@@ -1,0 +1,149 @@
+diff --git a/docs/ava-desktop.md b/docs/ava-desktop.md
+index 1c2b6544..03cd564d 100644
+--- a/docs/ava-desktop.md
++++ b/docs/ava-desktop.md
+@@ -30,6 +30,11 @@ this piece and no timing claim.
+   `sendRow` line for the selected model.
+ - **File diff cards.** A diff is a `diffCard()` from `cards.js`: path, `+N −M`
+   summary and the patch, with `+` and `-` lines coloured in the preview.
++- **Video editing skill.** `VIDEO_SKILL_BOT` from `video-edit.js` is the BOTS
++  row for `video-editing` (`ClipfarmBot`, `@clipfarm`, `/edit`, `/clip`,
++  `/captions`, `/reframe`, `/status`, `/cancel`), and the preview's SESSIONS
++  rail carries the `Video editing — clipfarm` session; the skill also appears
++  in `/skills`, `/help` and the chat's skill list.
+ - **Live status for engine, model and cache.** `liveStatus({ engine, model,
+   cache })` builds three rows — engine up/down and version/pid, current model
+   and effort, cache entries/hit rate/bytes — with every value scrubbed of token
+diff --git a/examples/ava-desktop/ava-desktop.js b/examples/ava-desktop/ava-desktop.js
+index 10d160b8..124b0611 100644
+--- a/examples/ava-desktop/ava-desktop.js
++++ b/examples/ava-desktop/ava-desktop.js
+@@ -3,6 +3,7 @@
+    `packages/avante-engine-sdk/src/ava-desktop.js`. No network, no key. */
+ 
+ import { DESKTOP_TABS, desktopView } from "../../packages/avante-engine-sdk/src/ava-desktop.js";
++import { VIDEO_SKILL_BOT } from "../../packages/avante-engine-sdk/src/video-edit.js";
+ 
+ const NOW = Date.parse("2026-12-16T12:00:00+08:00");
+ 
+@@ -11,6 +12,7 @@ const SESSIONS = [
+   { id: "ava-parity", title: "Ava parity pass", project: "avante", chat: "main", updatedAt: NOW - 2 * 3600000 },
+   { id: "shop-card", title: "Shop approval card", project: "avante", chat: "shop", updatedAt: NOW - 26 * 3600000 },
+   { id: "site-brief", title: "Site brief", project: "shycodelix-site", updatedAt: NOW - 3 * 86400000 },
++  { id: "video-editing", title: "Video editing — clipfarm", project: "clipfarm", chat: "video", updatedAt: NOW - 5 * 60000 },
+   { id: "tg", title: "@avanteenginebot", kind: "telegram", updatedAt: NOW - 12 * 60000 },
+ ];
+ 
+@@ -22,6 +24,7 @@ const JOBS = [
+ const BOTS = [
+   { id: "ava", name: "Ava", handle: "@ava", scope: "Everything on this desk", model: "local-qwen4" },
+   { id: "ava-ops", name: "AvaOps", handle: "@avaops", scope: "Ops, run of show, broadcast", model: "glm-5.4" },
++  VIDEO_SKILL_BOT,
+ ];
+ 
+ const LANES = [
+diff --git a/packages/avante-engine-sdk/src/video-edit.js b/packages/avante-engine-sdk/src/video-edit.js
+index 1cad1880..dc57ab55 100644
+--- a/packages/avante-engine-sdk/src/video-edit.js
++++ b/packages/avante-engine-sdk/src/video-edit.js
+@@ -16,6 +16,15 @@
+ /** The skill name registered in registry/skills.json. */
+ export const VIDEO_SKILL = "video-editing";
+ 
++/** The desktop OS BOTS row for the video-editing skill (SESSIONS / BOTS). */
++export const VIDEO_SKILL_BOT = Object.freeze({
++  id: VIDEO_SKILL,
++  name: "ClipfarmBot",
++  handle: "@clipfarm",
++  scope: "Video editing: /edit, /clip, /captions, /reframe, /status, /cancel",
++  model: "clipfarm",
++});
++
+ /** The one line a request without a file gets back. */
+ export const VIDEO_ASK_FOR_FILE = "send the video file or a link and I'll edit it.";
+ 
+diff --git a/packages/avante-engine-sdk/types/video-edit.d.ts b/packages/avante-engine-sdk/types/video-edit.d.ts
+index e127fb8f..c8985586 100644
+--- a/packages/avante-engine-sdk/types/video-edit.d.ts
++++ b/packages/avante-engine-sdk/types/video-edit.d.ts
+@@ -156,6 +156,13 @@ export interface VideoApiResponse {
+ }
+ 
+ export declare const VIDEO_SKILL: string;
++export declare const VIDEO_SKILL_BOT: Readonly<{
++  id: string;
++  name: string;
++  handle: string;
++  scope: string;
++  model: string;
++}>;
+ export declare const VIDEO_ASK_FOR_FILE: string;
+ export declare const VIDEO_EXPORT_PRESETS: Readonly<Record<string, VideoPreset>>;
+ export declare const VIDEO_CATEGORIES: readonly VideoCategory[];
+diff --git a/scripts/test-clipfarm-vendor.mjs b/scripts/test-clipfarm-vendor.mjs
+index 0b13c821..adac00ca 100644
+--- a/scripts/test-clipfarm-vendor.mjs
++++ b/scripts/test-clipfarm-vendor.mjs
+@@ -132,7 +132,7 @@ test("no paid or licence-barred dependency enters the build", () => {
+   assert.doesNotMatch(clipCargo, /remotion/i);
+   assert.match(clipCargo, /license\s*=\s*"MIT"/);
+   const allowedCrates = new Set(["anyhow", "avante-engine", "serde", "serde_json", "chrono", "uuid", "clap", "dirs", "regex", "ureq", "egui", "eframe", "image", "tempfile"]);
+-  const workspaceDeps = /^\[workspace\.dependencies\]([\s\S]*?)(?=^\[|$)/m.exec(clipCargo);
++  const workspaceDeps = /(?:^|\n)\[workspace\.dependencies\]([\s\S]*?)(?=\n\[|$)/.exec(clipCargo);
+   assert.ok(workspaceDeps, "clipfarm declares its dependencies in one table");
+   const names = [...workspaceDeps[1].matchAll(/^\s*([a-zA-Z0-9_-]+)\s*=/gm)].map((match) => match[1]);
+   assert.ok(names.length >= 8, `expected clipfarm dependencies, got ${names.join(", ")}`);
+diff --git a/scripts/test-video-edit.mjs b/scripts/test-video-edit.mjs
+index 8054ebf4..475d289d 100644
+--- a/scripts/test-video-edit.mjs
++++ b/scripts/test-video-edit.mjs
+@@ -26,6 +26,7 @@ import {
+   VIDEO_EXPORT_PRESETS,
+   VIDEO_REJECTED,
+   VIDEO_SKILL,
++  VIDEO_SKILL_BOT,
+   cliVideoInvoke,
+   createVideoQueue,
+   desktopVideoLine,
+@@ -42,6 +43,7 @@ import {
+ } from "../packages/avante-engine-sdk/src/video-edit.js";
+ import { pickSkills, validateRegistry } from "../packages/avante-engine-sdk/src/skills.js";
+ import { SLASH_COMMANDS, TELEGRAM_COMMANDS, parseSlash, parseTelegramCommand } from "../packages/avante-engine-sdk/src/ai-cli.js";
++import { botsList, desktopView, groupSessions } from "../packages/avante-engine-sdk/src/ava-desktop.js";
+ import { createClipfarmRunner } from "./lib/video-runner.mjs";
+ 
+ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+@@ -106,6 +108,33 @@ test("the commands appear in the bot, the composer and /help", () => {
+   }
+ });
+ 
++test("the skill appears in the desktop OS GUI (SESSIONS / BOTS)", () => {
++  const now = FIXED_NOW;
++  const sessions = [{ id: "video-editing", title: "Video editing — clipfarm", project: "clipfarm", chat: "video", updatedAt: now - 60000 }];
++  const view = desktopView({
++    tab: "bots",
++    sessions,
++    bots: [VIDEO_SKILL_BOT],
++    lanes: [],
++    status: {},
++    now,
++  });
++  assert.equal(view.tab, "bots");
++  assert.equal(view.bots.length, 1);
++  assert.equal(view.bots[0].id, VIDEO_SKILL);
++  assert.match(view.bots[0].scope, /\/edit/);
++  assert.match(view.bots[0].scope, /\/captions/);
++  assert.equal(view.bots[0].name, "ClipfarmBot");
++  const groups = groupSessions(sessions, { query: "video", now });
++  assert.equal(groups.projects.length, 1);
++  assert.equal(groups.projects[0].id, "video-editing");
++  assert.equal(view.rail.some((group) => group.rows.some((row) => row.id === "video-editing")), true);
++  assert.equal(botsList([VIDEO_SKILL_BOT])[0].handle, "@clipfarm");
++  const example = readFileSync(join(ROOT, "examples/ava-desktop/ava-desktop.js"), "utf8");
++  assert.match(example, /VIDEO_SKILL_BOT/);
++  assert.match(example, /Video editing — clipfarm/);
++});
++
+ /* ---------- part 4: parsing and asking for a file ---------- */
+ 
+ test("every command and plain phrase parses, with a file or a link", () => {

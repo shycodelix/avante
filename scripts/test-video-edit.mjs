@@ -26,6 +26,7 @@ import {
   VIDEO_EXPORT_PRESETS,
   VIDEO_REJECTED,
   VIDEO_SKILL,
+  VIDEO_SKILL_BOT,
   cliVideoInvoke,
   createVideoQueue,
   desktopVideoLine,
@@ -42,6 +43,7 @@ import {
 } from "../packages/avante-engine-sdk/src/video-edit.js";
 import { pickSkills, validateRegistry } from "../packages/avante-engine-sdk/src/skills.js";
 import { SLASH_COMMANDS, TELEGRAM_COMMANDS, parseSlash, parseTelegramCommand } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { botsList, desktopView, groupSessions } from "../packages/avante-engine-sdk/src/ava-desktop.js";
 import { createClipfarmRunner } from "./lib/video-runner.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -104,6 +106,33 @@ test("the commands appear in the bot, the composer and /help", () => {
   for (const piece of ["/edit", "/clip", "/captions", "/reframe", "/status", "/cancel", VIDEO_SKILL]) {
     assert.ok(help.includes(piece), `/help names ${piece}`);
   }
+});
+
+test("the skill appears in the desktop OS GUI (SESSIONS / BOTS)", () => {
+  const now = FIXED_NOW;
+  const sessions = [{ id: "video-editing", title: "Video editing — clipfarm", project: "clipfarm", chat: "video", updatedAt: now - 60000 }];
+  const view = desktopView({
+    tab: "bots",
+    sessions,
+    bots: [VIDEO_SKILL_BOT],
+    lanes: [],
+    status: {},
+    now,
+  });
+  assert.equal(view.tab, "bots");
+  assert.equal(view.bots.length, 1);
+  assert.equal(view.bots[0].id, VIDEO_SKILL);
+  assert.match(view.bots[0].scope, /\/edit/);
+  assert.match(view.bots[0].scope, /\/captions/);
+  assert.equal(view.bots[0].name, "ClipfarmBot");
+  const groups = groupSessions(sessions, { query: "video", now });
+  assert.equal(groups.projects.length, 1);
+  assert.equal(groups.projects[0].id, "video-editing");
+  assert.equal(view.rail.some((group) => group.rows.some((row) => row.id === "video-editing")), true);
+  assert.equal(botsList([VIDEO_SKILL_BOT])[0].handle, "@clipfarm");
+  const example = readFileSync(join(ROOT, "examples/ava-desktop/ava-desktop.js"), "utf8");
+  assert.match(example, /VIDEO_SKILL_BOT/);
+  assert.match(example, /Video editing — clipfarm/);
 });
 
 /* ---------- part 4: parsing and asking for a file ---------- */

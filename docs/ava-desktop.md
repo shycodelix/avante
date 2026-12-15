@@ -30,6 +30,11 @@ this piece and no timing claim.
   `sendRow` line for the selected model.
 - **File diff cards.** A diff is a `diffCard()` from `cards.js`: path, `+N −M`
   summary and the patch, with `+` and `-` lines coloured in the preview.
+- **Video editing skill.** `VIDEO_SKILL_BOT` from `video-edit.js` is the BOTS
+  row for `video-editing` (`ClipfarmBot`, `@clipfarm`, `/edit`, `/clip`,
+  `/captions`, `/reframe`, `/status`, `/cancel`), and the preview's SESSIONS
+  rail carries the `Video editing — clipfarm` session; the skill also appears
+  in `/skills`, `/help` and the chat's skill list.
 - **Live status for engine, model and cache.** `liveStatus({ engine, model,
   cache })` builds three rows — engine up/down and version/pid, current model
   and effort, cache entries/hit rate/bytes — with every value scrubbed of token

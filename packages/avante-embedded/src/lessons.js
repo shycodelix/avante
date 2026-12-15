@@ -21,8 +21,10 @@ export const LESSON_FIELD_CAP = 240;
 export const LESSON_BLOCK_CAP = 1024;
 export const LESSON_BLOCK_LIMIT = 8;
 
+const LESSON_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+
 export function redactLessonText(text = "", secrets = []) {
-  return scrubSecrets(String(text ?? "").replace(/\s+/g, " ").trim(), secrets);
+  return scrubSecrets(String(text ?? "").replace(/\s+/g, " ").trim(), secrets).replace(LESSON_EMAIL_RE, "[redacted]");
 }
 
 const cleanField = (value, secrets, cap = LESSON_FIELD_CAP) => {

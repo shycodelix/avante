@@ -156,6 +156,13 @@ export interface VideoApiResponse {
 }
 
 export declare const VIDEO_SKILL: string;
+export declare const VIDEO_SKILL_BOT: Readonly<{
+  id: string;
+  name: string;
+  handle: string;
+  scope: string;
+  model: string;
+}>;
 export declare const VIDEO_ASK_FOR_FILE: string;
 export declare const VIDEO_EXPORT_PRESETS: Readonly<Record<string, VideoPreset>>;
 export declare const VIDEO_CATEGORIES: readonly VideoCategory[];

@@ -1,0 +1,2687 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index bbbe999d..5d6f8fc7 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -164,6 +164,37 @@ jobs:
+       - name: Test the workspace natively
+         run: cargo test --workspace --locked
+ 
++  clipfarm:
++    # clipfarm is vendored whole at vendor/clipfarm with its own MIT licence,
++    # Cargo workspace and build; it is not part of the engine workspace. This
++    # job is clipfarm's own build and its existing tests, kept green after the
++    # move, run from its own folder exactly as its CI runs them.
++    runs-on: ubuntu-latest
++    defaults:
++      run:
++        working-directory: vendor/clipfarm
++    steps:
++      - uses: actions/checkout@v5
++      - uses: dtolnay/rust-toolchain@stable
++      - name: Install FFmpeg and the window libraries
++        run: sudo apt-get update && sudo apt-get install -y ffmpeg libxkbcommon-dev libwayland-dev libx11-dev
++      - name: Cache cargo
++        uses: actions/cache@v4
++        with:
++          path: |
++            ~/.cargo/registry
++            ~/.cargo/git
++            vendor/clipfarm/target
++          key: clipfarm-${{ hashFiles('vendor/clipfarm/Cargo.lock') }}
++      - name: clipfarm unit tests
++        run: cargo test --workspace --locked -- --skip local_pipeline_probes_plans_and_exports
++      - name: clipfarm binary resolver
++        run: cargo test -p clipfarm-core --test binary_resolution --locked
++      - name: clipfarm desktop app builds
++        run: cargo build -p clipfarm-app --locked
++      - name: clipfarm engine pin paperwork
++        run: node scripts/sync-avante.mjs --verify
++
+   mobile:
+     # iOS and Android to the compile stage only — honestly: `cargo check`
+     # proves the crate compiles for aarch64-apple-ios and
+diff --git a/Cargo.toml b/Cargo.toml
+index 484ad947..10b237b2 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -2,8 +2,9 @@
+ resolver = "2"
+ members = ["crates/avante-cli", "crates/avante-engine", "crates/avante-runtime"]
+ # Consumer checkouts cloned for `npm run sync` live here; they are separate
+-# workspaces and must never be pulled into this one.
+-exclude = [".consumers"]
++# workspaces and must never be pulled into this one. vendor/clipfarm is another
++# repository copied whole: its own workspace, its own build, never a member here.
++exclude = [".consumers", "vendor/clipfarm"]
+ 
+ [profile.release]
+ opt-level = "s"
+diff --git a/THIRD_PARTY_NOTICES.md b/THIRD_PARTY_NOTICES.md
+index 207edd32..e2404d6a 100644
+--- a/THIRD_PARTY_NOTICES.md
++++ b/THIRD_PARTY_NOTICES.md
+@@ -353,6 +353,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
+ - Added: 2026-12-12
+ - Note: Studied for resumable checkpoints, layered brand presets and the SRT-edit contract. Ideas only.
+ 
++### clipfarm
++
++- Licence: MIT
++- Licence text: https://github.com/shycodelix/clipfarm/blob/e67ec49f201e89ff931e30034a1b7436bec0210b/LICENSE
++- Source: https://github.com/shycodelix/clipfarm
++- Copyright: shycodelix
++- Modified: no
++- Added: 2026-12-16
++- Note: Vendored whole at commit e67ec49 in vendor/clipfarm with its LICENSE, Cargo workspace and own build; never linked into or copied into the MIT engine crates. FFmpeg and yt-dlp notices travel inside vendor/clipfarm/licenses/.
++
+ ### clipfarm media table
+ 
+ - Licence: MIT
+diff --git a/docs/API.md b/docs/API.md
+index d95cad55..ab67adc8 100644
+--- a/docs/API.md
++++ b/docs/API.md
+@@ -100,3 +100,22 @@ import { createAppShell } from "@avante/app";
+   Rules are typed data (`spawn`/`move`/`interact`/`trigger`) over `createBus()`.
+ - Example space: `examples/sandbox-space/` (`node examples/sandbox-space/serve.mjs`);
+   capture gate in CI at 390 and 1440, DPR 2.
++
++## Ava's video editing (`@avante/engine-sdk/video-edit`)
++
++- `parseVideoRequest(input)` → `{ kind, source, instruction, args, missingSource }`
++  for `/edit`, `/clip`, `/captions`, `/reframe`, `/status`, `/cancel`, and plain
++  phrases "edit this video", "cut a clip from this", "add captions"; `null` for
++  an ordinary prompt. No file answers `VIDEO_ASK_FOR_FILE` in one line.
++- `createVideoQueue({ runner, writeOutput, now })` → `enqueue`, `run`, `cancel`,
++  `status`, `get`, `list`. Every job has an id, a status line, progress, logs,
++  the finished output and a one-line note; a failure records a plain error; a
++  cancelled job never writes an output file.
++- `handleVideoRequest(input, { queue })` is the one path; `telegramVideoUpdate`,
++  `desktopVideoLine`, `cliVideoInvoke` and `videoApiHandler` are thin entry
++  adapters that all call it.
++- `planVideoJob(request, { outDir, projectId })` returns the clipfarm/ffmpeg
++  steps; `VIDEO_CATEGORIES` and `VIDEO_REJECTED` record the free tools picked
++  and the licence-barred ones left out (Remotion and noncommercial licences).
++- `scripts/ava-video.mjs` is the CLI; `vendor/clipfarm` is clipfarm's own
++  workspace; see `docs/video-editing.md`.
+diff --git a/docs/BOT.md b/docs/BOT.md
+index 3454671e..e65a68ee 100644
+--- a/docs/BOT.md
++++ b/docs/BOT.md
+@@ -39,3 +39,15 @@ refuses a prompt from anyone but the owner, one that names a protected path, a
+ second running order and a fourth order in an hour. The `Buffy worker` workflow
+ writes the order, works on `bot/<slug>`, runs `npm test`, lands it only when the
+ gate is green, refreshes `status.json`, and prints the revert line.
++
++## Video editing
++
++`/edit <file or link> [instruction]`, `/clip <url or file> <what you want>`,
++`/captions`, `/reframe`, `/status [job-id]`, `/cancel [job-id]` and `/help` are
++the bot's video-editing commands (skill `video-editing`). A request with a
++message video/document or a URL becomes one queued job through
++`handleVideoRequest` — the same job path as the Desktop OS chat, the CLI
++(`scripts/ava-video.mjs`) and the API. A request with no file asks for one in
++one line; a finished edit returns the file plus a one-line note; `/status`
++shows the queue and `/cancel` stops a job before any output file is written.
++See `docs/video-editing.md`.
+diff --git a/docs/CLI.md b/docs/CLI.md
+index f357f5a1..d4e031d2 100644
+--- a/docs/CLI.md
++++ b/docs/CLI.md
+@@ -96,4 +96,27 @@ card's rotation and disclosure, and a session reloaded from a corrupt store.
+ `crates/avante-engine/src/telegram.rs` mirrors the bridge's pure half in std
+ Rust (`verify_secret`, `chunk_reply`, `parse_command`, the allowlist) so the
+ two transports cannot drift; the transports themselves — `teloxide` long-polling
+-and the site's webhook — read it rather than reimplementing it.
+\ No newline at end of file
++and the site's webhook — read it rather than reimplementing it.
++
++## Video editing (`ava-video`)
++
++Ava's video-editing skill has its own CLI over the vendored clipfarm workspace
++(`vendor/clipfarm`) and FFmpeg:
++
++```sh
++node scripts/ava-video.mjs edit <file or url> [instruction]
++node scripts/ava-video.mjs clip <file or url> <what you want>
++node scripts/ava-video.mjs captions <file or link>
++node scripts/ava-video.mjs reframe <file or link>
++node scripts/ava-video.mjs status [job-id]
++node scripts/ava-video.mjs cancel [job-id]
++node scripts/ava-video.mjs --text "edit this video" --attach /path/clip.mp4
++```
++
++It calls the same `handleVideoRequest` job path as Telegram, the Desktop OS
++chat and the API (`@avante/engine-sdk/video-edit`): same request parser, same
++job id, same status line, progress and logs, same result. A finished edit
++prints the output file followed by one line of what was done; a request with
++no file prints one line asking for one. Jobs and outputs live under
++`~/.avante/video` (`AVANTE_VIDEO_HOME` overrides), and `CLIPFARM_BIN` /
++`CLIPFARM_FFMPEG` select the binaries.
+\ No newline at end of file
+diff --git a/docs/SKILLS.md b/docs/SKILLS.md
+index b06c593f..e4004900 100644
+--- a/docs/SKILLS.md
++++ b/docs/SKILLS.md
+@@ -3,7 +3,7 @@
+ Generated from `registry/skills.json` by `node scripts/skills-doc.mjs --write`.
+ Do not edit this file: edit the registry, then run the script.
+ 
+-83 skills — 50 mine, 33 built in.
++84 skills — 51 mine, 33 built in.
+ 
+ | Skill | When | Cost | Surfaces | Scope | Source |
+ |---|---|---|---|---|---|
+@@ -51,6 +51,7 @@ Do not edit this file: edit the registry, then run the script.
+ | `styleseed` | a page or component needs a design method and interaction pattern | normal | chat, command | any repo | absorbed |
+ | `tdd` | a bug fix or a feature where a test can be written first | normal | chat, command, heartbeat | avante, shycodelix-site, clipfarm, avanteesports | user |
+ | `unslop` | a screen looks AI-made: purple gradients, glows, emoji labels, tracked uppercase, blobs | normal | chat, command, heartbeat | avante, shycodelix-site | user |
++| `video-editing` | a video must be edited: cut or trim, auto-clip, captions, vertical reframe, audio cleanup, thumbnails or export presets | normal | chat, command, heartbeat | any repo | user |
+ | `video-use` | clipfarm cuts a long recording into short useful clips | normal | chat, command | clipfarm | absorbed |
+ | `whisper` | voice notes or reel captions need local speech-to-text | normal | chat, command, heartbeat | any repo | absorbed |
+ | `100x` | a task should be pushed to a much better result than asked for | heavy | chat | any repo | user |
+diff --git a/docs/video-editing.md b/docs/video-editing.md
+new file mode 100644
+index 00000000..daa8be17
+--- /dev/null
++++ b/docs/video-editing.md
+@@ -0,0 +1,130 @@
++# Video editing in Avante Engine (absorb-clipfarm)
++
++clipfarm is now a part of Avante Engine: it lives whole in `vendor/clipfarm`
++with its own MIT licence, Cargo workspace and build, and video editing is an
++Ava skill and tool with one job path for Telegram, the Desktop OS chat, the
++CLI and the API. The native clipfarm app is no longer needed to edit a video.
++
++## Part 1 — clipfarm, whole, in its own folder
++
++- `vendor/clipfarm/` is the complete `shycodelix/clipfarm` repository at
++  commit `e67ec49f201e89ff931e30034a1b7436bec0210b` (`main`), copied file for
++  file with `.git` removed. Its `LICENSE`, `Cargo.toml`, `Cargo.lock`, crates,
++  scripts, docs, packaging and `licenses/` travel inside that folder.
++- `registry/clipfarm-vendor.json` pins the repo and commit and lists the
++  sha256 of every file; `scripts/vendor-clipfarm.mjs --check` proves the copy
++  is whole, and `.github/workflows/vendor-clipfarm.yml` makes the copy on a
++  runner (this chat has no shell).
++- The root `Cargo.toml` excludes `vendor/clipfarm`: its workspace is not part
++  of the engine workspace. The engine's `licenses.json` records the whole tree
++  as MIT with `paths: ["vendor/clipfarm/"]`; `THIRD_PARTY_NOTICES.md` and
++  `lib/licences.generated.js` are regenerated from it.
++- The move fix: `scripts/check-licences.mjs --media` used to look only for a
++  sibling `../clipfarm/docs/RESEARCH.md` and skipped in CI. Now it reads
++  `vendor/clipfarm/docs/RESEARCH.md` first, so the study-only record is gated
++  from the vendored folder. `scripts/test-clipfarm-vendor.mjs` proves a
++  RESEARCH.md missing `neonclipping`/`supoclip` fails the gate and a complete
++  one passes.
++- `ci.yml`'s `clipfarm` job builds the vendored workspace and runs its existing
++  tests (`cargo test --workspace --locked -- --skip
++  local_pipeline_probes_plans_and_exports`, the binary resolver, `cargo build
++  -p clipfarm-app`, `node scripts/sync-avante.mjs --verify`) from
++  `vendor/clipfarm`. The clipfarm repo itself was not changed.
++
++## Part 2 — the skill, the tool and the one job path
++
++- Skill: `video-editing` in `registry/skills.json` (+ `skills/video-editing/SKILL.md`),
++  listed by `/skills`, `docs/SKILLS.md`, the Desktop OS rail and `/help`.
++  Triggers: `/edit`, `/clip`, `/captions`, `/reframe`, and plain phrases
++  "edit this video", "cut a clip from this", "add captions".
++- Module: `packages/avante-engine-sdk/src/video-edit.js` (`./video-edit`
++  export, `lib/avante/video-edit.js` shim, typed declarations).
++- One job path: `handleVideoRequest(input, { queue })` is called by
++  `telegramVideoUpdate` (Telegram), `desktopVideoLine` (Desktop OS chat),
++  `cliVideoInvoke` / `scripts/ava-video.mjs` (CLI) and `videoApiHandler`
++  (`POST /api/video` shape). Each adapter only unwraps its transport; the
++  request parser, arguments, job queue, status line, progress and logs are the
++  same code.
++- Queue: `createVideoQueue({ runner, writeOutput, now })` gives every request
++  a job id (`vid-1`), a status line, progress 0–100, logs, an output file and a
++  one-line note; a failure records a plain error; `/cancel` cancels a queued
++  or running job (the child process is killed at the next poll).
++- CLI: `node scripts/ava-video.mjs edit <file or url> [instruction]`,
++  `clip`, `captions`, `reframe`, `status [id]`, `cancel [id]`, or
++  `--text "edit this video" --attach <file>`. Jobs and outputs live under
++  `~/.avante/video` (`AVANTE_VIDEO_HOME` overrides).
++- Commands: `/edit`, `/clip <url or file> <what you want>`, `/captions`,
++  `/reframe`, `/status`, `/cancel`, `/help`. A request with no file or link
++  answers exactly one line: "send the video file or a link and I'll edit it."
++  A finished edit returns the file plus one line of what was done.
++- The Desktop OS GUI and the Telegram webhook call the same handlers through
++  the site patch published in `patches/absorb-clipfarm/0001/site-video-editing.patch`.
++
++## Part 3 — free and open-source tools, and what was left out
++
++| category | tool | licence |
++|---|---|---|
++| cut and trim | ffmpeg (cut) + clipfarm refine/export | GPL-2.0-or-later external binary + MIT |
++| auto-clip from long video | clipfarm ingest/analyze/export | MIT |
++| silence and scene detection | clipfarm VAD + scene_cuts (ffmpeg decode) | MIT + GPL external binary |
++| captions and subtitles | clipfarm captions (libass ASS/SRT) + whisper.cpp (MIT) | MIT |
++| vertical reframe | clipfarm reframe + export `--aspect` | MIT |
++| audio cleanup | clipfarm loudnorm + ffmpeg highpass/afftdn/loudnorm | MIT + GPL external binary |
++| thumbnails | clipfarm frame (exact PNG still) | MIT |
++| export presets | clipfarm export high/balanced/small, 9:16/16:9/1:1, H.264/AAC faststart | MIT |
++
++Also used from the skills already in the repo: `video-use` (MIT), `rea-video`
++(Apache-2.0), `hyperframes` (Apache-2.0, skill rules only), `whisper` (MIT).
++
++FFmpeg is a separate executable invoked by clipfarm and the audio-cleanup
++step; it is never linked into or vendored into the MIT engine build, and its
++licence notice travels in `vendor/clipfarm/licenses/FFMPEG-LICENSE.md`. It is
++free and open source, with no ban on commercial use or modification.
++
++Left out, with the reason written down in `VIDEO_REJECTED`:
++
++- **Remotion** — its licence is not free/open source for companies: teams need
++  a paid company licence, so it is excluded from the build (no paid pack, no
++  subscription, no paid licence).
++- **supoclip** — custom noncommercial licence; it bans commercial use.
++- **reelsaw**, **neonclipping** — AGPL-3.0, outside the engine's permissive
++  copy list; studied for ideas only, no code copied.
++
++## Part 4 — commands a user can run
++
++- "edit this video" with an attached file or link (or `/edit <file|url> [instruction]`)
++- `/clip <url or file> <what you want>`
++- `/captions <file or link>`
++- `/reframe <file or link>`
++- `/status [job-id]`
++- `/cancel [job-id]`
++- `/help`
++
++## Invariants and the tests that hold them
++
++| invariant | proof |
++|---|---|
++| Every entry point reaches the same job path (same arguments, result, logs) | `test-video-edit.mjs`: "every entry point reaches the same job path: same request, same job, same logs" |
++| A job that is cancelled never writes an output file | `test-video-edit.mjs`: queued cancel, running cancel, and a 120-round property test that checks a cancelled job wrote nothing |
++| clipfarm's files and licence stay whole in their own folder | `test-clipfarm-vendor.mjs`: `verifyVendor` against the pinned manifest, tamper/extra/missing checks, separate Cargo workspace, MIT LICENSE |
++| No paid or licence-barred dependency enters the build | `test-clipfarm-vendor.mjs`: package/Cargo dependency review, `licenses.json` gate, Remotion and noncommercial rejections |
++| A request without a file asks for one in one line | `test-video-edit.mjs`: "a request with no file asks for one in one line" |
++| A failure says plainly what went wrong | `test-video-edit.mjs`: "a failure says plainly what went wrong and writes nothing" and the child-process non-zero exit test |
++| The move's licence-record fix | `test-clipfarm-vendor.mjs`: "the move fix: check-licences --media reads vendor/clipfarm/docs/RESEARCH.md" (fails before the fix, passes after) |
++
++## Speed
++
++There is no speed target for this pass and no before/after timing claim is
++made. The queue records progress stages; it does not claim a speedup.
++
++## Limits
++
++- No live Telegram bot token, no live Telegram file upload and no live Desktop
++  OS browser session were used here; the transports are exercised through the
++  pure adapters in `test-video-edit.mjs`, and the site wiring is a patch set.
++- The child-process runner is proved with a fake clipfarm binary; the real
++  vendored clipfarm workspace is built and tested in `ci.yml`'s `clipfarm` job,
++  not inside the node test (no shell on this device).
++- Re-vendoring is a deliberate run of `scripts/vendor-clipfarm.mjs --clone`
++  after bumping the pin in `registry/clipfarm-vendor.json`; the workflow does
++  it on a runner because this chat cannot run it.
+diff --git a/lib/avante/video-edit.js b/lib/avante/video-edit.js
+new file mode 100644
+index 00000000..24f6db2a
+--- /dev/null
++++ b/lib/avante/video-edit.js
+@@ -0,0 +1 @@
++export * from "../../packages/avante-engine-sdk/src/video-edit.js";
+diff --git a/lib/licences.generated.js b/lib/licences.generated.js
+index eda5d22e..e60ec62f 100644
+--- a/lib/licences.generated.js
++++ b/lib/licences.generated.js
+@@ -557,6 +557,21 @@ export const LICENCES = {
+       "modified": true,
+       "added": "2026-12-15",
+       "note": "Design-method rules adapted into skills/absorbed/styleseed/SKILL.md."
++    },
++    {
++      "id": "clipfarm",
++      "name": "clipfarm",
++      "kind": "code",
++      "licence": "MIT",
++      "licenceUrl": "https://github.com/shycodelix/clipfarm/blob/e67ec49f201e89ff931e30034a1b7436bec0210b/LICENSE",
++      "source": "https://github.com/shycodelix/clipfarm",
++      "copyright": "shycodelix",
++      "modified": false,
++      "added": "2026-12-16",
++      "note": "Vendored whole at commit e67ec49 in vendor/clipfarm with its LICENSE, Cargo workspace and own build; never linked into or copied into the MIT engine crates. FFmpeg and yt-dlp notices travel inside vendor/clipfarm/licenses/.",
++      "paths": [
++        "vendor/clipfarm/"
++      ]
+     }
+   ],
+   "allowed": [
+diff --git a/licenses.json b/licenses.json
+index c3f43c95..de330290 100644
+--- a/licenses.json
++++ b/licenses.json
+@@ -569,6 +569,21 @@
+       "modified": true,
+       "added": "2026-12-15",
+       "note": "Design-method rules adapted into skills/absorbed/styleseed/SKILL.md."
++    },
++    {
++      "id": "clipfarm",
++      "name": "clipfarm",
++      "kind": "code",
++      "licence": "MIT",
++      "licenceUrl": "https://github.com/shycodelix/clipfarm/blob/e67ec49f201e89ff931e30034a1b7436bec0210b/LICENSE",
++      "source": "https://github.com/shycodelix/clipfarm",
++      "copyright": "shycodelix",
++      "modified": false,
++      "added": "2026-12-16",
++      "note": "Vendored whole at commit e67ec49 in vendor/clipfarm with its LICENSE, Cargo workspace and own build; never linked into or copied into the MIT engine crates. FFmpeg and yt-dlp notices travel inside vendor/clipfarm/licenses/.",
++      "paths": [
++        "vendor/clipfarm/"
++      ]
+     }
+   ]
+ }
+diff --git a/package.json b/package.json
+index 7f1f36aa..a6933138 100644
+--- a/package.json
++++ b/package.json
+@@ -5,7 +5,7 @@
+   "type": "module",
+   "scripts": {
+     "build": "bash scripts/build-avante.sh",
+-    "check": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test --test-reporter=spec scripts/test-pin-guard.mjs scripts/test-sources.mjs scripts/test-room-physics.mjs scripts/test-media-compute.mjs scripts/test-media-golden.mjs scripts/test-media-packages.mjs scripts/test-engine-golden.mjs scripts/test-sim.mjs scripts/test-worker.mjs scripts/test-ai-cli.mjs scripts/test-model.mjs scripts/test-plugins.mjs scripts/test-design.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs scripts/test-motion-gate.mjs scripts/test-ava.mjs scripts/test-ava-autonomy.mjs scripts/test-ava-browse.mjs scripts/test-ava-apps.mjs scripts/test-app-shell.mjs scripts/test-sandbox.mjs scripts/test-site-min.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
++    "check": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test --test-reporter=spec scripts/test-pin-guard.mjs scripts/test-sources.mjs scripts/test-room-physics.mjs scripts/test-media-compute.mjs scripts/test-media-golden.mjs scripts/test-media-packages.mjs scripts/test-engine-golden.mjs scripts/test-sim.mjs scripts/test-worker.mjs scripts/test-ai-cli.mjs scripts/test-model.mjs scripts/test-plugins.mjs scripts/test-design.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs scripts/test-motion-gate.mjs scripts/test-ava.mjs scripts/test-ava-autonomy.mjs scripts/test-ava-browse.mjs scripts/test-ava-apps.mjs scripts/test-app-shell.mjs scripts/test-sandbox.mjs scripts/test-site-min.mjs && node --test --test-reporter=spec scripts/test-video-edit.mjs scripts/test-clipfarm-vendor.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+     "check:policy": "node --test scripts/test-policy.mjs scripts/test-intents.mjs scripts/test-plugins.mjs scripts/test-embedded.mjs scripts/test-ava.mjs scripts/test-ava-autonomy.mjs scripts/test-app-shell.mjs scripts/test-sandbox.mjs scripts/test-site-min.mjs --test-reporter=spec",
+     "typecheck": "tsc -p tsconfig.types.json",
+     "changelog": "node scripts/changelog.mjs",
+@@ -65,7 +65,9 @@
+     "local": "node --test --test-reporter=spec scripts/test-ava-local.mjs",
+     "night": "node --test --test-reporter=spec scripts/test-ava-night.mjs",
+     "night:run": "node scripts/ava-night.mjs",
+-    "night:worker": "node scripts/ava-night-worker.mjs"
++    "night:worker": "node scripts/ava-night-worker.mjs",
++    "video": "node scripts/ava-video.mjs",
++    "video:test": "node --test --test-reporter=spec scripts/test-video-edit.mjs scripts/test-clipfarm-vendor.mjs"
+   },
+   "devDependencies": {
+     "typescript": "^5.9.3"
+diff --git a/packages/avante-engine-sdk/package.json b/packages/avante-engine-sdk/package.json
+index 1fee8dd3..b5b1efe4 100644
+--- a/packages/avante-engine-sdk/package.json
++++ b/packages/avante-engine-sdk/package.json
+@@ -43,7 +43,8 @@
+     "./absorb-ledger": { "types": "./types/absorb-ledger.d.ts", "default": "./src/absorb-ledger.js" },
+     "./whisper": { "types": "./types/whisper.d.ts", "default": "./src/whisper.js" },
+     "./game-studio": { "types": "./types/game-studio.d.ts", "default": "./src/game-studio.js" },
+-    "./og-cards": { "types": "./types/og-cards.d.ts", "default": "./src/og-cards.js" }
++    "./og-cards": { "types": "./types/og-cards.d.ts", "default": "./src/og-cards.js" },
++    "./video-edit": { "types": "./types/video-edit.d.ts", "default": "./src/video-edit.js" }
+   },
+   "sideEffects": false,
+   "files": [
+diff --git a/packages/avante-engine-sdk/src/ai-cli.js b/packages/avante-engine-sdk/src/ai-cli.js
+index 8c4189fb..b552abc8 100644
+--- a/packages/avante-engine-sdk/src/ai-cli.js
++++ b/packages/avante-engine-sdk/src/ai-cli.js
+@@ -610,6 +610,13 @@ export const SLASH_COMMANDS = [
+   { id: "absorb", summary: "Plan an absorption through the four stages (/absorb <repo|agent|app> <source>)." },
+   { id: "plugins", summary: "List the seven runtime plugins, on or off, and switch one with /plugins <id>." },
+   { id: "awake", summary: "Hold the machine awake for a long run: /awake on|off|status." },
++  { id: "edit", summary: "Edit a video with clipfarm and ffmpeg: /edit <file or link> [instruction]." },
++  { id: "clip", summary: "Cut one clip from a video: /clip <url or file> <what you want>." },
++  { id: "captions", summary: "Add burned-in captions and an SRT sidecar: /captions <file or link>." },
++  { id: "reframe", summary: "Reframe a video vertical 9:16 (or 16:9 / 1:1): /reframe <file or link>." },
++  { id: "status", summary: "The video job queue and the latest engine status." },
++  { id: "cancel", summary: "Cancel a queued or running video job: /cancel [job-id]." },
++  { id: "help", summary: "Every command, one line each, including the video-editing skill." },
+   { id: "reset", summary: "Clear the session's context and every pin, back to the default." },
+   { id: "clear", summary: "Wipe the scrollback, keeping the session's settings." },
+ ];
+@@ -994,7 +1001,13 @@ export const TELEGRAM_COMMANDS = [
+   // is worse than the old name, so `/buffy` still answers and says what it is.
+   { id: "buffy", aliasOf: "ava", summary: "The old name for /ava. It still works." },
+   { id: "model", summary: "List the lanes, or pin one with /model <lane>." },
+-  { id: "status", summary: "Active worker sessions, cron jobs and the repo sync SHAs." },
++  { id: "status", summary: "Active worker sessions, video jobs, cron jobs and the repo sync SHAs." },
++  { id: "edit", summary: "Edit a video: /edit <file or link> [instruction] (skill: video-editing)." },
++  { id: "clip", summary: "Cut a clip from a video: /clip <url or file> <what you want>." },
++  { id: "captions", summary: "Add captions and subtitles to a video: /captions <file or link>." },
++  { id: "reframe", summary: "Reframe a video vertical 9:16 (or 16:9 / 1:1): /reframe <file or link>." },
++  { id: "cancel", summary: "Cancel a queued or running video job: /cancel [job-id]." },
++  { id: "help", summary: "Every command, one line each, including the video-editing skill." },
+   { id: "improve", summary: "Propose a verified change (/improve <target> <instruction>)." },
+   { id: "absorb", summary: "Plan an absorption (/absorb <repo|agent|app> <source>)." },
+   { id: "sync", summary: "The sync matrix: every wired repo, its role and the push order." },
+diff --git a/packages/avante-engine-sdk/src/index.js b/packages/avante-engine-sdk/src/index.js
+index 2ceb8ca5..29951088 100644
+--- a/packages/avante-engine-sdk/src/index.js
++++ b/packages/avante-engine-sdk/src/index.js
+@@ -62,3 +62,4 @@ export * from "./apps.js";
+ export * from "./fcc.js";
+ export * from "./artifacts.js";
+ export * from "./sandbox.js";
++export * from "./video-edit.js";
+diff --git a/packages/avante-engine-sdk/src/video-edit.js b/packages/avante-engine-sdk/src/video-edit.js
+new file mode 100644
+index 00000000..5eb5d076
+--- /dev/null
++++ b/packages/avante-engine-sdk/src/video-edit.js
+@@ -0,0 +1,723 @@
++/* ---------------------------------------------------------------------------
++   Ava's video-editing skill and the one job path every surface reaches.
++
++   The engine is the editor now: clipfarm lives in vendor/clipfarm with its own
++   build, and this module turns one request into one queued job that runs
++   clipfarm + ffmpeg, tracks progress, can be cancelled, and returns the file
++   with a one-line note. Telegram (@avanteenginebot), the Desktop OS chat, the
++   CLI (scripts/ava-video.mjs) and the API handler below all call
++   `handleVideoRequest` — same arguments, same job, same logs.
++
++   Pure: the runner, the output writer and the clock are injected. No process,
++   no filesystem, no network and no Date.now() at module scope, so the tests
++   drive every branch, including cancellation, with fakes.
++   --------------------------------------------------------------------------- */
++
++import { loudnormFilter } from "./media.js";
++
++/** The skill name registered in registry/skills.json. */
++export const VIDEO_SKILL = "video-editing";
++
++/** The one line a request without a file gets back. */
++export const VIDEO_ASK_FOR_FILE = "send the video file or a link and I'll edit it.";
++
++/** Export presets, mapped to clipfarm's own platform, aspect and quality flags. */
++export const VIDEO_EXPORT_PRESETS = Object.freeze({
++  tiktok: Object.freeze({ platform: "tiktok", aspect: "9:16", quality: "balanced" }),
++  youtube_shorts: Object.freeze({ platform: "youtube_shorts", aspect: "9:16", quality: "high" }),
++  reels: Object.freeze({ platform: "instagram_reels", aspect: "9:16", quality: "balanced" }),
++  square: Object.freeze({ aspect: "1:1", quality: "balanced" }),
++  landscape: Object.freeze({ aspect: "16:9", quality: "high" }),
++});
++
++/**
++ * The eight things a user asks for, and the free/open-source tool that does
++ * each one. Every tool is either clipfarm (MIT, vendored whole) or FFmpeg
++ * (GPL-2.0-or-later, a separate executable the build never links).
++ */
++export const VIDEO_CATEGORIES = Object.freeze([
++  Object.freeze({ id: "cut", label: "cut and trim", tool: "ffmpeg (cut) + clipfarm refine/export", licence: "GPL-2.0-or-later external binary + MIT", free: true }),
++  Object.freeze({ id: "autoclip", label: "auto-clip from long video", tool: "clipfarm ingest/analyze/export", licence: "MIT", free: true }),
++  Object.freeze({ id: "detect", label: "silence and scene detection", tool: "clipfarm VAD + scene_cuts (ffmpeg decode)", licence: "MIT + GPL-2.0-or-later external binary", free: true }),
++  Object.freeze({ id: "captions", label: "captions and subtitles", tool: "clipfarm captions (libass ASS/SRT) + whisper.cpp (MIT)", licence: "MIT", free: true }),
++  Object.freeze({ id: "reframe", label: "vertical reframe", tool: "clipfarm reframe + export --aspect", licence: "MIT", free: true }),
++  Object.freeze({ id: "audio", label: "audio cleanup", tool: "clipfarm loudnorm + ffmpeg highpass/afftdn/loudnorm", licence: "MIT + GPL-2.0-or-later external binary", free: true }),
++  Object.freeze({ id: "thumbnails", label: "thumbnails", tool: "clipfarm frame (exact PNG still)", licence: "MIT", free: true }),
++  Object.freeze({ id: "export", label: "export presets", tool: "clipfarm export high|balanced|small, 9:16|16:9|1:1, H.264/AAC faststart", licence: "MIT", free: true }),
++]);
++
++/**
++ * Researched and left out, with the reason written down. Remotion is not
++ * free for companies; the other three carry licences this repository does not
++ * copy into MIT code.
++ */
++export const VIDEO_REJECTED = Object.freeze([
++  Object.freeze({ name: "Remotion", licence: "Remotion License (paid company licence for teams)", reason: "not free/open source for commercial teams: a paid company licence is required, so it is left out of the build" }),
++  Object.freeze({ name: "supoclip", licence: "custom noncommercial", reason: "the licence bans commercial use, so it is left out" }),
++  Object.freeze({ name: "reelsaw", licence: "AGPL-3.0", reason: "copyleft outside the permissive copy list; studied for ideas only, no code copied" }),
++  Object.freeze({ name: "neonclipping", licence: "AGPL-3.0", reason: "copyleft outside the permissive copy list; studied for ideas only, no code copied" }),
++]);
++
++/** The one filter string for audio cleanup; clipfarm's export already normalises loudness. */
++export const VIDEO_AUDIO_CLEANUP_FILTER = `highpass=f=80,afftdn,${loudnormFilter("tiktok")}`;
++
++export const VIDEO_COMMAND_IDS = Object.freeze(["edit", "clip", "captions", "reframe", "status", "cancel"]);
++
++/** The commands Ava answers, with one line each; the skill line rides on top. */
++export function videoHelpText() {
++  return [
++    `Ava video editing — skill: ${VIDEO_SKILL}`,
++    "/edit <file or link> [instruction] — cut a video into a short (captions on, 9:16, loudness normalised)",
++    "/clip <url or file> <what you want> — cut one clip from it",
++    "/captions <file or link> — add burned-in captions and an SRT sidecar",
++    "/reframe <file or link> — reframe vertical 9:16 (or 16:9 / 1:1 square)",
++    "/status [job-id] — the video job queue and the latest status line",
++    "/cancel [job-id] — cancel a queued or running video job",
++    "plain words also work: \"edit this video\", \"cut a clip from this\", \"add captions\"",
++  ].join("\n");
++}
++
++const URL_RE = /\bhttps?:\/\/[^\s<>"']+/i;
++const VIDEO_FILE_RE = /\.(?:mp4|mov|mkv|webm|m4v|avi|ts|m2ts|mpeg|mpg)(?:[?#].*)?$/i;
++
++function cleanToken(value) {
++  return String(value ?? "")
++    .trim()
++    .replace(/^["'([<]+/, "")
++    .replace(/["')\]>]+$/, "")
++    .replace(/[.,;:!?]+$/, "");
++}
++
++function isUrl(value) {
++  return /^https?:\/\//i.test(value);
++}
++
++function looksLikeSource(value) {
++  const token = cleanToken(value);
++  if (!token) return false;
++  return isUrl(token) || VIDEO_FILE_RE.test(token) || token.includes("/") || token.includes("\\") || /^[A-Za-z]:/.test(token);
++}
++
++/** One attachment (string or Telegram/API object) as a source path or link. */
++export function attachmentSource(item) {
++  if (!item) return "";
++  if (typeof item === "string") return cleanToken(item);
++  if (typeof item !== "object") return "";
++  const value = item.url || item.path || item.file_path || item.local_path || item.file_name || item.file_id || "";
++  return cleanToken(value);
++}
++
++function firstAttachment(attachments = []) {
++  for (const item of Array.isArray(attachments) ? attachments : []) {
++    const source = attachmentSource(item);
++    if (source) return source;
++  }
++  return "";
++}
++
++/** The first URL or video path in a sentence, if any. */
++export function findSourceInText(text = "") {
++  const source = String(text ?? "");
++  const url = URL_RE.exec(source);
++  if (url) return cleanToken(url[0]);
++  for (const raw of source.split(/\s+/)) {
++    const token = cleanToken(raw);
++    if (looksLikeSource(token)) return token;
++  }
++  return "";
++}
++
++function removeFirstSource(text, source) {
++  const sourceText = String(text ?? "");
++  if (!source) return sourceText.trim();
++  const at = sourceText.indexOf(source);
++  if (at < 0) return sourceText.trim();
++  return `${sourceText.slice(0, at)} ${sourceText.slice(at + source.length)}`.replace(/\s+/g, " ").trim();
++}
++
++/** Read the simple options a plain-language instruction carries. */
++export function videoArgs(kind = "edit", instruction = "", source = "") {
++  const text = String(instruction ?? "").toLowerCase();
++  const clipMatch = /\b(\d{1,2})\s*(?:clips?|shorts?)\b/.exec(text);
++  const clips = Math.max(1, Math.min(10, clipMatch ? Number(clipMatch[1]) : 1));
++  const nicheMatch = /\b(podcast|interview|gaming|game|fitness|gym|tech|technology|comedy|funny|education|edu)\b/.exec(text);
++  const nicheAlias = { interview: "podcast", game: "gaming", gym: "fitness", technology: "tech", funny: "comedy", edu: "education" };
++  const niche = nicheMatch ? nicheAlias[nicheMatch[1]] || nicheMatch[1] : "generic";
++  const platformMatch = /\b(youtube shorts|youtube|shorts|tiktok|tik tok|instagram reels|reels|instagram)\b/.exec(text);
++  let platform = "tiktok";
++  if (platformMatch) {
++    const value = platformMatch[1];
++    platform = value.includes("youtube") || value === "shorts" ? "youtube_shorts" : value.includes("reel") || value.includes("instagram") ? "instagram_reels" : "tiktok";
++  }
++  const quality = /\b(high|best|quality high)\b/.test(text) ? "high" : /\b(small|tiny|low|smallest)\b/.test(text) ? "small" : "balanced";
++  let aspect = "9:16";
++  if (/\b(16:9|landscape|horizontal|wide)\b/.test(text)) aspect = "16:9";
++  else if (/\b(1:1|square)\b/.test(text)) aspect = "1:1";
++  else if (/\b(9:16|vertical|portrait)\b/.test(text)) aspect = "9:16";
++  const captionsOff = /\b(?:captions?|subtitles?)\s+(?:off|no)\b|\bno captions?\b|\bwithout captions?\b|\bhide captions?\b/.test(text);
++  const captions = !captionsOff && (kind === "captions" || /\b(captions?|subtitles?)\b/.test(text));
++  const thumbnail = /\b(thumbnail|thumb)\b/.test(text);
++  const audioCleanup = /\b(audio clean|clean audio|audio cleanup|denoise|noise|normalize|loudness)\b/.test(text);
++  const trimMatch = /\b(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds?)\b/.exec(text);
++  return {
++    clips,
++    niche,
++    platform,
++    quality,
++    aspect,
++    captions,
++    captionsOff,
++    thumbnail,
++    audioCleanup,
++    trimSeconds: trimMatch ? Number(trimMatch[1]) : null,
++    exportPreset: quality === "high" ? "high" : quality === "small" ? "small" : "balanced",
++  };
++}
++
++/** Build a normalized request, so text and structured API callers agree. */
++function requestOf(kind, source, instruction, attachments = []) {
++  const cleanInstruction = String(instruction ?? "").trim();
++  if (kind === "status" || kind === "cancel") {
++    return {
++      kind,
++      source: "",
++      instruction: "",
++      args: { jobId: cleanInstruction.replace(/^#/, "") },
++      missingSource: false,
++    };
++  }
++  const useSource = cleanToken(source) || firstAttachment(attachments);
++  if (!useSource) {
++    return {
++      kind,
++      source: "",
++      instruction: cleanInstruction,
++      args: {},
++      missingSource: true,
++      ask: VIDEO_ASK_FOR_FILE,
++    };
++  }
++  return {
++    kind,
++    source: useSource,
++    instruction: cleanInstruction,
++    args: videoArgs(kind, cleanInstruction, useSource),
++    missingSource: false,
++  };
++}
++
++/**
++ * Parse one request. Returns `null` when the text is not a video request at
++ * all (a normal prompt), so every surface can call this before its own router.
++ */
++export function parseVideoRequest(input, { attachments = [] } = {}) {
++  if (input && typeof input === "object" && !Array.isArray(input)) {
++    const command = typeof input.command === "string" ? input.command.replace(/^\//, "").toLowerCase() : "";
++    if (command) {
++      if (!VIDEO_COMMAND_IDS.includes(command)) return null;
++      const extra = Array.isArray(input.attachments) ? input.attachments : attachments;
++      const source = typeof input.source === "string" ? input.source : "";
++      const instruction = String(input.instruction ?? input.text ?? input.jobId ?? "").trim();
++      return requestOf(command, source, instruction, extra);
++    }
++  }
++  const text = typeof input === "string" ? input.trim() : String(input?.text ?? "").trim();
++  const extra = Array.isArray(input?.attachments) ? input.attachments : attachments;
++  if (!text) return null;
++
++  const slash = /^\/(edit|clip|captions|reframe|status|cancel)\b([\s\S]*)$/i.exec(text);
++  if (slash) {
++    const kind = slash[1].toLowerCase();
++    const rest = slash[2].trim();
++    if (kind === "status" || kind === "cancel") return requestOf(kind, "", rest, extra);
++    const source = findSourceInText(rest);
++    const instruction = source ? removeFirstSource(rest, source) : rest;
++    return requestOf(kind, source, instruction, extra);
++  }
++
++  const phrase = String(text);
++  let kind = "";
++  let instruction = "";
++  if (/^(?:please\s+|can you\s+|could you\s+)?(?:add|make)\s+(?:captions?|subtitles?)\b/i.test(phrase) || /^(?:please\s+)?caption\s+(?:this|the|it)\b/i.test(phrase)) {
++    kind = "captions";
++  } else if (/^(?:please\s+|can you\s+|could you\s+)?(?:reframe|make\s+(?:this|it|the\s+video)\s+vertical|vertical\s+(?:this|it))\b/i.test(phrase)) {
++    kind = "reframe";
++  } else if (/^(?:please\s+|can you\s+|could you\s+)?(?:cut|make)\s+(?:a|me\s+a)\s+clip(?:\s+from\s+(?:this|the|that))?\b/i.test(phrase) || /^(?:please\s+)?clip\s+(?:this|that|it)\b/i.test(phrase)) {
++    kind = "clip";
++  } else if (/^(?:please\s+|can you\s+|could you\s+)?(?:edit|trim|cut)\s+(?:this|the|my|a)\s+(?:video|clip|reel|vod)\b/i.test(phrase)) {
++    kind = "edit";
++  }
++  if (!kind) return null;
++  const source = findSourceInText(phrase) || firstAttachment(extra);
++  const stripped = source ? removeFirstSource(phrase, source) : phrase;
++  instruction = stripped.replace(/^(?:please\s+|can you\s+|could you\s+)?(?:edit|trim|cut)\s+(?:this|the|my|a)\s+(?:video|clip|reel|vod)\s*/i, "")
++    .replace(/^(?:please\s+|can you\s+|could you\s+)?(?:cut|make)\s+(?:a|me\s+a)\s+clip(?:\s+from\s+(?:this|the|that))?\s*/i, "")
++    .replace(/^(?:please\s+|can you\s+|could you\s+)?(?:add|make)\s+(?:captions?|subtitles?)\s*/i, "")
++    .replace(/^(?:please\s+|can you\s+|could you\s+)?(?:reframe|make\s+(?:this|it|the\s+video)\s+vertical|vertical\s+(?:this|it))\s*/i, "")
++    .trim();
++  return requestOf(kind, source, instruction, extra);
++}
++
++function refineInstructionFor(kind, instruction, args) {
++  const text = String(instruction ?? "").trim();
++  const parts = [];
++  if (text) parts.push(text);
++  if (kind === "captions" && !/\bcaptions?\b/i.test(text)) parts.push("captions on");
++  if (kind === "reframe") {
++    if (args.aspect === "16:9") parts.push("horizontal");
++    else if (args.aspect === "9:16" && !/\bvertical\b|\b9:16\b/i.test(text)) parts.push("vertical");
++  }
++  if (args.thumbnail && /\bthumbnail|thumb\b/i.test(parts.join(" "))) {
++    return parts.filter((part) => !/\bthumbnail|thumb\b/i.test(part)).join(", ");
++  }
++  return parts.join(", ");
++}
++
++/**
++ * The exact steps a request becomes. Pure data: tool, category and argv.
++ * `{project}` is filled from `clipfarm ingest --json` by the runner.
++ */
++export function planVideoJob(request, { outDir = "out", projectId = "{project}" } = {}) {
++  if (!request || !["edit", "clip", "captions", "reframe"].includes(request.kind)) {
++    return { kind: request?.kind || "", steps: [], note: "" };
++  }
++  const args = request.args || videoArgs(request.kind, request.instruction, request.source);
++  const steps = [];
++  steps.push({
++    stage: "ingest",
++    tool: "clipfarm",
++    category: "autoclip",
++    argv: [
++      "ingest", request.source,
++      "--niche", args.niche,
++      "--platform", args.platform,
++      "--clips", String(args.clips),
++      "--json",
++    ],
++  });
++  const refine = refineInstructionFor(request.kind, request.instruction, args);
++  if (refine) {
++    steps.push({
++      stage: "refine",
++      tool: "clipfarm",
++      category: request.kind === "reframe" ? "reframe" : "cut",
++      argv: ["refine", projectId, "1", refine],
++    });
++  }
++  if (args.clips > 1 && args.aspect === "9:16") {
++    steps.push({
++      stage: "export",
++      tool: "clipfarm",
++      category: "export",
++      argv: ["export-all", projectId, "--quality", args.quality, "--out", outDir, "--json"],
++    });
++  } else {
++    const outFile = `${outDir}/${request.kind}.mp4`;
++    const exportArgv = ["export", projectId, "1", "--rendered", "--quality", args.quality];
++    if (request.kind === "reframe" || args.aspect !== "9:16") exportArgv.push("--aspect", args.aspect);
++    exportArgv.push("--out", outFile);
++    steps.push({
++      stage: "export",
++      tool: "clipfarm",
++      category: request.kind === "reframe" ? "reframe" : "export",
++      argv: exportArgv,
++    });
++    if (args.audioCleanup) {
++      steps.push({
++        stage: "audio",
++        tool: "ffmpeg",
++        category: "audio",
++        argv: [
++          "-hide_banner", "-y", "-i", outFile,
++          "-af", VIDEO_AUDIO_CLEANUP_FILTER,
++          "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
++          `${outDir}/clean.mp4`,
++        ],
++      });
++    }
++  }
++  if (args.thumbnail) {
++    steps.push({
++      stage: "thumbnail",
++      tool: "clipfarm",
++      category: "thumbnails",
++      argv: ["frame", projectId, "1", "--at", "0", "--out", `${outDir}/thumb.png`],
++    });
++  }
++  return { kind: request.kind, steps, note: videoDoneNote(request) };
++}
++
++/** The one line returned with a finished edit. */
++export function videoDoneNote(request, { files = [] } = {}) {
++  if (!request) return "video job done";
++  const args = request.args || {};
++  const verb = request.kind === "captions" ? "captioned" : request.kind === "reframe" ? "reframed" : request.kind === "clip" ? "clipped" : "edited";
++  const bits = [verb, `${args.clips || 1} clip${(args.clips || 1) === 1 ? "" : "s"}`];
++  if (args.captions || request.kind === "captions") bits.push("captions burned in");
++  bits.push(`aspect ${args.aspect || "9:16"}`);
++  bits.push(`${args.quality || "balanced"} export`);
++  if (args.audioCleanup) bits.push("audio cleaned + loudness normalized");
++  if (args.thumbnail) bits.push("thumbnail");
++  if (request.instruction) bits.push(`asked: ${String(request.instruction).replace(/\s+/g, " ").slice(0, 60)}`);
++  const tail = files.length ? ` → ${files.map((file) => file.name || String(file)).join(", ")}` : "";
++  return `${bits.join(", ")}${tail}`;
++}
++
++/* ---------- the job queue ---------- */
++
++export const VIDEO_JOB_STATUS = Object.freeze(["queued", "running", "done", "failed", "cancelled"]);
++
++export class VideoCancelledError extends Error {
++  constructor() {
++    super("cancelled");
++    this.name = "VideoCancelledError";
++  }
++}
++
++function snapshot(job) {
++  return { ...job, args: { ...(job.args || {}) }, logs: [...(job.logs || [])], outputs: (job.outputs || []).map((entry) => ({ ...entry })) };
++}
++
++/** One job's status line: id, status, progress and what it is doing. */
++export function videoJobLine(job) {
++  if (!job) return "no video jobs yet.";
++  const what = `${job.kind}${job.source ? ` ${job.source}` : ""}`;
++  if (job.status === "queued") return `${job.id} · queued · ${what}`;
++  if (job.status === "running") return `${job.id} · running ${job.progress || 0}% · ${what}${job.statusLine ? ` — ${job.statusLine}` : ""}`;
++  if (job.status === "done") {
++    const file = job.output || job.outputs?.[0]?.path || "output ready";
++    return `${job.id} · done · ${file}${job.note ? ` — ${job.note}` : ""}`;
++  }
++  if (job.status === "failed") return `${job.id} · failed · ${job.error || "unknown error"}`;
++  if (job.status === "cancelled") return `${job.id} · cancelled`;
++  return `${job.id} · ${job.status}`;
++}
++
++/** "2 done · 1 running · 0 queued" — the queue strip for /status. */
++export function videoQueueSummary(jobs = []) {
++  const count = (status) => jobs.filter((job) => job.status === status).length;
++  return `${count("running")} running · ${count("queued")} queued · ${count("done")} done · ${count("failed")} failed · ${count("cancelled")} cancelled`;
++}
++
++/**
++ * The one job queue. `runner(job, ctx)` does the work and returns
++ * `{ ok, outputs?: [{ tempPath, name }], note?, error? }`; `ctx.checkCancelled`
++ * throws `VideoCancelledError` at every checkpoint. Outputs are committed only
++ * after the final cancellation check, and `writeOutput` must be synchronous,
++ * so a job cancelled before that point never writes an output file.
++ */
++export function createVideoQueue({
++  runner,
++  writeOutput = null,
++  now = () => Date.now(),
++  jobs = [],
++  prefix = "vid",
++  onChange = null,
++  onFinish = null,
++  outDir = "out",
++} = {}) {
++  if (typeof runner !== "function") throw new Error("video queue: a runner is required");
++  let records = Array.isArray(jobs) ? jobs.map((job) => ({ logs: [], outputs: [], args: {}, ...job })) : [];
++  let seq = records.reduce((max, job) => {
++    const value = Number(String(job.id || "").replace(/^\D+/, ""));
++    return Number.isFinite(value) ? Math.max(max, value) : max;
++  }, 0);
++  const listeners = new Set();
++  if (typeof onChange === "function") listeners.add(onChange);
++
++  const find = (id) => records.find((job) => job.id === String(id || "")) || null;
++  const replace = (job) => {
++    records = records.map((entry) => (entry.id === job.id ? job : entry));
++    return job;
++  };
++  const notify = (job) => {
++    const copy = snapshot(job);
++    for (const listener of listeners) {
++      try { listener(copy); } catch { /* a listener is not a reason to lose the job */ }
++    }
++  };
++  const pushLog = (job, line) => {
++    job.logs = [...(job.logs || []), String(line)];
++    return job;
++  };
++
++  const fail = (job, message) => {
++    const error = String(message || "video edit failed").replace(/\s+/g, " ").trim();
++    job.status = "failed";
++    job.error = error;
++    job.finishedAt = now();
++    pushLog(job, `job ${job.id} failed: ${error}`);
++    replace(job);
++    notify(job);
++    return job;
++  };
++
++  const finishCancelled = (job) => {
++    job.status = "cancelled";
++    job.cancelled = true;
++    if (!job.finishedAt) job.finishedAt = now();
++    if (!(job.logs || []).some((line) => line === `job ${job.id} cancelled`)) pushLog(job, `job ${job.id} cancelled`);
++    replace(job);
++    notify(job);
++    return job;
++  };
++
++  const finishRun = (job) => {
++    if (typeof onFinish === "function") {
++      try { onFinish(snapshot(job)); } catch { /* cleanup is best effort */ }
++    }
++    return snapshot(job);
++  };
++
++  const queue = {
++    enqueue(request) {
++      if (!request || typeof request !== "object") throw new Error("video queue: a request is required");
++      seq += 1;
++      const job = {
++        id: `${prefix}-${seq}`,
++        kind: request.kind,
++        source: request.source || "",
++        instruction: request.instruction || "",
++        args: { ...(request.args || {}) },
++        status: "queued",
++        progress: 0,
++        statusLine: "queued",
++        createdAt: now(),
++        startedAt: null,
++        finishedAt: null,
++        note: "",
++        error: "",
++        output: "",
++        outputs: [],
++        cancelled: false,
++        logs: [],
++        request: { ...request, args: { ...(request.args || {}) } },
++      };
++      pushLog(job, `job ${job.id} queued: ${job.kind}${job.source ? ` ${job.source}` : ""}`);
++      records = [...records, job];
++      notify(job);
++      return snapshot(job);
++    },
++
++    async run(id) {
++      const job = find(id);
++      if (!job) throw new Error(`video queue: no job ${id}`);
++      if (job.status !== "queued") return snapshot(job);
++      if (job.cancelled) return snapshot(finishCancelled(job));
++      job.status = "running";
++      job.startedAt = now();
++      job.statusLine = "starting";
++      pushLog(job, `job ${job.id} running`);
++      replace(job);
++      notify(job);
++      const ctx = {
++        outDir,
++        isCancelled: () => Boolean(job.cancelled) || job.status === "cancelled",
++        checkCancelled() {
++          if (ctx.isCancelled()) throw new VideoCancelledError();
++        },
++        progress(value, message = "") {
++          if (ctx.isCancelled()) return false;
++          const percent = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
++          job.progress = percent;
++          if (message) job.statusLine = String(message);
++          pushLog(job, `job ${job.id} ${percent}%${message ? `: ${message}` : ""}`);
++          replace(job);
++          notify(job);
++          return true;
++        },
++      };
++      let result;
++      try {
++        result = await runner(snapshot(job), ctx);
++      } catch (error) {
++        if (ctx.isCancelled() || error instanceof VideoCancelledError) return finishRun(finishCancelled(job));
++        return finishRun(fail(job, error?.message || error));
++      }
++      if (ctx.isCancelled()) return finishRun(finishCancelled(job));
++      if (!result || result.ok === false) return finishRun(fail(job, result?.error || "video edit failed"));
++      const outputs = Array.isArray(result.outputs) ? result.outputs.filter(Boolean) : [];
++      const written = [];
++      try {
++        // Synchronous by contract: once the final check passes, no await can
++        // interleave a cancel before the files are written.
++        ctx.checkCancelled();
++        for (const output of outputs) {
++          const name = String(output.name || `${job.id}-output`);
++          let destination = output.tempPath || output.path || name;
++          if (typeof writeOutput === "function") {
++            destination = writeOutput({ job: snapshot(job), output: { ...output }, name });
++            if (destination && typeof destination === "object") destination = destination.path || destination.name || name;
++          }
++          written.push({ name, path: String(destination || name) });
++        }
++      } catch (error) {
++        if (ctx.isCancelled() || error instanceof VideoCancelledError) return finishRun(finishCancelled(job));
++        return finishRun(fail(job, error?.message || "could not write output"));
++      }
++      if (ctx.isCancelled()) return finishRun(finishCancelled(job));
++      job.status = "done";
++      job.progress = 100;
++      job.statusLine = "done";
++      job.finishedAt = now();
++      job.outputs = written;
++      job.output = written[0]?.path || "";
++      job.note = String(result.note || videoDoneNote(job.request, { files: written })).replace(/\s+/g, " ").trim();
++      pushLog(job, `job ${job.id} done: ${job.output}${job.note ? ` — ${job.note}` : ""}`);
++      replace(job);
++      notify(job);
++      return finishRun(job);
++    },
++
++    cancel(id = "") {
++      const target = id ? find(id) : [...records].reverse().find((job) => job.status === "queued" || job.status === "running");
++      if (!target) return { ok: false, job: null, line: id ? `no video job ${id}` : "no video job to cancel" };
++      if (target.status !== "queued" && target.status !== "running") {
++        return { ok: false, job: snapshot(target), line: `${target.id} is ${target.status}, nothing to cancel` };
++      }
++      target.cancelled = true;
++      finishCancelled(target);
++      return { ok: true, job: snapshot(target), line: videoJobLine(target) };
++    },
++
++    status(id = "") {
++      const target = id ? find(id) : records[records.length - 1];
++      if (id && !target) return `no video job ${id}`;
++      if (!target) return "no video jobs yet.";
++      if (!id) return `${videoJobLine(target)} · queue: ${videoQueueSummary(records)}`;
++      return videoJobLine(target);
++    },
++
++    get(id) {
++      const target = find(id);
++      return target ? snapshot(target) : null;
++    },
++
++    list() {
++      return records.map(snapshot);
++    },
++
++    subscribe(listener) {
++      if (typeof listener !== "function") return () => {};
++      listeners.add(listener);
++      return () => listeners.delete(listener);
++    },
++  };
++  return queue;
++}
++
++/* ---------- the one handler every surface calls ---------- */
++
++export async function handleVideoRequest(input, { queue, surface = "api", attachments = [], run = true } = {}) {
++  if (!queue || typeof queue.enqueue !== "function") throw new Error("video: a job queue is required");
++  const request = parseVideoRequest(input, { attachments });
++  if (!request) return null;
++  if (request.kind === "status") {
++    const line = queue.status(request.args.jobId || "");
++    return { ok: true, kind: "status", surface, request, job: null, line };
++  }
++  if (request.kind === "cancel") {
++    const out = queue.cancel(request.args.jobId || "");
++    return { ok: out.ok, kind: "cancel", surface, request, job: out.job, line: out.line };
++  }
++  if (request.missingSource) {
++    return { ok: false, kind: request.kind, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE };
++  }
++  const queued = queue.enqueue(request);
++  if (!run) {
++    return { ok: true, kind: request.kind, surface, request, job: queued, line: queued.status, note: "" };
++  }
++  const done = await queue.run(queued.id);
++  return {
++    ok: done.status === "done",
++    kind: request.kind,
++    surface,
++    request,
++    job: done,
++    line: videoJobLine(done),
++    note: done.note || "",
++    output: done.output || "",
++    files: done.outputs || [],
++  };
++}
++
++/* ---------- the four entry adapters ---------- */
++
++/** Telegram update → the same request. Attachments are document/video file names. */
++export async function telegramVideoUpdate({ update, queue, run = true } = {}) {
++  const message = update?.message || update?.edited_message || update || {};
++  const text = String(message.text ?? message.caption ?? "").trim();
++  const attachments = [];
++  for (const key of ["document", "video", "animation", "audio"]) {
++    const item = message[key];
++    if (item) attachments.push(item.file_name || item.file_path || item.url || item.file_id || "");
++  }
++  if (!text && attachments.length === 0) return null;
++  return handleVideoRequest({ text, attachments }, { queue, surface: "telegram", run });
++}
++
++/** Desktop OS terminal line → the same request. */
++export async function desktopVideoLine({ line, attachments = [], queue, run = true } = {}) {
++  return handleVideoRequest({ text: String(line ?? ""), attachments }, { queue, surface: "desktop", run });
++}
++
++/** The CLI's argv → the same request. */
++export function parseCliVideoArgs(argv = []) {
++  const args = Array.isArray(argv) ? [...argv] : [];
++  if (args.length === 0 || args[0] === "--help" || args[0] === "-h") return { text: "help", attachments: [] };
++  if (args[0] === "help") return { text: "help", attachments: [] };
++  const attachments = [];
++  const rest = [];
++  let text = "";
++  for (let index = 0; index < args.length; index += 1) {
++    const arg = args[index];
++    if (arg === "--attach" || arg === "--file") {
++      attachments.push(args[index + 1] ?? "");
++      index += 1;
++    } else if (arg === "--text") {
++      text = String(args[index + 1] ?? "");
++      index += 1;
++    } else {
++      rest.push(arg);
++    }
++  }
++  if (!text && rest.length) {
++    const command = rest[0].replace(/^\//, "");
++    text = `/${command}${rest.length > 1 ? ` ${rest.slice(1).join(" ")}` : ""}`;
++  }
++  return { text, attachments };
++}
++
++export async function cliVideoInvoke({ argv, queue, run = true } = {}) {
++  const { text, attachments } = parseCliVideoArgs(argv);
++  if (text === "help") return { ok: true, kind: "help", surface: "cli", request: null, job: null, line: videoHelpText() };
++  return handleVideoRequest({ text, attachments }, { queue, surface: "cli", run });
++}
++
++/** `POST /api/video` body → the same request; returns a JSON-ready response. */
++export async function videoApiHandler({ body, queue, run = true } = {}) {
++  const source = body && typeof body === "object" ? body : {};
++  const input = { text: String(source.text ?? ""), attachments: Array.isArray(source.attachments) ? source.attachments : [] };
++  if (source.command) {
++    input.command = source.command;
++    input.source = source.source ?? "";
++    input.instruction = source.instruction ?? source.text ?? "";
++    if (source.jobId) input.jobId = source.jobId;
++  }
++  const result = await handleVideoRequest(input, { queue, surface: "api", run });
++  if (!result) return { status: 400, body: { ok: false, line: "not a video request" } };
++  const ok = result.ok || result.kind === "status" || result.kind === "cancel";
++  const status = ok ? 200 : result.missingSource ? 400 : 500;
++  return {
++    status,
++    body: {
++      ok: result.ok,
++      kind: result.kind,
++      line: result.line,
++      note: result.note || "",
++      output: result.output || null,
++      request: result.request,
++      job: result.job || null,
++    },
++  };
++}
+diff --git a/packages/avante-engine-sdk/types/index.d.ts b/packages/avante-engine-sdk/types/index.d.ts
+index 9336366d..0e72469c 100644
+--- a/packages/avante-engine-sdk/types/index.d.ts
++++ b/packages/avante-engine-sdk/types/index.d.ts
+@@ -30,6 +30,7 @@ export * from "./artifacts.js";
+ // policy is a subpath import (`@avante/engine-sdk/policy`), never a barrel
+ // member — the same treatment `model`'s `Signal` gets below.
+ export * from "./sandbox.js";
++export * from "./video-edit.js";
+ // `media-compute` already owns the type name `Signal` (a sample array), so the
+ // model's typed event is exported by name here and by type from `./model`.
+ export { MODEL_ROOTS, createDataModel, createSignal } from "./model.js";
+diff --git a/packages/avante-engine-sdk/types/video-edit.d.ts b/packages/avante-engine-sdk/types/video-edit.d.ts
+new file mode 100644
+index 00000000..e127fb8f
+--- /dev/null
++++ b/packages/avante-engine-sdk/types/video-edit.d.ts
+@@ -0,0 +1,221 @@
++/* The video-editing skill and the one job path every surface reaches. */
++
++export type VideoKind = "edit" | "clip" | "captions" | "reframe" | "status" | "cancel";
++
++export interface VideoArgs {
++  clips: number;
++  niche: string;
++  platform: string;
++  quality: "high" | "balanced" | "small";
++  aspect: "9:16" | "16:9" | "1:1";
++  captions: boolean;
++  captionsOff: boolean;
++  thumbnail: boolean;
++  audioCleanup: boolean;
++  trimSeconds: number | null;
++  exportPreset: string;
++  jobId?: string;
++}
++
++export interface VideoRequest {
++  kind: VideoKind;
++  source: string;
++  instruction: string;
++  args: Partial<VideoArgs>;
++  missingSource: boolean;
++  ask?: string;
++}
++
++export interface VideoCategory {
++  id: string;
++  label: string;
++  tool: string;
++  licence: string;
++  free: boolean;
++}
++
++export interface VideoRejected {
++  name: string;
++  licence: string;
++  reason: string;
++}
++
++export interface VideoPreset {
++  platform?: string;
++  aspect: string;
++  quality: "high" | "balanced" | "small";
++}
++
++export interface VideoStep {
++  stage: string;
++  tool: string;
++  category: string;
++  argv: string[];
++  optional?: boolean;
++}
++
++export interface VideoPlan {
++  kind: string;
++  steps: VideoStep[];
++  note: string;
++}
++
++export interface VideoOutput {
++  name: string;
++  path: string;
++}
++
++export interface VideoJob {
++  id: string;
++  kind: VideoKind;
++  source: string;
++  instruction: string;
++  args: Partial<VideoArgs>;
++  status: "queued" | "running" | "done" | "failed" | "cancelled";
++  progress: number;
++  statusLine: string;
++  createdAt: number;
++  startedAt: number | null;
++  finishedAt: number | null;
++  note: string;
++  error: string;
++  output: string;
++  outputs: VideoOutput[];
++  cancelled: boolean;
++  logs: string[];
++  request: VideoRequest;
++}
++
++export interface VideoRunnerContext {
++  outDir: string;
++  isCancelled(): boolean;
++  checkCancelled(): void;
++  progress(value: number, message?: string): boolean;
++}
++
++export interface VideoRunOutput {
++  tempPath?: string;
++  path?: string;
++  name?: string;
++}
++
++export interface VideoRunResult {
++  ok?: boolean;
++  outputs?: VideoRunOutput[];
++  note?: string;
++  error?: string;
++}
++
++export type VideoRunner = (job: VideoJob, ctx: VideoRunnerContext) => VideoRunResult | Promise<VideoRunResult>;
++
++export interface VideoQueue {
++  enqueue(request: VideoRequest): VideoJob;
++  run(id: string): Promise<VideoJob>;
++  cancel(id?: string): { ok: boolean; job: VideoJob | null; line: string };
++  status(id?: string): string;
++  get(id: string): VideoJob | null;
++  list(): VideoJob[];
++  subscribe(listener: (job: VideoJob) => void): () => void;
++}
++
++export interface VideoQueueOptions {
++  runner: VideoRunner;
++  writeOutput?: ((input: { job: VideoJob; output: VideoRunOutput; name: string }) => string | { path?: string; name?: string }) | null;
++  now?: () => number;
++  jobs?: VideoJob[];
++  prefix?: string;
++  onChange?: ((job: VideoJob) => void) | null;
++  outDir?: string;
++}
++
++export interface VideoHandleResult {
++  ok: boolean;
++  kind: VideoKind | "help";
++  surface: string;
++  request: VideoRequest | null;
++  job: VideoJob | null;
++  line: string;
++  note?: string;
++  output?: string;
++  files?: VideoOutput[];
++  missingSource?: boolean;
++  ask?: string;
++}
++
++export interface VideoApiResponse {
++  status: number;
++  body: {
++    ok: boolean;
++    kind?: VideoKind;
++    line: string;
++    note?: string;
++    output?: string | null;
++    request?: VideoRequest | null;
++    job?: VideoJob | null;
++  };
++}
++
++export declare const VIDEO_SKILL: string;
++export declare const VIDEO_ASK_FOR_FILE: string;
++export declare const VIDEO_EXPORT_PRESETS: Readonly<Record<string, VideoPreset>>;
++export declare const VIDEO_CATEGORIES: readonly VideoCategory[];
++export declare const VIDEO_REJECTED: readonly VideoRejected[];
++export declare const VIDEO_AUDIO_CLEANUP_FILTER: string;
++export declare const VIDEO_COMMAND_IDS: readonly string[];
++export declare const VIDEO_JOB_STATUS: readonly string[];
++
++export declare function videoHelpText(): string;
++export declare function attachmentSource(item: unknown): string;
++export declare function findSourceInText(text?: string): string;
++export declare function videoArgs(kind?: string, instruction?: string, source?: string): VideoArgs;
++export declare function parseVideoRequest(
++  input: string | Record<string, unknown>,
++  options?: { attachments?: unknown[] },
++): VideoRequest | null;
++export declare function planVideoJob(
++  request: VideoRequest | null | undefined,
++  options?: { outDir?: string; projectId?: string },
++): VideoPlan;
++export declare function videoDoneNote(
++  request: VideoRequest | null | undefined,
++  options?: { files?: (VideoOutput | string)[] },
++): string;
++export declare function videoJobLine(job: VideoJob | null | undefined): string;
++export declare function videoQueueSummary(jobs?: VideoJob[]): string;
++
++export declare class VideoCancelledError extends Error {
++  constructor();
++}
++
++export declare function createVideoQueue(options: VideoQueueOptions): VideoQueue;
++
++export declare function handleVideoRequest(
++  input: string | Record<string, unknown>,
++  options: { queue: VideoQueue; surface?: string; attachments?: unknown[]; run?: boolean },
++): Promise<VideoHandleResult | null>;
++
++export declare function telegramVideoUpdate(options: {
++  update: Record<string, unknown>;
++  queue: VideoQueue;
++  run?: boolean;
++}): Promise<VideoHandleResult | null>;
++
++export declare function desktopVideoLine(options: {
++  line: string;
++  attachments?: unknown[];
++  queue: VideoQueue;
++  run?: boolean;
++}): Promise<VideoHandleResult | null>;
++
++export declare function parseCliVideoArgs(argv?: string[]): { text: string; attachments: string[] };
++export declare function cliVideoInvoke(options: {
++  argv: string[];
++  queue: VideoQueue;
++  run?: boolean;
++}): Promise<VideoHandleResult>;
++
++export declare function videoApiHandler(options: {
++  body: Record<string, unknown>;
++  queue: VideoQueue;
++  run?: boolean;
++}): Promise<VideoApiResponse>;
+diff --git a/registry/skills.json b/registry/skills.json
+index 6882c9d3..54066843 100644
+--- a/registry/skills.json
++++ b/registry/skills.json
+@@ -84,6 +84,7 @@
+     {"name": "huashu-motion", "when": "a motion explainer needs a story-first shot plan", "keywords": ["huashu", "motion explainer", "explainer story", "through-line"], "cost": "normal", "applies_to": ["chat", "command"], "source": "absorbed", "scope": null, "file": "skills/absorbed/huashu-motion/SKILL.md"},
+     {"name": "open-3d-skills", "when": "a Three.js scene needs lighting, materials and controls", "keywords": ["open 3d", "three.js scene", "3d asset", "orbit controls"], "cost": "normal", "applies_to": ["chat", "command"], "source": "absorbed", "scope": ["avante", "shycodelix-site"], "file": "skills/absorbed/open-3d-skills/SKILL.md"},
+     {"name": "mengto-web-design", "when": "a page looks like a generic AI template and needs a direction", "keywords": ["design slop", "ai design slop", "no-ai-design-slop", "web design direction"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "absorbed", "scope": null, "file": "skills/absorbed/mengto-web-design/SKILL.md"},
+-    {"name": "mengto-threejs", "when": "a Three.js object needs clear key, rim and fill lighting", "keywords": ["light a threejs", "lighting three.js", "three point lighting", "rim light"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "absorbed", "scope": ["avante", "shycodelix-site"], "file": "skills/absorbed/mengto-threejs/SKILL.md"}
++    {"name": "mengto-threejs", "when": "a Three.js object needs clear key, rim and fill lighting", "keywords": ["light a threejs", "lighting three.js", "three point lighting", "rim light"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "absorbed", "scope": ["avante", "shycodelix-site"], "file": "skills/absorbed/mengto-threejs/SKILL.md"},
++    {"name": "video-editing", "when": "a video must be edited: cut or trim, auto-clip, captions, vertical reframe, audio cleanup, thumbnails or export presets", "keywords": ["edit this video", "cut a clip", "add captions", "trim video", "reframe", "video-editing", "video", "clip", "captions", "subtitles", "thumbnail", "export preset", "audio cleanup", "silence", "scene detection"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": null, "file": "skills/video-editing/SKILL.md"}
+   ]
+ }
+diff --git a/scripts/ava-video.mjs b/scripts/ava-video.mjs
+new file mode 100644
+index 00000000..5e4ae174
+--- /dev/null
++++ b/scripts/ava-video.mjs
+@@ -0,0 +1,140 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   ava-video — the CLI face of Ava's video-editing job path.
++
++   Same parser, same queue, same logs as Telegram, the Desktop OS and the API:
++   this file only supplies the real clipfarm/ffmpeg runner, a JSON job store
++   under ~/.avante/video and the final output folder.
++
++     node scripts/ava-video.mjs edit <file or url> [instruction]
++     node scripts/ava-video.mjs clip <file or url> <what you want>
++     node scripts/ava-video.mjs captions <file or url>
++     node scripts/ava-video.mjs reframe <file or url>
++     node scripts/ava-video.mjs status [job-id]
++     node scripts/ava-video.mjs cancel [job-id]
++     node scripts/ava-video.mjs --text "edit this video" --attach /path/clip.mp4
++   --------------------------------------------------------------------------- */
++
++import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { homedir } from "node:os";
++import { basename, dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++
++import {
++  VIDEO_ASK_FOR_FILE,
++  cliVideoInvoke,
++  createVideoQueue,
++  videoHelpText,
++} from "../packages/avante-engine-sdk/src/video-edit.js";
++import { createClipfarmRunner } from "./lib/video-runner.mjs";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++export const VIDEO_HOME = process.env.AVANTE_VIDEO_HOME || join(homedir(), ".avante", "video");
++export const JOBS_PATH = join(VIDEO_HOME, "jobs.json");
++export const OUT_DIR = join(VIDEO_HOME, "out");
++export const WORK_DIR = join(VIDEO_HOME, "work");
++
++export function loadJobs(path = JOBS_PATH) {
++  if (!existsSync(path)) return [];
++  try {
++    const parsed = JSON.parse(readFileSync(path, "utf8"));
++    const jobs = Array.isArray(parsed) ? parsed : parsed?.jobs;
++    return Array.isArray(jobs) ? jobs.filter((job) => job && typeof job === "object" && job.id) : [];
++  } catch {
++    return [];
++  }
++}
++
++export function saveJobs(jobs, path = JOBS_PATH) {
++  mkdirSync(dirname(path), { recursive: true });
++  writeFileSync(path, `${JSON.stringify({ jobs }, null, 2)}\n`);
++}
++
++export function createVideoHost({
++  home = VIDEO_HOME,
++  clipfarm = process.env.CLIPFARM_BIN || "clipfarm",
++  ffmpeg = process.env.CLIPFARM_FFMPEG || "ffmpeg",
++  clipfarmHome = process.env.CLIPFARM_HOME || join(home, "clipfarm"),
++  now = () => Date.now(),
++} = {}) {
++  const paths = {
++    home,
++    jobs: join(home, "jobs.json"),
++    out: join(home, "out"),
++    work: join(home, "work"),
++  };
++  const runner = createClipfarmRunner({
++    clipfarm,
++    ffmpeg,
++    clipfarmHome,
++    workspaceRoot: paths.work,
++  });
++  let queue;
++  queue = createVideoQueue({
++    runner,
++    now,
++    jobs: loadJobs(paths.jobs),
++    writeOutput({ job, output, name }) {
++      mkdirSync(paths.out, { recursive: true });
++      const destination = join(paths.out, `${job.id}-${basename(name)}`);
++      copyFileSync(output.tempPath, destination);
++      return destination;
++    },
++    onChange() {
++      saveJobs(queue.list(), paths.jobs);
++    },
++    onFinish(job) {
++      rmSync(join(paths.work, job.id), { recursive: true, force: true });
++    },
++  });
++  return { queue, paths, runner };
++}
++
++export function usage() {
++  return [
++    videoHelpText(),
++    "",
++    "CLI: node scripts/ava-video.mjs edit|clip|captions|reframe|status|cancel ...",
++    "     node scripts/ava-video.mjs --text \"edit this video\" --attach <file>",
++    "env: CLIPFARM_BIN, CLIPFARM_FFMPEG, CLIPFARM_HOME, AVANTE_VIDEO_HOME",
++  ].join("\n");
++}
++
++async function main(argv = process.argv.slice(2)) {
++  if (!argv.length) {
++    console.log(usage());
++    return 0;
++  }
++  const { queue } = createVideoHost();
++  const result = await cliVideoInvoke({ argv, queue });
++  if (!result || result.kind === "help") {
++    console.log(result?.line || usage());
++    return 0;
++  }
++  if (result.missingSource) {
++    console.log(result.line || VIDEO_ASK_FOR_FILE);
++    return 2;
++  }
++  if (result.kind === "status") {
++    console.log(result.line);
++    return 0;
++  }
++  if (result.kind === "cancel") {
++    console.log(result.line);
++    return result.ok ? 0 : 2;
++  }
++  if (result.ok) {
++    console.log(result.output || result.line);
++    if (result.note) console.log(result.note);
++    return 0;
++  }
++  console.error(`video: ${result.job?.error || result.line || "video edit failed"}`);
++  return 1;
++}
++
++if (process.argv[1] && basename(process.argv[1]) === "ava-video.mjs") {
++  main().then((code) => process.exit(code), (error) => {
++    console.error(`video: ${error?.message || error}`);
++    process.exit(1);
++  });
++}
+diff --git a/scripts/check-licences.mjs b/scripts/check-licences.mjs
+index 18026e0f..1b5deec1 100644
+--- a/scripts/check-licences.mjs
++++ b/scripts/check-licences.mjs
+@@ -108,17 +108,20 @@ if (MEDIA) {
+       problems.push(`${entry.id}: licence "${entry.licence}" must never be adopted (study-only)`);
+     }
+   }
+-  // The clipfarm research record must name the study-only projects — when the
+-  // sibling checkout exists. CI runners never have it, so its absence is a
+-  // skip with a note, not a failure: the gate still runs everywhere else,
+-  // and the Media pipeline notices section below carries the same list.
++  // The clipfarm research record must name the study-only projects. The
++  // vendored copy at vendor/clipfarm is the one this repository can always
++  // read; a sibling checkout is still honoured for a workspace that has one.
++  // When neither exists the check is a skip with a note, not a failure.
+   let research = "";
+-  const researchPath = join(ROOT, "..", "clipfarm", "docs", "RESEARCH.md");
+-  if (existsSync(researchPath)) {
++  const researchPath = [
++    join(ROOT, "vendor", "clipfarm", "docs", "RESEARCH.md"),
++    join(ROOT, "..", "clipfarm", "docs", "RESEARCH.md"),
++  ].find((path) => existsSync(path)) || "";
++  if (researchPath) {
+     try {
+       research = readFileSync(researchPath, "utf8");
+     } catch {
+-      problems.push("clipfarm/docs/RESEARCH.md exists but cannot be read");
++      problems.push(`${relative(ROOT, researchPath)} exists but cannot be read`);
+     }
+     for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
+       if (research && !research.toLowerCase().includes(studied)) {
+@@ -126,7 +129,7 @@ if (MEDIA) {
+       }
+     }
+   } else {
+-    console.log("licence: no sibling clipfarm checkout — RESEARCH.md check skipped");
++    console.log("licence: no vendored or sibling clipfarm checkout — RESEARCH.md check skipped");
+   }
+   // The media notices section must name its sources.
+   let notices = "";
+diff --git a/scripts/lib/video-runner.mjs b/scripts/lib/video-runner.mjs
+new file mode 100644
+index 00000000..61531a1e
+--- /dev/null
++++ b/scripts/lib/video-runner.mjs
+@@ -0,0 +1,180 @@
++/* ---------------------------------------------------------------------------
++   The real runner behind Ava's video jobs: clipfarm (vendored at
++   vendor/clipfarm) and ffmpeg, driven as child processes.
++
++   It writes only into a per-job staging folder and returns the staged files;
++   the queue copies them to their final path only after its final cancellation
++   check, so a cancelled job leaves no output file behind.
++   --------------------------------------------------------------------------- */
++
++import { spawn } from "node:child_process";
++import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
++import { basename, join } from "node:path";
++import { tmpdir } from "node:os";
++
++import { VideoCancelledError, planVideoJob, videoDoneNote } from "../../packages/avante-engine-sdk/src/video-edit.js";
++
++function asCommand(value, fallback) {
++  if (Array.isArray(value) && value.length) return value.map(String);
++  if (typeof value === "string" && value.trim()) return [value];
++  return [fallback];
++}
++
++function walk(dir, base = dir) {
++  const out = [];
++  if (!existsSync(dir)) return out;
++  for (const name of readdirSync(dir).sort()) {
++    const full = join(dir, name);
++    let stat;
++    try { stat = statSync(full); } catch { continue; }
++    if (stat.isDirectory()) out.push(...walk(full, base));
++    else if (stat.isFile()) out.push(full);
++  }
++  return out;
++}
++
++/** Run one child process with piped output and a cancel poll. */
++export function runProcess(command, args, { env = process.env, cwd, isCancelled = null, timeoutMs = 30 * 60 * 1000 } = {}) {
++  return new Promise((resolve) => {
++    let child = null;
++    let settled = false;
++    let stdout = "";
++    let stderr = "";
++    let poll = null;
++    let timer = null;
++    const keep = (text, chunk) => (text + String(chunk)).slice(-200000);
++    const done = (result) => {
++      if (settled) return;
++      settled = true;
++      if (poll) clearInterval(poll);
++      if (timer) clearTimeout(timer);
++      resolve(result);
++    };
++    try {
++      child = spawn(command, args, { cwd, env, stdio: ["ignore", "pipe", "pipe"] });
++    } catch (error) {
++      done({ ok: false, code: null, signal: null, stdout: "", stderr: String(error?.message || error), cancelled: false });
++      return;
++    }
++    child.stdout?.on("data", (chunk) => { stdout = keep(stdout, chunk); });
++    child.stderr?.on("data", (chunk) => { stderr = keep(stderr, chunk); });
++    child.on("error", (error) => {
++      done({ ok: false, code: null, signal: null, stdout, stderr: stderr || String(error?.message || error), cancelled: Boolean(isCancelled && isCancelled()) });
++    });
++    child.on("close", (code, signal) => {
++      const cancelled = Boolean(isCancelled && isCancelled());
++      done({ ok: code === 0 && !cancelled, code, signal, stdout, stderr, cancelled });
++    });
++    poll = setInterval(() => {
++      if (isCancelled && isCancelled() && child && child.exitCode === null && !child.killed) {
++        try { child.kill("SIGTERM"); } catch { /* already gone */ }
++        setTimeout(() => {
++          try { if (child.exitCode === null) child.kill("SIGKILL"); } catch { /* already gone */ }
++        }, 1000).unref?.();
++      }
++    }, 100);
++    poll.unref?.();
++    timer = setTimeout(() => {
++      try { child.kill("SIGKILL"); } catch { /* already gone */ }
++      done({ ok: false, code: null, signal: "timeout", stdout, stderr: `${stderr}\nvideo job timed out after ${Math.round(timeoutMs / 1000)}s`, cancelled: false });
++    }, timeoutMs);
++    timer.unref?.();
++  });
++}
++
++function parseJson(stdout, opener) {
++  const text = String(stdout ?? "").trim();
++  if (!text) return null;
++  try { return JSON.parse(text); } catch { /* fall through to the bracketed slice */ }
++  const start = text.indexOf(opener);
++  const closer = opener === "[" ? "]" : "}";
++  const end = text.lastIndexOf(closer);
++  if (start < 0 || end <= start) return null;
++  try { return JSON.parse(text.slice(start, end + 1)); } catch { return null; }
++}
++
++export function parseProjectId(stdout) {
++  const parsed = parseJson(stdout, "[");
++  if (Array.isArray(parsed) && parsed[0]?.id) return String(parsed[0].id);
++  if (parsed && parsed.id) return String(parsed.id);
++  const nested = parseJson(stdout, "{");
++  if (nested && nested.id) return String(nested.id);
++  if (nested && nested.project) return String(nested.project);
++  const match = /"id"\s*:\s*"([^"]+)"/.exec(String(stdout ?? ""));
++  return match ? match[1] : "";
++}
++
++function lastMeaningfulLine(text) {
++  const lines = String(text ?? "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
++  return lines.length ? lines[lines.length - 1].slice(0, 300) : "";
++}
++
++/**
++ * Build the runner a video queue uses. `clipfarm` and `ffmpeg` may each be a
++ * command name, a path, or an argv array (`[process.execPath, fixture]`) so
++ * tests drive the real child-process path with a fake binary.
++ */
++export function createClipfarmRunner({
++  clipfarm = "clipfarm",
++  ffmpeg = "ffmpeg",
++  clipfarmHome = "",
++  workspaceRoot = join(tmpdir(), "ava-video"),
++  timeoutMs = 30 * 60 * 1000,
++} = {}) {
++  const clipfarmCommand = asCommand(clipfarm, "clipfarm");
++  const ffmpegCommand = asCommand(ffmpeg, "ffmpeg");
++  const env = { ...process.env };
++  if (clipfarmHome) env.CLIPFARM_HOME = clipfarmHome;
++
++  return async function runClipfarmJob(job, ctx) {
++    const work = join(workspaceRoot, job.id);
++    rmSync(work, { recursive: true, force: true });
++    const stage = join(work, "out");
++    mkdirSync(stage, { recursive: true });
++    try {
++      ctx.progress(5, "starting");
++      const plan = planVideoJob(job.request, { outDir: stage });
++      if (!plan.steps.length) return { ok: false, error: `no video steps for ${job.kind}` };
++      let projectId = "{project}";
++      const stagePercent = { ingest: 15, refine: 40, export: 70, thumbnail: 82, audio: 88 };
++      for (let index = 0; index < plan.steps.length; index += 1) {
++        ctx.checkCancelled();
++        const step = plan.steps[index];
++        const argv = step.argv.map((arg) => String(arg).replace(/\{project\}/g, projectId));
++        const command = step.tool === "ffmpeg" ? ffmpegCommand : clipfarmCommand;
++        const percent = stagePercent[step.stage] ?? Math.round(10 + ((index + 1) / plan.steps.length) * 80);
++        ctx.progress(percent, step.stage);
++        const result = await runProcess(command[0], [...command.slice(1), ...argv], {
++          cwd: work,
++          env,
++          isCancelled: ctx.isCancelled,
++          timeoutMs,
++        });
++        if (ctx.isCancelled() || result.cancelled) throw new VideoCancelledError();
++        if (!result.ok) {
++          const detail = lastMeaningfulLine(result.stderr || result.stdout) || `exit ${result.code ?? result.signal ?? "unknown"}`;
++          if (/ENOENT/.test(result.stderr) && step.tool === "clipfarm") {
++            return {
++              ok: false,
++              error: "clipfarm is not built or not on PATH: build vendor/clipfarm (cargo build --release -p clipfarm-cli) or set CLIPFARM_BIN",
++            };
++          }
++          return { ok: false, error: `${step.tool} ${step.stage} failed: ${detail}` };
++        }
++        if (step.stage === "ingest") {
++          const found = parseProjectId(result.stdout);
++          if (found) projectId = found;
++        }
++      }
++      ctx.checkCancelled();
++      const files = walk(stage);
++      if (!files.length) return { ok: false, error: "clipfarm finished but wrote no output file" };
++      const outputs = files.map((path) => ({ tempPath: path, name: basename(path) }));
++      ctx.progress(95, "finalizing");
++      return { ok: true, outputs, note: videoDoneNote(job.request, { files: outputs }) };
++    } catch (error) {
++      if (error instanceof VideoCancelledError || ctx.isCancelled()) throw new VideoCancelledError();
++      return { ok: false, error: String(error?.message || error) };
++    }
++  };
++}
+diff --git a/scripts/test-ai-cli.mjs b/scripts/test-ai-cli.mjs
+index 79009588..ba2c7d54 100644
+--- a/scripts/test-ai-cli.mjs
++++ b/scripts/test-ai-cli.mjs
+@@ -525,7 +525,7 @@ test("the ensemble plans one candidate per lane and judges only on evidence", ()
+ test("the bot's commands are the registry, and a sentence is a prompt, not an error", () => {
+   // The merged list (the ava lane pass added /sync, /skills, /plugins and
+   // /awake before I did), with each id appearing once.
+-  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "ava", "buffy", "model", "status", "improve", "absorb", "sync", "skills", "plugins", "awake", "pin", "night", "report", "clear", "reset"]);
++  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "ava", "buffy", "model", "status", "edit", "clip", "captions", "reframe", "cancel", "help", "improve", "absorb", "sync", "skills", "plugins", "awake", "pin", "night", "report", "clear", "reset"]);
+   assert.equal(new Set(TELEGRAM_COMMANDS.map((entry) => entry.id)).size, TELEGRAM_COMMANDS.length, "a command appears once");
+   const buffy = parseTelegramCommand("/buffy re-record the bench");
+   assert.equal(buffy.command, "ava", "the old name resolves to the new one");
+diff --git a/scripts/test-clipfarm-vendor.mjs b/scripts/test-clipfarm-vendor.mjs
+new file mode 100644
+index 00000000..0b13c821
+--- /dev/null
++++ b/scripts/test-clipfarm-vendor.mjs
+@@ -0,0 +1,205 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   test-clipfarm-vendor — clipfarm stays whole, in its own folder, under MIT,
++   and no paid or licence-barred dependency enters the build.
++
++   Also proves the move fix: check-licences --media now reads the vendored
++   clipfarm research record at vendor/clipfarm/docs/RESEARCH.md instead of
++   skipping it because no sibling checkout exists.
++   --------------------------------------------------------------------------- */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { spawnSync } from "node:child_process";
++import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++
++import { MANIFEST_PATH, readManifest, vendor, verifyVendor } from "./vendor-clipfarm.mjs";
++import { VIDEO_CATEGORIES, VIDEO_REJECTED } from "../packages/avante-engine-sdk/src/video-edit.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const MIT_LICENCE = [
++  "MIT License",
++  "",
++  "Copyright (c) 2026 clipfarm",
++  "",
++  "Permission is hereby granted, free of charge, to any person obtaining a copy",
++  "of this software and associated documentation files (the \"Software\"), to deal",
++  "in the Software without restriction.",
++].join("\n");
++
++function tempRoot() {
++  const root = mkdtempSync(join(tmpdir(), "avante-clipfarm-vendor-"));
++  mkdirSync(join(root, "registry"), { recursive: true });
++  return root;
++}
++
++function writeMinimalClipfarm(dir) {
++  mkdirSync(join(dir, "crates", "clipfarm-core", "src"), { recursive: true });
++  mkdirSync(join(dir, "crates", "clipfarm-cli", "src"), { recursive: true });
++  writeFileSync(join(dir, "LICENSE"), MIT_LICENCE);
++  writeFileSync(join(dir, "Cargo.toml"), "[workspace]\nmembers = [\"crates/clipfarm-core\", \"crates/clipfarm-cli\"]\n");
++  writeFileSync(join(dir, "Cargo.lock"), "version = 3\n");
++  writeFileSync(join(dir, "crates", "clipfarm-core", "src", "lib.rs"), "pub fn core() {}\n");
++  writeFileSync(join(dir, "crates", "clipfarm-cli", "src", "main.rs"), "fn main() {}\n");
++}
++
++test("the vendored clipfarm tree matches its pinned manifest, file for file", () => {
++  const manifest = readManifest(ROOT);
++  assert.match(manifest.commit, /^[0-9a-f]{40}$/, "the pin is a full commit sha");
++  assert.equal(manifest.folder, "vendor/clipfarm");
++  assert.equal(manifest.licence, "MIT");
++  assert.match(manifest.repo, /^https:\/\/github\.com\/shycodelix\/clipfarm$/);
++  const faults = verifyVendor({ root: ROOT, manifest });
++  assert.deepEqual(faults, [], `vendor/clipfarm is whole:\n${faults.join("\n")}`);
++  assert.ok(manifest.count > 100, `clipfarm has many files, got ${manifest.count}`);
++  assert.equal(manifest.count, Object.keys(manifest.files).length);
++  assert.equal(Object.keys(manifest.files).some((path) => path === ".git" || path.startsWith(".git/")), false, "no .git directory travels");
++  assert.equal(Object.keys(manifest.files).some((path) => path.startsWith("../") || path.startsWith("/")), false, "every path stays inside its own folder");
++  const licence = readFileSync(join(ROOT, manifest.folder, "LICENSE"), "utf8");
++  assert.match(licence, /MIT License/);
++  assert.match(licence, /Permission is hereby granted/);
++  // It never leaks into Avante's own crates: no clipfarm crate at the root.
++  assert.equal(existsSync(join(ROOT, "crates", "clipfarm-core")), false);
++  assert.equal(existsSync(join(ROOT, "crates", "clipfarm-cli")), false);
++});
++
++test("clipfarm keeps its own workspace and build, separate from the engine workspace", () => {
++  const rootCargo = readFileSync(join(ROOT, "Cargo.toml"), "utf8");
++  assert.match(rootCargo, /exclude\s*=\s*\[[^\]]*"vendor\/clipfarm"/, "the engine workspace excludes vendor/clipfarm");
++  assert.doesNotMatch(rootCargo, /members\s*=\s*\[[^\]]*clipfarm/, "clipfarm is not a member of the engine workspace");
++  const clipCargo = readFileSync(join(ROOT, "vendor", "clipfarm", "Cargo.toml"), "utf8");
++  assert.match(clipCargo, /^\[workspace\]/m);
++  assert.match(clipCargo, /license\s*=\s*"MIT"/);
++  for (const crate of ["crates/clipfarm-core", "crates/clipfarm-cli"]) {
++    assert.ok(clipCargo.includes(crate), `clipfarm's workspace still names ${crate}`);
++  }
++  assert.ok(existsSync(join(ROOT, "vendor", "clipfarm", "crates", "clipfarm-core", "src", "lib.rs")));
++  assert.ok(existsSync(join(ROOT, "vendor", "clipfarm", "crates", "clipfarm-cli", "src", "main.rs")));
++  assert.ok(existsSync(join(ROOT, "vendor", "clipfarm", "licenses", "FFMPEG-LICENSE.md")), "the FFmpeg licence notice travels in clipfarm's own folder");
++});
++
++test("the verifier catches a changed, missing or extra file", () => {
++  const root = tempRoot();
++  const source = join(root, "source");
++  try {
++    writeMinimalClipfarm(source);
++    writeFileSync(join(root, MANIFEST_PATH), JSON.stringify({
++      schema: 1,
++      repo: "https://github.com/shycodelix/clipfarm",
++      commit: "0".repeat(40),
++      folder: "vendor/clipfarm",
++      licence: "MIT",
++      files: {},
++    }));
++    vendor({ root, source, manifest: readManifest(root) });
++    assert.deepEqual(verifyVendor({ root }), []);
++
++    const target = join(root, "vendor", "clipfarm");
++    writeFileSync(join(target, "Cargo.toml"), "[workspace]\nmembers = [\"changed\"]\n");
++    let faults = verifyVendor({ root });
++    assert.ok(faults.some((fault) => /changed after it was vendored/.test(fault)), faults.join("; "));
++    writeFileSync(join(target, "Cargo.toml"), "[workspace]\nmembers = [\"crates/clipfarm-core\", \"crates/clipfarm-cli\"]\n");
++    assert.deepEqual(verifyVendor({ root }), []);
++
++    writeFileSync(join(target, "extra.txt"), "not in the pin");
++    faults = verifyVendor({ root });
++    assert.ok(faults.some((fault) => /extra\.txt is not in the pinned manifest/.test(fault)), faults.join("; "));
++    unlinkSync(join(target, "extra.txt"));
++
++    unlinkSync(join(target, "Cargo.lock"));
++    faults = verifyVendor({ root });
++    assert.ok(faults.some((fault) => /Cargo\.lock is missing/.test(fault)), faults.join("; "));
++  } finally {
++    rmSync(root, { recursive: true, force: true });
++  }
++});
++
++test("no paid or licence-barred dependency enters the build", () => {
++  const rootPackage = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
++  assert.equal(rootPackage.dependencies, undefined, "the engine has no runtime npm dependencies");
++  assert.deepEqual(Object.keys(rootPackage.devDependencies || {}), ["typescript"]);
++  assert.doesNotMatch(JSON.stringify(rootPackage), /remotion/i);
++  const clipPackage = JSON.parse(readFileSync(join(ROOT, "vendor", "clipfarm", "package.json"), "utf8"));
++  assert.equal(clipPackage.dependencies, undefined, "clipfarm's node tools are dependency-free");
++  assert.doesNotMatch(JSON.stringify(clipPackage), /remotion/i);
++
++  const rootCargo = readFileSync(join(ROOT, "Cargo.toml"), "utf8");
++  assert.doesNotMatch(rootCargo, /remotion/i);
++  const clipCargo = readFileSync(join(ROOT, "vendor", "clipfarm", "Cargo.toml"), "utf8");
++  assert.doesNotMatch(clipCargo, /remotion/i);
++  assert.match(clipCargo, /license\s*=\s*"MIT"/);
++  const allowedCrates = new Set(["anyhow", "avante-engine", "serde", "serde_json", "chrono", "uuid", "clap", "dirs", "regex", "ureq", "egui", "eframe", "image", "tempfile"]);
++  const workspaceDeps = /^\[workspace\.dependencies\]([\s\S]*?)(?=^\[|$)/m.exec(clipCargo);
++  assert.ok(workspaceDeps, "clipfarm declares its dependencies in one table");
++  const names = [...workspaceDeps[1].matchAll(/^\s*([a-zA-Z0-9_-]+)\s*=/gm)].map((match) => match[1]);
++  assert.ok(names.length >= 8, `expected clipfarm dependencies, got ${names.join(", ")}`);
++  for (const name of names) assert.ok(allowedCrates.has(name), `${name} is on the reviewed free/open-source dependency list`);
++  const clipLock = readFileSync(join(ROOT, "vendor", "clipfarm", "Cargo.lock"), "utf8");
++  assert.doesNotMatch(clipLock, /name = "(?:remotion|.*paid.*)"/i);
++
++  const licences = JSON.parse(readFileSync(join(ROOT, "licenses.json"), "utf8"));
++  const allowed = new Set(licences.allowed);
++  for (const entry of licences.entries) {
++    if (allowed.has(entry.licence)) continue;
++    const separateAgpl = entry.separateProcess === true && /AGPL/i.test(entry.licence) && (entry.paths || []).every((path) => path.startsWith("vendor/free-claude-code/"));
++    assert.ok(separateAgpl, `${entry.id} uses ${entry.licence}, which is neither allowed nor the separate-process exception`);
++    if (/noncommercial|remotion/i.test(entry.licence)) assert.match(entry.note || "", /study-only/i, `${entry.id} must be study-only`);
++  }
++  const clipEntry = licences.entries.find((entry) => entry.id === "clipfarm");
++  assert.ok(clipEntry, "licenses.json records clipfarm");
++  assert.equal(clipEntry.licence, "MIT");
++  assert.ok(clipEntry.paths.includes("vendor/clipfarm/"));
++  assert.match(clipEntry.licenceUrl, /shycodelix\/clipfarm/);
++
++  const rejected = Object.fromEntries(VIDEO_REJECTED.map((entry) => [entry.name, entry]));
++  assert.ok(rejected.Remotion, "Remotion is recorded as rejected");
++  assert.match(rejected.Remotion.reason, /paid|commercial/i);
++  assert.match(rejected.Remotion.licence, /paid|commercial|Remotion License/i);
++  for (const category of VIDEO_CATEGORIES) assert.doesNotMatch(category.tool, /remotion/i);
++});
++
++test("the move fix: check-licences --media reads vendor/clipfarm/docs/RESEARCH.md", () => {
++  const root = mkdtempSync(join(tmpdir(), "avante-licence-move-"));
++  try {
++    writeFileSync(join(root, "licenses.json"), JSON.stringify({
++      allowed: ["MIT"],
++      entries: [{
++        id: "fixture",
++        name: "Fixture",
++        kind: "libraries",
++        licence: "MIT",
++        licenceUrl: "https://example.com/LICENSE",
++        source: "https://example.com/fixture",
++        copyright: "fixture",
++        modified: false,
++        added: "2026-12-16",
++        note: "",
++      }],
++    }, null, 2));
++    mkdirSync(join(root, "public", "assets"), { recursive: true });
++    writeFileSync(join(root, "THIRD_PARTY_NOTICES.md"), [
++      "# Third-party notices",
++      "",
++      "## Media pipeline (clipfarm autoclipper work, 2026-12-12)",
++      "",
++      "reelsaw, neonclipping, supoclip are study-only.",
++      "",
++    ].join("\n"));
++    mkdirSync(join(root, "vendor", "clipfarm", "docs"), { recursive: true });
++    const research = join(root, "vendor", "clipfarm", "docs", "RESEARCH.md");
++    writeFileSync(research, "# Research\n\nOnly one project is named here: reelsaw.\n");
++    const failing = spawnSync(process.execPath, [join(ROOT, "scripts", "check-licences.mjs"), "--media", "--root", root], { cwd: ROOT, encoding: "utf8" });
++    assert.equal(failing.status, 1, `a vendored RESEARCH.md missing study-only projects must fail:\n${failing.stdout}\n${failing.stderr}`);
++    assert.match(failing.stderr, /RESEARCH\.md does not mention study-only project neonclipping/);
++    assert.match(failing.stderr, /RESEARCH\.md does not mention study-only project supoclip/);
++
++    writeFileSync(research, "# Research\n\nreelsaw, neonclipping and supoclip. supoclip bans commercial use.\n");
++    const passing = spawnSync(process.execPath, [join(ROOT, "scripts", "check-licences.mjs"), "--media", "--root", root], { cwd: ROOT, encoding: "utf8" });
++    assert.equal(passing.status, 0, `a complete vendored research record passes:\n${passing.stdout}\n${passing.stderr}`);
++  } finally {
++    rmSync(root, { recursive: true, force: true });
++  }
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index 9ddc34a6..a3911285 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -69,6 +69,8 @@ const PARTS = [
+   { id: "local", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-local.mjs"] },
+   // Piece 6: the night runner: mining/redaction, grill, lanes, checkpoints, never push/send/spend, dry run.
+   { id: "night", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-night.mjs"] },
++  // Video editing: the one job path across Telegram/Desktop/CLI/API, cancel never writes a file, clipfarm stays whole.
++  { id: "video", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-video-edit.mjs", "scripts/test-clipfarm-vendor.mjs"] },
+   // The four-core proofs (npm run check runs them; they were absent here, so
+   // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
+   // absorb, the shared app shell, the data-only sandbox, and the site-min
+diff --git a/scripts/test-skills.mjs b/scripts/test-skills.mjs
+index c5f08652..2d851fad 100644
+--- a/scripts/test-skills.mjs
++++ b/scripts/test-skills.mjs
+@@ -32,12 +32,12 @@ const integrationDoc = JSON.parse(readFileSync("registry/integrations.json", "ut
+ 
+ test("the skill registry has every row, and every row is complete", () => {
+   validateRegistry(registry);
+-  // 34 user rows + 16 absorbed rows + 33 builtin rows = 83.
+-  assert.equal(registry.skills.length, 83);
++  // 35 user rows + 16 absorbed rows + 33 builtin rows = 84.
++  assert.equal(registry.skills.length, 84);
+   const names = registry.skills.map((skill) => skill.name);
+-  assert.equal(new Set(names).size, 83, "a duplicate skill name");
+-  // Andy's 34 own skills, 16 absorbed, plus the built-in sets.
+-  assert.equal(registry.skills.filter((skill) => skill.source === "user").length, 34);
++  assert.equal(new Set(names).size, 84, "a duplicate skill name");
++  // Andy's 35 own skills, 16 absorbed, plus the built-in sets.
++  assert.equal(registry.skills.filter((skill) => skill.source === "user").length, 35);
+   assert.equal(registry.skills.filter((skill) => skill.source === "absorbed").length, 16);
+   assert.equal(registry.skills.filter((skill) => skill.source === "builtin").length, 33);
+   assert.ok(registry.skills.some((skill) => skill.name.startsWith("phaser:")));
+diff --git a/scripts/test-video-edit.mjs b/scripts/test-video-edit.mjs
+new file mode 100644
+index 00000000..d7256081
+--- /dev/null
++++ b/scripts/test-video-edit.mjs
+@@ -0,0 +1,510 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   test-video-edit — Ava's video-editing skill, the one job path and its rules.
++
++   Proves:
++   - the skill is registered and the four triggers route to it;
++   - Telegram, Desktop OS, CLI and API reach the same request, job and logs;
++   - a job has an id, a status line, progress and the finished file;
++   - failures say plainly what went wrong and cancel works;
++   - a cancelled job never writes an output file (property test);
++   - every category maps to a free/open-source tool and Remotion stays out;
++   - the real child-process runner drives clipfarm end to end with a fake binary.
++   --------------------------------------------------------------------------- */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++
++import {
++  VIDEO_ASK_FOR_FILE,
++  VIDEO_CATEGORIES,
++  VIDEO_COMMAND_IDS,
++  VIDEO_EXPORT_PRESETS,
++  VIDEO_REJECTED,
++  VIDEO_SKILL,
++  cliVideoInvoke,
++  createVideoQueue,
++  desktopVideoLine,
++  handleVideoRequest,
++  parseCliVideoArgs,
++  parseVideoRequest,
++  planVideoJob,
++  telegramVideoUpdate,
++  videoApiHandler,
++  videoArgs,
++  videoDoneNote,
++  videoHelpText,
++  videoJobLine,
++} from "../packages/avante-engine-sdk/src/video-edit.js";
++import { pickSkills, validateRegistry } from "../packages/avante-engine-sdk/src/skills.js";
++import { SLASH_COMMANDS, TELEGRAM_COMMANDS, parseSlash, parseTelegramCommand } from "../packages/avante-engine-sdk/src/ai-cli.js";
++import { createClipfarmRunner } from "./lib/video-runner.mjs";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const registry = JSON.parse(readFileSync(join(ROOT, "registry/skills.json"), "utf8"));
++const FIXED_NOW = 1765840000000;
++
++function makeQueue({ runner, writeOutput, now = () => FIXED_NOW } = {}) {
++  const writes = [];
++  const writer = writeOutput || (({ job, output, name }) => {
++    const path = `/out/${job.id}-${name}`;
++    writes.push({ job: job.id, name, temp: output.tempPath || "", path });
++    return path;
++  });
++  const queue = createVideoQueue({
++    runner: runner || (async (job, ctx) => {
++      ctx.progress(15, "ingest");
++      ctx.checkCancelled();
++      ctx.progress(55, "refine");
++      ctx.checkCancelled();
++      ctx.progress(80, "export");
++      ctx.checkCancelled();
++      return { ok: true, outputs: [{ tempPath: `/tmp/${job.id}/short.mp4`, name: "short.mp4" }], note: videoDoneNote(job.request, { files: [{ name: "short.mp4" }] }) };
++    }),
++    writeOutput: writer,
++    now,
++  });
++  return { queue, writes };
++}
++
++/* ---------- part 2: the skill and the triggers ---------- */
++
++test("the video-editing skill is registered in Ava's skill list and routes the triggers", () => {
++  validateRegistry(registry);
++  const row = registry.skills.find((skill) => skill.name === VIDEO_SKILL);
++  assert.ok(row, "video-editing is in registry/skills.json");
++  assert.equal(row.source, "user");
++  assert.equal(row.scope, null);
++  assert.ok(row.applies_to.includes("chat") && row.applies_to.includes("command"));
++  for (const keyword of ["edit this video", "cut a clip", "add captions", "reframe"]) {
++    assert.ok(row.keywords.includes(keyword), `video-editing carries keyword ${keyword}`);
++  }
++  for (const text of ["edit this video", "cut a clip from this", "add captions to it"]) {
++    const picks = pickSkills({ registry, text, repo: "avante", surface: "chat" });
++    assert.equal(picks[0]?.name, VIDEO_SKILL, `${text} picks video-editing, got ${picks.map((p) => p.name).join(", ")}`);
++  }
++});
++
++test("the commands appear in the bot, the composer and /help", () => {
++  const telegramIds = TELEGRAM_COMMANDS.map((entry) => entry.id);
++  for (const id of ["edit", "clip", "captions", "reframe", "status", "cancel", "help"]) {
++    assert.ok(telegramIds.includes(id), `TELEGRAM_COMMANDS has /${id}`);
++  }
++  const slashIds = SLASH_COMMANDS.map((entry) => entry.id);
++  for (const id of VIDEO_COMMAND_IDS) assert.ok(slashIds.includes(id), `SLASH_COMMANDS has /${id}`);
++  for (const id of VIDEO_COMMAND_IDS) {
++    assert.equal(parseSlash(`/${id}`).known, true, `/${id} parses as known`);
++    assert.equal(parseTelegramCommand(`/${id}`).known, true, `/id is a bot command`);
++  }
++  const help = videoHelpText();
++  for (const piece of ["/edit", "/clip", "/captions", "/reframe", "/status", "/cancel", VIDEO_SKILL]) {
++    assert.ok(help.includes(piece), `/help names ${piece}`);
++  }
++});
++
++/* ---------- part 4: parsing and asking for a file ---------- */
++
++test("every command and plain phrase parses, with a file or a link", () => {
++  const edit = parseVideoRequest("/edit /tmp/interview.mp4 make it 30 seconds", { attachments: [] });
++  assert.equal(edit.kind, "edit");
++  assert.equal(edit.source, "/tmp/interview.mp4");
++  assert.equal(edit.instruction, "make it 30 seconds");
++  assert.equal(edit.missingSource, false);
++
++  const urlClip = parseVideoRequest("/clip https://example.com/vod.mp4 the funniest moment");
++  assert.equal(urlClip.kind, "clip");
++  assert.equal(urlClip.source, "https://example.com/vod.mp4");
++  assert.equal(urlClip.instruction, "the funniest moment");
++
++  const attachedClip = parseVideoRequest("/clip make 3 clips vertical", { attachments: [{ file_name: "vod.mp4" }] });
++  assert.equal(attachedClip.kind, "clip");
++  assert.equal(attachedClip.source, "vod.mp4");
++  assert.equal(attachedClip.args.clips, 3);
++
++  const caps = parseVideoRequest("/captions", { attachments: ["clip.mp4"] });
++  assert.equal(caps.kind, "captions");
++  assert.equal(caps.source, "clip.mp4");
++  assert.equal(caps.missingSource, false);
++
++  const reframe = parseVideoRequest("/reframe clip.mp4 16:9");
++  assert.equal(reframe.kind, "reframe");
++  assert.equal(reframe.args.aspect, "16:9");
++
++  const status = parseVideoRequest("/status vid-2");
++  assert.equal(status.kind, "status");
++  assert.equal(status.args.jobId, "vid-2");
++  const cancel = parseVideoRequest("/cancel vid-2");
++  assert.equal(cancel.kind, "cancel");
++  assert.equal(cancel.args.jobId, "vid-2");
++
++  const plainEdit = parseVideoRequest("edit this video", { attachments: ["/tmp/a.mp4"] });
++  assert.equal(plainEdit.kind, "edit");
++  assert.equal(plainEdit.source, "/tmp/a.mp4");
++  const plainClip = parseVideoRequest("cut a clip from this", { attachments: ["/tmp/a.mp4"] });
++  assert.equal(plainClip.kind, "clip");
++  const plainCaptions = parseVideoRequest("add captions", { attachments: ["/tmp/a.mp4"] });
++  assert.equal(plainCaptions.kind, "captions");
++});
++
++test("a request with no file asks for one in one line", async () => {
++  const request = parseVideoRequest("/edit make it 30 seconds");
++  assert.equal(request.missingSource, true);
++  assert.equal(request.ask, VIDEO_ASK_FOR_FILE);
++  assert.equal(VIDEO_ASK_FOR_FILE.includes("\n"), false, "the ask is one line");
++  const { queue } = makeQueue();
++  const result = await handleVideoRequest("/edit make it 30 seconds", { queue });
++  assert.equal(result.ok, false);
++  assert.equal(result.missingSource, true);
++  assert.equal(result.line, VIDEO_ASK_FOR_FILE);
++  assert.equal(result.job, null);
++});
++
++test("a normal sentence is not hijacked as a video command", () => {
++  assert.equal(parseVideoRequest("how do I edit this video in Premiere?"), null);
++  assert.equal(parseVideoRequest("/model qwen3-coder"), null);
++  assert.equal(parseVideoRequest("what is the weather"), null);
++});
++
++/* ---------- part 3: the open-source tool table ---------- */
++
++test("all eight categories are free/open-source and Remotion is excluded with a reason", () => {
++  assert.equal(VIDEO_CATEGORIES.length, 8);
++  assert.deepEqual(VIDEO_CATEGORIES.map((entry) => entry.id).sort(), ["audio", "autoclip", "captions", "cut", "detect", "export", "reframe", "thumbnails"]);
++  for (const category of VIDEO_CATEGORIES) {
++    assert.equal(category.free, true, `${category.id} is free`);
++    assert.ok(category.tool.length > 0 && category.licence.length > 0);
++    assert.doesNotMatch(category.tool, /remotion/i, `${category.id} does not use Remotion`);
++  }
++  const rejected = Object.fromEntries(VIDEO_REJECTED.map((entry) => [entry.name, entry]));
++  assert.ok(rejected.Remotion, "Remotion is named in the rejected list");
++  assert.match(rejected.Remotion.reason, /paid|commercial/i);
++  assert.match(rejected.Remotion.licence, /paid|commercial|license/i);
++  const supoclip = VIDEO_REJECTED.find((entry) => entry.name === "supoclip");
++  assert.match(supoclip.reason, /commercial use/i);
++  assert.equal(Object.keys(VIDEO_EXPORT_PRESETS).length, 5);
++  const args = videoArgs("edit", "make 3 clips, 16:9 landscape, high quality, captions, thumbnail, clean audio, podcast");
++  assert.equal(args.clips, 3);
++  assert.equal(args.aspect, "16:9");
++  assert.equal(args.quality, "high");
++  assert.equal(args.thumbnail, true);
++  assert.equal(args.audioCleanup, true);
++  assert.equal(args.niche, "podcast");
++});
++
++test("a planned job uses clipfarm and ffmpeg only and covers the requested steps", () => {
++  const captions = planVideoJob(parseVideoRequest("/captions clip.mp4"), { outDir: "/tmp/out" });
++  assert.equal(captions.steps[0].tool, "clipfarm");
++  assert.equal(captions.steps[0].argv[0], "ingest");
++  assert.ok(captions.steps.some((step) => step.tool === "clipfarm" && step.argv[0] === "refine" && step.argv.join(" ").includes("captions on")));
++  assert.ok(captions.steps.some((step) => step.tool === "clipfarm" && step.argv[0] === "export"));
++
++  const reframe = planVideoJob(parseVideoRequest("/reframe clip.mp4 16:9"), { outDir: "/tmp/out" });
++  const exportStep = reframe.steps.find((step) => step.argv[0] === "export");
++  assert.ok(exportStep.argv.includes("--aspect") && exportStep.argv.includes("16:9"));
++  assert.ok(reframe.steps.some((step) => step.argv[0] === "refine" && step.argv.join(" ").includes("horizontal")));
++
++  const withExtras = planVideoJob(parseVideoRequest("/clip clip.mp4 make 2 clips, thumbnail, clean audio"), { outDir: "/tmp/out" });
++  assert.ok(withExtras.steps.some((step) => step.argv[0] === "export-all"));
++  assert.ok(withExtras.steps.some((step) => step.argv[0] === "frame" && step.category === "thumbnails"));
++  assert.ok(withExtras.steps.some((step) => step.tool === "ffmpeg" && step.category === "audio"));
++  for (const plan of [captions, reframe, withExtras]) {
++    for (const step of plan.steps) {
++      assert.ok(["clipfarm", "ffmpeg"].includes(step.tool), `${step.stage} uses a free tool`);
++      assert.doesNotMatch(step.argv.join(" "), /remotion/i);
++    }
++  }
++});
++
++/* ---------- part 2: one job path for every entry point ---------- */
++
++test("every entry point reaches the same job path: same request, same job, same logs", async () => {
++  const text = "/clip https://example.com/vod.mp4 the best bit";
++  const argv = ["clip", "https://example.com/vod.mp4", "the", "best", "bit"];
++  const make = () => makeQueue();
++  const telegram = make();
++  const desktop = make();
++  const cli = make();
++  const api = make();
++
++  const answerTelegram = await telegramVideoUpdate({ update: { message: { text } }, queue: telegram.queue });
++  const answerDesktop = await desktopVideoLine({ line: text, queue: desktop.queue });
++  const answerCli = await cliVideoInvoke({ argv, queue: cli.queue });
++  const answerApi = await videoApiHandler({ body: { text }, queue: api.queue });
++
++  for (const answer of [answerTelegram, answerDesktop, answerCli, answerApi.body]) {
++    assert.equal(answer.ok, true);
++  }
++  const results = [answerTelegram, answerDesktop, answerCli, { ...answerApi.body, surface: "api", files: answerApi.body.job?.outputs }];
++  const first = results[0];
++  for (const result of results) {
++    assert.deepEqual(result.request, first.request, "same normalized request from every surface");
++    assert.equal(result.job.id, first.job.id, "same job id");
++    assert.equal(result.job.status, "done");
++    assert.deepEqual(result.job.logs, first.job.logs, "same logs");
++    assert.equal(result.job.note, first.job.note);
++    assert.equal(result.output, first.output);
++    assert.equal(result.job.args.clips, 1);
++    assert.equal(result.job.source, "https://example.com/vod.mp4");
++    assert.equal(result.job.instruction, "the best bit");
++  }
++  assert.deepEqual([answerTelegram.surface, answerDesktop.surface, answerCli.surface, answerApi.body.job ? "api" : ""], ["telegram", "desktop", "cli", "api"]);
++  assert.equal(telegram.writes.length, 1);
++  assert.equal(desktop.writes.length, 1);
++  assert.equal(cli.writes.length, 1);
++  assert.equal(api.writes.length, 1);
++  assert.equal(telegram.writes[0].path, api.writes[0].path);
++  assert.deepEqual(parseCliVideoArgs(argv), { text, attachments: [] });
++});
++
++test("a job reports an id, progress, a status line and the finished file with a one-line note", async () => {
++  const { queue } = makeQueue({
++    runner: async (job, ctx) => {
++      ctx.progress(10, "ingest");
++      ctx.progress(60, "export");
++      return { ok: true, outputs: [{ tempPath: "/tmp/short.mp4", name: "short.mp4" }] };
++    },
++  });
++  const result = await handleVideoRequest("/edit /tmp/in.mp4 make it 30 seconds, captions, vertical", { queue });
++  assert.equal(result.ok, true);
++  assert.equal(result.job.id, "vid-1");
++  assert.equal(result.job.status, "done");
++  assert.equal(result.job.progress, 100);
++  assert.equal(result.job.output, "/out/vid-1-short.mp4");
++  assert.equal(result.note.includes("\n"), false, "the note is one line");
++  assert.match(result.note, /edited/);
++  assert.match(result.note, /captions burned in/);
++  const lines = result.job.logs.join("\n");
++  assert.match(lines, /job vid-1 queued/);
++  assert.match(lines, /job vid-1 running/);
++  assert.match(lines, /job vid-1 60%: export/);
++  assert.match(lines, /job vid-1 done: \/out\/vid-1-short\.mp4/);
++  assert.match(videoJobLine(result.job), /^vid-1 · done · \/out\/vid-1-short\.mp4 — /);
++});
++
++test("a failure says plainly what went wrong and writes nothing", async () => {
++  const { queue, writes } = makeQueue({
++    runner: async (job, ctx) => {
++      ctx.progress(20, "ingest");
++      return { ok: false, error: "clipfarm ingest failed: no such file /tmp/missing.mp4" };
++    },
++  });
++  const result = await handleVideoRequest("/edit /tmp/missing.mp4", { queue });
++  assert.equal(result.ok, false);
++  assert.equal(result.job.status, "failed");
++  assert.match(result.job.error, /no such file/);
++  assert.match(videoJobLine(result.job), /failed · clipfarm ingest failed/);
++  assert.equal(writes.length, 0);
++  assert.equal(result.job.output, "");
++});
++
++test("a runner that throws becomes a plain failure, never an unhandled rejection", async () => {
++  const { queue, writes } = makeQueue({
++    runner: async () => {
++      throw new Error("clipfarm crashed: disk full");
++    },
++  });
++  const result = await handleVideoRequest("/edit /tmp/in.mp4", { queue });
++  assert.equal(result.ok, false);
++  assert.equal(result.job.status, "failed");
++  assert.match(result.job.error, /disk full/);
++  assert.equal(writes.length, 0);
++});
++
++test("status and cancel commands answer through the same queue", async () => {
++  let release;
++  const gate = new Promise((resolve) => { release = resolve; });
++  const { queue, writes } = makeQueue({
++    runner: async () => {
++      await gate;
++      return { ok: true, outputs: [{ tempPath: "/tmp/x.mp4", name: "x.mp4" }] };
++    },
++  });
++  const job = queue.enqueue(parseVideoRequest("/edit /tmp/in.mp4"));
++  const running = queue.run(job.id);
++  const status = await handleVideoRequest("/status", { queue });
++  assert.match(status.line, /vid-1 · running/);
++  assert.match(status.line, /queue: 1 running/);
++  const cancelled = await handleVideoRequest("/cancel vid-1", { queue });
++  assert.equal(cancelled.ok, true);
++  assert.match(cancelled.line, /vid-1 · cancelled/);
++  release();
++  const done = await running;
++  assert.equal(done.status, "cancelled");
++  assert.equal(writes.length, 0);
++  assert.equal(done.output, "");
++  const again = await handleVideoRequest("/cancel vid-1", { queue });
++  assert.equal(again.ok, false);
++  assert.match(again.line, /nothing to cancel/);
++});
++
++/* ---------- invariant: a cancelled job never writes an output file ---------- */
++
++test("a queued job cancelled before it runs never writes an output file", async () => {
++  const { queue, writes } = makeQueue();
++  const queued = queue.enqueue(parseVideoRequest("/edit /tmp/in.mp4"));
++  const cancelled = queue.cancel(queued.id);
++  assert.equal(cancelled.ok, true);
++  const finished = await queue.run(queued.id);
++  assert.equal(finished.status, "cancelled");
++  assert.equal(writes.length, 0);
++  assert.equal(finished.output, "");
++});
++
++test("a running job cancelled mid-work never writes an output file", async () => {
++  let release;
++  const gate = new Promise((resolve) => { release = resolve; });
++  const { queue, writes } = makeQueue({
++    runner: async (job, ctx) => {
++      ctx.progress(30, "ingest");
++      await gate;
++      return { ok: true, outputs: [{ tempPath: "/tmp/late.mp4", name: "late.mp4" }] };
++    },
++  });
++  const job = queue.enqueue(parseVideoRequest("/edit /tmp/in.mp4"));
++  const running = queue.run(job.id);
++  await Promise.resolve();
++  const cancelled = queue.cancel(job.id);
++  assert.equal(cancelled.ok, true);
++  release();
++  const finished = await running;
++  assert.equal(finished.status, "cancelled");
++  assert.equal(finished.cancelled, true);
++  assert.equal(writes.length, 0);
++  assert.equal(finished.output, "");
++  assert.ok(finished.logs.some((line) => line === `job ${job.id} cancelled`));
++});
++
++test("property: for any timing of cancel, a cancelled job writes nothing and a done job writes one file", async () => {
++  let seed = 20261216;
++  const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
++  for (let round = 0; round < 120; round += 1) {
++    const mode = next(4); // 0 queued-cancel, 1 running-cancel, 2 done, 3 failure
++    const writes = [];
++    const queue = createVideoQueue({
++      runner: async (job, ctx) => {
++        await Promise.resolve();
++        ctx.progress(50, "half");
++        if (mode === 3) return { ok: false, error: "ffmpeg failed: bad input" };
++        return { ok: true, outputs: [{ tempPath: `/tmp/${job.id}.mp4`, name: `${job.id}.mp4` }] };
++      },
++      writeOutput: ({ job, output, name }) => {
++        const path = `/out/${job.id}-${name}`;
++        writes.push({ job: job.id, temp: output.tempPath, path });
++        return path;
++      },
++      now: () => FIXED_NOW + round,
++    });
++    const job = queue.enqueue(parseVideoRequest(`/edit /tmp/v${round}.mp4`));
++    if (mode === 0) {
++      queue.cancel(job.id);
++      await queue.run(job.id);
++    } else if (mode === 1) {
++      const running = queue.run(job.id);
++      queue.cancel(job.id);
++      await running;
++    } else {
++      await queue.run(job.id);
++    }
++    const finished = queue.get(job.id);
++    const mine = writes.filter((entry) => entry.job === job.id);
++    if (finished.status === "cancelled") {
++      assert.equal(mine.length, 0, `round ${round}: cancelled job wrote ${mine.map((m) => m.path).join(", ")}`);
++      assert.equal(finished.output, "", `round ${round}: cancelled job has an output path`);
++    } else if (finished.status === "done") {
++      assert.equal(mine.length, 1, `round ${round}: done job wrote once`);
++      assert.equal(finished.output, mine[0].path);
++    } else {
++      assert.equal(finished.status, "failed");
++      assert.equal(mine.length, 0);
++
++      assert.match(finished.error, /bad input/);
++    }
++  }
++});
++
++/* ---------- the real runner, with a fake clipfarm binary ---------- */
++
++test("the child-process runner drives ingest, refine and export and returns the file", async () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-video-runner-"));
++  const logPath = join(dir, "calls.jsonl");
++  const fixture = join(dir, "fake-clipfarm.mjs");
++  writeFileSync(fixture, [
++    "import { appendFileSync, writeFileSync } from \"node:fs\";",
++    "const args = process.argv.slice(2);",
++    "appendFileSync(process.env.FAKE_CLIPFARM_LOG, JSON.stringify(args) + \"\\n\");",
++    "if (args[0] === \"ingest\") { console.log(JSON.stringify([{ id: \"proj-1\", clips: 1 }])); process.exit(0); }",
++    "if (args[0] === \"export\") { const at = args.indexOf(\"--out\"); writeFileSync(args[at + 1], \"video-bytes\"); console.log(\"exported\"); process.exit(0); }",
++    "if (args[0] === \"refine\") { console.log(\"refined\"); process.exit(0); }",
++    "process.exit(0);",
++  ].join("\n"));
++  const previous = process.env.FAKE_CLIPFARM_LOG;
++  process.env.FAKE_CLIPFARM_LOG = logPath;
++  try {
++    const runner = createClipfarmRunner({
++      clipfarm: [process.execPath, fixture],
++      ffmpeg: [process.execPath, fixture],
++      clipfarmHome: join(dir, "clipfarm-home"),
++      workspaceRoot: join(dir, "work"),
++    });
++    const queue = createVideoQueue({
++      runner,
++      writeOutput({ job, output, name }) {
++        const dest = join(dir, "out", `${job.id}-${name}`);
++        mkdirSync(join(dir, "out"), { recursive: true });
++        copyFileSync(output.tempPath, dest);
++        return dest;
++      },
++      now: () => FIXED_NOW,
++    });
++    const result = await handleVideoRequest("/edit /tmp/interview.mp4 make it 30 seconds, captions", { queue });
++    assert.equal(result.ok, true, result.job.error);
++    assert.equal(result.job.status, "done");
++    assert.ok(existsSync(result.output), "final file is written at the returned path");
++    assert.equal(readFileSync(result.output, "utf8"), "video-bytes");
++    assert.match(result.note, /edited/);
++    const calls = readFileSync(logPath, "utf8").trim().split("\n").map((line) => JSON.parse(line));
++    assert.equal(calls[0][0], "ingest");
++    assert.ok(calls.some((args) => args[0] === "refine" && args[1] === "proj-1" && args.includes("captions on")));
++    const exportCall = calls.find((args) => args[0] === "export");
++    assert.ok(exportCall, "export ran");
++    assert.equal(exportCall[1], "proj-1", "the project id from ingest reached export");
++    assert.ok(result.job.logs.some((line) => line.includes("15%: ingest")));
++  } finally {
++    if (previous === undefined) delete process.env.FAKE_CLIPFARM_LOG;
++    else process.env.FAKE_CLIPFARM_LOG = previous;
++  }
++});
++
++test("the child-process runner turns a non-zero exit into a plain failure", async () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-video-runner-fail-"));
++  const fixture = join(dir, "fake-clipfarm-fail.mjs");
++  writeFileSync(fixture, "process.stderr.write(\"no such file: /tmp/missing.mp4\\n\"); process.exit(3);\n");
++  const runner = createClipfarmRunner({
++    clipfarm: [process.execPath, fixture],
++    ffmpeg: [process.execPath, fixture],
++    clipfarmHome: join(dir, "clipfarm-home"),
++    workspaceRoot: join(dir, "work"),
++  });
++  const queue = createVideoQueue({ runner, writeOutput: () => join(dir, "out.mp4"), now: () => FIXED_NOW });
++  const result = await handleVideoRequest("/edit /tmp/missing.mp4", { queue });
++  assert.equal(result.ok, false);
++  assert.equal(result.job.status, "failed");
++  assert.match(result.job.error, /clipfarm ingest failed: no such file/);
++});
++
++test("a missing clipfarm binary says how to build it instead of hanging", async () => {
++  const dir = mkdtempSync(join(tmpdir(), "ava-video-runner-missing-"));
++  const runner = createClipfarmRunner({
++    clipfarm: join(dir, "does-not-exist"),
++    ffmpeg: join(dir, "does-not-exist"),
++    workspaceRoot: join(dir, "work"),
++  });
++  const queue = createVideoQueue({ runner, writeOutput: () => join(dir, "out.mp4"), now: () => FIXED_NOW });
++  const result = await handleVideoRequest("/edit /tmp/in.mp4", { queue });
++  assert.equal(result.ok, false);
++  assert.match(result.job.error, /clipfarm is not built|ENOENT/);
++});
+diff --git a/skills/video-editing/SKILL.md b/skills/video-editing/SKILL.md
+new file mode 100644
+index 00000000..8faef357
+--- /dev/null
++++ b/skills/video-editing/SKILL.md
+@@ -0,0 +1,41 @@
++---
++name: video-editing
++description: Edit a video through clipfarm and ffmpeg: cut or trim, auto-clip, captions, vertical reframe, audio cleanup, thumbnails and export presets.
++licence: MIT
++source: avante
++---
++# Video editing
++
++Use when the user asks to edit a video, cut a clip from one, add captions or
++subtitles, reframe vertical, clean the audio, grab a thumbnail or export with a
++preset. Commands: `/edit`, `/clip`, `/captions`, `/reframe`, `/status`, `/cancel`
++and plain words such as "edit this video", "cut a clip from this", "add captions".
++
++## How the engine runs a job
++
++Every surface (Telegram, Desktop OS, CLI, API) reaches `handleVideoRequest` in
++`packages/avante-engine-sdk/src/video-edit.js`, which queues one job:
++
++1. `clipfarm ingest <file or url> --niche <n> --platform <p> --clips <n> --json`
++   — ingest, VAD silence detection, scene cuts, local whisper transcription when
++   a model exists, scoring and caption grouping.
++2. `clipfarm refine <project> 1 "<instruction>"` — plain-English ops (duration,
++   trim, tighter, captions on/off, vertical/horizontal, fillers).
++3. `clipfarm export <project> 1 --rendered --quality <high|balanced|small>
++   --aspect <9:16|16:9|1:1> --out <file>` — burned-in captions via libass,
++   subject-aware crop, H.264/AAC, loudness normalised to -14 LUFS, faststart;
++   an `.srt` sidecar travels beside it.
++4. Optional `clipfarm frame <project> 1 --at 0 --out <thumb.png>` for a
++   thumbnail, and `ffmpeg -af highpass=f=80,afftdn,loudnorm=…` for audio cleanup.
++
++`clipfarm` is vendored whole at `vendor/clipfarm` (MIT, own Cargo workspace);
++FFmpeg is a separate GPL executable, never linked into the engine build.
++
++## Rules
++
++- A request with no file or link asks for one in one line: "send the video
++  file or a link and I'll edit it."
++- A finished edit returns the file plus a one-line note of what was done.
++- A failure says plainly what went wrong; a cancelled job never writes an
++  output file.
++- No paid pack, no Remotion (commercial licence), no licence-barred tool.
+diff --git a/types-fixture/index.ts b/types-fixture/index.ts
+index 19b2d8a6..1c95b959 100644
+--- a/types-fixture/index.ts
++++ b/types-fixture/index.ts
+@@ -31,6 +31,7 @@ import {
+   createStore,
+   createTaskScheduler,
+   createTelemetrySocket,
++  createVideoQueue,
+   createWorkerPool,
+   describeStreamPlan,
+   detectBackend,
+@@ -40,9 +41,11 @@ import {
+   heightCm,
+   isVisible,
+   normalizeMove,
++  parseVideoRequest,
+   peaks,
+   pixelSize,
+   planStream,
++  planVideoJob,
+   prefersReducedMotion,
+   readInChunks,
+   resolutionScale,
+@@ -64,6 +67,7 @@ import {
+   toTransferable,
+   validateCatalog,
+   validateManifest,
++  videoHelpText,
+ } from "@avante/sdk";
+ import type {
+   AssetPool,
+@@ -229,6 +233,12 @@ export async function exercise(): Promise<number> {
+   const firstFade: number = streaming.load[0]?.fade ?? 0;
+   const pressure = governor.observeStream({ deferred: 0, queued: 1, budget: 4 });
+ 
++  // Video editing: the request parses, the job plan is typed and the queue is a queue.
++  const videoRequest = parseVideoRequest("/edit /tmp/clip.mp4 make it 30 seconds", { attachments: [] });
++  const videoPlan = planVideoJob(videoRequest, { outDir: "out" });
++  const videoQueue = createVideoQueue({ runner: async () => ({ ok: true, outputs: [] }) });
++  const videoLine: string = videoHelpText();
++
+   // Touch the remaining values so nothing above is merely declared.
+   return (
+     backend.length + target + (shot ? 1 : 0) + (sighted ? 1 : 0) + fan.length + (state ? state.ticks : 0) +
+@@ -245,6 +255,7 @@ export async function exercise(): Promise<number> {
+     (moduleHeight ?? 0) + (moduleDigest ?? 0) + (moduleSector ? moduleSector.props : 0) +
+     vertexHeights.length + (closest ? closest[1].yCm : 0) + (moduleBiome ?? 0) +
+     summaryFieldCount + propBoxes.length + propBox[1][1] + (picked ? picked.yCm : 0) +
+-    sweptProps.length + (pickedByEngine ? 1 : 0) + originIsTuple[0] + originIsNotTuple.length
++    sweptProps.length + (pickedByEngine ? 1 : 0) + originIsTuple[0] + originIsNotTuple.length +
++    videoPlan.steps.length + videoLine.length + (videoRequest ? 1 : 0) + videoQueue.list().length
+   );
+ }

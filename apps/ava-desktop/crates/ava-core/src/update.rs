@@ -36,7 +36,7 @@ pub fn preferred_asset_name(os: &str) -> &'static str {
 
 /// Pick the installer asset for a platform. An exact name wins; otherwise a
 /// single asset containing the platform word and an installer extension wins.
-pub fn asset_for_platform(release: &Release, os: &str) -> Option<&ReleaseAsset> {
+pub fn asset_for_platform<'a>(release: &'a Release, os: &str) -> Option<&'a ReleaseAsset> {
     let wanted = preferred_asset_name(os);
     if let Some(asset) = release.assets.iter().find(|a| a.name == wanted) {
         return Some(asset);
@@ -150,7 +150,8 @@ mod tests {
         #[test]
         fn an_asset_for_another_platform_is_never_chosen(name in "[a-z0-9.-]{1,30}", target in prop::sample::select(vec!["linux", "macos", "windows"])) {
             let other = match target { "linux" => "macos", "macos" => "windows", _ => "linux" };
-            let r = release("v9.9.9", &[&format!("ava-desktop-{other}.deb")]);
+            let other_name = format!("ava-desktop-{other}.deb");
+            let r = release("v9.9.9", &[other_name.as_str()]);
             // The exact preferred name check won't match and the keyword does not either.
             if !name.contains(target) {
                 let chosen = asset_for_platform(&r, target);

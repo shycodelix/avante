@@ -6,7 +6,7 @@
 //! what makes the "every runtime dependency is inside the installer" property
 //! testable on a clean machine with an empty environment.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::Read;
@@ -50,9 +50,12 @@ fn exe_suffix(os: &str) -> &'static str {
 pub fn requirements(os: &str) -> Vec<Requirement> {
     let exe = exe_suffix(os);
     let mut python = if os == "windows" {
-        vec!["fcc/python/python.exe".to_string(), "fcc/python/python3.14.exe".to_string()]
+        vec!["fcc/python/python.exe".to_string(), "fcc/python/python3.12.exe".to_string()]
     } else {
-        vec!["fcc/python/bin/python3.14".to_string(), "fcc/python/bin/python3".to_string()]
+        vec![
+            "fcc/python/bin/python3.12".to_string(),
+            "fcc/python/bin/python3".to_string(),
+        ]
     };
     let mut sidecar = vec![format!("bin/ava-engine-sidecar{exe}")];
     let mut ffmpeg = vec![format!("bin/ffmpeg{exe}")];
@@ -114,7 +117,7 @@ pub fn verify_bundle(root: &Path, os: &str) -> BundleReport {
     BundleReport { root: root.to_path_buf(), ok: missing.is_empty(), found, missing }
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ManifestFile {
     pub path: String,
     pub sha256: String,
@@ -123,7 +126,7 @@ pub struct ManifestFile {
     pub required: bool,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct BundleManifest {
     pub version: u32,
     pub platform: String,

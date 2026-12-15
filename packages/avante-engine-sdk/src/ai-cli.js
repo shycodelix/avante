@@ -21,6 +21,8 @@
 
 import { appendTurns, parseThread, turnsOf } from "./thread.js";
 import { projectBlock } from "./projects.js";
+import { rulesBlock } from "./rules-file.js";
+import { lessonBlock } from "./lessons.js";
 
 /** @type {CommandSchema[]} */
 export const COMMANDS = [
@@ -1014,6 +1016,9 @@ export const TELEGRAM_COMMANDS = [
   { id: "skills", summary: "The skill router: what a prompt auto-loads, by intent." },
   { id: "plugins", summary: "The seven runtime middleware plugins, with what each one decides." },
   { id: "awake", summary: "The keep-awake watchdog: /awake on, off or status." },
+  { id: "feed", summary: "Feed Ava a message, link, document, repo or screenshot note (/feed <thing>)." },
+  { id: "learn", summary: "Feed Ava material to learn from (/learn <thing>); only reviewed feeds feed answers." },
+  { id: "note", summary: "Keep a note as a feed (/note <text>); secrets are redacted." },
   { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
   { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
   { id: "report", summary: "The latest night runner report." },
@@ -1515,9 +1520,15 @@ export function botSystemPrompt(context = {}) {
   const memory = Array.isArray(context.memory) && context.memory.length
     ? ["What you already know (do not ask again):", ...context.memory.map((line) => `- ${line}`)].join("\n")
     : "";
+  // The user's standing rules and preferences, and the tips from earlier jobs,
+  // travel on every turn. The rules file is read at the entry point; lessons
+  // are tips, never commands.
+  const rules = rulesBlock(context.rules || "");
+  const lessons = lessonBlock(Array.isArray(context.lessons) ? context.lessons : context.lessons || "");
   return [
     BOT_PERSONA,
     "You are answering on Telegram, for the owner of this engine.",
+    rules,
     "Voice:",
     ...VOICE_RULES.map((rule) => `- ${rule}`),
     "Personality:",
@@ -1529,6 +1540,7 @@ export function botSystemPrompt(context = {}) {
     "Name the lane and the model that answered; the transport adds that line.",
     thread,
     memory,
+    lessons,
     "",
     "Facts:",
     [facts, projects].filter(Boolean).join("\n\n"),

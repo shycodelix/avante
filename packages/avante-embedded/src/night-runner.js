@@ -482,7 +482,7 @@ export function renderDoneMd({ task = "", files = [], changes = "", checks = [],
   ].join("\n");
 }
 
-export function renderReportMd({ day = "", wake = NIGHT_WAKE_DEFAULT, tasks = [], assumptions = [], morning = [], lanes = [], ended = "" } = {}) {
+export function renderReportMd({ day = "", wake = NIGHT_WAKE_DEFAULT, tasks = [], assumptions = [], morning = [], lanes = [], ended = "", landed = [], asked = [] } = {}) {
   const lines = [`# Night report — ${day || "night"}`, "", `wake: ${wake} ${NIGHT_TIMEZONE}${ended ? ` · ended: ${ended}` : ""}`, `lanes: ${lanes.join(", ") || "none"}`, ""];
   if (!tasks.length) lines.push("No task was picked tonight.", "");
   for (const task of tasks) {
@@ -492,6 +492,24 @@ export function renderReportMd({ day = "", wake = NIGHT_WAKE_DEFAULT, tasks = []
     lines.push(`- folder: ${task.dir || ""}`);
     if (task.files && task.files.length) lines.push(`- files: ${task.files.join(", ")}`);
     if (task.why) lines.push(`- why: ${task.why}`);
+    lines.push("");
+  }
+  if (landed.length) {
+    lines.push("## Landed changes");
+    for (const item of landed) {
+      const sha = item.sha || item.commit || "";
+      const title = scrubSecrets(String(item.title || "change"), []);
+      lines.push(`- ${sha} — ${title}${item.kind ? ` (${item.kind})` : ""} · revert: ${item.revert || `git revert ${sha}`}`);
+      if (item.files && item.files.length) lines.push(`  files: ${item.files.join(", ")}`);
+    }
+    lines.push("");
+  }
+  if (asked.length) {
+    lines.push("## Needs your decision");
+    for (const item of asked) {
+      const text = typeof item === "string" ? item : item.line || item.question || "";
+      if (text) lines.push(`- ${text}`);
+    }
     lines.push("");
   }
   if (assumptions.length) {
@@ -811,6 +829,7 @@ export function dryRunNight({ config = {}, sources = {}, now = Date.now(), lanes
     picked.idea ? `grill: ${GRILL_QUESTIONS.length} questions one at a time, unsupported answers marked assumption, then SPEC.md` : "grill: skipped",
     `build: run_minutes=${cfg.runMinutes}, max_tasks=${cfg.maxTasks}, lanes=${activeLanes.map((lane) => lane.id).join(" -> ") || "none"}`,
     `save: task folder ${cfg.out}/${day}/${slug} with its own local git repo; checkpoints every run, every 15 min, at 1% budget; REPORT.md rewritten each save`,
+    "self-improve: pick one queued or proposed improvement, build it in a branch/worktree, run npm test, land only when green, list it in the report with git revert",
     "safety: never push, deploy, publish, send, sign up or spend; taste and money wait for the morning report",
     `wake: ${cfg.wake} ${NIGHT_TIMEZONE} (${new Date(wakeAt).toISOString()})`,
   ];

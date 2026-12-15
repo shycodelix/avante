@@ -6,7 +6,7 @@
 use crate::process::{self, Resources, Sidecar};
 use ava_core::apps::{connect_app, disconnect_app, load_connected, load_registry, AppsRegistry, ConnectedMap};
 use ava_core::chat::ChatEngine;
-use ava_core::models::{self, lane_hint, load_fcc, load_policy, picker_rows, route_guard, FccConfig, Policy, Route};
+use ava_core::models::{lane_hint, load_fcc, load_policy, picker_rows, route_guard, FccConfig, Policy, Route};
 use ava_core::paths::UserPaths;
 use ava_core::theme;
 use ava_core::thread::{Entry, KEEP_TURNS};
@@ -40,14 +40,10 @@ fn rt(text: &str, size: f32, label_font: bool, rgb: [u8; 3]) -> RichText {
     RichText::new(text).font(font).color(c(rgb))
 }
 
-fn panel_frame(fill_rgb: [u8; 3]) -> egui::Frame {
-    egui::Frame::NONE.fill(c(fill_rgb))
-}
-
 fn card<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     egui::Frame::NONE
         .fill(c(theme::PAPER_RAISED))
-        .stroke(egui::Stroke::new(1.0, c(theme::LINE)))
+        .stroke(egui::Stroke::new(1.0_f32, c(theme::LINE)))
         .corner_radius(egui::CornerRadius::same(8))
         .inner_margin(egui::Margin::same(14))
         .show(ui, add)
@@ -81,22 +77,22 @@ fn apply_theme(ctx: &egui::Context) {
     visuals.extreme_bg_color = c(theme::PAPER_SUNK);
     visuals.faint_bg_color = c(theme::PAPER_RAISED);
     visuals.widgets.noninteractive.bg_fill = c(theme::PAPER_RAISED);
-    visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, c(theme::LINE));
-    visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, c(theme::INK));
+    visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, c(theme::LINE));
+    visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0_f32, c(theme::INK));
     visuals.widgets.inactive.bg_fill = c(theme::N800);
     visuals.widgets.inactive.weak_bg_fill = c(theme::PAPER_RAISED);
-    visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, c(theme::LINE));
-    visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, c(theme::INK));
+    visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0_f32, c(theme::LINE));
+    visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0_f32, c(theme::INK));
     visuals.widgets.hovered.bg_fill = c(theme::N700);
     visuals.widgets.hovered.weak_bg_fill = c(theme::N700);
-    visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, c(theme::SIGNAL));
-    visuals.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, c(theme::INK));
+    visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0_f32, c(theme::SIGNAL));
+    visuals.widgets.hovered.fg_stroke = egui::Stroke::new(1.0_f32, c(theme::INK));
     visuals.widgets.active.bg_fill = c(theme::MINT700);
     visuals.widgets.active.weak_bg_fill = c(theme::MINT700);
-    visuals.widgets.active.bg_stroke = egui::Stroke::new(1.0, c(theme::SIGNAL));
-    visuals.widgets.active.fg_stroke = egui::Stroke::new(1.0, c(theme::INK));
+    visuals.widgets.active.bg_stroke = egui::Stroke::new(1.0_f32, c(theme::SIGNAL));
+    visuals.widgets.active.fg_stroke = egui::Stroke::new(1.0_f32, c(theme::INK));
     visuals.selection.bg_fill = c(theme::N700);
-    visuals.selection.stroke = egui::Stroke::new(1.0, c(theme::SIGNAL));
+    visuals.selection.stroke = egui::Stroke::new(1.0_f32, c(theme::SIGNAL));
     style.visuals = visuals;
     style.spacing.item_spacing = egui::vec2(8.0, 8.0);
     style.spacing.button_padding = egui::vec2(12.0, 8.0);
@@ -371,7 +367,7 @@ impl AvaApp {
         Ok(app)
     }
 
-    pub fn attach(mut self, cc: &eframe::CreationContext<'_>) -> Self {
+    pub fn attach(self, cc: &eframe::CreationContext<'_>) -> Self {
         install_fonts(&cc.egui_ctx);
         apply_theme(&cc.egui_ctx);
         self
@@ -386,7 +382,7 @@ impl AvaApp {
     fn toast(&mut self, text: impl Into<String>) {
         let id = self.toast_seq;
         self.toast_seq += 1;
-        let text = text.to_string();
+        let text: String = text.into();
         let warn = text.starts_with("error")
             || text.contains("failed")
             || text.contains("unavailable")
@@ -806,7 +802,7 @@ impl AvaApp {
                         let border = egui::Color32::from_rgba_unmultiplied(border_rgb[0], border_rgb[1], border_rgb[2], alpha);
                         egui::Frame::NONE
                             .fill(fill)
-                            .stroke(egui::Stroke::new(1.0, border))
+                            .stroke(egui::Stroke::new(1.0_f32, border))
                             .corner_radius(egui::CornerRadius::same(8))
                             .inner_margin(egui::Margin::symmetric(12, 8))
                             .show(ui, |ui| {
@@ -973,7 +969,7 @@ impl AvaApp {
                     let border = if is_user { theme::LINE } else { theme::LINE_STRONG };
                     egui::Frame::NONE
                         .fill(c(fill))
-                        .stroke(egui::Stroke::new(1.0, c(border)))
+                        .stroke(egui::Stroke::new(1.0_f32, c(border)))
                         .corner_radius(egui::CornerRadius::same(8))
                         .inner_margin(egui::Margin::same(12))
                         .show(ui, |ui| {
@@ -1104,7 +1100,7 @@ impl AvaApp {
                     RichText::new(format!(
                         "{} · 127.0.0.1:{fcc_port} · {}",
                         if fcc_up { "up" } else if self.fcc_child.is_some() { "starting…" } else { "down" },
-                        "APINEX lanes call api.apinex.bond directly and only with free/ ids"
+                        "APINEX lanes are parked off by default (APINEX_ENABLED=1); free/ ids only when enabled"
                     ))
                     .font(font_ui(13.0))
                     .color(c(theme::INK_DIM)),
@@ -1223,7 +1219,7 @@ impl AvaApp {
             ui.add_space(8.0);
             card(ui, |ui| {
                 ui.label(rt("FCC ROUTES · WITH USE HINTS", 10.0, true, theme::INK_FAINT));
-                ui.label(rt("APINEX accepts only free/ model ids; every row below passes the guard", 8.0, true, theme::INK_FAINT));
+                ui.label(rt("APINEX is parked off by default (APINEX_ENABLED=1); its hard guard accepts only free/ model ids", 8.0, true, theme::INK_FAINT));
                 for row in &rows {
                     let route = routes.iter().find(|r| r.id == row.id);
                     let guard_ok = route.map(|r| route_guard(&self.fcc, r).is_ok()).unwrap_or(false);
@@ -1262,9 +1258,6 @@ impl AvaApp {
                 ui.label(rt("keys live at secrets/fcc.json (0600); values are never shown here", 8.0, true, theme::INK_FAINT));
                 ui.horizontal_wrapped(|ui| {
                     for provider in &providers {
-                        if provider.id == self.fcc.apinex.id && false {
-                            continue;
-                        }
                         let count = keys.get(&provider.id).map(|k| k.len()).unwrap_or(0);
                         let selected = self.key_provider == provider.id;
                         let text = format!("{} ({}){}", provider.name, provider.env, if count > 0 { format!(" · {count} key") } else { String::new() });
@@ -1428,7 +1421,6 @@ impl AvaApp {
             ui.add_space(8.0);
             for app in &apps {
                 let is_connected = connected.contains_key(&app.id);
-                let is_selected = self.app_selected == app.id;
                 card(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(rt(&app.id.to_uppercase(), 9.0, true, if is_connected { theme::SIGNAL } else { theme::INK_FAINT }));

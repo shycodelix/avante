@@ -101,7 +101,7 @@ fn doctor_doc(resources: &PathBuf) -> Value {
     })
 }
 
-fn handle_serve(mut input: impl BufRead, mut output: impl Write, args: &[String]) -> i32 {
+fn handle_serve(input: impl BufRead, mut output: impl Write, args: &[String]) -> i32 {
     let paths = data_paths(args);
     let mut chat = match ChatEngine::open(paths.clone()) {
         Ok(engine) => engine,
@@ -218,10 +218,13 @@ fn main() {
             let text = parse_flag(&args, "--text").unwrap_or_default();
             let paths = data_paths(&args);
             let day = day_string(ava_core::time::now_secs());
-            let result = paths.ensure().and_then(|_| {
-                let mut mem = ava_core::memory::Memory::open(paths.facts_file())?;
-                mem.save(&text, "user", &day)
-            });
+            let result = paths
+                .ensure()
+                .map_err(|e| format!("paths: cannot create the data folder: {e}"))
+                .and_then(|_| {
+                    let mut mem = ava_core::memory::Memory::open(paths.facts_file())?;
+                    mem.save(&text, "user", &day)
+                });
             match result {
                 Ok(id) => println!("{}", json!({"ok": true, "result": {"id": id}})),
                 Err(e) => {

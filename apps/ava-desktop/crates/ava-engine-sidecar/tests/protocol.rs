@@ -35,7 +35,13 @@ fn doctor_fails_an_empty_resource_folder_and_names_what_is_missing() {
     assert!(!out.status.success());
     let doc: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(doc["ok"], false);
-    let missing = doc["missing"].as_array().unwrap().join(",");
+    let missing = doc["missing"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|v| v.as_str())
+        .collect::<Vec<_>>()
+        .join(",");
     assert!(missing.contains("engine-sidecar"));
     assert!(missing.contains("ffmpeg"));
     assert!(missing.contains("fcc-python"));

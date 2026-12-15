@@ -81,6 +81,8 @@ const PARTS = [
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
   // Ava parity parts 1–7 last, so a failing part's own lines are the tail of the log.
   { id: "parity", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-parity-1-thread-memory.mjs", "scripts/test-ava-parity-2-watch-schedule.mjs", "scripts/test-ava-parity-3-apps.mjs", "scripts/test-ava-parity-4-browse-shop.mjs", "scripts/test-ava-parity-5-workspots.mjs", "scripts/test-ava-parity-6-voice.mjs", "scripts/test-ava-parity-7-desktop.mjs"] },
+  // R-112: feeds, the local knowledge index, lessons from jobs, the self-improvement loop and its five invariants.
+  { id: "self-develop", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-self-develop.mjs"] },
 ];
 
 const wanted = process.argv.slice(2);

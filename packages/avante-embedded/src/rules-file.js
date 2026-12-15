@@ -103,8 +103,9 @@ export function appendRule(text = "", { rule = "", source = "", day = "" } = {})
   if (containsSecret(String(rule ?? ""), [])) throw new Error("rules: a learned rule cannot hold a secret");
   const parsed = parseRulesFile(text);
   const fold = (value) => String(value).toLowerCase().replace(/\s+/g, " ").trim();
-  const existing = [...parsed.rules, ...parsed.preferences, ...parsed.learned].find((entry) => fold(entry) === fold(clean));
-  if (existing) return { text: String(text ?? ""), added: false, line: `- ${clean}`, rule: existing };
+  const bare = (value) => fold(value).replace(/\s*\([^()]*\)\s*$/, "");
+  const existing = [...parsed.rules, ...parsed.preferences, ...parsed.learned].find((entry) => bare(entry) === fold(clean));
+  if (existing) return { text: String(text ?? ""), added: false, line: `- ${clean}`, rule: clean };
   const tail = source ? ` (${scrubSecrets(source, [])}${day ? `, ${day}` : ""})` : day ? ` (${day})` : "";
   const line = `- ${clean}${tail}`;
   let raw = String(text ?? "").replace(/\r\n/g, "\n");

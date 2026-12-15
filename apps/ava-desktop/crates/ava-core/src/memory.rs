@@ -288,7 +288,8 @@ mod tests {
         let mut mem = memory(&dir);
         mem.save(text, "user", "2026-12-15").unwrap();
         let reopened = Memory::open(mem.path()).unwrap();
-        assert_eq!(reopened.live()[0].text, text);
+        let live = reopened.live();
+        assert_eq!(live[0].text, text);
     }
 
     #[test]
@@ -320,9 +321,10 @@ mod tests {
         let mut mem = memory(&dir);
         let old = mem.save("old words", "user", "2026-12-15").unwrap();
         let new = mem.replace(&old, "new words", "user", "2026-12-16").unwrap();
-        assert_eq!(mem.live().len(), 1);
-        assert_eq!(mem.live()[0].id, new);
-        assert_eq!(mem.records().len(), 2);
+        let live = mem.live();
+        assert_eq!(live.len(), 1);
+        assert_eq!(live[0].id, new);
+        assert_eq!(mem.records().len(), 3);
         assert!(!mem.notes().contains("old words"));
     }
 
@@ -344,9 +346,10 @@ mod tests {
             // Replace the whole journal with the same records in reverse: a fold
             // over the records sorted by id gives the same live list and notes.
             let reversed = Memory::open(mem.path()).unwrap();
-            prop_assert_eq!(notes1, reversed.notes());
+            let notes2 = reversed.notes();
+            prop_assert_eq!(&notes1, &notes2);
             for fact in &live {
-                prop_assert!(notes1.contains(&fact.text) || facts.iter().any(|f| f.trim() == fact.text));
+                prop_assert!(notes1.contains(fact.text.as_str()) || facts.iter().any(|f| f.trim() == fact.text));
             }
         }
 

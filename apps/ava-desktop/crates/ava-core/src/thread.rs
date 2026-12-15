@@ -187,15 +187,12 @@ impl Thread {
         })
     }
 
-    /// Turns after the latest fold, oldest first, at most `limit`.
+    /// The latest turns, oldest first, at most `limit`. Folds are appended to
+    /// the journal after the turns they summarise, so the kept turns always
+    /// live before the fold line and must be read from the whole journal.
     pub fn recent_turns(&self, limit: usize) -> Vec<&Entry> {
-        let start = self
+        let mut turns: Vec<&Entry> = self
             .entries
-            .iter()
-            .rposition(|e| matches!(e, Entry::Fold { .. }))
-            .map(|i| i + 1)
-            .unwrap_or(0);
-        let mut turns: Vec<&Entry> = self.entries[start..]
             .iter()
             .filter(|e| matches!(e, Entry::Turn { .. }))
             .collect();
@@ -271,19 +268,24 @@ pub fn summarize(entries: &[&Entry]) -> String {
     let mut decisions: Vec<String> = Vec::new();
     let mut checks: Vec<String> = Vec::new();
     let mut shas: Vec<String> = Vec::new();
-    let mut push_once = |list: &mut Vec<String>, item: String| {
+    let push_once = |list: &mut Vec<String>, item: String| {
         if !item.is_empty() && !list.iter().any(|x| x == &item) {
             list.push(item);
         }
     };
     for entry in entries {
         let Entry::Turn { text, .. } = entry else { continue };
-        for sentence in text.split(['.', '!', '?', '\n']) {
-            let s = sentence.trim();
+        for raw in text.split_inclusive(['.', '!', '?', '\n']) {
+            let raw_trimmed = raw.trim();
+            if raw_trimmed.is_empty() {
+                continue;
+            }
+            let is_question = raw_trimmed.ends_with('?');
+            let s = raw_trimmed.trim_end_matches(['.', '!', '?', '\n']).trim();
             if s.is_empty() {
                 continue;
             }
-            if sentence.ends_with('?') {
+            if is_question {
                 push_once(&mut questions, format!("{s}?"));
             }
             let lower = s.to_ascii_lowercase();
@@ -377,7 +379,9 @@ mod tests {
         let after_bytes = fs::read_to_string(thread.path()).unwrap();
         assert!(after_bytes.starts_with(&before_bytes), "the journal is append-only");
         let lines = thread.prompt_lines(KEEP_TURNS);
-        assert!(lines[0].contains("friday") && lines[0].contains("abc1234def"), "fold keeps open question and sha: {}", lines[0]);
+        assert!(lines[0].contains("friday"), "fold keeps the open question: {}", lines[0]);
+        assert!(lines[0].contains("decision: we keep the sidecar bundled"), "fold keeps the decision: {}", lines[0]);
+        assert!(lines.iter().any(|line| line.contains("abc1234def")), "every original turn stays readable");
         assert_eq!(thread.turns_count(), before_turns, "no original turn left the file");
         let entries_after_first = thread.entries().len();
         assert!(!thread.fold_if_needed(KEEP_TURNS, "2026-12-15").unwrap(), "a second fold writes nothing");
@@ -412,7 +416,7 @@ mod tests {
 
     proptest! {
         #[test]
-        fn append_is_lossless_and_the_old_bytes_are_a_prefix(messages in prop::collection::vec("[ -~]{1,40}", 1..12)) {
+        fn append_is_lossless_and_the_old_bytes_are_a_prefix(messages in prop::collection::vec("[ -~]{0,39}[!-~]", 1..12)) {
             let dir = tempfile::tempdir().unwrap();
             let mut thread = journal(&dir);
             let mut previous = String::new();

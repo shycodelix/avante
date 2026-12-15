@@ -15,7 +15,6 @@ fn print_json(value: &impl serde::Serialize) {
 }
 
 fn main() {
-    let started = Instant::now();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let data = UserPaths::discover();
     let res = process::Resources::discover();
@@ -57,7 +56,7 @@ fn main() {
         .position(|a| a == "--smoke-chat")
         .and_then(|at| args.get(at + 1))
         .cloned();
-    if let Some(text) = &smoke_text {
+    if smoke_text.is_some() {
         let report = process::doctor(&res, &data);
         if !report.ok {
             eprintln!("smoke: doctor failed: {}", report.problems.join(" | "));
@@ -68,6 +67,7 @@ fn main() {
         println!("smoke: doctor ok ({} checks)", report.checks.len());
     }
 
+    let started = Instant::now();
     let mut app = match app::AvaApp::open(data, res, smoke_text.clone()) {
         Ok(app) => app,
         Err(e) => {
@@ -80,7 +80,8 @@ fn main() {
     app.smoke_ok = Some(smoke_ok.clone());
     let icon = app::icon_data();
 
-    let options = eframe::NativeOptions {
+    #[allow(unused_mut)]
+    let mut options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("Ava")
             .with_inner_size(egui::vec2(1120.0, 760.0))
@@ -90,6 +91,10 @@ fn main() {
         persist_window: false,
         ..Default::default()
     };
+    #[cfg(feature = "wgpu-render")]
+    {
+        options.renderer = eframe::Renderer::Wgpu;
+    }
     let run = eframe::run_native(
         "Ava",
         options,

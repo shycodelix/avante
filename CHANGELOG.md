@@ -6,6 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- self-developing assistant with feeds, sourced index, lessons and self-improvement loop (431754f)
+- show the video-editing skill in the desktop OS BOTS and SESSIONS (d3e34eb)
 - pure Rust UI, core, sidecar and first CI check (f519266)
 - absorb clipfarm as an Ava skill and one video job path (77adece)
 - desktop GUI parity view model and preview (86a6c67)
@@ -109,6 +111,20 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- enable wgpu dx12 backend and keep recent turns after a fold (6425eae)
+- declare the X11/winit runtime libs in the .deb (299b102)
+- fold test checks the folded summary and the recent turns (26dbe78)
+- render Windows with wgpu Direct3D 12 (1bb45cd)
+- keep open questions in folds and ship all llama shared libs (3063490)
+- land the first Linux installer and fix Windows packaging (8e65256)
+- convert toast text with into and fix macro format args (030cec8)
+- convert toast text with into and fix macro format args (63121fa)
+- serialize the bundle manifest in tests and silence warnings (71cefae)
+- repair workspace test borrows and the sidecar protocol join (c9d37dc)
+- pin FCC on Python 3.12 and fix first build failures (f9a8af8)
+- dedupe learned rules by their bare text; publish the R-112 patch set (18a7364)
+- feedTurn accepts plain messages; scrub landed report titles (081a614)
+- name the update asset lifetime; keep CI green (18f6908)
 - refuse card numbers before redaction; page card keeps its path (4f18888)
 - parity test expectations, question words and narration regex (bf2be36)
 - reject out-of-range night picker index; dry run states safety rule (75fe333)
@@ -225,6 +241,22 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b301bbb)
+- rebuild the avante engine (58d3cff)
+- rebuild the avante engine (b94c8cf)
+- rebuild the avante engine (f45c0de)
+- rebuild the avante engine (29099c7)
+- rebuild the avante engine (587ca02)
+- rebuild the avante engine (42d262a)
+- rebuild the avante engine (913d1ec)
+- rebuild the avante engine (7c93b6c)
+- rebuild the avante engine (cf98283)
+- rebuild the avante engine (294d9a7)
+- rebuild the avante engine (c0679bd)
+- rebuild the avante engine (7d31b56)
+- rebuild the avante engine (7247039)
+- rebuild the avante engine (1ce2bcc)
+- rebuild the avante engine (1af2444)
 - rebuild the avante engine (0717440)
 - rebuild the avante engine (aefe3c3)
 - rebuild the avante engine (c9ce121)
@@ -594,6 +626,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- publish the absorb-clipfarm/0001 README and cutter (84492c0)
+- mark R-112 done and record the patch set proof (f57546f)
 - ledger rows R-104 to R-110 and patch sets (d2699aa)
 - roadmap times without seconds for the heartbeat guard (b2d5be2)
 - open the Ava desktop pass and its ledger row (37c4243)
@@ -694,6 +728,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- cut the absorb-clipfarm/0001 pass patches (1c4133e)
 - vendor the whole clipfarm repository at its pinned commit (5544a66)
 - add the whole-repo vendoring tool and pin (e392348)
 - remove temporary probe workflow (8ea6dcb)
@@ -743,4 +778,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1134 commits scanned -->
+<!-- 1188 commits scanned -->

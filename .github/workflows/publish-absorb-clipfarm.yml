@@ -1,0 +1,84 @@
+name: publish-absorb-clipfarm
+
+# Cuts patches/absorb-clipfarm/0001/*.patch from the exact pass commits on a
+# runner (this chat has no shell), proves each applies to its own parent, and
+# commits them back to master.
+on:
+  push:
+    paths:
+      - patches/absorb-clipfarm/0001/README.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-absorb-clipfarm
+  cancel-in-progress: false
+
+jobs:
+  cut:
+    name: Cut and prove the absorb-clipfarm patch set
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Cut the pass patches
+        run: |
+          set -euo pipefail
+          OUT=patches/absorb-clipfarm/0001
+          mkdir -p "$OUT"
+          rm -f "$OUT"/000*-*.patch
+          cut() {
+            name="$1"; first="$2"; second="${3:-$2}"
+            git diff --binary --no-color "$first" "$second" -- . ':(exclude).github/workflows/tmp-video-probe.yml' ':(exclude)patches/absorb-clipfarm' > "$OUT/$name"
+            echo "publish-absorb-clipfarm: $name $(wc -l < "$OUT/$name") lines"
+          }
+          cut 0001-vendor-tool.patch e392348^ e392348
+          cut 0002-vendor-clipfarm.patch 5544a66^ 5544a66
+          cut 0003-video-edit.patch 77adece^ 77adece
+          cut 0004-video-tests.patch 57c939a^ 57c939a
+          cut 0005-video-skills-count.patch aa32593^ aa32593
+          cut 0006-video-desktop-skill.patch d3e34eb^ d3e34eb
+          echo "publish-absorb-clipfarm: pass base 53351ae, first commit parent $(git rev-parse e392348^)"
+      - name: Prove each patch applies to its own parent
+        run: |
+          set -euo pipefail
+          OUT="$PWD/patches/absorb-clipfarm/0001"
+          for spec in "e392348^:0001-vendor-tool.patch" "5544a66^:0002-vendor-clipfarm.patch" "77adece^:0003-video-edit.patch" "57c939a^:0004-video-tests.patch" "aa32593^:0005-video-skills-count.patch" "d3e34eb^:0006-video-desktop-skill.patch"; do
+            rev="${spec%%:*}"
+            file="${spec##*:}"
+            dir=$(mktemp -d)
+            git archive "$rev" | tar -x -C "$dir"
+            git -C "$dir" init -q
+            if ! git -C "$dir" apply --check "$OUT/$file"; then
+              echo "::error::publish-absorb-clipfarm: $file does not apply to $rev"
+              rm -rf "$dir"
+              exit 1
+            fi
+            echo "publish-absorb-clipfarm: $file applies to $rev"
+            rm -rf "$dir"
+          done
+      - name: Commit the patch set
+        run: |
+          git config user.name "avante engine"
+          git config user.email "actions@users.noreply.github.com"
+          git add patches/absorb-clipfarm/0001/000*-*.patch
+          if git diff --cached --quiet; then
+            echo "publish-absorb-clipfarm: patches match what is committed"
+            exit 0
+          fi
+          git commit -m "chore(patches): cut the absorb-clipfarm/0001 pass patches"
+          for attempt in 1 2 3; do
+            echo "publish-absorb-clipfarm: push attempt $attempt of 3"
+            git fetch --force --quiet origin "master:refs/remotes/origin/master"
+            if git rebase --autostash origin/master && git push; then
+              exit 0
+            fi
+            git rebase --abort >/dev/null 2>&1 || true
+            sleep $((attempt * 5))
+          done
+          echo "::error::publish-absorb-clipfarm could not push the patch set after three tries"
+          exit 1
