@@ -1082,8 +1082,8 @@ export function withSkillLine(reply, picks) {
  */
 export function parseSkillsCommand(input) {
   const text = String(input || "").trim();
-  if (!/^skills\s*:/i.test(text)) return null;
-  const arg = text.replace(/^skills\s*:/i, "").trim().toLowerCase();
+  if (!/^\/?skills(?:\s*:|\s+|$)/i.test(text)) return null;
+  const arg = text.replace(/^\/?skills\s*:?/i, "").trim().toLowerCase();
   if (!arg || arg === "list") return { action: "list" };
   if (arg === "why") return { action: "why" };
   return { action: "unknown", arg };
@@ -1096,14 +1096,17 @@ export function skillsListReply(registry, { limit = 120 } = {}) {
   const counts = skills.reduce((out, skill) => {
     if (skill.source === "builtin") out.builtin += 1;
     else if (skill.source === "absorbed") out.absorbed += 1;
+    else if (skill.source === "vendored") out.vendored += 1;
     else out.own += 1;
     return out;
-  }, { own: 0, absorbed: 0, builtin: 0 });
+  }, { own: 0, absorbed: 0, vendored: 0, builtin: 0 });
   const lines = skills.slice(0, limit).map((skill) => {
     const scope = skill.scope === null ? "any repo" : skill.scope.join(", ");
-    return `${skill.name} — ${skill.cost} — ${scope}`;
+    return skill.source === "vendored"
+      ? `${skill.name} — ${skill.cost} — ${scope} — ${skill.repo} (${skill.licence})`
+      : `${skill.name} — ${skill.cost} — ${scope}`;
   });
-  const head = `${skills.length} skills: ${counts.own} mine, ${counts.absorbed} absorbed, ${counts.builtin} built in.`;
+  const head = `${skills.length} skills: ${counts.own} mine, ${counts.absorbed} absorbed, ${counts.vendored} vendored, ${counts.builtin} built in.`;
   return [head, ...lines].join("\n");
 }
 

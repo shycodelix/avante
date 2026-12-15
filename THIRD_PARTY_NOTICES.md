@@ -121,15 +121,25 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 
 ## Agent skills
 
-### Agent skill pack (eight skills)
+### Addy Osmani Agent Skills
 
 - Licence: MIT
-- Licence text: https://github.com/jakubkrehel/make-interfaces-feel-better/blob/main/LICENSE
-- Source: see .agents/skills/LOCK.json for all eight repositories
-- Copyright: the authors of each skill, as named in LOCK.json
+- Licence text: https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/LICENSE
+- Source: https://github.com/addyosmani/agent-skills
+- Copyright: Addy Osmani
 - Modified: no
-- Added: 2026-12-09
-- Note: Installed under .agents/skills and mirrored into every consumer. One entry, because one lock file names all eight and their licences.
+- Added: 2026-12-15
+- Note: Vendored whole at commit 57d90c8b288b6d87787e6451f24af6e095ef4488 in vendor/agent-skills with its LICENSE and AVANTE-PROVENANCE.md; loaded as Markdown skills in place, never copied into Avante's MIT source tree. Production-grade engineering skills for coding agents: review, testing, debugging, security, shipping and planning.
+
+### Anthropic Knowledge Work Plugins
+
+- Licence: Apache-2.0
+- Licence text: https://github.com/anthropics/knowledge-work-plugins/blob/f25a35d97b8f776bae5361a19172c4d23b7694d6/LICENSE
+- Source: https://github.com/anthropics/knowledge-work-plugins
+- Copyright: Anthropic
+- Modified: no
+- Added: 2026-12-15
+- Note: Vendored whole at commit f25a35d97b8f776bae5361a19172c4d23b7694d6 in vendor/knowledge-work-plugins with its LICENSE and AVANTE-PROVENANCE.md; loaded as Markdown skills in place, never copied into Avante's MIT source tree. Knowledge-worker plugins: engineering, design, data, sales, support, legal, finance, marketing, operations and productivity.
 
 ### Awesome Motion Design
 
@@ -170,6 +180,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-09
 - Note: Agent skill, vendored at e5d716e. Licence text: licences/cc-skills-LICENSE.txt.
+
+### Claude Quickstarts
+
+- Licence: MIT
+- Licence text: https://github.com/anthropics/claude-quickstarts/blob/e8af19b80b483eb805b54e1559a3498a32006535/LICENSE
+- Source: https://github.com/anthropics/claude-quickstarts
+- Copyright: Anthropic
+- Modified: no
+- Added: 2026-12-15
+- Note: Vendored whole at commit e8af19b80b483eb805b54e1559a3498a32006535 in vendor/claude-quickstarts with its LICENSE and AVANTE-PROVENANCE.md; loaded as Markdown skills in place, never copied into Avante's MIT source tree. Anthropic quickstart examples: customer support, financial data analyst, computer use, managed agents and RAG.
 
 ### extract-design-system
 
@@ -330,6 +350,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: yes
 - Added: 2026-12-15
 - Note: Design-method rules adapted into skills/absorbed/styleseed/SKILL.md.
+
+### wshobson/agents
+
+- Licence: MIT
+- Licence text: https://github.com/wshobson/agents/blob/ec7a90c03fcb6a453bf79e14de611b23d04c1c53/LICENSE
+- Source: https://github.com/wshobson/agents
+- Copyright: Seth Hobson
+- Modified: no
+- Added: 2026-12-15
+- Note: Vendored whole at commit ec7a90c03fcb6a453bf79e14de611b23d04c1c53 in vendor/agents with its LICENSE and AVANTE-PROVENANCE.md; loaded as Markdown skills in place, never copied into Avante's MIT source tree. Markdown plugins, agents, skills, commands, generators and evals for CLI agents.
 
 ## Code
 

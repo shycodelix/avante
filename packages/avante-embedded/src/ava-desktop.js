@@ -15,6 +15,7 @@
 
 import { scrubSecrets } from "./ava-secrets.js";
 import { manilaStamp, nextCronSlot } from "./reminders.js";
+import { desktopSkillList } from "./skills.js";
 
 export const DESKTOP_TABS = Object.freeze([
   Object.freeze({ id: "sessions", label: "SESSIONS" }),
@@ -198,6 +199,11 @@ export function botsList(bots = [], { active = "" } = {}) {
     model: clean(bot.model || "", 80),
     active: Boolean(active && (bot.id === active || bot.handle === active)),
   }));
+}
+
+/** The desktop chat's skill list: the same list Telegram, CLI and loops read. */
+export function desktopSkills(registry) {
+  return desktopSkillList(registry);
 }
 
 /**

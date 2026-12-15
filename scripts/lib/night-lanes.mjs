@@ -25,7 +25,7 @@ import { createLocalLaneClient, localLaneFrom } from "../../packages/avante-engi
 export { nightLanes };
 
 /** The prompt every night agent gets: the task, the rules, and where it stops. */
-export function buildAgentPrompt({ task = "", spec = "", notes = "", lane = null } = {}) {
+export function buildAgentPrompt({ task = "", spec = "", notes = "", lane = null, skills = [] } = {}) {
   return [
     "You are working on one night task in this folder only.",
     NIGHT_CONFIRM_RULE,
@@ -38,7 +38,8 @@ export function buildAgentPrompt({ task = "", spec = "", notes = "", lane = null
     spec ? `\nSPEC:\n${spec}` : "",
     notes ? `\nNOTES from the previous lane:\n${notes}` : "",
     lane ? `\nLANE: ${lane.name} (${lane.id})` : "",
-  ].filter(Boolean).join("\n");
+    ...(Array.isArray(skills) ? skills : []),
+  ].filter(Boolean).join("\n\n");
 }
 
 /** The headless command for a login lane; the prompt is passed as one argument. */

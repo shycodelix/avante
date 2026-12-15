@@ -93,6 +93,42 @@ script.
 - The night runner already landed at `ee207cd4` drives the loop; this pass adds
   the self-improvement step to its report and worker.
 
+## R-112 — Absorb four agent and skill repositories as separate parts (in progress)
+
+Goal: absorb `anthropics/claude-quickstarts` (MIT),
+`wshobson/agents` (MIT), `anthropics/knowledge-work-plugins` (Apache-2.0)
+and `addyosmani/agent-skills` (MIT) whole under `vendor/`, without copying any
+file into Avante's MIT source tree, and let Ava list and load their useful
+Markdown skills from the same registry on every entry point.
+
+- [ ] **R-112.1 — vendoring**: each repo whole at its pinned main commit in its
+own `vendor/<name>` folder with `LICENSE`, `AVANTE-PROVENANCE.md` and a sha256
+manifest in `registry/vendor-repos.json`; shared `scripts/vendor-agents.mjs`
+(`--from`, `--clone`, `--check`) and `.github/workflows/vendor-agents.yml`.
+- [ ] **R-112.2 — inventory**: `docs/absorb-agent-skills.md` with a table per
+repo for skills, agents, commands, plugins and quickstart apps, what Ava uses
+and what is reference only.
+- [ ] **R-112.3 — skill loading**: 69 useful skills registered with source
+repo, licence and path; `/skills` lists them; plain words like "use the review
+skill" pick one; Markdown is read in place; Telegram bot, Desktop OS chat, CLI
+and engine loops read the same list.
+- [ ] **R-112.4 — licence guard and proofs**: `check-absorb` refuses a repo
+with a non-permissive licence and any vendor file copied into MIT source;
+property tests for the four invariants; ledger row R-112; patch set
+`patches/absorb-agent-skills/0001/`.
+
+### Decisions recorded for this pass
+
+- No speed target: no speedup is claimed and no timing before/after was run.
+- No existing working code was deleted; the change cannot be halved because
+the vendor guard, provenance manifest, shared loader and entry-point picker are
+each required by the brief.
+- `docs/andrew-rules.md` is not present in the repository at the base commit;
+the standing rules read instead were `memory/rules.md`, `AGENTS.md` and
+`docs/roadmap.md`.
+- Vendored skills are loaded from their `vendor/.../SKILL.md` paths as-is; no
+Markdown or code from the four repos is copied into Avante's source tree.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

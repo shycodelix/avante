@@ -2,89 +2,3467 @@
   "version": 1,
   "note": "Seed registry for Ava. Each skill is data: when to use it, what it costs, where it may run. The router reads this file. Adding a skill is an edit here, never a code change.",
   "skills": [
-    {"name": "ponytail", "when": "a change should be the smallest one that works; refactor, cleanup, dependency choice, complaints about bloat", "keywords": ["smallest", "simplest", "yagni", "bloat", "over-engineer", "clean up", "refactor"], "cost": "cheap", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": ["avante", "shycodelix-site", "clipfarm", "avanteesports"]},
-    {"name": "caveman", "when": "Andy asks for terse output, or the work is a status line only", "keywords": ["caveman", "be brief", "less tokens", "terse"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "user", "scope": null},
-    {"name": "using-superpowers", "when": "a new task starts and the right skill is not obvious; first pass of discovery", "keywords": ["start", "which skill", "unsure", "new task"], "cost": "cheap", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": null},
-    {"name": "grill-me", "when": "a plan or design must be stress-tested before code is written", "keywords": ["grill", "stress-test", "critique the plan", "push back", "sharpen"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": null},
-    {"name": "tdd", "when": "a bug fix or a feature where a test can be written first", "keywords": ["tdd", "test-first", "red-green", "regression test"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": ["avante", "shycodelix-site", "clipfarm", "avanteesports"]},
-    {"name": "frontend-design", "group": "screen", "when": "new UI, a screen, a layout, a visual direction for the site or the desktop OS", "keywords": ["ui", "interface", "layout", "screen", "design", "redesign"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": ["avante", "shycodelix-site"]},
-    {"name": "impeccable", "group": "screen", "when": "pixel detail on an existing interface: spacing, type, states, hairlines, motion", "keywords": ["spacing", "typography", "pixel", "polish", "detail"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": ["avante", "shycodelix-site"]},
-    {"name": "unslop", "when": "a screen looks AI-made: purple gradients, glows, emoji labels, tracked uppercase, blobs", "keywords": ["unslop", "ai-looking", "vibecoded", "generic", "gradient text"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": ["avante", "shycodelix-site"]},
-    {"name": "make-interfaces-feel-better", "when": "an interface works but feels flat or cheap to use", "keywords": ["feel", "flat", "cheap", "lifeless", "micro-interaction"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": ["avante", "shycodelix-site"]},
-    {"name": "better-design", "when": "the taste question is broad: art direction, brand feel, a whole page", "keywords": ["art direction", "brand", "look and feel", "vibe"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": ["avante", "shycodelix-site", "avanteesports"]},
-    {"name": "design-taste-frontend", "when": "a design judgement must be made explicit for front-end code", "keywords": ["taste", "judgement", "front-end design"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": ["shycodelix-site"]},
-    {"name": "extract-design-system", "when": "tokens, scales or a component table must come out of an existing screen", "keywords": ["tokens", "design system", "scale", "component list"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": ["avante", "shycodelix-site"]},
-    {"name": "ui-ux-pro-max", "when": "a UI needs a full UX pass: hierarchy, flow, states, empty states", "keywords": ["ux", "flow", "hierarchy", "usability"], "cost": "heavy", "applies_to": ["chat", "command"], "source": "user", "scope": ["avante", "shycodelix-site"]},
-    {"name": "pixelfx", "when": "a shader, gradient background, grain or post effect must be written by hand", "keywords": ["shader", "glsl", "grain", "noise", "post effect", "gradient"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": ["avante", "shycodelix-site"]},
-    {"name": "remocn", "when": "after-effects style motion or a title sequence is wanted on the site", "keywords": ["motion", "remotion", "title", "composition", "animation"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": ["avante", "shycodelix-site"]},
-    {"name": "spotkit", "when": "a spot illustration or a small asset must be drawn in SVG", "keywords": ["svg", "icon", "illustration", "spot"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "user", "scope": ["avante", "shycodelix-site"]},
-    {"name": "rust-anything", "when": "Rust or WASM code in the engine crate: build, wasm-bindgen, benches, memory", "keywords": ["rust", "wasm", "cargo", "wasm-bindgen", "crate"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": ["avante", "clipfarm"]},
-    {"name": "golang-code-style", "when": "Go code is written or reviewed", "keywords": ["go", "golang"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "user", "scope": null},
-    {"name": "reverse-engineer-anything", "when": "behaviour must be understood from a compiled artifact, a bundle or a closed page", "keywords": ["reverse", "decompile", "bundle", "how does it work", "inspect"], "cost": "heavy", "applies_to": ["chat", "command"], "source": "user", "scope": null},
-    {"name": "agent-reach", "when": "content must be read from 小红书, B站, X, Reddit, YouTube, GitHub, V2EX, 雪球, LinkedIn, Instagram or 小宇宙", "keywords": ["xiaohongshu", "bilibili", "twitter", "reddit", "youtube", "v2ex", "xueqiu", "linkedin", "instagram", "小宇宙", "读帖", "字幕"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": null},
-    {"name": "last30days", "when": "a question needs recent material: what changed in the last month on a topic", "keywords": ["recent", "latest", "last 30 days", "news"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": null},
-    {"name": "scraping-official", "when": "a site must be read at scale or on a schedule, politely and within its rules", "keywords": ["scrape", "crawl", "extract pages"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": null},
-    {"name": "claude-memory-curator", "when": "long-term notes must be tidied, merged or pruned", "keywords": ["memory", "notes", "remember", "forget", "curate"], "cost": "cheap", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": null},
-    {"name": "100x", "when": "a task should be pushed to a much better result than asked for", "keywords": ["100x", "better", "push it", "excellent"], "cost": "heavy", "applies_to": ["chat"], "source": "user", "scope": null},
-    {"name": "gstack", "when": "a whole feature must be planned as a stack of layers before code", "keywords": ["stack", "layers", "plan the build"], "cost": "normal", "applies_to": ["chat"], "source": "user", "scope": null},
-    {"name": "karpaty-llm-wiki", "when": "the model pool, lanes or provider behaviour must be explained or changed", "keywords": ["llm", "model", "lane", "provider", "openrouter"], "cost": "cheap", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": ["avante"]},
-    {"name": "replica-architect", "when": "a system's architecture must be reproduced or reviewed as a whole", "keywords": ["architecture", "system design", "replicate"], "cost": "normal", "applies_to": ["chat"], "source": "user", "scope": ["avante"]},
-    {"name": "replica-backend", "when": "server routes, API shape or data access must be reproduced", "keywords": ["backend", "api", "route", "database"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": ["avante"]},
-    {"name": "replica-build", "when": "a build, bundle or release pipeline must be reproduced", "keywords": ["build", "pipeline", "release", "bundle"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": ["avante", "shycodelix-site"]},
-    {"name": "replica-design", "when": "a design must be reproduced from a reference screen", "keywords": ["replicate design", "match this screen", "reference"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": ["shycodelix-site"]},
-    {"name": "replica-entrepreneur", "when": "a product or pricing decision must be reasoned like a founder", "keywords": ["pricing", "product", "business", "strategy"], "cost": "normal", "applies_to": ["chat"], "source": "user", "scope": null},
-    {"name": "replica-recon", "when": "a target must be surveyed before any change: routes, files, entry points", "keywords": ["recon", "survey", "map the repo", "explore"], "cost": "cheap", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": ["avante", "shycodelix-site", "clipfarm", "avanteesports"]},
-    {"name": "scrolltide-ai-studio", "when": "a scroll-driven story or a long landing sequence must be built", "keywords": ["scroll", "story", "landing", "sequence"], "cost": "normal", "applies_to": ["chat", "command"], "source": "user", "scope": ["shycodelix-site"]},
-    {"name": "setup-matt-pocock-skills", "when": "a repo must be configured for the engineering skill set: tracker, triage labels, domain docs", "keywords": ["setup repo", "triage labels", "domain docs", "issue tracker"], "cost": "cheap", "applies_to": ["command"], "source": "user", "scope": ["avante"]},
-    {"name": "phaser:game-setup-and-config", "when": "a Phaser game is created or its config changes", "keywords": ["phaser", "game config", "scene config"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:game-object-components", "when": "Phaser sprites, containers or components are added", "keywords": ["phaser", "sprite", "container", "component"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:physics-arcade", "when": "arcade physics: collide, overlap, velocity, gravity", "keywords": ["arcade physics", "collide", "overlap", "velocity"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:physics-matter", "when": "matter physics: bodies, constraints, joints", "keywords": ["matter", "rigid body", "constraint"], "cost": "normal", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:animations", "when": "frame or tween animation in Phaser", "keywords": ["animation", "tween", "frame"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:tweens", "when": "tween chains, easing and timelines", "keywords": ["tween", "ease", "timeline"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:audio-and-sound", "when": "game sound or music", "keywords": ["audio", "sound", "music"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:cameras", "when": "camera follow, zoom, shake, bounds", "keywords": ["camera", "follow", "zoom"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:input-keyboard-mouse-touch", "when": "player input: keys, pointer, touch", "keywords": ["input", "keyboard", "mouse", "touch", "controls"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:loading-assets", "when": "preload, loader progress, asset packs", "keywords": ["preload", "loader", "assets"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:game-assets", "when": "free game art or audio must be chosen, and its licence checked", "keywords": ["asset", "cc0", "kenney", "quaternius", "license"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:sprites-and-images", "when": "sprite sheets, atlases, image rendering", "keywords": ["sprite sheet", "atlas", "image"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:tilemaps", "when": "tile maps, layers, collision layers", "keywords": ["tilemap", "tileset", "layer"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:particles", "when": "particle emitters", "keywords": ["particle", "emitter"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:graphics-and-shapes", "when": "drawn shapes, lines, paths", "keywords": ["graphics", "shape", "line"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:filters-and-postfx", "when": "filters, blend modes, post effects", "keywords": ["filter", "blend", "postfx", "glow"], "cost": "normal", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:render-textures", "when": "render to a texture, dynamic canvas", "keywords": ["render texture", "canvas", "dynamic"], "cost": "normal", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:text-and-bitmaptext", "when": "game text, bitmap fonts", "keywords": ["text", "bitmaptext", "font"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:scale-and-responsive", "when": "game canvas must fit a phone, a desktop or a foldable", "keywords": ["scale", "responsive", "resize", "fit"], "cost": "cheap", "applies_to": ["chat", "command", "heartbeat"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:scenes", "when": "scene flow, transitions, pause and resume", "keywords": ["scene", "transition", "pause"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:events-system", "when": "game events, emitters, cross-scene signals", "keywords": ["events", "emitter", "signal"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:data-manager", "when": "game state storage, registry, save data", "keywords": ["registry", "save", "state", "data"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:time-and-timers", "when": "timers, clocks, cooldowns", "keywords": ["timer", "clock", "cooldown"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:groups-and-containers", "when": "object groups, containers, pooling", "keywords": ["group", "container", "pool"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:geometry-and-math", "when": "vectors, angles, distance, interpolation", "keywords": ["vector", "angle", "math", "lerp"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:curves-and-paths", "when": "splines, paths, movement along a curve", "keywords": ["curve", "spline", "path"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:actions-and-utilities", "when": "common game actions and helpers", "keywords": ["action", "utility", "helper"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:v3-to-v4-migration", "when": "Phaser 3 code must move to Phaser 4", "keywords": ["phaser 3", "phaser 4", "migrate"], "cost": "normal", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "phaser:v4-new-features", "when": "a Phaser 4 feature is used", "keywords": ["phaser 4", "new feature", "v4"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante"]},
-    {"name": "threejs:threejs-setup", "when": "a three.js scene is created", "keywords": ["three.js", "threejs", "webgl scene"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante", "shycodelix-site"]},
-    {"name": "threejs:threejs-performance", "when": "a three.js scene is slow, or draw calls and post passes must be cut", "keywords": ["three.js performance", "draw calls", "fps", "post pass"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "builtin", "scope": ["avante", "shycodelix-site"]},
-    {"name": "threejs:threejs-input", "when": "pointer, orbit or raycast input in three.js", "keywords": ["three.js input", "raycast", "orbit"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "builtin", "scope": ["avante", "shycodelix-site"]},
-    {"name": "ios:imessage-extension-ui", "when": "an iMessage extension screen is built", "keywords": ["imessage", "ios extension"], "cost": "normal", "applies_to": ["chat", "command"], "source": "builtin", "scope": null},
-    {"name": "motion-design", "when": "timing, easing, choreography and Disney principles for UI motion", "keywords": ["motion design", "easing", "choreography", "disney principles"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "absorbed", "scope": null, "file": "skills/absorbed/motion-design/SKILL.md"},
-    {"name": "motion-skills", "when": "kinetic type, lower thirds, data-viz and explainer motion graphics", "keywords": ["motion skills", "motion graphics", "lower third", "kinetic type", "data-viz"], "cost": "normal", "applies_to": ["chat", "command"], "source": "absorbed", "scope": null, "file": "skills/absorbed/motion-skills/SKILL.md"},
-    {"name": "styleseed", "when": "a page or component needs a design method and interaction pattern", "keywords": ["styleseed", "design method", "interaction pattern"], "cost": "normal", "applies_to": ["chat", "command"], "source": "absorbed", "scope": null, "file": "skills/absorbed/styleseed/SKILL.md"},
-    {"name": "motion-anything", "when": "a feeling or intent must become a restrained motion recipe", "keywords": ["motion anything", "motion recipe", "soft landing", "make it snap"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "absorbed", "scope": null, "file": "skills/absorbed/motion-anything/SKILL.md"},
-    {"name": "imagegen", "when": "a new bitmap asset or image prompt is needed", "keywords": ["imagegen", "image generation", "generate an image", "bitmap asset"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "absorbed", "scope": null, "file": "skills/absorbed/imagegen/SKILL.md"},
-    {"name": "hatch-pet", "when": "a small pet or avatar sprite is built", "keywords": ["hatch pet", "hatch-pet", "pet sprite", "avatar sprite"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "absorbed", "scope": null, "file": "skills/absorbed/hatch-pet/SKILL.md"},
-    {"name": "speech", "when": "text becomes spoken audio, voiceover or narration", "keywords": ["speech", "tts", "text to speech", "voiceover", "narration"], "cost": "normal", "applies_to": ["chat", "command"], "source": "absorbed", "scope": null, "file": "skills/absorbed/speech/SKILL.md"},
-    {"name": "whisper", "when": "voice notes or reel captions need local speech-to-text", "keywords": ["whisper", "voice note", "caption cues", "speech to text", "transcribe"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "absorbed", "scope": null, "file": "skills/absorbed/whisper/SKILL.md"},
-    {"name": "video-use", "when": "clipfarm cuts a long recording into short useful clips", "keywords": ["video-use", "video use", "clip cut", "cut clips"], "cost": "normal", "applies_to": ["chat", "command"], "source": "absorbed", "scope": ["clipfarm"], "file": "skills/absorbed/video-use/SKILL.md"},
-    {"name": "rea-video", "when": "clipfarm plans a reel with a hook and beat sheet", "keywords": ["rea-video", "rea video", "reel", "beat sheet"], "cost": "normal", "applies_to": ["chat", "command"], "source": "absorbed", "scope": ["clipfarm"], "file": "skills/absorbed/rea-video/SKILL.md"},
-    {"name": "game-studio", "when": "a small game runs the design, build, playtest, capture loop", "keywords": ["game studio", "game-studio", "playtest", "high scores", "game loop"], "cost": "normal", "applies_to": ["chat", "command"], "source": "absorbed", "scope": ["avante"], "file": "skills/absorbed/game-studio/SKILL.md"},
-    {"name": "hyperframes", "when": "an HTML video composition needs a deterministic timeline", "keywords": ["hyperframes", "html video", "render composition"], "cost": "heavy", "applies_to": ["chat", "command"], "source": "absorbed", "scope": ["avante", "clipfarm"], "file": "skills/absorbed/hyperframes/SKILL.md"},
-    {"name": "huashu-motion", "when": "a motion explainer needs a story-first shot plan", "keywords": ["huashu", "motion explainer", "explainer story", "through-line"], "cost": "normal", "applies_to": ["chat", "command"], "source": "absorbed", "scope": null, "file": "skills/absorbed/huashu-motion/SKILL.md"},
-    {"name": "open-3d-skills", "when": "a Three.js scene needs lighting, materials and controls", "keywords": ["open 3d", "three.js scene", "3d asset", "orbit controls"], "cost": "normal", "applies_to": ["chat", "command"], "source": "absorbed", "scope": ["avante", "shycodelix-site"], "file": "skills/absorbed/open-3d-skills/SKILL.md"},
-    {"name": "mengto-web-design", "when": "a page looks like a generic AI template and needs a direction", "keywords": ["design slop", "ai design slop", "no-ai-design-slop", "web design direction"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "absorbed", "scope": null, "file": "skills/absorbed/mengto-web-design/SKILL.md"},
-    {"name": "mengto-threejs", "when": "a Three.js object needs clear key, rim and fill lighting", "keywords": ["light a threejs", "lighting three.js", "three point lighting", "rim light"], "cost": "cheap", "applies_to": ["chat", "command"], "source": "absorbed", "scope": ["avante", "shycodelix-site"], "file": "skills/absorbed/mengto-threejs/SKILL.md"},
-    {"name": "video-editing", "when": "a video must be edited: cut or trim, auto-clip, captions, vertical reframe, audio cleanup, thumbnails or export presets", "keywords": ["edit this video", "cut a clip", "add captions", "trim video", "reframe", "video-editing", "video", "clip", "captions", "subtitles", "thumbnail", "export preset", "audio cleanup", "silence", "scene detection"], "cost": "normal", "applies_to": ["chat", "command", "heartbeat"], "source": "user", "scope": null, "file": "skills/video-editing/SKILL.md"}
+    {
+      "name": "ponytail",
+      "when": "a change should be the smallest one that works; refactor, cleanup, dependency choice, complaints about bloat",
+      "keywords": [
+        "smallest",
+        "simplest",
+        "yagni",
+        "bloat",
+        "over-engineer",
+        "clean up",
+        "refactor"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site",
+        "clipfarm",
+        "avanteesports"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "caveman",
+      "when": "Andy asks for terse output, or the work is a status line only",
+      "keywords": [
+        "caveman",
+        "be brief",
+        "less tokens",
+        "terse"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "using-superpowers",
+      "when": "a new task starts and the right skill is not obvious; first pass of discovery",
+      "keywords": [
+        "start",
+        "which skill",
+        "unsure",
+        "new task"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "grill-me",
+      "when": "a plan or design must be stress-tested before code is written",
+      "keywords": [
+        "grill",
+        "stress-test",
+        "critique the plan",
+        "push back",
+        "sharpen"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "tdd",
+      "when": "a bug fix or a feature where a test can be written first",
+      "keywords": [
+        "tdd",
+        "test-first",
+        "red-green",
+        "regression test"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site",
+        "clipfarm",
+        "avanteesports"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "frontend-design",
+      "group": "screen",
+      "when": "new UI, a screen, a layout, a visual direction for the site or the desktop OS",
+      "keywords": [
+        "ui",
+        "interface",
+        "layout",
+        "screen",
+        "design",
+        "redesign"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "impeccable",
+      "group": "screen",
+      "when": "pixel detail on an existing interface: spacing, type, states, hairlines, motion",
+      "keywords": [
+        "spacing",
+        "typography",
+        "pixel",
+        "polish",
+        "detail"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "unslop",
+      "when": "a screen looks AI-made: purple gradients, glows, emoji labels, tracked uppercase, blobs",
+      "keywords": [
+        "unslop",
+        "ai-looking",
+        "vibecoded",
+        "generic",
+        "gradient text"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "make-interfaces-feel-better",
+      "when": "an interface works but feels flat or cheap to use",
+      "keywords": [
+        "feel",
+        "flat",
+        "cheap",
+        "lifeless",
+        "micro-interaction"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "better-design",
+      "when": "the taste question is broad: art direction, brand feel, a whole page",
+      "keywords": [
+        "art direction",
+        "brand",
+        "look and feel",
+        "vibe"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site",
+        "avanteesports"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "design-taste-frontend",
+      "when": "a design judgement must be made explicit for front-end code",
+      "keywords": [
+        "taste",
+        "judgement",
+        "front-end design"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "extract-design-system",
+      "when": "tokens, scales or a component table must come out of an existing screen",
+      "keywords": [
+        "tokens",
+        "design system",
+        "scale",
+        "component list"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "when": "a UI needs a full UX pass: hierarchy, flow, states, empty states",
+      "keywords": [
+        "ux",
+        "flow",
+        "hierarchy",
+        "usability"
+      ],
+      "cost": "heavy",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "pixelfx",
+      "when": "a shader, gradient background, grain or post effect must be written by hand",
+      "keywords": [
+        "shader",
+        "glsl",
+        "grain",
+        "noise",
+        "post effect",
+        "gradient"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "remocn",
+      "when": "after-effects style motion or a title sequence is wanted on the site",
+      "keywords": [
+        "motion",
+        "remotion",
+        "title",
+        "composition",
+        "animation"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "spotkit",
+      "when": "a spot illustration or a small asset must be drawn in SVG",
+      "keywords": [
+        "svg",
+        "icon",
+        "illustration",
+        "spot"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "rust-anything",
+      "when": "Rust or WASM code in the engine crate: build, wasm-bindgen, benches, memory",
+      "keywords": [
+        "rust",
+        "wasm",
+        "cargo",
+        "wasm-bindgen",
+        "crate"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "clipfarm"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "golang-code-style",
+      "when": "Go code is written or reviewed",
+      "keywords": [
+        "go",
+        "golang"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "reverse-engineer-anything",
+      "when": "behaviour must be understood from a compiled artifact, a bundle or a closed page",
+      "keywords": [
+        "reverse",
+        "decompile",
+        "bundle",
+        "how does it work",
+        "inspect"
+      ],
+      "cost": "heavy",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "agent-reach",
+      "when": "content must be read from 小红书, B站, X, Reddit, YouTube, GitHub, V2EX, 雪球, LinkedIn, Instagram or 小宇宙",
+      "keywords": [
+        "xiaohongshu",
+        "bilibili",
+        "twitter",
+        "reddit",
+        "youtube",
+        "v2ex",
+        "xueqiu",
+        "linkedin",
+        "instagram",
+        "小宇宙",
+        "读帖",
+        "字幕"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "last30days",
+      "when": "a question needs recent material: what changed in the last month on a topic",
+      "keywords": [
+        "recent",
+        "latest",
+        "last 30 days",
+        "news"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "scraping-official",
+      "when": "a site must be read at scale or on a schedule, politely and within its rules",
+      "keywords": [
+        "scrape",
+        "crawl",
+        "extract pages"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "claude-memory-curator",
+      "when": "long-term notes must be tidied, merged or pruned",
+      "keywords": [
+        "memory",
+        "notes",
+        "remember",
+        "forget",
+        "curate"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "100x",
+      "when": "a task should be pushed to a much better result than asked for",
+      "keywords": [
+        "100x",
+        "better",
+        "push it",
+        "excellent"
+      ],
+      "cost": "heavy",
+      "applies_to": [
+        "chat"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "gstack",
+      "when": "a whole feature must be planned as a stack of layers before code",
+      "keywords": [
+        "stack",
+        "layers",
+        "plan the build"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "karpaty-llm-wiki",
+      "when": "the model pool, lanes or provider behaviour must be explained or changed",
+      "keywords": [
+        "llm",
+        "model",
+        "lane",
+        "provider",
+        "openrouter"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "replica-architect",
+      "when": "a system's architecture must be reproduced or reviewed as a whole",
+      "keywords": [
+        "architecture",
+        "system design",
+        "replicate"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat"
+      ],
+      "source": "user",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "replica-backend",
+      "when": "server routes, API shape or data access must be reproduced",
+      "keywords": [
+        "backend",
+        "api",
+        "route",
+        "database"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "replica-build",
+      "when": "a build, bundle or release pipeline must be reproduced",
+      "keywords": [
+        "build",
+        "pipeline",
+        "release",
+        "bundle"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "replica-design",
+      "when": "a design must be reproduced from a reference screen",
+      "keywords": [
+        "replicate design",
+        "match this screen",
+        "reference"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "replica-entrepreneur",
+      "when": "a product or pricing decision must be reasoned like a founder",
+      "keywords": [
+        "pricing",
+        "product",
+        "business",
+        "strategy"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat"
+      ],
+      "source": "user",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "replica-recon",
+      "when": "a target must be surveyed before any change: routes, files, entry points",
+      "keywords": [
+        "recon",
+        "survey",
+        "map the repo",
+        "explore"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": [
+        "avante",
+        "shycodelix-site",
+        "clipfarm",
+        "avanteesports"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "scrolltide-ai-studio",
+      "when": "a scroll-driven story or a long landing sequence must be built",
+      "keywords": [
+        "scroll",
+        "story",
+        "landing",
+        "sequence"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "setup-matt-pocock-skills",
+      "when": "a repo must be configured for the engineering skill set: tracker, triage labels, domain docs",
+      "keywords": [
+        "setup repo",
+        "triage labels",
+        "domain docs",
+        "issue tracker"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "command"
+      ],
+      "source": "user",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:game-setup-and-config",
+      "when": "a Phaser game is created or its config changes",
+      "keywords": [
+        "phaser",
+        "game config",
+        "scene config"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:game-object-components",
+      "when": "Phaser sprites, containers or components are added",
+      "keywords": [
+        "phaser",
+        "sprite",
+        "container",
+        "component"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:physics-arcade",
+      "when": "arcade physics: collide, overlap, velocity, gravity",
+      "keywords": [
+        "arcade physics",
+        "collide",
+        "overlap",
+        "velocity"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:physics-matter",
+      "when": "matter physics: bodies, constraints, joints",
+      "keywords": [
+        "matter",
+        "rigid body",
+        "constraint"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:animations",
+      "when": "frame or tween animation in Phaser",
+      "keywords": [
+        "animation",
+        "tween",
+        "frame"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:tweens",
+      "when": "tween chains, easing and timelines",
+      "keywords": [
+        "tween",
+        "ease",
+        "timeline"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:audio-and-sound",
+      "when": "game sound or music",
+      "keywords": [
+        "audio",
+        "sound",
+        "music"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:cameras",
+      "when": "camera follow, zoom, shake, bounds",
+      "keywords": [
+        "camera",
+        "follow",
+        "zoom"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:input-keyboard-mouse-touch",
+      "when": "player input: keys, pointer, touch",
+      "keywords": [
+        "input",
+        "keyboard",
+        "mouse",
+        "touch",
+        "controls"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:loading-assets",
+      "when": "preload, loader progress, asset packs",
+      "keywords": [
+        "preload",
+        "loader",
+        "assets"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:game-assets",
+      "when": "free game art or audio must be chosen, and its licence checked",
+      "keywords": [
+        "asset",
+        "cc0",
+        "kenney",
+        "quaternius",
+        "license"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:sprites-and-images",
+      "when": "sprite sheets, atlases, image rendering",
+      "keywords": [
+        "sprite sheet",
+        "atlas",
+        "image"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:tilemaps",
+      "when": "tile maps, layers, collision layers",
+      "keywords": [
+        "tilemap",
+        "tileset",
+        "layer"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:particles",
+      "when": "particle emitters",
+      "keywords": [
+        "particle",
+        "emitter"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:graphics-and-shapes",
+      "when": "drawn shapes, lines, paths",
+      "keywords": [
+        "graphics",
+        "shape",
+        "line"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:filters-and-postfx",
+      "when": "filters, blend modes, post effects",
+      "keywords": [
+        "filter",
+        "blend",
+        "postfx",
+        "glow"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:render-textures",
+      "when": "render to a texture, dynamic canvas",
+      "keywords": [
+        "render texture",
+        "canvas",
+        "dynamic"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:text-and-bitmaptext",
+      "when": "game text, bitmap fonts",
+      "keywords": [
+        "text",
+        "bitmaptext",
+        "font"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:scale-and-responsive",
+      "when": "game canvas must fit a phone, a desktop or a foldable",
+      "keywords": [
+        "scale",
+        "responsive",
+        "resize",
+        "fit"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:scenes",
+      "when": "scene flow, transitions, pause and resume",
+      "keywords": [
+        "scene",
+        "transition",
+        "pause"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:events-system",
+      "when": "game events, emitters, cross-scene signals",
+      "keywords": [
+        "events",
+        "emitter",
+        "signal"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:data-manager",
+      "when": "game state storage, registry, save data",
+      "keywords": [
+        "registry",
+        "save",
+        "state",
+        "data"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:time-and-timers",
+      "when": "timers, clocks, cooldowns",
+      "keywords": [
+        "timer",
+        "clock",
+        "cooldown"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:groups-and-containers",
+      "when": "object groups, containers, pooling",
+      "keywords": [
+        "group",
+        "container",
+        "pool"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:geometry-and-math",
+      "when": "vectors, angles, distance, interpolation",
+      "keywords": [
+        "vector",
+        "angle",
+        "math",
+        "lerp"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:curves-and-paths",
+      "when": "splines, paths, movement along a curve",
+      "keywords": [
+        "curve",
+        "spline",
+        "path"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:actions-and-utilities",
+      "when": "common game actions and helpers",
+      "keywords": [
+        "action",
+        "utility",
+        "helper"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:v3-to-v4-migration",
+      "when": "Phaser 3 code must move to Phaser 4",
+      "keywords": [
+        "phaser 3",
+        "phaser 4",
+        "migrate"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "phaser:v4-new-features",
+      "when": "a Phaser 4 feature is used",
+      "keywords": [
+        "phaser 4",
+        "new feature",
+        "v4"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "threejs:threejs-setup",
+      "when": "a three.js scene is created",
+      "keywords": [
+        "three.js",
+        "threejs",
+        "webgl scene"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "threejs:threejs-performance",
+      "when": "a three.js scene is slow, or draw calls and post passes must be cut",
+      "keywords": [
+        "three.js performance",
+        "draw calls",
+        "fps",
+        "post pass"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "threejs:threejs-input",
+      "when": "pointer, orbit or raycast input in three.js",
+      "keywords": [
+        "three.js input",
+        "raycast",
+        "orbit"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "ios:imessage-extension-ui",
+      "when": "an iMessage extension screen is built",
+      "keywords": [
+        "imessage",
+        "ios extension"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "builtin",
+      "scope": null,
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "registry/skills.json"
+    },
+    {
+      "name": "motion-design",
+      "when": "timing, easing, choreography and Disney principles for UI motion",
+      "keywords": [
+        "motion design",
+        "easing",
+        "choreography",
+        "disney principles"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "absorbed",
+      "scope": null,
+      "file": "skills/absorbed/motion-design/SKILL.md",
+      "repo": "LottieFiles/motion-design-skill",
+      "licence": "MIT",
+      "path": "skills/absorbed/motion-design/SKILL.md"
+    },
+    {
+      "name": "motion-skills",
+      "when": "kinetic type, lower thirds, data-viz and explainer motion graphics",
+      "keywords": [
+        "motion skills",
+        "motion graphics",
+        "lower third",
+        "kinetic type",
+        "data-viz"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": null,
+      "file": "skills/absorbed/motion-skills/SKILL.md",
+      "repo": "iart-ai/motion-skills",
+      "licence": "MIT",
+      "path": "skills/absorbed/motion-skills/SKILL.md"
+    },
+    {
+      "name": "styleseed",
+      "when": "a page or component needs a design method and interaction pattern",
+      "keywords": [
+        "styleseed",
+        "design method",
+        "interaction pattern"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": null,
+      "file": "skills/absorbed/styleseed/SKILL.md",
+      "repo": "bitjaru/styleseed",
+      "licence": "MIT",
+      "path": "skills/absorbed/styleseed/SKILL.md"
+    },
+    {
+      "name": "motion-anything",
+      "when": "a feeling or intent must become a restrained motion recipe",
+      "keywords": [
+        "motion anything",
+        "motion recipe",
+        "soft landing",
+        "make it snap"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": null,
+      "file": "skills/absorbed/motion-anything/SKILL.md",
+      "repo": "nexu-io/motion-anything",
+      "licence": "Apache-2.0",
+      "path": "skills/absorbed/motion-anything/SKILL.md"
+    },
+    {
+      "name": "imagegen",
+      "when": "a new bitmap asset or image prompt is needed",
+      "keywords": [
+        "imagegen",
+        "image generation",
+        "generate an image",
+        "bitmap asset"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "absorbed",
+      "scope": null,
+      "file": "skills/absorbed/imagegen/SKILL.md",
+      "repo": "openai/skills",
+      "licence": "Apache-2.0",
+      "path": "skills/absorbed/imagegen/SKILL.md"
+    },
+    {
+      "name": "hatch-pet",
+      "when": "a small pet or avatar sprite is built",
+      "keywords": [
+        "hatch pet",
+        "hatch-pet",
+        "pet sprite",
+        "avatar sprite"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": null,
+      "file": "skills/absorbed/hatch-pet/SKILL.md",
+      "repo": "openai/skills",
+      "licence": "Apache-2.0",
+      "path": "skills/absorbed/hatch-pet/SKILL.md"
+    },
+    {
+      "name": "speech",
+      "when": "text becomes spoken audio, voiceover or narration",
+      "keywords": [
+        "speech",
+        "tts",
+        "text to speech",
+        "voiceover",
+        "narration"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": null,
+      "file": "skills/absorbed/speech/SKILL.md",
+      "repo": "openai/skills",
+      "licence": "Apache-2.0",
+      "path": "skills/absorbed/speech/SKILL.md"
+    },
+    {
+      "name": "whisper",
+      "when": "voice notes or reel captions need local speech-to-text",
+      "keywords": [
+        "whisper",
+        "voice note",
+        "caption cues",
+        "speech to text",
+        "transcribe"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "absorbed",
+      "scope": null,
+      "file": "skills/absorbed/whisper/SKILL.md",
+      "repo": "openai/whisper",
+      "licence": "MIT",
+      "path": "skills/absorbed/whisper/SKILL.md"
+    },
+    {
+      "name": "video-use",
+      "when": "clipfarm cuts a long recording into short useful clips",
+      "keywords": [
+        "video-use",
+        "video use",
+        "clip cut",
+        "cut clips"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": [
+        "clipfarm"
+      ],
+      "file": "skills/absorbed/video-use/SKILL.md",
+      "repo": "browser-use/video-use",
+      "licence": "MIT",
+      "path": "skills/absorbed/video-use/SKILL.md"
+    },
+    {
+      "name": "rea-video",
+      "when": "clipfarm plans a reel with a hook and beat sheet",
+      "keywords": [
+        "rea-video",
+        "rea video",
+        "reel",
+        "beat sheet"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": [
+        "clipfarm"
+      ],
+      "file": "skills/absorbed/rea-video/SKILL.md",
+      "repo": "JuneYaooo/rea-video",
+      "licence": "Apache-2.0",
+      "path": "skills/absorbed/rea-video/SKILL.md"
+    },
+    {
+      "name": "game-studio",
+      "when": "a small game runs the design, build, playtest, capture loop",
+      "keywords": [
+        "game studio",
+        "game-studio",
+        "playtest",
+        "high scores",
+        "game loop"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": [
+        "avante"
+      ],
+      "file": "skills/absorbed/game-studio/SKILL.md",
+      "repo": "openai/plugins",
+      "licence": "MIT",
+      "path": "skills/absorbed/game-studio/SKILL.md"
+    },
+    {
+      "name": "hyperframes",
+      "when": "an HTML video composition needs a deterministic timeline",
+      "keywords": [
+        "hyperframes",
+        "html video",
+        "render composition"
+      ],
+      "cost": "heavy",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": [
+        "avante",
+        "clipfarm"
+      ],
+      "file": "skills/absorbed/hyperframes/SKILL.md",
+      "repo": "heygen-com/hyperframes",
+      "licence": "Apache-2.0",
+      "path": "skills/absorbed/hyperframes/SKILL.md"
+    },
+    {
+      "name": "huashu-motion",
+      "when": "a motion explainer needs a story-first shot plan",
+      "keywords": [
+        "huashu",
+        "motion explainer",
+        "explainer story",
+        "through-line"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": null,
+      "file": "skills/absorbed/huashu-motion/SKILL.md",
+      "repo": "alchaincyf/huashu-motion",
+      "licence": "MIT",
+      "path": "skills/absorbed/huashu-motion/SKILL.md"
+    },
+    {
+      "name": "open-3d-skills",
+      "when": "a Three.js scene needs lighting, materials and controls",
+      "keywords": [
+        "open 3d",
+        "three.js scene",
+        "3d asset",
+        "orbit controls"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "file": "skills/absorbed/open-3d-skills/SKILL.md",
+      "repo": "Moh4696/open-3d-skills",
+      "licence": "MIT",
+      "path": "skills/absorbed/open-3d-skills/SKILL.md"
+    },
+    {
+      "name": "mengto-web-design",
+      "when": "a page looks like a generic AI template and needs a direction",
+      "keywords": [
+        "design slop",
+        "ai design slop",
+        "no-ai-design-slop",
+        "web design direction"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": null,
+      "file": "skills/absorbed/mengto-web-design/SKILL.md",
+      "repo": "MengTo/Skills",
+      "licence": "MIT",
+      "path": "skills/absorbed/mengto-web-design/SKILL.md"
+    },
+    {
+      "name": "mengto-threejs",
+      "when": "a Three.js object needs clear key, rim and fill lighting",
+      "keywords": [
+        "light a threejs",
+        "lighting three.js",
+        "three point lighting",
+        "rim light"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command"
+      ],
+      "source": "absorbed",
+      "scope": [
+        "avante",
+        "shycodelix-site"
+      ],
+      "file": "skills/absorbed/mengto-threejs/SKILL.md",
+      "repo": "MengTo/Skills",
+      "licence": "MIT",
+      "path": "skills/absorbed/mengto-threejs/SKILL.md"
+    },
+    {
+      "name": "video-editing",
+      "when": "a video must be edited: cut or trim, auto-clip, captions, vertical reframe, audio cleanup, thumbnails or export presets",
+      "keywords": [
+        "edit this video",
+        "cut a clip",
+        "add captions",
+        "trim video",
+        "reframe",
+        "video-editing",
+        "video",
+        "clip",
+        "captions",
+        "subtitles",
+        "thumbnail",
+        "export preset",
+        "audio cleanup",
+        "silence",
+        "scene detection"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "user",
+      "scope": null,
+      "file": "skills/video-editing/SKILL.md",
+      "repo": "shycodelix/avante",
+      "licence": "MIT",
+      "path": "skills/video-editing/SKILL.md"
+    },
+    {
+      "name": "quickstart-first-run",
+      "when": "a computer-use quickstart needs its first run and setup checks",
+      "keywords": [
+        "first-run",
+        "computer-use quickstart",
+        "quickstart setup"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/claude-quickstarts",
+      "licence": "MIT",
+      "path": "vendor/claude-quickstarts/computer-use-best-practices/.claude/skills/first-run/SKILL.md",
+      "aliases": [
+        "first run"
+      ]
+    },
+    {
+      "name": "quickstart-verify-computer",
+      "when": "a computer-use demo needs its verification checklist",
+      "keywords": [
+        "verify computer use",
+        "quickstart verify",
+        "computer-use demo"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/claude-quickstarts",
+      "licence": "MIT",
+      "path": "vendor/claude-quickstarts/computer-use-demo/.claude/skills/verify/SKILL.md",
+      "aliases": [
+        "verify computer"
+      ]
+    },
+    {
+      "name": "quickstart-verify-copilot",
+      "when": "a CopilotKit or AG-UI quickstart needs verification",
+      "keywords": [
+        "verify copilot kit",
+        "copilot quickstart",
+        "ag-ui verify"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/claude-quickstarts",
+      "licence": "MIT",
+      "path": "vendor/claude-quickstarts/managed-agents/copilot-kit-ag-ui/.claude/skills/verify/SKILL.md",
+      "aliases": [
+        "verify copilot"
+      ]
+    },
+    {
+      "name": "quickstart-policy-advisor",
+      "when": "a sandbox policy or OpenShell policy needs advice",
+      "keywords": [
+        "openshell policy",
+        "sandbox policy advisor",
+        "policy advisor"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/claude-quickstarts",
+      "licence": "MIT",
+      "path": "vendor/claude-quickstarts/managed-agents/self-hosted-sandboxes/openshell-policy/sandbox/openshell-skills/policy-advisor/SKILL.md",
+      "aliases": [
+        "policy advisor"
+      ]
+    },
+    {
+      "name": "accessibility-engineering",
+      "when": "building or changing an interface that must be accessible",
+      "keywords": [
+        "accessibility engineering",
+        "wcag compliance",
+        "keyboard navigation"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/accessibility-engineering/SKILL.md",
+      "aliases": [
+        "accessibility"
+      ]
+    },
+    {
+      "name": "api-and-interface-design",
+      "when": "designing or changing an API or interface contract",
+      "keywords": [
+        "api interface design",
+        "interface contract",
+        "api contract"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/api-and-interface-design/SKILL.md",
+      "aliases": [
+        "api design"
+      ]
+    },
+    {
+      "name": "browser-testing-with-devtools",
+      "when": "testing a page in a real browser with devtools",
+      "keywords": [
+        "browser testing",
+        "devtools",
+        "page inspection"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/browser-testing-with-devtools/SKILL.md",
+      "aliases": [
+        "browser testing"
+      ]
+    },
+    {
+      "name": "ci-cd-and-automation",
+      "when": "setting up or fixing continuous integration and delivery",
+      "keywords": [
+        "ci cd automation",
+        "continuous delivery",
+        "pipeline automation"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/ci-cd-and-automation/SKILL.md",
+      "aliases": [
+        "ci cd"
+      ]
+    },
+    {
+      "name": "code-review-and-quality",
+      "when": "reviewing a diff or pull request for correctness and quality",
+      "keywords": [
+        "code review",
+        "review this diff",
+        "pull request review",
+        "review code"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/code-review-and-quality/SKILL.md",
+      "aliases": [
+        "review",
+        "code review",
+        "review skill"
+      ]
+    },
+    {
+      "name": "code-simplification",
+      "when": "reducing duplication and dead code without changing behaviour",
+      "keywords": [
+        "code simplification",
+        "reduce duplication",
+        "dead code"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/code-simplification/SKILL.md",
+      "aliases": [
+        "simplification"
+      ]
+    },
+    {
+      "name": "constraint-driven-development",
+      "when": "building under explicit constraints and limits",
+      "keywords": [
+        "constraint driven development",
+        "explicit constraints",
+        "work within constraints"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/constraint-driven-development/SKILL.md",
+      "aliases": [
+        "constraint driven"
+      ]
+    },
+    {
+      "name": "context-engineering",
+      "when": "selecting and shaping context for an agent turn",
+      "keywords": [
+        "context engineering",
+        "prompt context",
+        "context budget"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/context-engineering/SKILL.md",
+      "aliases": [
+        "context engineering"
+      ]
+    },
+    {
+      "name": "debugging-and-error-recovery",
+      "when": "tracking down a failure to its root cause and recovering",
+      "keywords": [
+        "root cause",
+        "test fails",
+        "error recovery",
+        "debugging guide"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/debugging-and-error-recovery/SKILL.md",
+      "aliases": [
+        "debug",
+        "debugging"
+      ]
+    },
+    {
+      "name": "deprecation-and-migration",
+      "when": "removing an old API, feature or system safely",
+      "keywords": [
+        "deprecation",
+        "remove old api",
+        "feature migration"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/deprecation-and-migration/SKILL.md",
+      "aliases": [
+        "migration"
+      ]
+    },
+    {
+      "name": "documentation-and-adrs",
+      "when": "recording decisions and keeping docs aligned with code",
+      "keywords": [
+        "documentation and adrs",
+        "architecture decision record",
+        "docs drift"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/documentation-and-adrs/SKILL.md",
+      "aliases": [
+        "adr",
+        "documentation"
+      ]
+    },
+    {
+      "name": "doubt-driven-development",
+      "when": "adversarially reviewing a non-trivial decision before it stands",
+      "keywords": [
+        "doubt driven development",
+        "adversarial review",
+        "challenge the decision"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/doubt-driven-development/SKILL.md",
+      "aliases": [
+        "doubt driven"
+      ]
+    },
+    {
+      "name": "frontend-ui-engineering",
+      "when": "building a production user interface",
+      "keywords": [
+        "frontend ui engineering",
+        "accessible ui",
+        "responsive ui"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/frontend-ui-engineering/SKILL.md",
+      "aliases": [
+        "frontend engineering"
+      ]
+    },
+    {
+      "name": "git-workflow-and-versioning",
+      "when": "choosing a git workflow, branch or commit strategy",
+      "keywords": [
+        "git workflow",
+        "branching strategy",
+        "commit strategy"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/git-workflow-and-versioning/SKILL.md",
+      "aliases": [
+        "git workflow"
+      ]
+    },
+    {
+      "name": "idea-refine",
+      "when": "sharpening a rough idea into an actionable concept",
+      "keywords": [
+        "idea refine",
+        "sharpen idea",
+        "rough concept"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/idea-refine/SKILL.md",
+      "aliases": [
+        "idea refine"
+      ]
+    },
+    {
+      "name": "incremental-implementation",
+      "when": "delivering a change in thin verifiable slices",
+      "keywords": [
+        "incremental implementation",
+        "thin slices",
+        "small batches"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/incremental-implementation/SKILL.md",
+      "aliases": [
+        "incremental"
+      ]
+    },
+    {
+      "name": "interview-me",
+      "when": "clarifying what the person actually wants before building",
+      "keywords": [
+        "interview me",
+        "clarify requirements",
+        "ask about the goal"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/interview-me/SKILL.md",
+      "aliases": [
+        "interview me"
+      ]
+    },
+    {
+      "name": "observability-and-instrumentation",
+      "when": "adding logging, metrics and traces to production code",
+      "keywords": [
+        "observability",
+        "instrumentation",
+        "logging metrics traces"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/observability-and-instrumentation/SKILL.md",
+      "aliases": [
+        "instrumentation"
+      ]
+    },
+    {
+      "name": "performance-optimization",
+      "when": "optimizing slow frontend, backend, query or database work",
+      "keywords": [
+        "performance optimization",
+        "optimize performance",
+        "slow query"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/performance-optimization/SKILL.md",
+      "aliases": [
+        "performance"
+      ]
+    },
+    {
+      "name": "planning-and-task-breakdown",
+      "when": "breaking a spec into ordered tasks",
+      "keywords": [
+        "task breakdown",
+        "plan tasks",
+        "ordered steps"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/planning-and-task-breakdown/SKILL.md",
+      "aliases": [
+        "planning"
+      ]
+    },
+    {
+      "name": "security-and-hardening",
+      "when": "hardening code and auditing an input handler",
+      "keywords": [
+        "security hardening",
+        "vulnerability audit",
+        "input validation security"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/security-and-hardening/SKILL.md",
+      "aliases": [
+        "security"
+      ]
+    },
+    {
+      "name": "shipping-and-launch",
+      "when": "preparing a production launch and checking what is needed",
+      "keywords": [
+        "shipping and launch",
+        "production launch",
+        "launch checklist"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/shipping-and-launch/SKILL.md",
+      "aliases": [
+        "ship it",
+        "launch"
+      ]
+    },
+    {
+      "name": "source-driven-development",
+      "when": "grounding an implementation decision in official documentation",
+      "keywords": [
+        "source driven development",
+        "official docs",
+        "verify against documentation"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/source-driven-development/SKILL.md",
+      "aliases": [
+        "source driven"
+      ]
+    },
+    {
+      "name": "spec-driven-development",
+      "when": "writing a specification before a significant change",
+      "keywords": [
+        "spec driven development",
+        "write a spec first",
+        "specification before coding"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/spec-driven-development/SKILL.md",
+      "aliases": [
+        "spec driven"
+      ]
+    },
+    {
+      "name": "test-driven-development",
+      "when": "driving logic or bug fixes with a failing test first",
+      "keywords": [
+        "test driven development",
+        "red green refactor",
+        "write a failing test",
+        "tdd"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/test-driven-development/SKILL.md",
+      "aliases": [
+        "tdd"
+      ]
+    },
+    {
+      "name": "using-agent-skills",
+      "when": "starting a session and deciding which skill to use",
+      "keywords": [
+        "using agent skills",
+        "discover skills",
+        "skill selection"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "addyosmani/agent-skills",
+      "licence": "MIT",
+      "path": "vendor/agent-skills/skills/using-agent-skills/SKILL.md",
+      "aliases": [
+        "using skills"
+      ]
+    },
+    {
+      "name": "ticket-triage",
+      "when": "triaging and routing a customer support ticket",
+      "keywords": [
+        "ticket triage",
+        "support ticket",
+        "triage ticket"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/customer-support/skills/ticket-triage/SKILL.md",
+      "aliases": [
+        "ticket triage"
+      ]
+    },
+    {
+      "name": "customer-escalation",
+      "when": "handling an escalated customer issue",
+      "keywords": [
+        "customer escalation",
+        "escalate customer",
+        "angry customer"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/customer-support/skills/customer-escalation/SKILL.md",
+      "aliases": [
+        "escalation"
+      ]
+    },
+    {
+      "name": "data-visualization",
+      "when": "choosing and building a clear data visualisation",
+      "keywords": [
+        "data visualization",
+        "chart design",
+        "visualize data"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/data/skills/data-visualization/SKILL.md",
+      "aliases": [
+        "data viz"
+      ]
+    },
+    {
+      "name": "statistical-analysis",
+      "when": "running a statistical analysis and checking significance",
+      "keywords": [
+        "statistical analysis",
+        "statistics test",
+        "significance"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/data/skills/statistical-analysis/SKILL.md",
+      "aliases": [
+        "statistics"
+      ]
+    },
+    {
+      "name": "design-critique",
+      "when": "giving a structured critique of a design",
+      "keywords": [
+        "design critique",
+        "critique design",
+        "design feedback"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/design/skills/design-critique/SKILL.md",
+      "aliases": [
+        "design review"
+      ]
+    },
+    {
+      "name": "accessibility-review",
+      "when": "reviewing a design for accessibility",
+      "keywords": [
+        "accessibility review",
+        "a11y review",
+        "inclusive design review"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/design/skills/accessibility-review/SKILL.md",
+      "aliases": [
+        "a11y review"
+      ]
+    },
+    {
+      "name": "design-system",
+      "when": "defining or extending a design system and its tokens",
+      "keywords": [
+        "design system",
+        "design tokens",
+        "component library rules"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/design/skills/design-system/SKILL.md",
+      "aliases": [
+        "design system"
+      ]
+    },
+    {
+      "name": "ux-copy",
+      "when": "writing or reviewing interface copy and microcopy",
+      "keywords": [
+        "ux copy",
+        "microcopy",
+        "interface copy"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/design/skills/ux-copy/SKILL.md",
+      "aliases": [
+        "ux copy"
+      ]
+    },
+    {
+      "name": "system-design",
+      "when": "designing a system architecture and its trade-offs",
+      "keywords": [
+        "system design",
+        "system architecture",
+        "architecture trade-offs"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/engineering/skills/system-design/SKILL.md",
+      "aliases": [
+        "system design"
+      ]
+    },
+    {
+      "name": "incident-response",
+      "when": "responding to an outage and writing a postmortem",
+      "keywords": [
+        "incident response",
+        "outage",
+        "postmortem"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/engineering/skills/incident-response/SKILL.md",
+      "aliases": [
+        "incident"
+      ]
+    },
+    {
+      "name": "deploy-checklist",
+      "when": "checking a release before deploying",
+      "keywords": [
+        "deploy checklist",
+        "release checklist",
+        "pre deploy checks"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/engineering/skills/deploy-checklist/SKILL.md",
+      "aliases": [
+        "deploy"
+      ]
+    },
+    {
+      "name": "testing-strategy",
+      "when": "choosing a testing strategy and test plan",
+      "keywords": [
+        "testing strategy",
+        "test plan",
+        "test pyramid"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/engineering/skills/testing-strategy/SKILL.md",
+      "aliases": [
+        "test strategy"
+      ]
+    },
+    {
+      "name": "tech-debt",
+      "when": "tracking and paying down technical debt",
+      "keywords": [
+        "tech debt",
+        "technical debt",
+        "debt register"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/engineering/skills/tech-debt/SKILL.md",
+      "aliases": [
+        "tech debt"
+      ]
+    },
+    {
+      "name": "review-contract",
+      "when": "reviewing contract terms and risks",
+      "keywords": [
+        "review contract",
+        "contract review",
+        "contract terms"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/legal/skills/review-contract/SKILL.md",
+      "aliases": [
+        "contract review"
+      ]
+    },
+    {
+      "name": "runbook",
+      "when": "writing or running an operations runbook",
+      "keywords": [
+        "operations runbook",
+        "on call runbook",
+        "runbook steps"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/operations/skills/runbook/SKILL.md",
+      "aliases": [
+        "runbook"
+      ]
+    },
+    {
+      "name": "write-spec",
+      "when": "writing a product specification",
+      "keywords": [
+        "write spec",
+        "product spec",
+        "product requirements"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/product-management/skills/write-spec/SKILL.md",
+      "aliases": [
+        "product spec"
+      ]
+    },
+    {
+      "name": "roadmap-update",
+      "when": "updating a product roadmap and its priorities",
+      "keywords": [
+        "roadmap update",
+        "update roadmap",
+        "product priorities"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/product-management/skills/roadmap-update/SKILL.md",
+      "aliases": [
+        "roadmap update"
+      ]
+    },
+    {
+      "name": "task-management",
+      "when": "organising tasks and personal priorities",
+      "keywords": [
+        "task management",
+        "manage tasks",
+        "todo list"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "anthropics/knowledge-work-plugins",
+      "licence": "Apache-2.0",
+      "path": "vendor/knowledge-work-plugins/productivity/skills/task-management/SKILL.md",
+      "aliases": [
+        "task management"
+      ]
+    },
+    {
+      "name": "avoid-ai-writing",
+      "when": "rewriting prose that sounds machine-generated",
+      "keywords": [
+        "avoid ai writing",
+        "ai-sounding prose",
+        "humanize prose"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md",
+      "aliases": [
+        "ai writing"
+      ]
+    },
+    {
+      "name": "before-you-build",
+      "when": "reviewing product and feature risk before building",
+      "keywords": [
+        "before you build",
+        "pre build review",
+        "feature risk review"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/before-you-build/skills/before-you-build/SKILL.md",
+      "aliases": [
+        "before you build"
+      ]
+    },
+    {
+      "name": "api-design-principles",
+      "when": "designing REST or GraphQL APIs",
+      "keywords": [
+        "api design principles",
+        "rest api design",
+        "graphql design"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/backend-development/skills/api-design-principles/SKILL.md",
+      "aliases": [
+        "rest api"
+      ]
+    },
+    {
+      "name": "architecture-patterns",
+      "when": "choosing clean, hexagonal or layered backend architecture",
+      "keywords": [
+        "clean architecture",
+        "hexagonal architecture",
+        "backend architecture"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/backend-development/skills/architecture-patterns/SKILL.md",
+      "aliases": [
+        "architecture patterns"
+      ]
+    },
+    {
+      "name": "screen-reader-testing",
+      "when": "testing with VoiceOver, NVDA or JAWS",
+      "keywords": [
+        "screen reader",
+        "voiceover testing",
+        "nvda testing"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/accessibility-compliance/skills/screen-reader-testing/SKILL.md",
+      "aliases": [
+        "screen reader"
+      ]
+    },
+    {
+      "name": "wcag-audit-patterns",
+      "when": "running a WCAG 2.2 accessibility audit",
+      "keywords": [
+        "wcag audit",
+        "wcag 2.2",
+        "accessibility audit patterns"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/accessibility-compliance/skills/wcag-audit-patterns/SKILL.md",
+      "aliases": [
+        "wcag"
+      ]
+    },
+    {
+      "name": "deployment-pipeline-design",
+      "when": "designing a multi-stage deployment pipeline",
+      "keywords": [
+        "deployment pipeline",
+        "ci cd pipeline",
+        "approval gates"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/cicd-automation/skills/deployment-pipeline-design/SKILL.md",
+      "aliases": [
+        "deployment pipeline"
+      ]
+    },
+    {
+      "name": "github-actions-templates",
+      "when": "writing GitHub Actions workflows",
+      "keywords": [
+        "github actions",
+        "workflow yaml",
+        "actions template"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/cicd-automation/skills/github-actions-templates/SKILL.md",
+      "aliases": [
+        "github actions"
+      ]
+    },
+    {
+      "name": "secrets-management",
+      "when": "managing CI/CD secrets and rotation",
+      "keywords": [
+        "secrets management",
+        "vault secrets",
+        "secret rotation"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/cicd-automation/skills/secrets-management/SKILL.md",
+      "aliases": [
+        "secrets management"
+      ]
+    },
+    {
+      "name": "data-storytelling",
+      "when": "turning data into a clear narrative",
+      "keywords": [
+        "data storytelling",
+        "data narrative",
+        "insight presentation"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/business-analytics/skills/data-storytelling/SKILL.md",
+      "aliases": [
+        "data storytelling"
+      ]
+    },
+    {
+      "name": "kpi-dashboard-design",
+      "when": "designing a KPI dashboard",
+      "keywords": [
+        "kpi dashboard",
+        "dashboard metrics",
+        "metric selection"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/business-analytics/skills/kpi-dashboard-design/SKILL.md",
+      "aliases": [
+        "kpi dashboard"
+      ]
+    },
+    {
+      "name": "e2e-testing-patterns",
+      "when": "writing end-to-end browser tests",
+      "keywords": [
+        "e2e testing",
+        "end to end tests",
+        "playwright tests"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/developer-essentials/skills/e2e-testing-patterns/SKILL.md",
+      "aliases": [
+        "e2e testing"
+      ]
+    },
+    {
+      "name": "error-handling-patterns",
+      "when": "designing error handling and retries",
+      "keywords": [
+        "error handling",
+        "retry pattern",
+        "failure handling"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/developer-essentials/skills/error-handling-patterns/SKILL.md",
+      "aliases": [
+        "error handling"
+      ]
+    },
+    {
+      "name": "postgresql-table-design",
+      "when": "designing PostgreSQL tables and indexes",
+      "keywords": [
+        "postgresql table",
+        "database schema design",
+        "table design"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/database-design/skills/postgresql-table-design/SKILL.md",
+      "aliases": [
+        "postgres design"
+      ]
+    },
+    {
+      "name": "sql-optimization-patterns",
+      "when": "optimizing slow SQL and query plans",
+      "keywords": [
+        "sql optimization",
+        "slow sql",
+        "query plan"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md",
+      "aliases": [
+        "sql optimization"
+      ]
+    },
+    {
+      "name": "monorepo-management",
+      "when": "managing a monorepo workspace",
+      "keywords": [
+        "monorepo",
+        "workspace management",
+        "monorepo tooling"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/developer-essentials/skills/monorepo-management/SKILL.md",
+      "aliases": [
+        "monorepo"
+      ]
+    },
+    {
+      "name": "auth-implementation-patterns",
+      "when": "implementing authentication and OAuth patterns",
+      "keywords": [
+        "auth implementation",
+        "authentication pattern",
+        "oauth flow"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/developer-essentials/skills/auth-implementation-patterns/SKILL.md",
+      "aliases": [
+        "auth patterns"
+      ]
+    },
+    {
+      "name": "openapi-spec-generation",
+      "when": "generating an OpenAPI specification",
+      "keywords": [
+        "openapi spec",
+        "openapi generation",
+        "api schema doc"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/documentation-generation/skills/openapi-spec-generation/SKILL.md",
+      "aliases": [
+        "openapi"
+      ]
+    },
+    {
+      "name": "dependency-upgrade",
+      "when": "upgrading dependencies safely",
+      "keywords": [
+        "dependency upgrade",
+        "upgrade dependencies",
+        "bump packages"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/framework-migration/skills/dependency-upgrade/SKILL.md",
+      "aliases": [
+        "dependency upgrade"
+      ]
+    },
+    {
+      "name": "database-migration",
+      "when": "planning a database schema migration",
+      "keywords": [
+        "database migration",
+        "schema migration",
+        "migrate database"
+      ],
+      "cost": "normal",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/framework-migration/skills/database-migration/SKILL.md",
+      "aliases": [
+        "database migration"
+      ]
+    },
+    {
+      "name": "file-conversion",
+      "when": "converting a file between formats",
+      "keywords": [
+        "file conversion",
+        "convert file",
+        "format conversion"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "wshobson/agents",
+      "licence": "MIT",
+      "path": "vendor/agents/plugins/file-conversion/skills/file-conversion/SKILL.md",
+      "aliases": [
+        "file conversion"
+      ]
+    }
   ]
 }

@@ -263,6 +263,9 @@ test("property: the router cap holds for any caller limit (bug fixed: limit > 2 
         cost: pickOne(rng, ["cheap", "normal", "heavy"]),
         applies_to: ["chat", "command", "heartbeat"],
         scope: null,
+        repo: "shycodelix/avante",
+        licence: "MIT",
+        path: "registry/skills.json",
       })),
     };
     const limit = Math.floor(rng() * 10);

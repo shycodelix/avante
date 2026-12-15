@@ -50,6 +50,8 @@ import { createFccClient, validateFccConfig } from "../packages/avante-engine-sd
 import { createNightStore, replayLines } from "./lib/night-store.mjs";
 import { buildAgentPrompt, connectedLogins, createNightLaneRunner } from "./lib/night-lanes.mjs";
 import { collectSources } from "./lib/night-sources.mjs";
+import { pickSkillsForEntryPoint } from "../packages/avante-engine-sdk/src/skills.js";
+import { readSkillRegistry, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
 import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -68,6 +70,16 @@ function makeFcc(root) {
     return createFccClient({ config, secrets, env: process.env });
   } catch {
     return null;
+  }
+}
+
+function nightSkillBlocks(root, text) {
+  try {
+    const registry = readSkillRegistry(root);
+    const picks = pickSkillsForEntryPoint({ registry, entryPoint: "engine", text, repo: "avante" });
+    return skillBlocksFor(root, registry, picks);
+  } catch {
+    return [];
   }
 }
 
@@ -169,7 +181,7 @@ export async function runRealNight({ config = {}, root = ROOT, home = HOME, now 
     picked: pickedTask,
     runTask: async ({ task, lane, capMs, now: at, checkpoint }) => {
       const notes = existsSync(join(dir, "NOTES.md")) ? readFileSync(join(dir, "NOTES.md"), "utf8") : "";
-      const prompt = buildAgentPrompt({ task: task.idea, spec: specMd, notes, lane });
+      const prompt = buildAgentPrompt({ task: task.idea, spec: specMd, notes, lane, skills: nightSkillBlocks(root, task.idea) });
       let budgetLeftPercent = null;
       const result = await laneRunner.run({
         task: task.idea,

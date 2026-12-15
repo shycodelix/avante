@@ -22,7 +22,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
+import { pickSkillsForEntryPoint, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
 import { REMINDERS_PATH, dueReminders, markFired, reminderWakeText } from "../packages/avante-engine-sdk/src/reminders.js";
 import {
   NO_REPLY, WATCHERS_PATH, appEventWatches, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
@@ -158,7 +158,7 @@ export function repoName(repo) {
 export function pickForRow(row, { registry, root = "." } = {}) {
   const doc = registry || JSON.parse(readFileSync(resolve(root, SKILLS_PATH), "utf8"));
   const text = `${row.item} ${row.files}`;
-  return pickSkills({ registry: doc, text, repo: repoName(row.repo), surface: "heartbeat" });
+  return pickSkillsForEntryPoint({ registry: doc, entryPoint: "engine", text, repo: repoName(row.repo) });
 }
 
 /** Why a row may not be taken by a machine. */

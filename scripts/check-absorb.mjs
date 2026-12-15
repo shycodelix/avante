@@ -14,8 +14,9 @@
         licence match the ledger row, and its licence is permissive.
    --------------------------------------------------------------------------- */
 
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -31,9 +32,65 @@ import {
   validatePluginManifest,
 } from "../packages/avante-engine-sdk/src/plugin-manifest.js";
 import { PLUGINS } from "../packages/avante-engine-sdk/src/plugins/index.js";
+import { validateRegistry } from "../packages/avante-engine-sdk/src/skills.js";
+import { validateVendorRegistry, verifyRepo } from "./vendor-agents.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
+const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
+const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avanteesports", "target", ".next", "dist", ".agents"]);
+
+/** Every file in a vendor folder keyed by digest, for the no-copy guard. */
+export function vendorDigests(root, folder) {
+  const out = new Map();
+  const base = join(root, folder);
+  if (!existsSync(base)) return out;
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      const stat = statSync(full);
+      if (stat.isDirectory()) walk(full);
+      else if (stat.isFile() && stat.size <= 5_000_000) {
+        const digest = sha256(readFileSync(full));
+        if (!out.has(digest)) out.set(digest, relative(root, full).split("\\").join("/"));
+      }
+    }
+  };
+  walk(base);
+  return out;
+}
+
+/** Fail when a file from one of the vendored repos appears in Avante source. */
+export function findVendorCopyFaults({ root = ROOT, folders = null } = {}) {
+  const faults = [];
+  const digests = new Map();
+  const vendorRoot = join(root, "vendor");
+  const names = folders || readdirSync(vendorRoot).map((name) => `vendor/${name}`);
+  for (const folder of names) {
+    const dir = join(root, folder);
+    if (!existsSync(dir) || !statSync(dir).isDirectory()) continue;
+    for (const [digest, path] of vendorDigests(root, folder)) {
+      if (!digests.has(digest)) digests.set(digest, []);
+      digests.get(digest).push(path);
+    }
+  }
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (COPY_SKIP_DIRS.has(name)) continue;
+      const full = join(dir, name);
+      const stat = statSync(full);
+      if (stat.isDirectory()) walk(full);
+      else if (stat.isFile() && stat.size <= 5_000_000) {
+        const digest = sha256(readFileSync(full));
+        if (digests.has(digest)) {
+          faults.push(`${relative(root, full).split("\\").join("/")} is a copy of ${digests.get(digest)[0]}; vendor files stay under vendor/`);
+        }
+      }
+    }
+  };
+  walk(root);
+  return faults;
+}
 
 export function checkAbsorb() {
   const problems = [];
@@ -116,7 +173,38 @@ export function checkAbsorb() {
     }
   }
 
+  const vendorRegistry = readJson("registry/vendor-repos.json");
+  try {
+    validateVendorRegistry(vendorRegistry);
+  } catch (error) {
+    fail(`vendor registry: ${error.message}`);
+  }
+  for (const entry of vendorRegistry.repos || []) {
+    for (const fault of verifyRepo({ root: ROOT, entry })) fail(`vendor ${entry.name}: ${fault}`);
+    const licenceEntry = (licences.entries || []).find((item) => item.source === entry.repo || String(item.source || "").includes(`github.com/${entry.repo.replace(/^https:\/\/github\.com\//, "")}`));
+    if (!licenceEntry) fail(`vendor ${entry.name}: no licenses.json entry for ${entry.repo}`);
+    else if (licenceEntry.licence !== entry.licence) fail(`vendor ${entry.name}: licenses.json licence ${licenceEntry.licence}, registry says ${entry.licence}`);
+  }
+  for (const fault of findVendorCopyFaults({ root: ROOT, folders: (vendorRegistry.repos || []).map((entry) => entry.folder) })) fail(`vendor copy: ${fault}`);
+
   const registry = readJson("registry/skills.json");
+  try {
+    validateRegistry(registry);
+  } catch (error) {
+    fail(`skills registry: ${error.message}`);
+  }
+  const vendored = registry.skills.filter((skill) => skill.source === "vendored");
+  for (const skill of vendored) {
+    const entry = (vendorRegistry.repos || []).find((repo) => repo.repo.replace(/^https:\/\/github\.com\//, "") === skill.repo);
+    if (!entry) {
+      fail(`skill ${skill.name}: vendored repo ${skill.repo} is not in registry/vendor-repos.json`);
+      continue;
+    }
+    if (!skill.repo || !skill.licence || !skill.path) fail(`skill ${skill.name}: needs repo, licence and path`);
+    if (skill.licence !== entry.licence) fail(`skill ${skill.name}: licence ${skill.licence}, vendor registry says ${entry.licence}`);
+    if (!skill.path.startsWith(`${entry.folder}/`) || !existsSync(join(ROOT, skill.path))) fail(`skill ${skill.name}: path ${skill.path} is not inside ${entry.folder}`);
+    if (!isPermissiveAbsorbLicence(skill.licence)) fail(`skill ${skill.name}: licence ${skill.licence} is not permissive`);
+  }
   const absorbed = registry.skills.filter((skill) => skill.source === "absorbed");
   if (absorbed.length !== 16) fail(`expected 16 absorbed skills, found ${absorbed.length}`);
   for (const skill of absorbed) {
@@ -153,7 +241,9 @@ function main() {
   }
   const ledger = JSON.parse(readFileSync(join(ROOT, "registry/absorb-ledger.json"), "utf8"));
   const candidates = JSON.parse(readFileSync(join(ROOT, "registry/absorb-candidates.json"), "utf8"));
-  console.log(`check-absorb: ${ledger.rows.length} ledger rows, ${ledger.rows.filter((row) => row.copied.length).length} copied rows, ${candidates.candidates.length} candidates, ${PLUGINS.length} plugin manifests, all checks passed`);
+  const vendorRegistry = JSON.parse(readFileSync(join(ROOT, "registry/vendor-repos.json"), "utf8"));
+  const skills = JSON.parse(readFileSync(join(ROOT, "registry/skills.json"), "utf8"));
+  console.log(`check-absorb: ${ledger.rows.length} ledger rows, ${ledger.rows.filter((row) => row.copied.length).length} copied rows, ${candidates.candidates.length} candidates, ${PLUGINS.length} plugin manifests, ${vendorRegistry.repos.length} whole vendor repos, ${skills.skills.filter((skill) => skill.source === "vendored").length} vendored skills, all checks passed`);
   return 0;
 }
 

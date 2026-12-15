@@ -27,7 +27,7 @@ export function renderSkillsDoc(registry) {
   );
   const rows = skills.map((skill) => {
     const scope = skill.scope === null ? "any repo" : skill.scope.join(", ");
-    return `| \`${skill.name}\` | ${skill.when} | ${skill.cost} | ${skope(skill.applies_to)} | ${scope} | ${skill.source} |`;
+    return `| \`${skill.name}\` | ${skill.when} | ${skill.cost} | ${skope(skill.applies_to)} | ${scope} | ${skill.source} | ${skill.repo} | ${skill.licence} | \`${skill.path}\` |`;
   });
   const own = skills.filter((skill) => skill.source !== "builtin").length;
   return [
@@ -38,8 +38,8 @@ export function renderSkillsDoc(registry) {
     "",
     `${skills.length} skills — ${own} mine, ${skills.length - own} built in.`,
     "",
-    "| Skill | When | Cost | Surfaces | Scope | Source |",
-    "|---|---|---|---|---|---|",
+    "| Skill | When | Cost | Surfaces | Scope | Source | Repo | Licence | Path |",
+    "|---|---|---|---|---|---|---|---|---|",
     ...rows,
     "",
   ].join("\n");

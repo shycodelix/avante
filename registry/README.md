@@ -7,8 +7,11 @@ lane or a gate in code, so adding one is an edit here.
 
 One row per skill: `name`, `when`, `keywords`, `cost` (`cheap`, `normal`,
 `heavy`), `applies_to` (`chat`, `command`, `heartbeat`), `scope` (a repo list,
-or `null` for any repo), and an optional `group` when two rows answer the same
-question (only the better one is picked).
+or `null` for any repo), `repo`, `licence`, `path`, and an optional `group`
+when two rows answer the same question (only the better one is picked).
+`source: "vendored"` rows point at `vendor/<name>/.../SKILL.md` and are loaded
+in place, never copied. `aliases` lets plain words such as "use the review
+skill" name one skill.
 
 The router reads it before a pass: at most two skills, cheapest first, narrower
 scope wins a tie, and a skill that failed twice is skipped for a day. A pick is
@@ -16,6 +19,14 @@ written into the reply as `skills: name, name`.
 
 `docs/SKILLS.md` is generated from this file: `node scripts/skills-doc.mjs --write`.
 `--check` fails when the two disagree, and `npm run check:guards` runs it.
+
+## `registry/vendor-repos.json`
+
+The four absorbed agent/skill repositories: repo URL, branch, pinned commit,
+`vendor/<name>` folder, permissive licence, licence file sha256, date,
+provenance note and a sha256 manifest for every file. `scripts/vendor-agents.mjs
+--check` proves the trees are whole; `scripts/check-absorb.mjs` refuses a
+non-permissive licence and any vendor file copied into MIT source.
 
 ## `registry/integrations.json`
 

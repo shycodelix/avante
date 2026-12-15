@@ -32,14 +32,18 @@ const integrationDoc = JSON.parse(readFileSync("registry/integrations.json", "ut
 
 test("the skill registry has every row, and every row is complete", () => {
   validateRegistry(registry);
-  // 35 user rows + 16 absorbed rows + 33 builtin rows = 84.
-  assert.equal(registry.skills.length, 84);
+  // 35 user + 16 absorbed + 69 vendored + 33 builtin = 153.
+  assert.equal(registry.skills.length, 153);
   const names = registry.skills.map((skill) => skill.name);
-  assert.equal(new Set(names).size, 84, "a duplicate skill name");
-  // Andy's 35 own skills, 16 absorbed, plus the built-in sets.
+  assert.equal(new Set(names).size, 153, "a duplicate skill name");
+  // Andy's 35 own skills, 16 absorbed, 69 vendored from four repos, plus built-ins.
   assert.equal(registry.skills.filter((skill) => skill.source === "user").length, 35);
   assert.equal(registry.skills.filter((skill) => skill.source === "absorbed").length, 16);
+  assert.equal(registry.skills.filter((skill) => skill.source === "vendored").length, 69);
   assert.equal(registry.skills.filter((skill) => skill.source === "builtin").length, 33);
+  for (const skill of registry.skills) {
+    assert.ok(skill.repo && skill.licence && skill.path, `${skill.name} names repo, licence and path`);
+  }
   assert.ok(registry.skills.some((skill) => skill.name.startsWith("phaser:")));
   assert.ok(registry.skills.some((skill) => skill.name.startsWith("threejs:")));
   assert.ok(registry.skills.some((skill) => skill.name === "ios:imessage-extension-ui"));
@@ -199,11 +203,13 @@ test("a reply carries its pick, once, and the two questions answer from the regi
   assert.deepEqual(parseSkillsCommand("skills: list"), { action: "list" });
   assert.deepEqual(parseSkillsCommand("skills:"), { action: "list" });
   assert.deepEqual(parseSkillsCommand("skills: why"), { action: "why" });
+  assert.deepEqual(parseSkillsCommand("/skills"), { action: "list" });
+  assert.deepEqual(parseSkillsCommand("/skills why"), { action: "why" });
   assert.equal(parseSkillsCommand("go next"), null);
   assert.deepEqual(parseSkillsCommand("skills: maybe"), { action: "unknown", arg: "maybe" });
 
   const list = skillsListReply(registry);
-  assert.match(list, /^84 skills: 35 mine, 16 absorbed, 33 built in\./);
+  assert.match(list, /^153 skills: 35 mine, 16 absorbed, 69 vendored, 33 built in\./);
   assert.match(list, /ponytail — cheap — avante, shycodelix-site, clipfarm, avanteesports/);
   assert.match(skillsWhyReply(picks), /^ponytail — cheap, score \d+, matched: /);
   assert.match(skillsWhyReply([]), /no skill matched/i);

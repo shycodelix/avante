@@ -29,7 +29,7 @@ import {
   runSteps,
   stepFrom,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
-import { pickSkills } from "../packages/avante-engine-sdk/src/skills.js";
+import { pickSkills, pickSkillsForEntryPoint, telegramSkillList } from "../packages/avante-engine-sdk/src/skills.js";
 import {
   addApproval,
   approvalInboxText,
@@ -102,11 +102,17 @@ function skillsForRoot(root) {
 }
 
 /** The same router the CLI and heartbeats call, applied to a bot task. */
-export function taskSkillPicks(task, { registry = null, root = ROOT, repo = "avante", surface = "chat", state = {}, now = Date.now() } = {}) {
+/** The Telegram bot's skill list; the same list every other entry point reads. */
+export function telegramSkills(registry) {
+  return telegramSkillList(registry);
+}
+
+export function taskSkillPicks(task, { registry = null, root = ROOT, repo = "avante", surface = null, entryPoint = "telegram", state = {}, now = Date.now() } = {}) {
   const doc = registry || skillsForRoot(root);
   if (!doc) return [];
   const text = [task?.goal, ...(task?.steps || []).map((step) => `${step.text || ""} ${step.check || ""} ${step.fix || ""}`)].join(" ");
-  return pickSkills({ registry: doc, text, repo, surface, state, now });
+  if (surface) return pickSkills({ registry: doc, text, repo, surface, state, now });
+  return pickSkillsForEntryPoint({ registry: doc, entryPoint, text, repo, state, now });
 }
 
 /** A waiting owner choice becomes a yes/no item in the panel inbox and bot text. */

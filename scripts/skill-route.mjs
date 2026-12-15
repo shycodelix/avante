@@ -15,29 +15,41 @@ import { readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { pickSkills, skillsLine, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
+import { SKILL_ENTRY_POINTS, pickSkills, pickSkillsForEntryPoint, skillListFor, skillsLine, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The one router call every surface shares; no surface gets its own copy. */
-export function routeSkills({ registry = null, root = ROOT, text = "", repo = "avante", surface = "command", limit = 2, state = {}, now = Date.now() } = {}) {
+export function routeSkills({ registry = null, root = ROOT, text = "", repo = "avante", surface = "command", entryPoint = null, limit = 2, state = {}, now = Date.now() } = {}) {
   const doc = registry || JSON.parse(readFileSync(join(root, "registry/skills.json"), "utf8"));
+  if (entryPoint) {
+    if (!SKILL_ENTRY_POINTS.includes(entryPoint)) throw new Error(`unknown skill entry point ${entryPoint}`);
+    return pickSkillsForEntryPoint({ registry: doc, entryPoint, text, repo, limit, state, now });
+  }
   return pickSkills({ registry: doc, text, repo, surface, limit, state, now });
 }
 
+/** The full list, identical for telegram, desktop, cli and engine. */
+export function listSkills({ registry = null, root = ROOT, entryPoint = "cli" } = {}) {
+  const doc = registry || JSON.parse(readFileSync(join(root, "registry/skills.json"), "utf8"));
+  return skillListFor(doc, entryPoint);
+}
+
 function argsOf(argv) {
-  const out = { json: false, why: false, limit: 2, text: "", repo: "avante", surface: "command" };
+  const out = { json: false, why: false, list: false, limit: 2, text: "", repo: "avante", surface: "command", entryPoint: null };
   const rest = [];
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--json") out.json = true;
     else if (arg === "--why") out.why = true;
-    else if (arg === "--text" || arg === "--repo" || arg === "--surface" || arg === "--limit" || arg === "--registry") {
+    else if (arg === "--list") out.list = true;
+    else if (arg === "--text" || arg === "--repo" || arg === "--surface" || arg === "--entry" || arg === "--limit" || arg === "--registry") {
       const key = arg.slice(2);
       const value = argv[index + 1] ?? "";
       index += 1;
       if (key === "limit") out.limit = Number(value);
       else if (key === "registry") out.registryPath = value;
+      else if (key === "entry") out.entryPoint = value;
       else out[key] = value;
     } else if (!arg.startsWith("--")) rest.push(arg);
   }
@@ -47,11 +59,18 @@ function argsOf(argv) {
 
 export function main(argv = process.argv.slice(2)) {
   const args = argsOf(argv);
+  const registry = args.registryPath ? JSON.parse(readFileSync(resolve(args.registryPath), "utf8")) : null;
+  if (args.list) {
+    const doc = registry || JSON.parse(readFileSync(join(ROOT, "registry/skills.json"), "utf8"));
+    const list = skillListFor(doc, args.entryPoint || "cli");
+    if (args.json) console.log(JSON.stringify({ entry: args.entryPoint || "cli", skills: list }));
+    else console.log(list.map((skill) => skill.name).join("\n"));
+    return 0;
+  }
   if (!String(args.text).trim()) {
     console.error("skill-route: give a request with --text \"...\"");
     return 2;
   }
-  const registry = args.registryPath ? JSON.parse(readFileSync(resolve(args.registryPath), "utf8")) : null;
   const picks = routeSkills({
     registry,
     text: args.text,

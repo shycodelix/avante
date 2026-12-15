@@ -22,6 +22,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { DEFAULT_TURN_CAP, parseModelToolCalls, runAgentTurn } from "../packages/avante-engine-sdk/src/ava-agent.js";
+import { parseSkillsCommand, skillsListReply } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { pickSkillsForEntryPoint } from "../packages/avante-engine-sdk/src/skills.js";
+import { readSkillRegistry, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
 import { createChatSecrets } from "../packages/avante-engine-sdk/src/ava-secrets.js";
 import { createFullAccessGate } from "../packages/avante-engine-sdk/src/full-access.js";
 import { createPythonBrowserTool } from "../packages/avante-engine-sdk/src/ava-python-browser.js";
@@ -76,6 +79,22 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
   const store = createChatSecretFileStore({ file: chatSecretStorePath(env), root: ROOT });
   const chatSecrets = createChatSecrets({ store });
   const prompt = chatSecrets.scrub(rawPrompt);
+  const registry = readSkillRegistry(ROOT);
+  const skillsCmd = parseSkillsCommand(prompt);
+  if (skillsCmd?.action === "list") {
+    const reply = chatSecrets.scrub(skillsListReply(registry));
+    if (json) stdout(JSON.stringify({ ok: true, action: "list", reply }, null, 2));
+    else stdout(reply);
+    return 0;
+  }
+  if (skillsCmd?.action === "why") {
+    const reply = "No skill has been picked in this fresh CLI turn; use a prompt that names one, or /skills to list them.";
+    if (json) stdout(JSON.stringify({ ok: true, action: "why", reply }, null, 2));
+    else stdout(reply);
+    return 0;
+  }
+  const picks = pickSkillsForEntryPoint({ registry, entryPoint: "cli", text: prompt, repo: "avante" });
+  const skillBlocks = skillBlocksFor(ROOT, registry, picks);
   const gate = createFullAccessGate({ projectRoot: process.cwd(), enabled: fullAccess });
   const fcc = client || loadModel();
   const browser = createPythonBrowserTool({
@@ -120,7 +139,8 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
     "You are Ava. Use the tools when needed. To call a tool, answer with exactly one <tool name=\"read_file\">{\"path\":\"...\"}</tool> tag and nothing else; wait for the result before writing prose.",
     "Tools: read_file {path}, list_dir {path}, write_file {path,text}, run {command}, browser {code} (Python with goto, click, fill, js, screenshot, state).",
     "The four stops stay: no malware, no attacks on systems the person does not own, no weapons, no spending.",
-  ].join("\n");
+    ...skillBlocks,
+  ].join("\n\n");
 
   const complete = async ({ model: wanted, messages, system: sys }) => {
     const turns = messages.map((message) => ({
@@ -161,7 +181,8 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
   });
   const answer = chatSecrets.scrub(result.answer || "");
   const summary = chatSecrets.scrub(result.summary || "");
-  if (json) stdout(JSON.stringify({ ...result, answer, summary }, null, 2));
+  const skillNames = picks.map((pick) => pick.name);
+  if (json) stdout(JSON.stringify({ ...result, answer, summary, skills: skillNames }, null, 2));
   else {
     if (answer) stdout(answer);
     stdout(summary);
