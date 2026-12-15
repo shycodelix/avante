@@ -125,7 +125,9 @@ test("every copied file exists, has one ledger row and one licenses.json entry",
     const repo = key.split("@")[0];
     assert.ok(licences.entries.some((entry) => String(entry.source).includes(`github.com/${repo}`)), `${repo} has no licenses.json entry`);
   }
-  assert.ok(licences.entries.every((entry) => isPermissiveAbsorbLicence(entry.licence)));
+  assert.ok(licences.entries.every((entry) => isPermissiveAbsorbLicence(entry.licence)
+    || (entry.separateProcess === true && /AGPL/i.test(String(entry.licence))
+      && entry.paths?.every((prefix) => prefix.startsWith("vendor/free-claude-code/")))));
 });
 
 test("the generated ledger document and the absorb gate agree with the tree", () => {

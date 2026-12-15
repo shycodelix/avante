@@ -57,8 +57,14 @@ export function checkAbsorb() {
 
   const licences = readJson("licenses.json");
   for (const entry of licences.entries || []) {
+    // A separate-process vendored tree (FCC) is not mixed into MIT code; it
+    // carries its own licence and its own process, so it is exempt here and
+    // only when every path it covers is under vendor/free-claude-code/.
+    const separateProcess = entry.separateProcess === true
+      && /AGPL/i.test(String(entry.licence))
+      && Array.isArray(entry.paths) && entry.paths.every((prefix) => prefix.startsWith("vendor/free-claude-code/"));
     if (RESTRICTED_ABSORB_LICENCES.includes(entry.licence)) fail(`licenses.json has restricted licence ${entry.licence} on ${entry.id}`);
-    if (!isPermissiveAbsorbLicence(entry.licence)) fail(`licenses.json has non-permissive licence ${entry.licence} on ${entry.id}`);
+    if (!isPermissiveAbsorbLicence(entry.licence) && !separateProcess) fail(`licenses.json has non-permissive licence ${entry.licence} on ${entry.id}`);
   }
   for (const key of copied.keys()) {
     const repo = key.split("@")[0];

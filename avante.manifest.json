@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "388a7d6193b83e4b36e579fb39d3ae74d27ef7b2"
+    "commit": "55201e579d066de5ef569bfc729ceb8efef10049"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "fab4557b1dd6502f71fa71e5acb8fe0d89ea11455415880f484bc815eb102912",
+    "sha256": "04cc7686a44b7b681e4afce958c97b6aa14f6b9e4eafb5ad5e49684ff9c4ee70",
     "modules": [
       "index",
       "absorb-ledger",
@@ -137,6 +137,7 @@
       "core",
       "engine",
       "facade",
+      "fcc",
       "game-studio",
       "handoff",
       "integrations",
