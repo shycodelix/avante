@@ -18,7 +18,11 @@ join, and runs the release build check even when tests fail so its error lines
 are printed last. The following fix derives Serialize on the bundle manifest
 (for the manifest round-trip test), removes the remaining temporary borrows in
 the memory tests, clears warnings and makes CI capture cargo output without
-colour. Measured numbers and proof rows are pending a green CI run.
+colour. The next fix names the toast text as String (the one ava-desktop
+E0599) and uses explicit format arguments inside prop_assert (the remaining six
+ava-core test errors); the Linux build job runs on ubuntu-24.04 so its glibc
+matches the clean smoke container. Measured numbers and proof rows are pending
+a green CI run.
 
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as
 one installer per platform with every runtime dependency inside it. After
