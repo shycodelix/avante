@@ -87,6 +87,9 @@ import {
   parseStructured,
   planEnsemble,
   judgeCandidates,
+  planWaves,
+  renderWaves,
+  collectResults,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
 
 const KINDS = new Set(["string", "number", "bool"]);
@@ -518,6 +521,79 @@ test("the ensemble plans one candidate per lane and judges only on evidence", ()
   assert.deepEqual(judgeCandidates([]).best, null);
   assert.equal(judgeCandidates([]).reason, "empty");
   assert.equal(judgeCandidates([{ id: "z", ok: false, complete: false, todos: 2 }]).reason, "no verifiable candidate");
+});
+
+test("the wave planner groups independent work and keeps the level a linear order throws away", () => {
+  const plan = planWaves([
+    { id: "a", repo: "avante", title: "Re-record the bench baseline", kind: "performance" },
+    { id: "b", repo: "site", title: "Room route metadata", blockedBy: ["a"], kind: "seo" },
+    { id: "c", repo: "site", title: "Caption sweep verdict" },
+    { id: "a2", repo: "avante", title: "re-record the BENCH baseline" },
+    { id: "d", repo: "site", title: "Ship the caption verdict", blockedBy: ["b", "c"] },
+  ]);
+  assert.deepEqual(plan.duplicates, [{ id: "a2", of: "a" }], "the same dedup rule as consolidate");
+  assert.deepEqual(
+    plan.waves.map((wave) => wave.tasks.map((task) => task.id)),
+    [["a", "c"], ["b"], ["d"]],
+    "a wave is every task whose blockers already ran, sorted and independent",
+  );
+  assert.equal(plan.width, 2, "the widest wave is the parallelism the work offers");
+  assert.deepEqual(plan.cycles, []);
+  assert.match(renderWaves(plan), /wave 1 ×2: \[performance\] Re-record the bench baseline {2}\(a\), Caption sweep verdict {2}\(c\)/);
+});
+
+test("a concurrency cap splits a wide wave into batches without reordering it", () => {
+  const plan = planWaves(
+    [
+      { id: "a", repo: "r", title: "one" },
+      { id: "b", repo: "r", title: "two" },
+      { id: "c", repo: "r", title: "three" },
+      { id: "d", repo: "r", title: "four" },
+      { id: "e", repo: "r", title: "five" },
+    ],
+    { concurrency: 2 },
+  );
+  assert.equal(plan.concurrency, 2);
+  assert.equal(plan.width, 5, "width is the real parallelism, not the cap");
+  assert.deepEqual(
+    plan.waves[0].batches.map((batch) => batch.map((task) => task.id)),
+    [["a", "b"], ["c", "d"], ["e"]],
+    "the wave runs two at a time, in order, with a short last batch",
+  );
+  assert.match(renderWaves(plan), /wave 1 ×2:/, "the row shows the batch size the cap imposed");
+});
+
+test("the wave planner names a cycle instead of fanning it out as independent", () => {
+  const plan = planWaves([
+    { id: "x", repo: "r", title: "one", blockedBy: ["y"] },
+    { id: "y", repo: "r", title: "two", blockedBy: ["x"] },
+    { id: "z", repo: "r", title: "three" },
+  ]);
+  assert.deepEqual(plan.cycles, ["x", "y"]);
+  assert.deepEqual(plan.waves.map((wave) => wave.tasks.map((task) => task.id)), [["z"]], "the runnable work still gets a wave");
+  assert.match(renderWaves(plan), /cannot run \(a cycle\): x, y/);
+  assert.match(renderWaves(planWaves([])), /Nothing to run/);
+});
+
+test("collectResults folds a settled fan-out back into jobs, isolating a failure", () => {
+  const jobs = planJobs(planWaves([
+    { id: "a", repo: "r", title: "one" },
+    { id: "b", repo: "r", title: "two" },
+    { id: "c", repo: "r", title: "three" },
+  ]).tasks);
+  const merged = collectResults(jobs, [
+    { id: "a", ok: true, elapsedMs: 120 },
+    { id: "b", ok: false, note: "the golden fixtures did not run" },
+    // c never settled: a wave that half-ran reports the rest still queued.
+  ]);
+  assert.equal(merged.done, 1);
+  assert.equal(merged.gaps, 1);
+  assert.equal(merged.jobs.find((job) => job.id === "a").status, "done");
+  assert.equal(merged.jobs.find((job) => job.id === "a").elapsedMs, 120);
+  assert.equal(merged.jobs.find((job) => job.id === "b").status, "gap");
+  assert.equal(merged.jobs.find((job) => job.id === "b").note, "the golden fixtures did not run");
+  assert.equal(merged.jobs.find((job) => job.id === "c").status, "queued", "an unsettled job is untouched, not failed");
+  assert.match(merged.note, /1 of 3 verified · 1 gap · 1 queued/);
 });
 
 /* ---------- the Telegram surface and the absorption gate ---------- */

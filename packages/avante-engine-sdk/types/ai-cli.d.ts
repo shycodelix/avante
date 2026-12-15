@@ -213,6 +213,36 @@ export declare function startJob(jobs: Job[], id: string): Job[];
 export declare function finishJob(jobs: Job[], id: string, result?: { ok?: boolean; note?: string; elapsedMs?: number }): Job[];
 export declare function jobNote(jobs?: Job[]): string;
 
+export interface Wave {
+  index: number;
+  tasks: BuffyTask[];
+  batches: BuffyTask[][];
+}
+
+export interface WavePlan {
+  waves: Wave[];
+  width: number;
+  concurrency: number;
+  duplicates: { id: string; of: string }[];
+  cycles: string[];
+  tasks: BuffyTask[];
+}
+
+export declare function planWaves(tasks?: BuffyTask[], options?: { concurrency?: number }): WavePlan;
+export declare function renderWaves(plan: WavePlan): string;
+
+export interface JobOutcome {
+  id: string;
+  ok?: boolean;
+  note?: string;
+  elapsedMs?: number;
+}
+
+export declare function collectResults(
+  jobs?: Job[],
+  outcomes?: JobOutcome[],
+): { jobs: Job[]; done: number; gaps: number; note: string };
+
 export interface SessionView {
   id: "capabilities" | "messaging" | "inbox" | "artifacts" | "jobs";
   label: string;
