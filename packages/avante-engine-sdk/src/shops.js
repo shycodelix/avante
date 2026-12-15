@@ -345,11 +345,45 @@ function nextOrderId(text = "") {
   return `or-${String(count + 1).padStart(6, "0")}`;
 }
 
+/**
+ * Order requests that are still open: an unplaced request whose store's latest
+ * cart still matches it item for item, fee for fee and total for total. A cart
+ * that changed or was dropped voids its request, and a placed request is done.
+ */
+export function openOrderRequests(text = "") {
+  const body = String(text ?? "");
+  const latest = new Map();
+  for (const line of body.split("\n")) {
+    if (!line.startsWith('{"kind":"order-request"')) continue;
+    try {
+      const event = JSON.parse(line);
+      latest.set(event.id, event);
+    } catch {
+      /* a broken line is caught by --check */
+    }
+  }
+  const open = [];
+  for (const request of latest.values()) {
+    if (request.placed) continue;
+    const cart = latestCart(body, request.store);
+    if (!cart || !cart.items.length) continue;
+    if (itemsKey(cart.items) !== itemsKey(request.items)) continue;
+    if (feesKey(cart.fees) !== feesKey(request.fees)) continue;
+    if (cart.total !== request.total) continue;
+    open.push(request);
+  }
+  return open.sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0));
+}
+
 /** The payment form was reached: record the exact cart/total as an order request. */
 export function checkoutRequest(text, { store, fees = [], total, currency = "", address = "", now = Date.now() } = {}) {
   const body = String(text ?? "");
   const previous = latestCart(body, store);
   if (!previous || !previous.items.length) throw new Error(`shops: there is no cart at ${store}`);
+  const other = openOrderRequests(body).find((request) => request.store !== store);
+  if (other) {
+    throw new Error(`shops: one order at a time — ${other.store} has open order request ${other.id}; place it or drop that cart first`);
+  }
   const totalShown = textField(total, "a total shown on the payment page");
   const useAddress = address || addressOf(body);
   if (cardShaped(useAddress)) throw new Error(`shops: ${CARD_REFUSAL}`);

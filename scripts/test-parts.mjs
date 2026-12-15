@@ -83,6 +83,7 @@ const PARTS = [
   { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
   { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
   { id: "chats", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-chats.mjs"] },
+  { id: "shop-order", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-shop-order.mjs"] },
 ];
 
 const wanted = process.argv.slice(2);

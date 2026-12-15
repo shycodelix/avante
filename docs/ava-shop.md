@@ -86,6 +86,17 @@ and in the `check:guards` chain. It fails on a malformed line, an unknown kind, 
 numeric price/total, a card-shaped number, a secret shape, or a request placed
 twice.
 
+## One order at a time
+
+An order request stays **open** while it is unplaced and its store's latest
+cart still matches it item for item, fee for fee and total for total. While one
+store has an open request, `--checkout` at a second store refuses with
+`one order at a time — <store> has open order request <id>; place it or drop
+that cart first`. Placing that order (`--place`) closes the request; changing
+or dropping its cart voids it, so the other store can go ahead. The same store
+may ask again to refresh its own request. `openOrderRequests()` is the pure
+view of that state, and `scripts/test-ava-shop-order.mjs` proves the property.
+
 ## Store config
 
 The store list is `registry/shops.json` (or `AVA_SHOPS_CONFIG`). **No live store
