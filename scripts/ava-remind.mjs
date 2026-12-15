@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, manilaStamp, markFired,
-  nextSlot, parseManila, remindCommand, reminderState,
+  nextSlot, parseManila, remindCommand, reminderState, reminderWakeText,
 } from "../packages/avante-engine-sdk/src/reminders.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -74,7 +74,7 @@ export function nowFrom(value) {
  * `--now 2026-12-14T09:00:00+08:00 "/remind 8:00pm standup"` has one command in
  * it, and the offset is not part of it.
  */
-const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel"]);
+const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel", "prompt"]);
 function freeArgs() {
   const out = [];
   for (let i = 2; i < process.argv.length; i += 1) {
@@ -114,16 +114,17 @@ if (has("add")) {
   // A repeat has its time in the cron line, so every word left is the reminder.
   if (!text && repeat !== "none") text = rest.join(" ");
   if (!text) throw new Error('usage: ava-remind --add "<when>" "<text>"');
-  const out = addReminder(journal, { text, when: time || now, repeat, chat: arg("chat", "main"), now });
+  const out = addReminder(journal, { text, prompt: arg("prompt"), when: time || now, repeat, chat: arg("chat", "main"), now });
   save(out.text, file);
-  console.log(`${out.id} set: ${text}, ${manilaStamp(out.at).slice(0, 16).replace("T", " ")} Manila${repeat === "none" ? "" : `, repeats ${repeat} Manila`}`);
+  const next = out.next ? manilaStamp(out.next).slice(0, 16).replace("T", " ") : manilaStamp(out.at).slice(0, 16).replace("T", " ");
+  console.log(`${out.id} set: ${text}, ${manilaStamp(out.at).slice(0, 16).replace("T", " ")} Manila${repeat === "none" ? "" : `, repeats ${repeat} Manila`}; next ${next} Manila`);
 } else if (has("due")) {
   const due = dueReminders(journal, now);
   let text = journal;
   for (const item of due) {
     const marked = markFired(text, item.id, item.slot, now);
     if (marked.created) text = marked.text;
-    console.log(JSON.stringify({ id: item.id, chat: item.chat, text: item.text, slot: item.slot }));
+    console.log(JSON.stringify({ id: item.id, chat: item.chat, text: item.text, prompt: item.prompt || "", wake: reminderWakeText(item), slot: item.slot }));
   }
   if (text !== journal) save(text, file);
   console.error(`ava-remind: ${due.length} due at ${manilaStamp(now)}`);

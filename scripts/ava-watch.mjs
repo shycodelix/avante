@@ -24,8 +24,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  WATCHERS_PATH, addWatcher, checkWatches, cutTail, describeWatcher, dueScheduleWatches, finishedWatches, markWatched,
-  runCommand, stopWatcher, wakeText, watcherState,
+  APP_WATCH_EVENTS, WATCHERS_PATH, addWatcher, appEventWatches, checkWatches, cutTail, describeWatcher, dueScheduleWatches,
+  finishedWatches, markWatched, nextWatchFire, pauseWatcher, resumeWatcher, runCommand, stopWatcher, tuneWatcher, wakeText, watcherState,
 } from "../packages/avante-engine-sdk/src/watchers.js";
 import { manilaStamp, parseManila } from "../packages/avante-engine-sdk/src/reminders.js";
 
@@ -42,7 +42,7 @@ function save(text, file = WATCHERS_FILE) {
   writeFileSync(file, text, "utf8");
 }
 
-const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "add-order", "add-schedule", "add-command", "stop", "finished"]);
+const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "filters", "add-order", "add-schedule", "add-command", "add-app", "add-job", "stop", "pause", "resume", "tune", "finished", "job", "status", "question", "app-event", "id", "detail", "fields"]);
 const has = (name) => process.argv.includes(`--${name}`);
 function arg(name, fallback = "") {
   const at = process.argv.indexOf(`--${name}`);
@@ -69,40 +69,87 @@ const now = arg("now") ? parseManila(arg("now")) || Date.now() : Date.now();
 
 /** Print the wake as JSON, and write its fire. */
 function emit(text, wake) {
-  const detail = wake.event ? `exit ${wake.event.exitCode}` : `slot ${wake.slot}`;
+  const detail = wake.event?.app
+    ? `${wake.event.app}:${wake.event.event}`
+    : wake.event && (wake.event.jobId || wake.event.orderId)
+      ? wake.event.jobId ? `${wake.event.status || "finished"}` : `exit ${wake.event.exitCode}`
+      : `slot ${wake.slot}`;
   const out = markWatched(text, { ...wake, detail });
   console.log(JSON.stringify({ id: wake.id, kind: wake.watcher.kind, prompt: wake.watcher.prompt, slot: wake.slot, wake: wakeText(wake.watcher, wake) }));
   return out.text;
 }
 
-if (has("add-order") || has("add-schedule") || has("add-command")) {
-  const kind = has("add-order") ? "order" : has("add-schedule") ? "schedule" : "command";
-  const spec = arg(kind === "order" ? "add-order" : kind === "schedule" ? "add-schedule" : "add-command");
+function jsonArg(name, fallback = {}) {
+  const raw = arg(name);
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error(`--${name} must be JSON`);
+  }
+}
+
+if (has("add-order") || has("add-schedule") || has("add-command") || has("add-app") || has("add-job")) {
+  const kind = has("add-order") ? "order" : has("add-schedule") ? "schedule" : has("add-command") ? "command" : has("add-app") ? "app" : "job";
+  const flagName = kind === "order" ? "add-order" : kind === "schedule" ? "add-schedule" : kind === "command" ? "add-command" : kind === "app" ? "add-app" : "add-job";
+  const spec = arg(flagName);
   const prompt = arg("prompt");
-  const out = addWatcher(journal, { kind, spec, prompt, label: arg("label"), once: has("once"), now });
+  const filters = has("filters") ? jsonArg("filters") : null;
+  const out = addWatcher(journal, { kind, spec, prompt, filters, label: arg("label"), once: has("once"), now });
   save(out.text, file);
-  console.log(`${out.id} watching ${kind} ${spec}: ${prompt || "(no prompt)"}${has("once") ? ", once" : ""}`);
+  const next = out.next ? `; next ${manilaStamp(out.next).slice(0, 16).replace("T", " ")} Manila` : "";
+  console.log(`${out.id} watching ${kind} ${spec}: ${prompt || "(no prompt)"}${has("once") ? ", once" : ""}${next}`);
 } else if (has("list")) {
   const state = watcherState(journal);
   if (!state.length) console.log("no watchers yet");
-  for (const watcher of state) console.log(describeWatcher(watcher));
+  for (const watcher of state) {
+    const next = nextWatchFire(watcher, now);
+    console.log(`${describeWatcher(watcher)}${next ? ` · next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila` : ""}`);
+  }
 } else if (has("stop")) {
   const id = arg("stop");
   const out = stopWatcher(journal, id, now);
   if (out.created) save(out.text, file);
   console.log(out.created ? `${id} is stopped. It will not fire again.` : `No change: ${out.reason}.`);
+} else if (has("pause")) {
+  const id = arg("pause");
+  const out = pauseWatcher(journal, id, now);
+  if (out.created) save(out.text, file);
+  console.log(out.created ? `${id} is paused. Resume it any time.` : `No change: ${out.reason}.`);
+} else if (has("resume")) {
+  const id = arg("resume");
+  const out = resumeWatcher(journal, id, now);
+  if (out.created) save(out.text, file);
+  console.log(out.created ? `${id} is resumed.` : `No change: ${out.reason}.`);
+} else if (has("tune")) {
+  const id = arg("tune");
+  const patch = {};
+  if (has("prompt")) patch.prompt = arg("prompt");
+  if (has("filters")) patch.filters = jsonArg("filters");
+  if (has("once")) patch.once = true;
+  const out = tuneWatcher(journal, id, patch, now);
+  if (out.created) save(out.text, file);
+  console.log(out.created ? `${id} is retuned.` : `No change: ${out.reason}.`);
 } else if (has("due")) {
   const due = dueScheduleWatches(journal, now);
   let text = journal;
   for (const wake of due) text = emit(text, wake);
   if (text !== journal) save(text, file);
   console.error(`ava-watch: ${due.length} schedule wake(s) at ${manilaStamp(now)}`);
+} else if (has("app-event")) {
+  const [app, event] = String(arg("app-event")).split(":");
+  const fields = jsonArg("fields", {});
+  const wakes = appEventWatches(journal, { app, event, id: arg("id"), detail: arg("detail"), fields }, now);
+  let text = journal;
+  for (const wake of wakes) text = emit(text, wake);
+  if (text !== journal) save(text, file);
+  console.error(`ava-watch: ${wakes.length} app wake(s) for ${app}:${event}`);
 } else if (has("finished")) {
   const at = process.argv.indexOf("--finished");
-  const orderId = process.argv[at + 1] || "";
+  const orderId = arg("job") || process.argv[at + 1] || "";
   const exitCode = Number(process.argv[at + 2] || 0);
   const tail = process.argv[at + 3] || "";
-  const wakes = finishedWatches(journal, { orderId, exitCode, tail, now });
+  const wakes = finishedWatches(journal, { orderId: arg("job") ? "" : orderId, jobId: arg("job"), status: arg("status"), question: arg("question"), exitCode, tail, now });
   let text = journal;
   for (const wake of wakes) text = emit(text, wake);
   if (text !== journal) save(text, file);
