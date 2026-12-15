@@ -6,6 +6,11 @@ file so Freebuff and Freemilk see the same state. The ledger in
 
 ## R-100 — Ava desktop app, everything bundled (in progress)
 
+_Update 2026-12-15:_ core library (`ava-core`), engine sidecar
+(`ava-engine-sidecar`) and the pure Rust egui GUI (`ava-desktop`) are drafted
+with property tests; first CI compile check running. Packaging, clean-install
+smoke tests and measured numbers are next.
+
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as
 one installer per platform with every runtime dependency inside it. After
 installing, the app opens and works offline; no Node, Python, ffmpeg, WebView,
@@ -46,6 +51,47 @@ model runtime or script runtime is installed by hand. Free and open source only.
 - Speed claims: this pass has no speed target. Installer size, install time
   and first-launch time are recorded as measurements, not before/after
   speedups. Any cold-start or memory numbers are printed only where measured.
+
+## R-104 — Ava self-developing assistant (in progress)
+
+Goal: make Ava absorb what users feed her, learn from every job she does, and
+improve herself and Avante Engine with changes that pass the full test suite.
+She should feel like an LLM that knows the engine and the user, not a lookup
+script.
+
+- [ ] **R-104.1 — feed intake** (`feeds.js`, `ava-feed.mjs`): message, link,
+  document, repo, screenshot and note through Telegram, desktop chat, CLI and
+  API; `/feed`, `/learn`, `/note` and plain words ("remember this", "read this
+  repo", "learn from this"); source, date, licence, summary; secrets redacted;
+  new/reviewed/rejected, only reviewed material used.
+- [ ] **R-104.2 — memory index** (`ava-index.js`, `ava-ask.mjs`): local index
+  of docs, lessons, reviewed feeds, past reports, roadmap rows and
+  `docs/andrew-rules.md`; local free open-source embeddings; every answer names
+  its source; no source, no claim; the user's rules read on every entry point.
+- [ ] **R-104.3 — lessons from every job** (`lessons.js`, `ava-learn.mjs`):
+  asked, worked, failed and the rule that would have helped; short, deduped,
+  ranked by use, redacted; tips in the prompt, never commands; lasting rules
+  added to `docs/andrew-rules.md`.
+- [ ] **R-104.4 — self-improvement loop** (`self-improve.js`,
+  `self-improve-runner.mjs`, `ava-self-improve.mjs`): proposals, branch or
+  worktree, full test suite, one commit, one ledger row, daily cap, no secrets
+  or lockfiles, no test deletion, no guard weakening; stop and ask on risky or
+  user decisions; landed changes listed in the night report with revert.
+- [ ] **R-104.5 — run on her own**: the night runner (commit `ee207cd4`) picks
+  one improvement, builds it, tests it, lands it, writes the report and ends at
+  07:30 Manila; daytime tasks can queue one improvement for the next night.
+- [ ] **R-104.6 — proofs, docs and patch set**: property tests and the five
+  invariants; `docs/ava-self-develop.md`; patch set
+  `patches/ava-self-develop/0001/` with README and base sha; ledger row R-104.
+
+### Decisions recorded for this pass
+
+- No speed target in this pass. The index is small and local; no speedup is
+  claimed without before and after numbers.
+- Search embeddings are local feature hashing written in this repository (free,
+  open source): no paid API and no model download.
+- The night runner already landed at `ee207cd4` drives the loop; this pass adds
+  the self-improvement step to its report and worker.
 
 ## Earlier passes
 

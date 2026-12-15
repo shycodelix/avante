@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- pure Rust UI, core, sidecar and first CI check (f519266)
 - absorb clipfarm as an Ava skill and one video job path (77adece)
 - desktop GUI parity view model and preview (86a6c67)
 - the voice — ack first, no narration, honest claims (7f06c2f)
@@ -108,6 +109,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- refuse card numbers before redaction; page card keeps its path (4f18888)
 - parity test expectations, question words and narration regex (bf2be36)
 - reject out-of-range night picker index; dry run states safety rule (75fe333)
 - mine bulleted IDEA/TODO note lines in night runner (7e65312)
@@ -223,6 +225,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (aefe3c3)
+- rebuild the avante engine (c9ce121)
+- rebuild the avante engine (b5f8f5f)
 - rebuild the avante engine (3c840a8)
 - rebuild the avante engine (1bae6e5)
 - rebuild the avante engine (b48ef6a)
@@ -649,6 +654,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- update the skill list count for video-editing (aa32593)
+- refine captions-on planning and add a temporary probe (57c939a)
 - compare Full Access stop ids with deepEqual (ee42436)
 - compare the two passes by ratio, not by order (4029cfc)
 - make the timing guard a ratio, so load cannot fail it (dfc9494)
@@ -734,4 +741,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1120 commits scanned -->
+<!-- 1131 commits scanned -->
