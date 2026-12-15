@@ -39,7 +39,8 @@ jobs:
           node-version: "22"
 
       - name: Is the tree stale?
-        run: node scripts/notices.mjs --check || echo "notices-sync: stale — the generator will rewrite it now"
+        run: |
+          node scripts/notices.mjs --check || echo "notices-sync: stale — the generator will rewrite it now"
 
       - name: Regenerate both outputs
         run: node scripts/notices.mjs
