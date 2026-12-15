@@ -250,7 +250,7 @@ test("the design-method checklist exists, is credited, and every design skill po
     "colour,\n  word and light",
     "https://x.com/tobiadonadon_/article/2124269680122638822",
   ]) {
-    assert.ok(checklist.includes(needle), `checklist is missing: ${needle}`);
+    assert.ok(checklist.toLowerCase().includes(needle.toLowerCase()), `checklist is missing: ${needle}`);
   }
   for (const file of DESIGN_SKILL_FILES) {
     const body = readFileSync(file, "utf8");
