@@ -1,5 +1,5 @@
 export type FccEndpoint = "messages" | "chat" | "responses" | "gemini";
-export type FccTask = "coding" | "quick" | "default";
+export type FccTask = "coding" | "quick" | "default" | "hard";
 
 export interface FccRoute {
   id: string;
@@ -30,8 +30,22 @@ export interface FccSecretProvider {
   id: string;
   name: string;
   env: string;
-  url: string;
+  url?: string;
+  baseUrlEnv?: string;
   connect: string;
+}
+
+export interface FccApinexConfig {
+  id: string;
+  name: string;
+  baseUrl: string;
+  baseUrlEnv: string;
+  keyEnv: string;
+  freePrefix: "free/";
+  requestsPerMinute: number;
+  allowanceCacheMs: number;
+  statusPath: string;
+  models: string[];
 }
 
 export interface FccConfig {
@@ -48,6 +62,7 @@ export interface FccConfig {
     installCommand: string;
   };
   endpoints: Record<FccEndpoint, string>;
+  apinex: FccApinexConfig;
   routes: FccRoute[];
   fallbackOrder: Record<FccTask, string[]>;
   limits: {
@@ -81,9 +96,11 @@ export interface FccTransportResponse {
 export interface FccAttempt {
   route: string;
   model: string;
-  status: number;
-  ok: boolean;
+  provider?: string;
+  status?: number;
+  ok?: boolean;
   error?: string;
+  line?: string;
 }
 
 export interface FccTurnResult {
@@ -93,12 +110,30 @@ export interface FccTurnResult {
   model?: string | null;
   requestedModel?: string;
   route?: string;
+  lane?: string;
   endpoint?: FccEndpoint;
   endpointUrl?: string;
   usage?: unknown;
   attempts: FccAttempt[];
+  skipped?: FccAttempt[];
+  fallbackLine?: string;
   line: string;
   connect?: FccSecretProvider | null;
+}
+
+export interface FccApinexStatus {
+  up: boolean;
+  key: boolean;
+  keys: number;
+  status: number;
+  model: string | null;
+  route: string | null;
+  baseUrl: string;
+  allowance: number | string | null;
+  rateLimited: boolean;
+  cacheMs: number;
+  connect?: string;
+  line: string;
 }
 
 export interface FccPickerModel {
@@ -108,7 +143,7 @@ export interface FccPickerModel {
   route?: string;
   fccModel?: string;
   policyModel?: string;
-  where: "router" | "local";
+  where: "router" | "apinex" | "local";
   available: boolean;
   local?: boolean;
   line: string;
@@ -116,6 +151,7 @@ export interface FccPickerModel {
 
 export interface FccPicker {
   router: { up: boolean; line: string; models: unknown[] };
+  apinex: FccApinexStatus;
   providers: { id: string; name: string; keys: number; line: string }[];
   models: FccPickerModel[];
   local: { id: string; name: string; baseUrl: string; up: boolean; models: FccPickerModel[]; line: string }[];
@@ -128,6 +164,7 @@ export interface FccClient {
   health(): Promise<{ ok: boolean; status: number; line: string }>;
   listRouterModels(): Promise<{ ok: boolean; status: number; models: { id: string; name: string; provider: string; providerModel: string | null }[]; line: string }>;
   discoverLocal(): Promise<FccPicker["local"]>;
+  apinexStatus(input?: { task?: FccTask | null }): Promise<FccApinexStatus>;
   picker(): Promise<FccPicker>;
   turn(input?: {
     prompt?: string;
@@ -156,6 +193,9 @@ export declare function fccSecretValues(secrets: Record<string, unknown>): strin
 export declare function fccMissingKeyLine(config: FccConfig, route: FccRoute): string;
 export declare function fccRouterDownLine(config: FccConfig): string;
 export declare function fccBaseUrl(config: FccConfig): string;
+export declare function fccApinexBaseUrl(config: FccConfig, env?: Record<string, string | undefined>): string;
+export declare function fccApinexGuard(config: FccConfig, model: string): { ok: true; model: string } | { ok: false; code: "non_free_model"; model: string; line: string };
+export declare function fccApinexStatusLine(status: Partial<FccApinexStatus>): string;
 export declare function fccEndpointRequest(config: FccConfig, input: {
   endpoint?: FccEndpoint;
   model: string;
@@ -177,6 +217,7 @@ export declare function createFccLimiter(input?: {
 export declare function createFccClient(input: {
   config: FccConfig;
   secrets?: Record<string, unknown>;
+  env?: Record<string, string | undefined>;
   transport?: ((request: FccTransportRequest) => Promise<FccTransportResponse>) | null;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;

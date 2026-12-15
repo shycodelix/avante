@@ -27,6 +27,23 @@ import { baseReadme, publishPatchSet, ROOT } from "../lib/publish-patch.mjs";
 
 const dry = process.argv.includes("--check");
 
+const APINEX_STATUS = `async function apinexStatusLine() {
+  const key = process.env.APINEX_API_KEY || "";
+  const base = (process.env.APINEX_BASE_URL || "https://api.apinex.bond/v1").replace(/\\/+$/, "");
+  if (!key) return "apinex: down (no APINEX key); would use free/glm-5.3-flash; turn continues on the next lane";
+  try {
+    const response = await fetch(base + "/models", { headers: { accept: "application/json", authorization: "Bearer " + key }, signal: AbortSignal.timeout(4000) });
+    if (response.status === 429) return "apinex: up · would use free/glm-5.3-flash · allowance/rate limit spent; next lane used";
+    if (!response.ok) return "apinex: down (HTTP " + response.status + ") · would use free/glm-5.3-flash";
+    const left = response.headers.get("x-ratelimit-remaining") || response.headers.get("x-ratelimit-remaining-tokens") || "not reported";
+    return "apinex: up · would use free/glm-5.3-flash · allowance left: " + left;
+  } catch {
+    return "apinex: down · would use free/glm-5.3-flash; next lane used";
+  }
+}
+
+`;
+
 const MODEL_CASE = `    case "model": {
       const answered = lastLane(prompt.chat.id);
       const money = await lastMoney();
@@ -41,7 +58,7 @@ const MODEL_CASE = `    case "model": {
       const command = parseModelCommand(parsed.arg);
       if (command.action === "list") {
         const current = pins.get(key)?.model || null;
-        return \`\${header}modes: \${MODES.map((mode) => mode.label).join(" · ")}\\neffort: Auto · Low · Balanced · High\\n\${modelListReply(MODEL_POLICY, { current })}\`;
+        return \`\${header}modes: \${MODES.map((mode) => mode.label).join(" · ")}\\neffort: Auto · Low · Balanced · High\\n\${modelListReply(MODEL_POLICY, { current, statusLines: [await apinexStatusLine()] })}\`;
       }
       if (command.action === "auto") {
         pins.delete(key);
@@ -172,6 +189,7 @@ const result = await publishPatchSet({
       "const lanes = new Map();\nconst LANE_LIMIT = 256;",
       "const lanes = new Map();\nconst LANE_LIMIT = 256;\n// The picker's state, per chat: a pinned lane, a mode and an effort. `/model\n// auto` and `/reset` clear it, and the pin rides with the next prompt.\nconst pins = new Map();\nconst PIN_LIMIT = 256;\n\nfunction rememberPin(key, value) {\n  if (pins.size >= PIN_LIMIT) pins.delete(pins.keys().next().value);\n  pins.set(key, value);\n}\n\nfunction pinnedLane(chatId) {\n  return pins.get(telegramSessionKey(chatId))?.model || \"\";\n}",
     );
+    text = text.replace("function pinnedLane(chatId) {", `${APINEX_STATUS}\nfunction pinnedLane(chatId) {`);
     const start = text.indexOf('    case "model": {');
     const end = text.indexOf('    case "status": {');
     if (start < 0 || end < 0 || end < start) throw new Error("the model case moved; read the route before cutting this patch");

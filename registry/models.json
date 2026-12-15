@@ -228,6 +228,114 @@
         "multi-file code"
       ],
       "probed": "answered 62 chars in 6.7 s at 2000 (1283 reasoning), 2026-12-11"
+    },
+    {
+      "id": "free/glm-5.3-flash",
+      "display": "GLM 5.3 Flash (APINEX free)",
+      "index": 40,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": [
+        "code-lead"
+      ],
+      "enabled": true,
+      "never_for": [
+        "long prose"
+      ],
+      "probed": "APINEX free lane; lower index than z-ai/glm-5.4 so the balanced pick is unchanged"
+    },
+    {
+      "id": "free/glm-5.3",
+      "display": "GLM 5.3 (APINEX free)",
+      "index": 39,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": [
+        "code-lead"
+      ],
+      "enabled": true,
+      "never_for": [
+        "long prose"
+      ]
+    },
+    {
+      "id": "free/deepseek-v4.1-flash",
+      "display": "DeepSeek V4.1 Flash (APINEX free)",
+      "index": 31,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": [
+        "text"
+      ],
+      "enabled": true,
+      "never_for": [
+        "multi-file code"
+      ]
+    },
+    {
+      "id": "free/gpt-6-luna",
+      "display": "GPT 6 Luna (APINEX free)",
+      "index": 29,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": [
+        "rescue"
+      ],
+      "enabled": true,
+      "never_for": [
+        "first choice"
+      ]
+    },
+    {
+      "id": "free/kimi-k3",
+      "display": "Kimi K3 (APINEX free)",
+      "index": 46,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": [
+        "deep-read"
+      ],
+      "enabled": true,
+      "never_for": [
+        "cheap churn"
+      ]
+    },
+    {
+      "id": "free/deepseek-v4-pro-0813",
+      "display": "DeepSeek V4 Pro (APINEX free)",
+      "index": 45,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": [
+        "deep-read"
+      ],
+      "enabled": true,
+      "never_for": [
+        "cheap churn"
+      ]
+    },
+    {
+      "id": "free/muse-spark-1.3",
+      "display": "Muse Spark (APINEX free)",
+      "index": 20,
+      "price_in": 0,
+      "price_out": 0,
+      "tier": "free",
+      "roles": [
+        "last-resort"
+      ],
+      "enabled": true,
+      "restricted": true,
+      "never_for": [
+        "multi-file code",
+        "anything a user waits on"
+      ]
     }
   ]
 }

@@ -8,8 +8,14 @@
    The rules this module holds, each with a test in `scripts/test-fcc.mjs`:
 
    - The fallback order is data: GLM first for coding, DeepSeek first for quick
-     fixes, GPT 6 Luna as the rescue, Muse Ember last. A down provider moves to
-     the next candidate once; there is no loop.
+     fixes, GPT 6 Luna as the rescue, Kimi K3 or DeepSeek V4 Pro for hard work,
+     Muse Spark last. APINEX and OpenRouter free lanes share that order; local
+     models stay last. A down provider moves to the next candidate once; there
+     is no loop.
+   - The APINEX lane accepts only free/ model ids. A paid or non-free id is
+     refused before any request is sent, with one plain line.
+   - APINEX allowance and rate-limit errors fall back once and are cached for a
+     short time so a spent allowance cannot cause a retry storm.
    - A missing key or a down router returns one plain line and a result, never a
      throw. A turn carries on without a model.
    - A stored key is redacted from the prompt, the result, the report and every
@@ -24,7 +30,7 @@
 import { redactText, secretLeaks } from "./apps.js";
 
 export const FCC_ENDPOINTS = Object.freeze(["messages", "chat", "responses", "gemini"]);
-export const FCC_TASKS = Object.freeze(["coding", "quick", "default"]);
+export const FCC_TASKS = Object.freeze(["coding", "quick", "default", "hard"]);
 export const FCC_ROUTE_HINTS = Object.freeze(["strong", "fast", "cheap", "local"]);
 
 const RETRYABLE = new Set([408, 425, 429, 500, 502, 503, 504]);
@@ -46,6 +52,19 @@ export function validateFccConfig(doc) {
   for (const endpoint of FCC_ENDPOINTS) {
     if (typeof doc.endpoints?.[endpoint] !== "string" || !doc.endpoints[endpoint].startsWith("/")) fail(`endpoints.${endpoint} must be a path`);
   }
+  const apinex = doc.apinex;
+  if (!apinex || typeof apinex !== "object") fail("apinex lane config is required");
+  for (const key of ["id", "name", "baseUrl", "baseUrlEnv", "keyEnv", "freePrefix", "statusPath"]) {
+    if (typeof apinex[key] !== "string" || !apinex[key].trim()) fail(`apinex.${key} must be a string`);
+  }
+  if (!/^https?:\/\//.test(apinex.baseUrl)) fail("apinex.baseUrl must be an http or https URL");
+  if (apinex.freePrefix !== "free/") fail("apinex.freePrefix must be free/");
+  if (!Array.isArray(apinex.models) || apinex.models.length === 0) fail("apinex.models must not be empty");
+  for (const model of apinex.models) {
+    if (typeof model !== "string" || !model.startsWith(apinex.freePrefix)) fail(`apinex model ${model} must start with free/`);
+  }
+  if (!Number.isFinite(apinex.allowanceCacheMs) || apinex.allowanceCacheMs <= 0) fail("apinex.allowanceCacheMs must be positive");
+  if (!apinex.statusPath.startsWith("/")) fail("apinex.statusPath must be a path");
   if (!Array.isArray(doc.routes) || doc.routes.length === 0) fail("routes must not be empty");
   const ids = new Set();
   for (const route of doc.routes) {
@@ -57,6 +76,10 @@ export function validateFccConfig(doc) {
     }
     if (!FCC_ROUTE_HINTS.some((word) => route.hint.includes(word))) fail(`${route.id} hint must say strong, fast, cheap or local`);
     if (!route.fccModel.includes("/")) fail(`${route.id} fccModel needs a provider prefix`);
+    if (route.providerId === apinex.id) {
+      if (!route.fccModel.startsWith(apinex.freePrefix)) fail(`${route.id} APINEX model must start with free/`);
+      if (!route.policyModel.startsWith(apinex.freePrefix)) fail(`${route.id} APINEX policyModel must start with free/`);
+    }
   }
   if (!doc.fallbackOrder || typeof doc.fallbackOrder !== "object") fail("fallbackOrder is required");
   for (const task of FCC_TASKS) {
@@ -65,9 +88,13 @@ export function validateFccConfig(doc) {
     if (new Set(order).size !== order.length) fail(`fallbackOrder.${task} repeats a route`);
     for (const id of order) if (!ids.has(id)) fail(`fallbackOrder.${task} names unknown route ${id}`);
   }
-  if (!doc.fallbackOrder.coding.includes("glm-5.3-flash")) fail("coding must start from the GLM route");
-  if (!doc.fallbackOrder.quick.includes("deepseek-v4.1-flash")) fail("quick must start from the DeepSeek route");
-  if (doc.fallbackOrder.coding.at(-1) !== "muse-ember") fail("Muse Ember must be last for coding");
+  if (doc.fallbackOrder.coding[0] !== "glm-5.3-flash") fail("coding must start from the GLM 5.3 Flash route");
+  if (doc.fallbackOrder.quick[0] !== "deepseek-v4.1-flash") fail("quick must start from the DeepSeek V4.1 Flash route");
+  if (doc.fallbackOrder.coding.at(-1) !== "apinex-muse-spark") fail("Muse Spark (APINEX) must be last for coding");
+  if (!doc.fallbackOrder.hard.some((id) => id === "apinex-kimi-k3" || id === "apinex-deepseek-v4-pro")) fail("hard work must keep the Kimi K3 or DeepSeek V4 Pro lane");
+  for (const task of FCC_TASKS) {
+    if (doc.fallbackOrder[task].at(-1) !== "apinex-muse-spark") fail(`Muse Spark (APINEX) must be last for ${task}`);
+  }
   const limits = doc.limits || {};
   for (const key of ["rateLimit", "rateWindowMs", "maxConcurrency", "maxAttemptsPerModel", "retryDelayMs", "requestTimeoutMs"]) {
     if (!Number.isFinite(limits[key]) || limits[key] <= 0) fail(`limits.${key} must be positive`);
@@ -76,6 +103,7 @@ export function validateFccConfig(doc) {
   const localIds = new Set();
   for (const provider of doc.localProviders) {
     if (!provider || typeof provider.id !== "string" || localIds.has(provider.id)) fail("a local provider needs a unique id");
+    if (ids.has(provider.id)) fail(`local provider ${provider.id} must stay last and not be a remote route`);
     localIds.add(provider.id);
     for (const key of ["name", "baseUrl", "modelsPath", "kind", "fccPrefix", "hint"]) {
       if (typeof provider[key] !== "string" || !provider[key].trim()) fail(`${provider.id} needs ${key}`);
@@ -87,6 +115,9 @@ export function validateFccConfig(doc) {
   for (const provider of doc.secrets.providers) {
     if (!provider || typeof provider.id !== "string" || typeof provider.env !== "string") fail("a secret provider needs id and env");
   }
+  if (doc.routes.some((route) => route.providerId === apinex.id) && !doc.secrets.providers.some((provider) => provider.id === apinex.id)) {
+    fail("secrets.providers must include the APINEX key provider");
+  }
   return doc;
 }
 
@@ -95,6 +126,7 @@ export function classifyFccTask(prompt) {
   const text = String(prompt || "").trim();
   if (!text) return "default";
   if (/\b(quick|typo|small fix|one[- ]line|hotfix|fast fix)\b/i.test(text)) return "quick";
+  if (/\b(hard work|hard task|architecture|whole repo|spec|design doc)\b/i.test(text)) return "hard";
   if (/\b[\w-]+\.(?:m?[jt]sx?|rs|css|json|md|toml|ya?ml|py|sh)\b/.test(text)) return "coding";
   if (/(^|\s)\/[\w./-]+/.test(text)) return "coding";
   if (/\b(fix|patch|refactor|implement|test|commit|diff|rename|code)\b/i.test(text)) return "coding";
@@ -149,6 +181,45 @@ export function fccRouterDownLine(config) {
 
 export function fccBaseUrl(config) {
   return `http://${config.service.host}:${config.service.port}`;
+}
+
+/** APINEX base URL from the environment, or the registry default. */
+export function fccApinexBaseUrl(config, env = {}) {
+  const raw = String(env?.[config.apinex.baseUrlEnv] || config.apinex.baseUrl || "").trim();
+  return raw.replace(/\/+$/, "");
+}
+
+/** The hard guard: APINEX accepts only free/ model ids. Never sends a request. */
+export function fccApinexGuard(config, model) {
+  const id = String(model ?? "").trim();
+  const prefix = config?.apinex?.freePrefix || "free/";
+  if (!id || !id.startsWith(prefix)) {
+    return {
+      ok: false,
+      code: "non_free_model",
+      model: id,
+      line: `fcc: refused APINEX model ${id || "(empty)"}: APINEX accepts only ${prefix} model ids; no request was sent`,
+    };
+  }
+  return { ok: true, model: id };
+}
+
+/** One plain status line for APINEX: up/down, model it would use, allowance left. */
+export function fccApinexStatusLine(status = {}) {
+  const model = status.model || "none";
+  const allowance = status.allowance === null || status.allowance === undefined ? "not reported" : String(status.allowance);
+  const connect = status.connect || "node scripts/ava-fcc.mjs key set apinex --stdin";
+  if (!status.key) {
+    return `apinex: down (no APINEX key); would use ${model}; add one with: ${connect}; the turn continues on the next lane`;
+  }
+  if (status.rateLimited) {
+    const seconds = Math.max(1, Math.round((status.cacheMs || 0) / 1000));
+    return `apinex: up · would use ${model} · allowance left: ${allowance} · rate/allowance limited (cached ${seconds}s); next lane used`;
+  }
+  if (!status.up) {
+    return `apinex: down${status.status ? ` (HTTP ${status.status})` : ""} at ${status.baseUrl || "unknown"} · would use ${model} · allowance left: ${allowance}; the turn continues on the next lane`;
+  }
+  return `apinex: up · would use ${model} · allowance left: ${allowance}`;
 }
 
 /** Build one request for any of FCC's four endpoint shapes. */
@@ -251,10 +322,11 @@ export function fccParseResponse(endpoint, response) {
   };
 }
 
-/** A plain one-line report. It names the router's model, never a guessed one. */
+/** A plain one-line report. It names the answering model, never a guessed one. */
 export function fccReportLine(result) {
   const model = result?.model || "not named by router";
-  return `model: ${model} · route ${result?.route || "none"} · endpoint ${result?.endpoint || "none"}`;
+  const note = result?.fallbackLine ? ` · ${result.fallbackLine}` : "";
+  return `model: ${model} · route ${result?.route || "none"} · endpoint ${result?.endpoint || "none"}${note}`;
 }
 
 /** A bounded limiter: a sliding window and a concurrency bulkhead. */
@@ -313,7 +385,8 @@ export function createFccLimiter({
 
 function defaultTransport(timeoutMs) {
   return async (request) => {
-    const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined;
+    const waitMs = Number(request.timeoutMs) > 0 ? Math.min(Number(request.timeoutMs), timeoutMs) : timeoutMs;
+    const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(waitMs) : undefined;
     const response = await fetch(request.url, {
       method: request.method,
       headers: request.headers,
@@ -360,6 +433,47 @@ function localModelList(provider, payload) {
   }).filter(Boolean);
 }
 
+function apinexAllowance(response) {
+  const lower = {};
+  for (const [key, value] of Object.entries(response?.headers || {})) lower[String(key).toLowerCase()] = value;
+  const headerKeys = [
+    ...Object.keys(lower).filter((key) => /allowance/.test(key) && /(remaining|left|available)/.test(key)),
+    ...Object.keys(lower).filter((key) => /(ratelimit|rate-limit|rate_limit)/.test(key) && /remaining/.test(key)),
+    "x-ratelimit-remaining",
+    "x-ratelimit-remaining-tokens",
+    "x-ratelimit-remaining-requests",
+  ];
+  for (const key of headerKeys) {
+    const value = lower[key];
+    if (value === undefined || value === null || value === "") continue;
+    const number = Number(String(value).split("/")[0].trim());
+    return Number.isFinite(number) ? number : String(value);
+  }
+  const data = response?.json;
+  const candidates = [
+    data?.allowance?.remaining,
+    data?.allowance?.left,
+    data?.allowance_remaining,
+    data?.free_allowance?.remaining,
+    data?.free_allowance?.left,
+    data?.free_allowance_remaining,
+    data?.usage?.allowance?.remaining,
+    data?.data?.allowance?.remaining,
+    data?.data?.free_allowance_remaining,
+  ];
+  for (const value of candidates) {
+    if (value === undefined || value === null || value === "") continue;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : String(value);
+  }
+  return null;
+}
+
+function isApinexAllowanceError(response, text) {
+  if (response?.status === 429) return true;
+  return /allowance|quota|free[- ]?tier|rate.?limit|too many requests|insufficient.*(?:token|credit|allowance)/i.test(String(text || ""));
+}
+
 /**
  * The client. `transport` is injectable so every branch is testable without a
  * live FCC process. The default transport is `fetch`.
@@ -367,6 +481,7 @@ function localModelList(provider, payload) {
 export function createFccClient({
   config,
   secrets = {},
+  env = (typeof process !== "undefined" ? process.env : {}),
   transport = null,
   now = () => Date.now(),
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
@@ -382,8 +497,26 @@ export function createFccClient({
     now,
     sleep,
   });
+  const envMap = env && typeof env === "object" ? env : {};
   const secretMap = fccSecretMap(secrets);
+  const envApinexKey = String(envMap[config.apinex.keyEnv] || "").trim();
+  if (envApinexKey) secretMap[config.apinex.id] = [envApinexKey];
   const secretValues = fccSecretValues(secretMap);
+  const allowanceCache = { until: 0, reason: null };
+  const apinexCacheMs = config.apinex.allowanceCacheMs;
+  const apinexRoute = (task = "coding") => {
+    const order = config.fallbackOrder[task] || config.fallbackOrder.coding || [];
+    for (const id of order) {
+      const route = config.routes.find((entry) => entry.id === id);
+      if (route?.providerId === config.apinex.id) return route;
+    }
+    return config.routes.find((entry) => entry.providerId === config.apinex.id) || null;
+  };
+  const allowanceCached = () => Boolean(allowanceCache.reason) && now() < allowanceCache.until;
+  const markAllowance = (reason) => {
+    allowanceCache.reason = reason;
+    allowanceCache.until = now() + apinexCacheMs;
+  };
 
   async function request(req) {
     try {
@@ -440,9 +573,64 @@ export function createFccClient({
     return results;
   }
 
+  async function apinexStatus({ task = "coding" } = {}) {
+    const route = apinexRoute(task);
+    const model = route?.fccModel || null;
+    const fallbackRoute = route || { providerId: config.apinex.id, keyEnv: config.apinex.keyEnv };
+    const provider = fccProviderFor(config, fallbackRoute);
+    const keys = fccKeysFor(secretMap, fallbackRoute);
+    const baseUrl = fccApinexBaseUrl(config, envMap);
+    const base = {
+      key: keys.length > 0,
+      keys: keys.length,
+      model,
+      route: route?.id || null,
+      baseUrl,
+      connect: provider?.connect,
+      cacheMs: apinexCacheMs,
+    };
+    if (!keys.length) {
+      const status = { ...base, up: false, status: 0, allowance: null, rateLimited: false };
+      return { ...status, line: fccApinexStatusLine(status) };
+    }
+    if (allowanceCached()) {
+      const status = {
+        ...base,
+        up: true,
+        status: 429,
+        allowance: null,
+        rateLimited: true,
+        cacheMs: Math.max(0, allowanceCache.until - now()),
+      };
+      return { ...status, line: fccApinexStatusLine(status) };
+    }
+    const response = await request({
+      method: "GET",
+      url: `${baseUrl}${config.apinex.statusPath}`,
+      headers: { accept: "application/json", authorization: `Bearer ${keys[0]}` },
+      timeoutMs: 4000,
+    });
+    if (response.status === 0) {
+      const status = { ...base, up: false, status: 0, allowance: null, rateLimited: false };
+      return { ...status, line: fccApinexStatusLine(status) };
+    }
+    if (response.status === 429) {
+      markAllowance("rate_limit");
+      const status = { ...base, up: true, status: 429, allowance: apinexAllowance(response), rateLimited: true };
+      return { ...status, line: fccApinexStatusLine(status) };
+    }
+    if (response.status < 200 || response.status >= 300) {
+      const status = { ...base, up: false, status: response.status, allowance: apinexAllowance(response), rateLimited: false };
+      return { ...status, line: fccApinexStatusLine(status) };
+    }
+    const status = { ...base, up: true, status: response.status, allowance: apinexAllowance(response), rateLimited: false };
+    return { ...status, line: fccApinexStatusLine(status) };
+  }
+
   async function picker() {
     const healthLine = await health();
     const router = healthLine.ok ? await listRouterModels() : { ok: false, models: [], line: healthLine.line };
+    const apinex = await apinexStatus({ task: "coding" });
     const listed = new Set(router.models.flatMap((model) => [model.id, model.providerModel].filter(Boolean)));
     const providers = config.secrets.providers
       .filter((provider) => config.routes.some((route) => route.providerId === provider.id || route.keyEnv === provider.env))
@@ -458,6 +646,21 @@ export function createFccClient({
         };
       });
     const models = config.routes.map((route) => {
+      if (route.providerId === config.apinex.id) {
+        const available = Boolean(apinex.key && apinex.up && !apinex.rateLimited);
+        const why = !apinex.key ? " (no APINEX key)" : apinex.rateLimited ? " (APINEX rate/allowance limited)" : !apinex.up ? " (APINEX down)" : "";
+        return {
+          id: route.id,
+          name: route.name,
+          hint: route.hint,
+          route: route.id,
+          fccModel: route.fccModel,
+          policyModel: route.policyModel,
+          where: "apinex",
+          available,
+          line: `${route.name} — ${route.hint}${why}`,
+        };
+      }
       const available = Boolean(router.ok && (listed.has(route.fccModel) || listed.has(route.policyModel) || listed.has(route.id)));
       return {
         id: route.id,
@@ -479,11 +682,12 @@ export function createFccClient({
     const lines = [
       healthLine.line,
       ...providers.map((provider) => provider.line),
+      apinex.line,
       ...models.map((model) => model.line),
       ...local.map((provider) => provider.line),
       ...localModels.map((model) => model.line),
     ];
-    return { router: { up: healthLine.ok, line: healthLine.line, models: router.models }, providers, models, local, localModels, lines };
+    return { router: { up: healthLine.ok, line: healthLine.line, models: router.models }, apinex, providers, models, local, localModels, lines };
   }
 
   async function turn({
@@ -517,15 +721,44 @@ export function createFccClient({
     const attempts = [];
     const skipped = [];
     const usable = [];
+    let refused = null;
+    let missingApinex = false;
+    let cachedApinex = false;
     for (const candidate of candidates) {
+      if (candidate.providerId === config.apinex.id) {
+        const guard = fccApinexGuard(config, candidate.fccModel);
+        if (!guard.ok) {
+          refused = { route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, error: "non_free_model", ok: false, line: guard.line };
+          skipped.push(refused);
+          continue;
+        }
+      }
       const keys = candidate.keyEnv ? fccKeysFor(secretMap, candidate) : [];
       if (candidate.keyEnv && !keys.length) {
-        skipped.push({ route: candidate.id, model: candidate.fccModel, error: "missing_key" });
+        skipped.push({ route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, error: "missing_key" });
+        if (candidate.providerId === config.apinex.id) missingApinex = true;
+        continue;
+      }
+      if (candidate.providerId === config.apinex.id && allowanceCached()) {
+        cachedApinex = true;
+        skipped.push({ route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, error: "allowance_cached" });
         continue;
       }
       usable.push(candidate);
     }
     if (!usable.length) {
+      if (refused) {
+        return { ok: false, code: "non_free_model", line: refused.line, attempts: [...skipped], skipped };
+      }
+      if (cachedApinex && !missingApinex) {
+        return {
+          ok: false,
+          code: "allowance_cached",
+          line: "fcc: APINEX allowance is cached and no next lane has a key; the turn continues without a model",
+          attempts: [...skipped],
+          skipped,
+        };
+      }
       const first = candidates[0];
       return {
         ok: false,
@@ -538,23 +771,91 @@ export function createFccClient({
 
     const retries = Math.max(0, Math.floor(config.limits.maxAttemptsPerModel) - 1);
     let lastError = "no attempt";
+    let fallbackKind = missingApinex ? "apinex_missing_key" : null;
+    if (cachedApinex) fallbackKind = "apinex_cached";
     for (const candidate of usable) {
+      const isApinex = candidate.providerId === config.apinex.id;
+      if (isApinex && endpoint === "gemini") {
+        skipped.push({ route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, error: "endpoint_unsupported" });
+        continue;
+      }
+      let apinexKeys = [];
+      if (isApinex) {
+        const guard = fccApinexGuard(config, candidate.fccModel);
+        if (!guard.ok) {
+          refused = { route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, error: "non_free_model", ok: false, line: guard.line };
+          skipped.push(refused);
+          lastError = guard.line;
+          fallbackKind = fallbackKind || "apinex_refused";
+          continue;
+        }
+        apinexKeys = fccKeysFor(secretMap, candidate);
+        if (!apinexKeys.length) {
+          missingApinex = true;
+          fallbackKind = fallbackKind || "apinex_missing_key";
+          skipped.push({ route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, error: "missing_key" });
+          continue;
+        }
+        if (allowanceCached()) {
+          cachedApinex = true;
+          fallbackKind = "apinex_cached";
+          skipped.push({ route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, error: "allowance_cached" });
+          continue;
+        }
+      }
       for (let attempt = 0; attempt <= retries; attempt += 1) {
-        const requestSpec = fccEndpointRequest(config, {
-          endpoint,
-          model: candidate.fccModel,
-          prompt: safePrompt,
-          messages: safeMessages,
-          system: safeSystem,
-          maxTokens,
-        });
+        let requestSpec;
+        if (isApinex) {
+          const baseUrl = fccApinexBaseUrl(config, envMap);
+          const inner = fccEndpointRequest(config, {
+            endpoint,
+            model: candidate.fccModel,
+            prompt: safePrompt,
+            messages: safeMessages,
+            system: safeSystem,
+            maxTokens,
+          });
+          const path = config.endpoints[endpoint].replace(/^\/v1/, "");
+          const body = JSON.parse(inner.body);
+          body.model = candidate.fccModel;
+          requestSpec = {
+            endpoint,
+            method: "POST",
+            url: `${baseUrl}${path}`,
+            headers: { ...inner.headers, authorization: `Bearer ${apinexKeys[0]}` },
+            body: JSON.stringify(body),
+            responseType: inner.responseType,
+            timeoutMs: Math.min(limitMs, 30000),
+          };
+        } else {
+          requestSpec = fccEndpointRequest(config, {
+            endpoint,
+            model: candidate.fccModel,
+            prompt: safePrompt,
+            messages: safeMessages,
+            system: safeSystem,
+            maxTokens,
+          });
+        }
         const response = await limiter.run(() => request(requestSpec));
         if (response.status === 0) {
+          if (isApinex) {
+            attempts.push({
+              route: candidate.id,
+              model: candidate.fccModel,
+              provider: candidate.providerId,
+              status: 0,
+              ok: false,
+              error: "lane_down",
+            });
+            lastError = `APINEX is unreachable at ${fccApinexBaseUrl(config, envMap)}`;
+            break;
+          }
           return {
             ok: false,
             code: "router_down",
             line: fccRouterDownLine(config),
-            attempts: [...attempts, { route: candidate.id, model: candidate.fccModel, status: 0, ok: false, error: "router_down" }],
+            attempts: [...attempts, { route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, status: 0, ok: false, error: "router_down" }],
           };
         }
         const parsed = response.status >= 200 && response.status < 300 ? fccParseResponse(endpoint, response) : { text: "", model: null, usage: null };
@@ -563,25 +864,45 @@ export function createFccClient({
         attempts.push({
           route: candidate.id,
           model: candidate.fccModel,
+          provider: candidate.providerId,
           status: response.status,
           ok,
           ...(error ? { error } : {}),
         });
         if (ok) {
+          let fallbackLine = null;
+          if (!isApinex) {
+            if (fallbackKind === "apinex_rate_limit") fallbackLine = `APINEX rate limit/allowance hit; used ${candidate.id} (${candidate.providerId}) instead`;
+            else if (fallbackKind === "apinex_missing_key") fallbackLine = `no APINEX key; used ${candidate.id} (${candidate.providerId}) instead`;
+            else if (fallbackKind === "apinex_cached") fallbackLine = `APINEX allowance cached; used ${candidate.id} (${candidate.providerId}) instead`;
+            else if (fallbackKind === "apinex_refused") fallbackLine = `non-free APINEX model refused; used ${candidate.id} instead`;
+          }
           const result = {
             ok: true,
             text: redactText(parsed.text, secretValues),
             model: parsed.model ? redactText(parsed.model, secretValues) : null,
             requestedModel: candidate.fccModel,
             route: candidate.id,
+            lane: candidate.providerId,
             endpoint,
             endpointUrl: requestSpec.url,
             usage: parsed.usage,
             attempts,
+            skipped,
+            ...(fallbackLine ? { fallbackLine } : {}),
           };
           return { ...result, line: fccReportLine(result) };
         }
-        lastError = error === "empty_reply" ? "the router returned no text" : errorText(response, secretValues);
+        lastError = error === "empty_reply"
+          ? (isApinex ? "APINEX returned no text" : "the router returned no text")
+          : errorText(response, secretValues);
+        if (isApinex) {
+          if (isApinexAllowanceError(response, lastError)) {
+            markAllowance(response.status === 429 ? "rate_limit" : "allowance");
+            fallbackKind = "apinex_rate_limit";
+            break;
+          }
+        }
         if (!RETRYABLE.has(response.status) || attempt >= retries) break;
         const retryAfter = Number(response.headers?.["retry-after"]);
         await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(5000, retryAfter * 1000) : config.limits.retryDelayMs);
@@ -592,6 +913,7 @@ export function createFccClient({
       code: "all_failed",
       line: `fcc: all ${attempts.length} attempt${attempts.length === 1 ? "" : "s"} failed; last: ${lastError}; the turn continues without a model`,
       attempts,
+      skipped,
     };
   }
 
@@ -600,6 +922,7 @@ export function createFccClient({
     health,
     listRouterModels,
     discoverLocal,
+    apinexStatus,
     picker,
     turn,
     limiter,

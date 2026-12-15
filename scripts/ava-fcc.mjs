@@ -61,7 +61,7 @@ function runtime({ root = ROOT, env = process.env } = {}) {
   const config = loadFccConfig(root);
   const store = createFccSecretStore({ file: fccSecretStorePath(env), root });
   const secrets = store.all();
-  const client = createFccClient({ config, secrets });
+  const client = createFccClient({ config, secrets, env });
   return { config, store, secrets, client };
 }
 
@@ -95,7 +95,8 @@ async function main(argv, { env = process.env, stdout = console.log, stderr = co
       const store = createFccSecretStore({ file: fccSecretStorePath(env), root });
       storePath = store.path;
       const values = fccSecretValues(store.all());
-      for (const file of ["registry/fcc.json", "docs/absorb-fcc.md", "registry/models.json"]) {
+      if (env.APINEX_API_KEY) values.push(String(env.APINEX_API_KEY));
+      for (const file of ["registry/fcc.json", "docs/absorb-fcc.md", "docs/apinex-lane.md", "registry/models.json"]) {
         const text = readFileSync(join(root, file), "utf8");
         if (values.some((value) => text.includes(value))) faults.push(`${file} holds a stored key value`);
       }
@@ -119,11 +120,13 @@ async function main(argv, { env = process.env, stdout = console.log, stderr = co
 
   if (verb === "status" || verb === "health") {
     const status = await fccStatus(config, env);
+    const apinex = await client.apinexStatus({ task: "coding" });
     if (json) {
-      stdout(JSON.stringify({ ...status, keys: store.list() }, null, 2));
+      stdout(JSON.stringify({ ...status, apinex, keys: store.list() }, null, 2));
       return 0;
     }
     stdout(status.line);
+    stdout(apinex.line);
     for (const row of store.list()) stdout(`key: ${row.id} (${row.keys})`);
     return 0;
   }

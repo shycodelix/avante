@@ -53,9 +53,16 @@ function fakeTransport(handler) {
 }
 
 test("config: the fallback order is data and keeps the requested lanes", () => {
-  assert.deepEqual(config.fallbackOrder.coding, ["glm-5.3-flash", "deepseek-v4.1-flash", "gpt-6-luna", "muse-ember"]);
+  assert.deepEqual(config.fallbackOrder.coding, [
+    "glm-5.3-flash", "apinex-glm-5.3-flash",
+    "deepseek-v4.1-flash", "apinex-deepseek-v4.1-flash",
+    "gpt-6-luna", "apinex-gpt-6-luna",
+    "apinex-kimi-k3", "apinex-deepseek-v4-pro",
+    "muse-ember", "apinex-muse-spark",
+  ]);
   assert.equal(config.fallbackOrder.quick[0], "deepseek-v4.1-flash");
-  assert.equal(config.fallbackOrder.coding.at(-1), "muse-ember");
+  assert.equal(config.fallbackOrder.coding.at(-1), "apinex-muse-spark");
+  assert.equal(config.fallbackOrder.hard[0], "apinex-kimi-k3");
   assert.equal(config.service.host, "127.0.0.1");
   assert.equal(config.service.port, 8082);
   for (const route of config.routes) assert.match(route.hint, /strong|fast|cheap|local/);
@@ -156,7 +163,8 @@ test("fallback: every route down ends with one plain line and a bounded attempt 
   assert.equal(result.ok, false);
   assert.equal(result.code, "all_failed");
   assert.equal(result.line.split("\n").length, 1);
-  assert.equal(result.attempts.length, config.routes.length * config.limits.maxAttemptsPerModel);
+  const fccRoutes = config.routes.filter((route) => route.providerId !== config.apinex.id);
+  assert.equal(result.attempts.length, fccRoutes.length * config.limits.maxAttemptsPerModel);
   assert.ok(result.attempts.length <= 8);
 });
 
