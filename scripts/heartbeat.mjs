@@ -76,7 +76,7 @@ export async function fireWatches({ root = ".", now = Date.now(), token = proces
   for (const wake of wakes) {
     const reply = await decide(wakeText(wake.watcher, wake));
     const detail = wake.event ? `exit ${wake.event.exitCode}` : `slot ${wake.slot}`;
-    text = markWatched(text, { ...wake, detail }).text;
+    text = markWatched(text, { ...wake, detail }, now).text;
     if (!shouldSpeak(reply)) continue;
     spoke += 1;
     const out = await send(chat, String(reply).trim(), { token });
