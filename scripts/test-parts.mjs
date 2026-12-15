@@ -56,6 +56,8 @@ const PARTS = [
   { id: "safety", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-safety.mjs"] },
   // Follow-ups for work left unfinished: one per cycle after the Manila-day threshold.
   { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
+  // Watchers: app events and days of silence, plus the heartbeat's queued event read.
+  { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
   // A cart store must be append-only, one store per cart, and hold no card.
   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },

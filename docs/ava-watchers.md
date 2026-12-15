@@ -21,7 +21,7 @@ Buffy could be woken by nothing at all. Ava can now too.
   of the tail, or the Manila minute of a schedule. The same key written twice is
   nothing.
 
-## The three wakes
+## The five wakes
 
 - **order** — `spec` is an order id. The wake fires the moment the order ends,
   through `finishOrder()` and `node scripts/bot-order.mjs --finish <id> <exit>`,
@@ -32,6 +32,26 @@ Buffy could be woken by nothing at all. Ava can now too.
   the exit code and the tail. It is killed at five minutes and recorded as exit
   code 124, so a wake is never half-written: the same process that starts the
   command writes its result.
+- **app** — `spec` is `app:event` (for example `gmail:new-mail`,
+  `github:push`, `slack:mention`, `calendar:event`; `*` matches any app or
+  event on one side). `appEventWatches()` wakes every live matching watcher once
+  per event id. The event arrives through `ava-watch.mjs --app-event <app>
+  <event> <id> [detail]`, through `fireWatches({ appEvent })`, or queued as one
+  JSON line in `memory/app-events.jsonl` (`{app, event, id, detail, at}`) which
+  the heartbeat reads on every beat; a fired event is skipped by its slot, so
+  replaying the file is harmless.
+- **silence** — `spec` is whole days. `silenceWatches()` wakes when the newest
+  thread journal's last turn is at least that many days old, one wake per
+  silent stretch: the slot carries the last active Manila day and the watcher's
+  days, so a second beat is quiet, and new activity followed by another
+  silence can wake again. The wake says how many quiet days and since which
+  Manila day. The heartbeat computes the last turn from the newest
+  `memory/threads/*.jsonl`; `ava-watch.mjs --due --last-activity <instant>` (or
+  `--thread <file>`) does the same by hand.
+
+Every wake carries the watcher's `prompt` written in advance, then one
+`What fired:` line — app event, silence, order ending, command exit, or Manila
+schedule slot.
 
 ## What a woken run gets
 
@@ -49,13 +69,23 @@ words are kept, and a cut never splits a surrogate pair.
 node scripts/ava-watch.mjs --add-order 101 --prompt "say what the order did"
 node scripts/ava-watch.mjs --add-schedule "0 8 * * *" --prompt "say what moved" --once
 node scripts/ava-watch.mjs --add-command "npm test" --prompt "report a red test"
+node scripts/ava-watch.mjs --add-app "gmail:new-mail" --prompt "say who wrote"
+node scripts/ava-watch.mjs --add-silence 3 --prompt "check in on Andy"
 node scripts/ava-watch.mjs --list
 node scripts/ava-watch.mjs --stop w-000001
 node scripts/ava-watch.mjs --due --now 2026-12-14T09:00:30+08:00
+node scripts/ava-watch.mjs --due --last-activity 2026-12-14T09:00:00+08:00
 node scripts/ava-watch.mjs --finished 101 0 "the tail of the run"
+node scripts/ava-watch.mjs --app-event gmail new-mail m-7 "From: Ana"
 node scripts/ava-watch.mjs --run
 node scripts/ava-watch.mjs --check
 ```
+
+`scripts/test-ava-watchers.mjs` proves the app and silence wakes: one fire per
+event id, wildcard match, a stopped watcher never wakes, one silence wake per
+stretch after its days in Manila, a new stretch after new activity, and the
+heartbeat reading `memory/app-events.jsonl` and the newest thread with no hand
+on it.
 
 `--due` and `--finished` print one JSON line per wake, with the wake text, and
 write the fire in the same run. `--check` fails when a line is malformed, when a

@@ -24,8 +24,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  WATCHERS_PATH, addWatcher, checkWatches, cutTail, describeWatcher, dueScheduleWatches, finishedWatches, markWatched,
-  runCommand, stopWatcher, wakeText, watcherState,
+  WATCHERS_PATH, addWatcher, appEventWatches, checkWatches, cutTail, describeWatcher, dueScheduleWatches, finishedWatches, lastTurnAt, markWatched,
+  runCommand, silenceWatches, stopWatcher, wakeText, watcherState,
 } from "../packages/avante-engine-sdk/src/watchers.js";
 import { manilaStamp, parseManila } from "../packages/avante-engine-sdk/src/reminders.js";
 
@@ -42,7 +42,7 @@ function save(text, file = WATCHERS_FILE) {
   writeFileSync(file, text, "utf8");
 }
 
-const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "add-order", "add-schedule", "add-command", "stop", "finished"]);
+const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "add-order", "add-schedule", "add-command", "add-app", "add-silence", "stop", "finished", "app-event", "last-activity", "thread"]);
 const has = (name) => process.argv.includes(`--${name}`);
 function arg(name, fallback = "") {
   const at = process.argv.indexOf(`--${name}`);
@@ -69,15 +69,16 @@ const now = arg("now") ? parseManila(arg("now")) || Date.now() : Date.now();
 
 /** Print the wake as JSON, and write its fire. */
 function emit(text, wake) {
-  const detail = wake.event ? `exit ${wake.event.exitCode}` : `slot ${wake.slot}`;
+  const event = wake.event || {};
+  const detail = event.app ? `app ${event.app}:${event.event}` : event.silence ? `silence ${event.days}d` : event.exitCode !== undefined ? `exit ${event.exitCode}` : `slot ${wake.slot}`;
   const out = markWatched(text, { ...wake, detail });
   console.log(JSON.stringify({ id: wake.id, kind: wake.watcher.kind, prompt: wake.watcher.prompt, slot: wake.slot, wake: wakeText(wake.watcher, wake) }));
   return out.text;
 }
 
-if (has("add-order") || has("add-schedule") || has("add-command")) {
-  const kind = has("add-order") ? "order" : has("add-schedule") ? "schedule" : "command";
-  const spec = arg(kind === "order" ? "add-order" : kind === "schedule" ? "add-schedule" : "add-command");
+if (has("add-order") || has("add-schedule") || has("add-command") || has("add-app") || has("add-silence")) {
+  const kind = has("add-order") ? "order" : has("add-schedule") ? "schedule" : has("add-command") ? "command" : has("add-app") ? "app" : "silence";
+  const spec = arg(kind === "order" ? "add-order" : kind === "schedule" ? "add-schedule" : kind === "command" ? "add-command" : kind === "app" ? "add-app" : "add-silence");
   const prompt = arg("prompt");
   const out = addWatcher(journal, { kind, spec, prompt, label: arg("label"), once: has("once"), now });
   save(out.text, file);
@@ -91,12 +92,37 @@ if (has("add-order") || has("add-schedule") || has("add-command")) {
   const out = stopWatcher(journal, id, now);
   if (out.created) save(out.text, file);
   console.log(out.created ? `${id} is stopped. It will not fire again.` : `No change: ${out.reason}.`);
+} else if (has("app-event")) {
+  const at = process.argv.indexOf("--app-event");
+  let app = process.argv[at + 1] || "";
+  let event = process.argv[at + 2] || "";
+  let eventId = process.argv[at + 3] || "";
+  let detail = process.argv[at + 4] || "";
+  if (app.includes(":")) {
+    const [a, e] = app.split(":");
+    app = a;
+    event = e;
+    eventId = process.argv[at + 2] || "";
+    detail = process.argv[at + 3] || "";
+  }
+  const wakes = appEventWatches(journal, { app, event, eventId, detail, now });
+  let text = journal;
+  for (const wake of wakes) text = emit(text, wake);
+  if (text !== journal) save(text, file);
+  console.error(`ava-watch: ${wakes.length} wake(s) for app event ${app}:${event}`);
 } else if (has("due")) {
-  const due = dueScheduleWatches(journal, now);
+  const due = [...dueScheduleWatches(journal, now)];
+  const lastFlag = arg("last-activity");
+  let last = lastFlag ? parseManila(lastFlag) || 0 : 0;
+  if (!last && !lastFlag) {
+    const threadFile = arg("thread", join(ROOT, "memory", "threads", "main.jsonl"));
+    if (existsSync(threadFile)) last = lastTurnAt(readFileSync(threadFile, "utf8"));
+  }
+  if (last) due.push(...silenceWatches(journal, { lastActivityAt: last, now }));
   let text = journal;
   for (const wake of due) text = emit(text, wake);
   if (text !== journal) save(text, file);
-  console.error(`ava-watch: ${due.length} schedule wake(s) at ${manilaStamp(now)}`);
+  console.error(`ava-watch: ${due.length} schedule/silence wake(s) at ${manilaStamp(now)}`);
 } else if (has("finished")) {
   const at = process.argv.indexOf("--finished");
   const orderId = process.argv[at + 1] || "";

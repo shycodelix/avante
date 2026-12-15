@@ -20,18 +20,18 @@
    and a heartbeat never touches an item that needs Andy.
    --------------------------------------------------------------------------- */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
 import { REMINDERS_PATH, dueReminders, markFired } from "../packages/avante-engine-sdk/src/reminders.js";
 import {
   DEFAULT_DAYS, FOLLOWUPS_PATH, dueFollowups, markFollowupFired, openWorkFromStatus,
 } from "../packages/avante-engine-sdk/src/followups.js";
 import {
-  NO_REPLY, WATCHERS_PATH, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
+  NO_REPLY, WATCHERS_PATH, appEventWatches, dueScheduleWatches, finishedWatches, lastTurnAt, markWatched, runCommand,
+  shouldSpeak, silenceWatches, wakeText, watcherState,
 } from "../packages/avante-engine-sdk/src/watchers.js";
-import { resolve } from "node:path";
 
 export const LEDGER_PATH = "ROADMAP_LEDGER.md";
 
@@ -56,7 +56,7 @@ export const quietDecider = async () => NO_REPLY;
  * and the fire is written whatever the run decides, so a watcher that said
  * nothing is not asked again for the same slot.
  */
-export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null, commandCap = 5 * 60000 } = {}) {
+export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null, commandCap = 5 * 60000, appEvent = null, lastActivityAt = null } = {}) {
   const file = resolve(root, WATCHERS_PATH);
   if (!existsSync(file)) return { wakes: 0, spoke: 0, sent: 0, reason: "no watchers" };
   const before = readFileSync(file, "utf8");
@@ -74,12 +74,56 @@ export async function fireWatches({ root = ".", now = Date.now(), token = proces
         if (wake.id === watcher.id) wakes.push(wake);
       }
     }
+    if (appEvent) wakes.push(...appEventWatches(text, { ...appEvent, now }));
+    // App events queued for the beat live in memory/app-events.jsonl; a fired
+    // event is skipped by its slot, so replaying the file is harmless.
+    const eventsFile = resolve(root, "memory", "app-events.jsonl");
+    if (existsSync(eventsFile)) {
+      for (const line of readFileSync(eventsFile, "utf8").split("\n")) {
+        if (!line.trim()) continue;
+        try {
+          const event = JSON.parse(line);
+          if (event.app && event.event) wakes.push(...appEventWatches(text, { ...event, now }));
+        } catch {
+          /* a broken event line is skipped, not fatal to the beat */
+        }
+      }
+    }
+    let last = lastActivityAt;
+    if (last === null || last === undefined) {
+      const threadDir = resolve(root, "memory", "threads");
+      if (existsSync(threadDir)) {
+        const files = readdirSync(threadDir).filter((name) => name.endsWith(".jsonl")).map((name) => join(threadDir, name));
+        if (files.length) {
+          const newest = files.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+          last = lastTurnAt(readFileSync(newest, "utf8"));
+        }
+      }
+    }
+    if (last) wakes.push(...silenceWatches(text, { lastActivityAt: last, now }));
   }
+  const seen = new Set();
+  const unique = [];
+  for (const wake of wakes) {
+    const key = `${wake.id}|${wake.slot}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(wake);
+  }
+  wakes.length = 0;
+  wakes.push(...unique);
   let spoke = 0;
   let sent = 0;
   for (const wake of wakes) {
     const reply = await decide(wakeText(wake.watcher, wake));
-    const detail = wake.event ? `exit ${wake.event.exitCode}` : `slot ${wake.slot}`;
+    const event = wake.event || {};
+    const detail = event.app
+      ? `app ${event.app}:${event.event}`
+      : event.silence
+        ? `silence ${event.days}d`
+        : event.exitCode !== undefined
+          ? `exit ${event.exitCode}`
+          : `slot ${wake.slot}`;
     text = markWatched(text, { ...wake, detail }, now).text;
     if (!shouldSpeak(reply)) continue;
     spoke += 1;

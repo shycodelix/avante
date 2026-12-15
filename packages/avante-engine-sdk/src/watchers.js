@@ -6,6 +6,8 @@
      {"kind":"order","id":"w-000001","label":"tell me when the deploy lands","prompt":"report the order's last reply","spec":"101","once":false,"created":"2026-12-14T09:00:00+08:00","stopped":false}
      {"kind":"schedule","id":"w-000002","label":"morning look","prompt":"say what moved","spec":"0 8 * * *","once":true,"created":"…","stopped":false}
      {"kind":"command","id":"w-000003","label":"tests","prompt":"report a red test","spec":"npm test","once":false,"created":"…","stopped":false}
+     {"kind":"app","id":"w-000004","label":"mail","prompt":"say what arrived","spec":"gmail:new-mail","once":false,"created":"…","stopped":false}
+     {"kind":"silence","id":"w-000005","label":"quiet days","prompt":"check in","spec":"3","once":true,"created":"…","stopped":false}
      {"kind":"fire","id":"w-000001","slot":"order:101","detail":"…","day":"2026-12-14"}
      {"kind":"stop","id":"w-000001","day":"2026-12-14"}
 
@@ -25,13 +27,13 @@
 
 import { spawnSync } from "node:child_process";
 
-import { manilaMinute, manilaStamp, minuteFloor, nextCronSlot } from "./reminders.js";
+import { fromManila, manilaMinute, manilaStamp, minuteFloor, nextCronSlot } from "./reminders.js";
 
 /** Where the watchers live, relative to the repo root. */
 export const WATCHERS_PATH = "memory/watchers.jsonl";
 
-/** The three things that can wake a run. */
-export const WATCH_KINDS = ["order", "schedule", "command"];
+/** The five things that can wake a run. */
+export const WATCH_KINDS = ["order", "schedule", "command", "app", "silence"];
 
 /** The one convention: exactly this reply means "nothing to say". */
 export const NO_REPLY = "NO_REPLY";
@@ -93,7 +95,7 @@ export function shortHash(text) {
 /** One watcher line, fields in one order. */
 export function renderWatcher(watcher = {}) {
   const kind = String(watcher.kind || "");
-  if (!WATCH_KINDS.includes(kind)) throw new Error("watchers: a kind is order, schedule or command");
+  if (!WATCH_KINDS.includes(kind)) throw new Error("watchers: a kind is order, schedule, command, app or silence");
   const record = {
     kind,
     id: String(watcher.id || ""),
@@ -107,6 +109,8 @@ export function renderWatcher(watcher = {}) {
   if (!record.id) throw new Error("watchers: a watcher needs an id");
   if (!record.prompt.trim()) throw new Error("watchers: a watcher needs a prompt");
   if (!record.spec.trim()) throw new Error("watchers: a watcher needs a spec");
+  if (kind === "app" && !/^[a-z0-9_-]+:[a-z0-9_*-]+$/i.test(record.spec.trim())) throw new Error("watchers: an app watcher's spec is app:event");
+  if (kind === "silence" && !/^\d+$/.test(record.spec.trim())) throw new Error("watchers: a silence watcher's spec is whole days");
   for (const value of Object.values(record)) {
     if (typeof value === "string" && /[\r\n]/.test(value)) throw new Error("watchers: one watcher is one line");
   }
@@ -143,7 +147,7 @@ export function watcherState(text = "") {
       firedBy.get(id).push({ slot: peek(line, "slot"), detail: peek(line, "detail"), day: peek(line, "day") });
     } else if (line.startsWith('{"kind":"stop"')) {
       stopped.add(peek(line, "id"));
-    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"schedule"') || line.startsWith('{"kind":"command"')) {
+    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"schedule"') || line.startsWith('{"kind":"command"') || line.startsWith('{"kind":"app"') || line.startsWith('{"kind":"silence"')) {
       const record = JSON.parse(line);
       live.set(record.id, record);
     } else {
@@ -174,6 +178,8 @@ export function isLiveWatch(watcher) {
 export function eventKey(watcher, event = {}) {
   if (watcher.watch === "order") return `order:${String(event.orderId || "")}`;
   if (watcher.watch === "command") return `cmd:${Number(event.exitCode ?? 0)}:${shortHash(cutTail(event.tail, TAIL_CAP))}`;
+  if (watcher.watch === "app") return `app:${String(event.app || "")}:${String(event.event || "")}:${String(event.eventId || "")}`;
+  if (watcher.watch === "silence") return `silence:${String(event.lastDay || "")}:${String(watcher.spec || "")}`;
   return manilaMinute(Number(event.at ?? Date.now()));
 }
 
@@ -280,8 +286,77 @@ export function finishedWatches(text, { orderId = "", exitCode = 0, tail = "", n
   return wakes;
 }
 
-/** Append one fire, and a stop when the watcher is `once`. */
-export function markWatched(text, wake, now = Date.now()) {
+function watchSpecMatches(spec, app, event) {
+  const [wantApp, wantEvent] = String(spec || "").toLowerCase().split(":");
+  const a = String(app || "").toLowerCase();
+  const e = String(event || "").toLowerCase();
+  return (wantApp === "*" || wantApp === a) && (wantEvent === "*" || wantEvent === e);
+}
+
+/**
+ * Connected-app event watchers: an app event (`gmail:new-mail`, `github:push`,
+ * …) wakes every live watcher whose spec matches, once per event id.
+ */
+export function appEventWatches(text, { app = "", event = "", eventId = "", detail = "", now = Date.now() } = {}) {
+  const a = String(app || "").trim();
+  const e = String(event || "").trim();
+  if (!a || !e) return [];
+  const idKey = String(eventId || shortHash(detail || `${a}:${e}`));
+  const slot = `app:${a}:${e}:${idKey}`;
+  const wakes = [];
+  for (const watcher of watcherState(String(text ?? ""))) {
+    if (watcher.watch !== "app" || watcher.cancelled) continue;
+    if (!watchSpecMatches(watcher.spec, a, e)) continue;
+    if (watcher.fired.includes(slot)) continue;
+    wakes.push({ id: watcher.id, watcher, slot, at: now, event: { app: a, event: e, eventId: idKey, detail: String(detail ?? "") } });
+  }
+  return wakes;
+}
+
+/**
+ * Follow-up after days of silence: `lastActivityAt` is the last message's
+ * instant and the spec is whole days. One wake per silent stretch: the slot
+ * carries the last active Manila day and the watcher's own days.
+ */
+export function silenceWatches(text, { lastActivityAt = 0, now = Date.now() } = {}) {
+  const last = Number(lastActivityAt);
+  if (!Number.isFinite(last) || last <= 0) return [];
+  const quiet = now - last;
+  const lastDay = manilaMinute(last).slice(0, 10);
+  const wakes = [];
+  for (const watcher of watcherState(String(text ?? ""))) {
+    if (watcher.watch !== "silence" || watcher.cancelled) continue;
+    const days = Number(watcher.spec);
+    if (!Number.isFinite(days) || days < 1) continue;
+    if (quiet < days * DAY_MS) continue;
+    const slot = `silence:${lastDay}:${days}`;
+    if (watcher.fired.includes(slot)) continue;
+    wakes.push({
+      id: watcher.id,
+      watcher,
+      slot,
+      at: now,
+      event: { silence: true, lastActivityAt: last, lastDay, days, quietDays: Math.floor(quiet / DAY_MS) },
+    });
+  }
+  return wakes;
+}
+
+/** The instant of the last turn in a thread journal, or 0 when there is none. */
+export function lastTurnAt(journalText = "") {
+  let day = "";
+  for (const line of String(journalText ?? "").split("\n")) {
+    if (!line.startsWith('{"kind":"turn"')) continue;
+    const found = /"day":"(\d{4}-\d{2}-\d{2})"/.exec(line);
+    if (found) day = found[1];
+  }
+  if (!day) return 0;
+  const [year, month, date] = day.split("-").map(Number);
+  // End of that Manila day, so a whole quiet day is counted after it.
+  return fromManila(year, month, date, 23, 59, 59);
+}
+
+/** Append one fire, and a stop when the watcher is `once`. */export function markWatched(text, wake, now = Date.now()) {
   const body = String(text ?? "");
   const watcher = wake.watcher || {};
   const slot = String(wake.slot || "");
@@ -302,9 +377,21 @@ export function markWatched(text, wake, now = Date.now()) {
 /** What a wake carries: the watcher's prompt, then what fired. */
 export function wakeText(watcher, wake = {}) {
   const lines = [String(watcher.prompt || "").trim() || "Say what happened."];
-  if (wake.event && Object.prototype.hasOwnProperty.call(wake.event, "orderId")) {
+  if (wake.event && wake.event.app) {
+    const { app, event, eventId, detail } = wake.event;
+    lines.push("", `What fired: app event ${app}:${event}${eventId ? ` (${eventId})` : ""}.`);
+    if (detail) lines.push("Detail:", cutTail(String(detail), TAIL_CAP));
+  } else if (wake.event && wake.event.silence) {
+    const { lastDay, days, quietDays } = wake.event;
+    lines.push("", `What fired: no message for ${days} day${Number(days) === 1 ? "" : "s"} (${quietDays} quiet day${quietDays === 1 ? "" : "s"} since ${lastDay} Manila).`);
+  } else if (wake.event && Object.prototype.hasOwnProperty.call(wake.event, "orderId") && wake.event.orderId) {
     const { orderId, exitCode, tail } = wake.event;
     lines.push("", `What fired: order ${orderId} ended with exit code ${exitCode}.`);
+    const cut = cutTail(lastLines(tail, TAIL_LINES), TAIL_CAP);
+    if (cut.trim()) lines.push("Last lines:", cut);
+  } else if (wake.event && Object.prototype.hasOwnProperty.call(wake.event, "exitCode")) {
+    const { exitCode, tail } = wake.event;
+    lines.push("", `What fired: the command ended with exit code ${exitCode}.`);
     const cut = cutTail(lastLines(tail, TAIL_LINES), TAIL_CAP);
     if (cut.trim()) lines.push("Last lines:", cut);
   } else {
