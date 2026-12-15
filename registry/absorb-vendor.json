@@ -1,6 +1,6 @@
 {
   "schema": "avante.absorb-vendor/1",
-  "fired": "2026-12-16",
+  "fired": "2026-12-16-2",
   "note": "Only repositories whose docs/ABSORB-LEDGER.md row says `code`. Each is cloned whole, at HEAD, with --depth 1 --single-branch, then its own licence and a PROVENANCE.md are written beside it. Nothing here is copied into Avante's MIT files. The `fired` date is bumped to re-trigger .github/workflows/absorb-vendor.yml, whose push trigger watches this file.",
   "repos": [
     { "id": "R-056", "slug": "lumix", "url": "https://github.com/nem0/LumixEngine", "spdx": "MIT", "branch": "master", "take": "editor and engine techniques for the 3D side" },
@@ -14,6 +14,27 @@
     { "id": "R-067", "slug": "fishnet", "url": "https://github.com/FirstGearGames/FishNet", "spdx": "Apache-2.0", "branch": "main", "take": "ideas only for game netcode" },
     { "id": "R-068", "slug": "mirror", "url": "https://github.com/MirrorNetworking/Mirror", "spdx": "MIT", "branch": "master", "take": "ideas only for game netcode" },
     { "id": "R-069", "slug": "godot-ci", "url": "https://github.com/abarichello/godot-ci", "spdx": "MIT", "branch": "master", "take": "CI workflow shape for a Godot build" },
-    { "id": "R-074", "slug": "riffusion", "url": "https://github.com/riffusion/riffusion-hobby", "spdx": "MIT", "branch": "main", "take": "the shape of real-time audio generation, as an idea for the audio side", "weights": "link-only, never downloaded: https://huggingface.co/riffusion/riffusion-model-v1" }
+    { "id": "R-074", "slug": "riffusion", "url": "https://github.com/riffusion/riffusion-hobby", "spdx": "MIT", "branch": "main", "take": "the shape of real-time audio generation, as an idea for the audio side", "weights": "link-only, never downloaded: https://huggingface.co/riffusion/riffusion-model-v1" },
+    { "id": "R-075", "slug": "influencex", "url": "https://github.com/oratis/influencex", "spdx": "MIT", "branch": "main", "take": "creator discovery, email finding, outreach pipeline and ROI dashboard shapes" },
+    { "id": "R-079", "slug": "viral-scout", "url": "https://github.com/disit-tech/viral-scout", "spdx": "MIT", "branch": "main", "take": "what is going viral on a topic across Shorts, Reels and TikTok" },
+    { "id": "R-080", "slug": "creator-analytics", "url": "https://github.com/BenAbdou1001/creator-analytics", "spdx": "MIT", "branch": "main", "take": "self-hosted creator numbers archive from CSV exports and its MCP shape" },
+    { "id": "R-081", "slug": "instagram-analytics-mcp", "url": "https://github.com/BilalTariq01/instagram-analytics-mcp", "spdx": "MIT", "branch": "main", "take": "read-only Instagram and Facebook analytics over the official API" },
+    { "id": "R-083", "slug": "laravel-crm", "url": "https://github.com/krayin/laravel-crm", "spdx": "MIT", "branch": "2.2", "take": "lead pipeline, quotes, workflows and email inbox" },
+    { "id": "R-084", "slug": "outreach-wise", "url": "https://github.com/Channel-Wise/outreach-wise", "spdx": "MIT", "branch": "main", "take": "leads from Sheets, own-mailbox sequences, stop on reply" },
+    { "id": "R-085", "slug": "quickly", "url": "https://github.com/AbdelftahZowail/Quickly", "spdx": "MIT", "branch": "main", "take": "self-hosted cold email, multi-inbox and AI reply classification" },
+    { "id": "R-086", "slug": "openprospect", "url": "https://github.com/Bhanuteja005/openprospect", "spdx": "MIT", "branch": "main", "take": "lead scrape, email verify, 0-100 score, CRM and 3-email sequence" },
+    { "id": "R-087", "slug": "coldforge", "url": "https://github.com/Makeph/coldforge", "spdx": "MIT", "branch": "main", "take": "local-first research, personalization, follow-up, CLI plus MCP" },
+    { "id": "R-088", "slug": "openoutreach", "url": "https://github.com/eracle/OpenOutreach", "spdx": "Apache-2.0", "branch": "main", "take": "B2B lead generation agent (licence file is LICENCE.md)" },
+    { "id": "R-089", "slug": "campaigns", "url": "https://github.com/contactout/campaigns", "spdx": "MIT", "branch": "main", "take": "email sequences with open, click, reply and bounce tracking" },
+    { "id": "R-090", "slug": "fluiddocs-deck-builder", "url": "https://github.com/FluidForm-ai/fluiddocs-deck-builder", "spdx": "MIT", "branch": "main", "take": "deck builders as agent skills, single-file HTML deck" },
+    { "id": "R-091", "slug": "presentation-md", "url": "https://github.com/isatimur/presentation-md", "spdx": "MIT", "branch": "main", "take": "notes to schema-validated deck, editable .pptx export" },
+    { "id": "R-092", "slug": "presentation-kit", "url": "https://github.com/NaimiAI/presentation-kit", "spdx": "MIT", "branch": "main", "take": "live web proposals and tracked link; local build only, paid hosting left out" },
+    { "id": "R-093", "slug": "presenton", "url": "https://github.com/presenton/presenton", "spdx": "Apache-2.0", "branch": "main", "take": "AI presentation generator with API, editable PPTX and local models" },
+    { "id": "R-094", "slug": "slide-design-skill", "url": "https://github.com/SlideSpeak/slide-design-skill", "spdx": "MIT", "branch": "main", "take": "style-derived 1920x1080 HTML slides skill" },
+    { "id": "R-095", "slug": "pitchlab", "url": "https://github.com/zwayth/pitchlab", "spdx": "MIT", "branch": "main", "take": "text to 10-slide .pptx on local models" },
+    { "id": "R-096", "slug": "ascii-magic-art", "url": "https://github.com/kailashsr38/ascii-magic-art", "spdx": "MIT", "branch": "main", "take": "734 animated ASCII pieces and the renderer library" },
+    { "id": "R-110", "slug": "toolcraft", "url": "https://github.com/pixel-point/toolcraft", "spdx": "MIT", "branch": "main", "take": "open-source starter kit and UI library for custom design apps with AI" },
+    { "id": "R-111", "slug": "dialkit", "url": "https://github.com/joshpuckett/dialkit", "spdx": "MIT", "branch": "main", "take": "live dial, slider and knob controls for motion, layout and colour tuning" },
+    { "id": "R-113", "slug": "ideogram-4", "url": "https://github.com/ideogram-oss/ideogram-4", "spdx": "Apache-2.0", "branch": "main", "take": "inference code and pipeline patterns; the hosted API is paid and stays out", "weights": "link-only, never downloaded: https://huggingface.co/ideogram-ai/ideogram-4-nf4 (gated, Ideogram 4 Non-Commercial)" }
   ]
 }

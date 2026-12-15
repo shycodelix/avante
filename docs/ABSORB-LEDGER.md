@@ -121,15 +121,61 @@ true of this repository rather than of its authors' intentions.
 
 ## Pass 2 — marketing and business development (21 repos)
 
-Not started. No row, no code. The brief names most licences (twenty is AGPL-3.0
-and therefore `reference`; the rest MIT or Apache-2.0), and each still has to be
-read at its own commit before use, exactly as above.
+Read 2026-12-16. GitHub API metadata gave the SPDX id and default branch; the
+default branch's git ref gave the commit sha. The four with no licence file or an
+AGPL licence were read at that commit. **Seventeen `code`, four `reference`;
+nothing ungated.**
+
+| id | repo | licence | commit | verdict | what we take / reason |
+|---|---|---|---|---|---|
+| R-075 | [oratis/influencex](https://github.com/oratis/influencex) | MIT | `97d3bcc0c650d6702b6c92b1378a380a5617a04e` | `code` | creator discovery, email finding, outreach pipeline, ROI dashboard |
+| R-076 | [iftechio/easykol-skills](https://github.com/iftechio/easykol-skills) | none | `ba9f97ef5d250b1accc82f2f0f7057880e675980` | `reference` | no licence file or API licence; no code |
+| R-077 | [tigerless-labs/influencer-discovery](https://github.com/tigerless-labs/influencer-discovery) | none | `a56e19fa6d2f450bc20c4d25dc892ede8974e337` | `reference` | no licence file or API licence; no code |
+| R-078 | [Crynge/InfluencerHub](https://github.com/Crynge/InfluencerHub) | none | `c3c5b4527ba6cc47f69c35dc61f387af3985320c` | `reference` | no licence file or API licence; no code |
+| R-079 | [disit-tech/viral-scout](https://github.com/disit-tech/viral-scout) | MIT | `2647ae10147605b7b349510ee5140502c7f63d88` | `code` | what is viral across Shorts, Reels, TikTok |
+| R-080 | [BenAbdou1001/creator-analytics](https://github.com/BenAbdou1001/creator-analytics) | MIT | `3c17dc8638fe3543fc00b3de0ae338652eae4ac6` | `code` | creator numbers archive from CSV exports, MCP shape |
+| R-081 | [BilalTariq01/instagram-analytics-mcp](https://github.com/BilalTariq01/instagram-analytics-mcp) | MIT | `82c3017c52915b71fa884ef789edeea86364bbb8` | `code` | read-only Instagram/Facebook analytics via official API |
+| R-082 | [twentyhq/twenty](https://github.com/twentyhq/twenty) | AGPL-3.0 | `a87331779ac64add5ec8f72f75d8e553c9245bbf` | `reference` | copyleft, licence text read at commit; separate optional tool only |
+| R-083 | [krayin/laravel-crm](https://github.com/krayin/laravel-crm) | MIT | `d8f56150214ac5f89f3f6f5fc10e9254e84ec567` | `code` | lead pipeline, quotes, workflows, email inbox (branch `2.2`) |
+| R-084 | [Channel-Wise/outreach-wise](https://github.com/Channel-Wise/outreach-wise) | MIT | `36e91b262f568104ce9bf29479bc28d154fde5bb` | `code` | Sheets leads, own-mailbox sequences, stop on reply |
+| R-085 | [AbdelftahZowail/Quickly](https://github.com/AbdelftahZowail/Quickly) | MIT | `df59cb62bb22ea983b66c5e33489da930c4427c7` | `code` | cold email, multi-inbox, AI reply classification |
+| R-086 | [Bhanuteja005/openprospect](https://github.com/Bhanuteja005/openprospect) | MIT | `6c11160dadfbc826c17dfcb0022ad16b8ed46a44` | `code` | lead scrape, email verify, 0-100 score, 3-email sequence |
+| R-087 | [Makeph/coldforge](https://github.com/Makeph/coldforge) | MIT | `2cb96aa98c8e15ceb1cdce19b116e5da610978be` | `code` | local-first research, personalization, CLI + MCP |
+| R-088 | [eracle/OpenOutreach](https://github.com/eracle/OpenOutreach) | Apache-2.0 | `4e1b6464e67795e544f2b23269daa8adcd81cd46` | `code` | B2B lead generation agent (licence file is `LICENCE.md`) |
+| R-089 | [contactout/campaigns](https://github.com/contactout/campaigns) | MIT | `cd7caa62a9d570b93df8ecf3d41ab34c5a38bd43` | `code` | sequences with open, click, reply, bounce tracking |
+| R-090 | [FluidForm-ai/fluiddocs-deck-builder](https://github.com/FluidForm-ai/fluiddocs-deck-builder) | MIT | `cf389f8694b01e8d55350afb5497b1961283b5c7` | `code` | deck builders as skills, single-file HTML deck |
+| R-091 | [isatimur/presentation-md](https://github.com/isatimur/presentation-md) | MIT | `4f9edcc9d0fcf46b15cccdb64314d80c0fe11ee3` | `code` | notes to schema-validated deck, editable .pptx |
+| R-092 | [NaimiAI/presentation-kit](https://github.com/NaimiAI/presentation-kit) | MIT | `e4af50fc46542dee861ab8ba667d33e9b55bfc00` | `code` | live web proposals, tracked link; local build only, paid hosting left out |
+| R-093 | [presenton/presenton](https://github.com/presenton/presenton) | Apache-2.0 | `c048ae2deb641b145c847a78b0b9810eb6a112e3` | `code` | AI presentation generator with API, PPTX, local models |
+| R-094 | [SlideSpeak/slide-design-skill](https://github.com/SlideSpeak/slide-design-skill) | MIT | `5e87d8ae71f6306e0c88f4910e6c09114581d91b` | `code` | style-derived 1920x1080 HTML slides skill |
+| R-095 | [zwayth/pitchlab](https://github.com/zwayth/pitchlab) | MIT | `ff703852b54651cb7b11b8137ca1d92945df6477` | `code` | text to 10-slide .pptx on local models |
 
 ## Pass 3 — web design and creative tools (18 sites)
 
-Not started. Most are sites rather than repositories, so the gate is "is there a
-free/open-source part at all", and a site that is closed is `reference` with the
-reason written down.
+Read 2026-12-16. Each site was checked for a free/open-source part; where one
+exists its repository was gated like Pass 1. **Four `code` (open-source repos),
+fourteen `reference` (closed or paid, idea only); nothing ungated.**
+
+| id | site | open-source part | licence | commit | verdict | note |
+|---|---|---|---|---|---|---|
+| R-096 | [ascii-magic.com/ascii](https://ascii-magic.com/ascii) | [kailashsr38/ascii-magic-art](https://github.com/kailashsr38/ascii-magic-art) | MIT | `b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1` | `code` | 734 animated ASCII pieces and renderer |
+| R-097 | [backgrounds.supply/tools/animated](https://backgrounds.supply/tools/animated) | — | — | — | `reference` | path answers 404; no repo or licence; nothing taken |
+| R-098 | [whirrls.com](https://whirrls.com) | — | — | — | `reference` | paid Lemon Squeezy pack; idea only |
+| R-099 | [profiles.gallery](https://profiles.gallery) | — | — | — | `reference` | closed gallery; assets belong to their companies; idea only |
+| R-100 | [designbookmark.com](https://designbookmark.com) | — | — | — | `reference` | closed tool directory; idea only |
+| R-101 | [neaticons.com](https://neaticons.com) | — | — | — | `reference` | 201 free icons + $49/$129 paid tiers, no open licence; idea only |
+| R-102 | [shotreel.app](https://shotreel.app) | — | — | — | `reference` | freemium closed, Pro $9/mo or $149; idea only |
+| R-103 | [refero.design](https://refero.design) | — | — | — | `reference` | closed UI reference gallery; idea only |
+| R-104 | [vibrant.design](https://vibrant.design) | — | — | — | `reference` | closed inspiration gallery; idea only |
+| R-105 | [inspicado.com](https://inspicado.com) | — | — | — | `reference` | closed design reference gallery; idea only |
+| R-106 | [readymag.com](https://readymag.com) | — | — | — | `reference` | closed editorial builder; idea only |
+| R-107 | [sceneries.ai](https://sceneries.ai) | — | — | — | `reference` | closed AI image gallery; idea only |
+| R-108 | [premotio.com](https://premotio.com) | — | — | — | `reference` | freemium closed, Pro $15; idea only |
+| R-109 | [dotforge.vercel.app](https://dotforge.vercel.app) | — | — | — | `reference` | closed dither builder; no licence shown; idea only |
+| R-110 | [toolcraft.sh](https://toolcraft.sh) | [pixel-point/toolcraft](https://github.com/pixel-point/toolcraft) | MIT | `1c9e240c3487d9d8f70765d785f85b473235fb92` | `code` | open-source starter kit and UI library |
+| R-111 | [dialkit.dev](https://dialkit.dev) | [joshpuckett/dialkit](https://github.com/joshpuckett/dialkit) | MIT | `cb3eddeca28f1116dafeec4dab97700f37f13d07` | `code` | live dial, slider and knob controls |
+| R-112 | [slidshift.com](https://slidshift.com) | — | — | — | `reference` | 135 free slides, Pro opens all 1,180; idea only |
+| R-113 | [ideogram.ai](https://ideogram.ai) | [ideogram-oss/ideogram-4](https://github.com/ideogram-oss/ideogram-4) | Apache-2.0 | `990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2` | `code` | inference code; hosted API paid and out; **weights link-only** (gated, Ideogram 4 Non-Commercial, never downloaded) |
 
 ## Rules this ledger enforces
 
