@@ -111,6 +111,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- repair workspace test borrows and the sidecar protocol join (c9d37dc)
 - pin FCC on Python 3.12 and fix first build failures (f9a8af8)
 - dedupe learned rules by their bare text; publish the R-112 patch set (18a7364)
 - feedTurn accepts plain messages; scrub landed report titles (081a614)
@@ -231,6 +232,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7c93b6c)
 - rebuild the avante engine (cf98283)
 - rebuild the avante engine (294d9a7)
 - rebuild the avante engine (c0679bd)
@@ -759,4 +761,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1160 commits scanned -->
+<!-- 1163 commits scanned -->
