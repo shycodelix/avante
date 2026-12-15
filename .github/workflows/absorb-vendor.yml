@@ -1,0 +1,87 @@
+name: absorb-vendor
+
+# The absorb rules say a permissive repo is kept whole in its own folder, with
+# its licence and its provenance. That is a copy of a tree, so it happens here —
+# in a run with a shell — and never in the chat, which has no clone.
+#
+# Nothing in this workflow touches a consumer repo. It commits only under
+# vendor/ on the branch it was started from.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated slugs to vendor (empty = every row)"
+        required: false
+        default: ""
+  push:
+    branches: [freebuff-absorb-1, freebuff-absorb-2, freebuff-absorb-3]
+    paths:
+      - "registry/absorb-vendor.json"
+      - "scripts/absorb-vendor.mjs"
+      - ".github/workflows/absorb-vendor.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: absorb-vendor-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # The licence gate runs first, as a step, because the script refuses a row
+      # whose ledger verdict is not `code` — but a reader should see it said out
+      # loud before forty megabytes arrive.
+      - name: licence gate
+        run: node scripts/absorb-vendor.mjs --check || true
+
+      - name: vendor
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            node scripts/absorb-vendor.mjs --only "$ONLY"
+          else
+            node scripts/absorb-vendor.mjs
+          fi
+
+      - name: report the tree
+        run: |
+          du -sh vendor 2>/dev/null || echo "vendor/ is empty"
+          for d in vendor/*/; do
+            [ -f "$d/PROVENANCE.md" ] && grep -m1 '^- commit:' "$d/PROVENANCE.md" | sed "s|^|$(basename "$d") |"
+          done
+
+      - name: commit the vendored tree
+        env:
+          # Actions does not put the job token in a step's environment; a push
+          # made without this would find nothing to push with.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "avante-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add vendor registry/absorb-vendor.json docs/ABSORB-LEDGER.md
+          if git diff --cached --quiet; then
+            echo "nothing to vendor: the tree is already at these commits"
+            exit 0
+          fi
+          git commit -m "chore(absorb): vendor the permissive repos whole, with provenance"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: what is still ungated
+        if: always()
+        run: |
+          echo "Ungated rows are named in docs/ABSORB-LEDGER.md; nothing may be taken from them."
+          grep -n "Ungated" -A3 docs/ABSORB-LEDGER.md | head -20 || true

@@ -42,6 +42,31 @@ Read 2026-12-15. Ten gated, nine still ungated; nothing copied.
 | R-063 | [Zylann/godot_voxel](https://github.com/Zylann/godot_voxel) | MIT | `c6df5f9b42179cfc6245605f893de66e1c04c530` | `code` | voxel storage and streaming techniques |
 | R-064 | [marian42/wavefunctioncollapse](https://github.com/marian42/wavefunctioncollapse) | MIT | `f253aa07eb1ba24f1a7846ebd15c68dc84468877` | `code` | the WFC solver and its adjacency rules |
 | R-065 | [suno-ai/bark](https://github.com/suno-ai/bark) | MIT | `11aac3a9d4e5b3e8f6c8251b275895142190a40e` | `code` + `link-only` | the code may be vendored; **the weights are a link only** and are never downloaded |
+| R-066 | [princeton-vl/infinigen](https://github.com/princeton-vl/infinigen) | BSD-3-Clause | `79cea8765d29456ddfeeba9da6828aeceaf11e2b` | `code` | procedural world rules |
+| R-067 | [FirstGearGames/FishNet](https://github.com/FirstGearGames/FishNet) | Apache-2.0 | `d645695673349e3947e8e5ae42332d0ac3164cd7` | `code` | ideas only for game netcode |
+| R-068 | [MirrorNetworking/Mirror](https://github.com/MirrorNetworking/Mirror) | MIT | `63a97b20bca3a0dabd37fbd294d6f553155cc2b4` | `code` | ideas only for game netcode |
+| R-069 | [abarichello/godot-ci](https://github.com/abarichello/godot-ci) | MIT | `51ff12dcb10fb69c2438cf7598a1a2c0794e111a` | `code` | CI workflow shape for a Godot build |
+
+Two more are `reference` on the same reading:
+
+| id | repo | licence (spdx) | licence blob sha | verdict | reason |
+|---|---|---|---|---|---|
+| R-070 | [BespokeSynth/BespokeSynth](https://github.com/BespokeSynth/BespokeSynth) | GPL-3.0 | `9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc` | `reference` | GPL-3.0 is copyleft; the modular-synth graph is read, then re-derived |
+| R-071 | [helio-fm/helio-sequencer](https://github.com/helio-fm/helio-sequencer) | GPL-3.0 | `94a045322262546cfb9d72561e1d587b5c2ffb1e` | `reference` | GPL-3.0; tracker timing is read, then re-derived |
+
+Seventeen of nineteen gated. Still ungated and therefore untouchable:
+`Roblox/cube`, `nv-tlabs/LLaMA-Mesh`, `riffusion/riffusion-hobby` — all three are
+weights-first, so their weights are `link-only` under any reading, and their code
+still needs a gate before use.
+
+## Vendoring
+
+`registry/absorb-vendor.json` lists the `code` rows and `scripts/absorb-vendor.mjs`
+clones each one whole into `vendor/<slug>/`, with its licence and a
+`PROVENANCE.md` naming the commit. It refuses any row whose verdict is not `code`,
+so a mistyped plan cannot smuggle GPL into the tree. It runs where a shell exists
+— `.github/workflows/absorb-vendor.yml`, on a `freebuff-absorb-*` branch or by
+hand — because the chat has no clone.
 
 Ungated in this pass, so nothing may be taken from them yet: `Roblox/cube`,
 `nv-tlabs/LLaMA-Mesh`, `princeton-vl/infinigen`,
