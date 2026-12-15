@@ -82,6 +82,35 @@ question left is which `code` rows are worth the disk. Every one listed in the p
 is cloned whole; a `reference` row is never cloned, and the script refuses it even
 if the plan were wrong.
 
+### What the run actually put in the tree
+
+Twelve trees, one commit each, written by `.github/workflows/absorb-vendor.yml` on
+`freebuff-absorb-1`. The sha is the upstream commit that was cloned; each folder's
+`PROVENANCE.md` carries the same line, and its own `LICENSE` sits beside it.
+
+| id | folder | commit | licence |
+|---|---|---|---|
+| R-056 | `vendor/lumix/` | `b4490031ca9b5e39463a2d86599fec187c60eaff` | MIT |
+| R-057 | `vendor/armory/` | `b10de73907a785c2be8b8a2d41bad5abe4b8666e` | zlib |
+| R-059 | `vendor/unity-mcp/` | `24b9bbd810c822295f64349f0c29024b8bb4edf5` | Apache-2.0 |
+| R-061 | `vendor/aicommand/` | `047400f5c5714fc7907e423202bbde645ee8ef40` | Unlicense |
+| R-063 | `vendor/godot-voxel/` | `5c13111d4589f0a2b0ea7fb07837776ab714230b` | MIT |
+| R-064 | `vendor/wavefunctioncollapse/` | `8750c537e6c8f95806ba709e2ae5d940fd51bff3` | MIT |
+| R-065 | `vendor/bark/` | `f4f32d4cd480dfec1c245d258174bc9bde3c2148` | MIT, weights not fetched |
+| R-066 | `vendor/infinigen/` | `3a33ea7191a9cece395eb572ee6136643b3c2a80` | BSD-3-Clause |
+| R-067 | `vendor/fishnet/` | `9de55ee581bffffa08ae91f378b9bc0b08d518d8` | Apache-2.0 |
+| R-068 | `vendor/mirror/` | `ff17fbdad17dd9229a9fb1e1ffd7ee58ce33e1f8` | MIT |
+| R-069 | `vendor/godot-ci/` | `22a1d65c9eeb61b560cf3b1782a0c8d553d54333` | MIT |
+| R-074 | `vendor/riffusion/` | `94c29abbdc1de60b3e03131715ea8c3da12bd933` | MIT, weights not fetched |
+
+16,044 files and 2,671,494 lines, every one of them somebody else's and none of
+them edited. `scripts/absorb-vendor.mjs` also proved its own gate on the way: the
+first dispatch of the run **refused four rows** — `infinigen`, `fishnet`, `mirror`,
+`godot-ci` — because the JSON ledger still stopped at R-065 and those plan rows had
+no row to match, and the job exited 1 without copying anything. The fix was the
+ledger, not the gate: the gate is what makes "a row exists before code is copied"
+true of this repository rather than of its authors' intentions.
+
 ## Pass 2 — marketing and business development (21 repos)
 
 Not started. No row, no code. The brief names most licences (twenty is AGPL-3.0
