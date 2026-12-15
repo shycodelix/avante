@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "note": "Ava's image lanes. type `local` runs a free, open image model on the person's own computer; type `api` is a free lane with no card. No lane is on unless its env is set, so with none configured Ava makes no image and says so in one line. Free and open source only, no paid API. Nothing here is a secret; endpoints and keys live in the env, never in the repo.",
+  "lanes": [
+    {
+      "id": "local-image",
+      "name": "Local image server (Stable-Diffusion-compatible, e.g. AUTOMATIC1111 or ComfyUI)",
+      "type": "local",
+      "endpointEnv": "AVANTE_IMAGE_BASE_URL",
+      "model": "local",
+      "licence": "model-dependent; use a free/open checkpoint",
+      "enabled": true
+    },
+    {
+      "id": "pollinations-free",
+      "name": "Pollinations (free, no key)",
+      "type": "api",
+      "baseUrl": "https://image.pollinations.ai",
+      "enableEnv": "AVANTE_IMAGE_FREE_LANE",
+      "free": true,
+      "enabled": true
+    }
+  ]
+}
