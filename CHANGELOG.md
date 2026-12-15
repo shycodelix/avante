@@ -205,6 +205,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5b752db)
 - rebuild the avante engine (05b17aa)
 - rebuild the avante engine (6128708)
 - rebuild the avante engine (b7c73a3)
@@ -549,6 +550,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- correct R-080 added-line count (1f0d845)
 - R-080 shopping row and patches/ava-shop/0001 (eebb395)
 - R-079 browse row and the patches/ava-browse/0001 patch set (71961fc)
 - R-078 projects row and the patches/ava-projects/0001 patch set (dc65503)
@@ -685,4 +687,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1035 commits scanned -->
+<!-- 1037 commits scanned -->
