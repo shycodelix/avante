@@ -111,6 +111,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- fold test checks the folded summary and the recent turns (26dbe78)
 - render Windows with wgpu Direct3D 12 (1bb45cd)
 - keep open questions in folds and ship all llama shared libs (3063490)
 - land the first Linux installer and fix Windows packaging (8e65256)
@@ -238,6 +239,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b94c8cf)
 - rebuild the avante engine (f45c0de)
 - rebuild the avante engine (29099c7)
 - rebuild the avante engine (587ca02)
@@ -772,4 +774,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1179 commits scanned -->
+<!-- 1182 commits scanned -->
