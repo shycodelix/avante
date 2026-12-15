@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 import {
-  FACTS_PATH, PASSAGE_SOURCES, forgetIds, liveFacts, noteList, passages, promptBlock, readJournal, saveFact, searchMemory,
+  FACTS_PATH, PASSAGE_SOURCES, forgetIds, liveFacts, noteList, passages, promptBlock, readJournal, rememberFromText, saveFact, searchMemory,
 } from "../packages/avante-engine-sdk/src/recall.js";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -105,6 +105,18 @@ if (command === "--write") {
   });
   if (out.created) writeFacts(out.text);
   console.log(`${out.created ? "saved" : "already saved as"} ${out.id}`);
+} else if (command === "remember") {
+  const words = rest.join(" ");
+  const out = rememberFromText(readFacts(), words, {
+    who: flag("who"),
+    day: flag("day") || new Date().toISOString().slice(0, 10),
+  });
+  if (out.text !== readFacts()) writeFacts(out.text);
+  if (!out.shouldSave && !out.saved) {
+    console.log("nothing kept: say what to remember, or state a lasting preference");
+  } else {
+    console.log(`${out.saved ? "saved" : "already saved as"} ${out.id} (${out.reason})`);
+  }
 } else if (command === "search") {
   const query = rest.join(" ");
   const hits = searchMemory(readFacts(), passageFiles(), query, { limit: 8 });
@@ -133,6 +145,6 @@ if (command === "--write") {
   const kept = passages(passageFiles()).filter((passage) => !state.gone.has(passage.id));
   console.log(`${liveFacts(readFacts()).length} live fact(s), ${kept.length} passage(s)`);
 } else {
-  console.error("usage: ava-memory <save|search|forget|notes|list|--write|--check> …");
+  console.error("usage: ava-memory <save|remember|search|forget|notes|list|--write|--check> …");
   process.exitCode = 2;
 }
