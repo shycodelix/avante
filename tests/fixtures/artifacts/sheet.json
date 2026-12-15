@@ -1,0 +1,8 @@
+{
+  "title": "Sample sheet",
+  "tabs": [
+    { "name": "Costs", "cells": { "A1": "Item", "B1": "Cost", "A2": "Paper", "B2": "10", "A3": "Ink", "B3": "25", "A4": "Total", "B4": "=SUM(B2:B3)" } },
+    { "name": "Notes", "cells": { "A1": "Second tab" } }
+  ],
+  "images": []
+}

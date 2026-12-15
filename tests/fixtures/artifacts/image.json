@@ -1,0 +1,6 @@
+{
+  "title": "Sample image board",
+  "images": [
+    { "id": "img-001", "sourceType": "url", "src": "https://example.com/pixel.png", "original": "https://example.com/pixel.png", "alt": "Sample pixel", "addedRevision": 1 }
+  ]
+}

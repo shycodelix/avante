@@ -1,0 +1,13 @@
+{
+  "title": "Sample dashboard",
+  "blocks": [
+    {
+      "id": "b-001",
+      "title": "Daily sales",
+      "source": { "format": "csv", "text": "day,sales\nMon,12\nTue,18\nWed,9\n" },
+      "chart": { "type": "bar", "x": "day", "y": "sales" },
+      "table": true
+    }
+  ],
+  "images": []
+}

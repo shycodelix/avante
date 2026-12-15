@@ -1,0 +1,8 @@
+{
+  "title": "Sample whiteboard",
+  "elements": [
+    { "id": "e-001", "type": "shape", "shape": "rect", "x": 30, "y": 40, "w": 160, "h": 90, "text": "Idea", "color": "#1f2937", "fill": "#dbeafe", "points": [] },
+    { "id": "e-002", "type": "text", "x": 40, "y": 160, "w": 200, "h": 30, "text": "Next step", "color": "#111827", "fill": "#ffffff", "points": [] }
+  ],
+  "images": []
+}

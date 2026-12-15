@@ -1,0 +1,8 @@
+{
+  "title": "Sample design",
+  "elements": [
+    { "id": "e-001", "type": "shape", "shape": "rect", "x": 0, "y": 0, "w": 320, "h": 180, "text": "Card", "color": "#0f172a", "fill": "#f1f5f9", "points": [] },
+    { "id": "e-002", "type": "text", "x": 20, "y": 20, "w": 200, "h": 30, "text": "Title", "color": "#0f172a", "fill": "#ffffff", "points": [] }
+  ],
+  "images": []
+}

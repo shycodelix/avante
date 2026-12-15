@@ -26,6 +26,7 @@
      ./ava-browse     Ava's own headless browser: the policy half of her browse tool
      ./apps           connected apps: registry, uniform list/read/write, yes journal, redaction
      ./fcc            the local Free Claude Code router: models, fallback, picker, limits
+     ./artifacts      docs, slides, sheets, dashboards, whiteboards, designs and images
      ./sandbox        the game core as data: scenes, prefabs, rules, level tool
    --------------------------------------------------------------------------- */
 
@@ -59,4 +60,5 @@ export * from "./absorb-url.js";
 export * from "./ava-browse.js";
 export * from "./apps.js";
 export * from "./fcc.js";
+export * from "./artifacts.js";
 export * from "./sandbox.js";

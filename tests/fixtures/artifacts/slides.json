@@ -1,0 +1,8 @@
+{
+  "title": "Sample deck",
+  "pages": [
+    { "id": "p-001", "title": "Cover", "text": "Ava part 10", "images": [] },
+    { "id": "p-002", "title": "Plan", "text": "Make it, read it, edit it, export it.", "images": [] }
+  ],
+  "images": []
+}
