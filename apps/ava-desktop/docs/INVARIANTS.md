@@ -58,8 +58,9 @@ would fail if it stopped holding.
   `~/.fcc`, Python bytecode/tmp and llama-server caches never touch the real
   home. `PYTHONDONTWRITEBYTECODE=1` stops bytecode writes into the install.
 - **Smoke Linux** snapshots `/home/tester` before and after the app run and
-  fails if any new path appears outside `/home/tester/.avante/desktop`; the
-  macOS/Windows smoke checks the same for `~/.avante/desktop`.
+  fails if any new path appears outside `/home/tester/.avante/desktop` (its
+  parent `/home/tester/.avante` is allowed because it holds the data folder);
+  the macOS/Windows smoke checks the same for `~/.avante/desktop`.
 - The sign-in and model key files are written with mode 0600 on Unix and their
   values are never shown, logged or sent to FCC for APINEX
   (`apps.rs`, `process.rs` tests).
