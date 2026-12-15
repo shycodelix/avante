@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb Hermes lessons into Telegram, Full Access, desktop and research (bca3d0c)
 - vendor pentest-builder and add opt-in /pentest (91177ba)
 - vendor youtube research skills and add /research (a2dca99)
 - vendor four agent skill repos and load their skills in place (d265b56)
@@ -244,6 +245,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a3c3487)
 - rebuild the avante engine (b80d2c6)
 - rebuild the avante engine (b8920eb)
 - rebuild the avante engine (95da4c5)
@@ -636,6 +638,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-119 ledger row, patch set and embedded rebuild (c51df97)
+- renumber pentest-builder pass to R-118 (121b4f7)
 - R-116 ledger row and patch set (ba62a17)
 - R-115 ledger row and patch set (fe19a16)
 - R-114 ledger row and patch set (c73cfcc)
@@ -792,4 +796,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1209 commits scanned -->
+<!-- 1213 commits scanned -->

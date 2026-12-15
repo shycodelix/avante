@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "ba62a174248e5e881e0118169b76624113fefa43"
+    "commit": "c51df97bf5aa89c8b72954ddf4dddcfd8a24e6c1"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "dfe6e79cee4b6750352823edf4518320266084ee8b505178f8293269a42b39ea",
+    "sha256": "b71aa2972ee4517b4594a9838e893d93c6d2ac2551df1fb75d58be3a4b49cc04",
     "modules": [
       "index",
       "absorb-ledger",
@@ -135,6 +135,7 @@
       "ava-index",
       "ava-learning",
       "ava-python-browser",
+      "ava-research",
       "ava-secrets",
       "ava-stops",
       "ava-voice",
@@ -172,6 +173,7 @@
       "recall",
       "reminders",
       "render",
+      "research-report",
       "rules-file",
       "sandbox",
       "score",
@@ -181,6 +183,7 @@
       "skill-load",
       "skills",
       "store",
+      "telegram-bot",
       "telegram-turn",
       "thread",
       "ui-rune",
