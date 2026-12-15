@@ -241,6 +241,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e305a13)
 - rebuild the avante engine (b301bbb)
 - rebuild the avante engine (58d3cff)
 - rebuild the avante engine (b94c8cf)
@@ -626,6 +627,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- measured proof, R-100 ledger row and patch set README (8ad7727)
 - publish the absorb-clipfarm/0001 README and cutter (84492c0)
 - mark R-112 done and record the patch set proof (f57546f)
 - ledger rows R-104 to R-110 and patch sets (d2699aa)
@@ -778,4 +780,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1188 commits scanned -->
+<!-- 1191 commits scanned -->
