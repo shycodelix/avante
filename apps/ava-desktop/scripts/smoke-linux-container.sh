@@ -48,7 +48,7 @@ SMOKE_OK=0
 if grep -q '^smoke: ok ' "$OUT/smoke.log" && [ "$SMOKE_EXIT" -eq 0 ]; then SMOKE_OK=1; fi
 
 AFTER_HOME="$(find /home/tester -mindepth 1 2>/dev/null | sort)"
-OUTSIDE="$(comm -13 <(printf '%s\n' "$BEFORE_HOME") <(printf '%s\n' "$AFTER_HOME") | grep -v '^/home/tester/.avante/desktop' || true)"
+OUTSIDE="$(comm -13 <(printf '%s\n' "$BEFORE_HOME") <(printf '%s\n' "$AFTER_HOME") | grep -v -E '^/home/tester/\.avante/desktop|^/home/tester/\.avante$' || true)"
 DATA_FILES="$(find "$DATA" -type f 2>/dev/null | wc -l | tr -d ' ')"
 
 # The bundled FCC router boots with its own CPython and answers /health.

@@ -42,7 +42,12 @@ Direct3D 12 with WARP fallback) while Linux and macOS keep glow. Measured
 numbers and proof rows are pending a green CI run. The thread fold test checked
 for a sha from a turn that is kept in the recent window (turn 11, not in the
 folded first eight); it now checks the folded open question and decision on
-lines[0] and the sha on the recent turn lines.
+lines[0] and the sha on the recent turn lines. The Linux smoke now passes
+doctor (20 checks) and boots the bundled FCC router in 3,057 ms; it failed on
+winit because the bare container lacked libXcursor/libXrandr/libXi and
+libxkbcommon-x11, which are now declared in the .deb Depends (plus libxcb1,
+libxext6, libxrender1, libxfixes3, libxinerama1). The outside-write filter also
+allows the parent ~/.avante folder that holds the user data folder.
 
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as
 one installer per platform with every runtime dependency inside it. After

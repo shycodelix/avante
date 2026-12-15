@@ -29,7 +29,7 @@ Priority: optional
 Architecture: ${ARCH}
 Maintainer: shycodelix <avanteesports@gmail.com>
 Installed-Size: ${INSTALLED_KB}
-Depends: libc6 (>= 2.34), libgcc-s1, libx11-6, libxkbcommon0, libgl1, libegl1, libwayland-client0
+Depends: libc6 (>= 2.34), libgcc-s1, libx11-6, libxcb1, libxcursor1, libxrandr2, libxi6, libxext6, libxrender1, libxfixes3, libxinerama1, libxkbcommon0, libxkbcommon-x11-0, libgl1, libegl1, libwayland-client0
 Homepage: https://github.com/shycodelix/avante
 Description: Ava for the desktop (everything bundled)
  One endless thread with memory, sessions and bots, model picker with use hints,
