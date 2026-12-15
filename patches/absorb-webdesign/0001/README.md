@@ -64,8 +64,10 @@ none of the ideas claim a performance change.
 
 Kimi k3.1 pro, in this chat; no lane routed.
 
-## What the user must decide
+## Decisions
 
-1. Whether the four open-source trees should move to `master` after their first
-   technique is rewritten in Avante's own code.
-2. Which of the fourteen closed sites are worth using as visual references only.
+- **The four open-source trees stay on this branch until a technique is
+  rewritten in Avante's own code** (decided 2026-12-16), the same rule as the
+  rest of `vendor/`.
+- Still open: which of the fourteen closed sites are worth using as visual
+  references only.

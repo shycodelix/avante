@@ -135,7 +135,7 @@ nothing ungated.**
 | R-079 | [disit-tech/viral-scout](https://github.com/disit-tech/viral-scout) | MIT | `2647ae10147605b7b349510ee5140502c7f63d88` | `code` | what is viral across Shorts, Reels, TikTok |
 | R-080 | [BenAbdou1001/creator-analytics](https://github.com/BenAbdou1001/creator-analytics) | MIT | `3c17dc8638fe3543fc00b3de0ae338652eae4ac6` | `code` | creator numbers archive from CSV exports, MCP shape |
 | R-081 | [BilalTariq01/instagram-analytics-mcp](https://github.com/BilalTariq01/instagram-analytics-mcp) | MIT | `82c3017c52915b71fa884ef789edeea86364bbb8` | `code` | read-only Instagram/Facebook analytics via official API |
-| R-082 | [twentyhq/twenty](https://github.com/twentyhq/twenty) | AGPL-3.0 | `a87331779ac64add5ec8f72f75d8e553c9245bbf` | `reference` | copyleft, licence text read at commit; separate optional tool only |
+| R-082 | [twentyhq/twenty](https://github.com/twentyhq/twenty) | AGPL-3.0 | `a87331779ac64add5ec8f72f75d8e553c9245bbf` | `reference` | copyleft, licence text read at commit; **separate optional tool**, standalone only, never vendored |
 | R-083 | [krayin/laravel-crm](https://github.com/krayin/laravel-crm) | MIT | `d8f56150214ac5f89f3f6f5fc10e9254e84ec567` | `code` | lead pipeline, quotes, workflows, email inbox (branch `2.2`) |
 | R-084 | [Channel-Wise/outreach-wise](https://github.com/Channel-Wise/outreach-wise) | MIT | `36e91b262f568104ce9bf29479bc28d154fde5bb` | `code` | Sheets leads, own-mailbox sequences, stop on reply |
 | R-085 | [AbdelftahZowail/Quickly](https://github.com/AbdelftahZowail/Quickly) | MIT | `df59cb62bb22ea983b66c5e33489da930c4427c7` | `code` | cold email, multi-inbox, AI reply classification |

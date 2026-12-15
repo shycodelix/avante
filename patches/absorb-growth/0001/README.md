@@ -75,9 +75,12 @@ no before/after numbers exist and none are claimed.
 
 Kimi k3.1 pro, in this chat; no lane routed.
 
-## What the user must decide
+## Decisions
 
-1. Which of the seventeen trees should move to `master` first, once a technique
-   from each is rewritten in Avante's own code.
-2. Whether `twentyhq/twenty` should be offered as a separate optional tool
-   (AGPL separate process) or left as a link only.
+- **Vendoring stays on this branch until a technique is rewritten in Avante's
+  own code** (decided 2026-12-16). The seventeen trees stay on
+  `freebuff-absorb-1`; `vendor/` does not move to `master` before the rewrite.
+- **`twentyhq/twenty` is a separate optional tool** (decided 2026-12-16): run
+  standalone as its own AGPL-3.0 service, never vendored into `vendor/` and no
+  code copied into Avante's MIT files; row R-082 stays `reference`.
+- Still open: whether to ask the three no-licence owners for a licence.
