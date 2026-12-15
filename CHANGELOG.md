@@ -225,6 +225,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0717440)
 - rebuild the avante engine (aefe3c3)
 - rebuild the avante engine (c9ce121)
 - rebuild the avante engine (b5f8f5f)
@@ -593,6 +594,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- ledger rows R-104 to R-110 and patch sets (d2699aa)
 - roadmap times without seconds for the heartbeat guard (b2d5be2)
 - open the Ava desktop pass and its ledger row (37c4243)
 - roadmap rows R-099 to R-101 and piece patch sets (9503af6)
@@ -741,4 +743,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1131 commits scanned -->
+<!-- 1134 commits scanned -->
