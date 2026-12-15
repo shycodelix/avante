@@ -62,7 +62,10 @@
     "browser:setup": "node scripts/browser-setup.mjs",
     "check:absorb": "node scripts/check-absorb.mjs && node scripts/absorb-ledger.mjs --check",
     "hermes": "node --test --test-reporter=spec scripts/test-ava-hermes.mjs",
-    "local": "node --test --test-reporter=spec scripts/test-ava-local.mjs"
+    "local": "node --test --test-reporter=spec scripts/test-ava-local.mjs",
+    "night": "node --test --test-reporter=spec scripts/test-ava-night.mjs",
+    "night:run": "node scripts/ava-night.mjs",
+    "night:worker": "node scripts/ava-night-worker.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

@@ -838,6 +838,22 @@
       "skipped": "No LICENSE file at the pinned commit (HTTP 404), so NOASSERTION and study-only; no guide text or script copied. The lane is untested on Shy's PC: no local server was reachable here.",
       "speed": "The guide's own numbers on its RTX 5060 Ti 16 GB are quoted as the guide's numbers in docs/ava-local-lane.md; no measurement here and no before/after claim.",
       "copied": []
+    },
+    {
+      "link": 51,
+      "repo": "erkamyaman/sleepytoken",
+      "path": "",
+      "commit": "ec811f540f3e930d8cbba40bd40b65f4f487ceff",
+      "spdx": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseUrl": "https://raw.githubusercontent.com/erkamyaman/sleepytoken/ec811f540f3e930d8cbba40bd40b65f4f487ceff/LICENSE",
+      "licenseSha256": "f7c6d76768cf5bdcd8fbc9f4df6b040789ed9802707e49987dd8357a6bd92759",
+      "licenseBytes": 1081,
+      "what": "sleepytoken: night runner — mine notes/issues/sessions, rank ideas, pick, grill into SPEC.md, build in capped runs, hand over at limits, save with local git checkpoints and REPORT.md, wake 07:30 Manila.",
+      "taken": "Workflow and safety rules adapted into packages/avante-engine-sdk/src/night-runner.js, scripts/lib/night-store.mjs, scripts/lib/night-lanes.mjs, scripts/lib/night-sources.mjs, scripts/ava-night-worker.mjs, scripts/ava-night.mjs, docs/ava-night-runner.md and commands /pin, /night, /report.",
+      "skipped": "No code copied; the Rust binary, clap CLI, TOML config, obsidian/npm packaging, usage-budget parsers for each agent, desktop notifications and animation replay player not ported. Live agent CLIs were not run here.",
+      "speed": "Not about speed; no before/after claim.",
+      "copied": []
     }
   ]
 }
