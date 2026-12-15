@@ -16,6 +16,36 @@ index 769fb01..e18fc0c 100644
  
  | R-045 | R-013 #6: one HDRI, one sun, ACES, a fog that matches | shycodelix-site | `components/openworld/render3d.js` | `[ ]` | `patches/site-lighting-report/0001` (`c036eee`) published against site `169833fe`: `stats().lighting` reports phase, exposure, tone mapping, fog colour and density, whether the environment is the HDRI or the synthetic fallback, the one sun (intensity, colour, height, map size, radius) and the hemisphere fill. No value tuned. Gate: `node --test scripts/check-lighting.mjs` 5/5 (ACES set once, one `DirectionalLight`, one `FogExp2`, fog/exposure/sun all from the phase palette, the snapshot reports them) plus an esbuild parse | land it; then capture `/os` at 390 and 1440, with `stats().lighting` |
  | R-046 | The creator home: archerperezz.net structure leads `/` — portrait hero with role pills, 01 the reach, 02 the portraits, 03 the reels, 04 services & brands, 05 the booking drawer; the reader moves to `/reader-mode` | shycodelix-site | `app/creator.js`, `app/creator.css`, `app/page.js`, `data/reels.js`, `scripts/fetch-reels.mjs`, `components/Creator*.js` | `[x] e19be3f 2026-12-11T15:10Z` | pushed to site `main` at `e19be3f`; Vercel production deployed READY at `fcc9c31` (`dpl_ChkWhHWFN91dZh531uqi37AvnTCk`) and the export gate is the remaining check on that head. Two faults found and fixed on the way: `new URL(..., import.meta.url)` made webpack demand the absent generated reels file (Vercel "Can't resolve './reels.generated.json'") — the merge now reads from `process.cwd()` — and `/reader-mode` needed the og:url/card and the BreadcrumbList every sub-page carries. Portraits render only the verified archive frames at native size — the Drive pull (shycorporate, shycodelix, Aseniero, IMG_4795, event folders) is not reachable from this chat and is the named follow-up | the Drive asset pull; the four IG flagship slots (empty until the reel sync pins them) |
+diff --git a/avante.manifest.json b/avante.manifest.json
+index 1bd030e..748a905 100644
+--- a/avante.manifest.json
++++ b/avante.manifest.json
+@@ -97,7 +97,7 @@
+   "upstream": {
+     "repo": "shycodelix/avante",
+     "branch": "master",
+-    "commit": "55201e579d066de5ef569bfc729ceb8efef10049"
++    "commit": "aecd9e448027ca4f22f9d6fe1ffcf706a7ce1e31"
+   },
+   "artifacts": {
+     "raw": {
+@@ -115,7 +115,7 @@
+   },
+   "sdk": {
+     "path": "packages/avante-engine-sdk",
+-    "sha256": "04cc7686a44b7b681e4afce958c97b6aa14f6b9e4eafb5ad5e49684ff9c4ee70",
++    "sha256": "e48e84be7738aec5ccd8441bc7e5ef7971aa71057871916a5364cf41deb35104",
+     "modules": [
+       "index",
+       "absorb-ledger",
+@@ -125,6 +125,7 @@
+       "app",
+       "apps",
+       "apps-providers",
++      "artifacts",
+       "assets",
+       "async-io",
+       "authority",
 diff --git a/docs/ava-artifacts.md b/docs/ava-artifacts.md
 new file mode 100644
 index 0000000..fda6380
