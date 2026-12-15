@@ -79,6 +79,10 @@ import {
   absorbRecord,
   noticeEntry,
   verifyBeforeClose,
+  REVIEW_SEVERITIES,
+  reviewGate,
+  renderReview,
+  closeGate,
   absorbPlan,
   replyText,
   PROMPT_PROFILES,
@@ -672,6 +676,49 @@ test("the absorption gate refuses an unlicensed source and closes only on eviden
   assert.equal(plan.stages[3].stage, "verify", "the fourth stage is the gate");
   assert.match(plan.stages[2].ask, /into the Rust core/, "a repo or agent port names the Rust core");
   assert.match(absorbPlan("a tool", { kind: "app" }).stages[2].ask, /discard the framework/, "an app absorption names what it discards");
+});
+
+test("the self-review gate stays red while a blocker is open and clears when it is resolved", () => {
+  assert.deepEqual(REVIEW_SEVERITIES, ["blocker", "important", "nit"]);
+  const findings = [
+    { severity: "blocker", summary: "off-by-one drops the last sector", file: "procgen.js", line: 88 },
+    { severity: "important", summary: "no test for the negative-coordinate floor" },
+    { severity: "nit", summary: "rename the local" },
+    { severity: "rumour", summary: "an unranked note" }, // an unknown severity reads as a nit, never a pass
+  ];
+  const red = reviewGate(findings);
+  assert.equal(red.ok, false, "an open blocker holds the gate red");
+  assert.equal(red.counts.blocker, 1);
+  assert.equal(red.counts.nit, 2, "an unknown severity is counted as a nit, not dropped");
+  assert.match(red.reasons[0], /blocker: off-by-one drops the last sector \(procgen\.js:88\)/);
+  assert.match(renderReview(red), /review: 1 blocker, 1 important, 2 nits — 1 open/);
+
+  const fixed = reviewGate(findings.map((finding) => (finding.severity === "blocker" ? { ...finding, resolved: true } : finding)));
+  assert.equal(fixed.ok, true, "resolving the blocker clears the gate; a nit never blocked");
+  assert.equal(fixed.resolved, 1);
+  assert.match(renderReview(fixed), /clear \(1 resolved\)/);
+
+  const strict = reviewGate(findings, { blockOn: ["blocker", "important"] });
+  assert.equal(strict.ok, false, "a strict pass blocks on important too");
+  assert.equal(strict.blocking.length, 2);
+});
+
+test("closeGate is done only when the checks ran and the review left nothing blocking", () => {
+  const notReady = closeGate({
+    verify: { golden: false, cargo: true, tsc: true },
+    review: [{ severity: "blocker", summary: "a crash on empty input" }],
+  });
+  assert.equal(notReady.ok, false);
+  assert.match(notReady.reasons.join(" | "), /golden fixtures did not run/, "the build half reports its own reason");
+  assert.match(notReady.reasons.join(" | "), /blocker: a crash on empty input/, "and the review half reports its own");
+
+  const done = closeGate({
+    verify: { golden: true, cargo: true, tsc: true },
+    review: [{ severity: "nit", summary: "spacing" }, { severity: "blocker", summary: "fixed", resolved: true }],
+  });
+  assert.equal(done.ok, true, "checks green and no open blocker — done");
+  assert.deepEqual(done.reasons, []);
+  assert.equal(closeGate().ok, false, "no checks ran, so an empty gate is not done — the build half is still red");
 });
 
 test("a reply is read from every shape a provider sends", () => {

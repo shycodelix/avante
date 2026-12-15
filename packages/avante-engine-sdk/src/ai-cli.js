@@ -1414,6 +1414,80 @@ export function verifyBeforeClose({ golden = false, cargo = false, tsc = false, 
   return { ok: reasons.length === 0, reasons };
 }
 
+/* ---------- the self-review gate (a review runs before she says done) ---------- */
+
+/**
+ * `verifyBeforeClose` proves the checks *ran*; it cannot see a bug they do not
+ * cover. The self-review is the other half of "done": a pass reads the change
+ * for findings before she claims it works, exactly as a reviewer would, and
+ * ranks each one so the gate knows which must be fixed and which may ship.
+ *
+ * `blocker` is a fault the change introduces — it must be resolved before done.
+ * `important` is a real problem that need not block the turn (a pre-existing bug,
+ * a follow-up). `nit` is taste. The order is severity, most serious first.
+ */
+export const REVIEW_SEVERITIES = ["blocker", "important", "nit"];
+
+/** Normalise one finding; an unranked or unknown severity reads as a `nit`, never silently as a pass. */
+function normalizeFinding(finding = {}) {
+  return {
+    severity: REVIEW_SEVERITIES.includes(finding?.severity) ? finding.severity : "nit",
+    summary: String(finding?.summary || "").trim(),
+    file: String(finding?.file || "").trim(),
+    line: Number.isFinite(finding?.line) ? finding.line : 0,
+    resolved: finding?.resolved === true,
+  };
+}
+
+/**
+ * The review gate. Given the findings a review produced, it says whether the
+ * work may be called done: it is red while any unresolved finding sits at a
+ * severity in `blockOn` (a `blocker` by default; pass `["blocker", "important"]`
+ * for a strict pass). A resolved finding is kept in the count but never blocks —
+ * the honesty is in the record, not in hiding what was fixed. It is a reading of
+ * findings, not a request to produce them: the review itself is a turn, the same
+ * seam as the ensemble.
+ *
+ * @param {{ severity?: string, summary?: string, file?: string, line?: number, resolved?: boolean }[]} findings
+ * @param {{ blockOn?: string[] }} [options]
+ */
+export function reviewGate(findings = [], { blockOn = ["blocker"] } = {}) {
+  const block = new Set(blockOn.filter((severity) => REVIEW_SEVERITIES.includes(severity)));
+  const seen = findings.map(normalizeFinding);
+  const open = seen.filter((finding) => !finding.resolved);
+  const blocking = open.filter((finding) => block.has(finding.severity));
+  const counts = {};
+  for (const severity of REVIEW_SEVERITIES) counts[severity] = seen.filter((finding) => finding.severity === severity).length;
+  const reasons = blocking.map(
+    (finding) => `${finding.severity}: ${finding.summary || "(no summary)"}${finding.file ? ` (${finding.file}${finding.line ? `:${finding.line}` : ""})` : ""}`,
+  );
+  return { ok: blocking.length === 0, blocking, open, counts, resolved: seen.length - open.length, reasons };
+}
+
+/** The review strip: "review: 1 blocker, 2 important, 3 nits — open blocker: …". */
+export function renderReview(gate) {
+  const label = (severity) => (gate.counts[severity] === 1 ? severity : severity === "nit" ? "nits" : `${severity} issues`);
+  const tally = REVIEW_SEVERITIES.filter((severity) => gate.counts[severity]).map((severity) => `${gate.counts[severity]} ${label(severity)}`);
+  const head = tally.length ? `review: ${tally.join(", ")}` : "review: nothing flagged";
+  if (gate.ok) return gate.resolved ? `${head} — clear (${gate.resolved} resolved)` : `${head} — clear`;
+  return `${head} — ${gate.reasons.length} open:\n${gate.reasons.map((reason) => `- ${reason}`).join("\n")}`;
+}
+
+/**
+ * The one answer to "may I say this is done?": the build checks ran
+ * (`verifyBeforeClose`) **and** the self-review left nothing blocking
+ * (`reviewGate`). Both halves report their own reasons, so a red gate says
+ * whether a check is missing, a bug is open, or both — never just "no".
+ *
+ * @param {{ verify?: object, review?: object[], blockOn?: string[] }} [input]
+ */
+export function closeGate({ verify = {}, review = [], blockOn = ["blocker"] } = {}) {
+  const build = verifyBeforeClose(verify);
+  const gate = reviewGate(review, { blockOn });
+  const reasons = [...build.reasons, ...gate.reasons];
+  return { ok: build.ok && gate.ok, build, review: gate, reasons };
+}
+
 /**
  * The text of a provider's answer, read from every shape a free lane sends.
  *
