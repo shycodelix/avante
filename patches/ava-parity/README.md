@@ -17,9 +17,9 @@ one ledger row each:
 | `0006` | 4 — watchers: app event and days of silence | `f22c2f6` | R-104 | +352 / −25 |
 | `0007` | 5 — stop and resume a chat | `7e0a439` | R-105 | +232 / −15 |
 | `0008` | 8 — one order at a time | `c9c6fb2` | R-106 | +130 / −22 |
-| `0009` | fixes found by the engine checks on 0001–0008 | `830203f`, `07bb152` | — | +37 / −32 |
+| `0009` | fixes found by the engine checks on 0001–0008 | `830203f`, `07bb152`, `50cf7cc`, `1987c40` | — | +40 / −35 |
 
-Total: +5,498 added, −111 removed. The removals are replaced lines (the old
+Total: +5,501 added, −114 removed. The removals are replaced lines (the old
 `composeReply` silent return, old voice rules, old checkout block, old browse
 click/snapshot lines, old chat render lines); no old module was safe to delete
 wholesale. **No speed target** applies to any piece in this pass (no timing
@@ -44,6 +44,8 @@ git am --binary patches/ava-parity/0002/0002-settings.patch
 git am --binary patches/ava-parity/0008/0008-shop-order.patch
 git am --binary patches/ava-parity/0009/0009-fix-1.patch
 git am --binary patches/ava-parity/0009/0009-fix-2.patch
+git am --binary patches/ava-parity/0009/0009-fix-3.patch
+git am --binary patches/ava-parity/0009/0009-fix-4.patch
 ```
 
 Each patch file is the exact commit patch from `shycodelix/avante`. Every
@@ -66,3 +68,6 @@ Engine checks that touch the pieces (all in `npm test` through
 
 The same checks run in the `Build and test` job of `.github/workflows/engine.yml`
 on the branch; its result is recorded in the ledger rows R-099 to R-106.
+`Build and test` passed on `50cf7cc` (job `152769725375`) with every piece's
+tests and the whole engine suite green, and the final branch head was checked
+again after the ledger, embedded copy and manifest commits.
