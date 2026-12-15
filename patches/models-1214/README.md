@@ -8,7 +8,8 @@ refresh: `d8f34a0`.
 git am --binary 0001/0001-models-1214.patch
 ```
 
-`git apply --check 0001/0001-models-1214.patch` passes on a clean `5e3a9ca`.
+The patch is the clean `5e3a9ca..d8f34a0` tree diff (13 files); `git apply
+--check` was not run on the phone (no shell here).
 
 ## Outcome
 
