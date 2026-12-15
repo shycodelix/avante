@@ -30,6 +30,7 @@ export * from "./artifacts.js";
 // policy is a subpath import (`@avante/engine-sdk/policy`), never a barrel
 // member — the same treatment `model`'s `Signal` gets below.
 export * from "./sandbox.js";
+export * from "./video-edit.js";
 // `media-compute` already owns the type name `Signal` (a sample array), so the
 // model's typed event is exported by name here and by type from `./model`.
 export { MODEL_ROOTS, createDataModel, createSignal } from "./model.js";

@@ -1,0 +1,510 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   test-video-edit — Ava's video-editing skill, the one job path and its rules.
+
+   Proves:
+   - the skill is registered and the four triggers route to it;
+   - Telegram, Desktop OS, CLI and API reach the same request, job and logs;
+   - a job has an id, a status line, progress and the finished file;
+   - failures say plainly what went wrong and cancel works;
+   - a cancelled job never writes an output file (property test);
+   - every category maps to a free/open-source tool and Remotion stays out;
+   - the real child-process runner drives clipfarm end to end with a fake binary.
+   --------------------------------------------------------------------------- */
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  VIDEO_ASK_FOR_FILE,
+  VIDEO_CATEGORIES,
+  VIDEO_COMMAND_IDS,
+  VIDEO_EXPORT_PRESETS,
+  VIDEO_REJECTED,
+  VIDEO_SKILL,
+  cliVideoInvoke,
+  createVideoQueue,
+  desktopVideoLine,
+  handleVideoRequest,
+  parseCliVideoArgs,
+  parseVideoRequest,
+  planVideoJob,
+  telegramVideoUpdate,
+  videoApiHandler,
+  videoArgs,
+  videoDoneNote,
+  videoHelpText,
+  videoJobLine,
+} from "../packages/avante-engine-sdk/src/video-edit.js";
+import { pickSkills, validateRegistry } from "../packages/avante-engine-sdk/src/skills.js";
+import { SLASH_COMMANDS, TELEGRAM_COMMANDS, parseSlash, parseTelegramCommand } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { createClipfarmRunner } from "./lib/video-runner.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const registry = JSON.parse(readFileSync(join(ROOT, "registry/skills.json"), "utf8"));
+const FIXED_NOW = 1765840000000;
+
+function makeQueue({ runner, writeOutput, now = () => FIXED_NOW } = {}) {
+  const writes = [];
+  const writer = writeOutput || (({ job, output, name }) => {
+    const path = `/out/${job.id}-${name}`;
+    writes.push({ job: job.id, name, temp: output.tempPath || "", path });
+    return path;
+  });
+  const queue = createVideoQueue({
+    runner: runner || (async (job, ctx) => {
+      ctx.progress(15, "ingest");
+      ctx.checkCancelled();
+      ctx.progress(55, "refine");
+      ctx.checkCancelled();
+      ctx.progress(80, "export");
+      ctx.checkCancelled();
+      return { ok: true, outputs: [{ tempPath: `/tmp/${job.id}/short.mp4`, name: "short.mp4" }], note: videoDoneNote(job.request, { files: [{ name: "short.mp4" }] }) };
+    }),
+    writeOutput: writer,
+    now,
+  });
+  return { queue, writes };
+}
+
+/* ---------- part 2: the skill and the triggers ---------- */
+
+test("the video-editing skill is registered in Ava's skill list and routes the triggers", () => {
+  validateRegistry(registry);
+  const row = registry.skills.find((skill) => skill.name === VIDEO_SKILL);
+  assert.ok(row, "video-editing is in registry/skills.json");
+  assert.equal(row.source, "user");
+  assert.equal(row.scope, null);
+  assert.ok(row.applies_to.includes("chat") && row.applies_to.includes("command"));
+  for (const keyword of ["edit this video", "cut a clip", "add captions", "reframe"]) {
+    assert.ok(row.keywords.includes(keyword), `video-editing carries keyword ${keyword}`);
+  }
+  for (const text of ["edit this video", "cut a clip from this", "add captions to it"]) {
+    const picks = pickSkills({ registry, text, repo: "avante", surface: "chat" });
+    assert.equal(picks[0]?.name, VIDEO_SKILL, `${text} picks video-editing, got ${picks.map((p) => p.name).join(", ")}`);
+  }
+});
+
+test("the commands appear in the bot, the composer and /help", () => {
+  const telegramIds = TELEGRAM_COMMANDS.map((entry) => entry.id);
+  for (const id of ["edit", "clip", "captions", "reframe", "status", "cancel", "help"]) {
+    assert.ok(telegramIds.includes(id), `TELEGRAM_COMMANDS has /${id}`);
+  }
+  const slashIds = SLASH_COMMANDS.map((entry) => entry.id);
+  for (const id of VIDEO_COMMAND_IDS) assert.ok(slashIds.includes(id), `SLASH_COMMANDS has /${id}`);
+  for (const id of VIDEO_COMMAND_IDS) {
+    assert.equal(parseSlash(`/${id}`).known, true, `/${id} parses as known`);
+    assert.equal(parseTelegramCommand(`/${id}`).known, true, `/id is a bot command`);
+  }
+  const help = videoHelpText();
+  for (const piece of ["/edit", "/clip", "/captions", "/reframe", "/status", "/cancel", VIDEO_SKILL]) {
+    assert.ok(help.includes(piece), `/help names ${piece}`);
+  }
+});
+
+/* ---------- part 4: parsing and asking for a file ---------- */
+
+test("every command and plain phrase parses, with a file or a link", () => {
+  const edit = parseVideoRequest("/edit /tmp/interview.mp4 make it 30 seconds", { attachments: [] });
+  assert.equal(edit.kind, "edit");
+  assert.equal(edit.source, "/tmp/interview.mp4");
+  assert.equal(edit.instruction, "make it 30 seconds");
+  assert.equal(edit.missingSource, false);
+
+  const urlClip = parseVideoRequest("/clip https://example.com/vod.mp4 the funniest moment");
+  assert.equal(urlClip.kind, "clip");
+  assert.equal(urlClip.source, "https://example.com/vod.mp4");
+  assert.equal(urlClip.instruction, "the funniest moment");
+
+  const attachedClip = parseVideoRequest("/clip make 3 clips vertical", { attachments: [{ file_name: "vod.mp4" }] });
+  assert.equal(attachedClip.kind, "clip");
+  assert.equal(attachedClip.source, "vod.mp4");
+  assert.equal(attachedClip.args.clips, 3);
+
+  const caps = parseVideoRequest("/captions", { attachments: ["clip.mp4"] });
+  assert.equal(caps.kind, "captions");
+  assert.equal(caps.source, "clip.mp4");
+  assert.equal(caps.missingSource, false);
+
+  const reframe = parseVideoRequest("/reframe clip.mp4 16:9");
+  assert.equal(reframe.kind, "reframe");
+  assert.equal(reframe.args.aspect, "16:9");
+
+  const status = parseVideoRequest("/status vid-2");
+  assert.equal(status.kind, "status");
+  assert.equal(status.args.jobId, "vid-2");
+  const cancel = parseVideoRequest("/cancel vid-2");
+  assert.equal(cancel.kind, "cancel");
+  assert.equal(cancel.args.jobId, "vid-2");
+
+  const plainEdit = parseVideoRequest("edit this video", { attachments: ["/tmp/a.mp4"] });
+  assert.equal(plainEdit.kind, "edit");
+  assert.equal(plainEdit.source, "/tmp/a.mp4");
+  const plainClip = parseVideoRequest("cut a clip from this", { attachments: ["/tmp/a.mp4"] });
+  assert.equal(plainClip.kind, "clip");
+  const plainCaptions = parseVideoRequest("add captions", { attachments: ["/tmp/a.mp4"] });
+  assert.equal(plainCaptions.kind, "captions");
+});
+
+test("a request with no file asks for one in one line", async () => {
+  const request = parseVideoRequest("/edit make it 30 seconds");
+  assert.equal(request.missingSource, true);
+  assert.equal(request.ask, VIDEO_ASK_FOR_FILE);
+  assert.equal(VIDEO_ASK_FOR_FILE.includes("\n"), false, "the ask is one line");
+  const { queue } = makeQueue();
+  const result = await handleVideoRequest("/edit make it 30 seconds", { queue });
+  assert.equal(result.ok, false);
+  assert.equal(result.missingSource, true);
+  assert.equal(result.line, VIDEO_ASK_FOR_FILE);
+  assert.equal(result.job, null);
+});
+
+test("a normal sentence is not hijacked as a video command", () => {
+  assert.equal(parseVideoRequest("how do I edit this video in Premiere?"), null);
+  assert.equal(parseVideoRequest("/model qwen3-coder"), null);
+  assert.equal(parseVideoRequest("what is the weather"), null);
+});
+
+/* ---------- part 3: the open-source tool table ---------- */
+
+test("all eight categories are free/open-source and Remotion is excluded with a reason", () => {
+  assert.equal(VIDEO_CATEGORIES.length, 8);
+  assert.deepEqual(VIDEO_CATEGORIES.map((entry) => entry.id).sort(), ["audio", "autoclip", "captions", "cut", "detect", "export", "reframe", "thumbnails"]);
+  for (const category of VIDEO_CATEGORIES) {
+    assert.equal(category.free, true, `${category.id} is free`);
+    assert.ok(category.tool.length > 0 && category.licence.length > 0);
+    assert.doesNotMatch(category.tool, /remotion/i, `${category.id} does not use Remotion`);
+  }
+  const rejected = Object.fromEntries(VIDEO_REJECTED.map((entry) => [entry.name, entry]));
+  assert.ok(rejected.Remotion, "Remotion is named in the rejected list");
+  assert.match(rejected.Remotion.reason, /paid|commercial/i);
+  assert.match(rejected.Remotion.licence, /paid|commercial|license/i);
+  const supoclip = VIDEO_REJECTED.find((entry) => entry.name === "supoclip");
+  assert.match(supoclip.reason, /commercial use/i);
+  assert.equal(Object.keys(VIDEO_EXPORT_PRESETS).length, 5);
+  const args = videoArgs("edit", "make 3 clips, 16:9 landscape, high quality, captions, thumbnail, clean audio, podcast");
+  assert.equal(args.clips, 3);
+  assert.equal(args.aspect, "16:9");
+  assert.equal(args.quality, "high");
+  assert.equal(args.thumbnail, true);
+  assert.equal(args.audioCleanup, true);
+  assert.equal(args.niche, "podcast");
+});
+
+test("a planned job uses clipfarm and ffmpeg only and covers the requested steps", () => {
+  const captions = planVideoJob(parseVideoRequest("/captions clip.mp4"), { outDir: "/tmp/out" });
+  assert.equal(captions.steps[0].tool, "clipfarm");
+  assert.equal(captions.steps[0].argv[0], "ingest");
+  assert.ok(captions.steps.some((step) => step.tool === "clipfarm" && step.argv[0] === "refine" && step.argv.join(" ").includes("captions on")));
+  assert.ok(captions.steps.some((step) => step.tool === "clipfarm" && step.argv[0] === "export"));
+
+  const reframe = planVideoJob(parseVideoRequest("/reframe clip.mp4 16:9"), { outDir: "/tmp/out" });
+  const exportStep = reframe.steps.find((step) => step.argv[0] === "export");
+  assert.ok(exportStep.argv.includes("--aspect") && exportStep.argv.includes("16:9"));
+  assert.ok(reframe.steps.some((step) => step.argv[0] === "refine" && step.argv.join(" ").includes("horizontal")));
+
+  const withExtras = planVideoJob(parseVideoRequest("/clip clip.mp4 make 2 clips, thumbnail, clean audio"), { outDir: "/tmp/out" });
+  assert.ok(withExtras.steps.some((step) => step.argv[0] === "export-all"));
+  assert.ok(withExtras.steps.some((step) => step.argv[0] === "frame" && step.category === "thumbnails"));
+  assert.ok(withExtras.steps.some((step) => step.tool === "ffmpeg" && step.category === "audio"));
+  for (const plan of [captions, reframe, withExtras]) {
+    for (const step of plan.steps) {
+      assert.ok(["clipfarm", "ffmpeg"].includes(step.tool), `${step.stage} uses a free tool`);
+      assert.doesNotMatch(step.argv.join(" "), /remotion/i);
+    }
+  }
+});
+
+/* ---------- part 2: one job path for every entry point ---------- */
+
+test("every entry point reaches the same job path: same request, same job, same logs", async () => {
+  const text = "/clip https://example.com/vod.mp4 the best bit";
+  const argv = ["clip", "https://example.com/vod.mp4", "the", "best", "bit"];
+  const make = () => makeQueue();
+  const telegram = make();
+  const desktop = make();
+  const cli = make();
+  const api = make();
+
+  const answerTelegram = await telegramVideoUpdate({ update: { message: { text } }, queue: telegram.queue });
+  const answerDesktop = await desktopVideoLine({ line: text, queue: desktop.queue });
+  const answerCli = await cliVideoInvoke({ argv, queue: cli.queue });
+  const answerApi = await videoApiHandler({ body: { text }, queue: api.queue });
+
+  for (const answer of [answerTelegram, answerDesktop, answerCli, answerApi.body]) {
+    assert.equal(answer.ok, true);
+  }
+  const results = [answerTelegram, answerDesktop, answerCli, { ...answerApi.body, surface: "api", files: answerApi.body.job?.outputs }];
+  const first = results[0];
+  for (const result of results) {
+    assert.deepEqual(result.request, first.request, "same normalized request from every surface");
+    assert.equal(result.job.id, first.job.id, "same job id");
+    assert.equal(result.job.status, "done");
+    assert.deepEqual(result.job.logs, first.job.logs, "same logs");
+    assert.equal(result.job.note, first.job.note);
+    assert.equal(result.output, first.output);
+    assert.equal(result.job.args.clips, 1);
+    assert.equal(result.job.source, "https://example.com/vod.mp4");
+    assert.equal(result.job.instruction, "the best bit");
+  }
+  assert.deepEqual([answerTelegram.surface, answerDesktop.surface, answerCli.surface, answerApi.body.job ? "api" : ""], ["telegram", "desktop", "cli", "api"]);
+  assert.equal(telegram.writes.length, 1);
+  assert.equal(desktop.writes.length, 1);
+  assert.equal(cli.writes.length, 1);
+  assert.equal(api.writes.length, 1);
+  assert.equal(telegram.writes[0].path, api.writes[0].path);
+  assert.deepEqual(parseCliVideoArgs(argv), { text, attachments: [] });
+});
+
+test("a job reports an id, progress, a status line and the finished file with a one-line note", async () => {
+  const { queue } = makeQueue({
+    runner: async (job, ctx) => {
+      ctx.progress(10, "ingest");
+      ctx.progress(60, "export");
+      return { ok: true, outputs: [{ tempPath: "/tmp/short.mp4", name: "short.mp4" }] };
+    },
+  });
+  const result = await handleVideoRequest("/edit /tmp/in.mp4 make it 30 seconds, captions, vertical", { queue });
+  assert.equal(result.ok, true);
+  assert.equal(result.job.id, "vid-1");
+  assert.equal(result.job.status, "done");
+  assert.equal(result.job.progress, 100);
+  assert.equal(result.job.output, "/out/vid-1-short.mp4");
+  assert.equal(result.note.includes("\n"), false, "the note is one line");
+  assert.match(result.note, /edited/);
+  assert.match(result.note, /captions burned in/);
+  const lines = result.job.logs.join("\n");
+  assert.match(lines, /job vid-1 queued/);
+  assert.match(lines, /job vid-1 running/);
+  assert.match(lines, /job vid-1 60%: export/);
+  assert.match(lines, /job vid-1 done: \/out\/vid-1-short\.mp4/);
+  assert.match(videoJobLine(result.job), /^vid-1 · done · \/out\/vid-1-short\.mp4 — /);
+});
+
+test("a failure says plainly what went wrong and writes nothing", async () => {
+  const { queue, writes } = makeQueue({
+    runner: async (job, ctx) => {
+      ctx.progress(20, "ingest");
+      return { ok: false, error: "clipfarm ingest failed: no such file /tmp/missing.mp4" };
+    },
+  });
+  const result = await handleVideoRequest("/edit /tmp/missing.mp4", { queue });
+  assert.equal(result.ok, false);
+  assert.equal(result.job.status, "failed");
+  assert.match(result.job.error, /no such file/);
+  assert.match(videoJobLine(result.job), /failed · clipfarm ingest failed/);
+  assert.equal(writes.length, 0);
+  assert.equal(result.job.output, "");
+});
+
+test("a runner that throws becomes a plain failure, never an unhandled rejection", async () => {
+  const { queue, writes } = makeQueue({
+    runner: async () => {
+      throw new Error("clipfarm crashed: disk full");
+    },
+  });
+  const result = await handleVideoRequest("/edit /tmp/in.mp4", { queue });
+  assert.equal(result.ok, false);
+  assert.equal(result.job.status, "failed");
+  assert.match(result.job.error, /disk full/);
+  assert.equal(writes.length, 0);
+});
+
+test("status and cancel commands answer through the same queue", async () => {
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const { queue, writes } = makeQueue({
+    runner: async () => {
+      await gate;
+      return { ok: true, outputs: [{ tempPath: "/tmp/x.mp4", name: "x.mp4" }] };
+    },
+  });
+  const job = queue.enqueue(parseVideoRequest("/edit /tmp/in.mp4"));
+  const running = queue.run(job.id);
+  const status = await handleVideoRequest("/status", { queue });
+  assert.match(status.line, /vid-1 · running/);
+  assert.match(status.line, /queue: 1 running/);
+  const cancelled = await handleVideoRequest("/cancel vid-1", { queue });
+  assert.equal(cancelled.ok, true);
+  assert.match(cancelled.line, /vid-1 · cancelled/);
+  release();
+  const done = await running;
+  assert.equal(done.status, "cancelled");
+  assert.equal(writes.length, 0);
+  assert.equal(done.output, "");
+  const again = await handleVideoRequest("/cancel vid-1", { queue });
+  assert.equal(again.ok, false);
+  assert.match(again.line, /nothing to cancel/);
+});
+
+/* ---------- invariant: a cancelled job never writes an output file ---------- */
+
+test("a queued job cancelled before it runs never writes an output file", async () => {
+  const { queue, writes } = makeQueue();
+  const queued = queue.enqueue(parseVideoRequest("/edit /tmp/in.mp4"));
+  const cancelled = queue.cancel(queued.id);
+  assert.equal(cancelled.ok, true);
+  const finished = await queue.run(queued.id);
+  assert.equal(finished.status, "cancelled");
+  assert.equal(writes.length, 0);
+  assert.equal(finished.output, "");
+});
+
+test("a running job cancelled mid-work never writes an output file", async () => {
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const { queue, writes } = makeQueue({
+    runner: async (job, ctx) => {
+      ctx.progress(30, "ingest");
+      await gate;
+      return { ok: true, outputs: [{ tempPath: "/tmp/late.mp4", name: "late.mp4" }] };
+    },
+  });
+  const job = queue.enqueue(parseVideoRequest("/edit /tmp/in.mp4"));
+  const running = queue.run(job.id);
+  await Promise.resolve();
+  const cancelled = queue.cancel(job.id);
+  assert.equal(cancelled.ok, true);
+  release();
+  const finished = await running;
+  assert.equal(finished.status, "cancelled");
+  assert.equal(finished.cancelled, true);
+  assert.equal(writes.length, 0);
+  assert.equal(finished.output, "");
+  assert.ok(finished.logs.some((line) => line === `job ${job.id} cancelled`));
+});
+
+test("property: for any timing of cancel, a cancelled job writes nothing and a done job writes one file", async () => {
+  let seed = 20261216;
+  const next = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  for (let round = 0; round < 120; round += 1) {
+    const mode = next(4); // 0 queued-cancel, 1 running-cancel, 2 done, 3 failure
+    const writes = [];
+    const queue = createVideoQueue({
+      runner: async (job, ctx) => {
+        await Promise.resolve();
+        ctx.progress(50, "half");
+        if (mode === 3) return { ok: false, error: "ffmpeg failed: bad input" };
+        return { ok: true, outputs: [{ tempPath: `/tmp/${job.id}.mp4`, name: `${job.id}.mp4` }] };
+      },
+      writeOutput: ({ job, output, name }) => {
+        const path = `/out/${job.id}-${name}`;
+        writes.push({ job: job.id, temp: output.tempPath, path });
+        return path;
+      },
+      now: () => FIXED_NOW + round,
+    });
+    const job = queue.enqueue(parseVideoRequest(`/edit /tmp/v${round}.mp4`));
+    if (mode === 0) {
+      queue.cancel(job.id);
+      await queue.run(job.id);
+    } else if (mode === 1) {
+      const running = queue.run(job.id);
+      queue.cancel(job.id);
+      await running;
+    } else {
+      await queue.run(job.id);
+    }
+    const finished = queue.get(job.id);
+    const mine = writes.filter((entry) => entry.job === job.id);
+    if (finished.status === "cancelled") {
+      assert.equal(mine.length, 0, `round ${round}: cancelled job wrote ${mine.map((m) => m.path).join(", ")}`);
+      assert.equal(finished.output, "", `round ${round}: cancelled job has an output path`);
+    } else if (finished.status === "done") {
+      assert.equal(mine.length, 1, `round ${round}: done job wrote once`);
+      assert.equal(finished.output, mine[0].path);
+    } else {
+      assert.equal(finished.status, "failed");
+      assert.equal(mine.length, 0);
+
+      assert.match(finished.error, /bad input/);
+    }
+  }
+});
+
+/* ---------- the real runner, with a fake clipfarm binary ---------- */
+
+test("the child-process runner drives ingest, refine and export and returns the file", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ava-video-runner-"));
+  const logPath = join(dir, "calls.jsonl");
+  const fixture = join(dir, "fake-clipfarm.mjs");
+  writeFileSync(fixture, [
+    "import { appendFileSync, writeFileSync } from \"node:fs\";",
+    "const args = process.argv.slice(2);",
+    "appendFileSync(process.env.FAKE_CLIPFARM_LOG, JSON.stringify(args) + \"\\n\");",
+    "if (args[0] === \"ingest\") { console.log(JSON.stringify([{ id: \"proj-1\", clips: 1 }])); process.exit(0); }",
+    "if (args[0] === \"export\") { const at = args.indexOf(\"--out\"); writeFileSync(args[at + 1], \"video-bytes\"); console.log(\"exported\"); process.exit(0); }",
+    "if (args[0] === \"refine\") { console.log(\"refined\"); process.exit(0); }",
+    "process.exit(0);",
+  ].join("\n"));
+  const previous = process.env.FAKE_CLIPFARM_LOG;
+  process.env.FAKE_CLIPFARM_LOG = logPath;
+  try {
+    const runner = createClipfarmRunner({
+      clipfarm: [process.execPath, fixture],
+      ffmpeg: [process.execPath, fixture],
+      clipfarmHome: join(dir, "clipfarm-home"),
+      workspaceRoot: join(dir, "work"),
+    });
+    const queue = createVideoQueue({
+      runner,
+      writeOutput({ job, output, name }) {
+        const dest = join(dir, "out", `${job.id}-${name}`);
+        mkdirSync(join(dir, "out"), { recursive: true });
+        copyFileSync(output.tempPath, dest);
+        return dest;
+      },
+      now: () => FIXED_NOW,
+    });
+    const result = await handleVideoRequest("/edit /tmp/interview.mp4 make it 30 seconds, captions", { queue });
+    assert.equal(result.ok, true, result.job.error);
+    assert.equal(result.job.status, "done");
+    assert.ok(existsSync(result.output), "final file is written at the returned path");
+    assert.equal(readFileSync(result.output, "utf8"), "video-bytes");
+    assert.match(result.note, /edited/);
+    const calls = readFileSync(logPath, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(calls[0][0], "ingest");
+    assert.ok(calls.some((args) => args[0] === "refine" && args[1] === "proj-1" && args.includes("captions on")));
+    const exportCall = calls.find((args) => args[0] === "export");
+    assert.ok(exportCall, "export ran");
+    assert.equal(exportCall[1], "proj-1", "the project id from ingest reached export");
+    assert.ok(result.job.logs.some((line) => line.includes("15%: ingest")));
+  } finally {
+    if (previous === undefined) delete process.env.FAKE_CLIPFARM_LOG;
+    else process.env.FAKE_CLIPFARM_LOG = previous;
+  }
+});
+
+test("the child-process runner turns a non-zero exit into a plain failure", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ava-video-runner-fail-"));
+  const fixture = join(dir, "fake-clipfarm-fail.mjs");
+  writeFileSync(fixture, "process.stderr.write(\"no such file: /tmp/missing.mp4\\n\"); process.exit(3);\n");
+  const runner = createClipfarmRunner({
+    clipfarm: [process.execPath, fixture],
+    ffmpeg: [process.execPath, fixture],
+    clipfarmHome: join(dir, "clipfarm-home"),
+    workspaceRoot: join(dir, "work"),
+  });
+  const queue = createVideoQueue({ runner, writeOutput: () => join(dir, "out.mp4"), now: () => FIXED_NOW });
+  const result = await handleVideoRequest("/edit /tmp/missing.mp4", { queue });
+  assert.equal(result.ok, false);
+  assert.equal(result.job.status, "failed");
+  assert.match(result.job.error, /clipfarm ingest failed: no such file/);
+});
+
+test("a missing clipfarm binary says how to build it instead of hanging", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ava-video-runner-missing-"));
+  const runner = createClipfarmRunner({
+    clipfarm: join(dir, "does-not-exist"),
+    ffmpeg: join(dir, "does-not-exist"),
+    workspaceRoot: join(dir, "work"),
+  });
+  const queue = createVideoQueue({ runner, writeOutput: () => join(dir, "out.mp4"), now: () => FIXED_NOW });
+  const result = await handleVideoRequest("/edit /tmp/in.mp4", { queue });
+  assert.equal(result.ok, false);
+  assert.match(result.job.error, /clipfarm is not built|ENOENT/);
+});

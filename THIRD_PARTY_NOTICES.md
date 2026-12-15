@@ -353,6 +353,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for resumable checkpoints, layered brand presets and the SRT-edit contract. Ideas only.
 
+### clipfarm
+
+- Licence: MIT
+- Licence text: https://github.com/shycodelix/clipfarm/blob/e67ec49f201e89ff931e30034a1b7436bec0210b/LICENSE
+- Source: https://github.com/shycodelix/clipfarm
+- Copyright: shycodelix
+- Modified: no
+- Added: 2026-12-16
+- Note: Vendored whole at commit e67ec49 in vendor/clipfarm with its LICENSE, Cargo workspace and own build; never linked into or copied into the MIT engine crates. FFmpeg and yt-dlp notices travel inside vendor/clipfarm/licenses/.
+
 ### clipfarm media table
 
 - Licence: MIT

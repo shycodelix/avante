@@ -1,0 +1,221 @@
+/* The video-editing skill and the one job path every surface reaches. */
+
+export type VideoKind = "edit" | "clip" | "captions" | "reframe" | "status" | "cancel";
+
+export interface VideoArgs {
+  clips: number;
+  niche: string;
+  platform: string;
+  quality: "high" | "balanced" | "small";
+  aspect: "9:16" | "16:9" | "1:1";
+  captions: boolean;
+  captionsOff: boolean;
+  thumbnail: boolean;
+  audioCleanup: boolean;
+  trimSeconds: number | null;
+  exportPreset: string;
+  jobId?: string;
+}
+
+export interface VideoRequest {
+  kind: VideoKind;
+  source: string;
+  instruction: string;
+  args: Partial<VideoArgs>;
+  missingSource: boolean;
+  ask?: string;
+}
+
+export interface VideoCategory {
+  id: string;
+  label: string;
+  tool: string;
+  licence: string;
+  free: boolean;
+}
+
+export interface VideoRejected {
+  name: string;
+  licence: string;
+  reason: string;
+}
+
+export interface VideoPreset {
+  platform?: string;
+  aspect: string;
+  quality: "high" | "balanced" | "small";
+}
+
+export interface VideoStep {
+  stage: string;
+  tool: string;
+  category: string;
+  argv: string[];
+  optional?: boolean;
+}
+
+export interface VideoPlan {
+  kind: string;
+  steps: VideoStep[];
+  note: string;
+}
+
+export interface VideoOutput {
+  name: string;
+  path: string;
+}
+
+export interface VideoJob {
+  id: string;
+  kind: VideoKind;
+  source: string;
+  instruction: string;
+  args: Partial<VideoArgs>;
+  status: "queued" | "running" | "done" | "failed" | "cancelled";
+  progress: number;
+  statusLine: string;
+  createdAt: number;
+  startedAt: number | null;
+  finishedAt: number | null;
+  note: string;
+  error: string;
+  output: string;
+  outputs: VideoOutput[];
+  cancelled: boolean;
+  logs: string[];
+  request: VideoRequest;
+}
+
+export interface VideoRunnerContext {
+  outDir: string;
+  isCancelled(): boolean;
+  checkCancelled(): void;
+  progress(value: number, message?: string): boolean;
+}
+
+export interface VideoRunOutput {
+  tempPath?: string;
+  path?: string;
+  name?: string;
+}
+
+export interface VideoRunResult {
+  ok?: boolean;
+  outputs?: VideoRunOutput[];
+  note?: string;
+  error?: string;
+}
+
+export type VideoRunner = (job: VideoJob, ctx: VideoRunnerContext) => VideoRunResult | Promise<VideoRunResult>;
+
+export interface VideoQueue {
+  enqueue(request: VideoRequest): VideoJob;
+  run(id: string): Promise<VideoJob>;
+  cancel(id?: string): { ok: boolean; job: VideoJob | null; line: string };
+  status(id?: string): string;
+  get(id: string): VideoJob | null;
+  list(): VideoJob[];
+  subscribe(listener: (job: VideoJob) => void): () => void;
+}
+
+export interface VideoQueueOptions {
+  runner: VideoRunner;
+  writeOutput?: ((input: { job: VideoJob; output: VideoRunOutput; name: string }) => string | { path?: string; name?: string }) | null;
+  now?: () => number;
+  jobs?: VideoJob[];
+  prefix?: string;
+  onChange?: ((job: VideoJob) => void) | null;
+  outDir?: string;
+}
+
+export interface VideoHandleResult {
+  ok: boolean;
+  kind: VideoKind | "help";
+  surface: string;
+  request: VideoRequest | null;
+  job: VideoJob | null;
+  line: string;
+  note?: string;
+  output?: string;
+  files?: VideoOutput[];
+  missingSource?: boolean;
+  ask?: string;
+}
+
+export interface VideoApiResponse {
+  status: number;
+  body: {
+    ok: boolean;
+    kind?: VideoKind;
+    line: string;
+    note?: string;
+    output?: string | null;
+    request?: VideoRequest | null;
+    job?: VideoJob | null;
+  };
+}
+
+export declare const VIDEO_SKILL: string;
+export declare const VIDEO_ASK_FOR_FILE: string;
+export declare const VIDEO_EXPORT_PRESETS: Readonly<Record<string, VideoPreset>>;
+export declare const VIDEO_CATEGORIES: readonly VideoCategory[];
+export declare const VIDEO_REJECTED: readonly VideoRejected[];
+export declare const VIDEO_AUDIO_CLEANUP_FILTER: string;
+export declare const VIDEO_COMMAND_IDS: readonly string[];
+export declare const VIDEO_JOB_STATUS: readonly string[];
+
+export declare function videoHelpText(): string;
+export declare function attachmentSource(item: unknown): string;
+export declare function findSourceInText(text?: string): string;
+export declare function videoArgs(kind?: string, instruction?: string, source?: string): VideoArgs;
+export declare function parseVideoRequest(
+  input: string | Record<string, unknown>,
+  options?: { attachments?: unknown[] },
+): VideoRequest | null;
+export declare function planVideoJob(
+  request: VideoRequest | null | undefined,
+  options?: { outDir?: string; projectId?: string },
+): VideoPlan;
+export declare function videoDoneNote(
+  request: VideoRequest | null | undefined,
+  options?: { files?: (VideoOutput | string)[] },
+): string;
+export declare function videoJobLine(job: VideoJob | null | undefined): string;
+export declare function videoQueueSummary(jobs?: VideoJob[]): string;
+
+export declare class VideoCancelledError extends Error {
+  constructor();
+}
+
+export declare function createVideoQueue(options: VideoQueueOptions): VideoQueue;
+
+export declare function handleVideoRequest(
+  input: string | Record<string, unknown>,
+  options: { queue: VideoQueue; surface?: string; attachments?: unknown[]; run?: boolean },
+): Promise<VideoHandleResult | null>;
+
+export declare function telegramVideoUpdate(options: {
+  update: Record<string, unknown>;
+  queue: VideoQueue;
+  run?: boolean;
+}): Promise<VideoHandleResult | null>;
+
+export declare function desktopVideoLine(options: {
+  line: string;
+  attachments?: unknown[];
+  queue: VideoQueue;
+  run?: boolean;
+}): Promise<VideoHandleResult | null>;
+
+export declare function parseCliVideoArgs(argv?: string[]): { text: string; attachments: string[] };
+export declare function cliVideoInvoke(options: {
+  argv: string[];
+  queue: VideoQueue;
+  run?: boolean;
+}): Promise<VideoHandleResult>;
+
+export declare function videoApiHandler(options: {
+  body: Record<string, unknown>;
+  queue: VideoQueue;
+  run?: boolean;
+}): Promise<VideoApiResponse>;
