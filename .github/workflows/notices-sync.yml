@@ -1,0 +1,69 @@
+name: notices-sync
+
+# licenses.json is the only place a licence is written down;
+# scripts/notices.mjs writes THIRD_PARTY_NOTICES.md and lib/licences.generated.js
+# from it. A new entry without a regenerate left the two outputs disagreeing and
+# the licence guards red on a tree nobody had edited (playwright, 2026-12-12).
+# This runs the generator where a shell exists and commits both outputs.
+#
+# Nothing in this workflow touches a consumer repo. It commits only the two
+# generated files on the branch it was started from.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, freebuff-absorb-1, freebuff-absorb-2, freebuff-absorb-3]
+    paths:
+      - "licenses.json"
+      - "scripts/notices.mjs"
+      - ".github/workflows/notices-sync.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notices-sync-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Is the tree stale?
+        run: node scripts/notices.mjs --check || echo "notices-sync: stale — the generator will rewrite it now"
+
+      - name: Regenerate both outputs
+        run: node scripts/notices.mjs
+
+      # The two guards that were red on a tree nobody had edited are proven
+      # green here, on the regenerated files, before anything is committed.
+      - name: Prove the licence gates pass
+        run: |
+          node scripts/notices.mjs --check
+          node scripts/check-licences.mjs --media
+          node scripts/check-media.mjs
+
+      - name: Commit both outputs
+        env:
+          # Actions does not put the job token in a step's environment; a push
+          # made without this would find nothing to push with.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "avante-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add THIRD_PARTY_NOTICES.md lib/licences.generated.js
+          if git diff --cached --quiet; then
+            echo "notices-sync: both outputs already match licenses.json"
+            exit 0
+          fi
+          git commit -m "chore(licences): regenerate the notices and the panel module"
+          git push origin "HEAD:${{ github.ref_name }}"
