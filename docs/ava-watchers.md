@@ -27,11 +27,44 @@ Buffy could be woken by nothing at all. Ava can now too.
   through `finishOrder()` and `node scripts/bot-order.mjs --finish <id> <exit>`,
   not on the next beat. The wake carries the order's last reply.
 - **schedule** — `spec` is the same five-field cron the jobs use, read in
-  Asia/Manila. Two beats in one minute are one wake.
+  Asia/Manila. Two beats in one minute are one wake. `addWatcher()` returns
+  `next`, the next Manila instant the cron names, and `--add-schedule` prints
+  it in Manila time; `nextWatchFire()` answers the same question for a stored
+  watcher.
 - **command** — `spec` is a shell command. The beat starts it, waits, and records
   the exit code and the tail. It is killed at five minutes and recorded as exit
   code 124, so a wake is never half-written: the same process that starts the
   command writes its result.
+- **schedule next fire** — `addWatcher()` returns `next` as a Manila instant and
+  `--add-schedule` prints `next <date time> Manila`; a repeating watcher says
+  when it will fire next, and a one-shot or app watcher prints no false time.
+
+## Job and app event wakes
+
+- **job** — `spec` is a running job's id. `finishedWatches()` wakes it with a
+  state: `finished`, `failed`, `stopped` (exit code 124) or `asking` (an
+  explicit `status: "asking"` or a `Question:` line in the tail). The wake text
+  names the job, its state, the exit code and any question; a question never
+  hides behind a generic "finished".
+- **app** — `spec` is `<app>:<event>`: `gmail:new-email`,
+  `googlecalendar:new-event`, `slack:new-message`, `github:new-issue`,
+  `github:new-commit` (also `new-pull`, `new-run`). `*` is a wildcard on either
+  side. A `filters` object narrows it by fields the event carries, e.g.
+  `{"from":"billing@example.com","label":"inbox"}`; a missing field never
+  matches. The wake key is `app:<app>:<event>:<id>`, so the same event id twice
+  is one wake and a new id is a new wake.
+
+## Pausing, resuming and retuning a watcher
+
+A watcher line is never rewritten. `pauseWatcher`, `resumeWatcher` and
+`tuneWatcher` append one line each (`pause`, `resume`, `tune`); `tune` may
+change `prompt`, `filters`, `label` or `once`. A paused watcher is still listed,
+still readable and never fires until resumed; a stopped watcher cannot be
+resumed. The CLI has `--pause <id>`, `--resume <id>`, `--tune <id> [--filters
+'{"from":"…"}'] [--prompt "…"]`, `--add-app`, `--add-job` and `--app-event
+<app:event> [--id <id>] [--fields '{"from":"…"}']`. Every append is checked by
+`checkWatches`: an orphan pause/resume/tune, a bad filter shape, a fire after
+stop and a duplicate slot all fail `--check`.
 
 ## What a woken run gets
 

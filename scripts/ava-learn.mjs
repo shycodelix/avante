@@ -1,15 +1,28 @@
 #!/usr/bin/env node
 /* ---------------------------------------------------------------------------
-   ava-learn — the memory/skill loop Hermes had and Ava did not.
+   ava-learn — lessons from finished jobs, Hermes' session search, and the
+   lasting ones as rules.
 
+   Existing flags:
      node scripts/ava-learn.mjs --search "drainer" [--dir memory/threads] [--limit 10]
      node scripts/ava-learn.mjs --from-task task.json --out skills/learned
      node scripts/ava-learn.mjs --nudge <turn> [--every 10] [--last <turn>]
 
-   Lessons from NousResearch/hermes-agent (Nous Research, MIT). Session search
-   reads the engine's journals (memory/threads/*.jsonl), a learned skill is
-   written only from a finished task with an outcome, and the memory nudge
-   fires every N turns at most once per turn.
+   Lessons from jobs:
+     node scripts/ava-learn.mjs record --task "…" --asked "…" --worked "…" \
+       --failed "…" --rule "…" [--day 2026-12-16] [--lasting] [--queue]
+     node scripts/ava-learn.mjs list
+     node scripts/ava-learn.mjs tips
+     node scripts/ava-learn.mjs promote l-0001
+     node scripts/ava-learn.mjs check
+
+   A lesson is short, deduped, redacted and ranked by use. It enters the
+   knowledge index as a document and the next prompt as a tip; it is never a
+   command. A lasting rule or preference is also appended to
+   docs/andrew-rules.md, so Buffy and Freebuff read the same rule.
+
+   `--queue` is the daytime hook: one improvement from this task waits for the
+   night runner. Every command reads docs/andrew-rules.md first.
    --------------------------------------------------------------------------- */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -22,6 +35,22 @@ import {
   renderLearnedSkill,
   searchSessions,
 } from "../packages/avante-engine-sdk/src/ava-learning.js";
+import { containsSecret } from "../packages/avante-engine-sdk/src/ava-secrets.js";
+import {
+  LESSONS_JOURNAL_PATH,
+  lessonBlock,
+  lessonLines,
+  lessonState,
+  parseLessonJournal,
+  promoteLessonRule,
+  recordJobLesson,
+} from "../packages/avante-engine-sdk/src/lessons.js";
+import {
+  IMPROVE_QUEUE_PATH,
+  queueFromTaskLesson,
+} from "../packages/avante-engine-sdk/src/self-improve.js";
+import { ANDREW_RULES_PATH } from "../packages/avante-engine-sdk/src/rules-file.js";
+import { readEntryContext, readIf, writeAt } from "./lib/ava-entry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -31,6 +60,7 @@ function arg(argv, name, fallback = "") {
   const next = argv[at + 1];
   return next && !next.startsWith("--") ? next : fallback;
 }
+const has = (argv, name) => argv.includes(`--${name}`);
 
 function readJournals(dir) {
   if (!existsSync(dir)) return [];
@@ -48,7 +78,53 @@ function readJournals(dir) {
   });
 }
 
-export function learnCli(argv = process.argv.slice(2), { root = ROOT, stdout = console.log } = {}) {
+/** Record one finished job's lesson for any surface. */
+export function recordLessonEntry({
+  root = ROOT,
+  surface = "cli",
+  task = "",
+  asked = "",
+  worked = "",
+  failed = "",
+  rule = "",
+  day = "",
+  who = "",
+  lastingRule = false,
+  queue = false,
+  secrets = [],
+  journalPath = LESSONS_JOURNAL_PATH,
+} = {}) {
+  const ctx = readEntryContext(root, surface);
+  const journal = readIf(root, journalPath, "");
+  const out = recordJobLesson({
+    journal,
+    rulesText: ctx.rulesText,
+    task,
+    asked,
+    worked,
+    failed,
+    rule,
+    day: day || new Date().toISOString().slice(0, 10),
+    who,
+    lastingRule,
+    secrets,
+    journalPath,
+  });
+  if (out.journal !== journal) writeAt(root, journalPath, out.journal);
+  if (out.ruleAdded) writeAt(root, ANDREW_RULES_PATH, out.rulesText);
+  let queued = { queued: false, improvement: null, id: "" };
+  if (queue) {
+    const queueText = readIf(root, IMPROVE_QUEUE_PATH, "");
+    queued = queueFromTaskLesson({ queueText, lesson: out.lesson, day: day || new Date().toISOString().slice(0, 10) });
+    if (queued.text !== queueText) writeAt(root, IMPROVE_QUEUE_PATH, queued.text);
+  }
+  return { ...out, entry: ctx, rulesPath: ctx.rulesPath, rulesPresent: ctx.rulesPresent, queued };
+}
+
+export function learnCli(argv = process.argv.slice(2), { root = ROOT, stdout = console.log, stderr = console.error } = {}) {
+  if (has(argv, "root")) root = arg(argv, "root", root) || root;
+  const ctx = readEntryContext(root, "cli");
+  // The old Hermes flags keep working exactly as before.
   const search = arg(argv, "search", "");
   if (search) {
     const dir = arg(argv, "dir", join(root, "memory/threads"));
@@ -86,7 +162,86 @@ export function learnCli(argv = process.argv.slice(2), { root = ROOT, stdout = c
     stdout(nudge.due ? nudge.line : "no memory nudge due");
     return 0;
   }
-  console.error('usage: ava-learn --search "<query>" [--dir memory/threads] | --from-task task.json [--out dir] | --nudge <turn> [--every 10] [--last <turn>]');
+
+  // The lessons half: record, list, tips, promote, check.
+  const valueFlags = new Set(["root", "task", "asked", "worked", "failed", "rule", "day", "who", "journal"]);
+  const free = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i].startsWith("--")) {
+      if (valueFlags.has(argv[i].slice(2))) i += 1;
+      continue;
+    }
+    free.push(argv[i]);
+  }
+  const verb = free[0] || "list";
+  const journalPath = arg(argv, "journal", LESSONS_JOURNAL_PATH);
+  const journal = readIf(root, journalPath, "");
+  if (verb === "record") {
+    const task = arg(argv, "task", "") || free.slice(1).join(" ").trim();
+    try {
+      const out = recordLessonEntry({
+        root,
+        surface: "cli",
+        task,
+        asked: arg(argv, "asked", ""),
+        worked: arg(argv, "worked", ""),
+        failed: arg(argv, "failed", ""),
+        rule: arg(argv, "rule", ""),
+        day: arg(argv, "day", new Date().toISOString().slice(0, 10)),
+        who: arg(argv, "who", ""),
+        lastingRule: has(argv, "lasting"),
+        queue: has(argv, "queue"),
+        journalPath,
+      });
+      stdout(`${out.created ? "saved" : "already saved as"} ${out.lesson.id}${out.ruleAdded ? `; rule added to ${ANDREW_RULES_PATH}` : ""}${out.queued?.queued ? `; queued ${out.queued.id} for the next night` : ""}`);
+      return 0;
+    } catch (error) {
+      stderr(`ava-learn: ${error.message}`);
+      return 2;
+    }
+  }
+  if (verb === "list") {
+    for (const line of lessonLines(lessonState(journal).lessons)) stdout(line);
+    stdout(`rules read: ${ctx.rulesPath} (${ctx.rulesPresent ? "present" : "missing"})`);
+    return 0;
+  }
+  if (verb === "tips") {
+    const block = lessonBlock(journal);
+    stdout(block || "no lessons yet: the prompt carries no lesson block");
+    stdout(`rules read: ${ctx.rulesPath}`);
+    return 0;
+  }
+  if (verb === "promote") {
+    const id = free[1] || "";
+    const lesson = lessonState(journal).byId.get(id);
+    if (!lesson) {
+      stderr(`ava-learn: no lesson ${id || "(none)"}`);
+      return 2;
+    }
+    const out = promoteLessonRule(ctx.rulesText, lesson);
+    if (!out.added) {
+      stderr(`ava-learn: ${out.reason}`);
+      return out.reason === "already in docs/andrew-rules.md" ? 0 : 2;
+    }
+    writeAt(root, ANDREW_RULES_PATH, out.text);
+    stdout(`promoted ${id}: ${out.line}`);
+    return 0;
+  }
+  if (verb === "check") {
+    try {
+      parseLessonJournal(journal);
+    } catch (error) {
+      stderr(`ava-learn: ${error.message}`);
+      return 1;
+    }
+    if (containsSecret(journal, [])) {
+      stderr("ava-learn: a secret shape is in the lesson journal");
+      return 1;
+    }
+    stdout(`lessons: ${lessonState(journal).lessons.length} lesson(s), no secrets; rules read: ${ctx.rulesPresent ? "yes" : "no"}`);
+    return 0;
+  }
+  stderr('usage: ava-learn --search "<query>" | --from-task task.json | --nudge <turn> | record --task "…" [--worked …] [--failed …] [--rule …] [--lasting] [--queue] | list | tips | promote <id> | check');
   return 2;
 }
 

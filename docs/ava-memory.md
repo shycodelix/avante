@@ -95,6 +95,23 @@ Read it from the end of the journal, never the whole file: at 10 000 turns
 `threadForStatus()` takes 0.012 ms, against 5.208 ms to split and parse every
 line.
 
+## Lasting preferences saved without a separate command
+
+`memoryIntent(text)` reads a turn for two things only: an explicit request to
+remember (`remember that …`, `keep in mind …`, `save this …`, `note …`) and a
+lasting preference (`from now on …`, `I prefer …`, `I always …`, `call me …`,
+`my name is …`, `my timezone is …`, `I'm allergic to …`). A question, a
+one-off instruction and anything over 400 characters are never kept.
+`rememberFromText(journal, text, { who, day })` saves the fact word for word
+through the same append-only journal as `saveFact`; the same words twice leave
+the journal byte-identical. `node scripts/ava-memory.mjs remember "from now on
+keep replies to two lines"` runs the same path by hand. The fact is in the
+prompt block on the very next turn because the block reads the live journal.
+
+The whole thread is still kept word for word in `memory/threads/<chat>.jsonl`
+and `node scripts/ava-history.mjs <chat> --day <day>` or `--query "<words>"`
+prints the original turns, folded or not, byte for byte.
+
 ### One-line site patch, ready to land
 
 The site keeps only the first 20 entries. It should keep the newest 60 instead,

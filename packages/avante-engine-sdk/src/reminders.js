@@ -197,6 +197,7 @@ export function renderReminder(reminder = {}) {
     id: String(reminder.id || ""),
     chat: String(reminder.chat || "main"),
     text: String(reminder.text ?? ""),
+    ...(reminder.prompt ? { prompt: String(reminder.prompt) } : {}),
     when: String(reminder.when || ""),
     repeat: String(reminder.repeat || "none"),
     created: String(reminder.created || ""),
@@ -205,6 +206,7 @@ export function renderReminder(reminder = {}) {
   if (!record.id) throw new Error("reminders: a reminder needs an id");
   if (!record.text.trim()) throw new Error("reminders: a reminder needs words");
   if (/[\r\n]/.test(record.text)) throw new Error("reminders: one reminder is one line");
+  if (record.prompt && /[\r\n]/.test(record.prompt)) throw new Error("reminders: the prompt is one line");
   return JSON.stringify(record);
 }
 
@@ -334,7 +336,7 @@ export function dueReminders(text, now = Date.now(), { cap = 12, lookBackDays = 
     const id = peek(line, "id");
     if (!id || cancelled.has(id) || fired.has(`${id}|${slot}`)) continue;
     const record = JSON.parse(line);
-    due.push({ id, chat: record.chat, text: record.text, slot, at: Date.parse(when) });
+    due.push({ id, chat: record.chat, text: record.text, prompt: record.prompt || "", slot, at: Date.parse(when) });
   }
   for (const line of repeats) {
     const id = peek(line, "id");
@@ -349,7 +351,7 @@ export function dueReminders(text, now = Date.now(), { cap = 12, lookBackDays = 
     while (at && at <= now && taken < cap) {
       const slot = manilaMinute(at);
       if (!fired.has(`${id}|${slot}`)) {
-        due.push({ id, chat: record.chat, text: record.text, slot, at });
+        due.push({ id, chat: record.chat, text: record.text, prompt: record.prompt || "", slot, at });
         taken += 1;
       }
       at = nextCronSlot(record.repeat, at + MINUTE_MS);
@@ -373,8 +375,8 @@ export function markFired(text, id, slot, now = Date.now()) {
   return { text: appendLine(body, line), created: true, reason: "sent" };
 }
 
-/** Add a reminder: one line, and the id of what was added. */
-export function addReminder(text, { text: words, when, chat = "main", repeat = "none", now = Date.now() } = {}) {
+/** Add a reminder: one line, its id, and the Manila instant it fires next. */
+export function addReminder(text, { text: words, when, prompt = "", chat = "main", repeat = "none", now = Date.now() } = {}) {
   const body = String(text ?? "");
   const state = reminderState(body);
   const top = state.reduce((max, entry) => Math.max(max, Number(String(entry.id).replace(/\D/g, "")) || 0), 0);
@@ -382,8 +384,27 @@ export function addReminder(text, { text: words, when, chat = "main", repeat = "
   if (!at) throw new Error("reminders: that time is not a time");
   if (repeat && repeat !== "none" && !/^\s*\S+\s+\S+\s+\S+\s+\S+\s+\S+\s*$/.test(repeat)) throw new Error("reminders: a repeat is five cron fields");
   const id = `r-${String(top + 1).padStart(6, "0")}`;
-  const line = renderReminder({ id, chat, text: words, when: manilaStamp(at), repeat: repeat || "none", created: manilaStamp(now) });
-  return { text: appendLine(body, line), id, at };
+  const line = renderReminder({ id, chat, text: words, prompt, when: manilaStamp(at), repeat: repeat || "none", created: manilaStamp(now) });
+  const record = { kind: "remind", id, chat, text: words, prompt, when: manilaStamp(at), repeat: repeat || "none", created: manilaStamp(now), fired: [], cancelled: false };
+  return { text: appendLine(body, line), id, at, next: nextSlot(record, now) };
+}
+
+/** When this reminder fires next, after `after`; 0 when none is left. */
+export function nextFire(reminder, after = Date.now()) {
+  return nextSlot(reminder, after);
+}
+
+/**
+ * What a due reminder sends. With a prompt written when it was set, the wake
+ * is that prompt followed by the reminder's words and Manila time, so Ava can
+ * act on it; a reminder without a prompt keeps the plain one-line text.
+ */
+export function reminderWakeText(item = {}) {
+  const when = String(item.slot || "").slice(0, 16).replace("T", " ");
+  if (item.prompt && String(item.prompt).trim()) {
+    return `${String(item.prompt).trim()}\n\nReminder: ${item.text || ""}${when ? `\n${when} Manila` : ""}`;
+  }
+  return `Reminder: ${item.text || ""}${when ? `\n${when} Manila` : ""}`;
 }
 
 /** Cancel a reminder: one line. The reminder stays, so the file keeps both. */

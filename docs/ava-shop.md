@@ -70,6 +70,16 @@ an `order-request` with the exact items, fees, total, currency and address, then
 prints the store, items and total. If the store has no payment form or shows no
 total, it prints one line and writes no request.
 
+The thread's shopping approval card is built by `shoppingApprovalCard(request)`
+in `cards.js` from that exact `order-request`: store, every item with its page
+price as text, page fees, the page total, the saved address, `needsYes: true`,
+`asksForCard: false`, `storesCard: false`, `pays: false`. Any card-shaped
+number (Luhn-valid, 13–19 digits, spaces or dashes allowed) in any field throws
+the same refusal before a card is built. Even with `confirmed: true` the card
+only shows the approval; it never submits payment. Only `--place` with an
+exact matching request can do that, and a card number is never requested, typed
+or stored.
+
 `--place` is the only path that can submit. It refuses unless an `order-request`
 matches this store's current cart, items, fees and total **exactly**. A total
 that moved by one cent is a different string and voids the yes. No request, a

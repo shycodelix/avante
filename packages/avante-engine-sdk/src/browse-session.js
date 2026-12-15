@@ -18,6 +18,7 @@
    --------------------------------------------------------------------------- */
 
 import { appendLine, oneLine, replayLines } from "./store.js";
+import { signInCard } from "./cards.js";
 
 /** The profile lives outside the repo: cookies and sign-ins survive a restart. */
 export const PROFILE_REL = ".avante/browser";
@@ -131,6 +132,12 @@ export function authReply(record) {
   return `sign in to ${record.site} to continue`;
 }
 
+/** The guided sign-in card a surface draws, from one auth record. */
+export function authCard(record) {
+  if (!record) return null;
+  return signInCard(record);
+}
+
 /** The line for a sign-in that is too old to be pending. */
 export function staleReply(record) {
   return `the sign-in to ${record.site} is stale: it is older than ${Math.round(AUTH_STALE_MS / 60000)} minutes, so open ${record.site} again`;
@@ -151,7 +158,8 @@ export function browseCommand(input, { run } = {}) {
   const out = run(url);
   if (out?.needsAuth) {
     const site = siteOf(url);
-    return { reply: `sign in to ${site} to continue`, opened: url, needsAuth: out.needsAuth, site };
+    const card = signInCard({ site, url, reason: out.needsAuth === true ? "sign_in" : String(out.needsAuth) });
+    return { reply: `sign in to ${site} to continue`, opened: url, needsAuth: out.needsAuth, site, card };
   }
   if (out?.error) return { reply: `cannot open ${siteOf(url)}: ${out.error}`, opened: null };
   const title = String(out?.title || "").trim() || "(no title)";
