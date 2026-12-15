@@ -1,0 +1,32 @@
+name: models-1214-checks
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Model, FCC and APINEX tests
+        run: node --test --test-reporter=spec scripts/test-policy.mjs scripts/test-fcc.mjs scripts/test-apinex.mjs scripts/test-model.mjs
+      - name: Engine checks
+        run: npm run check
+      - name: Policy and FCC guards
+        run: npm run check:policy && node scripts/ava-fcc.mjs check
+      - name: Rebuild derived copies for digests
+        run: node scripts/build-embedded.mjs && npm run manifest
+      - name: Print digests for the model pass
+        run: |
+          sha256sum packages/avante-engine-sdk/src/policy.js
+          node -e "const m=require('./packages/avante-embedded/embedded.manifest.json'); const a=require('./avante.manifest.json'); console.log('EMBEDDED_POLICY_SHA=' + m.files['src/policy.js']); console.log('SDK_SHA=' + a.sdk.sha256);"
+      - name: Hold logs for the agent
+        run: exit 1
