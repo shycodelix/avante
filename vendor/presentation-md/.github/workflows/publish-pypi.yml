@@ -1,0 +1,75 @@
+name: Publish to PyPI
+
+on:
+  push:
+    tags:
+      - "presentation-md-render@*"
+      - "presentation-md-theme-*@*"
+
+jobs:
+  publish:
+    name: Build and publish Python package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Resolve package directory from tag
+        id: resolve
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" == presentation-md-render@* ]]; then
+            PKG_DIR="packages/renderer-python"
+          elif [[ "$TAG" == presentation-md-theme-*@* ]]; then
+            # e.g. presentation-md-theme-corporate@0.2.0 -> packages/themes/corporate
+            THEME_SLUG="${TAG%%@*}"                 # strip version suffix
+            THEME_SLUG="${THEME_SLUG#presentation-md-theme-}"  # strip prefix
+            PKG_DIR="packages/themes/${THEME_SLUG}"
+          else
+            echo "Unrecognised tag format: $TAG" >&2
+            exit 1
+          fi
+          if [ ! -d "$PKG_DIR" ]; then
+            echo "Resolved directory '$PKG_DIR' does not exist" >&2
+            exit 1
+          fi
+          echo "pkg_dir=$PKG_DIR" >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v9.0.0
+
+      # The renderer wheel must carry packages/shared templates and the bundled
+      # themes; without them every installed render fails.
+      - name: Sync shared templates into the renderer package
+        if: steps.resolve.outputs.pkg_dir == 'packages/renderer-python'
+        run: node tools/sync-python-shared.mjs
+
+      - name: Build
+        run: uv build
+        working-directory: ${{ steps.resolve.outputs.pkg_dir }}
+
+      - name: Smoke-test the built wheel outside the repo
+        if: steps.resolve.outputs.pkg_dir == 'packages/renderer-python'
+        working-directory: ${{ runner.temp }}
+        env:
+          PKG_DIR: ${{ github.workspace }}/${{ steps.resolve.outputs.pkg_dir }}
+        run: |
+          uv venv smoke-venv
+          uv pip install --python smoke-venv/bin/python "$PKG_DIR"/dist/*.whl
+          printf '{"type":"deck","meta":{"theme":"claude","title":"Smoke"},"slides":[{"layout":"title","heading":"Hello"}]}' > smoke.json
+          smoke-venv/bin/presentation-md-render smoke.json -o smoke.html
+          test -s smoke.html
+
+      - name: Publish
+        run: uv publish
+        working-directory: ${{ steps.resolve.outputs.pkg_dir }}
+        env:
+          UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}

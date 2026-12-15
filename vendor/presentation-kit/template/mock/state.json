@@ -1,0 +1,13 @@
+{
+  "personalization": {
+    "companyName": "Acme Retail",
+    "contactName": "Anna Meyer",
+    "customFields": []
+  },
+  "clientFacts": {
+    "monthlyVisitors": 24000,
+    "avgOrderValue": 180
+  },
+  "demoData": {},
+  "canPersist": true
+}

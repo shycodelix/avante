@@ -1,0 +1,285 @@
+{
+  "type": "deck",
+  "meta": {
+    "title": "The Night Shift Study — St Brennan's Hospital, board readout 2026",
+    "company": "St Brennan's Hospital",
+    "description": "Research readout for the hospital board: a 14-month study of 212 night nurses on 3 wards found that an earlier 06:30 handover and a 20-minute protected rest cut night-shift medication errors by 37%. Findings, limits, ranked recommendations and one funding decision.",
+    "theme": "soft-editorial",
+    "genre": "research"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "eyebrow": "St Brennan's Hospital · The Night Shift Study · Board readout, November 2026",
+      "heading": "Rested night nurses made 37% fewer medication errors.",
+      "lead": "Fourteen months, three wards, 212 nurses, and one decision for the board.",
+      "notes": "Say the ask up front: we want funding for rest rooms on nine more wards. The rest of the deck is the evidence."
+    },
+    {
+      "layout": "feature-grid",
+      "eyebrow": "Answer first",
+      "heading": "Two cheap changes cut night-shift medication errors by 37%",
+      "columns": 3,
+      "cards": [
+        {
+          "icon": "fa-solid fa-clock",
+          "title": "Handover moved to 06:30",
+          "body": "Nurses hand over before the hour when most errors happened."
+        },
+        {
+          "icon": "fa-solid fa-bed",
+          "title": "20 minutes of protected rest",
+          "body": "Taken on 81% of shifts, covered by a float nurse."
+        },
+        {
+          "icon": "fa-solid fa-pills",
+          "title": "Errors fell from 4.1 to 2.6",
+          "body": "Per 1,000 night doses; comparison wards fell 5%."
+        }
+      ],
+      "notes": "If the board reads one slide, it is this one."
+    },
+    {
+      "layout": "image-hero",
+      "eyebrow": "Why we asked",
+      "heading": "Most night errors happened in the two hours before handover",
+      "lead": "Errors climbed through the night and peaked after 05:00, when nurses had been awake longest.",
+      "image": "data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201600%20360'%3E%3Crect%20width%3D'1600'%20height%3D'360'%20fill%3D'%23F7F3E6'%2F%3E%3Cg%20font-family%3D'Georgia%2Cserif'%20fill%3D'%232A241B'%3E%3Ctext%20x%3D'120'%20y%3D'52'%20font-size%3D'26'%20font-style%3D'italic'%3ENight-shift%20medication%20errors%20by%20hour%20%C2%B7%203%20wards%20%C2%B7%20Sep%E2%80%93Dec%202025%3C%2Ftext%3E%3Crect%20x%3D'1024'%20y%3D'70'%20width%3D'38'%20height%3D'180'%20fill%3D'%23E1A4C2'%20opacity%3D'.6'%2F%3E%3Cg%20fill-opacity%3D'.28'%3E%3Crect%20x%3D'136'%20y%3D'218'%20width%3D'80'%20height%3D'32'%2F%3E%3Crect%20x%3D'249'%20y%3D'214'%20width%3D'80'%20height%3D'36'%2F%3E%3Crect%20x%3D'362'%20y%3D'214'%20width%3D'80'%20height%3D'36'%2F%3E%3Crect%20x%3D'475'%20y%3D'210'%20width%3D'80'%20height%3D'40'%2F%3E%3Crect%20x%3D'588'%20y%3D'207'%20width%3D'80'%20height%3D'43'%2F%3E%3Crect%20x%3D'701'%20y%3D'203'%20width%3D'80'%20height%3D'47'%2F%3E%3Crect%20x%3D'814'%20y%3D'200'%20width%3D'80'%20height%3D'50'%2F%3E%3Crect%20x%3D'927'%20y%3D'192'%20width%3D'80'%20height%3D'58'%2F%3E%3Crect%20x%3D'1040'%20y%3D'185'%20width%3D'80'%20height%3D'65'%2F%3E%3Crect%20x%3D'1153'%20y%3D'178'%20width%3D'80'%20height%3D'72'%2F%3E%3C%2Fg%3E%3Crect%20x%3D'1266'%20y%3D'113'%20width%3D'80'%20height%3D'137'%20fill%3D'%23B4527F'%2F%3E%3Crect%20x%3D'1379'%20y%3D'80'%20width%3D'80'%20height%3D'170'%20fill%3D'%23B4527F'%2F%3E%3Cpath%20d%3D'M110%20250H1500'%20stroke%3D'%232A241B'%20stroke-width%3D'3'%2F%3E%3Cg%20font-size%3D'20'%20fill%3D'%234A4338'%20text-anchor%3D'middle'%3E%3Ctext%20x%3D'120'%20y%3D'280'%3E19%3A00%3C%2Ftext%3E%3Ctext%20x%3D'346'%20y%3D'280'%3E21%3A00%3C%2Ftext%3E%3Ctext%20x%3D'572'%20y%3D'280'%3E23%3A00%3C%2Ftext%3E%3Ctext%20x%3D'798'%20y%3D'280'%3E01%3A00%3C%2Ftext%3E%3Ctext%20x%3D'1024'%20y%3D'280'%3E03%3A00%3C%2Ftext%3E%3Ctext%20x%3D'1250'%20y%3D'280'%3E05%3A00%3C%2Ftext%3E%3Ctext%20x%3D'1476'%20y%3D'280'%3E07%3A00%3C%2Ftext%3E%3C%2Fg%3E%3Cpath%20d%3D'M1476%2060V250'%20stroke%3D'%232A241B'%20stroke-width%3D'3'%20stroke-dasharray%3D'10%208'%2F%3E%3Cpath%20d%3D'M1419%2060V250'%20stroke%3D'%23B4527F'%20stroke-width%3D'5'%2F%3E%3Cg%20font-size%3D'22'%20text-anchor%3D'end'%3E%3Ctext%20x%3D'1250'%20y%3D'62'%20fill%3D'%23B4527F'%20font-weight%3D'700'%3Enew%20handover%2006%3A30%3C%2Ftext%3E%3Ctext%20x%3D'1250'%20y%3D'90'%20fill%3D'%234A4338'%3Eold%20handover%2007%3A00%3C%2Ftext%3E%3Ctext%20x%3D'1010'%20y%3D'95'%20fill%3D'%232A241B'%3Enew%3A%2020-min%20protected%20rest%3C%2Ftext%3E%3Ctext%20x%3D'1250'%20y%3D'150'%20font-size%3D'24'%20font-style%3D'italic'%3E39%25%20of%20errors%20in%20the%20last%20two%20hours%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+      "imageAlt": "Bar chart of night-shift medication errors by hour from 19:00 to 07:00, rising slowly then peaking at 05:00 and 06:00, with the new 06:30 handover and a 20-minute rest band at 03:00 marked"
+    },
+    {
+      "layout": "stat-row",
+      "eyebrow": "Method",
+      "heading": "212 nurses on three wards, compared with three wards unchanged",
+      "stats": [
+        {
+          "value": "212",
+          "label": "Night nurses on 3 pilot wards; 3 matched wards kept the old rota"
+        },
+        {
+          "value": "14 mo",
+          "label": "Sep 2025 to Oct 2026: 4 months baseline, 10 months changed"
+        },
+        {
+          "value": "153,000",
+          "label": "Night-shift doses checked by pharmacy audit"
+        }
+      ]
+    },
+    {
+      "layout": "section",
+      "number": "01",
+      "heading": "What we found",
+      "lead": "Three findings, each with its evidence."
+    },
+    {
+      "layout": "chart",
+      "eyebrow": "Finding 1",
+      "heading": "Pilot-ward errors fell 37% while comparison wards barely moved",
+      "chartType": "line",
+      "categories": [
+        "Baseline Sep–Dec 25",
+        "Jan–Apr 26",
+        "May–Jul 26",
+        "Aug–Oct 26"
+      ],
+      "series": [
+        {
+          "name": "Pilot wards",
+          "values": [
+            4.1,
+            3,
+            2.5,
+            2.2
+          ]
+        },
+        {
+          "name": "Comparison wards",
+          "values": [
+            4,
+            3.9,
+            3.8,
+            3.7
+          ]
+        }
+      ],
+      "showLegend": true,
+      "showValues": true,
+      "lead": "Errors per 1,000 night doses. Source: pharmacy audit, n = 153,000 pilot doses. Ten-month average: 2.6 vs 3.8.",
+      "notes": "The pilot line drops in the first quarter and keeps falling. That rules out a one-off burst of attention."
+    },
+    {
+      "layout": "quote",
+      "quote": "At half five I used to read a chart three times. Now I'm handing over before that fog comes in.",
+      "by": "Staff nurse, Ward 7 surgical · 11 years on nights"
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Finding 2",
+      "heading": "The last two hours of the night gave the biggest fall",
+      "columns": [
+        "Time of error",
+        "Before (per 1,000 doses)",
+        "After",
+        "Change"
+      ],
+      "rows": [
+        [
+          "19:00–01:00",
+          "1.2",
+          "1.0",
+          "−17%"
+        ],
+        [
+          "01:00–05:00",
+          "1.3",
+          "0.9",
+          "−31%"
+        ],
+        [
+          "05:00–handover",
+          "1.6",
+          "0.7",
+          "−56%"
+        ],
+        [
+          "Whole night",
+          "4.1",
+          "2.6",
+          "−37%"
+        ]
+      ]
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Finding 3",
+      "heading": "Late and missed doses fell most; wrong-patient errors barely moved",
+      "lead": "Change in each error type on pilot wards, baseline vs the 10 changed months.",
+      "items": [
+        {
+          "rank": "1",
+          "label": "Dose given late",
+          "value": "−52%",
+          "widthPct": 100
+        },
+        {
+          "rank": "2",
+          "label": "Dose missed",
+          "value": "−41%",
+          "widthPct": 79
+        },
+        {
+          "rank": "3",
+          "label": "Wrong dose",
+          "value": "−33%",
+          "widthPct": 63
+        },
+        {
+          "rank": "4",
+          "label": "Wrong patient",
+          "value": "−10%",
+          "widthPct": 19
+        }
+      ]
+    },
+    {
+      "layout": "comparison",
+      "eyebrow": "What surprised us",
+      "heading": "Day staff welcomed the 06:30 start, and call bells waited no longer",
+      "leftLabel": "What we expected",
+      "left": "Day nurses would resist starting 30 minutes earlier.\nRest breaks would leave the ward short and slow call bells.",
+      "rightLabel": "What we found",
+      "right": "78% of day nurses preferred 06:30; it beats the rush hour.\nMedian call-bell wait stayed at 2.1 minutes, against 2.0 before.",
+      "emphasis": "right"
+    },
+    {
+      "layout": "section",
+      "number": "02",
+      "heading": "What it means for the hospital",
+      "lead": "How far to trust it, and what to fund."
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Limits",
+      "heading": "The effect is clear on general wards and untested in intensive care",
+      "columns": [
+        "Limit",
+        "Likely effect",
+        "Confidence"
+      ],
+      "rows": [
+        [
+          "Wards chose to join; not randomised",
+          "Keen wards may improve faster",
+          "Medium"
+        ],
+        [
+          "Errors are partly self-reported",
+          "Reporting could drop, not errors",
+          "Medium: audit agrees"
+        ],
+        [
+          "Medical and surgical wards only",
+          "No evidence for ICU or A&E",
+          "Low for ICU"
+        ],
+        [
+          "One winter in the changed period",
+          "Season may shift the size",
+          "Medium"
+        ]
+      ]
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Recommendations",
+      "heading": "Rest rooms plus the 06:30 handover would prevent about 590 errors a year",
+      "lead": "Options for 9 more wards, ranked by night-shift medication errors avoided per year, from pilot rates.",
+      "items": [
+        {
+          "rank": "1",
+          "label": "Rest rooms and 06:30 handover",
+          "value": "≈ 590",
+          "widthPct": 100
+        },
+        {
+          "rank": "2",
+          "label": "06:30 handover only",
+          "value": "≈ 310",
+          "widthPct": 53
+        },
+        {
+          "rank": "3",
+          "label": "Rest breaks without a room",
+          "value": "≈ 170",
+          "widthPct": 29
+        },
+        {
+          "rank": "4",
+          "label": "Keep the current rota",
+          "value": "0",
+          "widthPct": 2
+        }
+      ],
+      "notes": "Option 3 is weak because, without a room, nurses took their rest on only 54% of shifts in the first month. A float nurse per three wards covers the break; that cost is already in the ward budget."
+    },
+    {
+      "layout": "closing",
+      "eyebrow": "Decision needed · hospital board, 10 December 2026",
+      "heading": "Fund rest rooms on nine wards and cut night errors by a third.",
+      "lead": "£540,000 once, £60,000 per ward. Rested nurses give safer doses.",
+      "actions": [
+        {
+          "label": "Approve the rest rooms",
+          "style": "solid",
+          "icon": "fa-solid fa-check"
+        },
+        {
+          "label": "Read the full study",
+          "style": "outline",
+          "icon": "fa-solid fa-file-lines"
+        }
+      ]
+    }
+  ]
+}

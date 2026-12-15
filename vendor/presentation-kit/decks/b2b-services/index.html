@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-theme="navy-gold">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B2B services presentation — dark premium</title>
+  <link rel="stylesheet" href="naimi-kit/kit.css">
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <main id="deck" hidden>
+
+    <!-- Slide 1 — Cover -->
+    <section class="hero" data-nk-slide="cover">
+      <div class="wrap wrap-4xl center">
+        <div class="gold-rule" data-animate="up"></div>
+        <p class="eyebrow firm-name" data-animate="up" data-delay="0.1">Meridian Advisory</p>
+        <h1 data-animate="up-lg" data-delay="0.2">
+          A revenue-operations proposal<br>
+          for <span class="accent-italic" data-nk-text="companyName" data-nk-fallback="your company"></span>
+        </h1>
+        <p class="cover-industry" data-nk-hide-empty="industry" data-animate="up" data-delay="0.35">
+          <span data-nk-text="industry"></span>
+        </p>
+        <div class="tagline" data-animate="up" data-delay="0.5">
+          <span></span><p>revenue-operations consulting for B2B companies</p><span></span>
+        </div>
+        <p class="prepared" data-nk-hide-empty="contactName" data-animate="up" data-delay="0.6">
+          Prepared for <span data-nk-text="contactName"></span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Slide 2 — Client context -->
+    <section class="shell" data-nk-slide="context">
+      <div class="wrap wrap-4xl content-wrap">
+        <p class="eyebrow" data-animate="up">Context</p>
+        <h2 data-animate="up" data-delay="0.1">
+          What we heard from <span data-nk-text="companyName" data-nk-fallback="your company"></span>
+        </h2>
+        <div class="pain-list" id="pain-list" data-nk-slot="painPoints">
+          <div class="pain" data-animate="up" data-delay="0.2">
+            <span class="pain-number">01</span>
+            <p>Fill in the "What we heard" field when you create the presentation — the client's challenges, in their own words, land right here.</p>
+          </div>
+        </div>
+        <p class="context-note" data-animate="up" data-delay="0.6">
+          If we've got any of this wrong, set us straight on our call. We always start a
+          diagnostic by pressure-testing these with data — not with a canned solution.
+        </p>
+      </div>
+    </section>
+
+    <!-- Slide 3 — Practices -->
+    <section class="shell" data-nk-slide="services">
+      <div class="wrap wrap-5xl content-wrap services-wrap">
+        <p class="eyebrow" data-animate="up">Practices</p>
+        <div class="services-head">
+          <h2 data-animate="up" data-delay="0.1">How we can help</h2>
+          <p>Mark where to start — your pick is saved</p>
+        </div>
+        <div class="services-grid" data-stagger="0.07" data-stagger-base="0.15">
+          <button type="button" class="service" data-service-key="audit" data-nk-action="priority-select" aria-pressed="false" data-animate="up">
+            <span class="service-check">✓</span>
+            <h3>RevOps audit &amp; roadmap</h3>
+            <p>A clear-eyed read of your funnel, tooling and process — with a prioritized plan and dollar impact.</p>
+            <span class="service-rule"></span>
+          </button>
+          <button type="button" class="service" data-service-key="crm" data-nk-action="priority-select" aria-pressed="false" data-animate="up">
+            <span class="service-check">✓</span>
+            <h3>CRM re-implementation</h3>
+            <p>Rebuild your CRM so reps actually use it: clean stages, required fields that fit the sale, automation that saves time.</p>
+            <span class="service-rule"></span>
+          </button>
+          <button type="button" class="service" data-service-key="analytics" data-nk-action="priority-select" aria-pressed="false" data-animate="up">
+            <span class="service-check">✓</span>
+            <h3>Pipeline analytics &amp; forecasting</h3>
+            <p>A forecast the board trusts: conversion by stage, cohort velocity, and a model that holds up quarter to quarter.</p>
+            <span class="service-rule"></span>
+          </button>
+          <button type="button" class="service" data-service-key="enablement" data-nk-action="priority-select" aria-pressed="false" data-animate="up">
+            <span class="service-check">✓</span>
+            <h3>Sales enablement &amp; playbooks</h3>
+            <p>Playbooks, call frameworks and onboarding that ramp new reps faster and lift win rates.</p>
+            <span class="service-rule"></span>
+          </button>
+          <button type="button" class="service" data-service-key="alignment" data-nk-action="priority-select" aria-pressed="false" data-animate="up">
+            <span class="service-check">✓</span>
+            <h3>Marketing–sales alignment</h3>
+            <p>One definition of a qualified lead, a shared handoff, and a pipeline both teams are accountable for.</p>
+            <span class="service-rule"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4 — Cases -->
+    <section class="shell" data-nk-slide="cases">
+      <div class="wrap wrap-5xl content-wrap cases-wrap">
+        <p class="eyebrow" data-animate="up">Cases</p>
+        <h2 data-animate="up" data-delay="0.1">We've solved this before</h2>
+        <div class="cases-list" data-stagger="0.12" data-stagger-base="0.2">
+          <article class="case" data-animate="up">
+            <div class="case-main">
+              <p class="case-industry">Logistics SaaS · $40M revenue</p>
+              <h3>CRM re-implementation and a forecast the board could trust</h3>
+            </div>
+            <div class="case-results">
+              <div><p class="result-value">−31%</p><p>sales cycle in two quarters</p></div>
+              <div><p class="result-value">92%</p><p>CRM adoption (was 54%)</p></div>
+            </div>
+          </article>
+          <article class="case" data-animate="up">
+            <div class="case-main">
+              <p class="case-industry">Industrial distribution · $120M revenue</p>
+              <h3>Pipeline analytics and marketing–sales alignment</h3>
+            </div>
+            <div class="case-results">
+              <div><p class="result-value">+18%</p><p>win rate on qualified deals</p></div>
+              <div><p class="result-value">±4%</p><p>forecast accuracy (was ±28%)</p></div>
+            </div>
+          </article>
+          <article class="case" data-animate="up">
+            <div class="case-main">
+              <p class="case-industry">Healthcare software · $22M revenue</p>
+              <h3>Sales enablement and rep onboarding rebuild</h3>
+            </div>
+            <div class="case-results">
+              <div><p class="result-value">46 days</p><p>new-rep ramp (was 111)</p></div>
+              <div><p class="result-value">+$2.4M</p><p>net-new pipeline in six months</p></div>
+            </div>
+          </article>
+        </div>
+        <p class="cases-note" data-animate="up" data-delay="0.6">
+          We're glad to connect you with a reference on any of these — a call with the client's
+          own RevOps lead.
+        </p>
+      </div>
+    </section>
+
+    <!-- Slide 5 — Engagement model -->
+    <section class="shell" data-nk-slide="process">
+      <div class="wrap wrap-5xl content-wrap process-wrap">
+        <p class="eyebrow" data-animate="up">Engagement model</p>
+        <h2 data-animate="up" data-delay="0.1">From diagnostic to durable results</h2>
+        <div class="team-photo" data-animate="up" data-delay="0.18">
+          <img src="assets/team-office.webp" alt="The Meridian Advisory team at work">
+          <div class="team-overlay" aria-hidden="true"></div>
+          <p>A small, senior team — partners do the work, not just the pitch.</p>
+        </div>
+        <div class="phases" data-stagger="0.1" data-stagger-base="0.24">
+          <article class="phase" data-animate="up">
+            <div class="phase-head"><p class="phase-number">01</p><h3>Diagnostic</h3></div>
+            <p class="phase-period">2 weeks <span>$9,500</span></p>
+            <p class="phase-text">Interviews, data and funnel teardown. You get a map of what's costing you revenue, with dollar impact.</p>
+          </article>
+          <article class="phase" data-animate="up">
+            <div class="phase-head"><p class="phase-number">02</p><h3>Roadmap sprint</h3></div>
+            <p class="phase-period">4 weeks <span>$24,000</span></p>
+            <p class="phase-text">A prioritized plan: quick wins first, bigger bets scoped and sequenced. Presented to your leadership team.</p>
+          </article>
+          <article class="phase" data-animate="up">
+            <div class="phase-head"><p class="phase-number">03</p><h3>Transformation retainer</h3></div>
+            <p class="phase-period">from $12k/mo</p>
+            <p class="phase-text">We work alongside your team — CRM, analytics, enablement — in two-week sprints until the change sticks.</p>
+          </article>
+        </div>
+        <div class="principles" data-stagger="0.08" data-stagger-base="0.55">
+          <div data-animate="up"><p>A partner in the room for every working session — no "sold and vanished"</p></div>
+          <div data-animate="up"><p>An NDA before the first data conversation</p></div>
+          <div data-animate="up"><p>Impact measured in dollars, with the "before" baselines locked on day one</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6 — Next step -->
+    <section class="hero" data-nk-slide="contact">
+      <div class="wrap wrap-4xl center contact-wrap">
+        <div class="gold-rule" data-animate="up"></div>
+        <h2 data-animate="up" data-delay="0.15">
+          Next step — a one-hour working session<br>
+          on the <span class="accent-italic" data-nk-text="companyName" data-nk-fallback="your company"></span> pipeline
+        </h2>
+        <p class="contact-copy" data-animate="up" data-delay="0.3">
+          We'll dig into the items from slide two, walk you through a comparable case from the
+          inside, and tell you honestly where we can help and where you're fine without us. Free,
+          no strings.
+        </p>
+        <div class="contact-card" data-animate="up" data-delay="0.45">
+          <p class="manager-name" data-nk-hide-empty="managerName"><span data-nk-text="managerName"></span></p>
+          <p>engagement partner · Meridian Advisory</p>
+          <p class="manager-contact" data-nk-hide-empty="managerContact"><span data-nk-text="managerContact"></span></p>
+        </div>
+        <p class="firm-contact" data-animate="up" data-delay="0.6">hello@meridianadvisory.com · (415) 555-0100</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="naimi-kit/kit.js" defer></script>
+  <script src="deck.js" defer></script>
+</body>
+</html>

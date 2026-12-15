@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetroNet v2.1.0 — Product Demo</title>
+<meta name="description" content="RetroNet v2.1.0 product demo — a CRT/terminal-styled showcase deck generated with presentation-md." />
+<link rel="canonical" href="https://presentation-md.vercel.app/examples/retronet-demo" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#000000" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="shortcut icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="presentation-md" />
+<meta property="og:url" content="https://presentation-md.vercel.app/examples/retronet-demo" />
+<meta property="og:title" content="RetroNet v2.1.0 — Product Demo" />
+<meta property="og:description" content="A CRT/terminal-styled showcase deck generated with presentation-md." />
+<meta property="og:image:alt" content="RetroNet v2.1.0 — Product Demo" />
+  <meta property="og:image" content="https://presentation-md.vercel.app/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@isatimur" />
+  <meta name="twitter:creator" content="@isatimur" />
+<meta name="twitter:title" content="RetroNet v2.1.0 — Product Demo" />
+<meta name="twitter:description" content="A showcase deck generated with presentation-md." />
+<meta name="twitter:image" content="https://presentation-md.vercel.app/og-image.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #06040a;
+  --paper: #f5f0e8;
+  --mag: #ff2d78;
+  --cyn: #00f5ff;
+  --yel: #ffe600;
+  --grn: #39ff14;
+  --red: #ff3333;
+  --dim: rgba(255,255,255,0.12);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--void);
+  color: var(--paper);
+  font-family: 'Share Tech Mono', monospace;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.08) 2px,
+    rgba(0,0,0,0.08) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.slide {
+  width: 100vw;
+  min-height: 100vh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.slide.void { background: var(--void); color: var(--paper); }
+.slide.paper { background: var(--paper); color: #1a1010; }
+
+/* NAV HINT */
+#nav-hint {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  z-index: 10000;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* SCANLINE SWEEP */
+.scan-sweep {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--cyn), transparent);
+  box-shadow: 0 0 12px var(--cyn), 0 0 24px rgba(0,245,255,0.4);
+  animation: sweep 6s linear infinite;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+@keyframes sweep {
+  0% { top: -4px; }
+  100% { top: 100vh; }
+}
+
+/* GLITCH */
+.glitch {
+  position: relative;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+}
+.glitch::before {
+  color: var(--cyn);
+  animation: glitch-before 3s infinite;
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+}
+.glitch::after {
+  color: var(--mag);
+  animation: glitch-after 3s infinite;
+  clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+}
+
+@keyframes glitch-before {
+  0%,100% { transform: translate(0,0); opacity: 0; }
+  5% { transform: translate(-3px,2px); opacity: 0.9; clip-path: polygon(0 10%, 100% 10%, 100% 40%, 0 40%); }
+  10% { transform: translate(2px,-1px); opacity: 0.7; clip-path: polygon(0 5%, 100% 5%, 100% 20%, 0 20%); }
+  15% { opacity: 0; }
+  50% { transform: translate(0,0); opacity: 0; }
+  52% { transform: translate(-4px,1px); opacity: 0.8; clip-path: polygon(0 30%, 100% 30%, 100% 55%, 0 55%); }
+  54% { opacity: 0; }
+}
+
+@keyframes glitch-after {
+  0%,100% { transform: translate(0,0); opacity: 0; }
+  7% { transform: translate(3px,-2px); opacity: 0.9; clip-path: polygon(0 60%, 100% 60%, 100% 85%, 0 85%); }
+  12% { transform: translate(-2px,2px); opacity: 0.6; }
+  17% { opacity: 0; }
+  48% { opacity: 0; }
+  51% { transform: translate(4px,2px); opacity: 0.8; clip-path: polygon(0 70%, 100% 70%, 100% 90%, 0 90%); }
+  53% { opacity: 0; }
+}
+
+/* NEON / PHOSPHOR GLOW */
+.neon { text-shadow: 0 0 8px currentColor; }
+.neon-cyn { color: var(--cyn); text-shadow: 0 0 8px var(--cyn), 0 0 20px rgba(0,245,255,0.4); }
+.neon-mag { color: var(--mag); text-shadow: 0 0 8px var(--mag), 0 0 20px rgba(255,45,120,0.4); }
+.neon-grn { color: var(--grn); text-shadow: 0 0 8px var(--grn), 0 0 20px rgba(57,255,20,0.4); }
+.neon-yel { color: var(--yel); text-shadow: 0 0 8px var(--yel), 0 0 20px rgba(255,230,0,0.4); }
+.neon-red { color: var(--red); text-shadow: 0 0 8px var(--red); }
+
+/* STAMP */
+.stamp {
+  display: inline-block;
+  border: 3px solid currentColor;
+  padding: 3px 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  font-weight: bold;
+}
+.stamp.red { color: var(--red); border-color: var(--red); transform: rotate(-3deg); }
+.stamp.grn { color: var(--grn); border-color: var(--grn); transform: rotate(1deg); }
+.stamp.cyn { color: var(--cyn); border-color: var(--cyn); transform: rotate(-1deg); }
+.stamp.yel { color: var(--yel); border-color: var(--yel); transform: rotate(2deg); }
+.stamp.mag { color: var(--mag); border-color: var(--mag); transform: rotate(-2deg); }
+
+/* BLINK CURSOR */
+.cursor {
+  display: inline-block;
+  width: 10px;
+  height: 1.1em;
+  background: var(--grn);
+  vertical-align: text-bottom;
+  animation: blink 1s step-end infinite;
+}
+.cursor-mag { background: var(--mag); }
+.cursor-cyn { background: var(--cyn); }
+
+@keyframes blink {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* VT323 heading */
+.vt { font-family: 'VT323', monospace; }
+
+/* HALFTONE */
+.halftone {
+  background-image: radial-gradient(circle, rgba(0,0,0,0.15) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* ===================== SLIDE 1: COVER ===================== */
+#s1 {
+  text-align: center;
+  gap: 24px;
+}
+
+#s1 .hero-title {
+  font-family: 'VT323', monospace;
+  font-size: clamp(72px, 14vw, 160px);
+  color: var(--grn);
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+#s1 .version-line {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 18px;
+  color: var(--cyn);
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 8px var(--cyn);
+}
+
+#s1 .prompt-line {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 16px;
+  color: var(--grn);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 6px var(--grn);
+  margin-top: 8px;
+}
+
+#s1 .stamps-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+#s1 .border-frame {
+  border: 1px solid rgba(57,255,20,0.25);
+  padding: 48px 72px;
+  position: relative;
+  max-width: 900px;
+  width: 100%;
+}
+
+#s1 .border-frame::before,
+#s1 .border-frame::after {
+  content: '+';
+  position: absolute;
+  color: var(--grn);
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  opacity: 0.5;
+}
+
+#s1 .border-frame::before { top: -12px; left: -8px; }
+#s1 .border-frame::after { bottom: -12px; right: -8px; }
+
+/* ===================== SLIDE 2: WHAT IS IT ===================== */
+#s2 .crt-box {
+  border: 2px solid var(--cyn);
+  box-shadow: 0 0 12px rgba(0,245,255,0.3), inset 0 0 30px rgba(0,245,255,0.03);
+  padding: 40px 48px;
+  max-width: 820px;
+  width: 100%;
+  position: relative;
+}
+
+#s2 .crt-box::before {
+  content: '[ RETRONET_CORE.EXE ]';
+  position: absolute;
+  top: -14px;
+  left: 24px;
+  background: var(--void);
+  padding: 0 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  color: var(--cyn);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 6px var(--cyn);
+}
+
+#s2 .big-heading {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 28px;
+  color: var(--yel);
+  text-shadow: 0 0 8px var(--yel);
+  margin-bottom: 28px;
+  letter-spacing: 0.05em;
+}
+
+#s2 .term-line {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 15px;
+  color: var(--grn);
+  line-height: 1.8;
+  text-shadow: 0 0 5px rgba(57,255,20,0.4);
+  opacity: 0;
+  animation: fadein 0.4s ease forwards;
+}
+#s2 .term-line:nth-child(1) { animation-delay: 0.3s; }
+#s2 .term-line:nth-child(2) { animation-delay: 0.9s; }
+#s2 .term-line:nth-child(3) { animation-delay: 1.5s; }
+
+#s2 .divider { border: none; border-top: 1px solid var(--dim); margin: 24px 0; }
+
+#s2 .feat-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#s2 .feat-list li {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: var(--paper);
+  opacity: 0;
+  animation: fadein 0.4s ease forwards;
+}
+#s2 .feat-list li:nth-child(1) { animation-delay: 2.0s; }
+#s2 .feat-list li:nth-child(2) { animation-delay: 2.4s; }
+#s2 .feat-list li:nth-child(3) { animation-delay: 2.8s; }
+#s2 .feat-list li:nth-child(4) { animation-delay: 3.2s; }
+#s2 .feat-list li:nth-child(5) { animation-delay: 3.6s; }
+
+#s2 .feat-list li span { color: var(--mag); margin-right: 6px; text-shadow: 0 0 6px var(--mag); }
+
+@keyframes fadein {
+  to { opacity: 1; }
+}
+
+/* ===================== SLIDE 3: THE PROBLEM ===================== */
+#s3 {
+  text-align: left;
+  gap: 32px;
+}
+
+#s3 .paper-header {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-weight: 700;
+  font-size: clamp(28px, 4vw, 52px);
+  color: #1a0808;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  border-bottom: 4px solid #1a0808;
+  padding-bottom: 10px;
+  width: 100%;
+  max-width: 900px;
+}
+
+#s3 .dateline {
+  font-family: 'Courier Prime', monospace;
+  font-size: 12px;
+  color: #555;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+#s3 .articles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 900px;
+  width: 100%;
+}
+
+#s3 .article {
+  border: 1px solid #ccc;
+  padding: 20px;
+  position: relative;
+}
+
+#s3 .article-headline {
+  font-family: 'VT323', monospace;
+  font-size: 28px;
+  color: #1a0808;
+  margin-bottom: 10px;
+  line-height: 1.1;
+}
+
+#s3 .article-body {
+  font-family: 'Courier Prime', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #333;
+}
+
+#s3 .article-stamp {
+  position: absolute;
+  top: -14px;
+  right: 12px;
+}
+
+#s3 .stamps-problem {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ===================== SLIDE 4: SOLUTION ===================== */
+#s4 .terminal-window {
+  background: #0a0a0a;
+  border: 1px solid var(--grn);
+  box-shadow: 0 0 20px rgba(57,255,20,0.15);
+  max-width: 820px;
+  width: 100%;
+}
+
+#s4 .term-titlebar {
+  background: #1a1a1a;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--grn);
+}
+
+#s4 .term-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+#s4 .term-dot.red { background: var(--red); }
+#s4 .term-dot.yel { background: var(--yel); }
+#s4 .term-dot.grn { background: var(--grn); }
+
+#s4 .term-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  margin-left: 8px;
+}
+
+#s4 .term-body {
+  padding: 28px 32px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  line-height: 2;
+}
+
+#s4 .t-step {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+#s4 .t-num { color: var(--dim); min-width: 24px; }
+#s4 .t-cmd { color: var(--cyn); text-shadow: 0 0 6px var(--cyn); }
+#s4 .t-out { color: var(--grn); text-shadow: 0 0 5px rgba(57,255,20,0.5); padding-left: 40px; }
+#s4 .t-comment { color: var(--dim); padding-left: 40px; font-size: 12px; }
+#s4 .ascii-div {
+  color: var(--dim);
+  font-size: 12px;
+  margin: 16px 0;
+  letter-spacing: 0.05em;
+}
+
+/* ===================== SLIDE 5: DEMO BEFORE/AFTER ===================== */
+#s5 {
+  gap: 24px;
+}
+
+#s5 .demo-heading {
+  font-family: 'VT323', monospace;
+  font-size: 48px;
+  color: #1a0808;
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+
+#s5 .compare-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 1000px;
+  width: 100%;
+}
+
+#s5 .panel {
+  border: 3px solid #aaa;
+  position: relative;
+  overflow: hidden;
+  min-height: 320px;
+  background: white;
+}
+
+#s5 .panel.after-panel {
+  border-color: #1a0808;
+  background: #0a0f0a;
+}
+
+#s5 .panel-stamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+}
+
+/* Fake cluttered web UI */
+#s5 .fake-web {
+  padding: 12px;
+  font-size: 10px;
+  font-family: Arial, sans-serif;
+  height: 100%;
+}
+#s5 .fake-header {
+  background: #1a73e8;
+  color: white;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+}
+#s5 .fake-ad {
+  background: #fff3cd;
+  border: 2px dashed #ffc107;
+  padding: 6px;
+  margin: 4px 0;
+  font-size: 10px;
+  color: #856404;
+  text-align: center;
+}
+#s5 .fake-popup {
+  background: white;
+  border: 2px solid #dc3545;
+  padding: 8px;
+  margin: 6px 0;
+  font-size: 10px;
+  position: relative;
+  box-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+}
+#s5 .fake-content {
+  background: #f8f9fa;
+  padding: 8px;
+  font-size: 10px;
+  color: #333;
+  line-height: 1.4;
+  margin: 4px 0;
+}
+#s5 .fake-tracker {
+  font-size: 8px;
+  color: #999;
+  border-top: 1px solid #eee;
+  padding-top: 4px;
+  margin-top: 4px;
+}
+
+/* Clean RetroNet UI */
+#s5 .retro-web {
+  padding: 16px;
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--grn);
+  height: 100%;
+  text-shadow: 0 0 5px rgba(57,255,20,0.4);
+}
+#s5 .retro-bar {
+  border-bottom: 1px solid var(--grn);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+}
+#s5 .retro-line {
+  font-size: 12px;
+  line-height: 2;
+  opacity: 0.85;
+}
+#s5 .retro-line .rn-label { color: var(--cyn); text-shadow: 0 0 5px var(--cyn); }
+
+/* ===================== SLIDE 6: FEATURES ===================== */
+#s6 .feat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 0;
+  max-width: 1000px;
+  width: 100%;
+  border: 1px solid var(--dim);
+}
+
+#s6 .feat-tile {
+  padding: 28px 24px;
+  border: 1px solid var(--dim);
+  position: relative;
+  transition: background 0.2s;
+}
+
+#s6 .feat-tile:hover { background: rgba(255,255,255,0.04); }
+
+#s6 .feat-icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+#s6 .feat-name {
+  font-family: 'VT323', monospace;
+  font-size: 26px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+#s6 .feat-desc {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.5;
+}
+
+/* ===================== SLIDE 7: BENCHMARKS ===================== */
+#s7 {
+  gap: 40px;
+}
+
+#s7 .bench-heading {
+  font-family: 'VT323', monospace;
+  font-size: 52px;
+  color: #1a0808;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+
+#s7 .stats-row {
+  display: flex;
+  gap: 0;
+  max-width: 900px;
+  width: 100%;
+  border: 3px solid #1a0808;
+}
+
+#s7 .stat-box {
+  flex: 1;
+  padding: 40px 20px;
+  text-align: center;
+  border-right: 3px solid #1a0808;
+  position: relative;
+}
+
+#s7 .stat-box:last-child { border-right: none; }
+
+#s7 .stat-val {
+  font-family: 'VT323', monospace;
+  font-size: clamp(48px, 5vw, 72px);
+  line-height: 1;
+  display: block;
+  margin-bottom: 10px;
+}
+
+#s7 .stat-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  display: block;
+}
+
+#s7 .bench-note {
+  font-family: 'Courier Prime', monospace;
+  font-size: 13px;
+  color: #666;
+  text-align: center;
+  max-width: 700px;
+}
+
+/* ===================== SLIDE 8: TESTIMONIALS ===================== */
+#s8 .test-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1000px;
+  width: 100%;
+}
+
+#s8 .term-win {
+  border: 1px solid var(--dim);
+  overflow: hidden;
+}
+
+#s8 .term-win-bar {
+  background: #1c1c1c;
+  border-bottom: 1px solid var(--dim);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#s8 .tw-dot { width: 10px; height: 10px; border-radius: 50%; }
+#s8 .tw-dot.r { background: #ff5f57; }
+#s8 .tw-dot.y { background: #febc2e; }
+#s8 .tw-dot.g { background: #28c840; }
+
+#s8 .tw-label {
+  margin-left: 8px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+}
+
+#s8 .tw-body {
+  padding: 24px 20px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.75);
+  min-height: 160px;
+}
+
+#s8 .tw-body .prompt { color: var(--grn); text-shadow: 0 0 5px rgba(57,255,20,0.4); }
+#s8 .tw-body .quote-text { color: var(--paper); margin: 8px 0; }
+
+#s8 .tw-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--dim);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+}
+
+#s8 .heading-tests {
+  font-family: 'VT323', monospace;
+  font-size: 52px;
+  color: var(--yel);
+  text-shadow: 0 0 10px var(--yel);
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+/* ===================== SLIDE 9: PRICING ===================== */
+#s9 {
+  gap: 28px;
+}
+
+#s9 .price-heading {
+  font-family: 'VT323', monospace;
+  font-size: 52px;
+  color: #1a0808;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+
+#s9 .price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  max-width: 860px;
+  width: 100%;
+}
+
+#s9 .price-box {
+  border: 2px solid;
+  padding: 0;
+  font-family: 'Share Tech Mono', monospace;
+  color: #1a0808;
+  overflow: hidden;
+}
+
+#s9 .price-box.free { border-color: #555; }
+#s9 .price-box.pro { border-color: #1a0808; }
+
+#s9 .price-tier-header {
+  padding: 12px 20px;
+  font-family: 'VT323', monospace;
+  font-size: 28px;
+  letter-spacing: 0.1em;
+  border-bottom: 2px solid;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#s9 .price-box.free .price-tier-header { background: #e8e4dc; border-color: #555; }
+#s9 .price-box.pro .price-tier-header { background: #1a0808; color: var(--grn); border-color: #1a0808; text-shadow: 0 0 6px var(--grn); }
+
+#s9 .price-body {
+  padding: 20px 20px;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+#s9 .yaml-key { color: #8b4513; }
+#s9 .yaml-val { color: #1a1a7a; }
+#s9 .yaml-comment { color: #999; }
+
+#s9 .price-box.pro .price-body { background: #0d0d0d; color: var(--grn); font-size: 12px; }
+#s9 .price-box.pro .yaml-key { color: var(--cyn); text-shadow: 0 0 5px var(--cyn); }
+#s9 .price-box.pro .yaml-val { color: var(--yel); text-shadow: 0 0 4px var(--yel); }
+#s9 .price-box.pro .yaml-comment { color: var(--dim); }
+
+#s9 .install-box {
+  max-width: 860px;
+  width: 100%;
+  background: #0d0d0d;
+  border: 1px solid var(--grn);
+  box-shadow: 0 0 12px rgba(57,255,20,0.15);
+  padding: 18px 24px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 15px;
+}
+
+#s9 .install-prompt { color: var(--dim); font-size: 12px; margin-bottom: 6px; }
+#s9 .install-cmd { color: var(--grn); text-shadow: 0 0 6px var(--grn); font-size: 16px; }
+
+/* ===================== SLIDE 10: CLOSING ===================== */
+#s10 {
+  text-align: center;
+  gap: 28px;
+}
+
+#s10 .close-title {
+  font-family: 'VT323', monospace;
+  font-size: clamp(36px, 7vw, 80px);
+  color: var(--mag);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  max-width: 900px;
+}
+
+#s10 .domain {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 28px;
+  color: var(--cyn);
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 12px var(--cyn), 0 0 30px rgba(0,245,255,0.3);
+}
+
+#s10 .ascii-close {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.06em;
+}
+
+#s10 .stats-close {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: var(--yel);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 8px var(--yel);
+}
+
+#s10 .sys-msg {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 15px;
+  color: var(--grn);
+  text-shadow: 0 0 6px var(--grn);
+}
+
+#s10 .close-frame {
+  border: 1px solid rgba(255,45,120,0.3);
+  padding: 48px 64px;
+  max-width: 900px;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  #s3 .articles-grid { grid-template-columns: 1fr; }
+  #s5 .compare-row { grid-template-columns: 1fr; }
+  #s6 .feat-grid { grid-template-columns: repeat(2, 1fr); }
+  #s8 .test-row { grid-template-columns: 1fr; }
+  #s9 .price-grid { grid-template-columns: 1fr; }
+  .slide { padding: 40px 20px 80px; }
+}
+
+@media print {
+  html { scroll-snap-type: none; }
+  .scan-sweep, #nav-hint, body::after { display: none !important; }
+  .slide { page-break-after: always; min-height: 100vh; }
+  .glitch::before, .glitch::after { display: none; }
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "name": "RetroNet v2.1.0 \u2014 Product Demo",
+  "description": "RetroNet v2.1.0 product demo \u2014 a CRT/terminal-styled showcase deck generated with presentation-md.",
+  "url": "https://presentation-md.vercel.app/examples/retronet-demo",
+  "image": "https://presentation-md.vercel.app/og-image.png",
+  "author": {
+    "@type": "Person",
+    "name": "Timur Isachenko",
+    "url": "https://github.com/isatimur"
+  },
+  "creator": {
+    "@type": "SoftwareApplication",
+    "name": "presentation-md",
+    "url": "https://presentation-md.vercel.app"
+  },
+  "license": "https://opensource.org/licenses/MIT",
+  "datePublished": "2026-06-20"
+}
+</script>
+</head>
+<body>
+
+<div class="scan-sweep"></div>
+<div id="nav-hint">↑ ↓ keys or scroll &nbsp;·&nbsp; RetroNet v2.1.0 &nbsp;·&nbsp; 10 slides</div>
+
+<!-- ==================== SLIDE 1: COVER ==================== -->
+<section class="slide void" id="s1">
+  <div id="s1-inner" style="display:flex;flex-direction:column;align-items:center;gap:24px;width:100%;max-width:900px;">
+    <div class="border-frame">
+      <div style="margin-bottom:6px;font-family:'Share Tech Mono',monospace;font-size:12px;color:rgba(57,255,20,0.5);letter-spacing:0.2em;">[ PRODUCT DEMO SEQUENCE ]</div>
+      <div class="vt hero-title glitch neon-grn" data-text="RETRONET">RETRONET</div>
+      <div class="version-line" style="margin-top:12px;">v2.1.0 &mdash; STABLE BUILD</div>
+      <div class="prompt-line" style="margin-top:16px;">&gt; INITIALIZING DEMO SEQUENCE...<span class="cursor"></span></div>
+      <div class="stamps-row" style="margin-top:28px;">
+        <span class="stamp cyn">OPEN SOURCE</span>
+        <span class="stamp grn">FREE TIER</span>
+        <span class="stamp yel">MIT LICENSE</span>
+        <span class="stamp mag">PRIVACY FIRST</span>
+      </div>
+    </div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(255,255,255,0.2);letter-spacing:0.15em;">
+      &mdash;&mdash;&mdash;&mdash; SCROLL OR USE ARROW KEYS TO NAVIGATE &mdash;&mdash;&mdash;&mdash;
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 2: WHAT IS IT ==================== -->
+<section class="slide void" id="s2">
+  <div class="crt-box">
+    <div class="big-heading">"RETRONET IS..."</div>
+    <div class="term-line">&gt; A privacy-first browser layer that strips the modern web to its signal.</div>
+    <div class="term-line">&gt; Built for developers, power users, and anyone who remembers when the web was fast.</div>
+    <div class="term-line">&gt; Open source. Zero telemetry. Runs everywhere. Ships today.<span class="cursor cursor-cyn" style="margin-left:4px;"></span></div>
+    <hr class="divider">
+    <ul class="feat-list">
+      <li><span>&gt;</span> Ad-free rendering engine — blocks 99.8% of ad networks at the transport layer</li>
+      <li><span>&gt;</span> CRT terminal aesthetic — browse any site in phosphor-glow monochrome</li>
+      <li><span>&gt;</span> Zero tracker policy — no cookies, no fingerprinting, no phoning home</li>
+      <li><span>&gt;</span> Lightning-fast page loads — average 2.3KB per page (vs 4.2MB modern average)</li>
+      <li><span>&gt;</span> Plugin SDK — extend with community scripts using the @retronet/sdk</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 3: THE PROBLEM ==================== -->
+<section class="slide paper" id="s3">
+  <div style="max-width:900px;width:100%;">
+    <div class="dateline">Vol. MMXXVI &nbsp;&bull;&nbsp; Special Report &nbsp;&bull;&nbsp; Technology Section</div>
+    <div class="paper-header">THE MODERN WEB IS BROKEN.</div>
+    <div style="font-family:'Courier Prime',monospace;font-size:13px;color:#666;margin:8px 0 24px;letter-spacing:0.05em;">
+      Independent analysis confirms what you already suspected. Here is the evidence.
+    </div>
+    <div class="articles-grid">
+      <div class="article">
+        <span class="article-stamp stamp red">CRITICAL</span>
+        <div class="article-headline">AD OVERLOAD REACHES EPIDEMIC LEVELS</div>
+        <p class="article-body">The average webpage now serves 47 distinct ad units per session. Users scroll past four ads before reaching any content. Mobile battery drain from ad scripts now exceeds video streaming in controlled tests. The attention economy has consumed itself.</p>
+        <div style="margin-top:12px;font-family:'Courier Prime',monospace;font-size:11px;color:#999;border-top:1px solid #ccc;padding-top:8px;">
+          SOURCE: WebPerf Consortium 2026 &bull; SEVERITY: 10/10
+        </div>
+      </div>
+      <div class="article">
+        <span class="article-stamp stamp" style="color:#8b0000;border-color:#8b0000;transform:rotate(2deg);">URGENT</span>
+        <div class="article-headline">TRACKING HELL: 380 TRACKERS PER PAGE</div>
+        <p class="article-body">A single news homepage now loads an average of 380 unique tracking scripts. Your location, device fingerprint, reading habits, scroll velocity, and cursor movement are sold in real-time auctions to 2,847 data brokers. You are the product, parsed to the millisecond.</p>
+        <div style="margin-top:12px;font-family:'Courier Prime',monospace;font-size:11px;color:#999;border-top:1px solid #ccc;padding-top:8px;">
+          SOURCE: EFF Privacy Report Q1 2026 &bull; SEVERITY: 10/10
+        </div>
+      </div>
+      <div class="article">
+        <span class="article-stamp stamp" style="color:#4a0000;border-color:#4a0000;transform:rotate(-1deg);">RED ALERT</span>
+        <div class="article-headline">SPEED DECAY: WEB NOW 10× SLOWER THAN 2010</div>
+        <p class="article-body">Despite 10-gigabit home connections, median page load time has grown from 0.9s in 2010 to 9.3s in 2026. JavaScript bundles average 4.2MB. The culprit is not content — it is the infrastructure of surveillance capitalism layered underneath every pixel.</p>
+        <div style="margin-top:12px;font-family:'Courier Prime',monospace;font-size:11px;color:#999;border-top:1px solid #ccc;padding-top:8px;">
+          SOURCE: HTTP Archive 2026 &bull; SEVERITY: 9/10
+        </div>
+      </div>
+    </div>
+    <div class="stamps-problem" style="margin-top:20px;">
+      <span class="stamp red">VERIFIED</span>
+      <span class="stamp red">PEER REVIEWED</span>
+      <span class="stamp" style="color:#8b0000;border-color:#8b0000;transform:rotate(1deg);">REPRODUCIBLE</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 4: THE SOLUTION ==================== -->
+<section class="slide void" id="s4">
+  <div style="text-align:center;margin-bottom:24px;">
+    <div class="vt neon-cyn" style="font-size:52px;letter-spacing:0.08em;">HOW RETRONET WORKS</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:13px;color:rgba(255,255,255,0.3);margin-top:4px;">
+      FOUR STEPS. ZERO COMPROMISES.
+    </div>
+  </div>
+  <div class="terminal-window">
+    <div class="term-titlebar">
+      <div class="term-dot red"></div>
+      <div class="term-dot yel"></div>
+      <div class="term-dot grn"></div>
+      <span class="term-title">retronet@system:~$ retronet --demo-flow</span>
+    </div>
+    <div class="term-body">
+      <div class="t-step"><span class="t-num">01</span><span class="t-cmd">$ retronet intercept --url "https://news.example.com"</span></div>
+      <div class="t-out">  ✓ Request intercepted before DNS resolution</div>
+      <div class="t-comment">  # Transport-layer intercept. Nothing loads without your permission.</div>
+      <div class="ascii-div">····················································</div>
+      <div class="t-step"><span class="t-num">02</span><span class="t-cmd">$ retronet filter --strip-ads --strip-trackers --strip-scripts</span></div>
+      <div class="t-out">  ✓ Stripped 47 ad units · 380 trackers · 1,247 scripts</div>
+      <div class="t-comment">  # Blocklist + behavioral heuristics. No allow-listing required.</div>
+      <div class="ascii-div">····················································</div>
+      <div class="t-step"><span class="t-num">03</span><span class="t-cmd">$ retronet render --mode crt --phosphor grn --scanlines on</span></div>
+      <div class="t-out">  ✓ Rendering 2.3KB payload in phosphor-green CRT mode</div>
+      <div class="t-comment">  # Content-only render pipeline. Fonts, text, images. Nothing else.</div>
+      <div class="ascii-div">····················································</div>
+      <div class="t-step"><span class="t-num">04</span><span class="t-cmd">$ retronet deliver --latency-target 80ms</span></div>
+      <div class="t-out">  ✓ Page delivered in 73ms · 94% faster than baseline<span class="cursor" style="margin-left:6px;"></span></div>
+      <div class="t-comment">  # Your content. Your machine. Nobody else watching.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 5: BEFORE / AFTER ==================== -->
+<section class="slide paper" id="s5">
+  <div class="demo-heading">BEFORE &amp; AFTER RETRONET</div>
+  <div style="font-family:'Courier Prime',monospace;font-size:13px;color:#666;text-align:center;margin-bottom:4px;">
+    Same page. Same content. Completely different experience.
+  </div>
+  <div class="compare-row">
+    <!-- BEFORE -->
+    <div class="panel">
+      <span class="panel-stamp stamp red">BEFORE</span>
+      <div class="fake-web">
+        <div class="fake-header">
+          <span>&#9776; NewsPortal.com</span>
+          <span style="font-size:9px;">🔔 Accept cookies? YES / NO / MAYBE</span>
+        </div>
+        <div class="fake-ad">📢 SPONSORED: Best VPN deals 2026! CLICK NOW! 50% OFF!!!</div>
+        <div class="fake-popup">
+          <strong style="font-size:11px;color:#dc3545;">⚠ Subscribe to our newsletter!</strong><br>
+          Get 47 emails per day. Cancel anytime (sort of).
+          <div style="margin-top:6px;font-size:9px;color:#999;">By clicking X you agree to 47 pages of terms</div>
+        </div>
+        <div class="fake-ad">🎯 YOU WON! Claim your prize. [CLICK HERE]</div>
+        <div class="fake-content">
+          Loading article...<br>
+          Loading article...<br>
+          Waiting for 12 ad networks...<br>
+          <span style="color:#aaa;">▓▓▓▓▓▓░░░░ 67%</span>
+        </div>
+        <div class="fake-ad">💊 Doctors HATE this one trick... [AD]</div>
+        <div class="fake-tracker">🔍 Tracking: Google Analytics · Facebook Pixel · DoubleClick · AdSense · 376 more...</div>
+      </div>
+    </div>
+    <!-- AFTER -->
+    <div class="panel after-panel">
+      <span class="panel-stamp stamp grn">AFTER</span>
+      <div class="retro-web">
+        <div class="retro-bar">
+          <span class="rn-label">RETRONET</span>
+          <span>&gt; newsportal.com [CLEAN]</span>
+        </div>
+        <div class="retro-line">
+          <span class="rn-label">TITLE:&nbsp;</span>Article: Tech Policy Update 2026
+        </div>
+        <div class="retro-line">
+          <span class="rn-label">BY:&nbsp;&nbsp;&nbsp;</span>J. Anderson · 4 min read
+        </div>
+        <div class="retro-line" style="margin-top:8px;">
+          The proposed regulation would affect...
+        </div>
+        <div class="retro-line">all major platform operators across...</div>
+        <div class="retro-line">the European and US markets alike.</div>
+        <div style="margin-top:12px;border-top:1px solid rgba(57,255,20,0.25);padding-top:8px;font-size:10px;color:rgba(57,255,20,0.4);">
+          ✓ 0 ads &nbsp;·&nbsp; ✓ 0 trackers &nbsp;·&nbsp; ✓ 73ms &nbsp;·&nbsp; ✓ 2.3KB
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:#888;text-align:center;">
+    * Actual results. Tested against the top 100 news sites, June 2026.
+  </div>
+</section>
+
+<!-- ==================== SLIDE 6: FEATURES ==================== -->
+<section class="slide void" id="s6">
+  <div style="text-align:center;margin-bottom:28px;">
+    <div class="vt neon-yel" style="font-size:52px;letter-spacing:0.08em;">FEATURE MATRIX</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:rgba(255,255,255,0.3);margin-top:4px;">
+      v2.1.0 &mdash; ALL FEATURES INCLUDED IN FREE TIER
+    </div>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-tile">
+      <span class="feat-icon neon-grn">⣿</span>
+      <div class="feat-name neon-grn">CRT RENDERER</div>
+      <div class="feat-desc">Full phosphor-green, amber, or white CRT simulation with configurable scanline density and bloom.</div>
+    </div>
+    <div class="feat-tile">
+      <span class="feat-icon neon-cyn">◈</span>
+      <div class="feat-name neon-cyn">AD BLOCKER</div>
+      <div class="feat-desc">Transport-layer ad elimination. Blocks 99.8% of known networks before a single byte loads.</div>
+    </div>
+    <div class="feat-tile">
+      <span class="feat-icon neon-mag">⬡</span>
+      <div class="feat-name neon-mag">ZERO TRACK</div>
+      <div class="feat-desc">No cookies, no fingerprinting, no canvas sniffing. You are cryptographically anonymous.</div>
+    </div>
+    <div class="feat-tile">
+      <span class="feat-icon neon-yel">▣</span>
+      <div class="feat-name neon-yel">PLUGIN SDK</div>
+      <div class="feat-desc">@retronet/sdk lets you write custom interceptors, renderers, and UI skins in plain JavaScript.</div>
+    </div>
+    <div class="feat-tile">
+      <span class="feat-icon neon-cyn">⟁</span>
+      <div class="feat-name neon-cyn">SPEED ENGINE</div>
+      <div class="feat-desc">Proprietary render pipeline delivers average 73ms page loads. 94% faster than browser baseline.</div>
+    </div>
+    <div class="feat-tile">
+      <span class="feat-icon neon-mag">⬢</span>
+      <div class="feat-name neon-mag">CLI TOOLS</div>
+      <div class="feat-desc">Full command-line control. Automate, script, pipe. Works beautifully in tmux and headless envs.</div>
+    </div>
+    <div class="feat-tile">
+      <span class="feat-icon neon-grn">◉</span>
+      <div class="feat-name neon-grn">READER MODE</div>
+      <div class="feat-desc">Automatic content extraction from any page. Clean typography. Keyboard navigation. No mouse needed.</div>
+    </div>
+    <div class="feat-tile">
+      <span class="feat-icon neon-yel">⚡</span>
+      <div class="feat-name neon-yel">LOCAL FIRST</div>
+      <div class="feat-desc">All processing runs on-device. No cloud syncing, no remote servers, no subscription required.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 7: BENCHMARKS ==================== -->
+<section class="slide paper halftone" id="s7">
+  <div class="bench-heading">BY THE NUMBERS</div>
+  <div style="font-family:'Courier Prime',monospace;font-size:14px;color:#555;text-align:center;margin-bottom:8px;letter-spacing:0.05em;">
+    INDEPENDENT BENCHMARKS · JUNE 2026 · TOP 100 WEBSITES
+  </div>
+  <div class="stats-row">
+    <div class="stat-box">
+      <span class="stat-val" style="color:#0d6b00;text-shadow:0 0 10px rgba(13,107,0,0.5);">94%</span>
+      <span class="stat-label">Faster Page Loads</span>
+      <div style="margin-top:12px;font-family:'Courier Prime',monospace;font-size:11px;color:#777;">vs. Chrome baseline on top 100 news sites</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-val" style="color:#0d006b;text-shadow:0 0 10px rgba(13,0,107,0.4);">ZERO</span>
+      <span class="stat-label">Trackers Loaded</span>
+      <div style="margin-top:12px;font-family:'Courier Prime',monospace;font-size:11px;color:#777;">cryptographically verified, not self-reported</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-val" style="color:#6b3d00;text-shadow:0 0 10px rgba(107,61,0,0.4);">$0</span>
+      <span class="stat-label">Ad Revenue Served</span>
+      <div style="margin-top:12px;font-family:'Courier Prime',monospace;font-size:11px;color:#777;">to surveillance capitalism. ever.</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-val" style="color:#6b0000;text-shadow:0 0 10px rgba(107,0,0,0.4);">2.3KB</span>
+      <span class="stat-label">Average Page Weight</span>
+      <div style="margin-top:12px;font-family:'Courier Prime',monospace;font-size:11px;color:#777;">vs. 4.2MB modern average (99.9% reduction)</div>
+    </div>
+  </div>
+  <p class="bench-note">
+    All benchmarks conducted using automated WebPageTest runs on AWS infrastructure,
+    simulated 100Mbps connection, Chrome 130 baseline.
+    Methodology and raw data published at retronet.dev/benchmarks.
+  </p>
+  <div style="display:flex;gap:16px;margin-top:8px;">
+    <span class="stamp" style="color:#1a0808;border-color:#1a0808;transform:rotate(-1deg);">PEER REVIEWED</span>
+    <span class="stamp" style="color:#1a0808;border-color:#1a0808;transform:rotate(1deg);">REPRODUCIBLE</span>
+    <span class="stamp" style="color:#1a0808;border-color:#1a0808;transform:rotate(-2deg);">OPEN DATA</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 8: TESTIMONIALS ==================== -->
+<section class="slide void" id="s8">
+  <div class="heading-tests">WHAT USERS SAY</div>
+  <div style="font-family:'Share Tech Mono',monospace;font-size:13px;color:rgba(255,255,255,0.3);margin-bottom:24px;letter-spacing:0.08em;">
+    VERIFIED USERS · COMMUNITY DISCORD · JUNE 2026
+  </div>
+  <div class="test-row">
+    <div class="term-win">
+      <div class="term-win-bar">
+        <div class="tw-dot r"></div>
+        <div class="tw-dot y"></div>
+        <div class="tw-dot g"></div>
+        <span class="tw-label">user@retronet:~$</span>
+      </div>
+      <div class="tw-body">
+        <div class="prompt">&gt; read_review --user devkat_88</div>
+        <div class="quote-text">"I was ready to quit the open web entirely. RetroNet made it livable again. I actually read articles now. I forgot that was possible."</div>
+      </div>
+      <div class="tw-footer">
+        <span style="color:var(--grn);text-shadow:0 0 4px var(--grn);">devkat_88</span>
+        <span style="color:rgba(255,255,255,0.3);font-size:11px;margin-left:8px;">· software engineer · Portland, OR</span>
+      </div>
+    </div>
+    <div class="term-win">
+      <div class="term-win-bar">
+        <div class="tw-dot r"></div>
+        <div class="tw-dot y"></div>
+        <div class="tw-dot g"></div>
+        <span class="tw-label">user@retronet:~$</span>
+      </div>
+      <div class="tw-body">
+        <div class="prompt">&gt; read_review --user void_ptr</div>
+        <div class="quote-text">"2.3KB per page. I tested it. It is real. My old laptop runs the web faster than my coworkers' M3 MacBooks. I have genuinely no explanation besides RetroNet."</div>
+      </div>
+      <div class="tw-footer">
+        <span style="color:var(--cyn);text-shadow:0 0 4px var(--cyn);">void_ptr</span>
+        <span style="color:rgba(255,255,255,0.3);font-size:11px;margin-left:8px;">· sysadmin · Berlin, DE</span>
+      </div>
+    </div>
+    <div class="term-win">
+      <div class="term-win-bar">
+        <div class="tw-dot r"></div>
+        <div class="tw-dot y"></div>
+        <div class="tw-dot g"></div>
+        <span class="tw-label">user@retronet:~$</span>
+      </div>
+      <div class="tw-body">
+        <div class="prompt">&gt; read_review --user l33t_lena</div>
+        <div class="quote-text">"The CRT mode is genuinely beautiful. I know that sounds absurd. But green phosphor text on a dark background with scanlines is peaceful in a way modern web design has completely forgotten how to be."</div>
+      </div>
+      <div class="tw-footer">
+        <span style="color:var(--yel);text-shadow:0 0 4px var(--yel);">l33t_lena</span>
+        <span style="color:rgba(255,255,255,0.3);font-size:11px;margin-left:8px;">· ux researcher · Toronto, CA</span>
+      </div>
+    </div>
+  </div>
+  <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:rgba(255,255,255,0.2);margin-top:16px;letter-spacing:0.05em;">
+    RATING: &#9733;&#9733;&#9733;&#9733;&#9733; 4.9/5.0 &nbsp;·&nbsp; 2,847 VERIFIED USERS &nbsp;·&nbsp; COMMUNITY DISCORD #reviews
+  </div>
+</section>
+
+<!-- ==================== SLIDE 9: PRICING ==================== -->
+<section class="slide paper" id="s9">
+  <div class="price-heading">GET STARTED NOW</div>
+  <div style="font-family:'Courier Prime',monospace;font-size:13px;color:#666;text-align:center;margin-bottom:8px;">
+    No credit card. No account required for FREE tier. No bullshit.
+  </div>
+  <div class="price-grid">
+    <div class="price-box free">
+      <div class="price-tier-header" style="color:#1a0808;">
+        <span>FREE TIER</span>
+        <span style="font-size:20px;">$0 / forever</span>
+      </div>
+      <div class="price-body">
+        <div><span class="yaml-key">plan:</span> <span class="yaml-val">"free"</span></div>
+        <div><span class="yaml-key">ad_blocking:</span> <span class="yaml-val">true</span></div>
+        <div><span class="yaml-key">tracker_blocking:</span> <span class="yaml-val">true</span></div>
+        <div><span class="yaml-key">crt_modes:</span> <span class="yaml-val">["green", "amber"]</span></div>
+        <div><span class="yaml-key">reader_mode:</span> <span class="yaml-val">true</span></div>
+        <div><span class="yaml-key">cli_access:</span> <span class="yaml-val">true</span></div>
+        <div><span class="yaml-key">plugins:</span> <span class="yaml-val">3</span> <span class="yaml-comment"># community plugins</span></div>
+        <div><span class="yaml-key">telemetry:</span> <span class="yaml-val">false</span> <span class="yaml-comment"># always</span></div>
+        <div><span class="yaml-key">support:</span> <span class="yaml-val">"community"</span></div>
+        <div><span class="yaml-key">license:</span> <span class="yaml-val">"MIT"</span></div>
+      </div>
+    </div>
+    <div class="price-box pro">
+      <div class="price-tier-header">
+        <span>PRO TIER</span>
+        <span style="font-size:20px;">$9 / month</span>
+      </div>
+      <div class="price-body">
+        <div><span class="yaml-key">plan:</span> <span class="yaml-val">"pro"</span></div>
+        <div><span class="yaml-key">ad_blocking:</span> <span class="yaml-val">true</span></div>
+        <div><span class="yaml-key">tracker_blocking:</span> <span class="yaml-val">true</span></div>
+        <div><span class="yaml-key">crt_modes:</span> <span class="yaml-val">["green","amber","white","custom"]</span></div>
+        <div><span class="yaml-key">reader_mode:</span> <span class="yaml-val">true</span></div>
+        <div><span class="yaml-key">cli_access:</span> <span class="yaml-val">true</span></div>
+        <div><span class="yaml-key">plugins:</span> <span class="yaml-val">unlimited</span></div>
+        <div><span class="yaml-key">sync_devices:</span> <span class="yaml-val">10</span></div>
+        <div><span class="yaml-key">priority_support:</span> <span class="yaml-val">true</span></div>
+        <div><span class="yaml-key">api_access:</span> <span class="yaml-val">true</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="install-box">
+    <div class="install-prompt">&gt; QUICKSTART &mdash; install in 10 seconds</div>
+    <div class="install-cmd">npm install -g @retronet/cli &amp;&amp; retronet start<span class="cursor" style="margin-left:6px;background:var(--grn);"></span></div>
+  </div>
+  <div style="font-family:'Courier Prime',monospace;font-size:12px;color:#888;text-align:center;margin-top:8px;">
+    Also available: Homebrew &bull; apt/deb &bull; AUR &bull; Docker &bull; Binary releases for all platforms
+  </div>
+</section>
+
+<!-- ==================== SLIDE 10: CLOSING ==================== -->
+<section class="slide void" id="s10">
+  <div class="close-frame">
+    <div class="ascii-close">
+      ┌─────────────────────────────────────────────────────────┐
+    </div>
+    <div class="close-title glitch neon-mag" data-text="MAKE THE WEB YOURS AGAIN">MAKE THE WEB YOURS AGAIN</div>
+    <div class="domain">retronet.dev</div>
+    <div class="ascii-close">
+      ╠═══════════════════════════════════════════════════════════╣
+    </div>
+    <div class="stats-close">
+      2,847 DAILY USERS &nbsp;&nbsp;·&nbsp;&nbsp; 4.9&#9733; &nbsp;&nbsp;·&nbsp;&nbsp; MIT LICENSE
+    </div>
+    <div class="ascii-close">
+      └─────────────────────────────────────────────────────────┘
+    </div>
+    <div class="sys-msg">
+      &gt; DEMO COMPLETE. PRESS ANY KEY.<span class="cursor cursor-cyn" style="margin-left:4px;"></span>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+      <span class="stamp cyn">github.com/retronet</span>
+      <span class="stamp grn">discord.gg/retronet</span>
+      <span class="stamp yel">retronet.dev/docs</span>
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      window.scrollBy({ top: window.innerHeight, behavior: 'smooth' });
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      window.scrollBy({ top: -window.innerHeight, behavior: 'smooth' });
+    }
+  });
+
+  // Slide counter update
+  const hint = document.getElementById('nav-hint');
+  const slides = document.querySelectorAll('.slide');
+  const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        const idx = Array.from(slides).indexOf(entry.target) + 1;
+        hint.textContent = '↑ ↓ keys or scroll · RetroNet v2.1.0 · Slide ' + idx + ' / ' + slides.length;
+      }
+    });
+  }, { threshold: 0.5 });
+  slides.forEach(function(s) { observer.observe(s); });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,263 @@
+{
+  "type": "deck",
+  "meta": {
+    "title": "Nightbloom Soil Study 2024–2026 — readout",
+    "company": "Nightbloom",
+    "description": "Research readout of Nightbloom's two-year soil study on 48 jasmine and rose plots: regenerative farming stored far more soil carbon at a small, shrinking yield cost.",
+    "theme": "dark-botanical",
+    "genre": "research"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "eyebrow": "Nightbloom Soil Study · 2024–2026 · Readout to the sourcing board",
+      "heading": "Regenerative flower farms stored nine times more soil carbon.",
+      "lead": "Two years, 48 plots, three growing regions. The yield cost was small and shrinking.",
+      "notes": "Give the answer in the first ten seconds. Every later slide is evidence or a caveat."
+    },
+    {
+      "layout": "feature-grid",
+      "eyebrow": "Answer first",
+      "heading": "Three findings decide how we source jasmine and rose from 2027",
+      "columns": 3,
+      "cards": [
+        {
+          "icon": "fa-solid fa-seedling",
+          "title": "Carbon",
+          "body": "Regenerative plots gained 3.8 t of soil carbon per hectare; conventional plots gained 0.4 t."
+        },
+        {
+          "icon": "fa-solid fa-scale-balanced",
+          "title": "Yield",
+          "body": "Flower yield fell 11% in year one and only 3% in year two. Oil quality did not change."
+        },
+        {
+          "icon": "fa-solid fa-leaf",
+          "title": "Practice",
+          "body": "Cover crops drove 41% of the carbon gain, more than compost or reduced tillage."
+        }
+      ]
+    },
+    {
+      "layout": "two-column",
+      "eyebrow": "The question",
+      "heading": "We claim regenerative sourcing, so we had to measure the soil",
+      "ratio": "3-2",
+      "body": "Situation: 212 farms supply our jasmine and rose.\nComplication: our impact claims rested on supplier surveys, not soil.",
+      "aside": "Question: does regenerative farming store carbon, and what does it cost growers?"
+    },
+    {
+      "layout": "stat-row",
+      "eyebrow": "Method",
+      "heading": "Method: paired plots, sampled every six months",
+      "stats": [
+        {
+          "value": "48",
+          "label": "Plots: 8 regenerative and 8 conventional per region"
+        },
+        {
+          "value": "3",
+          "label": "Regions: Grasse, Madurai, Isparta"
+        },
+        {
+          "value": "1,152",
+          "label": "Soil cores, 0–30 cm, Oct 2024 to Sep 2026"
+        }
+      ]
+    },
+    {
+      "layout": "image-hero",
+      "eyebrow": "What the soil showed",
+      "heading": "Pull a core from each plot and the carbon band is visible",
+      "lead": "Two cores from Isparta, September 2026. Amber marks carbon-rich soil.",
+      "image": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201600%20600%22%3E%3Crect%20width%3D%221600%22%20height%3D%22600%22%20fill%3D%22%230f0f0f%22%2F%3E%3Cg%20font-family%3D%22IBM%20Plex%20Sans%2C%20Helvetica%2C%20Arial%2C%20sans-serif%22%20font-size%3D%2226%22%20fill%3D%22%239a9590%22%3E%3Ctext%20x%3D%22200%22%20y%3D%22152%22%20fill%3D%22%23e8e4df%22%3ERegenerative%20%C2%B7%20Isparta%20plot%206%20%C2%B7%20carbon-rich%20to%2014%20cm%3C%2Ftext%3E%3Ctext%20x%3D%221400%22%20y%3D%22152%22%20text-anchor%3D%22end%22%20fill%3D%22%23d4a574%22%3E%2B3.7%20t%20C%2Fha%3C%2Ftext%3E%3Crect%20x%3D%22200%22%20y%3D%22165%22%20width%3D%221200%22%20height%3D%2280%22%20rx%3D%2240%22%20fill%3D%22%234a4540%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22165%22%20width%3D%22560%22%20height%3D%2280%22%20rx%3D%2240%22%20fill%3D%22%23d4a574%22%2F%3E%3Crect%20x%3D%22700%22%20y%3D%22165%22%20width%3D%2260%22%20height%3D%2280%22%20fill%3D%22%23d4a574%22%2F%3E%3Cg%20stroke%3D%22%235a3a20%22%20stroke-width%3D%223%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M240%20190%20H640%20M260%20212%20H720%20M250%20230%20H560%20M420%20212%20L480%20190%22%2F%3E%3C%2Fg%3E%3Ctext%20x%3D%22200%22%20y%3D%22292%22%20fill%3D%22%23e8e4df%22%3EConventional%20%C2%B7%20Isparta%20plot%2011%20%C2%B7%20carbon-rich%20to%204%20cm%3C%2Ftext%3E%3Ctext%20x%3D%221400%22%20y%3D%22292%22%20text-anchor%3D%22end%22%20fill%3D%22%23e8e4df%22%3E%2B0.5%20t%20C%2Fha%3C%2Ftext%3E%3Crect%20x%3D%22200%22%20y%3D%22305%22%20width%3D%221200%22%20height%3D%2280%22%20rx%3D%2240%22%20fill%3D%22%234a4540%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22305%22%20width%3D%22160%22%20height%3D%2280%22%20rx%3D%2240%22%20fill%3D%22%23d4a574%22%2F%3E%3Crect%20x%3D%22320%22%20y%3D%22305%22%20width%3D%2240%22%20height%3D%2280%22%20fill%3D%22%23d4a574%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22420%22%20font-size%3D%2222%22%3E0%20cm%3C%2Ftext%3E%3Ctext%20x%3D%221400%22%20y%3D%22420%22%20font-size%3D%2222%22%20text-anchor%3D%22end%22%3E30%20cm%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+      "imageAlt": "Two soil cores laid flat: the regenerative core is carbon-rich for the first 14 cm with roots; the conventional core for only 4 cm."
+    },
+    {
+      "layout": "chart",
+      "eyebrow": "Finding 1 · Carbon",
+      "heading": "Regenerative plots gained 3.8 t of soil carbon per hectare, conventional 0.4 t",
+      "chartType": "bar",
+      "categories": [
+        "Grasse",
+        "Madurai",
+        "Isparta",
+        "All regions"
+      ],
+      "series": [
+        {
+          "name": "Regenerative (t C/ha)",
+          "values": [
+            3.1,
+            4.6,
+            3.7,
+            3.8
+          ]
+        },
+        {
+          "name": "Conventional (t C/ha)",
+          "values": [
+            0.2,
+            0.5,
+            0.5,
+            0.4
+          ]
+        }
+      ],
+      "showLegend": true,
+      "showValues": true,
+      "lead": "Change in soil organic carbon, 0–30 cm, Oct 2024 to Sep 2026. n = 48 plots, 1,152 cores. Source: Nightbloom Soil Study."
+    },
+    {
+      "layout": "quote",
+      "quote": "The first year I lost flowers and slept badly. This spring the soil held water through the heatwave, and my neighbours asked what I had changed.",
+      "by": "Kavitha Rajan, jasmine grower, Madurai, regenerative plot 14"
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Finding 2 · Yield",
+      "heading": "The yield cost fell from 11% to 3% in year two",
+      "columns": [
+        "Measure",
+        "Year 1 vs conventional",
+        "Year 2 vs conventional"
+      ],
+      "rows": [
+        [
+          "Flower yield, kg per ha",
+          "−11%",
+          "−3%"
+        ],
+        [
+          "Absolute oil per kg of flowers",
+          "+1%",
+          "0%"
+        ],
+        [
+          "Grower cost per kg of flowers",
+          "+14%",
+          "+4%"
+        ],
+        [
+          "Scent profile (GC-MS match)",
+          "98%",
+          "99%"
+        ]
+      ]
+    },
+    {
+      "layout": "chart",
+      "eyebrow": "Finding 3 · Practice",
+      "heading": "Cover crops drove 41% of the carbon gain, ahead of compost",
+      "chartType": "horizontal-bar",
+      "categories": [
+        "Cover crops",
+        "Compost",
+        "Reduced tillage",
+        "Hedgerows"
+      ],
+      "series": [
+        {
+          "name": "Share of carbon gain (%)",
+          "values": [
+            41,
+            27,
+            19,
+            13
+          ]
+        }
+      ],
+      "showValues": true,
+      "lead": "Share of the regenerative carbon gain explained by each practice, mixed-effects model, n = 24 regenerative plots."
+    },
+    {
+      "layout": "comparison",
+      "eyebrow": "What surprised us",
+      "heading": "Cheap cover crops beat costly compost, and dry Isparta beat wet Grasse",
+      "leftLabel": "We expected",
+      "left": "Compost would drive most of the gain.\nRainy Grasse would store the most carbon.\nYield would fall 15% or more.",
+      "rightLabel": "We found",
+      "right": "Cover crops drove 41%, compost 27%.\nIsparta gained 3.7 t, Grasse 3.1 t.\nYield fell 11%, then 3%.",
+      "emphasis": "right"
+    },
+    {
+      "layout": "section",
+      "number": "02",
+      "heading": "How far to trust it, and what to do",
+      "lead": "The caveats come before the recommendations."
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Limits",
+      "heading": "Confidence is high for the direction and moderate for the size",
+      "columns": [
+        "Limit",
+        "Effect on the result",
+        "Confidence"
+      ],
+      "rows": [
+        [
+          "Sampled 0–30 cm only",
+          "May overstate the net gain",
+          "Moderate"
+        ],
+        [
+          "24 months is short",
+          "Gains may slow after year 3",
+          "Moderate"
+        ],
+        [
+          "8 plots per arm per region",
+          "Wide range by region",
+          "Moderate"
+        ],
+        [
+          "Direction of effect",
+          "Same in all 3 regions",
+          "High"
+        ]
+      ]
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Recommendations",
+      "heading": "We recommend cover crops first, because they give the most carbon per euro",
+      "items": [
+        {
+          "rank": "1",
+          "label": "Fund cover crops on all 212 supplier farms by 2028",
+          "value": "€1.3M"
+        },
+        {
+          "rank": "2",
+          "label": "Pay a 4% price premium through the year-one yield dip",
+          "value": "€0.8M"
+        },
+        {
+          "rank": "3",
+          "label": "Extend sampling to 60 cm and 5 years on 24 plots",
+          "value": "€0.3M"
+        }
+      ]
+    },
+    {
+      "layout": "closing",
+      "eyebrow": "Decision needed today",
+      "heading": "Approve the €2.4M transition fund so every farm stores carbon by 2028",
+      "lead": "Approval today lets cover-crop seed reach growers before the March sowing window.",
+      "actions": [
+        {
+          "label": "Approve the fund",
+          "style": "solid",
+          "icon": "fa-solid fa-check"
+        },
+        {
+          "label": "Read the full study",
+          "style": "outline",
+          "icon": "fa-solid fa-book-open"
+        }
+      ],
+      "notes": "€1.3M + €0.8M + €0.3M = €2.4M. If asked about the limits, return to slide 12."
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-theme="engraving">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pilot results report</title>
+  <link rel="stylesheet" href="naimi-kit/kit.css">
+  <link rel="stylesheet" href="assets/art/theme.css">
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <main id="deck" hidden>
+
+    <!-- Slide 1 — Pilot results -->
+    <section class="art-cover cover" data-nk-slide="pilot-summary">
+      <img class="art-plate art-plate--bleed" src="assets/art/plates/hero.webp" alt="" data-animate="scale">
+      <div class="art-scrim" aria-hidden="true"></div>
+      <div class="art-content cover-wrap">
+        <div class="cover-top" data-animate="up">
+          <span class="art-chip">Pilot complete</span>
+        </div>
+        <div class="cover-main">
+          <h1 class="art-display" data-animate="up-lg" data-delay="0.1">Pilot results for <em data-nk-text="companyName" data-nk-fallback="the client"></em></h1>
+          <p class="hero-meta" data-animate="up" data-delay="0.2">
+            <span data-nk-text="periodLabel" data-nk-fallback="the last 6 weeks"></span><span data-nk-hide-empty="managerName"> · report by <span data-nk-text="managerName"></span></span>
+          </p>
+        </div>
+        <ol class="cover-legend" data-stagger="0.09" data-stagger-base="0.3">
+          <li class="legend-item" data-animate="up">
+            <span class="legend-no">I</span>
+            <div>
+              <p class="art-leader"><span class="legend-label">Order-processing time</span><strong class="legend-value" id="hero-response-delta">−79%</strong></p>
+              <p class="legend-sub" id="hero-response-values">14 min → 3 min</p>
+            </div>
+          </li>
+          <li class="legend-item" data-animate="up">
+            <span class="legend-no">II</span>
+            <div>
+              <p class="art-leader"><span class="legend-label">Tickets auto-resolved</span><strong class="legend-value" id="hero-conv-delta">+239%</strong></p>
+              <p class="legend-sub" id="hero-conv-values">18% → 61%</p>
+            </div>
+          </li>
+          <li class="legend-item" data-animate="up">
+            <span class="legend-no">III</span>
+            <div>
+              <p class="art-leader"><span class="legend-label">Orders processed</span><strong class="legend-value" id="hero-dialogs">9,200</strong></p>
+              <p class="legend-sub">during the pilot</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Slide 2 — Before and after metrics -->
+    <section class="art-paper quiet metrics" data-nk-slide="before-after">
+      <div class="wrap">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip"><span class="chip-no">01</span>Key metrics</p>
+          <h2 class="art-display">What changed during the pilot</h2>
+          <p class="head-copy">Fine-tune the numbers right in the meeting — the report recalculates and the values save.</p>
+        </header>
+        <div class="metrics-layout">
+          <div class="panel fields-panel" data-animate="left" data-delay="0.1">
+            <p class="panel-title">Actual values</p>
+            <div class="range-field">
+              <div class="range-head"><label for="response-before-range">Processing time before, min</label><span id="response-before-display">14</span></div>
+              <div class="range-controls"><input id="response-before-range" type="range" min="1" max="30" step="1" value="14" data-nk-field="responseMinBefore"><input aria-label="Processing time before, min" type="number" min="1" max="30" step="1" value="14" data-nk-field="responseMinBefore"></div>
+            </div>
+            <div class="range-field range-positive">
+              <div class="range-head"><label for="response-after-range">Processing time after, min</label><span id="response-after-display">3</span></div>
+              <div class="range-controls"><input id="response-after-range" type="range" min="1" max="30" step="1" value="3" data-nk-field="responseMinAfter"><input aria-label="Processing time after, min" type="number" min="1" max="30" step="1" value="3" data-nk-field="responseMinAfter"></div>
+            </div>
+            <div class="range-field">
+              <div class="range-head"><label for="conv-before-range">Auto-resolved before, %</label><span id="conv-before-display">18%</span></div>
+              <div class="range-controls"><input id="conv-before-range" type="range" min="0" max="100" step="1" value="18" data-nk-field="convBefore"><input aria-label="Auto-resolved before, %" type="number" min="0" max="100" step="1" value="18" data-nk-field="convBefore"></div>
+            </div>
+            <div class="range-field range-positive">
+              <div class="range-head"><label for="conv-after-range">Auto-resolved after, %</label><span id="conv-after-display">61%</span></div>
+              <div class="range-controls"><input id="conv-after-range" type="range" min="0" max="100" step="1" value="61" data-nk-field="convAfter"><input aria-label="Auto-resolved after, %" type="number" min="0" max="100" step="1" value="61" data-nk-field="convAfter"></div>
+            </div>
+          </div>
+          <div class="comparison-column">
+            <article class="panel comparison" data-animate="right" data-delay="0.2">
+              <div class="comparison-head"><h3>Order-processing time</h3><span class="badge badge-sm badge-positive" id="response-badge">−79%</span></div>
+              <div class="before-after">
+                <div class="value-card value-before"><p>Before</p><strong class="art-num" id="response-before-card">14 min</strong></div>
+                <span class="comparison-arrow" aria-hidden="true">→</span>
+                <div class="value-card value-after"><p>After</p><strong class="art-num" id="response-after-card">3 min</strong></div>
+              </div>
+            </article>
+            <article class="panel comparison" data-animate="right" data-delay="0.3">
+              <div class="comparison-head"><h3>Support tickets auto-resolved</h3><span class="badge badge-sm badge-positive" id="conv-badge">+239%</span></div>
+              <div class="before-after">
+                <div class="value-card value-before"><p>Before</p><strong class="art-num" id="conv-before-card">18%</strong></div>
+                <span class="comparison-arrow" aria-hidden="true">→</span>
+                <div class="value-card value-after"><p>After</p><strong class="art-num" id="conv-after-card">61%</strong></div>
+              </div>
+            </article>
+            <p class="facts-hint" data-animate="up" data-delay="0.45">The "after" values save to the client profile — the next proposal starts from these numbers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 — Auto-resolution trend -->
+    <section class="art-paper mid trend" data-nk-slide="auto-resolution-trend">
+      <div class="wrap">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip"><span class="chip-no">02</span>Trend</p>
+          <h2 class="art-display">Auto-resolution climbed every week</h2>
+        </header>
+        <img class="art-band" src="assets/art/plates/band.webp" alt="" data-animate="up" data-delay="0.1">
+        <div class="dynamics-layout">
+          <div class="panel chart-panel" data-animate="up-lg" data-delay="0.15">
+            <p class="panel-title">Tickets auto-resolved, % by week</p>
+            <svg id="resolution-chart" viewBox="0 0 720 260" role="img" aria-label="Weekly auto-resolution trend">
+              <g class="chart-grid"></g>
+              <g class="chart-bars"></g>
+            </svg>
+          </div>
+          <div class="influence" data-animate="right" data-delay="0.3">
+            <h3>What drove it</h3>
+            <ol class="bullets">
+              <li class="bullet"><span class="bullet-no">1</span><span>Weeks 1–2: connected the order and support systems, mapped the base workflows</span></li>
+              <li class="bullet"><span class="bullet-no">2</span><span>Weeks 3–4: tuned the automation on real tickets and edge cases</span></li>
+              <li class="bullet"><span class="bullet-no">3</span><span>Weeks 5–6: auto-routing and auto-replies took over the repetitive volume</span></li>
+            </ol>
+            <p class="chart-hint">The chart is built from the values on the previous slide — change them and the trend recalculates.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4 — Dollar impact -->
+    <section class="art-paper quiet money" data-nk-slide="labor-savings">
+      <img class="art-spot spot-quill" src="assets/art/plates/spot-2.webp" alt="" data-animate="scale" data-delay="0.5">
+      <div class="wrap">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip"><span class="chip-no">03</span>Dollar impact</p>
+          <h2 class="art-display">What faster processing saves you</h2>
+        </header>
+        <div class="money-layout">
+          <div class="panel fields-panel money-fields" data-animate="left" data-delay="0.1">
+            <p class="panel-title">Assumptions</p>
+            <div class="range-field">
+              <div class="range-head"><label for="dialogs-range">Orders processed during the pilot</label><span id="dialogs-display">9,200</span></div>
+              <div class="range-controls"><input id="dialogs-range" type="range" min="100" max="50000" step="100" value="9200" data-nk-field="dialogsTotal"><input aria-label="Orders processed during the pilot" type="number" min="100" max="50000" step="100" value="9200" data-nk-field="dialogsTotal"></div>
+            </div>
+            <div class="range-field">
+              <div class="range-head"><label for="rate-range">Fully-loaded labor rate, $/hr</label><span id="rate-display">$32</span></div>
+              <div class="range-controls"><input id="rate-range" type="range" min="15" max="120" step="1" value="32" data-nk-field="avgCheck"><input aria-label="Fully-loaded labor rate, $/hr" type="number" min="15" max="120" step="1" value="32" data-nk-field="avgCheck"></div>
+            </div>
+            <p class="calc-hint">Processing time comes from the metrics slide: <span id="money-response-before">14</span> min → <span id="money-response-after">3</span> min per order. Cost per order: <span id="cost-before">$7</span> → <span id="cost-after">$2</span>.</p>
+          </div>
+          <ol class="money-stats">
+            <li class="stat" data-animate="up" data-delay="0.2"><p class="stat-label">Hours saved during the pilot</p><p class="stat-value art-num" id="hours-saved">+1,687 hrs</p><p class="stat-sub" id="pilot-savings">$53,973 in labor saved</p></li>
+            <li class="stat stat-positive" data-animate="up" data-delay="0.3"><p class="stat-label">Per month</p><p class="stat-value art-num" id="monthly-savings">+$35,982</p><p class="stat-sub">at the current order volume</p></li>
+            <li class="stat stat-positive" data-animate="up" data-delay="0.4"><p class="stat-label">Annualized</p><p class="stat-value art-num" id="yearly-savings">+$431,787</p><p class="stat-sub">before any growth in order volume</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 — Takeaways and recommendations -->
+    <section class="art-field loud close" data-nk-slide="rollout-plan">
+      <img class="art-spot art-sticker spot-key" src="assets/art/plates/spot-3.webp" alt="" data-animate="scale" data-delay="0.5">
+      <div class="wrap">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip"><span class="chip-no">04</span>Takeaways &amp; recommendations</p>
+          <h2 class="art-display">The pilot proved out — we recommend a <span class="art-mark">full rollout</span></h2>
+        </header>
+        <div class="conclusion-grid" data-stagger="0.1" data-stagger-base="0.1">
+          <article class="content-card" data-animate="up"><h3>Speed</h3><p>Orders clear in minutes, not the better part of an hour — fewer bottlenecks and less overtime at peak.</p></article>
+          <article class="content-card" data-animate="up"><h3>Deflection</h3><p>Auto-resolution held steady: the back half of the pilot stayed well above the first.</p></article>
+          <article class="content-card" data-animate="up"><h3>The team</h3><p>The ops team is off the repetitive tickets and focused on the exceptions that actually need a human.</p></article>
+        </div>
+        <div class="rollout-layout">
+          <div class="panel rollout" data-animate="up" data-delay="0.35">
+            <p class="panel-title">Full-rollout plan for <span data-nk-text="companyName" data-nk-fallback="your company"></span></p>
+            <ol class="rollout-steps">
+              <li><strong>Week 1</strong><p>Move the pilot workflow to production and roll out to the returns team next</p></li>
+              <li><strong>Weeks 2–3</strong><p>Connect your ERP and inventory feed, and stand up reporting for team leads</p></li>
+              <li><strong>Week 4</strong><p>Checkpoint: reconcile the metrics against your quarterly targets</p></li>
+            </ol>
+          </div>
+          <div class="next-step" data-animate="up" data-delay="0.45">
+            <span class="art-chip">Next step</span>
+            <p>Lock the rollout terms on a call with <span data-nk-text="managerName" data-nk-fallback="your account lead"></span>. Every number in this report is already saved — the contract will be built from them.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="naimi-kit/kit.js" defer></script>
+  <script src="deck.js" defer></script>
+</body>
+</html>

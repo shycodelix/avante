@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" data-theme="sky-oil">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Investor pitch deck</title>
+  <link rel="stylesheet" href="naimi-kit/kit.css">
+  <link rel="stylesheet" href="assets/art/theme.css">
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <main id="deck" hidden>
+
+    <!-- Slide 1 — Investor pitch -->
+    <section class="art-cover cover" data-nk-slide="hero">
+      <img class="art-plate art-plate--bleed" src="assets/art/plates/hero.webp" alt="" style="--art-focus: center 35%" data-animate="scale">
+      <div class="art-scrim is-bottom" aria-hidden="true"></div>
+      <div class="art-content cover-wrap">
+        <div class="cover-block">
+          <p class="art-chip" data-animate="up">Seed round · prepared for <span data-nk-text="companyName" data-nk-fallback="a future partner"></span></p>
+          <h1 class="art-display" data-animate="up-lg" data-delay="0.1">Loop</h1>
+          <p class="lead" data-animate="up" data-delay="0.22">The returns-management platform for e-commerce brands: turn returns into exchanges, recover margin, and keep customers instead of losing them at checkout.</p>
+          <div class="cover-stats" data-animate="up" data-delay="0.35">
+            <div class="cover-stat"><p class="stat-label">MRR</p><p class="stat-value">$46K</p></div>
+            <div class="cover-stat"><p class="stat-label">MRR growth, 12 mo</p><p class="stat-value">5.8×</p></div>
+            <div class="cover-stat"><p class="stat-label">Brands on the platform</p><p class="stat-value">47</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2 — Problem and solution -->
+    <section class="art-paper quiet problem" data-nk-slide="problem-solution">
+      <div class="wrap wrap-wide">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip">Problem → solution</p>
+          <h2 class="art-display">Every return is a <em>refund</em> waiting to happen</h2>
+        </header>
+        <div class="problem-grid">
+          <article class="problem-col" data-animate="left" data-delay="0.15">
+            <p class="col-label">Today</p>
+            <ul class="col-list">
+              <li>Returns cost online brands 15–20% of revenue — and most of it leaves as a refund, never a re-purchase</li>
+              <li>Returned inventory sits in limbo: on average 24% is never resold, tying up working capital</li>
+              <li>Support teams handle returns by hand across email, spreadsheets, and store credit — slow and error-prone</li>
+            </ul>
+          </article>
+          <article class="problem-col is-solution" data-animate="right" data-delay="0.3">
+            <p class="col-label">With Loop</p>
+            <ul class="col-list">
+              <li>A branded self-service portal that steers shoppers to exchanges and store credit first</li>
+              <li>Automated routing, restocking, and refunds — one rule engine instead of manual case work</li>
+              <li>Live in 2 weeks on Shopify or your existing stack, no re-platforming required</li>
+            </ul>
+          </article>
+        </div>
+        <p class="why-now" data-animate="up" data-delay="0.5">Why now: online returns hit an all-time high, shipping costs keep climbing, and shoppers expect a one-tap returns experience — brands can no longer absorb this by hand.</p>
+      </div>
+    </section>
+
+    <!-- Slide 3 — Market -->
+    <section class="art-paper quiet market" data-nk-slide="market">
+      <div class="wrap">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip">Market</p>
+          <div class="heading-row">
+            <h2 class="art-display">Returns are growing faster than brands can handle</h2>
+            <p class="trend">+22% a year</p>
+          </div>
+        </header>
+        <div class="market-layers">
+          <article class="market-layer layer-tam" data-animate="left" data-delay="0.15"><span class="layer-label">TAM</span><span class="layer-value">$8.5B</span><span class="layer-note">post-purchase &amp; returns software for US e-commerce</span></article>
+          <article class="market-layer layer-sam" data-animate="left" data-delay="0.3"><span class="layer-label">SAM</span><span class="layer-value">$2.4B</span><span class="layer-note">DTC brands doing 100+ orders a day</span></article>
+          <article class="market-layer layer-som" data-animate="left" data-delay="0.45"><span class="layer-label">SOM</span><span class="layer-value">$310M</span><span class="layer-note">reachable in 4 years at current unit economics</span></article>
+        </div>
+        <div class="market-stats" data-animate="up" data-delay="0.6">
+          <article class="market-stat"><p class="art-num">$890B</p><p>in US goods returned every year</p></article>
+          <article class="market-stat"><p class="art-num">70%</p><p>of shoppers check the return policy before they buy</p></article>
+          <article class="market-stat"><p class="art-num">3×</p><p>more likely to re-order after a smooth exchange</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4 — Traction -->
+    <section class="art-paper mid traction" data-nk-slide="traction">
+      <img class="art-band" src="assets/art/plates/band.webp" alt="" data-animate="up">
+      <div class="wrap">
+        <header class="slide-head" data-animate="up" data-delay="0.1">
+          <p class="art-chip">Traction</p>
+          <h2 class="art-display">MRR up <em>5.8×</em> in twelve months</h2>
+        </header>
+        <article class="chart-card" data-animate="up" data-delay="0.25">
+          <svg viewBox="0 0 640 200" role="img" aria-label="MRR growth by month">
+            <defs><linearGradient id="mrrFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--nk-accent)" stop-opacity="0.45"></stop><stop offset="100%" stop-color="var(--nk-accent)" stop-opacity="0.04"></stop></linearGradient></defs>
+            <polygon points="8,192 8,160 64.72727272727272,152 121.45454545454545,140 178.1818181818182,128 234.9090909090909,116 291.6363636363636,100 348.3636363636364,83.99999999999999 405.09090909090907,68 461.8181818181818,52 518.5454545454545,36 575.2727272727273,20 632,8 632,192" fill="url(#mrrFill)"></polygon>
+            <polyline points="8,160 64.72727272727272,152 121.45454545454545,140 178.1818181818182,128 234.9090909090909,116 291.6363636363636,100 348.3636363636364,83.99999999999999 405.09090909090907,68 461.8181818181818,52 518.5454545454545,36 575.2727272727273,20 632,8" fill="none" stroke="var(--art-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <g class="chart-points"><circle cx="8" cy="160" r="3"></circle><circle cx="64.72727272727272" cy="152" r="3"></circle><circle cx="121.45454545454545" cy="140" r="3"></circle><circle cx="178.1818181818182" cy="128" r="3"></circle><circle cx="234.9090909090909" cy="116" r="3"></circle><circle cx="291.6363636363636" cy="100" r="3"></circle><circle cx="348.3636363636364" cy="83.99999999999999" r="3"></circle><circle cx="405.09090909090907" cy="68" r="3"></circle><circle cx="461.8181818181818" cy="52" r="3"></circle><circle cx="518.5454545454545" cy="36" r="3"></circle><circle cx="575.2727272727273" cy="20" r="3"></circle><circle class="last-point" cx="632" cy="8" r="5"></circle></g>
+          </svg>
+          <div class="chart-labels"><span>Jul · $8K</span><span>Jun · $46K</span></div>
+        </article>
+        <div class="traction-stats" data-animate="up" data-delay="0.4">
+          <article class="metric-card"><p>Net revenue retention</p><strong>124%</strong></article>
+          <article class="metric-card"><p>Logo churn</p><strong>1.8%</strong><span>per month</span></article>
+          <article class="metric-card"><p>CAC payback</p><strong>7 mo</strong></article>
+          <article class="metric-card metric-positive"><p>Trial → contract</p><strong>71%</strong></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 — Round -->
+    <section class="art-paper quiet round" data-nk-slide="round">
+      <div class="wrap">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip">Round</p>
+          <div class="heading-row round-heading">
+            <h2 class="art-display">Raising <em>$2.5M</em></h2>
+            <p class="round-meta">$10M pre-money<span id="closing-wrap" hidden> · closing by <strong id="closing-date" data-nk-slot="roundClosing"></strong></span></p>
+          </div>
+        </header>
+        <div class="round-grid">
+          <article class="round-card" data-animate="up" data-delay="0.15">
+            <p class="col-label">Use of funds</p>
+            <div class="fund-list">
+              <div class="fund-row"><div><span>Product &amp; engineering</span><strong>45%</strong></div><div class="fund-track"><span style="width:45%" data-animate="left" data-delay="0.3"></span></div></div>
+              <div class="fund-row"><div><span>Sales &amp; marketing</span><strong>35%</strong></div><div class="fund-track"><span style="width:35%" data-animate="left" data-delay="0.45"></span></div></div>
+              <div class="fund-row"><div><span>Operations &amp; infrastructure</span><strong>20%</strong></div><div class="fund-track"><span style="width:20%" data-animate="left" data-delay="0.6"></span></div></div>
+            </div>
+            <p class="fund-note">This round funds 20 months of growth to operating break-even at current unit economics.</p>
+          </article>
+          <article class="round-card participation-card" data-animate="up" data-delay="0.3">
+            <p class="col-label">Your participation</p>
+            <div class="range-field">
+              <div class="range-head"><label for="ticket-range">Ticket size</label><span id="ticket-display">$250,000</span></div>
+              <div class="range-controls">
+                <input id="ticket-range" type="range" min="50000" max="1000000" step="50000" value="250000" data-nk-field="ticketK">
+                <div class="number-wrap"><input type="number" min="50000" max="1000000" step="50000" value="250000" data-nk-field="ticketK" aria-label="Ticket size"></div>
+              </div>
+            </div>
+            <div class="share-grid"><div><p>Share of round</p><strong id="round-share">10%</strong></div><div><p>Share of company</p><strong id="equity-share">≈2.0%</strong></div></div>
+            <p class="range-hint">Move the slider to your check size — it's saved to this presentation, and we'll pick it up again in the term sheet.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6 — Team and next step -->
+    <section class="art-field loud close" data-nk-slide="team">
+      <img class="art-spot art-spot--sm art-sticker spot-moon" src="assets/art/plates/spot-2.webp" alt="" style="--art-rotate: -4deg" data-animate="scale" data-delay="0.4">
+      <div class="wrap close-wrap">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip">Team</p>
+          <h2 class="art-display">The people behind <span class="art-mark">Loop</span></h2>
+        </header>
+        <div class="team-grid" data-stagger="0.1" data-stagger-base="0.12">
+          <article class="team-card" data-animate="up"><img class="founder-photo art-duotone art-sticker" src="assets/founder-ceo.webp" alt="Sarah Lin, CEO"><h3>Sarah Lin</h3><p class="role">CEO</p><p class="member-note">Ex-Shopify; led post-purchase product for 20k+ merchants</p></article>
+          <article class="team-card" data-animate="up"><img class="founder-photo art-duotone art-sticker" src="assets/founder-cto.webp" alt="Marcus Bell, CTO"><h3>Marcus Bell</h3><p class="role">CTO</p><p class="member-note">Ex-Stripe infrastructure; scaled payments to billions of requests</p></article>
+          <article class="team-card" data-animate="up"><img class="founder-photo art-duotone art-sticker" src="assets/founder-coo.webp" alt="Rachel Ortiz, COO"><h3>Rachel Ortiz</h3><p class="role">COO</p><p class="member-note">2× ops leader; built support &amp; logistics orgs from scratch</p></article>
+        </div>
+        <article class="personal-note" data-nk-hide-empty="personalNote" data-animate="up" data-delay="0.45"><p class="col-label">Why we're talking to <span data-nk-text="companyName" data-nk-fallback="you"></span></p><p data-nk-text="personalNote"></p></article>
+        <div class="next-step" data-animate="up" data-delay="0.6">
+          <div><p class="next-title" id="next-step-title">Next step — 30 minutes with the founders</p><p>We'll walk the product live and open up the metrics and data room.</p></div>
+          <div class="contact-chip"><p data-nk-text="managerName" data-nk-fallback="The Loop team"></p><p data-nk-hide-empty="managerContact"><span data-nk-text="managerContact"></span></p></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="naimi-kit/kit.js" defer></script>
+  <script src="deck.js" defer></script>
+</body>
+</html>

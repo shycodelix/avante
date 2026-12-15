@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>presentation-md comparisons — Hallmark, Gamma, Pitch, Canva, more</title>
+  <meta name="description" content="Craft duels: presentation-md vs Hallmark, frontend-slides, Gamma, Pitch, Canva, Beautiful.ai, Claude Design, md-slides — Title·Bento·Compare proofs vs SaaS and prompt packs." />
+  <link rel="canonical" href="https://presentation-md.vercel.app/vs/" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0B1220" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="presentation-md" />
+  <meta property="og:url" content="https://presentation-md.vercel.app/vs/" />
+  <meta property="og:title" content="presentation-md comparisons — craft duels" />
+  <meta property="og:description" content="Title·Bento·Compare craft duels vs Hallmark, frontend-slides, Gamma, Pitch, Canva, and more." />
+  <meta property="og:image" content="https://presentation-md.vercel.app/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="presentation-md comparisons" />
+  <meta name="twitter:description" content="Craft duels vs Hallmark, frontend-slides, Gamma, Pitch, Canva, and more." />
+  <meta name="twitter:image" content="https://presentation-md.vercel.app/og-image.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --paper:#E8EEF4;--paper2:#DDE5EE;--ink:#0B1220;--ink-light:#4A5568;
+      --rule:rgba(11,18,32,.12);--accent:#FF3B1F;--stage:#0B1220;
+      --display:'Syne','Avenir Next',sans-serif;
+      --sans:'DM Sans','Avenir Next',sans-serif;
+      --mono:'IBM Plex Mono',ui-monospace,monospace;
+    }
+    body{
+      background:var(--paper);
+      color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55;
+      min-height:100vh;-webkit-font-smoothing:antialiased;
+    }
+    a{color:var(--accent)}
+    .container{max-width:1080px;margin:0 auto;padding:0 24px}
+    header{
+      background:var(--stage);color:#fff;padding:52px 0 40px;
+      border-bottom:1px solid color-mix(in srgb,#E8EEF4 18%,transparent);
+    }
+    .brand-line{
+      font-family:var(--display);font-weight:800;font-size:clamp(1.05rem,2.4vw,1.35rem);
+      letter-spacing:-.03em;color:rgba(255,255,255,.92);margin-bottom:10px;
+    }
+    .brand-line span{color:var(--accent)}
+    header h1{
+      font-family:var(--display);font-size:clamp(1.85rem,4.4vw,2.85rem);font-weight:800;
+      line-height:1.06;letter-spacing:-.035em;margin-bottom:14px;max-width:16ch;
+    }
+    header p{font-size:1.02rem;color:rgba(255,255,255,.62);max-width:48ch}
+    .back-link{
+      font-family:var(--mono);font-size:.78rem;letter-spacing:.04em;
+      color:rgba(255,255,255,.45);text-decoration:none;display:inline-block;margin-bottom:24px;
+    }
+    .back-link:hover{color:#fff}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+    .chip{
+      font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+      padding:6px 10px;border:1px solid rgba(255,255,255,.18);border-radius:2px;
+      color:rgba(255,255,255,.7);background:rgba(255,255,255,.04);
+    }
+    .chip strong{color:#fff;font-weight:600}
+
+    .duel-stage{
+      background:var(--stage);padding:28px 0 48px;
+      border-bottom:1px solid color-mix(in srgb,#E8EEF4 14%,transparent);
+    }
+    .duel-label{
+      font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+      color:rgba(232,238,244,.42);margin-bottom:16px;
+    }
+    .wall-shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .wall-shot{
+      margin:0;border:1.5px solid rgba(232,238,244,.2);border-radius:2px;overflow:hidden;background:#05070c;
+    }
+    .wall-shot img{
+      display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:left center;
+    }
+    .wall-shot figcaption{
+      padding:6px 8px 7px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+      color:rgba(232,238,244,.48);border-top:1px solid rgba(232,238,244,.12);
+      background:rgba(232,238,244,.04);
+    }
+    .duel-caption{
+      margin-top:14px;font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+      color:rgba(232,238,244,.5);display:flex;flex-wrap:wrap;gap:8px 18px;
+    }
+    .duel-caption strong{color:rgba(232,238,244,.85);font-weight:600}
+    .duel-caption a{color:#FF8A75}
+
+    section{padding:44px 0 56px}
+    .section-kicker{
+      font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+      color:var(--ink-light);margin-bottom:18px;display:block;
+    }
+    .list{list-style:none;padding:0;margin:0;border-top:1px solid var(--rule)}
+    .list li{border-bottom:1px solid var(--rule)}
+    .list a{
+      display:grid;grid-template-columns:auto 1fr auto;gap:16px 20px;align-items:center;
+      padding:20px 8px;text-decoration:none;color:var(--ink);
+      transition:background .12s ease, color .12s ease;
+    }
+    .list a:hover{background:color-mix(in srgb, var(--paper2) 70%, white);color:var(--ink)}
+    .list a:hover .go{color:var(--accent)}
+    .tag{
+      font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+      color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 35%, var(--rule));
+      padding:5px 8px;border-radius:2px;background:color-mix(in srgb, var(--accent) 8%, transparent);
+      white-space:nowrap;
+    }
+    .list strong{
+      display:block;font-family:var(--display);font-size:1.18rem;margin-bottom:4px;
+      letter-spacing:-.02em;
+    }
+    .list span{font-size:.92rem;color:var(--ink-light);display:block;max-width:52ch}
+    .go{
+      font-family:var(--mono);font-size:14px;color:var(--ink-light);
+      transition:color .12s ease, transform .12s ease;
+    }
+    .list a:hover .go{transform:translateX(3px)}
+    @media (max-width:820px){
+      .wall-shots{gap:5px}
+      .wall-shot figcaption{font-size:9px;padding:4px 5px;letter-spacing:.04em}
+    }
+    @media (max-width:640px){
+      .list a{grid-template-columns:1fr auto;gap:10px 14px}
+      .tag{grid-column:1 / -1}
+      .go{align-self:start}
+    }
+    footer{padding:28px 0 40px;color:var(--ink-light);font-size:.85rem;border-top:1px solid var(--rule)}
+    footer a{color:var(--ink-light)}
+    footer a:hover{color:var(--accent)}
+  </style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <a href="/" class="back-link">← presentation-md</a>
+    <p class="brand-line">presentation-<span>md</span></p>
+    <h1>How we stack up.</h1>
+    <p>Craft duels first — Title·Bento·Compare proofs — then an honest signal grid on each rival.</p>
+    <div class="chips" aria-label="What we beat them on">
+      <span class="chip"><strong>75</strong> theme proofs</span>
+      <span class="chip"><strong>MCP</strong> + Studio</span>
+      <span class="chip"><strong>PPTX</strong> editable</span>
+      <span class="chip"><strong>Deck JSON</strong> schema</span>
+    </div>
+  </div>
+</header>
+
+<div class="duel-stage" aria-label="Craft proof strip">
+  <div class="container">
+    <p class="duel-label">Shared craft floor · Title · Bento · Compare</p>
+    <div class="wall-shots" role="group" aria-label="NovaSpark Title Bento Compare">
+      <figure class="wall-shot">
+        <img src="/previews/wall/novaspark-pitch-title.png" width="1280" height="720" alt="NovaSpark title craft plate" loading="eager" decoding="async" />
+        <figcaption>Title</figcaption>
+      </figure>
+      <figure class="wall-shot">
+        <img src="/previews/wall/novaspark-pitch-bento.png" width="1280" height="720" alt="NovaSpark bento craft plate" loading="eager" decoding="async" />
+        <figcaption>Bento</figcaption>
+      </figure>
+      <figure class="wall-shot">
+        <img src="/previews/wall/novaspark-pitch-compare.png" width="1280" height="720" alt="NovaSpark compare craft plate" loading="eager" decoding="async" />
+        <figcaption>Compare</figcaption>
+      </figure>
+    </div>
+    <p class="duel-caption">
+      <span><strong>presentation-md</strong> · NovaSpark · aurora-glass</span>
+      <span>Same proofs on every duel page — <a href="/#template-wall">full wall</a></span>
+    </p>
+  </div>
+</div>
+
+<section>
+  <div class="container">
+    <span class="section-kicker">Pick a rival</span>
+    <ul class="list">
+      <li>
+        <a href="/vs/hallmark">
+          <span class="tag">Craft rival</span>
+          <span>
+            <strong>vs Hallmark</strong>
+            <span>Page DNA vs deck craft plate — same anti-slop energy, different artifact</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="/vs/frontend-slides">
+          <span class="tag">Direct rival</span>
+          <span>
+            <strong>vs frontend-slides</strong>
+            <span>Title·Bento·Compare proofs + PPTX/MCP/Studio vs discovery-first HTML packs</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="/vs/claude-design">
+          <span class="tag">Labs canvas</span>
+          <span>
+            <strong>vs Claude Design</strong>
+            <span>Open agent Deck JSON + Solstice craft proofs vs Anthropic’s subscription canvas</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="/vs/md-slides">
+          <span class="tag">Markdown</span>
+          <span>
+            <strong>vs md-slides</strong>
+            <span>Schema craft wall vs Markdown-first slide pipelines</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="/vs/beautiful-ai">
+          <span class="tag">Smart SaaS</span>
+          <span>
+            <strong>vs Beautiful.ai</strong>
+            <span>Agent craft proofs vs smart SaaS templates and brand kits</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="/vs/gamma">
+          <span class="tag">AI web app</span>
+          <span>
+            <strong>vs Gamma</strong>
+            <span>Pulse Wrapped craft proofs vs hosted AI presentation SaaS</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="/vs/pitch">
+          <span class="tag">Sales SaaS</span>
+          <span>
+            <strong>vs Pitch</strong>
+            <span>Inkwell craft proofs vs hosted sales-deck SaaS</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="/vs/canva">
+          <span class="tag">Design SaaS</span>
+          <span>
+            <strong>vs Canva</strong>
+            <span>Atelier craft proofs vs template-first design SaaS</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="/vs/tome">
+          <span class="tag">Narrative app</span>
+          <span>
+            <strong>vs Tome</strong>
+            <span>Apsis Mission craft proofs vs AI narrative SaaS</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="/vs/slidev">
+          <span class="tag">Dev MD</span>
+          <span>
+            <strong>vs Slidev</strong>
+            <span>Retronet craft proofs vs hand-authored Markdown/Vue slides</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a href="/vs/marp">
+          <span class="tag">CLI MD</span>
+          <span>
+            <strong>vs Marp</strong>
+            <span>Signalbox craft proofs vs Markdown CLI — plus MD import</span>
+          </span>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+<footer>
+  <div class="container">
+    <a href="/">presentation-md</a> · MIT License ·
+    <a href="https://github.com/isatimur/presentation-md" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
+</body>
+</html>

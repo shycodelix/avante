@@ -1,0 +1,12 @@
+{
+  "name": "fluiddocs-deck-builder",
+  "version": "1.0.0",
+  "description": "Open-source deck builder. Drop in a PDF or PPTX, get back a polished interactive HTML deck. 5 type-correct deck types (pitch, sales, launch, keynote, all-hands), 8 templates, PDF and PPTX import, inline editing, multi-reviewer quality pipeline.",
+  "homepage": "https://github.com/FluidForm-ai/fluiddocs-deck-builder",
+  "license": "MIT",
+  "author": {
+    "name": "FluidDocs",
+    "url": "https://fluiddocs.ai"
+  },
+  "repository": "https://github.com/FluidForm-ai/fluiddocs-deck-builder"
+}
