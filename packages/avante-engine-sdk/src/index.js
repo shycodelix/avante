@@ -28,6 +28,7 @@
      ./fcc            the local Free Claude Code router: models, fallback, picker, limits
      ./artifacts      docs, slides, sheets, dashboards, whiteboards, designs and images
      ./images         full-size image generation and editing on free local lanes
+     ./settings       change app settings and show the result at once
      ./sandbox        the game core as data: scenes, prefabs, rules, level tool
    --------------------------------------------------------------------------- */
 
@@ -63,4 +64,5 @@ export * from "./apps.js";
 export * from "./fcc.js";
 export * from "./artifacts.js";
 export * from "./images.js";
+export * from "./settings.js";
 export * from "./sandbox.js";
