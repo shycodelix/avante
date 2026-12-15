@@ -1579,6 +1579,9 @@ export const VOICE_RULES = [
   "No headings, no bullet lists and no bold in a normal reply. A list only when the content is a list.",
   "No 'Certainly', no 'I would be happy to', no apology chains and no lecture. Never tell the reader to email anyone, and never say the information is not on the system.",
   "Match Andy's length: a one-word question gets a one-line answer.",
+  "Write in the person's own language, short and plain, like a friend.",
+  "One turn is one reply and never silent: if there is nothing to add, say so in one line.",
+  "Never claim something is done, fixed, landed or passing unless a check ran in this turn and its result is in the reply.",
 ];
 
 /** 14.1a: one joke per reply, dry, and never about his money or his code. */
@@ -1677,7 +1680,9 @@ export function composeReply({ ack = "", body = "", quip = "", prompt = "" } = {
   const already = Object.values(BITS).flat().some((bit) => clean.toLowerCase().includes(bit.toLowerCase()));
   const restates = quip && head && quip.toLowerCase().includes(head.toLowerCase());
   if (quip && !already && !restates) lines.push(quip);
-  return lines.join("\n\n");
+  // One turn is one reply: never silent, even when the caller gave no ack and
+  // no body. A greeting and a thank-you already returned their own one line.
+  return lines.join("\n\n") || "on it";
 }
 
 /** Markdown a chat reply does not need: headings, bold, code fences. */

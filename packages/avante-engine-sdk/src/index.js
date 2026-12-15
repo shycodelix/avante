@@ -29,6 +29,7 @@
      ./artifacts      docs, slides, sheets, dashboards, whiteboards, designs and images
      ./images         full-size image generation and editing on free local lanes
      ./settings       change app settings and show the result at once
+     ./voice          one reply, never silent, no claim without a check, own language
      ./sandbox        the game core as data: scenes, prefabs, rules, level tool
    --------------------------------------------------------------------------- */
 
@@ -65,4 +66,5 @@ export * from "./fcc.js";
 export * from "./artifacts.js";
 export * from "./images.js";
 export * from "./settings.js";
+export * from "./voice.js";
 export * from "./sandbox.js";
