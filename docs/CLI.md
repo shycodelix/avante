@@ -97,3 +97,26 @@ card's rotation and disclosure, and a session reloaded from a corrupt store.
 Rust (`verify_secret`, `chunk_reply`, `parse_command`, the allowlist) so the
 two transports cannot drift; the transports themselves — `teloxide` long-polling
 and the site's webhook — read it rather than reimplementing it.
+
+## Video editing (`ava-video`)
+
+Ava's video-editing skill has its own CLI over the vendored clipfarm workspace
+(`vendor/clipfarm`) and FFmpeg:
+
+```sh
+node scripts/ava-video.mjs edit <file or url> [instruction]
+node scripts/ava-video.mjs clip <file or url> <what you want>
+node scripts/ava-video.mjs captions <file or link>
+node scripts/ava-video.mjs reframe <file or link>
+node scripts/ava-video.mjs status [job-id]
+node scripts/ava-video.mjs cancel [job-id]
+node scripts/ava-video.mjs --text "edit this video" --attach /path/clip.mp4
+```
+
+It calls the same `handleVideoRequest` job path as Telegram, the Desktop OS
+chat and the API (`@avante/engine-sdk/video-edit`): same request parser, same
+job id, same status line, progress and logs, same result. A finished edit
+prints the output file followed by one line of what was done; a request with
+no file prints one line asking for one. Jobs and outputs live under
+`~/.avante/video` (`AVANTE_VIDEO_HOME` overrides), and `CLIPFARM_BIN` /
+`CLIPFARM_FFMPEG` select the binaries.

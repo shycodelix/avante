@@ -77,7 +77,7 @@ export function cleanCatchphrases(text = "") {
 
 const TOOL_NARRATION = [
   /\b(?:i(?:'ll| will| am|'m)?\s+)?(?:read(?:ing)?|open(?:ing)?|edit(?:ing)?|writ(?:e|ing)|search(?:ing)?|runn(?:ing)?|execut(?:ing)?|call(?:ing)?|check(?:ing)?)\b[^.\n]{0,70}\b(?:file|folder|directory|branch|path|tool|command|terminal|repo|repository|git|grep|script|\.js|\.mjs|\.ts|\.tsx|\.md|\.json)\b/i,
-  /\b(?:used|using|called|calling)\s+(?:the\s+)?(?:tool|function|command|api)\b/i,
+  /\b(?:used|using|called|calling)\s+(?:the\s+)?(?:[a-z0-9_-]+\s+){0,2}(?:tool|function|command|api)\b/i,
   /\b(?:on|switched to|created|checked out)\s+branch\s+[a-z0-9/_.-]+/i,
   /\b(?:ran|running)\s+`?[a-z0-9 ./_-]+`?/i,
 ];

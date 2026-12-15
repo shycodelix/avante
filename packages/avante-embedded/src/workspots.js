@@ -248,7 +248,8 @@ function decisionCategory(question = "") {
   return "";
 }
 
-const WORDS = (text) => new Set(String(text ?? "").toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 2));
+const QUESTION_WORDS = new Set(["the", "and", "for", "with", "that", "this", "which", "what", "where", "when", "why", "how", "who", "should", "would", "could", "does", "did", "can", "will", "you", "your", "are", "was", "were", "use", "using", "from", "into", "about", "there", "here", "have", "has", "not", "but", "all", "any"]);
+const WORDS = (text) => new Set(String(text ?? "").toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 2 && !QUESTION_WORDS.has(word)));
 
 function knownAnswer(question, known) {
   const qWords = WORDS(question);

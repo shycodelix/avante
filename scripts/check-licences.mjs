@@ -108,17 +108,20 @@ if (MEDIA) {
       problems.push(`${entry.id}: licence "${entry.licence}" must never be adopted (study-only)`);
     }
   }
-  // The clipfarm research record must name the study-only projects — when the
-  // sibling checkout exists. CI runners never have it, so its absence is a
-  // skip with a note, not a failure: the gate still runs everywhere else,
-  // and the Media pipeline notices section below carries the same list.
+  // The clipfarm research record must name the study-only projects. The
+  // vendored copy at vendor/clipfarm is the one this repository can always
+  // read; a sibling checkout is still honoured for a workspace that has one.
+  // When neither exists the check is a skip with a note, not a failure.
   let research = "";
-  const researchPath = join(ROOT, "..", "clipfarm", "docs", "RESEARCH.md");
-  if (existsSync(researchPath)) {
+  const researchPath = [
+    join(ROOT, "vendor", "clipfarm", "docs", "RESEARCH.md"),
+    join(ROOT, "..", "clipfarm", "docs", "RESEARCH.md"),
+  ].find((path) => existsSync(path)) || "";
+  if (researchPath) {
     try {
       research = readFileSync(researchPath, "utf8");
     } catch {
-      problems.push("clipfarm/docs/RESEARCH.md exists but cannot be read");
+      problems.push(`${relative(ROOT, researchPath)} exists but cannot be read`);
     }
     for (const studied of ["reelsaw", "neonclipping", "supoclip"]) {
       if (research && !research.toLowerCase().includes(studied)) {
@@ -126,7 +129,7 @@ if (MEDIA) {
       }
     }
   } else {
-    console.log("licence: no sibling clipfarm checkout — RESEARCH.md check skipped");
+    console.log("licence: no vendored or sibling clipfarm checkout — RESEARCH.md check skipped");
   }
   // The media notices section must name its sources.
   let notices = "";

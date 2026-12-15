@@ -107,6 +107,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- parity test expectations, question words and narration regex (bf2be36)
 - reject out-of-range night picker index; dry run states safety rule (75fe333)
 - mine bulleted IDEA/TODO note lines in night runner (7e65312)
 - pass the beat clock to markWatched (ddde09c)
@@ -221,6 +222,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1bae6e5)
 - rebuild the avante engine (b48ef6a)
 - rebuild the avante engine (032d80a)
 - rebuild the avante engine (53351ae)
@@ -730,4 +732,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1113 commits scanned -->
+<!-- 1116 commits scanned -->

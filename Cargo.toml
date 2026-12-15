@@ -2,8 +2,9 @@
 resolver = "2"
 members = ["crates/avante-cli", "crates/avante-engine", "crates/avante-runtime"]
 # Consumer checkouts cloned for `npm run sync` live here; they are separate
-# workspaces and must never be pulled into this one.
-exclude = [".consumers"]
+# workspaces and must never be pulled into this one. vendor/clipfarm is another
+# repository copied whole: its own workspace, its own build, never a member here.
+exclude = [".consumers", "vendor/clipfarm"]
 
 [profile.release]
 opt-level = "s"

@@ -39,3 +39,15 @@ refuses a prompt from anyone but the owner, one that names a protected path, a
 second running order and a fourth order in an hour. The `Buffy worker` workflow
 writes the order, works on `bot/<slug>`, runs `npm test`, lands it only when the
 gate is green, refreshes `status.json`, and prints the revert line.
+
+## Video editing
+
+`/edit <file or link> [instruction]`, `/clip <url or file> <what you want>`,
+`/captions`, `/reframe`, `/status [job-id]`, `/cancel [job-id]` and `/help` are
+the bot's video-editing commands (skill `video-editing`). A request with a
+message video/document or a URL becomes one queued job through
+`handleVideoRequest` — the same job path as the Desktop OS chat, the CLI
+(`scripts/ava-video.mjs`) and the API. A request with no file asks for one in
+one line; a finished edit returns the file plus a one-line note; `/status`
+shows the queue and `/cancel` stops a job before any output file is written.
+See `docs/video-editing.md`.

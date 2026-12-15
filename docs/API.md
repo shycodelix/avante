@@ -100,3 +100,22 @@ import { createAppShell } from "@avante/app";
   Rules are typed data (`spawn`/`move`/`interact`/`trigger`) over `createBus()`.
 - Example space: `examples/sandbox-space/` (`node examples/sandbox-space/serve.mjs`);
   capture gate in CI at 390 and 1440, DPR 2.
+
+## Ava's video editing (`@avante/engine-sdk/video-edit`)
+
+- `parseVideoRequest(input)` → `{ kind, source, instruction, args, missingSource }`
+  for `/edit`, `/clip`, `/captions`, `/reframe`, `/status`, `/cancel`, and plain
+  phrases "edit this video", "cut a clip from this", "add captions"; `null` for
+  an ordinary prompt. No file answers `VIDEO_ASK_FOR_FILE` in one line.
+- `createVideoQueue({ runner, writeOutput, now })` → `enqueue`, `run`, `cancel`,
+  `status`, `get`, `list`. Every job has an id, a status line, progress, logs,
+  the finished output and a one-line note; a failure records a plain error; a
+  cancelled job never writes an output file.
+- `handleVideoRequest(input, { queue })` is the one path; `telegramVideoUpdate`,
+  `desktopVideoLine`, `cliVideoInvoke` and `videoApiHandler` are thin entry
+  adapters that all call it.
+- `planVideoJob(request, { outDir, projectId })` returns the clipfarm/ffmpeg
+  steps; `VIDEO_CATEGORIES` and `VIDEO_REJECTED` record the free tools picked
+  and the licence-barred ones left out (Remotion and noncommercial licences).
+- `scripts/ava-video.mjs` is the CLI; `vendor/clipfarm` is clipfarm's own
+  workspace; see `docs/video-editing.md`.

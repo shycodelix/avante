@@ -31,6 +31,7 @@ import {
   createStore,
   createTaskScheduler,
   createTelemetrySocket,
+  createVideoQueue,
   createWorkerPool,
   describeStreamPlan,
   detectBackend,
@@ -40,9 +41,11 @@ import {
   heightCm,
   isVisible,
   normalizeMove,
+  parseVideoRequest,
   peaks,
   pixelSize,
   planStream,
+  planVideoJob,
   prefersReducedMotion,
   readInChunks,
   resolutionScale,
@@ -64,6 +67,7 @@ import {
   toTransferable,
   validateCatalog,
   validateManifest,
+  videoHelpText,
 } from "@avante/sdk";
 import type {
   AssetPool,
@@ -229,6 +233,12 @@ export async function exercise(): Promise<number> {
   const firstFade: number = streaming.load[0]?.fade ?? 0;
   const pressure = governor.observeStream({ deferred: 0, queued: 1, budget: 4 });
 
+  // Video editing: the request parses, the job plan is typed and the queue is a queue.
+  const videoRequest = parseVideoRequest("/edit /tmp/clip.mp4 make it 30 seconds", { attachments: [] });
+  const videoPlan = planVideoJob(videoRequest, { outDir: "out" });
+  const videoQueue = createVideoQueue({ runner: async () => ({ ok: true, outputs: [] }) });
+  const videoLine: string = videoHelpText();
+
   // Touch the remaining values so nothing above is merely declared.
   return (
     backend.length + target + (shot ? 1 : 0) + (sighted ? 1 : 0) + fan.length + (state ? state.ticks : 0) +
@@ -245,6 +255,7 @@ export async function exercise(): Promise<number> {
     (moduleHeight ?? 0) + (moduleDigest ?? 0) + (moduleSector ? moduleSector.props : 0) +
     vertexHeights.length + (closest ? closest[1].yCm : 0) + (moduleBiome ?? 0) +
     summaryFieldCount + propBoxes.length + propBox[1][1] + (picked ? picked.yCm : 0) +
-    sweptProps.length + (pickedByEngine ? 1 : 0) + originIsTuple[0] + originIsNotTuple.length
+    sweptProps.length + (pickedByEngine ? 1 : 0) + originIsTuple[0] + originIsNotTuple.length +
+    videoPlan.steps.length + videoLine.length + (videoRequest ? 1 : 0) + videoQueue.list().length
   );
 }

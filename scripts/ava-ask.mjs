@@ -1,0 +1,165 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   ava-ask — search the local knowledge index and answer with sources.
+
+     node scripts/ava-ask.mjs build [--root DIR] [--night-dir DIR]
+     node scripts/ava-ask.mjs search "where does the site deploy" [--limit 6]
+     node scripts/ava-ask.mjs ask "where does the site deploy" [--json]
+
+   The index covers docs, live lessons, reviewed feeds, past reports, roadmap
+   rows and docs/andrew-rules.md. Search is local and free: BM25 plus a local
+   feature-hash embedding, no model and no network. Every fact in an answer
+   names its source; a question with no source makes no claim.
+
+   Every command reads docs/andrew-rules.md first and returns the rules block
+   with the result.
+   --------------------------------------------------------------------------- */
+
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  KNOWLEDGE_INDEX_PATH,
+  answerQuestion,
+  buildKnowledgeIndex,
+  indexFromJson,
+  indexSummary,
+  indexToJson,
+  searchKnowledge,
+} from "../packages/avante-engine-sdk/src/ava-index.js";
+import { collectKnowledgeIndex, collectKnowledgeParts } from "./lib/knowledge-sources.mjs";
+import { readEntryContext, readIf, writeAt } from "./lib/ava-entry.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+function flag(argv, name, fallback = "") {
+  const at = argv.indexOf(`--${name}`);
+  if (at < 0) return fallback;
+  const next = argv[at + 1];
+  return next && !next.startsWith("--") ? next : fallback;
+}
+const has = (argv, name) => argv.includes(`--${name}`);
+const words = (argv) => {
+  const valueFlags = new Set(["root", "night-dir", "limit", "surface"]);
+  const out = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    const part = argv[i];
+    if (part.startsWith("--")) {
+      if (valueFlags.has(part.slice(2))) i += 1;
+      continue;
+    }
+    out.push(part);
+  }
+  return out;
+};
+
+export function loadOrBuildIndex(root, { fresh = false, nightDir = "" } = {}) {
+  const cache = join(root, KNOWLEDGE_INDEX_PATH);
+  if (!fresh && existsSync(cache)) {
+    try {
+      return { index: indexFromJson(JSON.parse(readIf(root, KNOWLEDGE_INDEX_PATH, "{}"))), cached: true, parts: collectKnowledgeParts({ root, nightDir }) };
+    } catch {
+      /* a broken cache is rebuilt, never trusted */
+    }
+  }
+  const built = collectKnowledgeIndex({ root, nightDir });
+  return { index: built.index, cached: false, parts: built.parts };
+}
+
+export function buildIndexFile({ root = ROOT, nightDir = "" } = {}) {
+  const ctx = readEntryContext(root, "cli");
+  const built = collectKnowledgeIndex({ root, nightDir, secrets: [] });
+  const json = indexToJson(built.index);
+  writeAt(root, KNOWLEDGE_INDEX_PATH, `${JSON.stringify(json, null, 2)}\n`);
+  return { ...built, summary: indexSummary(built.index), entry: ctx, path: KNOWLEDGE_INDEX_PATH };
+}
+
+/** The answer entry point every surface can call. Reads the rules file first. */
+export function runAsk({ root = ROOT, surface = "cli", question = "", fresh = false, nightDir = "", limit = 4, minScore, secrets = [] } = {}) {
+  const ctx = readEntryContext(root, surface);
+  const loaded = loadOrBuildIndex(root, { fresh, nightDir });
+  const result = answerQuestion({
+    question,
+    index: loaded.index,
+    rulesText: ctx.rulesText,
+    limit,
+    ...(minScore !== undefined ? { minScore } : {}),
+    secrets,
+  });
+  return {
+    ...result,
+    surface,
+    root,
+    cached: loaded.cached,
+    rulesPath: ctx.rulesPath,
+    rulesPresent: ctx.rulesPresent,
+    rulesText: ctx.rulesText,
+  };
+}
+
+export function askCli(argv = process.argv.slice(2), { root = ROOT, stdout = console.log, stderr = console.error } = {}) {
+  const clean = [...argv];
+  const rootAt = clean.indexOf("--root");
+  if (rootAt >= 0) {
+    root = clean[rootAt + 1] || root;
+    clean.splice(rootAt, 2);
+  }
+  const nightDir = flag(clean, "night-dir", "");
+  const surface = flag(clean, "surface", "cli");
+  const verb = words(clean)[0] || "ask";
+  if (!["build", "search", "ask", "rules"].includes(verb)) {
+    stderr("usage: ava-ask build | search <question> | ask <question> [--json] | rules");
+    return 2;
+  }
+  if (verb === "build") {
+    const out = buildIndexFile({ root, nightDir });
+    stdout(`knowledge index: ${out.summary.docs} document(s), ${out.summary.terms} term(s), ${out.summary.bytes} bytes of docs; wrote ${out.path}; rules read: ${out.entry.rulesPresent ? "yes" : "no"}`);
+    return 0;
+  }
+  const ctx = readEntryContext(root, surface);
+  if (verb === "rules") {
+    stdout(ctx.rulesBlock || "no rules file");
+    return ctx.rulesPresent ? 0 : 1;
+  }
+  const question = words(clean).slice(1).join(" ");
+  if (!question.trim()) {
+    stderr(`usage: ava-ask ${verb} "question"`);
+    return 2;
+  }
+  const loaded = loadOrBuildIndex(root, { fresh: has(clean, "fresh"), nightDir });
+  if (verb === "search") {
+    const limit = Number(flag(clean, "limit", "6")) || 6;
+    const hits = searchKnowledge(loaded.index, question, { limit });
+    if (has(clean, "json")) {
+      stdout(JSON.stringify({ question, hits, cached: loaded.cached, rulesPath: ctx.rulesPath, rulesRead: Boolean(ctx.rulesText.trim()), rulesBlock: ctx.rulesBlock }, null, 2));
+      return 0;
+    }
+    if (!hits.length) stdout(`no source in the index for "${question}"`);
+    for (const hit of hits) stdout(`${hit.score.toFixed(3)} · ${hit.kind} · ${hit.source} · ${hit.title}`);
+    return 0;
+  }
+  const result = answerQuestion({
+    question,
+    index: loaded.index,
+    rulesText: ctx.rulesText,
+    limit: Number(flag(clean, "limit", "4")) || 4,
+  });
+  const out = {
+    ...result,
+    surface,
+    cached: loaded.cached,
+    rulesPath: ctx.rulesPath,
+    rulesPresent: ctx.rulesPresent,
+  };
+  if (has(clean, "json")) stdout(JSON.stringify(out, null, 2));
+  else {
+    stdout(out.reply);
+    if (ctx.rulesBlock) stdout(`rules read: ${ctx.rulesPath}`);
+  }
+  return 0;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  process.exit(askCli());
+}
