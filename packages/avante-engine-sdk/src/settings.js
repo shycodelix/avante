@@ -174,9 +174,9 @@ export function parseSettingsRequest(input, current = DEFAULT_SETTINGS) {
       const field = settingField(m[1]);
       if (field) patch[field.key] = m[2];
     } },
-    { re: /\b(?:sound ?volume|volume)\s+(\d{1,3})\b/gi, run: (m) => { patch.soundVolume = m[1]; } },
-    { re: /\b(?:text|font) ?size\s+(\d{1,2})\b/gi, run: (m) => { patch.textSize = m[1]; } },
-    { re: /\bicon ?size\s+(\d{1,2})\b/gi, run: (m) => { patch.iconSize = m[1]; } },
+    { re: /\b(?:sound ?volume|volume)\s+(\d{1,3})\b/gi, run: (m) => { patch.soundVolume = Number(m[1]); } },
+    { re: /\b(?:text|font) ?size\s+(\d{1,2})\b/gi, run: (m) => { patch.textSize = Number(m[1]); } },
+    { re: /\bicon ?size\s+(\d{1,2})\b/gi, run: (m) => { patch.iconSize = Number(m[1]); } },
     { re: /\b(set|change|make)\s+(?:the\s+)?theme\s+(\S+)\b/gi, run: (m) => { patch.theme = m[2]; } },
   ];
   for (const { re, run } of patterns) {

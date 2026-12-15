@@ -47,7 +47,8 @@ function runCheck() {
   if (!languageLine("Salamat po").includes("person's own language")) problems.push("languageLine lost its framing");
   if (checkEvidence([{ ran: true, ok: true }]).ok !== true) problems.push("checkEvidence misread a pass");
   if (!detectLanguage("gracias por favor").name) problems.push("detectLanguage has no name");
-  if (!localLine("ack", "hi")) problems.push("a greeting was given an ack");
+  if (localLine("ack", "hi") !== "") problems.push("a greeting was given an ack");
+  if (!localLine("ack", "arregla el router").trim()) problems.push("a task got no ack");
   if (problems.length) {
     for (const problem of problems) console.error(`ava-voice: ${problem}`);
     return 1;

@@ -177,6 +177,8 @@ test("settings persist across a new store, and the CLI show/set/check work outsi
     assert.equal(reloaded.load(), "main");
     assert.equal(reloaded.get().theme, "dark");
     assert.equal(reloaded.get().sounds, true);
+    // A second change writes the previous good value to the backup key.
+    settingsCommand("/settings text size 18", { store: reloaded });
     // A corrupt main falls back to the backup, not to a broken screen.
     const map = JSON.parse(readFileSync(file, "utf8"));
     map["avante.settings.v1"] = "{broken";

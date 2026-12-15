@@ -40,26 +40,6 @@ const PARTS = [
   { id: "guards-artifacts", command: "node", args: ["scripts/ava-artifacts.mjs", "check"] },
   // The artifact properties: read-back, revision history, share yes, size cap.
   { id: "artifacts", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-artifacts.mjs"] },
-  // The image store: free lanes only, full size, revisions outside the repo.
-  { id: "guards-image", command: "node", args: ["scripts/ava-image.mjs", "check"] },
-  // The image properties: PNG round-trip, determinism, full-size edits, local lane.
-  { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
-  // Settings: the store's crash-safe file, schema and CLI check.
-  { id: "guards-settings", command: "node", args: ["scripts/ava-settings.mjs", "check"] },
-  // The settings properties: synchronous apply, atomic refusal, idempotence, round-trip.
-  { id: "settings", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-settings.mjs"] },
-  // Voice: one reply, never silent, no claim without a check, own language.
-  { id: "guards-voice", command: "node", args: ["scripts/ava-voice.mjs", "--check"] },
-  { id: "voice", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-voice.mjs"] },
-  // Safe defaults: outward asks, secrets scrubbed, untrusted text fenced.
-  { id: "guards-safety", command: "node", args: ["scripts/ava-safety.mjs", "--check"] },
-  { id: "safety", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-safety.mjs"] },
-  // Follow-ups for work left unfinished: one per cycle after the Manila-day threshold.
-  { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
-  // Watchers: app events and days of silence, plus the heartbeat's queued event read.
-  { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
-  // Chat store: stop, resume, rename, archive, restore; append-only.
-  { id: "chats", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-chats.mjs"] },
   // A cart store must be append-only, one store per cart, and hold no card.
   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
@@ -91,6 +71,18 @@ const PARTS = [
   { id: "smoke", command: "npm", args: ["run", "smoke"] },
   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
+  // The Ava parity parts, kept last so a failure's own lines are the tail of the log.
+  { id: "guards-image", command: "node", args: ["scripts/ava-image.mjs", "check"] },
+  { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
+  { id: "guards-settings", command: "node", args: ["scripts/ava-settings.mjs", "check"] },
+  { id: "settings", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-settings.mjs"] },
+  { id: "guards-voice", command: "node", args: ["scripts/ava-voice.mjs", "--check"] },
+  { id: "voice", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-voice.mjs"] },
+  { id: "guards-safety", command: "node", args: ["scripts/ava-safety.mjs", "--check"] },
+  { id: "safety", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-safety.mjs"] },
+  { id: "followup", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-followup.mjs"] },
+  { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
+  { id: "chats", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-chats.mjs"] },
 ];
 
 const wanted = process.argv.slice(2);
