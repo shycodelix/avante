@@ -94,8 +94,10 @@ if [ -z "$LLAMA_BIN" ]; then echo "stage: llama-server not found in the archive"
 LLAMA_DIR="$(dirname "$LLAMA_BIN")"
 cp "$LLAMA_BIN" "$RES/bin/llama-server"
 chmod +x "$RES/bin/llama-server"
-# Shared libraries that ship beside llama-server travel with it.
-find "$LLAMA_DIR" -maxdepth 2 -type f \( -name 'lib*.so*' -o -name '*.dylib' \) -exec cp {} "$RES/bin/" \;
+# Shared libraries that ship with llama-server travel with it, wherever the
+# archive puts them (bin/ beside the server or a sibling lib/); -L keeps the
+# SONAME filenames the server's DT_NEEDED entries ask for.
+find "$WORK/llama" \( -type f -o -type l \) \( -name 'lib*.so*' -o -name '*.dylib' \) -exec cp -L {} "$RES/bin/" \;
 if [ "$PLATFORM" = "macos" ]; then
   # Point llama-server and every bundled dylib at their neighbours in bin/, then
   # ad-hoc sign each Mach-O so arm64 macOS runs them (install_name_tool breaks

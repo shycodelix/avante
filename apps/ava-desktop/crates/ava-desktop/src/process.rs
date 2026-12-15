@@ -973,6 +973,7 @@ mod tests {
         let root = dir.path().join("resources");
         fs::create_dir_all(root.join("bin")).unwrap();
         fs::create_dir_all(root.join("fcc/bin")).unwrap();
+        fs::create_dir_all(root.join("certs")).unwrap();
         fs::write(root.join("bin/ava-engine-sidecar"), b"x").unwrap();
         fs::write(root.join("bin/ffmpeg"), b"x").unwrap();
         fs::write(root.join("bin/llama-server"), b"x").unwrap();

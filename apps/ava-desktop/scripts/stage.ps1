@@ -56,7 +56,7 @@ Expand-Archive -Path "$Work\dl\llama.zip" -DestinationPath "$Work\llama" -Force
 $llamaBin = Get-ChildItem -Path "$Work\llama" -Recurse -Filter "llama-server.exe" | Select-Object -First 1
 if (-not $llamaBin) { throw "llama-server.exe not found in the archive" }
 Copy-Item $llamaBin.FullName "$Res\bin\llama-server.exe"
-Get-ChildItem -Path $llamaBin.DirectoryName -Filter "*.dll" | ForEach-Object { Copy-Item $_.FullName "$Res\bin\" -Force }
+Get-ChildItem -Path "$Work\llama" -Recurse -File -Filter "*.dll" | ForEach-Object { Copy-Item $_.FullName "$Res\bin\" -Force }
 
 # FCC with its own CPython and site-packages
 if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {

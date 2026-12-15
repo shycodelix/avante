@@ -278,12 +278,17 @@ pub fn summarize(entries: &[&Entry]) -> String {
     };
     for entry in entries {
         let Entry::Turn { text, .. } = entry else { continue };
-        for sentence in text.split(['.', '!', '?', '\n']) {
-            let s = sentence.trim();
+        for raw in text.split_inclusive(['.', '!', '?', '\n']) {
+            let raw_trimmed = raw.trim();
+            if raw_trimmed.is_empty() {
+                continue;
+            }
+            let is_question = raw_trimmed.ends_with('?');
+            let s = raw_trimmed.trim_end_matches(['.', '!', '?', '\n']).trim();
             if s.is_empty() {
                 continue;
             }
-            if sentence.ends_with('?') {
+            if is_question {
                 push_once(&mut questions, format!("{s}?"));
             }
             let lower = s.to_ascii_lowercase();

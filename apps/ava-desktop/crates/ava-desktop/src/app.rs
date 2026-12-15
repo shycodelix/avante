@@ -40,10 +40,6 @@ fn rt(text: &str, size: f32, label_font: bool, rgb: [u8; 3]) -> RichText {
     RichText::new(text).font(font).color(c(rgb))
 }
 
-fn panel_frame(fill_rgb: [u8; 3]) -> egui::Frame {
-    egui::Frame::NONE.fill(c(fill_rgb))
-}
-
 fn card<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     egui::Frame::NONE
         .fill(c(theme::PAPER_RAISED))

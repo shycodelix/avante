@@ -27,7 +27,14 @@ smoke first-frame timing start after the doctor preflight, adds mkdir guards
 before staging copies, normalises the Windows smoke data path, and keeps smoke
 scripts from exiting early on an empty grep. The Windows packaging script now
 resolves makensis with one explicit path variable (the first Windows stage
-passed at 299.8 MB; the Linux .deb built at 98,935,356 bytes). Measured numbers
+passed at 299.8 MB; the Linux .deb built at 98,935,356 bytes and the Windows
+installer at 72,709,653 bytes). The clean-container smoke installed the .deb in
+2,938 ms and passed sidecar/ffmpeg/CPython/FCC-import/cert checks; it stopped at
+llama-server missing libllama-common.so.1, so stage.sh now copies every
+lib*.so* / *.dylib from the whole llama archive (dereferencing symlinks) and
+stage.ps1 copies every DLL from the llama zip. The thread fold summary now
+keeps open questions (split_inclusive), the memory test counts its three fact
+records, and the process layout test creates its certs folder. Measured numbers
 and proof rows are pending a green CI run.
 
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as

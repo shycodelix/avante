@@ -324,7 +324,7 @@ mod tests {
         let live = mem.live();
         assert_eq!(live.len(), 1);
         assert_eq!(live[0].id, new);
-        assert_eq!(mem.records().len(), 2);
+        assert_eq!(mem.records().len(), 3);
         assert!(!mem.notes().contains("old words"));
     }
 
