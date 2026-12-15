@@ -1,0 +1,63 @@
+diff --git a/.github/workflows/vendor-agents.yml b/.github/workflows/vendor-agents.yml
+new file mode 100644
+index 00000000..90313581
+--- /dev/null
++++ b/.github/workflows/vendor-agents.yml
+@@ -0,0 +1,57 @@
++name: vendor-agents
++
++# Copies each pinned repository whole into vendor/<name>, stamps every file's
++# sha256 in registry/vendor-repos.json and proves the copy is whole. The tree
++# keeps its own LICENSE and provenance note; nothing is copied into MIT source.
++on:
++  push:
++    paths:
++      - registry/vendor-repos.json
++  workflow_dispatch:
++
++permissions:
++  contents: write
++
++concurrency:
++  group: vendor-agents
++  cancel-in-progress: false
++
++jobs:
++  vendor:
++    name: Copy pinned agent/skill repos whole into vendor/
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v5
++        with:
++          ref: master
++          fetch-depth: 0
++      - uses: actions/setup-node@v4
++        with:
++          node-version: 22
++      - name: Copy each pinned repository
++        run: node scripts/vendor-agents.mjs --clone
++      - name: Verify every tree is whole
++        run: node scripts/vendor-agents.mjs --check
++      - name: Check the absorb licence guard
++        run: node scripts/check-absorb.mjs
++      - name: Commit the vendored trees
++        run: |
++          git config user.name "avante engine"
++          git config user.email "actions@users.noreply.github.com"
++          git add vendor/claude-quickstarts vendor/agents vendor/knowledge-work-plugins vendor/agent-skills registry/vendor-repos.json
++          if git diff --cached --quiet; then
++            echo "vendor-agents: the copy matches what is committed"
++            exit 0
++          fi
++          git commit -m "chore(vendor): vendor the four absorbed agent and skill repos at their pinned commits"
++          for attempt in 1 2 3; do
++            echo "vendor-agents: push attempt $attempt of 3"
++            git fetch --force --quiet origin "master:refs/remotes/origin/master"
++            if git rebase --autostash origin/master && git push; then
++              exit 0
++            fi
++            git rebase --abort >/dev/null 2>&1 || true
++            sleep $((attempt * 5))
++          done
++          echo "::error::vendor-agents could not push the vendored trees after three tries"
++          exit 1
