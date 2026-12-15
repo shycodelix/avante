@@ -175,7 +175,7 @@ export function extractIdeas({ files = [], issues = [], threads = [], todos = []
       if (!line) continue;
       const checkbox = /^[-*]\s+\[ \]\s+(.+)$/.exec(line);
       if (checkbox) { pushIdea({ text: checkbox[1], source: { kind: "note", ref: path } }); continue; }
-      const labeled = /^(?:idea|todo|next|next step|backlog)\s*:\s*(.+)$/i.exec(line);
+      const labeled = /^(?:[-*]\s+)?(?:idea|todo|next|next step|backlog)\s*:\s*(.+)$/i.exec(line);
       if (labeled) { pushIdea({ text: labeled[1], source: { kind: "note", ref: path } }); continue; }
       // Roadmap rows: | R-099 | Title | repo | files | `[ ]` | proof | needs |
       if (line.startsWith("|")) {
