@@ -126,9 +126,9 @@ export function localLine(kind, text = "") {
   const lines = linesFor(language.code);
   if (kind === "ack") {
     if (greetingFor(text) || thanksFor(text)) return "";
-    return /[?？]$/.test(String(text).trim()) || /^(is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(String(text).trim())
-      ? lines.checking
-      : lines.onIt;
+    const asked = String(text).trim();
+    const question = /[?？]$/.test(asked) || /^(is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(asked) || /\b(what|why|how|where|when|who|is|are|do|does|did|can|could|would|should|que|qué|como|cómo|cuando|cuándo|donde|dónde|quien|quién|por que|por qué|cual|cuál|es|está|esta|son|puedes|pode|qual|onde|quando|comment|pourquoi|quoi|est|wie|was|warum|wer|apa|bagaimana|kenapa|dimana|kapan|siapa|ano|paano|saan|bakit|kailan|sino)\b/i.test(asked);
+    return question ? lines.checking : lines.onIt;
   }
   return lines[kind] || lines.nothing;
 }

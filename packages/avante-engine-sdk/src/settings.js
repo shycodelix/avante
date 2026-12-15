@@ -78,7 +78,7 @@ export function validateSettings(input) {
   const errors = [];
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, errors: ["settings must be an object"], settings: { ...DEFAULT_SETTINGS } };
   for (const key of Object.keys(input)) {
-    if (!FIELD_BY_KEY.has(key)) errors.push(`unknown setting ${key}`);
+    if (!FIELD_BY_KEY.has(key.toLowerCase())) errors.push(`unknown setting ${key}`);
   }
   const settings = { ...DEFAULT_SETTINGS };
   for (const field of SETTING_FIELDS) {

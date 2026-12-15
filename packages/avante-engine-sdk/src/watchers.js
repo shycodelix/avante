@@ -297,11 +297,11 @@ function watchSpecMatches(spec, app, event) {
  * Connected-app event watchers: an app event (`gmail:new-mail`, `github:push`,
  * …) wakes every live watcher whose spec matches, once per event id.
  */
-export function appEventWatches(text, { app = "", event = "", eventId = "", detail = "", now = Date.now() } = {}) {
+export function appEventWatches(text, { app = "", event = "", eventId = "", id = "", detail = "", now = Date.now() } = {}) {
   const a = String(app || "").trim();
   const e = String(event || "").trim();
   if (!a || !e) return [];
-  const idKey = String(eventId || shortHash(detail || `${a}:${e}`));
+  const idKey = String(eventId || id || shortHash(detail || `${a}:${e}`));
   const slot = `app:${a}:${e}:${idKey}`;
   const wakes = [];
   for (const watcher of watcherState(String(text ?? ""))) {

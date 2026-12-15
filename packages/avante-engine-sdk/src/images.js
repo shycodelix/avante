@@ -934,7 +934,7 @@ export function localBaseUrl(url) {
   } catch {
     throw new Error("image: the local lane needs a full http://127.0.0.1:PORT address");
   }
-  if (parsed.protocol !== "http:") throw new Error("image: the local lane must be plain http on this machine");
+  if (parsed.protocol !== "http:") throw new Error("image: the local lane is local only and plain http on this machine");
   if (parsed.username || parsed.password) throw new Error("image: the local lane carries no credentials");
   const host = parsed.hostname.toLowerCase();
   if (!["localhost", "127.0.0.1", "[::1]", "::1"].includes(host)) {

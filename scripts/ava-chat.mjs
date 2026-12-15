@@ -97,7 +97,17 @@ if (has("stop")) {
   if (!entries.length) console.log(has("all") ? "no chats yet" : "no open chats; --all shows the archived ones");
   for (const entry of entries) console.log(describeChat(entry));
 } else {
-  const said = process.argv.slice(2).filter((part) => !part.startsWith("--")).join(" ");
+  const VALUE_FLAGS = new Set(["file", "rename", "stop", "resume", "archive", "restore", "reason", "title"]);
+  const parts = [];
+  for (let i = 2; i < process.argv.length; i += 1) {
+    const part = process.argv[i];
+    if (part.startsWith("--")) {
+      if (VALUE_FLAGS.has(part.slice(2))) i += 1;
+      continue;
+    }
+    parts.push(part);
+  }
+  const said = parts.join(" ");
   if (/^\/(?:stop|resume)\b/i.test(said)) {
     const out = chatCommand(said, { text: journal, now: Date.now() });
     if (out.created) save(out.text, file);
