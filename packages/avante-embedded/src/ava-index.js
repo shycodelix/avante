@@ -101,7 +101,8 @@ export function chunkMarkdown(text = "", { cap = INDEX_DOC_CAP } = {}) {
   return chunks;
 }
 
-const cleanText = (text, secrets) => scrubSecrets(String(text ?? ""), secrets);
+const INDEX_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const cleanText = (text, secrets) => scrubSecrets(String(text ?? ""), secrets).replace(INDEX_EMAIL_RE, "[redacted]");
 
 function pushDoc(out, seen, { kind, source, title, text, day = "" }, secrets = []) {
   const safeText = cleanText(text, secrets);
@@ -298,8 +299,8 @@ export function searchKnowledge(index, query = "", { limit = 6, minScore = MIN_S
   const hits = [];
   for (let at = 0; at < n; at += 1) {
     const cosine = Math.max(0, embeddingCosine(index.vectors[at], qVec));
-    if (!bm25[at] && cosine < 0.35) continue;
-    const score = 0.65 * (top ? bm25[at] / top : 0) + 0.35 * cosine;
+    if (!bm25[at] && cosine < 0.45) continue;
+    const score = top && bm25[at] ? 0.65 * (bm25[at] / top) + 0.35 * cosine : cosine;
     if (score < minScore) continue;
     const doc = index.docs[at];
     hits.push({

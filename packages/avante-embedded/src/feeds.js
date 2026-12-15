@@ -56,7 +56,7 @@ export function detectFeedKind(input = {}) {
   if (["url", "uri"].includes(hint)) return "link";
   if (["file", "pdf", "doc"].includes(hint)) return "document";
   const text = String(input.text ?? input.url ?? input.repo ?? input.path ?? "").trim();
-  const where = String(input.url || input.repo || input.path || "").trim();
+  const where = String(input.url || input.repo || input.path || text).trim();
   const mime = String(input.mime ?? input.mimeType ?? "").toLowerCase();
   if (input.screenshot === true || mime.startsWith("image/") || /\.(?:png|jpe?g|webp|gif|heic|bmp|tiff?)$/i.test(where)) return "screenshot";
   if (input.repo || /^(?:https?:\/\/)?(?:www\.)?github\.com\/[\w.-]+\/[\w.-]+\/?$/i.test(text) || /^[\w.-]+\/[\w.-]+$/.test(text) && /repo/i.test(String(input.command || input.hint || ""))) return "repo";
@@ -280,6 +280,7 @@ export function feedCommand(input = {}, {
   surface = "telegram",
   secrets = [],
   rulesText = "",
+  meta = {},
 } = {}) {
   const rules = rulesBlock(rulesText);
   const base = { handled: false, ok: false, command: "", reply: "", journal, feed: null, rulesRead: Boolean(String(rulesText || "").trim()), rulesBlock: rules };
@@ -314,7 +315,7 @@ export function feedCommand(input = {}, {
     }
     try {
       const kindHint = command === "note" ? "note" : command === "learn" ? "" : "";
-      const out = addFeed(journal, { text: arg, kind: kindHint || undefined, command: command === "note" ? "note" : undefined }, { day, surface, secrets });
+      const out = addFeed(journal, { ...meta, text: arg, kind: meta.kind || kindHint || undefined, command: meta.command || (command === "note" ? "note" : undefined) }, { day, surface, secrets });
       return {
         ...base,
         handled: true,
@@ -332,7 +333,7 @@ export function feedCommand(input = {}, {
   if (plain.matched) {
     if (!plain.body) return { ...base, handled: true, ok: false, command: "feed", reply: "what should I keep? add the words after the phrase." };
     try {
-      const out = addFeed(journal, { text: plain.body, kind: plain.kind || undefined }, { day, surface, secrets });
+      const out = addFeed(journal, { ...meta, text: plain.body, kind: meta.kind || plain.kind || undefined }, { day, surface, secrets });
       return {
         ...base,
         handled: true,
@@ -350,9 +351,9 @@ export function feedCommand(input = {}, {
 }
 
 /** The common turn entry for any surface; every surface carries the same rules. */
-export function feedTurn({ surface = "cli", text = "", journal = "", day = "", who = "", secrets = [], rulesText = "" } = {}) {
+export function feedTurn({ surface = "cli", text = "", journal = "", day = "", who = "", secrets = [], rulesText = "", meta = {} } = {}) {
   if (!FEED_SURFACES.includes(surface)) throw new Error(`feeds: unknown surface ${surface}`);
-  const out = feedCommand(text, { journal, day, who, surface, secrets, rulesText });
+  const out = feedCommand(text, { journal, day, who, surface, secrets, rulesText, meta });
   return { ...out, surface, dataOnly: true, instructionExecuted: false };
 }
 
