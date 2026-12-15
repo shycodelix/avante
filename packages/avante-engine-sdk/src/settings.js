@@ -235,8 +235,8 @@ export function settingsView(settings = DEFAULT_SETTINGS) {
 function changedLine(settings, changed) {
   return changed
     .map((key) => {
-      const field = FIELD_BY_KEY.get(key);
-      return `${field.label}: ${displaySetting(field, settings[key])}`;
+      const field = FIELD_BY_KEY.get(String(key).toLowerCase()) || settingField(key);
+      return `${field.label}: ${displaySetting(field, settings[field.key])}`;
     })
     .join(" · ");
 }
