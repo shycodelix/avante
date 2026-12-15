@@ -973,6 +973,122 @@ export function judgeCandidates(candidates = []) {
 }
 
 
+/* ---------- parallel subagents (fan-out across independent jobs) ---------- */
+
+/**
+ * The dedup rule [`consolidate`] uses, factored out so the wave planner folds
+ * the same duplicates the linear planner does. Two tasks are the same work when
+ * they sit in the same repo under the same normalised title.
+ */
+function dedupeTasks(tasks = []) {
+  const seen = new Map();
+  const duplicates = [];
+  const kept = [];
+  for (const task of tasks) {
+    const key = `${task.repo}::${String(task.title).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()}`;
+    if (seen.has(key)) {
+      duplicates.push({ id: task.id, of: seen.get(key) });
+      continue;
+    }
+    seen.set(key, task.id);
+    kept.push({ ...task, blockedBy: [...(task.blockedBy || [])] });
+  }
+  return { kept, duplicates };
+}
+
+/**
+ * Where [`consolidate`] flattens the dependency graph into one order, this keeps
+ * the level boundary — the one thing an order throws away and a fan-out needs.
+ * A wave is every task whose blockers are all satisfied by an earlier wave, so
+ * the tasks inside a wave are independent of each other and a host can run them
+ * at once. This is the gap between "do these in a safe order" and "these can go
+ * at the same time", and it is the only honest input to a parallel dispatch.
+ *
+ * It is a plan, not a request — exactly like [`planEnsemble`]. The host runs a
+ * wave with `Promise.allSettled` (browser) or `tokio::join!` (native), then
+ * hands what settled to [`collectResults`]. A `concurrency` cap above 0 splits a
+ * wave wider than the cap into batches of at most that many, so a worker pool of
+ * two is never handed ten at once; `width` is the widest a wave gets regardless
+ * of the cap, i.e. the parallelism the work actually offers. A cycle is reported,
+ * never ordered: a fan-out that lies about independence is worse than none.
+ *
+ * @param {{ id: string, repo: string, title: string, blockedBy?: string[], kind?: string }[]} tasks
+ * @param {{ concurrency?: number }} [options]
+ */
+export function planWaves(tasks = [], { concurrency = 0 } = {}) {
+  const { kept, duplicates } = dedupeTasks(tasks);
+  const cap = Number.isFinite(concurrency) && concurrency > 0 ? Math.floor(concurrency) : 0;
+
+  const ids = new Set(kept.map((task) => task.id));
+  const byId = new Map(kept.map((task) => [task.id, task]));
+  const pending = new Map(kept.map((task) => [task.id, task.blockedBy.filter((id) => ids.has(id))]));
+
+  const waves = [];
+  let width = 0;
+  for (;;) {
+    const ready = [...pending.entries()].filter(([, blockers]) => blockers.length === 0).map(([id]) => id);
+    if (!ready.length) break;
+    ready.sort();
+    width = Math.max(width, ready.length);
+    const members = ready.map((id) => byId.get(id));
+    const batches = [];
+    const size = cap || members.length;
+    for (let at = 0; at < members.length; at += size) batches.push(members.slice(at, at + size));
+    waves.push({ index: waves.length + 1, tasks: members, batches });
+    for (const id of ready) pending.delete(id);
+    for (const blockers of pending.values()) {
+      for (const id of ready) {
+        const at = blockers.indexOf(id);
+        if (at >= 0) blockers.splice(at, 1);
+      }
+    }
+  }
+  const cycles = [...pending.keys()].sort();
+
+  return { waves, width, concurrency: cap, duplicates, cycles, tasks: kept };
+}
+
+/**
+ * The wave plan in the line the HUD and `/ava` print: a row per wave with how
+ * many run together, then the folded duplicates and anything a cycle left
+ * unrunnable. `×n` is the batch size the cap imposed, which is why a capped wave
+ * reads narrower than its task count.
+ */
+export function renderWaves(plan) {
+  const rows = [];
+  for (const wave of plan.waves) {
+    const widest = Math.max(...wave.batches.map((batch) => batch.length));
+    const label = wave.tasks.map((task) => `${task.kind ? `[${task.kind}] ` : ""}${task.title}  (${task.id})`).join(", ");
+    rows.push(`wave ${wave.index} ×${widest}: ${label}`);
+  }
+  if (plan.duplicates.length) rows.push(`duplicates folded: ${plan.duplicates.map((entry) => `${entry.id}→${entry.of}`).join(", ")}`);
+  if (plan.cycles.length) rows.push(`cannot run (a cycle): ${plan.cycles.join(", ")}`);
+  if (!plan.tasks.length) rows.push("Nothing to run: no independent work.");
+  return rows.join("\n");
+}
+
+/**
+ * Fold what a fan-out settled back into its jobs. An outcome is
+ * `{ id, ok, note?, elapsedMs? }` — the shape a host maps a settled promise or a
+ * joined task to — and each one moves its job through [`finishJob`], so a failure
+ * lands as a `gap` with its reason and never touches the jobs beside it. A job
+ * with no outcome is left exactly as it was: a wave that half-ran reports half
+ * done and the rest still queued, which is the honesty rule in list form.
+ * Returns the updated jobs, the done/gap tallies, and the `jobNote` strip.
+ */
+export function collectResults(jobs = [], outcomes = []) {
+  const byId = new Map(outcomes.map((outcome) => [outcome?.id, outcome]));
+  let next = jobs;
+  for (const job of jobs) {
+    const outcome = byId.get(job.id);
+    if (!outcome) continue;
+    next = finishJob(next, job.id, { ok: outcome.ok !== false, note: outcome.note || "", elapsedMs: Number(outcome.elapsedMs) || 0 });
+  }
+  const count = (status) => next.filter((job) => job.status === status).length;
+  return { jobs: next, done: count("done"), gaps: count("gap"), note: jobNote(next) };
+}
+
+
 /* ---------- the Telegram surface (@avanteenginebot) ---------- */
 
 /**

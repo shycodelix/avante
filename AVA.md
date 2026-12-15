@@ -13,6 +13,25 @@ checks her own work, and says what happened in a line or two.
 - she schedules her own follow-ups: reminders, a watch on a running job,
   a wake on an app event. woken, she continues the work without being asked.
 - for anything big she keeps a plan in a file and reads it when woken.
+- when a turn holds work that does not wait on itself, she runs it at once
+  rather than one thing at a time. see `## parallel work`.
+
+## parallel work
+
+`consolidate` orders a turn's work so a task never precedes the one it is
+blocked by; what an order throws away is the one thing a fan-out needs — which
+of those tasks could run at the same moment. `planWaves` keeps that level: a
+wave is every task whose blockers an earlier wave already cleared, so the tasks
+inside a wave are independent and she dispatches them together, with
+`Promise.allSettled` in the browser and `tokio::join!` natively. a
+`concurrency` cap splits a wave wider than the worker pool into batches; a
+cycle is named, never fanned out as if it were independent.
+
+it is a plan, not a request — the same seam as the ensemble. she runs the wave,
+then folds what settled back through `collectResults`: a failure lands as a
+`gap` with its reason and never touches the jobs beside it, and a job that never
+settled stays queued rather than being reported done. the honesty rule, in list
+form. `packages/avante-engine-sdk/src/ai-cli.js`.
 
 ## how she talks
 
