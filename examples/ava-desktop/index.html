@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AVA.EXE — Desktop parity</title>
+  <link rel="stylesheet" href="./ava-desktop.css" />
+</head>
+<body>
+  <main class="desk" data-pixel="8bit">
+    <section class="win ava-win" aria-label="Ava desktop panel">
+      <header class="wbar">
+        <span>AVA.EXE — SESSIONS</span>
+        <div class="wbtns" aria-hidden="true"><button type="button">_</button><button type="button">□</button><button type="button" class="x">×</button></div>
+      </header>
+      <div class="wbody">
+        <nav class="ava-tabs" role="tablist" aria-label="Ava views" id="tabs"></nav>
+        <div class="ava-layout">
+          <aside class="ava-rail" aria-label="Sessions">
+            <label class="ava-search">
+              <span>Search sessions</span>
+              <input id="session-search" type="search" placeholder="project, chat, title…" autocomplete="off" />
+            </label>
+            <div id="rail"></div>
+          </aside>
+          <section class="ava-main" id="main">
+            <div class="ava-grid">
+              <section class="ava-card" aria-label="Scheduled jobs">
+                <h2>Cron jobs</h2>
+                <ul id="cron"></ul>
+              </section>
+              <section class="ava-card" aria-label="Model picker">
+                <h2>Model picker</h2>
+                <label class="ava-picker">
+                  <span class="sr-only">Choose a model</span>
+                  <select id="model-picker"></select>
+                </label>
+                <p class="ava-sendrow" id="send-row"></p>
+              </section>
+              <section class="ava-card" aria-label="File diff">
+                <h2>File diff</h2>
+                <div id="diff"></div>
+              </section>
+              <section class="ava-card" aria-label="Live status">
+                <h2>Live status</h2>
+                <ul id="status"></ul>
+              </section>
+            </div>
+            <section class="ava-card ava-bots" aria-label="Bots" id="bots-panel" hidden>
+              <h2>Bots</h2>
+              <ul id="bots"></ul>
+            </section>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./ava-desktop.js"></script>
+</body>
+</html>

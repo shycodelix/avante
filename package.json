@@ -65,7 +65,8 @@
     "local": "node --test --test-reporter=spec scripts/test-ava-local.mjs",
     "night": "node --test --test-reporter=spec scripts/test-ava-night.mjs",
     "night:run": "node scripts/ava-night.mjs",
-    "night:worker": "node scripts/ava-night-worker.mjs"
+    "night:worker": "node scripts/ava-night-worker.mjs",
+    "parity": "node --test --test-reporter=spec scripts/test-ava-parity-1-thread-memory.mjs scripts/test-ava-parity-2-watch-schedule.mjs scripts/test-ava-parity-3-apps.mjs scripts/test-ava-parity-4-browse-shop.mjs scripts/test-ava-parity-5-workspots.mjs scripts/test-ava-parity-6-voice.mjs scripts/test-ava-parity-7-desktop.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
