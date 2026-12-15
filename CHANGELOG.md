@@ -111,6 +111,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- convert toast text with into and fix macro format args (030cec8)
+- convert toast text with into and fix macro format args (63121fa)
 - serialize the bundle manifest in tests and silence warnings (71cefae)
 - repair workspace test borrows and the sidecar protocol join (c9d37dc)
 - pin FCC on Python 3.12 and fix first build failures (f9a8af8)
@@ -233,6 +235,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (42d262a)
 - rebuild the avante engine (913d1ec)
 - rebuild the avante engine (7c93b6c)
 - rebuild the avante engine (cf98283)
@@ -763,4 +766,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1166 commits scanned -->
+<!-- 1170 commits scanned -->
