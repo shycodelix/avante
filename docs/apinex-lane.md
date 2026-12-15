@@ -137,10 +137,42 @@ and all APINEX free models before the local servers.
 
 `npm run check:guards` and `npm test` include the APINEX suite.
 
+## Live check (2026-12-15, GitHub Actions)
+
+The two repo secrets `APINEX_API_KEY` and `APINEX_BASE_URL` were mapped into
+the job env as `secrets.*`; GitHub masked both as `***` in every log line. No
+key value or key prefix was printed. Workflow run `49613717840`
+(job `152789756987`, trigger `workflow_dispatch`) ran:
+
+```sh
+node scripts/ava-fcc.mjs status
+node scripts/ava-fcc.mjs turn "fix src/app.js" --task coding
+```
+
+- `status`: `fcc: down at http://127.0.0.1:8082; start it with: node scripts/ava-fcc.mjs start`
+  and `apinex: up · would use free/glm-5.3-flash · allowance left: 59`.
+- `turn`: **no model answered.** Exit code 1. The single request to
+  `POST https://api.apinex.bond/v1/messages` for `free/glm-5.3-flash` returned
+  **HTTP 402** in **1,074 ms** with no usage tokens. Line:
+  `fcc: all 1 attempt failed; last: Top up at least $7 in total to unlock 25M free tokens daily for life. Top up at https://apinex.bond/billing; the turn continues without a model`.
+- Cache check in the same run: `attempts: 1`, `skippedCached: 5`, cached
+  `apinexStatus()` returned HTTP **402** with line
+  `apinex: up · would use free/glm-5.3-flash · allowance left: not reported · rate/allowance limited (cached 60s); next lane used`.
+- The earlier run before the 402 fix made 6 APINEX attempts (the coding order
+  has 6 APINEX lanes) and hit HTTP 429 with
+  `Rate limit exceeded. Max 5 requests per minute for this account. Retry in 51s.`;
+  after the fix one request is made and the cache stops the fan-out.
+
+The live result means the lane is connected and authenticates, but the account
+cannot run a model turn until a one-time $7 top-up is paid. This repo pays no
+top-up and adds no paid path. Shy must decide whether to fund the account or
+leave APINEX as a cached fallback lane that cannot answer yet.
+
 ## Speed
 
 There is no speed target for this piece and no before/after timing claim is
-made. No lane-pick timing was run.
+made. No lane-pick timing was run. The live 1,074 ms is the time of one failed
+402 reply, not a speed claim.
 
 ## Lines deleted
 
