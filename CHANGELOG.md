@@ -230,6 +230,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c0679bd)
 - rebuild the avante engine (7d31b56)
 - rebuild the avante engine (7247039)
 - rebuild the avante engine (1ce2bcc)
@@ -603,6 +604,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- publish the absorb-clipfarm/0001 README and cutter (84492c0)
+- mark R-112 done and record the patch set proof (f57546f)
 - ledger rows R-104 to R-110 and patch sets (d2699aa)
 - roadmap times without seconds for the heartbeat guard (b2d5be2)
 - open the Ava desktop pass and its ledger row (37c4243)
@@ -752,4 +755,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1150 commits scanned -->
+<!-- 1154 commits scanned -->
