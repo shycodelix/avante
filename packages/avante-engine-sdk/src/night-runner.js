@@ -307,8 +307,10 @@ export function pickTonight({ ranked = [], choose = null } = {}) {
     } else if (typeof choice === "string") {
       chosen = list.find((idea) => idea.key === choice || idea.text === choice) || null;
     } else if (choice && typeof choice === "object") {
-      if (Number.isFinite(Number(choice.index))) chosen = list[Math.max(0, Math.min(list.length - 1, Number(choice.index) - 1))] || null;
-      else if (choice.key) chosen = list.find((idea) => idea.key === choice.key) || null;
+      if (Number.isFinite(Number(choice.index))) {
+        const at = Number(choice.index);
+        if (at >= 1 && at <= list.length) chosen = list[at - 1];
+      } else if (choice.key) chosen = list.find((idea) => idea.key === choice.key) || null;
       why = String(choice.why || "");
     }
     if (chosen) return { idea: chosen, why: why || `chosen by the picker (${chosen.count} mention${chosen.count === 1 ? "" : "s"})` };
@@ -809,6 +811,7 @@ export function dryRunNight({ config = {}, sources = {}, now = Date.now(), lanes
     picked.idea ? `grill: ${GRILL_QUESTIONS.length} questions one at a time, unsupported answers marked assumption, then SPEC.md` : "grill: skipped",
     `build: run_minutes=${cfg.runMinutes}, max_tasks=${cfg.maxTasks}, lanes=${activeLanes.map((lane) => lane.id).join(" -> ") || "none"}`,
     `save: task folder ${cfg.out}/${day}/${slug} with its own local git repo; checkpoints every run, every 15 min, at 1% budget; REPORT.md rewritten each save`,
+    "safety: never push, deploy, publish, send, sign up or spend; taste and money wait for the morning report",
     `wake: ${cfg.wake} ${NIGHT_TIMEZONE} (${new Date(wakeAt).toISOString()})`,
   ];
   const lines = [

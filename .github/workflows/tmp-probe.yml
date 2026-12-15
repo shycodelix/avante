@@ -12,15 +12,16 @@ jobs:
         run: |
           set +e
           node --test --test-reporter=spec scripts/test-ava-hermes.mjs > /tmp/hermes.txt 2>&1
-          echo "hermes exit $?"
+          h=$?
           node --test --test-reporter=spec scripts/test-ava-night.mjs > /tmp/night.txt 2>&1
-          echo "night exit $?"
+          n=$?
+          echo "hermes exit $h; night exit $n"
           echo "=== HERMES FAILS ==="
-          grep -n -E "✖|not ok|AssertionError|Error:|expected|actual|at " /tmp/hermes.txt | tail -100
-          echo "=== HERMES TAIL ==="
-          tail -80 /tmp/hermes.txt
+          awk '/✖/{p=1;c=0} p{print;c++} c>14{p=0}' /tmp/hermes.txt | head -120
           echo "=== NIGHT FAILS ==="
-          grep -n -E "✖|not ok|AssertionError|Error:|expected|actual|at " /tmp/night.txt | tail -120
+          awk '/✖/{p=1;c=0} p{print;c++} c>14{p=0}' /tmp/night.txt | head -120
+          echo "=== HERMES TAIL ==="
+          tail -20 /tmp/hermes.txt
           echo "=== NIGHT TAIL ==="
-          tail -100 /tmp/night.txt
-          exit 1
+          tail -20 /tmp/night.txt
+          if [ "$h" = "0" ] && [ "$n" = "0" ]; then exit 0; else exit 1; fi
