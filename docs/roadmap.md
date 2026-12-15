@@ -8,8 +8,9 @@ file so Freebuff and Freemilk see the same state. The ledger in
 
 _Update 2026-12-15:_ core library (`ava-core`), engine sidecar
 (`ava-engine-sidecar`) and the pure Rust egui GUI (`ava-desktop`) are drafted
-with property tests; first CI compile check running. Packaging, clean-install
-smoke tests and measured numbers are next.
+with property tests; first CI compile check is running and the lifetime fix in
+the update helper is in. Packaging, clean-install smoke tests and measured
+numbers are next.
 
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as
 one installer per platform with every runtime dependency inside it. After

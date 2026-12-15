@@ -36,7 +36,7 @@ pub fn preferred_asset_name(os: &str) -> &'static str {
 
 /// Pick the installer asset for a platform. An exact name wins; otherwise a
 /// single asset containing the platform word and an installer extension wins.
-pub fn asset_for_platform(release: &Release, os: &str) -> Option<&ReleaseAsset> {
+pub fn asset_for_platform<'a>(release: &'a Release, os: &str) -> Option<&'a ReleaseAsset> {
     let wanted = preferred_asset_name(os);
     if let Some(asset) = release.assets.iter().find(|a| a.name == wanted) {
         return Some(asset);

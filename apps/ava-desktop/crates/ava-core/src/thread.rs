@@ -271,7 +271,7 @@ pub fn summarize(entries: &[&Entry]) -> String {
     let mut decisions: Vec<String> = Vec::new();
     let mut checks: Vec<String> = Vec::new();
     let mut shas: Vec<String> = Vec::new();
-    let mut push_once = |list: &mut Vec<String>, item: String| {
+    let push_once = |list: &mut Vec<String>, item: String| {
         if !item.is_empty() && !list.iter().any(|x| x == &item) {
             list.push(item);
         }
