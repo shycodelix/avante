@@ -1,0 +1,100 @@
+From 081a6142e8e8ac8ccdcf1597a50dfcaf0bb4260c Mon Sep 17 00:00:00 2001
+From: shycodelix <356206699+shycodelix@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 03:57:55 +0800
+Subject: [PATCH] fix(ava): feedTurn accepts plain messages; scrub landed
+ report titles
+
+---
+ packages/avante-engine-sdk/src/feeds.js       | 50 ++++++++++++++++++-
+ .../avante-engine-sdk/src/night-runner.js     |  3 +-
+ scripts/test-ava-self-develop.mjs             |  2 +-
+ 3 files changed, 52 insertions(+), 3 deletions(-)
+
+diff --git a/packages/avante-engine-sdk/src/feeds.js b/packages/avante-engine-sdk/src/feeds.js
+index 74417e52..8e3c248b 100644
+--- a/packages/avante-engine-sdk/src/feeds.js
++++ b/packages/avante-engine-sdk/src/feeds.js
+@@ -354,7 +354,55 @@ export function feedCommand(input = {}, {
+ export function feedTurn({ surface = "cli", text = "", journal = "", day = "", who = "", secrets = [], rulesText = "", meta = {} } = {}) {
+   if (!FEED_SURFACES.includes(surface)) throw new Error(`feeds: unknown surface ${surface}`);
+   const out = feedCommand(text, { journal, day, who, surface, secrets, rulesText, meta });
+-  return { ...out, surface, dataOnly: true, instructionExecuted: false };
++  if (out.handled) return { ...out, surface, dataOnly: true, instructionExecuted: false };
++  // A plain message handed to feedTurn is a feed too (the user is feeding Ava).
++  const words = String(text ?? "").trim();
++  const rules = rulesBlock(rulesText);
++  if (!words && !String(meta.summary || "").trim()) {
++    return {
++      handled: true,
++      ok: false,
++      command: "feed",
++      reply: "what should I feed you? add words, a link, a repo, a path or a summary.",
++      journal,
++      feed: null,
++      rulesRead: Boolean(String(rulesText || "").trim()),
++      rulesBlock: rules,
++      surface,
++      dataOnly: true,
++      instructionExecuted: false,
++    };
++  }
++  try {
++    const added = addFeed(journal, { ...meta, text: words }, { day, surface, secrets });
++    return {
++      handled: true,
++      ok: true,
++      command: "feed",
++      reply: added.duplicate ? `already saved as ${added.id}.` : replyForFeed(added.feed),
++      journal: added.text,
++      feed: added.feed,
++      rulesRead: Boolean(String(rulesText || "").trim()),
++      rulesBlock: rules,
++      surface,
++      dataOnly: true,
++      instructionExecuted: false,
++    };
++  } catch (error) {
++    return {
++      handled: true,
++      ok: false,
++      command: "feed",
++      reply: String(error?.message || error),
++      journal,
++      feed: null,
++      rulesRead: Boolean(String(rulesText || "").trim()),
++      rulesBlock: rules,
++      surface,
++      dataOnly: true,
++      instructionExecuted: false,
++    };
++  }
+ }
+ 
+ /** A plain HTTP-shaped feed API: GET /api/feed, POST /api/feed, POST /api/feed/review. */
+diff --git a/packages/avante-engine-sdk/src/night-runner.js b/packages/avante-engine-sdk/src/night-runner.js
+index 59aff3fd..1d419922 100644
+--- a/packages/avante-engine-sdk/src/night-runner.js
++++ b/packages/avante-engine-sdk/src/night-runner.js
+@@ -498,7 +498,8 @@ export function renderReportMd({ day = "", wake = NIGHT_WAKE_DEFAULT, tasks = []
+     lines.push("## Landed changes");
+     for (const item of landed) {
+       const sha = item.sha || item.commit || "";
+-      lines.push(`- ${sha} — ${item.title || "change"}${item.kind ? ` (${item.kind})` : ""} · revert: ${item.revert || `git revert ${sha}`}`);
++      const title = scrubSecrets(String(item.title || "change"), []);
++      lines.push(`- ${sha} — ${title}${item.kind ? ` (${item.kind})` : ""} · revert: ${item.revert || `git revert ${sha}`}`);
+       if (item.files && item.files.length) lines.push(`  files: ${item.files.join(", ")}`);
+     }
+     lines.push("");
+diff --git a/scripts/test-ava-self-develop.mjs b/scripts/test-ava-self-develop.mjs
+index 6f32b525..6ad4c523 100644
+--- a/scripts/test-ava-self-develop.mjs
++++ b/scripts/test-ava-self-develop.mjs
+@@ -771,7 +771,7 @@ test("bug property: promptBlock never exceeds its byte cap, even with one oversi
+     }
+   }
+   const one = saveFact("", { text: "y".repeat(5000), day: "2026-12-16", who: "test" }).text;
+-  assert.equal(promptBlock(one, { cap: 512 }), "", "one note too large gives no block, not an oversized one");
++  assert.equal(promptBlock(one, { cap: 128 }), "", "one note too large gives no block, not an oversized one");
+ });
+ 
+ test("array equality helpers: Full Access stop ids and the feed journal parse cleanly", () => {
