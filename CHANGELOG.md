@@ -669,6 +669,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- add the whole-repo vendoring tool and pin (e392348)
 - restamp (0c117cb)
 - restamp (a75100c)
 - restamp (f0bb65f)
@@ -715,4 +716,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1096 commits scanned -->
+<!-- 1097 commits scanned -->
