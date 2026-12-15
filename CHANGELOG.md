@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- Part 8 shopping, browser setup and payment stop (7b4ea17)
 - mirror the full live SDK into the offline copy (5c4c983)
 - headless browse tool, consumer/Tauri/numbers jobs, Ava's shape (566dff2)
 - four-core first steps — Ava, web starter, app shell, sandbox (35d6cd0)
@@ -204,6 +205,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (05b17aa)
 - rebuild the avante engine (6128708)
 - rebuild the avante engine (b7c73a3)
 - rebuild the avante engine (d7c29ab)
@@ -547,6 +549,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-080 shopping row and patches/ava-shop/0001 (eebb395)
 - R-079 browse row and the patches/ava-browse/0001 patch set (71961fc)
 - R-078 projects row and the patches/ava-projects/0001 patch set (dc65503)
 - R-077 handoff row and the patches/ava-handoff/0001 patch set (41fabd0)
@@ -682,4 +685,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1032 commits scanned -->
+<!-- 1035 commits scanned -->
