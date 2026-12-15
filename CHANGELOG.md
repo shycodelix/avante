@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor four agent skill repos and load their skills in place (d265b56)
 - self-developing assistant with feeds, sourced index, lessons and self-improvement loop (431754f)
 - show the video-editing skill in the desktop OS BOTS and SESSIONS (d3e34eb)
 - pure Rust UI, core, sidecar and first CI check (f519266)
@@ -241,6 +242,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (cc56926)
 - rebuild the avante engine (e305a13)
 - rebuild the avante engine (b301bbb)
 - rebuild the avante engine (58d3cff)
@@ -780,4 +782,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1191 commits scanned -->
+<!-- 1195 commits scanned -->
