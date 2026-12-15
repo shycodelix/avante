@@ -1,0 +1,627 @@
+diff --git a/docs/ava-handoff.md b/docs/ava-handoff.md
+index 8a478dbe..9beea9a7 100644
+--- a/docs/ava-handoff.md
++++ b/docs/ava-handoff.md
+@@ -71,6 +71,27 @@ node scripts/ava-chat.mjs --list [--all]
+ An archived chat is out of `--list` unless `--all`, and its journal is still on
+ disk and still readable. Archiving hides a chat; it does not delete a word.
+ 
++## Handoff between workspots
++
++`packages/avante-engine-sdk/src/workspots.js` is the machine handoff for one
++piece of work. The whole plan lives in one plain Markdown file under
++`memory/workspots/` and carries the goal, the pieces in order, where each piece
++lives (its workspot and path) and what is done (the checkbox in each row).
++`buildWorkspotPlan()` writes it; `parseWorkspotPlan()` reads it back;
++`handoffPiece()` assigns a piece to another workspot and marks it doing without
++touching the other rows; `pieceCompletionWake()` marks a finished piece done
++and wakes Ava with the result and the next piece in order. A failed, stopped or
++asking piece is never marked done.
++
++If a handed-off piece asks a question, `answerPieceQuestion()` answers from what
++is known (`known` can be a map or a list of `{ key, answer, source }`). It asks
++the user **only** for their own decisions, by category: money, taste, sign-in
++or secrets. An unknown question that is not one of those gets the safe default
++(“keep the smallest reversible default and record it”) instead of interrupting
++the person. This is the counterpart of the chat handoff above: the Markdown
++brief is for a fresh agent to read, the workspot plan is a live checklist that
++survives the handoff and produces the completion wake.
++
+ ## Numbers
+ 
+ The thread is read from the end, like the prompt: at 10 000 turns the handoff is
+diff --git a/packages/avante-engine-sdk/src/workspots.js b/packages/avante-engine-sdk/src/workspots.js
+new file mode 100644
+index 00000000..10df084e
+--- /dev/null
++++ b/packages/avante-engine-sdk/src/workspots.js
+@@ -0,0 +1,326 @@
++/* ---------------------------------------------------------------------------
++   Workspot handoff — one plan kept in one plain file.
++
++   A handoff passes a piece of work to another workspot or agent and wakes Ava
++   when it ends. The plan file is the one source of truth and has every part
++   the brief asks for: the goal, the pieces in order, where each piece lives
++   and what is already done. It stays readable and editable by hand:
++
++     # Workspot handoff
++     goal: ship the shop card
++     created: 2026-12-16T12:00:00+08:00
++
++     ## Goal
++     ship the shop card
++
++     ## Plan
++     | # | Piece | Workspot | Where | Done |
++     |---|---|---|---|---|
++     | p1 | write the card | ava-chat | packages/avante-engine-sdk/src/cards.js | [ ] |
++     | p2 | add the test | codex | scripts/test-ava-shop.mjs | [x] |
++
++   Pure functions over text. No filesystem, no clock, no network.
++   --------------------------------------------------------------------------- */
++
++import { scrubSecrets } from "./ava-secrets.js";
++
++export const WORKSPOT_PLAN_DIR = "memory/workspots";
++export const PIECE_STATES = Object.freeze(["todo", "doing", "done", "blocked"]);
++
++const flat = (value, max = 400) => {
++  const text = scrubSecrets(String(value ?? ""), []).replace(/\s+/g, " ").trim();
++  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
++};
++
++const cell = (value) => flat(value, 400).replace(/\|/g, "/");
++
++export function planSlug(text = "") {
++  const slug = String(text ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").split("-").filter(Boolean).slice(0, 6).join("-");
++  return slug || "handoff";
++}
++
++/** Normalise one piece: id, title, workspot, where, state. */
++function makePiece(input = {}, index = 0) {
++  const title = flat(input.title ?? input.piece ?? "", 160);
++  if (!title) throw new Error("workspots: every piece needs a title");
++  const state = PIECE_STATES.includes(String(input.state || "")) ? String(input.state) : input.done ? "done" : "todo";
++  return {
++    id: flat(input.id || `p${index + 1}`, 40).replace(/\s+/g, "-"),
++    title,
++    workspot: flat(input.workspot || "ava", 80) || "ava",
++    where: flat(input.where || "", 400),
++    state,
++  };
++}
++
++/** The plan file: goal, pieces in order, where each lives and what is done. */
++export function buildWorkspotPlan({ goal = "", pieces = [], created = "" } = {}) {
++  const cleanGoal = flat(goal, 400);
++  if (!cleanGoal) throw new Error("workspots: a plan needs a goal");
++  if (!Array.isArray(pieces) || !pieces.length) throw new Error("workspots: a plan needs at least one piece");
++  const rows = pieces.map((piece, index) => makePiece(piece, index));
++  const ids = new Set();
++  for (const row of rows) {
++    if (ids.has(row.id)) throw new Error(`workspots: duplicate piece id ${row.id}`);
++    ids.add(row.id);
++  }
++  const lines = [
++    "# Workspot handoff",
++    `goal: ${cleanGoal}`,
++    `created: ${flat(created, 80)}`,
++    "",
++    "## Goal",
++    cleanGoal,
++    "",
++    "## Plan",
++    "| # | Piece | Workspot | Where | Done |",
++    "|---|---|---|---|---|",
++    ...rows.map((row) => `| ${cell(row.id)} | ${cell(row.title)} | ${cell(row.workspot)} | ${cell(row.where)} | [${row.state === "done" ? "x" : " "}] |`),
++    "",
++  ];
++  return lines.join("\n");
++}
++
++/** Read a plan file back into its goal and ordered pieces. */
++export function parseWorkspotPlan(text = "") {
++  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
++  if (!lines.some((line) => line.trim() === "# Workspot handoff")) throw new Error("workspots: not a workspot handoff plan");
++  let goal = "";
++  let created = "";
++  const pieces = [];
++  let inPlan = false;
++  for (const raw of lines) {
++    const line = raw.trim();
++    if (line.startsWith("goal:")) goal = flat(line.slice(5), 400);
++    else if (line.startsWith("created:")) created = flat(line.slice(8), 80);
++    else if (line === "## Plan") inPlan = true;
++    else if (line.startsWith("## ") && line !== "## Plan") inPlan = false;
++    else if (inPlan && line.startsWith("|") && !/^\|\s*-+/.test(line)) {
++      const cells = line.split("|").slice(1, -1).map((value) => value.trim());
++      if (cells.length < 5 || cells[0] === "#") continue;
++      const [id, title, workspot, where, done] = cells;
++      if (!id || !title) throw new Error("workspots: a plan row needs an id and a piece");
++      const mark = String(done || "").replace(/[`\s]/g, "").toLowerCase();
++      pieces.push({ id, title, workspot: workspot || "ava", where: where || "", state: mark === "[x]" ? "done" : "todo" });
++    }
++  }
++  if (!goal) throw new Error("workspots: the plan has no goal");
++  if (!pieces.length) throw new Error("workspots: the plan has no pieces");
++  return { goal, created, pieces };
++}
++
++/** Every problem with a plan, or none. */
++export function checkWorkspotPlan(text = "") {
++  const problems = [];
++  let plan;
++  try {
++    plan = parseWorkspotPlan(text);
++  } catch (error) {
++    return [String(error.message || error)];
++  }
++  if (!plan.goal) problems.push("no goal");
++  if (!plan.pieces.length) problems.push("no pieces");
++  const seen = new Set();
++  for (const piece of plan.pieces) {
++    if (seen.has(piece.id)) problems.push(`duplicate piece id ${piece.id}`);
++    seen.add(piece.id);
++    if (!piece.title) problems.push(`piece ${piece.id} has no title`);
++  }
++  return problems;
++}
++
++/** Rewrite one plan row, leaving every other line byte for byte. */
++function rewriteRow(text, id, change) {
++  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
++  let changed = false;
++  const out = lines.map((line) => {
++    if (!line.trim().startsWith("|")) return line;
++    const cells = line.split("|");
++    if (cells.length < 7) return line;
++    if (cells[1].trim() !== String(id)) return line;
++    const next = change({
++      id: cells[1].trim(),
++      title: cells[2].trim(),
++      workspot: cells[3].trim(),
++      where: cells[4].trim(),
++      done: cells[5].trim(),
++    });
++    changed = true;
++    return `| ${cell(next.id)} | ${cell(next.title)} | ${cell(next.workspot)} | ${cell(next.where)} | ${next.done} |`;
++  });
++  if (!changed) throw new Error(`workspots: no piece ${id}`);
++  return out.join("\n");
++}
++
++/** Mark a piece's state: todo, doing, done or blocked. Append-only in spirit:
++ *  only that row's checkbox changes, the rest of the plan is untouched. */
++export function setPieceState(text = "", id = "", state = "todo") {
++  if (!PIECE_STATES.includes(state)) throw new Error(`workspots: a state is ${PIECE_STATES.join(", ")}`);
++  const done = state === "done" ? "[x]" : "[ ]";
++  return rewriteRow(text, id, (row) => ({ ...row, done }));
++}
++
++export const markPieceDone = (text, id) => setPieceState(text, id, "done");
++export const markPieceDoing = (text, id) => setPieceState(text, id, "doing");
++
++/** Add a piece at the end of the ordered list. */
++export function addWorkspotPiece(text = "", piece = {}) {
++  const plan = parseWorkspotPlan(text);
++  const next = makePiece({ ...piece, id: piece.id || `p${plan.pieces.length + 1}` }, plan.pieces.length);
++  if (plan.pieces.some((row) => row.id === next.id)) throw new Error(`workspots: duplicate piece id ${next.id}`);
++  const line = `| ${cell(next.id)} | ${cell(next.title)} | ${cell(next.workspot)} | ${cell(next.where)} | [${next.state === "done" ? "x" : " "}] |`;
++  const body = String(text ?? "").replace(/\r\n/g, "\n");
++  const marker = body.indexOf("\n## Plan");
++  if (marker < 0) return `${body.trimEnd()}\n\n## Plan\n| # | Piece | Workspot | Where | Done |\n|---|---|---|---|---|\n${line}\n`;
++  // Insert after the last plan row.
++  const lines = body.split("\n");
++  let lastRow = -1;
++  for (let i = 0; i < lines.length; i += 1) if (lines[i].trim().startsWith("|")) lastRow = i;
++  lines.splice(lastRow + 1, 0, line);
++  return lines.join("\n");
++}
++
++/** Assign a piece to another workspot and say where it lives there. */
++export function handoffPiece(text = "", id = "", { workspot = "", where = "" } = {}) {
++  const plan = parseWorkspotPlan(text);
++  const piece = plan.pieces.find((row) => row.id === id);
++  if (!piece) throw new Error(`workspots: no piece ${id}`);
++  if (!String(workspot || "").trim()) throw new Error("workspots: a handoff needs a workspot");
++  const next = rewriteRow(text, id, (row) => ({
++    ...row,
++    workspot: flat(workspot, 80),
++    where: where ? flat(where, 400) : row.where,
++    done: row.done,
++  }));
++  const updated = setPieceState(next, id, "doing");
++  return {
++    text: updated,
++    piece: { ...piece, workspot: flat(workspot, 80), where: where ? flat(where, 400) : piece.where, state: "doing" },
++    wakeOn: "completion",
++  };
++}
++
++/** The first piece not done yet, in plan order. */
++export function nextPiece(text = "") {
++  const plan = parseWorkspotPlan(text);
++  return plan.pieces.find((piece) => piece.state !== "done") || null;
++}
++
++/** The plan's one-line progress. */
++export function planProgress(text = "") {
++  const plan = parseWorkspotPlan(text);
++  const done = plan.pieces.filter((piece) => piece.state === "done").length;
++  const next = plan.pieces.find((piece) => piece.state !== "done");
++  return `${done} of ${plan.pieces.length} done${next ? `; next ${next.id} ${next.title}` : ""}`;
++}
++
++/**
++ * A piece ended in another workspot: mark it done when it finished, and build
++ * the wake turn. A failed or blocked piece stays open and says why.
++ */
++export function pieceCompletionWake({ plan = "", pieceId = "", outcome = "finished", detail = "", workspot = "" } = {}) {
++  const parsed = parseWorkspotPlan(plan);
++  const piece = parsed.pieces.find((row) => row.id === pieceId);
++  if (!piece) throw new Error(`workspots: no piece ${pieceId}`);
++  const status = ["finished", "failed", "stopped", "asking"].includes(String(outcome)) ? String(outcome) : "finished";
++  const updated = status === "finished" ? setPieceState(plan, pieceId, "done") : plan;
++  const after = parseWorkspotPlan(updated);
++  const next = after.pieces.find((row) => row.state !== "done") || null;
++  const lines = [
++    `Handoff result: piece ${pieceId} "${piece.title}" in ${workspot || piece.workspot} ${status}.`,
++    detail ? `Detail: ${scrubSecrets(String(detail), [])}` : "",
++    next ? `Next in the plan: ${next.id} — ${next.title} (${next.workspot}).` : "Every piece in the plan is done.",
++    "Review what came back before saying it is finished.",
++  ].filter(Boolean);
++  return { text: updated, status, wake: lines.join("\n"), slot: `piece:${pieceId}:${status}`, next };
++}
++
++const OWNER_DECISIONS = Object.freeze([
++  { category: "money", re: /\b(?:money|pay|paid|payment|price|pricing|cost|budget|spend|buy|purchase|subscription|refund|invoice|card|bank|charge|billing)\b/i },
++  { category: "taste", re: /\b(?:prefer|style|taste|look|colour|color|font|logo|name|title|vibe|aesthetic|theme|design|layout|copy|brand|tone)\b/i },
++  { category: "sign-in", re: /\b(?:sign[- ]?in|log[- ]?in|login|password|2fa|two[- ]?factor|verification code|account|oauth)\b/i },
++  { category: "secrets", re: /\b(?:secret|api[ _-]?key|token|credential|private key)\b/i },
++]);
++
++function decisionCategory(question = "") {
++  const text = String(question || "");
++  for (const entry of OWNER_DECISIONS) if (entry.re.test(text)) return entry.category;
++  return "";
++}
++
++const WORDS = (text) => new Set(String(text ?? "").toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 2));
++
++function knownAnswer(question, known) {
++  const qWords = WORDS(question);
++  if (!qWords.size) return null;
++  const rows = [];
++  if (Array.isArray(known)) {
++    for (const entry of known) {
++      if (!entry || typeof entry !== "object") continue;
++      rows.push({ key: String(entry.question ?? entry.key ?? ""), answer: String(entry.answer ?? entry.value ?? ""), source: String(entry.source ?? entry.key ?? "") });
++    }
++  } else if (known && typeof known === "object") {
++    for (const [key, value] of Object.entries(known)) {
++      if (value && typeof value === "object" && "answer" in value) rows.push({ key, answer: String(value.answer ?? ""), source: String(value.source ?? key) });
++      else rows.push({ key, answer: String(value ?? ""), source: key });
++    }
++  }
++  let best = null;
++  let bestScore = 0;
++  for (const row of rows) {
++    if (!row.answer.trim()) continue;
++    const rWords = WORDS(`${row.key} ${row.answer}`);
++    let shared = 0;
++    for (const word of qWords) if (rWords.has(word)) shared += 1;
++    if (shared > bestScore) {
++      best = row;
++      bestScore = shared;
++    }
++  }
++  return best;
++}
++
++/**
++ * A piece asked something. Answer from what is known, unless the question is
++ * one of the person's own decisions: money, taste, sign-in or secrets. An
++ * unknown non-decision gets a safe default instead of a needless question.
++ */
++export function answerPieceQuestion(question = "", { known = null, pieceId = "" } = {}) {
++  const text = flat(question, 500);
++  if (!text) throw new Error("workspots: a question is required");
++  const category = decisionCategory(text);
++  if (category) {
++    return {
++      askedUser: true,
++      answered: false,
++      category,
++      pieceId,
++      question: text,
++      reply: `Ask the user: this is their ${category} decision, not one I can make from what is known.`,
++    };
++  }
++  const hit = knownAnswer(text, known);
++  if (hit) {
++    return {
++      askedUser: false,
++      answered: true,
++      category: "known",
++      pieceId,
++      question: text,
++      answer: hit.answer,
++      source: hit.source,
++      reply: hit.answer,
++    };
++  }
++  return {
++    askedUser: false,
++    answered: true,
++    category: "default",
++    assumption: true,
++    pieceId,
++    question: text,
++    answer: "Not known. Keep the smallest reversible default and record it in the plan.",
++    source: "default",
++    reply: "Not known. Keep the smallest reversible default and record it in the plan.",
++  };
++}
+diff --git a/scripts/ava-workspot.mjs b/scripts/ava-workspot.mjs
+new file mode 100644
+index 00000000..eeb49119
+--- /dev/null
++++ b/scripts/ava-workspot.mjs
+@@ -0,0 +1,154 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   ava-workspot — one handoff plan in one file.
++
++     node scripts/ava-workspot.mjs new shop-card --goal "ship the shop card" \
++       --piece "write the card|ava-chat|packages/avante-engine-sdk/src/cards.js"
++     node scripts/ava-workspot.mjs add shop-card \\
++       --piece "wire the shop CLI|ava-chat|scripts/ava-shop.mjs"
++     node scripts/ava-workspot.mjs show shop-card
++     node scripts/ava-workspot.mjs handoff shop-card p1 codex "workspot://codex/p1"
++     node scripts/ava-workspot.mjs done shop-card p1
++     node scripts/ava-workspot.mjs next shop-card
++     node scripts/ava-workspot.mjs check
++
++   The plan is `memory/workspots/<name>.md`; no line outside a changed piece
++   row is rewritten. Pure logic in `src/workspots.js`, this is the file wrapper.
++   --------------------------------------------------------------------------- */
++
++import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
++import { dirname, join } from "node:path";
++import { fileURLToPath } from "node:url";
++
++import {
++  WORKSPOT_PLAN_DIR, addWorkspotPiece, buildWorkspotPlan, checkWorkspotPlan, handoffPiece, markPieceDone, nextPiece,
++  parseWorkspotPlan, planProgress, planSlug,
++} from "../packages/avante-engine-sdk/src/workspots.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++
++function fileOf(root, name) {
++  return join(root, WORKSPOT_PLAN_DIR, `${planSlug(name)}.md`);
++}
++
++function read(file) {
++  if (!existsSync(file)) throw new Error(`no workspot plan at ${file}`);
++  return readFileSync(file, "utf8");
++}
++
++function write(file, text) {
++  mkdirSync(dirname(file), { recursive: true });
++  writeFileSync(file, text, "utf8");
++}
++
++function arg(argv, name, fallback = "") {
++  const at = argv.indexOf(`--${name}`);
++  if (at < 0) return fallback;
++  const next = argv[at + 1];
++  return next && !next.startsWith("--") ? next : fallback;
++}
++
++function pieceOf(raw) {
++  const [title, workspot, where] = String(raw || "").split("|").map((part) => part.trim());
++  return { title, workspot, where };
++}
++
++export function workspotCli(argv = process.argv.slice(2), { root = ROOT, stdout = console.log, stderr = console.error } = {}) {
++  const [verb = "help", name = "", ...rest] = argv;
++  if (verb === "help") {
++    stdout("usage: ava-workspot new <name> --goal \"…\" --piece \"title|workspot|where\" | add <name> --piece \"…\" | show <name> | handoff <name> <id> <workspot> [where] | done <name> <id> | next <name> | check");
++    return 0;
++  }
++  if (verb === "check") {
++    const dir = join(root, WORKSPOT_PLAN_DIR);
++    if (!existsSync(dir)) {
++      stdout("ava-workspot: no plans yet");
++      return 0;
++    }
++    let bad = 0;
++    let total = 0;
++    for (const entry of readdirSync(dir).filter((file) => file.endsWith(".md"))) {
++      total += 1;
++      const problems = checkWorkspotPlan(readFileSync(join(dir, entry), "utf8"));
++      if (problems.length) {
++        bad += 1;
++        for (const problem of problems) stderr(`${entry}: ${problem}`);
++      }
++    }
++    if (bad) return 1;
++    stdout(`ava-workspot: ${total} plan(s) well-formed`);
++    return 0;
++  }
++  if (verb === "new") {
++    const goal = arg(argv, "goal");
++    const pieceArgs = [];
++    for (let i = 0; i < argv.length; i += 1) if (argv[i] === "--piece" && argv[i + 1]) pieceArgs.push(pieceOf(argv[i + 1]));
++    if (!name || !goal || !pieceArgs.length) {
++      stderr('usage: ava-workspot new <name> --goal "…" --piece "title|workspot|where"');
++      return 2;
++    }
++    const file = fileOf(root, name);
++    write(file, buildWorkspotPlan({ goal, pieces: pieceArgs, created: new Date().toISOString() }));
++    stdout(`wrote ${file}`);
++    return 0;
++  }
++  if (verb === "add") {
++    const raw = arg(argv, "piece");
++    if (!name || !raw) {
++      stderr('usage: ava-workspot add <name> --piece "title|workspot|where"');
++      return 2;
++    }
++    const file = fileOf(root, name);
++    write(file, addWorkspotPiece(read(file), pieceOf(raw)));
++    stdout(`added to ${name}`);
++    return 0;
++  }
++  if (verb === "show") {
++    const text = read(fileOf(root, name));
++    const plan = parseWorkspotPlan(text);
++    stdout(`${plan.goal} — ${planProgress(text)}`);
++    for (const piece of plan.pieces) stdout(`${piece.state === "done" ? "[x]" : "[ ]"} ${piece.id} · ${piece.title} · ${piece.workspot} · ${piece.where}`);
++    return 0;
++  }
++  if (verb === "handoff") {
++    const [id = "", workspot = "", where = ""] = rest;
++    if (!name || !id || !workspot) {
++      stderr("usage: ava-workspot handoff <name> <piece-id> <workspot> [where]");
++      return 2;
++    }
++    const file = fileOf(root, name);
++    const out = handoffPiece(read(file), id, { workspot, where });
++    write(file, out.text);
++    stdout(`${id} handed to ${workspot}; wake on completion`);
++    return 0;
++  }
++  if (verb === "done") {
++    const [id = ""] = rest;
++    if (!name || !id) {
++      stderr("usage: ava-workspot done <name> <piece-id>");
++      return 2;
++    }
++    const file = fileOf(root, name);
++    const text = markPieceDone(read(file), id);
++    write(file, text);
++    const next = nextPiece(text);
++    stdout(`${id} done${next ? `; next ${next.id} — ${next.title}` : "; every piece is done"}`);
++    return 0;
++  }
++  if (verb === "next") {
++    const piece = nextPiece(read(fileOf(root, name)));
++    stdout(piece ? `${piece.id} · ${piece.title} · ${piece.workspot} · ${piece.where}` : "every piece is done");
++    return 0;
++  }
++  stderr(`ava-workspot: no command ${verb}`);
++  return 2;
++}
++
++if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
++  try {
++    process.exitCode = workspotCli();
++  } catch (error) {
++    console.error(`ava-workspot: ${error?.message || error}`);
++    process.exitCode = 1;
++  }
++}
+diff --git a/scripts/test-ava-parity-5-workspots.mjs b/scripts/test-ava-parity-5-workspots.mjs
+new file mode 100644
+index 00000000..a789511e
+--- /dev/null
++++ b/scripts/test-ava-parity-5-workspots.mjs
+@@ -0,0 +1,97 @@
++#!/usr/bin/env node
++/* Part 5 properties: a workspot handoff keeps the goal, ordered pieces, where
++   each lives and what is done in one file; completion wakes with the next
++   piece; a piece's question is answered from what is known unless it is the
++   person's own decision (money, taste, sign-in, secrets). */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++
++import {
++  addWorkspotPiece, answerPieceQuestion, buildWorkspotPlan, checkWorkspotPlan, handoffPiece, markPieceDone, nextPiece,
++  parseWorkspotPlan, pieceCompletionWake, planProgress,
++} from "../packages/avante-engine-sdk/src/workspots.js";
++
++const PLAN = buildWorkspotPlan({
++  goal: "ship the shop approval card",
++  created: "2026-12-16T12:00:00+08:00",
++  pieces: [
++    { id: "p1", title: "write the card", workspot: "ava-chat", where: "packages/avante-engine-sdk/src/cards.js" },
++    { id: "p2", title: "wire the shop CLI", workspot: "ava-chat", where: "scripts/ava-shop.mjs" },
++    { id: "p3", title: "review the patch", workspot: "codex", where: "patches/ava-parity/0004" },
++  ],
++});
++
++test("the plan file carries goal, pieces in order, where each lives and what is done", () => {
++  assert.match(PLAN, /^# Workspot handoff/);
++  assert.match(PLAN, /goal: ship the shop approval card/);
++  assert.match(PLAN, /\| p1 \| write the card \| ava-chat \| packages\/avante-engine-sdk\/src\/cards\.js \| \[ \] \|/);
++  assert.match(PLAN, /\| p2 \| wire the shop CLI \| ava-chat \| scripts\/ava-shop\.mjs \| \[ \] \|/);
++  const parsed = parseWorkspotPlan(PLAN);
++  assert.equal(parsed.goal, "ship the shop approval card");
++  assert.deepEqual(parsed.pieces.map((piece) => piece.id), ["p1", "p2", "p3"]);
++  assert.equal(parsed.pieces[2].workspot, "codex");
++  assert.equal(parsed.pieces.every((piece) => piece.state === "todo"), true);
++  assert.deepEqual(checkWorkspotPlan(PLAN), []);
++});
++
++test("a handoff to another workspot edits one row, keeps the order, and wakes on completion", () => {
++  const handed = handoffPiece(PLAN, "p3", { workspot: "codex-cloud", where: "workspot://codex-cloud/review-4" });
++  const parsed = parseWorkspotPlan(handed.text);
++  assert.equal(parsed.pieces[2].workspot, "codex-cloud");
++  assert.equal(parsed.pieces[2].where, "workspot://codex-cloud/review-4");
++  assert.equal(parsed.pieces[0].where, "packages/avante-engine-sdk/src/cards.js", "other rows are untouched");
++  assert.equal(handed.wakeOn, "completion");
++  const done1 = markPieceDone(handed.text, "p1");
++  const done2 = markPieceDone(done1, "p2");
++  assert.equal(nextPiece(done2).id, "p3");
++  const wake = pieceCompletionWake({ plan: done2, pieceId: "p3", workspot: "codex-cloud", outcome: "finished", detail: "review passed" });
++  assert.equal(wake.status, "finished");
++  assert.match(wake.wake, /piece p3 "review the patch" in codex-cloud finished/);
++  assert.match(wake.wake, /Every piece in the plan is done/);
++  assert.equal(parseWorkspotPlan(wake.text).pieces.every((piece) => piece.state === "done"), true);
++  assert.match(planProgress(done2), /2 of 3 done; next p3 review the patch/);
++  const failed = pieceCompletionWake({ plan: done2, pieceId: "p3", workspot: "codex-cloud", outcome: "failed", detail: "tests red" });
++  assert.equal(failed.status, "failed");
++  assert.equal(parseWorkspotPlan(failed.text).pieces[2].state, "todo", "a failed piece is not marked done");
++  assert.match(failed.wake, /tests red/);
++  assert.equal(failed.next.id, "p3");
++});
++
++test("adding a piece keeps the plan in one file and valid", () => {
++  const added = addWorkspotPiece(PLAN, { title: "publish the patch set", workspot: "ava", where: "patches/ava-parity/0004" });
++  const parsed = parseWorkspotPlan(added);
++  assert.equal(parsed.pieces.length, 4);
++  assert.equal(parsed.pieces[3].id, "p4");
++  assert.equal(parsed.pieces[3].title, "publish the patch set");
++  assert.deepEqual(checkWorkspotPlan(added), []);
++  assert.deepEqual(checkWorkspotPlan("# not a plan"), ["workspots: not a workspot handoff plan"]);
++});
++
++test("a piece's question is answered from what is known; only the person's own decisions are asked", () => {
++  const known = {
++    "which branch": "master",
++    "what test command": "node --test scripts/test-ava-parity-5-workspots.mjs",
++    "where does the card live": "packages/avante-engine-sdk/src/cards.js",
++  };
++  const branch = answerPieceQuestion("Which branch should I use?", { known, pieceId: "p1" });
++  assert.equal(branch.askedUser, false);
++  assert.equal(branch.answered, true);
++  assert.equal(branch.answer, "master");
++  assert.equal(branch.category, "known");
++  for (const [question, category] of [
++    ["How much should I spend on the font licence?", "money"],
++    ["Which colour should the logo be?", "taste"],
++    ["Please sign in to the store account", "sign-in"],
++    ["What is the API key for the shop?", "secrets"],
++  ]) {
++    const out = answerPieceQuestion(question, { known, pieceId: "p2" });
++    assert.equal(out.askedUser, true, question);
++    assert.equal(out.category, category, question);
++    assert.equal(out.answered, false);
++  }
++  const unknown = answerPieceQuestion("Which cache size should the tool use?", { known, pieceId: "p3" });
++  assert.equal(unknown.askedUser, false, "an unknown non-decision is not passed to the user");
++  assert.equal(unknown.assumption, true);
++  assert.match(unknown.answer, /smallest reversible default/);
++});

@@ -203,7 +203,7 @@ test("a reply carries its pick, once, and the two questions answer from the regi
   assert.deepEqual(parseSkillsCommand("skills: maybe"), { action: "unknown", arg: "maybe" });
 
   const list = skillsListReply(registry);
-  assert.match(list, /^83 skills: 34 mine, 16 absorbed, 33 built in\./);
+  assert.match(list, /^84 skills: 35 mine, 16 absorbed, 33 built in\./);
   assert.match(list, /ponytail — cheap — avante, shycodelix-site, clipfarm, avanteesports/);
   assert.match(skillsWhyReply(picks), /^ponytail — cheap, score \d+, matched: /);
   assert.match(skillsWhyReply([]), /no skill matched/i);
