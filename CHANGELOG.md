@@ -111,6 +111,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- enable wgpu dx12 backend and keep recent turns after a fold (6425eae)
 - declare the X11/winit runtime libs in the .deb (299b102)
 - fold test checks the folded summary and the recent turns (26dbe78)
 - render Windows with wgpu Direct3D 12 (1bb45cd)
@@ -240,6 +241,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b301bbb)
 - rebuild the avante engine (58d3cff)
 - rebuild the avante engine (b94c8cf)
 - rebuild the avante engine (f45c0de)
@@ -776,4 +778,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1185 commits scanned -->
+<!-- 1188 commits scanned -->
