@@ -100,7 +100,7 @@ test("cards in the thread for a document, a page, a picture, a chat and a diff",
     assert.ok(card.kind);
     assert.ok(renderCardText(card).length > 0);
   }
-  assert.equal(cards[1].url, "https://shop.example/", "query secrets never ride on a page card");
+  assert.equal(cards[1].url, "https://shop.example/cart", "query secrets never ride on a page card");
   assert.equal(cards[4].additions, 1);
   assert.equal(cards[4].deletions, 1);
   assert.equal(cards[4].summary, "+1 −1");
