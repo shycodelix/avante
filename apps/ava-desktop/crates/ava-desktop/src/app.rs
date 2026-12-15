@@ -6,7 +6,7 @@
 use crate::process::{self, Resources, Sidecar};
 use ava_core::apps::{connect_app, disconnect_app, load_connected, load_registry, AppsRegistry, ConnectedMap};
 use ava_core::chat::ChatEngine;
-use ava_core::models::{self, lane_hint, load_fcc, load_policy, picker_rows, route_guard, FccConfig, Policy, Route};
+use ava_core::models::{lane_hint, load_fcc, load_policy, picker_rows, route_guard, FccConfig, Policy, Route};
 use ava_core::paths::UserPaths;
 use ava_core::theme;
 use ava_core::thread::{Entry, KEEP_TURNS};
@@ -386,7 +386,7 @@ impl AvaApp {
     fn toast(&mut self, text: impl Into<String>) {
         let id = self.toast_seq;
         self.toast_seq += 1;
-        let text = text.to_string();
+        let text: String = text.into();
         let warn = text.starts_with("error")
             || text.contains("failed")
             || text.contains("unavailable")

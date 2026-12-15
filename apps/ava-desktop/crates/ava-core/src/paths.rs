@@ -272,10 +272,10 @@ mod tests {
 
         #[test]
         fn parent_components_are_always_refused(a in "[a-z]{1,8}", b in "[a-z]{1,8}") {
-            prop_assert!(safe_relative(&format!("../{a}")).is_none());
-            prop_assert!(safe_relative(&format!("{a}/../../{b}")).is_none());
-            prop_assert!(safe_relative(&format!("/{a}")).is_none());
-            prop_assert!(safe_relative(&format!("{a}/{b}")).is_some());
+            prop_assert!(safe_relative(&format!("../{}", a)).is_none());
+            prop_assert!(safe_relative(&format!("{}/../../{}", a, b)).is_none());
+            prop_assert!(safe_relative(&format!("/{}", a)).is_none());
+            prop_assert!(safe_relative(&format!("{}/{}", a, b)).is_some());
         }
     }
 }
