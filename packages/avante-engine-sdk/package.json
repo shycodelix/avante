@@ -34,7 +34,13 @@
     "./ads-ledger": { "types": "./types/ads-ledger.d.ts", "default": "./src/ads-ledger.js" },
     "./absorb-url": { "types": "./types/absorb-url.d.ts", "default": "./src/absorb-url.js" },
     "./ava-browse": { "types": "./types/ava-browse.d.ts", "default": "./src/ava-browse.js" },
-    "./sandbox": { "types": "./types/sandbox.d.ts", "default": "./src/sandbox.js" }
+    "./sandbox": { "types": "./types/sandbox.d.ts", "default": "./src/sandbox.js" },
+    "./panel": { "types": "./types/panel.d.ts", "default": "./src/panel.js" },
+    "./plugin-manifest": { "types": "./types/plugin-manifest.d.ts", "default": "./src/plugin-manifest.js" },
+    "./absorb-ledger": { "types": "./types/absorb-ledger.d.ts", "default": "./src/absorb-ledger.js" },
+    "./whisper": { "types": "./types/whisper.d.ts", "default": "./src/whisper.js" },
+    "./game-studio": { "types": "./types/game-studio.d.ts", "default": "./src/game-studio.js" },
+    "./og-cards": { "types": "./types/og-cards.d.ts", "default": "./src/og-cards.js" }
   },
   "sideEffects": false,
   "files": [

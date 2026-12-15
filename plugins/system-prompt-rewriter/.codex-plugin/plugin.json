@@ -1,0 +1,12 @@
+{
+  "name": "system-prompt-rewriter",
+  "version": "1.0.0",
+  "description": "Builds the prompt for one model family and one surface, and drops boilerplate.",
+  "author": { "name": "shycodelix", "url": "https://github.com/shycodelix" },
+  "homepage": "https://github.com/shycodelix/avante",
+  "repository": "https://github.com/shycodelix/avante",
+  "license": "MIT",
+  "keywords": ["avante", "runtime-plugin"],
+  "commands": [],
+  "interface": { "displayName": "System prompt rewriter", "category": "runtime" }
+}

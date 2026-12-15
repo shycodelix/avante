@@ -61,6 +61,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 
 ## Libraries
 
+### affectui
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/flohoeller/affectui/2ade127c5eaf36fa367a3e9353037c1b9f2a736c/LICENSE
+- Source: https://github.com/flohoeller/affectui
+- Copyright: flohoeller
+- Modified: yes
+- Added: 2026-12-15
+- Note: Tool Call Card and Decision Inbox patterns adapted into panel.js; AffectUI Pro skipped.
+
 ### Next.js
 
 - Licence: MIT
@@ -141,6 +151,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Agent skill, vendored at c373ad7. Licence text: licences/better-design-LICENSE.txt.
 
+### browser-use/video-use
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/browser-use/video-use/43cfc566833548093455c9d4a46bd69913b7e552/LICENSE
+- Source: https://github.com/browser-use/video-use
+- Copyright: browser-use
+- Modified: yes
+- Added: 2026-12-15
+- Note: Transcript-led clip workflow adapted into skills/absorbed/video-use/SKILL.md.
+
 ### cc-skills
 
 - Licence: MIT
@@ -161,6 +181,36 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Agent skill, vendored at 1873741. Licence text: licences/extract-design-system-LICENSE.txt.
 
+### huashu-motion
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/alchaincyf/huashu-motion/eae3d7ff7195b03eba2c386e9c5f163696abc28e/LICENSE
+- Source: https://github.com/alchaincyf/huashu-motion
+- Copyright: alchaincyf
+- Modified: yes
+- Added: 2026-12-15
+- Note: Story-first film rules adapted into skills/absorbed/huashu-motion/SKILL.md.
+
+### HyperFrames
+
+- Licence: Apache-2.0
+- Licence text: https://raw.githubusercontent.com/heygen-com/hyperframes/b07954d2dac349ef13dd17a6084c40c128396a3d/LICENSE
+- Source: https://github.com/heygen-com/hyperframes
+- Copyright: heygen-com
+- Modified: yes
+- Added: 2026-12-15
+- Note: Render-contract rules adapted into skills/absorbed/hyperframes/SKILL.md; no runtime copied.
+
+### iart-ai/motion-skills
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/iart-ai/motion-skills/eaa73411fc299ef205c89ada88f0d74f018378d1/LICENSE
+- Source: https://github.com/iart-ai/motion-skills
+- Copyright: iart-ai
+- Modified: yes
+- Added: 2026-12-15
+- Note: Condensed motion-graphics checklist adapted into skills/absorbed/motion-skills/SKILL.md.
+
 ### Logo Design
 
 - Licence: MIT
@@ -171,6 +221,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Agent skill, vendored at 9e92d67. Licence text: licences/logo-design-LICENSE.txt.
 
+### LottieFiles motion-design-skill
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/LottieFiles/motion-design-skill/d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb/LICENSE
+- Source: https://github.com/LottieFiles/motion-design-skill
+- Copyright: LottieFiles
+- Modified: yes
+- Added: 2026-12-15
+- Note: Motion design rules adapted into skills/absorbed/motion-design/SKILL.md.
+
 ### make-interfaces-feel-better
 
 - Licence: MIT
@@ -180,6 +240,66 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-09
 - Note: Agent skill, vendored at 7e2fab5. Licence text: licences/make-interfaces-feel-better-LICENSE.txt.
+
+### MengTo/Skills
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/MengTo/Skills/f83641b8d988b3fb63e20365fd3d47d9cb29dbb7/LICENSE
+- Source: https://github.com/MengTo/Skills
+- Copyright: MengTo
+- Modified: yes
+- Added: 2026-12-15
+- Note: Two design/Three.js skills adapted into skills/absorbed/mengto-*/SKILL.md.
+
+### motion-anything
+
+- Licence: Apache-2.0
+- Licence text: https://raw.githubusercontent.com/nexu-io/motion-anything/2b780435564058d5bddf2f06e69122a3ac9c0a4c/LICENSE
+- Source: https://github.com/nexu-io/motion-anything
+- Copyright: nexu-io
+- Modified: yes
+- Added: 2026-12-15
+- Note: Intent-to-motion recipe adapted into skills/absorbed/motion-anything/SKILL.md.
+
+### open-3d-skills
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/Moh4696/open-3d-skills/abb53d2322de84e18c644c4fb43bbddd2cb6ca7e/LICENSE
+- Source: https://github.com/Moh4696/open-3d-skills
+- Copyright: Moh4696
+- Modified: yes
+- Added: 2026-12-15
+- Note: Three.js scene checklist adapted into skills/absorbed/open-3d-skills/SKILL.md.
+
+### openai/skills hatch-pet
+
+- Licence: Apache-2.0
+- Licence text: https://raw.githubusercontent.com/openai/skills/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/hatch-pet/LICENSE.txt
+- Source: https://github.com/openai/skills
+- Copyright: openai
+- Modified: yes
+- Added: 2026-12-15
+- Note: Pet/avatar sprite workflow adapted into skills/absorbed/hatch-pet/SKILL.md.
+
+### openai/skills imagegen
+
+- Licence: Apache-2.0
+- Licence text: https://raw.githubusercontent.com/openai/skills/49f948faa9258a0c61caceaf225e179651397431/skills/.system/imagegen/LICENSE.txt
+- Source: https://github.com/openai/skills
+- Copyright: openai
+- Modified: yes
+- Added: 2026-12-15
+- Note: Image generation skill rules adapted into skills/absorbed/imagegen/SKILL.md.
+
+### rea-video
+
+- Licence: Apache-2.0
+- Licence text: https://raw.githubusercontent.com/JuneYaooo/rea-video/db44e3a1490b46250e48dd54df1d7ddc0d386e8b/LICENSE
+- Source: https://github.com/JuneYaooo/rea-video
+- Copyright: JuneYaooo
+- Modified: yes
+- Added: 2026-12-15
+- Note: Reel/beat-sheet workflow adapted into skills/absorbed/rea-video/SKILL.md.
 
 ### Remocn
 
@@ -200,6 +320,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-09
 - Note: Agent skill, vendored at f9b6a61. Licence text: licences/spotkit-LICENSE.txt.
+
+### StyleSeed
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/bitjaru/styleseed/8ecb3027c0bb482083a24a9141e7a74b0b8ae133/LICENSE
+- Source: https://github.com/bitjaru/styleseed
+- Copyright: bitjaru
+- Modified: yes
+- Added: 2026-12-15
+- Note: Design-method rules adapted into skills/absorbed/styleseed/SKILL.md.
 
 ## Code
 
@@ -262,6 +392,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-12
 - Note: Studied for retained layout decision reasons in the job file. Ideas only.
+
+### openai/plugins game-studio
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/openai/plugins/b81fd9eb0c96f5cfa06cab4479560bdec4c52592/plugins/game-studio/.codex-plugin/plugin.json
+- Source: https://github.com/openai/plugins
+- Copyright: openai
+- Modified: yes
+- Added: 2026-12-15
+- Note: Game loop adapted into game-studio.js and skills/absorbed/game-studio/SKILL.md; licence declared in the plugin manifest because the repo has no root LICENSE.
+
+### openai/whisper
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/openai/whisper/86098128c0b4f24f0e2aa2994de830614b474227/LICENSE
+- Source: https://github.com/openai/whisper
+- Copyright: openai
+- Modified: yes
+- Added: 2026-12-15
+- Note: Local caption conversion and worker adapted into whisper.js, scripts/whisper-worker.mjs and skills/absorbed/whisper/SKILL.md; no model weights.
 
 ### Original work in this repository
 

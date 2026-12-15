@@ -1,0 +1,12 @@
+{
+  "name": "tool-call-leak-guard",
+  "version": "1.0.0",
+  "description": "Stops a raw tool call, a JSON argument blob, a CoT delimiter or a secret from reaching a screen.",
+  "author": { "name": "shycodelix", "url": "https://github.com/shycodelix" },
+  "homepage": "https://github.com/shycodelix/avante",
+  "repository": "https://github.com/shycodelix/avante",
+  "license": "MIT",
+  "keywords": ["avante", "runtime-plugin"],
+  "commands": [],
+  "interface": { "displayName": "Tool-call leak guard", "category": "runtime" }
+}

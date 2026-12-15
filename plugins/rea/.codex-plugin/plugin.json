@@ -1,0 +1,12 @@
+{
+  "name": "rea",
+  "version": "1.0.0",
+  "description": "Keeps a bounded reasoning trace from the lane's own reasoning fields.",
+  "author": { "name": "shycodelix", "url": "https://github.com/shycodelix" },
+  "homepage": "https://github.com/shycodelix/avante",
+  "repository": "https://github.com/shycodelix/avante",
+  "license": "MIT",
+  "keywords": ["avante", "runtime-plugin"],
+  "commands": [],
+  "interface": { "displayName": "Reasoning trace", "category": "runtime" }
+}

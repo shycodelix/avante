@@ -1,0 +1,12 @@
+{
+  "name": "context-compressor",
+  "version": "1.0.0",
+  "description": "At 65% of the window, folds old turns into a checkpoint plus the memory deltas.",
+  "author": { "name": "shycodelix", "url": "https://github.com/shycodelix" },
+  "homepage": "https://github.com/shycodelix/avante",
+  "repository": "https://github.com/shycodelix/avante",
+  "license": "MIT",
+  "keywords": ["avante", "runtime-plugin"],
+  "commands": [],
+  "interface": { "displayName": "Context compressor", "category": "runtime" }
+}

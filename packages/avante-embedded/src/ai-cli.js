@@ -1074,18 +1074,20 @@ export function parseSkillsCommand(input) {
 }
 
 /** The registry as a list a phone can read: name, cost, and where it may run. */
-export function skillsListReply(registry, { limit = 80 } = {}) {
+export function skillsListReply(registry, { limit = 120 } = {}) {
   const skills = Array.isArray(registry?.skills) ? registry.skills : [];
   if (!skills.length) return "The skill registry is empty, so no skill can be picked.";
   const counts = skills.reduce((out, skill) => {
-    out[skill.source === "builtin" ? "builtin" : "own"] += 1;
+    if (skill.source === "builtin") out.builtin += 1;
+    else if (skill.source === "absorbed") out.absorbed += 1;
+    else out.own += 1;
     return out;
-  }, { own: 0, builtin: 0 });
+  }, { own: 0, absorbed: 0, builtin: 0 });
   const lines = skills.slice(0, limit).map((skill) => {
     const scope = skill.scope === null ? "any repo" : skill.scope.join(", ");
     return `${skill.name} — ${skill.cost} — ${scope}`;
   });
-  const head = `${skills.length} skills: ${counts.own} mine, ${counts.builtin} built in.`;
+  const head = `${skills.length} skills: ${counts.own} mine, ${counts.absorbed} absorbed, ${counts.builtin} built in.`;
   return [head, ...lines].join("\n");
 }
 

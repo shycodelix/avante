@@ -1,0 +1,12 @@
+{
+  "name": "dsh-awake",
+  "version": "1.0.0",
+  "description": "Holds the machine awake for a long run and releases it on exit, error or completion.",
+  "author": { "name": "shycodelix", "url": "https://github.com/shycodelix" },
+  "homepage": "https://github.com/shycodelix/avante",
+  "repository": "https://github.com/shycodelix/avante",
+  "license": "MIT",
+  "keywords": ["avante", "runtime-plugin"],
+  "commands": [],
+  "interface": { "displayName": "DSH awake", "category": "runtime" }
+}

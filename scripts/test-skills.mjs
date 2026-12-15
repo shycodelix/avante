@@ -32,12 +32,13 @@ const integrationDoc = JSON.parse(readFileSync("registry/integrations.json", "ut
 
 test("the skill registry has every row, and every row is complete", () => {
   validateRegistry(registry);
-  // 34 user rows + 33 builtin rows (29 phaser:*, 3 threejs:*, 1 ios:*) = 67.
-  assert.equal(registry.skills.length, 67);
+  // 34 user rows + 16 absorbed rows + 33 builtin rows = 83.
+  assert.equal(registry.skills.length, 83);
   const names = registry.skills.map((skill) => skill.name);
-  assert.equal(new Set(names).size, 67, "a duplicate skill name");
-  // Andy's 34 own skills plus the built-in sets.
+  assert.equal(new Set(names).size, 83, "a duplicate skill name");
+  // Andy's 34 own skills, 16 absorbed, plus the built-in sets.
   assert.equal(registry.skills.filter((skill) => skill.source === "user").length, 34);
+  assert.equal(registry.skills.filter((skill) => skill.source === "absorbed").length, 16);
   assert.equal(registry.skills.filter((skill) => skill.source === "builtin").length, 33);
   assert.ok(registry.skills.some((skill) => skill.name.startsWith("phaser:")));
   assert.ok(registry.skills.some((skill) => skill.name.startsWith("threejs:")));
@@ -202,7 +203,7 @@ test("a reply carries its pick, once, and the two questions answer from the regi
   assert.deepEqual(parseSkillsCommand("skills: maybe"), { action: "unknown", arg: "maybe" });
 
   const list = skillsListReply(registry);
-  assert.match(list, /^67 skills: 34 mine, 33 built in\./);
+  assert.match(list, /^83 skills: 34 mine, 16 absorbed, 33 built in\./);
   assert.match(list, /ponytail — cheap — avante, shycodelix-site, clipfarm, avanteesports/);
   assert.match(skillsWhyReply(picks), /^ponytail — cheap, score \d+, matched: /);
   assert.match(skillsWhyReply([]), /no skill matched/i);

@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "fa9cfb3d836e03afb8f6ce7d6ebb9417d538ddb1"
+    "commit": "6a71bd3ab061a5f55473f9dd2965239b15c1b78f"
   },
   "artifacts": {
     "raw": {
@@ -115,9 +115,10 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "59fac77314caaccd2e68423fd1bd78f174afee55c9af8586743417a4d56df730",
+    "sha256": "b068f50fe3a635da5e62f6a5a2b28dd8613391e1d79b517a49bcf8c7b1cb164f",
     "modules": [
       "index",
+      "absorb-ledger",
       "absorb-url",
       "ads-ledger",
       "ai-cli",
@@ -134,6 +135,7 @@
       "core",
       "engine",
       "facade",
+      "game-studio",
       "handoff",
       "integrations",
       "intents",
@@ -142,7 +144,10 @@
       "media",
       "media-compute",
       "model",
+      "og-cards",
+      "panel",
       "physics-input",
+      "plugin-manifest",
       "policy",
       "procgen",
       "projects",
@@ -159,6 +164,7 @@
       "ui-rune",
       "watchers",
       "web",
+      "whisper",
       "worker",
       "worker-host"
     ]

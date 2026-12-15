@@ -25,6 +25,9 @@ export const COST_ORDER = { cheap: 0, normal: 1, heavy: 2 };
 /** How long a skill that failed twice is skipped, in milliseconds. */
 export const FLAKY_MS = 24 * 60 * 60 * 1000;
 
+/** One request gets at most this many skills, even if a caller asks for more. */
+export const MAX_SKILLS_PER_REQUEST = 2;
+
 /** How many words of a skill's `when` may contribute to a match. */
 const WHEN_WORDS = 12;
 
@@ -186,10 +189,12 @@ export function pickSkills({
     return a.skill.name.localeCompare(b.skill.name);
   });
 
+  const asked = Number.isFinite(Number(limit)) ? Math.max(0, Math.trunc(Number(limit))) : MAX_SKILLS_PER_REQUEST;
+  const cap = Math.min(MAX_SKILLS_PER_REQUEST, asked);
   const usedGroups = new Set();
   const picked = [];
   for (const candidate of scored) {
-    if (picked.length >= Math.max(0, limit)) break;
+    if (picked.length >= cap) break;
     const group = candidate.skill.group;
     if (group && usedGroups.has(group)) continue;
     if (group) usedGroups.add(group);

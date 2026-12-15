@@ -1,0 +1,12 @@
+{
+  "name": "degeneration-guard",
+  "version": "1.0.0",
+  "description": "Catches a token loop, a stall, a cut reply or a patch that failed twice, and names the lane that takes over.",
+  "author": { "name": "shycodelix", "url": "https://github.com/shycodelix" },
+  "homepage": "https://github.com/shycodelix/avante",
+  "repository": "https://github.com/shycodelix/avante",
+  "license": "MIT",
+  "keywords": ["avante", "runtime-plugin"],
+  "commands": [],
+  "interface": { "displayName": "Degeneration guard", "category": "runtime" }
+}

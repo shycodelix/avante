@@ -1,0 +1,12 @@
+{
+  "name": "reasoning-effort-router",
+  "version": "1.0.0",
+  "description": "Scales the thinking budget by task; a manual pick wins.",
+  "author": { "name": "shycodelix", "url": "https://github.com/shycodelix" },
+  "homepage": "https://github.com/shycodelix/avante",
+  "repository": "https://github.com/shycodelix/avante",
+  "license": "MIT",
+  "keywords": ["avante", "runtime-plugin"],
+  "commands": [],
+  "interface": { "displayName": "Reasoning effort router", "category": "runtime" }
+}

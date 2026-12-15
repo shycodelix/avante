@@ -31,6 +31,14 @@ the same three functions behind `/plugins`, the settings switch and the test.
 `/plugins` lists every plugin, its state and its hooks.
 `/plugins <id>` switches one. `/awake on|off|status` drives `dsh-awake`.
 
+## Manifests
+
+Each runtime plugin has a manifest at `plugins/<id>/.codex-plugin/plugin.json`
+in the openai/plugins folder shape (`name`, `version`, `description`, `author`,
+`license`, `keywords`, `commands`, `interface`). `plugin-manifest.js` validates
+them, and `scripts/check-absorb.mjs` checks that every manifest's id and licence
+match the runtime descriptor above. CLI, the Ava bot and CI read this shape.
+
 ## Where they run
 
 The host is in `packages/avante-engine-sdk/src/plugins/`, and every surface that

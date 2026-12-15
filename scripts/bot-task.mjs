@@ -29,6 +29,12 @@ import {
   runSteps,
   stepFrom,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { pickSkills } from "../packages/avante-engine-sdk/src/skills.js";
+import {
+  addApproval,
+  approvalInboxText,
+  createApprovalInbox,
+} from "../packages/avante-engine-sdk/src/panel.js";
 import { slugOf, stampOf } from "./bot-order.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -86,12 +92,42 @@ export function shellRun(command, { cwd = ROOT, timeout = 600000 } = {}) {
  * small choice the bot made itself; a step whose text is the owner's choice and
  * that has no pick stops the run with one question and waits.
  */
-export function runTask(task, { root = ROOT, yes = false, run = shellRun } = {}) {
+/** Load the shared registry from a repo root; a test tree without one gets no picks. */
+function skillsForRoot(root) {
+  try {
+    return JSON.parse(readFileSync(join(root, "registry/skills.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/** The same router the CLI and heartbeats call, applied to a bot task. */
+export function taskSkillPicks(task, { registry = null, root = ROOT, repo = "avante", surface = "chat", state = {}, now = Date.now() } = {}) {
+  const doc = registry || skillsForRoot(root);
+  if (!doc) return [];
+  const text = [task?.goal, ...(task?.steps || []).map((step) => `${step.text || ""} ${step.check || ""} ${step.fix || ""}`)].join(" ");
+  return pickSkills({ registry: doc, text, repo, surface, state, now });
+}
+
+/** A waiting owner choice becomes a yes/no item in the panel inbox and bot text. */
+function ownerApproval(task, title, detail = "", action = "") {
+  const inbox = addApproval(createApprovalInbox(), {
+    id: `task:${task.id}:owner`,
+    title: title || task.goal || "Run this task",
+    detail: detail || task.goal || "",
+    action: action || title || task.goal || "run",
+    mode: "suggest",
+  });
+  return { inbox, approvalText: approvalInboxText(inbox) };
+}
+
+export function runTask(task, { root = ROOT, yes = false, run = shellRun, registry = null, repo = "avante", surface = "chat", now = Date.now() } = {}) {
   const pending = task.steps.find((step) => step.state !== "done" && !step.pick && choiceKind(step.text) === "owner");
   if (pending && !yes) {
     task.state = "waiting";
     writeTask(task, root);
-    return { task, waiting: askLine(pending.text), report: null };
+    const approval = ownerApproval(task, pending.text, task.goal, pending.text);
+    return { task, waiting: askLine(pending.text), report: null, ...approval, skills: taskSkillPicks(task, { registry, root, repo, surface, now }) };
   }
 
   const picked = [];
@@ -107,7 +143,8 @@ export function runTask(task, { root = ROOT, yes = false, run = shellRun } = {})
   const path = writeTask(worked, root);
   const checks = report.steps.filter((step) => step.tries > 0).map((step) => ({ name: step.text, ran: true }));
   const claim = claimOf({ says: worked.state === "done" ? "done" : "", checks });
-  return { task: worked, report, path, picked, claim };
+  const approval = report.stopped === "needs a yes" ? ownerApproval(worked, worked.goal, report.blocker || "This step cannot be undone.", report.steps.find((step) => step.state !== "done")?.text || "") : {};
+  return { task: worked, report, path, picked, claim, ...approval, skills: taskSkillPicks(worked, { registry, root, repo, surface, now }) };
 }
 
 /** The reply: the result, the checks that ran, and what is left. */

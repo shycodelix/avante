@@ -56,7 +56,8 @@
     "sources": "node scripts/ava-sources.mjs",
     "browse": "node scripts/ava-browse.mjs",
     "shop": "node scripts/ava-shop.mjs",
-    "browser:setup": "node scripts/browser-setup.mjs"
+    "browser:setup": "node scripts/browser-setup.mjs",
+    "check:absorb": "node scripts/check-absorb.mjs && node scripts/absorb-ledger.mjs --check"
   },
   "devDependencies": {
     "typescript": "^5.9.3"
