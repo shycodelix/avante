@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- publish brand-marks 0002 (fa415ca)
 - add 46-link ledger and built absorb pieces (064280c)
 - publish home-parity 0001 (fa9cfb3)
 - Part 8 shopping, browser setup and payment stop (7b4ea17)
@@ -207,6 +208,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (44efd11)
 - rebuild the avante engine (6a71bd3)
 - rebuild the avante engine (ce8fc2a)
 - rebuild the avante engine (5b752db)
@@ -691,4 +693,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1041 commits scanned -->
+<!-- 1044 commits scanned -->
