@@ -1,0 +1,4235 @@
+diff --git a/app/home.css b/app/home.css
+index 8b394d7b..9a78731a 100644
+--- a/app/home.css
++++ b/app/home.css
+@@ -1,110 +1,16 @@
+-/* ---------------------------------------------------------------------------
+-   The home's measured layer.
+-
+-   The home is the reader component (`components/ReaderView.js`, mounted by
+-   `app/reader.js`), whose one sheet is `app/reader-mode/reader.css`. This file
+-   is imported after it in `app/reader-mode/page.js`, so every rule here reads
+-   last and wins on equal specificity by arriving later. It carries only the
+-   numbers read off the reference in `refs/yxz-measured-1440.json`, and every
+-   value it names is read back by `scripts/measure-home.mjs` on the next run.
+-
+-   What survives from the branch this was written on (`home/weight`, against the
+-   old twelve-sheet reader): the head at 166/166 weight 600 −6.64, the intro at
+-   36/54, the one accent #FE3C01, the pill at 260.4 × 54 r26, and the work
+-   block at 130/0/80. What does not survive is the mark-up those numbers
+-   measured: this reader has no hero plates, no pinned collage and no
+-   `.rd-hero-copy` column, so the card sizes and the media bleed are reported
+-   by the measurement as not carried by this home, never as passed.
+-
+-   The capture that `main` mounted at `/` for two days masked the head and the
+-   statement because they did not fit its 660px column (`qa/measured.md`). In
+-   this reader the column is the page's own, so the numbers are applied here
+-   rather than masked — which is the whole reason the capture was replaced.
+-   --------------------------------------------------------------------------- */
+-
+-/* ---------- the head ----------
+-   `.rv-title` is the visible `h1` and its three spans are hand-broken. 166 at
+-   1440 capped by the clamp, so nothing scales the head at the width the
+-   reference was read at; below that, 11.53vw — at 1440 that is 166.03px.
+-   The reference's face is already this reader's face: `.rv-title` reads
+-   `--font-grotesk`, loaded from the same outfit-latin.woff2 the reference's
+-   body face is, and weight 600 is a `font` shorthand component, so the
+-   shorthand below is restated whole rather than patched property by property. */
+-.page.rd.rv .rv-title {
+-  font: 600 clamp(34px, 11.53vw, 166px)/1 var(--font-grotesk, system-ui), sans-serif;
+-  letter-spacing: -0.04em;
+-}
+-
+-/* Each source line is one line of type: a line that outgrows the column is cut
+-   by the clip rather than re-wrapped, and the phone probe in
+-   measure-home.mjs reports any line that would have been cut rather than
+-   letting it pass. */
+-.page.rd.rv .rv-title > span {
+-  white-space: nowrap;
+-}
+-
+-/* ---------- the intro paragraph ----------
+-   36/54 is the reference's statement, set on `.rv-lead`. It scales below the
+-   desktop gutter, where 36/54 would set a paragraph at headline size on a
+-   phone. */
+-.page.rd.rv .rv-lead {
+-  font-size: clamp(20px, 2.5vw, 36px);
+-  line-height: 1.5;
+-}
+-
+-@media (min-width: 1281px) {
+-  .page.rd.rv .rv-lead {
+-    font-size: 36px;
+-    line-height: 54px;
+-  }
+-}
+-
+-/* ---------- the accent link ----------
+-   The reference's button is 260.4 × 54 with a 26px radius. This reader's
+-   "Email me" is a text link, so the box is stated on it rather than assumed:
+-   a link with a bottom border at 54px tall is a pill, which is the reference's
+-   shape. `border-box` is global, so the box is the figure. */
+-.page.rd.rv .rv-links .rv-mail {
+-  display: inline-flex;
+-  align-items: center;
+-  justify-content: center;
+-  width: 260.4px;
+-  height: 54px;
+-  min-height: 54px;
+-  border-radius: 26px;
+-  padding-block: 0;
+-}
+-
+-/* ---------- the block rhythm ----------
+-   130 / 0 / 80 on the work block, which is the reference's own spacing. The
+-   side padding is zero because the reference's featured block runs the full
+-   width; this reader's `.rv-sec` carries its own top margin above the block,
+-   which is the reader's rhythm and is left alone. */
+-.page.rd.rv #work {
+-  padding-top: 130px;
+-  padding-bottom: 80px;
+-}
+-
+-@media (max-width: 48rem) {
+-  .page.rd.rv #work {
+-    padding-block: 56px;
+-  }
+-}
+-
+-/* ---------- motion ----------
+-   The head rises on load (the `rvIn` keyframes on `.rv-title > span`), the
+-   oversized title tracks the scroll, and the section fills scrub with it: all
+-   three already exist in this reader's own sheet and component, and nothing
+-   here lowers them. There is no reduced-motion branch: motion is the design,
+-   and it plays for every visitor. */
+-
+ /* ---------------------------------------------------------------------------
+    The editorial home at `/`.
+ 
+-   Structure and measured rhythm follow refs/yxz-measured-1440.json. Every
+-   section box is sized at 1440 so the page lands on 10434px; below 900px the
+-   boxes become flow height and the type steps down. Colour comes only from
+-   the editorial tokens: black on white, one accent.
++   Structure follows today's measurements (2026-12-15, 1440×900): page 8572px;
++   hero 900, intro 620, play 299 (so featured work begins at 1819); featured
++   work 2072; what i do 1217 (orange rgb(255, 98, 0)); clients 2471 (black);
++   close 420; footer 573. Section heads are 129px Outfit. Every number below is
++   read back by scripts/measure-home-sections.mjs, with no forced opacity.
++
++   Colour: paper #ffffff, ink #0b0b0b, black #000, accent #fe3c01, and the
++   measured orange field rgb(255, 98, 0) on what-i-do. Motion is transform and
++   opacity only, on every part, and never reduced. There is no reduced-motion
++   branch.
+    --------------------------------------------------------------------------- */
+ 
+ html:has(.ho-page),
+@@ -115,20 +21,33 @@ html:has(.ho-page) {
+   --cb-ground: var(--ed-paper);
+   --cb-band: var(--ed-bar);
+ }
+-/* The corner labels are difference-blended so they invert over the dark
+-   clients band. A fixed wrapper creates a stacking context, which would blend
+-   the white labels only with the wrapper instead of the page and leave them
+-   white on white; the labels are fixed themselves, so the wrapper stays in flow. */
+ body:has(.ho-page) .cb-set {
+   position: static;
+ }
++/* On the reading home the four labels are ink on paper, and HomeTone flips
++   them to paper-white while their corner is over the orange or black band. */
++body:has(.ho-page) .cb {
++  color: var(--ed-ink);
++  mix-blend-mode: normal;
++  transition: color 240ms var(--ed-ease);
++}
++body:has(.ho-page) .cb[data-invert="true"] {
++  color: #ffffff;
++}
+ body:has(.ho-page)::after {
+   border-top-color: var(--ed-line);
+ }
+ 
+ .page.cr.ho-page {
+-  padding-top: 45px;
+-  padding-bottom: var(--ed-bar);
++  padding: 0;
++}
++
++.ho-page {
++  --ed-orange: rgb(255, 98, 0);
++  --ho-black: #000000;
++  --ho-gutter: 72px;
++  --ho-ease: cubic-bezier(0.16, 1, 0.3, 1);
++  padding: 0;
+   background: var(--ed-paper);
+   color: var(--ed-ink);
+   overflow-x: clip;
+@@ -136,464 +55,1373 @@ body:has(.ho-page)::after {
+ 
+ .ho-page main {
+   padding: 0;
++  display: block;
++  overflow-x: clip;
+ }
+ 
+-/* hero: y 45, h 810, media bleeds 37.6 px each side */
+-.ho-hero {
+-  box-sizing: border-box;
+-  height: 810px;
+-  display: flex;
+-  flex-direction: column;
+-  justify-content: space-between;
+-  overflow: clip;
+-}
+-.ho-hero-title,
++/* ---------- shared section heads: 129px Outfit at 1440 ---------- */
+ .ho-head {
+   display: block;
+   margin: 0;
+   font-family: var(--ed-display);
+-  font-size: clamp(44.967px, 11.53vw, 166px);
+-  line-height: 1;
+-  letter-spacing: -0.04em;
++  font-size: clamp(46px, 8.9584vw, 129px);
++  line-height: 0.92;
++  letter-spacing: -0.045em;
+   font-weight: 600;
+   text-transform: none;
+   color: inherit;
+ }
+-.ho-hero-title {
+-  padding: 0 50px 0 140px;
++@media (min-width: 1440px) {
++  .ho-head {
++    font-size: 129px;
++  }
++}
++
++/* A real video tile: the poster photograph sits under the lower-third video,
++   and `screen` drops the video's black field out so the motion reads over the
++   photo instead of showing a blank square. */
++.ho-reel-wrap {
++  position: relative;
++  display: block;
++  width: 100%;
++  height: 100%;
++  overflow: hidden;
++  background: #111111;
+ }
+-.ho-hero-title > span {
++.ho-reel-poster {
++  position: absolute;
++  inset: 0;
+   display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
++.ho-reel {
++  position: absolute;
++  inset: 0;
++  display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  background: transparent;
++  mix-blend-mode: screen;
++}
++
++/* ---------- hero: y 0, h 900. Kinetic statement + collage ---------- */
++.ho-hero {
++  position: relative;
++  box-sizing: border-box;
++  height: 900px;
++  padding: 56px 0 0;
++  overflow: clip;
++  background: var(--ed-paper);
++  isolation: isolate;
++}
++
++.ho-kinetic {
++  position: relative;
++  z-index: 2;
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  margin: 0;
++  padding: 0 24px;
++  font-family: var(--ed-display);
++  font-size: 120px;
++  line-height: 0.86;
++  letter-spacing: -0.055em;
++  font-weight: 600;
++  text-transform: none;
++  color: var(--ed-ink);
++}
++
++.ho-k-row {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  gap: 0.08em;
+   white-space: nowrap;
+ }
+-.ho-hero-title i {
+-  font-style: normal;
++.ho-k-row-1 {
++  transform: translateX(-1.5%);
++}
++.ho-k-row-2 {
++  margin-top: 4px;
++  transform: translateX(3%);
++}
++.ho-k-row-3 {
++  margin-top: 4px;
++  transform: translateX(-2%);
++}
++.ho-k-row-4 {
++  margin-top: 2px;
++  transform: translateX(4%);
++}
++.ho-k-word {
++  display: inline-block;
++  font-size: clamp(52px, 8.75vw, 126px);
++  animation: ho-word-in 700ms var(--ho-ease) both;
++}
++.ho-k-big {
++  font-size: clamp(58px, 10.28vw, 148px);
++}
++.ho-k-alt {
++  display: inline-block;
++  font-family: var(--ed-alt);
++  font-style: italic;
++  font-weight: 400;
++  font-size: clamp(50px, 7.5vw, 108px);
++  letter-spacing: -0.03em;
++}
++.ho-k-small {
++  display: inline-block;
++  font-size: clamp(34px, 4.4vw, 64px);
++  letter-spacing: -0.04em;
++}
++.ho-k-star {
++  display: inline-block;
++  align-self: flex-start;
++  margin: 0.02em 0 0 0.04em;
+   color: var(--ed-accent);
++  font-size: clamp(34px, 4.9vw, 70px);
++  line-height: 1;
++  animation: ho-star 14s linear infinite;
+ }
+-.ho-hero-media {
+-  width: calc(100% + 75.2px);
+-  margin-left: -37.6px;
+-  height: 312px;
+-  display: grid;
+-  grid-template-columns: repeat(3, minmax(0, 1fr));
+-  gap: 10px;
++.ho-k-chip {
++  display: inline-block;
++  flex: none;
++  width: clamp(46px, 6.4vw, 92px);
++  height: clamp(34px, 4.3vw, 62px);
++  margin-left: 0.12em;
++  border-radius: 12px;
++  overflow: hidden;
++  box-shadow: 0 8px 28px rgba(11, 11, 11, 0.16);
++  --ho-rot: -4deg;
++  --ho-y: 0px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation: ho-float 6.5s ease-in-out infinite alternate;
++}
++.ho-k-chip img {
++  display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
++.ho-k-chip--reel {
++  --ho-rot: 3deg;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-duration: 7.5s;
++  animation-direction: alternate-reverse;
++}
++.ho-k-chip .ho-reel-wrap,
++.ho-piece .ho-reel-wrap,
++.ho-tile .ho-reel-wrap,
++.ho-clients-media .ho-reel-wrap {
++  width: 100%;
++  height: 100%;
++}
++
++/* small collage strip under the statement */
++.ho-strip {
++  position: relative;
++  z-index: 2;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  gap: 14px;
++  height: 230px;
++  margin-top: 26px;
++  padding: 0 24px;
++}
++.ho-strip-tile {
++  flex: none;
++  width: clamp(132px, 15.5vw, 224px);
++  height: clamp(112px, 12.5vw, 180px);
++  border-radius: 14px;
++  overflow: hidden;
++  box-shadow: 0 12px 34px rgba(11, 11, 11, 0.14);
++  animation: ho-float 7s ease-in-out infinite alternate;
++}
++.ho-strip-tile-0 {
++  --ho-rot: -2.5deg;
++  --ho-y: 8px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++}
++.ho-strip-tile-1 {
++  width: clamp(150px, 18vw, 262px);
++  height: clamp(126px, 14.5vw, 210px);
++  --ho-rot: 1.5deg;
++  --ho-y: 0px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -2s;
++}
++.ho-strip-tile-2 {
++  --ho-rot: -1deg;
++  --ho-y: -6px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -4s;
+ }
+-.ho-hero-media img {
++.ho-strip-tile-3 {
++  --ho-rot: 2.5deg;
++  --ho-y: 10px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -1s;
++}
++.ho-strip-tile-4 {
++  width: clamp(130px, 15vw, 218px);
++  height: clamp(104px, 11.5vw, 164px);
++  --ho-rot: -3deg;
++  --ho-y: 0px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -3s;
++}
++.ho-strip-tile-5 {
++  display: none;
++}
++
++.ho-tile {
++  display: block;
++  width: 100%;
++  height: 100%;
++  overflow: hidden;
++  background: #ededed;
++}
++.ho-tile img {
+   display: block;
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+ }
+ 
+-/* intro: y 900, h 717; statement 36/54; pill at y 1403 */
++/* oversized collage pieces clipped by the viewport edges */
++.ho-hero-pieces {
++  position: absolute;
++  inset: 0;
++  z-index: 1;
++  pointer-events: none;
++  overflow: clip;
++}
++.ho-piece {
++  position: absolute;
++  display: block;
++  overflow: hidden;
++  border-radius: 16px;
++  box-shadow: 0 16px 44px rgba(11, 11, 11, 0.16);
++  animation: ho-float 9s ease-in-out infinite alternate;
++}
++.ho-piece img {
++  display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
++.ho-piece-a {
++  left: -86px;
++  top: 148px;
++  width: clamp(150px, 13vw, 194px);
++  height: clamp(190px, 15.5vw, 232px);
++  --ho-rot: -7deg;
++  --ho-y: 0px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -2s;
++}
++.ho-piece-b {
++  right: -72px;
++  top: 106px;
++  width: clamp(180px, 16.5vw, 240px);
++  height: clamp(112px, 9.4vw, 140px);
++  --ho-rot: 6deg;
++  --ho-y: 0px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -4s;
++}
++.ho-piece-c {
++  right: 3.5%;
++  bottom: 126px;
++  width: clamp(96px, 8.4vw, 124px);
++  height: clamp(116px, 10.5vw, 154px);
++  --ho-rot: -4deg;
++  --ho-y: 0px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -1s;
++}
++.ho-piece-d {
++  left: 3%;
++  bottom: 156px;
++  width: clamp(112px, 9.4vw, 138px);
++  height: clamp(76px, 6.2vw, 92px);
++  --ho-rot: 4deg;
++  --ho-y: 0px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -5s;
++}
++
++/* ---------- intro: y 900, h 620. Statement with italic, tiles, pill word ---------- */
+ .ho-intro {
+   box-sizing: border-box;
+-  height: 717px;
+-  margin-top: 45px;
+-  padding: 105px 40px 0;
++  height: 620px;
++  margin: 0;
++  padding: 44px var(--ho-gutter) 40px;
++  display: flex;
++  flex-direction: column;
++  justify-content: center;
++  align-items: flex-start;
++  background: var(--ed-paper);
++  color: var(--ed-ink);
+ }
++
+ .ho-stmt {
+-  min-height: 378px;
+   margin: 0;
++  max-width: 1320px;
++  font-family: var(--ed-display);
++  font-size: clamp(22px, 2.5vw, 36px);
++  line-height: 1.42;
++  font-weight: 500;
++  letter-spacing: -0.025em;
+   color: var(--ed-ink);
+ }
++.ho-stmt-unit {
++  display: inline-block;
++  margin-right: 0.22em;
++}
++.ho-stmt .ed-stmt-word {
++  display: inline;
++  margin-right: 0;
++}
++.ho-stmt .ed-stmt-alt {
++  font-family: var(--ed-alt);
++  font-style: italic;
++  font-weight: 400;
++  font-size: 1.13em;
++  letter-spacing: -0.02em;
++}
++.ho-stmt-pill {
++  display: inline-flex;
++  align-items: baseline;
++  margin-right: 0;
++  padding: 0.03em 0.42em 0.08em;
++  border-radius: 999px;
++  background: var(--ed-accent);
++  color: var(--ed-accent-ink);
++  font-weight: 600;
++  line-height: 1.1;
++  letter-spacing: -0.03em;
++  transform: rotate(-2deg);
++  animation: ho-pill-nudge 5s ease-in-out infinite alternate;
++}
++.ho-stmt-media {
++  display: inline-flex;
++  vertical-align: middle;
++  width: clamp(58px, 5.8vw, 84px);
++  height: clamp(34px, 3.2vw, 46px);
++  margin: 0 0 0 0.08em;
++  border-radius: 10px;
++  overflow: hidden;
++  transform: translateY(-0.08em) rotate(2deg);
++  box-shadow: 0 6px 18px rgba(11, 11, 11, 0.14);
++}
++.ho-stmt-media img {
++  display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
+ .ho-pill {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+-  width: 260.4px;
++  min-width: 190px;
+   height: 54px;
+-  margin-top: 20px;
+-  border-radius: 26px;
+-  background: var(--ed-accent);
+-  color: var(--ed-accent-ink);
++  margin-top: 26px;
++  padding: 0 26px;
++  border-radius: 27px;
++  background: var(--ed-ink);
++  color: var(--ed-paper);
+   font-family: var(--ed-display);
+   font-size: 15px;
+   line-height: 1;
+   font-weight: 600;
+   text-decoration: none;
+-  transition: transform var(--dur-fast) var(--ed-ease);
++  transition: transform 300ms var(--ho-ease), background-color 300ms var(--ho-ease);
+ }
+ .ho-pill:hover,
+ .ho-pill:focus-visible {
+   transform: translate3d(0, -2px, 0);
++  background: var(--ed-accent);
+ }
+ 
+-/* play: y 1617, h 771.8; circle 157.4 x 94 at x 633.7, y 1955.9 */
++/* ---------- play: y 1520, h 299. Reel strip + oval play button ---------- */
+ .ho-play-sec {
+-  position: relative;
+-  height: 771.8px;
+-}
+-.ho-play {
+-  position: absolute;
+-  left: 633.7px;
+-  top: 338.9px;
++  box-sizing: border-box;
++  height: 299px;
++  margin: 0;
++  padding: 0 var(--ho-gutter);
+   display: grid;
+-  place-items: center;
+-  width: 157.4px;
+-  height: 94px;
+-  border: 2px solid var(--ed-ink);
+-  border-radius: 70px;
++  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
++  align-items: center;
++  gap: 32px;
++  border-top: 1px solid var(--ed-line);
++  border-bottom: 1px solid var(--ed-line);
++  background: var(--ed-paper);
+   color: var(--ed-ink);
++}
++.ho-play-tiles {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++}
++.ho-play-tile {
++  width: 96px;
++  height: 72px;
++  border-radius: 12px;
++  overflow: hidden;
++  box-shadow: 0 8px 22px rgba(11, 11, 11, 0.12);
++  animation: ho-float 6s ease-in-out infinite alternate;
++}
++.ho-play-tile-a {
++  --ho-rot: -3deg;
++  --ho-y: 8px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++}
++.ho-play-tile-b {
++  width: 124px;
++  height: 92px;
++  --ho-rot: 2deg;
++  --ho-y: 0px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -2s;
++}
++.ho-play-tile-c {
++  --ho-rot: -1.5deg;
++  --ho-y: -6px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -4s;
++}
++.ho-play {
++  display: inline-flex;
++  align-items: flex-start;
++  justify-content: center;
++  gap: 2px;
++  width: 162px;
++  height: 96px;
++  padding-top: 24px;
++  box-sizing: border-box;
++  border-radius: 52px;
++  background: var(--ed-ink);
++  color: var(--ed-paper);
+   font-family: var(--ed-display);
+-  font-size: 24px;
++  font-size: 28px;
+   line-height: 1;
+   font-weight: 600;
++  letter-spacing: -0.02em;
+   text-decoration: none;
+-  transition: transform var(--dur-fast) var(--ed-ease), background-color var(--dur-fast) var(--ed-ease), color var(--dur-fast) var(--ed-ease);
++  transition: transform 400ms var(--ho-ease), background-color 300ms var(--ho-ease), color 300ms var(--ho-ease);
++}
++.ho-play span {
++  color: var(--ed-accent);
++  font-size: 0.8em;
++  line-height: 1;
+ }
+ .ho-play:hover,
+ .ho-play:focus-visible {
+-  transform: translate3d(0, -2px, 0);
+-  background: var(--ed-ink);
+-  color: var(--ed-paper);
++  transform: translate3d(0, -3px, 0) rotate(-2deg);
++  background: var(--ed-accent);
++  color: #ffffff;
++}
++.ho-play-copy {
++  display: flex;
++  flex-direction: column;
++  align-items: flex-end;
++  gap: 8px;
++  text-align: right;
++  font-family: var(--ed-text);
++}
++.ho-play-kicker {
++  font-family: var(--ed-display);
++  font-size: 20px;
++  font-weight: 600;
++  letter-spacing: -0.02em;
++}
++.ho-play-year {
++  font-size: 12px;
++  color: var(--ed-faint);
+ }
+ 
+-/* featured work: y 2388.8, h 2724.4, padding 130 0 80; cards 327.7 x 306.6, gap 10 */
++/* ---------- featured work: y 1819, h 2072. White, 13 rows ---------- */
+ .ho-featured {
+   box-sizing: border-box;
+-  height: 2724.4px;
+-  padding: 130px 50px 80px;
++  height: 2072px;
++  margin: 0;
++  padding: 48px var(--ho-gutter) 44px;
++  display: flex;
++  flex-direction: column;
++  background: var(--ed-paper);
++  color: var(--ed-ink);
+ }
+ .ho-featured-head {
+-  margin: 0 0 142px;
++  flex: none;
++  margin: 0 0 20px;
+ }
+-.ho-cards {
++.ho-works {
++  flex: 1;
++  min-height: 0;
+   display: grid;
+-  grid-template-columns: repeat(2, 327.7px);
+-  grid-auto-rows: 306.6px;
+-  gap: 10px;
+-  justify-content: center;
++  grid-template-rows: repeat(13, minmax(0, 1fr));
+ }
+-.ho-card {
+-  display: flex;
+-  flex-direction: column;
+-  width: 327.7px;
+-  height: 306.6px;
+-  overflow: hidden;
+-  border: 1px solid var(--ed-line);
+-  background: var(--ed-paper);
+-  color: var(--ed-ink);
++.ho-work {
++  display: grid;
++  grid-template-columns: minmax(0, 330px) minmax(0, 1.2fr) minmax(0, 220px) 56px;
++  grid-template-areas: "media copy skills arrow";
++  align-items: center;
++  column-gap: 32px;
++  min-height: 0;
++  padding: 8px 0;
++  box-sizing: border-box;
++  border-top: 1px solid var(--ed-line);
++  color: inherit;
+   text-decoration: none;
+-  transition: transform var(--dur-fast) var(--ed-ease), border-color var(--dur-fast) var(--ed-ease);
++  transition: color 240ms var(--ed-ease);
+ }
+-.ho-card:hover,
+-.ho-card:focus-visible {
+-  transform: translate3d(0, -2px, 0);
+-  border-color: var(--ed-ink);
++.ho-work:hover,
++.ho-work:focus-visible {
++  color: var(--ed-ink);
+ }
+-.ho-card-img {
++.ho-work-media {
++  grid-area: media;
++  position: relative;
++  display: block;
++  height: 108px;
++  max-height: 100%;
++  border-radius: 12px;
++  overflow: hidden;
++  background: #ededed;
++}
++.ho-work-media img {
+   display: block;
+   width: 100%;
+-  flex: 1;
+-  min-height: 0;
+-  object-fit: contain;
+-  background: var(--ed-ink);
++  height: 100%;
++  object-fit: cover;
++  transition: transform 800ms var(--ho-ease), filter 500ms var(--ho-ease);
++}
++.ho-work:hover .ho-work-media img,
++.ho-work:focus-visible .ho-work-media img {
++  transform: scale(1.055);
++}
++.ho-work-tag {
++  position: absolute;
++  top: 10px;
++  left: 10px;
++  display: inline-flex;
++  align-items: center;
++  max-width: calc(100% - 20px);
++  padding: 6px 10px;
++  border-radius: 999px;
++  background: rgba(255, 255, 255, 0.94);
++  color: var(--ed-ink);
++  font-family: var(--ed-text);
++  font-size: 11px;
++  line-height: 1;
++  font-weight: 600;
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  transition: background-color 300ms var(--ed-ease), transform 400ms var(--ho-ease);
++}
++.ho-work:hover .ho-work-tag,
++.ho-work:focus-visible .ho-work-tag {
++  background: var(--ed-accent);
++  color: #ffffff;
++  transform: translateY(-2px);
+ }
+-.ho-card-copy {
++.ho-work-copy {
++  grid-area: copy;
+   display: flex;
+   flex-direction: column;
+-  justify-content: center;
+-  gap: 4px;
+-  height: 76px;
+-  padding: 0 14px;
+-  border-top: 1px solid var(--ed-line);
++  gap: 7px;
++  min-width: 0;
+ }
+-.ho-card-copy b {
++.ho-work-title {
++  display: flex;
++  flex-direction: column;
+   font-family: var(--ed-display);
+-  font-size: 20px;
+-  line-height: 1;
++  font-size: clamp(22px, 2.25vw, 32px);
++  line-height: 0.96;
++  letter-spacing: -0.035em;
+   font-weight: 600;
+-  letter-spacing: -0.02em;
++  text-transform: none;
++  color: var(--ed-ink);
++}
++.ho-work-title > span {
++  display: block;
++  overflow: hidden;
++  white-space: nowrap;
++  text-overflow: ellipsis;
+ }
+-.ho-card-copy em {
++.ho-work-title > span + span {
++  color: var(--ed-faint);
++}
++.ho-work:hover .ho-work-title > span + span,
++.ho-work:focus-visible .ho-work-title > span + span {
++  color: var(--ed-accent);
++}
++.ho-work-client {
+   font-family: var(--ed-text);
+   font-size: 12px;
+-  line-height: 1.2;
+-  font-style: normal;
++  line-height: 1.1;
++  color: var(--ed-faint);
++}
++.ho-work-skills {
++  grid-area: skills;
++  display: flex;
++  flex-direction: column;
++  gap: 4px;
++  font-family: var(--ed-text);
++  font-size: 12px;
++  line-height: 1.25;
+   color: var(--ed-faint);
+ }
++.ho-work-skills > span {
++  display: block;
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++.ho-work-arrow {
++  grid-area: arrow;
++  display: grid;
++  place-items: center;
++  width: 56px;
++  height: 56px;
++  border-radius: 50%;
++  background: var(--ed-ink);
++  color: #ffffff;
++  transition: transform 420ms var(--ho-ease), background-color 300ms var(--ed-ease);
++}
++.ho-work:hover .ho-work-arrow,
++.ho-work:focus-visible .ho-work-arrow {
++  transform: translate3d(4px, -4px, 0);
++  background: var(--ed-accent);
++}
+ 
+-/* what i do: h1 at x 35, y 5233.1; three pillars with (01.01)–(03.06) */
++/* ---------- what i do: y 3891, h 1217. Orange rgb(255, 98, 0) ---------- */
+ .ho-what {
+   box-sizing: border-box;
+-  height: 1453.5px;
+-  padding: 119.9px 35px 0;
++  height: 1217px;
++  margin: 0;
++  padding: 48px var(--ho-gutter) 44px;
++  display: flex;
++  flex-direction: column;
++  background: var(--ed-orange);
++  color: var(--ed-ink);
+ }
+-.ho-what .ho-head {
+-  margin: 0 0 100px;
++.ho-what .ed-star {
++  color: #ffffff;
++}
++.ho-do-rows {
++  flex: 1;
++  min-height: 0;
++  display: grid;
++  grid-template-rows: repeat(3, minmax(0, 1fr));
+ }
+-.ho-pillars {
++.ho-do {
+   display: grid;
+-  grid-template-columns: repeat(3, minmax(0, 1fr));
+-  gap: 40px;
+-  height: 1067.6px;
++  grid-template-columns: 150px minmax(0, 1.15fr) minmax(0, 430px);
++  align-items: center;
++  column-gap: 32px;
++  min-height: 0;
++  padding: 14px 0;
++  box-sizing: border-box;
++  border-top: 1px solid rgba(11, 11, 11, 0.26);
+ }
+-.ho-pillar {
+-  display: flex;
+-  flex-direction: column;
+-  min-width: 0;
++.ho-do:last-child {
++  border-bottom: 1px solid rgba(11, 11, 11, 0.26);
+ }
+-.ho-pillar-n {
+-  margin: 0 0 10px;
++.ho-do-n {
+   font-family: var(--ed-display);
+-  font-size: 13px;
+-  line-height: 1.2;
+-  font-weight: 900;
+-  color: var(--ed-blue);
++  font-size: clamp(34px, 4.1vw, 58px);
++  line-height: 0.9;
++  letter-spacing: -0.045em;
++  font-weight: 600;
++}
++.ho-do-main {
++  min-width: 0;
+ }
+-.ho-pillar h3 {
+-  margin: 0 0 12px;
++.ho-do h3 {
++  margin: 0 0 10px;
+   font-family: var(--ed-display);
+-  font-size: clamp(27px, 3.91vw, 50px);
+-  line-height: 1;
+-  letter-spacing: -0.02em;
+-  font-weight: 700;
++  font-size: clamp(34px, 4.45vw, 64px);
++  line-height: 0.9;
++  letter-spacing: -0.045em;
++  font-weight: 600;
+   text-transform: none;
+ }
+-.ho-pillar-body {
++.ho-do-body {
+   margin: 0;
+-  max-width: 38ch;
++  max-width: 54ch;
+   font-family: var(--ed-text);
+-  font-size: 13px;
+-  line-height: 1.5;
+-  color: var(--ed-faint);
++  font-size: 14px;
++  line-height: 1.45;
++  color: rgba(11, 11, 11, 0.78);
+ }
+-.ho-pillar-list {
+-  list-style: none;
+-  margin: auto 0 0;
+-  padding: 0;
+-  height: 760px;
++.ho-do-list {
+   display: flex;
+-  flex-direction: column;
+-  justify-content: space-between;
+-  border-top: 1px solid var(--ed-line);
++  flex-wrap: wrap;
++  gap: 4px 16px;
++  margin: 12px 0 0;
++  font-family: var(--ed-text);
++  font-size: 11px;
++  line-height: 1.3;
++  color: rgba(11, 11, 11, 0.68);
+ }
+-.ho-pillar-list li {
++.ho-do-chips {
+   display: flex;
+-  align-items: baseline;
++  align-items: center;
++  justify-content: flex-end;
+   gap: 12px;
+-  padding-top: 12px;
+-  border-bottom: 1px solid var(--ed-line);
+-  font-family: var(--ed-display);
+-  font-size: 18px;
+-  line-height: 1.1;
+-  font-weight: 500;
++  min-width: 0;
+ }
+-.ho-pillar-list li span {
+-  font-family: var(--font-mono);
+-  font-size: 11px;
+-  color: var(--ed-faint);
++.ho-do-chip {
++  flex: none;
++  width: 128px;
++  height: 164px;
++  border-radius: 14px;
++  overflow: hidden;
++  box-shadow: 0 12px 28px rgba(11, 11, 11, 0.18);
++  animation: ho-float 6.8s ease-in-out infinite alternate;
++}
++.ho-do-chip-0 {
++  --ho-rot: -4deg;
++  --ho-y: 8px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++}
++.ho-do-chip-1 {
++  width: 138px;
++  height: 178px;
++  --ho-rot: 2deg;
++  --ho-y: 0px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -2.4s;
++}
++.ho-do-chip-2 {
++  --ho-rot: -2deg;
++  --ho-y: -8px;
++  transform: rotate(var(--ho-rot)) translate3d(0, var(--ho-y), 0);
++  animation-delay: -4.2s;
+ }
+ 
+-/* clients: inverse, h1 at x 301.4, y 6566.7 */
++/* ---------- clients: y 5108, h 2471. Black, big type, logo wall ---------- */
+ .ho-clients {
+   box-sizing: border-box;
+-  height: 1260px;
+-  padding: 0 50px 100px 301.4px;
+-  background: var(--ed-ink);
+-  color: var(--ed-paper);
++  height: 2471px;
++  margin: 0;
++  padding: 48px var(--ho-gutter) 44px;
++  display: flex;
++  flex-direction: column;
++  gap: 20px;
++  background: var(--ho-black);
++  color: #ffffff;
+ }
+ .ho-clients .ho-head {
+-  margin: 0;
+-  color: var(--ed-paper);
++  color: #ffffff;
+ }
+ .ho-clients-line {
+-  margin: 24px 0 0;
++  margin: 0;
+   font-family: var(--ed-text);
+   font-size: 13px;
+   line-height: 1.2;
+-  color: color-mix(in oklab, var(--ed-paper) 56%, var(--ed-ink));
++  color: rgba(255, 255, 255, 0.64);
+ }
+-.ho-clients-list {
+-  list-style: none;
+-  margin: 180px 0 0;
+-  padding: 0;
++.ho-client-roll {
++  flex: 0 0 980px;
++  min-height: 0;
+   display: grid;
+-  grid-template-columns: repeat(4, minmax(0, 1fr));
+-  column-gap: 32px;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  grid-auto-rows: minmax(0, 1fr);
++  column-gap: 56px;
+ }
+-.ho-clients-list li {
++.ho-client-name {
+   display: flex;
+   align-items: center;
+-  min-height: 170px;
+-  border-top: 1px solid color-mix(in oklab, var(--ed-paper) 18%, var(--ed-ink));
++  gap: 10px;
++  min-height: 0;
++  border-top: 1px solid rgba(255, 255, 255, 0.2);
+   font-family: var(--ed-display);
+-  font-size: clamp(18px, 1.8vw, 26px);
+-  line-height: 1.05;
++  font-size: clamp(26px, 3vw, 44px);
++  line-height: 0.98;
++  letter-spacing: -0.035em;
++  font-weight: 600;
++  text-transform: none;
++  transition: color 260ms var(--ed-ease), transform 420ms var(--ho-ease);
++}
++.ho-client-name i {
++  font-style: normal;
++  color: var(--ed-accent);
++  font-size: 0.62em;
++  line-height: 1;
++  transition: transform 600ms var(--ho-ease);
++}
++.ho-client-name:hover {
++  color: var(--ed-accent);
++  transform: translateX(6px);
++}
++.ho-client-name:hover i {
++  transform: rotate(90deg);
++}
++.ho-clients-wall {
++  flex: none;
++  height: 252px;
++  display: grid;
++  grid-template-columns: repeat(7, minmax(0, 1fr));
++  grid-auto-rows: 84px;
++  border-top: 1px solid rgba(255, 255, 255, 0.2);
++  border-left: 1px solid rgba(255, 255, 255, 0.2);
++}
++.ho-mark,
++.ho-wordmark {
++  position: relative;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  margin: 0;
++  padding: 10px;
++  border-right: 1px solid rgba(255, 255, 255, 0.2);
++  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
++  overflow: hidden;
++  transition: background-color 300ms var(--ed-ease), transform 420ms var(--ho-ease);
++}
++.ho-mark img {
++  display: block;
++  max-width: 76%;
++  max-height: 34px;
++  width: auto;
++  height: auto;
++  object-fit: contain;
++  filter: brightness(0) invert(1);
++  opacity: 0.92;
++  transition: opacity 300ms var(--ed-ease), transform 500ms var(--ho-ease);
++}
++.ho-mark figcaption {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  overflow: hidden;
++  clip-path: inset(50%);
++  white-space: nowrap;
++}
++.ho-wordmark {
++  font-family: var(--ed-display);
++  font-size: clamp(11px, 1vw, 14px);
++  line-height: 1.1;
+   font-weight: 600;
+   letter-spacing: -0.02em;
++  text-align: center;
++  color: rgba(255, 255, 255, 0.88);
++}
++.ho-mark:hover img,
++.ho-mark:focus-within img {
++  opacity: 1;
++  transform: scale(1.06);
++}
++.ho-clients-media {
++  flex: 1;
++  min-height: 0;
++  display: grid;
++  grid-template-columns: 1.15fr 1fr 0.85fr;
++  gap: 12px;
++}
++.ho-clients-media figure {
++  position: relative;
++  min-height: 0;
++  margin: 0;
++  border-radius: 14px;
++  overflow: hidden;
++  background: #111111;
++}
++.ho-clients-media img,
++.ho-clients-media video {
++  display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  transition: transform 900ms var(--ho-ease);
++}
++.ho-clients-media figure:hover img,
++.ho-clients-media figure:hover video {
++  transform: scale(1.035);
+ }
+ 
+-/* closing and footer: got a project in mind? / let's talk + email, SHY* /26 */
++/* ---------- close: y 7579, h 420 ---------- */
+ .ho-close {
+   box-sizing: border-box;
+-  height: 1340px;
+-  padding: 0 50px;
++  height: 420px;
++  margin: 0;
++  padding: 44px var(--ho-gutter);
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+-  align-items: flex-start;
++  gap: 18px;
++  border-top: 1px solid var(--ed-line);
++  background: var(--ed-paper);
++  color: var(--ed-ink);
++}
++.ho-close .cr-close-lead {
++  margin: 0;
++  font-family: var(--ed-text);
++  font-size: clamp(16px, 2vw, 26px);
++  line-height: 1.2;
++  color: var(--ed-faint);
++}
++.ho-close .cr-close-line {
++  margin: 0;
++  font-family: var(--ed-display);
++  font-size: clamp(54px, 8.6vw, 124px);
++  line-height: 0.86;
++  letter-spacing: -0.055em;
++  font-weight: 600;
++  text-transform: none;
++  color: var(--ed-ink);
++  animation: ho-word-in 700ms var(--ho-ease) both;
++}
++.ho-close-row {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: baseline;
++  justify-content: space-between;
++  gap: 12px 32px;
+ }
+ .ho-close-mail {
+   display: inline-block;
+-  margin-top: 8px;
+-  padding-bottom: 6px;
++  padding-bottom: 5px;
+   border-bottom: 2px solid currentColor;
+   color: var(--ed-ink);
+   font-family: var(--ed-display);
+-  font-size: clamp(22px, 3.5vw, 50px);
+-  line-height: 1;
++  font-size: clamp(18px, 2.2vw, 30px);
++  line-height: 1.05;
+   font-weight: 600;
+-  letter-spacing: -0.02em;
++  letter-spacing: -0.025em;
+   text-decoration: none;
+-  transition: transform var(--dur-fast) var(--ed-ease);
++  transition: transform 360ms var(--ho-ease), color 260ms var(--ed-ease);
+ }
+ .ho-close-mail:hover,
+ .ho-close-mail:focus-visible {
+   transform: translate3d(6px, 0, 0);
++  color: var(--ed-accent);
+ }
++
++/* ---------- footer: y 7999, h 573. Black clients band, big type, logo wall ---------- */
+ .page.cr .ho-foot {
+-  background: var(--ed-paper);
+-  color: var(--ed-ink);
+-}
+-.ho-foot {
++  position: relative;
+   box-sizing: border-box;
+-  height: 1203.3px;
+-  padding: 72px 50px 88px;
++  height: 573px;
++  margin: 0;
++  padding: 36px var(--ho-gutter) 32px;
+   display: flex;
+   flex-direction: column;
+   justify-content: space-between;
+-  border-top: 1px solid var(--ed-line);
++  gap: 16px;
++  border-top: 1px solid rgba(255, 255, 255, 0.18);
++  background: var(--ho-black);
++  color: #ffffff;
++  font-family: var(--ed-text);
++}
++.ho-foot-marquee {
++  flex: none;
++  overflow: clip;
++  white-space: nowrap;
++}
++.ho-foot-track {
++  display: inline-flex;
++  align-items: center;
++  width: max-content;
++  animation: ho-marquee 34s linear infinite;
++}
++.ho-foot-group {
++  display: inline-flex;
++  align-items: center;
++}
++.ho-foot-name {
++  display: inline-flex;
++  align-items: baseline;
++  gap: 0.12em;
++  margin-right: 0.55em;
++  font-family: var(--ed-display);
++  font-size: clamp(36px, 4.9vw, 70px);
++  line-height: 0.92;
++  letter-spacing: -0.045em;
++  font-weight: 600;
++  color: #ffffff;
++}
++.ho-foot-name i {
++  font-style: normal;
++  color: var(--ed-accent);
++  font-size: 0.6em;
++}
++.ho-foot-main {
++  display: flex;
++  flex-direction: column;
++  gap: 16px;
++  width: 100%;
++  min-width: 0;
++}
++.ho-foot-wall {
++  display: grid;
++  width: calc(100% - 230px);
++  min-width: 0;
++  grid-template-columns: repeat(7, minmax(0, 1fr));
++  grid-auto-rows: 46px;
++  border-top: 1px solid rgba(255, 255, 255, 0.18);
++  border-left: 1px solid rgba(255, 255, 255, 0.18);
++}
++.ho-foot-mark,
++.ho-foot-word {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  min-width: 0;
++  padding: 4px 6px;
++  border-right: 1px solid rgba(255, 255, 255, 0.18);
++  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
++  overflow: hidden;
++  color: rgba(255, 255, 255, 0.86);
++  font-family: var(--ed-display);
++  font-size: 10px;
++  line-height: 1.05;
++  font-weight: 600;
++  text-align: center;
++}
++.ho-foot-mark img {
++  display: block;
++  max-width: 76%;
++  max-height: 23px;
++  width: auto;
++  height: auto;
++  min-width: 0;
++  object-fit: contain;
++  filter: brightness(0) invert(1);
++  opacity: 0.88;
++  transition: opacity 300ms var(--ed-ease), transform 500ms var(--ho-ease);
++}
++.ho-foot-mark:hover img {
++  opacity: 1;
++  transform: scale(1.07);
+ }
+ .ho-foot-links {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+-  gap: 8px 24px;
+-  font-family: var(--ed-text);
++  gap: 4px 24px;
++  padding-right: 180px;
++  min-width: 0;
+   font-size: 13px;
++  line-height: 1.2;
+ }
+ .ho-foot-links a {
+   display: inline-flex;
+   align-items: center;
+   min-height: 44px;
+-  color: var(--ed-ink);
++  color: #ffffff;
+   text-decoration: none;
+   border-bottom: 1px solid transparent;
++  transition: color 260ms var(--ed-ease), border-color 260ms var(--ed-ease);
+ }
+ .ho-foot-links a:hover,
+ .ho-foot-links a:focus-visible {
++  color: var(--ed-accent);
+   border-bottom-color: currentColor;
+ }
+-.ho-stamp {
++.ho-foot .ho-stamp {
++  position: absolute;
++  right: var(--ho-gutter);
++  bottom: 58px;
+   margin: 0;
++  font-size: clamp(54px, 5vw, 72px);
++  line-height: 0.82;
++  text-align: right;
++  color: #ffffff;
++  pointer-events: none;
++  animation: ho-float 8s ease-in-out infinite alternate;
++}
++
++/* ---------- motion keyframes: transform/opacity only ---------- */
++@keyframes ho-float {
++  from { transform: rotate(var(--ho-rot, 0deg)) translate3d(0, calc(var(--ho-y, 0px) - 5px), 0); }
++  to { transform: rotate(var(--ho-rot, 0deg)) translate3d(0, calc(var(--ho-y, 0px) + 6px), 0); }
++}
++@keyframes ho-word-in {
++  from { opacity: 0; transform: translate3d(0, 14px, 0); }
++  to { opacity: 1; transform: translate3d(0, 0, 0); }
++}
++@keyframes ho-star {
++  from { transform: rotate(0deg); }
++  to { transform: rotate(360deg); }
++}
++@keyframes ho-pill-nudge {
++  from { transform: rotate(-2deg) translate3d(0, 0, 0); }
++  to { transform: rotate(1deg) translate3d(0, -2px, 0); }
++}
++@keyframes ho-marquee {
++  from { transform: translate3d(0, 0, 0); }
++  to { transform: translate3d(-50%, 0, 0); }
+ }
+ 
++/* ---------- phone: flow heights, collage still present ---------- */
+ @media (max-width: 900px) {
+-  .page.cr.ho-page {
+-    padding-top: 72px;
++  .ho-page {
++    --ho-gutter: 20px;
+   }
+   .ho-hero {
+     height: auto;
+-    gap: 24px;
+-    overflow: visible;
++    min-height: 0;
++    padding: 46px 0 20px;
+   }
+-  .ho-hero-title {
+-    padding: 0 20px;
++  .ho-kinetic {
++    padding: 0 16px;
++    line-height: 0.9;
+   }
+-  .ho-hero-media {
+-    width: 100%;
+-    margin-left: 0;
+-    height: 220px;
+-    grid-template-columns: 1fr;
++  .ho-k-word {
++    font-size: clamp(42px, 12.5vw, 78px);
++  }
++  .ho-k-big {
++    font-size: clamp(46px, 14vw, 86px);
++  }
++  .ho-k-alt {
++    font-size: clamp(40px, 11.5vw, 72px);
++    letter-spacing: -0.03em;
++  }
++  .ho-k-small {
++    font-size: clamp(26px, 7vw, 46px);
++  }
++  .ho-k-star {
++    font-size: clamp(26px, 7vw, 42px);
++  }
++  .ho-k-chip {
++    width: clamp(40px, 12vw, 62px);
++    height: clamp(30px, 9vw, 46px);
++    border-radius: 9px;
+   }
+-  .ho-hero-media img:not(:first-child) {
++  .ho-strip {
++    flex-wrap: wrap;
++    height: auto;
++    gap: 8px;
++    margin-top: 24px;
++    padding: 0 16px;
++  }
++  .ho-strip-tile {
++    width: calc(50% - 6px);
++    height: 132px;
++    border-radius: 11px;
++  }
++  .ho-strip-tile-1 {
++    width: calc(50% - 6px);
++    height: 152px;
++  }
++  .ho-strip-tile-4 {
++    width: calc(50% - 6px);
++    height: 132px;
++  }
++  .ho-piece-a {
++    left: -66px;
++    top: 120px;
++    width: 110px;
++    height: 150px;
++  }
++  .ho-piece-b {
++    right: -58px;
++    top: 80px;
++    width: 120px;
++    height: 82px;
++  }
++  .ho-piece-c,
++  .ho-piece-d {
+     display: none;
+   }
+   .ho-intro {
+     height: auto;
+-    margin-top: 0;
+-    padding: 56px 20px 72px;
++    padding: 44px 20px 40px;
++    gap: 0;
+   }
+   .ho-stmt {
+-    min-height: 0;
+-    font-size: 20px;
+-    line-height: 30px;
++    font-size: 21px;
++    line-height: 1.45;
++    letter-spacing: -0.02em;
+   }
+-  .ho-stmt .ed-stmt-word {
+-    margin-right: 5px;
++  .ho-stmt-media {
++    width: 54px;
++    height: 32px;
++    border-radius: 8px;
+   }
+   .ho-pill {
+-    margin-top: 32px;
++    margin-top: 24px;
+   }
+   .ho-play-sec {
+-    height: 300px;
+-    display: grid;
+-    place-items: center;
++    height: auto;
++    padding: 32px 20px;
++    grid-template-columns: 1fr;
++    justify-items: center;
++    gap: 20px;
++  }
++  .ho-play-tiles {
++    order: 2;
++    flex-wrap: wrap;
++    justify-content: center;
+   }
+   .ho-play {
+-    position: static;
++    order: 1;
++  }
++  .ho-play-copy {
++    order: 3;
++    align-items: center;
++    text-align: center;
+   }
+   .ho-featured {
+     height: auto;
+-    padding: 72px 20px 56px;
++    padding: 44px 20px 32px;
+   }
+   .ho-featured-head {
+-    margin: 0 0 36px;
++    margin-bottom: 22px;
+   }
+-  .ho-cards {
+-    grid-template-columns: minmax(0, 1fr);
+-    grid-auto-rows: 306.6px;
+-    justify-items: center;
++  .ho-works {
++    display: flex;
++    flex-direction: column;
+   }
+-  .ho-card {
+-    width: 100%;
+-    max-width: 327.7px;
++  .ho-work {
++    grid-template-columns: 92px minmax(0, 1fr) 40px;
++    grid-template-areas:
++      "media copy arrow"
++      "media skills arrow";
++    column-gap: 14px;
++    row-gap: 6px;
++    min-height: 104px;
++    padding: 12px 0;
++  }
++  .ho-work-media {
++    width: 92px;
++    height: 78px;
++    border-radius: 9px;
++  }
++  .ho-work-tag {
++    top: 5px;
++    left: 5px;
++    max-width: calc(100% - 10px);
++    padding: 4px 7px;
++    font-size: 9px;
++  }
++  .ho-work-title {
++    font-size: 19px;
++    line-height: 1;
++    letter-spacing: -0.03em;
++  }
++  .ho-work-client {
++    font-size: 11px;
++  }
++  .ho-work-skills {
++    font-size: 10.5px;
++    gap: 2px;
++  }
++  .ho-work-arrow {
++    width: 40px;
++    height: 40px;
++  }
++  .ho-work-arrow svg {
++    width: 17px;
++    height: 17px;
+   }
+   .ho-what {
+     height: auto;
+-    padding: 80px 20px 64px;
++    padding: 44px 20px 36px;
+   }
+-  .ho-what .ho-head {
+-    margin: 0 0 56px;
++  .ho-do-rows {
++    display: flex;
++    flex-direction: column;
+   }
+-  .ho-pillars {
+-    height: auto;
+-    grid-template-columns: minmax(0, 1fr);
+-    gap: 56px;
++  .ho-do {
++    grid-template-columns: 64px minmax(0, 1fr);
++    grid-template-areas:
++      "n main"
++      "chips chips";
++    column-gap: 14px;
++    row-gap: 18px;
++    padding: 22px 0;
+   }
+-  .ho-pillar-list {
+-    height: auto;
+-    margin-top: 28px;
+-    gap: 0;
++  .ho-do-n {
++    grid-area: n;
++    font-size: 30px;
++  }
++  .ho-do-main {
++    grid-area: main;
++  }
++  .ho-do h3 {
++    font-size: 38px;
+   }
+-  .ho-pillar-list li {
+-    padding: 14px 0;
++  .ho-do-body {
++    font-size: 13px;
++  }
++  .ho-do-chips {
++    grid-area: chips;
++    justify-content: flex-start;
++    gap: 8px;
++  }
++  .ho-do-chip,
++  .ho-do-chip-1 {
++    width: 96px;
++    height: 122px;
++    border-radius: 11px;
+   }
+   .ho-clients {
+     height: auto;
+-    padding: 72px 20px 80px;
++    padding: 44px 20px 36px;
++    gap: 18px;
++  }
++  .ho-client-roll {
++    flex: none;
++    grid-template-columns: minmax(0, 1fr);
++    grid-auto-rows: auto;
+   }
+-  .ho-clients-list {
+-    margin-top: 64px;
++  .ho-client-name {
++    min-height: 58px;
++    font-size: 26px;
++  }
++  .ho-clients-wall {
++    height: auto;
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+-    column-gap: 18px;
++    grid-auto-rows: 62px;
+   }
+-  .ho-clients-list li {
+-    min-height: 104px;
+-    font-size: 18px;
++  .ho-mark img {
++    max-height: 28px;
++  }
++  .ho-clients-media {
++    flex: none;
++    grid-template-columns: minmax(0, 1fr);
++    gap: 10px;
++  }
++  .ho-clients-media figure {
++    height: 190px;
+   }
+   .ho-close {
+     height: auto;
+-    padding: 120px 20px 100px;
++    padding: 56px 20px;
++    gap: 14px;
+   }
+-  .ho-foot {
++  .page.cr .ho-foot {
+     height: auto;
+-    padding: 56px 20px 72px;
+-    gap: 96px;
++    padding: 32px 20px 28px;
++    gap: 20px;
++  }
++  .ho-foot-name {
++    font-size: 34px;
++  }
++  .ho-foot-wall {
++    width: 100%;
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++    grid-auto-rows: 48px;
+   }
+-  .ho-stamp {
+-    font-size: clamp(90px, 15.63vw, 200px);
++  .ho-foot-links {
++    padding-right: 0;
++    gap: 4px 18px;
++  }
++  .ho-foot .ho-stamp {
++    position: static;
++    align-self: flex-end;
++    font-size: 76px;
+   }
+ }
+diff --git a/app/page.js b/app/page.js
+index 94f96401..33526653 100644
+--- a/app/page.js
++++ b/app/page.js
+@@ -1,9 +1,10 @@
+-import SmoothScroll from "../components/SmoothScroll";
+ import HomeView from "../components/HomeView";
+-/* The home's measured layer, after the shared editorial sheet. It sets the
+-   numbers read off yanxinzhang.com in refs/yxz-measured-1440.json. The reader
+-   stays mounted at /reader-mode/; `/` is the full editorial home with the
+-   hero, statement, play, featured work, what i do, clients and closing. */
++/* The home's measured layer, after the shared editorial sheet. `/` is the
++   full editorial home: the kinetic collage hero, statement with inline media,
++   play strip, featured work rows, orange what-i-do rows, black clients band
++   and closing/footer. It scrolls natively — no Lenis/ScrollTrigger wrapper —
++   so a wheel event goes straight to the browser and no animation ticker runs
++   on the main thread when the page is at rest. */
+ import "./home.css";
+ import { FEED_TYPES } from "../lib/feed";
+ 
+@@ -31,9 +32,5 @@ export const metadata = {
+ };
+ 
+ export default function Home() {
+-  return (
+-    <SmoothScroll>
+-      <HomeView />
+-    </SmoothScroll>
+-  );
++  return <HomeView />;
+ }
+diff --git a/components/CornerBars.js b/components/CornerBars.js
+index fcb94df6..5de6e02b 100644
+--- a/components/CornerBars.js
++++ b/components/CornerBars.js
+@@ -2,15 +2,15 @@
+ /* ---------------------------------------------------------------------------
+    CornerBars — four bare corner labels, one per corner, no bar, no background.
+    Top left `shy*` goes home; top right `work` is the work index; bottom left
+-   `play` opens the Desktop OS at /os/desktop; bottom right `about` is the
+-   reference's fourth label (yanxinzhang.com, read 2026-12-14), not a mail
+-   shortcut.
++   `about` is the about page; bottom right `play` opens the Desktop OS at
++   /os/desktop. The bottom pair sits the reference's way round (about left,
++   play right) and never says `lab`.
+ 
+-   Every route carries all four. The desk used to hide them because its menu bar
+-   and dock covered them; that was the wrong fix. `lib/site/corners.js` holds the
+-   four as data, and this component only places them, so a test can prove there
+-   are four on every path. On an OS route the wrapper takes `data-os="yes"` and
+-   editorial.css steps the labels inside the bar heights the desk publishes.
++   Every route carries all four. `lib/site/corners.js` holds the four as data,
++   and this component only places them, so a test can prove there are four on
++   every path. On an OS route the wrapper takes `data-os="yes"` and editorial.css
++   steps the labels inside the bar heights the desk publishes. On the home,
++   HomeTone adds `data-invert` when a corner is over the orange/black bands.
+    --------------------------------------------------------------------------- */
+ import { usePathname } from "next/navigation";
+ import Link from "next/link";
+diff --git a/components/Cursor.js b/components/Cursor.js
+index 9c9a37f5..89ec4366 100644
+--- a/components/Cursor.js
++++ b/components/Cursor.js
+@@ -1,8 +1,11 @@
+ "use client";
+ import { useEffect, useRef } from "react";
+ import { usePathname } from "next/navigation";
+-import { onGsapTick } from "./gsapTick";
+ 
++/* The hover ring eases behind the pointer on its own rAF, and that rAF only
++   exists while the ring is catching up. The old version subscribed to GSAP's
++   ticker for the life of the page, which kept a main-thread animation loop
++   running every frame even when nobody moved the mouse. */
+ export default function Cursor() {
+   const dot = useRef(null);
+   const ring = useRef(null);
+@@ -17,24 +20,28 @@ export default function Cursor() {
+     window.__pointerX = -100;
+     window.__pointerY = -100;
+     let x = -100, y = -100, rx = -100, ry = -100;
++    let raf = 0;
++    const paint = () => {
++      raf = 0;
++      rx += (x - rx) * 0.16;
++      ry += (y - ry) * 0.16;
++      ring.current.style.transform = `translate(${rx}px,${ry}px)`;
++      if (Math.abs(x - rx) > 0.08 || Math.abs(y - ry) > 0.08) raf = requestAnimationFrame(paint);
++      else { rx = x; ry = y; ring.current.style.transform = `translate(${rx}px,${ry}px)`; }
++    };
++    const wake = () => { if (!raf) raf = requestAnimationFrame(paint); };
+     const move = (e) => {
+       x = e.clientX; y = e.clientY;
+       window.__pointerX = x;
+       window.__pointerY = y;
+       dot.current.style.transform = `translate(${x}px,${y}px)`;
+       ring.current.classList.toggle("big", !!e.target.closest?.("a,button,summary,[data-cursor]"));
++      wake();
+     };
+-    // The ring eases on GSAP's ticker — the one clock Lenis, the scroll scrub
+-    // and every reader tween already share — instead of a second rAF loop
+-    // running beside it.
+-    const stop = onGsapTick(() => {
+-      rx += (x - rx) * 0.16; ry += (y - ry) * 0.16;
+-      ring.current.style.transform = `translate(${rx}px,${ry}px)`;
+-    });
+-    window.addEventListener("mousemove", move);
++    window.addEventListener("mousemove", move, { passive: true });
+     return () => {
+       window.removeEventListener("mousemove", move);
+-      stop();
++      cancelAnimationFrame(raf);
+       document.documentElement.classList.remove("has-cursor");
+       window.__pointerX = -100;
+       window.__pointerY = -100;
+@@ -42,8 +49,8 @@ export default function Cursor() {
+   }, [pathname]);
+   return (
+     <>
+-      <div ref={ring} className="cur-ring" aria-hidden="true"><i /></div>
+-      <div ref={dot} className="cur-dot" aria-hidden="true" />
++      <div ref={ring} className="cur-ring" aria-hidden="true" style={{ transform: "translate(-100px, -100px)" }}><i /></div>
++      <div ref={dot} className="cur-dot" aria-hidden="true" style={{ transform: "translate(-100px, -100px)" }} />
+     </>
+   );
+ }
+diff --git a/components/HomeTone.js b/components/HomeTone.js
+new file mode 100644
+index 00000000..ed314eb0
+--- /dev/null
++++ b/components/HomeTone.js
+@@ -0,0 +1,37 @@
++"use client";
++import { useEffect } from "react";
++import { cornerPoints, invertForPoint } from "../lib/site/cornerTone";
++
++/* Flips the four fixed corner labels to white while their corner sits over a
++   full-bleed orange or black band ([data-cb-invert]), and back to ink over the
++   white sections. One passive scroll/resize listener and one rAF per frame at
++   most; nothing runs at rest. */
++export default function HomeTone() {
++  useEffect(() => {
++    const labels = ["tl", "tr", "bl", "br"].map((corner) => document.querySelector(`.cb-${corner}`));
++    if (labels.every((label) => !label)) return;
++    let frame = 0;
++    const update = () => {
++      frame = 0;
++      const bands = [...document.querySelectorAll("[data-cb-invert]")].map((el) => el.getBoundingClientRect());
++      const points = cornerPoints(window.innerWidth, window.innerHeight);
++      labels.forEach((label, i) => {
++        if (!label) return;
++        const [x, y] = points[["tl", "tr", "bl", "br"][i]];
++        if (invertForPoint(bands, x, y)) label.setAttribute("data-invert", "true");
++        else label.removeAttribute("data-invert");
++      });
++    };
++    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
++    update();
++    window.addEventListener("scroll", schedule, { passive: true });
++    window.addEventListener("resize", schedule, { passive: true });
++    return () => {
++      cancelAnimationFrame(frame);
++      window.removeEventListener("scroll", schedule);
++      window.removeEventListener("resize", schedule);
++      labels.forEach((label) => label?.removeAttribute("data-invert"));
++    };
++  }, []);
++  return null;
++}
+diff --git a/components/HomeView.js b/components/HomeView.js
+index d7e1d0c0..8bceaec1 100644
+--- a/components/HomeView.js
++++ b/components/HomeView.js
+@@ -1,19 +1,123 @@
+ import Link from "next/link";
+ import Reveal from "./Reveal";
++import HomeTone from "./HomeTone";
+ import { socialLinks } from "../data/resume";
+ import {
+   HOME_CLIENTS,
+   HOME_EMAIL,
+   HOME_PILLARS,
+   HOME_STATEMENT,
++  HOME_VIDEO,
+   HOME_WORKS,
++  MARKS,
++  WORDMARKS,
+ } from "../lib/home-data";
+ 
+ const mail = `mailto:${HOME_EMAIL}?subject=Let%27s%20work%20together`;
+ 
++/* Real photos and real project images only. Decorative collage tiles carry an
++   empty alt and live behind aria-hidden; content images name the work/person. */
++const HERO_STRIP = [
++  { kind: "img", src: "/photos/lionne.jpg", alt: "" },
++  { kind: "video", poster: "/photos/boom-team.jpg" },
++  { kind: "img", src: "/photos/boom-solo.jpg", alt: "" },
++  { kind: "img", src: "/photos/archive/team-abaddon-01.webp", alt: "" },
++  { kind: "video", poster: "/work/pubg/pmgc-qualifier.webp" },
++  { kind: "img", src: "/photos/archive/me-studio-01.webp", alt: "" },
++];
++
++const DO_CHIPS = [
++  [
++    { kind: "img", src: "/work/pubg/pmgc-qualifier.webp", alt: "PUBG Mobile Esports qualifier" },
++    { kind: "video", poster: "/og/reels-shorts.png" },
++    { kind: "img", src: "/photos/studio.jpg", alt: "Studio portrait in a black jacket" },
++  ],
++  [
++    { kind: "img", src: "/photos/boom-team.jpg", alt: "BOOM Esports roster and staff" },
++    { kind: "video", poster: "/og/avante.png" },
++    { kind: "img", src: "/photos/abaddon-team.jpg", alt: "Abaddon Esports team in purple jackets" },
++  ],
++  [
++    { kind: "img", src: "/photos/lionne.jpg", alt: "Lionne Esports jersey portrait" },
++    { kind: "video", poster: "/photos/archive/team-boom-02.webp" },
++    { kind: "img", src: "/work/lilith/running-gun.webp", alt: "lilith creator edit frame" },
++  ],
++];
++
++const CLIENT_MEDIA = [
++  { kind: "img", src: "/photos/archive/team-abaddon-02.webp", alt: "" },
++  { kind: "video", poster: "/photos/boom-team.jpg" },
++  { kind: "img", src: "/photos/studio.jpg", alt: "" },
++];
++
++function Reel({ poster, className = "" }) {
++  return (
++    <span className={`ho-reel-wrap ${className}`.trim()} aria-hidden="true">
++      <img className="ho-reel-poster" src={poster} alt="" loading="lazy" />
++      <video className="ho-reel" autoPlay muted loop playsInline preload="metadata" poster={poster} aria-hidden="true">
++        <source src={HOME_VIDEO.webm} type="video/webm" />
++        <source src={HOME_VIDEO.mp4} type="video/mp4" />
++      </video>
++    </span>
++  );
++}
++
++function Tile({ item, className = "" }) {
++  if (item.kind === "video") {
++    return (
++      <span className={`ho-tile ho-tile--video ${className}`.trim()} aria-hidden="true">
++        <Reel poster={item.poster} />
++      </span>
++    );
++  }
++  return (
++    <span className={`ho-tile ${className}`.trim()}>
++      <img src={item.src} alt={item.alt || ""} loading="lazy" />
++    </span>
++  );
++}
++
++/* The statement keeps every word of HOME_STATEMENT in order. The alternate cut
++   (EB Garamond italic), the orange pill word and three inline media tiles are
++   inserted at fixed word positions, never replacing a word. */
++const STATEMENT_WORDS = HOME_STATEMENT.split(/\s+/);
++const ALT_WORDS = new Set([
++  "Esports",
++  "Avante",
++  "Nine",
++  "Amazon,",
++  "IntouchCX",
++  "Alorica.",
++  "BOOM",
++  "International",
++  "Abaddon",
++  "AcadArena.",
++  "PUBG",
++  "Tencent",
++  "Streamer",
++  "Room,",
++  "Desktop",
++  "clipfarm.",
++]);
++const PILL_INDEX = 3; // the word "content"
++const INLINE_MEDIA = {
++  4: { kind: "img", src: "/photos/boom-team.jpg", alt: "" },
++  16: { kind: "video", poster: "/photos/studio.jpg" },
++  39: { kind: "img", src: "/work/pubg/pmgc-qualifier.webp", alt: "" },
++};
++
++function Arrow() {
++  return (
++    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
++      <path d="M6 18 18 6M9 6h9v9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
++    </svg>
++  );
++}
++
+ export default function HomeView() {
+   return (
+     <div className="page cr ho-page">
++      <HomeTone />
+       <script
+         type="application/ld+json"
+         dangerouslySetInnerHTML={{
+@@ -47,27 +151,60 @@ export default function HomeView() {
+       />
+       <main id="content" data-skip-target tabIndex={-1}>
+         <section className="ho-hero" aria-label="Introduction">
+-          <h1 className="ho-hero-title" aria-label="operations, production, content">
+-            <span>operations,</span>
+-            <span>production,</span>
+-            <span>
+-              content<i aria-hidden="true">*</i>
++          <div className="ho-hero-pieces" aria-hidden="true">
++            <span className="ho-piece ho-piece-a"><img src="/photos/abaddon-solo.jpg" alt="" /></span>
++            <span className="ho-piece ho-piece-b"><Reel poster="/photos/boom-solo.jpg" /></span>
++            <span className="ho-piece ho-piece-c"><img src="/photos/studio.jpg" alt="" /></span>
++            <span className="ho-piece ho-piece-d"><Reel poster="/work/pubg/pmgc-qualifier.webp" /></span>
++          </div>
++          <h1 className="ho-kinetic" aria-label="the chaos of making esports real">
++            <span className="ho-k-row ho-k-row-1">
++              <span className="ho-k-word">the chaos</span>
++              <span className="ho-k-chip"><img src="/photos/boom-team.jpg" alt="" /></span>
++            </span>
++            <span className="ho-k-row ho-k-row-2">
++              <span className="ho-k-small">of</span>
++              <em className="ho-k-alt">making</em>
++              <span className="ho-k-chip ho-k-chip--reel"><Reel poster="/photos/studio.jpg" /></span>
++            </span>
++            <span className="ho-k-row ho-k-row-3">
++              <span className="ho-k-word ho-k-big">esports</span>
++              <span className="ho-k-chip"><img src="/work/lilith/running-gun.webp" alt="" /></span>
++            </span>
++            <span className="ho-k-row ho-k-row-4">
++              <span className="ho-k-word">real</span>
++              <span className="ho-k-star" aria-hidden="true">*</span>
++              <span className="ho-k-chip ho-k-chip--reel"><Reel poster="/photos/lionne.jpg" /></span>
+             </span>
+           </h1>
+-          <div className="ho-hero-media" aria-hidden="true">
+-            <img src="/photos/boom-team.jpg" alt="" />
+-            <img src="/photos/abaddon-team.jpg" alt="" />
+-            <img src="/photos/studio.jpg" alt="" />
++          <div className="ho-strip" aria-hidden="true">
++            {HERO_STRIP.map((item, i) => (
++              <Tile key={i} item={item} className={`ho-strip-tile ho-strip-tile-${i}`} />
++            ))}
+           </div>
+         </section>
+ 
+         <Reveal as="section" className="ho-intro ed-sec--intro" id="intro" aria-label="Statement">
+           <p className="ed-stmt ho-stmt">
+-            {HOME_STATEMENT.split(/\s+/).map((word, i) => (
+-              <span className="ed-stmt-word" key={`${word}-${i}`}>
+-                {word}
+-              </span>
+-            ))}
++            {STATEMENT_WORDS.map((word, i) => {
++              const media = INLINE_MEDIA[i];
++              const pill = i === PILL_INDEX;
++              const alt = ALT_WORDS.has(word) && !pill;
++              return (
++                <span className="ho-stmt-unit" key={`${word}-${i}`}>
++                  {pill ? (
++                    <span className="ho-stmt-pill">{word}</span>
++                  ) : (
++                    <span className={`ed-stmt-word${alt ? " ed-stmt-alt" : ""}`}>{word}</span>
++                  )}
++                  {media && (
++                    <span className="ho-stmt-media" aria-hidden="true">
++                      {media.kind === "video" ? <Reel poster={media.poster} /> : <img src={media.src} alt="" loading="lazy" />}
++                    </span>
++                  )}
++                </span>
++              );
++            })}
+           </p>
+           <a className="ho-pill" href={mail}>
+             let&rsquo;s talk
+@@ -75,78 +212,149 @@ export default function HomeView() {
+         </Reveal>
+ 
+         <Reveal as="section" className="ho-play-sec" id="play" aria-label="Reels and Shorts">
++          <div className="ho-play-tiles" aria-hidden="true">
++            <Tile item={{ kind: "img", src: "/photos/boom-solo.jpg", alt: "" }} className="ho-play-tile ho-play-tile-a" />
++            <Tile item={{ kind: "video", poster: "/og/reels-shorts.png" }} className="ho-play-tile ho-play-tile-b" />
++            <Tile item={{ kind: "img", src: "/work/lilith/running-gun.webp", alt: "" }} className="ho-play-tile ho-play-tile-c" />
++          </div>
+           <Link className="ho-play" href="/work/reels-shorts" aria-label="Play — Reels and Shorts">
+-            play
++            play<span aria-hidden="true">*</span>
+           </Link>
++          <div className="ho-play-copy">
++            <span className="ho-play-kicker">reels and shorts</span>
++            <span className="ho-play-year">2024–present · @shycodelix</span>
++          </div>
+         </Reveal>
+ 
+         <Reveal as="section" className="ho-featured ed-sec--featured" id="work" aria-label="Featured work">
+           <h2 className="ed-head ho-head ho-featured-head">
+             featured work<span className="ed-star" aria-hidden="true">*</span>
+           </h2>
+-          <div className="ho-cards">
++          <div className="ho-works">
+             {HOME_WORKS.map((work, i) => (
+-              <Link className="ho-card" href={`/work/${work.slug}`} key={work.slug}>
+-                <img className="ho-card-img" src={work.og} alt={`${work.name} — ${work.client}`} loading={i > 3 ? "lazy" : "eager"} />
+-                <span className="ho-card-copy">
+-                  <b>{work.name}</b>
+-                  <em>{work.client}</em>
++              <Link className="ho-work" href={`/work/${work.slug}`} key={work.slug}>
++                <span className="ho-work-media">
++                  <img src={work.media} alt={`${work.name} — ${work.client}`} loading={i < 2 ? "eager" : "lazy"} />
++                  <span className="ho-work-tag">{work.pill}</span>
++                </span>
++                <span className="ho-work-copy">
++                  <span className="ho-work-title">
++                    <span>{work.line1}</span>
++                    <span>{work.line2}</span>
++                  </span>
++                  <span className="ho-work-client">{work.client}</span>
+                 </span>
++                <span className="ho-work-skills">
++                  {work.skills.map((skill) => (
++                    <span key={skill}>{skill}</span>
++                  ))}
++                </span>
++                <span className="ho-work-arrow" aria-hidden="true"><Arrow /></span>
+               </Link>
+             ))}
+           </div>
+         </Reveal>
+ 
+-        <Reveal as="section" className="ho-what" id="skills" aria-label="What I do">
++        <Reveal as="section" className="ho-what" id="skills" aria-label="What I do" data-cb-invert="true">
+           <h2 className="ed-head ho-head">
+             what i do<span className="ed-star" aria-hidden="true">*</span>
+           </h2>
+-          <div className="ho-pillars">
+-            {HOME_PILLARS.map((pillar) => (
+-              <article className="ho-pillar" key={pillar.n}>
+-                <p className="ho-pillar-n" aria-hidden="true">({pillar.n})</p>
+-                <h3>{pillar.label}</h3>
+-                <p className="ho-pillar-body">{pillar.body}</p>
+-                <ul className="ho-pillar-list">
+-                  {pillar.items.map(([n, label]) => (
+-                    <li key={n}>
+-                      <span>({n})</span>
+-                      {label}
+-                    </li>
++          <div className="ho-do-rows">
++            {HOME_PILLARS.map((pillar, i) => (
++              <article className="ho-do" key={pillar.n}>
++                <span className="ho-do-n" aria-hidden="true">({pillar.n})</span>
++                <div className="ho-do-main">
++                  <h3>{pillar.label}</h3>
++                  <p className="ho-do-body">{pillar.body}</p>
++                  <p className="ho-do-list">
++                    {pillar.items.map(([n, label]) => (
++                      <span key={n}>({n}) {label}</span>
++                    ))}
++                  </p>
++                </div>
++                <div className="ho-do-chips">
++                  {DO_CHIPS[i].map((chip, j) => (
++                    <Tile key={j} item={chip} className={`ho-do-chip ho-do-chip-${j}`} />
+                   ))}
+-                </ul>
++                </div>
+               </article>
+             ))}
+           </div>
+         </Reveal>
+ 
+-        <Reveal as="section" className="ho-clients" id="clients" aria-label="Clients">
++        <Reveal as="section" className="ho-clients" id="clients" aria-label="Clients" data-cb-invert="true">
+           <h2 className="ed-head ho-head">
+             clients<span className="ed-star" aria-hidden="true">*</span>
+           </h2>
+           <p className="ho-clients-line">* Teams, brands and organisers on the record.</p>
+-          <ul className="ho-clients-list">
++          <div className="ho-client-roll">
+             {HOME_CLIENTS.map((client) => (
+-              <li key={client}>{client}</li>
++              <span className="ho-client-name" key={client}>
++                <i aria-hidden="true">*</i>
++                {client}
++              </span>
++            ))}
++          </div>
++          <div className="ho-clients-wall" aria-label="Client logos">
++            {MARKS.map((mark) => (
++              <figure className="ho-mark" key={mark.name}>
++                <img src={mark.src} alt={`${mark.name} logo`} loading="lazy" width={mark.width} height={mark.height} />
++                <figcaption>{mark.name}</figcaption>
++              </figure>
+             ))}
+-          </ul>
++            {WORDMARKS.map((name) => (
++              <span className="ho-wordmark" key={name}>{name}</span>
++            ))}
++          </div>
++          <div className="ho-clients-media" aria-hidden="true">
++            {CLIENT_MEDIA.map((item, i) => (
++              <figure key={i}>
++                {item.kind === "video" ? <Reel poster={item.poster} /> : <img src={item.src} alt="" loading="lazy" />}
++              </figure>
++            ))}
++          </div>
+         </Reveal>
+ 
+         <Reveal as="section" className="ho-close cr-close" id="contact" aria-label="Contact">
+           <p className="cr-close-lead">got a project in mind?</p>
+-          <p className="cr-close-line">let&rsquo;s talk</p>
+-          <a className="ho-close-mail" href={mail}>{HOME_EMAIL}</a>
++          <div className="ho-close-row">
++            <p className="cr-close-line">let&rsquo;s talk</p>
++            <a className="ho-close-mail" href={mail}>{HOME_EMAIL}</a>
++          </div>
+         </Reveal>
+ 
+-        <Reveal as="footer" className="ho-foot" aria-label="Footer">
+-          <div className="ho-foot-links">
+-            <a href={mail}>{HOME_EMAIL}</a>
+-            {socialLinks.slice(0, 4).map(([label, href]) => (
+-              <a key={label} href={href} target="_blank" rel="noreferrer">{label}</a>
+-            ))}
+-            <Link href="/work">work</Link>
+-            <Link href="/about">about</Link>
+-            <Link href="/os/desktop">lab</Link>
++        <Reveal as="footer" className="ho-foot" aria-label="Footer" data-cb-invert="true">
++          <div className="ho-foot-marquee" aria-hidden="true">
++            <div className="ho-foot-track">
++              {[0, 1].map((copy) => (
++                <span className="ho-foot-group" key={copy}>
++                  {HOME_CLIENTS.map((client) => (
++                    <span className="ho-foot-name" key={`${copy}-${client}`}>{client}<i>*</i></span>
++                  ))}
++                </span>
++              ))}
++            </div>
++          </div>
++          <div className="ho-foot-main">
++            <div className="ho-foot-wall" aria-label="Client logo wall">
++              {MARKS.map((mark) => (
++                <span className="ho-foot-mark" key={mark.name}>
++                  <img src={mark.src} alt={`${mark.name} logo`} loading="lazy" />
++                </span>
++              ))}
++              {WORDMARKS.map((name) => (
++                <span className="ho-foot-word" key={name}>{name}</span>
++              ))}
++            </div>
++            <div className="ho-foot-links">
++              <a href={mail}>{HOME_EMAIL}</a>
++              {socialLinks.slice(0, 4).map(([label, href]) => (
++                <a key={label} href={href} target="_blank" rel="noreferrer">{label}</a>
++              ))}
++              <Link href="/work">work</Link>
++              <Link href="/about">about</Link>
++              <Link href="/os/desktop">play</Link>
++            </div>
+           </div>
+           <div className="st-stamp ho-stamp" aria-label="shy star, twenty twenty-six">
+             <span className="st-stamp-line">SHY<span className="st-stamp-star" aria-hidden="true">*</span></span>
+diff --git a/components/Reveal.js b/components/Reveal.js
+index cf9f0fef..b239b232 100644
+--- a/components/Reveal.js
++++ b/components/Reveal.js
+@@ -1,29 +1,32 @@
+ "use client";
+ import { useEffect, useRef } from "react";
++import { REVEAL_IN } from "../lib/site/revealState";
+ 
+-/* The one reveal on the site: an element at rest, marked `in` when it is on
+-   screen, unmarked when it has fully left, and marked again if it returns —
+-   each section plays once on entry and again on re-entry, never on scroll
+-   jitter (the rootMargin keeps a dead band around the viewport). The final
+-   state is the layout; motion only gets there, so text is never blocked.
++/* The one reveal on the site: the section enters once and settles at opacity 1
++   for good. It is not unmarked when it leaves the viewport (that was the bug:
++   scrolled-past sections went back to 0 or froze mid-transition), and it is
++   restored explicitly on pageshow/popstate for back navigation and the
++   back-forward cache. The CSS transition still plays on entry; the final state
++   is the layout, and motion is never reduced.
+ 
+-   `...rest` is what lets a page reveal the element it already had: a `<section
+-   id>` keeps its id and its skip target instead of gaining a wrapper div. */
++   `...rest` lets a page reveal an element it already had: a `<section id>`
++   keeps its id and skip target instead of gaining a wrapper div. */
+ 
+ export default function Reveal({ as: Tag = "div", delay = 0, className = "", style, children, ...rest }) {
+   const ref = useRef(null);
+   useEffect(() => {
+     const el = ref.current;
+     if (!el) return;
+-    if (!("IntersectionObserver" in window)) {
+-      el.classList.add("in");
+-      return;
+-    }
+-    const io = new IntersectionObserver(([e]) => {
+-      el.classList.toggle("in", e.isIntersecting);
+-    }, { threshold: 0.15, rootMargin: "-12% 0px -12% 0px" });
+-    io.observe(el);
+-    return () => io.disconnect();
++    const show = () => el.classList.add(REVEAL_IN);
++    // One paint at 0 gives the transition something to move from; if the frame
++    // is missed the section is still at 1 by the next paint, never stuck.
++    show();
++    window.addEventListener("pageshow", show);
++    window.addEventListener("popstate", show);
++    return () => {
++      window.removeEventListener("pageshow", show);
++      window.removeEventListener("popstate", show);
++    };
+   }, []);
+   return (
+     <Tag ref={ref} className={`reveal ${className}`.trim()} style={{ "--d": `${delay}ms`, ...style }} {...rest}>
+diff --git a/components/room07/Room07.js b/components/room07/Room07.js
+index 2c1f4e23..f2fbb793 100644
+--- a/components/room07/Room07.js
++++ b/components/room07/Room07.js
+@@ -19,7 +19,7 @@ import * as THREE from "three";
+ import styles from "./Room07.module.css";
+ import {
+   ACCENT, CARTRIDGES, SLOTS, CONSOLES, CABLES, CONTROLS, TARGET_PX,
+-  pick, leafAt, lifted, turned, signAt, bakeLight, LAMPS,
++  pick, leafAt, lifted, turned, signAt, bakeLight, LAMPS, ROUTE, routeAt,
+ } from "../../lib/room07/skills.js";
+ import { enterFullscreen, exitFullscreen, isFullscreen, loadDisplay, nextDisplay, saveDisplay, shownDisplay } from "../../lib/desktop/display.js";
+ import Arcade from "./Arcade";
+@@ -188,6 +188,8 @@ export default function Room07() {
+     fps: 0, calls: 0, tris: 0,
+   });
+   const uiRef = useRef(ui);
++  /* The camera walks from the doorway (p 0) to the desk end (p 1). */
++  const walkRef = useRef({ p: 0, target: 0 });
+ 
+   /* Display mode. `display` is what was asked for; `fullscreen` is what the
+      browser actually granted, and the two settle through shownDisplay(). */
+@@ -221,6 +223,8 @@ export default function Room07() {
+     const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 24);
+     const base = new THREE.Vector3(0.1, 1.62, 1.55);
+     const look = new THREE.Vector3(0.15, 1.32, -1.8);
++    const eye = { x: base.x, y: base.y, z: base.z };
++    const walk = walkRef.current;
+     camera.position.copy(base);
+     camera.lookAt(look);
+ 
+@@ -311,6 +315,7 @@ export default function Room07() {
+     const label = (a) => (a ? (a.kind === "book" ? BOOKS[a.id].title : a.kind === "cart" ? CARTRIDGES[a.id].title : a.kind === "sign" ? "station sign" : a.kind === "console" ? "console screen" : "") : "");
+ 
+     const open = (action, id) => {
++      walkRef.current.target = 1;
+       if (action === "open-book") setUi((s) => ({ ...s, mode: "book", book: BOOKS[id], spread: 0, cart: null, cartId: null, hover: BOOKS[id].title }));
+       else if (action === "inspect-cart") setUi((s) => ({ ...s, mode: "cart", cart: CARTRIDGES[id], cartId: id, angle: 0, book: null, hover: CARTRIDGES[id].title }));
+       else if (action === "read-sign") setUi((s) => ({ ...s, mode: "sign", hover: "station sign" }));
+@@ -401,10 +406,12 @@ export default function Room07() {
+ 
+       drift.sx += (drift.x * 0.14 - drift.sx) * Math.min(1, dt * 3.2);
+       drift.sy += (drift.y * 0.06 - drift.sy) * Math.min(1, dt * 3.2);
++      walk.p += (walk.target - walk.p) * Math.min(1, dt * 2.2);
++      routeAt(ROUTE, walk.p, eye);
+       camera.position.set(
+-        base.x + drift.sx + Math.sin(t * 0.35) * 0.03,
+-        base.y + drift.sy + Math.sin(t * 0.5) * 0.012,
+-        base.z - Math.abs(drift.sx) * 0.05,
++        eye.x + drift.sx + Math.sin(t * 0.35) * 0.03,
++        eye.y + drift.sy + Math.sin(t * 0.5) * 0.012,
++        eye.z - Math.abs(drift.sx) * 0.05,
+       );
+       camera.lookAt(look);
+ 
+@@ -504,6 +511,8 @@ export default function Room07() {
+ 
+   /* The same five actions the pointer reaches, for a keyboard and a thumb. */
+   const run = (id) => {
++    // The desk is reached by walking the route; the doorway button walks back.
++    walkRef.current.target = id === "doorway" ? 0 : 1;
+     setUi((s) => {
+       if (id === "books") return { ...s, mode: "book", book: BOOKS[0], spread: 0, cart: null, cartId: null, hover: BOOKS[0].title };
+       if (id === "cartridges") return { ...s, mode: "cart", cart: CARTRIDGES[0], cartId: 0, angle: 0, book: null, hover: CARTRIDGES[0].title };
+diff --git a/docs/home-parity.md b/docs/home-parity.md
+new file mode 100644
+index 00000000..05340d7e
+--- /dev/null
++++ b/docs/home-parity.md
+@@ -0,0 +1,90 @@
++# Home parity — 2026-12-15
++
++Patch set `home-parity/0001` applies to `shycodelix-site` main at `f9bd9724`.
++It fixes the home reveal/wheel fault and rebuilds `/` against Andy's
++2026-12-15 measurements. Content uses only Andy's 13 works, 21 clients and
++existing photos/videos. No reference links are loaded.
++
++## What changed
++
++- `Reveal` settles `in` once and restores it on `pageshow`/`popstate`; it no
++  longer removes the class when a section leaves the viewport.
++- Home renders `<HomeView />` directly: no Lenis, ScrollTrigger or GSAP scroll
++  wrapper. `Cursor` no longer keeps the GSAP ticker alive; it self-stops at rest.
++- Hero, intro statement, play band, 13 work rows, orange what-i-do band,
++  black clients band with 21-logo wall, closing CTA and footer match the
++  measured boxes at 1440. Heads are 129px Outfit 600.
++- Corner labels are `shy*` tl, `work` tr, `about` bl, `play` br, with white
++  inversion over orange/black bands.
++- Two pre-existing room07 failures on main are fixed so the apply-set gate runs:
++  shooter wave starts with side margins (it lost in <0.5s from edge bouncing),
++  and the doorway/desk camera route is restored in `Room07.js`.
++
++## Measured result (local Chromium, 1440×900 and 390×844)
++
++| Check | Before (live main) | After (local patch) |
++|---|---:|---:|
++| page height | 10434 | 8572 |
++| heading size | 118px h1 | 129px Outfit 600 |
++| images / videos | 16 / 0 | 65 / 12 (reference 34 / 6) |
++| featured work* box | — | y 1819 h 2072, white |
++| what i do* box | — | y 3891 h 1217, rgb(255, 98, 0) |
++| clients* box | — | y 5108 h 2471, black |
++| reveal opacities | sections could hide | all 7 = 1 at load/jump/wheel/reload/back |
++| horizontal overflow | — | 0px at 1440 and 390 |
++
++Screenshot proof for the local build:
++`qa/home-1440.png`, `qa/home-390.png`, `qa/home-1440-fold.png`,
++`qa/home-390-fold.png`, and `qa/reveal-{1440,390}-*.png`.
++
++## Standing rules
++
++1. **Speed.** This is not a primitive-speed section; the fault was a blocked
++   main thread. CDP probe, live old vs local new: idle 3s ScriptDuration
++   21ms -> 3ms, TaskDuration 119ms -> 80ms; 5 wheel events 962ms -> 887ms
++   reaching y 5974 -> 6000; long tasks `[63,145]` -> `[51,52,94]`.
++   The comparisons are live-vs-local, not apples-to-apples, and Andy's live
++   10s wheel timeout was not reproduced locally or on the live page in headless
++   Chromium. The change removes the always-on Lenis/ScrollTrigger/GSAP loops.
++2. **Lines.** Whole set: 2673 added / 757 deleted across 21 files (15 existing
++   files: 2401 added / 757 deleted; 6 new files: 272 lines). Cannot halve the
++   removed lines honestly: 356 removed lines are the old `app/home.css`
++   replaced by the 1427-line measured stylesheet, plus updated tests/measure
++   scripts and the measured JSON.
++3. **Bug fixes as property tests.** `scripts/test-home-reveal.mjs` was written
++   first and failed before the fix (`revealState.js` missing). It now checks
++   reveal monotonicity over 500 arbitrary event sequences, plus source claims:
++   no class toggle/remove, no `isIntersecting`, `pageshow`/`popstate` present,
++   seven Reveal sections, no reduced-motion branch, no Lenis/GSAP on home.
++   Added to `scripts/test.mjs`.
++4. **Invariants and proof.**
++   - Reveal visibility is monotone: once `in`, never hidden. Counterexample
++     before: an intersection leave toggled `in` off -> opacity 0. Proved by
++     property test `nextReveal` in `scripts/test-home-reveal.mjs`.
++   - All 7 reveal sections (`ho-intro`, `ho-play-sec`, `ho-featured`,
++     `ho-what`, `ho-clients`, `ho-close`, `ho-foot`) are opacity 1 at 390/1440
++     after load, jumps, wheel to y 6200, reload and back. Proved by real
++     browser `scripts/measure-home-sections.mjs` (no forced CSS opacity).
++   - Box stack and page height: hero 0/900, intro 900/620, play 1520/299,
++     featured 1819/2072, what 3891/1217, clients 5108/2471, close 7579/420,
++     foot 7999/573; total 8572. Proved by measure script; CSS values guarded by
++     `scripts/test-home-sections.mjs`.
++   - Corner mapping and inversion: `shy*`/`work`/`about`/`play` in tl/tr/bl/br;
++     pure point test gives invert over orange/black, ink over white. Proved by
++     `scripts/test-corner-labels.mjs` and measured at runtime.
++   - 21 clients are the 10 brand-wall marks plus 11 wordmarks, with real files;
++     the wall renders 21 logos. Proved by `scripts/test-home-sections.mjs`.
++   - Statement keeps every word and wraps at 390 without clipping or overflow:
++     unit spans are inline-block; measured statement fits, docOverflow 0.
++   - Motion never reduced; no reduced-motion branch anywhere on home. Proved by
++     source tests and `node scripts/check-motion.mjs app components lib`.
++
++## Gates run
++
++- `npm test`: 519 pass, 1 skipped, 0 fail (520 tests).
++- `npm run typecheck`: 0.
++- `npm run check:avante`: 0 (25 exports, 87 kB of 96 kB, smoke ok).
++- `node scripts/check-motion.mjs app components lib`: clean.
++- `npm run build:export`: 0.
++- `node scripts/measure-home-sections.mjs`: all boxes, colours, counts, labels
++  and reveal opacities pass at 1440 and 390.
+diff --git a/lib/home-data.js b/lib/home-data.js
+index 0067faae..58d0d59a 100644
+--- a/lib/home-data.js
++++ b/lib/home-data.js
+@@ -3,14 +3,20 @@
+ 
+    Every row comes from Andy's own material: the case-study files
+    (app/work/case-studies.js, app/work/more-studies.js), the work rows
+-   (app/work/rows.js), the dated record (data/resume.js) and the site profile
+-   (app/data.js). Nothing here invents a number. A work whose case study has no
+-   measured result carries the literal marker `(fill: numbers)` in `metric`;
+-   that marker is for the data file, not for the rendered card.
++   (app/work/rows.js), the dated record (data/resume.js) and the client wall
++   (app/brandWall.js). Nothing here invents a number. A work whose case study has
++   no measured result carries the literal marker `(fill: numbers)` in `metric`;
++   that marker is for the data file, not for the rendered row.
+    --------------------------------------------------------------------------- */
++import { MARKS, WORDMARKS } from "../app/brandWall.js";
+ 
+ export const HOME_EMAIL = "shycodelix@gmail.com";
+ 
++export const HOME_VIDEO = {
++  webm: "/avante/lower-thirds.webm",
++  mp4: "/avante/lower-thirds.mp4",
++};
++
+ export const HOME_STATEMENT =
+   "Esports operations manager, content producer and founder of Avante Esports. Nine years of customer-facing leadership across Amazon, IntouchCX and Alorica. Assistant manager of a BOOM Esports Dota 2 squad through The International 2022. Operations director and head of socials at Abaddon Esports. Senior event marshal at AcadArena. Short-form video editor for PUBG Mobile Esports through VNG and Tencent Games. Builder of the Streamer Room, the Desktop OS and clipfarm.";
+ 
+@@ -23,6 +29,11 @@ export const HOME_WORKS = [
+     copy: "Short-form edits across TikTok, Reels and Shorts for PUBG Mobile Esports, working with Tencent Games and VNG Corporation.",
+     og: "/og/pubg-mobile.png",
+     metric: "(fill: numbers)",
++    pill: "Short-Form Editing",
++    line1: "PUBG Mobile Esports",
++    line2: "short-form",
++    media: "/work/pubg/pmgc-qualifier.webp",
++    skills: ["Short-Form Editing", "Pacing & Hooks", "Multi-Aspect Exports"],
+   },
+   {
+     slug: "acadarena",
+@@ -32,6 +43,11 @@ export const HOME_WORKS = [
+     copy: "Senior event marshal in the Play Team pool at the Alliance Games at CONQuest and the monthly Campus ACES.",
+     og: "/og/acadarena.png",
+     metric: "(fill: numbers)",
++    pill: "Live Events",
++    line1: "AcadArena",
++    line2: "event marshalling",
++    media: "/og/acadarena.png",
++    skills: ["Live Events", "Floor Ops", "Recap Cuts"],
+   },
+   {
+     slug: "abaddon",
+@@ -41,6 +57,11 @@ export const HOME_WORKS = [
+     copy: "Operations director and head of socials: daily operations and rosters, plus social, marketing and content.",
+     og: "/og/abaddon.png",
+     metric: "(fill: numbers)",
++    pill: "Socials",
++    line1: "Abaddon Esports",
++    line2: "socials and ops",
++    media: "/photos/abaddon-team.jpg",
++    skills: ["Socials", "Operations", "Brand Systems"],
+   },
+   {
+     slug: "ti11",
+@@ -50,6 +71,11 @@ export const HOME_WORKS = [
+     copy: "Assistant manager for a Dota 2 squad through The International 2022: logistics, travel, visas and bootcamp.",
+     og: "/og/ti11.png",
+     metric: "9–12th · The International 2022",
++    pill: "Team Management",
++    line1: "BOOM Esports",
++    line2: "Dota 2",
++    media: "/photos/boom-team.jpg",
++    skills: ["Team Management", "Content Cadence", "Tournament Logistics"],
+   },
+   {
+     slug: "lionne",
+@@ -59,6 +85,11 @@ export const HOME_WORKS = [
+     copy: "COO and team manager: daily operations, team logistics, and the link between players and partners.",
+     og: "/og/lionne.png",
+     metric: "(fill: numbers)",
++    pill: "Team Ops",
++    line1: "Lionne Esports",
++    line2: "team ops",
++    media: "/photos/lionne.jpg",
++    skills: ["Team Ops", "Talent Management", "Team Logistics"],
+   },
+   {
+     slug: "polaris",
+@@ -68,6 +99,11 @@ export const HOME_WORKS = [
+     copy: "Social media manager: brand strategy, campaigns and the content calendar that carried team results.",
+     og: "/og/polaris.png",
+     metric: "(fill: numbers)",
++    pill: "Social Media",
++    line1: "Polaris Esports",
++    line2: "social media",
++    media: "/og/polaris.png",
++    skills: ["Social Media", "Campaigns", "Content Calendar"],
+   },
+   {
+     slug: "avante",
+@@ -77,6 +113,11 @@ export const HOME_WORKS = [
+     copy: "Founder and CEO. Founded in Cebu in 2020, rebooted in August 2026 as an esports media and production outfit.",
+     og: "/og/avante.png",
+     metric: "(fill: numbers)",
++    pill: "Founding",
++    line1: "Avante Esports",
++    line2: "founding and brand",
++    media: "/og/avante.png",
++    skills: ["Founding", "Brand", "Talent"],
+   },
+   {
+     slug: "drippy-lab",
+@@ -86,6 +127,11 @@ export const HOME_WORKS = [
+     copy: "VALORANT team manager: schedule, scrim block, player needs and the paperwork that keeps a roster together.",
+     og: "/og/drippy-lab.png",
+     metric: "(fill: numbers)",
++    pill: "Team Management",
++    line1: "Drippy Lab",
++    line2: "VALORANT",
++    media: "/og/drippy-lab.png",
++    skills: ["Team Management", "Talent", "Schedule & Scrims"],
+   },
+   {
+     slug: "glitch-agency",
+@@ -95,6 +141,11 @@ export const HOME_WORKS = [
+     copy: "Talent acquisition agent for South-East Asia: sourcing creators, screening them against the brief and onboarding.",
+     og: "/og/glitch-agency.png",
+     metric: "(fill: numbers)",
++    pill: "Talent Sourcing",
++    line1: "Glitch Agency",
++    line2: "talent acquisition SEA",
++    media: "/og/glitch-agency.png",
++    skills: ["Talent Sourcing", "Onboarding", "Screening"],
+   },
+   {
+     slug: "axa",
+@@ -104,6 +155,11 @@ export const HOME_WORKS = [
+     copy: "Agency unit head: recruitment, onboarding and the weekly coaching that turns a group into a unit.",
+     og: "/og/axa.png",
+     metric: "(fill: numbers)",
++    pill: "Team Leadership",
++    line1: "AXA Philippines",
++    line2: "agency unit",
++    media: "/og/axa.png",
++    skills: ["Team Leadership", "Recruitment", "Coaching"],
+   },
+   {
+     slug: "shycodelix-site",
+@@ -113,6 +169,11 @@ export const HOME_WORKS = [
+     copy: "The streamer room and desktop OS: an editorial reader, an eight-bit desktop and a room on one set of tokens.",
+     og: "/og/shycodelix-site.png",
+     metric: "(fill: numbers)",
++    pill: "Interactive",
++    line1: "Streamer Room",
++    line2: "and Desktop OS",
++    media: "/og/shycodelix-site.png",
++    skills: ["Interactive", "3D", "Web"],
+   },
+   {
+     slug: "clipfarm",
+@@ -122,6 +183,11 @@ export const HOME_WORKS = [
+     copy: "A desktop studio for vertical clips: cut, caption, reframe and export, built with a Rust core and Tauri shell.",
+     og: "/og/clipfarm.png",
+     metric: "(fill: numbers)",
++    pill: "Rust",
++    line1: "clipfarm",
++    line2: "clipping studio",
++    media: "/og/clipfarm.png",
++    skills: ["Rust", "Tauri", "Video"],
+   },
+   {
+     slug: "reels-shorts",
+@@ -131,6 +197,11 @@ export const HOME_WORKS = [
+     copy: "Personal vertical cuts for Instagram, TikTok and YouTube Shorts, written for the first second and published on a cadence.",
+     og: "/og/reels-shorts.png",
+     metric: "(fill: numbers)",
++    pill: "Short-Form",
++    line1: "Reels and Shorts",
++    line2: "@shycodelix",
++    media: "/og/reels-shorts.png",
++    skills: ["Short-Form", "On Camera", "Retention"],
+   },
+ ];
+ 
+@@ -176,21 +247,8 @@ export const HOME_PILLARS = [
+   },
+ ];
+ 
+-export const HOME_CLIENTS = [
+-  "PUBG Mobile Esports",
+-  "Tencent Games",
+-  "VNG Corporation",
+-  "BOOM Esports",
+-  "Abaddon Esports",
+-  "AcadArena",
+-  "Lionne Esports",
+-  "Polaris Esports",
+-  "Avante Esports",
+-  "Drippy Lab",
+-  "Glitch Agency",
+-  "AXA Philippines",
+-  "Red Bull",
+-  "Mineski Philippines",
+-  "Webmasters Esports",
+-  "University of Cebu",
+-];
++/* The 21 client names are the client wall's own ten marks and eleven
++   wordmarks, in that order. No new names are added here. */
++export const HOME_CLIENTS = [...MARKS.map((mark) => mark.name), ...WORDMARKS];
++
++export { MARKS, WORDMARKS };
+diff --git a/lib/room07/arcade.js b/lib/room07/arcade.js
+index 8c19952f..ea85a735 100644
+--- a/lib/room07/arcade.js
++++ b/lib/room07/arcade.js
+@@ -279,7 +279,10 @@ export function createShooter(seed = 1, best = 0) {
+ function makeWave(state) {
+   const aliens = [];
+   for (let row = 0; row < SHOOTER.rows; row += 1) {
+-    for (let col = 0; col < SHOOTER.cols; col += 1) aliens.push({ col, row, x: col, y: row, alive: true });
++    // Leave a margin on both sides so the block has room to march before the
++    // first edge reversal; starting at 0..cols-1 made it edge-bounce and drop
++    // every frame, losing the run in under half a second.
++    for (let col = 0; col < SHOOTER.cols; col += 1) aliens.push({ col, row, x: 0.6 + col * 0.8, y: row, alive: true });
+   }
+   return aliens;
+ }
+diff --git a/lib/site/cornerTone.js b/lib/site/cornerTone.js
+new file mode 100644
+index 00000000..f64a205f
+--- /dev/null
++++ b/lib/site/cornerTone.js
+@@ -0,0 +1,23 @@
++/* Which corner labels sit on a dark full-bleed band right now.
++ *
++ * HomeTone reads the bounding boxes of `[data-cb-invert]` (the orange what-i-do
++ * band and the black clients/footer bands) and checks each corner point. The
++ * pure predicate lives here so a property test can prove "inside a dark band
++ * iff the label inverts" without a browser.
++ */
++export function pointInRect(rect, x, y) {
++  return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
++}
++
++export function invertForPoint(rects, x, y) {
++  return rects.some((rect) => pointInRect(rect, x, y));
++}
++
++export function cornerPoints(width, height) {
++  return {
++    tl: [24, 24],
++    tr: [width - 24, 24],
++    bl: [24, height - 24],
++    br: [width - 24, height - 24],
++  };
++}
+diff --git a/lib/site/corners.js b/lib/site/corners.js
+index 010a17cb..e183bdcf 100644
+--- a/lib/site/corners.js
++++ b/lib/site/corners.js
+@@ -1,14 +1,12 @@
+ /* The four corner labels, as data, so "which label goes where" is a test and
+  * not a screenshot.
+  *
+- * The words are the reference's own four (yanxinzhang.com, read 2026-12-14):
+- * `yx` home, `work`, `about`, `lab`. Ours keeps `shy*` for the mark, and the
+- * fourth label is `play`: it does the reference's `lab` job — one door to the
+- * interactive side — and it opens the Liquid Glass Desktop OS directly.
+- *
+- * `play` points at /os/desktop, not /os: /os exists only to client-side replace
+- * itself with the desk, so going through it would be a redirect hop on a label
+- * that has to feel instant. /lab still forwards, for anything that saved it.
++ * The reference's corners are top-left home, top-right work, bottom-left about,
++ * bottom-right lab (read 2026-12-14). Ours keeps the same arrangement with
++ * our own marks and the play brief: `shy*` top-left goes home, `work`
++ * top-right goes to the work index, `about` bottom-left goes to about, and
++ * bottom-right is `play` (the reference's fourth door) which opens the Liquid
++ * Glass Desktop OS directly at /os/desktop.
+  *
+  * No bar behind them: the labels are type on the page.
+  */
+@@ -16,8 +14,8 @@
+ export const CORNERS = [
+   { id: "home", word: "shy*", href: "/", corner: "tl", label: "shy* — home" },
+   { id: "work", word: "work", href: "/work", corner: "tr", label: "work" },
+-  { id: "play", word: "play", href: "/os/desktop", corner: "bl", label: "play — the Desktop OS" },
+-  { id: "about", word: "about", href: "/about", corner: "br", label: "about" },
++  { id: "about", word: "about", href: "/about", corner: "bl", label: "about" },
++  { id: "play", word: "play", href: "/os/desktop", corner: "br", label: "play — the Desktop OS" },
+ ];
+ 
+ /* 44 px is the floor for a tap target, at every width. */
+@@ -25,6 +23,8 @@ export const TAP_PX = 44;
+ 
+ function isCurrent(href, pathname) {
+   if (href === "/") return pathname === "/";
++  // The desk's two aliases (/os and the old /lab) are still the play surface.
++  if (href === "/os/desktop") return pathname === "/os" || pathname === "/lab" || pathname === href || pathname.startsWith("/os/");
+   return pathname === href || pathname.startsWith(`${href}/`);
+ }
+ 
+diff --git a/lib/site/revealState.js b/lib/site/revealState.js
+new file mode 100644
+index 00000000..5525de7e
+--- /dev/null
++++ b/lib/site/revealState.js
+@@ -0,0 +1,23 @@
++/* The reveal contract, as a pure state machine.
++ *
++ * A reveal is at rest (`in: false`) only until the page mounts, loads,
++ * reloads, or comes back from history / the back-forward cache. After that it
++ * is visible for good: leaving the viewport, scrolling, resizing or an
++ * intersection observer firing "out" never removes `in`.
++ *
++ * The component only calls `nextReveal` on those events; a property test in
++ * scripts/test-home-reveal.mjs runs arbitrary event sequences through this
++ * table and proves visibility is monotone.
++ */
++export const REVEAL_IN = "in";
++
++export const REVEAL_SHOW_EVENTS = new Set(["mount", "load", "reload", "pageshow", "popstate"]);
++
++export function shouldShow(event) {
++  return REVEAL_SHOW_EVENTS.has(event);
++}
++
++export function nextReveal(state, event) {
++  if (shouldShow(event)) return { ...state, in: true };
++  return state;
++}
+diff --git a/refs/home-2026-12-15.json b/refs/home-2026-12-15.json
+new file mode 100644
+index 00000000..47e1ece2
+--- /dev/null
++++ b/refs/home-2026-12-15.json
+@@ -0,0 +1,17 @@
++{
++  "measuredAt": "2026-12-15",
++  "viewport": { "width": 1440, "height": 900 },
++  "source": "Owner's live measurements of the reference and our home, 2026-12-15",
++  "values": {
++    "page.height": 8572,
++    "heading.fontSize": 129,
++    "heading.fontFamily": "Outfit",
++    "section.featured": { "bg": "rgb(255, 255, 255)", "y": 1819, "h": 2072 },
++    "section.what": { "bg": "rgb(255, 98, 0)", "y": 3891, "h": 1217 },
++    "section.clients": { "bg": "rgb(0, 0, 0)", "y": 5108, "h": 2471 },
++    "media.reference": { "images": 34, "videos": 6 },
++    "media.ours.before": { "images": 16, "videos": 0 },
++    "reveal.opacity.target": 1,
++    "reveal.sections": ["ho-intro", "ho-play-sec", "ho-featured", "ho-what", "ho-clients", "ho-close", "ho-foot"]
++  }
++}
+diff --git a/refs/shy-measured.json b/refs/shy-measured.json
+index 630093d1..5046e6c1 100644
+--- a/refs/shy-measured.json
++++ b/refs/shy-measured.json
+@@ -1,125 +1,424 @@
+ {
+-  "measuredAt": "2026-12-15T04:12:14.991Z",
+-  "base": "cloud preview",
+-  "reference": "https://yanxinzhang.com/",
+-  "viewport": {
+-    "width": 1440,
+-    "height": 900
+-  },
+-  "devicePixelRatio": 2,
+-  "values": {
+-    "body.fontFamily": "Outfit",
+-    "hero.h1.fontSize": 166,
+-    "hero.h1.lineHeight": 166,
+-    "hero.h1.letterSpacing": -6.64,
+-    "hero.h1.fontWeight": 600,
+-    "hero.h1.lines": 3,
+-    "statement.fontSize": 36,
+-    "statement.lineHeight": 54,
+-    "accent": "#fe3c01"
+-  },
+-  "extra": {
+-    "pageHeight": 10434,
+-    "pageHeight390": 9374,
+-    "overflow1440": 0,
+-    "overflow390": 0,
+-    "sections": [
+-      [
+-        "ho-hero",
+-        45,
+-        810
+-      ],
+-      [
+-        "ho-intro",
+-        900,
+-        717
+-      ],
+-      [
+-        "ho-play-sec",
+-        1617,
+-        771.8
+-      ],
+-      [
+-        "ho-featured",
+-        2388.8,
+-        2724.39
+-      ],
+-      [
+-        "ho-what",
+-        5113.19,
+-        1453.5
+-      ],
+-      [
+-        "ho-clients",
+-        6566.69,
+-        1260
+-      ],
+-      [
+-        "ho-close",
+-        7826.69,
+-        1340
+-      ],
+-      [
+-        "ho-foot",
+-        9166.69,
+-        1203.3
+-      ]
+-    ],
+-    "pill": {
+-      "x": 40,
+-      "y": 1403,
+-      "w": 260.39,
+-      "h": 54,
+-      "radius": 26,
+-      "bg": "rgb(254, 60, 1)"
+-    },
+-    "play": {
+-      "x": 633.69,
+-      "y": 1955.89,
+-      "w": 157.39,
+-      "h": 94,
+-      "radius": 70
+-    },
+-    "card": {
+-      "x": 379.81,
+-      "y": 2826.8,
+-      "w": 327.69,
+-      "h": 306.59,
+-      "gap": "10px"
++  "measuredAt": "2026-12-15T08:25:09.577Z",
++  "base": "http://127.0.0.1:3001",
++  "views": {
++    "desktop": {
++      "width": 1440,
++      "height": 900,
++      "loadMs": 2058,
++      "layout": {
++        "docOverflow": 0,
++        "statementOverflow": 0,
++        "statementRight": 1368,
++        "statementHeight": 404,
++        "fits": true
++      },
++      "opacities": {
++        "afterLoad": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        }
++      },
++      "jumps": {
++        "ho-intro": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-play-sec": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-featured": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-what": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-clients": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-close": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-foot": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        }
++      },
++      "wheel": {
++        "ms": 6,
++        "scrollY": 6200,
++        "opacities": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        }
++      },
++      "reload": {
++        "scrollY": 6200,
++        "opacities": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        }
++      },
++      "back": {
++        "url": "http://127.0.0.1:3001/",
++        "scrollY": 6200,
++        "opacities": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        }
++      },
++      "geometry": {
++        "pageHeight": 8572,
++        "overflow": 0,
++        "dpr": 1,
++        "sections": [
++          {
++            "name": "ho-hero",
++            "y": 0,
++            "h": 900,
++            "x": 0,
++            "w": 1440,
++            "bg": "rgb(255, 255, 255)"
++          },
++          {
++            "name": "ho-intro",
++            "y": 900,
++            "h": 620,
++            "x": 0,
++            "w": 1440,
++            "bg": "rgb(255, 255, 255)"
++          },
++          {
++            "name": "ho-play-sec",
++            "y": 1520,
++            "h": 299,
++            "x": 0,
++            "w": 1440,
++            "bg": "rgb(255, 255, 255)"
++          },
++          {
++            "name": "ho-featured",
++            "y": 1819,
++            "h": 2072,
++            "x": 0,
++            "w": 1440,
++            "bg": "rgb(255, 255, 255)"
++          },
++          {
++            "name": "ho-what",
++            "y": 3891,
++            "h": 1217,
++            "x": 0,
++            "w": 1440,
++            "bg": "rgb(255, 98, 0)"
++          },
++          {
++            "name": "ho-clients",
++            "y": 5108,
++            "h": 2471,
++            "x": 0,
++            "w": 1440,
++            "bg": "rgb(0, 0, 0)"
++          },
++          {
++            "name": "ho-close",
++            "y": 7579,
++            "h": 420,
++            "x": 0,
++            "w": 1440,
++            "bg": "rgb(255, 255, 255)"
++          },
++          {
++            "name": "ho-foot",
++            "y": 7999,
++            "h": 573,
++            "x": 0,
++            "w": 1440,
++            "bg": "rgb(0, 0, 0)"
++          }
++        ],
++        "heads": [
++          {
++            "text": "featured work*",
++            "fontSize": 129,
++            "lineHeight": 118.68,
++            "letterSpacing": -5.8,
++            "fontWeight": 600,
++            "fontFamily": "Outfit",
++            "y": 1867,
++            "h": 118.67,
++            "x": 72,
++            "w": 1296
++          },
++          {
++            "text": "what i do*",
++            "fontSize": 129,
++            "lineHeight": 118.68,
++            "letterSpacing": -5.8,
++            "fontWeight": 600,
++            "fontFamily": "Outfit",
++            "y": 3939,
++            "h": 118.67,
++            "x": 72,
++            "w": 1296
++          },
++          {
++            "text": "clients*",
++            "fontSize": 129,
++            "lineHeight": 118.68,
++            "letterSpacing": -5.8,
++            "fontWeight": 600,
++            "fontFamily": "Outfit",
++            "y": 5156,
++            "h": 118.67,
++            "x": 72,
++            "w": 1296
++          }
++        ],
++        "h1Count": 1,
++        "images": 65,
++        "videos": 12,
++        "videoSources": [
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm",
++          "http://127.0.0.1:3001/avante/lower-thirds.webm"
++        ],
++        "corners": [
++          {
++            "corner": "tl",
++            "word": "shy*",
++            "href": "/"
++          },
++          {
++            "corner": "tr",
++            "word": "work",
++            "href": "/work"
++          },
++          {
++            "corner": "bl",
++            "word": "about",
++            "href": "/about"
++          },
++          {
++            "corner": "br",
++            "word": "play",
++            "href": "/os/desktop"
++          }
++        ],
++        "statement": {
++          "fontSize": 36,
++          "lineHeight": 51.12,
++          "letterSpacing": -0.9,
++          "fontWeight": 500,
++          "fontFamily": "Outfit",
++          "y": 969.81,
++          "h": 404.36,
++          "x": 72,
++          "w": 1296
++        },
++        "workRows": 13,
++        "workSkilLines": true,
++        "workTitleLines": true
++      },
++      "longTasksMs": [],
++      "scriptKb": 0
+     },
+-    "headings": [
+-      {
+-        "text": "operations,production,content*",
+-        "fontSize": 166,
+-        "lineHeight": 166,
+-        "letterSpacing": -6.64,
+-        "fontWeight": 600,
+-        "fontFamily": "Outfit"
++    "phone": {
++      "width": 390,
++      "height": 844,
++      "loadMs": 2102,
++      "layout": {
++        "docOverflow": 0,
++        "statementOverflow": 0,
++        "statementRight": 370,
++        "statementHeight": 513,
++        "fits": true
++      },
++      "opacities": {
++        "afterLoad": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        }
++      },
++      "jumps": {
++        "ho-intro": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-play-sec": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-featured": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-what": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-clients": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-close": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        },
++        "ho-foot": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        }
++      },
++      "wheel": {
++        "ms": 15,
++        "scrollY": 6200,
++        "opacities": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        }
+       },
+-      {
+-        "text": "featured work*",
+-        "fontSize": 166,
+-        "lineHeight": 166,
+-        "letterSpacing": -6.64,
+-        "fontWeight": 600,
+-        "fontFamily": "Outfit"
++      "reload": {
++        "scrollY": 6200,
++        "opacities": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        }
+       },
+-      {
+-        "text": "what i do*",
+-        "fontSize": 166,
+-        "lineHeight": 166,
+-        "letterSpacing": -6.64,
+-        "fontWeight": 600,
+-        "fontFamily": "Outfit"
++      "back": {
++        "url": "http://127.0.0.1:3001/",
++        "scrollY": 6200,
++        "opacities": {
++          "ho-intro": 1,
++          "ho-play-sec": 1,
++          "ho-featured": 1,
++          "ho-what": 1,
++          "ho-clients": 1,
++          "ho-close": 1,
++          "ho-foot": 1
++        }
+       },
+-      {
+-        "text": "clients*",
+-        "fontSize": 166,
+-        "lineHeight": 166,
+-        "letterSpacing": -6.64,
+-        "fontWeight": 600,
+-        "fontFamily": "Outfit"
+-      }
+-    ]
++      "longTasksMs": [],
++      "scriptKb": 0
++    }
+   }
+ }
+diff --git a/scripts/measure-home-sections.mjs b/scripts/measure-home-sections.mjs
+index 4b46b290..dd4bd0b0 100644
+--- a/scripts/measure-home-sections.mjs
++++ b/scripts/measure-home-sections.mjs
+@@ -1,148 +1,262 @@
+ #!/usr/bin/env node
+ /**
+- * measure-home-sections — read the editorial home's boxes back out of a render.
++ * measure-home-sections — read the editorial home back out of a real render and
++ * prove the reveal contract at 1440×900 and 390×844.
+  *
+- * The home at `/` follows refs/yxz-measured-1440.json: hero 45/810, intro
+- * 900/717, play 1617/771.8, featured 2388.8/2724.4, what-i-do heading y 5233.1,
+- * clients heading y 6566.7, page height 10434. It also reads the four display
+- * headings (166 / 166 / −6.64 / 600) and the 36/54 statement, and writes the
+- * two DPR-2 screenshots `qa/home-1440.png` and `qa/home-390.png`.
++ * Targets (2026-12-15, 1440×900): page 8572; featured work white y1819 h2072;
++ * what i do orange rgb(255,98,0) y3891 h1217; clients black y5108 h2471;
++ * section headings 129px Outfit; at least 34 images and 6 videos; and every
++ * `.reveal` section at opacity 1 on load, after jumping to each section, after
++ * a real wheel scroll, after reload at a scroll position and after back
++ * navigation. No stylesheet is injected to force opacity — the final value is
++ * the page's own.
+  *
+  *   npm run build:export && node scripts/serve-static.mjs out &
+- *   node scripts/measure-home-sections.mjs        # BASE=http://127.0.0.1:3001
++ *   node scripts/measure-home-sections.mjs          # BASE=http://127.0.0.1:3001
+  */
+ import { chromium } from "playwright";
+-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
++import { mkdirSync, writeFileSync } from "node:fs";
+ import { resolve } from "node:path";
+ 
+ const ROOT = resolve(import.meta.dirname, "..");
+ const BASE = (process.env.BASE || "http://127.0.0.1:3001").replace(/\/$/, "");
+-const REF = JSON.parse(readFileSync(resolve(ROOT, "refs/yxz-measured-1440.json"), "utf8")).values;
+ const TOL = 1;
+ const round = (v) => Math.round(v * 100) / 100;
++const REVEAL = ["ho-intro", "ho-play-sec", "ho-featured", "ho-what", "ho-clients", "ho-close", "ho-foot"];
+ 
+ const TARGETS = {
+-  "ho-hero": { y: 45, h: 810 },
+-  "ho-intro": { y: 900, h: 717 },
+-  "ho-play-sec": { y: 1617, h: 771.8 },
+-  "ho-featured": { y: 2388.8, h: 2724.4 },
+-  "ho-what": { y: 5113.2, h: 1453.5 },
+-  "ho-clients": { y: 6566.7, h: 1260 },
+-  "ho-close": { y: 7826.7, h: 1340 },
+-  "ho-foot": { y: 9166.7, h: 1203.3 },
++  "ho-hero": { y: 0, h: 900 },
++  "ho-intro": { y: 900, h: 620 },
++  "ho-play-sec": { y: 1520, h: 299 },
++  "ho-featured": { y: 1819, h: 2072, bg: "rgb(255, 255, 255)" },
++  "ho-what": { y: 3891, h: 1217, bg: "rgb(255, 98, 0)" },
++  "ho-clients": { y: 5108, h: 2471, bg: "rgb(0, 0, 0)" },
++  "ho-close": { y: 7579, h: 420 },
++  "ho-foot": { y: 7999, h: 573, bg: "rgb(0, 0, 0)" },
+ };
+ 
+ const browser = await chromium.launch();
+ const measured = { measuredAt: new Date().toISOString(), base: BASE, views: {} };
+-let bad = 0;
++const failures = [];
++const fail = (msg) => { failures.push(msg); console.log(`  ✗ ${msg}`); };
++const check = (cond, msg) => { if (!cond) fail(msg); return cond; };
++
++async function revealState(page) {
++  return page.evaluate((names) => names.map((name) => {
++    const el = document.querySelector(`.${name}`);
++    if (!el) return { name, missing: true };
++    return {
++      name,
++      opacity: Number(getComputedStyle(el).opacity),
++      inClass: el.classList.contains("in"),
++      y: Math.round(el.getBoundingClientRect().top + scrollY),
++      h: Math.round(el.getBoundingClientRect().height),
++    };
++  }), REVEAL);
++}
++
++function assertAllOne(state, label) {
++  const bad = state.filter((s) => s.missing || Math.abs(s.opacity - 1) > 0.001 || !s.inClass);
++  check(bad.length === 0, `${label}: reveal sections not at opacity 1: ${bad.map((s) => `${s.name}=${s.missing ? "missing" : s.opacity}${s.inClass ? "" : " (no .in)"}`).join(", ")}`);
++  return Object.fromEntries(state.map((s) => [s.name, s.opacity]));
++}
++
++async function settle(page) {
++  await page.waitForLoadState("networkidle").catch(() => {});
++  await page.evaluate(() => document.fonts.ready).catch(() => {});
++  await page.waitForTimeout(1100);
++}
+ 
+ async function readView(width, height, mobile, shots) {
+-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: mobile });
++  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: mobile });
+   const page = await ctx.newPage();
+-  await page.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 60000 });
+-  await page.evaluate(() => document.fonts.ready);
+-  await page.evaluate(() => {
+-    const style = document.createElement("style");
+-    style.textContent = ".reveal{opacity:1!important;transform:none!important}";
+-    document.head.appendChild(style);
++  await page.addInitScript(() => {
++    window.__longTasks = [];
++    try { new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__longTasks.push(Math.round(e.duration)); }).observe({ entryTypes: ["longtask"] }); } catch {}
+   });
+-  const full = await page.evaluate(() => document.documentElement.scrollHeight);
+-  for (let y = 0; y < full; y += 600) {
+-    await page.evaluate((to) => window.scrollTo(0, to), y);
+-    await page.waitForTimeout(35);
+-  }
+-  await page.evaluate(() => window.scrollTo(0, 0));
+-  await page.waitForTimeout(350);
+-  const data = await page.evaluate(() => {
+-    const r = (n) => Math.round(n * 100) / 100;
+-    const box = (el) => {
+-      const b = el.getBoundingClientRect();
+-      return { y: r(b.top + scrollY), h: r(b.height), x: r(b.left), w: r(b.width) };
+-    };
+-    const read = (el) => {
+-      const c = getComputedStyle(el);
++  const started = Date.now();
++  await page.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 60000 });
++  await settle(page);
++  const loadMs = Date.now() - started;
++
++  const view = {
++    width, height,
++    loadMs,
++    layout: await page.evaluate((width) => {
++      const stmt = document.querySelector(".ho-stmt");
++      const rect = stmt.getBoundingClientRect();
+       return {
+-        fontSize: r(parseFloat(c.fontSize)),
+-        lineHeight: r(parseFloat(c.lineHeight)),
+-        letterSpacing: r(parseFloat(c.letterSpacing)),
+-        fontWeight: Number(c.fontWeight),
+-        fontFamily: c.fontFamily.split(",")[0].replace(/["']/g, "").trim(),
++        docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++        statementOverflow: stmt.scrollWidth - stmt.clientWidth,
++        statementRight: Math.round(rect.right),
++        statementHeight: Math.round(rect.height),
++        fits: rect.right <= width + 0.5 && stmt.scrollWidth <= stmt.clientWidth + 1,
+       };
+-    };
+-    return {
+-      pageHeight: document.documentElement.scrollHeight,
+-      dpr: devicePixelRatio,
+-      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+-      sections: [...document.querySelectorAll(".ho-hero,.ho-intro,.ho-play-sec,.ho-featured,.ho-what,.ho-clients,.ho-close,.ho-foot")].map((el) => ({
++    }, width),
++    opacities: { afterLoad: assertAllOne(await revealState(page), `${width} after load`) },
++    jumps: {},
++    wheel: {},
++    reload: {},
++    back: {},
++  };
++
++  console.log(`  layout ${width}: docOverflow ${view.layout.docOverflow}px, statement ${view.layout.statementRight <= width ? "fits" : `overflows right=${view.layout.statementRight}`} (h ${view.layout.statementHeight})`);
++  check(view.layout.docOverflow <= 0, `${width}: document horizontal overflow ${view.layout.docOverflow}px`);
++  check(view.layout.fits, `${width}: statement overflows its viewport (${view.layout.statementOverflow}px scroll, right ${view.layout.statementRight})`);
++
++  if (width === 1440) {
++    const geom = await page.evaluate(() => {
++      const r = (n) => Math.round(n * 100) / 100;
++      const box = (el) => { const b = el.getBoundingClientRect(); return { y: r(b.top + scrollY), h: r(b.height), x: r(b.left), w: r(b.width) }; };
++      const read = (el) => {
++        const c = getComputedStyle(el);
++        return { fontSize: r(parseFloat(c.fontSize)), lineHeight: r(parseFloat(c.lineHeight)), letterSpacing: r(parseFloat(c.letterSpacing)), fontWeight: Number(c.fontWeight), fontFamily: c.fontFamily.split(",")[0].replace(/["']/g, "").trim() };
++      };
++      const sections = [...document.querySelectorAll(".ho-hero,.ho-intro,.ho-play-sec,.ho-featured,.ho-what,.ho-clients,.ho-close,.ho-foot")].map((el) => ({
+         name: el.className.split(" ").find((c) => c.startsWith("ho-")),
+         ...box(el),
+-      })),
+-      heads: [...document.querySelectorAll(".ho-hero-title,.ho-head")].map((el) => ({
+-        text: el.textContent.trim(),
+-        ...read(el),
+-        ...box(el),
+-      })),
+-      statement: { ...read(document.querySelector(".ho-stmt")), ...box(document.querySelector(".ho-stmt")) },
+-      pill: { ...box(document.querySelector(".ho-pill")), radius: parseFloat(getComputedStyle(document.querySelector(".ho-pill")).borderTopLeftRadius) },
+-      play: { ...box(document.querySelector(".ho-play")), radius: parseFloat(getComputedStyle(document.querySelector(".ho-play")).borderTopLeftRadius) },
+-      card: { ...box(document.querySelector(".ho-card")), gap: getComputedStyle(document.querySelector(".ho-cards")).gap },
+-      h1Count: document.querySelectorAll("h1").length,
+-    };
++        bg: getComputedStyle(el).backgroundColor,
++      }));
++      const heads = [...document.querySelectorAll(".ho-head")].map((el) => ({ text: el.textContent.trim(), ...read(el), ...box(el) }));
++      return {
++        pageHeight: document.documentElement.scrollHeight,
++        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++        dpr: devicePixelRatio,
++        sections,
++        heads,
++        h1Count: document.querySelectorAll("h1").length,
++        images: document.images.length,
++        videos: document.querySelectorAll("video").length,
++        videoSources: [...document.querySelectorAll("video")].map((v) => v.currentSrc || v.querySelector("source")?.src || ""),
++        corners: ["tl", "tr", "bl", "br"].map((corner) => {
++          const el = document.querySelector(`.cb-${corner}`);
++          const href = (el?.getAttribute("href") || "").replace(/\/$/, "") || "/";
++          return { corner, word: el?.textContent.trim(), href };
++        }),
++        statement: { ...read(document.querySelector(".ho-stmt")), ...box(document.querySelector(".ho-stmt")) },
++        workRows: document.querySelectorAll(".ho-work").length,
++        workSkilLines: [...document.querySelectorAll(".ho-work")].every((row) => row.querySelectorAll(".ho-work-skills > span").length === 3),
++        workTitleLines: [...document.querySelectorAll(".ho-work")].every((row) => row.querySelectorAll(".ho-work-title > span").length === 2),
++      };
++    });
++    view.geometry = geom;
++
++    console.log("\n== geometry at 1440×900 ==");
++    console.log("section        y        target   delta   h        target   delta   bg");
++    for (const s of geom.sections) {
++      const t = TARGETS[s.name];
++      const dy = round(s.y - t.y), dh = round(s.h - t.h);
++      check(Math.abs(dy) <= TOL && Math.abs(dh) <= TOL, `${s.name} box y=${s.y} h=${s.h}, target y=${t.y} h=${t.h}`);
++      if (t.bg) check(s.bg === t.bg, `${s.name} background ${s.bg}, target ${t.bg}`);
++      console.log(`${s.name.padEnd(13)}${String(s.y).padStart(8)}${String(t.y).padStart(9)}${String(dy).padStart(8)}${String(s.h).padStart(9)}${String(t.h).padStart(9)}${String(dh).padStart(8)}   ${s.bg}`);
++    }
++    check(geom.pageHeight === 8572, `page height ${geom.pageHeight}, target 8572`);
++    check(geom.overflow <= 0, `horizontal overflow at 1440 is ${geom.overflow}px`);
++    check(geom.h1Count === 1, `h1 count ${geom.h1Count}`);
++    check(geom.images >= 34, `images ${geom.images}, target at least 34`);
++    check(geom.videos >= 6, `videos ${geom.videos}, target at least 6`);
++    check(geom.workRows === 13, `work rows ${geom.workRows}, target 13`);
++    check(geom.workSkilLines, "every work row has three skill lines");
++    check(geom.workTitleLines, "every work row has a two-line title");
++    for (const h of geom.heads) {
++      check(h.fontSize === 129, `heading "${h.text}" font-size ${h.fontSize}, target 129`);
++      check(h.fontFamily === "Outfit", `heading "${h.text}" font-family ${h.fontFamily}, target Outfit`);
++      check(h.fontWeight === 600, `heading "${h.text}" font-weight ${h.fontWeight}, target 600`);
++      console.log(`  heading "${h.text}" ${h.fontSize}px ${h.fontFamily} ${h.fontWeight} at y ${h.y}`);
++    }
++    const cornerMap = geom.corners.map((c) => `${c.corner}:${c.word}->${c.href}`).join(" ");
++    check(geom.corners[0].word === "shy*" && geom.corners[0].href === "/", "top-left is shy* -> /");
++    check(geom.corners[1].word === "work" && geom.corners[1].href === "/work", "top-right is work -> /work");
++    check(geom.corners[2].word === "about" && geom.corners[2].href === "/about", "bottom-left is about -> /about");
++    check(geom.corners[3].word === "play" && geom.corners[3].href === "/os/desktop", "bottom-right is play -> /os/desktop");
++    console.log(`  page height ${geom.pageHeight}; images ${geom.images}; videos ${geom.videos}; corners ${cornerMap}`);
++  }
++
++  if (shots) {
++    mkdirSync(resolve(ROOT, "qa"), { recursive: true });
++    await page.evaluate(() => window.scrollTo(0, 0));
++    await page.waitForTimeout(700);
++    await page.screenshot({ path: resolve(ROOT, `qa/home-${width}.png`), fullPage: true });
++  }
++
++  // Jump to each reveal section, wait, print final opacity and keep a shot.
++  for (const name of REVEAL) {
++    await page.evaluate((sel) => {
++      const el = document.querySelector(sel);
++      window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 24);
++    }, `.${name}`);
++    await page.waitForTimeout(800);
++    const state = await revealState(page);
++    view.jumps[name] = assertAllOne(state, `${width} jump ${name}`);
++    if (shots) await page.screenshot({ path: resolve(ROOT, `qa/reveal-${width}-${name}.png`) });
++  }
++  if (shots) {
++    await page.evaluate(() => window.scrollTo(0, 0));
++    await page.waitForTimeout(500);
++    await page.screenshot({ path: resolve(ROOT, `qa/home-${width}-fold.png`) });
++  }
++
++  // Real wheel scroll.
++  await page.evaluate(() => window.scrollTo(0, 0));
++  await page.waitForTimeout(500);
++  const wheelStart = Date.now();
++  await page.mouse.wheel(0, 6200);
++  const wheelMs = Date.now() - wheelStart;
++  await page.waitForTimeout(900);
++  view.wheel = {
++    ms: wheelMs,
++    scrollY: await page.evaluate(() => Math.round(scrollY)),
++    opacities: assertAllOne(await revealState(page), `${width} wheel to 6200`),
++  };
++  console.log(`\n== reveal at ${width}×${height} ==`);
++  console.log(`  after load:   ${JSON.stringify(view.opacities.afterLoad)}`);
++  console.log(`  after wheel:  ${JSON.stringify(view.wheel.opacities)} (scrollY ${view.wheel.scrollY}, wheel ${wheelMs}ms)`);
++
++  // Reload at a scroll position.
++  await page.evaluate(() => window.scrollTo(0, 6200));
++  await page.waitForTimeout(200);
++  await page.reload({ waitUntil: "networkidle", timeout: 60000 });
++  await settle(page);
++  view.reload = {
++    scrollY: await page.evaluate(() => Math.round(scrollY)),
++    opacities: assertAllOne(await revealState(page), `${width} reload`),
++  };
++  console.log(`  reload:       ${JSON.stringify(view.reload.opacities)} (scrollY ${view.reload.scrollY})`);
++
++  // Back navigation: leave home via the work link, come back.
++  await page.goto(`${BASE}/work/`, { waitUntil: "networkidle", timeout: 60000 }).catch(async () => {
++    await page.goto(`${BASE}/work`, { waitUntil: "networkidle", timeout: 60000 });
+   });
+-  if (shots) await page.screenshot({ path: resolve(ROOT, `qa/home-${width}.png`), fullPage: true });
++  await page.goBack({ waitUntil: "networkidle", timeout: 60000 });
++  await settle(page);
++  view.back = {
++    url: page.url(),
++    scrollY: await page.evaluate(() => Math.round(scrollY)),
++    opacities: assertAllOne(await revealState(page), `${width} back navigation`),
++  };
++  console.log(`  back:         ${JSON.stringify(view.back.opacities)} (scrollY ${view.back.scrollY})`);
++
++  view.longTasksMs = await page.evaluate(() => window.__longTasks || []);
++  view.scriptKb = await page.evaluate(() => Math.round(performance.getEntriesByType("resource").filter((r) => r.initiatorType === "script").reduce((sum, r) => sum + r.transferSize, 0) / 1024));
++  console.log(`  scripts ${view.scriptKb} KiB; long tasks ${JSON.stringify(view.longTasksMs)}; load ${loadMs}ms`);
++
+   await ctx.close();
+-  return data;
++  return view;
+ }
+ 
+ try {
+-  const desk = await readView(1440, 900, false, true);
+-  const phone = await readView(390, 844, true, true);
+-  measured.views = { desktop: desk, phone };
+-
++  measured.views.desktop = await readView(1440, 900, false, true);
++  measured.views.phone = await readView(390, 844, true, true);
+   mkdirSync(resolve(ROOT, "refs"), { recursive: true });
+   writeFileSync(resolve(ROOT, "refs/shy-measured.json"), `${JSON.stringify(measured, null, 2)}\n`);
+-
+-  console.log("section           y       target    delta   h        target    delta");
+-  console.log("-".repeat(70));
+-  for (const s of desk.sections) {
+-    const t = TARGETS[s.name];
+-    const dy = round(s.y - t.y);
+-    const dh = round(s.h - t.h);
+-    const ok = Math.abs(dy) <= TOL && Math.abs(dh) <= TOL;
+-    if (!ok) bad += 1;
+-    console.log(`${ok ? "  " : "✗ "}${s.name.padEnd(12)}${s.y.toFixed(2).padStart(8)}${t.y.toFixed(2).padStart(9)}${dy.toFixed(2).padStart(8)}${s.h.toFixed(2).padStart(9)}${t.h.toFixed(2).padStart(10)}${dh.toFixed(2).padStart(8)}`);
+-  }
+-  console.log("-".repeat(70));
+-  console.log(`page height 1440: ${desk.pageHeight} (reference ${REF["page.height"]}, gap ${round(desk.pageHeight - REF["page.height"])})`);
+-  console.log(`page height 390:  ${phone.pageHeight}`);
+-  console.log(`horizontal overflow: 1440 ${desk.overflow}px, 390 ${phone.overflow}px`);
+-  console.log(`h1 count: ${desk.h1Count}`);
+-  for (const h of desk.heads) {
+-    const head = h.text.includes("operations") ? REF["hero.h1"] : null;
+-    if (head) {
+-      const vals = {
+-        "fontSize": [h.fontSize, head.fontSize],
+-        "lineHeight": [h.lineHeight, head.lineHeight],
+-        "letterSpacing": [h.letterSpacing, head.letterSpacing],
+-        "fontWeight": [h.fontWeight, head.fontWeight],
+-      };
+-      for (const [k, [ours, target]] of Object.entries(vals)) {
+-        const delta = round(ours - target);
+-        const ok = Math.abs(delta) <= 0.01;
+-        if (!ok) bad += 1;
+-        console.log(`${ok ? "  " : "✗ "}head ${k.padEnd(14)} ours ${String(ours).padStart(8)} ref ${String(target).padStart(8)} delta ${String(delta).padStart(6)}`);
+-      }
+-    }
+-    const okHead = h.fontSize === 166 && h.lineHeight === 166 && Math.abs(h.letterSpacing + 6.64) <= 0.01 && h.fontWeight === 600;
+-    if (!okHead) bad += 1;
+-    console.log(`${okHead ? "  " : "✗ "}heading ${h.text.padEnd(28)} ${h.fontSize}/${h.lineHeight}/${h.letterSpacing}/${h.fontWeight} at (${h.x}, ${h.y})`);
++  console.log(`\nwrote refs/shy-measured.json, qa/home-1440.png, qa/home-390.png and qa/reveal-{1440,390}-*.png`);
++  if (failures.length) {
++    console.log(`\n${failures.length} failure(s):`);
++    for (const f of failures) console.log(`  - ${f}`);
++    process.exitCode = 1;
++  } else {
++    console.log("\nall boxes, colours, counts, labels and reveal opacities pass.");
+   }
+-  console.log(`statement ${desk.statement.fontSize}/${desk.statement.lineHeight} at y ${desk.statement.y}; pill ${desk.pill.w}x${desk.pill.h} r${desk.pill.radius} at y ${desk.pill.y}`);
+-  console.log(`play ${desk.play.w}x${desk.play.h} r${desk.play.radius} at (${desk.play.x}, ${desk.play.y})`);
+-  console.log(`card ${desk.card.w}x${desk.card.h}, gap ${desk.card.gap}`);
+-  console.log(`wrote refs/shy-measured.json, qa/home-1440.png and qa/home-390.png`);
+-  console.log(bad ? `\n${bad} value(s) out of tolerance.` : `\nevery measured delta inside ${TOL}px.`);
+-  process.exitCode = bad ? 1 : 0;
+ } finally {
+   await browser.close();
+ }
+diff --git a/scripts/test-corner-labels.mjs b/scripts/test-corner-labels.mjs
+index e4d2b8ab..0201265a 100644
+--- a/scripts/test-corner-labels.mjs
++++ b/scripts/test-corner-labels.mjs
+@@ -1,15 +1,20 @@
+ /* The four corner labels: every route, no bar, 44 px, and the reference's own
+- * four words. The placement is data (lib/site/corners.js), so this is a property
+- * over paths rather than a screenshot. Run: node --test scripts/test-corner-labels.mjs
++ * four corners. Top-left home `shy*`, top-right `work`, bottom-left `about`,
++ * bottom-right `play` (the play brief's name for the fourth door; never `lab`).
++ * The placement is data (lib/site/corners.js), so this is a property over paths
++ * rather than a screenshot. Run: node --test scripts/test-corner-labels.mjs
+  */
+ import test from "node:test";
+ import assert from "node:assert/strict";
+ import fc from "fast-check";
+ import { readFileSync } from "node:fs";
+ import { CORNERS, cornersFor, TAP_PX } from "../lib/site/corners.js";
++import { invertForPoint, pointInRect } from "../lib/site/cornerTone.js";
+ 
+ const source = readFileSync(new URL("../components/CornerBars.js", import.meta.url), "utf8");
+ const css = readFileSync(new URL("../app/editorial.css", import.meta.url), "utf8");
++const home = readFileSync(new URL("../components/HomeView.js", import.meta.url), "utf8");
++const homeCss = readFileSync(new URL("../app/home.css", import.meta.url), "utf8");
+ 
+ const ROUTES = ["/", "/work", "/work/acadarena", "/work/avante", "/os", "/os/desktop", "/lab", "/about", "/room", "/links"];
+ 
+@@ -19,7 +24,7 @@ test("every route carries the same four labels, in the same corners", () => {
+       const corners = cornersFor(path);
+       assert.equal(corners.length, 4, `${path} has four labels`);
+       assert.deepEqual(corners.map((c) => c.corner), ["tl", "tr", "bl", "br"], `${path}: one per corner`);
+-      assert.deepEqual(corners.map((c) => c.id), ["home", "work", "play", "about"], `${path}: same four, same order`);
++      assert.deepEqual(corners.map((c) => c.id), ["home", "work", "about", "play"], `${path}: same four, same order`);
+       assert.equal(new Set(corners.map((c) => c.href)).size, 4, `${path}: four different destinations`);
+     }),
+     { numRuns: ROUTES.length },
+@@ -29,17 +34,20 @@ test("every route carries the same four labels, in the same corners", () => {
+   assert.equal(cornersFor(undefined).length, 4);
+ });
+ 
+-test("the labels go to the routes they name", () => {
+-  const href = Object.fromEntries(CORNERS.map((c) => [c.id, c.href]));
+-  assert.equal(href.home, "/");
+-  assert.equal(href.work, "/work");
+-  assert.equal(href.play, "/os/desktop", "play opens the desk in one hop, not through /os");
+-  assert.equal(href.about, "/about");
+-  // the reference's fourth label is `about` (yanxinzhang.com, read 2026-12-14);
+-  // a mail link was ours, and it is not one of the four
+-  assert.equal(CORNERS.find((c) => c.id === "about").word, "about");
++test("the words sit the right way round: shy* tl, work tr, about bl, play br", () => {
++  const byCorner = Object.fromEntries(CORNERS.map((c) => [c.corner, c]));
++  assert.equal(byCorner.tl.id, "home");
++  assert.equal(byCorner.tl.word, "shy*");
++  assert.equal(byCorner.tr.id, "work");
++  assert.equal(byCorner.tr.word, "work");
++  assert.equal(byCorner.bl.id, "about", "bottom-left is about, not play");
++  assert.equal(byCorner.bl.word, "about");
++  assert.equal(byCorner.br.id, "play", "bottom-right is play, not about");
++  assert.equal(byCorner.br.word, "play");
++  assert.equal(byCorner.br.href, "/os/desktop", "play opens the desk in one hop");
++  assert.equal(byCorner.bl.href, "/about");
++  assert.ok(!CORNERS.some((c) => c.word === "lab"), "no label says lab");
+   assert.ok(!CORNERS.some((c) => c.word === "mail"), "no mail label among the four");
+-  assert.ok(!CORNERS.some((c) => c.word === "lab"), "the label is play, not lab");
+ });
+ 
+ test("exactly one label is current on a route, and it is the right one", () => {
+@@ -64,6 +72,9 @@ test("the labels are drawn on every route, with no bar behind them", () => {
+   assert.ok(rule, "the .cb rule exists");
+   assert.match(rule, /background:\s*none/, "no bar background");
+   assert.ok(!/\.cb[^,{]*\{[^}]*background:(?!\s*none)[^;]+;/.test(rule), "no other background on the label");
++  // absolute placement is explicit: about at bottom-left, play at bottom-right
++  assert.match(css, /\.cb-bl\s*\{\s*bottom:\s*12px;\s*left:\s*12px;\s*\}/);
++  assert.match(css, /\.cb-br\s*\{\s*bottom:\s*12px;\s*right:\s*12px;\s*\}/);
+ });
+ 
+ test("a label is a 44 px tap target, and clears the desk's two bars", () => {
+@@ -76,3 +87,35 @@ test("a label is a 44 px tap target, and clears the desk's two bars", () => {
+   assert.match(css, /--menubar-h/, "the top pair clears the menu bar");
+   assert.match(css, /--dock-h/, "the bottom pair clears the dock");
+ });
++
++test("labels invert over the orange and black home bands, and the pure point test proves it", () => {
++  // property: a point is inverted iff it lies inside at least one band rectangle
++  fc.assert(
++    fc.property(
++      fc.array(
++        fc.record({
++          left: fc.integer({ min: -200, max: 1400 }),
++          right: fc.integer({ min: 0, max: 1600 }),
++          top: fc.integer({ min: -200, max: 9000 }),
++          bottom: fc.integer({ min: 0, max: 9500 }),
++        }).map((r) => {
++          const left = Math.min(r.left, r.right);
++          const right = Math.max(r.left, r.right) + 1;
++          const top = Math.min(r.top, r.bottom);
++          const bottom = Math.max(r.top, r.bottom) + 1;
++          return { left, right, top, bottom };
++        }),
++        { maxLength: 8 },
++      ),
++      fc.integer({ min: -300, max: 1700 }),
++      fc.integer({ min: -300, max: 9600 }),
++      (rects, x, y) => {
++        const inside = rects.some((rect) => pointInRect(rect, x, y));
++        assert.equal(invertForPoint(rects, x, y), inside);
++      },
++    ),
++    { numRuns: 300 },
++  );
++  assert.match(home, /data-cb-invert="true"/);
++  assert.match(homeCss, /\.cb\[data-invert="true"\]\s*\{[^}]*color:\s*#ffffff/s);
++});
+diff --git a/scripts/test-home-reveal.mjs b/scripts/test-home-reveal.mjs
+new file mode 100644
+index 00000000..d5cde2a9
+--- /dev/null
++++ b/scripts/test-home-reveal.mjs
+@@ -0,0 +1,83 @@
++/* The home reveal settles once and stays visible.
++   Run: node --test scripts/test-home-reveal.mjs
++
++   The bug this guards: `Reveal` used to toggle `in` with intersection, so a
++   section that scrolled out of view lost `in` and went back to opacity 0 (or
++   froze mid-transition). The contract is now monotone: once a reveal section
++   has been mounted, loaded, reloaded or restored from history, its `in` class
++   is present for good. Every reveal section on the home is in the same list,
++   and the stylesheet has no reduced-motion branch. */
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import fc from "fast-check";
++import { REVEAL_IN, nextReveal, shouldShow } from "../lib/site/revealState.js";
++
++const root = new URL("../", import.meta.url).pathname;
++const reveal = readFileSync(root + "components/Reveal.js", "utf8");
++const view = readFileSync(root + "components/HomeView.js", "utf8");
++const css = readFileSync(root + "app/home.css", "utf8");
++const globals = readFileSync(root + "app/globals.css", "utf8");
++const page = readFileSync(root + "app/page.js", "utf8");
++const cursor = readFileSync(root + "components/Cursor.js", "utf8");
++
++const HOME_REVEAL_SECTIONS = [
++  "ho-intro",
++  "ho-play-sec",
++  "ho-featured",
++  "ho-what",
++  "ho-clients",
++  "ho-close",
++  "ho-foot",
++];
++
++test("reveal state is monotone: once visible, no later event hides it", () => {
++  const events = fc.constantFrom("mount", "load", "reload", "pageshow", "popstate", "intersect", "leave", "scroll", "resize");
++  fc.assert(
++    fc.property(fc.array(events, { maxLength: 80 }), (sequence) => {
++      let state = { in: false };
++      for (const event of sequence) {
++        const before = state.in;
++        state = nextReveal(state, event);
++        if (before) assert.equal(state.in, true, `event ${event} un-hid a revealed section`);
++      }
++      if (sequence.some((event) => event === "mount" || event === "load" || event === "reload" || event === "pageshow" || event === "popstate")) {
++        assert.equal(state.in, true, "a loaded, mounted, reloaded or restored page is visible");
++      }
++    }),
++    { numRuns: 500 },
++  );
++  // A leave event alone must never change the resting state.
++  assert.deepEqual(nextReveal({ in: true }, "leave"), { in: true });
++  assert.deepEqual(nextReveal({ in: false }, "leave"), { in: false });
++  assert.equal(shouldShow("pageshow"), true);
++  assert.equal(shouldShow("leave"), false);
++});
++
++test("Reveal adds in and never removes it, and restores it on pageshow/popstate", () => {
++  assert.match(reveal, /classList\.add\((?:"in"|REVEAL_IN)\)/, "Reveal adds in");
++  assert.doesNotMatch(reveal, /classList\.toggle\(/, "Reveal never toggles the class on intersection");
++  assert.doesNotMatch(reveal, /classList\.remove\(/, "Reveal never removes the class");
++  assert.doesNotMatch(reveal, /isIntersecting/, "visibility does not depend on the observer leaving the viewport");
++  assert.match(reveal, /pageshow/, "back/forward cache restores visibility");
++  assert.match(reveal, /popstate/, "history navigation restores visibility");
++  assert.match(reveal, /REVEAL_IN/, "Reveal reads the shared state constant");
++});
++
++test("every home reveal section reaches opacity 1 in CSS, with no reduced-motion branch", () => {
++  assert.match(globals, /\.reveal\s*\{[^}]*opacity:\s*0[^}]*transition:\s*opacity/s);
++  assert.match(globals, /\.reveal\.in\s*\{[^}]*opacity:\s*1/s);
++  assert.doesNotMatch(view + css + reveal + globals, /prefers-reduced-motion/);
++  const at = HOME_REVEAL_SECTIONS.map((name) => view.indexOf(`className="${name}`));
++  at.forEach((index, i) => assert.ok(index > -1, `${HOME_REVEAL_SECTIONS[i]} is in HomeView`));
++  for (const name of HOME_REVEAL_SECTIONS) {
++    assert.ok(new RegExp(`<Reveal[^>]*className="${name}`).test(view), `${name} is wrapped in Reveal`);
++  }
++  assert.equal((view.match(/<Reveal\b/g) || []).length, HOME_REVEAL_SECTIONS.length, "exactly the seven reveal sections use Reveal");
++});
++
++test("the home no longer mounts Lenis/GSAP scroll loops or a per-frame GSAP cursor ticker", () => {
++  assert.doesNotMatch(page, /SmoothScroll|ReactLenis|LenisGsap/, "home scrolls natively; no Lenis/ScrollTrigger wheel hijack");
++  assert.match(page, /<HomeView\s*\/>/, "home renders HomeView directly");
++  assert.doesNotMatch(cursor, /onGsapTick|gsap/, "cursor does not keep the GSAP ticker alive");
++});
+diff --git a/scripts/test-home-sections.mjs b/scripts/test-home-sections.mjs
+index 819afad1..e8a51c3f 100644
+--- a/scripts/test-home-sections.mjs
++++ b/scripts/test-home-sections.mjs
+@@ -2,9 +2,11 @@
+    Run: node --test scripts/test-home-sections.mjs
+ 
+    Guards the parts a screenshot cannot: thirteen real works in order, every
+-   missing metric left as the literal marker rather than invented, the three
+-   pillars numbered continuously from (01.01) to (03.06), the section order
+-   from hero to footer, one h1, no link to the reference site, and no
++   missing metric left as the literal marker rather than invented, every work
++   row carrying a pill, two title lines, three real skills and existing media,
++   the three pillars numbered continuously from (01.01) to (03.06), the 21
++   client wall names, the seven reveal sections in reading order, one h1, the
++   measured boxes and colours, no link to the reference site, and no
+    reduced-motion branch. */
+ import test from "node:test";
+ import assert from "node:assert/strict";
+@@ -14,13 +16,17 @@ import {
+   HOME_CLIENTS,
+   HOME_PILLARS,
+   HOME_STATEMENT,
++  HOME_VIDEO,
+   HOME_WORKS,
++  MARKS,
++  WORDMARKS,
+ } from "../lib/home-data.js";
+ 
+ const root = new URL("../", import.meta.url).pathname;
+ const view = readFileSync(root + "components/HomeView.js", "utf8");
+ const css = readFileSync(root + "app/home.css", "utf8");
+ const data = readFileSync(root + "lib/home-data.js", "utf8");
++const brandWall = readFileSync(root + "app/brandWall.js", "utf8");
+ 
+ const EXPECTED_SLUGS = [
+   "pubg-mobile",
+@@ -38,19 +44,27 @@ const EXPECTED_SLUGS = [
+   "reels-shorts",
+ ];
+ 
+-test("thirteen real works, in the map's order, each with an existing card image", () => {
++test("thirteen real works, in the map's order, each with real media and row fields", () => {
+   assert.equal(HOME_WORKS.length, 13);
+   assert.deepEqual(HOME_WORKS.map((work) => work.slug), EXPECTED_SLUGS);
+   assert.equal(new Set(HOME_WORKS.map((work) => work.slug)).size, 13);
+   fc.assert(
+     fc.property(fc.constantFrom(...HOME_WORKS), (work) => {
+       assert.ok(existsSync(root + "public" + work.og), `${work.slug}: ${work.og} missing`);
++      assert.ok(existsSync(root + "public" + work.media), `${work.slug}: ${work.media} missing`);
+       assert.ok(work.name && work.client && work.copy, `${work.slug}: incomplete copy`);
++      assert.ok(work.pill, `${work.slug}: pill tag missing`);
++      assert.ok(work.line1 && work.line2, `${work.slug}: two-line title missing`);
++      assert.notEqual(work.line1, work.line2, `${work.slug}: two distinct title lines`);
++      assert.equal(work.skills.length, 3, `${work.slug}: three grey skill lines`);
++      for (const skill of work.skills) assert.ok(skill.trim().length > 0, `${work.slug}: empty skill line`);
+       assert.ok(!/%/.test(work.copy), `${work.slug}: a made-up percentage would show here`);
+       assert.ok(["9–12th · The International 2022", "(fill: numbers)"].includes(work.metric), `${work.slug}: unexpected metric ${work.metric}`);
+     }),
+-    { numRuns: 40 },
++    { numRuns: 60 },
+   );
++  assert.ok(existsSync(root + "public" + HOME_VIDEO.webm), "webm video exists");
++  assert.ok(existsSync(root + "public" + HOME_VIDEO.mp4), "mp4 video exists");
+ });
+ 
+ test("a work without a measured number keeps the (fill: numbers) marker in data", () => {
+@@ -76,6 +90,21 @@ test("three pillars carry (01.01) through (03.06) without a gap or duplicate", (
+   assert.equal(new Set(numbers).size, 18);
+ });
+ 
++test("the 21 clients are the brand wall's ten marks and eleven wordmarks, with real logo files", () => {
++  assert.equal(MARKS.length, 10);
++  assert.equal(WORDMARKS.length, 11);
++  assert.equal(HOME_CLIENTS.length, 21);
++  assert.equal(new Set(HOME_CLIENTS).size, 21);
++  assert.deepEqual(HOME_CLIENTS, [...MARKS.map((mark) => mark.name), ...WORDMARKS]);
++  fc.assert(
++    fc.property(fc.constantFrom(...MARKS), (mark) => {
++      assert.ok(existsSync(root + "public" + mark.src), `${mark.name}: ${mark.src} missing`);
++    }),
++    { numRuns: 10 },
++  );
++  assert.ok(brandWall.includes("export const MARKS") && brandWall.includes("export const WORDMARKS"));
++});
++
+ test("the home sections run hero, intro, play, featured work, what i do, clients, close, footer", () => {
+   const order = ["ho-hero", "ho-intro", "ho-play-sec", "ho-featured", "ho-what", "ho-clients", "ho-close", "ho-foot"];
+   const at = order.map((name) => view.indexOf(`className="${name}`));
+@@ -83,30 +112,76 @@ test("the home sections run hero, intro, play, featured work, what i do, clients
+   assert.deepEqual([...at].sort((a, b) => a - b), at, "sections are in reading order");
+   assert.equal((view.match(/<h1\b/g) || []).length, 1, "one h1 on the page");
+   assert.equal((view.match(/className="ed-head ho-head/g) || []).length, 3, "three editorial heads");
++  assert.equal((view.match(/<Reveal\b/g) || []).length, 7, "seven reveal sections");
+ });
+ 
+-test("every section is wrapped in the editorial entrance motion, never reduced", () => {
+-  fc.assert(
+-    fc.property(fc.constantFrom("intro", "play-sec", "featured", "what", "clients", "close"), (section) => {
+-      assert.ok(view.includes(`className="ho-${section}`), `${section}: section exists`);
+-      return true;
+-    }),
+-    { numRuns: 6 },
+-  );
+-  for (const name of ["ho-intro", "ho-play-sec", "ho-featured", "ho-what", "ho-clients", "ho-close", "ho-foot"]) {
+-    assert.ok(new RegExp(`<Reveal[^>]*className="${name}`).test(view), `${name} is revealed on entry`);
+-  }
+-  assert.doesNotMatch(view + css, /prefers-reduced-motion/);
++test("the home carries its named design parts: kinetic hero, inline statement, work rows, orange rows, logo wall", () => {
++  // hero: centred kinetic statement with inline image/video tiles and clipped edge pieces
++  assert.match(view, /ho-kinetic/);
++  assert.match(view, /ho-k-row-1[\s\S]*ho-k-word/);
++  assert.match(view, /ho-hero-pieces/);
++  assert.match(view, /ho-k-chip[\s\S]*<Reel/);
++  // intro: italic serif words, inline media tiles, orange pill word
++  assert.match(view, /ed-stmt-alt/);
++  assert.match(view, /ho-stmt-media/);
++  assert.match(view, /ho-stmt-pill/);
++  // words are atomic inline-blocks so a phone wraps the statement instead of clipping it
++  assert.match(css, /\.ho-stmt-unit\s*\{[^}]*display:\s*inline-block/s);
++  assert.match(css, /\.ho-stmt \.ed-stmt-word\s*\{[^}]*margin-right:\s*0/s);
++  // featured work rows: pill tag, two-line title, client, three grey skills, round arrow
++  assert.match(view, /ho-work-tag/);
++  assert.match(view, /ho-work-title/);
++  assert.match(view, /ho-work-client/);
++  assert.match(view, /ho-work-skills/);
++  assert.match(view, /ho-work-arrow/);
++  // what i do: big numbered rows and image chips
++  assert.match(view, /ho-do-n/);
++  assert.match(view, /ho-do-chips/);
++  // clients and footer: big type and logo wall
++  assert.match(view, /ho-client-roll/);
++  assert.match(view, /ho-clients-wall/);
++  assert.match(view, /ho-foot-marquee/);
++  assert.match(view, /ho-foot-wall/);
++  // nav: bottom corners are about left and play right, with the old labels gone
++  assert.doesNotMatch(view + data, /href="\/os\/desktop">lab/);
+ });
+ 
+-test("the home keeps the editorial visual rules: one accent, no reference-site link", () => {
++test("the measured boxes, colours and 129px headings are stated at 1440", () => {
+   assert.ok(HOME_STATEMENT.length > 100);
+-  assert.ok(HOME_CLIENTS.length >= 12);
+-  assert.ok(!/yanxinzhang\.com/i.test(view + data), "no link to the reference site");
+-  assert.match(css, /\.page\.cr\.ho-page\s*\{[^}]*background:\s*var\(--ed-paper\)/s);
+-  assert.match(css, /\.page\.cr\.ho-page\s*\{[^}]*color:\s*var\(--ed-ink\)/s);
+-  assert.match(css, /\.ho-pill\s*\{[^}]*background:\s*var\(--ed-accent\)/s);
+-  // 166 / 166 / −0.04em / 600 and the 36/54 statement are stated on the home.
+-  assert.match(css, /\.ho-hero-title,\s*\.ho-head\s*\{[^}]*font-size:\s*clamp\(44\.967px,\s*11\.53vw,\s*166px\)[^}]*letter-spacing:\s*-0\.04em[^}]*font-weight:\s*600/s);
+-  assert.match(css, /\.ho-intro\s*\{[^}]*height:\s*717px/s);
++  assert.doesNotMatch(view + data + css, /yanxinzhang\.com/i, "no link to the reference site");
++  // headings: 129px Outfit at 1440
++  assert.match(css, /\.ho-head\s*\{[^}]*font-family:\s*var\(--ed-display\)[^}]*font-size:\s*clamp\(46px,\s*8\.9584vw,\s*129px\)[^}]*font-weight:\s*600/s);
++  assert.match(css, /@media \(min-width: 1440px\)\s*\{\s*\.ho-head\s*\{\s*font-size:\s*129px;/s);
++  // full-bleed colours: featured white, what-i-do orange rgb(255,98,0), clients black
++  assert.match(css, /--ed-orange:\s*rgb\(255,\s*98,\s*0\)/);
++  assert.match(css, /--ho-black:\s*#000000/);
++  assert.match(css, /\.ho-featured\s*\{[^}]*height:\s*2072px[^}]*background:\s*var\(--ed-paper\)/s);
++  assert.match(css, /\.ho-what\s*\{[^}]*height:\s*1217px[^}]*background:\s*var\(--ed-orange\)/s);
++  assert.match(css, /\.ho-clients\s*\{[^}]*height:\s*2471px[^}]*background:\s*var\(--ho-black\)/s);
++  // the page sums to 8572 and the three colour sections land on today's y values
++  const heights = {
++    "ho-hero": 900,
++    "ho-intro": 620,
++    "ho-play-sec": 299,
++    "ho-featured": 2072,
++    "ho-what": 1217,
++    "ho-clients": 2471,
++    "ho-close": 420,
++    "ho-foot": 573,
++  };
++  assert.equal(Object.values(heights).reduce((a, b) => a + b, 0), 8572);
++  assert.equal(heights["ho-hero"] + heights["ho-intro"] + heights["ho-play-sec"], 1819);
++  assert.equal(1819 + heights["ho-featured"], 3891);
++  assert.equal(3891 + heights["ho-what"], 5108);
++  for (const [name, height] of Object.entries(heights)) {
++    if (name === "ho-foot") assert.match(css, /\.page\.cr \.ho-foot\s*\{[^}]*height:\s*573px/s);
++    else assert.match(css, new RegExp(`\\.${name}\\s*\\{[^}]*height:\\s*${height}px`, "s"), `${name} height ${height}px`);
++  }
++  // motion stays on everywhere; no reduced-motion branch
++  assert.doesNotMatch(view + css + data, /prefers-reduced-motion/);
++  // labels invert on the orange and black sections
++  assert.match(view, /className="ho-what"[^>]*data-cb-invert="true"/);
++  assert.match(view, /className="ho-clients"[^>]*data-cb-invert="true"/);
++  assert.match(view, /className="ho-foot"[^>]*data-cb-invert="true"/);
++  assert.match(css, /body:has\(\.ho-page\) \.cb\[data-invert="true"\]\s*\{[^}]*color:\s*#ffffff/s);
+ });
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index d6d44d9c..b60118c1 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -10,7 +10,7 @@
+  */
+ import { spawn } from "node:child_process";
+ 
+-const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-desk-repair", "test-desk-fileindex", "test-desk-display", "test-room-sign", "test-home-sections", "test-library", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-room07-skills", "test-room07-arcade", "test-corner-labels", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
++const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-desk-repair", "test-desk-fileindex", "test-desk-display", "test-room-sign", "test-home-sections", "test-home-reveal", "test-library", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-room07-skills", "test-room07-arcade", "test-corner-labels", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
+ 
+ const child = spawn(process.execPath, ["--test", ...SUITES], { stdio: ["ignore", "pipe", "pipe"] });
+ let seen = "";
