@@ -1,12 +1,22 @@
 {
   "version": 1,
-  "note": "Free Claude Code (FCC) runs as its own AGPL-3.0-only process at vendor/free-claude-code. This file is the engine's data for the localhost router, the APINEX free lane, the fallback order, the picker hints and the local model servers. It never holds a key. APINEX routes accept only free/ model ids.",
+  "note": "Free Claude Code (FCC) is the default model lane and runs as its own AGPL-3.0-only process at vendor/free-claude-code. This file is the engine's data for the localhost router, the optional APINEX free lane (parked off by default), the fallback order, the picker hints and the local model servers. It never holds a key. APINEX routes accept only free/ model ids.",
   "vendor": {
     "path": "vendor/free-claude-code",
     "repo": "https://github.com/Alishahryar1/free-claude-code",
     "commit": "9f0697dd3c6c4177448266f1f0e7c8980a66c2c3",
     "licence": "AGPL-3.0-only",
     "licenceSha256": "5614e7a7ef172ad17d2f6530fb92cab0a1510c7ddb19106bd2f3ecaa8126e71c"
+  },
+  "live": {
+    "checked": "2026-12-15",
+    "model": "open_router/z-ai/glm-5.4",
+    "route": "glm-5.3-flash",
+    "lane": "openrouter",
+    "status": 200,
+    "inputTokens": 16,
+    "outputTokens": 347,
+    "latencyMs": 1362
   },
   "service": {
     "host": "127.0.0.1",
@@ -15,7 +25,7 @@
     "modelsPath": "/v1/models",
     "startCommand": "node scripts/ava-fcc.mjs start",
     "stopCommand": "node scripts/ava-fcc.mjs stop",
-    "installCommand": "uv sync --project vendor/free-claude-code --extra voice_local"
+    "installCommand": "uv sync --project vendor/free-claude-code --no-dev"
   },
   "endpoints": {
     "messages": "/v1/messages",
@@ -25,6 +35,8 @@
   },
   "apinex": {
     "id": "apinex",
+    "enabled": false,
+    "enableEnv": "APINEX_ENABLED",
     "name": "APINEX",
     "baseUrl": "https://api.apinex.bond/v1",
     "baseUrlEnv": "APINEX_BASE_URL",

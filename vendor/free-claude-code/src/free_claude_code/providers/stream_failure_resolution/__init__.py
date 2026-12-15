@@ -4,6 +4,7 @@ Pure rules: given what the attempt left behind and admission's answers so far,
 return the repairs worth trying and the next step. ``attempt_loop`` makes the
 calls these rules depend on and carries out what they decide.
 """
+from __future__ import annotations
 
 from .decision import (
     NextStep,

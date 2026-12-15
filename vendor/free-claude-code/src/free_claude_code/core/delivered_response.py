@@ -1,4 +1,5 @@
 """Bounded, request-local evidence of output released to a stream consumer."""
+from __future__ import annotations
 
 from collections.abc import Mapping
 from copy import deepcopy

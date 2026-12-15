@@ -1,4 +1,5 @@
 """Anthropic server-tool block types shared by decoders and formatters."""
+from __future__ import annotations
 
 from typing import Final
 

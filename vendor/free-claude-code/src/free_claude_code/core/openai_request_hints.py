@@ -1,4 +1,5 @@
 """OpenAI request fields that other protocols can safely ignore."""
+from __future__ import annotations
 
 # These steer prompt caching or abuse tracking and never change the answer.
 OPENAI_REQUEST_HINTS = frozenset(

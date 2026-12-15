@@ -5,6 +5,7 @@ control, run the transport's own steps, and finally move history replay to
 the next mode after an HTTP 400. Deciding has no effects: what a rejection
 teaches is returned as a lesson for the attempt loop to apply.
 """
+from __future__ import annotations
 
 from collections.abc import Sequence
 

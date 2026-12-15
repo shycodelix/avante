@@ -92,6 +92,34 @@ function readIfPresent(path) {
   return existsSync(path) ? readFileSync(path, "utf8") : "";
 }
 
+/** The default model lane facts, read from registry/fcc.json (never a key). */
+function modelLaneFor(root) {
+  try {
+    const doc = JSON.parse(readFileSync(join(root, "registry/fcc.json"), "utf8"));
+    const apinex = doc.apinex || {};
+    return {
+      default: "fcc",
+      fcc: {
+        router: `${doc.service.host}:${doc.service.port}`,
+        healthPath: doc.service.healthPath,
+        start: doc.service.startCommand,
+        doctor: "node scripts/ava-fcc.mjs doctor",
+        python: "3.12",
+        voiceExtra: "voice_local",
+      },
+      apinex: {
+        enabled: apinex.enabled === true,
+        parked: apinex.enabled !== true,
+        enableEnv: apinex.enableEnv || "APINEX_ENABLED",
+        evidence: "docs/apinex-lane.md",
+      },
+      lastLive: doc.live || null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 function git(root, args) {
   try {
     return execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
@@ -150,6 +178,7 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } = 
     // The user's rules read on every turn, and the tips from earlier jobs.
     rules: rulesForStatus(readIfPresent(join(root, ANDREW_RULES_PATH))),
     lessons: lessonState(readIfPresent(join(root, LESSONS_JOURNAL_PATH))).lessons.slice(-20),
+    modelLane: modelLaneFor(root),
   };
 }
 

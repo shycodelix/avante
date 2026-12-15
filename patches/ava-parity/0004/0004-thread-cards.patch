@@ -1,0 +1,429 @@
+diff --git a/docs/ava-browse.md b/docs/ava-browse.md
+index 663a14aa..23d41fa5 100644
+--- a/docs/ava-browse.md
++++ b/docs/ava-browse.md
+@@ -53,6 +53,14 @@ A page with a password field is not a page Ava types in. On `--open`, `--click`,
+ 
+ Then she writes one line to `memory/auth.jsonl` — `kind`, `id`, `site`, `url`,
+ `reason`, `at` — and replies with one line: **`sign in to <site> to continue`**.
++The same record builds the guided sign-in card (`authCard(record)` in
++`browse-session.js` → `signInCard()` in `cards.js`): kind `signin`, the site,
++the address with query and hash stripped, the reason (`sign_in`, `2fa` or
++`captcha`), `asksForPassword: false` and `asksForCode: false`. `/browse` puts
++that card on the reply when the page stops at the gate. A surface shows the
++card with a link to open the site; the person signs in on the persistent
++profile, and the browser cookies stay in `~/.avante/browser`, never in the
++card, the thread, a log or `memory/`.
+ She never types a password or a code, and never asks for one in the message.
+ 
+ - `--needs-auth <url> --reason 2fa` records a sign-in by hand, for a site she
+diff --git a/docs/ava-shop.md b/docs/ava-shop.md
+index b39d7278..9ccd9ff8 100644
+--- a/docs/ava-shop.md
++++ b/docs/ava-shop.md
+@@ -70,6 +70,16 @@ an `order-request` with the exact items, fees, total, currency and address, then
+ prints the store, items and total. If the store has no payment form or shows no
+ total, it prints one line and writes no request.
+ 
++The thread's shopping approval card is built by `shoppingApprovalCard(request)`
++in `cards.js` from that exact `order-request`: store, every item with its page
++price as text, page fees, the page total, the saved address, `needsYes: true`,
++`asksForCard: false`, `storesCard: false`, `pays: false`. Any card-shaped
++number (Luhn-valid, 13–19 digits, spaces or dashes allowed) in any field throws
++the same refusal before a card is built. Even with `confirmed: true` the card
++only shows the approval; it never submits payment. Only `--place` with an
++exact matching request can do that, and a card number is never requested, typed
++or stored.
++
+ `--place` is the only path that can submit. It refuses unless an `order-request`
+ matches this store's current cart, items, fees and total **exactly**. A total
+ that moved by one cent is a different string and voids the yes. No request, a
+diff --git a/packages/avante-engine-sdk/src/browse-session.js b/packages/avante-engine-sdk/src/browse-session.js
+index 44535d87..3cc3501f 100644
+--- a/packages/avante-engine-sdk/src/browse-session.js
++++ b/packages/avante-engine-sdk/src/browse-session.js
+@@ -18,6 +18,7 @@
+    --------------------------------------------------------------------------- */
+ 
+ import { appendLine, oneLine, replayLines } from "./store.js";
++import { signInCard } from "./cards.js";
+ 
+ /** The profile lives outside the repo: cookies and sign-ins survive a restart. */
+ export const PROFILE_REL = ".avante/browser";
+@@ -131,6 +132,12 @@ export function authReply(record) {
+   return `sign in to ${record.site} to continue`;
+ }
+ 
++/** The guided sign-in card a surface draws, from one auth record. */
++export function authCard(record) {
++  if (!record) return null;
++  return signInCard(record);
++}
++
+ /** The line for a sign-in that is too old to be pending. */
+ export function staleReply(record) {
+   return `the sign-in to ${record.site} is stale: it is older than ${Math.round(AUTH_STALE_MS / 60000)} minutes, so open ${record.site} again`;
+@@ -151,7 +158,8 @@ export function browseCommand(input, { run } = {}) {
+   const out = run(url);
+   if (out?.needsAuth) {
+     const site = siteOf(url);
+-    return { reply: `sign in to ${site} to continue`, opened: url, needsAuth: out.needsAuth, site };
++    const card = signInCard({ site, url, reason: out.needsAuth === true ? "sign_in" : String(out.needsAuth) });
++    return { reply: `sign in to ${site} to continue`, opened: url, needsAuth: out.needsAuth, site, card };
+   }
+   if (out?.error) return { reply: `cannot open ${siteOf(url)}: ${out.error}`, opened: null };
+   const title = String(out?.title || "").trim() || "(no title)";
+diff --git a/packages/avante-engine-sdk/src/cards.js b/packages/avante-engine-sdk/src/cards.js
+new file mode 100644
+index 00000000..ead80404
+--- /dev/null
++++ b/packages/avante-engine-sdk/src/cards.js
+@@ -0,0 +1,266 @@
++/* ---------------------------------------------------------------------------
++   Cards for the thread — the few things worth opening.
++
++   A card is pure data a surface renders: a document, a page, a picture, a
++   chat started for the person, a sign-in prompt, an approval or a file diff.
++   It never carries a secret, a cookie, a password or a card number, and it
++   never performs an action. `renderCardText()` is the one-line fallback a
++   text-only surface can print.
++
++   The sign-in card is built from the auth record the browser gate writes
++   (`browse-session.js`); the shopping card from the exact cart and total the
++   page showed, with the yes still required before any payment.
++   --------------------------------------------------------------------------- */
++
++import { scrubSecrets } from "./ava-secrets.js";
++
++export const CARD_KINDS = Object.freeze(["document", "page", "picture", "chat", "signin", "approval", "shopping", "diff"]);
++
++const oneLine = (value, max = 240) => {
++  const flat = scrubSecrets(String(value ?? ""), []).replace(/\s+/g, " ").trim();
++  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
++};
++
++function luhnCardIn(value) {
++  const text = String(value ?? "");
++  const candidates = text.match(/(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)/g) || [];
++  return candidates.some((raw) => {
++    const digits = raw.replace(/\D/g, "");
++    if (digits.length < 13 || digits.length > 19) return false;
++    let sum = 0;
++    let double = false;
++    for (let i = digits.length - 1; i >= 0; i -= 1) {
++      let n = digits.charCodeAt(i) - 48;
++      if (double) {
++        n *= 2;
++        if (n > 9) n -= 9;
++      }
++      sum += n;
++      double = !double;
++    }
++    return sum % 10 === 0;
++  });
++}
++
++function base(kind, fields = {}) {
++  if (!CARD_KINDS.includes(kind)) throw new Error(`cards: unknown kind ${kind}`);
++  return { kind, openable: false, ...fields };
++}
++
++/** A document worth opening, with its path and revision. */
++export function documentCard({ title = "Document", path = "", revision = null, summary = "" } = {}) {
++  if (!String(path || "").trim()) throw new Error("cards: a document card needs a path");
++  return base("document", {
++    title: oneLine(title) || "Document",
++    path: oneLine(path, 400),
++    ...(revision !== null && revision !== undefined ? { revision: Number(revision) || revision } : {}),
++    summary: oneLine(summary, 400),
++    openable: true,
++    action: "open_document",
++  });
++}
++
++/** A web page worth opening. Only http(s) addresses are kept. */
++export function pageCard({ title = "Page", url = "", summary = "" } = {}) {
++  let clean = "";
++  try {
++    const parsed = new URL(String(url));
++    if (!/^https?:$/.test(parsed.protocol)) throw new Error("scheme");
++    parsed.search = "";
++    parsed.hash = "";
++    clean = parsed.toString();
++  } catch {
++    throw new Error("cards: a page card needs an http(s) url");
++  }
++  return base("page", {
++    title: oneLine(title) || clean,
++    url: clean,
++    summary: oneLine(summary, 400),
++    openable: true,
++    action: "open_page",
++  });
++}
++
++/** A picture worth opening, at its own path. */
++export function pictureCard({ title = "Picture", path = "", alt = "" } = {}) {
++  if (!String(path || "").trim()) throw new Error("cards: a picture card needs a path");
++  return base("picture", {
++    title: oneLine(title) || "Picture",
++    path: oneLine(path, 400),
++    alt: oneLine(alt || title, 240),
++    openable: true,
++    action: "open_picture",
++  });
++}
++
++/** A chat started for the person, so it is one tap away. */
++export function chatCard({ title = "New chat", chatId = "", summary = "" } = {}) {
++  if (!String(chatId || "").trim()) throw new Error("cards: a chat card needs a chat id");
++  return base("chat", {
++    title: oneLine(title) || "New chat",
++    chatId: oneLine(chatId, 120),
++    summary: oneLine(summary, 400),
++    openable: true,
++    action: "open_chat",
++  });
++}
++
++/**
++ * The guided sign-in card. It names the site, the address (query and hash
++ * removed) and the reason; it never asks for a password or a code and never
++ * carries a cookie or a token.
++ */
++export function signInCard(record = {}) {
++  const site = oneLine(record.site || siteFromUrl(record.url) || "this site", 120);
++  let url = "";
++  try {
++    const parsed = new URL(String(record.url || ""));
++    parsed.username = "";
++    parsed.password = "";
++    parsed.search = "";
++    parsed.hash = "";
++    url = parsed.toString();
++  } catch {
++    url = "";
++  }
++  const reason = ["sign_in", "2fa", "captcha"].includes(String(record.reason || "")) ? String(record.reason) : "sign_in";
++  return base("signin", {
++    title: `sign in to ${site} to continue`,
++    site,
++    ...(url ? { url } : {}),
++    reason,
++    ...(record.id ? { id: oneLine(record.id, 120) } : {}),
++    openable: true,
++    action: "sign_in_by_hand",
++    asksForPassword: false,
++    asksForCode: false,
++  });
++}
++
++function siteFromUrl(url) {
++  try {
++    return new URL(String(url)).hostname.replace(/^www\./, "");
++  } catch {
++    return "";
++  }
++}
++
++/** An approval card: exactly what would go out, still needing a yes. */
++export function approvalCard({ title = "Approve this", summary = "", preview = "", app = "", tool = "", confirmed = false, secrets = [] } = {}) {
++  return base("approval", {
++    title: oneLine(title) || "Approve this",
++    summary: oneLine(summary),
++    preview: scrubSecrets(String(preview ?? ""), secrets),
++    app: oneLine(app, 80),
++    tool: oneLine(tool, 80),
++    needsYes: !confirmed,
++    confirmed: Boolean(confirmed),
++    sends: false,
++    openable: false,
++  });
++}
++
++/**
++ * The shopping approval card: the store, every item, fees and total as text,
++ * and the address saved once. It refuses any card-shaped number and never
++ * asks for a card; `needsYes` stays true until the person approves.
++ */
++export function shoppingApprovalCard(request = {}, { confirmed = false } = {}) {
++  if (!request || typeof request !== "object") throw new Error("cards: a shopping card needs an order request");
++  const items = Array.isArray(request.items) ? request.items : [];
++  if (!items.length) throw new Error("cards: a shopping card needs at least one item");
++  const cleanItem = (item) => {
++    if (!item || typeof item !== "object") throw new Error("cards: a cart item is an object");
++    if (typeof item.price === "number") throw new Error("cards: a price is the text the page shows, not a number");
++    const name = oneLine(item.name, 160);
++    const price = oneLine(item.price, 60);
++    if (!name || !price) throw new Error("cards: every cart item needs a name and a price");
++    if (luhnCardIn(name) || luhnCardIn(price) || luhnCardIn(item.url || "")) throw new Error("refused: that looks like a card number; Ava never asks for or stores a card");
++    return { name, price, store: oneLine(item.store || request.store || "", 120), url: oneLine(item.url || "", 400) };
++  };
++  const safeItems = items.map(cleanItem);
++  const fees = (Array.isArray(request.fees) ? request.fees : []).map((fee) => {
++    if (typeof fee?.amount === "number") throw new Error("cards: a fee is text, not a number");
++    const label = oneLine(fee?.label || "Fee", 80);
++    const amount = oneLine(fee?.amount || "", 60);
++    if (luhnCardIn(label) || luhnCardIn(amount)) throw new Error("refused: that looks like a card number; Ava never asks for or stores a card");
++    return { label, amount };
++  });
++  if (typeof request.total === "number") throw new Error("cards: a total is text, not a number");
++  const total = oneLine(request.total || "", 60);
++  const store = oneLine(request.store || "", 120);
++  const address = oneLine(request.address || "", 300);
++  if (luhnCardIn(store) || luhnCardIn(total) || luhnCardIn(address)) throw new Error("refused: that looks like a card number; Ava never asks for or stores a card");
++  if (!total) throw new Error("cards: a shopping card needs the total the page showed");
++  return base("shopping", {
++    ...(request.id ? { id: oneLine(request.id, 120) } : {}),
++    title: `Review your order from ${store || "the store"}`,
++    store,
++    items: safeItems,
++    fees,
++    total,
++    currency: oneLine(request.currency || "", 12),
++    address,
++    needsYes: !confirmed,
++    confirmed: Boolean(confirmed),
++    asksForCard: false,
++    storesCard: false,
++    pays: false,
++    openable: false,
++  });
++}
++
++/** A file diff card: the path, the line counts and the unified diff. */
++export function diffCard({ path = "", before = "", after = "", patch = "" } = {}) {
++  const name = oneLine(path, 400);
++  if (!name) throw new Error("cards: a diff card needs a path");
++  const oldLines = String(before ?? "").split("\n");
++  const newLines = String(after ?? "").split("\n");
++  let additions = 0;
++  let deletions = 0;
++  if (String(before || "") || String(after || "")) {
++    const oldSet = new Map();
++    for (const line of oldLines) oldSet.set(line, (oldSet.get(line) || 0) + 1);
++    let kept = 0;
++    for (const line of newLines) {
++      const left = oldSet.get(line) || 0;
++      if (left > 0) {
++        kept += 1;
++        oldSet.set(line, left - 1);
++      }
++    }
++    additions = Math.max(0, newLines.length - kept);
++    deletions = Math.max(0, oldLines.length - kept);
++  }
++  const body = String(patch || "").trim() || [
++    ...oldLines.filter(Boolean).map((line) => `- ${line}`),
++    ...newLines.filter(Boolean).map((line) => `+ ${line}`),
++  ].join("\n");
++  return base("diff", {
++    title: name,
++    path: name,
++    additions,
++    deletions,
++    summary: `+${additions} −${deletions}`,
++    patch: scrubSecrets(body, []),
++    openable: true,
++    action: "open_diff",
++  });
++}
++
++/** One line for a surface that cannot draw a card. */
++export function renderCardText(card = {}) {
++  if (!card || !CARD_KINDS.includes(card.kind)) return "";
++  const head = card.title || card.kind;
++  if (card.kind === "shopping") {
++    const items = (card.items || []).map((item) => `${item.name} ${item.price}`).join(", ");
++    return `${head}: ${items}${card.fees?.length ? `; fees ${card.fees.map((fee) => `${fee.label} ${fee.amount}`).join(", ")}` : ""}; total ${card.total}${card.needsYes ? " — needs your yes" : ""}`;
++  }
++  if (card.kind === "diff") return `${head} (${card.summary})`;
++  if (card.kind === "signin") return card.title;
++  if (card.kind === "approval") return `${card.title}: ${card.summary}${card.needsYes ? " — needs your yes" : ""}`;
++  if (card.kind === "page") return `${head} — ${card.url}`;
++  if (card.kind === "chat") return `${head} (${card.chatId})`;
++  if (card.kind === "document" || card.kind === "picture") return `${head} — ${card.path}`;
++  return head;
++}
+diff --git a/scripts/test-ava-parity-4-browse-shop.mjs b/scripts/test-ava-parity-4-browse-shop.mjs
+new file mode 100644
+index 00000000..2f7d30f4
+--- /dev/null
++++ b/scripts/test-ava-parity-4-browse-shop.mjs
+@@ -0,0 +1,76 @@
++#!/usr/bin/env node
++/* Part 4 properties: a sign-in gate stops for the person with a card that
++   carries no secret and no password request; a shopping card shows the exact
++   cart and total as text, refuses a card-shaped number, and never pays. */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++
++import { authCard, authRecord, authReply, authSignal, browseCommand, profileDir, pending } from "../packages/avante-engine-sdk/src/browse-session.js";
++import { cardShaped, renderShopEvent } from "../packages/avante-engine-sdk/src/shops.js";
++import { renderCardText, shoppingApprovalCard, signInCard } from "../packages/avante-engine-sdk/src/cards.js";
++
++test("a browser sign-in page stops with a guided card, never a password request or a secret", () => {
++  assert.equal(authSignal({ url: "https://shop.example/login", hasPassword: true }), "sign_in");
++  assert.equal(authSignal({ url: "https://bank.example/", hasOtp: true }), "2fa");
++  assert.equal(authSignal({ url: "https://example.com/", hasCaptcha: true }), "captcha");
++  const record = authRecord({ url: "https://accounts.example.com/login?token=abc123&next=/x", reason: "2fa", now: Date.parse("2026-12-16T12:00:00+08:00") });
++  const card = authCard(record);
++  assert.equal(card.kind, "signin");
++  assert.equal(card.site, "accounts.example.com");
++  assert.match(card.title, /^sign in to accounts\.example\.com to continue$/);
++  assert.equal(card.asksForPassword, false);
++  assert.equal(card.asksForCode, false);
++  assert.equal(card.url.includes("token"), false, "query with a token is not in the card");
++  assert.equal(JSON.stringify(card).includes("password"), false);
++  assert.equal(authReply(record), "sign in to accounts.example.com to continue");
++  const opened = browseCommand("/browse https://accounts.example.com/login", { run: () => ({ needsAuth: "sign_in" }) });
++  assert.equal(opened.card.kind, "signin");
++  assert.equal(opened.reply, "sign in to accounts.example.com to continue");
++  // The profile and the auth journal live outside the repo.
++  assert.match(profileDir("/home/andy"), /^\/home\/andy\/\.avante\/browser$/);
++  const live = pending(JSON.stringify(record) + "\n", record.at + 1000);
++  assert.equal(live.live.length, 1);
++  assert.equal(live.stale.length, 0);
++});
++
++const cart = {
++  id: "or-000001",
++  store: "shop.example",
++  items: [{ name: "Milk", price: "$3.50", store: "shop.example", url: "https://shop.example/p/milk" }],
++  fees: [{ label: "Shipping", amount: "$2.00" }],
++  total: "$5.50",
++  currency: "USD",
++  address: "12 Mabini St, Manila",
++};
++
++test("shopping approval card shows the exact cart and total as text and stops before payment", () => {
++  const card = shoppingApprovalCard(cart);
++  assert.equal(card.kind, "shopping");
++  assert.equal(card.needsYes, true);
++  assert.equal(card.confirmed, false);
++  assert.equal(card.asksForCard, false);
++  assert.equal(card.storesCard, false);
++  assert.equal(card.pays, false);
++  assert.equal(card.total, "$5.50");
++  assert.equal(card.items[0].price, "$3.50");
++  assert.equal(card.fees[0].amount, "$2.00");
++  assert.match(card.title, /shop\.example/);
++  assert.match(renderCardText(card), /Milk \$3\.50/);
++  assert.match(renderCardText(card), /total \$5\.50 — needs your yes/);
++  const ready = shoppingApprovalCard(cart, { confirmed: true });
++  assert.equal(ready.needsYes, false);
++  assert.equal(ready.pays, false, "even approved, a card never pays by itself");
++  // Numeric prices and totals are refused, never parsed.
++  assert.throws(() => shoppingApprovalCard({ ...cart, total: 5.5 }), /text, not a number/);
++  assert.throws(() => shoppingApprovalCard({ ...cart, items: [{ ...cart.items[0], price: 3.5 }] }), /text, not a number/);
++});
++
++test("a card-shaped number never enters a shopping card or a shop event", () => {
++  const cardNumber = "4111 1111 1111 1111";
++  assert.equal(cardShaped(cardNumber), true);
++  assert.throws(() => shoppingApprovalCard({ ...cart, address: `12 Mabini St ${cardNumber}` }), /refused: that looks like a card number/);
++  assert.throws(() => renderShopEvent({ kind: "address", address: cardNumber, at: 1 }), /refused: that looks like a card number/);
++  const safe = signInCard({ site: "example.com", url: "https://example.com/login", reason: "sign_in" });
++  assert.equal(JSON.stringify(safe).includes("4111"), false);
++});

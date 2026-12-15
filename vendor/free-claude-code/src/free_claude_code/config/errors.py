@@ -1,4 +1,5 @@
 """Configuration errors exposed across storage and application boundaries."""
+from __future__ import annotations
 
 
 class ConfigConflictError(ValueError):

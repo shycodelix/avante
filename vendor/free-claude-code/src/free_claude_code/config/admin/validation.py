@@ -1,4 +1,5 @@
 """Settings-backed Admin config validation."""
+from __future__ import annotations
 
 from collections.abc import Mapping
 

@@ -9,6 +9,7 @@ model's jinja chat template with strict role-alternation rules and a fragile
 ``/v1/chat/completions`` path is LM Studio's mature parsing route, and fcc's
 OpenAI provider layers its own native tool-call assembly and think-tag parsing on top.
 """
+from __future__ import annotations
 
 import asyncio
 import time

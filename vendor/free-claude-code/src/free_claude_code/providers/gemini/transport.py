@@ -1,4 +1,5 @@
 """Native GenerateContent attempts using the shared execution/recovery owners."""
+from __future__ import annotations
 
 from collections.abc import AsyncGenerator, AsyncIterator, Callable
 from contextlib import aclosing

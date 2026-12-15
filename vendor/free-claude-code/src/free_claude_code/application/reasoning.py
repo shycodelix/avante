@@ -1,4 +1,5 @@
 """Resolve client reasoning input and FCC configuration exactly once."""
+from __future__ import annotations
 
 from collections.abc import Mapping
 

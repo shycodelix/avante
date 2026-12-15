@@ -1,4 +1,5 @@
 """NVIDIA NIM tool schema sanitization and private argument aliases."""
+from __future__ import annotations
 
 from free_claude_code.core.json_types import JsonObject, JsonValue
 

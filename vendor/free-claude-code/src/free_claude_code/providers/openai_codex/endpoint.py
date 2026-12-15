@@ -1,4 +1,5 @@
 """Request-scoped subscription credentials for the Codex backend."""
+from __future__ import annotations
 
 from collections.abc import Mapping
 

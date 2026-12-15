@@ -1,4 +1,5 @@
 """Product-flow handlers for public API routes."""
+from __future__ import annotations
 
 from .messages import MessagesHandler
 from .responses import ResponsesHandler

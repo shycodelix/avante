@@ -1,4 +1,5 @@
 """Chat-client writer for semantic events from a translated upstream."""
+from __future__ import annotations
 
 from free_claude_code.core.chat_completions.response import ChatOutput
 

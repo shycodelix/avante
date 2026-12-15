@@ -7,6 +7,7 @@ zed-industries/zed#48584). The header is not part of Mistral's public API
 contract, so this module mirrors the official client behavior rather than a
 documented request field.
 """
+from __future__ import annotations
 
 from collections.abc import Mapping
 

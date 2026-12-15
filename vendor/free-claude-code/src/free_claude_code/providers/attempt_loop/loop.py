@@ -6,6 +6,7 @@ answer means. The order is fixed: repairs (a credential refresh or a corrected
 body), then admission's verdict, then a clean restart, then public recovery of
 delivered content, and finally the terminal failure.
 """
+from __future__ import annotations
 
 import sys
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Mapping

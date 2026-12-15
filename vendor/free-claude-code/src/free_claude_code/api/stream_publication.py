@@ -1,4 +1,5 @@
 """Project response frames and track their publication as one packet."""
+from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterator

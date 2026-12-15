@@ -1,4 +1,5 @@
 """Ingress-owned HTTP request correlation."""
+from __future__ import annotations
 
 import uuid
 

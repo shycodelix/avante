@@ -1,4 +1,5 @@
 """Public generation route classification shared by HTTP boundaries."""
+from __future__ import annotations
 
 from typing import Literal
 

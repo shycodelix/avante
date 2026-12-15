@@ -1,4 +1,5 @@
 """Small shared protocol utility helpers."""
+from __future__ import annotations
 
 
 def set_if_not_none[T](body: dict[str, T], key: str, value: T | None) -> None:

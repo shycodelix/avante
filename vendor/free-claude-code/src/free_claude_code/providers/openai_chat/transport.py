@@ -1,4 +1,5 @@
 """Shared Chat Completions transport and per-request stream execution."""
+from __future__ import annotations
 
 import uuid
 from collections.abc import (

@@ -1,4 +1,5 @@
 """Claude Messages API product flow."""
+from __future__ import annotations
 
 import sys
 from collections.abc import AsyncIterator, Mapping

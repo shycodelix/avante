@@ -235,11 +235,11 @@ mod tests {
     fn a_transport_reply_is_recorded_and_a_failure_keeps_the_turn() {
         let dir = tempfile::tempdir().unwrap();
         let mut chat = engine(&dir);
-        let mut good = |_system: &str, user: &str| Ok(format!("echo: {user}"));
+        let mut good = |_system: &str, user: &str| -> Result<String, String> { Ok(format!("echo: {user}")) };
         let reply = chat.send("ping", "2026-12-15", Some(&mut good)).unwrap();
         assert_eq!(reply.reply, "echo: ping");
         assert!(reply.used_model);
-        let mut bad = |_system: &str, _user: &str| Err("router down".into());
+        let mut bad = |_system: &str, _user: &str| -> Result<String, String> { Err("router down".into()) };
         let failed = chat.send("still here", "2026-12-15", Some(&mut bad)).unwrap();
         assert!(failed.reply.contains("router down"));
         assert_eq!(chat.transcript().len(), 4);

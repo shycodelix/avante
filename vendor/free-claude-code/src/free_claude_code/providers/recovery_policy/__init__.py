@@ -4,6 +4,7 @@ Pure rules: given the failed attempt, the model's recovery episode, the time
 and a jitter draw, return one transition. Admission reads the clock and the
 episode, applies the transition, and traces it.
 """
+from __future__ import annotations
 
 from .decision import (
     EpisodeView,

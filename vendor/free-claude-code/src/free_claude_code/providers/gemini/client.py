@@ -1,4 +1,5 @@
 """Google AI Studio provider using native GenerateContent and model discovery."""
+from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from decimal import Decimal, InvalidOperation

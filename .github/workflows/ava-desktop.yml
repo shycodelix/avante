@@ -11,16 +11,169 @@ on:
 permissions:
   contents: read
 
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
-  rust-check:
+  rust-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 1
       - uses: dtolnay/rust-toolchain@stable
-      - name: Build the desktop workspace and run its tests
+      - name: Motion stays on everywhere (gate)
+        run: bash apps/ava-desktop/scripts/check-motion-always-on.sh
+      - name: Property tests and workspace tests
         working-directory: apps/ava-desktop
+        run: cargo test --workspace
+      - name: Release build check
+        working-directory: apps/ava-desktop
+        run: cargo build --release -p ava-desktop -p ava-engine-sidecar
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install uv (build tool only)
         run: |
-          cargo test --workspace
-          cargo build --release -p ava-desktop -p ava-engine-sidecar
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Stage every bundled runtime
+        run: bash apps/ava-desktop/scripts/stage.sh linux
+      - name: Package the one-file .deb
+        run: bash apps/ava-desktop/scripts/package-linux.sh
+      - name: Print installer size
+        run: ls -l apps/ava-desktop/dist/ava-desktop-linux.deb && cat apps/ava-desktop/dist/linux-size.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ava-desktop-linux
+          path: apps/ava-desktop/dist/ava-desktop-linux.deb
+          if-no-files-found: error
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install uv (build tool only)
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Stage every bundled runtime
+        run: bash apps/ava-desktop/scripts/stage.sh macos
+      - name: Package the one-file .dmg
+        run: bash apps/ava-desktop/scripts/package-macos.sh
+      - name: Print installer size
+        run: ls -l apps/ava-desktop/dist/ava-desktop-macos.dmg && cat apps/ava-desktop/dist/macos-size.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ava-desktop-macos
+          path: apps/ava-desktop/dist/ava-desktop-macos.dmg
+          if-no-files-found: error
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install uv (build tool only)
+        shell: pwsh
+        run: |
+          irm https://astral.sh/uv/install.ps1 | iex
+          "$env:USERPROFILE\.local\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+      - name: Install NSIS (build tool only)
+        run: choco install nsis -y --no-progress
+      - name: Stage every bundled runtime
+        shell: pwsh
+        run: ./apps/ava-desktop/scripts/stage.ps1
+      - name: Package the one-file NSIS .exe
+        shell: pwsh
+        run: ./apps/ava-desktop/scripts/package-windows.ps1
+      - name: Print installer size
+        shell: pwsh
+        run: |
+          Get-Item apps/ava-desktop/dist/ava-desktop-windows-setup.exe | Format-List Length, FullName
+          Get-Content apps/ava-desktop/dist/windows-size.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ava-desktop-windows
+          path: apps/ava-desktop/dist/ava-desktop-windows-setup.exe
+          if-no-files-found: error
+
+  smoke-linux:
+    needs: build-linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: ava-desktop-linux
+          path: artifact
+      - name: Clean ubuntu:24.04 container install, launch and one chat message
+        run: |
+          mkdir -p smoke-out
+          docker run --rm \
+            -v "$PWD/artifact:/artifact:ro" \
+            -v "$PWD/smoke-out:/out" \
+            -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" \
+            ubuntu:24.04 bash /scripts/smoke-linux-container.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ava-desktop-smoke-linux
+          path: smoke-out
+
+  smoke-macos:
+    needs: build-macos
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: ava-desktop-macos
+          path: artifact
+      - name: Install the .dmg, launch, send one chat message
+        run: bash apps/ava-desktop/scripts/smoke-macos.sh "$PWD/artifact" "$PWD/smoke-out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ava-desktop-smoke-macos
+          path: smoke-out
+
+  smoke-windows:
+    needs: build-windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/download-artifact@v4
+        with:
+          name: ava-desktop-windows
+          path: artifact
+      - name: Install the NSIS .exe, launch, send one chat message
+        shell: bash
+        run: bash apps/ava-desktop/scripts/smoke-windows.sh "$PWD/artifact" "$PWD/smoke-out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ava-desktop-smoke-windows
+          path: smoke-out

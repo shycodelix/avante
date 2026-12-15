@@ -9,9 +9,10 @@
 
    - The fallback order is data: GLM first for coding, DeepSeek first for quick
      fixes, GPT 6 Luna as the rescue, Kimi K3 or DeepSeek V4 Pro for hard work,
-     Muse Spark last. APINEX and OpenRouter free lanes share that order; local
-     models stay last. A down provider moves to the next candidate once; there
-     is no loop.
+     Muse Spark last. OpenRouter/FCC is the default lane; APINEX is optional and
+     off by default behind `apinex.enabled` or `APINEX_ENABLED=1`. Local models
+     stay last. A down provider moves to the next candidate once; there is no
+     loop.
    - The APINEX lane accepts only free/ model ids. A paid or non-free id is
      refused before any request is sent, with one plain line.
    - APINEX allowance, rate-limit and 402 top-up errors fall back once and are
@@ -65,6 +66,8 @@ export function validateFccConfig(doc) {
   }
   if (!Number.isFinite(apinex.allowanceCacheMs) || apinex.allowanceCacheMs <= 0) fail("apinex.allowanceCacheMs must be positive");
   if (!apinex.statusPath.startsWith("/")) fail("apinex.statusPath must be a path");
+  if (apinex.enabled !== undefined && typeof apinex.enabled !== "boolean") fail("apinex.enabled must be a boolean");
+  if (apinex.enableEnv !== undefined && (typeof apinex.enableEnv !== "string" || !apinex.enableEnv.trim())) fail("apinex.enableEnv must be a string");
   if (!Array.isArray(doc.routes) || doc.routes.length === 0) fail("routes must not be empty");
   const ids = new Set();
   for (const route of doc.routes) {
@@ -134,10 +137,12 @@ export function classifyFccTask(prompt) {
 }
 
 /** The ordered candidates for one task. The input is never mutated. */
-export function fccRouteCandidates(config, { task = "default", prompt = "" } = {}) {
+export function fccRouteCandidates(config, { task = "default", prompt = "", env = {} } = {}) {
   const wanted = FCC_TASKS.includes(task) ? task : classifyFccTask(prompt);
   const order = config.fallbackOrder[wanted] || config.fallbackOrder.default;
-  return order.map((id) => config.routes.find((route) => route.id === id)).filter(Boolean);
+  const routes = order.map((id) => config.routes.find((route) => route.id === id)).filter(Boolean);
+  if (fccApinexEnabled(config, env)) return routes;
+  return routes.filter((route) => route.providerId !== config.apinex?.id);
 }
 
 /** The provider record for a route, or null. */
@@ -189,6 +194,16 @@ export function fccApinexBaseUrl(config, env = {}) {
   return raw.replace(/\/+$/, "");
 }
 
+/** APINEX is an optional lane: off by default, on only by config flag or env. */
+export function fccApinexEnabled(config, env = {}) {
+  const name = config?.apinex?.enableEnv || "APINEX_ENABLED";
+  const raw = env && typeof env === "object" ? env[name] : undefined;
+  if (raw !== undefined && String(raw).trim() !== "") {
+    return ["1", "true", "yes", "on"].includes(String(raw).trim().toLowerCase());
+  }
+  return config?.apinex?.enabled === true;
+}
+
 /** The hard guard: APINEX accepts only free/ model ids. Never sends a request. */
 export function fccApinexGuard(config, model) {
   const id = String(model ?? "").trim();
@@ -209,6 +224,9 @@ export function fccApinexStatusLine(status = {}) {
   const model = status.model || "none";
   const allowance = status.allowance === null || status.allowance === undefined ? "not reported" : String(status.allowance);
   const connect = status.connect || "node scripts/ava-fcc.mjs key set apinex --stdin";
+  if (status.enabled === false) {
+    return `apinex: parked (off by default); would use ${model} when enabled; set apinex.enabled or ${status.enableEnv || "APINEX_ENABLED"}=1; the turn uses FCC by default`;
+  }
   if (!status.key) {
     return `apinex: down (no APINEX key); would use ${model}; add one with: ${connect}; the turn continues on the next lane`;
   }
@@ -499,9 +517,21 @@ export function createFccClient({
   });
   const envMap = env && typeof env === "object" ? env : {};
   const secretMap = fccSecretMap(secrets);
-  const envApinexKey = String(envMap[config.apinex.keyEnv] || "").trim();
-  if (envApinexKey) secretMap[config.apinex.id] = [envApinexKey];
+  const envKeys = (name) => {
+    const raw = String(envMap[name] || "").trim();
+    if (!raw) return [];
+    if (raw.startsWith("[")) {
+      try { return fccSecretMap({ value: JSON.parse(raw) }).value || []; } catch { /* plain key */ }
+    }
+    return [raw];
+  };
+  for (const provider of config.secrets.providers) {
+    if ((secretMap[provider.id] || []).length || (secretMap[provider.env] || []).length) continue;
+    const keys = envKeys(provider.env);
+    if (keys.length) secretMap[provider.id] = keys;
+  }
   const secretValues = fccSecretValues(secretMap);
+  const apinexEnabled = () => fccApinexEnabled(config, envMap);
   const allowanceCache = { until: 0, reason: null, status: 0 };
   const apinexCacheMs = config.apinex.allowanceCacheMs;
   const apinexRoute = (task = "coding") => {
@@ -589,7 +619,13 @@ export function createFccClient({
       baseUrl,
       connect: provider?.connect,
       cacheMs: apinexCacheMs,
+      enabled: apinexEnabled(),
+      enableEnv: config.apinex.enableEnv || "APINEX_ENABLED",
     };
+    if (!base.enabled) {
+      const status = { ...base, up: false, status: 0, allowance: null, rateLimited: false };
+      return { ...status, line: fccApinexStatusLine(status) };
+    }
     if (!keys.length) {
       const status = { ...base, up: false, status: 0, allowance: null, rateLimited: false };
       return { ...status, line: fccApinexStatusLine(status) };
@@ -648,8 +684,9 @@ export function createFccClient({
       });
     const models = config.routes.map((route) => {
       if (route.providerId === config.apinex.id) {
-        const available = Boolean(apinex.key && apinex.up && !apinex.rateLimited);
-        const why = !apinex.key ? " (no APINEX key)" : apinex.rateLimited ? " (APINEX rate/allowance limited)" : !apinex.up ? " (APINEX down)" : "";
+        const laneEnabled = apinex.enabled !== false;
+        const available = Boolean(laneEnabled && apinex.key && apinex.up && !apinex.rateLimited);
+        const why = !laneEnabled ? " (APINEX parked; off by default)" : !apinex.key ? " (no APINEX key)" : apinex.rateLimited ? " (APINEX rate/allowance limited)" : !apinex.up ? " (APINEX down)" : "";
         return {
           id: route.id,
           name: route.name,
@@ -706,17 +743,26 @@ export function createFccClient({
       ? messages.map((message) => ({ role: message.role, content: redactText(String(message.content ?? ""), secretValues) }))
       : null;
     const wantedTask = task || classifyFccTask(safePrompt);
+    const laneEnabled = apinexEnabled();
     let candidates;
     if (model) {
       const route = config.routes.find((entry) => [entry.id, entry.name, entry.fccModel, entry.policyModel].includes(model));
       const local = config.localProviders.flatMap((provider) => provider.models || []).find((entry) => entry.id === model);
+      if (route?.providerId === config.apinex.id && !laneEnabled) {
+        return {
+          ok: false,
+          code: "apinex_disabled",
+          line: "fcc: APINEX lane is parked (off by default); enable it with apinex.enabled or APINEX_ENABLED=1; no request was sent",
+          attempts: [],
+        };
+      }
       if (route) candidates = [route];
       else if (local) candidates = [{ ...local, providerId: local.provider, keyEnv: null }];
       else {
         return { ok: false, code: "unknown_model", line: `fcc: no model named ${redactText(model, secretValues)}; run: node scripts/ava-fcc.mjs picker`, attempts: [] };
       }
     } else {
-      candidates = fccRouteCandidates(config, { task: wantedTask, prompt: safePrompt });
+      candidates = fccRouteCandidates(config, { task: wantedTask, prompt: safePrompt, env: envMap });
     }
 
     const attempts = [];
@@ -726,6 +772,10 @@ export function createFccClient({
     let missingApinex = false;
     let cachedApinex = false;
     for (const candidate of candidates) {
+      if (candidate.providerId === config.apinex.id && !laneEnabled) {
+        skipped.push({ route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, error: "lane_disabled" });
+        continue;
+      }
       if (candidate.providerId === config.apinex.id) {
         const guard = fccApinexGuard(config, candidate.fccModel);
         if (!guard.ok) {
@@ -776,6 +826,10 @@ export function createFccClient({
     if (cachedApinex) fallbackKind = "apinex_cached";
     for (const candidate of usable) {
       const isApinex = candidate.providerId === config.apinex.id;
+      if (isApinex && !laneEnabled) {
+        skipped.push({ route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, error: "lane_disabled" });
+        continue;
+      }
       if (isApinex && endpoint === "gemini") {
         skipped.push({ route: candidate.id, model: candidate.fccModel, provider: candidate.providerId, error: "endpoint_unsupported" });
         continue;

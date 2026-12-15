@@ -1,4 +1,5 @@
 """Request construction for native GenerateContent, without a Chat intermediate."""
+from __future__ import annotations
 
 from collections.abc import Mapping
 from copy import deepcopy

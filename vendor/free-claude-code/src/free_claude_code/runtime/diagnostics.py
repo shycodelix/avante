@@ -1,4 +1,5 @@
 """Shareable local diagnostics, without starting or changing FCC."""
+from __future__ import annotations
 
 import importlib
 import platform
@@ -214,7 +215,7 @@ def integration_report(settings: Settings) -> dict[str, JsonObject]:
             result[name] = {"status": "available", "connected": status["connected"]}
             if "disconnect_pending" in status:
                 result[name]["disconnect_pending"] = status["disconnect_pending"]
-        except OSError, ValueError:
+        except (OSError, ValueError):
             result[name] = {"status": "unavailable", "connected": None}
     return result
 
@@ -295,7 +296,7 @@ def model_discovery_report(settings: Settings) -> dict[str, Any]:
         )
         response.raise_for_status()
         payload: JsonValue = response.json()
-    except httpx.HTTPError, httpx.InvalidURL, ValueError:
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError):
         return unavailable
     if not isinstance(payload, dict) or payload.get("status") != "running":
         return unavailable

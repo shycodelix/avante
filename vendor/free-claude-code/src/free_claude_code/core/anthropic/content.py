@@ -1,4 +1,5 @@
 """Content block helpers for Anthropic-compatible payloads."""
+from __future__ import annotations
 
 import json
 

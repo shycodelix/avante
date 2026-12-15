@@ -26,6 +26,7 @@ import test from "node:test";
 import {
   createFccClient,
   fccApinexBaseUrl,
+  fccApinexEnabled,
   fccApinexGuard,
   fccApinexStatusLine,
   fccMissingKeyLine,
@@ -76,7 +77,7 @@ function fakeClock() {
   };
 }
 
-const APINEX_ENV = { APINEX_API_KEY: APINEX_SECRET, APINEX_BASE_URL: APINEX_BASE };
+const APINEX_ENV = { APINEX_API_KEY: APINEX_SECRET, APINEX_BASE_URL: APINEX_BASE, APINEX_ENABLED: "1" };
 
 test("order: APINEX and OpenRouter free lanes share the set order, Muse Spark last, local last", () => {
   const coding = config.fallbackOrder.coding;
@@ -103,8 +104,13 @@ test("order: APINEX and OpenRouter free lanes share the set order, Muse Spark la
   assert.ok(config.apinex.allowanceCacheMs > 0 && config.apinex.allowanceCacheMs <= 120000, "allowance cache is short");
   assert.equal(fccApinexBaseUrl(config, {}), "https://api.apinex.bond/v1");
   assert.equal(fccApinexBaseUrl(config, { APINEX_BASE_URL: `${APINEX_BASE}/` }), APINEX_BASE);
+  assert.equal(config.apinex.enabled, false, "APINEX is off by default");
+  assert.equal(fccApinexEnabled(config, {}), false);
+  assert.equal(fccApinexEnabled(config, { APINEX_ENABLED: "1" }), true);
   assert.equal(fccRouteCandidates(config, { task: "coding" })[0].id, "glm-5.3-flash");
   assert.equal(fccRouteCandidates(config, { task: "quick" })[0].id, "deepseek-v4.1-flash");
+  assert.ok(fccRouteCandidates(config, { task: "coding" }).every((route) => route.providerId !== "apinex"), "default candidates stay on FCC");
+  assert.equal(fccRouteCandidates(config, { task: "coding", env: { APINEX_ENABLED: "1" } })[1].id, "apinex-glm-5.3-flash");
 });
 
 test("invariant: the pick order is never changed without a yes (policy default picks stay the same)", () => {
@@ -269,7 +275,7 @@ test("invariant: no secret, key prefix or sk- string reaches status.json, the le
   const marker = ["sk", "-"].join("");
   const prefix = APINEX_SECRET.slice(0, APINEX_SECRET.indexOf("-", 3));
   const keyShape = new RegExp(`(^|[^A-Za-z0-9])${marker}[A-Za-z0-9._-]{4,}`);
-  for (const name of ["status.json", "ROADMAP_LEDGER.md", "docs/apinex-lane.md"]) {
+  for (const name of ["status.json", "ROADMAP_LEDGER.md", "docs/apinex-lane.md", "docs/absorb-fcc.md"]) {
     const text = readFileSync(join(ROOT, name), "utf8");
     assert.equal(text.includes(APINEX_SECRET), false, `${name} holds no full test key`);
     assert.equal(text.includes(prefix), false, `${name} holds no key prefix`);
@@ -298,7 +304,7 @@ test("invariant: a missing APINEX key gives one plain line and never blocks a tu
     assert.equal(request.url.startsWith(APINEX_BASE), false, "no APINEX request without a key");
     return messagesReply("answered", "open_router/z-ai/glm-5.4");
   });
-  const client = createFccClient({ config, secrets: SECRETS, env: {}, transport, ...fakeClock() });
+  const client = createFccClient({ config, secrets: SECRETS, env: { APINEX_ENABLED: "1" }, transport, ...fakeClock() });
   const missing = fccMissingKeyLine(config, config.routes.find((route) => route.id === "apinex-glm-5.3-flash"));
   assert.match(missing, /no APINEX key/);
   assert.match(missing, /key set apinex/);

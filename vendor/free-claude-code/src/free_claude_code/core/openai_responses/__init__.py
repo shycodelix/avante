@@ -1,4 +1,5 @@
 """Public OpenAI Responses protocol boundary."""
+from __future__ import annotations
 
 from .chat_request import ResponsesChatRequest, build_responses_chat_request
 from .errors import (

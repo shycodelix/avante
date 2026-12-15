@@ -1,4 +1,5 @@
 """Preserve native Chat requests and translate only representable fields."""
+from __future__ import annotations
 
 from copy import deepcopy
 from typing import Self

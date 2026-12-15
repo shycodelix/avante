@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ---------------------------------------------------------------------------
-   test-ava-self-develop — R-111: feeds, the local knowledge index, lessons,
+   test-ava-self-develop — R-112: feeds, the local knowledge index, lessons,
    the self-improvement loop and the night runner that drives it.
 
    Invariants proved here:

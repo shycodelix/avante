@@ -1,4 +1,5 @@
 """Admin response cache policy."""
+from __future__ import annotations
 
 from fastapi import Response
 from starlette.datastructures import MutableHeaders

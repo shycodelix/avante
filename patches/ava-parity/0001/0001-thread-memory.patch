@@ -1,0 +1,186 @@
+diff --git a/docs/ava-memory.md b/docs/ava-memory.md
+index 71d32388..2845f6e2 100644
+--- a/docs/ava-memory.md
++++ b/docs/ava-memory.md
+@@ -95,6 +95,23 @@ Read it from the end of the journal, never the whole file: at 10 000 turns
+ `threadForStatus()` takes 0.012 ms, against 5.208 ms to split and parse every
+ line.
+ 
++## Lasting preferences saved without a separate command
++
++`memoryIntent(text)` reads a turn for two things only: an explicit request to
++remember (`remember that …`, `keep in mind …`, `save this …`, `note …`) and a
++lasting preference (`from now on …`, `I prefer …`, `I always …`, `call me …`,
++`my name is …`, `my timezone is …`, `I'm allergic to …`). A question, a
++one-off instruction and anything over 400 characters are never kept.
++`rememberFromText(journal, text, { who, day })` saves the fact word for word
++through the same append-only journal as `saveFact`; the same words twice leave
++the journal byte-identical. `node scripts/ava-memory.mjs remember "from now on
++keep replies to two lines"` runs the same path by hand. The fact is in the
++prompt block on the very next turn because the block reads the live journal.
++
++The whole thread is still kept word for word in `memory/threads/<chat>.jsonl`
++and `node scripts/ava-history.mjs <chat> --day <day>` or `--query "<words>"`
++prints the original turns, folded or not, byte for byte.
++
+ ### One-line site patch, ready to land
+ 
+ The site keeps only the first 20 entries. It should keep the newest 60 instead,
+diff --git a/packages/avante-engine-sdk/src/recall.js b/packages/avante-engine-sdk/src/recall.js
+index 1715d256..0ffbc773 100644
+--- a/packages/avante-engine-sdk/src/recall.js
++++ b/packages/avante-engine-sdk/src/recall.js
+@@ -668,3 +668,45 @@ export function searchMemory(factsText = "", files = {}, query = "", { limit = 6
+   const found = queryIndex(index, query, { limit, min });
+   return found.map((hit) => ({ ...hit, kind: docs.find((doc) => doc.id === hit.id)?.kind || hit.kind }));
+ }
++
++/* ------------------------------------------------- lasting preferences --- */
++
++const ASK_PREFIX = /^\s*(?:please\s+)?(?:remember|keep\s+(?:this\s+)?in\s+mind|save\s+(?:this\s+)?(?:to\s+memory)?|note\s+(?:this\s+)?)[:,]?\s*(?:that\s+)?([\s\S]+)$/i;
++const PREFERENCE = /\b(?:from now on|going forward|i\s+prefer|i\s+always|i\s+never|i\s+don't|i\s+do not|i\s+like|i\s+love|i\s+hate|i'?m allergic to|i\s+am allergic to|call me|my name is|my timezone is|my time zone is)\b/i;
++const QUESTION_START = /^\s*(?:do|did|does|can|could|would|should|why|what|how|where|when|who|is|are|have|has)\b/i;
++
++/**
++ * Read a turn for something worth keeping for good.
++ *
++ * Two ways only: the person asked to remember it ("remember that ...",
++ * "keep in mind ..."), or they stated a lasting preference ("from now on
++ * ...", "I prefer ...", "call me ..."). A question is never a fact, and a
++ * one-off instruction is not a preference.
++ */
++export function memoryIntent(text = "") {
++  const raw = String(text ?? "").trim();
++  if (!raw || raw.length > 400 || /\?\s*$/.test(raw) || QUESTION_START.test(raw)) {
++    return { shouldSave: false, reason: "none", fact: "" };
++  }
++  const asked = ASK_PREFIX.exec(raw);
++  if (asked) {
++    const fact = asked[1].trim();
++    return fact.length >= 3 ? { shouldSave: true, reason: "request", fact } : { shouldSave: false, reason: "none", fact: "" };
++  }
++  if (PREFERENCE.test(raw)) {
++    return { shouldSave: true, reason: "preference", fact: raw };
++  }
++  return { shouldSave: false, reason: "none", fact: "" };
++}
++
++/**
++ * Save what a turn asked to remember, or what it said lasts. Idempotent: the
++ * same words twice leave the journal byte-identical.
++ */
++export function rememberFromText(journal = "", text = "", { who = "", day = "", replaces = "", now = Date.now() } = {}) {
++  const intent = memoryIntent(text);
++  if (!intent.shouldSave) return { text: String(journal ?? ""), id: "", created: false, saved: false, reason: intent.reason, fact: "" };
++  const when = day || new Date(Number(now) || Date.now()).toISOString().slice(0, 10);
++  const out = saveFact(journal, { text: intent.fact, who, day: when, replaces });
++  return { ...out, saved: out.created, reason: intent.reason, fact: intent.fact };
++}
+diff --git a/scripts/ava-memory.mjs b/scripts/ava-memory.mjs
+index d5edb930..ebd532f8 100644
+--- a/scripts/ava-memory.mjs
++++ b/scripts/ava-memory.mjs
+@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
+ import { dirname, join } from "node:path";
+ 
+ import {
+-  FACTS_PATH, PASSAGE_SOURCES, forgetIds, liveFacts, noteList, passages, promptBlock, readJournal, saveFact, searchMemory,
++  FACTS_PATH, PASSAGE_SOURCES, forgetIds, liveFacts, noteList, passages, promptBlock, readJournal, rememberFromText, saveFact, searchMemory,
+ } from "../packages/avante-engine-sdk/src/recall.js";
+ 
+ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+@@ -105,6 +105,18 @@ if (command === "--write") {
+   });
+   if (out.created) writeFacts(out.text);
+   console.log(`${out.created ? "saved" : "already saved as"} ${out.id}`);
++} else if (command === "remember") {
++  const words = rest.join(" ");
++  const out = rememberFromText(readFacts(), words, {
++    who: flag("who"),
++    day: flag("day") || new Date().toISOString().slice(0, 10),
++  });
++  if (out.text !== readFacts()) writeFacts(out.text);
++  if (!out.shouldSave && !out.saved) {
++    console.log("nothing kept: say what to remember, or state a lasting preference");
++  } else {
++    console.log(`${out.saved ? "saved" : "already saved as"} ${out.id} (${out.reason})`);
++  }
+ } else if (command === "search") {
+   const query = rest.join(" ");
+   const hits = searchMemory(readFacts(), passageFiles(), query, { limit: 8 });
+@@ -133,6 +145,6 @@ if (command === "--write") {
+   const kept = passages(passageFiles()).filter((passage) => !state.gone.has(passage.id));
+   console.log(`${liveFacts(readFacts()).length} live fact(s), ${kept.length} passage(s)`);
+ } else {
+-  console.error("usage: ava-memory <save|search|forget|notes|list|--write|--check> …");
++  console.error("usage: ava-memory <save|remember|search|forget|notes|list|--write|--check> …");
+   process.exitCode = 2;
+ }
+diff --git a/scripts/test-ava-parity-1-thread-memory.mjs b/scripts/test-ava-parity-1-thread-memory.mjs
+new file mode 100644
+index 00000000..0ab86c44
+--- /dev/null
++++ b/scripts/test-ava-parity-1-thread-memory.mjs
+@@ -0,0 +1,62 @@
++#!/usr/bin/env node
++/* Part 1 properties: a lasting preference is kept word for word, the same words
++   are kept once, a question is never kept, and a forgotten fact never comes
++   back on the next turn. */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++
++import { memoryIntent, rememberFromText, forgetIds, noteList, promptBlock } from "../packages/avante-engine-sdk/src/recall.js";
++import { appendTurn, readBack, foldThread, promptThread } from "../packages/avante-engine-sdk/src/thread.js";
++
++test("a lasting preference or a remember request is kept; a question is not", () => {
++  const asked = memoryIntent("Remember that the deploy branch is master");
++  assert.equal(asked.shouldSave, true);
++  assert.equal(asked.reason, "request");
++  assert.equal(asked.fact, "the deploy branch is master");
++  const pref = memoryIntent("I prefer short replies, no bullet lists");
++  assert.equal(pref.shouldSave, true);
++  assert.equal(pref.reason, "preference");
++  assert.equal(pref.fact, "I prefer short replies, no bullet lists");
++  assert.equal(memoryIntent("Do you remember my name?").shouldSave, false);
++  assert.equal(memoryIntent("what is the timezone?").shouldSave, false);
++  assert.equal(memoryIntent("list files in src").shouldSave, false);
++});
++
++test("same preference twice is one fact and the journal is byte-identical the second time", () => {
++  const first = rememberFromText("", "from now on keep replies to two lines", { who: "andy", day: "2026-12-16" });
++  assert.equal(first.saved, true);
++  assert.equal(first.id, "f-0001");
++  const second = rememberFromText(first.text, "from now on keep replies to two lines", { who: "andy", day: "2026-12-16" });
++  assert.equal(second.created, false);
++  assert.equal(second.id, "f-0001");
++  assert.equal(second.text, first.text);
++  assert.deepEqual(noteList(first.text), ["from now on keep replies to two lines"]);
++  assert.match(promptBlock(first.text), /from now on keep replies to two lines/);
++});
++
++test("a forgotten fact is gone from the next turn, and a later turn sees the kept one", () => {
++  const first = rememberFromText("", "remember that my timezone is Asia/Manila", { who: "andy", day: "2026-12-16" });
++  const second = rememberFromText(first.text, "I prefer dark mode in the desktop", { who: "andy", day: "2026-12-16" });
++  assert.match(promptBlock(second.text), /my timezone is Asia\/Manila/);
++  const gone = forgetIds(second.text, [first.id]);
++  assert.equal(gone.count, 1);
++  const block = promptBlock(gone.text);
++  assert.doesNotMatch(block, /timezone/);
++  assert.match(block, /dark mode in the desktop/);
++});
++
++test("a long thread can be read back by day, by exact words, and folded without losing a word", () => {
++  let journal = "";
++  for (let i = 1; i <= 30; i += 1) {
++    const out = appendTurn(journal, { day: i <= 15 ? "2026-12-14" : "2026-12-15", who: i % 2 ? "andy" : "ava", role: i % 2 ? "user" : "assistant", text: `turn ${i} says milk` });
++    journal = out.text;
++  }
++  assert.equal(readBack(journal, { day: "2026-12-14" }).length, 15);
++  assert.equal(readBack(journal, { query: "turn 7 says" }).length, 1);
++  const folded = foldThread(journal, { keep: 5, day: "2026-12-15" });
++  assert.equal(folded.created, true);
++  assert.equal(readBack(folded.text, { day: "2026-12-14" }).length, 15);
++  assert.equal(promptThread(folded.text, { keep: 5 }).turns.length, 5);
++  assert.equal(foldThread(folded.text, { keep: 5, day: "2026-12-15" }).created, false);
++});

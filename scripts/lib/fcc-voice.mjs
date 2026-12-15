@@ -68,7 +68,7 @@ export async function transcribeVoiceNote(file, {
     child.stdout?.on("data", (chunk) => { out += chunk; });
     child.stderr?.on("data", (chunk) => { err += chunk; });
     child.on("error", (error) => {
-      finish({ ok: false, code: "no_python", line: `fcc voice: could not start ${python} (${error.code || "error"}); install Python 3.14.10 and the voice extra` });
+      finish({ ok: false, code: "no_python", line: `fcc voice: could not start ${python} (${error.code || "error"}); install Python 3.12 and the optional voice_local extra` });
     });
     child.on("close", (code) => {
       const line = out.trim().split(/\r?\n/).filter(Boolean).at(-1) || "";

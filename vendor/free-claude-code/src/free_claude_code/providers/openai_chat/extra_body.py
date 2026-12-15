@@ -1,4 +1,5 @@
 """Validation helpers for OpenAI-chat ``extra_body`` passthrough."""
+from __future__ import annotations
 
 from typing import Any
 

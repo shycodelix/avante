@@ -1,4 +1,5 @@
 """Collect one replaceable private response without claiming public delivery."""
+from __future__ import annotations
 
 import sys
 from collections.abc import AsyncIterator, Iterable

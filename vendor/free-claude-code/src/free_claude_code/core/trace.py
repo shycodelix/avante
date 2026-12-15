@@ -5,6 +5,7 @@ Conversation and Claude Code prompts are logged verbatim unless values live unde
 sanitized credential keys (e.g. ``api_key``, ``authorization``). The default
 INFO log level excludes these detailed request traces.
 """
+from __future__ import annotations
 
 import asyncio
 import sys

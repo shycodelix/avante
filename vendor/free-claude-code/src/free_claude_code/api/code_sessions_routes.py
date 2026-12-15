@@ -1,4 +1,5 @@
 """Local Admin commands, snapshots and SSE for coding conversations."""
+from __future__ import annotations
 
 import base64
 import json

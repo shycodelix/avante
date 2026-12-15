@@ -1,4 +1,5 @@
 """Admin configuration manifest."""
+from __future__ import annotations
 
 from free_claude_code.config.provider_catalog import PROVIDER_CATALOG
 from free_claude_code.config.reasoning import (

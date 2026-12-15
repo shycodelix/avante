@@ -1,4 +1,5 @@
 """OpenAI Responses SSE event formatting."""
+from __future__ import annotations
 
 import json
 import re

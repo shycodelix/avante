@@ -1,0 +1,33 @@
+diff --git a/packages/avante-engine-sdk/src/cards.js b/packages/avante-engine-sdk/src/cards.js
+index ead80404..81e6f5af 100644
+--- a/packages/avante-engine-sdk/src/cards.js
++++ b/packages/avante-engine-sdk/src/cards.js
+@@ -169,6 +169,15 @@ export function shoppingApprovalCard(request = {}, { confirmed = false } = {}) {
+   if (!request || typeof request !== "object") throw new Error("cards: a shopping card needs an order request");
+   const items = Array.isArray(request.items) ? request.items : [];
+   if (!items.length) throw new Error("cards: a shopping card needs at least one item");
++  const rawFees = Array.isArray(request.fees) ? request.fees : [];
++  // Check raw fields before scrubSecrets() redacts a card shape, or the guard
++  // would hide the very number it is meant to refuse.
++  const rawFields = [request.store, request.total, request.address, request.currency, request.id];
++  for (const item of items) if (item && typeof item === "object") rawFields.push(item.name, item.price, item.url, item.store);
++  for (const fee of rawFees) if (fee && typeof fee === "object") rawFields.push(fee.label, fee.amount);
++  if (rawFields.some((value) => typeof value === "string" && luhnCardIn(value))) {
++    throw new Error("refused: that looks like a card number; Ava never asks for or stores a card");
++  }
+   const cleanItem = (item) => {
+     if (!item || typeof item !== "object") throw new Error("cards: a cart item is an object");
+     if (typeof item.price === "number") throw new Error("cards: a price is the text the page shows, not a number");
+diff --git a/scripts/test-ava-parity-6-voice.mjs b/scripts/test-ava-parity-6-voice.mjs
+index d2d37f3f..f2939655 100644
+--- a/scripts/test-ava-parity-6-voice.mjs
++++ b/scripts/test-ava-parity-6-voice.mjs
+@@ -100,7 +100,7 @@ test("cards in the thread for a document, a page, a picture, a chat and a diff",
+     assert.ok(card.kind);
+     assert.ok(renderCardText(card).length > 0);
+   }
+-  assert.equal(cards[1].url, "https://shop.example/", "query secrets never ride on a page card");
++  assert.equal(cards[1].url, "https://shop.example/cart", "query secrets never ride on a page card");
+   assert.equal(cards[4].additions, 1);
+   assert.equal(cards[4].deletions, 1);
+   assert.equal(cards[4].summary, "+1 −1");

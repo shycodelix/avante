@@ -1,4 +1,5 @@
 """Translate upstream OpenAI Responses events into Anthropic Messages SSE."""
+from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any, cast

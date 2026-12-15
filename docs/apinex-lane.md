@@ -10,9 +10,16 @@ gateway also required a one-time $7 top-up before the free tokens unlock, so
 the account could not run a turn. This lane has no top-up, balance or card
 path; it only detects the payment/allowance block and falls back.
 
-APINEX is one more free lane in the engines's FCC router order. It sits beside
-the OpenRouter free lane for the same model slots; the local model servers
-stay last in the picker.
+**Status: parked optional lane, off by default.** The default model lane is
+FCC (OpenRouter routes through the local router). APINEX code, routes, free/
+guard and 402 evidence stay in the tree, but `registry/fcc.json` sets
+`"apinex": { "enabled": false, "enableEnv": "APINEX_ENABLED" }`. By default
+`fccRouteCandidates` filters APINEX out, `ava-fcc status` prints
+`apinex: parked (off by default)...`, the picker marks APINEX routes parked, and
+a turn pinned to an APINEX model returns `apinex_disabled` with no request sent.
+Enable the lane explicitly with `apinex.enabled: true` or `APINEX_ENABLED=1`;
+the free/-only guard stays in force whenever it is enabled. The live 402
+top-up gate below is why it is parked.
 
 ## The free-only rule
 
@@ -46,12 +53,14 @@ The fallback order stays Shy's order and is data in `registry/fcc.json`:
 - **hard:** Kimi K3, then DeepSeek V4 Pro, then the shared order.
 - **default:** DeepSeek V4.1 Flash, then GPT 6 Luna, then the shared order.
 
-APINEX and OpenRouter free lanes share that order: each OpenRouter slot is
-followed by its APINEX twin (`glm-5.3-flash` → `apinex-glm-5.3-flash`,
-`deepseek-v4.1-flash` → `apinex-deepseek-v4.1-flash`, `gpt-6-luna` →
-`apinex-gpt-6-luna`), then the hard-work lanes and finally `muse-ember` →
-`apinex-muse-spark`. Local servers are never in the remote fallback list and
-remain last in the picker.
+When APINEX is enabled, APINEX and OpenRouter free lanes share that order: each
+OpenRouter slot is followed by its APINEX twin (`glm-5.3-flash` →
+`apinex-glm-5.3-flash`, `deepseek-v4.1-flash` → `apinex-deepseek-v4.1-flash`,
+`gpt-6-luna` → `apinex-gpt-6-luna`), then the hard-work lanes and finally
+`muse-ember` → `apinex-muse-spark`. By default only the FCC/OpenRouter routes
+are candidates (`glm-5.3-flash`, `deepseek-v4.1-flash`, `gpt-6-luna`,
+`muse-ember` in coding order). Local servers are never in the remote fallback
+list and remain last in the picker.
 
 The policy picker (`registry/models.json` and
 `packages/avante-engine-sdk/src/policy.js`) lists the APINEX free lanes too,
@@ -95,7 +104,14 @@ again.
 ## Status and picker
 
 `node scripts/ava-fcc.mjs status` prints the FCC line and the APINEX status
-line:
+line. With the default `apinex.enabled: false` the second line is:
+
+```text
+apinex: parked (off by default); would use free/glm-5.3-flash when enabled; set apinex.enabled or APINEX_ENABLED=1; the turn uses FCC by default
+```
+
+When the lane is explicitly enabled (`APINEX_ENABLED=1` or `apinex.enabled:
+true`), the lines are:
 
 ```text
 apinex: up · would use free/glm-5.3-flash · allowance left: 42
@@ -120,7 +136,8 @@ and all APINEX free models before the local servers.
 
 ## Proof
 
-`scripts/test-apinex.mjs` holds 14 properties:
+`scripts/test-apinex.mjs` holds 14 properties (plus the default-off checks in the
+27-property FCC suite, 41 total):
 
 - a non-`free/` APINEX id is refused before any request is sent;
 - no key value appears in a log, prompt, body, result or error;
@@ -133,7 +150,10 @@ and all APINEX free models before the local servers.
 - the model the report names is the model that answered;
 - the paid wallet is never used (no paid route, no card, no balance path);
 - the APINEX key never leaves the store / never reaches the FCC child;
-- the pick order is unchanged and local stays last.
+- the pick order is unchanged and local stays last;
+- APINEX is off by default (`apinex.enabled === false`, parked status, filtered
+  candidates, `apinex_disabled` pin refusal) and turns on only with an explicit
+  flag/env, while the free/-only guard still holds.
 
 `npm run check:guards` and `npm test` include the APINEX suite.
 
@@ -165,8 +185,9 @@ node scripts/ava-fcc.mjs turn "fix src/app.js" --task coding
 
 The live result means the lane is connected and authenticates, but the account
 cannot run a model turn until a one-time $7 top-up is paid. This repo pays no
-top-up and adds no paid path. Shy must decide whether to fund the account or
-leave APINEX as a cached fallback lane that cannot answer yet.
+top-up and adds no paid path. APINEX is therefore **parked off by default**
+while FCC is the default lane; Shy can decide later whether to fund the account
+and turn the optional lane on.
 
 ## Speed
 

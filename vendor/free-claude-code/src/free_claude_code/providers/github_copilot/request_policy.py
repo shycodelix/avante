@@ -1,4 +1,5 @@
 """Copilot control encoding from advertised model capabilities."""
+from __future__ import annotations
 
 from dataclasses import replace
 
