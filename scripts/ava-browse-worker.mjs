@@ -100,6 +100,56 @@ async function pageState() {
   return { url: page.url(), title, hasPassword, hasOtp, hasCaptcha };
 }
 
+const clean = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+
+/** Read the shop selectors from a store config: every price stays page text. */
+async function extractProducts(selectors = {}, store = "", max = 8) {
+  return await page.evaluate(({ selectors: sel, store: storeName, max: limit }) => {
+    const text = (el) => (el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : "");
+    const pick = (root, selector) => (selector ? root.querySelector(selector) : null);
+    const rows = sel.item ? [...document.querySelectorAll(sel.item)].slice(0, limit) : [];
+    return rows.map((row) => {
+      const nameEl = pick(row, sel.name);
+      const priceEl = pick(row, sel.price);
+      const linkEl = sel.link ? pick(row, sel.link) : row.querySelector("a[href]");
+      const url = linkEl ? linkEl.href || linkEl.getAttribute("href") || "" : "";
+      const currency = (priceEl && priceEl.getAttribute("data-currency")) || row.getAttribute("data-currency") || sel.currency || "";
+      return { name: text(nameEl), price: text(priceEl), currency, url, store: storeName };
+    }).filter((product) => product.name && product.price);
+  }, { selectors, store, max });
+}
+
+async function extractCart(selectors = {}, store = "") {
+  return await page.evaluate(({ selectors: sel, store: storeName }) => {
+    const text = (el) => (el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : "");
+    const feeConfig = sel.fees && typeof sel.fees === "object" ? sel.fees : null;
+    const feeRows = feeConfig?.row ? [...document.querySelectorAll(feeConfig.row)] : [];
+    const fees = feeRows.map((row) => ({
+      label: text(feeConfig.label ? row.querySelector(feeConfig.label) : row),
+      amount: text(feeConfig.amount ? row.querySelector(feeConfig.amount) : row),
+    })).filter((fee) => fee.label || fee.amount);
+    const totalEl = sel.total ? document.querySelector(sel.total) : null;
+    const total = text(totalEl);
+    const currency = (totalEl && totalEl.getAttribute("data-currency")) || sel.currency || "";
+    const body = document.body?.innerText || "";
+    const hasPaymentForm = Boolean(
+      document.querySelector('input[autocomplete="cc-number"], input[name*="card" i], input[id*="card" i], input[name*="cvv" i], input[name*="cvc" i]') ||
+      /\b(payment|credit card|card number)\b/i.test(body),
+    );
+    return { fees, total: total || null, currency, hasPaymentForm, url: location.href, title: document.title || "", store: storeName };
+  }, { selectors, store });
+}
+
+async function pageAskAuth() {
+  const state = await pageState();
+  if (state.hasPassword || state.hasOtp || state.hasCaptcha) {
+    const error = new Error("this store asks for a sign-in; stopped");
+    error.code = "needs-auth";
+    throw error;
+  }
+  return state;
+}
+
 const ops = {
   async open({ url }) {
     if (!url) throw new Error("open needs a url");
@@ -139,6 +189,48 @@ const ops = {
   },
   async authCheck() {
     return await pageState();
+  },
+  async shopSearch({ url, selectors, store = "", max = 8 }) {
+    if (!url) throw new Error("shopSearch needs a url");
+    await page.goto(String(url), { waitUntil: "domcontentloaded", timeout: CAP });
+    const state = await pageAskAuth();
+    const products = await extractProducts(selectors || {}, store, Math.min(8, Number(max) || 8));
+    return { ...state, products };
+  },
+  async shopAdd({ productUrl, addSelector, cartUrl, selectors, store = "" }) {
+    if (!productUrl) throw new Error("shopAdd needs a product url");
+    if (!addSelector) throw new Error("this store has no add control configured");
+    await page.goto(String(productUrl), { waitUntil: "domcontentloaded", timeout: CAP });
+    await pageAskAuth();
+    await page.click(String(addSelector), { timeout: CAP });
+    if (cartUrl) await page.goto(String(cartUrl), { waitUntil: "domcontentloaded", timeout: CAP });
+    await pageAskAuth();
+    return await extractCart(selectors || {}, store);
+  },
+  async shopCheckout({ cartUrl, checkoutSelector, checkoutUrl, address, addressSelector, continueSelector, selectors, store = "" }) {
+    if (cartUrl) await page.goto(String(cartUrl), { waitUntil: "domcontentloaded", timeout: CAP });
+    await pageAskAuth();
+    if (checkoutSelector) {
+      await page.click(String(checkoutSelector), { timeout: CAP });
+      await page.waitForLoadState("domcontentloaded", { timeout: CAP }).catch(() => {});
+    }
+    if (checkoutUrl) await page.goto(String(checkoutUrl), { waitUntil: "domcontentloaded", timeout: CAP });
+    await pageAskAuth();
+    if (address && addressSelector) await page.fill(String(addressSelector), String(address), { timeout: CAP });
+    if (continueSelector) {
+      await page.click(String(continueSelector), { timeout: CAP });
+      await page.waitForLoadState("domcontentloaded", { timeout: CAP }).catch(() => {});
+    }
+    await pageAskAuth();
+    return await extractCart(selectors || {}, store);
+  },
+  async shopPlace({ placeUrl, placeSelector }) {
+    if (!placeSelector) throw new Error("this store has no place control configured");
+    if (placeUrl) await page.goto(String(placeUrl), { waitUntil: "domcontentloaded", timeout: CAP });
+    await pageAskAuth();
+    await page.click(String(placeSelector), { timeout: CAP });
+    await page.waitForLoadState("domcontentloaded", { timeout: CAP }).catch(() => {});
+    return { url: page.url(), title: await page.title().catch(() => "") };
   },
   async close() {
     await context.close();

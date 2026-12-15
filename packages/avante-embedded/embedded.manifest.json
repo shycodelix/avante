@@ -55,6 +55,7 @@
     "src/render.js": "09d7173f551ddcd95c6edac7aed3ce4fbb3c697cdca36060b662e6106c03e672",
     "src/sandbox.js": "ba3b8ee400536a440257057e20dfbb116ac6914d50b3e68d8d93e261795a8860",
     "src/score.js": "0571c8953a820c7efcb779b8f80d4f499cf8df716e53f6d0ca292bd807308523",
+    "src/shops.js": "11b5c4f624812fc71b1ded9184e28c17e90e324f402c9b8aab9e41d8fd3243eb",
     "src/sim.js": "489169dce4aee57e87c6771a93b250208206bd7ebd6d2168e2dce36becadfb06",
     "src/skills.js": "cef045f83e940b838a7d680720c732022f4a4051f2696afbe73f2509b8b003b8",
     "src/store.js": "25a61abb019e5d63ab0db1bff81bf151f210ba7493bc019b4cd449d224cd06c8",

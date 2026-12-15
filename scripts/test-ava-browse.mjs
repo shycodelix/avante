@@ -335,7 +335,7 @@ test("browse: the text command, the reasons and the command cap are the document
   assert.equal(authReply({ site: "site.example" }), "sign in to site.example to continue", "the reply shape");
 });
 
-test("browse: a page that needs a person stops the run instead of being read", () => {
+test("browse: a page that needs a person stops the run instead of being read", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "ava-browse-real-"));
   const server = createServer(() => {});
   try {
@@ -346,7 +346,8 @@ test("browse: a page that needs a person stops the run instead of being read", (
     if (probe.status !== 0) {
       // No binary, no Chromium in this container: skip with the exact reason.
       assert.ok(log.trim().length > 0, "the failure says why");
-      console.log(`skip: real Chromium cannot start here — ${log.trim().split("\n").filter(Boolean).pop().slice(0, 160)}`);
+      const reason = log.trim().split("\n").filter(Boolean).pop().replace(/[\r\n]+/g, " ").slice(0, 180);
+      t.skip(`real Chromium cannot start here — ${reason}; this test would have proved a real Chromium starts, opens a page and the sign-in gate stops before typing`);
       return;
     }
     assert.ok(probe.status === 0, "the worker starts when Chromium is present");

@@ -35,8 +35,9 @@ finds the same one, and sends one request per connection.
 `~/.avante/browser` is outside the repo and ignored by git (`.avante/` is in
 `.gitignore`). Cookies and sign-ins survive a worker restart, an app restart and a
 reboot. A test signs in to a local page that sets a cookie, restarts the worker and
-reads the cookie back; where Chromium cannot start, it **skips with the reason**
-(libglib missing in this container, for example) and never passes quietly.
+reads the cookie back; where Chromium cannot start, it **skips with one line**
+that names the reason and what it would have proved (a real Chromium starts and
+the sign-in gate stops before typing), so it never reads as a pass.
 
 ## The sign-in gate
 
@@ -72,6 +73,42 @@ The record holds a site, a url, a reason and a time. No cookie, no token, no
 password, no page text. `ava-browse --check` fails when `memory/auth.jsonl` or
 `memory/projects.jsonl` holds a secret-shaped value (a cookie, a password, a
 token), and a test fails when any file under a browser profile is in git.
+
+## Install Chromium on Linux
+
+Chromium in CI fails with `libglib-2.0.so.0: cannot open shared object file` when
+the GTK/GLib libraries are missing. One command fixes it on a Linux box:
+
+```
+npm run browser:setup
+```
+
+That runs `scripts/browser-setup.mjs`, which does three things:
+
+1. `npm install --no-save playwright@1.65.1` (the lockfile stays untouched).
+2. `npx playwright install-deps chromium` with root or passwordless sudo, so
+   Playwright picks the right package names for the distro; if that fails and
+   `apt-get` exists, it installs the explicit list below.
+3. `npx playwright install chromium`.
+
+Exact manual steps on Ubuntu 22.04 or Debian 12:
+
+```
+sudo apt-get update
+sudo apt-get install -y libglib2.0-0 libnss3 libnspr4 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2 libpango-1.0-0 libcairo2 libx11-6 libxcb1 libxext6 libxshmfence1
+npm install --no-save playwright@1.65.1
+npx playwright install chromium
+```
+
+On Ubuntu 24.04 or Debian 13, use the `t64` package names for the renamed ones:
+`libglib2.0-0t64 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libasound2t64
+libpango-1.0-0t64` (keep the other packages above). `npx playwright install-deps
+chromium` chooses these automatically. `libglib-2.0.so.0` comes from
+`libglib2.0-0` or `libglib2.0-0t64`.
+
+In the browser test, when Chromium cannot start, the test is **skipped** with one
+line that names the reason and what it would have proved: a real Chromium starts,
+opens a page, and the sign-in gate stops before typing.
 
 ## The commands
 
