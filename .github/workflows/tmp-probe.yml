@@ -1,0 +1,27 @@
+name: tmp probe
+on: push
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: hermes and night tests
+        run: |
+          set +e
+          node --test --test-reporter=spec scripts/test-ava-hermes.mjs > /tmp/hermes.txt 2>&1
+          h=$?
+          node --test --test-reporter=spec scripts/test-ava-night.mjs > /tmp/night.txt 2>&1
+          n=$?
+          echo "hermes exit $h; night exit $n"
+          echo "=== HERMES FAILS ==="
+          awk '/✖/{p=1;c=0} p{print;c++} c>14{p=0}' /tmp/hermes.txt | head -120
+          echo "=== NIGHT FAILS ==="
+          awk '/✖/{p=1;c=0} p{print;c++} c>14{p=0}' /tmp/night.txt | head -120
+          echo "=== HERMES TAIL ==="
+          tail -20 /tmp/hermes.txt
+          echo "=== NIGHT TAIL ==="
+          tail -20 /tmp/night.txt
+          if [ "$h" = "0" ] && [ "$n" = "0" ]; then exit 0; else exit 1; fi

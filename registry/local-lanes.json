@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "note": "Ava's local lane list. Provider type `local` runs on the person's own computer, not in the cloud, and never needs a card or cloud key; the API key is any text the local server ignores. Defaults follow Qwen4-35B-A3B (Apache-2.0, as stated in the guide) at http://127.0.0.1:8091/v1 with context_length matching the server --max-context. Setup paths and the guide's measured numbers are in docs/ava-local-lane.md. Untested on Shy's PC: no local server was reachable while this was written.",
+  "source": {
+    "repo": "StephenLovino/qwen4-local-setup",
+    "commit": "1b3014e56c86deee22ae50f0ade514dd4f0026ac",
+    "licence": "NOASSERTION (no LICENSE file at the pinned commit; study only, nothing copied)"
+  },
+  "lanes": [
+    {
+      "id": "local-qwen4",
+      "name": "Qwen4 35B A3B (local)",
+      "type": "local",
+      "baseUrl": "http://127.0.0.1:8091/v1",
+      "model": "Qwen4-35B-A3B",
+      "contextLength": 32768,
+      "vision": false,
+      "apiKey": "local",
+      "hint": "light",
+      "effort": "Medium",
+      "enabled": true
+    }
+  ]
+}

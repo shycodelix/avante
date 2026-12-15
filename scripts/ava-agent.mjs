@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+/* ---------------------------------------------------------------------------
+   ava-agent — one agent turn, for real.
+
+     node scripts/ava-agent.mjs "read README.md and summarise it" [--model m] [--fallback f]
+       [--max-iterations 60] [--full-access] [--json]
+
+   The loop is `runAgentTurn` in the SDK (model call → tool → result, turn cap,
+   fallback model on 429/5xx, compaction, stop summary). The model is the
+   engine's FCC client (free lanes); tools are read_file, write_file, list_dir,
+   run and browser. `run`, write_file and browser pass through the Full Access
+   gate (off by default); a destructive command needs one tap, which this CLI
+   prints and refuses to guess. Every prompt, answer and log line is scrubbed
+   through the chat secret store first.
+
+   Notes: lesson from NousResearch/hermes-agent (Nous Research, MIT).
+   --------------------------------------------------------------------------- */
+
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { DEFAULT_TURN_CAP, parseModelToolCalls, runAgentTurn } from "../packages/avante-engine-sdk/src/ava-agent.js";
+import { createChatSecrets } from "../packages/avante-engine-sdk/src/ava-secrets.js";
+import { createFullAccessGate } from "../packages/avante-engine-sdk/src/full-access.js";
+import { createPythonBrowserTool } from "../packages/avante-engine-sdk/src/ava-python-browser.js";
+import { createFccClient, validateFccConfig } from "../packages/avante-engine-sdk/src/fcc.js";
+import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store.mjs";
+import { chatSecretStorePath, createChatSecretFileStore } from "./lib/ava-chat-secrets.mjs";
+import { runBrowserCode } from "./ava-python-browser.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+function flag(argv, name) {
+  const at = argv.indexOf(`--${name}`);
+  if (at < 0) return undefined;
+  const next = argv[at + 1];
+  return next && !next.startsWith("--") ? next : true;
+}
+
+function loadModel() {
+  const config = validateFccConfig(JSON.parse(readFileSync(join(ROOT, "registry/fcc.json"), "utf8")));
+  let secrets = {};
+  try {
+    const store = createFccSecretStore({ file: fccSecretStorePath(process.env), root: ROOT });
+    secrets = store.all();
+  } catch { secrets = {}; }
+  for (const provider of config.secrets.providers) {
+    const value = process.env[provider.env];
+    if (value && !secrets[provider.id]) secrets[provider.id] = [value];
+  }
+  return createFccClient({ config, secrets, env: process.env });
+}
+
+export async function agentCli(argv = process.argv.slice(2), { env = process.env, stdout = console.log, stderr = console.error, client = null } = {}) {
+  const json = argv.includes("--json");
+  const fullAccess = argv.includes("--full-access");
+  const model = flag(argv, "model");
+  const fallback = flag(argv, "fallback") || null;
+  const maxIterations = Number(flag(argv, "max-iterations")) || DEFAULT_TURN_CAP;
+  const takesValue = new Set(["--model", "--fallback", "--max-iterations"]);
+  const words = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i].startsWith("--")) {
+      if (takesValue.has(argv[i])) i += 1;
+      continue;
+    }
+    words.push(argv[i]);
+  }
+  const rawPrompt = words.join(" ").trim();
+  if (!rawPrompt) {
+    stderr("usage: ava-agent \"prompt\" [--model m] [--fallback f] [--max-iterations 60] [--full-access] [--json]");
+    return 2;
+  }
+  const store = createChatSecretFileStore({ file: chatSecretStorePath(env), root: ROOT });
+  const chatSecrets = createChatSecrets({ store });
+  const prompt = chatSecrets.scrub(rawPrompt);
+  const gate = createFullAccessGate({ projectRoot: process.cwd(), enabled: fullAccess });
+  const fcc = client || loadModel();
+  const browser = createPythonBrowserTool({
+    worker: { run: async (code) => {
+      const result = await runBrowserCode({ code });
+      return result.ok ? result : { ...result, ok: false, error: result.error || result.stderr };
+    } },
+    secrets: Object.values(store.list()),
+  });
+
+  const gateLine = (review) => (review.allowed ? null : review.line || review.prompt || "refused");
+  const tools = {
+    read_file: async ({ path }) => {
+      const file = String(path || "");
+      if (!file) return { ok: false, output: "read_file needs a path" };
+      return readFileSync(file, "utf8").slice(0, 20000);
+    },
+    list_dir: async ({ path = "." }) => readdirSync(String(path || ".")).slice(0, 200).join("\n"),
+    write_file: async ({ path, text = "" }) => {
+      const review = gate.review(`write to ${path}`);
+      const refused = gateLine(review);
+      if (refused) return { ok: false, output: refused };
+      mkdirSync(dirname(String(path)), { recursive: true });
+      writeFileSync(String(path), String(text), "utf8");
+      return { ok: true, output: `wrote ${path}` };
+    },
+    run: async ({ command }) => {
+      const line = String(command || "");
+      const review = gate.review(line);
+      if (!review.allowed) return { ok: false, output: review.prompt || review.line || "refused" };
+      const out = spawnSync(line, { shell: true, cwd: process.cwd(), encoding: "utf8", timeout: 60000 });
+      return { ok: out.status === 0, output: `${out.stdout || ""}${out.stderr || ""}`.slice(0, 12000) };
+    },
+    browser: async ({ code }) => {
+      const review = gate.review("browser script");
+      if (!review.allowed) return { ok: false, output: review.line || "refused" };
+      return browser.run(code);
+    },
+  };
+
+  const system = [
+    "You are Ava. Use the tools when needed. To call a tool, answer with exactly one <tool name=\"read_file\">{\"path\":\"...\"}</tool> tag and nothing else; wait for the result before writing prose.",
+    "Tools: read_file {path}, list_dir {path}, write_file {path,text}, run {command}, browser {code} (Python with goto, click, fill, js, screenshot, state).",
+    "The four stops stay: no malware, no attacks on systems the person does not own, no weapons, no spending.",
+  ].join("\n");
+
+  const complete = async ({ model: wanted, messages, system: sys }) => {
+    const turns = messages.map((message) => ({
+      role: message.role === "assistant" ? "assistant" : "user",
+      content: message.role === "tool" ? `tool result (${message.tool || "tool"}): ${message.text}` : `${message.role === "system" ? "folded context: " : ""}${message.text}`,
+    }));
+    const result = await fcc.turn({
+      prompt: prompt,
+      messages: turns,
+      system: sys,
+      endpoint: "chat",
+      model: wanted && wanted !== "default" ? wanted : null,
+      maxTokens: 1500,
+      task: "default",
+    });
+    if (!result.ok) {
+      const attempts = Array.isArray(result.attempts) ? result.attempts : [];
+      return { ok: false, status: attempts.length ? attempts[attempts.length - 1].status : 0, error: result.line || result.code };
+    }
+    const parsed = parseModelToolCalls(result.text);
+    return { ok: true, text: parsed.text, toolCalls: parsed.toolCalls, status: 200 };
+  };
+
+  const result = await runAgentTurn({
+    prompt,
+    complete,
+    tools,
+    model: model || "default",
+    fallbackModel: fallback,
+    system,
+    maxIterations,
+    onEvent: (event) => {
+      if (json) return;
+      if (event.type === "iteration") stdout(`iteration ${event.iteration}/${event.cap}`);
+      if (event.type === "fallback") stdout(`fallback: ${event.from} → ${event.to} (HTTP ${event.status})`);
+      if (event.type === "tool_start") stdout(`tool: ${event.name}`);
+    },
+  });
+  const answer = chatSecrets.scrub(result.answer || "");
+  const summary = chatSecrets.scrub(result.summary || "");
+  if (json) stdout(JSON.stringify({ ...result, answer, summary }, null, 2));
+  else {
+    if (answer) stdout(answer);
+    stdout(summary);
+  }
+  return result.ok ? 0 : 1;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  agentCli().then((code) => process.exit(code)).catch((error) => {
+    console.error(`ava-agent: ${error?.message || error}`);
+    process.exit(1);
+  });
+}
