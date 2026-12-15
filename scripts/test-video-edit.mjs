@@ -207,11 +207,12 @@ test("a planned job uses clipfarm and ffmpeg only and covers the requested steps
   assert.ok(exportStep.argv.includes("--aspect") && exportStep.argv.includes("16:9"));
   assert.ok(reframe.steps.some((step) => step.argv[0] === "refine" && step.argv.join(" ").includes("horizontal")));
 
-  const withExtras = planVideoJob(parseVideoRequest("/clip clip.mp4 make 2 clips, thumbnail, clean audio"), { outDir: "/tmp/out" });
-  assert.ok(withExtras.steps.some((step) => step.argv[0] === "export-all"));
+  const withExtras = planVideoJob(parseVideoRequest("/clip clip.mp4 thumbnail, clean audio"), { outDir: "/tmp/out" });
   assert.ok(withExtras.steps.some((step) => step.argv[0] === "frame" && step.category === "thumbnails"));
   assert.ok(withExtras.steps.some((step) => step.tool === "ffmpeg" && step.category === "audio"));
-  for (const plan of [captions, reframe, withExtras]) {
+  const many = planVideoJob(parseVideoRequest("/edit clip.mp4 make 2 clips"), { outDir: "/tmp/out" });
+  assert.ok(many.steps.some((step) => step.argv[0] === "export-all"));
+  for (const plan of [captions, reframe, withExtras, many]) {
     for (const step of plan.steps) {
       assert.ok(["clipfarm", "ffmpeg"].includes(step.tool), `${step.stage} uses a free tool`);
       assert.doesNotMatch(step.argv.join(" "), /remotion/i);
@@ -468,7 +469,7 @@ test("the child-process runner drives ingest, refine and export and returns the 
     assert.match(result.note, /edited/);
     const calls = readFileSync(logPath, "utf8").trim().split("\n").map((line) => JSON.parse(line));
     assert.equal(calls[0][0], "ingest");
-    assert.ok(calls.some((args) => args[0] === "refine" && args[1] === "proj-1" && args.includes("captions on")));
+    assert.ok(calls.some((args) => args[0] === "refine" && args[1] === "proj-1" && args.join(" ").includes("captions on")));
     const exportCall = calls.find((args) => args[0] === "export");
     assert.ok(exportCall, "export ran");
     assert.equal(exportCall[1], "proj-1", "the project id from ingest reached export");
