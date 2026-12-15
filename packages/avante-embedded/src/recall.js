@@ -668,3 +668,45 @@ export function searchMemory(factsText = "", files = {}, query = "", { limit = 6
   const found = queryIndex(index, query, { limit, min });
   return found.map((hit) => ({ ...hit, kind: docs.find((doc) => doc.id === hit.id)?.kind || hit.kind }));
 }
+
+/* ------------------------------------------------- lasting preferences --- */
+
+const ASK_PREFIX = /^\s*(?:please\s+)?(?:remember|keep\s+(?:this\s+)?in\s+mind|save\s+(?:this\s+)?(?:to\s+memory)?|note\s+(?:this\s+)?)[:,]?\s*(?:that\s+)?([\s\S]+)$/i;
+const PREFERENCE = /\b(?:from now on|going forward|i\s+prefer|i\s+always|i\s+never|i\s+don't|i\s+do not|i\s+like|i\s+love|i\s+hate|i'?m allergic to|i\s+am allergic to|call me|my name is|my timezone is|my time zone is)\b/i;
+const QUESTION_START = /^\s*(?:do|did|does|can|could|would|should|why|what|how|where|when|who|is|are|have|has)\b/i;
+
+/**
+ * Read a turn for something worth keeping for good.
+ *
+ * Two ways only: the person asked to remember it ("remember that ...",
+ * "keep in mind ..."), or they stated a lasting preference ("from now on
+ * ...", "I prefer ...", "call me ..."). A question is never a fact, and a
+ * one-off instruction is not a preference.
+ */
+export function memoryIntent(text = "") {
+  const raw = String(text ?? "").trim();
+  if (!raw || raw.length > 400 || /\?\s*$/.test(raw) || QUESTION_START.test(raw)) {
+    return { shouldSave: false, reason: "none", fact: "" };
+  }
+  const asked = ASK_PREFIX.exec(raw);
+  if (asked) {
+    const fact = asked[1].trim();
+    return fact.length >= 3 ? { shouldSave: true, reason: "request", fact } : { shouldSave: false, reason: "none", fact: "" };
+  }
+  if (PREFERENCE.test(raw)) {
+    return { shouldSave: true, reason: "preference", fact: raw };
+  }
+  return { shouldSave: false, reason: "none", fact: "" };
+}
+
+/**
+ * Save what a turn asked to remember, or what it said lasts. Idempotent: the
+ * same words twice leave the journal byte-identical.
+ */
+export function rememberFromText(journal = "", text = "", { who = "", day = "", replaces = "", now = Date.now() } = {}) {
+  const intent = memoryIntent(text);
+  if (!intent.shouldSave) return { text: String(journal ?? ""), id: "", created: false, saved: false, reason: intent.reason, fact: "" };
+  const when = day || new Date(Number(now) || Date.now()).toISOString().slice(0, 10);
+  const out = saveFact(journal, { text: intent.fact, who, day: when, replaces });
+  return { ...out, saved: out.created, reason: intent.reason, fact: intent.fact };
+}

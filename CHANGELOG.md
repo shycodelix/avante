@@ -6,6 +6,13 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- desktop GUI parity view model and preview (86a6c67)
+- the voice — ack first, no narration, honest claims (7f06c2f)
+- workspot handoff plan and completion wake (bbd64f4)
+- thread cards for sign-in and shopping approval (4e67c4b)
+- one outbound approval card for every app write (84e6c29)
+- prompted reminders, job wakes and app watchers (5ac0bbe)
+- keep lasting preferences and remember requests (ce7f7a7)
 - night runner and /pin /night /report (ee207cd)
 - local model lane and picker (72279f6)
 - absorb Hermes lessons into Ava (096afcc)
@@ -214,6 +221,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b48ef6a)
+- rebuild the avante engine (032d80a)
 - rebuild the avante engine (53351ae)
 - rebuild the avante engine (e0a4b74)
 - rebuild the avante engine (43fbaae)
@@ -575,7 +584,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- roadmap times without seconds for the heartbeat guard (b2d5be2)
 - open the Ava desktop pass and its ledger row (37c4243)
+- roadmap rows R-099 to R-101 and piece patch sets (9503af6)
 - re-cut ava-apps 0001 on 388a7d6 (658b3f4)
 - R-081 to R-089 connected app rows and patches/ava-apps/0001 (ab7e94b)
 - correct R-080 added-line count (1f0d845)
@@ -634,6 +645,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- compare Full Access stop ids with deepEqual (ee42436)
 - compare the two passes by ratio, not by order (4029cfc)
 - make the timing guard a ratio, so load cannot fail it (dfc9494)
 - hold the mean, not the tail, to one millisecond (a884ab0)
@@ -669,7 +681,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the whole clipfarm repository at its pinned commit (5544a66)
 - add the whole-repo vendoring tool and pin (e392348)
+- remove temporary probe workflow (8ea6dcb)
 - restamp (0c117cb)
 - restamp (a75100c)
 - restamp (f0bb65f)
@@ -716,4 +730,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1097 commits scanned -->
+<!-- 1113 commits scanned -->
