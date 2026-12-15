@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "repo": "https://github.com/shycodelix/clipfarm",
+  "commit": "e67ec49f201e89ff931e30034a1b7436bec0210b",
+  "folder": "vendor/clipfarm",
+  "licence": "MIT",
+  "note": "The whole clipfarm repository, kept in its own folder with its own LICENSE, Cargo workspace and build. Do not edit files under vendor/clipfarm; re-vendor with node scripts/vendor-clipfarm.mjs --clone.",
+  "files": {}
+}
