@@ -29,6 +29,9 @@ import {
   REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, manilaStamp, markFired,
   nextSlot, parseManila, remindCommand, reminderState,
 } from "../packages/avante-engine-sdk/src/reminders.js";
+import {
+  DEFAULT_DAYS, FOLLOWUPS_PATH, checkFollowups, dueFollowups, openWorkFromStatus,
+} from "../packages/avante-engine-sdk/src/followups.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const REMINDERS_FILE = join(ROOT, REMINDERS_PATH);
@@ -74,7 +77,7 @@ export function nowFrom(value) {
  * `--now 2026-12-14T09:00:00+08:00 "/remind 8:00pm standup"` has one command in
  * it, and the offset is not part of it.
  */
-const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel"]);
+const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel", "status", "days", "followups-file"]);
 function freeArgs() {
   const out = [];
   for (let i = 2; i < process.argv.length; i += 1) {
@@ -92,7 +95,17 @@ const file = arg("file", "") ? arg("file") : REMINDERS_FILE;
 const journal = readReminders(file);
 const now = nowFrom(arg("now"));
 
-if (has("add")) {
+if (has("followups")) {
+  const statusPath = arg("status", join(ROOT, "status.json"));
+  const status = existsSync(statusPath) ? JSON.parse(readFileSync(statusPath, "utf8")) : {};
+  const followFile = arg("followups-file", join(ROOT, FOLLOWUPS_PATH));
+  const prior = existsSync(followFile) ? readFileSync(followFile, "utf8") : "";
+  const days = Number(arg("days", DEFAULT_DAYS)) || DEFAULT_DAYS;
+  const out = dueFollowups(prior, { work: openWorkFromStatus(status), now, days });
+  if (out.changed) save(out.text, followFile);
+  for (const item of out.due) console.log(JSON.stringify(item));
+  console.error(`ava-remind: ${out.due.length} follow-up(s) due at ${manilaStamp(now)}`);
+} else if (has("add")) {
   const at = process.argv.indexOf("--add");
   const parts = words(at + 1);
   // `"every 0 9 * * *"` in one shell word, or `every 0 9 * * *` in five.
@@ -137,13 +150,15 @@ if (has("add")) {
   console.log(out.created ? `${arg("cancel")} is off. It will not fire again.` : `No change: ${out.reason}.`);
 } else if (has("check")) {
   const problems = checkReminders(journal);
+  const followFile = join(ROOT, FOLLOWUPS_PATH);
+  if (existsSync(followFile)) problems.push(...checkFollowups(readFileSync(followFile, "utf8")));
   if (problems.length) {
     for (const problem of problems) console.error(`ava-remind: ${problem}`);
     process.exit(1);
   }
   const state = reminderState(journal);
   const live = state.filter((reminder) => !reminder.cancelled);
-  console.log(`ava-remind: ${REMINDERS_PATH} is well-formed — ${live.length} live of ${state.length}, no slot fired twice`);
+  console.log(`ava-remind: ${REMINDERS_PATH} is well-formed — ${live.length} live of ${state.length}, no slot fired twice; follow-ups clean`);
 } else if (has("next")) {
   const reminder = reminderState(journal).find((entry) => entry.id === arg("next"));
   const at = reminder ? nextSlot(reminder, now) : 0;

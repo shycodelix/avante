@@ -73,6 +73,38 @@ patch and not an edit because the automation token cannot write
 says the next fire in Manila time. The site calls it with the journal it holds;
 `scripts/ava-remind.mjs "/remind …"` runs the same function by hand.
 
+## Follow-up for work left unfinished
+
+Open tasks and open orders in `status.json` are followed up automatically, in
+`memory/followups.jsonl` (append-only):
+
+```json
+{"kind":"seen","key":"task:t1","title":"…","next":"…","day":"2026-12-14"}
+{"kind":"close","key":"task:t1","day":"2026-12-16"}
+{"kind":"fire","key":"task:t1","slot":"followup:task:t1:2026-12-14","title":"…","day":"2026-12-16"}
+```
+
+- A key is `task:<id>` or `order:<id>` from `status.json`.
+- The first Manila day a key is seen open starts its cycle. After **2 days**
+  (`DEFAULT_DAYS`, `--days N` to change) still open, it earns exactly **one**
+  follow-up for that cycle and then stops nagging until it is closed and
+  reopened. A closed key gets a `close` line and never fires; a reopened key
+  starts a new cycle with a new first day.
+- Titles and `next` lines are scrubbed with `redactText` before they are
+  written: a token-shaped string becomes `[redacted]`.
+- The heartbeat's `plan` calls `fireFollowups()` after reminders: it sends one
+  Telegram line per due follow-up and writes the fire only when the send
+  succeeded, so a failed send retries on the next beat. `commit: false` lets the
+  caller mark after sending.
+- `node scripts/ava-remind.mjs --followups [--status status.json] [--days 2]`
+  prints the due follow-ups and marks them; `--check` also validates the
+  follow-up journal.
+
+The tests in `scripts/test-ava-followup.mjs` prove: one follow-up per cycle
+after the Manila-day threshold; closed work never fires; a reopened key starts
+a new cycle; a failed send is retried and a successful send marks exactly one
+fire; a secret-shaped title is scrubbed; a broken journal fails `--check`.
+
 ## Numbers
 
 `--due` at 10 000 reminders: 4.807 ms against 9.632 ms for the plain "parse every

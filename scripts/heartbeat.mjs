@@ -20,10 +20,14 @@
    and a heartbeat never touches an item that needs Andy.
    --------------------------------------------------------------------------- */
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { dirname } from "node:path";
 import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
 import { REMINDERS_PATH, dueReminders, markFired } from "../packages/avante-engine-sdk/src/reminders.js";
+import {
+  DEFAULT_DAYS, FOLLOWUPS_PATH, dueFollowups, markFollowupFired, openWorkFromStatus,
+} from "../packages/avante-engine-sdk/src/followups.js";
 import {
   NO_REPLY, WATCHERS_PATH, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
 } from "../packages/avante-engine-sdk/src/watchers.js";
@@ -136,6 +140,45 @@ export async function fireDue({ root = ".", now = Date.now(), token = process.en
 /** Whether a pass script exists for an item: the only work the beat can do. */
 export function defaultHasPass(id, root = ".") {
   return existsSync(resolve(root, "scripts", "passes", `${id}.mjs`));
+}
+
+/**
+ * Follow up on work left unfinished: read status.json, record the open work
+ * that has just appeared or gone, and send one follow-up per cycle after
+ * `days` days. A failed send leaves the fire unwritten so the next beat retries.
+ */
+export async function fireFollowups({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, days = DEFAULT_DAYS } = {}) {
+  const statusFile = resolve(root, "status.json");
+  const file = resolve(root, FOLLOWUPS_PATH);
+  let status = {};
+  try {
+    if (existsSync(statusFile)) status = JSON.parse(readFileSync(statusFile, "utf8"));
+  } catch {
+    status = {};
+  }
+  const prior = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const work = openWorkFromStatus(status);
+  if (!work.length && !prior) return { due: 0, sent: 0, marked: 0, reason: "no unfinished work" };
+  const planned = dueFollowups(prior, { work, now, days, commit: false });
+  let text = planned.text;
+  let sent = 0;
+  let marked = 0;
+  for (const item of planned.due) {
+    const out = await send(chat || item.chat, item.text, { token });
+    if (!out?.sent) continue;
+    const done = markFollowupFired(text, item, now);
+    if (done.created) {
+      text = done.text;
+      marked += 1;
+    }
+    sent += 1;
+  }
+  if (text !== prior) {
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  }
+  const reason = !planned.due.length ? "nothing due" : sent ? "sent" : token ? "not sent" : "no token";
+  return { due: planned.due.length, sent, marked, reason };
 }
 
 /** Where the skill registry lives, relative to the repo root. */
@@ -286,6 +329,8 @@ async function main(argv) {
     try {
       const out = await fireDue({ root: resolve(LEDGER_PATH, "..") });
       note(`reminders: ${out.due} due, ${out.sent} sent, ${out.marked} marked (${out.reason})`);
+      const followups = await fireFollowups({ root: resolve(LEDGER_PATH, "..") });
+      note(`follow-ups: ${followups.due} due, ${followups.sent} sent, ${followups.marked} marked (${followups.reason})`);
       const watches = await fireWatches({ root: resolve(LEDGER_PATH, "..") });
       note(`watchers: ${watches.wakes} woke, ${watches.spoke} spoke, ${watches.sent} sent (${watches.reason})`);
     } catch (error) {
