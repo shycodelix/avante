@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "733c594cb409dee65e7a21a41d686dcbd05b9cdb"
+    "commit": "2998e52274337c77979d0bd03776e42a51526326"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "a3e43eb4e24b84982fcb906f980c85a88147006b705799c5b4fa92fed3855f8a",
+    "sha256": "a1053f58b132218eec5bda577846a0382a9744704b226ff8a69f94d31d2cdea4",
     "modules": [
       "index",
       "absorb-ledger",
@@ -132,6 +132,7 @@
       "ava-agent",
       "ava-browse",
       "ava-desktop",
+      "ava-index",
       "ava-learning",
       "ava-python-browser",
       "ava-secrets",
@@ -146,6 +147,7 @@
       "engine",
       "facade",
       "fcc",
+      "feeds",
       "full-access",
       "game-studio",
       "handoff",
@@ -153,6 +155,7 @@
       "intents",
       "jobs",
       "knowledge",
+      "lessons",
       "local-lane",
       "media",
       "media-compute",
@@ -168,8 +171,10 @@
       "recall",
       "reminders",
       "render",
+      "rules-file",
       "sandbox",
       "score",
+      "self-improve",
       "shops",
       "sim",
       "skills",
@@ -177,6 +182,7 @@
       "telegram-turn",
       "thread",
       "ui-rune",
+      "video-edit",
       "watchers",
       "web",
       "whisper",

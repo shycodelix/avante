@@ -169,6 +169,15 @@ export function shoppingApprovalCard(request = {}, { confirmed = false } = {}) {
   if (!request || typeof request !== "object") throw new Error("cards: a shopping card needs an order request");
   const items = Array.isArray(request.items) ? request.items : [];
   if (!items.length) throw new Error("cards: a shopping card needs at least one item");
+  const rawFees = Array.isArray(request.fees) ? request.fees : [];
+  // Check raw fields before scrubSecrets() redacts a card shape, or the guard
+  // would hide the very number it is meant to refuse.
+  const rawFields = [request.store, request.total, request.address, request.currency, request.id];
+  for (const item of items) if (item && typeof item === "object") rawFields.push(item.name, item.price, item.url, item.store);
+  for (const fee of rawFees) if (fee && typeof fee === "object") rawFields.push(fee.label, fee.amount);
+  if (rawFields.some((value) => typeof value === "string" && luhnCardIn(value))) {
+    throw new Error("refused: that looks like a card number; Ava never asks for or stores a card");
+  }
   const cleanItem = (item) => {
     if (!item || typeof item !== "object") throw new Error("cards: a cart item is an object");
     if (typeof item.price === "number") throw new Error("cards: a price is the text the page shows, not a number");
