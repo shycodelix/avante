@@ -6,6 +6,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- night runner and /pin /night /report (ee207cd)
+- local model lane and picker (72279f6)
+- absorb Hermes lessons into Ava (096afcc)
 - add connected apps with yes journal and secret store (db21c73)
 - publish brand-marks 0002 (fa415ca)
 - add 46-link ledger and built absorb pieces (064280c)
@@ -97,6 +100,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- reject out-of-range night picker index; dry run states safety rule (75fe333)
+- mine bulleted IDEA/TODO note lines in night runner (7e65312)
 - pass the beat clock to markWatched (ddde09c)
 - hand the Part C gate the package manifests (d520a8c)
 - use the saved note's slug on both screenshot lines (c1dac2e)
@@ -209,6 +214,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (53351ae)
 - rebuild the avante engine (e0a4b74)
 - rebuild the avante engine (43fbaae)
 - rebuild the avante engine (6a43bd3)
@@ -569,6 +575,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- open the Ava desktop pass and its ledger row (37c4243)
 - re-cut ava-apps 0001 on 388a7d6 (658b3f4)
 - R-081 to R-089 connected app rows and patches/ava-apps/0001 (ab7e94b)
 - correct R-080 added-line count (1f0d845)
@@ -708,4 +715,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1088 commits scanned -->
+<!-- 1096 commits scanned -->

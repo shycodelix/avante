@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "c74a81e63dfde79dd6559245dfce73aaaf700c24"
+    "commit": "e392348a1cfb627e9dbf7e077db69545f4c4f022"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "b896a1accee735984601b6756a609f7e302e3604782e88c4dfbea42e378898d5",
+    "sha256": "f175b4b7fc030a1dd19850760a6b1f85913da3ab6302d509c90e285226a71a60",
     "modules": [
       "index",
       "absorb-ledger",
@@ -129,7 +129,11 @@
       "assets",
       "async-io",
       "authority",
+      "ava-agent",
       "ava-browse",
+      "ava-learning",
+      "ava-python-browser",
+      "ava-secrets",
       "ava-stops",
       "browse-session",
       "captions",
@@ -139,15 +143,18 @@
       "engine",
       "facade",
       "fcc",
+      "full-access",
       "game-studio",
       "handoff",
       "integrations",
       "intents",
       "jobs",
       "knowledge",
+      "local-lane",
       "media",
       "media-compute",
       "model",
+      "night-runner",
       "og-cards",
       "panel",
       "physics-input",
@@ -164,6 +171,7 @@
       "sim",
       "skills",
       "store",
+      "telegram-turn",
       "thread",
       "ui-rune",
       "watchers",

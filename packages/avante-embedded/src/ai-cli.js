@@ -1001,6 +1001,9 @@ export const TELEGRAM_COMMANDS = [
   { id: "skills", summary: "The skill router: what a prompt auto-loads, by intent." },
   { id: "plugins", summary: "The seven runtime middleware plugins, with what each one decides." },
   { id: "awake", summary: "The keep-awake watchdog: /awake on, off or status." },
+  { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
+  { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
+  { id: "report", summary: "The latest night runner report." },
   { id: "clear", summary: "Reset this chat's session context." },
   { id: "reset", summary: "The same reset, by its plain-English name." },
 ];
