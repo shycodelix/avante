@@ -82,9 +82,15 @@ impl Resources {
     }
     pub fn python(&self) -> PathBuf {
         let candidates: Vec<PathBuf> = if cfg!(windows) {
-            vec![self.python_dir().join("python.exe"), self.python_dir().join("python3.14.exe")]
+            vec![
+                self.python_dir().join("python.exe"),
+                self.python_dir().join("python3.12.exe"),
+            ]
         } else {
-            vec![self.python_dir().join("bin/python3.14"), self.python_dir().join("bin/python3")]
+            vec![
+                self.python_dir().join("bin/python3.12"),
+                self.python_dir().join("bin/python3"),
+            ]
         };
         candidates
             .iter()
@@ -959,7 +965,7 @@ pub fn check_for_update(res: &Resources, data: &UserPaths, current: &str) -> Upd
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ava_core::models::load_fcc;
+    use ava_core::models::{load_fcc, route_guard_with};
 
     #[test]
     fn the_install_layout_resolves_every_tool_inside_the_root_when_variables_are_set() {
@@ -970,7 +976,7 @@ mod tests {
         fs::write(root.join("bin/ava-engine-sidecar"), b"x").unwrap();
         fs::write(root.join("bin/ffmpeg"), b"x").unwrap();
         fs::write(root.join("bin/llama-server"), b"x").unwrap();
-        fs::write(root.join("fcc/bin/python3.14"), b"x").unwrap();
+        fs::write(root.join("fcc/bin/python3.12"), b"x").unwrap();
         fs::write(root.join("certs/cacert.pem"), b"x").unwrap();
         let res = Resources { root: root.clone() };
         for tool in [res.sidecar(), res.ffmpeg(), res.llama_server(), res.python(), res.certs_file()] {
@@ -1018,16 +1024,23 @@ mod tests {
     }
 
     #[test]
-    fn the_chat_call_for_apinex_uses_only_free_ids_and_the_direct_endpoint() {
+    fn the_chat_call_for_a_parked_apinex_route_is_refused_and_a_keyed_fcc_route_builds_a_local_call() {
         let dir = tempfile::tempdir().unwrap();
         let data = UserPaths::new(dir.path().join("data"));
         data.ensure().unwrap();
         save_fcc_key(&data, "apinex", "sk-api-test123456").unwrap();
         let fcc = load_fcc().unwrap();
-        let call = prepare_chat_call(&fcc, &data, "apinex-glm-5.3-flash", "sys", "hello").unwrap();
-        assert!(call.url.contains("apinex") || call.url.contains("http"));
-        assert_eq!(call.body["model"], "free/glm-5.3-flash");
+        // APINEX is parked off by default: a key alone does not open it.
+        let parked = prepare_chat_call(&fcc, &data, "apinex-glm-5.3-flash", "sys", "hello").unwrap_err();
+        assert!(parked.contains("parked off"), "unexpected: {parked}");
+        assert!(route_guard_with(&fcc, fcc.route("apinex-glm-5.3-flash").unwrap(), false).unwrap_err().contains("parked off"));
+        assert!(route_guard_with(&fcc, fcc.route("apinex-glm-5.3-flash").unwrap(), true).is_ok());
+        // No OpenRouter key yet: the lane is not connected.
         let err = prepare_chat_call(&fcc, &data, "glm-5.3-flash", "sys", "hello").unwrap_err();
-        assert!(err.contains("no model lane connected") || err.contains("needs"));
+        assert!(err.contains("no model lane connected"), "unexpected: {err}");
+        save_fcc_key(&data, "openrouter", "sk-or-test123456").unwrap();
+        let call = prepare_chat_call(&fcc, &data, "glm-5.3-flash", "sys", "hello").unwrap();
+        assert!(call.url.contains("127.0.0.1:8082"));
+        assert_eq!(call.body["model"], "open_router/z-ai/glm-5.4");
     }
 }

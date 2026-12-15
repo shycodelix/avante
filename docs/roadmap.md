@@ -6,11 +6,12 @@ file so Freebuff and Freemilk see the same state. The ledger in
 
 ## R-100 — Ava desktop app, everything bundled (in progress)
 
-_Update 2026-12-15:_ core library (`ava-core`), engine sidecar
-(`ava-engine-sidecar`) and the pure Rust egui GUI (`ava-desktop`) are drafted
-with property tests; first CI compile check is running and the lifetime fix in
-the update helper is in. Packaging, clean-install smoke tests and measured
-numbers are next.
+_Update 2026-12-16:_ core, sidecar, GUI, packaging scripts, CI matrix and
+clean-machine smoke scripts are in the tree. The build now pins FCC to its
+Python 3.12 managed runtime, mirrors the parked APINEX lane, fixes the Windows
+Python prefix and macOS dylib signing, and the CI logs print compile errors
+compactly so the next run can close any remaining failures. Measured numbers
+and proof rows are pending a green CI run.
 
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as
 one installer per platform with every runtime dependency inside it. After

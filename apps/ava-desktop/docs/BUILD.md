@@ -3,13 +3,13 @@
 One file per platform, every runtime inside it: Linux `.deb`, macOS `.dmg`,
 Windows NSIS `.exe`. The UI is pure Rust (egui/eframe, no webview); the bundled
 runtimes are the Avante engine sidecar (Rust), Free Claude Code with its own
-CPython 3.14.10 and site-packages, static ffmpeg, llama.cpp `llama-server`,
+CPython 3.12 and site-packages, static ffmpeg, llama.cpp `llama-server`,
 TLS CA certificates and the OFL fonts.
 
 ## Prerequisites (build machine only — none of these run on the user's machine)
 
 - Rust stable 1.92+ (the workspace pins `rust-version = "1.92"`)
-- `uv` 0.13.7+ (only used to fetch Python 3.14.10 and sync the FCC lockfile)
+- `uv` 0.13.7+ (only used to fetch managed Python 3.12 and sync the FCC lockfile)
 - Python 3 (only `scripts/sanitize_python.py`, `scripts/write_manifest.py`,
   `packaging/make_icons.py`; all use the standard library only)
 - Linux: `dpkg-deb`, `tar`, `gzip`, `curl`
@@ -68,7 +68,7 @@ Because the UI is pure Rust there is no WebView2 installer to bundle or run.
 | --- | --- | --- |
 | ffmpeg static | `eugeneware/ffmpeg-static` b6.1.1 `.gz` per platform | sha256 pinned in `stage.sh` / `stage.ps1` |
 | llama.cpp CPU | `ggml-org/llama.cpp` release `b12977` (ubuntu-x64, macos-arm64, macos-x64, win-cpu-x64) | sha256 pinned in the stage scripts |
-| CPython | `uv python install 3.14.10` (python-build-standalone, install_only) | uv verifies its download |
+| CPython | `uv python install 3.12` (python-build-standalone, install_only, managed only) | uv verifies its download |
 | FCC Python packages | `vendor/free-claude-code/uv.lock` via `uv sync --frozen --no-dev --no-install-project` | uv verifies the lock hashes |
 | FCC source | `vendor/free-claude-code/src/free_claude_code` (AGPL-3.0-only, separate process) | repo copy |
 | TLS roots | `assets/cacert.pem` (curl CA bundle) | repo copy, count checked by doctor |

@@ -60,15 +60,23 @@ def main() -> int:
                 os.remove(path)
                 removed += 1
     # Prune standard-library pieces no runtime path needs.
-    for rel in [
-        "python/lib/python3.14/test",
-        "python/lib/python3.14/idlelib",
-        "python/lib/python3.14/tkinter",
-        "python/lib/python3.14/turtledemo",
-        "python/lib/python3.14/ensurepip",
-        "python/share",
-        "python/include",
-    ]:
+    lib_dir = os.path.join(root, "python", "lib")
+    stdlibs = []
+    if os.path.isdir(lib_dir):
+        for name in os.listdir(lib_dir):
+            if name.startswith("python3."):
+                stdlibs.append(os.path.join(lib_dir, name))
+    # Windows puts the standard library under python/Lib.
+    win_lib = os.path.join(root, "python", "Lib")
+    if os.path.isdir(win_lib):
+        stdlibs.append(win_lib)
+    for stdlib in stdlibs:
+        for piece in ["test", "idlelib", "tkinter", "turtledemo", "ensurepip"]:
+            target = os.path.join(stdlib, piece)
+            if os.path.isdir(target):
+                shutil.rmtree(target, ignore_errors=True)
+                removed += 1
+    for rel in ["python/share", "python/include"]:
         target = os.path.join(root, rel)
         if os.path.isdir(target):
             shutil.rmtree(target, ignore_errors=True)

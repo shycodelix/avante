@@ -62,6 +62,10 @@ pub struct Policy {
 pub struct Apinex {
     pub id: String,
     pub name: String,
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(rename = "enableEnv", default)]
+    pub enable_env: String,
     #[serde(rename = "baseUrl")]
     pub base_url: String,
     #[serde(rename = "baseUrlEnv", default)]
@@ -198,14 +202,36 @@ pub fn apinex_guard(config: &FccConfig, model: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// The guard applied to a route: routes on the APINEX provider must point at a
-/// free_policy model, remote providers are unaffected.
-pub fn route_guard(config: &FccConfig, route: &Route) -> Result<(), String> {
+/// True when the parked APINEX lane is switched on for this process. The
+/// registry parks it off by default (`apinex.enabled: false` +
+/// `APINEX_ENABLED=1`), matching `scripts/lib/fcc.js` and the ledger row R-111.
+pub fn apinex_enabled(config: &FccConfig) -> bool {
+    if config.apinex.enabled {
+        return true;
+    }
+    let env = if config.apinex.enable_env.is_empty() { "APINEX_ENABLED" } else { config.apinex.enable_env.as_str() };
+    matches!(std::env::var(env).ok().as_deref(), Some("1") | Some("true") | Some("TRUE") | Some("yes"))
+}
+
+/// The guard applied to a route: APINEX must be enabled (not parked) and must
+/// point at `free/` model ids; remote providers are unaffected. Pure form with
+/// an explicit `apinex_on` so tests never race on process environment.
+pub fn route_guard_with(config: &FccConfig, route: &Route, apinex_on: bool) -> Result<(), String> {
     if route.provider_id == config.apinex.id {
+        if !apinex_on {
+            return Err(format!(
+                "fcc: APINEX is parked off; set {}=1 to enable the free lane",
+                if config.apinex.enable_env.is_empty() { "APINEX_ENABLED" } else { config.apinex.enable_env.as_str() }
+            ));
+        }
         apinex_guard(config, &route.fcc_model)?;
         apinex_guard(config, &route.policy_model)?;
     }
     Ok(())
+}
+
+pub fn route_guard(config: &FccConfig, route: &Route) -> Result<(), String> {
+    route_guard_with(config, route, apinex_enabled(config))
 }
 
 /// A row for the model picker: what the model is for, and what it is not for.
@@ -293,7 +319,14 @@ mod tests {
         assert!(refused.contains("refused APINEX model"));
         assert!(apinex_guard(&fcc, "").is_err());
         for route in &fcc.routes {
-            assert!(route_guard(&fcc, route).is_ok(), "route {} violates the APINEX guard", route.id);
+            assert!(apinex_guard(&fcc, &route.fcc_model).is_ok() || route.provider_id != fcc.apinex.id);
+            if route.provider_id == fcc.apinex.id {
+                assert!(route_guard_with(&fcc, route, true).is_ok(), "route {} violates the APINEX free guard", route.id);
+                let parked = route_guard_with(&fcc, route, false).unwrap_err();
+                assert!(parked.contains("parked off"), "APINEX must be parked off by default: {parked}");
+            } else {
+                assert!(route_guard_with(&fcc, route, false).is_ok());
+            }
         }
     }
 
@@ -301,10 +334,13 @@ mod tests {
     fn the_picker_has_a_hint_on_every_row_and_keeps_free_only() {
         let fcc = load_fcc().unwrap();
         let rows = picker_rows(&fcc);
-        assert!(rows.len() >= 10);
+        // APINEX is parked, so the picker keeps the non-APINEX routes; with
+        // APINEX on there are more. Either way every row has a use hint.
+        assert!(rows.len() >= 4);
         for row in &rows {
             assert!(row.hint.contains("strong") || row.hint.contains("fast") || row.hint.contains("cheap") || row.hint.contains("local"));
             assert!(!row.use_for.is_empty());
+            assert!(row.provider != fcc.apinex.id, "a parked APINEX route reached the picker");
         }
         let policy = load_policy().unwrap();
         assert!(enabled_lanes(&policy).iter().all(|m| m.enabled));

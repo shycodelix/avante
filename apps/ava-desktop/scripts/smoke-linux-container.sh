@@ -58,7 +58,7 @@ mkdir -p /home/tester/fcc-test
 chown -R tester:tester /home/tester/fcc-test
 FCC_OK=0
 F0="$(date +%s%N)"
-su -s /bin/bash tester -c "cd /home/tester/fcc-test && env HOME=/home/tester/fcc-test PYTHONPATH=/usr/lib/ava-desktop/resources/fcc/src:/usr/lib/ava-desktop/resources/fcc/site-packages PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PATH=/usr/lib/ava-desktop/resources/bin:/usr/lib/ava-desktop/resources/fcc/python/bin HOST=127.0.0.1 PORT=8082 FCC_OPEN_BROWSER=false PROXY_AUTH_ENABLED=false MESSAGING_PLATFORM=none VOICE_NOTE_ENABLED=false LOG_LEVEL=INFO MODEL=open_router/z-ai/glm-5.4 MODEL_FALLBACKS=[] OPENROUTER_API_KEY=smoke-test-key /usr/lib/ava-desktop/resources/fcc/python/bin/python3.14 /usr/lib/ava-desktop/resources/fcc/run_fcc.py > /home/tester/fcc-test/fcc.log 2>&1 & echo \$! > /home/tester/fcc-test/pid"
+su -s /bin/bash tester -c "cd /home/tester/fcc-test && env HOME=/home/tester/fcc-test PYTHONPATH=/usr/lib/ava-desktop/resources/fcc/src:/usr/lib/ava-desktop/resources/fcc/site-packages PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PATH=/usr/lib/ava-desktop/resources/bin:/usr/lib/ava-desktop/resources/fcc/python/bin HOST=127.0.0.1 PORT=8082 FCC_OPEN_BROWSER=false PROXY_AUTH_ENABLED=false MESSAGING_PLATFORM=none VOICE_NOTE_ENABLED=false LOG_LEVEL=INFO MODEL=open_router/z-ai/glm-5.4 MODEL_FALLBACKS=[] OPENROUTER_API_KEY=smoke-test-key /usr/lib/ava-desktop/resources/fcc/python/bin/python3.12 /usr/lib/ava-desktop/resources/fcc/run_fcc.py > /home/tester/fcc-test/fcc.log 2>&1 & echo \$! > /home/tester/fcc-test/pid"
 for _ in $(seq 1 90); do
   if su -s /bin/bash tester -c "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8082 && printf \"GET /health HTTP/1.0\\r\\n\\r\\n\" >&3 && head -c 400 <&3'" 2>/dev/null | grep -q '"healthy"'; then
     FCC_OK=1

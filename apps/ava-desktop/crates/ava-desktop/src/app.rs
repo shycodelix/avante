@@ -1104,7 +1104,7 @@ impl AvaApp {
                     RichText::new(format!(
                         "{} · 127.0.0.1:{fcc_port} · {}",
                         if fcc_up { "up" } else if self.fcc_child.is_some() { "starting…" } else { "down" },
-                        "APINEX lanes call api.apinex.bond directly and only with free/ ids"
+                        "APINEX lanes are parked off by default (APINEX_ENABLED=1); free/ ids only when enabled"
                     ))
                     .font(font_ui(13.0))
                     .color(c(theme::INK_DIM)),
@@ -1223,7 +1223,7 @@ impl AvaApp {
             ui.add_space(8.0);
             card(ui, |ui| {
                 ui.label(rt("FCC ROUTES · WITH USE HINTS", 10.0, true, theme::INK_FAINT));
-                ui.label(rt("APINEX accepts only free/ model ids; every row below passes the guard", 8.0, true, theme::INK_FAINT));
+                ui.label(rt("APINEX is parked off by default (APINEX_ENABLED=1); its hard guard accepts only free/ model ids", 8.0, true, theme::INK_FAINT));
                 for row in &rows {
                     let route = routes.iter().find(|r| r.id == row.id);
                     let guard_ok = route.map(|r| route_guard(&self.fcc, r).is_ok()).unwrap_or(false);
@@ -1262,9 +1262,6 @@ impl AvaApp {
                 ui.label(rt("keys live at secrets/fcc.json (0600); values are never shown here", 8.0, true, theme::INK_FAINT));
                 ui.horizontal_wrapped(|ui| {
                     for provider in &providers {
-                        if provider.id == self.fcc.apinex.id && false {
-                            continue;
-                        }
                         let count = keys.get(&provider.id).map(|k| k.len()).unwrap_or(0);
                         let selected = self.key_provider == provider.id;
                         let text = format!("{} ({}){}", provider.name, provider.env, if count > 0 { format!(" · {count} key") } else { String::new() });

@@ -50,9 +50,12 @@ fn exe_suffix(os: &str) -> &'static str {
 pub fn requirements(os: &str) -> Vec<Requirement> {
     let exe = exe_suffix(os);
     let mut python = if os == "windows" {
-        vec!["fcc/python/python.exe".to_string(), "fcc/python/python3.14.exe".to_string()]
+        vec!["fcc/python/python.exe".to_string(), "fcc/python/python3.12.exe".to_string()]
     } else {
-        vec!["fcc/python/bin/python3.14".to_string(), "fcc/python/bin/python3".to_string()]
+        vec![
+            "fcc/python/bin/python3.12".to_string(),
+            "fcc/python/bin/python3".to_string(),
+        ]
     };
     let mut sidecar = vec![format!("bin/ava-engine-sidecar{exe}")];
     let mut ffmpeg = vec![format!("bin/ffmpeg{exe}")];

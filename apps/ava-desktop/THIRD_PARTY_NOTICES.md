@@ -8,7 +8,7 @@ clean machine needs no manual install.
 | --- | --- | --- | --- |
 | Avante engine sidecar | MIT | `bin/ava-engine-sidecar` (built from `crates/avante-engine` and `apps/ava-desktop`) | this repository |
 | Free Claude Code (FCC) | AGPL-3.0-only | `fcc/src/free_claude_code` (separate process, own CPython) | https://github.com/Alishahryar1/free-claude-code |
-| CPython 3.14.10 (python-build-standalone) | PSF-2.0 | `fcc/python` | https://github.com/astral-sh/python-build-standalone |
+| CPython 3.12 (python-build-standalone) | PSF-2.0 | `fcc/python` | https://github.com/astral-sh/python-build-standalone |
 | FCC Python packages | MIT / Apache-2.0 / BSD / PSF-2.0 (see `fcc/site-packages/*.dist-info`) | `fcc/site-packages` | pypi, locked by `vendor/free-claude-code/uv.lock` |
 | FFmpeg static build | GPL-3.0-or-later (eugeneware/ffmpeg-static b6.1.1) | `bin/ffmpeg` | https://github.com/eugeneware/ffmpeg-static |
 | llama.cpp (`llama-server`) | MIT | `bin/llama-server` (+ its shared libs) | https://github.com/ggml-org/llama.cpp |

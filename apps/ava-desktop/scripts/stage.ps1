@@ -64,15 +64,18 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
   Invoke-RestMethod https://astral.sh/uv/install.ps1 | Invoke-Expression
   $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
 }
-Say "uv python install 3.14.10"
-uv python install 3.14.10
+Say "uv python install 3.12"
+uv python install 3.12
 if ($LASTEXITCODE -ne 0) { throw "uv python install failed" }
 Say "uv sync vendor/free-claude-code"
 $env:UV_PROJECT_ENVIRONMENT = "$Work\fcc-venv"
+$env:UV_PYTHON_PREFERENCE = "only-managed"
+$env:UV_PYTHON = "3.12"
 uv sync --frozen --no-dev --no-install-project --project "$Repo\vendor\free-claude-code"
 if ($LASTEXITCODE -ne 0) { throw "uv sync failed" }
-$basePy = (uv python find 3.14.10).Trim()
-$pyPrefix = Split-Path -Parent (Split-Path -Parent $basePy)
+$basePy = (uv python find 3.12).Trim()
+# Windows python-build-standalone puts python.exe at the prefix root.
+$pyPrefix = Split-Path -Parent $basePy
 Say "bundling CPython from $pyPrefix"
 New-Item -ItemType Directory -Force -Path "$Res\fcc\python" | Out-Null
 Copy-Item -Recurse -Force "$pyPrefix\*" "$Res\fcc\python\"

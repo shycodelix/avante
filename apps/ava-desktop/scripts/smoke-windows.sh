@@ -16,8 +16,8 @@ for t in node python python3 ffmpeg; do
 done
 EXE_WIN="$(cygpath -w "$EXE")"
 T0="$(date +%s%3N 2>/dev/null || echo $(( $(date +%s) * 1000 )))"
-# /S is the NSIS silent install. Wait for it to finish.
-if ! cmd.exe /c "\"$EXE_WIN\" /S"; then echo "installer failed"; exit 1; fi
+# /S is the NSIS silent install. start /wait keeps the shell until it finishes.
+if ! powershell.exe -NoProfile -Command "Start-Process -FilePath '$EXE_WIN' -ArgumentList '/S' -Wait"; then echo "installer failed"; exit 1; fi
 T1="$(date +%s%3N 2>/dev/null || echo $(( $(date +%s) * 1000 )))"
 INSTALL_MS=$(( T1 - T0 ))
 INSTDIR="$(cygpath -u "$LOCALAPPDATA")/Ava Desktop"

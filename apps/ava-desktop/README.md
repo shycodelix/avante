@@ -13,7 +13,7 @@ installer per platform with every runtime inside it. Free and open source only.
   macOS), global hotkey (`Ctrl+Shift+Space`), desktop notifications, background
   auto-update download with bundled CA roots.
 - **Bundled**: Avante engine sidecar (Rust), Free Claude Code router with its
-  own CPython 3.14.10 + site-packages (AGPL, separate process), static ffmpeg,
+  own CPython 3.12 + site-packages (AGPL, separate process), static ffmpeg,
   llama.cpp `llama-server`, TLS CA roots, fonts. No first-run download.
 - **Offline**: chat turns, memory notes and offline recall, sessions, watchers,
   connected-apps registry and settings work with no network and no model key.

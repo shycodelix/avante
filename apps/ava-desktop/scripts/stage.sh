@@ -97,14 +97,26 @@ chmod +x "$RES/bin/llama-server"
 # Shared libraries that ship beside llama-server travel with it.
 find "$LLAMA_DIR" -maxdepth 2 -type f \( -name 'lib*.so*' -o -name '*.dylib' \) -exec cp {} "$RES/bin/" \;
 if [ "$PLATFORM" = "macos" ]; then
-  for dylib in "$RES"/bin/*.dylib; do
-    [ -e "$dylib" ] || continue
-    install_name_tool -id "@loader_path/$(basename "$dylib")" "$dylib" 2>/dev/null || true
+  # Point llama-server and every bundled dylib at their neighbours in bin/, then
+  # ad-hoc sign each Mach-O so arm64 macOS runs them (install_name_tool breaks
+  # the linker's signature).
+  for target in "$RES/bin"/*; do
+    [ -f "$target" ] || continue
+    case "$target" in *.dylib) ;; *) continue ;; esac
+    install_name_tool -id "@loader_path/$(basename "$target")" "$target" 2>/dev/null || true
   done
-  install_name_tool -add_rpath "@executable_path" "$RES/bin/llama-server" 2>/dev/null || true
-  for dylib in "$RES"/bin/*.dylib; do
-    [ -e "$dylib" ] || continue
-    install_name_tool -change "$(basename "$dylib")" "@loader_path/$(basename "$dylib")" "$RES/bin/llama-server" 2>/dev/null || true
+  for target in "$RES/bin/llama-server" "$RES"/bin/*.dylib; do
+    [ -f "$target" ] || continue
+    otool -L "$target" 2>/dev/null | tail -n +2 | awk '{print $1}' | while read -r dep; do
+      depbase="$(basename "$dep")"
+      if [ -f "$RES/bin/$depbase" ] && [ "$dep" != "@loader_path/$depbase" ]; then
+        install_name_tool -change "$dep" "@loader_path/$depbase" "$target" 2>/dev/null || true
+      fi
+    done
+  done
+  for exe in "$RES/bin/ava-engine-sidecar" "$RES/bin/ffmpeg" "$RES/bin/llama-server" "$RES"/bin/*.dylib; do
+    [ -f "$exe" ] || continue
+    codesign --force --sign - "$exe" >/dev/null 2>&1 || true
   done
 fi
 if [ "$PLATFORM" = "linux" ]; then
@@ -127,14 +139,16 @@ if ! command -v uv >/dev/null 2>&1; then
   curl -LsSf https://astral.sh/uv/install.sh | sh
   export PATH="$HOME/.local/bin:$PATH"
 fi
-say "uv python install 3.14.10"
-uv python install 3.14.10
+export UV_PYTHON_PREFERENCE=only-managed
+say "uv python install 3.12"
+uv python install 3.12
 say "uv sync vendor/free-claude-code (frozen, no dev, no project install)"
-UV_PROJECT_ENVIRONMENT="$WORK/fcc-venv" uv sync --frozen --no-dev --no-install-project --project "$REPO/vendor/free-claude-code"
+UV_PYTHON=3.12 UV_PROJECT_ENVIRONMENT="$WORK/fcc-venv" uv sync --frozen --no-dev --no-install-project --project "$REPO/vendor/free-claude-code"
 
-BASE_PY="$(uv python find 3.14.10)"
+BASE_PY="$(uv python find 3.12)"
 PY_PREFIX="$(dirname "$(dirname "$BASE_PY")")"
 say "bundling CPython from $PY_PREFIX"
+mkdir -p "$RES/fcc/python"
 cp -a "$PY_PREFIX/." "$RES/fcc/python/"
 SP="$(find "$WORK/fcc-venv" -type d -name site-packages | head -1)"
 if [ -z "$SP" ]; then echo "stage: FCC site-packages not found" >&2; exit 1; fi
@@ -142,12 +156,14 @@ cp -a "$SP/." "$RES/fcc/site-packages/"
 cp -a "$REPO/vendor/free-claude-code/src/free_claude_code" "$RES/fcc/src/free_claude_code"
 cp "$ROOT/packaging/fcc/run_fcc.py" "$RES/fcc/run_fcc.py"
 python3 "$ROOT/scripts/sanitize_python.py" "$RES/fcc"
-# Drop static archives and pip wheels caches the runtime never needs.
+# Drop static archives and caches the runtime never needs.
 find "$RES/fcc" -type f \( -name '*.a' -o -name '*.pyc' -o -name '*.pyo' \) -delete
-rm -rf "$RES/fcc/python/lib/python3.14/site-packages" 2>/dev/null || true
+for sp_dir in "$RES"/fcc/python/lib/python3.*/site-packages; do
+  [ -d "$sp_dir" ] && rm -rf "$sp_dir"
+done
 
 # Verify the bundled python exists where the manifest expects it.
-if [ ! -x "$RES/fcc/python/bin/python3.14" ] && [ ! -x "$RES/fcc/python/bin/python3" ]; then
+if [ ! -x "$RES/fcc/python/bin/python3.12" ] && [ ! -x "$RES/fcc/python/bin/python3" ]; then
   echo "stage: bundled python not found under $RES/fcc/python/bin" >&2
   ls -la "$RES/fcc/python/bin" >&2 || true
   exit 1
