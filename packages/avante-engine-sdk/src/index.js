@@ -63,3 +63,8 @@ export * from "./fcc.js";
 export * from "./artifacts.js";
 export * from "./sandbox.js";
 export * from "./video-edit.js";
+export * from "./feeds.js";
+export * from "./ava-index.js";
+export * from "./lessons.js";
+export * from "./self-improve.js";
+export * from "./rules-file.js";

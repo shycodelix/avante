@@ -51,6 +51,7 @@ import { createNightStore, replayLines } from "./lib/night-store.mjs";
 import { buildAgentPrompt, connectedLogins, createNightLaneRunner } from "./lib/night-lanes.mjs";
 import { collectSources } from "./lib/night-sources.mjs";
 import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store.mjs";
+import { nightSelfImprove } from "./lib/self-improve-runner.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOME = process.env.HOME || homedir();
@@ -90,6 +91,30 @@ export async function runRealNight({ config = {}, root = ROOT, home = HOME, now 
   const wakeAt = nextWakeAt(startedAt, cfg.wake);
   const day = manilaStamp(startedAt);
   const store = createNightStore({ out: cfg.out, home, now });
+  const landed = [];
+  const asked = [];
+  const selfImproveStep = async () => {
+    try {
+      const out = await nightSelfImprove({
+        root,
+        day,
+        now: now(),
+        deadline: wakeAt,
+        cap: Number(cfg.dailyCap) || undefined,
+        secrets: [],
+        ...(spawn ? { spawn } : {}),
+      });
+      if (out.entry) landed.push(out.entry);
+      if (out.asked) asked.push(out.asked);
+      if (out.line) store.appendEvent(day, { type: "self-improve", action: out.action, line: out.line, sha: out.sha || "" });
+      return out;
+    } catch (error) {
+      const line = `self-improve stopped: ${String(error?.message || error).slice(0, 160)}`;
+      asked.push(line);
+      store.appendEvent(day, { type: "self-improve", action: "error", line });
+      return { landed: false, action: "error", line };
+    }
+  };
   const setStatus = (patch) => {
     try {
       mkdirSync(store.nightDir(day), { recursive: true });
@@ -117,10 +142,11 @@ export async function runRealNight({ config = {}, root = ROOT, home = HOME, now 
     if (index) picked = pickTonight({ ranked: mined.ranked, choose: () => ({ index, why: `picked by ${pickerLane.id} from ${mined.ranked.length} ranked ideas` }) });
   }
   if (!picked.idea) {
-    store.rewriteReport(day, renderReportMd({ day, wake: cfg.wake, tasks: [], assumptions: [], morning: [], lanes: lanes.map((lane) => lane.id), ended: "no ideas" }));
+    const improve = await selfImproveStep();
+    store.rewriteReport(day, renderReportMd({ day, wake: cfg.wake, tasks: [], assumptions: [], morning: [], lanes: lanes.map((lane) => lane.id), ended: "no ideas", landed: [...landed], asked: [...asked] }));
     setStatus({ running: false, ended: "no ideas" });
     store.appendEvent(day, { type: "end", reason: "no ideas" });
-    return { ended: "no ideas", day, picked: null, saves: [] };
+    return { ended: "no ideas", day, picked: null, saves: [], landed: [...landed], asked: [...asked], selfImprove: improve };
   }
   const slug = slugifyTask(picked.idea.text);
   const dir = store.taskDir(day, slug);
@@ -161,6 +187,8 @@ export async function runRealNight({ config = {}, root = ROOT, home = HOME, now 
     tasks: [{ slug, idea: picked.idea.text, why: picked.why, status, lane: laneId || task.lane || "", dir, files: [...filesTouched], ...extra }],
     assumptions: grilled.assumptions,
     morning: grilled.morning,
+    landed: [...landed],
+    asked: [...asked],
   });
   const night = await runNight({
     config: { ...cfg, wakeAt },
@@ -231,10 +259,11 @@ export async function runRealNight({ config = {}, root = ROOT, home = HOME, now 
     wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     onEvent: (event) => store.appendEvent(day, event),
   });
+  const improve = await selfImproveStep();
   store.rewriteReport(day, reportFor(pickedTask[0], "in progress", "", { status: night.ended === "finished" || night.tasks[0]?.status === "done" ? "done" : "in progress" }));
   store.appendEvent(day, { type: "end", reason: night.ended });
   setStatus({ running: false, ended: night.ended });
-  return { ended: night.ended, day, picked, dir, saves: night.saves, events: night.events };
+  return { ended: night.ended, day, picked, dir, saves: night.saves, events: night.events, landed: [...landed], asked: [...asked], selfImprove: improve };
 }
 
 function execGitList(dir, args) {

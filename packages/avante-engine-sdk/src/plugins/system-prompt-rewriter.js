@@ -9,6 +9,8 @@
 
 import { NOTE_CAP, promptBlock } from "../recall.js";
 import { KEEP_TURNS, threadBlock } from "../thread.js";
+import { rulesBlock } from "../rules-file.js";
+import { lessonBlock } from "../lessons.js";
 
 const SURFACES = ["telegram", "terminal", "ci"];
 
@@ -36,17 +38,25 @@ export const systemPromptRewriter = {
         cap = NOTE_CAP,
         thread = "",
         keep = KEEP_TURNS,
+        rules = "",
+        lessons = "",
       } = {}) {
         if (!SURFACES.includes(surface)) throw new Error(`unknown surface ${surface}`);
         const block = promptBlock(notes, { cap });
         // The thread: the latest fold plus the last K turns, so a restart
         // continues the same conversation instead of starting a new one.
         const turns = threadBlock(thread, { keep });
+        // The user's standing rules and the tips from earlier jobs travel on
+        // every turn. Rules come first; lessons are tips, never commands.
+        const rulesText = rulesBlock(rules);
+        const lessonText = lessonBlock(lessons);
         // One list, then one filter: a named boilerplate phrase is dropped
         // wherever it lands. The old loop walked the lines backwards instead.
         const sections = [
           `surface: ${surface}`,
           `task: ${task}`,
+          rulesText,
+          lessonText,
           block,
           turns,
           skills.length ? `skills: ${skills.join(", ")}` : "",
@@ -54,7 +64,7 @@ export const systemPromptRewriter = {
           schema ? `output: ${schema}` : "",
         ];
         const text = sections.filter((section) => section && !boilerplate.some((phrase) => section.includes(phrase))).join("\n");
-        return { family, surface, text, noteBlock: block, noteBytes: bytes(block), threadBlock: turns };
+        return { family, surface, text, noteBlock: block, noteBytes: bytes(block), threadBlock: turns, rulesBlock: rulesText, lessonBlock: lessonText };
       },
     };
   },

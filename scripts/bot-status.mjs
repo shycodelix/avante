@@ -26,6 +26,8 @@ import { contextFromSources, jobsFrom, taskFrom } from "../packages/avante-engin
 import { FACTS_PATH, notesForStatus } from "../packages/avante-engine-sdk/src/recall.js";
 import { THREAD_DIR, threadForStatus, threadPath } from "../packages/avante-engine-sdk/src/thread.js";
 import { PROJECTS_PATH, liveProjects, projectsForStatus } from "../packages/avante-engine-sdk/src/projects.js";
+import { ANDREW_RULES_PATH, rulesForStatus } from "../packages/avante-engine-sdk/src/rules-file.js";
+import { LESSONS_JOURNAL_PATH, lessonState } from "../packages/avante-engine-sdk/src/lessons.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const STATUS_NAME = "status.json";
@@ -145,6 +147,9 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } = 
     // its name and its byte count are published, never its contents.
     projects: projectsForStatus(readIfPresent(join(root, PROJECTS_PATH))),
     jobs: jobsIn(root),
+    // The user's rules read on every turn, and the tips from earlier jobs.
+    rules: rulesForStatus(readIfPresent(join(root, ANDREW_RULES_PATH))),
+    lessons: lessonState(readIfPresent(join(root, LESSONS_JOURNAL_PATH))).lessons.slice(-20),
   };
 }
 
