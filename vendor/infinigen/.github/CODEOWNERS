@@ -1,0 +1,16 @@
+# Core project setup and public API: araistrick or jiadeng must approve.
+# Everything else only needs the infinigen-reviewers approvals from the main ruleset.
+
+**/.* @araistrick @jiadeng
+.github/ @araistrick @jiadeng
+.gitmodules @araistrick @jiadeng
+pyproject.toml @araistrick @jiadeng
+uv.lock @araistrick @jiadeng
+.pre-commit-config.yaml @araistrick @jiadeng
+LICENSE @araistrick @jiadeng
+Dockerfile @araistrick @jiadeng
+Makefile @araistrick @jiadeng
+setup.py @araistrick @jiadeng
+scripts/install/ @araistrick @jiadeng
+src/infinigen2/__init__.py @araistrick @jiadeng
+src/infinigen/__init__.py @araistrick @jiadeng
