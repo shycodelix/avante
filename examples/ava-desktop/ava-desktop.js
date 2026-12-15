@@ -3,6 +3,7 @@
    `packages/avante-engine-sdk/src/ava-desktop.js`. No network, no key. */
 
 import { DESKTOP_TABS, desktopView } from "../../packages/avante-engine-sdk/src/ava-desktop.js";
+import { VIDEO_SKILL_BOT } from "../../packages/avante-engine-sdk/src/video-edit.js";
 
 const NOW = Date.parse("2026-12-16T12:00:00+08:00");
 
@@ -11,6 +12,7 @@ const SESSIONS = [
   { id: "ava-parity", title: "Ava parity pass", project: "avante", chat: "main", updatedAt: NOW - 2 * 3600000 },
   { id: "shop-card", title: "Shop approval card", project: "avante", chat: "shop", updatedAt: NOW - 26 * 3600000 },
   { id: "site-brief", title: "Site brief", project: "shycodelix-site", updatedAt: NOW - 3 * 86400000 },
+  { id: "video-editing", title: "Video editing — clipfarm", project: "clipfarm", chat: "video", updatedAt: NOW - 5 * 60000 },
   { id: "tg", title: "@avanteenginebot", kind: "telegram", updatedAt: NOW - 12 * 60000 },
 ];
 
@@ -22,6 +24,7 @@ const JOBS = [
 const BOTS = [
   { id: "ava", name: "Ava", handle: "@ava", scope: "Everything on this desk", model: "local-qwen4" },
   { id: "ava-ops", name: "AvaOps", handle: "@avaops", scope: "Ops, run of show, broadcast", model: "glm-5.4" },
+  VIDEO_SKILL_BOT,
 ];
 
 const LANES = [

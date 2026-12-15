@@ -132,7 +132,7 @@ test("no paid or licence-barred dependency enters the build", () => {
   assert.doesNotMatch(clipCargo, /remotion/i);
   assert.match(clipCargo, /license\s*=\s*"MIT"/);
   const allowedCrates = new Set(["anyhow", "avante-engine", "serde", "serde_json", "chrono", "uuid", "clap", "dirs", "regex", "ureq", "egui", "eframe", "image", "tempfile"]);
-  const workspaceDeps = /^\[workspace\.dependencies\]([\s\S]*?)(?=^\[|$)/m.exec(clipCargo);
+  const workspaceDeps = /(?:^|\n)\[workspace\.dependencies\]([\s\S]*?)(?=\n\[|$)/.exec(clipCargo);
   assert.ok(workspaceDeps, "clipfarm declares its dependencies in one table");
   const names = [...workspaceDeps[1].matchAll(/^\s*([a-zA-Z0-9_-]+)\s*=/gm)].map((match) => match[1]);
   assert.ok(names.length >= 8, `expected clipfarm dependencies, got ${names.join(", ")}`);
