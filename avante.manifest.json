@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "5544a663d599a6dc197c45bd492c0eee4ea42c80"
+    "commit": "0835b646adef360c68ae0b60cfa4b48affc0df1e"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "f175b4b7fc030a1dd19850760a6b1f85913da3ab6302d509c90e285226a71a60",
+    "sha256": "5820865b2a59d0d5079eb46877f85ea199e92bf4451c3a27f997663e392959ea",
     "modules": [
       "index",
       "absorb-ledger",
@@ -131,12 +131,15 @@
       "authority",
       "ava-agent",
       "ava-browse",
+      "ava-desktop",
       "ava-learning",
       "ava-python-browser",
       "ava-secrets",
       "ava-stops",
+      "ava-voice",
       "browse-session",
       "captions",
+      "cards",
       "chats",
       "compaction",
       "core",
@@ -178,7 +181,8 @@
       "web",
       "whisper",
       "worker",
-      "worker-host"
+      "worker-host",
+      "workspots"
     ]
   }
 }
