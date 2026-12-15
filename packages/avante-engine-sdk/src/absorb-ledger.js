@@ -6,7 +6,7 @@
    capture tools that may not be adopted until a bundle-size check passes).
    --------------------------------------------------------------------------- */
 
-export const ABSORB_LINK_COUNT = 46;
+export const ABSORB_LINK_COUNT = 49;
 
 /** Licences that may be copied or adapted into this MIT repository. */
 export const PERMISSIVE_ABSORB_LICENCES = Object.freeze([
@@ -30,7 +30,7 @@ function stringList(value) {
   return Array.isArray(value) && value.length > 0 && value.every(nonEmptyString);
 }
 
-/** Validate the 46-row ledger. Throws on the first rule broken. */
+/** Validate the 49-row ledger. Throws on the first rule broken. */
 export function validateAbsorbLedger(doc) {
   if (!doc || typeof doc !== "object" || !Array.isArray(doc.rows)) throw new Error("absorb ledger has no rows array");
   if (doc.rows.length !== ABSORB_LINK_COUNT) throw new Error(`absorb ledger has ${doc.rows.length} rows, expected ${ABSORB_LINK_COUNT}`);

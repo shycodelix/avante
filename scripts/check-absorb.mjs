@@ -2,7 +2,7 @@
 /* ---------------------------------------------------------------------------
    check-absorb — the absorb pass's invariants, checked against the tree.
 
-     1. The ledger has one row per link (46), a pinned commit, an SPDX id,
+     1. The ledger has one row per link, a pinned commit, an SPDX id,
         taken/skipped/speed fields, and only permissive licences copy files.
      2. Every copied file exists, and each copied repo has a ledger row.
      3. No restricted/paid licence is in licenses.json.
