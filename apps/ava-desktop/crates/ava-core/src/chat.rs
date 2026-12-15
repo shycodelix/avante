@@ -175,6 +175,17 @@ impl ChatEngine {
         Ok(ChatReply { user_turn_id, reply_turn_id: reply_id, reply: text, used_model })
     }
 
+    /// Append an Ava turn from something that is not a reply to a user message,
+    /// such as a watcher wake. The words are flattened to one line.
+    pub fn append_watch_turn(&mut self, text: &str, day: &str) -> Result<(), String> {
+        let flat = text.trim().replace(['\n', '\r'], " ");
+        if flat.is_empty() {
+            return Ok(());
+        }
+        self.thread.append_turn("ava", "assistant", day, &flat)?;
+        Ok(())
+    }
+
     /// Fold the thread when it has grown past `keep`, returning whether a new
     /// fold line was written.
     pub fn compact(&mut self, keep: usize, day: &str) -> Result<bool, String> {

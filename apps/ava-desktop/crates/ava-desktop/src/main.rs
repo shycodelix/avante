@@ -1,0 +1,106 @@
+mod app;
+mod process;
+
+use ava_core::paths::UserPaths;
+use std::io::Write;
+use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
+use std::time::Instant;
+
+fn print_json(value: &impl serde::Serialize) {
+    match serde_json::to_string_pretty(value) {
+        Ok(text) => println!("{text}"),
+        Err(e) => eprintln!("ava-desktop: cannot print JSON: {e}"),
+    }
+}
+
+fn main() {
+    let started = Instant::now();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let data = UserPaths::discover();
+    let res = process::Resources::discover();
+
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("ava-desktop {} — Ava for the desktop", ava_core::VERSION);
+        println!("usage: ava-desktop [--doctor] [--smoke-chat <text>] [--version]");
+        println!("  --doctor            check every bundled runtime and exit with JSON");
+        println!("  --smoke-chat TEXT   launch, send one message through the composer, print the result and exit");
+        return;
+    }
+    if args.iter().any(|a| a == "--version") {
+        println!("ava-desktop {} ({})", ava_core::VERSION, process::os_name());
+        return;
+    }
+
+    if let Err(e) = data.ensure() {
+        eprintln!("ava-desktop: cannot create the user data folder: {e}");
+        std::process::exit(1);
+    }
+    // Keep any library cache or temp file inside the user data folder too.
+    std::env::set_var("TMPDIR", data.tmp_dir());
+    std::env::set_var("TMP", data.tmp_dir());
+    std::env::set_var("TEMP", data.tmp_dir());
+    std::env::set_var("XDG_CACHE_HOME", data.cache_dir());
+    std::env::set_var("XDG_CONFIG_HOME", data.root().join("config"));
+    std::env::set_var("XDG_DATA_HOME", data.root().join("share"));
+    std::env::set_var("MESA_SHADER_CACHE_DIR", data.cache_dir().join("mesa"));
+    std::env::set_var("__GL_SHADER_DISK_CACHE_PATH", data.cache_dir().join("gl"));
+
+    if args.iter().any(|a| a == "--doctor") {
+        let report = process::doctor(&res, &data);
+        print_json(&report);
+        std::process::exit(if report.ok { 0 } else { 2 });
+    }
+
+    let smoke_text = args
+        .iter()
+        .position(|a| a == "--smoke-chat")
+        .and_then(|at| args.get(at + 1))
+        .cloned();
+    if let Some(text) = &smoke_text {
+        let report = process::doctor(&res, &data);
+        if !report.ok {
+            eprintln!("smoke: doctor failed: {}", report.problems.join(" | "));
+            println!("smoke: failed before launch: {}", report.problems.join(" | "));
+            let _ = std::io::stdout().flush();
+            std::process::exit(1);
+        }
+        println!("smoke: doctor ok ({} checks)", report.checks.len());
+    }
+
+    let mut app = match app::AvaApp::open(data, res, smoke_text.clone()) {
+        Ok(app) => app,
+        Err(e) => {
+            eprintln!("ava-desktop: {e}");
+            std::process::exit(1);
+        }
+    };
+    app.started_at = started;
+    let smoke_ok = Arc::new(AtomicBool::new(false));
+    app.smoke_ok = Some(smoke_ok.clone());
+    let icon = app::icon_data();
+
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_title("Ava")
+            .with_inner_size(egui::vec2(1120.0, 760.0))
+            .with_min_inner_size(egui::vec2(840.0, 560.0))
+            .with_icon(Arc::new(icon))
+            .with_app_id("com.shycodelix.ava"),
+        persist_window: false,
+        ..Default::default()
+    };
+    let run = eframe::run_native(
+        "Ava",
+        options,
+        Box::new(move |cc| Ok(Box::new(app.attach(cc)))),
+    );
+    if let Err(e) = run {
+        eprintln!("ava-desktop: window failed: {e}");
+        std::process::exit(1);
+    }
+    if smoke_text.is_some() && !smoke_ok.load(std::sync::atomic::Ordering::SeqCst) {
+        eprintln!("smoke: app closed before the smoke message was sent");
+        std::process::exit(1);
+    }
+}

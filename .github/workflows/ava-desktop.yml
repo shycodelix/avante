@@ -1,15 +1,26 @@
 name: ava-desktop
 
-# Placeholder while the desktop pass is being written; replaced with the real
-# build + clean-install matrix before this pass ends.
 on:
+  push:
+    branches: [master]
+    paths:
+      - "apps/ava-desktop/**"
+      - ".github/workflows/ava-desktop.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  placeholder:
+  rust-check:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "ava-desktop workflow placeholder"
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the desktop workspace and run its tests
+        working-directory: apps/ava-desktop
+        run: |
+          cargo test --workspace
+          cargo build --release -p ava-desktop -p ava-engine-sidecar
