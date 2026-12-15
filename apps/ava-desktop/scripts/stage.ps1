@@ -35,8 +35,10 @@ Copy-Item "$Root\THIRD_PARTY_NOTICES.md" "$Res\THIRD_PARTY_NOTICES.md"
 python "$Root\packaging\make_icons.py" --out "$Res\icons"
 
 # Rust binaries
-Say "cargo build --release"
-cargo build --release --manifest-path "$Root\Cargo.toml" -p ava-desktop -p ava-engine-sidecar
+Say "cargo build --release (ava-desktop with wgpu, ava-engine-sidecar)"
+cargo build --release --manifest-path "$Root\Cargo.toml" -p ava-desktop --features wgpu-render
+if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
+cargo build --release --manifest-path "$Root\Cargo.toml" -p ava-engine-sidecar
 if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 Copy-Item "$Root\target\release\ava-engine-sidecar.exe" "$Res\bin\ava-engine-sidecar.exe"
 

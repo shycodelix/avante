@@ -80,7 +80,8 @@ fn main() {
     app.smoke_ok = Some(smoke_ok.clone());
     let icon = app::icon_data();
 
-    let options = eframe::NativeOptions {
+    #[allow(unused_mut)]
+    let mut options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("Ava")
             .with_inner_size(egui::vec2(1120.0, 760.0))
@@ -90,6 +91,10 @@ fn main() {
         persist_window: false,
         ..Default::default()
     };
+    #[cfg(feature = "wgpu-render")]
+    {
+        options.renderer = eframe::Renderer::Wgpu;
+    }
     let run = eframe::run_native(
         "Ava",
         options,

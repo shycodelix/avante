@@ -9,6 +9,12 @@ description = "Ava for the desktop: a pure Rust UI (egui/eframe, no webview), bu
 name = "ava-desktop"
 path = "src/main.rs"
 
+[features]
+# Windows builds enable wgpu so the window opens on Direct3D 12 (including the
+# WARP software adapter) when the machine has no OpenGL 2.0+ driver; other
+# platforms keep the smaller glow renderer.
+wgpu-render = ["eframe/wgpu"]
+
 [dependencies]
 ava-core = { path = "../ava-core" }
 eframe = { version = "=0.33.3", default-features = false, features = ["glow", "x11", "wayland", "default_fonts"] }

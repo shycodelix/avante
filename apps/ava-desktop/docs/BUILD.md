@@ -1,7 +1,9 @@
 # Build the Ava desktop installers
 
 One file per platform, every runtime inside it: Linux `.deb`, macOS `.dmg`,
-Windows NSIS `.exe`. The UI is pure Rust (egui/eframe, no webview); the bundled
+Windows NSIS `.exe`. The UI is pure Rust (egui/eframe, no webview); Windows is
+built with the `wgpu-render` feature (Direct3D 12) while Linux and macOS use
+glow (OpenGL); the bundled
 runtimes are the Avante engine sidecar (Rust), Free Claude Code with its own
 CPython 3.12 and site-packages, static ffmpeg, llama.cpp `llama-server`,
 TLS CA certificates and the OFL fonts.

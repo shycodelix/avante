@@ -5,7 +5,9 @@ installer per platform with every runtime inside it. Free and open source only.
 
 - **UI**: pure Rust with egui/eframe 0.33 — no WebView, no WebKitGTK, no
   WebView2 installer. Warm paper, dark ink, one mint signal, DM Sans + Silkscreen
-  (OFL), the Desktop OS tokens, corner labels and motion that stays on.
+  (OFL), the Desktop OS tokens, corner labels and motion that stays on. Windows
+  draws through Direct3D 12 (wgpu, with the WARP software adapter), Linux and
+  macOS through OpenGL (glow).
 - **Screens**: Chat (one endless thread with memory), Sessions, Bots, Models
   (picker with use hints, modes and effort, APINEX free-only guard), Watchers &
   schedules, Connected apps, Settings.

@@ -60,5 +60,8 @@ journal, memory facts, watchers, secrets, logs, caches and downloaded updates.
   and nothing is downloaded on first run. Offline chat, memory, sessions,
   watchers, connected-apps registry and settings work with no model at all.
 - A webview. The UI is egui/eframe drawn natively; there is no WebView2,
-  WebKitGTK or system browser dependency.
+  WebKitGTK or system browser dependency. Linux and macOS draw with OpenGL
+  (glow); Windows builds draw with Direct3D 12 (egui/wgpu, including the WARP
+  software adapter), so the window opens even when no OpenGL 2.0+ driver is
+  installed.
 - A Node runtime. Nothing in the app is JavaScript.

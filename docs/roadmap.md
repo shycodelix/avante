@@ -34,8 +34,12 @@ llama-server missing libllama-common.so.1, so stage.sh now copies every
 lib*.so* / *.dylib from the whole llama archive (dereferencing symlinks) and
 stage.ps1 copies every DLL from the llama zip. The thread fold summary now
 keeps open questions (split_inclusive), the memory test counts its three fact
-records, and the process layout test creates its certs folder. Measured numbers
-and proof rows are pending a green CI run.
+records, and the process layout test creates its certs folder. The Windows
+smoke installed the NSIS exe in 25,192 ms and doctor passed 20 checks, then the
+window hit `egui_glow requires opengl 2.0+` on the runner's basic display
+adapter; Windows is now built with the `wgpu-render` feature (eframe/wgpu,
+Direct3D 12 with WARP fallback) while Linux and macOS keep glow. Measured
+numbers and proof rows are pending a green CI run.
 
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as
 one installer per platform with every runtime dependency inside it. After
