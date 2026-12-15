@@ -155,7 +155,7 @@ before this merge.
 - Vendored skills are loaded from their `vendor/.../SKILL.md` paths as-is; no
 Markdown or code from the four repos is copied into Avante's source tree.
 
-## R-115 — Absorb TubeLab YouTube research skills (in progress)
+## R-115 — Absorb TubeLab YouTube research skills (done)
 
 Goal: absorb `TubeLabHQ/youtube-research-skills` (MIT) whole under
 `vendor/youtube-research-skills` at a fixed `main` commit, without copying any
