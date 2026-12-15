@@ -1,0 +1,875 @@
+diff --git a/docs/ava-reminders.md b/docs/ava-reminders.md
+index 83f8b4e5..dd46dc26 100644
+--- a/docs/ava-reminders.md
++++ b/docs/ava-reminders.md
+@@ -45,6 +45,16 @@ node scripts/ava-remind.mjs "/remind 8:00pm standup"     the Telegram text
+ same run. `--check` reads the journal and fails when a line is malformed or a
+ slot is fired twice. `--list` says the next slot in Manila time.
+ 
++A reminder may carry a `prompt` written when it was set (`--prompt "…"`). The
++reminder record keeps both: the short `text` a person reads and the `prompt`
++Ava is woken with. `reminderWakeText()` returns the prompt first, then the
++reminder and its Manila time; a reminder without a prompt keeps the plain
++`Reminder: …` line. Every `--add` answer includes the next fire in Manila time
++(`r-000001 set: …; next 2026-12-16 15:00 Manila`), and `addReminder()` returns
++`next` as a Manila instant so a caller never has to guess. For a repeating
++cron line the next fire is the next Manila cron slot after `now`, strictly in
++the future.
++
+ ## The heartbeat
+ 
+ The `*/30 * * * *` beat runs `node scripts/heartbeat.mjs plan`, and `plan` now
+diff --git a/docs/ava-watchers.md b/docs/ava-watchers.md
+index 8d69f9ad..f5b676aa 100644
+--- a/docs/ava-watchers.md
++++ b/docs/ava-watchers.md
+@@ -27,11 +27,44 @@ Buffy could be woken by nothing at all. Ava can now too.
+   through `finishOrder()` and `node scripts/bot-order.mjs --finish <id> <exit>`,
+   not on the next beat. The wake carries the order's last reply.
+ - **schedule** — `spec` is the same five-field cron the jobs use, read in
+-  Asia/Manila. Two beats in one minute are one wake.
++  Asia/Manila. Two beats in one minute are one wake. `addWatcher()` returns
++  `next`, the next Manila instant the cron names, and `--add-schedule` prints
++  it in Manila time; `nextWatchFire()` answers the same question for a stored
++  watcher.
+ - **command** — `spec` is a shell command. The beat starts it, waits, and records
+   the exit code and the tail. It is killed at five minutes and recorded as exit
+   code 124, so a wake is never half-written: the same process that starts the
+   command writes its result.
++- **schedule next fire** — `addWatcher()` returns `next` as a Manila instant and
++  `--add-schedule` prints `next <date time> Manila`; a repeating watcher says
++  when it will fire next, and a one-shot or app watcher prints no false time.
++
++## Job and app event wakes
++
++- **job** — `spec` is a running job's id. `finishedWatches()` wakes it with a
++  state: `finished`, `failed`, `stopped` (exit code 124) or `asking` (an
++  explicit `status: "asking"` or a `Question:` line in the tail). The wake text
++  names the job, its state, the exit code and any question; a question never
++  hides behind a generic "finished".
++- **app** — `spec` is `<app>:<event>`: `gmail:new-email`,
++  `googlecalendar:new-event`, `slack:new-message`, `github:new-issue`,
++  `github:new-commit` (also `new-pull`, `new-run`). `*` is a wildcard on either
++  side. A `filters` object narrows it by fields the event carries, e.g.
++  `{"from":"billing@example.com","label":"inbox"}`; a missing field never
++  matches. The wake key is `app:<app>:<event>:<id>`, so the same event id twice
++  is one wake and a new id is a new wake.
++
++## Pausing, resuming and retuning a watcher
++
++A watcher line is never rewritten. `pauseWatcher`, `resumeWatcher` and
++`tuneWatcher` append one line each (`pause`, `resume`, `tune`); `tune` may
++change `prompt`, `filters`, `label` or `once`. A paused watcher is still listed,
++still readable and never fires until resumed; a stopped watcher cannot be
++resumed. The CLI has `--pause <id>`, `--resume <id>`, `--tune <id> [--filters
++'{"from":"…"}'] [--prompt "…"]`, `--add-app`, `--add-job` and `--app-event
++<app:event> [--id <id>] [--fields '{"from":"…"}']`. Every append is checked by
++`checkWatches`: an orphan pause/resume/tune, a bad filter shape, a fire after
++stop and a duplicate slot all fail `--check`.
+ 
+ ## What a woken run gets
+ 
+diff --git a/packages/avante-engine-sdk/src/reminders.js b/packages/avante-engine-sdk/src/reminders.js
+index c8863695..b34fea97 100644
+--- a/packages/avante-engine-sdk/src/reminders.js
++++ b/packages/avante-engine-sdk/src/reminders.js
+@@ -197,6 +197,7 @@ export function renderReminder(reminder = {}) {
+     id: String(reminder.id || ""),
+     chat: String(reminder.chat || "main"),
+     text: String(reminder.text ?? ""),
++    ...(reminder.prompt ? { prompt: String(reminder.prompt) } : {}),
+     when: String(reminder.when || ""),
+     repeat: String(reminder.repeat || "none"),
+     created: String(reminder.created || ""),
+@@ -205,6 +206,7 @@ export function renderReminder(reminder = {}) {
+   if (!record.id) throw new Error("reminders: a reminder needs an id");
+   if (!record.text.trim()) throw new Error("reminders: a reminder needs words");
+   if (/[\r\n]/.test(record.text)) throw new Error("reminders: one reminder is one line");
++  if (record.prompt && /[\r\n]/.test(record.prompt)) throw new Error("reminders: the prompt is one line");
+   return JSON.stringify(record);
+ }
+ 
+@@ -334,7 +336,7 @@ export function dueReminders(text, now = Date.now(), { cap = 12, lookBackDays =
+     const id = peek(line, "id");
+     if (!id || cancelled.has(id) || fired.has(`${id}|${slot}`)) continue;
+     const record = JSON.parse(line);
+-    due.push({ id, chat: record.chat, text: record.text, slot, at: Date.parse(when) });
++    due.push({ id, chat: record.chat, text: record.text, prompt: record.prompt || "", slot, at: Date.parse(when) });
+   }
+   for (const line of repeats) {
+     const id = peek(line, "id");
+@@ -349,7 +351,7 @@ export function dueReminders(text, now = Date.now(), { cap = 12, lookBackDays =
+     while (at && at <= now && taken < cap) {
+       const slot = manilaMinute(at);
+       if (!fired.has(`${id}|${slot}`)) {
+-        due.push({ id, chat: record.chat, text: record.text, slot, at });
++        due.push({ id, chat: record.chat, text: record.text, prompt: record.prompt || "", slot, at });
+         taken += 1;
+       }
+       at = nextCronSlot(record.repeat, at + MINUTE_MS);
+@@ -373,8 +375,8 @@ export function markFired(text, id, slot, now = Date.now()) {
+   return { text: appendLine(body, line), created: true, reason: "sent" };
+ }
+ 
+-/** Add a reminder: one line, and the id of what was added. */
+-export function addReminder(text, { text: words, when, chat = "main", repeat = "none", now = Date.now() } = {}) {
++/** Add a reminder: one line, its id, and the Manila instant it fires next. */
++export function addReminder(text, { text: words, when, prompt = "", chat = "main", repeat = "none", now = Date.now() } = {}) {
+   const body = String(text ?? "");
+   const state = reminderState(body);
+   const top = state.reduce((max, entry) => Math.max(max, Number(String(entry.id).replace(/\D/g, "")) || 0), 0);
+@@ -382,8 +384,27 @@ export function addReminder(text, { text: words, when, chat = "main", repeat = "
+   if (!at) throw new Error("reminders: that time is not a time");
+   if (repeat && repeat !== "none" && !/^\s*\S+\s+\S+\s+\S+\s+\S+\s+\S+\s*$/.test(repeat)) throw new Error("reminders: a repeat is five cron fields");
+   const id = `r-${String(top + 1).padStart(6, "0")}`;
+-  const line = renderReminder({ id, chat, text: words, when: manilaStamp(at), repeat: repeat || "none", created: manilaStamp(now) });
+-  return { text: appendLine(body, line), id, at };
++  const line = renderReminder({ id, chat, text: words, prompt, when: manilaStamp(at), repeat: repeat || "none", created: manilaStamp(now) });
++  const record = { kind: "remind", id, chat, text: words, prompt, when: manilaStamp(at), repeat: repeat || "none", created: manilaStamp(now), fired: [], cancelled: false };
++  return { text: appendLine(body, line), id, at, next: nextSlot(record, now) };
++}
++
++/** When this reminder fires next, after `after`; 0 when none is left. */
++export function nextFire(reminder, after = Date.now()) {
++  return nextSlot(reminder, after);
++}
++
++/**
++ * What a due reminder sends. With a prompt written when it was set, the wake
++ * is that prompt followed by the reminder's words and Manila time, so Ava can
++ * act on it; a reminder without a prompt keeps the plain one-line text.
++ */
++export function reminderWakeText(item = {}) {
++  const when = String(item.slot || "").slice(0, 16).replace("T", " ");
++  if (item.prompt && String(item.prompt).trim()) {
++    return `${String(item.prompt).trim()}\n\nReminder: ${item.text || ""}${when ? `\n${when} Manila` : ""}`;
++  }
++  return `Reminder: ${item.text || ""}${when ? `\n${when} Manila` : ""}`;
+ }
+ 
+ /** Cancel a reminder: one line. The reminder stays, so the file keeps both. */
+diff --git a/packages/avante-engine-sdk/src/watchers.js b/packages/avante-engine-sdk/src/watchers.js
+index 4b99efa8..f63426e4 100644
+--- a/packages/avante-engine-sdk/src/watchers.js
++++ b/packages/avante-engine-sdk/src/watchers.js
+@@ -30,8 +30,16 @@ import { manilaMinute, manilaStamp, minuteFloor, nextCronSlot } from "./reminder
+ /** Where the watchers live, relative to the repo root. */
+ export const WATCHERS_PATH = "memory/watchers.jsonl";
+ 
+-/** The three things that can wake a run. */
+-export const WATCH_KINDS = ["order", "schedule", "command"];
++/** The things that can wake a run. */
++export const WATCH_KINDS = ["order", "schedule", "command", "app", "job"];
++
++/** The app events a watcher can name. An unknown event never fires. */
++export const APP_WATCH_EVENTS = Object.freeze([
++  "new-email", "new-event", "new-message", "new-issue", "new-commit", "new-pull", "new-run",
++]);
++
++/** How a running job can wake a watcher. */
++export const JOB_OUTCOMES = Object.freeze(["finished", "failed", "stopped", "asking"]);
+ 
+ /** The one convention: exactly this reply means "nothing to say". */
+ export const NO_REPLY = "NO_REPLY";
+@@ -93,13 +101,14 @@ export function shortHash(text) {
+ /** One watcher line, fields in one order. */
+ export function renderWatcher(watcher = {}) {
+   const kind = String(watcher.kind || "");
+-  if (!WATCH_KINDS.includes(kind)) throw new Error("watchers: a kind is order, schedule or command");
++  if (!WATCH_KINDS.includes(kind)) throw new Error("watchers: a kind is order, schedule, command, app or job");
+   const record = {
+     kind,
+     id: String(watcher.id || ""),
+     label: String(watcher.label || ""),
+     prompt: String(watcher.prompt || ""),
+     spec: String(watcher.spec ?? ""),
++    ...(watcher.filters && typeof watcher.filters === "object" && !Array.isArray(watcher.filters) ? { filters: normalizeFilters(watcher.filters) } : {}),
+     once: Boolean(watcher.once),
+     created: String(watcher.created || ""),
+     stopped: false,
+@@ -107,12 +116,43 @@ export function renderWatcher(watcher = {}) {
+   if (!record.id) throw new Error("watchers: a watcher needs an id");
+   if (!record.prompt.trim()) throw new Error("watchers: a watcher needs a prompt");
+   if (!record.spec.trim()) throw new Error("watchers: a watcher needs a spec");
++  if (kind === "app" && !/^[a-z0-9*]+:[a-z0-9*-]+$/.test(record.spec.trim())) {
++    throw new Error("watchers: an app spec is app:event, for example gmail:new-email");
++  }
+   for (const value of Object.values(record)) {
+     if (typeof value === "string" && /[\r\n]/.test(value)) throw new Error("watchers: one watcher is one line");
+   }
+   return JSON.stringify(record);
+ }
+ 
++/** Narrow settings for an app watcher: scalar values or arrays of them. */
++export function normalizeFilters(filters = {}) {
++  if (!filters || typeof filters !== "object" || Array.isArray(filters)) throw new Error("watchers: filters must be an object");
++  const out = {};
++  for (const [rawKey, value] of Object.entries(filters)) {
++    const key = String(rawKey || "").trim();
++    if (!/^[a-z][a-z0-9_-]*$/.test(key)) throw new Error(`watchers: filter key ${rawKey} is not a field name`);
++    const clean = (entry) => {
++      if (typeof entry === "string" || typeof entry === "number" || typeof entry === "boolean") return String(entry);
++      throw new Error(`watchers: filter ${key} holds a string, number or true/false`);
++    };
++    if (Array.isArray(value)) out[key] = value.map(clean);
++    else out[key] = clean(value);
++  }
++  return out;
++}
++
++/** Does an app event's fields match the watcher's narrow settings? */
++export function filtersMatch(filters = {}, fields = {}) {
++  for (const [key, wanted] of Object.entries(filters || {})) {
++    if (!Object.prototype.hasOwnProperty.call(fields || {}, key)) return false;
++    const have = String(fields[key] ?? "").trim().toLowerCase();
++    const list = (Array.isArray(wanted) ? wanted : [wanted]).map((entry) => String(entry).trim().toLowerCase());
++    if (!list.includes(have)) return false;
++  }
++  return true;
++}
++
+ const appendLine = (text, line) => {
+   const body = String(text ?? "");
+   const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
+@@ -134,6 +174,8 @@ export function watcherState(text = "") {
+   const live = new Map();
+   const firedBy = new Map();
+   const stopped = new Set();
++  const paused = new Set();
++  const tunes = new Map();
+   for (const line of body ? body.split("\n") : []) {
+     if (!line) continue;
+     if (line.startsWith('{"kind":"fire"')) {
+@@ -143,24 +185,35 @@ export function watcherState(text = "") {
+       firedBy.get(id).push({ slot: peek(line, "slot"), detail: peek(line, "detail"), day: peek(line, "day") });
+     } else if (line.startsWith('{"kind":"stop"')) {
+       stopped.add(peek(line, "id"));
+-    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"schedule"') || line.startsWith('{"kind":"command"')) {
++    } else if (line.startsWith('{"kind":"pause"')) {
++      paused.add(peek(line, "id"));
++    } else if (line.startsWith('{"kind":"resume"')) {
++      paused.delete(peek(line, "id"));
++    } else if (line.startsWith('{"kind":"tune"')) {
++      const record = JSON.parse(line);
++      tunes.set(record.id, { ...(tunes.get(record.id) || {}), ...(record.patch || {}) });
++    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"schedule"') || line.startsWith('{"kind":"command"') || line.startsWith('{"kind":"app"') || line.startsWith('{"kind":"job"')) {
+       const record = JSON.parse(line);
+       live.set(record.id, record);
+     } else {
+-      throw new Error("watchers: a line is not a watcher, a fire or a stop");
++      throw new Error("watchers: a line is not a watcher, a fire, a stop, a pause, a resume or a tune");
+     }
+   }
+-  return [...live.values()].map((record) => ({
+-    ...record,
+-    watch: record.kind,
+-    fired: (firedBy.get(record.id) || []).map((entry) => entry.slot),
+-    cancelled: stopped.has(record.id),
+-  }));
++  return [...live.values()].map((record) => {
++    const tuned = { ...record, ...(tunes.get(record.id) || {}) };
++    return {
++      ...tuned,
++      watch: tuned.kind,
++      fired: (firedBy.get(record.id) || []).map((entry) => entry.slot),
++      cancelled: stopped.has(record.id),
++      paused: paused.has(record.id) && !stopped.has(record.id),
++    };
++  });
+ }
+ 
+ /** True when the watcher can still fire. */
+ export function isLiveWatch(watcher) {
+-  return Boolean(watcher) && !watcher.cancelled;
++  return Boolean(watcher) && !watcher.cancelled && !watcher.paused;
+ }
+ 
+ /* ------------------------------------------------------------- the keys --- */
+@@ -173,19 +226,43 @@ export function isLiveWatch(watcher) {
+  */
+ export function eventKey(watcher, event = {}) {
+   if (watcher.watch === "order") return `order:${String(event.orderId || "")}`;
++  if (watcher.watch === "job") return `job:${String(event.jobId || "")}:${String(event.status || "finished")}`;
++  if (watcher.watch === "app") {
++    const id = String(event.id || shortHash(cutTail(event.detail || "", TAIL_CAP)));
++    return `app:${String(event.app || "")}:${String(event.event || "")}:${id}`;
++  }
+   if (watcher.watch === "command") return `cmd:${Number(event.exitCode ?? 0)}:${shortHash(cutTail(event.tail, TAIL_CAP))}`;
+   return manilaMinute(Number(event.at ?? Date.now()));
+ }
+ 
++/** A job's ending, from an explicit status, its exit code or a question in the tail. */
++export function jobOutcome({ status = "", exitCode = 0, tail = "", question = "" } = {}) {
++  const given = String(status || "").trim().toLowerCase();
++  if (JOB_OUTCOMES.includes(given)) return given;
++  const code = Number(exitCode);
++  if (code === 124) return "stopped";
++  if (Number.isFinite(code) && code !== 0) return "failed";
++  if (String(question || "").trim() || /(?:^|\n)\s*(?:question|asks?|needs? (?:input|answer)|approval needed)\s*:/i.test(String(tail || ""))) return "asking";
++  return "finished";
++}
++
++/** When a watcher fires next: a schedule in Manila time, or 0 for an event. */
++export function nextWatchFire(watcher, now = Date.now()) {
++  if (!watcher || watcher.kind !== "schedule" && watcher.watch !== "schedule") return 0;
++  if (!isLiveWatch(watcher)) return 0;
++  return nextCronSlot(watcher.spec, minuteFloor(now) + MINUTE_MS);
++}
++
+ /* ------------------------------------------------------------ the journal --- */
+ 
+-/** Add a watcher: one line, and its id. */
+-export function addWatcher(text, { kind, spec, prompt, label = "", once = false, now = Date.now() } = {}) {
++/** Add a watcher: one line, its id, and the next fire for a schedule. */
++export function addWatcher(text, { kind, spec, prompt, filters = null, label = "", once = false, now = Date.now() } = {}) {
+   const body = String(text ?? "");
+   const top = watcherState(body).reduce((max, entry) => Math.max(max, Number(String(entry.id).replace(/\D/g, "")) || 0), 0);
+   const id = `w-${String(top + 1).padStart(6, "0")}`;
+-  const line = renderWatcher({ kind, id, label: label || String(prompt || "").slice(0, 60), prompt, spec, once, created: manilaStamp(now) });
+-  return { text: appendLine(body, line), id };
++  const line = renderWatcher({ kind, id, label: label || String(prompt || "").slice(0, 60), prompt, spec, filters, once, created: manilaStamp(now) });
++  const record = JSON.parse(line);
++  return { text: appendLine(body, line), id, next: nextWatchFire({ ...record, watch: kind, fired: [], cancelled: false, paused: false }, now) };
+ }
+ 
+ /** Stop a watcher: one line. The watcher line stays, so the file keeps both. */
+@@ -197,6 +274,50 @@ export function stopWatcher(text, id, now = Date.now()) {
+   return { text: appendLine(body, JSON.stringify({ kind: "stop", id, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "stopped" };
+ }
+ 
++/** Pause a watcher: one line, appended. It can be resumed without losing it. */
++export function pauseWatcher(text, id, now = Date.now()) {
++  const body = String(text ?? "");
++  const watcher = watcherState(body).find((entry) => entry.id === id);
++  if (!watcher) return { text: body, created: false, reason: "no such watcher" };
++  if (watcher.cancelled) return { text: body, created: false, reason: "stopped" };
++  if (watcher.paused) return { text: body, created: false, reason: "already paused" };
++  return { text: appendLine(body, JSON.stringify({ kind: "pause", id, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "paused" };
++}
++
++/** Resume a paused watcher: one line, appended. */
++export function resumeWatcher(text, id, now = Date.now()) {
++  const body = String(text ?? "");
++  const watcher = watcherState(body).find((entry) => entry.id === id);
++  if (!watcher) return { text: body, created: false, reason: "no such watcher" };
++  if (watcher.cancelled) return { text: body, created: false, reason: "stopped" };
++  if (!watcher.paused) return { text: body, created: false, reason: "not paused" };
++  return { text: appendLine(body, JSON.stringify({ kind: "resume", id, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "resumed" };
++}
++
++/** Retune a watcher's prompt or narrow settings: one tune line, never a rewrite. */
++export function tuneWatcher(text, id, patch = {}, now = Date.now()) {
++  const body = String(text ?? "");
++  const watcher = watcherState(body).find((entry) => entry.id === id);
++  if (!watcher) return { text: body, created: false, reason: "no such watcher" };
++  if (watcher.cancelled) return { text: body, created: false, reason: "stopped" };
++  const clean = {};
++  if (patch.prompt !== undefined) {
++    const prompt = String(patch.prompt || "").trim();
++    if (!prompt) throw new Error("watchers: a prompt cannot be empty");
++    if (/[\r\n]/.test(prompt)) throw new Error("watchers: one prompt is one line");
++    clean.prompt = prompt;
++  }
++  if (patch.filters !== undefined) clean.filters = normalizeFilters(patch.filters);
++  if (patch.label !== undefined) {
++    const label = String(patch.label || "").trim();
++    if (/[\r\n]/.test(label)) throw new Error("watchers: one label is one line");
++    clean.label = label;
++  }
++  if (patch.once !== undefined) clean.once = Boolean(patch.once);
++  if (!Object.keys(clean).length) return { text: body, created: false, reason: "no change" };
++  return { text: appendLine(body, JSON.stringify({ kind: "tune", id, patch: clean, day: manilaMinute(now).slice(0, 10) })), created: true, reason: "tuned" };
++}
++
+ /* ------------------------------------------------------------- the fires --- */
+ 
+ /**
+@@ -211,6 +332,7 @@ export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackD
+   const nowMinute = manilaMinute(now);
+   const fired = new Set();
+   const stopped = new Set();
++  const paused = new Set();
+   const rows = [];
+   for (const line of body.split("\n")) {
+     if (!line) continue;
+@@ -219,6 +341,10 @@ export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackD
+       if (id) fired.add(`${id}|${peek(line, "slot")}`);
+     } else if (line.startsWith('{"kind":"stop"')) {
+       stopped.add(peek(line, "id"));
++    } else if (line.startsWith('{"kind":"pause"')) {
++      paused.add(peek(line, "id"));
++    } else if (line.startsWith('{"kind":"resume"')) {
++      paused.delete(peek(line, "id"));
+     } else if (line.startsWith('{"kind":"schedule"')) {
+       rows.push(line);
+     }
+@@ -226,7 +352,7 @@ export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackD
+   const due = [];
+   for (const line of rows) {
+     const id = peek(line, "id");
+-    if (!id || stopped.has(id)) continue;
++    if (!id || stopped.has(id) || paused.has(id)) continue;
+     const record = JSON.parse(line);
+     const from = Math.max(minuteFloor(Date.parse(record.created) || 0), minuteFloor(now) - lookBackDays * DAY_MS);
+     let at = nextCronSlot(record.spec, from);
+@@ -249,11 +375,12 @@ export function dueScheduleWatches(text, now = Date.now(), { cap = 12, lookBackD
+  * Called by the beat, and by the order finish path, so an order watcher fires
+  * the moment its order ends rather than on the next beat.
+  */
+-export function finishedWatches(text, { orderId = "", exitCode = 0, tail = "", now = Date.now() } = {}) {
++export function finishedWatches(text, { orderId = "", jobId = "", status = "", question = "", exitCode = 0, tail = "", now = Date.now() } = {}) {
+   const body = String(text ?? "");
+   if (!body) return [];
+   const fired = new Set();
+   const stopped = new Set();
++  const paused = new Set();
+   const rows = [];
+   for (const line of body.split("\n")) {
+     if (!line) continue;
+@@ -262,20 +389,61 @@ export function finishedWatches(text, { orderId = "", exitCode = 0, tail = "", n
+       if (id) fired.add(`${id}|${peek(line, "slot")}`);
+     } else if (line.startsWith('{"kind":"stop"')) {
+       stopped.add(peek(line, "id"));
+-    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"command"')) {
++    } else if (line.startsWith('{"kind":"pause"')) {
++      paused.add(peek(line, "id"));
++    } else if (line.startsWith('{"kind":"resume"')) {
++      paused.delete(peek(line, "id"));
++    } else if (line.startsWith('{"kind":"order"') || line.startsWith('{"kind":"command"') || line.startsWith('{"kind":"job"')) {
+       rows.push(line);
+     }
+   }
++  const outcome = jobOutcome({ status, exitCode, tail, question });
+   const wakes = [];
+   for (const line of rows) {
+     const id = peek(line, "id");
+-    if (!id || stopped.has(id)) continue;
++    if (!id || stopped.has(id) || paused.has(id)) continue;
+     const record = JSON.parse(line);
+     const isOrder = line.startsWith('{"kind":"order"');
++    const isJob = line.startsWith('{"kind":"job"');
+     if (isOrder && String(record.spec) !== String(orderId)) continue;
+-    const key = isOrder ? `order:${orderId}` : `cmd:${Number(exitCode)}:${shortHash(cutTail(tail, TAIL_CAP))}`;
++    if (isJob && (String(record.spec) !== String(jobId) || !jobId)) continue;
++    const key = isOrder ? `order:${orderId}` : isJob ? `job:${jobId}:${outcome}` : `cmd:${Number(exitCode)}:${shortHash(cutTail(tail, TAIL_CAP))}`;
+     if (fired.has(`${id}|${key}`)) continue;
+-    wakes.push({ id, watcher: record, slot: key, at: now, event: { orderId, exitCode, tail } });
++    const event = isJob
++      ? { jobId, exitCode, tail, status: outcome, question }
++      : isOrder
++        ? { orderId, exitCode, tail, status: outcome, question }
++        : { orderId: "", exitCode, tail, status: outcome, question };
++    wakes.push({ id, watcher: record, slot: key, at: now, event });
++  }
++  return wakes;
++}
++
++/** Wake the app watchers that match one incoming app event. */
++export function appEventWatches(text, event = {}, now = Date.now()) {
++  const body = String(text ?? "");
++  if (!body) return [];
++  const app = String(event.app || "").trim().toLowerCase();
++  const name = String(event.event || "").trim().toLowerCase();
++  if (!app || !name) return [];
++  const fields = event.fields && typeof event.fields === "object" ? event.fields : {};
++  const id = String(event.id || shortHash(cutTail(event.detail || JSON.stringify(fields), TAIL_CAP)));
++  const slot = `app:${app}:${name}:${id}`;
++  const wakes = [];
++  for (const watcher of watcherState(body)) {
++    if (watcher.watch !== "app" || !isLiveWatch(watcher)) continue;
++    const [watchApp, watchEvent] = String(watcher.spec || "").toLowerCase().split(":");
++    if (watchApp !== "*" && watchApp !== app) continue;
++    if (watchEvent !== "*" && watchEvent !== name) continue;
++    if (!filtersMatch(watcher.filters || {}, fields)) continue;
++    if (watcher.fired.includes(slot)) continue;
++    wakes.push({
++      id: watcher.id,
++      watcher,
++      slot,
++      at: now,
++      event: { app, event: name, id, detail: String(event.detail || ""), fields },
++    });
+   }
+   return wakes;
+ }
+@@ -302,9 +470,22 @@ export function markWatched(text, wake, now = Date.now()) {
+ /** What a wake carries: the watcher's prompt, then what fired. */
+ export function wakeText(watcher, wake = {}) {
+   const lines = [String(watcher.prompt || "").trim() || "Say what happened."];
+-  if (wake.event && Object.prototype.hasOwnProperty.call(wake.event, "orderId")) {
+-    const { orderId, exitCode, tail } = wake.event;
+-    lines.push("", `What fired: order ${orderId} ended with exit code ${exitCode}.`);
++  if (wake.event && wake.event.app) {
++    const { app, event, id, detail } = wake.event;
++    lines.push("", `What fired: ${app} ${event}${id ? ` (${id})` : ""}.`);
++    if (String(detail || "").trim()) lines.push("Detail:", cutTail(String(detail), TAIL_CAP));
++  } else if (wake.event && (Object.prototype.hasOwnProperty.call(wake.event, "orderId") || Object.prototype.hasOwnProperty.call(wake.event, "jobId") || watcher.watch === "command" || watcher.kind === "command")) {
++    const { orderId, jobId, exitCode, tail, status = "", question = "" } = wake.event;
++    const state = status || jobOutcome({ exitCode, tail, question });
++    if (orderId) {
++      const note = state !== "finished" ? ` (${state})` : "";
++      lines.push("", `What fired: order ${orderId} ended with exit code ${exitCode}${note}.`);
++    } else if (jobId) {
++      lines.push("", `What fired: job ${jobId} woke as ${state} (exit code ${exitCode}).`);
++    } else {
++      lines.push("", `What fired: command ended as ${state} (exit code ${exitCode}).`);
++    }
++    if (String(question || "").trim()) lines.push("Question:", String(question).trim());
+     const cut = cutTail(lastLines(tail, TAIL_LINES), TAIL_CAP);
+     if (cut.trim()) lines.push("Last lines:", cut);
+   } else {
+@@ -341,6 +522,7 @@ export function checkWatches(text = "") {
+     if (WATCH_KINDS.includes(record.kind)) {
+       if (!record.id || !record.prompt || !record.spec) problems.push(`line ${at + 1} is missing a field`);
+       if (ids.has(record.id)) problems.push(`line ${at + 1} repeats id ${record.id}`);
++      if (record.kind === "app" && !/^[a-z0-9*]+:[a-z0-9*-]+$/.test(String(record.spec || ""))) problems.push(`line ${at + 1} has an app spec that is not app:event`);
+       ids.add(record.id);
+       continue;
+     }
+@@ -349,6 +531,19 @@ export function checkWatches(text = "") {
+       if (!stoppedAt.has(record.id)) stoppedAt.set(record.id, at);
+       continue;
+     }
++    if (record.kind === "pause" || record.kind === "resume") {
++      if (!ids.has(record.id)) problems.push(`line ${at + 1} ${record.kind}s a watcher that has no line`);
++      continue;
++    }
++    if (record.kind === "tune") {
++      if (!ids.has(record.id)) problems.push(`line ${at + 1} tunes a watcher that has no line`);
++      if (!record.patch || typeof record.patch !== "object") problems.push(`line ${at + 1} tunes with no patch`);
++      else {
++        try { if (record.patch.filters !== undefined) normalizeFilters(record.patch.filters); }
++        catch (error) { problems.push(`line ${at + 1} tunes with bad filters: ${error.message}`); }
++      }
++      continue;
++    }
+     if (record.kind === "fire") {
+       // Every fire names a watcher with a line, and no fire comes after its stop.
+       if (!ids.has(record.id)) problems.push(`line ${at + 1} fires a watcher that has no line`);
+@@ -366,7 +561,7 @@ export function checkWatches(text = "") {
+ 
+ /** A watcher as one line of a list. */
+ export function describeWatcher(watcher) {
+-  const state = watcher.cancelled ? "stopped" : watcher.once ? "once" : "repeating";
++  const state = watcher.cancelled ? "stopped" : watcher.paused ? "paused" : watcher.once ? "once" : "repeating";
+   const fires = watcher.fired.length;
+   return `${watcher.id} · ${watcher.watch} · ${watcher.spec} · ${state} · ${fires} fire(s) · ${watcher.prompt}`;
+ }
+diff --git a/scripts/ava-remind.mjs b/scripts/ava-remind.mjs
+index ea85b78e..fd3a369a 100644
+--- a/scripts/ava-remind.mjs
++++ b/scripts/ava-remind.mjs
+@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
+ 
+ import {
+   REMINDERS_PATH, addReminder, cancelReminder, checkReminders, describeReminder, dueReminders, manilaStamp, markFired,
+-  nextSlot, parseManila, remindCommand, reminderState,
++  nextSlot, parseManila, remindCommand, reminderState, reminderWakeText,
+ } from "../packages/avante-engine-sdk/src/reminders.js";
+ 
+ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+@@ -74,7 +74,7 @@ export function nowFrom(value) {
+  * `--now 2026-12-14T09:00:00+08:00 "/remind 8:00pm standup"` has one command in
+  * it, and the offset is not part of it.
+  */
+-const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel"]);
++const VALUE_FLAGS = new Set(["file", "now", "chat", "repeat", "add", "cancel", "prompt"]);
+ function freeArgs() {
+   const out = [];
+   for (let i = 2; i < process.argv.length; i += 1) {
+@@ -114,16 +114,17 @@ if (has("add")) {
+   // A repeat has its time in the cron line, so every word left is the reminder.
+   if (!text && repeat !== "none") text = rest.join(" ");
+   if (!text) throw new Error('usage: ava-remind --add "<when>" "<text>"');
+-  const out = addReminder(journal, { text, when: time || now, repeat, chat: arg("chat", "main"), now });
++  const out = addReminder(journal, { text, prompt: arg("prompt"), when: time || now, repeat, chat: arg("chat", "main"), now });
+   save(out.text, file);
+-  console.log(`${out.id} set: ${text}, ${manilaStamp(out.at).slice(0, 16).replace("T", " ")} Manila${repeat === "none" ? "" : `, repeats ${repeat} Manila`}`);
++  const next = out.next ? manilaStamp(out.next).slice(0, 16).replace("T", " ") : manilaStamp(out.at).slice(0, 16).replace("T", " ");
++  console.log(`${out.id} set: ${text}, ${manilaStamp(out.at).slice(0, 16).replace("T", " ")} Manila${repeat === "none" ? "" : `, repeats ${repeat} Manila`}; next ${next} Manila`);
+ } else if (has("due")) {
+   const due = dueReminders(journal, now);
+   let text = journal;
+   for (const item of due) {
+     const marked = markFired(text, item.id, item.slot, now);
+     if (marked.created) text = marked.text;
+-    console.log(JSON.stringify({ id: item.id, chat: item.chat, text: item.text, slot: item.slot }));
++    console.log(JSON.stringify({ id: item.id, chat: item.chat, text: item.text, prompt: item.prompt || "", wake: reminderWakeText(item), slot: item.slot }));
+   }
+   if (text !== journal) save(text, file);
+   console.error(`ava-remind: ${due.length} due at ${manilaStamp(now)}`);
+diff --git a/scripts/ava-watch.mjs b/scripts/ava-watch.mjs
+index cb35c41c..895db215 100644
+--- a/scripts/ava-watch.mjs
++++ b/scripts/ava-watch.mjs
+@@ -24,8 +24,8 @@ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+ import {
+-  WATCHERS_PATH, addWatcher, checkWatches, cutTail, describeWatcher, dueScheduleWatches, finishedWatches, markWatched,
+-  runCommand, stopWatcher, wakeText, watcherState,
++  APP_WATCH_EVENTS, WATCHERS_PATH, addWatcher, appEventWatches, checkWatches, cutTail, describeWatcher, dueScheduleWatches,
++  finishedWatches, markWatched, nextWatchFire, pauseWatcher, resumeWatcher, runCommand, stopWatcher, tuneWatcher, wakeText, watcherState,
+ } from "../packages/avante-engine-sdk/src/watchers.js";
+ import { manilaStamp, parseManila } from "../packages/avante-engine-sdk/src/reminders.js";
+ 
+@@ -42,7 +42,7 @@ function save(text, file = WATCHERS_FILE) {
+   writeFileSync(file, text, "utf8");
+ }
+ 
+-const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "add-order", "add-schedule", "add-command", "stop", "finished"]);
++const VALUE_FLAGS = new Set(["file", "now", "prompt", "label", "filters", "add-order", "add-schedule", "add-command", "add-app", "add-job", "stop", "pause", "resume", "tune", "finished", "job", "status", "question", "app-event", "id", "detail", "fields"]);
+ const has = (name) => process.argv.includes(`--${name}`);
+ function arg(name, fallback = "") {
+   const at = process.argv.indexOf(`--${name}`);
+@@ -69,40 +69,87 @@ const now = arg("now") ? parseManila(arg("now")) || Date.now() : Date.now();
+ 
+ /** Print the wake as JSON, and write its fire. */
+ function emit(text, wake) {
+-  const detail = wake.event ? `exit ${wake.event.exitCode}` : `slot ${wake.slot}`;
++  const detail = wake.event?.app
++    ? `${wake.event.app}:${wake.event.event}`
++    : wake.event && (wake.event.jobId || wake.event.orderId)
++      ? wake.event.jobId ? `${wake.event.status || "finished"}` : `exit ${wake.event.exitCode}`
++      : `slot ${wake.slot}`;
+   const out = markWatched(text, { ...wake, detail });
+   console.log(JSON.stringify({ id: wake.id, kind: wake.watcher.kind, prompt: wake.watcher.prompt, slot: wake.slot, wake: wakeText(wake.watcher, wake) }));
+   return out.text;
+ }
+ 
+-if (has("add-order") || has("add-schedule") || has("add-command")) {
+-  const kind = has("add-order") ? "order" : has("add-schedule") ? "schedule" : "command";
+-  const spec = arg(kind === "order" ? "add-order" : kind === "schedule" ? "add-schedule" : "add-command");
++function jsonArg(name, fallback = {}) {
++  const raw = arg(name);
++  if (!raw) return fallback;
++  try {
++    return JSON.parse(raw);
++  } catch {
++    throw new Error(`--${name} must be JSON`);
++  }
++}
++
++if (has("add-order") || has("add-schedule") || has("add-command") || has("add-app") || has("add-job")) {
++  const kind = has("add-order") ? "order" : has("add-schedule") ? "schedule" : has("add-command") ? "command" : has("add-app") ? "app" : "job";
++  const flagName = kind === "order" ? "add-order" : kind === "schedule" ? "add-schedule" : kind === "command" ? "add-command" : kind === "app" ? "add-app" : "add-job";
++  const spec = arg(flagName);
+   const prompt = arg("prompt");
+-  const out = addWatcher(journal, { kind, spec, prompt, label: arg("label"), once: has("once"), now });
++  const filters = has("filters") ? jsonArg("filters") : null;
++  const out = addWatcher(journal, { kind, spec, prompt, filters, label: arg("label"), once: has("once"), now });
+   save(out.text, file);
+-  console.log(`${out.id} watching ${kind} ${spec}: ${prompt || "(no prompt)"}${has("once") ? ", once" : ""}`);
++  const next = out.next ? `; next ${manilaStamp(out.next).slice(0, 16).replace("T", " ")} Manila` : "";
++  console.log(`${out.id} watching ${kind} ${spec}: ${prompt || "(no prompt)"}${has("once") ? ", once" : ""}${next}`);
+ } else if (has("list")) {
+   const state = watcherState(journal);
+   if (!state.length) console.log("no watchers yet");
+-  for (const watcher of state) console.log(describeWatcher(watcher));
++  for (const watcher of state) {
++    const next = nextWatchFire(watcher, now);
++    console.log(`${describeWatcher(watcher)}${next ? ` · next ${manilaStamp(next).slice(0, 16).replace("T", " ")} Manila` : ""}`);
++  }
+ } else if (has("stop")) {
+   const id = arg("stop");
+   const out = stopWatcher(journal, id, now);
+   if (out.created) save(out.text, file);
+   console.log(out.created ? `${id} is stopped. It will not fire again.` : `No change: ${out.reason}.`);
++} else if (has("pause")) {
++  const id = arg("pause");
++  const out = pauseWatcher(journal, id, now);
++  if (out.created) save(out.text, file);
++  console.log(out.created ? `${id} is paused. Resume it any time.` : `No change: ${out.reason}.`);
++} else if (has("resume")) {
++  const id = arg("resume");
++  const out = resumeWatcher(journal, id, now);
++  if (out.created) save(out.text, file);
++  console.log(out.created ? `${id} is resumed.` : `No change: ${out.reason}.`);
++} else if (has("tune")) {
++  const id = arg("tune");
++  const patch = {};
++  if (has("prompt")) patch.prompt = arg("prompt");
++  if (has("filters")) patch.filters = jsonArg("filters");
++  if (has("once")) patch.once = true;
++  const out = tuneWatcher(journal, id, patch, now);
++  if (out.created) save(out.text, file);
++  console.log(out.created ? `${id} is retuned.` : `No change: ${out.reason}.`);
+ } else if (has("due")) {
+   const due = dueScheduleWatches(journal, now);
+   let text = journal;
+   for (const wake of due) text = emit(text, wake);
+   if (text !== journal) save(text, file);
+   console.error(`ava-watch: ${due.length} schedule wake(s) at ${manilaStamp(now)}`);
++} else if (has("app-event")) {
++  const [app, event] = String(arg("app-event")).split(":");
++  const fields = jsonArg("fields", {});
++  const wakes = appEventWatches(journal, { app, event, id: arg("id"), detail: arg("detail"), fields }, now);
++  let text = journal;
++  for (const wake of wakes) text = emit(text, wake);
++  if (text !== journal) save(text, file);
++  console.error(`ava-watch: ${wakes.length} app wake(s) for ${app}:${event}`);
+ } else if (has("finished")) {
+   const at = process.argv.indexOf("--finished");
+-  const orderId = process.argv[at + 1] || "";
++  const orderId = arg("job") || process.argv[at + 1] || "";
+   const exitCode = Number(process.argv[at + 2] || 0);
+   const tail = process.argv[at + 3] || "";
+-  const wakes = finishedWatches(journal, { orderId, exitCode, tail, now });
++  const wakes = finishedWatches(journal, { orderId: arg("job") ? "" : orderId, jobId: arg("job"), status: arg("status"), question: arg("question"), exitCode, tail, now });
+   let text = journal;
+   for (const wake of wakes) text = emit(text, wake);
+   if (text !== journal) save(text, file);
+diff --git a/scripts/heartbeat.mjs b/scripts/heartbeat.mjs
+index d4cf1f81..8eadf0e3 100644
+--- a/scripts/heartbeat.mjs
++++ b/scripts/heartbeat.mjs
+@@ -23,9 +23,9 @@
+ import { existsSync, readFileSync, writeFileSync } from "node:fs";
+ import { fileURLToPath } from "node:url";
+ import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
+-import { REMINDERS_PATH, dueReminders, markFired } from "../packages/avante-engine-sdk/src/reminders.js";
++import { REMINDERS_PATH, dueReminders, markFired, reminderWakeText } from "../packages/avante-engine-sdk/src/reminders.js";
+ import {
+-  NO_REPLY, WATCHERS_PATH, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
++  NO_REPLY, WATCHERS_PATH, appEventWatches, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
+ } from "../packages/avante-engine-sdk/src/watchers.js";
+ import { resolve } from "node:path";
+ 
+@@ -52,7 +52,7 @@ export const quietDecider = async () => NO_REPLY;
+  * and the fire is written whatever the run decides, so a watcher that said
+  * nothing is not asked again for the same slot.
+  */
+-export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null, commandCap = 5 * 60000 } = {}) {
++export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null, appEvent = null, commandCap = 5 * 60000 } = {}) {
+   const file = resolve(root, WATCHERS_PATH);
+   if (!existsSync(file)) return { wakes: 0, spoke: 0, sent: 0, reason: "no watchers" };
+   const before = readFileSync(file, "utf8");
+@@ -62,7 +62,8 @@ export async function fireWatches({ root = ".", now = Date.now(), token = proces
+     wakes.push(...finishedWatches(text, { ...finished, now }));
+   } else {
+     wakes.push(...dueScheduleWatches(text, now));
+-    for (const watcher of watcherState(text).filter((entry) => entry.watch === "command" && !entry.cancelled)) {
++    if (appEvent) wakes.push(...appEventWatches(text, appEvent, now));
++    for (const watcher of watcherState(text).filter((entry) => entry.watch === "command" && !entry.cancelled && !entry.paused)) {
+       // The beat starts the command and waits, up to five minutes. The result is
+       // written by this process, so a wake is never half-written.
+       const result = runCommand(watcher.spec, { cwd: resolve(root), cap: commandCap });
+@@ -118,7 +119,7 @@ export async function fireDue({ root = ".", now = Date.now(), token = process.en
+   let sent = 0;
+   let marked = 0;
+   for (const item of due) {
+-    const line = `Reminder: ${item.text}\n${item.slot.slice(0, 16).replace("T", " ")} Manila`;
++    const line = reminderWakeText(item);
+     const out = await send(chat || item.chat, line, { token });
+     if (!out.sent) break;
+     const result = markFired(text, item.id, item.slot, now);
+diff --git a/scripts/test-ava-parity-2-watch-schedule.mjs b/scripts/test-ava-parity-2-watch-schedule.mjs
+new file mode 100644
+index 00000000..f5aaed82
+--- /dev/null
++++ b/scripts/test-ava-parity-2-watch-schedule.mjs
+@@ -0,0 +1,104 @@
++#!/usr/bin/env node
++/* Part 2 properties: a reminder wakes with the prompt written when it was set
++   and says when it fires next; a schedule says its next Manila slot; a job
++   watcher wakes on finished/failed/stopped/asking; an app watcher honours its
++   narrow settings, fires once per event and can be paused or retuned. */
++
++import { test } from "node:test";
++import assert from "node:assert/strict";
++
++import { addReminder, dueReminders, markFired, nextFire, reminderWakeText } from "../packages/avante-engine-sdk/src/reminders.js";
++import {
++  addWatcher, appEventWatches, checkWatches, dueScheduleWatches, finishedWatches, markWatched, nextWatchFire,
++  pauseWatcher, resumeWatcher, tuneWatcher, wakeText, watcherState,
++} from "../packages/avante-engine-sdk/src/watchers.js";
++import { manilaStamp } from "../packages/avante-engine-sdk/src/reminders.js";
++
++const NOON = Date.parse("2026-12-16T12:00:00+08:00");
++
++test("a one-off reminder keeps its prompt, says its next fire, and fires once", () => {
++  const added = addReminder("", { text: "call mum", prompt: "remind me warmly to call mum", when: "2026-12-16 15:00", now: NOON });
++  assert.equal(added.next, Date.parse("2026-12-16T15:00:00+08:00"));
++  assert.match(manilaStamp(added.next), /2026-12-16T15:00/);
++  const first = dueReminders(added.text, Date.parse("2026-12-16T15:00:30+08:00"));
++  assert.equal(first.length, 1);
++  assert.equal(first[0].prompt, "remind me warmly to call mum");
++  assert.match(reminderWakeText(first[0]), /remind me warmly to call mum/);
++  assert.match(reminderWakeText(first[0]), /call mum/);
++  const marked = markFired(added.text, first[0].id, first[0].slot, Date.parse("2026-12-16T15:00:30+08:00"));
++  assert.equal(dueReminders(marked.text, Date.parse("2026-12-16T15:00:45+08:00")).length, 0);
++});
++
++test("a repeating schedule reports the next Manila slot and never fires twice in one minute", () => {
++  const added = addReminder("", { text: "check repos", prompt: "look at what moved", when: NOON, repeat: "0 15 * * *", now: NOON });
++  assert.equal(added.next, Date.parse("2026-12-16T15:00:00+08:00"));
++  const next = nextFire({ ...JSON.parse(added.text.trim()), fired: [], cancelled: false }, NOON);
++  assert.equal(next, Date.parse("2026-12-16T15:00:00+08:00"));
++  const due = dueReminders(added.text, Date.parse("2026-12-16T15:00:10+08:00"));
++  assert.equal(due.length, 1);
++  const marked = markFired(added.text, due[0].id, due[0].slot, Date.parse("2026-12-16T15:00:10+08:00"));
++  assert.equal(dueReminders(marked.text, Date.parse("2026-12-16T15:00:55+08:00")).length, 0);
++});
++
++test("a job watcher wakes on finished, failed, stopped and asking, and names the state", () => {
++  let journal = "";
++  for (const job of ["j1", "j2", "j3", "j4"]) {
++    journal = addWatcher(journal, { kind: "job", spec: job, prompt: `report ${job}`, now: NOON }).text;
++  }
++  const cases = [
++    ["j1", { status: "finished", exitCode: 0, tail: "all green" }],
++    ["j2", { status: "failed", exitCode: 2, tail: "boom" }],
++    ["j3", { status: "stopped", exitCode: 124, tail: "capped" }],
++    ["j4", { status: "asking", exitCode: 0, tail: "Question: which branch?", question: "which branch?" }],
++  ];
++  let text = journal;
++  for (const [jobId, event] of cases) {
++    const wakes = finishedWatches(text, { jobId, ...event, now: NOON });
++    assert.equal(wakes.length, 1, jobId);
++    const wake = wakes[0];
++    assert.match(wake.slot, new RegExp(`^job:${jobId}:${event.status}$`));
++    const words = wakeText(wake.watcher, wake);
++    assert.match(words, new RegExp(`job ${jobId} woke as ${event.status}`));
++    if (event.question) assert.match(words, /which branch\?/);
++    text = markWatched(text, { ...wake, detail: event.status }, NOON).text;
++    assert.equal(finishedWatches(text, { jobId, ...event, now: NOON }).length, 0, "one wake per result");
++  }
++  assert.deepEqual(checkWatches(text), []);
++  journal = addWatcher("", { kind: "schedule", spec: "0 8 * * *", prompt: "say what moved", now: NOON }).text;
++  const due = dueScheduleWatches(journal, Date.parse("2026-12-17T08:00:20+08:00"));
++  assert.equal(due.length, 1);
++  assert.match(wakeText(due[0].watcher, due[0]), /What fired: the schedule's slot/);
++  assert.equal(nextWatchFire(watcherState(journal)[0], NOON), Date.parse("2026-12-17T08:00:00+08:00"));
++  const onceJournal = addWatcher("", { kind: "command", spec: "echo hi", prompt: "say what ran", now: NOON }).text;
++  assert.equal(nextWatchFire(watcherState(onceJournal)[0], NOON), 0);
++});
++
++test("an app watcher narrows by settings, fires once per event id, pauses, resumes and retunes", () => {
++  const noon = Date.parse("2026-12-16T12:00:00+08:00");
++  let journal = addWatcher("", { kind: "app", spec: "gmail:new-email", prompt: "tell me if it matters", filters: { from: "billing@example.com", label: "inbox" }, now: noon }).text;
++  assert.match(journal, /"filters":\{"from":"billing@example.com","label":"inbox"\}/);
++  const event = { app: "gmail", event: "new-email", id: "m-1", detail: "Invoice ready", fields: { from: "billing@example.com", label: "inbox" } };
++  const wrong = { ...event, id: "m-0", fields: { from: "someone@example.com", label: "inbox" } };
++  assert.equal(appEventWatches(journal, wrong, noon).length, 0, "a different sender does not wake it");
++  const wakes = appEventWatches(journal, event, noon);
++  assert.equal(wakes.length, 1);
++  assert.match(wakeText(wakes[0].watcher, wakes[0]), /gmail new-email \(m-1\)/);
++  journal = markWatched(journal, { ...wakes[0], detail: "gmail:new-email" }, noon).text;
++  assert.equal(appEventWatches(journal, event, noon).length, 0, "the same event id is one wake");
++  const other = appEventWatches(journal, { ...event, id: "m-2" }, noon);
++  assert.equal(other.length, 1, "a new event id wakes again");
++  // Pause: no wake, the watcher line is untouched and the pause is a line of its own.
++  const beforePause = journal;
++  journal = pauseWatcher(journal, "w-000001", noon).text;
++  assert.ok(journal.startsWith(beforePause), "append-only");
++  assert.equal(watcherState(journal)[0].paused, true);
++  assert.equal(appEventWatches(journal, { ...event, id: "m-3" }, noon).length, 0);
++  journal = resumeWatcher(journal, "w-000001", noon).text;
++  assert.equal(watcherState(journal)[0].paused, false);
++  assert.equal(appEventWatches(journal, { ...event, id: "m-3" }, noon).length, 1);
++  // Retune: a new sender list applies from the tune line on.
++  journal = tuneWatcher(journal, "w-000001", { filters: { from: "boss@example.com" } }, noon).text;
++  assert.equal(appEventWatches(journal, { ...event, id: "m-4" }, noon).length, 0);
++  assert.equal(appEventWatches(journal, { app: "gmail", event: "new-email", id: "m-5", fields: { from: "boss@example.com" } }, noon).length, 1);
++  assert.deepEqual(checkWatches(journal), []);
++});

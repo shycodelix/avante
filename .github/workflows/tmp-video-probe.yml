@@ -29,8 +29,10 @@ jobs:
           echo "exits: video=$v vendor=$c skills=$s aicli=$a"
           for f in video vendor skills aicli; do
             echo "=== $f failures ==="
-            grep -B2 -A14 "✖" /tmp/$f.txt | head -160
-            echo "=== $f tail ==="
-            tail -18 /tmp/$f.txt
+            grep -B2 -A14 "✖" /tmp/$f.txt | head -120
           done
+          echo "=== video count ==="
+          grep -E "^(ℹ|✔|✖)" /tmp/video.txt | tail -60
+          echo "=== vendor count ==="
+          grep -E "^(ℹ|✔|✖)" /tmp/vendor.txt | tail -40
           if [ "$v" = "0" ] && [ "$c" = "0" ] && [ "$s" = "0" ] && [ "$a" = "0" ]; then exit 0; else exit 1; fi

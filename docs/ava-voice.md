@@ -23,8 +23,9 @@ deleted: this is a new layer over existing replies.
    posted, deleted, paid, fixed, completed) claims while ignoring negations
    (`not sent`) and future tense (`will send`). `guardClaims(text, evidence)`
    lets a claim stand only when `evidence` has `{ action, ok: true }` for it;
-   otherwise the reply says `I could not confirm that yet: …` and never repeats
-   the false claim. `composeTurn` applies the guard automatically.
+   otherwise the reply says `I could not confirm that yet. Nothing is reported until it works.`
+   and never repeats the false claim. `composeTurn` applies the guard
+   automatically.
 4. **Short messages, plain words, match the style, no catchphrases.**
    `cleanCatchphrases()` removes `Certainly`, `Great question`, `I'd be happy
    to`, `Let's dive in` and similar openers. `shapeReply()` removes heading and

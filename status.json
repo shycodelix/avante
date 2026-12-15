@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "94e070c",
-    "subject": "Publish the fcc-default-lane/0001 patch set and stamp R-100"
+    "head": "67c7107",
+    "subject": "Merge remote master and renumber FCC ledger row to R-104"
   },
   "run": {
     "last": ""
@@ -83,7 +83,7 @@
       "next": ""
     }
   ],
-  "generated": "2026-12-15T19:41:51.270Z",
+  "generated": "2026-12-15T19:46:50.143Z",
   "thread": [
     {
       "who": "andy",

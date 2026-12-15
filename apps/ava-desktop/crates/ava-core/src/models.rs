@@ -64,6 +64,8 @@ pub struct Apinex {
     pub name: String,
     #[serde(rename = "baseUrl")]
     pub base_url: String,
+    #[serde(rename = "baseUrlEnv", default)]
+    pub base_url_env: String,
     #[serde(rename = "keyEnv")]
     pub key_env: String,
     #[serde(rename = "freePrefix")]
