@@ -1,4 +1,5 @@
 """Provider-specific Chat adaptation, independent of HTTP resource ownership."""
+from __future__ import annotations
 
 from collections.abc import AsyncIterator, Iterator, Mapping
 from typing import Any

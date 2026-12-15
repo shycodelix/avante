@@ -1,4 +1,5 @@
 """Application model inventory and presentation order, independent of clients."""
+from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace

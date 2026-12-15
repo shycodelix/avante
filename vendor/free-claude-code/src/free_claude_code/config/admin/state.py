@@ -1,4 +1,5 @@
 """Typed effective-value state shared by Admin configuration services."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 

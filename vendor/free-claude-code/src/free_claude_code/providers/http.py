@@ -1,4 +1,5 @@
 """Shared HTTP lifecycle helpers for upstream provider clients."""
+from __future__ import annotations
 
 import asyncio
 import inspect

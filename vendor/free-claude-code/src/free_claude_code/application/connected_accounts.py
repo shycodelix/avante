@@ -1,4 +1,5 @@
 """Safe application boundary for provider connected accounts."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum

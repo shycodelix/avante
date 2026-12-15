@@ -1,4 +1,5 @@
 """Installed Aider launcher using native model settings for FCC routing."""
+from __future__ import annotations
 
 from collections.abc import Sequence
 

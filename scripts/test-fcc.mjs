@@ -5,23 +5,23 @@
    Each test names the rule it holds. No live FCC process is needed: a fake
    transport stands in for the router, so a down provider, a missing key and a
    redacted error are all exercised here. The live start is reported separately
-   as unverified on a machine without uv and Python 3.14.10.
+   from the doctor report; a plain Linux box uses Python 3.12 without torch.
    --------------------------------------------------------------------------- */
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
 import {
-  classifyFccTask, createFccClient, createFccLimiter, fccEndpointRequest,
+  classifyFccTask, createFccClient, createFccLimiter, fccApinexEnabled, fccEndpointRequest,
   fccMissingKeyLine, fccParseResponse, fccReportLine, fccRouteCandidates, fccSecretValues,
   validateFccConfig,
 } from "../packages/avante-engine-sdk/src/fcc.js";
 import { createFccSecretStore } from "./lib/fcc-secret-store.mjs";
-import { fccEnv, fccPaths, fccStatus } from "./lib/fcc-runtime.mjs";
+import { fccDoctor, fccEnv, fccPaths, fccStatus } from "./lib/fcc-runtime.mjs";
 import { transcribeVoiceNote } from "./lib/fcc-voice.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -87,6 +87,105 @@ test("invariant: the balanced preset is never changed by this module", () => {
   const candidates = fccRouteCandidates(config, { task: "coding" });
   assert.equal(candidates[0].id, "glm-5.3-flash");
   assert.equal(JSON.stringify(models), before);
+});
+
+test("invariant: FCC is the default lane and APINEX is off by default", async () => {
+  assert.equal(config.apinex.enabled, false);
+  assert.equal(fccApinexEnabled(config, {}), false);
+  assert.ok(fccRouteCandidates(config, { task: "coding" }).every((route) => route.providerId !== "apinex"));
+  const APINEX_BASE = "https://apinex.test/v1";
+  const APINEX_SECRET = "sk-apx-0123456789abcdef0123456789abcdef";
+  const env = { APINEX_API_KEY: APINEX_SECRET, APINEX_BASE_URL: APINEX_BASE };
+  const transport = fakeTransport(() => messagesReply("should not run", "free/glm-5.3-flash"));
+  const client = createFccClient({ config, secrets: {}, env, transport, ...fastClock() });
+  const status = await client.apinexStatus();
+  assert.equal(status.enabled, false);
+  assert.match(status.line, /^apinex: parked \(off by default\)/);
+  assert.equal(transport.calls.length, 0, "parked APINEX is not probed");
+  const turn = await client.turn({ prompt: "fix src/app.js", task: "coding" });
+  assert.equal(turn.ok, false);
+  assert.equal(turn.code, "missing_key");
+  assert.match(turn.line, /no OpenRouter key/);
+  assert.equal(transport.calls.length, 0, "the default lane never sends to APINEX");
+  const pinned = await client.turn({ prompt: "fix src/app.js", task: "coding", model: "apinex-glm-5.3-flash" });
+  assert.equal(pinned.code, "apinex_disabled");
+  assert.equal(transport.calls.length, 0);
+  const enabledTransport = fakeTransport((request) => {
+    assert.ok(request.url.startsWith(APINEX_BASE));
+    return messagesReply("apinex answer", "free/glm-5.3-flash");
+  });
+  const enabled = createFccClient({ config, secrets: {}, env: { ...env, APINEX_ENABLED: "1" }, transport: enabledTransport, ...fastClock() });
+  const answered = await enabled.turn({ prompt: "fix src/app.js", task: "coding" });
+  assert.equal(answered.ok, true);
+  assert.equal(answered.lane, "apinex");
+});
+
+test("runtime: env provider keys reach the FCC client and child without storing them", async () => {
+  const env = { HOME: "/tmp/fcc-home", OPENROUTER_API_KEY: SECRET };
+  const childEnv = fccEnv(config, {}, env);
+  assert.equal(childEnv.OPENROUTER_API_KEY, SECRET);
+  assert.equal(childEnv.VOICE_NOTE_ENABLED, "false");
+  assert.equal(childEnv.UV_PYTHON, "3.12");
+  const transport = fakeTransport(() => messagesReply("ok", "open_router/z-ai/glm-5.4"));
+  const client = createFccClient({ config, secrets: {}, env, transport, ...fastClock() });
+  const result = await client.turn({ prompt: "fix src/app.js", task: "coding" });
+  assert.equal(result.ok, true);
+  assert.equal(transport.calls.length, 1);
+  assert.equal(JSON.stringify(result).includes(SECRET), false);
+  const arrayTransport = fakeTransport(() => messagesReply("ok", "open_router/z-ai/glm-5.4"));
+  const arrayClient = createFccClient({ config, secrets: {}, env: { ...env, OPENROUTER_API_KEY: JSON.stringify([SECRET]) }, transport: arrayTransport, ...fastClock() });
+  const arrayResult = await arrayClient.turn({ prompt: "fix src/app.js", task: "coding" });
+  assert.equal(arrayResult.ok, true);
+});
+
+test("config: FCC pins Python 3.12 and torch stays in the optional voice_local extra", () => {
+  const pyproject = readFileSync(join(ROOT, "vendor/free-claude-code/pyproject.toml"), "utf8");
+  assert.match(pyproject, /requires-python\s*=\s*">=3\.12,<3\.13"/);
+  assert.equal(readFileSync(join(ROOT, "vendor/free-claude-code/.python-version"), "utf8").trim(), "3.12");
+  assert.equal(readFileSync(join(ROOT, ".python-version"), "utf8").trim(), "3.12");
+  const [mainDeps, extraDeps] = pyproject.split("[project.optional-dependencies]");
+  assert.doesNotMatch(mainDeps, /torch/, "torch is not a core dependency");
+  assert.match(extraDeps || "", /voice_local\s*=\s*\[[\s\S]*torch/);
+  const env = fccEnv(config, SECRETS, { HOME: "/tmp/fcc-home" });
+  assert.equal(env.VOICE_NOTE_ENABLED, "false");
+  assert.equal(env.UV_PYTHON, "3.12");
+  assert.match(readFileSync(join(ROOT, "scripts/lib/fcc-voice.mjs"), "utf8"), /Python 3\.12/);
+});
+
+test("doctor: prints uv, python, deps, router port and one health result", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "fcc-doctor-"));
+  try {
+    const bin = join(dir, "vendor/free-claude-code/.venv/bin");
+    mkdirSync(bin, { recursive: true });
+    const python = join(bin, "python");
+    writeFileSync(python, "");
+    const spawnImpl = (cmd, args) => {
+      if (cmd === "uv" && args[0] === "--version") return { status: 0, stdout: "uv 0.13.15\n", stderr: "" };
+      if (cmd === python && args[0] === "--version") return { status: 0, stdout: "Python 3.12.3\n", stderr: "" };
+      if (cmd === python && args[0] === "-c") return { status: 0, stdout: "torch=False\n", stderr: "" };
+      return { status: 1, stdout: "", stderr: "missing" };
+    };
+    const statusImpl = async () => ({ ok: true, pid: 4321, status: 200, running: true });
+    const report = await fccDoctor(config, { root: dir, env: { HOME: dir }, spawnImpl, statusImpl });
+    assert.equal(report.ok, true);
+    const text = report.lines.join("\n");
+    assert.match(text, /^uv: present \(uv 0\.13\.15\)/m);
+    assert.match(text, /^python: 3\.12\.3/m);
+    assert.match(text, /^deps: resolved .*torch not installed/m);
+    assert.match(text, /^router: up at http:\/\/127\.0\.0\.1:8082/m);
+    assert.match(text, /^health: HTTP 200 from http:\/\/127\.0\.0\.1:8082\/health/m);
+    const down = await fccDoctor(config, {
+      root: dir,
+      env: { HOME: dir },
+      spawnImpl,
+      statusImpl: async () => ({ ok: false, running: false, status: 0 }),
+    });
+    assert.equal(down.ok, false);
+    assert.match(down.lines.join("\n"), /^router: down at/m);
+    assert.match(down.lines.join("\n"), /^health: no response from/m);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("task: a code prompt is coding, a typo is quick", () => {
@@ -170,7 +269,7 @@ test("fallback: every route down ends with one plain line and a bounded attempt 
 
 test("missing key: one plain line with the connect step, and the turn carries on", async () => {
   const transport = fakeTransport(() => messagesReply("should not run"));
-  const client = createFccClient({ config, secrets: {}, transport });
+  const client = createFccClient({ config, secrets: {}, env: {}, transport });
   const result = await client.turn({ prompt: "fix src/app.js", task: "coding" });
   assert.equal(result.ok, false);
   assert.equal(result.code, "missing_key");
@@ -275,7 +374,7 @@ test("picker: router models, key state and local servers show as one-line hints"
 
 test("picker: a down router still lists the routes and says it is down", async () => {
   const transport = async () => { throw new Error("ECONNREFUSED"); };
-  const client = createFccClient({ config, secrets: {}, transport });
+  const client = createFccClient({ config, secrets: {}, env: {}, transport });
   const picker = await client.picker();
   assert.equal(picker.router.up, false);
   assert.equal(picker.models.length, config.routes.length);
@@ -317,7 +416,9 @@ test("runtime: FCC gets loopback, no messaging, the coding order and JSON key ar
 });
 
 test("runtime: status is one line and never throws when the router is down", async () => {
-  const status = await fccStatus(config, { HOME: mkdtempSync(join(tmpdir(), "fcc-home-")) });
+  const down = structuredClone(config);
+  down.service.port = 59999;
+  const status = await fccStatus(down, { HOME: mkdtempSync(join(tmpdir(), "fcc-home-")) });
   assert.equal(status.ok, false);
   assert.equal(status.line.split("\n").length, 1);
   assert.match(status.line, /start it with/);

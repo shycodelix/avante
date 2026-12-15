@@ -1,4 +1,5 @@
 """Canonical provider failures and the wire fields that signal them."""
+from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 

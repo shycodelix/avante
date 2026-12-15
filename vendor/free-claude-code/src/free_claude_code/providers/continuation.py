@@ -1,4 +1,5 @@
 """Same-provider continuation using evidence from the public delivery boundary."""
+from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace

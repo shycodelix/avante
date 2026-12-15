@@ -1,4 +1,5 @@
 """Messaging workflow coordinator for Discord and Telegram prompts."""
+from __future__ import annotations
 
 import asyncio
 from collections.abc import Coroutine

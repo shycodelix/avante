@@ -1,4 +1,5 @@
 """Run the public response iterator and commit each projected packet."""
+from __future__ import annotations
 
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterator
 from copy import deepcopy

@@ -5,6 +5,7 @@ Hub can never capture an fcc-cline session: the child resolves Hub state only
 inside FCC's ephemeral configuration directory, which is deleted on exit. A
 Hub started with ordinary cline keeps using its own discovery file.
 """
+from __future__ import annotations
 
 import re
 from collections.abc import Sequence

@@ -5,7 +5,7 @@
    FCC Python code: it builds the environment, starts `fcc-server` through `uv`,
    writes a pid file and a log outside the repo, and polls `/health`.
 
-   The router is optional. A missing `uv`, a missing Python 3.14.10 or a port
+   The router is optional. A missing `uv`, a missing Python 3.12 or a port
    already in use gives one plain line; no engine turn waits on it.
    --------------------------------------------------------------------------- */
 
@@ -45,7 +45,8 @@ export function fccEnv(config, secrets = {}, env = process.env) {
     FCC_OPEN_BROWSER: "false",
     PROXY_AUTH_ENABLED: "false",
     MESSAGING_PLATFORM: "none",
-    VOICE_NOTE_ENABLED: "true",
+    VOICE_NOTE_ENABLED: env.VOICE_NOTE_ENABLED === "true" ? "true" : "false",
+    UV_PYTHON: env.UV_PYTHON || "3.12",
     WHISPER_DEVICE: "cpu",
     WHISPER_MODEL: env.WHISPER_MODEL || "base",
     LOG_LEVEL: env.LOG_LEVEL || "INFO",
@@ -144,7 +145,7 @@ export async function startFcc(config, { secrets = {}, env = process.env, waitMs
 
   mkdirSync(paths.home, { recursive: true, mode: 0o700 });
   const log = openSync(paths.log, "a", 0o600);
-  const child = spawn("uv", ["run", "--project", resolve("vendor/free-claude-code"), "fcc-server"], {
+  const child = spawn("uv", ["run", "--project", resolve("vendor/free-claude-code"), "--no-dev", "fcc-server"], {
     cwd: paths.home,
     env: fccEnv(config, secrets, env),
     detached: true,
@@ -200,6 +201,83 @@ export function stopFcc(config, env = process.env) {
 }
 
 /** True when the router answers. Never throws, never waits long. */
+/**
+ * One doctor report for a plain Linux box: uv, Python pin, resolved text
+ * dependencies (torch is not one of them) and the router's health probe.
+ */
+export async function fccDoctor(config, {
+  env = process.env,
+  root = resolve("."),
+  spawnImpl = spawnSync,
+  statusImpl = fccStatus,
+} = {}) {
+  const lines = [];
+  const run = (cmd, args) => {
+    try {
+      const out = spawnImpl(cmd, args, { encoding: "utf8", env, timeout: 15000 });
+      return {
+        code: typeof out.status === "number" ? out.status : 1,
+        stdout: String(out.stdout || "").trim(),
+        stderr: String(out.stderr || "").trim(),
+      };
+    } catch (error) {
+      return { code: 1, stdout: "", stderr: String(error?.message || error) };
+    }
+  };
+  const firstLine = (text) => String(text || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean)[0] || "";
+  const vendor = join(root, "vendor", "free-claude-code");
+  const pin = "3.12";
+
+  const uv = run("uv", ["--version"]);
+  const uvOk = uv.code === 0;
+  lines.push(uvOk
+    ? `uv: present (${firstLine(uv.stdout) || "version unknown"})`
+    : `uv: missing; install uv, then run: ${config.service.installCommand}`);
+
+  const venvPython = join(vendor, ".venv", "bin", "python");
+  const uvPython = run("uv", ["python", "find", pin, "--project", vendor]);
+  const pythonBin = existsSync(venvPython) ? venvPython : uvPython.code === 0 && firstLine(uvPython.stdout) ? firstLine(uvPython.stdout) : "python3";
+  const py = run(pythonBin, ["--version"]);
+  const pyText = firstLine(py.stdout) || firstLine(py.stderr);
+  const pyVersion = (/(\d+\.\d+(?:\.\d+)?)/.exec(pyText) || [])[1] || "";
+  const pythonOk = py.code === 0 && pyVersion.startsWith(`${pin}.`);
+  lines.push(py.code === 0
+    ? `python: ${pyText.replace(/^Python\s+/i, "")}${pythonOk ? "" : ` (expected ${pin}; pinned in vendor/free-claude-code/.python-version)`}`
+    : `python: missing (expected ${pin}; pinned in vendor/free-claude-code/.python-version)`);
+
+  let depsOk = false;
+  if (existsSync(venvPython)) {
+    const deps = run(venvPython, ["-c", "import fastapi, uvicorn, httpx; import importlib.util; print('torch=' + str(bool(importlib.util.find_spec('torch'))))" ]);
+    if (deps.code === 0) {
+      depsOk = true;
+      const torch = /torch=True/.test(deps.stdout);
+      lines.push(`deps: resolved (fastapi, uvicorn, httpx importable; ${torch ? "torch present" : "torch not installed"}; voice_local optional)`);
+    } else {
+      lines.push(`deps: not resolved (run: ${config.service.installCommand})`);
+    }
+  } else {
+    lines.push(`deps: not resolved (no project venv; run: ${config.service.installCommand})`);
+  }
+
+  const status = await statusImpl(config, env);
+  const base = fccBaseUrl(config);
+  const healthPath = `${base}${config.service.healthPath}`;
+  lines.push(status.ok
+    ? `router: up at ${base}${status.pid ? ` (pid ${status.pid})` : ""}`
+    : `router: down at ${base}${status.running && status.pid ? ` (process ${status.pid} not answering)` : ""}`);
+  lines.push(status.status ? `health: HTTP ${status.status} from ${healthPath}` : `health: no response from ${healthPath}`);
+  return {
+    ok: uvOk && pythonOk && depsOk && status.ok,
+    lines,
+    uv: uvOk,
+    python: pythonOk,
+    pythonVersion: pyVersion,
+    deps: depsOk,
+    router: status.ok,
+    healthStatus: status.status || 0,
+  };
+}
+
 export async function fccReachable(config, timeoutMs = 1200) {
   return (await healthOnce(config, timeoutMs)).ok;
 }

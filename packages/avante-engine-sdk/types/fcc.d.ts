@@ -132,6 +132,8 @@ export interface FccApinexStatus {
   allowance: number | string | null;
   rateLimited: boolean;
   cacheMs: number;
+  enabled?: boolean;
+  enableEnv?: string;
   connect?: string;
   line: string;
 }
@@ -185,7 +187,7 @@ export declare const FCC_ROUTE_HINTS: readonly string[];
 
 export declare function validateFccConfig(doc: FccConfig): FccConfig;
 export declare function classifyFccTask(prompt: string): FccTask;
-export declare function fccRouteCandidates(config: FccConfig, input?: { task?: FccTask; prompt?: string }): FccRoute[];
+export declare function fccRouteCandidates(config: FccConfig, input?: { task?: FccTask; prompt?: string; env?: Record<string, string | undefined> }): FccRoute[];
 export declare function fccProviderFor(config: FccConfig, route: FccRoute): FccSecretProvider | null;
 export declare function fccSecretMap(secrets: Record<string, string | string[] | { keys?: string[] }>): Record<string, string[]>;
 export declare function fccKeysFor(secrets: Record<string, unknown>, route: FccRoute): string[];
@@ -194,6 +196,7 @@ export declare function fccMissingKeyLine(config: FccConfig, route: FccRoute): s
 export declare function fccRouterDownLine(config: FccConfig): string;
 export declare function fccBaseUrl(config: FccConfig): string;
 export declare function fccApinexBaseUrl(config: FccConfig, env?: Record<string, string | undefined>): string;
+export declare function fccApinexEnabled(config: FccConfig, env?: Record<string, string | undefined>): boolean;
 export declare function fccApinexGuard(config: FccConfig, model: string): { ok: true; model: string } | { ok: false; code: "non_free_model"; model: string; line: string };
 export declare function fccApinexStatusLine(status: Partial<FccApinexStatus>): string;
 export declare function fccEndpointRequest(config: FccConfig, input: {

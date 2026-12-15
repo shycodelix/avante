@@ -1,4 +1,5 @@
 """Shared Markdown table pre-normalization for platform renderers."""
+from __future__ import annotations
 
 import re
 

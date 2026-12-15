@@ -1,4 +1,5 @@
 """Prepare native dialogs and decode their platform-specific results."""
+from __future__ import annotations
 
 import json
 import os
@@ -39,7 +40,7 @@ def _initial_directory(value: str) -> str | None:
             path = Path(value).expanduser().resolve(strict=True)
             if path.is_dir():
                 return str(path)
-        except OSError, ValueError:
+        except (OSError, ValueError):
             pass
     return None
 

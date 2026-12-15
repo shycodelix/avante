@@ -1,4 +1,5 @@
 """Installed OpenCode launcher with process-local FCC configuration."""
+from __future__ import annotations
 
 import json
 import re

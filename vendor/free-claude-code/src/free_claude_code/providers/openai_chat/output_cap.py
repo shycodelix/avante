@@ -10,6 +10,7 @@ This module parses that maximum and clamps the request body so the provider can
 retry once and succeed. The provider also remembers the learned cap per model
 so later requests clamp proactively instead of paying the 400 every time.
 """
+from __future__ import annotations
 
 import re
 from dataclasses import dataclass

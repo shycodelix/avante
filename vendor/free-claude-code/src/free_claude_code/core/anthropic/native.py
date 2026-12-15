@@ -1,4 +1,5 @@
 """Native Messages wire preparation, without a cross-protocol intermediate."""
+from __future__ import annotations
 
 import json
 import re

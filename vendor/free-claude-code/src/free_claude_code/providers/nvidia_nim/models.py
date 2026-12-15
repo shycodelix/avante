@@ -4,6 +4,7 @@ Recheck these exact IDs when updating the list. Observed 404s describe the
 tested hosted route and account, not permanent worldwide retirement. Remove
 an exclusion when hosted chat is verified to work again. New IDs remain visible.
 """
+from __future__ import annotations
 
 HOSTED_MODEL_EXCLUSIONS = frozenset(
     {

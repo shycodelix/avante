@@ -1,8 +1,9 @@
 """Provider model-list response parsing helpers."""
+from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
-from typing import TypeIs
+from typing_extensions import TypeIs
 
 from free_claude_code.application.model_metadata import (
     ProviderModelInfo as _ProviderModelInfo,

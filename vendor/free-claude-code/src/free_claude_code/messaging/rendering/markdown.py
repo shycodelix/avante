@@ -1,4 +1,5 @@
 """Render common Markdown into a messaging platform's markdown dialect."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Literal, TypedDict
@@ -173,7 +174,7 @@ class MarkdownDialect:
                 if value is not None:
                     try:
                         start = int(value)
-                    except TypeError, ValueError:
+                    except (TypeError, ValueError):
                         start = 1
                 list_stack.append({"type": "ordered", "index": start})
             elif t == "ordered_list_close":

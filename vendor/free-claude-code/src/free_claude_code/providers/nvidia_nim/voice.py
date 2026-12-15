@@ -1,4 +1,5 @@
 """NVIDIA NIM / Riva offline ASR for voice notes (provider-owned transport)."""
+from __future__ import annotations
 
 import asyncio
 from collections.abc import Sequence

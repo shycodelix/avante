@@ -1,4 +1,5 @@
 """DeepSeek Harness provider metadata and process-local CLI overlays."""
+from __future__ import annotations
 
 from pathlib import Path
 

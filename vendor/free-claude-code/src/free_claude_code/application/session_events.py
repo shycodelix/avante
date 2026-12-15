@@ -1,4 +1,5 @@
 """Bounded in-process fan-out for observable session state changes."""
+from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncIterator

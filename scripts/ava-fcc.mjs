@@ -3,6 +3,7 @@
    ava-fcc — the Free Claude Code router, run by Ava on the engine.
 
      node scripts/ava-fcc.mjs status
+     node scripts/ava-fcc.mjs doctor          # uv, python, deps, port, health
      node scripts/ava-fcc.mjs start | stop | restart
      node scripts/ava-fcc.mjs health
      node scripts/ava-fcc.mjs models
@@ -28,7 +29,7 @@ import {
 } from "../packages/avante-engine-sdk/src/fcc.js";
 import { redactText } from "../packages/avante-engine-sdk/src/apps.js";
 import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store.mjs";
-import { fccLogTail, fccStatus, startFcc, stopFcc } from "./lib/fcc-runtime.mjs";
+import { fccDoctor, fccLogTail, fccStatus, startFcc, stopFcc } from "./lib/fcc-runtime.mjs";
 import { transcribeVoiceNote } from "./lib/fcc-voice.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -71,7 +72,7 @@ async function main(argv, { env = process.env, stdout = console.log, stderr = co
   const root = ROOT;
 
   if (verb === "help" || verb === "--help" || verb === "-h") {
-    stdout("usage: ava-fcc status | start | stop | restart | health | models | picker | test [model] | turn \"prompt\" | key list|set|remove | voice <file> | check");
+    stdout("usage: ava-fcc status | doctor | start | stop | restart | health | models | picker | test [model] | turn \"prompt\" | key list|set|remove | voice <file> | check");
     return 0;
   }
 
@@ -129,6 +130,16 @@ async function main(argv, { env = process.env, stdout = console.log, stderr = co
     stdout(apinex.line);
     for (const row of store.list()) stdout(`key: ${row.id} (${row.keys})`);
     return 0;
+  }
+
+  if (verb === "doctor") {
+    const report = await fccDoctor(config, { env, root });
+    if (json) {
+      stdout(JSON.stringify(report, null, 2));
+      return report.ok ? 0 : 1;
+    }
+    for (const line of report.lines) stdout(line);
+    return report.ok ? 0 : 1;
   }
 
   if (verb === "start") {
@@ -275,7 +286,7 @@ async function main(argv, { env = process.env, stdout = console.log, stderr = co
     return out.ok ? 0 : 1;
   }
 
-  stderr(`ava-fcc: unknown command ${verb}; try: status, start, stop, restart, health, models, picker, test, turn, key, voice, check`);
+  stderr(`ava-fcc: unknown command ${verb}; try: status, doctor, start, stop, restart, health, models, picker, test, turn, key, voice, check`);
   return 2;
 }
 

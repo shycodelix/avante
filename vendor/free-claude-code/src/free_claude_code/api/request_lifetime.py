@@ -1,4 +1,5 @@
 """Client-owned lifetime boundary for long-running HTTP requests."""
+from __future__ import annotations
 
 import asyncio
 

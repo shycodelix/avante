@@ -1,4 +1,5 @@
 """Native Messages HTTP execution with one admitted recovery budget."""
+from __future__ import annotations
 
 import json
 import uuid

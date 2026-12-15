@@ -1,4 +1,5 @@
 """Remove one logical replay prefix while preserving source parts and events."""
+from __future__ import annotations
 
 from collections.abc import Mapping
 from copy import deepcopy

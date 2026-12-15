@@ -1,4 +1,5 @@
 """How long queued deliveries wait after a failure."""
+from __future__ import annotations
 
 
 class PlatformRateLimited(RuntimeError):

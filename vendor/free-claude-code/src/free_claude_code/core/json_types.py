@@ -1,4 +1,5 @@
 """Shared JSON value vocabulary for wire and persistence boundaries."""
+from __future__ import annotations
 
 import json
 from collections.abc import Iterator, Mapping, Sequence

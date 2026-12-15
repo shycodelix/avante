@@ -1,4 +1,5 @@
 """Portable recovery evidence shared by provider, routing, and public delivery."""
+from __future__ import annotations
 
 from collections.abc import Mapping
 from copy import deepcopy

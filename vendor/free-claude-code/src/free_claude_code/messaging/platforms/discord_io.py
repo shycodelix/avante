@@ -1,4 +1,5 @@
 """Discord outbound delivery."""
+from __future__ import annotations
 
 import asyncio
 import secrets
@@ -190,7 +191,7 @@ class DiscordMessenger:
             try:
                 msg = await message_channel.fetch_message(int(message_id))
                 await msg.delete()
-            except discord.NotFound, discord.Forbidden:
+            except (discord.NotFound, discord.Forbidden):
                 pass
 
         await self._with_retry(_delete)

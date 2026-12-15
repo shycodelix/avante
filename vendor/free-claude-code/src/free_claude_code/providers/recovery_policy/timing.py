@@ -1,4 +1,5 @@
 """How long a model waits before its next recovery probe."""
+from __future__ import annotations
 
 import math
 from dataclasses import dataclass
@@ -52,7 +53,7 @@ def retry_after_seconds(value: object, *, now: datetime) -> float | None:
     except ValueError:
         try:
             retry_at = parsedate_to_datetime(stripped)
-        except TypeError, ValueError, OverflowError:
+        except (TypeError, ValueError, OverflowError):
             return None
         if retry_at.tzinfo is None:
             retry_at = retry_at.replace(tzinfo=UTC)

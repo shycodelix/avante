@@ -1,4 +1,5 @@
 """Installed Grok Build launcher with native FCC connection settings."""
+from __future__ import annotations
 
 import json
 import re

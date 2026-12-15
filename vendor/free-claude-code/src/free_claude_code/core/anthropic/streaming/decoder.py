@@ -1,4 +1,5 @@
 """Incremental framing for Anthropic-compatible SSE streams."""
+from __future__ import annotations
 
 import re
 

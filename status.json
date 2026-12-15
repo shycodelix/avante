@@ -2,11 +2,11 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "42f05fb",
-    "subject": "ava: the browser in its own worker, and a sign-in gate that stops for Andy"
+    "head": "c74a81e",
+    "subject": "Merge branch 'master' of https://github.com/shycodelix/avante"
   },
   "run": {
-    "last": "Pass 26 — the 07:22 reply, and the lane that is not a lane (11 Dec)"
+    "last": ""
   },
   "queue": [
     "- [x] site: apply `patches/telegram-bridge/` with the GitHub app, then confirm `check:llm` on main.",
@@ -20,7 +20,7 @@
   ],
   "orders": [],
   "sync": {
-    "line": "| 2026-12-10 | 96f50bb | shycodelix/avanteesports | 96f50bb | check-engine-pin --remote: ancestor of main | Vercel: site 200 |"
+    "line": ""
   },
   "memory": [
     "Free and open source only: no paid pack, plan, licence or Pro tier.",
@@ -41,19 +41,49 @@
   ],
   "tasks": [
     {
-      "id": "t1-worker-coding-step",
-      "title": "give the order worker a real coding step",
+      "id": "q1",
+      "title": "site: send one real message from the owner's chat; the reply must open with an ack and name the lane and the model.",
       "state": "open",
-      "next": "dispatch one order with a patch and see it land"
+      "next": ""
     },
     {
-      "id": "t2-bot-voice",
-      "title": "ship the voice, the bits, the memory and /jobs",
+      "id": "q2",
+      "title": "avante: `buffy.yml` runs as the order worker — verify one dispatch end to end and the revert line in the reply.",
       "state": "open",
-      "next": "apply the site patch and try ten prompts from the phone"
+      "next": ""
+    },
+    {
+      "id": "q3",
+      "title": "avante: `avante-sync --live` needs `GH_TOKEN` in the midnight run; today's three pin moves were made by hand.",
+      "state": "open",
+      "next": ""
+    },
+    {
+      "id": "q4",
+      "title": "avante: turn the sponsor slot on in the bot and the CLI, then let the first `BUDGET.md` row record real income.",
+      "state": "open",
+      "next": ""
+    },
+    {
+      "id": "q5",
+      "title": "site: browser check at 390 and 1440 DPR 2 for `/room`, `/os`, the world (needs Chromium's shared libraries, which need root).",
+      "state": "open",
+      "next": ""
+    },
+    {
+      "id": "q6",
+      "title": "engine: Part B of engine-first adoption — worker and OffscreenCanvas, streaming instantiate, wasm-opt budget, benchmark harness.",
+      "state": "open",
+      "next": ""
+    },
+    {
+      "id": "q7",
+      "title": "site: the 384 lint findings (desktop.css off-grid, raw durations, the idle animations).",
+      "state": "open",
+      "next": ""
     }
   ],
-  "generated": "2026-12-14T02:24:23.043Z",
+  "generated": "2026-12-15T19:31:10.451Z",
   "thread": [
     {
       "who": "andy",
@@ -140,5 +170,32 @@
       "paused": false,
       "lastRun": ""
     }
-  ]
+  ],
+  "modelLane": {
+    "default": "fcc",
+    "fcc": {
+      "router": "127.0.0.1:8082",
+      "healthPath": "/health",
+      "start": "node scripts/ava-fcc.mjs start",
+      "doctor": "node scripts/ava-fcc.mjs doctor",
+      "python": "3.12",
+      "voiceExtra": "voice_local"
+    },
+    "apinex": {
+      "enabled": false,
+      "parked": true,
+      "enableEnv": "APINEX_ENABLED",
+      "evidence": "docs/apinex-lane.md"
+    },
+    "lastLive": {
+      "checked": "2026-12-15",
+      "model": "open_router/z-ai/glm-5.4",
+      "route": "glm-5.3-flash",
+      "lane": "openrouter",
+      "status": 200,
+      "inputTokens": 16,
+      "outputTokens": 347,
+      "latencyMs": 1362
+    }
+  }
 }

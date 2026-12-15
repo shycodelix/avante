@@ -1,4 +1,5 @@
 """ChatGPT Codex provider backed by shared SDK Responses execution."""
+from __future__ import annotations
 
 import sys
 import uuid

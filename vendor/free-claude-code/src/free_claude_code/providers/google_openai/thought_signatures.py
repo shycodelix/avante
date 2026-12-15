@@ -1,4 +1,5 @@
 """Google thought-signature replay for OpenAI-compatible tool calls."""
+from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from copy import deepcopy

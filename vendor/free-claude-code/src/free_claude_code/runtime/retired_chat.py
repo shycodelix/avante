@@ -1,4 +1,5 @@
 """Remove saved data belonging to the retired Admin Chat Sessions feature."""
+from __future__ import annotations
 
 from loguru import logger
 

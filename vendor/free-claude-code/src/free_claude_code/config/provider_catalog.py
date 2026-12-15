@@ -3,6 +3,7 @@
 Adapter factories live in :mod:`providers.runtime.factory`; this module stays free of
 provider implementation imports (see contract tests).
 """
+from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum

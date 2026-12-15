@@ -1,4 +1,5 @@
 """Managed Claude Code diagnostic classification."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 

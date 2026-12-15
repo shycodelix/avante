@@ -1,4 +1,5 @@
 """Present native Anthropic Messages events as one Responses lifecycle."""
+from __future__ import annotations
 
 import time
 import uuid

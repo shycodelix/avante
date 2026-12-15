@@ -1,4 +1,5 @@
 """OpenAI browser and device authorization flows."""
+from __future__ import annotations
 
 import asyncio
 import base64

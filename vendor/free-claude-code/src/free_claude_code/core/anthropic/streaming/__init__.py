@@ -1,4 +1,5 @@
 """Shared Anthropic streaming engine."""
+from __future__ import annotations
 
 from .decoder import AnthropicSSEDecoder
 from .emitter import (

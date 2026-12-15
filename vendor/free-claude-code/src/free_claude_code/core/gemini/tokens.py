@@ -1,4 +1,5 @@
 """Best-effort text token estimates for Gemini input."""
+from __future__ import annotations
 
 import json
 

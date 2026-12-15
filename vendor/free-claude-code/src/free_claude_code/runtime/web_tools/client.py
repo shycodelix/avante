@@ -1,4 +1,5 @@
 """Outbound HTTP for web_search / web_fetch with operation-scoped resources."""
+from __future__ import annotations
 
 import asyncio
 import codecs
@@ -146,7 +147,7 @@ def _text_encoding(charset: str | None) -> str:
             name = codecs.lookup(charset).name
             b"a".decode(name, "replace")  # rejects non-text codecs such as base64
             return name
-        except LookupError, ValueError:
+        except (LookupError, ValueError):
             pass
     return "utf-8"
 

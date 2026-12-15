@@ -1,4 +1,5 @@
 """Project validated native Messages events directly to Chat completions."""
+from __future__ import annotations
 
 from collections.abc import Mapping
 from uuid import uuid4

@@ -1,4 +1,5 @@
 """Neutral SSE parsing for streamed provider and client responses."""
+from __future__ import annotations
 
 import json
 import re
