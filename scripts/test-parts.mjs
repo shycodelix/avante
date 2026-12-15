@@ -51,6 +51,9 @@ const PARTS = [
   // Voice: one reply, never silent, no claim without a check, own language.
   { id: "guards-voice", command: "node", args: ["scripts/ava-voice.mjs", "--check"] },
   { id: "voice", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-voice.mjs"] },
+  // Safe defaults: outward asks, secrets scrubbed, untrusted text fenced.
+  { id: "guards-safety", command: "node", args: ["scripts/ava-safety.mjs", "--check"] },
+  { id: "safety", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-safety.mjs"] },
   // A cart store must be append-only, one store per cart, and hold no card.
   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },

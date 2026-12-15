@@ -35,6 +35,7 @@ import {
   AUTH_PATH, AUTH_STALE_MS, COMMAND_CAP_MS, WORKER_REL, authRecord, authReply, authSignal, authState, browseCommand,
   finishAuth, pending, renderAuth, secretsIn, siteOf, staleReply,
 } from "../packages/avante-engine-sdk/src/browse-session.js";
+import { cardInText } from "../packages/avante-engine-sdk/src/safety.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOME = process.env.HOME || homedir();
@@ -288,15 +289,17 @@ async function main() {
     console.log(`${answer.title} <${answer.url}>`);
     console.log(answer.text.trim().split("\n").slice(0, 40).join("\n"));
     console.log(`${answer.links.length} link(s)`);
+    if (Array.isArray(answer.notices) && answer.notices.length) console.error(`note: ${answer.notices.join(" ")}`);
     return 0;
   }
 
   if (has("click")) {
     const selector = arg("click");
-    const answer = await send({ op: "click", selector });
+    const approved = has("approved") || has("yes");
+    const answer = await send({ op: "click", selector, approved });
     if (!answer.ok) {
       console.error(`ava-browse: ${answer.error}`);
-      return 1;
+      return answer.code === "needs_yes" ? 3 : 1;
     }
     const reason = authSignal(answer);
     if (reason) return stopForAuth(answer.url, reason);
@@ -314,6 +317,11 @@ async function main() {
     }
     if (SECRET.test(`${selector} ${text}`)) {
       console.error("ava-browse: refused: that is a password or a code, and Ava never types one");
+      return 2;
+    }
+    const card = cardInText(text);
+    if (card.refused) {
+      console.error(`ava-browse: ${card.message}`);
       return 2;
     }
     const answer = await send({ op: "type", selector, text });

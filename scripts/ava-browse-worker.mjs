@@ -28,6 +28,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { COMMAND_CAP_MS, PROFILE_REL, WORKER_REL, profileDir, siteOf } from "../packages/avante-engine-sdk/src/browse-session.js";
+import { cardInText, clickNeedsYes, screenText } from "../packages/avante-engine-sdk/src/safety.js";
 
 const HOME = process.env.HOME || homedir();
 const PROFILE = profileDir(HOME);
@@ -162,15 +163,27 @@ const ops = {
     const state = await pageState();
     const text = await page.evaluate(() => document.body?.innerText || "").catch(() => "");
     const links = await page.evaluate(() => [...document.querySelectorAll("a[href]")].slice(0, 40).map((a) => ({ text: a.textContent.trim().slice(0, 80), href: a.href }))).catch(() => []);
-    return { ...state, text: String(text).slice(0, 20000), links };
+    const screened = screenText({ title: state.title, text: String(text).slice(0, 20000), links });
+    return { ...state, text: String(text).slice(0, 20000), links, untrusted: true, injection: screened.injection, notices: screened.notices };
   },
-  async click({ selector }) {
+  async click({ selector, approved = false }) {
     if (!selector) throw new Error("click needs a selector");
+    const label = await page.evaluate((sel) => {
+      try { return String(document.querySelector(sel)?.innerText || "").slice(0, 120); } catch { return ""; }
+    }, String(selector)).catch(() => "");
+    const outward = clickNeedsYes({ selector: String(selector), label });
+    if (outward.needsYes && !approved) {
+      const error = new Error(`needs your yes before clicking "${label || selector}" — that can act outward (${outward.term}); run --click "${selector}" --approved to confirm`);
+      error.code = "needs_yes";
+      throw error;
+    }
     await page.click(String(selector), { timeout: CAP });
     return await pageState();
   },
   async type({ selector, text }) {
     if (!selector) throw new Error("type needs a selector");
+    const card = cardInText(text);
+    if (card.refused) throw new Error(card.message);
     const state = await pageState();
     // The gate: a password field on the page, or a selector that is one.
     if (state.hasPassword || /password|passwd|passcode|otp|one-time|token/i.test(String(selector))) {
