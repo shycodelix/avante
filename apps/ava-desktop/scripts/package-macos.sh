@@ -41,7 +41,9 @@ fi
 mkdir -p "$DIST/dmg"
 cp -R "$APPDIR" "$DIST/dmg/"
 ln -s /Applications "$DIST/dmg/Applications"
-hdiutil create -volname "Ava Desktop" -srcfolder "$DIST/dmg" -ov -format UDZO "$DIST/ava-desktop-macos.dmg" >/dev/null
+if ! hdiutil create -volname "Ava Desktop" -srcfolder "$DIST/dmg" -ov -format ULMO "$DIST/ava-desktop-macos.dmg" >/dev/null 2>&1; then
+  hdiutil create -volname "Ava Desktop" -srcfolder "$DIST/dmg" -ov -format UDZO "$DIST/ava-desktop-macos.dmg" >/dev/null
+fi
 BYTES="$(stat -f %z "$DIST/ava-desktop-macos.dmg")"
 echo "packaged: $DIST/ava-desktop-macos.dmg (${BYTES} bytes)"
 echo "installer_bytes=${BYTES}" > "$DIST/macos-size.txt"

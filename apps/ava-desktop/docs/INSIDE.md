@@ -23,7 +23,7 @@ journal, memory facts, watchers, secrets, logs, caches and downloaded updates.
 | `bin/ffmpeg` | static ffmpeg build (eugeneware/ffmpeg-static b6.1.1) | GPL-3.0-or-later |
 | `bin/llama-server` + libs | llama.cpp CPU server (b12977); weights are not shipped | MIT |
 | `fcc/python/` | CPython 3.12 runtime (python-build-standalone, no torch) | PSF-2.0 |
-| `fcc/site-packages/` | the locked FCC Python packages from `vendor/free-claude-code/uv.lock` | per-package, mostly MIT/Apache/BSD |
+| `fcc/site-packages/` | the locked FCC Python packages from `vendor/free-claude-code/uv.lock` (the unused desktop tray extras Pillow/pystray/pyobjc are pruned) | per-package, mostly MIT/Apache/BSD |
 | `fcc/src/free_claude_code/` | Free Claude Code source (AGPL-3.0-only), runs as its own process | AGPL-3.0-only |
 | `fcc/run_fcc.py` | launcher that starts FCC's `serve()` from the bundled tree | AGPL-3.0-only |
 | `certs/cacert.pem` | Mozilla CA root bundle, used by the Rust HTTPS client | MPL-2.0 |

@@ -59,6 +59,19 @@ def main() -> int:
             if name.startswith("__editable__") and name.endswith(".pth"):
                 os.remove(path)
                 removed += 1
+    # The FCC desktop tray adapter (Pillow / pystray / pyobjc) is not used:
+    # FCC runs headless under the desktop app, which draws its own tray.
+    sp = os.path.join(root, "site-packages")
+    if os.path.isdir(sp):
+        for name in os.listdir(sp):
+            low = name.lower()
+            if low == "pil" or low.startswith(("pillow", "pystray", "pyobjc")):
+                target = os.path.join(sp, name)
+                if os.path.isdir(target):
+                    shutil.rmtree(target, ignore_errors=True)
+                else:
+                    os.remove(target)
+                removed += 1
     # Prune standard-library pieces no runtime path needs.
     lib_dir = os.path.join(root, "python", "lib")
     stdlibs = []

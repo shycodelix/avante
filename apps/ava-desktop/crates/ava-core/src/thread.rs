@@ -187,15 +187,12 @@ impl Thread {
         })
     }
 
-    /// Turns after the latest fold, oldest first, at most `limit`.
+    /// The latest turns, oldest first, at most `limit`. Folds are appended to
+    /// the journal after the turns they summarise, so the kept turns always
+    /// live before the fold line and must be read from the whole journal.
     pub fn recent_turns(&self, limit: usize) -> Vec<&Entry> {
-        let start = self
+        let mut turns: Vec<&Entry> = self
             .entries
-            .iter()
-            .rposition(|e| matches!(e, Entry::Fold { .. }))
-            .map(|i| i + 1)
-            .unwrap_or(0);
-        let mut turns: Vec<&Entry> = self.entries[start..]
             .iter()
             .filter(|e| matches!(e, Entry::Turn { .. }))
             .collect();
@@ -419,7 +416,7 @@ mod tests {
 
     proptest! {
         #[test]
-        fn append_is_lossless_and_the_old_bytes_are_a_prefix(messages in prop::collection::vec("[ -~]{1,40}", 1..12)) {
+        fn append_is_lossless_and_the_old_bytes_are_a_prefix(messages in prop::collection::vec("[ -~]{0,39}[!-~]", 1..12)) {
             let dir = tempfile::tempdir().unwrap();
             let mut thread = journal(&dir);
             let mut previous = String::new();

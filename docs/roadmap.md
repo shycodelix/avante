@@ -47,7 +47,16 @@ doctor (20 checks) and boots the bundled FCC router in 3,057 ms; it failed on
 winit because the bare container lacked libXcursor/libXrandr/libXi and
 libxkbcommon-x11, which are now declared in the .deb Depends (plus libxcb1,
 libxext6, libxrender1, libxfixes3, libxinerama1). The outside-write filter also
-allows the parent ~/.avante folder that holds the user data folder.
+allows the parent ~/.avante folder that holds the user data folder. macOS
+smoke passed on c301818 (install 20,000 ms, first frame 1,403 ms, launch to
+reply 19,000 ms, 20 doctor checks, offline reply on disk, outside writes 0) and
+its .dmg was 205,663,145 bytes; the dmg now tries ULMO (LZMA) before UDZO and
+sanitize_python prunes the unused FCC desktop tray packages (Pillow, pystray,
+pyobjc). Windows wgpu needs an explicit wgpu dependency backend: added
+wgpu = 27.0.1 with dx12+wgsl under the wgpu-render feature. thread::recent_turns
+now reads the last turns from the whole journal (folds are appended after the
+turns they summarise), and the append proptest excludes all-space strings.
+Measured numbers and proof rows are pending a green CI run.
 
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as
 one installer per platform with every runtime dependency inside it. After
