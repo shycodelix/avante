@@ -1,0 +1,1454 @@
+diff --git a/app/desktop.css b/app/desktop.css
+index 73e5b91..8c7be71 100644
+--- a/app/desktop.css
++++ b/app/desktop.css
+@@ -1098,7 +1098,7 @@
+   font-size: 11px;
+   text-align: center;
+   cursor: pointer;
+-  transition: transform 140ms cubic-bezier(0.2, 0.7, 0.2, 1), border-color 140ms ease-out, background-color 140ms ease-out;
++  transition: transform 140ms var(--ed-ease), border-color 140ms ease-out, background-color 140ms ease-out;
+ }
+ 
+ .finder-row:hover {
+diff --git a/app/editorial.css b/app/editorial.css
+index e354071..9c18f23 100644
+--- a/app/editorial.css
++++ b/app/editorial.css
+@@ -64,8 +64,8 @@ a:focus-visible .alt-cut { display: inline; }
+ .ow-exe:fullscreen { width: 100%; height: 100%; }
+ .lab-grid { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 16px; padding: 18px; }
+ .lab-stamp { position: absolute; top: 8px; right: 12px; margin: 0; font-family: var(--font-ui); font-size: 12px; line-height: 1.4; text-align: right; opacity: 0.8; white-space: pre-line; }
+-.lab-file { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; transition: transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+-.lab-thumb { display: grid; place-items: center; width: 60px; height: 60px; border: 1px dashed var(--line-strong); border-radius: 6px; transition: border-color 160ms ease-out, border-style 160ms step-end, transform 160ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color 160ms ease-out; }
++.lab-file { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; transition: transform 160ms var(--ed-ease); }
++.lab-thumb { display: grid; place-items: center; width: 60px; height: 60px; border: 1px dashed var(--line-strong); border-radius: 6px; transition: border-color 160ms ease-out, border-style 160ms step-end, transform 160ms var(--ed-ease), background-color 160ms ease-out; }
+ /* The lab grid is a file browser that reads as one: the tile lifts 2 px and its
+    dashed edge goes solid and accent, the same lift the desk's tiles use. */
+ .lab-file:hover .lab-thumb, .lab-file:focus-within .lab-thumb { transform: translateY(-2px); border-style: solid; border-color: var(--signal); background: color-mix(in oklab, var(--signal) 8%, transparent); }
+diff --git a/app/home.css b/app/home.css
+index 744abff..8b394d7 100644
+--- a/app/home.css
++++ b/app/home.css
+@@ -97,3 +97,503 @@
+    three already exist in this reader's own sheet and component, and nothing
+    here lowers them. There is no reduced-motion branch: motion is the design,
+    and it plays for every visitor. */
++
++/* ---------------------------------------------------------------------------
++   The editorial home at `/`.
++
++   Structure and measured rhythm follow refs/yxz-measured-1440.json. Every
++   section box is sized at 1440 so the page lands on 10434px; below 900px the
++   boxes become flow height and the type steps down. Colour comes only from
++   the editorial tokens: black on white, one accent.
++   --------------------------------------------------------------------------- */
++
++html:has(.ho-page),
++body:has(.ho-page) {
++  background: var(--ed-paper);
++}
++html:has(.ho-page) {
++  --cb-ground: var(--ed-paper);
++  --cb-band: var(--ed-bar);
++}
++/* The corner labels are difference-blended so they invert over the dark
++   clients band. A fixed wrapper creates a stacking context, which would blend
++   the white labels only with the wrapper instead of the page and leave them
++   white on white; the labels are fixed themselves, so the wrapper stays in flow. */
++body:has(.ho-page) .cb-set {
++  position: static;
++}
++body:has(.ho-page)::after {
++  border-top-color: var(--ed-line);
++}
++
++.page.cr.ho-page {
++  padding-top: 45px;
++  padding-bottom: var(--ed-bar);
++  background: var(--ed-paper);
++  color: var(--ed-ink);
++  overflow-x: clip;
++}
++
++.ho-page main {
++  padding: 0;
++}
++
++/* hero: y 45, h 810, media bleeds 37.6 px each side */
++.ho-hero {
++  box-sizing: border-box;
++  height: 810px;
++  display: flex;
++  flex-direction: column;
++  justify-content: space-between;
++  overflow: clip;
++}
++.ho-hero-title,
++.ho-head {
++  display: block;
++  margin: 0;
++  font-family: var(--ed-display);
++  font-size: clamp(44.967px, 11.53vw, 166px);
++  line-height: 1;
++  letter-spacing: -0.04em;
++  font-weight: 600;
++  text-transform: none;
++  color: inherit;
++}
++.ho-hero-title {
++  padding: 0 50px 0 140px;
++}
++.ho-hero-title > span {
++  display: block;
++  white-space: nowrap;
++}
++.ho-hero-title i {
++  font-style: normal;
++  color: var(--ed-accent);
++}
++.ho-hero-media {
++  width: calc(100% + 75.2px);
++  margin-left: -37.6px;
++  height: 312px;
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 10px;
++}
++.ho-hero-media img {
++  display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
++
++/* intro: y 900, h 717; statement 36/54; pill at y 1403 */
++.ho-intro {
++  box-sizing: border-box;
++  height: 717px;
++  margin-top: 45px;
++  padding: 105px 40px 0;
++}
++.ho-stmt {
++  min-height: 378px;
++  margin: 0;
++  color: var(--ed-ink);
++}
++.ho-pill {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  width: 260.4px;
++  height: 54px;
++  margin-top: 20px;
++  border-radius: 26px;
++  background: var(--ed-accent);
++  color: var(--ed-accent-ink);
++  font-family: var(--ed-display);
++  font-size: 15px;
++  line-height: 1;
++  font-weight: 600;
++  text-decoration: none;
++  transition: transform var(--dur-fast) var(--ed-ease);
++}
++.ho-pill:hover,
++.ho-pill:focus-visible {
++  transform: translate3d(0, -2px, 0);
++}
++
++/* play: y 1617, h 771.8; circle 157.4 x 94 at x 633.7, y 1955.9 */
++.ho-play-sec {
++  position: relative;
++  height: 771.8px;
++}
++.ho-play {
++  position: absolute;
++  left: 633.7px;
++  top: 338.9px;
++  display: grid;
++  place-items: center;
++  width: 157.4px;
++  height: 94px;
++  border: 2px solid var(--ed-ink);
++  border-radius: 70px;
++  color: var(--ed-ink);
++  font-family: var(--ed-display);
++  font-size: 24px;
++  line-height: 1;
++  font-weight: 600;
++  text-decoration: none;
++  transition: transform var(--dur-fast) var(--ed-ease), background-color var(--dur-fast) var(--ed-ease), color var(--dur-fast) var(--ed-ease);
++}
++.ho-play:hover,
++.ho-play:focus-visible {
++  transform: translate3d(0, -2px, 0);
++  background: var(--ed-ink);
++  color: var(--ed-paper);
++}
++
++/* featured work: y 2388.8, h 2724.4, padding 130 0 80; cards 327.7 x 306.6, gap 10 */
++.ho-featured {
++  box-sizing: border-box;
++  height: 2724.4px;
++  padding: 130px 50px 80px;
++}
++.ho-featured-head {
++  margin: 0 0 142px;
++}
++.ho-cards {
++  display: grid;
++  grid-template-columns: repeat(2, 327.7px);
++  grid-auto-rows: 306.6px;
++  gap: 10px;
++  justify-content: center;
++}
++.ho-card {
++  display: flex;
++  flex-direction: column;
++  width: 327.7px;
++  height: 306.6px;
++  overflow: hidden;
++  border: 1px solid var(--ed-line);
++  background: var(--ed-paper);
++  color: var(--ed-ink);
++  text-decoration: none;
++  transition: transform var(--dur-fast) var(--ed-ease), border-color var(--dur-fast) var(--ed-ease);
++}
++.ho-card:hover,
++.ho-card:focus-visible {
++  transform: translate3d(0, -2px, 0);
++  border-color: var(--ed-ink);
++}
++.ho-card-img {
++  display: block;
++  width: 100%;
++  flex: 1;
++  min-height: 0;
++  object-fit: contain;
++  background: var(--ed-ink);
++}
++.ho-card-copy {
++  display: flex;
++  flex-direction: column;
++  justify-content: center;
++  gap: 4px;
++  height: 76px;
++  padding: 0 14px;
++  border-top: 1px solid var(--ed-line);
++}
++.ho-card-copy b {
++  font-family: var(--ed-display);
++  font-size: 20px;
++  line-height: 1;
++  font-weight: 600;
++  letter-spacing: -0.02em;
++}
++.ho-card-copy em {
++  font-family: var(--ed-text);
++  font-size: 12px;
++  line-height: 1.2;
++  font-style: normal;
++  color: var(--ed-faint);
++}
++
++/* what i do: h1 at x 35, y 5233.1; three pillars with (01.01)–(03.06) */
++.ho-what {
++  box-sizing: border-box;
++  height: 1453.5px;
++  padding: 119.9px 35px 0;
++}
++.ho-what .ho-head {
++  margin: 0 0 100px;
++}
++.ho-pillars {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 40px;
++  height: 1067.6px;
++}
++.ho-pillar {
++  display: flex;
++  flex-direction: column;
++  min-width: 0;
++}
++.ho-pillar-n {
++  margin: 0 0 10px;
++  font-family: var(--ed-display);
++  font-size: 13px;
++  line-height: 1.2;
++  font-weight: 900;
++  color: var(--ed-blue);
++}
++.ho-pillar h3 {
++  margin: 0 0 12px;
++  font-family: var(--ed-display);
++  font-size: clamp(27px, 3.91vw, 50px);
++  line-height: 1;
++  letter-spacing: -0.02em;
++  font-weight: 700;
++  text-transform: none;
++}
++.ho-pillar-body {
++  margin: 0;
++  max-width: 38ch;
++  font-family: var(--ed-text);
++  font-size: 13px;
++  line-height: 1.5;
++  color: var(--ed-faint);
++}
++.ho-pillar-list {
++  list-style: none;
++  margin: auto 0 0;
++  padding: 0;
++  height: 760px;
++  display: flex;
++  flex-direction: column;
++  justify-content: space-between;
++  border-top: 1px solid var(--ed-line);
++}
++.ho-pillar-list li {
++  display: flex;
++  align-items: baseline;
++  gap: 12px;
++  padding-top: 12px;
++  border-bottom: 1px solid var(--ed-line);
++  font-family: var(--ed-display);
++  font-size: 18px;
++  line-height: 1.1;
++  font-weight: 500;
++}
++.ho-pillar-list li span {
++  font-family: var(--font-mono);
++  font-size: 11px;
++  color: var(--ed-faint);
++}
++
++/* clients: inverse, h1 at x 301.4, y 6566.7 */
++.ho-clients {
++  box-sizing: border-box;
++  height: 1260px;
++  padding: 0 50px 100px 301.4px;
++  background: var(--ed-ink);
++  color: var(--ed-paper);
++}
++.ho-clients .ho-head {
++  margin: 0;
++  color: var(--ed-paper);
++}
++.ho-clients-line {
++  margin: 24px 0 0;
++  font-family: var(--ed-text);
++  font-size: 13px;
++  line-height: 1.2;
++  color: color-mix(in oklab, var(--ed-paper) 56%, var(--ed-ink));
++}
++.ho-clients-list {
++  list-style: none;
++  margin: 180px 0 0;
++  padding: 0;
++  display: grid;
++  grid-template-columns: repeat(4, minmax(0, 1fr));
++  column-gap: 32px;
++}
++.ho-clients-list li {
++  display: flex;
++  align-items: center;
++  min-height: 170px;
++  border-top: 1px solid color-mix(in oklab, var(--ed-paper) 18%, var(--ed-ink));
++  font-family: var(--ed-display);
++  font-size: clamp(18px, 1.8vw, 26px);
++  line-height: 1.05;
++  font-weight: 600;
++  letter-spacing: -0.02em;
++}
++
++/* closing and footer: got a project in mind? / let's talk + email, SHY* /26 */
++.ho-close {
++  box-sizing: border-box;
++  height: 1340px;
++  padding: 0 50px;
++  display: flex;
++  flex-direction: column;
++  justify-content: center;
++  align-items: flex-start;
++}
++.ho-close-mail {
++  display: inline-block;
++  margin-top: 8px;
++  padding-bottom: 6px;
++  border-bottom: 2px solid currentColor;
++  color: var(--ed-ink);
++  font-family: var(--ed-display);
++  font-size: clamp(22px, 3.5vw, 50px);
++  line-height: 1;
++  font-weight: 600;
++  letter-spacing: -0.02em;
++  text-decoration: none;
++  transition: transform var(--dur-fast) var(--ed-ease);
++}
++.ho-close-mail:hover,
++.ho-close-mail:focus-visible {
++  transform: translate3d(6px, 0, 0);
++}
++.page.cr .ho-foot {
++  background: var(--ed-paper);
++  color: var(--ed-ink);
++}
++.ho-foot {
++  box-sizing: border-box;
++  height: 1203.3px;
++  padding: 72px 50px 88px;
++  display: flex;
++  flex-direction: column;
++  justify-content: space-between;
++  border-top: 1px solid var(--ed-line);
++}
++.ho-foot-links {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 8px 24px;
++  font-family: var(--ed-text);
++  font-size: 13px;
++}
++.ho-foot-links a {
++  display: inline-flex;
++  align-items: center;
++  min-height: 44px;
++  color: var(--ed-ink);
++  text-decoration: none;
++  border-bottom: 1px solid transparent;
++}
++.ho-foot-links a:hover,
++.ho-foot-links a:focus-visible {
++  border-bottom-color: currentColor;
++}
++.ho-stamp {
++  margin: 0;
++}
++
++@media (max-width: 900px) {
++  .page.cr.ho-page {
++    padding-top: 72px;
++  }
++  .ho-hero {
++    height: auto;
++    gap: 24px;
++    overflow: visible;
++  }
++  .ho-hero-title {
++    padding: 0 20px;
++  }
++  .ho-hero-media {
++    width: 100%;
++    margin-left: 0;
++    height: 220px;
++    grid-template-columns: 1fr;
++  }
++  .ho-hero-media img:not(:first-child) {
++    display: none;
++  }
++  .ho-intro {
++    height: auto;
++    margin-top: 0;
++    padding: 56px 20px 72px;
++  }
++  .ho-stmt {
++    min-height: 0;
++    font-size: 20px;
++    line-height: 30px;
++  }
++  .ho-stmt .ed-stmt-word {
++    margin-right: 5px;
++  }
++  .ho-pill {
++    margin-top: 32px;
++  }
++  .ho-play-sec {
++    height: 300px;
++    display: grid;
++    place-items: center;
++  }
++  .ho-play {
++    position: static;
++  }
++  .ho-featured {
++    height: auto;
++    padding: 72px 20px 56px;
++  }
++  .ho-featured-head {
++    margin: 0 0 36px;
++  }
++  .ho-cards {
++    grid-template-columns: minmax(0, 1fr);
++    grid-auto-rows: 306.6px;
++    justify-items: center;
++  }
++  .ho-card {
++    width: 100%;
++    max-width: 327.7px;
++  }
++  .ho-what {
++    height: auto;
++    padding: 80px 20px 64px;
++  }
++  .ho-what .ho-head {
++    margin: 0 0 56px;
++  }
++  .ho-pillars {
++    height: auto;
++    grid-template-columns: minmax(0, 1fr);
++    gap: 56px;
++  }
++  .ho-pillar-list {
++    height: auto;
++    margin-top: 28px;
++    gap: 0;
++  }
++  .ho-pillar-list li {
++    padding: 14px 0;
++  }
++  .ho-clients {
++    height: auto;
++    padding: 72px 20px 80px;
++  }
++  .ho-clients-list {
++    margin-top: 64px;
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++    column-gap: 18px;
++  }
++  .ho-clients-list li {
++    min-height: 104px;
++    font-size: 18px;
++  }
++  .ho-close {
++    height: auto;
++    padding: 120px 20px 100px;
++  }
++  .ho-foot {
++    height: auto;
++    padding: 56px 20px 72px;
++    gap: 96px;
++  }
++  .ho-stamp {
++    font-size: clamp(90px, 15.63vw, 200px);
++  }
++}
+diff --git a/app/page.js b/app/page.js
+index d7877c2..94f9640 100644
+--- a/app/page.js
++++ b/app/page.js
+@@ -1,25 +1,12 @@
+ import SmoothScroll from "../components/SmoothScroll";
+-import Reader from "./reader";
+-import "./reader-mode/reader.css";
+-/* The home's measured layer, after the reader's own sheet: it sets the numbers
+-   read off yanxinzhang.com (refs/yxz-measured-1440.json) on this page. */
++import HomeView from "../components/HomeView";
++/* The home's measured layer, after the shared editorial sheet. It sets the
++   numbers read off yanxinzhang.com in refs/yxz-measured-1440.json. The reader
++   stays mounted at /reader-mode/; `/` is the full editorial home with the
++   hero, statement, play, featured work, what i do, clients and closing. */
+ import "./home.css";
+ import { FEED_TYPES } from "../lib/feed";
+ 
+-/* The home is the reader. It was the home before 4680770 took it off `/`, it
+-   stayed at `/reader-mode/` afterwards, and the two addresses are one page
+-   again: this file mounts it at `/`, and `/reader-mode/` renders the same page
+-   under a canonical pointing here. (It cannot redirect: the site builds a
+-   static export, where `redirect()` is not reliable — see that file.)
+-
+-   On `main` this route mounted a captured copy of the live page
+-   (`app/live-home/`, generated by scripts/import-live-home.mjs): a static
+-   snapshot, not the reader, and one whose frozen stylesheets masked the
+-   reference numbers that do not fit inside a 660px column. The component is
+-   the reader now, so the measured layer in `app/home.css` has something
+-   living to set, and the parts of the capture worth keeping are the measured
+-   ones it already carried — one accent, the 64px bar, the card sizes, the
+-   pill, the work rhythm — which are set there and read off the DOM. */
+ export const metadata = {
+   title: { absolute: "shycodelix — esports operations, production and content" },
+   description:
+@@ -46,7 +33,7 @@ export const metadata = {
+ export default function Home() {
+   return (
+     <SmoothScroll>
+-      <Reader />
++      <HomeView />
+     </SmoothScroll>
+   );
+ }
+diff --git a/components/HomeView.js b/components/HomeView.js
+new file mode 100644
+index 0000000..d7e1d0c
+--- /dev/null
++++ b/components/HomeView.js
+@@ -0,0 +1,159 @@
++import Link from "next/link";
++import Reveal from "./Reveal";
++import { socialLinks } from "../data/resume";
++import {
++  HOME_CLIENTS,
++  HOME_EMAIL,
++  HOME_PILLARS,
++  HOME_STATEMENT,
++  HOME_WORKS,
++} from "../lib/home-data";
++
++const mail = `mailto:${HOME_EMAIL}?subject=Let%27s%20work%20together`;
++
++export default function HomeView() {
++  return (
++    <div className="page cr ho-page">
++      <script
++        type="application/ld+json"
++        dangerouslySetInnerHTML={{
++          __html: JSON.stringify([
++            {
++              "@context": "https://schema.org",
++              "@type": "Person",
++              name: "shycodelix",
++              jobTitle: "Esports operations, production and content",
++              description:
++                "Video editing, team management, events production, social media and marketing. Founder of Avante Esports. Philippines.",
++              url: "https://shy-jble.freemilk.app/",
++              email: `mailto:${HOME_EMAIL}`,
++              address: {
++                "@type": "PostalAddress",
++                addressLocality: "Cebu City",
++                addressCountry: "PH",
++              },
++              worksFor: { "@type": "Organization", name: "Avante Esports" },
++              sameAs: socialLinks.map(([, href]) => href),
++            },
++            {
++              "@context": "https://schema.org",
++              "@type": "BreadcrumbList",
++              itemListElement: [
++                { "@type": "ListItem", position: 1, name: "Home", item: "https://shy-jble.freemilk.app/" },
++              ],
++            },
++          ]),
++        }}
++      />
++      <main id="content" data-skip-target tabIndex={-1}>
++        <section className="ho-hero" aria-label="Introduction">
++          <h1 className="ho-hero-title" aria-label="operations, production, content">
++            <span>operations,</span>
++            <span>production,</span>
++            <span>
++              content<i aria-hidden="true">*</i>
++            </span>
++          </h1>
++          <div className="ho-hero-media" aria-hidden="true">
++            <img src="/photos/boom-team.jpg" alt="" />
++            <img src="/photos/abaddon-team.jpg" alt="" />
++            <img src="/photos/studio.jpg" alt="" />
++          </div>
++        </section>
++
++        <Reveal as="section" className="ho-intro ed-sec--intro" id="intro" aria-label="Statement">
++          <p className="ed-stmt ho-stmt">
++            {HOME_STATEMENT.split(/\s+/).map((word, i) => (
++              <span className="ed-stmt-word" key={`${word}-${i}`}>
++                {word}
++              </span>
++            ))}
++          </p>
++          <a className="ho-pill" href={mail}>
++            let&rsquo;s talk
++          </a>
++        </Reveal>
++
++        <Reveal as="section" className="ho-play-sec" id="play" aria-label="Reels and Shorts">
++          <Link className="ho-play" href="/work/reels-shorts" aria-label="Play — Reels and Shorts">
++            play
++          </Link>
++        </Reveal>
++
++        <Reveal as="section" className="ho-featured ed-sec--featured" id="work" aria-label="Featured work">
++          <h2 className="ed-head ho-head ho-featured-head">
++            featured work<span className="ed-star" aria-hidden="true">*</span>
++          </h2>
++          <div className="ho-cards">
++            {HOME_WORKS.map((work, i) => (
++              <Link className="ho-card" href={`/work/${work.slug}`} key={work.slug}>
++                <img className="ho-card-img" src={work.og} alt={`${work.name} — ${work.client}`} loading={i > 3 ? "lazy" : "eager"} />
++                <span className="ho-card-copy">
++                  <b>{work.name}</b>
++                  <em>{work.client}</em>
++                </span>
++              </Link>
++            ))}
++          </div>
++        </Reveal>
++
++        <Reveal as="section" className="ho-what" id="skills" aria-label="What I do">
++          <h2 className="ed-head ho-head">
++            what i do<span className="ed-star" aria-hidden="true">*</span>
++          </h2>
++          <div className="ho-pillars">
++            {HOME_PILLARS.map((pillar) => (
++              <article className="ho-pillar" key={pillar.n}>
++                <p className="ho-pillar-n" aria-hidden="true">({pillar.n})</p>
++                <h3>{pillar.label}</h3>
++                <p className="ho-pillar-body">{pillar.body}</p>
++                <ul className="ho-pillar-list">
++                  {pillar.items.map(([n, label]) => (
++                    <li key={n}>
++                      <span>({n})</span>
++                      {label}
++                    </li>
++                  ))}
++                </ul>
++              </article>
++            ))}
++          </div>
++        </Reveal>
++
++        <Reveal as="section" className="ho-clients" id="clients" aria-label="Clients">
++          <h2 className="ed-head ho-head">
++            clients<span className="ed-star" aria-hidden="true">*</span>
++          </h2>
++          <p className="ho-clients-line">* Teams, brands and organisers on the record.</p>
++          <ul className="ho-clients-list">
++            {HOME_CLIENTS.map((client) => (
++              <li key={client}>{client}</li>
++            ))}
++          </ul>
++        </Reveal>
++
++        <Reveal as="section" className="ho-close cr-close" id="contact" aria-label="Contact">
++          <p className="cr-close-lead">got a project in mind?</p>
++          <p className="cr-close-line">let&rsquo;s talk</p>
++          <a className="ho-close-mail" href={mail}>{HOME_EMAIL}</a>
++        </Reveal>
++
++        <Reveal as="footer" className="ho-foot" aria-label="Footer">
++          <div className="ho-foot-links">
++            <a href={mail}>{HOME_EMAIL}</a>
++            {socialLinks.slice(0, 4).map(([label, href]) => (
++              <a key={label} href={href} target="_blank" rel="noreferrer">{label}</a>
++            ))}
++            <Link href="/work">work</Link>
++            <Link href="/about">about</Link>
++            <Link href="/os/desktop">lab</Link>
++          </div>
++          <div className="st-stamp ho-stamp" aria-label="shy star, twenty twenty-six">
++            <span className="st-stamp-line">SHY<span className="st-stamp-star" aria-hidden="true">*</span></span>
++            <span className="st-stamp-line">/26</span>
++          </div>
++        </Reveal>
++      </main>
++    </div>
++  );
++}
+diff --git a/lib/home-data.js b/lib/home-data.js
+new file mode 100644
+index 0000000..0067faa
+--- /dev/null
++++ b/lib/home-data.js
+@@ -0,0 +1,196 @@
++/* ---------------------------------------------------------------------------
++   home-data.js — the home's record.
++
++   Every row comes from Andy's own material: the case-study files
++   (app/work/case-studies.js, app/work/more-studies.js), the work rows
++   (app/work/rows.js), the dated record (data/resume.js) and the site profile
++   (app/data.js). Nothing here invents a number. A work whose case study has no
++   measured result carries the literal marker `(fill: numbers)` in `metric`;
++   that marker is for the data file, not for the rendered card.
++   --------------------------------------------------------------------------- */
++
++export const HOME_EMAIL = "shycodelix@gmail.com";
++
++export const HOME_STATEMENT =
++  "Esports operations manager, content producer and founder of Avante Esports. Nine years of customer-facing leadership across Amazon, IntouchCX and Alorica. Assistant manager of a BOOM Esports Dota 2 squad through The International 2022. Operations director and head of socials at Abaddon Esports. Senior event marshal at AcadArena. Short-form video editor for PUBG Mobile Esports through VNG and Tencent Games. Builder of the Streamer Room, the Desktop OS and clipfarm.";
++
++export const HOME_WORKS = [
++  {
++    slug: "pubg-mobile",
++    name: "PUBG Mobile",
++    client: "VNG / Tencent Games",
++    year: "2023–2024",
++    copy: "Short-form edits across TikTok, Reels and Shorts for PUBG Mobile Esports, working with Tencent Games and VNG Corporation.",
++    og: "/og/pubg-mobile.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "acadarena",
++    name: "AcadArena",
++    client: "AcadArena",
++    year: "2023–present",
++    copy: "Senior event marshal in the Play Team pool at the Alliance Games at CONQuest and the monthly Campus ACES.",
++    og: "/og/acadarena.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "abaddon",
++    name: "Abaddon",
++    client: "Abaddon Esports",
++    year: "2022–2023",
++    copy: "Operations director and head of socials: daily operations and rosters, plus social, marketing and content.",
++    og: "/og/abaddon.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "ti11",
++    name: "BOOM",
++    client: "BOOM Esports",
++    year: "2022–2023",
++    copy: "Assistant manager for a Dota 2 squad through The International 2022: logistics, travel, visas and bootcamp.",
++    og: "/og/ti11.png",
++    metric: "9–12th · The International 2022",
++  },
++  {
++    slug: "lionne",
++    name: "Lionne",
++    client: "Lionne Esports",
++    year: "2022",
++    copy: "COO and team manager: daily operations, team logistics, and the link between players and partners.",
++    og: "/og/lionne.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "polaris",
++    name: "Polaris",
++    client: "Polaris Esports",
++    year: "2022",
++    copy: "Social media manager: brand strategy, campaigns and the content calendar that carried team results.",
++    og: "/og/polaris.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "avante",
++    name: "Avante Esports",
++    client: "Avante Esports",
++    year: "2020 · 2026",
++    copy: "Founder and CEO. Founded in Cebu in 2020, rebooted in August 2026 as an esports media and production outfit.",
++    og: "/og/avante.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "drippy-lab",
++    name: "Drippy Lab",
++    client: "Drippy Lab",
++    year: "—",
++    copy: "VALORANT team manager: schedule, scrim block, player needs and the paperwork that keeps a roster together.",
++    og: "/og/drippy-lab.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "glitch-agency",
++    name: "Glitch Agency",
++    client: "Glitch Agency",
++    year: "2026–present",
++    copy: "Talent acquisition agent for South-East Asia: sourcing creators, screening them against the brief and onboarding.",
++    og: "/og/glitch-agency.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "axa",
++    name: "AXA",
++    client: "AXA Philippines",
++    year: "2026–present",
++    copy: "Agency unit head: recruitment, onboarding and the weekly coaching that turns a group into a unit.",
++    og: "/og/axa.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "shycodelix-site",
++    name: "Streamer Room / Desktop OS",
++    client: "Own build",
++    year: "2026",
++    copy: "The streamer room and desktop OS: an editorial reader, an eight-bit desktop and a room on one set of tokens.",
++    og: "/og/shycodelix-site.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "clipfarm",
++    name: "clipfarm",
++    client: "Own build",
++    year: "2026",
++    copy: "A desktop studio for vertical clips: cut, caption, reframe and export, built with a Rust core and Tauri shell.",
++    og: "/og/clipfarm.png",
++    metric: "(fill: numbers)",
++  },
++  {
++    slug: "reels-shorts",
++    name: "Reels and Shorts",
++    client: "@shycodelix",
++    year: "2024–present",
++    copy: "Personal vertical cuts for Instagram, TikTok and YouTube Shorts, written for the first second and published on a cadence.",
++    og: "/og/reels-shorts.png",
++    metric: "(fill: numbers)",
++  },
++];
++
++export const HOME_PILLARS = [
++  {
++    n: "01",
++    label: "craft",
++    body: "The edit is the product. Hooks that land in the first second, pacing that breathes, captions and sound that carry the joke — cut for the platform it ships to, exported in every aspect it needs.",
++    items: [
++      ["01.01", "Short-form editing"],
++      ["01.02", "Show packaging"],
++      ["01.03", "Production direction"],
++      ["01.04", "Deliverable management"],
++      ["01.05", "Pacing and hooks"],
++      ["01.06", "Multi-aspect exports"],
++    ],
++  },
++  {
++    n: "02",
++    label: "rosters",
++    body: "Creators and squads run like a floor: sourced, onboarded, scheduled and coached, with the brand fit decided before the paperwork and one person accountable for the whole deliverable.",
++    items: [
++      ["02.01", "Roster management"],
++      ["02.02", "Player welfare"],
++      ["02.03", "Team logistics"],
++      ["02.04", "Tournament operations"],
++      ["02.05", "Talent sourcing"],
++      ["02.06", "Onboarding"],
++    ],
++  },
++  {
++    n: "03",
++    label: "presence",
++    body: "On camera and behind the board — commentary, multistreaming across five platforms, and series built to recur rather than a one-off that ends with the stream.",
++    items: [
++      ["03.01", "Social strategy"],
++      ["03.02", "Campaign planning"],
++      ["03.03", "Community management"],
++      ["03.04", "Visual systems"],
++      ["03.05", "Metric coaching"],
++      ["03.06", "Escalation handling"],
++    ],
++  },
++];
++
++export const HOME_CLIENTS = [
++  "PUBG Mobile Esports",
++  "Tencent Games",
++  "VNG Corporation",
++  "BOOM Esports",
++  "Abaddon Esports",
++  "AcadArena",
++  "Lionne Esports",
++  "Polaris Esports",
++  "Avante Esports",
++  "Drippy Lab",
++  "Glitch Agency",
++  "AXA Philippines",
++  "Red Bull",
++  "Mineski Philippines",
++  "Webmasters Esports",
++  "University of Cebu",
++];
+diff --git a/package.json b/package.json
+index 16808e6..0f8b004 100644
+--- a/package.json
++++ b/package.json
+@@ -50,7 +50,7 @@
+     "check:motion": "node scripts/check-motion.mjs app components lib --changed",
+     "check:components": "node scripts/check-components.mjs",
+     "measure:glass": "node scripts/measure-glass.mjs",
+-    "measure:home": "node scripts/measure-home.mjs",
++    "measure:home": "node scripts/measure-home-sections.mjs",
+     "check:props": "node scripts/check-props.mjs",
+     "check:licences": "node scripts/check-licences.mjs --root . && node --test scripts/test-licences.mjs",
+     "design:lint": "node scripts/design-lint.mjs app components",
+diff --git a/refs/shy-measured.json b/refs/shy-measured.json
+index 61a3d85..630093d 100644
+--- a/refs/shy-measured.json
++++ b/refs/shy-measured.json
+@@ -1,6 +1,6 @@
+ {
+-  "measuredAt": "2026-12-14T03:42:47.536Z",
+-  "base": "http://127.0.0.1:3001",
++  "measuredAt": "2026-12-15T04:12:14.991Z",
++  "base": "cloud preview",
+   "reference": "https://yanxinzhang.com/",
+   "viewport": {
+     "width": 1440,
+@@ -11,7 +11,7 @@
+     "body.fontFamily": "Outfit",
+     "hero.h1.fontSize": 166,
+     "hero.h1.lineHeight": 166,
+-    "hero.h1.letterSpacing": -6.6,
++    "hero.h1.letterSpacing": -6.64,
+     "hero.h1.fontWeight": 600,
+     "hero.h1.lines": 3,
+     "statement.fontSize": 36,
+@@ -19,87 +19,107 @@
+     "accent": "#fe3c01"
+   },
+   "extra": {
+-    "pageHeight": 7427,
+-    "accentToken": "#fe3c01",
+-    "mail": {
+-      "fontSize": 13.6,
+-      "lineHeight": 13.6,
+-      "letterSpacing": 0,
+-      "fontWeight": 500,
+-      "color": "#fe3c01",
+-      "background": "#000000",
+-      "borderRadius": 26,
+-      "width": 260.4,
+-      "height": 54,
+-      "layoutWidth": 260.4,
+-      "layoutHeight": 54
++    "pageHeight": 10434,
++    "pageHeight390": 9374,
++    "overflow1440": 0,
++    "overflow390": 0,
++    "sections": [
++      [
++        "ho-hero",
++        45,
++        810
++      ],
++      [
++        "ho-intro",
++        900,
++        717
++      ],
++      [
++        "ho-play-sec",
++        1617,
++        771.8
++      ],
++      [
++        "ho-featured",
++        2388.8,
++        2724.39
++      ],
++      [
++        "ho-what",
++        5113.19,
++        1453.5
++      ],
++      [
++        "ho-clients",
++        6566.69,
++        1260
++      ],
++      [
++        "ho-close",
++        7826.69,
++        1340
++      ],
++      [
++        "ho-foot",
++        9166.69,
++        1203.3
++      ]
++    ],
++    "pill": {
++      "x": 40,
++      "y": 1403,
++      "w": 260.39,
++      "h": 54,
++      "radius": 26,
++      "bg": "rgb(254, 60, 1)"
+     },
+-    "workPadding": {
+-      "top": 130,
+-      "right": 0,
+-      "bottom": 80,
+-      "left": 0
++    "play": {
++      "x": 633.69,
++      "y": 1955.89,
++      "w": 157.39,
++      "h": 94,
++      "radius": 70
+     },
+-    "ink": "#f2ead6",
+-    "paper": "#0b0c0b",
+-    "notCarried": [
+-      "nav.height",
+-      "nav.paddingX",
+-      "nav.paddingY",
+-      "nav.label.size",
+-      "nav.label.weight",
+-      "hero.media.bleed",
+-      "intro.paddingTop",
+-      "intro.paddingX",
+-      "intro.paddingBottom",
+-      "featured.paddingTop",
+-      "featured.paddingX",
+-      "featured.paddingBottom",
+-      "body.fontSize",
+-      "alt.fontFamily",
+-      "card.a.width",
+-      "card.a.height",
+-      "card.b.width",
+-      "card.b.height",
+-      "card.c.width",
+-      "card.c.height",
+-      "pill.width",
+-      "pill.height",
+-      "pill.radius",
+-      "statement.wordGap",
+-      "accentInk",
+-      "ink",
+-      "paper"
+-    ]
+-  },
+-  "phone": {
+-    "viewport": {
+-      "width": 390,
+-      "height": 844
++    "card": {
++      "x": 379.81,
++      "y": 2826.8,
++      "w": 327.69,
++      "h": 306.59,
++      "gap": "10px"
+     },
+-    "values": {
+-      "hero.h1.fontSize": 44.967,
+-      "statement.fontSize": 20,
+-      "headLines": [
+-        {
+-          "text": "operations,",
+-          "width": 343,
+-          "textWidth": 343
+-        },
+-        {
+-          "text": "production,",
+-          "width": 343,
+-          "textWidth": 343
+-        },
+-        {
+-          "text": "content*",
+-          "width": 343,
+-          "textWidth": 343
+-        }
+-      ],
+-      "headClipped": false,
+-      "pageHeight": 8252,
+-      "overflow": 0
+-    }
++    "headings": [
++      {
++        "text": "operations,production,content*",
++        "fontSize": 166,
++        "lineHeight": 166,
++        "letterSpacing": -6.64,
++        "fontWeight": 600,
++        "fontFamily": "Outfit"
++      },
++      {
++        "text": "featured work*",
++        "fontSize": 166,
++        "lineHeight": 166,
++        "letterSpacing": -6.64,
++        "fontWeight": 600,
++        "fontFamily": "Outfit"
++      },
++      {
++        "text": "what i do*",
++        "fontSize": 166,
++        "lineHeight": 166,
++        "letterSpacing": -6.64,
++        "fontWeight": 600,
++        "fontFamily": "Outfit"
++      },
++      {
++        "text": "clients*",
++        "fontSize": 166,
++        "lineHeight": 166,
++        "letterSpacing": -6.64,
++        "fontWeight": 600,
++        "fontFamily": "Outfit"
++      }
++    ]
+   }
+ }
+diff --git a/scripts/measure-home-sections.mjs b/scripts/measure-home-sections.mjs
+new file mode 100644
+index 0000000..4b46b29
+--- /dev/null
++++ b/scripts/measure-home-sections.mjs
+@@ -0,0 +1,148 @@
++#!/usr/bin/env node
++/**
++ * measure-home-sections — read the editorial home's boxes back out of a render.
++ *
++ * The home at `/` follows refs/yxz-measured-1440.json: hero 45/810, intro
++ * 900/717, play 1617/771.8, featured 2388.8/2724.4, what-i-do heading y 5233.1,
++ * clients heading y 6566.7, page height 10434. It also reads the four display
++ * headings (166 / 166 / −6.64 / 600) and the 36/54 statement, and writes the
++ * two DPR-2 screenshots `qa/home-1440.png` and `qa/home-390.png`.
++ *
++ *   npm run build:export && node scripts/serve-static.mjs out &
++ *   node scripts/measure-home-sections.mjs        # BASE=http://127.0.0.1:3001
++ */
++import { chromium } from "playwright";
++import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
++import { resolve } from "node:path";
++
++const ROOT = resolve(import.meta.dirname, "..");
++const BASE = (process.env.BASE || "http://127.0.0.1:3001").replace(/\/$/, "");
++const REF = JSON.parse(readFileSync(resolve(ROOT, "refs/yxz-measured-1440.json"), "utf8")).values;
++const TOL = 1;
++const round = (v) => Math.round(v * 100) / 100;
++
++const TARGETS = {
++  "ho-hero": { y: 45, h: 810 },
++  "ho-intro": { y: 900, h: 717 },
++  "ho-play-sec": { y: 1617, h: 771.8 },
++  "ho-featured": { y: 2388.8, h: 2724.4 },
++  "ho-what": { y: 5113.2, h: 1453.5 },
++  "ho-clients": { y: 6566.7, h: 1260 },
++  "ho-close": { y: 7826.7, h: 1340 },
++  "ho-foot": { y: 9166.7, h: 1203.3 },
++};
++
++const browser = await chromium.launch();
++const measured = { measuredAt: new Date().toISOString(), base: BASE, views: {} };
++let bad = 0;
++
++async function readView(width, height, mobile, shots) {
++  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: mobile });
++  const page = await ctx.newPage();
++  await page.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 60000 });
++  await page.evaluate(() => document.fonts.ready);
++  await page.evaluate(() => {
++    const style = document.createElement("style");
++    style.textContent = ".reveal{opacity:1!important;transform:none!important}";
++    document.head.appendChild(style);
++  });
++  const full = await page.evaluate(() => document.documentElement.scrollHeight);
++  for (let y = 0; y < full; y += 600) {
++    await page.evaluate((to) => window.scrollTo(0, to), y);
++    await page.waitForTimeout(35);
++  }
++  await page.evaluate(() => window.scrollTo(0, 0));
++  await page.waitForTimeout(350);
++  const data = await page.evaluate(() => {
++    const r = (n) => Math.round(n * 100) / 100;
++    const box = (el) => {
++      const b = el.getBoundingClientRect();
++      return { y: r(b.top + scrollY), h: r(b.height), x: r(b.left), w: r(b.width) };
++    };
++    const read = (el) => {
++      const c = getComputedStyle(el);
++      return {
++        fontSize: r(parseFloat(c.fontSize)),
++        lineHeight: r(parseFloat(c.lineHeight)),
++        letterSpacing: r(parseFloat(c.letterSpacing)),
++        fontWeight: Number(c.fontWeight),
++        fontFamily: c.fontFamily.split(",")[0].replace(/["']/g, "").trim(),
++      };
++    };
++    return {
++      pageHeight: document.documentElement.scrollHeight,
++      dpr: devicePixelRatio,
++      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++      sections: [...document.querySelectorAll(".ho-hero,.ho-intro,.ho-play-sec,.ho-featured,.ho-what,.ho-clients,.ho-close,.ho-foot")].map((el) => ({
++        name: el.className.split(" ").find((c) => c.startsWith("ho-")),
++        ...box(el),
++      })),
++      heads: [...document.querySelectorAll(".ho-hero-title,.ho-head")].map((el) => ({
++        text: el.textContent.trim(),
++        ...read(el),
++        ...box(el),
++      })),
++      statement: { ...read(document.querySelector(".ho-stmt")), ...box(document.querySelector(".ho-stmt")) },
++      pill: { ...box(document.querySelector(".ho-pill")), radius: parseFloat(getComputedStyle(document.querySelector(".ho-pill")).borderTopLeftRadius) },
++      play: { ...box(document.querySelector(".ho-play")), radius: parseFloat(getComputedStyle(document.querySelector(".ho-play")).borderTopLeftRadius) },
++      card: { ...box(document.querySelector(".ho-card")), gap: getComputedStyle(document.querySelector(".ho-cards")).gap },
++      h1Count: document.querySelectorAll("h1").length,
++    };
++  });
++  if (shots) await page.screenshot({ path: resolve(ROOT, `qa/home-${width}.png`), fullPage: true });
++  await ctx.close();
++  return data;
++}
++
++try {
++  const desk = await readView(1440, 900, false, true);
++  const phone = await readView(390, 844, true, true);
++  measured.views = { desktop: desk, phone };
++
++  mkdirSync(resolve(ROOT, "refs"), { recursive: true });
++  writeFileSync(resolve(ROOT, "refs/shy-measured.json"), `${JSON.stringify(measured, null, 2)}\n`);
++
++  console.log("section           y       target    delta   h        target    delta");
++  console.log("-".repeat(70));
++  for (const s of desk.sections) {
++    const t = TARGETS[s.name];
++    const dy = round(s.y - t.y);
++    const dh = round(s.h - t.h);
++    const ok = Math.abs(dy) <= TOL && Math.abs(dh) <= TOL;
++    if (!ok) bad += 1;
++    console.log(`${ok ? "  " : "✗ "}${s.name.padEnd(12)}${s.y.toFixed(2).padStart(8)}${t.y.toFixed(2).padStart(9)}${dy.toFixed(2).padStart(8)}${s.h.toFixed(2).padStart(9)}${t.h.toFixed(2).padStart(10)}${dh.toFixed(2).padStart(8)}`);
++  }
++  console.log("-".repeat(70));
++  console.log(`page height 1440: ${desk.pageHeight} (reference ${REF["page.height"]}, gap ${round(desk.pageHeight - REF["page.height"])})`);
++  console.log(`page height 390:  ${phone.pageHeight}`);
++  console.log(`horizontal overflow: 1440 ${desk.overflow}px, 390 ${phone.overflow}px`);
++  console.log(`h1 count: ${desk.h1Count}`);
++  for (const h of desk.heads) {
++    const head = h.text.includes("operations") ? REF["hero.h1"] : null;
++    if (head) {
++      const vals = {
++        "fontSize": [h.fontSize, head.fontSize],
++        "lineHeight": [h.lineHeight, head.lineHeight],
++        "letterSpacing": [h.letterSpacing, head.letterSpacing],
++        "fontWeight": [h.fontWeight, head.fontWeight],
++      };
++      for (const [k, [ours, target]] of Object.entries(vals)) {
++        const delta = round(ours - target);
++        const ok = Math.abs(delta) <= 0.01;
++        if (!ok) bad += 1;
++        console.log(`${ok ? "  " : "✗ "}head ${k.padEnd(14)} ours ${String(ours).padStart(8)} ref ${String(target).padStart(8)} delta ${String(delta).padStart(6)}`);
++      }
++    }
++    const okHead = h.fontSize === 166 && h.lineHeight === 166 && Math.abs(h.letterSpacing + 6.64) <= 0.01 && h.fontWeight === 600;
++    if (!okHead) bad += 1;
++    console.log(`${okHead ? "  " : "✗ "}heading ${h.text.padEnd(28)} ${h.fontSize}/${h.lineHeight}/${h.letterSpacing}/${h.fontWeight} at (${h.x}, ${h.y})`);
++  }
++  console.log(`statement ${desk.statement.fontSize}/${desk.statement.lineHeight} at y ${desk.statement.y}; pill ${desk.pill.w}x${desk.pill.h} r${desk.pill.radius} at y ${desk.pill.y}`);
++  console.log(`play ${desk.play.w}x${desk.play.h} r${desk.play.radius} at (${desk.play.x}, ${desk.play.y})`);
++  console.log(`card ${desk.card.w}x${desk.card.h}, gap ${desk.card.gap}`);
++  console.log(`wrote refs/shy-measured.json, qa/home-1440.png and qa/home-390.png`);
++  console.log(bad ? `\n${bad} value(s) out of tolerance.` : `\nevery measured delta inside ${TOL}px.`);
++  process.exitCode = bad ? 1 : 0;
++} finally {
++  await browser.close();
++}
+diff --git a/scripts/test-home-sections.mjs b/scripts/test-home-sections.mjs
+new file mode 100644
+index 0000000..819afad
+--- /dev/null
++++ b/scripts/test-home-sections.mjs
+@@ -0,0 +1,112 @@
++/* The editorial home's invariants, as data and source properties.
++   Run: node --test scripts/test-home-sections.mjs
++
++   Guards the parts a screenshot cannot: thirteen real works in order, every
++   missing metric left as the literal marker rather than invented, the three
++   pillars numbered continuously from (01.01) to (03.06), the section order
++   from hero to footer, one h1, no link to the reference site, and no
++   reduced-motion branch. */
++import test from "node:test";
++import assert from "node:assert/strict";
++import { existsSync, readFileSync } from "node:fs";
++import fc from "fast-check";
++import {
++  HOME_CLIENTS,
++  HOME_PILLARS,
++  HOME_STATEMENT,
++  HOME_WORKS,
++} from "../lib/home-data.js";
++
++const root = new URL("../", import.meta.url).pathname;
++const view = readFileSync(root + "components/HomeView.js", "utf8");
++const css = readFileSync(root + "app/home.css", "utf8");
++const data = readFileSync(root + "lib/home-data.js", "utf8");
++
++const EXPECTED_SLUGS = [
++  "pubg-mobile",
++  "acadarena",
++  "abaddon",
++  "ti11",
++  "lionne",
++  "polaris",
++  "avante",
++  "drippy-lab",
++  "glitch-agency",
++  "axa",
++  "shycodelix-site",
++  "clipfarm",
++  "reels-shorts",
++];
++
++test("thirteen real works, in the map's order, each with an existing card image", () => {
++  assert.equal(HOME_WORKS.length, 13);
++  assert.deepEqual(HOME_WORKS.map((work) => work.slug), EXPECTED_SLUGS);
++  assert.equal(new Set(HOME_WORKS.map((work) => work.slug)).size, 13);
++  fc.assert(
++    fc.property(fc.constantFrom(...HOME_WORKS), (work) => {
++      assert.ok(existsSync(root + "public" + work.og), `${work.slug}: ${work.og} missing`);
++      assert.ok(work.name && work.client && work.copy, `${work.slug}: incomplete copy`);
++      assert.ok(!/%/.test(work.copy), `${work.slug}: a made-up percentage would show here`);
++      assert.ok(["9–12th · The International 2022", "(fill: numbers)"].includes(work.metric), `${work.slug}: unexpected metric ${work.metric}`);
++    }),
++    { numRuns: 40 },
++  );
++});
++
++test("a work without a measured number keeps the (fill: numbers) marker in data", () => {
++  const marked = HOME_WORKS.filter((work) => work.metric === "(fill: numbers)");
++  assert.equal(marked.length, 12);
++  assert.ok(data.includes("(fill: numbers)"));
++  assert.equal(HOME_WORKS.find((work) => work.slug === "ti11").metric, "9–12th · The International 2022");
++  assert.ok(!view.includes("(fill: numbers)"), "the marker is not printed on the home");
++});
++
++test("three pillars carry (01.01) through (03.06) without a gap or duplicate", () => {
++  assert.deepEqual(HOME_PILLARS.map((pillar) => pillar.n), ["01", "02", "03"]);
++  assert.deepEqual(HOME_PILLARS.map((pillar) => pillar.label), ["craft", "rosters", "presence"]);
++  const numbers = HOME_PILLARS.flatMap((pillar) => {
++    assert.equal(pillar.items.length, 6, `${pillar.label}: six sub-numbers`);
++    return pillar.items.map(([n, label]) => {
++      assert.ok(label.trim().length > 0);
++      return n;
++    });
++  });
++  const expected = ["01", "02", "03"].flatMap((n) => Array.from({ length: 6 }, (_, i) => `${n}.0${i + 1}`));
++  assert.deepEqual(numbers, expected);
++  assert.equal(new Set(numbers).size, 18);
++});
++
++test("the home sections run hero, intro, play, featured work, what i do, clients, close, footer", () => {
++  const order = ["ho-hero", "ho-intro", "ho-play-sec", "ho-featured", "ho-what", "ho-clients", "ho-close", "ho-foot"];
++  const at = order.map((name) => view.indexOf(`className="${name}`));
++  at.forEach((index, i) => assert.ok(index > -1, `${order[i]} missing`));
++  assert.deepEqual([...at].sort((a, b) => a - b), at, "sections are in reading order");
++  assert.equal((view.match(/<h1\b/g) || []).length, 1, "one h1 on the page");
++  assert.equal((view.match(/className="ed-head ho-head/g) || []).length, 3, "three editorial heads");
++});
++
++test("every section is wrapped in the editorial entrance motion, never reduced", () => {
++  fc.assert(
++    fc.property(fc.constantFrom("intro", "play-sec", "featured", "what", "clients", "close"), (section) => {
++      assert.ok(view.includes(`className="ho-${section}`), `${section}: section exists`);
++      return true;
++    }),
++    { numRuns: 6 },
++  );
++  for (const name of ["ho-intro", "ho-play-sec", "ho-featured", "ho-what", "ho-clients", "ho-close", "ho-foot"]) {
++    assert.ok(new RegExp(`<Reveal[^>]*className="${name}`).test(view), `${name} is revealed on entry`);
++  }
++  assert.doesNotMatch(view + css, /prefers-reduced-motion/);
++});
++
++test("the home keeps the editorial visual rules: one accent, no reference-site link", () => {
++  assert.ok(HOME_STATEMENT.length > 100);
++  assert.ok(HOME_CLIENTS.length >= 12);
++  assert.ok(!/yanxinzhang\.com/i.test(view + data), "no link to the reference site");
++  assert.match(css, /\.page\.cr\.ho-page\s*\{[^}]*background:\s*var\(--ed-paper\)/s);
++  assert.match(css, /\.page\.cr\.ho-page\s*\{[^}]*color:\s*var\(--ed-ink\)/s);
++  assert.match(css, /\.ho-pill\s*\{[^}]*background:\s*var\(--ed-accent\)/s);
++  // 166 / 166 / −0.04em / 600 and the 36/54 statement are stated on the home.
++  assert.match(css, /\.ho-hero-title,\s*\.ho-head\s*\{[^}]*font-size:\s*clamp\(44\.967px,\s*11\.53vw,\s*166px\)[^}]*letter-spacing:\s*-0\.04em[^}]*font-weight:\s*600/s);
++  assert.match(css, /\.ho-intro\s*\{[^}]*height:\s*717px/s);
++});
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index baf1217..21f9de2 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -10,7 +10,7 @@
+  */
+ import { spawn } from "node:child_process";
+ 
+-const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-desk-repair", "test-desk-fileindex", "test-desk-display", "test-room-sign", "test-home-review", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-room07-skills", "test-corner-labels", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
++const SUITES = ["test-worker", "test-llm", "test-warm", "test-ask", "test-work", "test-tools", "test-nerd", "test-cards", "test-feed", "test-wasm", "test-storage", "test-palette", "test-physics", "test-city", "test-engine-sandbox", "test-engine-core", "test-engine-design", "test-engine-craft", "test-engine-revision", "test-motion", "test-contain-glb", "test-licences", "test-deploy-manifest", "test-colour-probe", "test-route-manifest", "test-desktop", "test-desktop-wm", "test-desk-filework", "test-desk-store-io", "test-desk-session", "test-desk-windowmenu", "test-desk-about", "test-desk-repair", "test-desk-fileindex", "test-desk-display", "test-room-sign", "test-home-sections", "test-wangan", "test-os-shell", "test-os-chrome", "test-home-budget", "test-room07", "test-room07-skills", "test-corner-labels", "test-reader", "test-motion-all", "test-agent"].map((name) => `scripts/${name}.mjs`);
+ 
+ const child = spawn(process.execPath, ["--test", ...SUITES], { stdio: ["ignore", "pipe", "pipe"] });
+ let seen = "";
