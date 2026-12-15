@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "note": "Connected apps are data. `apps.js` validates this table and runs every tool through one list/read/write shape. A secret lives only in the engine's secret store (~/.avante/secrets/apps.json by default), never here. Every write tool carries `confirm: true` and runs only after a recorded yes.",
+  "apps": [
+    {
+      "id": "gmail",
+      "name": "Gmail",
+      "auth": "oauth",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.compose",
+        "https://www.googleapis.com/auth/gmail.send"
+      ],
+      "connect": {
+        "command": "node scripts/ava-apps.mjs connect gmail --token-stdin",
+        "url": "https://developers.google.com/workspace/guides/create-credentials"
+      },
+      "readTools": [
+        { "id": "list_threads", "kind": "list", "title": "List or search threads" },
+        { "id": "read_thread", "kind": "read", "title": "Read one thread" }
+      ],
+      "writeTools": [
+        { "id": "create_draft", "kind": "write", "title": "Draft a reply in a thread", "confirm": true },
+        { "id": "send_message", "kind": "write", "title": "Send a reply in the same thread", "confirm": true }
+      ]
+    },
+    {
+      "id": "googlecalendar",
+      "name": "Google Calendar",
+      "auth": "oauth",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar.readonly",
+        "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "connect": {
+        "command": "node scripts/ava-apps.mjs connect googlecalendar --token-stdin",
+        "url": "https://developers.google.com/workspace/guides/create-credentials"
+      },
+      "readTools": [
+        { "id": "list_events", "kind": "list", "title": "List events in a time range" },
+        { "id": "read_event", "kind": "read", "title": "Read one event" }
+      ],
+      "writeTools": [
+        { "id": "create_event", "kind": "write", "title": "Create an event", "confirm": true },
+        { "id": "update_event", "kind": "write", "title": "Update an event", "confirm": true },
+        { "id": "delete_event", "kind": "write", "title": "Delete an event", "confirm": true }
+      ]
+    },
+    {
+      "id": "googledrive",
+      "name": "Google Drive",
+      "auth": "oauth",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.readonly"
+      ],
+      "connect": {
+        "command": "node scripts/ava-apps.mjs connect googledrive --token-stdin",
+        "url": "https://developers.google.com/workspace/guides/create-credentials"
+      },
+      "readTools": [
+        { "id": "list_files", "kind": "list", "title": "List files" },
+        { "id": "search_files", "kind": "list", "title": "Search files by query" },
+        { "id": "read_file", "kind": "read", "title": "Read a text file or PDF" },
+        { "id": "download_file", "kind": "read", "title": "Download a file to Ava's workspace" }
+      ],
+      "writeTools": []
+    },
+    {
+      "id": "googlesheets",
+      "name": "Google Sheets",
+      "auth": "oauth",
+      "scopes": [
+        "https://www.googleapis.com/auth/spreadsheets.readonly",
+        "https://www.googleapis.com/auth/spreadsheets"
+      ],
+      "connect": {
+        "command": "node scripts/ava-apps.mjs connect googlesheets --token-stdin",
+        "url": "https://developers.google.com/workspace/guides/create-credentials"
+      },
+      "readTools": [
+        { "id": "list_sheets", "kind": "list", "title": "List sheets in a spreadsheet" },
+        { "id": "read_range", "kind": "read", "title": "Read a cell range" }
+      ],
+      "writeTools": [
+        { "id": "append_rows", "kind": "write", "title": "Append rows to a range", "confirm": true },
+        { "id": "write_cells", "kind": "write", "title": "Write cells in a range", "confirm": true }
+      ]
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "auth": "pat",
+      "scopes": ["repo", "workflow"],
+      "connect": {
+        "command": "node scripts/ava-apps.mjs connect github --token-stdin",
+        "url": "https://github.com/settings/tokens"
+      },
+      "readTools": [
+        { "id": "list_issues", "kind": "list", "title": "List issues in a repository" },
+        { "id": "read_issue", "kind": "read", "title": "Read one issue" },
+        { "id": "list_pulls", "kind": "list", "title": "List pull requests in a repository" },
+        { "id": "read_pull", "kind": "read", "title": "Read one pull request" },
+        { "id": "list_runs", "kind": "list", "title": "List workflow runs in a repository" },
+        { "id": "read_run", "kind": "read", "title": "Read one workflow run" },
+        { "id": "read_run_logs", "kind": "read", "title": "Read a workflow run's log" }
+      ],
+      "writeTools": [
+        { "id": "dispatch_workflow", "kind": "write", "title": "Dispatch a workflow", "confirm": true },
+        { "id": "push_file", "kind": "write", "title": "Push a file to a branch", "confirm": true },
+        { "id": "merge_pull", "kind": "write", "title": "Merge a pull request", "confirm": true }
+      ]
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "auth": "api_key",
+      "scopes": ["projects:read", "deployments:read", "deployments:logs:read"],
+      "connect": {
+        "command": "node scripts/ava-apps.mjs connect vercel --token-stdin",
+        "url": "https://vercel.com/account/tokens"
+      },
+      "readTools": [
+        { "id": "list_projects", "kind": "list", "title": "List projects" },
+        { "id": "list_deployments", "kind": "list", "title": "List deployments" },
+        { "id": "read_deployment", "kind": "read", "title": "Read a deployment's status" },
+        { "id": "read_deployment_logs", "kind": "read", "title": "Read a deployment's logs" }
+      ],
+      "writeTools": []
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "auth": "oauth",
+      "scopes": ["channels:read", "channels:history", "groups:read", "groups:history", "chat:write"],
+      "connect": {
+        "command": "node scripts/ava-apps.mjs connect slack --token-stdin",
+        "url": "https://api.slack.com/apps"
+      },
+      "readTools": [
+        { "id": "list_channels", "kind": "list", "title": "List channels" },
+        { "id": "read_channel", "kind": "read", "title": "Read recent messages in a channel" },
+        { "id": "read_thread", "kind": "read", "title": "Read one thread" }
+      ],
+      "writeTools": [
+        { "id": "post_message", "kind": "write", "title": "Post a message", "confirm": true }
+      ]
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "auth": "api_key",
+      "scopes": ["read_content", "insert_content"],
+      "connect": {
+        "command": "node scripts/ava-apps.mjs connect notion --token-stdin",
+        "url": "https://www.notion.so/my-integrations"
+      },
+      "readTools": [
+        { "id": "search_pages", "kind": "list", "title": "Search pages" },
+        { "id": "read_page", "kind": "read", "title": "Read a page's blocks" }
+      ],
+      "writeTools": [
+        { "id": "append_blocks", "kind": "write", "title": "Append blocks to a page", "confirm": true }
+      ]
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "auth": "api_key",
+      "scopes": ["read", "write"],
+      "connect": {
+        "command": "node scripts/ava-apps.mjs connect linear --token-stdin",
+        "url": "https://linear.app/settings/api"
+      },
+      "readTools": [
+        { "id": "list_issues", "kind": "list", "title": "List issues" },
+        { "id": "read_issue", "kind": "read", "title": "Read one issue" }
+      ],
+      "writeTools": [
+        { "id": "create_issue", "kind": "write", "title": "Create an issue", "confirm": true },
+        { "id": "update_issue", "kind": "write", "title": "Update an issue", "confirm": true }
+      ]
+    }
+  ]
+}

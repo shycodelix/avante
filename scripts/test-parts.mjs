@@ -28,6 +28,8 @@ const PARTS = [
   { id: "guards-projects", command: "node", args: ["scripts/ava-projects.mjs", "--check"] },
   // A sign-in record and a browser profile are secrets: the gate is a guard.
   { id: "guards-browse", command: "node", args: ["scripts/ava-browse.mjs", "--check"] },
+  // Connected-app secrets stay outside the repo and the confirmation journal stays clean.
+  { id: "guards-apps", command: "node", args: ["scripts/ava-apps.mjs", "check"] },
   // A cart store must be append-only, one store per cart, and hold no card.
   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
@@ -55,7 +57,7 @@ const PARTS = [
   // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
   // absorb, the shared app shell, the data-only sandbox, and the site-min
   // starter build. CI runs npm test, so they belong in the parts.
-  { id: "cores", command: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
+  { id: "cores", command: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
   { id: "smoke", command: "npm", args: ["run", "smoke"] },
   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
