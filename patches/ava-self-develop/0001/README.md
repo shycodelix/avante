@@ -2,13 +2,13 @@
 
 Base SHA: `18f69080a52ffe320403f47a56d6b5f11630013f` (`18f6908`).
 Content head: `431754f8de4511bbe7234089c58dc09851837067` (`431754f`).
-Published on `shycodelix/avante` `master` at `4067f91` (a merge of
-`origin/master` on top of `431754f`, renumbering the ledger row to R-112 after
-R-111 was taken by the FCC default lane). The patch carries the pass delta on
-that base: the SDK modules (`feeds.js`, `ava-index.js`, `lessons.js`,
-`self-improve.js`, `rules-file.js`) were already carried into the base by the
-intervening merge history; this patch adds the final APIs, wiring, CLI, tests,
-docs, rules file, status and ledger row.
+Published on `shycodelix/avante` `master` (head `9943a8a` at the time of this
+writing, a merge of `origin/master` on top of the code commits, renumbering the
+ledger row to R-112 after R-111 was taken by the FCC default lane). The patch
+carries the pass delta on that base: the SDK modules (`feeds.js`,
+`ava-index.js`, `lessons.js`, `self-improve.js`, `rules-file.js`) were already
+carried into the base by the intervening merge history; this patch adds the
+final APIs, wiring, CLI, tests, docs, rules file, status and ledger row.
 
 Apply from a clean checkout at the base SHA:
 
@@ -17,9 +17,9 @@ git apply patches/ava-self-develop/0001/0001-ava-self-develop.patch
 git apply patches/ava-self-develop/0001/0002-fix-feeds-and-report.patch
 ```
 
-The pass adds **1,581 lines and removes 31** across 21 files in its two code
-commits (`431754f` and `081a614`; the new test suite, docs, the CLI and the
-wiring). The patch files themselves are not counted in those numbers.
+The pass adds **1,584 lines and removes 33** across 21 files in its three code
+commits (`431754f`, `081a614`, `18a7364`; the new test suite, docs, the CLI and
+the wiring). The patch files themselves are not counted in those numbers.
 
 ## What changed, per part
 
@@ -96,7 +96,7 @@ behaviour, never as a before/after speedup.
 
 ## Rule 2 — lines
 
-**+1,581 / −31** in the two pass commits (`431754f` + `081a614`), 21 files
+**+1,584 / −33** in the three pass commits (`431754f`, `081a614`, `18a7364`), 21 files
 including the new test suite (789 lines) and docs. The pass is new capability
 (feeds, index, lessons, self-improvement gate, night wiring) and cannot
 honestly be halved; the deletions are the replaced lines in `recall.js`,
