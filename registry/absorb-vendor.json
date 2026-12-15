@@ -1,6 +1,7 @@
 {
   "schema": "avante.absorb-vendor/1",
-  "note": "Only repositories whose docs/ABSORB-LEDGER.md row says `code`. Each is cloned whole, at HEAD, with --depth 1 --single-branch, then its own licence and a PROVENANCE.md are written beside it. Nothing here is copied into Avante's MIT files.",
+  "fired": "2026-12-15",
+  "note": "Only repositories whose docs/ABSORB-LEDGER.md row says `code`. Each is cloned whole, at HEAD, with --depth 1 --single-branch, then its own licence and a PROVENANCE.md are written beside it. Nothing here is copied into Avante's MIT files. The `fired` date is bumped to re-trigger .github/workflows/absorb-vendor.yml, whose push trigger watches this file.",
   "repos": [
     { "id": "R-056", "slug": "lumix", "url": "https://github.com/nem0/LumixEngine", "spdx": "MIT", "branch": "master", "take": "editor and engine techniques for the 3D side" },
     { "id": "R-057", "slug": "armory", "url": "https://github.com/armory3d/armory", "spdx": "zlib", "branch": "main", "take": "engine techniques and the Blender-side integration split" },
