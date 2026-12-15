@@ -32,13 +32,13 @@ jobs:
           cargo test --workspace --no-fail-fast > cargo-test.log 2>&1
           status=$?
           if [ "$status" -ne 0 ]; then
-            echo "=== errors ==="
-            grep -n -E "^error|^  -->|panicked at|FAILED|test result:" cargo-test.log | tail -n 120 || true
-            echo "=== tail ==="
-            tail -n 80 cargo-test.log || true
+            tail -n 30 cargo-test.log || true
+            echo "=== ERROR LINES ==="
+            grep -n -E "^error|^  -->|panicked at|FAILED" cargo-test.log | tail -n 40 || true
           fi
           exit $status
       - name: Release build check
+        if: always()
         working-directory: apps/ava-desktop
         shell: bash
         run: |
@@ -46,10 +46,9 @@ jobs:
           cargo build --release -p ava-desktop -p ava-engine-sidecar > cargo-build.log 2>&1
           status=$?
           if [ "$status" -ne 0 ]; then
-            echo "=== errors ==="
-            grep -n -E "^error|^  -->" cargo-build.log | tail -n 120 || true
-            echo "=== tail ==="
-            tail -n 80 cargo-build.log || true
+            tail -n 30 cargo-build.log || true
+            echo "=== ERROR LINES ==="
+            grep -n -E "^error|^  -->" cargo-build.log | tail -n 40 || true
           fi
           exit $status
 

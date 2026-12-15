@@ -255,9 +255,10 @@ mod tests {
             let store = dir.path().join("secrets/apps.json");
             let token = format!("ghp_{path}1234567890abcdef");
             connect_app(&store, "github", &token, 42).unwrap();
-            prop_assert_eq!(&load_connected(&store).get("github").unwrap().token, &token);
+            let loaded = load_connected(&store);
+            prop_assert_eq!(&loaded.get("github").unwrap().token, &token);
             prop_assert!(store.starts_with(dir.path()));
-            prop_assert!(!redact_text(&token).contains(&token));
+            prop_assert!(!redact_text(&token).contains(token.as_str()));
         }
     }
 }

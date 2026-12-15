@@ -150,7 +150,8 @@ mod tests {
         #[test]
         fn an_asset_for_another_platform_is_never_chosen(name in "[a-z0-9.-]{1,30}", target in prop::sample::select(vec!["linux", "macos", "windows"])) {
             let other = match target { "linux" => "macos", "macos" => "windows", _ => "linux" };
-            let r = release("v9.9.9", &[&format!("ava-desktop-{other}.deb")]);
+            let other_name = format!("ava-desktop-{other}.deb");
+            let r = release("v9.9.9", &[other_name.as_str()]);
             // The exact preferred name check won't match and the keyword does not either.
             if !name.contains(target) {
                 let chosen = asset_for_platform(&r, target);

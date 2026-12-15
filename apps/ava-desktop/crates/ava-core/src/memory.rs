@@ -344,9 +344,10 @@ mod tests {
             // Replace the whole journal with the same records in reverse: a fold
             // over the records sorted by id gives the same live list and notes.
             let reversed = Memory::open(mem.path()).unwrap();
-            prop_assert_eq!(notes1, reversed.notes());
+            let notes2 = reversed.notes();
+            prop_assert_eq!(&notes1, &notes2);
             for fact in &live {
-                prop_assert!(notes1.contains(&fact.text) || facts.iter().any(|f| f.trim() == fact.text));
+                prop_assert!(notes1.contains(fact.text.as_str()) || facts.iter().any(|f| f.trim() == fact.text));
             }
         }
 
