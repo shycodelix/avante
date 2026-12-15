@@ -351,6 +351,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-15
 - Note: Design-method rules adapted into skills/absorbed/styleseed/SKILL.md.
 
+### TubeLab YouTube Research Skills
+
+- Licence: MIT
+- Licence text: https://github.com/TubeLabHQ/youtube-research-skills/blob/7ea8d6d5288e139bdf7804ee055f3fce16383779/LICENSE
+- Source: https://github.com/TubeLabHQ/youtube-research-skills
+- Copyright: TubeLab
+- Modified: no
+- Added: 2026-12-15
+- Note: Vendored whole at commit 7ea8d6d5288e139bdf7804ee055f3fce16383779 in vendor/youtube-research-skills with its LICENSE and AVANTE-PROVENANCE.md; loaded as Markdown skills in place, never copied into Avante's MIT source tree. AI agent skills for YouTube research.
+
 ### wshobson/agents
 
 - Licence: MIT

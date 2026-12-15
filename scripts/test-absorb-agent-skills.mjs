@@ -51,8 +51,8 @@ function seeded(seed) {
   };
 }
 
-test("all four vendored trees match their pinned sha256 manifests and provenance", () => {
-  assert.equal(vendorRegistry.repos.length, 4);
+test("all five vendored trees match their pinned sha256 manifests and provenance", () => {
+  assert.equal(vendorRegistry.repos.length, 5);
   assert.deepEqual(verifyVendorRepos(), []);
   for (const entry of vendorRegistry.repos) {
     assert.match(entry.commit, /^[0-9a-f]{40}$/);
@@ -107,7 +107,7 @@ test("property: copying any vendor file into source is caught, and changing it c
 });
 
 test("invariant: every registered skill names its repo, licence and path", () => {
-  assert.equal(registry.skills.length, 153);
+  assert.equal(registry.skills.length, 171);
   for (const skill of registry.skills) {
     assert.ok(typeof skill.repo === "string" && skill.repo.trim(), `${skill.name} has a repo`);
     assert.ok(typeof skill.licence === "string" && skill.licence.trim(), `${skill.name} has a licence`);
@@ -115,7 +115,7 @@ test("invariant: every registered skill names its repo, licence and path", () =>
     assert.ok(!skill.path.startsWith("/") && !skill.path.includes(".."), `${skill.name} path is safe`);
   }
   const vendored = registry.skills.filter((skill) => skill.source === "vendored");
-  assert.equal(vendored.length, 69);
+  assert.equal(vendored.length, 87);
   for (const skill of vendored) {
     const entry = vendorRegistry.repos.find((repo) => repo.repo.endsWith(`/${skill.repo}`));
     assert.ok(entry, `${skill.name} names a vendored repo`);
@@ -173,7 +173,7 @@ test("invariant: all four agent entry points see the same skill list", () => {
   assert.deepEqual(engineSkillList(registry), lists[0]);
   assert.deepEqual(desktopSkills(registry), lists[0]);
   assert.deepEqual(telegramSkills(registry), lists[0]);
-  assert.equal(lists[0].length, 153);
+  assert.equal(lists[0].length, 171);
 
   for (const entry of SKILL_ENTRY_POINTS) {
     const out = spawnSync(process.execPath, ["scripts/skill-route.mjs", "--list", "--entry", entry, "--json"], {
@@ -222,7 +222,7 @@ test("CLI /skills lists the full registry and loads Markdown as-is", () => {
   assert.equal(out.status, 0, out.stderr);
   const parsed = JSON.parse(out.stdout);
   assert.equal(parsed.action, "list");
-  assert.match(parsed.reply, /^153 skills: 35 mine, 16 absorbed, 69 vendored, 33 built in\./);
+  assert.match(parsed.reply, /^171 skills: 35 mine, 16 absorbed, 87 vendored, 33 built in\./);
   assert.equal(parsed.reply, skillsListReply(registry));
 
   for (const action of ["/skills", "/skills list", "skills:", "skills: list", "skills list"]) {
@@ -240,8 +240,8 @@ test("CLI /skills lists the full registry and loads Markdown as-is", () => {
   assert.ok(block.includes("Multi-dimensional code review"));
 });
 
-test("the inventory document covers all four repos and the vendor registry check stays green", () => {
-  const doc = readFileSync("docs/absorb-agent-skills.md", "utf8");
+test("the inventory document covers all five repos and the vendor registry check stays green", () => {
+  const doc = `${readFileSync("docs/absorb-agent-skills.md", "utf8")}\n${readFileSync("docs/absorb-youtube-research.md", "utf8")}`;
   for (const name of vendorRegistry.repos.map((entry) => entry.name)) assert.ok(doc.includes(`vendor/${name}`), name);
   for (const repo of ["anthropics/claude-quickstarts", "wshobson/agents", "anthropics/knowledge-work-plugins", "addyosmani/agent-skills"]) {
     assert.ok(doc.includes(repo), `inventory names ${repo}`);

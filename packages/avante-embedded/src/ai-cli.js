@@ -23,6 +23,9 @@ import { appendTurns, parseThread, turnsOf } from "./thread.js";
 import { projectBlock } from "./projects.js";
 import { rulesBlock } from "./rules-file.js";
 import { lessonBlock } from "./lessons.js";
+import { parseResearchCommand } from "./youtube-research.js";
+
+export { parseResearchCommand };
 
 /** @type {CommandSchema[]} */
 export const COMMANDS = [
@@ -609,6 +612,7 @@ export const SLASH_COMMANDS = [
   { id: "sessions", summary: "The rail: pinned, project, active, history and the Telegram chats, as the desktop agent draws them." },
   { id: "sync", summary: "Show the engine's pin and the consumers' pins, and say which one is behind." },
   { id: "skills", summary: "List the skills the router may pick, with cost and scope (/skills why for the last pick)." },
+  { id: "research", summary: "Run a YouTube research task through the TubeLab skills: /research <niche or channel>." },
   { id: "absorb", summary: "Plan an absorption through the four stages (/absorb <repo|agent|app> <source>)." },
   { id: "plugins", summary: "List the seven runtime plugins, on or off, and switch one with /plugins <id>." },
   { id: "awake", summary: "Hold the machine awake for a long run: /awake on|off|status." },
@@ -1014,6 +1018,7 @@ export const TELEGRAM_COMMANDS = [
   { id: "absorb", summary: "Plan an absorption (/absorb <repo|agent|app> <source>)." },
   { id: "sync", summary: "The sync matrix: every wired repo, its role and the push order." },
   { id: "skills", summary: "The skill router: what a prompt auto-loads, by intent." },
+  { id: "research", summary: "Run a YouTube research task through the TubeLab skills: /research <niche or channel>." },
   { id: "plugins", summary: "The seven runtime middleware plugins, with what each one decides." },
   { id: "awake", summary: "The keep-awake watchdog: /awake on, off or status." },
   { id: "feed", summary: "Feed Ava a message, link, document, repo or screenshot note (/feed <thing>)." },
@@ -1095,7 +1100,7 @@ export function parseSkillsCommand(input) {
 }
 
 /** The registry as a list a phone can read: name, cost, and where it may run. */
-export function skillsListReply(registry, { limit = 120 } = {}) {
+export function skillsListReply(registry, { limit = 500 } = {}) {
   const skills = Array.isArray(registry?.skills) ? registry.skills : [];
   if (!skills.length) return "The skill registry is empty, so no skill can be picked.";
   const counts = skills.reduce((out, skill) => {

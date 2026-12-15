@@ -629,6 +629,21 @@
       "paths": [
         "vendor/knowledge-work-plugins/"
       ]
+    },
+    {
+      "id": "youtube-research-skills",
+      "name": "TubeLab YouTube Research Skills",
+      "kind": "skills",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/TubeLabHQ/youtube-research-skills/blob/7ea8d6d5288e139bdf7804ee055f3fce16383779/LICENSE",
+      "source": "https://github.com/TubeLabHQ/youtube-research-skills",
+      "copyright": "TubeLab",
+      "modified": false,
+      "added": "2026-12-15",
+      "note": "Vendored whole at commit 7ea8d6d5288e139bdf7804ee055f3fce16383779 in vendor/youtube-research-skills with its LICENSE and AVANTE-PROVENANCE.md; loaded as Markdown skills in place, never copied into Avante's MIT source tree. AI agent skills for YouTube research.",
+      "paths": [
+        "vendor/youtube-research-skills/"
+      ]
     }
   ]
 }

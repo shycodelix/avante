@@ -219,7 +219,7 @@ export function skipReason(skill, { repo, surface, state, now = Date.now() }) {
 
 /** How strongly one skill matches a request. Below MIN_SCORE means it does not. */
 export function scoreSkill(skill, text) {
-  const haystack = String(text || "").toLowerCase();
+  const haystack = String(text || "").toLowerCase().replace(/\s+/g, " ");
   const tokens = new Set(words(haystack));
   let score = 0;
   const hits = [];

@@ -1,7 +1,9 @@
 # Absorbed agent and skill repos
 
 Four upstream repositories are kept whole as separate parts under `vendor/`.
-Each keeps its own licence, folder, workspace/tooling and provenance note:
+Each keeps its own licence, folder, workspace/tooling and provenance note.
+A fifth, `vendor/youtube-research-skills`, is recorded in
+`docs/absorb-youtube-research.md`.
 
 | Repo | Branch | Pinned commit | Licence | Folder | Files | Size |
 |---|---|---|---|---|---|---|
@@ -64,8 +66,9 @@ four trees whole when the registry changes.
 ## How Ava loads them
 
 - `registry/skills.json`: one row per registered skill with `source`,
-  `repo`, `licence`, `path`, cost, scope and surfaces. 153 rows total:
-  35 mine, 16 absorbed, 69 vendored from these four repos, 33 built in.
+  `repo`, `licence`, `path`, cost, scope and surfaces. 171 rows total:
+  35 mine, 16 absorbed, 87 vendored (69 from these four repos plus 18 from
+  `vendor/youtube-research-skills`), 33 built in.
 - `/skills` and `skills: list` list every registered skill; vendored rows also
   show their repo and licence. `skills: why` explains the last pick.
 - Plain words such as `use the review skill` pick that one skill for every

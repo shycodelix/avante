@@ -22,9 +22,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { DEFAULT_TURN_CAP, parseModelToolCalls, runAgentTurn } from "../packages/avante-engine-sdk/src/ava-agent.js";
-import { parseSkillsCommand, skillsListReply } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { parseResearchCommand, parseSkillsCommand, skillsListReply } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { pickSkillsForEntryPoint } from "../packages/avante-engine-sdk/src/skills.js";
-import { readSkillRegistry, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
+import { readSkillRegistry, runResearchTask, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
 import { createChatSecrets } from "../packages/avante-engine-sdk/src/ava-secrets.js";
 import { createFullAccessGate } from "../packages/avante-engine-sdk/src/full-access.js";
 import { createPythonBrowserTool } from "../packages/avante-engine-sdk/src/ava-python-browser.js";
@@ -80,6 +80,14 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
   const chatSecrets = createChatSecrets({ store });
   const prompt = chatSecrets.scrub(rawPrompt);
   const registry = readSkillRegistry(ROOT);
+  const researchCmd = parseResearchCommand(prompt);
+  if (researchCmd) {
+    const task = runResearchTask({ root: ROOT, registry, target: researchCmd.target, env, entryPoint: "cli" });
+    const safe = { ...task, reply: chatSecrets.scrub(task.reply) };
+    if (json) stdout(JSON.stringify(safe, null, 2));
+    else stdout(safe.reply);
+    return researchCmd.missing ? 2 : 0;
+  }
   const skillsCmd = parseSkillsCommand(prompt);
   if (skillsCmd?.action === "list") {
     const reply = chatSecrets.scrub(skillsListReply(registry));

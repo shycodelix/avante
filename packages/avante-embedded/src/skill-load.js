@@ -12,6 +12,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { resolveSkill, skillPromptBlock, validateRegistry } from "./skills.js";
+import { researchPicks, researchReadyReply, researchUnavailableReply, youtubeDataSource } from "./youtube-research.js";
 
 export const DEFAULT_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -38,4 +39,44 @@ export function skillBlocksFor(root, registry, picks = []) {
     blocks.push(skillPromptBlock(skill, markdown));
   }
   return blocks;
+}
+
+/**
+ * Run the thin `/research <niche or channel>` command.
+ *
+ * Reads the picked TubeLab skill Markdown as-is. When the skill needs
+ * YouTube data and TubeLab MCP is not connected, answers in one line and
+ * makes no claim. Never scrapes and never calls a paid API.
+ */
+export function runResearchTask({ root = DEFAULT_ROOT, registry = readSkillRegistry(root), target = "", env = process.env, entryPoint = "cli" } = {}) {
+  const clean = String(target || "").replace(/\s+/g, " ").trim();
+  if (!clean) {
+    return { ok: false, action: "research", target: "", skills: [], reply: "usage: /research <niche or channel>" };
+  }
+  const picks = researchPicks(registry, clean, { entryPoint, repo: "avante" });
+  if (!picks.length) {
+    return { ok: false, action: "research", target: clean, skills: [], reply: `No YouTube research skill matched "${clean}", so /research makes no claim.` };
+  }
+  const pick = picks[0];
+  const { skill, markdown } = loadSkillMarkdown(registry, pick.name, { root });
+  const data = youtubeDataSource(env);
+  const base = {
+    action: "research",
+    target: clean,
+    skills: picks.map((item) => item.name),
+    skill: skill.name,
+    repo: skill.repo,
+    licence: skill.licence,
+    path: skill.path,
+    why: pick.why,
+    markdown,
+    dataSource: data.source,
+    connected: data.connected,
+    apiCalled: false,
+  };
+  if (!data.connected) {
+    return { ...base, ok: false, reply: researchUnavailableReply(skill.name, clean) };
+  }
+  const prompt = `${skillPromptBlock(skill, markdown)}\n\nResearch request: ${clean}`;
+  return { ...base, ok: true, prompt, reply: researchReadyReply(skill.name, clean) };
 }

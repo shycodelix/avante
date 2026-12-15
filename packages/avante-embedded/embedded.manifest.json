@@ -16,7 +16,7 @@
     "src/absorb-ledger.js": "6696abb976a8788375abd6ca84a6a3d9878ed64de2f3a3e1dba5c40f0de1f2ff",
     "src/absorb-url.js": "483e149f3f9abd980875ebf0c46fb7772d218ea0d4e731bdbd8c3b26c2f23b31",
     "src/ads-ledger.js": "72fccba9bb8e60d7838bcf0a60c0028b17cc4f63038d16b26de84d09e33bca1f",
-    "src/ai-cli.js": "80657a62eb072e857720b0e55f1913768eab2eff4a9cf7a385e2d789b9c75e75",
+    "src/ai-cli.js": "3ae8a4dc33493fa2419fba65e16f252086fe968ecb6e6c1f1896c1880f8af212",
     "src/app.js": "0f399a594181daa97177702ea78076966ce36d1ed3ba6b2a5fd50550a401d07d",
     "src/apps-providers.js": "01cea6f8e6177bf65bee6b5d57f62daaea6c9063e9bafd1916c6e56aa2a192e4",
     "src/apps.js": "d990f1b943f2a2464964a1dad933fec50ed5dd76f383ec5e2b061d1e4cabc840",
@@ -81,8 +81,8 @@
     "src/self-improve.js": "9ca28fedd0840be95f8a68731a57b4995a817d242572601c618d413640ecfc23",
     "src/shops.js": "11b5c4f624812fc71b1ded9184e28c17e90e324f402c9b8aab9e41d8fd3243eb",
     "src/sim.js": "489169dce4aee57e87c6771a93b250208206bd7ebd6d2168e2dce36becadfb06",
-    "src/skill-load.js": "f2cb8e6488b71b4cfb1ccdd3861b899651d5ec7ff4b5c9aa0e7630ea4d25086b",
-    "src/skills.js": "a7be45259157b3faa7ed80c2ee8c86fde87e7acb7778ae2070dac66fe28e64a9",
+    "src/skill-load.js": "a1d0331d4a9d81793294dccda028cb5ea2203750614b1b701a7d5ad09df47e76",
+    "src/skills.js": "39a0590f64425ccecb27d8b7c2c723813c4f238979618e586b481b20f7270d79",
     "src/store.js": "25a61abb019e5d63ab0db1bff81bf151f210ba7493bc019b4cd449d224cd06c8",
     "src/telegram-turn.js": "f9abfe4483ddcbafab01ec8c82ebaa08f865b4a209caab535b84e8086f31fc34",
     "src/thread.js": "bd84bd0736fd32d82a6ae4d6ccedae9a0b54ab623e80a339f5efd94f7a86164c",
@@ -93,6 +93,7 @@
     "src/whisper.js": "83526aea0a3d99f9dc2727e86fe9ebca67f2faed5d684f5e2f61a27bade50f0a",
     "src/worker-host.js": "0ee9f81c400d2b8513da81de1cbcaae7e55c269ee4944a30ada37967d7898aed",
     "src/worker.js": "d6f6317e17347621bce90aa7bf7e3e430882f1cc1d74d79fce6805d717988e9b",
-    "src/workspots.js": "205a9170997fb7f6e9ff850fab02fc2df97e80e376066bff24b6be6d6f2ad57f"
+    "src/workspots.js": "205a9170997fb7f6e9ff850fab02fc2df97e80e376066bff24b6be6d6f2ad57f",
+    "src/youtube-research.js": "4781680234386c491682af7d504ebc9016fe15b74f858e1190e9666d81e663ee"
   }
 }

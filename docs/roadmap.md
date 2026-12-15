@@ -155,6 +155,39 @@ before this merge.
 - Vendored skills are loaded from their `vendor/.../SKILL.md` paths as-is; no
 Markdown or code from the four repos is copied into Avante's source tree.
 
+## R-115 — Absorb TubeLab YouTube research skills (in progress)
+
+Goal: absorb `TubeLabHQ/youtube-research-skills` (MIT) whole under
+`vendor/youtube-research-skills` at a fixed `main` commit, without copying any
+file into Avante's MIT source tree, and let Ava list and load its 18 Markdown
+skills through the existing skill registry and picker.
+
+- [x] **R-115.1 — vendoring**: whole tree at `7ea8d6d5288e139bdf7804ee055f3fce16383779`
+  in its own `vendor/youtube-research-skills` folder with `LICENSE`,
+  `AVANTE-PROVENANCE.md` and a sha256 manifest in `registry/vendor-repos.json`;
+  the existing `scripts/vendor-agents.mjs` and `check-absorb` cover the fifth repo.
+- [x] **R-115.2 — skill registry**: 18 YouTube research skills registered with
+  source repo, licence and vendor path; `/skills` lists all 171 skills and
+  `/skills why` explains a pick; plain words like "find outlier videos in this
+  niche" pick `reverse-engineer-niche`.
+- [x] **R-115.3 — thin command**: `/research <niche or channel>` picks a TubeLab
+  skill, reads its Markdown as-is, calls no scraper and no paid API, and gives
+  one line when YouTube data is not connected.
+- [x] **R-115.4 — docs, guards and publish**: `docs/absorb-youtube-research.md`,
+  property tests for the four invariants, ledger row R-115, patch set
+  `patches/absorb-youtube-research/0001/`, pushed to master.
+
+### Decisions recorded for this pass
+
+- No speed target: no speedup claim and no before/after timing.
+- No existing working code was deleted; the command is a thin wrapper over the
+  shared picker and loader, so the change cannot be halved.
+- No new YouTube scraper and no paid API. `/research` checks `TUBELAB_API_KEY`,
+  `TUBELAB_MCP_TOKEN` or `TUBELAB_MCP_API_KEY`; with none set it says YouTube
+  data from TubeLab MCP is not connected and makes no claim.
+- The Rust desktop shell was not changed; Desktop OS chat reads the same skill
+  registry through `ava-desktop.js`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

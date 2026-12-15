@@ -32,14 +32,14 @@ const integrationDoc = JSON.parse(readFileSync("registry/integrations.json", "ut
 
 test("the skill registry has every row, and every row is complete", () => {
   validateRegistry(registry);
-  // 35 user + 16 absorbed + 69 vendored + 33 builtin = 153.
-  assert.equal(registry.skills.length, 153);
+  // 35 user + 16 absorbed + 87 vendored + 33 builtin = 171.
+  assert.equal(registry.skills.length, 171);
   const names = registry.skills.map((skill) => skill.name);
-  assert.equal(new Set(names).size, 153, "a duplicate skill name");
-  // Andy's 35 own skills, 16 absorbed, 69 vendored from four repos, plus built-ins.
+  assert.equal(new Set(names).size, 171, "a duplicate skill name");
+  // Andy's 35 own skills, 16 absorbed, 87 vendored from five repos, plus built-ins.
   assert.equal(registry.skills.filter((skill) => skill.source === "user").length, 35);
   assert.equal(registry.skills.filter((skill) => skill.source === "absorbed").length, 16);
-  assert.equal(registry.skills.filter((skill) => skill.source === "vendored").length, 69);
+  assert.equal(registry.skills.filter((skill) => skill.source === "vendored").length, 87);
   assert.equal(registry.skills.filter((skill) => skill.source === "builtin").length, 33);
   for (const skill of registry.skills) {
     assert.ok(skill.repo && skill.licence && skill.path, `${skill.name} names repo, licence and path`);
@@ -209,7 +209,7 @@ test("a reply carries its pick, once, and the two questions answer from the regi
   assert.deepEqual(parseSkillsCommand("skills: maybe"), { action: "unknown", arg: "maybe" });
 
   const list = skillsListReply(registry);
-  assert.match(list, /^153 skills: 35 mine, 16 absorbed, 69 vendored, 33 built in\./);
+  assert.match(list, /^171 skills: 35 mine, 16 absorbed, 87 vendored, 33 built in\./);
   assert.match(list, /ponytail — cheap — avante, shycodelix-site, clipfarm, avanteesports/);
   assert.match(skillsWhyReply(picks), /^ponytail — cheap, score \d+, matched: /);
   assert.match(skillsWhyReply([]), /no skill matched/i);

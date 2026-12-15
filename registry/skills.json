@@ -3463,6 +3463,456 @@
       "aliases": [
         "file conversion"
       ]
+    },
+    {
+      "name": "audit-channel-risk",
+      "when": "the user wants to know whether a youtube channel is at risk of being demonetized or terminated, with a score for each, the proof and what to fix first. requires the tubelab mcp",
+      "keywords": [
+        "audit channel risk",
+        "demonetization risk",
+        "channel at risk",
+        "monetization risk",
+        "channel terminated"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/audit-channel-risk/SKILL.md",
+      "aliases": [
+        "channel risk audit"
+      ]
+    },
+    {
+      "name": "comment-mining",
+      "when": "the user wants to know what a youtube audience asks, wants or complains about in the comments, in their own words. requires the tubelab mcp",
+      "keywords": [
+        "comment mining",
+        "mine comments",
+        "youtube comments",
+        "audience comments",
+        "comments mining"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/comment-mining/SKILL.md",
+      "aliases": [
+        "comments"
+      ]
+    },
+    {
+      "name": "creator-prospecting",
+      "when": "the user wants to find youtube creators to sponsor for a product or business, scored by how well their audience matches the buyer. requires the tubelab mcp",
+      "keywords": [
+        "creator prospecting",
+        "find creators to sponsor",
+        "creators for sponsorship",
+        "youtube creators for sponsorship"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/creator-prospecting/SKILL.md",
+      "aliases": [
+        "creator prospects"
+      ]
+    },
+    {
+      "name": "niche-bending",
+      "when": "the user wants to bend a proven youtube format into a new market, starting from a channel they name or from channels that already earn. requires the tubelab mcp",
+      "keywords": [
+        "niche bending",
+        "bend a format",
+        "bend a niche",
+        "new market for a format"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/niche-bending/SKILL.md",
+      "aliases": [
+        "bend niche"
+      ]
+    },
+    {
+      "name": "niche-finder",
+      "when": "the user wants new youtube niche ideas, an untapped or faceless channel idea, or to twist or combine niches, ranked by opportunity. requires the tubelab mcp",
+      "keywords": [
+        "niche ideas",
+        "youtube niche ideas",
+        "find a niche",
+        "faceless channel idea",
+        "untapped niche"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/niche-finder/SKILL.md",
+      "aliases": [
+        "niche finder",
+        "find niche"
+      ]
+    },
+    {
+      "name": "niche-validator",
+      "when": "the user wants to know whether a youtube niche, or a shortlist of niches, is worth entering or already saturated. requires the tubelab mcp",
+      "keywords": [
+        "validate a niche",
+        "niche validator",
+        "niche saturated",
+        "is this niche worth it",
+        "niche validation"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/niche-validator/SKILL.md",
+      "aliases": [
+        "validate niche"
+      ]
+    },
+    {
+      "name": "niche-watchlist",
+      "when": "the user wants to monitor youtube niches on a schedule and get a digest of new or breakout channels. requires the tubelab mcp",
+      "keywords": [
+        "niche watchlist",
+        "watch a niche",
+        "monitor youtube niches",
+        "niche digest"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/niche-watchlist/SKILL.md",
+      "aliases": [
+        "watchlist"
+      ]
+    },
+    {
+      "name": "revenue-maxxing",
+      "when": "the user wants to raise what a youtube channel or niche earns, from rpm and buyer intent to a newsletter, its own products and sponsors, scored layer by layer against peers. requires the tubelab mcp",
+      "keywords": [
+        "revenue maxxing",
+        "youtube rpm",
+        "raise youtube earnings",
+        "youtube monetization plan",
+        "monetization layers"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/revenue-maxxing/SKILL.md",
+      "aliases": [
+        "revenue max"
+      ]
+    },
+    {
+      "name": "reverse-engineer-channel",
+      "when": "the user wants to reverse engineer a youtube channel into what works for it, from formats, title and thumbnail formulas, hook formulas and script structure to how it earns, plus what does not work. requires the tubelab mcp",
+      "keywords": [
+        "reverse engineer channel",
+        "reverse engineer a channel",
+        "channel formula",
+        "channel teardown",
+        "youtube channel breakdown"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/reverse-engineer-channel/SKILL.md",
+      "aliases": [
+        "reverse channel"
+      ]
+    },
+    {
+      "name": "reverse-engineer-niche",
+      "when": "the user wants to reverse engineer a youtube niche, or a channel's competitors, into a guidelines report of its outliers, winning titles, thumbnails, hooks and scripts, the versions that flop, and video ideas. requires the tubelab mcp",
+      "keywords": [
+        "outlier videos",
+        "find outlier videos",
+        "outliers in this niche",
+        "reverse engineer niche",
+        "reverse engineer a niche",
+        "niche competitors",
+        "competitor research"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/reverse-engineer-niche/SKILL.md",
+      "aliases": [
+        "outlier videos",
+        "reverse niche"
+      ]
+    },
+    {
+      "name": "roast-channel",
+      "when": "\"use when the user wants a youtube channel roasted or analyzed, their own or anyone's: what works, what holds it back, what only it has, and what to change first. requires the tubelab mcp.\"",
+      "keywords": [
+        "roast channel",
+        "roast a channel",
+        "roast my channel",
+        "youtube roast",
+        "channel roast"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/roast-channel/SKILL.md",
+      "aliases": [
+        "roast"
+      ]
+    },
+    {
+      "name": "script-breakdown",
+      "when": "the user wants to break down a youtube video's hook, structure or beat sheet, see how the top videos in a niche or channel are built, or outline a new script. requires the tubelab mcp",
+      "keywords": [
+        "script breakdown",
+        "video script breakdown",
+        "hook breakdown",
+        "beat sheet",
+        "break down a script"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/script-breakdown/SKILL.md",
+      "aliases": [
+        "script analysis"
+      ]
+    },
+    {
+      "name": "sponsor-prospecting",
+      "when": "the user wants to find sponsors for their youtube channel, with the brands already paying channels like theirs and a pitch for each, or who sponsors a niche. requires the tubelab mcp",
+      "keywords": [
+        "sponsor prospecting",
+        "find sponsors",
+        "brands sponsoring youtube",
+        "sponsor a channel",
+        "find sponsors for channel"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/sponsor-prospecting/SKILL.md",
+      "aliases": [
+        "sponsors"
+      ]
+    },
+    {
+      "name": "thumbnail-concepts",
+      "when": "the user wants thumbnail concepts or images for a youtube video, or to see which thumbnails work in a niche. requires the tubelab mcp",
+      "keywords": [
+        "thumbnail concepts",
+        "thumbnail ideas",
+        "youtube thumbnail concepts",
+        "thumbnail design ideas"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/thumbnail-concepts/SKILL.md",
+      "aliases": [
+        "thumbnails"
+      ]
+    },
+    {
+      "name": "title-formulas",
+      "when": "the user wants titles or title formulas for a youtube video or topic, or a title rewrite. requires the tubelab mcp",
+      "keywords": [
+        "title formulas",
+        "youtube titles",
+        "title ideas",
+        "title rewrite",
+        "video title formulas"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/title-formulas/SKILL.md",
+      "aliases": [
+        "titles"
+      ]
+    },
+    {
+      "name": "trend-report",
+      "when": "the user wants to know what works now in a youtube niche, why a video blew up, which hooks to copy, or a trend report. requires the tubelab mcp",
+      "keywords": [
+        "trend report",
+        "youtube trends",
+        "what works now in youtube",
+        "why a video blew up",
+        "youtube trend report"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/trend-report/SKILL.md",
+      "aliases": [
+        "trends"
+      ]
+    },
+    {
+      "name": "tubelab-mcp",
+      "when": "a tubelab tool call fails or returns nothing, when unsure which search tool or filter to use, or when the user asks how tubelab tools, credits or the rest api work. holds the costs, rules and quirks every workflow skill assumes",
+      "keywords": [
+        "tubelab mcp",
+        "tubelab credits",
+        "tubelab api",
+        "tubelab tool fails",
+        "tubelab search tool"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/tubelab-mcp/SKILL.md",
+      "aliases": [
+        "tubelab"
+      ]
+    },
+    {
+      "name": "video-ideation",
+      "when": "the user wants video ideas for a youtube channel, what to make next, or topics for the coming month. requires the tubelab mcp",
+      "keywords": [
+        "video ideation",
+        "youtube video ideas",
+        "what to make next",
+        "video ideas for channel",
+        "content ideas youtube"
+      ],
+      "cost": "cheap",
+      "applies_to": [
+        "chat",
+        "command",
+        "heartbeat"
+      ],
+      "source": "vendored",
+      "scope": null,
+      "repo": "TubeLabHQ/youtube-research-skills",
+      "licence": "MIT",
+      "path": "vendor/youtube-research-skills/skills/video-ideation/SKILL.md",
+      "aliases": [
+        "video ideas"
+      ]
     }
   ]
 }
