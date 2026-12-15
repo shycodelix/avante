@@ -35,6 +35,7 @@
     "./absorb-url": { "types": "./types/absorb-url.d.ts", "default": "./src/absorb-url.js" },
     "./ava-browse": { "types": "./types/ava-browse.d.ts", "default": "./src/ava-browse.js" },
     "./apps": { "types": "./types/apps.d.ts", "default": "./src/apps.js" },
+    "./fcc": { "types": "./types/fcc.d.ts", "default": "./src/fcc.js" },
     "./sandbox": { "types": "./types/sandbox.d.ts", "default": "./src/sandbox.js" },
     "./panel": { "types": "./types/panel.d.ts", "default": "./src/panel.js" },
     "./plugin-manifest": { "types": "./types/plugin-manifest.d.ts", "default": "./src/plugin-manifest.js" },

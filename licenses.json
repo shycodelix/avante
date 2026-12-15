@@ -543,6 +543,22 @@
       "note": "Intent-to-motion recipe adapted into skills/absorbed/motion-anything/SKILL.md."
     },
     {
+      "id": "free-claude-code",
+      "name": "Free Claude Code",
+      "kind": "code",
+      "licence": "AGPL-3.0-only",
+      "licenceUrl": "https://github.com/Alishahryar1/free-claude-code/blob/main/LICENSE",
+      "source": "https://github.com/Alishahryar1/free-claude-code",
+      "copyright": "the Free Claude Code authors",
+      "modified": true,
+      "added": "2026-12-15",
+      "separateProcess": true,
+      "note": "Vendored whole at commit 9f0697d, with its LICENSE and headers. AGPL-3.0-only: it runs as its own localhost process and is never linked into or copied into MIT engine code. Our only addition is avante_voice_worker.py, also AGPL.",
+      "paths": [
+        "vendor/free-claude-code/"
+      ]
+    },
+    {
       "id": "bitjaru-styleseed",
       "name": "StyleSeed",
       "kind": "skills",

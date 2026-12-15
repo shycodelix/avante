@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "note": "Free Claude Code (FCC) runs as its own AGPL-3.0-only process at vendor/free-claude-code. This file is the engine's data for the localhost router, the fallback order, the picker hints and the local model servers. It never holds a key.",
+  "vendor": {
+    "path": "vendor/free-claude-code",
+    "repo": "https://github.com/Alishahryar1/free-claude-code",
+    "commit": "9f0697dd3c6c4177448266f1f0e7c8980a66c2c3",
+    "licence": "AGPL-3.0-only",
+    "licenceSha256": "5614e7a7ef172ad17d2f6530fb92cab0a1510c7ddb19106bd2f3ecaa8126e71c"
+  },
+  "service": {
+    "host": "127.0.0.1",
+    "port": 8082,
+    "healthPath": "/health",
+    "modelsPath": "/v1/models",
+    "startCommand": "node scripts/ava-fcc.mjs start",
+    "stopCommand": "node scripts/ava-fcc.mjs stop",
+    "installCommand": "uv sync --project vendor/free-claude-code --extra voice_local"
+  },
+  "endpoints": {
+    "messages": "/v1/messages",
+    "chat": "/v1/chat/completions",
+    "responses": "/v1/responses",
+    "gemini": "/v1/models/{model}:generateContent"
+  },
+  "routes": [
+    {
+      "id": "glm-5.3-flash",
+      "name": "GLM 5.3 Flash",
+      "use": "coding",
+      "hint": "strong · coding lead",
+      "providerId": "openrouter",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "policyRole": "code-lead",
+      "policyModel": "z-ai/glm-5.4",
+      "fccModel": "open_router/z-ai/glm-5.4",
+      "note": "The requested GLM 5.3 Flash slot maps to the engine policy's current code-lead lane, z-ai/glm-5.4. This pass does not change registry/models.json or the balanced preset."
+    },
+    {
+      "id": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "use": "quick",
+      "hint": "fast · quick fixes",
+      "providerId": "openrouter",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "policyRole": "text",
+      "policyModel": "deepseek/deepseek-v4.1-flash-1017",
+      "fccModel": "open_router/deepseek/deepseek-v4.1-flash-1017"
+    },
+    {
+      "id": "gpt-6-luna",
+      "name": "GPT 6 Luna",
+      "use": "fallback",
+      "hint": "cheap · fallback rescue",
+      "providerId": "openrouter",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "policyRole": "rescue",
+      "policyModel": "gpt-6-luna",
+      "fccModel": "open_router/gpt-6-luna"
+    },
+    {
+      "id": "muse-ember",
+      "name": "Muse Ember",
+      "use": "last-resort",
+      "hint": "cheap · last resort, short text only",
+      "providerId": "openrouter",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "policyRole": "last-resort",
+      "policyModel": "meta/muse-ember-1.1:free",
+      "fccModel": "open_router/meta/muse-ember-1.1:free"
+    }
+  ],
+  "fallbackOrder": {
+    "coding": ["glm-5.3-flash", "deepseek-v4.1-flash", "gpt-6-luna", "muse-ember"],
+    "quick": ["deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6-luna", "muse-ember"],
+    "default": ["deepseek-v4.1-flash", "gpt-6-luna", "muse-ember"]
+  },
+  "limits": {
+    "rateLimit": 1,
+    "rateWindowMs": 2000,
+    "maxConcurrency": 2,
+    "maxAttemptsPerModel": 2,
+    "retryDelayMs": 250,
+    "requestTimeoutMs": 30000
+  },
+  "localProviders": [
+    {
+      "id": "lmstudio",
+      "name": "LM Studio",
+      "baseUrl": "http://127.0.0.1:1234",
+      "modelsPath": "/api/v0/models",
+      "kind": "lmstudio",
+      "fccPrefix": "lmstudio",
+      "fccEnv": "LM_STUDIO_BASE_URL",
+      "fccEnvValue": "http://127.0.0.1:1234/v1",
+      "hint": "local · LM Studio"
+    },
+    {
+      "id": "llamacpp",
+      "name": "llama.cpp",
+      "baseUrl": "http://127.0.0.1:8080",
+      "modelsPath": "/v1/models",
+      "kind": "openai",
+      "fccPrefix": "llamacpp",
+      "fccEnv": "LLAMACPP_BASE_URL",
+      "fccEnvValue": "http://127.0.0.1:8080/v1",
+      "hint": "local · llama.cpp"
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "baseUrl": "http://127.0.0.1:11434",
+      "modelsPath": "/api/tags",
+      "kind": "ollama",
+      "fccPrefix": "ollama",
+      "fccEnv": "OLLAMA_BASE_URL",
+      "fccEnvValue": "http://127.0.0.1:11434",
+      "hint": "local · Ollama"
+    }
+  ],
+  "secrets": {
+    "store": "~/.avante/secrets/fcc.json",
+    "providers": [
+      {
+        "id": "openrouter",
+        "name": "OpenRouter",
+        "env": "OPENROUTER_API_KEY",
+        "url": "https://openrouter.ai/keys",
+        "connect": "node scripts/ava-fcc.mjs key set openrouter --stdin"
+      },
+      {
+        "id": "zai",
+        "name": "Z.ai",
+        "env": "ZAI_API_KEY",
+        "url": "https://z.ai/manage-apikey/apikey-list",
+        "connect": "node scripts/ava-fcc.mjs key set zai --stdin"
+      },
+      {
+        "id": "deepseek",
+        "name": "DeepSeek",
+        "env": "DEEPSEEK_API_KEY",
+        "url": "https://platform.deepseek.com/api_keys",
+        "connect": "node scripts/ava-fcc.mjs key set deepseek --stdin"
+      },
+      {
+        "id": "openai",
+        "name": "OpenAI API",
+        "env": "OPENAI_API_KEY",
+        "url": "https://platform.openai.com/api-keys",
+        "connect": "node scripts/ava-fcc.mjs key set openai --stdin"
+      },
+      {
+        "id": "groq",
+        "name": "Groq",
+        "env": "GROQ_API_KEY",
+        "url": "https://console.groq.com/keys",
+        "connect": "node scripts/ava-fcc.mjs key set groq --stdin"
+      },
+      {
+        "id": "nvidia_nim",
+        "name": "NVIDIA NIM",
+        "env": "NVIDIA_NIM_API_KEY",
+        "url": "https://build.nvidia.com/settings/api-keys",
+        "connect": "node scripts/ava-fcc.mjs key set nvidia_nim --stdin"
+      },
+      {
+        "id": "huggingface",
+        "name": "Hugging Face",
+        "env": "HUGGINGFACE_API_KEY",
+        "url": "https://huggingface.co/settings/tokens",
+        "connect": "node scripts/ava-fcc.mjs key set huggingface --stdin"
+      }
+    ]
+  }
+}

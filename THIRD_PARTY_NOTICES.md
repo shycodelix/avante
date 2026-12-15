@@ -383,6 +383,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only.
 
+### Free Claude Code
+
+- Licence: AGPL-3.0-only
+- Licence text: https://github.com/Alishahryar1/free-claude-code/blob/main/LICENSE
+- Source: https://github.com/Alishahryar1/free-claude-code
+- Copyright: the Free Claude Code authors
+- Modified: yes
+- Added: 2026-12-15
+- Note: Vendored whole at commit 9f0697d, with its LICENSE and headers. AGPL-3.0-only: it runs as its own localhost process and is never linked into or copied into MIT engine code. Our only addition is avante_voice_worker.py, also AGPL.
+
 ### Open Clipper
 
 - Licence: MIT

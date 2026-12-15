@@ -25,6 +25,7 @@
      ./absorb-url     `/absorb <url>`: read, note with a source, propose a patch
      ./ava-browse     Ava's own headless browser: the policy half of her browse tool
      ./apps           connected apps: registry, uniform list/read/write, yes journal, redaction
+     ./fcc            the local Free Claude Code router: models, fallback, picker, limits
      ./sandbox        the game core as data: scenes, prefabs, rules, level tool
    --------------------------------------------------------------------------- */
 
@@ -57,4 +58,5 @@ export * from "./ads-ledger.js";
 export * from "./absorb-url.js";
 export * from "./ava-browse.js";
 export * from "./apps.js";
+export * from "./fcc.js";
 export * from "./sandbox.js";

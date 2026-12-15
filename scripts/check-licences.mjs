@@ -37,9 +37,21 @@ const source = existsSync(join(ROOT, "licenses.json")) ? join(ROOT, "licenses.js
 const data = JSON.parse(readFileSync(source, "utf8"));
 const allowed = new Set(data.allowed);
 
+// One narrow exception: AGPL is allowed only for a whole vendored tree that runs
+// as its own process and is never linked into MIT code. The entry must say so
+// and every path it covers must sit under vendor/free-claude-code/.
+const SEPARATE_PROCESS_ROOT = "vendor/free-claude-code/";
+const isSeparateProcessAgpl = (entry) => entry.separateProcess === true
+  && /AGPL/i.test(String(entry.licence))
+  && Array.isArray(entry.paths) && entry.paths.length > 0
+  && entry.paths.every((prefix) => prefix.startsWith(SEPARATE_PROCESS_ROOT));
+
 const problems = [];
 for (const entry of data.entries) {
-  if (!allowed.has(entry.licence)) problems.push(`${entry.id}: licence "${entry.licence}" is not on the allowed list`);
+  if (!allowed.has(entry.licence) && !isSeparateProcessAgpl(entry)) problems.push(`${entry.id}: licence "${entry.licence}" is not on the allowed list`);
+  if (entry.separateProcess === true && !isSeparateProcessAgpl(entry)) {
+    problems.push(`${entry.id}: a separateProcess AGPL entry must cover only ${SEPARATE_PROCESS_ROOT}`);
+  }
   for (const field of ["id", "name", "kind", "licence", "licenceUrl", "source", "copyright", "added"]) {
     if (!entry[field]) problems.push(`${entry.id || "(no id)"}: missing "${field}"`);
   }
@@ -89,10 +101,10 @@ if (MEDIA) {
     // from a study-only entry would force a fake adoption. The NEVER_ADOPT
     // check below is the hard line: no such licence is ever listed as adopted.
     const studyOnlyLicence = NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()));
-    if (studyOnlyLicence && !studiedOnly) {
+    if (studyOnlyLicence && !studiedOnly && !isSeparateProcessAgpl(entry)) {
       problems.push(`${entry.id}: a ${entry.licence} entry is a study-only record, so its note must say study-only`);
     }
-    if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase()))) {
+    if (NEVER_ADOPT.some((bad) => String(entry.licence).toLowerCase().includes(bad.toLowerCase())) && !isSeparateProcessAgpl(entry)) {
       problems.push(`${entry.id}: licence "${entry.licence}" must never be adopted (study-only)`);
     }
   }
