@@ -15,7 +15,10 @@ still shows one `ava-desktop` compile error (E0599); the workflow now captures
 the workspace test/build error lines before exiting so the next run names it.
 The next commit fixes the ava-core test borrows and the sidecar protocol test
 join, and runs the release build check even when tests fail so its error lines
-are printed last. Measured numbers and proof rows are pending a green CI run.
+are printed last. The following fix derives Serialize on the bundle manifest
+(for the manifest round-trip test), removes the remaining temporary borrows in
+the memory tests, clears warnings and makes CI capture cargo output without
+colour. Measured numbers and proof rows are pending a green CI run.
 
 Goal: a native Rust desktop app for Ava on Windows, macOS and Linux, shipped as
 one installer per platform with every runtime dependency inside it. After

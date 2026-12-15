@@ -29,7 +29,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo test --workspace --no-fail-fast > cargo-test.log 2>&1
+          CARGO_TERM_COLOR=never cargo test --workspace --no-fail-fast > cargo-test.log 2>&1
           status=$?
           if [ "$status" -ne 0 ]; then
             tail -n 30 cargo-test.log || true
@@ -43,7 +43,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo build --release -p ava-desktop -p ava-engine-sidecar > cargo-build.log 2>&1
+          CARGO_TERM_COLOR=never cargo build --release -p ava-desktop -p ava-engine-sidecar > cargo-build.log 2>&1
           status=$?
           if [ "$status" -ne 0 ]; then
             tail -n 30 cargo-build.log || true

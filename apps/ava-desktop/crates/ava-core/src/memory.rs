@@ -288,7 +288,8 @@ mod tests {
         let mut mem = memory(&dir);
         mem.save(text, "user", "2026-12-15").unwrap();
         let reopened = Memory::open(mem.path()).unwrap();
-        assert_eq!(reopened.live()[0].text, text);
+        let live = reopened.live();
+        assert_eq!(live[0].text, text);
     }
 
     #[test]
@@ -320,8 +321,9 @@ mod tests {
         let mut mem = memory(&dir);
         let old = mem.save("old words", "user", "2026-12-15").unwrap();
         let new = mem.replace(&old, "new words", "user", "2026-12-16").unwrap();
-        assert_eq!(mem.live().len(), 1);
-        assert_eq!(mem.live()[0].id, new);
+        let live = mem.live();
+        assert_eq!(live.len(), 1);
+        assert_eq!(live[0].id, new);
         assert_eq!(mem.records().len(), 2);
         assert!(!mem.notes().contains("old words"));
     }

@@ -6,7 +6,7 @@
 //! what makes the "every runtime dependency is inside the installer" property
 //! testable on a clean machine with an empty environment.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::Read;
@@ -117,7 +117,7 @@ pub fn verify_bundle(root: &Path, os: &str) -> BundleReport {
     BundleReport { root: root.to_path_buf(), ok: missing.is_empty(), found, missing }
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ManifestFile {
     pub path: String,
     pub sha256: String,
@@ -126,7 +126,7 @@ pub struct ManifestFile {
     pub required: bool,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct BundleManifest {
     pub version: u32,
     pub platform: String,

@@ -101,7 +101,7 @@ fn doctor_doc(resources: &PathBuf) -> Value {
     })
 }
 
-fn handle_serve(mut input: impl BufRead, mut output: impl Write, args: &[String]) -> i32 {
+fn handle_serve(input: impl BufRead, mut output: impl Write, args: &[String]) -> i32 {
     let paths = data_paths(args);
     let mut chat = match ChatEngine::open(paths.clone()) {
         Ok(engine) => engine,

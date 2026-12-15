@@ -47,7 +47,7 @@ fn panel_frame(fill_rgb: [u8; 3]) -> egui::Frame {
 fn card<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     egui::Frame::NONE
         .fill(c(theme::PAPER_RAISED))
-        .stroke(egui::Stroke::new(1.0, c(theme::LINE)))
+        .stroke(egui::Stroke::new(1.0_f32, c(theme::LINE)))
         .corner_radius(egui::CornerRadius::same(8))
         .inner_margin(egui::Margin::same(14))
         .show(ui, add)
@@ -81,22 +81,22 @@ fn apply_theme(ctx: &egui::Context) {
     visuals.extreme_bg_color = c(theme::PAPER_SUNK);
     visuals.faint_bg_color = c(theme::PAPER_RAISED);
     visuals.widgets.noninteractive.bg_fill = c(theme::PAPER_RAISED);
-    visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, c(theme::LINE));
-    visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, c(theme::INK));
+    visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, c(theme::LINE));
+    visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0_f32, c(theme::INK));
     visuals.widgets.inactive.bg_fill = c(theme::N800);
     visuals.widgets.inactive.weak_bg_fill = c(theme::PAPER_RAISED);
-    visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, c(theme::LINE));
-    visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, c(theme::INK));
+    visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0_f32, c(theme::LINE));
+    visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0_f32, c(theme::INK));
     visuals.widgets.hovered.bg_fill = c(theme::N700);
     visuals.widgets.hovered.weak_bg_fill = c(theme::N700);
-    visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, c(theme::SIGNAL));
-    visuals.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, c(theme::INK));
+    visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0_f32, c(theme::SIGNAL));
+    visuals.widgets.hovered.fg_stroke = egui::Stroke::new(1.0_f32, c(theme::INK));
     visuals.widgets.active.bg_fill = c(theme::MINT700);
     visuals.widgets.active.weak_bg_fill = c(theme::MINT700);
-    visuals.widgets.active.bg_stroke = egui::Stroke::new(1.0, c(theme::SIGNAL));
-    visuals.widgets.active.fg_stroke = egui::Stroke::new(1.0, c(theme::INK));
+    visuals.widgets.active.bg_stroke = egui::Stroke::new(1.0_f32, c(theme::SIGNAL));
+    visuals.widgets.active.fg_stroke = egui::Stroke::new(1.0_f32, c(theme::INK));
     visuals.selection.bg_fill = c(theme::N700);
-    visuals.selection.stroke = egui::Stroke::new(1.0, c(theme::SIGNAL));
+    visuals.selection.stroke = egui::Stroke::new(1.0_f32, c(theme::SIGNAL));
     style.visuals = visuals;
     style.spacing.item_spacing = egui::vec2(8.0, 8.0);
     style.spacing.button_padding = egui::vec2(12.0, 8.0);
@@ -371,7 +371,7 @@ impl AvaApp {
         Ok(app)
     }
 
-    pub fn attach(mut self, cc: &eframe::CreationContext<'_>) -> Self {
+    pub fn attach(self, cc: &eframe::CreationContext<'_>) -> Self {
         install_fonts(&cc.egui_ctx);
         apply_theme(&cc.egui_ctx);
         self
@@ -806,7 +806,7 @@ impl AvaApp {
                         let border = egui::Color32::from_rgba_unmultiplied(border_rgb[0], border_rgb[1], border_rgb[2], alpha);
                         egui::Frame::NONE
                             .fill(fill)
-                            .stroke(egui::Stroke::new(1.0, border))
+                            .stroke(egui::Stroke::new(1.0_f32, border))
                             .corner_radius(egui::CornerRadius::same(8))
                             .inner_margin(egui::Margin::symmetric(12, 8))
                             .show(ui, |ui| {
@@ -973,7 +973,7 @@ impl AvaApp {
                     let border = if is_user { theme::LINE } else { theme::LINE_STRONG };
                     egui::Frame::NONE
                         .fill(c(fill))
-                        .stroke(egui::Stroke::new(1.0, c(border)))
+                        .stroke(egui::Stroke::new(1.0_f32, c(border)))
                         .corner_radius(egui::CornerRadius::same(8))
                         .inner_margin(egui::Margin::same(12))
                         .show(ui, |ui| {
@@ -1425,7 +1425,6 @@ impl AvaApp {
             ui.add_space(8.0);
             for app in &apps {
                 let is_connected = connected.contains_key(&app.id);
-                let is_selected = self.app_selected == app.id;
                 card(ui, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(rt(&app.id.to_uppercase(), 9.0, true, if is_connected { theme::SIGNAL } else { theme::INK_FAINT }));

@@ -57,7 +57,7 @@ fn main() {
         .position(|a| a == "--smoke-chat")
         .and_then(|at| args.get(at + 1))
         .cloned();
-    if let Some(text) = &smoke_text {
+    if smoke_text.is_some() {
         let report = process::doctor(&res, &data);
         if !report.ok {
             eprintln!("smoke: doctor failed: {}", report.problems.join(" | "));
