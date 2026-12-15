@@ -1,0 +1,567 @@
+diff --git a/.gitignore b/.gitignore
+index de198e7..cc3b0ab 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -9,3 +9,6 @@
+ # Internal handover notes: public repository, never committed.
+ .internal/
+ /site-rb/
++
++# Per-user runtime settings state, written by scripts/ava-settings.mjs.
++memory/settings.json
+diff --git a/docs/ava-settings.md b/docs/ava-settings.md
+new file mode 100644
+index 0000000..6b8d7c7
+--- /dev/null
++++ b/docs/ava-settings.md
+@@ -0,0 +1,58 @@
++# Settings control (Ava part 12)
++
++Ava changes a setting because Andy asked, shows what changed in one line, and
++changes only that. The setting list and its values are **data** —
++`registry/settings.json` — not a row of `if` lines, so a new setting is one JSON
++entry and every surface has it at once.
++
++## The two files
++
++- `registry/settings.json` — the table. Each setting has an `id`, a `label`, a
++  `type` (`enum`, `bool` or `number`), a `default`, a `group`, and the bounds its
++  type needs: `values` (+ optional `synonyms`) for an enum, `min`/`max`/`step`
++  (+ optional `unit`) for a number.
++- `packages/avante-engine-sdk/src/settings.js` — the shared logic, file-free so
++  every entry point (Telegram bot, Desktop OS chat, CLI, API, the Rust app)
++  imports the same functions. The thin node loader that reads the table is
++  `loadSettingsSchema` in `scripts/ava-settings.mjs`.
++
++## The functions
++
++| Function | What it does |
++|---|---|
++| `assertSchema(schema)` | Refuses a broken table (duplicate id, unknown type, an enum with no values, a number with no range). A value the table does not know is a broken table, not a quiet default. |
++| `defaults(schema)` | The default state: every setting at its table default, and nothing else. |
++| `coerce(setting, raw)` | A raw input → a valid value, or `{ ok: false, reason }`. Enum takes a value or a synonym, case-free; bool takes on/off, yes/no, true/false, 1/0; number is parsed, clamped to the range and snapped to the step. |
++| `applySetting(schema, state, id, raw)` | A new state with only `id` changed, plus a `change` record. An unknown id or an impossible value is one clean line, never a throw. A value equal to the current one reports `changed: false` and leaves the state alone. |
++| `describeChange(change)` | The one-line report: `Text size: normal → large`. |
++| `renderSettings(schema, state)` | The settings list, in table order, with each value and its unit. |
++| `parseSettingRequest(schema, text, state)` | A plain message → one `{ id, value }`, or `null`. It matches a setting by id or label, then a value: a bool word, an enum value or synonym, a number (with or without the unit), or a relative `larger`/`less` that moves one step along an ordered enum or a number. One change per message. |
++
++## The CLI
++
++```sh
++node scripts/ava-settings.mjs list                 # every setting and its value
++node scripts/ava-settings.mjs get textSize         # one value
++node scripts/ava-settings.mjs set theme dark        # Theme: system → dark
++node scripts/ava-settings.mjs say "make it larger"  # parse a message, then set
++node scripts/ava-settings.mjs --check               # the table is valid
++```
++
++State is held in `memory/settings.json`, which only this user's host writes; no
++setting value is a secret, so it is plain JSON.
++
++## The four invariants, each proved
++
++`scripts/test-ava-settings.mjs` (the `cores` part of `scripts/test-parts.mjs`):
++
++1. **One key only** — a change touches the asked setting and nothing else
++   (property over every setting; the input state is never mutated).
++2. **In range, on step** — a number is always within `[min, max]` and on its
++   step (property over below/above/non-multiple/unit-string inputs).
++3. **One clean line** — an unknown setting or an impossible value is a reason,
++   never a throw and never a silent default.
++4. **Defaults are the table's** — every default comes from the schema.
++
++## Speed
++
++No speed target: settings control is not a hot path. No before/after claim.
+diff --git a/packages/avante-engine-sdk/src/settings.js b/packages/avante-engine-sdk/src/settings.js
+new file mode 100644
+index 0000000..bc12cd2
+--- /dev/null
++++ b/packages/avante-engine-sdk/src/settings.js
+@@ -0,0 +1,193 @@
++/* ---------------------------------------------------------------------------
++   Settings control (Ava part 12).
++
++   The setting list and its values are data — `registry/settings.json` — not a
++   row of `if` lines. One shared module reads that schema and every entry point
++   (Telegram bot, Desktop OS chat, CLI, API, the Rust app) calls the same
++   functions, so a setting added in the table is a setting every surface has.
++
++   The rules this part keeps:
++   - A change touches only the setting that was asked for; the rest of the state
++     is returned unchanged.
++   - A number is always within its range and on its step; an out-of-range value
++     is clamped, not refused silently and not left wrong.
++   - An unknown setting or an impossible value is one clean line, never a throw
++     into the turn and never a quiet default.
++   - The defaults are exactly the schema's defaults — a value the table does not
++     know is a broken table, not a guess.
++
++   Nothing here reads a file, so the browser surfaces can import it; the thin
++   node loader that reads `registry/settings.json` is `loadSettingsSchema`.
++   --------------------------------------------------------------------------- */
++
++/** Where the table lives, relative to the repo root. */
++export const SETTINGS_PATH = "registry/settings.json";
++
++/** The kinds a setting can be. A table with any other kind is broken. */
++export const SETTING_TYPES = Object.freeze(["enum", "bool", "number"]);
++
++/** A table the module does not understand is a broken table, not a quiet default. */
++export function assertSchema(schema) {
++  if (!schema || !Array.isArray(schema.settings) || !schema.settings.length) {
++    throw new Error("settings: the table has no settings");
++  }
++  const seen = new Set();
++  for (const setting of schema.settings) {
++    if (!setting.id) throw new Error("settings: a setting has no id");
++    if (seen.has(setting.id)) throw new Error(`settings: two settings share the id ${setting.id}`);
++    seen.add(setting.id);
++    if (!SETTING_TYPES.includes(setting.type)) throw new Error(`settings: ${setting.id} has an unknown type ${setting.type}`);
++    if (setting.type === "enum" && (!Array.isArray(setting.values) || !setting.values.length)) {
++      throw new Error(`settings: enum ${setting.id} has no values`);
++    }
++    if (setting.type === "number") {
++      if (!Number.isFinite(setting.min) || !Number.isFinite(setting.max) || setting.min > setting.max) {
++        throw new Error(`settings: number ${setting.id} has no valid range`);
++      }
++      if (setting.step !== undefined && !(Number.isFinite(setting.step) && setting.step > 0)) {
++        throw new Error(`settings: number ${setting.id} has a non-positive step`);
++      }
++    }
++    if (!("default" in setting)) throw new Error(`settings: ${setting.id} has no default`);
++  }
++  return schema;
++}
++
++/** One setting by id, or null. */
++export function settingById(schema, id) {
++  return schema.settings.find((setting) => setting.id === String(id)) || null;
++}
++
++/** The default state: every setting at its table default, and nothing else. */
++export function defaults(schema) {
++  const state = {};
++  for (const setting of schema.settings) state[setting.id] = setting.default;
++  return state;
++}
++
++function snap(setting, value) {
++  const min = setting.min;
++  const max = setting.max;
++  const step = setting.step || 0;
++  let next = Math.min(max, Math.max(min, value));
++  if (step > 0) next = min + Math.round((next - min) / step) * step;
++  // Guard the rounding from stepping back outside the range.
++  next = Math.min(max, Math.max(min, next));
++  // Keep integers integral when the step and bounds are.
++  return Number.isInteger(min) && Number.isInteger(step) && Number.isInteger(max) ? Math.round(next) : next;
++}
++
++/**
++ * Coerce a raw input to a valid value for one setting, or say why it cannot be.
++ * Enum: the value, or a synonym, matched without case. Bool: on/off, yes/no,
++ * true/false, 1/0. Number: parsed, clamped to the range and snapped to the step.
++ * Returns `{ ok, value }` or `{ ok: false, reason }` — one clean line, no throw.
++ */
++export function coerce(setting, raw) {
++  if (!setting) return { ok: false, reason: "no such setting" };
++  if (setting.type === "bool") {
++    if (typeof raw === "boolean") return { ok: true, value: raw };
++    const word = String(raw).trim().toLowerCase();
++    if (["on", "yes", "true", "1", "enable", "enabled"].includes(word)) return { ok: true, value: true };
++    if (["off", "no", "false", "0", "disable", "disabled"].includes(word)) return { ok: true, value: false };
++    return { ok: false, reason: `${setting.label} is on or off, not "${raw}"` };
++  }
++  if (setting.type === "enum") {
++    const word = String(raw).trim().toLowerCase();
++    const direct = setting.values.find((value) => String(value).toLowerCase() === word);
++    if (direct !== undefined) return { ok: true, value: direct };
++    const synonym = setting.synonyms && setting.synonyms[word];
++    if (synonym && setting.values.includes(synonym)) return { ok: true, value: synonym };
++    return { ok: false, reason: `${setting.label} is one of ${setting.values.join(", ")}, not "${raw}"` };
++  }
++  // number
++  const cleaned = typeof raw === "number" ? raw : String(raw).replace(/[^0-9.+-]/g, "");
++  const number = typeof raw === "number" ? raw : /\d/.test(cleaned) ? Number(cleaned) : Number.NaN;
++  if (!Number.isFinite(number)) return { ok: false, reason: `${setting.label} needs a number, not "${raw}"` };
++  return { ok: true, value: snap(setting, number) };
++}
++
++/**
++ * Apply one change. Returns a new state with only `id` changed, a `change`
++ * record for the one-line report, or `{ ok: false, reason }` when the setting is
++ * unknown or the value cannot be. A value that coerces to what is already there
++ * reports `changed: false` and leaves the state untouched.
++ */
++export function applySetting(schema, state, id, raw) {
++  const setting = settingById(schema, id);
++  if (!setting) return { ok: false, reason: `no setting called "${id}"`, state };
++  const got = coerce(setting, raw);
++  if (!got.ok) return { ok: false, reason: got.reason, state };
++  const from = id in state ? state[id] : setting.default;
++  if (from === got.value) return { ok: true, changed: false, state, change: { id, label: setting.label, from, to: got.value } };
++  const next = { ...state, [id]: got.value };
++  return { ok: true, changed: true, state: next, change: { id, label: setting.label, from, to: got.value } };
++}
++
++/** The one-line report a surface shows: "Text size: normal → large". */
++export function describeChange(change) {
++  const show = (value) => (typeof value === "boolean" ? (value ? "on" : "off") : String(value));
++  return `${change.label}: ${show(change.from)} → ${show(change.to)}`;
++}
++
++/** The settings list a surface renders, grouped in table order. */
++export function renderSettings(schema, state) {
++  const show = (setting, value) => {
++    if (setting.type === "bool") return value ? "on" : "off";
++    return `${value}${setting.unit || ""}`;
++  };
++  return schema.settings
++    .map((setting) => `${setting.label}: ${show(setting, state[setting.id] ?? setting.default)}`)
++    .join("\n");
++}
++
++const UP_WORDS = ["more", "higher", "larger", "bigger", "increase", "raise", "up"];
++const DOWN_WORDS = ["less", "lower", "smaller", "decrease", "reduce", "down"];
++
++/**
++ * Read a plain message into one `{ id, value }` change, or null when none is
++ * meant. It matches a setting by its id or label, then a value: a bool word, an
++ * enum value or synonym, a number (with or without the unit), or a relative
++ * "larger"/"less" that moves one step along an ordered enum or a number. Only
++ * one change per message — the surface asks again for a second.
++ */
++export function parseSettingRequest(schema, text, state = null) {
++  const lower = String(text || "").toLowerCase();
++  if (!lower.trim()) return null;
++  for (const setting of schema.settings) {
++    const label = setting.label.toLowerCase();
++    const idWord = setting.id.toLowerCase();
++    const named = lower.includes(idWord) || lower.includes(label) || (label.includes(" ") && lower.includes(label.split(" ")[0]));
++    if (!named) continue;
++
++    const wantsUp = UP_WORDS.some((word) => lower.includes(word));
++    const wantsDown = DOWN_WORDS.some((word) => lower.includes(word));
++
++    if (setting.type === "bool") {
++      if (/\b(off|no|false|disable|disabled|mute)\b/.test(lower)) return { id: setting.id, value: false };
++      if (/\b(on|yes|true|enable|enabled|unmute)\b/.test(lower)) return { id: setting.id, value: true };
++      continue;
++    }
++
++    if (setting.type === "enum") {
++      for (const value of setting.values) if (lower.includes(String(value).toLowerCase())) return { id: setting.id, value };
++      if (setting.synonyms) for (const [word, value] of Object.entries(setting.synonyms)) if (lower.includes(word)) return { id: setting.id, value };
++      if ((wantsUp || wantsDown) && state) {
++        const at = setting.values.indexOf(state[setting.id] ?? setting.default);
++        const to = Math.min(setting.values.length - 1, Math.max(0, at + (wantsUp ? 1 : -1)));
++        return { id: setting.id, value: setting.values[to] };
++      }
++      continue;
++    }
++
++    // number
++    const match = lower.match(/-?\d+(?:\.\d+)?/);
++    if (match) return { id: setting.id, value: Number(match[0]) };
++    if ((wantsUp || wantsDown) && state) {
++      const current = Number(state[setting.id] ?? setting.default);
++      const step = setting.step || 1;
++      return { id: setting.id, value: current + (wantsUp ? step : -step) };
++    }
++  }
++  return null;
++}
+diff --git a/registry/settings.json b/registry/settings.json
+new file mode 100644
+index 0000000..d974a36
+--- /dev/null
++++ b/registry/settings.json
+@@ -0,0 +1,11 @@
++{
++  "version": 1,
++  "settings": [
++    { "id": "theme", "label": "Theme", "type": "enum", "values": ["system", "light", "dark"], "default": "system", "group": "appearance", "synonyms": { "auto": "system", "day": "light", "night": "dark" } },
++    { "id": "accent", "label": "Accent colour", "type": "enum", "values": ["violet", "blue", "green", "amber", "rose", "slate"], "default": "violet", "group": "appearance", "synonyms": { "purple": "violet", "red": "rose", "pink": "rose", "yellow": "amber", "orange": "amber", "grey": "slate", "gray": "slate" } },
++    { "id": "textSize", "label": "Text size", "type": "enum", "values": ["small", "normal", "large", "xl"], "default": "normal", "group": "appearance", "synonyms": { "medium": "normal", "huge": "xl", "xlarge": "xl" } },
++    { "id": "sounds", "label": "Sounds", "type": "bool", "default": true, "group": "feedback" },
++    { "id": "transparency", "label": "Transparency", "type": "number", "min": 0, "max": 100, "step": 5, "default": 0, "unit": "%", "group": "appearance" },
++    { "id": "blur", "label": "Background blur", "type": "number", "min": 0, "max": 40, "step": 2, "default": 0, "unit": "px", "group": "appearance" }
++  ]
++}
+diff --git a/scripts/ava-settings.mjs b/scripts/ava-settings.mjs
+new file mode 100644
+index 0000000..57f00c4
+--- /dev/null
++++ b/scripts/ava-settings.mjs
+@@ -0,0 +1,105 @@
++#!/usr/bin/env node
++/* ---------------------------------------------------------------------------
++   ava-settings — the CLI entry point for settings control (Ava part 12).
++
++   The shared logic is `packages/avante-engine-sdk/src/settings.js`; the data is
++   `registry/settings.json`. Every other entry point loads the same two. This
++   script is the thin node side: read the table, apply one change, print one line.
++
++     node scripts/ava-settings.mjs list
++     node scripts/ava-settings.mjs get <id>
++     node scripts/ava-settings.mjs set <id> <value>
++     node scripts/ava-settings.mjs say "make the text larger"   # parse a message
++     node scripts/ava-settings.mjs --check                      # schema is valid
++
++   State is held in `memory/settings.json`, which only this user's host writes.
++   --------------------------------------------------------------------------- */
++
++import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
++import { join, dirname } from "node:path";
++import { fileURLToPath } from "node:url";
++import {
++  SETTINGS_PATH,
++  assertSchema,
++  defaults,
++  applySetting,
++  describeChange,
++  renderSettings,
++  parseSettingRequest,
++} from "../packages/avante-engine-sdk/src/settings.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const STATE_PATH = join(ROOT, "memory", "settings.json");
++
++export function loadSettingsSchema(root = ROOT) {
++  return assertSchema(JSON.parse(readFileSync(join(root, SETTINGS_PATH), "utf8")));
++}
++
++function loadState(schema) {
++  const base = defaults(schema);
++  if (!existsSync(STATE_PATH)) return base;
++  try {
++    return { ...base, ...JSON.parse(readFileSync(STATE_PATH, "utf8")) };
++  } catch {
++    return base;
++  }
++}
++
++function saveState(state) {
++  mkdirSync(dirname(STATE_PATH), { recursive: true });
++  writeFileSync(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`, "utf8");
++}
++
++function main(argv) {
++  const schema = loadSettingsSchema();
++  const [command, ...rest] = argv;
++
++  if (command === "--check") {
++    console.log(`settings: ${schema.settings.length} settings, table valid`);
++    return 0;
++  }
++  if (command === "list" || command === undefined) {
++    console.log(renderSettings(schema, loadState(schema)));
++    return 0;
++  }
++  if (command === "get") {
++    const state = loadState(schema);
++    const id = rest[0];
++    if (!(id in state)) {
++      console.error(`no setting called "${id}"`);
++      return 1;
++    }
++    console.log(String(state[id]));
++    return 0;
++  }
++  if (command === "set" || command === "say") {
++    const state = loadState(schema);
++    let change;
++    if (command === "say") {
++      change = parseSettingRequest(schema, rest.join(" "), state);
++      if (!change) {
++        console.error("no setting change read from that");
++        return 1;
++      }
++    } else {
++      change = { id: rest[0], value: rest.slice(1).join(" ") };
++    }
++    const result = applySetting(schema, state, change.id, change.value);
++    if (!result.ok) {
++      console.error(result.reason);
++      return 1;
++    }
++    if (!result.changed) {
++      console.log(`${result.change.label} is already ${describeChange(result.change).split(" → ")[1]}`);
++      return 0;
++    }
++    saveState(result.state);
++    console.log(describeChange(result.change));
++    return 0;
++  }
++
++  console.error(`unknown command: ${command}`);
++  return 1;
++}
++
++process.exit(main(process.argv.slice(2)));
+diff --git a/scripts/test-ava-settings.mjs b/scripts/test-ava-settings.mjs
+new file mode 100644
+index 0000000..e437e0a
+--- /dev/null
++++ b/scripts/test-ava-settings.mjs
+@@ -0,0 +1,146 @@
++/* ---------------------------------------------------------------------------
++   test-ava-settings — settings control (Ava part 12).
++
++   The four invariants this part keeps, each proved here:
++   - INV1 one key only: a change touches the asked setting and nothing else.
++   - INV2 in range, on step: a number is always within [min,max] and on its step.
++   - INV3 one clean line: an unknown setting or an impossible value is a reason,
++     never a throw and never a silent default.
++   - INV4 defaults are the table's: every default comes from the schema.
++   --------------------------------------------------------------------------- */
++
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { join, dirname } from "node:path";
++import { fileURLToPath } from "node:url";
++import {
++  SETTINGS_PATH,
++  assertSchema,
++  settingById,
++  defaults,
++  coerce,
++  applySetting,
++  describeChange,
++  renderSettings,
++  parseSettingRequest,
++} from "../packages/avante-engine-sdk/src/settings.js";
++
++const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
++const schema = assertSchema(JSON.parse(readFileSync(join(ROOT, SETTINGS_PATH), "utf8")));
++
++test("the table is data, loads, and validates", () => {
++  assert.ok(schema.settings.length >= 6, "theme, accent, text size, sounds, transparency, blur at least");
++  for (const setting of schema.settings) assert.ok(setting.id && setting.label && setting.type);
++});
++
++test("INV4 — defaults are exactly the schema's defaults, and nothing else", () => {
++  const state = defaults(schema);
++  assert.deepEqual(Object.keys(state).sort(), schema.settings.map((s) => s.id).sort());
++  for (const setting of schema.settings) assert.equal(state[setting.id], setting.default, `${setting.id} default`);
++});
++
++test("INV1 — a change touches only the setting asked for", () => {
++  // Property: for every setting, applying a valid alternate value leaves every
++  // other key byte-identical to the state before.
++  const base = defaults(schema);
++  const alt = {
++    enum: (s) => s.values.find((v) => v !== s.default) ?? s.default,
++    bool: (s) => !s.default,
++    number: (s) => (s.default === s.max ? s.min : s.max),
++  };
++  for (const setting of schema.settings) {
++    const result = applySetting(schema, base, setting.id, alt[setting.type](setting));
++    assert.equal(result.ok, true, `${setting.id} applies`);
++    assert.equal(result.changed, true, `${setting.id} changed`);
++    for (const other of schema.settings) {
++      if (other.id === setting.id) continue;
++      assert.equal(result.state[other.id], base[other.id], `${other.id} untouched when ${setting.id} changes`);
++    }
++    assert.equal(base[setting.id], setting.default, "the input state was not mutated");
++  }
++});
++
++test("INV2 — a number is always clamped into range and snapped to its step", () => {
++  const numbers = schema.settings.filter((s) => s.type === "number");
++  assert.ok(numbers.length, "there is a number setting to prove this on");
++  for (const setting of numbers) {
++    const span = setting.max - setting.min;
++    // A spread of raw inputs: below, above, non-multiples, strings with a unit.
++    const raws = [setting.min - 999, setting.max + 999, setting.min + setting.step / 3, setting.max - setting.step / 3];
++    for (let i = 0; i <= 20; i++) raws.push(setting.min + (span * i) / 20 + 0.37);
++    raws.push(`${setting.max}${setting.unit || ""}`, "   ", "12px", "-5");
++    for (const raw of raws) {
++      const got = coerce(setting, raw);
++      if (!got.ok) continue; // a non-number ("   ") is a clean reason, INV3
++      assert.ok(got.value >= setting.min && got.value <= setting.max, `${setting.id} in range for ${raw}: got ${got.value}`);
++      if (setting.step) {
++        const offset = Math.abs((got.value - setting.min) % setting.step);
++        assert.ok(offset < 1e-9 || Math.abs(offset - setting.step) < 1e-9, `${setting.id} on step for ${raw}: got ${got.value}`);
++      }
++    }
++  }
++});
++
++test("INV3 — an unknown setting or an impossible value is one clean line, never a throw", () => {
++  const state = defaults(schema);
++  const unknown = applySetting(schema, state, "wingspan", "wide");
++  assert.equal(unknown.ok, false);
++  assert.match(unknown.reason, /no setting called "wingspan"/);
++  assert.equal(unknown.state, state, "the state is handed back untouched");
++
++  const theme = settingById(schema, "theme");
++  const bad = coerce(theme, "ultraviolet");
++  assert.equal(bad.ok, false);
++  assert.match(bad.reason, /Theme is one of .*, not "ultraviolet"/);
++
++  const sounds = coerce(settingById(schema, "sounds"), "maybe");
++  assert.equal(sounds.ok, false);
++  assert.match(sounds.reason, /on or off/);
++
++  const num = coerce(settingById(schema, "blur"), "a lot");
++  assert.equal(num.ok, false);
++  assert.match(num.reason, /needs a number/);
++});
++
++test("a value already set reports no change and leaves the state alone", () => {
++  const state = defaults(schema);
++  const same = applySetting(schema, state, "theme", schema.settings[0].default === "system" ? "system" : state.theme);
++  assert.equal(same.ok, true);
++  assert.equal(same.changed, false);
++  assert.equal(same.state, state);
++});
++
++test("enum synonyms and bool words coerce; the one-line report reads right", () => {
++  assert.deepEqual(coerce(settingById(schema, "theme"), "night"), { ok: true, value: "dark" });
++  assert.deepEqual(coerce(settingById(schema, "accent"), "purple"), { ok: true, value: "violet" });
++  assert.deepEqual(coerce(settingById(schema, "sounds"), "off"), { ok: true, value: false });
++  const change = applySetting(schema, defaults(schema), "textSize", "large").change;
++  assert.equal(describeChange(change), "Text size: normal → large");
++  assert.equal(describeChange({ label: "Sounds", from: true, to: false }), "Sounds: on → off");
++});
++
++test("a plain message maps to one change, including a relative step", () => {
++  const state = defaults(schema);
++  assert.deepEqual(parseSettingRequest(schema, "set theme to dark", state), { id: "theme", value: "dark" });
++  assert.deepEqual(parseSettingRequest(schema, "turn sounds off", state), { id: "sounds", value: false });
++  assert.deepEqual(parseSettingRequest(schema, "blur 20", state), { id: "blur", value: 20 });
++  assert.deepEqual(parseSettingRequest(schema, "make the text larger", state), { id: "textSize", value: "large" });
++  assert.deepEqual(parseSettingRequest(schema, "make the text bigger", { ...state, textSize: "xl" }), { id: "textSize", value: "xl" }, "clamps at the top");
++  assert.deepEqual(parseSettingRequest(schema, "more transparency", state), { id: "transparency", value: 5 }, "relative number moves one step");
++  assert.equal(parseSettingRequest(schema, "what's the weather", state), null, "a sentence about nothing settable is null");
++});
++
++test("the settings list renders every row with its unit", () => {
++  const text = renderSettings(schema, defaults(schema));
++  assert.match(text, /Theme: system/);
++  assert.match(text, /Transparency: 0%/);
++  assert.match(text, /Sounds: on/);
++});
++
++test("a broken table is refused, never a quiet default", () => {
++  assert.throws(() => assertSchema({ settings: [] }), /no settings/);
++  assert.throws(() => assertSchema({ settings: [{ id: "a", type: "enum", values: ["x"], default: "x" }, { id: "a", type: "bool", default: true }] }), /share the id a/);
++  assert.throws(() => assertSchema({ settings: [{ id: "a", type: "colour", default: "x" }] }), /unknown type/);
++  assert.throws(() => assertSchema({ settings: [{ id: "a", type: "number", min: 5, max: 1, default: 3 }] }), /no valid range/);
++});
+diff --git a/scripts/test-parts.mjs b/scripts/test-parts.mjs
+index efe463e..7fc1779 100644
+--- a/scripts/test-parts.mjs
++++ b/scripts/test-parts.mjs
+@@ -75,7 +75,7 @@ const PARTS = [
+   // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
+   // absorb, the shared app shell, the data-only sandbox, and the site-min
+   // starter build. CI runs npm test, so they belong in the parts.
+-  { id: "cores", command: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
++  { id: "cores", command: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-settings.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[0], args: node("test-ava.mjs", "test-ava-autonomy.mjs", "test-ava-browse.mjs", "test-ava-apps.mjs", "test-ava-settings.mjs", "test-ava-shop.mjs", "test-app-shell.mjs", "test-tauri-page.mjs", "test-sandbox.mjs", "test-site-min.mjs")[1] },
+   { id: "smoke", command: "npm", args: ["run", "smoke"] },
+   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
+   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
