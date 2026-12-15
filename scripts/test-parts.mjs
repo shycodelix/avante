@@ -75,7 +75,6 @@ const PARTS = [
   { id: "guards-image", command: "node", args: ["scripts/ava-image.mjs", "check"] },
   { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
   { id: "guards-settings", command: "node", args: ["scripts/ava-settings.mjs", "check"] },
-  { id: "settings", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-settings.mjs"] },
   { id: "guards-voice", command: "node", args: ["scripts/ava-voice.mjs", "--check"] },
   { id: "voice", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-voice.mjs"] },
   { id: "guards-safety", command: "node", args: ["scripts/ava-safety.mjs", "--check"] },
@@ -84,6 +83,7 @@ const PARTS = [
   { id: "watchers", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-watchers.mjs"] },
   { id: "chats", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-chats.mjs"] },
   { id: "shop-order", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-shop-order.mjs"] },
+  { id: "settings", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-settings.mjs"] },
 ];
 
 const wanted = process.argv.slice(2);

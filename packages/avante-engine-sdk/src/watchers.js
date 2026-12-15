@@ -109,7 +109,7 @@ export function renderWatcher(watcher = {}) {
   if (!record.id) throw new Error("watchers: a watcher needs an id");
   if (!record.prompt.trim()) throw new Error("watchers: a watcher needs a prompt");
   if (!record.spec.trim()) throw new Error("watchers: a watcher needs a spec");
-  if (kind === "app" && !/^[a-z0-9_-]+:[a-z0-9_*-]+$/i.test(record.spec.trim())) throw new Error("watchers: an app watcher's spec is app:event");
+  if (kind === "app" && !/^[a-z0-9_*-]+:[a-z0-9_*-]+$/i.test(record.spec.trim())) throw new Error("watchers: an app watcher's spec is app:event");
   if (kind === "silence" && !/^\d+$/.test(record.spec.trim())) throw new Error("watchers: a silence watcher's spec is whole days");
   for (const value of Object.values(record)) {
     if (typeof value === "string" && /[\r\n]/.test(value)) throw new Error("watchers: one watcher is one line");
