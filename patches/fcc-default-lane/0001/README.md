@@ -67,7 +67,9 @@ appears in the log, `status.json`, the ledger, the docs or this README.
   doctor and live result. `docs/apinex-lane.md` marks APINEX parked with the
   402 evidence and enable flag. `status.json` gains `modelLane` facts from
   `registry/fcc.json` (default `fcc`, APINEX `enabled: false`, `parked: true`,
-  last live result). `ROADMAP_LEDGER.md` adds R-100.
+  last live result). On final master the ledger row is **R-104** because remote
+  master already added R-100..R-103 after the base SHA; the code commit
+  `8876a8d` originally added the row as R-100.
 
 ## Invariants and proofs
 

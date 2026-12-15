@@ -53,6 +53,14 @@ A page with a password field is not a page Ava types in. On `--open`, `--click`,
 
 Then she writes one line to `memory/auth.jsonl` — `kind`, `id`, `site`, `url`,
 `reason`, `at` — and replies with one line: **`sign in to <site> to continue`**.
+The same record builds the guided sign-in card (`authCard(record)` in
+`browse-session.js` → `signInCard()` in `cards.js`): kind `signin`, the site,
+the address with query and hash stripped, the reason (`sign_in`, `2fa` or
+`captcha`), `asksForPassword: false` and `asksForCode: false`. `/browse` puts
+that card on the reply when the page stops at the gate. A surface shows the
+card with a link to open the site; the person signs in on the persistent
+profile, and the browser cookies stay in `~/.avante/browser`, never in the
+card, the thread, a log or `memory/`.
 She never types a password or a code, and never asks for one in the message.
 
 - `--needs-auth <url> --reason 2fa` records a sign-in by hand, for a site she

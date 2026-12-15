@@ -164,6 +164,37 @@ jobs:
       - name: Test the workspace natively
         run: cargo test --workspace --locked
 
+  clipfarm:
+    # clipfarm is vendored whole at vendor/clipfarm with its own MIT licence,
+    # Cargo workspace and build; it is not part of the engine workspace. This
+    # job is clipfarm's own build and its existing tests, kept green after the
+    # move, run from its own folder exactly as its CI runs them.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vendor/clipfarm
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install FFmpeg and the window libraries
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libxkbcommon-dev libwayland-dev libx11-dev
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            vendor/clipfarm/target
+          key: clipfarm-${{ hashFiles('vendor/clipfarm/Cargo.lock') }}
+      - name: clipfarm unit tests
+        run: cargo test --workspace --locked -- --skip local_pipeline_probes_plans_and_exports
+      - name: clipfarm binary resolver
+        run: cargo test -p clipfarm-core --test binary_resolution --locked
+      - name: clipfarm desktop app builds
+        run: cargo build -p clipfarm-app --locked
+      - name: clipfarm engine pin paperwork
+        run: node scripts/sync-avante.mjs --verify
+
   mobile:
     # iOS and Android to the compile stage only — honestly: `cargo check`
     # proves the crate compiles for aarch64-apple-ios and

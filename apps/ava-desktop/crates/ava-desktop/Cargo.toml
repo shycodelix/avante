@@ -1,0 +1,25 @@
+[package]
+name = "ava-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Ava for the desktop: a pure Rust UI (egui/eframe, no webview), bundled runtime processes and one endless thread with memory."
+
+[[bin]]
+name = "ava-desktop"
+path = "src/main.rs"
+
+[dependencies]
+ava-core = { path = "../ava-core" }
+eframe = { version = "=0.33.3", default-features = false, features = ["glow", "x11", "wayland", "default_fonts"] }
+egui = "=0.33.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tray-icon = { version = "=0.28.0", default-features = false, features = ["ksni"] }
+global-hotkey = "=0.11.0"
+notify-rust = { version = "=4.11.3", default-features = false, features = ["z"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls-manual-roots"] }
+rustls-pemfile = "2"
+
+[dev-dependencies]
+tempfile = "3"

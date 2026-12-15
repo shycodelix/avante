@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "1bae6e5f7658ab74c23f012c042285b326f152ec"
+    "commit": "1e1fcf55f44bd4ebdf7be50063092995accd84bf"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "15c52da5975ab5234fb96371703b65638a605214c9cf17c890055c12f1413085",
+    "sha256": "d5ce6d635351ec4d216cf1a91223e85b6d9d2562c446a7e22f6e11170e906ae4",
     "modules": [
       "index",
       "absorb-ledger",
@@ -129,25 +129,38 @@
       "assets",
       "async-io",
       "authority",
+      "ava-agent",
       "ava-browse",
+      "ava-desktop",
+      "ava-index",
+      "ava-learning",
+      "ava-python-browser",
+      "ava-secrets",
       "ava-stops",
+      "ava-voice",
       "browse-session",
       "captions",
+      "cards",
       "chats",
       "compaction",
       "core",
       "engine",
       "facade",
       "fcc",
+      "feeds",
+      "full-access",
       "game-studio",
       "handoff",
       "integrations",
       "intents",
       "jobs",
       "knowledge",
+      "lessons",
+      "local-lane",
       "media",
       "media-compute",
       "model",
+      "night-runner",
       "og-cards",
       "panel",
       "physics-input",
@@ -158,19 +171,24 @@
       "recall",
       "reminders",
       "render",
+      "rules-file",
       "sandbox",
       "score",
+      "self-improve",
       "shops",
       "sim",
       "skills",
       "store",
+      "telegram-turn",
       "thread",
       "ui-rune",
+      "video-edit",
       "watchers",
       "web",
       "whisper",
       "worker",
-      "worker-host"
+      "worker-host",
+      "workspots"
     ]
   }
 }

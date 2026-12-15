@@ -1,0 +1,19 @@
+[package]
+name = "ava-engine-sidecar"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The bundled Avante engine sidecar: links avante-engine and ava-core, speaks JSON on stdout or over stdin lines. No third-party runtime."
+
+[[bin]]
+name = "ava-engine-sidecar"
+path = "src/main.rs"
+
+[dependencies]
+ava-core = { path = "../ava-core" }
+avante-engine = { path = "../../../../crates/avante-engine" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,36 @@
+name: tmp video probe
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: video tests, compact failures
+        run: |
+          set +e
+          node --test --test-reporter=spec scripts/test-video-edit.mjs > /tmp/video.txt 2>&1
+          v=$?
+          node --test --test-reporter=spec scripts/test-clipfarm-vendor.mjs > /tmp/vendor.txt 2>&1
+          c=$?
+          node --test --test-reporter=spec scripts/test-skills.mjs > /tmp/skills.txt 2>&1
+          s=$?
+          node --test --test-reporter=spec scripts/test-ai-cli.mjs > /tmp/aicli.txt 2>&1
+          a=$?
+          echo "exits: video=$v vendor=$c skills=$s aicli=$a"
+          for f in video vendor skills aicli; do
+            echo "=== $f failures ==="
+            grep -B2 -A14 "✖" /tmp/$f.txt | head -160
+            echo "=== $f tail ==="
+            tail -18 /tmp/$f.txt
+          done
+          if [ "$v" = "0" ] && [ "$c" = "0" ] && [ "$s" = "0" ] && [ "$a" = "0" ]; then exit 0; else exit 1; fi

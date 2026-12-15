@@ -62,3 +62,4 @@ export * from "./apps.js";
 export * from "./fcc.js";
 export * from "./artifacts.js";
 export * from "./sandbox.js";
+export * from "./video-edit.js";

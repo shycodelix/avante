@@ -1,0 +1,50 @@
+# Rust build output
+/target/
+/release/
+/dist/
+**/*.rs.bk
+
+# Local media and working files
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.m4v
+*.wav
+*.m4a
+*.srt
+*.vtt
+
+# Local models and caches
+models/
+*.bin
+*.gguf
+.cache/
+
+# Environment / machine-specific config
+.env
+.env.*
+!.env.example
+config.local.json
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Logs
+*.log
+
+# Packager output
+/dist/
+/rebuilt/
+crates/clipfarm-app/dist/
+
+# Staged bundled binaries (scripts/fetch-binaries.mjs output; the download cache
+# lives in .cache/ above)
+/staged-binaries/
+/lock-stage/

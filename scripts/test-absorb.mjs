@@ -90,10 +90,10 @@ const pickOne = (rng, list) => list[Math.floor(rng() * list.length)];
 
 /* ----------------------------- ledger ----------------------------- */
 
-test("the absorb ledger has one complete row per link, 1..46", () => {
+test(`the absorb ledger has one complete row per link, 1..${ABSORB_LINK_COUNT}`, () => {
   validateAbsorbLedger(ledger);
   assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
-  assert.deepEqual(ledger.rows.map((row) => row.link), Array.from({ length: 46 }, (_, i) => i + 1));
+  assert.deepEqual(ledger.rows.map((row) => row.link), Array.from({ length: ABSORB_LINK_COUNT }, (_, i) => i + 1));
   for (const row of ledger.rows) {
     assert.match(row.commit, /^[0-9a-f]{40}$/);
     assert.ok(row.taken && row.skipped && row.speed, `row ${row.link} has a missing field`);
@@ -136,7 +136,7 @@ test("the generated ledger document and the absorb gate agree with the tree", ()
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
   assert.equal(ledgerMain(["--check"]), 0);
   assert.match(generated, /^# Absorb ledger/);
-  assert.match(generated, /\| 46 \|/);
+  assert.match(generated, new RegExp(`\\| ${ABSORB_LINK_COUNT} \\|`));
 });
 
 /* ----------------------------- candidates ----------------------------- */

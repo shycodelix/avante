@@ -61,8 +61,16 @@ const PARTS = [
   // slow machine still finishes each half inside one command.
   { id: "node-a", command: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[0], args: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[1] },
   { id: "node-b", command: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[0], args: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[1] },
-  // The 46-link absorb pass: ledger, candidates, plugin manifests, shared skills router, panel, local whisper, game loop and OG cards.
+  // The absorb pass: ledger, candidates, plugin manifests, shared skills router, panel, local whisper, game loop and OG cards.
   { id: "absorb", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-absorb.mjs"] },
+  // Piece 4: Hermes lessons — agent loop, Telegram bubbles/status/pin, full access, CDP browser, secrets, learning loop.
+  { id: "hermes", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-hermes.mjs"] },
+  // Piece 5: the local model lane and the picker: probe timeout, fallthrough, pinned model never swapped.
+  { id: "local", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-local.mjs"] },
+  // Piece 6: the night runner: mining/redaction, grill, lanes, checkpoints, never push/send/spend, dry run.
+  { id: "night", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-night.mjs"] },
+  // Video editing: the one job path across Telegram/Desktop/CLI/API, cancel never writes a file, clipfarm stays whole.
+  { id: "video", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-video-edit.mjs", "scripts/test-clipfarm-vendor.mjs"] },
   // The four-core proofs (npm run check runs them; they were absent here, so
   // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
   // absorb, the shared app shell, the data-only sandbox, and the site-min
@@ -71,6 +79,8 @@ const PARTS = [
   { id: "smoke", command: "npm", args: ["run", "smoke"] },
   { id: "sdk", command: "npm", args: ["run", "smoke:sdk"] },
   { id: "procgen", command: "npm", args: ["run", "procgen:check"] },
+  // Ava parity parts 1–7 last, so a failing part's own lines are the tail of the log.
+  { id: "parity", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-parity-1-thread-memory.mjs", "scripts/test-ava-parity-2-watch-schedule.mjs", "scripts/test-ava-parity-3-apps.mjs", "scripts/test-ava-parity-4-browse-shop.mjs", "scripts/test-ava-parity-5-workspots.mjs", "scripts/test-ava-parity-6-voice.mjs", "scripts/test-ava-parity-7-desktop.mjs"] },
 ];
 
 const wanted = process.argv.slice(2);

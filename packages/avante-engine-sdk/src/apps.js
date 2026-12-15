@@ -170,6 +170,27 @@ export function secretLeaks(text, secrets = []) {
   return secrets.filter((secret) => typeof secret === "string" && secret.length >= 4 && body.includes(secret));
 }
 
+/**
+ * The card shown before an outward write: exactly what will go out, in plain
+ * text, with the yes still required. Pass `confirmed: true` only after a
+ * recorded yes; the card itself never sends anything.
+ */
+export function outboundCard(appId, toolId, args = {}, { confirmed = false, secrets = [] } = {}) {
+  const preview = writePreview(appId, toolId, args);
+  const clean = (text) => redactText(String(text ?? ""), Array.isArray(secrets) ? secrets : []);
+  return {
+    kind: "approval",
+    app: String(appId || ""),
+    tool: String(toolId || ""),
+    title: clean(`${preview.summary}${confirmed ? " — ready" : " — needs your yes"}`),
+    summary: clean(preview.summary),
+    preview: clean(preview.payload),
+    needsYes: !confirmed,
+    confirmed: Boolean(confirmed),
+    sends: false,
+  };
+}
+
 /** Instruction-like text inside other people's content. Reported, not followed. */
 export function scanInjection(value) {
   const strings = [];

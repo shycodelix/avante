@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "bash scripts/build-avante.sh",
-    "check": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test --test-reporter=spec scripts/test-pin-guard.mjs scripts/test-sources.mjs scripts/test-room-physics.mjs scripts/test-media-compute.mjs scripts/test-media-golden.mjs scripts/test-media-packages.mjs scripts/test-engine-golden.mjs scripts/test-sim.mjs scripts/test-worker.mjs scripts/test-ai-cli.mjs scripts/test-model.mjs scripts/test-plugins.mjs scripts/test-design.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs scripts/test-motion-gate.mjs scripts/test-ava.mjs scripts/test-ava-autonomy.mjs scripts/test-ava-browse.mjs scripts/test-ava-apps.mjs scripts/test-app-shell.mjs scripts/test-sandbox.mjs scripts/test-site-min.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
+    "check": "node scripts/check-avante.mjs && node scripts/check-wasm-budget.mjs && node scripts/check-orders.mjs && node scripts/check-licences.mjs --media && node scripts/check-media.mjs && node scripts/sync-skills.mjs --check && node --test --test-reporter=spec scripts/test-pin-guard.mjs scripts/test-sources.mjs scripts/test-room-physics.mjs scripts/test-media-compute.mjs scripts/test-media-golden.mjs scripts/test-media-packages.mjs scripts/test-engine-golden.mjs scripts/test-sim.mjs scripts/test-worker.mjs scripts/test-ai-cli.mjs scripts/test-model.mjs scripts/test-plugins.mjs scripts/test-design.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs scripts/test-motion-gate.mjs scripts/test-ava.mjs scripts/test-ava-autonomy.mjs scripts/test-ava-browse.mjs scripts/test-ava-apps.mjs scripts/test-app-shell.mjs scripts/test-sandbox.mjs scripts/test-site-min.mjs && node --test --test-reporter=spec scripts/test-video-edit.mjs scripts/test-clipfarm-vendor.mjs && node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design",
     "check:policy": "node --test scripts/test-policy.mjs scripts/test-intents.mjs scripts/test-plugins.mjs scripts/test-embedded.mjs scripts/test-ava.mjs scripts/test-ava-autonomy.mjs scripts/test-app-shell.mjs scripts/test-sandbox.mjs scripts/test-site-min.mjs --test-reporter=spec",
     "typecheck": "tsc -p tsconfig.types.json",
     "changelog": "node scripts/changelog.mjs",
@@ -60,7 +60,15 @@
     "artifacts": "node scripts/ava-artifacts.mjs",
     "shop": "node scripts/ava-shop.mjs",
     "browser:setup": "node scripts/browser-setup.mjs",
-    "check:absorb": "node scripts/check-absorb.mjs && node scripts/absorb-ledger.mjs --check"
+    "check:absorb": "node scripts/check-absorb.mjs && node scripts/absorb-ledger.mjs --check",
+    "hermes": "node --test --test-reporter=spec scripts/test-ava-hermes.mjs",
+    "local": "node --test --test-reporter=spec scripts/test-ava-local.mjs",
+    "night": "node --test --test-reporter=spec scripts/test-ava-night.mjs",
+    "night:run": "node scripts/ava-night.mjs",
+    "night:worker": "node scripts/ava-night-worker.mjs",
+    "video": "node scripts/ava-video.mjs",
+    "video:test": "node --test --test-reporter=spec scripts/test-video-edit.mjs scripts/test-clipfarm-vendor.mjs",
+    "parity": "node --test --test-reporter=spec scripts/test-ava-parity-1-thread-memory.mjs scripts/test-ava-parity-2-watch-schedule.mjs scripts/test-ava-parity-3-apps.mjs scripts/test-ava-parity-4-browse-shop.mjs scripts/test-ava-parity-5-workspots.mjs scripts/test-ava-parity-6-voice.mjs scripts/test-ava-parity-7-desktop.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

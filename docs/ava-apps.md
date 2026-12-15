@@ -121,6 +121,19 @@ A vague phrase (`maybe later`, `ok?`) records no yes and sends nothing. In code,
 use `apps.prepareWrite(...)`, `apps.recordYes(id, { phrase })`, then
 `apps.run(..., { confirmationId: id })`.
 
+## The outbound card
+
+`outboundCard(appId, toolId, args, { confirmed, secrets })` in `apps.js` is the
+one thing a thread shows before an outward action: the exact preview from
+`writePreview()` (recipient, subject, body; event fields; repo, branch, path
+and content; channel and text; page and blocks; issue fields), scrubbed of any
+stored secret values. It returns `kind: "approval"`, `needsYes: true` until a
+yes is recorded, `confirmed` only when the caller passed `confirmed: true`, and
+`sends: false` always — a card never sends. The test in
+`scripts/test-ava-parity-3-apps.mjs` walks all nine apps and every write tool,
+so a new write tool without a preview or with a leaked secret fails the gate.
+Reading stays always allowed once connected; only the write tools are cards.
+
 ## The invariants
 
 Each is held by a test in `scripts/test-ava-apps.mjs`.

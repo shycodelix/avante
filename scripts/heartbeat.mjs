@@ -23,9 +23,9 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { pickSkills, whyReport } from "../packages/avante-engine-sdk/src/skills.js";
-import { REMINDERS_PATH, dueReminders, markFired } from "../packages/avante-engine-sdk/src/reminders.js";
+import { REMINDERS_PATH, dueReminders, markFired, reminderWakeText } from "../packages/avante-engine-sdk/src/reminders.js";
 import {
-  NO_REPLY, WATCHERS_PATH, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
+  NO_REPLY, WATCHERS_PATH, appEventWatches, dueScheduleWatches, finishedWatches, markWatched, runCommand, shouldSpeak, wakeText, watcherState,
 } from "../packages/avante-engine-sdk/src/watchers.js";
 import { resolve } from "node:path";
 
@@ -52,7 +52,7 @@ export const quietDecider = async () => NO_REPLY;
  * and the fire is written whatever the run decides, so a watcher that said
  * nothing is not asked again for the same slot.
  */
-export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null, commandCap = 5 * 60000 } = {}) {
+export async function fireWatches({ root = ".", now = Date.now(), token = process.env[TELEGRAM_TOKEN_ENV], chat = process.env[TELEGRAM_CHAT_ENV], send = telegramSend, decide = quietDecider, finished = null, appEvent = null, commandCap = 5 * 60000 } = {}) {
   const file = resolve(root, WATCHERS_PATH);
   if (!existsSync(file)) return { wakes: 0, spoke: 0, sent: 0, reason: "no watchers" };
   const before = readFileSync(file, "utf8");
@@ -62,7 +62,8 @@ export async function fireWatches({ root = ".", now = Date.now(), token = proces
     wakes.push(...finishedWatches(text, { ...finished, now }));
   } else {
     wakes.push(...dueScheduleWatches(text, now));
-    for (const watcher of watcherState(text).filter((entry) => entry.watch === "command" && !entry.cancelled)) {
+    if (appEvent) wakes.push(...appEventWatches(text, appEvent, now));
+    for (const watcher of watcherState(text).filter((entry) => entry.watch === "command" && !entry.cancelled && !entry.paused)) {
       // The beat starts the command and waits, up to five minutes. The result is
       // written by this process, so a wake is never half-written.
       const result = runCommand(watcher.spec, { cwd: resolve(root), cap: commandCap });
@@ -118,7 +119,7 @@ export async function fireDue({ root = ".", now = Date.now(), token = process.en
   let sent = 0;
   let marked = 0;
   for (const item of due) {
-    const line = `Reminder: ${item.text}\n${item.slot.slice(0, 16).replace("T", " ")} Manila`;
+    const line = reminderWakeText(item);
     const out = await send(chat || item.chat, line, { token });
     if (!out.sent) break;
     const result = markFired(text, item.id, item.slot, now);

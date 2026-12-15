@@ -45,6 +45,16 @@ node scripts/ava-remind.mjs "/remind 8:00pm standup"     the Telegram text
 same run. `--check` reads the journal and fails when a line is malformed or a
 slot is fired twice. `--list` says the next slot in Manila time.
 
+A reminder may carry a `prompt` written when it was set (`--prompt "…"`). The
+reminder record keeps both: the short `text` a person reads and the `prompt`
+Ava is woken with. `reminderWakeText()` returns the prompt first, then the
+reminder and its Manila time; a reminder without a prompt keeps the plain
+`Reminder: …` line. Every `--add` answer includes the next fire in Manila time
+(`r-000001 set: …; next 2026-12-16 15:00 Manila`), and `addReminder()` returns
+`next` as a Manila instant so a caller never has to guess. For a repeating
+cron line the next fire is the next Manila cron slot after `now`, strictly in
+the future.
+
 ## The heartbeat
 
 The `*/30 * * * *` beat runs `node scripts/heartbeat.mjs plan`, and `plan` now

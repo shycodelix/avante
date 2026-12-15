@@ -774,6 +774,86 @@
       "copied": [
         "skills/absorbed/styleseed/SKILL.md"
       ]
+    },
+    {
+      "link": 47,
+      "repo": "NousResearch/hermes-agent",
+      "path": "",
+      "commit": "8742d763e09a128d732141fd738561d77043eed0",
+      "spdx": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseUrl": "https://raw.githubusercontent.com/NousResearch/hermes-agent/8742d763e09a128d732141fd738561d77043eed0/LICENSE",
+      "licenseSha256": "15557f5853f3906298ffc1da1b977def39b65bd7f7c63d6cc3d5161ea5c505e3",
+      "licenseBytes": 1540,
+      "what": "Hermes Agent (Nous Research): agent loop, fallback models, context compression, learning loop, gateway and full-access approval.",
+      "taken": "Lessons adapted into packages/avante-engine-sdk/src/ava-agent.js (loop, turn cap, fallback on 429/5xx, compaction, stop summary), telegram-turn.js, full-access.js (mode and four stops) and ava-learning.js (session search, learned skill, memory nudge); credit in code notes and docs/ava-hermes.md.",
+      "skipped": "No upstream code copied; the LICENSE carries an appended third-party OAuth notice and stays study-only. Python gateway, Discord/Slack/Signal transports, Honcho, cron and MCP not ported.",
+      "speed": "Not about speed; no before/after claim.",
+      "copied": []
+    },
+    {
+      "link": 48,
+      "repo": "ada682/hermes-telegram-userbot",
+      "path": "",
+      "commit": "6d0114d08a438f41f4ae11fb30ca255f2e740883",
+      "spdx": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseUrl": "https://raw.githubusercontent.com/ada682/hermes-telegram-userbot/6d0114d08a438f41f4ae11fb30ca255f2e740883/LICENSE",
+      "licenseSha256": "f34b846189cae306a26110fd24c15ff0b2db8e0bc1608de444689870fab081cb",
+      "licenseBytes": 1062,
+      "what": "Hermes Telegram userbot: streaming bubbles, separate tool bubbles, in-place working status bubble, pin/unpin, per-chat config.",
+      "taken": "Patterns adapted into packages/avante-engine-sdk/src/telegram-turn.js: Working — N min — iteration X/cap edited in place with a status-key to message-id map, one bubble per tool call with a human intent line, final answer streamed by editing one bubble, 20 calls per 5 s limiter, silent tool/status bubbles and pin removed in finally.",
+      "skipped": "No code copied; Telethon userbot transport, sandbox service, thread-history integration, voice notes and per-chat config patching not ported.",
+      "speed": "Not about speed; no before/after claim.",
+      "copied": []
+    },
+    {
+      "link": 49,
+      "repo": "browser-use/browser-harness",
+      "path": "",
+      "commit": "7e378be413d4d16eefd72b7592453b8d5cafea17",
+      "spdx": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseUrl": "https://raw.githubusercontent.com/browser-use/browser-harness/7e378be413d4d16eefd72b7592453b8d5cafea17/LICENSE",
+      "licenseSha256": "5afa3d97bf1e6f998d587fa101e3fe0d0c416840b7fe77bcd6ae97690a334631",
+      "licenseBytes": 1068,
+      "what": "Browser Harness: model-written Python controlling a real browser over CDP with pre-imported helpers and persistent state.",
+      "taken": "Design adapted into packages/avante-engine-sdk/src/ava-python-browser.js (pre-imported goto/click/fill/js/screenshot/state helpers, state kept across calls, CDP bridge) and scripts/ava-cdp-worker.mjs + scripts/ava-python-browser.mjs; credit in code notes and docs/ava-hermes.md.",
+      "skipped": "No code copied; no Python package dependency, domain-skills corpus, telemetry, cloud browsers or video recorder.",
+      "speed": "Not about speed; no before/after claim.",
+      "copied": []
+    },
+    {
+      "link": 50,
+      "repo": "StephenLovino/qwen4-local-setup",
+      "path": "",
+      "commit": "1b3014e56c86deee22ae50f0ade514dd4f0026ac",
+      "spdx": "NOASSERTION",
+      "licenseFile": null,
+      "licenseUrl": null,
+      "licenseSha256": null,
+      "licenseBytes": null,
+      "what": "Qwen4 local setup guide: three paths (llama.cpp with Unsloth GGUF, NInfer, Basalt), VRAM needs, and guide-measured numbers on RTX 5060 Ti 16 GB for Qwen4-35B-A3B (Apache-2.0 as stated in the guide).",
+      "taken": "Setup notes, VRAM needs and attributed guide numbers quoted in docs/ava-local-lane.md; informed registry/local-lanes.json defaults (baseUrl http://127.0.0.1:8091/v1, model Qwen4-35B-A3B, context 32768) and the local lane brief.",
+      "skipped": "No LICENSE file at the pinned commit (HTTP 404), so NOASSERTION and study-only; no guide text or script copied. The lane is untested on Shy's PC: no local server was reachable here.",
+      "speed": "The guide's own numbers on its RTX 5060 Ti 16 GB are quoted as the guide's numbers in docs/ava-local-lane.md; no measurement here and no before/after claim.",
+      "copied": []
+    },
+    {
+      "link": 51,
+      "repo": "erkamyaman/sleepytoken",
+      "path": "",
+      "commit": "ec811f540f3e930d8cbba40bd40b65f4f487ceff",
+      "spdx": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseUrl": "https://raw.githubusercontent.com/erkamyaman/sleepytoken/ec811f540f3e930d8cbba40bd40b65f4f487ceff/LICENSE",
+      "licenseSha256": "f7c6d76768cf5bdcd8fbc9f4df6b040789ed9802707e49987dd8357a6bd92759",
+      "licenseBytes": 1081,
+      "what": "sleepytoken: night runner — mine notes/issues/sessions, rank ideas, pick, grill into SPEC.md, build in capped runs, hand over at limits, save with local git checkpoints and REPORT.md, wake 07:30 Manila.",
+      "taken": "Workflow and safety rules adapted into packages/avante-engine-sdk/src/night-runner.js, scripts/lib/night-store.mjs, scripts/lib/night-lanes.mjs, scripts/lib/night-sources.mjs, scripts/ava-night-worker.mjs, scripts/ava-night.mjs, docs/ava-night-runner.md and commands /pin, /night, /report.",
+      "skipped": "No code copied; the Rust binary, clap CLI, TOML config, obsidian/npm packaging, usage-budget parsers for each agent, desktop notifications and animation replay player not ported. Live agent CLIs were not run here.",
+      "speed": "Not about speed; no before/after claim.",
+      "copied": []
     }
   ]
 }
