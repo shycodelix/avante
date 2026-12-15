@@ -13,7 +13,7 @@
       "id": "absorb-3d-audio",
       "title": "game, 3D and audio",
       "listed": 19,
-      "gated": 10,
+      "gated": 19,
       "rows": [
         {
           "id": "R-056",
@@ -117,19 +117,104 @@
           "verdict": "code",
           "also": "link-only weights: never downloaded",
           "take": "speech with non-verbal sounds, as an idea for Ava's voice"
+        },
+        {
+          "id": "R-066",
+          "repo": "princeton-vl/infinigen",
+          "url": "https://github.com/princeton-vl/infinigen",
+          "spdx": "BSD-3-Clause",
+          "licenceBlobSha": "79cea8765d29456ddfeeba9da6828aeceaf11e2b",
+          "commit": null,
+          "verdict": "code",
+          "take": "procedural world rules"
+        },
+        {
+          "id": "R-067",
+          "repo": "FirstGearGames/FishNet",
+          "url": "https://github.com/FirstGearGames/FishNet",
+          "spdx": "Apache-2.0",
+          "licenceBlobSha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "commit": null,
+          "verdict": "code",
+          "take": "ideas only for game netcode"
+        },
+        {
+          "id": "R-068",
+          "repo": "MirrorNetworking/Mirror",
+          "url": "https://github.com/MirrorNetworking/Mirror",
+          "spdx": "MIT",
+          "licenceBlobSha": "63a97b20bca3a0dabd37fbd294d6f553155cc2b4",
+          "commit": null,
+          "verdict": "code",
+          "take": "ideas only for game netcode"
+        },
+        {
+          "id": "R-069",
+          "repo": "abarichello/godot-ci",
+          "url": "https://github.com/abarichello/godot-ci",
+          "spdx": "MIT",
+          "licenceBlobSha": "51ff12dcb10fb69c2438cf7598a1a2c0794e111a",
+          "commit": null,
+          "verdict": "code",
+          "take": "CI workflow shape for a Godot build"
+        },
+        {
+          "id": "R-070",
+          "repo": "BespokeSynth/BespokeSynth",
+          "url": "https://github.com/BespokeSynth/BespokeSynth",
+          "spdx": "GPL-3.0",
+          "licenceBlobSha": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+          "commit": null,
+          "verdict": "reference",
+          "reason": "GPL-3.0 is copyleft; the modular-synth graph is read, then re-derived"
+        },
+        {
+          "id": "R-071",
+          "repo": "helio-fm/helio-sequencer",
+          "url": "https://github.com/helio-fm/helio-sequencer",
+          "spdx": "GPL-3.0",
+          "licenceBlobSha": "94a045322262546cfb9d72561e1d587b5c2ffb1e",
+          "commit": null,
+          "verdict": "reference",
+          "reason": "GPL-3.0; tracker timing is read, then re-derived"
+        },
+        {
+          "id": "R-072",
+          "repo": "Roblox/cube",
+          "url": "https://github.com/Roblox/cube",
+          "spdx": "NOASSERTION",
+          "licenceText": "CUBE3D Research-Only RAIL-MS License",
+          "licenceBlobSha": "b6766c6e5429443c1bd17db71201d1a94a993327",
+          "commit": null,
+          "verdict": "reference",
+          "reason": "the licensed artifacts are \"Cube3d-v0.1 and related inference code\"; Permitted Purpose is \"academic or research purposes only\", and its use restrictions forbid reverse-engineering the training data",
+          "also": "link-only weights: never downloaded"
+        },
+        {
+          "id": "R-073",
+          "repo": "nv-tlabs/LLaMA-Mesh",
+          "url": "https://github.com/nv-tlabs/LLaMA-Mesh",
+          "spdx": "NOASSERTION",
+          "licenceText": "NVIDIA License",
+          "licenceBlobSha": "68e9a6327523f6b1a20c8c3a410e46dab4e52dd3",
+          "commit": null,
+          "verdict": "reference",
+          "reason": "section 3.3 use limitation: the work and its derivatives only may be used non-commercially, defined as research or evaluation only. It also carries the Llama 3.1 Community Licence",
+          "also": "link-only weights: never downloaded"
+        },
+        {
+          "id": "R-074",
+          "repo": "riffusion/riffusion-hobby",
+          "url": "https://github.com/riffusion/riffusion-hobby",
+          "spdx": "MIT",
+          "licenceBlobSha": "0bb776bbb911084088dea36fe64a438233b1ec4e",
+          "commit": null,
+          "verdict": "code",
+          "also": "link-only weights: https://huggingface.co/riffusion/riffusion-model-v1, never downloaded",
+          "take": "real-time audio generation shape, as an idea for the audio side"
         }
       ],
-      "ungated": [
-        "Roblox/cube",
-        "nv-tlabs/LLaMA-Mesh",
-        "princeton-vl/infinigen",
-        "BespokeSynth/BespokeSynth",
-        "helio-fm/helio-sequencer",
-        "riffusion/riffusion-hobby",
-        "MirrorNetworking/Mirror",
-        "FirstGearGames/FishNet",
-        "abarichello/godot-ci"
-      ]
+      "ungated": []
     },
     {
       "id": "absorb-growth",

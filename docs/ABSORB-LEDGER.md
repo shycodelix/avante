@@ -28,7 +28,7 @@ and both are limits worth stating:
 
 ## Pass 1 — game, 3D and audio (19 repos)
 
-Read 2026-12-15. Ten gated, nine still ungated; nothing copied.
+Read 2026-12-15. The first fourteen gated; nothing copied.
 
 | id | repo | licence (spdx) | licence blob sha | verdict | what we would take |
 |---|---|---|---|---|---|
@@ -47,17 +47,26 @@ Read 2026-12-15. Ten gated, nine still ungated; nothing copied.
 | R-068 | [MirrorNetworking/Mirror](https://github.com/MirrorNetworking/Mirror) | MIT | `63a97b20bca3a0dabd37fbd294d6f553155cc2b4` | `code` | ideas only for game netcode |
 | R-069 | [abarichello/godot-ci](https://github.com/abarichello/godot-ci) | MIT | `51ff12dcb10fb69c2438cf7598a1a2c0794e111a` | `code` | CI workflow shape for a Godot build |
 
-Two more are `reference` on the same reading:
+Two more are `reference` on the same reading, found when the gate was widened:
 
 | id | repo | licence (spdx) | licence blob sha | verdict | reason |
 |---|---|---|---|---|---|
 | R-070 | [BespokeSynth/BespokeSynth](https://github.com/BespokeSynth/BespokeSynth) | GPL-3.0 | `9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc` | `reference` | GPL-3.0 is copyleft; the modular-synth graph is read, then re-derived |
 | R-071 | [helio-fm/helio-sequencer](https://github.com/helio-fm/helio-sequencer) | GPL-3.0 | `94a045322262546cfb9d72561e1d587b5c2ffb1e` | `reference` | GPL-3.0; tracker timing is read, then re-derived |
 
-Seventeen of nineteen gated. Still ungated and therefore untouchable:
-`Roblox/cube`, `nv-tlabs/LLaMA-Mesh`, `riffusion/riffusion-hobby` — all three are
-weights-first, so their weights are `link-only` under any reading, and their code
-still needs a gate before use.
+The last three were held back as "weights-first" and are now read. Two of them turn
+out to be worse than weights-first: their *code* licence forbids the commercial
+case outright.
+
+| id | repo | licence (spdx) | licence blob sha | verdict | reason |
+|---|---|---|---|---|---|
+| R-072 | [Roblox/cube](https://github.com/Roblox/cube) | NOASSERTION — *CUBE3D Research-Only RAIL-MS License* | `b6766c6e5429443c1bd17db71201d1a94a993327` | `reference` | the licence names "Cube3d-v0.1 and related inference code" as the licensed artifacts, and *Permitted Purpose* is "academic or research purposes only". Its Use Restrictions also forbid reverse-engineering the training data. No code |
+| R-073 | [nv-tlabs/LLaMA-Mesh](https://github.com/nv-tlabs/LLaMA-Mesh) | NOASSERTION — *NVIDIA License* | `68e9a6327523f6b1a20c8c3a410e46dab4e52dd3` | `reference` | §3.3 Use Limitation: the work and its derivatives "only may be used or intended for use non-commercially", where non-commercial means research or evaluation only. It also carries the Llama 3.1 Community Licence. No code |
+| R-074 | [riffusion/riffusion-hobby](https://github.com/riffusion/riffusion-hobby) | MIT | `0bb776bbb911084088dea36fe64a438233b1ec4e` | `code` + `link-only` | plain MIT, © 2022 Hayk Martiros and Seth Forsgren. The **weights** live on Hugging Face (`riffusion/riffusion-model-v1`) and are a link only — never downloaded |
+
+**Nineteen of nineteen gated: twelve `code`, seven `reference`.** Nothing in this
+pass is ungated any more, nothing has been copied into an Avante source file, and
+the only code that moves is the vendoring run writing `vendor/<slug>/`.
 
 ## Vendoring
 
@@ -68,11 +77,10 @@ so a mistyped plan cannot smuggle GPL into the tree. It runs where a shell exist
 — `.github/workflows/absorb-vendor.yml`, on a `freebuff-absorb-*` branch or by
 hand — because the chat has no clone.
 
-Ungated in this pass, so nothing may be taken from them yet: `Roblox/cube`,
-`nv-tlabs/LLaMA-Mesh`, `princeton-vl/infinigen`,
-`BespokeSynth/BespokeSynth`, `helio-fm/helio-sequencer`,
-`riffusion/riffusion-hobby`, `MirrorNetworking/Mirror`,
-`FirstGearGames/FishNet`, `abarichello/godot-ci`.
+The three rows R-072…R-074 closed the pass: nothing in it is ungated, so the only
+question left is which `code` rows are worth the disk. Every one listed in the plan
+is cloned whole; a `reference` row is never cloned, and the script refuses it even
+if the plan were wrong.
 
 ## Pass 2 — marketing and business development (21 repos)
 

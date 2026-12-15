@@ -83,5 +83,5 @@ jobs:
       - name: what is still ungated
         if: always()
         run: |
-          echo "Ungated rows are named in docs/ABSORB-LEDGER.md; nothing may be taken from them."
-          grep -n "Ungated" -A3 docs/ABSORB-LEDGER.md | head -20 || true
+          echo "Every row the ledger has not gated is named in docs/ABSORB-LEDGER.md, and nothing may be taken from it."
+          grep -n -i "ungated\|not started" -A3 docs/ABSORB-LEDGER.md | head -20 || true

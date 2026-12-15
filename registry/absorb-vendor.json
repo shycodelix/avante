@@ -1,6 +1,6 @@
 {
   "schema": "avante.absorb-vendor/1",
-  "fired": "2026-12-15",
+  "fired": "2026-12-16",
   "note": "Only repositories whose docs/ABSORB-LEDGER.md row says `code`. Each is cloned whole, at HEAD, with --depth 1 --single-branch, then its own licence and a PROVENANCE.md are written beside it. Nothing here is copied into Avante's MIT files. The `fired` date is bumped to re-trigger .github/workflows/absorb-vendor.yml, whose push trigger watches this file.",
   "repos": [
     { "id": "R-056", "slug": "lumix", "url": "https://github.com/nem0/LumixEngine", "spdx": "MIT", "branch": "master", "take": "editor and engine techniques for the 3D side" },
@@ -13,6 +13,7 @@
     { "id": "R-066", "slug": "infinigen", "url": "https://github.com/princeton-vl/infinigen", "spdx": "BSD-3-Clause", "branch": "main", "take": "procedural world rules" },
     { "id": "R-067", "slug": "fishnet", "url": "https://github.com/FirstGearGames/FishNet", "spdx": "Apache-2.0", "branch": "main", "take": "ideas only for game netcode" },
     { "id": "R-068", "slug": "mirror", "url": "https://github.com/MirrorNetworking/Mirror", "spdx": "MIT", "branch": "master", "take": "ideas only for game netcode" },
-    { "id": "R-069", "slug": "godot-ci", "url": "https://github.com/abarichello/godot-ci", "spdx": "MIT", "branch": "master", "take": "CI workflow shape for a Godot build" }
+    { "id": "R-069", "slug": "godot-ci", "url": "https://github.com/abarichello/godot-ci", "spdx": "MIT", "branch": "master", "take": "CI workflow shape for a Godot build" },
+    { "id": "R-074", "slug": "riffusion", "url": "https://github.com/riffusion/riffusion-hobby", "spdx": "MIT", "branch": "main", "take": "the shape of real-time audio generation, as an idea for the audio side", "weights": "link-only, never downloaded: https://huggingface.co/riffusion/riffusion-model-v1" }
   ]
 }
