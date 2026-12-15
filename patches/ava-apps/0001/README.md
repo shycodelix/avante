@@ -1,6 +1,6 @@
 # 0001 — connected apps: one registry, one shape, one recorded yes
 
-Engine: `shycodelix/avante`, base `b6be3a9`, code `db21c73`.
+Engine: `shycodelix/avante`, base `388a7d6`, code `db21c73`.
 Patch: `0001-apps.patch` (text diff, no binaries).
 Ledger rows: R-081 Gmail, R-082 Google Calendar, R-083 Google Drive,
 R-084 Google Sheets, R-085 GitHub, R-086 Vercel, R-087 Slack, R-088 Notion,
@@ -104,6 +104,6 @@ token gives one line with the connect command.
 
 ## How this was checked
 
-`git apply --check` on a clean `b6be3a9` worktree, then the focused app test
+`git apply --check` on a clean `388a7d6` worktree, then the focused app test
 and the gates above. No live provider request was made; a real send/read needs
 the user's sign-in and token.

@@ -3,14 +3,14 @@
 Part 9 of the Ava port: connected apps with one registry, one `list` / `read` /
 `write` shape, the engine's own secret store and an append-only yes journal.
 
-Base: `b6be3a9` (master before this part). Code: `db21c73`. Ledger rows:
+Base: `388a7d6` (master before this part). Code: `db21c73`. Ledger rows:
 R-081 to R-089 (one per app).
 
 ```
 git apply patches/ava-apps/0001/0001-apps.patch
 ```
 
-`0001-apps.patch` applies cleanly on a clean `b6be3a9`.
+`0001-apps.patch` applies cleanly on a clean `388a7d6`.
 
 - `registry/apps.json` — 9 apps: Gmail, Google Calendar, Google Drive, Google
   Sheets, GitHub, Vercel, Slack, Notion, Linear. Auth kind, scopes, read tools,

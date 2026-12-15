@@ -24,14 +24,14 @@ index 6aa5e68..fb6d62d 100644
  
  when she studies something — a site, a repo, docs, an error — she absorbs
 diff --git a/avante.manifest.json b/avante.manifest.json
-index 3adc539..f006b9f 100644
+index 3abfd8d..f006b9f 100644
 --- a/avante.manifest.json
 +++ b/avante.manifest.json
 @@ -97,7 +97,7 @@
    "upstream": {
      "repo": "shycodelix/avante",
      "branch": "master",
--    "commit": "064280c74e82f5a99278d6d96b12b3c692834b37"
+-    "commit": "b6be3a943ee69666bbf8bcb4c0c65b0bc745f035"
 +    "commit": "388a7d6193b83e4b36e579fb39d3ae74d27ef7b2"
    },
    "artifacts": {
