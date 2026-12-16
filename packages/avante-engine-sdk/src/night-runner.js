@@ -530,13 +530,13 @@ export function renderReportMd({ day = "", wake = NIGHT_WAKE_DEFAULT, tasks = []
 
 export function parseNightCommand(text) {
   const source = String(text ?? "").trim();
-  const match = /^\/(pin|night|report)(?:\s+([\s\S]*))?$/i.exec(source);
+  const match = /^\/(pin|night|report|replay)(?:\s+([\s\S]*))?$/i.exec(source);
   if (!match) return null;
   const command = match[1].toLowerCase();
   return { command, arg: String(match[2] || "").trim(), known: true };
 }
 
-/** Apply /pin, /night or /report to the queue; report is answered by the caller's store. */
+/** Apply /pin, /night, /report or /replay; report and replay are answered by the caller's store. */
 export function applyNightCommand({ queue = "", text = "", now = Date.now(), wake = NIGHT_WAKE_DEFAULT } = {}) {
   const parsed = parseNightCommand(text);
   if (!parsed) return { ok: false, reply: "not a night command", queue };
@@ -558,7 +558,24 @@ export function applyNightCommand({ queue = "", text = "", now = Date.now(), wak
       wakeAt,
     };
   }
+  if (parsed.command === "replay") {
+    return { ok: true, command: "replay", reply: "", queue };
+  }
   return { ok: true, command: "report", reply: "", queue };
+}
+
+/**
+ * Ctrl-C report. If the night already wrote REPORT.md, keep it and add one
+ * plain interruption line; if not, write a full report with ended:
+ * interrupted (SIGINT). A night always leaves a report behind.
+ */
+export function renderInterruptReport({ day = "", wake = NIGHT_WAKE_DEFAULT, existing = "", signal = "SIGINT", at = Date.now(), lanes = [], tasks = [] } = {}) {
+  const stamp = new Date(Number(at) || Date.now()).toISOString();
+  const line = `Interrupted by ${signal} at ${stamp}. Report saved. Nothing was pushed, deployed, published, sent, signed up for or spent.`;
+  const current = String(existing ?? "").trimEnd();
+  if (current) return `${current}\n\n${line}\n`;
+  const report = renderReportMd({ day, wake, lanes, tasks, ended: `interrupted (${signal})` });
+  return `${report.trimEnd()}\n\n${line}\n`;
 }
 
 /** Open roadmap rows ([ ], not waiting on Andy) that the 00:05 Manila run can hand over. */

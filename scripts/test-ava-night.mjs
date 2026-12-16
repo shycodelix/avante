@@ -49,6 +49,7 @@ import {
   redactForNight,
   renderDoneMd,
   renderGrillMd,
+  renderInterruptReport,
   renderNotesMd,
   renderReportMd,
   renderSpecMd,
@@ -58,6 +59,8 @@ import {
 } from "../packages/avante-engine-sdk/src/night-runner.js";
 import { createNightStore, replayLines, runGit } from "./lib/night-store.mjs";
 import { agentCommand, buildAgentPrompt, createNightLaneRunner } from "./lib/night-lanes.mjs";
+import { SLASH_COMMANDS, TELEGRAM_COMMANDS } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { nightCommandReply } from "./ava-telegram-bot.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -596,4 +599,79 @@ test("property: forbidden night actions are refused, ordinary work is allowed", 
   }
   assert.equal(nightActionAllowed("").allowed, true);
   assert.equal(nightActionAllowed({ command: "git push" }).allowed, false);
+});
+
+test("/replay is a night command in Telegram and the desktop composer, and the bot answers it", async () => {
+  assert.equal(parseNightCommand("/replay").command, "replay");
+  assert.equal(applyNightCommand({ queue: "", text: "/replay" }).command, "replay");
+  for (const list of [TELEGRAM_COMMANDS, SLASH_COMMANDS]) {
+    for (const id of ["pin", "night", "report", "replay"]) {
+      assert.ok(list.some((entry) => entry.id === id), `/${id} is listed`);
+    }
+  }
+  const home = mkdtempSync(join(tmpdir(), "avante-night-tg-"));
+  const env = { ...process.env, HOME: home, AVA_NIGHT_OUT: join(home, "night") };
+  const pinned = await nightCommandReply({ text: "/pin fix the night report", env, home, now: Date.parse("2026-12-15T15:45:00Z") });
+  assert.match(pinned, /pinned for the next night: fix the night report/);
+  assert.match(readFileSync(join(home, "night", "queue.md"), "utf8"), /- \[ \] fix the night report/);
+  let started = 0;
+  const night = await nightCommandReply({ text: "/night", env, home, now: Date.parse("2026-12-15T15:45:00Z"), startNight: () => { started += 1; } });
+  assert.equal(started, 1);
+  assert.match(night, /07:30 Asia\/Manila/);
+  assert.equal(await nightCommandReply({ text: "/report", env, home }), "no night report yet");
+  assert.equal(await nightCommandReply({ text: "/replay", env, home }), "no night events yet");
+  const store = createNightStore({ out: join(home, "night"), home });
+  store.rewriteReport("2026-12-15", "# Night report — 2026-12-15\n");
+  store.appendEvent("2026-12-15", { type: "run-start", task: "night-task", lane: "local", capMs: 60000 });
+  assert.match(await nightCommandReply({ text: "/report", env, home }), /# Night report/);
+  assert.match(await nightCommandReply({ text: "/replay", env, home }), /run \[local\] night-task/);
+  assert.equal(await nightCommandReply({ text: "ordinary prompt", env, home }), null);
+});
+
+test("Ctrl-C writes the report: existing report gets one interruption line, none gets a full report", () => {
+  const existing = "# Night report — 2026-12-15\n\n## task — in progress\n";
+  const kept = renderInterruptReport({ day: "2026-12-15", existing, signal: "SIGINT", at: Date.parse("2026-12-15T18:00:00Z") });
+  assert.match(kept, /## task — in progress/);
+  assert.match(kept, /Interrupted by SIGINT/);
+  assert.match(kept, /Report saved/);
+  assert.match(kept, /Nothing was pushed/);
+  const fresh = renderInterruptReport({ day: "2026-12-15", existing: "", signal: "SIGTERM", at: Date.parse("2026-12-15T18:00:00Z"), lanes: ["local"] });
+  assert.match(fresh, /^# Night report — 2026-12-15/);
+  assert.match(fresh, /ended: interrupted \(SIGTERM\)/);
+  assert.match(fresh, /Interrupted by SIGTERM/);
+  assert.match(fresh, /Nothing was pushed/);
+});
+
+test("login lanes block git push at tool level where the CLI allows it, and spawn with git network off", async () => {
+  const claude = agentCommand({ id: "claude-code" }, "prompt");
+  assert.ok(claude.args.includes("acceptEdits"));
+  const at = claude.args.indexOf("--disallowedTools");
+  assert.ok(at >= 0);
+  assert.match(claude.args[at + 1], /Bash\(git push:\*\)/);
+  let seenEnv = null;
+  const runner = createNightLaneRunner({
+    lanes: [{ id: "claude-code", name: "Claude Code", kind: "login", free: true, binary: "claude" }],
+    spawn: (binary, args, options) => { seenEnv = options.env; return { status: 0, stdout: "done", stderr: "" }; },
+  });
+  const result = await runner.run({ task: "do it", cwd: "/tmp", capMs: 60000 });
+  assert.equal(result.ok, true);
+  assert.equal(seenEnv.GIT_TERMINAL_PROMPT, "0");
+  assert.equal(seenEnv.GIT_ALLOW_PROTOCOL, "file");
+  assert.equal(seenEnv.AVA_NIGHT_TASK, "1");
+});
+
+test("property: every interruption report keeps the old report and says nothing was pushed; every /replay parses", () => {
+  const rng = seeded(20261216);
+  const signals = ["SIGINT", "SIGTERM"];
+  for (let i = 0; i < 50; i += 1) {
+    const existing = i % 2 ? `# Night report — 2026-12-15\n\ntask-${Math.floor(rng() * 1e6)}\n` : "";
+    const signal = pickOne(rng, signals);
+    const text = renderInterruptReport({ day: "2026-12-15", existing, signal, at: Date.parse("2026-12-15T18:00:00Z") });
+    assert.match(text, /Report saved/);
+    assert.match(text, /Nothing was pushed/);
+    assert.match(text, new RegExp(`Interrupted by ${signal}`));
+    if (existing) assert.ok(text.startsWith(existing.trimEnd()), "existing report is preserved");
+    assert.equal(parseNightCommand("/replay").command, "replay");
+    assert.equal(parseNightCommand("/REPLAY").known, true);
+  }
 });

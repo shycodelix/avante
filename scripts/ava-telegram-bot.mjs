@@ -13,8 +13,9 @@
    ada682/hermes-telegram-userbot (MIT) for the turn surface patterns.
    --------------------------------------------------------------------------- */
 
-import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,6 +32,8 @@ import { createFccClient, validateFccConfig } from "../packages/avante-engine-sd
 import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store.mjs";
 import { chatSecretStorePath, createChatSecretFileStore } from "./lib/ava-chat-secrets.mjs";
 import { runBrowserCode } from "./ava-python-browser.mjs";
+import { NIGHT_DEFAULTS, applyNightCommand, parseNightCommand } from "../packages/avante-engine-sdk/src/night-runner.js";
+import { createNightStore, replayLines } from "./lib/night-store.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -74,6 +77,35 @@ function toolsFor({ gate, browser, secrets }) {
       return browser.run(code);
     },
   };
+}
+
+/** /pin, /night, /report and /replay on Telegram. Returns null for other text. */
+export async function nightCommandReply({ text = "", env = process.env, home = env.HOME || homedir(), now = Date.now(), startNight = null } = {}) {
+  const parsed = parseNightCommand(text);
+  if (!parsed) return null;
+  const cfg = { ...NIGHT_DEFAULTS, ...(env.AVA_NIGHT_OUT ? { out: env.AVA_NIGHT_OUT } : {}) };
+  const store = createNightStore({ out: cfg.out, home });
+  if (parsed.command === "pin") {
+    const queueFile = join(store.root, "queue.md");
+    const queue = existsSync(queueFile) ? readFileSync(queueFile, "utf8") : "";
+    const out = applyNightCommand({ queue, text, now, wake: cfg.wake });
+    if (out.ok) {
+      mkdirSync(store.root, { recursive: true });
+      writeFileSync(queueFile, out.queue, "utf8");
+    }
+    return out.reply;
+  }
+  if (parsed.command === "night") {
+    const out = applyNightCommand({ text, now, wake: cfg.wake });
+    if (typeof startNight === "function") await startNight();
+    return out.reply;
+  }
+  if (parsed.command === "report") return store.latestReport() || "no night report yet";
+  if (parsed.command === "replay") {
+    const lines = replayLines(store.latestEvents());
+    return lines.length ? lines.join("\n") : "no night events yet";
+  }
+  return null;
 }
 
 export async function runTelegramBot({
@@ -138,6 +170,18 @@ export async function runTelegramBot({
       }
       const message = update.message;
       if (!message) continue;
+      const nightReply = await nightCommandReply({
+        text: message.text === undefined ? "" : String(message.text),
+        env,
+        startNight: async () => {
+          const child = spawn(process.execPath, [join(ROOT, "scripts", "ava-night.mjs"), "run"], { detached: true, stdio: "ignore", env: { ...env } });
+          child.unref();
+        },
+      });
+      if (nightReply !== null) {
+        await bot.sendMessage({ chatId: message.chat?.id ?? message.chatId, text: nightReply, silent: false });
+        continue;
+      }
       const result = await handleTelegramMessage({
         message,
         transport: bot,
