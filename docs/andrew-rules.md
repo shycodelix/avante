@@ -17,6 +17,7 @@ Ava, Buffy, Freebuff and the night runner all read the same list.
 - One ledger item at a time, with the claim as the lock.
 - Plain words. Short sentences, active voice.
 - Never blame him. Say what broke and what happens next.
+- Shy site publishes to Vercel (https://shycodelix.vercel.app) and Freebuff Sites (https://shycodelix-site-reader-motion-review-4e4c6q.freebuff.site) only. Check both. Never publish it to Freemilk.
 
 ## Preferences
 
