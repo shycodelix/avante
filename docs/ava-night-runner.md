@@ -5,6 +5,11 @@ person's own machine or server. Pattern absorbed from **erkamyaman/sleepytoken**
 (MIT, commit `ec811f540f3e930d8cbba40bd40b65f4f487ceff`); no upstream code was
 copied. Credit is kept here and in `registry/absorb-ledger.json` (link 51).
 
+R-121 extends the R-103 night runner on base `d122a76a`: `/replay` on Telegram and
+the desktop composer, a Ctrl-C/SIGINT report handler in the worker, and a
+tool-level git push block on connected login lanes. No speed target; nothing
+here claims a night is faster.
+
 **Plainly: the night runner's pure schedule, store, lanes and dry run are
 tested; no live Claude Code, Codex, Antigravity or local model was launched
 here** (none is connected in this environment). The dry run is verified by
@@ -24,7 +29,10 @@ below.
 
 ## Commands
 
-Telegram: `/pin <text>`, `/night`, `/report` (added to `TELEGRAM_COMMANDS`).
+Telegram and the desktop chat composer: `/pin <text>`, `/night`, `/report` and
+`/replay` (added to `TELEGRAM_COMMANDS` and `SLASH_COMMANDS`). The Telegram bot
+answers `/pin` by writing the redacted queue, starts the worker for `/night`,
+and reads `/report` and `/replay` from the night store.
 
 CLI (`scripts/ava-night.mjs`, sleepytoken-style):
 
@@ -89,6 +97,15 @@ roadmap rows (`[ ]`, not `waiting-on-andy`) to the runner.
   line and pinned idea.
 - **Nothing is lost at a limit.** `NOTES.md` records where the lane stopped for
   the next lane; the report is rewritten after every save.
+- **Tool-level git block.** Connected login lanes also get `--disallowedTools
+  Bash(git push:*)` where the CLI allows it (Claude Code), and every lane spawn
+  gets `GIT_TERMINAL_PROMPT=0` and `GIT_ALLOW_PROTOCOL=file` on top of the
+  `nightActionAllowed` refusal and the remote-less local repo.
+- **Ctrl-C writes the report.** The worker handles `SIGINT` and `SIGTERM`: if
+  a night is running it rewrites that day's `REPORT.md` (keeping any existing
+  report and adding one `Interrupted by …; Report saved. Nothing was pushed…`
+  line), records an `end` event and exits. A night ends with a report even on
+  Ctrl-C.
 - **Everything ends at wake.** The last run's cap is limited by the time to
   wake; the loop stops at the wake instant.
 

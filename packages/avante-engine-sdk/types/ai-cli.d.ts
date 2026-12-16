@@ -329,6 +329,42 @@ export declare function verifyBeforeClose(input?: {
   primitiveBlocks?: number;
   downscales?: number;
 }): { ok: boolean; reasons: string[] };
+
+export type ReviewSeverity = "blocker" | "important" | "nit";
+
+export interface ReviewFinding {
+  severity?: ReviewSeverity;
+  summary?: string;
+  file?: string;
+  line?: number;
+  resolved?: boolean;
+}
+
+export interface NormalizedFinding {
+  severity: ReviewSeverity;
+  summary: string;
+  file: string;
+  line: number;
+  resolved: boolean;
+}
+
+export interface ReviewGate {
+  ok: boolean;
+  blocking: NormalizedFinding[];
+  open: NormalizedFinding[];
+  counts: Record<ReviewSeverity, number>;
+  resolved: number;
+  reasons: string[];
+}
+
+export declare const REVIEW_SEVERITIES: ReviewSeverity[];
+export declare function reviewGate(findings?: ReviewFinding[], options?: { blockOn?: ReviewSeverity[] }): ReviewGate;
+export declare function renderReview(gate: ReviewGate): string;
+export declare function closeGate(input?: {
+  verify?: { golden?: boolean; cargo?: boolean; tsc?: boolean; primitiveBlocks?: number; downscales?: number };
+  review?: ReviewFinding[];
+  blockOn?: ReviewSeverity[];
+}): { ok: boolean; build: { ok: boolean; reasons: string[] }; review: ReviewGate; reasons: string[] };
 /**
  * The text of a provider's answer, from the message content, the Responses
  * API's `output_text`/`output`, Gemini's parts, or the reasoning fields.

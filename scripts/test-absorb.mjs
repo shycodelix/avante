@@ -127,7 +127,9 @@ test("every copied file exists, has one ledger row and one licenses.json entry",
   }
   assert.ok(licences.entries.every((entry) => isPermissiveAbsorbLicence(entry.licence)
     || (entry.separateProcess === true && /AGPL/i.test(String(entry.licence))
-      && entry.paths?.every((prefix) => prefix.startsWith("vendor/free-claude-code/")))));
+      && entry.paths?.every((prefix) => prefix.startsWith("vendor/free-claude-code/")))
+    || (entry.optIn === true && entry.licence === "GPL-3.0"
+      && entry.paths?.length > 0 && entry.paths.every((prefix) => prefix.startsWith("vendor/")))));
 });
 
 test("the generated ledger document and the absorb gate agree with the tree", () => {

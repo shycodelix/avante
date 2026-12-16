@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { readSkillRegistry, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
 import { PRIMITIVES, SEMANTIC, TYPE, SPACE, RADIUS, SHADOW, MOTION, GRID, onGrid, token, cssVariables } from "../packages/avante-engine/src/design/tokens.js";
 import { DURATION, EASING, STAGGER, transition, staggerDelay, reduced, isSafeTransition, SAFE_PROPERTIES } from "../packages/avante-engine/src/design/motion.js";
 import { RULES, lintSource, lintFiles, formatFindings, isTokenFile } from "../packages/avante-engine/src/design/lint.js";
@@ -147,4 +150,80 @@ test("every rule has an id, a message and a test", () => {
     assert.ok(typeof rule.applies === "function");
   }
   assert.equal(new Set(RULES.map((r) => r.id)).size, RULES.length);
+});
+
+/* ---------- Tobi's design method checklist ---------- */
+
+const DESIGN_ROOT = fileURLToPath(new URL("..", import.meta.url));
+const CHECKLIST_PATH = "docs/design-taste-tobi.md";
+
+test("the design checklist is short, names all four looks and the three moves, and invokes no paid asset", () => {
+  const path = `${DESIGN_ROOT}${CHECKLIST_PATH}`;
+  assert.ok(existsSync(path), "docs/design-taste-tobi.md exists");
+  const text = readFileSync(path, "utf8");
+  const words = text.replace(/[#*_`>-]/g, " ").trim().split(/\s+/).filter(Boolean);
+  assert.ok(words.length < 400, `checklist is ${words.length} words`);
+  for (const phrase of [
+    "Paper edition",
+    "serif headline",
+    "italic word",
+    "mono labels",
+    "lisbon / new york",
+    "Launch page",
+    "purple glow",
+    "tilted screenshot",
+    "Dashboard",
+    "four KPI cards",
+    "sparklines",
+    "Dark dev tool",
+    "three features",
+    "signature move",
+    "Fade-up on scroll and hover lift do not count",
+    "swap test",
+    "competitor's logo",
+    "overcorrection",
+    "studio portfolio look",
+    "off-white",
+    "giant headline",
+    "numbered mono labels",
+    "clock in the header",
+    "slop usually is not ugly, it is every choice left on the default",
+    "prompt that rebuilds it",
+    "colour",
+    "word",
+    "light",
+    "easy to change before use",
+  ]) {
+    assert.ok(text.includes(phrase), `checklist is missing: ${phrase}`);
+  }
+  assert.ok(!/construct design|\bmcp\b|paid (?:library|asset|service)|api key|subscription/i.test(text), "no paid asset or external MCP is named");
+});
+
+test("every design skill that builds UI points at the checklist and the loader adds it to the prompt", () => {
+  const registry = readSkillRegistry(DESIGN_ROOT);
+  const names = [
+    "frontend-design", "impeccable", "unslop", "make-interfaces-feel-better", "better-design",
+    "design-taste-frontend", "extract-design-system", "ui-ux-pro-max", "replica-design",
+    "scrolltide-ai-studio", "design-critique", "design-system", "frontend-ui-engineering",
+    "kpi-dashboard-design", "data-visualization", "styleseed", "mengto-web-design", "game-studio",
+  ];
+  for (const name of names) {
+    const skill = registry.skills.find((entry) => entry.name === name);
+    assert.ok(skill, `${name} is registered`);
+    assert.equal(skill.checklist, CHECKLIST_PATH, `${name} points at the checklist`);
+  }
+  const checklist = readFileSync(`${DESIGN_ROOT}${CHECKLIST_PATH}`, "utf8");
+  const blocks = skillBlocksFor(DESIGN_ROOT, registry, [{ name: "frontend-design" }, { name: "styleseed" }]);
+  assert.ok(blocks.some((block) => block.includes(`Design checklist (${CHECKLIST_PATH})`)), "the loader adds the checklist block");
+  assert.ok(blocks.some((block) => block.includes(checklist.trim().split("\n")[0])), "the checklist text is read while the skill is loaded");
+  for (const file of ["skills/absorbed/styleseed/SKILL.md", "skills/absorbed/mengto-web-design/SKILL.md", "skills/absorbed/game-studio/SKILL.md"]) {
+    assert.ok(readFileSync(`${DESIGN_ROOT}${file}`, "utf8").includes(CHECKLIST_PATH), `${file} points at the checklist`);
+  }
+  for (const file of ["docs/design-taste-tobi.md", "skills/absorbed/styleseed/SKILL.md", "skills/absorbed/mengto-web-design/SKILL.md", "skills/absorbed/game-studio/SKILL.md"]) {
+    assert.ok(!/construct design|\bmcp\b|paid (?:library|asset|service)|api key/i.test(readFileSync(`${DESIGN_ROOT}${file}`, "utf8")), `${file} names no paid asset or external MCP`);
+  }
+  for (const skill of registry.skills.filter((entry) => entry.checklist)) {
+    assert.equal(skill.checklist, CHECKLIST_PATH);
+    assert.ok(!/construct design|\bmcp\b|paid (?:library|asset|service)|api key/i.test(JSON.stringify(skill)), `${skill.name} names no paid asset or external MCP`);
+  }
 });

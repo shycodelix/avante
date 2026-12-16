@@ -145,7 +145,8 @@ test("no paid or licence-barred dependency enters the build", () => {
   for (const entry of licences.entries) {
     if (allowed.has(entry.licence)) continue;
     const separateAgpl = entry.separateProcess === true && /AGPL/i.test(entry.licence) && (entry.paths || []).every((path) => path.startsWith("vendor/free-claude-code/"));
-    assert.ok(separateAgpl, `${entry.id} uses ${entry.licence}, which is neither allowed nor the separate-process exception`);
+    const optInGpl = entry.optIn === true && entry.licence === "GPL-3.0" && (entry.paths || []).length > 0 && (entry.paths || []).every((path) => path.startsWith("vendor/"));
+    assert.ok(separateAgpl || optInGpl, `${entry.id} uses ${entry.licence}, which is neither allowed nor an opt-in separate vendor exception`);
     if (/noncommercial|remotion/i.test(entry.licence)) assert.match(entry.note || "", /study-only/i, `${entry.id} must be study-only`);
   }
   const clipEntry = licences.entries.find((entry) => entry.id === "clipfarm");

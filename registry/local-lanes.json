@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "note": "Ava's local lane list. Provider type `local` runs on the person's own computer, not in the cloud, and never needs a card or cloud key; the API key is any text the local server ignores. Defaults follow Qwen4-35B-A3B (Apache-2.0, as stated in the guide) at http://127.0.0.1:8091/v1 with context_length matching the server --max-context. Setup paths and the guide's measured numbers are in docs/ava-local-lane.md. Untested on Shy's PC: no local server was reachable while this was written.",
+  "version": 2,
+  "note": "Ava's local lane list. Provider type `local` runs on the person's own computer, not in the cloud, and never needs a card or cloud key; the API key is any text the local server ignores. All four lanes use Qwen4-35B-A3B (Apache-2.0, as stated in the guide) at http://127.0.0.1:8091/v1 with context_length matching the server --max-context. Setup paths, VRAM needs and the guide's measured numbers are in docs/ava-local-models.md. Untested on Shy's PC: no local server was reachable while this was written.",
   "source": {
     "repo": "StephenLovino/qwen4-local-setup",
     "commit": "1b3014e56c86deee22ae50f0ade514dd4f0026ac",
@@ -9,7 +9,7 @@
   "lanes": [
     {
       "id": "local-qwen4",
-      "name": "Qwen4 35B A3B (local)",
+      "name": "Qwen4 Light (local)",
       "type": "local",
       "baseUrl": "http://127.0.0.1:8091/v1",
       "model": "Qwen4-35B-A3B",
@@ -17,6 +17,45 @@
       "vision": false,
       "apiKey": "local",
       "hint": "light",
+      "effort": "Medium",
+      "enabled": true
+    },
+    {
+      "id": "local-qwen4-xhigh",
+      "name": "Qwen4 X-High (local)",
+      "type": "local",
+      "baseUrl": "http://127.0.0.1:8091/v1",
+      "model": "Qwen4-35B-A3B",
+      "contextLength": 32768,
+      "vision": false,
+      "apiKey": "local",
+      "hint": "reasoning",
+      "effort": "High",
+      "enabled": true
+    },
+    {
+      "id": "local-qwen4-uncensored",
+      "name": "Qwen4 Uncensored (local)",
+      "type": "local",
+      "baseUrl": "http://127.0.0.1:8091/v1",
+      "model": "Qwen4-35B-A3B",
+      "contextLength": 32768,
+      "vision": false,
+      "apiKey": "local",
+      "hint": "reasoning",
+      "effort": "High",
+      "enabled": true
+    },
+    {
+      "id": "local-qwen4-basalt",
+      "name": "Qwen4 Basalt (local)",
+      "type": "local",
+      "baseUrl": "http://127.0.0.1:8091/v1",
+      "model": "Qwen4-35B-A3B",
+      "contextLength": 32768,
+      "vision": false,
+      "apiKey": "local",
+      "hint": "fast code",
       "effort": "Medium",
       "enabled": true
     }

@@ -9,6 +9,8 @@ licence: MIT
 
 Use when a page or component needs a project-specific design method instead of a generic template.
 
+Read the design checklist at `docs/design-taste-tobi.md` before you build.
+
 - Read the project's existing tokens, type, spacing, radius and motion first. Keep them unless the task changes them.
 - Pick one workflow: setup, layout, tokens, review, rendered verification or update.
 - Choose an interaction pattern from the pattern library, then state why it fits the content.

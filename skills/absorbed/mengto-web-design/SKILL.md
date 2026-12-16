@@ -9,6 +9,8 @@ licence: MIT
 
 Use when a page reads like a template: purple gradients, glass cards, emoji labels or weak hierarchy.
 
+Read the design checklist at `docs/design-taste-tobi.md` before you build.
+
 - Pick a direction from the product: editorial, industrial, playful, technical or cinematic. Name it.
 - Replace decoration with structure: a real grid, strong type scale, plain labels, one accent.
 - Design the first screen around one job; remove sections that only fill space.

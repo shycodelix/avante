@@ -29,8 +29,18 @@ export const TURN_CAP_DEFAULT = 60;
 
 /** "Working — 5 min — iteration 18/60". Minutes are whole minutes, floored. */
 export function formatWorking({ elapsedMs = 0, iteration = 0, cap = TURN_CAP_DEFAULT } = {}) {
-  const minutes = Math.max(0, Math.floor((Number(elapsedMs) || 0) / 60000));
-  return `Working — ${minutes} min — iteration ${iteration}/${cap}`;
+  const ms = Math.max(0, Number(elapsedMs) || 0);
+  const minutes = Math.floor(ms / 60000);
+  const seconds = Math.floor((ms % 60000) / 1000);
+  const elapsed = seconds ? `${minutes} min ${seconds} s` : `${minutes} min`;
+  return `Working — ${elapsed} — iteration ${iteration}/${cap}`;
+}
+
+/** Turn cap from config/env, default 60; a bad value falls back to 60. */
+export function turnCapFromConfig(config = {}, env = {}) {
+  const raw = config?.turnCap ?? config?.maxIterations ?? env?.AVANTE_TURN_CAP ?? env?.TURN_CAP ?? TURN_CAP_DEFAULT;
+  const n = Math.trunc(Number(raw));
+  return Number.isFinite(n) && n > 0 ? n : TURN_CAP_DEFAULT;
 }
 
 /** A human intent line for a tool call: what it is doing, not the tool name alone. */
@@ -163,7 +173,7 @@ export function createTelegramTurn({
       // One bubble streams by editing. Only an over-limit answer adds
       // continuation bubbles, never a second streaming bubble.
       const chunks = chunkReply(body, TELEGRAM_LIMIT);
-      await edit({ key: answerKey, messageId: existing, text: chunks[0] || body, silent: true });
+      await edit({ key: answerKey, messageId: existing, text: chunks[0] || body, silent: !final });
       for (let index = 1; index < chunks.length; index += 1) {
         await send({ key: `answer:${chatId}:${index}`, text: chunks[index], silent: true });
       }
@@ -171,7 +181,7 @@ export function createTelegramTurn({
       return existing;
     }
     const chunks = chunkReply(body, TELEGRAM_LIMIT);
-    const id = await send({ key: answerKey, text: chunks[0] || body, silent: false });
+    const id = await send({ key: answerKey, text: chunks[0] || body, silent: !final });
     for (let index = 1; index < chunks.length; index += 1) {
       await send({ key: `answer:${chatId}:${index}`, text: chunks[index], silent: true });
     }

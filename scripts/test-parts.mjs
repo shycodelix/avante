@@ -43,6 +43,8 @@ const PARTS = [
   // A cart store must be append-only, one store per cart, and hold no card.
   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
+  // R-123: wasm-opt idempotence, measured+5% budget, and opt-in bindings default.
+  { id: "guards-engine-sweep", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-engine-sweep.mjs"] },
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
   { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
   { id: "guards-media", command: "node", args: ["scripts/check-media.mjs"] },
@@ -53,7 +55,7 @@ const PARTS = [
   // speak, and the tauri proof has to name each way out.
   { id: "guards-ci", command: "node", args: ["--test", "scripts/test-ci-diagnostics.mjs"] },
   { id: "guards-skills", command: "node", args: ["scripts/sync-skills.mjs", "--check"] },
-  { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs"] },
+  { id: "guards-tests", command: "node", args: ["--test", "scripts/test-heartbeat.mjs", "scripts/test-ava-worker.mjs", "scripts/test-skills.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-git-push.mjs", "scripts/test-git-token.mjs"] },
   { id: "guards-doc", command: "node", args: ["scripts/skills-doc.mjs", "--check"] },
   { id: "guards-motion", command: "node", args: ["--test", "scripts/test-motion-gate.mjs"] },
   { id: "guards-motion-gate", command: "node", args: ["scripts/check-motion.mjs", "packages/avante-motion", "packages/avante-editorial", "packages/avante-engine/src/design"] },
@@ -62,9 +64,9 @@ const PARTS = [
   { id: "node-a", command: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[0], args: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[1] },
   { id: "node-b", command: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[0], args: node("test-engine-golden.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[1] },
   // The absorb pass: ledger, candidates, plugin manifests, shared skills router, panel, local whisper, game loop and OG cards.
-  { id: "absorb", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-absorb.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs"] },
+  { id: "absorb", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-absorb.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs"] },
   // Piece 4: Hermes lessons — agent loop, Telegram bubbles/status/pin, full access, CDP browser, secrets, learning loop.
-  { id: "hermes", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-hermes.mjs"] },
+  { id: "hermes", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-hermes.mjs", "scripts/test-ava-hermes-pass.mjs"] },
   // Piece 5: the local model lane and the picker: probe timeout, fallthrough, pinned model never swapped.
   { id: "local", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-local.mjs"] },
   // Piece 6: the night runner: mining/redaction, grill, lanes, checkpoints, never push/send/spend, dry run.

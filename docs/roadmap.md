@@ -219,6 +219,257 @@ lines, read the same way by every entry point.
 - The four invariants are each proved in the test: one key only; a number in
   range and on its step; an unknown setting or value is one clean line; defaults
   are exactly the table's.
+## R-118 — Absorb pentest-builder as an opt-in command builder (done)
+
+Goal: absorb `cicero343/pentest-builder` (GPL-3.0) whole under
+`vendor/pentest-builder` at a fixed `main` commit, keep it separate and off by
+default, and let Ava list, search and build text commands without ever running
+a command or sending traffic.
+
+- [x] **R-118.1 — vendoring**: whole tree at
+  `1b5021d36951569071ca31449fc2fdee9e3de4ae` in its own
+  `vendor/pentest-builder` folder with `LICENSE`, `AVANTE-PROVENANCE.md` and a
+  sha256 manifest in `registry/vendor-repos.json`; the sixth repo is covered by
+  `scripts/vendor-agents.mjs` and `check-absorb`.
+- [x] **R-118.2 — opt-in tool**: `/pentest list`, `/pentest search` and
+  `/pentest build` work only when `AVANTE_PENTEST_BUILDER=1`; two pure/loader
+  modules read the vendored JSON as data and never spawn a process, scan a host
+  or open a socket. A built line always prints the safety line first.
+- [x] **R-118.3 — licence guard and clean failure**: GPL-3.0 passes only as a
+  whole opt-in vendor tree (`optIn: true`), never in MIT source; missing folder
+  or missing PyYAML path returns one clean line and the engine keeps running.
+- [x] **R-118.4 — docs, guards and publish**: `docs/absorb-pentest-builder.md`,
+  property tests for the five invariants, ledger row R-118, patch set
+  `patches/absorb-pentest-builder/0001/`, pushed to master.
+
+### Decisions recorded for this pass
+
+- No speed target: no speedup claim and no before/after timing.
+- Licence ruling: GPL-3.0 allows commercial use and changes, so it passes the
+  free/open gate. Copyleft keeps the tree whole in `vendor/pentest-builder` and
+  it is never mixed into Avante's MIT source (same precedent as
+  `sculta/mcp-for-blender`). NC, ND, AGPL without a separate process and
+  proprietary licences stay refused.
+- No existing working code was deleted; the command is a thin parser, loader
+  and formatter, so the change cannot be halved.
+- The upstream interactive `pentest-builder.py` (which has `--run`) is not
+  called; the tool only reads `commands.json` and returns text.
+
+## R-119 — Absorb Hermes Agent lessons into Ava's Telegram bot, Full Access, Desktop UI and research report (done)
+
+Goal: absorb what works from `NousResearch/hermes-agent` (Nous Research, MIT),
+`ada682/hermes-telegram-userbot` (MIT) and `browser-use/browser-harness` (MIT)
+without replacing the stack, and wire the surfaces the first Hermes pass left
+as modules.
+
+- [x] **R-119.1 — Telegram bot** (`telegram-bot.js`, `ava-telegram-bot.mjs`):
+  Bot API transport for `@avanteenginebot` with an injected `fetch`; one status
+  bubble edited in place; one silent bubble per tool call with a human intent
+  line; the final answer sent once and edited in the same bubble; 20 calls per
+  5 s; the user message pinned and unpinned even on error; configurable turn
+  cap default 60 with a one-line stop summary.
+- [x] **R-119.2 — Full Access** (`full-access.js`): every run logged with
+  scrubbed output; last commands visible in chat; destructive commands need
+  one short confirm tap showing the exact command and are recorded only after
+  it; a command that needs admin on a machine we do not own stops with one
+  plain line; the four hard stops and one-cart-per-store rules are unchanged.
+- [x] **R-119.3 — Desktop UI** (`ava-desktop.js`, `examples/ava-desktop/`):
+  SESSIONS/BOTS tabs on the left, shortcuts row, session search, PINNED /
+  PROJECTS / SESSIONS / TELEGRAM chats / CRON JOBS groups, open-session left
+  accent, session tabs plus `+`, plain prompt bar, headline/bullets/inline-code
+  answers, `N files changed` card with per-file `+N -N` and a Review button
+  behind a real diff view, bottom status bar with engine/model/cache, and
+  motion on every panel change with no reduced-motion rule.
+- [x] **R-119.4 — Research report** (`ava-research.js`): public sources only;
+  headline names the sub-agent and part count; findings grouped by type with a
+  source each; dead-ends line; confidence note where proof is missing; assets
+  saved at real size; one job per sub-agent and a drip merge; breach-database,
+  password, home-address and phone-hunting requests stay out.
+- [x] **R-119.5 — proofs and publish**: `scripts/test-ava-hermes-pass.mjs`
+  13/13, existing Hermes 22/22 and desktop 5/5 still pass; ledger row R-119;
+  patch set `patches/ava-hermes/0001/` with README and base sha.
+
+### Decisions recorded for this pass
+
+- No speed target: this pass adds surfaces and has no before/after timing, so
+  no speedup is claimed. The status bubble and pin are correctness and noise
+  changes, not measured latency changes.
+- No existing working code was deleted; the change cannot be halved because
+  the bot transport, Full Access log, desktop view fields and research report
+  are each required by the brief.
+- The bot was not run against a live token or chat; the transport is injected
+  and tested with a recording fake. No browser or Python run happened here.
+- The four safety stops and the one-order-at-a-time cart rules were kept as
+  hard blocks; the new Full Access admin stop is separate from those four.
+
+## R-120 — Local model lane and real lane picker (done)
+
+Goal: give Ava a local model lane and a real lane picker for Andy's desktop chat,
+with no card, no cloud key and no paid lane. The core local lane already
+existed from R-102; this pass extends it to the four lanes in Andy's screenshot
+and adds the composer pieces.
+
+- [x] **R-120.1 — local lanes** (`registry/local-lanes.json`,
+  `local-lane.js`): four `type: "local"` lanes mirroring the screenshot —
+  Qwen4 Light, X-High, Uncensored and Basalt — all at
+  `http://127.0.0.1:8091/v1`, model `Qwen4-35B-A3B`, context `32768`, vision
+  off, any key text. Health probe `GET /v1/models` returns one line
+  `local lane off` on failure and falls through to the free lanes once, with
+  no hang and no retry loop.
+- [x] **R-120.2 — lane picker** (`local-lane.js`, `ava-desktop.js`): every lane
+  shows name, local/cloud, use hint and effort; the chosen lane shows why.
+  A pinned model is never silently swapped. The picker defaults to Basalt to
+  match the check mark in the screenshot.
+- [x] **R-120.3 — machine selector and full-access switch**: the default is
+  `this machine only`; a disconnected machine says so and the command does
+  not run. The composer Full Access switch is off by default and shows its
+  status line while on; it reuses the Hermes confirm-tap rule.
+- [x] **R-120.4 — job routing**: light chat and small one-file edits go to the
+  `light` lane; coding and complex work go to `fast code`, then `reasoning`.
+- [x] **R-120.5 — docs and proofs**: `docs/ava-local-models.md` gives the three
+  setup paths, VRAM needs, the guide's numbers on their RTX 5060 Ti 16 GB and
+  the config keys; `scripts/test-ava-local.mjs` 15/15; ledger row R-120; patch
+  set `patches/ava-local-models/0001/`.
+
+### Decisions recorded for this pass
+
+- No speed target: no speedup claim and no before/after timing. The guide's
+  133–240 tok/s on an RTX 5060 Ti 16 GB and about 30 tok/s on 8 GB are quoted
+  as the guide's numbers, not ours.
+- It is unknown whether Andy's own PC has the GPU or RAM for llama.cpp, NInfer
+  or Basalt. That is stated plainly in the docs.
+- No paid lane and no card path. A local lane refuses a non-localhost base URL.
+- R-102 already built the local lane; this pass extends it and does not
+  duplicate the probe or the offline property tests.
+
+## R-121 — Night runner: /replay, Ctrl-C report and tool-level push block (done)
+
+Goal: complete the R-103 night runner against Andy's 2026-12-15 brief. Most of
+the runner already existed; this pass adds the missing commands and hard
+safety gaps without rebuilding it.
+
+- [x] **R-121.1 — `/replay` on every chat surface**: `parseNightCommand` and
+  `applyNightCommand` accept `/replay`; `TELEGRAM_COMMANDS` and the desktop
+  composer `SLASH_COMMANDS` list `/pin`, `/night`, `/report` and `/replay`.
+  The Telegram bot answers all four from the night store and starts the worker
+  for `/night`.
+- [x] **R-121.2 — Ctrl-C writes the report**: the worker handles `SIGINT` and
+  `SIGTERM`; a running night rewrites that day's `REPORT.md` (existing report
+  kept, one `Interrupted by …; Report saved. Nothing was pushed…` line added,
+  full report if none existed), logs an `end` event and exits.
+- [x] **R-121.3 — tool-level git push block**: Claude Code login lane gets
+  `--disallowedTools Bash(git push:*)`; every lane spawn gets
+  `GIT_TERMINAL_PROMPT=0` and `GIT_ALLOW_PROTOCOL=file`, on top of the
+  `nightActionAllowed` refusal and remote-less local repos.
+- [x] **R-121.4 — proofs**: `scripts/test-ava-night.mjs` now 25/25 with
+  property tests for the interruption report and `/replay`; combined night +
+  AI CLI suite 73/73; typecheck 0; `check:guards` pass; dry run writes nothing.
+- [x] **R-121.5 — licence, ledger, patch set**: sleepytoken entry 51 in
+  `docs/ABSORB-LEDGER.md` and `registry/absorb-ledger.json` confirmed as
+  pattern absorb (MIT, commit `ec811f540f3e930d8cbba40bd40b65f4f487ceff`);
+  ledger row R-121; patch set `patches/ava-night-runner/0001/` base `d122a76a`.
+
+### Decisions recorded for this pass
+
+- R-103 already had mining, ranking, grilling, capped runs, usage-limit
+  handoff, three-failure stop, wake stop, local git task folders, worktrees
+  and dry run; R-121 extends it rather than duplicating it.
+- No speed target and no speed claim: this pass adds safety and commands, not
+  a faster night. Live agent logins were not launched in this environment.
+- Redaction, never-push/deploy/send/spend, usage-limit requeue, three-failure
+  stop and wake stop remain covered by the existing R-103 property proofs.
+
+## R-122 — Tobi design checklist and real night TODO picker (done)
+
+Goal: add Tobi's design method as a short checklist that the model reads while
+it builds UI, and fix the night miner picking a malformed TODO from test text.
+Base: `bff2c3fc`. Avante Engine and Ava only; no consumer repo touched.
+
+- [x] **R-122.1 — checklist**: `docs/design-taste-tobi.md` (under 400 words)
+  names the four default looks (paper edition, launch page, dashboard, dark dev
+  tool), the one signature move, the swap test, the studio-portfolio
+  overcorrection, the "slop usually is not ugly" line and the ship rule (code
+  plus rebuilding prompt, easy to change colour, word and light). Free and open
+  source only; no paid library, key, asset or external MCP named.
+- [x] **R-122.2 — read while building**: `registry/skills.json` marks 18 UI
+  design skills with `checklist: docs/design-taste-tobi.md`;
+  `skillBlocksFor` in `skill-load.js` reads that file into the prompt block
+  next to each picked design skill. `styleseed`, `mengto-web-design` and
+  `game-studio` also point at it in their `SKILL.md`.
+- [x] **R-122.3 — picker fix**: `collectTodos` skips test files, test trees
+  and fixture trees, ignores TODO/FIXME in string literals, reads only real
+  comments (and plain markers in docs), and rejects non-task text. `extractIdeas`
+  also rejects fixture refs and malformed snippets. The repo dry run no longer
+  picks `/FIXME`,`; a fixture dry run picks the one real source TODO.
+- [x] **R-122.4 — proofs and docs**: `scripts/test-design.mjs` 22/22,
+  `scripts/test-ava-night.mjs` 26/26, combined with `test-skills.mjs` 62/62;
+  typecheck 0; `check:guards` pass; embedded rebuilt and checked; ledger row
+  R-122; patch set `patches/design-taste-tobi/0001/`.
+
+### Decisions recorded for this pass
+
+- No speed target and no speed claim: this pass adds a design checklist and
+  fixes ranking, not a faster night.
+- No consumer repo was edited; Shy site stays untouched.
+- The checklist is short enough to read on every UI build.
+
+## R-123 — Engine sweep: Binaryen 134, bindings deploy, three.js r187 (done)
+
+Goal: put measured size numbers on a weekly engine sweep with three small
+changes. Base: `ebbe2e97`. Avante Engine plus a two-commit site patch set; no
+consumer import path changed.
+
+- [x] **R-123.1 — Binaryen 134**: `.github/workflows/{engine,ci}.yml` download
+  `binaryen-version_134.a-x86_64-linux.tar.gz` from its GitHub release (SHA-256
+  checked) and add `bin/` to PATH. `scripts/build-avante.sh` runs wasm-opt
+  `-Oz --enable-bulk-memory --enable-nontrapping-float-to-int` on the raw
+  module and bindings pair; `scripts/optimize-wasm.mjs` prints raw/gzip before
+  and after. Measured raw 88,971 -> 77,558 bytes (-12.83%), gzip 35,891 ->
+  34,470 bytes (-3.96%) and bindings 189,789 -> 131,156 bytes (-30.89%), gzip
+  63,333 -> 56,306 bytes (-11.10%); gzip is Node `gzipSync(level 9)`.
+  `crates/avante-engine/wasm-budget.json` tightened to measured +5%:
+  raw 79.6/35.4 kB, bindings 134.5/57.8 kB.
+- [x] **R-123.2 — bindings deploy**: browser desk/Room 07 flows and all four
+  motion profiles (`low`, `balanced`, `high`, `ultra`) made no `/avante/pkg/`
+  request; the only caller path was `createEngine`'s default first rung
+  (`BindingsBackend`/`loadBindings`). Nothing shipped depends on it: the raw
+  module is the deployed fallback. The site patch removes `public/avante/pkg/`
+  from the site and its export, makes `createEngine({ bindings: true })` the
+  explicit opt-in, keeps the Rust `bindings` feature, `BindingsBackend` and
+  every consumer import shim, and rewrites the site smoke to drive the raw ABI.
+  Site export is 190 KB smaller; `test-avante-deploy.mjs` proves
+  "no page requests `/avante/pkg/`" and `workbench-browser.mjs` records the
+  network entries per profile. The bindings pair stays built and committed
+  upstream for item 1 and the opt-in feature, but is not deployed by the site.
+- [x] **R-123.3 — three.js r187**: site package/lock bump `three` ^0.180.0 ->
+  ^0.187.0; `build:export` exit 0. Bundle (out/, all files): 82,635.2 KB raw /
+  53,185.8 KB gzip -> 82,684.3 KB raw / 53,197.9 KB gzip; JS chunks 1,876.7 KB
+  raw / 564.9 KB gzip -> 1,925.8 KB raw / 576.6 KB gzip (+49.1 KB raw, +11.7 KB
+  gzip). After removing the pair the final out is 82,471.9 KB raw / 53,130.2 KB
+  gzip and JS 1,898.8 KB / 570.8 KB. Cloud-browser load of the desk had 0
+  console errors and 0 `/avante/` network entries; local Playwright could not
+  launch in this sandbox (missing GLib/X11 libraries), so the full flow suite
+  runs in CI on the pushed patch set. No new drawing or renderer code.
+- [x] **R-123.4 — proofs and docs**: `node --test scripts/test-engine-sweep.mjs`
+  4/4 (re-running wasm-opt changes committed raw/bindings by <2%; budget equals
+  measured +5%; default path requests no `/avante/pkg/`; consumer shims intact),
+  `--wasm-opt` budget check pass, `check:avante` pass, smoke pass, embedded
+  build/check pass, typecheck 0, site `build:export`/`check-export`/smoke/
+  `test-avante-deploy` pass. No speed target; size only. Ledger row R-123;
+  patch sets `patches/engine-sweep-2026-12-16/` base `ebbe2e97` (site base
+  `f9bd9724`).
+
+### Decisions recorded for this pass
+
+- Bindings stay as an upstream source feature and opt-in artifact; they are no
+  longer committed to the site export. No consumer import changed.
+- The gzip numbers use Node `gzipSync(level 9)`, the same measure as
+  `check-wasm-budget.mjs`; CLI `gzip -9` gives 35,414 -> 34,141 raw and
+  63,155 -> 55,761 bindings.
+- three.js r187 is kept: export, checks and desk console are green; the full
+  browser flow suite is left to CI because this sandbox lacks browser shared
+  libraries. Andy should merge the site patch set on `shycodelix-site` base
+  `f9bd9724` after CI confirms the flows.
 
 ## Earlier passes
 

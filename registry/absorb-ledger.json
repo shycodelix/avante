@@ -834,9 +834,9 @@
       "licenseSha256": null,
       "licenseBytes": null,
       "what": "Qwen4 local setup guide: three paths (llama.cpp with Unsloth GGUF, NInfer, Basalt), VRAM needs, and guide-measured numbers on RTX 5060 Ti 16 GB for Qwen4-35B-A3B (Apache-2.0 as stated in the guide).",
-      "taken": "Setup notes, VRAM needs and attributed guide numbers quoted in docs/ava-local-lane.md; informed registry/local-lanes.json defaults (baseUrl http://127.0.0.1:8091/v1, model Qwen4-35B-A3B, context 32768) and the local lane brief.",
+      "taken": "Setup notes, VRAM needs and attributed guide numbers quoted in docs/ava-local-models.md; informed registry/local-lanes.json defaults (baseUrl http://127.0.0.1:8091/v1, model Qwen4-35B-A3B, context 32768) and the local lane brief.",
       "skipped": "No LICENSE file at the pinned commit (HTTP 404), so NOASSERTION and study-only; no guide text or script copied. The lane is untested on Shy's PC: no local server was reachable here.",
-      "speed": "The guide's own numbers on its RTX 5060 Ti 16 GB are quoted as the guide's numbers in docs/ava-local-lane.md; no measurement here and no before/after claim.",
+      "speed": "The guide's own numbers on its RTX 5060 Ti 16 GB are quoted as the guide's numbers in docs/ava-local-models.md; no measurement here and no before/after claim.",
       "copied": []
     },
     {
@@ -850,7 +850,7 @@
       "licenseSha256": "f7c6d76768cf5bdcd8fbc9f4df6b040789ed9802707e49987dd8357a6bd92759",
       "licenseBytes": 1081,
       "what": "sleepytoken: night runner — mine notes/issues/sessions, rank ideas, pick, grill into SPEC.md, build in capped runs, hand over at limits, save with local git checkpoints and REPORT.md, wake 07:30 Manila.",
-      "taken": "Workflow and safety rules adapted into packages/avante-engine-sdk/src/night-runner.js, scripts/lib/night-store.mjs, scripts/lib/night-lanes.mjs, scripts/lib/night-sources.mjs, scripts/ava-night-worker.mjs, scripts/ava-night.mjs, docs/ava-night-runner.md and commands /pin, /night, /report.",
+      "taken": "Workflow and safety rules adapted into packages/avante-engine-sdk/src/night-runner.js, scripts/lib/night-store.mjs, scripts/lib/night-lanes.mjs, scripts/lib/night-sources.mjs, scripts/ava-night-worker.mjs, scripts/ava-night.mjs, docs/ava-night-runner.md and commands /pin, /night, /report, /replay; R-121 adds the Ctrl-C report path and the tool-level git push block.",
       "skipped": "No code copied; the Rust binary, clap CLI, TOML config, obsidian/npm packaging, usage-budget parsers for each agent, desktop notifications and animation replay player not ported. Live agent CLIs were not run here.",
       "speed": "Not about speed; no before/after claim.",
       "copied": []

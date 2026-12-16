@@ -67,18 +67,21 @@ const change = engine.pace(frameMs); // null, or { tier, label }
 
 ## Artifacts
 
-Two modules are shipped, and they are not interchangeable:
+Two modules are built, and they are not interchangeable. Since R-123 the raw
+module is the deployed artifact; the bindings pair is an opt-in source feature
+(not served under `/avante/pkg/`, and `createEngine({ bindings: true })` is the
+explicit way to try it).
 
 | Path | Built with | Imports | Used as |
 | --- | --- | --- | --- |
-| `public/avante/avante_engine.wasm` | `cargo build` (no features) | none | second rung: instantiated with `{}`, read through typed views |
-| `public/avante/pkg/avante_engine_bg.wasm` + `pkg/avante_engine.js` | `cargo build --features bindings` then `wasm-bindgen --target web` | 2 (`__wbindgen_*`) | first rung: `Avante` class, typed arguments |
+| `public/avante/avante_engine.wasm` | `cargo build` (no features), then `wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int` | none | only rung: instantiated with `{}`, read through typed views |
+| `public/avante/pkg/avante_engine_bg.wasm` + `pkg/avante_engine.js` | `cargo build --features bindings`, `wasm-bindgen --target web`, same wasm-opt pass | 2 (`__wbindgen_*`) | opt-in first rung: `Avante` class, typed arguments |
 
 `scripts/build-avante.sh` builds both, copies the raw one before the bindings
-build overwrites the target path, generates the glue, and stamps the pair. The
-`bindings` feature is what keeps the wasm-bindgen imports out of the raw module;
-without it the raw artifact could not be instantiated with an empty import
-object, and the fallback chain would be a lie.
+build overwrites the target path, generates the glue, runs Binaryen 134 over
+both, and stamps the pair. The `bindings` feature is what keeps the wasm-bindgen
+imports out of the raw module; without it the raw artifact could not be
+instantiated with an empty import object, and the fallback chain would be a lie.
 
 `scripts/smoke-avante.mjs` instantiates the generated glue in Node and drives a
 world (spawn, fire, uncounted query, respawn, throttle, state, cartridge, free),

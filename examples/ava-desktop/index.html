@@ -14,9 +14,10 @@
         <div class="wbtns" aria-hidden="true"><button type="button">_</button><button type="button">□</button><button type="button" class="x">×</button></div>
       </header>
       <div class="wbody">
-        <nav class="ava-tabs" role="tablist" aria-label="Ava views" id="tabs"></nav>
         <div class="ava-layout">
-          <aside class="ava-rail" aria-label="Sessions">
+          <aside class="ava-left" aria-label="Sessions and bots">
+            <nav class="ava-tabs" role="tablist" aria-label="Ava views" id="tabs"></nav>
+            <div class="ava-shortcuts" id="shortcuts" aria-label="Shortcuts"></div>
             <label class="ava-search">
               <span>Search sessions</span>
               <input id="session-search" type="search" placeholder="project, chat, title…" autocomplete="off" />
@@ -24,6 +25,22 @@
             <div id="rail"></div>
           </aside>
           <section class="ava-main" id="main">
+            <div class="ava-session-tabs">
+              <div class="ava-session-tab-list" id="session-tabs" role="tablist" aria-label="Open sessions"></div>
+              <button type="button" class="ava-new-tab" id="new-session-tab" aria-label="New session">+</button>
+            </div>
+            <section class="ava-card ava-chat" aria-label="Ava answer">
+              <div id="answer"></div>
+              <form class="ava-prompt" id="prompt-bar">
+                <input id="prompt-input" type="text" placeholder="Ask Ava…" autocomplete="off" aria-label="Ask Ava" />
+                <label class="ava-full-access"><input id="full-access" type="checkbox" /> Full access</label>
+                <button type="submit">Send</button>
+              </form>
+              <div class="ava-machine-chips" id="machine-chips" aria-label="Machines"></div>
+            </section>
+            <section class="ava-card" aria-label="Files changed" id="changes-card">
+              <div id="changes"></div>
+            </section>
             <div class="ava-grid">
               <section class="ava-card" aria-label="Scheduled jobs">
                 <h2>Cron jobs</h2>
@@ -37,8 +54,8 @@
                 </label>
                 <p class="ava-sendrow" id="send-row"></p>
               </section>
-              <section class="ava-card" aria-label="File diff">
-                <h2>File diff</h2>
+              <section class="ava-card" aria-label="File diff" id="diff-card">
+                <h2>Diff review</h2>
                 <div id="diff"></div>
               </section>
               <section class="ava-card" aria-label="Live status">
@@ -53,6 +70,7 @@
           </section>
         </div>
       </div>
+      <footer class="ava-statusbar" id="status-bar" aria-label="Engine status"></footer>
     </section>
   </main>
   <script type="module" src="./ava-desktop.js"></script>

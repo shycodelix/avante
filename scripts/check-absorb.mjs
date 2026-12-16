@@ -120,8 +120,14 @@ export function checkAbsorb() {
     const separateProcess = entry.separateProcess === true
       && /AGPL/i.test(String(entry.licence))
       && Array.isArray(entry.paths) && entry.paths.every((prefix) => prefix.startsWith("vendor/free-claude-code/"));
-    if (RESTRICTED_ABSORB_LICENCES.includes(entry.licence)) fail(`licenses.json has restricted licence ${entry.licence} on ${entry.id}`);
-    if (!isPermissiveAbsorbLicence(entry.licence) && !separateProcess) fail(`licenses.json has non-permissive licence ${entry.licence} on ${entry.id}`);
+    // An opt-in GPL-3.0 part stays whole under vendor/ and is never mixed into
+    // Avante's MIT source; its registry row must say optIn: true.
+    const optInCopyleft = entry.optIn === true
+      && entry.licence === "GPL-3.0"
+      && Array.isArray(entry.paths) && entry.paths.length > 0
+      && entry.paths.every((prefix) => prefix.startsWith("vendor/"));
+    if (RESTRICTED_ABSORB_LICENCES.includes(entry.licence) && !optInCopyleft) fail(`licenses.json has restricted licence ${entry.licence} on ${entry.id}`);
+    if (!isPermissiveAbsorbLicence(entry.licence) && !separateProcess && !optInCopyleft) fail(`licenses.json has non-permissive licence ${entry.licence} on ${entry.id}`);
   }
   for (const key of copied.keys()) {
     const repo = key.split("@")[0];

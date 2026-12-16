@@ -31,12 +31,22 @@ export function loadSkillMarkdown(registry, name, { root = DEFAULT_ROOT } = {}) 
   return { skill, markdown: readFileSync(path, "utf8") };
 }
 
+/** Read a checklist file once for a picked skill; empty when it is missing. */
+function checklistBlock(root, path) {
+  if (!path) return "";
+  const full = resolve(root, path);
+  if (!full.startsWith(resolve(root)) || !existsSync(full)) return "";
+  return `Design checklist (${path}) — read it while you build UI:\n${readFileSync(full, "utf8")}`;
+}
+
 /** The prompt block for one or more picked skills, Markdown unchanged. */
 export function skillBlocksFor(root, registry, picks = []) {
   const blocks = [];
   for (const pick of picks) {
     const { skill, markdown } = loadSkillMarkdown(registry, pick.name, { root });
     blocks.push(skillPromptBlock(skill, markdown));
+    const checklist = checklistBlock(root, skill.checklist);
+    if (checklist) blocks.push(checklist);
   }
   return blocks;
 }

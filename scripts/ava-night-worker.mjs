@@ -39,6 +39,7 @@ import {
   renderDoneMd,
   renderGrillMd,
   renderNotesMd,
+  renderInterruptReport,
   renderReportMd,
   renderSpecMd,
   renderTaskMd,
@@ -287,6 +288,8 @@ export async function startNightWorker({ home = HOME } = {}) {
   mkdirSync(join(home, ".avante"), { recursive: true });
   let running = false;
   let current = null;
+  let activeConfig = null;
+  let activeDay = null;
   const storeFor = (config = {}) => createNightStore({ out: { ...NIGHT_DEFAULTS, ...config }.out, home });
   const finish = (reply) => { try { reply(); } catch { /* socket closed */ } };
 
@@ -327,12 +330,14 @@ export async function startNightWorker({ home = HOME } = {}) {
             running = true;
             current = null;
             const config = { ...NIGHT_DEFAULTS, ...(request.config || {}) };
+            activeConfig = config;
+            activeDay = manilaStamp(Date.now());
             const wakeAt = nextWakeAt(Date.now(), config.wake);
             send({ ok: true, started: true, wakeAt, line: `night started: wake ${config.wake} Asia/Manila (${new Date(wakeAt).toISOString()}); out ${config.out}; no push, no send, no spend` });
             runRealNight({ config, root: config.root || ROOT, home })
               .then((result) => { current = result.ended; })
               .catch((error) => { current = `error: ${String(error?.message || error).slice(0, 200)}`; })
-              .finally(() => { running = false; });
+              .finally(() => { running = false; activeConfig = null; activeDay = null; });
           } else if (request.op === "close") {
             if (running) { send({ ok: false, error: "a night is running; close after it ends" }); continue; }
             send({ ok: true, closed: true });
@@ -353,7 +358,24 @@ export async function startNightWorker({ home = HOME } = {}) {
   const { port } = server.address();
   writeFileSync(PORT_FILE, `${JSON.stringify({ pid: process.pid, port, out: NIGHT_DEFAULTS.out, started: new Date().toISOString() })}\n`);
   console.log(`ava-night-worker: listening on 127.0.0.1:${port}`);
-  process.on("SIGTERM", () => process.exit(0));
+  const stop = (signal, code = 0) => {
+    if (running) {
+      try {
+        const cfg = { ...NIGHT_DEFAULTS, ...(activeConfig || {}) };
+        const store = createNightStore({ out: cfg.out, home });
+        const day = activeDay || manilaStamp(Date.now());
+        const reportPath = join(store.nightDir(day), "REPORT.md");
+        const existing = existsSync(reportPath) ? readFileSync(reportPath, "utf8") : "";
+        store.rewriteReport(day, renderInterruptReport({ day, wake: cfg.wake, existing, signal, at: Date.now(), lanes: [] }));
+        store.appendEvent(day, { type: "end", reason: `interrupted (${signal})` });
+      } catch { /* the signal path still exits */ }
+    }
+    try { if (existsSync(PORT_FILE)) unlinkSync(PORT_FILE); } catch { /* gone */ }
+    try { server.close(); } catch { /* closed */ }
+    process.exit(code);
+  };
+  process.on("SIGINT", () => stop("SIGINT"));
+  process.on("SIGTERM", () => stop("SIGTERM"));
   return { server, port };
 }
 

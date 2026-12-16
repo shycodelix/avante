@@ -22,6 +22,18 @@ export function isPermissiveAbsorbLicence(spdx) {
   return PERMISSIVE_ABSORB_LICENCES.includes(String(spdx || "").trim());
 }
 
+/** Copyleft licences allowed only for a whole, opt-in vendor part, never in MIT code. */
+export const COPYLEFT_VENDOR_LICENCES = Object.freeze(["GPL-3.0"]);
+
+export function isCopyleftVendorLicence(spdx) {
+  return COPYLEFT_VENDOR_LICENCES.includes(String(spdx || "").trim());
+}
+
+/** A whole vendor tree may be permissive, or a copyleft part that opts in and stays separate. */
+export function isWholeVendorAbsorbLicence(spdx) {
+  return isPermissiveAbsorbLicence(spdx) || isCopyleftVendorLicence(spdx);
+}
+
 function nonEmptyString(value) {
   return typeof value === "string" && value.trim().length > 0;
 }

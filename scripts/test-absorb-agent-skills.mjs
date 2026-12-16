@@ -51,14 +51,14 @@ function seeded(seed) {
   };
 }
 
-test("all five vendored trees match their pinned sha256 manifests and provenance", () => {
-  assert.equal(vendorRegistry.repos.length, 5);
+test("all six vendored trees match their pinned sha256 manifests and provenance", () => {
+  assert.equal(vendorRegistry.repos.length, 6);
   assert.deepEqual(verifyVendorRepos(), []);
   for (const entry of vendorRegistry.repos) {
     assert.match(entry.commit, /^[0-9a-f]{40}$/);
     assert.equal(entry.branch, "main");
     assert.match(entry.repo, /^https:\/\/github\.com\//);
-    assert.ok(["MIT", "Apache-2.0"].includes(entry.licence));
+    assert.ok(["MIT", "Apache-2.0"].includes(entry.licence) || (entry.licence === "GPL-3.0" && entry.optIn === true));
     assert.equal(entry.count, Object.keys(entry.files).length);
     const licence = readFileSync(join(entry.folder, entry.licenseFile));
     assert.equal(sha256(licence), entry.licenseSha256);
@@ -139,7 +139,7 @@ test("property: mutating a skill's repo, licence or path is rejected", () => {
 test("invariant: a repo with a non-permissive licence is refused", () => {
   const base = vendorRegistry.repos[0];
   const refused = [
-    "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "CC-BY-ND-4.0", "GPL-3.0", "AGPL-3.0", "LGPL-3.0",
+    "CC-BY-NC-4.0", "CC-BY-NC-SA-4.0", "CC-BY-ND-4.0", "AGPL-3.0", "LGPL-3.0",
     "LicenseRef-Proprietary", "BUSL-1.1", "NOASSERTION", "LicenseRef-Remotion",
   ];
   for (const licence of refused) {
@@ -152,6 +152,9 @@ test("invariant: a repo with a non-permissive licence is refused", () => {
   for (const licence of ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"]) {
     assert.doesNotThrow(() => validateVendorRegistry({ repos: [{ ...base, licence }] }));
   }
+  // GPL-3.0 passes the free/open gate only as a whole opt-in vendor part.
+  assert.throws(() => validateVendorRegistry({ repos: [{ ...base, licence: "GPL-3.0" }] }), /optIn: true/);
+  assert.doesNotThrow(() => validateVendorRegistry({ repos: [{ ...base, licence: "GPL-3.0", optIn: true }] }));
 });
 
 test("property: any licence that bans commercial use or changes is refused", () => {
@@ -240,10 +243,10 @@ test("CLI /skills lists the full registry and loads Markdown as-is", () => {
   assert.ok(block.includes("Multi-dimensional code review"));
 });
 
-test("the inventory document covers all five repos and the vendor registry check stays green", () => {
-  const doc = `${readFileSync("docs/absorb-agent-skills.md", "utf8")}\n${readFileSync("docs/absorb-youtube-research.md", "utf8")}`;
+test("the inventory documents cover all six repos and the vendor registry check stays green", () => {
+  const doc = `${readFileSync("docs/absorb-agent-skills.md", "utf8")}\n${readFileSync("docs/absorb-youtube-research.md", "utf8")}\n${readFileSync("docs/absorb-pentest-builder.md", "utf8")}`;
   for (const name of vendorRegistry.repos.map((entry) => entry.name)) assert.ok(doc.includes(`vendor/${name}`), name);
-  for (const repo of ["anthropics/claude-quickstarts", "wshobson/agents", "anthropics/knowledge-work-plugins", "addyosmani/agent-skills"]) {
+  for (const repo of ["anthropics/claude-quickstarts", "wshobson/agents", "anthropics/knowledge-work-plugins", "addyosmani/agent-skills", "cicero343/pentest-builder"]) {
     assert.ok(doc.includes(repo), `inventory names ${repo}`);
   }
 });
