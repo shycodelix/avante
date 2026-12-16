@@ -251,6 +251,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ab3ddfa)
 - rebuild the avante engine (63c9ce5)
 - rebuild the avante engine (9e3dc8d)
 - rebuild the avante engine (0ff2951)
@@ -650,6 +651,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- shy site publishes to Vercel and Freebuff Sites only (817b0b1)
 - record last good clipfarm pin and passing checks (d489501)
 - record clipfarm re-vendor pin and CI failure (a7dc3ac)
 - record chunk A ledger row and embedded sync (a2ad0b8)
@@ -856,4 +858,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1294 commits scanned -->
+<!-- 1296 commits scanned -->
