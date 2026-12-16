@@ -12,7 +12,7 @@
     "smoke": "node scripts/smoke-avante.mjs",
     "smoke:sdk": "node scripts/smoke-sdk.mjs",
     "procgen:report": "node scripts/procgen-report.mjs",
-    "procgen:check": "node scripts/procgen-report.mjs --seed 24301 --radius 4 --check",
+    "procgen:check": "node scripts/procgen-report.mjs --seed 24301 --radius 4 --check && node --test scripts/test-procgen-wasm.mjs",
     "manifest": "node scripts/sync-avante.mjs --write",
     "sync": "node scripts/sync-avante.mjs",
     "sync:check": "node scripts/sync-avante.mjs --check && node scripts/sync-avante.mjs --pins",
