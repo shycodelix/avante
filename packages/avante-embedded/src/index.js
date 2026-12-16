@@ -63,6 +63,7 @@ export * from "./fcc.js";
 export * from "./artifacts.js";
 export * from "./sandbox.js";
 export * from "./world-absorb.js";
+export * from "./netcode.js";
 export * from "./editor-tools.js";
 export * from "./asset-maps.js";
 export * from "./video-edit.js";

@@ -707,6 +707,36 @@ The licence test now verifies local files and reference pins without temporary
 downloads. The generated ledger counts whole trees separately from references.
 Halving this change would remove required upstream files.
 
+## R-128 — Networking and Godot CI, chunk C of 3 (verified on branch)
+
+Chunk C closes the game, 3D and audio absorb list: links 68–70 of
+`registry/absorb-ledger.json`. Links 68–69 are the two Unity networking
+repos and link 70 is godot-ci.
+
+| Link | Part and licence | Result |
+| --- | --- | --- |
+| 68 | `vendor/mirror` (MIT) | Whole tree at `ff17fbdad17d`, optIn: Unity/.NET not installed, build skipped |
+| 69 | `vendor/fishnet` (Apache-2.0) | Whole tree at `9de55ee581bf`, optIn: Unity/.NET not installed, build skipped |
+| 70 | `vendor/godot-ci` (MIT) | Whole tree at `22a1d65c9eeb`, optIn: Godot/export templates/Butler not installed, build skipped |
+
+The two networking repos' ideas are reimplemented independently in
+`packages/avante-engine-sdk/src/netcode.js` behind the `AVANTE_NETCODE`
+flag or `createWorld(scene, { netcode: true })`: server-authoritative tick
+and input sequencing, message framing, lag compensation, interest/visibility
+management and snapshot interpolation. The default game and Streamer Room
+never enable the flag, and `save()` is unchanged. godot-ci's project and
+export-preset checklist and headless export plan are adapted independently in
+`scripts/godot-ci-check.mjs`; no new workflow was added. The three vendor
+trees keep their own licences, provenance, ignored upstream files (force-added
+with `git add -f`) and sha256 manifests. No vendor code entered Avante MIT
+source, and no files were adapted from restricted licences. Builds were
+skipped because the toolchains are absent, not faked. Verified on branch
+`roadmap/game-chunk-c`: vendor check 19/19, `npm run check:absorb` 42/42,
+chunk C test 10/10, `test-parts absorb` 85/85, related suites 93 passed with
+1 skipped, typecheck exit 0, licence and embedded checks passed. No speed
+target; no before/after claim. Details and invariant proofs:
+`docs/absorb-game-chunk-c.md`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
