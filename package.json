@@ -72,7 +72,9 @@
     "ask": "node scripts/ava-ask.mjs",
     "self-improve": "node scripts/ava-self-improve.mjs",
     "self-develop": "node --test --test-reporter=spec scripts/test-ava-self-develop.mjs",
-    "parity": "node --test --test-reporter=spec scripts/test-ava-parity-1-thread-memory.mjs scripts/test-ava-parity-2-watch-schedule.mjs scripts/test-ava-parity-3-apps.mjs scripts/test-ava-parity-4-browse-shop.mjs scripts/test-ava-parity-5-workspots.mjs scripts/test-ava-parity-6-voice.mjs scripts/test-ava-parity-7-desktop.mjs"
+    "parity": "node --test --test-reporter=spec scripts/test-ava-parity-1-thread-memory.mjs scripts/test-ava-parity-2-watch-schedule.mjs scripts/test-ava-parity-3-apps.mjs scripts/test-ava-parity-4-browse-shop.mjs scripts/test-ava-parity-5-workspots.mjs scripts/test-ava-parity-6-voice.mjs scripts/test-ava-parity-7-desktop.mjs",
+    "docs:check": "node scripts/api-types-doc.mjs --check && node --test scripts/test-docs-demos.mjs",
+    "demos": "node scripts/run-demos.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

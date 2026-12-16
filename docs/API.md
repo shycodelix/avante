@@ -1,7 +1,7 @@
 # API
 
 The SDK's public surface. Every entry point below is a package export; the
-types live beside them in `packages/avante-engine-sdk/types/`.
+types live beside them in `packages/avante-engine-sdk/types/`. The declarations generated from those types are in [`API-TYPES.md`](API-TYPES.md).
 
 ## Entry points
 
