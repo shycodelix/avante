@@ -1,0 +1,41 @@
+{
+  "temperaments": {
+    "temperament": [
+      {
+        "id": "12edo",
+        "name": "12 equal temperament",
+        "period": "C/B# C#/Db D Eb/D# E/Fb F/E# F#/Gb G G#/Ab A Bb/A# B/Cb",
+        "highlighting": "2 2 1 2 2 2 1",
+        "chromaticMap": "1 1 1 1 1 1 1 1 1 1 1 1"
+      },
+      {
+        "id": "19edo",
+        "name": "19 equal temperament",
+        "period": "C/Bx C#/Dbb Db/Cx D D#/Ebb Eb/Dx E/Fbb E#/Fb F/Ex F#/Gbb Gb/Fx G G#/Abb Ab/Gx A A#/Bbb Bb/Ax B/Cbb B#/Cb",
+        "highlighting": "2 1 2 1 2 2 1 2 1 2 2 1",
+        "chromaticMap": "2 1 2 1 2 2 1 2 1 2 2 1"
+      },
+      {
+        "id": "22edo",
+        "name": "22 equal temperament",
+        "period": "C ^C vC# C# D Eb ^Eb vE E F Gb ^Gb vG G Ab ^Ab vA A Bb ^Bb vB B",
+        "highlighting": "3 1 3 1 3 1 1 3 1 3 1 1",
+        "chromaticMap": "3 1 3 1 3 1 1 3 1 3 1 1"
+      },
+      {
+        "id": "26edo",
+        "name": "26 equal temperament",
+        "period": "C C# Cx Db D D# Ebb Eb E E# Fb F F# Fx Gb G G# Gx Ab A A# Bbb Bb B B# Cb",
+        "highlighting": "2 2 3 1 3 2 2 2 2 3 2 2",
+        "chromaticMap": "2 2 3 1 3 2 2 2 2 3 2 2"
+      },
+      {
+        "id": "31edo",
+        "name": "31 equal temperament",
+        "period": "C Dbb C# Db C## D Ebb D# Eb D## E Fb E# F Gbb F# Gb F## G Abb G# Ab G## A Bbb A# Bb A## B Cb B#",
+        "highlighting": "2 3 3 2 3 2 3 2 3 3 2 3",
+        "chromaticMap": "2 3 3 2 3 2 3 2 3 3 2 3"
+      }
+    ]
+  }
+}

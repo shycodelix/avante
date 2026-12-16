@@ -59,6 +59,18 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Day and night city maps, 1k, used as the scene environment.
 
+## Audio
+
+### Tired traveler on the way to home
+
+- Licence: CC-BY-3.0
+- Licence text: https://creativecommons.org/licenses/by/3.0/
+- Source: https://freemusicarchive.org/music/Andrew_Codeman/Fall_Trajectory/Andrew_Codeman_Fall_Trajectory_01_Tired_traveler_on_the_way_to_home
+- Copyright: Andrew Codeman, Fall Trajectory (2018)
+- Modified: no
+- Added: 2026-12-16
+- Note: Riffusion test recording, excerpts and spectrograms retained as shipped upstream. Attribution and licence are embedded in the original MP3.
+
 ## Libraries
 
 ### affectui
@@ -473,6 +485,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 5c13111d4589f0a2b0ea7fb07837776ab714230b in vendor/godot-voxel with its MIT LICENSE.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Godot/SCons module toolchain not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
 
+### helio-fm/helio-sequencer
+
+- Licence: GPL-3.0
+- Licence text: https://raw.githubusercontent.com/helio-fm/helio-sequencer/a458d9505bf4b020ded6c21407183bb2fee43fcd/LICENSE
+- Source: https://github.com/helio-fm/helio-sequencer
+- Copyright: Peter Rudenko and contributors
+- Modified: no
+- Added: 2026-12-16
+- Note: Whole opt-in tree at a458d9505bf4b020ded6c21407183bb2fee43fcd under vendor/helio-sequencer. App icon by Valery Davletbaev, docs, translations and logotypes under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Other icons under OFL and CC BY. CC0 metronome by Ludwig Peter Müller. See the upstream README for credits.
+
 ### Infinigen
 
 - Licence: BSD-3-Clause
@@ -553,6 +575,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-15
 - Note: Vendored whole at commit 1b5021d36951569071ca31449fc2fdee9e3de4ae in vendor/pentest-builder with its GPL-3.0 LICENSE and AVANTE-PROVENANCE.md. Copyleft: it stays whole under vendor/, is off by default, and no file from it enters or mixes with Avante MIT source.
 
+### riffusion/riffusion-hobby
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/riffusion/riffusion-hobby/94c29abbdc1de60b3e03131715ea8c3da12bd933/LICENSE
+- Source: https://github.com/riffusion/riffusion-hobby
+- Copyright: Hayk Martiros and Seth Forsgren, 2022
+- Modified: no
+- Added: 2026-12-16
+- Note: Whole opt-in tree at 94c29abbdc1de60b3e03131715ea8c3da12bd933 under vendor/riffusion-hobby. The diffusers helper in riffusion/external retains its Apache 2.0 notice. Audio test fixtures are credited separately.
+
 ### Rune
 
 - Licence: MIT
@@ -572,6 +604,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (MCP job shape, per-clip fix pattern). Ideas only; no code copied.
+
+### suno-ai/bark
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/suno-ai/bark/f4f32d4cd480dfec1c245d258174bc9bde3c2148/LICENSE
+- Source: https://github.com/suno-ai/bark
+- Copyright: Suno, Inc.
+- Modified: no
+- Added: 2026-12-16
+- Note: Whole opt-in tree at f4f32d4cd480dfec1c245d258174bc9bde3c2148 under vendor/bark.
 
 ### Unity-MCP
 

@@ -7,6 +7,7 @@
    asset map maths. Every property is checked against the tree.
    --------------------------------------------------------------------------- */
 
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -69,10 +70,17 @@ function seeded(seed) {
   };
 }
 
-test("licence gate: 63 ledger rows, chunk A URLs, full commits, pinned licence hashes", () => {
-  assert.equal(ABSORB_LINK_COUNT, 63);
+// Only the pins travel with reference-only links. No temporary downloads in CI.
+const REFERENCE_LICENCES = {
+  54: [6947, "e605cc73271ce3612bf8d304aea45d571a7451131d29fea535fb26c1e4d69bc5"],
+  58: [34502, "5576a91fe9ee4b3ebc0c6e527144449711e497594a93830e2bd7206424910d7b"],
+  59: [15050, "e4d93fcf2c76ae7c5bd02bdf69ab4b6f8598aea7aff620095d0b2c1f2894b947"],
+  60: [4250, "c1c6abfc203f76d5fce85c77dd051ff2d8b92d75a398903bf49caebdb4fef79a"],
+};
+
+test("licence gate: chunk A URLs, full commits and pinned licences verify offline", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ledger.rows.length, 63);
+  assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
   assert.ok(PERMISSIVE_ABSORB_LICENCES.includes("Zlib"), "zlib is permissive in this pass");
   assert.ok(licences.allowed.includes("Zlib"));
   for (const [link, repo, commit, spdx] of CHUNK) {
@@ -85,10 +93,13 @@ test("licence gate: 63 ledger rows, chunk A URLs, full commits, pinned licence h
     assert.match(row.taken, /no (?:vendor )?code copied|no copied files|no laigter source copied/i);
     assert.deepEqual(row.copied, [], "whole vendor trees are not adapted into MIT files");
     assert.equal(row.speed, "Not about speed; no before/after claim.");
-    if (row.licenseFile) {
-      const raw = readFileSync(join("/tmp/absorb-lic", `${repo.replace("/", "__")}__${row.licenseFile}`));
-      assert.equal(row.licenseUrl, `https://raw.githubusercontent.com/${repo}/${commit}/${row.licenseFile}`);
-      assert.equal(row.licenseSha256.length, 64);
+    if (link === 56) continue; // No licence at that commit.
+    assert.equal(row.licenseUrl, `https://raw.githubusercontent.com/${repo}/${commit}/${row.licenseFile}`);
+    if (REFERENCE_LICENCES[link]) {
+      assert.deepEqual([row.licenseBytes, row.licenseSha256], REFERENCE_LICENCES[link]);
+    } else {
+      const raw = readFileSync(join(ROOT, row.vendored, row.licenseFile));
+      assert.equal(row.licenseSha256, createHash("sha256").update(raw).digest("hex"));
       assert.equal(row.licenseBytes, raw.length);
     }
   }

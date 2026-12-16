@@ -678,6 +678,28 @@ it bumps eframe to 0.38.1 while `Cargo.toml` still pins egui 0.31, so
   GitHub repo is not archived or deleted by this pass; Andy archives it after
   this report.
 
+## R-127 — Audio repositories, chunk B of 3 (in progress)
+
+After R-125, links 64–67 cover the four audio repositories. R-126 updated
+Clipfarm separately. Chunk C remains queued.
+
+Run `npm run audio` to list the available parts. Choose one to read its
+catalogue offline. Append the ID in the last column to select one preset.
+
+| Link | Part and licence | In-place lookup | Example |
+|---|---|---|---|
+| 64 | `vendor/bark` (MIT) | 271 speaker prompts with NPZ paths and history IDs | `npm run audio -- bark v2/en_speaker_1` |
+| 65 | BespokeSynth (GPLv3 code) | Link only. No free licence found for the Franklin Gothic fonts in `resource/frabk.ttf` and `resource/frabk_m.ttf`. The whole tree stays out. | [Upstream](https://github.com/BespokeSynth/BespokeSynth/tree/a2bf4b611381f7c94d5dc37dbdde6d96e30e517d) |
+| 66 | `vendor/helio-sequencer` (GPLv3) | 157 scales with ascending steps in 12, 19, 22, 26 or 31 divisions per octave | `npm run audio -- helio-sequencer 12/Ionian` |
+| 67 | `vendor/riffusion-hobby` (MIT) | Five spectrogram seeds and six masks with native dimensions | `npm run audio -- riffusion-hobby agile` |
+
+Each part keeps its own licence and provenance. The [absorb ledger](ABSORB-LEDGER.md)
+gives the exact commits. The CLI checks SHA-256 before reading each preset.
+It uses local data only. No upstream code runs or enters the MIT source.
+Helio's two submodule revisions are recorded in `registry/vendor-repos.json`.
+No submodules, model weights or inference dependencies were downloaded.
+This pass covers catalogue access and scale conversion. It has no speed target.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

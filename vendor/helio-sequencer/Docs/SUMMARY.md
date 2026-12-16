@@ -1,0 +1,18 @@
+# Summary
+- [Intro](readme.md)
+  - [Release Notes](changelog.md)
+---
+- [Getting Started](getting-started.md)
+  - [Microtonal Setup](microtonal-setup.md)
+  - [Polymetric Setup](polymetric-setup.md)
+  - [Aleatoric Setup](aleatoric-setup.md)
+---
+- [Tips and Tricks](tips-and-tricks.md)
+  - [Refactoring](refactoring.md)
+  - [Parametric Modifiers](parametric-modifiers.md)
+  - [Command Palette](command-palette.md)
+---
+- [Configs](configs.md)
+  - [Hotkeys](hotkeys.md)
+---
+- [Troubleshooting](troubleshooting.md)
