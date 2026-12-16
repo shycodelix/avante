@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor Mirror, FishNet and godot-ci for chunk C (cccebce)
 - add game and 3D-world chunk A (links 52-63) (95fd152)
 - record R-124 free assets and guard the ledger (bec883e)
 - add Tobi design checklist and fix the night TODO picker (6fe22e2)
@@ -251,6 +252,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (12ee262)
 - rebuild the avante engine (ab3ddfa)
 - rebuild the avante engine (63c9ce5)
 - rebuild the avante engine (9e3dc8d)
@@ -652,6 +654,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - shy site publishes to Vercel and Freebuff Sites only (817b0b1)
+- record R-128 chunk C ledger row and embedded sync (bbd4afe)
 - record last good clipfarm pin and passing checks (d489501)
 - record clipfarm re-vendor pin and CI failure (a7dc3ac)
 - record chunk A ledger row and embedded sync (a2ad0b8)
@@ -858,4 +861,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1296 commits scanned -->
+<!-- 1301 commits scanned -->
