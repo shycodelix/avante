@@ -188,6 +188,37 @@ skills through the existing skill registry and picker.
 - The Rust desktop shell was not changed; Desktop OS chat reads the same skill
   registry through `ava-desktop.js`.
 
+## R-116 — Ava part 12: settings control (done)
+
+Goal: let Ava change a setting because Andy asked, show what changed in one line,
+and change only that — with the setting list and its values in data, not in `if`
+lines, read the same way by every entry point.
+
+- [x] **R-116.1 — the table**: `registry/settings.json` holds six settings
+  (theme, accent, text size, sounds, transparency, blur), each with an id, label,
+  type (`enum`/`bool`/`number`), default, group and the bounds its type needs.
+- [x] **R-116.2 — the shared module**: `packages/avante-engine-sdk/src/settings.js`
+  is file-free so the Telegram bot, Desktop OS chat, CLI, API and the Rust app
+  import the same `assertSchema`, `defaults`, `coerce`, `applySetting`,
+  `describeChange`, `renderSettings` and `parseSettingRequest`.
+- [x] **R-116.3 — the CLI**: `scripts/ava-settings.mjs` (`list`, `get`, `set`,
+  `say "<message>"`, `--check`) and the thin node loader; state in
+  `memory/settings.json` (gitignored, per-user).
+- [x] **R-116.4 — docs, tests, patch**: `docs/ava-settings.md`,
+  `scripts/test-ava-settings.mjs` (10/10, wired into the `cores` part), ledger row
+  R-116, patch set `patches/ava-parity/0010/`.
+
+### Decisions recorded for this pass
+
+- No speed target: settings control is not a hot path; no before/after claim.
+- New module and its table; nothing existing was safe to delete, so the change
+  cannot be halved (+517 / −1 over 7 files).
+- Two bugs the property tests caught were fixed before commit, each with the test
+  that now fails before and passes after: a no-digit string that coerced to `0`,
+  and the `"big"` synonym swallowing a relative `"bigger"`.
+- The four invariants are each proved in the test: one key only; a number in
+  range and on its step; an unknown setting or value is one clean line; defaults
+  are exactly the table's.
 ## R-118 — Absorb pentest-builder as an opt-in command builder (done)
 
 Goal: absorb `cicero343/pentest-builder` (GPL-3.0) whole under

@@ -9,3 +9,6 @@
 # Internal handover notes: public repository, never committed.
 .internal/
 /site-rb/
+
+# Per-user runtime settings state, written by scripts/ava-settings.mjs.
+memory/settings.json
