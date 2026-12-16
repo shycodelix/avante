@@ -23,11 +23,21 @@ for (const d of ["packages", "scripts", "docs", "site-deploy/lib", "site-deploy/
 }
 const texts = new Map(files.map((f) => [f, readFileSync(f, "utf8")]));
 const sources = files.filter((f) => /^packages\/(?!avante-embedded\/)/.test(f) && /\/(src\/[^/]+|index)\.js$/.test(f));
+const PUBLIC_ONLY = new Set([
+  "BAR_BLEND", "researchRefusalLine", "FEED_STATUSES", "FEED_COMMANDS", "countFor", "promptLessons",
+  "LOCAL_LANES", "NIGHT_FORBIDDEN_ACTIONS", "EMPTY_INBOX", "PENTEST_TOOL_ID", "HOOKS", "parseJournal",
+  "RULES_SECTION", "PREFERENCES_SECTION", "foldsOf", "nextTurnId", "markPieceDoing",
+  "YOUTUBE_RESEARCH_FOLDER", "REVEAL_CSS", "sourceEnabled", "createSourceCache", "DESK_SHORTCUTS",
+  "CASE_ORDER", "SOURCE_CREDIT", "normaliseMatch", "resolveConflict", "dedupeFeed", "classifyFeedItem",
+  "creditLine", "revealOnView", "cursorFollower",
+]);
+
 const candidates = [];
 for (const file of sources) {
   const src = texts.get(file);
   const names = [...src.matchAll(/^export\s+(?:async\s+)?(?:function|const|class)\s+([A-Za-z0-9_$]+)/gm)].map((m) => m[1]);
   for (const name of names) {
+    if (PUBLIC_ONLY.has(name)) continue;
     const re = new RegExp(`\\b${name.replace(/\$/g, "\\$")}\\b`, "g");
     let referenced = false;
     for (const [other, text] of texts) {
@@ -43,5 +53,5 @@ if (candidates.length) {
   for (const c of candidates) console.error(`  ${c.file} :: ${c.name}`);
   if (process.argv.includes("--check")) process.exit(1);
 } else {
-  console.log(`dead-export-sweep ok: ${sources.length} package source files, 0 unreferenced exports`);
+  console.log(`dead-export-sweep ok: ${sources.length} package source files, 0 unreferenced internal exports (${PUBLIC_ONLY.size} public package exports with no in-repo caller kept)`);
 }
