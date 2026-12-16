@@ -248,6 +248,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0ff2951)
 - rebuild the avante engine (8b6cb2a)
 - rebuild the avante engine (6a84ea5)
 - rebuild the avante engine (a28e46a)
@@ -644,6 +645,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- correct R-122 test counts (c806636)
 - R-122 ledger row, patch set and embedded rebuild (50045bc)
 - R-121 ledger row, patch set and embedded rebuild (7f8ddd2)
 - R-120 ledger row, patch set and embedded rebuild (d122a76)
@@ -805,4 +807,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1224 commits scanned -->
+<!-- 1227 commits scanned -->
