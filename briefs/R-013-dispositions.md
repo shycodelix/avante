@@ -67,7 +67,7 @@ capture, not this pass's.
 |---|---|---|---|
 | 37 | `open` | Not done/blocked on toolchain: the app already shows per-stage `duration_ms` and live elapsed/ETA, but there is no explicit time-to-first-cut or render-time-per-minute readout; adding and proving it needs a Rust build, and `cargo` is not installed in this environment. No check ran. | `crates/clipfarm-core` can time it; the desk shows it. |
 | 38 | `done` | Clipfarm `91c56a8`: `docs/presets/{high-retention-zoom,gaming-highlights,minimal-editorial}.json` match `docs/edit-plan-v1.schema.json` field names and the Rust values in `crates/clipfarm-core/src/style_profile.rs` (fourth built-in Split-Screen stays Rust-only); `docs/EDIT-PLAN-v1.md` points at them; gate `node --test scripts/test-r013.mjs` 3/3 exit 0 (preset section). `cargo` not installed, so no Rust test ran. No speed target. | The type exists (R-009); the three presets and the doc do not. |
-| 39 | EDL diff and undo | `open` | The EDL writer exists; the diff view does not. |
+| 39 | `open` | `crates/clipfarm-core/src/undo.rs` already has undo/redo snapshots with unit tests, but there is no EDL diff function or diff view in `clipfarm-app`; adding one needs a Rust build and `cargo` is not installed. No check ran. | The EDL writer exists; the diff view does not. |
 | 40 | Loudness normalisation to -14 LUFS, bitrate and fps | `open` | Export path. |
 | 41 | Batch queue with progress, cancel, failure line | `open` | Desk job list. |
 | 42 | A five-second before/after demo | `open` | Needs a real clip set. |
