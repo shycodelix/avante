@@ -567,7 +567,6 @@ Status: `[x]` checks ran and passed; one hardware target read is open (R-124.5).
 - A real-GPU frame-time read of `/room` at 390 and 1440 (the cloud preview has
   no GPU; native dpr 2 puts Room 07 at 12/3 fps there even though its own draw
   is 0.32/0.27 ms with 5 calls). No asset, licence or skill is missing.
-- Freemilk is published by Andy himself, not by this pass.
 
 ### Standing-rule notes
 
