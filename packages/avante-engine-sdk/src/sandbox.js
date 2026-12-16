@@ -27,6 +27,7 @@
    --------------------------------------------------------------------------- */
 
 import { buildWorldGraph as buildGraph, isWorldGraphEnabled } from "./world-absorb.js";
+import { createNetcodeSession, isNetcodeEnabled } from "./netcode.js";
 
 /** The scene format this build reads. */
 export const SCENE_FORMAT = "avante.space";
@@ -214,7 +215,10 @@ const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 export function createWorld(sceneInput = null, options = {}) {
   const worldGraphOn = options.worldGraph === true
     || (options.worldGraph === undefined && isWorldGraphEnabled(options.env));
+  const netcodeOn = options.netcode === true
+    || (options.netcode === undefined && isNetcodeEnabled(options.env));
   let worldGraph = null;
+  let netcode = null;
   const bus = createBus();
   let scene = null;
   let unbind = [];
@@ -328,9 +332,17 @@ export function createWorld(sceneInput = null, options = {}) {
       worldGraph = buildGraph(graphOptions);
       return worldGraph;
     },
+    /** Netcode session behind the flag/factory; null when it is off. */
+    get netcode() { return netcode; },
+    createNetcode(netcodeOptions = {}) {
+      if (!netcodeOn) return null;
+      netcode = createNetcodeSession(netcodeOptions);
+      return netcode;
+    },
   };
 
   if (sceneInput) world.load(sceneInput);
   if (worldGraphOn) world.buildWorldGraph(options.worldGraphOptions || {});
+  if (netcodeOn) world.createNetcode(options.netcodeOptions || {});
   return world;
 }

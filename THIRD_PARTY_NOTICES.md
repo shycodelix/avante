@@ -385,6 +385,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 
 ## Code
 
+### abarichello/godot-ci
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/abarichello/godot-ci/22a1d65c9eeb61b560cf3b1782a0c8d553d54333/LICENSE
+- Source: https://github.com/abarichello/godot-ci
+- Copyright: BARICHELLO
+- Modified: no
+- Added: 2026-12-16
+- Note: Whole opt-in tree at 22a1d65c9eeb61b560cf3b1782a0c8d553d54333 under vendor/godot-ci. Export checklist and headless export planning adapted independently into scripts/godot-ci-check.mjs; no new workflow added and no vendor code copied into Avante MIT source.
+
 ### AICommand
 
 - Licence: Unlicense
@@ -465,6 +475,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only.
 
+### FirstGearGames/FishNet
+
+- Licence: Apache-2.0
+- Licence text: https://raw.githubusercontent.com/FirstGearGames/FishNet/9de55ee581bffffa08ae91f378b9bc0b08d518d8/LICENSE.md
+- Source: https://github.com/FirstGearGames/FishNet
+- Copyright: FirstGearGames and contributors; NOTICE and THIRD PARTY NOTICE.md name MIT third-party components
+- Modified: no
+- Added: 2026-12-16
+- Note: Whole opt-in tree at 9de55ee581bffffa08ae91f378b9bc0b08d518d8 under vendor/fishnet, including LICENSE.md, NOTICE and THIRD PARTY NOTICE.md. Networking ideas are reimplemented independently in netcode.js; no vendor code is copied into Avante MIT source.
+
 ### Free Claude Code
 
 - Licence: AGPL-3.0-only
@@ -524,6 +544,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Vendored whole at commit 8750c537e6c8f95806ba709e2ae5d940fd51bff3 in vendor/wavefunctioncollapse with its MIT LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
+
+### MirrorNetworking/Mirror
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/MirrorNetworking/Mirror/ff17fbdad17dd9229a9fb1e1ffd7ee58ce33e1f8/LICENSE
+- Source: https://github.com/MirrorNetworking/Mirror
+- Copyright: Unity Technologies, Mischa, Paul, Chris, Robin, Stephen and contributors
+- Modified: no
+- Added: 2026-12-16
+- Note: Whole opt-in tree at ff17fbdad17dd9229a9fb1e1ffd7ee58ce33e1f8 under vendor/mirror. Unity networking ideas are reimplemented independently in netcode.js; no vendor code is copied into Avante MIT source.
 
 ### Open Clipper
 

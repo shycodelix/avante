@@ -44,7 +44,8 @@
     "./whisper": { "types": "./types/whisper.d.ts", "default": "./src/whisper.js" },
     "./game-studio": { "types": "./types/game-studio.d.ts", "default": "./src/game-studio.js" },
     "./og-cards": { "types": "./types/og-cards.d.ts", "default": "./src/og-cards.js" },
-    "./video-edit": { "types": "./types/video-edit.d.ts", "default": "./src/video-edit.js" }
+    "./video-edit": { "types": "./types/video-edit.d.ts", "default": "./src/video-edit.js" },
+    "./netcode": { "types": "./types/netcode.d.ts", "default": "./src/netcode.js" }
   },
   "sideEffects": false,
   "files": [

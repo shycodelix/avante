@@ -6,7 +6,7 @@
    capture tools that may not be adopted until a bundle-size check passes).
    --------------------------------------------------------------------------- */
 
-export const ABSORB_LINK_COUNT = 67;
+export const ABSORB_LINK_COUNT = 70;
 
 /** Licences that may be copied or adapted into this MIT repository. */
 export const PERMISSIVE_ABSORB_LICENCES = Object.freeze([

@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "f8d1443a2ab9c63d93cb7d7955ac9d30605017e214af88b7f16d88c89075aa92",
+    "sha256": "5de595b67e7cde500fad5812fb2ac7e956e958c7caa974cbbc37eb4a92d08293",
     "modules": [
       "index",
       "absorb-ledger",
@@ -164,6 +164,7 @@
       "media",
       "media-compute",
       "model",
+      "netcode",
       "night-runner",
       "og-cards",
       "panel",

@@ -46,3 +46,5 @@ pass.
 
 Chunks B and C stay queued after this pass. Details, checks and invariants are
 in `docs/absorb-game-chunk-a.md`.
+
+Status after R-128: all three chunks are delivered (chunk A R-125, chunk B R-127, chunk C R-128). Chunk C closes the 19-repo game/3D/audio absorb list.
