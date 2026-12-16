@@ -503,6 +503,43 @@ consumer import path changed.
   libraries. Andy should merge the site patch set on `shycodelix-site` base
   `f9bd9724` after CI confirms the flows.
 
+## R-124 — Streamer Room and GTA 6 sandbox first room (not started)
+
+Goal: finish the Streamer Room to MengTo Room 07 quality, then make it the first
+room and starting point of the GTA 6-like open-world sandbox. Repo:
+`shycodelix-site + avante`. Target files: `components/Room07.js`, `app/room/`,
+`packages/avante-engine-sdk/src/`, `skills/absorbed/`,
+`registry/absorb-ledger.json`, `docs/ABSORB-LEDGER.md`, `docs/roadmap.md`.
+Status: `[ ]` pending. The prompt for this pass was written 2026-12-16T03:26Z
+and given to Andy as one paste-ready block for this chat. No run has executed
+it yet, so nothing here is proven.
+
+- [ ] **R-124.1 — finish Room 07**: Room 07 is complete and readable at 390 and
+  1440.
+- [ ] **R-124.2 — sandbox foundation**: the sandbox has a world graph, a phone,
+  and one mission that runs from a real trigger to a real reward.
+- [ ] **R-124.3 — GTA 6 features**: the feature list is checked one by one; each
+  feature is built or listed as out of scope with a reason.
+- [ ] **R-124.4 — assets**: every asset is free or open source, with one licence
+  row per asset in the absorb ledger. Every absorbed part stays whole in its own
+  folder and keeps its own licence.
+- [ ] **R-124.5 — targets**: 35 fps at 390 and 60 fps at 1440, with no downscale
+  and no reduced-motion setting.
+
+### Needs from Andy
+
+- Free assets only; Andy's fps read at 390 and 1440; the five Room 07 skills
+  (`build-a-cyberpunk-room`, `build-readable-3d-books`,
+  `inspect-game-cartridges`, `model-retro-consoles`,
+  `animate-a-station-sign`) must be present at run time.
+
+### Decisions recorded for this pass
+
+- Not started. No work started, no consumer repo touched, no speed target.
+- No bug fixed; no property test added; this is a docs-only item.
+- The invariant is that the ledger stays machine parseable with unique ids; the
+  heartbeat guard reads it.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
