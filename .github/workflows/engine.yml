@@ -54,6 +54,14 @@ jobs:
           key: engine-${{ hashFiles('crates/avante-engine/Cargo.lock') }}
       - name: Install wasm-bindgen
         run: command -v wasm-bindgen || cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - name: Install Binaryen 134
+        run: |
+          curl -fsSL -o binaryen.tar.gz \
+            https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz
+          echo "1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd  binaryen.tar.gz" | sha256sum -c -
+          tar -xzf binaryen.tar.gz
+          echo "$PWD/binaryen-version_134.a/bin" >> "$GITHUB_PATH"
+          wasm-opt --version
       # The native tests build nothing that is committed, so they run first: a
       # compile error or a broken rule is a red run in a minute rather than a
       # rebuild that overwrites the artifacts and then fails the check after it.
@@ -71,6 +79,8 @@ jobs:
       - name: Build
         if: steps.fresh.outputs.skip != 'true'
         run: npm run build
+      - name: Check wasm-opt and the measured budget
+        run: node scripts/check-wasm-budget.mjs --wasm-opt
       - name: Stamp the Engine manifest
         run: npm run manifest
       - name: Rebuild the embedded copy

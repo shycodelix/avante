@@ -52,10 +52,10 @@ site-side workflows for the consumers' own builds.
 Published numbers, measured on the CI software renderer and in the committed
 stamp (`bash scripts/build-avante.sh`; `node scripts/check-wasm-budget.mjs`):
 
-| Measure | Value (2026-12-12) | Gate |
+| Measure | Value (2026-12-16, Binaryen 134) | Gate |
 |---|---|---|
-| Raw WASM | 88,971 bytes | `crates/avante-engine/wasm-budget.json`: ≤96 kB raw, ≤40 kB gzip |
-| Bindings WASM pair | ≤200 kB raw, ≤80 kB gzip | same file; `check-wasm-budget` fails over either |
+| Raw WASM | 77,558 bytes raw / 34,470 gzip (was 88,971 / 35,409) | `crates/avante-engine/wasm-budget.json`: ≤79.6 kB raw, ≤35.4 kB gzip (+5%) |
+| Bindings WASM pair (upstream artifact, opt-in; not deployed) | 131,156 bytes raw / 56,306 gzip (was 189,789 / 63,150) | same file: ≤134.5 kB raw, ≤57.8 kB gzip (+5%) |
 | Node suites | cargo workspace tests, 518 SDK smoke checks, the four-core proofs (`cores` part) | `npm test` (`scripts/test-parts.mjs`) |
 | Captures | sandbox at 390 + 1440, DPR 2, SwiftShader | `captures` job in `ci.yml` — a blank or rule-less frame fails |
 | Sandbox frames | `(fill: numbers)` — no frame-rate figure is claimed until the capture job prints one | — |

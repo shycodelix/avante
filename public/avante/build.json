@@ -1,7 +1,7 @@
 {
-  "bytes": 88971,
-  "budgetKb": 96,
-  "sha256": "bd2805a689869e2e87669fa70c4a9ff5784f59c80fa31a0c67ee0527798b0013",
+  "bytes": 77558,
+  "budgetKb": 84,
+  "sha256": "d4b6e577b8690efbc4d1630719beb2f77c587535d0135ff519f17db57faf307f",
   "sources": "3332facf25c4bd2d",
   "files": 25,
   "exports": [
@@ -32,8 +32,8 @@
     "memory"
   ],
   "bindings": {
-    "bytes": 189789,
-    "sha256": "f9f6088ad8b44d41e2a04085ee83465289591c16d29c07fea48d2111c70b8487",
+    "bytes": 131156,
+    "sha256": "d462edf943fdc5582a06936ff7ee7375c41301f4844985f60357eb6418633ff9",
     "glueBytes": 27727,
     "imports": [
       "__wbg___wbindgen_throw_4c88d8bf264fd984",
