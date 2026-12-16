@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add four local lanes, real picker, machine row and composer full-access switch (a71546b)
 - absorb Hermes lessons into Telegram, Full Access, desktop and research (bca3d0c)
 - vendor pentest-builder and add opt-in /pentest (91177ba)
 - vendor youtube research skills and add /research (a2dca99)
@@ -245,6 +246,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a28e46a)
 - rebuild the avante engine (a3c3487)
 - rebuild the avante engine (b80d2c6)
 - rebuild the avante engine (b8920eb)
@@ -638,6 +640,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- R-120 ledger row, patch set and embedded rebuild (d122a76)
 - R-119 ledger row, patch set and embedded rebuild (c51df97)
 - renumber pentest-builder pass to R-118 (121b4f7)
 - R-116 ledger row and patch set (ba62a17)
@@ -796,4 +799,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1213 commits scanned -->
+<!-- 1216 commits scanned -->
