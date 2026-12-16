@@ -624,6 +624,10 @@ export const SLASH_COMMANDS = [
   { id: "reframe", summary: "Reframe a video vertical 9:16 (or 16:9 / 1:1): /reframe <file or link>." },
   { id: "status", summary: "The video job queue and the latest engine status." },
   { id: "cancel", summary: "Cancel a queued or running video job: /cancel [job-id]." },
+  { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
+  { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
+  { id: "report", summary: "The latest night runner report." },
+  { id: "replay", summary: "Replay the night runner's events." },
   { id: "help", summary: "Every command, one line each, including the video-editing skill." },
   { id: "reset", summary: "Clear the session's context and every pin, back to the default." },
   { id: "clear", summary: "Wipe the scrollback, keeping the session's settings." },
@@ -1146,6 +1150,7 @@ export const TELEGRAM_COMMANDS = [
   { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
   { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
   { id: "report", summary: "The latest night runner report." },
+  { id: "replay", summary: "Replay the night runner's events." },
   { id: "clear", summary: "Reset this chat's session context." },
   { id: "reset", summary: "The same reset, by its plain-English name." },
 ];

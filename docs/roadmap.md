@@ -311,6 +311,43 @@ and adds the composer pieces.
 - R-102 already built the local lane; this pass extends it and does not
   duplicate the probe or the offline property tests.
 
+## R-121 — Night runner: /replay, Ctrl-C report and tool-level push block (done)
+
+Goal: complete the R-103 night runner against Andy's 2026-12-15 brief. Most of
+the runner already existed; this pass adds the missing commands and hard
+safety gaps without rebuilding it.
+
+- [x] **R-121.1 — `/replay` on every chat surface**: `parseNightCommand` and
+  `applyNightCommand` accept `/replay`; `TELEGRAM_COMMANDS` and the desktop
+  composer `SLASH_COMMANDS` list `/pin`, `/night`, `/report` and `/replay`.
+  The Telegram bot answers all four from the night store and starts the worker
+  for `/night`.
+- [x] **R-121.2 — Ctrl-C writes the report**: the worker handles `SIGINT` and
+  `SIGTERM`; a running night rewrites that day's `REPORT.md` (existing report
+  kept, one `Interrupted by …; Report saved. Nothing was pushed…` line added,
+  full report if none existed), logs an `end` event and exits.
+- [x] **R-121.3 — tool-level git push block**: Claude Code login lane gets
+  `--disallowedTools Bash(git push:*)`; every lane spawn gets
+  `GIT_TERMINAL_PROMPT=0` and `GIT_ALLOW_PROTOCOL=file`, on top of the
+  `nightActionAllowed` refusal and remote-less local repos.
+- [x] **R-121.4 — proofs**: `scripts/test-ava-night.mjs` now 25/25 with
+  property tests for the interruption report and `/replay`; combined night +
+  AI CLI suite 73/73; typecheck 0; `check:guards` pass; dry run writes nothing.
+- [x] **R-121.5 — licence, ledger, patch set**: sleepytoken entry 51 in
+  `docs/ABSORB-LEDGER.md` and `registry/absorb-ledger.json` confirmed as
+  pattern absorb (MIT, commit `ec811f540f3e930d8cbba40bd40b65f4f487ceff`);
+  ledger row R-121; patch set `patches/ava-night-runner/0001/` base `d122a76a`.
+
+### Decisions recorded for this pass
+
+- R-103 already had mining, ranking, grilling, capped runs, usage-limit
+  handoff, three-failure stop, wake stop, local git task folders, worktrees
+  and dry run; R-121 extends it rather than duplicating it.
+- No speed target and no speed claim: this pass adds safety and commands, not
+  a faster night. Live agent logins were not launched in this environment.
+- Redaction, never-push/deploy/send/spend, usage-limit requeue, three-failure
+  stop and wake stop remain covered by the existing R-103 property proofs.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
