@@ -8,6 +8,7 @@ Brief: plans/queued-absorb-repos.md (46 links, three batches, 2026-12-15)
 - Links: 51
 - Rows with adapted/copied files: 16
 - Ideas/reference/link-only rows: 35
+- Assets: 52
 - Rule: One row per link. Pinned commit and LICENSE read at that commit. copied lists local files adapted from that link; no copied path may appear twice, and only permissive licences may copy.
 
 | # | Repo / path | Commit | SPDX | Licence file | Taken | Skipped | Speed | Copied files |
@@ -63,3 +64,62 @@ Brief: plans/queued-absorb-repos.md (46 links, three batches, 2026-12-15)
 | 49 | `browser-use/browser-harness` | `7e378be413d4` | MIT | LICENSE | Design adapted into packages/avante-engine-sdk/src/ava-python-browser.js (pre-imported goto/click/fill/js/screenshot/state helpers, state kept across calls, CDP bridge) and scripts/ava-cdp-worker.mjs + scripts/ava-python-browser.mjs; credit in code notes and docs/ava-hermes.md. | No code copied; no Python package dependency, domain-skills corpus, telemetry, cloud browsers or video recorder. | Not about speed; no before/after claim. | — |
 | 50 | `StephenLovino/qwen4-local-setup` | `1b3014e56c86` | NOASSERTION | none at pinned commit | Setup notes, VRAM needs and attributed guide numbers quoted in docs/ava-local-models.md; informed registry/local-lanes.json defaults (baseUrl http://127.0.0.1:8091/v1, model Qwen4-35B-A3B, context 32768) and the local lane brief. | No LICENSE file at the pinned commit (HTTP 404), so NOASSERTION and study-only; no guide text or script copied. The lane is untested on Shy's PC: no local server was reachable here. | The guide's own numbers on its RTX 5060 Ti 16 GB are quoted as the guide's numbers in docs/ava-local-models.md; no measurement here and no before/after claim. | — |
 | 51 | `erkamyaman/sleepytoken` | `ec811f540f3e` | MIT | LICENSE | Workflow and safety rules adapted into packages/avante-engine-sdk/src/night-runner.js, scripts/lib/night-store.mjs, scripts/lib/night-lanes.mjs, scripts/lib/night-sources.mjs, scripts/ava-night-worker.mjs, scripts/ava-night.mjs, docs/ava-night-runner.md and commands /pin, /night, /report, /replay; R-121 adds the Ctrl-C report path and the tool-level git push block. | No code copied; the Rust binary, clap CLI, TOML config, obsidian/npm packaging, usage-budget parsers for each agent, desktop notifications and animation replay player not ported. Live agent CLIs were not run here. | Not about speed; no before/after claim. | — |
+
+## Assets (R-124)
+
+One row per asset used or shipped for the Room 07 sandbox. Every row names its source URL, licence and SHA-256.
+
+| Asset | Source | Licence | SHA-256 | Path |
+|---|---|---|---|---|
+| character-mini-male-f | https://grab3d.com/models/man-base-character/ | CC0-1.0 | `f8924920a750b3bd3e3d74207e90e0cb07c71579cd785c04634e5307db70290e` | /assets/open-world/characters/Hero.glb |
+| character-robot | https://grab3d.com/models/android/ | CC0-1.0 | `de5e37c28470d6640ee28df937eb7e545b5af88a53c17ecd351f940c68d9d90b` | /assets/open-world/characters/RobotExpressive.glb |
+| k-mini-characters-character-female-a.glb | https://grab3d.com/ | CC0-1.0 | `e45a115d596ea25b61de75ef99e0e751a7745b18be88b1a9f3a1ab77295b5218` | /assets/open-world/characters/k-mini-characters-character-female-a.glb |
+| k-mini-characters-character-female-b.glb | https://grab3d.com/ | CC0-1.0 | `8de07a9d7cc4eb20e66b69c5464cb9c39e4fc28ba8a5c8b807e89ead2a5d7012` | /assets/open-world/characters/k-mini-characters-character-female-b.glb |
+| k-mini-characters-character-female-c.glb | https://grab3d.com/ | CC0-1.0 | `194d0e198d0a967d73b87fc735311ec912f6edb06eb16dc695fc0e06d119387d` | /assets/open-world/characters/k-mini-characters-character-female-c.glb |
+| k-mini-characters-character-female-d.glb | https://grab3d.com/ | CC0-1.0 | `f17c560832759f27ba7ca14df801e5ae55e9c0ccf1084ea7797b381637e612bb` | /assets/open-world/characters/k-mini-characters-character-female-d.glb |
+| k-mini-characters-character-female-e.glb | https://grab3d.com/ | CC0-1.0 | `32a80df44089bf85be71d95213bbf508e372a60885eb0775c2b77ab743ae8fb2` | /assets/open-world/characters/k-mini-characters-character-female-e.glb |
+| k-mini-characters-character-female-f.glb | https://grab3d.com/ | CC0-1.0 | `a0ed38ee1dcd2c96fe56ea482e8cebab1ca64527e8c8fcb018df15f7509c2c90` | /assets/open-world/characters/k-mini-characters-character-female-f.glb |
+| k-mini-characters-character-male-a.glb | https://grab3d.com/ | CC0-1.0 | `226fe68df3c0033af78163fc37f8cfa24fedbee28093a32fa4ec71c6c5e17ec2` | /assets/open-world/characters/k-mini-characters-character-male-a.glb |
+| k-mini-characters-character-male-b.glb | https://grab3d.com/ | CC0-1.0 | `412d6c3b60108d0e3e30ddb10804227a089909c7f924357fdc3b323b8d246777` | /assets/open-world/characters/k-mini-characters-character-male-b.glb |
+| k-mini-characters-character-male-c.glb | https://grab3d.com/ | CC0-1.0 | `9f2132dc64922bce674731ed8afe24a3f87faa96d75cf2dc73e4c5e72364e420` | /assets/open-world/characters/k-mini-characters-character-male-c.glb |
+| k-mini-characters-character-male-d.glb | https://grab3d.com/ | CC0-1.0 | `d402ddabfa18d57d85c1386f32c0ae3caa8b37921917b992dbaefeaedcc6b583` | /assets/open-world/characters/k-mini-characters-character-male-d.glb |
+| k-mini-characters-character-male-e.glb | https://grab3d.com/ | CC0-1.0 | `afa7c7ba7ad48310127dcb2a7ed204a7abfc8a0e449d21e50a0a6cfb9d8b39c8` | /assets/open-world/characters/k-mini-characters-character-male-e.glb |
+| k-mini-characters-character-male-f.glb | https://grab3d.com/ | CC0-1.0 | `9454efe58df5c5a0b5f467cdb6fe35e7e24b36c89c4b79546d4f330d7f4c85fe` | /assets/open-world/characters/k-mini-characters-character-male-f.glb |
+| character-mini-female-e | https://grab3d.com/models/woman-base-character/ | CC0-1.0 | `ddfda70ed6cb489630c701966ad9bb0c961eb60b0d066ceec866c2ec722d4db4` | /assets/open-world/characters/q-toonshooter-runner-casual-female.glb |
+| character-mini-male-d | https://grab3d.com/models/man-in-t-shirt/ | CC0-1.0 | `cded168b3c49dfa782cc794815f6e88bd3c6dce0f40a5bea1a01ad848eda80cd` | /assets/open-world/characters/q-toonshooter-runner-casual-male.glb |
+| character-mini-female-f | https://grab3d.com/models/business-woman/ | CC0-1.0 | `80b9200e4aa9ffb940499c5c0556dc6ffa389b3fbdeae38495f1b1f6f09985ce` | /assets/open-world/characters/q-toonshooter-u-casual-male.glb |
+| character-mini-male-e | https://grab3d.com/models/hiker/ | CC0-1.0 | `bc4b76412197ee28f2f5cabfd587a3c66ec6e5f0901bf281e1ecd8d7c37374a0` | /assets/open-world/characters/q-toonshooter-u-cowboy-male.glb |
+| character-mini-female-d | https://grab3d.com/models/mechanic/ | CC0-1.0 | `e94e96256e556cdb26fe531bc85e0aee11cd14a67aa4b0426c9060467e7220e9` | /assets/open-world/characters/q-toonshooter-u-worker-male.glb |
+| city-day-1k.hdr | https://grab3d.com/ | CC0-1.0 | `7afe4c2f9700ee78c7477c53fa355463d7dda1fdede401432d6b5f9ff0a95696` | /assets/open-world/env/city-day-1k.hdr |
+| city-night-1k.hdr | https://grab3d.com/ | CC0-1.0 | `6861489f983cdc0c22435b781a3487171bd25f25f9cc52c46ac402d48e08249e` | /assets/open-world/env/city-night-1k.hdr |
+| open-world-manifest | this repository (generated manifest) | CC0-1.0 | `24f9d65bbe4d42938f5dbaeec840802b957e369c901d688bdeeb889cb956a899` | /assets/open-world/manifest.json |
+| bench-plaza.glb | https://grab3d.com/ | CC0-1.0 | `7941bb503e14ef26196720e6fbb9b33aa1327e971486ded13d864b3893394493` | /assets/open-world/props/bench-plaza.glb |
+| dumpster.glb | https://grab3d.com/ | CC0-1.0 | `04198333c204c8fce8b710a5c015a0d415fa638fec8f7d38c688f5e4b680bed9` | /assets/open-world/props/dumpster.glb |
+| hydrant-two.glb | https://grab3d.com/ | CC0-1.0 | `f7dd7e1b477d690f0c9fb49c4286d1fdec3218c2c8c144d4d684912dbf66fa49` | /assets/open-world/props/hydrant-two.glb |
+| hydrant.glb | https://grab3d.com/ | CC0-1.0 | `f7dd7e1b477d690f0c9fb49c4286d1fdec3218c2c8c144d4d684912dbf66fa49` | /assets/open-world/props/hydrant.glb |
+| prop-bench | https://grab3d.com/models/park-bench/ | CC0-1.0 | `7941bb503e14ef26196720e6fbb9b33aa1327e971486ded13d864b3893394493` | /assets/open-world/props/k-furniture-benchcushion.glb |
+| prop-bookcase | https://grab3d.com/models/grocery-shelf/ | CC0-1.0 | `ed1c5fbe2dcf31725502615171dae17fa980fc7c6625160d75fdca7a22bc10c2` | /assets/open-world/props/k-furniture-bookcaseopen.glb |
+| prop-chair | https://grab3d.com/models/wingback-chair/ | CC0-1.0 | `e4c8e160d592c58f8d78a1ff6522f9481dae6fd54610eb32f6e181b498e1a856` | /assets/open-world/props/k-furniture-chairmoderncushion.glb |
+| prop-screen | https://grab3d.com/models/television/ | CC0-1.0 | `66f38c5a8d19d56e6eb27ca16772389f7aaf650b0faf54b32e1135f6bd5f20d9` | /assets/open-world/props/k-furniture-computerscreen.glb |
+| prop-desk | https://grab3d.com/models/kitchen-counter/ | CC0-1.0 | `ecf9b62cc8548657691d129182d07b494f4c73d974cd8a5e4106c6378bce87df` | /assets/open-world/props/k-furniture-desk.glb |
+| prop-lamp | https://grab3d.com/models/harbor-lamp-post/ | CC0-1.0 | `14562546faea0858054b41f4f3b135e3dc73dc3a35f9bdb6e7d603176c55bff5` | /assets/open-world/props/k-furniture-lamproundfloor.glb |
+| mailbox.glb | https://grab3d.com/ | CC0-1.0 | `4b8312a36704e85819a530b55e0fc1c1df6a555d29ac8e95ce2889e8e729f17d` | /assets/open-world/props/mailbox.glb |
+| vending.glb | https://grab3d.com/ | CC0-1.0 | `0f1b70324d7af6ebf1251b63e578e436621d1acedf86a57c332156fac12b92c1` | /assets/open-world/props/vending.glb |
+| town-commercial-a | https://grab3d.com/models/city-block-filler/ | CC0-1.0 | `c4c99a6bef51188f27f384ee582142f202c5dda6cb92c57b4d01cbd127126ab5` | /assets/open-world/town/k-city-commercial-building-a.glb |
+| town-commercial-c | https://grab3d.com/models/cinema/ | CC0-1.0 | `5fc97c4810729eb720ad2cba5dd24f4aed4be9a68a731d0bce43543fc3b9ad90` | /assets/open-world/town/k-city-commercial-building-c.glb |
+| town-commercial-f | https://grab3d.com/models/general-store/ | CC0-1.0 | `3f38c502cf382975d41ae3ef5a1631649edda68a6e6dcc7af569bb2000e3e368` | /assets/open-world/town/k-city-commercial-building-f.glb |
+| town-skyscraper-a | https://grab3d.com/models/university-building/ | CC0-1.0 | `88e1ce8ed7a81741a9611376e4618dcf4bab31ae1c336aa7b707555407565266` | /assets/open-world/town/k-city-commercial-building-skyscraper-a.glb |
+| town-skyscraper-c | https://grab3d.com/models/bank/ | CC0-1.0 | `5f649c24b98c046064a5fd0ec7811578cc31dfff38d0b8d1dc23ba96c63d8072` | /assets/open-world/town/k-city-commercial-building-skyscraper-c.glb |
+| town-suburban-a | https://grab3d.com/models/duplex-house/ | CC0-1.0 | `1102acd6072c01103aece8a3005ea217938041bf750a3b2f46f46bcfa6be8c75` | /assets/open-world/town/k-city-suburban-building-type-a.glb |
+| town-suburban-d | https://grab3d.com/models/bungalow/ | CC0-1.0 | `7c5e03cb3cdda62eaa551c13d1e39ebd5244a8e8bd8439ff5911ad0b0d9995b2` | /assets/open-world/town/k-city-suburban-building-type-d.glb |
+| town-suburban-f | https://grab3d.com/models/garage/ | CC0-1.0 | `f0a20e30e03dddd8165156d04b3cb645204eafa7fc4bef241517404d15972b0f` | /assets/open-world/town/k-city-suburban-building-type-f.glb |
+| vehicle-city-car | https://grab3d.com/models/1990s-taxi/ | CC0-1.0 | `0e7735285c043ebb84f509f2574cb5a1dd855ed3e651a6cd7f2ad5e015b713f1` | /assets/open-world/vehicles/CityCar.glb |
+| vehicle-toy-car | https://grab3d.com/models/passenger-car/ | CC0-1.0 | `56eb725069c6291e2ea93c0d939f5f9cb18d78e196cd557da7d51eafc0bde50e` | /assets/open-world/vehicles/ToyCar.glb |
+| vehicle-ambulance | https://grab3d.com/models/1990s-suv/ | CC0-1.0 | `6de5880316e6d27e40f3294428b16a31251af6d59af2d20d7884cbb23414da99` | /assets/open-world/vehicles/k-car-ambulance.glb |
+| vehicle-box | https://grab3d.com/models/1990s-delivery-van/ | CC0-1.0 | `7dca6bd72ff67fb2fa044ae101d02e0897b7ea19fcf0a42372d9a23533b461c9` | /assets/open-world/vehicles/k-car-box.glb |
+| vehicle-sedan | https://grab3d.com/models/1990s-sedan/ | CC0-1.0 | `91e8486ffbe598da286439b9dabefbd6663a1fc33f7cc9c247b316534b5ef4b5` | /assets/open-world/vehicles/k-car-sedan.glb |
+| build-a-cyberpunk-room | https://github.com/MengTo/Skills/tree/main/agent-skills/3d/build-a-cyberpunk-room | MIT | `872b5355ec2f0dcb289ab50ad873679a1b934ea55193eaf8e7547bab99590599` | docs/room07-skills/build-a-cyberpunk-room |
+| build-readable-3d-books | https://github.com/MengTo/Skills/tree/main/agent-skills/3d/build-readable-3d-books | MIT | `7419e1e126a723e1be799a5d49b460b08a96a1c220d97a4d90d33b4f333558db` | docs/room07-skills/build-readable-3d-books |
+| inspect-game-cartridges | https://github.com/MengTo/Skills/tree/main/agent-skills/3d/inspect-game-cartridges | MIT | `e6e9fcd209baf7701cbc835190cb7907e5616d2aa3febf570a6f1e2692d647ed` | docs/room07-skills/inspect-game-cartridges |
+| model-retro-consoles | https://github.com/MengTo/Skills/tree/main/agent-skills/3d/model-retro-consoles | MIT | `0966a193c4ae22b9f4cf89960a490d735463c88b30d9000f0e3d19272556e159` | docs/room07-skills/model-retro-consoles |
+| animate-a-station-sign | https://github.com/MengTo/Skills/tree/main/agent-skills/3d/animate-a-station-sign | MIT | `d4a4770cb5223f8c72858195b5da5e7a75baac4ffe81c2b67defccb7290ee1b2` | docs/room07-skills/animate-a-station-sign |

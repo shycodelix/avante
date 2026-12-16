@@ -23,6 +23,7 @@ export function renderLedgerDoc(doc) {
   validateAbsorbLedger(doc);
   const copiedRows = doc.rows.filter((row) => (row.copied || []).length);
   const skippedRows = doc.rows.filter((row) => !(row.copied || []).length);
+  const assets = Array.isArray(doc.assets) ? doc.assets : [];
   const lines = [
     "# Absorb ledger",
     "",
@@ -34,6 +35,7 @@ export function renderLedgerDoc(doc) {
     `- Links: ${doc.rows.length}`,
     `- Rows with adapted/copied files: ${copiedRows.length}`,
     `- Ideas/reference/link-only rows: ${skippedRows.length}`,
+    `- Assets: ${assets.length}`,
     `- Rule: ${doc.rule}`,
     "",
     "| # | Repo / path | Commit | SPDX | Licence file | Taken | Skipped | Speed | Copied files |",
@@ -45,6 +47,16 @@ export function renderLedgerDoc(doc) {
       return `| ${row.link} | \`${cell(repo)}\` | \`${row.commit.slice(0, 12)}\` | ${cell(row.spdx)} | ${cell(licence)} | ${cell(row.taken)} | ${cell(row.skipped)} | ${cell(row.speed)} | ${copied} |`;
     }),
     "",
+    ...(assets.length ? [
+      "## Assets (R-124)",
+      "",
+      "One row per asset used or shipped for the Room 07 sandbox. Every row names its source URL, licence and SHA-256.",
+      "",
+      "| Asset | Source | Licence | SHA-256 | Path |",
+      "|---|---|---|---|---|",
+      ...assets.map((asset) => `| ${cell(asset.name)} | ${cell(asset.source)} | ${cell(asset.licence)} | \`${cell(asset.sha256)}\` | ${cell(asset.path || "—")} |`),
+      "",
+    ] : []),
   ];
   return lines.join("\n");
 }
