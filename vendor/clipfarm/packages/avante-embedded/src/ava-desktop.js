@@ -15,7 +15,7 @@
 
 import { scrubSecrets } from "./ava-secrets.js";
 import { diffCard } from "./cards.js";
-import { FULL_ACCESS_DEFAULT, fullAccessSwitch } from "./full-access.js";
+import { fullAccessSwitch } from "./full-access.js";
 import { machineSelector } from "./local-lane.js";
 import { manilaStamp, nextCronSlot } from "./reminders.js";
 import { desktopSkillList } from "./skills.js";
@@ -320,7 +320,7 @@ export function desktopView({
   lanes = [],
   currentModel = "",
   effort = "Auto",
-  fullAccess = FULL_ACCESS_DEFAULT,
+  fullAccess = false,
   machines = [],
   machine = "this",
   status = {},

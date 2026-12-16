@@ -202,7 +202,7 @@ export function buildHandoff({ chat = "main", goal = "", journal = "", ledger = 
   lines.push("## Done looks like", "");
   lines.push("- Every item in *What is left* is either done with a check that ran, or named as blocked.");
   lines.push("- The checks that must pass: `node --test scripts/test-ava.mjs scripts/test-ava-autonomy.mjs`, `npm run typecheck`, `node scripts/check-avante.mjs`.");
-  lines.push("- A row in `ROADMAP_LEDGER.md` marked `[x] <sha> <UTC time> <tool>` with the proof column filled in.", "");
+  lines.push("- A row in `ROADMAP_LEDGER.md` marked `[x] <sha> <time>` with the proof column filled in.", "");
 
   lines.push("## Leave alone", "");
   lines.push("- `.github/workflows/` — the push token cannot write it.");

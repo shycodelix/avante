@@ -3,10 +3,9 @@
 
    A lane with provider type `local` runs on the person's own computer, not in
    the cloud: an OpenAI-compatible server at `http://127.0.0.1:8091/v1` by
-   default, model `Qwen4-35B-A3B` (the Basalt lane, via llama.cpp/Unsloth GGUF),
-   context 32768, vision off, and any key text accepted (the local server does
-   not check it). It never needs a card or a cloud key. Basalt is the default
-   local lane for the picker and for routing.
+   default, model `Qwen4-35B-A3B`, context 32768, vision off, and any key text
+   accepted (the local server does not check it). It never needs a card or a
+   cloud key.
 
    A health probe is `GET <baseUrl>/models` with a short timeout. When it fails
    the line is `local lane off` and the caller falls through to the free lanes
@@ -34,7 +33,7 @@ export const LOCAL_DEFAULT_CONTEXT = 32768;
 export const LOCAL_ANY_KEY = "local";
 export const LOCAL_HINTS = Object.freeze(["light", "reasoning", "fast code"]);
 export const LOCAL_PRESET_ORDER = Object.freeze({
-  light: Object.freeze(["fast code", "light", "reasoning"]),
+  light: Object.freeze(["light", "fast code", "reasoning"]),
   coding: Object.freeze(["fast code", "reasoning", "light"]),
 });
 
@@ -48,12 +47,12 @@ const LOCAL_LANE_BASE = Object.freeze({
   enabled: true,
 });
 
-/** The four lanes in Andy's screenshot; all share one local server. Basalt is first, so it is the default. */
+/** The four lanes in Andy's screenshot; all share one local server. */
 export const LOCAL_LANE_PRESETS = Object.freeze([
-  Object.freeze({ id: "local-qwen4-basalt", name: "Qwen4 Basalt (local)", hint: "fast code", effort: "Medium" }),
   Object.freeze({ id: "local-qwen4", name: "Qwen4 Light (local)", hint: "light", effort: "Medium" }),
   Object.freeze({ id: "local-qwen4-xhigh", name: "Qwen4 X-High (local)", hint: "reasoning", effort: "High" }),
   Object.freeze({ id: "local-qwen4-uncensored", name: "Qwen4 Uncensored (local)", hint: "reasoning", effort: "High" }),
+  Object.freeze({ id: "local-qwen4-basalt", name: "Qwen4 Basalt (local)", hint: "fast code", effort: "Medium" }),
 ]);
 export const LOCAL_LANES = LOCAL_LANE_PRESETS;
 export const LOCAL_LANE_DEFAULT = Object.freeze({ ...LOCAL_LANE_BASE, ...LOCAL_LANE_PRESETS[0] });
