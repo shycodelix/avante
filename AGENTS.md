@@ -14,6 +14,7 @@ clipfarm take their copy from here. Read this before you change anything.
   A new dependency and its entry go in the same commit.
 - **Native resolution.** Never downscale an asset or a capture. Captures are at
   390 and 1440 wide, devicePixelRatio 2.
+- **One shared work tracker.** Read `ROADMAP_LEDGER.md` and `docs/WORK-TRACKER.md` before work. Claim one `[ ]` row as `[~] <tool> <run> <UTC time>` and push before starting. Skip `[x]` and `[~]` rows. Mark `[x] <sha> <UTC time> <tool>` only with proof that ran. Run `node scripts/check-tracker.mjs` before pushing.
 - **Small commits, clear messages.** Main stays shippable.
 
 ## The eight agent skills

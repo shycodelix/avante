@@ -98,6 +98,10 @@ Rust (`verify_secret`, `chunk_reply`, `parse_command`, the allowlist) so the
 two transports cannot drift; the transports themselves — `teloxide` long-polling
 and the site's webhook — read it rather than reimplementing it.
 
+The shared work tracker is `ROADMAP_LEDGER.md` (`docs/WORK-TRACKER.md`). Both
+the Telegram bot (`avantev2bot`) and Ava (`ava`) read it before work and claim
+one `[ ]` row as `[~] <tool> <run> <UTC time>` before starting.
+
 ## Video editing (`ava-video`)
 
 Ava's video-editing skill has its own CLI over the vendored clipfarm workspace

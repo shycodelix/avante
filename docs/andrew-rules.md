@@ -14,7 +14,7 @@ Ava, Buffy, Freebuff and the night runner all read the same list.
 - Free and open source only. No paid pack, plan, licence or Pro tier.
 - Zero downscale. Native resolution and full device pixel ratio always.
 - Compress the brief. A repeated prompt adds only what is new, and says in one line what changed.
-- One ledger item at a time, with the claim as the lock.
+- One shared work tracker: read `ROADMAP_LEDGER.md` and `docs/WORK-TRACKER.md` first. Claim one `[ ]` row as `[~] <tool> <run> <UTC time>` and push before work; skip `[x]` and `[~]` rows; mark `[x] <sha> <UTC time> <tool>` only with proof that ran; append follow-ups to Next Queue; take over a lock older than 60 minutes or with no commit in the last hour with a note.
 - Plain words. Short sentences, active voice.
 - Never blame him. Say what broke and what happens next.
 - Shy site publishes to Vercel (https://shycodelix.vercel.app) and Freebuff Sites (https://shycodelix-site-reader-motion-review-4e4c6q.freebuff.site) only. Check both. Never publish it to Freemilk.

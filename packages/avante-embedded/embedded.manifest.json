@@ -9,9 +9,9 @@
     "ROADMAP_LEDGER.md"
   ],
   "files": {
-    "docs/AVA_MEMORY.md": "7f3144229719e646424d9ebea76f9e61a1a688fdaf909af54ccb176a740d853d",
+    "docs/AVA_MEMORY.md": "b187e90bdd948e4bbfb29a0c21a716d79c524db04c4b5ff53681625dd530828d",
     "docs/ENGINE_CONTRACT.md": "365d998d3264a4b7ac1d4000d3711c6c8f59c8d5f1b0da6a0b2846d6d88d05ba",
-    "docs/ROADMAP_LEDGER.md": "32cfe99014c337d2c5243b41e19bcc5f9b517676b043b0a5cdc637d0ea4e6038",
+    "docs/ROADMAP_LEDGER.md": "99a95ba7adf25a5dec741a1cd6de10b3d88376f7e7fd2bf34da214f229695fce",
     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
     "src/absorb-ledger.js": "ed2eabb724f2a51a3b03bc31553e2157baaca5e4edc1eed82404f9c0fb011d1c",
     "src/absorb-url.js": "483e149f3f9abd980875ebf0c46fb7772d218ea0d4e731bdbd8c3b26c2f23b31",
@@ -48,7 +48,7 @@
     "src/feeds.js": "b12e578c8baf7cb283ec3078d4cae72ba754bd922ca58c4ab9de78e1c8e7e697",
     "src/full-access.js": "9ec8e9cce31611253768320daad3bee31caeeba378695fb7ccb24ac308282242",
     "src/game-studio.js": "81c269f7388031cce163b6787d5204a72f5dc002065d04fbdfe4d221c9f46556",
-    "src/handoff.js": "04af728d3236d89a1ea717d0e88e13006bc90a30cfb04d33be0cbd6845b06505",
+    "src/handoff.js": "d317e9631f66130546f3566472d41522817821e82318acdbef82568dc5ccb39c",
     "src/image.js": "72088cbaf231eb0c425806fc7e37d8d3f45877296693846175712a00681e4402",
     "src/index.js": "cfaa5565dbaf2e81077096e009a4eff2745b886a877bfde9916e6e82ce011279",
     "src/integrations.js": "43a320356c4cf12c975c98633f923c194d7350e5ed6e1ce36bec659519d89859",

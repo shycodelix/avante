@@ -42,7 +42,8 @@ jobs:
       - run: node scripts/check-licences.mjs --media
       - run: node scripts/check-media.mjs
       - run: node scripts/sync-skills.mjs --check
-      - run: node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs
+      - run: node scripts/check-tracker.mjs
+      - run: node --test scripts/test-heartbeat.mjs scripts/test-ava-worker.mjs scripts/test-tracker.mjs scripts/test-skills.mjs scripts/test-git-push.mjs scripts/test-git-token.mjs
       - run: node scripts/skills-doc.mjs --check
       - run: node --test scripts/test-motion-gate.mjs
       - run: node scripts/check-motion.mjs packages/avante-motion packages/avante-editorial packages/avante-engine/src/design

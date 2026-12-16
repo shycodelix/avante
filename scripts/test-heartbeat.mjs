@@ -7,6 +7,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 
 import { LEDGER_PATH, NEEDS_ANDY, needsAndy, nextItem, parseLedger, parseRow, pickForRow, repoName, setStatus, stamp } from "./heartbeat.mjs";
+import { TOOL_NAMES } from "./check-tracker.mjs";
 
 const row = (id, mark, needs = "—", item = "thing") =>
   `| ${id} | ${item} | shycodelix-site | \`a.js\` | \`[${mark}]\` | proof | ${needs} |`;
@@ -18,8 +19,12 @@ test("the ledger on disk parses, and every row has a valid status", () => {
   assert.equal(new Set(ids).size, ids.length, "a duplicated item id");
   for (const entry of rows) {
     assert.ok([" ", "~", "x", "!"].includes(entry.mark), `${entry.id} has status ${entry.mark}`);
-    if (entry.mark === "x") assert.match(entry.statusText, /^[0-9a-f]{7,} \d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/, `${entry.id} is done without a SHA and a time`);
-    if (entry.mark === "~") assert.match(entry.statusText, /^run \d+$/, `${entry.id} is in progress without a run id`);
+    if (entry.mark === "x") {
+      const match = /^[0-9a-f]{7,} \d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z(?:\s+(\S+))?$/.exec(entry.statusText);
+      assert.ok(match, `${entry.id} is done without a SHA and a time`);
+      if (match[1]) assert.ok(TOOL_NAMES.includes(match[1]), `${entry.id} names unknown tool ${match[1]}`);
+    }
+    if (entry.mark === "~") assert.match(entry.statusText, /^(?:run \S+|(?:freebuff|freemilk|gemini|ava|avantev2bot|codex) \S+ \d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z)$/, `${entry.id} has an invalid lock`);
   }
 });
 
@@ -57,11 +62,11 @@ test("nothing pending is a wait, not an error", () => {
 
 test("a status cell is rewritten in place, and only that cell", () => {
   const text = [row("R-001", " "), row("R-002", " ")].join("\n");
-  const claimed = setStatus(text, "R-002", "~", "run 12345");
-  assert.match(claimed.split("\n")[1], /\| `\[~\] run 12345` \|/);
+  const claimed = setStatus(text, "R-002", "~", "freebuff 12345 2026-12-11T01:20Z");
+  assert.match(claimed.split("\n")[1], /\| `\[~\] freebuff 12345 2026-12-11T01:20Z` \|/);
   assert.match(claimed.split("\n")[0], /\| `\[ \]` \|/, "the other row moved");
-  const done = setStatus(claimed, "R-002", "x", "abcdef1 2026-12-11T02:00Z");
-  assert.match(done.split("\n")[1], /\| `\[x\] abcdef1 2026-12-11T02:00Z` \|/);
+  const done = setStatus(claimed, "R-002", "x", "abcdef1 2026-12-11T02:00Z ava");
+  assert.match(done.split("\n")[1], /\| `\[x\] abcdef1 2026-12-11T02:00Z ava` \|/);
   // An id that is not in the file changes nothing.
   assert.equal(setStatus(text, "R-099", "x", "abc"), text);
 });

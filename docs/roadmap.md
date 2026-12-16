@@ -1,8 +1,11 @@
 # Roadmap
 
 Progress for the work in this repository. Every commit and push updates this
-file so Freebuff and Freemilk see the same state. The ledger in
-`ROADMAP_LEDGER.md` holds the canonical R-number row for each pass.
+file so Freebuff, Freemilk, Gemini, Ava, Avantev2bot and ChatGPT/Codex see the
+same state. The one shared work tracker is `ROADMAP_LEDGER.md`, with the rules
+in `docs/WORK-TRACKER.md` and the guard at `node scripts/check-tracker.mjs`.
+Every consumer repo's `docs/roadmap.md` links back to this ledger and syncs on
+every push.
 
 ## R-100 — Ava desktop app, everything bundled (done)
 

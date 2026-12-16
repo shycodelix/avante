@@ -10,9 +10,9 @@
    Three subcommands:
 
      plan                 what the heartbeat would take, and why it would not
-     claim <id> <run>     write `[~] run <run>` into that row
-     after <id> <sha>     write `[x] <sha> <time>` into that row, but only if the
-                          caller says a check passed
+     claim <id> <run>     write `[~] ava <run> <UTC time>` into that row
+     after <id> <sha>     write `[x] <sha> <UTC time> ava` into that row, but
+                          only if the caller says a check passed
      release <id> <why>   put a claimed row back to `[ ]`, so a dead claim
                           cannot block every later heartbeat
 
@@ -207,6 +207,15 @@ export function parseRow(line) {
   };
 }
 
+/** The run id inside a lock, for both the new grammar and legacy `run <id>`. */
+export function claimRun(row) {
+  const text = String(row?.statusText || "").trim();
+  const legacy = /^run\s+(\S+)$/.exec(text);
+  if (legacy) return legacy[1];
+  const parts = text.split(/\s+/);
+  return parts.length >= 3 ? parts[1] : null;
+}
+
 /** Every ledger row, in file order. */
 export function parseLedger(text) {
   return text
@@ -364,12 +373,12 @@ async function main(argv) {
         console.error(`heartbeat — ${id} is already done`);
         return 1;
       }
-      writeFileSync(LEDGER_PATH, setStatus(text, id, "~", `run ${value}`));
-      note(`claimed ${id} as run ${value}`);
+      writeFileSync(LEDGER_PATH, setStatus(text, id, "~", `ava ${value} ${stamp()}`));
+      note(`claimed ${id} as ava run ${value}`);
       return 0;
     }
     // `after` marks done only with a commit that landed, and a UTC time.
-    writeFileSync(LEDGER_PATH, setStatus(text, id, "x", `${value} ${stamp()}`));
+    writeFileSync(LEDGER_PATH, setStatus(text, id, "x", `${value} ${stamp()} ava`));
     note(`marked ${id} done at ${value}`);
     return 0;
   }

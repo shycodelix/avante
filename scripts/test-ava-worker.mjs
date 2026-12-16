@@ -12,7 +12,7 @@ import { NO_PASS, passPath, readClaim, reportFailure } from "./ava-worker.mjs";
 
 const ledger = [
   "| R-001 | done | shycodelix-site | `a.js` | `[x] abc1234 2026-12-11T01:00Z` | proof | — |",
-  "| R-002 | held | shycodelix-site | `b.js` | `[~] run 48691453417` | — | — |",
+  "| R-002 | held | shycodelix-site | `b.js` | `[~] ava 48691453417 2026-12-12T00:00Z` | — | — |",
   "| R-003 | free | shycodelix-site | `c.js` | `[ ]` | — | — |",
 ].join("\n");
 
@@ -24,6 +24,11 @@ test("a claim is worked only by the run that holds it", () => {
   const other = readClaim(ledger, "R-002", "111");
   assert.equal(other.ok, false);
   assert.match(other.reason, /claimed by run 48691453417/);
+});
+
+test("a legacy run lock still resolves to its run id", () => {
+  const legacy = "| R-002 | held | shycodelix-site | `b.js` | `[~] run 48691453417` | — | — |";
+  assert.equal(readClaim(legacy, "R-002", "48691453417").ok, true);
 });
 
 test("a row that is done, free or missing is refused", () => {

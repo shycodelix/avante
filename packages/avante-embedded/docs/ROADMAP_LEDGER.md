@@ -1,17 +1,25 @@
 # The roadmap ledger
 
-The only list that counts. Read it before a run; skip a row that is already `[x]`
-unless the prompt says **force**. On a pass: mark the row `[x]` with the SHA and
-the UTC time, append follow-ups to **Next Queue**, then take the next `[ ]`.
+This is the one shared work tracker every tool reads and updates. The rules are
+in `docs/WORK-TRACKER.md`; run `node scripts/check-tracker.mjs` before pushing.
+Read it before a run and skip `[x]` and `[~]` rows unless the prompt says
+**force**. Claim one `[ ]` row, push the lock before work starts, then mark it
+done with the commit SHA, UTC time, tool and the proof that ran. Append
+follow-ups to **Next Queue**. Keep one row per item.
+
+Tools: `freebuff`, `freemilk`, `gemini`, `ava`, `avantev2bot`, `codex`.
 
 Status grammar, one row per item, machine-parseable:
 
 | mark | meaning |
 |---|---|
 | `[ ]` | pending |
-| `[~] run <id>` | in progress, and that run id is the lock |
-| `[x] <sha> <time>` | done, with the commit that landed it |
+| `[~] <tool> <run> <UTC time>` | locked in progress; the row is the only lock |
+| `[x] <sha> <UTC time> <tool>` | done, with the commit and the tool; older rows before this pass keep `<sha> <UTC time>` |
 | `[!] waiting-on-andy` | needs an account, money or a secret; a heartbeat never starts it |
+
+A lock older than 60 minutes or with no commit in the last hour may be taken
+over with a note in the row and in **Next Queue**.
 
 **Never `[x]` without a check that ran.** The proof column names the command or
 the live read, not an intention.

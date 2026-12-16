@@ -10,7 +10,7 @@ start from.
 and `status.json`. **No model is asked.** The sections:
 
 - **Goal** — the text you gave, or one line that says no goal was given.
-- **What is done** — the newest ledger rows marked `[x]`, each with its commit.
+- **What is done** — the newest ledger rows marked `[x]`, each with its commit, time and tool.
 - **What is left** — the `[ ]` rows in ledger order, numbered.
 - **The files that matter** — the files those rows name, one each.
 - **Open question** — only when `status.json` has an open task with a `next`.

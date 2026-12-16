@@ -11,6 +11,17 @@ from the handover summary, the queue, the open orders, the open tasks, the
 memory file, the last sync ledger row and `git log -1`. The private prose stays
 in `.internal/`; the public file carries headings, titles and ledger rows.
 
+## Shared work tracker
+
+Ava and `@avanteenginebot` read `ROADMAP_LEDGER.md` and `docs/WORK-TRACKER.md`
+before any task, and both can update the ledger with their file/run tools. Ava
+uses the tool name `ava`; `@avanteenginebot` uses `avantev2bot`. The system
+prompt carries the tracker rule on every turn. Claim one `[ ]` row as
+`[~] <tool> <run> <UTC time>` and push before starting; skip `[x]` and `[~]`
+rows; mark `[x] <sha> <UTC time> <tool>` only with proof that ran; append
+follow-ups to Next Queue; take over a lock older than 60 minutes or with no
+commit in the last hour with a note. Run `node scripts/check-tracker.mjs`.
+
 ## The voice
 
 Short, warm, plain English. An ack first, the answer, one dry bit at the end,

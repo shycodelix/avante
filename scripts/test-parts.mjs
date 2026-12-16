@@ -24,6 +24,8 @@ const PARTS = [
   { id: "guards-avante", command: "node", args: ["scripts/check-avante.mjs"] },
   // A handoff is the first thing a fresh agent reads, so its format is a guard.
   { id: "guards-handoff", command: "node", args: ["scripts/ava-handoff.mjs", "--check"] },
+  // One shared work tracker: every row has a valid lock or a proved done mark.
+  { id: "guards-tracker", command: "node", args: ["scripts/check-tracker.mjs"] },
   // A project the prompt names must be a real one, so the store is a guard.
   { id: "guards-projects", command: "node", args: ["scripts/ava-projects.mjs", "--check"] },
   // A sign-in record and a browser profile are secrets: the gate is a guard.
@@ -83,6 +85,8 @@ const PARTS = [
   { id: "parity", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-parity-1-thread-memory.mjs", "scripts/test-ava-parity-2-watch-schedule.mjs", "scripts/test-ava-parity-3-apps.mjs", "scripts/test-ava-parity-4-browse-shop.mjs", "scripts/test-ava-parity-5-workspots.mjs", "scripts/test-ava-parity-6-voice.mjs", "scripts/test-ava-parity-7-desktop.mjs"] },
   // R-112: feeds, the local knowledge index, lessons from jobs, the self-improvement loop and its five invariants.
   { id: "self-develop", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-self-develop.mjs"] },
+  // Shared tracker proof: fail-before/pass-after, one lock, proof required, known tools only.
+  { id: "tracker", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-tracker.mjs"] },
   // R-117: image generation and editing, off until a free or local lane is ready; its four invariants.
   { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
 ];

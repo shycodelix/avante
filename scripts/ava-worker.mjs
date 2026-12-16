@@ -21,7 +21,7 @@ import { pathToFileURL } from "node:url";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
-import { LEDGER_PATH, parseLedger } from "./heartbeat.mjs";
+import { LEDGER_PATH, claimRun, parseLedger } from "./heartbeat.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
@@ -36,7 +36,7 @@ export function readClaim(text, item, runId) {
   if (!row) return { ok: false, reason: `the ledger has no row ${item}` };
   if (row.mark === "x") return { ok: false, reason: `${item} is already done` };
   if (row.mark !== "~") return { ok: false, reason: `${item} is not claimed (status ${row.mark})` };
-  const claimed = row.statusText.replace(/^run\s+/, "");
+  const claimed = claimRun(row) || row.statusText.replace(/^run\s+/, "");
   if (runId && claimed !== runId) {
     // A later claim owns the row. Working it here would be two passes on one row.
     return { ok: false, reason: `${item} is claimed by run ${claimed}, not ${runId}` };
