@@ -85,3 +85,11 @@ test("no page requests /avante/pkg/ and no consumer import path breaks", async (
   }
   assert.ok(readdirSync("lib/avante").length > 0, "consumer shims are missing");
 });
+
+test("Binaryen probes the extracted binary before GitHub applies PATH to later steps", () => {
+  const workflow = readFileSync(".github/workflows/engine.yml", "utf8");
+  const installs = workflow.matchAll(/echo "([^"]+\/bin)" >> "\$GITHUB_PATH"\n\s+(.+ --version)/g);
+  const probes = [...installs].filter(([, dir]) => dir.includes("binaryen-version_"));
+  assert.ok(probes.length > 0);
+  for (const [, dir, command] of probes) assert.equal(command, `"${dir}/wasm-opt" --version`);
+});

@@ -28,3 +28,9 @@ test("consumer drift fails CI and opens an issue on failure", () => {
   assert.match(job, /if: failure\(\)/);
   assert.match(job, /gh issue create/);
 });
+
+test("the master changelog step preserves the package version on regeneration", () => {
+  const workflow = readFileSync(".github/workflows/engine.yml", "utf8");
+  const command = workflow.match(/run: npm run changelog -- --write.*/)[0];
+  assert.ok(command.includes('--tag') && command.includes('package.json') && command.includes('.version'), command);
+});
