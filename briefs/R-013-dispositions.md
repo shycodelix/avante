@@ -65,7 +65,7 @@ capture, not this pass's.
 
 | # | item | state | where it stands |
 |---|---|---|---|
-| 37 | Time to first cut and render time per minute, on screen | `open` | `crates/clipfarm-core` can time it; the desk shows it. |
+| 37 | `open` | Not done/blocked on toolchain: the app already shows per-stage `duration_ms` and live elapsed/ETA, but there is no explicit time-to-first-cut or render-time-per-minute readout; adding and proving it needs a Rust build, and `cargo` is not installed in this environment. No check ran. | `crates/clipfarm-core` can time it; the desk shows it. |
 | 38 | `StyleProfile` as documented JSON with three presets | `open` | The type exists (R-009); the three presets and the doc do not. |
 | 39 | EDL diff and undo | `open` | The EDL writer exists; the diff view does not. |
 | 40 | Loudness normalisation to -14 LUFS, bitrate and fps | `open` | Export path. |
