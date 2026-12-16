@@ -1,7 +1,7 @@
 {
   "name": "@avante/embedded",
   "format": 1,
-  "revision": "04147673d3992450bbed81a399affb797a88f923",
+  "revision": "unpinned",
   "source": "packages/avante-engine-sdk/src",
   "documents": [
     "AVA_MEMORY.md",
@@ -11,7 +11,7 @@
   "files": {
     "docs/AVA_MEMORY.md": "7f3144229719e646424d9ebea76f9e61a1a688fdaf909af54ccb176a740d853d",
     "docs/ENGINE_CONTRACT.md": "365d998d3264a4b7ac1d4000d3711c6c8f59c8d5f1b0da6a0b2846d6d88d05ba",
-    "docs/ROADMAP_LEDGER.md": "2c56be472743d8f9f20c7bd14f5c4d0742daf6ab1327e04240877f01f1a07711",
+    "docs/ROADMAP_LEDGER.md": "32cfe99014c337d2c5243b41e19bcc5f9b517676b043b0a5cdc637d0ea4e6038",
     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
     "src/absorb-ledger.js": "ed2eabb724f2a51a3b03bc31553e2157baaca5e4edc1eed82404f9c0fb011d1c",
     "src/absorb-url.js": "483e149f3f9abd980875ebf0c46fb7772d218ea0d4e731bdbd8c3b26c2f23b31",
