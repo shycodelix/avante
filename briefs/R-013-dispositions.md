@@ -47,7 +47,7 @@ capture, not this pass's.
 | 26 | Three case studies with real numbers | `blocked: needs Andy` | Question: may the site name the real event, clip set and build, or should they stay anonymised? |
 | 27 | A 60-second showreel on the home page | `blocked: needs Andy` | Question: which footage may go public? The cut itself is clipfarm work. |
 | 28 | `done` | Site `70aa254e`: one primary action per page marked `data-cta="primary"` — home let's-talk, about let's-talk, links Open to work, work index start a project, every case study start a project, room exit door; gate `node --test scripts/test-one-cta.mjs` 7/7 exit 0, wired into `npm test`. Content choice made: the one action everywhere is a project inquiry; no speed target. | Content decision that needs his pick of the one action. |
-| 29 | Public changelog page | `open` | `CHANGELOG.md` exists in the engine; the site page reads a copy. |
+| 29 | `done` | Site `fece040a`: `/changelog` renders `data/changelog.js` generated from avante `CHANGELOG.md`, its own OG card `/og/changelog.png`, metadata/schema, sitemap entry, one primary CTA; gate `node --test scripts/test-changelog-page.mjs` 2/2 exit 0, `npm run build:export` exit 0 (31 pages), `node scripts/check-export.mjs out` exit 0, wired into `npm test`. No speed target. | `CHANGELOG.md` exists in the engine; the site page reads a copy. |
 | 30 | SEO: title, description, OG image, sitemap, one H1 | `open` | Per-route metadata in the app router; no capture needed, a build check would do. |
 
 ## 2. avante (engine)
