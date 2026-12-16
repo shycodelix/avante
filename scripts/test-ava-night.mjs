@@ -319,11 +319,11 @@ test("a local worktree branch is night/<date>-<slug>, and git push or remote is 
 
 /* ----------------------------- lanes, caps, limits, wake ----------------------------- */
 
-test("lanes are APINEX free, free OpenRouter, local and connected own logins; never paid", () => {
+test("lanes are free OpenRouter, local and connected own logins; never paid", () => {
   const basic = nightLanes();
-  assert.deepEqual(basic.map((lane) => lane.id), ["apinex-free", "openrouter-free", "local"]);
+  assert.deepEqual(basic.map((lane) => lane.id), ["openrouter-free", "local"]);
   const withLogins = nightLanes({ ownLogins: { "claude-code": true, codex: true, antigravity: false } });
-  assert.deepEqual(withLogins.map((lane) => lane.id), ["apinex-free", "openrouter-free", "local", "claude-code", "codex"]);
+  assert.deepEqual(withLogins.map((lane) => lane.id), ["openrouter-free", "local", "claude-code", "codex"]);
   assert.ok(withLogins.every((lane) => lane.free === true));
   assert.equal(nightLanes({ localUp: false }).some((lane) => lane.id === "local"), false);
   const paid = nightLanes({ lanes: [{ id: "paid-one", name: "Paid", kind: "api", free: true, tier: "paid" }] });
@@ -347,21 +347,21 @@ test("a usage limit saves NOTES.md, hands to the next lane, and returns when its
     picked: [{ key: "task-1", idea: "add a tiny night runner" }],
     runTask: async ({ lane, capMs }) => {
       runs.push({ lane: lane.id, capMs });
-      if (lane.id === "apinex-free") return { ok: false, limited: true, resetAt, elapsedMs: 2 * 60000, error: "429" };
-      if (lane.id === "openrouter-free") return { ok: true, done: true, elapsedMs: 3 * 60000, text: "done" };
+      if (lane.id === "openrouter-free") return { ok: false, limited: true, resetAt, elapsedMs: 2 * 60000, error: "429" };
+      if (lane.id === "local") return { ok: true, done: true, elapsedMs: 3 * 60000, text: "done" };
       return { ok: false, error: "unexpected lane", elapsedMs: 0 };
     },
     save: async (entry) => { saves.push(entry.reason); },
     onEvent: (event) => events.push(event),
   });
-  assert.deepEqual(runs.map((run) => run.lane), ["apinex-free", "openrouter-free"]);
+  assert.deepEqual(runs.map((run) => run.lane), ["openrouter-free", "local"]);
   assert.equal(result.ended, "finished");
   assert.equal(result.tasks[0].status, "done");
   assert.ok(saves.includes("limit"), "NOTES saved on the limit");
   assert.ok(saves.includes("done"), "DONE saved at the end");
   const limit = events.find((event) => event.type === "limit");
   assert.equal(limit.returnsBeforeWake, true);
-  assert.equal(limit.nextLane, "openrouter-free");
+  assert.equal(limit.nextLane, "local");
 });
 
 test("a lane at its limit before wake is waited for and comes back; after wake the night ends", async () => {

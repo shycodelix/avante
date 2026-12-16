@@ -22,13 +22,13 @@ const JOBS = [
 ];
 
 const BOTS = [
-  { id: "ava", name: "Ava", handle: "@ava", scope: "Everything on this desk", model: "local-qwen4" },
+  { id: "ava", name: "Ava", handle: "@ava", scope: "Everything on this desk", model: "local-qwen4-basalt" },
   { id: "ava-ops", name: "AvaOps", handle: "@avaops", scope: "Ops, run of show, broadcast", model: "glm-5.4" },
   VIDEO_SKILL_BOT,
 ];
 
 const LANES = [
-  { id: "local-qwen4", name: "Qwen4 35B A3B (local)", type: "local", hint: "light", effort: "Medium", enabled: true },
+  { id: "local-qwen4-basalt", name: "Qwen4 Basalt (local)", type: "local", hint: "fast code", effort: "Medium", enabled: true },
   { id: "glm-5.4", display: "GLM 5.4", roles: ["code-lead"], tier: "free", enabled: true },
   { id: "deepseek-v4.1", display: "DeepSeek V4.1", roles: ["deep-read"], tier: "free", enabled: true },
 ];
@@ -70,7 +70,7 @@ let tab = "sessions";
 let query = "";
 let pick = "local-qwen4-basalt";
 let reviewing = false;
-let fullAccess = false;
+let fullAccess = true;
 
 const $ = (id) => document.getElementById(id);
 

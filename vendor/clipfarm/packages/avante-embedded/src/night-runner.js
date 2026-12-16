@@ -620,7 +620,6 @@ export function dailyRoadmapHandoff({ now = Date.now(), roadmapText = "" } = {})
 /* ----------------------------- lanes and caps ----------------------------- */
 
 export const NIGHT_LANE_DEFS = Object.freeze([
-  Object.freeze({ id: "apinex-free", name: "APINEX free", kind: "api", free: true, provider: "apinex", requiresLogin: false }),
   Object.freeze({ id: "openrouter-free", name: "OpenRouter free", kind: "api", free: true, provider: "openrouter", requiresLogin: false }),
   Object.freeze({ id: "local", name: "Local lane", kind: "local", free: true, local: true, requiresLogin: false, runsOn: "person's own computer" }),
   Object.freeze({ id: "claude-code", name: "Claude Code", kind: "login", free: true, requiresLogin: true, binary: "claude" }),

@@ -9,7 +9,7 @@ installer per platform with every runtime inside it. Free and open source only.
   draws through Direct3D 12 (wgpu, with the WARP software adapter), Linux and
   macOS through OpenGL (glow).
 - **Screens**: Chat (one endless thread with memory), Sessions, Bots, Models
-  (picker with use hints, modes and effort, APINEX free-only guard), Watchers &
+  (picker with use hints, modes and effort, free-only route guard), Watchers &
   schedules, Connected apps, Settings.
 - **Desktop shell**: tray icon (pure-Rust KSNI on Linux, native on Windows and
   macOS), global hotkey (`Ctrl+Shift+Space`), desktop notifications, background

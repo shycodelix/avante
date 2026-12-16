@@ -11,6 +11,7 @@ export interface FccRoute {
   policyRole: string;
   policyModel: string;
   fccModel: string;
+  tier: "free";
   note?: string;
 }
 
@@ -35,19 +36,6 @@ export interface FccSecretProvider {
   connect: string;
 }
 
-export interface FccApinexConfig {
-  id: string;
-  name: string;
-  baseUrl: string;
-  baseUrlEnv: string;
-  keyEnv: string;
-  freePrefix: "free/";
-  requestsPerMinute: number;
-  allowanceCacheMs: number;
-  statusPath: string;
-  models: string[];
-}
-
 export interface FccConfig {
   version: number;
   note?: string;
@@ -62,7 +50,6 @@ export interface FccConfig {
     installCommand: string;
   };
   endpoints: Record<FccEndpoint, string>;
-  apinex: FccApinexConfig;
   routes: FccRoute[];
   fallbackOrder: Record<FccTask, string[]>;
   limits: {
@@ -116,26 +103,8 @@ export interface FccTurnResult {
   usage?: unknown;
   attempts: FccAttempt[];
   skipped?: FccAttempt[];
-  fallbackLine?: string;
   line: string;
   connect?: FccSecretProvider | null;
-}
-
-export interface FccApinexStatus {
-  up: boolean;
-  key: boolean;
-  keys: number;
-  status: number;
-  model: string | null;
-  route: string | null;
-  baseUrl: string;
-  allowance: number | string | null;
-  rateLimited: boolean;
-  cacheMs: number;
-  enabled?: boolean;
-  enableEnv?: string;
-  connect?: string;
-  line: string;
 }
 
 export interface FccPickerModel {
@@ -145,7 +114,7 @@ export interface FccPickerModel {
   route?: string;
   fccModel?: string;
   policyModel?: string;
-  where: "router" | "apinex" | "local";
+  where: "router" | "local";
   available: boolean;
   local?: boolean;
   line: string;
@@ -153,7 +122,6 @@ export interface FccPickerModel {
 
 export interface FccPicker {
   router: { up: boolean; line: string; models: unknown[] };
-  apinex: FccApinexStatus;
   providers: { id: string; name: string; keys: number; line: string }[];
   models: FccPickerModel[];
   local: { id: string; name: string; baseUrl: string; up: boolean; models: FccPickerModel[]; line: string }[];
@@ -166,7 +134,6 @@ export interface FccClient {
   health(): Promise<{ ok: boolean; status: number; line: string }>;
   listRouterModels(): Promise<{ ok: boolean; status: number; models: { id: string; name: string; provider: string; providerModel: string | null }[]; line: string }>;
   discoverLocal(): Promise<FccPicker["local"]>;
-  apinexStatus(input?: { task?: FccTask | null }): Promise<FccApinexStatus>;
   picker(): Promise<FccPicker>;
   turn(input?: {
     prompt?: string;
@@ -187,7 +154,7 @@ export declare const FCC_ROUTE_HINTS: readonly string[];
 
 export declare function validateFccConfig(doc: FccConfig): FccConfig;
 export declare function classifyFccTask(prompt: string): FccTask;
-export declare function fccRouteCandidates(config: FccConfig, input?: { task?: FccTask; prompt?: string; env?: Record<string, string | undefined> }): FccRoute[];
+export declare function fccRouteCandidates(config: FccConfig, input?: { task?: FccTask; prompt?: string }): FccRoute[];
 export declare function fccProviderFor(config: FccConfig, route: FccRoute): FccSecretProvider | null;
 export declare function fccSecretMap(secrets: Record<string, string | string[] | { keys?: string[] }>): Record<string, string[]>;
 export declare function fccKeysFor(secrets: Record<string, unknown>, route: FccRoute): string[];
@@ -195,10 +162,7 @@ export declare function fccSecretValues(secrets: Record<string, unknown>): strin
 export declare function fccMissingKeyLine(config: FccConfig, route: FccRoute): string;
 export declare function fccRouterDownLine(config: FccConfig): string;
 export declare function fccBaseUrl(config: FccConfig): string;
-export declare function fccApinexBaseUrl(config: FccConfig, env?: Record<string, string | undefined>): string;
-export declare function fccApinexEnabled(config: FccConfig, env?: Record<string, string | undefined>): boolean;
-export declare function fccApinexGuard(config: FccConfig, model: string): { ok: true; model: string } | { ok: false; code: "non_free_model"; model: string; line: string };
-export declare function fccApinexStatusLine(status: Partial<FccApinexStatus>): string;
+export declare function fccFreeGuard(config: FccConfig, model: string): { ok: true; model: string; tier: "free" } | { ok: false; code: "unknown_model" | "non_free_model"; model: string; line: string };
 export declare function fccEndpointRequest(config: FccConfig, input: {
   endpoint?: FccEndpoint;
   model: string;

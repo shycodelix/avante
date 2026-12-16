@@ -10,14 +10,15 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
 import {
-  classifyFccTask, createFccClient, createFccLimiter, fccApinexEnabled, fccEndpointRequest,
-  fccMissingKeyLine, fccParseResponse, fccReportLine, fccRouteCandidates, fccSecretValues,
+  classifyFccTask, createFccClient, createFccLimiter, fccEndpointRequest,
+  fccFreeGuard, fccMissingKeyLine, fccParseResponse, fccReportLine, fccRouteCandidates, fccSecretValues,
   validateFccConfig,
 } from "../packages/avante-engine-sdk/src/fcc.js";
 import { createFccSecretStore } from "./lib/fcc-secret-store.mjs";
@@ -52,20 +53,29 @@ function fakeTransport(handler) {
   return transport;
 }
 
-test("config: the fallback order is data and keeps the requested lanes", () => {
+test("config: the fallback order is data and keeps every free lane", () => {
   assert.deepEqual(config.fallbackOrder.coding, [
-    "glm-5.3-flash", "apinex-glm-5.3-flash",
-    "deepseek-v4.1-flash", "apinex-deepseek-v4.1-flash",
-    "gpt-6-luna", "apinex-gpt-6-luna",
-    "apinex-kimi-k3", "apinex-deepseek-v4-pro",
-    "muse-ember", "apinex-muse-spark",
+    "glm-5.3-flash", "deepseek-v4.1-flash", "gpt-6-luna", "muse-ember",
+  ]);
+  assert.deepEqual(config.fallbackOrder.quick, [
+    "deepseek-v4.1-flash", "glm-5.3-flash", "gpt-6-luna", "muse-ember",
+  ]);
+  assert.deepEqual(config.fallbackOrder.default, [
+    "deepseek-v4.1-flash", "gpt-6-luna", "glm-5.3-flash", "muse-ember",
+  ]);
+  assert.deepEqual(config.fallbackOrder.hard, [
+    "glm-5.3-flash", "deepseek-v4.1-flash", "gpt-6-luna", "muse-ember",
   ]);
   assert.equal(config.fallbackOrder.quick[0], "deepseek-v4.1-flash");
-  assert.equal(config.fallbackOrder.coding.at(-1), "apinex-muse-spark");
-  assert.equal(config.fallbackOrder.hard[0], "apinex-kimi-k3");
+  assert.equal(config.fallbackOrder.coding.at(-1), "muse-ember");
+  assert.equal(config.fallbackOrder.hard[0], "glm-5.3-flash");
   assert.equal(config.service.host, "127.0.0.1");
   assert.equal(config.service.port, 8082);
-  for (const route of config.routes) assert.match(route.hint, /strong|fast|cheap|local/);
+  assert.equal(config.routes.length, 4);
+  for (const route of config.routes) {
+    assert.match(route.hint, /strong|fast|cheap|local/);
+    assert.equal(route.tier, "free");
+  }
 });
 
 test("config: a bad order or a non-loopback host is refused", () => {
@@ -75,6 +85,9 @@ test("config: a bad order or a non-loopback host is refused", () => {
   const badOrder = structuredClone(config);
   badOrder.fallbackOrder.coding = ["muse-ember", "glm-5.3-flash"];
   assert.throws(() => validateFccConfig(badOrder), /GLM|Muse/);
+  const paid = structuredClone(config);
+  paid.routes[0].tier = "paid";
+  assert.throws(() => validateFccConfig(paid), /free route/);
 });
 
 test("invariant: the balanced preset is never changed by this module", () => {
@@ -89,35 +102,43 @@ test("invariant: the balanced preset is never changed by this module", () => {
   assert.equal(JSON.stringify(models), before);
 });
 
-test("invariant: FCC is the default lane and APINEX is off by default", async () => {
-  assert.equal(config.apinex.enabled, false);
-  assert.equal(fccApinexEnabled(config, {}), false);
-  assert.ok(fccRouteCandidates(config, { task: "coding" }).every((route) => route.providerId !== "apinex"));
-  const APINEX_BASE = "https://apinex.test/v1";
-  const APINEX_SECRET = "sk-apx-0123456789abcdef0123456789abcdef";
-  const env = { APINEX_API_KEY: APINEX_SECRET, APINEX_BASE_URL: APINEX_BASE };
-  const transport = fakeTransport(() => messagesReply("should not run", "free/glm-5.3-flash"));
-  const client = createFccClient({ config, secrets: {}, env, transport, ...fastClock() });
-  const status = await client.apinexStatus();
-  assert.equal(status.enabled, false);
-  assert.match(status.line, /^apinex: parked \(off by default\)/);
-  assert.equal(transport.calls.length, 0, "parked APINEX is not probed");
+test("invariant: FCC is the default lane, every route is free, and a non-free route is refused before a request", async () => {
+  assert.ok(config.routes.every((route) => route.tier === "free"));
+  assert.ok(fccRouteCandidates(config, { task: "coding" }).every((route) => route.tier === "free"));
+  assert.equal(fccFreeGuard(config, "glm-5.3-flash").ok, true);
+  const unknown = fccFreeGuard(config, "not-a-route");
+  assert.equal(unknown.ok, false);
+  assert.match(unknown.line, /not a free route/);
+  const paid = structuredClone(config);
+  paid.routes[0].tier = "paid";
+  const refused = fccFreeGuard(paid, "glm-5.3-flash");
+  assert.equal(refused.ok, false);
+  assert.match(refused.line, /only free routes are allowed/);
+  const transport = fakeTransport(() => messagesReply("should not run"));
+  const client = createFccClient({ config, secrets: {}, env: {}, transport, ...fastClock() });
   const turn = await client.turn({ prompt: "fix src/app.js", task: "coding" });
   assert.equal(turn.ok, false);
   assert.equal(turn.code, "missing_key");
   assert.match(turn.line, /no OpenRouter key/);
-  assert.equal(transport.calls.length, 0, "the default lane never sends to APINEX");
-  const pinned = await client.turn({ prompt: "fix src/app.js", task: "coding", model: "apinex-glm-5.3-flash" });
-  assert.equal(pinned.code, "apinex_disabled");
-  assert.equal(transport.calls.length, 0);
-  const enabledTransport = fakeTransport((request) => {
-    assert.ok(request.url.startsWith(APINEX_BASE));
-    return messagesReply("apinex answer", "free/glm-5.3-flash");
-  });
-  const enabled = createFccClient({ config, secrets: {}, env: { ...env, APINEX_ENABLED: "1" }, transport: enabledTransport, ...fastClock() });
-  const answered = await enabled.turn({ prompt: "fix src/app.js", task: "coding" });
+  assert.equal(transport.calls.length, 0, "the default lane sends no request without a key");
+  const keyed = createFccClient({ config, secrets: SECRETS, transport: fakeTransport(() => messagesReply("ok")), ...fastClock() });
+  const answered = await keyed.turn({ prompt: "fix src/app.js", task: "coding" });
   assert.equal(answered.ok, true);
-  assert.equal(answered.lane, "apinex");
+  assert.equal(answered.lane, "openrouter");
+});
+
+test("invariant: the removed lane name does not appear in any tracked file", () => {
+  const word = ["api", "nex"].join("");
+  let hits = [];
+  try {
+    hits = execFileSync("git", ["grep", "-il", word], { cwd: ROOT, encoding: "utf8" }).trim().split("\n").filter(Boolean);
+  } catch (error) {
+    if (error.status !== 1) throw error;
+  }
+  if (existsSync(join(ROOT, ".env.example")) && readFileSync(join(ROOT, ".env.example"), "utf8").toLowerCase().includes(word)) {
+    hits.push(".env.example");
+  }
+  assert.deepEqual(hits, []);
 });
 
 test("runtime: env provider keys reach the FCC client and child without storing them", async () => {
@@ -262,8 +283,7 @@ test("fallback: every route down ends with one plain line and a bounded attempt 
   assert.equal(result.ok, false);
   assert.equal(result.code, "all_failed");
   assert.equal(result.line.split("\n").length, 1);
-  const fccRoutes = config.routes.filter((route) => route.providerId !== config.apinex.id);
-  assert.equal(result.attempts.length, fccRoutes.length * config.limits.maxAttemptsPerModel);
+  assert.equal(result.attempts.length, config.routes.length * config.limits.maxAttemptsPerModel);
   assert.ok(result.attempts.length <= 8);
 });
 

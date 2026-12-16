@@ -12,7 +12,7 @@ caps runs by run_minutes; saves NOTES.md and hands over on usage limits,
 returns when a window resets before wake; stops an agent after three
 failures; ends at 07:30 Manila. One task folder per task with its own
 local git repo, checkpoints every run/15 min/1%, REPORT.md rewritten
-each save, never push/deploy/send/spend. Lanes: APINEX free, OpenRouter
+each save, never push/deploy/send/spend. Lanes: OLD_LANE free, OpenRouter
 free, local, connected own logins. Ledger row 51; docs/ava-night-runner.md;
 dry run verified by tests; 16 proofs.
 ---
@@ -85,7 +85,7 @@ index 000000000..cf3db3420
 +
 +- `compaction.js` context folding, `handoff.js`, `reminders.js`, `watchers.js`,
 +  `heartbeat.mjs` and `ava-worker.mjs` already exist and stay as they are.
-+- Piece 4's agent loop/telegram turn, piece 5's local lane, `fcc.js`'s APINEX
++- Piece 4's agent loop/telegram turn, piece 5's local lane, `fcc.js`'s OLD_LANE
 +  and free OpenRouter lanes, `registry/models.json` policy and `apps.js`
 +  redaction/secret rules are reused rather than duplicated.
 +- The confirm rule is the same one Hermes and sleepytoken keep: own folder or
@@ -136,7 +136,7 @@ index 000000000..cf3db3420
 +   a lane whose window resets before wake comes back, one after wake is
 +   skipped. An agent failing three times in a row is stopped for the night.
 +   Everything ends at wake.
-+6. **Lanes** — APINEX `free/` lanes, free OpenRouter lanes, the piece 5 local
++6. **Lanes** — OLD_LANE `free/` lanes, free OpenRouter lanes, the piece 5 local
 +   lane, and the person's own Claude Code / Codex / Antigravity logins when
 +   connected. Never a paid lane.
 +7. **Save** — one folder per task with its own local git repo (`.git`), local
@@ -170,7 +170,7 @@ index 000000000..cf3db3420
 +- `dry run: mined N idea snippet(s) -> M ranked; would pick "…"`
 +- `dry run: would create ~/.avante/night/2026-12-15/<slug>/ with TASK.md,
 +  GRILL.md, SPEC.md, NOTES.md, DONE.md and REPORT.md (own local git repo)`
-+- `dry run: would run on apinex-free, openrouter-free, local; run cap 90 min;
++- `dry run: would run on old-lane-free, openrouter-free, local; run cap 90 min;
 +  ends at 07:30 Asia/Manila`
 +- `dry run: no files written, no commands run, no push, no deploy, no send, no
 +  spend`
@@ -825,7 +825,7 @@ index 000000000..8548d44f7
 +/* ----------------------------- lanes and caps ----------------------------- */
 +
 +export const NIGHT_LANE_DEFS = Object.freeze([
-+  Object.freeze({ id: "apinex-free", name: "APINEX free", kind: "api", free: true, provider: "apinex", requiresLogin: false }),
++  Object.freeze({ id: "old-lane-free", name: "OLD_LANE free", kind: "api", free: true, provider: "old-lane", requiresLogin: false }),
 +  Object.freeze({ id: "openrouter-free", name: "OpenRouter free", kind: "api", free: true, provider: "openrouter", requiresLogin: false }),
 +  Object.freeze({ id: "local", name: "Local lane", kind: "local", free: true, local: true, requiresLogin: false, runsOn: "person's own computer" }),
 +  Object.freeze({ id: "claude-code", name: "Claude Code", kind: "login", free: true, requiresLogin: true, binary: "claude" }),
@@ -1690,7 +1690,7 @@ index 000000000..0f467eca7
 +++ b/scripts/lib/night-lanes.mjs
 @@ -0,0 +1,150 @@
 +/* ---------------------------------------------------------------------------
-+   Night lanes: the free apinex/free OpenRouter lanes, the local lane from
++   Night lanes: the free old-lane/free OpenRouter lanes, the local lane from
 +   piece 5, and the person's own Claude Code / Codex / Antigravity logins when
 +   connected. A lane run is capped by run_minutes and every command passes the
 +   night safety rule first: never push, deploy, publish, send, sign up or
@@ -2506,11 +2506,11 @@ index 000000000..ea85f29b3
 +
 +/* ----------------------------- lanes, caps, limits, wake ----------------------------- */
 +
-+test("lanes are APINEX free, free OpenRouter, local and connected own logins; never paid", () => {
++test("lanes are OLD_LANE free, free OpenRouter, local and connected own logins; never paid", () => {
 +  const basic = nightLanes();
-+  assert.deepEqual(basic.map((lane) => lane.id), ["apinex-free", "openrouter-free", "local"]);
++  assert.deepEqual(basic.map((lane) => lane.id), ["old-lane-free", "openrouter-free", "local"]);
 +  const withLogins = nightLanes({ ownLogins: { "claude-code": true, codex: true, antigravity: false } });
-+  assert.deepEqual(withLogins.map((lane) => lane.id), ["apinex-free", "openrouter-free", "local", "claude-code", "codex"]);
++  assert.deepEqual(withLogins.map((lane) => lane.id), ["old-lane-free", "openrouter-free", "local", "claude-code", "codex"]);
 +  assert.ok(withLogins.every((lane) => lane.free === true));
 +  assert.equal(nightLanes({ localUp: false }).some((lane) => lane.id === "local"), false);
 +  const paid = nightLanes({ lanes: [{ id: "paid-one", name: "Paid", kind: "api", free: true, tier: "paid" }] });
@@ -2534,14 +2534,14 @@ index 000000000..ea85f29b3
 +    picked: [{ key: "task-1", idea: "add a tiny night runner" }],
 +    runTask: async ({ lane, capMs }) => {
 +      runs.push({ lane: lane.id, capMs });
-+      if (lane.id === "apinex-free") return { ok: false, limited: true, resetAt, elapsedMs: 2 * 60000, error: "429" };
++      if (lane.id === "old-lane-free") return { ok: false, limited: true, resetAt, elapsedMs: 2 * 60000, error: "429" };
 +      if (lane.id === "openrouter-free") return { ok: true, done: true, elapsedMs: 3 * 60000, text: "done" };
 +      return { ok: false, error: "unexpected lane", elapsedMs: 0 };
 +    },
 +    save: async (entry) => { saves.push(entry.reason); },
 +    onEvent: (event) => events.push(event),
 +  });
-+  assert.deepEqual(runs.map((run) => run.lane), ["apinex-free", "openrouter-free"]);
++  assert.deepEqual(runs.map((run) => run.lane), ["old-lane-free", "openrouter-free"]);
 +  assert.equal(result.ended, "finished");
 +  assert.equal(result.tasks[0].status, "done");
 +  assert.ok(saves.includes("limit"), "NOTES saved on the limit");

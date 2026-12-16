@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Night lanes: the free apinex/free OpenRouter lanes, the local lane from
+   Night lanes: the free OpenRouter lanes, the local lane from
    piece 5, and the person's own Claude Code / Codex / Antigravity logins when
    connected. A lane run is capped by run_minutes and every command passes the
    night safety rule first: never push, deploy, publish, send, sign up or

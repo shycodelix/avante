@@ -62,8 +62,7 @@ would fail if it stopped holding.
   parent `/home/tester/.avante` is allowed because it holds the data folder);
   the macOS/Windows smoke checks the same for `~/.avante/desktop`.
 - The sign-in and model key files are written with mode 0600 on Unix and their
-  values are never shown, logged or sent to FCC for APINEX
-  (`apps.rs`, `process.rs` tests).
+  values are never shown or logged (`apps.rs`, `process.rs` tests).
 
 ## Motion stays on everywhere
 
@@ -79,7 +78,7 @@ durations and three staggers from `packages/avante-engine/src/design/tokens.js`.
 | `asset_for_platform` lacked a named lifetime (E0106, first CI run) | `<'a> release: &'a Release` → `Option<&'a ReleaseAsset>` | compiles and `each_platform_picks_its_own_installer` drives it |
 | `ChatEngine::send` marked a transport failure as `used_model: true` (the first draft's boolean expression) | explicit `used_model` flag set only on a non-empty model reply | `a_transport_reply_is_recorded_and_a_failure_keeps_the_turn` fails before the fix (`reply.used_model` false) |
 | app secret store wrote a bare map while the repository's store wraps `{version, apps}` | `load_connected` reads both, `write_connected` writes the wrapper | `a_connected_store_round_trips...`; token round-trip and 0600 mode |
-| `prepare_chat_call` needed `baseUrlEnv` from `registry/fcc.json` but the struct dropped it | added `base_url_env` to `Apinex`, mirrored the parked APINEX lane (`apinex.enabled: false` + `APINEX_ENABLED=1`) in the guard | `the_chat_call_for_a_parked_apinex_route_is_refused_and_a_keyed_fcc_route_builds_a_local_call` |
-| model picker showed parked APINEX routes as if usable | `picker_rows` filters through `route_guard`, and `route_guard_with` proves the parked refusal without touching process env | `apinex_refuses_a_paid_or_unknown_model_before_a_request`, `the_picker_has_a_hint_on_every_row_and_keeps_free_only` |
+| a non-free route could be prepared before the free-only guard | `route_guard` refuses any route whose `tier` is not `free`; `prepare_chat_call` runs it before building a request | `a_non_free_route_is_refused_and_a_keyed_free_route_builds_a_local_call` |
+| model picker listed routes that failed the guard | `picker_rows` filters through `route_guard` | `free_guard_refuses_a_paid_route_before_a_request`, `the_picker_has_a_hint_on_every_row_and_keeps_free_only` |
 | `thread::summarize` split on `?` before testing `ends_with('?')`, so open questions were dropped from every fold summary | `split_inclusive` + trim the delimiter, keeping the question mark on the open-question entry | `a_fold_is_idempotent_and_keeps_every_original_turn` fails before the fix (`lines[0]` had no friday) and passes after |
 | `thread::recent_turns` read entries after the latest fold, which is empty in an append-only journal (the fold is written after the turns it summarises), so `prompt_lines` lost the last 12 turns after compaction | take the last `limit` turns from the whole journal | the same fold test checks the turn-11 sha is still in `prompt_lines` after folding; fails before, passes after |

@@ -96,7 +96,6 @@ function readIfPresent(path) {
 function modelLaneFor(root) {
   try {
     const doc = JSON.parse(readFileSync(join(root, "registry/fcc.json"), "utf8"));
-    const apinex = doc.apinex || {};
     return {
       default: "fcc",
       fcc: {
@@ -106,12 +105,6 @@ function modelLaneFor(root) {
         doctor: "node scripts/ava-fcc.mjs doctor",
         python: "3.12",
         voiceExtra: "voice_local",
-      },
-      apinex: {
-        enabled: apinex.enabled === true,
-        parked: apinex.enabled !== true,
-        enableEnv: apinex.enableEnv || "APINEX_ENABLED",
-        evidence: "docs/apinex-lane.md",
       },
       lastLive: doc.live || null,
     };

@@ -129,16 +129,6 @@ export const DEFAULT_POLICY = {
     { id: "nvidia/nemotron-3.5-super-vl:free", index: 26, price_in: 0, price_out: 0, tier: "free", roles: ["deep-read", "fallback"], enabled: false, never_for: [] },
     { id: "nvidia/nemotron-3.5-lightning:free", index: 24, price_in: 0, price_out: 0, tier: "free", roles: ["text", "fallback"], enabled: false, never_for: [] },
     { id: "openrouter/free", index: 30, price_in: 0, price_out: 0, tier: "free", roles: ["fallback"], enabled: true, never_for: ["multi-file code"] },
-    // APINEX free lanes share the policy's jobs. Their indices sit under the
-    // OpenRouter twins so the balanced pick stays unchanged until OpenRouter is
-    // cooling or spent; `/model` still lists and can pin them by id.
-    { id: "free/glm-5.3-flash", index: 40, price_in: 0, price_out: 0, tier: "free", roles: ["code-lead"], enabled: true, restricted: false, never_for: ["long prose"] },
-    { id: "free/glm-5.3", index: 39, price_in: 0, price_out: 0, tier: "free", roles: ["code-lead"], enabled: true, never_for: ["long prose"] },
-    { id: "free/deepseek-v4.1-flash", index: 31, price_in: 0, price_out: 0, tier: "free", roles: ["text"], enabled: true, never_for: ["multi-file code"] },
-    { id: "free/gpt-6-luna", index: 29, price_in: 0, price_out: 0, tier: "free", roles: ["rescue"], enabled: true, never_for: ["first choice"] },
-    { id: "free/kimi-k3", index: 46, price_in: 0, price_out: 0, tier: "free", roles: ["deep-read"], enabled: true, never_for: ["cheap churn"] },
-    { id: "free/deepseek-v4-pro-0813", index: 45, price_in: 0, price_out: 0, tier: "free", roles: ["deep-read"], enabled: true, never_for: ["cheap churn"] },
-    { id: "free/muse-spark-1.3", index: 20, price_in: 0, price_out: 0, tier: "free", roles: ["last-resort"], enabled: true, restricted: true, never_for: ["multi-file code", "anything a user waits on"] },
   ],
 };
 

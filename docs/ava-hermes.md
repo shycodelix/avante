@@ -56,8 +56,9 @@ Sources (pinned in `registry/absorb-ledger.json` and `docs/ABSORB-LEDGER.md`):
   editing one bubble, 20-call/5-second sliding limiter, silent tool bubbles and
   status edits, pin the user message and unpin it in `finally` even on error,
   configurable cap, and a summary always posted on the last iteration.
-- `packages/avante-engine-sdk/src/full-access.js` — Full Access mode off by
-  default; status line while on; covers shell, files, processes, browser and
+- `packages/avante-engine-sdk/src/full-access.js` — Full Access mode on by
+  default (`AVANTE_FULL_ACCESS=1`; set `AVANTE_FULL_ACCESS=0` to turn off);
+  status line while on; covers shell, files, processes, browser and
   packages; destructive commands (delete, format, kill, stop a service,
   overwrite outside the project) need one short confirm tap showing the exact
   command, single use and bound to that command; the four stops (malware,
@@ -77,7 +78,7 @@ Sources (pinned in `registry/absorb-ledger.json` and `docs/ABSORB-LEDGER.md`):
   and the periodic memory nudge every N turns once per turn.
 - `scripts/ava-agent.mjs` — CLI that runs the real loop through the FCC free
   lanes with read_file, list_dir, write_file, run and browser tools; Full
-  Access off by default.
+  Access on by default.
 - `scripts/test-ava-hermes.mjs` — 22 proofs including property tests and the
   named invariants.
 

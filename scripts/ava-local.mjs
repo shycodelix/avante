@@ -3,9 +3,9 @@
    ava-local — the local model lane: probe, picker, route, ask.
 
      node scripts/ava-local.mjs status
-     node scripts/ava-local.mjs picker [--effort Medium] [--current local-qwen4]
+     node scripts/ava-local.mjs picker [--effort Medium] [--current local-qwen4-basalt]
      node scripts/ava-local.mjs route "fix the typo in README.md"
-     node scripts/ava-local.mjs ask "what is 2+2?" [--lane local-qwen4]
+     node scripts/ava-local.mjs ask "what is 2+2?" [--lane local-qwen4-basalt]
 
    The local lane runs on the person's own computer, never in the cloud, and
    never needs a card or cloud key. Probe is GET <baseUrl>/models with a short
@@ -77,7 +77,7 @@ export async function localCli(argv = process.argv.slice(2), { root = ROOT, stdo
     return 0;
   }
   if (verb === "picker") {
-    const picker = modelPicker({ lanes, policy: loadPolicy(root), current: flag(rest, "current") || "local-qwen4-basalt", effort: flag(rest, "effort") || "Auto" });
+    const picker = modelPicker({ lanes, policy: loadPolicy(root), current: flag(rest, "current") || LOCAL_LANE_DEFAULT.id, effort: flag(rest, "effort") || "Auto" });
     for (const line of picker.lines) stdout(line);
     stdout(`send: ${picker.sendRow}`);
     const machines = machineChipRow({});

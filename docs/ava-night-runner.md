@@ -20,8 +20,8 @@ below.
 
 - `compaction.js` context folding, `handoff.js`, `reminders.js`, `watchers.js`,
   `heartbeat.mjs` and `ava-worker.mjs` already exist and stay as they are.
-- Piece 4's agent loop/telegram turn, piece 5's local lane, `fcc.js`'s APINEX
-  and free OpenRouter lanes, `registry/models.json` policy and `apps.js`
+- Piece 4's agent loop/telegram turn, piece 5's local lane, `fcc.js`'s free
+  OpenRouter lanes, `registry/models.json` policy and `apps.js`
   redaction/secret rules are reused rather than duplicated.
 - The confirm rule is the same one Hermes and sleepytoken keep: own folder or
   worktree, never push/deploy/publish/send/sign up/spend; taste and money wait
@@ -74,9 +74,9 @@ roadmap rows (`[ ]`, not `waiting-on-andy`) to the runner.
    a lane whose window resets before wake comes back, one after wake is
    skipped. An agent failing three times in a row is stopped for the night.
    Everything ends at wake.
-6. **Lanes** — APINEX `free/` lanes, free OpenRouter lanes, the piece 5 local
-   lane, and the person's own Claude Code / Codex / Antigravity logins when
-   connected. Never a paid lane.
+6. **Lanes** — free OpenRouter lanes, the piece 5 local lane, and the person's
+   own Claude Code / Codex / Antigravity logins when connected. Never a paid
+   lane.
 7. **Save** — one folder per task with its own local git repo (`.git`), local
    commits only, no remote ever added. Checkpoint after every run, every 15
    minutes of a long run, and at 1% budget left. Files: `TASK.md`, `GRILL.md`,
@@ -117,7 +117,7 @@ roadmap rows (`[ ]`, not `waiting-on-andy`) to the runner.
 - `dry run: mined N idea snippet(s) -> M ranked; would pick "…"`
 - `dry run: would create ~/.avante/night/2026-12-15/<slug>/ with TASK.md,
   GRILL.md, SPEC.md, NOTES.md, DONE.md and REPORT.md (own local git repo)`
-- `dry run: would run on apinex-free, openrouter-free, local; run cap 90 min;
+- `dry run: would run on openrouter-free, local; run cap 90 min;
   ends at 07:30 Asia/Manila`
 - `dry run: no files written, no commands run, no push, no deploy, no send, no
   spend`

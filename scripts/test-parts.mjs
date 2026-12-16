@@ -34,8 +34,6 @@ const PARTS = [
   { id: "guards-fcc", command: "node", args: ["scripts/ava-fcc.mjs", "check"] },
   // The router's properties: fallback order, no loop, no key leak, no blocking turn.
   { id: "fcc", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-fcc.mjs"] },
-  // The APINEX free lane: free/-only guard, fallback once + cache, status, no key leak.
-  { id: "apinex", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-apinex.mjs"] },
   // The artifact store: outside the repo, revisions intact, fixtures for every kind.
   { id: "guards-artifacts", command: "node", args: ["scripts/ava-artifacts.mjs", "check"] },
   // The artifact properties: read-back, revision history, share yes, size cap.

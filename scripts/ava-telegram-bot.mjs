@@ -26,7 +26,7 @@ import {
 } from "../packages/avante-engine-sdk/src/telegram-bot.js";
 import { parseModelToolCalls } from "../packages/avante-engine-sdk/src/ava-agent.js";
 import { createChatSecrets } from "../packages/avante-engine-sdk/src/ava-secrets.js";
-import { createFullAccessGate } from "../packages/avante-engine-sdk/src/full-access.js";
+import { createFullAccessGate, fullAccessFromEnv } from "../packages/avante-engine-sdk/src/full-access.js";
 import { createPythonBrowserTool } from "../packages/avante-engine-sdk/src/ava-python-browser.js";
 import { createFccClient, validateFccConfig } from "../packages/avante-engine-sdk/src/fcc.js";
 import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store.mjs";
@@ -125,7 +125,7 @@ export async function runTelegramBot({
   const fcc = client || loadModel();
   const store = createChatSecretFileStore({ file: chatSecretStorePath(env), root: ROOT });
   const chatSecrets = createChatSecrets({ store });
-  const gate = createFullAccessGate({ projectRoot: process.cwd(), enabled: env.AVANTE_FULL_ACCESS === "1" });
+  const gate = createFullAccessGate({ projectRoot: process.cwd(), enabled: fullAccessFromEnv(env) });
   const browser = createPythonBrowserTool({
     worker: { run: async (code) => runBrowserCode({ code }) },
     secrets: Object.values(store.list()),

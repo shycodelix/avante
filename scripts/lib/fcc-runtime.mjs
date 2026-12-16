@@ -32,10 +32,9 @@ function keyList(keys) {
 /** The environment FCC reads. Keys ride in the environment, never in argv. */
 export function fccEnv(config, secrets = {}, env = process.env) {
   const routes = config.routes;
-  const apinexId = config.apinex?.id || "apinex";
   const coding = config.fallbackOrder.coding
     .map((id) => routes.find((route) => route.id === id))
-    .filter((route) => route && route.providerId !== apinexId);
+    .filter((route) => route && route.tier === "free");
   const lead = coding[0];
   const rest = coding.slice(1);
   const out = {
@@ -69,8 +68,6 @@ export function fccEnv(config, secrets = {}, env = process.env) {
   for (const local of config.localProviders) {
     if (local.fccEnv && local.fccEnvValue) out[local.fccEnv] = local.fccEnvValue;
   }
-  // The APINEX key belongs to the engine's APINEX lane, never to the FCC child process.
-  if (config.apinex?.keyEnv) delete out[config.apinex.keyEnv];
   return out;
 }
 

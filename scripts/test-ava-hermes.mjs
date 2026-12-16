@@ -430,10 +430,14 @@ test("property: a random secret never survives scrub or a history turn", () => {
 
 /* ----------------------------- Full Access ----------------------------- */
 
-test("Full Access is off by default, its status line shows while on, and caps are named", () => {
-  assert.equal(FULL_ACCESS_DEFAULT, false);
+test("Full Access is on by default, its status line shows while on, and caps are named", () => {
+  assert.equal(FULL_ACCESS_DEFAULT, true);
   assert.deepEqual(FULL_ACCESS_CAPS, ["shell", "files", "processes", "browser", "packages"]);
   const gate = createFullAccessGate({ projectRoot: "/home/shy/proj" });
+  assert.equal(gate.enabled, true);
+  assert.match(gate.status(), /Full Access: on/);
+  assert.deepEqual(gate.review("ls -la"), { allowed: true });
+  gate.disable();
   assert.equal(gate.enabled, false);
   assert.match(gate.status(), /Full Access: off/);
   const off = gate.review("ls -la");
@@ -441,11 +445,8 @@ test("Full Access is off by default, its status line shows while on, and caps ar
   assert.equal(off.needs, "full-access");
   gate.enable();
   assert.equal(gate.enabled, true);
-  assert.match(gate.status(), /Full Access: on/);
   assert.match(fullAccessStatus({ enabled: true }), /shell, files, processes, browser, packages/);
   assert.deepEqual(gate.review("ls -la"), { allowed: true });
-  gate.disable();
-  assert.equal(gate.review("ls -la").allowed, false);
 });
 
 test("destructive commands need one confirm tap showing the exact command, used once", () => {

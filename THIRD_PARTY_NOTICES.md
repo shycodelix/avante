@@ -603,7 +603,7 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Copyright: cicero343
 - Modified: no
 - Added: 2026-12-15
-- Note: Vendored whole at commit 1b5021d36951569071ca31449fc2fdee9e3de4ae in vendor/pentest-builder with its GPL-3.0 LICENSE and AVANTE-PROVENANCE.md. Copyleft: it stays whole under vendor/, is off by default, and no file from it enters or mixes with Avante MIT source.
+- Note: Vendored whole at commit 1b5021d36951569071ca31449fc2fdee9e3de4ae in vendor/pentest-builder with its GPL-3.0 LICENSE and AVANTE-PROVENANCE.md. Copyleft: it stays whole under vendor/, starts enabled with an explicit off switch, and no file from it enters or mixes with Avante MIT source.
 
 ### riffusion/riffusion-hobby
 

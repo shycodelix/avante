@@ -342,11 +342,11 @@ impl AvaApp {
             first_frame_printed: false,
             first_frame_ms: None,
         };
-        // Auto-start the bundled FCC router when a non-APINEX key is already
+        // Auto-start the bundled FCC router when a model key is already
         // stored, so online model lanes are ready without a click. It never
         // blocks startup and the app works without it.
         let keys = process::load_fcc_keys(&app.paths);
-        let wants_router = keys.keys().any(|id| id != &app.fcc.apinex.id);
+        let wants_router = !keys.is_empty();
         let env_offline = std::env::var("AVA_OFFLINE").ok().as_deref() == Some("1");
         if wants_router && !force_offline && !env_offline && !process::port_open("127.0.0.1", app.fcc.service.port, 60) {
             if let Ok(child) = process::start_fcc(&app.res, &app.paths, &app.fcc) {
@@ -524,7 +524,7 @@ impl AvaApp {
                             let _ = tx.send(result);
                         });
                         self.pending = Some(PendingChat { rx, day, route_name: route.name.clone() });
-                        if route.provider_id != self.fcc.apinex.id && self.fcc_child.is_none() {
+                        if self.fcc_child.is_none() {
                             self.start_fcc_now();
                         }
                     }
@@ -1100,7 +1100,7 @@ impl AvaApp {
                     RichText::new(format!(
                         "{} · 127.0.0.1:{fcc_port} · {}",
                         if fcc_up { "up" } else if self.fcc_child.is_some() { "starting…" } else { "down" },
-                        "APINEX lanes are parked off by default (APINEX_ENABLED=1); free/ ids only when enabled"
+                        "only free routes are accepted; every route in registry/fcc.json is free"
                     ))
                     .font(font_ui(13.0))
                     .color(c(theme::INK_DIM)),
@@ -1113,7 +1113,7 @@ impl AvaApp {
                     if ui.add_enabled(fcc_up || self.fcc_child.is_some(), egui::Button::new("stop router")).clicked() {
                         stop_fcc = true;
                     }
-                    ui.label(rt("keys stay in the user data folder; APINEX never enters this child", 8.0, true, theme::INK_FAINT));
+                    ui.label(rt("keys stay in the user data folder and never enter this child", 8.0, true, theme::INK_FAINT));
                 });
             });
             ui.add_space(8.0);
@@ -1219,7 +1219,7 @@ impl AvaApp {
             ui.add_space(8.0);
             card(ui, |ui| {
                 ui.label(rt("FCC ROUTES · WITH USE HINTS", 10.0, true, theme::INK_FAINT));
-                ui.label(rt("APINEX is parked off by default (APINEX_ENABLED=1); its hard guard accepts only free/ model ids", 8.0, true, theme::INK_FAINT));
+                ui.label(rt("free-only guard: a route whose tier is not free is refused before a request", 8.0, true, theme::INK_FAINT));
                 for row in &rows {
                     let route = routes.iter().find(|r| r.id == row.id);
                     let guard_ok = route.map(|r| route_guard(&self.fcc, r).is_ok()).unwrap_or(false);

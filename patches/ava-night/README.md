@@ -20,7 +20,7 @@ Ledger row 51 and `/pin`, `/night`, `/report` live in those commits.
   repo, local commits only, worktree branch `night/<date>-<slug>`, files
   TASK/GRILL/SPEC/NOTES/DONE/REPORT.md, REPORT.md rewritten each save, events
   for replay, no remote ever added.
-- `scripts/lib/night-lanes.mjs` — APINEX free, OpenRouter free, local lane,
+- `scripts/lib/night-lanes.mjs` — OLD_LANE free, OpenRouter free, local lane,
   connected Claude Code/Codex/Antigravity logins; never paid; usage-limit
   detection; capped agent commands.
 - `scripts/ava-night-worker.mjs` — separate worker process (socket, port file)
@@ -33,7 +33,7 @@ Ledger row 51 and `/pin`, `/night`, `/report` live in those commits.
 ## Skipped because it already exists on master
 
 Compaction, handoff, reminders, watchers, heartbeat/worker, piece 4 loop and
-Telegram surface, piece 5 local lane, FCC free/APINEX lanes and policy were
+Telegram surface, piece 5 local lane, FCC free/OLD_LANE lanes and policy were
 reused, not rebuilt. No sleepytoken code copied (MIT ledger row 51).
 
 ## Invariants proved

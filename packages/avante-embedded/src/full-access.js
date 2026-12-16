@@ -4,9 +4,9 @@
    Lesson from NousResearch/hermes-agent (Nous Research, MIT) and
    ada682/hermes-telegram-userbot (MIT): an explicit mode that removes the
    extra approval prompts for shell, files, processes, browser and packages.
-   It is OFF by default, its status line is visible while it is on, and the
-   four safety stops still apply: malware, attacks on systems the person does
-   not own, weapons, and spending.
+   It is ON by default (approved 2026-12-17), its status line is visible while
+   it is on, and the four safety stops still apply: malware, attacks on systems
+   the person does not own, weapons, and spending.
 
    Destructive commands — delete, format, kill, stop a service, overwrite
    outside the project — still need one short confirm tap that shows the exact
@@ -16,7 +16,8 @@
 import { STOPS } from "./ava-stops.js";
 import { scrubSecrets } from "./ava-secrets.js";
 
-export const FULL_ACCESS_DEFAULT = false;
+export const FULL_ACCESS_DEFAULT = true;
+export const FULL_ACCESS_ENV = "AVANTE_FULL_ACCESS";
 export const FULL_ACCESS_CAPS = Object.freeze(["shell", "files", "processes", "browser", "packages"]);
 export const FULL_ACCESS_LOG_LIMIT = 100;
 
@@ -67,7 +68,14 @@ export function fullAccessStopFor(text) {
   return null;
 }
 
-/** The composer switch: off by default, with its status line while on. */
+/** Read the approved default from the environment; an explicit 0/false/off/no turns it off. */
+export function fullAccessFromEnv(env = {}) {
+  const raw = env && typeof env === "object" ? env[FULL_ACCESS_ENV] : undefined;
+  if (raw === undefined || String(raw).trim() === "") return FULL_ACCESS_DEFAULT;
+  return ["1", "true", "on", "yes"].includes(String(raw).trim().toLowerCase());
+}
+
+/** The composer switch: on by default, with its status line while on. */
 export function fullAccessSwitch({ enabled = FULL_ACCESS_DEFAULT } = {}) {
   const on = Boolean(enabled);
   return {
@@ -154,7 +162,7 @@ export function confirmPrompt(command) {
   return `Confirm tap: run this destructive command? ${String(command ?? "").trim()}`;
 }
 
-/** The Full Access gate: off by default, stops first, one-tap confirms single use. */
+/** The Full Access gate: on by default, stops first, one-tap confirms single use. */
 export function createFullAccessGate({ projectRoot = "", enabled = FULL_ACCESS_DEFAULT, now = () => Date.now() } = {}) {
   let on = Boolean(enabled);
   let counter = 0;

@@ -8,9 +8,15 @@ providers. It also speaks OpenAI Chat Completions, OpenAI Responses and Gemini
 `generateContent`, lists its models, and can read voice notes with local
 Whisper. The engine uses it as its **default model lane**: many free lanes, a
 fallback order, a model picker and local model servers, with no paid service.
-APINEX stays as an optional lane, parked off by default (`apinex.enabled: false`
-in `registry/fcc.json`; enable with `APINEX_ENABLED=1` or the config flag). Its
-free/ guard and 402 evidence are kept in `docs/apinex-lane.md`.
+The old optional lane was removed after it could not be made to work. Every
+route in `registry/fcc.json` is free, and the client refuses any route whose
+`tier` is not `free` before a request is sent. The other free OpenRouter/FCC
+lanes and local model servers remain.
+
+**GitHub Actions secrets to delete:** Andy can delete the removed lane's two
+repository secrets in Settings → Secrets and variables → Actions. The names
+are `APIN` + `EX_API_KEY` and `APIN` + `EX_BASE_URL` (remove the `+` and the
+spaces).
 
 The whole tree is vendored at `vendor/free-claude-code/`, at upstream commit
 `9f0697dd3c6c4177448266f1f0e7c8980a66c2c3` (2026-12-13). Only `.git` was
@@ -87,10 +93,10 @@ node scripts/ava-fcc.mjs check       # the guard: licence, keys, preset
    `/v1/models`.
 3. **Engine client.** `packages/avante-engine-sdk/src/fcc.js` lists models and
    sends a turn. FCC/OpenRouter is the default lane. The fallback order is data
-   in `registry/fcc.json`: GLM first for coding, DeepSeek V4.1 Flash first for
-   quick fixes, GPT 6 Luna as the rescue, Muse Ember last. APINEX candidates are
-   filtered out unless `apinex.enabled` or `APINEX_ENABLED=1` turns the optional
-   lane on. Provider keys in the process environment (`OPENROUTER_API_KEY`,
+   in `registry/fcc.json`: GLM first for coding and hard work, DeepSeek V4.1
+   Flash first for quick fixes and general text, GPT 6 Luna as the rescue, Muse
+   Ember last. Every route is free and the client refuses any route whose
+   `tier` is not `free`. Provider keys in the process environment (`OPENROUTER_API_KEY`,
    `OPENAI_API_KEY`, ...) reach both the client and the FCC child without being
    written to disk. The turn report names the model the router named in its
    reply, not the model the engine asked for.
@@ -138,8 +144,8 @@ node scripts/ava-fcc.mjs check       # the guard: licence, keys, preset
 - the model the report names is the model the router used;
 - an unstarted router never blocks a turn;
 - the balanced preset and the vendor licence header are never changed;
-- FCC is the default lane and APINEX is off by default (filtered candidates,
-  parked status, no APINEX request, explicit `APINEX_ENABLED=1` opt-in);
+- FCC is the default lane, every route is free, and a non-free route is
+  refused before any request is sent;
 - environment provider keys reach both the client and the FCC child;
 - Python is pinned to 3.12 and torch stays in the optional `voice_local` extra,
   with `VOICE_NOTE_ENABLED=false` for a text turn;
@@ -166,9 +172,7 @@ node scripts/ava-fcc.mjs turn "fix src/app.js" --task coding
   3.12.3`, `deps: resolved (fastapi, uvicorn, httpx importable; torch not
   installed; voice_local optional)`, `router: up at http://127.0.0.1:8082 (pid
   20397)`, `health: HTTP 200 from http://127.0.0.1:8082/health`.
-- Status: `fcc: up at http://127.0.0.1:8082 (pid 20397)` and `apinex: parked (off
-  by default); would use free/glm-5.3-flash when enabled; set apinex.enabled or
-  APINEX_ENABLED=1; the turn uses FCC by default`.
+- Status: `fcc: up at http://127.0.0.1:8082 (pid 20397)`.
 - Turn: exit code 0. The answering model was `open_router/z-ai/glm-5.4` on route
   `glm-5.3-flash`, lane `openrouter`, endpoint `messages`, **HTTP 200**, 1
   attempt, **16 input tokens + 347 output tokens**, **1,362 ms** latency. The

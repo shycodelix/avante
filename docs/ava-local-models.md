@@ -18,10 +18,14 @@ the same local server and model id:
 
 | lane id | name | use hint | effort |
 |---|---|---|---|
+| `local-qwen4-basalt` | Qwen4 Basalt (local) | fast code | Medium |
 | `local-qwen4` | Qwen4 Light (local) | light | Medium |
 | `local-qwen4-xhigh` | Qwen4 X-High (local) | reasoning | High |
 | `local-qwen4-uncensored` | Qwen4 Uncensored (local) | reasoning | High |
-| `local-qwen4-basalt` | Qwen4 Basalt (local) | fast code | Medium |
+
+Basalt is first, so it is the default local lane in the lane picker and in
+routing. It is the OpenAI-compatible server at `http://127.0.0.1:8091/v1`
+with model `Qwen4-35B-A3B` (via llama.cpp/Unsloth GGUF).
 
 Facts already checked for this pass: Qwen4-35B-A3B is Alibaba open weights,
 MoE 35B total / 3B active, 1M context, text and image, Apache-2.0. The local
@@ -70,18 +74,19 @@ lane line.
   default is "this machine only". A disconnected computer says
   `… is disconnected; commands cannot run there` and the command does not run.
   No Freebuff Desktop computer is connected for Andy right now.
-- **Full-access switch:** in the composer, off by default. While on, the
+- **Full-access switch:** in the composer, on by default (`AVANTE_FULL_ACCESS=1`
+  in `.env.example`; set `AVANTE_FULL_ACCESS=0` to turn it off). While on, the
   status line says so. It reuses the Hermes confirm-tap rule: a destructive
   command needs one confirm tap showing the exact command.
-- **Job routing:** light chat and small one-file edits go to the `light` lane.
-  Coding and complex work go to the coding lanes: `fast code`, then
-  `reasoning`, then `light`.
+- **Job routing:** light chat and small one-file edits try `fast code` (Basalt)
+  first, then `light`, then `reasoning`. Coding and complex work go to the
+  coding lanes: `fast code`, then `reasoning`, then `light`.
 
 ```
 node scripts/ava-local.mjs status
 node scripts/ava-local.mjs picker --effort Medium
 node scripts/ava-local.mjs route "fix the typo in README.md"
-node scripts/ava-local.mjs ask "what is 2+2?" --lane local-qwen4
+node scripts/ava-local.mjs ask "what is 2+2?" --lane local-qwen4-basalt
 ```
 
 ## Setup paths
@@ -123,5 +128,7 @@ They are not a promise for Andy's PC, which has not been checked.
 ## Not done / not verified
 
 - No live local server, no live Qwen4 model and no live GPU measurement here.
+- If the local health probe fails, the one-line result is `local lane off` and
+  the turn falls through to the free cloud lanes without hanging.
 - No paid lane, no card path and no cloud key for the local lane.
 - Andy's own PC GPU and RAM are unknown.

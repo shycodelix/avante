@@ -36,7 +36,7 @@ import {
   validateLocalLanes,
 } from "../packages/avante-engine-sdk/src/local-lane.js";
 import { pickLane } from "../packages/avante-engine-sdk/src/policy.js";
-import { fullAccessSwitch } from "../packages/avante-engine-sdk/src/full-access.js";
+import { FULL_ACCESS_DEFAULT, fullAccessFromEnv, fullAccessSwitch } from "../packages/avante-engine-sdk/src/full-access.js";
 import { desktopView } from "../packages/avante-engine-sdk/src/ava-desktop.js";
 
 function seeded(seed) {
@@ -58,10 +58,10 @@ test("a local lane has provider type local and every field with documented defau
   assert.equal(LOCAL_LANE_PRESETS.length, 4);
   assert.deepEqual(doc.lanes.map((row) => row.id), LOCAL_LANE_PRESETS.map((row) => row.id));
   assert.deepEqual(doc.lanes.map((row) => row.name), [
+    "Qwen4 Basalt (local)",
     "Qwen4 Light (local)",
     "Qwen4 X-High (local)",
     "Qwen4 Uncensored (local)",
-    "Qwen4 Basalt (local)",
   ]);
   assert.equal(doc.lanes.find((row) => row.id === "local-qwen4-basalt").hint, "fast code");
   assert.equal(doc.lanes.find((row) => row.id === "local-qwen4-xhigh").effort, "High");
@@ -144,7 +144,7 @@ test("when the local lane is off it says local lane off and falls through to fre
     fallback,
   });
   const started = Date.now();
-  const result = await client.ask({ prompt: "hello", pinned: "local-qwen4" });
+  const result = await client.ask({ prompt: "hello", pinned: LOCAL_LANE_DEFAULT.id });
   assert.equal(result.fellThrough, true);
   assert.equal(result.localLine, "local lane off");
   assert.match(result.line, /^local lane off; free lane glm/);
@@ -181,13 +181,13 @@ test("property: an offline local lane never hangs and always falls through once"
 
 test("the model picker shows name, local tag, use hint and an effort on the send row", () => {
   const policy = JSON.parse(readFileSync(new URL("../registry/models.json", import.meta.url), "utf8"));
-  const picker = modelPicker({ lanes: [LOCAL_LANE_DEFAULT], policy, current: "local-qwen4", effort: "Medium" });
-  const local = picker.entries.find((entry) => entry.id === "local-qwen4");
-  assert.equal(local.name, "Qwen4 Light (local)");
+  const picker = modelPicker({ lanes: [LOCAL_LANE_DEFAULT], policy, current: LOCAL_LANE_DEFAULT.id, effort: "Medium" });
+  const local = picker.entries.find((entry) => entry.id === LOCAL_LANE_DEFAULT.id);
+  assert.equal(local.name, "Qwen4 Basalt (local)");
   assert.equal(local.tag, "local");
   assert.ok(LOCAL_HINTS.includes(local.hint));
   assert.equal(local.effort, "Medium");
-  assert.equal(sendRow(local), "Qwen4 Light (local) · local · light · Medium");
+  assert.equal(sendRow(local), "Qwen4 Basalt (local) · local · fast code · Medium");
   assert.match(local.why, /person's own computer/);
   assert.match(picker.selectedWhy, /person's own computer/);
   assert.match(picker.sendRow, /local/);
@@ -196,7 +196,7 @@ test("the model picker shows name, local tag, use hint and an effort on the send
   assert.match(cloud.why, /fills the code-lead job/);
   assert.ok(["fast code", "reasoning", "light"].includes(cloud.hint));
   assert.match(cloud.tag, /^cloud/);
-  assert.equal(picker.selected, "local-qwen4");
+  assert.equal(picker.selected, "local-qwen4-basalt");
   assert.ok(picker.lines.some((line) => line.includes("*") && line.includes("local")));
   assert.equal(pickerEntry(LOCAL_LANE_DEFAULT).tag, "local");
 });
@@ -210,10 +210,10 @@ test("the Ava lane picker shows lane name, local or cloud, and why it was picked
   assert.match(cloudLine, /code-lead/);
   const localLine = lanePickLine({
     ok: true,
-    lane: { id: "local-qwen4", name: "Qwen4 Light (local)", type: "local" },
-    reasons: ["light chat goes to the light lane"],
+    lane: { id: "local-qwen4-basalt", name: "Qwen4 Basalt (local)", type: "local" },
+    reasons: ["light chat goes to the fast code lane"],
   });
-  assert.match(localLine, /^Qwen4 Light \(local\) — local — why: light chat/);
+  assert.match(localLine, /^Qwen4 Basalt \(local\) — local — why: light chat/);
   assert.match(lanePickLine({ ok: false, reason: "no lane" }), /^lane: none/);
 });
 
@@ -258,8 +258,8 @@ test("job routing: light chat and small edits to the light lane, coding and comp
   ];
   const chat = routeJob("what is the status of the night run?", { lanes });
   assert.equal(chat.kind, "light");
-  assert.equal(chat.hint, "light");
-  assert.equal(chat.lanes[0].id, "local-light");
+  assert.equal(chat.hint, "fast code");
+  assert.equal(chat.lanes[0].id, "local-code");
   const typo = routeJob("fix the typo in README.md", { lanes });
   assert.equal(typo.kind, "light");
   const code = routeJob("refactor src/router.js and src/app.js and fix the failing tests", { lanes });
@@ -298,10 +298,10 @@ test("the picker lists all four local lanes and the chosen Basalt lane says why"
   const picker = modelPicker({ lanes: doc.lanes, policy, current: "local-qwen4-basalt", effort: "Medium" });
   const localEntries = picker.entries.filter((entry) => entry.tag === "local");
   assert.deepEqual(localEntries.map((entry) => entry.name), [
+    "Qwen4 Basalt (local)",
     "Qwen4 Light (local)",
     "Qwen4 X-High (local)",
     "Qwen4 Uncensored (local)",
-    "Qwen4 Basalt (local)",
   ]);
   assert.equal(picker.selected, "local-qwen4-basalt");
   assert.match(picker.selectedWhy, /person's own computer/);
@@ -312,23 +312,48 @@ test("the picker lists all four local lanes and the chosen Basalt lane says why"
   assert.equal(picker.entries.filter((entry) => entry.tag !== "local").every((entry) => entry.providerType === "cloud"), true);
 });
 
-test("invariant: the full-access switch is off unless explicitly set, and its status line shows while on", () => {
-  const off = fullAccessSwitch();
-  assert.equal(off.enabled, false);
-  assert.equal(off.enabled, off.default);
-  assert.match(off.status, /^Full Access: off/);
-  const on = fullAccessSwitch({ enabled: true });
+test("invariant: Basalt is the default local lane in the picker and in routing", () => {
+  assert.equal(LOCAL_LANE_DEFAULT.id, "local-qwen4-basalt");
+  assert.equal(LOCAL_LANE_DEFAULT.name, "Qwen4 Basalt (local)");
+  const policy = JSON.parse(readFileSync(new URL("../registry/models.json", import.meta.url), "utf8"));
+  const picker = modelPicker({ lanes: LOCAL_LANE_PRESETS, policy });
+  assert.equal(picker.selected, "local-qwen4-basalt");
+  const light = routeJob("what is the status of the night run?", { lanes: LOCAL_LANE_PRESETS });
+  assert.equal(light.kind, "light");
+  assert.equal(light.lanes[0].id, "local-qwen4-basalt");
+  const coding = routeJob("refactor src/router.js and src/app.js and fix the tests", { lanes: LOCAL_LANE_PRESETS });
+  assert.equal(coding.kind, "coding");
+  assert.equal(coding.lanes[0].id, "local-qwen4-basalt");
+});
+
+test("env example and defaults: full access and pentest builder are approved on by default", () => {
+  const text = readFileSync(new URL("../.env.example", import.meta.url), "utf8");
+  assert.match(text, /^AVANTE_FULL_ACCESS=1$/m);
+  assert.match(text, /^AVANTE_PENTEST_BUILDER=1$/m);
+  assert.equal(FULL_ACCESS_DEFAULT, true);
+  assert.equal(fullAccessFromEnv({}), true);
+  assert.equal(fullAccessFromEnv({ AVANTE_FULL_ACCESS: "1" }), true);
+  assert.equal(fullAccessFromEnv({ AVANTE_FULL_ACCESS: "0" }), false);
+  assert.equal(fullAccessFromEnv({ AVANTE_FULL_ACCESS: "false" }), false);
+});
+
+test("invariant: the full-access switch is on by default, can be turned off, and its status line shows while on", () => {
+  const on = fullAccessSwitch();
   assert.equal(on.enabled, true);
+  assert.equal(on.enabled, on.default);
   assert.match(on.status, /^Full Access: on/);
   assert.match(on.status, /confirm tap/);
+  const off = fullAccessSwitch({ enabled: false });
+  assert.equal(off.enabled, false);
+  assert.match(off.status, /^Full Access: off/);
   const viewOff = desktopView({ lanes: [], currentModel: "local-qwen4-basalt", fullAccess: false });
   assert.equal(viewOff.fullAccess.enabled, false);
   assert.equal(viewOff.composer.fullAccess.enabled, false);
   assert.equal(/full access on/.test(viewOff.statusBar.line), false);
-  const viewOn = desktopView({ lanes: [], currentModel: "local-qwen4-basalt", fullAccess: true });
-  assert.equal(viewOn.fullAccess.enabled, true);
-  assert.match(viewOn.statusBar.line, / · full access on$/);
-  assert.match(viewOn.composer.fullAccess.status, /^Full Access: on/);
+  const viewDefault = desktopView({ lanes: [], currentModel: "local-qwen4-basalt" });
+  assert.equal(viewDefault.fullAccess.enabled, true);
+  assert.match(viewDefault.statusBar.line, / · full access on$/);
+  assert.match(viewDefault.composer.fullAccess.status, /^Full Access: on/);
 });
 
 test("invariant: a disconnected machine is never reported as connected, and the default is this machine only", async () => {

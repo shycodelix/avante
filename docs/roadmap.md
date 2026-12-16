@@ -354,10 +354,12 @@ and adds the composer pieces.
   match the check mark in the screenshot.
 - [x] **R-120.3 — machine selector and full-access switch**: the default is
   `this machine only`; a disconnected machine says so and the command does
-  not run. The composer Full Access switch is off by default and shows its
-  status line while on; it reuses the Hermes confirm-tap rule.
+  not run. The composer Full Access switch is on by default with
+  `AVANTE_FULL_ACCESS=1`, shows its status line while on, and offers an
+  explicit off switch; it reuses the Hermes confirm-tap rule.
 - [x] **R-120.4 — job routing**: light chat and small one-file edits go to the
-  `light` lane; coding and complex work go to `fast code`, then `reasoning`.
+  `fast code` lane (Basalt by default), then `light`, then `reasoning`;
+  coding and complex work go to `fast code`, then `reasoning`.
 - [x] **R-120.5 — docs and proofs**: `docs/ava-local-models.md` gives the three
   setup paths, VRAM needs, the guide's numbers on their RTX 5060 Ti 16 GB and
   the config keys; `scripts/test-ava-local.mjs` 15/15; ledger row R-120; patch
@@ -373,6 +375,10 @@ and adds the composer pieces.
 - No paid lane and no card path. A local lane refuses a non-localhost base URL.
 - R-102 already built the local lane; this pass extends it and does not
   duplicate the probe or the offline property tests.
+- 2026-12-17 approved defaults: Basalt is the default local lane and is first
+  in the picker and routing order; `AVANTE_FULL_ACCESS=1` and
+  `AVANTE_PENTEST_BUILDER=1` are on by default and each has an explicit off
+  switch. The old optional lane was removed from the router and registry.
 
 ## R-121 — Night runner: /replay, Ctrl-C report and tool-level push block (done)
 

@@ -53,7 +53,7 @@ commit moves a few lines inside those new files).
   - `ava-core`: paths (the only writer, always under the user data folder),
     append-only thread journal with folds, append-only memory facts with
     offline search, watchers and schedules, connected apps registry and
-    secret redaction, model policy and FCC config with the APINEX free-only
+    secret redaction, model policy and FCC config with the OLD_LANE free-only
     guard and parked lane, bundle requirements and manifest verification,
     release asset selection, Desktop OS theme tokens.
   - `ava-engine-sidecar`: one Rust binary linking `avante-engine` and
@@ -121,7 +121,7 @@ See `.github/workflows/ava-desktop.yml` on the code head:
 
 Bugs found while building and their regression tests are listed in
 `apps/ava-desktop/docs/INVARIANTS.md` (Rule 3 table), including the
-`used_model` boolean, the app-secret store wrapper, the APINEX parked guard,
+`used_model` boolean, the app-secret store wrapper, the OLD_LANE parked guard,
 the fold summary dropping open questions and `recent_turns` losing the kept
 turns after a fold.
 
@@ -151,8 +151,8 @@ runtimes, smoke checks or property tests.
 - **Model weights.** Not bundled. Local models use the bundled `llama-server`
   with a user-supplied `.gguf` path; cloud lanes use a user key stored with
   0600 permissions.
-- **APINEX.** Parked off by default (`apinex.enabled: false`); enable with
-  `APINEX_ENABLED=1` and a key, still free/ model ids only.
+- **OLD_LANE.** Parked off by default (`old-lane.enabled: false`); enable with
+  `OLD_LANE_ENABLED=1` and a key, still free/ model ids only.
 - **Minimum platforms.** Windows 10 1809+ (Direct3D 12), macOS 11+, Ubuntu
   24.04 / glibc 2.34+ (the .deb declares its X11/GL/Wayland library
   dependencies so apt resolves them with the install command).

@@ -38,12 +38,11 @@ journal, memory facts, watchers, secrets, logs, caches and downloaded updates.
 - **Engine sidecar**: started at launch with `serve --data-dir <user data>`;
   the Bots tab shows its caps/version. The GUI's chat/memory/watchers use the
   same `ava-core` library the sidecar links.
-- **FCC router**: spawned lazily (on first keyed non-APINEX turn or Start in
+- **FCC router**: spawned lazily (on first keyed free-route turn or Start in
   Bots) with `HOME=<data>/fcc-home`, `TMPDIR=<data>/tmp`, `PYTHONPATH` pointing
   at the bundled source and site-packages, and `PATH` containing only bundled
-  dirs. The APINEX key is never passed to the FCC child: APINEX routes are
-  called directly over HTTPS with the bundled CA roots and only `free/` model
-  ids are accepted.
+  dirs. The free-only guard refuses any route whose tier is not `free` before a
+  request is built.
 - **ffmpeg**: checked by `--doctor` (`ffmpeg -version`) and available for media
   work; resolved only inside the install folder.
 - **llama-server**: started from Bots when a `.gguf` path is set; bundled

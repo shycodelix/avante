@@ -2,8 +2,8 @@
 //!
 //! `registry/models.json` and `registry/fcc.json` are embedded at compile time
 //! so the picker works with no network and no files next to the binary. The
-//! APINEX guard is pure and testable: the APINEX lane accepts only `free/`
-//! model ids, and a paid id is refused before any request is built.
+//! free-only guard is pure and testable: a route whose tier is not `free` is
+//! refused before any request is built.
 
 use serde::Deserialize;
 use std::collections::BTreeMap;
@@ -59,32 +59,6 @@ pub struct Policy {
 }
 
 #[derive(Clone, Debug, Deserialize)]
-pub struct Apinex {
-    pub id: String,
-    pub name: String,
-    #[serde(default)]
-    pub enabled: bool,
-    #[serde(rename = "enableEnv", default)]
-    pub enable_env: String,
-    #[serde(rename = "baseUrl")]
-    pub base_url: String,
-    #[serde(rename = "baseUrlEnv", default)]
-    pub base_url_env: String,
-    #[serde(rename = "keyEnv")]
-    pub key_env: String,
-    #[serde(rename = "freePrefix")]
-    pub free_prefix: String,
-    #[serde(default)]
-    pub models: Vec<String>,
-    #[serde(rename = "statusPath", default)]
-    pub status_path: String,
-    #[serde(rename = "allowanceCacheMs", default)]
-    pub allowance_cache_ms: u64,
-    #[serde(rename = "requestsPerMinute", default)]
-    pub requests_per_minute: u64,
-}
-
-#[derive(Clone, Debug, Deserialize)]
 pub struct Route {
     pub id: String,
     pub name: String,
@@ -101,6 +75,8 @@ pub struct Route {
     pub policy_model: String,
     #[serde(rename = "fccModel")]
     pub fcc_model: String,
+    #[serde(default)]
+    pub tier: String,
     #[serde(default)]
     pub note: Option<String>,
 }
@@ -145,7 +121,6 @@ pub struct Secrets {
 pub struct FccConfig {
     pub service: Service,
     pub endpoints: BTreeMap<String, String>,
-    pub apinex: Apinex,
     #[serde(default)]
     pub routes: Vec<Route>,
     #[serde(rename = "fallbackOrder", default)]
@@ -188,50 +163,16 @@ pub fn load_fcc() -> Result<FccConfig, String> {
     serde_json::from_str(FCC_JSON).map_err(|e| format!("models: registry/fcc.json is not valid: {e}"))
 }
 
-/// The hard guard: APINEX accepts only model ids with the configured free
-/// prefix. Returns a plain line naming the refusal, never sends a request.
-pub fn apinex_guard(config: &FccConfig, model: &str) -> Result<(), String> {
-    let id = model.trim();
-    if id.is_empty() || !id.starts_with(&config.apinex.free_prefix) {
+/// The free-only guard: a route whose tier is not `free` is refused before
+/// any request is built. Returns a plain line naming the refusal.
+pub fn route_guard(_config: &FccConfig, route: &Route) -> Result<(), String> {
+    if route.tier != "free" {
         return Err(format!(
-            "fcc: refused APINEX model {}: APINEX accepts only {} model ids; no request was sent",
-            if id.is_empty() { "(empty)" } else { id },
-            config.apinex.free_prefix
+            "fcc: refused route {}: only free routes are allowed; no request was sent",
+            route.id
         ));
     }
     Ok(())
-}
-
-/// True when the parked APINEX lane is switched on for this process. The
-/// registry parks it off by default (`apinex.enabled: false` +
-/// `APINEX_ENABLED=1`), matching `scripts/lib/fcc.js` and the ledger row R-111.
-pub fn apinex_enabled(config: &FccConfig) -> bool {
-    if config.apinex.enabled {
-        return true;
-    }
-    let env = if config.apinex.enable_env.is_empty() { "APINEX_ENABLED" } else { config.apinex.enable_env.as_str() };
-    matches!(std::env::var(env).ok().as_deref(), Some("1") | Some("true") | Some("TRUE") | Some("yes"))
-}
-
-/// The guard applied to a route: APINEX must be enabled (not parked) and must
-/// point at `free/` model ids; remote providers are unaffected. Pure form with
-/// an explicit `apinex_on` so tests never race on process environment.
-pub fn route_guard_with(config: &FccConfig, route: &Route, apinex_on: bool) -> Result<(), String> {
-    if route.provider_id == config.apinex.id {
-        if !apinex_on {
-            return Err(format!(
-                "fcc: APINEX is parked off; set {}=1 to enable the free lane",
-                if config.apinex.enable_env.is_empty() { "APINEX_ENABLED" } else { config.apinex.enable_env.as_str() }
-            ));
-        }
-        apinex_guard(config, &route.fcc_model)?;
-        apinex_guard(config, &route.policy_model)?;
-    }
-    Ok(())
-}
-
-pub fn route_guard(config: &FccConfig, route: &Route) -> Result<(), String> {
-    route_guard_with(config, route, apinex_enabled(config))
 }
 
 /// A row for the model picker: what the model is for, and what it is not for.
@@ -308,39 +249,29 @@ mod tests {
         assert_eq!(fcc.service.host, "127.0.0.1");
         assert_eq!(fcc.service.port, 8082);
         assert_eq!(fcc.routes_for("coding").first().map(|r| r.id.as_str()), Some("glm-5.3-flash"));
-        assert_eq!(fcc.routes_for("coding").last().map(|r| r.id.as_str()), Some("apinex-muse-spark"));
+        assert_eq!(fcc.routes_for("coding").last().map(|r| r.id.as_str()), Some("muse-ember"));
     }
 
     #[test]
-    fn apinex_refuses_a_paid_or_unknown_model_before_a_request() {
+    fn free_guard_refuses_a_paid_route_before_a_request() {
         let fcc = load_fcc().unwrap();
-        assert!(apinex_guard(&fcc, "free/glm-5.3-flash").is_ok());
-        let refused = apinex_guard(&fcc, "openrouter/z-ai/glm-5.4").unwrap_err();
-        assert!(refused.contains("refused APINEX model"));
-        assert!(apinex_guard(&fcc, "").is_err());
         for route in &fcc.routes {
-            assert!(apinex_guard(&fcc, &route.fcc_model).is_ok() || route.provider_id != fcc.apinex.id);
-            if route.provider_id == fcc.apinex.id {
-                assert!(route_guard_with(&fcc, route, true).is_ok(), "route {} violates the APINEX free guard", route.id);
-                let parked = route_guard_with(&fcc, route, false).unwrap_err();
-                assert!(parked.contains("parked off"), "APINEX must be parked off by default: {parked}");
-            } else {
-                assert!(route_guard_with(&fcc, route, false).is_ok());
-            }
+            assert!(route_guard(&fcc, route).is_ok(), "route {} must be free", route.id);
         }
+        let mut paid = fcc.routes[0].clone();
+        paid.tier = "paid".into();
+        let refused = route_guard(&fcc, &paid).unwrap_err();
+        assert!(refused.contains("only free routes are allowed"));
     }
 
     #[test]
     fn the_picker_has_a_hint_on_every_row_and_keeps_free_only() {
         let fcc = load_fcc().unwrap();
         let rows = picker_rows(&fcc);
-        // APINEX is parked, so the picker keeps the non-APINEX routes; with
-        // APINEX on there are more. Either way every row has a use hint.
         assert!(rows.len() >= 4);
         for row in &rows {
             assert!(row.hint.contains("strong") || row.hint.contains("fast") || row.hint.contains("cheap") || row.hint.contains("local"));
             assert!(!row.use_for.is_empty());
-            assert!(row.provider != fcc.apinex.id, "a parked APINEX route reached the picker");
         }
         let policy = load_policy().unwrap();
         assert!(enabled_lanes(&policy).iter().all(|m| m.enabled));
@@ -350,23 +281,21 @@ mod tests {
 
     proptest! {
         #[test]
-        fn any_non_free_apinex_model_is_refused(model in "[a-z0-9/.-]{1,40}") {
+        fn any_non_free_tier_is_refused(tier in "[a-z]{1,20}") {
             let fcc = load_fcc().unwrap();
-            let prefixed = model.trim_start_matches("free/").to_string();
-            let id = if prefixed.starts_with("free/") { format!("x/{prefixed}") } else { prefixed };
-            if !id.is_empty() && !id.starts_with("free/") {
-                prop_assert!(apinex_guard(&fcc, &id).is_err());
-            }
+            let mut route = fcc.routes[0].clone();
+            route.tier = tier.clone();
+            prop_assert_eq!(route_guard(&fcc, &route).is_ok(), tier == "free");
         }
 
         #[test]
-        fn the_fallback_order_never_repeats_and_ends_at_muse_spark(task in prop::sample::select(vec!["coding", "quick", "default", "hard"])) {
+        fn the_fallback_order_never_repeats_and_ends_at_muse_ember(task in prop::sample::select(vec!["coding", "quick", "default", "hard"])) {
             let fcc = load_fcc().unwrap();
             let routes = fcc.routes_for(task);
             let ids: Vec<&str> = routes.iter().map(|r| r.id.as_str()).collect();
             let unique: std::collections::BTreeSet<&str> = ids.iter().copied().collect();
             prop_assert_eq!(ids.len(), unique.len());
-            prop_assert_eq!(ids.last().copied(), Some("apinex-muse-spark"));
+            prop_assert_eq!(ids.last().copied(), Some("muse-ember"));
         }
     }
 }

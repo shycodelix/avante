@@ -595,18 +595,6 @@ fn env_or_secret(fcc: &FccConfig, data: &UserPaths, route: &Route) -> Option<Str
             return Some(value.trim().to_string());
         }
     }
-    if route.provider_id == fcc.apinex.id {
-        if let Ok(value) = std::env::var(&fcc.apinex.key_env) {
-            if !value.trim().is_empty() {
-                return Some(value.trim().to_string());
-            }
-        }
-        if let Some(keys) = load_fcc_keys(data).get(&fcc.apinex.id) {
-            if let Some(first) = keys.first() {
-                return Some(first.clone());
-            }
-        }
-    }
     let keys = load_fcc_keys(data);
     keys.get(&route.provider_id)
         .or_else(|| keys.get(&route.key_env))
@@ -630,9 +618,8 @@ fn open_log(path: &Path) -> Result<File, String> {
         .map_err(|e| format!("logs: cannot open {}: {e}", path.display()))
 }
 
-/// The environment the bundled FCC router runs with. The APINEX key never goes
-/// into this child (the engine's own APINEX lane uses it directly), matching
-/// `scripts/lib/fcc-runtime.mjs`.
+/// The environment the bundled FCC router runs with, matching
+/// `scripts/lib/fcc-runtime.mjs` (loopback, no messaging, free coding order).
 pub fn fcc_child_env(res: &Resources, data: &UserPaths, fcc: &FccConfig) -> Vec<(String, String)> {
     let mut envs = child_env(res, data);
     let push = |envs: &mut Vec<(String, String)>, key: &str, value: &str| envs.push((key.to_string(), value.to_string()));
@@ -645,7 +632,7 @@ pub fn fcc_child_env(res: &Resources, data: &UserPaths, fcc: &FccConfig) -> Vec<
     push(&mut envs, "LOG_LEVEL", "INFO");
     push(&mut envs, "LOG_RAW_API_PAYLOADS", "false");
     push(&mut envs, "LOG_RAW_SSE_EVENTS", "false");
-    let coding: Vec<&Route> = fcc.routes_for("coding").into_iter().filter(|r| r.provider_id != fcc.apinex.id).collect();
+    let coding: Vec<&Route> = fcc.routes_for("coding").into_iter().filter(|r| r.tier == "free").collect();
     if let Some(lead) = coding.first() {
         push(&mut envs, "MODEL", &lead.fcc_model);
         let rest: Vec<Value> = coding.iter().skip(1).map(|r| json!({"model": r.fcc_model})).collect();
@@ -653,9 +640,6 @@ pub fn fcc_child_env(res: &Resources, data: &UserPaths, fcc: &FccConfig) -> Vec<
     }
     let keys = load_fcc_keys(data);
     for provider in &fcc.secrets.providers {
-        if provider.id == fcc.apinex.id {
-            continue;
-        }
         if let Ok(value) = std::env::var(&provider.env) {
             if !value.trim().is_empty() {
                 push(&mut envs, &provider.env, value.trim());
@@ -774,9 +758,8 @@ pub struct ChatCall {
     pub body: Value,
 }
 
-/// Build one chat-completions request for a route. APINEX is called directly
-/// with only `free/` ids (the hard guard); every other route goes to the local
-/// FCC router on 127.0.0.1.
+/// Build one chat-completions request for a free route. Every route goes to the
+/// local FCC router on 127.0.0.1; the free-only guard runs first.
 pub fn prepare_chat_call(
     fcc: &FccConfig,
     data: &UserPaths,
@@ -786,7 +769,7 @@ pub fn prepare_chat_call(
 ) -> Result<ChatCall, String> {
     let route = fcc.route(route_id).ok_or_else(|| format!("models: no route named {route_id}"))?;
     route_guard(fcc, route)?;
-    let key = env_or_secret(fcc, data, route).ok_or_else(|| {
+    env_or_secret(fcc, data, route).ok_or_else(|| {
         format!(
             "no model lane connected ({} needs {}; add it in models → model keys)",
             route.name, route.key_env
@@ -801,25 +784,11 @@ pub fn prepare_chat_call(
         {"role": "system", "content": system},
         {"role": "user", "content": user},
     ]);
-    if route.provider_id == fcc.apinex.id {
-        let base = std::env::var(&fcc.apinex.base_url_env).unwrap_or_else(|_| fcc.apinex.base_url.clone());
-        let base = base.trim_end_matches('/').trim_end_matches("/v1").to_string();
-        let path = if endpoint.starts_with("/v1") { &endpoint[3..] } else { endpoint.as_str() };
-        Ok(ChatCall {
-            url: format!("{base}{path}"),
-            headers: vec![
-                ("authorization".into(), format!("Bearer {key}")),
-                ("content-type".into(), "application/json".into()),
-            ],
-            body: json!({"model": route.fcc_model, "max_tokens": 1200, "stream": false, "messages": messages}),
-        })
-    } else {
-        Ok(ChatCall {
-            url: format!("{}{}", fcc.base_url(), endpoint),
-            headers: vec![("content-type".into(), "application/json".into())],
-            body: json!({"model": route.fcc_model, "max_tokens": 1200, "stream": false, "messages": messages}),
-        })
-    }
+    Ok(ChatCall {
+        url: format!("{}{}", fcc.base_url(), endpoint),
+        headers: vec![("content-type".into(), "application/json".into())],
+        body: json!({"model": route.fcc_model, "max_tokens": 1200, "stream": false, "messages": messages}),
+    })
 }
 
 /// Send one prepared call and pull the reply text out of the OpenAI-shaped
@@ -986,11 +955,11 @@ mod tests {
     }
 
     #[test]
-    fn the_fcc_child_environment_never_carries_the_apinex_key_and_homes_inside_user_data() {
+    fn the_fcc_child_environment_carries_only_stored_keys_and_homes_inside_user_data() {
         let dir = tempfile::tempdir().unwrap();
         let data = UserPaths::new(dir.path().join("data"));
         data.ensure().unwrap();
-        fs::write(data.fcc_secrets_file(), r#"{"version":1,"providers":{"openrouter":["sk-or-test1234"],"apinex":["sk-api-test1234"]}}"#).unwrap();
+        fs::write(data.fcc_secrets_file(), r#"{"version":1,"providers":{"openrouter":["sk-or-test1234"]}}"#).unwrap();
         let res = Resources { root: dir.path().join("resources") };
         let _ = &res;
         let fcc = load_fcc().unwrap();
@@ -999,7 +968,6 @@ mod tests {
         let expected_home = data.fcc_home().display().to_string();
         assert_eq!(map.get("HOME").map(|s| s.as_str()), Some(expected_home.as_str()));
         assert_eq!(map.get("OPENROUTER_API_KEY").map(|s| s.as_str()), Some("[\"sk-or-test1234\"]"));
-        assert!(!map.values().any(|v| v.contains("sk-api-test1234")), "APINEX key leaked into the FCC child");
         assert!(!map.get("PATH").unwrap().contains("/usr/bin"));
         let _ = res;
     }
@@ -1010,10 +978,10 @@ mod tests {
         let data = UserPaths::new(dir.path().join("data"));
         data.ensure().unwrap();
         save_fcc_key(&data, "openrouter", "sk-or-test123456").unwrap();
-        save_fcc_key(&data, "apinex", "sk-api-test123456").unwrap();
+        save_fcc_key(&data, "openrouter", "sk-or-test123456").unwrap();
         let keys = load_fcc_keys(&data);
         assert_eq!(keys.get("openrouter").unwrap()[0], "sk-or-test123456");
-        assert_eq!(keys.get("apinex").unwrap()[0], "sk-api-test123456");
+        assert_eq!(keys.get("openrouter").unwrap().len(), 1);
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -1025,18 +993,15 @@ mod tests {
     }
 
     #[test]
-    fn the_chat_call_for_a_parked_apinex_route_is_refused_and_a_keyed_fcc_route_builds_a_local_call() {
+    fn a_non_free_route_is_refused_and_a_keyed_free_route_builds_a_local_call() {
         let dir = tempfile::tempdir().unwrap();
         let data = UserPaths::new(dir.path().join("data"));
         data.ensure().unwrap();
-        save_fcc_key(&data, "apinex", "sk-api-test123456").unwrap();
         let fcc = load_fcc().unwrap();
-        // APINEX is parked off by default: a key alone does not open it.
-        let parked = prepare_chat_call(&fcc, &data, "apinex-glm-5.3-flash", "sys", "hello").unwrap_err();
-        assert!(parked.contains("parked off"), "unexpected: {parked}");
-        assert!(route_guard_with(&fcc, fcc.route("apinex-glm-5.3-flash").unwrap(), false).unwrap_err().contains("parked off"));
-        assert!(route_guard_with(&fcc, fcc.route("apinex-glm-5.3-flash").unwrap(), true).is_ok());
-        // No OpenRouter key yet: the lane is not connected.
+        let mut paid = fcc.routes[0].clone();
+        paid.tier = "paid".into();
+        let refused = route_guard(&fcc, &paid).unwrap_err();
+        assert!(refused.contains("only free routes are allowed"), "unexpected: {refused}");
         let err = prepare_chat_call(&fcc, &data, "glm-5.3-flash", "sys", "hello").unwrap_err();
         assert!(err.contains("no model lane connected"), "unexpected: {err}");
         save_fcc_key(&data, "openrouter", "sk-or-test123456").unwrap();
