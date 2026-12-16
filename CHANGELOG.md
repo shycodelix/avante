@@ -252,6 +252,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (edbb85a)
 - rebuild the avante engine (0414767)
 - rebuild the avante engine (12ee262)
 - rebuild the avante engine (ab3ddfa)
@@ -806,6 +807,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the whole clipfarm repository at its pinned commit (5bb9d28)
 - pin last good commit 91c56a8 (6685409)
 - re-vendor main at 8fe147a (bdd73ec)
 - restore workflow file — push token has no workflow scope; gates remain runnable via npm scripts (f6429ca)
@@ -862,4 +864,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1303 commits scanned -->
+<!-- 1306 commits scanned -->
