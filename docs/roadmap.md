@@ -678,7 +678,7 @@ it bumps eframe to 0.38.1 while `Cargo.toml` still pins egui 0.31, so
   GitHub repo is not archived or deleted by this pass; Andy archives it after
   this report.
 
-## R-127 — Audio repositories, chunk B of 3 (in progress)
+## R-127 — Audio repositories, chunk B of 3 (verified on branch)
 
 After R-125, links 64–67 cover the four audio repositories. R-126 updated
 Clipfarm separately. Chunk C remains queued.
@@ -699,6 +699,13 @@ It uses local data only. No upstream code runs or enters the MIT source.
 Helio's two submodule revisions are recorded in `registry/vendor-repos.json`.
 No submodules, model weights or inference dependencies were downloaded.
 This pass covers catalogue access and scale conversion. It has no speed target.
+
+Verified on `4e2235f7` after `d9588c5c` restored the seven ignored R-125 files.
+The vendor guard checked all 16 trees. `npm run check:absorb` passed 32/32
+and `node scripts/test-parts.mjs absorb` passed 75/75 with overlapping coverage.
+The licence test now verifies local files and reference pins without temporary
+downloads. The generated ledger counts whole trees separately from references.
+Halving this change would remove required upstream files.
 
 ## Earlier passes
 
