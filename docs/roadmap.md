@@ -593,16 +593,26 @@ Status: `[x]` checks ran and passed; one hardware target read is open (R-124.5).
   asset row has a unique name, allowed licence, source and sha256 (4/4 guard);
   site pin equals avante manifest pin (strict drift 0).
 
-## R-012 — Real pictures of the live site and sandbox world (in progress)
+## R-012 — Real pictures of the live site and sandbox world (closed)
 
 Goal: real pictures of the live site and the sandbox world at 390 and 1440 wide,
-full page, with `stats()` beside each shot, taken by the existing CI capture
-workflow on SwiftShader and checked by eye. Repo: `shycodelix-site` (plus the
-avante ledger row). Status: capTures pending CI.
+full page, DPR 2, with `stats()` beside each shot, taken by the existing CI
+capture workflow on SwiftShader and read by eye. Repo: `shycodelix-site`; this
+ledger row is in `shycodelix/avante`.
 
-- [ ] **R-012.1 — pages**: `/`, `/os`, `/room/` at 1440 and 390, full page, DPR 2, each with `qa/captures/<name>-<width>.json`. `/pro/` does not exist in the app router and is skipped and named in `qa/r012/README.md`.
-- [ ] **R-012.2 — room world**: `/room/` shots enter the exit door, wait for `window.__sandboxReady` and `data-node="kanda-street"`, then capture; add the phone overlay shot at 390.
-- [ ] **R-012.3 — read**: check no blank canvas, no black frame, readable 390 text, four `[data-corner]` labels on every page; write `qa/r012/README.md` with good/bad and reasons; state CI SwiftShader fps is not a performance read.
+- [x] **R-012.1 — pages**: `/`, `/os`, `/room/` at 1440 and 390, full page, DPR 2, each with `qa/captures/<name>-<width>.json`. `/pro/` has no `app/pro` route, so it is skipped and named in `qa/r012/README.md`.
+- [x] **R-012.2 — room world**: `/room/` shots click `[data-control="exit"]`, wait for `window.__sandboxReady` and `data-node="kanda-street"`, then capture; `room-phone-390` also opens `[data-sandbox="phone"]` (Map app).
+- [x] **R-012.3 — read**: checked no blank canvas, no black frame, readable 390 text, four `[data-corner]` labels visible on every shot; `qa/r012/README.md` records good/bad and reasons and states SwiftShader fps is **not a performance read**.
+
+Pictures: site `qa/captures/{home,os,room}-{1440,390}.png/.json` plus `room-phone-390.png/.json`; read in `qa/r012/README.md`. Capture runs: home-1440 `49772889365`, home-390 `49772889064` (site `ab3437a4`); os-1440 `49763316128`, os-390 `49763316187` (site `27186cb1`); room-1440 `49765512456`, room-390 `49765512495`, room-phone-390 `49765513017` (site `48d25102`). Site head at close: `5c1a2b4d`.
+
+Checks: `node --test scripts/test-r012-captures.mjs scripts/test-corner-labels.mjs` pass 11 fail 0; focused eslint on changed files exit 0; `node --check scripts/capture-world.mjs` exit 0; site CI `49762912464` (site `27186cb1`) and `49765430891` (site `48d25102`) success. Capture job success on all 7 final runs.
+
+Bug fixes and fail-before/pass-after: (1) capture script missing `stats()`/fullPage/world wait/phone: property test fail before (exit 1) and pass after (exit 0); (2) `window.__sandbox.perf` getter-only write logged TypeError in room runs `49763316181/49763318308/49763316057`; property test fail before exit 1, pass after, re-runs `49765513456/49765512495/49765513017` have `errors: []`; (3) SwiftShader `fullPage` repeated content past 8192 device px (home-`1440/390` CI images from `27186cb1` duplicated); tiled retries; CDP clip returned DPR 1 (stats dpr 1, property fail exit 1); final scroll-tile capture at DPR 2 passes (stats dpr 2, 9 tiles, 2880x15184 and 780x13886, no repeated content).
+
+Lines (site code since `79ee9311`, excluding unrelated `PauseMenu.js`): +243 / -20 (`capture-world.mjs` +164/-10, `test-r012-captures.mjs` +72, `SandboxWorld.js` +2/-4, `test-sandbox.mjs` +1/-2, `test-tools.mjs` +3/-3, `test.mjs` +1/-1). The additions are the capture features and gates; they cannot be halved without dropping full-page stitching, stats, or checks. No speed target claimed.
+
+Invariants proven by `scripts/test-r012-captures.mjs`: every saved shot has `fullPage: true`, `dpr === 2`, PNG width = viewport width x 2, PNG height = document scroll height x 2, `errors: []`, and four visible `data-corner` labels `home/work/about/play`; room shots have `sandboxReady: true`, world node `kanda-street`, 2D canvas 256/256 non-blank with >= 4 colours; phone shot has `phone.open: true`.
 
 ## Earlier passes
 
