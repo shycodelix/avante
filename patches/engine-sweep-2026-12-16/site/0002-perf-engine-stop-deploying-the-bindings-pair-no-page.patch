@@ -1,7 +1,7 @@
-From d16561d260f34befcbebca2c5645112ff0811511 Mon Sep 17 00:00:00 2001
+From 874e6a2860c16ab5950ffd0f2c717119406a541c Mon Sep 17 00:00:00 2001
 From: sweep <sweep@example.com>
 Date: Wed, 16 Dec 2026 02:21:10 +0000
-Subject: [PATCH 2/2] perf(engine): stop deploying the bindings pair; no page
+Subject: [PATCH] perf(engine): stop deploying the bindings pair; no page
  requests /avante/pkg/
 
 ---
@@ -15,8 +15,8 @@ Subject: [PATCH 2/2] perf(engine): stop deploying the bindings pair; no page
  scripts/check-avante.mjs                  |  48 +-
  scripts/smoke-avante.mjs                  | 195 ++---
  scripts/test-avante-deploy.mjs            |  40 +
- scripts/workbench-browser.mjs             |  36 +
- 11 files changed, 178 insertions(+), 1120 deletions(-)
+ scripts/workbench-browser.mjs             |  34 +
+ 11 files changed, 176 insertions(+), 1120 deletions(-)
  delete mode 100644 public/avante/pkg/avante_engine.js
  delete mode 100644 public/avante/pkg/avante_engine_bg.wasm
  create mode 100644 scripts/test-avante-deploy.mjs
@@ -2812,7 +2812,7 @@ index 00000000..6f1cb3ca
 +  assert.deepEqual(seen.filter((url) => url.includes("/avante/pkg/")), [], "default createEngine requested /avante/pkg/");
 +});
 diff --git a/scripts/workbench-browser.mjs b/scripts/workbench-browser.mjs
-index 94cdec66..e42fbb36 100644
+index d62c6892..2141df79 100644
 --- a/scripts/workbench-browser.mjs
 +++ b/scripts/workbench-browser.mjs
 @@ -9,6 +9,11 @@ const context = await browser.newContext({ reducedMotion: "reduce", acceptDownlo
@@ -2827,7 +2827,7 @@ index 94cdec66..e42fbb36 100644
  page.on("pageerror", (error) => pageErrors.push(error.message));
  page.on("console", (message) => {
    // A boundary-swallowed crash is invisible to pageerror alone: React logs the
-@@ -214,6 +219,37 @@ try {
+@@ -264,6 +269,35 @@ try {
    assert.equal(after.debug, false, "the room's debug handle is deleted on unmount");
    assert.equal(after.pick, false, "the room's pick handle is deleted on unmount");
  
@@ -2847,8 +2847,6 @@ index 94cdec66..e42fbb36 100644
 +      if (path.includes("/avante/")) requests.push(`${request.method()} ${path}`);
 +    });
 +    try {
-+      await p.goto(`${base}/os/desktop/`, { waitUntil: "domcontentloaded", timeout: 30000 });
-+      await p.locator('.desk[data-shell="glass"]').waitFor({ timeout: 20000 });
 +      await openWorld(p, { origin: base });
 +      await p.waitForSelector('[data-room="room07"] canvas', { timeout: 30000 });
 +      await p.waitForTimeout(500);

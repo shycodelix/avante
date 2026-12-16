@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "9e3dc8dc1e3f6b7b088a5c022c7f04ef7ae7186a"
+    "commit": "91392b6a50ffbc438f1a86a1ed3a996fd34f1f30"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "313e324b1f447db7dd4e3e071d342512cfc66f5d9968aa64ee82df6913aacf50",
+    "sha256": "61a51533cfaa447f1c1e3e7abf2dc53f51ceb07702509a02486176876b37546e",
     "modules": [
       "index",
       "absorb-ledger",
@@ -152,6 +152,7 @@
       "full-access",
       "game-studio",
       "handoff",
+      "image",
       "integrations",
       "intents",
       "jobs",
@@ -178,6 +179,7 @@
       "sandbox",
       "score",
       "self-improve",
+      "settings",
       "shops",
       "sim",
       "skill-load",
