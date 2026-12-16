@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "https://github.com/shycodelix/clipfarm",
-  "commit": "8fe147a78831a6b617b9244c1bff11da50c3cb79",
+  "commit": "91c56a871d73d43f49e0bc56f81b136176e80816",
   "folder": "vendor/clipfarm",
   "licence": "MIT",
   "note": "The whole clipfarm repository, kept in its own folder with its own LICENSE, Cargo workspace and build. Do not edit files under vendor/clipfarm; re-vendor with node scripts/vendor-clipfarm.mjs --clone.",
@@ -551,8 +551,8 @@
     ".github/workflows/release.yml": "0b79c3fcfa6be88831d4213ad6d36e9c3f1e27826de728d55ed4f81c2b685784",
     ".gitignore": "c220bcbfe7a95fe88660c3851f0995c5e887822d92331a392cdd0e9697daa84d",
     "AGENTS.md": "736670f5b9e3214b09682ee2e14b586e5300cb3475a93e8d4d6b196b5bd939f1",
-    "Cargo.lock": "05abe22e17b35dfefbdd5913282d5957d392eacba2a7a85c1c8fa6fedbcea9a6",
-    "Cargo.toml": "60ab73ae697fa7547fe36196e2ec32b6babc844ef85f9b7b24eef3f83607f495",
+    "Cargo.lock": "79695fee44f9b8e47afba853cad8bd5858bcfcced060e2b10ddaa9536c99de57",
+    "Cargo.toml": "63ebf8a828028e4c430389bcc7cd4369810e62175c3491d8068e9f3990aeac12",
     "LICENSE": "0c6957d55b18d6c3287299ccce73a84b63fcf90df38503857956eac4ca97c987",
     "README.md": "feee9dcd33a8155b774c4733b607624e66ab3d6a2ebe70120f223dbfdca04955",
     "avante.manifest.json": "a35ce35a6a293f9d72e2027489ed3310d7279cd3943d2a688835c2a0caf9d51a",
@@ -4577,5 +4577,5 @@
     "vendor/youtube-research-skills/skills/video-ideation/SKILL.md": "7caa4530b332acd8504f2bc6e120d2167132eb9e2e93ac8b36cc8bd8be4a416a"
   },
   "count": 4569,
-  "bytes": 54904792
+  "bytes": 54903237
 }

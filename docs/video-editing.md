@@ -8,16 +8,18 @@ CLI and the API. The native clipfarm app is no longer needed to edit a video.
 ## Part 1 — clipfarm, whole, in its own folder
 
 - `vendor/clipfarm/` is the complete `shycodelix/clipfarm` repository at
-  commit `8fe147a78831a6b617b9244c1bff11da50c3cb79` (`main`), copied file for
-  file with `.git` removed. Its `LICENSE`, `Cargo.toml`, `Cargo.lock`, crates,
-  scripts, docs, packaging and `licenses/` travel inside that folder. This is
-  the re-vendor of latest main on 2026-12-16 (4,569 files, 54,904,792 bytes;
-  original absorb pass was `e67ec49` with 681 files). Known issue at this pin:
-  upstream merged eframe 0.38.1 while `Cargo.toml` still pins egui 0.31, so
-  `clipfarm-app` does not compile (`App::update` vs `App::ui` and two egui
-  versions). The clipfarm core tests, CLI tests and `sync-avante --verify`
-  pass; the `ci.yml` clipfarm job fails on the app build until the eframe/egui
-  pair is fixed upstream or Andy chooses the parent commit.
+  commit `91c56a871d73d43f49e0bc56f81b136176e80816` (the last good commit,
+  parent of the eframe bump), copied file for file with `.git` removed. Its
+  `LICENSE`, `Cargo.toml`, `Cargo.lock`, crates, scripts, docs, packaging and
+  `licenses/` travel inside that folder. This is the re-vendor on 2026-12-16
+  (4,569 files, 54,903,237 bytes; original absorb pass was `e67ec49` with 681
+  files). The later clipfarm main commit
+  `8fe147a78831a6b617b9244c1bff11da50c3cb79` is broken upstream: it bumps
+  eframe to 0.38.1 while `Cargo.toml` still pins egui 0.31, so `clipfarm-app`
+  does not compile (`App::update` vs `App::ui` and two egui versions). This pin
+  stays on the parent so `cargo build -p clipfarm-app --locked`,
+  `cargo test --workspace --locked` and the `ci.yml` clipfarm job pass; no app
+  port is done.
 - `registry/clipfarm-vendor.json` pins the repo and commit and lists the
   sha256 of every file; `scripts/vendor-clipfarm.mjs --check` proves the copy
   is whole, and `.github/workflows/vendor-clipfarm.yml` makes the copy on a

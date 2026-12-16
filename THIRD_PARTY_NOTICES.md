@@ -416,12 +416,12 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 ### clipfarm
 
 - Licence: MIT
-- Licence text: https://github.com/shycodelix/clipfarm/blob/8fe147a78831a6b617b9244c1bff11da50c3cb79/LICENSE
+- Licence text: https://github.com/shycodelix/clipfarm/blob/91c56a871d73d43f49e0bc56f81b136176e80816/LICENSE
 - Source: https://github.com/shycodelix/clipfarm
 - Copyright: shycodelix
 - Modified: no
 - Added: 2026-12-16
-- Note: Vendored whole at commit 8fe147a in vendor/clipfarm with its LICENSE, Cargo workspace and own build; never linked into or copied into the MIT engine crates. FFmpeg and yt-dlp notices travel inside vendor/clipfarm/licenses/.
+- Note: Vendored whole at commit 91c56a8 (parent of the broken upstream eframe/egui bump) in vendor/clipfarm with its LICENSE, Cargo workspace and own build; never linked into or copied into the MIT engine crates. FFmpeg and yt-dlp notices travel inside vendor/clipfarm/licenses/.
 
 ### clipfarm media table
 
