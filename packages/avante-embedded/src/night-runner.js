@@ -217,9 +217,16 @@ export function extractIdeas({ files = [], issues = [], threads = [], todos = []
   }
   for (const todo of Array.isArray(todos) ? todos : []) {
     if (!todo || typeof todo !== "object") continue;
+    const file = String(todo.file || "").split("\\").join("/");
+    if (/(^|\/)(?:__tests__|tests?|fixtures?|specs?|evals?)(\/|$)|(^|\/)(?:test[-_.]|.*\.(?:test|spec|fixture)\.[^/]+$)/i.test(file)) continue;
+    const raw = String(todo.text || "").replace(/\s+/g, " ").trim();
+    if (/^[`"']/.test(raw)) continue;
+    const text = raw.replace(/^\s*(TODO|FIXME)\s*[:\-]?\s*/i, "").replace(/[`"',;:\s]+$/, "").trim();
+    if (text.length < 4 || !/^[A-Za-z0-9]/.test(text) || !/[A-Za-z]{2,}/.test(text)) continue;
+    if (/^(?:todo|fixme|tbd|xxx+|placeholder|nothing|none|\.{3,})$/i.test(text)) continue;
     pushIdea({
-      text: String(todo.text || "").replace(/^\s*(TODO|FIXME)\s*:?\s*/i, ""),
-      source: { kind: "todo", ref: `${todo.file || "file"}:${todo.line || "?"}` },
+      text,
+      source: { kind: "todo", ref: `${file || "file"}:${todo.line || "?"}` },
       date: todo.date || "",
     });
   }

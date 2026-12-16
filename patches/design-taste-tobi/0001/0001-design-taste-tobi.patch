@@ -1,0 +1,568 @@
+diff --git a/docs/design-taste-tobi.md b/docs/design-taste-tobi.md
+new file mode 100644
+index 00000000..e9aa9dae
+--- /dev/null
++++ b/docs/design-taste-tobi.md
+@@ -0,0 +1,38 @@
++# Design checklist — read while you build UI
++
++Method summary from Tobi's "How to Make Claude Design Like a Real Studio"
++(X, 2026-12-15). Free and open source only.
++
++## 1. Name the default you are about to use
++
++Generated pages almost always land in one of these four looks:
++
++- **Paper edition:** serif headline, one italic word in the accent colour,
++  tiny mono labels, "lisbon / new york" corner labels.
++- **Launch page:** black, purple glow, tilted screenshot.
++- **Dashboard:** four KPI cards with sparklines.
++- **Dark dev tool.**
++
++If a page shares three features with one of them, go back to the idea.
++
++## 2. Pick one signature move
++
++Pick one interaction someone would describe to a friend. Fade-up on scroll and hover lift do not count.
++
++## 3. Run the swap test
++
++Put a competitor's logo on the page. If nothing feels off, the idea never made
++it onto the page.
++
++## 4. Watch the overcorrection
++
++Told "do not be generic", models jump to the studio portfolio look: off-white,
++giant headline, numbered mono labels, a clock in the header. Aim for specific;
++minimal is only one way there.
++
++## Ship
++
++slop usually is not ugly, it is every choice left on the default.
++
++Every design ships with its code and the prompt that rebuilds it. Keep colour,
++word and light easy to change before use.
+diff --git a/packages/avante-engine-sdk/src/night-runner.js b/packages/avante-engine-sdk/src/night-runner.js
+index bc6139a5..5f8a37ec 100644
+--- a/packages/avante-engine-sdk/src/night-runner.js
++++ b/packages/avante-engine-sdk/src/night-runner.js
+@@ -217,9 +217,16 @@ export function extractIdeas({ files = [], issues = [], threads = [], todos = []
+   }
+   for (const todo of Array.isArray(todos) ? todos : []) {
+     if (!todo || typeof todo !== "object") continue;
++    const file = String(todo.file || "").split("\\").join("/");
++    if (/(^|\/)(?:__tests__|tests?|fixtures?|specs?|evals?)(\/|$)|(^|\/)(?:test[-_.]|.*\.(?:test|spec|fixture)\.[^/]+$)/i.test(file)) continue;
++    const raw = String(todo.text || "").replace(/\s+/g, " ").trim();
++    if (/^[`"']/.test(raw)) continue;
++    const text = raw.replace(/^\s*(TODO|FIXME)\s*[:\-]?\s*/i, "").replace(/[`"',;:\s]+$/, "").trim();
++    if (text.length < 4 || !/^[A-Za-z0-9]/.test(text) || !/[A-Za-z]{2,}/.test(text)) continue;
++    if (/^(?:todo|fixme|tbd|xxx+|placeholder|nothing|none|\.{3,})$/i.test(text)) continue;
+     pushIdea({
+-      text: String(todo.text || "").replace(/^\s*(TODO|FIXME)\s*:?\s*/i, ""),
+-      source: { kind: "todo", ref: `${todo.file || "file"}:${todo.line || "?"}` },
++      text,
++      source: { kind: "todo", ref: `${file || "file"}:${todo.line || "?"}` },
+       date: todo.date || "",
+     });
+   }
+diff --git a/packages/avante-engine-sdk/src/skill-load.js b/packages/avante-engine-sdk/src/skill-load.js
+index 620901ee..da295c04 100644
+--- a/packages/avante-engine-sdk/src/skill-load.js
++++ b/packages/avante-engine-sdk/src/skill-load.js
+@@ -31,12 +31,22 @@ export function loadSkillMarkdown(registry, name, { root = DEFAULT_ROOT } = {})
+   return { skill, markdown: readFileSync(path, "utf8") };
+ }
+ 
++/** Read a checklist file once for a picked skill; empty when it is missing. */
++function checklistBlock(root, path) {
++  if (!path) return "";
++  const full = resolve(root, path);
++  if (!full.startsWith(resolve(root)) || !existsSync(full)) return "";
++  return `Design checklist (${path}) — read it while you build UI:\n${readFileSync(full, "utf8")}`;
++}
++
+ /** The prompt block for one or more picked skills, Markdown unchanged. */
+ export function skillBlocksFor(root, registry, picks = []) {
+   const blocks = [];
+   for (const pick of picks) {
+     const { skill, markdown } = loadSkillMarkdown(registry, pick.name, { root });
+     blocks.push(skillPromptBlock(skill, markdown));
++    const checklist = checklistBlock(root, skill.checklist);
++    if (checklist) blocks.push(checklist);
+   }
+   return blocks;
+ }
+diff --git a/registry/skills.json b/registry/skills.json
+index 801cd9f9..ba99ea16 100644
+--- a/registry/skills.json
++++ b/registry/skills.json
+@@ -144,7 +144,8 @@
+       ],
+       "repo": "shycodelix/avante",
+       "licence": "MIT",
+-      "path": "registry/skills.json"
++      "path": "registry/skills.json",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "impeccable",
+@@ -170,7 +171,8 @@
+       ],
+       "repo": "shycodelix/avante",
+       "licence": "MIT",
+-      "path": "registry/skills.json"
++      "path": "registry/skills.json",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "unslop",
+@@ -195,7 +197,8 @@
+       ],
+       "repo": "shycodelix/avante",
+       "licence": "MIT",
+-      "path": "registry/skills.json"
++      "path": "registry/skills.json",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "make-interfaces-feel-better",
+@@ -219,7 +222,8 @@
+       ],
+       "repo": "shycodelix/avante",
+       "licence": "MIT",
+-      "path": "registry/skills.json"
++      "path": "registry/skills.json",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "better-design",
+@@ -243,7 +247,8 @@
+       ],
+       "repo": "shycodelix/avante",
+       "licence": "MIT",
+-      "path": "registry/skills.json"
++      "path": "registry/skills.json",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "design-taste-frontend",
+@@ -264,7 +269,8 @@
+       ],
+       "repo": "shycodelix/avante",
+       "licence": "MIT",
+-      "path": "registry/skills.json"
++      "path": "registry/skills.json",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "extract-design-system",
+@@ -287,7 +293,8 @@
+       ],
+       "repo": "shycodelix/avante",
+       "licence": "MIT",
+-      "path": "registry/skills.json"
++      "path": "registry/skills.json",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "ui-ux-pro-max",
+@@ -310,7 +317,8 @@
+       ],
+       "repo": "shycodelix/avante",
+       "licence": "MIT",
+-      "path": "registry/skills.json"
++      "path": "registry/skills.json",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "pixelfx",
+@@ -684,7 +692,8 @@
+       ],
+       "repo": "shycodelix/avante",
+       "licence": "MIT",
+-      "path": "registry/skills.json"
++      "path": "registry/skills.json",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "replica-entrepreneur",
+@@ -751,7 +760,8 @@
+       ],
+       "repo": "shycodelix/avante",
+       "licence": "MIT",
+-      "path": "registry/skills.json"
++      "path": "registry/skills.json",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "setup-matt-pocock-skills",
+@@ -1542,7 +1552,8 @@
+       "file": "skills/absorbed/styleseed/SKILL.md",
+       "repo": "bitjaru/styleseed",
+       "licence": "MIT",
+-      "path": "skills/absorbed/styleseed/SKILL.md"
++      "path": "skills/absorbed/styleseed/SKILL.md",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "motion-anything",
+@@ -1721,7 +1732,8 @@
+       "file": "skills/absorbed/game-studio/SKILL.md",
+       "repo": "openai/plugins",
+       "licence": "MIT",
+-      "path": "skills/absorbed/game-studio/SKILL.md"
++      "path": "skills/absorbed/game-studio/SKILL.md",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "hyperframes",
+@@ -1810,7 +1822,8 @@
+       "file": "skills/absorbed/mengto-web-design/SKILL.md",
+       "repo": "MengTo/Skills",
+       "licence": "MIT",
+-      "path": "skills/absorbed/mengto-web-design/SKILL.md"
++      "path": "skills/absorbed/mengto-web-design/SKILL.md",
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "mengto-threejs",
+@@ -2264,7 +2277,8 @@
+       "path": "vendor/agent-skills/skills/frontend-ui-engineering/SKILL.md",
+       "aliases": [
+         "frontend engineering"
+-      ]
++      ],
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "git-workflow-and-versioning",
+@@ -2634,7 +2648,8 @@
+       "path": "vendor/knowledge-work-plugins/data/skills/data-visualization/SKILL.md",
+       "aliases": [
+         "data viz"
+-      ]
++      ],
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "statistical-analysis",
+@@ -2680,7 +2695,8 @@
+       "path": "vendor/knowledge-work-plugins/design/skills/design-critique/SKILL.md",
+       "aliases": [
+         "design review"
+-      ]
++      ],
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "accessibility-review",
+@@ -2726,7 +2742,8 @@
+       "path": "vendor/knowledge-work-plugins/design/skills/design-system/SKILL.md",
+       "aliases": [
+         "design system"
+-      ]
++      ],
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "ux-copy",
+@@ -3232,7 +3249,8 @@
+       "path": "vendor/agents/plugins/business-analytics/skills/kpi-dashboard-design/SKILL.md",
+       "aliases": [
+         "kpi dashboard"
+-      ]
++      ],
++      "checklist": "docs/design-taste-tobi.md"
+     },
+     {
+       "name": "e2e-testing-patterns",
+diff --git a/scripts/lib/night-sources.mjs b/scripts/lib/night-sources.mjs
+index 85b90d8f..7ee93053 100644
+--- a/scripts/lib/night-sources.mjs
++++ b/scripts/lib/night-sources.mjs
+@@ -70,10 +70,66 @@ export function collectThreads({ root }) {
+   return threads;
+ }
+ 
+-const SKIP_DIRS = new Set([".git", "node_modules", "vendor", "target", "dist", "build", "public", "memory", "plans", "briefs", "docs", ".github"]);
+-const CODE_EXT = /\.(?:m?js|cjs|ts|tsx|rs|py|go|java|rb|sh|md)$/;
++const SKIP_DIRS = new Set([".git", "node_modules", "vendor", "target", "dist", "build", "public", "memory", "plans", "briefs", ".github"]);
++const CODE_EXT = /\.(?:m?js|cjs|ts|tsx|rs|py|go|java|rb|sh|md|html?)$/;
++const TEST_OR_FIXTURE = /(^|\/)(?:__tests__|tests?|fixtures?|specs?|evals?)(\/|$)|(^|\/)(?:test[-_.]|.*\.(?:test|spec|fixture)\.[^/]+$)/i;
++const SLASH_COMMENTS = /\.(?:m?js|cjs|ts|tsx|rs|go|java|c|h|cpp|hpp)$/;
++const HASH_COMMENTS = /\.(?:py|rb|sh|ya?ml|toml)$/;
++const DASH_COMMENTS = /\.(?:sql|lua)$/;
++const MARKUP_COMMENTS = /\.(?:md|html?)$/;
+ 
+-/** TODO and FIXME comments in source files, bounded and read-only. */
++/** True for test files, test folders and fixture trees. */
++export function isTestOrFixturePath(path) {
++  return TEST_OR_FIXTURE.test(String(path || "").split("\\").join("/"));
++}
++
++/** A TODO/FIXME text is a task only when it reads like one, not punctuation or a placeholder. */
++export function isRealTodoTask(task) {
++  const text = String(task || "").replace(/\s+/g, " ").trim();
++  if (text.length < 4 || !/^[A-Za-z0-9]/.test(text)) return false;
++  if (/[`"',;:]$/.test(text)) return false;
++  if (!/[A-Za-z]{2,}/.test(text)) return false;
++  return !/^(?:todo|fixme|tbd|xxx+|placeholder|nothing|none|\.{3,})$/i.test(text);
++}
++
++/** The comment part of one line, outside string literals, or "" when there is none. */
++function commentPart(line, file, state) {
++  if (state.block) {
++    const end = line.indexOf("*/");
++    if (end < 0) return line;
++    state.block = false;
++    return line.slice(0, end);
++  }
++  const slash = SLASH_COMMENTS.test(file);
++  const hash = HASH_COMMENTS.test(file);
++  const dash = DASH_COMMENTS.test(file);
++  const markup = MARKUP_COMMENTS.test(file);
++  let quote = "";
++  for (let i = 0; i < line.length; i += 1) {
++    const ch = line[i];
++    if (quote) {
++      if (ch === "\\") { i += 1; continue; }
++      if (ch === quote) quote = "";
++      continue;
++    }
++    if (slash && (ch === "\"" || ch === "'" || ch === "`")) { quote = ch; continue; }
++    if (slash && line.startsWith("//", i)) return line.slice(i + 2);
++    if (slash && line.startsWith("/*", i)) {
++      const end = line.indexOf("*/", i + 2);
++      if (end < 0) { state.block = true; return line.slice(i + 2); }
++      return line.slice(i + 2, end);
++    }
++    if (hash && ch === "#") return line.slice(i + 1);
++    if (dash && line.startsWith("--", i)) return line.slice(i + 2);
++    if (markup && line.startsWith("<!--", i)) {
++      const end = line.indexOf("-->", i + 4);
++      return end < 0 ? line.slice(i + 4) : line.slice(i + 4, end);
++    }
++  }
++  return "";
++}
++
++/** TODO and FIXME comments in source and docs; test fixtures and string literals are skipped. */
+ export function collectTodos({ root, maxFiles = 300, maxTodos = 200 } = {}) {
+   const todos = [];
+   let seen = 0;
+@@ -90,19 +146,27 @@ export function collectTodos({ root, maxFiles = 300, maxTodos = 200 } = {}) {
+         continue;
+       }
+       if (!CODE_EXT.test(entry.name)) continue;
++      const file = relative(root, full).split("\\").join("/");
++      if (isTestOrFixturePath(file)) continue;
+       seen += 1;
+       const text = readText(full, 300000);
+       if (!text) continue;
+       const lines = text.split("\n");
++      const state = { block: false };
+       for (let index = 0; index < lines.length && todos.length < maxTodos; index += 1) {
+-        const match = /\b(TODO|FIXME)\b\s*[:\-]?\s*(.*)$/.exec(lines[index]);
+-        if (match && match[2].trim()) {
+-          todos.push({ file: relative(root, full).split("\\").join("/"), line: index + 1, text: `${match[1]}: ${match[2].trim()}` });
+-        }
++        const raw = lines[index];
++        const plain = MARKUP_COMMENTS.test(entry.name) ? raw.trim().replace(/^[-*]\s+/, "") : "";
++        const part = /^(TODO|FIXME)\b/i.test(plain) ? plain : commentPart(raw, entry.name, state);
++        const body = String(part).replace(/^\s*\*+\s?/, "").replace(/\s*(?:\*\/|-->)\s*$/, "").trim();
++        const match = /^(TODO|FIXME)\b\s*[:\-]?\s*(.*)$/i.exec(body);
++        if (!match) continue;
++        const task = match[2].trim();
++        if (!isRealTodoTask(task)) continue;
++        todos.push({ file, line: index + 1, text: `${match[1].toUpperCase()}: ${task}` });
+       }
+     }
+   };
+-  for (const dir of ["packages", "scripts", "crates", "lib", "apps"]) {
++  for (const dir of ["packages", "scripts", "crates", "lib", "apps", "docs"]) {
+     if (existsSync(join(root, dir))) walk(join(root, dir));
+   }
+   return todos;
+diff --git a/scripts/test-ava-night.mjs b/scripts/test-ava-night.mjs
+index 18b4ce81..ca4dc081 100644
+--- a/scripts/test-ava-night.mjs
++++ b/scripts/test-ava-night.mjs
+@@ -58,6 +58,7 @@ import {
+   runNight,
+ } from "../packages/avante-engine-sdk/src/night-runner.js";
+ import { createNightStore, replayLines, runGit } from "./lib/night-store.mjs";
++import { collectTodos, isTestOrFixturePath } from "./lib/night-sources.mjs";
+ import { agentCommand, buildAgentPrompt, createNightLaneRunner } from "./lib/night-lanes.mjs";
+ import { SLASH_COMMANDS, TELEGRAM_COMMANDS } from "../packages/avante-engine-sdk/src/ai-cli.js";
+ import { nightCommandReply } from "./ava-telegram-bot.mjs";
+@@ -675,3 +676,38 @@ test("property: every interruption report keeps the old report and says nothing
+     assert.equal(parseNightCommand("/REPLAY").known, true);
+   }
+ });
++
++test("property: the TODO/FIXME miner skips tests, fixtures and string literals, and ranks real source and doc TODOs", () => {
++  const root = mkdtempSync(join(tmpdir(), "avante-night-todo-"));
++  mkdirSync(join(root, "scripts", "fixtures"), { recursive: true });
++  mkdirSync(join(root, "packages", "real"), { recursive: true });
++  mkdirSync(join(root, "docs"), { recursive: true });
++  writeFileSync(join(root, "scripts", "test-picker.mjs"), 'const fake = "TODO: fake string in test";\n// TODO: fake comment inside a test file\nconst re = /\\bTODO\\b/;\n');
++  writeFileSync(join(root, "scripts", "fixtures", "fake.js"), "// FIXME: fake fixture task\n// TODO: another fake fixture\n");
++  writeFileSync(join(root, "packages", "real", "app.js"), 'const literal = "TODO: fake string in source";\n// TODO: make the real picker skip test fixtures\n');
++  writeFileSync(join(root, "docs", "roadmap.md"), "- [ ] unrelated note\n");
++  const todos = collectTodos({ root });
++  const texts = todos.map((todo) => todo.text);
++  assert.ok(texts.some((text) => text.includes("make the real picker skip test fixtures")), "real source TODO is kept");
++  assert.ok(!todos.some((todo) => isTestOrFixturePath(todo.file)), "no test or fixture file is collected");
++  for (const fake of ["fake string", "fake comment", "fake fixture", "fake string in source", "unrelated note"]) {
++    assert.ok(!texts.some((text) => text.includes(fake)), `fake todo was ranked: ${fake}`);
++  }
++  const now = Date.parse("2026-12-16T00:00:00Z");
++  const mined = mineIdeas({ files: [], issues: [], threads: [], todos }, { now });
++  assert.equal(mined.ranked.length, 1, "only the real source TODO is ranked");
++  assert.equal(mined.ranked[0].text, "make the real picker skip test fixtures");
++  const docRoot = mkdtempSync(join(tmpdir(), "avante-night-todo-doc-"));
++  mkdirSync(join(docRoot, "docs"), { recursive: true });
++  writeFileSync(join(docRoot, "docs", "notes.md"), "<!-- TODO: document the real checklist -->\nTODO: keep this plain markdown task\n");
++  const docTodos = collectTodos({ root: docRoot });
++  assert.ok(docTodos.some((todo) => todo.text.includes("document the real checklist")), "real docs TODO is kept");
++  assert.ok(docTodos.some((todo) => todo.text.includes("keep this plain markdown task")), "real plain docs TODO is kept");
++  const direct = extractIdeas({ todos: [
++    { file: "scripts/test-x.mjs", line: 1, text: "TODO: fake direct test" },
++    { file: "scripts/fixtures/a.js", line: 2, text: "FIXME: fake direct fixture" },
++    { file: "packages/real/a.js", line: 3, text: "TODO: real direct task" },
++    { file: "packages/real/b.js", line: 4, text: '`"FIXME`,",' },
++  ] });
++  assert.deepEqual(direct.map((idea) => idea.text), ["real direct task"]);
++});
+diff --git a/scripts/test-design.mjs b/scripts/test-design.mjs
+index 7488f18c..473095ad 100644
+--- a/scripts/test-design.mjs
++++ b/scripts/test-design.mjs
+@@ -1,5 +1,8 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
++import { existsSync, readFileSync } from "node:fs";
++import { fileURLToPath } from "node:url";
++import { readSkillRegistry, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
+ import { PRIMITIVES, SEMANTIC, TYPE, SPACE, RADIUS, SHADOW, MOTION, GRID, onGrid, token, cssVariables } from "../packages/avante-engine/src/design/tokens.js";
+ import { DURATION, EASING, STAGGER, transition, staggerDelay, reduced, isSafeTransition, SAFE_PROPERTIES } from "../packages/avante-engine/src/design/motion.js";
+ import { RULES, lintSource, lintFiles, formatFindings, isTokenFile } from "../packages/avante-engine/src/design/lint.js";
+@@ -148,3 +151,79 @@ test("every rule has an id, a message and a test", () => {
+   }
+   assert.equal(new Set(RULES.map((r) => r.id)).size, RULES.length);
+ });
++
++/* ---------- Tobi's design method checklist ---------- */
++
++const DESIGN_ROOT = fileURLToPath(new URL("..", import.meta.url));
++const CHECKLIST_PATH = "docs/design-taste-tobi.md";
++
++test("the design checklist is short, names all four looks and the three moves, and invokes no paid asset", () => {
++  const path = `${DESIGN_ROOT}${CHECKLIST_PATH}`;
++  assert.ok(existsSync(path), "docs/design-taste-tobi.md exists");
++  const text = readFileSync(path, "utf8");
++  const words = text.replace(/[#*_`>-]/g, " ").trim().split(/\s+/).filter(Boolean);
++  assert.ok(words.length < 400, `checklist is ${words.length} words`);
++  for (const phrase of [
++    "Paper edition",
++    "serif headline",
++    "italic word",
++    "mono labels",
++    "lisbon / new york",
++    "Launch page",
++    "purple glow",
++    "tilted screenshot",
++    "Dashboard",
++    "four KPI cards",
++    "sparklines",
++    "Dark dev tool",
++    "three features",
++    "signature move",
++    "Fade-up on scroll and hover lift do not count",
++    "swap test",
++    "competitor's logo",
++    "overcorrection",
++    "studio portfolio look",
++    "off-white",
++    "giant headline",
++    "numbered mono labels",
++    "clock in the header",
++    "slop usually is not ugly, it is every choice left on the default",
++    "prompt that rebuilds it",
++    "colour",
++    "word",
++    "light",
++    "easy to change before use",
++  ]) {
++    assert.ok(text.includes(phrase), `checklist is missing: ${phrase}`);
++  }
++  assert.ok(!/construct design|\bmcp\b|paid (?:library|asset|service)|api key|subscription/i.test(text), "no paid asset or external MCP is named");
++});
++
++test("every design skill that builds UI points at the checklist and the loader adds it to the prompt", () => {
++  const registry = readSkillRegistry(DESIGN_ROOT);
++  const names = [
++    "frontend-design", "impeccable", "unslop", "make-interfaces-feel-better", "better-design",
++    "design-taste-frontend", "extract-design-system", "ui-ux-pro-max", "replica-design",
++    "scrolltide-ai-studio", "design-critique", "design-system", "frontend-ui-engineering",
++    "kpi-dashboard-design", "data-visualization", "styleseed", "mengto-web-design", "game-studio",
++  ];
++  for (const name of names) {
++    const skill = registry.skills.find((entry) => entry.name === name);
++    assert.ok(skill, `${name} is registered`);
++    assert.equal(skill.checklist, CHECKLIST_PATH, `${name} points at the checklist`);
++  }
++  const checklist = readFileSync(`${DESIGN_ROOT}${CHECKLIST_PATH}`, "utf8");
++  const blocks = skillBlocksFor(DESIGN_ROOT, registry, [{ name: "frontend-design" }, { name: "styleseed" }]);
++  assert.ok(blocks.some((block) => block.includes(`Design checklist (${CHECKLIST_PATH})`)), "the loader adds the checklist block");
++  assert.ok(blocks.some((block) => block.includes(checklist.trim().split("\n")[0])), "the checklist text is read while the skill is loaded");
++  for (const file of ["skills/absorbed/styleseed/SKILL.md", "skills/absorbed/mengto-web-design/SKILL.md", "skills/absorbed/game-studio/SKILL.md"]) {
++    assert.ok(readFileSync(`${DESIGN_ROOT}${file}`, "utf8").includes(CHECKLIST_PATH), `${file} points at the checklist`);
++  }
++  for (const file of ["docs/design-taste-tobi.md", "skills/absorbed/styleseed/SKILL.md", "skills/absorbed/mengto-web-design/SKILL.md", "skills/absorbed/game-studio/SKILL.md"]) {
++    assert.ok(!/construct design|\bmcp\b|paid (?:library|asset|service)|api key/i.test(readFileSync(`${DESIGN_ROOT}${file}`, "utf8")), `${file} names no paid asset or external MCP`);
++  }
++  for (const skill of registry.skills.filter((entry) => entry.checklist)) {
++    assert.equal(skill.checklist, CHECKLIST_PATH);
++    assert.ok(!/construct design|\bmcp\b|paid (?:library|asset|service)|api key/i.test(JSON.stringify(skill)), `${skill.name} names no paid asset or external MCP`);
++  }
++});
+diff --git a/skills/absorbed/game-studio/SKILL.md b/skills/absorbed/game-studio/SKILL.md
+index 19e7417c..e2aa2e88 100644
+--- a/skills/absorbed/game-studio/SKILL.md
++++ b/skills/absorbed/game-studio/SKILL.md
+@@ -9,6 +9,8 @@ licence: MIT
+ 
+ Use when a small game or playable scene needs to go from idea to shipped clip.
+ 
++For any screen or UI inside the game, read `docs/design-taste-tobi.md` before you build.
++
+ - Loop order: design → build → playtest → capture. Do not skip a stage.
+ - Design: one sentence for the player's goal, one for the twist, controls and win/lose state.
+ - Build: playable in the browser first; use `packages/avante-engine-sdk/src/game-studio.js` for the loop state.
+diff --git a/skills/absorbed/mengto-web-design/SKILL.md b/skills/absorbed/mengto-web-design/SKILL.md
+index 2fe1ddff..dc7fbfeb 100644
+--- a/skills/absorbed/mengto-web-design/SKILL.md
++++ b/skills/absorbed/mengto-web-design/SKILL.md
+@@ -9,6 +9,8 @@ licence: MIT
+ 
+ Use when a page reads like a template: purple gradients, glass cards, emoji labels or weak hierarchy.
+ 
++Read the design checklist at `docs/design-taste-tobi.md` before you build.
++
+ - Pick a direction from the product: editorial, industrial, playful, technical or cinematic. Name it.
+ - Replace decoration with structure: a real grid, strong type scale, plain labels, one accent.
+ - Design the first screen around one job; remove sections that only fill space.
+diff --git a/skills/absorbed/styleseed/SKILL.md b/skills/absorbed/styleseed/SKILL.md
+index 8b354348..3a83268e 100644
+--- a/skills/absorbed/styleseed/SKILL.md
++++ b/skills/absorbed/styleseed/SKILL.md
+@@ -9,6 +9,8 @@ licence: MIT
+ 
+ Use when a page or component needs a project-specific design method instead of a generic template.
+ 
++Read the design checklist at `docs/design-taste-tobi.md` before you build.
++
+ - Read the project's existing tokens, type, spacing, radius and motion first. Keep them unless the task changes them.
+ - Pick one workflow: setup, layout, tokens, review, rendered verification or update.
+ - Choose an interaction pattern from the pattern library, then state why it fits the content.

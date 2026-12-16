@@ -348,6 +348,40 @@ safety gaps without rebuilding it.
 - Redaction, never-push/deploy/send/spend, usage-limit requeue, three-failure
   stop and wake stop remain covered by the existing R-103 property proofs.
 
+## R-122 — Tobi design checklist and real night TODO picker (done)
+
+Goal: add Tobi's design method as a short checklist that the model reads while
+it builds UI, and fix the night miner picking a malformed TODO from test text.
+Base: `bff2c3fc`. Avante Engine and Ava only; no consumer repo touched.
+
+- [x] **R-122.1 — checklist**: `docs/design-taste-tobi.md` (under 400 words)
+  names the four default looks (paper edition, launch page, dashboard, dark dev
+  tool), the one signature move, the swap test, the studio-portfolio
+  overcorrection, the "slop usually is not ugly" line and the ship rule (code
+  plus rebuilding prompt, easy to change colour, word and light). Free and open
+  source only; no paid library, key, asset or external MCP named.
+- [x] **R-122.2 — read while building**: `registry/skills.json` marks 18 UI
+  design skills with `checklist: docs/design-taste-tobi.md`;
+  `skillBlocksFor` in `skill-load.js` reads that file into the prompt block
+  next to each picked design skill. `styleseed`, `mengto-web-design` and
+  `game-studio` also point at it in their `SKILL.md`.
+- [x] **R-122.3 — picker fix**: `collectTodos` skips test files, test trees
+  and fixture trees, ignores TODO/FIXME in string literals, reads only real
+  comments (and plain markers in docs), and rejects non-task text. `extractIdeas`
+  also rejects fixture refs and malformed snippets. The repo dry run no longer
+  picks `/FIXME`,`; a fixture dry run picks the one real source TODO.
+- [x] **R-122.4 — proofs and docs**: `scripts/test-design.mjs` 17/17,
+  `scripts/test-ava-night.mjs` 27/27, combined with `test-skills.mjs` 62/62;
+  typecheck 0; `check:guards` pass; embedded rebuilt and checked; ledger row
+  R-122; patch set `patches/design-taste-tobi/0001/`.
+
+### Decisions recorded for this pass
+
+- No speed target and no speed claim: this pass adds a design checklist and
+  fixes ranking, not a faster night.
+- No consumer repo was edited; Shy site stays untouched.
+- The checklist is short enough to read on every UI build.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
