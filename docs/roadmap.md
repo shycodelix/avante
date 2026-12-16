@@ -593,6 +593,17 @@ Status: `[x]` checks ran and passed; one hardware target read is open (R-124.5).
   asset row has a unique name, allowed licence, source and sha256 (4/4 guard);
   site pin equals avante manifest pin (strict drift 0).
 
+## R-012 — Real pictures of the live site and sandbox world (in progress)
+
+Goal: real pictures of the live site and the sandbox world at 390 and 1440 wide,
+full page, with `stats()` beside each shot, taken by the existing CI capture
+workflow on SwiftShader and checked by eye. Repo: `shycodelix-site` (plus the
+avante ledger row). Status: capTures pending CI.
+
+- [ ] **R-012.1 — pages**: `/`, `/os`, `/room/` at 1440 and 390, full page, DPR 2, each with `qa/captures/<name>-<width>.json`. `/pro/` does not exist in the app router and is skipped and named in `qa/r012/README.md`.
+- [ ] **R-012.2 — room world**: `/room/` shots enter the exit door, wait for `window.__sandboxReady` and `data-node="kanda-street"`, then capture; add the phone overlay shot at 390.
+- [ ] **R-012.3 — read**: check no blank canvas, no black frame, readable 390 text, four `[data-corner]` labels on every page; write `qa/r012/README.md` with good/bad and reasons; state CI SwiftShader fps is not a performance read.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
