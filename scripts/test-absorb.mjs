@@ -132,6 +132,18 @@ test("every copied file exists, has one ledger row and one licenses.json entry",
       && entry.paths?.length > 0 && entry.paths.every((prefix) => prefix.startsWith("vendor/")))));
 });
 
+test("property: every whole vendor row is counted separately from references", () => {
+  const fixture = structuredClone(ledger);
+  const whole = fixture.rows.filter((row) => row.vendored);
+  const uncopied = fixture.rows.filter((row) => !row.copied.length).length;
+  for (let n = whole.length; n >= 0; n--) {
+    const doc = renderLedgerDoc(fixture);
+    assert.ok(doc.includes(`- Whole vendor trees: ${n}\n`));
+    assert.ok(doc.includes(`- Ideas/reference/link-only rows: ${uncopied - n}\n`));
+    if (n) delete whole[n - 1].vendored;
+  }
+});
+
 test("the generated ledger document and the absorb gate agree with the tree", () => {
   assert.deepEqual(checkAbsorb(), []);
   const generated = renderLedgerDoc(ledger);

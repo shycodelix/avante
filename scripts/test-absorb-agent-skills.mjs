@@ -51,12 +51,12 @@ function seeded(seed) {
   };
 }
 
-test("all thirteen vendored trees match their pinned sha256 manifests and provenance", () => {
-  assert.equal(vendorRegistry.repos.length, 13);
+test("all vendored trees match their pinned sha256 manifests and provenance", () => {
+  assert.equal(vendorRegistry.repos.length, 16);
   assert.deepEqual(verifyVendorRepos(), []);
   for (const entry of vendorRegistry.repos) {
     assert.match(entry.commit, /^[0-9a-f]{40}$/);
-    assert.equal(entry.branch, "main");
+    assert.equal(entry.branch, entry.name === "helio-sequencer" ? "develop" : "main");
     assert.match(entry.repo, /^https:\/\/github\.com\//);
     assert.ok(["MIT", "Apache-2.0", "BSD-3-Clause", "Unlicense", "Zlib"].includes(entry.licence) || (entry.licence === "GPL-3.0" && entry.optIn === true));
     assert.equal(entry.count, Object.keys(entry.files).length);
@@ -243,8 +243,9 @@ test("CLI /skills lists the full registry and loads Markdown as-is", () => {
   assert.ok(block.includes("Multi-dimensional code review"));
 });
 
-test("the inventory documents cover all thirteen repos and the vendor registry check stays green", () => {
-  const doc = `${readFileSync("docs/absorb-agent-skills.md", "utf8")}\n${readFileSync("docs/absorb-youtube-research.md", "utf8")}\n${readFileSync("docs/absorb-pentest-builder.md", "utf8")}\n${readFileSync("docs/absorb-game-chunk-a.md", "utf8")}`;
+test("the inventory documents cover all repos and the vendor registry check stays green", () => {
+  const doc = ["absorb-agent-skills", "absorb-youtube-research", "absorb-pentest-builder", "absorb-game-chunk-a", "roadmap"]
+    .map((name) => readFileSync(`docs/${name}.md`, "utf8")).join("\n");
   for (const name of vendorRegistry.repos.map((entry) => entry.name)) assert.ok(doc.includes(`vendor/${name}`), name);
   for (const repo of ["anthropics/claude-quickstarts", "wshobson/agents", "anthropics/knowledge-work-plugins", "addyosmani/agent-skills", "cicero343/pentest-builder"]) {
     assert.ok(doc.includes(repo), `inventory names ${repo}`);

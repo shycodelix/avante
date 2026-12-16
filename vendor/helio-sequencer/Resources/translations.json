@@ -1,0 +1,19 @@
+{
+  // This file only lists ids and names to avoid parsing all the data on start:
+  "translations": {
+    "locale": [
+      { "id": "en", "name": "English" },
+      { "id": "ru", "name": "Русский" },
+      { "id": "de", "name": "Deutsch" },
+      { "id": "fr", "name": "Français" },
+      { "id": "zh", "name": "简体中文" },
+      { "id": "ko", "name": "한국어" },
+      { "id": "ja", "name": "日本語" },
+      { "id": "el", "name": "Ελληνικά" },
+      { "id": "it", "name": "Italiano" },
+      { "id": "pt", "name": "Português" },
+      { "id": "uk", "name": "Українська" },
+      { "id": "tr", "name": "Türkçe"}
+    ]
+  }
+}

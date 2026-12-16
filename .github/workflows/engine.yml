@@ -42,7 +42,7 @@ jobs:
           node-version: 22
       - name: Generate the changelog
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-        run: npm run changelog -- --write
+        run: npm run changelog -- --write --tag "v$(node -p 'require("./package.json").version')"
       - name: Cache cargo
         uses: actions/cache@v4
         with:
@@ -61,7 +61,7 @@ jobs:
           echo "1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd  binaryen.tar.gz" | sha256sum -c -
           tar -xzf binaryen.tar.gz
           echo "$PWD/binaryen-version_134.a/bin" >> "$GITHUB_PATH"
-          wasm-opt --version
+          "$PWD/binaryen-version_134.a/bin/wasm-opt" --version
       # The native tests build nothing that is committed, so they run first: a
       # compile error or a broken rule is a red run in a minute rather than a
       # rebuild that overwrites the artifacts and then fails the check after it.

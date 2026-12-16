@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add game and 3D-world chunk A (links 52-63) (95fd152)
 - record R-124 free assets and guard the ledger (bec883e)
 - add Tobi design checklist and fix the night TODO picker (6fe22e2)
 - add /replay, Ctrl-C report and tool-level git push block to the night runner (c2ed49f)
@@ -101,6 +102,21 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - say when an older pin ships the same engine (70bc5a6)
 - keep `--root` inside the root, and give the scan a JSON form (1b6b2b1)
 - ask for a sector by position, and sweep its props by box (c08aeb3)
+- name a sector from a position, and box its props on both sides (d554432)
+- query a sector without allocating, and pin the patch (62d1a00)
+- the sector generator in the module, with a pinned Rust twin (7fb691c)
+- batch-level culling, mesh cache slots and fade hints (2d7a49c)
+- per-frame LOD bias, mesh reuse and licence honesty (67fe4f3)
+- sampler, stream commit and honest streaming pressure (14af7dd)
+- cache, mesh and instancing for streamed sectors (d706c33)
+- generate sectors from a seed and stream free assets (7dddd19)
+- sync consumers by their real pins, with an emit path (a7c773a)
+- preset badges, a plane cache, tier cooldown and framed telemetry (db90577)
+- count what the broadphase does and export it as stats (49bc833)
+- motion-aware governor, preset resolution bands, coalesced telemetry (a46fc1b)
+- add a grid broadphase, bounded channels, priority jobs and SDK batch work (951279a)
+- add the dual-target async spine and multi-domain SDK (730a0c8)
+- bootstrap standalone Avante Engine (a032f9c)
 
 ### Fixes
 
@@ -203,6 +219,13 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - create `.consumers/` before a fixture needs it (0ae835c)
 - fetch the ref before calling a pin unreachable (bb2b452)
 - refuse to write a pin git cannot resolve (e97c563)
+- treat a pin as current while the engine bytes are unchanged (685bca7)
+- emit before commit, stage only engine paths, stamp alone (47d814a)
+- join concurrent senders before counting the accepted ones (717bd7d)
+- unblock engine runtime checks (b7fa9ad)
+- settle bounded sends and async work (c9f49c2)
+- launch jumps from the ground only (0ab0b17)
+- refresh the Avante source artifact stamp (95356ff)
 
 ### Performance
 
@@ -216,6 +239,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - one ray walk for both borrows, and skip the empty lane (25cd365)
 - interleave the shared raycast instead of sorting candidates (cfa015f)
 - reuse the last sector plan in propAt, and test the digest stripper (6bfa654)
+- a two-level ray walk that stops at the nearest hit (8edd81b)
+- drop the bucket map for a sorted vec and cache ray candidates (8c0c30a)
+- benchmark native collision and ray queries (bf0a223)
 
 ### Refactors
 
@@ -607,9 +633,45 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - rebuild the avante engine (f3e316b)
 - rebuild the avante engine (d92a46a)
 - rebuild the avante engine (4e3edd3)
+- rebuild the avante engine (12df294)
+- rebuild the avante engine (947470a)
+- rebuild the avante engine (b528f34)
+- rebuild the avante engine (18d591b)
+- rebuild the avante engine (b768fee)
+- rebuild the avante engine (88e2495)
+- rebuild the avante engine (48f7459)
+- rebuild the avante engine (83fd8bd)
+- rebuild the avante engine (34a4f8f)
+- rebuild the avante engine (6ccafd8)
+- rebuild the avante engine (b3d7188)
+- rebuild the avante engine (a89c8b6)
+- expose the engine as a Rust workspace (0c6fb35)
 
 ### Documentation
 
+- record last good clipfarm pin and passing checks (d489501)
+- record clipfarm re-vendor pin and CI failure (a7dc3ac)
+- record chunk A ledger row and embedded sync (a2ad0b8)
+- close picture pass with captures, checks and invariants (ed92849)
+- open R-012 picture pass in roadmap and ledger (4909c76)
+- correct item 31 CI wiring note (9995410)
+- correct item 35 CI wiring note (a54543b)
+- record item 49 native image boxes (d405d2a)
+- record item 48 contact form blocked on delivery secret (5768d27)
+- record item 47 real data and attribution (a2b83fc)
+- record item 43 transport shortcuts still open (3e43617)
+- record item 42 demo blocked on clip set (72ce824)
+- record item 41 batch queue (2dc57db)
+- record item 40 loudness and bitrate (ad51024)
+- record item 39 EDL diff still open (ee26e84)
+- record item 38 style presets (2947874)
+- record item 37 clipfarm timing still open (289b02e)
+- correct item 36 dead export sweep result (4e804ba)
+- record item 36 dead export sweep (aebd957)
+- record item 35 generated type docs and package demos (dc13f6e)
+- generate API-TYPES.md from shipped .d.ts and add a demo per package (R-013 #35) (4c34fc7)
+- record item 33 native wasm determinism proof (15de732)
+- record item 31 versioned release and changelog (e924bd9)
 - record item 30 SEO already enforced by export gate (56f2959)
 - record item 29 public changelog page (872b6a0)
 - record item 28 one primary CTA (083541b)
@@ -687,9 +749,18 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - print the workflow beside the row, and record the sweep lesson (327ccdd)
 - list what moved since the pin, and retry a dispatch once (40ccc07)
 - record the upstream head the shapes were read from (f9ffbf2)
+- refresh the generated changelog (8fa21f8)
+- refresh the generated changelog (08a24fa)
+- refresh the generated changelog (69e1e6e)
+- refresh the generated changelog (20913a5)
+- refresh the generated changelog (38be249)
+- refresh the generated changelog (24f05a4)
+- refresh generated changelog (3411c00)
+- refresh generated changelog (db8a524)
 
 ### Tests
 
+- prove native wasm and JS mirrors agree on pinned seeds (R-013 #33) (17c54bd)
 - update the skill list count for video-editing (aa32593)
 - refine captions-on planning and add a temporary probe (57c939a)
 - compare Full Access stop ids with deepEqual (ee42436)
@@ -728,6 +799,12 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- pin last good commit 91c56a8 (6685409)
+- re-vendor main at 8fe147a (bdd73ec)
+- restore workflow file — push token has no workflow scope; gates remain runnable via npm scripts (f6429ca)
+- keep public package exports out of the dead-export gate (d127771)
+- add package export sweep gate (R-013 #36) (d9fe850)
+- label CHANGELOG v0.4.0 and gate release version and drift CI (R-013 #31) (d181207)
 - cut the absorb-clipfarm/0001 pass patches (1c4133e)
 - vendor the whole clipfarm repository at its pinned commit (5544a66)
 - add the whole-repo vendoring tool and pin (e392348)
@@ -763,5 +840,19 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - record the baseline tables (495939e)
 - a deliberate path to record the baselines [record-benches] (d461522)
 - keep internal handover notes out of the public repository (9ab1600)
+- restamp the manifest over the new ABI (5c9beb0)
+- restamp the manifest over the new ABI (90a085a)
+- restamp the manifest over the rebased history (caf8a7c)
+- restamp the manifest over the rebased history (c2693b2)
+- restamp the manifest over the new SDK tree (56b2b14)
+- restamp the manifest over the rebased history (1e6caf9)
+- restamp the manifest over the rebased history (0b6735e)
+- restamp the manifest over the rebased history (fb41fc8)
+- point the manifest and changelog at the rebased history (c4c705c)
+- record the seven checks upstream added (b0dc4f3)
+- restamp the manifest after the rebase (b4327a2)
+- restamp avante manifest at ad5e2c8 (30148b3)
+- restamp avante manifest at 951279a (ff4719e)
+- stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1194 commits scanned -->
+<!-- 1291 commits scanned -->

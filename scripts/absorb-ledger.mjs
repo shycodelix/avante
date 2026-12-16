@@ -22,7 +22,7 @@ const cell = (value) => String(value ?? "").replace(/\|/g, "\\|").replace(/\s+/g
 export function renderLedgerDoc(doc) {
   validateAbsorbLedger(doc);
   const copiedRows = doc.rows.filter((row) => (row.copied || []).length);
-  const skippedRows = doc.rows.filter((row) => !(row.copied || []).length);
+  const whole = doc.rows.filter((row) => row.vendored).length;
   const assets = Array.isArray(doc.assets) ? doc.assets : [];
   const lines = [
     "# Absorb ledger",
@@ -34,7 +34,8 @@ export function renderLedgerDoc(doc) {
     "",
     `- Links: ${doc.rows.length}`,
     `- Rows with adapted/copied files: ${copiedRows.length}`,
-    `- Ideas/reference/link-only rows: ${skippedRows.length}`,
+    `- Whole vendor trees: ${whole}`,
+    `- Ideas/reference/link-only rows: ${doc.rows.length - copiedRows.length - whole}`,
     `- Assets: ${assets.length}`,
     `- Rule: ${doc.rule}`,
     "",
