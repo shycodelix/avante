@@ -1,0 +1,523 @@
+#include "core/crt.h"
+#include "engine/file_system.h"
+#include "core/log.h"
+#include "core/math.h"
+#include "core/path.h"
+#include "core/os.h"
+#include "core/profiler.h"
+#include "engine/resource_manager.h"
+#include "core/stream.h"
+#include "core/string.h"
+#include "renderer/draw_stream.h"
+#include "renderer/renderer.h"
+#include "renderer/texture.h"
+#include "stb/stb_image.h"
+#include "fpng/fpng.inl"
+
+namespace Lumix
+{
+
+
+const ResourceType Texture::TYPE("texture");
+
+
+Texture::Texture(const Path& path, ResourceManager& resource_manager, Renderer& renderer, IAllocator& _allocator)
+	: Resource(path, resource_manager, _allocator)
+	, data_reference(0)
+	, allocator(_allocator, m_path.c_str())
+	, data(_allocator)
+	, format(gpu::TextureFormat::RGBA8)
+	, depth(1)
+	, width(0)
+	, height(0)
+	, mips(0)
+	, renderer(renderer)
+{
+	flags = 0;
+	is_cubemap = false;
+	handle = gpu::INVALID_TEXTURE;
+}
+
+
+bool Texture::getFlag(Flags flag)
+{
+	return flags & u32(flag);
+}
+
+
+void Texture::setFlag(Flags flag, bool value)
+{
+	u32 new_flags = flags & ~u32(flag);
+	new_flags |= value ? u32(flag) : 0;
+	flags = new_flags;
+}
+
+
+void Texture::setFlags(u32 flags)
+{
+	if (isReady() && this->flags != flags) {
+		logWarning("Trying to set different flags for texture ", getPath(), ". They are ignored.");
+		return;
+	}
+	this->flags = flags;
+}
+
+
+void Texture::destroy()
+{
+	doUnload();
+}
+
+
+bool Texture::create(u32 w, u32 h, gpu::TextureFormat format, const void* data, u32 size)
+{
+	Renderer::MemRef memory = renderer.copy(data, size);
+	handle = renderer.createTexture(w, h, 1, format, getGPUFlags() | gpu::TextureFlags::NO_MIPS, memory, getPath().c_str());
+	mips = 1;
+	width = w;
+	height = h;
+
+	const bool isReady = handle;
+	onCreated(isReady ? State::READY : State::FAILURE);
+
+	return isReady;
+}
+
+
+u32 Texture::getPixelNearest(u32 x, u32 y) const
+{
+	if (data.empty() || x >= width || y >= height || format != gpu::TextureFormat::RGBA8) return 0;
+
+	return *(u32*)&data.data()[(x + y * width) * 4];
+}
+
+
+u32 Texture::getPixel(float x, float y) const
+{
+	ASSERT(format == gpu::TextureFormat::RGBA8);
+	if (data.empty() || x >= width || y >= height || x < 0 || y < 0)
+	{
+		return 0;
+	}
+
+	// http://fastcpp.blogspot.sk/2011/06/bilinear-pixel-interpolation-using-sse.html
+	int px = (int)x;
+	int py = (int)y;
+	const u32* p0 = (u32*)&data.data()[(px + py * width) * 4];
+
+	const u8* p1 = (u8*)p0;
+	const u8* p2 = (u8*)(p0 + 1);
+	const u8* p3 = (u8*)(p0 + width);
+	const u8* p4 = (u8*)(p0 + 1 + width);
+
+	float fx = x - px;
+	float fy = y - py;
+	float fx1 = 1.0f - fx;
+	float fy1 = 1.0f - fy;
+
+	int w1 = (int)(fx1 * fy1 * 256.0f);
+	int w2 = (int)(fx * fy1 * 256.0f);
+	int w3 = (int)(fx1 * fy * 256.0f);
+	int w4 = (int)(fx * fy * 256.0f);
+
+	alignas(u32) u8 res[4];
+	res[0] = (u8)((p1[0] * w1 + p2[0] * w2 + p3[0] * w3 + p4[0] * w4) >> 8);
+	res[1] = (u8)((p1[1] * w1 + p2[1] * w2 + p3[1] * w3 + p4[1] * w4) >> 8);
+	res[2] = (u8)((p1[2] * w1 + p2[2] * w2 + p3[2] * w3 + p4[2] * w4) >> 8);
+	res[3] = (u8)((p1[3] * w1 + p2[3] * w2 + p3[3] * w3 + p4[3] * w4) >> 8);
+
+	return *(u32*)res;
+}
+
+
+bool Texture::saveTGA(IOutputStream* file,
+	int width,
+	int height,
+	gpu::TextureFormat format,
+	const u8* image_dest,
+	bool upper_left_origin,
+	const Path& path,
+	IAllocator& allocator)
+{
+	if (format != gpu::TextureFormat::RGBA8) {
+		logError("Texture ", path, " could not be saved, unsupported TGA format");
+		return false;
+	}
+
+
+	TGAHeader header;
+	memset(&header, 0, sizeof(header));
+	header.bitsPerPixel = (char)(4 * 8);
+	header.height = (short)height;
+	header.width = (short)width;
+	header.dataType = 2;
+	header.imageDescriptor = upper_left_origin ? 32 : 0;
+
+	if (!file->write(&header, sizeof(header))) return false;
+
+	OutputMemoryStream blob(allocator);
+	blob.resize(width * height * 4);
+	u8* data = blob.getMutableData();
+	for (long y = 0; y < header.height; y++)
+	{
+		long write_index = y * header.width * 4;
+		for (long x = 0; x < header.width; x++)
+		{
+			data[write_index + 0] = image_dest[write_index + 2];
+			data[write_index + 1] = image_dest[write_index + 1];
+			data[write_index + 2] = image_dest[write_index + 0];
+			data[write_index + 3] = image_dest[write_index + 3];
+			write_index += 4;
+		}
+	}
+
+	bool res = file->write(data, width * height * 4);
+	return res;
+}
+
+
+bool Texture::savePNG(IOutputStream* file,
+	int width,
+	int height,
+	const u8* image_dest,
+	bool upper_left_origin,
+	const Path& path,
+	IAllocator& allocator)
+{
+	static bool fpng_initialized = false;
+	if (!fpng_initialized) {
+		fpng::fpng_init();
+		fpng_initialized = true;
+	}
+
+	OutputMemoryStream rgb(allocator);
+	rgb.resize(width * height * 3);
+	u8* out = rgb.getMutableData();
+	for (int y = 0; y < height; ++y) {
+		const u8* src = image_dest + (upper_left_origin ? y : height - 1 - y) * width * 4;
+		for (int x = 0; x < width; ++x) {
+			out[0] = src[0];
+			out[1] = src[1];
+			out[2] = src[2];
+			out += 3;
+			src += 4;
+		}
+	}
+
+	OutputMemoryStream png(allocator);
+	png.resize(fpng::fpng_encode_max_size(width, height, 3));
+	const size_t png_size = fpng::fpng_encode_image_to_memory(rgb.data(), width, height, 3, png.getMutableData(), png.size());
+	if (!png_size) {
+		logError("Texture ", path, " could not be saved, PNG encoding failed");
+		return false;
+	}
+	return file->write(png.data(), png_size);
+}
+
+
+static void saveTGA(Texture& texture)
+{
+	if (texture.data.empty())
+	{
+		logError("Texture ", texture.getPath(), " could not be saved, no data was loaded");
+		return;
+	}
+
+	os::OutputFile file;
+	FileSystem& fs = texture.getResourceManager().getOwner().getFileSystem();
+	if (!fs.open(texture.getPath(), file)) {
+		logError("Failed to create file ", texture.getPath());
+		return;
+	}
+
+	Texture::saveTGA(&file,
+		texture.width,
+		texture.height,
+		texture.format,
+		texture.data.data(),
+		true,
+		texture.getPath(),
+		texture.allocator);
+
+	file.close();
+}
+
+
+void Texture::save() {
+	StringView ext = Path::getExtension(getPath());
+	if (equalIStrings(ext, "raw") && format == gpu::TextureFormat::R16) {
+		FileSystem& fs = m_resource_manager.getOwner().getFileSystem();
+		os::OutputFile file;
+		if (!fs.open(getPath(), file)) {
+			logError("Failed to create file ", getPath());
+			return;
+		}
+
+		RawTextureHeader header;
+		header.channels_count = 1;
+		header.channel_type = RawTextureHeader::ChannelType::U16;
+		header.is_array = false;
+		header.width = width;
+		header.height = height;
+		header.depth = depth;
+
+		bool success = file.write(&header, sizeof(header));
+		success = file.write(data.data(), data.size()) && success;
+		if (!success) {
+			logError("Failed to write ", getPath());
+		}
+		file.close();
+	}
+	else if (equalIStrings(ext, "tga") && format == gpu::TextureFormat::RGBA8) {
+		Lumix::saveTGA(*this);
+	}
+	else {
+		logError("Texture ", getPath(), " can not be saved - unsupported format");
+	}
+}
+
+void Texture::onDataUpdated(u32 x, u32 y, u32 w, u32 h)
+{
+	PROFILE_FUNCTION();
+
+	u32 bytes_per_pixel = getBytesPerPixel(format);
+
+	const u8* src_mem = (const u8*)data.data();
+	const Renderer::MemRef mem = renderer.allocate(w * h * bytes_per_pixel);
+	u8* dst_mem = (u8*)mem.data;
+
+	for (u32 j = 0; j < h; ++j) {
+		memcpy(
+			&dst_mem[(j * w) * bytes_per_pixel],
+			&src_mem[(x + (y + j) * width) * bytes_per_pixel],
+			bytes_per_pixel * w);
+	}
+
+	DrawStream& stream = renderer.getDrawStream();
+	stream.update(handle, 0, x, y, 0, w, h, format, mem.data, mem.size);
+	stream.freeMemory(mem.data, renderer.getAllocator());
+}
+
+static bool loadRaw(Texture& texture, InputMemoryStream& file, IAllocator& allocator)
+{
+	PROFILE_FUNCTION();
+	RawTextureHeader header;
+	file.read(&header, sizeof(header));
+	if (header.magic != RawTextureHeader::MAGIC) {
+		logError(texture.getPath(), ": corrupted file or not raw texture format.");
+		return false;
+	}
+	if (header.version > RawTextureHeader::LAST_VERSION) {
+		logError(texture.getPath(), ": unsupported version.");
+		return false;
+	}
+
+	texture.width = header.width;
+	texture.height = header.height;
+	texture.depth = header.depth;
+	switch(header.channel_type) {
+		case RawTextureHeader::ChannelType::FLOAT:
+			switch (header.channels_count) {
+				case 1: texture.format = gpu::TextureFormat::R32F; break;
+				case 4: texture.format = gpu::TextureFormat::RGBA32F; break;
+				default: ASSERT(false); return false;
+			}
+			break;
+		case RawTextureHeader::ChannelType::U8:
+			switch (header.channels_count) {
+				case 1: texture.format = gpu::TextureFormat::R8; break;
+				case 4: texture.format = gpu::TextureFormat::RGBA8; break;
+				default: ASSERT(false); return false;
+			}
+			break;
+		case RawTextureHeader::ChannelType::U16:
+			switch (header.channels_count) {
+				case 1: texture.format = gpu::TextureFormat::R16; break;
+				case 4: texture.format = gpu::TextureFormat::RGBA16; break;
+				default: ASSERT(false); return false;
+			}
+			break;
+	}
+
+	const u64 size = file.size() - file.getPosition();
+	const u8* data = (const u8*)file.getData() + file.getPosition();
+
+	if (texture.data_reference) {
+		texture.data.resize((int)size);
+		file.read(texture.data.getMutableData(), size);
+	}
+
+	const Renderer::MemRef dst_mem = texture.renderer.copy(data, (u32)size);
+
+	const gpu::TextureFlags flag_3d = header.depth > 1 && !header.is_array ? gpu::TextureFlags::IS_3D : gpu::TextureFlags::NONE;
+
+	texture.handle = texture.renderer.createTexture(texture.width
+		, texture.height
+		, texture.depth
+		, texture.format
+		, (texture.getGPUFlags() & ~gpu::TextureFlags::SRGB) | flag_3d | gpu::TextureFlags::NO_MIPS 
+		, dst_mem
+		, texture.getPath().c_str());
+	texture.mips = 1;
+	texture.is_cubemap = false;
+	return texture.handle;
+}
+
+void Texture::addDataReference()
+{
+	++data_reference;
+	if (data_reference == 1 && isReady())
+	{
+		m_resource_manager.reload(*this);
+	}
+}
+
+
+void Texture::removeDataReference()
+{
+	--data_reference;
+	if (data_reference == 0)
+	{
+		data.clear();
+	}
+}
+
+u8* Texture::getLBCInfo(const void* data, gpu::TextureDesc& desc) {
+	const LBCHeader* hdr = (const LBCHeader*)data;
+	if (hdr->magic != LBCHeader::MAGIC) return nullptr;
+	if (hdr->version > 0) return nullptr;
+
+	desc.width = hdr->w;
+	desc.height = hdr->h;
+	desc.is_cubemap = hdr->flags & LBCHeader::CUBEMAP;
+	desc.mips = hdr->mips;
+	desc.depth = hdr->slices;
+	desc.format = hdr->format;
+	return (u8*)data + sizeof(*hdr);
+}
+
+static gpu::TextureHandle loadTexture(Renderer& renderer, const gpu::TextureDesc& desc, const Renderer::MemRef& memory, gpu::TextureFlags flags, const char* debug_name)
+{
+	ASSERT(memory.size > 0);
+
+	const gpu::TextureHandle handle = gpu::allocTextureHandle();
+	if (!handle) return handle;
+
+	DrawStream& stream = renderer.getDrawStream();
+	if (desc.is_cubemap) flags = flags | gpu::TextureFlags::IS_CUBE;
+	if (desc.mips < 2) flags = flags | gpu::TextureFlags::NO_MIPS;
+	stream.createTexture(handle, desc.width, desc.height, desc.depth, desc.format, flags, debug_name);
+				
+	const u8* ptr = (const u8*)memory.data;
+	for (u32 layer = 0; layer < desc.depth; ++layer) {
+		for(int side = 0; side < (desc.is_cubemap ? 6 : 1); ++side) {
+			const u32 z = layer * (desc.is_cubemap ? 6 : 1) + side;
+			for (u32 mip = 0; mip < desc.mips; ++mip) {
+				const u32 w = maximum(desc.width >> mip, 1);
+				const u32 h = maximum(desc.height >> mip, 1);
+				const u32 mip_size_bytes = gpu::getSize(desc.format, w, h);
+				stream.update(handle, mip, 0, 0, z, w, h, desc.format, ptr, mip_size_bytes);
+				ptr += mip_size_bytes;
+			}
+		}
+	}
+	ASSERT(memory.own);
+	stream.freeMemory(memory.data, renderer.getAllocator());
+	return handle;
+}
+
+
+
+static bool loadLBC(Texture& texture, const u8* data, u32 size)
+{
+	gpu::TextureDesc desc;
+	const u8* image_data = Texture::getLBCInfo(data, desc);
+	if (!image_data) {
+		logError("Corrupted or unsupported texture ", texture.getPath());
+		return false;
+	};
+
+	const u32 offset = u32(image_data - data);
+	if (offset >= size) return false;
+
+	if(texture.data_reference > 0) {
+		if (desc.format != gpu::TextureFormat::RGBA8) {
+			logError("Unsupported texture format ", texture.getPath(), " to access on CPU. Use uncompressed TGA without mipmaps or RAW.");
+		}
+		else {
+			texture.data.resize(size - offset);
+			memcpy(texture.data.getMutableData(), image_data, texture.data.size());
+		}
+	}
+
+	Renderer::MemRef mem = texture.renderer.copy(image_data, size - offset);
+	texture.handle = loadTexture(texture.renderer, desc, mem, texture.getGPUFlags(), texture.getPath().c_str());
+	if (texture.handle) {
+		texture.width = desc.width;
+		texture.height = desc.height;
+		texture.mips = desc.mips;
+		texture.depth = desc.depth;
+		texture.is_cubemap = desc.is_cubemap;
+		texture.format = desc.format;
+	}
+
+	return texture.handle;
+}
+
+gpu::TextureFlags Texture::getGPUFlags() const
+{
+	gpu::TextureFlags gpu_flags = gpu::TextureFlags::NONE;
+	if(flags & (u32)Flags::SRGB) {
+		gpu_flags = gpu_flags | gpu::TextureFlags::SRGB;
+	}
+	return gpu_flags;
+}
+
+
+bool Texture::load(Span<const u8> mem)
+{
+	PROFILE_FUNCTION();
+	profiler::pushString(getPath().c_str());
+	
+	char ext[4] = {};
+	InputMemoryStream file(mem);
+	if (!file.read(ext, 3)) return false;
+	if (!file.read(&flags, sizeof(flags))) return false;
+
+	bool loaded = false;
+
+
+	if (equalIStrings(ext, "dds")) {
+		logWarning("Outdated baked texture ", getPath(), ". Please delete directory .lumix and try again");
+		return false;
+	}
+	
+	if (equalIStrings(ext, "lbc")) {
+		loaded = loadLBC(*this, (const u8*)file.getData() + file.getPosition(), u32(file.remaining()));
+	}
+	else if (equalIStrings(ext, "raw")) {
+		loaded = loadRaw(*this, file, allocator);
+	}
+	else {
+		logWarning(getPath(), ": unknown extentions", ext);
+	}
+	if (!loaded) {
+		logWarning("Error loading texture ", getPath());
+		return false;
+	}
+
+	return true;
+}
+
+
+void Texture::unload()
+{
+	if (handle) {
+		renderer.getEndFrameDrawStream().destroy(handle);
+		handle = gpu::INVALID_TEXTURE;
+	}
+	data.clear();
+}
+
+
+} // namespace Lumix

@@ -614,6 +614,41 @@ Lines (site code since `79ee9311`, excluding unrelated `PauseMenu.js`): +243 / -
 
 Invariants proven by `scripts/test-r012-captures.mjs`: every saved shot has `fullPage: true`, `dpr === 2`, PNG width = viewport width x 2, PNG height = document scroll height x 2, `errors: []`, and four visible `data-corner` labels `home/work/about/play`; room shots have `sandboxReady: true`, world node `kanda-street`, 2D canvas 256/256 non-blank with >= 4 colours; phone shot has `phone.open: true`.
 
+## R-125 — Absorb game and 3D-world repos, chunk A of 3 (delivered)
+
+Goal: absorb chunk A of the 19 game, 3D and audio repositories (12 game-engine
+and 3D-world links) with the licence gate first, each permissive repo whole
+under `vendor/<name>/`, useful techniques wired into the sandbox world graph
+behind a flag, editor-control tools for Ava, asset map maths, builds/tests
+green and no speed claim without numbers.
+
+- [x] **R-125.1 — licence gate and ledger**: links 52–63 added to
+  `registry/absorb-ledger.json` with full pinned commits, URLs, SPDX, licence
+  file hashes/bytes; `Zlib` added to the permissive list; `docs/ABSORB-LEDGER.md`
+  regenerated with URL and full commit columns. `SpartanEngine`,
+  `unreal-engine-mcp`, `laigter`, `cube` and `LLaMA-Mesh` are reference/links
+  only with reasons written in each row; no model weights downloaded.
+- [x] **R-125.2 — whole vendor trees**: seven permissive repos
+  (`lumix-engine`, `armory`, `unity-mcp`, `aicommand`, `infinigen`,
+  `godot-voxel`, `wavefunctioncollapse`) copied whole with original licence files,
+  `AVANTE-PROVENANCE.md` and sha256 manifests; `licenses.json` entries and
+  `THIRD_PARTY_NOTICES.md` updated. All seven are `optIn: true` with build notes
+  because their toolchains are absent here; builds skipped, not faked.
+- [x] **R-125.3 — flagged world graph**: independent voxel storage + greedy
+  blocky meshing, WFC solver, procedural world graph and voxel preview in
+  `world-absorb.js`; sandbox `createWorld(scene, { worldGraph })` and
+  `AVANTE_WORLD_GRAPH=1` expose the graph while default `save()` and Streamer
+  Room stay unchanged.
+- [x] **R-125.4 — editor tools and asset maps**: `editor-tools.js` with typed
+  tools, safe limits, authority ladder classification and exactly one confirm
+  for every file change; `asset-maps.js` with independent normal, parallax and
+  occlusion maths (laigter GPL-3.0 stayed notes/links only).
+- [x] **R-125.5 — proofs**: `scripts/test-absorb-chunk-a.mjs` 11 tests pass;
+  manifest, copy guard, ledger, notices, licence gate, embedded check, sandbox
+  tests, typecheck and focused Rust engine tests pass. No speed target and no
+  before/after speed claim. Brief: `plans/queued-absorb-game-repos.md`; details:
+  `docs/absorb-game-chunk-a.md`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

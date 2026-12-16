@@ -38,13 +38,14 @@ export function renderLedgerDoc(doc) {
     `- Assets: ${assets.length}`,
     `- Rule: ${doc.rule}`,
     "",
-    "| # | Repo / path | Commit | SPDX | Licence file | Taken | Skipped | Speed | Copied files |",
-    "|---|---|---|---|---|---|---|---|---|",
+    "| # | Repo / path | URL | Commit | SPDX | Licence file | Taken | Skipped | Speed | Copied files |",
+    "|---|---|---|---|---|---|---|---|---|---|",
     ...doc.rows.map((row) => {
       const repo = row.path ? `${row.repo}\`/\`${row.path}` : row.repo;
       const copied = (row.copied || []).length ? row.copied.map((file) => `\`${file}\``).join(", ") : "—";
       const licence = row.licenseFile ? row.licenseFile : "none at pinned commit";
-      return `| ${row.link} | \`${cell(repo)}\` | \`${row.commit.slice(0, 12)}\` | ${cell(row.spdx)} | ${cell(licence)} | ${cell(row.taken)} | ${cell(row.skipped)} | ${cell(row.speed)} | ${copied} |`;
+      const url = row.url || `https://github.com/${row.repo}`;
+      return `| ${row.link} | \`${cell(repo)}\` | ${cell(url)} | \`${row.commit}\` | ${cell(row.spdx)} | ${cell(licence)} | ${cell(row.taken)} | ${cell(row.skipped)} | ${cell(row.speed)} | ${copied} |`;
     }),
     "",
     ...(assets.length ? [

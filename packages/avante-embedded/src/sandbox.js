@@ -26,6 +26,8 @@
    passing, is the gate.
    --------------------------------------------------------------------------- */
 
+import { buildWorldGraph as buildGraph, isWorldGraphEnabled } from "./world-absorb.js";
+
 /** The scene format this build reads. */
 export const SCENE_FORMAT = "avante.space";
 export const SCENE_VERSION = 1;
@@ -209,7 +211,10 @@ const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
  * - `place`/`snapTo`/`rotateBy`/`moveProp` edit the running scene; `save()`
  *   writes it back as a document `reload` can read unchanged.
  */
-export function createWorld(sceneInput = null) {
+export function createWorld(sceneInput = null, options = {}) {
+  const worldGraphOn = options.worldGraph === true
+    || (options.worldGraph === undefined && isWorldGraphEnabled(options.env));
+  let worldGraph = null;
   const bus = createBus();
   let scene = null;
   let unbind = [];
@@ -316,8 +321,16 @@ export function createWorld(sceneInput = null) {
       if (!scene) throw new Error("save: no scene loaded");
       return saveScene(scene);
     },
+    /** World graph behind the flag; null when the flag is off. */
+    get worldGraph() { return worldGraph; },
+    buildWorldGraph(graphOptions = {}) {
+      if (!worldGraphOn) return null;
+      worldGraph = buildGraph(graphOptions);
+      return worldGraph;
+    },
   };
 
   if (sceneInput) world.load(sceneInput);
+  if (worldGraphOn) world.buildWorldGraph(options.worldGraphOptions || {});
   return world;
 }

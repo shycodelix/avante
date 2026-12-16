@@ -373,6 +373,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 
 ## Code
 
+### AICommand
+
+- Licence: Unlicense
+- Licence text: https://raw.githubusercontent.com/keijiro/AICommand/047400f5c5714fc7907e423202bbde645ee8ef40/LICENSE
+- Source: https://github.com/keijiro/AICommand
+- Copyright: public domain (Unlicense)
+- Modified: no
+- Added: 2026-12-16
+- Note: Vendored whole at commit 047400f5c5714fc7907e423202bbde645ee8ef40 in vendor/aicommand with its Unlicense LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor not installed, build skipped. Command shape only; no file copied into Avante MIT source.
+
+### Armory
+
+- Licence: Zlib
+- Licence text: https://raw.githubusercontent.com/armory3d/armory/b10de73907a785c2be8b8a2d41bad5abe4b8666e/license.md
+- Source: https://github.com/armory3d/armory
+- Copyright: Armory3D contributors
+- Modified: no
+- Added: 2026-12-16
+- Note: Vendored whole at commit b10de73907a785c2be8b8a2d41bad5abe4b8666e in vendor/armory with its Zlib/libpng license.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Haxe/Kha/Blender toolchain not installed, build skipped. No file copied into Avante MIT source.
+
 ### Auto-Editor
 
 - Licence: Unlicense
@@ -443,6 +463,46 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-15
 - Note: Vendored whole at commit 9f0697d, with its LICENSE and headers. AGPL-3.0-only: it runs as its own localhost process and is never linked into or copied into MIT engine code. Our only addition is avante_voice_worker.py, also AGPL.
 
+### godot_voxel
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/Zylann/godot_voxel/5c13111d4589f0a2b0ea7fb07837776ab714230b/LICENSE.md
+- Source: https://github.com/Zylann/godot_voxel
+- Copyright: Marc Gilleron and godot_voxel contributors
+- Modified: no
+- Added: 2026-12-16
+- Note: Vendored whole at commit 5c13111d4589f0a2b0ea7fb07837776ab714230b in vendor/godot-voxel with its MIT LICENSE.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Godot/SCons module toolchain not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
+
+### Infinigen
+
+- Licence: BSD-3-Clause
+- Licence text: https://raw.githubusercontent.com/princeton-vl/infinigen/3a33ea7191a9cece395eb572ee6136643b3c2a80/LICENSE
+- Source: https://github.com/princeton-vl/infinigen
+- Copyright: Princeton Vision & Learning Lab and infinigen contributors
+- Modified: no
+- Added: 2026-12-16
+- Note: Vendored whole at commit 3a33ea7191a9cece395eb572ee6136643b3c2a80 in vendor/infinigen with its BSD-3-Clause LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Blender not installed, build skipped; submodules not fetched. No file copied into Avante MIT source.
+
+### LumixEngine
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/nem0/LumixEngine/b4490031ca9b5e39463a2d86599fec187c60eaff/LICENSE
+- Source: https://github.com/nem0/LumixEngine
+- Copyright: nem0 and LumixEngine contributors
+- Modified: no
+- Added: 2026-12-16
+- Note: Vendored whole at commit b4490031ca9b5e39463a2d86599fec187c60eaff in vendor/lumix-engine with its MIT LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: premake5/Vulkan toolchain not installed, build skipped. No file copied into Avante MIT source.
+
+### marian42/wavefunctioncollapse
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/marian42/wavefunctioncollapse/8750c537e6c8f95806ba709e2ae5d940fd51bff3/LICENSE
+- Source: https://github.com/marian42/wavefunctioncollapse
+- Copyright: Marian Kleineberg and wavefunctioncollapse contributors
+- Modified: no
+- Added: 2026-12-16
+- Note: Vendored whole at commit 8750c537e6c8f95806ba709e2ae5d940fd51bff3 in vendor/wavefunctioncollapse with its MIT LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
+
 ### Open Clipper
 
 - Licence: MIT
@@ -512,6 +572,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (MCP job shape, per-clip fix pattern). Ideas only; no code copied.
+
+### Unity-MCP
+
+- Licence: Apache-2.0
+- Licence text: https://raw.githubusercontent.com/IvanMurzak/Unity-MCP/24b9bbd810c822295f64349f0c29024b8bb4edf5/LICENSE
+- Source: https://github.com/IvanMurzak/Unity-MCP
+- Copyright: Ivan Murzak and Unity-MCP contributors
+- Modified: no
+- Added: 2026-12-16
+- Note: Vendored whole at commit 24b9bbd810c822295f64349f0c29024b8bb4edf5 in vendor/unity-mcp with its Apache-2.0 LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET toolchain not installed, build skipped. Tool shape only; no file copied into Avante MIT source.
 
 ## Full licence texts that travel with the files
 

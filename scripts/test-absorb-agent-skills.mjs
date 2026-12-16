@@ -51,14 +51,14 @@ function seeded(seed) {
   };
 }
 
-test("all six vendored trees match their pinned sha256 manifests and provenance", () => {
-  assert.equal(vendorRegistry.repos.length, 6);
+test("all thirteen vendored trees match their pinned sha256 manifests and provenance", () => {
+  assert.equal(vendorRegistry.repos.length, 13);
   assert.deepEqual(verifyVendorRepos(), []);
   for (const entry of vendorRegistry.repos) {
     assert.match(entry.commit, /^[0-9a-f]{40}$/);
     assert.equal(entry.branch, "main");
     assert.match(entry.repo, /^https:\/\/github\.com\//);
-    assert.ok(["MIT", "Apache-2.0"].includes(entry.licence) || (entry.licence === "GPL-3.0" && entry.optIn === true));
+    assert.ok(["MIT", "Apache-2.0", "BSD-3-Clause", "Unlicense", "Zlib"].includes(entry.licence) || (entry.licence === "GPL-3.0" && entry.optIn === true));
     assert.equal(entry.count, Object.keys(entry.files).length);
     const licence = readFileSync(join(entry.folder, entry.licenseFile));
     assert.equal(sha256(licence), entry.licenseSha256);
@@ -243,8 +243,8 @@ test("CLI /skills lists the full registry and loads Markdown as-is", () => {
   assert.ok(block.includes("Multi-dimensional code review"));
 });
 
-test("the inventory documents cover all six repos and the vendor registry check stays green", () => {
-  const doc = `${readFileSync("docs/absorb-agent-skills.md", "utf8")}\n${readFileSync("docs/absorb-youtube-research.md", "utf8")}\n${readFileSync("docs/absorb-pentest-builder.md", "utf8")}`;
+test("the inventory documents cover all thirteen repos and the vendor registry check stays green", () => {
+  const doc = `${readFileSync("docs/absorb-agent-skills.md", "utf8")}\n${readFileSync("docs/absorb-youtube-research.md", "utf8")}\n${readFileSync("docs/absorb-pentest-builder.md", "utf8")}\n${readFileSync("docs/absorb-game-chunk-a.md", "utf8")}`;
   for (const name of vendorRegistry.repos.map((entry) => entry.name)) assert.ok(doc.includes(`vendor/${name}`), name);
   for (const repo of ["anthropics/claude-quickstarts", "wshobson/agents", "anthropics/knowledge-work-plugins", "addyosmani/agent-skills", "cicero343/pentest-builder"]) {
     assert.ok(doc.includes(repo), `inventory names ${repo}`);

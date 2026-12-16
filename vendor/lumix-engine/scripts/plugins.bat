@@ -1,0 +1,262 @@
+@echo off
+
+REM all path are relative to the script, so run in the script's directory
+REM in case user runs the script from another directory
+pushd %~dp0
+
+setlocal
+	set dir_3rdparty_src="../external/_repos/"
+	REM detect paths
+	set msbuild_cmd=msbuild.exe
+	set devenv_cmd=devenv.exe
+	where /q devenv.exe
+	if not %errorlevel%==0 set devenv_cmd="C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\Common7\IDE\devenv.exe"
+	where /q msbuild.exe
+	if not %errorlevel%==0 set msbuild_cmd="C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\MSBuild\Current\Bin\MSBuild.exe"
+
+:begin
+	cls
+	echo Wut?
+	echo ===============================
+	echo  1. Go back
+	echo  2. Empty plugin template
+	echo  3. Maps
+	echo  4. GLTF importer
+	echo  5. Network
+	echo  6. JS
+	echo  7. C#
+	echo  8. Procedural geometry
+	echo  9. Marketplace
+	echo  A. LiveCode 
+	echo  B. Jolt
+	echo  C. Lua
+	echo  D. Remote control
+	echo  E. Video recorder
+	echo  F. Steam
+	echo ===============================
+	choice /C 123456789ABCDEF /N /M "Your choice:"
+	echo.
+	if %errorlevel%==1 exit /B 0
+	if %errorlevel%==2 call :empty_plugin
+	if %errorlevel%==3 call :map_plugin
+	if %errorlevel%==4 call :glft_import_plugin
+	if %errorlevel%==5 call :network_plugin
+	if %errorlevel%==6 call :js_plugin
+	if %errorlevel%==7 call :cs_plugin
+	if %errorlevel%==8 call :procedural_geom_plugin
+	if %errorlevel%==9 call :marketplace_plugin
+	if %errorlevel%==10 call :livecode_plugin
+	if %errorlevel%==11 call :jolt_plugin
+	if %errorlevel%==12 call :lua_plugin
+	if %errorlevel%==13 call :remote_plugin
+	if %errorlevel%==14 call :videorec_plugin
+	if %errorlevel%==15 call :steam_plugin
+goto :begin
+
+:glft_import_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist gltf_import (
+		git.exe clone https://github.com/nem0/lumixengine_gltf.git gltf_import
+		pushd gltf_import
+		git remote add origin2 git@github.com:nem0/lumixengine_gltf.git
+		popd
+	) else (
+		cd gltf_import
+		git pull
+	)
+	popd
+exit /B 0
+
+:network_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist net (
+		git.exe clone https://github.com/nem0/lumixengine_net.git net
+		pushd net
+		git remote add origin2 git@github.com:nem0/lumixengine_net.git
+		popd
+	) else (
+		cd net
+		git pull
+	)
+	popd
+exit /B 0
+
+:js_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist js (
+		git.exe clone https://github.com/nem0/lumixengine_js.git js
+		pushd js
+		git remote add origin2 git@github.com:nem0/lumixengine_js.git
+		popd
+	) else (
+		cd js
+		git pull
+	)
+	popd
+exit /B 0
+
+:cs_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist csharp (
+		git.exe clone https://github.com/nem0/lumixengine_csharp.git csharp
+		pushd csharp
+		git remote add origin2 git@github.com:nem0/lumixengine_csharp.git
+		popd
+	) else (
+		cd csharp
+		git pull
+	)
+	popd
+exit /B 0
+
+:map_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist maps (
+		git.exe clone https://github.com/nem0/lumixengine_maps.git maps
+		pushd maps
+		git remote add origin2 git@github.com:nem0/lumixengine_maps.git
+		popd
+	) else (
+		cd maps
+		git pull
+	)
+	popd
+exit /B 0
+
+:procedural_geom_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist procedural_geom (
+		git.exe clone https://github.com/nem0/lumixengine_procedural_geom.git procedural_geom
+		pushd procedural_geom
+		git remote add origin2 git@github.com:nem0/lumixengine_procedural_geom.git
+		popd
+	) else (
+		cd procedural_geom
+		git pull
+	)
+	popd
+exit /B 0
+
+:marketplace_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist market (
+		git.exe clone https://github.com/nem0/lumixengine_market.git market
+		pushd market
+		git remote add origin2 git@github.com:nem0/lumixengine_market.git
+		popd
+	) else (
+		cd market
+		git pull
+	)
+	popd
+exit /B 0
+
+:livecode_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist livecode (
+		git.exe clone https://github.com/nem0/lumixengine_livecode.git livecode
+		pushd livecode
+		git remote add origin2 git@github.com:nem0/lumixengine_livecode.git
+		popd
+	) else (
+		cd livecode
+		git pull
+	)
+	popd
+exit /B 0
+
+:jolt_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist jolt (
+		git.exe clone https://github.com/nem0/lumixengine_jolt.git jolt
+		pushd jolt
+		git remote add origin2 git@github.com:nem0/lumixengine_jolt.git
+		popd
+	) else (
+		cd jolt
+		git pull
+	)
+	popd
+exit /B 0
+
+:lua_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist lua (
+		git.exe clone https://github.com/nem0/lumixengine_lua.git lua
+		pushd lua
+		git remote add origin2 git@github.com:nem0/lumixengine_lua.git
+		popd
+	) else (
+		cd lua
+		git pull
+	)
+	popd
+exit /B 0
+
+:remote_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist remote (
+		git.exe clone https://github.com/nem0/remote_control_lumix.git remote
+		pushd remote
+		git remote add origin2 git@github.com:nem0/remote_control_lumix.git
+		popd
+	) else (
+		cd remote
+		git pull
+	)
+	popd
+exit /B 0
+
+:videorec_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist videorec (
+		git.exe clone https://github.com/nem0/lumix_videorec.git videorec
+		pushd videorec
+		git remote add origin2 git@github.com:nem0/lumix_videorec.git
+		popd
+	) else (
+		cd videorec
+		git pull
+	)
+	popd
+exit /B 0
+
+:steam_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist steam (
+		git.exe clone https://github.com/nem0/lumixengine_steam.git steam
+		pushd steam
+		git remote add origin2 git@github.com:nem0/lumixengine_steam.git
+		popd
+	) else (
+		cd steam
+		git pull
+	)
+	popd
+exit /B 0
+
+:empty_plugin
+	if not exist ..\plugins mkdir ..\plugins
+	pushd ..\plugins
+	if not exist myplugin (
+		git.exe clone https://github.com/nem0/lumix_plugin_template.git myplugin
+	) else (
+		cd myplugin
+		git pull
+	)
+	popd
+exit /B 0
+
