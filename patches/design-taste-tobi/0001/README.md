@@ -32,9 +32,9 @@ UI, plus the night miner fix for fake TODO/FIXME snippets from test text.
 
 ## Proof
 
-- `node --test scripts/test-design.mjs` — 17/17 (checklist content, every UI
+- `node --test scripts/test-design.mjs` — 22/22 (checklist content, every UI
   design skill points at it, loader adds it to the prompt, no paid asset).
-- `node --test scripts/test-ava-night.mjs` — 27/27, including the fixture
+- `node --test scripts/test-ava-night.mjs` — 26/26, including the fixture
   property test: fake TODO/FIXME text in tests, fixtures and string literals is
   not ranked; the one real source TODO is picked.
 - Combined with `scripts/test-skills.mjs` — 62/62.

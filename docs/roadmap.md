@@ -370,8 +370,8 @@ Base: `bff2c3fc`. Avante Engine and Ava only; no consumer repo touched.
   comments (and plain markers in docs), and rejects non-task text. `extractIdeas`
   also rejects fixture refs and malformed snippets. The repo dry run no longer
   picks `/FIXME`,`; a fixture dry run picks the one real source TODO.
-- [x] **R-122.4 — proofs and docs**: `scripts/test-design.mjs` 17/17,
-  `scripts/test-ava-night.mjs` 27/27, combined with `test-skills.mjs` 62/62;
+- [x] **R-122.4 — proofs and docs**: `scripts/test-design.mjs` 22/22,
+  `scripts/test-ava-night.mjs` 26/26, combined with `test-skills.mjs` 62/62;
   typecheck 0; `check:guards` pass; embedded rebuilt and checked; ledger row
   R-122; patch set `patches/design-taste-tobi/0001/`.
 
