@@ -382,6 +382,64 @@ Base: `bff2c3fc`. Avante Engine and Ava only; no consumer repo touched.
 - No consumer repo was edited; Shy site stays untouched.
 - The checklist is short enough to read on every UI build.
 
+## R-123 — Engine sweep: Binaryen 134, bindings deploy, three.js r187 (done)
+
+Goal: put measured size numbers on a weekly engine sweep with three small
+changes. Base: `ebbe2e97`. Avante Engine plus a two-commit site patch set; no
+consumer import path changed.
+
+- [x] **R-123.1 — Binaryen 134**: `.github/workflows/{engine,ci}.yml` download
+  `binaryen-version_134.a-x86_64-linux.tar.gz` from its GitHub release (SHA-256
+  checked) and add `bin/` to PATH. `scripts/build-avante.sh` runs wasm-opt
+  `-Oz --enable-bulk-memory --enable-nontrapping-float-to-int` on the raw
+  module and bindings pair; `scripts/optimize-wasm.mjs` prints raw/gzip before
+  and after. Measured raw 88,971 -> 77,558 bytes (-12.83%), gzip 35,891 ->
+  34,470 bytes (-3.96%) and bindings 189,789 -> 131,156 bytes (-30.89%), gzip
+  63,333 -> 56,306 bytes (-11.10%); gzip is Node `gzipSync(level 9)`.
+  `crates/avante-engine/wasm-budget.json` tightened to measured +5%:
+  raw 79.6/35.4 kB, bindings 134.5/57.8 kB.
+- [x] **R-123.2 — bindings deploy**: browser desk/Room 07 flows and all four
+  motion profiles (`low`, `balanced`, `high`, `ultra`) made no `/avante/pkg/`
+  request; the only caller path was `createEngine`'s default first rung
+  (`BindingsBackend`/`loadBindings`). Nothing shipped depends on it: the raw
+  module is the deployed fallback. The site patch removes `public/avante/pkg/`
+  from the site and its export, makes `createEngine({ bindings: true })` the
+  explicit opt-in, keeps the Rust `bindings` feature, `BindingsBackend` and
+  every consumer import shim, and rewrites the site smoke to drive the raw ABI.
+  Site export is 190 KB smaller; `test-avante-deploy.mjs` proves
+  "no page requests `/avante/pkg/`" and `workbench-browser.mjs` records the
+  network entries per profile. The bindings pair stays built and committed
+  upstream for item 1 and the opt-in feature, but is not deployed by the site.
+- [x] **R-123.3 — three.js r187**: site package/lock bump `three` ^0.180.0 ->
+  ^0.187.0; `build:export` exit 0. Bundle (out/, all files): 82,635.2 KB raw /
+  53,185.8 KB gzip -> 82,684.3 KB raw / 53,197.9 KB gzip; JS chunks 1,876.7 KB
+  raw / 564.9 KB gzip -> 1,925.8 KB raw / 576.6 KB gzip (+49.1 KB raw, +11.7 KB
+  gzip). After removing the pair the final out is 82,471.9 KB raw / 53,130.2 KB
+  gzip and JS 1,898.8 KB / 570.8 KB. Cloud-browser load of the desk had 0
+  console errors and 0 `/avante/` network entries; local Playwright could not
+  launch in this sandbox (missing GLib/X11 libraries), so the full flow suite
+  runs in CI on the pushed patch set. No new drawing or renderer code.
+- [x] **R-123.4 — proofs and docs**: `node --test scripts/test-engine-sweep.mjs`
+  4/4 (re-running wasm-opt changes committed raw/bindings by <2%; budget equals
+  measured +5%; default path requests no `/avante/pkg/`; consumer shims intact),
+  `--wasm-opt` budget check pass, `check:avante` pass, smoke pass, embedded
+  build/check pass, typecheck 0, site `build:export`/`check-export`/smoke/
+  `test-avante-deploy` pass. No speed target; size only. Ledger row R-123;
+  patch sets `patches/engine-sweep-2026-12-16/` base `ebbe2e97` (site base
+  `f9bd9724`).
+
+### Decisions recorded for this pass
+
+- Bindings stay as an upstream source feature and opt-in artifact; they are no
+  longer committed to the site export. No consumer import changed.
+- The gzip numbers use Node `gzipSync(level 9)`, the same measure as
+  `check-wasm-budget.mjs`; CLI `gzip -9` gives 35,414 -> 34,141 raw and
+  63,155 -> 55,761 bindings.
+- three.js r187 is kept: export, checks and desk console are green; the full
+  browser flow suite is left to CI because this sandbox lacks browser shared
+  libraries. Andy should merge the site patch set on `shycodelix-site` base
+  `f9bd9724` after CI confirms the flows.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
