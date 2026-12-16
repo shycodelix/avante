@@ -71,7 +71,7 @@ capture, not this pass's.
 | 40 | `done` | Already implemented in clipfarm and now gated at `91c56a8`: vertical platforms target `-14.0` LUFS in `model.rs`, `export.rs` applies `loudnorm=I={target}:TP=-1.5:LRA=11`, quality bitrates 10M/6M/3M and project `fps` field; gate `node --test scripts/test-r013.mjs` 3/3 exit 0 (source assertions only; `cargo` unavailable so no Rust test/export ran). No speed target. | Export path. |
 | 41 | `done` | Already implemented in clipfarm and now gated at `91c56a8`: `JobEvent::Batch`, progress bar with percent/elapsed, Stop calling `cancel::request()`, `JobEvent::Failed` with `failure_category`, and 'Stopped after …' toast in `app.rs`; gate `node --test scripts/test-r013.mjs` 3/3 exit 0 (source assertions only; `cargo` unavailable so no UI run). No speed target. | Desk job list. |
 | 42 | `blocked` | Blocked on a real clip set: the brief requires a real before/after five-second demo, and no suitable real footage/clip set is in the repo or supplied. Needs Andy to point at a source clip. No check ran. | Needs a real clip set. |
-| 43 | Editor shortcuts: J/K/L, I/O, Space, Cmd/Ctrl+E | `open` | Check first, then wire the missing ones. |
+| 43 | `open` | Partially present: `shortcuts.rs` and `app.rs` already handle K/R, C, Cmd/Ctrl+Z, Cmd/Ctrl+E, arrows, Alt+arrows, Cmd/Ctrl+1…4, Esc, Cmd/Ctrl+K/F/N and `?`; missing J/K/L shuttle, I/O in/out marks and Space play/pause, which need transport state and a Rust build (`cargo` unavailable). No check ran. | Check first, then wire the missing ones. |
 
 ## 4. avanteesports
 
