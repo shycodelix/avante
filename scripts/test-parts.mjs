@@ -85,6 +85,8 @@ const PARTS = [
   { id: "parity", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-parity-1-thread-memory.mjs", "scripts/test-ava-parity-2-watch-schedule.mjs", "scripts/test-ava-parity-3-apps.mjs", "scripts/test-ava-parity-4-browse-shop.mjs", "scripts/test-ava-parity-5-workspots.mjs", "scripts/test-ava-parity-6-voice.mjs", "scripts/test-ava-parity-7-desktop.mjs"] },
   // R-112: feeds, the local knowledge index, lessons from jobs, the self-improvement loop and its five invariants.
   { id: "self-develop", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-self-develop.mjs"] },
+  // R-117: image generation and editing, off until a free or local lane is ready; its four invariants.
+  { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
 ];
 
 const wanted = process.argv.slice(2);
