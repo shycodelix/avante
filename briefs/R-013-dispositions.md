@@ -18,7 +18,7 @@ capture, not this pass's.
 | 2 | Main always shippable | `done` (rule) | Every commit above passed `node --test scripts/test-{policy,intents,plugins,embedded,ai-cli}.mjs` before the next one; 69/69 at the tip. |
 | 3 | Split the deploys | `cancelled` — Andy now wants one deployment | Closed, not built. `patches/site-split-deploys/0001` (`e95ff71`, site `37bb1e7`) stays cut and unpublished; do not land it. The site deploys as one project from `main`. |
 | 4 | `done` | Site `c7f2a959`: `qa/captures/r013/home-390.png` then `home-1440.png` recorded in `manifest.json`; gate `node --test scripts/test-mobile-first.mjs` 2/2 exit 0 (PNG headers prove 390 first, then 1440). Wired into `npm test`. | Every capture Andy sends must arrive at 390 first. No capture exists yet in this run. |
-| 5 | Definition of done | `open` | The gate-and-capture rule stands; captures are Andy's. |
+| 5 | `done` | Site `9cd6b861`: gate `scripts/test-definition-of-done.mjs` 2/2 exit 0 requires every capture to name its gate and commit and every pair to be 390 then 1440; capture manifest and home pair committed in `qa/captures/r013/`. Each visual item below records its gate, capture, commit and line. | The gate-and-capture rule stands; captures are Andy's. |
 
 ## 1. shycodelix-site
 
