@@ -144,7 +144,8 @@
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
-      "path": "registry/skills.json"
+      "path": "registry/skills.json",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "impeccable",
@@ -170,7 +171,8 @@
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
-      "path": "registry/skills.json"
+      "path": "registry/skills.json",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "unslop",
@@ -195,7 +197,8 @@
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
-      "path": "registry/skills.json"
+      "path": "registry/skills.json",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "make-interfaces-feel-better",
@@ -219,7 +222,8 @@
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
-      "path": "registry/skills.json"
+      "path": "registry/skills.json",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "better-design",
@@ -243,7 +247,8 @@
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
-      "path": "registry/skills.json"
+      "path": "registry/skills.json",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "design-taste-frontend",
@@ -264,7 +269,8 @@
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
-      "path": "registry/skills.json"
+      "path": "registry/skills.json",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "extract-design-system",
@@ -287,7 +293,8 @@
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
-      "path": "registry/skills.json"
+      "path": "registry/skills.json",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "ui-ux-pro-max",
@@ -310,7 +317,8 @@
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
-      "path": "registry/skills.json"
+      "path": "registry/skills.json",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "pixelfx",
@@ -684,7 +692,8 @@
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
-      "path": "registry/skills.json"
+      "path": "registry/skills.json",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "replica-entrepreneur",
@@ -751,7 +760,8 @@
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
-      "path": "registry/skills.json"
+      "path": "registry/skills.json",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "setup-matt-pocock-skills",
@@ -1542,7 +1552,8 @@
       "file": "skills/absorbed/styleseed/SKILL.md",
       "repo": "bitjaru/styleseed",
       "licence": "MIT",
-      "path": "skills/absorbed/styleseed/SKILL.md"
+      "path": "skills/absorbed/styleseed/SKILL.md",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "motion-anything",
@@ -1721,7 +1732,8 @@
       "file": "skills/absorbed/game-studio/SKILL.md",
       "repo": "openai/plugins",
       "licence": "MIT",
-      "path": "skills/absorbed/game-studio/SKILL.md"
+      "path": "skills/absorbed/game-studio/SKILL.md",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "hyperframes",
@@ -1810,7 +1822,8 @@
       "file": "skills/absorbed/mengto-web-design/SKILL.md",
       "repo": "MengTo/Skills",
       "licence": "MIT",
-      "path": "skills/absorbed/mengto-web-design/SKILL.md"
+      "path": "skills/absorbed/mengto-web-design/SKILL.md",
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "mengto-threejs",
@@ -2264,7 +2277,8 @@
       "path": "vendor/agent-skills/skills/frontend-ui-engineering/SKILL.md",
       "aliases": [
         "frontend engineering"
-      ]
+      ],
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "git-workflow-and-versioning",
@@ -2634,7 +2648,8 @@
       "path": "vendor/knowledge-work-plugins/data/skills/data-visualization/SKILL.md",
       "aliases": [
         "data viz"
-      ]
+      ],
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "statistical-analysis",
@@ -2680,7 +2695,8 @@
       "path": "vendor/knowledge-work-plugins/design/skills/design-critique/SKILL.md",
       "aliases": [
         "design review"
-      ]
+      ],
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "accessibility-review",
@@ -2726,7 +2742,8 @@
       "path": "vendor/knowledge-work-plugins/design/skills/design-system/SKILL.md",
       "aliases": [
         "design system"
-      ]
+      ],
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "ux-copy",
@@ -3232,7 +3249,8 @@
       "path": "vendor/agents/plugins/business-analytics/skills/kpi-dashboard-design/SKILL.md",
       "aliases": [
         "kpi dashboard"
-      ]
+      ],
+      "checklist": "docs/design-taste-tobi.md"
     },
     {
       "name": "e2e-testing-patterns",

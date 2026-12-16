@@ -58,6 +58,7 @@ import {
   runNight,
 } from "../packages/avante-engine-sdk/src/night-runner.js";
 import { createNightStore, replayLines, runGit } from "./lib/night-store.mjs";
+import { collectTodos, isTestOrFixturePath } from "./lib/night-sources.mjs";
 import { agentCommand, buildAgentPrompt, createNightLaneRunner } from "./lib/night-lanes.mjs";
 import { SLASH_COMMANDS, TELEGRAM_COMMANDS } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { nightCommandReply } from "./ava-telegram-bot.mjs";
@@ -674,4 +675,39 @@ test("property: every interruption report keeps the old report and says nothing 
     assert.equal(parseNightCommand("/replay").command, "replay");
     assert.equal(parseNightCommand("/REPLAY").known, true);
   }
+});
+
+test("property: the TODO/FIXME miner skips tests, fixtures and string literals, and ranks real source and doc TODOs", () => {
+  const root = mkdtempSync(join(tmpdir(), "avante-night-todo-"));
+  mkdirSync(join(root, "scripts", "fixtures"), { recursive: true });
+  mkdirSync(join(root, "packages", "real"), { recursive: true });
+  mkdirSync(join(root, "docs"), { recursive: true });
+  writeFileSync(join(root, "scripts", "test-picker.mjs"), 'const fake = "TODO: fake string in test";\n// TODO: fake comment inside a test file\nconst re = /\\bTODO\\b/;\n');
+  writeFileSync(join(root, "scripts", "fixtures", "fake.js"), "// FIXME: fake fixture task\n// TODO: another fake fixture\n");
+  writeFileSync(join(root, "packages", "real", "app.js"), 'const literal = "TODO: fake string in source";\n// TODO: make the real picker skip test fixtures\n');
+  writeFileSync(join(root, "docs", "roadmap.md"), "- [ ] unrelated note\n");
+  const todos = collectTodos({ root });
+  const texts = todos.map((todo) => todo.text);
+  assert.ok(texts.some((text) => text.includes("make the real picker skip test fixtures")), "real source TODO is kept");
+  assert.ok(!todos.some((todo) => isTestOrFixturePath(todo.file)), "no test or fixture file is collected");
+  for (const fake of ["fake string", "fake comment", "fake fixture", "fake string in source", "unrelated note"]) {
+    assert.ok(!texts.some((text) => text.includes(fake)), `fake todo was ranked: ${fake}`);
+  }
+  const now = Date.parse("2026-12-16T00:00:00Z");
+  const mined = mineIdeas({ files: [], issues: [], threads: [], todos }, { now });
+  assert.equal(mined.ranked.length, 1, "only the real source TODO is ranked");
+  assert.equal(mined.ranked[0].text, "make the real picker skip test fixtures");
+  const docRoot = mkdtempSync(join(tmpdir(), "avante-night-todo-doc-"));
+  mkdirSync(join(docRoot, "docs"), { recursive: true });
+  writeFileSync(join(docRoot, "docs", "notes.md"), "<!-- TODO: document the real checklist -->\nTODO: keep this plain markdown task\n");
+  const docTodos = collectTodos({ root: docRoot });
+  assert.ok(docTodos.some((todo) => todo.text.includes("document the real checklist")), "real docs TODO is kept");
+  assert.ok(docTodos.some((todo) => todo.text.includes("keep this plain markdown task")), "real plain docs TODO is kept");
+  const direct = extractIdeas({ todos: [
+    { file: "scripts/test-x.mjs", line: 1, text: "TODO: fake direct test" },
+    { file: "scripts/fixtures/a.js", line: 2, text: "FIXME: fake direct fixture" },
+    { file: "packages/real/a.js", line: 3, text: "TODO: real direct task" },
+    { file: "packages/real/b.js", line: 4, text: '`"FIXME`,",' },
+  ] });
+  assert.deepEqual(direct.map((idea) => idea.text), ["real direct task"]);
 });
