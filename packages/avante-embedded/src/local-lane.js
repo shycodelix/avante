@@ -20,7 +20,7 @@
 
    Pure: transport, clock and machines are injected. Setup notes and the
    study-only credit for StephenLovino/qwen4-local-setup live in
-   `docs/ava-local-lane.md`; nothing from that guide was copied.
+   `docs/ava-local-models.md`; nothing from that guide was copied.
    --------------------------------------------------------------------------- */
 
 import { replyText } from "./ai-cli.js";
@@ -37,19 +37,25 @@ export const LOCAL_PRESET_ORDER = Object.freeze({
   coding: Object.freeze(["fast code", "reasoning", "light"]),
 });
 
-export const LOCAL_LANE_DEFAULT = Object.freeze({
-  id: "local-qwen4",
-  name: "Qwen4 35B A3B (local)",
+const LOCAL_LANE_BASE = Object.freeze({
   type: LOCAL_PROVIDER_TYPE,
   baseUrl: LOCAL_DEFAULT_BASE_URL,
   model: LOCAL_DEFAULT_MODEL,
   contextLength: LOCAL_DEFAULT_CONTEXT,
   vision: false,
   apiKey: LOCAL_ANY_KEY,
-  hint: "light",
-  effort: "Medium",
   enabled: true,
 });
+
+/** The four lanes in Andy's screenshot; all share one local server. */
+export const LOCAL_LANE_PRESETS = Object.freeze([
+  Object.freeze({ id: "local-qwen4", name: "Qwen4 Light (local)", hint: "light", effort: "Medium" }),
+  Object.freeze({ id: "local-qwen4-xhigh", name: "Qwen4 X-High (local)", hint: "reasoning", effort: "High" }),
+  Object.freeze({ id: "local-qwen4-uncensored", name: "Qwen4 Uncensored (local)", hint: "reasoning", effort: "High" }),
+  Object.freeze({ id: "local-qwen4-basalt", name: "Qwen4 Basalt (local)", hint: "fast code", effort: "Medium" }),
+]);
+export const LOCAL_LANES = LOCAL_LANE_PRESETS;
+export const LOCAL_LANE_DEFAULT = Object.freeze({ ...LOCAL_LANE_BASE, ...LOCAL_LANE_PRESETS[0] });
 
 /** A full local lane record from a partial one; defaults fill every field. */
 export function localLaneFrom(partial = {}) {
@@ -169,7 +175,9 @@ export function createLocalLaneClient({
   const health = async ({ timeout = timeoutMs } = {}) => {
     const results = await Promise.all(list.filter((lane) => lane.enabled).map((lane) => probeLocalLane(lane, { transport: send, timeoutMs: timeout })));
     const ok = results.some((result) => result.ok);
-    const line = results.length ? results.map((result) => `${result.lane}: ${result.ok ? "up" : "local lane off"}`).join("; ") : "local lane off";
+    const line = !results.length || !ok
+      ? "local lane off"
+      : results.map((result) => `${result.lane}: ${result.ok ? "up" : "local lane off"}`).join("; ");
     return { ok, lanes: results, line };
   };
 
@@ -274,6 +282,7 @@ export function pickerEntry(lane, { effort = null, kind = null } = {}) {
       effort: String(effort || full.effort || "Medium"),
       providerType: LOCAL_PROVIDER_TYPE,
       where: "person's own computer",
+      why: "runs on the person's own computer",
       line: `${full.name} — local — ${full.hint}`,
     };
   }
@@ -290,6 +299,7 @@ export function pickerEntry(lane, { effort = null, kind = null } = {}) {
     effort: level,
     providerType: "cloud",
     where: "cloud",
+    why: `fills the ${roles.join(", ") || "lane"} job`,
     line: `${name} — ${tag} — ${hint}`,
   };
 }
@@ -309,8 +319,9 @@ export function modelPicker({ lanes = [LOCAL_LANE_DEFAULT], policy = null, curre
   return {
     entries,
     selected: selected ? selected.id : null,
+    selectedWhy: selected ? selected.why : "",
     sendRow: selected ? sendRow(selected) : "",
-    lines: entries.map((entry) => `${entry.current ? "*" : " "} ${entry.line}${entry.current ? " (selected)" : ""}`),
+    lines: entries.map((entry) => `${entry.current ? "*" : " "} ${entry.line}${entry.current ? ` (selected; why: ${entry.why})` : ""}`),
   };
 }
 
@@ -388,6 +399,19 @@ export function machineChipRow({ machines = [], selected = "this" } = {}) {
     row: chips.map((chip) => `${chip.label}${chip.connected ? "" : " (disconnected)"}`).join(" · "),
     line: chips.map((chip) => chip.line).join("\n"),
   };
+}
+
+/** The machine selector: this machine only by default, disconnected says so. */
+export function machineSelector({ machines = [], selected = "this" } = {}) {
+  const row = machineChipRow({ machines, selected });
+  const chosen = row.chips.find((chip) => chip.selected) || row.chips[0] || null;
+  const defaultLine = "this machine only";
+  const line = !chosen
+    ? `no machine is connected; ${defaultLine}`
+    : chosen.connected
+      ? `commands run on ${chosen.label}; ${defaultLine}`
+      : `${chosen.label} is disconnected; commands cannot run there`;
+  return { ...row, selected: chosen ? chosen.id : "this", default: defaultLine, line };
 }
 
 /** Run a command on a machine only when it is connected; never pretend. */
