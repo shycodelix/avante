@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "settings": [
+    { "id": "theme", "label": "Theme", "type": "enum", "values": ["system", "light", "dark"], "default": "system", "group": "appearance", "synonyms": { "auto": "system", "day": "light", "night": "dark" } },
+    { "id": "accent", "label": "Accent colour", "type": "enum", "values": ["violet", "blue", "green", "amber", "rose", "slate"], "default": "violet", "group": "appearance", "synonyms": { "purple": "violet", "red": "rose", "pink": "rose", "yellow": "amber", "orange": "amber", "grey": "slate", "gray": "slate" } },
+    { "id": "textSize", "label": "Text size", "type": "enum", "values": ["small", "normal", "large", "xl"], "default": "normal", "group": "appearance", "synonyms": { "medium": "normal", "huge": "xl", "xlarge": "xl" } },
+    { "id": "sounds", "label": "Sounds", "type": "bool", "default": true, "group": "feedback" },
+    { "id": "transparency", "label": "Transparency", "type": "number", "min": 0, "max": 100, "step": 5, "default": 0, "unit": "%", "group": "appearance" },
+    { "id": "blur", "label": "Background blur", "type": "number", "min": 0, "max": 40, "step": 2, "default": 0, "unit": "px", "group": "appearance" }
+  ]
+}

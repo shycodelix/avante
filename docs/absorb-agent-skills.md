@@ -82,9 +82,11 @@ four trees whole when the registry changes.
 ## Licence guard
 
 - Only permissive licences (MIT, Apache-2.0, BSD, ISC, CC0, Unlicense, OFL and
-  CC-BY) are accepted. A repo licensed CC-BY-NC, CC-BY-ND, GPL/AGPL/LGPL,
-  BUSL, proprietary or `NOASSERTION` is refused by `validateVendorRegistry`
-  before any copy is made, and by `scripts/check-absorb.mjs`.
+  CC-BY) are accepted for skill repos. GPL-3.0 is accepted only for a whole
+  vendor tree with `optIn: true` (see `docs/absorb-pentest-builder.md`). A repo
+  licensed CC-BY-NC, CC-BY-ND, AGPL/LGPL, BUSL, proprietary or `NOASSERTION` is
+  refused by `validateVendorRegistry` before any copy is made, and by
+  `scripts/check-absorb.mjs`.
 - Any file copied from `vendor/` into Avante's MIT tree fails the absorb check:
   the check digests every vendor file and fails a matching file elsewhere in the
   source tree (the legacy `.agents/skills` mirror is excluded because it predates

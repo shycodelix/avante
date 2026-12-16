@@ -1,0 +1,422 @@
+diff --git a/docs/ABSORB-LEDGER.md b/docs/ABSORB-LEDGER.md
+index b1c86b70..1163431b 100644
+--- a/docs/ABSORB-LEDGER.md
++++ b/docs/ABSORB-LEDGER.md
+@@ -62,4 +62,4 @@ Brief: plans/queued-absorb-repos.md (46 links, three batches, 2026-12-15)
+ | 48 | `ada682/hermes-telegram-userbot` | `6d0114d08a43` | MIT | LICENSE | Patterns adapted into packages/avante-engine-sdk/src/telegram-turn.js: Working — N min — iteration X/cap edited in place with a status-key to message-id map, one bubble per tool call with a human intent line, final answer streamed by editing one bubble, 20 calls per 5 s limiter, silent tool/status bubbles and pin removed in finally. | No code copied; Telethon userbot transport, sandbox service, thread-history integration, voice notes and per-chat config patching not ported. | Not about speed; no before/after claim. | — |
+ | 49 | `browser-use/browser-harness` | `7e378be413d4` | MIT | LICENSE | Design adapted into packages/avante-engine-sdk/src/ava-python-browser.js (pre-imported goto/click/fill/js/screenshot/state helpers, state kept across calls, CDP bridge) and scripts/ava-cdp-worker.mjs + scripts/ava-python-browser.mjs; credit in code notes and docs/ava-hermes.md. | No code copied; no Python package dependency, domain-skills corpus, telemetry, cloud browsers or video recorder. | Not about speed; no before/after claim. | — |
+ | 50 | `StephenLovino/qwen4-local-setup` | `1b3014e56c86` | NOASSERTION | none at pinned commit | Setup notes, VRAM needs and attributed guide numbers quoted in docs/ava-local-models.md; informed registry/local-lanes.json defaults (baseUrl http://127.0.0.1:8091/v1, model Qwen4-35B-A3B, context 32768) and the local lane brief. | No LICENSE file at the pinned commit (HTTP 404), so NOASSERTION and study-only; no guide text or script copied. The lane is untested on Shy's PC: no local server was reachable here. | The guide's own numbers on its RTX 5060 Ti 16 GB are quoted as the guide's numbers in docs/ava-local-models.md; no measurement here and no before/after claim. | — |
+-| 51 | `erkamyaman/sleepytoken` | `ec811f540f3e` | MIT | LICENSE | Workflow and safety rules adapted into packages/avante-engine-sdk/src/night-runner.js, scripts/lib/night-store.mjs, scripts/lib/night-lanes.mjs, scripts/lib/night-sources.mjs, scripts/ava-night-worker.mjs, scripts/ava-night.mjs, docs/ava-night-runner.md and commands /pin, /night, /report. | No code copied; the Rust binary, clap CLI, TOML config, obsidian/npm packaging, usage-budget parsers for each agent, desktop notifications and animation replay player not ported. Live agent CLIs were not run here. | Not about speed; no before/after claim. | — |
++| 51 | `erkamyaman/sleepytoken` | `ec811f540f3e` | MIT | LICENSE | Workflow and safety rules adapted into packages/avante-engine-sdk/src/night-runner.js, scripts/lib/night-store.mjs, scripts/lib/night-lanes.mjs, scripts/lib/night-sources.mjs, scripts/ava-night-worker.mjs, scripts/ava-night.mjs, docs/ava-night-runner.md and commands /pin, /night, /report, /replay; R-121 adds the Ctrl-C report path and the tool-level git push block. | No code copied; the Rust binary, clap CLI, TOML config, obsidian/npm packaging, usage-budget parsers for each agent, desktop notifications and animation replay player not ported. Live agent CLIs were not run here. | Not about speed; no before/after claim. | — |
+diff --git a/docs/ava-night-runner.md b/docs/ava-night-runner.md
+index cf3db342..b03d17ca 100644
+--- a/docs/ava-night-runner.md
++++ b/docs/ava-night-runner.md
+@@ -5,6 +5,11 @@ person's own machine or server. Pattern absorbed from **erkamyaman/sleepytoken**
+ (MIT, commit `ec811f540f3e930d8cbba40bd40b65f4f487ceff`); no upstream code was
+ copied. Credit is kept here and in `registry/absorb-ledger.json` (link 51).
+ 
++R-121 extends the R-103 night runner on base `d122a76a`: `/replay` on Telegram and
++the desktop composer, a Ctrl-C/SIGINT report handler in the worker, and a
++tool-level git push block on connected login lanes. No speed target; nothing
++here claims a night is faster.
++
+ **Plainly: the night runner's pure schedule, store, lanes and dry run are
+ tested; no live Claude Code, Codex, Antigravity or local model was launched
+ here** (none is connected in this environment). The dry run is verified by
+@@ -24,7 +29,10 @@ below.
+ 
+ ## Commands
+ 
+-Telegram: `/pin <text>`, `/night`, `/report` (added to `TELEGRAM_COMMANDS`).
++Telegram and the desktop chat composer: `/pin <text>`, `/night`, `/report` and
++`/replay` (added to `TELEGRAM_COMMANDS` and `SLASH_COMMANDS`). The Telegram bot
++answers `/pin` by writing the redacted queue, starts the worker for `/night`,
++and reads `/report` and `/replay` from the night store.
+ 
+ CLI (`scripts/ava-night.mjs`, sleepytoken-style):
+ 
+@@ -89,6 +97,15 @@ roadmap rows (`[ ]`, not `waiting-on-andy`) to the runner.
+   line and pinned idea.
+ - **Nothing is lost at a limit.** `NOTES.md` records where the lane stopped for
+   the next lane; the report is rewritten after every save.
++- **Tool-level git block.** Connected login lanes also get `--disallowedTools
++  Bash(git push:*)` where the CLI allows it (Claude Code), and every lane spawn
++  gets `GIT_TERMINAL_PROMPT=0` and `GIT_ALLOW_PROTOCOL=file` on top of the
++  `nightActionAllowed` refusal and the remote-less local repo.
++- **Ctrl-C writes the report.** The worker handles `SIGINT` and `SIGTERM`: if
++  a night is running it rewrites that day's `REPORT.md` (keeping any existing
++  report and adding one `Interrupted by …; Report saved. Nothing was pushed…`
++  line), records an `end` event and exits. A night ends with a report even on
++  Ctrl-C.
+ - **Everything ends at wake.** The last run's cap is limited by the time to
+   wake; the loop stops at the wake instant.
+ 
+diff --git a/packages/avante-engine-sdk/src/ai-cli.js b/packages/avante-engine-sdk/src/ai-cli.js
+index e7576792..bccb96e9 100644
+--- a/packages/avante-engine-sdk/src/ai-cli.js
++++ b/packages/avante-engine-sdk/src/ai-cli.js
+@@ -624,6 +624,10 @@ export const SLASH_COMMANDS = [
+   { id: "reframe", summary: "Reframe a video vertical 9:16 (or 16:9 / 1:1): /reframe <file or link>." },
+   { id: "status", summary: "The video job queue and the latest engine status." },
+   { id: "cancel", summary: "Cancel a queued or running video job: /cancel [job-id]." },
++  { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
++  { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
++  { id: "report", summary: "The latest night runner report." },
++  { id: "replay", summary: "Replay the night runner's events." },
+   { id: "help", summary: "Every command, one line each, including the video-editing skill." },
+   { id: "reset", summary: "Clear the session's context and every pin, back to the default." },
+   { id: "clear", summary: "Wipe the scrollback, keeping the session's settings." },
+@@ -1146,6 +1150,7 @@ export const TELEGRAM_COMMANDS = [
+   { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
+   { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
+   { id: "report", summary: "The latest night runner report." },
++  { id: "replay", summary: "Replay the night runner's events." },
+   { id: "clear", summary: "Reset this chat's session context." },
+   { id: "reset", summary: "The same reset, by its plain-English name." },
+ ];
+diff --git a/packages/avante-engine-sdk/src/night-runner.js b/packages/avante-engine-sdk/src/night-runner.js
+index 1d419922..bc6139a5 100644
+--- a/packages/avante-engine-sdk/src/night-runner.js
++++ b/packages/avante-engine-sdk/src/night-runner.js
+@@ -530,13 +530,13 @@ export function renderReportMd({ day = "", wake = NIGHT_WAKE_DEFAULT, tasks = []
+ 
+ export function parseNightCommand(text) {
+   const source = String(text ?? "").trim();
+-  const match = /^\/(pin|night|report)(?:\s+([\s\S]*))?$/i.exec(source);
++  const match = /^\/(pin|night|report|replay)(?:\s+([\s\S]*))?$/i.exec(source);
+   if (!match) return null;
+   const command = match[1].toLowerCase();
+   return { command, arg: String(match[2] || "").trim(), known: true };
+ }
+ 
+-/** Apply /pin, /night or /report to the queue; report is answered by the caller's store. */
++/** Apply /pin, /night, /report or /replay; report and replay are answered by the caller's store. */
+ export function applyNightCommand({ queue = "", text = "", now = Date.now(), wake = NIGHT_WAKE_DEFAULT } = {}) {
+   const parsed = parseNightCommand(text);
+   if (!parsed) return { ok: false, reply: "not a night command", queue };
+@@ -558,9 +558,26 @@ export function applyNightCommand({ queue = "", text = "", now = Date.now(), wak
+       wakeAt,
+     };
+   }
++  if (parsed.command === "replay") {
++    return { ok: true, command: "replay", reply: "", queue };
++  }
+   return { ok: true, command: "report", reply: "", queue };
+ }
+ 
++/**
++ * Ctrl-C report. If the night already wrote REPORT.md, keep it and add one
++ * plain interruption line; if not, write a full report with ended:
++ * interrupted (SIGINT). A night always leaves a report behind.
++ */
++export function renderInterruptReport({ day = "", wake = NIGHT_WAKE_DEFAULT, existing = "", signal = "SIGINT", at = Date.now(), lanes = [], tasks = [] } = {}) {
++  const stamp = new Date(Number(at) || Date.now()).toISOString();
++  const line = `Interrupted by ${signal} at ${stamp}. Report saved. Nothing was pushed, deployed, published, sent, signed up for or spent.`;
++  const current = String(existing ?? "").trimEnd();
++  if (current) return `${current}\n\n${line}\n`;
++  const report = renderReportMd({ day, wake, lanes, tasks, ended: `interrupted (${signal})` });
++  return `${report.trimEnd()}\n\n${line}\n`;
++}
++
+ /** Open roadmap rows ([ ], not waiting on Andy) that the 00:05 Manila run can hand over. */
+ export function roadmapLeftovers(roadmapText = "") {
+   const ideas = [];
+diff --git a/registry/absorb-ledger.json b/registry/absorb-ledger.json
+index cbc7208b..783d3f1e 100644
+--- a/registry/absorb-ledger.json
++++ b/registry/absorb-ledger.json
+@@ -850,7 +850,7 @@
+       "licenseSha256": "f7c6d76768cf5bdcd8fbc9f4df6b040789ed9802707e49987dd8357a6bd92759",
+       "licenseBytes": 1081,
+       "what": "sleepytoken: night runner — mine notes/issues/sessions, rank ideas, pick, grill into SPEC.md, build in capped runs, hand over at limits, save with local git checkpoints and REPORT.md, wake 07:30 Manila.",
+-      "taken": "Workflow and safety rules adapted into packages/avante-engine-sdk/src/night-runner.js, scripts/lib/night-store.mjs, scripts/lib/night-lanes.mjs, scripts/lib/night-sources.mjs, scripts/ava-night-worker.mjs, scripts/ava-night.mjs, docs/ava-night-runner.md and commands /pin, /night, /report.",
++      "taken": "Workflow and safety rules adapted into packages/avante-engine-sdk/src/night-runner.js, scripts/lib/night-store.mjs, scripts/lib/night-lanes.mjs, scripts/lib/night-sources.mjs, scripts/ava-night-worker.mjs, scripts/ava-night.mjs, docs/ava-night-runner.md and commands /pin, /night, /report, /replay; R-121 adds the Ctrl-C report path and the tool-level git push block.",
+       "skipped": "No code copied; the Rust binary, clap CLI, TOML config, obsidian/npm packaging, usage-budget parsers for each agent, desktop notifications and animation replay player not ported. Live agent CLIs were not run here.",
+       "speed": "Not about speed; no before/after claim.",
+       "copied": []
+diff --git a/scripts/ava-night-worker.mjs b/scripts/ava-night-worker.mjs
+index f24b426f..82339604 100644
+--- a/scripts/ava-night-worker.mjs
++++ b/scripts/ava-night-worker.mjs
+@@ -39,6 +39,7 @@ import {
+   renderDoneMd,
+   renderGrillMd,
+   renderNotesMd,
++  renderInterruptReport,
+   renderReportMd,
+   renderSpecMd,
+   renderTaskMd,
+@@ -287,6 +288,8 @@ export async function startNightWorker({ home = HOME } = {}) {
+   mkdirSync(join(home, ".avante"), { recursive: true });
+   let running = false;
+   let current = null;
++  let activeConfig = null;
++  let activeDay = null;
+   const storeFor = (config = {}) => createNightStore({ out: { ...NIGHT_DEFAULTS, ...config }.out, home });
+   const finish = (reply) => { try { reply(); } catch { /* socket closed */ } };
+ 
+@@ -327,12 +330,14 @@ export async function startNightWorker({ home = HOME } = {}) {
+             running = true;
+             current = null;
+             const config = { ...NIGHT_DEFAULTS, ...(request.config || {}) };
++            activeConfig = config;
++            activeDay = manilaStamp(Date.now());
+             const wakeAt = nextWakeAt(Date.now(), config.wake);
+             send({ ok: true, started: true, wakeAt, line: `night started: wake ${config.wake} Asia/Manila (${new Date(wakeAt).toISOString()}); out ${config.out}; no push, no send, no spend` });
+             runRealNight({ config, root: config.root || ROOT, home })
+               .then((result) => { current = result.ended; })
+               .catch((error) => { current = `error: ${String(error?.message || error).slice(0, 200)}`; })
+-              .finally(() => { running = false; });
++              .finally(() => { running = false; activeConfig = null; activeDay = null; });
+           } else if (request.op === "close") {
+             if (running) { send({ ok: false, error: "a night is running; close after it ends" }); continue; }
+             send({ ok: true, closed: true });
+@@ -353,7 +358,24 @@ export async function startNightWorker({ home = HOME } = {}) {
+   const { port } = server.address();
+   writeFileSync(PORT_FILE, `${JSON.stringify({ pid: process.pid, port, out: NIGHT_DEFAULTS.out, started: new Date().toISOString() })}\n`);
+   console.log(`ava-night-worker: listening on 127.0.0.1:${port}`);
+-  process.on("SIGTERM", () => process.exit(0));
++  const stop = (signal, code = 0) => {
++    if (running) {
++      try {
++        const cfg = { ...NIGHT_DEFAULTS, ...(activeConfig || {}) };
++        const store = createNightStore({ out: cfg.out, home });
++        const day = activeDay || manilaStamp(Date.now());
++        const reportPath = join(store.nightDir(day), "REPORT.md");
++        const existing = existsSync(reportPath) ? readFileSync(reportPath, "utf8") : "";
++        store.rewriteReport(day, renderInterruptReport({ day, wake: cfg.wake, existing, signal, at: Date.now(), lanes: [] }));
++        store.appendEvent(day, { type: "end", reason: `interrupted (${signal})` });
++      } catch { /* the signal path still exits */ }
++    }
++    try { if (existsSync(PORT_FILE)) unlinkSync(PORT_FILE); } catch { /* gone */ }
++    try { server.close(); } catch { /* closed */ }
++    process.exit(code);
++  };
++  process.on("SIGINT", () => stop("SIGINT"));
++  process.on("SIGTERM", () => stop("SIGTERM"));
+   return { server, port };
+ }
+ 
+diff --git a/scripts/ava-telegram-bot.mjs b/scripts/ava-telegram-bot.mjs
+index fcb5db4d..40768821 100644
+--- a/scripts/ava-telegram-bot.mjs
++++ b/scripts/ava-telegram-bot.mjs
+@@ -13,8 +13,9 @@
+    ada682/hermes-telegram-userbot (MIT) for the turn surface patterns.
+    --------------------------------------------------------------------------- */
+ 
+-import { spawnSync } from "node:child_process";
+-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
++import { spawn, spawnSync } from "node:child_process";
++import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
++import { homedir } from "node:os";
+ import { dirname, join } from "node:path";
+ import { fileURLToPath } from "node:url";
+ 
+@@ -31,6 +32,8 @@ import { createFccClient, validateFccConfig } from "../packages/avante-engine-sd
+ import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store.mjs";
+ import { chatSecretStorePath, createChatSecretFileStore } from "./lib/ava-chat-secrets.mjs";
+ import { runBrowserCode } from "./ava-python-browser.mjs";
++import { NIGHT_DEFAULTS, applyNightCommand, parseNightCommand } from "../packages/avante-engine-sdk/src/night-runner.js";
++import { createNightStore, replayLines } from "./lib/night-store.mjs";
+ 
+ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+ 
+@@ -76,6 +79,35 @@ function toolsFor({ gate, browser, secrets }) {
+   };
+ }
+ 
++/** /pin, /night, /report and /replay on Telegram. Returns null for other text. */
++export async function nightCommandReply({ text = "", env = process.env, home = env.HOME || homedir(), now = Date.now(), startNight = null } = {}) {
++  const parsed = parseNightCommand(text);
++  if (!parsed) return null;
++  const cfg = { ...NIGHT_DEFAULTS, ...(env.AVA_NIGHT_OUT ? { out: env.AVA_NIGHT_OUT } : {}) };
++  const store = createNightStore({ out: cfg.out, home });
++  if (parsed.command === "pin") {
++    const queueFile = join(store.root, "queue.md");
++    const queue = existsSync(queueFile) ? readFileSync(queueFile, "utf8") : "";
++    const out = applyNightCommand({ queue, text, now, wake: cfg.wake });
++    if (out.ok) {
++      mkdirSync(store.root, { recursive: true });
++      writeFileSync(queueFile, out.queue, "utf8");
++    }
++    return out.reply;
++  }
++  if (parsed.command === "night") {
++    const out = applyNightCommand({ text, now, wake: cfg.wake });
++    if (typeof startNight === "function") await startNight();
++    return out.reply;
++  }
++  if (parsed.command === "report") return store.latestReport() || "no night report yet";
++  if (parsed.command === "replay") {
++    const lines = replayLines(store.latestEvents());
++    return lines.length ? lines.join("\n") : "no night events yet";
++  }
++  return null;
++}
++
+ export async function runTelegramBot({
+   env = process.env,
+   transport = null,
+@@ -138,6 +170,18 @@ export async function runTelegramBot({
+       }
+       const message = update.message;
+       if (!message) continue;
++      const nightReply = await nightCommandReply({
++        text: message.text === undefined ? "" : String(message.text),
++        env,
++        startNight: async () => {
++          const child = spawn(process.execPath, [join(ROOT, "scripts", "ava-night.mjs"), "run"], { detached: true, stdio: "ignore", env: { ...env } });
++          child.unref();
++        },
++      });
++      if (nightReply !== null) {
++        await bot.sendMessage({ chatId: message.chat?.id ?? message.chatId, text: nightReply, silent: false });
++        continue;
++      }
+       const result = await handleTelegramMessage({
+         message,
+         transport: bot,
+diff --git a/scripts/lib/night-lanes.mjs b/scripts/lib/night-lanes.mjs
+index 82c6f1d3..34398cb6 100644
+--- a/scripts/lib/night-lanes.mjs
++++ b/scripts/lib/night-lanes.mjs
+@@ -46,7 +46,7 @@ export function buildAgentPrompt({ task = "", spec = "", notes = "", lane = null
+ export function agentCommand(lane, prompt) {
+   const binary = lane?.binary || (lane?.id === "claude-code" ? "claude" : lane?.id === "codex" ? "codex" : lane?.id === "antigravity" ? "agy" : "");
+   if (!binary) throw new Error(`night lanes: lane ${lane?.id || "?"} has no binary`);
+-  if (lane.id === "claude-code") return { binary, args: ["-p", prompt, "--permission-mode", "acceptEdits"] };
++  if (lane.id === "claude-code") return { binary, args: ["-p", prompt, "--permission-mode", "acceptEdits", "--disallowedTools", "Bash(git push:*)"] };
+   if (lane.id === "codex") return { binary, args: ["exec", "--sandbox", "workspace-write", prompt] };
+   if (lane.id === "antigravity") return { binary, args: ["-p", "--mode", "accept-edits", "--sandbox", prompt] };
+   return { binary, args: ["-p", prompt] };
+@@ -92,7 +92,14 @@ export function createNightLaneRunner({
+     if (!check.allowed) return { ok: false, error: check.line, elapsedMs: 0 };
+     if (typeof spawn !== "function") return { ok: false, error: "no spawn function configured", elapsedMs: 0 };
+     const timeoutMs = Math.max(1000, Number(capMs) || 90 * 60000);
+-    const out = spawn(command.binary, command.args, { cwd, encoding: "utf8", timeout: timeoutMs, env: { ...process.env, AVA_NIGHT_TASK: "1" } });
++    const out = spawn(command.binary, command.args, {
++      cwd,
++      encoding: "utf8",
++      timeout: timeoutMs,
++      // Tool-level defence in depth: no interactive git prompt and no git
++      // network protocol, on top of nightActionAllowed and the local-only repo.
++      env: { ...process.env, AVA_NIGHT_TASK: "1", GIT_TERMINAL_PROMPT: "0", GIT_ALLOW_PROTOCOL: "file" },
++    });
+     const elapsedMs = Math.max(0, now() - started);
+     const stdout = String(out?.stdout || "");
+     const stderr = String(out?.stderr || "");
+diff --git a/scripts/test-ai-cli.mjs b/scripts/test-ai-cli.mjs
+index 42d9f4c8..a3d1168c 100644
+--- a/scripts/test-ai-cli.mjs
++++ b/scripts/test-ai-cli.mjs
+@@ -601,7 +601,7 @@ test("collectResults folds a settled fan-out back into jobs, isolating a failure
+ test("the bot's commands are the registry, and a sentence is a prompt, not an error", () => {
+   // The merged list (the ava lane pass added /sync, /skills, /plugins and
+   // /awake before I did), with each id appearing once.
+-  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "ava", "buffy", "model", "status", "edit", "clip", "captions", "reframe", "cancel", "help", "improve", "absorb", "sync", "skills", "research", "pentest", "plugins", "awake", "feed", "learn", "note", "pin", "night", "report", "clear", "reset"]);
++  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "ava", "buffy", "model", "status", "edit", "clip", "captions", "reframe", "cancel", "help", "improve", "absorb", "sync", "skills", "research", "pentest", "plugins", "awake", "feed", "learn", "note", "pin", "night", "report", "replay", "clear", "reset"]);
+   assert.equal(new Set(TELEGRAM_COMMANDS.map((entry) => entry.id)).size, TELEGRAM_COMMANDS.length, "a command appears once");
+   const buffy = parseTelegramCommand("/buffy re-record the bench");
+   assert.equal(buffy.command, "ava", "the old name resolves to the new one");
+diff --git a/scripts/test-ava-night.mjs b/scripts/test-ava-night.mjs
+index ea85f29b..18b4ce81 100644
+--- a/scripts/test-ava-night.mjs
++++ b/scripts/test-ava-night.mjs
+@@ -49,6 +49,7 @@ import {
+   redactForNight,
+   renderDoneMd,
+   renderGrillMd,
++  renderInterruptReport,
+   renderNotesMd,
+   renderReportMd,
+   renderSpecMd,
+@@ -58,6 +59,8 @@ import {
+ } from "../packages/avante-engine-sdk/src/night-runner.js";
+ import { createNightStore, replayLines, runGit } from "./lib/night-store.mjs";
+ import { agentCommand, buildAgentPrompt, createNightLaneRunner } from "./lib/night-lanes.mjs";
++import { SLASH_COMMANDS, TELEGRAM_COMMANDS } from "../packages/avante-engine-sdk/src/ai-cli.js";
++import { nightCommandReply } from "./ava-telegram-bot.mjs";
+ 
+ const ROOT = fileURLToPath(new URL("..", import.meta.url));
+ 
+@@ -597,3 +600,78 @@ test("property: forbidden night actions are refused, ordinary work is allowed",
+   assert.equal(nightActionAllowed("").allowed, true);
+   assert.equal(nightActionAllowed({ command: "git push" }).allowed, false);
+ });
++
++test("/replay is a night command in Telegram and the desktop composer, and the bot answers it", async () => {
++  assert.equal(parseNightCommand("/replay").command, "replay");
++  assert.equal(applyNightCommand({ queue: "", text: "/replay" }).command, "replay");
++  for (const list of [TELEGRAM_COMMANDS, SLASH_COMMANDS]) {
++    for (const id of ["pin", "night", "report", "replay"]) {
++      assert.ok(list.some((entry) => entry.id === id), `/${id} is listed`);
++    }
++  }
++  const home = mkdtempSync(join(tmpdir(), "avante-night-tg-"));
++  const env = { ...process.env, HOME: home, AVA_NIGHT_OUT: join(home, "night") };
++  const pinned = await nightCommandReply({ text: "/pin fix the night report", env, home, now: Date.parse("2026-12-15T15:45:00Z") });
++  assert.match(pinned, /pinned for the next night: fix the night report/);
++  assert.match(readFileSync(join(home, "night", "queue.md"), "utf8"), /- \[ \] fix the night report/);
++  let started = 0;
++  const night = await nightCommandReply({ text: "/night", env, home, now: Date.parse("2026-12-15T15:45:00Z"), startNight: () => { started += 1; } });
++  assert.equal(started, 1);
++  assert.match(night, /07:30 Asia\/Manila/);
++  assert.equal(await nightCommandReply({ text: "/report", env, home }), "no night report yet");
++  assert.equal(await nightCommandReply({ text: "/replay", env, home }), "no night events yet");
++  const store = createNightStore({ out: join(home, "night"), home });
++  store.rewriteReport("2026-12-15", "# Night report — 2026-12-15\n");
++  store.appendEvent("2026-12-15", { type: "run-start", task: "night-task", lane: "local", capMs: 60000 });
++  assert.match(await nightCommandReply({ text: "/report", env, home }), /# Night report/);
++  assert.match(await nightCommandReply({ text: "/replay", env, home }), /run \[local\] night-task/);
++  assert.equal(await nightCommandReply({ text: "ordinary prompt", env, home }), null);
++});
++
++test("Ctrl-C writes the report: existing report gets one interruption line, none gets a full report", () => {
++  const existing = "# Night report — 2026-12-15\n\n## task — in progress\n";
++  const kept = renderInterruptReport({ day: "2026-12-15", existing, signal: "SIGINT", at: Date.parse("2026-12-15T18:00:00Z") });
++  assert.match(kept, /## task — in progress/);
++  assert.match(kept, /Interrupted by SIGINT/);
++  assert.match(kept, /Report saved/);
++  assert.match(kept, /Nothing was pushed/);
++  const fresh = renderInterruptReport({ day: "2026-12-15", existing: "", signal: "SIGTERM", at: Date.parse("2026-12-15T18:00:00Z"), lanes: ["local"] });
++  assert.match(fresh, /^# Night report — 2026-12-15/);
++  assert.match(fresh, /ended: interrupted \(SIGTERM\)/);
++  assert.match(fresh, /Interrupted by SIGTERM/);
++  assert.match(fresh, /Nothing was pushed/);
++});
++
++test("login lanes block git push at tool level where the CLI allows it, and spawn with git network off", async () => {
++  const claude = agentCommand({ id: "claude-code" }, "prompt");
++  assert.ok(claude.args.includes("acceptEdits"));
++  const at = claude.args.indexOf("--disallowedTools");
++  assert.ok(at >= 0);
++  assert.match(claude.args[at + 1], /Bash\(git push:\*\)/);
++  let seenEnv = null;
++  const runner = createNightLaneRunner({
++    lanes: [{ id: "claude-code", name: "Claude Code", kind: "login", free: true, binary: "claude" }],
++    spawn: (binary, args, options) => { seenEnv = options.env; return { status: 0, stdout: "done", stderr: "" }; },
++  });
++  const result = await runner.run({ task: "do it", cwd: "/tmp", capMs: 60000 });
++  assert.equal(result.ok, true);
++  assert.equal(seenEnv.GIT_TERMINAL_PROMPT, "0");
++  assert.equal(seenEnv.GIT_ALLOW_PROTOCOL, "file");
++  assert.equal(seenEnv.AVA_NIGHT_TASK, "1");
++});
++
++test("property: every interruption report keeps the old report and says nothing was pushed; every /replay parses", () => {
++  const rng = seeded(20261216);
++  const signals = ["SIGINT", "SIGTERM"];
++  for (let i = 0; i < 50; i += 1) {
++    const existing = i % 2 ? `# Night report — 2026-12-15\n\ntask-${Math.floor(rng() * 1e6)}\n` : "";
++    const signal = pickOne(rng, signals);
++    const text = renderInterruptReport({ day: "2026-12-15", existing, signal, at: Date.parse("2026-12-15T18:00:00Z") });
++    assert.match(text, /Report saved/);
++    assert.match(text, /Nothing was pushed/);
++    assert.match(text, new RegExp(`Interrupted by ${signal}`));
++    if (existing) assert.ok(text.startsWith(existing.trimEnd()), "existing report is preserved");
++    assert.equal(parseNightCommand("/replay").command, "replay");
++    assert.equal(parseNightCommand("/REPLAY").known, true);
++  }
++});

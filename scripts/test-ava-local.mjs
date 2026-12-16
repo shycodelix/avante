@@ -20,11 +20,13 @@ import {
   LOCAL_DEFAULT_MODEL,
   LOCAL_HINTS,
   LOCAL_LANE_DEFAULT,
+  LOCAL_LANE_PRESETS,
   assertNoSilentSwitch,
   createLocalLaneClient,
   lanePickLine,
   localLaneFrom,
   machineChipRow,
+  machineSelector,
   modelPicker,
   pickerEntry,
   probeLocalLane,
@@ -34,6 +36,8 @@ import {
   validateLocalLanes,
 } from "../packages/avante-engine-sdk/src/local-lane.js";
 import { pickLane } from "../packages/avante-engine-sdk/src/policy.js";
+import { fullAccessSwitch } from "../packages/avante-engine-sdk/src/full-access.js";
+import { desktopView } from "../packages/avante-engine-sdk/src/ava-desktop.js";
 
 function seeded(seed) {
   let state = seed >>> 0;
@@ -50,7 +54,17 @@ const okTransport = async (request) => {
 
 test("a local lane has provider type local and every field with documented defaults", () => {
   const doc = validateLocalLanes(JSON.parse(readFileSync(new URL("../registry/local-lanes.json", import.meta.url), "utf8")));
-  assert.equal(doc.lanes.length, 1);
+  assert.equal(doc.lanes.length, 4);
+  assert.equal(LOCAL_LANE_PRESETS.length, 4);
+  assert.deepEqual(doc.lanes.map((row) => row.id), LOCAL_LANE_PRESETS.map((row) => row.id));
+  assert.deepEqual(doc.lanes.map((row) => row.name), [
+    "Qwen4 Light (local)",
+    "Qwen4 X-High (local)",
+    "Qwen4 Uncensored (local)",
+    "Qwen4 Basalt (local)",
+  ]);
+  assert.equal(doc.lanes.find((row) => row.id === "local-qwen4-basalt").hint, "fast code");
+  assert.equal(doc.lanes.find((row) => row.id === "local-qwen4-xhigh").effort, "High");
   const lane = doc.lanes[0];
   assert.equal(lane.type, "local");
   assert.equal(lane.baseUrl, "http://127.0.0.1:8091/v1");
@@ -169,14 +183,17 @@ test("the model picker shows name, local tag, use hint and an effort on the send
   const policy = JSON.parse(readFileSync(new URL("../registry/models.json", import.meta.url), "utf8"));
   const picker = modelPicker({ lanes: [LOCAL_LANE_DEFAULT], policy, current: "local-qwen4", effort: "Medium" });
   const local = picker.entries.find((entry) => entry.id === "local-qwen4");
-  assert.equal(local.name, "Qwen4 35B A3B (local)");
+  assert.equal(local.name, "Qwen4 Light (local)");
   assert.equal(local.tag, "local");
   assert.ok(LOCAL_HINTS.includes(local.hint));
   assert.equal(local.effort, "Medium");
-  assert.equal(sendRow(local), "Qwen4 35B A3B (local) · local · light · Medium");
+  assert.equal(sendRow(local), "Qwen4 Light (local) · local · light · Medium");
+  assert.match(local.why, /person's own computer/);
+  assert.match(picker.selectedWhy, /person's own computer/);
   assert.match(picker.sendRow, /local/);
   assert.match(picker.sendRow, /Medium$/);
   const cloud = picker.entries.find((entry) => entry.id === "z-ai/glm-5.4");
+  assert.match(cloud.why, /fills the code-lead job/);
   assert.ok(["fast code", "reasoning", "light"].includes(cloud.hint));
   assert.match(cloud.tag, /^cloud/);
   assert.equal(picker.selected, "local-qwen4");
@@ -193,10 +210,10 @@ test("the Ava lane picker shows lane name, local or cloud, and why it was picked
   assert.match(cloudLine, /code-lead/);
   const localLine = lanePickLine({
     ok: true,
-    lane: { id: "local-qwen4", name: "Qwen4 35B A3B (local)", type: "local" },
+    lane: { id: "local-qwen4", name: "Qwen4 Light (local)", type: "local" },
     reasons: ["light chat goes to the light lane"],
   });
-  assert.match(localLine, /^Qwen4 35B A3B \(local\) — local — why: light chat/);
+  assert.match(localLine, /^Qwen4 Light \(local\) — local — why: light chat/);
   assert.match(lanePickLine({ ok: false, reason: "no lane" }), /^lane: none/);
 });
 
@@ -273,4 +290,87 @@ test("the machine chip row says This computer, and a disconnected computer says 
   const good = await runOnMachine({ id: "this", name: "This computer", connected: true }, async () => "ok");
   assert.equal(good.ok, true);
   assert.equal(good.result, "ok");
+});
+
+test("the picker lists all four local lanes and the chosen Basalt lane says why", () => {
+  const doc = validateLocalLanes(JSON.parse(readFileSync(new URL("../registry/local-lanes.json", import.meta.url), "utf8")));
+  const policy = JSON.parse(readFileSync(new URL("../registry/models.json", import.meta.url), "utf8"));
+  const picker = modelPicker({ lanes: doc.lanes, policy, current: "local-qwen4-basalt", effort: "Medium" });
+  const localEntries = picker.entries.filter((entry) => entry.tag === "local");
+  assert.deepEqual(localEntries.map((entry) => entry.name), [
+    "Qwen4 Light (local)",
+    "Qwen4 X-High (local)",
+    "Qwen4 Uncensored (local)",
+    "Qwen4 Basalt (local)",
+  ]);
+  assert.equal(picker.selected, "local-qwen4-basalt");
+  assert.match(picker.selectedWhy, /person's own computer/);
+  assert.match(picker.sendRow, /^Qwen4 Basalt \(local\) · local · fast code · Medium$/);
+  assert.ok(picker.lines.some((line) => line.startsWith("*") && line.includes("Basalt") && line.includes("why:")));
+  assert.equal(picker.entries.every((entry) => entry.why && entry.effort && entry.hint), true);
+  assert.equal(picker.entries.filter((entry) => entry.tag === "local").every((entry) => entry.providerType === "local"), true);
+  assert.equal(picker.entries.filter((entry) => entry.tag !== "local").every((entry) => entry.providerType === "cloud"), true);
+});
+
+test("invariant: the full-access switch is off unless explicitly set, and its status line shows while on", () => {
+  const off = fullAccessSwitch();
+  assert.equal(off.enabled, false);
+  assert.equal(off.enabled, off.default);
+  assert.match(off.status, /^Full Access: off/);
+  const on = fullAccessSwitch({ enabled: true });
+  assert.equal(on.enabled, true);
+  assert.match(on.status, /^Full Access: on/);
+  assert.match(on.status, /confirm tap/);
+  const viewOff = desktopView({ lanes: [], currentModel: "local-qwen4-basalt", fullAccess: false });
+  assert.equal(viewOff.fullAccess.enabled, false);
+  assert.equal(viewOff.composer.fullAccess.enabled, false);
+  assert.equal(/full access on/.test(viewOff.statusBar.line), false);
+  const viewOn = desktopView({ lanes: [], currentModel: "local-qwen4-basalt", fullAccess: true });
+  assert.equal(viewOn.fullAccess.enabled, true);
+  assert.match(viewOn.statusBar.line, / · full access on$/);
+  assert.match(viewOn.composer.fullAccess.status, /^Full Access: on/);
+});
+
+test("invariant: a disconnected machine is never reported as connected, and the default is this machine only", async () => {
+  const solo = machineSelector({});
+  assert.equal(solo.default, "this machine only");
+  assert.equal(solo.selected, "this");
+  assert.equal(solo.chips.length, 1);
+  assert.equal(solo.chips[0].label, "This computer");
+  assert.equal(solo.chips[0].connected, true);
+  assert.match(solo.line, /this machine only/);
+
+  const row = machineSelector({ machines: [
+    { id: "this", name: "This computer", connected: true, thisComputer: true },
+    { id: "desk", name: "Freebuff Desktop", connected: false },
+  ], selected: "desk" });
+  const desk = row.chips.find((chip) => chip.id === "desk");
+  assert.equal(desk.connected, false);
+  assert.match(desk.line, /disconnected; commands cannot run there/);
+  assert.match(row.line, /^Freebuff Desktop is disconnected; commands cannot run there$/);
+  let ran = false;
+  const result = await runOnMachine({ id: "desk", name: "Freebuff Desktop", connected: false }, async () => { ran = true; });
+  assert.equal(result.ran, false);
+  assert.equal(ran, false);
+  const view = desktopView({ lanes: [], currentModel: "local-qwen4-basalt", machines: [{ id: "this", name: "This computer", connected: true, thisComputer: true }] });
+  assert.equal(view.machine.chips[0].connected, true);
+  assert.match(view.machine.line, /this machine only/);
+});
+
+test("property: when every local lane probe fails, health is one local lane off line and never loops", async () => {
+  const lanes = LOCAL_LANE_PRESETS.map((row) => localLaneFrom(row));
+  for (let i = 0; i < 20; i += 1) {
+    let calls = 0;
+    const client = createLocalLaneClient({
+      lanes,
+      timeoutMs: 20,
+      transport: () => { calls += 1; return new Promise(() => {}); },
+    });
+    const started = Date.now();
+    const health = await client.health();
+    assert.equal(health.ok, false);
+    assert.equal(health.line, "local lane off");
+    assert.equal(calls, lanes.length, "one probe per lane, no retry loop");
+    assert.ok(Date.now() - started < 1000, "health never hangs");
+  }
 });

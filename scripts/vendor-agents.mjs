@@ -21,7 +21,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { isPermissiveAbsorbLicence } from "../packages/avante-engine-sdk/src/absorb-ledger.js";
+import { isCopyleftVendorLicence, isWholeVendorAbsorbLicence } from "../packages/avante-engine-sdk/src/absorb-ledger.js";
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const REGISTRY_PATH = "registry/vendor-repos.json";
@@ -95,8 +95,11 @@ export function validateVendorRegistry(doc) {
     if (entry.folder !== `vendor/${entry.name}`) throw new Error(`${where} folder must be vendor/${entry.name}`);
     if (folders.has(entry.folder)) throw new Error(`${where} repeats folder ${entry.folder}`);
     folders.add(entry.folder);
-    if (!isPermissiveAbsorbLicence(entry.licence)) {
-      throw new Error(`${where} licence ${entry.licence || "(empty)"} is refused: only a permissive licence that allows commercial use and changes may be vendored`);
+    if (!isWholeVendorAbsorbLicence(entry.licence)) {
+      throw new Error(`${where} licence ${entry.licence || "(empty)"} is refused: only a permissive licence or an opt-in GPL-3.0 part may be vendored`);
+    }
+    if (isCopyleftVendorLicence(entry.licence) && entry.optIn !== true) {
+      throw new Error(`${where} licence ${entry.licence} is refused without optIn: true; a copyleft tree stays whole and off by default`);
     }
     if (typeof entry.licenseFile !== "string" || !entry.licenseFile.trim()) throw new Error(`${where} has no licenseFile`);
     if (!/^[0-9a-f]{64}$/.test(entry.licenseSha256 || "")) throw new Error(`${where} needs the licence file sha256`);

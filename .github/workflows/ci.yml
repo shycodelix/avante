@@ -68,6 +68,16 @@ jobs:
           node-version: 22
       - name: Install the dev toolchain
         run: npm ci
+      - name: Install Binaryen 134
+        run: |
+          curl -fsSL -o binaryen.tar.gz \
+            https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz
+          echo "1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd  binaryen.tar.gz" | sha256sum -c -
+          tar -xzf binaryen.tar.gz
+          echo "$PWD/binaryen-version_134.a/bin" >> "$GITHUB_PATH"
+          wasm-opt --version
+      - name: Check wasm-opt and the measured budget
+        run: node scripts/check-wasm-budget.mjs --wasm-opt
       - name: Rebuild the embedded copy from the live SDK
         # packages/avante-embedded/ is a full copy with per-file digests; a new
         # SDK file leaves it stale and the guards go red. Rebuilding here (the

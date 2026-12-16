@@ -1,6 +1,6 @@
 {
-  "_comment": "Ceilings for the committed artifacts. raw is the import-free module under public/avante/, bindings is the wasm-bindgen pair. Both are bytes on disk and gzip -9, which is what a server sends.",
+  "_comment": "Ceilings for the committed artifacts, measured after Binaryen 134 wasm-opt -Oz with bulk-memory and nontrapping-float-to-int. raw is the import-free module under public/avante/, bindings is the wasm-bindgen pair. Both are bytes on disk and gzip -9, which is what a server sends. Each ceiling is the measured size plus 5 percent.",
   "tiers": ["low", "balanced", "high", "ultra"],
-  "raw": { "rawKb": 96, "gzipKb": 40 },
-  "bindings": { "rawKb": 200, "gzipKb": 80 }
+  "raw": { "rawKb": 79.6, "gzipKb": 35.4 },
+  "bindings": { "rawKb": 134.5, "gzipKb": 57.8 }
 }

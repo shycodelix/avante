@@ -7,7 +7,7 @@ source notes.
 
 Sources (pinned in `registry/absorb-ledger.json` and `docs/ABSORB-LEDGER.md`):
 
-- **NousResearch/hermes-agent** (Nous Research, MIT, commit `8742d763e09a`) —
+- **NousResearch/hermes-agent** (Nous Research, MIT, commit `f40cda1702fd`) —
   agent loop, fallback model, context compression, learning loop, command
   approval, full-access idea.
 - **ada682/hermes-telegram-userbot** (MIT, commit `6d0114d08a43`) — streaming
@@ -81,6 +81,47 @@ Sources (pinned in `registry/absorb-ledger.json` and `docs/ABSORB-LEDGER.md`):
 - `scripts/test-ava-hermes.mjs` — 22 proofs including property tests and the
   named invariants.
 
+## R-119 extension (2026-12-15)
+
+This pass adds the surfaces the first Hermes pass left as modules:
+
+- `packages/avante-engine-sdk/src/telegram-bot.js` — the Bot API transport for
+  `@avanteenginebot` with an injected `fetch` (the token never appears in an
+  error line), the one-tap confirm keyboard, message parsing and
+  `handleTelegramMessage()`, which wires `createTelegramTurn()` to
+  `runAgentTurn()`. The final answer is sent once and edited in the same
+  bubble; tool bubbles and status edits are silent; the pin is removed in the
+  turn's `finally` even on error; the turn cap reads `config.turnCap`,
+  `maxIterations`, `AVANTE_TURN_CAP` or `TURN_CAP`, default 60.
+- `packages/avante-engine-sdk/src/full-access.js` — every run is logged with
+  its output scrubbed; `lastCommands()` and `lastCommandsText()` let Andy see
+  the last commands in chat; a destructive command is recorded only after a
+  single-use confirm; a command that needs admin on a machine we do not own
+  stops with one plain line. The four hard stops are unchanged.
+- `packages/avante-engine-sdk/src/ava-desktop.js` — the new view model:
+  `DESKTOP_SHORTCUTS` (New session, Capabilities, Messaging, Inbox, Artifacts,
+  Scheduled jobs), `RAIL_LABELS` (PINNED, PROJECTS, SESSIONS, TELEGRAM chats,
+  CRON JOBS), session tabs plus `+`, `formatDesktopAnswer()` (headline,
+  bullets, inline code), `changedFilesCard()` (per-file `+N -N`, Review and a
+  real diff view) and a bottom status bar with engine, model and cache.
+- `packages/avante-engine-sdk/src/ava-research.js` — the public-only research
+  report: headline names the sub-agent and part count, findings grouped by
+  type with a source each, dead ends, a confidence note where proof is
+  missing, assets saved at real size, one job per sub-agent and a drip merge.
+  Breach-database, password, home-address and phone-hunting requests stay out.
+- `examples/ava-desktop/` — the preview now draws the shortcuts, grouped rail,
+  session tabs, answer shape, changed-files card with Review and diff view,
+  and the status bar. Every panel change replays a 180 ms motion; there is no
+  reduced-motion rule.
+- `scripts/test-ava-hermes-pass.mjs` — 13 more proofs: Bot API mapping, one
+  status id, pin removal on error, no secret in transport or log, destructive
+  confirm recording, Full Access log/admin stop, desktop view and preview,
+  research shape and real-size assets.
+
+Credits stay in the source notes: NousResearch/hermes-agent (Nous Research,
+MIT), ada682/hermes-telegram-userbot (MIT) and browser-use/browser-harness
+(MIT). No upstream code was copied.
+
 ## Invariants (each held by a test)
 
 1. **The status bubble is one message id.** Sent once; every status update is
@@ -117,4 +158,8 @@ scripts/ava-python-browser.mjs
 scripts/ava-agent.mjs
 scripts/ava-learn.mjs
 scripts/test-ava-hermes.mjs
+scripts/test-ava-hermes-pass.mjs
+packages/avante-engine-sdk/src/telegram-bot.js
+packages/avante-engine-sdk/src/ava-research.js
+packages/avante-engine-sdk/src/research-report.js
 ```

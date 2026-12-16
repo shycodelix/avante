@@ -3904,6 +3904,38 @@
       },
       "count": 65,
       "bytes": 1201787
+    },
+    {
+      "name": "pentest-builder",
+      "repo": "https://github.com/cicero343/pentest-builder",
+      "branch": "main",
+      "commit": "1b5021d36951569071ca31449fc2fdee9e3de4ae",
+      "folder": "vendor/pentest-builder",
+      "licence": "GPL-3.0",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "date": "2026-12-15",
+      "optIn": true,
+      "note": "GPL-3.0 opt-in command builder and 648-command library; kept whole under vendor/ and never mixed into MIT source. Off by default.",
+      "files": {
+        ".gitignore": "84b1756aed6b7fbc7efae72429c3ce88b2acf4131cf2ec9f3dbe1a35637935be",
+        "AVANTE-PROVENANCE.md": "b18fb9ac1ae971b86384dd28596033fc3a6a197a478582b734cf19da9e52b0e6",
+        "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "MANUAL.md": "ed07459b244f30d9f93cf8cb8ceca746a2c9d8c921f67323b0c7b35e990abfb4",
+        "README.md": "f643e10a3d1c5e4a12118fedb26023386ae5ad0d1511ad8c13790fe2b8f3c0a3",
+        "build/import_gtfobins.py": "ec7a9bf191a71e2b2edfbf796e0de4865e135e81f1853bc0dd52fd196c5ecb66",
+        "build/import_loflcab.py": "d85e72a1a3645e677ceacfe783a9321676877e7712054f31c9d91049ed9cac63",
+        "build/import_lolad.py": "e64544d1a3e9e364ce174e693fef77e24e23125b42bcdf89eeb42669e029736f",
+        "build/import_nmap.py": "61d18c332634cd072c3b81e0c5a78ccffd9ed9e506e88959a5f9ca3630febe79",
+        "build/import_wadcoms.py": "5b83bff745ef11aac14e6285b2f5a71de3448e327af48004559f6704b8fd92d8",
+        "build/nmap_cheatsheet.json": "977e9fc879e76781a7e8f187eec80811553a42f521ea77e804c8cb12f46f3e4f",
+        "commands.json": "aac9a05e79aa473f26f088ad77f36d89320046ce517ee21cd25339a4e4fc2525",
+        "commands.yaml": "530ffaac7dc07d7b733bb286b91055497e06e2e1066d7951c45430a64782cafd",
+        "generate_wiki.py": "ad7331d7b21a9394ba78b25431ef43f368dd6322287b64e83801bfe9457c1688",
+        "pentest-builder.py": "3fe45d98a3a9b7cef955accf5ba0ce01d001ed8b81a3c388019abc3571ba9bc5"
+      },
+      "count": 15,
+      "bytes": 896539
     }
   ]
 }

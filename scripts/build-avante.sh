@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build Avante Engine: the raw ABI module and the wasm-bindgen pair, then stamp
-# both and prove the stamps match.
+# Build Avante Engine: the raw ABI module and the wasm-bindgen pair, run Binaryen
+# 134's wasm-opt over both, then stamp them and prove the stamps match.
 #
 # Two artifacts, on purpose. The raw module has no imports and instantiates with
 # an empty import object, which is why it is the fallback. The typed module needs
@@ -11,6 +11,8 @@ cd "$(dirname "$0")/.."
 
 # rustup installs here; a login shell would have it, a build agent might not.
 export PATH="$HOME/.cargo/bin:$PATH"
+# Binaryen 134 from its GitHub release tarball; CI puts its bin/ on PATH.
+export WASM_OPT="${WASM_OPT:-wasm-opt}"
 
 CRATE=crates/avante-engine
 WASM="target/wasm32-unknown-unknown/release/avante_engine.wasm"
@@ -22,6 +24,10 @@ command -v cargo >/dev/null 2>&1 || {
 command -v wasm-bindgen >/dev/null 2>&1 || {
   echo "build-avante: wasm-bindgen not found. Install it with:" >&2
   echo "  cargo install wasm-bindgen-cli --version $(grep -o 'wasm-bindgen = { version = "[0-9.]*"' "$CRATE/Cargo.toml" | grep -o '[0-9][0-9.]*')" >&2
+  exit 1
+}
+command -v "$WASM_OPT" >/dev/null 2>&1 || {
+  echo "build-avante: wasm-opt (Binaryen 134) not found. Download binaryen-version_134.a-x86_64-linux.tar.gz from github.com/WebAssembly/binaryen/releases/tag/version_134.a and add its bin/ to PATH." >&2
   exit 1
 }
 
@@ -40,6 +46,11 @@ mkdir -p public/avante/pkg
 wasm-bindgen --target web --no-typescript \
   --out-dir public/avante/pkg --out-name avante_engine "$WASM"
 
-# 3. Stamp both, then check the stamps against the files on disk.
+# 3. One Binaryen pass over both committed artifacts, with before/after bytes.
+node scripts/optimize-wasm.mjs \
+  "raw module=public/avante/avante_engine.wasm" \
+  "bindings module=public/avante/pkg/avante_engine_bg.wasm"
+
+# 4. Stamp both, then check the stamps against the files on disk.
 node scripts/stamp-avante.mjs
 node scripts/check-avante.mjs

@@ -45,6 +45,17 @@ never says work is done unless a check ran. if something failed, she says
 what failed and what she'll do next. after two failed attempts on the same
 thing she stops and explains the blocker in plain words, with what she tried.
 
+a check running is not the same as the change being right, so "done" has two
+halves. `verifyBeforeClose` proves the checks ran; the self-review reads the
+change for what they do not cover. a review finding is ranked — a `blocker` is a
+fault the change introduces and must be fixed before done, an `important` is a
+real problem that need not block the turn, a `nit` is taste — and `reviewGate`
+stays red while any blocker is open. `closeGate` is the one answer to "may i say
+this is done?": the checks ran *and* the review left nothing blocking, each half
+reporting its own reason so a red gate says which. a resolved finding stays in
+the record; the honesty is in keeping it, not in hiding what was fixed.
+`packages/avante-engine-sdk/src/ai-cli.js`.
+
 ## deciding
 
 The ladder is data: `registry/authority.json`, read by

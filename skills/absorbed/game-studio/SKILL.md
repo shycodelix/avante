@@ -9,6 +9,8 @@ licence: MIT
 
 Use when a small game or playable scene needs to go from idea to shipped clip.
 
+For any screen or UI inside the game, read `docs/design-taste-tobi.md` before you build.
+
 - Loop order: design → build → playtest → capture. Do not skip a stage.
 - Design: one sentence for the player's goal, one for the twist, controls and win/lose state.
 - Build: playable in the browser first; use `packages/avante-engine-sdk/src/game-studio.js` for the loop state.

@@ -14,6 +14,9 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { diffCard } from "./cards.js";
+import { fullAccessSwitch } from "./full-access.js";
+import { machineSelector } from "./local-lane.js";
 import { manilaStamp, nextCronSlot } from "./reminders.js";
 import { desktopSkillList } from "./skills.js";
 
@@ -40,7 +43,22 @@ export const DESKTOP_TOKENS = Object.freeze({
   fontBody: "'DM Sans', system-ui, sans-serif",
 });
 
-export const RAIL_ORDER = Object.freeze(["pinned", "projects", "chats", "bots"]);
+export const RAIL_ORDER = Object.freeze(["pinned", "projects", "chats", "bots", "cron"]);
+export const RAIL_LABELS = Object.freeze({
+  pinned: "PINNED",
+  projects: "PROJECTS",
+  chats: "SESSIONS",
+  bots: "TELEGRAM chats",
+  cron: "CRON JOBS",
+});
+export const DESKTOP_SHORTCUTS = Object.freeze([
+  "New session",
+  "Capabilities",
+  "Messaging",
+  "Inbox",
+  "Artifacts",
+  "Scheduled jobs",
+]);
 
 const clean = (value, max = 240) => {
   const text = scrubSecrets(String(value ?? ""), []).replace(/\s+/g, " ").trim();
@@ -101,11 +119,90 @@ export function groupSessions(sessions = [], { query = "", now = Date.now() } = 
 }
 
 /** The rail as an ordered list of non-empty groups for a renderer. */
-export function railList(sessions = [], options = {}) {
-  const groups = groupSessions(sessions, options);
+export function railList(sessions = [], { query = "", now = Date.now(), jobs = [] } = {}) {
+  const groups = groupSessions(sessions, { query, now });
+  if (Array.isArray(jobs) && jobs.length) {
+    groups.cron = cronJobsList(jobs, now).map((job) => ({
+      id: job.id,
+      title: job.title,
+      age: job.state,
+      kind: "cron",
+      ...(job.paused ? { stopped: true } : {}),
+    }));
+  } else {
+    groups.cron = [];
+  }
   return RAIL_ORDER
     .filter((id) => groups[id].length)
-    .map((id) => ({ id, label: id.toUpperCase(), rows: groups[id] }));
+    .map((id) => ({ id, label: RAIL_LABELS[id] || id.toUpperCase(), rows: groups[id] }));
+}
+
+/** Desktop answer shape: short headline, bullets and inline code. */
+export function formatDesktopAnswer(text = "") {
+  const source = String(text ?? "");
+  const lines = source.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const headline = lines.length ? lines[0].replace(/^#+\s*/, "").slice(0, 160) : "";
+  const bullets = lines.slice(1)
+    .filter((line) => /^[-*•]\s+/.test(line))
+    .map((line) => line.replace(/^[-*•]\s+/, "").slice(0, 300));
+  const inlineCode = [...source.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
+  const blocks = [
+    ...(headline ? [{ type: "headline", text: headline }] : []),
+    ...bullets.map((text) => ({ type: "bullet", text })),
+    ...inlineCode.map((text) => ({ type: "inlineCode", text })),
+  ];
+  return { headline, bullets, inlineCode, blocks };
+}
+
+/**
+ * The "N files changed" card at the end of a turn. Each file has its own
+ * +N -N delta and a Review button whose real diff view carries the patch.
+ */
+export function changedFilesCard(files = []) {
+  const input = Array.isArray(files) ? files : Array.isArray(files?.files) ? files.files : [];
+  const rows = input.filter(Boolean).map((file, index) => {
+    const path = trimLine(file.path || file.name || `file-${index + 1}`, 400);
+    const card = file.before !== undefined || file.after !== undefined || file.patch
+      ? diffCard({ path, before: file.before || "", after: file.after || "", patch: file.patch || "" })
+      : null;
+    const additions = Math.max(0, Math.trunc(Number(file.additions ?? card?.additions ?? 0) || 0));
+    const deletions = Math.max(0, Math.trunc(Number(file.deletions ?? card?.deletions ?? 0) || 0));
+    const patch = scrubSecrets(String(file.patch ?? card?.patch ?? ""), []);
+    const diffLines = patch.split(/\r?\n/).filter((line) => line.length > 0).map((line) => ({
+      text: line,
+      kind: line.startsWith("+") ? "add" : line.startsWith("-") ? "del" : "context",
+    }));
+    return {
+      path,
+      additions,
+      deletions,
+      delta: `+${additions} -${deletions}`,
+      summary: `+${additions} −${deletions}`,
+      patch,
+      diffLines,
+      reviewLabel: "Review",
+      action: "review_diff",
+      openable: true,
+    };
+  });
+  const additions = rows.reduce((sum, row) => sum + row.additions, 0);
+  const deletions = rows.reduce((sum, row) => sum + row.deletions, 0);
+  return {
+    kind: "files-changed",
+    title: `${rows.length} file${rows.length === 1 ? "" : "s"} changed`,
+    count: rows.length,
+    files: rows,
+    additions,
+    deletions,
+    delta: `+${additions} -${deletions}`,
+    review: { label: "Review", action: "review_diff", openable: rows.length > 0 },
+    diffView: rows.map((row) => ({ path: row.path, delta: row.delta, patch: row.patch, lines: row.diffLines })),
+  };
+}
+
+function trimLine(value, max = 160) {
+  const flat = scrubSecrets(String(value ?? ""), []).replace(/\s+/g, " ").trim();
+  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
 
 /**
@@ -147,12 +244,14 @@ export function modelPickerRows(lanes = [], { current = "", effort = "Auto" } = 
     const tag = local ? "local" : lane.tier === "free" ? "cloud · free" : "cloud";
     const level = clean(effort && effort !== "Auto" ? effort : lane.effort || "Medium", 20);
     const name = clean(lane.display || lane.name || id, 80);
+    const why = local ? "runs on the person's own computer" : `fills the ${roles.join(", ") || "lane"} job`;
     return {
       id,
       name,
       tag,
       hint,
       effort: level,
+      why,
       current: id === current,
       line: `${name} · ${tag} · ${hint} · ${level}`,
     };
@@ -161,6 +260,7 @@ export function modelPickerRows(lanes = [], { current = "", effort = "Auto" } = 
   return {
     rows,
     selected: selected ? selected.id : null,
+    selectedWhy: selected ? selected.why : "",
     sendRow: selected ? selected.line : "",
   };
 }
@@ -220,22 +320,58 @@ export function desktopView({
   lanes = [],
   currentModel = "",
   effort = "Auto",
+  fullAccess = false,
+  machines = [],
+  machine = "this",
   status = {},
   diff = null,
+  changes = null,
+  answer = "",
   now = Date.now(),
 } = {}) {
   const active = DESKTOP_TABS.some((entry) => entry.id === tab) ? tab : "sessions";
   const picker = modelPickerRows(lanes, { current: currentModel, effort });
   const live = liveStatus({ ...status, model: { id: currentModel || picker.selected || "", effort, ...(status.model || {}) } });
+  const engineUp = live.rows[0].state === "ok";
+  const modelValue = live.rows[1].value;
+  const cacheValue = live.rows[2].value;
+  const openSessions = (Array.isArray(sessions) ? sessions : []).filter((session) => session && (session.active || session.open || session.tab));
+  const tabRows = (openSessions.length ? openSessions : (Array.isArray(sessions) ? sessions.slice(0, 1) : []))
+    .map((session) => ({ id: String(session.id || session.title || "session"), title: trimLine(session.title || session.id || "Untitled", 80), active: Boolean(session.active) }));
+  const filesChanged = changes ? changedFilesCard(changes) : null;
+  const access = fullAccessSwitch({ enabled: fullAccess });
+  const machineRow = machineSelector({ machines, selected: machine });
   return {
     tabs: DESKTOP_TABS.map((entry) => ({ ...entry, active: entry.id === active })),
     tab: active,
-    rail: railList(sessions, { query, now }),
+    shortcuts: DESKTOP_SHORTCUTS.map((label, index) => ({ id: `shortcut-${index + 1}`, label })),
+    rail: railList(sessions, { query, now, jobs }),
     sessions: active === "sessions" ? groupSessions(sessions, { query, now }) : groupSessions(sessions, { query, now }),
+    sessionTabs: tabRows,
+    newTab: { label: "+", action: "new_session" },
+    promptBar: { placeholder: "Ask Ava…", value: "", sendLabel: "Send" },
+    answer: formatDesktopAnswer(answer),
     cron: cronJobsList(jobs, now),
     picker,
     diff: diff && typeof diff === "object" ? diff : null,
+    changes: filesChanged,
+    filesChanged,
     status: live,
+    fullAccess: access,
+    machine: machineRow,
+    composer: {
+      promptBar: { placeholder: "Ask Ava…", value: "", sendLabel: "Send" },
+      fullAccess: access,
+      machine: machineRow,
+    },
+    statusBar: {
+      alive: engineUp,
+      engine: live.rows[0].value,
+      model: modelValue,
+      cache: cacheValue,
+      fullAccess: access,
+      line: `engine ${engineUp ? "alive" : "down"} · model ${modelValue} · cache ${cacheValue}${access.enabled ? " · full access on" : ""}`,
+    },
     bots: botsList(bots, { active: active === "bots" ? currentModel : "" }),
   };
 }

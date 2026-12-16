@@ -24,8 +24,9 @@ import { projectBlock } from "./projects.js";
 import { rulesBlock } from "./rules-file.js";
 import { lessonBlock } from "./lessons.js";
 import { parseResearchCommand } from "./youtube-research.js";
+import { parsePentestCommand } from "./pentest-builder.js";
 
-export { parseResearchCommand };
+export { parsePentestCommand, parseResearchCommand };
 
 /** @type {CommandSchema[]} */
 export const COMMANDS = [
@@ -613,6 +614,7 @@ export const SLASH_COMMANDS = [
   { id: "sync", summary: "Show the engine's pin and the consumers' pins, and say which one is behind." },
   { id: "skills", summary: "List the skills the router may pick, with cost and scope (/skills why for the last pick)." },
   { id: "research", summary: "Run a YouTube research task through the TubeLab skills: /research <niche or channel>." },
+  { id: "pentest", summary: "Opt-in pentest command builder (off unless AVANTE_PENTEST_BUILDER=1): /pentest list|search|build." },
   { id: "absorb", summary: "Plan an absorption through the four stages (/absorb <repo|agent|app> <source>)." },
   { id: "plugins", summary: "List the seven runtime plugins, on or off, and switch one with /plugins <id>." },
   { id: "awake", summary: "Hold the machine awake for a long run: /awake on|off|status." },
@@ -622,6 +624,10 @@ export const SLASH_COMMANDS = [
   { id: "reframe", summary: "Reframe a video vertical 9:16 (or 16:9 / 1:1): /reframe <file or link>." },
   { id: "status", summary: "The video job queue and the latest engine status." },
   { id: "cancel", summary: "Cancel a queued or running video job: /cancel [job-id]." },
+  { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
+  { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
+  { id: "report", summary: "The latest night runner report." },
+  { id: "replay", summary: "Replay the night runner's events." },
   { id: "help", summary: "Every command, one line each, including the video-editing skill." },
   { id: "reset", summary: "Clear the session's context and every pin, back to the default." },
   { id: "clear", summary: "Wipe the scrollback, keeping the session's settings." },
@@ -1135,6 +1141,7 @@ export const TELEGRAM_COMMANDS = [
   { id: "sync", summary: "The sync matrix: every wired repo, its role and the push order." },
   { id: "skills", summary: "The skill router: what a prompt auto-loads, by intent." },
   { id: "research", summary: "Run a YouTube research task through the TubeLab skills: /research <niche or channel>." },
+  { id: "pentest", summary: "Opt-in pentest command builder (off unless AVANTE_PENTEST_BUILDER=1): /pentest list|search|build." },
   { id: "plugins", summary: "The seven runtime middleware plugins, with what each one decides." },
   { id: "awake", summary: "The keep-awake watchdog: /awake on, off or status." },
   { id: "feed", summary: "Feed Ava a message, link, document, repo or screenshot note (/feed <thing>)." },
@@ -1143,6 +1150,7 @@ export const TELEGRAM_COMMANDS = [
   { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
   { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
   { id: "report", summary: "The latest night runner report." },
+  { id: "replay", summary: "Replay the night runner's events." },
   { id: "clear", summary: "Reset this chat's session context." },
   { id: "reset", summary: "The same reset, by its plain-English name." },
 ];
@@ -1417,6 +1425,80 @@ export function verifyBeforeClose({ golden = false, cargo = false, tsc = false, 
   if (Number(primitiveBlocks) > 0) reasons.push(`${primitiveBlocks} primitive-block fallback(s)`);
   if (Number(downscales) > 0) reasons.push(`${downscales} downscaled asset(s)`);
   return { ok: reasons.length === 0, reasons };
+}
+
+/* ---------- the self-review gate (a review runs before she says done) ---------- */
+
+/**
+ * `verifyBeforeClose` proves the checks *ran*; it cannot see a bug they do not
+ * cover. The self-review is the other half of "done": a pass reads the change
+ * for findings before she claims it works, exactly as a reviewer would, and
+ * ranks each one so the gate knows which must be fixed and which may ship.
+ *
+ * `blocker` is a fault the change introduces — it must be resolved before done.
+ * `important` is a real problem that need not block the turn (a pre-existing bug,
+ * a follow-up). `nit` is taste. The order is severity, most serious first.
+ */
+export const REVIEW_SEVERITIES = ["blocker", "important", "nit"];
+
+/** Normalise one finding; an unranked or unknown severity reads as a `nit`, never silently as a pass. */
+function normalizeFinding(finding = {}) {
+  return {
+    severity: REVIEW_SEVERITIES.includes(finding?.severity) ? finding.severity : "nit",
+    summary: String(finding?.summary || "").trim(),
+    file: String(finding?.file || "").trim(),
+    line: Number.isFinite(finding?.line) ? finding.line : 0,
+    resolved: finding?.resolved === true,
+  };
+}
+
+/**
+ * The review gate. Given the findings a review produced, it says whether the
+ * work may be called done: it is red while any unresolved finding sits at a
+ * severity in `blockOn` (a `blocker` by default; pass `["blocker", "important"]`
+ * for a strict pass). A resolved finding is kept in the count but never blocks —
+ * the honesty is in the record, not in hiding what was fixed. It is a reading of
+ * findings, not a request to produce them: the review itself is a turn, the same
+ * seam as the ensemble.
+ *
+ * @param {{ severity?: string, summary?: string, file?: string, line?: number, resolved?: boolean }[]} findings
+ * @param {{ blockOn?: string[] }} [options]
+ */
+export function reviewGate(findings = [], { blockOn = ["blocker"] } = {}) {
+  const block = new Set(blockOn.filter((severity) => REVIEW_SEVERITIES.includes(severity)));
+  const seen = findings.map(normalizeFinding);
+  const open = seen.filter((finding) => !finding.resolved);
+  const blocking = open.filter((finding) => block.has(finding.severity));
+  const counts = {};
+  for (const severity of REVIEW_SEVERITIES) counts[severity] = seen.filter((finding) => finding.severity === severity).length;
+  const reasons = blocking.map(
+    (finding) => `${finding.severity}: ${finding.summary || "(no summary)"}${finding.file ? ` (${finding.file}${finding.line ? `:${finding.line}` : ""})` : ""}`,
+  );
+  return { ok: blocking.length === 0, blocking, open, counts, resolved: seen.length - open.length, reasons };
+}
+
+/** The review strip: "review: 1 blocker, 2 important, 3 nits — open blocker: …". */
+export function renderReview(gate) {
+  const label = (severity) => (gate.counts[severity] === 1 ? severity : severity === "nit" ? "nits" : `${severity} issues`);
+  const tally = REVIEW_SEVERITIES.filter((severity) => gate.counts[severity]).map((severity) => `${gate.counts[severity]} ${label(severity)}`);
+  const head = tally.length ? `review: ${tally.join(", ")}` : "review: nothing flagged";
+  if (gate.ok) return gate.resolved ? `${head} — clear (${gate.resolved} resolved)` : `${head} — clear`;
+  return `${head} — ${gate.reasons.length} open:\n${gate.reasons.map((reason) => `- ${reason}`).join("\n")}`;
+}
+
+/**
+ * The one answer to "may I say this is done?": the build checks ran
+ * (`verifyBeforeClose`) **and** the self-review left nothing blocking
+ * (`reviewGate`). Both halves report their own reasons, so a red gate says
+ * whether a check is missing, a bug is open, or both — never just "no".
+ *
+ * @param {{ verify?: object, review?: object[], blockOn?: string[] }} [input]
+ */
+export function closeGate({ verify = {}, review = [], blockOn = ["blocker"] } = {}) {
+  const build = verifyBeforeClose(verify);
+  const gate = reviewGate(review, { blockOn });
+  const reasons = [...build.reasons, ...gate.reasons];
+  return { ok: build.ok && gate.ok, build, review: gate, reasons };
 }
 
 /**

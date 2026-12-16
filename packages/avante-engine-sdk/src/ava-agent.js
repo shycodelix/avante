@@ -14,8 +14,14 @@
 
 import { KEEP_TURNS, checkpointText, maybeCompact } from "./compaction.js";
 
-/** The configurable turn cap; 60 unless a caller says otherwise. */
+/** The configurable turn cap; 60 unless config or env says otherwise. */
 export const DEFAULT_TURN_CAP = 60;
+export const TURN_CAP_DEFAULT = DEFAULT_TURN_CAP;
+export function resolveTurnCap({ config = {}, env = {} } = {}) {
+  const raw = config.turnCap ?? config.maxIterations ?? config.max_iterations ?? env.AVANTE_TURN_CAP ?? env.TURN_CAP ?? DEFAULT_TURN_CAP;
+  const value = Math.trunc(Number(raw));
+  return Number.isFinite(value) && value > 0 ? value : DEFAULT_TURN_CAP;
+}
 
 /** A failed model result worth another model: rate limit or server error. */
 export function isFallbackStatus(status) {

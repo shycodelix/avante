@@ -46,7 +46,7 @@ export function buildAgentPrompt({ task = "", spec = "", notes = "", lane = null
 export function agentCommand(lane, prompt) {
   const binary = lane?.binary || (lane?.id === "claude-code" ? "claude" : lane?.id === "codex" ? "codex" : lane?.id === "antigravity" ? "agy" : "");
   if (!binary) throw new Error(`night lanes: lane ${lane?.id || "?"} has no binary`);
-  if (lane.id === "claude-code") return { binary, args: ["-p", prompt, "--permission-mode", "acceptEdits"] };
+  if (lane.id === "claude-code") return { binary, args: ["-p", prompt, "--permission-mode", "acceptEdits", "--disallowedTools", "Bash(git push:*)"] };
   if (lane.id === "codex") return { binary, args: ["exec", "--sandbox", "workspace-write", prompt] };
   if (lane.id === "antigravity") return { binary, args: ["-p", "--mode", "accept-edits", "--sandbox", prompt] };
   return { binary, args: ["-p", prompt] };
@@ -92,7 +92,14 @@ export function createNightLaneRunner({
     if (!check.allowed) return { ok: false, error: check.line, elapsedMs: 0 };
     if (typeof spawn !== "function") return { ok: false, error: "no spawn function configured", elapsedMs: 0 };
     const timeoutMs = Math.max(1000, Number(capMs) || 90 * 60000);
-    const out = spawn(command.binary, command.args, { cwd, encoding: "utf8", timeout: timeoutMs, env: { ...process.env, AVA_NIGHT_TASK: "1" } });
+    const out = spawn(command.binary, command.args, {
+      cwd,
+      encoding: "utf8",
+      timeout: timeoutMs,
+      // Tool-level defence in depth: no interactive git prompt and no git
+      // network protocol, on top of nightActionAllowed and the local-only repo.
+      env: { ...process.env, AVA_NIGHT_TASK: "1", GIT_TERMINAL_PROMPT: "0", GIT_ALLOW_PROTOCOL: "file" },
+    });
     const elapsedMs = Math.max(0, now() - started);
     const stdout = String(out?.stdout || "");
     const stderr = String(out?.stderr || "");

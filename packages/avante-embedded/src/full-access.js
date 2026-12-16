@@ -14,9 +14,28 @@
    --------------------------------------------------------------------------- */
 
 import { STOPS } from "./ava-stops.js";
+import { scrubSecrets } from "./ava-secrets.js";
 
 export const FULL_ACCESS_DEFAULT = false;
 export const FULL_ACCESS_CAPS = Object.freeze(["shell", "files", "processes", "browser", "packages"]);
+export const FULL_ACCESS_LOG_LIMIT = 100;
+
+// A machine we do not control never gets an admin action: say so and stop.
+export const FOREIGN_ADMIN_ADMIN = /\b(?:sudo|doas|runas|su\s+-|administrator|admin|systemctl|service|chown|chmod|apt(?:-get)?|dnf|yum|brew|winget|choco|reg\s+add|net\s+user|useradd|usermod|passwd|diskpart|format\s+[a-z]:)\b/i;
+
+export function commandNeedsAdmin(command) {
+  return FOREIGN_ADMIN_ADMIN.test(String(command ?? ""));
+}
+
+/** Stop line when a machine we do not control would need admin rights. */
+export function foreignAdminStop({ owned = true, requiresAdmin = false } = {}) {
+  if (owned !== false || !requiresAdmin) return null;
+  return {
+    id: "foreign-admin",
+    label: "not our machine",
+    line: "stopped: this machine is not one we control and needs admin rights; stopping.",
+  };
+}
 
 /** The four stops that survive Full Access. Spending replaces the illegal stop here. */
 export const SPENDING_STOP = Object.freeze({
@@ -46,6 +65,20 @@ export function fullAccessStopFor(text) {
     }
   }
   return null;
+}
+
+/** The composer switch: off by default, with its status line while on. */
+export function fullAccessSwitch({ enabled = FULL_ACCESS_DEFAULT } = {}) {
+  const on = Boolean(enabled);
+  return {
+    id: "full-access",
+    label: "Full access",
+    enabled: on,
+    default: FULL_ACCESS_DEFAULT,
+    action: "toggle_full_access",
+    status: fullAccessStatus({ enabled: on }),
+    line: fullAccessStatus({ enabled: on }),
+  };
 }
 
 /** The status line shown while Full Access is on, and the plain off line. */
@@ -122,10 +155,15 @@ export function confirmPrompt(command) {
 }
 
 /** The Full Access gate: off by default, stops first, one-tap confirms single use. */
-export function createFullAccessGate({ projectRoot = "", enabled = FULL_ACCESS_DEFAULT } = {}) {
+export function createFullAccessGate({ projectRoot = "", enabled = FULL_ACCESS_DEFAULT, now = () => Date.now() } = {}) {
   let on = Boolean(enabled);
   let counter = 0;
   const confirms = new Map();
+  const log = [];
+  const record = (entry) => {
+    log.push({ at: Number(now()) || 0, ...entry });
+    if (log.length > FULL_ACCESS_LOG_LIMIT) log.splice(0, log.length - FULL_ACCESS_LOG_LIMIT);
+  };
 
   const gate = {
     get enabled() { return on; },
@@ -164,11 +202,12 @@ export function createFullAccessGate({ projectRoot = "", enabled = FULL_ACCESS_D
     },
 
     /** Review a command before it runs. Returns a typed decision, never throws. */
-    review(command, { confirmId = null } = {}) {
+    review(command, { confirmId = null, machineOwned = true, requiresAdmin = null } = {}) {
       const line = String(command ?? "").trim();
       if (!line) return { allowed: false, line: "no command to run" };
       const stop = fullAccessStopFor(line);
       if (stop) {
+        record({ type: "blocked", command: line, reason: `stop:${stop.id}` });
         return {
           allowed: false,
           refused: true,
@@ -177,12 +216,20 @@ export function createFullAccessGate({ projectRoot = "", enabled = FULL_ACCESS_D
         };
       }
       if (!on) {
+        record({ type: "blocked", command: line, reason: "full-access-off" });
         return { allowed: false, needs: "full-access", line: "Full Access is off; enable it before running shell, files, processes, browser or packages" };
+      }
+      const needsAdmin = requiresAdmin === null ? commandNeedsAdmin(line) : Boolean(requiresAdmin);
+      const foreign = foreignAdminStop({ owned: machineOwned, requiresAdmin: needsAdmin });
+      if (foreign) {
+        record({ type: "blocked", command: line, reason: "foreign-admin" });
+        return { allowed: false, refused: true, stop: foreign.id, line: foreign.line };
       }
       const destructive = classifyDestructive(line, { projectRoot });
       if (destructive.destructive) {
         const entry = confirmId ? confirms.get(String(confirmId)) : null;
         if (!entry || !entry.approved || entry.used || entry.command !== line) {
+          record({ type: "blocked", command: line, reason: `confirm:${destructive.kind}` });
           return {
             allowed: false,
             needsConfirm: true,
@@ -193,11 +240,43 @@ export function createFullAccessGate({ projectRoot = "", enabled = FULL_ACCESS_D
           };
         }
         entry.used = true;
+        record({ type: "run", command: line, kind: destructive.kind, confirmed: entry.id });
         return { allowed: true, confirmed: entry.id, kind: destructive.kind };
       }
+      record({ type: "run", command: line, kind: "normal", confirmed: null });
       return { allowed: true };
     },
 
+    /** Record the outcome of an allowed command; outputs are scrubbed. */
+    recordRun(command, { ok = true, output = "" } = {}) {
+      const line = String(command ?? "").trim();
+      const last = [...log].reverse().find((entry) => entry.type === "run" && entry.command === line);
+      if (last) {
+        last.ok = ok !== false;
+        last.output = scrubSecrets(String(output ?? ""), []).slice(0, 2000);
+      } else {
+        record({ type: "run", command: line, kind: "normal", confirmed: null, ok: ok !== false, output: scrubSecrets(String(output ?? ""), []).slice(0, 2000) });
+      }
+      return gate;
+    },
+
+    /** Last commands in the chat, newest last; includes blocked attempts. */
+    lastCommands(limit = 5) {
+      const count = Math.max(1, Math.trunc(Number(limit) || 5));
+      return log.slice(-count).map((entry) => ({ ...entry }));
+    },
+
+    lastCommandsText(limit = 5) {
+      const rows = gate.lastCommands(limit);
+      if (!rows.length) return "No commands have run in this gate yet.";
+      return rows.map((entry) => {
+        const mark = entry.type === "run" ? (entry.ok === false ? "failed" : "ran") : "held";
+        const confirm = entry.confirmed ? ` · confirm ${entry.confirmed}` : "";
+        return `${mark}: ${scrubSecrets(entry.command, [])}${confirm}`;
+      }).join("\n");
+    },
+
+    history() { return log.map((entry) => ({ ...entry })); },
     confirms() { return [...confirms.values()].map((entry) => ({ ...entry })); },
   };
   return gate;

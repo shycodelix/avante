@@ -24,8 +24,9 @@ import { projectBlock } from "./projects.js";
 import { rulesBlock } from "./rules-file.js";
 import { lessonBlock } from "./lessons.js";
 import { parseResearchCommand } from "./youtube-research.js";
+import { parsePentestCommand } from "./pentest-builder.js";
 
-export { parseResearchCommand };
+export { parsePentestCommand, parseResearchCommand };
 
 /** @type {CommandSchema[]} */
 export const COMMANDS = [
@@ -613,6 +614,7 @@ export const SLASH_COMMANDS = [
   { id: "sync", summary: "Show the engine's pin and the consumers' pins, and say which one is behind." },
   { id: "skills", summary: "List the skills the router may pick, with cost and scope (/skills why for the last pick)." },
   { id: "research", summary: "Run a YouTube research task through the TubeLab skills: /research <niche or channel>." },
+  { id: "pentest", summary: "Opt-in pentest command builder (off unless AVANTE_PENTEST_BUILDER=1): /pentest list|search|build." },
   { id: "absorb", summary: "Plan an absorption through the four stages (/absorb <repo|agent|app> <source>)." },
   { id: "plugins", summary: "List the seven runtime plugins, on or off, and switch one with /plugins <id>." },
   { id: "awake", summary: "Hold the machine awake for a long run: /awake on|off|status." },
@@ -622,6 +624,10 @@ export const SLASH_COMMANDS = [
   { id: "reframe", summary: "Reframe a video vertical 9:16 (or 16:9 / 1:1): /reframe <file or link>." },
   { id: "status", summary: "The video job queue and the latest engine status." },
   { id: "cancel", summary: "Cancel a queued or running video job: /cancel [job-id]." },
+  { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
+  { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
+  { id: "report", summary: "The latest night runner report." },
+  { id: "replay", summary: "Replay the night runner's events." },
   { id: "help", summary: "Every command, one line each, including the video-editing skill." },
   { id: "reset", summary: "Clear the session's context and every pin, back to the default." },
   { id: "clear", summary: "Wipe the scrollback, keeping the session's settings." },
@@ -1135,6 +1141,7 @@ export const TELEGRAM_COMMANDS = [
   { id: "sync", summary: "The sync matrix: every wired repo, its role and the push order." },
   { id: "skills", summary: "The skill router: what a prompt auto-loads, by intent." },
   { id: "research", summary: "Run a YouTube research task through the TubeLab skills: /research <niche or channel>." },
+  { id: "pentest", summary: "Opt-in pentest command builder (off unless AVANTE_PENTEST_BUILDER=1): /pentest list|search|build." },
   { id: "plugins", summary: "The seven runtime middleware plugins, with what each one decides." },
   { id: "awake", summary: "The keep-awake watchdog: /awake on, off or status." },
   { id: "feed", summary: "Feed Ava a message, link, document, repo or screenshot note (/feed <thing>)." },
@@ -1143,6 +1150,7 @@ export const TELEGRAM_COMMANDS = [
   { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
   { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
   { id: "report", summary: "The latest night runner report." },
+  { id: "replay", summary: "Replay the night runner's events." },
   { id: "clear", summary: "Reset this chat's session context." },
   { id: "reset", summary: "The same reset, by its plain-English name." },
 ];

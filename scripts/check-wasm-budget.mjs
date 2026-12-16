@@ -10,14 +10,19 @@
    declares — because a flag that stopped existing is a build that silently
    stopped being the build the docs describe.
 
-   wasm-opt is not installed here; when it is, `--wasm-opt` prints the size
-   binaryen would reach and fails only if that is over the ceiling too.
+   Binaryen 134's wasm-opt runs in `scripts/build-avante.sh` on the raw module
+   and the bindings pair with `-Oz --enable-bulk-memory
+   --enable-nontrapping-float-to-int`. `--wasm-opt` re-runs that pass in a temp
+   file, prints before and after raw/gzip, and fails only if the optimised
+   artifact would be over its ceiling (or if committed bytes are over it now).
    --------------------------------------------------------------------------- */
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { hasWasmOpt, WASM_OPT, reportOptimized, optimizeTo } from "./optimize-wasm.mjs";
 
 const BUDGET = "crates/avante-engine/wasm-budget.json";
 const STAMP = "public/avante/build.json";
@@ -94,15 +99,29 @@ if (defaultLine !== null && defaultLine !== "[]") {
 console.log(`features: ${declared.join(", ")} (default empty)`);
 
 if (process.argv.includes("--wasm-opt")) {
-  const opt = "wasm-opt";
-  try {
-    const out = `${RAW}.opt.wasm`;
-    execFileSync(opt, ["-Oz", RAW, "-o", out], { stdio: "pipe" });
-    const bytes = readFileSync(out).length;
-    console.log(`wasm-opt -Oz: ${kb(bytes)} kB (${Math.round((1 - bytes / raw.bytes) * 1000) / 10} % smaller)`);
-    if (budget.raw && bytes / 1024 > budget.raw.rawKb) fail(`wasm-opt -Oz is ${kb(bytes)} kB, over the ${budget.raw.rawKb} kB ceiling`);
-  } catch {
-    console.log("wasm-opt: not installed, skipped");
+  if (!hasWasmOpt()) {
+    console.log(`wasm-opt: ${WASM_OPT} not installed, skipped`);
+  } else {
+    const dir = mkdtempSync(join(tmpdir(), "avante-budget-opt-"));
+    try {
+      for (const [label, file, measured, ceiling] of [
+        ["raw module", RAW, raw, budget.raw || {}],
+        ["bindings module", BIND, bindings, budget.bindings || {}],
+      ]) {
+        if (!measured) continue;
+        const out = join(dir, `${label.replace(/\s+/g, "-")}.wasm`);
+        const after = optimizeTo(file, out);
+        reportOptimized(label, measured, after);
+        if (after.bytes / 1024 > ceiling.rawKb) {
+          fail(`wasm-opt ${label}: ${kb(after.bytes)} kB raw is over the ${ceiling.rawKb} kB ceiling`);
+        }
+        if (after.gzip / 1024 > ceiling.gzipKb) {
+          fail(`wasm-opt ${label}: ${kb(after.gzip)} kB gzip is over the ${ceiling.gzipKb} kB ceiling`);
+        }
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 }
 
