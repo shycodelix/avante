@@ -90,6 +90,8 @@ jobs:
       - name: Changelog is current
         if: github.event_name == 'pull_request'
         run: npm run changelog -- --check
+      - name: Release version and changelog heading
+        run: node --test scripts/test-release.mjs
       - name: This checkout has no consumer clones
         # The guard fixtures have to create `.consumers/` themselves, which is the
         # regression that broke a consumer's CI. A clean checkout is where that
