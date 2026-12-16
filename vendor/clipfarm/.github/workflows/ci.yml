@@ -10,7 +10,7 @@ jobs:
     name: Formatting and manifest checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
@@ -29,7 +29,7 @@ jobs:
     name: Clippy (deny warnings)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -69,7 +69,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Install FFmpeg (Linux)
@@ -132,7 +132,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Install FFmpeg (Linux)
         if: runner.os == 'Linux'
@@ -153,7 +153,7 @@ jobs:
     name: Synthetic media profile (Linux)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - name: Install FFmpeg
         run: |
@@ -250,7 +250,7 @@ jobs:
             --tolerance=50 --json || echo "The comparison printed no result."
       - name: Upload profile results
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: synthetic-media-profile-${{ github.sha }}
           path: |
@@ -264,14 +264,14 @@ jobs:
     name: bundled binaries (linux x86_64)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
       # The archive cache is keyed on the manifest: a bump re-downloads, and an
       # unchanged pin stops paying for the ~150 MB on every run.
       - name: Cache the downloaded binaries
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .cache/binaries
           key: clipfarm-binaries-${{ hashFiles('scripts/binaries.manifest.json') }}

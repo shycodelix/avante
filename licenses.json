@@ -576,12 +576,12 @@
       "name": "clipfarm",
       "kind": "code",
       "licence": "MIT",
-      "licenceUrl": "https://github.com/shycodelix/clipfarm/blob/e67ec49f201e89ff931e30034a1b7436bec0210b/LICENSE",
+      "licenceUrl": "https://github.com/shycodelix/clipfarm/blob/8fe147a78831a6b617b9244c1bff11da50c3cb79/LICENSE",
       "source": "https://github.com/shycodelix/clipfarm",
       "copyright": "shycodelix",
       "modified": false,
       "added": "2026-12-16",
-      "note": "Vendored whole at commit e67ec49 in vendor/clipfarm with its LICENSE, Cargo workspace and own build; never linked into or copied into the MIT engine crates. FFmpeg and yt-dlp notices travel inside vendor/clipfarm/licenses/.",
+      "note": "Vendored whole at commit 8fe147a in vendor/clipfarm with its LICENSE, Cargo workspace and own build; never linked into or copied into the MIT engine crates. FFmpeg and yt-dlp notices travel inside vendor/clipfarm/licenses/.",
       "paths": [
         "vendor/clipfarm/"
       ]

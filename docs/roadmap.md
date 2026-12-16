@@ -649,6 +649,33 @@ green and no speed claim without numbers.
   before/after speed claim. Brief: `plans/queued-absorb-game-repos.md`; details:
   `docs/absorb-game-chunk-a.md`.
 
+## R-126 — Re-vendor clipfarm latest main before archive (done)
+
+Goal: re-vendor latest `shycodelix/clipfarm` main into Avante Engine, confirm
+the vendored tree is whole and its CI job still builds it, update the pin in
+the docs, and leave the GitHub repo ready for Andy to archive.
+
+- [x] **R-126.1 — new pin and whole copy**: `registry/clipfarm-vendor.json`
+  pinned to `8fe147a78831a6b617b9244c1bff11da50c3cb79` (main, 2026-12-16);
+  `node scripts/vendor-clipfarm.mjs --clone` copied 4,569 files (54,904,792
+  bytes) into `vendor/clipfarm` with `.git` removed and stamped every sha256;
+  `node scripts/vendor-clipfarm.mjs --check` passes.
+- [x] **R-126.2 — CI and video edit checks**: `scripts/test-video-edit.mjs`
+  and `scripts/test-clipfarm-vendor.mjs` pass (24/24); the clipfarm core test
+  command, binary resolver (8/8) and `node scripts/sync-avante.mjs --verify`
+  pass. The `ci.yml` clipfarm job does NOT pass on this pin: its
+  `cargo test --workspace` and `cargo build -p clipfarm-app` fail compiling
+  `clipfarm-app` because upstream `8fe147a` merged eframe 0.38.1 while workspace
+  `Cargo.toml` still pins egui 0.31 (two egui versions and the eframe 0.38
+  `App::ui` trait replace `App::update`). The upstream clipfarm CI run
+  `49781504506` on `8fe147a` also failed. No fake pass; archive stays on hold
+  until Andy fixes the dependency pair or picks the parent commit.
+- [x] **R-126.3 — docs and licence record**: `docs/video-editing.md`,
+  `licenses.json`, `THIRD_PARTY_NOTICES.md`, `lib/licences.generated.js`,
+  `ROADMAP_LEDGER.md` and `patches/absorb-clipfarm/README.md` now name the
+  new pin. The clipfarm GitHub repo is not archived or deleted by this pass;
+  Andy archives it after this report.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

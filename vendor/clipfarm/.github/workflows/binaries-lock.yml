@@ -23,10 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Cache the downloaded binaries
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .cache/binaries
           key: clipfarm-lock-${{ hashFiles('scripts/binaries.manifest.json') }}
@@ -78,10 +78,10 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'schedule'
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Cache the downloaded binaries
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .cache/binaries
           key: clipfarm-verify-${{ hashFiles('scripts/binaries.manifest.json') }}
@@ -117,7 +117,7 @@ jobs:
             > verified-hashes.txt || true
       - name: Upload the verification report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: verified-binary-hashes-${{ github.run_id }}
           path: verified-hashes.txt

@@ -70,7 +70,7 @@ jobs:
             optional: true
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -516,7 +516,7 @@ jobs:
           }
 
       - name: Upload installers
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: clipfarm-${{ matrix.formats }}-${{ matrix.target }}
           path: |
@@ -531,9 +531,9 @@ jobs:
     needs: installers
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
 
@@ -594,7 +594,7 @@ jobs:
           '
 
       - name: Attest release assets
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: release-assets/**
 
