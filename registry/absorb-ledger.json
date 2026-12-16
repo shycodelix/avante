@@ -834,9 +834,9 @@
       "licenseSha256": null,
       "licenseBytes": null,
       "what": "Qwen4 local setup guide: three paths (llama.cpp with Unsloth GGUF, NInfer, Basalt), VRAM needs, and guide-measured numbers on RTX 5060 Ti 16 GB for Qwen4-35B-A3B (Apache-2.0 as stated in the guide).",
-      "taken": "Setup notes, VRAM needs and attributed guide numbers quoted in docs/ava-local-lane.md; informed registry/local-lanes.json defaults (baseUrl http://127.0.0.1:8091/v1, model Qwen4-35B-A3B, context 32768) and the local lane brief.",
+      "taken": "Setup notes, VRAM needs and attributed guide numbers quoted in docs/ava-local-models.md; informed registry/local-lanes.json defaults (baseUrl http://127.0.0.1:8091/v1, model Qwen4-35B-A3B, context 32768) and the local lane brief.",
       "skipped": "No LICENSE file at the pinned commit (HTTP 404), so NOASSERTION and study-only; no guide text or script copied. The lane is untested on Shy's PC: no local server was reachable here.",
-      "speed": "The guide's own numbers on its RTX 5060 Ti 16 GB are quoted as the guide's numbers in docs/ava-local-lane.md; no measurement here and no before/after claim.",
+      "speed": "The guide's own numbers on its RTX 5060 Ti 16 GB are quoted as the guide's numbers in docs/ava-local-models.md; no measurement here and no before/after claim.",
       "copied": []
     },
     {

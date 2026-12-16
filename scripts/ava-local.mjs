@@ -11,7 +11,7 @@
    never needs a card or cloud key. Probe is GET <baseUrl>/models with a short
    timeout; when it fails the line is `local lane off` and `ask` falls through
    to the free FCC lanes at once. Untested on Shy's PC while the server is
-   absent (docs/ava-local-lane.md).
+   absent (docs/ava-local-models.md).
    --------------------------------------------------------------------------- */
 
 import { readFileSync } from "node:fs";
@@ -77,7 +77,7 @@ export async function localCli(argv = process.argv.slice(2), { root = ROOT, stdo
     return 0;
   }
   if (verb === "picker") {
-    const picker = modelPicker({ lanes, policy: loadPolicy(root), current: flag(rest, "current") || null, effort: flag(rest, "effort") || "Auto" });
+    const picker = modelPicker({ lanes, policy: loadPolicy(root), current: flag(rest, "current") || "local-qwen4-basalt", effort: flag(rest, "effort") || "Auto" });
     for (const line of picker.lines) stdout(line);
     stdout(`send: ${picker.sendRow}`);
     const machines = machineChipRow({});

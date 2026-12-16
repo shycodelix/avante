@@ -68,8 +68,9 @@ const CHANGES = [
 
 let tab = "sessions";
 let query = "";
-let pick = "local-qwen4";
+let pick = "local-qwen4-basalt";
 let reviewing = false;
+let fullAccess = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -95,6 +96,8 @@ function render() {
     diff: DIFF,
     changes: CHANGES,
     answer: ANSWER,
+    fullAccess,
+    machines: [],
     now: NOW,
   });
 
@@ -201,6 +204,19 @@ function render() {
     event.preventDefault();
     render();
   };
+  $("full-access").checked = view.fullAccess.enabled;
+  $("full-access").onchange = () => {
+    fullAccess = $("full-access").checked;
+    render();
+  };
+  $("machine-chips").replaceChildren(...view.machine.chips.map((chip) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = chip.connected ? chip.label : `${chip.label} (disconnected)`;
+    button.setAttribute("aria-pressed", String(chip.selected));
+    button.title = chip.line;
+    return button;
+  }));
 
   const changes = $("changes");
   changes.replaceChildren();
@@ -295,6 +311,7 @@ function render() {
     return li;
   }));
   $("status-bar").textContent = view.statusBar.line;
+  document.querySelector(".ava-statusbar").title = view.fullAccess.status;
 
   const bots = $("bots");
   bots.replaceChildren(...view.bots.map((bot) => {

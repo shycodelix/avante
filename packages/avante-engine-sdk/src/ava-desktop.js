@@ -15,6 +15,8 @@
 
 import { scrubSecrets } from "./ava-secrets.js";
 import { diffCard } from "./cards.js";
+import { fullAccessSwitch } from "./full-access.js";
+import { machineSelector } from "./local-lane.js";
 import { manilaStamp, nextCronSlot } from "./reminders.js";
 import { desktopSkillList } from "./skills.js";
 
@@ -242,12 +244,14 @@ export function modelPickerRows(lanes = [], { current = "", effort = "Auto" } = 
     const tag = local ? "local" : lane.tier === "free" ? "cloud · free" : "cloud";
     const level = clean(effort && effort !== "Auto" ? effort : lane.effort || "Medium", 20);
     const name = clean(lane.display || lane.name || id, 80);
+    const why = local ? "runs on the person's own computer" : `fills the ${roles.join(", ") || "lane"} job`;
     return {
       id,
       name,
       tag,
       hint,
       effort: level,
+      why,
       current: id === current,
       line: `${name} · ${tag} · ${hint} · ${level}`,
     };
@@ -256,6 +260,7 @@ export function modelPickerRows(lanes = [], { current = "", effort = "Auto" } = 
   return {
     rows,
     selected: selected ? selected.id : null,
+    selectedWhy: selected ? selected.why : "",
     sendRow: selected ? selected.line : "",
   };
 }
@@ -315,6 +320,9 @@ export function desktopView({
   lanes = [],
   currentModel = "",
   effort = "Auto",
+  fullAccess = false,
+  machines = [],
+  machine = "this",
   status = {},
   diff = null,
   changes = null,
@@ -331,6 +339,8 @@ export function desktopView({
   const tabRows = (openSessions.length ? openSessions : (Array.isArray(sessions) ? sessions.slice(0, 1) : []))
     .map((session) => ({ id: String(session.id || session.title || "session"), title: trimLine(session.title || session.id || "Untitled", 80), active: Boolean(session.active) }));
   const filesChanged = changes ? changedFilesCard(changes) : null;
+  const access = fullAccessSwitch({ enabled: fullAccess });
+  const machineRow = machineSelector({ machines, selected: machine });
   return {
     tabs: DESKTOP_TABS.map((entry) => ({ ...entry, active: entry.id === active })),
     tab: active,
@@ -347,12 +357,20 @@ export function desktopView({
     changes: filesChanged,
     filesChanged,
     status: live,
+    fullAccess: access,
+    machine: machineRow,
+    composer: {
+      promptBar: { placeholder: "Ask Ava…", value: "", sendLabel: "Send" },
+      fullAccess: access,
+      machine: machineRow,
+    },
     statusBar: {
       alive: engineUp,
       engine: live.rows[0].value,
       model: modelValue,
       cache: cacheValue,
-      line: `engine ${engineUp ? "alive" : "down"} · model ${modelValue} · cache ${cacheValue}`,
+      fullAccess: access,
+      line: `engine ${engineUp ? "alive" : "down"} · model ${modelValue} · cache ${cacheValue}${access.enabled ? " · full access on" : ""}`,
     },
     bots: botsList(bots, { active: active === "bots" ? currentModel : "" }),
   };

@@ -282,3 +282,8 @@ html, body {
   to { opacity: 1; transform: translateY(0); }
 }
 .panel-enter { animation: panel-in 180ms ease-out both; }
+
+.ava-full-access { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-micro), monospace; font-size: 10px; }
+.ava-machine-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.ava-machine-chips button { border: 2px solid var(--px-ink); border-radius: 0; background: var(--px-face-2); color: var(--px-ink); padding: 3px 6px; font-family: var(--font-micro), monospace; font-size: 10px; cursor: pointer; }
+.ava-machine-chips button[aria-pressed="true"] { background: var(--px-tang); }

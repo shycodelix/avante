@@ -271,6 +271,46 @@ as modules.
 - The four safety stops and the one-order-at-a-time cart rules were kept as
   hard blocks; the new Full Access admin stop is separate from those four.
 
+## R-120 — Local model lane and real lane picker (done)
+
+Goal: give Ava a local model lane and a real lane picker for Andy's desktop chat,
+with no card, no cloud key and no paid lane. The core local lane already
+existed from R-102; this pass extends it to the four lanes in Andy's screenshot
+and adds the composer pieces.
+
+- [x] **R-120.1 — local lanes** (`registry/local-lanes.json`,
+  `local-lane.js`): four `type: "local"` lanes mirroring the screenshot —
+  Qwen4 Light, X-High, Uncensored and Basalt — all at
+  `http://127.0.0.1:8091/v1`, model `Qwen4-35B-A3B`, context `32768`, vision
+  off, any key text. Health probe `GET /v1/models` returns one line
+  `local lane off` on failure and falls through to the free lanes once, with
+  no hang and no retry loop.
+- [x] **R-120.2 — lane picker** (`local-lane.js`, `ava-desktop.js`): every lane
+  shows name, local/cloud, use hint and effort; the chosen lane shows why.
+  A pinned model is never silently swapped. The picker defaults to Basalt to
+  match the check mark in the screenshot.
+- [x] **R-120.3 — machine selector and full-access switch**: the default is
+  `this machine only`; a disconnected machine says so and the command does
+  not run. The composer Full Access switch is off by default and shows its
+  status line while on; it reuses the Hermes confirm-tap rule.
+- [x] **R-120.4 — job routing**: light chat and small one-file edits go to the
+  `light` lane; coding and complex work go to `fast code`, then `reasoning`.
+- [x] **R-120.5 — docs and proofs**: `docs/ava-local-models.md` gives the three
+  setup paths, VRAM needs, the guide's numbers on their RTX 5060 Ti 16 GB and
+  the config keys; `scripts/test-ava-local.mjs` 15/15; ledger row R-120; patch
+  set `patches/ava-local-models/0001/`.
+
+### Decisions recorded for this pass
+
+- No speed target: no speedup claim and no before/after timing. The guide's
+  133–240 tok/s on an RTX 5060 Ti 16 GB and about 30 tok/s on 8 GB are quoted
+  as the guide's numbers, not ours.
+- It is unknown whether Andy's own PC has the GPU or RAM for llama.cpp, NInfer
+  or Basalt. That is stated plainly in the docs.
+- No paid lane and no card path. A local lane refuses a non-localhost base URL.
+- R-102 already built the local lane; this pass extends it and does not
+  duplicate the probe or the offline property tests.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

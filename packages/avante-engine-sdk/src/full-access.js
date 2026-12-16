@@ -67,6 +67,20 @@ export function fullAccessStopFor(text) {
   return null;
 }
 
+/** The composer switch: off by default, with its status line while on. */
+export function fullAccessSwitch({ enabled = FULL_ACCESS_DEFAULT } = {}) {
+  const on = Boolean(enabled);
+  return {
+    id: "full-access",
+    label: "Full access",
+    enabled: on,
+    default: FULL_ACCESS_DEFAULT,
+    action: "toggle_full_access",
+    status: fullAccessStatus({ enabled: on }),
+    line: fullAccessStatus({ enabled: on }),
+  };
+}
+
 /** The status line shown while Full Access is on, and the plain off line. */
 export function fullAccessStatus({ enabled = FULL_ACCESS_DEFAULT } = {}) {
   return enabled

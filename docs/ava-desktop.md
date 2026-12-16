@@ -47,6 +47,10 @@ this piece and no timing claim.
   `/captions`, `/reframe`, `/status`, `/cancel`), and the preview's SESSIONS
   rail carries the `Video editing — clipfarm` session; the skill also appears
   in `/skills`, `/help` and the chat's skill list.
+- **Composer machine and Full Access.** `desktopView({ machines, machine, fullAccess })`
+  carries `machine` (default `this machine only`; a disconnected machine says
+  so) and `fullAccess` (off by default, status line while on). Both are in
+  `composer` as well as the top level.
 - **Live status for engine, model and cache.** `liveStatus({ engine, model,
   cache })` builds three rows — engine up/down and version/pid, current model
   and effort, cache entries/hit rate/bytes — with every value scrubbed of token
