@@ -503,42 +503,95 @@ consumer import path changed.
   libraries. Andy should merge the site patch set on `shycodelix-site` base
   `f9bd9724` after CI confirms the flows.
 
-## R-124 — Streamer Room and GTA 6 sandbox first room (not started)
+## R-124 — Streamer Room and GTA 6 sandbox first room (delivered)
 
 Goal: finish the Streamer Room to MengTo Room 07 quality, then make it the first
 room and starting point of the GTA 6-like open-world sandbox. Repo:
-`shycodelix-site + avante`. Target files: `components/Room07.js`, `app/room/`,
-`packages/avante-engine-sdk/src/`, `skills/absorbed/`,
-`registry/absorb-ledger.json`, `docs/ABSORB-LEDGER.md`, `docs/roadmap.md`.
-Status: `[ ]` pending. The prompt for this pass was written 2026-12-16T03:26Z
-and given to Andy as one paste-ready block for this chat. No run has executed
-it yet, so nothing here is proven.
+`shycodelix-site + avante`. Delivered in site `1324d783` (feature `0066e162`)
+and avante `bec883e5`, pushed 2026-12-16T07:33Z. Actual files:
+`components/room07/Room07.js`, `components/sandbox/SandboxRoom.js`,
+`components/sandbox/SandboxWorld.js`, `lib/sandbox/world.js`, `app/room/`,
+`scripts/test-sandbox.mjs`, `docs/R-124-SANDBOX.md`, `qa/r124/` on the site;
+`registry/absorb-ledger.json`, `scripts/absorb-ledger.mjs`,
+`scripts/test-sandbox-assets.mjs`, `docs/ABSORB-LEDGER.md` on avante.
+Status: `[x]` checks ran and passed; one hardware target read is open (R-124.5).
 
-- [ ] **R-124.1 — finish Room 07**: Room 07 is complete and readable at 390 and
-  1440.
-- [ ] **R-124.2 — sandbox foundation**: the sandbox has a world graph, a phone,
-  and one mission that runs from a real trigger to a real reward.
-- [ ] **R-124.3 — GTA 6 features**: the feature list is checked one by one; each
-  feature is built or listed as out of scope with a reason.
-- [ ] **R-124.4 — assets**: every asset is free or open source, with one licence
-  row per asset in the absorb ledger. Every absorbed part stays whole in its own
-  folder and keeps its own licence.
-- [ ] **R-124.5 — targets**: 35 fps at 390 and 60 fps at 1440, with no downscale
-  and no reduced-motion setting.
+- [x] **R-124.1 — finish Room 07**: `/room` mounts Room 07 with all five MengTo
+  skills present at run time (MIT, whole in `docs/room07-skills/` with
+  `LICENSE-MengTo-Skills`): cyberpunk shell with berth, poster wall and neon
+  tubes, book-spine rail and readable titles, three cartridges, two consoles and
+  a CRT, a moving lit station sign, an exit strip and one clear exit door. The
+  adaptive resolution lowering was removed; native dpr 2 stays and motion stays
+  on for everyone. Screenshots: `qa/r124/room-390.png`, `room-1440.png`,
+  `street-390.png`, `street-1440.png`, `phone-390.png`, `phone-1440.png`,
+  `map-1440.png`, `mission-1440.png`, `photo-1440.png`.
+- [x] **R-124.2 — sandbox foundation**: `lib/sandbox/world.js` defines a
+  5-node graph (`streamer-room` -> `kanda-street` -> `meridian-plaza` with
+  `dock-market` and `radio-row`), walking out of Room 07 into Kanda Street, a
+  phone overlay with Map, Contacts, Wallet, Radio and Jobs, the Night Drop
+  mission (Kanda Street trigger -> Meridian Plaza delivery -> $250 + Courier
+  Pass paid once), a Radio Row side gig, and save
+  `shycodelix.sandbox.save.v1`; browser flow and reload resume proved.
+- [x] **R-124.3 — GTA 6 features**: 15 required features are built and covered
+  by `scripts/test-sandbox.mjs` plus browser screenshots; 4 extras
+  (multiplayer, voice acting, licensed radio music, GTA-scale city) are listed
+  out of scope with one reason each in `FEATURE_LIST`/`OUT_OF_SCOPE` and
+  `docs/R-124-SANDBOX.md`.
+- [x] **R-124.4 — assets**: 52 rows in avante `registry/absorb-ledger.json`
+  under `assets` (47 CC0-1.0 files under `public/assets/open-world`, including
+  the generated manifest, and 5 MIT MengTo skills), each with name, source URL,
+  licence and sha256; no paid or non-commercial licence; absorbed skills stay
+  whole in their own folders. `scripts/test-sandbox-assets.mjs` 4/4,
+  `check-absorb` 0, `absorb-ledger.mjs --check` 0.
+- [ ] **R-124.5 — targets**: no downscale and no reduced-motion setting are in
+  place (source assertions in `test-sandbox.mjs`). Measured in GPU-less cloud
+  Chromium (software rasteriser), 800 ms windows: world 60 fps / 16.7 ms / 49
+  frames at 390x844 and 1440x900; Room 07 native dpr 2 = 12 fps at 390 and 3 fps
+  at 1440, 5 draws, 6,208 tris, own render 0.32/0.27 ms (before the change:
+  25/20 fps with adaptive dpr 0.55/0.4). The 35/60 fps room target is NOT met on
+  this GPU-less runner and is not claimed; it needs Andy's real-GPU read.
+
+### Checks and exit codes (2026-12-16)
+
+- `node --test scripts/test-sandbox.mjs scripts/test-room07.mjs scripts/test-room07-skills.mjs scripts/test-room07-phase1.mjs` — 44/44, 0
+- `npm test` — 590 pass, 1 skip, 0
+- `npm run typecheck` — 0
+- `npm run build:export` — 0
+- `npm run check:export` — 0 (failed first on the missing skip target and on `three.js` riding the eager chunk; fixed with `id="content" data-skip-target` and lazy Room07/SandboxWorld chunks)
+- `npm run check:deploy` — 0; `check-licences` — 0; `verify-room` — 0
+- `node scripts/check-avante-drift.mjs --strict` — 0 (site pin `91392b6a` matches avante manifest, wasm digest matches)
+- avante: `node --test scripts/test-sandbox-assets.mjs` 4/4, 0; `node scripts/check-absorb.mjs` 0; `node scripts/absorb-ledger.mjs --check` 0
 
 ### Needs from Andy
 
-- Free assets only; Andy's fps read at 390 and 1440; the five Room 07 skills
-  (`build-a-cyberpunk-room`, `build-readable-3d-books`,
-  `inspect-game-cartridges`, `model-retro-consoles`,
-  `animate-a-station-sign`) must be present at run time.
+- A real-GPU frame-time read of `/room` at 390 and 1440 (the cloud preview has
+  no GPU; native dpr 2 puts Room 07 at 12/3 fps there even though its own draw
+  is 0.32/0.27 ms with 5 calls). No asset, licence or skill is missing.
+- Freemilk is published by Andy himself, not by this pass.
 
-### Decisions recorded for this pass
+### Standing-rule notes
 
-- Not started. No work started, no consumer repo touched, no speed target.
-- No bug fixed; no property test added; this is a docs-only item.
-- The invariant is that the ledger stays machine parseable with unique ids; the
-  heartbeat guard reads it.
+- **Speed**: before/after numbers are above; world is 60 fps, room target is not
+  met on software and no speed claim is made for it. No other speed target.
+- **Deleted code**: site feature +1802/-36 over 20 non-out files; avante assets
+  and guard +604/-1 over 5 files. The adaptive downscale block was deleted. The
+  change cannot be halved: 15 features, a 5-node graph, 52 ledger rows and the
+  room finish are each required; the world/render code is the smallest state
+  machine that passes the tests.
+- **Bugs fixed**: the exit door first opened the world still on the
+  `streamer-room` node and did not save; `SandboxRoom.leaveRoom` now enters
+  `kanda-street` and saves before switching phase. Property guard:
+  `test-sandbox.mjs` asserts `enterNode(state, "kanda-street", "streamer-room")`
+  in the shell (fails on the old code) and the browser flow reaches
+  `data-node="kanda-street"` after exit. The missing skip target and eager
+  three.js were caught by `check:export` failing (exit 1) and pass now (exit 0).
+- **Invariants touched and proved**: `/room` starts in Room07 with one exit and
+  the exit enters Kanda Street and saves (test + browser); mission reward is
+  paid once and survives reload (unit + browser reload); the graph is connected
+  and every edge resolves (unit); room and world keep native dpr with no
+  reduced-motion branch (source assertions + measured native buffers); every
+  asset row has a unique name, allowed licence, source and sha256 (4/4 guard);
+  site pin equals avante manifest pin (strict drift 0).
 
 ## Earlier passes
 
