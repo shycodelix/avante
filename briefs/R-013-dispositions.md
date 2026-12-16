@@ -54,7 +54,7 @@ capture, not this pass's.
 
 | # | item | state | where it stands |
 |---|---|---|---|
-| 31 | Versioned releases and a CHANGELOG | `open` | `CHANGELOG.md` and `avante.manifest.json` exist at 0.1.0. The bump to 0.4.0 touches every consumer's pin in one move, so it wants its own pass. |
+| 31 | `done` | Avante `d1812070`: `CHANGELOG.md` regenerated and labelled `v0.4.0` from 1194 commits (736 entries); versions already 0.4.0 in `avante.manifest.json`, root and SDK packages; new gate `scripts/test-release.mjs` (3/3 exit 0, wired into `ci.yml`) checks versions, the v0.4.0 heading and that `consumer-drift` runs `npm run sync:check` and fails/reports an issue; `npm run changelog -- --check` exit 0, `node --test scripts/test-release.mjs` exit 0. No engine master move; site pin `91392b6a` unchanged. No speed target. | `CHANGELOG.md` and `avante.manifest.json` exist at 0.1.0. The bump to 0.4.0 touches every consumer's pin in one move, so it wants its own pass. |
 | 32 | Benchmarks with numbers in the repo | `done` (already true) | `benches/*.baseline.tsv` are checked on every push; `npm run bench:host --check` is the gate. No new work. |
 | 33 | Determinism: same seed, same bytes | `partial` | `node scripts/procgen-report.mjs --seed 24301 --radius 4 --check` passed: "3 pinned seeds still match docs/procgen-golden.json". The native/wasm pair is not proven here: the wasm toolchain is not on this machine. |
 | 34 | A size budget | `done` | `node scripts/check-wasm-budget.mjs` exit 0: raw 86.9 kB of a 96 kB ceiling, gzip 35.1 of 40; bindings 185.3 of 200. The budget already fails a build that grows past it. |
