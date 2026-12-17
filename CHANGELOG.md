@@ -263,6 +263,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1d37779)
 - rebuild the avante engine (fe9c760)
 - rebuild the avante engine (a0044c6)
 - rebuild the avante engine (0e1ef3f)
@@ -841,6 +842,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-138 for EDL diff and undo (88ca8b5)
 - complete R-137 with patch set (bf64bfd)
 - claim R-137 for clip pipeline metrics (6b5e90b)
 - complete R-136 with patch set (0ae79b6)
@@ -919,4 +921,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1361 commits scanned -->
+<!-- 1363 commits scanned -->
