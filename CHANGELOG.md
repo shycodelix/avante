@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor web design sites and add local controls (5b041b4)
 - vendor pitch decks and proposals chunk C (5114162)
 - vendor outreach and pipeline chunk B (2f28886)
 - vendor creator discovery and analytics chunk A (e800bcd)
@@ -255,6 +256,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (890f1d4)
 - rebuild the avante engine (5bace2d)
 - rebuild the avante engine (25e486e)
 - rebuild the avante engine (60ff5c0)
@@ -879,4 +881,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1321 commits scanned -->
+<!-- 1323 commits scanned -->
