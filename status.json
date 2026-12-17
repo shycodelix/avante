@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "fe9aac17f",
-    "subject": "chore: claim R-135 for Ava self-developing pass 2"
+    "head": "23e2a1431",
+    "subject": "feat(ava): structured lessons, stale review and approval-gated self-improvement"
   },
   "run": {
     "last": ""
@@ -83,7 +83,7 @@
       "next": ""
     }
   ],
-  "generated": "2026-12-17T08:17:44.527Z",
+  "generated": "2026-12-17T08:22:35.291Z",
   "thread": [
     {
       "who": "andy",
