@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "620fa8ed1",
-    "subject": "chore: claim R-136 for 3D/audio absorb audit"
+    "head": "2cdfdc113",
+    "subject": "chore(tracker): complete R-136 with patch set"
   },
   "run": {
     "last": ""
@@ -83,7 +83,7 @@
       "next": ""
     }
   ],
-  "generated": "2026-12-17T09:09:40.252Z",
+  "generated": "2026-12-17T09:16:30.251Z",
   "thread": [
     {
       "who": "andy",
