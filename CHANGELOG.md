@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor creator discovery and analytics chunk A (e800bcd)
 - vendor Mirror, FishNet and godot-ci for chunk C (cccebce)
 - add game and 3D-world chunk A (links 52-63) (95fd152)
 - record R-124 free assets and guard the ledger (bec883e)
@@ -252,6 +253,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4f2f5f3)
 - rebuild the avante engine (edbb85a)
 - rebuild the avante engine (0414767)
 - rebuild the avante engine (12ee262)
@@ -807,6 +809,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the whole clipfarm repository at its pinned commit (9fad3f6)
 - vendor the whole clipfarm repository at its pinned commit (5bb9d28)
 - pin last good commit 91c56a8 (6685409)
 - re-vendor main at 8fe147a (bdd73ec)
@@ -864,4 +867,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1306 commits scanned -->
+<!-- 1309 commits scanned -->
