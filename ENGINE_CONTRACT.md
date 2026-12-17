@@ -155,11 +155,13 @@ live in `.internal/HANDOVER_SUMMARY.md` (untracked; this repository is public).
 
 ## Sync
 
-- **Consumers pin, they do not vendor.** `shycodelix-site`, `clipfarm` and
+- **Consumers pin, they do not vendor.** `shycodelix-site` and
   `avanteesports` each pin this repository its own way; `npm run sync` speaks
-  all three languages and re-reads every write. The one exception is the
-  site's `packages/avante-engine/src/agent.js`, a hand-kept copy of the agent
-  half, held to parity by value.
+  both pin languages and re-reads every write. Clipfarm is vendored whole
+  inside Avante Engine and its repo is sunsetting, so it is not a consumer and
+  receives no syncs or patches. The one exception is the site's
+  `packages/avante-engine/src/agent.js`, a hand-kept copy of the agent half,
+  held to parity by value.
 - **Push order is upstream first.** `avante` moves, then the consumers it
   dispatched; every push fetches and merges first and never forces.
 - **The guards that never move:** sponsors live only in the AI CLI / Buffy

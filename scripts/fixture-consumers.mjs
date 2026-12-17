@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* ---------------------------------------------------------------------------
-   fixture-consumers — three consumers on disk that agree with each other.
+   fixture-consumers — two consumers on disk that agree with each other.
 
    `sync-avante --check` is the gate that says the family is coherent, and it
-   only has something to say where all three checkouts exist. A clean checkout
+   only has something to say where the checkouts exist. A clean checkout
    of this repository has none of them, so the gate had no coverage in CI. This
    writes the smallest tree each consumer's own pin language needs — a lock and
    its build stamp, a workspace rev and the manifest baked beside it — pinned to
@@ -26,10 +26,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPOSITORY = "shycodelix/avante";
 
 /** The consumers a fixture writes, in the order they are named in a report. */
-export const FIXTURE_CONSUMERS = ["shycodelix-site", "clipfarm", "avanteesports"];
+export const FIXTURE_CONSUMERS = ["shycodelix-site", "avanteesports"];
 
 /**
- * Write the three consumers under `directory`, every file pinned to `revision`
+ * Write the consumers under `directory`, every file pinned to `revision`
  * except the one `drift` names. Deliberately minimal: each writer names the file
  * its consumer's CI reads, so the fixture proves `inspect()` rather than a
  * fixture-shaped near miss.
@@ -42,7 +42,7 @@ export function writeFixtureConsumers(directory, revision, { drift = null } = {}
   };
   const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
   // A drifted fixture is one consumer on a revision of its own, not one file out
-  // of step with the rest of that consumer: all three pin languages move.
+  // of step with the rest of that consumer.
   const pin = (id) => (drift && drift.id === id ? drift.revision : revision);
   const lock = (id) => json({ repository: REPOSITORY, revision: pin(id) });
 
@@ -53,21 +53,6 @@ export function writeFixtureConsumers(directory, revision, { drift = null } = {}
     "shycodelix-site/public/avante/build.json",
     json({ upstream: { repository: REPOSITORY, revision: pin("shycodelix-site") } }),
   );
-
-  // clipfarm: the workspace rev, the revision Cargo.lock resolved, and the
-  // manifest the consumer's own bake script stamps.
-  write("clipfarm/package.json", json({ name: "clipfarm", private: true }));
-  write(
-    "clipfarm/Cargo.toml",
-    `[package]\nname = "clipfarm"\nversion = "0.1.0"\n\n[dependencies]\n` +
-      `avante-engine = { git = "https://github.com/${REPOSITORY}", rev = "${pin("clipfarm")}" }\n`,
-  );
-  write(
-    "clipfarm/Cargo.lock",
-    `[[package]]\nname = "avante-engine"\nversion = "0.1.0"\n` +
-      `source = "git+https://github.com/${REPOSITORY}#${pin("clipfarm")}"\n`,
-  );
-  write("clipfarm/avante.manifest.json", json({ engine: { repository: REPOSITORY, revision: pin("clipfarm") } }));
 
   // avanteesports: one lock, checked by its own check-engine-pin.
   write("avanteesports/package.json", json({ name: "avanteesports", private: true }));

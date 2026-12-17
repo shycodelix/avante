@@ -8,6 +8,10 @@ Sync note: when Buffy saves a new memory or rule, it is added to
 `docs/andrew-rules.md` in the repo. Every entry point reads that file on every
 turn; `/rules` shows it and `/remember <text>` appends one rule to it.
 
+Clipfarm sunset note (Andy, 2026-12-17): the clipfarm repo is sunsetting. Send
+no more updates or engine syncs to it. Keep clipfarm working inside Avante
+Engine and Ava. `node scripts/check-clipfarm-sunset.mjs` guards this.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.

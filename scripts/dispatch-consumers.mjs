@@ -2,13 +2,13 @@
 /* ---------------------------------------------------------------------------
    dispatch-consumers — ask each consumer to move its own pin.
 
-   This repository does not write a sha into three other repositories. Each one
+   This repository does not write a sha into other repositories. Each one
    moves its pin with the toolchain it already uses, and this starts that
    repository's own workflow once the build on master has passed:
 
      shycodelix-site  build-engine.yml   pin, rebuild the artifact, verify
-     clipfarm         avante-relock.yml  pin, relock, stamp, verify
      avanteesports    engine-pin.yml     pin, verify, commit
+
 
    Every dispatch is skipped where the consumer already pins the revision, and
    all of them are skipped when the push changed no engine path — a docs push
@@ -16,7 +16,7 @@
    SDK are built from, so "the engine changed" is a question about bytes that
    ship rather than about any commit.
 
-   Needs a token with `actions: write` on all three consumer repositories,
+   Needs a token with `actions: write` on both consumer repositories,
    registered as AVANTE_SYNC_TOKEN: GITHUB_TOKEN belongs to this repository
    and cannot start a workflow anywhere else. Without it nothing is dispatched
    and the run says so.
@@ -55,13 +55,6 @@ const CONSUMERS = [
     workflow: "build-engine.yml",
     pin: "engine.lock.json",
     read: (text) => JSON.parse(text).revision,
-  },
-  {
-    id: "clipfarm",
-    repo: "shycodelix/clipfarm",
-    workflow: "avante-relock.yml",
-    pin: "avante.manifest.json",
-    read: (text) => JSON.parse(text).engine?.revision,
   },
   {
     id: "avanteesports",
@@ -186,7 +179,7 @@ function summarize() {
 
 if (!TOKEN) {
   console.log("::warning::AVANTE_SYNC_TOKEN is not set; no consumer was asked to move its pin.");
-  console.log("  Store a token with `actions: write` on the three consumer repositories as that secret,");
+  console.log("  Store a token with `actions: write` on both consumer repositories as that secret,");
   console.log("  then run this workflow by hand to catch up. GITHUB_TOKEN cannot start a workflow elsewhere.");
   process.exit(0);
 }

@@ -15,7 +15,6 @@
 
      engine-pin-site            shycodelix-site  engine.lock.json + public/avante/build.json
      engine-pin-avanteesports   avanteesports    engine.lock.json
-     engine-pin-clipfarm        clipfarm         avante.manifest.json
 
    The site's gate is `scripts/check-avante-drift.mjs --json` read in the clone:
    this repo's pin equals upstream's manifest commit and the WASM digest matches
@@ -95,9 +94,9 @@ const site = await publishPatchSet({
       "`8ea97e2f`, the commit `shycodelix/avante@master`'s manifest names. The WASM\n" +
       "digest already matches upstream (`90f91136`), so this is the promise catching\n" +
       "up with the bytes, not a rebuild.\n\n" +
-      "Apply the two mirrors (`engine-pin-avanteesports`, `engine-pin-clipfarm`)\n" +
-      "**first**: `check:avante:drift` reads their pins live from\n" +
-      "`raw.githubusercontent.com`, so it stays red on their rows until they land.\n" +
+      "Apply the mirror (`engine-pin-avanteesports`) **first**:\n" +
+      "`check:avante:drift` reads its pin live from `raw.githubusercontent.com`,\n" +
+      "so it stays red until it lands.\n" +
       "The gate here is the site's own three reads: pin equals upstream's manifest\n" +
       "commit, the stamp agrees, and the committed WASM is upstream's digest.",
   }),
@@ -120,26 +119,6 @@ const esports = await publishPatchSet({
   }),
 });
 
-/* ---------- clipfarm: the manifest, not a lock ---------- */
-const clipfarm = await publishPatchSet({
-  name: "engine-pin-clipfarm",
-  slug: "engine-pin-8ea97e2",
-  consumer: "shycodelix/clipfarm",
-  dry,
-  write: (dir) => writeFile(dir, "avante.manifest.json", bump(dir, "avante.manifest.json")),
-  gate: (dir) => {
-    const manifest = JSON.parse(readFileSync(join(dir, "avante.manifest.json"), "utf8"));
-    if (manifest.engine?.revision !== NEW) throw new Error(`avante.manifest.json pins ${manifest.engine?.revision}`);
-  },
-  readme: baseReadme({
-    title: "Move the engine pin to avante `8ea97e2f`",
-    body:
-      "`avante.manifest.json` moves `engine.revision` from `96f50bbc` to `8ea97e2f`.\n" +
-      "`Cargo.toml`'s git rev and `Cargo.lock` are not touched: the adapter crate is\n" +
-      "built from its own rev, and the drift check reads the manifest.",
-  }),
-});
-
-for (const result of [site, esports, clipfarm]) {
+for (const result of [site, esports]) {
   process.stdout.write(`${result.patch} ← ${result.consumer} at ${result.consumerHead}\n`);
 }

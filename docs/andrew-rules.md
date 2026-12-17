@@ -9,7 +9,7 @@ Sync note: when Buffy saves a new memory or rule, it is added to `docs/andrew-ru
 - Every absorbed repo keeps its original code and licence whole in its own folder, wired in as a separate part or service. Never copied into Avante's MIT files. Licences that ban commercial use or changes are left out, with the reason written down.
 
 ## Where work runs
-- All coding and repo work (avante, shycodelix-site, clipfarm, avanteesports) goes to the one "avante engine 2" chat only. Never send repo work to other chats (one site pass in the "shy website" chat was a one-time exception).
+- All coding and repo work (avante, shycodelix-site, avanteesports) goes to the one "avante engine 2" chat only. Never send repo work to other chats (one site pass in the "shy website" chat was a one-time exception). The clipfarm repo is sunsetting and receives no updates or engine syncs; clipfarm stays working inside Avante Engine and Ava.
 - Shy site changes publish to two hosts together: Vercel and Freebuff Sites. Keep both in sync. Freemilk was dropped for the shy site on 2026-12-17.
 - All Freemilk and Freebuff runs are synced and checked on every merge commit and push.
 - Roadmap progress is kept in one file both runs can read: docs/roadmap.md in shycodelix/avante.
@@ -44,6 +44,7 @@ Sync note: when Buffy saves a new memory or rule, it is added to `docs/andrew-ru
 - Ask before anything destructive or hard to undo.
 
 ## Memory and sync
+- Clipfarm sunset (Andy, 2026-12-17): the clipfarm repo is sunsetting. Send no more updates or engine syncs to it. Keep clipfarm working inside Avante Engine and Ava.
 - Sync note: when Buffy saves a new memory or rule, it is added to `docs/andrew-rules.md` in the repo.
 - Everything Andrew tells Buffy or sets as a rule is also synced to Ava, so he does not repeat himself.
 - Reminders: Gmail alerts only for real people, replies, deadlines, money, account problems. Skip cold outreach, newsletters, receipts, codes, automated reports.

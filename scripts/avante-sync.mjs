@@ -3,15 +3,15 @@
    avante-sync — every engine change reaches every repo (section 12.2).
 
    One job after each merge to `master` (and once per midnight run). It moves
-   the three consumer pins to the same engine commit using the section 7
-   matrix, then writes one ledger row per repo with its check and its deploy.
+   the consumer pins to the same engine commit using the section 7 matrix,
+   then writes one ledger row per repo with its check and its deploy.
 
    The mechanics stay with each repository's own workflow, because they are the
    ones that can build and verify:
 
      shycodelix-site  build-engine.yml   revision=<sha>   (fetches the source, builds, stamps)
-     clipfarm         avante-relock.yml  revision=<sha>   (Cargo.toml + Cargo.lock + manifest)
      avanteesports    no build            engine.lock.json  (a JSON file, written directly)
+
 
    Nothing here force-pushes and nothing skips CI. A red repository is named in
    the ledger and does not stop the others.
@@ -34,13 +34,6 @@ export const CONSUMERS = [
     workflow: "build-engine.yml",
     deploy: "Vercel project shy/shycodelix-site, on push to main",
     modules: ["@avante/core", "@avante/async-io", "@avante/web", "@avante/ui-rune", "@avante/render", "@avante/physics-input", "@avante/ai-cli"],
-  },
-  {
-    key: "clipfarm",
-    repo: "shycodelix/clipfarm",
-    workflow: "avante-relock.yml",
-    deploy: "release workflow, on tag",
-    modules: ["@avante/core", "@avante/async-io", "@avante/app", "@avante/web", "@avante/ui-rune", "@avante/media-compute", "@avante/ai-cli"],
   },
   {
     key: "esports",
@@ -162,7 +155,7 @@ async function main(argv) {
   }
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
   if (!token) {
-    console.error("avante-sync: --live needs GH_TOKEN (a token that can dispatch workflows in the three repos)");
+    console.error("avante-sync: --live needs GH_TOKEN (a token that can dispatch workflows in both repos)");
     process.exit(1);
   }
   const result = await runSync(sha, {

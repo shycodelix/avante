@@ -14,7 +14,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,7 +44,8 @@ import {
 import { pickSkills, validateRegistry } from "../packages/avante-engine-sdk/src/skills.js";
 import { SLASH_COMMANDS, TELEGRAM_COMMANDS, parseSlash, parseTelegramCommand } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { botsList, desktopView, groupSessions } from "../packages/avante-engine-sdk/src/ava-desktop.js";
-import { createClipfarmRunner } from "./lib/video-runner.mjs";
+import { createClipfarmRunner, resolveClipfarmBinary } from "./lib/video-runner.mjs";
+import { createVideoHost } from "./ava-video.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const registry = JSON.parse(readFileSync(join(ROOT, "registry/skills.json"), "utf8"));
@@ -506,6 +507,56 @@ test("the child-process runner drives ingest, refine and export and returns the 
   } finally {
     if (previous === undefined) delete process.env.FAKE_CLIPFARM_LOG;
     else process.env.FAKE_CLIPFARM_LOG = previous;
+  }
+});
+
+test("proof: edit, clip cut, captions and Ava's video commands run through the clipfarm render path", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ava-video-proof-"));
+  const fixture = join(dir, "fake-clipfarm.mjs");
+  writeFileSync(fixture, [
+    "import { writeFileSync } from \"node:fs\";",
+    "const args = process.argv.slice(2);",
+    "if (args[0] === \"ingest\") { console.log(JSON.stringify([{ id: \"proj-1\", clips: 1 }])); process.exit(0); }",
+    "if (args[0] === \"export\") { const at = args.indexOf(\"--out\"); writeFileSync(args[at + 1], \"rendered-video\"); console.log(\"exported\"); process.exit(0); }",
+    "if (args[0] === \"export-all\") { const at = args.indexOf(\"--out\"); writeFileSync(args[at + 1] + \"/clip-1.mp4\", \"rendered-video\"); console.log(JSON.stringify([{ path: args[at + 1] + \"/clip-1.mp4\" }])); process.exit(0); }",
+    "if (args[0] === \"frame\") { const at = args.indexOf(\"--out\"); writeFileSync(args[at + 1], \"png\"); process.exit(0); }",
+    "if (args[0] === \"refine\") { console.log(\"refined\"); process.exit(0); }",
+    "process.exit(0);",
+  ].join("\n"));
+  try {
+    const host = createVideoHost({
+      home: join(dir, "video-home"),
+      clipfarm: [process.execPath, fixture],
+      ffmpeg: [process.execPath, fixture],
+      now: () => FIXED_NOW,
+    });
+    const cases = [
+      { argv: ["edit", "/tmp/interview.mp4", "make it 30 seconds"], kind: "edit", note: /edited/ },
+      { argv: ["clip", "/tmp/vod.mp4", "the best bit"], kind: "clip", note: /clipped/ },
+      { argv: ["captions", "/tmp/interview.mp4"], kind: "captions", note: /captioned/ },
+    ];
+    for (const entry of cases) {
+      const result = await cliVideoInvoke({ argv: entry.argv, queue: host.queue });
+      assert.equal(result.ok, true, `${entry.kind}: ${result.job?.error}`);
+      assert.equal(result.job.kind, entry.kind);
+      assert.equal(result.job.status, "done");
+      assert.match(result.job.note, entry.note);
+      assert.ok(existsSync(result.output), `${entry.kind} writes the rendered file`);
+      assert.equal(readFileSync(result.output, "utf8"), "rendered-video");
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("clipfarm's runner resolves a local vendored binary and never a remote repo", () => {
+  const root = mkdtempSync(join(tmpdir(), "ava-video-resolve-"));
+  try {
+    const binary = resolveClipfarmBinary({ root, env: {} });
+    assert.equal(binary, join(root, "vendor", "clipfarm", "target", "release", process.platform === "win32" ? "clipfarm.exe" : "clipfarm"));
+    assert.equal(resolveClipfarmBinary({ root, env: { CLIPFARM_BIN: "/opt/local/clipfarm" } }), "/opt/local/clipfarm");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
 

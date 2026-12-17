@@ -33,8 +33,10 @@ to the same ABI, exports and source digest, so they cannot drift silently.
 
 ## Consumers and pins
 
-Three consumers pin this repository by commit: shycodelix-site (WASM artifact
-+ stamp), clipfarm (Cargo), avanteesports (lock). Pins move only through the
+Two consumers pin this repository by commit: shycodelix-site (WASM artifact +
+stamp) and avanteesports (lock). Clipfarm is vendored whole under
+`vendor/clipfarm/` inside Avante Engine; its repo is sunsetting and it is not
+a consumer, so no sync or patch is sent to it. Pins move only through the
 gate: `scripts/dispatch-consumers.mjs` asks each consumer to move its own pin
 after a green build on master, and `scripts/pin-guard.mjs` +
 `scripts/consumer-convergence.mjs` verify drift and convergence. A pin is

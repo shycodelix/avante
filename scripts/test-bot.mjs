@@ -6,7 +6,7 @@
    recognised, the answer comes from the run's own files, and the banned lines
    cannot come back. The other half covers the two guards that make a bot-made
    change safe (owner, protected paths, rate, one at a time) and the sync plan
-   that carries an engine commit to the three consumers.
+   that carries an engine commit to the consumers.
    --------------------------------------------------------------------------- */
 
 import test from "node:test";
@@ -210,7 +210,7 @@ test("the sync plan sends each consumer only its own workflow or lock", () => {
   assert.throws(() => syncPlan("96f50bb"), /40-character/);
   const sha = "a".repeat(40);
   const plan = syncPlan(sha);
-  assert.equal(plan.length, 3);
+  assert.equal(plan.length, 2);
   const site = plan.find((step) => step.key === "site");
   assert.equal(site.workflow, "build-engine.yml");
   assert.equal(site.inputs.revision, sha);
@@ -218,7 +218,7 @@ test("the sync plan sends each consumer only its own workflow or lock", () => {
   assert.equal(esports.action, "write-lock");
   assert.deepEqual(JSON.parse(esports.content), { repository: "shycodelix/avante", revision: sha });
   assert.equal(lockBody(sha), esports.content);
-  assert.equal(CONSUMERS.length, 3);
+  assert.equal(CONSUMERS.length, 2);
 });
 
 test("a sync reports every repo, and a red one does not stop the others", async () => {
@@ -236,18 +236,18 @@ test("a sync reports every repo, and a red one does not stop the others", async 
     },
   });
   assert.equal(good.ok, true);
-  assert.equal(good.lines.length, 3);
+  assert.equal(good.lines.length, 2);
   assert.ok(seen.includes("shycodelix/shycodelix-site"));
   assert.ok(good.lines.every((line) => line.includes("bbbbbbb")));
 
   const mixed = await runSync(sha, {
     day: "2026-12-11",
-    dispatch: async (repo) => (repo.includes("clipfarm") ? { ok: false, status: 500, detail: "boom" } : { ok: true }),
-    putLock: async () => ({ ok: false, status: 404, detail: "no file" }),
+    dispatch: async (repo) => (repo.includes("shycodelix-site") ? { ok: false, status: 500, detail: "boom" } : { ok: true }),
+    putLock: async () => ({ ok: true }),
   });
   assert.equal(mixed.ok, false);
-  assert.match(mixed.lines.join("\n"), /clipfarm .* red: boom/);
-  assert.match(mixed.lines.join("\n"), /shycodelix-site .* dispatched/);
+  assert.match(mixed.lines.join("\n"), /shycodelix-site .* red: boom/);
+  assert.match(mixed.lines.join("\n"), /avanteesports .* workflow dispatched/);
   assert.match(ledgerLine({ day: "d", engine: "e", repo: "r", pin: "p", check: "a|b", deploy: "" }), /\| a\/b \| — \|/);
 });
 

@@ -20,14 +20,14 @@
                                               checkouts under --root
 
    The consumers do not vendor an SDK tree. Each one pins this repository its
-   own way, so a sync has to speak all three languages rather than copy files
+   own way, so a sync has to speak both pin languages rather than copy files
    into paths that are not there:
 
      shycodelix-site  engine.lock.json, plus public/avante/build.json which is
                       stamped by that repository's own wasm build (`--build`)
-     clipfarm         a workspace `avante-engine` git rev, the revision
-                      Cargo.lock resolved, and the manifest its script bakes
      avanteesports    engine.lock.json, checked by its own check-engine-pin
+
+   The vendored media tool is not a consumer and receives no syncs or updates.
 
    Every write is verified by re-reading the consumer: a sync that leaves a
    consumer internally inconsistent is reported as a failure, not a success.
@@ -78,17 +78,6 @@ const CONSUMERS = [
     rebuild: "bash scripts/build-avante.sh",
     // A rebuild can change the served module as well as the stamp.
     staging: ["engine.lock.json", "public/avante"],
-  },
-  {
-    id: "clipfarm",
-    repo: "shycodelix/clipfarm",
-    branch: "main",
-    kind: "cargo",
-    pinFile: "Cargo.toml",
-    lockFile: "Cargo.lock",
-    stamp: "avante.manifest.json",
-    bake: "node scripts/sync-avante.mjs",
-    staging: ["Cargo.toml", "Cargo.lock", "avante.manifest.json"],
   },
   {
     id: "avanteesports",
@@ -381,15 +370,9 @@ function scanPins(consumers) {
   };
   for (const consumer of consumers) {
     if (!consumer.path) continue;
-    if (consumer.kind === "cargo") {
-      add(consumer, consumer.pinFile, cargoPin(readOrNull(join(consumer.path, consumer.pinFile)) ?? ""));
-      add(consumer, consumer.lockFile, cargoLockedRev(readOrNull(join(consumer.path, consumer.lockFile)) ?? ""));
-      add(consumer, consumer.stamp, readJson(join(consumer.path, consumer.stamp))?.engine?.revision);
-    } else {
-      add(consumer, consumer.lock, readJson(join(consumer.path, consumer.lock))?.revision);
-      if (consumer.stamp) {
-        add(consumer, consumer.stamp, readJson(join(consumer.path, consumer.stamp))?.upstream?.revision);
-      }
+    add(consumer, consumer.lock, readJson(join(consumer.path, consumer.lock))?.revision);
+    if (consumer.stamp) {
+      add(consumer, consumer.stamp, readJson(join(consumer.path, consumer.stamp))?.upstream?.revision);
     }
   }
   return entries;
@@ -422,14 +405,6 @@ function resolveConsumers() {
 }
 
 /* ---------- reading each pin ---------- */
-
-/** The `rev` out of the workspace `avante-engine` dependency. */
-function cargoPin(text) {
-  const dependency = /^\s*avante-engine\s*=\s*\{([^}]*)\}/m.exec(text);
-  if (!dependency) return null;
-  const rev = /rev\s*=\s*"([0-9a-f]{7,40})"/.exec(dependency[1]);
-  return rev ? rev[1] : null;
-}
 
 /** How old a pinned commit is, in whole days; `null` when it cannot be read. */
 function commitsBehind(pin, targetSha) {
@@ -465,52 +440,12 @@ function commitAge(sha) {
   }
 }
 
-/** The revision Cargo.lock resolved for `avante-engine`. */
-function cargoLockedRev(text) {
-  for (const block of text.split("[[package]]")) {
-    if (!/^\s*name\s*=\s*"avante-engine"\s*$/m.test(block)) continue;
-    const source = /^\s*source\s*=\s*"([^"]+)"/m.exec(block);
-    const rev = source && /#([0-9a-f]{40})$/.exec(source[1]);
-    if (rev) return rev[1];
-  }
-  return null;
-}
-
 /**
  * What a consumer currently says about this repository. `parts` is empty when
  * every file it pins agrees with the build being released.
  */
 function inspect(consumer, target, commit) {
   const parts = [];
-
-  if (consumer.kind === "cargo") {
-    const pinText = readOrNull(join(target, consumer.pinFile));
-    const lockText = readOrNull(join(target, consumer.lockFile));
-    if (pinText === null || lockText === null) {
-      parts.push(`no ${pinText === null ? consumer.pinFile : consumer.lockFile}`);
-      return { pin: null, stamp: null, parts };
-    }
-    const pin = cargoPin(pinText);
-    const locked = cargoLockedRev(lockText);
-    const stamp = readJson(join(target, consumer.stamp));
-    const current = (value) => value === commit || sameEngine(value);
-
-    if (!current(pin)) parts.push(`Cargo.toml rev ${short(pin)}`);
-    if (!current(locked)) parts.push(`Cargo.lock rev ${short(locked)}`);
-    if (!current(stamp?.engine?.revision)) parts.push("avante.manifest.json");
-    // A pin that names no commit is drift of the worst kind: it compares clean in
-    // every diff and fails on the machine that tries to fetch it.
-    for (const [file, value] of [
-      [consumer.pinFile, pin],
-      [consumer.lockFile, locked],
-      [consumer.stamp, stamp?.engine?.revision],
-    ]) {
-      if (!value) continue;
-      const check = resolveCommit(value, ROOT);
-      if (!check.ok) parts.push(`${file}: ${check.reason}`);
-    }
-    return { pin: locked ?? pin, stamp, parts };
-  }
 
   const lock = readJson(join(target, consumer.lock));
   if (!lock) {
@@ -545,24 +480,6 @@ function writeLock(consumer, target, commit) {
   lock.repository = FAMILY_REPO;
   lock.revision = commit;
   writeFileSync(file, `${JSON.stringify(lock, null, 2)}\n`);
-}
-
-/**
- * Move a git rev pin. Each file is rewritten from the revision it holds now: a
- * tree whose Cargo.toml and Cargo.lock already disagree must not be half moved.
- */
-function writeCargoPin(consumer, target, commit) {
-  const edits = [
-    [consumer.pinFile, cargoPin],
-    [consumer.lockFile, cargoLockedRev],
-  ];
-  for (const [relative, read] of edits) {
-    const file = join(target, relative);
-    const text = readFileSync(file, "utf8");
-    const current = read(text);
-    if (!current) throw new Error(`${relative} pins no revision to move`);
-    writeFileSync(file, text.split(current).join(commit));
-  }
 }
 
 function run(target, command) {
@@ -910,11 +827,6 @@ for (const consumer of consumers) {
       writeLock(consumer, consumer.path, target.commit);
       run(consumer.path, consumer.rebuild);
       state = "rebuilt";
-    } else if (consumer.kind === "cargo") {
-      remember(consumer.path, consumer.pinFile, consumer.lockFile, consumer.stamp);
-      writeCargoPin(consumer, consumer.path, target.commit);
-      if (consumer.bake) run(consumer.path, consumer.bake);
-      state = "pinned";
     } else {
       remember(consumer.path, consumer.lock);
       writeLock(consumer, consumer.path, target.commit);

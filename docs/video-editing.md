@@ -20,10 +20,11 @@ CLI and the API. The native clipfarm app is no longer needed to edit a video.
   stays on the parent so `cargo build -p clipfarm-app --locked`,
   `cargo test --workspace --locked` and the `ci.yml` clipfarm job pass; no app
   port is done.
-- `registry/clipfarm-vendor.json` pins the repo and commit and lists the
-  sha256 of every file; `scripts/vendor-clipfarm.mjs --check` proves the copy
-  is whole, and `.github/workflows/vendor-clipfarm.yml` makes the copy on a
-  runner (this chat has no shell).
+- `registry/clipfarm-vendor.json` pins the original repo and commit and lists
+  the sha256 of every file; `scripts/vendor-clipfarm.mjs --check` proves the
+  copy is whole. The clipfarm repo is sunsetting (Andy, 2026-12-17): no remote
+  clone workflow remains and no sync or publish path points at it. The copy
+  under `vendor/clipfarm/` stays whole with its licence and provenance.
 - The root `Cargo.toml` excludes `vendor/clipfarm`: its workspace is not part
   of the engine workspace. The engine's `licenses.json` records the whole tree
   as MIT with `paths: ["vendor/clipfarm/"]`; `THIRD_PARTY_NOTICES.md` and
@@ -38,7 +39,8 @@ CLI and the API. The native clipfarm app is no longer needed to edit a video.
   tests (`cargo test --workspace --locked -- --skip
   local_pipeline_probes_plans_and_exports`, the binary resolver, `cargo build
   -p clipfarm-app`, `node scripts/sync-avante.mjs --verify`) from
-  `vendor/clipfarm`. The clipfarm repo itself was not changed.
+  `vendor/clipfarm`. The clipfarm repo itself receives no updates or engine
+  syncs.
 
 ## Part 2 — the skill, the tool and the one job path
 
@@ -61,7 +63,10 @@ CLI and the API. The native clipfarm app is no longer needed to edit a video.
 - CLI: `node scripts/ava-video.mjs edit <file or url> [instruction]`,
   `clip`, `captions`, `reframe`, `status [id]`, `cancel [id]`, or
   `--text "edit this video" --attach <file>`. Jobs and outputs live under
-  `~/.avante/video` (`AVANTE_VIDEO_HOME` overrides).
+  `~/.avante/video` (`AVANTE_VIDEO_HOME` overrides). The runner resolves
+  clipfarm inside Avante Engine: `vendor/clipfarm/target/release/clipfarm`
+  first, then `target/debug/clipfarm`; `CLIPFARM_BIN` overrides that path.
+  FFmpeg is a local tool on PATH (`CLIPFARM_FFMPEG` overrides it).
 - Commands: `/edit`, `/clip <url or file> <what you want>`, `/captions`,
   `/reframe`, `/status`, `/cancel`, `/help`. A request with no file or link
   answers exactly one line: "send the video file or a link and I'll edit it."
@@ -120,6 +125,8 @@ Left out, with the reason written down in `VIDEO_REJECTED`:
 | A request without a file asks for one in one line | `test-video-edit.mjs`: "a request with no file asks for one in one line" |
 | A failure says plainly what went wrong | `test-video-edit.mjs`: "a failure says plainly what went wrong and writes nothing" and the child-process non-zero exit test |
 | The move's licence-record fix | `test-clipfarm-vendor.mjs`: "the move fix: check-licences --media reads vendor/clipfarm/docs/RESEARCH.md" (fails before the fix, passes after) |
+| No active path points at the clipfarm repo | `check-clipfarm-sunset.mjs` + `test-clipfarm-sunset.mjs`: active repo pointers, sync lists, retired workflows and vendor fetches fail; vendor copy must be whole |
+| Edit, clip cut, caption and render run inside Avante Engine and Ava | `test-video-edit.mjs`: proof test drives `edit`, `clip` and `captions` through `createVideoHost` / `cliVideoInvoke` and the child-process clipfarm runner |
 
 ## Speed
 
@@ -133,7 +140,10 @@ made. The queue records progress stages; it does not claim a speedup.
   pure adapters in `test-video-edit.mjs`, and the site wiring is a patch set.
 - The child-process runner is proved with a fake clipfarm binary; the real
   vendored clipfarm workspace is built and tested in `ci.yml`'s `clipfarm` job,
-  not inside the node test (no shell on this device).
-- Re-vendoring is a deliberate run of `scripts/vendor-clipfarm.mjs --clone`
-  after bumping the pin in `registry/clipfarm-vendor.json`; the workflow does
-  it on a runner because this chat cannot run it.
+  not inside the node test. This workspace has no shell toolchain: `cargo`,
+  `rustc`, `ffmpeg`, `ffprobe` and a built `clipfarm` binary are absent here,
+  so the native clipfarm build and real FFmpeg decode/render cannot run here.
+- The vendored pin is frozen. `--clone` and the remote vendor workflow are
+  removed because the clipfarm repo is sunsetting; do not fetch updates from it.
+  `scripts/vendor-clipfarm.mjs --check` only proves the copy that is already
+  inside Avante Engine.

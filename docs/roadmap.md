@@ -841,6 +841,46 @@ handler, Desktop chat change, embedded copy or tests. Invariants proved: every
 rule reaches every prompt, a `/remember` rule is seen on the next turn from all
 surfaces, no secret is written, and the old section format still parses.
 
+## R-134 — Clipfarm sunset check (done)
+
+Source: Andy, 2026-12-17. The clipfarm repo is sunsetting: send no more updates
+or engine syncs to it; keep clipfarm working inside Avante Engine and Ava. No
+model preset was changed, nothing was pushed to the clipfarm repo, and no Shy
+site file was touched.
+
+- [x] **Sync and publish paths**: removed clipfarm from `sync-avante.mjs`,
+  `avante-sync.mjs`, `dispatch-consumers.mjs`, `consumer-convergence.mjs`,
+  `fixture-consumers.mjs`, `sync-skills.mjs`, `passes/engine-pin.mjs`,
+  `passes/R-020-embedded.mjs`, `engine.yml`, the skills registry scopes and the
+  README/architecture/contract consumer lists. Removed the retired clipfarm
+  publish passes and the remote vendor/publish workflows. Deleted the dead
+  Cargo pin read/write code from `sync-avante.mjs` and the fixture generator.
+- [x] **Vendored copy**: `vendor/clipfarm/` stays whole under its own MIT
+  licence and provenance; `vendor-clipfarm.mjs --clone` and its remote git
+  fetch are gone, while `--check` still verifies every file against
+  `registry/clipfarm-vendor.json`. No file under `vendor/` was edited.
+- [x] **Inside Avante Engine and Ava**: `video-runner.mjs` resolves clipfarm
+  from `vendor/clipfarm/target/release/clipfarm` (debug fallback) with
+  `CLIPFARM_BIN` as the only override, and gives a clean local-tool message
+  for missing clipfarm or `ffmpeg`. The edit, clip cut, caption, render path
+  and Ava's video commands are proved through the real child-process runner
+  and CLI host with a fake clipfarm binary.
+- [x] **Guard**: `scripts/check-clipfarm-sunset.mjs` fails on any active file
+  pointing at the clipfarm repo, any sync/publish list naming clipfarm, any
+  retired clipfarm workflow, any clone/fetch in the vendor tool, or a damaged
+  vendored tree. It also prints which local tools are present.
+- [x] **Rule**: added Andy's clipfarm sunset rule to `docs/andrew-rules.md`
+  and the same note to `docs/WORK-TRACKER.md`.
+
+Checks: `npm run video:test` (edit, vendor, sunset proofs), `test-pin-guard`,
+`test-bot`, `test-skills`, `test-ai-cli`, `check-clipfarm-sunset`, `sync-avante
+--check`, `skills-doc --write --check`, `build-embedded --check`, `typecheck`,
+`check-tracker`, `bot-status --check`. Local tools here: `ffmpeg`, `ffprobe`,
+`cargo`, `rustc` and a built `clipfarm` binary are all missing, so the native
+clipfarm build and real FFmpeg media render were not run in this workspace;
+the CI `clipfarm` job builds the vendored copy and its tests where Cargo and
+FFmpeg exist. No speed target and no speed claim.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

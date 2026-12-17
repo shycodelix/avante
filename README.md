@@ -471,15 +471,18 @@ npm run sync:check   # exit non-zero if a consumer has drifted
 
 Consumers are located from `--root <dir>`, the `AVANTE_CONSUMERS` environment
 variable (`id=path` pairs), the `.consumers/` scratch directory, or a sibling
-checkout beside this repository, for `shycodelix-site`, `clipfarm` and
-`avanteesports`. They do not vendor an SDK tree, so a sync speaks each
-repository's own pin language:
+checkout beside this repository, for `shycodelix-site` and `avanteesports`.
+They do not vendor an SDK tree, so a sync speaks each repository's own pin
+language:
 
 | consumer | pin | a sync writes |
 | --- | --- | --- |
 | `shycodelix-site` | `engine.lock.json` | the revision, then its own wasm build restamps `public/avante/build.json` (`--build`) |
-| `clipfarm` | workspace `avante-engine` git rev | `Cargo.toml`, the revision `Cargo.lock` resolved, and the manifest its script bakes |
 | `avanteesports` | `engine.lock.json` | the revision |
+
+Clipfarm is no longer a consumer repo: it is sunsetting and vendored whole
+under `vendor/clipfarm/`, so it receives no syncs, patches or updates. It
+still works inside Avante Engine and Ava.
 
 A pin counts as current when the Rust the module is built from (`SOURCES` in
 `scripts/sources.mjs`) and the served modules are unchanged since it, not only
@@ -497,7 +500,7 @@ with the emitted payloads themselves (base64 included) and requires the family
 check to pass on the tree it produces, so a payload that disagrees with a local
 sync cannot ship.
 
-`scripts/fixture-consumers.mjs` writes the three-consumer tree those checks run
+`scripts/fixture-consumers.mjs` writes the two-consumer tree those checks run
 against. Pass `--drift <id>` (with `--drift-to <revision>`) to leave exactly one
 consumer on another pin: the family check has to name that one and blame neither
 of the others, which is the failure path no hand-edited fixture can cover.
@@ -506,20 +509,19 @@ of the others, which is the failure path no hand-edited fixture can cover.
 
 A passing build on `master` is what makes a new engine real, so the engine's own
 workflow asks each consumer to move its pin once that build has finished — it
-never writes a sha into three repositories itself:
+never writes a sha into another repository itself:
 
 | consumer | its own workflow | it moves |
 | --- | --- | --- |
 | `shycodelix-site` | `build-engine.yml` | the pin, then rebuilds the artifact and verifies it |
-| `clipfarm` | `avante-relock.yml` | the pin, the lock and the baked manifest, verified |
 | `avanteesports` | `engine-pin.yml` | the pin, verified |
 
 `scripts/dispatch-consumers.mjs` starts those workflows through the GitHub API.
-It skips a consumer that already pins the revision, and skips all of them when
-the push changed no path the module or the SDK is built from (`crates/`,
+It skips a consumer that already pins the revision, and skips both when the
+push changed no path the module or the SDK is built from (`crates/`,
 `packages/avante-engine-sdk`, `public/avante`, `avante.manifest.json`), so a docs
-push cannot spend three Rust builds. It needs a token with `actions: write` on
-the three consumer repositories, stored as the `AVANTE_SYNC_TOKEN` secret:
+push cannot spend two Rust builds. It needs a token with `actions: write` on
+both consumer repositories, stored as the `AVANTE_SYNC_TOKEN` secret:
 `GITHUB_TOKEN` belongs to this repository and cannot start a workflow anywhere
 else. Without that secret the run says so and dispatches nothing.
 
@@ -570,7 +572,6 @@ hand-edited sha:
 | consumer | how the pin moves |
 | --- | --- |
 | `shycodelix-site` | dispatch `build-engine.yml` with the ref, which rebuilds the artifact and restamps `public/avante/build.json` in the same commit |
-| `clipfarm` | dispatch `avante-relock.yml`, which moves the `Cargo.toml` rev, re-resolves `Cargo.lock` and bakes `avante.manifest.json` |
 | `avanteesports` | `npm run engine:pin`, then commit `engine.lock.json`; its `check-engine-pin` verifies the lock against the remote |
 
 `workflow_dispatch` takes a ref, not a sha: a pin can only be moved to a commit a

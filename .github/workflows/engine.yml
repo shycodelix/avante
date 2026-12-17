@@ -244,7 +244,7 @@ jobs:
 
   # Drift between the engine and its consumers is a release problem, not a
   # commit problem, so this runs nightly and on demand instead of on every push:
-  # until all three consumers have taken a release, a hard gate would be
+  # until both consumers have taken a release, a hard gate would be
   # permanently red for reasons this repository cannot fix. It checks out the
   # public consumer repositories read-only and fails on any digest mismatch.
   consumer-drift:
@@ -272,10 +272,6 @@ jobs:
           path: consumers/shycodelix-site
       - uses: actions/checkout@v4
         with:
-          repository: shycodelix/clipfarm
-          path: consumers/clipfarm
-      - uses: actions/checkout@v4
-        with:
           repository: shycodelix/avanteesports
           path: consumers/avanteesports
       - uses: actions/setup-node@v4
@@ -284,7 +280,7 @@ jobs:
       - name: Check every consumer runs the same engine
         working-directory: avante
         env:
-          AVANTE_CONSUMERS: shycodelix-site=${{ github.workspace }}/consumers/shycodelix-site,clipfarm=${{ github.workspace }}/consumers/clipfarm,avanteesports=${{ github.workspace }}/consumers/avanteesports
+          AVANTE_CONSUMERS: shycodelix-site=${{ github.workspace }}/consumers/shycodelix-site,avanteesports=${{ github.workspace }}/consumers/avanteesports
         run: npm run sync:check
       # A red nightly job nobody is told about is a red nightly job that stays
       # red. The issue is the notification, and it closes itself when the
@@ -332,8 +328,8 @@ jobs:
           node-version: 22
       - run: node scripts/consumer-convergence.mjs
         env:
-          # The nightly cadence is ~26 h apart at worst (esports 05:23, clipfarm
-          # 05:47), so a pin older than 26 h is a stalled cadence, not a beat:
+          # The nightly cadence is ~26 h apart at worst (esports 05:23), so a
+          # pin older than 26 h is a stalled cadence, not a beat:
           # the summary flags it ⚠ stale instead of the job turning red, which
           # is what --strict --max-age is for.
           MAX_AGE_HOURS: 26

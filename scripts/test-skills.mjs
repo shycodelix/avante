@@ -210,7 +210,7 @@ test("a reply carries its pick, once, and the two questions answer from the regi
 
   const list = skillsListReply(registry);
   assert.match(list, /^171 skills: 35 mine, 16 absorbed, 87 vendored, 33 built in\./);
-  assert.match(list, /ponytail — cheap — avante, shycodelix-site, clipfarm, avanteesports/);
+  assert.match(list, /ponytail — cheap — avante, shycodelix-site, avanteesports/);
   assert.match(skillsWhyReply(picks), /^ponytail — cheap, score \d+, matched: /);
   assert.match(skillsWhyReply([]), /no skill matched/i);
 });

@@ -9,10 +9,29 @@
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 
 import { VideoCancelledError, planVideoJob, videoDoneNote } from "../../packages/avante-engine-sdk/src/video-edit.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+
+/**
+ * Resolve clipfarm from inside Avante Engine: the vendored release build first,
+ * then the debug build, with CLIPFARM_BIN as the only explicit override. No
+ * remote URL or external repo is consulted.
+ */
+export function resolveClipfarmBinary({ root = ROOT, env = process.env } = {}) {
+  const explicit = String(env.CLIPFARM_BIN || "").trim();
+  if (explicit) return explicit;
+  const exe = process.platform === "win32" ? "clipfarm.exe" : "clipfarm";
+  const release = join(root, "vendor", "clipfarm", "target", "release", exe);
+  const debug = join(root, "vendor", "clipfarm", "target", "debug", exe);
+  if (existsSync(release)) return release;
+  if (existsSync(debug)) return debug;
+  return release;
+}
 
 function asCommand(value, fallback) {
   if (Array.isArray(value) && value.length) return value.map(String);
@@ -115,13 +134,13 @@ function lastMeaningfulLine(text) {
  * tests drive the real child-process path with a fake binary.
  */
 export function createClipfarmRunner({
-  clipfarm = "clipfarm",
+  clipfarm = "",
   ffmpeg = "ffmpeg",
   clipfarmHome = "",
   workspaceRoot = join(tmpdir(), "ava-video"),
   timeoutMs = 30 * 60 * 1000,
 } = {}) {
-  const clipfarmCommand = asCommand(clipfarm, "clipfarm");
+  const clipfarmCommand = asCommand(clipfarm || resolveClipfarmBinary(), "clipfarm");
   const ffmpegCommand = asCommand(ffmpeg, "ffmpeg");
   const env = { ...process.env };
   if (clipfarmHome) env.CLIPFARM_HOME = clipfarmHome;
@@ -156,7 +175,14 @@ export function createClipfarmRunner({
           if (/ENOENT/.test(result.stderr) && step.tool === "clipfarm") {
             return {
               ok: false,
-              error: "clipfarm is not built or not on PATH: build vendor/clipfarm (cargo build --release -p clipfarm-cli) or set CLIPFARM_BIN",
+              error:
+                "clipfarm is not built inside Avante Engine: build vendor/clipfarm (cargo build --release -p clipfarm-cli) or set CLIPFARM_BIN to a local binary",
+            };
+          }
+          if (/ENOENT/.test(result.stderr) && step.tool === "ffmpeg") {
+            return {
+              ok: false,
+              error: "ffmpeg is not installed or not on PATH: install a local ffmpeg or set CLIPFARM_FFMPEG",
             };
           }
           return { ok: false, error: `${step.tool} ${step.stage} failed: ${detail}` };

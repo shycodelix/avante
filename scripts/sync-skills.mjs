@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* ---------------------------------------------------------------------------
-   sync-skills — one copy of the eight agent skills, mirrored into every repo.
+   sync-skills — one copy of the eight agent skills, mirrored into each active
+   consumer repo. The vendored media tool is not synced.
 
    `avante/.agents/skills` is the canonical copy. Each consumer gets the same
    tree at `.claude/skills/` and `.codex/skills/`, so whichever agent opens the
@@ -24,7 +25,7 @@ const SOURCE = join(ROOT, ".agents", "skills");
 const LOCK = join(SOURCE, "LOCK.json");
 const LICENCES = join(ROOT, "licenses.json");
 const CHECK = process.argv.includes("--check");
-const CONSUMERS = ["shycodelix-site", "avanteesports", "clipfarm"];
+const CONSUMERS = ["shycodelix-site", "avanteesports"];
 const TARGETS = [".claude/skills", ".codex/skills"];
 
 const problems = [];

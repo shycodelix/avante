@@ -24,7 +24,6 @@
       "scope": [
         "avante",
         "shycodelix-site",
-        "clipfarm",
         "avanteesports"
       ],
       "repo": "shycodelix/avante",
@@ -112,7 +111,6 @@
       "scope": [
         "avante",
         "shycodelix-site",
-        "clipfarm",
         "avanteesports"
       ],
       "repo": "shycodelix/avante",
@@ -412,8 +410,7 @@
       ],
       "source": "user",
       "scope": [
-        "avante",
-        "clipfarm"
+        "avante"
       ],
       "repo": "shycodelix/avante",
       "licence": "MIT",
@@ -734,7 +731,6 @@
       "scope": [
         "avante",
         "shycodelix-site",
-        "clipfarm",
         "avanteesports"
       ],
       "repo": "shycodelix/avante",
@@ -1681,7 +1677,7 @@
       ],
       "source": "absorbed",
       "scope": [
-        "clipfarm"
+        "avante"
       ],
       "file": "skills/absorbed/video-use/SKILL.md",
       "repo": "browser-use/video-use",
@@ -1704,7 +1700,7 @@
       ],
       "source": "absorbed",
       "scope": [
-        "clipfarm"
+        "avante"
       ],
       "file": "skills/absorbed/rea-video/SKILL.md",
       "repo": "JuneYaooo/rea-video",
@@ -1751,8 +1747,7 @@
       ],
       "source": "absorbed",
       "scope": [
-        "avante",
-        "clipfarm"
+        "avante"
       ],
       "file": "skills/absorbed/hyperframes/SKILL.md",
       "repo": "heygen-com/hyperframes",

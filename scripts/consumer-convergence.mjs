@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /* ---------------------------------------------------------------------------
-   consumer-convergence — are the three consumers on the same engine?
+   consumer-convergence — are the consumers on the same engine?
 
    Every consumer pins this repository in its own file, and the question that
    matters after a release is one question about all of them: is the revision
    each one names a commit on `master`, and how far back is it? Answering that
-   used to need three checkouts and a night of waiting, so nobody asked it.
+   used to need checkouts and a night of waiting, so nobody asked it.
+
 
      node scripts/consumer-convergence.mjs            table
      node scripts/consumer-convergence.mjs --json     the same rows, for a script
@@ -44,13 +45,6 @@ const CONSUMERS = [
     branch: "main",
     file: "engine.lock.json",
     read: (json) => json?.revision,
-  },
-  {
-    id: "clipfarm",
-    repo: "shycodelix/clipfarm",
-    branch: "main",
-    file: "avante.manifest.json",
-    read: (json) => json?.engine?.revision,
   },
   {
     id: "avanteesports",

@@ -12,9 +12,9 @@
   ],
   "files": {
     "docs/AVA_MEMORY.md": "b187e90bdd948e4bbfb29a0c21a716d79c524db04c4b5ff53681625dd530828d",
-    "docs/ENGINE_CONTRACT.md": "365d998d3264a4b7ac1d4000d3711c6c8f59c8d5f1b0da6a0b2846d6d88d05ba",
+    "docs/ENGINE_CONTRACT.md": "b09ecf0403d550268908d27537467a9db9fff8a897d54a12517dcb54a5196cae",
     "docs/ROADMAP_LEDGER.md": "dcfd35a7bfe25f5f9d58058cad7ad24880c8c9bb0aedb624e35cd207d95b2f7f",
-    "docs/andrew-rules.md": "33168e77554eb6e7b78684339b644614eb59723a3cfb208bb128afa6d2d4b97d",
+    "docs/andrew-rules.md": "801bcbe2df886b33eb9e5eaa29efcc4f694e1c97b457425a34f7b1db793823e3",
     "docs/design-taste-tobi.md": "6f6bc09eff1161a8d8d8a991e51c80533885552645d11b91a7b2411fe37f4116",
     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
     "src/absorb-ledger.js": "fab70fe479fe97d14b00a151dad1553ca38410971896518de1594d23b9f83386",

@@ -52,7 +52,7 @@ export function saveJobs(jobs, path = JOBS_PATH) {
 
 export function createVideoHost({
   home = VIDEO_HOME,
-  clipfarm = process.env.CLIPFARM_BIN || "clipfarm",
+  clipfarm = process.env.CLIPFARM_BIN || "",
   ffmpeg = process.env.CLIPFARM_FFMPEG || "ffmpeg",
   clipfarmHome = process.env.CLIPFARM_HOME || join(home, "clipfarm"),
   now = () => Date.now(),
@@ -96,7 +96,7 @@ export function usage() {
     "",
     "CLI: node scripts/ava-video.mjs edit|clip|captions|reframe|status|cancel ...",
     "     node scripts/ava-video.mjs --text \"edit this video\" --attach <file>",
-    "env: CLIPFARM_BIN, CLIPFARM_FFMPEG, CLIPFARM_HOME, AVANTE_VIDEO_HOME",
+    "env: CLIPFARM_BIN (overrides vendor/clipfarm/target/release/clipfarm), CLIPFARM_FFMPEG, CLIPFARM_HOME, AVANTE_VIDEO_HOME",
   ].join("\n");
 }
 

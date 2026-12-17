@@ -28,7 +28,6 @@ const revision = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: RO
 const CONSUMERS = [
   { repo: "shycodelix/shycodelix-site", name: "embedded-site" },
   { repo: "shycodelix/avanteesports", name: "embedded-avanteesports" },
-  { repo: "shycodelix/clipfarm", name: "embedded-clipfarm" },
 ];
 
 for (const consumer of CONSUMERS) {

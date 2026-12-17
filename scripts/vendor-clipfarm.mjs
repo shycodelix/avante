@@ -1,22 +1,21 @@
 #!/usr/bin/env node
 /* ---------------------------------------------------------------------------
-   vendor-clipfarm — copy the whole clipfarm repository into vendor/clipfarm.
+   vendor-clipfarm — prove the whole vendored clipfarm tree in vendor/clipfarm.
 
-   clipfarm is its own repository with its own MIT licence, Cargo workspace and
+   clipfarm is its own folder with its own MIT licence, Cargo workspace and
    build. It is vendored whole, never merged into Avante's MIT source tree, and
    every file is pinned by sha256 in registry/clipfarm-vendor.json so a hand
    edit or a dropped file is a failed check rather than a silent fork.
 
-     node scripts/vendor-clipfarm.mjs --clone     # fetch the pinned commit and copy
-     node scripts/vendor-clipfarm.mjs --from DIR  # copy an existing checkout
+   The clipfarm repo is sunsetting and receives no syncs, clones or updates.
+   Everything clipfarm needs comes from inside Avante Engine.
+
      node scripts/vendor-clipfarm.mjs --check     # prove vendor/clipfarm is whole
      node scripts/vendor-clipfarm.mjs             # print the pin and usage
    --------------------------------------------------------------------------- */
 
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -66,7 +65,7 @@ export function verifyVendor({ root = ROOT, manifest = readManifest(root) } = {}
   if (manifest.licence !== "MIT") faults.push(`manifest licence is ${JSON.stringify(manifest.licence)}, expected MIT`);
   const folder = manifest.folder || DEFAULT_FOLDER;
   const target = join(root, folder);
-  if (!existsSync(target)) return [`${folder} is missing; run node scripts/vendor-clipfarm.mjs --clone`];
+  if (!existsSync(target)) return [`${folder} is missing from this checkout`];
   const expected = manifest.files && typeof manifest.files === "object" ? manifest.files : {};
   const expectedPaths = Object.keys(expected).sort();
   if (expectedPaths.length === 0) faults.push("manifest lists no files; the vendoring run has not stamped it yet");
@@ -95,16 +94,6 @@ export function verifyVendor({ root = ROOT, manifest = readManifest(root) } = {}
     if (!existsSync(join(target, required))) faults.push(`${folder}/${required} is missing`);
   }
   return faults;
-}
-
-function cloneAt(repo, commit) {
-  const dir = mkdtempSync(join(tmpdir(), "clipfarm-vendor-"));
-  const run = (args) => execFileSync("git", args, { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-  run(["init", "--quiet"]);
-  run(["remote", "add", "origin", repo]);
-  run(["fetch", "--quiet", "--depth", "1", "origin", commit]);
-  run(["checkout", "--quiet", "FETCH_HEAD"]);
-  return dir;
 }
 
 /** Copy a clipfarm checkout into `folder` and stamp the manifest. */
@@ -145,18 +134,6 @@ function main(argv = process.argv.slice(2)) {
     );
     return 0;
   }
-  if (argv.includes("--clone")) {
-    const scratch = cloneAt(manifest.repo, manifest.commit);
-    try {
-      const next = vendor({ source: scratch, manifest });
-      console.log(
-        `vendor-clipfarm: copied ${next.count} files (${next.bytes} bytes) from ${manifest.repo} at ${manifest.commit} into ${next.folder}`,
-      );
-      return 0;
-    } finally {
-      rmSync(scratch, { recursive: true, force: true });
-    }
-  }
   const fromIndex = argv.indexOf("--from");
   if (fromIndex >= 0) {
     const source = argv[fromIndex + 1];
@@ -168,8 +145,8 @@ function main(argv = process.argv.slice(2)) {
     console.log(`vendor-clipfarm: copied ${next.count} files from ${source} into ${next.folder}`);
     return 0;
   }
-  console.log(`clipfarm pin: ${manifest.repo} @ ${manifest.commit} -> ${manifest.folder} (${manifest.licence})`);
-  console.log("usage: node scripts/vendor-clipfarm.mjs --clone | --from DIR | --check");
+  console.log(`clipfarm pin: ${manifest.commit} -> ${manifest.folder} (${manifest.licence})`);
+  console.log("usage: node scripts/vendor-clipfarm.mjs --check");
   return 0;
 }
 
