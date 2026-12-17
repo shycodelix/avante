@@ -32,6 +32,7 @@ export * from "./artifacts.js";
 export * from "./sandbox.js";
 export * from "./netcode.js";
 export * from "./creator-tools.js";
+export * from "./outreach-tools.js";
 export * from "./video-edit.js";
 // `media-compute` already owns the type name `Signal` (a sample array), so the
 // model's typed event is exported by name here and by type from `./model`.

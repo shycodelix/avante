@@ -65,6 +65,7 @@ export * from "./sandbox.js";
 export * from "./world-absorb.js";
 export * from "./netcode.js";
 export * from "./creator-tools.js";
+export * from "./outreach-tools.js";
 export * from "./editor-tools.js";
 export * from "./asset-maps.js";
 export * from "./video-edit.js";

@@ -395,6 +395,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 22a1d65c9eeb61b560cf3b1782a0c8d553d54333 under vendor/godot-ci. Export checklist and headless export planning adapted independently into scripts/godot-ci-check.mjs; no new workflow added and no vendor code copied into Avante MIT source.
 
+### AbdelftahZowail/Quickly
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/AbdelftahZowail/Quickly/df59cb62bb22ea983b66c5e33489da930c4427c7/LICENSE
+- Source: https://github.com/AbdelftahZowail/Quickly
+- Copyright: Copyright (c) 2025 Quickly Contributors
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at df59cb62bb22ea983b66c5e33489da930c4427c7 under vendor/quickly. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
+
 ### AICommand
 
 - Licence: Unlicense
@@ -435,6 +445,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 3c17dc8638fe3543fc00b3de0ae338652eae4ac6 under vendor/creator-analytics. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.
 
+### Bhanuteja005/openprospect
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/Bhanuteja005/openprospect/6c11160dadfbc826c17dfcb0022ad16b8ed46a44/LICENSE
+- Source: https://github.com/Bhanuteja005/openprospect
+- Copyright: Copyright (c) 2026 OpenProspect contributors
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 6c11160dadfbc826c17dfcb0022ad16b8ed46a44 under vendor/openprospect. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
+
 ### BilalTariq01/instagram-analytics-mcp
 
 - Licence: MIT
@@ -444,6 +464,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 82c3017c52915b71fa884ef789edeea86364bbb8 under vendor/instagram-analytics-mcp. Creator-talent toolkit wiring in creator-tools.js and ava-creators.mjs reports one plain line when the optional Meta token is missing; no vendor code copied into Avante MIT source.
+
+### Channel-Wise/outreach-wise
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/Channel-Wise/outreach-wise/36e91b262f568104ce9bf29479bc28d154fde5bb/LICENSE
+- Source: https://github.com/Channel-Wise/outreach-wise
+- Copyright: Copyright (c) 2026 Channel Wise
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 36e91b262f568104ce9bf29479bc28d154fde5bb under vendor/outreach-wise. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
 
 ### Chopify
 
@@ -495,6 +525,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only.
 
+### contactout/campaigns
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/contactout/campaigns/feceec7cf31839d81d56669a74b3e664956b3c0d/LICENSE
+- Source: https://github.com/contactout/campaigns
+- Copyright: Copyright (c) 2026 ContactOut
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at feceec7cf31839d81d56669a74b3e664956b3c0d under vendor/campaigns. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
+
 ### disit-tech/viral-scout
 
 - Licence: MIT
@@ -504,6 +544,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 005598a007e81664fcb8b017fae74f5dc2cd2253 under vendor/viral-scout. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.
+
+### eracle/OpenOutreach
+
+- Licence: Apache-2.0
+- Licence text: https://raw.githubusercontent.com/eracle/OpenOutreach/4e1b6464e67795e544f2b23269daa8adcd81cd46/LICENCE.md
+- Source: https://github.com/eracle/OpenOutreach
+- Copyright: OpenOutreach contributors; Apache License 2.0
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 4e1b6464e67795e544f2b23269daa8adcd81cd46 under vendor/openoutreach. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
 
 ### FirstGearGames/FishNet
 
@@ -555,6 +605,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 3a33ea7191a9cece395eb572ee6136643b3c2a80 in vendor/infinigen with its BSD-3-Clause LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Blender not installed, build skipped; submodules not fetched. No file copied into Avante MIT source.
 
+### krayin/laravel-crm
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/krayin/laravel-crm/d8f56150214ac5f89f3f6f5fc10e9254e84ec567/LICENSE
+- Source: https://github.com/krayin/laravel-crm
+- Copyright: Copyright 2010-2025, Webkul Software
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at d8f56150214ac5f89f3f6f5fc10e9254e84ec567 under vendor/laravel-crm. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
+
 ### LumixEngine
 
 - Licence: MIT
@@ -564,6 +624,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Vendored whole at commit b4490031ca9b5e39463a2d86599fec187c60eaff in vendor/lumix-engine with its MIT LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: premake5/Vulkan toolchain not installed, build skipped. No file copied into Avante MIT source.
+
+### Makeph/coldforge
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/Makeph/coldforge/2cb96aa98c8e15ceb1cdce19b116e5da610978be/LICENSE
+- Source: https://github.com/Makeph/coldforge
+- Copyright: Copyright (c) 2026 Makeph
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 2cb96aa98c8e15ceb1cdce19b116e5da610978be under vendor/coldforge. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
 
 ### marian42/wavefunctioncollapse
 

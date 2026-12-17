@@ -1,0 +1,63 @@
+{% from "_macros.html" import icon, logo, csrf, theme_attrs, theme_head with context %}<!doctype html>
+<html lang="en" {{ theme_attrs() }}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  {{ theme_head() }}
+  <title>{% block title %}{% endblock %} · Outreach Wise</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">{{ logo() }}<div><strong>Outreach Wise</strong><span>by Channel Wise</span></div></a>
+    <nav class="nav">
+      {% set nav = [
+        ("dashboard", "Dashboard", "dashboard", ["dashboard"]),
+        ("leads", "Leads", "leads", ["leads", "lead", "lead_lists", "lead_list"]),
+        ("campaign_list", "Campaigns", "campaigns", ["campaign_list", "campaign", "campaign_preview"]),
+        ("template_list", "Templates", "templates", ["template_list"]),
+        ("emails", "Emails", "mail", ["emails"]),
+        ("activity", "Activity", "activity", ["activity"]),
+        ("suppressions", "Suppressions", "suppressions", ["suppressions"]),
+        ("settings_page", "Settings", "settings", ["settings_page"]),
+      ] %}
+      {% if settings and settings.ai_enabled %}
+        {% set nav = nav[:4] + [
+          ("playbook_list", "Playbooks", "sparkle", ["playbook_list", "playbook_new", "playbook_create", "playbook_edit", "playbook_save"]),
+          ("review", "Review", "review", ["review"]),
+        ] + nav[4:] %}
+      {% endif %}
+      {% for endpoint, label, icon_name, active in nav %}
+        <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint in active }}">{{ icon(icon_name) }}{{ label }}{% if endpoint == "review" and ai_waiting %}<span class="nav-count">{{ ai_waiting }}</span>{% endif %}</a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-foot">
+      {% if settings.sending_paused %}<span class="badge warn">Sending paused</span>{% elif inbox_count %}<span class="badge good">{{ inbox_count }} inbox{{ 'es' if inbox_count != 1 }} connected</span>{% else %}<span class="badge">No inbox connected</span>{% endif %}
+      <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="btn ghost sm">{{ icon("logout") }}Log out</button></form>
+    </div>
+  </aside>
+
+  <main class="main">
+    {% if settings.sending_paused %}
+      <div class="banner warn">{{ icon("pause") }}<span class="grow">All sending is paused. No email (live or dry run) goes out until you resume.</span>
+        <form method="post" action="{{ url_for('toggle_pause') }}">{{ csrf() }}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn sm">{{ icon("play") }}Resume sending</button></form>
+      </div>
+    {% endif %}
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ icon("check" if category == "success" else "alert" if category == "error" else "info") }}<span>{{ message }}</span></div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+{# Every table in the app: sorting, row details, column picker, motion. After page scripts, so
+   tables they draw are enhanced too. #}
+<script src="{{ url_for('static', filename='tables.js') }}"></script>
+</body>
+</html>

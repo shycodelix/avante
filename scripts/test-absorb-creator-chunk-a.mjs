@@ -71,7 +71,7 @@ function seeded(seed) {
 
 test("licence gate: chunk A URLs, full commits and pinned licences verify offline", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 77);
+  assert.equal(ABSORB_LINK_COUNT, 85);
   assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
   assert.match(ledger.brief, /creator discovery and analytics chunk A \(links 71–77/);
   assert.match(ledger.brief, /R-128 \(networking and Godot CI chunk C, links 68–70\)/);
@@ -106,8 +106,8 @@ test("licence gate: chunk A URLs, full commits and pinned licences verify offlin
   }
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
-  assert.match(generated, /- Links: 77/);
-  assert.match(generated, /- Whole vendor trees: 17/);
+  assert.match(generated, /- Links: 85/);
+  assert.match(generated, /- Whole vendor trees: 24/);
   for (const item of CHUNK) {
     assert.ok(generated.includes(`https://github.com/${item.repo}`), `${item.repo} URL is in the generated doc`);
     assert.ok(generated.includes(item.commit), `${item.repo} full commit is in the generated doc`);
@@ -116,7 +116,7 @@ test("licence gate: chunk A URLs, full commits and pinned licences verify offlin
 
 test("whole vendor trees: four MIT parts keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 23);
+  assert.equal(vendorRegistry.repos.length, 30);
   for (const item of VENDORED) {
     const entry = vendorRegistry.repos.find((repo) => repo.name === item.name);
     const row = ledger.rows.find((entryRow) => entryRow.link === item.link);
@@ -141,7 +141,7 @@ test("whole vendor trees: four MIT parts keep own licences, provenance and notic
     assert.equal(vendorRegistry.repos.some((entry) => entry.name === item.name || entry.repo.endsWith(`/${item.repo}`)), false);
     assert.equal(licences.entries.some((entry) => entry.source === `https://github.com/${item.repo}`), false);
   }
-  assert.equal(licences.entries.length, 68);
+  assert.equal(licences.entries.length, 75);
   assert.deepEqual(verifyVendorRepos({ root: ROOT, registry: vendorRegistry }), []);
   assert.deepEqual(checkAbsorb(), []);
 });

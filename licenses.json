@@ -949,6 +949,118 @@
       "paths": [
         "vendor/instagram-analytics-mcp/"
       ]
+    },
+    {
+      "id": "laravel-crm",
+      "name": "krayin/laravel-crm",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://raw.githubusercontent.com/krayin/laravel-crm/d8f56150214ac5f89f3f6f5fc10e9254e84ec567/LICENSE",
+      "source": "https://github.com/krayin/laravel-crm",
+      "copyright": "Copyright 2010-2025, Webkul Software",
+      "modified": false,
+      "added": "2026-12-17",
+      "optIn": true,
+      "note": "Whole opt-in tree at d8f56150214ac5f89f3f6f5fc10e9254e84ec567 under vendor/laravel-crm. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/laravel-crm/"
+      ]
+    },
+    {
+      "id": "outreach-wise",
+      "name": "Channel-Wise/outreach-wise",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://raw.githubusercontent.com/Channel-Wise/outreach-wise/36e91b262f568104ce9bf29479bc28d154fde5bb/LICENSE",
+      "source": "https://github.com/Channel-Wise/outreach-wise",
+      "copyright": "Copyright (c) 2026 Channel Wise",
+      "modified": false,
+      "added": "2026-12-17",
+      "optIn": true,
+      "note": "Whole opt-in tree at 36e91b262f568104ce9bf29479bc28d154fde5bb under vendor/outreach-wise. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/outreach-wise/"
+      ]
+    },
+    {
+      "id": "quickly",
+      "name": "AbdelftahZowail/Quickly",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://raw.githubusercontent.com/AbdelftahZowail/Quickly/df59cb62bb22ea983b66c5e33489da930c4427c7/LICENSE",
+      "source": "https://github.com/AbdelftahZowail/Quickly",
+      "copyright": "Copyright (c) 2025 Quickly Contributors",
+      "modified": false,
+      "added": "2026-12-17",
+      "optIn": true,
+      "note": "Whole opt-in tree at df59cb62bb22ea983b66c5e33489da930c4427c7 under vendor/quickly. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/quickly/"
+      ]
+    },
+    {
+      "id": "openprospect",
+      "name": "Bhanuteja005/openprospect",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://raw.githubusercontent.com/Bhanuteja005/openprospect/6c11160dadfbc826c17dfcb0022ad16b8ed46a44/LICENSE",
+      "source": "https://github.com/Bhanuteja005/openprospect",
+      "copyright": "Copyright (c) 2026 OpenProspect contributors",
+      "modified": false,
+      "added": "2026-12-17",
+      "optIn": true,
+      "note": "Whole opt-in tree at 6c11160dadfbc826c17dfcb0022ad16b8ed46a44 under vendor/openprospect. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/openprospect/"
+      ]
+    },
+    {
+      "id": "coldforge",
+      "name": "Makeph/coldforge",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://raw.githubusercontent.com/Makeph/coldforge/2cb96aa98c8e15ceb1cdce19b116e5da610978be/LICENSE",
+      "source": "https://github.com/Makeph/coldforge",
+      "copyright": "Copyright (c) 2026 Makeph",
+      "modified": false,
+      "added": "2026-12-17",
+      "optIn": true,
+      "note": "Whole opt-in tree at 2cb96aa98c8e15ceb1cdce19b116e5da610978be under vendor/coldforge. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/coldforge/"
+      ]
+    },
+    {
+      "id": "openoutreach",
+      "name": "eracle/OpenOutreach",
+      "kind": "code",
+      "licence": "Apache-2.0",
+      "licenceUrl": "https://raw.githubusercontent.com/eracle/OpenOutreach/4e1b6464e67795e544f2b23269daa8adcd81cd46/LICENCE.md",
+      "source": "https://github.com/eracle/OpenOutreach",
+      "copyright": "OpenOutreach contributors; Apache License 2.0",
+      "modified": false,
+      "added": "2026-12-17",
+      "optIn": true,
+      "note": "Whole opt-in tree at 4e1b6464e67795e544f2b23269daa8adcd81cd46 under vendor/openoutreach. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/openoutreach/"
+      ]
+    },
+    {
+      "id": "campaigns",
+      "name": "contactout/campaigns",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://raw.githubusercontent.com/contactout/campaigns/feceec7cf31839d81d56669a74b3e664956b3c0d/LICENSE",
+      "source": "https://github.com/contactout/campaigns",
+      "copyright": "Copyright (c) 2026 ContactOut",
+      "modified": false,
+      "added": "2026-12-17",
+      "optIn": true,
+      "note": "Whole opt-in tree at feceec7cf31839d81d56669a74b3e664956b3c0d under vendor/campaigns. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/campaigns/"
+      ]
     }
   ]
 }

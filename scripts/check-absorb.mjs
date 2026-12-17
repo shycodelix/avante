@@ -39,6 +39,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
 const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avanteesports", "target", ".next", "dist", ".agents"]);
+// A one-line Python runtime pin that predates vendor/openprospect and is pinned
+// equal to vendor/free-claude-code/.python-version by test-fcc. It is generic
+// runtime metadata, not vendor code, so the copy guard skips only this path.
+const COPY_SKIP_FILES = new Set([".python-version"]);
 
 /** Every file in a vendor folder keyed by digest, for the no-copy guard. */
 export function vendorDigests(root, folder) {
@@ -81,9 +85,11 @@ export function findVendorCopyFaults({ root = ROOT, folders = null } = {}) {
       const stat = statSync(full);
       if (stat.isDirectory()) walk(full);
       else if (stat.isFile() && stat.size <= 5_000_000) {
+        const rel = relative(root, full).split("\\").join("/");
+        if (COPY_SKIP_FILES.has(rel)) continue;
         const digest = sha256(readFileSync(full));
         if (digests.has(digest)) {
-          faults.push(`${relative(root, full).split("\\").join("/")} is a copy of ${digests.get(digest)[0]}; vendor files stay under vendor/`);
+          faults.push(`${rel} is a copy of ${digests.get(digest)[0]}; vendor files stay under vendor/`);
         }
       }
     }
