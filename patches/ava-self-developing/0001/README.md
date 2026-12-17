@@ -1,7 +1,7 @@
 # ava-self-developing/0001 — structured user lessons, stale review and approval-gated self-improvement
 
-Base SHA: `fe9aac17fe59097d23d48b54eb91c79c0cd38eed` (`fe9aac17f`, the R-135 claim commit).
-Content head: `23e2a14314e478699dfe021ca480f82f4e409666` (`23e2a1431`).
+Base SHA: `c2a93ed9e8749e8bbf42e7c9908c951117c14448` (`c2a93ed9e`, after the R-135 claim and rebuild).
+Content head: `c26a7b04fed18321a799e124b49e3885f4c007ca` (`c26a7b04f`).
 
 Apply from a clean checkout at the base SHA:
 
@@ -9,7 +9,7 @@ Apply from a clean checkout at the base SHA:
 git apply patches/ava-self-developing/0001/0001-ava-self-developing.patch
 ```
 
-The pass adds **1,538 lines and removes 111** across 26 files, including the
+The pass adds **1,536 lines and removes 110** across 25 files, including the
 rebuilt `packages/avante-embedded/` copies; without the embedded copies the
 source, scripts, docs and tests add **1,106 lines and remove 66** across 18
 files. The patch and this README are not counted in those numbers. The change

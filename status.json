@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "23e2a1431",
-    "subject": "feat(ava): structured lessons, stale review and approval-gated self-improvement"
+    "head": "7325eedb7",
+    "subject": "chore(tracker): complete R-135 with patch set"
   },
   "run": {
     "last": ""
@@ -83,7 +83,7 @@
       "next": ""
     }
   ],
-  "generated": "2026-12-17T08:22:35.291Z",
+  "generated": "2026-12-17T08:27:06.686Z",
   "thread": [
     {
       "who": "andy",
