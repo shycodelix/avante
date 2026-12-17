@@ -110,4 +110,9 @@ export declare function formatCutRange(start: number | null | undefined, end: nu
 export declare function normalizePlan(plan: unknown): EdlNormalizedPlan;
 export declare function diffPlans(beforePlan: unknown, afterPlan: unknown): EdlDiff;
 export declare function formatPlanLines(plan: unknown): string[];
+export declare function updateCutRange(
+  plan: Record<string, unknown>,
+  index: number,
+  range: { start?: number | null; end?: number | null },
+): Record<string, unknown>;
 export declare function createEdlHistory(options?: EdlHistoryOptions): EdlHistory;

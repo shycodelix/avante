@@ -205,6 +205,25 @@ html, body {
   .desk[data-pixel="8bit"] { padding: 12px 8px; }
 }
 
+/* Clip editor card: shortcut hints sit where the plan is edited. */
+.ava-editor-cuts { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.ava-editor-cuts button, .ava-editor-shortcuts kbd {
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  padding: 3px 6px;
+  font: inherit;
+  font-family: var(--font-micro), monospace;
+  font-size: 9px;
+  box-shadow: 2px 2px 0 var(--px-ink);
+  cursor: pointer;
+}
+.ava-editor-cuts button[aria-pressed="true"] { background: var(--px-tang); }
+.ava-editor-shortcuts { display: grid; gap: 3px; margin-top: 8px; }
+.ava-editor-shortcuts div { display: flex; gap: 6px; align-items: baseline; font-size: 11px; }
+.ava-editor-shortcuts kbd { cursor: default; }
+
 /* Every panel change gets motion; it is never reduced. */
 .ava-left { display: grid; gap: 10px; align-content: start; }
 .ava-tabs { display: grid; gap: 6px; margin-bottom: 2px; }

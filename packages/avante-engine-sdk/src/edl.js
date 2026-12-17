@@ -287,6 +287,60 @@ export function diffPlans(beforePlan, afterPlan) {
   };
 }
 
+/**
+ * Change one cut's source in/out in the real plan JSON shape (edit-plan-v1,
+ * clipfarm project or cuts[]) and return a new plan. Does not touch other cuts
+ * or fields, and keeps the existing timing key names.
+ */
+export function updateCutRange(plan, index, { start, end } = {}) {
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) {
+    throw new Error("edl: a plan must be a JSON object");
+  }
+  const cutIndex = Number(index);
+  let list = null;
+  let kind = "cuts";
+  if (Array.isArray(plan.shots)) {
+    list = plan.shots;
+    kind = "edit-plan-v1";
+  } else if (Array.isArray(plan.clips)) {
+    list = plan.clips;
+    kind = "clipfarm-project";
+  } else if (Array.isArray(plan.cuts)) {
+    list = plan.cuts;
+    kind = "cuts";
+  }
+  if (!list) throw new Error("edl: plan has no cuts to edit");
+  if (!Number.isInteger(cutIndex) || cutIndex < 1 || cutIndex > list.length) {
+    throw new RangeError(`edl: cut ${index} is out of range 1..${list.length}`);
+  }
+  const next = clonePlan(plan);
+  const target = (kind === "edit-plan-v1" ? next.shots : kind === "clipfarm-project" ? next.clips : next.cuts)[cutIndex - 1];
+  let keys = ["sourceIn", "sourceOut"];
+  if (kind === "edit-plan-v1") keys = ["startS", "endS"];
+  else if (kind === "clipfarm-project") keys = ["start", "end"];
+  else {
+    const pairs = [["sourceIn", "sourceOut"], ["inS", "outS"], ["startS", "endS"], ["in", "out"], ["start", "end"]];
+    const found = pairs.find(([a, b]) => Object.prototype.hasOwnProperty.call(target, a) || Object.prototype.hasOwnProperty.call(target, b));
+    if (found) keys = found;
+  }
+  const existing = normalizePlan(plan).cuts[cutIndex - 1];
+  if (start !== undefined && start !== null) {
+    const value = Number(start);
+    if (!Number.isFinite(value) || value < 0) throw new Error("edl: start must be a non-negative number");
+    target[keys[0]] = value;
+  } else if (!Object.prototype.hasOwnProperty.call(target, keys[0]) && existing.sourceIn !== null) {
+    target[keys[0]] = existing.sourceIn;
+  }
+  if (end !== undefined && end !== null) {
+    const value = Number(end);
+    if (!Number.isFinite(value) || value < 0) throw new Error("edl: end must be a non-negative number");
+    target[keys[1]] = value;
+  } else if (!Object.prototype.hasOwnProperty.call(target, keys[1]) && existing.sourceOut !== null) {
+    target[keys[1]] = existing.sourceOut;
+  }
+  return next;
+}
+
 /** A readable cut list for the CLI `plan` command. */
 export function formatPlanLines(plan) {
   const view = normalizePlan(plan);

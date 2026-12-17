@@ -235,6 +235,79 @@ a fake clipfarm executable.
 There is no speed target for this pass and no speed claim is made: it adds
 visibility and undo, not throughput.
 
+## Editor keyboard shortcuts (R-013 #43)
+
+What existed before this pass, checked in the repo:
+
+- The Avante Desktop OS and CLI had **no** editor key handling: the Desktop
+  preview only showed the pipeline, and the CLI is command-driven.
+- The vendored clipfarm Rust app (`vendor/clipfarm/crates/clipfarm-app`) has
+  `Cmd/Ctrl+E` to render the selected clip (`start_export`) and `Cmd/Ctrl+Z` /
+  `Shift+Cmd/Ctrl+Z` undo/redo, gated by `wants_keyboard_input()`. It also has
+  `K/R` for keep/reject, `C`, arrows, `Alt+arrows`, `Cmd/Ctrl+1…4`, `Esc`,
+  `Cmd/Ctrl+K/F/N/R` and `?`. It has **no** `J`, `L`, `I`, `O` or `Space`
+  transport handling; `K` is keep, not pause; in/out are sliders and a frame
+  strip, not `I/O`; and it has no video playback (only a frame preview strip).
+  It could not be built or run in this VM because `cargo` is missing.
+
+What this pass adds (`packages/avante-engine-sdk/src/editor-shortcuts.js`,
+`./editor-shortcuts` export, `types/editor-shortcuts.d.ts`), wired to the real
+plan/EDL history and drawn in the Desktop **Clip editor** card:
+
+| shortcut | action |
+|---|---|
+| `J` | play reverse; each further press doubles speed up to 8x (`-1x` → `-2x` → `-4x` → `-8x`); from forward play starts at `-1x` |
+| `K` | pause |
+| `L` | play forward; each further press doubles speed up to 8x (`1x` → `2x` → `4x` → `8x`); from reverse play starts at `1x` |
+| `I` | set the current clip's in point to the playhead (clamped to stay before the out point) |
+| `O` | set the current clip's out point to the playhead (clamped after the in point and inside source duration when known) |
+| `Space` | play forward at 1x, or pause when playing |
+| `Cmd/Ctrl+E` | run the export handler with the current plan, clip, playhead, in/out and range; no handler says `export: no export handler connected` |
+| `Cmd/Ctrl+Z` | undo the last plan edit through the same EDL history and show its diff lines |
+| `Shift+Cmd/Ctrl+Z` / `Ctrl+Y` | redo |
+
+- **Typing guard**: `isTypingTarget` refuses input, textarea, select and
+  contenteditable targets (and IME composing/repeat events).
+  `attachEditorKeys` calls `preventDefault()` only for handled shortcuts and
+  never for typing targets.
+- **Real plan edits**: `I`/`O` call `updateCutRange` from `edl.js` for
+  clipfarm project JSON (`start`/`end`), edit-plan-v1 (`startS`/`endS`) and
+  `cuts[]` (`sourceIn`/`sourceOut` and the other timing key pairs), inside
+  `history.edit("in-point" | "out-point", ...)`. Other clips and fields stay
+  unchanged; a no-op adds no history step and prints `no changes`.
+- **Transport**: `tick(atMs)` advances the playhead by `rate × elapsed`
+  seconds using the injected clock, clamps at the clip in/out and stops at the
+  boundary. It owns editor state only: it does not decode or draw video frames.
+- **On screen**: `examples/ava-desktop` adds a **Clip editor** card
+  (`#clip-editor`) with the current cut, transport/playhead, in/out range,
+  undo/redo state, last diff lines, export line and the shortcut hint list
+  (`#editor-shortcuts`, from `EDITOR_SHORTCUT_HINTS` / `desktopView().editorShortcuts`).
+  A `keydown` listener on `document` is attached with `attachEditorKeys`; the
+  card shows the state and the hints where the user edits.
+
+What ran for real here: the key handler, transport clock, in/out edits, EDL
+history undo/redo, export callback and typing guard ran over real plan JSON in
+Node. The preview HTML/JS/CSS wiring is asserted at source level, but no
+browser session opened the page in this VM. No media player, clipfarm binary or
+ffmpeg exists here, so no real frames played and no render ran; `Cmd/Ctrl+E`
+ran the export callback (the preview handler records an export request and
+says it is preview only). On a real desktop host the host passes its own
+`onExport` and can draw frames from `snapshot().playhead`.
+
+There is no speed target for this pass and no speed claim is made.
+
+Invariants and proofs (`scripts/test-editor-shortcuts.mjs`):
+
+| invariant | proof |
+|---|---|
+| Shuttle rates are only 0, ±1, ±2, ±4, ±8 and repeated J/L speed up then cap | J/K/L/Space test and 80-round property test |
+| Playback advances by rate × elapsed time, stays inside the current clip and stops at the boundary | J/K/L test with fake clock and 80-round property test |
+| I/O set the current clip's in/out at the real playhead, keep in < out, edit only that clip and go through EDL undo/redo with diff lines | I/O test, clamping/shape test, shared-history test |
+| Cmd/Ctrl+E runs the export handler with the real plan/current clip/playhead/range, and no handler says so | export test (Cmd, Ctrl, missing handler, handler throws) |
+| No shortcut fires in input, textarea, select or contenteditable or on repeat/composing events | typing-guard test and `attachEditorKeys` test with a fake event target |
+| Shortcut hints show in the editor UI and Desktop model | `editorView`/`desktopView` test plus HTML/JS/CSS source assertions |
+| Existing vendored Rust state is reported honestly | source assertions: Cmd/Ctrl+E and Cmd/Ctrl+Z exist; J/L/I/O/Space handling is absent; K is keep |
+
 ## Speed
 
 There is no speed target for this pass and no speed claim is made: this pass

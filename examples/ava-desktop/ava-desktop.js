@@ -4,6 +4,7 @@
 
 import { DESKTOP_TABS, desktopView } from "../../packages/avante-engine-sdk/src/ava-desktop.js";
 import { VIDEO_SKILL_BOT } from "../../packages/avante-engine-sdk/src/video-edit.js";
+import { attachEditorKeys, createClipEditor, editorView } from "../../packages/avante-engine-sdk/src/editor-shortcuts.js";
 
 const NOW = Date.parse("2026-12-16T12:00:00+08:00");
 
@@ -83,6 +84,21 @@ const CHANGES = [
   { path: "src/ava-voice.js", additions: 2, deletions: 1, patch: DIFF.patch },
   { path: "scripts/test-ava-hermes.mjs", additions: 18, deletions: 0, patch: "+test(\"a new case\");" },
 ];
+
+const EDITOR_PLAN = {
+  name: "Podcast",
+  media: { duration: 120 },
+  clips: [
+    { id: "c1", start: 12.4, end: 18.0, title: "One", caption: "cap one", hashtags: ["a"], settings: { quality: "balanced" } },
+    { id: "c2", start: 18.0, end: 24.0, title: "Two", caption: "cap two", hashtags: ["b"], settings: { quality: "balanced" } },
+    { id: "c3", start: 31.0, end: 38.0, title: "Three", caption: "cap three", hashtags: ["c"], settings: { quality: "balanced" } },
+  ],
+};
+
+const EDITOR = createClipEditor({
+  plan: EDITOR_PLAN,
+  onExport: ({ cutIndex, range }) => ({ ok: true, line: `export requested: cut ${cutIndex} ${range} (preview only; no renderer here)` }),
+});
 
 let tab = "sessions";
 let query = "";
@@ -341,6 +357,16 @@ function render() {
     row.textContent = line;
     return row;
   }));
+  $("editor-shortcuts").replaceChildren(...view.editorShortcuts.map((shortcut) => {
+    const row = document.createElement("div");
+    const keys = document.createElement("kbd");
+    keys.textContent = shortcut.keys;
+    const action = document.createElement("span");
+    action.textContent = shortcut.action;
+    row.append(keys, action);
+    return row;
+  }));
+  renderEditor();
   $("status-bar").textContent = view.statusBar.line;
   document.querySelector(".ava-statusbar").title = view.fullAccess.status;
 
@@ -354,6 +380,40 @@ function render() {
   document.querySelector(".wbar span").textContent = `AVA.EXE — ${DESKTOP_TABS.find((entry) => entry.id === view.tab)?.label || "SESSIONS"}`;
   animatePanels();
 }
+
+function renderEditor() {
+  if (!$("editor-line")) return;
+  const state = EDITOR.snapshot();
+  const view = editorView(state);
+  $("editor-line").textContent = view.line;
+  $("editor-transport").textContent = view.transportLine;
+  $("editor-range").textContent = view.rangeLine;
+  $("editor-undo").textContent = view.undoLine;
+  $("editor-action").textContent = view.actionLine;
+  $("editor-export").textContent = view.exportLine;
+  $("editor-diff").replaceChildren(...view.diffLines.map((line) => {
+    const row = document.createElement("div");
+    row.textContent = line;
+    return row;
+  }));
+  $("editor-cuts").replaceChildren(...state.cuts.map((cut) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `cut ${cut.index} · ${cut.range}`;
+    button.setAttribute("aria-pressed", String(cut.index === state.cutIndex));
+    button.addEventListener("click", () => {
+      EDITOR.selectCut(cut.index);
+      renderEditor();
+    });
+    return button;
+  }));
+}
+
+attachEditorKeys(EDITOR, document, { onChange: () => renderEditor() });
+
+setInterval(() => {
+  if (EDITOR.tick()) renderEditor();
+}, 100);
 
 const search = $("session-search");
 search.addEventListener("input", () => {

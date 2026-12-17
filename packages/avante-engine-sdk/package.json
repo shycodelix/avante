@@ -46,6 +46,7 @@
     "./og-cards": { "types": "./types/og-cards.d.ts", "default": "./src/og-cards.js" },
     "./video-edit": { "types": "./types/video-edit.d.ts", "default": "./src/video-edit.js" },
     "./edl": { "types": "./types/edl.d.ts", "default": "./src/edl.js" },
+    "./editor-shortcuts": { "types": "./types/editor-shortcuts.d.ts", "default": "./src/editor-shortcuts.js" },
     "./netcode": { "types": "./types/netcode.d.ts", "default": "./src/netcode.js" },
     "./creator-tools": { "types": "./types/creator-tools.d.ts", "default": "./src/creator-tools.js" },
     "./outreach-tools": { "types": "./types/outreach-tools.d.ts", "default": "./src/outreach-tools.js" },

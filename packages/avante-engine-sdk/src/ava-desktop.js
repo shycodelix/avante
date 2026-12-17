@@ -20,6 +20,7 @@ import { machineSelector } from "./local-lane.js";
 import { manilaStamp, nextCronSlot } from "./reminders.js";
 import { desktopSkillList } from "./skills.js";
 import { videoMetricsLine, videoPlanLine } from "./video-edit.js";
+import { EDITOR_SHORTCUT_HINTS } from "./editor-shortcuts.js";
 
 export const DESKTOP_TABS = Object.freeze([
   Object.freeze({ id: "sessions", label: "SESSIONS" }),
@@ -402,6 +403,7 @@ export function desktopView({
     changes: filesChanged,
     filesChanged,
     pipeline: pipelinePanel(videoJobs),
+    editorShortcuts: EDITOR_SHORTCUT_HINTS.map((entry) => ({ ...entry })),
     status: live,
     fullAccess: access,
     machine: machineRow,

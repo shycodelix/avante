@@ -1032,6 +1032,50 @@ claim: this pass adds visibility and undo, not throughput.
   `briefs/R-013-dispositions.md` item 39 is done; `ROADMAP_LEDGER.md` row R-138;
   patch set `patches/r013-039-edl-diff-undo/0001/`.
 
+## R-139 — R-013 #43: editor keyboard shortcuts (done)
+
+Source: Andy's item 43 in `briefs/feedback-pass.md`: "Keyboard shortcuts that
+match editors: `J/K/L`, `I/O`, `Space`, `Cmd/Ctrl+E`. Already asked for - check
+they exist and work." No speed target and no speed claim.
+
+- [x] **Checked existing state**: Avante Desktop/CLI had no editor key handling.
+  The vendored Rust clipfarm app (`vendor/clipfarm/crates/clipfarm-app`) has
+  `Cmd/Ctrl+E` render and `Cmd/Ctrl+Z`/`Shift+Cmd/Ctrl+Z` undo/redo with a
+  keyboard-focus guard, plus K/R keep/reject, C, arrows, Alt+arrows,
+  Cmd/Ctrl+1…4, Esc, Cmd/Ctrl+K/F/N/R and `?`; it has no J/K/L transport, no
+  I/O in/out keys, no Space play/pause (`K` is keep) and no playback. `cargo`
+  is missing in this VM, so the Rust app could not be built or run.
+- [x] **Editor shortcuts module**: `packages/avante-engine-sdk/src/editor-shortcuts.js`
+  (`./editor-shortcuts` export + types) adds `createClipEditor`, `editorView`,
+  `attachEditorKeys`, `isTypingTarget` and `EDITOR_SHORTCUT_HINTS`.
+  `J` plays reverse and repeats speed `1x/2x/4x/8x`; `K` pauses; `L` plays
+  forward and repeats speed `1x/2x/4x/8x`; `Space` toggles play/pause;
+  `I`/`O` set in/out at the real playhead on the current clip via
+  `updateCutRange` inside the shared `createEdlHistory` (`Cmd/Ctrl+Z` and
+  `Shift+Cmd/Ctrl+Z`/`Ctrl+Y` undo/redo with diff lines); `Cmd/Ctrl+E` runs
+  the export handler with the real plan, clip, playhead, in/out and range.
+  Transport ticks by wall time over editor state and clamps at the clip
+  boundary; it does not decode video frames.
+- [x] **Typing guard + on-screen hints**: input, textarea, select and
+  contenteditable targets are refused (also repeat/IME composing);
+  `attachEditorKeys` prevents default only for handled keys. Desktop preview
+  adds a **Clip editor** card (`#clip-editor`) with cut buttons, transport,
+  playhead, in/out range, undo/redo state, diff lines, export line and the
+  shortcut hint list (`#editor-shortcuts`); `desktopView().editorShortcuts`
+  carries the same hints. CSS added for the card.
+- [x] **Tests**: `node --test scripts/test-editor-shortcuts.mjs` 10/10 —
+  actual Rust-state source check, J/K/L/Space transport, 80-round shuttle
+  property, I/O edits + diff lines + undo/redo, clamping and plan shapes,
+  shared history with a plan edit, Cmd/Ctrl+E export handler/no-handler/throw,
+  typing guard, `attachEditorKeys` fake target, editor view + preview markup.
+  No bug fix from an earlier pass, so no fail-before/pass-after bug test. No
+  real media playback, clipfarm binary or ffmpeg ran here; preview UI was not
+  opened in a browser (source assertions only).
+- [x] **Docs, ledger, patch set**: `docs/video-editing.md` lists each
+  shortcut, existing state, invariants and limits;
+  `briefs/R-013-dispositions.md` item 43 is done; `ROADMAP_LEDGER.md` row
+  R-139; patch set `patches/r013-043-editor-shortcuts/0001/`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
