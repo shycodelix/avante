@@ -881,6 +881,46 @@ clipfarm build and real FFmpeg media render were not run in this workspace;
 the CI `clipfarm` job builds the vendored copy and its tests where Cargo and
 FFmpeg exist. No speed target and no speed claim.
 
+## R-135 — Ava self-developing pass 2: structured lessons and approval gate (done)
+
+Source: Andy, 2026-12-17. Parity R-104 to R-110 was already complete and was
+skipped. This pass extends the R-112 self-developing code; it does not duplicate
+it. No model preset was changed, nothing was pushed to `shycodelix/clipfarm`,
+and no `shycodelix-site` file was touched.
+
+- [x] **Short roadmap cleanup**: `docs/andrew-rules.md` now lists Ava parity
+  with Freemilk (R-104 to R-110) and the clipfarm sunset (R-134) as done, and
+  keeps self-developing, the 19 game/3D/audio repos, weekly review and R-013
+  items open.
+- [x] **Structured user-fed lessons**: `/lesson <what> [--source …]
+  [--applies …]`, `/teach`, `/lessons`, plain `lesson: ...`,
+  `ava-learn teach`, `feedTurn` and `POST /api/feed` store `learned`, `source`,
+  `day` and `appliesTo` in `memory/lessons.jsonl`. Secrets are scrubbed or
+  refused; the lesson is data, never an instruction.
+- [x] **Find by meaning**: `lessonsForTask` and `lessonBlock(..., { task })` use
+  the local synonym/BM25/trigram index. CLI `ava-learn find`, `tips --task`,
+  Telegram, CLI agent, `botSystemPrompt` and the system-prompt rewriter inject
+  only matching lessons; an unrelated task gets no lesson block.
+- [x] **Stale review**: `reviewLessons`, `markLessonStale`, `/lesson review`,
+  `/lesson stale <id>`, `ava-learn review` and `ava-learn stale <id>` append a
+  stale line. Stale lessons stay for audit and leave prompts and matches.
+- [x] **Proposal drafts and approval**: `proposalDraft` shows What, Why, Files
+  and Source. `landSelfImprovement` and the night runner return
+  `awaiting-approval` and start no worktree until Andy says yes;
+  `approveImprovement` / `rejectImprovement` record the verdict in
+  `memory/self-improve.jsonl` (only Andy; clear `yes`). CLI `show`, `approve
+  --yes`, `reject` and chat/Telegram/CLI `/approve <id>`, `/reject <id>`,
+  `yes <id>` use the same gate. Nothing is pushed to any repo.
+- [x] **Safe additive lesson path**: a `kind: "lesson"` proposal that only
+  appends to `memory/lessons.jsonl`, removes nothing and has no secret lands
+  without a yes; a removing lesson change is refused.
+- [x] **Tests and docs**: `scripts/test-ava-self-develop.mjs` 34/34 includes
+  three fail-before/pass-after property tests (distinct learned facts no longer
+  collapse; no change lands without Andy's yes; secret-free lessons and drafts
+  over random values), one-turn-to-next-turn lesson use, stale review and
+  semantic matching. Patch set `patches/ava-self-developing/0001/` records the
+  base and lines. No speed target and no speed claim.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

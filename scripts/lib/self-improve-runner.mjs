@@ -145,6 +145,8 @@ export async function nightSelfImprove({
   proposals = null,
   spawn = spawnSync,
   timeoutMs = 30 * 60000,
+  approval = "",
+  approvedBy = "andy",
 } = {}) {
   if (!root) throw new Error("self-improve: root is required");
   if (deadline && Number(now) >= Number(deadline)) {
@@ -182,6 +184,8 @@ export async function nightSelfImprove({
     cap,
     repo: "shycodelix/avante",
     secrets,
+    approval,
+    approvedBy,
     worktreeAdd: impl.worktreeAdd,
     apply: impl.apply,
     runTests: impl.runTests,
@@ -196,13 +200,14 @@ export async function nightSelfImprove({
     if (qs.pending.some((entry) => entry.id === chosen.id)) {
       writeAt(root, IMPROVE_QUEUE_PATH, markImprovementDone(queue, chosen.id, { sha: result.sha, day }));
     }
-  } else if (result.action === "ask") {
-    const nextLedger = `${ledger.trimEnd()}${ledger.trim() ? "\n" : ""}${JSON.stringify({ op: "asked", day, line: result.line })}\n`;
+  } else if (result.action === "ask" || result.action === "awaiting-approval") {
+    const nextLedger = `${ledger.trimEnd()}${ledger.trim() ? "\n" : ""}${JSON.stringify({ op: "asked", day, line: result.line, ...(result.draft ? { proposal: result.draft.id } : {}) })}\n`;
     writeAt(root, SELF_IMPROVE_PATH, nextLedger);
+    if (result.draft) result.askedDraft = result.draft.text;
   }
   return {
     ...result,
-    asked: result.action === "ask" ? result.line : "",
+    asked: result.action === "ask" || result.action === "awaiting-approval" ? result.line : "",
     entry: result.reportEntry || null,
     rulesBlock: ctx.rulesBlock,
     rulesPath: ctx.rulesPath,

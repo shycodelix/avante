@@ -40,6 +40,7 @@ export const systemPromptRewriter = {
         keep = KEEP_TURNS,
         rules = "",
         lessons = "",
+        lessonQuery = "",
       } = {}) {
         if (!SURFACES.includes(surface)) throw new Error(`unknown surface ${surface}`);
         const block = promptBlock(notes, { cap });
@@ -49,7 +50,7 @@ export const systemPromptRewriter = {
         // The user's standing rules and the tips from earlier jobs travel on
         // every turn. Rules come first; lessons are tips, never commands.
         const rulesText = rulesBlock(rules);
-        const lessonText = lessonBlock(lessons);
+        const lessonText = lessonBlock(lessons, lessonQuery ? { task: lessonQuery } : {});
         // One list, then one filter: a named boilerplate phrase is dropped
         // wherever it lands. The old loop walked the lines backwards instead.
         const sections = [

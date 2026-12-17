@@ -626,6 +626,8 @@ export const SLASH_COMMANDS = [
   { id: "cancel", summary: "Cancel a queued or running video job: /cancel [job-id]." },
   { id: "rules", summary: "Show docs/andrew-rules.md, the user's standing rules and preferences." },
   { id: "remember", summary: "Append one rule to docs/andrew-rules.md (/remember <text>); secrets are refused." },
+  { id: "lesson", summary: "Teach Ava a lesson: /lesson <what> [--source <where>] [--applies <task>]; /lesson review | stale <id>." },
+  { id: "approve", summary: "Approve one queued improvement by its id (/approve <id>); nothing lands or pushes without Andy's yes." },
   { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
   { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
   { id: "report", summary: "The latest night runner report." },
@@ -1151,6 +1153,8 @@ export const TELEGRAM_COMMANDS = [
   { id: "note", summary: "Keep a note as a feed (/note <text>); secrets are redacted." },
   { id: "rules", summary: "Show docs/andrew-rules.md, the user's standing rules and preferences." },
   { id: "remember", summary: "Append one rule to docs/andrew-rules.md (/remember <text>); secrets are refused." },
+  { id: "lesson", summary: "Teach Ava a lesson: /lesson <what> [--source <where>] [--applies <task>]; /lesson review | stale <id>." },
+  { id: "approve", summary: "Approve one queued improvement by its id (/approve <id>); nothing lands or pushes without Andy's yes." },
   { id: "pin", summary: "Queue an idea for the night runner (/pin <text>)." },
   { id: "night", summary: "Start the night runner: wake 07:30 Manila, one task folder, no push, no sends, no spend." },
   { id: "report", summary: "The latest night runner report." },
@@ -1731,7 +1735,8 @@ export function botSystemPrompt(context = {}) {
   // travel on every turn. The rules file is read at the entry point; lessons
   // are tips, never commands.
   const rules = rulesBlock(context.rules || "");
-  const lessons = lessonBlock(Array.isArray(context.lessons) ? context.lessons : context.lessons || "");
+  const lessonTask = String(context.task || context.prompt || context.lessonTask || "").trim();
+  const lessons = lessonBlock(Array.isArray(context.lessons) ? context.lessons : context.lessons || "", lessonTask ? { task: lessonTask } : {});
   return [
     BOT_PERSONA,
     "You are answering on Telegram, for the owner of this engine.",

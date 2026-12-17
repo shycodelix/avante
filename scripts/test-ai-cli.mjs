@@ -605,7 +605,7 @@ test("collectResults folds a settled fan-out back into jobs, isolating a failure
 test("the bot's commands are the registry, and a sentence is a prompt, not an error", () => {
   // The merged list (the ava lane pass added /sync, /skills, /plugins and
   // /awake before I did), with each id appearing once.
-  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "ava", "buffy", "model", "status", "edit", "clip", "captions", "reframe", "cancel", "help", "improve", "absorb", "sync", "skills", "research", "pentest", "plugins", "awake", "feed", "learn", "note", "rules", "remember", "pin", "night", "report", "replay", "clear", "reset"]);
+  assert.deepEqual(TELEGRAM_COMMANDS.map((entry) => entry.id), ["start", "ava", "buffy", "model", "status", "edit", "clip", "captions", "reframe", "cancel", "help", "improve", "absorb", "sync", "skills", "research", "pentest", "plugins", "awake", "feed", "learn", "note", "rules", "remember", "lesson", "approve", "pin", "night", "report", "replay", "clear", "reset"]);
   assert.equal(new Set(TELEGRAM_COMMANDS.map((entry) => entry.id)).size, TELEGRAM_COMMANDS.length, "a command appears once");
   const buffy = parseTelegramCommand("/buffy re-record the bench");
   assert.equal(buffy.command, "ava", "the old name resolves to the new one");

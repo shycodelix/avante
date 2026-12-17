@@ -29,6 +29,7 @@ import {
   feedTurn,
   reviewFeed,
 } from "../packages/avante-engine-sdk/src/feeds.js";
+import { LESSONS_JOURNAL_PATH } from "../packages/avante-engine-sdk/src/lessons.js";
 import { ANDREW_RULES_PATH } from "../packages/avante-engine-sdk/src/rules-file.js";
 import { readEntryContext, readIf, writeAt } from "./lib/ava-entry.mjs";
 
@@ -60,16 +61,19 @@ function separator(argv) {
 export function runFeedEntry({ root = ROOT, surface = "cli", text = "", day = "", who = "", secrets = [], input = {} } = {}) {
   const ctx = readEntryContext(root, surface);
   const journal = readIf(root, FEEDS_PATH, "");
+  const lessonsJournal = readIf(root, LESSONS_JOURNAL_PATH, "");
   const out = feedTurn({
     surface,
     text,
     journal,
+    lessons: lessonsJournal,
     day: day || new Date().toISOString().slice(0, 10),
     who,
     secrets,
     rulesText: ctx.rulesText,
   });
   if (out.journal !== journal) writeAt(root, FEEDS_PATH, out.journal);
+  if (typeof out.lessonJournal === "string" && out.lessonJournal !== lessonsJournal) writeAt(root, LESSONS_JOURNAL_PATH, out.lessonJournal);
   const rulesChanged = typeof out.rulesText === "string" && out.rulesText !== ctx.rulesText;
   if (rulesChanged) writeAt(root, ANDREW_RULES_PATH, out.rulesText);
   return {
@@ -93,6 +97,7 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
   const rest = separator(argv).slice(1);
   const ctx = readEntryContext(root, surface);
   let journal = readIf(root, FEEDS_PATH, "");
+  let lessonsJournal = readIf(root, LESSONS_JOURNAL_PATH, "");
   if (verb === "api") {
     let request;
     try {
@@ -102,8 +107,9 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
       stderr(`ava-feed: the API body is not JSON (${error.message})`);
       return 2;
     }
-    const out = feedApiRequest(request, { journal, day, who, rulesText: ctx.rulesText, surface });
+    const out = feedApiRequest(request, { journal, lessons: lessonsJournal, day, who, rulesText: ctx.rulesText, surface });
     if (out.journal !== journal) writeAt(root, FEEDS_PATH, out.journal);
+    if (typeof out.lessonJournal === "string" && out.lessonJournal !== lessonsJournal) writeAt(root, LESSONS_JOURNAL_PATH, out.lessonJournal);
     if (typeof out.rulesText === "string" && out.rulesText !== ctx.rulesText) writeAt(root, ANDREW_RULES_PATH, out.rulesText);
     stdout(JSON.stringify({ status: out.status, ...out.body, surface }, null, 2));
     return out.status >= 200 && out.status < 300 ? 0 : 1;
@@ -164,12 +170,14 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
     surface,
     text: separator(argv).join(" "),
     journal,
+    lessons: lessonsJournal,
     day,
     who,
     secrets: [],
     rulesText: ctx.rulesText,
   });
   if (out.journal !== journal) writeAt(root, FEEDS_PATH, out.journal);
+  if (typeof out.lessonJournal === "string" && out.lessonJournal !== lessonsJournal) writeAt(root, LESSONS_JOURNAL_PATH, out.lessonJournal);
   if (typeof out.rulesText === "string" && out.rulesText !== ctx.rulesText) writeAt(root, ANDREW_RULES_PATH, out.rulesText);
   if (!out.handled) {
     stderr("ava-feed: no feed intent; usage: add | feed | learn | note | review | reject | list | api | \"remember this …\"");

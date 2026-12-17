@@ -1,9 +1,67 @@
-# Ava, self-developing (R-112)
+# Ava, self-developing (R-112, extended by R-135)
 
 Ava takes in what users give her, remembers it with sources, learns from every
 job and proposes and lands small improvements to herself and Avante Engine. This
 pass builds on the night runner that landed at `ee207cd4`; it does not replace
 it.
+
+## R-135 update — structured lessons, stale review and the approval gate
+
+This extends the R-112 code instead of duplicating it.
+
+- **User-fed lessons**: `/lesson <what> [--source <where>] [--applies <task>]`,
+  `/teach`, `/lessons`, the plain message `lesson: ...`, CLI
+  `ava-learn teach "<what>" [--source …] [--applies …]`, and the shared
+  `feedTurn` / `POST /api/feed` path store one line in `memory/lessons.jsonl`.
+  Each lesson has `learned` (what was learned), `source` (where it came from),
+  `day` (the date) and `appliesTo` (what it applies to), plus the older
+  `task/asked/worked/failed/rule` fields for job lessons. Secrets are scrubbed
+  or refused; lessons stay `data: true`, `instruction: false`.
+- **Meaning match**: `lessonsForTask` and `lessonBlock(..., { task })` use the
+  local recall index (synonyms, BM25 and trigrams) to pick live lessons by
+  meaning. The CLI `ava-learn find "<task>"`, `tips --task "<task>"`, Telegram
+  system prompts, the CLI agent system prompt, `botSystemPrompt` and the
+  system-prompt rewriter all inject only the lessons that match the task. An
+  unrelated task gets no lesson block.
+- **Stale review**: `reviewLessons` lists old or unused live lessons;
+  `markLessonStale`, `/lesson stale <id> [reason]`, `/lesson review [days]`,
+  `ava-learn review` and `ava-learn stale <id> [reason]` append a `stale` line.
+  A stale lesson stays in the journal for audit, but leaves prompts, ranking
+  and task matches.
+- **Proposal drafts**: `proposalDraft` turns every proposal into a clear draft
+  with **What**, **Why**, **Files** and the source. `ava-self-improve propose`,
+  `queue`, `show` and `status` print the drafts.
+- **Andy's approval gate**: an engine or Ava change in `landSelfImprovement`
+  returns `action: "awaiting-approval"` with the draft and starts no worktree
+  until Andy says yes. A clear yes is `yes` or `yes <id>`; only Andy can
+  approve or reject. `approveImprovement` / `rejectImprovement` record the
+  verdict in `memory/self-improve.jsonl`. CLI `ava-self-improve approve
+  --proposal file --yes` (or `--id <queue-id> --yes`) and `reject`; chat,
+  Telegram and CLI agent commands `/approve <id>`, `/reject <id>` and
+  `yes <id>` record the same approval. The night runner also stops at
+  `awaiting-approval` until a yes is recorded. **Nothing is pushed to any
+  repo**, and `selfImproveActionAllowed` still refuses `git push`, deploys,
+  sends and spend.
+- **Safe additive lesson exception**: a `kind: "lesson"` proposal that only
+  appends to `memory/lessons.jsonl`, removes nothing and holds no secret is
+  `isSafeAdditiveLesson` and may land without a yes. A lesson change that
+  removes or rewrites lines is refused. Direct `recordLesson` / `/lesson`
+  writes are the same safe additive path.
+- **Rule cleanup**: the short roadmap in `docs/andrew-rules.md` now marks Ava
+  parity with Freemilk (R-104 to R-110) and the clipfarm sunset (R-134) as done
+  and leaves self-developing, 3D/audio absorb, weekly review and the R-013
+  items open.
+
+Proofs added to `scripts/test-ava-self-develop.mjs`: structured lesson from
+every surface, semantic task match and unrelated refusal, a lesson learned in
+one CLI turn used in the next turn's system prompt, draft fields, no landing
+without Andy's yes (including a property test), safe additive lesson exception
+and removal refusal, stale review and exclusion from prompts, secret-free
+lesson/draft property, and a fail-before/pass-after property for distinct
+learned facts with the same task (the old signature ignored `learned` and
+collapsed them). No speed target and no before/after speed claim; this pass
+removes code from the old automatic-land path where the approval gate now
+returns before the worktree, and adds the lesson, draft and approval helpers.
 
 ## 1. Feed intake
 

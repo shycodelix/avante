@@ -18,6 +18,7 @@
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
 import { digest } from "./recall.js";
 import { rulesBlock, rulesCommand } from "./rules-file.js";
+import { lessonCommand } from "./lessons.js";
 
 export const FEEDS_PATH = "memory/feeds.jsonl";
 export const FEED_KINDS = Object.freeze(["message", "link", "document", "repo", "screenshot", "note"]);
@@ -275,6 +276,7 @@ function replyForFeed(feed) {
  */
 export function feedCommand(input = {}, {
   journal = "",
+  lessons = "",
   day = "",
   who = "",
   surface = "telegram",
@@ -283,7 +285,7 @@ export function feedCommand(input = {}, {
   meta = {},
 } = {}) {
   const rules = rulesBlock(rulesText);
-  const base = { handled: false, ok: false, command: "", reply: "", journal, feed: null, rulesRead: Boolean(String(rulesText || "").trim()), rulesBlock: rules };
+  const base = { handled: false, ok: false, command: "", reply: "", journal, lessonJournal: lessons, feed: null, rulesRead: Boolean(String(rulesText || "").trim()), rulesBlock: rules };
   const rulesCmd = rulesCommand(input, { rulesText, secrets, day });
   if (rulesCmd.handled) {
     return {
@@ -293,6 +295,8 @@ export function feedCommand(input = {}, {
       rulesBlock: rulesBlock(rulesCmd.rulesText),
     };
   }
+  const lessonCmd = lessonCommand(input, { journal: lessons, day, surface, who, secrets });
+  if (lessonCmd.handled) return { ...base, ...lessonCmd };
   const parsed = parseFeedCommand(input);
   if (parsed) {
     const { command, arg } = parsed;
@@ -360,9 +364,9 @@ export function feedCommand(input = {}, {
 }
 
 /** The common turn entry for any surface; every surface carries the same rules. */
-export function feedTurn({ surface = "cli", text = "", journal = "", day = "", who = "", secrets = [], rulesText = "", meta = {} } = {}) {
+export function feedTurn({ surface = "cli", text = "", journal = "", lessons = "", day = "", who = "", secrets = [], rulesText = "", meta = {} } = {}) {
   if (!FEED_SURFACES.includes(surface)) throw new Error(`feeds: unknown surface ${surface}`);
-  const out = feedCommand(text, { journal, day, who, surface, secrets, rulesText, meta });
+  const out = feedCommand(text, { journal, lessons, day, who, surface, secrets, rulesText, meta });
   if (out.handled) return { ...out, surface, dataOnly: true, instructionExecuted: false };
   // A plain message handed to feedTurn is a feed too (the user is feeding Ava).
   const words = String(text ?? "").trim();
@@ -415,13 +419,23 @@ export function feedTurn({ surface = "cli", text = "", journal = "", day = "", w
 }
 
 /** A plain HTTP-shaped feed API: GET /api/feed, POST /api/feed, POST /api/feed/review. */
-export function feedApiRequest(request = {}, { journal = "", day = "", who = "", secrets = [], rulesText = "" } = {}) {
+export function feedApiRequest(request = {}, { journal = "", lessons = "", day = "", who = "", secrets = [], rulesText = "" } = {}) {
   const method = String(request.method || "GET").toUpperCase();
   const path = String(request.path || request.url || "/api/feed").replace(/\?.*$/, "");
   const body = request.body && typeof request.body === "object" ? request.body : {};
   const rules = rulesBlock(rulesText);
   const isRulesRoute = /^\/(?:api\/)?rules\/?$/.test(path);
   const commandText = method === "POST" ? String(body.text ?? body.message ?? "").trim() : isRulesRoute ? "/rules" : "";
+  const lessonCmd = lessonCommand(commandText, { journal: lessons, day, surface: "api", who, secrets });
+  if (lessonCmd.handled) {
+    return {
+      status: lessonCmd.ok ? 200 : 400,
+      body: { ok: lessonCmd.ok, command: "lesson", reply: lessonCmd.reply, added: Boolean(lessonCmd.added), lesson: lessonCmd.lesson, lessonFile: "memory/lessons.jsonl" },
+      journal,
+      lessonJournal: lessonCmd.lessonJournal,
+      rulesText,
+    };
+  }
   const rulesCmd = rulesCommand(commandText, { rulesText, secrets, day });
   if (rulesCmd.handled) {
     const nextRules = rulesCmd.rulesText;

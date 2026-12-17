@@ -4,6 +4,9 @@
 
      node scripts/ava-self-improve.mjs propose [--limit 8] [--json]
      node scripts/ava-self-improve.mjs queue --title "Add rule: …" --kind rule --rule "…" [--day …]
+     node scripts/ava-self-improve.mjs show --proposal proposal.json
+     node scripts/ava-self-improve.mjs approve --proposal proposal.json --yes [--day …]
+     node scripts/ava-self-improve.mjs reject --proposal proposal.json [--reason …]
      node scripts/ava-self-improve.mjs status [--day 2026-12-16]
      node scripts/ava-self-improve.mjs check --proposal proposal.json
      node scripts/ava-self-improve.mjs plan --proposal proposal.json
@@ -24,10 +27,14 @@ import {
   IMPROVE_QUEUE_PATH,
   SELF_IMPROVE_PATH,
   SELF_IMPROVE_KINDS,
+  approveImprovement,
   improvementDecision,
+  isApprovalYes,
   landedReportEntries,
   materializeImprovement,
+  proposalDraft,
   proposeImprovements,
+  rejectImprovement,
   queueImprovement,
   queueState,
   selfLedgerState,
@@ -46,7 +53,7 @@ function flag(argv, name, fallback = "") {
 const has = (argv, name) => argv.includes(`--${name}`);
 
 function freeWords(argv) {
-  const valueFlags = new Set(["root", "limit", "day", "title", "kind", "rule", "reason", "source", "proposal"]);
+  const valueFlags = new Set(["root", "limit", "day", "title", "kind", "rule", "reason", "source", "proposal", "id", "approval", "by"]);
   const out = [];
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i].startsWith("--")) {
@@ -60,8 +67,17 @@ function freeWords(argv) {
 
 function readProposal(argv) {
   const file = flag(argv, "proposal", "");
+  const id = flag(argv, "id", "");
+  if (!file && id) return null;
   const raw = file ? readFileSync(file, "utf8") : readFileSync(0, "utf8");
   return JSON.parse(raw);
+}
+
+function proposalFor(argv, queue) {
+  const proposal = readProposal(argv);
+  if (proposal) return proposal;
+  const id = flag(argv, "id", "");
+  return queueState(queue).pending.find((entry) => String(entry.id) === id) || null;
 }
 
 export function selfImproveCli(argv = process.argv.slice(2), { root = ROOT, stdout = console.log, stderr = console.error } = {}) {
@@ -77,13 +93,60 @@ export function selfImproveCli(argv = process.argv.slice(2), { root = ROOT, stdo
       roadmapText: readIf(root, "ROADMAP_LEDGER.md", ""),
       limit: Number(flag(argv, "limit", "8")) || 8,
     });
-    if (has(argv, "json")) stdout(JSON.stringify({ proposals, rulesRead: Boolean(ctx.rulesText.trim()), rulesPath: ctx.rulesPath, rulesBlock: ctx.rulesBlock }, null, 2));
+    if (has(argv, "json")) stdout(JSON.stringify({ proposals, drafts: proposals.map(proposalDraft), rulesRead: Boolean(ctx.rulesText.trim()), rulesPath: ctx.rulesPath, rulesBlock: ctx.rulesBlock }, null, 2));
     else {
       if (!proposals.length) stdout("no improvements proposed");
-      for (const proposal of proposals) stdout(`${proposal.id} · ${proposal.kind} · ${proposal.title}${proposal.needsDecision ? " · needs your decision" : ""} · ${proposal.source}`);
+      for (const proposal of proposals) stdout(proposalDraft(proposal).text);
       stdout(`rules read: ${ctx.rulesPath} (${ctx.rulesPresent ? "present" : "missing"})`);
     }
     return 0;
+  }
+  if (verb === "show") {
+    const proposal = proposalFor(argv, queue);
+    if (!proposal) {
+      stderr("ava-self-improve: usage: show --proposal proposal.json | show --id <queue-id>");
+      return 2;
+    }
+    stdout(has(argv, "json") ? JSON.stringify(proposalDraft(proposal), null, 2) : proposalDraft(proposal).text);
+    return 0;
+  }
+  if (verb === "approve") {
+    const proposal = proposalFor(argv, queue);
+    if (!proposal) {
+      stderr("ava-self-improve: usage: approve --proposal proposal.json --yes");
+      return 2;
+    }
+    const approval = has(argv, "yes") ? "yes" : flag(argv, "approval", "");
+    if (!isApprovalYes(approval, proposal.id)) {
+      stderr('ava-self-improve: approval needs a clear yes (--yes); nothing landed or pushed');
+      return 2;
+    }
+    try {
+      const out = approveImprovement(ledger, { id: proposal.id, approval, by: flag(argv, "by", "andy"), day });
+      if (out.created) writeAt(root, SELF_IMPROVE_PATH, out.text);
+      stdout(`${out.created ? "approved" : "already approved"} ${proposal.id}; nothing is pushed. Run the night step or land it after the full suite passes.`);
+      stdout(proposalDraft(proposal).text);
+      return 0;
+    } catch (error) {
+      stderr(`ava-self-improve: ${error.message}`);
+      return 2;
+    }
+  }
+  if (verb === "reject") {
+    const proposal = proposalFor(argv, queue);
+    if (!proposal) {
+      stderr("ava-self-improve: usage: reject --proposal proposal.json [--reason …]");
+      return 2;
+    }
+    try {
+      const out = rejectImprovement(ledger, { id: proposal.id, by: flag(argv, "by", "andy"), day, reason: flag(argv, "reason", "") });
+      if (out.created) writeAt(root, SELF_IMPROVE_PATH, out.text);
+      stdout(`${out.created ? "rejected" : "already rejected"} ${proposal.id}.`);
+      return 0;
+    } catch (error) {
+      stderr(`ava-self-improve: ${error.message}`);
+      return 2;
+    }
   }
   if (verb === "queue") {
     const title = flag(argv, "title", "") || freeWords(argv).slice(1).join(" ").trim();
@@ -106,6 +169,7 @@ export function selfImproveCli(argv = process.argv.slice(2), { root = ROOT, stdo
     const out = queueImprovement(queue, improvement, { day });
     if (out.created) writeAt(root, IMPROVE_QUEUE_PATH, out.text);
     stdout(out.created ? `queued ${out.id}: ${improvement.title}` : `already queued as ${out.id}`);
+    stdout(proposalDraft(out.improvement).text);
     return 0;
   }
   if (verb === "status") {
@@ -117,9 +181,12 @@ export function selfImproveCli(argv = process.argv.slice(2), { root = ROOT, stdo
         landed: state.landed,
         asked: state.asked,
         failed: state.failed,
+        approved: state.approved,
+        rejected: state.rejected,
         today,
         cap: DAILY_LAND_CAP,
         pending,
+        drafts: pending.map(proposalDraft),
         rulesPath: ctx.rulesPath,
         rulesRead: Boolean(ctx.rulesText.trim()),
         rulesBlock: ctx.rulesBlock,
@@ -130,6 +197,7 @@ export function selfImproveCli(argv = process.argv.slice(2), { root = ROOT, stdo
     stdout(`today ${day}: ${today} of ${DAILY_LAND_CAP} landed change(s) allowed`);
     stdout(`queue: ${pending.length} pending`);
     for (const row of landedReportEntries(ledger, day)) stdout(`landed ${row.sha} — ${row.title} · ${row.revert}`);
+    for (const proposal of pending) stdout(proposalDraft(proposal).text);
     stdout(`rules read: ${ctx.rulesPath} (${ctx.rulesPresent ? "present" : "missing"})`);
     return 0;
   }
@@ -168,12 +236,13 @@ export function selfImproveCli(argv = process.argv.slice(2), { root = ROOT, stdo
     return 0;
   }
   if (verb === "run") {
-    const out = nightSelfImprove({ root, day });
+    const out = nightSelfImprove({ root, day, approval: flag(argv, "approval", ""), approvedBy: flag(argv, "by", "andy") });
     stdout(out.line || (out.landed ? `landed ${out.sha}` : out.action));
+    if (out.draft) stdout(out.draft.text);
     if (out.entry) stdout(`revert: ${out.entry.revert}`);
     return out.landed ? 0 : out.action === "none" ? 0 : 1;
   }
-  stderr("usage: ava-self-improve propose | queue | status | check --proposal file | plan --proposal file | run");
+  stderr("usage: ava-self-improve propose | queue | show | approve --yes | reject | status | check --proposal file | plan --proposal file | run");
   return 2;
 }
 

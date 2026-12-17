@@ -19,13 +19,13 @@ import { containsSecret, scrubSecrets } from "./ava-secrets.js";
 import { digest } from "./recall.js";
 import { appendRule } from "./rules-file.js";
 import { nightActionAllowed } from "./night-runner.js";
-import { lessonState } from "./lessons.js";
+import { LESSONS_JOURNAL_PATH, lessonState, recordLesson } from "./lessons.js";
 
 export const SELF_IMPROVE_PATH = "memory/self-improve.jsonl";
 export const IMPROVE_QUEUE_PATH = "memory/improve-queue.jsonl";
 export const DAILY_LAND_CAP = 3;
 export const SAFE_REPO = "shycodelix/avante";
-export const SELF_IMPROVE_KINDS = Object.freeze(["prompt", "skill", "rule", "bug", "feature", "docs"]);
+export const SELF_IMPROVE_KINDS = Object.freeze(["prompt", "skill", "rule", "bug", "feature", "docs", "lesson"]);
 
 export const ALLOWED_CHANGE_PREFIXES = Object.freeze([
   "packages/avante-engine-sdk/",
@@ -163,7 +163,7 @@ export function changeViolations(change = {}, { repo = SAFE_REPO, secrets = [] }
 
 /* ----------------------------- ledger and queue ----------------------------- */
 
-const LEDGER_OPS = Object.freeze(["landed", "asked", "failed"]);
+const LEDGER_OPS = Object.freeze(["landed", "asked", "failed", "approved", "rejected"]);
 const QUEUE_OPS = Object.freeze(["queue", "done"]);
 
 export function parseSelfLedger(text = "") {
@@ -186,7 +186,14 @@ export function parseSelfLedger(text = "") {
 export function selfLedgerState(text = "") {
   const records = parseSelfLedger(text);
   const landed = records.filter((record) => record.op === "landed");
-  return { records, landed, asked: records.filter((record) => record.op === "asked"), failed: records.filter((record) => record.op === "failed") };
+  return {
+    records,
+    landed,
+    asked: records.filter((record) => record.op === "asked"),
+    failed: records.filter((record) => record.op === "failed"),
+    approved: records.filter((record) => record.op === "approved"),
+    rejected: records.filter((record) => record.op === "rejected"),
+  };
 }
 
 export function countLandedToday(ledgerText = "", day = "") {
@@ -200,6 +207,85 @@ const appendLine = (text, record) => {
   const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
   return `${prefix}${JSON.stringify(record)}\n`;
 };
+
+/** A clear yes, optionally naming the proposal id. Anything else is not a yes. */
+export function isApprovalYes(approval = "", id = "") {
+  const text = String(approval ?? "").trim().toLowerCase().replace(/[.!]+$/, "");
+  if (text === "yes") return true;
+  const match = /^yes\s+([a-z0-9._-]+)$/.exec(text);
+  if (!match) return false;
+  return !id || match[1] === String(id).toLowerCase();
+}
+
+const isAndy = (by = "") => /^(?:andy|andrew)$/i.test(String(by || "").trim());
+
+/** Record Andy's yes for one proposal. No yes, no approval. */
+export function approveImprovement(ledgerText = "", { id = "", approval = "yes", by = "andy", day = "" } = {}) {
+  const name = String(id || "").trim();
+  if (!name) throw new Error("self-improve: an approval needs a proposal id");
+  if (!isAndy(by)) throw new Error("self-improve: only Andy can approve an engine or Ava change");
+  if (!isApprovalYes(approval, name)) throw new Error("self-improve: approval needs a clear yes");
+  const state = selfLedgerState(ledgerText || "");
+  if (state.approved.some((row) => String(row.id || "") === name)) {
+    return { text: ledgerText, id: name, created: false, approved: true };
+  }
+  const record = { op: "approved", id: name, by: "andy", day: String(day || ""), approval: "yes" };
+  return { text: appendLine(ledgerText, record), id: name, created: true, approved: true, record };
+}
+
+/** Record Andy's no for one proposal; a rejected proposal never lands. */
+export function rejectImprovement(ledgerText = "", { id = "", by = "andy", day = "", reason = "" } = {}) {
+  const name = String(id || "").trim();
+  if (!name) throw new Error("self-improve: a rejection needs a proposal id");
+  if (!isAndy(by)) throw new Error("self-improve: only Andy can reject an engine or Ava change");
+  const state = selfLedgerState(ledgerText || "");
+  if (state.rejected.some((row) => String(row.id || "") === name)) return { text: ledgerText, id: name, created: false, rejected: true };
+  const record = { op: "rejected", id: name, by: "andy", day: String(day || ""), reason: clip(scrubSecrets(String(reason || ""), []), 160) };
+  return { text: appendLine(ledgerText, record), id: name, created: true, rejected: true, record };
+}
+
+/** The exact draft Andy sees before any yes: what, why and the files. */
+export function proposalDraft(proposal = {}) {
+  const id = String(proposal.id || "proposal");
+  const kind = SELF_IMPROVE_KINDS.includes(proposal.kind) ? proposal.kind : "docs";
+  const files = (Array.isArray(proposal.files) ? proposal.files : []).map((file) => normChangePath(typeof file === "string" ? file : file?.path || "")).filter(Boolean);
+  const what = clip(scrubSecrets(String(proposal.what || proposal.rule || proposal.title || "Change the proposed file"), []), 240);
+  const why = clip(scrubSecrets(String(proposal.reason || "It makes the engine or Ava better."), []), 240);
+  const safeAdditive = isSafeAdditiveLesson(proposal);
+  const lines = [
+    `Proposal ${id} (${kind}): ${clip(scrubSecrets(String(proposal.title || id), []), 120)}`,
+    `What: ${what}`,
+    `Why: ${why}`,
+    `Files: ${files.length ? files.join(", ") : "none chosen yet — an agent diff must name them"}`,
+    `Source: ${clip(String(proposal.source || "ava"), 100)}`,
+    safeAdditive
+      ? "Safe additive lesson: it may be stored in memory/lessons.jsonl without waiting."
+      : "Needs Andy's yes before it lands. Nothing is pushed to any repo without his yes.",
+  ];
+  return { id, kind, title: String(proposal.title || id), what, why, files, source: String(proposal.source || "ava"), safeAdditive, approvalRequired: !safeAdditive, text: lines.join("\n") };
+}
+
+/**
+ * A lesson write in Ava's own lessons file is additive and safe: it adds a
+ * lesson line, removes nothing, and never touches code, tests, guards or secrets.
+ */
+export function isSafeAdditiveLesson(proposal = {}, { secrets = [] } = {}) {
+  if (!proposal || typeof proposal !== "object") return false;
+  if (proposal.kind !== "lesson" && proposal.safeAdditiveLesson !== true) return false;
+  if (proposal.risky || proposal.needsDecision || proposal.needsUser || proposal.pushesConsumer || proposal.deploys || proposal.sends || proposal.spends || proposal.weakensGuard || proposal.deletesTests || proposal.skipsTests) return false;
+  const files = Array.isArray(proposal.files) ? proposal.files : [];
+  if (!files.length) return false;
+  for (const raw of files) {
+    const file = normalizeFile(raw);
+    if (file.path !== LESSONS_JOURNAL_PATH) return false;
+    if (file.action === "delete") return false;
+    if (Number(file.removedLines || 0) > 0 && file.removedText.trim()) return false;
+    if (String(file.removedText || "").trim()) return false;
+    const added = `${file.addedText || ""}\n${file.content || ""}`;
+    if (containsSecret(added, secrets)) return false;
+  }
+  return true;
+}
 
 export function nextRNumber(ledgerText = "") {
   const rows = selfLedgerState(ledgerText).landed;
@@ -366,6 +452,7 @@ export function proposeImprovements({
       push({
         kind: "rule",
         title: `Add lasting rule: ${clip(rule || worked, 60)}`,
+        what: `Add the lasting rule to docs/andrew-rules.md: ${rule || worked}`,
         files: ["docs/andrew-rules.md"],
         reason: `lesson ${id} was a lasting rule or preference`,
         source: `lesson:${id}`,
@@ -377,6 +464,7 @@ export function proposeImprovements({
       push({
         kind: "bug",
         title: `Fix: ${clip(failed, 68)}`,
+        what: `Fix the failure: ${failed}`,
         files: [],
         reason: `lesson ${id} failed: ${failed}`,
         source: `lesson:${id}`,
@@ -387,6 +475,7 @@ export function proposeImprovements({
       push({
         kind: "prompt",
         title: `Add prompt tip: ${clip(rule, 68)}`,
+        what: `Add the prompt tip to docs/andrew-rules.md: ${rule}`,
         files: ["docs/andrew-rules.md"],
         reason: `lesson ${id} named a rule that would have helped`,
         source: `lesson:${id}`,
@@ -398,6 +487,7 @@ export function proposeImprovements({
       push({
         kind: "skill",
         title: `Learn skill: ${clip(task || worked, 68)}`,
+        what: `Add the learned skill to knowledge/LEARNED-SKILLS.md from what worked: ${worked}`,
         files: ["knowledge/LEARNED-SKILLS.md"],
         reason: `lesson ${id} worked: ${worked}`,
         source: `lesson:${id}`,
@@ -413,6 +503,7 @@ export function proposeImprovements({
     push({
       kind,
       title: `${row.id}: ${clip(row.item, 76)}`,
+      what: `Make the change described by ${row.id}: ${clip(row.item, 160)}`,
       files: row.files,
       reason: `open roadmap row ${row.id}`,
       source: `roadmap:${row.id}`,
@@ -464,7 +555,8 @@ export function improvementDecision(proposal = {}, { ledgerText = "", day = "", 
   if (day && countLandedToday(ledgerText || "", day) >= Math.max(0, Number(cap) || DAILY_LAND_CAP)) {
     return { allowed: false, action: "refuse", line: `daily cap reached: ${countLandedToday(ledgerText || "", day)} of ${cap} landed changes for ${day}`, violations: ["daily cap"] };
   }
-  return { allowed: true, action: "land", line: "", violations: [] };
+  const safeAdditiveLesson = isSafeAdditiveLesson(proposal, { secrets });
+  return { allowed: true, action: "land", line: "", violations: [], safeAdditiveLesson, approvalRequired: !safeAdditiveLesson };
 }
 
 /**
@@ -484,6 +576,24 @@ export function materializeImprovement(proposal = {}, { rulesText = "", day = ""
     const out = appendRule(rulesText || existing["docs/andrew-rules.md"] || "", { rule, source: proposal.source || proposal.id || "self-improve", day });
     if (!out.added) return { ok: false, needsAgent: false, files: {}, reason: "the rule is already in docs/andrew-rules.md" };
     return { ok: true, needsAgent: false, files: { "docs/andrew-rules.md": out.text }, reason: "" };
+  }
+  if (proposal.kind === "lesson") {
+    const path = LESSONS_JOURNAL_PATH;
+    const before = existing[path];
+    if (typeof before !== "string") return { ok: false, needsAgent: true, files: {}, reason: "a lesson addition needs the current lessons journal" };
+    const data = proposal.lesson && typeof proposal.lesson === "object" ? proposal.lesson : {};
+    const out = recordLesson(before, {
+      task: data.task || proposal.task || proposal.appliesTo || "general",
+      learned: data.learned || data.what || proposal.learned || proposal.rule || proposal.what || proposal.title,
+      source: data.source || proposal.source || proposal.id || "self-improve",
+      appliesTo: data.appliesTo || proposal.appliesTo || "general",
+      day: data.day || day,
+      rule: data.rule || "",
+      worked: data.worked || "",
+      failed: data.failed || "",
+    });
+    if (!out.created) return { ok: false, needsAgent: false, files: {}, reason: "the lesson is already in memory/lessons.jsonl" };
+    return { ok: true, needsAgent: false, files: { [path]: out.text }, reason: "" };
   }
   if (proposal.kind === "docs") {
     const slug = slugify(proposal.title);
@@ -535,6 +645,8 @@ export async function landSelfImprovement({
   cleanup = async () => {},
   now = Date.now(),
   r = "",
+  approval = "",
+  approvedBy = "andy",
 } = {}) {
   const decision = improvementDecision(proposal, { ledgerText, day, cap, repo, secrets });
   if (!decision.allowed) {
@@ -543,6 +655,37 @@ export async function landSelfImprovement({
       action: decision.action,
       line: decision.line,
       violations: decision.violations || [],
+      draft: proposalDraft(proposal),
+    };
+  }
+  const proposalId = String(proposal.id || "").trim() || "proposal";
+  const state = selfLedgerState(ledgerText || "");
+  const safeAdditive = isSafeAdditiveLesson(proposal, { secrets });
+  let workingLedger = ledgerText || "";
+  let approved = safeAdditive || state.approved.some((row) => String(row.id || "") === proposalId);
+  if (!approved && approval) {
+    if (!isAndy(approvedBy)) {
+      return { landed: false, action: "awaiting-approval", needsYes: true, approvalRequired: true, draft: proposalDraft(proposal), line: "only Andy can approve an engine or Ava change", violations: ["not Andy"] };
+    }
+    if (!isApprovalYes(approval, proposalId)) {
+      return { landed: false, action: "awaiting-approval", needsYes: true, approvalRequired: true, draft: proposalDraft(proposal), line: `approval needs a clear yes for ${proposalId}; nothing landed or pushed`, violations: [] };
+    }
+    const recorded = approveImprovement(workingLedger, { id: proposalId, approval, by: approvedBy, day });
+    workingLedger = recorded.text;
+    approved = true;
+  }
+  if (!approved) {
+    if (state.rejected.some((row) => String(row.id || "") === proposalId)) {
+      return { landed: false, action: "rejected", line: `rejected: ${proposalId} — Andy said no`, draft: proposalDraft(proposal), violations: [] };
+    }
+    return {
+      landed: false,
+      action: "awaiting-approval",
+      needsYes: true,
+      approvalRequired: true,
+      draft: proposalDraft(proposal),
+      line: `Need Andy's yes before landing "${clip(proposal.title || proposalId, 70)}". Nothing landed or pushed.`,
+      violations: [],
     };
   }
   for (const [name, fn] of [["worktreeAdd", worktreeAdd], ["apply", apply], ["runTests", runTests], ["commit", commit], ["merge", merge]]) {
@@ -560,6 +703,9 @@ export async function landSelfImprovement({
     if (!files.length) return { landed: false, action: "refuse", line: "refused: the change named no files", violations: ["no files"] };
     const violations = changeViolations({ files, repo, action: proposal.action }, { repo, secrets });
     if (violations.length) return { landed: false, action: "refuse", line: `refused: ${violations[0]}`, violations };
+    if (safeAdditive && !isSafeAdditiveLesson({ ...proposal, files }, { secrets })) {
+      return { landed: false, action: "refuse", line: "refused: a safe lesson addition must stay additive and touch only memory/lessons.jsonl", violations: ["lesson addition is not additive"] };
+    }
     const testsRaw = await runTests({ cwd: worktree, full: true, command: "npm test", proposal, files });
     const tests = typeof testsRaw === "boolean" ? { ok: testsRaw, command: "npm test" } : (testsRaw || { ok: false, command: "npm test" });
     if (tests.ok !== true) {
@@ -583,10 +729,10 @@ export async function landSelfImprovement({
       day,
       files: files.map((file) => file.path),
       tests,
-      r: r || nextRNumber(ledgerText),
+      r: r || nextRNumber(workingLedger),
       time: new Date(Number(now) || Date.now()).toISOString().replace(/\.\d{3}Z$/, "Z"),
     });
-    const nextLedger = appendSelfLedger(ledgerText, row);
+    const nextLedger = appendSelfLedger(workingLedger, row);
     const entry = { r: row.r, sha, title: row.title, kind: row.kind, files: row.files, revert: row.revert, day: row.day };
     return {
       landed: true,

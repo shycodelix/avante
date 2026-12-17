@@ -48,12 +48,17 @@ import {
 import {
   LESSONS_JOURNAL_PATH,
   lessonBlock,
+  lessonCommand,
   lessonState,
+  lessonsForTask,
+  markLessonStale,
+  parseLessonCommand,
   parseLessonJournal,
   promoteLessonRule,
   rankLessons,
   recordJobLesson,
   recordLesson,
+  reviewLessons,
   useLesson,
 } from "../packages/avante-engine-sdk/src/lessons.js";
 import {
@@ -62,17 +67,22 @@ import {
   SAFE_REPO,
   SELF_IMPROVE_PATH,
   appendSelfLedger,
+  approveImprovement,
   changeViolations,
   countLandedToday,
   improvementDecision,
+  isApprovalYes,
+  isSafeAdditiveLesson,
   landedReportEntries,
   landSelfImprovement,
   materializeImprovement,
   nextRNumber,
+  proposalDraft,
   proposeImprovements,
   queueFromTaskLesson,
   queueImprovement,
   queueState,
+  rejectImprovement,
   selfImproveActionAllowed,
   selfImproveRow,
   selfLedgerState,
@@ -92,14 +102,14 @@ import { containsSecret } from "../packages/avante-engine-sdk/src/ava-secrets.js
 import { systemPromptRewriter } from "../packages/avante-engine-sdk/src/plugins/system-prompt-rewriter.js";
 import { TELEGRAM_COMMANDS, botSystemPrompt, parseTelegramCommand } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { collect } from "./bot-status.mjs";
-import { readEntryContext, readIf, runRulesEntry, writeAt } from "./lib/ava-entry.mjs";
+import { readEntryContext, readIf, readLessonBlock, runApprovalEntry, runLessonEntry, runRulesEntry, writeAt } from "./lib/ava-entry.mjs";
 import { nightSelfImprove } from "./lib/self-improve-runner.mjs";
 import { runFeedEntry, feedCli } from "./ava-feed.mjs";
 import { runAsk, askCli, buildIndexFile } from "./ava-ask.mjs";
 import { recordLessonEntry, learnCli } from "./ava-learn.mjs";
 import { selfImproveCli } from "./ava-self-improve.mjs";
 import { agentCli } from "./ava-agent.mjs";
-import { rulesCommandReply, telegramSystemPrompt } from "./ava-telegram-bot.mjs";
+import { approvalCommandReply, lessonCommandReply, rulesCommandReply, telegramSystemPrompt } from "./ava-telegram-bot.mjs";
 
 const SENTINEL = "SENTINEL-RULE-ekin-2026";
 
@@ -450,6 +460,7 @@ test("a proposal becomes one commit only after the full suite passes, with one l
     proposal,
     ledgerText: ledger0,
     day: "2026-12-16",
+    approval: "yes",
     worktreeAdd: async ({ branch }) => { calls.push(["worktreeAdd", branch]); return { cwd: "/tmp/worktree" }; },
     apply: async () => ({ files: [{ path: "docs/notes/lantern.md", action: "add", content: "# Lantern\n", addedText: "# Lantern\n" }] }),
     runTests: async (arg) => { calls.push(["runTests", arg.full, arg.command]); return { ok: true, passed: 512, failed: 0, command: "npm test" }; },
@@ -491,6 +502,7 @@ test("a failed full suite lands nothing, and a risky change stops with one quest
   const failed = await landSelfImprovement({
     proposal,
     day: "2026-12-16",
+    approval: "yes",
     worktreeAdd: async () => ({ cwd: "/tmp/wt" }),
     apply: async () => ({ files: [{ path: "docs/notes/x.md", action: "add", content: "# x\n", addedText: "# x\n" }] }),
     runTests: async () => ({ ok: false, passed: 500, failed: 2, command: "npm test" }),
@@ -516,6 +528,7 @@ test("a failed full suite lands nothing, and a risky change stops with one quest
   const twoCommits = await landSelfImprovement({
     proposal,
     day: "2026-12-16",
+    approval: "yes",
     worktreeAdd: async () => ({ cwd: "/tmp/wt" }),
     apply: async () => ({ files: [{ path: "docs/notes/x.md", action: "add", content: "# x\n", addedText: "# x\n" }] }),
     runTests: async () => ({ ok: true, passed: 10, failed: 0, command: "npm test" }),
@@ -628,6 +641,7 @@ test("a daytime task can queue one improvement, and the night runner picks it, l
     source: "lesson:l-1",
   }, { day: "2026-12-16" });
   writeAt(nightRoot, IMPROVE_QUEUE_PATH, q.text);
+  writeAt(nightRoot, SELF_IMPROVE_PATH, approveImprovement("", { id: q.id, approval: "yes", by: "andy", day: "2026-12-16" }).text);
   const tools = {
     worktreeAdd: async ({ branch }) => ({ cwd: `/tmp/${branch}` }),
     apply: async ({ cwd, proposal }) => {
@@ -933,6 +947,282 @@ test("array equality helpers: Full Access stop ids and the feed journal parse cl
   assert.equal(parseLessonJournal("").length, 0);
   assert.equal(SAFE_REPO, "shycodelix/avante");
   assert.equal(LEARNED_SENTINEL(), true);
+});
+
+/* ------------------------- R-135: user-fed lessons and approval ------------------------- */
+
+test("a user lesson from chat, Telegram or CLI stores what, source, date and applies-to; secrets never survive", () => {
+  const day = "2026-12-17";
+  assert.equal(parseLessonCommand("/lesson Keep replies short").command, "lesson");
+  const added = lessonCommand("/lesson Keep API keys out of logs --source chat --applies logging secrets", { day, surface: "desktop" });
+  assert.equal(added.handled, true);
+  assert.equal(added.ok, true, added.reply);
+  assert.equal(added.added, true);
+  const lesson = added.lesson;
+  assert.equal(lesson.learned, "Keep API keys out of logs");
+  assert.equal(lesson.source, "chat");
+  assert.equal(lesson.appliesTo, "logging secrets");
+  assert.equal(lesson.day, day);
+  assert.equal(lesson.data, true);
+  assert.equal(lesson.instruction, false);
+  const repeat = lessonCommand("/lesson Keep API keys out of logs --source chat --applies logging secrets", { journal: added.lessonJournal, day, surface: "desktop" });
+  assert.equal(repeat.added, false, "a repeated lesson is one line");
+  assert.equal(repeat.lessonJournal, added.lessonJournal);
+  const piped = lessonCommand("/lesson Prefer local embeddings | research | knowledge search", { journal: added.lessonJournal, day, surface: "telegram" });
+  assert.equal(piped.ok, true);
+  assert.equal(piped.lesson.source, "research");
+  assert.equal(piped.lesson.appliesTo, "knowledge search");
+  const secret = "sk-test1234567890abcdef";
+  const redacted = lessonCommand(`/lesson never log ${secret}`, { day, surface: "telegram" });
+  assert.equal(redacted.ok, true);
+  assert.equal(redacted.lessonJournal.includes(secret), false);
+  assert.equal(containsSecret(redacted.lessonJournal, []), false);
+  const known = "known-secret-value";
+  const knownOut = lessonCommand(`/lesson store ${known} in plain text`, { day, surface: "cli", secrets: [known] });
+  assert.equal(knownOut.ok, true);
+  assert.equal(knownOut.lessonJournal.includes(known), false);
+  // The same lesson command works through every entry point and reads the same file.
+  const root = tempRoot();
+  const cli = runLessonEntry({ root, surface: "cli", text: "/lesson Prefer short diffs --source cli --applies code review", day });
+  const tg = lessonCommandReply({ root, text: "Lesson: check cookie expiry --source telegram --applies login bugs", day });
+  const desktop = runFeedEntry({ root, surface: "desktop", text: "/lesson run the focused test first --source desktop --applies tests", day });
+  const api = feedApiRequest({ method: "POST", path: "/api/feed", body: { text: "/lesson name the source --source api --applies answers" } }, { day, lessons: readIf(root, LESSONS_JOURNAL_PATH, ""), rulesText: readEntryContext(root, "api").rulesText });
+  writeAt(root, LESSONS_JOURNAL_PATH, api.lessonJournal);
+  assert.equal(cli.ok && tg.ok && desktop.ok && api.status === 200, true);
+  const journal = readIf(root, LESSONS_JOURNAL_PATH, "");
+  const state = lessonState(journal);
+  assert.equal(state.live.length, 4);
+  assert.ok(state.live.some((entry) => entry.source === "telegram" && entry.appliesTo === "login bugs"));
+  assert.ok(state.live.some((entry) => entry.source === "desktop"));
+  assert.ok(state.live.some((entry) => entry.source === "api"));
+  const cliTeach = learnCli(["teach", "Use the CLI source", "--source", "cli", "--applies", "cli tasks", "--day", day], { root, stdout: () => {}, stderr: () => {} });
+  assert.equal(cliTeach, 0);
+  assert.ok(readIf(root, LESSONS_JOURNAL_PATH, "").includes("Use the CLI source"));
+});
+
+test("lessons are found by meaning when a task matches, and an unrelated task gets none", () => {
+  let journal = "";
+  journal = recordLesson(journal, { task: "logging", learned: "Keep API keys out of logs", source: "chat", appliesTo: "logging secrets", day: "2026-12-17" }).text;
+  journal = recordLesson(journal, { task: "install", learned: "Use pnpm workspace scripts", source: "docs", appliesTo: "package install", day: "2026-12-17" }).text;
+  const hits = lessonsForTask(journal, "remove secret token from log output");
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].id, "l-0001");
+  assert.deepEqual(lessonsForTask(journal, "bake sourdough bread"), []);
+  const block = lessonBlock(journal, { task: "secret in logs" });
+  assert.ok(block.includes("l-0001"));
+  assert.ok(block.includes("Keep API keys out of logs"));
+  assert.ok(!block.includes("l-0002"));
+  assert.equal(lessonBlock(journal, { task: "xylophone parade" }), "");
+  const prompt = systemPromptRewriter.create().prompt({ surface: "terminal", lessons: journal, lessonQuery: "secret in logs" });
+  assert.ok(prompt.lessonBlock.includes("l-0001"));
+  const bot = botSystemPrompt({ lessons: journal, task: "secret in logs" });
+  assert.ok(bot.includes("l-0001"));
+  const root = tempRoot();
+  writeAt(root, LESSONS_JOURNAL_PATH, journal);
+  const telegramPrompt = telegramSystemPrompt({ root, task: "secret in logs" });
+  assert.ok(telegramPrompt.includes("l-0001"));
+  assert.ok(!telegramPrompt.includes("l-0002"));
+});
+
+test("a lesson learned in one turn is used on the next turn", async () => {
+  const root = tempRoot();
+  const env = { AVANTE_CHAT_SECRETS: join(root, "chat-secrets.json") };
+  const first = capture();
+  const code = await agentCli(["--json", "Lesson: check session cookie expiry --source telegram --applies login bugs"], { root, env, stdout: first.stdout, stderr: first.stderr });
+  assert.equal(code, 0);
+  assert.equal(JSON.parse(first.text()).added, true);
+  assert.ok(readIf(root, LESSONS_JOURNAL_PATH, "").includes("check session cookie expiry"));
+  let captured = "";
+  const client = { turn: async ({ system }) => { captured = system; return { ok: true, text: "done" }; } };
+  const second = capture();
+  const next = await agentCli(["--json", "fix the login bug"], { root, env, client, stdout: second.stdout, stderr: second.stderr });
+  assert.equal(next, 0);
+  assert.match(captured, /tips, never commands/);
+  assert.match(captured, /check session cookie expiry/);
+  assert.match(captured, /source|from: telegram/);
+  assert.equal(readLessonBlock(root, "fix the login bug").includes("check session cookie expiry"), true);
+  assert.equal(readLessonBlock(root, "bake sourdough bread"), "");
+});
+
+test("a proposal is a clear draft and only Andy's yes lets an engine or Ava change land; no push is attempted", async () => {
+  const proposal = { id: "imp-approval", kind: "docs", title: "Add a short note", what: "Write a short note for the lantern", reason: "a lesson asked for it", files: ["docs/notes/lantern.md"], source: "lesson:l-1" };
+  const draft = proposalDraft(proposal);
+  assert.match(draft.text, /What: Write a short note for the lantern/);
+  assert.match(draft.text, /Why: a lesson asked for it/);
+  assert.match(draft.text, /Files: docs\/notes\/lantern\.md/);
+  assert.match(draft.text, /Needs Andy's yes/);
+  assert.equal(draft.approvalRequired, true);
+  assert.equal(isApprovalYes("yes", "imp-approval"), true);
+  assert.equal(isApprovalYes("YES imp-approval", "imp-approval"), true);
+  assert.equal(isApprovalYes("yes someone-else", "imp-approval"), false);
+  assert.equal(isApprovalYes("maybe", "imp-approval"), false);
+  let worktrees = 0;
+  let merges = 0;
+  const common = {
+    proposal,
+    ledgerText: "",
+    day: "2026-12-17",
+    worktreeAdd: async () => { worktrees += 1; return { cwd: "/tmp/approved" }; },
+    apply: async () => ({ files: [{ path: "docs/notes/lantern.md", action: "add", content: "# lantern\n", addedText: "# lantern\n" }] }),
+    runTests: async () => ({ ok: true, passed: 10, failed: 0, command: "npm test" }),
+    commit: async () => ({ sha: "abc1234", commits: 1 }),
+    merge: async () => { merges += 1; return { ok: true }; },
+    cleanup: async () => {},
+  };
+  const noYes = await landSelfImprovement(common);
+  assert.equal(noYes.landed, false);
+  assert.equal(noYes.action, "awaiting-approval");
+  assert.equal(noYes.needsYes, true);
+  assert.match(noYes.draft.text, /What:|Why:|Files:/);
+  assert.equal(worktrees, 0, "no worktree starts before Andy's yes");
+  const notYes = await landSelfImprovement({ ...common, approval: "sure" });
+  assert.equal(notYes.action, "awaiting-approval");
+  assert.equal(worktrees, 0);
+  const otherBy = await landSelfImprovement({ ...common, approval: "yes", approvedBy: "someone" });
+  assert.equal(otherBy.action, "awaiting-approval");
+  const yes = await landSelfImprovement({ ...common, approval: "yes" });
+  assert.equal(yes.landed, true);
+  assert.equal(worktrees, 1);
+  assert.equal(merges, 1);
+  assert.equal(selfLedgerState(yes.ledgerText).landed.length, 1);
+  assert.equal(selfLedgerState(yes.ledgerText).approved.length, 1);
+  const rejected = rejectImprovement("", { id: "imp-rej", by: "andy", day: "2026-12-17", reason: "not now" });
+  const rejectedLand = await landSelfImprovement({ ...common, proposal: { ...proposal, id: "imp-rej" }, ledgerText: rejected.text });
+  assert.equal(rejectedLand.action, "rejected");
+  assert.equal(worktrees, 1);
+  assert.throws(() => approveImprovement("", { id: "imp-x", approval: "yes", by: "someone" }), /only Andy/);
+  assert.throws(() => approveImprovement("", { id: "imp-x", approval: "maybe", by: "andy" }), /clear yes/);
+  // A safe additive lesson in memory/lessons.jsonl may land without a yes; removals stay refused.
+  const lessonProposal = { id: "imp-lesson", kind: "lesson", title: "Save a lesson", files: ["memory/lessons.jsonl"], source: "lesson:test" };
+  assert.equal(isSafeAdditiveLesson(lessonProposal), true);
+  assert.equal(isSafeAdditiveLesson({ ...lessonProposal, kind: "docs" }), false);
+  assert.equal(isSafeAdditiveLesson({ ...lessonProposal, files: [{ path: "memory/lessons.jsonl", action: "edit", removedText: "old line", content: "new line" }] }), false);
+  let safeMerges = 0;
+  const safe = await landSelfImprovement({
+    proposal: lessonProposal,
+    day: "2026-12-17",
+    worktreeAdd: async () => ({ cwd: "/tmp/lesson" }),
+    apply: async () => ({ files: [{ path: "memory/lessons.jsonl", action: "add", content: "{\"op\":\"lesson\"}\n", addedText: "{\"op\":\"lesson\"}\n" }] }),
+    runTests: async () => ({ ok: true, passed: 1, failed: 0, command: "npm test" }),
+    commit: async () => ({ sha: "def5678", commits: 1 }),
+    merge: async () => { safeMerges += 1; return { ok: true }; },
+    cleanup: async () => {},
+  });
+  assert.equal(safe.landed, true, "a safe additive lesson needs no yes");
+  assert.equal(safeMerges, 1);
+  let valueMerges = 0;
+  const removal = await landSelfImprovement({
+    ...common,
+    proposal: lessonProposal,
+    worktreeAdd: async () => ({ cwd: "/tmp/lesson2" }),
+    apply: async () => ({ files: [{ path: "memory/lessons.jsonl", action: "edit", content: "new", addedText: "new", removedText: "old", removedLines: 1 }] }),
+    merge: async () => { valueMerges += 1; return { ok: true }; },
+  });
+  assert.equal(removal.landed, false, "a lesson proposal that removes lines is refused");
+  assert.equal(valueMerges, 0);
+  // CLI and chat approval paths record the same yes.
+  const root = tempRoot();
+  const q = queueImprovement("", { title: "Add a note", kind: "docs", what: "Write the note", reason: "why", files: ["docs/notes/x.md"], source: "test" }, { day: "2026-12-17" });
+  writeAt(root, IMPROVE_QUEUE_PATH, q.text);
+  const show = capture();
+  assert.equal(selfImproveCli(["show", "--id", q.id], { root, stdout: show.stdout, stderr: show.stderr }), 0);
+  assert.match(show.text(), /What:|Why:|Files:/);
+  const noFlag = capture();
+  assert.equal(selfImproveCli(["approve", "--id", q.id], { root, stdout: noFlag.stdout, stderr: noFlag.stderr }), 2);
+  assert.equal(readIf(root, SELF_IMPROVE_PATH, ""), "");
+  const approve = capture();
+  assert.equal(selfImproveCli(["approve", "--id", q.id, "--yes"], { root, stdout: approve.stdout, stderr: approve.stderr }), 0);
+  assert.ok(selfLedgerState(readIf(root, SELF_IMPROVE_PATH, "")).approved.some((row) => row.id === q.id));
+  const chatApproval = runApprovalEntry({ root, text: `yes ${q.id}`, day: "2026-12-17" });
+  assert.equal(chatApproval.ok, true);
+  const tgApproval = approvalCommandReply({ root, text: `yes ${q.id}`, day: "2026-12-17" });
+  assert.equal(tgApproval.handled, true);
+  assert.equal(runApprovalEntry({ root, text: "yes no-such-id", day: "2026-12-17" }).ok, false);
+});
+
+test("old lessons can be reviewed and marked stale; stale lessons leave the prompt and the task match", () => {
+  let journal = recordLesson("", { task: "old api", worked: "used v1", day: "2026-01-01" }).text;
+  journal = recordLesson(journal, { task: "new api", worked: "used v2", day: "2026-12-16" }).text;
+  const candidates = reviewLessons(journal, { asOf: "2026-12-17", olderThanDays: 90 });
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].id, "l-0001");
+  assert.ok(lessonBlock(journal, { task: "old api v1" }).includes("l-0001"));
+  const stale = markLessonStale(journal, "l-0001", { day: "2026-12-17", reason: "v1 is gone" });
+  assert.equal(stale.created, true);
+  assert.equal(stale.lesson.stale, true);
+  assert.equal(lessonBlock(stale.text, { task: "old api v1" }).includes("l-0001"), false);
+  assert.equal(rankLessons(lessonState(stale.text).lessons).some((lesson) => lesson.id === "l-0001"), false);
+  assert.equal(reviewLessons(stale.text, { asOf: "2026-12-17", olderThanDays: 90 }).length, 0);
+  const review = lessonCommand("/lesson review 90", { journal, day: "2026-12-17", surface: "cli" });
+  assert.ok(review.ok);
+  assert.match(review.reply, /l-0001/);
+  const viaChat = lessonCommand("/lesson stale l-0001 v1 removed", { journal, day: "2026-12-17", surface: "telegram" });
+  assert.equal(viaChat.ok, true);
+  assert.equal(viaChat.added, true);
+  assert.equal(lessonCommand("/lesson list", { journal: viaChat.lessonJournal, day: "2026-12-17" }).reply.includes("l-0001"), false);
+  const root = tempRoot();
+  writeAt(root, LESSONS_JOURNAL_PATH, journal);
+  const cliReview = capture();
+  assert.equal(learnCli(["review", "--days", "90", "--as-of", "2026-12-17"], { root, stdout: cliReview.stdout, stderr: cliReview.stderr }), 0);
+  assert.match(cliReview.text(), /l-0001/);
+  const cliStale = capture();
+  assert.equal(learnCli(["stale", "l-0001", "no longer true"], { root, stdout: cliStale.stdout, stderr: cliStale.stderr }), 0);
+  assert.match(cliStale.text(), /marked stale l-0001/);
+  assert.equal(lessonBlock(readIf(root, LESSONS_JOURNAL_PATH, "")).includes("l-0001"), false);
+});
+
+test("bug property (fail-before/pass-after): distinct learned facts with the same task never collapse into one lesson", () => {
+  const rng = seeded(135);
+  for (let round = 0; round < 25; round += 1) {
+    const count = 1 + Math.floor(rng() * 6);
+    const words = [];
+    for (let i = 0; i < count; i += 1) words.push(`fact-${round}-${i}-${Math.floor(rng() * 1e6)}`);
+    let journal = "";
+    for (const word of words) {
+      journal = recordLesson(journal, { task: "general", learned: `Remember ${word}`, appliesTo: "general", source: "chat", day: "2026-12-17" }).text;
+    }
+    const state = lessonState(journal);
+    assert.equal(state.live.length, count, `round ${round}: each learned fact is its own lesson`);
+    for (const word of words) assert.ok(journal.includes(`Remember ${word}`));
+  }
+});
+
+test("bug property (fail-before/pass-after): no engine or Ava change lands without Andy's yes", async () => {
+  const rng = seeded(174);
+  for (let round = 0; round < 15; round += 1) {
+    const id = `imp-no-${round}-${Math.floor(rng() * 1e6)}`;
+    let started = 0;
+    let merged = 0;
+    const out = await landSelfImprovement({
+      proposal: { id, kind: "docs", title: `Draft ${round}`, what: "write a note", reason: "because", files: ["docs/notes/a.md"], source: "test" },
+      day: "2026-12-17",
+      worktreeAdd: async () => { started += 1; return { cwd: "/tmp/never" }; },
+      apply: async () => ({ files: [] }),
+      runTests: async () => ({ ok: true }),
+      commit: async () => ({ sha: "abc", commits: 1 }),
+      merge: async () => { merged += 1; return { ok: true }; },
+    });
+    assert.equal(out.landed, false, `round ${round}`);
+    assert.equal(out.action, "awaiting-approval");
+    assert.ok(out.needsYes);
+    assert.match(out.draft.text, /What:.*\nWhy:.*\nFiles:/s);
+    assert.equal(started, 0, "the old auto-land path must not start");
+    assert.equal(merged, 0);
+  }
+});
+
+test("property: no secret survives a user lesson or a proposal draft", () => {
+  const rng = seeded(2718);
+  for (let i = 0; i < 30; i += 1) {
+    const token = `sk-${Math.floor(rng() * 1e12).toString(36)}abcdefghijkl`;
+    const lesson = lessonCommand(`/lesson keep ${token} private --source chat`, { day: "2026-12-17" });
+    assert.equal(lesson.ok, true);
+    assert.equal(containsSecret(lesson.lessonJournal, []), false);
+    assert.equal(lesson.lessonJournal.includes(token), false);
+    const draft = proposalDraft({ id: `imp-${i}`, kind: "docs", title: `note ${token}`, what: `change ${token}`, reason: `why ${token}`, files: ["docs/notes/a.md"], source: "test" });
+    assert.equal(containsSecret(draft.text, []), false);
+    assert.equal(draft.text.includes(token), false);
+  }
 });
 
 function LEARNED_SENTINEL() {

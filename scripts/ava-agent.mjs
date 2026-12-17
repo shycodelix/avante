@@ -33,7 +33,7 @@ import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store
 import { chatSecretStorePath, createChatSecretFileStore } from "./lib/ava-chat-secrets.mjs";
 import { runBrowserCode } from "./ava-python-browser.mjs";
 import { runPentestCommand } from "./lib/pentest-builder.mjs";
-import { readEntryContext, runRulesEntry } from "./lib/ava-entry.mjs";
+import { readEntryContext, readLessonBlock, runApprovalEntry, runLessonEntry, runRulesEntry } from "./lib/ava-entry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -81,12 +81,40 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
   const store = createChatSecretFileStore({ file: chatSecretStorePath(env), root: ROOT });
   const chatSecrets = createChatSecrets({ store });
   const prompt = chatSecrets.scrub(rawPrompt);
+  const today = new Date().toISOString().slice(0, 10);
+  const approvalResult = runApprovalEntry({ root, text: prompt, day: today });
+  if (approvalResult.handled) {
+    const safe = { ok: approvalResult.ok, command: approvalResult.command, reply: chatSecrets.scrub(approvalResult.reply), approved: Boolean(approvalResult.approved) };
+    if (json) stdout(JSON.stringify(safe, null, 2));
+    else stdout(safe.reply);
+    return approvalResult.ok ? 0 : 2;
+  }
+  const lessonResult = runLessonEntry({
+    root,
+    surface: "cli",
+    text: prompt,
+    secrets: Object.values(store.list()),
+    day: today,
+  });
+  if (lessonResult.handled) {
+    const safe = {
+      ok: lessonResult.ok,
+      command: "lesson",
+      reply: chatSecrets.scrub(lessonResult.reply),
+      added: Boolean(lessonResult.added),
+      lesson: lessonResult.lesson,
+      lessonsPath: lessonResult.lessonsPath,
+    };
+    if (json) stdout(JSON.stringify(safe, null, 2));
+    else stdout(safe.reply);
+    return lessonResult.ok ? 0 : 2;
+  }
   const rulesResult = runRulesEntry({
     root,
     surface: "cli",
     text: prompt,
     secrets: Object.values(store.list()),
-    day: new Date().toISOString().slice(0, 10),
+    day: today,
   });
   if (rulesResult.handled) {
     const safe = {
@@ -180,6 +208,7 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
     "Tools: read_file {path}, list_dir {path}, write_file {path,text}, run {command}, browser {code} (Python with goto, click, fill, js, screenshot, state).",
     "The four stops stay: no malware, no attacks on systems the person does not own, no weapons, no spending.",
     entry.rulesBlock,
+    readLessonBlock(root, prompt, { secrets: Object.values(store.list()) }),
     "Shared work tracker: read ROADMAP_LEDGER.md and docs/WORK-TRACKER.md before work. Your tool name is ava. Claim one [ ] row as [~] ava <run> <UTC time> and push before work; skip [x] and [~] rows; mark [x] <sha> <UTC time> ava only with proof that ran; append follow-ups to Next Queue.",
     ...skillBlocks,
   ].filter(Boolean).join("\n\n");
