@@ -253,6 +253,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (514038f)
 - rebuild the avante engine (4f2f5f3)
 - rebuild the avante engine (edbb85a)
 - rebuild the avante engine (0414767)
@@ -809,6 +810,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-129 growth-repo absorb chunk B (036575b)
 - vendor the whole clipfarm repository at its pinned commit (9fad3f6)
 - vendor the whole clipfarm repository at its pinned commit (5bb9d28)
 - pin last good commit 91c56a8 (6685409)
@@ -867,4 +869,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1309 commits scanned -->
+<!-- 1311 commits scanned -->
