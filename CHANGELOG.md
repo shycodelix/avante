@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor pitch decks and proposals chunk C (5114162)
 - vendor outreach and pipeline chunk B (2f28886)
 - vendor creator discovery and analytics chunk A (e800bcd)
 - vendor Mirror, FishNet and godot-ci for chunk C (cccebce)
@@ -254,6 +255,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (25e486e)
 - rebuild the avante engine (60ff5c0)
 - rebuild the avante engine (52a7ef4)
 - rebuild the avante engine (514038f)
@@ -813,6 +815,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- complete R-130 growth-repo absorb chunk C (d23af37)
 - claim R-130 growth-repo absorb chunk C (3c7b743)
 - complete R-129 growth-repo absorb chunk B (d5e9d60)
 - claim R-129 growth-repo absorb chunk B (036575b)
@@ -874,4 +877,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1316 commits scanned -->
+<!-- 1319 commits scanned -->
