@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- measure time to first cut and render time per output minute (R-013 #37) (53a6949)
 - audit 3D/audio repos and make helio reference-only (b2bc4ff)
 - structured lessons, stale review and approval-gated self-improvement (c26a7b0)
 - sunset repo sync paths and prove local video path (af44413)
@@ -262,6 +263,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fe9c760)
 - rebuild the avante engine (a0044c6)
 - rebuild the avante engine (0e1ef3f)
 - rebuild the avante engine (4fcf1fa)
@@ -839,6 +841,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- complete R-137 with patch set (bf64bfd)
 - claim R-137 for clip pipeline metrics (6b5e90b)
 - complete R-136 with patch set (0ae79b6)
 - claim R-136 for 3D/audio absorb audit (620fa8e)
@@ -916,4 +919,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1358 commits scanned -->
+<!-- 1361 commits scanned -->
