@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- wire Tobi method into engine and Ava design skills (ce12f70)
 - vendor web design sites and add local controls (5b041b4)
 - vendor pitch decks and proposals chunk C (5114162)
 - vendor outreach and pipeline chunk B (2f28886)
@@ -256,6 +257,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b85caa3)
 - rebuild the avante engine (695472f)
 - rebuild the avante engine (8d7292d)
 - rebuild the avante engine (890f1d4)
@@ -885,4 +887,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1327 commits scanned -->
+<!-- 1329 commits scanned -->
