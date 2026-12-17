@@ -1,0 +1,194 @@
+# Copy to profiles/<business>.yaml and fill in. Everything except keywords/hashtags is optional.
+name: mybusiness
+output_dir: ${OBSIDIAN_VAULT}/projects/mybusiness/marketing/viral   # default: reports/<name>/
+
+# Who the ideas are for: audience, offer, who films, language, tone, formats you like, hard rules.
+# The /viral-scout skill reads this when it turns viral formats into ideas for you.
+business: ""
+# taste_note: path to a note with likes/dislikes the skill should respect (optional)
+
+discover:
+  youtube:
+    window: month          # hour | today | week | month | year
+    shorts: true           # under 4 minutes
+    per_query: 30
+    keywords: []           # needs YOUTUBE_API_KEY for Shorts
+    languages: {}          # keyword: ISO language code (ru, uk, es...) for the API's relevanceLanguage
+    # region: US           # optional regionCode for the API
+    hashtags: []           # work without a key
+  tiktok:                  # needs APIFY_TOKEN
+    keywords: []
+    hashtags: []
+
+watch:
+  youtube: []              # @handle, channel URL or UC... id
+  instagram: []            # usernames; needs IG_GRAPH_TOKEN
+  tiktok: []               # usernames; needs APIFY_TOKEN
+
+seeds: []                  # post URLs to track
+
+filters:
+  min_views: 5000
+  max_age_days: 45
+  must_match: ""           # regex; title without hashtags + channel must match (topic check)
+  exclude: []              # regexes on title + channel
+
+enrich_top: 60             # YouTube videos to open for likes/comments/date/subscribers
+recheck: {max_age_days: 30, limit: 60}
+report: {top: 25, hooks: 20, transcripts: 40}   # hooks shown / transcripts fetched per run
+
+# swipe_dir: ${OBSIDIAN_VAULT}/projects/mybusiness/marketing/swipe   # default: <output_dir>/swipe
+
+# Telegram alerts (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID in .env, or env_file to reuse another app's bot)
+# alerts:
+#   env_file: ""
+#   min_outlier: 10        # × the creator's usual
+#   min_baseline: 1000     # creator's usual views must be at least this
+#   min_rise_per_day: 50000
+#   min_per_day: ""        # optional: views/day threshold
+#   max: 5
+
+# Local speech-to-text for posts without public captions (Instagram/TikTok audio). pip install faster-whisper
+# transcribe: {whisper: true, model: base, max_per_run: 8, max_seconds: 180}
+
+# Quota meter: the report warns at 80% of these caps
+# budget: {youtube_api_units_per_day: 10000, apify_items_per_month: 500}
+
+# Ads scout: the best-performing ads in your niche (python -m viral_scout ads <profile>). See docs/ads-scout.md.
+# Sources without keys are listed under "Skipped sources"; the run never fails over a missing key.
+# ads:
+#   advertisers:             # competitors: Meta page names, numeric page ids, or {name, page_id, match, domain}
+#     - Competitor Name
+#     - {name: Big Brand, match: "^Big Brand( Inc)?$", domain: bigbrand.com}
+#   keywords: []             # category searches (write them in the language of the ads)
+#   domains: []              # landing domains (Google Ads Transparency via Apify, and lookup links)
+#   countries: [US]          # first one is used for Apify and lookup links
+#   meta_countries: []       # EU countries for the official Meta API (US commercial ads aren't in the API)
+#   sources: [meta_api, tiktok_api, apify_meta, apify_tiktok_top, apify_google]   # default: all of them
+#   days: 180                # look back this far
+#   per_query: 50            # ads per advertiser/keyword query
+#   top: 30                  # rows in "Winning ads"
+#   meta_video_pass: true    # one extra Meta API query per search to tag video ads
+#   apify_input: {}          # merged into the APIFY_ADS_ACTOR input (actors differ)
+#   tiktok_top_input: {industries: [Home Improvement], period: "180"}   # TikTok Top Ads: no keyword search, so an industry
+#   google_input: {}         # merged into the Google input (domains, searchTerms = names, maxAds = per_query)
+#   topic: []                # noise filter: keyword/category-only ads must mention one of these words
+#   transcribe: {max_per_run: 6}   # transcribe the top video ads after each run (local Whisper, free; false = off)
+#   exclude_advertisers: []  # regexes on the advertiser name, always dropped; single-quote them ('\bgames?\b')
+#   output_dir: ""           # default: output_dir above
+# Own performance (python -m viral_scout perf <profile>): unit economics and settings. See docs/performance.md
+# economics: {avg_order_value: 120, gross_margin: 0.6, ltv: 480, lead_to_customer_rate: 0.2, target_cpa: 40, payback_months: 3}
+# perf: {goal: sales, days: 28}     # goal: sales | leads | awareness
+
+# Search demand (python -m viral_scout demand <profile>): Google Trends seasons, rising searches, wording.
+# About $0.005 per term via Apify, refreshed weekly. See docs/search-demand.md.
+# demand:
+#   terms: []                # services as customers search them, without the city
+#   compare: []              # up to 5 phrasings of the same thing
+#   geo: US                  # US, US-IL, or a metro such as US-IL-602 (Springfield)
+#   every_days: 7
+#   lead_weeks: 3
+
+# Content studio (shared by every studio step: ideas, ratings, script, video, publish, measure). See docs/ideas.md.
+# studio:
+#   brand: "Mybusiness"
+#   vault_dir: ${OBSIDIAN_VAULT}/projects/mybusiness          # relative note paths below are taken from here
+#   instructions: ${OBSIDIAN_VAULT}/projects/mybusiness/05 Marketing/studio-instructions.md   # per-profile free text; overrides core defaults, never core hard rules
+#   compliance: ${OBSIDIAN_VAULT}/projects/mybusiness/07 Jurisdiction/compliance.md
+#   cta: {text: "Text a photo to (555) 000-0000", link: "https://example.com"}
+
+# Ideas (/studio-ideas skill + python -m viral_scout ideas <profile> ...). See docs/ideas.md.
+# ideas:
+#   project: mybusiness            # slug on the ideas API (solar | homes | agency today); every call is scoped to it
+#   api: {env_file: "D:/repo/solar-site/site/.env.local", url_env: IDEAS_SITE_URL, secret_env: IDEAS_API_SECRET}
+#   header: "🔨 Mybusiness"         # how the bot heads this project's messages
+#   rubrics: [Short video, Before/after post, Offer, Local outreach, Channel, Newsletter / email, Trust]
+#   score: {criteria: [Hook, Clarity, Lead potential, Effort, Fit], threshold: 38}   # 1-10 each, keep ≥ threshold
+#   experiment_share: 0.2          # one in five is a labelled experiment
+#   sources: [README.md, "06 Sales & Partners/offer-menu.md"]   # notes to read every run (relative to studio.vault_dir)
+#   tracker: "05 Marketing/idea-tracker.md"
+#   # taste_note: defaults to the top-level taste_note above
+#   market_data: {min_share: 0.5, max_age_days: 14}   # reports in output_dir; ≥ half the batch builds on fresh ones
+#   packs:                         # content packs: ready-to-post texts per platform for approved ideas
+#     enabled: false
+#     platforms: [facebook, instagram, tiktok, youtube, google, linkedin, threads, email]   # keys ideas may use
+#     limits: {threads: {per_part: 500}, google: {total: 1500}, linkedin: {total: 3000, hashtags: [3, 8]}}
+#     banned_words: [crew, {pattern: '\b(insured|bonded)\b', why: "not true yet"}]   # errors; level: warning to only warn
+#   blog: false                    # blog-review commands (solar site only)
+#   daily: {count: 5, at: "08:15", add_dirs: []}   # scripts/ideas-daily.ps1 -Profile <name>
+
+# Publishing (python -m viral_scout publish <profile> plan|today|post). See docs/publish-and-jobs.md.
+# Nothing is posted automatically unless auto_post is true for that platform (only instagram, facebook, youtube, linkedin
+# have an API publisher; tiktok and the rest are always posted by hand). Tokens stay in the env file, never here:
+# `publish <profile> connect meta|google|linkedin` writes them to data/publish/<profile>/keys.env.
+# publish:
+#   platforms: [tiktok, instagram, youtube, facebook]
+#   handles: {instagram: "@mybusiness", tiktok: "@mybusiness", youtube: "@mybusiness"}
+#   timezone: America/Springfield
+#   slots: {tiktok: "18:00", instagram: "18:30", youtube: "18:30", facebook: "19:30"}   # local posting times
+#   utm: {medium: social, campaign: "{slug}", sources: {instagram_story: instagram_story}}
+#   auto_post: {instagram: false, facebook: false, youtube: false, linkedin: false}
+#   by_hand: [linkedin]     # never via the API: the video/photo + LinkedIn text go to the bot, the owner posts by hand (docs/linkedin.md)
+#   approval: owner                                  # owner (✅ per row) | auto (queued as "✅ auto", 🛑 stops one)
+#   per_day: 1                                       # films per post date
+#   times: ["18:30", "12:00"]                        # the n-th film of a date posts at times[n] on the auto platforms
+#   posts: {enabled: false, per_day: 1, times: ["10:00"], platforms: [linkedin, facebook], every_days: {linkedin: 3}}   # text/photo posts; every_days paces one platform
+#   challenges: {enabled: false, dm: false, reply_text: "Here you go: {link}"}             # "comment GUIDE" replies
+#   env_file: ""                                     # default data/publish/<profile>/keys.env (git-ignored)
+#   tokens:                                          # standard name: the name in your env file (only if different)
+#     youtube: {YOUTUBE_REFRESH_TOKEN: MYBIZ_YT_REFRESH}
+#   youtube: {category: "27", language: en, privacy: public}
+#   queue: ""                                        # default <vault_dir>/05 Marketing/Video Studio/ready-to-post.md
+#   morning_pack:                                    # today's film + POST.md to you at 9:00, so you post it from the phone
+#     enabled: false
+#     hour: 9
+#     delivery: none                                 # telegram | none (written to data/publish/<profile>/)
+#     env_file: ""
+#     token_env: TELEGRAM_BOT_TOKEN
+#     chat_env: TELEGRAM_CHAT_ID
+
+# Unattended jobs (python -m viral_scout jobs <profile> run|list|prompt|install-plan). Every job is off by default.
+# Install the schedule yourself: scripts/schedule-studio.ps1 -Profile <name> (Claude may not register tasks).
+# Use `enabled:`, not `on:` (YAML reads a bare on as true/false).
+# jobs:
+#   owner: "Alex"                 # who approves
+#   language: English              # language of messages to the owner
+#   delivery: telegram             # telegram (through the ideas API / service) | none (results stay in the vault)
+#   api: {url_env: IDEAS_SITE_URL, secret_env: IDEAS_API_SECRET, env_file: "", project: mybusiness}
+#   notes_command: ""              # or a notes CLI with the same verbs, e.g. "node D:/repo/x/site/scripts/notes.mjs"
+#   cwd: ""                        # where Claude runs (default: this repo); add_dirs: [D:/repo/mybusiness]
+#   ideas:  {enabled: true, at: "08:00", count: 5}
+#   script: {enabled: false, at: "08:30"}
+#   notes:  {enabled: true, every_minutes: 15}
+#   film:   {enabled: false, at: "06:00", retry_until: "22:00", max_tries: 2, buffer: 4}
+#   blog:   {enabled: false, days: Monday, at: "08:45"}
+#   posts:  {enabled: false, at: "07:00"}            # publish.posts.per_day text/photo posts for tomorrow
+#   allowed_tools: {all: [], film: ["Bash(npx hyperframes:*)", "Bash(ffmpeg:*)"]}   # extras on top of each job's narrow list
+#   instructions: {film: "Reference film: films/first-film. Never show a ladder on a roof."}
+
+# Video generation (python -m viral_scout video <profile> ...). See docs/video.md. Brand files live outside git.
+# video:
+#   owner: "Alex"                       # fills [NAME] in scripts; name in the AI label line
+#   language: en                        # Whisper language
+#   modes: [REAL, FILM, VOICE+CARDS]    # allowed: REAL (on camera), VOICE+CARDS (draft only), FILM (HyperFrames), TWIN (paid avatar)
+#   script_dir: ${OBSIDIAN_VAULT}/projects/mybusiness/05 Marketing/Video Studio/scripts
+#   footage_dir: D:/Videos/mybusiness   # recordings, voice samples, B-roll (outside the vault and git)
+#   output_dir: D:/Videos/mybusiness/out        # default: <footage_dir>/out
+#   films_dir: D:/Videos/mybusiness/films       # HyperFrames film folders; default: <footage_dir>/films
+#   music_dir: D:/Videos/mybusiness/music       # the owner's own licensed tracks only (--music, off by default)
+#   voice: {reference: D:/Videos/mybusiness/voice/ref.wav, cfg: 0.5, exaggeration: 0.5}   # 8-12 s of the owner's clean speech
+#   brand_label: "MY BUSINESS"          # label on top of each card; default: studio.brand in capitals
+#   logo: D:/Videos/mybusiness/brand/logo.png
+#   card_template: ""                   # your own card.html (copy viral_scout/video/node/card.html)
+#   colors: {bg: "#0b1124", bg_deep: "#070b16", bg_light: "#121a33", accent: "#ffc45c", text: "#fbfaf7", muted: "#9aa3c0", caption: "#ffffff"}
+#   fonts:
+#     display: "Segoe UI Black"         # card headlines (installed font name)
+#     body: "Segoe UI"
+#     caption: "Segoe UI Black"         # burned-in captions (installed font name)
+#     files: []                         # [{family: Bricolage, path: D:/Videos/mybusiness/brand/bricolage-800.woff2, weight: 800}]
+#     still_bold: ""                    # .ttf for stills; default: a system font
+#     still_regular: ""
+#   vocabulary: {'\bcity ?power\b': CityPower, '\bkwh\b': kWh}   # caption fixes (regex: text), or a list of words to keep spelled as written
+#   stat_units: [kwh, "homes?"]         # extra units that turn a number into a stat card
+#   cta_card: {big: "", pill: "Link in bio"}             # big defaults to studio.cta.text
+#   ai_label: "AI voice."                 # what the posting job adds on platforms without an AI label switch

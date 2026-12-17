@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/noto-sans-arabic';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Dark is the default. Components use these role names, never hex values. */
+:root {
+  --background: #f4f4f5;
+  --panel: #fafafa;
+  --card: #ffffff;
+  --foreground: #171717;
+  --muted-foreground: #5c5c62;
+  --muted: #efeff1;
+  --accent: #e7e7ea;
+  --primary: #5b47e9;
+  --primary-foreground: #ffffff;
+  --link: #4f3be0;
+  --chart: #5b47e9;
+  --success: #0b7a50;
+  --warning: #b45309;
+  --destructive: #c62828;
+  --border: rgb(23 23 23 / 9%);
+  --input: rgb(23 23 23 / 14%);
+}
+
+.dark {
+  --background: #0f0f10;
+  --panel: #141415;
+  --card: #19191b;
+  --foreground: #ededed;
+  --muted-foreground: #a1a1a6;
+  --muted: #232325;
+  --accent: #2a2a2d;
+  --primary: #6556fb;
+  --primary-foreground: #ffffff;
+  --link: #a69dff;
+  --chart: #8070fa;
+  --success: #4cc38a;
+  --warning: #f5a524;
+  --destructive: #f87171;
+  --border: rgb(237 237 237 / 8%);
+  --input: rgb(237 237 237 / 12%);
+}
+
+@theme inline {
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 2.125rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--link);
+  --color-link: var(--link);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --font-sans: 'Plus Jakarta Sans Variable', 'Noto Sans Arabic Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  a,
+  button {
+    transition-duration: 120ms;
+  }
+}
+
+@keyframes limit-drop {
+  from {
+    transform: scaleY(0);
+  }
+}
+.limit-line {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: limit-drop 400ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

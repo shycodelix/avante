@@ -425,6 +425,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the keep/cut label and dead-air margin model. Ideas only.
 
+### BenAbdou1001/creator-analytics
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/BenAbdou1001/creator-analytics/3c17dc8638fe3543fc00b3de0ae338652eae4ac6/LICENSE
+- Source: https://github.com/BenAbdou1001/creator-analytics
+- Copyright: Copyright (c) 2026 Benassloun Abdallah
+- Modified: no
+- Added: 2026-12-16
+- Note: Whole opt-in tree at 3c17dc8638fe3543fc00b3de0ae338652eae4ac6 under vendor/creator-analytics. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.
+
+### BilalTariq01/instagram-analytics-mcp
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/BilalTariq01/instagram-analytics-mcp/82c3017c52915b71fa884ef789edeea86364bbb8/LICENSE
+- Source: https://github.com/BilalTariq01/instagram-analytics-mcp
+- Copyright: Copyright (c) 2024 Instagram Analytics MCP Server
+- Modified: no
+- Added: 2026-12-16
+- Note: Whole opt-in tree at 82c3017c52915b71fa884ef789edeea86364bbb8 under vendor/instagram-analytics-mcp. Creator-talent toolkit wiring in creator-tools.js and ava-creators.mjs reports one plain line when the optional Meta token is missing; no vendor code copied into Avante MIT source.
+
 ### Chopify
 
 - Licence: MIT
@@ -474,6 +494,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only.
+
+### disit-tech/viral-scout
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/disit-tech/viral-scout/005598a007e81664fcb8b017fae74f5dc2cd2253/LICENSE
+- Source: https://github.com/disit-tech/viral-scout
+- Copyright: Copyright (c) 2026 DIS IT (disit-tech)
+- Modified: no
+- Added: 2026-12-16
+- Note: Whole opt-in tree at 005598a007e81664fcb8b017fae74f5dc2cd2253 under vendor/viral-scout. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.
 
 ### FirstGearGames/FishNet
 
@@ -584,6 +614,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: yes
 - Added: 2026-12-15
 - Note: Local caption conversion and worker adapted into whisper.js, scripts/whisper-worker.mjs and skills/absorbed/whisper/SKILL.md; no model weights.
+
+### oratis/influencex
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/oratis/influencex/97d3bcc0c650d6702b6c92b1378a380a5617a04e/LICENSE
+- Source: https://github.com/oratis/influencex
+- Copyright: Copyright (c) 2026 InfluenceX Contributors
+- Modified: no
+- Added: 2026-12-16
+- Note: Whole opt-in tree at 97d3bcc0c650d6702b6c92b1378a380a5617a04e under vendor/influencex. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.
 
 ### Original work in this repository
 

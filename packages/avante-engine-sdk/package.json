@@ -45,7 +45,8 @@
     "./game-studio": { "types": "./types/game-studio.d.ts", "default": "./src/game-studio.js" },
     "./og-cards": { "types": "./types/og-cards.d.ts", "default": "./src/og-cards.js" },
     "./video-edit": { "types": "./types/video-edit.d.ts", "default": "./src/video-edit.js" },
-    "./netcode": { "types": "./types/netcode.d.ts", "default": "./src/netcode.js" }
+    "./netcode": { "types": "./types/netcode.d.ts", "default": "./src/netcode.js" },
+    "./creator-tools": { "types": "./types/creator-tools.d.ts", "default": "./src/creator-tools.js" }
   },
   "sideEffects": false,
   "files": [

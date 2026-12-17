@@ -885,6 +885,70 @@
       "paths": [
         "vendor/godot-ci/"
       ]
+    },
+    {
+      "id": "influencex",
+      "name": "oratis/influencex",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://raw.githubusercontent.com/oratis/influencex/97d3bcc0c650d6702b6c92b1378a380a5617a04e/LICENSE",
+      "source": "https://github.com/oratis/influencex",
+      "copyright": "Copyright (c) 2026 InfluenceX Contributors",
+      "modified": false,
+      "added": "2026-12-16",
+      "optIn": true,
+      "note": "Whole opt-in tree at 97d3bcc0c650d6702b6c92b1378a380a5617a04e under vendor/influencex. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/influencex/"
+      ]
+    },
+    {
+      "id": "viral-scout",
+      "name": "disit-tech/viral-scout",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://raw.githubusercontent.com/disit-tech/viral-scout/005598a007e81664fcb8b017fae74f5dc2cd2253/LICENSE",
+      "source": "https://github.com/disit-tech/viral-scout",
+      "copyright": "Copyright (c) 2026 DIS IT (disit-tech)",
+      "modified": false,
+      "added": "2026-12-16",
+      "optIn": true,
+      "note": "Whole opt-in tree at 005598a007e81664fcb8b017fae74f5dc2cd2253 under vendor/viral-scout. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/viral-scout/"
+      ]
+    },
+    {
+      "id": "creator-analytics",
+      "name": "BenAbdou1001/creator-analytics",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://raw.githubusercontent.com/BenAbdou1001/creator-analytics/3c17dc8638fe3543fc00b3de0ae338652eae4ac6/LICENSE",
+      "source": "https://github.com/BenAbdou1001/creator-analytics",
+      "copyright": "Copyright (c) 2026 Benassloun Abdallah",
+      "modified": false,
+      "added": "2026-12-16",
+      "optIn": true,
+      "note": "Whole opt-in tree at 3c17dc8638fe3543fc00b3de0ae338652eae4ac6 under vendor/creator-analytics. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/creator-analytics/"
+      ]
+    },
+    {
+      "id": "instagram-analytics-mcp",
+      "name": "BilalTariq01/instagram-analytics-mcp",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://raw.githubusercontent.com/BilalTariq01/instagram-analytics-mcp/82c3017c52915b71fa884ef789edeea86364bbb8/LICENSE",
+      "source": "https://github.com/BilalTariq01/instagram-analytics-mcp",
+      "copyright": "Copyright (c) 2024 Instagram Analytics MCP Server",
+      "modified": false,
+      "added": "2026-12-16",
+      "optIn": true,
+      "note": "Whole opt-in tree at 82c3017c52915b71fa884ef789edeea86364bbb8 under vendor/instagram-analytics-mcp. Creator-talent toolkit wiring in creator-tools.js and ava-creators.mjs reports one plain line when the optional Meta token is missing; no vendor code copied into Avante MIT source.",
+      "paths": [
+        "vendor/instagram-analytics-mcp/"
+      ]
     }
   ]
 }

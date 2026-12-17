@@ -1,0 +1,15 @@
+node_modules/
+.venv/
+__pycache__/
+.output/
+dist/
+.tanstack/
+.env
+*.pyc
+
+# design skill source, installed under ~/.claude*/skills
+unslop/
+.DS_Store
+.claude/
+# local agent plans
+.hermes/
