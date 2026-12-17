@@ -953,6 +953,42 @@ and 3d/audio tests, licences/media, typecheck, embedded and tracker checks. No
 speed target and no speed claim; the vendor removal is a licence fix, not a
 speed change.
 
+## R-137 — R-013 #37: measure the clip pipeline (done)
+
+Source: Andy's item 37 in `briefs/feedback-pass.md`. The clip pipeline records
+one small JSON line per run and shows two real timings on the CLI output, the
+Desktop panel and the Ava report. No speed target and no speed claim: this pass
+adds measurement, not a faster pipeline.
+
+- [x] **Timings per run**: `firstCutMs` is job start to the end of the first cut
+  decision (`refine` step) or, when there is no refine step, the end of the
+  first rendered export (`firstCutKind` `cut` or `rendered`). `renderMs` is the
+  wall time of export/export-all plus audio cleanup; `renderMsPerMinute` is
+  `renderMs / (outputSeconds / 60)`. Output seconds come from the clipfarm
+  project file (`projects/<id>.json`) or `ffprobe`; unknown output length stays
+  `null` and shows `unknown (output length unknown)`, never zero or a guess.
+- [x] **Record per run**: `~/.avante/video/metrics.jsonl`
+  (`AVANTE_VIDEO_HOME` overrides) gets one JSON line per done, failed or
+  cancelled run, with id, kind, status, both timings, output seconds, total ms
+  and per-stage `{stage, category, tool, ms}`.
+- [x] **On screen**: `scripts/ava-video.mjs` prints both numbers on done,
+  `status` and `cancel`; `desktopView({ videoJobs })` returns the `pipeline`
+  panel and `examples/ava-desktop/` draws the **Clip pipeline** card; Ava's
+  `videoJobLine`, `handleVideoRequest` (`metricsLine`) and API response carry
+  the same line. No `shycodelix-site` file was touched.
+- [x] **Tests**: `node --test scripts/test-video-edit.mjs` 26/26. Fake-clock
+  tests prove the arithmetic; a 24-round property test checks refine/no-refine
+  first-cut marker and unknown output staying `null`; a real child-process
+  fake-clipfarm run writes the JSONL record and the real CLI prints both
+  numbers; the Desktop panel/preview asserts both numbers. No bug fix in this
+  pass, so no fail-before/pass-after bug test. No real clipfarm binary, ffmpeg
+  or ffprobe render ran in this workspace; the child-process path ran against a
+  fake clipfarm.
+- [x] **Docs, ledger, patch set**: `docs/video-editing.md` records the
+  definitions, screen locations, invariants and limits;
+  `briefs/R-013-dispositions.md` item 37 is done; `ROADMAP_LEDGER.md` row R-137;
+  patch set `patches/r013-037-pipeline-metrics/0001/`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

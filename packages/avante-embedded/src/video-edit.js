@@ -383,21 +383,84 @@ export class VideoCancelledError extends Error {
 }
 
 function snapshot(job) {
-  return { ...job, args: { ...(job.args || {}) }, logs: [...(job.logs || [])], outputs: (job.outputs || []).map((entry) => ({ ...entry })) };
+  const metrics = job.metrics && typeof job.metrics === "object" ? job.metrics : null;
+  return {
+    ...job,
+    args: { ...(job.args || {}) },
+    logs: [...(job.logs || [])],
+    outputs: (job.outputs || []).map((entry) => ({ ...entry })),
+    metrics: metrics
+      ? { ...metrics, stages: (metrics.stages || []).map((entry) => ({ ...entry })) }
+      : null,
+  };
+}
+
+function formatTimingMs(ms) {
+  const value = Number(ms);
+  if (!Number.isFinite(value) || value < 0) return "unknown";
+  if (value < 1000) return `${Math.round(value)} ms`;
+  return `${(value / 1000).toFixed(2)} s`;
+}
+
+/**
+ * The two clip-pipeline timings as one line: time to first cut (from job start
+ * to the first cut decision or first rendered cut) and render wall time per
+ * minute of output. Unknown stays unknown; nothing is invented.
+ */
+export function videoMetricsLine(job) {
+  if (!job || !job.metrics) return "";
+  const m = job.metrics;
+  const status = String(job.status || "");
+  const pending = status === "queued" || status === "running";
+  const firstCut = Number.isFinite(m.firstCutMs) && m.firstCutMs >= 0
+    ? `${formatTimingMs(m.firstCutMs)} (${m.firstCutKind === "rendered" ? "rendered cut" : "cut decision"})`
+    : pending ? "pending" : "unknown";
+  const render = Number.isFinite(m.renderMsPerMinute) && m.renderMsPerMinute >= 0
+    ? `${formatTimingMs(m.renderMsPerMinute)} per output minute`
+    : pending ? "pending" : "unknown (output length unknown)";
+  return `first cut: ${firstCut} · render: ${render}`;
+}
+
+/** The small JSON record written once per run so numbers compare over time. */
+export function videoMetricsRecord(job) {
+  const m = job?.metrics || {};
+  const finite = (value) => (Number.isFinite(value) ? value : null);
+  return {
+    id: job?.id || "",
+    kind: job?.kind || "",
+    status: job?.status || "",
+    at: finite(job?.finishedAt ?? m.finishedAt),
+    startedAt: finite(m.startedAt ?? job?.startedAt),
+    finishedAt: finite(m.finishedAt ?? job?.finishedAt),
+    firstCutMs: finite(m.firstCutMs),
+    firstCutKind: m.firstCutKind || "",
+    renderMs: finite(m.renderMs),
+    outputSeconds: finite(m.outputSeconds),
+    renderMsPerMinute: finite(m.renderMsPerMinute),
+    totalMs: finite(m.totalMs),
+    stages: (Array.isArray(m.stages) ? m.stages : []).map((entry) => ({
+      stage: entry.stage || "",
+      category: entry.category || "",
+      tool: entry.tool || "",
+      ms: finite(entry.ms),
+    })),
+  };
 }
 
 /** One job's status line: id, status, progress and what it is doing. */
 export function videoJobLine(job) {
   if (!job) return "no video jobs yet.";
   const what = `${job.kind}${job.source ? ` ${job.source}` : ""}`;
+  const timing = videoMetricsLine(job);
+  const withTiming = (line) => (timing ? `${line} · ${timing}` : line);
   if (job.status === "queued") return `${job.id} · queued · ${what}`;
-  if (job.status === "running") return `${job.id} · running ${job.progress || 0}% · ${what}${job.statusLine ? ` — ${job.statusLine}` : ""}`;
+  if (job.status === "running") return withTiming(`${job.id} · running ${job.progress || 0}% · ${what}${job.statusLine ? ` — ${job.statusLine}` : ""}`);
   if (job.status === "done") {
     const file = job.output || job.outputs?.[0]?.path || "output ready";
-    return `${job.id} · done · ${file}${job.note ? ` — ${job.note}` : ""}`;
+    return withTiming(`${job.id} · done · ${file}${job.note ? ` — ${job.note}` : ""}`);
   }
-  if (job.status === "failed") return `${job.id} · failed · ${job.error || "unknown error"}`;
-  if (job.status === "cancelled") return `${job.id} · cancelled`;
+  if (job.status === "failed") return withTiming(`${job.id} · failed · ${job.error || "unknown error"}`);
+  if (job.status === "cancelled") return withTiming(`${job.id} · cancelled`);
   return `${job.id} · ${job.status}`;
 }
 
@@ -422,16 +485,47 @@ export function createVideoQueue({
   prefix = "vid",
   onChange = null,
   onFinish = null,
+  onMetrics = null,
   outDir = "out",
 } = {}) {
   if (typeof runner !== "function") throw new Error("video queue: a runner is required");
-  let records = Array.isArray(jobs) ? jobs.map((job) => ({ logs: [], outputs: [], args: {}, ...job })) : [];
+  let records = Array.isArray(jobs)
+    ? jobs.map((job) => ({
+      logs: [],
+      outputs: [],
+      args: {},
+      ...job,
+      metrics: job.metrics
+        ? { stages: [], renderMs: 0, firstCutMs: null, firstCutKind: "", outputSeconds: null, renderMsPerMinute: null, totalMs: null, ...job.metrics, stages: [...(job.metrics.stages || [])] }
+        : { startedAt: null, finishedAt: null, firstCutAt: null, firstCutMs: null, firstCutKind: "", renderMs: 0, outputSeconds: null, renderMsPerMinute: null, totalMs: null, stages: [] },
+    }))
+    : [];
   let seq = records.reduce((max, job) => {
     const value = Number(String(job.id || "").replace(/^\D+/, ""));
     return Number.isFinite(value) ? Math.max(max, value) : max;
   }, 0);
   const listeners = new Set();
+  const metricsRecorded = new Set();
   if (typeof onChange === "function") listeners.add(onChange);
+
+  const finalizeMetrics = (job) => {
+    const m = job.metrics;
+    if (!m) return null;
+    if (m.finishedAt === null && job.finishedAt !== null) m.finishedAt = job.finishedAt;
+    if (m.startedAt !== null && m.finishedAt !== null) m.totalMs = Math.max(0, m.finishedAt - m.startedAt);
+    if (m.renderMsPerMinute === null && Number.isFinite(m.outputSeconds) && m.outputSeconds > 0) {
+      m.renderMsPerMinute = m.renderMs / (m.outputSeconds / 60);
+    }
+    return m;
+  };
+  const writeMetrics = (job) => {
+    if (!job || !job.metrics || metricsRecorded.has(job.id)) return;
+    finalizeMetrics(job);
+    metricsRecorded.add(job.id);
+    if (typeof onMetrics === "function") {
+      try { onMetrics(videoMetricsRecord(job)); } catch { /* metrics are best effort */ }
+    }
+  };
 
   const find = (id) => records.find((job) => job.id === String(id || "")) || null;
   const replace = (job) => {
@@ -471,6 +565,7 @@ export function createVideoQueue({
   };
 
   const finishRun = (job) => {
+    writeMetrics(job);
     if (typeof onFinish === "function") {
       try { onFinish(snapshot(job)); } catch { /* cleanup is best effort */ }
     }
@@ -500,6 +595,18 @@ export function createVideoQueue({
         cancelled: false,
         logs: [],
         request: { ...request, args: { ...(request.args || {}) } },
+        metrics: {
+          startedAt: null,
+          finishedAt: null,
+          firstCutAt: null,
+          firstCutMs: null,
+          firstCutKind: "",
+          renderMs: 0,
+          outputSeconds: null,
+          renderMsPerMinute: null,
+          totalMs: null,
+          stages: [],
+        },
       };
       pushLog(job, `job ${job.id} queued: ${job.kind}${job.source ? ` ${job.source}` : ""}`);
       records = [...records, job];
@@ -511,9 +618,10 @@ export function createVideoQueue({
       const job = find(id);
       if (!job) throw new Error(`video queue: no job ${id}`);
       if (job.status !== "queued") return snapshot(job);
-      if (job.cancelled) return snapshot(finishCancelled(job));
+      if (job.cancelled) return finishRun(finishCancelled(job));
       job.status = "running";
       job.startedAt = now();
+      job.metrics.startedAt = job.startedAt;
       job.statusLine = "starting";
       pushLog(job, `job ${job.id} running`);
       replace(job);
@@ -530,6 +638,30 @@ export function createVideoQueue({
           job.progress = percent;
           if (message) job.statusLine = String(message);
           pushLog(job, `job ${job.id} ${percent}%${message ? `: ${message}` : ""}`);
+          replace(job);
+          notify(job);
+          return true;
+        },
+        stage(entry = {}) {
+          if (ctx.isCancelled() || !entry || typeof entry !== "object") return false;
+          const m = job.metrics;
+          const startedAt = Number.isFinite(Number(entry.startedAt)) ? Number(entry.startedAt) : null;
+          const finishedAt = Number.isFinite(Number(entry.finishedAt)) ? Number(entry.finishedAt) : null;
+          const ms = Math.max(0, Number(entry.ms) || (startedAt !== null && finishedAt !== null ? finishedAt - startedAt : 0));
+          const stageName = String(entry.stage || "");
+          const category = String(entry.category || "");
+          const tool = String(entry.tool || "");
+          m.stages.push({ stage: stageName, category, tool, ms, startedAt, finishedAt });
+          const isRender = stageName === "export" || category === "audio";
+          if (isRender) m.renderMs += ms;
+          if (m.firstCutMs === null && finishedAt !== null && Number.isFinite(job.startedAt)) {
+            const kind = stageName === "refine" ? "cut" : stageName === "export" ? "rendered" : "";
+            if (kind) {
+              m.firstCutAt = finishedAt;
+              m.firstCutMs = Math.max(0, finishedAt - job.startedAt);
+              m.firstCutKind = kind;
+            }
+          }
           replace(job);
           notify(job);
           return true;
@@ -568,6 +700,12 @@ export function createVideoQueue({
       job.progress = 100;
       job.statusLine = "done";
       job.finishedAt = now();
+      const outputSeconds = Number(result.outputSeconds ?? result.metrics?.outputSeconds);
+      job.metrics.outputSeconds = Number.isFinite(outputSeconds) && outputSeconds > 0 ? outputSeconds : null;
+      job.metrics.finishedAt = job.finishedAt;
+      job.metrics.renderMsPerMinute = job.metrics.outputSeconds
+        ? job.metrics.renderMs / (job.metrics.outputSeconds / 60)
+        : null;
       job.outputs = written;
       job.output = written[0]?.path || "";
       job.note = String(result.note || videoDoneNote(job.request, { files: written })).replace(/\s+/g, " ").trim();
@@ -585,6 +723,7 @@ export function createVideoQueue({
       }
       target.cancelled = true;
       finishCancelled(target);
+      writeMetrics(target);
       return { ok: true, job: snapshot(target), line: videoJobLine(target) };
     },
 
@@ -621,19 +760,21 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
   const request = parseVideoRequest(input, { attachments });
   if (!request) return null;
   if (request.kind === "status") {
-    const line = queue.status(request.args.jobId || "");
-    return { ok: true, kind: "status", surface, request, job: null, line };
+    const jobId = request.args.jobId || "";
+    const line = queue.status(jobId);
+    const latest = jobId ? queue.get(jobId) : (queue.list?.().slice(-1)[0] || null);
+    return { ok: true, kind: "status", surface, request, job: latest, line, metricsLine: latest ? videoMetricsLine(latest) : "", metrics: latest?.metrics || null };
   }
   if (request.kind === "cancel") {
     const out = queue.cancel(request.args.jobId || "");
-    return { ok: out.ok, kind: "cancel", surface, request, job: out.job, line: out.line };
+    return { ok: out.ok, kind: "cancel", surface, request, job: out.job, line: out.line, metricsLine: out.job ? videoMetricsLine(out.job) : "", metrics: out.job?.metrics || null };
   }
   if (request.missingSource) {
     return { ok: false, kind: request.kind, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE };
   }
   const queued = queue.enqueue(request);
   if (!run) {
-    return { ok: true, kind: request.kind, surface, request, job: queued, line: queued.status, note: "" };
+    return { ok: true, kind: request.kind, surface, request, job: queued, line: queued.status, note: "", metricsLine: videoMetricsLine(queued), metrics: queued.metrics };
   }
   const done = await queue.run(queued.id);
   return {
@@ -643,6 +784,8 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
     request,
     job: done,
     line: videoJobLine(done),
+    metricsLine: videoMetricsLine(done),
+    metrics: done.metrics || null,
     note: done.note || "",
     output: done.output || "",
     files: done.outputs || [],
@@ -722,6 +865,8 @@ export async function videoApiHandler({ body, queue, run = true } = {}) {
       ok: result.ok,
       kind: result.kind,
       line: result.line,
+      metricsLine: result.metricsLine || "",
+      metrics: result.metrics || result.job?.metrics || null,
       note: result.note || "",
       output: result.output || null,
       request: result.request,

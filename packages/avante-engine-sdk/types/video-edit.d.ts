@@ -65,6 +65,44 @@ export interface VideoOutput {
   path: string;
 }
 
+export interface VideoStageTiming {
+  stage: string;
+  category: string;
+  tool: string;
+  ms: number;
+  startedAt: number | null;
+  finishedAt: number | null;
+}
+
+export interface VideoMetrics {
+  startedAt: number | null;
+  finishedAt: number | null;
+  firstCutAt: number | null;
+  firstCutMs: number | null;
+  firstCutKind: "cut" | "rendered" | "";
+  renderMs: number;
+  outputSeconds: number | null;
+  renderMsPerMinute: number | null;
+  totalMs: number | null;
+  stages: VideoStageTiming[];
+}
+
+export interface VideoMetricsRecord {
+  id: string;
+  kind: string;
+  status: string;
+  at: number | null;
+  startedAt: number | null;
+  finishedAt: number | null;
+  firstCutMs: number | null;
+  firstCutKind: string;
+  renderMs: number | null;
+  outputSeconds: number | null;
+  renderMsPerMinute: number | null;
+  totalMs: number | null;
+  stages: { stage: string; category: string; tool: string; ms: number | null }[];
+}
+
 export interface VideoJob {
   id: string;
   kind: VideoKind;
@@ -84,6 +122,7 @@ export interface VideoJob {
   cancelled: boolean;
   logs: string[];
   request: VideoRequest;
+  metrics: VideoMetrics | null;
 }
 
 export interface VideoRunnerContext {
@@ -91,6 +130,7 @@ export interface VideoRunnerContext {
   isCancelled(): boolean;
   checkCancelled(): void;
   progress(value: number, message?: string): boolean;
+  stage(entry: Partial<VideoStageTiming>): boolean;
 }
 
 export interface VideoRunOutput {
@@ -104,6 +144,8 @@ export interface VideoRunResult {
   outputs?: VideoRunOutput[];
   note?: string;
   error?: string;
+  outputSeconds?: number | null;
+  metrics?: { outputSeconds?: number | null };
 }
 
 export type VideoRunner = (job: VideoJob, ctx: VideoRunnerContext) => VideoRunResult | Promise<VideoRunResult>;
@@ -125,6 +167,8 @@ export interface VideoQueueOptions {
   jobs?: VideoJob[];
   prefix?: string;
   onChange?: ((job: VideoJob) => void) | null;
+  onFinish?: ((job: VideoJob) => void) | null;
+  onMetrics?: ((record: VideoMetricsRecord) => void) | null;
   outDir?: string;
 }
 
@@ -135,6 +179,8 @@ export interface VideoHandleResult {
   request: VideoRequest | null;
   job: VideoJob | null;
   line: string;
+  metricsLine?: string;
+  metrics?: VideoMetrics | null;
   note?: string;
   output?: string;
   files?: VideoOutput[];
@@ -148,6 +194,8 @@ export interface VideoApiResponse {
     ok: boolean;
     kind?: VideoKind;
     line: string;
+    metricsLine?: string;
+    metrics?: VideoMetrics | null;
     note?: string;
     output?: string | null;
     request?: VideoRequest | null;
@@ -188,6 +236,8 @@ export declare function videoDoneNote(
   options?: { files?: (VideoOutput | string)[] },
 ): string;
 export declare function videoJobLine(job: VideoJob | null | undefined): string;
+export declare function videoMetricsLine(job: VideoJob | null | undefined): string;
+export declare function videoMetricsRecord(job: VideoJob | null | undefined): VideoMetricsRecord;
 export declare function videoQueueSummary(jobs?: VideoJob[]): string;
 
 export declare class VideoCancelledError extends Error {

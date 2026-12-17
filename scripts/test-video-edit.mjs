@@ -14,7 +14,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,6 +41,8 @@ import {
   videoDoneNote,
   videoHelpText,
   videoJobLine,
+  videoMetricsLine,
+  videoMetricsRecord,
 } from "../packages/avante-engine-sdk/src/video-edit.js";
 import { pickSkills, validateRegistry } from "../packages/avante-engine-sdk/src/skills.js";
 import { SLASH_COMMANDS, TELEGRAM_COMMANDS, parseSlash, parseTelegramCommand } from "../packages/avante-engine-sdk/src/ai-cli.js";
@@ -588,4 +591,216 @@ test("a missing clipfarm binary says how to build it instead of hanging", async 
   const result = await handleVideoRequest("/edit /tmp/in.mp4", { queue });
   assert.equal(result.ok, false);
   assert.match(result.job.error, /clipfarm is not built|ENOENT/);
+});
+
+/* ---------- R-013 #37: pipeline metrics ---------- */
+
+test("fake clock: time to first cut and render time per output minute are recorded and shown", async () => {
+  let clock = 1000;
+  const records = [];
+  const queue = createVideoQueue({
+    now: () => clock,
+    onMetrics: (record) => records.push(record),
+    writeOutput: ({ job, name }) => `/out/${job.id}-${name}`,
+    runner: async (job, ctx) => {
+      let at = clock;
+      const step = (stage, category, ms) => {
+        const startedAt = at;
+        at += ms;
+        clock = at;
+        ctx.stage({ stage, category, tool: "clipfarm", startedAt, finishedAt: at, ms });
+      };
+      step("ingest", "autoclip", 4000);
+      step("refine", "cut", 1000);
+      step("export", "export", 4000);
+      return { ok: true, outputs: [{ tempPath: "/tmp/vid-1/edit.mp4", name: "edit.mp4" }], outputSeconds: 30 };
+    },
+  });
+  const result = await handleVideoRequest("/edit /tmp/in.mp4 make it 30 seconds", { queue });
+  assert.equal(result.ok, true, result.job.error);
+  const m = result.job.metrics;
+  assert.equal(m.firstCutMs, 5000, "job start 1000 to refine end 6000");
+  assert.equal(m.firstCutKind, "cut");
+  assert.equal(m.renderMs, 4000);
+  assert.equal(m.outputSeconds, 30);
+  assert.equal(m.renderMsPerMinute, 8000, "4000 ms of render divided by 0.5 output minutes");
+  assert.equal(m.totalMs, 9000);
+  const line = videoMetricsLine(result.job);
+  assert.match(line, /first cut: 5\.00 s \(cut decision\)/);
+  assert.match(line, /render: 8\.00 s per output minute/);
+  assert.match(videoJobLine(result.job), /first cut: 5\.00 s/);
+  assert.equal(result.metricsLine, line);
+  assert.equal(records.length, 1, "one JSON record per run");
+  assert.deepEqual(records[0], videoMetricsRecord(result.job));
+  assert.equal(records[0].firstCutMs, 5000);
+  assert.equal(records[0].renderMsPerMinute, 8000);
+  const status = await handleVideoRequest("/status", { queue });
+  assert.match(status.line, /vid-1 · done/);
+  assert.match(status.line, /first cut: 5\.00 s/);
+  assert.match(status.metricsLine, /render: 8\.00 s per output minute/);
+});
+
+test("property: first rendered cut stands in when there is no cut step, and unknown output stays unknown", async () => {
+  for (let round = 0; round < 24; round += 1) {
+    let clock = 2000;
+    const withRefine = round % 3 === 0;
+    const withDuration = round % 2 === 1;
+    const ingestMs = 300 + round * 17;
+    const refineMs = 200 + round * 5;
+    const exportMs = 500 + round * 11;
+    const records = [];
+    const queue = createVideoQueue({
+      now: () => clock,
+      onMetrics: (record) => records.push(record),
+      writeOutput: ({ job, name }) => `/out/${job.id}-${name}`,
+      runner: async (job, ctx) => {
+        let at = clock;
+        const step = (stage, category, ms) => {
+          const startedAt = at;
+          at += ms;
+          clock = at;
+          ctx.stage({ stage, category, tool: "clipfarm", startedAt, finishedAt: at, ms });
+        };
+        step("ingest", "autoclip", ingestMs);
+        if (withRefine) step("refine", "cut", refineMs);
+        step("export", "export", exportMs);
+        return {
+          ok: true,
+          outputs: [{ tempPath: `/tmp/vid-1/r${round}.mp4`, name: `r${round}.mp4` }],
+          ...(withDuration ? { outputSeconds: 20 + round } : {}),
+        };
+      },
+    });
+    const result = await handleVideoRequest(`/edit /tmp/r${round}.mp4${withRefine ? " make it 30 seconds" : ""}`, { queue });
+    assert.equal(result.ok, true, result.job.error);
+    const m = result.job.metrics;
+    const expectedFirst = ingestMs + (withRefine ? refineMs : exportMs);
+    assert.equal(m.firstCutMs, expectedFirst, `round ${round}: first cut from job start`);
+    assert.equal(m.firstCutKind, withRefine ? "cut" : "rendered");
+    assert.equal(m.renderMs, exportMs);
+    if (withDuration) {
+      assert.equal(m.outputSeconds, 20 + round);
+      assert.equal(m.renderMsPerMinute, exportMs / ((20 + round) / 60));
+      assert.match(result.metricsLine, /per output minute/);
+    } else {
+      assert.equal(m.outputSeconds, null);
+      assert.equal(m.renderMsPerMinute, null, "no output length means no made-up per-minute number");
+      assert.match(result.metricsLine, /render: unknown \(output length unknown\)/);
+      assert.doesNotMatch(result.metricsLine, /render: 0/);
+    }
+    assert.equal(records.length, 1, `round ${round}: one record per run`);
+    assert.equal(records[0].renderMsPerMinute, m.renderMsPerMinute);
+    assert.equal(records[0].firstCutKind, m.firstCutKind);
+  }
+});
+
+test("the real runner times stages, reads output length from the clipfarm project, and the CLI prints both numbers", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ava-video-metrics-"));
+  const fixture = join(dir, "fake-clipfarm.mjs");
+  writeFileSync(fixture, [
+    "import { mkdirSync, writeFileSync } from \"node:fs\";",
+    "import { join } from \"node:path\";",
+    "const args = process.argv.slice(2);",
+    "if (args[0] === \"ingest\") {",
+    "  const dir = join(process.env.CLIPFARM_HOME, \"projects\");",
+    "  mkdirSync(dir, { recursive: true });",
+    "  writeFileSync(join(dir, \"proj-1.json\"), JSON.stringify({ clips: [{ start: 0, end: 15 }, { start: 15, end: 45 }] }));",
+    "  console.log(JSON.stringify([{ id: \"proj-1\", clips: 2, duration: 120 }]));",
+    "  process.exit(0);",
+    "}",
+    "if (args[0] === \"export\") { const at = args.indexOf(\"--out\"); writeFileSync(args[at + 1], \"video-bytes\"); console.log(\"exported\"); process.exit(0); }",
+    "if (args[0] === \"export-all\") { const at = args.indexOf(\"--out\"); mkdirSync(args[at + 1], { recursive: true }); writeFileSync(args[at + 1] + \"/clip-1.mp4\", \"video-bytes\"); console.log(JSON.stringify([{ path: args[at + 1] + \"/clip-1.mp4\" }])); process.exit(0); }",
+    "if (args[0] === \"refine\") { console.log(\"refined\"); process.exit(0); }",
+    "process.exit(0);",
+  ].join("\n"));
+  const wrapper = join(dir, "fake-clipfarm");
+  writeFileSync(wrapper, `#!/bin/sh\nexec "${process.execPath}" "${fixture}" "$@"\n`);
+  chmodSync(wrapper, 0o755);
+  const home = join(dir, "video-home");
+  try {
+    const env = { ...process.env, AVANTE_VIDEO_HOME: home, CLIPFARM_BIN: wrapper, CLIPFARM_FFMPEG: wrapper };
+    const run = spawnSync(process.execPath, ["scripts/ava-video.mjs", "edit", "/tmp/interview.mp4"], { cwd: ROOT, encoding: "utf8", env });
+    assert.equal(run.status, 0, run.stderr || run.stdout);
+    assert.match(run.stdout, /first cut: /);
+    assert.match(run.stdout, /per output minute/);
+    const metricsPath = join(home, "metrics.jsonl");
+    assert.ok(existsSync(metricsPath), "metrics.jsonl is written beside jobs.json");
+    const lines = readFileSync(metricsPath, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(lines.length, 1, "one JSON record for the run");
+    const record = lines[0];
+    assert.equal(record.id, "vid-1");
+    assert.equal(record.kind, "edit");
+    assert.equal(record.status, "done");
+    assert.ok(Number.isFinite(record.firstCutMs) && record.firstCutMs >= 0, "first cut was timed for real");
+    assert.equal(record.firstCutKind, "rendered", "no refine step, so the first rendered cut is the marker");
+    assert.equal(record.outputSeconds, 15, "single export uses the first clip duration");
+    assert.ok(Number.isFinite(record.renderMs) && record.renderMs >= 0);
+    assert.equal(record.renderMsPerMinute, record.renderMs / (15 / 60));
+    const status = spawnSync(process.execPath, ["scripts/ava-video.mjs", "status"], { cwd: ROOT, encoding: "utf8", env });
+    assert.equal(status.status, 0, status.stderr);
+    assert.match(status.stdout, /first cut: /);
+    assert.match(status.stdout, /per output minute/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("createVideoHost writes exactly one metrics record per finished run, including cancel", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ava-video-metrics-cancel-"));
+  const fixture = join(dir, "fake-clipfarm.mjs");
+  writeFileSync(fixture, [
+    "import { mkdirSync, writeFileSync } from \"node:fs\";",
+    "import { join } from \"node:path\";",
+    "const args = process.argv.slice(2);",
+    "if (args[0] === \"ingest\") {",
+    "  const dir = join(process.env.CLIPFARM_HOME, \"projects\");",
+    "  mkdirSync(dir, { recursive: true });",
+    "  writeFileSync(join(dir, \"proj-1.json\"), JSON.stringify({ clips: [{ start: 0, end: 15 }] }));",
+    "  console.log(JSON.stringify([{ id: \"proj-1\" }]));",
+    "  process.exit(0);",
+    "}",
+    "if (args[0] === \"export\") { const at = args.indexOf(\"--out\"); writeFileSync(args[at + 1], \"video-bytes\"); process.exit(0); }",
+    "process.exit(0);",
+  ].join("\n"));
+  try {
+    const host = createVideoHost({
+      home: join(dir, "home"),
+      clipfarm: [process.execPath, fixture],
+      ffmpeg: [process.execPath, fixture],
+    });
+    const done = await cliVideoInvoke({ argv: ["edit", "/tmp/a.mp4"], queue: host.queue });
+    assert.equal(done.ok, true, done.job?.error);
+    const queued = host.queue.enqueue(parseVideoRequest("/edit /tmp/b.mp4"));
+    host.queue.cancel(queued.id);
+    await host.queue.run(queued.id);
+    const lines = readFileSync(host.paths.metrics, "utf8").trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(lines.length, 2, "one record for the done run and one for the cancelled run");
+    assert.deepEqual(lines.map((line) => line.status).sort(), ["cancelled", "done"]);
+    assert.equal(new Set(lines.map((line) => line.id)).size, 2);
+    const cancelled = lines.find((line) => line.status === "cancelled");
+    assert.equal(cancelled.firstCutMs, null);
+    assert.equal(cancelled.renderMsPerMinute, null);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the desktop pipeline panel and preview show both numbers, and unknown stays unknown", () => {
+  const done = { id: "vid-1", kind: "edit", status: "done", metrics: { firstCutMs: 5000, firstCutKind: "cut", renderMs: 4000, outputSeconds: 30, renderMsPerMinute: 8000 } };
+  const unknown = { id: "vid-2", kind: "clip", status: "done", metrics: { firstCutMs: 1200, firstCutKind: "rendered", renderMs: 300, outputSeconds: null, renderMsPerMinute: null } };
+  const view = desktopView({ videoJobs: [done, unknown], now: FIXED_NOW });
+  assert.equal(view.pipeline.title, "Clip pipeline");
+  assert.equal(view.pipeline.rows.length, 2);
+  assert.match(view.pipeline.rows[0].line, /first cut: 5\.00 s \(cut decision\)/);
+  assert.match(view.pipeline.rows[0].line, /render: 8\.00 s per output minute/);
+  assert.match(view.pipeline.rows[1].line, /render: unknown \(output length unknown\)/);
+  assert.doesNotMatch(view.pipeline.rows[1].line, /render: 0/);
+  assert.match(view.pipeline.line, /vid-2 · first cut: 1\.20 s/);
+  const html = readFileSync(join(ROOT, "examples/ava-desktop/index.html"), "utf8");
+  const example = readFileSync(join(ROOT, "examples/ava-desktop/ava-desktop.js"), "utf8");
+  assert.match(html, /id="pipeline"/);
+  assert.match(html, /Clip pipeline/);
+  assert.match(example, /VIDEO_JOBS/);
+  assert.match(example, /videoJobs: VIDEO_JOBS/);
+  assert.match(example, /pipeline-line/);
 });

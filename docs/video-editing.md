@@ -128,10 +128,59 @@ Left out, with the reason written down in `VIDEO_REJECTED`:
 | No active path points at the clipfarm repo | `check-clipfarm-sunset.mjs` + `test-clipfarm-sunset.mjs`: active repo pointers, sync lists, retired workflows and vendor fetches fail; vendor copy must be whole |
 | Edit, clip cut, caption and render run inside Avante Engine and Ava | `test-video-edit.mjs`: proof test drives `edit`, `clip` and `captions` through `createVideoHost` / `cliVideoInvoke` and the child-process clipfarm runner |
 
+## Pipeline metrics (R-013 #37)
+
+Every clip-pipeline run records two real timings and one small JSON record.
+
+- **Time to first cut (`firstCutMs`)**: from job start (`startedAt`) to the end
+  of the first cut decision (`refine` step) or, when the plan has no refine
+  step, to the end of the first rendered export step (`firstCutKind` is `cut`
+  or `rendered`). If no cut or export step finishes, the value is `null`, not
+  zero.
+- **Render time per output minute (`renderMsPerMinute`)**: the sum of wall time
+  in the export stage (`export` / `export-all`) and the ffmpeg audio cleanup
+  pass, divided by output seconds over 60. Output seconds come from the
+  clipfarm project file (`projects/<id>.json`: all clips for `export-all`, the
+  first clip otherwise) or, if that file is absent, from `ffprobe` on each
+  output file. If output length is unknown, the value is `null` and the screen
+  says `unknown (output length unknown)`. No number is invented.
+- **Record per run**: `createVideoHost` appends one JSON line per run to
+  `~/.avante/video/metrics.jsonl` (`AVANTE_VIDEO_HOME` overrides the folder).
+  The line carries `id`, `kind`, `status`, `at`, `startedAt`, `finishedAt`,
+  `firstCutMs`, `firstCutKind`, `renderMs`, `outputSeconds`,
+  `renderMsPerMinute`, `totalMs` and per-stage `{stage, category, tool, ms}`.
+  Done, failed and cancelled runs each get one line, never two.
+- **On screen**:
+  - CLI (`scripts/ava-video.mjs`): every done result, `/status` and `/cancel`
+    print `first cut: … · render: … per output minute`.
+  - Desktop panel: `desktopView({ videoJobs })` returns `pipeline`
+    (`pipelinePanel`) with one row per run and both numbers; the preview
+    (`examples/ava-desktop/index.html`) draws the **Clip pipeline** card.
+  - Ava report: `videoJobLine`, `handleVideoRequest` (`metricsLine`, `metrics`)
+    and `videoApiHandler` carry the same line to Telegram, Desktop chat and the
+    API.
+
+Invariants and proofs (`scripts/test-video-edit.mjs`):
+
+| invariant | proof |
+|---|---|
+| Time to first cut is measured from job start to the first cut decision or first rendered cut, never invented | fake-clock test (5000 ms cut decision) and 24-round property test over refine/no-refine plans |
+| Render time per minute is exactly `renderMs / (outputSeconds / 60)`, and unknown output length stays `null` and shows `unknown`, never 0 | 24-round property test and desktop/preview test |
+| One JSON metrics record per finished or cancelled run | `createVideoHost` test with done + cancelled runs reads 2 lines and unique ids |
+| The real child-process path times stages and reads output length honestly, and the CLI prints both numbers | child-process test with fake clipfarm + project JSON writes metrics.jsonl and checks `scripts/ava-video.mjs edit` and `status` stdout |
+| Both numbers show on the Desktop panel | `desktopView().pipeline` test plus HTML/JS preview assertions |
+
+What ran for real here: the child-process runner drove a fake clipfarm
+executable, the real clock timed its stages, the project JSON gave output
+length, and the real CLI printed both numbers. The fake-clock tests prove the
+arithmetic. This workspace has no built clipfarm binary and no real media
+render, so no real video render was timed here; on a machine with clipfarm and
+ffmpeg/ffprobe the same code times the real subprocesses.
+
 ## Speed
 
-There is no speed target for this pass and no before/after timing claim is
-made. The queue records progress stages; it does not claim a speedup.
+There is no speed target for this pass and no speed claim is made: this pass
+adds measurement, not a faster pipeline. No before/after timing is claimed.
 
 ## Limits
 

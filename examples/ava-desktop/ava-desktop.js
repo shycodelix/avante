@@ -38,6 +38,15 @@ const STATUS = {
   cache: { entries: 128, hitRate: 0.62, bytes: 48210 },
 };
 
+const VIDEO_JOBS = [
+  {
+    id: "vid-1",
+    kind: "edit",
+    status: "done",
+    metrics: { firstCutMs: 5200, firstCutKind: "cut", renderMs: 4000, outputSeconds: 30, renderMsPerMinute: 8000 },
+  },
+];
+
 const ANSWER = [
   "Pinned one status bubble and removed the pin cleanly.",
   "- one bubble per tool call with a human intent line",
@@ -98,6 +107,7 @@ function render() {
     answer: ANSWER,
     fullAccess,
     machines: [],
+    videoJobs: VIDEO_JOBS,
     now: NOW,
   });
 
@@ -310,6 +320,13 @@ function render() {
     li.textContent = `${row.label}: ${row.value}`;
     return li;
   }));
+  const pipeline = $("pipeline");
+  pipeline.replaceChildren(...view.pipeline.rows.map((row) => {
+    const li = document.createElement("li");
+    li.textContent = `${row.id} · ${row.kind} · ${row.status} — ${row.line}`;
+    return li;
+  }));
+  $("pipeline-line").textContent = view.pipeline.line;
   $("status-bar").textContent = view.statusBar.line;
   document.querySelector(".ava-statusbar").title = view.fullAccess.status;
 

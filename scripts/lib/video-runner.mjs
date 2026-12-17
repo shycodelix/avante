@@ -8,7 +8,7 @@
    --------------------------------------------------------------------------- */
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -133,15 +133,55 @@ function lastMeaningfulLine(text) {
  * command name, a path, or an argv array (`[process.execPath, fixture]`) so
  * tests drive the real child-process path with a fake binary.
  */
+function clipSecondsFromProject({ clipfarmHome, projectId, exportAll }) {
+  if (!clipfarmHome || !projectId) return null;
+  try {
+    const parsed = JSON.parse(readFileSync(join(clipfarmHome, "projects", `${projectId}.json`), "utf8"));
+    const clips = Array.isArray(parsed?.clips) ? parsed.clips : [];
+    const relevant = exportAll ? clips : clips.slice(0, 1);
+    const total = relevant.reduce((sum, clip) => {
+      const value = Number(clip?.end) - Number(clip?.start);
+      return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+    }, 0);
+    return total > 0 ? total : null;
+  } catch {
+    return null;
+  }
+}
+
+async function probeOutputSeconds(command, files, { env, cwd, timeoutMs }) {
+  let total = 0;
+  let any = false;
+  for (const file of files) {
+    if (/\.(?:png|jpe?g|webp|srt|ass|json)$/i.test(file)) continue;
+    const result = await runProcess(command[0], [
+      ...command.slice(1),
+      "-v", "error",
+      "-show_entries", "format=duration",
+      "-of", "default=noprint_wrappers=1:nokey=1",
+      file,
+    ], { env, cwd, timeoutMs });
+    const value = Number(String(result.stdout || "").trim().split(/\s+/)[0]);
+    if (result.ok && Number.isFinite(value) && value > 0) {
+      total += value;
+      any = true;
+    }
+  }
+  return any && total > 0 ? total : null;
+}
+
 export function createClipfarmRunner({
   clipfarm = "",
   ffmpeg = "ffmpeg",
+  ffprobe = "ffprobe",
   clipfarmHome = "",
   workspaceRoot = join(tmpdir(), "ava-video"),
   timeoutMs = 30 * 60 * 1000,
+  now = () => Date.now(),
 } = {}) {
   const clipfarmCommand = asCommand(clipfarm || resolveClipfarmBinary(), "clipfarm");
   const ffmpegCommand = asCommand(ffmpeg, "ffmpeg");
+  const ffprobeCommand = asCommand(ffprobe, "ffprobe");
   const env = { ...process.env };
   if (clipfarmHome) env.CLIPFARM_HOME = clipfarmHome;
 
@@ -163,12 +203,24 @@ export function createClipfarmRunner({
         const command = step.tool === "ffmpeg" ? ffmpegCommand : clipfarmCommand;
         const percent = stagePercent[step.stage] ?? Math.round(10 + ((index + 1) / plan.steps.length) * 80);
         ctx.progress(percent, step.stage);
+        const stepStarted = now();
         const result = await runProcess(command[0], [...command.slice(1), ...argv], {
           cwd: work,
           env,
           isCancelled: ctx.isCancelled,
           timeoutMs,
         });
+        const stepFinished = now();
+        if (typeof ctx.stage === "function") {
+          ctx.stage({
+            stage: step.stage,
+            category: step.category,
+            tool: step.tool,
+            startedAt: stepStarted,
+            finishedAt: stepFinished,
+            ms: Math.max(0, stepFinished - stepStarted),
+          });
+        }
         if (ctx.isCancelled() || result.cancelled) throw new VideoCancelledError();
         if (!result.ok) {
           const detail = lastMeaningfulLine(result.stderr || result.stdout) || `exit ${result.code ?? result.signal ?? "unknown"}`;
@@ -196,8 +248,11 @@ export function createClipfarmRunner({
       const files = walk(stage);
       if (!files.length) return { ok: false, error: "clipfarm finished but wrote no output file" };
       const outputs = files.map((path) => ({ tempPath: path, name: basename(path) }));
+      const exportAll = plan.steps.some((step) => step.stage === "export" && step.argv.includes("export-all"));
+      const outputSeconds = clipSecondsFromProject({ clipfarmHome, projectId, exportAll })
+        ?? await probeOutputSeconds(ffprobeCommand, files, { env, cwd: work, timeoutMs });
       ctx.progress(95, "finalizing");
-      return { ok: true, outputs, note: videoDoneNote(job.request, { files: outputs }) };
+      return { ok: true, outputs, note: videoDoneNote(job.request, { files: outputs }), outputSeconds };
     } catch (error) {
       if (error instanceof VideoCancelledError || ctx.isCancelled()) throw new VideoCancelledError();
       return { ok: false, error: String(error?.message || error) };

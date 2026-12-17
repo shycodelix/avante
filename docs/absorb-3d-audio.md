@@ -102,7 +102,7 @@ restricted rows do not.
 | Whole vendor trees stay whole and untouched | `vendor-agents.mjs --check` passes for 42 repos; original licence and provenance remain; no file under `vendor/` was edited. |
 | No vendor code enters Avante's MIT files | `check-absorb` no-copy guard passes; the reference-only rows have no vendor tree and empty `copied`. |
 | No model weights are downloaded | No weight extensions (`*.bin`, `*.pt`, `*.pth`, `*.ckpt`, `*.safetensors`, `*.gguf`) exist under the audio vendor folders; Bark/Riffusion prompts and seeds are small upstream files. |
-| Rules, preset and outside repos stay untouched | No model preset change; nothing pushed to `shycodelix/clipfarm`; no `shycodelix-site` file. |
+| Rules, preset and outside repos stay untouched | No model preset change; nothing pushed to the retired clipfarm repo; no `shycodelix-site` file. |
 
 ## Checks run
 

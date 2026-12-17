@@ -15,7 +15,7 @@
      node scripts/ava-video.mjs --text "edit this video" --attach /path/clip.mp4
    --------------------------------------------------------------------------- */
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,12 +62,14 @@ export function createVideoHost({
     jobs: join(home, "jobs.json"),
     out: join(home, "out"),
     work: join(home, "work"),
+    metrics: join(home, "metrics.jsonl"),
   };
   const runner = createClipfarmRunner({
     clipfarm,
     ffmpeg,
     clipfarmHome,
     workspaceRoot: paths.work,
+    now,
   });
   let queue;
   queue = createVideoQueue({
@@ -82,6 +84,10 @@ export function createVideoHost({
     },
     onChange() {
       saveJobs(queue.list(), paths.jobs);
+    },
+    onMetrics(record) {
+      mkdirSync(dirname(paths.metrics), { recursive: true });
+      appendFileSync(paths.metrics, `${JSON.stringify(record)}\n`);
     },
     onFinish(job) {
       rmSync(join(paths.work, job.id), { recursive: true, force: true });
@@ -117,15 +123,18 @@ async function main(argv = process.argv.slice(2)) {
   }
   if (result.kind === "status") {
     console.log(result.line);
+    if (result.metricsLine) console.log(result.metricsLine);
     return 0;
   }
   if (result.kind === "cancel") {
     console.log(result.line);
+    if (result.metricsLine) console.log(result.metricsLine);
     return result.ok ? 0 : 2;
   }
   if (result.ok) {
     console.log(result.output || result.line);
     if (result.note) console.log(result.note);
+    if (result.metricsLine) console.log(result.metricsLine);
     return 0;
   }
   console.error(`video: ${result.job?.error || result.line || "video edit failed"}`);

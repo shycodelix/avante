@@ -19,6 +19,7 @@ import { FULL_ACCESS_DEFAULT, fullAccessSwitch } from "./full-access.js";
 import { machineSelector } from "./local-lane.js";
 import { manilaStamp, nextCronSlot } from "./reminders.js";
 import { desktopSkillList } from "./skills.js";
+import { videoMetricsLine } from "./video-edit.js";
 
 export const DESKTOP_TABS = Object.freeze([
   Object.freeze({ id: "sessions", label: "SESSIONS" }),
@@ -306,6 +307,33 @@ export function desktopSkills(registry) {
   return desktopSkillList(registry);
 }
 
+/** The clip pipeline panel: one row per video run with both timings on screen. */
+export function pipelinePanel(jobs = []) {
+  const rows = (Array.isArray(jobs) ? jobs : []).filter((job) => job && typeof job === "object").map((job, index) => {
+    const m = job.metrics || {};
+    const metric = (value) => (Number.isFinite(Number(value)) ? Number(value) : null);
+    const id = clean(job.id || `run-${index + 1}`, 80);
+    const kind = clean(job.kind || "clip", 40);
+    const status = clean(job.status || "unknown", 20);
+    return {
+      id,
+      kind,
+      status,
+      firstCutMs: metric(m.firstCutMs),
+      renderMsPerMinute: metric(m.renderMsPerMinute),
+      outputSeconds: metric(m.outputSeconds),
+      line: videoMetricsLine(job) || "no timings yet",
+    };
+  });
+  const latest = rows.length ? rows[rows.length - 1] : null;
+  return {
+    title: "Clip pipeline",
+    rows,
+    latest,
+    line: latest ? `${latest.id} · ${latest.line}` : "no clip runs yet",
+  };
+}
+
 /**
  * The whole desktop panel at one moment: tabs, sessions rail, cron list,
  * picker, diff card and live status. `tab` picks SESSIONS or BOTS; a bot tab
@@ -327,6 +355,7 @@ export function desktopView({
   diff = null,
   changes = null,
   answer = "",
+  videoJobs = [],
   now = Date.now(),
 } = {}) {
   const active = DESKTOP_TABS.some((entry) => entry.id === tab) ? tab : "sessions";
@@ -356,6 +385,7 @@ export function desktopView({
     diff: diff && typeof diff === "object" ? diff : null,
     changes: filesChanged,
     filesChanged,
+    pipeline: pipelinePanel(videoJobs),
     status: live,
     fullAccess: access,
     machine: machineRow,
