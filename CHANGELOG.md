@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- sunset repo sync paths and prove local video path (af44413)
 - sync Andy's rules into Ava and load them on every turn (37a46be)
 - wire Tobi method into engine and Ava design skills (ce12f70)
 - vendor web design sites and add local controls (5b041b4)
@@ -127,6 +128,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- exempt the sunset guard and its test from their own scan (a7020c4)
 - enable wgpu dx12 backend and keep recent turns after a fold (6425eae)
 - declare the X11/winit runtime libs in the .deb (299b102)
 - fold test checks the folded summary and the recent turns (26dbe78)
@@ -258,6 +260,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6484171)
 - rebuild the avante engine (6c9cff9)
 - rebuild the avante engine (082f5f0)
 - rebuild the avante engine (3bac257)
@@ -829,6 +832,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- refresh R-134 sha after rebase (47eaf3e)
+- complete R-134 clipfarm sunset check (7fbe25e)
 - claim R-134 clipfarm sunset check (9c55350)
 - complete R-133 sync Andy's rules into Ava (ee54bf6)
 - claim R-133 sync Andy's rules into Ava (c0437da)
@@ -898,4 +903,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1340 commits scanned -->
+<!-- 1345 commits scanned -->
