@@ -605,16 +605,6 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 5c13111d4589f0a2b0ea7fb07837776ab714230b in vendor/godot-voxel with its MIT LICENSE.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Godot/SCons module toolchain not installed, build skipped. Techniques reimplemented independently; no file copied into Avante MIT source.
 
-### helio-fm/helio-sequencer
-
-- Licence: GPL-3.0
-- Licence text: https://raw.githubusercontent.com/helio-fm/helio-sequencer/a458d9505bf4b020ded6c21407183bb2fee43fcd/LICENSE
-- Source: https://github.com/helio-fm/helio-sequencer
-- Copyright: Peter Rudenko and contributors
-- Modified: no
-- Added: 2026-12-16
-- Note: Whole opt-in tree at a458d9505bf4b020ded6c21407183bb2fee43fcd under vendor/helio-sequencer. App icon by Valery Davletbaev, docs, translations and logotypes under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Other icons under OFL and CC BY. CC0 metronome by Ludwig Peter Müller. See the upstream README for credits.
-
 ### ideogram-oss/ideogram4
 
 - Licence: Apache-2.0

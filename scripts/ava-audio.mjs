@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT, readRegistry } from "./vendor-agents.mjs";
 
-const parts = ["bark", "helio-sequencer", "riffusion-hobby"];
+const parts = ["bark", "riffusion-hobby"];
 
 export function audioCatalog(name) {
   if (!parts.includes(name)) throw new Error(`Choose one of ${parts.join(", ")}`);
@@ -19,17 +19,6 @@ export function audioCatalog(name) {
     }
     return data;
   };
-
-  if (name === "helio-sequencer") {
-    // The upstream JSON includes whole-line comments. The period distinguishes
-    // scales with the same name in different equal divisions of the octave.
-    const source = read("Resources/scales.json").toString().replace(/^\s*\/\/.*$/gm, "");
-    return JSON.parse(source).scales.scale.map(({ name, period, intervals }) => {
-      const steps = [0];
-      for (const delta of intervals.split(" ")) steps.push(steps.at(-1) + Number(delta));
-      return { id: `${period}/${name}`, period, steps };
-    });
-  }
 
   const bark = name === "bark";
   const pattern = bark ? /^bark\/assets\/prompts\/((?:v2\/)?[\w-]+)\.npz$/ : /^seed_images\/([\w-]+)\.png$/;

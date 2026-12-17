@@ -11,7 +11,7 @@ const { repos } = readRegistry();
 const pins = [
   [64, "suno-ai/bark", "f4f32d4cd480dfec1c245d258174bc9bde3c2148", "MIT", 289],
   [65, "BespokeSynth/BespokeSynth", "a2bf4b611381f7c94d5dc37dbdde6d96e30e517d", "GPL-3.0", 0],
-  [66, "helio-fm/helio-sequencer", "a458d9505bf4b020ded6c21407183bb2fee43fcd", "GPL-3.0", 982],
+  [66, "helio-fm/helio-sequencer", "a458d9505bf4b020ded6c21407183bb2fee43fcd", "GPL-3.0", 0],
   [67, "riffusion/riffusion-hobby", "94c29abbdc1de60b3e03131715ea8c3da12bd933", "MIT", 79],
 ];
 
@@ -27,8 +27,14 @@ test("links 64–67 keep exact pins, own licences and no copies in MIT files", (
     if (!files) {
       assert.deepEqual([part, notice, row.vendored], [undefined, undefined, undefined]);
       assert.equal(existsSync(`vendor/${name}`), false);
-      assert.match(row.skipped, /Franklin Gothic/);
-      assert.deepEqual([row.licenseBytes, row.licenseSha256], [35141, "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2"]);
+      if (link === 65) {
+        assert.match(row.skipped, /Franklin Gothic/);
+        assert.deepEqual([row.licenseBytes, row.licenseSha256], [35141, "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2"]);
+      } else {
+        assert.match(row.taken, /Reference only/);
+        assert.match(row.skipped, /GPL-3.0 is reference only/);
+        assert.deepEqual([row.licenseBytes, row.licenseSha256], [32472, "c61f12da7cdad526bdcbed47a4c0a603e60dbbfdaf8b66933cd088e9132c303f"]);
+      }
       continue;
     }
     assert.equal(row.vendored, `vendor/${name}`);
@@ -39,10 +45,7 @@ test("links 64–67 keep exact pins, own licences and no copies in MIT files", (
     assert.equal(readFileSync(`${part.folder}/LICENSE`).length, row.licenseBytes);
     assert.deepEqual(verifyRepo({ entry: part }), []);
   }
-  assert.deepEqual(repos.find((part) => part.name === "helio-sequencer").submodules, {
-    "ThirdParty/HopscotchMap": "d1b6779e717729b9505d0cca8102e2f30131dfe4",
-    "ThirdParty/JUCE": "e7630c0d66a46360271abb695b8a67a1e4af3e36",
-  });
+  assert.equal(repos.some((part) => part.name === "helio-sequencer"), false, "GPL-3.0 helio stays reference only");
   const track = licences.find((entry) => entry.id === "riffusion-tired-traveler");
   assert.equal(track.licence, "CC-BY-3.0");
   assert.match(track.copyright, /Andrew Codeman/);
@@ -63,12 +66,10 @@ test("every Bark preset points at an in-place archive with all three prompt arra
   }
 });
 
-test("every Helio scale increases from zero to exactly one octave in its own tuning", () => {
-  for (const { period, steps } of catalog("helio-sequencer", 157)) {
-    assert.equal(steps[0], 0);
-    assert.equal(steps.at(-1), period);
-    assert.ok(steps.every((step, i) => Number.isInteger(step) && (!i || step > steps[i - 1])));
-  }
+test("helio-sequencer is reference only: no GPL data catalog and no copied tree", () => {
+  assert.throws(() => audioCatalog("helio-sequencer"), /Choose one/);
+  assert.equal(existsSync("vendor/helio-sequencer"), false);
+  assert.equal(licences.some((entry) => entry.id === "helio-sequencer"), false);
 });
 
 test("all Riffusion seeds and masks retain their native size and type", () => {
@@ -83,10 +84,10 @@ test("all Riffusion seeds and masks retain their native size and type", () => {
 
 test("CLI requires explicit part selection and resolves only known IDs", () => {
   const run = (...args) => spawnSync(process.execPath, ["scripts/ava-audio.mjs", ...args], { encoding: "utf8" });
-  assert.deepEqual(JSON.parse(run().stdout), ["bark", "helio-sequencer", "riffusion-hobby"]);
-  for (const [name, id] of [["bark", "v2/en_speaker_1"], ["helio-sequencer", "12/Ionian"], ["riffusion-hobby", "agile"]]) {
+  assert.deepEqual(JSON.parse(run().stdout), ["bark", "riffusion-hobby"]);
+  for (const [name, id] of [["bark", "v2/en_speaker_1"], ["riffusion-hobby", "agile"]]) {
     assert.equal(JSON.parse(run(name, id).stdout).id, id);
     assert.match(run(name, "../../licenses.json").stderr, /Unknown preset/);
   }
-  for (const name of ["BespokeSynth", "../", "constructor", "clipfarm"]) assert.throws(() => audioCatalog(name), /Choose one/);
+  for (const name of ["helio-sequencer", "BespokeSynth", "../", "constructor", "clipfarm"]) assert.throws(() => audioCatalog(name), /Choose one/);
 });

@@ -65,7 +65,7 @@
     "creator": "node scripts/ava-creators.mjs",
     "pipeline": "node scripts/ava-pipeline.mjs",
     "proposal": "node scripts/ava-proposal.mjs",
-    "check:absorb": "node scripts/check-absorb.mjs && node scripts/absorb-ledger.mjs --check && node --test scripts/test-absorb-agent-skills.mjs scripts/test-sandbox-assets.mjs scripts/test-absorb-chunk-a.mjs scripts/test-absorb-chunk-b.mjs scripts/test-absorb-chunk-c.mjs scripts/test-absorb-creator-chunk-a.mjs scripts/test-absorb-outreach-chunk-b.mjs scripts/test-absorb-proposal-chunk-c.mjs scripts/test-absorb-webdesign.mjs",
+    "check:absorb": "node scripts/check-absorb.mjs && node scripts/absorb-ledger.mjs --check && node --test scripts/test-absorb-agent-skills.mjs scripts/test-sandbox-assets.mjs scripts/test-absorb-chunk-a.mjs scripts/test-absorb-chunk-b.mjs scripts/test-absorb-chunk-c.mjs scripts/test-absorb-3d-audio.mjs scripts/test-absorb-creator-chunk-a.mjs scripts/test-absorb-outreach-chunk-b.mjs scripts/test-absorb-proposal-chunk-c.mjs scripts/test-absorb-webdesign.mjs",
     "hermes": "node --test --test-reporter=spec scripts/test-ava-hermes.mjs scripts/test-ava-hermes-pass.mjs",
     "local": "node --test --test-reporter=spec scripts/test-ava-local.mjs",
     "night": "node --test --test-reporter=spec scripts/test-ava-night.mjs",

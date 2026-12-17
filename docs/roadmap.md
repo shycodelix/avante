@@ -698,14 +698,15 @@ catalogue offline. Append the ID in the last column to select one preset.
 |---|---|---|---|
 | 64 | `vendor/bark` (MIT) | 271 speaker prompts with NPZ paths and history IDs | `npm run audio -- bark v2/en_speaker_1` |
 | 65 | BespokeSynth (GPLv3 code) | Link only. No free licence found for the Franklin Gothic fonts in `resource/frabk.ttf` and `resource/frabk_m.ttf`. The whole tree stays out. | [Upstream](https://github.com/BespokeSynth/BespokeSynth/tree/a2bf4b611381f7c94d5dc37dbdde6d96e30e517d) |
-| 66 | `vendor/helio-sequencer` (GPLv3) | 157 scales with ascending steps in 12, 19, 22, 26 or 31 divisions per octave | `npm run audio -- helio-sequencer 12/Ionian` |
+| 66 | helio-sequencer (GPLv3) | Reference only after R-136: GPL-3.0 is notes and links only. The vendor tree, licence entry and audio lookup were removed; tracker timing and equal-division ideas stay notes. | [Upstream](https://github.com/helio-fm/helio-sequencer/tree/a458d9505bf4b020ded6c21407183bb2fee43fcd) |
 | 67 | `vendor/riffusion-hobby` (MIT) | Five spectrogram seeds and six masks with native dimensions | `npm run audio -- riffusion-hobby agile` |
 
 Each part keeps its own licence and provenance. The [absorb ledger](ABSORB-LEDGER.md)
 gives the exact commits. The CLI checks SHA-256 before reading each preset.
 It uses local data only. No upstream code runs or enters the MIT source.
-Helio's two submodule revisions are recorded in `registry/vendor-repos.json`.
-No submodules, model weights or inference dependencies were downloaded.
+R-136 corrected helio-sequencer to reference only; its old submodule pins are no
+longer vendored. No submodules, model weights or inference dependencies were
+downloaded.
 This pass covers catalogue access and scale conversion. It has no speed target.
 
 Verified on `4e2235f7` after `d9588c5c` restored the seven ignored R-125 files.
@@ -920,6 +921,37 @@ and no `shycodelix-site` file was touched.
   over random values), one-turn-to-next-turn lesson use, stale review and
   semantic matching. Patch set `patches/ava-self-developing/0001/` records the
   base and lines. No speed target and no speed claim.
+
+## R-136 — Absorb 3D/audio 19-repo audit and GPL gate cleanup (done)
+
+Source: Andy's 2026-12-15 19:29 last-roadmap item, links 52–70. The 19 repos
+were already absorbed in R-125 (links 52–63), R-127 (links 64–67) and R-128
+(links 68–70), so no repo was absorbed twice. This pass audited all 19 and
+fixed one licence-gate fault: `helio-sequencer` (GPL-3.0) had been vendored
+whole; under this pass's rule GPL-3.0 is reference only, so its vendor tree,
+registry entry, `licenses.json` entry and audio lookup were removed. The final
+split is **12 whole permissive vendor parts** and **7 reference-only/left-out
+rows** (SpartanEngine, unreal-engine-mcp, laigter, cube, LLaMA-Mesh,
+BespokeSynth, helio-sequencer). No model weights were downloaded, no vendor file
+was edited, no model preset was changed, nothing was pushed to clipfarm, and no
+shy site file was touched.
+
+- [x] **Audit doc**: `docs/absorb-3d-audio.md` maps all 19 repos with URL,
+pinned commit, licence, gate result, where each lives and what was taken.
+- [x] **Licence correction**: removed `vendor/helio-sequencer` (982 files) and
+its registry/licence/audio wiring; ledger row 66 is reference only with empty
+`copied`. Regenerated `docs/ABSORB-LEDGER.md`, `THIRD_PARTY_NOTICES.md` and
+`lib/licences.generated.js`.
+- [x] **Proof**: `scripts/test-absorb-3d-audio.mjs` (4 tests) checks one row per
+repo, exact pins, 12/7 split, no duplicate vendor entry, no weights and a
+fail-before/pass-after property that no restricted licence row has a vendor
+tree, registry entry or licence entry. `test-absorb-chunk-b.mjs` updated for the
+reference-only helio row; 9/9 pass with the new test.
+- [x] **Patch set**: `patches/absorb-3d-audio/0001/`. Checks: vendor-agents
+`--check` 42 repos, `npm run check:absorb`, ledger/notices checks, chunk A/B/C
+and 3d/audio tests, licences/media, typecheck, embedded and tracker checks. No
+speed target and no speed claim; the vendor removal is a licence fix, not a
+speed change.
 
 ## Earlier passes
 

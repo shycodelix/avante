@@ -56,8 +56,7 @@ Sync note: when Buffy saves a new memory or rule, it is added to `docs/andrew-ru
 Open items, in order:
 1. Sync rules and memories into Ava (running).
 2. Ava self-developing.
-3. Absorb the 19 game, 3D and audio repos.
-4. Weekly architecture review (Mondays 04:00 Manila).
-5. R-013 open items: #37, #39, #43, #42, #48, #26, #27.
-Done: shy site fix passes, Drive photos, Ava model pass, shared tracker, Ava parity with Freemilk (R-104 to R-110), growth absorb (21 repos), web design absorb (18 sites), Tobi design method in engine and Ava skills, clipfarm sunset (R-134).
+3. Weekly architecture review (Mondays 04:00 Manila).
+4. R-013 open items: #37, #39, #43, #42, #48, #26, #27.
+Done: shy site fix passes, Drive photos, Ava model pass, shared tracker, Ava parity with Freemilk (R-104 to R-110), growth absorb (21 repos), web design absorb (18 sites), Tobi design method in engine and Ava skills, clipfarm sunset (R-134), 19 game/3D/audio repos (R-125/R-127/R-128, audited and GPL-cleaned in R-136).
 Waiting on Andy: GitHub token with workflow scope, delete APINEX secrets, give the work tracker prompt to the other five tools, real-GPU fps read of /room/.

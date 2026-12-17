@@ -7,10 +7,10 @@
    are recorded as idea-only design notes with no code or assets.
 
    Invariants proved here:
-   1. Every absorbed repo has its own licence file and pinned commit (43/43),
+   1. Every absorbed repo has its own licence file and pinned commit (42/42),
       and a missing licence or short commit is rejected.
    2. No vendor file is copied into Avante's MIT source tree; the copy guard
-      passes over all 43 trees and a temp-root counterexample fails it.
+      passes over all 42 trees and a temp-root counterexample fails it.
    3. Untouched idea-only sites leave no vendor folder, licence entry or code.
    4. Status lines need no key, stay one line and never throw.
    5. Controls are deterministic, bounds-safe, HTML-escaped and keep motion on.
@@ -153,9 +153,9 @@ test("licence gate: links 92–109 exact metadata, permissive whole trees and id
   for (const [, repo] of IDEA_ONLY) assert.ok(generated.includes(repo) || generated.includes(`https://${repo}`));
 });
 
-test("whole vendor trees: 43 repos, manifests, licences, notices and non-commercial weights excluded", () => {
+test("whole vendor trees: 42 repos, manifests, licences, notices and non-commercial weights excluded", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 43);
+  assert.equal(vendorRegistry.repos.length, 42);
   assert.equal(licences.entries.length, 88);
   const notices = readFileSync(join(ROOT, "THIRD_PARTY_NOTICES.md"), "utf8");
   const doc = readFileSync(join(ROOT, "docs/absorb-webdesign.md"), "utf8");
@@ -212,7 +212,7 @@ test("whole vendor trees: 43 repos, manifests, licences, notices and non-commerc
   assert.match(doc, /non-commercial weights are gated on Hugging Face and are not downloaded or used/i);
 });
 
-test("no-copy guard: all 43 trees clean, counterexample fails, untouched sites leave no code", () => {
+test("no-copy guard: all 42 trees clean, counterexample fails, untouched sites leave no code", () => {
   const folders = vendorRegistry.repos.map((entry) => entry.folder);
   assert.deepEqual(findVendorCopyFaults({ root: ROOT, folders }), []);
 
