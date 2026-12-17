@@ -72,7 +72,7 @@ const PARTS = [
   // Piece 6: the night runner: mining/redaction, grill, lanes, checkpoints, never push/send/spend, dry run.
   { id: "night", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-night.mjs"] },
   // Video editing: the one job path across Telegram/Desktop/CLI/API, cancel never writes a file, clipfarm stays whole.
-  { id: "video", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-video-edit.mjs", "scripts/test-clipfarm-vendor.mjs"] },
+  { id: "video", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-video-edit.mjs", "scripts/test-edl.mjs", "scripts/test-clipfarm-vendor.mjs"] },
   // The four-core proofs (npm run check runs them; they were absent here, so
   // `npm test` never exercised Core 1–4): Ava compaction/lanes/ads/stops/
   // absorb, the shared app shell, the data-only sandbox, and the site-min

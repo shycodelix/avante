@@ -19,7 +19,7 @@ import { FULL_ACCESS_DEFAULT, fullAccessSwitch } from "./full-access.js";
 import { machineSelector } from "./local-lane.js";
 import { manilaStamp, nextCronSlot } from "./reminders.js";
 import { desktopSkillList } from "./skills.js";
-import { videoMetricsLine } from "./video-edit.js";
+import { videoMetricsLine, videoPlanLine } from "./video-edit.js";
 
 export const DESKTOP_TABS = Object.freeze([
   Object.freeze({ id: "sessions", label: "SESSIONS" }),
@@ -307,7 +307,7 @@ export function desktopSkills(registry) {
   return desktopSkillList(registry);
 }
 
-/** The clip pipeline panel: one row per video run with both timings on screen. */
+/** The clip pipeline panel: timings and the clip plan diff/undo state per run. */
 export function pipelinePanel(jobs = []) {
   const rows = (Array.isArray(jobs) ? jobs : []).filter((job) => job && typeof job === "object").map((job, index) => {
     const m = job.metrics || {};
@@ -315,6 +315,13 @@ export function pipelinePanel(jobs = []) {
     const id = clean(job.id || `run-${index + 1}`, 80);
     const kind = clean(job.kind || "clip", 40);
     const status = clean(job.status || "unknown", 20);
+    const plan = job.plan && typeof job.plan === "object" ? job.plan : null;
+    const planLine = videoPlanLine(job);
+    const diffLines = plan && Array.isArray(plan.diffLines) ? plan.diffLines.map((line) => clean(line, 200)) : [];
+    const undoDepth = plan ? Math.max(0, Number(plan.undoDepth) || 0) : 0;
+    const redoDepth = plan ? Math.max(0, Number(plan.redoDepth) || 0) : 0;
+    const changed = plan ? (Number.isFinite(Number(plan.changed)) ? Math.max(0, Number(plan.changed)) : (Array.isArray(plan.changes) ? plan.changes.length : 0)) : 0;
+    const timingLine = videoMetricsLine(job) || "no timings yet";
     return {
       id,
       kind,
@@ -322,7 +329,14 @@ export function pipelinePanel(jobs = []) {
       firstCutMs: metric(m.firstCutMs),
       renderMsPerMinute: metric(m.renderMsPerMinute),
       outputSeconds: metric(m.outputSeconds),
-      line: videoMetricsLine(job) || "no timings yet",
+      planLine,
+      diffLines,
+      changed,
+      undoDepth,
+      redoDepth,
+      undoLabel: plan ? clean(plan.undoLabel || "", 40) : "",
+      redoLabel: plan ? clean(plan.redoLabel || "", 40) : "",
+      line: planLine ? `${timingLine} · ${planLine}` : timingLine,
     };
   });
   const latest = rows.length ? rows[rows.length - 1] : null;
@@ -330,6 +344,8 @@ export function pipelinePanel(jobs = []) {
     title: "Clip pipeline",
     rows,
     latest,
+    diffLines: latest ? latest.diffLines : [],
+    planLine: latest ? latest.planLine : "",
     line: latest ? `${latest.id} · ${latest.line}` : "no clip runs yet",
   };
 }

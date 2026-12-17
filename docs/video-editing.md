@@ -169,6 +169,10 @@ Invariants and proofs (`scripts/test-video-edit.mjs`):
 | One JSON metrics record per finished or cancelled run | `createVideoHost` test with done + cancelled runs reads 2 lines and unique ids |
 | The real child-process path times stages and reads output length honestly, and the CLI prints both numbers | child-process test with fake clipfarm + project JSON writes metrics.jsonl and checks `scripts/ava-video.mjs edit` and `status` stdout |
 | Both numbers show on the Desktop panel | `desktopView().pipeline` test plus HTML/JS preview assertions |
+| EDL diff prints plain added, removed and changed lines, and equal plans print `no changes` | `test-edl.mjs`: edit-plan-v1, clipfarm project JSON, volatile-only no-op and Andy's example lines |
+| Undo/redo restore the exact previous plan in bounded history, a no-op adds no step, a new edit clears redo and state survives restart | `test-edl.mjs`: 30-run property test over 12-step random plans with limit 5, edit helper/persistence test, and child-process host/CLI round trip |
+| Pipeline plan changes are captured, persisted and undoable after the process exits | `test-edl.mjs`: fake clipfarm ingest + refine modifies the real project JSON, CLI `plan show/diff/undo/redo` restores it exactly |
+| Plan diff and undo state show on the Desktop pipeline card | `test-edl.mjs`: `desktopView().pipeline` rows/diffLines plus preview HTML/JS assertions |
 
 What ran for real here: the child-process runner drove a fake clipfarm
 executable, the real clock timed its stages, the project JSON gave output
@@ -176,6 +180,60 @@ length, and the real CLI printed both numbers. The fake-clock tests prove the
 arithmetic. This workspace has no built clipfarm binary and no real media
 render, so no real video render was timed here; on a machine with clipfarm and
 ffmpeg/ffprobe the same code times the real subprocesses.
+
+## EDL diff and undo (R-013 #39)
+
+A plan you cannot see the changes to cannot be trusted, so every plan change is
+diffed in plain lines and kept in a bounded undo/redo history.
+
+- **Module**: `packages/avante-engine-sdk/src/edl.js` (`./edl` export, typed
+  declarations in `types/edl.d.ts`). Pure: no filesystem, clock or process.
+- **Real plan shapes**: `normalizePlan` reads edit-plan-v1 (`shots[]` with
+  `startS`/`endS`, `captions.cards`, `profile`, `audio`, `output`, `notes`),
+  clipfarm project JSON (`clips[]` with `start`/`end`, `title`, `caption`,
+  `hashtags`, `settings`) and an EDL with `cuts[]`. Volatile fields that are
+  not the plan (`exports`, `qa`, `updated_at`, `stages`, `transcript`) are
+  ignored when deciding if a plan changed.
+- **Diff**: `diffPlans(before, after)` pairs cuts by target order (array order
+  is output order) and prints `cut 3: 00:12.4-00:18.0 -> 00:12.4-00:16.9`,
+  `cut 4 removed`, `cut 5 added: 00:45.0-00:50.0`, `cut 1 title: … -> …`,
+  `caption 1 text: … -> …`, `captions burnIn: true -> false`,
+  `output.aspect: "9:16" -> "1:1"` and `no changes`. It also returns
+  structured `changes`, counts and a one-line summary.
+- **Undo/redo**: `createEdlHistory({ limit = 20, initial, state })` stores whole
+  plan snapshots. `commit(label, plan)` and `edit(label, fn)` record a step only
+  when the normalized plan changed; a no-op returns `changed: false` and adds
+  no step; a new edit clears redo; the oldest step drops past `limit`.
+  `undo()` and `redo()` restore the stored plan JSON exactly (deep clone), and
+  `state()` / `restore()` persist across processes.
+- **Pipeline capture**: `scripts/lib/video-runner.mjs` reads
+  `${clipfarmHome}/projects/<id>.json` before and after each clipfarm step and
+  calls `ctx.plan({ label, before, after, projectFile })` for ingest and for
+  any later step whose project JSON text changed (for example refine).
+- **Host and CLI**: `createVideoHost` owns the persistent history at
+  `~/.avante/video/plan-history.json` (`paths.plan`), commits every `onPlan`
+  event, and returns `edl` (`show`, `diff`, `undo`, `redo`, `state`). Undo and
+  redo write the restored plan JSON back to the current project file. CLI:
+  `node scripts/ava-video.mjs plan [show [file]] | diff [a.json] [b.json] |
+  undo | redo`; done/status/cancel print the plan diff lines and
+  `plan: N changes · undo: label (N steps) · redo: none`.
+- **On screen**: `videoJobLine`, `handleVideoRequest` (`plan`, `planLine`,
+  `planDiffLines`) and the API body carry the plan summary; Desktop
+  `desktopView({ videoJobs }).pipeline` rows carry `diffLines`, `undoDepth`,
+  `redoDepth`, `undoLabel`, `redoLabel` and the combined line; the
+  `examples/ava-desktop` **Clip pipeline** card adds `#pipeline-diff` with the
+  diff lines.
+
+What ran for real here: all diff and undo logic ran over real edit-plan-v1
+and clipfarm project JSON fixtures and over a real project file written by the
+fake-clipfarm child process; the real CLI process wrote/read
+`plan-history.json` and restored the project JSON on `plan undo`/`plan redo`.
+No real clipfarm binary, ffmpeg or native renderer ran in this VM, so no real
+refine/render changed a project here. Tests start the real runner and CLI with
+a fake clipfarm executable.
+
+There is no speed target for this pass and no speed claim is made: it adds
+visibility and undo, not throughput.
 
 ## Speed
 

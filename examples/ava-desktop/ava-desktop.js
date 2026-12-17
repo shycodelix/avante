@@ -44,6 +44,15 @@ const VIDEO_JOBS = [
     kind: "edit",
     status: "done",
     metrics: { firstCutMs: 5200, firstCutKind: "cut", renderMs: 4000, outputSeconds: 30, renderMsPerMinute: 8000 },
+    plan: {
+      label: "refine",
+      changed: 2,
+      diffLines: ["cut 3: 00:12.4-00:18.0 -> 00:12.4-00:16.9", "cut 4 removed"],
+      undoDepth: 1,
+      redoDepth: 0,
+      undoLabel: "refine",
+      redoLabel: "",
+    },
   },
 ];
 
@@ -327,6 +336,11 @@ function render() {
     return li;
   }));
   $("pipeline-line").textContent = view.pipeline.line;
+  $("pipeline-diff").replaceChildren(...view.pipeline.diffLines.map((line) => {
+    const row = document.createElement("div");
+    row.textContent = line;
+    return row;
+  }));
   $("status-bar").textContent = view.statusBar.line;
   document.querySelector(".ava-statusbar").title = view.fullAccess.status;
 

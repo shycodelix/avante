@@ -989,6 +989,49 @@ adds measurement, not a faster pipeline.
   `briefs/R-013-dispositions.md` item 37 is done; `ROADMAP_LEDGER.md` row R-137;
   patch set `patches/r013-037-pipeline-metrics/0001/`.
 
+## R-138 — R-013 #39: EDL diff and undo (done)
+
+Source: Andy's item 39 in `briefs/feedback-pass.md`: "EDL diff and undo. A plan
+you cannot see the changes to cannot be trusted." No speed target and no speed
+claim: this pass adds visibility and undo, not throughput.
+
+- [x] **Diff**: `packages/avante-engine-sdk/src/edl.js` (`./edl` export +
+  `types/edl.d.ts`) normalizes edit-plan-v1 (`shots[]`, `captions.cards`,
+  `profile`, `audio`, `output`), clipfarm project JSON (`clips[]` with
+  start/end, title, caption, hashtags, settings) and `cuts[]`; `diffPlans`
+  prints plain lines (`cut 3: 00:12.4-00:18.0 -> 00:12.4-00:16.9`,
+  `cut 4 removed`, added cuts, caption/text and top-level field changes,
+  `no changes`). Volatile fields (`exports`, `qa`, `updated_at`, `stages`,
+  `transcript`) do not count as plan changes.
+- [x] **Bounded undo/redo**: `createEdlHistory({ limit: 20 })` snapshots whole
+  plan JSON; `commit`/`edit` record only real normalized changes, clear redo on
+  a new edit, drop the oldest step past `limit`, and `undo`/`redo` restore the
+  exact stored plan; `state()`/`restore()` persist across processes.
+- [x] **Pipeline + host**: `scripts/lib/video-runner.mjs` reports ingest and
+  any later step whose `projects/<id>.json` text changed via `ctx.plan`;
+  `createVideoHost` stores history in `~/.avante/video/plan-history.json`,
+  returns `edl` (`show`, `diff`, `undo`, `redo`) and writes the restored plan
+  JSON back to the project file on undo/redo. CLI adds
+  `plan [show] | diff | undo | redo` and prints diff lines + undo state on
+  done/status/cancel.
+- [x] **On screen**: Ava job/status/API carry `plan`, `planLine`,
+  `planDiffLines`; `videoJobLine` appends the plan line; Desktop
+  `desktopView({ videoJobs }).pipeline` rows carry diff lines and undo/redo
+  state; `examples/ava-desktop` **Clip pipeline** card draws `#pipeline-diff`.
+- [x] **Tests**: `node --test scripts/test-edl.mjs` 10/10 — edit-plan-v1 and
+  clipfarm project diff lines, Andy's example lines verbatim, volatile-only
+  no-op, time formatting, 30-run bounded undo/redo property test, edit
+  helper/persistence, real child-process fake-clipfarm ingest+refine capture
+  with CLI `plan show/diff/undo/redo` restoring the project JSON, and Desktop
+  panel/preview. `scripts/test-video-edit.mjs` 26/26 still passes. No bug fix
+  from an earlier pass, so no fail-before/pass-after bug test. No real
+  clipfarm binary, ffmpeg or native renderer ran in this VM; the child-process
+  runner and CLI ran against a fake clipfarm.
+- [x] **Docs, ledger, patch set**: `docs/video-editing.md` records the module,
+  commands, screen locations, invariants and limits;
+  `briefs/R-013-dispositions.md` item 39 is done; `ROADMAP_LEDGER.md` row R-138;
+  patch set `patches/r013-039-edl-diff-undo/0001/`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

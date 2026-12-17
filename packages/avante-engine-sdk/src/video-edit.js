@@ -13,6 +13,8 @@
    drive every branch, including cancellation, with fakes.
    --------------------------------------------------------------------------- */
 
+import { diffPlans } from "./edl.js";
+
 /** The skill name registered in registry/skills.json. */
 export const VIDEO_SKILL = "video-editing";
 
@@ -392,6 +394,13 @@ function snapshot(job) {
     metrics: metrics
       ? { ...metrics, stages: (metrics.stages || []).map((entry) => ({ ...entry })) }
       : null,
+    plan: job.plan && typeof job.plan === "object"
+      ? {
+        ...job.plan,
+        diffLines: Array.isArray(job.plan.diffLines) ? [...job.plan.diffLines] : [],
+        changes: Array.isArray(job.plan.changes) ? job.plan.changes.map((entry) => ({ ...entry })) : [],
+      }
+      : null,
   };
 }
 
@@ -447,12 +456,33 @@ export function videoMetricsRecord(job) {
   };
 }
 
+/**
+ * The clip-plan line: how many changes the latest plan step made, and what
+ * undo/redo will restore next. No plan step means no line at all.
+ */
+export function videoPlanLine(job) {
+  const plan = job?.plan;
+  if (!plan || typeof plan !== "object") return "";
+  if (typeof plan.line === "string" && plan.line.trim()) return plan.line.trim();
+  const undoDepth = Number(plan.undoDepth) || 0;
+  const redoDepth = Number(plan.redoDepth) || 0;
+  const undo = undoDepth > 0 ? `${plan.undoLabel || "edit"} (${undoDepth} step${undoDepth === 1 ? "" : "s"})` : "none";
+  const redo = redoDepth > 0 ? `${plan.redoLabel || "edit"} (${redoDepth} step${redoDepth === 1 ? "" : "s"})` : "none";
+  if (plan.initial) return `plan: initial (${Number(plan.cuts) || 0} cut${Number(plan.cuts) === 1 ? "" : "s"}) · undo: ${undo} · redo: ${redo}`;
+  const changed = Number.isFinite(Number(plan.changed))
+    ? Number(plan.changed)
+    : (Array.isArray(plan.changes) ? plan.changes.length : (Array.isArray(plan.diffLines) && plan.diffLines[0] !== "no changes" ? plan.diffLines.length : 0));
+  return `plan: ${changed} change${changed === 1 ? "" : "s"} · undo: ${undo} · redo: ${redo}`;
+}
+
 /** One job's status line: id, status, progress and what it is doing. */
 export function videoJobLine(job) {
   if (!job) return "no video jobs yet.";
   const what = `${job.kind}${job.source ? ` ${job.source}` : ""}`;
   const timing = videoMetricsLine(job);
-  const withTiming = (line) => (timing ? `${line} · ${timing}` : line);
+  const plan = videoPlanLine(job);
+  const extras = [timing, plan].filter(Boolean);
+  const withTiming = (line) => (extras.length ? `${line} · ${extras.join(" · ")}` : line);
   if (job.status === "queued") return `${job.id} · queued · ${what}`;
   if (job.status === "running") return withTiming(`${job.id} · running ${job.progress || 0}% · ${what}${job.statusLine ? ` — ${job.statusLine}` : ""}`);
   if (job.status === "done") {
@@ -486,6 +516,7 @@ export function createVideoQueue({
   onChange = null,
   onFinish = null,
   onMetrics = null,
+  onPlan = null,
   outDir = "out",
 } = {}) {
   if (typeof runner !== "function") throw new Error("video queue: a runner is required");
@@ -595,6 +626,7 @@ export function createVideoQueue({
         cancelled: false,
         logs: [],
         request: { ...request, args: { ...(request.args || {}) } },
+        plan: null,
         metrics: {
           startedAt: null,
           finishedAt: null,
@@ -638,6 +670,37 @@ export function createVideoQueue({
           job.progress = percent;
           if (message) job.statusLine = String(message);
           pushLog(job, `job ${job.id} ${percent}%${message ? `: ${message}` : ""}`);
+          replace(job);
+          notify(job);
+          return true;
+        },
+        plan(entry = {}) {
+          if (ctx.isCancelled() || !entry || typeof entry !== "object") return false;
+          let summary = null;
+          if (typeof onPlan === "function") {
+            try { summary = onPlan(entry, snapshot(job)); } catch { summary = null; }
+          }
+          if (!summary || typeof summary !== "object") {
+            const diff = entry.before === null && entry.after && typeof entry.after === "object"
+              ? { lines: [`initial plan`], changes: [], summary: "initial plan" }
+              : (entry.before && entry.after ? diffPlans(entry.before, entry.after) : { lines: ["no changes"], changes: [], summary: "no changes" });
+            summary = {
+              label: String(entry.label || "edit"),
+              changed: diff.changes.length,
+              diffLines: diff.lines,
+              changes: diff.changes,
+              summary: diff.summary,
+              initial: entry.before === null,
+              undoDepth: null,
+              redoDepth: null,
+              undoLabel: "",
+              redoLabel: "",
+            };
+          }
+          job.plan = summary;
+          if (Array.isArray(summary.diffLines)) {
+            for (const line of summary.diffLines) pushLog(job, `plan ${summary.label || "edit"}: ${line}`);
+          }
           replace(job);
           notify(job);
           return true;
@@ -763,18 +826,18 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
     const jobId = request.args.jobId || "";
     const line = queue.status(jobId);
     const latest = jobId ? queue.get(jobId) : (queue.list?.().slice(-1)[0] || null);
-    return { ok: true, kind: "status", surface, request, job: latest, line, metricsLine: latest ? videoMetricsLine(latest) : "", metrics: latest?.metrics || null };
+    return { ok: true, kind: "status", surface, request, job: latest, line, metricsLine: latest ? videoMetricsLine(latest) : "", metrics: latest?.metrics || null, plan: latest?.plan || null, planLine: latest ? videoPlanLine(latest) : "", planDiffLines: latest?.plan?.diffLines || [] };
   }
   if (request.kind === "cancel") {
     const out = queue.cancel(request.args.jobId || "");
-    return { ok: out.ok, kind: "cancel", surface, request, job: out.job, line: out.line, metricsLine: out.job ? videoMetricsLine(out.job) : "", metrics: out.job?.metrics || null };
+    return { ok: out.ok, kind: "cancel", surface, request, job: out.job, line: out.line, metricsLine: out.job ? videoMetricsLine(out.job) : "", metrics: out.job?.metrics || null, plan: out.job?.plan || null, planLine: out.job ? videoPlanLine(out.job) : "", planDiffLines: out.job?.plan?.diffLines || [] };
   }
   if (request.missingSource) {
     return { ok: false, kind: request.kind, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE };
   }
   const queued = queue.enqueue(request);
   if (!run) {
-    return { ok: true, kind: request.kind, surface, request, job: queued, line: queued.status, note: "", metricsLine: videoMetricsLine(queued), metrics: queued.metrics };
+    return { ok: true, kind: request.kind, surface, request, job: queued, line: queued.status, note: "", metricsLine: videoMetricsLine(queued), metrics: queued.metrics, plan: queued.plan || null, planLine: videoPlanLine(queued), planDiffLines: queued.plan?.diffLines || [] };
   }
   const done = await queue.run(queued.id);
   return {
@@ -786,6 +849,9 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
     line: videoJobLine(done),
     metricsLine: videoMetricsLine(done),
     metrics: done.metrics || null,
+    plan: done.plan || null,
+    planLine: videoPlanLine(done),
+    planDiffLines: done.plan?.diffLines || [],
     note: done.note || "",
     output: done.output || "",
     files: done.outputs || [],
@@ -867,6 +933,9 @@ export async function videoApiHandler({ body, queue, run = true } = {}) {
       line: result.line,
       metricsLine: result.metricsLine || "",
       metrics: result.metrics || result.job?.metrics || null,
+      plan: result.plan || result.job?.plan || null,
+      planLine: result.planLine || "",
+      planDiffLines: result.planDiffLines || [],
       note: result.note || "",
       output: result.output || null,
       request: result.request,

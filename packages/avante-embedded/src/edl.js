@@ -1,0 +1,467 @@
+/* ---------------------------------------------------------------------------
+   EDL diff and bounded undo/redo over real clip plans.
+
+   A plan is data: the clipfarm project JSON (`clips[]` with source start/end
+   and editable title/caption/settings), the declarative edit-plan-v1 JSON
+   (`shots[]`, captions, audio, output) or an EDL with `cuts[]`. This module
+   normalizes all three to one read-only view, prints plain diff lines such as
+   `cut 3: 00:12.4-00:18.0 -> 00:12.4-00:16.9` and `cut 4 removed`, and keeps
+   a bounded history that restores the previous plan JSON exactly.
+
+   Pure: no filesystem, no clock, no process. Snapshots are deep clones.
+   --------------------------------------------------------------------------- */
+
+export const EDL_UNDO_LIMIT = 20;
+
+const TIMING_KEYS = ["sourceIn", "sourceOut", "inS", "outS", "startS", "endS", "start", "end", "in", "out"];
+const TEXT_KEYS = ["text", "title", "caption", "label"];
+const CLIPFARM_TOP_VOLATILE = new Set(["clips", "schema_version", "id", "created_at", "updated_at", "stages", "transcript", "media", "model_record"]);
+const CLIPFARM_CLIP_VOLATILE = new Set(["id", "start", "end", "exports", "qa", "thumbnail", "model", "camera_track", "reframe_reason"]);
+const EDIT_PLAN_TOP = new Set(["schema", "shots", "captions", "transcript"]);
+
+function clonePlan(value) {
+  if (value === null || value === undefined) return value;
+  return JSON.parse(JSON.stringify(value));
+}
+
+function stableStringify(value) {
+  if (value === undefined) return "undefined";
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  const keys = Object.keys(value).sort().filter((key) => value[key] !== undefined);
+  return `{${keys.map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(",")}}`;
+}
+
+function firstNumber(...values) {
+  for (const value of values) {
+    if (value === null || value === undefined || value === "") continue;
+    const number = Number(value);
+    if (Number.isFinite(number)) return number;
+  }
+  return null;
+}
+
+/** Plain time on a cut line: `MM:SS.t` (for example `00:12.4`). */
+export function formatCutTime(seconds) {
+  const value = Number(seconds);
+  const safe = Number.isFinite(value) && value > 0 ? value : 0;
+  const tenths = Math.round(safe * 10);
+  const minutes = Math.floor(tenths / 600);
+  const rest = tenths - minutes * 600;
+  return `${String(minutes).padStart(2, "0")}:${(rest / 10).toFixed(1).padStart(4, "0")}`;
+}
+
+/** `00:12.4-00:18.0` for one cut. */
+export function formatCutRange(start, end) {
+  const fromRaw = start === null || start === undefined || start === "" ? null : Number(start);
+  const toRaw = end === null || end === undefined || end === "" ? null : Number(end);
+  const from = Number.isFinite(fromRaw) && fromRaw >= 0 ? fromRaw : null;
+  const to = Number.isFinite(toRaw) && toRaw >= 0 ? toRaw : null;
+  return `${from === null ? "?" : formatCutTime(from)}-${to === null ? "?" : formatCutTime(to)}`;
+}
+
+function textKeyOf(object, candidates) {
+  for (const key of candidates) {
+    if (typeof object?.[key] === "string" && object[key].trim() !== "") return key;
+  }
+  return "";
+}
+
+function pickCut(raw, index, kind) {
+  const start = firstNumber(raw?.sourceIn, raw?.inS, raw?.startS, raw?.start, raw?.in);
+  const end = firstNumber(raw?.sourceOut, raw?.outS, raw?.endS, raw?.end, raw?.out);
+  const textKey = textKeyOf(raw, TEXT_KEYS);
+  const text = textKey ? String(raw[textKey]) : "";
+  const fields = {};
+  const skip = new Set([...TIMING_KEYS, "id", ...(textKey ? [textKey] : [])]);
+  if (kind === "clipfarm-project") {
+    for (const key of CLIPFARM_CLIP_VOLATILE) skip.add(key);
+  }
+  for (const key of Object.keys(raw || {})) {
+    if (skip.has(key)) continue;
+    fields[key] = raw[key];
+  }
+  return {
+    index: index + 1,
+    id: typeof raw?.id === "string" ? raw.id : "",
+    sourceIn: start,
+    sourceOut: end,
+    range: formatCutRange(start, end),
+    textKey: textKey || "text",
+    text,
+    fields,
+  };
+}
+
+function pickCaptionCard(raw, index) {
+  const start = firstNumber(raw?.startS, raw?.sourceIn, raw?.start);
+  const end = firstNumber(raw?.endS, raw?.sourceOut, raw?.end);
+  const words = Array.isArray(raw?.words) ? raw.words : null;
+  const text = words ? words.map((word) => String(word?.text ?? "")).join(" ").trim() : String(raw?.text ?? raw?.caption ?? "").trim();
+  const fields = {};
+  const skip = new Set(["startS", "endS", "start", "end", "sourceIn", "sourceOut", "words", "text", "caption"]);
+  for (const key of Object.keys(raw || {})) {
+    if (!skip.has(key)) fields[key] = raw[key];
+  }
+  return { index: index + 1, sourceIn: start, sourceOut: end, range: formatCutRange(start, end), text, fields };
+}
+
+/** Read any of the three real plan shapes into one canonical view for diffing. */
+export function normalizePlan(plan) {
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) {
+    throw new Error("edl: a plan must be a JSON object");
+  }
+  if (Array.isArray(plan.shots)) {
+    const cuts = plan.shots.map((shot, index) => pickCut(shot, index, "edit-plan-v1"));
+    const cards = Array.isArray(plan.captions?.cards) ? plan.captions.cards.map(pickCaptionCard) : [];
+    const captions = plan.captions && typeof plan.captions === "object"
+      ? { burnIn: plan.captions.burnIn !== false, cards }
+      : null;
+    const other = {};
+    for (const key of Object.keys(plan)) {
+      if (!EDIT_PLAN_TOP.has(key)) other[key] = plan[key];
+    }
+    return { kind: "edit-plan-v1", cuts, captions, other };
+  }
+  if (Array.isArray(plan.clips)) {
+    const cuts = plan.clips.map((clip, index) => pickCut(clip, index, "clipfarm-project"));
+    const other = {};
+    for (const key of Object.keys(plan)) {
+      if (!CLIPFARM_TOP_VOLATILE.has(key)) other[key] = plan[key];
+    }
+    return { kind: "clipfarm-project", cuts, captions: null, other };
+  }
+  if (Array.isArray(plan.cuts)) {
+    const cuts = plan.cuts.map((cut, index) => pickCut(cut, index, "edl"));
+    const cards = Array.isArray(plan.captions?.cards) ? plan.captions.cards.map(pickCaptionCard) : [];
+    const captions = plan.captions && typeof plan.captions === "object"
+      ? { burnIn: plan.captions.burnIn !== false, cards }
+      : null;
+    const other = {};
+    for (const key of Object.keys(plan)) {
+      if (key !== "cuts" && key !== "captions" && key !== "schema") other[key] = plan[key];
+    }
+    return { kind: "edl", cuts, captions, other };
+  }
+  const other = {};
+  for (const key of Object.keys(plan)) other[key] = plan[key];
+  return { kind: "unknown", cuts: [], captions: null, other };
+}
+
+function brief(value) {
+  if (value === undefined) return "none";
+  if (value === null) return "null";
+  if (typeof value === "string") {
+    const flat = value.replace(/\s+/g, " ").trim();
+    const cut = flat.length > 60 ? `${flat.slice(0, 57)}...` : flat;
+    return JSON.stringify(cut);
+  }
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  const text = stableStringify(value);
+  return text.length > 80 ? `${text.slice(0, 77)}...` : text;
+}
+
+function deepEqual(a, b) {
+  return stableStringify(a) === stableStringify(b);
+}
+
+function diffFields(before, after, prefix, lines, changes, actionLabel = "field") {
+  if (deepEqual(before, after)) return;
+  const bothObjects = before && after && typeof before === "object" && typeof after === "object" && !Array.isArray(before) && !Array.isArray(after);
+  if (bothObjects) {
+    const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
+    for (const key of keys) {
+      const joiner = prefix.startsWith("cut ") || prefix.startsWith("caption ") ? " " : ".";
+      const path = prefix ? `${prefix}${joiner}${key}` : key;
+      const inBefore = Object.prototype.hasOwnProperty.call(before, key);
+      const inAfter = Object.prototype.hasOwnProperty.call(after, key);
+      if (!inBefore) {
+        lines.push(`${path} added: ${brief(after[key])}`);
+        changes.push({ kind: "field", action: "added", path, before: null, after: clonePlan(after[key]), line: lines[lines.length - 1] });
+      } else if (!inAfter) {
+        lines.push(`${path} removed`);
+        changes.push({ kind: "field", action: "removed", path, before: clonePlan(before[key]), after: null, line: lines[lines.length - 1] });
+      } else {
+        diffFields(before[key], after[key], path, lines, changes, actionLabel);
+      }
+    }
+    return;
+  }
+  lines.push(`${prefix}: ${brief(before)} -> ${brief(after)}`);
+  changes.push({ kind: "field", action: "changed", path: prefix, before: clonePlan(before), after: clonePlan(after), line: lines[lines.length - 1] });
+}
+
+function diffCaptions(before, after, lines, changes) {
+  if (!before && !after) return;
+  if (!before && after) {
+    lines.push(`captions added: ${after.cards.length} card${after.cards.length === 1 ? "" : "s"}`);
+    changes.push({ kind: "captions", action: "added", line: lines[lines.length - 1] });
+    before = { burnIn: false, cards: [] };
+  }
+  if (before && !after) {
+    lines.push(`captions removed: ${before.cards.length} card${before.cards.length === 1 ? "" : "s"}`);
+    changes.push({ kind: "captions", action: "removed", line: lines[lines.length - 1] });
+    return;
+  }
+  if (before.burnIn !== after.burnIn) {
+    lines.push(`captions burnIn: ${brief(before.burnIn)} -> ${brief(after.burnIn)}`);
+    changes.push({ kind: "captions", action: "changed", field: "burnIn", before: before.burnIn, after: after.burnIn, line: lines[lines.length - 1] });
+  }
+  const count = Math.max(before.cards.length, after.cards.length);
+  for (let index = 0; index < count; index += 1) {
+    const a = before.cards[index];
+    const b = after.cards[index];
+    const n = index + 1;
+    if (!b) {
+      lines.push(`caption ${n} removed`);
+      changes.push({ kind: "caption", action: "removed", index: n, before: clonePlan(a), line: lines[lines.length - 1] });
+      continue;
+    }
+    if (!a) {
+      lines.push(`caption ${n} added: ${b.range}${b.text ? ` ${brief(b.text)}` : ""}`);
+      changes.push({ kind: "caption", action: "added", index: n, after: clonePlan(b), line: lines[lines.length - 1] });
+      continue;
+    }
+    if (a.range !== b.range) {
+      lines.push(`caption ${n}: ${a.range} -> ${b.range}`);
+      changes.push({ kind: "caption", action: "changed", index: n, field: "range", before: a.range, after: b.range, line: lines[lines.length - 1] });
+    }
+    if (a.text !== b.text) {
+      lines.push(`caption ${n} text: ${brief(a.text)} -> ${brief(b.text)}`);
+      changes.push({ kind: "caption", action: "changed", index: n, field: "text", before: a.text, after: b.text, line: lines[lines.length - 1] });
+    }
+    diffFields(a.fields, b.fields, `caption ${n}`, lines, changes);
+  }
+}
+
+/**
+ * Diff two plan versions in plain lines. Returns counts and structured changes
+ * too, so a screen can show just the lines it wants.
+ */
+export function diffPlans(beforePlan, afterPlan) {
+  const before = normalizePlan(beforePlan);
+  const after = normalizePlan(afterPlan);
+  const lines = [];
+  const changes = [];
+  const count = Math.max(before.cuts.length, after.cuts.length);
+  for (let index = 0; index < count; index += 1) {
+    const a = before.cuts[index];
+    const b = after.cuts[index];
+    const n = index + 1;
+    if (!b) {
+      lines.push(`cut ${n} removed`);
+      changes.push({ kind: "cut", action: "removed", index: n, before: clonePlan(a), line: lines[lines.length - 1] });
+      continue;
+    }
+    if (!a) {
+      lines.push(`cut ${n} added: ${b.range}${b.text ? ` ${brief(b.text)}` : ""}`);
+      changes.push({ kind: "cut", action: "added", index: n, after: clonePlan(b), line: lines[lines.length - 1] });
+      continue;
+    }
+    if (a.range !== b.range) {
+      lines.push(`cut ${n}: ${a.range} -> ${b.range}`);
+      changes.push({ kind: "cut", action: "changed", index: n, field: "range", before: a.range, after: b.range, line: lines[lines.length - 1] });
+    }
+    if (a.text !== b.text) {
+      lines.push(`cut ${n} ${b.textKey}: ${brief(a.text)} -> ${brief(b.text)}`);
+      changes.push({ kind: "cut", action: "changed", index: n, field: b.textKey, before: a.text, after: b.text, line: lines[lines.length - 1] });
+    }
+    diffFields(a.fields, b.fields, `cut ${n}`, lines, changes);
+  }
+  diffCaptions(before.captions, after.captions, lines, changes);
+  diffFields(before.other, after.other, "", lines, changes);
+  if (!lines.length) lines.push("no changes");
+  const added = changes.filter((entry) => entry.action === "added").length;
+  const removed = changes.filter((entry) => entry.action === "removed").length;
+  const changed = changes.filter((entry) => entry.action === "changed").length;
+  return {
+    ok: true,
+    kinds: [before.kind, after.kind],
+    lines,
+    changes,
+    added,
+    removed,
+    changed,
+    hasChanges: changes.length > 0,
+    summary: changes.length ? `${added} added · ${removed} removed · ${changed} changed` : "no changes",
+  };
+}
+
+/** A readable cut list for the CLI `plan` command. */
+export function formatPlanLines(plan) {
+  const view = normalizePlan(plan);
+  const lines = [];
+  if (!view.cuts.length) lines.push("no cuts");
+  view.cuts.forEach((cut) => {
+    lines.push(`cut ${cut.index}: ${cut.range}${cut.text ? ` ${brief(cut.text)}` : ""}`);
+  });
+  if (view.captions) {
+    lines.push(`captions: ${view.captions.cards.length} card${view.captions.cards.length === 1 ? "" : "s"} · burn-in ${view.captions.burnIn ? "on" : "off"}`);
+  }
+  return lines;
+}
+
+function planFingerprint(plan) {
+  try {
+    return stableStringify(normalizePlan(plan));
+  } catch {
+    return stableStringify(plan);
+  }
+}
+
+function samePlan(a, b) {
+  if (a === null || a === undefined || b === null || b === undefined) return a === b;
+  return planFingerprint(a) === planFingerprint(b);
+}
+
+function cleanLabel(label) {
+  const text = String(label ?? "").replace(/\s+/g, " ").trim();
+  return text || "edit";
+}
+
+function cloneEntry(entry) {
+  return { label: cleanLabel(entry?.label), plan: clonePlan(entry?.plan ?? null) };
+}
+
+/**
+ * Bounded undo/redo history of whole plan snapshots. A new edit clears redo,
+ * a no-op edit is not recorded, and the oldest step drops once `limit` is
+ * reached. `undo()` / `redo()` restore the exact stored plan JSON.
+ */
+export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state = null } = {}) {
+  const cap = Math.max(1, Math.trunc(Number(limit) || EDL_UNDO_LIMIT));
+  let present = initial === null || initial === undefined ? null : clonePlan(initial);
+  let undoStack = [];
+  let redoStack = [];
+
+  const history = {
+    reset(plan, _label = "initial") {
+      present = plan === null || plan === undefined ? null : clonePlan(plan);
+      undoStack = [];
+      redoStack = [];
+      return history;
+    },
+
+    restore(saved) {
+      if (!saved || typeof saved !== "object") return history;
+      present = saved.present === null || saved.present === undefined ? null : clonePlan(saved.present);
+      undoStack = (Array.isArray(saved.undo) ? saved.undo : []).slice(-cap).map(cloneEntry);
+      redoStack = (Array.isArray(saved.redo) ? saved.redo : []).slice(-cap).map(cloneEntry);
+      return history;
+    },
+
+    state() {
+      return {
+        present: clonePlan(present),
+        undo: undoStack.map(cloneEntry),
+        redo: redoStack.map(cloneEntry),
+      };
+    },
+
+    current() {
+      return clonePlan(present);
+    },
+
+    canUndo() {
+      return undoStack.length > 0;
+    },
+
+    canRedo() {
+      return redoStack.length > 0;
+    },
+
+    undoLabel() {
+      return undoStack.length ? undoStack[undoStack.length - 1].label : "";
+    },
+
+    redoLabel() {
+      return redoStack.length ? redoStack[redoStack.length - 1].label : "";
+    },
+
+    depth() {
+      return { undo: undoStack.length, redo: redoStack.length, limit: cap };
+    },
+
+    commit(label, nextPlan) {
+      if (!nextPlan || typeof nextPlan !== "object" || Array.isArray(nextPlan)) {
+        throw new Error("edl: a plan must be a JSON object");
+      }
+      const name = cleanLabel(label);
+      const next = clonePlan(nextPlan);
+      if (present === null) {
+        present = next;
+        return { changed: true, label: name, plan: clonePlan(present), diffLines: [], changes: [], summary: "initial plan", ...history.depth() };
+      }
+      if (samePlan(present, next)) {
+        // A no-op edit is not a history step and does not touch the stored plan.
+        return { changed: false, label: name, plan: clonePlan(present), diffLines: ["no changes"], changes: [], summary: "no changes", ...history.depth() };
+      }
+      const previous = clonePlan(present);
+      undoStack.push({ label: name, plan: previous });
+      while (undoStack.length > cap) undoStack.shift();
+      redoStack = [];
+      present = next;
+      const diff = diffPlans(previous, present);
+      return {
+        changed: true,
+        label: name,
+        plan: clonePlan(present),
+        diffLines: diff.lines,
+        changes: diff.changes,
+        summary: diff.summary,
+        ...history.depth(),
+      };
+    },
+
+    edit(label, mutate) {
+      if (present === null) throw new Error("edl: no plan loaded to edit");
+      if (typeof mutate !== "function") throw new Error("edl: an edit function is required");
+      const draft = clonePlan(present);
+      const result = mutate(draft);
+      return history.commit(label, result && typeof result === "object" ? result : draft);
+    },
+
+    undo() {
+      if (!undoStack.length) {
+        return { ok: false, label: "", plan: clonePlan(present), diffLines: [], changes: [], summary: "nothing to undo", ...history.depth() };
+      }
+      const entry = undoStack.pop();
+      const before = clonePlan(present);
+      redoStack.push({ label: entry.label, plan: before });
+      present = clonePlan(entry.plan);
+      const diff = diffPlans(before, present);
+      return {
+        ok: true,
+        label: entry.label,
+        plan: clonePlan(present),
+        diffLines: diff.lines,
+        changes: diff.changes,
+        summary: diff.summary,
+        ...history.depth(),
+      };
+    },
+
+    redo() {
+      if (!redoStack.length) {
+        return { ok: false, label: "", plan: clonePlan(present), diffLines: [], changes: [], summary: "nothing to redo", ...history.depth() };
+      }
+      const entry = redoStack.pop();
+      const before = clonePlan(present);
+      undoStack.push({ label: entry.label, plan: before });
+      while (undoStack.length > cap) undoStack.shift();
+      present = clonePlan(entry.plan);
+      const diff = diffPlans(before, present);
+      return {
+        ok: true,
+        label: entry.label,
+        plan: clonePlan(present),
+        diffLines: diff.lines,
+        changes: diff.changes,
+        summary: diff.summary,
+        ...history.depth(),
+      };
+    },
+  };
+  if (state) history.restore(state);
+  return history;
+}

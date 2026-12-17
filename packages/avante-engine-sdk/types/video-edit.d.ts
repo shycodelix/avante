@@ -1,5 +1,7 @@
 /* The video-editing skill and the one job path every surface reaches. */
 
+import type { EdlChange } from "./edl.js";
+
 export type VideoKind = "edit" | "clip" | "captions" | "reframe" | "status" | "cancel";
 
 export interface VideoArgs {
@@ -103,6 +105,28 @@ export interface VideoMetricsRecord {
   stages: { stage: string; category: string; tool: string; ms: number | null }[];
 }
 
+export interface VideoPlanSummary {
+  label: string;
+  changed: number;
+  diffLines: string[];
+  changes: EdlChange[];
+  summary: string;
+  undoDepth: number | null;
+  redoDepth: number | null;
+  undoLabel: string;
+  redoLabel: string;
+  initial?: boolean;
+  cuts?: number;
+  line?: string;
+}
+
+export interface VideoPlanChange {
+  label: string;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown>;
+  projectFile?: string;
+}
+
 export interface VideoJob {
   id: string;
   kind: VideoKind;
@@ -123,6 +147,7 @@ export interface VideoJob {
   logs: string[];
   request: VideoRequest;
   metrics: VideoMetrics | null;
+  plan: VideoPlanSummary | null;
 }
 
 export interface VideoRunnerContext {
@@ -131,6 +156,7 @@ export interface VideoRunnerContext {
   checkCancelled(): void;
   progress(value: number, message?: string): boolean;
   stage(entry: Partial<VideoStageTiming>): boolean;
+  plan(entry: VideoPlanChange): boolean;
 }
 
 export interface VideoRunOutput {
@@ -169,6 +195,7 @@ export interface VideoQueueOptions {
   onChange?: ((job: VideoJob) => void) | null;
   onFinish?: ((job: VideoJob) => void) | null;
   onMetrics?: ((record: VideoMetricsRecord) => void) | null;
+  onPlan?: ((entry: VideoPlanChange, job: VideoJob) => VideoPlanSummary | null) | null;
   outDir?: string;
 }
 
@@ -181,6 +208,9 @@ export interface VideoHandleResult {
   line: string;
   metricsLine?: string;
   metrics?: VideoMetrics | null;
+  plan: VideoPlanSummary | null;
+  planLine: string;
+  planDiffLines: string[];
   note?: string;
   output?: string;
   files?: VideoOutput[];
@@ -196,6 +226,9 @@ export interface VideoApiResponse {
     line: string;
     metricsLine?: string;
     metrics?: VideoMetrics | null;
+    plan?: VideoPlanSummary | null;
+    planLine?: string;
+    planDiffLines?: string[];
     note?: string;
     output?: string | null;
     request?: VideoRequest | null;
@@ -238,6 +271,7 @@ export declare function videoDoneNote(
 export declare function videoJobLine(job: VideoJob | null | undefined): string;
 export declare function videoMetricsLine(job: VideoJob | null | undefined): string;
 export declare function videoMetricsRecord(job: VideoJob | null | undefined): VideoMetricsRecord;
+export declare function videoPlanLine(job: VideoJob | null | undefined): string;
 export declare function videoQueueSummary(jobs?: VideoJob[]): string;
 
 export declare class VideoCancelledError extends Error {

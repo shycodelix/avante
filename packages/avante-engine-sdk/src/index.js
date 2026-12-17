@@ -70,6 +70,7 @@ export * from "./proposal-tools.js";
 export * from "./web-design-tools.js";
 export * from "./editor-tools.js";
 export * from "./asset-maps.js";
+export * from "./edl.js";
 export * from "./video-edit.js";
 export * from "./feeds.js";
 export * from "./ava-index.js";

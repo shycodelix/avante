@@ -184,6 +184,20 @@ export function createClipfarmRunner({
   const ffprobeCommand = asCommand(ffprobe, "ffprobe");
   const env = { ...process.env };
   if (clipfarmHome) env.CLIPFARM_HOME = clipfarmHome;
+  const projectPathFor = (projectId) => (clipfarmHome && projectId && projectId !== "{project}"
+    ? join(clipfarmHome, "projects", `${projectId}.json`)
+    : "");
+  const readProjectPlan = (projectId) => {
+    const file = projectPathFor(projectId);
+    if (!file || !existsSync(file)) return { file, text: "", plan: null };
+    try {
+      const text = readFileSync(file, "utf8");
+      const plan = JSON.parse(text);
+      return { file, text, plan: plan && typeof plan === "object" && !Array.isArray(plan) ? plan : null };
+    } catch {
+      return { file, text: "", plan: null };
+    }
+  };
 
   return async function runClipfarmJob(job, ctx) {
     const work = join(workspaceRoot, job.id);
@@ -203,6 +217,7 @@ export function createClipfarmRunner({
         const command = step.tool === "ffmpeg" ? ffmpegCommand : clipfarmCommand;
         const percent = stagePercent[step.stage] ?? Math.round(10 + ((index + 1) / plan.steps.length) * 80);
         ctx.progress(percent, step.stage);
+        const beforePlan = step.stage === "ingest" ? { file: "", text: "", plan: null } : readProjectPlan(projectId);
         const stepStarted = now();
         const result = await runProcess(command[0], [...command.slice(1), ...argv], {
           cwd: work,
@@ -242,6 +257,16 @@ export function createClipfarmRunner({
         if (step.stage === "ingest") {
           const found = parseProjectId(result.stdout);
           if (found) projectId = found;
+        }
+        if (typeof ctx.plan === "function" && clipfarmHome && projectId !== "{project}") {
+          const afterPlan = readProjectPlan(projectId);
+          if (afterPlan.plan) {
+            if (step.stage === "ingest") {
+              ctx.plan({ label: "ingest", before: null, after: afterPlan.plan, projectFile: afterPlan.file });
+            } else if (beforePlan.plan && beforePlan.text !== afterPlan.text) {
+              ctx.plan({ label: step.stage, before: beforePlan.plan, after: afterPlan.plan, projectFile: afterPlan.file });
+            }
+          }
         }
       }
       ctx.checkCancelled();
