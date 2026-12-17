@@ -34,8 +34,28 @@ import { chatSecretStorePath, createChatSecretFileStore } from "./lib/ava-chat-s
 import { runBrowserCode } from "./ava-python-browser.mjs";
 import { NIGHT_DEFAULTS, applyNightCommand, parseNightCommand } from "../packages/avante-engine-sdk/src/night-runner.js";
 import { createNightStore, replayLines } from "./lib/night-store.mjs";
+import { readEntryContext, runRulesEntry } from "./lib/ava-entry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const TELEGRAM_TRACKER_LINE = "Shared work tracker: read ROADMAP_LEDGER.md and docs/WORK-TRACKER.md before work. Your tool name is avantev2bot. Claim one [ ] row as [~] avantev2bot <run> <UTC time> and push before work; skip [x] and [~] rows; mark [x] <sha> <UTC time> avantev2bot only with proof that ran; append follow-ups to Next Queue.";
+
+/** The Telegram system prompt for one turn; reads the rules file every time. */
+export function telegramSystemPrompt({ root = ROOT, trackerLine = TELEGRAM_TRACKER_LINE } = {}) {
+  const entry = readEntryContext(root, "telegram");
+  return [
+    "You are Ava. Use the tools when needed. To call a tool, answer with exactly one <tool name=\"read_file\">{\"path\":\"...\"}</tool> tag and nothing else; wait for the result before writing prose.",
+    "Tools: read_file {path}, list_dir {path}, write_file {path,text}, run {command}, browser {code} (Python with goto, click, fill, js, screenshot, state).",
+    "The four stops stay: no malware, no attacks on systems the person does not own, no weapons, no spending.",
+    entry.rulesBlock,
+    trackerLine,
+  ].filter(Boolean).join("\n\n");
+}
+
+/** `/rules` and `/remember` on Telegram; null for every other line. */
+export function rulesCommandReply({ text = "", root = ROOT, surface = "telegram", secrets = [], day = "" } = {}) {
+  const out = runRulesEntry({ root, surface, text, secrets, day: day || new Date().toISOString().slice(0, 10) });
+  return out.handled ? out : null;
+}
 
 function loadModel() {
   const config = validateFccConfig(JSON.parse(readFileSync(join(ROOT, "registry/fcc.json"), "utf8")));
@@ -131,12 +151,6 @@ export async function runTelegramBot({
     secrets: Object.values(store.list()),
   });
   const tools = toolsFor({ gate, browser, secrets: Object.values(store.list()) });
-  const system = [
-    "You are Ava. Use the tools when needed. To call a tool, answer with exactly one <tool name=\"read_file\">{\"path\":\"...\"}</tool> tag and nothing else; wait for the result before writing prose.",
-    "Tools: read_file {path}, list_dir {path}, write_file {path,text}, run {command}, browser {code} (Python with goto, click, fill, js, screenshot, state).",
-    "The four stops stay: no malware, no attacks on systems the person does not own, no weapons, no spending.",
-    "Shared work tracker: read ROADMAP_LEDGER.md and docs/WORK-TRACKER.md before work. Your tool name is avantev2bot. Claim one [ ] row as [~] avantev2bot <run> <UTC time> and push before work; skip [x] and [~] rows; mark [x] <sha> <UTC time> avantev2bot only with proof that ran; append follow-ups to Next Queue.",
-  ].join("\n\n");
   const complete = async ({ model, messages, system: sys }) => {
     const turns = messages.map((message) => ({
       role: message.role === "assistant" ? "assistant" : "user",
@@ -171,6 +185,15 @@ export async function runTelegramBot({
       }
       const message = update.message;
       if (!message) continue;
+      const rulesReply = rulesCommandReply({
+        text: message.text === undefined ? "" : String(message.text),
+        root: ROOT,
+        secrets: Object.values(store.list()),
+      });
+      if (rulesReply) {
+        await bot.sendMessage({ chatId: message.chat?.id ?? message.chatId, text: chatSecrets.scrub(rulesReply.reply), silent: false });
+        continue;
+      }
       const nightReply = await nightCommandReply({
         text: message.text === undefined ? "" : String(message.text),
         env,
@@ -188,7 +211,7 @@ export async function runTelegramBot({
         transport: bot,
         complete,
         tools,
-        system,
+        system: telegramSystemPrompt({ root: ROOT }),
         config: { turnCap: env.AVANTE_TURN_CAP },
         env,
         secrets: Object.values(store.list()),

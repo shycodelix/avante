@@ -17,7 +17,7 @@
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
 import { digest } from "./recall.js";
-import { rulesBlock } from "./rules-file.js";
+import { rulesBlock, rulesCommand } from "./rules-file.js";
 
 export const FEEDS_PATH = "memory/feeds.jsonl";
 export const FEED_KINDS = Object.freeze(["message", "link", "document", "repo", "screenshot", "note"]);
@@ -284,6 +284,15 @@ export function feedCommand(input = {}, {
 } = {}) {
   const rules = rulesBlock(rulesText);
   const base = { handled: false, ok: false, command: "", reply: "", journal, feed: null, rulesRead: Boolean(String(rulesText || "").trim()), rulesBlock: rules };
+  const rulesCmd = rulesCommand(input, { rulesText, secrets, day });
+  if (rulesCmd.handled) {
+    return {
+      ...base,
+      ...rulesCmd,
+      rulesRead: Boolean(String(rulesCmd.rulesText || "").trim()),
+      rulesBlock: rulesBlock(rulesCmd.rulesText),
+    };
+  }
   const parsed = parseFeedCommand(input);
   if (parsed) {
     const { command, arg } = parsed;
@@ -411,6 +420,27 @@ export function feedApiRequest(request = {}, { journal = "", day = "", who = "",
   const path = String(request.path || request.url || "/api/feed").replace(/\?.*$/, "");
   const body = request.body && typeof request.body === "object" ? request.body : {};
   const rules = rulesBlock(rulesText);
+  const isRulesRoute = /^\/(?:api\/)?rules\/?$/.test(path);
+  const commandText = method === "POST" ? String(body.text ?? body.message ?? "").trim() : isRulesRoute ? "/rules" : "";
+  const rulesCmd = rulesCommand(commandText, { rulesText, secrets, day });
+  if (rulesCmd.handled) {
+    const nextRules = rulesCmd.rulesText;
+    return {
+      status: rulesCmd.ok ? 200 : 400,
+      body: {
+        ok: rulesCmd.ok,
+        command: rulesCmd.command,
+        reply: rulesCmd.reply,
+        added: Boolean(rulesCmd.added),
+        rulesFile: "docs/andrew-rules.md",
+        rulesRead: Boolean(String(nextRules || "").trim()),
+        rulesBlock: rulesBlock(nextRules),
+        ...(rulesCmd.command === "rules" ? { rules: nextRules } : {}),
+      },
+      journal,
+      rulesText: nextRules,
+    };
+  }
   const envelope = (status, payload, nextJournal = journal) => ({
     status,
     body: { ok: status >= 200 && status < 300, ...payload, rulesFile: "docs/andrew-rules.md", rulesRead: Boolean(String(rulesText || "").trim()), rulesBlock: rules },

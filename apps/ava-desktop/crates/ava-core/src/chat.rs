@@ -11,6 +11,8 @@ use crate::apps::redact_text;
 use crate::memory::Memory;
 use crate::paths::UserPaths;
 use crate::thread::{Entry, Thread, KEEP_TURNS};
+use std::fs;
+use std::path::{Path, PathBuf};
 
 pub const OFFLINE_LINE: &str = "saved to your thread and memory. no model lane is connected yet — add a key in settings when online and i'll answer with a model.";
 
@@ -18,6 +20,7 @@ pub struct ChatEngine {
     paths: UserPaths,
     thread: Thread,
     memory: Memory,
+    rules_path: Option<PathBuf>,
 }
 
 #[derive(Clone, Debug)]
@@ -28,12 +31,100 @@ pub struct ChatReply {
     pub used_model: bool,
 }
 
+fn discover_rules_file() -> Option<PathBuf> {
+    if let Ok(file) = std::env::var("AVANTE_RULES_FILE") {
+        let path = PathBuf::from(file);
+        if path.is_file() {
+            return Some(path);
+        }
+    }
+    let cwd = std::env::current_dir().ok()?;
+    for dir in cwd.ancestors() {
+        let path = dir.join("docs/andrew-rules.md");
+        if path.is_file() {
+            return Some(path);
+        }
+    }
+    None
+}
+
+fn append_rule_file(path: &Path, rule: &str, day: &str) -> Result<bool, String> {
+    let clean = rule.split_whitespace().collect::<Vec<_>>().join(" ");
+    if clean.is_empty() {
+        return Err("rules: a learned rule needs words".into());
+    }
+    if redact_text(&clean) != clean {
+        return Err("rules: a learned rule cannot hold a secret".into());
+    }
+    let text = fs::read_to_string(path).unwrap_or_else(|_| "# Andrew's rules and preferences\n".into());
+    let folded = clean.to_lowercase();
+    for line in text.lines() {
+        if let Some(body) = line.trim().strip_prefix("- ") {
+            let core = body.split(" (").next().unwrap_or(body).trim().to_lowercase();
+            if core == folded {
+                return Ok(false);
+            }
+        }
+    }
+    let new_line = format!("- {clean} (remember, {day})");
+    let lines: Vec<String> = text.lines().map(|line| line.to_string()).collect();
+    let heading = lines.iter().position(|line| line.trim() == "## Learned rules");
+    let next = match heading {
+        Some(head) => {
+            let end = lines[head + 1..]
+                .iter()
+                .position(|line| line.trim_start().starts_with("## "))
+                .map(|i| head + 1 + i)
+                .unwrap_or(lines.len());
+            let mut out = lines[..end].to_vec();
+            while out.last().map(|line| line.trim().is_empty()).unwrap_or(false) {
+                out.pop();
+            }
+            out.push(new_line);
+            if end < lines.len() {
+                out.push(String::new());
+                out.extend(lines[end..].iter().cloned());
+            }
+            out
+        }
+        None => {
+            let mut out = lines.clone();
+            while out.last().map(|line| line.trim().is_empty()).unwrap_or(false) {
+                out.pop();
+            }
+            if !out.is_empty() {
+                out.push(String::new());
+            }
+            out.push("## Learned rules".into());
+            out.push(new_line);
+            out
+        }
+    };
+    fs::write(path, format!("{}\n", next.join("\n"))).map_err(|e| format!("rules: cannot write {}: {e}", path.display()))?;
+    Ok(true)
+}
+
 impl ChatEngine {
     pub fn open(paths: UserPaths) -> Result<Self, String> {
+        Self::open_with_rules(paths, discover_rules_file())
+    }
+
+    /// Open with an explicit rules file (tests pass a temp file; the app
+    /// discovers `docs/andrew-rules.md` from the repo or AVANTE_RULES_FILE).
+    pub fn open_with_rules(paths: UserPaths, rules_path: Option<PathBuf>) -> Result<Self, String> {
         paths.ensure().map_err(|e| format!("chat: cannot create the data folder: {e}"))?;
         let thread = Thread::open(paths.thread_file())?;
         let memory = Memory::open(paths.facts_file())?;
-        Ok(Self { paths, thread, memory })
+        Ok(Self { paths, thread, memory, rules_path })
+    }
+
+    /// Read the rules file fresh on every turn, so a new `/remember` rule is
+    /// seen on the next turn without a restart.
+    pub fn rules_text(&self) -> String {
+        self.rules_path
+            .as_ref()
+            .and_then(|path| fs::read_to_string(path).ok())
+            .unwrap_or_default()
     }
 
     pub fn paths(&self) -> &UserPaths {
@@ -49,9 +140,15 @@ impl ChatEngine {
         &mut self.memory
     }
 
-    /// The prompt every turn carries: notes first, then the thread view.
+    /// The prompt every turn carries: rules first, then notes, then the thread.
     pub fn system_prompt(&self) -> String {
         let mut out = String::from("you are ava: short, warm, direct, one endless thread with memory.\n");
+        let rules = self.rules_text();
+        if !rules.trim().is_empty() {
+            out.push_str("<andrew-rules>\n");
+            out.push_str(&redact_text(rules.trim()));
+            out.push_str("\n</andrew-rules>\n");
+        }
         let notes = self.memory.notes();
         if !notes.is_empty() {
             out.push_str("<ava-notes>\n");
@@ -83,11 +180,39 @@ impl ChatEngine {
         if trimmed.contains('\n') || trimmed.contains('\r') {
             return Err("chat: one message is one line".into());
         }
-        // Memory commands work offline and are still visible in the thread.
-        if let Some(rest) = trimmed.strip_prefix("/remember ").or_else(|| trimmed.strip_prefix("remember: ")) {
-            let id = self.memory.save(rest.trim(), "user", day)?;
+        // Rules and memory commands work offline and are still visible in the thread.
+        if trimmed == "/rules" || trimmed.starts_with("/rules ") {
+            let rules = self.rules_text();
             let user_id = self.thread.append_turn("user", "user", day, trimmed)?;
-            let reply = format!("saved as {id}: {}", rest.trim());
+            let reply = if rules.trim().is_empty() {
+                "no rules file yet".to_string()
+            } else {
+                redact_text(rules.trim())
+            };
+            let reply_id = self.thread.append_turn("ava", "assistant", day, &reply)?;
+            return Ok(ChatReply { user_turn_id: user_id, reply_turn_id: reply_id, reply, used_model: false });
+        }
+        if let Some(rest) = trimmed.strip_prefix("/remember ").or_else(|| trimmed.strip_prefix("remember: ")) {
+            let rule = rest.trim();
+            let user_id = self.thread.append_turn("user", "user", day, trimmed)?;
+            if rule.is_empty() || redact_text(rule).as_str() != rule {
+                let reply = if rule.is_empty() {
+                    "rules: a learned rule needs words".to_string()
+                } else {
+                    "rules: a learned rule cannot hold a secret".to_string()
+                };
+                let reply_id = self.thread.append_turn("ava", "assistant", day, &reply)?;
+                return Ok(ChatReply { user_turn_id: user_id, reply_turn_id: reply_id, reply, used_model: false });
+            }
+            let id = self.memory.save(rule, "user", day)?;
+            let reply = match self.rules_path.clone() {
+                Some(path) => match append_rule_file(&path, rule, day) {
+                    Ok(true) => format!("added rule to docs/andrew-rules.md: {rule}"),
+                    Ok(false) => format!("rule already in docs/andrew-rules.md: {rule}"),
+                    Err(e) => e,
+                },
+                None => format!("saved as {id}: {rule}"),
+            };
             let reply_id = self.thread.append_turn("ava", "assistant", day, &reply)?;
             return Ok(ChatReply { user_turn_id: user_id, reply_turn_id: reply_id, reply, used_model: false });
         }
@@ -201,7 +326,7 @@ mod tests {
 
     fn engine(dir: &tempfile::TempDir) -> ChatEngine {
         let paths = UserPaths::new(dir.path().join("data"));
-        ChatEngine::open(paths).unwrap()
+        ChatEngine::open_with_rules(paths, None).unwrap()
     }
 
     #[test]
@@ -256,11 +381,32 @@ mod tests {
     }
 
     #[test]
+    fn rules_file_reaches_prompt_and_remember_appends_it_without_secrets() {
+        let dir = tempfile::tempdir().unwrap();
+        let rules = dir.path().join("andrew-rules.md");
+        fs::write(&rules, "# Andrew's rules\n\n## Rules\n- SENTINEL-RULE-ekin-2026: keep close.\n").unwrap();
+        let mut chat = ChatEngine::open_with_rules(UserPaths::new(dir.path().join("data")), Some(rules.clone())).unwrap();
+        let prompt = chat.system_prompt();
+        assert!(prompt.contains("<andrew-rules>") && prompt.contains("SENTINEL-RULE-ekin-2026"));
+        let shown = chat.send("/rules", "2026-12-17", None).unwrap();
+        assert!(shown.reply.contains("SENTINEL-RULE-ekin-2026"));
+        let added = chat.send("/remember keep replies short", "2026-12-17", None).unwrap();
+        assert!(added.reply.contains("added rule"));
+        let after = fs::read_to_string(&rules).unwrap();
+        assert!(after.contains("- keep replies short (remember, 2026-12-17)"));
+        assert!(chat.system_prompt().contains("keep replies short"));
+        let before = fs::read_to_string(&rules).unwrap();
+        let refused = chat.send("/remember ghp_abcdefghijklmnop1234", "2026-12-17", None).unwrap();
+        assert!(refused.reply.contains("secret"));
+        assert_eq!(fs::read_to_string(&rules).unwrap(), before);
+    }
+
+    #[test]
     fn all_writes_stay_inside_the_user_data_folder() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("data");
         {
-            let mut chat = ChatEngine::open(UserPaths::new(&root)).unwrap();
+            let mut chat = ChatEngine::open_with_rules(UserPaths::new(&root), None).unwrap();
             chat.send("a message", "2026-12-15", None).unwrap();
             chat.memory_mut().save("a fact", "user", "2026-12-15").unwrap();
             chat.compact(1, "2026-12-15").unwrap();

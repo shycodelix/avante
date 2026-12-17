@@ -20,7 +20,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SOURCE = join(ROOT, "packages/avante-engine-sdk/src");
 
 /** The documents that travel with the code, so the copy knows the roadmap. */
-export const DOCUMENTS = ["AVA_MEMORY.md", "ENGINE_CONTRACT.md", "ROADMAP_LEDGER.md", "docs/design-taste-tobi.md"];
+export const DOCUMENTS = ["AVA_MEMORY.md", "ENGINE_CONTRACT.md", "ROADMAP_LEDGER.md", "docs/design-taste-tobi.md", "docs/andrew-rules.md"];
 
 export const PACKAGE_NAME = "@avante/embedded";
 

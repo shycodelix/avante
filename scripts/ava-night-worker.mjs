@@ -55,6 +55,7 @@ import { pickSkillsForEntryPoint } from "../packages/avante-engine-sdk/src/skill
 import { readSkillRegistry, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
 import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store.mjs";
 import { nightSelfImprove } from "./lib/self-improve-runner.mjs";
+import { readEntryContext } from "./lib/ava-entry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOME = process.env.HOME || homedir();
@@ -210,7 +211,7 @@ export async function runRealNight({ config = {}, root = ROOT, home = HOME, now 
     picked: pickedTask,
     runTask: async ({ task, lane, capMs, now: at, checkpoint }) => {
       const notes = existsSync(join(dir, "NOTES.md")) ? readFileSync(join(dir, "NOTES.md"), "utf8") : "";
-      const prompt = buildAgentPrompt({ task: task.idea, spec: specMd, notes, lane, skills: nightSkillBlocks(root, task.idea) });
+      const prompt = buildAgentPrompt({ task: task.idea, spec: specMd, notes, lane, skills: nightSkillBlocks(root, task.idea), rules: readEntryContext(root, "night").rulesBlock });
       let budgetLeftPercent = null;
       const result = await laneRunner.run({
         task: task.idea,

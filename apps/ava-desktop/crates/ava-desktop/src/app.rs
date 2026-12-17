@@ -499,7 +499,9 @@ impl AvaApp {
             return;
         }
         let day = day_string(now_secs());
-        let command = trimmed.starts_with("/remember ")
+        let command = trimmed == "/rules"
+            || trimmed.starts_with("/rules ")
+            || trimmed.starts_with("/remember ")
             || trimmed.starts_with("/forget ")
             || trimmed.starts_with("remember: ");
         if self.force_offline || command {
@@ -860,7 +862,7 @@ impl AvaApp {
             }
         });
         ui.label(rt(
-            "one endless thread · /remember <fact> · /forget <id> · model lanes connect when online",
+            "one endless thread · /rules · /remember <rule> · /forget <id> · model lanes connect when online",
             8.0,
             true,
             theme::INK_FAINT,

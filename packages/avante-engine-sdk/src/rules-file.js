@@ -15,14 +15,23 @@ export const ANDREW_RULES_PATH = "docs/andrew-rules.md";
 export const RULES_SECTION = "## Rules";
 export const PREFERENCES_SECTION = "## Preferences";
 export const LEARNED_SECTION = "## Learned rules";
+export const RULES_BLOCK_CAP = 16000;
+
+function itemLines(body = "") {
+  const out = [];
+  for (const raw of String(body ?? "").split("\n")) {
+    const line = raw.trim();
+    const bullet = /^[-*]\s+(.+)$/.exec(line);
+    const numbered = /^\d+[.)]\s+(.+)$/.exec(line);
+    const item = bullet ? bullet[1].trim() : numbered ? numbered[1].trim() : "";
+    if (!item || /^\(none yet\)$/i.test(item)) continue;
+    out.push(item);
+  }
+  return out;
+}
 
 function bulletLines(body = "") {
-  return String(body)
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.startsWith("- "))
-    .map((line) => line.slice(2).trim())
-    .filter((line) => line && !/^\(none yet\)$/i.test(line));
+  return itemLines(body);
 }
 
 /** Split the file into its `## ` sections, keeping the text. */
@@ -44,33 +53,38 @@ export function rulesSections(text = "") {
   return out;
 }
 
-/** The rules, preferences and learned rules the file holds. */
+/** The rules, preferences and learned rules the file holds, plus every entry. */
 export function parseRulesFile(text = "") {
   const raw = String(text ?? "").replace(/\r\n/g, "\n");
   const sections = rulesSections(raw);
   const rules = bulletLines(sections.Rules || "");
   const preferences = bulletLines(sections.Preferences || "");
   const learned = bulletLines(sections["Learned rules"] || "");
-  return { raw, sections, rules, preferences, learned, count: rules.length + preferences.length + learned.length };
+  const all = [];
+  for (const [section, body] of Object.entries(sections)) {
+    for (const item of itemLines(body)) all.push({ section, text: item });
+  }
+  return { raw, sections, rules, preferences, learned, all, count: all.length };
 }
 
 /**
  * The block a prompt carries every turn. Empty text (or a file with no rules)
  * gives the empty string, never a bare header.
  */
-export function rulesBlock(text = "", { cap = 2048 } = {}) {
+export function rulesBlock(text = "", { cap = RULES_BLOCK_CAP } = {}) {
   const parsed = parseRulesFile(text);
   if (!parsed.count) return "";
-  const safe = [];
-  const add = (label, list) => {
-    for (const item of list) {
-      const clean = scrubSecrets(item, []).replace(/\s+/g, " ").trim();
-      if (clean) safe.push(`- ${label}${label ? ": " : ""}${clean}`);
-    }
+  const labelFor = (section) => {
+    if (section === "Rules") return "rule";
+    if (section === "Preferences") return "preference";
+    if (section === "Learned rules") return "learned";
+    return section;
   };
-  add("rule", parsed.rules);
-  add("preference", parsed.preferences);
-  add("learned", parsed.learned);
+  const safe = [];
+  for (const entry of parsed.all) {
+    const clean = scrubSecrets(entry.text, []).replace(/\s+/g, " ").trim();
+    if (clean) safe.push(`- ${labelFor(entry.section)}: ${clean}`);
+  }
   let lines = safe;
   const head = "<andrew-rules>\nthe user's standing rules and preferences; read them every turn.\n";
   const tail = "\n</andrew-rules>";
@@ -83,7 +97,7 @@ export function rulesBlock(text = "", { cap = 2048 } = {}) {
 }
 
 /** The rules text `status.json` publishes, scrubbed and bounded. */
-export function rulesForStatus(text = "", { cap = 2048 } = {}) {
+export function rulesForStatus(text = "", { cap = RULES_BLOCK_CAP } = {}) {
   const raw = String(text ?? "").replace(/\r\n/g, "\n").trim();
   if (!raw) return "";
   return scrubSecrets(raw, []).slice(0, cap);
@@ -104,7 +118,9 @@ export function appendRule(text = "", { rule = "", source = "", day = "" } = {})
   const parsed = parseRulesFile(text);
   const fold = (value) => String(value).toLowerCase().replace(/\s+/g, " ").trim();
   const bare = (value) => fold(value).replace(/\s*\([^()]*\)\s*$/, "");
-  const existing = [...parsed.rules, ...parsed.preferences, ...parsed.learned].find((entry) => bare(entry) === fold(clean));
+  const existing = parsed.all
+    .map((entry) => entry.text)
+    .find((entry) => bare(entry) === fold(clean));
   if (existing) return { text: String(text ?? ""), added: false, line: `- ${clean}`, rule: clean };
   const tail = source ? ` (${scrubSecrets(source, [])}${day ? `, ${day}` : ""})` : day ? ` (${day})` : "";
   const line = `- ${clean}${tail}`;
@@ -144,4 +160,54 @@ export function appendRule(text = "", { rule = "", source = "", day = "" } = {})
     ...(endAt < lines.length ? ["", ...lines.slice(endAt)] : []),
   ];
   return { text: `${next.join("\n").replace(/\n+$/, "")}\n`, added: true, line, rule: clean };
+}
+
+/** `/rules` or `/remember <text>`, or null for any other line. */
+export function parseRulesCommand(input = "") {
+  const text = String(input ?? "").trim();
+  if (!text.startsWith("/")) return null;
+  const match = /^\/(rules|remember)(?:\s+([\s\S]*))?$/.exec(text);
+  if (!match) return null;
+  return { command: match[1], arg: String(match[2] ?? "").trim() };
+}
+
+/**
+ * The shared `/rules` and `/remember` handler. Pure: it returns the updated
+ * rules text for the caller to write, and never writes a secret to the file.
+ */
+export function rulesCommand(input = "", { rulesText = "", secrets = [], day = "" } = {}) {
+  const parsed = parseRulesCommand(input);
+  const raw = String(rulesText ?? "");
+  if (!parsed) return { handled: false, ok: false, command: "", reply: "", rulesText: raw, added: false };
+  if (parsed.command === "rules") {
+    const shown = raw.trim() ? scrubSecrets(raw, secrets).replace(/\s+$/, "") : "";
+    return { handled: true, ok: true, command: "rules", reply: shown || "no rules file yet", rulesText: raw, added: false };
+  }
+  if (!parsed.arg) {
+    return { handled: true, ok: false, command: "remember", reply: "usage: /remember <rule>", rulesText: raw, added: false };
+  }
+  if (containsSecret(parsed.arg, secrets)) {
+    return { handled: true, ok: false, command: "remember", reply: "rules: a learned rule cannot hold a secret", rulesText: raw, added: false };
+  }
+  try {
+    const out = appendRule(raw, { rule: parsed.arg, source: "remember", day });
+    return {
+      handled: true,
+      ok: true,
+      command: "remember",
+      reply: out.added ? `Added to docs/andrew-rules.md: ${out.rule}` : `Already in docs/andrew-rules.md: ${out.rule}`,
+      rulesText: out.text,
+      added: out.added,
+      rule: out.rule,
+    };
+  } catch (error) {
+    return {
+      handled: true,
+      ok: false,
+      command: "remember",
+      reply: String(error?.message || error),
+      rulesText: raw,
+      added: false,
+    };
+  }
 }

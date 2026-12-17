@@ -80,8 +80,10 @@ import {
 import {
   ANDREW_RULES_PATH,
   appendRule,
+  parseRulesCommand,
   parseRulesFile,
   rulesBlock,
+  rulesCommand,
   rulesForStatus,
 } from "../packages/avante-engine-sdk/src/rules-file.js";
 import { promptBlock, saveFact, utf8Length } from "../packages/avante-engine-sdk/src/recall.js";
@@ -90,12 +92,14 @@ import { containsSecret } from "../packages/avante-engine-sdk/src/ava-secrets.js
 import { systemPromptRewriter } from "../packages/avante-engine-sdk/src/plugins/system-prompt-rewriter.js";
 import { TELEGRAM_COMMANDS, botSystemPrompt, parseTelegramCommand } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { collect } from "./bot-status.mjs";
-import { readEntryContext, readIf, writeAt } from "./lib/ava-entry.mjs";
+import { readEntryContext, readIf, runRulesEntry, writeAt } from "./lib/ava-entry.mjs";
 import { nightSelfImprove } from "./lib/self-improve-runner.mjs";
 import { runFeedEntry, feedCli } from "./ava-feed.mjs";
 import { runAsk, askCli, buildIndexFile } from "./ava-ask.mjs";
 import { recordLessonEntry, learnCli } from "./ava-learn.mjs";
 import { selfImproveCli } from "./ava-self-improve.mjs";
+import { agentCli } from "./ava-agent.mjs";
+import { rulesCommandReply, telegramSystemPrompt } from "./ava-telegram-bot.mjs";
 
 const SENTINEL = "SENTINEL-RULE-ekin-2026";
 
@@ -747,13 +751,160 @@ test("invariant: the rules file is read on every entry point", () => {
   assert.ok(bot.includes(SENTINEL));
   const status = collect(root);
   assert.ok(status.rules.includes(SENTINEL));
-  for (const id of ["feed", "learn", "note"]) {
+  for (const id of ["feed", "learn", "note", "rules", "remember"]) {
     assert.ok(TELEGRAM_COMMANDS.some((entry) => entry.id === id), `/${id} is a Telegram command`);
     assert.equal(parseTelegramCommand(`/${id} something`).known, true);
   }
   for (const surface of ["cli", "api", "telegram", "desktop", "night"]) {
     assert.ok(readEntryContext(root, surface).rulesBlock.includes(SENTINEL), surface);
   }
+});
+
+test("bug property: every section and numbered or bullet rule in docs/andrew-rules.md reaches the parser and the prompt", () => {
+  const real = readFileSync("docs/andrew-rules.md", "utf8");
+  const parsed = parseRulesFile(real);
+  for (const name of [
+    "Tools and licences",
+    "Where work runs",
+    "Model lanes",
+    "Quality: the four standing rules on every prompt and command",
+    "Sites and design",
+    "How Buffy and Ava talk",
+    "Memory and sync",
+    "Current roadmap (short)",
+  ]) {
+    assert.ok(Object.prototype.hasOwnProperty.call(parsed.sections, name), `section ${name}`);
+  }
+  assert.ok(parsed.count > 30, `all sections parsed, got ${parsed.count}`);
+  const block = rulesBlock(real);
+  assert.ok(block.includes("Free and open-source only"));
+  assert.ok(block.includes("Speed claims need proof with before and after numbers"));
+  assert.ok(block.includes("Sync note: when Buffy saves a new memory or rule"));
+  for (const entry of parsed.all) {
+    const clean = entry.text.replace(/\s+/g, " ").trim();
+    assert.ok(block.includes(clean), `rulesBlock carries ${entry.section}: ${clean.slice(0, 60)}`);
+  }
+  const old = parseRulesFile("## Rules\n- alpha\n## Preferences\n- beta\n## Learned rules\n- gamma\n");
+  assert.deepEqual([old.rules, old.preferences, old.learned, old.count], [["alpha"], ["beta"], ["gamma"], 3]);
+});
+
+test("a rule added with /remember is in the file and on the very next turn from every surface", () => {
+  const root = tempRoot({ rules: false });
+  writeAt(root, ANDREW_RULES_PATH, "# Andrew's rules\n\n## Rules\n- Base rule.\n");
+  assert.deepEqual(parseRulesCommand("/remember Keep replies short."), { command: "remember", arg: "Keep replies short." });
+  assert.equal(parseRulesCommand("remember this note"), null);
+  const added = runRulesEntry({ root, surface: "telegram", text: "/remember Keep replies short.", day: "2026-12-17" });
+  assert.equal(added.handled, true);
+  assert.equal(added.ok, true);
+  assert.equal(added.added, true);
+  const file = readFileSync(join(root, ANDREW_RULES_PATH), "utf8");
+  assert.match(file, /- Keep replies short\. \(remember, 2026-12-17\)/);
+  const parsed = parseRulesFile(file);
+  assert.ok(parsed.learned.includes("Keep replies short. (remember, 2026-12-17)"));
+  for (const surface of ["telegram", "desktop", "cli", "api"]) {
+    assert.ok(readEntryContext(root, surface).rulesBlock.includes("Keep replies short."), surface);
+  }
+  const next = feedTurn({ surface: "desktop", text: "/rules", day: "2026-12-17", rulesText: file });
+  assert.equal(next.handled, true);
+  assert.equal(next.command, "rules");
+  assert.ok(next.reply.includes("Keep replies short."));
+  const again = runRulesEntry({ root, surface: "cli", text: "/remember Keep replies short.", day: "2026-12-17" });
+  assert.equal(again.ok, true);
+  assert.equal(again.added, false);
+  assert.equal(readFileSync(join(root, ANDREW_RULES_PATH), "utf8"), file, "duplicate leaves the file byte-identical");
+});
+
+test("property: /remember never writes a secret shape or a known secret to docs/andrew-rules.md", () => {
+  const root = tempRoot();
+  const before = readFileSync(join(root, ANDREW_RULES_PATH), "utf8");
+  const shapes = [
+    "ghp_abcdefghijklmnop1234",
+    "github_pat_abcdefghijklmnop123456",
+    "sk-supersecretvalue123456",
+    "password: hunter2",
+    "token=abc12345",
+    "Bearer abcdefghijk",
+    "123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghi",
+    "-----BEGIN RSA PRIVATE KEY-----",
+  ];
+  for (const secret of shapes) {
+    const out = runRulesEntry({ root, surface: "telegram", text: `/remember keep this ${secret}`, day: "2026-12-17" });
+    assert.equal(out.handled, true, secret);
+    assert.equal(out.ok, false, secret);
+    assert.match(out.reply, /secret/i, secret);
+    assert.equal(readFileSync(join(root, ANDREW_RULES_PATH), "utf8"), before, secret);
+  }
+  const known = "my private passphrase is swordfish";
+  const out = runRulesEntry({ root, surface: "cli", text: `/remember ${known}`, secrets: [known], day: "2026-12-17" });
+  assert.equal(out.ok, false);
+  assert.equal(readFileSync(join(root, ANDREW_RULES_PATH), "utf8"), before);
+  const cmd = rulesCommand("/remember a plain rule", { rulesText: before, day: "2026-12-17" });
+  assert.equal(cmd.ok, true);
+  assert.equal(cmd.added, true);
+});
+
+test("invariant: every entry point prompt carries docs/andrew-rules.md on every turn", async () => {
+  const root = tempRoot();
+  writeFileSync(join(root, ANDREW_RULES_PATH), `# Andrew's rules\n\n## Rules\n- ${SENTINEL}: keep the rules close.\n`, "utf8");
+  let seenSystem = "";
+  const client = {
+    turn: async ({ system }) => {
+      seenSystem = system;
+      return { ok: true, text: "ok" };
+    },
+  };
+  const code = await agentCli(["say", "hi"], {
+    root,
+    client,
+    env: { AVANTE_CHAT_SECRETS: join(root, "chat-secrets.json") },
+    stdout: () => {},
+    stderr: () => {},
+  });
+  assert.equal(code, 0);
+  assert.ok(seenSystem.includes(SENTINEL), "CLI and engine agent loop system prompt carries the rules");
+
+  assert.ok(telegramSystemPrompt({ root }).includes(SENTINEL), "Telegram bot system prompt carries the rules");
+  const tgAdded = rulesCommandReply({ text: "/remember Telegram rule.", root, day: "2026-12-17" });
+  assert.equal(tgAdded.ok, true);
+  assert.ok(telegramSystemPrompt({ root }).includes("Telegram rule."), "the next Telegram turn sees the new rule");
+  const tgRules = rulesCommandReply({ text: "/rules", root });
+  assert.equal(tgRules.ok, true);
+  assert.ok(tgRules.reply.includes("Telegram rule."));
+
+  const desktopAsk = runAsk({ root, surface: "desktop", question: "what are the rules", fresh: true });
+  assert.ok(desktopAsk.rulesBlock.includes(SENTINEL));
+  const desktopFeed = runFeedEntry({ root, surface: "desktop", text: "/rules", day: "2026-12-17" });
+  assert.equal(desktopFeed.ok, true);
+  assert.ok(desktopFeed.reply.includes(SENTINEL));
+
+  const apiOut = feedApiRequest(
+    { method: "POST", path: "/api/feed", body: { text: "/remember API rule." } },
+    { journal: "", day: "2026-12-17", rulesText: readFileSync(join(root, ANDREW_RULES_PATH), "utf8") },
+  );
+  assert.equal(apiOut.status, 200);
+  assert.equal(apiOut.body.added, true);
+  assert.ok(apiOut.body.rulesBlock.includes("API rule."));
+  const apiRules = feedApiRequest({ method: "GET", path: "/api/rules" }, { journal: "", rulesText: apiOut.rulesText });
+  assert.equal(apiRules.status, 200);
+  assert.ok(apiRules.body.reply.includes("API rule."));
+
+  const cliOut = capture();
+  assert.equal(await agentCli(["--json", "/remember CLI rule."], {
+    root,
+    env: { AVANTE_CHAT_SECRETS: join(root, "chat-secrets.json") },
+    stdout: cliOut.stdout,
+    stderr: cliOut.stderr,
+  }), 0);
+  assert.equal(JSON.parse(cliOut.text()).added, true);
+  assert.ok(readFileSync(join(root, ANDREW_RULES_PATH), "utf8").includes("CLI rule."));
+  const cliRules = capture();
+  assert.equal(await agentCli(["--json", "/rules"], {
+    root,
+    env: { AVANTE_CHAT_SECRETS: join(root, "chat-secrets.json") },
+    stdout: cliRules.stdout,
+    stderr: cliRules.stderr,
+  }), 0);
+  assert.ok(JSON.parse(cliRules.text()).reply.includes("CLI rule."));
 });
 
 test("bug property: promptBlock never exceeds its byte cap, even with one oversized note", () => {

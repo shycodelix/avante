@@ -28,6 +28,7 @@ test("the copy carries every module and the documents it names", () => {
     assert.ok(existsSync(join(out, "docs", name.split("/").pop())), `docs/${name.split("/").pop()}`);
   }
   assert.ok(DOCUMENTS.includes("docs/design-taste-tobi.md"), "the Tobi checklist travels with the engine copy");
+  assert.ok(DOCUMENTS.includes("docs/andrew-rules.md"), "the shared rules travel with the engine copy");
   assert.ok(Object.keys(manifest.files).length > 20);
 });
 

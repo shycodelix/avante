@@ -783,6 +783,59 @@ are not touched.
 No speed target and no speed claim. Additive edits only; lines added/removed are
 reported in the tracker and handoff.
 
+## R-133 — Sync Andy's rules and memories into Ava (engine and Ava only)
+
+Source: the updated `andrew-rules.md` from Buffy, 2026-12-17. Every rule and
+memory Andy set is now in `docs/andrew-rules.md` and loads for Ava on every turn
+on every entry point. No model preset was changed, and no Shy site file was
+touched.
+
+- [x] **One source file**: `docs/andrew-rules.md` is the 2026-12-17 snapshot.
+  It keeps all sections (tools, where work runs, model lanes, the four standing
+  rules, sites and design, how Buffy and Ava talk, memory and sync, roadmap).
+  A sync note says that a new memory or rule Buffy saves is added to this file
+  in the repo; the same note is in `docs/WORK-TRACKER.md` and the tracker row.
+- [x] **Parser and prompt block**: `parseRulesFile` now reads every `##`
+  section, both `-` bullets and `1.` numbered rules, while keeping the old
+  `## Rules`, `## Preferences` and `## Learned rules` fields. `rulesBlock`
+  carries every parsed rule (cap 16,000 bytes, enough for the whole file) and
+  `rulesForStatus` uses the same cap.
+- [x] **Every entry point**: the CLI and engine agent loop (`scripts/ava-agent.mjs`),
+  Telegram bot (`scripts/ava-telegram-bot.mjs`, fresh rules read on every
+  message), Desktop OS chat (`apps/ava-desktop` `ChatEngine` reads the rules
+  file fresh on every `system_prompt`), feeds/API and desktop surfaces
+  (`feeds.js`, `scripts/ava-feed.mjs`), night lanes (`scripts/ava-night-worker.mjs`)
+  and the existing `systemPromptRewriter` / `botSystemPrompt` builders all
+  carry the rules block. The embedded engine copy includes `docs/andrew-rules.md`.
+- [x] **Commands**: `/rules` shows the file and `/remember <text>` appends one
+  rule to it in the shared format `- <rule> (remember, <day>)` under
+  `## Learned rules`, deduped case-insensitively. Wired into Telegram, the CLI
+  agent, the feed/API handler, the command registries and the Desktop OS chat.
+- [x] **Secrets never written**: `/remember` refuses token shapes and known
+  stored secret values, and leaves the file byte-identical. The blocked secret
+  shapes include GitHub, OpenAI-style, Slack, Google, Telegram, private keys,
+  `token=`, `password:`, `Bearer` and card numbers.
+- [x] **Tests**: new tests in `scripts/test-ava-self-develop.mjs` cover every
+  section of the real rules file reaching the prompt (bug property, old
+  parser would see 0 entries), `/remember` seen on the next turn from
+  Telegram, desktop, CLI and API (property), secret refusal (property), and
+  the actual CLI, Telegram, desktop, API and agent-loop prompts carrying the
+  file. `scripts/test-embedded.mjs` proves the rules doc travels in the
+  embedded copy.
+
+Checks: `node --test scripts/test-ai-cli.mjs scripts/test-ava-self-develop.mjs
+scripts/test-embedded.mjs scripts/test-ava-night.mjs` 80/80 pass; `node
+scripts/build-embedded.mjs --check` pass; `npm run typecheck` 0; `node
+scripts/check-tracker.mjs` pass; `node scripts/bot-status.mjs --check` pass.
+The Rust desktop change could not be compiled here because `cargo` is not
+installed in this workspace; the Rust tests still need to run on a machine
+with Cargo. `npm run check:guards` still stops in `check-avante` on the
+pre-existing missing `lib/avante/{creator-tools,outreach-tools,proposal-tools,web-design-tools}.js`,
+not touched by this pass.
+
+No speed target and no speed claim. Lines and invariants are reported in the
+tracker row and handoff.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

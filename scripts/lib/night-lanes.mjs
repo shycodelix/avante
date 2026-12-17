@@ -25,12 +25,13 @@ import { createLocalLaneClient, localLaneFrom } from "../../packages/avante-engi
 export { nightLanes };
 
 /** The prompt every night agent gets: the task, the rules, and where it stops. */
-export function buildAgentPrompt({ task = "", spec = "", notes = "", lane = null, skills = [] } = {}) {
+export function buildAgentPrompt({ task = "", spec = "", notes = "", lane = null, skills = [], rules = "" } = {}) {
   return [
     "You are working on one night task in this folder only.",
     NIGHT_CONFIRM_RULE,
     NIGHT_DATA_PROMPT,
     NIGHT_STOP_RULES,
+    rules,
     "Write progress to NOTES.md so another agent can take over; write DONE.md only when a check ran.",
     "Taste and money decisions wait in REPORT.md / the morning report.",
     "",

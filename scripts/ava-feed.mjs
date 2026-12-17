@@ -29,6 +29,7 @@ import {
   feedTurn,
   reviewFeed,
 } from "../packages/avante-engine-sdk/src/feeds.js";
+import { ANDREW_RULES_PATH } from "../packages/avante-engine-sdk/src/rules-file.js";
 import { readEntryContext, readIf, writeAt } from "./lib/ava-entry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -69,7 +70,14 @@ export function runFeedEntry({ root = ROOT, surface = "cli", text = "", day = ""
     rulesText: ctx.rulesText,
   });
   if (out.journal !== journal) writeAt(root, FEEDS_PATH, out.journal);
-  return { ...out, entry: ctx, rulesPath: ctx.rulesPath, rulesPresent: ctx.rulesPresent };
+  const rulesChanged = typeof out.rulesText === "string" && out.rulesText !== ctx.rulesText;
+  if (rulesChanged) writeAt(root, ANDREW_RULES_PATH, out.rulesText);
+  return {
+    ...out,
+    entry: rulesChanged ? readEntryContext(root, surface) : ctx,
+    rulesPath: ctx.rulesPath,
+    rulesPresent: ctx.rulesPresent,
+  };
 }
 
 export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = console.log, stderr = console.error, stdin = null } = {}) {
@@ -96,6 +104,7 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
     }
     const out = feedApiRequest(request, { journal, day, who, rulesText: ctx.rulesText, surface });
     if (out.journal !== journal) writeAt(root, FEEDS_PATH, out.journal);
+    if (typeof out.rulesText === "string" && out.rulesText !== ctx.rulesText) writeAt(root, ANDREW_RULES_PATH, out.rulesText);
     stdout(JSON.stringify({ status: out.status, ...out.body, surface }, null, 2));
     return out.status >= 200 && out.status < 300 ? 0 : 1;
   }
@@ -161,6 +170,7 @@ export function feedCli(argv = process.argv.slice(2), { root = ROOT, stdout = co
     rulesText: ctx.rulesText,
   });
   if (out.journal !== journal) writeAt(root, FEEDS_PATH, out.journal);
+  if (typeof out.rulesText === "string" && out.rulesText !== ctx.rulesText) writeAt(root, ANDREW_RULES_PATH, out.rulesText);
   if (!out.handled) {
     stderr("ava-feed: no feed intent; usage: add | feed | learn | note | review | reject | list | api | \"remember this …\"");
     return 2;

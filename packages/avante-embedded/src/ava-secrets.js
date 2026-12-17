@@ -18,12 +18,16 @@ export const SECRET_PATTERNS = Object.freeze([
   /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
   /\b(?:sk|rk)-[A-Za-z0-9_-]{8,}\b/g,
   /\bgh[pousr]_[A-Za-z0-9]{8,}\b/g,
+  /\bgithub_pat_[A-Za-z0-9_]{16,}\b/g,
   /\bxox[baprs]-[A-Za-z0-9-]{8,}\b/g,
+  /\b\d{8,10}:[A-Za-z0-9_-]{35}\b/g,
+  /\bAIza[0-9A-Za-z_-]{20,}\b/g,
   /\bya29\.[A-Za-z0-9._-]{8,}\b/g,
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b/g,
   /\bAKIA[0-9A-Z]{16}\b/g,
-  /\b(?:access_token|refresh_token|api[_-]?key|client_secret|password|passwd|pwd|cvv|cvc|pin)\s*[:=]\s*["']?[^\s"',;]{3,}["']?/gi,
-  /\b(?:password|passwd|passcode)\s+(?:is|:)\s+\S+/gi,
+  /\b(?:access_token|refresh_token|api[_-]?key|client_secret|private[_-]?key|auth[_-]?key|token|secret|password|passwd|pwd|cvv|cvc|pin)\s*[:=]\s*["']?[^\s"',;]{3,}["']?/gi,
+  /\b(?:password|passwd|passcode|token|secret)\s+(?:is|:)\s+\S+/gi,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----/g,
   // A card number: 13–19 digits with optional spaces or dashes, and a Luhn check
   // so a plain order id is not turned into [redacted] for no reason.
   /\b(?:\d[ -]?){12,18}\d\b/g,

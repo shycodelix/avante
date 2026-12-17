@@ -33,6 +33,7 @@ import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store
 import { chatSecretStorePath, createChatSecretFileStore } from "./lib/ava-chat-secrets.mjs";
 import { runBrowserCode } from "./ava-python-browser.mjs";
 import { runPentestCommand } from "./lib/pentest-builder.mjs";
+import { readEntryContext, runRulesEntry } from "./lib/ava-entry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -57,7 +58,7 @@ function loadModel() {
   return createFccClient({ config, secrets, env: process.env });
 }
 
-export async function agentCli(argv = process.argv.slice(2), { env = process.env, stdout = console.log, stderr = console.error, client = null } = {}) {
+export async function agentCli(argv = process.argv.slice(2), { env = process.env, stdout = console.log, stderr = console.error, client = null, root = ROOT } = {}) {
   const json = argv.includes("--json");
   const fullAccess = argv.includes("--full-access");
   const model = flag(argv, "model");
@@ -80,6 +81,25 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
   const store = createChatSecretFileStore({ file: chatSecretStorePath(env), root: ROOT });
   const chatSecrets = createChatSecrets({ store });
   const prompt = chatSecrets.scrub(rawPrompt);
+  const rulesResult = runRulesEntry({
+    root,
+    surface: "cli",
+    text: prompt,
+    secrets: Object.values(store.list()),
+    day: new Date().toISOString().slice(0, 10),
+  });
+  if (rulesResult.handled) {
+    const safe = {
+      ok: rulesResult.ok,
+      command: rulesResult.command,
+      reply: chatSecrets.scrub(rulesResult.reply),
+      added: Boolean(rulesResult.added),
+      rulesPath: rulesResult.rulesPath,
+    };
+    if (json) stdout(JSON.stringify(safe, null, 2));
+    else stdout(safe.reply);
+    return rulesResult.ok ? 0 : 2;
+  }
   const registry = readSkillRegistry(ROOT);
   const pentestCmd = parsePentestCommand(prompt);
   if (pentestCmd) {
@@ -154,13 +174,15 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
     },
   };
 
+  const entry = readEntryContext(root, "cli");
   const system = [
     "You are Ava. Use the tools when needed. To call a tool, answer with exactly one <tool name=\"read_file\">{\"path\":\"...\"}</tool> tag and nothing else; wait for the result before writing prose.",
     "Tools: read_file {path}, list_dir {path}, write_file {path,text}, run {command}, browser {code} (Python with goto, click, fill, js, screenshot, state).",
     "The four stops stay: no malware, no attacks on systems the person does not own, no weapons, no spending.",
+    entry.rulesBlock,
     "Shared work tracker: read ROADMAP_LEDGER.md and docs/WORK-TRACKER.md before work. Your tool name is ava. Claim one [ ] row as [~] ava <run> <UTC time> and push before work; skip [x] and [~] rows; mark [x] <sha> <UTC time> ava only with proof that ran; append follow-ups to Next Queue.",
     ...skillBlocks,
-  ].join("\n\n");
+  ].filter(Boolean).join("\n\n");
 
   const complete = async ({ model: wanted, messages, system: sys }) => {
     const turns = messages.map((message) => ({

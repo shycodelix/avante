@@ -4,6 +4,10 @@
 writes progress there, so Freebuff, Freemilk, Gemini, Ava, Avantev2bot and
 ChatGPT/Codex never take the same item.
 
+Sync note: when Buffy saves a new memory or rule, it is added to
+`docs/andrew-rules.md` in the repo. Every entry point reads that file on every
+turn; `/rules` shows it and `/remember <text>` appends one rule to it.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.
