@@ -258,6 +258,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6c9cff9)
 - rebuild the avante engine (082f5f0)
 - rebuild the avante engine (3bac257)
 - rebuild the avante engine (5418fad)
@@ -828,6 +829,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-134 clipfarm sunset check (9c55350)
 - complete R-133 sync Andy's rules into Ava (ee54bf6)
 - claim R-133 sync Andy's rules into Ava (c0437da)
 - complete R-132 Tobi method in engine and Ava skills (859bcbd)
@@ -896,4 +898,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1338 commits scanned -->
+<!-- 1340 commits scanned -->
