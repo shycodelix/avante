@@ -1,0 +1,32 @@
+{
+  "name": "kinetic-wrapped",
+  "version": "0.1.0",
+  "extends": "default-tech",
+  "description": "Kinetic Wrapped — acid lime on black, Archivo Black, multi-hue tone beats (Pulse gallery parity).",
+  "vibe": "Kinetic Wrapped — black + #c8ff00 acid lime + magenta/cyan/orange tone fields, soft blobs, Archivo Black (matches Pulse gallery).",
+  "license": "MIT",
+  "author": "Timur Isachenko",
+  "roles": {
+    "bg": "#0a0a0a",
+    "bg2": "#0d0d0d",
+    "text": "#ffffff",
+    "muted": "#c8c8c8",
+    "accent": "#c8ff00",
+    "accent2": "#ff00cc",
+    "cardBg": "rgba(200,255,0,0.12)",
+    "border": "rgba(200,255,0,0.55)"
+  },
+  "typography": {
+    "headingFont": "'Archivo Black', system-ui, sans-serif",
+    "bodyFont": "'Inter', system-ui, sans-serif",
+    "headingWeight": 400,
+    "googleFonts": [
+      "Archivo+Black",
+      "Inter:wght@400;600"
+    ]
+  },
+  "geometry": {
+    "radius": "0px",
+    "slideWidth": "1280px"
+  }
+}

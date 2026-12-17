@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-theme="poster-swiss">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event invitation</title>
+  <link rel="stylesheet" href="naimi-kit/kit.css">
+  <link rel="stylesheet" href="assets/art/theme.css">
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <main id="deck" hidden>
+
+    <!-- Slide 1 — Poster -->
+    <section class="art-cover cover" data-nk-slide="poster">
+      <img class="art-plate art-plate--bleed" src="assets/art/plates/hero.webp" alt="" style="--art-focus: right">
+      <div class="art-scrim" aria-hidden="true"></div>
+
+      <div class="art-content cover-wrap">
+        <p class="art-chip cover-kicker" data-animate="up">Private event</p>
+
+        <div class="cover-main">
+          <h1 class="art-display cover-title" data-animate="up-lg" data-delay="0.12">
+            <span id="poster-title-1" data-nk-slot="eventTitle"></span><span id="poster-title-2" hidden><br><span class="art-mark" id="poster-title-2-text" data-nk-slot="eventTitle"></span></span>
+          </h1>
+
+          <div class="cover-date" data-animate="scale" data-delay="0.3">
+            <span class="cover-date-chip" id="poster-date" data-nk-slot="eventDate"></span>
+          </div>
+        </div>
+
+        <div class="cover-foot">
+          <div class="cover-meta" data-animate="up" data-delay="0.45">
+            <span class="cover-meta-item">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+              <span data-nk-text="eventTime" data-nk-fallback="time to be announced"></span>
+            </span>
+            <span class="cover-meta-item">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>The Observatory, San Francisco</span>
+            </span>
+          </div>
+
+          <p class="cover-invite" data-animate="up" data-delay="0.6">A personal invitation<span
+            data-nk-hide-empty="contactName"> for <span class="cover-invite-name" data-nk-text="contactName"></span></span><span
+            data-nk-hide-empty="companyName"> · <span data-nk-text="companyName"></span></span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2 — Program -->
+    <section class="art-paper programme" data-nk-slide="agenda">
+      <div class="wrap">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip">Program</p>
+          <h2 class="art-display">One evening, <span class="art-mark">real conversations</span></h2>
+          <img class="mark head-underline" src="assets/art/marks/underline.svg" alt="">
+        </header>
+
+        <div class="agenda" data-stagger="0.08" data-stagger-base="0.1">
+          <div class="agenda-row" data-animate="left">
+            <span class="agenda-time">6:00</span>
+            <p class="agenda-topic">Doors, welcome drinks and introductions</p>
+          </div>
+          <div class="agenda-row" data-animate="left">
+            <span class="agenda-time">6:40</span>
+            <p class="agenda-topic">What actually moved pipeline this year — no vendor spin</p>
+            <span class="agenda-speaker">Chris Novak</span>
+          </div>
+          <div class="agenda-row" data-animate="left">
+            <span class="agenda-time">7:30</span>
+            <p class="agenda-topic">Dinner and open-table conversation</p>
+          </div>
+          <div class="agenda-row" data-animate="left">
+            <span class="agenda-time">8:15</span>
+            <p class="agenda-topic">Fireside: scaling revenue without scaling headcount</p>
+            <span class="agenda-speaker">Nina Alvarez</span>
+          </div>
+          <div class="agenda-row" data-animate="left">
+            <span class="agenda-time">9:00</span>
+            <p class="agenda-topic">Nightcap and networking</p>
+            <span class="agenda-speaker">the whole team</span>
+          </div>
+        </div>
+
+        <div class="speakers" data-animate="up" data-delay="0.55">
+          <div class="speaker">
+            <div class="speaker-avatar">CN</div>
+            <div>
+              <p class="speaker-name">Chris Novak</p>
+              <p class="speaker-role">VP Revenue, scaled two SaaS teams past $50M</p>
+            </div>
+          </div>
+          <div class="speaker">
+            <div class="speaker-avatar">NA</div>
+            <div>
+              <p class="speaker-name">Nina Alvarez</p>
+              <p class="speaker-role">Founder &amp; CEO, 3x go-to-market leader</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3 — RSVP -->
+    <section class="art-paper rsvp" data-nk-slide="rsvp">
+      <div class="art-field rsvp-head">
+        <div class="wrap" data-animate="up">
+          <p class="art-chip">RSVP</p>
+          <h2 class="art-display">Let us know you're in</h2>
+          <p class="sub">Your reply saves right here — we'll hold seats<span
+            data-nk-hide-empty="companyName"> for <span data-nk-text="companyName"></span></span>.</p>
+        </div>
+      </div>
+
+      <div class="wrap rsvp-body">
+        <div class="rsvp-grid">
+          <div class="rsvp-card" data-animate="left" data-delay="0.1">
+            <div class="rsvp-choice">
+              <button type="button" class="rsvp-btn rsvp-yes" aria-pressed="false"
+                      data-nk-field="rsvpGoing" data-nk-type="boolean" data-nk-value="true" data-nk-action="rsvp-yes">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+                We'll be there
+              </button>
+              <button type="button" class="rsvp-btn rsvp-no" aria-pressed="true"
+                      data-nk-field="rsvpGoing" data-nk-type="boolean" data-nk-value="false" data-nk-action="rsvp-no">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                Still deciding
+              </button>
+            </div>
+
+            <div class="range-row" id="attendees-row" hidden>
+              <div class="range-head">
+                <label for="attendees-range">How many guests</label>
+                <span class="range-value" id="attendees-value">2</span>
+              </div>
+              <div class="range-controls">
+                <input id="attendees-range" type="range" min="1" max="20" step="1" value="2" data-nk-field="attendeeCount">
+                <input type="number" min="1" max="20" step="1" value="2" data-nk-field="attendeeCount" aria-label="How many guests">
+              </div>
+            </div>
+
+            <div class="rsvp-note">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
+              <p>Seating is limited to <span class="seat-num">60<img class="seat-circle" src="assets/art/plates/spot-2.webp" alt=""></span>. Priority goes to guests who reply first.</p>
+            </div>
+          </div>
+
+          <div class="rsvp-links" data-animate="right" data-delay="0.2">
+            <a class="link-card link-card-accent" id="join-link" href="#" target="_blank" rel="noreferrer"
+               data-nk-hide-empty="joinUrl" data-nk-action="confirm-seat">
+              <div>
+                <p class="link-title">Confirm your seat</p>
+                <p class="link-sub">Details and directions inside</p>
+              </div>
+              <svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            </a>
+
+            <a class="link-card" id="calendar-link" href="#" target="_blank" rel="noreferrer"
+               data-nk-action="calendar-add" hidden>
+              <div>
+                <p class="link-title">Add to calendar</p>
+                <p class="link-sub">Google Calendar, one click</p>
+              </div>
+              <svg class="ico" viewBox="0 0 24 24"><path d="M16 19h6"/><path d="M16 2v4"/><path d="M19 16v6"/><path d="M21 12.598V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.5"/><path d="M3 10h18"/><path d="M8 2v4"/></svg>
+            </a>
+
+            <a class="link-card" href="https://www.youtube.com/watch?v=REPLACE_WITH_YOURS" target="_blank" rel="noreferrer"
+               data-nk-action="watch-recording">
+              <div>
+                <p class="link-title">Last time</p>
+                <p class="link-sub">Highlights from our last evening on YouTube</p>
+              </div>
+              <svg class="ico" viewBox="0 0 24 24"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/><circle cx="12" cy="12" r="10"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="naimi-kit/kit.js" defer></script>
+  <script src="deck.js" defer></script>
+</body>
+</html>

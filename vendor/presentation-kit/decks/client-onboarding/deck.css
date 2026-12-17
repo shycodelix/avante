@@ -1,0 +1,128 @@
+/* client-onboarding — a new-client welcome pack dressed in the "papercut" art pack.
+   Tokens, placement classes and devices come from assets/art/theme.css; this file only
+   lays out the deck's own blocks and recolors them through the pack's tokens.
+   Rhythm `bookends`: loud cover (hero plate) · quiet team on paper · mid plan (band) ·
+   loud close on the terracotta field. */
+
+section {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--nk-surface);
+  color: var(--nk-ink);
+  padding-bottom: 96px;
+}
+.wrap { position: relative; z-index: 2; width: 100%; margin: 0 auto; padding: 40px 32px 0; }
+.wrap-default { max-width: 1024px; }
+.wrap-wide { max-width: 1152px; }
+
+.ico { display: block; width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+h3 { font-family: var(--nk-font-display); }
+/* Cut-paper tags stay tag-sized inside grid and flex heads. */
+.art-chip { align-self: flex-start; justify-self: start; }
+
+.slide-head { display: grid; gap: 14px; max-width: 780px; margin-bottom: 36px; }
+.slide-head h2 { font-size: clamp(30px, min(3.6vw, 6vh), 48px); }
+.slide-head-compact { gap: 10px; margin-bottom: 18px; }
+.slide-subtitle { color: var(--nk-ink-soft); font-size: 16px; line-height: 24px; }
+
+/* The paper-cut card: a sheet lifted off the surface by its own shadow, no borders. */
+.person, .milestone-card, .material, .start-card {
+  border-radius: 3px;
+  background: var(--nk-card);
+  box-shadow: 0 3px 0 rgba(43, 36, 33, 0.08), 0 12px 22px rgba(43, 36, 33, 0.12);
+}
+
+/* ---- Slide 1: welcome (loud) ------------------------------------------- */
+.cover { padding-bottom: 0; }
+/* The hero's quiet sky is upper-left; hold the scrim there so the house and the sun stay. */
+.cover .art-scrim { background: linear-gradient(100deg, var(--art-scrim-strong) 0%, var(--art-scrim-strong) 38%, var(--art-scrim) 60%, transparent 84%); }
+.cover-wrap { display: flex; min-height: 100vh; max-width: 1200px; flex-direction: column; margin: 0 auto; padding: 32px 44px 118px; }
+/* Chip at the top edge, the whole welcome block centred under it. */
+.cover-main { max-width: 660px; margin: auto 0; padding: 24px 0; }
+.cover h1 { font-size: clamp(40px, min(6.2vw, 10vh), 84px); }
+.lead { max-width: 520px; margin-top: 26px; color: var(--nk-ink-soft); font-size: 18px; line-height: 28px; }
+.start-card { display: inline-flex; align-items: baseline; gap: 14px; margin-top: 34px; border-top: 4px solid var(--art-accent-2); padding: 16px 26px; }
+.start-card span { color: var(--nk-ink-soft); font-size: 14px; line-height: 20px; }
+.start-card strong { font-family: var(--nk-font-display); color: var(--art-accent); font-size: 26px; line-height: 32px; font-weight: 800; }
+
+/* ---- Slide 2: team (quiet) --------------------------------------------- */
+/* Short slides: the block is centred on the sheet instead of hanging from the top. */
+.quiet, .resources { display: grid; align-items: center; }
+.team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.person { padding: 22px; }
+/* The lead card carries a strip of terracotta paper along its top edge. */
+.person-lead { box-shadow: inset 0 5px 0 var(--art-accent), 0 3px 0 rgba(43, 36, 33, 0.08), 0 12px 22px rgba(43, 36, 33, 0.12); }
+.avatar, .avatar-photo { display: block; width: 92px; height: 92px; margin-bottom: 18px; }
+/* Photos are pasted into the craft: paper mat from .art-sticker, tone from .art-duotone. */
+.avatar-photo { object-fit: cover; }
+.avatar { display: grid; place-items: center; background: var(--art-accent-2); color: var(--art-paper); font-family: var(--nk-font-display); font-size: 22px; font-weight: 800; }
+.avatar.art-sticker { background-clip: padding-box; }
+.person h3 { font-size: 17px; line-height: 24px; font-weight: 800; }
+.role { margin-top: 3px; color: var(--art-accent); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.scope { margin-top: 12px; color: var(--nk-ink-soft); font-size: 14px; line-height: 22px; }
+.contact { margin-top: 14px; border-top: 2px solid var(--nk-edge); padding-top: 12px; color: var(--nk-ink-faint); font-size: 12px; line-height: 17px; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---- Slide 3: first 30 days (mid, opened by the mountain band) ---------- */
+.plan { display: grid; grid-template-rows: auto 1fr; align-items: center; }
+.plan .art-band { height: clamp(88px, 13vh, 168px); }
+.plan .wrap { padding-top: 28px; }
+.timeline { position: relative; display: grid; gap: 4px; }
+/* The rail is a strip of teal paper; the bottom margin keeps it short of the last card. */
+.timeline-line { position: absolute; top: 23px; bottom: 23px; left: 22px; width: 3px; margin-bottom: 8px; background: var(--art-accent-2); }
+.milestone { position: relative; display: flex; gap: 20px; padding: 4px 0; }
+.milestone-icon { position: relative; z-index: 2; display: grid; width: 47px; height: 47px; flex: none; place-items: center; border-radius: 999px; background: var(--art-accent); color: var(--art-paper); box-shadow: 0 3px 0 rgba(43, 36, 33, 0.1); }
+.milestone-card { flex: 1; padding: 15px 20px; }
+.milestone-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.milestone-head h3 { font-size: 17px; line-height: 24px; font-weight: 800; }
+.date-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--art-accent-2); padding: 4px 12px 4px 10px; color: var(--art-paper); font-size: 12px; line-height: 16px; font-weight: 700; clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%); }
+.date-chip .ico { width: 14px; height: 14px; }
+.milestone-card > p { color: var(--nk-ink-soft); font-size: 14px; line-height: 22px; }
+
+/* ---- Slide 4: resources (loud, terracotta field) ----------------------- */
+/* On the terracotta sheet the pack's teal devices lose contrast: ink takes over. */
+.resources .art-chip { background: var(--art-ink); color: var(--art-paper); }
+.resources .art-mark { color: var(--art-ink); }
+/* The cut-out lives in the right margin: clear of the page counter and of the cards. */
+.spot-trophy { top: 88px; right: 34px; width: clamp(92px, 10vw, 156px); }
+.materials-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.material { display: flex; flex-direction: column; padding: 22px; color: var(--nk-ink); text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
+.material:hover { transform: translateY(-2px); box-shadow: 0 5px 0 rgba(43, 36, 33, 0.1), 0 18px 28px rgba(43, 36, 33, 0.16); }
+.material-ico { width: 28px; height: 28px; margin-bottom: 16px; color: var(--art-accent); }
+.material h3 { font-size: 17px; line-height: 24px; font-weight: 800; }
+.material > p { flex: 1; margin-top: 8px; color: var(--nk-ink-soft); font-size: 14px; line-height: 22px; }
+.material-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--art-accent-2); font-size: 14px; line-height: 20px; font-weight: 800; }
+.external-ico { width: 14px; height: 14px; transition: transform 0.2s; }
+.material:hover .external-ico { transform: translateX(2px); }
+.sla { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 26px; border-radius: 3px; background: var(--art-accent-2); padding: 18px 24px; color: var(--art-paper); box-shadow: 0 3px 0 rgba(43, 36, 33, 0.12); }
+.sla-copy { display: flex; align-items: flex-start; gap: 12px; }
+.timer-ico { width: 20px; height: 20px; margin-top: 2px; }
+.sla-copy p { max-width: 620px; font-size: 14px; line-height: 22px; }
+.sla-manager { font-size: 14px; line-height: 20px; }
+.sla-manager strong { font-weight: 700; }
+
+@media (max-width: 1023px) {
+  .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .materials-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 767px) {
+  .wrap { padding: 32px 20px 0; }
+  /* Portrait crop of the hero keeps too little quiet paper: the scrim goes vertical. */
+  .cover .art-scrim { background: linear-gradient(180deg, var(--art-scrim-strong) 0%, var(--art-scrim-strong) 46%, var(--art-scrim) 68%, transparent 92%); }
+  /* The engine draws its swipe hint at top: 80px — the chip stays above it, clear of the panel button. */
+  .cover-wrap { min-height: 100vh; padding: 18px 20px 96px; }
+  .cover-top { padding-right: 76px; }
+  .cover-main { padding: 24px 0; }
+  .cover h1 { font-size: clamp(34px, 10vw, 54px); }
+  .lead { font-size: 16px; line-height: 25px; }
+  .slide-head h2 { font-size: clamp(26px, 7.4vw, 34px); }
+  .team-grid, .materials-grid { grid-template-columns: 1fr; }
+  .milestone { gap: 12px; }
+  .milestone-card { padding: 14px 16px; }
+  .timeline-line { left: 22px; }
+  /* On the phone it is pasted over the top corner of the first card. */
+  .spot-trophy { z-index: 3; top: 104px; right: -6px; width: clamp(76px, 24vw, 104px); }
+  .sla { padding: 16px 18px; }
+}

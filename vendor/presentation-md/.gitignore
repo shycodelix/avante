@@ -1,0 +1,23 @@
+*.egg-info/
+*.pyc
+*.tsbuildinfo
+.DS_Store
+.playwright-cli/
+.ruff_cache/
+.venv/
+__pycache__/
+build/
+dist/
+node_modules/
+out/
+output/
+packages/mcp-server/import-brand-theme-test-*/
+wave/
+web/.vercel/
+packages/mcp-server/mcp-export-test-*/
+packages/mcp-server/import-pptx-test-*/
+packages/mcp-server/pmd-preview-*/
+.vercel
+# Build-time copies for the Python wheel (tools/sync-python-shared.mjs)
+packages/renderer-python/src/presentation_md_render/templates/
+packages/renderer-python/src/presentation_md_render/themes/

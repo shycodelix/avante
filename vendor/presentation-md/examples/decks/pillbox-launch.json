@@ -1,0 +1,107 @@
+{
+  "type": "deck",
+  "meta": {
+    "title": "Pillbox Pods — launch",
+    "company": "Pillbox",
+    "description": "Launch of Pillbox Pods: pharmacy-filled pill pods that light up at dose time, text a caregiver after a missed dose and reorder before they run out.",
+    "theme": "capsule",
+    "genre": "launch"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "eyebrow": "Pillbox · Launch event · Lisbon · 26 November 2026",
+      "heading": "Every pill on time, without the Sunday sorting ritual.",
+      "lead": "Pillbox Pods go on sale 12 January 2027.",
+      "notes": "One sentence, then a pause. Inês's quote does the work on the next slide."
+    },
+    {
+      "layout": "quote",
+      "quote": "I sort fourteen pills every Sunday night, and I still can't tell if Dad took his noon dose.",
+      "by": "Inês Faria, cares for her father in Porto · pilot participant"
+    },
+    {
+      "layout": "image-hero",
+      "eyebrow": "Introducing",
+      "heading": "Pillbox Pods",
+      "lead": "Snap-together pods that light up at dose time and log every opening.",
+      "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 260 1600 400'><rect width='1600' height='900' fill='%23F5F5F0'/><circle cx='560' cy='420' r='150' fill='%23E85D4E' opacity='.18'/><circle cx='560' cy='420' r='110' fill='%23E85D4E' opacity='.22'/><rect x='250' y='540' width='1100' height='90' rx='45' fill='%231E1E1E'/><text x='1240' y='597' font-family='Helvetica,Arial' font-size='26' fill='%23F5F5F0'>HUB</text><g stroke='%231E1E1E' stroke-width='6'><rect x='300' y='350' width='150' height='170' rx='40' fill='%23FFFFFF'/><rect x='480' y='340' width='160' height='180' rx='42' fill='%23FFFFFF'/><rect x='670' y='350' width='150' height='170' rx='40' fill='%23FFFFFF'/><rect x='850' y='350' width='150' height='170' rx='40' fill='%23FFFFFF'/><rect x='1030' y='350' width='150' height='170' rx='40' fill='%23FFFFFF'/></g><g stroke='%231E1E1E' stroke-width='5'><circle cx='375' cy='420' r='36' fill='%23C4D94E'/><circle cx='560' cy='420' r='42' fill='%23E85D4E'/><circle cx='745' cy='420' r='36' fill='%23B9A6E8'/><circle cx='925' cy='420' r='36' fill='%23C4D94E'/><circle cx='1105' cy='420' r='36' fill='%23B9A6E8'/></g><g font-family='Helvetica,Arial' font-size='24' fill='%231E1E1E' text-anchor='middle'><text x='375' y='500'>07:00</text><text x='560' y='502' font-weight='bold'>08:00</text><text x='745' y='500'>13:00</text><text x='925' y='500'>18:00</text><text x='1105' y='500'>22:00</text></g><text x='560' y='310' font-family='Helvetica,Arial' font-size='26' fill='%23E85D4E' text-anchor='middle' font-weight='bold'>TAKE NOW</text></svg>",
+      "imageAlt": "Five white Pillbox pods on a black hub, each labelled with a dose time; the 08:00 pod glows coral with the words take now.",
+      "notes": "Hold the reveal for three seconds. Say the name once."
+    },
+    {
+      "layout": "section",
+      "number": "01",
+      "heading": "How it works",
+      "lead": "Three jobs a plain weekly box cannot do."
+    },
+    {
+      "layout": "two-column",
+      "eyebrow": "Dose time",
+      "heading": "Each pod glows at dose time and goes dark once you take it",
+      "ratio": "1-2",
+      "reverse": true,
+      "body": "Your pharmacy pre-fills one pod per dose.\nThe ring glows for 30 minutes.\nLift the lid and the dose is logged.",
+      "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 520'><rect width='600' height='520' fill='%23FFFFFF'/><circle cx='300' cy='240' r='190' fill='%23E85D4E' opacity='.12'/><rect x='150' y='90' width='300' height='300' rx='80' fill='%23F5F5F0' stroke='%231E1E1E' stroke-width='8'/><circle cx='300' cy='240' r='96' fill='none' stroke='%23E85D4E' stroke-width='22'/><circle cx='300' cy='240' r='58' fill='%23E85D4E' stroke='%231E1E1E' stroke-width='6'/><g font-family='Helvetica,Arial' text-anchor='middle' fill='%231E1E1E'><text x='300' y='440' font-size='34' font-weight='bold'>08:00 · Metformin 500 mg</text><text x='300' y='482' font-size='24' fill='%235A5A5A'>glowing until 08:30</text></g></svg>",
+      "imageAlt": "Top view of one pod: a coral light ring glows around the lid, labelled 08:00, Metformin 500 mg, glowing until 08:30."
+    },
+    {
+      "layout": "image-hero",
+      "eyebrow": "Missed dose",
+      "heading": "A missed dose texts your caregiver within 30 minutes",
+      "lead": "No app on their side. One text with the pill name and the time.",
+      "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 25 1600 400'><rect width='1600' height='500' fill='%23C4D94E'/><text x='880' y='92' font-family='Helvetica,Arial' font-size='22' fill='%231E1E1E'>Pillbox · text message · 13:30</text><rect x='880' y='110' width='560' height='200' rx='34' fill='%23FFFFFF' stroke='%231E1E1E' stroke-width='5'/><g font-family='Helvetica,Arial' font-size='30' fill='%231E1E1E'><text x='914' y='162' font-weight='bold'>Dad's 13:00 dose</text><text x='914' y='204'>Lisinopril 10 mg is not taken yet.</text></g><rect x='1180' y='236' width='230' height='56' rx='28' fill='%23E85D4E'/><text x='1295' y='273' font-family='Helvetica,Arial' font-size='24' fill='%23FFFFFF' text-anchor='middle'>Call Dad</text></svg>",
+      "imageAlt": "A phone on a lime background shows a text from Pillbox at 13:30: Dad's 13:00 dose, Lisinopril 10 mg, is not taken yet."
+    },
+    {
+      "layout": "two-column",
+      "eyebrow": "Refills",
+      "heading": "Refill pods arrive from your pharmacy before the last one empties",
+      "ratio": "1-2",
+      "reverse": true,
+      "body": "The hub counts the doses left.\nAt five days left, it orders the next set.\nEmpty pods go back in the same box.",
+      "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 520'><rect width='600' height='520' fill='%23FFFFFF'/><rect x='60' y='120' width='480' height='120' rx='60' fill='%231E1E1E'/><text x='300' y='196' font-family='Helvetica,Arial' font-size='44' fill='%23C4D94E' text-anchor='middle' font-weight='bold'>5 days left</text><rect x='130' y='300' width='340' height='150' rx='20' fill='%23F5F5F0' stroke='%231E1E1E' stroke-width='6'/><path d='M130 350 H470' stroke='%231E1E1E' stroke-width='4'/><g font-family='Helvetica,Arial' fill='%231E1E1E' text-anchor='middle'><text x='300' y='336' font-size='24' font-weight='bold'>Refill ordered</text><text x='300' y='400' font-size='24'>21 pods · Farmácia Central</text><text x='300' y='432' font-size='22' fill='%235A5A5A'>arrives Thursday</text></g></svg>",
+      "imageAlt": "The hub display reads 5 days left; below it a parcel label says refill ordered, 21 pods from Farmácia Central, arrives Thursday."
+    },
+    {
+      "layout": "chart",
+      "eyebrow": "Pilot results",
+      "heading": "Pilot adherence held at 94% for 12 weeks, against 71% with plain boxes",
+      "chartType": "line",
+      "categories": ["Wk 1", "Wk 2", "Wk 4", "Wk 6", "Wk 8", "Wk 10", "Wk 12"],
+      "series": [
+        { "name": "Pillbox Pods (%)", "values": [96, 95, 95, 94, 94, 94, 94] },
+        { "name": "Plain weekly box (%)", "values": [88, 84, 80, 77, 74, 72, 71] }
+      ],
+      "showLegend": true,
+      "lead": "Doses taken on time, %. Pilot with adults on 4+ daily medicines, Jun–Sep 2026: Pods n = 1,140, plain box n = 380.",
+      "notes": "Point at week 12: the plain box drifts down, the pods stay flat. That gap is the product."
+    },
+    {
+      "layout": "quote",
+      "quote": "Dad hasn't missed a noon dose since August. I stopped calling him at lunch to check.",
+      "by": "Inês Faria, twelve weeks into the pilot"
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Price and availability",
+      "heading": "The starter kit costs €79 and the care plan €6 a month",
+      "columns": ["Plan", "Price", "Includes", "Available"],
+      "rows": [
+        ["Starter kit", "€79 once", "Hub and 7 pods", "12 Jan 2027 · PT, ES, UK"],
+        ["Care plan", "€6 / month", "Caregiver texts, refill orders", "12 Jan 2027"],
+        ["Pharmacy refills", "Your usual pharmacy price", "Pre-filled pods, free delivery", "1,200 partner pharmacies"]
+      ]
+    },
+    {
+      "layout": "closing",
+      "eyebrow": "Pre-orders open today",
+      "heading": "Every pill on time, from 12 January",
+      "lead": "Order by 31 December and your first care-plan month is free.",
+      "actions": [
+        { "label": "Pre-order the starter kit", "style": "solid", "icon": "fa-solid fa-cart-shopping" },
+        { "label": "Find a partner pharmacy", "style": "outline", "icon": "fa-solid fa-location-dot" }
+      ]
+    }
+  ]
+}

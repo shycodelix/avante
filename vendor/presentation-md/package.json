@@ -1,0 +1,37 @@
+{
+  "name": "presentation-md",
+  "version": "0.0.0",
+  "private": true,
+  "description": "presentation-md — universal skill for AI agents to generate polished slide decks from structured JSON.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "changeset": "changeset",
+    "version": "changeset version && pnpm install --lockfile-only",
+    "release": "pnpm build && changeset publish",
+    "sync-versions": "tsx tools/sync-versions.ts",
+    "sync:skill": "tsx tools/sync-skill.ts",
+    "generate:previews": "tsx tools/generate-web-previews.ts",
+    "generate:structured": "tsx tools/generate-gallery-structured.ts",
+    "scorecard": "tsx tools/scorecard/pptx-scorecard.ts",
+    "fonts:update": "tsx tools/update-google-fonts.ts"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.0",
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.60.0",
+    "@typescript-eslint/parser": "^8.60.0",
+    "eslint": "^10.4.1",
+    "tsx": "^4.22.4",
+    "typescript": "^5.4.0",
+    "typescript-eslint": "^8.60.0"
+  },
+  "packageManager": "pnpm@8.9.2",
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

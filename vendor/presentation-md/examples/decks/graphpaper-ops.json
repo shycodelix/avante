@@ -1,0 +1,261 @@
+{
+  "type": "deck",
+  "meta": {
+    "title": "Graphpaper — Q3 2026 board update",
+    "company": "Graphpaper",
+    "description": "Q3 2026 board update for Graphpaper, a payroll platform in 14 European countries: answer first, KPI scorecard, the late-payroll trend, the Germany win, the Poland miss, cash, Q4 plan, risks and two votes.",
+    "theme": "cobalt-grid",
+    "genre": "board"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "eyebrow": "Graphpaper · Q3 2026 board update · 14 October 2026 · Confidential",
+      "heading": "Revenue on plan. Payroll reliability slipped.",
+      "lead": "ARR reached €31.4M, 2% over plan. One outage made 41 payroll runs late; we ask you to fund the fix.",
+      "notes": "Lead with both halves. The board will ask about Poland first; tell them it is slide 7."
+    },
+    {
+      "layout": "two-column",
+      "eyebrow": "Executive summary",
+      "heading": "Growth beat plan, reliability missed, and two votes set up Q4",
+      "ratio": "3-2",
+      "body": "Won: Germany added 61,000 paid employees in its first quarter.\nWon: gross margin rose to 71%.\nMissed: on-time payroll fell to 99.2% after the Poland outage.",
+      "aside": "Decide today: fund a six-person reliability team, and approve the Netherlands launch.",
+      "notes": "If the board reads one slide, it is this one."
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Scorecard",
+      "heading": "Three of five KPIs beat plan; reliability and support did not",
+      "columns": [
+        "KPI",
+        "Q3 plan",
+        "Q3 actual",
+        "vs plan",
+        "vs Q2"
+      ],
+      "rows": [
+        [
+          "ARR",
+          "€30.8M",
+          "€31.4M",
+          "+2%",
+          "+7%"
+        ],
+        [
+          "Employees paid",
+          "400,000",
+          "412,000",
+          "+3%",
+          "+8%"
+        ],
+        [
+          "Gross margin",
+          "70%",
+          "71%",
+          "+1 pt",
+          "+1 pt"
+        ],
+        [
+          "Payroll runs on time",
+          "99.5%",
+          "99.2%",
+          "−0.3 pts",
+          "−0.4 pts"
+        ],
+        [
+          "Tickets per 1,000 employees",
+          "3.0",
+          "3.8",
+          "+27%",
+          "+19%"
+        ]
+      ]
+    },
+    {
+      "layout": "chart",
+      "eyebrow": "The trend that matters",
+      "heading": "One outage made September our worst month: 41 late payroll runs",
+      "chartType": "bar",
+      "categories": [
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep"
+      ],
+      "series": [
+        {
+          "name": "Late payroll runs",
+          "values": [
+            5,
+            6,
+            4,
+            7,
+            9,
+            41
+          ]
+        }
+      ],
+      "showValues": true,
+      "lead": "Source: run ledger, all 14 countries, April to September 2026. A run is late when pay lands after 09:00 on payday."
+    },
+    {
+      "layout": "section",
+      "number": "01",
+      "eyebrow": "Cause and effect",
+      "heading": "What worked, and what did not"
+    },
+    {
+      "layout": "two-column",
+      "eyebrow": "What worked",
+      "heading": "A DATEV connector made Germany our fastest launch yet",
+      "ratio": "2-1",
+      "body": "German accountants already keep payroll data in DATEV. Our connector imports it in one step, so firms switch in 9 days instead of 40.",
+      "aside": "38 customers and 61,000 employees in 13 weeks. Plan was 25 customers."
+    },
+    {
+      "layout": "comparison",
+      "eyebrow": "What did not",
+      "heading": "A Polish tax change overloaded our queue and paid 2,900 people late",
+      "leftLabel": "What happened",
+      "left": "New tax codes went live on 1 September.\nThe batch queue stalled for 19 hours.\n41 runs late, €84,000 in customer credits.",
+      "rightLabel": "The fix",
+      "right": "Queue rebuilt per country, live on 30 September.\nRelease freeze 10 days around every tax change.\nNo late runs from this cause since.",
+      "emphasis": "right",
+      "notes": "Own it plainly. The fix shipped; the reliability team keeps it fixed."
+    },
+    {
+      "layout": "quote",
+      "quote": "Two hundred of our staff were paid a day late. We need to know January will be different.",
+      "by": "Finance director, Kraków logistics customer · 3,100 employees"
+    },
+    {
+      "layout": "stat-row",
+      "eyebrow": "Cash",
+      "heading": "Burn fell to €1.3M a month and runway reaches 33 months",
+      "stats": [
+        {
+          "value": "€43M",
+          "label": "Cash at 30 September (€42.6M), down €3.9M in Q3"
+        },
+        {
+          "value": "€1.3M",
+          "label": "Monthly net burn, down from €1.6M in Q2"
+        },
+        {
+          "value": "33 mo",
+          "label": "Runway at current burn, up from 28"
+        }
+      ]
+    },
+    {
+      "layout": "section",
+      "number": "02",
+      "eyebrow": "Next quarter",
+      "heading": "Q4: reliability first, then the Netherlands"
+    },
+    {
+      "layout": "timeline",
+      "eyebrow": "Q4 plan",
+      "heading": "Q4 locks in reliability before the January tax season",
+      "steps": [
+        {
+          "title": "Oct · Hire",
+          "body": "Reliability lead and 2 engineers start"
+        },
+        {
+          "title": "Nov · Launch",
+          "body": "Netherlands opens with 12 pilot firms"
+        },
+        {
+          "title": "Dec · Drill",
+          "body": "Full January tax-change rehearsal"
+        },
+        {
+          "title": "Jan · Review",
+          "body": "On-time target 99.7% at the board"
+        }
+      ]
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Risks",
+      "heading": "January tax changes in six countries are the top risk",
+      "columns": [
+        "Risk",
+        "Likelihood",
+        "Impact",
+        "Owner",
+        "Mitigation"
+      ],
+      "rows": [
+        [
+          "Tax changes in 6 countries on 1 Jan",
+          "High",
+          "Late runs, credits",
+          "CTO",
+          "December rehearsal, freeze"
+        ],
+        [
+          "Dutch pilot firms churn after trial",
+          "Medium",
+          "€0.6M ARR",
+          "CRO",
+          "Weekly pilot reviews"
+        ],
+        [
+          "Support load keeps rising",
+          "Medium",
+          "Margin −1 pt",
+          "COO",
+          "Self-serve payslip fixes"
+        ]
+      ]
+    },
+    {
+      "layout": "feature-grid",
+      "eyebrow": "Decisions required",
+      "heading": "We ask the board for two votes and one piece of advice",
+      "columns": 3,
+      "cards": [
+        {
+          "icon": "fa-solid fa-shield-halved",
+          "title": "Vote: €0.9M reliability team",
+          "body": "Six engineers for 12 months, hired by January."
+        },
+        {
+          "icon": "fa-solid fa-flag",
+          "title": "Vote: Netherlands launch",
+          "body": "€1.2M in H1; break-even at 140 firms."
+        },
+        {
+          "icon": "fa-solid fa-comments",
+          "title": "Advice: customer credits",
+          "body": "Should credits be automatic for any late run?"
+        }
+      ],
+      "notes": "Take the votes in order. The credits question is advice, not a vote."
+    },
+    {
+      "layout": "closing",
+      "eyebrow": "Recommendation",
+      "heading": "Fund reliability now so growth never costs us trust",
+      "lead": "Approve both votes today and the reliability team starts before the January tax season.",
+      "actions": [
+        {
+          "label": "Approve both votes",
+          "style": "solid",
+          "icon": "fa-solid fa-check"
+        },
+        {
+          "label": "Open the board pack",
+          "style": "outline",
+          "icon": "fa-solid fa-folder-open"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "type": "deck",
+  "meta": {
+    "title": "Northbridge — Q3 2026 board update",
+    "company": "Northbridge",
+    "description": "Board update for a freight-visibility software company: answer first, KPI scorecard, one trend, a win, a miss, cash, roadmap, risks and two decisions.",
+    "theme": "blue-professional",
+    "genre": "board"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "eyebrow": "Northbridge · Q3 2026 board update · Confidential",
+      "heading": "Ahead on revenue. Late on Europe.",
+      "lead": "ARR closed at $48.2M, 6% over plan. We ask for two decisions to keep the lead in Q4.",
+      "notes": "Open with the answer. The rest of the deck is the evidence for these two sentences."
+    },
+    {
+      "layout": "two-column",
+      "eyebrow": "Executive summary",
+      "heading": "Revenue beat plan, Europe slipped, and two votes decide Q4",
+      "ratio": "3-2",
+      "body": "Won: mid-market carriers added $3.1M of new ARR.\nWon: net revenue retention rose to 122%.\nMissed: the Rotterdam team started 9 weeks late.",
+      "aside": "Decide today: approve 8 EU hires, and move $0.6M from brand to security.",
+      "notes": "If the board reads only one slide, it is this one."
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Scorecard",
+      "heading": "Four of five KPIs beat plan; EU pipeline is the exception",
+      "columns": ["KPI", "Q3 plan", "Q3 actual", "vs plan", "vs Q2"],
+      "rows": [
+        ["ARR", "$45.5M", "$48.2M", "+6%", "+9%"],
+        ["Net revenue retention", "118%", "122%", "+4 pts", "+3 pts"],
+        ["Gross margin", "74%", "76%", "+2 pts", "+1 pt"],
+        ["CAC payback", "17 mo", "15 mo", "2 mo faster", "1 mo faster"],
+        ["EU pipeline", "$6.0M", "$4.6M", "−23%", "+4%"]
+      ]
+    },
+    {
+      "layout": "chart",
+      "eyebrow": "The trend that matters",
+      "heading": "ARR has beaten plan four quarters in a row",
+      "chartType": "bar",
+      "categories": ["Q4 25", "Q1 26", "Q2 26", "Q3 26"],
+      "series": [
+        { "name": "Plan ($M)", "values": [36.0, 39.2, 42.3, 45.5] },
+        { "name": "Actual ($M)", "values": [36.8, 40.5, 44.2, 48.2] }
+      ],
+      "showLegend": true,
+      "showValues": true,
+      "lead": "Source: finance close, 3 October 2026."
+    },
+    {
+      "layout": "section",
+      "number": "01",
+      "eyebrow": "Cause and effect",
+      "heading": "What worked, and what did not"
+    },
+    {
+      "layout": "two-column",
+      "eyebrow": "What worked",
+      "heading": "Mid-market carriers drove two thirds of new ARR",
+      "ratio": "2-1",
+      "body": "We cut onboarding from 21 days to 6 with the self-serve ELD connector. Carriers with 50–500 trucks now buy without a solutions engineer.",
+      "aside": "$3.1M of $4.7M new ARR came from mid-market. Win rate in the segment rose from 24% to 38%."
+    },
+    {
+      "layout": "comparison",
+      "eyebrow": "What did not",
+      "heading": "Europe ran 9 weeks late and cost $1.4M of pipeline",
+      "leftLabel": "Plan",
+      "left": "Rotterdam office open in June.\n6 account executives selling by July.\n$6.0M EU pipeline by September.",
+      "rightLabel": "Actual, and the fix",
+      "right": "Office opened in August after a permit delay.\n3 AEs hired, 3 still in offer stage.\n$4.6M pipeline. Fix: a partner-led motion with Kestrel Freight from November.",
+      "emphasis": "right",
+      "notes": "Own the miss plainly. The fix is the partner motion, not more hiring alone."
+    },
+    {
+      "layout": "stat-row",
+      "eyebrow": "Cash",
+      "heading": "Burn fell and runway now reaches Q2 2029",
+      "stats": [
+        { "value": "$61.8M", "label": "Cash at 30 Sep, down $5.7M in the quarter" },
+        { "value": "$1.9M", "label": "Monthly net burn, down from $2.4M in Q2" },
+        { "value": "32 mo", "label": "Runway at current burn, up from 26" }
+      ]
+    },
+    {
+      "layout": "timeline",
+      "eyebrow": "Next quarter",
+      "heading": "Q4 turns the EU plan into a partner-led launch",
+      "steps": [
+        { "title": "Oct · Hire", "body": "Close the last 3 Rotterdam AEs" },
+        { "title": "Nov · Partner", "body": "Kestrel Freight co-sell goes live" },
+        { "title": "Dec · Ship", "body": "SOC 2 Type II report delivered" },
+        { "title": "Jan · Review", "body": "EU pipeline check at the board" }
+      ]
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Risks",
+      "heading": "Security review is now the top risk to Q4 renewals",
+      "columns": ["Risk", "Likelihood", "Impact", "Owner", "Mitigation"],
+      "rows": [
+        ["Enterprise security reviews stall renewals", "High", "$2.3M ARR", "CTO", "SOC 2 Type II by December"],
+        ["Kestrel co-sell slips past January", "Medium", "$1.2M pipeline", "CRO", "Signed launch plan, weekly review"],
+        ["Diesel price spike cuts carrier budgets", "Low", "3–5% churn", "CFO", "Usage-based tier for small fleets"]
+      ]
+    },
+    {
+      "layout": "feature-grid",
+      "eyebrow": "Decisions required",
+      "heading": "We ask the board for two votes and one introduction",
+      "columns": 3,
+      "cards": [
+        { "icon": "fa-solid fa-user-plus", "title": "Vote: 8 EU hires", "body": "$1.1M in H1 to staff the partner-led motion." },
+        { "icon": "fa-solid fa-shield-halved", "title": "Vote: $0.6M to security", "body": "Moved from brand spend; funds the SOC 2 audit." },
+        { "icon": "fa-solid fa-handshake", "title": "Intro: Halvard Shipping", "body": "A warm path to their carrier network team." }
+      ],
+      "notes": "Take the votes in this order. The intro is an ask, not a vote."
+    },
+    {
+      "layout": "closing",
+      "eyebrow": "Recommendation",
+      "heading": "Fund Europe and security now to keep the lead",
+      "lead": "Both votes today let us start hiring on 1 December.",
+      "actions": [
+        { "label": "Approve both votes", "style": "solid", "icon": "fa-solid fa-check" },
+        { "label": "Open the board pack", "style": "outline", "icon": "fa-solid fa-folder-open" }
+      ]
+    }
+  ]
+}

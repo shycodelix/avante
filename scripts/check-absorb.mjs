@@ -43,6 +43,11 @@ const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avan
 // equal to vendor/free-claude-code/.python-version by test-fcc. It is generic
 // runtime metadata, not vendor code, so the copy guard skips only this path.
 const COPY_SKIP_FILES = new Set([".python-version"]);
+// Presenton bundles third-party OFL fonts (DM Sans, EB Garamond) that Avante
+// already has in apps/ava-desktop/assets/fonts and its site builds. Font files
+// and their OFL texts are assets, not vendor code, so the copy guard skips that
+// vendor font folder; all presenton source and licence files are still checked.
+const VENDOR_FONT_PATH = "servers/nextjs/public/vendor/fonts/";
 
 /** Every file in a vendor folder keyed by digest, for the no-copy guard. */
 export function vendorDigests(root, folder) {
@@ -55,6 +60,8 @@ export function vendorDigests(root, folder) {
       const stat = statSync(full);
       if (stat.isDirectory()) walk(full);
       else if (stat.isFile() && stat.size <= 5_000_000) {
+        const rel = relative(base, full).split("\\").join("/");
+        if (rel.startsWith(VENDOR_FONT_PATH)) continue;
         const digest = sha256(readFileSync(full));
         if (!out.has(digest)) out.set(digest, relative(root, full).split("\\").join("/"));
       }

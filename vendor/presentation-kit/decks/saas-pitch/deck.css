@@ -1,0 +1,207 @@
+/* saas-pitch — a SaaS product pitch dressed in the "clay-3d" art pack.
+   Tokens, placement classes (.art-cover / .art-paper / .art-field / .art-spot …) and
+   devices (.art-display / .art-mark / .art-chip / .art-num) come from
+   assets/art/theme.css; this file only lays out the deck's own blocks and colors them
+   through the pack's tokens. Rhythm `bookends`: loud cover on the hero plate · quiet
+   problem/solution · mid product (one spot) · quiet pricing · loud coral close. */
+
+/* Deck-local pastels of the clay palette — the pack ships ink / paper / accent only. */
+:root {
+  --deck-mint: #a8ddc3;
+  --deck-sky: #a8cbec;
+  --deck-peach: #f3c3a6;
+  --deck-shadow: rgba(31, 41, 55, 0.55);
+}
+
+/* --------------------------------------------------------------- slide shell */
+section {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--nk-surface);
+  color: var(--nk-ink);
+  padding-bottom: 96px;
+}
+.wrap { position: relative; z-index: 2; margin: 0 auto; width: 100%; max-width: 1120px; padding: 44px 40px 0; }
+/* The UA centers button text; every picker in this deck is a left-aligned card. */
+button { text-align: left; }
+/* Quiet slides center their block on the paper — no dead half-screen under the grid. */
+section.art-paper { display: flex; align-items: center; }
+.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Chips stay compact in grid heads and flex columns alike. */
+.art-chip { align-self: flex-start; justify-self: start; }
+
+/* Shared head of the paper slides. */
+.slide-head { display: grid; gap: 12px; max-width: 1040px; margin-bottom: 26px; }
+.slide-head h2 { font-size: clamp(27px, 3vw, 40px); }
+.slide-head .sub { max-width: 660px; font-size: 15px; line-height: 22px; color: var(--nk-ink-soft); }
+
+/* ---- Slide 1: cover (loud) ---------------------------------------------- */
+.cover { min-height: 100vh; padding-bottom: 0; }
+.cover-wrap {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 26px;
+  min-height: 100vh; max-width: 1200px; margin: 0 auto; padding: 28px 40px 106px;
+}
+/* The swipe hint sits at top: 80px on phones and the panel button at the right. */
+.cover-top { display: flex; flex-wrap: wrap; gap: 10px; padding-right: 76px; }
+.cover-top .art-chip { display: inline-flex; align-items: center; gap: 8px; }
+.cover-top .ico { width: 14px; height: 14px; }
+.cover-main { display: flex; flex-direction: column; justify-content: center; flex: 1; max-width: 620px; }
+/* Display size follows both axes so a long client name still clears the navbar. */
+.cover h1 { font-size: clamp(36px, min(5.4vw, 8vh), 74px); }
+.cover .lead { max-width: 520px; margin-top: 20px; font-size: 18px; line-height: 27px; color: var(--nk-ink-soft); }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 660px; }
+.metric { border-radius: 20px; border: 1px solid var(--nk-edge); background: var(--nk-card); padding: 16px 18px; box-shadow: 0 18px 36px -26px var(--deck-shadow); }
+.metric-value { font-family: var(--nk-font-display); font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.metric-label { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--nk-ink-faint); }
+
+/* ---- Slide 2: problem → solution (quiet) -------------------------------- */
+.ps-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: start; }
+.col { display: grid; gap: 14px; }
+.card { border-radius: 20px; border: 1px solid var(--nk-edge); background: var(--nk-card); padding: 18px 20px; box-shadow: 0 18px 36px -28px var(--deck-shadow); }
+.card-critical { border-color: var(--nk-critical-edge); background: var(--nk-critical-soft); }
+.card-critical .card-head .ico { color: var(--nk-critical); }
+.card-positive { border-color: var(--nk-positive-edge); background: var(--nk-positive-soft); }
+.card-positive .card-head .ico { color: var(--nk-positive-ink); }
+.card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.card-head h3 { font-family: var(--nk-font-display); font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.01em; }
+.card > p { font-size: 14px; line-height: 21px; color: var(--nk-ink-soft); }
+.ps-arrow { align-self: center; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; background: var(--art-accent); color: #fff; box-shadow: 0 14px 26px -14px rgba(255, 107, 74, 0.9); }
+.ps-arrow .ico { width: 22px; height: 22px; }
+
+/* ---- Slide 3: product (mid — one spot) ---------------------------------- */
+.spot-chart { top: auto; bottom: 138px; right: 40px; width: clamp(72px, 7.5vw, 118px); }
+.product-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: center; }
+.mockup { overflow: hidden; border-radius: 24px; border: 1px solid var(--nk-edge); background: var(--nk-card); box-shadow: 0 30px 60px -32px var(--deck-shadow); }
+.mockup-bar { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--nk-edge); padding: 12px 16px; }
+.dot { width: 10px; height: 10px; border-radius: 999px; }
+.dot-critical { background: var(--deck-peach); }
+.dot-warn { background: var(--deck-sky); }
+.dot-positive { background: var(--deck-mint); }
+.mockup-url { margin-left: 12px; border-radius: 999px; background: var(--art-paper); padding: 3px 12px; font-size: 10px; line-height: 15px; color: var(--nk-ink-faint); }
+.mockup-body { padding: 18px; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.kpi { border-radius: 14px; background: var(--art-paper); padding: 12px; }
+.kpi-label { font-size: 10px; line-height: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--nk-ink-faint); }
+.kpi-value { margin-top: 4px; font-family: var(--nk-font-display); font-size: 17px; line-height: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.kpi-delta { font-size: 10px; line-height: 15px; font-weight: 700; color: var(--nk-positive-ink); }
+.chart { margin-top: 14px; border-radius: 16px; background: var(--art-paper); padding: 16px; }
+.chart .kpi-label { margin-bottom: 12px; }
+.chart-bars { display: flex; height: 104px; align-items: flex-end; gap: 8px; }
+.chart-bars i { flex: 1; border-radius: 8px 8px 4px 4px; background: var(--deck-sky); }
+.chart-bars i.is-last { background: var(--art-accent); }
+.product-side { display: grid; gap: 18px; align-content: start; }
+.bullets { display: grid; gap: 10px; }
+.bullets li { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 21px; color: var(--nk-ink-soft); }
+.bullets .ico { width: 18px; height: 18px; color: var(--nk-positive); }
+.features { display: grid; gap: 12px; border-top: 2px dashed var(--nk-edge); padding-top: 18px; }
+.feature { display: flex; align-items: flex-start; gap: 10px; }
+.feature .ico { width: 18px; height: 18px; margin-top: 2px; color: var(--art-accent); }
+.feature p { font-size: 14px; line-height: 21px; color: var(--nk-ink-soft); }
+
+/* ---- Slide 4: pricing (quiet) — the deck's interactive core -------------- */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.plan {
+  position: relative; border-radius: 22px; border: 2px solid transparent;
+  background: var(--nk-card); padding: 18px 20px 20px;
+  box-shadow: 0 18px 36px -28px var(--deck-shadow);
+  transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.plan:hover { transform: translateY(-2px); }
+.plan[aria-pressed='true'] { border-color: var(--art-accent); box-shadow: 0 22px 44px -22px rgba(255, 107, 74, 0.55); }
+.plan-popular {
+  position: absolute; top: -11px; right: 16px; border-radius: 999px;
+  background: var(--art-accent); color: #fff; padding: 3px 12px;
+  font-size: 11px; line-height: 16px; font-weight: 700;
+}
+.plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.plan-head h3 { font-family: var(--nk-font-display); font-size: 19px; line-height: 26px; font-weight: 800; }
+.plan-check { display: none; border-radius: 999px; background: var(--art-accent); padding: 4px; }
+.plan-check .ico { width: 14px; height: 14px; color: #fff; }
+.plan[aria-pressed='true'] .plan-check { display: inline-flex; }
+.plan-price { margin-top: 2px; font-family: var(--nk-font-display); font-size: 26px; line-height: 34px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.plan-price span { font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: 0; color: var(--nk-ink-faint); }
+.plan-features { margin-top: 12px; display: grid; gap: 6px; }
+.plan-features li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 18px; color: var(--nk-ink-soft); }
+.plan-features .ico { width: 13px; height: 13px; margin-top: 3px; color: var(--nk-positive); }
+
+.calc-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; align-items: stretch; }
+.calc { display: grid; align-content: start; gap: 20px; padding: 22px; }
+.range-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.range-head label { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--nk-ink-soft); }
+.range-value { font-family: var(--nk-font-display); font-size: 22px; line-height: 28px; font-weight: 800; color: var(--art-accent); font-variant-numeric: tabular-nums; }
+.range-controls { display: flex; align-items: center; gap: 14px; }
+/* Rounded clay slider: pill track, one coral pebble. */
+.range-controls input[type='range'] { flex: 1; height: 24px; cursor: pointer; appearance: none; -webkit-appearance: none; background: transparent; }
+.range-controls input[type='range']::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: var(--nk-edge); }
+.range-controls input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; margin-top: -6px; width: 22px; height: 22px; border-radius: 999px; border: 3px solid #fff; background: var(--art-accent); box-shadow: 0 8px 16px -6px rgba(255, 107, 74, 0.8); }
+.range-controls input[type='range']::-moz-range-track { height: 10px; border-radius: 999px; background: var(--nk-edge); }
+.range-controls input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 999px; border: 3px solid #fff; background: var(--art-accent); }
+.range-controls input[type='number'] {
+  width: 104px; border-radius: 12px; border: 1px solid var(--nk-edge);
+  background: var(--art-paper); color: var(--nk-ink);
+  padding: 8px 12px; text-align: right; font: inherit; font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.range-controls input[type='number']:focus { border-color: var(--art-accent); outline: none; box-shadow: 0 0 0 3px var(--nk-accent-soft); }
+.billing p { margin-bottom: 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--nk-ink-soft); }
+.billing-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; border-radius: 999px; background: var(--art-paper); padding: 5px; }
+.billing-toggle button {
+  border-radius: 999px; padding: 9px 12px; text-align: center;
+  font-size: 14px; line-height: 20px; font-weight: 600; color: var(--nk-ink-faint);
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+}
+.billing-toggle button[aria-pressed='true'] { background: var(--art-accent); color: #fff; box-shadow: 0 10px 20px -12px rgba(255, 107, 74, 0.9); }
+
+.total {
+  display: flex; flex-direction: column; justify-content: center; gap: 12px;
+  border-radius: 22px; border: 2px solid var(--nk-positive-edge);
+  background: var(--nk-card); padding: 22px 24px;
+  box-shadow: 0 18px 36px -28px var(--deck-shadow);
+}
+.total-head { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--nk-positive-ink); }
+.total-label { font-size: 12px; line-height: 16px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--nk-ink-faint); }
+.total-monthly { margin-top: 2px; font-family: var(--nk-font-display); font-size: clamp(32px, 3.4vw, 44px); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; color: var(--art-accent); font-variant-numeric: tabular-nums; }
+.total-yearly { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--nk-ink-faint); }
+.total-hint { font-size: 12px; line-height: 17px; color: var(--nk-ink-faint); }
+
+/* ---- Slide 5: close (loud — the pack's coral field) ---------------------- */
+.close { display: flex; align-items: center; }
+.close .wrap { max-width: 1040px; padding-top: 40px; }
+.close .art-mark { color: #c6f2dc; }
+.spot-rocket { top: 7%; right: 4%; }
+.cta-title { margin-top: 18px; max-width: 780px; font-size: clamp(32px, min(4.4vw, 6.6vh), 60px); }
+.steps { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.step { border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.34); background: rgba(255, 255, 255, 0.16); padding: 18px 20px; }
+.step .ico { margin-bottom: 10px; }
+.step-title { font-family: var(--nk-font-display); font-size: 13px; line-height: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+.step p:last-child { margin-top: 6px; font-size: 14px; line-height: 21px; color: rgba(255, 255, 255, 0.9); }
+.contact {
+  margin-top: 30px; display: inline-flex; flex-direction: column; gap: 4px;
+  border-radius: 20px; background: #fff; color: var(--art-ink); padding: 16px 26px;
+  box-shadow: 0 24px 44px -26px rgba(31, 41, 55, 0.8);
+}
+.contact p { font-size: 14px; line-height: 20px; color: var(--nk-ink-soft); }
+.contact p.contact-strong { font-family: var(--nk-font-display); font-size: 18px; line-height: 26px; font-weight: 800; color: var(--art-ink); }
+
+/* --------------------------------------------------------------- responsive */
+@media (max-width: 900px) {
+  .wrap { padding-left: 24px; padding-right: 24px; }
+  .cover-wrap { padding-left: 24px; padding-right: 24px; }
+  .ps-grid { grid-template-columns: 1fr; }
+  .ps-arrow { display: none; }
+  .product-grid, .calc-grid { grid-template-columns: 1fr; }
+  .plans, .metrics, .steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  /* On a phone the plate is cropped to the objects, so the scrim turns vertical. */
+  .cover .art-scrim { background: linear-gradient(180deg, var(--art-scrim-strong) 0%, var(--art-scrim-strong) 52%, var(--art-scrim) 78%, transparent 100%); }
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .metric { border-radius: 16px; padding: 12px 10px; }
+  .metric-value { font-size: 18px; line-height: 24px; }
+  .metric-label { font-size: 11px; line-height: 15px; }
+  .spot-chart { bottom: 24px; right: 18px; }
+  /* On a phone the rocket gets its own room under the contact card. */
+  .close .wrap { padding-bottom: 150px; }
+  .spot-rocket { top: auto; bottom: 26px; right: 5%; }
+}

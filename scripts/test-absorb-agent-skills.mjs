@@ -52,7 +52,7 @@ function seeded(seed) {
 }
 
 test("all vendored trees match their pinned sha256 manifests and provenance", () => {
-  assert.equal(vendorRegistry.repos.length, 30);
+  assert.equal(vendorRegistry.repos.length, 36);
   assert.deepEqual(verifyVendorRepos(), []);
   for (const entry of vendorRegistry.repos) {
     assert.match(entry.commit, /^[0-9a-f]{40}$/);
@@ -244,7 +244,7 @@ test("CLI /skills lists the full registry and loads Markdown as-is", () => {
 });
 
 test("the inventory documents cover all repos and the vendor registry check stays green", () => {
-  const doc = ["absorb-agent-skills", "absorb-youtube-research", "absorb-pentest-builder", "absorb-game-chunk-a", "absorb-game-chunk-c", "absorb-creator-chunk-a", "absorb-outreach-chunk-b", "roadmap"]
+  const doc = ["absorb-agent-skills", "absorb-youtube-research", "absorb-pentest-builder", "absorb-game-chunk-a", "absorb-game-chunk-c", "absorb-creator-chunk-a", "absorb-outreach-chunk-b", "absorb-proposal-chunk-c", "roadmap"]
     .map((name) => readFileSync(`docs/${name}.md`, "utf8")).join("\n");
   for (const name of vendorRegistry.repos.map((entry) => entry.name)) assert.ok(doc.includes(`vendor/${name}`), name);
   for (const repo of ["anthropics/claude-quickstarts", "wshobson/agents", "anthropics/knowledge-work-plugins", "addyosmani/agent-skills", "cicero343/pentest-builder"]) {

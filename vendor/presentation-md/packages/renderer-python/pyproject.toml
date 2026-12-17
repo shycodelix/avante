@@ -1,0 +1,28 @@
+[project]
+name = "presentation-md-render"
+version = "1.0.0"
+description = "Render a deck JSON spec to a self-contained HTML slide deck. Python binding for presentation-md."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Timur Isachenko" }]
+keywords = ["presentation-md", "slides", "ai-agent", "html", "deck"]
+dependencies = ["chevron>=0.14.0"]
+
+[project.scripts]
+presentation-md-render = "presentation_md_render.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+# templates/ and themes/ are gitignored copies made by tools/sync-python-shared.mjs.
+# Hatch skips gitignored files unless they are listed as artifacts.
+artifacts = [
+  "src/presentation_md_render/templates/**",
+  "src/presentation_md_render/themes/**",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/presentation_md_render"]

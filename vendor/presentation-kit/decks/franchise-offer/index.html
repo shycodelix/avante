@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-theme="riso">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Franchise offer — Daybreak Coffee</title>
+  <link rel="stylesheet" href="naimi-kit/kit.css">
+  <link rel="stylesheet" href="assets/art/theme.css">
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body>
+  <div id="root"></div>
+
+  <main id="deck" hidden>
+
+    <!-- Slide 1 — Cover -->
+    <section class="art-cover cover" data-nk-slide="cover">
+      <img class="art-plate art-plate--bleed" src="assets/art/plates/hero.webp" alt="" style="--art-focus: right" data-animate="scale">
+      <div class="art-scrim" aria-hidden="true"></div>
+      <div class="art-content cover-wrap">
+        <div class="cover-top" data-animate="up">
+          <span class="art-chip">Franchise · neighborhood coffee shop, 1,200–1,800 sq ft</span>
+        </div>
+        <div class="cover-main">
+          <h1 class="art-display" data-animate="up-lg" data-delay="0.12">A Daybreak Coffee franchise<br><span class="art-mark" id="city-headline" data-nk-slot="cityName">in your city</span></h1>
+          <p class="cover-copy" data-animate="up" data-delay="0.26">
+            A personal offer for <strong data-nk-text="companyName" data-nk-fallback="Partner"></strong>. A coffee shop that earns from its first quarter — run the
+            numbers for your own location on slide three.
+          </p>
+        </div>
+        <div class="cover-figures" data-animate="up" data-delay="0.42">
+          <article class="fig"><p class="fig-label">Locations</p><p class="fig-value">42</p><p class="fig-sub">across the Pacific Northwest</p></article>
+          <article class="fig"><p class="fig-label">Average unit volume</p><p class="fig-value">$685k/yr</p><p class="fig-sub">gross sales per location</p></article>
+          <article class="fig"><p class="fig-label">In business</p><p class="fig-value">9 yrs</p><p class="fig-sub">own roastery and standards</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2 — Unit economics -->
+    <section class="art-paper quiet" data-nk-slide="unit-economics">
+      <div class="wrap wrap-medium">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip">Unit economics</p>
+          <h2 class="art-display">Where a location's <span class="art-mark">sales</span> go</h2>
+        </header>
+        <article class="economics-card" data-animate="up" data-delay="0.15">
+          <div class="economics-revenue"><p>Monthly gross sales, median location</p><strong>$57,000</strong></div>
+          <div class="bar-track bar-revenue"><i data-animate="left" data-delay="0.3"></i></div>
+          <div class="expense-list">
+            <div class="expense-row">
+              <div class="expense-copy"><p>Cost of goods: beans, milk, cups <span>· 30% of sales</span></p><strong>−$17,100</strong></div>
+              <div class="bar-track"><i style="width:30%" data-animate="left" data-delay="0.45"></i></div>
+            </div>
+            <div class="expense-row">
+              <div class="expense-copy"><p>Team payroll <span>· 26% of sales</span></p><strong>−$14,820</strong></div>
+              <div class="bar-track"><i style="width:26%" data-animate="left" data-delay="0.57"></i></div>
+            </div>
+            <div class="expense-row">
+              <div class="expense-copy"><p>Rent <span>· fixed per month</span></p><strong>−$6,500</strong></div>
+              <div class="bar-track"><i style="width:11.4035%" data-animate="left" data-delay="0.69"></i></div>
+            </div>
+            <div class="expense-row">
+              <div class="expense-copy"><p>Royalty <span>· 6% of sales</span></p><strong>−$3,420</strong></div>
+              <div class="bar-track"><i style="width:6%" data-animate="left" data-delay="0.81"></i></div>
+            </div>
+            <div class="expense-row">
+              <div class="expense-copy"><p>National brand fund <span>· 2% of sales</span></p><strong>−$1,140</strong></div>
+              <div class="bar-track"><i style="width:2%" data-animate="left" data-delay="0.93"></i></div>
+            </div>
+            <div class="expense-row">
+              <div class="expense-copy"><p>Other: card fees, utilities <span>· 6% of sales</span></p><strong>−$3,420</strong></div>
+              <div class="bar-track"><i style="width:6%" data-animate="left" data-delay="1.05"></i></div>
+            </div>
+          </div>
+          <div class="profit-box">
+            <div><p>Owner's cash flow</p><strong>≈ $10,600 / mo</strong></div>
+            <div class="profit-track"><i style="width:18.5965%" data-animate="left" data-delay="1.1"></i></div>
+          </div>
+        </article>
+        <p class="fine-print" data-animate="up" data-delay="0.6">
+          Median of 42 network locations, before owner's salary and taxes; the expense model is the same one used by the calculator on the next slide. Figures reflect
+          2025 franchise disclosure document, Item 19. Individual results vary.
+        </p>
+      </div>
+    </section>
+
+    <!-- Slide 3 — Payback calculator -->
+    <section class="art-paper quiet calculator" data-nk-slide="payback-calculator">
+      <img class="art-spot spot-hand" src="assets/art/plates/spot-2.webp" alt="" style="--art-rotate: 8deg" data-animate="scale" data-delay="0.5">
+      <div class="wrap wrap-wide">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip">Calculator</p>
+          <h2 class="art-display">Run the numbers on <span class="art-mark">your location</span></h2>
+        </header>
+        <div class="calculator-grid">
+          <div class="calculator-fields">
+            <article class="range-card" data-animate="up" data-delay="0.15">
+              <div class="range-field">
+                <div class="range-head"><label for="avg-ticket-range">Average ticket</label><span id="avg-ticket-display">$9.50</span></div>
+                <div class="range-controls">
+                  <input id="avg-ticket-range" type="range" min="6" max="14" step="0.5" value="9.5" data-nk-field="avgTicket">
+                  <span class="number-wrap"><input aria-label="Average ticket" type="number" min="6" max="14" step="0.5" value="9.5" data-nk-field="avgTicket"><span class="suffix">$</span></span>
+                </div>
+              </div>
+              <p class="range-hint">across the network — from $8 in the suburbs to $12 in dense downtown blocks</p>
+            </article>
+            <article class="range-card" data-animate="up" data-delay="0.25">
+              <div class="range-field">
+                <div class="range-head"><label for="daily-guests-range">Daily customers</label><span id="daily-guests-display">260 cust</span></div>
+                <div class="range-controls">
+                  <input id="daily-guests-range" type="range" min="150" max="450" step="10" value="260" data-nk-field="dailyGuests">
+                  <span class="number-wrap"><input aria-label="Daily customers" type="number" min="150" max="450" step="10" value="260" data-nk-field="dailyGuests"><span class="suffix">cust</span></span>
+                </div>
+              </div>
+              <p class="range-hint">we'll help you land a high-traffic site — site selection is part of the franchise</p>
+            </article>
+            <article class="model-note" data-animate="up" data-delay="0.4">
+              Model: sales − goods 30% − payroll 26% − other 6% − royalty 6% − brand fund 2% − rent $6,500. The same model as the unit-economics slide.
+            </article>
+          </div>
+          <article class="calculator-result" data-animate="up" data-delay="0.3">
+            <p class="result-kicker">Your location</p>
+            <p class="result-label">Monthly sales</p>
+            <p class="result-revenue" id="result-revenue">$74,100</p>
+            <p class="result-label result-profit-label">Owner's cash flow / mo</p>
+            <p class="result-profit" id="result-profit">$15,730</p>
+            <div class="payback-box">
+              <p>Payback on $352,500</p>
+              <strong id="result-payback">≈ 23 mo</strong>
+              <span id="result-loss-hint" hidden>at these numbers the location runs at a loss — nudge the ticket or traffic up, or let's find a stronger site</span>
+            </div>
+            <p class="result-hint">Measured from the ramp to planned sales. Your values save in this proposal — we'll walk through them on a call.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4 — Network support -->
+    <section class="art-paper support" data-nk-slide="support">
+      <div class="wrap wrap-wide">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip">Network support</p>
+          <h2 class="art-display">You're not alone: <span class="art-mark">42 locations</span> have done this</h2>
+        </header>
+        <img class="art-band support-band" src="assets/art/plates/band.webp" alt="" data-animate="up" data-delay="0.1">
+        <div class="support-grid" data-stagger="0.08" data-stagger-base="0.15">
+          <article class="support-card" data-animate="up">
+            <div class="icon-box"><svg class="ico" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <h3>Site selection &amp; buildout</h3><p>We model foot traffic and forecast sales for every space — you only sign a lease after the numbers work, then we manage the buildout.</p>
+          </article>
+          <article class="support-card" data-animate="up">
+            <div class="icon-box"><svg class="ico" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg></div>
+            <h3>3-week training academy</h3><p>Baristas, shift leads and the owner-operator: coffee craft, service standards, food safety and the books.</p>
+          </article>
+          <article class="support-card" data-animate="up">
+            <div class="icon-box"><svg class="ico" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg></div>
+            <h3>Opening team on-site</h3><p>A lead trainer works your first two weeks — dialing in the espresso, calibrating equipment and getting the crew to standard.</p>
+          </article>
+          <article class="support-card" data-animate="up">
+            <div class="icon-box"><svg class="ico" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/></svg></div>
+            <h3>Marketing playbook</h3><p>National brand campaigns plus a local grand-opening plan built for your specific location.</p>
+          </article>
+          <article class="support-card" data-animate="up">
+            <div class="icon-box"><svg class="ico" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg></div>
+            <h3>Supply chain</h3><p>House-roasted beans and dairy at network pricing — no chasing down vendors on your own.</p>
+          </article>
+          <article class="support-card" data-animate="up">
+            <div class="icon-box"><svg class="ico" viewBox="0 0 24 24"><path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M10 19v-3.96 3.15"/><path d="M7 19h5"/><rect width="6" height="10" x="16" y="12" rx="2"/></svg></div>
+            <h3>POS &amp; app, day one</h3><p>Point of sale, the loyalty app and reporting are wired up from opening — you see the location in numbers.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5 — Terms to sign on -->
+    <section class="art-field terms" data-nk-slide="terms">
+      <div class="wrap wrap-wide terms-wrap">
+        <header class="slide-head" data-animate="up">
+          <p class="art-chip">Terms to sign on</p>
+          <h2 class="art-display">Clear terms — no hidden fees</h2>
+        </header>
+        <div class="stats-grid terms-stats" data-animate="up" data-delay="0.15">
+          <article class="stat-card"><p class="stat-label">Franchise fee</p><p class="stat-value">$45,000</p><p class="stat-sub">brand, standards, training</p></article>
+          <article class="stat-card"><p class="stat-label">Royalty + brand fund</p><p class="stat-value">6% + 2%</p><p class="stat-sub">of gross sales</p></article>
+          <article class="stat-card stat-card-positive"><p class="stat-label">Total investment</p><p class="stat-value">$285k–$420k</p><p class="stat-sub">turnkey, all-in</p></article>
+        </div>
+        <article class="investment-card" data-animate="up" data-delay="0.25">
+          <p class="section-label">What the investment covers</p>
+          <div class="investment-list">
+            <div class="investment-row"><span>Buildout &amp; fixtures</span><div class="investment-track"><i style="width:49.6454%" data-animate="left" data-delay="0.4"></i></div><strong>$175,000</strong></div>
+            <div class="investment-row"><span>Espresso &amp; kitchen equipment</span><div class="investment-track"><i style="width:26.9504%" data-animate="left" data-delay="0.52"></i></div><strong>$95,000</strong></div>
+            <div class="investment-row"><span>Franchise fee</span><div class="investment-track"><i style="width:12.766%" data-animate="left" data-delay="0.64"></i></div><strong>$45,000</strong></div>
+            <div class="investment-row"><span>Inventory, training &amp; opening</span><div class="investment-track"><i style="width:10.6383%" data-animate="left" data-delay="0.76"></i></div><strong>$37,500</strong></div>
+          </div>
+          <p class="investment-note">Midpoint of the $285,000–$420,000 range; the final number depends on your space and market.</p>
+        </article>
+        <div class="steps-block" data-animate="up" data-delay="0.35">
+          <p class="section-label">Five steps to opening</p>
+          <div class="steps-grid">
+            <article class="step"><span class="art-num">1</span><div><h3>Discovery call</h3><p>30 minutes on you and the numbers</p></div></article>
+            <article class="step"><span class="art-num">2</span><div><h3>FDD review</h3><p>the disclosure document, no obligation</p></div></article>
+            <article class="step"><span class="art-num">3</span><div><h3>Discovery day</h3><p>visit HQ, meet the team, tour a location</p></div></article>
+            <article class="step"><span class="art-num">4</span><div><h3>Signing</h3><p>agreement, fee and a protected territory</p></div></article>
+            <article class="step"><span class="art-num">5</span><div><h3>Open in 90 days</h3><p>site, buildout, training and opening</p></div></article>
+          </div>
+        </div>
+        <article class="territory-note" data-animate="up" data-delay="0.42">
+          <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+          <p>Every location gets a <strong>protected territory</strong> — we won't open or license another Daybreak Coffee inside your radius.</p>
+        </article>
+        <div class="terms-footer">
+          <article class="personal-note" id="personal-note-card" data-animate="up" data-delay="0.45">
+            <div><svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M14 14a2 2 0 0 0 2-2V8h-2"/><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M8 14a2 2 0 0 0 2-2V8H8"/></svg><p>A personal note</p></div>
+            <p data-nk-text="personalNote"></p>
+          </article>
+          <article class="generic-note" id="generic-note-card" hidden data-animate="up" data-delay="0.45">
+            <p>Next step is simple: a short discovery call on your city and the numbers from the calculator — no obligation.</p>
+          </article>
+          <article class="manager-card" data-animate="up" data-delay="0.55">
+            <div class="manager-avatar" id="manager-initial">D</div>
+            <p class="manager-name" data-nk-text="managerName" data-nk-fallback="Franchise director"></p>
+            <p class="manager-role">franchising · Daybreak Coffee</p>
+            <p class="manager-contact" data-nk-text="managerContact" data-nk-hide-empty="managerContact"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="naimi-kit/kit.js" defer></script>
+  <script src="deck.js" defer></script>
+</body>
+</html>

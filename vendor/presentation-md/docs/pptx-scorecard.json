@@ -1,0 +1,170 @@
+{
+  "generated": "2026-11-27",
+  "decks": 153,
+  "slides": 2340,
+  "themes": 75,
+  "editableText": {
+    "found": 13825,
+    "total": 13825,
+    "pct": "100.0%"
+  },
+  "speakerNotes": {
+    "ok": 306,
+    "total": 306
+  },
+  "nativeCharts": {
+    "ok": 129,
+    "total": 129
+  },
+  "nativeTables": {
+    "ok": 145,
+    "total": 145
+  },
+  "layouts": [
+    {
+      "layout": "chart",
+      "slides": 129,
+      "text": "100.0%",
+      "found": 307,
+      "total": 307,
+      "flags": "none"
+    },
+    {
+      "layout": "closing",
+      "slides": 153,
+      "text": "100.0%",
+      "found": 749,
+      "total": 749,
+      "flags": "none"
+    },
+    {
+      "layout": "code",
+      "slides": 86,
+      "text": "100.0%",
+      "found": 423,
+      "total": 423,
+      "flags": "none"
+    },
+    {
+      "layout": "comparison",
+      "slides": 123,
+      "text": "100.0%",
+      "found": 1199,
+      "total": 1199,
+      "flags": "none"
+    },
+    {
+      "layout": "custom-html",
+      "slides": 76,
+      "text": "100.0%",
+      "found": 600,
+      "total": 600,
+      "flags": "approximated ×76"
+    },
+    {
+      "layout": "data-table",
+      "slides": 145,
+      "text": "100.0%",
+      "found": 2020,
+      "total": 2020,
+      "flags": "none"
+    },
+    {
+      "layout": "feature-grid",
+      "slides": 129,
+      "text": "100.0%",
+      "found": 1182,
+      "total": 1182,
+      "flags": "none"
+    },
+    {
+      "layout": "image-hero",
+      "slides": 204,
+      "text": "100.0%",
+      "found": 600,
+      "total": 600,
+      "flags": "none"
+    },
+    {
+      "layout": "logo-wall",
+      "slides": 97,
+      "text": "100.0%",
+      "found": 699,
+      "total": 699,
+      "flags": "none"
+    },
+    {
+      "layout": "metric-ring",
+      "slides": 87,
+      "text": "100.0%",
+      "found": 420,
+      "total": 420,
+      "flags": "none"
+    },
+    {
+      "layout": "quote",
+      "slides": 151,
+      "text": "100.0%",
+      "found": 296,
+      "total": 296,
+      "flags": "none"
+    },
+    {
+      "layout": "ranked-list",
+      "slides": 108,
+      "text": "100.0%",
+      "found": 1257,
+      "total": 1257,
+      "flags": "none"
+    },
+    {
+      "layout": "section",
+      "slides": 165,
+      "text": "100.0%",
+      "found": 463,
+      "total": 463,
+      "flags": "none"
+    },
+    {
+      "layout": "stat-row",
+      "slides": 157,
+      "text": "100.0%",
+      "found": 1212,
+      "total": 1212,
+      "flags": "none"
+    },
+    {
+      "layout": "streak-grid",
+      "slides": 77,
+      "text": "100.0%",
+      "found": 225,
+      "total": 225,
+      "flags": "none"
+    },
+    {
+      "layout": "timeline",
+      "slides": 120,
+      "text": "100.0%",
+      "found": 1014,
+      "total": 1014,
+      "flags": "none"
+    },
+    {
+      "layout": "title",
+      "slides": 153,
+      "text": "100.0%",
+      "found": 442,
+      "total": 442,
+      "flags": "none"
+    },
+    {
+      "layout": "two-column",
+      "slides": 180,
+      "text": "100.0%",
+      "found": 717,
+      "total": 717,
+      "flags": "none"
+    }
+  ],
+  "missing": []
+}

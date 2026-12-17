@@ -47,7 +47,8 @@
     "./video-edit": { "types": "./types/video-edit.d.ts", "default": "./src/video-edit.js" },
     "./netcode": { "types": "./types/netcode.d.ts", "default": "./src/netcode.js" },
     "./creator-tools": { "types": "./types/creator-tools.d.ts", "default": "./src/creator-tools.js" },
-    "./outreach-tools": { "types": "./types/outreach-tools.d.ts", "default": "./src/outreach-tools.js" }
+    "./outreach-tools": { "types": "./types/outreach-tools.d.ts", "default": "./src/outreach-tools.js" },
+    "./proposal-tools": { "types": "./types/proposal-tools.d.ts", "default": "./src/proposal-tools.js" }
   },
   "sideEffects": false,
   "files": [

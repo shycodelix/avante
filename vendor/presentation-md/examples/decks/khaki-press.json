@@ -1,0 +1,146 @@
+{
+  "type": "deck",
+  "meta": {
+    "title": "Khaki Press — Reader study 2026",
+    "company": "Khaki Press",
+    "description": "Research readout for Khaki Press, an independent print zine: why one in three subscribers left after Issue 05, what keeps readers, price tolerance, where copies sell, limits of the study, and ranked recommendations.",
+    "theme": "retro-zine",
+    "genre": "research"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "eyebrow": "Khaki Press · Reader study 2026 · Issues 01–07",
+      "heading": "Readers pay for the essay.",
+      "lead": "Why our print readers stay, from 1,186 replies. For the Issue 08 planning meeting.",
+      "notes": "This is a pre-read and a live deck. In the room, read the headings aloud; they carry the argument."
+    },
+    {
+      "layout": "feature-grid",
+      "eyebrow": "Answer first",
+      "heading": "Three findings: the essay keeps readers, price does not, shops sell",
+      "columns": 3,
+      "cards": [
+        { "icon": "fa-solid fa-book-open", "title": "The essay drives renewal", "body": "Readers who finish it renew at 71%, against 38% for skimmers." },
+        { "icon": "fa-solid fa-tag", "title": "Price is not the problem", "body": "At $11 an issue, 96% of readers would still buy." },
+        { "icon": "fa-solid fa-store", "title": "Shops outsell the post", "body": "Independent shops sell 58% of every print run." }
+      ]
+    },
+    {
+      "layout": "image-hero",
+      "eyebrow": "The question",
+      "heading": "One in three subscribers left after Issue 05, and we needed to know why",
+      "lead": "Subscribers fell from 2,400 to 1,610. Issue 07 won back 370. What made people leave?",
+      "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'><rect width='1600' height='900' fill='%23B8A98A'/><g transform='rotate(-1.5 800 440)' font-family='Impact,Arial Narrow,sans-serif' fill='%231A1A1A'><rect x='160' y='280' width='1280' height='300' fill='%23F4EFE6' stroke='%231A1A1A' stroke-width='4'/><text x='200' y='360' font-size='64' fill='%23008F4D'>ISSUE 05</text><text x='200' y='400' font-size='26' letter-spacing='4'>CONTENTS · MARCH 2026 · $9</text><line x1='200' y1='420' x2='560' y2='420' stroke='%231A1A1A' stroke-width='4'/><g font-family='Arial,sans-serif' font-size='24'><text x='200' y='470'>p.4  Photo essay: night buses</text><text x='200' y='510'>p.14  Playlist: tape side B</text><text x='200' y='550'>p.18  Interview: two printers</text><text x='640' y='470'>p.26  Letters</text><text x='640' y='510'>p.30  Back page comic</text></g><rect x='1000' y='320' width='400' height='220' fill='none' stroke='%23008F4D' stroke-width='6' stroke-dasharray='16 10'/><text x='1200' y='420' font-family='Arial,sans-serif' font-size='34' font-weight='700' fill='%23008F4D' text-anchor='middle'>Long essay: none</text><text x='1200' y='462' font-family='Arial,sans-serif' font-size='22' fill='%23004827' text-anchor='middle'>first issue without one</text></g></svg>",
+      "imageAlt": "Contents page of Khaki Press Issue 05 with a dashed box marking the missing long essay",
+      "notes": "Do not reveal the answer here. Show the missing box and let the room guess."
+    },
+    {
+      "layout": "stat-row",
+      "eyebrow": "Method",
+      "heading": "How we asked 2,400 current and former readers",
+      "stats": [
+        { "value": "1,186", "label": "Survey replies, 49% of everyone invited" },
+        { "value": "24", "label": "Interviews in 6 cities, Sept–Oct 2026" },
+        { "value": "7", "label": "Issues of sales and renewal records" }
+      ]
+    },
+    {
+      "layout": "section",
+      "number": "02",
+      "heading": "What we found",
+      "lead": "Three findings, each with its evidence."
+    },
+    {
+      "layout": "chart",
+      "eyebrow": "Finding 1",
+      "heading": "Readers who finish the long essay renew at nearly twice the rate",
+      "chartType": "horizontal-bar",
+      "categories": ["Finished the long essay", "Read photo essays only", "Skimmed the issue"],
+      "series": [
+        { "name": "Renewal rate (%)", "values": [71, 46, 38] }
+      ],
+      "showValues": true,
+      "lead": "Renewal rate by reading habit. Source: survey matched to renewal records, n = 1,186."
+    },
+    {
+      "layout": "quote",
+      "quote": "The essay is the reason I keep it on the shelf. Without it, Issue 05 felt like a flyer.",
+      "by": "Reader in Leeds, subscriber since Issue 01 · interview 14"
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Finding 2",
+      "heading": "Raising the price from $9 to $11 would keep 96% of readers",
+      "columns": ["Price per issue", "Would still buy", "Revenue per issue"],
+      "rows": [
+        ["$9 (today)", "100%", "$17,820"],
+        ["$11", "96%", "$20,910"],
+        ["$13", "81%", "$20,850"],
+        ["$15", "58%", "$17,230"]
+      ]
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Finding 3",
+      "heading": "Independent shops sell 58% of copies, twice the share of mail",
+      "lead": "Share of Issue 07 copies sold, by channel. Source: distributor and Stripe records.",
+      "items": [
+        { "rank": "1", "label": "Independent shops (41 stockists)", "value": "58%", "widthPct": 58 },
+        { "rank": "2", "label": "Mail subscription", "value": "27%", "widthPct": 27 },
+        { "rank": "3", "label": "Zine fairs and events", "value": "9%", "widthPct": 9 },
+        { "rank": "4", "label": "Single copies online", "value": "6%", "widthPct": 6 }
+      ]
+    },
+    {
+      "layout": "comparison",
+      "eyebrow": "What surprised us",
+      "heading": "We expected price to explain the losses, but the missing essay did",
+      "leftLabel": "What we expected",
+      "left": "The $2 rise in Issue 04 pushed readers out.\nPost delays made renewals lapse.",
+      "rightLabel": "What we found",
+      "right": "64% of readers who left named the missing essay.\nOnly 9% named the price.",
+      "emphasis": "right",
+      "notes": "This is the slide to slow down on. The team believed the price story for six months."
+    },
+    {
+      "layout": "section",
+      "number": "03",
+      "heading": "What we recommend",
+      "lead": "How sure we are, then what to do."
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Limits and confidence",
+      "heading": "City readers answered most, so treat small-town numbers as soft",
+      "columns": ["Limit", "Effect", "Confidence"],
+      "rows": [
+        ["78% of replies from 6 cities", "Small-town views under-weighted", "Medium"],
+        ["Leavers replied less (31% vs 58%)", "Reasons for leaving may skew", "Medium"],
+        ["Price answers are stated, not observed", "Real drop-off may be higher", "Low"],
+        ["Renewal link uses matched emails", "11% of replies unmatched", "High"]
+      ]
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Recommendations",
+      "heading": "Three moves, ranked by their effect on renewals",
+      "items": [
+        { "rank": "1", "label": "Run a long essay in every issue", "value": "+12 pts renewal", "widthPct": 100 },
+        { "rank": "2", "label": "Add 20 stockists in 4 new cities", "value": "+380 copies", "widthPct": 55 },
+        { "rank": "3", "label": "Raise the price to $11 from Issue 08", "value": "+$3,090 / issue", "widthPct": 40 }
+      ],
+      "notes": "The ranking is by renewal effect, not revenue. The price move earns most per issue but keeps nobody."
+    },
+    {
+      "layout": "closing",
+      "eyebrow": "Decision needed today",
+      "heading": "Keep the long essay.",
+      "lead": "Commit to one in every issue from Issue 08. It prints on 6 February 2027, so the essay needs a writer by 15 December.",
+      "actions": [
+        { "label": "Approve the essay slot", "href": "#", "style": "solid", "icon": "fa-solid fa-check" },
+        { "label": "Read the full study", "href": "#", "style": "outline", "icon": "fa-solid fa-file-lines" }
+      ]
+    }
+  ]
+}

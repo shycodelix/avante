@@ -1,0 +1,26 @@
+{
+  "name": "pitchlab",
+  "version": "1.0.0",
+  "description": "Open-source AI pitch deck generator. Describe your startup, get a .pptx in seconds.",
+  "private": true,
+  "scripts": {
+    "setup": "cd server && npm install",
+    "start": "cd server && node index.js",
+    "dev": "cd server && node --watch index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "pitch-deck",
+    "startup",
+    "ai",
+    "pptx",
+    "presentation",
+    "open-source",
+    "investor-deck",
+    "llm"
+  ],
+  "author": "YOUR_NAME",
+  "license": "MIT"
+}

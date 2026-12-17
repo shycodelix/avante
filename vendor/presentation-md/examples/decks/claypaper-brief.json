@@ -1,0 +1,247 @@
+{
+  "type": "deck",
+  "meta": {
+    "title": "Clay & Paper — why subscribers leave in month three",
+    "company": "Clay & Paper",
+    "description": "Research readout for a monthly pottery-kit subscription: three findings on month-three churn, the method, evidence for each finding, a subscriber's voice, what surprised us, limits, ranked recommendations and the decision needed.",
+    "theme": "claude",
+    "genre": "research"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "eyebrow": "Clay & Paper · Churn study · November 2026",
+      "heading": "Subscribers leave in month three because kits repeat, not price.",
+      "lead": "Findings from 1,284 survey answers, 36 interviews and 18 months of orders.",
+      "notes": "This is a readout, not a pitch. Lead with the finding and let the evidence carry it."
+    },
+    {
+      "layout": "feature-grid",
+      "eyebrow": "Answer first",
+      "heading": "Three findings explain most of the month-three drop",
+      "columns": 3,
+      "cards": [
+        {
+          "icon": "fa-solid fa-repeat",
+          "title": "Repeats push people out",
+          "body": "A repeated technique triples next-month cancellations."
+        },
+        {
+          "icon": "fa-solid fa-hourglass-half",
+          "title": "Finishing early keeps them",
+          "body": "Subscribers who finish in week one stay 11.4 months."
+        },
+        {
+          "icon": "fa-solid fa-tag",
+          "title": "Price matters less",
+          "body": "Only 14% of leavers name price as a reason."
+        }
+      ]
+    },
+    {
+      "layout": "image-hero",
+      "eyebrow": "Why it matters",
+      "heading": "Month three loses 31% of each cohort and $1.4M a year",
+      "lead": "Other months lose 6–9%. The gap costs 418 subscribers a month. What makes month three different?",
+      "image": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 900%22 width=%221600%22 height=%22900%22%3E%3Crect width=%221600%22 height=%22900%22 fill=%22%23f4f3ee%22/%3E%3Cg font-family=%22Helvetica, Arial, sans-serif%22 font-size=%2224%22 fill=%22%23141413%22%3E%3Ctext x=%22140%22 y=%22320%22%3EMonth 1 %C2%B7 Pinch pot%3C/text%3E%3Ctext x=%22480%22 y=%22320%22%3EMonth 2 %C2%B7 Coil vase%3C/text%3E%3Ctext x=%22820%22 y=%22320%22 fill=%22%23d97757%22 font-weight=%22bold%22%3EMonth 3 %C2%B7 Pinch pot again%3C/text%3E%3Ctext x=%221160%22 y=%22320%22%3EMonth 4 %C2%B7 Slab box%3C/text%3E%3C/g%3E%3Cg stroke=%22%23141413%22 stroke-width=%223%22 fill=%22%23ffffff%22%3E%3Crect x=%22140%22 y=%22340%22 width=%22300%22 height=%22140%22 rx=%2210%22/%3E%3Crect x=%22480%22 y=%22340%22 width=%22300%22 height=%22140%22 rx=%2210%22/%3E%3Crect x=%22820%22 y=%22340%22 width=%22300%22 height=%22140%22 rx=%2210%22 fill=%22%23f6dcd0%22 stroke=%22%23d97757%22 stroke-width=%225%22/%3E%3Crect x=%221160%22 y=%22340%22 width=%22300%22 height=%22140%22 rx=%2210%22/%3E%3C/g%3E%3Cg fill=%22none%22 stroke=%22%2373706a%22 stroke-width=%224%22%3E%3Cpath d=%22M180 450 q40 -90 80 0 z%22/%3E%3Cpath d=%22M520 450 h90 M525 428 h80 M530 406 h70 M535 384 h60%22/%3E%3Cpath d=%22M860 450 q40 -90 80 0 z%22 stroke=%22%23d97757%22/%3E%3Cpath d=%22M1200 380 h90 v70 h-90 z M1200 398 h90%22/%3E%3C/g%3E%3Cg font-family=%22Helvetica, Arial, sans-serif%22 font-weight=%22bold%22 text-anchor=%22end%22 font-size=%2260%22 fill=%22%236a9bcc%22%3E%3Ctext x=%22420%22 y=%22435%22%3E6%25%3C/text%3E%3Ctext x=%22760%22 y=%22435%22%3E9%25%3C/text%3E%3Ctext x=%221100%22 y=%22440%22 font-size=%2272%22 fill=%22%23d97757%22%3E31%25%3C/text%3E%3Ctext x=%221440%22 y=%22435%22%3E8%25%3C/text%3E%3C/g%3E%3Ctext x=%22140%22 y=%22520%22 font-family=%22Helvetica, Arial, sans-serif%22 font-size=%2220%22 fill=%22%2373706a%22%3EShare of each cohort cancelling that month %C2%B7 22,800 subscribers, 2025%E2%80%9326%3C/text%3E%3C/svg%3E",
+      "imageAlt": "Four kit boxes for months one to four with cancellation rates: 6%, 9%, 31% in the month the pinch pot repeats, then 8%"
+    },
+    {
+      "layout": "stat-row",
+      "eyebrow": "Method",
+      "heading": "How we studied it",
+      "stats": [
+        {
+          "value": "1,284",
+          "label": "Survey answers from leavers, Aug–Sep 2026"
+        },
+        {
+          "value": "36",
+          "label": "Interviews, 20 UK and 16 US subscribers"
+        },
+        {
+          "value": "18 mo",
+          "label": "Order history, 22,800 subscribers"
+        }
+      ]
+    },
+    {
+      "layout": "section",
+      "number": "01",
+      "heading": "What we found",
+      "lead": "Three findings, each with its evidence."
+    },
+    {
+      "layout": "chart",
+      "eyebrow": "Finding 1",
+      "heading": "A repeated technique triples next-month cancellations to 24%",
+      "chartType": "bar",
+      "categories": [
+        "New technique",
+        "Repeated technique"
+      ],
+      "series": [
+        {
+          "name": "Cancel next month (%)",
+          "values": [
+            8,
+            24
+          ]
+        }
+      ],
+      "showValues": true,
+      "lead": "Source: order data, 22,800 subscribers, Jan 2025–Jun 2026. Repeat = same core technique as an earlier kit."
+    },
+    {
+      "layout": "quote",
+      "quote": "The third box was another pinch pot. I'd already made four of them.",
+      "by": "Interview 14, UK subscriber, cancelled in month three"
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Finding 2",
+      "heading": "Subscribers who finish in week one stay 11.4 months, not 3.1",
+      "columns": [
+        "When the first kit is finished",
+        "Share of subscribers",
+        "Median tenure"
+      ],
+      "rows": [
+        [
+          "In week one",
+          "38%",
+          "11.4 months"
+        ],
+        [
+          "Later in month one",
+          "41%",
+          "7.2 months"
+        ],
+        [
+          "Never finished",
+          "21%",
+          "3.1 months"
+        ]
+      ]
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Finding 3",
+      "heading": "Price is fourth among reasons to cancel, named by 14%",
+      "lead": "Share of 1,284 leavers naming each reason; more than one allowed.",
+      "items": [
+        {
+          "rank": "1",
+          "label": "Kit repeated a technique",
+          "value": "46%",
+          "widthPct": 100
+        },
+        {
+          "rank": "2",
+          "label": "No time to finish",
+          "value": "33%",
+          "widthPct": 72
+        },
+        {
+          "rank": "3",
+          "label": "No room for finished pieces",
+          "value": "21%",
+          "widthPct": 46
+        },
+        {
+          "rank": "4",
+          "label": "Price",
+          "value": "14%",
+          "widthPct": 30
+        }
+      ]
+    },
+    {
+      "layout": "comparison",
+      "eyebrow": "What surprised us",
+      "heading": "We expected price to drive churn; repetition and time did",
+      "leftLabel": "What we expected",
+      "left": "Leavers find $34 a month too much.\nA discount in month three saves them.",
+      "rightLabel": "What we found",
+      "right": "Leavers want a new skill each month.\nA 15% discount test saved 2 points of churn; repeats cost 16.",
+      "emphasis": "right",
+      "notes": "Own the wrong guess. We ran the discount test in Q2 before this study; it is why we looked further."
+    },
+    {
+      "layout": "section",
+      "number": "02",
+      "heading": "What we should do",
+      "lead": "How sure we are, then three moves in order."
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Limits",
+      "heading": "Confidence is high for UK subscribers and medium for the US",
+      "columns": [
+        "Limit",
+        "Effect on findings",
+        "Confidence"
+      ],
+      "rows": [
+        [
+          "US is 30% of the base but 44% of interviews",
+          "US time pressure may be overstated",
+          "Medium"
+        ],
+        [
+          "Survey reaches leavers only",
+          "No view of near-leavers",
+          "Medium"
+        ],
+        [
+          "Order data covers all 22,800",
+          "Findings 1 and 2 hold",
+          "High"
+        ]
+      ]
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Recommendations",
+      "heading": "Fix the kit sequence first; it reaches 46% of leavers",
+      "items": [
+        {
+          "rank": "1",
+          "label": "No repeated technique in months 1–6",
+          "value": "46% of leavers",
+          "widthPct": 100
+        },
+        {
+          "rank": "2",
+          "label": "A 45-minute first project",
+          "value": "33%",
+          "widthPct": 72
+        },
+        {
+          "rank": "3",
+          "label": "Swap or gift finished pieces",
+          "value": "21%",
+          "widthPct": 46
+        }
+      ]
+    },
+    {
+      "layout": "closing",
+      "eyebrow": "Decision needed",
+      "heading": "Approve a no-repeat kit plan before the March box ships",
+      "lead": "Kits repeat, not price. If we act by 15 January, the March cohort gets the new sequence.",
+      "actions": [
+        {
+          "label": "Approve the kit plan",
+          "style": "solid",
+          "icon": "fa-solid fa-check"
+        },
+        {
+          "label": "Read the full study",
+          "style": "outline",
+          "icon": "fa-solid fa-file-lines"
+        }
+      ]
+    }
+  ]
+}

@@ -90,7 +90,7 @@ function seeded(seed) {
 
 test("licence gate: chunk B URLs, commits and pinned licences verify offline", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 85);
+  assert.equal(ABSORB_LINK_COUNT, 91);
   assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
   assert.match(ledger.brief, /growth-repo outreach and pipeline chunk B \(links 78–85/);
   assert.match(ledger.brief, /creator discovery and analytics chunk A \(links 71–77/);
@@ -134,8 +134,8 @@ test("licence gate: chunk B URLs, commits and pinned licences verify offline", (
 
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
-  assert.match(generated, /- Links: 85/);
-  assert.match(generated, /- Whole vendor trees: 24/);
+  assert.match(generated, /- Links: 91/);
+  assert.match(generated, /- Whole vendor trees: 30/);
   for (const repo of [TWENTY, ...VENDORED]) {
     assert.ok(generated.includes(`https://github.com/${repo.repo}`), `${repo.repo} URL is in the generated doc`);
     assert.ok(generated.includes(repo.commit), `${repo.repo} full commit is in the generated doc`);
@@ -144,7 +144,7 @@ test("licence gate: chunk B URLs, commits and pinned licences verify offline", (
 
 test("whole vendor trees: seven MIT/Apache parts keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 30);
+  assert.equal(vendorRegistry.repos.length, 36);
   for (const item of VENDORED) {
     const entry = vendorRegistry.repos.find((repo) => repo.name === item.name);
     const row = ledger.rows.find((ledgerRow) => ledgerRow.link === item.link);
@@ -167,7 +167,7 @@ test("whole vendor trees: seven MIT/Apache parts keep own licences, provenance a
   }
   assert.equal(vendorRegistry.repos.some((entry) => entry.name === "twenty" || entry.repo.endsWith("/twenty")), false);
   assert.equal(licences.entries.some((entry) => entry.source === "https://github.com/twentyhq/twenty"), false);
-  assert.equal(licences.entries.length, 75);
+  assert.equal(licences.entries.length, 81);
   for (const file of ["LICENCE.md", "LEGAL_NOTICE.md", "PRIVACY_NOTICE.md"]) {
     assert.ok(existsSync(join(ROOT, "vendor/openoutreach", file)), `openoutreach keeps ${file}`);
   }

@@ -1,0 +1,241 @@
+{
+  "type": "deck",
+  "meta": {
+    "title": "Verdure Rooftop Study 2026 — readout",
+    "company": "Verdure",
+    "description": "Research readout from Verdure Urban Lab: a two-summer study of 48 Lisbon roofs shows green roofs cut top-floor cooling energy by 23% and pay back in 9 years. Recommendation and budget decision for the city council.",
+    "theme": "emerald-editorial",
+    "genre": "research"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "eyebrow": "Verdure Urban Lab · Rooftop Study 2026 · Readout for Lisbon City Council",
+      "heading": "Green roofs cut top-floor cooling energy by 23%.",
+      "notes": "Say the finding, then the decision we want: sedum roofs on 300 council buildings in the 2027 budget."
+    },
+    {
+      "layout": "feature-grid",
+      "eyebrow": "Answer first",
+      "heading": "Green roofs save energy, cool the roof, and pay back in 9 years",
+      "columns": 3,
+      "cards": [
+        {
+          "icon": "fa-solid fa-bolt",
+          "title": "23% less cooling energy",
+          "body": "Top floors used 20.3 kWh/m² against 26.5 kWh/m² over the 2026 summer."
+        },
+        {
+          "icon": "fa-solid fa-temperature-arrow-down",
+          "title": "31 °C cooler surfaces",
+          "body": "Peak roof surface 37 °C on sedum, 68 °C on bitumen."
+        },
+        {
+          "icon": "fa-solid fa-coins",
+          "title": "9-year payback",
+          "body": "Sedum roofs at €85/m² repay through energy and membrane life."
+        }
+      ]
+    },
+    {
+      "layout": "two-column",
+      "eyebrow": "The question",
+      "heading": "Lisbon must cut building energy 30% by 2030, and roofs were untested",
+      "ratio": "1-2",
+      "body": "Council roofs cover 1.9 km², mostly bare bitumen. Nobody had measured what greening them saves in Lisbon's climate.",
+      "image": "data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201200%20900'%20font-family%3D'Manrope%2CArial%2Csans-serif'%3E%20%3Crect%20width%3D'1200'%20height%3D'900'%20fill%3D'%23F1E9D6'%2F%3E%20%3Cg%20stroke%3D'%23d8cdb2'%20stroke-width%3D'26'%20fill%3D'none'%3E%20%3Cpath%20d%3D'M0%20300C300%20280%20500%20340%201200%20250'%2F%3E%3Cpath%20d%3D'M0%20640C400%20600%20800%20700%201200%20620'%2F%3E%3Cpath%20d%3D'M380%200C400%20300%20340%20600%20420%20900'%2F%3E%3Cpath%20d%3D'M820%200C780%20300%20860%20600%20800%20900'%2F%3E%20%3C%2Fg%3E%20%3Cpath%20d%3D'M0%20820C300%20790%20700%20860%201200%20800V900H0z'%20fill%3D'%239fc8e0'%2F%3E%20%3Ctext%20x%3D'60'%20y%3D'870'%20font-size%3D'22'%20fill%3D'%230F1A5C'%20opacity%3D'.7'%3ETagus%3C%2Ftext%3E%20%3Cg%20id%3D'g'%20fill%3D'%233CD896'%20stroke%3D'%230F1A5C'%20stroke-width%3D'3'%3E%20%3Crect%20x%3D'70'%20y%3D'80'%20width%3D'70'%20height%3D'56'%2F%3E%3Crect%20x%3D'170'%20y%3D'120'%20width%3D'60'%20height%3D'60'%2F%3E%3Crect%20x%3D'250'%20y%3D'60'%20width%3D'80'%20height%3D'50'%2F%3E%20%3Crect%20x%3D'470'%20y%3D'90'%20width%3D'66'%20height%3D'60'%2F%3E%3Crect%20x%3D'580'%20y%3D'150'%20width%3D'70'%20height%3D'52'%2F%3E%3Crect%20x%3D'680'%20y%3D'70'%20width%3D'60'%20height%3D'70'%2F%3E%20%3Crect%20x%3D'900'%20y%3D'100'%20width%3D'80'%20height%3D'54'%2F%3E%3Crect%20x%3D'1010'%20y%3D'160'%20width%3D'60'%20height%3D'60'%2F%3E%3Crect%20x%3D'1090'%20y%3D'60'%20width%3D'70'%20height%3D'60'%2F%3E%20%3Crect%20x%3D'90'%20y%3D'380'%20width%3D'70'%20height%3D'60'%2F%3E%3Crect%20x%3D'200'%20y%3D'460'%20width%3D'64'%20height%3D'58'%2F%3E%3Crect%20x%3D'270'%20y%3D'370'%20width%3D'60'%20height%3D'60'%2F%3E%20%3Crect%20x%3D'480'%20y%3D'400'%20width%3D'70'%20height%3D'56'%2F%3E%3Crect%20x%3D'600'%20y%3D'470'%20width%3D'64'%20height%3D'60'%2F%3E%3Crect%20x%3D'690'%20y%3D'380'%20width%3D'60'%20height%3D'70'%2F%3E%20%3Crect%20x%3D'900'%20y%3D'420'%20width%3D'70'%20height%3D'56'%2F%3E%3Crect%20x%3D'1000'%20y%3D'360'%20width%3D'70'%20height%3D'60'%2F%3E%3Crect%20x%3D'1090'%20y%3D'470'%20width%3D'64'%20height%3D'60'%2F%3E%20%3Crect%20x%3D'100'%20y%3D'700'%20width%3D'70'%20height%3D'56'%2F%3E%3Crect%20x%3D'240'%20y%3D'690'%20width%3D'60'%20height%3D'60'%2F%3E%3Crect%20x%3D'500'%20y%3D'700'%20width%3D'70'%20height%3D'56'%2F%3E%20%3Crect%20x%3D'650'%20y%3D'720'%20width%3D'64'%20height%3D'50'%2F%3E%3Crect%20x%3D'920'%20y%3D'690'%20width%3D'70'%20height%3D'56'%2F%3E%3Crect%20x%3D'1060'%20y%3D'710'%20width%3D'64'%20height%3D'50'%2F%3E%20%3C%2Fg%3E%20%3Cg%20fill%3D'%23fff'%20stroke%3D'%230F1A5C'%20stroke-width%3D'3'%20stroke-dasharray%3D'6%205'%3E%20%3Crect%20x%3D'150'%20y%3D'200'%20width%3D'60'%20height%3D'50'%2F%3E%3Crect%20x%3D'60'%20y%3D'170'%20width%3D'60'%20height%3D'60'%2F%3E%3Crect%20x%3D'270'%20y%3D'160'%20width%3D'60'%20height%3D'60'%2F%3E%20%3Crect%20x%3D'500'%20y%3D'190'%20width%3D'60'%20height%3D'56'%2F%3E%3Crect%20x%3D'660'%20y%3D'190'%20width%3D'64'%20height%3D'50'%2F%3E%3Crect%20x%3D'560'%20y%3D'60'%20width%3D'60'%20height%3D'60'%2F%3E%20%3Crect%20x%3D'930'%20y%3D'190'%20width%3D'60'%20height%3D'60'%2F%3E%3Crect%20x%3D'1100'%20y%3D'160'%20width%3D'60'%20height%3D'60'%2F%3E%3Crect%20x%3D'980'%20y%3D'60'%20width%3D'60'%20height%3D'50'%2F%3E%20%3Crect%20x%3D'170'%20y%3D'370'%20width%3D'64'%20height%3D'60'%2F%3E%3Crect%20x%3D'80'%20y%3D'480'%20width%3D'60'%20height%3D'60'%2F%3E%3Crect%20x%3D'300'%20y%3D'470'%20width%3D'56'%20height%3D'56'%2F%3E%20%3Crect%20x%3D'560'%20y%3D'380'%20width%3D'64'%20height%3D'56'%2F%3E%3Crect%20x%3D'480'%20y%3D'490'%20width%3D'60'%20height%3D'56'%2F%3E%3Crect%20x%3D'700'%20y%3D'480'%20width%3D'56'%20height%3D'60'%2F%3E%20%3Crect%20x%3D'1000'%20y%3D'460'%20width%3D'64'%20height%3D'56'%2F%3E%3Crect%20x%3D'900'%20y%3D'510'%20width%3D'60'%20height%3D'50'%2F%3E%3Crect%20x%3D'1090'%20y%3D'380'%20width%3D'60'%20height%3D'60'%2F%3E%20%3Crect%20x%3D'60'%20y%3D'700'%20width%3D'0'%20height%3D'0'%2F%3E%3Crect%20x%3D'180'%20y%3D'710'%20width%3D'50'%20height%3D'50'%2F%3E%3Crect%20x%3D'320'%20y%3D'700'%20width%3D'60'%20height%3D'56'%2F%3E%20%3Crect%20x%3D'580'%20y%3D'720'%20width%3D'56'%20height%3D'50'%2F%3E%3Crect%20x%3D'730'%20y%3D'700'%20width%3D'60'%20height%3D'56'%2F%3E%3Crect%20x%3D'1000'%20y%3D'700'%20width%3D'50'%20height%3D'50'%2F%3E%3Crect%20x%3D'850'%20y%3D'720'%20width%3D'56'%20height%3D'50'%2F%3E%20%3C%2Fg%3E%20%3Crect%20x%3D'760'%20y%3D'560'%20width%3D'400'%20height%3D'110'%20fill%3D'%230F1A5C'%2F%3E%20%3Crect%20x%3D'784'%20y%3D'584'%20width%3D'28'%20height%3D'24'%20fill%3D'%233CD896'%2F%3E%3Ctext%20x%3D'826'%20y%3D'604'%20font-size%3D'22'%20fill%3D'%23F1E9D6'%3E24%20green%20retrofits%3C%2Ftext%3E%20%3Crect%20x%3D'784'%20y%3D'626'%20width%3D'28'%20height%3D'24'%20fill%3D'%23fff'%20stroke%3D'%23F1E9D6'%20stroke-dasharray%3D'5%204'%2F%3E%3Ctext%20x%3D'826'%20y%3D'646'%20font-size%3D'22'%20fill%3D'%23F1E9D6'%3E24%20matched%20controls%3C%2Ftext%3E%20%3C%2Fsvg%3E",
+      "imageAlt": "Map of central Lisbon showing 24 green retrofit roofs and 24 matched control roofs spread across the study area"
+    },
+    {
+      "layout": "stat-row",
+      "eyebrow": "Method",
+      "heading": "We paired 48 roofs and logged them for two summers",
+      "stats": [
+        {
+          "value": "48",
+          "label": "Roofs: 24 green retrofits, 24 matched bare controls"
+        },
+        {
+          "value": "2",
+          "label": "Summers measured, June–September 2025 and 2026"
+        },
+        {
+          "value": "1.2M",
+          "label": "Sensor readings: energy meters, surface and air probes"
+        }
+      ]
+    },
+    {
+      "layout": "image-hero",
+      "eyebrow": "Study roof 12 · Arroios · 3 August 2026, 15:00",
+      "heading": "Two roofs, one street: sedum at 37 °C, bitumen at 68 °C",
+      "lead": "The hottest afternoon of the study, measured on neighbouring buildings.",
+      "image": "data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201600%20900'%20font-family%3D'Manrope%2CArial%2Csans-serif'%3E%20%3Crect%20width%3D'1600'%20height%3D'900'%20fill%3D'%23F1E9D6'%2F%3E%20%3Ccircle%20cx%3D'1420'%20cy%3D'300'%20r%3D'60'%20fill%3D'%23f2c14e'%2F%3E%20%3Cg%20stroke%3D'%23f2c14e'%20stroke-width%3D'6'%3E%3Cpath%20d%3D'M1420%20210v-30M1420%20390v30M1330%20300h-30M1510%20300h30M1356%20236l-20-20M1484%20364l20%2020M1484%20236l20-20M1356%20364l-20%2020'%2F%3E%3C%2Fg%3E%20%3Crect%20x%3D'200'%20y%3D'430'%20width%3D'520'%20height%3D'470'%20fill%3D'%230F1A5C'%2F%3E%20%3Crect%20x%3D'780'%20y%3D'430'%20width%3D'520'%20height%3D'470'%20fill%3D'%232a3168'%2F%3E%20%3Cpath%20d%3D'M190%20430h540v-26c-40-22-70%206-100-14s-60%2010-95-8-70%2012-110-6-70%2010-120-4-80%2014-115%200z'%20fill%3D'%232DC684'%20stroke%3D'%230F1A5C'%20stroke-width%3D'4'%2F%3E%20%3Cg%20fill%3D'%233CD896'%3E%3Ccircle%20cx%3D'250'%20cy%3D'402'%20r%3D'14'%2F%3E%3Ccircle%20cx%3D'330'%20cy%3D'398'%20r%3D'12'%2F%3E%3Ccircle%20cx%3D'420'%20cy%3D'404'%20r%3D'15'%2F%3E%3Ccircle%20cx%3D'520'%20cy%3D'398'%20r%3D'12'%2F%3E%3Ccircle%20cx%3D'620'%20cy%3D'402'%20r%3D'14'%2F%3E%3Ccircle%20cx%3D'690'%20cy%3D'400'%20r%3D'11'%2F%3E%3C%2Fg%3E%20%3Crect%20x%3D'770'%20y%3D'414'%20width%3D'540'%20height%3D'18'%20fill%3D'%23111'%2F%3E%20%3Cg%20fill%3D'%23F1E9D6'%20opacity%3D'.85'%3E%20%3Crect%20x%3D'250'%20y%3D'480'%20width%3D'70'%20height%3D'60'%2F%3E%3Crect%20x%3D'360'%20y%3D'480'%20width%3D'70'%20height%3D'60'%2F%3E%3Crect%20x%3D'470'%20y%3D'480'%20width%3D'70'%20height%3D'60'%2F%3E%3Crect%20x%3D'580'%20y%3D'480'%20width%3D'70'%20height%3D'60'%2F%3E%20%3Crect%20x%3D'830'%20y%3D'480'%20width%3D'70'%20height%3D'60'%2F%3E%3Crect%20x%3D'940'%20y%3D'480'%20width%3D'70'%20height%3D'60'%2F%3E%3Crect%20x%3D'1050'%20y%3D'480'%20width%3D'70'%20height%3D'60'%2F%3E%3Crect%20x%3D'1160'%20y%3D'480'%20width%3D'70'%20height%3D'60'%2F%3E%20%3C%2Fg%3E%20%3Cg%20font-weight%3D'800'%3E%20%3Crect%20x%3D'300'%20y%3D'300'%20width%3D'320'%20height%3D'66'%20fill%3D'%230F1A5C'%2F%3E%3Ctext%20x%3D'460'%20y%3D'346'%20text-anchor%3D'middle'%20font-size%3D'36'%20fill%3D'%233CD896'%3ESedum%20%C2%B7%2037%20%C2%B0C%3C%2Ftext%3E%20%3Crect%20x%3D'860'%20y%3D'300'%20width%3D'360'%20height%3D'66'%20fill%3D'%23d9480f'%2F%3E%3Ctext%20x%3D'1040'%20y%3D'346'%20text-anchor%3D'middle'%20font-size%3D'36'%20fill%3D'%23fff'%3EBitumen%20%C2%B7%2068%20%C2%B0C%3C%2Ftext%3E%20%3C%2Fg%3E%20%3Cg%20stroke%3D'%23d9480f'%20stroke-width%3D'4'%20fill%3D'none'%20opacity%3D'.7'%3E%3Cpath%20d%3D'M960%20400c10-20-10-30%200-50M1040%20400c10-20-10-30%200-50M1120%20400c10-20-10-30%200-50'%2F%3E%3C%2Fg%3E%20%3C%2Fsvg%3E",
+      "imageAlt": "Two neighbouring buildings: the left one with a green sedum roof at 37 degrees, the right one with black bitumen at 68 degrees under the sun"
+    },
+    {
+      "layout": "chart",
+      "eyebrow": "Finding 1",
+      "heading": "Green-roof top floors used less cooling energy in every summer month",
+      "chartType": "bar",
+      "categories": [
+        "June",
+        "July",
+        "August",
+        "September"
+      ],
+      "series": [
+        {
+          "name": "Control roof (kWh/m²)",
+          "values": [
+            5.4,
+            7.3,
+            8.1,
+            5.7
+          ]
+        },
+        {
+          "name": "Green roof (kWh/m²)",
+          "values": [
+            4.1,
+            5.6,
+            6.2,
+            4.4
+          ]
+        }
+      ],
+      "showLegend": true,
+      "showValues": true,
+      "lead": "Source: smart meters on top-floor flats, 2026 summer, n = 48 roofs, 212 flats. Total 26.5 vs 20.3 kWh/m², −23%."
+    },
+    {
+      "layout": "quote",
+      "quote": "The top floor used to be unlivable in August. This year we slept without the fan.",
+      "by": "Ana Ribeiro, top-floor resident, study roof 12, Arroios"
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Finding 2",
+      "heading": "Sedum kept roof surfaces 31 °C cooler than bitumen at peak",
+      "columns": [
+        "Roof type",
+        "Peak surface",
+        "Air at 2 m",
+        "Roofs"
+      ],
+      "rows": [
+        [
+          "Bare bitumen",
+          "68 °C",
+          "39 °C",
+          "18 controls"
+        ],
+        [
+          "White membrane",
+          "44 °C",
+          "36 °C",
+          "6 controls"
+        ],
+        [
+          "Sedum green roof",
+          "37 °C",
+          "33 °C",
+          "24 retrofits"
+        ]
+      ]
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Finding 3",
+      "heading": "Light sedum roofs pay back fastest, in 9 years",
+      "lead": "Payback years at 2026 install prices and energy tariffs. Lower is better.",
+      "items": [
+        {
+          "rank": "1",
+          "label": "Sedum, extensive · €85/m²",
+          "value": "9 yrs",
+          "widthPct": 41
+        },
+        {
+          "rank": "2",
+          "label": "Semi-intensive · €140/m²",
+          "value": "14 yrs",
+          "widthPct": 64
+        },
+        {
+          "rank": "3",
+          "label": "Roof garden · €260/m²",
+          "value": "22 yrs",
+          "widthPct": 100
+        }
+      ]
+    },
+    {
+      "layout": "comparison",
+      "eyebrow": "What surprised us",
+      "heading": "We expected rainwater gains to lead; heat savings were twice as large",
+      "leftLabel": "Expected",
+      "left": "Stormwater: the main benefit.\nEnergy: a small bonus.\nPayback: 15+ years.",
+      "rightLabel": "Found",
+      "right": "Energy: 64% of the total value.\nStormwater: 31%.\nPayback: 9 years for sedum.",
+      "emphasis": "right"
+    },
+    {
+      "layout": "section",
+      "heading": "What it means for the 2027 budget",
+      "lead": "Limits first, then three ranked recommendations."
+    },
+    {
+      "layout": "two-column",
+      "eyebrow": "Limits",
+      "heading": "Confidence is high on energy and medium on payback",
+      "ratio": "3-2",
+      "body": "Two summers only; a hotter or cooler year moves the result by ±4 points.\nAll roofs were flat and under 1,200 m².\nPayback assumes 2026 tariffs held for 20 years.",
+      "aside": "High confidence: the 23% energy cut. Medium: the 9-year payback."
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Recommendations",
+      "heading": "Start with 300 council roofs, then change the building code",
+      "items": [
+        {
+          "rank": "1",
+          "label": "Sedum on 300 council roofs, 2027 budget",
+          "value": "€14.0M",
+          "widthPct": 100
+        },
+        {
+          "rank": "2",
+          "label": "Require green or white flat roofs from 2028",
+          "value": "code change",
+          "widthPct": 70
+        },
+        {
+          "rank": "3",
+          "label": "White membranes where roofs cannot carry soil",
+          "value": "€2.1M",
+          "widthPct": 40
+        }
+      ],
+      "notes": "Recommendation 1 is the only one that needs money this year. 300 roofs × 550 m² × €85 = €14.0M."
+    },
+    {
+      "layout": "closing",
+      "eyebrow": "Decision needed · budget committee, 15 January 2027",
+      "heading": "Fund €14.0M for green roofs and cut cooling energy 23%.",
+      "lead": "Approve recommendation 1 and works start on the first 40 roofs in April.",
+      "actions": [
+        {
+          "label": "Approve the roof budget",
+          "style": "solid",
+          "icon": "fa-solid fa-check"
+        },
+        {
+          "label": "Read the full study",
+          "style": "outline",
+          "icon": "fa-solid fa-book-open"
+        }
+      ]
+    }
+  ]
+}

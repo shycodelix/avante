@@ -1,0 +1,194 @@
+/* service-configurator — an interactive price list dressed in the "clay-3d" art pack.
+   Tokens, placement classes (.art-cover / .art-paper / .art-field / .art-plate /
+   .art-spot) and devices (.art-display / .art-mark / .art-chip) come from
+   assets/art/theme.css; this file only lays out the deck's own blocks — the service
+   cards, the running total, the estimate — and colors them through the pack's tokens.
+   Rhythm `bookends` on three slides: loud cover where the pack's shelf of clay objects
+   runs under the headline — the menu of services you pick from · quiet configurator on
+   the pack's paper with one spot · loud estimate on the coral .art-field. */
+
+/* Deck-local pastels of the clay palette — the pack ships ink / paper / accent only. */
+:root {
+  --deck-mint: #cfeee0;
+  --deck-mint-ink: #b8e6d2;
+  --deck-shadow: rgba(31, 41, 55, 0.5);
+  --deck-field-card: rgba(255, 255, 255, 0.17);
+  --deck-field-edge: rgba(255, 255, 255, 0.32);
+  --deck-field-soft: rgba(255, 255, 255, 0.92);
+}
+
+/* --------------------------------------------------------------- slide shell */
+section {
+  position: relative;
+  min-height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--nk-surface);
+  color: var(--nk-ink);
+  padding-bottom: 96px;
+}
+.wrap { position: relative; z-index: 2; width: 100%; max-width: 1160px; margin: 0 auto; padding: 40px 40px 0; }
+/* The UA centers button text; every service picker in this deck is a left-aligned card. */
+button { text-align: left; }
+/* Both content slides center their block on the substrate — no dead half-screen. */
+section.art-paper, section.art-field { display: flex; align-items: center; }
+.ico {
+  width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.ico-sm { width: 16px; height: 16px; }
+/* Chips stay compact in grid heads and flex columns alike. */
+.art-chip { align-self: flex-start; justify-self: start; }
+
+/* Shared head of the two content slides. */
+.slide-head { display: grid; gap: 12px; max-width: 900px; margin-bottom: 24px; }
+.slide-head h2 { font-size: clamp(28px, 3.2vw, 44px); }
+.slide-head .sub { max-width: 640px; font-size: 15px; line-height: 22px; color: var(--nk-ink-soft); }
+
+/* ---- Slide 1: cover (loud) ---------------------------------------------- */
+/* The pitch stacks on the paper and the shelf of objects closes the frame under it. */
+section.cover { min-height: 100vh; display: flex; flex-direction: column; align-items: stretch; }
+/* The shelf runs wider than the frame and is clipped on the right, so the rocket that
+   ends the row is saved for the closing slide. Height tracks the width, not the
+   viewport height: the objects sit in the lower third and a vh-driven box crops them.
+   An <img> is a replaced element — give the box both sides or object-position is moot. */
+.cover-shelf {
+  flex: none; width: 118%; max-width: none; height: clamp(168px, 17vw, 300px);
+  object-fit: cover; object-position: left 86%;
+}
+.cover-wrap {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+  flex: 1; min-height: 0; width: 100%; max-width: 1400px; margin: 0 auto;
+  padding: 28px clamp(24px, 3.4vw, 56px) 10px;
+}
+/* The swipe hint sits at top: 80px on phones and the panel button at the right. */
+.cover-top { display: flex; flex-wrap: wrap; gap: 10px; padding-right: 76px; }
+.cover-top .art-chip { display: inline-flex; align-items: center; gap: 8px; }
+.cover-top .ico { width: 14px; height: 14px; }
+.cover-main { display: flex; flex-direction: column; justify-content: center; flex: 1; max-width: 1000px; }
+/* Display size follows both axes so a long client name still clears the shelf. */
+.cover h1 { font-size: clamp(34px, min(5vw, 7.6vh), 72px); }
+.cover .lead { margin-top: 18px; max-width: 620px; font-size: 17px; line-height: 26px; color: var(--nk-ink-soft); }
+/* The three "how it works" cards read as one row above the shelf. */
+.how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.how-card {
+  display: flex; align-items: center; gap: 14px;
+  border-radius: 18px; background: var(--nk-card); padding: 13px 18px;
+  box-shadow: 0 18px 34px -28px var(--deck-shadow);
+}
+.how-card .ico { color: var(--art-accent); }
+.how-card p { font-size: 14px; line-height: 20px; color: var(--nk-ink-soft); }
+
+/* ---- Slide 2: configurator (quiet — the interactive is the slide) -------- */
+/* The chart spot lives in the outer margin, clear of the head and of the grid. */
+.spot-chart { top: 128px; right: 2.2%; width: clamp(64px, 6.4vw, 106px); }
+.services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.service-card {
+  position: relative; border-radius: 22px; border: 2px solid transparent;
+  background: var(--nk-card); padding: 18px 20px 20px;
+  box-shadow: 0 18px 36px -28px var(--deck-shadow);
+  transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.service-card:hover { transform: translateY(-2px); }
+.service-card[aria-pressed='true'] { border-color: var(--art-accent); box-shadow: 0 22px 44px -22px rgba(255, 107, 74, 0.5); }
+.service-mark {
+  position: absolute; top: 16px; right: 16px; display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 999px;
+  background: var(--art-paper); color: var(--nk-ink-faint);
+  transition: background 0.18s, color 0.18s;
+}
+.service-mark .ico { width: 15px; height: 15px; }
+.service-card[aria-pressed='true'] .service-mark { background: var(--art-accent); color: #fff; }
+.service-card .mark-check { display: none; }
+.service-card[aria-pressed='true'] .mark-check { display: block; }
+.service-card[aria-pressed='true'] .mark-plus { display: none; }
+.service-icon { width: 26px; height: 26px; margin-bottom: 12px; color: var(--nk-ink-faint); }
+.service-card[aria-pressed='true'] .service-icon { color: var(--art-accent); }
+.service-card h3 { padding-right: 34px; font-family: var(--nk-font-display); font-size: 17px; line-height: 23px; font-weight: 800; letter-spacing: -0.01em; }
+.service-card > p { margin-top: 6px; font-size: 12.5px; line-height: 19px; color: var(--nk-ink-soft); }
+.service-meta { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.service-meta strong { font-family: var(--nk-font-display); font-size: 19px; line-height: 26px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.service-meta > span { font-size: 12px; line-height: 16px; color: var(--nk-ink-faint); white-space: nowrap; }
+.service-note { font-size: 11px; line-height: 14px; color: var(--nk-ink-faint); }
+
+.config-total {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  margin-top: 20px; border-radius: 22px; background: var(--nk-card); padding: 16px 26px;
+  box-shadow: 0 20px 40px -28px var(--deck-shadow);
+}
+.config-total > p:first-child { font-size: 14px; line-height: 20px; color: var(--nk-ink-soft); }
+.config-total strong { font-weight: 800; color: var(--nk-ink); }
+.discount-chip {
+  display: inline-block; margin-left: 10px; border-radius: 999px;
+  background: var(--deck-mint); color: var(--art-ink); padding: 3px 12px;
+  font-size: 12px; line-height: 16px; font-weight: 700;
+}
+.config-total > p:last-child { text-align: right; }
+#config-total {
+  font-family: var(--nk-font-display); font-size: clamp(24px, 2.3vw, 32px); line-height: 1.1;
+  font-weight: 800; letter-spacing: -0.02em; color: var(--art-accent); font-variant-numeric: tabular-nums;
+}
+.total-cadence { margin-left: 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--nk-ink-faint); }
+
+/* ---- Slide 3: estimate (loud — the pack's coral field) ------------------- */
+/* The rocket rests in the empty left margin, below the estimate sheet. */
+.spot-rocket { left: 2.6%; bottom: 132px; width: clamp(92px, 9vw, 148px); }
+.summary .art-mark { color: var(--deck-mint); }
+.summary .slide-head .sub { color: rgba(255, 255, 255, 0.86); }
+.summary-grid { display: grid; grid-template-columns: 1.32fr 1fr; align-items: start; gap: 20px; }
+/* The estimate is a printed sheet lying on the coral field. */
+.estimate-card {
+  border-radius: 24px; background: var(--nk-card); color: var(--nk-ink); padding: 22px 26px;
+  box-shadow: 0 30px 60px -30px rgba(31, 41, 55, 0.7);
+}
+.estimate-title { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 12px; line-height: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--nk-ink-faint); }
+.estimate-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--nk-edge); }
+.estimate-line.is-first { border-top: 0; }
+.estimate-line > span { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; }
+.estimate-line .ico { width: 16px; height: 16px; color: var(--art-accent); }
+.estimate-line strong { font-size: 14px; line-height: 20px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.estimate-totals { margin-top: 12px; border-top: 2px dashed var(--nk-edge); padding-top: 12px; font-size: 14px; line-height: 20px; }
+.estimate-totals > div { display: flex; justify-content: space-between; gap: 16px; }
+.estimate-totals > div + div { margin-top: 6px; }
+.estimate-totals > div:not(.grand-total):not(.discount-row) { color: var(--nk-ink-soft); }
+.estimate-totals .discount-row { color: var(--nk-positive-ink); font-weight: 600; }
+.estimate-totals .grand-total { padding-top: 4px; font-family: var(--nk-font-display); font-size: 18px; line-height: 26px; font-weight: 800; }
+/* tabular-nums goes on the amounts, but NOT on the "Bundle discount (5%)" label. */
+.estimate-totals > div > span:last-child { font-variant-numeric: tabular-nums; }
+
+.summary-side { display: grid; gap: 14px; }
+.stat-card { border-radius: 22px; border: 1px solid var(--deck-field-edge); background: var(--deck-field-card); padding: 16px 20px; }
+.stat-card > p { font-size: 11px; line-height: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--deck-field-soft); }
+.stat-card > strong { display: block; margin-top: 6px; font-family: var(--nk-font-display); font-size: 26px; line-height: 32px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat-card > span { display: block; margin-top: 4px; font-size: 13px; line-height: 19px; color: var(--deck-field-soft); }
+/* The running total is the one number that matters — it gets its own white card. */
+.stat-accent { border-color: transparent; background: var(--nk-card); box-shadow: 0 24px 48px -26px rgba(31, 41, 55, 0.7); }
+.stat-accent > p { color: var(--nk-ink-faint); }
+.stat-accent > strong { font-size: clamp(30px, 2.8vw, 40px); line-height: 1.1; color: var(--art-accent); }
+.stat-accent > span { color: var(--nk-ink-faint); }
+.discount-tip { display: flex; align-items: flex-start; gap: 12px; border-radius: 22px; background: var(--deck-mint); color: var(--art-ink); padding: 16px 20px; }
+.discount-tip .ico { margin-top: 2px; }
+.discount-tip p { font-size: 13.5px; line-height: 20px; }
+.save-note { padding: 0 6px; font-size: 12px; line-height: 18px; color: rgba(255, 255, 255, 0.85); }
+.empty-state { border-radius: 22px; background: var(--nk-card); color: var(--nk-ink-soft); padding: 20px 24px; font-size: 14px; line-height: 20px; box-shadow: 0 24px 48px -26px rgba(31, 41, 55, 0.7); }
+
+/* --------------------------------------------------------------- responsive */
+@media (max-width: 900px) {
+  .wrap { padding-left: 24px; padding-right: 24px; }
+  .cover-wrap { padding: 26px 24px 20px; }
+  .cover-main { max-width: none; }
+  /* The engine draws the swipe hint at top: 80px — the headline starts below it. */
+  .cover-main { flex: none; margin-top: 64px; }
+  .how-grid { grid-template-columns: 1fr; gap: 10px; }
+  .services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  /* A phone-width frame would shrink the objects to specks — crop the shelf to the
+     first few instead of fitting the whole row. */
+  .cover-shelf { width: 167%; height: clamp(120px, 34vw, 200px); object-position: left 88%; }
+  .services-grid { grid-template-columns: 1fr; }
+  .spot-chart { top: auto; bottom: 18px; right: 16px; }
+  .spot-rocket { left: auto; right: 16px; bottom: 18px; }
+  .config-total > p:last-child { text-align: left; }
+}

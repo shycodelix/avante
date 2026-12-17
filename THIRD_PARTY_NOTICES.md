@@ -565,6 +565,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 9de55ee581bffffa08ae91f378b9bc0b08d518d8 under vendor/fishnet, including LICENSE.md, NOTICE and THIRD PARTY NOTICE.md. Networking ideas are reimplemented independently in netcode.js; no vendor code is copied into Avante MIT source.
 
+### FluidForm-ai/fluiddocs-deck-builder
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/FluidForm-ai/fluiddocs-deck-builder/cf389f8694b01e8d55350afb5497b1961283b5c7/LICENSE
+- Source: https://github.com/FluidForm-ai/fluiddocs-deck-builder
+- Copyright: Copyright (c) 2026 FluidForm AI
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at cf389f8694b01e8d55350afb5497b1961283b5c7 under vendor/fluiddocs-deck-builder. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
+
 ### Free Claude Code
 
 - Licence: AGPL-3.0-only
@@ -604,6 +614,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Vendored whole at commit 3a33ea7191a9cece395eb572ee6136643b3c2a80 in vendor/infinigen with its BSD-3-Clause LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Blender not installed, build skipped; submodules not fetched. No file copied into Avante MIT source.
+
+### isatimur/presentation-md
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/isatimur/presentation-md/4f9edcc9d0fcf46b15cccdb64314d80c0fe11ee3/LICENSE
+- Source: https://github.com/isatimur/presentation-md
+- Copyright: Copyright (c) 2026 Timur Isachenko
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 4f9edcc9d0fcf46b15cccdb64314d80c0fe11ee3 under vendor/presentation-md. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
 
 ### krayin/laravel-crm
 
@@ -654,6 +674,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Whole opt-in tree at ff17fbdad17dd9229a9fb1e1ffd7ee58ce33e1f8 under vendor/mirror. Unity networking ideas are reimplemented independently in netcode.js; no vendor code is copied into Avante MIT source.
+
+### NaimiAI/presentation-kit
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/NaimiAI/presentation-kit/e4af50fc46542dee861ab8ba667d33e9b55bfc00/LICENSE
+- Source: https://github.com/NaimiAI/presentation-kit
+- Copyright: Copyright (c) 2026 Naimi
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at e4af50fc46542dee861ab8ba667d33e9b55bfc00 under vendor/presentation-kit. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
 
 ### Open Clipper
 
@@ -715,6 +745,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-15
 - Note: Vendored whole at commit 1b5021d36951569071ca31449fc2fdee9e3de4ae in vendor/pentest-builder with its GPL-3.0 LICENSE and AVANTE-PROVENANCE.md. Copyleft: it stays whole under vendor/, starts enabled with an explicit off switch, and no file from it enters or mixes with Avante MIT source.
 
+### presenton/presenton
+
+- Licence: Apache-2.0
+- Licence text: https://raw.githubusercontent.com/presenton/presenton/607944d4594112b339018805ebde073e2ed5be93/LICENSE
+- Source: https://github.com/presenton/presenton
+- Copyright: Presenton contributors
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 607944d4594112b339018805ebde073e2ed5be93 under vendor/presenton. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
+
 ### riffusion/riffusion-hobby
 
 - Licence: MIT
@@ -745,6 +785,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (MCP job shape, per-clip fix pattern). Ideas only; no code copied.
 
+### SlideSpeak/slide-design-skill
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/SlideSpeak/slide-design-skill/5e87d8ae71f6306e0c88f4910e6c09114581d91b/LICENSE
+- Source: https://github.com/SlideSpeak/slide-design-skill
+- Copyright: Copyright (c) 2026 SlideSpeak
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 5e87d8ae71f6306e0c88f4910e6c09114581d91b under vendor/slide-design-skill. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
+
 ### suno-ai/bark
 
 - Licence: MIT
@@ -764,6 +814,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Vendored whole at commit 24b9bbd810c822295f64349f0c29024b8bb4edf5 in vendor/unity-mcp with its Apache-2.0 LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET toolchain not installed, build skipped. Tool shape only; no file copied into Avante MIT source.
+
+### zwayth/pitchlab
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/zwayth/pitchlab/ff703852b54651cb7b11b8137ca1d92945df6477/LICENSE
+- Source: https://github.com/zwayth/pitchlab
+- Copyright: Copyright (c) 2025 YOUR_NAME
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at ff703852b54651cb7b11b8137ca1d92945df6477 under vendor/pitchlab. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
 
 ## Full licence texts that travel with the files
 

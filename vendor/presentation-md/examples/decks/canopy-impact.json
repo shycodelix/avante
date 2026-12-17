@@ -1,0 +1,150 @@
+{
+  "type": "deck",
+  "meta": {
+    "title": "Canopy — 2026 reforestation impact study",
+    "company": "Canopy",
+    "description": "Research readout of Canopy's five-year reforestation study across 9 sites and 412 plots: native mixes versus plantations, stream cooling, crew effects, limits and a $4.2M recommendation.",
+    "theme": "grove",
+    "genre": "research"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "eyebrow": "Canopy · 2026 impact study · Trustees, 9 December 2026",
+      "heading": "Native forest stands grew back 64% more canopy than plantations.",
+      "lead": "Five years, 18,000 acres, nine partner sites.",
+      "notes": "Lead with the number. The trustees decide the 2027 budget at the end of this session."
+    },
+    {
+      "layout": "feature-grid",
+      "eyebrow": "Answer first",
+      "heading": "Three findings change where the next $4.2M should go",
+      "columns": 3,
+      "cards": [
+        { "icon": "fa-solid fa-tree", "title": "Native mixes win", "body": "64% more canopy cover than single-species plots by year five." },
+        { "icon": "fa-solid fa-water", "title": "Shade cools streams", "body": "Restored catchments ran 2.1°C cooler in August." },
+        { "icon": "fa-solid fa-people-group", "title": "Local crews keep trees alive", "body": "91% sapling survival, against 58% for contractors." }
+      ],
+      "notes": "If time runs short, these three cards are the whole study."
+    },
+    {
+      "layout": "two-column",
+      "eyebrow": "The question",
+      "heading": "We tested whether cheap single-species planting is a false saving",
+      "ratio": "3-2",
+      "body": "Plantations cost $1,900 per acre, native mixes $2,600. Most funders pick the cheaper option and count trees planted, not canopy that survives.",
+      "aside": "If native mixes return more canopy per dollar, our planting rule should change in 2027."
+    },
+    {
+      "layout": "stat-row",
+      "eyebrow": "Method",
+      "heading": "We measured 412 plots on nine sites over five years",
+      "stats": [
+        { "value": "9", "label": "Partner sites, 18,000 acres in three basins" },
+        { "value": "5 yrs", "label": "Spring 2021 to spring 2026" },
+        { "value": "412", "label": "Plots surveyed by drone and on foot" }
+      ]
+    },
+    {
+      "layout": "image-hero",
+      "eyebrow": "Where",
+      "heading": "Nine sites span the Sauk, Skagit and Nooksack river basins",
+      "lead": "Each site paired native and single-species plots on the same slope.",
+      "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 440'><rect width='1600' height='440' fill='%23192B1B'/><g fill='none' stroke='%231E3221' stroke-width='2'><path d='M0 120 C300 90 600 160 900 120 S1400 90 1600 130'/><path d='M0 200 C300 170 600 240 900 200 S1400 170 1600 210'/><path d='M0 280 C300 250 600 320 900 280 S1400 250 1600 290'/><path d='M0 360 C300 330 600 400 900 360 S1400 330 1600 370'/></g><g fill='none' stroke='%23E8E4D6' stroke-linecap='round' opacity='0.75'><path d='M180 110 C330 150 380 230 560 250 S860 300 1000 340' stroke-width='5'/><path d='M420 80 C470 140 520 180 560 250' stroke-width='3'/><path d='M640 90 C760 160 900 170 1060 190 S1340 230 1460 300' stroke-width='5'/><path d='M1100 90 C1120 140 1090 170 1060 190' stroke-width='3'/><path d='M260 300 C420 300 520 330 700 350' stroke-width='4'/></g><g font-family='serif' font-style='italic' font-size='26' fill='%23D4CFBF'><text x='200' y='95'>Nooksack</text><text x='700' y='80'>Skagit</text><text x='260' y='335'>Sauk</text></g><g fill='%23C8524A' stroke='%23192B1B' stroke-width='3'><circle cx='330' cy='150' r='13'/><circle cx='470' cy='205' r='13'/><circle cx='600' cy='262' r='13'/><circle cx='820' cy='160' r='13'/><circle cx='980' cy='182' r='13'/><circle cx='1210' cy='210' r='13'/><circle cx='1380' cy='262' r='13'/><circle cx='420' cy='305' r='13'/><circle cx='620' cy='342' r='13'/></g><g font-family='sans-serif' font-size='16' fill='%23989c8d'><text x='1180' y='380'>● partner site · 9 sites · 18,000 acres</text></g><g stroke='%23D4CFBF' stroke-width='2'><line x1='1380' y1='100' x2='1380' y2='60'/><path d='M1372 72 L1380 56 L1388 72' fill='%23D4CFBF'/></g><text x='1373' y='122' font-family='sans-serif' font-size='16' fill='%23D4CFBF'>N</text></svg>",
+      "imageAlt": "Map of three river basins, Nooksack, Skagit and Sauk, with nine rust-coloured dots marking the partner sites."
+    },
+    {
+      "layout": "chart",
+      "eyebrow": "Finding 1 · Canopy",
+      "heading": "Native mixes reached 59% canopy cover by year five, plantations 36%",
+      "chartType": "line",
+      "categories": ["Year 1", "Year 2", "Year 3", "Year 4", "Year 5"],
+      "series": [
+        { "name": "Native mix (% cover)", "values": [8, 19, 33, 47, 59] },
+        { "name": "Single species (% cover)", "values": [6, 13, 22, 30, 36] }
+      ],
+      "showLegend": true,
+      "showValues": true,
+      "lead": "Source: drone canopy survey, 412 plots, 2021–2026. 59% vs 36% is 64% more cover."
+    },
+    {
+      "layout": "quote",
+      "quote": "The mixed plots shaded the creek by year three. The pine rows never did.",
+      "by": "Lena Ortiz · Crew lead, Upper Sauk site"
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Finding 2 · Water",
+      "heading": "Streams in restored catchments ran 2.1°C cooler in August",
+      "columns": ["Catchment", "Restored", "Unrestored", "Difference"],
+      "rows": [
+        ["Sauk", "14.2°C", "16.5°C", "−2.3°C"],
+        ["Skagit", "13.8°C", "15.9°C", "−2.1°C"],
+        ["Nooksack", "15.1°C", "17.0°C", "−1.9°C"],
+        ["Mean", "14.4°C", "16.5°C", "−2.1°C"]
+      ]
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Finding 3 · People",
+      "heading": "Sites led by local crews kept 91% of saplings alive",
+      "lead": "Five-year sapling survival by who ran the site. Source: ground counts, 412 plots.",
+      "items": [
+        { "rank": "1", "label": "Local crew, 3+ years on site", "value": "91%", "widthPct": 91 },
+        { "rank": "2", "label": "Partner NGO staff", "value": "74%", "widthPct": 74 },
+        { "rank": "3", "label": "Seasonal contractor", "value": "58%", "widthPct": 58 }
+      ]
+    },
+    {
+      "layout": "comparison",
+      "eyebrow": "What surprised us",
+      "heading": "We expected budget to decide survival; crew tenure did instead",
+      "leftLabel": "Expected",
+      "left": "Higher spend per acre, higher survival.\nIrrigation would matter most.",
+      "rightLabel": "Found",
+      "right": "Spend explained little once crews were stable.\nCrews with 3+ years lost a third as many saplings.",
+      "emphasis": "right",
+      "notes": "This is the finding trustees will question. The crew data is not randomised; say so before they ask."
+    },
+    {
+      "layout": "section",
+      "number": "03",
+      "heading": "How sure we are, and what we would change",
+      "lead": "Confidence first, then three ranked moves."
+    },
+    {
+      "layout": "data-table",
+      "eyebrow": "Limits",
+      "heading": "Our evidence is strong on canopy and weakest on birds",
+      "columns": ["Claim", "Confidence", "Why"],
+      "rows": [
+        ["Canopy gain", "High", "412 plots, drone and ground"],
+        ["Stream cooling", "Medium", "3 catchments, 2 summers"],
+        ["Crew effect", "Medium", "Observed, not randomised"],
+        ["Bird diversity", "Low", "One season of counts"]
+      ]
+    },
+    {
+      "layout": "ranked-list",
+      "eyebrow": "Recommendations",
+      "heading": "Put the 2027 budget into native mixes run by local crews",
+      "lead": "Ranked by canopy gained per dollar. Total $4.2M.",
+      "items": [
+        { "rank": "1", "label": "Plant only native mixes on new sites", "value": "$2.6M", "widthPct": 62 },
+        { "rank": "2", "label": "Fund 6 local crew leads for 3 years", "value": "$1.1M", "widthPct": 26 },
+        { "rank": "3", "label": "Add stream sensors in 6 catchments", "value": "$0.5M", "widthPct": 12 }
+      ],
+      "notes": "Ask for the vote on all three together; they depend on each other."
+    },
+    {
+      "layout": "closing",
+      "eyebrow": "Decision for the trustees",
+      "heading": "Fund native forests and local crews with the 2027 $4.2M",
+      "lead": "Approve today and planting starts on the Sauk site in March.",
+      "actions": [
+        { "label": "Approve the 2027 plan", "href": "#", "style": "solid", "icon": "fa-solid fa-check" },
+        { "label": "Read the full study", "href": "#", "style": "outline", "icon": "fa-solid fa-file-lines" }
+      ]
+    }
+  ]
+}
