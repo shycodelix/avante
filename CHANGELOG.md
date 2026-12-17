@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- audit 3D/audio repos and make helio reference-only (b2bc4ff)
 - structured lessons, stale review and approval-gated self-improvement (c26a7b0)
 - sunset repo sync paths and prove local video path (af44413)
 - sync Andy's rules into Ava and load them on every turn (37a46be)
@@ -261,6 +262,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0e1ef3f)
 - rebuild the avante engine (4fcf1fa)
 - rebuild the avante engine (c2a93ed)
 - rebuild the avante engine (ef2992e)
@@ -836,6 +838,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- complete R-136 with patch set (0ae79b6)
 - claim R-136 for 3D/audio absorb audit (620fa8e)
 - refresh R-135 sha and patch head after rebase (03c1f60)
 - complete R-135 with patch set (7325eed)
@@ -911,4 +914,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1353 commits scanned -->
+<!-- 1356 commits scanned -->
