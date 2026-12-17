@@ -261,6 +261,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4fcf1fa)
 - rebuild the avante engine (c2a93ed)
 - rebuild the avante engine (ef2992e)
 - rebuild the avante engine (6484171)
@@ -835,6 +836,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-136 for 3D/audio absorb audit (620fa8e)
 - refresh R-135 sha and patch head after rebase (03c1f60)
 - complete R-135 with patch set (7325eed)
 - claim R-135 for Ava self-developing pass 2 (fe9aac1)
@@ -909,4 +911,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1351 commits scanned -->
+<!-- 1353 commits scanned -->
