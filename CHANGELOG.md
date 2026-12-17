@@ -262,6 +262,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a0044c6)
 - rebuild the avante engine (0e1ef3f)
 - rebuild the avante engine (4fcf1fa)
 - rebuild the avante engine (c2a93ed)
@@ -838,6 +839,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-137 for clip pipeline metrics (6b5e90b)
 - complete R-136 with patch set (0ae79b6)
 - claim R-136 for 3D/audio absorb audit (620fa8e)
 - refresh R-135 sha and patch head after rebase (03c1f60)
@@ -914,4 +916,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1356 commits scanned -->
+<!-- 1358 commits scanned -->
