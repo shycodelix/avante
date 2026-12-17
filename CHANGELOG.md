@@ -256,6 +256,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (695472f)
 - rebuild the avante engine (8d7292d)
 - rebuild the avante engine (890f1d4)
 - rebuild the avante engine (5bace2d)
@@ -819,6 +820,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-132 Tobi method in engine and Ava skills (a524d23)
 - complete R-131 web design absorb pass (75f50cc)
 - claim R-131 web design sites absorb pass (490e82b)
 - complete R-130 growth-repo absorb chunk C (d23af37)
@@ -883,4 +885,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1325 commits scanned -->
+<!-- 1327 commits scanned -->
