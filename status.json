@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "0.4.0",
   "engine": {
-    "head": "998042970",
-    "subject": "feat(clipfarm): sunset repo sync paths and prove local video path"
+    "head": "7fbe25e3d",
+    "subject": "chore(tracker): complete R-134 clipfarm sunset check"
   },
   "run": {
     "last": ""
@@ -83,7 +83,7 @@
       "next": ""
     }
   ],
-  "generated": "2026-12-17T07:03:22.140Z",
+  "generated": "2026-12-17T07:06:15.254Z",
   "thread": [
     {
       "who": "andy",
