@@ -38,6 +38,8 @@ const PROVENANCE_FILES = new Set([
   "registry/clipfarm-vendor.json",
   "scripts/notices.mjs",
   "scripts/test-clipfarm-vendor.mjs",
+  "scripts/check-clipfarm-sunset.mjs",
+  "scripts/test-clipfarm-sunset.mjs",
 ]);
 const PROVENANCE_PREFIXES = ["vendor/", "patches/", "packages/avante-embedded/", "briefs/", "memory/"];
 const REPO_POINTER = /shycodelix\/clipfarm|github\.com\/shycodelix\/clipfarm|avante-relock/i;
