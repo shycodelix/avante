@@ -256,6 +256,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8d7292d)
 - rebuild the avante engine (890f1d4)
 - rebuild the avante engine (5bace2d)
 - rebuild the avante engine (25e486e)
@@ -818,6 +819,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- complete R-131 web design absorb pass (75f50cc)
 - claim R-131 web design sites absorb pass (490e82b)
 - complete R-130 growth-repo absorb chunk C (d23af37)
 - claim R-130 growth-repo absorb chunk C (3c7b743)
@@ -881,4 +883,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1323 commits scanned -->
+<!-- 1325 commits scanned -->
