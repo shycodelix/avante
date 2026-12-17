@@ -10,6 +10,7 @@ licence: MIT
 Use when a small game or playable scene needs to go from idea to shipped clip.
 
 For any screen or UI inside the game, read `docs/design-taste-tobi.md` before you build.
+Tobi check: name the four default looks, pick one signature move, run the swap test, watch the overcorrection. Ship code plus the prompt that rebuilds it.
 
 - Loop order: design → build → playtest → capture. Do not skip a stage.
 - Design: one sentence for the player's goal, one for the twist, controls and win/lose state.

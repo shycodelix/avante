@@ -10,6 +10,7 @@ licence: MIT
 Use when a page or component needs a project-specific design method instead of a generic template.
 
 Read the design checklist at `docs/design-taste-tobi.md` before you build.
+Tobi check: name the four default looks, pick one signature move, run the swap test, watch the overcorrection. Ship code plus the prompt that rebuilds it.
 
 - Read the project's existing tokens, type, spacing, radius and motion first. Keep them unless the task changes them.
 - Pick one workflow: setup, layout, tokens, review, rendered verification or update.

@@ -265,6 +265,7 @@
       ],
       "source": "user",
       "scope": [
+        "avante",
         "shycodelix-site"
       ],
       "repo": "shycodelix/avante",
@@ -2694,7 +2695,8 @@
       "licence": "Apache-2.0",
       "path": "vendor/knowledge-work-plugins/design/skills/design-critique/SKILL.md",
       "aliases": [
-        "design review"
+        "design review",
+        "critique"
       ],
       "checklist": "docs/design-taste-tobi.md"
     },

@@ -196,7 +196,11 @@ test("the design checklist is short, names all four looks and the three moves, a
   ]) {
     assert.ok(text.includes(phrase), `checklist is missing: ${phrase}`);
   }
+  assert.ok(text.includes("x.com/tobiadonadon_/status/2124269680122638822"), "checklist cites the source article");
+  assert.ok(text.includes("2026-11-21"), "checklist keeps the article date");
+  assert.match(text, /free method only/i, "checklist takes the free method only");
   assert.ok(!/construct design|\bmcp\b|paid (?:library|asset|service)|api key|subscription/i.test(text), "no paid asset or external MCP is named");
+  assert.ok(!/tobiadonadon\.com\/api\/mcp|https?:\/\/[^\s]*\/mcp|api[_-]?key|x-api-key|external (?:mcp|call)/i.test(text), "no external MCP endpoint or key");
 });
 
 test("every design skill that builds UI points at the checklist and the loader adds it to the prompt", () => {
@@ -212,18 +216,28 @@ test("every design skill that builds UI points at the checklist and the loader a
     assert.ok(skill, `${name} is registered`);
     assert.equal(skill.checklist, CHECKLIST_PATH, `${name} points at the checklist`);
   }
+  const taste = registry.skills.find((entry) => entry.name === "design-taste-frontend");
+  assert.ok(taste.scope.includes("avante"), "design-taste-frontend runs for engine and Ava");
+  const critique = registry.skills.find((entry) => entry.name === "design-critique");
+  assert.ok(critique.aliases.includes("critique"), "the shared critique skill keeps its short alias");
   const checklist = readFileSync(`${DESIGN_ROOT}${CHECKLIST_PATH}`, "utf8");
   const blocks = skillBlocksFor(DESIGN_ROOT, registry, [{ name: "frontend-design" }, { name: "styleseed" }]);
-  assert.ok(blocks.some((block) => block.includes(`Design checklist (${CHECKLIST_PATH})`)), "the loader adds the checklist block");
-  assert.ok(blocks.some((block) => block.includes(checklist.trim().split("\n")[0])), "the checklist text is read while the skill is loaded");
+  assert.equal(blocks.filter((block) => block.startsWith("Skill ")).length, 2, "both picked skills are loaded");
+  const checklistBlocks = blocks.filter((block) => block.startsWith(`Design checklist (${CHECKLIST_PATH})`));
+  assert.equal(checklistBlocks.length, 1, "a shared checklist is loaded once for two picked skills");
+  assert.ok(checklistBlocks[0].includes(checklist.trim().split("\n")[0]), "the checklist text is read while the skill is loaded");
   for (const file of ["skills/absorbed/styleseed/SKILL.md", "skills/absorbed/mengto-web-design/SKILL.md", "skills/absorbed/game-studio/SKILL.md"]) {
-    assert.ok(readFileSync(`${DESIGN_ROOT}${file}`, "utf8").includes(CHECKLIST_PATH), `${file} points at the checklist`);
+    const skillDoc = readFileSync(`${DESIGN_ROOT}${file}`, "utf8");
+    assert.ok(skillDoc.includes(CHECKLIST_PATH), `${file} points at the checklist`);
+    assert.match(skillDoc, /four default looks.*signature move.*swap test.*overcorrection/i, `${file} names the short method`);
+    assert.match(skillDoc, /prompt that rebuilds it/i, `${file} keeps the ship rule`);
   }
   for (const file of ["docs/design-taste-tobi.md", "skills/absorbed/styleseed/SKILL.md", "skills/absorbed/mengto-web-design/SKILL.md", "skills/absorbed/game-studio/SKILL.md"]) {
     assert.ok(!/construct design|\bmcp\b|paid (?:library|asset|service)|api key/i.test(readFileSync(`${DESIGN_ROOT}${file}`, "utf8")), `${file} names no paid asset or external MCP`);
   }
   for (const skill of registry.skills.filter((entry) => entry.checklist)) {
     assert.equal(skill.checklist, CHECKLIST_PATH);
+    assert.ok(existsSync(`${DESIGN_ROOT}${skill.checklist}`), `${skill.name} checklist file exists`);
     assert.ok(!/construct design|\bmcp\b|paid (?:library|asset|service)|api key/i.test(JSON.stringify(skill)), `${skill.name} names no paid asset or external MCP`);
   }
 });

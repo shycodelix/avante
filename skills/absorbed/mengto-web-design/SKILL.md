@@ -10,6 +10,7 @@ licence: MIT
 Use when a page reads like a template: purple gradients, glass cards, emoji labels or weak hierarchy.
 
 Read the design checklist at `docs/design-taste-tobi.md` before you build.
+Tobi check: name the four default looks, pick one signature move, run the swap test, watch the overcorrection. Ship code plus the prompt that rebuilds it.
 
 - Pick a direction from the product: editorial, industrial, playful, technical or cinematic. Name it.
 - Replace decoration with structure: a real grid, strong type scale, plain labels, one accent.

@@ -42,11 +42,19 @@ function checklistBlock(root, path) {
 /** The prompt block for one or more picked skills, Markdown unchanged. */
 export function skillBlocksFor(root, registry, picks = []) {
   const blocks = [];
+  const addedChecklists = new Set();
   for (const pick of picks) {
     const { skill, markdown } = loadSkillMarkdown(registry, pick.name, { root });
     blocks.push(skillPromptBlock(skill, markdown));
+    // Two picked design skills often share one checklist; read it once so the
+    // prompt stays short and the same instructions are not repeated.
+    const checklistKey = skill.checklist ? resolve(root, skill.checklist) : null;
+    if (checklistKey && addedChecklists.has(checklistKey)) continue;
     const checklist = checklistBlock(root, skill.checklist);
-    if (checklist) blocks.push(checklist);
+    if (checklist) {
+      addedChecklists.add(checklistKey);
+      blocks.push(checklist);
+    }
   }
   return blocks;
 }

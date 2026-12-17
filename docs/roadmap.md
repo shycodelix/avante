@@ -745,6 +745,44 @@ chunk C test 10/10, `test-parts absorb` 85/85, related suites 93 passed with
 target; no before/after claim. Details and invariant proofs:
 `docs/absorb-game-chunk-c.md`.
 
+## R-132 — Tobi design method in Engine and Ava skills (engine and Ava only)
+
+Source: Tobi's "How to Make Claude Design Like a Real Studio"
+(2026-11-21, x.com/tobiadonadon_/status/2124269680122638822). Free method only:
+the paid Construct Design library and MCP are not used, no key or external call
+is added, and no paid assets are taken. `shycodelix-site` and the model preset
+are not touched.
+
+- [x] **Checklist**: `docs/design-taste-tobi.md` keeps the four default looks
+  (paper edition, launch page, dashboard, dark dev tool), the three-feature
+  reset, one signature move (fade-up and hover lift excluded), the swap test,
+  the studio-portfolio overcorrection, the default line and the code-plus-
+  rebuilding-prompt ship rule with easy colour, word and light changes. It
+  records the article date and URL, and keeps the free method only.
+- [x] **Ava and shared design skills**: the 18 UI design skills keep
+  `checklist: docs/design-taste-tobi.md`; `design-taste-frontend` now runs on
+  `avante` as well as the site; `design-critique` accepts the short `critique`
+  alias. `skillBlocksFor` reads a shared checklist once when two picked design
+  skills point at the same file (was twice; property test proves 1 after, 2
+  before). Three absorbed skills carry a one-line Tobi check plus the pointer.
+- [x] **Engine copy**: `packages/avante-embedded/docs/design-taste-tobi.md`
+  travels with the embedded engine copy, so an offline consumer has the same
+  checklist. No consumer repo was edited.
+- [x] **Proofs**: `node --test scripts/test-design.mjs scripts/test-embedded.mjs
+  scripts/test-skills.mjs` 40/40; `node scripts/build-embedded.mjs --check`
+  pass; `npm run typecheck` 0; `node scripts/skills-doc.mjs --check` pass;
+  `node scripts/sync-skills.mjs --check` pass; `node scripts/check-tracker.mjs`
+  pass. Old versus new loader property: 2 checklist blocks before, 1 after
+  for two picked skills. `npm run check:guards` stops in `check-avante` on
+  pre-existing missing `lib/avante/{creator-tools,outreach-tools,proposal-tools,web-design-tools}.js`;
+  this pass does not touch those files. Invariants: every skill with a
+  checklist points at an existing file; the checklist stays under 400 words
+  and names no paid asset, key or external MCP; the shared checklist is loaded
+  once; no vendor or consumer file changed.
+
+No speed target and no speed claim. Additive edits only; lines added/removed are
+reported in the tracker and handoff.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

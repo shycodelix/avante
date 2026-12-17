@@ -6,12 +6,14 @@
   "documents": [
     "AVA_MEMORY.md",
     "ENGINE_CONTRACT.md",
-    "ROADMAP_LEDGER.md"
+    "ROADMAP_LEDGER.md",
+    "docs/design-taste-tobi.md"
   ],
   "files": {
     "docs/AVA_MEMORY.md": "b187e90bdd948e4bbfb29a0c21a716d79c524db04c4b5ff53681625dd530828d",
     "docs/ENGINE_CONTRACT.md": "365d998d3264a4b7ac1d4000d3711c6c8f59c8d5f1b0da6a0b2846d6d88d05ba",
     "docs/ROADMAP_LEDGER.md": "52ca1b77a34f56525c25d268fbbd96907e854e5b00cf735355efc38706c77c73",
+    "docs/design-taste-tobi.md": "6f6bc09eff1161a8d8d8a991e51c80533885552645d11b91a7b2411fe37f4116",
     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
     "src/absorb-ledger.js": "fab70fe479fe97d14b00a151dad1553ca38410971896518de1594d23b9f83386",
     "src/absorb-url.js": "483e149f3f9abd980875ebf0c46fb7772d218ea0d4e731bdbd8c3b26c2f23b31",
@@ -92,7 +94,7 @@
     "src/settings.js": "5b0cfed5bc60e81c8efef481fd44ed174b7fa710e455c872fff97d819590ae3c",
     "src/shops.js": "11b5c4f624812fc71b1ded9184e28c17e90e324f402c9b8aab9e41d8fd3243eb",
     "src/sim.js": "489169dce4aee57e87c6771a93b250208206bd7ebd6d2168e2dce36becadfb06",
-    "src/skill-load.js": "c54364e098ab6c16e8f5cc9a33021f93dc14845b3975dc95f21b0620825fbc0a",
+    "src/skill-load.js": "0b37a83f579641a30de606a90d64c21eb3bed4c33c2f6cfc10b681ea4f25289a",
     "src/skills.js": "39a0590f64425ccecb27d8b7c2c723813c4f238979618e586b481b20f7270d79",
     "src/store.js": "25a61abb019e5d63ab0db1bff81bf151f210ba7493bc019b4cd449d224cd06c8",
     "src/telegram-bot.js": "68ddb5cbf6c400be9bdf9a8dbba2196db6913c5203a8eedd6b80504dcd617508",

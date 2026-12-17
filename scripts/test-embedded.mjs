@@ -20,13 +20,14 @@ const out = mkdtempSync(join(tmpdir(), "avante-embedded-"));
 process.on("exit", () => rmSync(out, { recursive: true, force: true }));
 const manifest = build({ out, revision: "test-revision" });
 
-test("the copy carries every module and the three documents", () => {
+test("the copy carries every module and the documents it names", () => {
   for (const name of ["index.js", "ai-cli.js", "core.js", "policy.js", "intents.js", "plugins/index.js"]) {
     assert.ok(existsSync(join(out, "src", name)), `src/${name}`);
   }
   for (const name of DOCUMENTS) {
-    assert.ok(existsSync(join(out, "docs", name)), `docs/${name}`);
+    assert.ok(existsSync(join(out, "docs", name.split("/").pop())), `docs/${name.split("/").pop()}`);
   }
+  assert.ok(DOCUMENTS.includes("docs/design-taste-tobi.md"), "the Tobi checklist travels with the engine copy");
   assert.ok(Object.keys(manifest.files).length > 20);
 });
 

@@ -3,10 +3,10 @@
    build-embedded — make `packages/avante-embedded/`: the engine a consumer can
    build from with the engine repo unreachable (master brief sections 20, 21.3).
 
-   The package is a full copy of the SDK source, its plugins, and the three
-   documents a consumer needs offline: `AVA_MEMORY.md`, `ENGINE_CONTRACT.md` and
-   `ROADMAP_LEDGER.md`. A manifest records a sha256 for every file, so `--check`
-   catches a copy that went stale.
+   The package is a full copy of the SDK source, its plugins, and the
+   documents a consumer needs offline: `AVA_MEMORY.md`, `ENGINE_CONTRACT.md`,
+   `ROADMAP_LEDGER.md` and the design checklist the skills read. A manifest
+   records a sha256 for every file, so `--check` catches a copy that went stale.
 
      node scripts/build-embedded.mjs [--out <dir>] [--revision <sha>] [--check]
    --------------------------------------------------------------------------- */
@@ -14,13 +14,13 @@
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SOURCE = join(ROOT, "packages/avante-engine-sdk/src");
 
 /** The documents that travel with the code, so the copy knows the roadmap. */
-export const DOCUMENTS = ["AVA_MEMORY.md", "ENGINE_CONTRACT.md", "ROADMAP_LEDGER.md"];
+export const DOCUMENTS = ["AVA_MEMORY.md", "ENGINE_CONTRACT.md", "ROADMAP_LEDGER.md", "docs/design-taste-tobi.md"];
 
 export const PACKAGE_NAME = "@avante/embedded";
 
@@ -58,7 +58,7 @@ export function build({ out, revision = "unpinned", root = ROOT }) {
   mkdirSync(join(out, "src"), { recursive: true });
   mkdirSync(join(out, "docs"), { recursive: true });
   cpSync(source, join(out, "src"), { recursive: true });
-  for (const [name, text] of Object.entries(documents)) writeFileSync(join(out, "docs", name), text);
+  for (const [name, text] of Object.entries(documents)) writeFileSync(join(out, "docs", basename(name)), text);
 
   writeFileSync(
     join(out, "package.json"),
@@ -103,7 +103,7 @@ export function verify(out, root = ROOT) {
     else if (manifest.files[key] !== digest) faults.push(`${key} is stale; the SDK moved and the copy did not`);
   }
   for (const name of DOCUMENTS) {
-    if (!existsSync(join(out, "docs", name))) faults.push(`docs/${name} is missing`);
+    if (!existsSync(join(out, "docs", basename(name)))) faults.push(`docs/${basename(name)} is missing`);
   }
   return faults;
 }
