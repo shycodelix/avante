@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- editor keyboard shortcuts J/K/L I/O Space Cmd/Ctrl+E (R-013 #43) (879670e)
 - EDL diff and bounded undo/redo over real clip plans (R-013 #39) (c9c844b)
 - measure time to first cut and render time per output minute (R-013 #37) (53a6949)
 - audit 3D/audio repos and make helio reference-only (b2bc4ff)
@@ -264,6 +265,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3a3a1c2)
 - rebuild the avante engine (23f0694)
 - rebuild the avante engine (d32ae29)
 - rebuild the avante engine (18cda17)
@@ -927,4 +929,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1369 commits scanned -->
+<!-- 1371 commits scanned -->
