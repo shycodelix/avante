@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- EDL diff and bounded undo/redo over real clip plans (R-013 #39) (c9c844b)
 - measure time to first cut and render time per output minute (R-013 #37) (53a6949)
 - audit 3D/audio repos and make helio reference-only (b2bc4ff)
 - structured lessons, stale review and approval-gated self-improvement (c26a7b0)
@@ -263,6 +264,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (18cda17)
 - rebuild the avante engine (1d37779)
 - rebuild the avante engine (fe9c760)
 - rebuild the avante engine (a0044c6)
@@ -921,4 +923,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1363 commits scanned -->
+<!-- 1365 commits scanned -->
