@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- sync Andy's rules into Ava and load them on every turn (37a46be)
 - wire Tobi method into engine and Ava design skills (ce12f70)
 - vendor web design sites and add local controls (5b041b4)
 - vendor pitch decks and proposals chunk C (5114162)
@@ -257,6 +258,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (082f5f0)
 - rebuild the avante engine (3bac257)
 - rebuild the avante engine (5418fad)
 - rebuild the avante engine (b85caa3)
@@ -672,6 +674,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R-133 shas and patch base after rebase (41b9b3d)
+- add ava-rules-sync patch set 0001 (ffc6b50)
 - shy site publishes to Vercel and Freebuff Sites only (817b0b1)
 - record R-128 chunk C ledger row and embedded sync (bbd4afe)
 - record last good clipfarm pin and passing checks (d489501)
@@ -824,6 +828,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- complete R-133 sync Andy's rules into Ava (ee54bf6)
 - claim R-133 sync Andy's rules into Ava (c0437da)
 - complete R-132 Tobi method in engine and Ava skills (859bcbd)
 - claim R-132 Tobi method in engine and Ava skills (a524d23)
@@ -891,4 +896,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1333 commits scanned -->
+<!-- 1338 commits scanned -->
