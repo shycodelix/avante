@@ -1,0 +1,18 @@
+{
+  "name": "inspicado-skills",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Reference-based product design with the Inspicado MCP",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:live": "node scripts/verify-mcp.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}

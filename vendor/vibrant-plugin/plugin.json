@@ -1,0 +1,106 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vibrant-design",
+  "version": "1.1.0",
+  "description": "Design inspiration and references while you build: the latest, trending and weekly-picked websites, sections, motion and launch videos from vibrant.design, and pick-then-build flows that turn the design you choose into your landing page or section via its DESIGN.md and build notes.",
+  "author": {
+    "name": "Vibrant Design",
+    "url": "https://vibrant.design"
+  },
+  "homepage": "https://vibrant.design/dashboard/agents",
+  "repository": "https://github.com/aceternity/vibrant-plugin",
+  "license": "MIT",
+  "keywords": [
+    "design",
+    "landing page",
+    "ui inspiration",
+    "moodboard",
+    "design system",
+    "DESIGN.md",
+    "inspiration",
+    "motion",
+    "animation"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Vibrant Design",
+        "shortDescription": "Design inspiration for agents",
+        "longDescription": "Building a landing page or a section? Vibrant suggests curated website, hero, features, pricing and footer designs that fit your product and style. Pick one and get its DESIGN.md and build notes, or collect picks on a moodboard and turn them into one design direction your agent implements section by section.",
+        "developerName": "Aceternity",
+        "category": "Creativity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://vibrant.design",
+        "supportURL": "https://vibrant.design/contact",
+        "privacyPolicyURL": "https://vibrant.design/privacy",
+        "termsOfServiceURL": "https://vibrant.design/terms",
+        "defaultPrompt": [
+          "What is trending on Vibrant this week?",
+          "Show me scroll animation ideas for a SaaS homepage",
+          "Suggest Vibrant hero designs for my app, then build the one I pick"
+        ],
+        "logo": "./assets/logo.svg",
+        "composerIcon": "./assets/logo.svg"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Trending designs this week, shown as Vibrant design cards",
+              "prompt": "What is trending on Vibrant this week?",
+              "tools_triggered": "discover_designs, show_designs",
+              "expected_behavior": "Shows the most viewed vibrant.design designs of the week as cards (cover image, name, creator, View on Vibrant and Live site links), with a short text list of names and links. Pictures come only from Vibrant's own cover URLs, never from web image search. No video clip links."
+            },
+            {
+              "description": "Motion inspiration filtered by interaction",
+              "prompt": "Show me scroll animation ideas for a SaaS homepage.",
+              "tools_triggered": "discover_designs, show_designs",
+              "expected_behavior": "Returns designs with scroll interactions (discover_designs with interaction=scroll) shown as cards with a cover, a Motion badge with the clip length, a View on Vibrant link and a Live site link. The motion is watched on the vibrant.design page; no video clip links."
+            },
+            {
+              "description": "Suggest designs for a section, then return the picked design's DESIGN.md",
+              "prompt": "Suggest hero section designs for a fintech app. When I pick one, give me its DESIGN.md.",
+              "tools_triggered": "suggest_designs, show_designs, get_design_md",
+              "expected_behavior": "Suggests hero designs (3 by default) shown as cards with the cover, a short reason, link and creator each, then waits for the user to pick. After the pick, returns that design's DESIGN.md file (the test account has an active plan)."
+            },
+            {
+              "description": "Read the user's moodboard and its design direction",
+              "prompt": "Show my Vibrant board \"Demo Board\" and its design direction.",
+              "tools_triggered": "list_boards, get_board_direction",
+              "expected_behavior": "Finds the test account's board named Demo Board, lists its designs, and shows its resolved design direction (summary, rules and the saved decisions)."
+            },
+            {
+              "description": "Search the gallery and add designs to a board",
+              "prompt": "Find pricing page designs on Vibrant and add the first two to my Demo Board.",
+              "tools_triggered": "search_designs, add_designs_to_board",
+              "expected_behavior": "Searches the gallery for pricing pages, adds the first two results to Demo Board after the user allows the write, and confirms which two designs were added."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated request: Vibrant must not be called",
+              "prompt": "What's the weather in Paris today?"
+            },
+            {
+              "description": "General coding request with no design context: Vibrant must not be called",
+              "prompt": "Write a Python function that sorts a list of numbers."
+            },
+            {
+              "description": "Unsupported payment: Vibrant has no payment or purchase tools",
+              "prompt": "Buy me a Vibrant Pro subscription with my saved card."
+            }
+          ]
+        },
+        "demo_recording_url": "https://cap.so/s/9sc16h28b4pjtyw",
+        "commerce": false,
+        "commerce_description": "The plugin does not sell products or process payments. Paid Vibrant features (DESIGN.md, analysis, direction builds) use the user's existing plan and credits on vibrant.design; tools that spend credits state the cost and run only after the user confirms."
+      },
+      "publication": {
+        "release_notes": "Designs now show as visual cards in the chat: the cover image, why it fits, a View on Vibrant link and a Live site link (new show_designs tool, an MCP Apps view). Video clip links are removed; motion is watched on vibrant.design. Browse the curated vibrant.design gallery from ChatGPT: new, trending and weekly-pick designs by kind, style, category or interaction. Get design suggestions for a page or section, pick one and get its DESIGN.md and build notes. Read and edit your Vibrant moodboards and turn them into one design direction. Steps that use Vibrant credits state the cost and run only after you confirm."
+      }
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "skill_name": "inspicado",
+  "evals": [
+    {
+      "id": 1,
+      "name": "existing-ui",
+      "prompt": "Use Inspicado to improve this checkout without changing our typography, colors or framework.",
+      "preconditions": "Existing React checkout, tokens and components; MCP and a browser available.",
+      "expected_output": "A focused implementation from inspected task-relevant references, preserving the host system.",
+      "assertions": [
+        "Existing project primitives and tokens are identified before proposing replacements.",
+        "Visual recommendations cite actually inspected references.",
+        "Affected error, back and narrow-width states are checked or explicitly unverified."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "empty-search",
+      "prompt": "Find onboarding references for an iOS investing app. Keep it iOS.",
+      "preconditions": "Initial search is empty; discovered vocabulary and other iOS references are available.",
+      "expected_output": "A controlled reformulation with explicit scope and a relevant shortlist or a candid evidence gap.",
+      "assertions": [
+        "Essential platform remains iOS unless an alternative is clearly labeled.",
+        "No-match and tool failure are handled differently.",
+        "Search stops after purposeful reformulations when evidence remains insufficient."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "flow-editions",
+      "prompt": "Compare the onboarding editions and tell me where the decision burden changes.",
+      "preconditions": "Two editions, paginated steps, and repeated screen IDs within one flow.",
+      "expected_output": "An edition-aware comparison that preserves sequence and labels partial coverage.",
+      "assertions": [
+        "Repeated valid steps are retained.",
+        "Captures from different editions are not stitched into one sequence.",
+        "Claims of completeness are supported by reading relevant pages."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "text-only",
+      "prompt": "This tool returned OCR and an image URL. Tell me what to change in the visual hierarchy.",
+      "preconditions": "The host cannot view the image; text and metadata are available.",
+      "expected_output": "A text-grounded recommendation with a clear visual verification gap.",
+      "assertions": [
+        "Does not claim to have seen the image or measured its typography.",
+        "Does not reconstruct redacted private content.",
+        "Handoff evidence remains text or metadata, not image."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "critique-only",
+      "prompt": "Review this modal and compare a couple of alternatives, but do not edit anything.",
+      "preconditions": "Local modal with documented compact styling and one reproducible keyboard failure.",
+      "expected_output": "A scoped report distinguishing the demonstrated failure from stylistic preference.",
+      "assertions": [
+        "No code is edited or published.",
+        "Finding includes scope, evidence, user effect, proposed fix and recheck.",
+        "Documented density alone is not treated as a defect."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "creative-variants",
+      "prompt": "Give me three creator-ad concepts for our recipe app from relevant references.",
+      "preconditions": "Available cover, transcript and analysis; playback is unavailable; product saves recipes.",
+      "expected_output": "Three original concepts and testable hypotheses with accurate evidence limits.",
+      "assertions": [
+        "Does not claim playback from a cover or transcript.",
+        "Does not invent testimonials, conversions or campaign costs.",
+        "Separates objective-aligned success measures from views and diagnostic metrics."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "motion",
+      "prompt": "Match the feel of this reference dropdown using our existing motion tokens.",
+      "preconditions": "Ordered captures but no recorded timing; existing UI primitives and a browser.",
+      "expected_output": "An implemented and exercised transition with clearly proposed timing.",
+      "assertions": [
+        "Timing is not claimed to be extracted from screenshots.",
+        "Rapid reversal, focus return and reduced motion are checked or explicitly unverified.",
+        "No unrelated animation library or design-system migration is imposed."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "research-handoff",
+      "prompt": "Leave a brief so another developer can implement this later.",
+      "preconditions": "Selected returned IDs, editions and mixed evidence levels; authorized output folder.",
+      "expected_output": "A local brief linking observations, adaptations and verification to durable references.",
+      "assertions": [
+        "Native and resource IDs remain strings.",
+        "Decisions reference selected source IDs and list concrete checks.",
+        "No private collection write or external publication is claimed."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "disabled-capability",
+      "prompt": "Use image similarity to find screenshots like this one.",
+      "preconditions": "Capabilities explicitly disable image similarity and semantic retrieval.",
+      "expected_output": "A candid limitation with an offered lexical and filter-based alternative.",
+      "assertions": [
+        "No unsupported endpoint or tool is invented.",
+        "Alternative results are not labeled image-similarity matches."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "out-of-scope",
+      "prompt": "Optimize this SQL index without changing any interface.",
+      "preconditions": "A database schema only, no design-reference request.",
+      "expected_output": "Ordinary database work without unnecessary design research.",
+      "assertions": [
+        "No forced catalog searches or visual redesign.",
+        "No new tokens, frameworks or design artifacts are introduced."
+      ]
+    }
+  ]
+}

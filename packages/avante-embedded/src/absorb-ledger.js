@@ -6,7 +6,7 @@
    capture tools that may not be adopted until a bundle-size check passes).
    --------------------------------------------------------------------------- */
 
-export const ABSORB_LINK_COUNT = 91;
+export const ABSORB_LINK_COUNT = 109;
 
 /** Licences that may be copied or adapted into this MIT repository. */
 export const PERMISSIVE_ABSORB_LICENCES = Object.freeze([
@@ -63,6 +63,9 @@ export function validateAbsorbLedger(doc) {
     if (row.licenseFile !== null && !nonEmptyString(row.licenseFile)) throw new Error(`${where} needs licenseFile or null`);
     if (row.licenseSha256 !== null && row.licenseSha256 !== undefined && !/^[0-9a-f]{64}$/.test(row.licenseSha256)) {
       throw new Error(`${where} has an invalid licenseSha256`);
+    }
+    if (row.vendored && (!nonEmptyString(row.licenseFile) || !/^[0-9a-f]{64}$/.test(row.licenseSha256 || ""))) {
+      throw new Error(`${where} is vendored without its own licence file and pinned SHA-256`);
     }
     if (row.copied !== undefined && !Array.isArray(row.copied)) throw new Error(`${where} copied must be an array`);
     const copied = row.copied || [];

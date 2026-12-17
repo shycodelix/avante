@@ -405,6 +405,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at df59cb62bb22ea983b66c5e33489da930c4427c7 under vendor/quickly. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
 
+### aceternity/vibrant-plugin
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/aceternity/vibrant-plugin/50b78da6c4b901f02e4ced165dd889cbbe9a1b4a/LICENSE
+- Source: https://github.com/aceternity/vibrant-plugin
+- Copyright: Copyright (c) 2026 Vibrant Design
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 50b78da6c4b901f02e4ced165dd889cbbe9a1b4a under vendor/vibrant-plugin. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
+
 ### AICommand
 
 - Licence: Unlicense
@@ -605,6 +615,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at a458d9505bf4b020ded6c21407183bb2fee43fcd under vendor/helio-sequencer. App icon by Valery Davletbaev, docs, translations and logotypes under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Other icons under OFL and CC BY. CC0 metronome by Ludwig Peter Müller. See the upstream README for credits.
 
+### ideogram-oss/ideogram4
+
+- Licence: Apache-2.0
+- Licence text: https://raw.githubusercontent.com/ideogram-oss/ideogram4/990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2/LICENSE.md
+- Source: https://github.com/ideogram-oss/ideogram4
+- Copyright: Ideogram AI
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2 under vendor/ideogram4. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
+
 ### Infinigen
 
 - Licence: BSD-3-Clause
@@ -615,6 +635,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 3a33ea7191a9cece395eb572ee6136643b3c2a80 in vendor/infinigen with its BSD-3-Clause LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Blender not installed, build skipped; submodules not fetched. No file copied into Avante MIT source.
 
+### inspicado/skills
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/inspicado/skills/5349506e7fae2178a90ee6159a7d957cc962a792/LICENSE
+- Source: https://github.com/inspicado/skills
+- Copyright: Copyright (c) 2026 Inspicado contributors
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 5349506e7fae2178a90ee6159a7d957cc962a792 under vendor/inspicado-skills. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
+
 ### isatimur/presentation-md
 
 - Licence: MIT
@@ -624,6 +654,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 4f9edcc9d0fcf46b15cccdb64314d80c0fe11ee3 under vendor/presentation-md. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
+
+### joshpuckett/dialkit
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/joshpuckett/dialkit/cb3eddeca28f1116dafeec4dab97700f37f13d07/LICENSE
+- Source: https://github.com/joshpuckett/dialkit
+- Copyright: Copyright (c) 2026 Josh Puckett
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at cb3eddeca28f1116dafeec4dab97700f37f13d07 under vendor/dialkit. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
+
+### kailashsr38/ascii-magic-art
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/kailashsr38/ascii-magic-art/b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1/LICENSE
+- Source: https://github.com/kailashsr38/ascii-magic-art
+- Copyright: Copyright (c) 2026 ASCII Magic (ascii-magic.com)
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1 under vendor/ascii-magic-art. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
 ### krayin/laravel-crm
 
@@ -745,6 +795,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-15
 - Note: Vendored whole at commit 1b5021d36951569071ca31449fc2fdee9e3de4ae in vendor/pentest-builder with its GPL-3.0 LICENSE and AVANTE-PROVENANCE.md. Copyleft: it stays whole under vendor/, starts enabled with an explicit off switch, and no file from it enters or mixes with Avante MIT source.
 
+### pixel-point/toolcraft
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/pixel-point/toolcraft/1c9e240c3487d9d8f70765d785f85b473235fb92/LICENSE.md
+- Source: https://github.com/pixel-point/toolcraft
+- Copyright: Copyright (c) 2026 Pixel Point
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 1c9e240c3487d9d8f70765d785f85b473235fb92 under vendor/toolcraft. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
+
 ### presenton/presenton
 
 - Licence: Apache-2.0
@@ -754,6 +814,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 607944d4594112b339018805ebde073e2ed5be93 under vendor/presenton. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
+
+### referodesign/refero_skill
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/referodesign/refero_skill/89174b88275f271584e65c6ee121252de818e5a8/LICENSE
+- Source: https://github.com/referodesign/refero_skill
+- Copyright: Copyright (c) 2026 Refero
+- Modified: no
+- Added: 2026-12-17
+- Note: Whole opt-in tree at 89174b88275f271584e65c6ee121252de818e5a8 under vendor/refero-skill. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
 ### riffusion/riffusion-hobby
 
