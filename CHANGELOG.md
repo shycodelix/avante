@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- structured lessons, stale review and approval-gated self-improvement (c26a7b0)
 - sunset repo sync paths and prove local video path (af44413)
 - sync Andy's rules into Ava and load them on every turn (37a46be)
 - wire Tobi method into engine and Ava design skills (ce12f70)
@@ -260,6 +261,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c2a93ed)
 - rebuild the avante engine (ef2992e)
 - rebuild the avante engine (6484171)
 - rebuild the avante engine (6c9cff9)
@@ -833,6 +835,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- refresh R-135 sha and patch head after rebase (03c1f60)
+- complete R-135 with patch set (7325eed)
 - claim R-135 for Ava self-developing pass 2 (fe9aac1)
 - refresh R-134 sha after rebase (47eaf3e)
 - complete R-134 clipfarm sunset check (7fbe25e)
@@ -905,4 +909,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1347 commits scanned -->
+<!-- 1351 commits scanned -->
