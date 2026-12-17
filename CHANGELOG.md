@@ -260,6 +260,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ef2992e)
 - rebuild the avante engine (6484171)
 - rebuild the avante engine (6c9cff9)
 - rebuild the avante engine (082f5f0)
@@ -832,6 +833,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-135 for Ava self-developing pass 2 (fe9aac1)
 - refresh R-134 sha after rebase (47eaf3e)
 - complete R-134 clipfarm sunset check (7fbe25e)
 - claim R-134 clipfarm sunset check (9c55350)
@@ -903,4 +905,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1345 commits scanned -->
+<!-- 1347 commits scanned -->
