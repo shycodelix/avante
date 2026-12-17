@@ -833,9 +833,9 @@ with Cargo. `npm run check:guards` still stops in `check-avante` on the
 pre-existing missing `lib/avante/{creator-tools,outreach-tools,proposal-tools,web-design-tools}.js`,
 not touched by this pass.
 
-Patch set: `patches/ava-rules-sync/0001/` (base `c0437da9e`, feature head
-`bac9d2f9c`, README plus the diff). No speed target and no speed claim. The
-feature commit is +850/−114 over 27 files including the embedded copy; it cannot
+Patch set: `patches/ava-rules-sync/0001/` (base `082f5f016`, feature head
+`37a46be2b`, README plus the diff). No speed target and no speed claim. The
+feature commit is +848/−113 over 26 files including the embedded copy; it cannot
 be halved without dropping the parser rewrite, entry-point wiring, command
 handler, Desktop chat change, embedded copy or tests. Invariants proved: every
 rule reaches every prompt, a `/remember` rule is seen on the next turn from all

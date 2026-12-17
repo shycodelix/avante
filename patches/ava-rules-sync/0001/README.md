@@ -1,7 +1,8 @@
 # ava-rules-sync/0001 — sync Andy's rules into Ava on every turn
 
-Base SHA: `c0437da9e` (`chore(tracker): claim R-133 sync Andy's rules into Ava`).
-Feature head: `bac9d2f9cc68600ac60852f989e1debc2a6f34e7` (`feat(rules): sync Andy's rules into Ava and load them on every turn`).
+Base SHA: `082f5f016` (auto-build commit before the feature; the claim commit
+`c0437da9e` is its parent).
+Feature head: `37a46be2b` (`feat(rules): sync Andy's rules into Ava and load them on every turn`).
 
 Apply from a clean checkout at the base SHA:
 
@@ -9,10 +10,10 @@ Apply from a clean checkout at the base SHA:
 git apply patches/ava-rules-sync/0001/0001-ava-rules-sync.patch
 ```
 
-The feature commit changes 27 files, **+850/−114** (the embedded copy of the SDK and
-the rules doc accounts for a second copy of the source changes). It cannot be
-halved without dropping the parser rewrite, the entry-point wiring, the command
-handler, the Desktop OS chat change, the embedded copy or the tests.
+The feature commit changes 26 files, **+848/−113** (the embedded copy of the SDK
+and the rules doc accounts for a second copy of the source changes). It cannot
+be halved without dropping the parser rewrite, the entry-point wiring, the
+command handler, the Desktop OS chat change, the embedded copy or the tests.
 
 ## What changed
 
