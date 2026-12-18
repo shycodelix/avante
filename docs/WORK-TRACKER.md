@@ -109,6 +109,10 @@ Site commit `864d16c0` on `f92b2483` (+77/−1, 3 files): restored the lost paus
 
 Site commits `8b8ccaa` (+55/−25, 5 files) and `9eb09c6` (+3/−2) are ancestors of `f92b2483`; `components/Reveal.js` present and mounted. Proof: `check:design` clean, `check:motion` clean, `npm test` 808 (807 pass, 1 skipped, 0 fail). No browser capture, motion not viewed; no new code in this pass; no speed target; lines 0/0 now; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
 
+## R-034 — Site `/model` reads the engine model policy (done)
+
+Site commit `f92b2483` (+17/−1, 2 files): webhook imports `MODEL_POLICY` from `packages/avante-engine/registry/models.js`, lists the policy version and every enabled free lane id in `/model` and the `/status` lane line; manual pins remain disabled. Property test in `scripts/test-telegram-webhook.mjs` failed before (exit 1: policy lanes missing) and passes after (38/38). Invariants: model-policy-visibility (test asserts every enabled free lane and version) and manual-pin-disabled (report says disabled, no write path). Site `npm test` 808 (807 pass, 1 skipped, 0 fail), lint and `check:avante` clean; `/model` not sent live because the webhook needs its secret; fake-transport test is the proof. No speed target; lines +17/−1; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.

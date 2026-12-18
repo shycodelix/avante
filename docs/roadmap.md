@@ -1359,6 +1359,28 @@ site `f92b2483` and `components/Reveal.js` is present.
 - [x] **Lines**: no code changed in this pass (0/0); landed commits +58/−27;
   cannot be halved. Needs from Andy: `--`.
 
+## R-034 — Site `/model` reads the engine model policy (done)
+
+No speed target and no speed claim. Site commit `f92b2483` on `main`
+(+17/−1 across 2 files): the Telegram webhook imports `MODEL_POLICY` from
+`packages/avante-engine/registry/models.js`, filters enabled `tier: free` lanes
+and appends the policy version and lane ids to `/model` (and the `/status`
+lane line). Manual pins remain deliberately disabled.
+
+- [x] **Property test fails before, passes after**:
+  `scripts/test-telegram-webhook.mjs` gains a test asserting every enabled
+  free lane id and the policy version appear in the `/model` reply; it failed
+  before (exit 1, missing policy lanes) and passes after (38/38, exit 0).
+- [x] **Invariants proved**: **model-policy-visibility** — every enabled free
+  lane in the registry is listed by `/model` (new test); **manual-pin-disabled**
+  — the report still says manual pins are disabled and no handler writes a pin
+  (existing contract; `/model` test). Site `npm test` 808 tests (807 pass,
+  1 skipped, 0 fail), `npm run lint` exit 0, `check:avante` ok. `/model` was
+  not sent live because the webhook needs its secret; the route test uses the
+  fake transport. Published on `f92b2483`; both hosts 200 on `/api/health`.
+  Lines +17/−1; cannot be halved without dropping the policy read or test.
+  Needs from Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
