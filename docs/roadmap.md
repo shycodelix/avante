@@ -1216,6 +1216,25 @@ to clipfarm; Freemilk was dropped and is untouched.
 - [x] **Lines**: no code lines changed in avante (0 added / 0 removed); cannot
   be halved. Needs from Andy: `--`.
 
+## R-144 — Nightly queue Part B verified (done)
+
+No speed target and no new speed claim. Part B already landed at `322e79d95`
+(`packages/avante-engine-sdk/src/worker.js`, `worker-host.js`,
+`scripts/bench-host.mjs`, `benches/worker-load.baseline.tsv`).
+
+- [x] **Worker and OffscreenCanvas**: `worker.js` / `worker-host.js` run the
+  engine off the main thread with the OffscreenCanvas path and streaming
+  instantiate; `node --test scripts/test-worker.mjs` 1/1 pass.
+- [x] **Size budget**: `node scripts/check-wasm-budget.mjs` exit 0 — raw 86.9 kB
+  of the 96 kB ceiling, gzip 35.1 of 40 kB, bindings 185.3 of 200 kB.
+- [x] **Benchmark harness**: `node scripts/bench-host.mjs --check` exit 0
+  against 4 baseline rows (load buffer 0.56 ms, streaming 0.29 ms, step main
+  0.45 us, worker 39.57 us).
+- [x] **Queue and rows**: `plans/nightly-queue.md` Part B line ticked; this
+  section, `docs/WORK-TRACKER.md` and `ROADMAP_LEDGER.md` row R-144 updated.
+  Lines 0/0 in this pass (verification only); cannot be halved. Needs from
+  Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

@@ -69,6 +69,10 @@ Model used: balanced preset. Needs from Andy: `--`.
 
 Site and esports pins were already at `86071bfd595d622988ed988f3ddc47805a3c838b`; site main was pulled to `42de46a2` and later carries our `864d16c0` and `f92b2483`. Vercel production `dpl_2yid6NgmKYM5Ug5HugfA58vjtSsh` is READY/PROMOTED with the alias for `f92b2483`; Freebuff production deploy `aa503a37-f677-489b-a9dd-6f5911a794c6` succeeded at `2026-12-18T15:59:26Z`, `published: true`; both hosts return 200 on `/api/health`, `/os/desktop/` and `/`. Site tests 808 (807 pass, 1 skipped, 0 fail), design/motion/lint clean; no clipfarm push, Freemilk untouched, no vendor edit, no package change landed. No speed target; lines 0/0 in avante; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
 
+## R-144 — Nightly queue Part B verified (done)
+
+Part B already landed at `322e79d95`; verified `test-worker` 1/1, `check-wasm-budget` exit 0 (raw 86.9/96 kB, gzip 35.1/40, bindings 185.3/200), `bench-host --check` exit 0 against 4 baseline rows (0.56 ms buffer, 0.29 ms streaming, 0.45 us main step, 39.57 us worker). `plans/nightly-queue.md` Part B line ticked. No speed target or new claim; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.
