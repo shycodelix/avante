@@ -93,6 +93,10 @@ Cancelled by Andy: one deployment remains. Recorded in `briefs/R-013-disposition
 
 Landed on site `main` at `fc224d0b` (`scripts/check-lighting.mjs` +30): one HDRI/PMREM with synthetic fallback, one shadow-casting sun, one `FogExp2`, ACES set once, palette-driven fog/exposure/sun, `stats().lighting` report. `node --test scripts/check-lighting.mjs` 4/4 pass (current gate has 4 tests); site `npm test` 808 (807 pass, 1 skipped, 0 fail); no value tuned, no code changed in this pass, no browser capture; no speed target; lines now 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
 
+## R-050 — Whole-site editorial rebuild (done)
+
+Landed on site `main` via `c2d46274`, `12667560`, `c1842851`; current `f92b2483` has `app/editorial.css`, `components/CornerBars.js`, `components/CreatorStatement.js`, `/work` routes. Proof: `check:design` and `check:motion` clean, `npm test` 808 (807 pass, 1 skipped, 0 fail), lint exit 0; no browser capture, look not viewed. No new code, no speed target; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.

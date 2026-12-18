@@ -1298,6 +1298,21 @@ code already had the four invariants; **no value was tuned**.
 - [x] **Lines**: no code changed in this pass (0/0); landed commit +30/−0;
   cannot be halved. Needs from Andy: `--`.
 
+## R-050 — Whole-site editorial rebuild (done)
+
+No speed target and no speed claim. The rebuild is landed on
+`shycodelix-site` `main` through `c2d46274`, `12667560` and `c1842851`
+(`site-rebuild-pass/0001..0003`); current site `f92b2483` contains
+`app/editorial.css`, `components/CornerBars.js`, `components/CreatorStatement.js`
+and the `/work` routes. The old "waiting" note was stale; only visual pixel
+capture was never taken here.
+
+- [x] **Proof**: files present; `npm run check:design` exit 0;
+  `npm run check:motion` exit 0; `npm test` 808 tests (807 pass, 1 skipped,
+  0 fail); `npm run lint` exit 0. No browser capture was taken, so the look is
+  not claimed as viewed. Lines 0/0 in this pass; cannot be halved. Needs from
+  Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
