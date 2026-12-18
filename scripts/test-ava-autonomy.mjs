@@ -976,9 +976,9 @@ test("14.7 — the prompt block reads the store, not the source files: 240 files
   assert.ok(after < 1, `the block stays under a millisecond, measured ${after.toFixed(3)} ms`);
 });
 
-test("14.8 — status.json carries the same projects the store does, so a stale file cannot ship", () => {
+test("14.8 — local status carries the same projects the store does", () => {
   const store = readFileSync(PROJECTS_PATH, "utf8");
-  const published = JSON.parse(readFileSync("status.json", "utf8")).projects;
+  const published = collect().projects;
   assert.ok(Array.isArray(published), "status.json carries projects");
   assert.deepEqual(published, projectsForStatus(store), "status.json equals the store's live projects");
   assert.ok(published.length > 0, "the store is not empty");
@@ -986,7 +986,7 @@ test("14.8 — status.json carries the same projects the store does, so a stale 
   for (const project of published) assert.ok(project.sources.length <= SOURCE_CAP, "at most 12 sources each");
   assert.equal(projectBlock(published), projectBlock(projectsForStatus(store)), "the prompt block and the file cannot drift");
   // The prompt from this file holds the real project names.
-  const prompt = botSystemPrompt(JSON.parse(readFileSync("status.json", "utf8")));
+  const prompt = botSystemPrompt(collect());
   for (const project of published) assert.ok(prompt.includes(`- ${project.name} ·`), `the prompt names ${project.name}`);
 });
 
@@ -1609,10 +1609,10 @@ test("unicode goes journal to status.json byte for byte, and a fold line is neve
   assert.ok(readBack(folded.text, { query: unicode }).length === 1, "the folded turn is still readable in the file");
 });
 
-test("status.json publishes the same thread the journal holds, so a stale file cannot ship", () => {
+test("local status carries the same thread the journal holds", () => {
   const path = newestJournal(process.cwd());
   assert.ok(path, "a journal exists for the live bot");
-  const published = JSON.parse(readFileSync("status.json", "utf8")).thread;
+  const published = collect().thread;
   assert.ok(Array.isArray(published), "status.json carries a thread");
   assert.deepEqual(published, threadForStatus(readFileSync(path, "utf8")), "status.json equals the journal's last 12 turns");
   assert.ok(published.length > 0 && published.length <= STATUS_TURNS, `at most 12 turns, got ${published.length}`);
@@ -1712,13 +1712,11 @@ test("the published notes stop at 20, keep the newest and say what went", () => 
   assert.deepEqual(notesForStatus(journal, { limit: 3 }), ["(58 older notes left out)", ...[...noteList(journal)].slice(-2)]);
 });
 
-test("a fact saved before the status write is in the published status.json", () => {
-  // The real file on master: what the deployed bridge reads. A stale one fails
-  // here, in the CI step that already runs this file, so no workflow is edited.
+test("a fact saved before a local status read is available to local consumers", () => {
   const journal = readFileSync("memory/facts.jsonl", "utf8");
-  const status = JSON.parse(readFileSync("status.json", "utf8"));
+  const status = collect();
   assert.deepEqual(status.memory, notesForStatus(journal), "status.json memory matches the journal");
-  assert.ok(status.memory.length <= 20, "the site keeps the first 20");
+  assert.ok(status.memory.length <= 20, "local status keeps the last 20");
 
   // Turn order: a fact saved after the last write is not in the old file, and is
   // in the next one. This is the property, on a throwaway root.

@@ -738,8 +738,8 @@ test("invariant: no secret reaches the index, logs, status.json or the ledger", 
   }
   const actualStatus = readFileSync("status.json", "utf8");
   assert.equal(containsSecret(actualStatus, []), false, "status.json holds no secret shape");
-  assert.equal(JSON.parse(actualStatus).rules, rulesForStatus(readFileSync(ANDREW_RULES_PATH, "utf8")), "status.json carries the current rules file");
-  assert.deepEqual(JSON.parse(actualStatus).lessons, lessonState("").lessons);
+  assert.equal(collect().rules, rulesForStatus(readFileSync(ANDREW_RULES_PATH, "utf8")), "local status carries the current rules file");
+  assert.deepEqual(collect().lessons, lessonState("").lessons);
 });
 
 test("invariant: the rules file is read on every entry point", () => {

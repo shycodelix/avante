@@ -1,21 +1,7 @@
 #!/usr/bin/env node
-/* ---------------------------------------------------------------------------
-   bot-status — the facts the Telegram bot answers from, in one JSON file.
-
-   Section 12.4: before the bot answers a question about the run, the queue or
-   an order, it reads the handover summary, the tail of the queue, the open
-   orders, the last sync ledger line and the current run state. The Rust bot
-   reads those files from a checkout. The deployed bridge has no checkout, so
-   it reads this file at the engine's master branch instead: it carries the
-   same facts, short enough to be safe in a public repository — headings,
-   titles and ledger rows, never the handover prose.
-
-   Usage:
-     node scripts/bot-status.mjs                 # print the facts
-     node scripts/bot-status.mjs --write         # write status.json
-     node scripts/bot-status.mjs --check         # exit 1 when status.json is stale
-     node scripts/bot-status.mjs --root DIR --write
-   --------------------------------------------------------------------------- */
+/* Public build status: version, source commit and snapshot timestamp only.
+   collect() is for trusted local consumers; the CLI never serializes it.
+   Usage: node scripts/bot-status.mjs [--root DIR] [--write | --check] */
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -122,7 +108,7 @@ function git(root, args) {
 }
 
 /**
- * The whole file, from disk. `root` is the repository (or a fixture). The git
+ * Local operational context, never used by the public writer. `root` is the repository (or a fixture). The git
  * fields are optional: a fixture has no history and must still produce facts.
  */
 export function collect(root = ROOT, { generated = new Date().toISOString() } = {}) {
@@ -135,10 +121,7 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } = 
     }
   })();
   const queue = readIfPresent(join(root, "plans", "nightly-queue.md"));
-  // What she remembers is the fact journal, the same source the prompt block
-  // reads, so `status.json` and the prompt cannot drift. The hand-written
-  // `MEMORY.md` / `.internal/AGENT_MEMORY.md` lists are gone: two lists is two
-  // answers, and the one a deployed bridge read was not the one a turn saw.
+  // Local context and local prompts use the same fact journal.
   const facts = readIfPresent(join(root, FACTS_PATH));
   const tasks = (() => {
     const logged = tasksIn(join(internal, "TASKS"));
@@ -157,15 +140,13 @@ export function collect(root = ROOT, { generated = new Date().toISOString() } = 
       version,
       generated,
     }),
-    // The notes the live bot reads, built from the journal above. Capped at 20
-    // because the site keeps the first 20 of this array.
+    // The bounded local view of the fact journal.
     memory: notesForStatus(facts),
     // The last 12 turns of the thread, so a live reply reads the same
     // conversation a terminal does. A fold line is not a turn and is not here.
     thread: threadForStatus(readIfPresent(newestJournal(root))),
     // The projects and their sources, the same array the prompt block renders:
-    // the live ones, 20 projects and 12 sources each. A source is data, so only
-    // its name and its byte count are published, never its contents.
+    // the live ones, 20 projects and 12 source summaries each.
     projects: projectsForStatus(readIfPresent(join(root, PROJECTS_PATH))),
     jobs: jobsIn(root),
     // The user's rules read on every turn, and the tips from earlier jobs.
@@ -195,44 +176,53 @@ export function render(status) {
   return JSON.stringify(status, null, 2) + "\n";
 }
 
+// Collect independently of the local journal and work queues: even unexpected
+// future fields in collect() can never cross this boundary.
+export function publicStatus(root = ROOT, generated = new Date().toISOString()) {
+  const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  const head = git(root, ["rev-parse", "HEAD"]);
+  if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/.test(version) || version.length > 80) {
+    throw new Error("invalid package version for public status");
+  }
+  if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(head)) throw new Error("invalid git revision for public status");
+  return { version, engine: { head }, generated };
+}
+
+function validSnapshot(text, version) {
+  try {
+    const status = JSON.parse(text);
+    return Object.keys(status).sort().join(",") === "engine,generated,version"
+      && status.version === version
+      && Object.keys(status.engine).join(",") === "head"
+      && typeof status.engine.head === "string"
+      && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(status.engine.head)
+      && typeof status.generated === "string"
+      && new Date(status.generated).toISOString() === status.generated;
+  } catch {
+    return false;
+  }
+}
+
 function main(argv) {
   const args = argv.slice(2);
   const rootIndex = args.indexOf("--root");
   const root = rootIndex >= 0 ? args[rootIndex + 1] : ROOT;
-  const status = collect(root);
+  const status = publicStatus(root);
+  const path = join(root, STATUS_NAME);
   if (args.includes("--check")) {
-    const path = join(root, STATUS_NAME);
-    const current = existsSync(path) ? readFileSync(path, "utf8") : "";
-    // `generated` is the minute the writer ran, not a fact about the tree. A
-    // check that compared it would fail one minute after every write, so the
-    // two sides are compared without it.
-    // `generated` and `engine.head` are when and from where the writer ran, not
-    // facts about the tree: a check that compared them would fail on every commit
-    // that carries the file, which is every commit after the one that wrote it.
-    const facts = (text) => {
-      try {
-        const { generated: _at, engine, ...rest } = JSON.parse(text);
-        // `subject` is the head commit's title, read from git: it moves with
-        // every commit, so it is not a fact about the tree either.
-        const { head: _head, subject: _subject, ...engineRest } = engine || {};
-        return JSON.stringify({ ...rest, engine: engineRest });
-      } catch {
-        return null;
-      }
-    };
-    if (facts(current) === null || facts(current) !== facts(render(status))) {
-      console.error(`bot-status: ${STATUS_NAME} is stale; run node scripts/bot-status.mjs --write`);
-      process.exit(1);
+    // A snapshot describes the commit before its own publication commit.
+    if (!validSnapshot(readIfPresent(path), status.version)) {
+      console.error(`bot-status: invalid public ${STATUS_NAME}; run node scripts/bot-status.mjs --write`);
+      process.exitCode = 1;
+      return;
     }
-    console.log(`bot-status: ${STATUS_NAME} matches the facts on disk`);
-    return;
+    console.log(`bot-status: ${STATUS_NAME} matches the public build metadata contract`);
+  } else if (args.includes("--write")) {
+    writeFileSync(path, render(status));
+    console.log(`bot-status: wrote public ${STATUS_NAME}`);
+  } else {
+    process.stdout.write(render(status));
   }
-  if (args.includes("--write")) {
-    writeFileSync(join(root, STATUS_NAME), render(status));
-    console.log(`bot-status: wrote ${STATUS_NAME} for ${status.engine.head || "an unknown head"}`);
-    return;
-  }
-  process.stdout.write(render(status));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv);

@@ -11,8 +11,9 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 
 import {
@@ -46,6 +47,8 @@ import {
   stripMarkup,
   taskFrom,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { appendTurn } from "../packages/avante-engine-sdk/src/thread.js";
+import { saveFact } from "../packages/avante-engine-sdk/src/recall.js";
 import { collect, jobsIn, orderFrom, ordersIn, render, tasksIn, STATUS_NAME } from "./bot-status.mjs";
 import { appendLedger, ledgerIn, orderFile, orderReply, planOrder, slugOf } from "./bot-order.mjs";
 import { dueRun, githubDispatch, loadSchedule } from "./bot-jobs.mjs";
@@ -154,6 +157,35 @@ test("the status file is collected from a checkout and is stable enough to diff"
   assert.match(status.sync.line, /abcd123/);
   assert.equal(render(status), render(collect(root, { generated: "2026-12-11T00:30:00.000Z" })), "same facts, same bytes");
   assert.equal(STATUS_NAME, "status.json");
+});
+
+test("the public writer emits only version, commit and timestamp", () => {
+  const root = fixture();
+  const marker = "SYNTHETIC_INNER_STATUS_SENTINEL";
+  mkdirSync(join(root, "memory", "threads"), { recursive: true });
+  const day = "2026-12-17";
+  writeFileSync(join(root, "memory", "threads", "main.jsonl"), appendTurn("", { day, who: "andy", role: "user", text: marker }).text);
+  writeFileSync(join(root, "memory", "facts.jsonl"), saveFact("", { day, who: "andy", text: marker }).text);
+  assert.equal(collect(root).thread.at(-1)?.text, marker);
+  assert.ok(collect(root).memory.includes(marker));
+  const git = (args) => execFileSync("git", ["-C", root, ...args], { encoding: "utf8" }).trim();
+  git(["init", "-q"]);
+  git(["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-qm", marker]);
+  const cli = (...args) => spawnSync(process.execPath, ["scripts/bot-status.mjs", "--root", root, ...args], { encoding: "utf8" });
+  const write = cli("--write");
+  assert.equal(write.status, 0, write.stderr);
+  const path = join(root, STATUS_NAME);
+  const raw = readFileSync(path, "utf8");
+  const status = JSON.parse(raw);
+  assert.equal(raw.includes(marker), false);
+  assert.deepEqual(status, { version: "0.1.0", engine: { head: git(["rev-parse", "HEAD"]) }, generated: status.generated });
+  assert.equal(new Date(status.generated).toISOString(), status.generated);
+  assert.deepEqual(Object.keys(JSON.parse(cli().stdout)), ["version", "engine", "generated"]);
+  assert.equal(cli("--check").status, 0);
+  writeFileSync(path, JSON.stringify({ ...status, thread: [{ text: marker }] }));
+  const bad = cli("--check");
+  assert.equal(bad.status, 1);
+  assert.equal((bad.stdout + bad.stderr).includes(marker), false);
 });
 
 test("an order file reads its state, title and creation time", () => {
