@@ -74,7 +74,7 @@ jobs:
     - name: Build release binaries
       run: cargo build --release --locked --target ${{ matrix.target }} -p clipfarm-cli -p clipfarm-app
     - name: Install cargo-packager
-      run: cargo install cargo-packager --locked
+      run: cargo install cargo-packager --version 0.11.8 --locked
     - name: Install NSIS (Windows)
       if: runner.os == 'Windows'
       run: choco install nsis --yes --no-progress
@@ -171,7 +171,6 @@ jobs:
         icons = ["${ICON_PATH}"]
         publisher = "clipfarm"
         description = "Long video in. Shorts out. A local-first Rust clipping studio."
-        license-file = "LICENSE"
         category = "Video"
         binaries = [
           { path = "clipfarm-app", main = true },
@@ -184,11 +183,16 @@ jobs:
           echo "            { path = \"${name}-${TARGET}\" }," >> Packager.toml
         done
         echo "          ]" >> Packager.toml
+        # On macOS include the MIT text as a resource, not a modal DMG EULA.
+        if [[ "$TARGET" != *apple* ]]; then
+          echo 'license-file = "LICENSE"' >> Packager.toml
+        fi
 
         # Licence notices for the bundled open-source binaries, plus the record
         # of exactly which release each one came from.
         cat >> Packager.toml << PACKAGER_EOF
         resources = [
+          { src = "LICENSE", target = "licenses/LICENSE" },
           { src = "licenses/FFMPEG-LICENSE.md", target = "licenses/FFMPEG-LICENSE.md" },
           { src = "licenses/THIRD-PARTY.md", target = "licenses/THIRD-PARTY.md" },
           { src = "${BINARIES_DIR}/clipfarm-binaries.json", target = "licenses/clipfarm-binaries.json" },
@@ -198,7 +202,7 @@ jobs:
         if [[ "$TARGET" == *windows* ]]; then
           cat >> Packager.toml <<'NSIS_EOF'
         [nsis]
-        install-mode = "currentUser"
+        installMode = "currentUser"
         NSIS_EOF
         fi
 
@@ -303,7 +307,8 @@ jobs:
         $installer = Get-ChildItem dist -Filter '*.exe' | Select-Object -First 1
         if (-not $installer) { throw 'NSIS installer was not produced' }
         $installDir = Join-Path $env:RUNNER_TEMP 'clipfarm smoke'
-        $install = Start-Process -FilePath $installer.FullName -ArgumentList "/S /D=`"$installDir`"" -Wait -PassThru
+        # NSIS reads everything after /D= literally, including spaces and quotes.
+        $install = Start-Process -FilePath $installer.FullName -ArgumentList "/S /D=$installDir" -Wait -PassThru
         if ($install.ExitCode -ne 0) { throw "Installer exited with $($install.ExitCode)" }
         $cli = Join-Path $installDir 'clipfarm.exe'
         if (-not (Test-Path $cli)) { throw 'Installed CLI is missing' }
@@ -331,9 +336,10 @@ jobs:
       run: |
         set -euo pipefail
         dmg=$(ls dist/*.dmg | head -n 1)
-        mount=$(hdiutil attach "$dmg" -readonly -nobrowse | awk '/Volumes/ {print $NF; exit}')
-        trap "hdiutil detach '$mount' -quiet || true" EXIT
-        app=$(find "$mount" -maxdepth 2 -name '*.app' | head -n 1)
+        mount=$(mktemp -d)
+        hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mount"
+        trap 'hdiutil detach "$mount" -quiet && rmdir "$mount" || true' EXIT
+        app=$(find "$mount" -maxdepth 2 -name '*.app' -print -quit)
         [ -n "$app" ] || { echo "no .app inside $dmg"; exit 1; }
         value=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Contents/Info.plist")
         echo "LSMinimumSystemVersion: $value"
@@ -345,12 +351,8 @@ jobs:
         [ "$bundle_id" = "app.clipfarm.desktop" ] || {
           echo "the .app declares bundle id $bundle_id, not app.clipfarm.desktop"; exit 1;
         }
-        # The licence the manifest promises must actually be in the bundle;
-        # find is used instead of one path, so a packager rename cannot
-        # create a false failure.
-        find "$app" -iname 'LICENSE*' -print | grep -q . || {
-          echo "the .app carries no licence file"; exit 1;
-        }
+        # The exact MIT text must be in the installed app, not just the DMG metadata.
+        cmp LICENSE "$app/Contents/Resources/licenses/LICENSE"
     - name: Upload installers
       uses: actions/upload-artifact@v4
       with:
