@@ -13,6 +13,8 @@
    no clock, no network.
    --------------------------------------------------------------------------- */
 
+const CREDENTIAL_ASSIGNMENT = /\b(?:access_token|refresh_token|api[_-]?key|client_secret|private[_-]?key|auth[_-]?key|token|secret|password|passwd|pwd|cvv|cvc|pin)\s*[:=]\s*["']?[^\s"',;]{3,}["']?/gi;
+
 /** Token shapes that are scrubbed even when the store never saw them. */
 export const SECRET_PATTERNS = Object.freeze([
   /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi,
@@ -25,7 +27,7 @@ export const SECRET_PATTERNS = Object.freeze([
   /\bya29\.[A-Za-z0-9._-]{8,}\b/g,
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b/g,
   /\bAKIA[0-9A-Z]{16}\b/g,
-  /\b(?:access_token|refresh_token|api[_-]?key|client_secret|private[_-]?key|auth[_-]?key|token|secret|password|passwd|pwd|cvv|cvc|pin)\s*[:=]\s*["']?[^\s"',;]{3,}["']?/gi,
+  CREDENTIAL_ASSIGNMENT,
   /\b(?:password|passwd|passcode|token|secret)\s+(?:is|:)\s+\S+/gi,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/g,
   // A card number: 13–19 digits with optional spaces or dashes, and a Luhn check
@@ -70,12 +72,22 @@ export function secretValuesOf(secrets = []) {
  * Idempotent: scrubbing scrubbed text changes nothing.
  */
 export function scrubSecrets(text, secrets = []) {
+  return redact(text, secrets);
+}
+
+function redact(text, secrets, references = new Set()) {
   let out = String(text ?? "");
   for (const value of secretValuesOf(secrets)) {
     out = out.split(value).join("[redacted]");
   }
   for (const pattern of SECRET_PATTERNS) {
-    out = out.replace(pattern, "[redacted]");
+    out = out.replace(pattern, (match, offset, input) => {
+      if (pattern === CREDENTIAL_ASSIGNMENT && input.slice(Math.max(0, offset - 2), offset) === "{{") {
+        const reference = /^secret:([a-z][a-z0-9_-]*)\}\}[.!?)]*$/.exec(match);
+        if (reference && references.has(reference[1])) return match;
+      }
+      return "[redacted]";
+    });
   }
   out = scrubCardNumbers(out);
   return out;
@@ -109,11 +121,11 @@ export function createChatSecrets({ store }) {
     if (!/^[a-z][a-z0-9_-]*$/.test(name)) throw new Error("chat secrets: a secret name is lowercase letters, digits, - or _");
     return name;
   };
-  const all = () => {
-    try {
-      const listed = store.list();
-      return listed && typeof listed === "object" ? Object.values(listed).map(String) : [];
-    } catch { return []; }
+  const redactStored = (text) => {
+    let listed;
+    try { listed = store.list(); } catch { /* no reference can be verified */ }
+    const values = listed && typeof listed === "object" ? listed : {};
+    return redact(text, Object.values(values), new Set(Object.keys(values)));
   };
   return {
     put(name, value) {
@@ -142,14 +154,15 @@ export function createChatSecrets({ store }) {
       });
     },
     scrub(text) {
-      return scrubSecrets(text, all());
+      return redactStored(text);
     },
     contains(text) {
-      return containsSecret(text, all());
+      const source = String(text ?? "");
+      return redactStored(source) !== source;
     },
     /** A history turn ready to write: never holds a stored value or token shape. */
     historyTurn({ role = "user", text = "", day = "" } = {}) {
-      const clean = scrubSecrets(String(text ?? ""), all());
+      const clean = redactStored(text);
       return { role: role === "assistant" ? "assistant" : "user", ...(day ? { day } : {}), text: clean, redacted: clean !== String(text ?? "") };
     },
   };
