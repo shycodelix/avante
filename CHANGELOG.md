@@ -2,6 +2,12 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
+## Unreleased
+
+### Fixes
+
+- let mounted room props sleep at their anchor (dd92588)
+
 ## v0.4.0
 
 ### Features
