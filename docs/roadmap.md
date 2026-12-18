@@ -1260,6 +1260,20 @@ tree; the dispatch note is read back from the run and a skipped run is named.
   +215/−9; cannot be halved without dropping the scan, dispatch claim and
   tests. Needs from Andy: `--`.
 
+## R-043 — R-013 #46/#47 outside source credits (done)
+
+No speed target and no speed claim. Landed on `shycodelix/avanteesports`
+remote `main` `e2ddd54` (engine pin `86071bfd5`):
+`src/components/source-credit.tsx`, `docs/ATTRIBUTION.md` and
+`tests/r013-images.test.mjs`. R-013 #46's cache half was already in
+`src/app/api/chiro/route.ts` (`revalidate = 1800`, ETag,
+`stale-while-revalidate=86400`); #47's credit line is in the live stats and
+chiro blocks.
+
+- [x] **Proof**: `node --test tests/r013-images.test.mjs` 2/2 pass from the
+  archive of remote `main`; no new code in this pass. Lines 0/0 now; cannot be
+  halved. Needs from Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

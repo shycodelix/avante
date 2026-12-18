@@ -81,6 +81,10 @@ CI proof: check run `Workbench browser flows` id `155256436002`, run `5033017119
 
 Landed on site `main` at `7564d33c` (+215/−9, 3 files): `/improve` reads the ledger's first open row, scans the target tree, and reads the dispatch link back from the run. Proof: `node --test scripts/test-improve.mjs` 7/7; site `npm test` 808 (807 pass, 1 skipped, 0 fail) on `f92b2483`; no new code in this pass; no speed target; lines now 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
 
+## R-043 — R-013 #46/#47 outside source credits (done)
+
+Landed in `shycodelix/avanteesports` remote main `e2ddd54`: `src/components/source-credit.tsx`, `docs/ATTRIBUTION.md`, `tests/r013-images.test.mjs`; chiro cache already had `revalidate = 1800`, ETag and `stale-while-revalidate=86400`. Proof: `node --test tests/r013-images.test.mjs` 2/2 pass from remote archive. No new code, no speed target; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.
