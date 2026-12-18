@@ -1162,6 +1162,12 @@ below is recorded with its reason. No speed target and no speed claim.
   pass, embedded rebuilt and `--check` pass, `check:guards` exit 0. No speed
   target or speed claim.
 
+## R-142 — Ava tool list guard (in progress)
+
+PR #17 (`40494f2a5`, merge `86071bfd5`): only explicitly registered tool
+functions run; inherited members, getters, thrown errors and unreadable results
+are handled without leaking details or crashing a turn.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

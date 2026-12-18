@@ -53,6 +53,12 @@ Choices made in this pass, with their reasons:
   build-metadata summary and honest unavailable message for job schedules);
   verified and deployed with C.
 
+## R-142 — Ava tool list guard (in progress)
+
+Recording PR #17 (`40494f2a5`, merge `86071bfd5`): `runAgentTurn` must run only
+own registered tool functions, not inherited members or getters, and must not
+leak thrown exception details or fail on unreadable results.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.
