@@ -133,6 +133,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep tool execution within the registered tool list (40494f2)
 - contain thrown model failures and cancellation (e1793ac)
 - let mounted room props sleep at their anchor (dd92588)
 - close out R-013 pass — mirrors, first-cut definition, status audit, licence decisions (59393e3)
@@ -268,6 +269,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fef0579)
 - rebuild the avante engine (16461b0)
 - rebuild the avante engine (6d2c3e0)
 - rebuild the avante engine (8683caf)
@@ -949,4 +951,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1405 commits scanned -->
+<!-- 1407 commits scanned -->
