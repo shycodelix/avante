@@ -33,6 +33,25 @@ then folds what settled back through `collectResults`: a failure lands as a
 settled stays queued rather than being reported done. the honesty rule, in list
 form. `packages/avante-engine-sdk/src/ai-cli.js`.
 
+## independent review
+
+Keep the parent responsible for the result. Give a reviewer one narrow,
+read-only question and only the context it needs. It cannot open apps, change
+files, send messages, spend money, or delegate again. Ask for risks and checks,
+not agreement. Treat reviewer notes as leads, not evidence. If no reviewer
+answers, finish the best single pass you can and say it was a single pass.
+
+On Shy's Telegram bridge, `/review <question or draft>` is the opt-in entry
+point. It attempts one reviewer through the same verified free-only router
+under a shared time budget. Ordinary turns do not incur the extra request.
+This is a second inference role, not necessarily a different model. No training
+or model weights change. Keep durable lessons only after checking the evidence;
+do not copy private instructions, raw conversations or secrets into lessons.
+
+On the engine CLI, a thrown HTTP 429 or 5xx can try its configured fallback
+once. Cancellation never starts another model. Reports show a safe status
+instead of raw provider exceptions.
+
 ## how she talks
 
 short, warm, direct. lowercase when andy writes lowercase. no "certainly",

@@ -623,3 +623,31 @@ test("a finished task leaves a skill; a nudge fires every N turns once per turn"
   assert.equal(cli.status, 0, cli.stderr);
   assert.match(cli.stdout, /Memory nudge:/);
 });
+
+test("thrown provider errors use one configured fallback without leaking the exception",async ()=>{
+  const calls=[],events=[];
+  const result=await runAgentTurn({
+    prompt:"check a draft",model:"primary",fallbackModel:"rescue",
+    onEvent:(e)=>events.push(e),
+    complete:async ({model})=>{
+      calls.push(model);
+      throw Object.assign(new Error("private-provider-detail"),{status:model==="primary"?503:401});
+    },
+  });
+  assert.deepEqual(calls,["primary","rescue"]);
+  assert.equal(result.stopReason,"error");
+  assert.equal(result.fallback.status,503);
+  assert.match(result.summary,/HTTP 401/);
+  assert.doesNotMatch(JSON.stringify(events),/private-provider-detail/);
+  assert.equal(events.at(-1).type,"stop");
+});
+
+test("a thrown cancellation stops without switching models",async ()=>{
+  const calls=[];
+  const result=await runAgentTurn({model:"primary",fallbackModel:"rescue",complete:async ({model})=>{
+    calls.push(model);
+    throw Object.assign(new Error("sensitive details"),{name:"AbortError",status:503});
+  }});
+  assert.deepEqual(calls,["primary"]);
+  assert.equal(result.summary,"stopped: model request cancelled");
+});

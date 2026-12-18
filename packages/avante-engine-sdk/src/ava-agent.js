@@ -52,6 +52,21 @@ export function loopMessages(state = {}) {
   return messages;
 }
 
+// Transport exceptions can contain authorization or request details. Only
+// carry a valid HTTP status into the normal fallback decision and summary.
+async function completeSafely(complete, request) {
+  try {
+    return await complete(request);
+  } catch (error) {
+    if (error?.name === "AbortError") return { ok: false, error: "model request cancelled" };
+    const status = Number(error?.status);
+    if (Number.isInteger(status) && status >= 400 && status <= 599) {
+      return { ok: false, status, error: `model request failed (HTTP ${status})` };
+    }
+    return { ok: false, error: "model connection failed" };
+  }
+}
+
 /**
  * Run one agent turn.
  *
@@ -120,13 +135,13 @@ export async function runAgentTurn({
       state = folded.state;
     }
     const messages = loopMessages(state);
-    let result = await complete({ model: usedModel, messages, system, iteration });
+    let result = await completeSafely(complete,{ model: usedModel, messages, system, iteration });
     if ((!result || result.ok === false) && fallbackModel && fallbackModel !== usedModel && isFallbackStatus(result?.status)) {
       const from = usedModel;
       usedModel = fallbackModel;
       fallback = { from, to: fallbackModel, status: Number(result.status) };
       emit({ type: "fallback", ...fallback });
-      result = await complete({ model: usedModel, messages, system, iteration });
+      result = await completeSafely(complete,{ model: usedModel, messages, system, iteration });
     }
     if (!result || result.ok === false) {
       const error = result?.error || (result?.status ? `HTTP ${result.status}` : "model call failed");
