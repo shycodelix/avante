@@ -265,6 +265,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a05d76f)
 - rebuild the avante engine (1725126)
 - rebuild the avante engine (3acce62)
 - rebuild the avante engine (3a3a1c2)
@@ -850,6 +851,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-140 for post-R-013 close-out pass (d16bac8)
 - complete R-139 with patch set (0c03982)
 - claim R-139 for editor keyboard shortcuts (171e503)
 - complete R-138 with patch set (c2fafb5)
@@ -932,4 +934,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1375 commits scanned -->
+<!-- 1377 commits scanned -->
