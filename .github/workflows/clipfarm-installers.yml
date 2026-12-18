@@ -83,12 +83,13 @@ jobs:
       shell: pwsh
       env:
         TARGET: ${{ matrix.target }}
+        CLIPFARM_METADATA_TOKEN: ${{ github.token }}
       run: |
         # Node must resolve native libarchive tar, not Git for Windows GNU tar.
         $env:Path = "$(Join-Path $env:SystemRoot 'System32');$env:Path"
         $tarVersion = node -e "process.stdout.write(require('node:child_process').execFileSync('tar',['--version'],{encoding:'utf8'}))"
         if ($LASTEXITCODE -ne 0 -or $tarVersion -notmatch 'bsdtar') { throw "Windows ZIP staging requires native bsdtar" }
-        node scripts/fetch-binaries.mjs --target "$env:TARGET" --dest "target/$env:TARGET/release" --profile core --strict
+        node --import ../../scripts/clipfarm-github-metadata.mjs scripts/fetch-binaries.mjs --target "$env:TARGET" --dest "target/$env:TARGET/release" --profile core --strict
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Stage bundled runtime binaries (Linux and macOS)
       if: runner.os != 'Windows'
