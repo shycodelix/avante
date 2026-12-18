@@ -266,6 +266,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f4b4429)
 - rebuild the avante engine (1ab3df2)
 - rebuild the avante engine (a05d76f)
 - rebuild the avante engine (1725126)
@@ -699,6 +700,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- complete R-140 ledger, site publish proof and patch set (09fa79a)
 - refresh R-133 shas and patch base after rebase (41b9b3d)
 - add ava-rules-sync patch set 0001 (ffc6b50)
 - shy site publishes to Vercel and Freebuff Sites only (817b0b1)
@@ -938,4 +940,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1382 commits scanned -->
+<!-- 1385 commits scanned -->
