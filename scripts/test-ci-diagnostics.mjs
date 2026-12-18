@@ -29,8 +29,12 @@ function invokedScripts() {
   const found = [];
   for (const workflow of readdirSync(WORKFLOWS).filter((name) => name.endsWith(".yml"))) {
     const text = readFileSync(join(WORKFLOWS, workflow), "utf8");
-    for (const match of text.matchAll(/node\s+(?:--test\s+)?((?:scripts\/)[\w./-]+\.mjs)/g)) {
-      found.push({ script: match[1], workflow });
+    for (const match of text.matchAll(/node\s+(?:(?:--test\s+)|(?:--import\s+\.\.\/\.\.\/scripts\/[\w.-]+\.mjs\s+))?((?:scripts\/)[\w./-]+\.mjs)/g)) {
+      // Clipfarm packaging runs its binary fetcher from the vendored directory.
+      const script = workflow === "clipfarm-installers.yml" && match[1] === "scripts/fetch-binaries.mjs"
+        ? join("vendor", "clipfarm", match[1])
+        : match[1];
+      found.push({ script, workflow });
     }
   }
   return found;
