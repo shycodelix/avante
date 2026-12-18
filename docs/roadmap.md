@@ -1344,6 +1344,21 @@ had lost the controls for `fov`, `timeOfDay`, `hudDetail` and `hints`;
   +77/−1; cannot be halved without dropping controls, test or wiring. Needs
   from Andy: `--`.
 
+## R-055 — Reveal look and motion on the site (done)
+
+No speed target and no speed claim. The work landed on `shycodelix-site`
+`main`: `8b8ccaa` (5 files, +55/−25) mounts the one `Reveal` on the home
+featured rows, pillars, mark wall, client cells and closing block, adds the
+reduced-motion escape in `app/globals.css` and the `check-design` rule;
+`9eb09c6` (+3/−2) mounts it on `/work` rows. Both are ancestors of current
+site `f92b2483` and `components/Reveal.js` is present.
+
+- [x] **Proof**: `npm run check:design` exit 0, `npm run check:motion` exit 0,
+  `npm test` 808 tests (807 pass, 1 skipped, 0 fail). No browser capture was
+  taken here; the stagger and wall motion are not claimed as viewed.
+- [x] **Lines**: no code changed in this pass (0/0); landed commits +58/−27;
+  cannot be halved. Needs from Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
