@@ -97,6 +97,10 @@ Landed on site `main` at `fc224d0b` (`scripts/check-lighting.mjs` +30): one HDRI
 
 Landed on site `main` via `c2d46274`, `12667560`, `c1842851`; current `f92b2483` has `app/editorial.css`, `components/CornerBars.js`, `components/CreatorStatement.js`, `/work` routes. Proof: `check:design` and `check:motion` clean, `npm test` 808 (807 pass, 1 skipped, 0 fail), lint exit 0; no browser capture, look not viewed. No new code, no speed target; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
 
+## R-039 — Clipfarm desk plugins (closed obsolete)
+
+Closed under the clipfarm sunset (R-134, 2026-12-17): patch `patches/clipfarm-desk-plugins/0001` stays unpublished, no clipfarm push or sync, `vendor/` untouched; `node scripts/check-clipfarm-sunset.mjs` exit 0. No code change, no speed target; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.

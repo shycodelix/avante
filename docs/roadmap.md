@@ -1313,6 +1313,14 @@ capture was never taken here.
   not claimed as viewed. Lines 0/0 in this pass; cannot be halved. Needs from
   Andy: `--`.
 
+## R-039 — Clipfarm desk plugins (closed obsolete)
+
+No speed target and no code change. Clipfarm was sunset by Andy on 2026-12-17
+and R-134 removed it from sync and publish paths. `patches/clipfarm-desk-plugins/0001`
+stays cut and unpublished; no push to clipfarm; `vendor/` was not edited.
+`node scripts/check-clipfarm-sunset.mjs` exits 0. Lines 0/0; cannot be halved.
+Needs from Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
