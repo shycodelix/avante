@@ -1329,7 +1329,7 @@ had lost the controls for `fov`, `timeOfDay`, `hudDetail` and `hints`;
 `fov` and time-of-day now sit on Graphics, HUD detail and hints on Engine.
 `scripts/test-pause-prefs.mjs` is added and wired into `scripts/test.mjs`.
 
-- [x] **Android [fix-before/after]**: the property test fails before (1/3 pass,
+- [x] **Bug fix test (fails before, passes after)**: the property test fails before (1/3 pass,
   exit 1, `no control writes: fov, timeOfDay, hudDetail, hints`) and passes
   after (3/3, exit 0).
 - [x] **Invariants proved**: **pause-menu-completeness** — every key in
