@@ -1235,6 +1235,17 @@ No speed target and no new speed claim. Part B already landed at `322e79d95`
   Lines 0/0 in this pass (verification only); cannot be halved. Needs from
   Andy: `--`.
 
+## R-026 — Workbench browser flow (done)
+
+No speed target and no code change. The browser flow now passes on CI: GitHub
+check run **Workbench browser flows** id `155256436002` in run `50330171192`
+on site `cc80c951` started `2026-12-18T15:47:27Z` and completed **success** at
+`2026-12-18T15:51:24Z`
+(`https://github.com/shycodelix/shycodelix-site/actions/runs/50330171192/job/155256436002`).
+`scripts/workbench-browser.mjs` is wired into `.github/workflows/ci.yml`; the
+local sandbox still lacks Chromium's shared libraries, so the CI run is the
+proof. No lines changed (0/0); cannot be halved. Needs from Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

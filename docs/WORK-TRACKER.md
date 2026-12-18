@@ -73,6 +73,10 @@ Site and esports pins were already at `86071bfd595d622988ed988f3ddc47805a3c838b`
 
 Part B already landed at `322e79d95`; verified `test-worker` 1/1, `check-wasm-budget` exit 0 (raw 86.9/96 kB, gzip 35.1/40, bindings 185.3/200), `bench-host --check` exit 0 against 4 baseline rows (0.56 ms buffer, 0.29 ms streaming, 0.45 us main step, 39.57 us worker). `plans/nightly-queue.md` Part B line ticked. No speed target or new claim; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
 
+## R-026 — Workbench browser flow (done)
+
+CI proof: check run `Workbench browser flows` id `155256436002`, run `50330171192`, site `cc80c951`, completed success `2026-12-18T15:51:24Z`. The workflow runs `scripts/workbench-browser.mjs`; local sandbox still lacks Chromium libraries. No code change, no speed target; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.
