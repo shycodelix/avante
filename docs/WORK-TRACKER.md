@@ -77,6 +77,10 @@ Part B already landed at `322e79d95`; verified `test-worker` 1/1, `check-wasm-bu
 
 CI proof: check run `Workbench browser flows` id `155256436002`, run `50330171192`, site `cc80c951`, completed success `2026-12-18T15:51:24Z`. The workflow runs `scripts/workbench-browser.mjs`; local sandbox still lacks Chromium libraries. No code change, no speed target; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
 
+## R-041 — `/improve <target>` scan and dispatch claim (done)
+
+Landed on site `main` at `7564d33c` (+215/−9, 3 files): `/improve` reads the ledger's first open row, scans the target tree, and reads the dispatch link back from the run. Proof: `node --test scripts/test-improve.mjs` 7/7; site `npm test` 808 (807 pass, 1 skipped, 0 fail) on `f92b2483`; no new code in this pass; no speed target; lines now 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.

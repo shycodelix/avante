@@ -1246,6 +1246,20 @@ on site `cc80c951` started `2026-12-18T15:47:27Z` and completed **success** at
 local sandbox still lacks Chromium's shared libraries, so the CI run is the
 proof. No lines changed (0/0); cannot be halved. Needs from Andy: `--`.
 
+## R-041 — `/improve <target>` tree scan and dispatch claim (done)
+
+No speed target and no new speed claim. Landed on `shycodelix-site` `main` at
+`7564d33c` (`chore(site): apply the engine patch set site-improve-scan/0001`,
+3 files, +215/−9): `/improve` reads the ledger's open row and scans the target
+tree; the dispatch note is read back from the run and a skipped run is named.
+
+- [x] **Proof**: `node --test scripts/test-improve.mjs` 7/7 pass, exit 0; full
+  site `npm test` 808 tests (807 pass, 1 skipped, 0 fail) on `f92b2483`; lint
+  exit 0.
+- [x] **Lines**: no code lines changed in this pass (0/0); landed commit
+  +215/−9; cannot be halved without dropping the scan, dispatch claim and
+  tests. Needs from Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
