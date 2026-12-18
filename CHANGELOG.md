@@ -269,6 +269,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (541464c)
 - rebuild the avante engine (45235d4)
 - rebuild the avante engine (c228571)
 - rebuild the avante engine (ff50560)
@@ -711,6 +712,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- link Kanda visual review from the engine readme (fa3b635)
+- define the shared visual review loop (86193bb)
 - fix R-053 roadmap wording (9cb27c2)
 - close R-034 f92b2483 (af1439b)
 - close R-055 9eb09c6 (b3165a6)
@@ -970,4 +973,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1428 commits scanned -->
+<!-- 1432 commits scanned -->
