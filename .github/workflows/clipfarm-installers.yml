@@ -1,0 +1,335 @@
+# Builds unsigned test artifacts from the vendored source; never publishes a release.
+name: Clipfarm installer verification
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version stamped on test installers (x.y.z)
+        type: string
+        default: 0.2.1
+        required: false
+  pull_request:
+    paths:
+    - .github/workflows/clipfarm-installers.yml
+permissions:
+  contents: read
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - run: node scripts/vendor-clipfarm.mjs --check
+  installers:
+    name: Build ${{ matrix.display }}
+    needs: vendor
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - display: Linux .deb (x86_64)
+          runner: ubuntu-24.04
+          target: x86_64-unknown-linux-gnu
+          formats: deb
+        - display: Windows NSIS (x86_64)
+          runner: windows-latest
+          target: x86_64-pc-windows-msvc
+          formats: nsis
+        - display: Linux .deb (arm64)
+          runner: ubuntu-24.04-arm
+          target: aarch64-unknown-linux-gnu
+          formats: deb
+        - display: macOS .dmg (Apple silicon)
+          runner: macos-15
+          target: aarch64-apple-darwin
+          formats: dmg
+        - display: macOS .dmg (Intel)
+          runner: macos-15-intel
+          target: x86_64-apple-darwin
+          formats: dmg
+    defaults:
+      run:
+        working-directory: vendor/clipfarm
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        target: ${{ matrix.target }}
+    - name: Prereqs (Linux)
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev
+    - name: Build release binaries
+      run: cargo build --release --locked --target ${{ matrix.target }} -p clipfarm-cli -p clipfarm-app
+    - name: Install cargo-packager
+      run: cargo install cargo-packager --locked
+    - name: Install NSIS (Windows)
+      if: runner.os == 'Windows'
+      run: choco install nsis --yes --no-progress
+    - name: Stage bundled runtime binaries
+      shell: bash
+      env:
+        TARGET: ${{ matrix.target }}
+      run: |
+        node scripts/fetch-binaries.mjs \
+          --target "$TARGET" \
+          --dest "target/$TARGET/release" \
+          --profile core \
+          --strict
+    - name: Prove the app resolves the bundled tools
+      shell: bash
+      env:
+        TARGET: ${{ matrix.target }}
+      run: |
+        set -euo pipefail
+        BINARIES_DIR="target/${TARGET}/release"
+        CLIPFARM="$BINARIES_DIR/clipfarm"
+        if [[ "$TARGET" == *windows* ]]; then CLIPFARM="$CLIPFARM.exe"; fi
+        "$CLIPFARM" doctor --json | tee "$BINARIES_DIR/doctor.json"
+        grep -q '"ready": true' "$BINARIES_DIR/doctor.json"
+        grep -q '"source": "bundled"' "$BINARIES_DIR/doctor.json"
+        if grep -q '"libass": true' "$BINARIES_DIR/doctor.json"; then
+          echo "libass present: captions can be burned in"
+        elif [[ "$TARGET" == *apple* ]]; then
+          # The pinned macOS FFmpeg build is not ours to configure; without
+          # libass a rendered clip still exports with an SRT sidecar.
+          echo "::warning::this macOS FFmpeg has no libass; captions ship as an SRT sidecar"
+        else
+          echo "ERROR: the bundled FFmpeg has no libass"
+          exit 1
+        fi
+    - name: The staged hashes still match the lock
+      shell: bash
+      env:
+        TARGET: ${{ matrix.target }}
+      run: |
+        set -euo pipefail
+        if [ -f scripts/binaries.lock.json ]; then
+          node scripts/fetch-binaries.mjs --verify-only --target "$TARGET"
+        else
+          echo "No lock yet. Run \`node scripts/fetch-binaries.mjs --write-lock\`"
+          echo "on a machine that can download, and commit the result."
+        fi
+    - name: Package
+      shell: bash
+      env:
+        CARGO_PACKAGER_VERSION: ${{ inputs.version || '0.2.1' }}
+        TARGET: ${{ matrix.target }}
+      run: |
+        set -euo pipefail
+        if [[ ! "$CARGO_PACKAGER_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error::Installer version must be x.y.z"
+          exit 1
+        fi
+        BINARIES_DIR="target/${TARGET}/release"
+        cat > Packager.toml << PACKAGER_EOF
+        name = "clipfarm"
+        product-name = "clipfarm"
+        identifier = "app.clipfarm.desktop"
+        version = "${CARGO_PACKAGER_VERSION}"
+        out-dir = "dist"
+        binaries-dir = "${BINARIES_DIR}"
+        formats = ["${{ matrix.formats }}"]
+        icons = ["build/icon.png"]
+        publisher = "clipfarm"
+        description = "Long video in. Shorts out. A local-first Rust clipping studio."
+        license-file = "LICENSE"
+        category = "Video"
+        binaries = [
+          { path = "clipfarm-app", main = true },
+          { path = "clipfarm" },
+        PACKAGER_EOF
+
+        # The staged runtime binaries, with their triple-suffixed names. This is
+        # cargo-packager's equivalent of Tauri's bundle.externalBin.
+        for name in ffmpeg ffprobe yt-dlp; do
+          echo "            { path = \"${name}-${TARGET}\" }," >> Packager.toml
+        done
+        echo "          ]" >> Packager.toml
+
+        # Licence notices for the bundled open-source binaries, plus the record
+        # of exactly which release each one came from.
+        cat >> Packager.toml << PACKAGER_EOF
+        resources = [
+          { src = "licenses/FFMPEG-LICENSE.md", target = "licenses/FFMPEG-LICENSE.md" },
+          { src = "licenses/THIRD-PARTY.md", target = "licenses/THIRD-PARTY.md" },
+          { src = "${BINARIES_DIR}/clipfarm-binaries.json", target = "licenses/clipfarm-binaries.json" },
+        ]
+        PACKAGER_EOF
+
+        if [[ "$TARGET" == *windows* ]]; then
+          cat >> Packager.toml <<'NSIS_EOF'
+        [nsis]
+        install-mode = "currentUser"
+        NSIS_EOF
+        fi
+
+        # The .deb installs its own runtime prerequisites; without them a
+        # clean machine installs the package and the window never opens.
+        if [[ "${{ matrix.formats }}" == "deb" ]]; then
+          cat >> Packager.toml <<'DEB_EOF'
+        [deb]
+        depends = [
+          "libgl1",
+          "libwayland-client0",
+          "libx11-6",
+          "libxcursor1",
+          "libxi6",
+          "libxkbcommon0",
+          "libxrandr2",
+        ]
+        DEB_EOF
+        fi
+        if [[ "$TARGET" == *apple* ]]; then
+          cat >> Packager.toml <<'MACOS_METADATA'
+        [macos]
+        minimum-system-version = "12.0"
+        MACOS_METADATA
+        fi
+        cargo packager --release --target "$TARGET" -c Packager.toml
+    - name: Rebuild .deb with dpkg-deb (cargo-packager ar header fix)
+      if: matrix.formats == 'deb'
+      shell: bash
+      env:
+        TARGET: ${{ matrix.target }}
+      run: |
+        set -euo pipefail
+        ARCH=$(echo "$TARGET" | cut -d- -f1)
+        STAGING=$(find dist/.cargo-packager/deb -type d -name "*${ARCH}*" -print -quit)
+        if [ -z "$STAGING" ]; then echo "ERROR: staging dir not found"; exit 1; fi
+        echo "Staging: $STAGING"
+        # The bundled binaries and licence notices are already inside the staging
+        # tree, so the rebuilt package keeps them.
+        ls -la "$STAGING/data/usr/bin" || true
+        mkdir -p rebuilt/DEBIAN
+        cp "$STAGING/control/control" rebuilt/DEBIAN/
+        cp "$STAGING/control/md5sums" rebuilt/DEBIAN/
+        cp -r "$STAGING/data" rebuilt/
+        dpkg-deb --build rebuilt dist/clipfarm-${{ matrix.target }}.deb
+        rm -f dist/clipfarm-app_*.deb
+    - name: Check the .deb carries the bundled binaries
+      if: matrix.formats == 'deb'
+      shell: bash
+      env:
+        TARGET: ${{ matrix.target }}
+      run: |
+        set -euo pipefail
+        DEB=$(ls dist/*.deb | head -1)
+        echo "Inspecting $DEB"
+        dpkg-deb -c "$DEB" | tee deb-contents.txt
+        grep -qE "usr/bin/ffmpeg-${TARGET}$" deb-contents.txt
+        grep -qE "usr/bin/ffprobe-${TARGET}$" deb-contents.txt
+        grep -qE "usr/bin/yt-dlp-${TARGET}$" deb-contents.txt
+        grep -q "FFMPEG-LICENSE.md" deb-contents.txt
+    - name: The .deb is heavy enough to carry the binaries
+      if: matrix.formats == 'deb'
+      shell: bash
+      run: |
+        set -euo pipefail
+        DEB=$(ls dist/*.deb | head -1)
+        BYTES=$(stat -c%s "$DEB")
+        echo "$DEB is $BYTES bytes"
+        if [ "$BYTES" -lt 20971520 ]; then
+          echo "ERROR: $DEB is too small to contain the bundled binaries"
+          exit 1
+        fi
+    - name: Smoke-test the .deb on clean Debian
+      if: matrix.formats == 'deb'
+      shell: bash
+      run: |
+        set -euo pipefail
+        deb=$(ls dist/*.deb | head -n 1)
+        name=$(basename "$deb")
+        # The only .deb left is the one the rebuild step wrote; refuse to
+        # smoke-test anything else, so a future step reorder cannot silently
+        # point this test back at the packager's original output.
+        [ "$name" = "clipfarm-${{ matrix.target }}.deb" ] || {
+          echo "expected the rebuilt clipfarm-${{ matrix.target }}.deb, found $name"
+          exit 1
+        }
+        docker run --rm -v "$PWD/dist:/dist:ro" -e "PACKAGE_FILE=$name" \
+          debian:stable-slim bash -ec '
+            apt-get update -qq
+            apt-get install -y -qq "/dist/$PACKAGE_FILE"
+            test -x /usr/bin/clipfarm-app
+            clipfarm doctor --json
+          ' | tee installed-doctor.txt
+        grep -q '"ready": true' installed-doctor.txt
+        grep -q '"source": "bundled"' installed-doctor.txt
+    - name: Smoke-test the Windows installer
+      if: matrix.formats == 'nsis'
+      shell: pwsh
+      run: |
+        $installer = Get-ChildItem dist -Filter '*.exe' | Select-Object -First 1
+        if (-not $installer) { throw 'NSIS installer was not produced' }
+        $installDir = Join-Path $env:RUNNER_TEMP 'clipfarm smoke'
+        $install = Start-Process -FilePath $installer.FullName -ArgumentList "/S /D=`"$installDir`"" -Wait -PassThru
+        if ($install.ExitCode -ne 0) { throw "Installer exited with $($install.ExitCode)" }
+        $cli = Join-Path $installDir 'clipfarm.exe'
+        if (-not (Test-Path $cli)) { throw 'Installed CLI is missing' }
+        $reportText = & $cli doctor --json | Out-String
+        if ($LASTEXITCODE -ne 0) { throw 'Installed CLI doctor failed' }
+        $report = $reportText | ConvertFrom-Json
+        if (-not $report.ready) { throw 'Installed CLI did not resolve its bundled runtime tools' }
+        # The installed version is recorded the same way the .deb's is, so a
+        # release summary names what each package actually shipped. It must
+        # also match the version the artifact's file name carries.
+        $expectedVersion = if ($installer.Name -match '_([0-9]+\.[0-9]+\.[0-9]+)_') { $Matches[1] } else { throw 'NSIS installer file name carries no version' }
+        $installedVersion = (Get-Item (Join-Path $installDir 'clipfarm-app.exe')).VersionInfo.ProductVersion
+        $reported = ($installedVersion.Split('.') | Select-Object -First 3) -join '.'
+        if ($reported -ne $expectedVersion) { throw "Installed version $reported does not match the artifact's $expectedVersion" }
+        Add-Content $env:GITHUB_STEP_SUMMARY ""
+        Add-Content $env:GITHUB_STEP_SUMMARY "### Windows installer (as installed)"
+        Add-Content $env:GITHUB_STEP_SUMMARY "- Package: clipfarm ($installedVersion)"
+        $uninstaller = Get-ChildItem $installDir -Filter '*uninstall*.exe' | Select-Object -First 1
+        if (-not $uninstaller) { throw 'Installed uninstaller is missing' }
+        $remove = Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait -PassThru
+        if ($remove.ExitCode -ne 0 -or (Test-Path $installDir)) { throw 'Silent uninstall failed' }
+    - name: The DMG declares its macOS floor
+      if: matrix.formats == 'dmg'
+      shell: bash
+      run: |
+        set -euo pipefail
+        dmg=$(ls dist/*.dmg | head -n 1)
+        mount=$(hdiutil attach "$dmg" -readonly -nobrowse | awk '/Volumes/ {print $NF; exit}')
+        trap "hdiutil detach '$mount' -quiet || true" EXIT
+        app=$(find "$mount" -maxdepth 2 -name '*.app' | head -n 1)
+        [ -n "$app" ] || { echo "no .app inside $dmg"; exit 1; }
+        value=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$app/Contents/Info.plist")
+        echo "LSMinimumSystemVersion: $value"
+        [ "$value" = "12.0" ] || { echo "the app does not declare the 12.0 floor"; exit 1; }
+        # The bundle identity the desktop entry, the packager config and the
+        # docs all name; a drift here breaks LaunchServices and updates.
+        bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")
+        echo "CFBundleIdentifier: $bundle_id"
+        [ "$bundle_id" = "app.clipfarm.desktop" ] || {
+          echo "the .app declares bundle id $bundle_id, not app.clipfarm.desktop"; exit 1;
+        }
+        # The licence the manifest promises must actually be in the bundle;
+        # find is used instead of one path, so a packager rename cannot
+        # create a false failure.
+        find "$app" -iname 'LICENSE*' -print | grep -q . || {
+          echo "the .app carries no licence file"; exit 1;
+        }
+    - name: Upload installers
+      uses: actions/upload-artifact@v4
+      with:
+        name: clipfarm-${{ matrix.formats }}-${{ matrix.target }}
+        path: |-
+          vendor/clipfarm/dist/*.deb
+          vendor/clipfarm/dist/*.dmg
+          vendor/clipfarm/dist/*.exe
+        if-no-files-found: error
+        retention-days: 7

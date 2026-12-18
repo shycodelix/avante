@@ -42,6 +42,23 @@ CLI and the API. The native clipfarm app is no longer needed to edit a video.
   `vendor/clipfarm`. The clipfarm repo itself receives no updates or engine
   syncs.
 
+### Installer cutover
+
+Avante Engine's **Clipfarm installer verification** workflow builds the vendored
+desktop app and CLI from the locked workspace. It exercises Linux x64/ARM64,
+Windows x64, and macOS Apple silicon/Intel and uploads short-lived unsigned test
+installers. It does not attach downloads to a public release or update package
+managers. The vendored tree is verified independently before packaging, and the
+staged binaries go through the existing strict hash and resolver checks.
+
+The archive head differs from the 4,569-file pin only in `Cargo.toml` and
+`Cargo.lock` (the incompatible dependency bump noted above). The intended
+source baseline is byte-identical to Avante's vendored tree. Keep existing
+downloads and the archive available until each replacement installer is verified
+on its platform, release signing is decided, and any active package-manager
+or download links point at the tested successor. GitHub release binaries and
+issue history are not part of the source vendor manifest.
+
 ## Part 2 — the skill, the tool and the one job path
 
 - Skill: `video-editing` in `registry/skills.json` (+ `skills/video-editing/SKILL.md`),
