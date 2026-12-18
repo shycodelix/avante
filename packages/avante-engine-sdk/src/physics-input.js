@@ -193,9 +193,9 @@ export const LOOK_SENSITIVITY = Object.freeze({
 /** The pitch step a prop physics tick is integrated at: 120 Hz, not the frame. */
 export const ROOM_STEP = 1 / 120;
 
-/** Below this speed and height, a prop is asleep and costs nothing. */
+/** Below these speed and rest-distance thresholds, a prop can sleep. */
 const SLEEP_SPEED = 0.012;
-const SLEEP_HEIGHT = 0.002;
+const SLEEP_DISTANCE = 0.002;
 
 function vec(x = 0, y = 0, z = 0) {
   return { x, y, z };
@@ -349,7 +349,12 @@ export function createRoomPhysics(options = {}) {
       }
 
       const speed = Math.hypot(body.vel.x, body.vel.y, body.vel.z);
-      const still = speed < SLEEP_SPEED && body.pos.y - rest < SLEEP_HEIGHT && Math.abs(body.spin) < SLEEP_SPEED;
+      // A lamp on a spring settles at its mount, not on the floor.
+      const anchor = body.mount?.to;
+      const restDistance = anchor
+        ? Math.hypot(body.pos.x - anchor.x, body.pos.y - anchor.y, body.pos.z - anchor.z)
+        : body.pos.y - rest;
+      const still = speed < SLEEP_SPEED && restDistance < SLEEP_DISTANCE && Math.abs(body.spin) < SLEEP_SPEED;
       body.asleepFor = still ? body.asleepFor + h : 0;
       if (body.asleepFor >= sleepAfter) {
         body.asleep = true;

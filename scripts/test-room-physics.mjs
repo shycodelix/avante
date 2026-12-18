@@ -175,3 +175,20 @@ test("the look-sensitivity catalogue keeps the settings players actually type", 
   assert.equal(LOOK_SENSITIVITY.pubg.sensitivity, 39);
   assert.equal(LOOK_SENSITIVITY.pubg.scale, "game-slider", "PUBG is not a cm/360 dial");
 });
+
+test("an elevated mounted prop sleeps at its mount and wakes on an impulse", () => {
+  const target = { x: .5, y: 1.25, z: -.3 };
+  const sim = createRoomPhysics({
+    props: [{ id: "lamp-arm", x: .46, y: 1.56, z: -.24, mount: { to: target } }],
+  });
+  settle(sim, 6);
+  const [body] = sim.bodies;
+  assert.ok(Math.hypot(body.pos.x-target.x, body.pos.y-target.y, body.pos.z-target.z) < .002);
+  assert.equal(sim.stats().awake, 0, "equilibrium is the elevated mount, not the floor");
+  assert.equal(sim.impulse("lamp-arm", {x:.08,y:.1,z:0}), true);
+  assert.equal(sim.stats().awake, 1);
+  settle(sim, .25);
+  assert.ok(Math.hypot(body.pos.x-target.x, body.pos.y-target.y, body.pos.z-target.z) > .002);
+  settle(sim, 6);
+  assert.equal(sim.stats().awake, 0);
+});
