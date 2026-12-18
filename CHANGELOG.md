@@ -268,6 +268,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (16461b0)
 - rebuild the avante engine (6d2c3e0)
 - rebuild the avante engine (8683caf)
 - rebuild the avante engine (8158d8b)
@@ -705,6 +706,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record provider failure checks (22fa833)
+- claim provider failure recovery (fc615aa)
 - record the mounted-room-prop fix (37ddcf8)
 - complete R-140 ledger, site publish proof and patch set (09fa79a)
 - refresh R-133 shas and patch base after rebase (41b9b3d)
@@ -946,4 +949,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1400 commits scanned -->
+<!-- 1405 commits scanned -->
