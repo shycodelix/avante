@@ -161,22 +161,25 @@ export async function runAgentTurn({
       const name = String(call.name || call.tool);
       const args = call.args && typeof call.args === "object" ? call.args : {};
       emit({ type: "tool_start", id, name, args });
-      let ok = true;
-      let output;
+      let ok = false;
+      let raw = "tool is not registered";
       try {
-        const tool = tools[name];
-        if (typeof tool !== "function") throw new Error(`unknown tool ${name}`);
-        output = await tool(args, { iteration, id });
-        if (output && typeof output === "object" && output.ok === false) ok = false;
-      } catch (error) {
+        // Only explicitly registered functions may run, not inherited members
+        // or getters. Keep stack and exception details out of model context.
+        const tool = tools && Object.getOwnPropertyDescriptor(tools, name)?.value;
+        if (typeof tool === "function") {
+          const output = await tool(args, { iteration, id });
+          raw = typeof output === "string"
+            ? output
+            : output && typeof output === "object"
+              ? String(output.output ?? output.text ?? JSON.stringify(output))
+              : String(output ?? "");
+          ok = output?.ok !== false;
+        }
+      } catch {
         ok = false;
-        output = String(error?.message || error);
+        raw = "tool could not complete";
       }
-      const raw = typeof output === "string"
-        ? output
-        : output && typeof output === "object"
-          ? String(output.output ?? output.text ?? JSON.stringify(output))
-          : String(output ?? "");
       const trimmed = raw.slice(0, Math.max(1, maxToolResultChars));
       emit({ type: "tool_end", id, name, ok, output: trimmed });
       state.turns.push({ role: "tool", tool: name, text: `${name}: ${ok ? "" : "error: "}${trimmed}` });

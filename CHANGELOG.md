@@ -708,6 +708,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- regenerate Avante release notes (df0f0fe)
 - record provider failure checks (22fa833)
 - claim provider failure recovery (fc615aa)
 - record the mounted-room-prop fix (37ddcf8)
@@ -951,4 +952,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1407 commits scanned -->
+<!-- 1409 commits scanned -->
