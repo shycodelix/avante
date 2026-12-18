@@ -1274,6 +1274,14 @@ chiro blocks.
   archive of remote `main`; no new code in this pass. Lines 0/0 now; cannot be
   halved. Needs from Andy: `--`.
 
+## R-044 — R-013 #3 split deploys (cancelled by Andy)
+
+No speed target and no code change. Andy cancelled R-013 #3 in favour of one
+deployment from site `main`; `briefs/R-013-dispositions.md` row #3 records
+`cancelled`. Patch set `patches/site-split-deploys/0001` (`e95ff71`) remains cut
+and unpublished and was not applied. Lines 0/0; cannot be halved. Needs from
+Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.

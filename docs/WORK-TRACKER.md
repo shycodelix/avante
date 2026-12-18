@@ -85,6 +85,10 @@ Landed on site `main` at `7564d33c` (+215/−9, 3 files): `/improve` reads the l
 
 Landed in `shycodelix/avanteesports` remote main `e2ddd54`: `src/components/source-credit.tsx`, `docs/ATTRIBUTION.md`, `tests/r013-images.test.mjs`; chiro cache already had `revalidate = 1800`, ETag and `stale-while-revalidate=86400`. Proof: `node --test tests/r013-images.test.mjs` 2/2 pass from remote archive. No new code, no speed target; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
 
+## R-044 — R-013 #3 split deploys (cancelled)
+
+Cancelled by Andy: one deployment remains. Recorded in `briefs/R-013-dispositions.md` #3; patch `patches/site-split-deploys/0001` (`e95ff71`) stays unpublished and was not applied. No code change, no speed target; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.
