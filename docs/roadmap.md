@@ -1162,11 +1162,31 @@ below is recorded with its reason. No speed target and no speed claim.
   pass, embedded rebuilt and `--check` pass, `check:guards` exit 0. No speed
   target or speed claim.
 
-## R-142 — Ava tool list guard (in progress)
+## R-142 — Ava tool list guard (done)
 
-PR #17 (`40494f2a5`, merge `86071bfd5`): only explicitly registered tool
-functions run; inherited members, getters, thrown errors and unreadable results
-are handled without leaking details or crashing a turn.
+PR #17, fix commit `40494f2a5`, merge `86071bfd5`. No speed target and no speed
+claim. The fix adds +16/−13 in `ava-agent.js` and +24 in `test-ava-hermes.mjs`;
+it cannot be halved because the own-property lookup, error containment and
+property test each guard one invariant.
+
+- [x] **Only registered tools run**: `runAgentTurn` reads
+  `Object.getOwnPropertyDescriptor(tools, name)?.value` and calls it only when
+  it is a function. Inherited members and getters are refused before any call,
+  and the model gets `tool is not registered`.
+- [x] **Errors and unreadable results stay contained**: a thrown tool becomes
+  `tool could not complete` (no exception text, stack or internal detail in
+  model context); circular results and other unreadable values do the same;
+  valid results and `{ok:false}` pass through as before.
+- [x] **Property test**: `scripts/test-ava-hermes.mjs` adds one test over five
+  calls (`inherited`, `getter`, `throws`, `circular`, `valid`). It fails before
+  (25/26 against `40494f2a5^`, exit 1) and passes after (26/26, exit 0).
+- [x] **Checks**: `node --test scripts/test-ava-hermes.mjs` 26/26;
+  `test-ava-hermes-pass` + `test-ava-self-develop` 47/47;
+  `node scripts/check-avante.mjs` ok; `npm run check:guards` exit 0;
+  `node scripts/check-tracker.mjs` 140 rows, 0 faults.
+- [x] **Docs and rows**: `docs/roadmap.md`, `docs/WORK-TRACKER.md` and
+  `ROADMAP_LEDGER.md` row R-142 record the fix, proof and line counts. Needs
+  from Andy: `--`.
 
 ## Earlier passes
 

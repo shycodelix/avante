@@ -53,11 +53,17 @@ Choices made in this pass, with their reasons:
   build-metadata summary and honest unavailable message for job schedules);
   verified and deployed with C.
 
-## R-142 — Ava tool list guard (in progress)
+## R-142 — Ava tool list guard (done)
 
-Recording PR #17 (`40494f2a5`, merge `86071bfd5`): `runAgentTurn` must run only
-own registered tool functions, not inherited members or getters, and must not
-leak thrown exception details or fail on unreadable results.
+PR #17, fix commit `40494f2a5`, merge `86071bfd5`. `runAgentTurn` now runs
+only own registered tool functions, not inherited members or getters, and keeps
+thrown exception details and unreadable results out of model context. No speed
+target and no speed claim. Lines: +16/−13 in `ava-agent.js` and +24 in
+`scripts/test-ava-hermes.mjs`; cannot be halved because the own-property lookup,
+error containment and property test each prove one invariant. The test fails
+before (25/26 against `40494f2a5^`) and passes after (26/26); `test-ava-hermes-pass`
++ `test-ava-self-develop` 47/47, `check-avante` ok, `check:guards` exit 0.
+Model used: balanced preset. Needs from Andy: `--`.
 
 ## Rules for every tool
 
