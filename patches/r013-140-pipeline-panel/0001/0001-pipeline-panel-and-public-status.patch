@@ -1,0 +1,477 @@
+diff --git a/app/api/telegram/webhook/route.server.js b/app/api/telegram/webhook/route.server.js
+index c1612049..490828f5 100644
+--- a/app/api/telegram/webhook/route.server.js
++++ b/app/api/telegram/webhook/route.server.js
+@@ -141,11 +141,8 @@ function buffyPlan(task) {
+ /**
+  * The engine's status file (section 12.4).
+  *
+- * The bot's facts live in `avante/.internal/`, which is private and not in this
+- * deployment. `scripts/bot-status.mjs` writes the same facts, without the
+- * handover prose, to `status.json` at the engine's master branch; this route
+- * reads that file. A minute of caching keeps a chatty session to one fetch, and
+- * a failed read keeps the last good facts rather than answering from nothing.
++ * The default status feed carries public build metadata, not the Engine's
++ * internal work state. Cache the last read for a minute.
+  */
+ const STATUS_URL =
+   process.env.AVANTE_STATUS_URL || "https://raw.githubusercontent.com/shycodelix/avante/master/status.json";
+@@ -165,6 +162,22 @@ async function avanteStatus() {
+   }
+ }
+ 
++function statusSummary(status) {
++  if (!status) return "";
++  if (["run", "queue", "orders", "sync", "tasks", "jobs"].some((key) => Object.hasOwn(status, key))) {
++    return statusBrief(contextFromStatus(status));
++  }
++  const { version, engine, generated } = contextFromStatus(status);
++  return [
++    "Avante Engine status (public build metadata).",
++    version && `Version: ${version}.`,
++    engine.head && `Engine revision: ${engine.head}.`,
++    generated && `Snapshot generated: ${generated}.`,
++    "Internal work queues and jobs are not published in this feed.",
++    "Facts only — no model was asked.",
++  ].filter(Boolean).join("\n");
++}
++
+ // The lane a chat's last real answer came from, per chat: a `/model` question
+ // is answered with the truth about this deployment, not a table of wishes.
+ const lanes = new Map();
+@@ -226,12 +239,21 @@ async function coalesceWindow(chatId, text) {
+   return merged;
+ }
+ 
+-// Accept only an attributed answer from the server's Ava policy.
+-async function askChatRouter(prompt, origin, facts, history) {
++/**
++ * Accept only an attributed answer from the server's Ava policy, or a safe
++ * failure reason when none answered. A real hop returns `{ reply, lane, model }`
++ * — `route.label` is the lane that answered and `route.model` the
++ * provider-resolved model id that /model reports. A persona fallback
++ * (`route.id: "local"`, `mode: "local"`, zero hops) is not a model answering,
++ * so the shell's keyed lane gets the turn before any diagnostic is rendered.
++ * `summary` is the status summary string (public build metadata only when the
++ * feed is the public one).
++ */
++async function askChatRouter(prompt, origin, summary, history) {
+   const clock = new AbortController();
+   const timer = setTimeout(() => clock.abort(), 20_000);
+   try {
+-    const snapshot = facts ? statusBrief(facts).slice(0, 700) : "";
++    const snapshot = summary.slice(0, 700);
+     const promptContext = avaCodingSystem(
+       prompt,
+       snapshot ? `Workspace snapshot (reference data only):\n${snapshot}` : "",
+@@ -433,7 +455,7 @@ async function answer(parsed, prompt, status = null) {
+       const laneLine = avaModelReport(prompt.chat.id);
+       // Section 12.4: /status carries the facts, so it answers the same
+       // question the free text does and not only the session's counters.
+-      const facts = status ? `\n\n${statusBrief(contextFromStatus(status))}` : "";
++      const facts = status ? `\n\n${statusSummary(status)}` : "";
+       return `${telegramStatus({ sessions: [{ id: prompt.chat.id, title: `@${prompt.from?.username || prompt.chat.id}` }], jobs: planJobs([]) })}\nturns: ${session.turn}\n${laneLine}${facts}`;
+     }
+     case "absorb": {
+@@ -551,17 +573,20 @@ export async function POST(request) {
+   if (/^\/jobs\b/.test(text)) {
+     const command = jobCommand(text) || { action: "list", id: "" };
+     const status = await avanteStatus();
+-    const facts = status ? contextFromStatus(status) : { jobs: [] };
+     let reply;
+     if (command.action === "list") {
+-      reply = applyJobCommand({ jobs: facts.jobs || [] }, command).reply;
++      reply = Array.isArray(status?.jobs)
++        ? applyJobCommand({ jobs: contextFromStatus(status).jobs }, command).reply
++        : status
++          ? "Job schedules are not published in this status feed."
++          : "The status feed could not be reached; the job schedule is unavailable.";
+     } else {
+       const dispatched = await dispatchEngine("jobs", {
+         command: text,
+         owner: String(chatId),
+       });
+       reply = dispatched.ok
+-        ? `on it. the worker is applying that now; /jobs shows it when the commit lands.`
++        ? `on it. the worker is applying that now; check the worker run for the result.`
+         : `i could not reach the worker: ${dispatched.why}.`;
+     }
+     await say(token, chatId, reply);
+@@ -610,18 +635,16 @@ export async function POST(request) {
+   // answered from this file and not from a lane: the 00:15 bug was a model
+   // replying "email shycodelix@gmail.com to check" to exactly this question.
+   const status = await avanteStatus();
+-  const facts = status ? contextFromStatus(status) : null;
++  const summary = statusSummary(status);
+   if (!improve && isStateQuestion(presentationPrompt)) {
+-    const brief = facts
+-      ? statusBrief(facts)
+-      : "The engine's status file could not be read just now, so I have no facts to answer from. Nothing is lost: /status tries again. What I can say is that this bridge is up and your message arrived.";
++    const brief = summary || "The engine's status file could not be read just now, so I have no facts to answer from. Nothing is lost: /status tries again. What I can say is that this bridge is up and your message arrived.";
+     const reply = composeReply({
+       ack: ackFor(presentationPrompt, { seed: update.update_id }),
+       body: brief,
+       quip: quipFor("none", { seed: update.update_id }),
+       prompt: presentationPrompt,
+     });
+-    rememberLane(chatId, facts ? "avante status" : "status read failed", facts ? "facts (no model)" : "no model");
++    rememberLane(chatId, summary ? "avante status" : "status read failed", summary ? "facts (no model)" : "no model");
+     session.append([
+       { kind: "cmd", text },
+       { kind: "out", text: reply.slice(0, TELEGRAM_LIMIT) },
+@@ -635,7 +658,7 @@ export async function POST(request) {
+   let answerModel = "";
+   let modelText = "";
+   const history = modelHistory(session.rows);
+-  const routed = await askChatRouter(askText, request.url, facts, history);
++  const routed = await askChatRouter(askText, request.url, summary, history);
+   if (routed?.reply) {
+     rememberLane(chatId, routed.lane, routed.model);
+     answerModel = routed.model;
+diff --git a/app/desktop.css b/app/desktop.css
+index 261b5192..2ef4e40e 100644
+--- a/app/desktop.css
++++ b/app/desktop.css
+@@ -2264,6 +2264,13 @@
+   to { opacity: 1; transform: none; }
+ }
+ .cfarm-line { margin: 0; font-size: var(--text-sm); line-height: 1.45; color: var(--glass-ink-dim); }
++.cfarm-pipeline { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: color-mix(in oklab, var(--signal) 5%, transparent); }
++.cfarm-pipeline-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
++.cfarm-pipeline-head h3 { margin: 0; font-size: var(--text-sm); font-weight: 650; letter-spacing: -.01em; }
++.cfarm-pipeline-line { margin: 0; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--glass-ink); }
++.cfarm-pipeline-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
++.cfarm-pipeline-rows li { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: var(--text-xs); color: var(--glass-ink-dim); }
++.cfarm-pipeline-id { font-family: var(--font-mono); color: var(--glass-ink); }
+ .cfarm-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+ .cfarm-note { font-family: var(--font-mono); font-size: var(--text-2xs); color: var(--glass-ink-dim); }
+ @media (max-width: 640px) {
+diff --git a/components/desktop/Clipfarm.js b/components/desktop/Clipfarm.js
+index 582c465b..431a1364 100644
+--- a/components/desktop/Clipfarm.js
++++ b/components/desktop/Clipfarm.js
+@@ -4,6 +4,7 @@
+    clips room, dark and light, with the release link one click away. */
+ 
+ import { useState } from "react";
++import { PIPELINE_NOTE, PIPELINE_RUNS, pipelinePanel } from "../../lib/desktop/clip-pipeline.js";
+ 
+ const VIEWS = [
+   ["farm", "The farm"],
+@@ -14,6 +15,28 @@ const THEMES = [
+   ["light", "Light"],
+ ];
+ 
++function PipelinePanel() {
++  const panel = pipelinePanel(PIPELINE_RUNS);
++  return (
++    <section className="cfarm-pipeline" aria-label="Clip pipeline numbers">
++      <div className="cfarm-pipeline-head">
++        <h3>{panel.title}</h3>
++        <span className="cfarm-note">first cut · render per output minute</span>
++      </div>
++      <p className="cfarm-pipeline-line">{panel.line}</p>
++      <ul className="cfarm-pipeline-rows">
++        {panel.rows.map((row) => (
++          <li key={row.id}>
++            <span className="cfarm-pipeline-id">{row.id} · {row.kind} · {row.status}</span>
++            <span>{row.line}</span>
++          </li>
++        ))}
++      </ul>
++      <p className="cfarm-note">{PIPELINE_NOTE}</p>
++    </section>
++  );
++}
++
+ export default function Clipfarm() {
+   const [view, setView] = useState("farm");
+   const [theme, setTheme] = useState("dark");
+@@ -43,6 +66,8 @@ export default function Clipfarm() {
+         No cloud, no credits — FFmpeg, ffprobe and yt-dlp ship with it.
+       </p>
+ 
++      <PipelinePanel />
++
+       <footer className="cfarm-foot">
+         <div className="cfarm-tabs" role="group" aria-label="clipfarm palette">
+           {THEMES.map(([id, label]) => (
+diff --git a/lib/desktop/clip-pipeline.js b/lib/desktop/clip-pipeline.js
+new file mode 100644
+index 00000000..2d49dcc2
+--- /dev/null
++++ b/lib/desktop/clip-pipeline.js
+@@ -0,0 +1,88 @@
++/* Clip pipeline numbers for the Desktop OS (R-137 pipeline panel, ported to
++   shycodelix-site in R-140). Pure: same rules as the Avante SDK panel — first
++   cut is the end of the refine step, or the first rendered export only when the
++   run has no refine step; render time per output minute is
++   renderMs / (outputSeconds / 60); unknown output length stays unknown and
++   never becomes zero. No model, no network, no invented number. */
++
++export const PIPELINE_TITLE = "Clip pipeline";
++
++/* One measured example from the Avante pipeline check (fake clock: start 1000,
++   refine ends 6000, export 4000 ms over 30 s output). The card labels it as an
++   example; no render runs in this browser. */
++export const PIPELINE_RUNS = Object.freeze([
++  Object.freeze({
++    id: "vid-1",
++    kind: "edit",
++    status: "done",
++    metrics: Object.freeze({
++      firstCutMs: 5000,
++      firstCutKind: "cut",
++      renderMs: 4000,
++      outputSeconds: 30,
++      renderMsPerMinute: 8000,
++    }),
++  }),
++]);
++
++export const PIPELINE_NOTE =
++  "Example measurement from the Avante pipeline check; no render ran in this browser.";
++
++function clean(value, cap = 120) {
++  return String(value ?? "").replace(/\s+/g, " ").trim().slice(0, cap);
++}
++
++export function formatTimingMs(ms) {
++  const value = Number(ms);
++  if (!Number.isFinite(value) || value < 0) return "unknown";
++  if (value < 1000) return `${Math.round(value)} ms`;
++  return `${(value / 1000).toFixed(2)} s`;
++}
++
++export function videoMetricsLine(job) {
++  if (!job || !job.metrics) return "";
++  const m = job.metrics;
++  const status = String(job.status || "");
++  const pending = status === "queued" || status === "running";
++  const firstCut =
++    Number.isFinite(m.firstCutMs) && m.firstCutMs >= 0
++      ? `${formatTimingMs(m.firstCutMs)} (${m.firstCutKind === "rendered" ? "rendered cut" : "cut decision"})`
++      : pending
++        ? "pending"
++        : "unknown";
++  const render =
++    Number.isFinite(m.renderMsPerMinute) && m.renderMsPerMinute >= 0
++      ? `${formatTimingMs(m.renderMsPerMinute)} per output minute`
++      : pending
++        ? "pending"
++        : "unknown (output length unknown)";
++  return `first cut: ${firstCut} · render: ${render}`;
++}
++
++export function pipelinePanel(jobs = []) {
++  const rows = (Array.isArray(jobs) ? jobs : [])
++    .filter((job) => job && typeof job === "object")
++    .map((job, index) => {
++      const m = job.metrics && typeof job.metrics === "object" ? job.metrics : {};
++      const metric = (value) => (value !== null && value !== undefined && Number.isFinite(Number(value)) ? Number(value) : null);
++      const id = clean(job.id || `run-${index + 1}`, 80);
++      const kind = clean(job.kind || "clip", 40);
++      const status = clean(job.status || "unknown", 20);
++      return {
++        id,
++        kind,
++        status,
++        firstCutMs: metric(m.firstCutMs),
++        renderMsPerMinute: metric(m.renderMsPerMinute),
++        outputSeconds: metric(m.outputSeconds),
++        line: videoMetricsLine(job) || "no timings yet",
++      };
++    });
++  const latest = rows.length ? rows[rows.length - 1] : null;
++  return {
++    title: PIPELINE_TITLE,
++    rows,
++    latest,
++    line: latest ? `${latest.id} · ${latest.line}` : "no clip runs yet",
++  };
++}
+diff --git a/scripts/test-clip-pipeline.mjs b/scripts/test-clip-pipeline.mjs
+new file mode 100644
+index 00000000..b33c20f7
+--- /dev/null
++++ b/scripts/test-clip-pipeline.mjs
+@@ -0,0 +1,112 @@
++/**
++ * The Desktop OS clip pipeline numbers panel (R-137 panel, R-140 site pass).
++ *
++ * Invariants:
++ *  - first cut time and render time per output minute are shown with no made-up
++ *    number: unknown output length stays "unknown (output length unknown)";
++ *  - the panel line and rows carry the real formatted values for every run;
++ *  - no jobs gives "no clip runs yet", never a zero row;
++ *  - CLIPFARM.EXE mounts the panel and the desktop gate still knows the app.
++ *
++ * Usage: node --test scripts/test-clip-pipeline.mjs
++ */
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { resolve } from "node:path";
++
++import {
++  PIPELINE_NOTE,
++  PIPELINE_RUNS,
++  formatTimingMs,
++  pipelinePanel,
++  videoMetricsLine,
++} from "../lib/desktop/clip-pipeline.js";
++import { APPS } from "../lib/desktop/apps.js";
++
++const ROOT = resolve(import.meta.dirname, "..");
++
++test("the example run shows first cut time and render time per output minute", () => {
++  const panel = pipelinePanel(PIPELINE_RUNS);
++  assert.equal(panel.title, "Clip pipeline");
++  assert.equal(panel.rows.length, 1);
++  assert.match(panel.rows[0].line, /first cut: 5\.00 s \(cut decision\)/);
++  assert.match(panel.rows[0].line, /render: 8\.00 s per output minute/);
++  assert.match(panel.line, /^vid-1 · first cut: 5\.00 s/);
++  assert.equal(panel.rows[0].firstCutMs, 5000);
++  assert.equal(panel.rows[0].renderMsPerMinute, 8000);
++  assert.match(PIPELINE_NOTE, /Example measurement/);
++});
++
++test("an unknown output length stays unknown and never becomes zero", () => {
++  const unknown = {
++    id: "vid-2",
++    kind: "clip",
++    status: "done",
++    metrics: { firstCutMs: 1200, firstCutKind: "rendered", renderMs: 300, outputSeconds: null, renderMsPerMinute: null },
++  };
++  const line = videoMetricsLine(unknown);
++  assert.match(line, /first cut: 1\.20 s \(rendered cut\)/);
++  assert.match(line, /render: unknown \(output length unknown\)/);
++  assert.doesNotMatch(line, /render: 0/);
++  const panel = pipelinePanel([unknown]);
++  assert.equal(panel.rows[0].renderMsPerMinute, null);
++  assert.match(panel.line, /unknown \(output length unknown\)/);
++});
++
++test("property: every run formats finite numbers and never invents an unknown one", () => {
++  let state = 140;
++  const rng = () => {
++    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
++    return state / 0x100000000;
++  };
++  for (let round = 0; round < 30; round += 1) {
++    const hasFirst = rng() > 0.15;
++    const hasOutput = rng() > 0.25;
++    const firstCutMs = hasFirst ? Math.floor(rng() * 12000) : null;
++    const outputSeconds = hasOutput ? Math.max(1, Math.floor(rng() * 180)) : null;
++    const renderMs = Math.floor(rng() * 9000);
++    const renderMsPerMinute = outputSeconds ? renderMs / (outputSeconds / 60) : null;
++    const job = {
++      id: `run-${round}`,
++      kind: round % 2 ? "clip" : "edit",
++      status: "done",
++      metrics: {
++        firstCutMs,
++        firstCutKind: hasFirst ? (round % 3 ? "cut" : "rendered") : "",
++        renderMs,
++        outputSeconds,
++        renderMsPerMinute,
++      },
++    };
++    const line = videoMetricsLine(job);
++    assert.equal(Number.isFinite(Number.NaN), false);
++    assert.doesNotMatch(line, /NaN|Infinity/);
++    if (hasFirst) assert.ok(line.includes(formatTimingMs(firstCutMs)), `round ${round}: first cut shown`);
++    else assert.match(line, /first cut: unknown/);
++    if (outputSeconds) {
++      assert.ok(line.includes(`${formatTimingMs(renderMsPerMinute)} per output minute`), `round ${round}: render per minute shown`);
++    } else {
++      assert.match(line, /render: unknown \(output length unknown\)/);
++      assert.doesNotMatch(line, /render: 0/);
++    }
++    const panel = pipelinePanel([job]);
++    assert.equal(panel.rows[0].firstCutMs, hasFirst ? firstCutMs : null);
++    assert.equal(panel.rows[0].renderMsPerMinute, outputSeconds ? renderMsPerMinute : null);
++    assert.equal(panel.rows[0].line, line);
++  }
++});
++
++test("the Desktop OS CLIPFARM.EXE mounts the panel and the app stays in the registry", () => {
++  assert.ok(APPS.some((app) => app.id === "clipfarm"), "clipfarm app is in the registry");
++  const panel = pipelinePanel([]);
++  assert.equal(panel.line, "no clip runs yet");
++  assert.equal(panel.rows.length, 0);
++  const body = readFileSync(resolve(ROOT, "components/desktop/Clipfarm.js"), "utf8");
++  assert.match(body, /pipelinePanel\(PIPELINE_RUNS\)/);
++  assert.match(body, /className="cfarm-pipeline"/);
++  assert.match(body, /Clip pipeline/);
++  assert.match(body, /PIPELINE_NOTE/);
++  const css = readFileSync(resolve(ROOT, "app/desktop.css"), "utf8");
++  assert.match(css, /\.cfarm-pipeline\b/);
++});
+diff --git a/scripts/test-telegram-webhook.mjs b/scripts/test-telegram-webhook.mjs
+index e36815cd..9ea01bda 100644
+--- a/scripts/test-telegram-webhook.mjs
++++ b/scripts/test-telegram-webhook.mjs
+@@ -37,7 +37,7 @@ let shellRequests = [];
+ let nextChat = () => new Response("{}", { status: 500 });
+ let nextShell = () => new Response("{}", { status: 500 });
+ 
+-// The engine's `status.json`, as `scripts/bot-status.mjs` writes it.
++// Legacy rich status shape, kept for compatibility tests.
+ const STATUS = {
+   schema: 1,
+   version: "0.1.0",
+@@ -56,14 +56,14 @@ function json(body, status = 200) {
+   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+ }
+ 
+-function installFetch() {
++function installFetch(status = STATUS) {
+   sends = [];
+   chatRequests = [];
+   shellRequests = [];
+   globalThis.fetch = async (url, init = {}) => {
+     const href = typeof url === "string" ? url : url?.href || String(url);
+     if (href.startsWith("https://raw.githubusercontent.com/")) {
+-      return json(STATUS);
++      return json(status);
+     }
+     if (href.startsWith("https://api.telegram.org/")) {
+       const method = href.split("/").pop();
+@@ -282,6 +282,23 @@ test("/status carries the facts beside the session counters", async () => {
+   assert.match(text, /Queue, as last written/);
+ });
+ 
++test("the public build status does not imply that private jobs or work queues are empty", async () => {
++  const head = "0123456789abcdef".repeat(2) + "01234567";
++  installFetch({ version: "0.4.0", engine: { head }, generated: "2026-12-18T03:26:15.958Z" });
++  const { POST: freshPost } = await import("../app/api/telegram/webhook/route.server.js?public-status-test");
++  for (const command of ["/status", "are you doing the updates"]) {
++    assert.equal((await freshPost(post(command, 939393))).status, 204);
++    const text = sentText().at(-1);
++    assert.ok(text.includes(head));
++    assert.match(text, /0\.4\.0/);
++    assert.match(text, /not published/i);
++    assert.doesNotMatch(text, /none right now|nothing written/i);
++  }
++  assert.equal((await freshPost(post("/jobs", 939393))).status, 204);
++  assert.match(sentText().at(-1), /not published/i);
++  assert.equal(chatRequests.length, 0);
++});
++
+ test("a model answer opens with an ack, holds one bit and ends with the lane", async () => {
+   installFetch();
+   nextChat = laneAnswer("the bench row is in", "recursive/flint-v1.1:free");
+diff --git a/scripts/test.mjs b/scripts/test.mjs
+index a8b016e0..9885f749 100644
+--- a/scripts/test.mjs
++++ b/scripts/test.mjs
+@@ -12,7 +12,7 @@ import { spawn } from "node:child_process";
+ 
+ const SUITES = [
+   "test-agent", "test-arcade-games", "test-ask", "test-brand-marks", "test-canonical",
+-  "test-cards", "test-changelog-page", "test-ci-inputs", "test-city", "test-colour-probe", "test-contact-email",
++  "test-cards", "test-changelog-page", "test-ci-inputs", "test-city", "test-clip-pipeline", "test-colour-probe", "test-contact-email",
+   "test-contain-glb", "test-corner-labels", "test-definition-of-done", "test-deploy-manifest", "test-desk-about",
+   "test-desk-display", "test-desk-fileindex", "test-desk-filework", "test-desk-repair", "test-desk-session",
+   "test-desk-store-io", "test-desk-windowmenu", "test-desktop", "test-desktop-wm", "test-engine-core",
