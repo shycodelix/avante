@@ -4,6 +4,8 @@ Standalone extraction of the Avante Engine from `shycodelix-site`, pinned to com
 
 The Rust core lives in `crates/avante-engine`; the browser SDK is in `packages/avante-engine-sdk`. The checked-in WebAssembly artifacts are in `public/avante/`.
 
+For Kanda Afterlight, see the [visual review runbook](docs/KANDA-VISUAL-REVIEW.md) for the Avante–Shy boundary, browser evidence and reviewer handoff.
+
 ## Build and test
 
 The root Cargo workspace exposes `avante-engine` as a native Rust library and owns
