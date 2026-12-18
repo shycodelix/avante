@@ -107,7 +107,8 @@ test("licence gate: chunk A URLs, full commits and pinned licences verify offlin
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
   assert.match(generated, /- Links: 109/);
-  assert.match(generated, /- Whole vendor trees: 37/);
+  // Helio is reference-only; keep all per-tree licence checks below.
+  assert.match(generated, /^- Whole vendor trees: 36$/m);
   for (const item of CHUNK) {
     assert.ok(generated.includes(`https://github.com/${item.repo}`), `${item.repo} URL is in the generated doc`);
     assert.ok(generated.includes(item.commit), `${item.repo} full commit is in the generated doc`);
@@ -141,7 +142,8 @@ test("whole vendor trees: four MIT parts keep own licences, provenance and notic
     assert.equal(vendorRegistry.repos.some((entry) => entry.name === item.name || entry.repo.endsWith(`/${item.repo}`)), false);
     assert.equal(licences.entries.some((entry) => entry.source === `https://github.com/${item.repo}`), false);
   }
-  assert.equal(licences.entries.length, 88);
+  assert.equal(licences.entries.length, 87);
+  assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   assert.deepEqual(verifyVendorRepos({ root: ROOT, registry: vendorRegistry }), []);
   assert.deepEqual(checkAbsorb(), []);
 });

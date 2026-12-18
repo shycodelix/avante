@@ -408,6 +408,18 @@ test("secrets live apart: a secret resolves for the tool, never for the history"
   assert.equal(plain.text, "no secret here");
 });
 
+test("only complete references to stored secrets survive history redaction", () => {
+  const secrets = createChatSecrets({ store: createMemorySecretStore() });
+  secrets.put("example_1", "not-a-real-secret");
+  const marker = "{{secret:example_1}}";
+  assert.equal(secrets.historyTurn({ text: `use ${marker}.` }).text, `use ${marker}.`);
+  for (const text of ["secret:shamvalue", "{{secret:shamvalue", "{{secret:shamvalue}}"]) {
+    assert.ok(!secrets.historyTurn({ text }).text.includes("shamvalue"));
+  }
+  secrets.put("another", "example_1");
+  assert.ok(!secrets.historyTurn({ text: marker }).text.includes("example_1"));
+});
+
 test("property: a random secret never survives scrub or a history turn", () => {
   const rng = seeded(66);
   const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
