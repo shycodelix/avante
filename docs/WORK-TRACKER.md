@@ -89,6 +89,10 @@ Landed in `shycodelix/avanteesports` remote main `e2ddd54`: `src/components/sour
 
 Cancelled by Andy: one deployment remains. Recorded in `briefs/R-013-dispositions.md` #3; patch `patches/site-split-deploys/0001` (`e95ff71`) stays unpublished and was not applied. No code change, no speed target; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
 
+## R-045 — R-013 #6 lighting gate (done)
+
+Landed on site `main` at `fc224d0b` (`scripts/check-lighting.mjs` +30): one HDRI/PMREM with synthetic fallback, one shadow-casting sun, one `FogExp2`, ACES set once, palette-driven fog/exposure/sun, `stats().lighting` report. `node --test scripts/check-lighting.mjs` 4/4 pass (current gate has 4 tests); site `npm test` 808 (807 pass, 1 skipped, 0 fail); no value tuned, no code changed in this pass, no browser capture; no speed target; lines now 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.

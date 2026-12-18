@@ -1282,6 +1282,22 @@ deployment from site `main`; `briefs/R-013-dispositions.md` row #3 records
 and unpublished and was not applied. Lines 0/0; cannot be halved. Needs from
 Andy: `--`.
 
+## R-045 — R-013 #6 one HDRI, one sun, ACES, matching fog (done)
+
+No speed target and no speed claim. Landed on site `main` at `fc224d0b`:
+`scripts/check-lighting.mjs` (+30 lines) fails on a second sun, a second fog
+or a non-ACES mapping, checks one HDRI/PMREM environment with synthetic
+fallback, one `DirectionalLight` casting shadows and one `FogExp2`, and checks
+fog colour, density, exposure and sun come from the phase palette. The render
+code already had the four invariants; **no value was tuned**.
+
+- [x] **Proof**: `node --test scripts/check-lighting.mjs` 4/4 pass, exit 0
+  (the current script has 4 tests; the old patch note said 5/5); site
+  `npm test` 808 tests (807 pass, 1 skipped, 0 fail) on `f92b2483`. Visual
+  capture with `stats().lighting` was not taken here; the gate is the proof.
+- [x] **Lines**: no code changed in this pass (0/0); landed commit +30/−0;
+  cannot be halved. Needs from Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
