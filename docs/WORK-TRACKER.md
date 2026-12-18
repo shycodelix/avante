@@ -101,6 +101,10 @@ Landed on site `main` via `c2d46274`, `12667560`, `c1842851`; current `f92b2483`
 
 Closed under the clipfarm sunset (R-134, 2026-12-17): patch `patches/clipfarm-desk-plugins/0001` stays unpublished, no clipfarm push or sync, `vendor/` untouched; `node scripts/check-clipfarm-sunset.mjs` exit 0. No code change, no speed target; lines 0/0; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
 
+## R-053 — Reader/room read and pause-prefs gate (done)
+
+Site commit `864d16c0` on `f92b2483` (+77/−1, 3 files): restored the lost pause-menu controls for `fov`, `timeOfDay`, `hudDetail` and `hints` in `components/openworld/PauseMenu.js`; added `scripts/test-pause-prefs.mjs` (3 tests) and wired it into `scripts/test.mjs`. Property test failed before (1/3 pass, exit 1) and passes after (3/3). Invariants: pause-menu-completeness (every `DEFAULT_SETTINGS` key is written by a control) and opt-in defaults (`look="modern"`, `sound=false`), proved by tests 1 and 3; reader/room fixes present in source (`--croom-bar: var(--ed-bar, 64px)`, hero `var(--ink)` on `var(--paper)`), not viewed in a browser. Site `npm test` 808 (807 pass, 1 skipped, 0 fail), lint/design/components clean. No speed target; lines +77/−1; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.

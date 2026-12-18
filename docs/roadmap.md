@@ -1321,6 +1321,29 @@ stays cut and unpublished; no push to clipfarm; `vendor/` was not edited.
 `node scripts/check-clipfarm-sunset.mjs` exits 0. Lines 0/0; cannot be halved.
 Needs from Andy: `--`.
 
+## R-053 — Reader/room read and pause-prefs gate (done)
+
+No speed target and no speed claim. Site commit `864d16c0` on `f92b2483`
+(+77/−1 across 3 files) fixes the pause menu: `components/openworld/PauseMenu.js`
+had lost the controls for `fov`, `timeOfDay`, `hudDetail` and `hints`;
+`fov` and time-of-day now sit on Graphics, HUD detail and hints on Engine.
+`scripts/test-pause-prefs.mjs` is added and wired into `scripts/test.mjs`.
+
+- [x] **Android [fix-before/after]**: the property test fails before (1/3 pass,
+  exit 1, `no control writes: fov, timeOfDay, hudDetail, hints`) and passes
+  after (3/3, exit 0).
+- [x] **Invariants proved**: **pause-menu-completeness** — every key in
+  `DEFAULT_SETTINGS` is written by a `PauseMenu` control (test 1); defaults
+  stay `look="modern"` and `sound=false` (test 3); every field is read (test
+  2). Existing reader/room fixes checked in source: `app/room/room.css` takes
+  `--croom-bar: var(--ed-bar, 64px)`; `app/shy.css` draws the hero heading in
+  `var(--ink)` over `var(--paper)`. Not viewed in a browser here; live 200 on
+  both hosts after publish.
+- [x] **Other checks**: site `npm test` 808 tests (807 pass, 1 skipped, 0 fail),
+  `npm run lint` exit 0, `check:design` and `check:components` clean. Lines
+  +77/−1; cannot be halved without dropping controls, test or wiring. Needs
+  from Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
