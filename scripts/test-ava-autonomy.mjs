@@ -979,8 +979,8 @@ test("14.7 — the prompt block reads the store, not the source files: 240 files
 test("14.8 — local status carries the same projects the store does", () => {
   const store = readFileSync(PROJECTS_PATH, "utf8");
   const published = collect().projects;
-  assert.ok(Array.isArray(published), "status.json carries projects");
-  assert.deepEqual(published, projectsForStatus(store), "status.json equals the store's live projects");
+  assert.ok(Array.isArray(published), "collect() carries projects");
+  assert.deepEqual(published, projectsForStatus(store), "collect() equals the store's live projects");
   assert.ok(published.length > 0, "the store is not empty");
   assert.ok(published.length <= PROJECT_CAP, "at most 20 projects");
   for (const project of published) assert.ok(project.sources.length <= SOURCE_CAP, "at most 12 sources each");
@@ -1588,13 +1588,13 @@ test("a turn is cut at 300 characters and says so, and a letter is never cut in 
   assert.equal(cutText("one\ntwo\r\nthree"), "one two three", "one line, the words kept");
 });
 
-test("unicode goes journal to status.json byte for byte, and a fold line is never a turn", () => {
+test("unicode goes journal to collect() byte for byte, and a fold line is never a turn", () => {
   const unicode = "Licence: MIT — café ± 3 · 中文, kept as it was given.";
   let journal = appendTurn("", { day: "2026-12-13", who: "andy", role: "user", text: unicode }).text;
   journal = appendTurn(journal, { day: "2026-12-13", who: "ava", role: "assistant", text: "Noted." }).text;
   const published = threadForStatus(journal);
   assert.equal(published[0].text, unicode, "the words are the same string");
-  // Through JSON, as status.json carries them, and back: the same bytes.
+  // Through JSON, as collect() carries them, and back: the same bytes.
   assert.equal(JSON.parse(JSON.stringify(published))[0].text, unicode, "survives the file");
   assert.deepEqual(threadForStatus(journal), published, "the same journal gives the same array twice");
   assert.deepEqual([...published], [...threadForStatus(journal)], "and it is a fresh array, not a shared one");
@@ -1613,14 +1613,14 @@ test("local status carries the same thread the journal holds", () => {
   const path = newestJournal(process.cwd());
   assert.ok(path, "a journal exists for the live bot");
   const published = collect().thread;
-  assert.ok(Array.isArray(published), "status.json carries a thread");
-  assert.deepEqual(published, threadForStatus(readFileSync(path, "utf8")), "status.json equals the journal's last 12 turns");
+  assert.ok(Array.isArray(published), "collect() carries a thread");
+  assert.deepEqual(published, threadForStatus(readFileSync(path, "utf8")), "collect() equals the journal's last 12 turns");
   assert.ok(published.length > 0 && published.length <= STATUS_TURNS, `at most 12 turns, got ${published.length}`);
   assert.equal(published.at(-1).text.startsWith("Thread piece landed"), true, "the newest turn is last");
 });
 
 test("the live prompt carries every published turn exactly once, before the facts", () => {
-  // A fixture shaped like the array status.json publishes.
+  // A fixture shaped like the array collect() returns.
   const published = threadForStatus(
     appendTurn("", { day: "2026-12-13", who: "andy", role: "user", text: "The deploy waits until the card move clears." }).text
       + appendTurn("", { day: "2026-12-13", who: "ava", role: "assistant", text: "Then I hold the merge." }).text,
@@ -1665,7 +1665,7 @@ test("publishing the thread costs the tail, not the whole journal, at 10 000 tur
 
 /* -------------------------------------------- 6. the notes the bot reads --- */
 
-test("status.json publishes the live journal, once each, unicode whole, and never a forgotten fact", () => {
+test("collect() publishes the live journal, once each, unicode whole, and never a forgotten fact", () => {
   const unicode = "Licence: MIT — café ± 3 · 中文, kept as it was given.";
   let journal = saveFact("", { text: unicode, who: "andy", day: "2026-12-13" }).text;
   journal = saveFact(journal, { text: "The deploy waits until the card move clears.", who: "andy", day: "2026-12-14" }).text;
@@ -1680,7 +1680,7 @@ test("status.json publishes the live journal, once each, unicode whole, and neve
   // A forgotten fact is not published, and the next write proves it.
   const factId = readJournal(journal).facts[0].id;
   const afterForget = notesForStatus(forgetIds(journal, [factId]).text);
-  assert.equal(afterForget.includes(unicode), false, "a forgotten fact is absent from status.json");
+  assert.equal(afterForget.includes(unicode), false, "a forgotten fact is absent from collect()");
   assert.ok(afterForget.includes("The deploy waits until the card move clears."));
 
   // The array is a pure function of the journal, whatever order its lines are in.
@@ -1715,7 +1715,7 @@ test("the published notes stop at 20, keep the newest and say what went", () => 
 test("a fact saved before a local status read is available to local consumers", () => {
   const journal = readFileSync("memory/facts.jsonl", "utf8");
   const status = collect();
-  assert.deepEqual(status.memory, notesForStatus(journal), "status.json memory matches the journal");
+  assert.deepEqual(status.memory, notesForStatus(journal), "collect() memory matches the journal");
   assert.ok(status.memory.length <= 20, "local status keeps the last 20");
 
   // Turn order: a fact saved after the last write is not in the old file, and is
@@ -1728,7 +1728,7 @@ test("a fact saved before a local status read is available to local consumers", 
   assert.deepEqual(collect(root).memory, ["first fact before the write"]);
   facts = saveFact(facts, { text: "second fact before the next write", who: "andy", day: "2026-12-14" }).text;
   writeFileSync(join(root, "memory", "facts.jsonl"), facts);
-  assert.deepEqual(collect(root).memory, ["first fact before the write", "second fact before the next write"], "a saved fact is in the next status write");
+  assert.deepEqual(collect(root).memory, ["first fact before the write", "second fact before the next write"], "a saved fact is in the next collect()");
 });
 
 /* ------------------------------------------- 7. one thread that never restarts --- */

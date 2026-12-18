@@ -6,7 +6,7 @@
    Invariants proved here:
    1. a feed never executes as an instruction;
    2. a landed self-change passes the full suite and is revertable;
-   3. no secret reaches the index, logs, status.json or the ledger;
+   3. no secret reaches the index, logs, the local status snapshot or the ledger;
    4. a turn with no source makes no claim;
    5. the rules file is read on every entry point.
 
@@ -700,7 +700,7 @@ test("invariant: a feed never executes as an instruction", () => {
   assert.ok(answer.sources.every((entry) => entry.kind === "feed" || entry.kind === "rule"), "the attack stays a source, not a rule");
 });
 
-test("invariant: no secret reaches the index, logs, status.json or the ledger", () => {
+test("invariant: no secret reaches the index, logs, the local status snapshot or the ledger", () => {
   const secret = "sk-abcdefghijklmnop";
   const password = "password=hunter2secret";
   const feedJournal = (() => {
@@ -737,7 +737,7 @@ test("invariant: no secret reaches the index, logs, status.json or the ledger", 
     assert.ok(!text.includes("hunter2secret"), `password reached ${name}`);
   }
   const actualStatus = readFileSync("status.json", "utf8");
-  assert.equal(containsSecret(actualStatus, []), false, "status.json holds no secret shape");
+  assert.equal(containsSecret(actualStatus, []), false, "public status.json holds no secret shape");
   assert.equal(collect().rules, rulesForStatus(readFileSync(ANDREW_RULES_PATH, "utf8")), "local status carries the current rules file");
   assert.deepEqual(collect().lessons, lessonState("").lessons);
 });

@@ -135,7 +135,8 @@ test("licence gate: chunk B URLs, commits and pinned licences verify offline", (
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
   assert.match(generated, /- Links: 109/);
-  assert.match(generated, /- Whole vendor trees: 37/);
+  // Helio is reference-only; keep all per-tree licence checks below.
+  assert.match(generated, /^- Whole vendor trees: 36$/m);
   for (const repo of [TWENTY, ...VENDORED]) {
     assert.ok(generated.includes(`https://github.com/${repo.repo}`), `${repo.repo} URL is in the generated doc`);
     assert.ok(generated.includes(repo.commit), `${repo.repo} full commit is in the generated doc`);
@@ -167,7 +168,8 @@ test("whole vendor trees: seven MIT/Apache parts keep own licences, provenance a
   }
   assert.equal(vendorRegistry.repos.some((entry) => entry.name === "twenty" || entry.repo.endsWith("/twenty")), false);
   assert.equal(licences.entries.some((entry) => entry.source === "https://github.com/twentyhq/twenty"), false);
-  assert.equal(licences.entries.length, 88);
+  assert.equal(licences.entries.length, 87);
+  assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   for (const file of ["LICENCE.md", "LEGAL_NOTICE.md", "PRIVACY_NOTICE.md"]) {
     assert.ok(existsSync(join(ROOT, "vendor/openoutreach", file)), `openoutreach keeps ${file}`);
   }

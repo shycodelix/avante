@@ -149,11 +149,12 @@ Left out, with the reason written down in `VIDEO_REJECTED`:
 
 Every clip-pipeline run records two real timings and one small JSON record.
 
-- **Time to first cut (`firstCutMs`)**: from job start (`startedAt`) to the end
-  of the first cut decision (`refine` step) or, when the plan has no refine
-  step, to the end of the first rendered export step (`firstCutKind` is `cut`
-  or `rendered`). If no cut or export step finishes, the value is `null`, not
-  zero.
+- **Time to first cut (`firstCutMs`)**: a run's first cut is the moment the
+  end of the refine step is reached (`firstCutKind` `cut`); when a run has no
+  refine step, it is the first rendered export (`firstCutKind` `rendered`).
+  Both are measured from job start (`startedAt`). A refine step that exists but
+  has not finished keeps the value `null` — an export never stands in for an
+  unfinished refine. If no step finishes, the value is `null`, not zero.
 - **Render time per output minute (`renderMsPerMinute`)**: the sum of wall time
   in the export stage (`export` / `export-all`) and the ffmpeg audio cleanup
   pass, divided by output seconds over 60. Output seconds come from the
@@ -181,7 +182,7 @@ Invariants and proofs (`scripts/test-video-edit.mjs`):
 
 | invariant | proof |
 |---|---|
-| Time to first cut is measured from job start to the first cut decision or first rendered cut, never invented | fake-clock test (5000 ms cut decision) and 24-round property test over refine/no-refine plans |
+| Time to first cut is the end of the refine step, or the first rendered export only when the run has no refine step; never invented and never filled from an export while a refine step exists | fake-clock test (5000 ms refine end), 24-round refine/no-refine property test, and 24-round unfinished-refine property test (fails before R-140, passes after) |
 | Render time per minute is exactly `renderMs / (outputSeconds / 60)`, and unknown output length stays `null` and shows `unknown`, never 0 | 24-round property test and desktop/preview test |
 | One JSON metrics record per finished or cancelled run | `createVideoHost` test with done + cancelled runs reads 2 lines and unique ids |
 | The real child-process path times stages and reads output length honestly, and the CLI prints both numbers | child-process test with fake clipfarm + project JSON writes metrics.jsonl and checks `scripts/ava-video.mjs edit` and `status` stdout |

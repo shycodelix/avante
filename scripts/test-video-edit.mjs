@@ -640,7 +640,7 @@ test("fake clock: time to first cut and render time per output minute are record
   assert.match(status.metricsLine, /render: 8\.00 s per output minute/);
 });
 
-test("property: first rendered cut stands in when there is no cut step, and unknown output stays unknown", async () => {
+test("property: first rendered export stands in when the run has no refine step, and unknown output stays unknown", async () => {
   for (let round = 0; round < 24; round += 1) {
     let clock = 2000;
     const withRefine = round % 3 === 0;
@@ -694,6 +694,40 @@ test("property: first rendered cut stands in when there is no cut step, and unkn
   }
 });
 
+test("property: an unfinished refine step keeps first cut null; export never stands in for it", async () => {
+  for (let round = 0; round < 24; round += 1) {
+    let clock = 1000 + round * 29;
+    const ingestMs = 150 + round * 7;
+    const refineMs = 300 + round * 11;
+    const exportMs = 250 + round * 13;
+    const queue = createVideoQueue({
+      now: () => clock,
+      writeOutput: ({ job, name }) => `/out/${job.id}-${name}`,
+      runner: async (job, ctx) => {
+        let at = clock;
+        const startedAt = at;
+        at += ingestMs;
+        ctx.stage({ stage: "ingest", category: "autoclip", tool: "clipfarm", startedAt, finishedAt: at, ms: ingestMs });
+        clock = at;
+        const refineStart = at;
+        ctx.stage({ stage: "refine", category: "cut", tool: "clipfarm", startedAt: refineStart, finishedAt: null, ms: refineMs });
+        clock = refineStart + refineMs;
+        const exportStart = clock;
+        clock += exportMs;
+        ctx.stage({ stage: "export", category: "export", tool: "clipfarm", startedAt: exportStart, finishedAt: clock, ms: exportMs });
+        return { ok: true, outputs: [{ tempPath: `/tmp/vid-1/u${round}.mp4`, name: `u${round}.mp4` }], outputSeconds: 30 };
+      },
+    });
+    const result = await handleVideoRequest(`/edit /tmp/u${round}.mp4 make it 30 seconds`, { queue });
+    assert.equal(result.ok, true, result.job.error);
+    const m = result.job.metrics;
+    assert.equal(m.firstCutMs, null, `round ${round}: a run with an unfinished refine step has no first cut yet`);
+    assert.equal(m.firstCutKind, "", `round ${round}: export must not be labelled a rendered first cut`);
+    assert.match(result.metricsLine, /first cut: unknown/);
+    assert.doesNotMatch(result.metricsLine, /rendered cut/);
+  }
+});
+
 test("the real runner times stages, reads output length from the clipfarm project, and the CLI prints both numbers", async () => {
   const dir = mkdtempSync(join(tmpdir(), "ava-video-metrics-"));
   const fixture = join(dir, "fake-clipfarm.mjs");
@@ -732,7 +766,7 @@ test("the real runner times stages, reads output length from the clipfarm projec
     assert.equal(record.kind, "edit");
     assert.equal(record.status, "done");
     assert.ok(Number.isFinite(record.firstCutMs) && record.firstCutMs >= 0, "first cut was timed for real");
-    assert.equal(record.firstCutKind, "rendered", "no refine step, so the first rendered cut is the marker");
+    assert.equal(record.firstCutKind, "rendered", "no refine step, so the first rendered export is the marker");
     assert.equal(record.outputSeconds, 15, "single export uses the first clip duration");
     assert.ok(Number.isFinite(record.renderMs) && record.renderMs >= 0);
     assert.equal(record.renderMsPerMinute, record.renderMs / (15 / 60));

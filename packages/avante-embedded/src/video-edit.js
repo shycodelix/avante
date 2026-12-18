@@ -412,9 +412,30 @@ function formatTimingMs(ms) {
 }
 
 /**
- * The two clip-pipeline timings as one line: time to first cut (from job start
- * to the first cut decision or first rendered cut) and render wall time per
- * minute of output. Unknown stays unknown; nothing is invented.
+ * First cut, settled definition (R-013 #37, fixed in R-140): a run's first cut
+ * is the moment the end of the refine step is reached; when a run has no
+ * refine step, it is the first rendered export. A refine step that exists but
+ * has not finished leaves the value null — an export never stands in for an
+ * unfinished refine.
+ */
+function firstCutFromStages(stages, startedAt) {
+  if (!Array.isArray(stages) || !Number.isFinite(startedAt)) return null;
+  const hasRefine = stages.some((entry) => entry && entry.stage === "refine");
+  if (hasRefine) {
+    const refine = stages.find((entry) => entry && entry.stage === "refine" && Number.isFinite(entry.finishedAt));
+    if (!refine) return null;
+    return { at: refine.finishedAt, ms: Math.max(0, refine.finishedAt - startedAt), kind: "cut" };
+  }
+  const exported = stages.find((entry) => entry && entry.stage === "export" && Number.isFinite(entry.finishedAt));
+  if (!exported) return null;
+  return { at: exported.finishedAt, ms: Math.max(0, exported.finishedAt - startedAt), kind: "rendered" };
+}
+
+/**
+ * The two clip-pipeline timings as one line: time to first cut (end of the
+ * refine step, or the first rendered export only when the run has no refine
+ * step) and render wall time per minute of output. Unknown stays unknown;
+ * nothing is invented.
  */
 export function videoMetricsLine(job) {
   if (!job || !job.metrics) return "";
@@ -708,8 +729,8 @@ export function createVideoQueue({
         stage(entry = {}) {
           if (ctx.isCancelled() || !entry || typeof entry !== "object") return false;
           const m = job.metrics;
-          const startedAt = Number.isFinite(Number(entry.startedAt)) ? Number(entry.startedAt) : null;
-          const finishedAt = Number.isFinite(Number(entry.finishedAt)) ? Number(entry.finishedAt) : null;
+          const startedAt = entry.startedAt === null || entry.startedAt === undefined || !Number.isFinite(Number(entry.startedAt)) ? null : Number(entry.startedAt);
+          const finishedAt = entry.finishedAt === null || entry.finishedAt === undefined || !Number.isFinite(Number(entry.finishedAt)) ? null : Number(entry.finishedAt);
           const ms = Math.max(0, Number(entry.ms) || (startedAt !== null && finishedAt !== null ? finishedAt - startedAt : 0));
           const stageName = String(entry.stage || "");
           const category = String(entry.category || "");
@@ -717,14 +738,10 @@ export function createVideoQueue({
           m.stages.push({ stage: stageName, category, tool, ms, startedAt, finishedAt });
           const isRender = stageName === "export" || category === "audio";
           if (isRender) m.renderMs += ms;
-          if (m.firstCutMs === null && finishedAt !== null && Number.isFinite(job.startedAt)) {
-            const kind = stageName === "refine" ? "cut" : stageName === "export" ? "rendered" : "";
-            if (kind) {
-              m.firstCutAt = finishedAt;
-              m.firstCutMs = Math.max(0, finishedAt - job.startedAt);
-              m.firstCutKind = kind;
-            }
-          }
+          const firstCut = firstCutFromStages(m.stages, job.startedAt);
+          m.firstCutAt = firstCut ? firstCut.at : null;
+          m.firstCutMs = firstCut ? firstCut.ms : null;
+          m.firstCutKind = firstCut ? firstCut.kind : "";
           replace(job);
           notify(job);
           return true;

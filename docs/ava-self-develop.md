@@ -114,8 +114,9 @@ echo '{"method":"POST","path":"/api/feed","body":{"text":"hi"}}' | node scripts/
   hit returns an empty claim and says there is no source.
 - `docs/andrew-rules.md` is read on every entry point (feed, ask, learn,
   self-improve, night runner, the Telegram/system prompt). Its parsed block
-  `<andrew-rules>` is carried on every turn; `status.json` also publishes the
-  scrubbed rules text and the latest lessons for the live bot.
+  `<andrew-rules>` is carried on every turn; local `collect()` also returns the
+  scrubbed rules text and the latest lessons for trusted local consumers
+  (public `status.json` carries build metadata only).
 - Secrets are scrubbed before a document enters the index.
 
 CLI:
@@ -201,10 +202,10 @@ and never pushes, deploys, sends or spends.
    merge, a revert command and the nightly report entry. Hard limits are
    proved for secrets, lockfiles, test deletion, guard weakening, consumer
    pushes and the daily cap, with a property over random counts and caps.
-3. **No secret reaches the index, logs, status.json or the ledger.** Secrets in
+3. **No secret reaches the index, logs, the local status snapshot or the ledger.** Secrets in
    docs, feeds, lessons, reports, rules, proposals and report lines are checked
    against the serialised index, answer, report, self-improvement ledger and
-   status; `status.json` is also scanned as committed.
+   `collect()` status; committed public `status.json` is also scanned.
 4. **A turn with no source makes no claim.** `answerQuestion` returns an empty
    claim and no sources when the index has no hit, and a property runs forty
    unrelated questions; a hit always names its source.

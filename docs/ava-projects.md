@@ -75,9 +75,11 @@ Projects (what the work lives in — these are facts, not guesses):
   projects are dropped and a line says `(cut at 2048 bytes: N more projects not
   shown)`; a single project too big on its own is cut with
   `(cut at N bytes: the rest of this block is not shown)`. A cut is never silent.
-- The same array goes into `status.json` as `status.projects`, so the prompt the
-  bot builds and the file a reviewer reads are the same facts. The guard is
-  `node scripts/bot-status.mjs --check` plus a test that recomputes the array.
+- The same array is returned by `collect(root).projects` in the trusted local
+  status snapshot from `scripts/bot-status.mjs`; public `status.json` carries
+  only build metadata and never publishes projects. The guard is
+  `scripts/test-bot.mjs` (public-writer test) plus `scripts/test-ava-autonomy.mjs`
+  recomputing the array against the store.
 
 ## A source is data
 

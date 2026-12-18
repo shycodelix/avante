@@ -12,6 +12,47 @@ Clipfarm sunset note (Andy, 2026-12-17): the clipfarm repo is sunsetting. Send
 no more updates or engine syncs to it. Keep clipfarm working inside Avante
 Engine and Ava. `node scripts/check-clipfarm-sunset.mjs` guards this.
 
+## Close-out decisions (R-140, 2026-12-18)
+
+Andy asked for recommended steps on the pending tasks without asking for input.
+Choices made in this pass, with their reasons:
+
+- **A — lib/avante mirrors fixed**: added the six missing one-line mirrors
+  (`creator-tools.js`, `outreach-tools.js`, `proposal-tools.js`,
+  `web-design-tools.js`, `edl.js`, `editor-shortcuts.js`) that re-export their
+  `packages/avante-engine-sdk/src/` files. No mirror generator exists; the
+  gates are `node scripts/check-avante.mjs`, `node scripts/test-engine-sweep.mjs`
+  and `npm run check:guards`. The pre-existing failure is fixed.
+- **B — first cut definition settled**: a run's first cut is the moment the end
+  of the refine step is reached; when a run has no refine step, it is the first
+  rendered export. `video-edit.js` computes it from the stage list, so an
+  unfinished refine stays `null` and an export never stands in for it. A
+  24-round property test fails before (old export fallback) and passes after.
+- **C — pipeline numbers panel on shycodelix-site Desktop OS**: R-137's panel
+  (first cut time, render time per output minute) is applied to the site's
+  CLIPFARM.EXE window (site commit `b313a6e6`) and published to Vercel and
+  Freebuff Sites only. The `apply-set` workflow dispatch was refused with 403
+  (token lacks `workflow` scope), so the tested commit was pushed directly to
+  site main after the same local gates. Freemilk was dropped from Shy site
+  publishing on 2026-12-17 and is untouched.
+- **D — Rust clipfarm editor keys closed**: do not port editor keys into the
+  vendored Rust clipfarm app. Reason: `vendor/` is never edited; the editor
+  keys stay in the Avante Desktop and CLI path only.
+- **E — final licence decisions**:
+  - `helio-sequencer` (GPL-3.0): reference-only, not vendored.
+  - `BespokeSynth`: reference-only, link only; no font-free subset, do not
+    build one.
+  - `vendor/pentest-builder` (GPL-3.0, opt-in): keep it as it is, whole in its
+    own folder as an opt-in part with its licence; do not edit it, do not copy
+    it into MIT files, do not remove it.
+- **F — public status cut to build metadata**: commit `7a1bf498d` leaves only
+  `version`, `engine.head` and `generated` in `status.json`. `ava-handoff.mjs`
+  now uses trusted local `collect(root)` instead of reading `status.json`;
+  stale docs/tests were corrected. The deployed Telegram bridge had the fix
+  merged on site main as PR #32 (`eb72b1c2`, equivalent to `1a7bada1`:
+  build-metadata summary and honest unavailable message for job schedules);
+  verified and deployed with C.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.

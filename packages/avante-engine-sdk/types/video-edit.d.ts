@@ -80,7 +80,9 @@ export interface VideoMetrics {
   startedAt: number | null;
   finishedAt: number | null;
   firstCutAt: number | null;
+  /** End of the refine step from job start; when the run has no refine step, the first rendered export. */
   firstCutMs: number | null;
+  /** "cut" when the refine step ended; "rendered" only when the run has no refine step; "" when unfinished or absent. */
   firstCutKind: "cut" | "rendered" | "";
   renderMs: number;
   outputSeconds: number | null;
@@ -96,6 +98,7 @@ export interface VideoMetricsRecord {
   at: number | null;
   startedAt: number | null;
   finishedAt: number | null;
+  /** End of the refine step from job start; when the run has no refine step, the first rendered export. */
   firstCutMs: number | null;
   firstCutKind: string;
   renderMs: number | null;

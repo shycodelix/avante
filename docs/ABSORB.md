@@ -88,3 +88,18 @@ or over-budget measurement, or a non-permissive licence.
      absorbed skill's licence/commit against its ledger row.
    - Skills router returns one or two skills per request: `MAX_SKILLS_PER_REQUEST`
      cap and the 100-case property test.
+
+## Final licence decisions (R-140, 2026-12-18)
+
+These are final for this repository:
+
+- **helio-sequencer (GPL-3.0)**: stays reference-only, not vendored. No
+  `vendor/helio-sequencer` tree, vendor-registry row or licence entry; the
+  audio lookup does not carry its data.
+- **BespokeSynth**: stays reference-only, link only. No font-free subset; do
+  not build one. No vendor tree, vendor-registry row or licence entry.
+- **vendor/pentest-builder (GPL-3.0, opt-in)**: keep it as it is, whole in its
+  own folder (`vendor/pentest-builder` with its own `LICENSE` and provenance)
+  as an opt-in part. Do not edit it, do not copy it into MIT files, do not
+  remove it. `test-absorb-pentest-builder.mjs` guards whole-tree integrity,
+  opt-in default and the no-copy rule.
