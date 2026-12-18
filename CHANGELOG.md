@@ -269,6 +269,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ff50560)
 - rebuild the avante engine (fef0579)
 - rebuild the avante engine (16461b0)
 - rebuild the avante engine (6d2c3e0)
@@ -708,6 +709,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-142 for PR #17 tool list guard (f4ec1ff)
 - regenerate Avante release notes (df0f0fe)
 - record provider failure checks (22fa833)
 - claim provider failure recovery (fc615aa)
@@ -952,4 +954,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1409 commits scanned -->
+<!-- 1411 commits scanned -->
