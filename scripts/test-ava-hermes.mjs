@@ -651,3 +651,27 @@ test("a thrown cancellation stops without switching models",async ()=>{
   assert.deepEqual(calls,["primary"]);
   assert.equal(result.summary,"stopped: model request cancelled");
 });
+
+test("Ava dispatches only explicit tools and recovers from unreadable results without leaking errors", async () => {
+  let called = false;
+  const tools = Object.assign(Object.create({ inherited() { called = true; } }), {
+    throws() { throw new Error("internal-test-detail"); },
+    circular() { const result = {}; result.self = result; return result; },
+    valid() { return "registered result"; },
+  });
+  Object.defineProperty(tools, "getter", {get() { called = true; }});
+  const result = await runAgentTurn({
+    tools,
+    complete: async ({ iteration, messages }) => {
+      if (iteration === 1) return {ok: true, toolCalls: ["inherited", "getter", "throws", "circular", "valid"].map((name) => ({name}))};
+      const reports = messages.filter((m) => m.role === "tool").map((m) => m.text);
+      assert.deepEqual(reports, [
+        "inherited: error: tool is not registered", "getter: error: tool is not registered",
+        "throws: error: tool could not complete", "circular: error: tool could not complete", "valid: registered result",
+      ]);
+      return {ok: true, text: "Finished"};
+    },
+  });
+  assert.equal(called, false);
+  assert.equal(result.ok, true);
+});
