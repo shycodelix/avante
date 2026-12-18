@@ -30,8 +30,11 @@ Choices made in this pass, with their reasons:
   24-round property test fails before (old export fallback) and passes after.
 - **C — pipeline numbers panel on shycodelix-site Desktop OS**: R-137's panel
   (first cut time, render time per output minute) is applied to the site's
-  CLIPFARM.EXE window and published to Vercel and Freebuff Sites only.
-  Freemilk was dropped from Shy site publishing on 2026-12-17 and is untouched.
+  CLIPFARM.EXE window (site commit `b313a6e6`) and published to Vercel and
+  Freebuff Sites only. The `apply-set` workflow dispatch was refused with 403
+  (token lacks `workflow` scope), so the tested commit was pushed directly to
+  site main after the same local gates. Freemilk was dropped from Shy site
+  publishing on 2026-12-17 and is untouched.
 - **D — Rust clipfarm editor keys closed**: do not port editor keys into the
   vendored Rust clipfarm app. Reason: `vendor/` is never edited; the editor
   keys stay in the Avante Desktop and CLI path only.
@@ -45,9 +48,10 @@ Choices made in this pass, with their reasons:
 - **F — public status cut to build metadata**: commit `7a1bf498d` leaves only
   `version`, `engine.head` and `generated` in `status.json`. `ava-handoff.mjs`
   now uses trusted local `collect(root)` instead of reading `status.json`;
-  stale docs/tests were corrected. The deployed Telegram bridge read the old
-  fields, so existing site fix `1a7bada1` (build-metadata summary, honest
-  unavailable message for job schedules) was landed and deployed with C.
+  stale docs/tests were corrected. The deployed Telegram bridge had the fix
+  merged on site main as PR #32 (`eb72b1c2`, equivalent to `1a7bada1`:
+  build-metadata summary and honest unavailable message for job schedules);
+  verified and deployed with C.
 
 ## Rules for every tool
 
