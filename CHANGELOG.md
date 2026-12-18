@@ -133,6 +133,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- contain thrown model failures and cancellation (e1793ac)
 - let mounted room props sleep at their anchor (dd92588)
 - close out R-013 pass — mirrors, first-cut definition, status audit, licence decisions (59393e3)
 - exempt the sunset guard and its test from their own scan (a7020c4)
