@@ -11,8 +11,10 @@
      node scripts/ava-handoff.mjs --check            newest of each chat
      node scripts/ava-handoff.mjs "/handoff ship part 5"
 
-   The document is built from the journal, ROADMAP_LEDGER.md and status.json. No
-   model is asked, and nothing is invented. `--plan` stops at the goal and the
+   The document is built from the journal, ROADMAP_LEDGER.md and the trusted
+   local status snapshot from bot-status collect(root), never the public
+   status.json (which carries build metadata only). No model is asked, and
+   nothing is invented. `--plan` stops at the goal and the
    ordered list of what is left: the full document needs `--approve <id>`.
 
    Every line is scrubbed before it is written: a token-shaped string becomes
@@ -27,6 +29,7 @@ import {
   HANDOFF_DIR, buildHandoff, buildPlan, checkHandoff, goalLine, handoffCommand, handoffName, isPlan, planId,
 } from "../packages/avante-engine-sdk/src/handoff.js";
 import { threadPath } from "../packages/avante-engine-sdk/src/thread.js";
+import { collect } from "./bot-status.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const HANDOFF_ROOT = join(ROOT, HANDOFF_DIR);
@@ -40,7 +43,7 @@ export function readSources(root = ROOT, chat = "main") {
     ledger: existsSync(join(root, "ROADMAP_LEDGER.md")) ? readFileSync(join(root, "ROADMAP_LEDGER.md"), "utf8") : "",
     status: (() => {
       try {
-        return JSON.parse(readFileSync(join(root, "status.json"), "utf8"));
+        return collect(root);
       } catch {
         return {};
       }

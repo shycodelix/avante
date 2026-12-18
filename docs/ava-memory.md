@@ -42,34 +42,32 @@ The live Telegram reply is composed in the site repo (`shycodelix-site`,
 block. A consumer feeds it by passing the journal's text as `notes` to the
 `prompt` hook — one argument. That call is not made here.
 
-## The published notes (`status.json`)
+## The local status snapshot (`collect().memory`)
 
-The live Telegram bridge has no checkout. It reads
-`https://raw.githubusercontent.com/shycodelix/avante/master/status.json` and
-turns `status.memory` into the "What you already know" part of the prompt.
-
-`scripts/bot-status.mjs` now writes that array from the same journal and the
-same ranker the prompt block uses, through `notesForStatus()` in `recall.js`:
-the live facts, oldest first, one string each, exactly as saved, each once.
+Public `status.json` at the engine's `master` carries only build metadata
+(`version`, `engine.head`, `generated`) after commit `7a1bf498d`; it never
+publishes notes, thread, rules, tasks, projects or queues. Trusted local
+consumers call `collect(root)` from `scripts/bot-status.mjs`, which turns the
+journal's notes into `collect(root).memory` from the same journal and the same
+ranker the prompt block uses, through `notesForStatus()` in `recall.js`: the
+live facts, oldest first, one string each, exactly as saved, each once.
 
 - **Cap: 20 entries**, the drop marker included. Past 20 the newest are kept and
   the oldest dropped, and the first line says so: `(N older notes left out)`.
 - No `<ava-notes>` tags, no Markdown bullets, no duplicates.
-- `node scripts/bot-status.mjs --check` fails when `status.json` is stale, and
-  `scripts/test-ava-autonomy.mjs` fails when `status.json`'s `memory` is not what
-  the journal gives today — that test runs in the CI step, so a stale file is
-  caught on every push.
+- `node scripts/bot-status.mjs --check` fails when public `status.json` is
+  stale or carries extra fields, and `scripts/test-ava-autonomy.mjs` fails when
+  `collect().memory` is not what the journal gives today.
 - The hand-written `MEMORY.md` is gone: its nine lines are facts in the journal
   now (`who: repo`, day `2026-12-14`), so there is one list, not two.
 
-## The published thread (`status.thread`)
+## The local thread snapshot (`collect().thread`)
 
-The live reply cannot open a journal file: Vercel has no checkout, and the file
-lives in this repo. So the thread travels the same way the notes do.
-
-`scripts/bot-status.mjs` reads the journal the bot answers from — the chat named
-by `AVANTE_CHAT`, or the newest file under `memory/threads/` — and writes
-`status.thread` through `threadForStatus()` in `thread.js`:
+Public `status.json` no longer carries `thread`. A trusted local consumer calls
+`collect(root)` from `scripts/bot-status.mjs`; it reads the journal the bot
+answers from — the chat named by `AVANTE_CHAT`, or the newest file under
+`memory/threads/` — and builds `collect(root).thread` through
+`threadForStatus()` in `thread.js`:
 
 ```json
 "thread": [
@@ -85,11 +83,12 @@ by `AVANTE_CHAT`, or the newest file under `memory/threads/` — and writes
   space, so one turn is one line.
 - **A fold line is not a turn.** A fold makes the prompt small; it never enters
   this array.
-- `--check` fails when `thread` is not what the journal gives today, and
-  `scripts/test-ava-autonomy.mjs` asserts the same, so a stale array cannot ship.
-- The site writes the array into the prompt as *What was said before (earlier
-  turns of this thread, oldest first):*, before the facts. `botSystemPrompt()`
-  builds the same block in the engine, so a test can read the real prompt.
+- `scripts/test-ava-autonomy.mjs` asserts `collect().thread` matches the
+  journal, and `bot-status --check` refuses any public `status.json` field
+  beyond build metadata.
+- `botSystemPrompt()` writes the array into the prompt as *What was said before
+  (earlier turns of this thread, oldest first):*, before the facts, so a test
+  can read the real prompt.
 
 Read it from the end of the journal, never the whole file: at 10 000 turns
 `threadForStatus()` takes 0.012 ms, against 5.208 ms to split and parse every

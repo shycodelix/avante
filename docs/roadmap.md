@@ -960,9 +960,12 @@ one small JSON line per run and shows two real timings on the CLI output, the
 Desktop panel and the Ava report. No speed target and no speed claim: this pass
 adds measurement, not a faster pipeline.
 
-- [x] **Timings per run**: `firstCutMs` is job start to the end of the first cut
-  decision (`refine` step) or, when there is no refine step, the end of the
-  first rendered export (`firstCutKind` `cut` or `rendered`). `renderMs` is the
+- [x] **Timings per run**: settled definition (R-140, 2026-12-18): a run's
+  first cut is the moment the end of the refine step is reached
+  (`firstCutKind` `cut`); when a run has no refine step, it is the first
+  rendered export (`firstCutKind` `rendered`). Both are measured from job
+  start. A refine step that has not finished stays `null` — an export never
+  stands in for an unfinished refine. `renderMs` is the
   wall time of export/export-all plus audio cleanup; `renderMsPerMinute` is
   `renderMs / (outputSeconds / 60)`. Output seconds come from the clipfarm
   project file (`projects/<id>.json`) or `ffprobe`; unknown output length stays
@@ -1075,6 +1078,63 @@ they exist and work." No speed target and no speed claim.
   shortcut, existing state, invariants and limits;
   `briefs/R-013-dispositions.md` item 43 is done; `ROADMAP_LEDGER.md` row
   R-139; patch set `patches/r013-043-editor-shortcuts/0001/`.
+- [x] **Rust clipfarm port closed (R-140, 2026-12-18)**: do NOT port editor keys
+  into the vendored Rust clipfarm app; `vendor/` is never edited. Editor keys
+  stay in Avante Desktop and CLI only.
+
+## R-140 — Post-R-013 close-out pass (done)
+
+Source: Andy's close-out instructions after the R-013 queue (2026-12-18), items
+A–F. Andy said to use recommended steps and not ask for input; every choice
+below is recorded with its reason. No speed target and no speed claim.
+
+- [x] **A — lib/avante mirrors fixed**: added the six missing one-line mirrors
+  (`creator-tools`, `outreach-tools`, `proposal-tools`, `web-design-tools`,
+  `edl`, `editor-shortcuts`) exporting from `packages/avante-engine-sdk/src/`.
+  No mirror generator script exists in the repo; `check-avante`,
+  `test-engine-sweep` and `npm run check:guards` are the gate. This clears the
+  pre-existing failure recorded under R-132/R-133.
+- [x] **B — first cut settled**: a run's first cut is the moment the end of the
+  refine step is reached; when a run has no refine step, it is the first
+  rendered export. `video-edit.js` now computes first cut from the stage list
+  (`firstCutFromStages`) so an unfinished refine is never replaced by an
+  export, and `ctx.stage()` keeps a `null` `finishedAt` as `null` instead of
+  coercing it to `0`; wording is in the code comment, `types/video-edit.d.ts`,
+  `docs/video-editing.md`, this R-137 row and `briefs/R-013-dispositions.md`.
+  New 24-round property test fails before on the old code (`firstCutMs` became
+  `0` from the null refine timestamp and then fell through to export) and
+  passes after (`null`, kind `""`, line `first cut: unknown`).
+- [x] **C — pipeline numbers panel on shycodelix-site Desktop OS**: added
+  `lib/desktop/clip-pipeline.js` (`pipelinePanel`, first cut and render per
+  output minute, unknown stays unknown) and a **Clip pipeline** card in
+  `components/desktop/Clipfarm.js`; site test `scripts/test-clip-pipeline.mjs`.
+  Applied through `patches/r013-140-pipeline-panel/0001/` and the site's
+  `apply-set` workflow, then published to Vercel and Freebuff Sites only
+  (Freemilk dropped 2026-12-17, untouched).
+- [x] **D — Rust clipfarm editor keys closed**: do NOT port editor keys into
+  the vendored Rust clipfarm app. `vendor/` is never edited; keys stay in the
+  Avante Desktop and CLI path (`editor-shortcuts.js`). Closed in this row and
+  `docs/WORK-TRACKER.md`.
+- [x] **E — final licence decisions recorded** in `docs/ABSORB.md`, this file
+  and `docs/WORK-TRACKER.md`: helio-sequencer (GPL-3.0) reference-only, never
+  vendored; BespokeSynth reference-only, link only, no font-free subset and do
+  not build one; `vendor/pentest-builder` (GPL-3.0, opt-in) stays whole in its
+  own folder with its licence, never edited, copied into MIT files or removed.
+  Existing tests `test-absorb-3d-audio.mjs` and
+  `test-absorb-pentest-builder.mjs` prove the vendor/licence invariants and
+  now assert the final decisions are written in `docs/ABSORB.md`.
+- [x] **F — public status audit (commit `7a1bf498d`)**: public `status.json`
+  now carries only `version`, `engine.head` and `generated`. Repo readers were
+  checked: `scripts/ava-handoff.mjs` was still reading `status.json` and now
+  calls trusted local `collect(root)` from `bot-status.mjs`; tests/docs that
+  claimed the public file carries memory/thread/rules/tasks/projects/queue
+  were corrected. The deployed Telegram bridge in `shycodelix-site` still read
+  those fields; the existing fix commit `1a7bada1` (public build-metadata
+  summary, job schedules unavailable message) was landed on site main and
+  deployed with C. Bot-status and bot/autonomy/self-develop suites re-run.
+- [x] **Docs, ledger, patch set**: `docs/WORK-TRACKER.md` close-out decisions,
+  `docs/ABSORB.md` final licences, `docs/roadmap.md` R-140, `ROADMAP_LEDGER.md`
+  row R-140, patch set `patches/r013-140-pipeline-panel/0001/`.
 
 ## Earlier passes
 

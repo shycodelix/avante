@@ -113,3 +113,18 @@ test("the consolidated absorb doc names every repo and records the GPL correctio
   assert.match(doc, /helio-sequencer[\s\S]*reference only|reference only[\s\S]*helio-sequencer/i);
   assert.match(doc, /No repo was absorbed twice/);
 });
+
+test("final licence decisions are recorded: helio reference-only, BespokeSynth link only with no font-free subset", () => {
+  const absorb = readFileSync("docs/ABSORB.md", "utf8");
+  const roadmap = readFileSync("docs/roadmap.md", "utf8");
+  const tracker = readFileSync("docs/WORK-TRACKER.md", "utf8");
+  for (const text of [absorb, roadmap, tracker]) {
+    assert.match(text, /helio-sequencer[\s\S]{0,120}reference-only|helio-sequencer[^\n]*reference-only/i);
+    assert.match(text, /BespokeSynth[\s\S]{0,160}font-free subset/i);
+    assert.match(text, /vendor\/pentest-builder[\s\S]{0,200}opt-?in/i);
+  }
+  assert.equal(existsSync("vendor/BespokeSynth"), false);
+  assert.equal(existsSync("vendor/bespokesynth"), false);
+  assert.equal(existsSync("vendor/helio-sequencer"), false);
+  assert.equal(existsSync("vendor/pentest-builder/LICENSE"), true);
+});

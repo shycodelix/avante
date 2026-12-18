@@ -7,13 +7,15 @@ start from.
 ## The document
 
 `memory/handoffs/<chat>-<stamp>.md`, built from the journal, `ROADMAP_LEDGER.md`
-and `status.json`. **No model is asked.** The sections:
+and the trusted local status snapshot from `scripts/bot-status.mjs`'s
+`collect(root)` (public `status.json` carries only build metadata). **No model
+is asked.** The sections:
 
 - **Goal** — the text you gave, or one line that says no goal was given.
 - **What is done** — the newest ledger rows marked `[x]`, each with its commit, time and tool.
 - **What is left** — the `[ ]` rows in ledger order, numbered.
 - **The files that matter** — the files those rows name, one each.
-- **Open question** — only when `status.json` has an open task with a `next`.
+- **Open question** — only when the local status snapshot has an open task with a `next`.
 - **The thread so far** — the last 12 turns, oldest first, each cut to 300
   characters with a trailing `…`.
 - **Done looks like** and **Leave alone** — so the new agent knows when to stop

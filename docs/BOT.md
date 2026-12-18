@@ -6,10 +6,13 @@ be given a schedule.
 
 ## What it reads before it answers
 
-`status.json` at the engine's `master`, which `scripts/bot-status.mjs` writes
-from the handover summary, the queue, the open orders, the open tasks, the
-memory file, the last sync ledger row and `git log -1`. The private prose stays
-in `.internal/`; the public file carries headings, titles and ledger rows.
+Public `status.json` at the engine's `master` carries only build metadata:
+`version`, `engine.head` and `generated` (`scripts/bot-status.mjs --write`,
+checked by `--check`). It no longer publishes `.internal/`, memory, thread,
+rules, tasks, projects, jobs or queue. Trusted local consumers (CLI, workers,
+handoff, tests) call `collect(root)` from `scripts/bot-status.mjs` for those
+facts. The live bridge answers status questions from the public metadata and
+says plainly that work data and job schedules are not published.
 
 ## Shared work tracker
 
@@ -33,8 +36,9 @@ weakest lane is the one that answered.
 ## Memory
 
 `.internal/AGENT_MEMORY.md` holds the durable facts, and `.internal/TASKS/`
-holds one short file per task. Both are read at the start of a turn and mirrored
-into `status.json`, so a restart does not lose them.
+holds one short file per task. Both are read at the start of a turn and carried
+by local `collect()`, never written to public `status.json`, so a restart does
+not lose them and the public feed stays build metadata only.
 
 ## Jobs
 
