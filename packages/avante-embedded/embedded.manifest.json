@@ -73,7 +73,7 @@
     "src/outreach-tools.js": "866e730b6ec1275ec64e94ea0fa955bc79add44545e313709c7550606dd18670",
     "src/panel.js": "40bc29905019c1285c6b77fa28f29aff2190c9be5a907bddafbfb7c4c73f300f",
     "src/pentest-builder.js": "3f1b873b9f5433900b18d763b618554dbec8b497810b9b14704c6c054f89d076",
-    "src/physics-input.js": "925a3ae5a37a4eb47376dac5e9e1117637a59e6f4f597b4b878ec15729f239b0",
+    "src/physics-input.js": "9dfe8fea152ee83e27a0093ee4ba9f2e54a06dd8e697d163342638dcb122be3d",
     "src/plugin-manifest.js": "ea837b8125691f2bdaef8cc72080c5e8dd18120477d992a12e4d4c3a8ac9d666",
     "src/plugins/context-compressor.js": "12cbdcb286d07fd52bb4bf288b3d2e482846b390c14d17127de3fad340e86f18",
     "src/plugins/degeneration-guard.js": "31fd4793986d824ac965c4b84b91d423f30d51fb6594a6f17ade950fba348ced",
