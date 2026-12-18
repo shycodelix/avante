@@ -133,6 +133,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- close out R-013 pass — mirrors, first-cut definition, status audit, licence decisions (59393e3)
 - exempt the sunset guard and its test from their own scan (a7020c4)
 - enable wgpu dx12 backend and keep recent turns after a fold (6425eae)
 - declare the X11/winit runtime libs in the .deb (299b102)
@@ -265,6 +266,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1ab3df2)
 - rebuild the avante engine (a05d76f)
 - rebuild the avante engine (1725126)
 - rebuild the avante engine (3acce62)
@@ -812,6 +814,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- scope removed-lane check to active source, not vendor, patches or dropped-lane docs (f766b23)
 - prove native wasm and JS mirrors agree on pinned seeds (R-013 #33) (17c54bd)
 - update the skill list count for video-editing (aa32593)
 - refine captions-on planning and add a temporary probe (57c939a)
@@ -851,6 +854,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- publish R-140 site patch set (pipeline panel + public status fix) (9541803)
 - claim R-140 for post-R-013 close-out pass (d16bac8)
 - complete R-139 with patch set (0c03982)
 - claim R-139 for editor keyboard shortcuts (171e503)
@@ -934,4 +938,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1377 commits scanned -->
+<!-- 1382 commits scanned -->
