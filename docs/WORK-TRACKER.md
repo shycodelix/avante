@@ -65,6 +65,10 @@ before (25/26 against `40494f2a5^`) and passes after (26/26); `test-ava-hermes-p
 + `test-ava-self-develop` 47/47, `check-avante` ok, `check:guards` exit 0.
 Model used: balanced preset. Needs from Andy: `--`.
 
+## R-143 — Consumer sync and site publish (done)
+
+Site and esports pins were already at `86071bfd595d622988ed988f3ddc47805a3c838b`; site main was pulled to `42de46a2` and later carries our `864d16c0` and `f92b2483`. Vercel production `dpl_2yid6NgmKYM5Ug5HugfA58vjtSsh` is READY/PROMOTED with the alias for `f92b2483`; Freebuff production deploy `aa503a37-f677-489b-a9dd-6f5911a794c6` succeeded at `2026-12-18T15:59:26Z`, `published: true`; both hosts return 200 on `/api/health`, `/os/desktop/` and `/`. Site tests 808 (807 pass, 1 skipped, 0 fail), design/motion/lint clean; no clipfarm push, Freemilk untouched, no vendor edit, no package change landed. No speed target; lines 0/0 in avante; cannot be halved. Model used: balanced preset. Needs from Andy: `--`.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.

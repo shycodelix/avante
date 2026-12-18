@@ -1188,6 +1188,34 @@ property test each guard one invariant.
   `ROADMAP_LEDGER.md` row R-142 record the fix, proof and line counts. Needs
   from Andy: `--`.
 
+## R-143 — Consumer sync to engine head 86071bfd5 and site publish (done)
+
+No speed target and no speed claim. Pins verified already at
+`86071bfd595d622988ed988f3ddc47805a3c838b`: site `engine.lock.json` revision
+`86071bfd5...` with artifact sha256 `d4b6e577...` (77558 bytes, sources
+`3a76563c296ef290`, site build commit `981e6a89`), and avanteesports remote
+`main` `e2ddd54` pin `86071bfd5...`. Site main was pulled to `42de46a2` and
+then received our commits `864d16c0` (R-053) and `f92b2483` (R-034). No push
+to clipfarm; Freemilk was dropped and is untouched.
+
+- [x] **Vercel production**: `dpl_2yid6NgmKYM5Ug5HugfA58vjtSsh` for
+  `f92b2483` is READY/PROMOTED, `aliasAssigned` true, aliases
+  `shycodelix.vercel.app` and `shycodelix-site-shy-6a52.vercel.app`.
+- [x] **Freebuff Sites production**: deploy
+  `aa503a37-f677-489b-a9dd-6f5911a794c6` succeeded `2026-12-18T15:59:26Z`;
+  inspect shows `published: true`, `deployed_at 2026-12-18T15:59:26.852Z`.
+  `patch-opennext-bundle.mjs` ran after `prepare_next`; the temporary
+  `@opennextjs/cloudflare` `1.20.12` pin was restored and no package change
+  landed.
+- [x] **Live reads**: `/api/health`, `/os/desktop/` and `/` return 200 on both
+  `https://shycodelix.vercel.app` and
+  `https://shycodelix-site-reader-motion-review-4e4c6q.freebuff.site`.
+- [x] **Checks**: site `npm test` 808 tests (807 pass, 1 skipped, 0 fail),
+  `check:avante` + smoke ok, `check:design` clean, `check:motion` clean,
+  `npm run lint` exit 0; files under `vendor/` untouched.
+- [x] **Lines**: no code lines changed in avante (0 added / 0 removed); cannot
+  be halved. Needs from Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
