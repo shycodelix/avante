@@ -269,6 +269,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (45235d4)
 - rebuild the avante engine (c228571)
 - rebuild the avante engine (ff50560)
 - rebuild the avante engine (fef0579)
@@ -710,6 +711,19 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- fix R-053 roadmap wording (9cb27c2)
+- close R-034 f92b2483 (af1439b)
+- close R-055 9eb09c6 (b3165a6)
+- close R-053 864d16c0 (afe1d75)
+- close R-039 59393e3a3 (dc49e2d)
+- close R-050 c2d46274 (c67b6c9)
+- close R-045 fc224d0b (b624a71)
+- close R-044 59393e3a3 (38e5061)
+- close R-043 e2ddd54 (b4fed52)
+- close R-041 7564d33c (8bbcda8)
+- close R-026 cc80c951 (f92395a)
+- close R-144 322e79d95 (01b8097)
+- close R-143 f92b2483 (9e24f11)
 - record R-142 PR #17 tool list guard (ce3891d)
 - claim R-142 for PR #17 tool list guard (f4ec1ff)
 - regenerate Avante release notes (df0f0fe)
@@ -956,4 +970,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1414 commits scanned -->
+<!-- 1428 commits scanned -->
