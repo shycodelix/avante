@@ -270,6 +270,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e7b1b73)
 - rebuild the avante engine (9dc005d)
 - rebuild the avante engine (541464c)
 - rebuild the avante engine (45235d4)
@@ -714,6 +715,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-146 consumer sync to e7b1b73d7 (00c8ca4)
 - regenerate for Ava turn budget fix (02bdd15)
 - record verified Ava cap guard (c55c670)
 - claim Ava turn budget guard (8c28c96)
@@ -978,4 +980,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1438 commits scanned -->
+<!-- 1440 commits scanned -->
