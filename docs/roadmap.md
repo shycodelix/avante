@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `buffy` — last seen 2026-12-20 01:05 Manila — finished R-153, R-154, R-155, R-156, R-157, R-158 (daily continuation pass) — last commit `23fe91e0e`
+- `buffy` — last seen 2026-12-20 03:40 Manila — queued R-159..R-164; claimed R-160 (esports test-only repair) — last commit `3c1df1913`
 - `hosanna` — last seen — — claimed — — last commit —
 
 ## Swarm pass 2026-12-19 (done)
@@ -29,6 +29,19 @@ every push.
 - **R-156 — Shy website (buffy).** Site `fa10d72f`. Staggered 12-column case collage, type rhythm, `Reveal` entrances and `ChapterRailSync` active chapter highlighting at 1440 and 390 (`qa/case-chapter-rail-{1440,390}.png`, `qa/case-chapter-collage-{1440,390}.png`). `scripts/test-case-chapters.mjs` 4/4; site `npm test` 844 (843 pass, 1 skipped); `check:motion` clean; `build:export` and `check:avante` pass. Freebuff production deploy `c7877187-a033-4233-b835-cfd5f751b56d`; Vercel and Freebuff hosts 200 on `/`, `/api/health`, `/os/desktop/`, `/avante/build.json`, `/work/shycodelix-site/`; main contact `adam@glitch.inc` unchanged.
 - **R-157 — Ava and Avante Engine (buffy).** Root `23fe91e0e`. Absorbed `spinabot/brigade` (MIT, commit `6aa84b6ba9c749951a2f6801f887bfdc1d86bdc8`, ledger link 110, pattern only): long Telegram answers now keep a message id per continuation chunk and edit it in place, sending a fresh bubble only for a new chunk. New property test failed before (part 2 sent twice) and passes after; `test-ava-hermes` 36/36; `check-absorb` 110 rows pass; `build-embedded --check` passes. Lines: `telegram-turn.js` +21/−12, test +22/−0; cannot be halved because the edit-or-send branch and property test are the smallest proof.
 - **R-158 — Consolidation (buffy).** Engine head `23fe91e0e`; embedded rebuilt; all six daily rows recorded across the ledger, this file and `docs/WORK-TRACKER.md`; guards run; site and esports pins moved to the final master head and rolled out, live routes verified. No clipfarm push, `vendor/` untouched, R-013 left alone.
+
+## Hosanna handoff queue 2026-12-20 (pending)
+
+Six bounded, distinct items queued as pending rows R-159 to R-164 from Hosanna's
+handoff. Only R-160 is claimed in this pass (buffy). No item here merges or redoes
+PR #59.
+
+- **R-159 — Shy/Kanda portable provenance CI (pending, Hosanna's intended claim).** Shy CI run `50515675200` proves the missing sibling Engine registry; the same checkout also lacks the ignored Kanda manifest. Preserve provenance with an offline fixture plus exact-pin parity. Left pending for Hosanna's formal claim.
+- **R-160 — Esports test-only repair (buffy, claimed).** CI run `50515709129` expects R-153, but the canonical work was R-155. Test-only fix in `track-esports/tests/team-form.test.mjs`.
+- **R-161 — Kanda quay vehicles performance (pending, Hosanna later).** Profile four props on the same GPU and poses; keep collisions preserved.
+- **R-162 — Ava free-quota reuse (pending, Hosanna later).** Only provider-confirmed exhaustion; no paid fallback.
+- **R-163 — Shy chapter keyboard and focus (pending, Buffy later).**
+- **R-164 — Esports event filter using existing fixture data (pending, Buffy later).**
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
