@@ -43,6 +43,7 @@ here merges or redoes PR #59.
 - **R-162 — Ava free-quota reuse (pending, Hosanna later).** Only provider-confirmed exhaustion; no paid fallback.
 - **R-163 — Shy chapter keyboard and focus (pending, Buffy later).**
 - **R-164 — Esports event filter using existing fixture data (pending, Buffy later).**
+- **R-165 — Kanda Blender lounge pilot (pending, buffy later; queued from Andy 2026-12-20 05:28 Manila).** Not claimed while R-159 is claimed. Baseline is Shy main's beveled travertine coffee table and distinct material maps, kept unless an original Blender candidate is clearly better. First delivery is the lounge-only satin-oak floor from original work or CC0 Poly Haven wood_floor with attribution and digests, with independent albedo, normal and roughness maps; Blender is offline only. Keep the floor/coffee-table collision footprint, the bedroom floor, the Studio PC and the mobile fallback intact. Capture the same actual WebGL lounge pose, lighting, viewport and canvas backing size on desktop and at 390, and report texture bytes and frame timing before and after; software WebGL is not a real phone. No new dependencies, no runtime Blender, no external assets outside verified licensing, no paid tools, exact CI, no merge and no deploy by Buffy.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 

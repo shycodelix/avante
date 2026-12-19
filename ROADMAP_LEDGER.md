@@ -213,6 +213,7 @@ the live read, not an intention.
 | R-162 | Ava free-quota reuse: reuse only on provider-confirmed exhaustion, no paid fallback | shycodelix-site + shycodelix/avante | site lib/llm/ router, engine policy, tests | `[ ]` | Queued from Hosanna handoff. Reuse a free quota only when the provider confirms exhaustion; never fall back to a paid lane. Later claim by Hosanna. | — |
 | R-163 | Shy chapter keyboard and focus: keyboard path and focus handling for case-study chapters | shycodelix-site | site app/work/CaseStudy.js, components/ChapterRailSync.js, scripts/test-case-chapters.mjs | `[ ]` | Queued from Hosanna handoff. Later claim by Buffy. | — |
 | R-164 | Esports event filter using existing fixture data | shycodelix/avanteesports | track-esports src/ event filter, existing fixture data and tests | `[ ]` | Queued from Hosanna handoff. Build the event filter from the existing fixture data with no new provider keys. Later claim by Buffy. | — |
+| R-165 | Kanda Blender lounge pilot: lounge-only satin-oak floor with independent albedo, normal and roughness maps; keep the travertine coffee table baseline unless an original Blender candidate is clearly better | shycodelix-site + shycodelix/avante | site lib/penthouse/ lounge floor, public/assets/kanda/ floor maps, scripts test and capture, docs/KANDA-SKYHOUSE.md | `[ ]` | Queued from Andy's approval 2026-12-20T05:28 Manila. Do not start this as R-159 or R-161; do not claim while R-159 is claimed or waiting on Hosanna. Baseline: Shy main's beveled travertine coffee table and distinct material maps stay unless an original Blender candidate is clearly better. First delivery is the lounge-only satin-oak floor. Blender is offline only. Use original work, or CC0 Poly Haven wood_floor with attribution and digests; albedo, normal and roughness must be independent maps. Keep the floor/coffee-table collision footprint, the bedroom floor, the Studio PC and the mobile fallback intact. Capture the same actual WebGL lounge pose, lighting, viewport and canvas backing size on desktop and at 390; report texture bytes and frame timing before and after; do not call software WebGL a real phone. No new dependencies, no runtime Blender, no external assets outside verified licensing, no paid tools, follow exact CI, no merge and no deploy by Buffy. | — |
 
 ## Next Queue
 
@@ -538,3 +539,7 @@ the table above, not from this list.
   `r-159/kanda-portable-provenance` head `1f555a13` (claim commit `6e74b8214`).
   The row is recorded as claimed and waits on Hosanna's independent checks,
   merge and deploy; it is not marked done.
+- 2026-12-19T21:32Z — Buffy: Kanda Blender lounge pilot queued as pending row
+  R-165 from Andy's approval 2026-12-20 05:28 Manila. R-159 stays claimed and
+  waits on Hosanna merge and deploy; R-165 stays `[ ]` (unclaimed) until R-159
+  is closed and stable.
