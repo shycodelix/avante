@@ -133,7 +133,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- fold zero-tail context only once (ef11f5a)
 - keep invalid turn budgets bounded (2897f85)
 - keep tool execution within the registered tool list (40494f2)
 - contain thrown model failures and cancellation (e1793ac)
@@ -717,7 +716,6 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
-- claim Ava zero-tail compaction fix (5230faa)
 - record R-146 consumer sync to e7b1b73d7 (00c8ca4)
 - regenerate for Ava turn budget fix (02bdd15)
 - record verified Ava cap guard (c55c670)
@@ -983,4 +981,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1443 commits scanned -->
+<!-- 1442 commits scanned -->
