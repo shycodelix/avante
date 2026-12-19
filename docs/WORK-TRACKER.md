@@ -129,22 +129,40 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
 
 ## Swarm pass 2026-12-19 (done)
 
-- **R-148 — Kanda Afterlight (buffy, done `[x] 98734903 2026-12-19T15:25Z buffy`).**
-  Site commit `98734903` (+743/-19 in source, docs, tests and config excluding
-  generated `out/` and binary assets), root `fa5b77b70` for the absorb ledger.
-  Files: `lib/penthouse/scene.js`, `lib/penthouse/world-dressing.js`,
-  `packages/avante-engine/src/room.js`, `scripts/test-room-step.mjs`,
-  `scripts/kanda-bench.mjs`, PolyHaven CC0 bundles + manifest, licences/notices,
-  Kanda docs, root `registry/absorb-ledger.json` and generated ledger.
+- **R-148 — Kanda Afterlight (buffy, done `[x] 8dca24de 2026-12-19T15:50Z buffy`).**
+  Site commits `98734903` and `8dca24decb8c37c56b8529d493ff197ac151ae3b`,
+  root `fa5b77b70` for the absorb ledger. First commit: `lib/penthouse/scene.js`,
+  `lib/penthouse/world-dressing.js`, `packages/avante-engine/src/room.js`,
+  `scripts/test-room-step.mjs`, `scripts/kanda-bench.mjs`, PolyHaven CC0 bundles
+  + manifest, licences/notices, Kanda docs, root `registry/absorb-ledger.json`
+  and generated ledger.
+  **Planter decision: adopted, PR not merged.** Adopted the pre-existing
+  original broadleaf candidate https://github.com/shycodelix/shycodelix-site/pull/59
+  at head `c97da68f182a516a291ab7f36d133f3636f1245f` (CI run 50496334120
+  passed) in site `8dca24de`: `lib/penthouse/foliage.js`, tall-plant branch in
+  `lib/penthouse/furnishings.js`, `scripts/test-skyhouse-props.mjs`, and
+  `docs/KANDA-SKYHOUSE.md`. The PR was not merged or force-pushed. The focused
+  test failed before (`0 !== 1` opaque foliage batches, exit 1) and passes 5/5
+  after (+131/-0 for the PR change; docs extra; no code deleted, cannot be
+  halved because the canopy geometry and bounds test are the smallest proof).
   Proof: `scripts/test-room-step.mjs` failed 4/4 before and passes 4/4 after;
-  site `npm test` 832 (831 pass, 1 skipped); Kanda tests 43/43;
-  `check:design` and `check:motion` clean; production export captured at 390
-  and 1440; live `/penthouse/` 200 on both site hosts. FPS: baseline 5.7 at
-  390 and 2.4 at 1440, candidate 3.8 at 390 and 1.4 at 1440 on headless
-  software WebGL; no speedup claim and real GPU unmeasured. Invariants:
-  contact resolve never pushes bodies closer and momentum is mass-weighted;
-  native dpr/floor shading paths unchanged; no reduced motion; absorbed
-  assets stay whole with licences; `vendor/` untouched.
+  site `npm test` 833 (832 pass, 1 skipped); `typecheck`, `check:motion` and
+  `build:export` pass; Kanda tests 43/43 on the first pass.
+  **Consistent Kanda fps:** both `1a6b53f4` and `8dca24de` built as static
+  exports on the same machine with the same headless Chromium software WebGL
+  harness, same 4 s sample, dpr 1, viewports 390 and 1440: before `7.1 fps`
+  at 390 (29 frames/4.10 s, avg 141.37 ms, p95 183.3 ms, calls 71, 62,533
+  tris) and `2.6 fps` at 1440 (11 frames/4.17 s, avg 378.77 ms, p95 450 ms,
+  calls 137, 65,801 tris); after `5.0 fps` at 390 (20 frames/4.02 s, avg
+  200.82 ms, p95 233.3 ms, calls 96, 80,279 tris) and `1.9 fps` at 1440
+  (8 frames/4.13 s, avg 516.64 ms, p95 566.6 ms, calls 165, 83,583 tris),
+  zero page errors. **Visual pass with no speedup claim; real GPU unmeasured.**
+  Invariants: contact resolve never pushes bodies closer and momentum is
+  mass-weighted; tall plant keeps one opaque canopy, original footprint and
+  compact plants unchanged; native dpr/floor shading paths unchanged; no
+  reduced motion; absorbed assets stay whole with licences; `vendor/`
+  untouched. Live `/penthouse/` 200 before this follow-up; new site commit not
+  live-checked.
 - **R-149 — Avante Esports (buffy, done `[x] 74d9e93 2026-12-19T15:33Z buffy`).**
   Esports commits `7df4c32` (+266/-2, 9 files) and `74d9e93` (dedicated
   `/teams/avante-esports` route + test, +12/-0). Files: `src/lib/match-form.ts`,

@@ -34,3 +34,38 @@ trap: A trigram cosine over every candidate costs more than the index saves. The
 check: node --test scripts/test-ava-autonomy.mjs (search answers in under a millisecond at 1 000 facts and 10 000 passages)
 proof: R-070
 status: live
+
+## k-0005
+module: lib/penthouse
+trap: R-148 Kanda Afterlight adds PBR sky, terrace dressing and loose-prop contacts; it is a visual/physics pass, not a speedup: headless software-WebGL fps fell 7.1 to 5.0 at 390 and 2.6 to 1.9 at 1440 in a consistent same-machine static-export test, and real GPU fps is unmeasured. Adopt the original lounge planter candidate from PR #59 at head c97da68f182a516a291ab7f36d133f3636f1245f without merging the PR; keep the tall plant one opaque canopy with its existing footprint and compact plants unchanged.
+check: node scripts/test-room-step.mjs (fails 4/4 before, passes 4/4 after); node --test scripts/test-skyhouse-props.mjs (fails before with 0 !== 1 foliage batch, passes 5/5 after); site npm test 833 (832 pass, 1 skipped), typecheck, check:motion and build:export pass; kanda-bench same harness 4 s dpr 1 390/1440 before 7.1/2.6 after 5.0/1.9, zero page errors.
+proof: site https://github.com/shycodelix/shycodelix-site/commit/8dca24decb8c37c56b8529d493ff197ac151ae3b and PR https://github.com/shycodelix/shycodelix-site/pull/59 ; avante https://github.com/shycodelix/avante/commit/fa5b77b70498633c4abd65bbec45b503a9a9ba9d ; live https://shycodelix.vercel.app/penthouse/
+status: live
+
+## k-0006
+module: src/lib/match-form.ts
+trap: R-149 Avante Esports provider form hides cleanly when the board has no completed provider rows, and the dedicated static /teams/avante-esports route overrides teams/[slug] so both routes need FormPills wiring. Only completed provider rows can become W/L; missing scores stay dashes; provider credit always shows; Sheep Esports is pattern-only with no code, copy, logo, photos or data.
+check: cd track-esports && npm test 15/15, npm run typecheck, npm run build, npm run test:pins 19/19; live /, /teams/avante-esports, /matches, /news and /status return 200; Freebuff host has no provider rows (pandascore/vlr unset, opendota no answer), so the new form hides by design.
+proof: https://github.com/shycodelix/avanteesports/commit/7df4c322c13c21daff577c41a70b2d36d12074e0 and https://github.com/shycodelix/avanteesports/commit/74d9e9339c90a9e719adab42542517e03a0c944b ; live https://avante-esports-w8d1fv.freebuff.site/teams/avante-esports (deploy 6ecf78d8-065b-43ac-a199-d0639b959515)
+status: live
+
+## k-0007
+module: packages/avante-engine-sdk/src/ava-agent.js
+trap: R-150: an empty or whitespace final model reply must get one bounded self-check nudge, then an honest 'empty model reply' error, never a blank done event. Keep the model preset balanced.
+check: node --test scripts/test-ava-hermes.mjs 35/35; both new empty-reply tests failed against the old SDK and pass after.
+proof: https://github.com/shycodelix/avante/commit/fa5b77b70498633c4abd65bbec45b503a9a9ba9d
+status: live
+
+## k-0008
+module: app/work/CaseStudy.js
+trap: R-151: the Shy case-study chapter rail needs unique local anchors and four chapter links (4 links and 4 matching anchors) with token hover/focus; do not touch reduced motion or reference copy.
+check: node --test scripts/test-case-chapters.mjs 3/3; site npm test 833 (832 pass, 1 skipped); check:motion clean; live /work/avante/ returns 200 on both hosts with the rail markup.
+proof: https://github.com/shycodelix/shycodelix-site/commit/98734903be4b9d34d48338a89ffa5cc01be37327 ; Vercel https://shycodelix.vercel.app/work/avante/ and Freebuff https://shycodelix-site-reader-motion-review-4e4c6q.freebuff.site/work/avante/
+status: live
+
+## k-0009
+module: scripts/build-embedded.mjs
+trap: R-152: engine consumers pin the same master engine head e89b136f9e53bfc0d71498aca1c7e3f101052276; site and esports must move together, embedded copies must match the SDK, and vendor/ plus clipfarm stay untouched.
+check: node scripts/build-embedded.mjs --check; node scripts/check-tracker.mjs 150 rows 0 faults; npm run check:guards; site npm run check:avante; esports npm run test:pins 19/19; live /avante/build.json reports revision e89b136f9.
+proof: https://github.com/shycodelix/avante/commit/246284903f2978bccbbc7049ac6cf9ddf7124158 ; engine https://github.com/shycodelix/avante/commit/e89b136f9e53bfc0d71498aca1c7e3f101052276 ; https://shycodelix.vercel.app/avante/build.json
+status: live

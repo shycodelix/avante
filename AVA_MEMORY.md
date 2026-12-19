@@ -147,7 +147,7 @@ no rule covers is a gap: it asks, then writes the rule.
 - A patch set may never touch `.github/workflows/`: a workflow's own token cannot push a workflow file. Buffy lands those with the GitHub app.
 - A pass reads the target repo's head and rebases before it pushes. Never `--force`, never `[skip ci]`.
 - A failed gate pushes nothing and exits non-zero, so the claim is released with the reason.
-- The ledger is the only list that counts. Read `docs/WORK-TRACKER.md`: claim one `[ ]` row as `[~] <tool> <run> <UTC time>` and push before work; `[x] <sha> <UTC time> <tool>` needs a commit and a check that ran.
+- The ledger is the only list that counts. `[x]` needs a commit and a check that ran.
 
 ## Decisions
 
