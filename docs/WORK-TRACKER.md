@@ -278,16 +278,24 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
 ## Hosanna handoff queue 2026-12-20 (R-159 to R-164)
 
 Six bounded, distinct items queued as pending ledger rows R-159 to R-164 from
-Hosanna's handoff. Only R-160 is claimed in this pass; R-159, R-161, R-162,
-R-163 and R-164 stay pending for later claims. No PR #59 duplicate merge or redo.
+Hosanna's handoff. R-160 is done in this pass; R-159, R-161, R-162, R-163 and
+R-164 stay pending for later claims. No PR #59 duplicate merge or redo.
 
 - **R-159 — Shy/Kanda portable provenance CI (pending, Hosanna's intended claim).**
   Shy CI run `50515675200` proves the missing sibling Engine registry; the same
   checkout also lacks the ignored Kanda manifest. Preserve provenance with an
   offline fixture plus exact-pin parity. Left pending for Hosanna's formal claim.
-- **R-160 — Esports test-only repair (buffy, claimed `[~] buffy hosanna-handoff 2026-12-19T19:40Z`).**
-  CI run `50515709129` expects R-153; the canonical work was R-155. Test-only fix
-  in `tests/team-form.test.mjs`.
+- **R-160 — Esports test-only repair (buffy, done `[x] a06b593 2026-12-19T19:42Z buffy`).**
+  Esports `a06b593`: CI run `50515709129` expected R-153, but the canonical work
+  was R-155. Test-only change in `tests/team-form.test.mjs` (+2/−2): the test
+  name and regex now expect R-155 to match `docs/REFERENCE.md`. Proof:
+  `node --test tests/team-form.test.mjs` failed before (7/8 pass, 1 fail, exit
+  1) and passes after (8/8 pass, exit 0); esports `npm test` 86/86 pass, exit 0;
+  diff is one test file, `src/` and `docs/` unchanged. Invariants proved:
+  provenance row ID matches canonical R-155, test-only scope kept, zero-row
+  rule and curated team Form rows still pass. No speed target; 2 lines removed,
+  2 added; cannot be halved because the assertion is one line and the test name
+  is renamed for accuracy.
 - **R-161 — Kanda quay vehicles performance (pending, Hosanna later).** Profile
   four props on the same GPU and poses; collisions stay preserved.
 - **R-162 — Ava free-quota reuse (pending, Hosanna later).** Only
