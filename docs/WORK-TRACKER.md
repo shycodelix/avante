@@ -145,16 +145,20 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
   contact resolve never pushes bodies closer and momentum is mass-weighted;
   native dpr/floor shading paths unchanged; no reduced motion; absorbed
   assets stay whole with licences; `vendor/` untouched.
-- **R-149 — Avante Esports (buffy, done `[x] 7df4c32 2026-12-19T15:25Z buffy`).**
-  Esports commit `7df4c32` (+266/-2 across 9 files, including pin). Files:
-  `src/lib/match-form.ts`, `src/components/team-form.tsx`,
-  `src/app/matches/[id]/page.tsx`, `src/app/teams/[slug]/page.tsx`,
+- **R-149 — Avante Esports (buffy, done `[x] 74d9e93 2026-12-19T15:33Z buffy`).**
+  Esports commits `7df4c32` (+266/-2, 9 files) and `74d9e93` (dedicated
+  `/teams/avante-esports` route + test, +12/-0). Files: `src/lib/match-form.ts`,
+  `src/components/team-form.tsx`, `src/app/matches/[id]/page.tsx`,
+  `src/app/teams/[slug]/page.tsx`, `src/app/teams/avante-esports/page.tsx`,
   `tests/team-form.test.mjs`, `docs/REFERENCE.md`, `docs/ATTRIBUTION.md`,
-  `package.json`, `engine.lock.json`. Proof: tests 14/14, typecheck, lint
-  (0 errors), build, `test:pins` 19/19, `check-engine --remote`; Freebuff
-  production deploy `02c8b736-e45e-44e9-b681-19caf2726ecc`; live `/`,
-  `/teams/avante-esports`, `/matches`, `/news`, `/status` 200 and team page
-  shows Form. Invariants: only completed provider rows become W/L, missing
+  `package.json`, `engine.lock.json`. Proof: tests 15/15, typecheck, lint
+  (0 errors on tracked sources), build, `test:pins` 19/19,
+  `check-engine --remote`; Freebuff production deploy
+  `6ecf78d8-065b-43ac-a199-d0639b959515`; live `/`, `/teams/avante-esports`,
+  `/matches`, `/news`, `/status` 200. That Freebuff host has no provider rows
+  (pandascore/vlr unset, opendota no answer), so the new form hides cleanly;
+  the route test covers the dedicated route path and the curated Form still
+  renders. Invariants: only completed provider rows become W/L, missing
   scores stay dashes, empty form hides, provider credit shown; pattern-only
   from Sheep with no code, copy, logo, photos or data.
 - **R-150 — Ava and engine (buffy, done `[x] fa5b77b70 2026-12-19T15:25Z buffy`).**
@@ -181,7 +185,7 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
   `adam@glitch.inc` remains main contact.
 - **R-152 — Engine consolidation (buffy, done `[x] e89b136f9 2026-12-19T15:25Z buffy`).**
   Master head `e89b136f9`; embedded copies rebuilt from the SDK and ledger;
-  site `98734903` and esports `7df4c32` both pin `e89b136f9`; site
+  site `98734903` and esports `74d9e93` both pin `e89b136f9`; site
   `check:avante` ok with unchanged wasm bytes, esports `test:pins` 19/19 and
   remote pin at branch head. Proof: all five rows in `ROADMAP_LEDGER.md`,
   `docs/roadmap.md` and this file; `check-tracker` and `check:guards` run
