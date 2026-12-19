@@ -22,6 +22,7 @@ import { readFileSync } from "node:fs";
 import {
   COMPACT_AT, KEEP_TURNS, measureWindow, shouldCompact, compact, maybeCompact, checkpointText,
 } from "../packages/avante-engine-sdk/src/compaction.js";
+import { compact as compactEmbedded } from "../packages/avante-embedded/src/compaction.js";
 import { contextCompressor } from "../packages/avante-engine-sdk/src/plugins/context-compressor.js";
 import {
   rankLanes, nextLane, laneValue, laneReport, DEFAULT_POLICY,
@@ -80,6 +81,35 @@ test("signed turns are never folded, and a checkpoint is never re-summarised", (
   const twice = compact({ ...once, turns: [...once.turns, { role: "user", text: "more filler, landed ab9999 after the gate." }] }, { keep: 4 });
   assert.equal(twice.checkpoints[0].text, once.checkpoints[0].text, "the first checkpoint carried forward verbatim");
   assert.equal(twice.checkpoints.length, 2, "only the new turn was folded, into a second checkpoint");
+});
+
+for (const [runtime, fold] of [["SDK", compact], ["embedded", compactEmbedded]]) {
+  test(`${runtime} compaction with zero tail folds unsigned turns once`, () => {
+    const question = { role: "user", text: "Which schedule did we choose?" };
+    const signed = { role: "assistant", text: "A signed answer", signature: "sig-abc" };
+    const decision = { role: "assistant", text: "We decided to meet on Tuesday." };
+    const state = { turns: [question, signed, decision] };
+
+    const once = fold(state, { keep: 0 });
+
+    assert.deepEqual(once.turns, [signed]);
+    assert.equal(once.turns[0], signed);
+    assert.equal(once.folded, 2);
+    assert.equal(once.checkpoints.length, 1);
+    assert.match(checkpointText(once), /Which schedule did we choose\?/);
+    assert.match(checkpointText(once), /We decided to meet on Tuesday\./);
+    assert.strictEqual(fold(once, { keep: 0 }), once);
+    assert.deepEqual(state.turns, [question, signed, decision]);
+  });
+}
+
+test("context compressor with zero tail returns only a checkpoint for unsigned turns", () => {
+  const plugin = contextCompressor.create({ keep: 0 });
+  const folded = plugin.compress({ turns: [{ role: "user", text: "Which cover did we choose?" }] });
+
+  assert.deepEqual(folded.kept, []);
+  assert.equal(folded.folded, 1);
+  assert.match(folded.checkpoint.text, /Which cover did we choose\?/);
 });
 
 test("compaction is measured at 65% and the plugin delegates to the one path", () => {
