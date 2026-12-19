@@ -69,3 +69,10 @@ trap: R-152: engine consumers pin the same master engine head e89b136f9e53bfc0d7
 check: node scripts/build-embedded.mjs --check; node scripts/check-tracker.mjs 150 rows 0 faults; npm run check:guards; site npm run check:avante; esports npm run test:pins 19/19; live /avante/build.json reports revision e89b136f9.
 proof: https://github.com/shycodelix/avante/commit/246284903f2978bccbbc7049ac6cf9ddf7124158 ; engine https://github.com/shycodelix/avante/commit/e89b136f9e53bfc0d71498aca1c7e3f101052276 ; https://shycodelix.vercel.app/avante/build.json
 status: live
+
+## k-0010
+module: packages/avante-engine-sdk/src/telegram-turn.js
+trap: R-157: streaming an over-limit Telegram answer sent a new continuation bubble on every edit because only the first bubble had a saved message id; long answers piled up duplicate continuation bubbles. Pattern from spinabot/brigade (MIT, ledger link 110): keep an id per chunk, edit each continuation bubble in place and send only a chunk that does not exist yet.
+check: node --test scripts/test-ava-hermes.mjs 36/36 (new property test failed before: part 2 of a 3-part answer was sent 2 times; passes after); node scripts/check-absorb.mjs 110 rows; node scripts/absorb-ledger.mjs --check; node scripts/build-embedded.mjs --check.
+proof: https://github.com/shycodelix/avante/commit/23fe91e0edace463b91ccd9a83874b5ab42923ab ; ledger link 110 https://github.com/spinabot/brigade/commit/6aa84b6ba9c749951a2f6801f887bfdc1d86bdc8
+status: live

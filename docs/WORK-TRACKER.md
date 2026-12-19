@@ -210,6 +210,71 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
   before the final push. Invariants: no clipfarm push, no `vendor/` edit,
   absorbed assets remain whole with licences, balanced model preset.
 
+## Daily continuation pass 2026-12-20 (done)
+
+- **R-153 — Pin sync (buffy, done `[x] 5f969f65 2026-12-19T16:11Z buffy`).**
+  Site `5f969f65` and esports `e9cf17fb` pin
+  `f14cfbb73cba73879063dd297d8e4af3fd083622`. Engine wasm bytes unchanged
+  between `e89b136f9` and `f14cfbb73` (`d4b6e577...`, 77,558 bytes, sources
+  `3a76563c296ef290`). Proof: site `check:avante`, esports `test:pins` 19/19
+  and `check-engine --remote`; Vercel and both Freebuff hosts returned 200 on
+  `/`, `/api/health`, `/os/desktop/`; live `/avante/build.json` revision
+  `f14cfbb73`.
+- **R-154 — Kanda Afterlight (buffy, done `[x] da2bb0f6 2026-12-19T16:32Z buffy`).**
+  Site `da2bb0f6`. Planter capture proved in-frame at 1440 and 390
+  (`qa/kanda-lounge-planter-{1440,390}.png`, `data-zone="lounge"`, zero page
+  errors); broadleaf canopy looked correct, no fix needed. Clearcoat wet
+  materials, sky/fog raise, warm rim light, contact shadows, nine whole CC0
+  Open World props/vehicles reused via `lib/penthouse/kanda-assets.js`.
+  Proof: `scripts/test-kanda-dressing.mjs` 10/10; `test-skyhouse-props` 5/5;
+  site `npm test` 844 (843 pass, 1 skipped); `check:avante` and `build:export`;
+  fps before/after at 390 and 1440 with headless software WebGL, dpr 1, 4 s
+  sample: **3.2 → 2.0 fps at 390**, **1.2 → 0.9 fps at 1440**. Both lower;
+  speed is not the target, no speedup claim. Invariants: whole CC0 assets with
+  ledger mapping, planter in lounge with zero errors, no reduced motion.
+- **R-155 — Avante Esports (buffy, done `[x] 3c30861 2026-12-19T16:37Z buffy`).**
+  Esports `3c30861`. Match list state tabs and relative ages, match detail
+  two-side scoreboard, always-rendered form with truthful empty states, team
+  presentation, hover/enter motion inside existing no-preference block.
+  Proof: `tests/team-form.test.mjs` 8/8, typecheck, build; lint exits 1 only
+  on pre-existing `freebuff.open-next.config.ts` any; Freebuff production
+  deploy `72c446bc-0529-4062-a24e-f5fcbe841a71`; live `/`,
+  `/teams/avante-esports`, `/matches`, `/news`, `/status`, `/api/health` 200.
+  Invariants: zero-row rule, curated team Form, provider credit, pattern-only
+  Sheep absorption with provenance in `docs/REFERENCE.md` and
+  `docs/ATTRIBUTION.md`.
+- **R-156 — Shy website (buffy, done `[x] fa10d72f 2026-12-19T16:48Z buffy`).**
+  Site `fa10d72f`. 12-column staggered case collage, type rhythm, `Reveal`
+  entrances and `ChapterRailSync` active chapter rail; captures at 1440 and 390
+  (`qa/case-chapter-rail-{1440,390}.png`,
+  `qa/case-chapter-collage-{1440,390}.png`). Proof: chapter test 4/4; site
+  `npm test` 844 (843 pass, 1 skipped); `check:motion` clean; `build:export`
+  and `check:avante`; Freebuff production deploy
+  `c7877187-a033-4233-b835-cfd5f751b56d`; Vercel and Freebuff hosts 200 on
+  `/`, `/api/health`, `/os/desktop/`, `/avante/build.json`,
+  `/work/shycodelix-site/`. Invariants: local unique anchors, motion tokens and
+  no preference downgrade, `adam@glitch.inc` main contact.
+- **R-157 — Ava and Avante Engine (buffy, done `[x] 23fe91e0e 2026-12-19T16:59Z buffy`).**
+  Root `23fe91e0e`. Absorbed `spinabot/brigade` (MIT, commit
+  `6aa84b6ba9c749951a2f6801f887bfdc1d86bdc8`, ledger link 110, pattern only,
+  no code copied): over-limit Telegram continuation bubbles keep their own
+  message ids, are edited in place and sent once. Proof: new property test
+  failed before (part 2 of a 3-part answer sent 2 times) and passes after;
+  `node --test scripts/test-ava-hermes.mjs` 36/36; `check-absorb` 110 rows;
+  `absorb-ledger --check`; `build-embedded --check`. Lines in
+  `telegram-turn.js` +21/−12 and test +22/−0; cannot be halved because the
+  edit-or-send branch and property test are the smallest proof. No speed target;
+  balanced preset kept.
+- **R-158 — Engine consolidation (buffy, done `[x] 23fe91e0e 2026-12-19T17:05Z buffy`).**
+  Root engine head `23fe91e0e`. Embedded copies rebuilt from the SDK and docs;
+  six daily rows recorded in `ROADMAP_LEDGER.md`, `docs/roadmap.md` and this
+  file; `check-tracker` and `check:guards` run; site and esports pins moved to
+  the final master head after this commit, site restamped and `check:avante`
+  ok, esports `test:pins` and `check-engine --remote` ok; site published to
+  Vercel and Freebuff Sites only, esports to its Freebuff host, live routes
+  verified. Invariants: no clipfarm push, no `vendor/` edit, absorbed assets
+  whole with licences, R-013 left alone.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.
