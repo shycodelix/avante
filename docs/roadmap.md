@@ -1426,6 +1426,58 @@ the engine bytes did not change.
   docs only; no code deleted and the change cannot be halved. Needs from
   Andy: `--`.
 
+## R-147 — Ava zero-tail compaction fix (PR #20) and consumer sync to 23bbc7555 (done)
+
+No speed target and no speed claim. Merge `70032315a6d00261a05f561b62b354a77a7a43f6`
+("Fix Ava context compaction when the recent-turn tail is empty") landed on master
+from `5230faa61`, `ef11f5ab2` and `1840b363d`; auto build
+`23bbc7555991dc4ea90720dc7a2510922377bb60` changed only `CHANGELOG.md` and
+`avante.manifest.json`, so the engine bytes did not change. The fix replaces
+`slice(-tailCount)` (where `-0` becomes `0`, keeping the whole list) with one
+split index in `packages/avante-engine-sdk/src/compaction.js` and
+`packages/avante-embedded/src/compaction.js`: with `keep: 0` unsigned turns fold
+once, signed turns stay whole, a second fold is a no-op and the input is not
+mutated. Default `keep: 4` and provider routing are unchanged. PR #20 added 30
+test lines (SDK zero-tail, embedded zero-tail and context compressor zero-tail).
+
+- [x] **Fail-before/pass-after property test**: on the pre-fix parent
+  `34a374359` with the PR #20 `scripts/test-ava.mjs`, 14 tests ran: 11 pass,
+  3 fail, exit 1. On fixed `23bbc7555`, 14/14 pass, exit 0. Existing default-tail
+  and signed-turn tests still pass.
+- [x] **Invariants proved**: signed turns are never folded; a checkpoint is
+  never written twice for the same turn; input state is not mutated; the
+  context compressor with zero tail returns only a checkpoint for unsigned
+  turns. Model preset unchanged (balanced).
+- [x] **Site**: `shycodelix-site` `main` commit `081e81a8dbb92f618edae1e8fbbfb2f9f909a768`
+  moves `engine.lock.json` from `e7b1b73d7` to `23bbc7555` and restamps
+  `public/avante/build.json` with `npm run engine:rebuild`; artifact sha256
+  `d4b6e577...`, 77558 bytes, sources `3a76563c296ef290` (bytes unchanged).
+  The remote had moved to `fc552acb`; our commit sits on top after rebase.
+- [x] **Vercel production**: `dpl_DUzucFbeW819TCBQ9DK7kkbG7fKR` for `081e81a8`
+  is READY/PROMOTED, `aliasAssigned` true, alias `shycodelix.vercel.app`.
+- [x] **Freebuff Sites production**: deploy
+  `f13bfba3-0878-4ff8-9a85-e86d48877318` succeeded `2026-12-19T14:13:54Z`;
+  inspect shows `published: true`, `deployed_at`
+  `2026-12-19T14:13:54.819Z`. `patch-opennext-bundle.mjs` ran after
+  `prepare_next`; the temporary `@opennextjs/cloudflare` `1.20.12` pin was
+  restored and no package change landed.
+- [x] **Live reads**: `/`, `/api/health` and `/os/desktop/` return 200 on both
+  `https://shycodelix.vercel.app` and
+  `https://shycodelix-site-reader-motion-review-4e4c6q.freebuff.site`; live
+  `/avante/build.json` reports revision `23bbc7555...` on both.
+- [x] **Esports**: remote `main` `af290c7` had auto-pinned to `7003231`;
+  `scripts/pin-engine.mjs` moved `engine.lock.json` to `23bbc7555` in commit
+  `2115288` on `main`. The local dirty checkout was left alone; `test:pins`
+  19/19 pass.
+- [x] **Checks and guards**: site `npm test` 829 tests (828 pass, 1 skipped,
+  0 fail), `check-avante` + smoke ok; `npm run check:guards`,
+  `node scripts/check-tracker.mjs`, tracker and heartbeat tests pass. No
+  Freemilk or clipfarm push; `vendor/` untouched; model preset unchanged.
+- [x] **Lines**: site +3/−3 across 2 files, esports +1/−1 in 1 file, avante
+  docs and rebuilt embedded manifest only; no code deleted in this sync. The
+  PR #20 fix (+3/−2 in each compaction file) cannot be halved without bringing
+  back the `slice(-0)` bug. Needs from Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
