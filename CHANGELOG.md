@@ -270,6 +270,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fc7f642)
 - rebuild the avante engine (23bbc75)
 - rebuild the avante engine (34a3743)
 - rebuild the avante engine (e7b1b73)
@@ -717,6 +718,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim swarm pass R-148 to R-152 and add assistant status (632699f)
 - record R-147 zero-tail compaction sync to 23bbc7555 (5549ca6)
 - record R-146 consumer sync to e7b1b73d7 (00c8ca4)
 - regenerate for Ava turn budget fix (02bdd15)
@@ -983,4 +985,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1444 commits scanned -->
+<!-- 1446 commits scanned -->
