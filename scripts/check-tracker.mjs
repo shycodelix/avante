@@ -20,7 +20,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const TRACKER_PATH = "ROADMAP_LEDGER.md";
-export const TOOL_NAMES = Object.freeze(["freebuff", "freemilk", "gemini", "ava", "avantev2bot", "codex"]);
+export const TOOL_NAMES = Object.freeze(["buffy", "hosanna", "freebuff", "freemilk", "gemini", "ava", "avantev2bot", "codex"]);
 const TOOLS = new Set(TOOL_NAMES);
 const SHA_RE = /^[0-9a-f]{7,40}$/;
 const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$/;

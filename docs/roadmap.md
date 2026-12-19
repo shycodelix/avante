@@ -7,6 +7,19 @@ in `docs/WORK-TRACKER.md` and the guard at `node scripts/check-tracker.mjs`.
 Every consumer repo's `docs/roadmap.md` links back to this ledger and syncs on
 every push.
 
+## Assistant status
+
+- `buffy` — last seen 2026-12-19 22:28 Manila — claimed R-148, R-149, R-150, R-151, R-152 (swarm pass) — last commit `5549ca6ec`
+- `hosanna` — last seen — — claimed — — last commit —
+
+## Swarm pass 2026-12-19 (in progress)
+
+- R-148 — Kanda Afterlight physics, graphics and free assets (buffy).
+- R-149 — Avante Esports absorbs Sheep Esports patterns and publishes (buffy).
+- R-150 — Ava/engine gap with a fail-before/pass-after property test (buffy).
+- R-151 — Shy site continues the yanxinzhang.com absorption and publishes (buffy).
+- R-152 — Engine consolidation and consumer pin rollout (buffy).
+
 ## R-100 — Ava desktop app, everything bundled (done)
 
 _Update 2026-12-16:_ built and proved on code head

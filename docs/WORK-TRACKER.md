@@ -4,6 +4,12 @@
 writes progress there, so Freebuff, Freemilk, Gemini, Ava, Avantev2bot and
 ChatGPT/Codex never take the same item.
 
+Claim rule (2026-12-19): every tool writes its own name in the claim row:
+`buffy`, `hosanna`, `freemilk`, `gemini`, `ava`, `avantev2bot`, `codex`.
+Claim first with a commit and push before work starts. Every finished row
+records the commits, files, test proof, lines added and removed, and
+invariants touched.
+
 Sync note: when Buffy saves a new memory or rule, it is added to
 `docs/andrew-rules.md` in the repo. Every entry point reads that file on every
 turn; `/rules` shows it and `/remember <text>` appends one rule to it.
@@ -121,6 +127,19 @@ Master head `e7b1b73d7` is the auto build after PR #19 merge `eb9f022f6` (fix `2
 
 PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b363d`; auto build `23bbc7555` changed only `CHANGELOG.md` and `avante.manifest.json`, engine bytes unchanged. The fix replaces `slice(-tailCount)` with one split index in SDK and embedded `compaction.js`: with `keep: 0` unsigned turns fold once, signed turns stay whole, a second fold is a no-op and the input is not mutated. Fail-before/pass-after on pre-fix `34a374359` with the PR #20 `scripts/test-ava.mjs`: 14 tests, 11 pass, 3 fail, exit 1; on fixed `23bbc7555`: 14/14 pass, exit 0. Site `main` commit `081e81a8` moves `engine.lock.json` from `e7b1b73d7` to `23bbc7555` and restamps `public/avante/build.json`; artifact sha256 `d4b6e577...`, 77558 bytes, sources `3a76563c296ef290` (bytes unchanged); remote had moved to `fc552acb`, our commit sits on top. Vercel production `dpl_DUzucFbeW819TCBQ9DK7kkbG7fKR` is READY/PROMOTED with alias `shycodelix.vercel.app`; Freebuff production deploy `f13bfba3-0878-4ff8-9a85-e86d48877318` succeeded at `2026-12-19T14:13:54Z`, `published: true`. Both hosts return 200 on `/`, `/api/health` and `/os/desktop/`; live `/avante/build.json` reports `23bbc7555` on both. Esports remote had auto-pinned to `7003231` (`af290c7`); lock moved to `23bbc7555` in commit `2115288`, local dirty checkout untouched. Proof: site `npm test` 829 (828 pass, 1 skipped, 0 fail), `check-avante` + smoke ok; esports `test:pins` 19/19; `node --test scripts/test-ava.mjs` 14/14; `npm run check:guards`, `node scripts/check-tracker.mjs`, tracker and heartbeat tests pass. No speed target; site +3/−3 (2 files), esports +1/−1 (1 file), avante docs/manifest only; no code deleted; the PR #20 fix cannot be halved. Model preset unchanged (balanced). Needs from Andy: `--`.
 
+## Swarm pass 2026-12-19 (in progress)
+
+- **R-148 (buffy, claimed 2026-12-19T14:28Z)** — Kanda Afterlight: physics,
+graphics, free assets, fps before/after at 390 and 1440.
+- **R-149 (buffy, claimed 2026-12-19T14:28Z)** — Avante Esports: absorb Sheep
+Esports patterns with provenance and publish to its Freebuff Sites host.
+- **R-150 (buffy, claimed 2026-12-19T14:28Z)** — Ava/engine: one real gap fixed
+with a fail-before/pass-after property test.
+- **R-151 (buffy, claimed 2026-12-19T14:28Z)** — Shy website: continue the
+ yanxinzhang.com absorption and publish to Vercel + Freebuff Sites.
+- **R-152 (buffy, claimed 2026-12-19T14:28Z)** — Engine consolidation: rows,
+embedded rebuild, consumer pins and rollout.
+
 ## Rules for every tool
 
 1. Read `ROADMAP_LEDGER.md` and this file before starting work.
@@ -151,6 +170,8 @@ Accepted tools:
 
 | tool | who |
 | --- | --- |
+| `buffy` | Buffy (Freebuff coding agent) |
+| `hosanna` | Hosanna (ChatGPT) |
 | `freebuff` | Freebuff |
 | `freemilk` | Freemilk |
 | `gemini` | Gemini |
