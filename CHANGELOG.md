@@ -714,6 +714,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- regenerate for Ava turn budget fix (02bdd15)
 - record verified Ava cap guard (c55c670)
 - claim Ava turn budget guard (8c28c96)
 - link Kanda visual review from the engine readme (fa3b635)
@@ -977,4 +978,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1436 commits scanned -->
+<!-- 1438 commits scanned -->
