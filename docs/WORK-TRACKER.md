@@ -281,10 +281,12 @@ Six bounded, distinct items queued as pending ledger rows R-159 to R-164 from
 Hosanna's handoff. R-160 is done in this pass; R-159, R-161, R-162, R-163 and
 R-164 stay pending for later claims. No PR #59 duplicate merge or redo.
 
-- **R-159 — Shy/Kanda portable provenance CI (pending, Hosanna's intended claim).**
+- **R-159 — Shy/Kanda portable provenance CI (buffy, claimed `[~] buffy r-159-kanda 2026-12-19T20:54Z`).**
   Shy CI run `50515675200` proves the missing sibling Engine registry; the same
-  checkout also lacks the ignored Kanda manifest. Preserve provenance with an
-  offline fixture plus exact-pin parity. Left pending for Hosanna's formal claim.
+  checkout also lacks the ignored Kanda manifest. Preserve provenance with a
+  tracked narrow offline fixture plus mandatory exact-pin parity against site
+  `engine.lock.json` using the pinned fetch helper. Work stays on a dedicated
+  `shycodelix-site` branch; merge and deploy wait for Hosanna.
 - **R-160 — Esports test-only repair (buffy, done `[x] a06b593 2026-12-19T19:42Z buffy`).**
   Esports `a06b593`: CI run `50515709129` expected R-153, but the canonical work
   was R-155. Test-only change in `tests/team-form.test.mjs` (+2/−2): the test
