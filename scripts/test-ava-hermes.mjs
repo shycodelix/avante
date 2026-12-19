@@ -19,7 +19,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { DEFAULT_TURN_CAP, isFallbackStatus, parseModelToolCalls, runAgentTurn, stopSummary } from "../packages/avante-engine-sdk/src/ava-agent.js";
+import { DEFAULT_TURN_CAP, isFallbackStatus, parseModelToolCalls, resolveTurnCap, runAgentTurn, stopSummary } from "../packages/avante-engine-sdk/src/ava-agent.js";
 import {
   TURN_CAP_DEFAULT,
   createTelegramLimiter,
@@ -190,6 +190,34 @@ test("the turn cap is 60 by default and the last iteration always posts a summar
   assert.equal(last.summary, capped.summary);
   assert.ok(capped.summary.length > 0);
   assert.equal(stopSummary({ reason: "cap", iterations: 3, cap: 3 }).includes("3-turn cap"), true);
+});
+
+test("invalid loop budgets cannot disable Ava's default stop", async (t) => {
+  const cases = [
+    [Infinity, DEFAULT_TURN_CAP], ["Infinity", DEFAULT_TURN_CAP],
+    [Number.MAX_SAFE_INTEGER + 1, DEFAULT_TURN_CAP], ["1e100", DEFAULT_TURN_CAP],
+    [-Infinity, 1], ["2.8", 2],
+  ];
+  for (const [value, cap] of cases) {
+    await t.test(`${typeof value}: ${value}`, async () => {
+      let toolRuns = 0;
+      const stopped = await runAgentTurn({
+        maxIterations: value,
+        // Return on the next call when testing old code, so a broken cap cannot hang the test.
+        complete: async ({ iteration }) => iteration > DEFAULT_TURN_CAP
+          ? { ok: true, text: "the cap was bypassed" }
+          : { ok: true, toolCalls: [{ name: "noop" }] },
+        tools: { noop: () => { toolRuns += 1; return "ok"; } },
+      });
+      assert.equal(stopped.cap, cap);
+      assert.equal(stopped.stopReason, "cap");
+      assert.equal(stopped.iterations, cap);
+      assert.equal(toolRuns, cap);
+      const configCap = value === "2.8" ? 2 : DEFAULT_TURN_CAP;
+      assert.equal(resolveTurnCap({ config: { turnCap: value } }), configCap);
+      assert.equal(resolveTurnCap({ env: { AVANTE_TURN_CAP: value } }), configCap);
+    });
+  }
 });
 
 test("property: every exit path ends with a non-empty summary and the last event is stop", async () => {

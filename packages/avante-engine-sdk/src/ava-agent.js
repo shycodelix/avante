@@ -20,7 +20,7 @@ export const TURN_CAP_DEFAULT = DEFAULT_TURN_CAP;
 export function resolveTurnCap({ config = {}, env = {} } = {}) {
   const raw = config.turnCap ?? config.maxIterations ?? config.max_iterations ?? env.AVANTE_TURN_CAP ?? env.TURN_CAP ?? DEFAULT_TURN_CAP;
   const value = Math.trunc(Number(raw));
-  return Number.isFinite(value) && value > 0 ? value : DEFAULT_TURN_CAP;
+  return Number.isSafeInteger(value) && value > 0 ? value : DEFAULT_TURN_CAP;
 }
 
 /** A failed model result worth another model: rate limit or server error. */
@@ -94,7 +94,8 @@ export async function runAgentTurn({
   onEvent = () => {},
 } = {}) {
   if (typeof complete !== "function") throw new Error("agent loop: complete is required");
-  const cap = Math.max(1, Math.trunc(Number(maxIterations) || DEFAULT_TURN_CAP));
+  const requestedCap = Math.max(1, Math.trunc(Number(maxIterations) || DEFAULT_TURN_CAP));
+  const cap = Number.isSafeInteger(requestedCap) ? requestedCap : DEFAULT_TURN_CAP;
   let state = {
     system,
     turns: [{ role: "user", text: String(prompt ?? "") }],
