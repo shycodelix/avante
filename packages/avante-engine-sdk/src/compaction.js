@@ -196,8 +196,9 @@ export function checkpointFrom(facts, { memory = "", ledger = "", folded = 0, th
 export function compact(state = {}, { keep = KEEP_TURNS } = {}) {
   const turns = Array.isArray(state.turns) ? state.turns : [];
   const tailCount = Math.max(0, Math.trunc(Number(keep) || 0));
-  const head = turns.slice(0, Math.max(0, turns.length - tailCount));
-  const tail = turns.slice(-tailCount);
+  const split = Math.max(0, turns.length - tailCount);
+  const head = turns.slice(0, split);
+  const tail = turns.slice(split);
 
   const signed = head.filter((turn) => turn && turn.signature);
   const foldable = head.filter((turn) => !(turn && turn.signature));
