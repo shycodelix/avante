@@ -96,10 +96,10 @@ const IDEA_ONLY = [
 
 test("licence gate: links 92–109 exact metadata, permissive whole trees and idea-only rows", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 109);
-  assert.equal(ledger.rows.length, 109);
+  assert.equal(ABSORB_LINK_COUNT, 110);
+  assert.equal(ledger.rows.length, 110);
   assert.match(ledger.brief, /web design and creative-tool sites absorb pass \(links 92–109/);
-  assert.deepEqual(ledger.rows.filter((row) => row.link >= 92).map((row) => row.link), Array.from({ length: 18 }, (_, i) => 92 + i));
+  assert.deepEqual(ledger.rows.filter((row) => row.link >= 92 && row.link <= 109).map((row) => row.link), Array.from({ length: 18 }, (_, i) => 92 + i));
 
   for (const item of VENDORED) {
     const row = ledger.rows.find((entry) => entry.link === item.link);
@@ -144,7 +144,7 @@ test("licence gate: links 92–109 exact metadata, permissive whole trees and id
 
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
-  assert.match(generated, /- Links: 109/);
+  assert.match(generated, /- Links: 110/);
   // Helio is reference-only; keep all per-tree licence checks below.
   assert.match(generated, /^- Whole vendor trees: 36$/m);
   for (const item of VENDORED) {

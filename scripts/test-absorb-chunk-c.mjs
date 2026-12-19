@@ -61,7 +61,7 @@ function seeded(seed) {
 
 test("licence gate: chunk C URLs, full commits and pinned licences verify offline", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 109);
+  assert.equal(ABSORB_LINK_COUNT, 110);
   assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
   assert.match(ledger.brief, /R-128/);
   assert.match(ledger.brief, /chunk C, links 68–70/);

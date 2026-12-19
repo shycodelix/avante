@@ -71,7 +71,7 @@ function seeded(seed) {
 
 test("licence gate: chunk A URLs, full commits and pinned licences verify offline", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 109);
+  assert.equal(ABSORB_LINK_COUNT, 110);
   assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
   assert.match(ledger.brief, /creator discovery and analytics chunk A \(links 71–77/);
   assert.match(ledger.brief, /R-128 \(networking and Godot CI chunk C, links 68–70\)/);
@@ -106,7 +106,7 @@ test("licence gate: chunk A URLs, full commits and pinned licences verify offlin
   }
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
-  assert.match(generated, /- Links: 109/);
+  assert.match(generated, /- Links: 110/);
   // Helio is reference-only; keep all per-tree licence checks below.
   assert.match(generated, /^- Whole vendor trees: 36$/m);
   for (const item of CHUNK) {

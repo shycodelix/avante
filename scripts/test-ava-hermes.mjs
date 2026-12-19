@@ -341,6 +341,28 @@ test("the final answer streams by editing one bubble, and tool bubbles are per c
   assert.equal(answerEdits[0].text, "part one, part two");
 });
 
+test("streaming a long answer edits continuation bubbles in place and never sends one twice", async () => {
+  for (let parts = 2; parts <= 6; parts += 1) {
+    const transport = fakeTransport();
+    const turn = createTelegramTurn({ chatId: 42, transport });
+    const paragraphs = Array.from({ length: parts }, (_, i) => `part ${i + 1} ` + "x".repeat(2990));
+    await turn.run({
+      work: async ({ onAnswer }) => {
+        for (let count = 2; count <= parts; count += 1) {
+          await onAnswer(paragraphs.slice(0, count).join("\n\n"), { final: count === parts });
+        }
+        return { answer: "long", summary: "done" };
+      },
+    });
+    for (let index = 1; index < parts; index += 1) {
+      const text = paragraphs[index];
+      const sends = transport.calls.filter((call) => call.kind === "sendMessage" && call.text === text);
+      assert.equal(sends.length, 1, `part ${index + 1} (answer of ${parts} parts) was sent ${sends.length} times`);
+      assert.equal(turn.map[`answer:42:${index}`] !== undefined, true);
+    }
+  }
+});
+
 test("the user's message is pinned and unpinned even when the turn throws", async () => {
   const transport = fakeTransport();
   const turn = createTelegramTurn({ chatId: 7, transport });

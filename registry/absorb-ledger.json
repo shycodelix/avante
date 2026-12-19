@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "brief": "docs/roadmap.md R-127 (audio chunk B, links 64–67) and R-128 (networking and Godot CI chunk C, links 68–70), creator discovery and analytics chunk A (links 71–77, 2026-12-16), growth-repo outreach and pipeline chunk B (links 78–85, 2026-12-17), growth-repo pitch decks and proposals chunk C (links 86–91, 2026-12-17), and web design and creative-tool sites absorb pass (links 92–109, 2026-12-17); plans/queued-absorb-game-repos.md (chunk A, links 52–63, 2026-12-16; earlier links 1–51 from plans/queued-absorb-repos.md, 2026-12-15)",
+  "brief": "docs/roadmap.md R-127 (audio chunk B, links 64\u201367) and R-128 (networking and Godot CI chunk C, links 68\u201370), creator discovery and analytics chunk A (links 71\u201377, 2026-12-16), growth-repo outreach and pipeline chunk B (links 78\u201385, 2026-12-17), growth-repo pitch decks and proposals chunk C (links 86\u201391, 2026-12-17), and web design and creative-tool sites absorb pass (links 92\u2013109, 2026-12-17); plans/queued-absorb-game-repos.md (chunk A, links 52\u201363, 2026-12-16; earlier links 1\u201351 from plans/queued-absorb-repos.md, 2026-12-15)",
   "rule": "One row per link. Pinned commit and LICENSE read at that commit. copied lists local files adapted from that link; no copied path may appear twice, and only permissive licences may copy.",
   "rows": [
     {
@@ -802,7 +802,7 @@
       "licenseSha256": "f34b846189cae306a26110fd24c15ff0b2db8e0bc1608de444689870fab081cb",
       "licenseBytes": 1062,
       "what": "Hermes Telegram userbot: streaming bubbles, separate tool bubbles, in-place working status bubble, pin/unpin, per-chat config.",
-      "taken": "Patterns adapted into packages/avante-engine-sdk/src/telegram-turn.js: Working — N min — iteration X/cap edited in place with a status-key to message-id map, one bubble per tool call with a human intent line, final answer streamed by editing one bubble, 20 calls per 5 s limiter, silent tool/status bubbles and pin removed in finally.",
+      "taken": "Patterns adapted into packages/avante-engine-sdk/src/telegram-turn.js: Working \u2014 N min \u2014 iteration X/cap edited in place with a status-key to message-id map, one bubble per tool call with a human intent line, final answer streamed by editing one bubble, 20 calls per 5 s limiter, silent tool/status bubbles and pin removed in finally.",
       "skipped": "No code copied; Telethon userbot transport, sandbox service, thread-history integration, voice notes and per-chat config patching not ported.",
       "speed": "Not about speed; no before/after claim.",
       "copied": []
@@ -849,7 +849,7 @@
       "licenseUrl": "https://raw.githubusercontent.com/erkamyaman/sleepytoken/ec811f540f3e930d8cbba40bd40b65f4f487ceff/LICENSE",
       "licenseSha256": "f7c6d76768cf5bdcd8fbc9f4df6b040789ed9802707e49987dd8357a6bd92759",
       "licenseBytes": 1081,
-      "what": "sleepytoken: night runner — mine notes/issues/sessions, rank ideas, pick, grill into SPEC.md, build in capped runs, hand over at limits, save with local git checkpoints and REPORT.md, wake 07:30 Manila.",
+      "what": "sleepytoken: night runner \u2014 mine notes/issues/sessions, rank ideas, pick, grill into SPEC.md, build in capped runs, hand over at limits, save with local git checkpoints and REPORT.md, wake 07:30 Manila.",
       "taken": "Workflow and safety rules adapted into packages/avante-engine-sdk/src/night-runner.js, scripts/lib/night-store.mjs, scripts/lib/night-lanes.mjs, scripts/lib/night-sources.mjs, scripts/ava-night-worker.mjs, scripts/ava-night.mjs, docs/ava-night-runner.md and commands /pin, /night, /report, /replay; R-121 adds the Ctrl-C report path and the tool-level git push block.",
       "skipped": "No code copied; the Rust binary, clap CLI, TOML config, obsidian/npm packaging, usage-budget parsers for each agent, desktop notifications and animation replay player not ported. Live agent CLIs were not run here.",
       "speed": "Not about speed; no before/after claim.",
@@ -1947,6 +1947,23 @@
       "what": "Ideogram 4 open-weight text-to-image inference code, prompting docs and architecture notes (Apache-2.0).",
       "taken": "Vendored whole under vendor/ideogram4 at 990fe1c4e950bb9e9dc90e01c0ad98ba434f83c2 with its Apache-2.0 LICENSE.md, AVANTE-PROVENANCE.md and sha256 manifest in registry/vendor-repos.json; optIn. Independent web-design toolkit lists this part; no vendor code copied into Avante MIT files.",
       "skipped": "Model weights are not in the repo, are gated on Hugging Face and under a Non-Commercial model licence; they were not downloaded or used. Hosted ideogram.ai plans/credits not used. Python/CUDA deps not installed, build skipped; only Apache-2.0 code and docs vendored whole; no code copied into MIT files.",
+      "speed": "Not about speed; no before/after claim.",
+      "copied": []
+    },
+    {
+      "link": 110,
+      "repo": "spinabot/brigade",
+      "url": "https://github.com/spinabot/brigade",
+      "path": "",
+      "commit": "6aa84b6ba9c749951a2f6801f887bfdc1d86bdc8",
+      "spdx": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseUrl": "https://raw.githubusercontent.com/spinabot/brigade/6aa84b6ba9c749951a2f6801f887bfdc1d86bdc8/LICENSE",
+      "licenseSha256": "720af23461e45ae51613fe4961e083a262a5873ffed2e5dd13f47b377ab28792",
+      "licenseBytes": 1065,
+      "what": "Brigade Telegram draft stream: progressive-edit drafts roll to a fresh message at safe chunk boundaries and keep each part's message id.",
+      "taken": "Pattern adapted into packages/avante-engine-sdk/src/telegram-turn.js: over-limit continuation bubbles keep their own message ids and are edited in place as an answer grows; a new bubble is sent only for a chunk that does not exist yet.",
+      "skipped": "No code copied; Brigade runtime, grammY transport, throttle/timing policy, delete-on-error rollback and channel pipeline not ported.",
       "speed": "Not about speed; no before/after claim.",
       "copied": []
     }

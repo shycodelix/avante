@@ -104,7 +104,7 @@ const CREATORS = [
 
 test("licence gate: chunk C URLs, full commits and pinned licences verify offline", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 109);
+  assert.equal(ABSORB_LINK_COUNT, 110);
   assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
   assert.match(ledger.brief, /growth-repo pitch decks and proposals chunk C \(links 86–91, 2026-12-17\)/);
   assert.match(ledger.brief, /growth-repo outreach and pipeline chunk B \(links 78–85, 2026-12-17\)/);
@@ -136,7 +136,7 @@ test("licence gate: chunk C URLs, full commits and pinned licences verify offlin
 
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
-  assert.match(generated, /- Links: 109/);
+  assert.match(generated, /- Links: 110/);
   // Helio is reference-only; keep all per-tree licence checks below.
   assert.match(generated, /^- Whole vendor trees: 36$/m);
   for (const item of VENDORED) {

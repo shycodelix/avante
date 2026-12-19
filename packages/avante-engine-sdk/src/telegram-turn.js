@@ -1,8 +1,10 @@
 /* ---------------------------------------------------------------------------
    The Hermes-style Telegram turn surface.
 
-   Patterns adapted from ada682/hermes-telegram-userbot (MIT) and
-   NousResearch/hermes-agent (Nous Research, MIT):
+   Patterns adapted from ada682/hermes-telegram-userbot (MIT),
+   NousResearch/hermes-agent (Nous Research, MIT) and spinabot/brigade (MIT):
+   - an over-limit stream edits each continuation bubble by its own message id
+     and rolls to a fresh bubble only when a new chunk appears;
    - one bubble per tool call, carrying a human intent line;
    - the final answer streams by editing one bubble;
    - a single status bubble, edited in place, reads
@@ -168,23 +170,30 @@ export function createTelegramTurn({
   async function answerBubble(text, { final = false } = {}) {
     const body = clean(text);
     answerText = body;
+    const chunks = chunkReply(body, TELEGRAM_LIMIT);
+    // One bubble streams by editing. Over-limit continuation bubbles keep
+    // their own message ids too: an edit updates each one in place, and a
+    // fresh bubble is sent only for a chunk that does not exist yet.
+    const continueChunks = async () => {
+      for (let index = 1; index < chunks.length; index += 1) {
+        const key = `answer:${chatId}:${index}`;
+        const prior = ids.get(key);
+        if (prior !== undefined && prior !== null) {
+          await edit({ key, messageId: prior, text: chunks[index], silent: true });
+        } else {
+          await send({ key, text: chunks[index], silent: true });
+        }
+      }
+    };
     const existing = ids.get(answerKey);
     if (existing !== undefined && existing !== null) {
-      // One bubble streams by editing. Only an over-limit answer adds
-      // continuation bubbles, never a second streaming bubble.
-      const chunks = chunkReply(body, TELEGRAM_LIMIT);
       await edit({ key: answerKey, messageId: existing, text: chunks[0] || body, silent: !final });
-      for (let index = 1; index < chunks.length; index += 1) {
-        await send({ key: `answer:${chatId}:${index}`, text: chunks[index], silent: true });
-      }
+      await continueChunks();
       if (final) record({ kind: "answer-final", messageId: existing });
       return existing;
     }
-    const chunks = chunkReply(body, TELEGRAM_LIMIT);
     const id = await send({ key: answerKey, text: chunks[0] || body, silent: !final });
-    for (let index = 1; index < chunks.length; index += 1) {
-      await send({ key: `answer:${chatId}:${index}`, text: chunks[index], silent: true });
-    }
+    await continueChunks();
     if (final) record({ kind: "answer-final", messageId: id });
     return id;
   }
