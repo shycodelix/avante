@@ -9,7 +9,7 @@ Brief: docs/roadmap.md R-127 (audio chunk B, links 64–67) and R-128 (networkin
 - Rows with adapted/copied files: 16
 - Whole vendor trees: 36
 - Ideas/reference/link-only rows: 57
-- Assets: 52
+- Assets: 55
 - Rule: One row per link. Pinned commit and LICENSE read at that commit. copied lists local files adapted from that link; no copied path may appear twice, and only permissive licences may copy.
 
 | # | Repo / path | URL | Commit | SPDX | Licence file | Taken | Skipped | Speed | Copied files |
@@ -182,3 +182,6 @@ One row per asset used or shipped for the Room 07 sandbox. Every row names its s
 | inspect-game-cartridges | https://github.com/MengTo/Skills/tree/main/agent-skills/3d/inspect-game-cartridges | MIT | `e6e9fcd209baf7701cbc835190cb7907e5616d2aa3febf570a6f1e2692d647ed` | docs/room07-skills/inspect-game-cartridges |
 | model-retro-consoles | https://github.com/MengTo/Skills/tree/main/agent-skills/3d/model-retro-consoles | MIT | `0966a193c4ae22b9f4cf89960a490d735463c88b30d9000f0e3d19272556e159` | docs/room07-skills/model-retro-consoles |
 | animate-a-station-sign | https://github.com/MengTo/Skills/tree/main/agent-skills/3d/animate-a-station-sign | MIT | `d4a4770cb5223f8c72858195b5da5e7a75baac4ffe81c2b67defccb7290ee1b2` | docs/room07-skills/animate-a-station-sign |
+| kanda-street_lamp_01 | https://polyhaven.com/a/street_lamp_01 | CC0-1.0 | `a7a79dd9816cab2ae8d37ca75f9afb2af303426839d51426eb9d58d3440f213b` | site-deploy/public/assets/kanda/polyhaven/street_lamp_01 |
+| kanda-WetFloorSign_01 | https://polyhaven.com/a/WetFloorSign_01 | CC0-1.0 | `bd8197ea461838859c0964bbf7c4e776a1765b56597346c9423afb3bbf4125ca` | site-deploy/public/assets/kanda/polyhaven/WetFloorSign_01 |
+| kanda-concrete_road_barrier | https://polyhaven.com/a/concrete_road_barrier | CC0-1.0 | `b9c8961c01a4666754a4deb26c0b6f50dd1c165275d7fe97f30912b593a4f5a3` | site-deploy/public/assets/kanda/polyhaven/concrete_road_barrier |

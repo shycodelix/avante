@@ -703,3 +703,54 @@ test("Ava dispatches only explicit tools and recovers from unreadable results wi
   assert.equal(called, false);
   assert.equal(result.ok, true);
 });
+
+test("empty and whitespace replies trigger one bounded self-check and never emit a blank answer", async () => {
+  for (const blank of ["", "   ", "\n\t"]) {
+    const events = [];
+    const seen = [];
+    const result = await runAgentTurn({
+      prompt: "status?",
+      model: "primary",
+      complete: async ({ messages, iteration }) => {
+        seen.push({ iteration, messages: messages.map((message) => message.text) });
+        if (iteration === 1) return { ok: true, text: blank };
+        return { ok: true, text: "Here is the answer." };
+      },
+      onEvent: (event) => events.push(event),
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.answer, "Here is the answer.");
+    assert.equal(result.iterations, 2);
+    assert.equal(seen.length, 2);
+    assert.ok(seen[1].messages.some((text) => /empty.*answer/i.test(text)), "the self-check asks for a non-empty answer");
+    assert.ok(!events.some((event) => event.type === "answer" && !String(event.text || "").trim()), "no blank answer event");
+  }
+});
+
+test("property: a turn never ends done with a blank answer and self-checks at most once", async () => {
+  const rng = seeded(151);
+  for (let i = 0; i < 80; i += 1) {
+    const cap = 1 + Math.floor(rng() * 4);
+    const maxBlanks = Math.floor(rng() * 4);
+    let calls = 0;
+    let nudges = 0;
+    const events = [];
+    const result = await runAgentTurn({
+      prompt: "p",
+      maxIterations: cap,
+      complete: async ({ messages }) => {
+        calls += 1;
+        nudges += messages.filter((message) => /empty.*answer/i.test(message.text)).length;
+        if (calls <= maxBlanks) return { ok: true, text: " \n\t".slice(0, (calls - 1) % 3 + 1) };
+        return { ok: true, text: "real answer" };
+      },
+      onEvent: (event) => events.push(event),
+    });
+    if (result.ok) assert.ok(result.answer.trim().length > 0, `done with a blank answer on case ${i}`);
+    if (maxBlanks > 0) assert.ok(nudges <= 1, `more than one self-check nudge on case ${i}`);
+    assert.ok(result.iterations <= cap);
+    assert.ok(result.summary.trim().length > 0);
+    assert.ok(!events.some((event) => event.type === "answer" && !String(event.text || "").trim()));
+    assert.equal(events[events.length - 1].type, "stop");
+  }
+});

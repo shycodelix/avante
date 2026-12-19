@@ -2419,6 +2419,33 @@
       "sha256": "d4a4770cb5223f8c72858195b5da5e7a75baac4ffe81c2b67defccb7290ee1b2",
       "path": "docs/room07-skills/animate-a-station-sign",
       "note": "MengTo Room 07 skill, folder kept whole with its own MIT licence."
+    },
+    {
+      "name": "kanda-street_lamp_01",
+      "source": "https://polyhaven.com/a/street_lamp_01",
+      "licence": "CC0-1.0",
+      "spdx": "CC0-1.0",
+      "sha256": "a7a79dd9816cab2ae8d37ca75f9afb2af303426839d51426eb9d58d3440f213b",
+      "path": "site-deploy/public/assets/kanda/polyhaven/street_lamp_01",
+      "note": "PolyHaven 1k glTF bundle kept whole with textures, LICENSE.txt and PROVENANCE.md for Kanda Afterlight R-148; 30,610 triangles, absorbed but not drawn on the mobile runtime budget."
+    },
+    {
+      "name": "kanda-WetFloorSign_01",
+      "source": "https://polyhaven.com/a/WetFloorSign_01",
+      "licence": "CC0-1.0",
+      "spdx": "CC0-1.0",
+      "sha256": "bd8197ea461838859c0964bbf7c4e776a1765b56597346c9423afb3bbf4125ca",
+      "path": "site-deploy/public/assets/kanda/polyhaven/WetFloorSign_01",
+      "note": "PolyHaven 1k glTF bundle kept whole with textures, LICENSE.txt and PROVENANCE.md for Kanda Afterlight R-148; drawn on the terrace (228 triangles)."
+    },
+    {
+      "name": "kanda-concrete_road_barrier",
+      "source": "https://polyhaven.com/a/concrete_road_barrier",
+      "licence": "CC0-1.0",
+      "spdx": "CC0-1.0",
+      "sha256": "b9c8961c01a4666754a4deb26c0b6f50dd1c165275d7fe97f30912b593a4f5a3",
+      "path": "site-deploy/public/assets/kanda/polyhaven/concrete_road_barrier",
+      "note": "PolyHaven 1k glTF bundle kept whole with textures, LICENSE.txt and PROVENANCE.md for Kanda Afterlight R-148; 60,928 triangles, absorbed but not drawn on the mobile runtime budget."
     }
   ]
 }
