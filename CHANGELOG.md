@@ -272,6 +272,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e7f3d7f)
 - rebuild the avante engine (8d65baf)
 - rebuild the avante engine (3c1df19)
 - rebuild the avante engine (f14cfbb)
@@ -727,6 +728,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-159 Shy/Kanda portable provenance CI for buffy (6e74b82)
 - record R-160 esports test-only repair done (7ed1333)
 - queue Hosanna handoff R-159 to R-164 and claim R-160 (b3c78cd)
 - record 2026-12-20 continuation pass R-153 to R-158 (7e6855a)
@@ -1000,4 +1002,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1461 commits scanned -->
+<!-- 1463 commits scanned -->
