@@ -127,18 +127,66 @@ Master head `e7b1b73d7` is the auto build after PR #19 merge `eb9f022f6` (fix `2
 
 PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b363d`; auto build `23bbc7555` changed only `CHANGELOG.md` and `avante.manifest.json`, engine bytes unchanged. The fix replaces `slice(-tailCount)` with one split index in SDK and embedded `compaction.js`: with `keep: 0` unsigned turns fold once, signed turns stay whole, a second fold is a no-op and the input is not mutated. Fail-before/pass-after on pre-fix `34a374359` with the PR #20 `scripts/test-ava.mjs`: 14 tests, 11 pass, 3 fail, exit 1; on fixed `23bbc7555`: 14/14 pass, exit 0. Site `main` commit `081e81a8` moves `engine.lock.json` from `e7b1b73d7` to `23bbc7555` and restamps `public/avante/build.json`; artifact sha256 `d4b6e577...`, 77558 bytes, sources `3a76563c296ef290` (bytes unchanged); remote had moved to `fc552acb`, our commit sits on top. Vercel production `dpl_DUzucFbeW819TCBQ9DK7kkbG7fKR` is READY/PROMOTED with alias `shycodelix.vercel.app`; Freebuff production deploy `f13bfba3-0878-4ff8-9a85-e86d48877318` succeeded at `2026-12-19T14:13:54Z`, `published: true`. Both hosts return 200 on `/`, `/api/health` and `/os/desktop/`; live `/avante/build.json` reports `23bbc7555` on both. Esports remote had auto-pinned to `7003231` (`af290c7`); lock moved to `23bbc7555` in commit `2115288`, local dirty checkout untouched. Proof: site `npm test` 829 (828 pass, 1 skipped, 0 fail), `check-avante` + smoke ok; esports `test:pins` 19/19; `node --test scripts/test-ava.mjs` 14/14; `npm run check:guards`, `node scripts/check-tracker.mjs`, tracker and heartbeat tests pass. No speed target; site +3/−3 (2 files), esports +1/−1 (1 file), avante docs/manifest only; no code deleted; the PR #20 fix cannot be halved. Model preset unchanged (balanced). Needs from Andy: `--`.
 
-## Swarm pass 2026-12-19 (in progress)
+## Swarm pass 2026-12-19 (done)
 
-- **R-148 (buffy, claimed 2026-12-19T14:28Z)** — Kanda Afterlight: physics,
-graphics, free assets, fps before/after at 390 and 1440.
-- **R-149 (buffy, claimed 2026-12-19T14:28Z)** — Avante Esports: absorb Sheep
-Esports patterns with provenance and publish to its Freebuff Sites host.
-- **R-150 (buffy, claimed 2026-12-19T14:28Z)** — Ava/engine: one real gap fixed
-with a fail-before/pass-after property test.
-- **R-151 (buffy, claimed 2026-12-19T14:28Z)** — Shy website: continue the
- yanxinzhang.com absorption and publish to Vercel + Freebuff Sites.
-- **R-152 (buffy, claimed 2026-12-19T14:28Z)** — Engine consolidation: rows,
-embedded rebuild, consumer pins and rollout.
+- **R-148 — Kanda Afterlight (buffy, done `[x] 98734903 2026-12-19T15:25Z buffy`).**
+  Site commit `98734903` (+743/-19 in source, docs, tests and config excluding
+  generated `out/` and binary assets), root `fa5b77b70` for the absorb ledger.
+  Files: `lib/penthouse/scene.js`, `lib/penthouse/world-dressing.js`,
+  `packages/avante-engine/src/room.js`, `scripts/test-room-step.mjs`,
+  `scripts/kanda-bench.mjs`, PolyHaven CC0 bundles + manifest, licences/notices,
+  Kanda docs, root `registry/absorb-ledger.json` and generated ledger.
+  Proof: `scripts/test-room-step.mjs` failed 4/4 before and passes 4/4 after;
+  site `npm test` 832 (831 pass, 1 skipped); Kanda tests 43/43;
+  `check:design` and `check:motion` clean; production export captured at 390
+  and 1440; live `/penthouse/` 200 on both site hosts. FPS: baseline 5.7 at
+  390 and 2.4 at 1440, candidate 3.8 at 390 and 1.4 at 1440 on headless
+  software WebGL; no speedup claim and real GPU unmeasured. Invariants:
+  contact resolve never pushes bodies closer and momentum is mass-weighted;
+  native dpr/floor shading paths unchanged; no reduced motion; absorbed
+  assets stay whole with licences; `vendor/` untouched.
+- **R-149 — Avante Esports (buffy, done `[x] 7df4c32 2026-12-19T15:25Z buffy`).**
+  Esports commit `7df4c32` (+266/-2 across 9 files, including pin). Files:
+  `src/lib/match-form.ts`, `src/components/team-form.tsx`,
+  `src/app/matches/[id]/page.tsx`, `src/app/teams/[slug]/page.tsx`,
+  `tests/team-form.test.mjs`, `docs/REFERENCE.md`, `docs/ATTRIBUTION.md`,
+  `package.json`, `engine.lock.json`. Proof: tests 14/14, typecheck, lint
+  (0 errors), build, `test:pins` 19/19, `check-engine --remote`; Freebuff
+  production deploy `02c8b736-e45e-44e9-b681-19caf2726ecc`; live `/`,
+  `/teams/avante-esports`, `/matches`, `/news`, `/status` 200 and team page
+  shows Form. Invariants: only completed provider rows become W/L, missing
+  scores stay dashes, empty form hides, provider credit shown; pattern-only
+  from Sheep with no code, copy, logo, photos or data.
+- **R-150 — Ava and engine (buffy, done `[x] fa5b77b70 2026-12-19T15:25Z buffy`).**
+  Commit `fa5b77b70` (+14/-1 in `ava-agent.js`, +51 test lines). Files:
+  `packages/avante-engine-sdk/src/ava-agent.js`, `scripts/test-ava-hermes.mjs`.
+  Proof: both new empty-reply tests failed before and pass after;
+  `node --test scripts/test-ava-hermes.mjs` 35/35. Invariants: a turn never
+  ends `done` with a blank answer; at most one self-check nudge per turn;
+  model preset stays balanced. No speed target.
+- **R-151 — Shy website (buffy, done `[x] 98734903 2026-12-19T15:25Z buffy`).**
+  Site commit `98734903` (+134/-2 across `CaseStudy.js`, `editorial.css`,
+  `scripts/test.mjs` and the chapter test; +160/-2 with the doc; full
+  source/docs/test diff +743/-19). Files:
+  `app/work/CaseStudy.js`, `app/editorial.css`, `scripts/test-case-chapters.mjs`,
+  `scripts/test.mjs`, `docs/job2-yxz-absorb.md`. Proof: chapter tests 3/3;
+  site `npm test` 832 (831 pass, 1 skipped); `check:motion`, `check:design`
+  clean; production capture at 1440 and 390 has 4 chapter links and 4 matching
+  anchors. Vercel production `dpl_5VjF9J4tjKMwbapVhBRFymM4RdQ2` READY/PROMOTED
+  at alias `shycodelix.vercel.app`; Freebuff production deploy
+  `ce050c14-e9ed-48bc-9f44-a393fe0af04e`; both hosts 200 on `/`, `/api/health`,
+  `/os/desktop/`, `/penthouse/`, `/work/avante/`; live build revision
+  `e89b136f9`. Invariants: anchor ids unique and local, no reference-site
+  copy, hover/focus uses motion tokens and never removes motion,
+  `adam@glitch.inc` remains main contact.
+- **R-152 — Engine consolidation (buffy, done `[x] e89b136f9 2026-12-19T15:25Z buffy`).**
+  Master head `e89b136f9`; embedded copies rebuilt from the SDK and ledger;
+  site `98734903` and esports `7df4c32` both pin `e89b136f9`; site
+  `check:avante` ok with unchanged wasm bytes, esports `test:pins` 19/19 and
+  remote pin at branch head. Proof: all five rows in `ROADMAP_LEDGER.md`,
+  `docs/roadmap.md` and this file; `check-tracker` and `check:guards` run
+  before the final push. Invariants: no clipfarm push, no `vendor/` edit,
+  absorbed assets remain whole with licences, balanced model preset.
 
 ## Rules for every tool
 

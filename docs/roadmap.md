@@ -9,16 +9,17 @@ every push.
 
 ## Assistant status
 
-- `buffy` — last seen 2026-12-19 22:28 Manila — claimed R-148, R-149, R-150, R-151, R-152 (swarm pass) — last commit `5549ca6ec`
+- `buffy` — last seen 2026-12-19 23:25 Manila — finished R-148, R-149, R-150, R-151, R-152 (swarm pass) — last commit `e89b136f9`
 - `hosanna` — last seen — — claimed — — last commit —
 
-## Swarm pass 2026-12-19 (in progress)
+## Swarm pass 2026-12-19 (done)
 
-- R-148 — Kanda Afterlight physics, graphics and free assets (buffy).
-- R-149 — Avante Esports absorbs Sheep Esports patterns and publishes (buffy).
-- R-150 — Ava/engine gap with a fail-before/pass-after property test (buffy).
-- R-151 — Shy site continues the yanxinzhang.com absorption and publishes (buffy).
-- R-152 — Engine consolidation and consumer pin rollout (buffy).
+- **R-148 — Kanda Afterlight (buffy).** Site `98734903`, avante `fa5b77b70`. Loose-prop body-body contacts with mass-weighted impulses, restitution and wake/sleep; `scripts/test-room-step.mjs` 4/4 fail-before/pass-after. PMREM/RoomEnvironment sky, hero PBR surfaces, terrace palms/neon and absorbed PolyHaven CC0 bundles with provenance, plus reused CC0 ToyCar. Headless software-WebGL fps: baseline 5.7 at 390 and 2.4 at 1440; candidate 3.8 at 390 and 1.4 at 1440 (no speed claim; real GPU not measured).
+- **R-149 — Avante Esports (buffy).** `7df4c32`. Match and team recent form from provider rows, credited and pattern-only from Sheep; tests 14/14, typecheck, lint, build, pins 19/19. Published to Freebuff Sites deploy `02c8b736-e45e-44e9-b681-19caf2726ecc`; live routes 200 with Form on the team page.
+- **R-150 — Ava and engine (buffy).** `fa5b77b70`. Empty reply gets one self-check nudge then an honest error; both property tests fail before and pass after; `test-ava-hermes` 35/35.
+- **R-151 — Shy website (buffy).** `98734903`. Case-study chapter rail with local anchors and token hover/focus; chapter test 3/3, site tests 832, design/motion clean. Vercel production `dpl_5VjF9J4tjKMwbapVhBRFymM4RdQ2` READY/PROMOTED; Freebuff deploy `ce050c14-e9ed-48bc-9f44-a393fe0af04e`; both hosts 200 on `/`, `/api/health`, `/os/desktop/`, `/penthouse/` and `/work/avante/`, build revision `e89b136f9`.
+- **R-152 — Consolidation (buffy).** Master head `e89b136f9`. Both consumer pins at that head; embedded rebuilt; five rows recorded across the three trackers and guarded by `check-tracker`.
+
 
 ## R-100 — Ava desktop app, everything bundled (done)
 
