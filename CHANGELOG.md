@@ -133,6 +133,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- edit long Telegram continuation bubbles in place (23fe91e)
 - self-check empty replies once; record Kanda CC0 assets (fa5b77b)
 - keep invalid turn budgets bounded (2897f85)
 - keep tool execution within the registered tool list (40494f2)
@@ -271,6 +272,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f14cfbb)
 - rebuild the avante engine (0d4326b)
 - rebuild the avante engine (371cc87)
 - rebuild the avante engine (e89b136)
@@ -723,6 +725,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record 2026-12-20 continuation pass R-153 to R-158 (7e6855a)
 - record R-148 planter adoption and checked Ava knowledge (97935a8)
 - update esports form rollout and dedicated team route proof (2462849)
 - record swarm pass R-148 to R-152 and consumer rollouts (a53f236)
@@ -993,4 +996,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1454 commits scanned -->
+<!-- 1457 commits scanned -->
