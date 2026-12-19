@@ -78,7 +78,9 @@ async function completeSafely(complete, request) {
  * `onEvent` receives `iteration`, `fallback`, `tool_start`, `tool_end`,
  * `answer` and `stop`. A model that answers 429/5xx moves to `fallbackModel`
  * once; a fallback that fails ends the turn with a summary, never a retry loop.
- * When the iteration budget runs out the last call still ends with a summary.
+ * An empty final reply gets one self-check nudge, then fails instead of posting
+ * a blank answer. When the iteration budget runs out the last call still ends
+ * with a summary.
  */
 export async function runAgentTurn({
   prompt = "",
@@ -107,6 +109,7 @@ export async function runAgentTurn({
   let fallback = null;
   let lastText = "";
   let iterations = 0;
+  let selfChecked = false;
   const emit = (event) => {
     try { onEvent(event); } catch { /* a listener is not a reason to lose the turn */ }
   };
@@ -152,6 +155,16 @@ export async function runAgentTurn({
     if (text.trim()) lastText = text;
     const calls = Array.isArray(result.toolCalls) ? result.toolCalls.filter((call) => call && (call.name || call.tool)) : [];
     if (!calls.length) {
+      if (!text.trim()) {
+        // Self-check once before posting a reply: a model that returns an
+        // empty message gets one bounded nudge, never a blank answer event.
+        if (!selfChecked && iteration < cap) {
+          selfChecked = true;
+          state.turns.push({ role: "user", text: "Your previous reply was empty. Answer the user's request with a clear, non-empty answer." });
+          continue;
+        }
+        return finish("error", { answer: lastText, error: "empty model reply" });
+      }
       state.turns.push({ role: "assistant", text });
       emit({ type: "answer", text });
       return finish("done", { answer: text });

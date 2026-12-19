@@ -133,6 +133,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- self-check empty replies once; record Kanda CC0 assets (fa5b77b)
 - keep invalid turn budgets bounded (2897f85)
 - keep tool execution within the registered tool list (40494f2)
 - contain thrown model failures and cancellation (e1793ac)
@@ -270,6 +271,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4b28b6a)
 - rebuild the avante engine (fc7f642)
 - rebuild the avante engine (23bbc75)
 - rebuild the avante engine (34a3743)
@@ -985,4 +987,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1446 commits scanned -->
+<!-- 1448 commits scanned -->
