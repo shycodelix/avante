@@ -1381,6 +1381,51 @@ lane line). Manual pins remain deliberately disabled.
   Lines +17/−1; cannot be halved without dropping the policy read or test.
   Needs from Andy: `--`.
 
+## R-146 — Consumer sync to engine head e7b1b73d7 and site publish (done)
+
+No speed target and no speed claim. Master head is
+`e7b1b73d70cedaf908217cd1a4188ae26e41ad03`, the auto build after merge
+`eb9f022f6` (PR #19 from `fix/ava-bound-invalid-turn-budget`; fix `2897f854c`).
+The merge changed `packages/avante-engine-sdk/src/ava-agent.js`,
+`packages/avante-embedded/src/ava-agent.js` and `scripts/test-ava-hermes.mjs`:
+`resolveTurnCap` now accepts only safe positive integers, `runAgentTurn` falls
+back to `DEFAULT_TURN_CAP` (60) for unsafe budgets, and the new test "invalid
+loop budgets cannot disable Ava's default stop" covers `Infinity`,
+`"Infinity"`, `MAX_SAFE_INTEGER + 1`, `"1e100"`, `-Infinity` and `"2.8"`. The
+build commit `e7b1b73d7` changed only `CHANGELOG.md` and `avante.manifest.json`;
+the engine bytes did not change.
+
+- [x] **Site**: `shycodelix-site` `main` commit `95e812cf` moves
+  `engine.lock.json` from `86071bfd5` to `e7b1b73d7` and restamps
+  `public/avante/build.json` with `npm run engine:rebuild`; artifact sha256
+  `d4b6e577...`, 77558 bytes, sources `3a76563c296ef290` (same bytes as
+  before). The remote had auto-moved to `8d746509` (pinned `eb9f022f6`); our
+  commit sits on top.
+- [x] **Vercel production**: `dpl_FPR9cUBtJxzxhRHZLzhWCxkXxBHg` for `95e812cf`
+  is READY/PROMOTED, `aliasAssigned` true, alias `shycodelix.vercel.app`.
+- [x] **Freebuff Sites production**: deploy
+  `881a4603-6c0c-4335-a162-b07fcf84b45d` succeeded `2026-12-19T07:56:55Z`;
+  inspect shows `published: true`, `deployed_at 2026-12-19T07:56:55.061Z`.
+  `patch-opennext-bundle.mjs` ran after `prepare_next`; the temporary
+  `@opennextjs/cloudflare` `1.20.12` pin was restored and no package change
+  landed.
+- [x] **Live reads**: `/`, `/api/health` and `/os/desktop/` return 200 on both
+  `https://shycodelix.vercel.app` and
+  `https://shycodelix-site-reader-motion-review-4e4c6q.freebuff.site`; live
+  `/avante/build.json` reports revision `e7b1b73d7...` on both.
+- [x] **Esports**: remote `main` `904ad07` was already pinned at `eb9f022` when
+  fetched (not `b84b70617`); `scripts/pin-engine.mjs` moved `engine.lock.json`
+  to `e7b1b73d7` in commit `c05dacf` on `main`. The local dirty checkout was
+  left alone.
+- [x] **Checks**: site `npm test` 814 tests (813 pass, 1 skipped, 0 fail),
+  `check:avante` + smoke ok; esports pin tests 19/19;
+  `node --test scripts/test-ava-hermes.mjs` 33/33; `npm run check:guards` and
+  `node scripts/check-tracker.mjs` pass. No Freemilk or clipfarm push;
+  `vendor/` untouched; model preset unchanged (balanced).
+- [x] **Lines**: site +2/−2 across 2 files, esports +1/−1 in 1 file, avante
+  docs only; no code deleted and the change cannot be halved. Needs from
+  Andy: `--`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
