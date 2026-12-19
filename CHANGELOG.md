@@ -133,6 +133,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep invalid turn budgets bounded (2897f85)
 - keep tool execution within the registered tool list (40494f2)
 - contain thrown model failures and cancellation (e1793ac)
 - let mounted room props sleep at their anchor (dd92588)
@@ -269,6 +270,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9dc005d)
 - rebuild the avante engine (541464c)
 - rebuild the avante engine (45235d4)
 - rebuild the avante engine (c228571)
@@ -712,6 +714,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record verified Ava cap guard (c55c670)
+- claim Ava turn budget guard (8c28c96)
 - link Kanda visual review from the engine readme (fa3b635)
 - define the shared visual review loop (86193bb)
 - fix R-053 roadmap wording (9cb27c2)
@@ -973,4 +977,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1432 commits scanned -->
+<!-- 1436 commits scanned -->
