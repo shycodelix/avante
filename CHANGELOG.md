@@ -271,6 +271,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0d4326b)
 - rebuild the avante engine (371cc87)
 - rebuild the avante engine (e89b136)
 - rebuild the avante engine (4b28b6a)
@@ -722,6 +723,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-148 planter adoption and checked Ava knowledge (97935a8)
 - update esports form rollout and dedicated team route proof (2462849)
 - record swarm pass R-148 to R-152 and consumer rollouts (a53f236)
 - claim swarm pass R-148 to R-152 and add assistant status (632699f)
@@ -991,4 +993,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1452 commits scanned -->
+<!-- 1454 commits scanned -->
