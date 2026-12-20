@@ -25,6 +25,20 @@
 /** The free-first order every pick walks: free, then cheap open-weight, then paid. */
 export const LANE_RANK = Object.freeze(["free", "thirsty", "paid"]);
 
+/** The diagnostic only a provider-confirmed daily free-quota zero may produce. */
+export const DAILY_FREE_QUOTA_STATUS = "daily-free-quota-exhausted";
+
+/** The next 00:00 UTC, when OpenRouter's daily free request counter resets. */
+export function nextFreeQuotaReset(now = Date.now()) {
+  const at = new Date(now);
+  return Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate() + 1);
+}
+
+/** True only when an attempt trace contains the provider-confirmed exhaustion. */
+export function freeQuotaConfirmed(attempts) {
+  return Array.isArray(attempts) && attempts.some((attempt) => attempt?.status === DAILY_FREE_QUOTA_STATUS);
+}
+
 /**
  * A lane's measured quality per cost. `index` is the measured quality score
  * the registry carries; cost is the blended token price in cents per million,

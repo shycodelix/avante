@@ -9,6 +9,7 @@ import {
   DEFAULT_POLICY, MODES, EFFORTS, LEGACY_MODES, validatePolicy, findLane, laneFor,
   classifyTask, namedFileCount, laneAllows, effortFor, stepsFor, checkLaneFor,
   loopDetected, pickLane, formatPick, parseModelCommand, modelListReply,
+  DAILY_FREE_QUOTA_STATUS, nextFreeQuotaReset, freeQuotaConfirmed,
 } from "../packages/avante-engine-sdk/src/policy.js";
 
 const registry = JSON.parse(readFileSync(new URL("../registry/models.json", import.meta.url), "utf8"));
@@ -90,6 +91,16 @@ test("/model parses pin, auto, mode and effort", () => {
   assert.deepEqual(parseModelCommand("glm-5.4"), { action: "pin", id: "glm-5.4" });
   assert.deepEqual(parseModelCommand("powerful"), { action: "mode", mode: "ensemble" });
   assert.deepEqual(parseModelCommand("high"), { action: "effort", effort: "High" });
+});
+
+test("daily free-quota reset is next 00:00 UTC and only the confirmed status counts", () => {
+  assert.equal(DAILY_FREE_QUOTA_STATUS, "daily-free-quota-exhausted");
+  assert.equal(nextFreeQuotaReset(Date.UTC(2026, 11, 20, 12, 0, 0)), Date.UTC(2026, 11, 21, 0, 0, 0));
+  assert.equal(nextFreeQuotaReset(Date.UTC(2026, 11, 20, 23, 59, 59)), Date.UTC(2026, 11, 21, 0, 0, 0));
+  assert.equal(nextFreeQuotaReset(Date.UTC(2026, 11, 21, 0, 0, 0)), Date.UTC(2026, 11, 22, 0, 0, 0));
+  assert.equal(freeQuotaConfirmed([{ status: 429 }, { status: "daily-free-quota-exhausted" }]), true);
+  assert.equal(freeQuotaConfirmed([{ status: 429 }, { status: 503 }]), false);
+  assert.equal(freeQuotaConfirmed([]), false);
 });
 
 test("two failed attempts are a loop, and the list shows every enabled lane", () => {
