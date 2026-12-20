@@ -272,6 +272,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (92f142c)
 - rebuild the avante engine (9d996c2)
 - rebuild the avante engine (04433a6)
 - rebuild the avante engine (7a0d0cb)
@@ -734,6 +735,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-161 quay baseline as codex (526f48f)
 - queue R-166 Shy case-study heading reflow pending (80437e2)
 - record R-163 CI run 50580861493 failing only on pre-existing R-159 test (6f17065)
 - record R-163 site PR #61 open and waiting on Hosanna (3a2cf0a)
@@ -1014,4 +1016,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1475 commits scanned -->
+<!-- 1477 commits scanned -->
