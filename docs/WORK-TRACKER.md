@@ -326,7 +326,7 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
 
 Six bounded, distinct items queued as pending ledger rows R-159 to R-164 from
 Hosanna's handoff. R-160, R-162 and R-164 are done by buffy; R-159 shipped
-through #63. R-163 is claimed by buffy and in progress on its own site branch;
+through #63. R-163 is done and merged to site main as `e99d9c0c`;
 Codex completed R-161. No PR #59 duplicate merge or redo.
 
 - **R-159 — Shy/Kanda portable provenance CI**. Buffy’s #60 (1f555a1374d0310db429236db754e84aeb981e19, claim 6e74b8214) shipped intact via #63 in 9eafd5ec5. Exact pin, licence, digest, size and tracked fixture passed. +361/-13. Codex verified the release. #61 stays with Buffy.
@@ -346,7 +346,7 @@ Codex completed R-161. No PR #59 duplicate merge or redo.
   Only provider-confirmed exhaustion; no paid fallback and no paid lane.
   Engine `65dbfd232`, site `7c15042b`; fail-before test `2 !== 1`, pass-after
   66/66 LLM tests and 126/126 `check:llm`; no speed target, balanced unchanged.
-- **R-163 — Shy chapter keyboard and focus (buffy, claimed `[~] buffy r-163-chapters 2026-12-20T04:10Z`, claim commit `8f738ae5f`; waiting on merge).**
+- **R-163 — Shy chapter keyboard and focus (buffy, done `[x] e99d9c0c 2026-12-20T17:12Z buffy`).**
   Site PR #61 https://github.com/shycodelix/shycodelix-site/pull/61 is open on
   branch `r-163/chapter-keyboard-focus` at `e3ad5d03` off main `74021526`:
   `ChapterRailSync.js` adds arrow/Home/End movement between chapter links with
@@ -361,8 +361,14 @@ Codex completed R-161. No PR #59 duplicate merge or redo.
   build:export pass. Cloud Chromium at 390 and 1440 confirmed visible focus
   rings, movement, no trap, focus into the visible chapter, active follows
   focus and no focus theft; captures in `qa/r163/`. No speed target; source
-  +253/-7; cannot be halved. R-159 and R-165 untouched. Merge and deploy wait
-  for Hosanna; not marked done.
+  +253/-7; cannot be halved. R-159 and R-165 untouched. Rebased from
+  `e3ad5d03` onto `6d60583f` as final head `f6e48632`; CI run 847 (id
+  `50653306703`) success; 854 site tests (853 pass, 1 skipped), 9/9 R-163 tests,
+  12/12 provenance, 4/4 Lab keyboard, strict a11y 0 failing violations; heading
+  reflows at 320 px 200% root text. Merged with normal merge commit
+  `e99d9c0cfd7268e630b3467b2d51f4726abadc2c` (no squash, no force). Site pin
+  stays `4548cd481`; no avante.manifest.json bump needed. Vercel production
+  `dpl_8BNQNLMfwQHpDPqV6imb55HLrHY3` READY/PROMOTED for `e99d9c0c`.
 - **R-164 — Esports event filter using existing fixture data (buffy, done `[x] 53e8b16 2026-12-20T16:29Z buffy`).** Esports `53e8b16` (was `ed4f7a2`): one validated filter path over the existing `culture.ts` fixture; page no longer forwards raw URL params. Tests 13/13 and full 18/18; fail-before module-missing red test recorded. No speed target; +150/−32.
 - **R-165 — Kanda Blender lounge pilot (pending, buffy later; queued from Andy 2026-12-20 05:28 Manila).** One new pending ledger row, R-165; not claimed while R-159 is claimed or waiting on Hosanna. Scope: baseline is Shy main's beveled travertine coffee table and distinct material maps unless an original Blender candidate is clearly better; first delivery is the lounge-only satin-oak floor from original work or CC0 Poly Haven wood_floor with attribution and digests and independent albedo, normal and roughness maps; Blender stays offline only; keep the floor/coffee-table collision footprint, the bedroom floor, the Studio PC and the mobile fallback intact; capture the same actual WebGL lounge pose, lighting, viewport and canvas backing size on desktop and at 390; report texture bytes and frame timing before and after; software WebGL is not a real phone; no new dependencies, no runtime Blender, no external assets outside verified licensing, no paid tools, exact CI, no merge and no deploy by Buffy.
 - **R-166 — Shy case-study heading reflow**. Codex shipped #63 (53b4101 via 9eafd5ec5) on Vercel, heading width restored to 320, motion and Lab passed. Resume existing Codex R-167. Separate host follow-up for Buffy / Andy, Freebuff canonical still measures 381px and this runner lacks its publishing integration. Please sync the verified main build there.
