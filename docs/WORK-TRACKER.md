@@ -280,7 +280,7 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
 Six bounded, distinct items queued as pending ledger rows R-159 to R-164 from
 Hosanna's handoff. R-160 is done in this pass; R-159 waits on Hosanna merge and
 deploy; R-163 is claimed by buffy and in progress on its own site branch;
-Codex claimed R-161. R-162 and R-164 stay pending for later claims. No PR #59 duplicate merge
+Codex completed R-161. R-162 and R-164 stay pending for later claims. No PR #59 duplicate merge
 or redo.
 
 - **R-159 — Shy/Kanda portable provenance CI (buffy, claimed `[~] buffy r-159-kanda 2026-12-19T20:54Z`, claim commit `6e74b8214`; waiting on merge).**
@@ -309,8 +309,7 @@ or redo.
   rule and curated team Form rows still pass. No speed target; 2 lines removed,
   2 added; cannot be halved because the assertion is one line and the test name
   is renamed for accuracy.
-- **R-161 — Kanda quay vehicles performance (claimed by codex).** Profile
-  four props on the same GPU and poses; collisions stay preserved.
+- **R-161 — Kanda quay baseline (codex, done f837bb457).** Four placed vehicles, matched warm profiles, separate cold transfer and unchanged controls. See `scripts/quay/README.md` and `benches/quay.json`.
 - **R-162 — Ava free-quota reuse (pending, Hosanna later).** Only
   provider-confirmed exhaustion; no paid fallback.
 - **R-163 — Shy chapter keyboard and focus (buffy, claimed `[~] buffy r-163-chapters 2026-12-20T04:10Z`, claim commit `8f738ae5f`; waiting on merge).**
@@ -333,6 +332,7 @@ or redo.
 - **R-164 — Esports event filter using existing fixture data (pending, Buffy later).**
 - **R-165 — Kanda Blender lounge pilot (pending, buffy later; queued from Andy 2026-12-20 05:28 Manila).** One new pending ledger row, R-165; not claimed while R-159 is claimed or waiting on Hosanna. Scope: baseline is Shy main's beveled travertine coffee table and distinct material maps unless an original Blender candidate is clearly better; first delivery is the lounge-only satin-oak floor from original work or CC0 Poly Haven wood_floor with attribution and digests and independent albedo, normal and roughness maps; Blender stays offline only; keep the floor/coffee-table collision footprint, the bedroom floor, the Studio PC and the mobile fallback intact; capture the same actual WebGL lounge pose, lighting, viewport and canvas backing size on desktop and at 390; report texture bytes and frame timing before and after; software WebGL is not a real phone; no new dependencies, no runtime Blender, no external assets outside verified licensing, no paid tools, exact CI, no merge and no deploy by Buffy.
 - **R-166 — Shy case-study heading reflow (pending, Shy; queued from Andy 2026-12-20 15:05 Manila).** One new pending ledger row, R-166, unclaimed. Scope: only the case-study heading text reflow, repo shycodelix/shycodelix-site; independent of Buffy-owned R-159 / PR #60 (portable provenance) and R-163 / PR #61 (chapter keyboard and focus); do not touch their files or branches. Measured fault: in independent clean builds of Shy base 74021526 and the #60 exact head 1f555a13, the heading "Red Bull Wings Cup" at 320 px wide with 200% root text size overflows to x=381. Known fix to try: `.st-sec-in h2 { overflow-wrap: anywhere; }`; it brings document and body width to 320 and restores 375, and leaves normal headings, the collage and motion intact; check it is the smallest safe fix. Canary: the existing strict `scripts/a11y-audit.mjs` must be red before and green after; also require the exact combined portable-provenance check to be green and the Lab keyboard checks to stay green. No paid tools, free and open-source only, no new dependencies, no reduced motion. Four standing rules in the row: speed claims need before and after numbers or say plainly there is no speed target; delete code where safe, report lines removed against lines added, and say plainly if it cannot be halved; every bug fix needs a fail-before and pass-after property test; name each invariant touched and prove it with a test or a counterexample.
+- **R-167 — Kanda rainy block (pending).** One vending loop with deterministic room and asset lifecycle tests before consumer integration.
 
 ## Rules for every tool
 
