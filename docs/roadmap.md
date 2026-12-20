@@ -30,18 +30,18 @@ every push.
 - **R-157 — Ava and Avante Engine (buffy).** Root `23fe91e0e`. Absorbed `spinabot/brigade` (MIT, commit `6aa84b6ba9c749951a2f6801f887bfdc1d86bdc8`, ledger link 110, pattern only): long Telegram answers now keep a message id per continuation chunk and edit it in place, sending a fresh bubble only for a new chunk. New property test failed before (part 2 sent twice) and passes after; `test-ava-hermes` 36/36; `check-absorb` 110 rows pass; `build-embedded --check` passes. Lines: `telegram-turn.js` +21/−12, test +22/−0; cannot be halved because the edit-or-send branch and property test are the smallest proof.
 - **R-158 — Consolidation (buffy).** Engine head `23fe91e0e`; embedded rebuilt; all six daily rows recorded across the ledger, this file and `docs/WORK-TRACKER.md`; guards run; site and esports pins moved to the final master head and rolled out, live routes verified. No clipfarm push, `vendor/` untouched, R-013 left alone.
 
-## Hosanna handoff queue 2026-12-20 (R-159 claimed and PR open, R-160 done, four pending)
+## Hosanna handoff queue 2026-12-20 (R-159 and R-163 claimed, R-160 done, three pending)
 
 Six bounded, distinct items queued as pending rows R-159 to R-164 from Hosanna's
-handoff. R-160 is done in this pass (buffy); R-159 is claimed by buffy and waits
-on Hosanna merge and deploy; R-161, R-162, R-163 and R-164 stay pending. No item
-here merges or redoes PR #59.
+handoff. R-160 is done in this pass (buffy); R-159 waits on Hosanna merge and
+deploy; R-163 is claimed by buffy and in progress on its own site branch; R-161,
+R-162 and R-164 stay pending. No item here merges or redoes PR #59.
 
 - **R-159 — Shy/Kanda portable provenance CI (buffy, claimed `[~] buffy r-159-kanda 2026-12-19T20:54Z`, claim commit `6e74b8214`; waiting on merge).** Shy CI run `50515675200` failed on the missing sibling Engine registry; a red probe also showed the ignored Kanda manifest was missing. Site [PR #60](https://github.com/shycodelix/shycodelix-site/pull/60) is open on branch `r-159/kanda-portable-provenance` at `1f555a13`: a tracked narrow fixture `scripts/fixtures/kanda-provenance.json`, tracked `public/assets/kanda/manifest.json`, and `scripts/test-kanda-dressing.mjs` checks paths, CC0 licence/spdx, sha256 and bytes against the real GLBs, plus mandatory exact-pin parity with the engine absorb ledger through `scripts/fetch-engine.sh`. Fail-before probes exited 1 with ENOENT on both missing inputs; fresh standalone test passed 12/12 and site `npm test` passed 845 with 1 skipped, 0 fail. Merge and deploy wait for Hosanna; not marked done.
 - **R-160 — Esports test-only repair (buffy, done `[x] a06b593 2026-12-19T19:42Z buffy`).** Esports `a06b593`: CI run `50515709129` expected R-153, but the canonical work was R-155. `tests/team-form.test.mjs` only (+2/−2), test name and regex now expect R-155 to match `docs/REFERENCE.md`. Fail-before/pass-after: focused test 7/8 pass, 1 fail (exit 1) before; 8/8 pass (exit 0) after; esports `npm test` 86/86 pass. Lines: 2 removed, 2 added; cannot be halved because the assertion is one line and the test name is renamed for accuracy. No speed target.
 - **R-161 — Kanda quay vehicles performance (pending, Hosanna later).** Profile four props on the same GPU and poses; keep collisions preserved.
 - **R-162 — Ava free-quota reuse (pending, Hosanna later).** Only provider-confirmed exhaustion; no paid fallback.
-- **R-163 — Shy chapter keyboard and focus (pending, Buffy later).**
+- **R-163 — Shy chapter keyboard and focus (buffy, claimed `[~] buffy r-163-chapters 2026-12-20T04:10Z`; in progress).** Work is on a dedicated shycodelix-site branch off main; R-159 and R-165 untouched; merge and deploy wait for Hosanna.
 - **R-164 — Esports event filter using existing fixture data (pending, Buffy later).**
 - **R-165 — Kanda Blender lounge pilot (pending, buffy later; queued from Andy 2026-12-20 05:28 Manila).** Not claimed while R-159 is claimed. Baseline is Shy main's beveled travertine coffee table and distinct material maps, kept unless an original Blender candidate is clearly better. First delivery is the lounge-only satin-oak floor from original work or CC0 Poly Haven wood_floor with attribution and digests, with independent albedo, normal and roughness maps; Blender is offline only. Keep the floor/coffee-table collision footprint, the bedroom floor, the Studio PC and the mobile fallback intact. Capture the same actual WebGL lounge pose, lighting, viewport and canvas backing size on desktop and at 390, and report texture bytes and frame timing before and after; software WebGL is not a real phone. No new dependencies, no runtime Blender, no external assets outside verified licensing, no paid tools, exact CI, no merge and no deploy by Buffy.
 

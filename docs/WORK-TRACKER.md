@@ -278,9 +278,10 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
 ## Hosanna handoff queue 2026-12-20 (R-159 to R-164)
 
 Six bounded, distinct items queued as pending ledger rows R-159 to R-164 from
-Hosanna's handoff. R-160 is done in this pass; R-159 is claimed by buffy and
-waits on Hosanna merge and deploy; R-161, R-162, R-163 and R-164 stay pending
-for later claims. No PR #59 duplicate merge or redo.
+Hosanna's handoff. R-160 is done in this pass; R-159 waits on Hosanna merge and
+deploy; R-163 is claimed by buffy and in progress on its own site branch;
+R-161, R-162 and R-164 stay pending for later claims. No PR #59 duplicate merge
+or redo.
 
 - **R-159 — Shy/Kanda portable provenance CI (buffy, claimed `[~] buffy r-159-kanda 2026-12-19T20:54Z`, claim commit `6e74b8214`; waiting on merge).**
   Shy CI run `50515675200` failed on the missing sibling Engine registry; a red
@@ -312,7 +313,9 @@ for later claims. No PR #59 duplicate merge or redo.
   four props on the same GPU and poses; collisions stay preserved.
 - **R-162 — Ava free-quota reuse (pending, Hosanna later).** Only
   provider-confirmed exhaustion; no paid fallback.
-- **R-163 — Shy chapter keyboard and focus (pending, Buffy later).**
+- **R-163 — Shy chapter keyboard and focus (buffy, claimed `[~] buffy r-163-chapters 2026-12-20T04:10Z`; in progress).**
+  Work is on a dedicated shycodelix-site branch off main; R-159 and R-165
+  untouched; merge and deploy wait for Hosanna.
 - **R-164 — Esports event filter using existing fixture data (pending, Buffy later).**
 - **R-165 — Kanda Blender lounge pilot (pending, buffy later; queued from Andy 2026-12-20 05:28 Manila).** One new pending ledger row, R-165; not claimed while R-159 is claimed or waiting on Hosanna. Scope: baseline is Shy main's beveled travertine coffee table and distinct material maps unless an original Blender candidate is clearly better; first delivery is the lounge-only satin-oak floor from original work or CC0 Poly Haven wood_floor with attribution and digests and independent albedo, normal and roughness maps; Blender stays offline only; keep the floor/coffee-table collision footprint, the bedroom floor, the Studio PC and the mobile fallback intact; capture the same actual WebGL lounge pose, lighting, viewport and canvas backing size on desktop and at 390; report texture bytes and frame timing before and after; software WebGL is not a real phone; no new dependencies, no runtime Blender, no external assets outside verified licensing, no paid tools, exact CI, no merge and no deploy by Buffy.
 
