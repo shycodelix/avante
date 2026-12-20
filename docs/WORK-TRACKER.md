@@ -313,9 +313,23 @@ or redo.
   four props on the same GPU and poses; collisions stay preserved.
 - **R-162 — Ava free-quota reuse (pending, Hosanna later).** Only
   provider-confirmed exhaustion; no paid fallback.
-- **R-163 — Shy chapter keyboard and focus (buffy, claimed `[~] buffy r-163-chapters 2026-12-20T04:10Z`; in progress).**
-  Work is on a dedicated shycodelix-site branch off main; R-159 and R-165
-  untouched; merge and deploy wait for Hosanna.
+- **R-163 — Shy chapter keyboard and focus (buffy, claimed `[~] buffy r-163-chapters 2026-12-20T04:10Z`, claim commit `8f738ae5f`; waiting on merge).**
+  Site PR #61 https://github.com/shycodelix/shycodelix-site/pull/61 is open on
+  branch `r-163/chapter-keyboard-focus` at `e3ad5d03` off main `74021526`:
+  `ChapterRailSync.js` adds arrow/Home/End movement between chapter links with
+  active following focus, Enter/Space/click moves focus to the visible chapter
+  section, scroll and hash sync never take focus, other keys pass through;
+  `CaseStudy.js` makes each section a focus target; `editorial.css` adds 2px
+  focus rings for the link and focused section; `test-case-chapters.mjs` adds
+  5 property/fake-DOM tests. Fail-before 8 tests, 3 pass, 5 fail (exit 1);
+  pass-after 9/9 pass; site `npm test` 840 (838 pass, 1 skipped, 1 pre-existing
+  kanda-dressing fail fixed by R-159 PR #60); eslint 9.39.2, typecheck,
+  check:motion, check:design, check:components, check:craft, check:content and
+  build:export pass. Cloud Chromium at 390 and 1440 confirmed visible focus
+  rings, movement, no trap, focus into the visible chapter, active follows
+  focus and no focus theft; captures in `qa/r163/`. No speed target; source
+  +253/-7; cannot be halved. R-159 and R-165 untouched. Merge and deploy wait
+  for Hosanna; not marked done.
 - **R-164 — Esports event filter using existing fixture data (pending, Buffy later).**
 - **R-165 — Kanda Blender lounge pilot (pending, buffy later; queued from Andy 2026-12-20 05:28 Manila).** One new pending ledger row, R-165; not claimed while R-159 is claimed or waiting on Hosanna. Scope: baseline is Shy main's beveled travertine coffee table and distinct material maps unless an original Blender candidate is clearly better; first delivery is the lounge-only satin-oak floor from original work or CC0 Poly Haven wood_floor with attribution and digests and independent albedo, normal and roughness maps; Blender stays offline only; keep the floor/coffee-table collision footprint, the bedroom floor, the Studio PC and the mobile fallback intact; capture the same actual WebGL lounge pose, lighting, viewport and canvas backing size on desktop and at 390; report texture bytes and frame timing before and after; software WebGL is not a real phone; no new dependencies, no runtime Blender, no external assets outside verified licensing, no paid tools, exact CI, no merge and no deploy by Buffy.
 
