@@ -272,6 +272,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7a0d0cb)
 - rebuild the avante engine (afd47bd)
 - rebuild the avante engine (a24089a)
 - rebuild the avante engine (1319bea)
@@ -731,6 +732,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-163 site PR #61 open and waiting on Hosanna (3a2cf0a)
 - claim R-163 Shy chapter keyboard and focus (8f738ae)
 - queue R-165 Kanda Blender lounge pilot pending (efe6197)
 - record R-159 site PR #60 claimed and waiting on merge (e39d58d)
@@ -1008,4 +1010,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1469 commits scanned -->
+<!-- 1471 commits scanned -->
