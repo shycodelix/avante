@@ -272,6 +272,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9d996c2)
+- rebuild the avante engine (04433a6)
 - rebuild the avante engine (7a0d0cb)
 - rebuild the avante engine (afd47bd)
 - rebuild the avante engine (a24089a)
@@ -732,6 +734,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-166 Shy case-study heading reflow pending (80437e2)
 - record R-163 CI run 50580861493 failing only on pre-existing R-159 test (6f17065)
 - record R-163 site PR #61 open and waiting on Hosanna (3a2cf0a)
 - claim R-163 Shy chapter keyboard and focus (8f738ae)
@@ -1011,4 +1014,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1472 commits scanned -->
+<!-- 1475 commits scanned -->
