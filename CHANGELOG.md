@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- reuse provider-confirmed daily free-quota exhaustion until UTC reset (R-162) (65dbfd2)
 - editor keyboard shortcuts J/K/L I/O Space Cmd/Ctrl+E (R-013 #43) (879670e)
 - EDL diff and bounded undo/redo over real clip plans (R-013 #39) (c9c844b)
 - measure time to first cut and render time per output minute (R-013 #37) (53a6949)
@@ -272,6 +273,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f59c21d)
 - rebuild the avante engine (e8fc1bf)
 - rebuild the avante engine (621c146)
 - rebuild the avante engine (b6ec933)
@@ -743,6 +745,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-162 free-quota reuse (33cf16f)
 - claim R-164 esports event filter (6d86482)
 - queue R-168 Ava video cutover pending (2592878)
 - claim R-167 rainy block as codex (0b1f784)
@@ -1027,4 +1030,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1495 commits scanned -->
+<!-- 1498 commits scanned -->
