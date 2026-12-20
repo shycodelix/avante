@@ -278,26 +278,12 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
 ## Hosanna handoff queue 2026-12-20 (R-159 to R-164)
 
 Six bounded, distinct items queued as pending ledger rows R-159 to R-164 from
-Hosanna's handoff. R-160 is done in this pass; R-159 waits on Hosanna merge and
-deploy; R-163 is claimed by buffy and in progress on its own site branch;
+Hosanna's handoff. R-160 is done in this pass; R-159 shipped through #63.
+R-163 is claimed by buffy and in progress on its own site branch;
 Codex completed R-161. R-162 and R-164 stay pending for later claims. No PR #59 duplicate merge
 or redo.
 
-- **R-159 — Shy/Kanda portable provenance CI (buffy, claimed `[~] buffy r-159-kanda 2026-12-19T20:54Z`, claim commit `6e74b8214`; waiting on merge).**
-  Shy CI run `50515675200` failed on the missing sibling Engine registry; a red
-  probe also showed the ignored Kanda manifest was missing. Site PR #60
-  https://github.com/shycodelix/shycodelix-site/pull/60 is open on branch
-  `r-159/kanda-portable-provenance` at `1f555a13`: tracked narrow fixture
-  `scripts/fixtures/kanda-provenance.json` plus tracked
-  `public/assets/kanda/manifest.json`; `scripts/test-kanda-dressing.mjs` checks
-  safe paths, CC0 licence/spdx, sha256 and bytes against the real GLBs, and
-  mandates exact-pin parity with the engine absorb ledger through
-  `scripts/fetch-engine.sh`. Fail-before probes exited 1 with ENOENT on both
-  missing inputs; fresh standalone test passed 12/12; site `npm test` 846
-  tests (845 pass, 1 skipped, 0 fail), exit 0; eslint 9.39.2 exit 0;
-  counterexamples for invalid path, licence, digest, bytes and parity mismatch
-  each fail. No speed target; lines +361/-13; cannot be halved. Merge and deploy
-  wait for Hosanna; not marked done.
+- **R-159 — Shy/Kanda portable provenance CI**. Buffy’s #60 (1f555a1374d0310db429236db754e84aeb981e19, claim 6e74b8214) shipped intact via #63 in 9eafd5ec5. Exact pin, licence, digest, size and tracked fixture passed. +361/-13. Codex verified the release. #61 stays with Buffy.
 - **R-160 — Esports test-only repair (buffy, done `[x] a06b593 2026-12-19T19:42Z buffy`).**
   Esports `a06b593`: CI run `50515709129` expected R-153, but the canonical work
   was R-155. Test-only change in `tests/team-form.test.mjs` (+2/−2): the test
