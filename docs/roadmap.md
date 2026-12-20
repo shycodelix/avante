@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-20T07:28Z — R-161 finished — last commit `f837bb457`
+- `codex` — last seen 2026-12-20T07:28Z — claimed R-167 — last commit `255acc2cb`
 - `buffy` — last seen 2026-12-20 05:20 Manila — claimed R-159 and opened shycodelix-site PR #60 (waiting on Hosanna merge/deploy); R-160 done — last commit `6e74b8214`
 - `hosanna` — last seen — — claimed — — last commit —
 
@@ -46,7 +46,7 @@ R-162 and R-164 stay pending. No item here merges or redoes PR #59.
 - **R-164 — Esports event filter using existing fixture data (pending, Buffy later).**
 - **R-165 — Kanda Blender lounge pilot (pending, buffy later; queued from Andy 2026-12-20 05:28 Manila).** Not claimed while R-159 is claimed. Baseline is Shy main's beveled travertine coffee table and distinct material maps, kept unless an original Blender candidate is clearly better. First delivery is the lounge-only satin-oak floor from original work or CC0 Poly Haven wood_floor with attribution and digests, with independent albedo, normal and roughness maps; Blender is offline only. Keep the floor/coffee-table collision footprint, the bedroom floor, the Studio PC and the mobile fallback intact. Capture the same actual WebGL lounge pose, lighting, viewport and canvas backing size on desktop and at 390, and report texture bytes and frame timing before and after; software WebGL is not a real phone. No new dependencies, no runtime Blender, no external assets outside verified licensing, no paid tools, exact CI, no merge and no deploy by Buffy.
 - **R-166 — Shy case-study heading reflow (pending, Shy; queued from Andy 2026-12-20 15:05 Manila).** Only the case-study heading text reflow, repo shycodelix/shycodelix-site; independent of Buffy-owned R-159 / PR #60 and R-163 / PR #61, whose files and branches must not be touched. Measured fault: in independent clean builds of Shy base 74021526 and the #60 exact head 1f555a13, the heading "Red Bull Wings Cup" at 320 px wide with 200% root text size overflows to x=381. Known fix to try: `.st-sec-in h2 { overflow-wrap: anywhere; }`; it brings document and body width to 320, restores 375, and leaves normal headings, the collage and motion intact; check it is the smallest safe fix. Canary: strict `scripts/a11y-audit.mjs` must be red before and green after; the exact combined portable-provenance check must be green, and Lab keyboard checks must stay green. No paid tools, free and open-source only, no new dependencies, no reduced motion. Four standing rules: speed claims need before and after numbers or say plainly there is no speed target; delete code where safe and report lines removed against lines added, saying if it cannot be halved; every bug fix needs a fail-before and pass-after property test; name each invariant touched and prove it with a test or a counterexample.
-- **R-167 — Kanda rainy block (pending).** One vending loop with deterministic room and asset lifecycle tests before consumer integration.
+- **R-167 — Kanda rainy block (claimed by codex).** One vending loop with deterministic room and asset lifecycle tests before consumer integration.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
