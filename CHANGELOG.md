@@ -272,6 +272,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (afd47bd)
 - rebuild the avante engine (a24089a)
 - rebuild the avante engine (1319bea)
 - rebuild the avante engine (e7f3d7f)
@@ -730,6 +731,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-163 Shy chapter keyboard and focus (8f738ae)
 - queue R-165 Kanda Blender lounge pilot pending (efe6197)
 - record R-159 site PR #60 claimed and waiting on merge (e39d58d)
 - claim R-159 Shy/Kanda portable provenance CI for buffy (6e74b82)
@@ -1006,4 +1008,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1467 commits scanned -->
+<!-- 1469 commits scanned -->
