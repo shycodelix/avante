@@ -275,13 +275,59 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
   verified. Invariants: no clipfarm push, no `vendor/` edit, absorbed assets
   whole with licences, R-013 left alone.
 
+## Daily pass 2026-12-21 (done)
+
+- **R-164 — Esports event filter using existing fixture data (buffy, done `[x] 53e8b16 2026-12-20T16:29Z buffy`).**
+  Esports `53e8b16df13276c13407e64c9a151b42b629dc9f` (was `ed4f7a2`), no new
+  provider keys. New `src/lib/event-filter.ts` (`eventFilterState(params, titleIds)`,
+  `filterEvents(events, state, referenceIso)`) validates format/title/when/day,
+  uses accent-free `event-search.ts`, excludes drafts, lets day beat window and
+  sorts by start date. `src/app/events/page.tsx` passes validated state to
+  `FilterBar` (`current={{ day, format, title: titleId, when, q }}`) so invalid
+  URL params no longer make a bogus chip or missing active option; unused
+  `EVENT_WINDOWS` deleted. Proof: `tests/event-filter.test.mjs` 5 tests parse the
+  existing fixture `src/data/culture.ts` via `runInNewContext` and assert the
+  page does not forward raw params; fail-before `node --test
+  tests/event-filter.test.mjs` exited 1 with `ERR_MODULE_NOT_FOUND` for the
+  module before it existed; pass-after event-filter 5/5 + event-window 8/8 =
+  13/13, esports `npm test` 18/18, typecheck and build 0; lint exits 1 only on
+  pre-existing `freebuff.open-next.config.ts:6:28 Unexpected any`. Lines: 6
+  files +150/−32 (page +16/−31, event-filter +57, test +62, tsconfig +1,
+  package +1/−1, REFERENCE +13); cannot be halved. Invariants proved: only
+  validated format/title/when/day reach the filter state; fixture-only data;
+  drafts excluded; deterministic start-date sort. No speed target.
+- **R-162 — Ava free-quota reuse (buffy, done `[x] 65dbfd232 2026-12-20T16:29Z buffy`).**
+  Engine `65dbfd232fc0e34f5ba265e181f29982160632ba`, site
+  `7c15042ba7696586b4df47a7bd121496a622e0ef`. Engine policy adds
+  `DAILY_FREE_QUOTA_STATUS`, `nextFreeQuotaReset(now)` and
+  `freeQuotaConfirmed(attempts)` (SDK mirrored to embedded; site vendored copy
+  mirrored). Site `runAva` sets `circuit.freeQuotaExhaustedUntil` only when
+  `/api/v1/key` returns integer `free_model_daily_requests.remaining <= 0`,
+  reuses it on later turns until next 00:00 UTC with zero catalogue/model/quota
+  fetches and `unavailable(true)`, clears on reset or success. Fail-before:
+  `node --test scripts/test-llm.mjs` 66 tests, 64 pass, 2 fail (exit 1), the new
+  property test failed `a confirmed daily exhaustion is not re-asked on the
+  next turn: 2 !== 1`. Pass-after: 66/66 site LLM tests, `npm run check:llm`
+  126/126, root `node --test scripts/test-policy.mjs` 11/11,
+  `build-embedded --check` passes. Lines: site 3 files +96/−11 (router
+  +26/−11, policy +14, test +56), engine 4 files +41/−2; cannot be halved.
+  Invariants proved: reuse only after provider-confirmed zero; transient
+  429/missing/failed probe never sets state; paid pin + `paidOn: true` never
+  calls a paid lane; reuse stops and state clears at 00:00 UTC. No speed target;
+  resolved model balanced, unchanged.
+- **Consolidation — pins and guards (buffy).** Rows recorded in
+  `ROADMAP_LEDGER.md`, `docs/roadmap.md` and this file; embedded copies rebuilt;
+  `check-tracker`, `test-tracker` and `build-embedded --check` run. Site pin
+  `3c1df1913` and esports pin `259287828` moved to current master head after
+  this commit; site restamped and `check:avante` ok, esports `test:pins` and
+  `check-engine --remote` ok. PR #60 merged, PR #61 open; R-165 unclaimed.
+
 ## Hosanna handoff queue 2026-12-20 (R-159 to R-164)
 
 Six bounded, distinct items queued as pending ledger rows R-159 to R-164 from
-Hosanna's handoff. R-160 is done in this pass; R-159 shipped through #63.
-R-163 is claimed by buffy and in progress on its own site branch;
-Codex completed R-161. R-162 and R-164 stay pending for later claims. No PR #59 duplicate merge
-or redo.
+Hosanna's handoff. R-160, R-162 and R-164 are done by buffy; R-159 shipped
+through #63. R-163 is claimed by buffy and in progress on its own site branch;
+Codex completed R-161. No PR #59 duplicate merge or redo.
 
 - **R-159 — Shy/Kanda portable provenance CI**. Buffy’s #60 (1f555a1374d0310db429236db754e84aeb981e19, claim 6e74b8214) shipped intact via #63 in 9eafd5ec5. Exact pin, licence, digest, size and tracked fixture passed. +361/-13. Codex verified the release. #61 stays with Buffy.
 - **R-160 — Esports test-only repair (buffy, done `[x] a06b593 2026-12-19T19:42Z buffy`).**
@@ -296,8 +342,10 @@ or redo.
   2 added; cannot be halved because the assertion is one line and the test name
   is renamed for accuracy.
 - **R-161 — Kanda quay baseline (codex, done f837bb457).** Four placed vehicles, matched warm profiles, separate cold transfer and unchanged controls. See `scripts/quay/README.md` and `benches/quay.json`.
-- **R-162 — Ava free-quota reuse (pending, Hosanna later).** Only
-  provider-confirmed exhaustion; no paid fallback.
+- **R-162 — Ava free-quota reuse (buffy, done `[x] 65dbfd232 2026-12-20T16:29Z buffy`).**
+  Only provider-confirmed exhaustion; no paid fallback and no paid lane.
+  Engine `65dbfd232`, site `7c15042b`; fail-before test `2 !== 1`, pass-after
+  66/66 LLM tests and 126/126 `check:llm`; no speed target, balanced unchanged.
 - **R-163 — Shy chapter keyboard and focus (buffy, claimed `[~] buffy r-163-chapters 2026-12-20T04:10Z`, claim commit `8f738ae5f`; waiting on merge).**
   Site PR #61 https://github.com/shycodelix/shycodelix-site/pull/61 is open on
   branch `r-163/chapter-keyboard-focus` at `e3ad5d03` off main `74021526`:
@@ -315,7 +363,7 @@ or redo.
   focus and no focus theft; captures in `qa/r163/`. No speed target; source
   +253/-7; cannot be halved. R-159 and R-165 untouched. Merge and deploy wait
   for Hosanna; not marked done.
-- **R-164 — Esports event filter using existing fixture data (pending, Buffy later).**
+- **R-164 — Esports event filter using existing fixture data (buffy, done `[x] 53e8b16 2026-12-20T16:29Z buffy`).** Esports `53e8b16` (was `ed4f7a2`): one validated filter path over the existing `culture.ts` fixture; page no longer forwards raw URL params. Tests 13/13 and full 18/18; fail-before module-missing red test recorded. No speed target; +150/−32.
 - **R-165 — Kanda Blender lounge pilot (pending, buffy later; queued from Andy 2026-12-20 05:28 Manila).** One new pending ledger row, R-165; not claimed while R-159 is claimed or waiting on Hosanna. Scope: baseline is Shy main's beveled travertine coffee table and distinct material maps unless an original Blender candidate is clearly better; first delivery is the lounge-only satin-oak floor from original work or CC0 Poly Haven wood_floor with attribution and digests and independent albedo, normal and roughness maps; Blender stays offline only; keep the floor/coffee-table collision footprint, the bedroom floor, the Studio PC and the mobile fallback intact; capture the same actual WebGL lounge pose, lighting, viewport and canvas backing size on desktop and at 390; report texture bytes and frame timing before and after; software WebGL is not a real phone; no new dependencies, no runtime Blender, no external assets outside verified licensing, no paid tools, exact CI, no merge and no deploy by Buffy.
 - **R-166 — Shy case-study heading reflow**. Codex shipped #63 (53b4101 via 9eafd5ec5) on Vercel, heading width restored to 320, motion and Lab passed. Resume existing Codex R-167. Separate host follow-up for Buffy / Andy, Freebuff canonical still measures 381px and this runner lacks its publishing integration. Please sync the verified main build there.
 - **R-167 — Kanda rainy block (codex, claimed, release held).** Avante #22 merged at `8570bafb0`. Shy #62 at `7e3119793` passed the two-profile preview, but CI 50597868298 needs the provenance fix from R-159. See the ledger for proof.
