@@ -736,6 +736,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-167 rainy block as codex (0b1f784)
 - claim R-161 quay baseline as codex (526f48f)
 - queue R-166 Shy case-study heading reflow pending (80437e2)
 - record R-163 CI run 50580861493 failing only on pre-existing R-159 test (6f17065)
@@ -1017,4 +1018,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1479 commits scanned -->
+<!-- 1481 commits scanned -->
