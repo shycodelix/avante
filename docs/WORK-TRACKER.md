@@ -280,7 +280,7 @@ PR #20 merge `70032315a` is on master from `5230faa61`, `ef11f5ab2` and `1840b36
 Six bounded, distinct items queued as pending ledger rows R-159 to R-164 from
 Hosanna's handoff. R-160 is done in this pass; R-159 waits on Hosanna merge and
 deploy; R-163 is claimed by buffy and in progress on its own site branch;
-R-161, R-162 and R-164 stay pending for later claims. No PR #59 duplicate merge
+Codex claimed R-161. R-162 and R-164 stay pending for later claims. No PR #59 duplicate merge
 or redo.
 
 - **R-159 — Shy/Kanda portable provenance CI (buffy, claimed `[~] buffy r-159-kanda 2026-12-19T20:54Z`, claim commit `6e74b8214`; waiting on merge).**
@@ -309,7 +309,7 @@ or redo.
   rule and curated team Form rows still pass. No speed target; 2 lines removed,
   2 added; cannot be halved because the assertion is one line and the test name
   is renamed for accuracy.
-- **R-161 — Kanda quay vehicles performance (pending, Hosanna later).** Profile
+- **R-161 — Kanda quay vehicles performance (claimed by codex).** Profile
   four props on the same GPU and poses; collisions stay preserved.
 - **R-162 — Ava free-quota reuse (pending, Hosanna later).** Only
   provider-confirmed exhaustion; no paid fallback.

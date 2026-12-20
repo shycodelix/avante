@@ -9,6 +9,7 @@ every push.
 
 ## Assistant status
 
+- `codex` — last seen 2026-12-20T07:12Z — claimed R-161 — last commit —
 - `buffy` — last seen 2026-12-20 05:20 Manila — claimed R-159 and opened shycodelix-site PR #60 (waiting on Hosanna merge/deploy); R-160 done — last commit `6e74b8214`
 - `hosanna` — last seen — — claimed — — last commit —
 
@@ -34,12 +35,12 @@ every push.
 
 Six bounded, distinct items queued as pending rows R-159 to R-164 from Hosanna's
 handoff. R-160 is done in this pass (buffy); R-159 waits on Hosanna merge and
-deploy; R-163 is claimed by buffy and in progress on its own site branch; R-161,
+deploy; R-163 is claimed by buffy and in progress on its own site branch; Codex claimed R-161,
 R-162 and R-164 stay pending. No item here merges or redoes PR #59.
 
 - **R-159 — Shy/Kanda portable provenance CI (buffy, claimed `[~] buffy r-159-kanda 2026-12-19T20:54Z`, claim commit `6e74b8214`; waiting on merge).** Shy CI run `50515675200` failed on the missing sibling Engine registry; a red probe also showed the ignored Kanda manifest was missing. Site [PR #60](https://github.com/shycodelix/shycodelix-site/pull/60) is open on branch `r-159/kanda-portable-provenance` at `1f555a13`: a tracked narrow fixture `scripts/fixtures/kanda-provenance.json`, tracked `public/assets/kanda/manifest.json`, and `scripts/test-kanda-dressing.mjs` checks paths, CC0 licence/spdx, sha256 and bytes against the real GLBs, plus mandatory exact-pin parity with the engine absorb ledger through `scripts/fetch-engine.sh`. Fail-before probes exited 1 with ENOENT on both missing inputs; fresh standalone test passed 12/12 and site `npm test` passed 845 with 1 skipped, 0 fail. Merge and deploy wait for Hosanna; not marked done.
 - **R-160 — Esports test-only repair (buffy, done `[x] a06b593 2026-12-19T19:42Z buffy`).** Esports `a06b593`: CI run `50515709129` expected R-153, but the canonical work was R-155. `tests/team-form.test.mjs` only (+2/−2), test name and regex now expect R-155 to match `docs/REFERENCE.md`. Fail-before/pass-after: focused test 7/8 pass, 1 fail (exit 1) before; 8/8 pass (exit 0) after; esports `npm test` 86/86 pass. Lines: 2 removed, 2 added; cannot be halved because the assertion is one line and the test name is renamed for accuracy. No speed target.
-- **R-161 — Kanda quay vehicles performance (pending, Hosanna later).** Profile four props on the same GPU and poses; keep collisions preserved.
+- **R-161 — Kanda quay vehicles performance (claimed by codex).** Profile four props on the same GPU and poses; keep collisions preserved.
 - **R-162 — Ava free-quota reuse (pending, Hosanna later).** Only provider-confirmed exhaustion; no paid fallback.
 - **R-163 — Shy chapter keyboard and focus (buffy, claimed `[~] buffy r-163-chapters 2026-12-20T04:10Z`, claim commit `8f738ae5f`; waiting on merge).** Site [PR #61](https://github.com/shycodelix/shycodelix-site/pull/61) is open on branch `r-163/chapter-keyboard-focus` at `e3ad5d03` off main `74021526` (4 files, source +253/-7): arrow/Home/End movement between chapter links with active following focus, Enter/Space/click moves focus to the visible chapter section, scroll and hash sync never take focus, other keys pass through; sections get `tabIndex={-1}`; 2px focus rings for link and focused section; 5 new property/fake-DOM tests in `test-case-chapters.mjs` (plus `app/editorial.css` beyond the row list). Fail-before 8 tests, 3 pass, 5 fail (exit 1); pass-after 9/9 pass; site `npm test` 840 (838 pass, 1 skipped, 1 pre-existing kanda-dressing fail fixed by R-159 PR #60); eslint, typecheck, check:motion, check:design, check:components, check:craft, check:content and build:export pass. Cloud Chromium at 390 and 1440 confirmed visible rings, movement, no trap, focus into visible chapter, active follows focus and no focus theft; captures in `qa/r163/`. No speed target; +253/-7, cannot be halved; R-159 and R-165 untouched. Merge and deploy wait for Hosanna; not marked done.
 - **R-164 — Esports event filter using existing fixture data (pending, Buffy later).**
