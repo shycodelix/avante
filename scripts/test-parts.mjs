@@ -87,6 +87,7 @@ const PARTS = [
   { id: "self-develop", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-self-develop.mjs"] },
   // Shared tracker proof: fail-before/pass-after, one lock, proof required, known tools only.
   { id: "quay", command: "node", args: ["--test", "scripts/quay/test.mjs"] },
+  { id: "rain-block", command: "node", args: ["--test", "scripts/test-rain-block.mjs"] },
   { id: "tracker", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-tracker.mjs"] },
   // R-117: image generation and editing, off until a free or local lane is ready; its four invariants.
   { id: "image", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-image.mjs"] },
