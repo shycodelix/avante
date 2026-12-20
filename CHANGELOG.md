@@ -272,6 +272,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (621c146)
 - rebuild the avante engine (b6ec933)
 - rebuild the avante engine (993feb7)
 - rebuild the avante engine (057aaf0)
@@ -741,6 +742,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-164 esports event filter (6d86482)
 - queue R-168 Ava video cutover pending (2592878)
 - claim R-167 rainy block as codex (0b1f784)
 - claim R-161 quay baseline as codex (526f48f)
@@ -1024,4 +1026,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1490 commits scanned -->
+<!-- 1492 commits scanned -->
