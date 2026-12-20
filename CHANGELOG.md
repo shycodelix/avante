@@ -732,6 +732,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-163 CI run 50580861493 failing only on pre-existing R-159 test (6f17065)
 - record R-163 site PR #61 open and waiting on Hosanna (3a2cf0a)
 - claim R-163 Shy chapter keyboard and focus (8f738ae)
 - queue R-165 Kanda Blender lounge pilot pending (efe6197)
@@ -1010,4 +1011,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1471 commits scanned -->
+<!-- 1472 commits scanned -->
