@@ -12,6 +12,13 @@ import { TOOL_NAMES } from "./check-tracker.mjs";
 const row = (id, mark, needs = "—", item = "thing") =>
   `| ${id} | ${item} | shycodelix-site | \`a.js\` | \`[${mark}]\` | proof | ${needs} |`;
 
+const lockPattern = new RegExp(String.raw`^(?:run \S+|(?:${TOOL_NAMES.join("|")}) \S+ \d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z)$`);
+
+test("the heartbeat accepts locks for every registered tracker identity only", () => {
+  for (const name of TOOL_NAMES) assert.match(`${name} run-1 2026-12-20T07:12Z`, lockPattern);
+  assert.doesNotMatch("unknown run-1 2026-12-20T07:12Z", lockPattern);
+});
+
 test("the ledger on disk parses, and every row has a valid status", () => {
   const rows = parseLedger(readFileSync(LEDGER_PATH, "utf8"));
   assert.ok(rows.length >= 15, `only ${rows.length} rows`);
@@ -24,7 +31,7 @@ test("the ledger on disk parses, and every row has a valid status", () => {
       assert.ok(match, `${entry.id} is done without a SHA and a time`);
       if (match[1]) assert.ok(TOOL_NAMES.includes(match[1]), `${entry.id} names unknown tool ${match[1]}`);
     }
-    if (entry.mark === "~") assert.match(entry.statusText, /^(?:run \S+|(?:freebuff|freemilk|gemini|ava|avantev2bot|codex) \S+ \d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z)$/, `${entry.id} has an invalid lock`);
+    if (entry.mark === "~") assert.match(entry.statusText, lockPattern, `${entry.id} has an invalid lock`);
   }
 });
 
