@@ -273,6 +273,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (38a0aed)
 - rebuild the avante engine (f59c21d)
 - rebuild the avante engine (e8fc1bf)
 - rebuild the avante engine (621c146)
@@ -745,6 +746,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-164 and R-162 done in daily pass 2026-12-21 (4d334b5)
 - claim R-162 free-quota reuse (33cf16f)
 - claim R-164 esports event filter (6d86482)
 - queue R-168 Ava video cutover pending (2592878)
@@ -1030,4 +1032,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1498 commits scanned -->
+<!-- 1500 commits scanned -->
