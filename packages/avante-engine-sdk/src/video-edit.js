@@ -354,16 +354,39 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}" 
       argv: ["frame", projectId, "1", "--at", "0", "--out", `${outDir}/thumb.png`],
     });
   }
-  return { kind: request.kind, steps, note: videoDoneNote(request) };
+  return { kind: request.kind, steps, note: videoDoneNote(request, { planned: true }) };
 }
 
-/** The one line returned with a finished edit. */
-export function videoDoneNote(request, { files = [] } = {}) {
+/**
+ * Whether a finished export carries evidence that captions were burned in: a
+ * video output exists AND the clipfarm project shows caption lines (or an
+ * explicit burn-in flag). An SRT sidecar or a requested caption step is intent,
+ * not proof, so it returns false here.
+ */
+export function captionBurnInEvidence(project, files = []) {
+  const nameOf = (file) => typeof file === "string" ? file : String(file?.name || file?.path || file?.tempPath || "");
+  if (!files.some((file) => /\.(?:mp4|mov|mkv|webm|m4v)$/i.test(nameOf(file)))) return false;
+  if (!project || typeof project !== "object") return false;
+  if (project.burnedCaptions === true || project.captions_burned === true) return true;
+  const clips = Array.isArray(project.clips) ? project.clips : [];
+  return clips.some((clip) => Array.isArray(clip?.captions) && clip.captions.length > 0);
+}
+
+/**
+ * The one line returned with a finished edit. `planned` marks the prospective
+ * plan; otherwise a caption request only says "captions burned in" when the
+ * caller supplies export evidence (`captionsBurnedIn: true`). Absent evidence
+ * reports "caption burn-in not verified", never confirmed absence and never a
+ * claim that something was burned in.
+ */
+export function videoDoneNote(request, { files = [], captionsBurnedIn = false, planned = false } = {}) {
   if (!request) return "video job done";
   const args = request.args || {};
   const verb = request.kind === "captions" ? "captioned" : request.kind === "reframe" ? "reframed" : request.kind === "clip" ? "clipped" : "edited";
   const bits = [verb, `${args.clips || 1} clip${(args.clips || 1) === 1 ? "" : "s"}`];
-  if (args.captions || request.kind === "captions") bits.push("captions burned in");
+  if (args.captions || request.kind === "captions") {
+    bits.push(planned ? "captions requested" : captionsBurnedIn === true ? "captions burned in" : "caption burn-in not verified");
+  }
   bits.push(`aspect ${args.aspect || "9:16"}`);
   bits.push(`${args.quality || "balanced"} export`);
   if (args.audioCleanup) bits.push("audio cleaned + loudness normalized");
@@ -788,7 +811,7 @@ export function createVideoQueue({
         : null;
       job.outputs = written;
       job.output = written[0]?.path || "";
-      job.note = String(result.note || videoDoneNote(job.request, { files: written })).replace(/\s+/g, " ").trim();
+      job.note = String(result.note || videoDoneNote(job.request, { files: written, captionsBurnedIn: result.captionsBurnedIn === true })).replace(/\s+/g, " ").trim();
       pushLog(job, `job ${job.id} done: ${job.output}${job.note ? ` — ${job.note}` : ""}`);
       replace(job);
       notify(job);

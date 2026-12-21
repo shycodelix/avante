@@ -605,6 +605,26 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-15
 - Note: Vendored whole at commit 9f0697d, with its LICENSE and headers. AGPL-3.0-only: it runs as its own localhost process and is never linked into or copied into MIT engine code. Our only addition is avante_voice_worker.py, also AGPL.
 
+### Freebuff limit nudge components
+
+- Licence: Apache-2.0
+- Licence text: https://github.com/CodebuffAI/freebuff/blob/503f89ba972e323f738608ec6e0d9be67bb01032/LICENSE
+- Source: https://github.com/CodebuffAI/freebuff
+- Copyright: CodebuffAI/freebuff contributors
+- Modified: no
+- Added: 2026-12-21
+- Note: Whole component files at commit 503f89ba972e323f738608ec6e0d9be67bb01032 in vendor/freebuff (freebuff-limit-nudge.ts, freebuff-session.ts) with Apache-2.0 LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
+### freemilk-bridge
+
+- Licence: MIT
+- Licence text: https://github.com/keicodex/freemilk-bridge/blob/5b62c7651d9e609a70ce6b9c27ec5f5278008008/LICENSE
+- Source: https://github.com/keicodex/freemilk-bridge
+- Copyright: keicodex/freemilk-bridge contributors
+- Modified: no
+- Added: 2026-12-21
+- Note: Vendored whole at commit 5b62c7651d9e609a70ce6b9c27ec5f5278008008 in vendor/freemilk-bridge with its MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
 ### godot_voxel
 
 - Licence: MIT

@@ -13,7 +13,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
-import { VideoCancelledError, planVideoJob, videoDoneNote } from "../../packages/avante-engine-sdk/src/video-edit.js";
+import { VideoCancelledError, captionBurnInEvidence, planVideoJob, videoDoneNote } from "../../packages/avante-engine-sdk/src/video-edit.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -277,7 +277,15 @@ export function createClipfarmRunner({
       const outputSeconds = clipSecondsFromProject({ clipfarmHome, projectId, exportAll })
         ?? await probeOutputSeconds(ffprobeCommand, files, { env, cwd: work, timeoutMs });
       ctx.progress(95, "finalizing");
-      return { ok: true, outputs, note: videoDoneNote(job.request, { files: outputs }), outputSeconds };
+      const project = readProjectPlan(projectId).plan;
+      const captionsBurnedIn = captionBurnInEvidence(project, files);
+      return {
+        ok: true,
+        outputs,
+        captionsBurnedIn,
+        note: videoDoneNote(job.request, { files: outputs, captionsBurnedIn }),
+        outputSeconds,
+      };
     } catch (error) {
       if (error instanceof VideoCancelledError || ctx.isCancelled()) throw new VideoCancelledError();
       return { ok: false, error: String(error?.message || error) };
