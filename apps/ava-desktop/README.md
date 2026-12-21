@@ -8,7 +8,7 @@ installer per platform with every runtime inside it. Free and open source only.
   (OFL), the Desktop OS tokens, corner labels and motion that stays on. Windows
   draws through Direct3D 12 (wgpu, with the WARP software adapter), Linux and
   macOS through OpenGL (glow).
-- **Screens**: Chat (one endless thread with memory), Sessions, Bots, Models
+- **Screens**: Chat (one endless thread with memory), Export cut, Sessions, Bots, Models
   (picker with use hints, modes and effort, free-only route guard), Watchers &
   schedules, Connected apps, Settings.
 - **Desktop shell**: tray icon (pure-Rust KSNI on Linux, native on Windows and
@@ -37,3 +37,22 @@ Command-line modes of the app binary itself: `--doctor` prints a JSON report of
 every bundled runtime and exits non-zero on any problem; `--smoke-chat TEXT`
 runs doctor, opens the window, sends one message through the composer path,
 prints `smoke: ok ...` and exits.
+
+## Export one local cut (Linux tested)
+
+Open **Export cut**. Drop a local H.264/AAC MP4 or paste its absolute path.
+Set In and Out in source seconds (up to three decimal places). Use **Add cut**
+to define another range. Select the cut, adjust both bounds and choose a
+new file name. **Export MP4** freezes that selection and center-crops to 9:16.
+The desktop chat command `/help export cut` only shows these instructions.
+
+One worker uses the bundled FFmpeg. Completed means both streams decoded
+through the requested duration (100 ms timing tolerance) and the exact file
+was published under the Ava data folder in `exports/`. Publication requires
+hard-link support. Existing files are never replaced. Cancel stops the job.
+After an interruption, start a new export to discard abandoned staging files.
+The app does not resume or publish interrupted jobs automatically.
+
+To run the native media tests offline with the staged Linux resources,
+set `AVA_RESOURCE_DIR` to the absolute folder containing `bin/ffmpeg` and run
+`cargo test --offline -p ava-desktop -- --include-ignored --nocapture`.

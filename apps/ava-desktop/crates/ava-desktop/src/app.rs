@@ -1,7 +1,9 @@
 //! The Ava desktop window: a pure Rust egui UI (no webview, no system webkit)
-//! with the Desktop OS tokens and the six screens the brief names plus the
-//! models screen. One thread with memory, watchers, connected apps, bundled
-//! bots, and a settings screen that proves what is inside the installer.
+//! with Desktop OS tokens, local cut export, one thread with memory,
+//! watchers, connected apps, bundled bots and installer details.
+
+#[path = "cuts.rs"]
+mod cuts;
 
 use crate::process::{self, Resources, Sidecar};
 use ava_core::apps::{connect_app, disconnect_app, load_connected, load_registry, AppsRegistry, ConnectedMap};
@@ -143,6 +145,7 @@ pub fn icon_data() -> egui::IconData {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Screen {
     Chat,
+    Cuts,
     Sessions,
     Bots,
     Models,
@@ -152,8 +155,9 @@ enum Screen {
 }
 
 impl Screen {
-    const ALL: [Screen; 7] = [
+    const ALL: [Screen; 8] = [
         Screen::Chat,
+        Screen::Cuts,
         Screen::Sessions,
         Screen::Bots,
         Screen::Models,
@@ -164,6 +168,7 @@ impl Screen {
     fn title(self) -> &'static str {
         match self {
             Screen::Chat => "Chat",
+            Screen::Cuts => "Export cut",
             Screen::Sessions => "Sessions",
             Screen::Bots => "Bots",
             Screen::Models => "Models",
@@ -223,6 +228,7 @@ pub struct AvaApp {
     connected: ConnectedMap,
     settings: Settings,
     screen: Screen,
+    cuts: cuts::Cuts,
     input: String,
     toasts: Vec<Toast>,
     toast_seq: u64,
@@ -304,6 +310,7 @@ impl AvaApp {
             connected,
             settings,
             screen: Screen::Chat,
+            cuts: cuts::Cuts::default(),
             input: String::new(),
             toasts: Vec::new(),
             toast_seq: 1,
@@ -499,7 +506,8 @@ impl AvaApp {
             return;
         }
         let day = day_string(now_secs());
-        let command = trimmed == "/rules"
+        let command = ava_core::chat::export_help(&trimmed).is_some()
+            || trimmed == "/rules"
             || trimmed.starts_with("/rules ")
             || trimmed.starts_with("/remember ")
             || trimmed.starts_with("/forget ")
@@ -781,6 +789,9 @@ impl AvaApp {
             )
             .show(ctx, |ui| match self.screen {
                 Screen::Chat => self.ui_chat(ui),
+                Screen::Cuts => {
+                    egui::ScrollArea::vertical().show(ui, |ui| self.cuts.ui(ui, &self.paths, &self.res));
+                }
                 Screen::Sessions => self.ui_sessions(ui),
                 Screen::Bots => self.ui_bots(ui),
                 Screen::Models => self.ui_models(ui),
@@ -1618,3 +1629,7 @@ impl eframe::App for AvaApp {
         self.draw_ui(ctx);
     }
 }
+
+#[cfg(test)]
+#[path = "export_flow.rs"]
+mod export_flow;

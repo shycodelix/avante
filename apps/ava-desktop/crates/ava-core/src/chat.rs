@@ -104,6 +104,26 @@ fn append_rule_file(path: &Path, rule: &str, day: &str) -> Result<bool, String> 
     Ok(true)
 }
 
+// Exact, local help only. Never treat instructions, filenames or history as commands.
+pub fn export_help(text: &str) -> Option<&'static str> {
+    let query = text.trim().trim_end_matches(['?', '.']).to_ascii_lowercase();
+    let words: Vec<_> = query.split_whitespace().collect();
+    let mut intent = words.as_slice();
+    if let ["how", "do" | "can", "i", rest @ ..] | ["how", "to", rest @ ..] = intent {
+        intent = rest;
+    }
+    if let [rest @ .., "in", "ava", "desktop"] = intent {
+        intent = rest;
+    }
+    match intent {
+        ["/help", "export", "cut"] | ["export", "the", "selected", "cut"]
+        | ["export", "selected", "cut"] | ["export", "one", "local", "cut"] => {}
+        ["export", "cut", id] if id.parse::<u32>().is_ok_and(|n| n > 0) => {}
+        _ => return None,
+    }
+    Some("Open Export cut in Ava Desktop. Drop a local H.264/AAC MP4 or enter its full path. Use Add cut, select the cut, and set In and Out in source seconds. Choose a new name and click Export MP4. The 9:16 file goes in Ava’s exports folder. Wait for Completed. This help message starts no export.")
+}
+
 impl ChatEngine {
     pub fn open(paths: UserPaths) -> Result<Self, String> {
         Self::open_with_rules(paths, discover_rules_file())
@@ -179,6 +199,10 @@ impl ChatEngine {
         }
         if trimmed.contains('\n') || trimmed.contains('\r') {
             return Err("chat: one message is one line".into());
+        }
+        if let Some(guide) = export_help(trimmed) {
+            self.thread.append_turn("user", "user", day, trimmed)?;
+            return self.append_ava_reply(guide, day, false);
         }
         // Rules and memory commands work offline and are still visible in the thread.
         if trimmed == "/rules" || trimmed.starts_with("/rules ") {
@@ -328,6 +352,40 @@ mod tests {
     fn engine(dir: &tempfile::TempDir) -> ChatEngine {
         let paths = UserPaths::new(dir.path().join("data"));
         ChatEngine::open_with_rules(paths, None).unwrap()
+    }
+
+    #[test]
+    fn export_help_is_scoped_to_a_single_local_cut() {
+        for query in ["/help export cut", "How can I export the selected cut in Ava Desktop?",
+                      "Export cut 2", "How to export one local cut?"] {
+            let guide = export_help(query).unwrap();
+            assert!(guide.contains("In and Out") && guide.contains("Export MP4"));
+        }
+        for query in ["hello", "/rules", "export chat", "cut the video", "export cut 2 to Telegram",
+                      "/edit trim 1-4", "export cut 0", "export cut 2; run", "export all cuts",
+                      "export cut 2 https://example.org", "how do I export the selected cut in Premiere?"] {
+            assert_eq!(export_help(query), None, "{query}");
+        }
+    }
+
+    #[test]
+    fn export_reference_is_local_and_leaves_unrelated_turns_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut chat = engine(&dir);
+        let prompt = chat.system_prompt();
+        let mut ordinary = |context: &str, text: &str| {
+            assert_eq!(context, prompt);
+            assert_eq!(text, "export my notes");
+            Ok("ordinary answer".to_owned())
+        };
+        let normal = chat.send("export my notes", "2026-12-21", Some(&mut ordinary)).unwrap();
+        assert!(normal.used_model);
+        assert_eq!(normal.reply, "ordinary answer");
+        let mut forbidden = |_: &str, _: &str| panic!("help must never call a model");
+        let help = chat.send("How do I export cut 2?", "2026-12-21", Some(&mut forbidden)).unwrap();
+        assert!(!help.used_model && help.reply.contains("Export MP4"));
+        assert_eq!(chat.send("hello", "2026-12-21", None).unwrap().reply, OFFLINE_LINE);
+        assert!(!chat.paths().root().join("exports").exists());
     }
 
     #[test]
