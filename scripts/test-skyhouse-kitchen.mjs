@@ -4,17 +4,19 @@ import {readFileSync} from "node:fs";
 
 const bytes = readFileSync(new URL("../public/assets/skyhouse/prep.glb", import.meta.url));
 const glb = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)));
-test("one self-contained kitchen draw, at most 5k triangles and 900 KiB", () => {
+test("one self-contained kitchen draw, at most 5k triangles and 480 KiB", () => {
   assert.equal(bytes.toString("ascii", 0, 4), "glTF");
   assert.equal(bytes.readUInt32LE(8), bytes.length);
-  assert.ok(bytes.length <= 900 * 1024);
+  assert.ok(bytes.length <= 480 * 1024);
   assert.equal(glb.meshes.length, 1);
   assert.equal(glb.meshes[0].primitives.length, 1);
   const [mesh] = glb.meshes[0].primitives;
   assert.ok(glb.accessors[mesh.indices].count <= 15000);
   const m = glb.materials[mesh.material], p = m.pbrMetallicRoughness;
-  const maps = [p.baseColorTexture, p.metallicRoughnessTexture, m.normalTexture, m.emissiveTexture];
-  assert.equal(new Set(maps.map(t => glb.textures[t.index].source)).size, 4);
+  assert.ok(m.extensions.KHR_materials_unlit);
+  assert.ok(mesh.attributes.COLOR_0 != null);
+  assert.equal(glb.images.length, 1);
+  assert.equal(glb.textures[p.baseColorTexture.index].source, 0);
   assert.ok(glb.images.every(i => i.mimeType === "image/png" && i.bufferView != null && !i.uri));
   assert.ok(glb.buffers.every(b => !b.uri));
 });

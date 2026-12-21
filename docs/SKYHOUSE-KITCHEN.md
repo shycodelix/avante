@@ -11,12 +11,18 @@ digest of the shipped copy.
     node --test scripts/test-skyhouse-kitchen.mjs
     node scripts/check-licences.mjs
 
-Use one atlas material for the 2.90 m run. Keep glaze relief in tangent
-space and roughness in the green channel of the separate finish map.
-Bake the existing strip's warm spill into emission and signed-distance
+Use one atlas material for the 2.90 m run. For editable source maps,
+append `--maps` after an output filename in a scratch folder. The normal
+map holds tangent-space glaze relief. The separate finish map holds
+roughness in green. The Blender process evaluates the fixed light from
+these fields, then exports a single 1024 × 512 PNG with vertex bounce
+and KHR_materials_unlit. No view-dependent gloss or live shadow pass.
+The first four-texture PBR trial raised the 390 px prep-view median
+from 50.1 ms to 166.6 ms on SwiftShader. Do not use that trial GLB.
+Bake the existing strip's warm spill into the atlas and distance-based
 contact shading into the stone. The 31 × 49 cm board sits on the 964 mm
 surface. Keep all prep tools between the sink and the oven. The loader
-must exclude this material from static flattening, clean up late loads,
+must exclude this material from a second lighting bake, clean up late loads,
 and leave the original appliances usable even on a missing GLB. No new
 interactive target, simulation step, light or collision body.
 

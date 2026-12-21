@@ -12,7 +12,7 @@ output.parent.mkdir(parents=True, exist_ok=True)
 work = tempfile.TemporaryDirectory()
 # One UV set, in pixels from the bottom left, with gutters between materials.
 regions = {"tile": (8, 8, 1008, 224), "stone": (8, 248, 752, 208),
-           "wood": (776, 248, 240, 208)}
+           "wood": (776, 248, 240, 98), "board": (776, 358, 240, 98)}
 color, glow, normal, finish = [np.zeros((512, 1024, 3)) for _ in range(4)]
 normal[:] = (128, 128, 255)
 finish[:, :, 1] = 160
@@ -66,9 +66,16 @@ stone = ao*(.94-.14*np.exp(-abs(vein)*16)+.025*vein)
 coat("stone", stone[..., None]*[213, 198, 178], 131+vein*10,
      (ao*np.clip(1-3*(v-.52)**2, 0, 1))[..., None]*[145, 110, 73])
 u, v = grid("wood")
-grain = 120*u+4*np.sin(4*v+9*u)+1.4*np.sin(22*u+3*v)
-wood = .87+.06*np.cos(grain)+.055*np.sin(grain*2.3)+.03*np.sin(grain*4)
+grain = 120*u+2*np.sin(3*v+9*u)+1.4*np.sin(22*u+3*v)
+wood = .80+.04*np.cos(grain)+.055*np.sin(grain*2.3)+.03*np.sin(grain*4)
 coat("wood", wood[..., None]*[175, 105, 59], 152+12*np.cos(grain))
+# A separate UV island for the board keeps small contact shadows local.
+x, z = -7.965-.31*v, 1.915-.49*u
+fruit = np.exp(-((x+8.20)**2+(z-1.586)**2)/.0017)
+slice_edge = np.hypot(x+8.155, z-1.736)-.041
+blade = np.hypot(x+8.037, np.maximum(abs(z-1.67)-.13, 0))
+contact = 1.14-.68*fruit-.5*np.exp(-np.maximum(slice_edge, 0)*80)-.48*np.exp(-blade*50)
+coat("board", (wood*contact)[..., None]*[204, 134, 82], 166)
 for i, (name, rgb, rough, metallic) in enumerate([
     ("ivory", "ede1c3", 76, 0), ("ink", "162c31", 95, 0), ("oil", "404621", 56, 0),
     ("sesame", "682e17", 85, 0), ("brass", "d89e58", 88, 180), ("steel", "a8b4af", 77, 169),
@@ -83,34 +90,35 @@ mat = bpy.data.materials.new("Arita | glaze, walnut and honed stone")
 mat.use_nodes = True
 mat.use_backface_culling = True
 nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
-bsdf = nodes.get("Principled BSDF")
-
-
-def atlas(name, array, data=False):
+# Evaluate fixed strip highlights from the tangent normal and roughness
+# fields offline. Keep source maps next to the GLB on request. Only a
+# single lit colour texture and per-corner shading travel to the browser.
+def write_map(name, array, path):
     img = bpy.data.images.new(name, 1024, 512, alpha=False, is_data=True)
     rgba = np.ones((512, 1024, 4), dtype=np.float32)
     rgba[:, :, :3] = np.clip(np.rint(array), 0, 255)/255
     img.pixels.foreach_set(rgba.ravel())
-    img.filepath_raw = str(Path(work.name)/(name+".png"))
+    img.filepath_raw = str(path)
     img.file_format = 'PNG'
     img.save()
-    tex = nodes.new("ShaderNodeTexImage")
-    tex.image = bpy.data.images.load(img.filepath_raw)
-    if data:
-        tex.image.colorspace_settings.name = "Non-Color"
-    return tex.outputs[0]
 
 
-link(atlas("base", color), bsdf.inputs["Base Color"])
-link(atlas("strip", glow), bsdf.inputs["Emission Color"])
-bsdf.inputs["Emission Strength"].default_value = 1
-split = nodes.new("ShaderNodeSeparateColor")
-link(atlas("finish", finish, True), split.inputs[0])
-link(split.outputs[1], bsdf.inputs["Roughness"])
-link(split.outputs[2], bsdf.inputs["Metallic"])
-n = nodes.new("ShaderNodeNormalMap")
-link(atlas("relief", normal, True), n.inputs["Color"])
-link(n.outputs[0], bsdf.inputs["Normal"])
+if "--maps" in sys.argv:
+    write_map("relief", normal, output.with_suffix(".normal.png"))
+    write_map("finish", finish, output.with_suffix(".finish.png"))
+nx, ny = (normal[..., 0]-128)/127, (normal[..., 1]-128)/127
+roughness = finish[..., 1]/255
+highlight = (1-roughness)**2 * np.exp(-((ny-.19)**2+nx**2)*30)
+lit = color*(1+.38*ny[..., None]) + highlight[..., None]*[71, 59, 45]
+lit = np.hypot(lit, glow*[.95, .87, .78])
+path = Path(work.name)/"porcelain.png"
+write_map("porcelain", lit, path)
+nodes.clear()
+tex = nodes.new("ShaderNodeTexImage")
+tex.image = bpy.data.images.load(str(path))
+unlit = nodes.new("ShaderNodeBackground")
+link(tex.outputs[0], unlit.inputs[0])
+link(unlit.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs[0])
 
 # Authored in room metres (x, height, z). Blender Z-up, glTF Y-up.
 def part(surface, x, y, z, w, h, d, radius=0, lean=0):
@@ -131,9 +139,9 @@ def part(surface, x, y, z, w, h, d, radius=0, lean=0):
         for idx in face.loop_indices:
             vx, vy, vz = mesh.vertices[mesh.loops[idx].vertex_index].co
             s, t = .5+vy/d, .5+vz/h
-            if surface == "stone" or (surface == "wood" and abs(face.normal.z) > .7):
+            if surface == "stone" or (surface == "board" and abs(face.normal.z) > .7):
                 t = .5-vx/w
-            if surface in ("wood", "tile", "stone"):
+            if surface in ("wood", "tile", "stone", "board"):
                 if surface == "wood" and abs(face.normal.y) > .7:
                     s = .5+vx/w
             else:
@@ -178,8 +186,8 @@ for x, z, m, h in [(-8.51, 1.91, "oil", .22), (-8.55, 2.09, "sesame", .155)]:
     pot(m, x, .964+h, z, .043, .032, .38)
     pot(m, x, .996+h, z, .016, .048)
     pot("brass", x, 1.044+h, z, .018, .027)
-    pot("ivory", x, .997, z, .044, .089)
-    box("rust", x+.044, 1.04, z, .002, .054, .015)
+    pot("ivory", x, .997, z, .045, .089)
+    box("rust", x+.046, 1.04, z, .002, .054, .015)
 pot("ivory", -8.52, .964, 1.27, .067, .176)
 pot("sage", -8.52, 1.104, 1.27, .068, .018)
 pot("ink", -8.52, 1.14, 1.27, .061, .001)
@@ -198,7 +206,7 @@ for i in range(3):
     box("ivory", -8.41, .971+i*.014, 1.55+.006*i, .15, .014, .17, .006)
 for z in (1.60, 1.613):
     box("rust", -8.41, 1.006, z, .145, .002, .006)
-box("wood", -8.12, .982, 1.67, .31, .036, .49, .013)
+box("board", -8.12, .982, 1.67, .31, .036, .49, .013)
 for z in (1.452, 1.888):
     box("edge", -8.12, 1.0, z, .27, .001, .004)
 oval("yuzu", -8.20, 1.045, 1.586, .097, .091, .101)
@@ -221,5 +229,13 @@ obj.name = "Kanda | west prep run"
 bpy.context.scene.cursor.location = (0, 0, 0)
 bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-bpy.ops.export_scene.gltf(filepath=str(output), export_format='GLB', export_image_format='AUTO',
+# Leave the texture at native resolution. Bake the fixed key and bounce
+# into vertex colour, retaining the curved silhouettes of the tools.
+mesh = obj.data
+light = mesh.color_attributes.new(name="Bounce", type='BYTE_COLOR', domain='CORNER')
+for idx, corner in enumerate(mesh.corner_normals):
+    x, y, z = corner.vector
+    fill = .36+.64*max(0, x*.58-y*.34+z*.75)
+    light.data[idx].color = (fill, fill*.96, fill*.91, 1)
+bpy.ops.export_scene.gltf(export_normals=False, export_vertex_color='ACTIVE', filepath=str(output), export_format='GLB', export_image_format='AUTO',
                           export_copyright="2026 Shycodelix and Avante contributors (MIT)")
