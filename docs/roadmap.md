@@ -62,6 +62,10 @@ No item here merges or redoes PR #59.
 - **R-173 — Shy Work in-row preview**. Engine #28 6179ebf26 and Shy #67 7c168d093 merged. Six production Work checks and four Lab flows passed.
 - **R-174 — Ava free allowance messages**. Merged Engine #29 daed6d4d0 and Shy #68 3dcaa9d49. Confirmed zero alone gets the daily reset. Production HTTP guards verified.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
+- **R-180 — Bundle whisper.cpp `whisper-cli` in the Ava desktop installer.** Queue only; no claim. MIT, `ggml-org/whisper.cpp` pin `c331e9ca30b539cb5104150cabd654b6d6cd011c`; closes the missing local caption binary in the clean installer; proof is `scripts/test-ava-desktop-whisper.mjs`. No speed target. Missing here: `whisper-cli`, `ffmpeg`, `cmake`; skipped.
+- **R-181 — Optional local OCR lane with Tesseract for screenshots and image artifacts.** Queue only; no claim. Apache-2.0, `tesseract-ocr/tesseract` pin `fd17c671c51d6f752f5497345b8cd789297042a6`; closes unreadable text in images, canvas and screenshots; proof is `scripts/test-ava-ocr.mjs`. No speed target. Missing here: `tesseract` binary and language data; skipped.
+- **R-182 — Verify desktop update installers with a pinned minisign signature.** Done by buffy; fix `ab6abd747`; `minisign-verify` 0.3.2 MIT, bad/missing signatures never replace the current build; test 1/1. ISC, `jedisct1/minisign` pin `96eba7c33b85d3861f8a2be532ec8dca65c382b7`; closes the unsigned update download path; proof is `scripts/test-ava-desktop-update-signature.mjs`. No speed target.
+- **R-183 — Keep the /rules chat reply one line so rules reach the prompt and the thread stays valid.** Overtaken by Hosh PR #33 merged as `e441c0e8`; our fix `adc92661a` dropped on rebase, nothing of R-183 still needed; R-183 part of PR #32 can be dropped.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
