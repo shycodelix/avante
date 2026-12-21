@@ -16,7 +16,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { VENDOR_PARTS, isPartEnabled, partById, readPartFile } from "../packages/avante-engine/src/parts/vendor-parts.js";
-import { readRegistry, verifyRepo } from "./vendor-agents.mjs";
+import { readRegistry, vendorRepo, verifyRepo } from "./vendor-agents.mjs";
 
 const ROOT = process.cwd();
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
@@ -41,6 +41,14 @@ test("each absorbed part is whole, licensed and stamped in the vendor registry",
     assert.equal(entry.commit, part.commit);
     assert.equal(entry.folder, part.folder);
     assert.equal(entry.licence, part.licence);
+    if (part.id === "freebuff") {
+      assert.equal(entry.scope, "component", "freebuff is component-scoped so the vendor workflow does not whole-vendor it");
+      assert.throws(
+        () => vendorRepo({ entry, source: "/nonexistent" }),
+        /component-scoped/,
+        "vendorRepo refuses to replace the component manifest",
+      );
+    }
     assert.deepEqual(verifyRepo({ root: ROOT, entry }), [], `${part.id} matches its pinned manifest`);
     const licence = readFileSync(join(ROOT, part.folder, "LICENSE"));
     assert.equal(sha256(licence), entry.licenseSha256, `${part.id} keeps its own LICENSE`);

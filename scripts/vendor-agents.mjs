@@ -93,6 +93,7 @@ export function validateVendorRegistry(doc) {
     if (typeof entry.branch !== "string" || !entry.branch.trim()) throw new Error(`${where} has no branch`);
     if (!/^[0-9a-f]{40}$/.test(entry.commit || "")) throw new Error(`${where} needs a full 40-character commit`);
     if (entry.folder !== `vendor/${entry.name}`) throw new Error(`${where} folder must be vendor/${entry.name}`);
+    if (entry.scope !== undefined && entry.scope !== "component") throw new Error(`${where} scope must be "component" when present`);
     if (folders.has(entry.folder)) throw new Error(`${where} repeats folder ${entry.folder}`);
     folders.add(entry.folder);
     if (!isWholeVendorAbsorbLicence(entry.licence)) {
@@ -113,8 +114,9 @@ export function validateVendorRegistry(doc) {
 
 /** Copy one checkout whole into its vendor folder and stamp the manifest. */
 export function vendorRepo({ root = ROOT, entry, source, registry = null } = {}) {
-  if (!source) throw new Error(`vendor-agents: a checkout for ${entry.name} is required`);
   validateVendorRegistry({ repos: [entry] });
+  if (entry.scope === "component") throw new Error(`vendor-agents: ${entry.name} is component-scoped; keeping its tracked component manifest instead of whole-vendoring`);
+  if (!source) throw new Error(`vendor-agents: a checkout for ${entry.name} is required`);
   const target = join(root, entry.folder);
   rmSync(target, { recursive: true, force: true });
   mkdirSync(dirname(target), { recursive: true });
@@ -218,6 +220,10 @@ export function main(argv = process.argv.slice(2), { root = ROOT } = {}) {
   if (argv.includes("--clone") || fromAt >= 0) {
     const base = fromAt >= 0 ? resolve(argv[fromAt + 1]) : null;
     for (const entry of entries) {
+      if (entry.scope === "component") {
+        console.log(`vendor-agents: ${entry.name} -> ${entry.folder} (component-scoped, tracked manifest kept)`);
+        continue;
+      }
       const cloned = !base;
       const source = base ? join(base, entry.name) : cloneAt(entry.repo, entry.commit);
       if (base && !existsSync(source)) {
