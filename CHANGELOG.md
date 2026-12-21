@@ -2,10 +2,11 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## v0.4.0
+## Unreleased
 
 ### Features
 
+- verify update installers with a pinned minisign key (R-182) (7031b61)
 - reuse provider-confirmed daily free-quota exhaustion until UTC reset (R-162) (65dbfd2)
 - editor keyboard shortcuts J/K/L I/O Space Cmd/Ctrl+E (R-013 #43) (879670e)
 - EDL diff and bounded undo/redo over real clip plans (R-013 #39) (c9c844b)
@@ -274,6 +275,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1b29042)
+- rebuild the avante engine (012b869)
 - rebuild the avante engine (bc93c66)
 - rebuild the avante engine (5e812e8)
 - rebuild the avante engine (4f18422)
@@ -769,6 +772,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- rebase R-182 onto master and record R-183 overtaken by e441c0e8 (2e5e538)
 - finish R-176 by hosanna (f0e0b8c)
 - record Ava Desktop rules journal repair (dd6c9b3)
 - claim R-176 by hosanna (c27b28e)
@@ -1062,4 +1066,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1571 commits scanned -->
+<!-- 1575 commits scanned -->
