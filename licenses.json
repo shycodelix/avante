@@ -460,6 +460,18 @@
       "note": "Local caption conversion and worker adapted into whisper.js, scripts/whisper-worker.mjs and skills/absorbed/whisper/SKILL.md; no model weights."
     },
     {
+      "id": "minisign-verify",
+      "name": "minisign-verify",
+      "kind": "libraries",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/jedisct1/rust-minisign-verify/blob/0.3.2/LICENSE",
+      "source": "https://github.com/jedisct1/rust-minisign-verify",
+      "copyright": "Frank Denis",
+      "modified": false,
+      "added": "2026-12-21",
+      "note": "Desktop update installer signature verification (crate 0.3.2, MIT, zero dependencies)."
+    },
+    {
       "id": "mengto-skills",
       "name": "MengTo/Skills",
       "kind": "skills",

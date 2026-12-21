@@ -6,6 +6,61 @@
 //! pure decisions, tested here without a network.
 
 use serde::Deserialize;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+/// The build pins the update public key at compile time, never in the repo.
+/// A build with no pinned key refuses updates instead of trusting a download.
+pub fn pinned_update_public_key() -> Result<String, String> {
+    match option_env!("AVA_DESKTOP_UPDATE_PUBLIC_KEY") {
+        Some(key) if !key.trim().is_empty() => Ok(key.trim().to_string()),
+        _ => Err("no update signing key is pinned in this build".into()),
+    }
+}
+
+/// Verify a downloaded installer against a pinned minisign public key. The
+/// signature and key must parse, and the signature must match the new bytes.
+pub fn verify_update_signature(public_key: &str, signature: &str, installer: &[u8]) -> Result<(), String> {
+    if public_key.trim().is_empty() {
+        return Err("no update public key is pinned".into());
+    }
+    if signature.trim().is_empty() {
+        return Err("update signature is missing".into());
+    }
+    let key = minisign_verify::PublicKey::from_base64(public_key.trim())
+        .map_err(|e| format!("update public key is invalid: {e}"))?;
+    let sig = minisign_verify::Signature::decode(signature)
+        .map_err(|e| format!("update signature is invalid: {e}"))?;
+    key.verify(installer, &sig, false)
+        .map_err(|e| format!("update signature rejected: {e}"))
+}
+
+/// Verify before rename or update.json. On a bad or missing signature the
+/// downloaded file stays untouched and any current installer and update.json
+/// are left exactly as they were.
+pub fn accept_update(
+    updates_dir: &Path,
+    name: &str,
+    version: &str,
+    downloaded: &Path,
+    signature: &str,
+    public_key: &str,
+) -> Result<PathBuf, String> {
+    let bytes = fs::read(downloaded).map_err(|e| format!("cannot read the downloaded update: {e}"))?;
+    verify_update_signature(public_key, signature, &bytes)?;
+    fs::create_dir_all(updates_dir).map_err(|e| format!("cannot create the updates folder: {e}"))?;
+    let dest = updates_dir.join(name);
+    fs::rename(downloaded, &dest).map_err(|e| format!("cannot finish the update: {e}"))?;
+    let update_json = updates_dir.join("update.json");
+    let body = format!(
+        "{{\"version\":\"{}\",\"asset\":\"{}\",\"path\":\"{}\"}}\n",
+        version,
+        name,
+        dest.display()
+    );
+    fs::write(&update_json, body).map_err(|e| format!("cannot record the update: {e}"))?;
+    Ok(dest)
+}
 
 /// One asset of a GitHub release.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
