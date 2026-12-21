@@ -934,7 +934,7 @@ pub fn check_for_update(res: &Resources, data: &UserPaths, current: &str) -> Upd
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ava_core::models::{load_fcc, route_guard_with};
+    use ava_core::models::load_fcc;
 
     #[test]
     fn the_install_layout_resolves_every_tool_inside_the_root_when_variables_are_set() {
