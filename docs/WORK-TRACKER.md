@@ -455,3 +455,7 @@ the same item.
 ## 2026-12-22 06:06 Manila pass (Buffy)
 
 R-181 local OCR lane: engine `packages/avante-engine-sdk/src/ocr.js` plus browse tool, worker op and CLI `--ocr`; test-ava-ocr/test-ava-browse 28 pass, 1 skipped (Playwright absent), source bytes unchanged, missing binary one line. R-200 Kanda curb bollards: engine `streetBollards` + site `rain-scene.js` + tests; lane harness 107/47982->107/48126 at 390 and 107/48402->107/48546 at 1440 (+144 tris, 0 draws). R-201 wet turn scrub: site `vehicles.js` + INV10 fail-before 16.589==16.589, pass-after 11/11. R-202 absorbed ascii-magic-art (MIT) in site Image Lab (`lib/ascii-look.js`, vendor copy with LICENSE+provenance), test 3/3. R-180 skipped this turn: no whisper-cli/ffmpeg/cmake/container build; not closed. PR #79 still open, left open; CI swap not on main. R-186/R-195 untouched. No speed target.
+
+## R-207 — Kanda first drivable arcade coupe (pending)
+
+One fictional coupe on an opt-in Kanda practice loop, using Avante’s fixed-step vehicle solver. Use Wangan Midnight Maximum Tune 6RR as a feel reference only: strong straight-line pull, predictable high-speed steering, recoverable slides and a power-versus-grip tuning choice. Independently author the name, silhouette, tuning, track and audio; no extracted or renamed source assets, source code or tuning tables. Verify desktop/touch entry, driving, restart, and exact return; exercise signed reverse, collision and equal-tick replay. Leave Lantern Lane and R-204/R-205 files untouched; no speed target.

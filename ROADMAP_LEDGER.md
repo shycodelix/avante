@@ -255,6 +255,7 @@ the live read, not an intention.
 | R-204 | Kanda Afterlight next visible detail: seeded curb menu boards | shycodelix/avante + shycodelix/shycodelix-site | `packages/avante-engine/src/street-dressing.js`, `lib/penthouse/rain-scene.js`, `scripts/test-street-dressing.mjs`, `scripts/test-storefront-diners.mjs` | `[~] buffy 20261222-0702 2026-12-21T23:10Z` | Claimed 2026-12-21T23:10Z. Add four seeded deterministic A-frame menu boards at the lane edges, original procedural blocks (CC0) using existing walnut/rail materials only, batched with no new asset, material, light or draw. Licence/provenance checked: no third-party asset; existing repo geometry and CC0 materials only. Keep lane harness draw/triangle numbers before and after at 390 and 1440; no visual pass claim; no speed target. | — |
 | R-205 | Handling: damaged cars steer less; fresh handling stays exact | shycodelix/shycodelix-site | `lib/world/vehicles.js`, `scripts/test-world-vehicles.mjs` | `[~] buffy 20261222-0702 2026-12-21T23:10Z` | Claimed 2026-12-21T23:10Z. Bounded physics step: damage reduces steering grip by `DAMAGE_GRIP * damage`; damage 0 leaves every existing number exact. Test fails before and passes after; INV1-INV10 guard the rest. Licence/provenance checked: original code, no asset. R-195 untouched. No speed target. | — |
 | R-206 | Engine CI green: correct the Freebuff component manifest | shycodelix/avante | `registry/vendor-repos.json` | `[~] buffy 20261222-0702 2026-12-21T23:10Z` | Claimed 2026-12-21T23:10Z. Cause: the freebuff registry entry carried the whole upstream manifest (2676 files, 59857757 bytes) while `vendor/freebuff` has the four component-scoped files vendored by f8ac8faaf (two component files + LICENSE + AVANTE-PROVENANCE.md); `test-absorb-parts` correctly rejected the mismatch. Fix the registry entry only (4 files, 82038 bytes, note says component-scoped), do not edit `vendor/` and do not weaken the check. Licence/provenance checked: Apache-2.0 LICENSE sha256 unchanged, commit pin unchanged. No speed target. | — |
+| R-207 | Kanda first drivable arcade coupe | Engine + Shy | Opt-in Kanda practice loop, original car and independent tuning | `[ ]` | One fictional coupe on an opt-in Kanda practice loop, using Avante’s fixed-step vehicle solver. Use Wangan Midnight Maximum Tune 6RR as a feel reference only: strong straight-line pull, predictable high-speed steering, recoverable slides and a power-versus-grip tuning choice. Independently author the name, silhouette, tuning, track and audio; no extracted or renamed source assets, source code or tuning tables. Verify desktop/touch entry, driving, restart, and exact return; exercise signed reverse, collision and equal-tick replay. Leave Lantern Lane and R-204/R-205 files untouched; no speed target. | — |
 
 ## Next Queue
 
@@ -295,6 +296,8 @@ the table above, not from this list.
   licence row per asset in the absorb ledger. Targets stay 35 fps at 390 and
   60 fps at 1440, with no downscale and no reduced-motion setting. Every absorbed
   part stays whole in its own folder and keeps its own licence.
+
+- R-207 — First drivable Kanda coupe; prove the isolated playable slice before a roster expansion.
 
 ## Log
 
