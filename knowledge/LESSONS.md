@@ -83,3 +83,10 @@ trap: Three ShapeGeometry UVs are in local shape coordinates, not normalized. Re
 check: node --test scripts/test-rain-look.mjs; node scripts/rain-block-browser.mjs with the local exact export at 390 and 1440.
 proof: https://github.com/shycodelix/shycodelix-site/pull/77 ; https://github.com/shycodelix/shycodelix-site/actions/runs/50855636505
 status: live
+
+## k-0012
+module: scripts/dispatch-consumers.mjs
+trap: A source merge can carry the new raw module while its derived manifest still lists the previous hash. A consumer must pin the authoritative manifest revision whose raw digest matches its fresh build, not assume the source merge is the release pin.
+check: Rebuild under the resolved pin using the consumer script; compare the authoritative manifest, consumer stamp and deployed raw bytes without weakening parity.
+proof: https://github.com/shycodelix/avante/pull/35 ; https://github.com/shycodelix/shycodelix-site/actions/runs/50865450937 ; https://github.com/shycodelix/shycodelix-site/actions/runs/50871281867
+status: live
