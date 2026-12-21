@@ -70,6 +70,7 @@ No item here merges or redoes PR #59.
 - **R-181 — Optional local OCR lane with Tesseract for screenshots and image artifacts.** Queue only; no claim. Apache-2.0, `tesseract-ocr/tesseract` pin `fd17c671c51d6f752f5497345b8cd789297042a6`; closes unreadable text in images, canvas and screenshots; proof is `scripts/test-ava-ocr.mjs`. No speed target. Missing here: `tesseract` binary and language data; skipped.
 - **R-182 — Verify desktop update installers with a pinned minisign signature.** Done by buffy; fix `ab6abd747`; `minisign-verify` 0.3.2 MIT, bad/missing signatures never replace the current build; test 1/1. ISC, `jedisct1/minisign` pin `96eba7c33b85d3861f8a2be532ec8dca65c382b7`; closes the unsigned update download path; proof is `scripts/test-ava-desktop-update-signature.mjs`. No speed target.
 - **R-183 — Keep the /rules chat reply one line so the rules file reaches the prompt and the thread stays valid.** Done by buffy; fix `adc92661a`; product bug in `chat.rs`; named property test 1/1 and ava-core 49/49. Product bug in `chat.rs`; proof is the named Rust property test.
+- **R-184 — Streamer Room and Kanda lounge frame rate.** Claimed by buffy `2026-12-21T06:45Z`; one measured pass: merge static geometry, bake static light, share materials, then lower-poly styling; targets 35 fps at 390 and 60 fps at 1440 on the same harness; no downscale, no reduced motion, no renderer switch; proof includes draw-call guard `scripts/test-room-perf.mjs` and captures in `qa/r184/`. No speed claim until measured.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
