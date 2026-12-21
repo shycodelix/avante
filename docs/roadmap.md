@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T16:29Z — R-186 done — last commit `888ed130b`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-21T07:11Z — R-176 done, Ava Desktop /rules journal — last commit `e441c0e84`
+- `hosanna` — last seen 2026-12-21T16:42Z — claimed R-187, Lantern Lane director blockout — last reviewed commit `4c12518e7`
 
 ## Swarm pass 2026-12-19 (done)
 
