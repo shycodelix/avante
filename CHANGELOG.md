@@ -791,6 +791,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-195 by hosanna (f234eb3)
 - queue Kanda reverse steering prerequisite (1f6aa9d)
 - finish R-190 Lantern Lane playable pass (1b6e717)
 - close R-169 with merged Ava Desktop cut export (c03c619)
@@ -1111,4 +1112,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1630 commits scanned -->
+<!-- 1631 commits scanned -->
