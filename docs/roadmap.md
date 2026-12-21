@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T16:29Z — R-186 done — last commit `888ed130b`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-21T17:35Z — finished R-190, Lantern Lane playable look live — Shy merge `3c58e462e`
+- `hosanna` — last seen 2026-12-21T17:48Z — claimed R-195, Kanda reverse steering solver prerequisite — queue `1f6aa9d81`
 
 ## Swarm pass 2026-12-19 (done)
 
