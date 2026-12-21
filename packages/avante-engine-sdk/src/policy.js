@@ -368,3 +368,14 @@ export function modelListReply(policy, { current = null, statusLines = [] } = {}
   const extra = (Array.isArray(statusLines) ? statusLines : [statusLines]).filter(Boolean).map(String);
   return [...lines, ...extra].join("\n");
 }
+
+/** Explain an unsuccessful free-only turn. A 429 alone gives no reset time. */
+export function freeAllowanceMessage(attempts) {
+  if (freeQuotaConfirmed(attempts)) {
+    return "No model answered. OpenRouter’s daily free request limit is exhausted. It resets at 00:00 UTC.";
+  }
+  if (attempts.some(attempt => attempt.status === 429)) {
+    return "No free lane answered. Requests were temporarily rate-limited. Please try again later.";
+  }
+  return "No model answered. No verified free lane is available right now. Please try again later.";
+}

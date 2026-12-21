@@ -9,7 +9,7 @@ import {
   DEFAULT_POLICY, MODES, EFFORTS, LEGACY_MODES, validatePolicy, findLane, laneFor,
   classifyTask, namedFileCount, laneAllows, effortFor, stepsFor, checkLaneFor,
   loopDetected, pickLane, formatPick, parseModelCommand, modelListReply,
-  DAILY_FREE_QUOTA_STATUS, nextFreeQuotaReset, freeQuotaConfirmed,
+  DAILY_FREE_QUOTA_STATUS, nextFreeQuotaReset, freeQuotaConfirmed, freeAllowanceMessage,
 } from "../packages/avante-engine-sdk/src/policy.js";
 
 const registry = JSON.parse(readFileSync(new URL("../registry/models.json", import.meta.url), "utf8"));
@@ -108,4 +108,15 @@ test("two failed attempts are a loop, and the list shows every enabled lane", ()
   assert.equal(loopDetected([{ ok: false }, { ok: true }]), false);
   const list = modelListReply(registry, { current: "z-ai/glm-5.4" });
   assert.match(list, /^\* z-ai\/glm-5\.4 — code-lead — free$/m);
+});
+
+test("free allowance reports distinguish a daily counter from rate limits and outages", () => {
+  const limited = {status:429};
+  for (const status of [0, 402, 503, "cooling", "429", undefined]) {
+    assert.doesNotMatch(freeAllowanceMessage([{status}]), /reset|rate.limited/i);
+    const mixed = freeAllowanceMessage([limited, {status}]);
+    assert.match(mixed, /temporarily rate.limited/i);
+    assert.doesNotMatch(mixed, /reset|00:00/i);
+  }
+  assert.match(freeAllowanceMessage([limited, {status:DAILY_FREE_QUOTA_STATUS}]), /resets at 00:00 UTC/);
 });

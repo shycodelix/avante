@@ -83,7 +83,7 @@
     "src/plugins/reasoning-effort-router.js": "0b396706e1c9f0e9c9cae9a2fcc83b9e7fef953c7e45a04f9f2b9fd6b8e66e26",
     "src/plugins/system-prompt-rewriter.js": "24fc913293e315f6e14fbf040d84e27e5bceaef7b84e7f4c2cd026d534fdfa1c",
     "src/plugins/tool-call-leak-guard.js": "dcb66cf38b525f0cf4c484fc7cc37ccacf86968c4fd16ffbb86a6423b27b34ec",
-    "src/policy.js": "64095ca8b2b2f67ea613ac0fc9fc35899aefdb4b3d85544fa6c5ecae1d2b4276",
+    "src/policy.js": "7fb24d07e995379f4f621003b077bf2c36afc7d7f05048e070d16db91ee62acf",
     "src/procgen.js": "2b9e00b4166e3fe70a9ee13c0d176fcc0ab8783aef2ad80245afff2b115f404d",
     "src/projects.js": "699bedac13e5ebb47cbc68624d4cc535ed5ffafadd904ab76a2bad29b2d89418",
     "src/proposal-tools.js": "0bf09f10ae0552d6738af1171bc40bd75147c225ac2c34fca761b11f604d5673",
