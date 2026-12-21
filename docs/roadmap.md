@@ -1540,6 +1540,10 @@ test lines (SDK zero-tail, embedded zero-tail and context compressor zero-tail).
   PR #20 fix (+3/−2 in each compaction file) cannot be halved without bringing
   back the `slice(-0)` bug. Needs from Andy: `--`.
 
+## Raw wasm boot 2026-12-21
+
+- **R-174 — Boot the raw wasm module for real (buffy, owner: this chat, claimed `[~]` `2026-12-21T05:40Z`).** Owner: this chat (buffy). Fix every `WebAssembly.instantiate(bytes, {})` call site that reads `.exports` on the `{module, instance}` result — avante SDK `packages/avante-engine-sdk/src/engine.js`, the embedded SDK copy, the site vendored copy `packages/avante-engine/src/engine.js` and any other call site. Keep the boot path otherwise unchanged. Prove the raw wasm backend is the one in use (`av_init` runs once), the JS mirror fallback still works, and report the fetched wasm bytes and their share of the page load. Leave R-165/PR #66, R-166, R-167, R-168, PR #59, Clipfarm and any renderer switch alone; do not remove avante `public/avante/pkg/`.
+
 ## Earlier passes
 
 See `ROADMAP_LEDGER.md` for the full R-001 … R-099 record.
