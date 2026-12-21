@@ -276,6 +276,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9eb2f25)
 - rebuild the avante engine (befa1f6)
 - rebuild the avante engine (6dfcb1d)
 - rebuild the avante engine (9c4622a)
@@ -789,6 +790,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- finish R-190 Lantern Lane playable pass (1b6e717)
+- close R-169 with merged Ava Desktop cut export (c03c619)
 - queue independent Ava, Shy, Esports and Kanda work (62a1eff)
 - record R-186 lounge draw cut and merged site PR #76 (6b78438)
 - record Hosanna R-190 claim status (f0b963d)
@@ -1106,4 +1109,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1625 commits scanned -->
+<!-- 1628 commits scanned -->
