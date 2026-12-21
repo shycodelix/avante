@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ---------------------------------------------------------------------------
-   test-wasm-boot — R-174: the raw wasm module must actually boot.
+   test-wasm-boot — R-176: the raw wasm module must actually boot.
 
    createEngine fetches the raw module and calls WebAssembly.instantiate with
    the bytes. That call returns { module, instance }, not an Instance, so a
