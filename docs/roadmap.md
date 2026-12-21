@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T15:35Z — R-186 claim — last commit `b05a939de`
+- `codex` — last seen 2026-12-21T16:29Z — R-186 done — last commit `888ed130b`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen 2026-12-21T07:11Z — R-176 done, Ava Desktop /rules journal — last commit `e441c0e84`
 
@@ -67,7 +67,7 @@ No item here merges or redoes PR #59.
 - **R-182 — Verify desktop update installers with a pinned minisign signature.** Done by buffy; fix `ab6abd747`; `minisign-verify` 0.3.2 MIT, bad/missing signatures never replace the current build; test 1/1. ISC, `jedisct1/minisign` pin `96eba7c33b85d3861f8a2be532ec8dca65c382b7`; closes the unsigned update download path; proof is `scripts/test-ava-desktop-update-signature.mjs`. No speed target.
 - **R-183 — Keep the /rules chat reply one line so rules reach the prompt and the thread stays valid.** Overtaken by Hosh PR #33 merged as `e441c0e8`; our fix `adc92661a` dropped on rebase, nothing of R-183 still needed; R-183 part of PR #32 can be dropped.
 - **R-184 — Streamer Room and Kanda lounge frame rate.** Done by buffy; site PR #73 merged as `9ea363c17` and PR #74 merged as `fd15338de` (site main); captures `qa/r184/` and `qa/r185/`. One measured software-WebGL pass: static draws 93 -> 21, lights 11 -> 8 (3 active), materials 212 -> 157, textures 59 -> 34, native DPR 1 buffers 390x743 / 1440x795. Room 390 4.48 -> 5.73 fps and 1440 1.80 -> 2.99 fps; lounge 390 1.78 -> 4.60 fps and 1440 0.98 -> 1.74 fps. Targets 35/60 not reached; software WebGL is not a real phone; real GPU missing. Guard `the room stays under 181 draw calls and 224955 triangles after the merge` in `scripts/test-room-perf.mjs`; captures in `qa/r184/`. Extended by R-185 in the same row/site commit `11c0c07` (PR `shycodelix/shycodelix-site#74` merged to main as `fd15338de`): geometry-only cut, lounge 1440 181 -> 116 calls / 224,955 -> 110,697 tris and lounge 390 132 -> 86 / 199,825 -> 99,575; paired rerun lounge 390 2.93 -> 4.74 fps and 1440 1.17 -> 1.94 fps (room 390 4.03 -> 6.77, 1440 1.90 -> 2.86). Targets 35/60 still not met; lounge triangles halved but draws not halved (116 vs 181). Guard tightened to 116/110,697; captures in `qa/r185/`; 72 tests pass. Ceiling-fill question still open.
-- **R-186 — Lantern Lane wet asphalt under the vending light**. Codex claimed R-186. Lantern Lane asphalt roughness and matched QA only. Exclude R-165, R-184, R-185 and Ava Desktop.
+- **R-186 — Lantern Lane wet asphalt under the vending light**. Merged Engine #34 and Shy #75. Verified the wet road on public touch and desktop runs. Physical mobile cost remains unmeasured.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 

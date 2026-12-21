@@ -381,7 +381,7 @@ Codex completed R-161. No PR #59 duplicate merge or redo.
 - **R-173 — Shy Work in-row preview**. Engine #28 6179ebf26 and Shy #67 7c168d093 merged. Six production Work checks and four Lab flows passed.
 - **R-174 — Ava free allowance messages**. Merged Engine #29 daed6d4d0 and Shy #68 3dcaa9d49. Confirmed zero alone gets the daily reset. Production HTTP guards verified.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
-- **R-186 — Lantern Lane wet asphalt under the vending light**. Codex claimed R-186. Lantern Lane asphalt roughness and matched QA only. Exclude R-165, R-184, R-185 and Ava Desktop.
+- **R-186 — Lantern Lane wet asphalt under the vending light**. Merged Engine #34 and Shy #75. Verified the wet road on public touch and desktop runs. Physical mobile cost remains unmeasured.
 
 ## Rules for every tool
 
