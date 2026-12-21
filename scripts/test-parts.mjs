@@ -24,6 +24,10 @@ const PARTS = [
   { id: "guards-avante", command: "node", args: ["scripts/check-avante.mjs"] },
   // Datasource gate: folded into check-avante, proved on fixture trees.
   { id: "guards-datasources", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-datasource-gate.mjs"] },
+  // Orphaned tests are wired here, and the wiring itself is guarded.
+  { id: "guards-wiring", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-guard-wiring.mjs"] },
+  { id: "release", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-release.mjs"] },
+  { id: "clipfarm-sunset", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-clipfarm-sunset.mjs"] },
   // A handoff is the first thing a fresh agent reads, so its format is a guard.
   { id: "guards-handoff", command: "node", args: ["scripts/ava-handoff.mjs", "--check"] },
   // One shared work tracker: every row has a valid lock or a proved done mark.
@@ -51,7 +55,7 @@ const PARTS = [
   // R-123: wasm-opt idempotence, measured+5% budget, and opt-in bindings default.
   { id: "guards-engine-sweep", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-engine-sweep.mjs"] },
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
-  { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
+  { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs", "--media"] },
   // No unreferenced package export, and every allowlisted export names its external user.
   { id: "guards-dead", command: "node", args: ["scripts/dead-export-sweep.mjs", "--check"] },
   { id: "guards-dead-test", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-dead-exports.mjs"] },
