@@ -2,7 +2,7 @@
 // random stream, asset catalog or wall clock participates in simulation.
 export const machine = {x:0, z:-4.6, width:1.54, depth:.92, height:2.18};
 export const drinks = ["Yuzu soda", "Roasted tea"];
-export const greeting = "Evening! Come in out of the rain.";
+export const greeting = "Evening! There's a dry spot under the lanterns.";
 export const bench = {x:-2.25,z:1.5};
 export const street = [
   ["wall-west",-3.6,0,.2,17], ["wall-east",3.6,0,.2,17],
@@ -22,7 +22,14 @@ export function available(s) {
 
 export function vendingTick(s, {x,z}, action) {
   s.near = Math.abs(x-machine.x) < 1.05 && z >= machine.z+machine.depth/2 && z < machine.z+2.1;
-  if (!s.greeted && z < 1.6) s.greeted = true;
+  // West face at x=2.38, minus the 0.28 m player radius. Stay clear of both ends.
+  const atCounter = s.phase === "idle" && x >= 1.38 && x <= 2.100001 && z >= -1.6 && z <= 0;
+  if (atCounter && !s.greeted) {
+    s.greeted = true;
+    s.greetingTicks = 180;
+  } else {
+    s.greetingTicks = atCounter && s.greetingTicks > 0 ? s.greetingTicks - 1 : 0;
+  }
   if (s.phase === "dispense" && --s.wait === 0) s.phase = "ready";
   if (!available(s).includes(action)) return false;
   if (action === "yuzu" || action === "tea") {

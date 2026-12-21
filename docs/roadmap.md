@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T05:09Z — R-174 claim — last commit `192104f15`
+- `codex` — last seen 2026-12-21T05:36Z — R-174 claim — last commit `0b799da75`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen — — claimed — — last commit —
 
@@ -56,11 +56,11 @@ No item here merges or redoes PR #59.
 - **R-167 — Kanda rainy block**. Codex shipped #62 at b17c5524d on Vercel. Keyboard, touch, focus, both return coordinates, interrupted load cleanup and the Skyhouse checks passed. Buffy retains #61. Freebuff sync outstanding.
 - **R-168 — Ava video cutover**. Codex R-168 proof ready in Avante #24 and Shy #64. Blocked: needs Andy to verify a private persistent volume, worker and retention before activation. Keep production disabled and preserve the Clipfarm repository and installer gates.
 - **R-169 — Ava Desktop exports one selected local cut**. PR #25 stays draft. The /rules journal fails identically on clean base and head. Pending separate journal repair and R-175 packaging.
-- **R-170 — Lantern Lane counter greeting locality**. Implementation posted by codex. Await exact #65 preview and checks, then resume #26 and #65 only.
+- **R-170 — Lantern Lane counter greeting locality**. Engine #26 ff84fa315 and Shy #65 3fa32c8 merged. Greeting stays at the counter. Verified production touch and exact return.
 - **R-171 — Lantern Lane graphics or physics nomination**. Nominate original wet-road roughness for Lantern Lane. No vehicle or lounge work.
-- **R-172 — Competition selector on /matches**. Awaiting exact CI on Engine #27 and Esports #12. Resume these PRs only.
-- **R-173 — Shy Work in-row preview**. Work preview awaits exact #28 and #67 checks and preview. Resume existing PRs only.
-- **R-174 — Ava free allowance messages**. Codex claimed R-174. Provider allowance messages on the free Ava lane only.
+- **R-172 — Competition selector on /matches**. Merged Engine #27 d9f4f83cf and Esports #12 2ac505599. Verified the production competition filter on both input profiles.
+- **R-173 — Shy Work in-row preview**. Engine #28 6179ebf26 and Shy #67 7c168d093 merged. Six production Work checks and four Lab flows passed.
+- **R-174 — Ava free allowance messages**. Codex claimed R-174. Resume Engine #29 and Shy #68. Resolve the generated ledger conflict without changing the allowance contract.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
