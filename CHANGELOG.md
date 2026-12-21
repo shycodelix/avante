@@ -136,6 +136,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep component-scoped freebuff manifest out of whole-vendor workflow (R-206) (03a4010)
 - scope freebuff manifest to the four vendored component files (R-206) (a2739af)
 - steer while reversing (R-195) (561d266)
 - record the minisign licence entry and changelog note for R-182 (8a03bb1)
@@ -279,6 +280,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (9b627df)
 - rebuild the avante engine (c7330ae)
 - rebuild the avante engine (6462329)
 - rebuild the avante engine (920a1af)
@@ -1144,4 +1146,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1667 commits scanned -->
+<!-- 1669 commits scanned -->
