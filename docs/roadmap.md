@@ -62,6 +62,7 @@ No item here merges or redoes PR #59.
 - **R-173 — Shy Work in-row preview**. Engine #28 6179ebf26 and Shy #67 7c168d093 merged. Six production Work checks and four Lab flows passed.
 - **R-174 — Ava free allowance messages**. Merged Engine #29 daed6d4d0 and Shy #68 3dcaa9d49. Confirmed zero alone gets the daily reset. Production HTTP guards verified.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
+- **R-186 — Lantern Lane wet asphalt under the vending light**. Independent deterministic road roughness in Shy, matched crops and repeated warm timings at two sizes, Engine material and QA recipe for Ava. Preserve movement, vending, fallback and exact return.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
