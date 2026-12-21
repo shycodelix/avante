@@ -56,6 +56,12 @@ No item here merges or redoes PR #59.
 - **R-167 — Kanda rainy block**. Codex shipped #62 at b17c5524d on Vercel. Keyboard, touch, focus, both return coordinates, interrupted load cleanup and the Skyhouse checks passed. Buffy retains #61. Freebuff sync outstanding.
 - **R-168 — Ava video cutover**. Codex R-168 proof ready in Avante #24 and Shy #64. Blocked: needs Andy to verify a private persistent volume, worker and retention before activation. Keep production disabled and preserve the Clipfarm repository and installer gates.
 - **R-169 — Ava Desktop exports one selected local cut**. Codex draft Avante #25 at `f9d1bd65232db8c576723367990039b39bad8369` (+756/−7, 8 files). Linux selected-cut export and scoped local help verified. Exact GitHub runs 50721041713, 50721041702 and 50721001495 passed (12 checks passed, 9 skipped). Desktop workspace 62 passed, 1 pre-existing /rules journal failure also reproduced at 28c8b23f2. Review pending, no merge or release. No speed target.
+- **R-170 — Lantern Lane counter greeting locality**. Pending. Gate one original greeting per visit by a reachable counter approach. Preserve vending priority, fixed ticks, keyboard, touch and exact return with focus.
+- **R-171 — Lantern Lane graphics or physics nomination**. Pending. Use the measured baseline to nominate one original wet-street roughness pass with mobile cost evidence or one car using the Engine solver. No lounge changes.
+- **R-172 — Competition selector on /matches**. Pending. Keep provider, game and verified competition ID including OpenDota leagueid. Test missing, duplicate and stale choices, preserve feeds, Manila dates, search, status and links. Leave /events alone.
+- **R-173 — Shy Work in-row preview**. Pending. Reproduce the keyboard preview defect, reveal cleared images on focus or hover without a perpetual loop. Check native links, mobile, motion, filters, history, chapters, Lab and reflow.
+- **R-174 — Ava free allowance messages**. Pending. Extend R-162 messaging only. Compare explicit FreeMilk and Freebuff states. Show a reset only on confirmation, distinguish transient limits and prove zero paid fallback with mocks.
+- **R-175 — Ava Desktop clean Linux package proof**. Pending. Separate release gate for R-169. Verify an exact-head installer on a clean Linux image with a bundled runtime. Record filesystem limits. No release or standalone installer.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
