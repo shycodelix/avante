@@ -50,6 +50,9 @@ const PARTS = [
   { id: "guards-engine-sweep", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-engine-sweep.mjs"] },
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
   { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
+  // No unreferenced package export, and every allowlisted export names its external user.
+  { id: "guards-dead", command: "node", args: ["scripts/dead-export-sweep.mjs", "--check"] },
+  { id: "guards-dead-test", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-dead-exports.mjs"] },
   { id: "guards-media", command: "node", args: ["scripts/check-media.mjs"] },
   // The generated licence files against licenses.json, in a temp dir: a stale
   // THIRD_PARTY_NOTICES.md or lib/licences.generated.js fails here.

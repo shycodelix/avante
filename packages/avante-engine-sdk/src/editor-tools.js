@@ -109,7 +109,6 @@ const tools = [
 
 /** The editor tool list. */
 export const EDITOR_TOOLS = Object.freeze(tools.map((tool) => Object.freeze({ ...tool, params: Object.freeze(tool.params.map((param) => Object.freeze(param))) })));
-export const EDITOR_TOOL_LIST = EDITOR_TOOLS;
 
 export function editorToolById(id) {
   return EDITOR_TOOLS.find((tool) => tool.id === id) || null;
@@ -312,14 +311,6 @@ export function applyEditorAction(plan, { confirmed = false, adapter } = {}) {
     return result;
   }
   return { ...result, ok: true, applied: true, rung: plan.rung, rule: plan.rule, confirmations: plan.confirmations };
-}
-
-/** Plan then optionally apply in one call. Nothing happens before a valid confirm. */
-export function runEditorAction(id, args = {}, { table, adapter, confirmed = false, owns = true, actor = "ava" } = {}) {
-  const plan = planEditorAction(id, args, { table, owns, actor });
-  if (!plan.ok) return plan;
-  const result = applyEditorAction(plan, { confirmed, adapter });
-  return { ...result, plan };
 }
 
 /** Safe summary of the tool list for a prompt or surface. */

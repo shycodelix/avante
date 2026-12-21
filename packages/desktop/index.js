@@ -92,23 +92,3 @@ export const DESK_SHORTCUTS = Object.freeze({
   escape: (e) => e.key === "Escape",
 });
 
-/* The files the Files app shows with Andrew's file-name labels and the lab
-   date stamp. Real media ships at native resolution under public/media/;
-   the 8 reference files from his /lab grid are reference entries until the
-   bytes are supplied — listed, labelled, and never a broken image. */
-export const REFERENCE_FILES = Object.freeze([
-  "RenderModule.jpg",
-  "Potato.mp4",
-  "UberRide.mp4",
-  "Z08.gif",
-  "ByteEvents.gif",
-  "R02.gif",
-  "PanicCrew.jpg",
-  "PurpleCat.jpg",
-].map((name) => Object.freeze({ name, kind: "reference", needsBytes: true })));
-
-export function labStamp(date = new Date()) {
-  const day = date.toLocaleDateString([], { month: "short", day: "numeric" });
-  const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  return `${day}\n${time}`;
-}
