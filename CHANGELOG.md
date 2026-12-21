@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- seed four curb menu boards with no extra draw call (R-204) (89417c4)
 - verify update installers with a pinned minisign key (R-182) (7031b61)
 - reuse provider-confirmed daily free-quota exhaustion until UTC reset (R-162) (65dbfd2)
 - editor keyboard shortcuts J/K/L I/O Space Cmd/Ctrl+E (R-013 #43) (879670e)
@@ -278,6 +279,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c7330ae)
+- rebuild the avante engine (6462329)
 - rebuild the avante engine (920a1af)
 - rebuild the avante engine (b39d06c)
 - rebuild the avante engine (ced219e)
@@ -1051,6 +1054,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (bdcbc6c)
 - claim R-203..R-206 for 2026-12-22 07:02 pass (f1601be)
 - claim R-181, R-200..R-202 for 2026-12-22 pass (72aa7c2)
 - close R-194 on node lane numbers, claim R-196..R-199, fix pin SHA (fa235e8)
@@ -1140,4 +1144,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1663 commits scanned -->
+<!-- 1667 commits scanned -->
