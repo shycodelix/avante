@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T04:58Z — R-175 done — last commit `f9d1bd652`
+- `codex` — last seen 2026-12-21T04:58Z — R-171 claim — last commit `5596fae39`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen — — claimed — — last commit —
 
@@ -57,7 +57,7 @@ No item here merges or redoes PR #59.
 - **R-168 — Ava video cutover**. Codex R-168 proof ready in Avante #24 and Shy #64. Blocked: needs Andy to verify a private persistent volume, worker and retention before activation. Keep production disabled and preserve the Clipfarm repository and installer gates.
 - **R-169 — Ava Desktop exports one selected local cut**. PR #25 stays draft. The /rules journal fails identically on clean base and head. Pending separate journal repair and R-175 packaging.
 - **R-170 — Lantern Lane counter greeting locality**. Implementation posted by codex. Await exact #65 preview and checks, then resume #26 and #65 only.
-- **R-171 — Lantern Lane graphics or physics nomination**. Pending. Use the measured baseline to nominate one original wet-street roughness pass with mobile cost evidence or one car using the Engine solver. No lounge changes.
+- **R-171 — Lantern Lane graphics or physics nomination**. Codex claimed R-171. Select the graphics or physics follow-up using the baseline.
 - **R-172 — Competition selector on /matches**. Pending. Keep provider, game and verified competition ID including OpenDota leagueid. Test missing, duplicate and stale choices, preserve feeds, Manila dates, search, status and links. Leave /events alone.
 - **R-173 — Shy Work in-row preview**. Pending. Reproduce the keyboard preview defect, reveal cleared images on focus or hover without a perpetual loop. Check native links, mobile, motion, filters, history, chapters, Lab and reflow.
 - **R-174 — Ava free allowance messages**. Pending. Extend R-162 messaging only. Compare explicit FreeMilk and Freebuff states. Show a reset only on confirmation, distinguish transient limits and prove zero paid fallback with mocks.
