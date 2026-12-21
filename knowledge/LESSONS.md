@@ -90,3 +90,17 @@ trap: A source merge can carry the new raw module while its derived manifest sti
 check: Rebuild under the resolved pin using the consumer script; compare the authoritative manifest, consumer stamp and deployed raw bytes without weakening parity.
 proof: https://github.com/shycodelix/avante/pull/35 ; https://github.com/shycodelix/shycodelix-site/actions/runs/50865450937 ; https://github.com/shycodelix/shycodelix-site/actions/runs/50871281867
 status: live
+
+## k-0013
+module: scripts/publish-home-parity.mjs
+trap: A generated report that rebases over newer commits can publish numbers measured from an older tree, and a token without workflow scope cannot land the CI swap even when the helper and tests push cleanly. Validate the measured source SHA against the checked-out head and remote head, push fast-forward only, and split workflow edits from code pushes so the blocked part is named.
+check: node --test scripts/test-home-parity-publish.mjs (success, failed-measurement retention, stale source, two-writer race, non-race push failure); node scripts/check-tracker.mjs.
+proof: https://github.com/shycodelix/shycodelix-site/commit/6b41fd84ec160e123d5cca25c2c28367133fd2a9 ; https://github.com/shycodelix/avante/commit/f8ac8faaf90576681668e4f76510746b60907c46
+status: partial
+
+## k-0014
+module: lib/penthouse/storefront-diners.js
+trap: Headless Chromium installed by Playwright still will not launch on a VM without libglib-2.0.so.0; a UI change and its 390/1440 draw-call numbers stay unverified until the system libraries are present. Budget the diner geometry into existing material batches so the static bound (zero new draw calls, requests or lights) can be proved in Node while browser numbers wait.
+check: node --test scripts/test-storefront-diners.mjs scripts/test-world-vehicles.mjs; node scripts/check-tracker.mjs; browser measurement pending.
+proof: https://github.com/shycodelix/shycodelix-site/commit/6b41fd84ec160e123d5cca25c2c28367133fd2a9
+status: partial

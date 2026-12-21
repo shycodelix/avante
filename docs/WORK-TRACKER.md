@@ -439,3 +439,12 @@ note in the row and Next Queue. When the check runs, set the row to
 then push. Append any follow-up to Next Queue and do not make a second row for
 the same item.
 ```
+
+## 2026-12-21 five-track pass (Buffy)
+
+- **R-191 closed** (engine `f8ac8faaf`): caption receipts claim burned-in only with export evidence; 3 new tests failed before and pass after; `node --test scripts/test-video-edit.mjs` 30/30; embedded rebuilt.
+- **R-193 closed** (esports `0b599565`): two Predator League 2027 finals rows from Acer Vietnam only; fail-before 2 failed, pass-after green; `npm test`, `test:pins` 19/19, `check:engine --remote`, `npm run verify` all exit 0.
+- **R-194 in progress** (site `6b41fd84`): two diners, seeded dressing, two CC0 props, dialogue mirror, wet grip and creep steering with fail-before/pass-after tests; site suite 882 (881 pass, 1 skip), motion and export checks clean. Browser 390/1440 numbers and visual read not measured: headless Chromium cannot start without `libglib-2.0.so.0`.
+- **R-192 in progress** (site `6b41fd84`): publish helper plus 5/5 tests landed; CI workflow change prepared but not pushed (token lacks `workflow` scope).
+- **Engine parts applied**: Freemilk/Freebuff absorbed whole under `vendor/` with licences and registered; `vendor-parts.js` opt-in wiring; street dressing and Kanda dialogue reused in the site; CC0 hydrant and mailbox reused with digest checks.
+- **Pins**: engine `4176b2875` in site lock/stamp and esports lock.
