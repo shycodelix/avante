@@ -377,7 +377,7 @@ Codex completed R-161. No PR #59 duplicate merge or redo.
 - **R-169 — Ava Desktop exports one selected local cut**. PR #25 stays draft. The /rules journal fails identically on clean base and head. Pending separate journal repair and R-175 packaging.
 - **R-170 — Lantern Lane counter greeting locality**. Implementation posted by codex. Await exact #65 preview and checks, then resume #26 and #65 only.
 - **R-171 — Lantern Lane graphics or physics nomination**. Nominate original wet-road roughness for Lantern Lane. No vehicle or lounge work.
-- **R-172 — Competition selector on /matches**. Awaiting exact CI on Engine #27 and Esports #12. Resume these PRs only.
+- **R-172 — Competition selector on /matches**. Codex claimed R-172. Resume #27 and #12. Address the 29-commit pin drift in job 156548944706.
 - **R-173 — Shy Work in-row preview**. Work preview awaits exact #28 and #67 checks and preview. Resume existing PRs only.
 - **R-174 — Ava free allowance messages**. Ava allowance PRs #29 and Shy #68 awaiting exact checks. No Telegram changes.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
