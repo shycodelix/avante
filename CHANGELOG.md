@@ -274,6 +274,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (bc93c66)
 - rebuild the avante engine (5e812e8)
 - rebuild the avante engine (4f18422)
 - rebuild the avante engine (0147f00)
@@ -768,6 +769,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record Ava Desktop rules journal repair (dd6c9b3)
 - claim R-176 by hosanna (c27b28e)
 - queue Ava Desktop rules journal repair (58b3f73)
 - claim R-165 Kanda lounge floor (7051ba5)
@@ -934,6 +936,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- remove stale route guard import (d3a327c)
 - scope removed-lane check to active source, not vendor, patches or dropped-lane docs (f766b23)
 - prove native wasm and JS mirrors agree on pinned seeds (R-013 #33) (17c54bd)
 - update the skill list count for video-editing (aa32593)
@@ -1058,4 +1061,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1565 commits scanned -->
+<!-- 1570 commits scanned -->
