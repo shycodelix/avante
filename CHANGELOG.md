@@ -769,6 +769,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- finish R-176 by hosanna (f0e0b8c)
 - record Ava Desktop rules journal repair (dd6c9b3)
 - claim R-176 by hosanna (c27b28e)
 - queue Ava Desktop rules journal repair (58b3f73)
@@ -1061,4 +1062,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1570 commits scanned -->
+<!-- 1571 commits scanned -->
