@@ -276,6 +276,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (55602b9)
 - rebuild the avante engine (ed2226a)
 - rebuild the avante engine (6796e10)
 - rebuild the avante engine (60f4e6a)
@@ -782,6 +783,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record Hosanna R-189 claim status (88263fe)
+- claim R-189 by hosanna (c2c3721)
+- finish R-188 and queue Lantern Lane hero stills (78868d4)
+- record revised R-188 pacing review (1206839)
 - claim R-188 vending retime by hosanna (a62aca7)
 - record R-188 rough cut review gate (4d3d110)
 - record Hosanna R-188 claim status (0315f08)
@@ -1087,4 +1092,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1604 commits scanned -->
+<!-- 1609 commits scanned -->
