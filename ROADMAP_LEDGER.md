@@ -240,6 +240,8 @@ the live read, not an intention.
 | R-193 | Avante Esports adds verified Predator League public finals | Engine + Avante Esports | Add two organizer-sourced one-day LAN calendar entries in culture.ts for LoL Jan 9 and VALORANT Jan 10 2027 at Phu Tho Indoor Stadium. | `[ ]` | Use Acer Vietnam official host source and venue-local date only; keep Jan 6/7 closed groups distinct, no invented times, teams or stream and no provider changes. Fail-before/pass-after title, day, LAN and query filters, production calendar proof. | — |
 | R-194 | Kanda tests a warm occupied storefront vignette | Engine + Shy | Stage two original, readable low-cost diners inside the existing solid Night Owl counter. Keep player path and circulation clear. | `[ ]` | Separate from R-190, R-165 and bicycle crossing. Match 390/1440 camera and test collision, greeting, vending, fallback and exact return. Target at most two additional draw calls, no asset requests, new lights or paid tools. If figures read as mannequins or cost exceeds bounds, do not ship. | — |
 
+| R-195 | Kanda reverse steering solver prerequisite | Engine first, Shy rollout after proof | Allow one original vehicle to steer predictably while reversing using the existing fixed-step Engine solver. | `[ ]` | Canonical Rust and JavaScript fallback need matching signed reverse yaw. Prove fail-before and pass-after with raw WASM and JS: left/right mirror, neutral stays straight, parked yaw unchanged, forward replay preserved, reverse cap and collision remain bounded. No Lantern Lane layout, vehicles or assets added. No speed target. | — |
+
 ## Next Queue
 
 Append new follow-ups here, newest last. A heartbeat picks the top `[ ]` row of
