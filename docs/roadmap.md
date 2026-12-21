@@ -1566,3 +1566,12 @@ R-191 closed in engine `f8ac8faaf` (caption receipts need export evidence; 30/30
 ## R-207 — Kanda first drivable arcade coupe (pending)
 
 One fictional coupe on an opt-in Kanda practice loop, using Avante’s fixed-step vehicle solver. Use Wangan Midnight Maximum Tune 6RR as a feel reference only: strong straight-line pull, predictable high-speed steering, recoverable slides and a power-versus-grip tuning choice. Independently author the name, silhouette, tuning, track and audio; no extracted or renamed source assets, source code or tuning tables. Verify desktop/touch entry, driving, restart, and exact return; exercise signed reverse, collision and equal-tick replay. Leave Lantern Lane and R-204/R-205 files untouched; no speed target.
+
+## 2026-12-22 07:02 Manila pass (Buffy)
+
+- **R-206 — Engine CI manifest fix**: vendor workflow re-vendored every registry entry whole, overwriting the component-scoped freebuff manifest (4 files) with the whole upstream repo (2676 files); restored the 4-file entry, marked it `scope: "component"`, made `vendor-agents.mjs` skip/refuse whole-vendoring it, and added the `test-absorb-parts` guard. `test-absorb-parts` 3/3 after failing before; `vendor/` untouched.
+- **R-203 — Esports events section shapes**: calendar month sections, day notice and empty state reuse existing section tokens, no copied text/assets, no new event data or invented numbers; `test:pins` 19/19.
+- **R-204 — Kanda seeded curb menu boards**: four original procedural CC0 A-frame boards batched into existing materials; lane harness 107/48126 -> 107/48222 at 390 and 107/48546 -> 107/48642 at 1440 (+96 tris, 0 extra calls); no visual pass claimed.
+- **R-205 — Damage cuts steering grip**: `DAMAGE_GRIP=0.5`; INV11 fail-before, 12/12 pass-after; INV1-INV10 guards unchanged; fresh handling and straight-line numbers exact. No speed target.
+
+Final pins to the engine head follow in the consumer commits after this pass.

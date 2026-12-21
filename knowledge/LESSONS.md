@@ -125,3 +125,18 @@ trap: Applying an absorbed browser/Node glyph runtime to a React lab works with 
 check: node --test scripts/test-ascii-look.mjs
 proof: site R-202 commit
 status: live
+
+## k-0018
+module: registry/vendor-repos.json
+trap: A component-scoped vendor part must carry a component-scoped manifest, and the vendor-agents workflow must not re-vendor it whole. The freebuff entry had the whole upstream manifest; fixing only the registry was reverted by workflow commit bdcbc6cff because `--clone` processes every registry entry. Mark the entry `scope: "component"`, skip and refuse component-scoped entries in `scripts/vendor-agents.mjs`, add the `test-absorb-parts` guard, and never edit `vendor/` or weaken the check.
+check: node --test scripts/test-absorb-parts.mjs; node scripts/vendor-agents.mjs --check --name freebuff
+proof: avante 03a4010d4079b6358832eb02a610711cbbc619c7
+status: live
+
+## k-0019
+module: lib/world/vehicles.js
+trap: Damage already cuts top speed, so a damaged car enters a turn slower and lower speed raises the steering formula; a damage grip factor must be large enough to overcome that coupling or the damaged car can turn more than a fresh one. Multiply grip by `1 - DAMAGE_GRIP * car.damage` (0.5 here) and assert monotonic reduction plus exact straight-line and fresh-car numbers; run INV1-INV10 as guards.
+check: node --test scripts/test-world-vehicles.mjs
+proof: site 88836a1207d21d0fe30f7b0090ded49560babd81
+status: live
+
