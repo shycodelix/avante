@@ -875,7 +875,7 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high", bindings 
       const response = await fetch(WASM_URL);
       if (!response.ok) throw new Error(`wasm ${response.status}`);
       const bytes = await response.arrayBuffer();
-      const instance = await WebAssembly.instantiate(bytes, {});
+      const { instance } = await WebAssembly.instantiate(bytes, {});
       instance.exports.av_init(seed);
       backend = new WasmBackend(instance);
     } catch {

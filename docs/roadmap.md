@@ -62,6 +62,7 @@ No item here merges or redoes PR #59.
 - **R-173 — Shy Work in-row preview**. Engine #28 6179ebf26 and Shy #67 7c168d093 merged. Six production Work checks and four Lab flows passed.
 - **R-174 — Ava free allowance messages**. Merged Engine #29 daed6d4d0 and Shy #68 3dcaa9d49. Confirmed zero alone gets the daily reset. Production HTTP guards verified.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
+- **R-176 — Boot the raw wasm module for real (buffy, owner: this chat, done `[x]` `2026-12-21T05:55Z`, avante `3833bba4`, site `9b96be9`).** Requested as R-174; renumbered R-176 after master merged Codex R-174 and R-175. One-line fix: take `{ instance }` from `WebAssembly.instantiate(bytes, {})` in avante SDK and embedded copy (site vendored and embedded copies fixed the same way; other call sites already handled the result). New fail-before/pass-after tests `scripts/test-wasm-boot.mjs` in avante and site prove the wasm backend boots, `av_init` runs once, fetched 77,558 B bytes are instantiated, and the JS mirror fallback still works; all four profiles assert wasm and simd rejection stays rejected, brotli budget green, consumer import unchanged. Page `/play/?app=clash` loads the 77,558 B wasm (2.67% of 2,900,974 B decoded resources) and now uses it. No speed target; full proof in `ROADMAP_LEDGER.md`.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
