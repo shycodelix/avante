@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T05:44Z — R-174 done — last commit `3dcaa9d49`
+- `codex` — last seen 2026-12-21T15:35Z — R-186 claim — last commit `b05a939de`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen 2026-12-21T07:11Z — R-176 done, Ava Desktop /rules journal — last commit `e441c0e84`
 
@@ -62,7 +62,7 @@ No item here merges or redoes PR #59.
 - **R-173 — Shy Work in-row preview**. Engine #28 6179ebf26 and Shy #67 7c168d093 merged. Six production Work checks and four Lab flows passed.
 - **R-174 — Ava free allowance messages**. Merged Engine #29 daed6d4d0 and Shy #68 3dcaa9d49. Confirmed zero alone gets the daily reset. Production HTTP guards verified.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
-- **R-186 — Lantern Lane wet asphalt under the vending light**. Independent deterministic road roughness in Shy, matched crops and repeated warm timings at two sizes, Engine material and QA recipe for Ava. Preserve movement, vending, fallback and exact return.
+- **R-186 — Lantern Lane wet asphalt under the vending light**. Codex claimed R-186. Lantern Lane asphalt roughness and matched QA only. Exclude R-165, R-184, R-185 and Ava Desktop.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
