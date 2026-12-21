@@ -375,7 +375,7 @@ export function freeAllowanceMessage(attempts) {
     return "No model answered. OpenRouter’s daily free request limit is exhausted. It resets at 00:00 UTC.";
   }
   if (attempts.some(attempt => attempt.status === 429)) {
-    return "No model answered. Free requests were temporarily rate-limited. Please try again later.";
+    return "No free lane answered. Requests were temporarily rate-limited. Please try again later.";
   }
   return "No model answered. No verified free lane is available right now. Please try again later.";
 }
