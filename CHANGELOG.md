@@ -135,6 +135,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- record the minisign licence entry and changelog note for R-182 (8a03bb1)
 - persist redacted rules replies as one line (3e0ea1f)
 - edit long Telegram continuation bubbles in place (23fe91e)
 - self-check empty replies once; record Kanda CC0 assets (fa5b77b)
@@ -275,6 +276,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (dd3196b)
+- rebuild the avante engine (da5a72b)
 - rebuild the avante engine (1b29042)
 - rebuild the avante engine (012b869)
 - rebuild the avante engine (bc93c66)
@@ -1066,4 +1069,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1575 commits scanned -->
+<!-- 1581 commits scanned -->
