@@ -136,6 +136,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- update vendor count fixtures, inventory docs and counter greeting latch (R-206) (7e2b930)
 - keep component-scoped freebuff manifest out of whole-vendor workflow (R-206) (03a4010)
 - scope freebuff manifest to the four vendored component files (R-206) (a2739af)
 - steer while reversing (R-195) (561d266)
@@ -280,6 +281,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5dc5cfe)
+- rebuild the avante engine (399da72)
 - rebuild the avante engine (7953788)
 - rebuild the avante engine (8c1e8ac)
 - rebuild the avante engine (9b627df)
@@ -1150,4 +1153,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1675 commits scanned -->
+<!-- 1678 commits scanned -->
