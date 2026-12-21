@@ -5,6 +5,9 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { slotValue, fixedRoomClock, optionalModelLane } from "../packages/avante-engine/src/room-session.js";
 import { vendingTick, available, createRainBlock, street, greeting } from "../packages/avante-engine/src/rain-block.js";
+import { asphaltMask } from "../packages/avante-engine/src/wet-asphalt.js";
+import { collectKnowledgeIndex } from "./lib/knowledge-sources.mjs";
+import { searchKnowledge } from "../packages/avante-engine-sdk/src/ava-index.js";
 
 const tape = new Map([[0,"open"],[195,"yuzu"],[196,"tea"],[198,"collect"],
   [240,"collect"],[241,"open"],[244,"inspect"],[249,"open"],[253,"open"]]);
@@ -165,4 +168,38 @@ if(process.env.KANDA_SITE) test("both render schedules reach the solid counter a
     return {starts,player:block.room.player,steps:block.room.steps};
   }
   assert.deepEqual(visit(slow),visit(fast));
+});
+
+test("a separate linear green channel has stable transverse streaks within 32 KiB",()=>{
+  const {data,size}=asphaltMask("lantern-lane");
+  assert.equal(data.length,size*size*2);
+  assert.equal(data.byteLength,32768);
+  slotValue("lantern-lane","extra-leaf","tint");
+  assert.deepEqual(asphaltMask("lantern-lane").data,data);
+  assert.notDeepEqual(asphaltMask("other").data,data);
+  const g=(x,y)=>data[((y%size)*size+x%size)*2+1];
+  let across=0,along=0,wet=0,dry=0;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const a=g(x,y);
+    across+=Math.abs(a-g(x+1,y));
+    along+=Math.abs(a-g(x,y+1));
+    if(a<115)wet++;
+    if(a>175)dry++;
+  }
+  assert(along>across*2 && across>0);
+  assert(wet>size*size*.1 && dry>size*size*.1);
+});
+if(process.env.KANDA_SITE)test("only roughness separates from the Shy road grain",()=>{
+  const read=p=>readFileSync(resolve(process.env.KANDA_SITE,p),"utf8");
+  const scene=read("lib/penthouse/rain-scene.js");
+  assert.match(scene,/map:grain,bumpMap:grain/);
+  assert.match(scene,/roughnessMap:wet/);
+  const file="packages/avante-engine/src/wet-asphalt.js";
+  assert.equal(read(file),readFileSync(file,"utf8"));
+});
+test("Ava retrieves the material recipe without displacing competition help",()=>{
+  const {index}=collectKnowledgeIndex({root:process.cwd()});
+  const first=q=>searchKnowledge(index,q)[0]?.source;
+  assert.match(first("Lantern Lane wet asphalt roughness streaks"),/^docs\/KANDA-ASPHALT.md#/);
+  assert.equal(first("Manila esports competition filters"),"ROADMAP_LEDGER.md#R-172");
 });
