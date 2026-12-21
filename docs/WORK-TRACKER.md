@@ -379,7 +379,7 @@ Codex completed R-161. No PR #59 duplicate merge or redo.
 - **R-171 — Lantern Lane graphics or physics nomination**. Nominate original wet-road roughness for Lantern Lane. No vehicle or lounge work.
 - **R-172 — Competition selector on /matches**. Awaiting exact CI on Engine #27 and Esports #12. Resume these PRs only.
 - **R-173 — Shy Work in-row preview**. Work preview awaits exact #28 and #67 checks and preview. Resume existing PRs only.
-- **R-174 — Ava free allowance messages**. Codex claimed R-174. Provider allowance messages on the free Ava lane only.
+- **R-174 — Ava free allowance messages**. Ava allowance PRs #29 and Shy #68 awaiting exact checks. No Telegram changes.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
 
 ## Rules for every tool
