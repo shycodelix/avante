@@ -13,7 +13,7 @@
   "files": {
     "docs/AVA_MEMORY.md": "77049efc7389117b81a49f330c4d073c77dfad3ffa7cfe5998fe0122686fb8c0",
     "docs/ENGINE_CONTRACT.md": "b09ecf0403d550268908d27537467a9db9fff8a897d54a12517dcb54a5196cae",
-    "docs/ROADMAP_LEDGER.md": "51b54b4e7f851a814627b52165dc0764667f6659d53f1b857824e67839af5859",
+    "docs/ROADMAP_LEDGER.md": "b7c95c8505b51c6e58a98425936bbf17e611ccd4a8064d9a6e2690e7c9eaf369",
     "docs/andrew-rules.md": "4000489741ddc4dcb26fcbfe8bbde038e1fff4d90ebe29adfd7f204b44b72505",
     "docs/design-taste-tobi.md": "6f6bc09eff1161a8d8d8a991e51c80533885552645d11b91a7b2411fe37f4116",
     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
@@ -83,7 +83,7 @@
     "src/plugins/reasoning-effort-router.js": "0b396706e1c9f0e9c9cae9a2fcc83b9e7fef953c7e45a04f9f2b9fd6b8e66e26",
     "src/plugins/system-prompt-rewriter.js": "24fc913293e315f6e14fbf040d84e27e5bceaef7b84e7f4c2cd026d534fdfa1c",
     "src/plugins/tool-call-leak-guard.js": "dcb66cf38b525f0cf4c484fc7cc37ccacf86968c4fd16ffbb86a6423b27b34ec",
-    "src/policy.js": "64095ca8b2b2f67ea613ac0fc9fc35899aefdb4b3d85544fa6c5ecae1d2b4276",
+    "src/policy.js": "5f86f0f490936afe57b7ea3d388fa8c37b0bdb48730892e52b875a13b54205d7",
     "src/procgen.js": "2b9e00b4166e3fe70a9ee13c0d176fcc0ab8783aef2ad80245afff2b115f404d",
     "src/projects.js": "699bedac13e5ebb47cbc68624d4cc535ed5ffafadd904ab76a2bad29b2d89418",
     "src/proposal-tools.js": "0bf09f10ae0552d6738af1171bc40bd75147c225ac2c34fca761b11f604d5673",
