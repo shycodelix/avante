@@ -52,3 +52,46 @@ export function streetDressing(seed) {
   }
   return Object.freeze({ seed: Number(seed) >>> 0, props: Object.freeze(props) });
 }
+
+/** The next visible detail step: four low planters at the lane edges. */
+export const PLANTER_SLOTS = 4;
+export const PLANTER_CLEAR_X = 2.72;
+// Fixed z stations clear of the counter, vending machine and end walls; the
+// seed varies placement inside a small band and the leaf fronds.
+const PLANTER_Z = Object.freeze([-6.5, 2.2, 2.55, 5.9]);
+export const PLANTER_LEAVES = 3;
+
+/**
+ * Seeded planters. Each one is a stone box and three shutter-green fronds
+ * (original procedural blocks), so the lane batches them with materials it
+ * already draws: no asset request, no new material and no extra draw call.
+ */
+export function streetPlanters(seed) {
+  const planters = [];
+  for (let slot = 0; slot < PLANTER_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? 1 : -1;
+    const x = side * (PLANTER_CLEAR_X + seededValue(seed, slot, "planter.x") * 0.2);
+    const z = PLANTER_Z[slot] + (seededValue(seed, slot, "planter.z") - 0.5) * 0.3;
+    const width = 0.34 + seededValue(seed, slot, "planter.width") * 0.12;
+    const height = 0.26 + seededValue(seed, slot, "planter.height") * 0.1;
+    const depth = 0.62 + seededValue(seed, slot, "planter.depth") * 0.2;
+    const leaves = [];
+    for (let leaf = 0; leaf < PLANTER_LEAVES; leaf += 1) {
+      const t = leaf / (PLANTER_LEAVES - 1) - 0.5;
+      leaves.push(Object.freeze({
+        x: +(x + side * (seededValue(seed, slot, `leaf.x.${leaf}`) - 0.5) * 0.16).toFixed(4),
+        y: +(height + 0.12 + seededValue(seed, slot, `leaf.y.${leaf}`) * 0.16).toFixed(4),
+        z: +(z + t * depth * 0.62 + (seededValue(seed, slot, `leaf.z.${leaf}`) - 0.5) * 0.1).toFixed(4),
+        w: +(0.055 + seededValue(seed, slot, `leaf.w.${leaf}`) * 0.035).toFixed(4),
+        h: +(0.2 + seededValue(seed, slot, `leaf.h.${leaf}`) * 0.18).toFixed(4),
+        d: +(0.09 + seededValue(seed, slot, `leaf.d.${leaf}`) * 0.05).toFixed(4),
+      }));
+    }
+    planters.push(Object.freeze({
+      slot, kind: "planter", side, x: +x.toFixed(4), z: +z.toFixed(4),
+      width: +width.toFixed(4), height: +height.toFixed(4), depth: +depth.toFixed(4),
+      material: "stone", leafMaterial: "shutter", leaves: Object.freeze(leaves),
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, planters: Object.freeze(planters) });
+}
