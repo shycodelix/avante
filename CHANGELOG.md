@@ -276,6 +276,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c3f87f4)
 - rebuild the avante engine (a9a248b)
 - rebuild the avante engine (dd3196b)
 - rebuild the avante engine (da5a72b)
@@ -776,6 +777,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-184 with merged site PRs (8feb0a7)
 - retry captures job after runner apt mirror 403 (4b48f23)
 - record the R-182 test and changelog fix (59cab1a)
 - rebase R-182 onto master and record R-183 overtaken by e441c0e8 (2e5e538)
@@ -1072,4 +1074,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1587 commits scanned -->
+<!-- 1589 commits scanned -->
