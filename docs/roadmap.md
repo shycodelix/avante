@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T04:49Z — R-170 claim — last commit `51f5eda54`
+- `codex` — last seen 2026-12-21T04:58Z — R-170 held — last commit `043307879`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen — — claimed — — last commit —
 
@@ -56,7 +56,7 @@ No item here merges or redoes PR #59.
 - **R-167 — Kanda rainy block**. Codex shipped #62 at b17c5524d on Vercel. Keyboard, touch, focus, both return coordinates, interrupted load cleanup and the Skyhouse checks passed. Buffy retains #61. Freebuff sync outstanding.
 - **R-168 — Ava video cutover**. Codex R-168 proof ready in Avante #24 and Shy #64. Blocked: needs Andy to verify a private persistent volume, worker and retention before activation. Keep production disabled and preserve the Clipfarm repository and installer gates.
 - **R-169 — Ava Desktop exports one selected local cut**. PR #25 stays draft. The /rules journal fails identically on clean base and head. Pending separate journal repair and R-175 packaging.
-- **R-170 — Lantern Lane counter greeting locality**. Codex claimed R-170. Counter-local greeting and vending priority only.
+- **R-170 — Lantern Lane counter greeting locality**. Implementation posted by codex. Await exact #65 preview and checks, then resume #26 and #65 only.
 - **R-171 — Lantern Lane graphics or physics nomination**. Pending. Use the measured baseline to nominate one original wet-street roughness pass with mobile cost evidence or one car using the Engine solver. No lounge changes.
 - **R-172 — Competition selector on /matches**. Pending. Keep provider, game and verified competition ID including OpenDota leagueid. Test missing, duplicate and stale choices, preserve feeds, Manila dates, search, status and links. Leave /events alone.
 - **R-173 — Shy Work in-row preview**. Pending. Reproduce the keyboard preview defect, reveal cleared images on focus or hover without a perpetual loop. Check native links, mobile, motion, filters, history, chapters, Lab and reflow.
