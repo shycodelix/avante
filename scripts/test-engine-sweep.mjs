@@ -59,7 +59,7 @@ test("the bindings source feature stays, and the default engine path does not re
   assert.match(SDK, /if \(bindings\) \{\s*try \{\s*backend = await loadBindings\(seed\)/, "default path must not call loadBindings");
 });
 
-test("no page requests /avante/pkg/ and no consumer import path breaks", async () => {
+test("no page requests /avante/pkg/", async () => {
   const seen = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
@@ -67,13 +67,20 @@ test("no page requests /avante/pkg/ and no consumer import path breaks", async (
     throw new Error("fixture has no network");
   };
   try {
-    const { createEngine } = await import("../packages/avante-engine-sdk/src/engine.js");
-    const engine = await createEngine({ tier: "high" });
-    engine.dispose?.();
+    const { createEngine, TIERS } = await import("../packages/avante-engine-sdk/src/engine.js");
+    for (const tier of Object.keys(TIERS)) {
+      const engine = await createEngine({ tier });
+      engine.dispose?.();
+    }
   } finally {
     globalThis.fetch = originalFetch;
   }
   assert.deepEqual(seen.filter((url) => url.includes("/avante/pkg/")), [], "default createEngine requested /avante/pkg/");
+  assert.ok(seen.length >= 4, "not every profile requested the raw module");
+  assert.ok(seen.every((url) => url === "/avante/avante_engine.wasm"), `unexpected wasm requests: ${JSON.stringify(seen)}`);
+});
+
+test("no consumer import path breaks", () => {
   // Every published SDK subpath still has its re-export shim, so no consumer
   // import path moved when the bindings default changed.
   const pkg = JSON.parse(readFileSync("packages/avante-engine-sdk/package.json", "utf8"));
