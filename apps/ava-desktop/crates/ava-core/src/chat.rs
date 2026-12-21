@@ -187,7 +187,7 @@ impl ChatEngine {
             let reply = if rules.trim().is_empty() {
                 "no rules file yet".to_string()
             } else {
-                redact_text(rules.trim())
+                redact_text(&rules.trim().replace(['\n', '\r'], " "))
             };
             let reply_id = self.thread.append_turn("ava", "assistant", day, &reply)?;
             return Ok(ChatReply { user_turn_id: user_id, reply_turn_id: reply_id, reply, used_model: false });
@@ -381,7 +381,7 @@ mod tests {
     }
 
     #[test]
-    fn rules_file_reaches_prompt_and_remember_appends_it_without_secrets() {
+    fn a_rules_file_reaches_the_prompt_and_remember_still_appends_without_secrets_and_the_chat_text_stays_one_line() {
         let dir = tempfile::tempdir().unwrap();
         let rules = dir.path().join("andrew-rules.md");
         fs::write(&rules, "# Andrew's rules\n\n## Rules\n- SENTINEL-RULE-ekin-2026: keep close.\n").unwrap();
@@ -399,6 +399,9 @@ mod tests {
         let refused = chat.send("/remember ghp_abcdefghijklmnop1234", "2026-12-17", None).unwrap();
         assert!(refused.reply.contains("secret"));
         assert_eq!(fs::read_to_string(&rules).unwrap(), before);
+        for (_, _, text) in chat.transcript() {
+            assert!(!text.contains('\n') && !text.contains('\r'), "chat text stays one line: {text:?}");
+        }
     }
 
     #[test]
