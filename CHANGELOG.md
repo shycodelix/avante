@@ -277,6 +277,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4d0ab0b)
 - rebuild the avante engine (3bb5f5e)
 - rebuild the avante engine (4df3297)
 - rebuild the avante engine (b01f21d)
@@ -797,6 +798,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- add five-track summary and lessons k-0013 k-0014 (9fb6000)
+- close R-191 and R-193, record R-192 and R-194 progress, lessons k-0013 k-0014 (3dcd0f1)
 - finish R-195 reverse steering rollout (8815d11)
 - claim R-191 to R-194 for buffy (fdf5081)
 - record R-195 reverse steering (3483071)
@@ -1036,6 +1039,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (4176b28)
 - claim R-169 review by buffy (2e3af90)
 - publish R-140 site patch set (pipeline panel + public status fix) (9541803)
 - claim R-140 for post-R-013 close-out pass (d16bac8)
@@ -1121,4 +1125,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1642 commits scanned -->
+<!-- 1646 commits scanned -->
