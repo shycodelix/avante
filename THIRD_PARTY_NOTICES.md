@@ -83,6 +83,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-15
 - Note: Tool Call Card and Decision Inbox patterns adapted into panel.js; AffectUI Pro skipped.
 
+### minisign-verify
+
+- Licence: MIT
+- Licence text: https://github.com/jedisct1/rust-minisign-verify/blob/0.3.2/LICENSE
+- Source: https://github.com/jedisct1/rust-minisign-verify
+- Copyright: Frank Denis
+- Modified: no
+- Added: 2026-12-21
+- Note: Desktop update installer signature verification (crate 0.3.2, MIT, zero dependencies).
+
 ### Next.js
 
 - Licence: MIT

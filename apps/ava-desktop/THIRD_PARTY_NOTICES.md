@@ -16,6 +16,7 @@ clean machine needs no manual install.
 | DM Sans | OFL-1.1 | `fonts/dm-sans-variable.ttf` + `fonts/dm-sans-OFL.txt` | https://fonts.google.com/specimen/DM+Sans |
 | Silkscreen | OFL-1.1 | `fonts/silkscreen.ttf` + `fonts/silkscreen-OFL.txt` | https://fonts.google.com/specimen/Silkscreen |
 | egui / eframe and Rust crates | MIT / Apache-2.0 / BSD / ISC / MPL-2.0 (dependency tree) | linked into `ava-desktop` | https://github.com/emilk/egui and crates.io |
+| minisign-verify 0.3.2 | MIT | linked into `ava-core` (update installer signature check) | https://github.com/jedisct1/rust-minisign-verify |
 
 The FCC router is AGPL-3.0-only and runs as its own process with its own
 bundled CPython; it is never linked into the MIT Rust binary. Its `LICENSE` is

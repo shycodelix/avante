@@ -50,6 +50,11 @@ journal, memory facts, watchers, secrets, logs, caches and downloaded updates.
   set to the bundled bin dir.
 - **TLS roots**: read from `certs/cacert.pem` by the HTTP client and checked by
   `--doctor` (more than 50 CA certificates). No native TLS store is needed.
+- **Updates**: an installer and its `.minisig` asset are checked with
+  `minisign-verify` 0.3.2 (MIT) against the public key pinned at build time by
+  `AVA_DESKTOP_UPDATE_PUBLIC_KEY`. A missing key, missing signature or bad
+  signature fails closed in one plain line and keeps the current build and
+  `update.json` unchanged. No real key is stored in the repo.
 - **Fonts**: embedded in the Rust binary for the egui font atlas and also
   present in `fonts/` for the notice and manifest.
 

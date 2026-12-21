@@ -8,7 +8,7 @@ use ava_core::apps::redact_text;
 use ava_core::bundle::{self, BundleReport};
 use ava_core::models::{route_guard, FccConfig, Route};
 use ava_core::paths::UserPaths;
-use ava_core::update::{asset_for_platform, is_newer, Release};
+use ava_core::update::{accept_update, asset_for_platform, is_newer, pinned_update_public_key, Release};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -851,6 +851,12 @@ pub struct UpdateResult {
 /// download it into the user data updates folder. Offline or with no release
 /// yet, it returns one plain line and the app carries on.
 pub fn check_for_update(res: &Resources, data: &UserPaths, current: &str) -> UpdateResult {
+    let public_key = match pinned_update_public_key() {
+        Ok(key) => key,
+        Err(e) => {
+            return UpdateResult { ok: false, line: format!("update check off: {e}; keeping the current build"), downloaded: None }
+        }
+    };
     let client = match http_client(res, Duration::from_secs(12)) {
         Ok(client) => client,
         Err(e) => return UpdateResult { ok: false, line: format!("update check unavailable: {e}"), downloaded: None },
@@ -887,7 +893,16 @@ pub fn check_for_update(res: &Resources, data: &UserPaths, current: &str) -> Upd
     let Some(asset) = asset_for_platform(&release, os_name()) else {
         return UpdateResult { ok: true, line: format!("update {latest} has no installer for {}", os_name()), downloaded: None };
     };
+    let sig_name = format!("{}.minisig", asset.name);
+    let Some(sig_asset) = release.assets.iter().find(|a| a.name == sig_name) else {
+        return UpdateResult {
+            ok: false,
+            line: format!("update signature missing: no {sig_name} in release; keeping the current build"),
+            downloaded: None,
+        };
+    };
     let name = asset.name.clone();
+    let sig_url = sig_asset.url.clone();
     let dest = data.updates_dir().join(&name);
     let mut resp = match client.get(&asset.url).header("accept", "application/octet-stream").send() {
         Ok(r) => r,
@@ -917,17 +932,50 @@ pub fn check_for_update(res: &Resources, data: &UserPaths, current: &str) -> Upd
         }
     }
     drop(file);
-    if let Err(e) = fs::rename(&tmp, &dest) {
-        return UpdateResult { ok: false, line: format!("cannot finish the update: {e}"), downloaded: None };
+    let sig_resp = match client.get(&sig_url).header("accept", "application/octet-stream").send() {
+        Ok(r) => r,
+        Err(e) => {
+            let _ = fs::remove_file(&tmp);
+            return UpdateResult {
+                ok: false,
+                line: format!("signature download failed: {}; keeping the current build", redact_text(&e.to_string())),
+                downloaded: None,
+            };
+        }
+    };
+    if !sig_resp.status().is_success() {
+        let _ = fs::remove_file(&tmp);
+        return UpdateResult {
+            ok: false,
+            line: format!("signature download answered HTTP {}; keeping the current build", sig_resp.status().as_u16()),
+            downloaded: None,
+        };
     }
-    let _ = data.write_file(
-        "updates/update.json",
-        &format!("{{\"version\":\"{}\",\"asset\":\"{}\",\"path\":\"{}\"}}\n", latest, name, dest.display()),
-    );
-    UpdateResult {
-        ok: true,
-        line: format!("downloaded {latest} ({name}) to the updates folder; run it to install"),
-        downloaded: Some(dest),
+    let signature = match sig_resp.text() {
+        Ok(text) if text.len() <= 16 * 1024 => text,
+        Ok(_) => {
+            let _ = fs::remove_file(&tmp);
+            return UpdateResult { ok: false, line: "update signature file is too large; keeping the current build".into(), downloaded: None };
+        }
+        Err(e) => {
+            let _ = fs::remove_file(&tmp);
+            return UpdateResult {
+                ok: false,
+                line: format!("cannot read signature: {}; keeping the current build", redact_text(&e.to_string())),
+                downloaded: None,
+            };
+        }
+    };
+    match accept_update(&data.updates_dir(), &name, &latest, &tmp, &signature, &public_key) {
+        Ok(dest) => UpdateResult {
+            ok: true,
+            line: format!("downloaded {latest} ({name}) to the updates folder; run it to install"),
+            downloaded: Some(dest),
+        },
+        Err(e) => {
+            let _ = fs::remove_file(&tmp);
+            UpdateResult { ok: false, line: format!("update rejected: {e}; keeping the current build"), downloaded: None }
+        }
     }
 }
 
