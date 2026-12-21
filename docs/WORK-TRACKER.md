@@ -382,6 +382,7 @@ Codex completed R-161. No PR #59 duplicate merge or redo.
 - **R-174 — Ava free allowance messages**. Merged Engine #29 daed6d4d0 and Shy #68 3dcaa9d49. Confirmed zero alone gets the daily reset. Production HTTP guards verified.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
 - **R-186 — Lantern Lane wet asphalt under the vending light**. Merged Engine #34 and Shy #75. Verified the wet road on public touch and desktop runs. Physical mobile cost remains unmeasured.
+- **R-208 — Kanda Afterlight west kitchen, Blender prep counter and practical light**. Original Engine GLB for the playable Shy kitchen. Prove clearance, meal reset, keyboard and touch with matched six-room captures and cost.
 
 ## Rules for every tool
 
