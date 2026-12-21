@@ -189,7 +189,8 @@ impl ChatEngine {
             } else {
                 redact_text(rules.trim())
             };
-            let reply_id = self.thread.append_turn("ava", "assistant", day, &reply)?;
+            let journal_reply = reply.replace("\r\n", " ").replace(['\r', '\n'], " ");
+            let reply_id = self.thread.append_turn("ava", "assistant", day, &journal_reply)?;
             return Ok(ChatReply { user_turn_id: user_id, reply_turn_id: reply_id, reply, used_model: false });
         }
         if let Some(rest) = trimmed.strip_prefix("/remember ").or_else(|| trimmed.strip_prefix("remember: ")) {
@@ -399,6 +400,37 @@ mod tests {
         let refused = chat.send("/remember ghp_abcdefghijklmnop1234", "2026-12-17", None).unwrap();
         assert!(refused.reply.contains("secret"));
         assert_eq!(fs::read_to_string(&rules).unwrap(), before);
+    }
+
+    #[test]
+    fn rules_reply_is_redacted_and_survives_reopen_as_one_line() {
+        for newline in ["\n", "\r\n", "\r"] {
+            let dir = tempfile::tempdir().unwrap();
+            let rules = dir.path().join("andrew-rules.md");
+            let paths = UserPaths::new(dir.path().join("data"));
+            let token = "ghp_abcdefghijklmnop1234";
+            let source = format!("# Rules{newline}- First rule{newline}- {token}{newline}");
+            fs::write(&rules, &source).unwrap();
+            let mut chat = ChatEngine::open_with_rules(paths, Some(rules.clone())).unwrap();
+            let mut no_model = |_: &str, _: &str| -> Result<String, String> {
+                panic!("local rules command must not call the model")
+            };
+
+            let reply = chat.send("/rules", "2026-12-17", Some(&mut no_model)).unwrap();
+            assert!(!reply.used_model);
+            assert_eq!(reply.reply, format!("# Rules{newline}- First rule{newline}- [redacted]"));
+            let journal = fs::read_to_string(chat.thread().path()).unwrap();
+            assert_eq!(journal.lines().count(), 2);
+            assert!(!journal.contains(token));
+            drop(chat);
+
+            let reopened = engine(&dir);
+            assert_eq!(reopened.transcript(), [
+                ("user".into(), "user".into(), "/rules".into()),
+                ("ava".into(), "assistant".into(), "# Rules - First rule - [redacted]".into()),
+            ]);
+            assert_eq!(fs::read_to_string(&rules).unwrap(), source);
+        }
     }
 
     #[test]

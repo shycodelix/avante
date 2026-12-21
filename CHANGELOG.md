@@ -134,6 +134,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- persist redacted rules replies as one line (3e0ea1f)
 - edit long Telegram continuation bubbles in place (23fe91e)
 - self-check empty replies once; record Kanda CC0 assets (fa5b77b)
 - keep invalid turn budgets bounded (2897f85)
