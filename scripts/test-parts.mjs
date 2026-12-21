@@ -44,6 +44,7 @@ const PARTS = [
   { id: "guards-shop", command: "node", args: ["scripts/ava-shop.mjs", "--check"] },
   { id: "guards-wasm", command: "node", args: ["scripts/check-wasm-budget.mjs"] },
   { id: "guards-wasm-brotli", command: "node", args: ["--test", "scripts/test-wasm-brotli.mjs"] },
+  { id: "guards-wasm-simd", command: "node", args: ["--test", "scripts/test-wasm-simd.mjs"] },
   // R-123: wasm-opt idempotence, measured+5% budget, and opt-in bindings default.
   { id: "guards-engine-sweep", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-engine-sweep.mjs"] },
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
