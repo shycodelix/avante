@@ -276,6 +276,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (befa1f6)
 - rebuild the avante engine (6dfcb1d)
 - rebuild the avante engine (9c4622a)
 - rebuild the avante engine (4d2be69)
@@ -978,6 +979,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- serialize export tests around the single-writer lock (6079556)
 - remove stale route guard import (d3a327c)
 - scope removed-lane check to active source, not vendor, patches or dropped-lane docs (f766b23)
 - prove native wasm and JS mirrors agree on pinned seeds (R-013 #33) (17c54bd)
@@ -1104,4 +1106,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1621 commits scanned -->
+<!-- 1625 commits scanned -->
