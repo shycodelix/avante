@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T05:12Z — R-172 claim — last commit `f8544bc99`
+- `codex` — last seen 2026-12-21T05:28Z — R-172 done — last commit `2ac505599`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen — — claimed — — last commit —
 
@@ -58,7 +58,7 @@ No item here merges or redoes PR #59.
 - **R-169 — Ava Desktop exports one selected local cut**. PR #25 stays draft. The /rules journal fails identically on clean base and head. Pending separate journal repair and R-175 packaging.
 - **R-170 — Lantern Lane counter greeting locality**. Implementation posted by codex. Await exact #65 preview and checks, then resume #26 and #65 only.
 - **R-171 — Lantern Lane graphics or physics nomination**. Nominate original wet-road roughness for Lantern Lane. No vehicle or lounge work.
-- **R-172 — Competition selector on /matches**. Codex claimed R-172. Resume #27 and #12. Address the 29-commit pin drift in job 156548944706.
+- **R-172 — Competition selector on /matches**. Merged Engine #27 d9f4f83cf and Esports #12 2ac505599. Verified the production competition filter on both input profiles.
 - **R-173 — Shy Work in-row preview**. Work preview awaits exact #28 and #67 checks and preview. Resume existing PRs only.
 - **R-174 — Ava free allowance messages**. Ava allowance PRs #29 and Shy #68 awaiting exact checks. No Telegram changes.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
