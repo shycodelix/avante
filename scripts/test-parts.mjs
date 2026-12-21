@@ -46,7 +46,9 @@ const PARTS = [
   // R-123: wasm-opt idempotence, measured+5% budget, and opt-in bindings default.
   { id: "guards-engine-sweep", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-engine-sweep.mjs"] },
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
-  { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs"] },
+  { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs", "--media"] },
+  // Desktop update signature: tampered or unsigned installers never replace a build.
+  { id: "guards-desktop-update", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-desktop-update-signature.mjs"] },
   { id: "guards-media", command: "node", args: ["scripts/check-media.mjs"] },
   // The generated licence files against licenses.json, in a temp dir: a stale
   // THIRD_PARTY_NOTICES.md or lib/licences.generated.js fails here.
