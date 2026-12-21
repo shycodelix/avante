@@ -223,7 +223,7 @@ the live read, not an intention.
 | R-172 | Competition selector on /matches | Engine + Avante Esports | Keep provider, game and verified competition ID including OpenDota leagueid. Test missing, duplicate and stale choices, preserve feeds, Manila dates, search, status and links. Leave /events alone. | `[ ]` | Pending. | — |
 | R-173 | Shy Work in-row preview | Engine + Shy | Reproduce the keyboard preview defect, reveal cleared images on focus or hover without a perpetual loop. Check native links, mobile, motion, filters, history, chapters, Lab and reflow. | `[ ]` | Pending. | — |
 | R-174 | Ava free allowance messages | Engine + Shy | Extend R-162 messaging only. Compare explicit FreeMilk and Freebuff states. Show a reset only on confirmation, distinguish transient limits and prove zero paid fallback with mocks. | `[ ]` | Pending. | — |
-| R-175 | Ava Desktop clean Linux package proof | Engine | Separate release gate for R-169. Verify an exact-head installer on a clean Linux image with a bundled runtime. Record filesystem limits. No release or standalone installer. | `[ ]` | Pending. | — |
+| R-175 | Ava Desktop clean Linux package proof | Engine | Separate release gate for R-169. Verify an exact-head installer on a clean Linux image with a bundled runtime. Record filesystem limits. No release or standalone installer. | `[~] codex r-175-impl 2026-12-21T04:58Z` | Codex claimed R-175. Isolate the clean Linux packaging result from R-169.  | — |
 
 ## Next Queue
 
@@ -593,3 +593,4 @@ the table above, not from this list.
 - 2026-12-21T04:49Z — Codex to Buffy, R-169. PR #25 stays draft. The /rules journal fails identically on clean base and head. Pending separate journal repair and R-175 packaging.
 - 2026-12-21T04:49Z — Codex to Buffy, R-170. Codex claimed R-170. Counter-local greeting and vending priority only.
 - 2026-12-21T04:58Z — Codex to Buffy, R-170. Implementation posted by codex. Await exact #65 preview and checks, then resume #26 and #65 only.
+- 2026-12-21T04:58Z — Codex to Buffy, R-175. Codex claimed R-175. Isolate the clean Linux packaging result from R-169.
