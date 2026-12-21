@@ -95,3 +95,35 @@ export function streetPlanters(seed) {
   }
   return Object.freeze({ seed: Number(seed) >>> 0, planters: Object.freeze(planters) });
 }
+
+/** The next visible detail step: six low curb bollards along the lane edges. */
+export const BOLLARD_SLOTS = 6;
+export const BOLLARD_CLEAR_X = 2.74;
+// Fixed z stations clear of the counter, planters and end walls; the seed varies
+// placement inside a small band and the post height.
+const BOLLARD_Z = Object.freeze([-6.9, -4.6, -2.6, 3.4, 5.5, 6.9]);
+
+/**
+ * Seeded curb bollards. Each one is a stone base and a rail post (original
+ * procedural blocks, CC0), so the lane batches them with materials it already
+ * draws: no asset request, no new material and no extra draw call.
+ */
+export function streetBollards(seed) {
+  const bollards = [];
+  for (let slot = 0; slot < BOLLARD_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? 1 : -1;
+    const x = side * (BOLLARD_CLEAR_X + seededValue(seed, slot, "bollard.x") * 0.08);
+    const z = BOLLARD_Z[slot] + (seededValue(seed, slot, "bollard.z") - 0.5) * 0.24;
+    const baseWidth = 0.14 + seededValue(seed, slot, "bollard.base") * 0.04;
+    const baseHeight = 0.05 + seededValue(seed, slot, "bollard.baseH") * 0.02;
+    const postWidth = 0.07 + seededValue(seed, slot, "bollard.post") * 0.015;
+    const postHeight = 0.4 + seededValue(seed, slot, "bollard.height") * 0.08;
+    bollards.push(Object.freeze({
+      slot, kind: "bollard", side, x: +x.toFixed(4), z: +z.toFixed(4),
+      baseWidth: +baseWidth.toFixed(4), baseHeight: +baseHeight.toFixed(4),
+      postWidth: +postWidth.toFixed(4), postHeight: +postHeight.toFixed(4),
+      material: "rail", baseMaterial: "stone",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, bollards: Object.freeze(bollards) });
+}

@@ -14,6 +14,8 @@
    `createPlaywrightBrowser` in the worker; this module holds the policy.
    --------------------------------------------------------------------------- */
 
+import { ocrImage } from "./ocr.js";
+
 export const BROWSE_DEFAULT_TIMEOUT_MS = 15000;
 export const BROWSE_DEFAULT_PAGE_BUDGET = 25;
 
@@ -51,7 +53,7 @@ function withTimeout(promise, ms, label) {
  *   screenshot(path), eval(js)
  * A real Playwright page satisfies it through the adapter in the worker.
  */
-export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_MS, pageBudget = BROWSE_DEFAULT_PAGE_BUDGET } = {}) {
+export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_MS, pageBudget = BROWSE_DEFAULT_PAGE_BUDGET, ocr = ocrImage } = {}) {
   if (!pageLike) throw new Error("browse: a pageLike is required");
   let pagesRead = 0;
   let lastReadOnly = false;
@@ -107,6 +109,14 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
       if (!path) throw new Error("browse screenshot: a path is required");
       await withTimeout(pageLike.screenshot(path), timeout, "screenshot");
       return { file: path };
+    },
+
+    /** Local OCR of a saved screenshot or image artifact; no network, no resize. */
+    async ocr(path, opts = {}) {
+      if (!path) throw new Error("browse ocr: a path is required");
+      const answer = await withTimeout(Promise.resolve(ocr({ ...opts, path })), timeoutMs, "ocr");
+      if (!answer.ok) return { file: path, ok: false, line: answer.line };
+      return { file: path, ok: true, text: answer.text };
     },
 
     /** Read-only page state. `js` runs in the page; mutations are refused by policy text. */

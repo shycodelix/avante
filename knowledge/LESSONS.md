@@ -104,3 +104,24 @@ trap: Headless Chromium installed by Playwright still will not launch on a VM wi
 check: node --test scripts/test-storefront-diners.mjs scripts/test-world-vehicles.mjs; node scripts/check-tracker.mjs; browser measurement pending.
 proof: https://github.com/shycodelix/shycodelix-site/commit/6b41fd84ec160e123d5cca25c2c28367133fd2a9
 status: partial
+
+## k-0015
+module: packages/avante-engine-sdk/src/ocr.js
+trap: A new local binary lane must pass the source path straight to the tool, return one honest line when the binary is missing, and be testable without the real tool. Inject or point at a fake executable in a temp dir; assert the source bytes hash before and after so no resize or rewrite can sneak in, and grep the module for network calls.
+check: node --test scripts/test-ava-ocr.mjs scripts/test-ava-browse.mjs
+proof: engine R-181 commit (claim 72aa7c2e5)
+status: live
+
+## k-0016
+module: lib/world/vehicles.js
+trap: A wet-only handling change can keep every dry and straight-line number exact. Gate the scrub on wet && steer, add a property test that fails on the old code (wet turn speed equal to dry) and passes after, and run the existing INV1-INV9 suite as the guard rather than only the new assertion.
+check: node --test scripts/test-world-vehicles.mjs
+proof: site R-201 commit
+status: live
+
+## k-0017
+module: lib/ascii-look.js
+trap: Applying an absorbed browser/Node glyph runtime to a React lab works with a thin adapter importing the whole vendored file in place, plus LICENSE and provenance beside it; keep the default look equal to the old output so existing behaviour is unchanged, and add the new look as an explicit choice. Verify licence sha256 and provenance pin in the test.
+check: node --test scripts/test-ascii-look.mjs
+proof: site R-202 commit
+status: live

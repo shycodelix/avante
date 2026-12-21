@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DRESSING_CLEAR_X, DRESSING_SLOTS, DRESSING_Z_LIMIT, streetDressing } from "../packages/avante-engine/src/street-dressing.js";
+import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -17,6 +18,21 @@ test("the same seed gives byte-identical street dressing and a different seed di
     assert.ok(Math.abs(prop.z) <= DRESSING_Z_LIMIT, `prop ${prop.slot} stays on the lane`);
     assert.ok(["crate", "tin", "sack"].includes(prop.kind));
     assert.ok(["walnut", "shutter", "stone"].includes(prop.material), "reuses an existing material");
+  }
+});
+
+test("R-200: seeded curb bollards are deterministic, off the walk line and reuse existing materials", () => {
+  const a = streetBollards(0x4b414e44);
+  assert.equal(a.bollards.length, BOLLARD_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(streetBollards(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(streetBollards(0x4b414e45)), "a different seed changes the bollards");
+  for (const bollard of a.bollards) {
+    assert.equal(bollard.kind, "bollard");
+    assert.equal(bollard.material, "rail");
+    assert.equal(bollard.baseMaterial, "stone");
+    assert.ok(Math.abs(bollard.x) >= BOLLARD_CLEAR_X, "bollard stays off the walk line");
+    assert.ok(bollard.z >= -7.2 && bollard.z <= 7.2, "bollard stays inside the lane");
+    assert.ok(bollard.postHeight > 0 && bollard.baseHeight > 0);
   }
 });
 

@@ -11,6 +11,7 @@
      {"op":"click","selector":"a.more"}
      {"op":"type","selector":"#q","text":"hello"}
      {"op":"shot","path":"/tmp/p.png"}
+     {"op":"ocr","path":"/tmp/p.png"}
      {"op":"authCheck"}
      {"op":"close"}
 
@@ -28,6 +29,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { COMMAND_CAP_MS, PROFILE_REL, WORKER_REL, profileDir, siteOf } from "../packages/avante-engine-sdk/src/browse-session.js";
+import { ocrImage } from "../packages/avante-engine-sdk/src/ocr.js";
 
 const HOME = process.env.HOME || homedir();
 const PROFILE = profileDir(HOME);
@@ -189,6 +191,10 @@ const ops = {
   },
   async authCheck() {
     return await pageState();
+  },
+  async ocr({ path }) {
+    const answer = await ocrImage({ path });
+    return answer.ok ? { text: answer.text } : { line: answer.line };
   },
   async shopSearch({ url, selectors, store = "", max = 8 }) {
     if (!url) throw new Error("shopSearch needs a url");
