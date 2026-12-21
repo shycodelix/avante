@@ -22,6 +22,8 @@ const PARTS = [
   // The guards chain, split one script per part: a chain that fails in 0.2s
   // with inherited output names nothing; a named part names its script.
   { id: "guards-avante", command: "node", args: ["scripts/check-avante.mjs"] },
+  // Datasource gate: folded into check-avante, proved on fixture trees.
+  { id: "guards-datasources", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-datasource-gate.mjs"] },
   // A handoff is the first thing a fresh agent reads, so its format is a guard.
   { id: "guards-handoff", command: "node", args: ["scripts/ava-handoff.mjs", "--check"] },
   // One shared work tracker: every row has a valid lock or a proved done mark.

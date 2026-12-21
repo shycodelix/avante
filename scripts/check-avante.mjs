@@ -9,8 +9,50 @@
 
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { SOURCES, SRC, sourceDigest, unlistedSources } from "./sources.mjs";
+
+// Folded from scripts/check-datasources.mjs (R-179): the three data packages
+// exist, keep their manifests, and datasource exports hasRenderableRows.
+async function checkDatasources(root, add) {
+  for (const pkg of ["datasource", "feed", "esports"]) {
+    const dir = path.join(root, "packages", pkg);
+    if (!existsSync(path.join(dir, "index.js"))) {
+      add(`${pkg}: index.js missing (data package)`);
+      continue;
+    }
+    if (!existsSync(path.join(dir, "package.json"))) add(`${pkg}: package.json missing (data package)`);
+  }
+  const entry = path.join(root, "packages", "datasource", "index.js");
+  if (!existsSync(entry)) return;
+  try {
+    const ds = await import(pathToFileURL(path.resolve(entry)).href);
+    if (typeof ds.hasRenderableRows !== "function") add("datasource: hasRenderableRows missing");
+  } catch (error) {
+    add(`datasource: cannot import index.js: ${error.message}`);
+  }
+}
+
+const argv = process.argv.slice(2);
+if (argv.includes("--datasources")) {
+  const flag = argv.indexOf("--datasource-root");
+  const root = flag === -1 ? "." : argv[flag + 1];
+  if (!root) {
+    console.error("check:avante — --datasource-root needs a folder");
+    process.exit(2);
+  }
+  const dsProblems = [];
+  await checkDatasources(root, (message) => dsProblems.push(message));
+  if (dsProblems.length) {
+    console.error(`check:avante datasources — ${dsProblems.length} problem(s):`);
+    for (const problem of dsProblems) console.error(`  ✖ ${problem}`);
+    process.exit(1);
+  }
+  console.log("check:avante datasources ok: three data packages present and hasRenderableRows exported");
+  process.exit(0);
+}
 
 const WASM = "public/avante/avante_engine.wasm";
 const STAMP = "public/avante/build.json";
@@ -264,12 +306,9 @@ try {
   note(`bindings artifact unreadable: ${error.message}`);
 }
 
-// Data packages (@avante/datasource, /feed, /esports): the gate in
-// scripts/check-datasources.mjs must stay wired into this check.
-for (const pkg of ["datasource", "feed", "esports"]) {
-  if (!existsSync(`packages/${pkg}/index.js`)) note(`packages/${pkg}/index.js is missing (data package)`);
-}
-if (!existsSync("scripts/check-datasources.mjs")) note("scripts/check-datasources.mjs is missing");
+// Data packages (@avante/datasource, /feed, /esports): folded in from the
+// old standalone datasource gate (R-179).
+await checkDatasources(".", note);
 
 if (problems.length) {
   console.error(`check:avante — ${problems.length} problem${problems.length === 1 ? "" : "s"}:`);
