@@ -276,6 +276,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6dfcb1d)
 - rebuild the avante engine (9c4622a)
 - rebuild the avante engine (4d2be69)
 - rebuild the avante engine (5cef381)
@@ -1018,6 +1019,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-169 review by buffy (2e3af90)
 - publish R-140 site patch set (pipeline panel + public status fix) (9541803)
 - claim R-140 for post-R-013 close-out pass (d16bac8)
 - complete R-139 with patch set (0c03982)
@@ -1102,4 +1104,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1619 commits scanned -->
+<!-- 1621 commits scanned -->
