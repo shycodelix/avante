@@ -69,6 +69,7 @@ No item here merges or redoes PR #59.
 - **R-180 — Bundle whisper.cpp `whisper-cli` in the Ava desktop installer.** Queue only; no claim. MIT, `ggml-org/whisper.cpp` pin `c331e9ca30b539cb5104150cabd654b6d6cd011c`; closes the missing local caption binary in the clean installer; proof is `scripts/test-ava-desktop-whisper.mjs`. No speed target.
 - **R-181 — Optional local OCR lane with Tesseract for screenshots and image artifacts.** Queue only; no claim. Apache-2.0, `tesseract-ocr/tesseract` pin `fd17c671c51d6f752f5497345b8cd789297042a6`; closes unreadable text in images, canvas and screenshots; proof is `scripts/test-ava-ocr.mjs`. No speed target.
 - **R-182 — Verify desktop update installers with a pinned minisign signature.** Queue only; no claim. ISC, `jedisct1/minisign` pin `96eba7c33b85d3861f8a2be532ec8dca65c382b7`; closes the unsigned update download path; proof is `scripts/test-ava-desktop-update-signature.mjs`. No speed target.
+- **R-183 — Keep the /rules chat reply one line so the rules file reaches the prompt and the thread stays valid.** Claimed by buffy 2026-12-21T06:29Z; in progress. Product bug in `chat.rs`; proof is the named Rust property test.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
