@@ -47,6 +47,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: 38 models, embedded at native texture resolution. Per-file hashes are in the site's open-world manifest.
 
+### Kanda Afterlight • west kitchen
+
+- Licence: MIT
+- Licence text: https://opensource.org/license/mit/
+- Source: https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py
+- Copyright: 2026 Shycodelix and Avante contributors
+- Modified: no
+- Added: 2026-12-21
+- Note: Original Blender geometry and procedural texture atlas. No external artwork.
+
 ## Textures
 
 ### Poly Haven HDRIs

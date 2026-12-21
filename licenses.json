@@ -1295,6 +1295,21 @@
       "paths": [
         "vendor/freebuff/"
       ]
+    },
+    {
+      "id": "skyhouse-prep",
+      "name": "Kanda Afterlight • west kitchen",
+      "kind": "3d",
+      "licence": "MIT",
+      "source": "https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py",
+      "licenceUrl": "https://opensource.org/license/mit/",
+      "copyright": "2026 Shycodelix and Avante contributors",
+      "modified": false,
+      "added": "2026-12-21",
+      "note": "Original Blender geometry and procedural texture atlas. No external artwork.",
+      "paths": [
+        "assets/skyhouse/prep.glb"
+      ]
     }
   ]
 }
