@@ -76,3 +76,10 @@ trap: R-157: streaming an over-limit Telegram answer sent a new continuation bub
 check: node --test scripts/test-ava-hermes.mjs 36/36 (new property test failed before: part 2 of a 3-part answer was sent 2 times; passes after); node scripts/check-absorb.mjs 110 rows; node scripts/absorb-ledger.mjs --check; node scripts/build-embedded.mjs --check.
 proof: https://github.com/shycodelix/avante/commit/23fe91e0edace463b91ccd9a83874b5ab42923ab ; ledger link 110 https://github.com/spinabot/brigade/commit/6aa84b6ba9c749951a2f6801f887bfdc1d86bdc8
 status: live
+
+## k-0011
+module: lib/penthouse/rain-scene.js
+trap: Three ShapeGeometry UVs are in local shape coordinates, not normalized. Remap the existing outline into the shared RG8 alpha texture and use the green channel. Feather inward to avoid a halo, then compare matched crop poses and draw counts.
+check: node --test scripts/test-rain-look.mjs; node scripts/rain-block-browser.mjs with the local exact export at 390 and 1440.
+proof: https://github.com/shycodelix/shycodelix-site/pull/77 ; https://github.com/shycodelix/shycodelix-site/actions/runs/50855636505
+status: live
