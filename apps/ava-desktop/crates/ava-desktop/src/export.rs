@@ -12,6 +12,14 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 type Result<T> = std::result::Result<T, String>;
+#[cfg(test)]
+static EXPORT_TESTS: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+#[cfg(test)]
+pub(crate) fn exclusive_test() -> std::sync::MutexGuard<'static, ()> {
+    EXPORT_TESTS.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 const RUNNING: u8 = 0;
 const CANCELLED: u8 = 1;
 const PUBLISHING: u8 = 2;
@@ -291,6 +299,7 @@ mod tests {
 
     #[test]
     fn single_writer_reclaims_only_its_own_staging_files() {
+        let _exclusive = exclusive_test();
         let dir = tempfile::tempdir().unwrap();
         let other = dir.path().join(".ava-123.part");
         fs::write(&other, b"unrelated").unwrap();

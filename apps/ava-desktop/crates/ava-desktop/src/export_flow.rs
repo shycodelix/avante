@@ -14,6 +14,7 @@ fn ffmpeg(bin: &Path, args: &[&str]) -> Vec<u8> {
 #[test]
 #[ignore = "requires AVA_RESOURCE_DIR with the staged FFmpeg"]
 fn selected_cut_round_trip() {
+    let _exclusive = crate::export::exclusive_test();
     let dir = tempfile::tempdir().unwrap();
     let data = UserPaths::new(dir.path().join("Ava data"));
     let res = Resources::discover();
@@ -141,6 +142,7 @@ fn selected_cut_round_trip() {
 fn cancel_failure_and_restart() {
     use crate::export::{Manifest, Worker};
     use std::fs;
+    let _exclusive = crate::export::exclusive_test();
     let dir = tempfile::tempdir().unwrap();
     let data = UserPaths::new(dir.path());
     let res = Resources::discover();
