@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T05:44Z — R-174 done — last commit `3dcaa9d49`
+- `codex` — last seen 2026-12-21T15:35Z — R-186 claim — last commit `b05a939de`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen 2026-12-21T07:11Z — R-176 done, Ava Desktop /rules journal — last commit `e441c0e84`
 
@@ -66,6 +66,7 @@ No item here merges or redoes PR #59.
 - **R-181 — Optional local OCR lane with Tesseract for screenshots and image artifacts.** Queue only; no claim. Apache-2.0, `tesseract-ocr/tesseract` pin `fd17c671c51d6f752f5497345b8cd789297042a6`; closes unreadable text in images, canvas and screenshots; proof is `scripts/test-ava-ocr.mjs`. No speed target. Missing here: `tesseract` binary and language data; skipped.
 - **R-182 — Verify desktop update installers with a pinned minisign signature.** Done by buffy; fix `ab6abd747`; `minisign-verify` 0.3.2 MIT, bad/missing signatures never replace the current build; test 1/1. ISC, `jedisct1/minisign` pin `96eba7c33b85d3861f8a2be532ec8dca65c382b7`; closes the unsigned update download path; proof is `scripts/test-ava-desktop-update-signature.mjs`. No speed target.
 - **R-183 — Keep the /rules chat reply one line so rules reach the prompt and the thread stays valid.** Overtaken by Hosh PR #33 merged as `e441c0e8`; our fix `adc92661a` dropped on rebase, nothing of R-183 still needed; R-183 part of PR #32 can be dropped.
+- **R-186 — Lantern Lane wet asphalt under the vending light**. Codex claimed R-186. Lantern Lane asphalt roughness and matched QA only. Exclude R-165, R-184, R-185 and Ava Desktop.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
