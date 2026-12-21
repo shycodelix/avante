@@ -273,6 +273,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5e812e8)
 - rebuild the avante engine (4f18422)
 - rebuild the avante engine (0147f00)
 - rebuild the avante engine (c9a17c9)
@@ -766,6 +767,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-176 by hosanna (c27b28e)
+- queue Ava Desktop rules journal repair (58b3f73)
 - claim R-165 Kanda lounge floor (7051ba5)
 - record R-163 merged and site main at e99d9c0c (c47503d)
 - record R-164 and R-162 done in daily pass 2026-12-21 (4d334b5)
@@ -1054,4 +1057,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1562 commits scanned -->
+<!-- 1565 commits scanned -->
