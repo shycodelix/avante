@@ -127,3 +127,37 @@ export function streetBollards(seed) {
   }
   return Object.freeze({ seed: Number(seed) >>> 0, bollards: Object.freeze(bollards) });
 }
+
+/** The next visible detail step: four low curb menu boards at the lane edges. */
+export const MENU_BOARD_SLOTS = 4;
+export const MENU_BOARD_CLEAR_X = 2.76;
+// Fixed z stations clear of the counter, vending machine, planters, bollards
+// and end walls; the seed varies placement inside a small band and the board.
+const MENU_BOARD_Z = Object.freeze([-5.8, 0.6, 4.0, 6.2]);
+
+/**
+ * Seeded curb A-frame menu boards. Each one is a rail foot and a walnut board
+ * (original procedural blocks, CC0), so the lane batches them with materials it
+ * already draws: no asset request, no new material and no extra draw call.
+ */
+export function streetMenuBoards(seed) {
+  const boards = [];
+  for (let slot = 0; slot < MENU_BOARD_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? 1 : -1;
+    const x = side * (MENU_BOARD_CLEAR_X + seededValue(seed, slot, "menu.x") * 0.08);
+    const z = MENU_BOARD_Z[slot] + (seededValue(seed, slot, "menu.z") - 0.5) * 0.24;
+    const baseWidth = 0.36 + seededValue(seed, slot, "menu.base") * 0.06;
+    const baseHeight = 0.05 + seededValue(seed, slot, "menu.baseH") * 0.015;
+    const boardWidth = 0.3 + seededValue(seed, slot, "menu.board") * 0.06;
+    const boardHeight = 0.4 + seededValue(seed, slot, "menu.height") * 0.08;
+    boards.push(Object.freeze({
+      slot, kind: "menu-board", side, x: +x.toFixed(4), z: +z.toFixed(4),
+      baseWidth: +baseWidth.toFixed(4), baseHeight: +baseHeight.toFixed(4),
+      baseDepth: +(0.3 + seededValue(seed, slot, "menu.depth") * 0.06).toFixed(4),
+      boardWidth: +boardWidth.toFixed(4), boardHeight: +boardHeight.toFixed(4),
+      boardDepth: +(0.04 + seededValue(seed, slot, "menu.boardD") * 0.015).toFixed(4),
+      material: "walnut", frameMaterial: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, boards: Object.freeze(boards) });
+}

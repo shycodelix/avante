@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DRESSING_CLEAR_X, DRESSING_SLOTS, DRESSING_Z_LIMIT, streetDressing } from "../packages/avante-engine/src/street-dressing.js";
 import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avante-engine/src/street-dressing.js";
+import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -54,4 +55,19 @@ test("counter and vending lines are original, short and cycle on entry", () => {
   assert.equal(s.line, vendingLines[0]);
   for (let i = 0; i < 42; i += 1) vendingTick(s, { x: 0, z: -3.9 }, undefined);
   assert.equal(s.line, vendingLines[1], "ready tray has its own line");
+});
+
+test("R-204: seeded curb menu boards are deterministic, off the walk line and reuse existing materials", () => {
+  const a = streetMenuBoards(0x4b414e44);
+  assert.equal(a.boards.length, MENU_BOARD_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(streetMenuBoards(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(streetMenuBoards(0x4b414e45)), "a different seed changes the boards");
+  for (const board of a.boards) {
+    assert.equal(board.kind, "menu-board");
+    assert.equal(board.material, "walnut");
+    assert.equal(board.frameMaterial, "rail");
+    assert.ok(Math.abs(board.x) >= MENU_BOARD_CLEAR_X, "menu board stays off the walk line");
+    assert.ok(board.z >= -7.2 && board.z <= 7.2, "menu board stays inside the lane");
+    assert.ok(board.boardHeight > 0 && board.baseHeight > 0);
+  }
 });
