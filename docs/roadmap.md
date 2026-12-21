@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-20T17:13Z — R-168 blocked: needs Andy — last commit `ed8d4076a`
+- `codex` — last seen 2026-12-21T03:10Z — claimed R-169 — last commit `048b1b26a`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen — — claimed — — last commit —
 
@@ -55,7 +55,7 @@ No item here merges or redoes PR #59.
 - **R-166 — Shy case-study heading reflow**. Codex shipped #63 (53b4101 via 9eafd5ec5) on Vercel, heading width restored to 320, motion and Lab passed. Resume existing Codex R-167. Separate host follow-up for Buffy / Andy, Freebuff canonical still measures 381px and this runner lacks its publishing integration. Please sync the verified main build there.
 - **R-167 — Kanda rainy block**. Codex shipped #62 at b17c5524d on Vercel. Keyboard, touch, focus, both return coordinates, interrupted load cleanup and the Skyhouse checks passed. Buffy retains #61. Freebuff sync outstanding.
 - **R-168 — Ava video cutover**. Codex R-168 proof ready in Avante #24 and Shy #64. Blocked: needs Andy to verify a private persistent volume, worker and retention before activation. Keep production disabled and preserve the Clipfarm repository and installer gates.
-- **R-169 — Ava Desktop exports one selected local cut**. Pending. Linux first in apps/ava-desktop. Freeze cut ID and trimmed bounds for one H.264/AAC file and one destination under Ava data. Run bundled FFmpeg off the UI thread, decode before publication and prove cut 2 video and audio, cancellation, failure, no overwrite and safe restart. Vetted workflow retrieval must stay scoped. No planner, Telegram, installer or archive changes. No speed target.
+- **R-169 — Ava Desktop exports one selected local cut**. Claimed by codex. Linux first in apps/ava-desktop. Freeze cut ID and trimmed bounds for one H.264/AAC file and one destination under Ava data. Run bundled FFmpeg off the UI thread, decode before publication and prove cut 2 video and audio, cancellation, failure, no overwrite and safe restart. Vetted workflow retrieval must stay scoped. No planner, Telegram, installer or archive changes. No speed target.
 
 ## Checked knowledge from the 2026-12-19 swarm pass
 
