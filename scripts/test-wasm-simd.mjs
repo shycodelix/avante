@@ -152,7 +152,7 @@ test("boot works in every profile and the mobile mirror fallback still runs", as
     sdk = await import("../packages/avante-engine-sdk/src/engine.js");
     for (const tier of Object.keys(sdk.TIERS)) {
       const engine = await sdk.createEngine({ tier, seed: 0x4a17 });
-      assert.ok(["wasm", "js"].includes(engine.backend), `${tier}: engine did not boot (${engine.backend})`);
+      assert.equal(engine.backend, "wasm", `${tier}: raw wasm backend did not boot`);
       assert.equal(engine.tier, tier);
       engine.spawnTarget(0, 1.5, -8, 0.45);
       engine.advance(1 / 60, { forward: 1 });
