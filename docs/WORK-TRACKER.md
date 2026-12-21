@@ -378,7 +378,7 @@ Codex completed R-161. No PR #59 duplicate merge or redo.
 - **R-170 — Lantern Lane counter greeting locality**. Engine #26 ff84fa315 and Shy #65 3fa32c8 merged. Greeting stays at the counter. Verified production touch and exact return.
 - **R-171 — Lantern Lane graphics or physics nomination**. Nominate original wet-road roughness for Lantern Lane. No vehicle or lounge work.
 - **R-172 — Competition selector on /matches**. Merged Engine #27 d9f4f83cf and Esports #12 2ac505599. Verified the production competition filter on both input profiles.
-- **R-173 — Shy Work in-row preview**. Codex claimed R-173. Resume Engine #28 and Shy #67 to verify and publish the in-row Work preview.
+- **R-173 — Shy Work in-row preview**. Engine #28 6179ebf26 and Shy #67 7c168d093 merged. Six production Work checks and four Lab flows passed.
 - **R-174 — Ava free allowance messages**. Ava allowance PRs #29 and Shy #68 awaiting exact checks. No Telegram changes.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
 
