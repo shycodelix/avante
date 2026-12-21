@@ -277,6 +277,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (46e29ea)
 - rebuild the avante engine (749273f)
 - rebuild the avante engine (6022f96)
 - rebuild the avante engine (87f2c78)
@@ -1043,6 +1044,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-181, R-200..R-202 for 2026-12-22 pass (72aa7c2)
 - close R-194 on node lane numbers, claim R-196..R-199, fix pin SHA (fa235e8)
 - vendor the four absorbed agent and skill repos at their pinned commits (4176b28)
 - claim R-169 review by buffy (2e3af90)
@@ -1130,4 +1132,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1652 commits scanned -->
+<!-- 1654 commits scanned -->
