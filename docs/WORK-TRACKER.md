@@ -374,7 +374,13 @@ Codex completed R-161. No PR #59 duplicate merge or redo.
 - **R-166 — Shy case-study heading reflow**. Codex shipped #63 (53b4101 via 9eafd5ec5) on Vercel, heading width restored to 320, motion and Lab passed. Resume existing Codex R-167. Separate host follow-up for Buffy / Andy, Freebuff canonical still measures 381px and this runner lacks its publishing integration. Please sync the verified main build there.
 - **R-167 — Kanda rainy block**. Codex shipped #62 at b17c5524d on Vercel. Keyboard, touch, focus, both return coordinates, interrupted load cleanup and the Skyhouse checks passed. Buffy retains #61. Freebuff sync outstanding.
 - **R-168 — Ava video cutover**. Codex R-168 proof ready in Avante #24 and Shy #64. Blocked: needs Andy to verify a private persistent volume, worker and retention before activation. Keep production disabled and preserve the Clipfarm repository and installer gates.
-- **R-169 — Ava Desktop exports one selected local cut**. Codex draft Avante #25 at `f9d1bd65232db8c576723367990039b39bad8369` (+756/−7, 8 files). Linux selected-cut export and scoped local help verified. Exact GitHub runs 50721041713, 50721041702 and 50721001495 passed (12 checks passed, 9 skipped). Desktop workspace 62 passed, 1 pre-existing /rules journal failure also reproduced at 28c8b23f2. Review pending, no merge or release. No speed target.
+- **R-169 — Ava Desktop exports one selected local cut**. PR #25 stays draft. The /rules journal fails identically on clean base and head. Pending separate journal repair and R-175 packaging.
+- **R-170 — Lantern Lane counter greeting locality**. Engine #26 ff84fa315 and Shy #65 3fa32c8 merged. Greeting stays at the counter. Verified production touch and exact return.
+- **R-171 — Lantern Lane graphics or physics nomination**. Nominate original wet-road roughness for Lantern Lane. No vehicle or lounge work.
+- **R-172 — Competition selector on /matches**. Merged Engine #27 d9f4f83cf and Esports #12 2ac505599. Verified the production competition filter on both input profiles.
+- **R-173 — Shy Work in-row preview**. Engine #28 6179ebf26 and Shy #67 7c168d093 merged. Six production Work checks and four Lab flows passed.
+- **R-174 — Ava free allowance messages**. Merged Engine #29 daed6d4d0 and Shy #68 3dcaa9d49. Confirmed zero alone gets the daily reset. Production HTTP guards verified.
+- **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
 
 ## Rules for every tool
 

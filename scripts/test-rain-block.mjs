@@ -122,3 +122,47 @@ if (process.env.KANDA_SITE) test("Kanda's 60 Hz step stops at the dispenser and 
     assert(Math.abs(w.room.player.x)<=3.22 && Math.abs(w.room.player.z)<=7.72);
   }
 });
+
+test("the counter greets once per visit, never across the street or over drinks",()=>{
+  const s={phase:"idle",greeted:false};
+  for(const [x,z] of [[-3.22,-.8],[0,-.8],[1.379,-.8],[2.11,-.8],[1.6,-1.601],[1.6,.001]]){
+    vendingTick(s,{x,z});
+    assert.equal(s.greeted,false,`unexpected greeting at ${x},${z}`);
+  }
+  for(const [x,z] of [[1.38,-1.6],[2.1,0]]){
+    const visit={phase:"idle"};
+    vendingTick(visit,{x,z});
+    assert(visit.greetingTicks>0);
+    vendingTick(visit,{x:0,z:-3});
+    assert.deepEqual(available(visit),["yuzu","tea"]);
+    assert.equal(visit.greetingTicks,0);
+    vendingTick(visit,{x,z});
+    assert.equal(visit.greetingTicks,0);
+    const held={phase:"held"};
+    vendingTick(held,{x,z});
+    assert(!held.greeted);
+    assert.deepEqual(available(held),["inspect"]);
+  }
+});
+
+if(process.env.KANDA_SITE) test("both render schedules reach the solid counter and greet on the same tick",async()=>{
+  const engine=await import(pathToFileURL(resolve(process.env.KANDA_SITE,"packages/avante-engine/src/room.js")));
+  function visit(cadence){
+    const block=createRainBlock(engine),clock=fixedRoomClock(),starts=[];
+    let frame=0,now=0;
+    while(clock.tick<400){
+      clock.frame(now,tick=>{
+        if(tick>=400)return;
+        const before=block.state.greetingTicks;
+        block.step(tick<120?{forward:1}:{right:1});
+        if(!before&&block.state.greetingTicks)starts.push(tick);
+      });
+      now+=cadence[frame++%cadence.length];
+    }
+    assert.equal(starts.length,1);
+    assert.equal(block.state.greetingTicks,0);
+    assert(Math.abs(block.room.player.x-2.1)<.001);
+    return {starts,player:block.room.player,steps:block.room.steps};
+  }
+  assert.deepEqual(visit(slow),visit(fast));
+});
