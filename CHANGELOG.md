@@ -277,6 +277,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (749273f)
 - rebuild the avante engine (6022f96)
 - rebuild the avante engine (87f2c78)
 - rebuild the avante engine (4d0ab0b)
@@ -800,6 +801,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-196..R-199 on proof, record R-192 PR #79, correct pin note (c3623e4)
 - add five-track summary and lessons k-0013 k-0014 (9fb6000)
 - close R-191 and R-193, record R-192 and R-194 progress, lessons k-0013 k-0014 (3dcd0f1)
 - finish R-195 reverse steering rollout (8815d11)
@@ -1128,4 +1130,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1650 commits scanned -->
+<!-- 1652 commits scanned -->
