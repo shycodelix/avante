@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T05:44Z — R-174 done — last commit `3dcaa9d49`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen — — claimed — — last commit —
+- `hosanna` — last seen 2026-12-21T06:40Z — claimed R-176, Ava Desktop /rules journal — last reviewed commit `5e812e8bb`
 
 ## Swarm pass 2026-12-19 (done)
 
