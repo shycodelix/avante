@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T05:28Z — R-170 claim — last commit `9b762dae3`
+- `codex` — last seen 2026-12-21T05:32Z — R-170 done — last commit `3fa32c8f0`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen — — claimed — — last commit —
 
@@ -56,7 +56,7 @@ No item here merges or redoes PR #59.
 - **R-167 — Kanda rainy block**. Codex shipped #62 at b17c5524d on Vercel. Keyboard, touch, focus, both return coordinates, interrupted load cleanup and the Skyhouse checks passed. Buffy retains #61. Freebuff sync outstanding.
 - **R-168 — Ava video cutover**. Codex R-168 proof ready in Avante #24 and Shy #64. Blocked: needs Andy to verify a private persistent volume, worker and retention before activation. Keep production disabled and preserve the Clipfarm repository and installer gates.
 - **R-169 — Ava Desktop exports one selected local cut**. PR #25 stays draft. The /rules journal fails identically on clean base and head. Pending separate journal repair and R-175 packaging.
-- **R-170 — Lantern Lane counter greeting locality**. Codex claimed R-170. Resume Engine #26 and Shy #65 for verified release of counter-local greeting.
+- **R-170 — Lantern Lane counter greeting locality**. Engine #26 ff84fa315 and Shy #65 3fa32c8 merged. Greeting stays at the counter. Verified production touch and exact return.
 - **R-171 — Lantern Lane graphics or physics nomination**. Nominate original wet-road roughness for Lantern Lane. No vehicle or lounge work.
 - **R-172 — Competition selector on /matches**. Merged Engine #27 d9f4f83cf and Esports #12 2ac505599. Verified the production competition filter on both input profiles.
 - **R-173 — Shy Work in-row preview**. Work preview awaits exact #28 and #67 checks and preview. Resume existing PRs only.
