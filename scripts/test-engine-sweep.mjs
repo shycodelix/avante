@@ -47,6 +47,7 @@ test("the budget check matches the measured size plus 5 percent", () => {
     const measured = measureWasm(file);
     assert.equal(ceiling.rawKb, ceil5(measured.bytes), `${label} rawKb is not measured +5%`);
     assert.equal(ceiling.gzipKb, ceil5(measured.gzip), `${label} gzipKb is not measured +5%`);
+    assert.equal(ceiling.brotliKb, ceil5(measured.brotli), `${label} brotliKb is not measured +5%`);
   }
 });
 

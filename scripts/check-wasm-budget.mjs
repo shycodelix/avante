@@ -4,8 +4,8 @@
 
    `check:avante` reads `budgetKb` from the build stamp (raw only, 10 % headroom
    on the last build). That number moves with the artifact it guards, so on its
-   own it only catches a doubling. This check is the other half: two ceilings
-   per artifact, raw and gzip, written down once in
+   own it only catches a doubling. This check is the other half: three ceilings
+   per artifact — raw, gzip -9 and brotli q11 — written down once in
    `crates/avante-engine/wasm-budget.json`, plus the feature flags the crate
    declares — because a flag that stopped existing is a build that silently
    stopped being the build the docs describe.
@@ -13,16 +13,16 @@
    Binaryen 134's wasm-opt runs in `scripts/build-avante.sh` on the raw module
    and the bindings pair with `-Oz --enable-bulk-memory
    --enable-nontrapping-float-to-int`. `--wasm-opt` re-runs that pass in a temp
-   file, prints before and after raw/gzip, and fails only if the optimised
-   artifact would be over its ceiling (or if committed bytes are over it now).
+   file, prints before and after raw/gzip/brotli, and fails only if the kept
+   (smaller-by-brotli) artifact would be over a ceiling (or if committed bytes
+   are over it now).
    --------------------------------------------------------------------------- */
 
 import { readFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
-import { gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { hasWasmOpt, WASM_OPT, reportOptimized, optimizeTo } from "./optimize-wasm.mjs";
+import { hasWasmOpt, WASM_OPT, reportOptimized, optimizeTo, measureBytes } from "./optimize-wasm.mjs";
 
 const BUDGET = "crates/avante-engine/wasm-budget.json";
 const STAMP = "public/avante/build.json";
@@ -41,24 +41,39 @@ if (!existsSync(BUDGET)) {
 const budget = JSON.parse(readFileSync(BUDGET, "utf8"));
 const stamp = existsSync(STAMP) ? JSON.parse(readFileSync(STAMP, "utf8")) : {};
 
+function overCeiling(label, measured, ceiling) {
+  if (measured.bytes / 1024 > ceiling.rawKb) {
+    fail(`${label}: ${kb(measured.bytes)} kB raw is over its ${ceiling.rawKb} kB ceiling`);
+  }
+  if (measured.gzip / 1024 > ceiling.gzipKb) {
+    fail(`${label}: ${kb(measured.gzip)} kB gzip is over its ${ceiling.gzipKb} kB ceiling`);
+  }
+  if (measured.brotli / 1024 > ceiling.brotliKb) {
+    fail(`${label}: ${kb(measured.brotli)} kB brotli is over its ${ceiling.brotliKb} kB ceiling`);
+  }
+}
+
+function checkCeilings(label, ceiling) {
+  for (const field of ["rawKb", "gzipKb", "brotliKb"]) {
+    if (typeof ceiling[field] !== "number") fail(`${label}: no ${field} ceiling in ${BUDGET}`);
+  }
+}
+
 function measure(label, file, ceiling) {
   if (!existsSync(file)) {
     fail(`${label}: ${file} is missing`);
     return null;
   }
   const bytes = readFileSync(file);
-  const gzip = gzipSync(bytes, { level: 9 }).length;
+  const measured = measureBytes(bytes);
   const digest = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
-  if (typeof ceiling.rawKb !== "number") fail(`${label}: no rawKb ceiling in ${BUDGET}`);
-  if (typeof ceiling.gzipKb !== "number") fail(`${label}: no gzipKb ceiling in ${BUDGET}`);
-  if (bytes.length / 1024 > ceiling.rawKb) {
-    fail(`${label}: ${kb(bytes.length)} kB raw is over its ${ceiling.rawKb} kB ceiling`);
-  }
-  if (gzip / 1024 > ceiling.gzipKb) {
-    fail(`${label}: ${kb(gzip)} kB gzip is over its ${ceiling.gzipKb} kB ceiling`);
-  }
-  console.log(`${label}: ${kb(bytes.length)} kB raw / ${kb(gzip)} kB gzip, ceilings ${ceiling.rawKb} / ${ceiling.gzipKb} kB, ${digest}`);
-  return { bytes: bytes.length, gzip };
+  checkCeilings(label, ceiling);
+  overCeiling(label, measured, ceiling);
+  console.log(
+    `${label}: ${kb(measured.bytes)} kB raw / ${kb(measured.gzip)} kB gzip / ${kb(measured.brotli)} kB brotli, ` +
+      `ceilings ${ceiling.rawKb} / ${ceiling.gzipKb} / ${ceiling.brotliKb} kB, ${digest}`,
+  );
+  return measured;
 }
 
 const raw = measure("raw module", RAW, budget.raw || {});
@@ -109,15 +124,14 @@ if (process.argv.includes("--wasm-opt")) {
         ["bindings module", BIND, bindings, budget.bindings || {}],
       ]) {
         if (!measured) continue;
+        checkCeilings(label, ceiling);
         const out = join(dir, `${label.replace(/\s+/g, "-")}.wasm`);
         const after = optimizeTo(file, out);
-        reportOptimized(label, measured, after);
-        if (after.bytes / 1024 > ceiling.rawKb) {
-          fail(`wasm-opt ${label}: ${kb(after.bytes)} kB raw is over the ${ceiling.rawKb} kB ceiling`);
-        }
-        if (after.gzip / 1024 > ceiling.gzipKb) {
-          fail(`wasm-opt ${label}: ${kb(after.gzip)} kB gzip is over the ${ceiling.gzipKb} kB ceiling`);
-        }
+        const keepOptimized = after.brotli < measured.brotli;
+        const kept = keepOptimized ? "optimised" : "unoptimised";
+        reportOptimized(label, measured, after, kept);
+        const winner = keepOptimized ? after : measured;
+        if (keepOptimized) overCeiling(`wasm-opt ${label} (kept optimised)`, winner, ceiling);
       }
     } finally {
       rmSync(dir, { recursive: true, force: true });

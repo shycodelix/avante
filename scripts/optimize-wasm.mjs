@@ -9,25 +9,39 @@
    Flags are part of the contract: bulk-memory and nontrapping-float-to-int are
    the proposals the Rust wasm target emits, and -Oz is the size setting every
    recorded number uses.
+
+   Artifact size is measured three ways: raw bytes, gzip -9 and brotli q11.
+   Vercel serves brotli to real visitors, and -Oz can make the compressed module
+   larger, so the build keeps the smaller of the optimised and unoptimised
+   module by brotli bytes.
    --------------------------------------------------------------------------- */
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { gzipSync } from "node:zlib";
+import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 
 export const WASM_OPT = process.env.WASM_OPT || "wasm-opt";
 export const WASM_OPT_FLAGS = ["-Oz", "--enable-bulk-memory", "--enable-nontrapping-float-to-int"];
+export const BROTLI_QUALITY = constants.BROTLI_PARAM_QUALITY;
+export const BROTLI_Q11 = 11;
 
 export const hasWasmOpt = (opt = WASM_OPT) =>
   spawnSync(opt, ["--version"], { stdio: "ignore" }).status === 0;
 
 export const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;
 
+export function measureBytes(bytes) {
+  return {
+    bytes: bytes.length,
+    gzip: gzipSync(bytes, { level: 9 }).length,
+    brotli: brotliCompressSync(bytes, { params: { [BROTLI_QUALITY]: BROTLI_Q11 } }).length,
+  };
+}
+
 export function measureWasm(file) {
-  const bytes = readFileSync(file);
-  return { bytes: bytes.length, gzip: gzipSync(bytes, { level: 9 }).length };
+  return measureBytes(readFileSync(file));
 }
 
 export function optimizeTo(file, out, opt = WASM_OPT) {
@@ -35,13 +49,16 @@ export function optimizeTo(file, out, opt = WASM_OPT) {
   return measureWasm(out);
 }
 
-export function reportOptimized(label, before, after) {
+export function reportOptimized(label, before, after, kept = null) {
   const rawPct = ((after.bytes - before.bytes) * 100) / before.bytes;
   const gzipPct = ((after.gzip - before.gzip) * 100) / before.gzip;
+  const brotliPct = ((after.brotli - before.brotli) * 100) / before.brotli;
+  const pct = (value) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
+  const winner = kept ? `, kept ${kept}` : "";
   console.log(
-    `${label}: ${kb(before.bytes)} kB raw / ${kb(before.gzip)} kB gzip -> ` +
-      `${kb(after.bytes)} kB raw / ${kb(after.gzip)} kB gzip ` +
-      `(raw ${rawPct >= 0 ? "+" : ""}${rawPct.toFixed(2)}%, gzip ${gzipPct >= 0 ? "+" : ""}${gzipPct.toFixed(2)}%)`,
+    `${label}: ${kb(before.bytes)} kB raw / ${kb(before.gzip)} kB gzip / ${kb(before.brotli)} kB brotli -> ` +
+      `${kb(after.bytes)} kB raw / ${kb(after.gzip)} kB gzip / ${kb(after.brotli)} kB brotli ` +
+      `(raw ${pct(rawPct)}, gzip ${pct(gzipPct)}, brotli ${pct(brotliPct)}; brotli ${before.brotli} -> ${after.brotli} B${winner})`,
   );
 }
 
@@ -51,9 +68,12 @@ export function optimizeInPlace(label, file, opt = WASM_OPT) {
   const out = join(dir, "out.wasm");
   try {
     const after = optimizeTo(file, out, opt);
-    renameSync(out, file);
-    reportOptimized(label, before, after);
-    return { before, after };
+    // Vercel serves brotli; keep whichever module is smaller by brotli bytes.
+    const keepOptimized = after.brotli < before.brotli;
+    if (keepOptimized) renameSync(out, file);
+    const kept = keepOptimized ? "optimised" : "unoptimised";
+    reportOptimized(label, before, after, kept);
+    return { before, after, kept, winner: keepOptimized ? after : before };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
