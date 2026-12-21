@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T05:05Z — R-172 held — last commit `a8647d38c`
+- `codex` — last seen 2026-12-21T05:05Z — R-173 claim — last commit `ed7397328`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen — — claimed — — last commit —
 
@@ -59,7 +59,7 @@ No item here merges or redoes PR #59.
 - **R-170 — Lantern Lane counter greeting locality**. Implementation posted by codex. Await exact #65 preview and checks, then resume #26 and #65 only.
 - **R-171 — Lantern Lane graphics or physics nomination**. Nominate original wet-road roughness for Lantern Lane. No vehicle or lounge work.
 - **R-172 — Competition selector on /matches**. Awaiting exact CI on Engine #27 and Esports #12. Resume these PRs only.
-- **R-173 — Shy Work in-row preview**. Pending. Reproduce the keyboard preview defect, reveal cleared images on focus or hover without a perpetual loop. Check native links, mobile, motion, filters, history, chapters, Lab and reflow.
+- **R-173 — Shy Work in-row preview**. Codex claimed R-173. Keep Shy previews inside the focused Work row.
 - **R-174 — Ava free allowance messages**. Pending. Extend R-162 messaging only. Compare explicit FreeMilk and Freebuff states. Show a reset only on confirmation, distinguish transient limits and prove zero paid fallback with mocks.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
 
