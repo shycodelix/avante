@@ -2,7 +2,7 @@
 
 Generated from conventional commits by `npm run changelog -- --write`.
 
-## Unreleased
+## v0.4.0
 
 ### Features
 
@@ -775,6 +775,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- retry captures job after runner apt mirror 403 (4b48f23)
+- record the R-182 test and changelog fix (59cab1a)
 - rebase R-182 onto master and record R-183 overtaken by e441c0e8 (2e5e538)
 - finish R-176 by hosanna (f0e0b8c)
 - record Ava Desktop rules journal repair (dd6c9b3)
@@ -1069,4 +1071,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1581 commits scanned -->
+<!-- 1584 commits scanned -->
