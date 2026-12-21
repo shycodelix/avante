@@ -154,10 +154,10 @@ test("licence gate: links 92–109 exact metadata, permissive whole trees and id
   for (const [, repo] of IDEA_ONLY) assert.ok(generated.includes(repo) || generated.includes(`https://${repo}`));
 });
 
-test("whole vendor trees: 42 repos, manifests, licences, notices and non-commercial weights excluded", () => {
+test("whole vendor trees: 44 repos, manifests, licences, notices and non-commercial weights excluded", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 42);
-  assert.equal(licences.entries.length, 88);
+  assert.equal(vendorRegistry.repos.length, 44);
+  assert.equal(licences.entries.length, 90);
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   const notices = readFileSync(join(ROOT, "THIRD_PARTY_NOTICES.md"), "utf8");
   const doc = readFileSync(join(ROOT, "docs/absorb-webdesign.md"), "utf8");
