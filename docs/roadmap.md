@@ -9,7 +9,7 @@ every push.
 
 ## Assistant status
 
-- `codex` — last seen 2026-12-21T03:29Z — R-169 Linux proof, draft #25 awaiting review — last commit `f9d1bd652`
+- `codex` — last seen 2026-12-21T04:46Z — resumed R-169 review — last commit `21ad52e7d`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
 - `hosanna` — last seen — — claimed — — last commit —
 
