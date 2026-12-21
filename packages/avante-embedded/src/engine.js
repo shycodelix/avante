@@ -426,8 +426,8 @@ class Mirror {
     // does: turning the yaw after the speed clamp made the mirror drift a
     // fraction of a degree per step from the module, and the shared fixture
     // `tests/fixtures/engine-golden.json` is what keeps the order honest.
-    if (car.speed > 0.5) {
-      car.heading += car.drift * Math.min(1, car.speed / 30) * 1.9 * this.fixed;
+    if (Math.abs(car.speed) > 0.5) {
+      car.heading += car.drift * Math.max(-1, Math.min(1, car.speed / 30)) * 1.9 * this.fixed;
       if (car.heading > Math.PI) car.heading -= Math.PI * 2;
       else if (car.heading < -Math.PI) car.heading += Math.PI * 2;
     }

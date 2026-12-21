@@ -277,6 +277,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1ded50b)
+- rebuild the avante engine (442db94)
 - rebuild the avante engine (000e70c)
 - rebuild the avante engine (9eb2f25)
 - rebuild the avante engine (befa1f6)
@@ -792,6 +794,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-195 reverse steering (3483071)
 - claim R-195 by hosanna (f234eb3)
 - queue Kanda reverse steering prerequisite (1f6aa9d)
 - finish R-190 Lantern Lane playable pass (1b6e717)
@@ -1113,4 +1116,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1631 commits scanned -->
+<!-- 1636 commits scanned -->
