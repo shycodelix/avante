@@ -276,6 +276,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (000e70c)
 - rebuild the avante engine (9eb2f25)
 - rebuild the avante engine (befa1f6)
 - rebuild the avante engine (6dfcb1d)
@@ -790,6 +791,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue Kanda reverse steering prerequisite (1f6aa9d)
 - finish R-190 Lantern Lane playable pass (1b6e717)
 - close R-169 with merged Ava Desktop cut export (c03c619)
 - queue independent Ava, Shy, Esports and Kanda work (62a1eff)
@@ -1109,4 +1111,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1628 commits scanned -->
+<!-- 1630 commits scanned -->
