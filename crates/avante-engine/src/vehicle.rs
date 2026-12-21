@@ -115,8 +115,9 @@ impl Vehicle {
         // slip the grip allowed actually turning, and `World::step_drive` moves
         // the chassis along it. Wrapped, so a car that circles all day keeps a
         // heading a camera can read rather than a number that grows forever.
-        if self.speed > 0.5 {
-            self.heading += self.drift * (self.speed / 30.0).min(1.0) * 1.9 * STEP;
+        // Signed travel flips the nose response in reverse, not at rest.
+        if self.speed.abs() > 0.5 {
+            self.heading += self.drift * (self.speed / 30.0).clamp(-1.0, 1.0) * 1.9 * STEP;
             if self.heading > PI {
                 self.heading -= TAU;
             } else if self.heading < -PI {

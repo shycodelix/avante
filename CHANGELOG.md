@@ -135,6 +135,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- steer while reversing (R-195) (561d266)
 - record the minisign licence entry and changelog note for R-182 (8a03bb1)
 - persist redacted rules replies as one line (3e0ea1f)
 - edit long Telegram continuation bubbles in place (23fe91e)
