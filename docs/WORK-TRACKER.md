@@ -380,7 +380,7 @@ Codex completed R-161. No PR #59 duplicate merge or redo.
 - **R-172 — Competition selector on /matches**. Pending. Keep provider, game and verified competition ID including OpenDota leagueid. Test missing, duplicate and stale choices, preserve feeds, Manila dates, search, status and links. Leave /events alone.
 - **R-173 — Shy Work in-row preview**. Pending. Reproduce the keyboard preview defect, reveal cleared images on focus or hover without a perpetual loop. Check native links, mobile, motion, filters, history, chapters, Lab and reflow.
 - **R-174 — Ava free allowance messages**. Pending. Extend R-162 messaging only. Compare explicit FreeMilk and Freebuff states. Show a reset only on confirmation, distinguish transient limits and prove zero paid fallback with mocks.
-- **R-175 — Ava Desktop clean Linux package proof**. Codex claimed R-175. Isolate the clean Linux packaging result from R-169.
+- **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
 
 ## Rules for every tool
 
