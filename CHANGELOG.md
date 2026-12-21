@@ -277,6 +277,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b01f21d)
 - rebuild the avante engine (1ded50b)
 - rebuild the avante engine (442db94)
 - rebuild the avante engine (000e70c)
@@ -794,6 +795,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-191 to R-194 for buffy (fdf5081)
 - record R-195 reverse steering (3483071)
 - claim R-195 by hosanna (f234eb3)
 - queue Kanda reverse steering prerequisite (1f6aa9d)
@@ -1116,4 +1118,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1636 commits scanned -->
+<!-- 1638 commits scanned -->
