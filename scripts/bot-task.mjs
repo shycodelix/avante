@@ -31,6 +31,7 @@ import {
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { pickSkills, pickSkillsForEntryPoint, telegramSkillList } from "../packages/avante-engine-sdk/src/skills.js";
 import { runEvidenceReport } from "../packages/avante-engine-sdk/src/evidence-report.js";
+import { runSelfCheckCommand } from "../packages/avante-engine-sdk/src/self-check-command.js";
 import {
   addApproval,
   approvalInboxText,
@@ -286,6 +287,16 @@ async function main(argv) {
     process.exit(result.task.state === "done" ? 0 : 2);
   }
 
+  if (command === "selfcheck") {
+    const result = await runSelfCheckCommand({
+      text: `/selfcheck ${rest.join(" ")}`,
+      root,
+      surface: "bot",
+    });
+    console.log(result.reply);
+    process.exit(result.ok ? 0 : 2);
+  }
+
   if (command === "verify") {
     const manifestPath = rest[0];
     if (!manifestPath) {
@@ -299,7 +310,7 @@ async function main(argv) {
     process.exit(result.ok ? 0 : 2);
   }
 
-  console.error("bot-task: new <goal> --step … | run <id> | show <id> | list | verify <manifest.json> [--out <dir>]");
+  console.error("bot-task: new <goal> --step … | run <id> | show <id> | list | verify <manifest.json> [--out <dir>] | selfcheck <manifest.json> [--out <dir>]");
   process.exit(1);
 }
 

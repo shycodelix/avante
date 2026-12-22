@@ -53,6 +53,12 @@ export const RAIL_LABELS = Object.freeze({
   bots: "TELEGRAM chats",
   cron: "CRON JOBS",
 });
+/** Commands the desktop prompt bar answers on its own; the Node runner is
+ * `self-check-command.js` (`runDesktopSelfCheck`). */
+export const DESKTOP_COMMANDS = Object.freeze([
+  Object.freeze({ id: "selfcheck", summary: "Run an allowlisted self-check through Ava's bounded loop: /selfcheck <manifest.json> [--out <dir>]." }),
+]);
+
 export const DESKTOP_SHORTCUTS = Object.freeze([
   "New session",
   "Capabilities",
@@ -396,6 +402,7 @@ export function desktopView({
     sessionTabs: tabRows,
     newTab: { label: "+", action: "new_session" },
     promptBar: { placeholder: "Ask Ava…", value: "", sendLabel: "Send" },
+    commands: DESKTOP_COMMANDS.map((entry) => ({ ...entry })),
     answer: formatDesktopAnswer(answer),
     cron: cronJobsList(jobs, now),
     picker,

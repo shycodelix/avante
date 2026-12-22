@@ -845,6 +845,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Component-scoped: selected whole MIT source files (signage, haze, materials, signs) at commit 15685fe5011d4645e27b68e68547912ae7f0f327 in vendor/night-street with LICENSE and AVANTE-PROVENANCE.md. Adapted by a compact port; no source file is copied into MIT source (R-218).
 
+### Onda design studio template (vanilla HTML)
+
+- Licence: MIT
+- Licence text: https://github.com/8bsite/design-studio-website-template/blob/9ab7c430bccbbc3db721a62497d13d2de91d4320/LICENSE
+- Source: https://github.com/8bsite/design-studio-website-template
+- Copyright: 8B
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped whole vanilla template files at commit 9ab7c430bccbbc3db721a62497d13d2de91d4320 in vendor/design-studio-template with MIT LICENSE, CREDITS.md and AVANTE-PROVENANCE.md. Patterns adapted, no asset or text copied into MIT source (R-228).
+
 ### Open Clipper
 
 - Licence: MIT
@@ -914,6 +924,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 1c9e240c3487d9d8f70765d785f85b473235fb92 under vendor/toolcraft. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
+
+### planning-with-files skill
+
+- Licence: MIT
+- Licence text: https://github.com/OthmanAdi/planning-with-files/blob/c4f7d19c38c5459c7e37c4ac66399a403963338a/LICENSE
+- Source: https://github.com/OthmanAdi/planning-with-files
+- Copyright: Ahmad Adi
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped whole skill directory at commit c4f7d19c38c5459c7e37c4ac66399a403963338a in vendor/planning-with-files with MIT LICENSE and AVANTE-PROVENANCE.md. Adapted as a plan-file contract; no file copied into MIT source (R-227).
 
 ### presenton/presenton
 

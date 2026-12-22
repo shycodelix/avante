@@ -147,7 +147,7 @@ test("licence gate: chunk C URLs, full commits and pinned licences verify offlin
 
 test("whole vendor trees: six MIT/Apache parts keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 53);
+  assert.equal(vendorRegistry.repos.length, 55);
   for (const item of VENDORED) {
     const entry = vendorRegistry.repos.find((repo) => repo.name === item.name);
     const row = ledger.rows.find((ledgerRow) => ledgerRow.link === item.link);
@@ -168,7 +168,7 @@ test("whole vendor trees: six MIT/Apache parts keep own licences, provenance and
     ]);
     assert.ok(existsSync(join(ROOT, entry.folder, ".gitignore")), `${item.name} keeps its upstream .gitignore`);
   }
-  assert.equal(licences.entries.length, 100);
+  assert.equal(licences.entries.length, 102);
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   for (const file of ["LICENSE", "NOTICE", "servers/fastapi/LICENSE"]) {
     assert.ok(existsSync(join(ROOT, "vendor/presenton", file)), `presenton keeps ${file}`);
