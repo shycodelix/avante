@@ -143,6 +143,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- refresh freemilk provenance digest in pinned manifest (b0938a3)
 - track compiled agent-proof dist past its upstream .gitignore (6021de5)
 - cycle counter lines on each new visit; drop stale greet-once latch (59bdf5f)
 - track compiled TypeChat dist/esm past upstream .gitignore (2f1ea12)
@@ -292,6 +293,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (62634d2)
 - rebuild the avante engine (a178510)
 - rebuild the avante engine (275c9fe)
 - rebuild the avante engine (7263b5e)
@@ -1206,4 +1208,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1749 commits scanned -->
+<!-- 1751 commits scanned -->
