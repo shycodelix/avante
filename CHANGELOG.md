@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor earcut, add Afterlight curb boxes and bot plan line (84de70d)
 - vendor simplex-noise, add Afterlight curb drains and skill report line (7384b25)
 - Afterlight awning clips and wire todo-plan into bot-task (b4c66d2)
 - Afterlight awning beads, wire evidenceVerdict into self-check, record vendor workflow UNKNOWN (ad81257)
@@ -309,6 +310,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d5b61e8)
 - rebuild the avante engine (684198c)
 - rebuild the avante engine (3483bab)
 - rebuild the avante engine (601dba6)
@@ -1277,4 +1279,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1825 commits scanned -->
+<!-- 1829 commits scanned -->
