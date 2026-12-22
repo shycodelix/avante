@@ -6,7 +6,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add original power and grip practice tunes (R-207) (8b64d79)
 - R-215 agent-proof evidence reports and R-217 CC0 street-life props batched with no new draw calls (1e8406e)
+- add isolated fixed-step practice drive (R-207) (fa00bd8)
 - R-211 TypeChat typed action, R-212 kit props, R-214 cu tokens vendor (306a4db)
 - repair malformed tool-call JSON with jsonrepair and retry one transient local-lane failure with cockatiel (R-209, R-210) (161def3)
 - seed four curb menu boards with no extra draw call (R-204) (89417c4)
@@ -142,6 +144,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - track compiled agent-proof dist past its upstream .gitignore (6021de5)
 - cycle counter lines on each new visit; drop stale greet-once latch (59bdf5f)
 - track compiled TypeChat dist/esm past upstream .gitignore (2f1ea12)
+- bound practice collision by the coupe silhouette (d0117ca)
 - update vendor count fixtures, inventory docs and counter greeting latch (R-206) (7e2b930)
 - keep component-scoped freebuff manifest out of whole-vendor workflow (R-206) (03a4010)
 - scope freebuff manifest to the four vendored component files (R-206) (a2739af)
@@ -287,6 +290,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3cf9c18)
 - rebuild the avante engine (6158253)
 - rebuild the avante engine (6da6564)
 - rebuild the avante engine (e5e3734)
@@ -836,6 +840,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-207 arcade tuning (c5d595f)
 - use the rebased commit sha in R-215..R-218 rows (cb2dcd2)
 - mark R-215..R-218 done with proof and log the 2026-12-22 10:54 pass (c5b4606)
 - mark R-211..R-214 done; rebuild embedded (bc126c7)
@@ -1178,4 +1183,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1711 commits scanned -->
+<!-- 1720 commits scanned -->

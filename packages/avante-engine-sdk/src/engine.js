@@ -417,7 +417,7 @@ class Mirror {
     }
 
     const limit = (0.65 + car.grip * 0.35) * (1 - Math.min(1, car.speed / car.top) * 0.35);
-    const wanted = (input.steer || 0) * (car.handbrake ? 1.35 : 0.95);
+    const wanted = (input.steer || 0) * (car.handbrake ? (car.practiceSlideResponse ?? 1.35) : 0.95);
     car.drift += (wanted - car.drift) * (this.fixed * 6) * limit;
     if (car.handbrake) car.speed -= car.speed * 0.004;
     // The nose follows the wheel, then the body follows the nose: the same yaw
@@ -1052,4 +1052,26 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high", bindings 
 /** The tier list, for a settings row or a studio dropdown. */
 export function tierOptions() {
   return Object.entries(TIERS).map(([id, value]) => ({ id, label: value.label }));
+}
+
+// Isolated vehicle simulation for the practice loop. The regular backend
+// selection and the public Wasm state layout stay unchanged.
+export function createPracticeVehicleSolver(seed, walls, radius, tune) {
+  const mirror = new Mirror(seed);
+  mirror.carRadius = radius;
+  if (tune?.acceleration) mirror.car.accel *= tune.acceleration;
+  if (tune?.slideResponse) mirror.car.practiceSlideResponse = tune.slideResponse;
+  for (const wall of walls) mirror.spawnBox(wall.min, wall.max);
+  mirror.setDriving(true);
+  return {
+    advance: (dt, input) => mirror.advance(dt, input),
+    pose() {
+      const { player, car, ticks } = mirror;
+      return {
+        x: player.x, y: player.y, z: player.z, heading: car.heading,
+        speed: car.speed, gear: car.gear, rpm: car.rpm, boost: car.boost, ticks,
+        slip: car.drift,
+      };
+    },
+  };
 }
