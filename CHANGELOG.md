@@ -142,6 +142,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve whisper caption offsets and timestamp decoding (R-225) (c8ae477)
 - track compiled agent-proof dist past its upstream .gitignore (6021de5)
 - cycle counter lines on each new visit; drop stale greet-once latch (59bdf5f)
 - track compiled TypeChat dist/esm past upstream .gitignore (2f1ea12)
@@ -291,6 +292,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e6028f9)
 - rebuild the avante engine (daf4879)
 - rebuild the avante engine (129364f)
 - rebuild the avante engine (a21d3aa)
@@ -846,6 +848,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-225 by hosanna (08d4af7)
 - queue R-225 Whisper caption timestamps (59cf065)
 - close R-207 after production driving proof (158de85)
 - record 12:01 pass proofs and research queue (af14aef)
@@ -1193,4 +1196,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1733 commits scanned -->
+<!-- 1736 commits scanned -->
