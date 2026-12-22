@@ -16,8 +16,17 @@ export function parseWhisperJson(input) {
   const raw = Array.isArray(data) ? data : Array.isArray(data?.segments) ? data.segments : Array.isArray(data?.transcription) ? data.transcription : [];
   const segments = [];
   for (const item of raw) {
-    const start = Math.max(0, finite(item?.start, 0));
-    const end = Math.max(start, finite(item?.end, start));
+    let start, end;
+    if (item && Object.hasOwn(item, "offsets")) {
+      // whisper.cpp's JSON offsets are integer milliseconds, not seconds.
+      const { from, to } = item.offsets ?? {};
+      if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from < 0 || to <= from) continue;
+      start = from / 1000;
+      end = to / 1000;
+    } else {
+      start = Math.max(0, finite(item?.start, 0));
+      end = Math.max(start, finite(item?.end, start));
+    }
     const text = String(item?.text ?? "").replace(/\s+/g, " ").trim();
     if (text) segments.push({ start, end, text });
   }
@@ -81,7 +90,8 @@ export function toVtt(cues) {
 /** The arguments the worker gives whisper.cpp: local model, local audio, JSON output. */
 export function whisperArgs({ model, audio, outputBase }) {
   if (!model || !audio || !outputBase) throw new Error("whisper needs a model, an audio file and an output base");
-  return ["-m", String(model), "-f", String(audio), "-oj", "-of", String(outputBase), "-nt"];
+  // Do not pass -nt: whisper.cpp would suppress timestamp tokens in decoding.
+  return ["-m", String(model), "-f", String(audio), "-oj", "-of", String(outputBase)];
 }
 
 export function transcriptText(cues) {
