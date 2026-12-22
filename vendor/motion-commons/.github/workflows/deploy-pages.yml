@@ -1,0 +1,70 @@
+name: Deploy docs and showcases to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Pin 24.04: ubuntu-latest moved to 26.04 and older Playwright builds fail there.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build motion library
+        run: npm run build -w @motion-commons/motion
+      - name: Build docs site and showcase index
+        run: npm run build -w @motion-commons/web
+      - name: Build all showcase apps
+        run: |
+          for app in apps/showcase-*; do
+            name=$(basename "$app")
+            npm run build -w "@motion-commons/$name"
+          done
+      - name: Assemble Pages artifact
+        run: |
+          mkdir -p _site
+          cp -R apps/web/out/. _site/
+          for app in apps/showcase-*; do
+            slug=$(basename "$app" | sed 's/^showcase-//')
+            mkdir -p "_site/showcase/$slug"
+            cp -R "$app/out/." "_site/showcase/$slug/"
+          done
+          touch _site/.nojekyll
+      - name: Install Playwright Chromium
+        # Browsers come from the lockfile-pinned Playwright package; no repo mutation.
+        run: npm exec -- playwright install chromium --with-deps
+      - name: Smoke ImageReveal / Reveal visibility
+        env:
+          SITE_ROOT: _site
+          SMOKE_PATHS: /motion-commons/showcase/pen/,/motion-commons/showcase/watch/,/motion-commons/showcase/car/,/motion-commons/showcase/eyewear/,/motion-commons/showcase/hotsauce/,/motion-commons/docs
+        run: node scripts/image-reveal-smoke.mjs
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

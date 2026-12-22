@@ -1,0 +1,1345 @@
+/* CARRY / 04 — black canvas, blueprint blue line work, chalk type.
+   Type: Bebas Neue (display), IBM Plex Sans (text), IBM Plex Mono (labels). */
+
+:root {
+  --canvas: #0c0d10;
+  --surface: #15171c;
+  --panel: #1b1e26;
+  --ink: #f2efe6;
+  --soft: #d7d3c8;
+  --muted: #a7a39a;
+  --rule: #454851;
+  --accent: #6f93ff;
+  --accent-dim: #3d5a9e;
+  --display: var(--font-display), "Bebas Neue", Impact, sans-serif;
+  --text: var(--font-text), "IBM Plex Sans", Arial, sans-serif;
+  --mono: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+p,
+h1,
+h2,
+h3,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--canvas);
+}
+
+.shell {
+  width: min(100% - 9vw, 1480px);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.section-title {
+  font-family: var(--display);
+  font-size: clamp(2.8rem, 6vw, 6.8rem);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-width: 15rem;
+  min-height: 48px;
+  padding: 0.9rem 1.2rem;
+  border: 1px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+.button:hover {
+  background: var(--ink);
+  color: var(--canvas);
+}
+
+.button--accent {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--canvas);
+}
+
+.button--accent:hover {
+  background: transparent;
+  color: var(--accent);
+}
+
+.text-link {
+  align-self: center;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 0.25rem;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+/* 00 — Masthead */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-block: 1.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.masthead__brand {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  letter-spacing: 0.02em;
+}
+
+.masthead__slash {
+  color: var(--accent);
+}
+
+.masthead__meta {
+  display: flex;
+  gap: 2.4rem;
+}
+
+/* 01 — Hero */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 66px);
+  padding-block: clamp(2rem, 5vh, 4rem) 2rem;
+  overflow-x: clip;
+}
+
+.hero__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hero__title {
+  max-width: 18ch;
+  margin-top: clamp(2.5rem, 7vh, 6rem);
+  font-family: var(--display);
+  font-size: clamp(3.4rem, 10vw, 10rem);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.hero__lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 42vw);
+  gap: clamp(2rem, 4vw, 4.5rem);
+  align-items: center;
+  margin-top: auto;
+  padding-top: 2.2rem;
+}
+
+.hero__lead {
+  max-width: 48ch;
+  color: var(--soft);
+  font-size: clamp(1rem, 1.2vw, 1.2rem);
+  line-height: 1.6;
+}
+
+.hero__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.hero__cue {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.hero__cue-line {
+  position: relative;
+  width: 120px;
+  height: 1px;
+  background: var(--rule);
+}
+
+.hero__cue-line::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: 0;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+
+/* Blueprint elevation */
+
+.pack-figure {
+  justify-self: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 480px;
+}
+
+.pack-figure__frame {
+  padding: 0.9rem;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  display: grid;
+  place-items: center;
+}
+
+.pack-blueprint {
+  width: 100%;
+}
+
+.pack-blueprint svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pack-blueprint__caption {
+  display: block;
+  margin-top: 0.8rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.bp-frame {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.bp-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bp-dash {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.bp-fill {
+  fill: #222733;
+}
+
+.bp-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.bp-accent-fill {
+  fill: var(--accent);
+}
+
+.bp-accent-dot {
+  fill: var(--accent);
+}
+
+.bp-hatch {
+  fill: none;
+  stroke: #6a7388;
+  stroke-width: 1.2;
+}
+
+.bp-teeth {
+  stroke: var(--canvas);
+  stroke-width: 1.2;
+}
+
+.bp-slot {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.bp-buckle {
+  fill: var(--surface);
+  stroke: var(--soft);
+  stroke-width: 1.5;
+}
+
+.bp-dim {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.bp-text {
+  fill: var(--soft);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.bp-text--small {
+  font-size: 11px;
+  fill: var(--ink);
+}
+
+/* Ticker */
+
+.ticker {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-block: 1.1rem;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+}
+
+/* 02 — Compartments */
+
+.bays-desktop {
+  display: block;
+}
+
+.bays-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .bays-desktop {
+    display: none;
+  }
+
+  .bays-mobile {
+    display: block;
+  }
+}
+
+.bays {
+  overflow-x: clip;
+}
+
+.bays__pin.hf-pin {
+  /* Contain the stage so drawings cannot spill 72px past the section. */
+  overflow: clip;
+}
+
+.bays__stage {
+  background: var(--surface);
+  overflow: clip;
+  height: 100%;
+  max-height: 100svh;
+}
+
+.bays__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-block: clamp(1.5rem, 4vh, 3rem);
+}
+
+.bays__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bays__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  padding-block: clamp(1.2rem, 3vh, 2.4rem);
+}
+
+/* Full-bleed exploded bay view — distinct from the hero blueprint panel. */
+.bays__scene {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  padding: clamp(0.5rem, 1.5vw, 1rem) 0;
+  border: 0;
+  background: transparent;
+}
+
+.bays__scene-top,
+.bays__scene-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.bay-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.bay {
+  position: relative;
+  display: flex;
+  height: auto;
+  min-height: 0;
+  flex: 0 0 auto;
+  align-items: center;
+  /* Clip to the panel; captions live inside the SVG viewBox. */
+  overflow: hidden;
+  padding: 0.5rem 1.2rem 2.15rem;
+  border: 1px solid #6d7588;
+  background: #1f2430;
+}
+
+/* Active bay: accent frame + readable line art on navy — never a solid blue block. */
+.bay[data-active="true"] {
+  border-color: var(--accent);
+  border-width: 2px;
+  background: #151922;
+  box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.35);
+}
+
+.bay[data-active="true"] .bd-line {
+  stroke: var(--ink);
+  stroke-width: 2.1;
+}
+
+.bay[data-active="true"] .bd-accent-line,
+.bay[data-active="true"] .bd-hatch {
+  stroke: var(--accent);
+}
+
+.bay[data-active="true"] .bd-fill {
+  fill: none;
+  stroke: var(--accent);
+}
+
+/* Active knock-outs are accent blue — label type must stay paper/white. */
+.bay[data-active="true"] .bd-text,
+.bay[data-active="true"] .bd-text--accent {
+  fill: #f7f4ec;
+}
+
+.bay__inside {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  will-change: opacity, transform;
+}
+
+.bay-diagram {
+  width: 100%;
+}
+
+.bay-diagram svg {
+  display: block;
+  width: min(100%, 28rem);
+  height: auto;
+  max-height: min(28vh, 11.5rem);
+  margin-inline: auto;
+}
+
+.bd-dash {
+  fill: none;
+  stroke: #7a8398;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 6;
+}
+
+.bd-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bd-fill {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.bd-accent-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.bd-accent-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.bd-hatch {
+  stroke: #8b95ad;
+  stroke-width: 1.2;
+}
+
+.bd-dim {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.bd-label-bg {
+  fill: var(--panel);
+}
+
+.bay[data-active="true"] .bd-label-bg {
+  fill: var(--accent);
+}
+
+.bd-text {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* Non-active accent labels stay blue on dark panel (must follow .bd-text). */
+.bd-text--accent {
+  fill: var(--accent);
+}
+
+/* Thin zip strip only — never a full cover that hides the sleeve/organiser art. */
+.bay__flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 18px;
+  background: #12151c;
+  border-bottom: 1px solid #8a93a6;
+  will-change: transform;
+}
+
+.bay__zip {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--soft);
+  opacity: 0.85;
+}
+
+.bay__zip::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: 1rem;
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+}
+
+.bay__name {
+  position: absolute;
+  z-index: 3;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: 0.35rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.28rem 0.55rem;
+  color: var(--soft);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  /* Knock-out so panel strokes never cross 01 / MAIN · 16 L etc. */
+  background: #1f2430;
+  pointer-events: none;
+}
+
+.bay[data-active="true"] .bay__name {
+  color: var(--accent);
+  background: #151922;
+}
+
+.bays__readout {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  animation: readout-in 220ms ease both;
+}
+
+@keyframes readout-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.bays__step {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.bays__readout h2 {
+  margin-top: 1.2rem;
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 4vw, 4.4rem);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.bays__readout p {
+  max-width: 44ch;
+  margin-top: 1.2rem;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.bays__facts {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.bays__facts li {
+  display: flex;
+  gap: 0.8rem;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.bays__facts li::before {
+  content: "—";
+  color: var(--accent);
+}
+
+.bays__meter {
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.bays__meter-bar {
+  height: 3px;
+  background: var(--rule);
+}
+
+.bays__meter-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.bays__meter-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.7rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+/* 03 — Carry modes */
+
+/* Horizontal strip of figure studies — third composition, not another navy card. */
+.modes {
+  padding-block: clamp(3.2rem, 7vh, 5.5rem);
+  border-top: 1px solid var(--rule);
+  background:
+    repeating-linear-gradient(
+      -12deg,
+      transparent,
+      transparent 11px,
+      rgba(125, 211, 252, 0.03) 11px,
+      rgba(125, 211, 252, 0.03) 12px
+    ),
+    var(--canvas);
+  overflow-x: clip;
+}
+
+.modes__head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  max-width: 70ch;
+}
+
+.modes__note {
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.modes__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 3rem;
+  border: 1px solid var(--rule);
+  background: var(--rule);
+}
+
+.mode {
+  min-width: 0;
+  padding: 1.2rem;
+  background: transparent;
+}
+
+.mode svg {
+  display: block;
+  width: 100%;
+  max-width: 140px;
+  height: auto;
+  margin-inline: auto;
+}
+
+.cm-dim {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.cm-line {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cm-pack {
+  fill: #2a3140;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.cm-accent {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.mode__text {
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.mode__no {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+}
+
+.mode h3 {
+  margin-top: 0.6rem;
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.mode p {
+  margin-top: 0.5rem;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* 04 — Material plates */
+
+.plates {
+  padding-block: clamp(2.5rem, 6vh, 4.5rem);
+  overflow-x: clip;
+  background: var(--canvas);
+}
+
+.plates__head {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 38ch);
+  gap: 1rem 4rem;
+  align-items: end;
+}
+
+.plates__head .eyebrow {
+  grid-column: 1 / -1;
+}
+
+.plates__head p {
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.plates__stage {
+  position: relative;
+  margin-top: 3.5rem;
+}
+
+.plates__ghost {
+  position: absolute;
+  top: auto;
+  bottom: -0.5rem;
+  right: 0;
+  z-index: 0;
+  opacity: 0.04;
+  pointer-events: none;
+}
+
+.plates__ghost span {
+  display: block;
+  color: var(--soft);
+  font-family: var(--display);
+  font-size: clamp(3rem, 8vw, 6rem);
+  letter-spacing: 0.01em;
+  line-height: 0.8;
+}
+
+/* 1:1 scale strip — not the same bordered navy panel as the bays. */
+.plates__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.plates__wrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-right: 1px solid var(--rule);
+}
+
+.plates__wrap:last-child {
+  border-right: 0;
+}
+
+/* #180: clip lives on inner shell — keep both shells filling the plate. */
+.plates__wrap.hf-image,
+.plates__wrap .hf-image__clip,
+.plates__wrap .hf-image__inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+}
+
+.plate-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+}
+
+.plate {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  min-height: 100%;
+  padding: 1rem;
+  border: 0;
+  background: var(--panel);
+}
+
+.plate__cat {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.plate__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.plate__title {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.plate__sub {
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.weave {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  width: min(100%, 240px);
+  aspect-ratio: 1;
+  margin: auto;
+  border: 1px solid var(--rule);
+}
+
+.weave > .is-dark { background: #3a4252; }
+.weave > .is-light { background: #5b6578; }
+
+.ripstop {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  width: min(100%, 240px);
+  aspect-ratio: 1;
+  margin: auto;
+  border-top: 1px solid #6d778c;
+  border-left: 1px solid #6d778c;
+}
+
+.ripstop > span {
+  border-right: 1px solid #6d778c;
+  border-bottom: 1px solid #6d778c;
+  background: #262c38;
+}
+
+.ripstop > .is-accent { background: var(--accent); }
+
+.hardware {
+  position: relative;
+  width: min(100%, 240px);
+  aspect-ratio: 1;
+  margin: auto;
+  border: 1px solid var(--rule);
+}
+
+.hardware__strap {
+  position: absolute;
+  top: 42%;
+  left: 0;
+  right: 0;
+  height: 3.5rem;
+  border-top: 1px solid #565d6d;
+  border-bottom: 1px solid #565d6d;
+  background: #21252c;
+}
+
+.hardware__buckle {
+  position: absolute;
+  top: 32%;
+  left: 25%;
+  display: grid;
+  place-items: center;
+  width: 50%;
+  height: 4.8rem;
+  border: 2px solid #c6c7c2;
+}
+
+.hardware__bar {
+  width: 2px;
+  height: 100%;
+  background: #c6c7c2;
+}
+
+.hardware__pull {
+  position: absolute;
+  top: 60%;
+  right: 18%;
+  width: 0.8rem;
+  height: 2.4rem;
+  background: var(--accent);
+}
+
+.hardware__rivets {
+  position: absolute;
+  bottom: 12%;
+  left: 10%;
+  display: flex;
+  gap: 0.8rem;
+}
+
+.hardware__rivets > span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #c6c7c2;
+}
+
+/* 05 — Details */
+
+.details {
+  padding-block: clamp(3.2rem, 7vh, 5.5rem);
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.details__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 4rem;
+}
+
+.details__note {
+  max-width: 38ch;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.details__table {
+  width: 100%;
+  margin-top: 3rem;
+  border-collapse: collapse;
+}
+
+.details__table th,
+.details__table td {
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-size: 1rem;
+  vertical-align: top;
+}
+
+.details__table th {
+  width: 28%;
+  padding-right: 1rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.details__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 2rem 3rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.footer__credit {
+  flex-basis: 100%;
+  line-height: 1.9;
+}
+
+.footer__credit a {
+  display: inline-block;
+  min-height: 44px;
+  padding: 8px 2px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Responsive ------------------------------------------------------------ */
+
+/* Mobile flow — no pin, no overlays: drawing then copy per step. */
+.bays__flow {
+  padding-block: clamp(2rem, 6vh, 4rem);
+}
+
+.bays__flow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+  padding-top: 1.5rem;
+}
+
+.bays__flow-step {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+}
+
+.bays__flow-step .bay {
+  width: 100%;
+  flex: none;
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bays__flow-step .bay__flap {
+  display: none;
+}
+
+.bays__flow-step .bay__inside {
+  opacity: 1;
+  transform: none;
+}
+
+.bays__flow-step .bays__readout {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  padding-top: 0.25rem;
+}
+
+.bays__flow-step .bay-diagram svg {
+  max-height: none;
+  width: 100%;
+}
+
+.bays--flow {
+  overflow: visible;
+}
+
+@media (max-width: 900px) {
+  .masthead__meta {
+    display: none;
+  }
+
+  .hero__lower {
+    grid-template-columns: 1fr;
+  }
+
+  .pack-figure {
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
+  }
+
+  .bays__body {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 1.5rem;
+    overflow: auto;
+  }
+
+  .bays__scene {
+    max-height: 42vh;
+  }
+
+  .bay__inside {
+    position: relative;
+    inset: auto;
+  }
+
+  .bay__name {
+    left: 0.4rem;
+    right: 0.4rem;
+    bottom: 0.25rem;
+    padding: 0.3rem 0.45rem;
+    font-size: max(11px, 0.65rem);
+  }
+
+  .bay-diagram svg {
+    max-height: min(28vh, 11.5rem);
+    width: 100%;
+  }
+
+  .bays__flow-step .bay-diagram svg {
+    max-height: none;
+  }
+
+  .modes__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plates__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plates__ghost span {
+    font-size: clamp(3rem, 18vw, 5rem);
+  }
+
+  .plates__head {
+    grid-template-columns: 1fr;
+  }
+
+  .details__head {
+    flex-direction: column;
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .details__table th {
+    width: 38%;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero__title {
+    font-size: clamp(3rem, 13vw, 5.2rem);
+  }
+
+  .hero__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .pack-figure {
+    max-width: 100%;
+  }
+
+  .modes__grid,
+  .plates__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .details__table th,
+  .details__table td {
+    display: block;
+    width: 100%;
+    padding-block: 0.4rem;
+    border-bottom: 0;
+  }
+
+  .details__table tr {
+    display: block;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .bays__readout {
+    animation: none;
+  }
+}

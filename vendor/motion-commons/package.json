@@ -1,0 +1,24 @@
+{
+  "name": "motion-commons",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @motion-commons/web",
+    "dev:all": "npm run dev --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test -w @motion-commons/motion",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "check:version": "node scripts/check-version.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "license": "MIT"
+}

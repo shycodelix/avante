@@ -1,0 +1,25 @@
+# Motion Commons
+
+> Motion Commons is a set of scroll-native motion primitives for Next.js — hooks and components for reveals, scrubbing, pinning and frame-accurate media, built for developers who want cinematic brand-site motion without a runtime animation library. It is free, MIT-licensed, offline-friendly and written from scratch.
+
+## Key facts
+
+- Free and open source under the MIT license.
+- Built with React, Next.js 16, TypeScript and CSS; no animation runtime.
+- Primitives: useScrollProgress, useInView, useReducedMotion, ScrollScrub, PinnedSection, Reveal, Parallax, TextReveal, ImageReveal, VideoScrub and FrameSequence.
+- 56 showcase apps with original artwork; reduced-motion poses are built in.
+- Current release: 0.1.2.
+
+## Canonical links
+
+- Project: https://ramezhany.github.io/motion-commons/
+- Documentation: https://ramezhany.github.io/motion-commons/docs/
+- Changelog: https://github.com/RamezHany/motion-commons/releases
+- Source: https://github.com/RamezHany/motion-commons
+- README: https://github.com/RamezHany/motion-commons#readme
+
+## Author
+
+- Ramez Hany: https://ramez-hany.com
+- GitHub: https://github.com/RamezHany
+- LinkedIn: https://www.linkedin.com/in/rramez-hany

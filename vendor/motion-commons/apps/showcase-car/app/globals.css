@@ -1,0 +1,1193 @@
+:root {
+  color-scheme: dark;
+
+  /* Drafting ink on warm charcoal. Acid lime accent — no gradients, no glow. */
+  --canvas: #0c0e0c;
+  --surface: #141814;
+  --plate: #1a1e1a;
+  --chalk: #eef2ea;
+  --ink-strong: #f8faf6;
+  --muted: #b0b8b0;
+  --rule: #323832;
+  --art-rule: #3c443c;
+  --accent: #d8ff3e;
+  --pad: clamp(1.25rem, 4vw, 4rem);
+
+  --font-display: var(--font-syne), Syne, "Arial Narrow", sans-serif;
+  --font-text: var(--font-sora), Sora, Arial, sans-serif;
+  --font-mono: var(--font-plex), "IBM Plex Mono", monospace;
+
+  /* Type scale: hero, h2, body >= 16px, labels >= 11px. */
+  --fs-label: 0.6875rem; /* 11px */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem; /* 16px */
+  --fs-md: 1.125rem;
+  --fs-lg: clamp(1.25rem, 2.1vw, 1.85rem);
+  --fs-h2: clamp(2.1rem, 5.2vw, 4.75rem);
+  --fs-display: clamp(3.1rem, 8.8vw, 8.5rem);
+  --fs-mega: clamp(4.75rem, 15vw, 13rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--canvas);
+  color: var(--chalk);
+  font-family: var(--font-text);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mark {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-strong);
+}
+
+.mark__slash {
+  display: inline-block;
+  margin: 0 0.2em;
+  color: var(--accent);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  align-self: flex-start;
+  min-height: 48px;
+  margin-top: 2.25rem;
+  padding: 0.9rem 1.4rem;
+  background: var(--accent);
+  color: var(--canvas);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.cta:hover,
+.cta:focus-visible {
+  background: var(--chalk);
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared SVG drawing language                                         */
+/* ------------------------------------------------------------------ */
+
+.art-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.draw-body,
+.draw-glass,
+.draw-detail,
+.draw-rule,
+.draw-accent-stroke,
+.draw-tyre,
+.draw-rim,
+.draw-hub,
+.draw-tread,
+.draw-dim,
+.draw-dim__arrow,
+.draw-leader,
+.draw-reg,
+.draw-winding,
+.draw-cell,
+.draw-cooling,
+.draw-star,
+.draw-beam,
+.draw-tick,
+.draw-screen,
+.draw-plate,
+.draw-wheel path,
+.draw-wheel-small path {
+  vector-effect: non-scaling-stroke;
+}
+
+.draw-body {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.draw-glass {
+  fill: var(--canvas);
+  stroke: var(--chalk);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.draw-detail {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.draw-rule {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 2;
+}
+
+.draw-accent-stroke {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.draw-accent-fill {
+  fill: var(--accent);
+}
+
+.draw-accent-fill-dot {
+  fill: var(--accent);
+}
+
+.draw-tyre {
+  fill: var(--canvas);
+  stroke: var(--chalk);
+  stroke-width: 4;
+}
+
+.draw-rim {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 2.5;
+}
+
+.rotor {
+  stroke: var(--accent);
+}
+
+.draw-hub {
+  fill: var(--chalk);
+}
+
+.draw-tread {
+  stroke: var(--muted);
+  stroke-width: 2.5;
+}
+
+.draw-wheel path,
+.draw-wheel-small path {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 3;
+}
+
+.draw-dim,
+.draw-leader {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.draw-dim__arrow {
+  fill: var(--muted);
+  stroke: none;
+}
+
+.draw-dim text,
+.draw-leader text,
+.draw-text,
+.draw-big-label {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: 0.09em;
+  fill: var(--muted);
+  stroke: none;
+}
+
+.draw-big-label {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  fill: var(--accent);
+}
+
+.draw-leader circle {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.draw-reg {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.5;
+}
+
+.draw-winding {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.draw-cell {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.draw-cell--hot {
+  fill: rgba(216, 255, 62, 0.09);
+  stroke: var(--accent);
+}
+
+.draw-cooling {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 7;
+}
+
+.draw-star {
+  fill: var(--chalk);
+}
+
+.draw-beam {
+  fill: var(--accent);
+  opacity: 0.13;
+}
+
+.draw-tick {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.draw-tick--major {
+  stroke: var(--accent);
+}
+
+.draw-screen,
+.draw-plate {
+  fill: var(--canvas);
+  stroke: var(--chalk);
+  stroke-width: 2;
+}
+
+.draw-plate-text {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 2;
+}
+
+/* ------------------------------------------------------------------ */
+/* 01 — Hero                                                           */
+/* ------------------------------------------------------------------ */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+  border-bottom: 1px solid var(--rule);
+  overflow: clip;
+}
+
+/* Full-bleed cropped car behind type — distinctive layout moment. */
+.hero__bleed {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: clip;
+}
+
+.hero__bleed svg {
+  position: absolute;
+  right: -18%;
+  bottom: -12%;
+  width: 138%;
+  height: auto;
+  opacity: 0.22;
+}
+
+.hero__top,
+.hero__foot,
+.hero__body {
+  position: relative;
+  z-index: 1;
+}
+
+.hero__top,
+.hero__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero__top {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero__foot {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.hero__body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: 3.5rem 0;
+}
+
+.hero__title {
+  margin: 1.6rem 0 2rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.075em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+}
+
+.hero__sub {
+  max-width: 38rem;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--chalk);
+}
+
+.hero__art {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.hero__plate {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: clamp(0.6rem, 1.6vw, 1.25rem);
+}
+
+.hero__plate .art-svg {
+  aspect-ratio: 2.5;
+}
+
+.hero__art-rule {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* 02 — Scroll-scrubbed figures                                        */
+/* ------------------------------------------------------------------ */
+
+.drive {
+  /* Compact scrub — next block arrives before an empty dark viewport. */
+  min-height: 52svh;
+  padding: clamp(3.5rem, 7vw, 6rem) var(--pad) clamp(2.5rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.drive__scrub {
+  min-height: inherit;
+}
+
+.drive__inner {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(52svh - clamp(5rem, 10vw, 8rem));
+}
+
+.drive__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.drive__head-note {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.drive__readouts {
+  flex: 1;
+  display: grid;
+  /* Equal fixed cells — all three counters stay inside the 1440 container. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  column-gap: clamp(1rem, 2.5vw, 2.5rem);
+  row-gap: 2rem;
+  padding: 2.25rem 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.drive__readout {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  overflow: clip;
+}
+
+.drive__value {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6.5vw, 7rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--ink-strong);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+  white-space: nowrap;
+  font-kerning: none;
+}
+
+.drive__readout--speed {
+  max-width: 100%;
+}
+
+.drive__readout--speed .drive__value {
+  font-size: clamp(3rem, 7vw, 7.5rem);
+  color: var(--accent);
+}
+
+.drive__readout--range .drive__value,
+.drive__readout--charge .drive__value {
+  font-size: clamp(2.75rem, 6.5vw, 7rem);
+}
+
+.drive__readout--charge .drive__value {
+  color: var(--chalk);
+}
+
+.drive__unit {
+  margin-top: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.drive__label {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.drive__telemetry {
+  position: relative;
+  height: 80px;
+}
+
+.drive__telemetry .art-svg {
+  height: 100%;
+}
+
+.drive__marker {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p, 0) * 100%);
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+}
+
+.drive__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-top: 1.5rem;
+  font-size: var(--fs-base);
+  line-height: 1.5;
+}
+
+.drive__foot p:last-child {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* 03 — Pinned chapters                                                */
+/* ------------------------------------------------------------------ */
+
+.chapters {
+  border-bottom: 1px solid var(--rule);
+}
+
+.chapters__stage {
+  background: var(--canvas);
+}
+
+.chapters__inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+}
+
+.chapters__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.chapters__counter {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapters__stage-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: 2rem 0;
+  min-height: 0;
+}
+
+.chapters__scene {
+  position: relative;
+  height: min(64vh, 34rem);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  overflow: clip;
+}
+
+/* Persistent plan keeps the plate filled between hard art cuts. */
+.scene__backdrop {
+  position: absolute;
+  inset: 0;
+  opacity: 0.4;
+  pointer-events: none;
+  padding: 8%;
+}
+
+.scene__backdrop .art-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Hard cut — only one chapter drawing is on; no blank plate. */
+.art-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.art-layer.is-on {
+  opacity: 1;
+}
+
+.art-layer .art-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.scene__name {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 1rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chapters__list {
+  list-style: none;
+  margin: 0 0 2rem;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.chapters__list li {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chapters__list li.is-active {
+  color: var(--ink-strong);
+}
+
+.chapters__num {
+  font-size: var(--fs-label);
+  color: var(--muted);
+}
+
+.chapters__list li.is-active .chapters__num {
+  color: var(--accent);
+}
+
+/* Text layers stacked: fade windows never overlap (see chapters.tsx). */
+.chapters__copy-stack {
+  position: relative;
+  min-height: 16rem;
+}
+
+.copy-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.copy-layer h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  color: var(--ink-strong);
+}
+
+.copy-layer p {
+  max-width: 40rem;
+  margin-top: 1.5rem;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+}
+
+.chapters__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* 04 — Product story plates                                           */
+/* ------------------------------------------------------------------ */
+
+.story {
+  position: relative;
+  overflow: clip;
+  padding: clamp(4.5rem, 9vw, 8.5rem) var(--pad);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Top-view plan behind plates — stay under the text lane, never on the headline. */
+.story__ghost {
+  position: absolute;
+  top: 42%;
+  left: 4%;
+  right: 4%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.14;
+}
+
+.story__ghost .art-svg {
+  width: 100%;
+  height: auto;
+}
+
+.story__head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 1rem 2rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--canvas);
+}
+
+.story__head h2 {
+  grid-column: 2;
+  margin-top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  color: var(--ink-strong);
+}
+
+.story__intro {
+  grid-column: 2;
+  max-width: 40rem;
+  margin-top: 1.8rem;
+  font-size: var(--fs-base);
+  line-height: 1.55;
+}
+
+.plates {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-top: 3rem;
+  border: 1px solid var(--rule);
+  background: var(--rule);
+}
+
+.plate {
+  height: auto;
+  background: var(--canvas);
+  min-width: 0;
+}
+
+.plate__reveal {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+/* #180: clip lives on inner shell — outer .hf-image stays relative. */
+.plate__reveal.hf-image {
+  position: relative;
+}
+
+.plate__reveal .hf-image__clip,
+.plate__reveal .hf-image__inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+}
+
+.plate__canvas {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  padding: clamp(0.75rem, 1.5vw, 1.5rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+.plate__canvas .art-svg {
+  aspect-ratio: 5 / 3;
+}
+
+.plate figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 1rem 1.1rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.plate figcaption span:first-child {
+  color: var(--chalk);
+}
+
+/* ------------------------------------------------------------------ */
+/* 05 — Specification                                                  */
+/* ------------------------------------------------------------------ */
+
+.spec {
+  padding: clamp(6rem, 12vw, 12rem) var(--pad) 2rem;
+}
+
+.spec__head {
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.spec h2 {
+  margin-top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  color: var(--ink-strong);
+}
+
+.spec__intro {
+  max-width: 42rem;
+  margin-top: 2rem;
+  font-size: var(--fs-base);
+  line-height: 1.55;
+}
+
+.spec__grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(2rem, 8vw, 8rem);
+  padding: 3rem 0;
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 1.35rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-size: var(--fs-base);
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.spec-table th {
+  width: 30%;
+  padding-right: 1rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+}
+
+.spec-table td {
+  color: var(--chalk);
+}
+
+.spec__notes h3 {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--ink-strong);
+}
+
+.spec__notes p {
+  margin-top: 1rem;
+  max-width: 34rem;
+  font-size: var(--fs-base);
+  line-height: 1.55;
+}
+
+.spec__facts {
+  margin-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.spec__facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.spec__facts dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--chalk);
+}
+
+.spec__facts dd {
+  text-align: right;
+  font-size: var(--fs-sm);
+  color: var(--ink-strong);
+}
+
+.cta--end {
+  margin: 2rem 0 6rem;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--chalk);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 4px;
+}
+
+.foot a:hover,
+.foot a:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive — recomposed, not just shrunk                            */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  .hero__body,
+  .chapters__stage-body,
+  .story__head,
+  .spec__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .story__head h2,
+  .story__intro {
+    grid-column: 1;
+  }
+
+  .plates {
+    grid-template-columns: 1fr;
+  }
+
+  .drive__readouts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .drive__readout--charge {
+    grid-column: 1 / -1;
+    max-width: 12rem;
+  }
+
+  .chapters__scene {
+    height: min(42vh, 26rem);
+  }
+
+  .chapters__copy-stack {
+    min-height: 14rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero__meta--end {
+    display: none;
+  }
+
+  .hero__bleed svg {
+    right: -62%;
+    bottom: -4%;
+    width: 210%;
+    opacity: 0.18;
+  }
+
+  .hero__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.5rem 0;
+  }
+
+  .hero__art {
+    order: -1;
+  }
+
+  .chapters__stage-body {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+  }
+
+  .chapters__scene {
+    height: min(38vh, 18rem);
+  }
+
+  .chapters__list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 1rem;
+    border-top: none;
+  }
+
+  .chapters__list li {
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.65rem 0.35rem;
+    min-height: 44px;
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--fs-label);
+  }
+
+  .cta,
+  .cta--end {
+    width: 100%;
+    min-height: 48px;
+    justify-content: space-between;
+  }
+
+  .foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .foot a {
+    min-height: 44px;
+  }
+
+  .hero__title {
+    font-size: clamp(2.9rem, 12vw, 5rem);
+  }
+
+  .hero__sub {
+    font-size: var(--fs-base);
+  }
+
+  .hero__art-rule,
+  .drive__foot,
+  .chapters__foot {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .drive__readouts {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .drive__readout--charge {
+    max-width: 100%;
+  }
+
+  .drive__value {
+    font-size: clamp(3.5rem, 18vw, 6.5rem);
+  }
+
+  .drive__readout--speed .drive__value {
+    font-size: clamp(4rem, 20vw, 7.5rem);
+  }
+
+  .drive__readout--range .drive__value,
+  .drive__readout--charge .drive__value {
+    font-size: clamp(3.25rem, 16vw, 6rem);
+  }
+
+  .chapters__copy-stack {
+    min-height: 17rem;
+  }
+
+  .copy-layer h2 {
+    font-size: clamp(1.85rem, 8vw, 3rem);
+  }
+
+  .plate figcaption {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+}

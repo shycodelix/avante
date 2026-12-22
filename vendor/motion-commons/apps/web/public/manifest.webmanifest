@@ -1,0 +1,30 @@
+{
+  "name": "Motion Commons — scroll-native motion primitives",
+  "short_name": "Motion Commons",
+  "description": "Scroll-native motion primitives for Next.js. Reveals, scrubbing, pinning and frame-accurate media.",
+  "start_url": "https://ramezhany.github.io/motion-commons/",
+  "scope": "https://ramezhany.github.io/motion-commons/",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "icons": [
+    {
+      "src": "https://ramezhany.github.io/motion-commons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://ramezhany.github.io/motion-commons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://ramezhany.github.io/motion-commons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

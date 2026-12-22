@@ -1,0 +1,1072 @@
+/* FRAME / 02 — cream canvas, cobalt ink, optical drawing board. */
+
+:root {
+  color-scheme: light;
+  --canvas: #f3efe6;
+  --plate: #e8e3d6;
+  --ink: #14151a;
+  --muted: #5f5e58;
+  --rule: #c4bfb2;
+  --accent: #1739d1;
+  --art-rule: #c4bfb2;
+  --pad: clamp(1.25rem, 4vw, 4rem);
+  --display: var(--font-display), "Times New Roman", Times, serif;
+  --text: var(--font-text), Arial, Helvetica, sans-serif;
+  --mono: var(--font-mono), ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+dl,
+dd,
+ol {
+  margin: 0;
+}
+
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--canvas);
+}
+
+/* Type scale: display (serif) / body (≥16px) / labels (≥11px mono) */
+
+.eyebrow,
+.hero__top,
+.hero__foot,
+.hero__graphic-label,
+.angles__views,
+.angles__meta > span:last-child,
+.chapters__head,
+.chapters__numcell,
+.chapters__tag,
+.chapters__of,
+.art__label,
+.art__caption,
+.plate figcaption,
+.spec-table th,
+.spec__facts dt,
+.foot {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mark {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  text-transform: none;
+}
+
+.mark__slash {
+  display: inline-block;
+  margin: 0 0.15em;
+  font-style: normal;
+  color: var(--accent);
+}
+
+.eyebrow {
+  color: var(--muted);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  align-self: flex-start;
+  min-height: 48px;
+  margin-top: 2.5rem;
+  padding: 0.9rem 1.4rem;
+  background: var(--accent);
+  color: var(--canvas);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 180ms ease;
+}
+
+.cta:hover,
+.cta:focus-visible {
+  background: var(--ink);
+}
+
+/* ------------------------------------------------------------------ */
+/* Technical drawing strokes                                           */
+/* ------------------------------------------------------------------ */
+
+.art-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.art-svg text,
+.draw-dim text,
+.draw-leader text,
+.draw-adjust text,
+.draw-big-label {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.draw-big-label {
+  font-size: 12px;
+}
+
+.draw-rim,
+.draw-rim-rect,
+.draw-body {
+  fill: var(--plate);
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.draw-glass-edge {
+  fill: color-mix(in srgb, var(--canvas) 70%, var(--accent) 8%);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.draw-detail {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.draw-hidden {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.draw-core {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.draw-accent-stroke {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.draw-accent-fill-dot {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.draw-hatch path,
+.draw-tick,
+.draw-rule {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.draw-tick--major {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.draw-dim path,
+.draw-leader path,
+.draw-reg path,
+.draw-reg circle,
+.draw-crosshair path,
+.draw-crosshair circle,
+.draw-adjust circle:first-child {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.25;
+}
+
+.draw-dim__arrow {
+  fill: var(--muted);
+  stroke: none;
+}
+
+.draw-leader circle {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.draw-hinge rect {
+  fill: var(--canvas);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.draw-hinge circle {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.draw-adjust circle:not(.draw-accent-fill-dot) {
+  fill: var(--canvas);
+}
+
+/* ------------------------------------------------------------------ */
+/* 01 — Hero                                                           */
+/* ------------------------------------------------------------------ */
+
+.hero {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+  border-bottom: 1px solid var(--rule);
+  overflow: hidden;
+}
+
+.hero__top,
+.hero__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  color: var(--muted);
+}
+
+.hero__top {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hero__top .mark {
+  color: var(--ink);
+  letter-spacing: -0.04em;
+  text-transform: none;
+}
+
+.hero__foot {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.hero__body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(2rem, 5vw, 5rem) 0;
+  min-width: 0;
+}
+
+.hero__title {
+  margin: 1.25rem 0 1.75rem;
+  max-width: 11ch;
+  font-family: var(--display);
+  font-size: clamp(2.75rem, 7.5vw, 6.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+
+.hero__sub {
+  max-width: 34rem;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.hero__graphic {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.hero__drawing {
+  width: 100%;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  background: var(--plate);
+  border: 1px solid var(--rule);
+}
+
+.hero__graphic-label {
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* 02 — Scroll-scrubbed angles                                         */
+/* ------------------------------------------------------------------ */
+
+.angles {
+  border-bottom: 1px solid var(--rule);
+}
+
+.angles__scrub {
+  height: 200vh;
+}
+
+.angles__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+  padding-bottom: max(var(--pad), 1.25rem);
+  overflow: hidden;
+}
+
+.angles__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.angles__head h2 {
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2.8vw, 2.4rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.angles__scene {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 1rem 0;
+}
+
+.angles__guide--h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--rule);
+}
+
+.angles__guide--v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--rule);
+}
+
+.angles__baseline {
+  position: absolute;
+  bottom: 8%;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: var(--ink);
+}
+
+.angles__stack {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 56rem);
+  max-height: min(42vh, 22rem);
+  aspect-ratio: 800 / 320;
+}
+
+.angles__layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: none;
+}
+
+.angles__layer .art-svg {
+  max-height: 100%;
+}
+
+.angles__foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.angles__views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  color: var(--muted);
+}
+
+.angles__views li.is-active {
+  color: var(--accent);
+}
+
+.angles__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  text-align: right;
+}
+
+.angles__angle {
+  font-family: var(--display);
+  font-size: clamp(1.85rem, 4vw, 3.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  text-transform: none;
+}
+
+.angles__angle small {
+  font-size: 0.35em;
+}
+
+.angles__meta > span:last-child {
+  max-width: 16rem;
+  line-height: 1.45;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.angles__rail {
+  flex-shrink: 0;
+  height: 2px;
+  margin-top: 0.85rem;
+  background: var(--rule);
+}
+
+.angles__rail span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* 03 — Pinned chapters                                                */
+/* ------------------------------------------------------------------ */
+
+.chapters {
+  border-bottom: 1px solid var(--rule);
+}
+
+.chapters__stage {
+  background: var(--canvas);
+}
+
+.chapters__inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+  min-height: 0;
+}
+
+.chapters__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+.chapters__main {
+  display: grid;
+  grid-template-columns: minmax(6rem, 28%) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(1.25rem, 4vw, 4rem);
+  padding: 1.5rem 0 1rem;
+}
+
+.chapters__big {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(5rem, 16vw, 12rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--accent);
+  text-transform: none;
+}
+
+.chapters__of {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
+
+.chapters__list {
+  border-top: 1px solid var(--rule);
+}
+
+.chapters__list li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.75rem 1rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  min-height: 44px;
+}
+
+.chapters__list li.is-active {
+  color: var(--ink);
+}
+
+.chapters__list li.is-active .chapters__numcell {
+  color: var(--accent);
+}
+
+.chapters__name {
+  font-family: var(--text);
+  font-size: clamp(1.15rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.chapters__track {
+  position: relative;
+  height: 2px;
+  margin-top: 1.5rem;
+  background: var(--rule);
+}
+
+.chapters__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.chapters__body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+  align-items: stretch;
+  min-height: 0;
+  padding-top: 0.5rem;
+}
+
+.chapters__art-stack,
+.chapters__copy-stack {
+  position: relative;
+  min-height: 0;
+}
+
+.chapters__art-stack {
+  background: var(--plate);
+  border: 1px solid var(--rule);
+  min-height: clamp(12rem, 28vh, 22rem);
+}
+
+.chapters__copy-stack {
+  min-height: clamp(9rem, 18vh, 14rem);
+}
+
+.chapters__art-layer,
+.chapters__detail {
+  position: absolute;
+  inset: 0;
+}
+
+.chapters__art-layer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.chapters__art-layer .art-svg {
+  max-height: 100%;
+}
+
+.chapters__detail {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--rule);
+}
+
+.chapters__detail h2 {
+  max-width: 28ch;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 2.6vw, 2.15rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.chapters__detail p {
+  max-width: 28rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* 04 — Temple plates                                                  */
+/* ------------------------------------------------------------------ */
+
+.temples {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2.5rem, 5vw, 4.5rem) var(--pad);
+  border-bottom: 1px solid var(--rule);
+}
+
+.temples__ghost {
+  position: absolute;
+  top: 72%;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.temples__ghost span {
+  font-family: var(--display);
+  font-size: clamp(6rem, 18vw, 14rem);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--rule);
+  opacity: 0.55;
+}
+
+.temples__head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem 2rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.temples__head h2 {
+  grid-column: 2;
+  max-width: 14ch;
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 5.5vw, 4.75rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.temples__head p {
+  grid-column: 2;
+  max-width: 38rem;
+  margin-top: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.plates {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 2.5rem;
+  border: 1px solid var(--rule);
+  background: var(--rule);
+}
+
+.plate {
+  background: var(--canvas);
+  min-width: 0;
+}
+
+.plate__reveal {
+  display: block;
+  height: clamp(15rem, 26vw, 22rem);
+}
+
+.plate__canvas {
+  height: 100%;
+  min-height: 100%;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* #180 ImageReveal height chain */
+.plate__reveal.hf-image,
+.plate__reveal .hf-image__clip,
+.plate__reveal .hf-image__inner {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+}
+
+.plate figcaption {
+  padding: 1rem 1.1rem;
+  color: var(--muted);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.art {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--plate);
+}
+
+.art__label,
+.art__caption {
+  color: var(--muted);
+}
+
+.art__drawing {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+.art__drawing .art-svg {
+  width: 100%;
+  max-height: 100%;
+}
+
+.art__caption {
+  margin-top: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* 05 — Specification                                                  */
+/* ------------------------------------------------------------------ */
+
+.spec {
+  padding: clamp(2.5rem, 5vw, 5rem) var(--pad) 2rem;
+}
+
+.spec__head {
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.spec h2 {
+  margin-top: 1.25rem;
+  max-width: 12ch;
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 7.5vw, 6rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.spec__intro {
+  max-width: 42rem;
+  margin-top: 1.75rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.spec__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: 1.75rem 0;
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.45;
+  vertical-align: top;
+}
+
+.spec-table th {
+  width: 30%;
+  padding-right: 1rem;
+  color: var(--muted);
+}
+
+.spec__notes h3 {
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.spec__notes p {
+  max-width: 34rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.spec__facts {
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.spec__facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--rule);
+  min-height: 44px;
+  align-items: baseline;
+}
+
+.spec__facts dt {
+  color: var(--muted);
+}
+
+.spec__facts dd {
+  text-align: right;
+  font-size: 0.95rem;
+}
+
+.cta--end {
+  margin: 1.25rem 0 3rem;
+}
+
+.foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.foot__brand,
+.foot__credit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.foot__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.foot__links a:hover,
+.foot__links a:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  .hero__body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 2rem 0 2.5rem;
+  }
+
+  .hero__title {
+    max-width: none;
+  }
+
+  .temples__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .temples__head h2,
+  .temples__head p {
+    grid-column: 1;
+  }
+
+  .plates,
+  .spec__grid,
+  .chapters__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chapters__art-stack {
+    min-height: 14rem;
+  }
+
+  .chapters__copy-stack {
+    min-height: 10rem;
+  }
+
+  .chapters__detail {
+    position: relative;
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero__meta {
+    display: none;
+  }
+
+  .hero__title {
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+  }
+
+  .cta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .angles__head,
+  .angles__foot,
+  .angles__meta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .angles__meta {
+    text-align: left;
+  }
+
+  .angles__stack {
+    width: 100%;
+  }
+
+  .angles__baseline {
+    left: 4%;
+    right: 4%;
+  }
+
+  /* Phone: hide dense SVG annotation text; HTML labels carry the meaning. */
+  .angles__layer .draw-dim,
+  .angles__layer .draw-leader,
+  .angles__layer .draw-reg,
+  .chapters__art-layer .draw-dim,
+  .chapters__art-layer .draw-leader,
+  .chapters__art-layer .draw-reg,
+  .art__drawing .draw-dim,
+  .art__drawing .draw-leader,
+  .art__drawing .draw-reg {
+    display: none;
+  }
+
+  .chapters__main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .chapters__big {
+    font-size: clamp(3.75rem, 22vw, 7rem);
+  }
+
+  .chapters__tag {
+    display: none;
+  }
+
+  .plates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plate__canvas {
+    height: 15rem;
+  }
+
+  .foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
