@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- Afterlight awning beads, wire evidenceVerdict into self-check, record vendor workflow UNKNOWN (ad81257)
 - vendor motion-commons whole with reveal adapter and test (R-221/R-247) (d0d3581)
 - vendor deepagentsjs todo adapter, evidence verdict, Afterlight glints; close pin UNKNOWN (17ddf50)
 - road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant (d64fc34)
@@ -305,6 +306,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (24ca9c9)
 - rebuild the avante engine (b590d5a)
 - rebuild the avante engine (0ad90ac)
 - rebuild the avante engine (c7878bd)
@@ -1263,4 +1265,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1811 commits scanned -->
+<!-- 1813 commits scanned -->
