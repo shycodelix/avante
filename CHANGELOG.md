@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- R-211 TypeChat typed action, R-212 kit props, R-214 cu tokens vendor (306a4db)
 - repair malformed tool-call JSON with jsonrepair and retry one transient local-lane failure with cockatiel (R-209, R-210) (161def3)
 - seed four curb menu boards with no extra draw call (R-204) (89417c4)
 - verify update installers with a pinned minisign key (R-182) (7031b61)
@@ -282,6 +283,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (beb4747)
 - rebuild the avante engine (fb430d8)
 - rebuild the avante engine (3853965)
 - rebuild the avante engine (058f02c)
@@ -1160,4 +1162,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1693 commits scanned -->
+<!-- 1695 commits scanned -->
