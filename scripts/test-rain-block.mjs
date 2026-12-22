@@ -140,7 +140,11 @@ test("the counter greets once per visit, never across the street or over drinks"
     assert.deepEqual(available(visit),["yuzu","tea"]);
     assert.equal(visit.greetingTicks,0);
     vendingTick(visit,{x,z});
-    assert.equal(visit.greetingTicks,0);
+    assert.ok(visit.greetingTicks>0,"a new visit greets again");
+    assert.equal(visit.counterVisits,2,"the second visit counts once");
+    const ticks=visit.greetingTicks;
+    vendingTick(visit,{x,z});
+    assert.ok(visit.greetingTicks<ticks,"staying at the counter does not greet again");
     const held={phase:"held"};
     vendingTick(held,{x,z});
     assert(!held.greeted);

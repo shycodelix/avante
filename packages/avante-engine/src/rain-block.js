@@ -37,7 +37,7 @@ export function vendingTick(s, {x,z}, action) {
   s.near = Math.abs(x-machine.x) < 1.05 && z >= machine.z+machine.depth/2 && z < machine.z+2.1;
   // West face at x=2.38, minus the 0.28 m player radius. Stay clear of both ends.
   const atCounter = s.phase === "idle" && x >= 1.38 && x <= 2.100001 && z >= -1.6 && z <= 0;
-  if (atCounter && !s.atCounter && !s.greeted) {
+  if (atCounter && !s.atCounter) {
     s.greeted = true;
     s.greetingTicks = 180;
     s.counterVisits = (s.counterVisits || 0) + 1;
