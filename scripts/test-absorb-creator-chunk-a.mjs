@@ -117,7 +117,7 @@ test("licence gate: chunk A URLs, full commits and pinned licences verify offlin
 
 test("whole vendor trees: four MIT parts keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 61);
+  assert.equal(vendorRegistry.repos.length, 62);
   for (const item of VENDORED) {
     const entry = vendorRegistry.repos.find((repo) => repo.name === item.name);
     const row = ledger.rows.find((entryRow) => entryRow.link === item.link);
