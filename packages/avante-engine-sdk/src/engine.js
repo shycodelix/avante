@@ -1053,3 +1053,21 @@ export async function createEngine({ seed = 0x5eed1234, tier = "high", bindings 
 export function tierOptions() {
   return Object.entries(TIERS).map(([id, value]) => ({ id, label: value.label }));
 }
+
+// Isolated vehicle simulation for the practice loop. The regular backend
+// selection and the public Wasm state layout stay unchanged.
+export function createPracticeVehicleSolver(seed, walls) {
+  const mirror = new Mirror(seed);
+  for (const wall of walls) mirror.spawnBox(wall.min, wall.max);
+  mirror.setDriving(true);
+  return {
+    advance: (dt, input) => mirror.advance(dt, input),
+    pose() {
+      const { player, car, ticks } = mirror;
+      return {
+        x: player.x, y: player.y, z: player.z, heading: car.heading,
+        speed: car.speed, gear: car.gear, rpm: car.rpm, boost: car.boost, ticks,
+      };
+    },
+  };
+}
