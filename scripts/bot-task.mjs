@@ -30,6 +30,7 @@ import {
   stepFrom,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { pickSkills, pickSkillsForEntryPoint, telegramSkillList } from "../packages/avante-engine-sdk/src/skills.js";
+import { runEvidenceReport } from "../packages/avante-engine-sdk/src/evidence-report.js";
 import {
   addApproval,
   approvalInboxText,
@@ -153,6 +154,37 @@ export function runTask(task, { root = ROOT, yes = false, run = shellRun, regist
   return { task: worked, report, path, picked, claim, ...approval, skills: taskSkillPicks(worked, { registry, root, repo, surface, now }) };
 }
 
+/**
+ * One new kind of task Ava finishes alone: a reviewer hands over a check
+ * manifest, she runs the allowlisted commands, refuses anything else, redacts
+ * secrets and writes evidence.json + evidence.md. She claims done only when
+ * every check passed and can name the check that ran.
+ */
+export async function runEvidenceTask(manifest, { cwd = ROOT, out = "evidence" } = {}) {
+  const result = await runEvidenceReport(manifest, { cwd, out });
+  const ran = result.report.checks.filter((check) => check.status === "passed").map((check) => ({ name: check.id, ran: true }));
+  const claim = claimOf({ says: result.report.passed ? "done" : "", checks: ran });
+  return { ...result, claim };
+}
+
+/** The reply for a verification-report task: status, per check, cause, claim. */
+export function evidenceTaskLines(task = {}) {
+  const report = task.report || {};
+  const checks = report.checks || [];
+  const lines = [`evidence report: ${task.ok ? "passed" : "failed"}`];
+  for (const check of checks) {
+    lines.push(`${check.id}: ${check.status}${check.exitCode === null || check.exitCode === undefined ? "" : ` (exit ${check.exitCode})`}`);
+  }
+  const failed = checks.find((check) => check.status !== "passed");
+  if (failed) {
+    const first = String(failed.stderr || failed.stdout || failed.status || "failed").trim().split(/\r?\n/)[0];
+    lines.push(`cause: ${first}`);
+  }
+  if (task.claim?.line) lines.push(task.claim.line);
+  if (task.ok) lines.push("evidence.json + evidence.md written");
+  return lines;
+}
+
 /** The reply: the result, the checks that ran, and what is left. */
 export function reportLines(result) {
   const { report, task, picked = [], claim } = result;
@@ -194,7 +226,7 @@ function argsNamed(args, name) {
   return out;
 }
 
-function main(argv) {
+async function main(argv) {
   const args = argv.slice(2);
   const root = argOf(args, "--root", ROOT);
   const command = args[0] || "";
@@ -254,7 +286,20 @@ function main(argv) {
     process.exit(result.task.state === "done" ? 0 : 2);
   }
 
-  console.error("bot-task: new <goal> --step … | run <id> | show <id> | list");
+  if (command === "verify") {
+    const manifestPath = rest[0];
+    if (!manifestPath) {
+      console.error("bot-task: verify needs a manifest.json path");
+      process.exit(1);
+    }
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const out = argOf(args, "--out", "evidence");
+    const result = await runEvidenceTask(manifest, { cwd: root, out });
+    console.log(evidenceTaskLines(result).join("\n"));
+    process.exit(result.ok ? 0 : 2);
+  }
+
+  console.error("bot-task: new <goal> --step … | run <id> | show <id> | list | verify <manifest.json> [--out <dir>]");
   process.exit(1);
 }
 

@@ -196,3 +196,38 @@ export const KANDA_KIT_PROPS = Object.freeze([
 ]);
 
 export const KANDA_KIT_TRIS = KANDA_KIT_PROPS.reduce((sum, prop) => sum + prop.tris, 0);
+
+/** R-217: whole CC0 street-life props adopted from retro-town-buildings-low-poly-3d. */
+export const STREET_LIFE_REPO = "https://github.com/kayquer/retro-town-buildings-low-poly-3d";
+export const STREET_LIFE_COMMIT = "f77b3e770fbb6b662576ff9bba34a7a101541426";
+
+export const KANDA_STREET_LIFE_PROPS = Object.freeze([
+  Object.freeze({
+    id: "street_palm_tree",
+    name: "Street palm tree",
+    file: "street_palm_tree.glb",
+    url: "/assets/kanda/street-life/street_palm_tree.glb",
+    bytes: 18500,
+    digest: "8ed1d8987be6efe77b32874a1d3dac4c218051fa2161c5e572e6bcc3b3a9676d",
+    tris: 128,
+    licence: "CC0-1.0",
+    position: Object.freeze([-3.0, 0, 4.6]),
+    rotationY: Math.PI / 2,
+    scale: 0.34,
+  }),
+  Object.freeze({
+    id: "traffic_cone",
+    name: "Traffic cone",
+    file: "traffic_cone.glb",
+    url: "/assets/kanda/street-life/traffic_cone.glb",
+    bytes: 21036,
+    digest: "2b77d1759d609af0ab19ea154e04b2996ef299b4aef826c0030ce2cba817adba",
+    tris: 148,
+    licence: "CC0-1.0",
+    position: Object.freeze([2.88, 0, -4.4]),
+    rotationY: 0.35,
+    scale: 1,
+  }),
+]);
+
+export const KANDA_STREET_LIFE_TRIS = KANDA_STREET_LIFE_PROPS.reduce((sum, prop) => sum + prop.tris, 0);

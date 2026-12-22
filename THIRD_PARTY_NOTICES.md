@@ -67,6 +67,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Component-scoped: two whole unmodified texture-free GLB props (lixeira, placa_pare) at commit 4545073dfe82620e6ebaf4173121d79f39f48e3f in vendor/kit-cidade-lowpoly with LICENSE and AVANTE-PROVENANCE.md, batched into the Kanda street merged draw call (R-212).
 
+### retro-town-buildings selected props
+
+- Licence: CC0-1.0
+- Licence text: https://github.com/kayquer/retro-town-buildings-low-poly-3d/blob/f77b3e770fbb6b662576ff9bba34a7a101541426/LICENSE
+- Source: https://github.com/kayquer/retro-town-buildings-low-poly-3d
+- Copyright: kayquer / retro-town-buildings contributors, CC0 1.0 universal dedication
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped: two whole unmodified GLB props (street_palm_tree 128 tris, traffic_cone 148 tris) at commit f77b3e770fbb6b662576ff9bba34a7a101541426 in vendor/retro-town-buildings with LICENSE and AVANTE-PROVENANCE.md, batched into the Kanda street merged draw call (R-217).
+
 ## Textures
 
 ### Poly Haven HDRIs
@@ -444,6 +454,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 50b78da6c4b901f02e4ced165dd889cbbe9a1b4a under vendor/vibrant-plugin. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
+
+### Agent Proof 0.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/YusefSyed/agent-proof/blob/a95d7d6b82e84e68a3514f27e0c960d73b5ff011/LICENSE
+- Source: https://github.com/YusefSyed/agent-proof
+- Copyright: Agent Proof contributors
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole dependency-free agent-proof repository plus dist/ compiled from its pinned TypeScript source at commit a95d7d6b82e84e68a3514f27e0c960d73b5ff011 in vendor/agent-proof with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
 
 ### AICommand
 

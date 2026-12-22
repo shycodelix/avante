@@ -70199,6 +70199,65 @@
         "assets/scss/abstracts/_theme.scss": "3210c742b573da904312a64729f82054cd439cd5f69efa756e9f63574ac93ee7",
         "assets/scss/abstracts/_type.scss": "173e022fb7776c807f65740816e195b9cd24cc2bb7693e676bb20c6c14b58925"
       }
+    },
+    {
+      "name": "agent-proof",
+      "repo": "https://github.com/YusefSyed/agent-proof",
+      "branch": "main",
+      "commit": "a95d7d6b82e84e68a3514f27e0c960d73b5ff011",
+      "folder": "vendor/agent-proof",
+      "scope": "component",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "1d80b8a1c42ba3f7a5f041dce2306e923bdc8bf55c26e107c4256fcd98257357",
+      "date": "2026-12-22",
+      "count": 21,
+      "bytes": 42874,
+      "note": "Component-scoped: whole dependency-free agent-proof repo plus dist compiled from pinned TypeScript src, with LICENSE and provenance. Used by Ava evidence reports through the vendor folder only (R-215).",
+      "files": {
+        ".github/workflows/ci.yml": "5f7c9d96741cfe1fc6bd71c8b5a8307a543a44496978a9f0275f94817b53f3ca",
+        ".gitignore": "d28b9364e9b8b2c8bb58453a8090d328222e68b958691b8d0cb1de04ade22b64",
+        "AVANTE-PROVENANCE.md": "af258445c0c7a6898841fe140052ce4a076ee6130da6b3fb2fdac8c7cce8bb3c",
+        "LICENSE": "1d80b8a1c42ba3f7a5f041dce2306e923bdc8bf55c26e107c4256fcd98257357",
+        "README.md": "2d77dc0d4e519e0c12e87404cefb8bdfd2bb1ce6ef88974427d028cc6f0d29cd",
+        "dist/src/cli.js": "e201232edc179f5fbc54a53d76a9f8736d4e4e2ed069e636cc126f53de7c7d26",
+        "dist/src/report.js": "1ebf53a15250c1beb4eecd2b53ae658b1d699deb83e4b80502979c467e0115e6",
+        "dist/src/runner.js": "d6a2315efd7f1408a5416b92baa30b686838a73850c8b61dab2626634916665f",
+        "dist/src/types.js": "d43aa81f5bc89faa359e0f97c814ba25155591ff078fbb9bfd40f8c7c9683230",
+        "dist/test/runner.test.js": "9408ee0bbb0f8424e204efbdb43319898ff01c1850e85c685bcbe716e3818b82",
+        "docs/verification-2026-07-27.md": "acd2555d87aa304767ba9f5fe12fafffb38f8aeff20e4b184c4ce9a55699590d",
+        "docs/verification-2026-09-24.md": "ecbd90d1db54b292d67ed23d012743117717bf1bce68ee764fc53c44c60e3893",
+        "examples/manifest.json": "2f4139299dec60abeca4acd63382f8e90eecdb153f970fc38739b26c304623db",
+        "package-lock.json": "aaf87c42499736113718970d4ae95c8da3f7fdecbaa921fd9c7dda68d2978024",
+        "package.json": "38e28d6f265045489cc734d88470a26ebc15d5cb264b696d13dc47a3f8ba3333",
+        "src/cli.ts": "ebd572fe3f3ba45b22a7a58933bc6307c5a699b0348594ce3400aae3f7f5396a",
+        "src/report.ts": "2fccdb76336548a43fad72017c3a876daaa3278266260cbf1372e7a4b477c1ff",
+        "src/runner.ts": "a32e522a29bfc8677cace2722b5bfbcbcacd916371d7517945b24ae341b7a26e",
+        "src/types.ts": "5edab09e161148f449fa985b85083e03eca8c9f6a701112431c6891ce7069e88",
+        "test/runner.test.ts": "f29bc1e716b1aced33be8fc422442ec148127465b69e74ffeb8291b84b432e7c",
+        "tsconfig.json": "f74d9863cf8013622f2fd287a58d71dcfe3a725b8d905d7a0f8a3198b2c204a9"
+      }
+    },
+    {
+      "name": "retro-town-buildings",
+      "repo": "https://github.com/kayquer/retro-town-buildings-low-poly-3d",
+      "branch": "main",
+      "commit": "f77b3e770fbb6b662576ff9bba34a7a101541426",
+      "folder": "vendor/retro-town-buildings",
+      "scope": "component",
+      "licence": "CC0-1.0",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "7179683e8000e6bdc9bbc60d85edf0a4ac8e76f951857f54fcb775d5886f1309",
+      "date": "2026-12-22",
+      "count": 4,
+      "bytes": 47703,
+      "note": "Component-scoped: two whole unmodified CC0 GLB props (street_palm_tree, traffic_cone) with LICENSE and provenance, batched into the Kanda street merged matte draw call (R-217).",
+      "files": {
+        "AVANTE-PROVENANCE.md": "48b6b628ecaf2311bdee7621eb1db7dcf66033fccd0b4026bf36fb9a4c47b18f",
+        "LICENSE": "7179683e8000e6bdc9bbc60d85edf0a4ac8e76f951857f54fcb775d5886f1309",
+        "models/street_palm_tree.glb": "8ed1d8987be6efe77b32874a1d3dac4c218051fa2161c5e572e6bcc3b3a9676d",
+        "models/traffic_cone.glb": "2b77d1759d609af0ab19ea154e04b2996ef299b4aef826c0030ce2cba817adba"
+      }
     }
   ]
 }
