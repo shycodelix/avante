@@ -72330,7 +72330,7 @@
         ".github/workflows/publish.yml": "e7807dd72f26c364c0bee7b704f7bf6dd899ccaab97a32b4d3b4f3d14c25291e",
         ".github/workflows/test.yml": "d02668439e52867b50f963db4e6db82df067b940352d5020b1ee1ae19b76c7fa",
         ".gitignore": "55f06ccea8ba633ad70d56b6392a98e84a9edcd596ccad39133a8c951485e712",
-        "AVANTE-PROVENANCE.md": "b7c08f47af1f11459a7920efdb626f6beaf764f3929995dc2bc17b13bf33837e",
+        "AVANTE-PROVENANCE.md": "de287826cfb304ae250b543e9e2210252bba80dd298f88e999a83687ab4ca113",
         "LICENSE": "f5dff44740d51a1849b4d16b657eccf60577fb5d28d8ee46d33dcc780a11f94a",
         "README.md": "a3bf592502d20dad53b0307e6feb5b79de467645cc9be1671b680a418346d703",
         "eslint.config.js": "ffdf90aa189255c17c943f0035c43c5f488e34f5e1bc7b4824fe5eac91467a43",
@@ -72343,7 +72343,9 @@
         "test/path-test.js": "2d0e5c2a3e227781ae21a69bf1dc369d866a29c8082a572b0d8a04ece0a26f3c",
         "test/pathRound-test.js": "dc04717f2339945c90007ce2c7a2d17b645f3b088b5de3d8bfe8e2bc242046fd",
         "vitest.config.js": "8174232280e4430e5011121fbb5cf78ea19431833f2a6209296e4468b82254cf"
-      }
+      },
+      "count": 16,
+      "bytes": 83730
     }
   ]
 }
