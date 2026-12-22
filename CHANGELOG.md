@@ -283,6 +283,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8ae77f6)
 - rebuild the avante engine (beb4747)
 - rebuild the avante engine (fb430d8)
 - rebuild the avante engine (3853965)
@@ -825,6 +826,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- mark R-211..R-214 done; rebuild embedded (bc126c7)
+- claim R-207 by hosanna (532efa5)
 - mark R-209 and R-210 done with fail-before/pass-after proof (aa6ef33)
 - close R-203..R-206, record vendor workflow cause and the 2026-12-22 07:02 pass (66402ac)
 - queue Kanda playable arcade coupe (R-207) (e8eae37)
@@ -1162,4 +1165,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1695 commits scanned -->
+<!-- 1698 commits scanned -->
