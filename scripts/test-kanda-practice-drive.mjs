@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { searchKnowledge } from "../packages/avante-engine-sdk/src/ava-index.js";
 import { collectKnowledgeIndex } from "./lib/knowledge-sources.mjs";
-import { createPracticeDrive, PRACTICE_TRACK } from "../packages/avante-engine-sdk/src/kanda-practice-drive.js";
+import { createPracticeDrive, PRACTICE_TRACK, PRACTICE_TUNES } from "../packages/avante-engine-sdk/src/kanda-practice-drive.js";
 
 const TICK = 1 / 120;
 const run = (drive, ticks, input, batch = 1) => {
@@ -77,4 +77,70 @@ test("Ava's offline index retrieves the coupe-coordinate lesson only when releva
   assert.ok(relevant.some((hit) => hit.source === id));
   const unrelated = searchKnowledge(index, "Manila esports competition filters");
   assert.ok(!unrelated.some((hit) => hit.source === id));
+});
+
+test("original tunes normalize, reset a run and preserve explicit Stock", () => {
+  const drive = createPracticeDrive();
+  assert.deepEqual(PRACTICE_TUNES.map(({ id }) => id), ["stock", "power", "grip"]);
+  assert.ok(Object.isFrozen(PRACTICE_TUNES) && PRACTICE_TUNES.every(Object.isFrozen));
+  assert.equal(drive.tune(), "stock");
+  assert.deepEqual(run(drive, 300, { throttle: 1 }), run(createPracticeDrive("stock"), 300, { throttle: 1 }));
+  const staged = drive.setTune("power");
+  assert.equal(drive.tune(), "power");
+  assert.equal(staged.ticks, 0);
+  assert.deepEqual(staged, drive.restart());
+  const powered = run(drive, 300, { throttle: 1 });
+  assert.deepEqual(powered, run(createPracticeDrive("power"), 300, { throttle: 1 }, 2));
+  for (const id of ["__proto__", "constructor", "Grip", {}, null]) {
+    assert.equal(createPracticeDrive(id).tune(), "stock");
+    drive.setTune(id);
+    assert.equal(drive.tune(), "stock");
+  }
+});
+
+test("Power pulls harder in a straight line; Grip calms matched-entry slides", () => {
+  const stock = createPracticeDrive("stock");
+  const grip = createPracticeDrive("grip");
+  const entry = run(stock, 300, { throttle: 1 });
+  assert.deepEqual(entry, run(grip, 300, { throttle: 1 }));
+  const power = run(createPracticeDrive("power"), 300, { throttle: 1 });
+  assert.ok(power.speed > entry.speed * 1.1 && power.z < entry.z * 1.1);
+  const slide = { steer: 0.8, handbrake: true };
+  const stockSlide = run(stock, 60, slide);
+  const gripSlide = run(grip, 60, slide);
+  assert.ok(stockSlide.slip > 1 && gripSlide.slip < stockSlide.slip * 0.8);
+  assert.ok(gripSlide.heading > 0 && gripSlide.heading < stockSlide.heading);
+  for (const drive of [stock, grip]) {
+    assert.ok(Math.abs(run(drive, 120, {}).slip) < 0.01);
+  }
+});
+
+test("all three tunes respect the island and west perimeter during sustained throttle", () => {
+  const island = PRACTICE_TRACK.walls[4];
+  const radius = PRACTICE_TRACK.carRadius;
+  const westLimit = PRACTICE_TRACK.bounds.minX + radius;
+  for (const { id } of PRACTICE_TUNES) {
+    const drive = createPracticeDrive(id);
+    run(drive, 420, { throttle: 1 });
+    run(drive, 720, { throttle: 0.5, steer: 1 });
+    let closest = Infinity;
+    for (let i = 0; i < 720; i++) {
+      drive.advance(TICK, { throttle: 1 });
+      const { x, z } = drive.pose();
+      const dx = Math.max(island.min.x - x, 0, x - island.max.x);
+      const dz = Math.max(island.min.z - z, 0, z - island.max.z);
+      closest = Math.min(closest, Math.hypot(dx, dz));
+    }
+    assert.ok(Math.abs(closest - radius) < 1e-7, `${id} must actually contact the island`);
+    drive.restart();
+    let i = 0;
+    while (drive.pose().heading > -1.55 && i++ < 5000) drive.advance(TICK, { throttle: 1, steer: -0.8 });
+    assert.ok(i < 5000);
+    let west = Infinity;
+    for (let tick = 0; tick < 1200; tick++) {
+      drive.advance(TICK, { throttle: 1 });
+      west = Math.min(west, drive.pose().x);
+    }
+    assert.ok(Math.abs(west - westLimit) < 1e-7, `${id} must actually contact the west wall`);
+  }
 });

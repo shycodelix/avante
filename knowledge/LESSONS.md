@@ -143,7 +143,7 @@ status: live
 
 ## k-0020
 module: packages/avante-engine-sdk/src/kanda-practice-drive.js
-trap: Kanda practice coupe coordinate sign and reset accumulator belong to its own Avante session. Zero heading drives along negative Z, unlike Shy's separate world-vehicle solver. Render a narrow pose from the practice solver and rebuild its seeded session on restart; target respawn does not clear car state. Never advance both solvers for a single input.
+trap: Kanda practice coupe coordinate sign and reset accumulator belong to its own Avante session. Zero heading drives along negative Z, unlike Shy's separate world-vehicle solver. Render a narrow pose from the practice solver and rebuild its seeded session on restart; target respawn does not clear car state. Never advance both solvers for a single input. Original practice tunes reset that same seeded session on selection: Power increases straight-line acceleration; Grip reduces handbrake-induced slip at the same entry speed. Stock and the shared drivetrain keep their original settings.
 check: node --test scripts/test-kanda-practice-drive.mjs scripts/test-engine-golden.mjs
 proof: https://github.com/shycodelix/avante/pull/35 ; R-207 fixed-step replay, collision, reset, and offline Ava retrieval checks.
 status: live

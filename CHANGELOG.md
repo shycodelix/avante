@@ -6,7 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- add isolated fixed-step practice drive (R-207) (fa00bd8)
+- R-215 agent-proof evidence reports and R-217 CC0 street-life props batched with no new draw calls (1e8406e)
 - R-211 TypeChat typed action, R-212 kit props, R-214 cu tokens vendor (306a4db)
 - repair malformed tool-call JSON with jsonrepair and retry one transient local-lane failure with cockatiel (R-209, R-210) (161def3)
 - seed four curb menu boards with no extra draw call (R-204) (89417c4)
@@ -139,7 +139,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
-- bound practice collision by the coupe silhouette (d0117ca)
+- track compiled agent-proof dist past its upstream .gitignore (6021de5)
 - cycle counter lines on each new visit; drop stale greet-once latch (59bdf5f)
 - track compiled TypeChat dist/esm past upstream .gitignore (2f1ea12)
 - update vendor count fixtures, inventory docs and counter greeting latch (R-206) (7e2b930)
@@ -287,6 +287,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6da6564)
 - rebuild the avante engine (e5e3734)
 - rebuild the avante engine (e0acd6a)
 - rebuild the avante engine (74abe67)
@@ -834,6 +835,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- mark R-215..R-218 done with proof and log the 2026-12-22 10:54 pass (c5b4606)
 - mark R-211..R-214 done; rebuild embedded (bc126c7)
 - claim R-207 by hosanna (532efa5)
 - mark R-209 and R-210 done with fail-before/pass-after proof (aa6ef33)
@@ -1174,4 +1176,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1710 commits scanned -->
+<!-- 1709 commits scanned -->

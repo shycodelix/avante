@@ -15,15 +15,31 @@ export const PRACTICE_TRACK = Object.freeze({
   ]),
 });
 
+// Independently authored practice presets, not game-car or reference data.
+const TUNES = {
+  stock: { label: "Stock" },
+  power: { label: "Power", acceleration: 1.22 },
+  grip: { label: "Grip", slideResponse: 1.0 },
+};
+export const PRACTICE_TUNES = Object.freeze(Object.entries(TUNES).map(
+  ([id, { label }]) => Object.freeze({ id, label }),
+));
+const normalizeTune = (id) => typeof id === "string" && Object.hasOwn(TUNES, id) ? id : "stock";
+
 const clean = (x, min, max) => Number.isFinite(x) ? Math.max(min, Math.min(max, x)) : 0;
 
 /**
  * A fresh garage run owns its entire fixed-step world, including the
  * accumulator. The render frame reads a narrow pose, not a scene snapshot.
  */
-export function createPracticeDrive() {
-  const fresh = () => createPracticeVehicleSolver(0x4b414e44, PRACTICE_TRACK.walls, PRACTICE_TRACK.carRadius);
+export function createPracticeDrive(initialTune = "stock") {
+  let selected = normalizeTune(initialTune);
+  const fresh = () => createPracticeVehicleSolver(0x4b414e44, PRACTICE_TRACK.walls, PRACTICE_TRACK.carRadius, TUNES[selected]);
   let solver = fresh();
+  const restart = () => {
+    solver = fresh();
+    return solver.pose();
+  };
   return {
     advance(dt, input) {
       return solver.advance(clean(dt, 0, 0.1), {
@@ -34,9 +50,11 @@ export function createPracticeDrive() {
       });
     },
     pose: () => solver.pose(),
-    restart() {
-      solver = fresh();
-      return solver.pose();
+    tune: () => selected,
+    setTune(id) {
+      selected = normalizeTune(id);
+      return restart();
     },
+    restart,
   };
 }
