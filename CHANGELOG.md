@@ -143,6 +143,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve whisper caption offsets and timestamp decoding (R-225) (c8ae477)
 - use generated freemilk provenance so vendor workflow stays consistent (9016d2d)
 - refresh freemilk provenance digest in pinned manifest (b0938a3)
 - track compiled agent-proof dist past its upstream .gitignore (6021de5)
@@ -294,6 +295,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5114edd)
 - rebuild the avante engine (582b929)
 - rebuild the avante engine (d88746a)
 - rebuild the avante engine (62634d2)
@@ -859,6 +861,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-225 Whisper caption timing (18c1870)
 - close R-233..R-235 for 14:08 pass with pins and live checks (6f316f7)
 - close 12:51 swarm pass rows at 2875092 and record consumer pins (4a2e354)
 - claim R-225 by hosanna (08d4af7)
@@ -1213,4 +1216,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1756 commits scanned -->
+<!-- 1762 commits scanned -->
