@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- expose self-check chat surfaces, promote plan/editorial parts, map Freebuff/Freemilk patterns and add Kanda seeds with stability gate (2875092)
 - bounded self-check and night-street haze, signage, wet look (7e45bc8)
 - add original power and grip practice tunes (R-207) (8b64d79)
 - R-215 agent-proof evidence reports and R-217 CC0 street-life props batched with no new draw calls (1e8406e)
@@ -291,6 +292,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7263b5e)
 - rebuild the avante engine (6b8d6d7)
 - rebuild the avante engine (204688c)
 - rebuild the avante engine (511a1f5)
@@ -1199,4 +1201,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1742 commits scanned -->
+<!-- 1744 commits scanned -->

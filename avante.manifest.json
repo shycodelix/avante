@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "86ab290112198e3a1bb71f8b6eb82e3d37e3ec81"
+    "commit": "28750925819082ac73c51b9230c348e0e8397f5a"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "f38b6e194d30cf59ce76a0990f0da81fb85be2e2f780d44dd9898e25816df93c",
+    "sha256": "57be9808a133a68adc8387adc2754134faf757b27734b6209a03ff4a2528630f",
     "modules": [
       "index",
       "absorb-ledger",
@@ -177,6 +177,7 @@
       "panel",
       "pentest-builder",
       "physics-input",
+      "plan-files",
       "plugin-manifest",
       "policy",
       "procgen",
@@ -190,13 +191,16 @@
       "sandbox",
       "score",
       "self-check",
+      "self-check-command",
       "self-improve",
       "settings",
       "shops",
       "sim",
       "skill-load",
       "skills",
+      "stability-gate",
       "store",
+      "swarm-patterns",
       "telegram-bot",
       "telegram-turn",
       "thread",
