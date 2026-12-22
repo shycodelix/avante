@@ -145,6 +145,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- include deepagentsjs env examples and update vendor counts (8a0a52b)
 - align absorb fixtures and inventory docs after rebase (fb57f12)
 - restore transliterate count fixtures and test-parts registration (bcfee3f)
 - resolve rebase conflict markers in test scripts (54506d5)
@@ -300,6 +301,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (33faea1)
 - rebuild the avante engine (bb6750c)
 - rebuild the avante engine (e94f56b)
 - rebuild the avante engine (abac999)
@@ -1140,6 +1142,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (e154789)
 - claim 16:51 pass rows R-241..R-245 (41ebef5)
 - claim 14:58 pass rows and record live layout proof in R-233 (585ae0f)
 - claim 14:58 pass rows and record live layout proof in R-233 (d2b6997)
@@ -1239,4 +1242,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1787 commits scanned -->
+<!-- 1790 commits scanned -->
