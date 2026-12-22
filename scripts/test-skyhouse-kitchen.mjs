@@ -41,3 +41,10 @@ test("the entire static run stays behind the counter edge and outside every movi
     if(y > .97 && y < 1.62 && z > 2.24) assert.ok(x < -8.51, "oven cavity");
   }
 });
+
+test("the original kitchen is covered by exactly one MIT entry", () => {
+  const {entries} = JSON.parse(readFileSync(new URL("../licenses.json", import.meta.url)));
+  const owners = entries.filter(e => e.paths?.some(p => "assets/skyhouse/prep.glb".startsWith(p)));
+  assert.deepEqual(owners.map(e => [e.id, e.licence]), [["skyhouse-prep", "MIT"]]);
+  assert.match(owners[0].source, /avante\/blob\/master\/scripts\/skyhouse-kitchen\.py$/);
+});
