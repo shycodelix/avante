@@ -142,7 +142,7 @@ test("whole vendor trees: four MIT parts keep own licences, provenance and notic
     assert.equal(vendorRegistry.repos.some((entry) => entry.name === item.name || entry.repo.endsWith(`/${item.repo}`)), false);
     assert.equal(licences.entries.some((entry) => entry.source === `https://github.com/${item.repo}`), false);
   }
-  assert.equal(licences.entries.length, 108);
+  assert.equal(licences.entries.length, 109);
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   assert.deepEqual(verifyVendorRepos({ root: ROOT, registry: vendorRegistry }), []);
   assert.deepEqual(checkAbsorb(), []);
