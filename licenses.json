@@ -1298,7 +1298,7 @@
     },
     {
       "id": "skyhouse-prep",
-      "name": "Kanda Afterlight \u2022 west kitchen and night interiors",
+      "name": "Kanda Afterlight • west kitchen and night interiors",
       "kind": "3d",
       "licence": "MIT",
       "source": "https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py",
@@ -1510,6 +1510,21 @@
       "note": "Whole MIT deepagentsjs repository at commit 4d2113ec2e7d573199580b8bdfabe84da70ed140 in vendor/deepagentsjs with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Planning pattern adapted for Ava (R-243).",
       "paths": [
         "vendor/deepagentsjs/"
+      ]
+    },
+    {
+      "id": "motion-commons",
+      "name": "@motion-commons/motion 0.1.2",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/RamezHany/motion-commons/blob/e933f3270498c875b23775c0d4b1b4b142dda1cb/LICENSE",
+      "source": "https://github.com/RamezHany/motion-commons",
+      "copyright": "Ramez Hany",
+      "modified": false,
+      "added": "2026-12-22",
+      "note": "Whole MIT motion-commons repository at commit e933f3270498c875b23775c0d4b1b4b142dda1cb in vendor/motion-commons with LICENSE, NOTICE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Scroll-motion pattern adapted for R-221/R-247.",
+      "paths": [
+        "vendor/motion-commons/"
       ]
     }
   ]

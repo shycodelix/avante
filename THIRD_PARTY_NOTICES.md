@@ -425,6 +425,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 
 ## Code
 
+### @motion-commons/motion 0.1.2
+
+- Licence: MIT
+- Licence text: https://github.com/RamezHany/motion-commons/blob/e933f3270498c875b23775c0d4b1b4b142dda1cb/LICENSE
+- Source: https://github.com/RamezHany/motion-commons
+- Copyright: Ramez Hany
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole MIT motion-commons repository at commit e933f3270498c875b23775c0d4b1b4b142dda1cb in vendor/motion-commons with LICENSE, NOTICE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Scroll-motion pattern adapted for R-221/R-247.
+
 ### @sindresorhus/transliterate 3.1.0
 
 - Licence: MIT
