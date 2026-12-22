@@ -144,6 +144,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- align absorb fixtures and inventory docs after rebase (fb57f12)
+- restore transliterate count fixtures and test-parts registration (bcfee3f)
+- resolve rebase conflict markers in test scripts (54506d5)
 - use generated freemilk provenance so vendor workflow stays consistent (9016d2d)
 - refresh freemilk provenance digest in pinned manifest (b0938a3)
 - preserve whisper caption offsets and timestamp decoding (R-225) (c8ae477)
@@ -296,6 +299,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c8977a5)
 - rebuild the avante engine (dbf4962)
 - rebuild the avante engine (f047f3b)
 - rebuild the avante engine (543bfab)
@@ -1223,4 +1227,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1771 commits scanned -->
+<!-- 1775 commits scanned -->
