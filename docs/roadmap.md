@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-22T04:17Z — R-224 claim — last commit `0fa40a7d7`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-22T04:54Z — completed R-207, original Kestrel R1 practice drive, production verified — Shy `8ab4a547`
+- `hosanna` — last seen 2026-12-22T05:00Z — claimed R-225 Whisper caption timing — baseline `daf4879a`
 
 ## Swarm pass 2026-12-19 (done)
 
@@ -1587,6 +1587,6 @@ Vendor registry now has 53 entries, including `vendor/freemilk-bridge`, `vendor/
 - **R-223 — Crowd behaviour dead end**: free browser crowd sources checked: `devYRPauli/crowd` MIT pin `4fec198131984bd08fcacc71535c3b4acf408f43`, `Pulindu1/procedural-graphics-engine` MIT pin `a41a02fa068f98e4dc0a2efec09d0cd807ff664e`, `sweriko/Horde` MIT pin `63014cb7efc414555360fab823c1f5d326c3a8d5`, and `AskAlice/threejs-worldgen` Apache-2.0 (~200 MB); `natepac/crowdbake` pins `1f6c8b44f0e1d57360503a935e120065ef0bd51b` with no SPDX licence declared. Every candidate needs extra draw calls for agent/body-part meshes or instanced passes (Horde and crowdbake use instanced/VAT materials; threejs-worldgen uses about 15 body-part draws or a GPU-animated pass; `crowd` adds its own instanced crowd renderer). The Kanda lane stays at 49 calls with static merged vertices; animating a crowd cannot prove zero new draws without changing motion or lanes, so no source was vendored and no code changed.
 - **R-219..R-222 — research queue**: best four recorded in `ROADMAP_LEDGER.md`: R-219 `OthmanAdi/planning-with-files` MIT pin `c4f7d19c38c5459c7e37c4ac66399a403963338a` LICENSE sha256 `4f2e5ecfaa4e0833621cfe54c0bdc2f60f086c0925540d7bdc713517eafb3c84` (Markdown plan skill across turns); R-220 `langchain-ai/deepagentsjs` MIT pin `4d2113ec2e7d573199580b8bdfabe84da70ed140` LICENSE sha256 `61e5e8faf0b76db76793ecd8aa0edca36a82bd8dba279d2a31972f026c132423` (JS agent harness with planning/todo state); R-221 `RamezHany/motion-commons` MIT pin `e933f3270498c875b23775c0d4b1b4b142dda1cb` LICENSE sha256 `b67558d887dddecb5e6b23dadabb6914ae8aae896509f3ffb763519adcc0f920` (scroll/motion primitives honoring reduced motion); R-222 `8bsite/design-studio-website-template` MIT pin `9ab7c430bccbbc3db721a62497d13d2de91d4320` LICENSE sha256 `bf6dc1ef87d6f84fe3962bf6a46179cd9bbeb4c713a6caf024add08be792578b` (vanilla editorial/case-study patterns). Dead ends: `JZzzzStudio/CosmicPhantom` and `M-Hassan-Siddiqui/reveal-on-scroll` declare NOASSERTION (licence unclear), `clearframeworks/continuum-genesis` is archived, `ReiyaItatani/SocialCrowdSimulation` is a Unity project, and `danielsimonjr/MemoryJS` is a heavier graph store than a cross-turn plan needs. Missing proofs for R-219..R-222: research only, no vendored files, integration test, browser visual check or performance measurement yet.
 
-## R-225 — Ava Whisper captions preserve millisecond cue timing (pending)
+## R-225 — Ava Whisper captions preserve millisecond cue timing (claimed by Hosanna)
 
 Optional JS Whisper path: reproduce whisper.cpp nested offsets 1250–2750 yielding zero-length cues. Prove SRT and VTT, reject invalid nested cues, preserve seconds-based inputs, and verify timestamp-capable flags offline without downloading weights. No hosted, real-speech quality or speed claim.
