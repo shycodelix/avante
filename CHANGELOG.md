@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor d3-quadtree, add Afterlight curb pavers and Ava retries line (553aec4)
 - add d3-path whole component, Afterlight bolts, step count line (b9163e9)
 - vendor d3-polygon, add Afterlight curb reflectors and bot receipt line (bee9936)
 - vendor earcut, add Afterlight curb boxes and bot plan line (84de70d)
@@ -314,6 +315,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (51d8434)
 - rebuild the avante engine (afc7874)
 - rebuild the avante engine (09e5e64)
 - rebuild the avante engine (787a428)
@@ -1194,6 +1196,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (9928877)
 - vendor the four absorbed agent and skill repos at their pinned commits (d8f4799)
 - claim R-256..R-261 for 20:23 Manila pass [skip ci] (f36dd17)
 - claim R-252..R-255 for 19:18 Manila pass [skip ci] (712c090)
@@ -1300,4 +1303,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1855 commits scanned -->
+<!-- 1860 commits scanned -->
