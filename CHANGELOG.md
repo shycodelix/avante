@@ -846,6 +846,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-225 by hosanna (08d4af7)
 - queue R-225 Whisper caption timestamps (59cf065)
 - close R-207 after production driving proof (158de85)
 - record 12:01 pass proofs and research queue (af14aef)
@@ -1193,4 +1194,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1733 commits scanned -->
+<!-- 1734 commits scanned -->
