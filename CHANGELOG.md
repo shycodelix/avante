@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- Afterlight awning clips and wire todo-plan into bot-task (b4c66d2)
 - Afterlight awning beads, wire evidenceVerdict into self-check, record vendor workflow UNKNOWN (ad81257)
 - vendor motion-commons whole with reveal adapter and test (R-221/R-247) (d0d3581)
 - vendor deepagentsjs todo adapter, evidence verdict, Afterlight glints; close pin UNKNOWN (17ddf50)
@@ -306,6 +307,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (601dba6)
 - rebuild the avante engine (24ca9c9)
 - rebuild the avante engine (b590d5a)
 - rebuild the avante engine (0ad90ac)
@@ -893,6 +895,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- repair own ledger rows and close final consumer-pin proof [skip ci] (9232d0f)
+- close R-246..R-251, record final pins and ledger append proof [skip ci] (4b29308)
 - record final engine head 862b7a6 and consumer pins [skip ci] (ad3f8ca)
 - restore verified R-225 Whisper closure (1a3418e)
 - record esports CI green and site CI status (cefffa5)
@@ -1162,6 +1166,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-252..R-255 for 19:18 Manila pass [skip ci] (712c090)
 - claim pass rows, record motion-commons MIT licence, add ledger append guard (3b9abb3)
 - vendor the four absorbed agent and skill repos at their pinned commits (9888147)
 - vendor the four absorbed agent and skill repos at their pinned commits (f66267a)
@@ -1265,4 +1270,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1813 commits scanned -->
+<!-- 1818 commits scanned -->
