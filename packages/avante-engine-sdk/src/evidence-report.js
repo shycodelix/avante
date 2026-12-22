@@ -44,3 +44,23 @@ export async function runEvidenceReport(manifest, { cwd = process.cwd(), out = "
   }
   return { ok: report.passed, report, markdown, files };
 }
+
+/**
+ * R-245: direct verdict over an agent-proof evidence report. Done is true only
+ * when at least one check passed and every check in the report passed. A
+ * failed, disallowed, skipped or missing check blocks the done claim.
+ */
+export function evidenceVerdict(report) {
+  const checks = Array.isArray(report?.checks) ? report.checks : [];
+  const count = (status) => checks.filter((check) => check?.status === status).length;
+  const passed = count("passed");
+  const failed = count("failed");
+  const disallowed = count("disallowed");
+  const skipped = count("skipped");
+  const total = checks.length;
+  const done = total > 0 && passed === total && failed === 0 && disallowed === 0 && skipped === 0;
+  const line = total === 0
+    ? "no checks ran; not done"
+    : `${passed}/${total} checks passed; ${done ? "done" : "not done"}`;
+  return { done, total, passed, failed, disallowed, skipped, line };
+}

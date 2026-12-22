@@ -42,3 +42,19 @@ test("the first unknown item is closed by measured CI runner numbers", () => {
   assert.match(architecture, /actions\/runs\/50994816086/);
   assert.doesNotMatch(architecture, /Cold start and idle memory are \*\*not yet published\*\*/);
 });
+
+test("the consumer pin item is closed with both pins and the engine run id, three remain open", () => {
+  const items = parseUnknowns(readFileSync(new URL("../knowledge/UNKNOWN.md", import.meta.url), "utf8"));
+  const pins = items.find((item) => item.text.startsWith("consumer pins"));
+  assert.ok(pins, "consumer pin item exists");
+  assert.equal(pins.closed, true, "consumer pin item is closed");
+  assert.match(pins.proof, /a501dd7c0bd32ff06628c4a9d05a96a3d7d926dd/, "proof names the pinned engine head");
+  assert.match(pins.proof, /131c2ffc8c6eeaf6e08c4428e2503b997793b425/, "proof names the site commit");
+  assert.match(pins.proof, /db86a61/, "proof names the esports commit");
+  assert.match(pins.proof, /51010650397/, "proof names the engine run");
+  const open = openUnknowns(items).map((item) => item.text);
+  assert.equal(open.length, 3, "three Andy-owned items stay open");
+  assert.ok(open.some((text) => text.startsWith("sponsor slot")));
+  assert.ok(open.some((text) => text.startsWith("apple + android store accounts")));
+  assert.ok(open.some((text) => text.startsWith("telegram summary")));
+});

@@ -635,6 +635,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Component-scoped: upstream space, type and theme token abstracts at commit af17d371cd89ef79223bd705e732249529a77ef7 in vendor/cu with LICENCE.md and AVANTE-PROVENANCE.md; site cu-tokens.css read only by .ho-featured (R-214).
 
+### deepagentsjs 1.17.3
+
+- Licence: MIT
+- Licence text: https://github.com/langchain-ai/deepagentsjs/blob/4d2113ec2e7d573199580b8bdfabe84da70ed140/LICENSE
+- Source: https://github.com/langchain-ai/deepagentsjs
+- Copyright: LangChain
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole MIT deepagentsjs repository at commit 4d2113ec2e7d573199580b8bdfabe84da70ed140 in vendor/deepagentsjs with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Planning pattern adapted for Ava (R-243).
+
 ### disit-tech/viral-scout
 
 - Licence: MIT

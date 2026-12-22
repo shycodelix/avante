@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { DRESSING_CLEAR_X, DRESSING_SLOTS, DRESSING_Z_LIMIT, streetDressing } from "../packages/avante-engine/src/street-dressing.js";
 import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avante-engine/src/street-dressing.js";
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
-import { ROAD_STUD_SLOTS, roadCatEyes } from "../packages/avante-engine/src/street-dressing.js";
+import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -84,5 +84,19 @@ test("R-204: seeded curb menu boards are deterministic, off the walk line and re
     assert.ok(Math.abs(board.x) >= MENU_BOARD_CLEAR_X, "menu board stays off the walk line");
     assert.ok(board.z >= -7.2 && board.z <= 7.2, "menu board stays inside the lane");
     assert.ok(board.boardHeight > 0 && board.baseHeight > 0);
+  }
+});
+
+test("R-244: Afterlight curb glints are deterministic, flush and reuse the paper material", () => {
+  const a = afterlightGlints(0x4b414e44);
+  assert.equal(a.glints.length, AFTERLIGHT_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightGlints(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightGlints(0x4b414e45)), "a different seed changes the glints");
+  for (const glint of a.glints) {
+    assert.equal(glint.kind, "curb-glint");
+    assert.equal(glint.material, "paper");
+    assert.ok(Math.abs(glint.x) >= 2.28 && Math.abs(glint.x) <= 2.4, "glint sits on the curb edge");
+    assert.ok(glint.z >= -7.2 && glint.z <= 7.2, "glint stays inside the lane");
+    assert.ok(glint.height <= 0.02 && glint.y - glint.height / 2 >= 0, "glint is flush with the road");
   }
 });

@@ -188,6 +188,32 @@ export function roadCatEyes(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, studs: Object.freeze(studs) });
 }
 
+/** R-244 / Afterlight: shallow curb glints on the road edge near the shopfront. */
+export const AFTERLIGHT_SLOTS = 8;
+export const AFTERLIGHT_CLEAR_X = 2.32;
+const AFTERLIGHT_Z = Object.freeze([-6.5, -4.8, -3.1, -1.4, 0.3, 2.0, 3.7, 5.4]);
+
+/**
+ * Seeded Afterlight curb glints. Each glint is a thin flat original procedural
+ * box (CC0) using the existing paper glow material, so Afterlight adds
+ * triangles only: no asset request, no new material and no extra draw.
+ */
+export function afterlightGlints(seed) {
+  const glints = [];
+  for (let slot = 0; slot < AFTERLIGHT_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_CLEAR_X + (seededValue(seed, slot, "after.x") - 0.5) * 0.05);
+    const z = AFTERLIGHT_Z[slot] + (seededValue(seed, slot, "after.z") - 0.5) * 0.18;
+    const width = 0.34 + seededValue(seed, slot, "after.w") * 0.12;
+    const depth = 0.06 + seededValue(seed, slot, "after.d") * 0.02;
+    glints.push(Object.freeze({
+      slot, kind: "curb-glint", side, x: +x.toFixed(4), y: 0.006, z: +z.toFixed(4),
+      width: +width.toFixed(4), height: 0.01, depth: +depth.toFixed(4), material: "paper",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, glints: Object.freeze(glints) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

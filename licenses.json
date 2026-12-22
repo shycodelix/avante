@@ -1298,7 +1298,7 @@
     },
     {
       "id": "skyhouse-prep",
-      "name": "Kanda Afterlight • west kitchen and night interiors",
+      "name": "Kanda Afterlight \u2022 west kitchen and night interiors",
       "kind": "3d",
       "licence": "MIT",
       "source": "https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py",
@@ -1495,6 +1495,21 @@
       "note": "Whole MIT transliterate repository at commit a35dc7a99c6ee7e1e3e14aa1e0f06bd059ad1290 in vendor/transliterate with its license and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.",
       "paths": [
         "vendor/transliterate/"
+      ]
+    },
+    {
+      "id": "deepagentsjs",
+      "name": "deepagentsjs 1.17.3",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/langchain-ai/deepagentsjs/blob/4d2113ec2e7d573199580b8bdfabe84da70ed140/LICENSE",
+      "source": "https://github.com/langchain-ai/deepagentsjs",
+      "copyright": "LangChain",
+      "modified": false,
+      "added": "2026-12-22",
+      "note": "Whole MIT deepagentsjs repository at commit 4d2113ec2e7d573199580b8bdfabe84da70ed140 in vendor/deepagentsjs with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Planning pattern adapted for Ava (R-243).",
+      "paths": [
+        "vendor/deepagentsjs/"
       ]
     }
   ]
