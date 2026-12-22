@@ -291,6 +291,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (129364f)
 - rebuild the avante engine (a21d3aa)
 - rebuild the avante engine (d87d158)
 - rebuild the avante engine (6f2d650)
@@ -844,6 +845,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-207 after production driving proof (158de85)
 - record 12:01 pass proofs and research queue (af14aef)
 - use the rebased commit sha in R-215..R-218 rows (cb2dcd2)
 - record R-207 arcade tuning (c5d595f)
@@ -1189,4 +1191,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1729 commits scanned -->
+<!-- 1731 commits scanned -->
