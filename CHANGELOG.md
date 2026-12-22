@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor motion-commons whole with reveal adapter and test (R-221/R-247) (d0d3581)
 - vendor deepagentsjs todo adapter, evidence verdict, Afterlight glints; close pin UNKNOWN (17ddf50)
 - road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant (d64fc34)
 - expose self-check chat surfaces, promote plan/editorial parts, map Freebuff/Freemilk patterns and add Kanda seeds with stability gate (2875092)
@@ -304,6 +305,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b590d5a)
 - rebuild the avante engine (0ad90ac)
 - rebuild the avante engine (c7878bd)
 - rebuild the avante engine (a204f9c)
@@ -1261,4 +1263,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1809 commits scanned -->
+<!-- 1811 commits scanned -->

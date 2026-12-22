@@ -69,6 +69,7 @@
     "src/media-compute.js": "b9361039020d72b8c30388da9c6c5b8d9ac25c1f3d4709168e67377eaf75d548",
     "src/media.js": "fd168a0171dd7776b7f208eba33ef75e573723fd585cadfe4973f0170d2e38ec",
     "src/model.js": "e9e5819a02ad9807c6958a1d39839e15f893856c8974fa356c9b6eff0e207b69",
+    "src/motion-commons.js": "f527c993d99aa73596e6da48bbc55d0c1316cd5a1edf233e19eb5e008778af34",
     "src/netcode.js": "03ab95eaa57f4a7eda53ac91092af737336640359ad2edfcd37e41a6e216d632",
     "src/night-runner.js": "d094a5e593eb8cc0d418a7917bd86c1537e5d27007bce22dfd5051d05e48ff1a",
     "src/ocr.js": "029dee7d67ad9b77d77c2a663b7af1d5e1b2dfe9369c80ee50dc300fa61e9ca1",
