@@ -303,6 +303,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a204f9c)
 - rebuild the avante engine (90584ac)
 - rebuild the avante engine (0dc5ade)
 - rebuild the avante engine (9fef715)
@@ -885,6 +886,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- restore verified R-225 Whisper closure (1a3418e)
 - record esports CI green and site CI status (cefffa5)
 - keep only measured pin and run proof (ef8f6f7)
 - close R-241..R-245, record final pins and proofs (9a9af52)
@@ -1152,6 +1154,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (9888147)
 - vendor the four absorbed agent and skill repos at their pinned commits (f66267a)
 - vendor the four absorbed agent and skill repos at their pinned commits (e154789)
 - claim 16:51 pass rows R-241..R-245 (41ebef5)
@@ -1253,4 +1256,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1801 commits scanned -->
+<!-- 1804 commits scanned -->
