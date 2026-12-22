@@ -219,6 +219,8 @@ export function reportLines(result) {
     }
   });
   for (const item of picked) lines.push(`picked ${item.pick} for ${item.step}: that is my call.`);
+  const passed = report.steps.filter((step) => step.state === "done").length;
+  lines.push(`steps: ${passed}/${report.steps.length} passed`);
   const first = report.steps.find((step) => step.first);
   if (first) lines.push(`cause: ${first.first}`);
   if (report.blocker) lines.push(`blocker: ${report.blocker}`);

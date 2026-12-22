@@ -7,7 +7,7 @@ import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avan
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
 import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains, AFTERLIGHT_BOX_SLOTS, afterlightCurbBoxes } from "../packages/avante-engine/src/street-dressing.js";
-import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors } from "../packages/avante-engine/src/street-dressing.js";
+import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -172,5 +172,20 @@ test("R-274: Afterlight curb reflectors are deterministic, off the walk line and
     assert.ok(reflector.z >= -7.2 && reflector.z <= 7.2, "reflector stays inside the lane");
     assert.ok(reflector.width > 0 && reflector.height > 0 && reflector.depth > 0);
     assert.ok(reflector.height <= 0.05 && Math.abs(reflector.y - reflector.height / 2) < 1e-9, "reflector sits on the road edge");
+  }
+});
+
+test("R-282: Afterlight curb tie bolts are deterministic, off the walk line and batched into rail", () => {
+  const a = afterlightCurbBolts(0x4b414e44);
+  assert.equal(a.bolts.length, AFTERLIGHT_BOLT_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightCurbBolts(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightCurbBolts(0x4b414e45)), "a different seed changes the bolts");
+  for (const bolt of a.bolts) {
+    assert.equal(bolt.kind, "curb-bolt");
+    assert.equal(bolt.material, "rail", "bolts reuse the existing rail material");
+    assert.ok(Math.abs(bolt.x) >= 2.69, "bolt stays off the walk line");
+    assert.ok(bolt.z >= -7.0 && bolt.z <= 7.0, "bolt stays inside the lane");
+    assert.ok(bolt.width > 0 && bolt.height > 0 && bolt.depth > 0);
+    assert.ok(bolt.height <= 0.04 && Math.abs(bolt.y - bolt.height / 2) < 1e-9, "bolt sits on the road edge");
   }
 });

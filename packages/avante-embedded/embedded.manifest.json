@@ -77,6 +77,7 @@
     "src/og-cards.js": "b634a74f154c6766e6bf5c7cf6679f2fc7f34f6ce4ef31cd5bddcff8419611a5",
     "src/outreach-tools.js": "866e730b6ec1275ec64e94ea0fa955bc79add44545e313709c7550606dd18670",
     "src/panel.js": "40bc29905019c1285c6b77fa28f29aff2190c9be5a907bddafbfb7c4c73f300f",
+    "src/path.js": "e5e2b8410a427319c129c284c8dd48281894ffc823210fef195ffb33c1a1786b",
     "src/pentest-builder.js": "3f1b873b9f5433900b18d763b618554dbec8b497810b9b14704c6c054f89d076",
     "src/physics-input.js": "9dfe8fea152ee83e27a0093ee4ba9f2e54a06dd8e697d163342638dcb122be3d",
     "src/plan-files.js": "2b4228d8ee503dd041d9b60d20ba6d69f3f8fe1bfd39a9ba624af3cd18d05af5",

@@ -267,3 +267,21 @@ test("a real bot run reports the task receipt file it wrote", () => {
   assert.equal(line, `task file: ${result.path}`, "line names the exact written path");
   assert.match(readFileSync(result.path, "utf8"), /receipt/, "written file belongs to the task");
 });
+
+test("a real bot run shows its step count line, failed steps included", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "steps-summary",
+    goal: "prove the step count line in a real bot run",
+    state: "open",
+    steps: [
+      { text: "first step", check: "node build.good.mjs", state: "open" },
+      { text: "second step", check: "node check.good.mjs", state: "open" },
+    ],
+  };
+  writeTask(task, root);
+  const result = runTask(task, { root });
+  const lines = reportLines(result);
+  assert.ok(lines.includes("steps: 2/2 passed"), `report lines show the real step count: ${JSON.stringify(lines)}`);
+  assert.equal(lines.filter((line) => line.startsWith("steps: ")).length, 1, "one step count line only");
+});

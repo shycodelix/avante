@@ -348,6 +348,35 @@ export function afterlightCurbReflectors(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, reflectors: Object.freeze(reflectors) });
 }
 
+
+/** R-282 / Afterlight: four low curb tie bolts on the road edge. */
+export const AFTERLIGHT_BOLT_SLOTS = 4;
+export const AFTERLIGHT_BOLT_X = 2.72;
+const AFTERLIGHT_BOLT_Z = Object.freeze([-6.75, -1.75, 2.35, 6.15]);
+
+/**
+ * Seeded Afterlight curb tie bolts. Each bolt is a small original procedural
+ * box (CC0) using the existing rail material, set outside the walk line, so
+ * Afterlight adds triangles only: no asset request, no new material and no
+ * extra draw.
+ */
+export function afterlightCurbBolts(seed) {
+  const bolts = [];
+  for (let slot = 0; slot < AFTERLIGHT_BOLT_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_BOLT_X + (seededValue(seed, slot, "bolt.x") - 0.5) * 0.04);
+    const z = AFTERLIGHT_BOLT_Z[slot] + (seededValue(seed, slot, "bolt.z") - 0.5) * 0.14;
+    const width = +(0.09 + seededValue(seed, slot, "bolt.w") * 0.025).toFixed(4);
+    const height = +(0.028 + seededValue(seed, slot, "bolt.h") * 0.012).toFixed(4);
+    const depth = +(0.12 + seededValue(seed, slot, "bolt.d") * 0.03).toFixed(4);
+    bolts.push(Object.freeze({
+      slot, kind: "curb-bolt", side, x: +x.toFixed(4), y: +(height / 2).toFixed(5), z: +z.toFixed(4),
+      width, height, depth, material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, bolts: Object.freeze(bolts) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

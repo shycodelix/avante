@@ -72314,6 +72314,36 @@
       },
       "count": 23,
       "bytes": 72728
+    },
+    {
+      "name": "d3-path",
+      "repo": "https://github.com/d3/d3-path",
+      "commit": "b9ab34592535861e44ce9db03de4db2c2c9c866a",
+      "branch": "main",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "f5dff44740d51a1849b4d16b657eccf60577fb5d28d8ee46d33dcc780a11f94a",
+      "folder": "vendor/d3-path",
+      "date": "2026-12-22",
+      "note": "Whole ISC d3-path repository (3.1.1). Dependency-free; adapter packages/avante-engine-sdk/src/path.js; test scripts/test-d3-path.mjs (R-279/R-281).",
+      "files": {
+        ".github/workflows/publish.yml": "e7807dd72f26c364c0bee7b704f7bf6dd899ccaab97a32b4d3b4f3d14c25291e",
+        ".github/workflows/test.yml": "d02668439e52867b50f963db4e6db82df067b940352d5020b1ee1ae19b76c7fa",
+        ".gitignore": "55f06ccea8ba633ad70d56b6392a98e84a9edcd596ccad39133a8c951485e712",
+        "AVANTE-PROVENANCE.md": "b7c08f47af1f11459a7920efdb626f6beaf764f3929995dc2bc17b13bf33837e",
+        "LICENSE": "f5dff44740d51a1849b4d16b657eccf60577fb5d28d8ee46d33dcc780a11f94a",
+        "README.md": "a3bf592502d20dad53b0307e6feb5b79de467645cc9be1671b680a418346d703",
+        "eslint.config.js": "ffdf90aa189255c17c943f0035c43c5f488e34f5e1bc7b4824fe5eac91467a43",
+        "package.json": "37eb23c01f87ef042f0a68ead8318f8555eab92ccfad6402a20e054390e4074e",
+        "pnpm-lock.yaml": "738696cc45456568aa84a92d745178eda5c3797948af51c33a89a713400a1504",
+        "rollup.config.js": "967358f34ecddfa63decb0e243b46d19de1b36a3768ad6406f632bf86f5fadef",
+        "src/index.js": "c8823092b0d809ccc9e931a4de4375c19c5aa24a9c167aef650b94edab50b62d",
+        "src/path.js": "3aa183b12c8d46530e2f501350b9fff88f893994e55c9f2d36601c9acaf625e1",
+        "test/asserts.js": "0c92a6f3beacd118f98bd85b6a186d060e80043a17fc28dfb096719ae6a7536e",
+        "test/path-test.js": "2d0e5c2a3e227781ae21a69bf1dc369d866a29c8082a572b0d8a04ece0a26f3c",
+        "test/pathRound-test.js": "dc04717f2339945c90007ce2c7a2d17b645f3b088b5de3d8bfe8e2bc242046fd",
+        "vitest.config.js": "8174232280e4430e5011121fbb5cf78ea19431833f2a6209296e4468b82254cf"
+      }
     }
   ]
 }
