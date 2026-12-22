@@ -292,6 +292,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (275c9fe)
 - rebuild the avante engine (7263b5e)
 - rebuild the avante engine (6b8d6d7)
 - rebuild the avante engine (204688c)
@@ -852,6 +853,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close 12:51 swarm pass rows at 2875092 and record consumer pins (4a2e354)
 - claim R-225 by hosanna (08d4af7)
 - queue R-225 Whisper caption timestamps (59cf065)
 - close R-207 after production driving proof (158de85)
@@ -1108,6 +1110,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (4ddf84e)
 - claim 12:51 swarm pass rows (f73c4ce)
 - claim 12:01 pass rows (35ff4bb)
 - claim R-215..R-218 for the 2026-12-22 10:54 Manila pass (34f4d85)
@@ -1201,4 +1204,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1744 commits scanned -->
+<!-- 1747 commits scanned -->
