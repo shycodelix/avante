@@ -152,6 +152,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- align d3-path provenance hash and counts with 62 repos (41a53fb)
 - restamp avante.manifest.json after the earcut adapter (603a4bd)
 - keep symlink cycles safe and record simplex-noise inventory (cee20cd)
 - make deepagents provenance match registry (862b7a6)
@@ -313,6 +314,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (afc7874)
 - rebuild the avante engine (09e5e64)
 - rebuild the avante engine (787a428)
 - rebuild the avante engine (e5edc6b)
@@ -1298,4 +1300,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1853 commits scanned -->
+<!-- 1855 commits scanned -->
