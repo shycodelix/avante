@@ -47,7 +47,7 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: 38 models, embedded at native texture resolution. Per-file hashes are in the site's open-world manifest.
 
-### Kanda Afterlight • west kitchen
+### Kanda Afterlight • west kitchen and night interiors
 
 - Licence: MIT
 - Licence text: https://opensource.org/license/mit/
@@ -55,7 +55,7 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Copyright: 2026 Shycodelix and Avante contributors
 - Modified: no
 - Added: 2026-12-21
-- Note: Original Blender geometry and procedural texture atlas. No external artwork.
+- Note: Original Blender sets and procedural atlases. Prep source above. Six room sources in scripts/skyhouse/ on Avante master (MIT).
 
 ### kit-cidade-lowpoly selected props
 
