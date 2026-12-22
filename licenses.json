@@ -1298,7 +1298,7 @@
     },
     {
       "id": "skyhouse-prep",
-      "name": "Kanda Afterlight • west kitchen",
+      "name": "Kanda Afterlight • west kitchen and night interiors",
       "kind": "3d",
       "licence": "MIT",
       "source": "https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py",
@@ -1306,9 +1306,15 @@
       "copyright": "2026 Shycodelix and Avante contributors",
       "modified": false,
       "added": "2026-12-21",
-      "note": "Original Blender geometry and procedural texture atlas. No external artwork.",
+      "note": "Original Blender sets and procedural atlases. Prep source above. Six room sources in scripts/skyhouse/ on Avante master (MIT).",
       "paths": [
-        "assets/skyhouse/prep.glb"
+        "assets/skyhouse/prep.glb",
+        "assets/skyhouse/bedroom.glb",
+        "assets/skyhouse/bath.glb",
+        "assets/skyhouse/studio.glb",
+        "assets/skyhouse/entry.glb",
+        "assets/skyhouse/kitchen.glb",
+        "assets/skyhouse/lounge.glb"
       ]
     },
     {

@@ -383,7 +383,7 @@ Codex completed R-161. No PR #59 duplicate merge or redo.
 - **R-175 — Ava Desktop clean Linux package proof**. Clean Linux packaging proved for #25 at f9d1bd652. Workspace gate red, no release.
 - **R-186 — Lantern Lane wet asphalt under the vending light**. Merged Engine #34 and Shy #75. Verified the wet road on public touch and desktop runs. Physical mobile cost remains unmeasured.
 - **R-208 — Kanda Afterlight west kitchen, Blender prep counter and practical light**. Kitchen live and verified. Engine #36 and Shy #80 merged after green checks.
-- **R-224 — Kanda Afterlight six-room night interiors**. Codex claimed R-224. Furnish the six Skyhouse interiors with original Blender assets, starting in the bedroom. Preserve R-208 and verify both input routes.
+- **R-224 — Kanda Afterlight six-room night interiors**. Six Skyhouse rooms live. Engine #38 and Shy #83 merged and production checked. Original Blender sets, safe fallback and focus return passed. Software WebGL frame times increased. No physical phone result.
 
 ## Rules for every tool
 
