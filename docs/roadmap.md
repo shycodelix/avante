@@ -1602,3 +1602,7 @@ Engine PR #39 `5d4ad764e34723e7b5b385cf94feb315ba19a0c0` +80/−9 across five fi
 
 Record the pinned official Rive C++ runtime license, distinguish browser and authoring terms, and define a bounded Kanda HUD pilot with native control fallback. No dependency, vendor import, export, deployment, or speed claim.
 
+
+## 2026-12-23 01:31 Manila pass — engine manifest restamp (Buffy)
+
+R-262..R-269 engine work landed in `84de70dce`. The earcut adapter changed the SDK tree, and the committed `avante.manifest.json` at that commit was stale even though engine CI runs `npm run manifest` before its tests. Consumer CI job `157919299984` on pin `84de70dce` failed three `test-pin-guard` checks with `avante.manifest.json is stale (SDK tree)`. Commit `603a4bd9a` restamped the manifest; `node --test scripts/test-pin-guard.mjs` passes 33/33 and Avante Engine run `51141079228` plus ci run `51141079156` passed. No speed target.
