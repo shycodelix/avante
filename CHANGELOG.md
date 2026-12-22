@@ -311,6 +311,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (192be4f)
+- rebuild the avante engine (2c909b5)
 - rebuild the avante engine (68e8cfd)
 - rebuild the avante engine (8ce7d43)
 - rebuild the avante engine (d5b61e8)
@@ -904,6 +906,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record the earcut manifest restamp and its fail-before (919f1d7)
 - claim R-270 by hosanna (7a280e4)
 - queue R-270 Rive HUD evaluation (9f9a579)
 - restore closed consumer-pin format [skip ci] (6af5e63)
@@ -1284,4 +1287,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1834 commits scanned -->
+<!-- 1837 commits scanned -->
