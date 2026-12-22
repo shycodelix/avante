@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DRESSING_CLEAR_X, DRESSING_SLOTS, DRESSING_Z_LIMIT, streetDressing } from "../packages/avante-engine/src/street-dressing.js";
 import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avante-engine/src/street-dressing.js";
-import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
+import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards, KANDA_KIT_PROPS, KANDA_KIT_TRIS } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -69,5 +69,17 @@ test("R-204: seeded curb menu boards are deterministic, off the walk line and re
     assert.ok(Math.abs(board.x) >= MENU_BOARD_CLEAR_X, "menu board stays off the walk line");
     assert.ok(board.z >= -7.2 && board.z <= 7.2, "menu board stays inside the lane");
     assert.ok(board.boardHeight > 0 && board.baseHeight > 0);
+  }
+});
+
+test("R-212: Kanda kit picks are whole CC0 props within the 1% triangle budget", () => {
+  assert.equal(KANDA_KIT_PROPS.length, 2);
+  assert.equal(KANDA_KIT_TRIS, 420);
+  assert.ok(KANDA_KIT_TRIS <= 48222 * 0.01, "420 triangles is 0.87% of the 390 baseline");
+  for (const prop of KANDA_KIT_PROPS) {
+    assert.equal(prop.licence, "CC0-1.0");
+    assert.ok(Math.abs(prop.position[0]) >= 2.6, `${prop.id} stays off the walk line`);
+    assert.match(prop.digest, /^[0-9a-f]{64}$/);
+    assert.ok(prop.tris > 0);
   }
 });

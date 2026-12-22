@@ -105,6 +105,7 @@
     "src/telegram-bot.js": "68ddb5cbf6c400be9bdf9a8dbba2196db6913c5203a8eedd6b80504dcd617508",
     "src/telegram-turn.js": "98a3211969cba7b53074ccc4615932bed60d7a074bcaaf6e3201e69df67ba423",
     "src/thread.js": "bd84bd0736fd32d82a6ae4d6ccedae9a0b54ab623e80a339f5efd94f7a86164c",
+    "src/typed-action.js": "29c0766b20c99294af7c282ff80330e2453eda52856d8b1a8ab4318b701044ed",
     "src/ui-rune.js": "fc6e890791c8bbe0d021dd588d8afdc530be61ef53c83132b269f75f21a2a876",
     "src/video-edit.js": "b9699dd1e37cf96986ba6bdf4209af109617bef83349a692eb69a92e73100e01",
     "src/watchers.js": "5f5c61c1514b31bba0eb89cadd134d30b6f97bf73b6eeae1e2de888c8d931c90",

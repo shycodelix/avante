@@ -21,7 +21,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { DEFAULT_TURN_CAP, parseModelToolCalls, resolveTurnCap, runAgentTurn } from "../packages/avante-engine-sdk/src/ava-agent.js";
+import { DEFAULT_TURN_CAP, resolveTurnCap, runAgentTurn } from "../packages/avante-engine-sdk/src/ava-agent.js";
+import { translateToolAction } from "../packages/avante-engine-sdk/src/typed-action.js";
 import { parsePentestCommand, parseResearchCommand, parseSkillsCommand, skillsListReply } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { pickSkillsForEntryPoint } from "../packages/avante-engine-sdk/src/skills.js";
 import { readSkillRegistry, runResearchTask, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
@@ -231,7 +232,7 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
       const attempts = Array.isArray(result.attempts) ? result.attempts : [];
       return { ok: false, status: attempts.length ? attempts[attempts.length - 1].status : 0, error: result.line || result.code };
     }
-    const parsed = parseModelToolCalls(result.text);
+    const parsed = await translateToolAction(result.text);
     return { ok: true, text: parsed.text, toolCalls: parsed.toolCalls, status: 200 };
   };
 

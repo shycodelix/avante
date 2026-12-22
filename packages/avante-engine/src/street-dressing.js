@@ -161,3 +161,38 @@ export function streetMenuBoards(seed) {
   }
   return Object.freeze({ seed: Number(seed) >>> 0, boards: Object.freeze(boards) });
 }
+
+/** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
+export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
+export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";
+
+export const KANDA_KIT_PROPS = Object.freeze([
+  Object.freeze({
+    id: "lixeira",
+    name: "Sidewalk trash bin",
+    file: "lixeira.glb",
+    url: "/assets/kanda/props/lixeira.glb",
+    bytes: 17484,
+    digest: "8c56063df2f365ecdd4136cc6ae9ee76c392ac894c18eb2dcaed74f9fc973a1c",
+    tris: 284,
+    licence: "CC0-1.0",
+    position: Object.freeze([2.9, 0, 1.4]),
+    rotationY: 0,
+    scale: 1,
+  }),
+  Object.freeze({
+    id: "placa_pare",
+    name: "Stop sign",
+    file: "placa_pare.glb",
+    url: "/assets/kanda/props/placa_pare.glb",
+    bytes: 9996,
+    digest: "80d9e49db7de740ce6a2252d1440aa72857bcde8223538be12a4ad1f1b681893",
+    tris: 136,
+    licence: "CC0-1.0",
+    position: Object.freeze([-2.88, 0, -7.15]),
+    rotationY: Math.PI / 2,
+    scale: 1,
+  }),
+]);
+
+export const KANDA_KIT_TRIS = KANDA_KIT_PROPS.reduce((sum, prop) => sum + prop.tris, 0);

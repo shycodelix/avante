@@ -57,6 +57,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-21
 - Note: Original Blender geometry and procedural texture atlas. No external artwork.
 
+### kit-cidade-lowpoly selected props
+
+- Licence: CC0-1.0
+- Licence text: https://github.com/kayquer/kit-cidade-lowpoly/blob/main/LICENSE
+- Source: https://github.com/kayquer/kit-cidade-lowpoly
+- Copyright: kayquer / kit-cidade-lowpoly contributors, CC0 1.0 universal dedication
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped: two whole unmodified texture-free GLB props (lixeira, placa_pare) at commit 4545073dfe82620e6ebaf4173121d79f39f48e3f in vendor/kit-cidade-lowpoly with LICENSE and AVANTE-PROVENANCE.md, batched into the Kanda street merged draw call (R-212).
+
 ## Textures
 
 ### Poly Haven HDRIs
@@ -575,6 +585,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at feceec7cf31839d81d56669a74b3e664956b3c0d under vendor/campaigns. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
 
+### cu.css token abstracts
+
+- Licence: MIT
+- Licence text: https://github.com/harrycresswell/cu/blob/af17d371cd89ef79223bd705e732249529a77ef7/LICENCE.md
+- Source: https://github.com/harrycresswell/cu
+- Copyright: Studio HC Ltd / Harry Cresswell
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped: upstream space, type and theme token abstracts at commit af17d371cd89ef79223bd705e732249529a77ef7 in vendor/cu with LICENCE.md and AVANTE-PROVENANCE.md; site cu-tokens.css read only by .ho-featured (R-214).
+
 ### disit-tech/viral-scout
 
 - Licence: MIT
@@ -924,6 +944,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-16
 - Note: Whole opt-in tree at f4f32d4cd480dfec1c245d258174bc9bde3c2148 under vendor/bark.
+
+### TypeChat 0.3.0 component
+
+- Licence: MIT
+- Licence text: https://github.com/microsoft/TypeChat/blob/1d86acc1c0579197487588f9823b81a75d56588d/typescript/LICENSE
+- Source: https://github.com/microsoft/TypeChat
+- Copyright: Microsoft Corporation
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole TypeChat typescript/ component at commit 1d86acc1c0579197487588f9823b81a75d56588d in vendor/typechat with MIT LICENSE and AVANTE-PROVENANCE.md, plus core dist/esm compiled from the pinned src with TypeScript 5.9.3. Separate part; no file from it enters or mixes with Avante MIT source.
 
 ### Unity-MCP
 

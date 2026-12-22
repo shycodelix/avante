@@ -33,7 +33,7 @@ function walk(dir, out = []) {
 }
 
 test("each absorbed part is whole, licensed and stamped in the vendor registry", () => {
-  assert.deepEqual(VENDOR_PARTS.map((part) => part.id).sort(), ["cockatiel", "freebuff", "freemilk-bridge", "jsonrepair"]);
+  assert.deepEqual(VENDOR_PARTS.map((part) => part.id).sort(), ["cockatiel", "freebuff", "freemilk-bridge", "jsonrepair", "typechat"]);
   for (const part of VENDOR_PARTS) {
     const entry = registry.repos.find((row) => row.name === part.id);
     assert.ok(entry, `${part.id} has a vendor registry row`);
@@ -41,7 +41,7 @@ test("each absorbed part is whole, licensed and stamped in the vendor registry",
     assert.equal(entry.commit, part.commit);
     assert.equal(entry.folder, part.folder);
     assert.equal(entry.licence, part.licence);
-    if (["freebuff", "jsonrepair", "cockatiel"].includes(part.id)) {
+    if (["freebuff", "jsonrepair", "cockatiel", "typechat"].includes(part.id)) {
       assert.equal(entry.scope, "component", `${part.id} is component-scoped so the vendor workflow does not whole-vendor it`);
       assert.throws(
         () => vendorRepo({ entry, source: "/nonexistent" }),

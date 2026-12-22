@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Separate absorbed parts: Freemilk, Freebuff, jsonrepair and cockatiel.
+   Separate absorbed parts: Freemilk, Freebuff, jsonrepair, cockatiel and TypeChat.
 
    Each upstream part stays whole in its own folder under vendor/ with its own
    licence and AVANTE-PROVENANCE.md. Nothing here copies a byte of their source
@@ -55,6 +55,17 @@ export const VENDOR_PARTS = Object.freeze([
     entry: "dist/index.js",
     env: "AVANTE_COCKATIEL",
     note: "Published cockatiel@4.0.0 package files, separate part. Imported from vendor only by the local lane retry; never copied into Avante source.",
+  }),
+  Object.freeze({
+    id: "typechat",
+    name: "TypeChat typed action for the CLI agent",
+    repo: "https://github.com/microsoft/TypeChat",
+    commit: "1d86acc1c0579197487588f9823b81a75d56588d",
+    folder: "vendor/typechat",
+    licence: "MIT",
+    entry: "dist/esm/index.js",
+    env: "AVANTE_TYPECHAT",
+    note: "Whole TypeChat typescript/ component with its core dist/esm, separate part. Imported from vendor only by typed-action.js; never copied into Avante source.",
   }),
 ]);
 
