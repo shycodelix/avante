@@ -302,6 +302,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a692ba7)
 - rebuild the avante engine (5a67e37)
 - rebuild the avante engine (33faea1)
 - rebuild the avante engine (bb6750c)
@@ -880,6 +881,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-241..R-245, record final pins and proofs (9a9af52)
 - record live esports check (b79a83d)
 - note esports CI green on db86a61 (945b801)
 - record newest green a501dd7 and final consumer pins (0d45ce0)
@@ -1144,6 +1146,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (f66267a)
 - vendor the four absorbed agent and skill repos at their pinned commits (e154789)
 - claim 16:51 pass rows R-241..R-245 (41ebef5)
 - claim 14:58 pass rows and record live layout proof in R-233 (585ae0f)
@@ -1244,4 +1247,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1792 commits scanned -->
+<!-- 1795 commits scanned -->
