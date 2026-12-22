@@ -209,6 +209,7 @@ export function reportLines(result) {
     const names = Object.keys(result.todo.files).sort();
     if (names.length) lines.push(`plans: ${names.join(", ")}`);
   }
+  if (result.path) lines.push(`task file: ${result.path}`);
   if (Array.isArray(result.skills)) lines.push(skillsLine(result.skills));
   report.steps.forEach((step, index) => {
     if (step.state === "done") {

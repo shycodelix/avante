@@ -320,6 +320,34 @@ export function afterlightCurbBoxes(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, boxes: Object.freeze(boxes) });
 }
 
+/** R-274 / Afterlight: four thin curb reflectors on the road edge. */
+export const AFTERLIGHT_REFLECTOR_SLOTS = 4;
+export const AFTERLIGHT_REFLECTOR_X = 2.66;
+const AFTERLIGHT_REFLECTOR_Z = Object.freeze([-7.1, -1.35, 2.95, 6.55]);
+
+/**
+ * Seeded Afterlight curb reflectors. Each reflector is a thin original
+ * procedural box (CC0) using the existing rail material, set outside the walk
+ * line, so Afterlight adds triangles only: no asset request, no new material
+ * and no extra draw.
+ */
+export function afterlightCurbReflectors(seed) {
+  const reflectors = [];
+  for (let slot = 0; slot < AFTERLIGHT_REFLECTOR_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_REFLECTOR_X + (seededValue(seed, slot, "reflector.x") - 0.5) * 0.04);
+    const z = AFTERLIGHT_REFLECTOR_Z[slot] + (seededValue(seed, slot, "reflector.z") - 0.5) * 0.16;
+    const width = +(0.11 + seededValue(seed, slot, "reflector.w") * 0.03).toFixed(4);
+    const height = +(0.035 + seededValue(seed, slot, "reflector.h") * 0.015).toFixed(4);
+    const depth = +(0.2 + seededValue(seed, slot, "reflector.d") * 0.05).toFixed(4);
+    reflectors.push(Object.freeze({
+      slot, kind: "curb-reflector", side, x: +x.toFixed(4), y: +(height / 2).toFixed(5), z: +z.toFixed(4),
+      width, height, depth, material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, reflectors: Object.freeze(reflectors) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

@@ -645,6 +645,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Component-scoped: upstream space, type and theme token abstracts at commit af17d371cd89ef79223bd705e732249529a77ef7 in vendor/cu with LICENCE.md and AVANTE-PROVENANCE.md; site cu-tokens.css read only by .ho-featured (R-214).
 
+### d3-polygon 3.0.2
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-polygon/blob/cde6c67cb8e8638b3f77219c4316f38457937d34/LICENSE
+- Source: https://github.com/d3/d3-polygon
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole ISC d3-polygon repository at commit cde6c67cb8e8638b3f77219c4316f38457937d34 in vendor/d3-polygon with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic polygon measurement adapter for Kanda (R-271/R-273).
+
 ### deepagentsjs 1.17.3
 
 - Licence: MIT

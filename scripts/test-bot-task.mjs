@@ -250,3 +250,20 @@ test("a real bot run shows the plan files it wrote in its report", () => {
     assert.match(line, new RegExp(name.replace(".", "\\.")), `report line names ${name}`);
   }
 });
+
+test("a real bot run reports the task receipt file it wrote", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "receipt",
+    goal: "prove the task receipt file is visible in a real bot run",
+    state: "open",
+    steps: [{ text: "run the check", check: "node build.good.mjs", state: "open" }],
+  };
+  writeTask(task, root);
+  const result = runTask(task, { root });
+  assert.ok(result.path && existsSync(result.path), "runTask writes the task file");
+  const line = reportLines(result).find((entry) => entry.startsWith("task file: "));
+  assert.ok(line, `report lines name the task receipt file: ${JSON.stringify(reportLines(result))}`);
+  assert.equal(line, `task file: ${result.path}`, "line names the exact written path");
+  assert.match(readFileSync(result.path, "utf8"), /receipt/, "written file belongs to the task");
+});

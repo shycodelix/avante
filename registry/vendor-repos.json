@@ -72275,6 +72275,45 @@
       },
       "count": 82,
       "bytes": 5465128
+    },
+    {
+      "name": "d3-polygon",
+      "folder": "vendor/d3-polygon",
+      "repo": "https://github.com/d3/d3-polygon",
+      "branch": "main",
+      "commit": "cde6c67cb8e8638b3f77219c4316f38457937d34",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3",
+      "date": "2026-12-22",
+      "note": "Whole ISC d3-polygon repository. Dependency-free; adapter packages/avante-engine-sdk/src/polygon.js; test scripts/test-d3-polygon.mjs (R-271/R-273).",
+      "files": {
+        ".github/workflows/publish.yml": "e7807dd72f26c364c0bee7b704f7bf6dd899ccaab97a32b4d3b4f3d14c25291e",
+        ".github/workflows/test.yml": "d02668439e52867b50f963db4e6db82df067b940352d5020b1ee1ae19b76c7fa",
+        ".gitignore": "55f06ccea8ba633ad70d56b6392a98e84a9edcd596ccad39133a8c951485e712",
+        "AVANTE-PROVENANCE.md": "7d9aad5db87802ff54da99ff3247a3fac622e4fa5f86762825449a8ed581a9f8",
+        "LICENSE": "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3",
+        "README.md": "614ba553b7446de28e1e0e3f5f3c8a672ce3ea7713367552b71f5ff5a88539ed",
+        "eslint.config.js": "ffdf90aa189255c17c943f0035c43c5f488e34f5e1bc7b4824fe5eac91467a43",
+        "package.json": "2cad9bef45cc650f562f7242d1a4ab2c6b4db0900330ad257edf2c0fe92846b8",
+        "pnpm-lock.yaml": "738696cc45456568aa84a92d745178eda5c3797948af51c33a89a713400a1504",
+        "rollup.config.js": "967358f34ecddfa63decb0e243b46d19de1b36a3768ad6406f632bf86f5fadef",
+        "src/area.js": "d67e28d36b8a824a145013b5d021c49f8a4924d7ce60ac5716a35bf5496c877c",
+        "src/centroid.js": "c56913e28590cf146e0d5eaa83154596feb10e9f9f90e78aba85cce36e885ab9",
+        "src/contains.js": "d9c2c1d0ca115da179165eef3af493a989915ef8c3826bf11513c5a272c1f245",
+        "src/cross.js": "c65a6128c47cf09bb390401073709c19f409d6d51cb41a6a6af4ef7b3267cc21",
+        "src/hull.js": "515a87b6aa2bce5bf289a31399143653f68b3d3f2e21a39c7e49e96453d9691f",
+        "src/index.js": "21ced6b72fcb8437181ad2431411e6e27154057ec7f610d28148c59838d8e919",
+        "src/length.js": "e04f555ccc6b5452bc1839e0d660e921f963b2b132b0f339cce9078bbabeb22d",
+        "test/area-test.js": "2a2c0f1f5cf65d55d9cda7b76ae44f7c56398c3f2f3927a7b50747975b134ca2",
+        "test/centroid-test.js": "4aab71fbe46d867e6739550e4070bf0b093018f5c499c36ef475f79b303f9035",
+        "test/contains-test.js": "cafe3f9d6686cca20f1e6a160cc3fbc470c1b934c8e97b037b9c3dc0036dd1f0",
+        "test/hull-test.js": "1b1824b02f503efb979c4193c9fc090dd54781e2e7ff8f413afba6faf91ef6af",
+        "test/length-test.js": "f3bf7d657f01d6eaf4c82d8c79250e5a8bde395bfde1322d7436e82d2e19fab9",
+        "vitest.config.js": "8174232280e4430e5011121fbb5cf78ea19431833f2a6209296e4468b82254cf"
+      },
+      "count": 23,
+      "bytes": 72728
     }
   ]
 }

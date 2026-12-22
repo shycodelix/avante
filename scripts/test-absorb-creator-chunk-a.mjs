@@ -117,7 +117,7 @@ test("licence gate: chunk A URLs, full commits and pinned licences verify offlin
 
 test("whole vendor trees: four MIT parts keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 60);
+  assert.equal(vendorRegistry.repos.length, 61);
   for (const item of VENDORED) {
     const entry = vendorRegistry.repos.find((repo) => repo.name === item.name);
     const row = ledger.rows.find((entryRow) => entryRow.link === item.link);
@@ -142,7 +142,7 @@ test("whole vendor trees: four MIT parts keep own licences, provenance and notic
     assert.equal(vendorRegistry.repos.some((entry) => entry.name === item.name || entry.repo.endsWith(`/${item.repo}`)), false);
     assert.equal(licences.entries.some((entry) => entry.source === `https://github.com/${item.repo}`), false);
   }
-  assert.equal(licences.entries.length, 107);
+  assert.equal(licences.entries.length, 108);
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   assert.deepEqual(verifyVendorRepos({ root: ROOT, registry: vendorRegistry }), []);
   assert.deepEqual(checkAbsorb(), []);

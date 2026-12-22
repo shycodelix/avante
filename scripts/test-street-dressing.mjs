@@ -7,6 +7,7 @@ import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avan
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
 import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains, AFTERLIGHT_BOX_SLOTS, afterlightCurbBoxes } from "../packages/avante-engine/src/street-dressing.js";
+import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -156,5 +157,20 @@ test("R-265: Afterlight curb utility boxes are deterministic, off the walk line 
     assert.ok(box.z >= -7.2 && box.z <= 7.2, "box stays inside the lane");
     assert.ok(box.height >= 0.14 && box.height <= 0.22, "box stays low on the curb");
     assert.ok(Math.abs(box.y - box.height / 2) < 1e-4, "box sits on the road surface");
+  }
+});
+
+test("R-274: Afterlight curb reflectors are deterministic, off the walk line and batched into rail", () => {
+  const a = afterlightCurbReflectors(0x4b414e44);
+  assert.equal(a.reflectors.length, AFTERLIGHT_REFLECTOR_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightCurbReflectors(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightCurbReflectors(0x4b414e45)), "a different seed changes the reflectors");
+  for (const reflector of a.reflectors) {
+    assert.equal(reflector.kind, "curb-reflector");
+    assert.equal(reflector.material, "rail", "reflectors reuse the existing rail material");
+    assert.ok(Math.abs(reflector.x) >= 2.64, "reflector stays off the walk line");
+    assert.ok(reflector.z >= -7.2 && reflector.z <= 7.2, "reflector stays inside the lane");
+    assert.ok(reflector.width > 0 && reflector.height > 0 && reflector.depth > 0);
+    assert.ok(reflector.height <= 0.05 && Math.abs(reflector.y - reflector.height / 2) < 1e-9, "reflector sits on the road edge");
   }
 });

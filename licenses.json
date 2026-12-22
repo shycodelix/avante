@@ -1556,6 +1556,21 @@
       "paths": [
         "vendor/earcut/"
       ]
+    },
+    {
+      "id": "d3-polygon",
+      "name": "d3-polygon 3.0.2",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/d3/d3-polygon/blob/cde6c67cb8e8638b3f77219c4316f38457937d34/LICENSE",
+      "source": "https://github.com/d3/d3-polygon",
+      "copyright": "Mike Bostock",
+      "modified": false,
+      "added": "2026-12-22",
+      "note": "Whole ISC d3-polygon repository at commit cde6c67cb8e8638b3f77219c4316f38457937d34 in vendor/d3-polygon with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic polygon measurement adapter for Kanda (R-271/R-273).",
+      "paths": [
+        "vendor/d3-polygon/"
+      ]
     }
   ]
 }
