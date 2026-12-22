@@ -145,6 +145,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- make deepagents provenance match registry (862b7a6)
 - restore deepagentsjs provenance hash after vendor auto-commit (2c6c0bb)
 - refresh deepagentsjs provenance hash and licence count fixtures (0425e51)
 - include deepagentsjs env examples and update vendor counts (8a0a52b)
@@ -303,6 +304,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c7878bd)
 - rebuild the avante engine (a204f9c)
 - rebuild the avante engine (90584ac)
 - rebuild the avante engine (0dc5ade)
@@ -1256,4 +1258,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1804 commits scanned -->
+<!-- 1806 commits scanned -->
