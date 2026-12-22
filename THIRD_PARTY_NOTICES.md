@@ -665,6 +665,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Whole ISC d3-polygon repository at commit cde6c67cb8e8638b3f77219c4316f38457937d34 in vendor/d3-polygon with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic polygon measurement adapter for Kanda (R-271/R-273).
 
+### d3-quadtree 3.0.2
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-quadtree/blob/3dcc6fa10198186ad60e7460c56190c37b45863d/LICENSE
+- Source: https://github.com/d3/d3-quadtree
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole ISC d3-quadtree repository at commit 3dcc6fa10198186ad60e7460c56190c37b45863d in vendor/d3-quadtree with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic nearest-point spatial adapter for Kanda (R-287/R-289).
+
 ### deepagentsjs 1.17.3
 
 - Licence: MIT

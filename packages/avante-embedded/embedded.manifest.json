@@ -95,6 +95,7 @@
     "src/procgen.js": "2b9e00b4166e3fe70a9ee13c0d176fcc0ab8783aef2ad80245afff2b115f404d",
     "src/projects.js": "699bedac13e5ebb47cbc68624d4cc535ed5ffafadd904ab76a2bad29b2d89418",
     "src/proposal-tools.js": "0bf09f10ae0552d6738af1171bc40bd75147c225ac2c34fca761b11f604d5673",
+    "src/quadtree.js": "1a2f71875bb8bf94a79aeb1a0d18babfa2bb79a8600f7e91bb648f16a63ddc27",
     "src/recall.js": "fde135ba7dd126055bc87ba330b16e97b5fbf47c52f4d6bce8d19f88207e8809",
     "src/reminders.js": "d1d9a576172cad785c64f0f1070defb8768f8287928ae9158f13b9864789c30a",
     "src/render.js": "09d7173f551ddcd95c6edac7aed3ce4fbb3c697cdca36060b662e6106c03e672",

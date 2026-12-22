@@ -7,7 +7,7 @@ import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avan
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
 import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains, AFTERLIGHT_BOX_SLOTS, afterlightCurbBoxes } from "../packages/avante-engine/src/street-dressing.js";
-import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts } from "../packages/avante-engine/src/street-dressing.js";
+import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -187,5 +187,20 @@ test("R-282: Afterlight curb tie bolts are deterministic, off the walk line and 
     assert.ok(bolt.z >= -7.0 && bolt.z <= 7.0, "bolt stays inside the lane");
     assert.ok(bolt.width > 0 && bolt.height > 0 && bolt.depth > 0);
     assert.ok(bolt.height <= 0.04 && Math.abs(bolt.y - bolt.height / 2) < 1e-9, "bolt sits on the road edge");
+  }
+});
+
+test("R-290: Afterlight curb pavers are deterministic, off the walk line and batched into rail", () => {
+  const a = afterlightCurbPavers(0x4b414e44);
+  assert.equal(a.pavers.length, AFTERLIGHT_PAVER_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightCurbPavers(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightCurbPavers(0x4b414e45)), "a different seed changes the pavers");
+  for (const paver of a.pavers) {
+    assert.equal(paver.kind, "curb-paver");
+    assert.equal(paver.material, "rail", "pavers reuse the existing rail material");
+    assert.ok(Math.abs(paver.x) >= 2.74, "paver stays off the walk line");
+    assert.ok(paver.z >= -7.0 && paver.z <= 7.0, "paver stays inside the lane");
+    assert.ok(paver.width > 0 && paver.height > 0 && paver.depth > 0);
+    assert.ok(paver.height <= 0.03 && Math.abs(paver.y - paver.height / 2) < 1e-9, "paver sits low on the road edge");
   }
 });

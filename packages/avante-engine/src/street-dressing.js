@@ -377,6 +377,34 @@ export function afterlightCurbBolts(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, bolts: Object.freeze(bolts) });
 }
 
+/** R-290 / Afterlight: four low curb edge pavers outside the walk line. */
+export const AFTERLIGHT_PAVER_SLOTS = 4;
+export const AFTERLIGHT_PAVER_X = 2.76;
+const AFTERLIGHT_PAVER_Z = Object.freeze([-5.55, -0.35, 3.65, 5.45]);
+
+/**
+ * Seeded Afterlight curb edge pavers. Each paver is a small original
+ * procedural box (CC0) using the existing rail material, set outside the walk
+ * line, so Afterlight adds triangles only: no asset request, no new material
+ * and no extra draw.
+ */
+export function afterlightCurbPavers(seed) {
+  const pavers = [];
+  for (let slot = 0; slot < AFTERLIGHT_PAVER_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_PAVER_X + (seededValue(seed, slot, "paver.x") - 0.5) * 0.03);
+    const z = AFTERLIGHT_PAVER_Z[slot] + (seededValue(seed, slot, "paver.z") - 0.5) * 0.18;
+    const width = +(0.17 + seededValue(seed, slot, "paver.w") * 0.04).toFixed(4);
+    const height = +(0.018 + seededValue(seed, slot, "paver.h") * 0.006).toFixed(4);
+    const depth = +(0.23 + seededValue(seed, slot, "paver.d") * 0.05).toFixed(4);
+    pavers.push(Object.freeze({
+      slot, kind: "curb-paver", side, x: +x.toFixed(4), y: +(height / 2).toFixed(5), z: +z.toFixed(4),
+      width, height, depth, material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, pavers: Object.freeze(pavers) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";
