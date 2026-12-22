@@ -299,6 +299,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c871513)
 - rebuild the avante engine (8f061d0)
 - rebuild the avante engine (c8977a5)
 - rebuild the avante engine (dbf4962)
@@ -870,6 +871,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record newest green a501dd7 and final consumer pins (0d45ce0)
 - close R-236..R-240 with proofs and live checks (a501dd7)
 - close R-225 after verified Whisper caption timing (879f635)
 - close R-233..R-235 for 14:08 pass with pins and live checks (6f316f7)
@@ -1229,4 +1231,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1777 commits scanned -->
+<!-- 1779 commits scanned -->
