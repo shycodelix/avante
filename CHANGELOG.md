@@ -1092,6 +1092,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim 12:01 pass rows (35ff4bb)
 - claim R-215..R-218 for the 2026-12-22 10:54 Manila pass (34f4d85)
 - vendor the four absorbed agent and skill repos at their pinned commits (bdcbc6c)
 - claim R-203..R-206 for 2026-12-22 07:02 pass (f1601be)
@@ -1183,4 +1184,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1721 commits scanned -->
+<!-- 1722 commits scanned -->
