@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor d3-polygon, add Afterlight curb reflectors and bot receipt line (bee9936)
 - vendor earcut, add Afterlight curb boxes and bot plan line (84de70d)
 - vendor simplex-noise, add Afterlight curb drains and skill report line (7384b25)
 - Afterlight awning clips and wire todo-plan into bot-task (b4c66d2)
@@ -311,6 +312,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e5edc6b)
 - rebuild the avante engine (1b15255)
 - rebuild the avante engine (49bbf62)
 - rebuild the avante engine (192be4f)
@@ -1291,4 +1293,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1842 commits scanned -->
+<!-- 1846 commits scanned -->
