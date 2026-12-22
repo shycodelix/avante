@@ -292,6 +292,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a178510)
 - rebuild the avante engine (275c9fe)
 - rebuild the avante engine (7263b5e)
 - rebuild the avante engine (6b8d6d7)
@@ -1110,6 +1111,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim 14:08 wiring and lane pass (89ee358)
 - vendor the four absorbed agent and skill repos at their pinned commits (4ddf84e)
 - claim 12:51 swarm pass rows (f73c4ce)
 - claim 12:01 pass rows (35ff4bb)
@@ -1204,4 +1206,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1747 commits scanned -->
+<!-- 1749 commits scanned -->
