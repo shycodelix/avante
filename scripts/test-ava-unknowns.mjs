@@ -48,11 +48,11 @@ test("the consumer pin item is closed with both pins and the engine run id, four
   const pins = items.find((item) => item.text.startsWith("consumer pins"));
   assert.ok(pins, "consumer pin item exists");
   assert.equal(pins.closed, true, "consumer pin item is closed");
-  assert.match(pins.proof, /9491060983fe16e735b89856144da3c6c6db78e1/, "proof names the pinned engine head");
-  assert.match(pins.proof, /50f7dcc99bd471a5ef9ec4d526c72b5a2cd6d604/, "proof names the site commit");
-  assert.match(pins.proof, /50e2cb3ddb90f219b40b6476a6463fe58314ca4d/, "proof names the esports commit");
-  assert.match(pins.proof, /51151607574/, "proof names the engine run");
-  assert.match(pins.proof, /51152647703/, "proof names the final site CI run");
+  assert.match(pins.proof, /bee9936a45099ce68b7a4859ef8d303b9f524f1e/, "proof names the pinned engine head");
+  assert.match(pins.proof, /c9985eef4c068e3f82476edfed7a20c01785cbba/, "proof names the site commit");
+  assert.match(pins.proof, /43d8eef9bda7e8bab4e3c04921cd0a23720cbc08/, "proof names the esports commit");
+  assert.match(pins.proof, /51163610943/, "proof names the engine run");
+  assert.match(pins.proof, /51170536600/, "proof names the final site CI run");
   const open = openUnknowns(items).map((item) => item.text);
   assert.equal(open.length, 4, "three Andy-owned items plus the workflow staging gap stay open");
   assert.ok(open.some((text) => text.startsWith("sponsor slot")));
