@@ -555,6 +555,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (resumable jobs, still camera in shot, contain fallback). Ideas only.
 
+### cockatiel 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/connor4312/cockatiel/blob/90457f5f066de747f70c3df89d897b23ef11195e/LICENSE
+- Source: https://github.com/connor4312/cockatiel
+- Copyright: Connor Peet
+- Modified: no
+- Added: 2026-12-22
+- Note: Published cockatiel@4.0.0 package files at commit 90457f5f066de747f70c3df89d897b23ef11195e in vendor/cockatiel with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
 ### contactout/campaigns
 
 - Licence: MIT
@@ -694,6 +704,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at cb3eddeca28f1116dafeec4dab97700f37f13d07 under vendor/dialkit. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
+
+### jsonrepair 3.15.0
+
+- Licence: ISC
+- Licence text: https://github.com/josdejong/jsonrepair/blob/4a80ed87fb1155db064945bc2aa4f6b4f4e89c27/LICENSE.md
+- Source: https://github.com/josdejong/jsonrepair
+- Copyright: Jos de Jong
+- Modified: no
+- Added: 2026-12-22
+- Note: Published jsonrepair@3.15.0 package files at commit 4a80ed87fb1155db064945bc2aa4f6b4f4e89c27 in vendor/jsonrepair with ISC LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
 
 ### kailashsr38/ascii-magic-art
 

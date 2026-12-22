@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------------------------
-   Separate absorbed parts: Freemilk and Freebuff.
+   Separate absorbed parts: Freemilk, Freebuff, jsonrepair and cockatiel.
 
    Each upstream part stays whole in its own folder under vendor/ with its own
    licence and AVANTE-PROVENANCE.md. Nothing here copies a byte of their source
@@ -33,6 +33,28 @@ export const VENDOR_PARTS = Object.freeze([
     entry: "common/src/util/freebuff-limit-nudge.ts",
     env: "AVANTE_FREEBUFF_COMPONENT",
     note: "Whole component files, separate opt-in part. The nudge and session types stay in their own folder, never copied into Avante source.",
+  }),
+  Object.freeze({
+    id: "jsonrepair",
+    name: "jsonrepair for Ava tool-call JSON",
+    repo: "https://github.com/josdejong/jsonrepair",
+    commit: "4a80ed87fb1155db064945bc2aa4f6b4f4e89c27",
+    folder: "vendor/jsonrepair",
+    licence: "ISC",
+    entry: "lib/esm/index.js",
+    env: "AVANTE_JSONREPAIR",
+    note: "Published jsonrepair@3.15.0 package files, separate part. Imported from vendor only by parseModelToolCalls; never copied into Avante source.",
+  }),
+  Object.freeze({
+    id: "cockatiel",
+    name: "cockatiel retry for the local lane",
+    repo: "https://github.com/connor4312/cockatiel",
+    commit: "90457f5f066de747f70c3df89d897b23ef11195e",
+    folder: "vendor/cockatiel",
+    licence: "MIT",
+    entry: "dist/index.js",
+    env: "AVANTE_COCKATIEL",
+    note: "Published cockatiel@4.0.0 package files, separate part. Imported from vendor only by the local lane retry; never copied into Avante source.",
   }),
 ]);
 

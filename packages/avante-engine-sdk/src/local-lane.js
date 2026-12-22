@@ -22,10 +22,15 @@
    Pure: transport, clock and machines are injected. Setup notes and the
    study-only credit for StephenLovino/qwen4-local-setup live in
    `docs/ava-local-models.md`; nothing from that guide was copied.
+
+   One bounded retry of a transient local completion failure uses the separate
+   MIT part connor4312/cockatiel kept whole in `vendor/cockatiel` (see its
+   AVANTE-PROVENANCE.md); no upstream file is copied into this MIT source.
    --------------------------------------------------------------------------- */
 
 import { replyText } from "./ai-cli.js";
 import { classifyTask, namedFileCount } from "./policy.js";
+import { handleWhen, retry } from "../../../vendor/cockatiel/dist/index.js";
 
 export const LOCAL_PROVIDER_TYPE = "local";
 export const LOCAL_DEFAULT_BASE_URL = "http://127.0.0.1:8091/v1";
@@ -94,6 +99,22 @@ export function validateLocalLanes(doc) {
   }
   return doc;
 }
+
+/** A local failure another attempt can fix: transient HTTP or transport, never 4xx or a timeout. */
+export function isTransientLocalFailure(error) {
+  const message = String(error?.message || error || "");
+  const http = /^HTTP (\d{3})/.exec(message);
+  if (http) {
+    const code = Number(http[1]);
+    return code === 408 || code === 429 || (code >= 500 && code <= 599);
+  }
+  if (/timed out/i.test(message)) return false;
+  return Boolean(message);
+}
+
+// cockatiel maxAttempts counts retries: 1 means two attempts total, then the
+// caller still falls through to the free cloud lanes once.
+const TRANSIENT_LOCAL_RETRY = retry(handleWhen(isTransientLocalFailure), { maxAttempts: 1 });
 
 function withTimeout(promise, ms, label) {
   let timer;
@@ -236,7 +257,7 @@ export function createLocalLaneClient({
       const probe = await probeLocalLane(lane, { transport: send, timeoutMs });
       if (probe.ok) {
         try {
-          const answer = await localTurn(lane, { prompt, messages, system });
+          const answer = await TRANSIENT_LOCAL_RETRY.execute(() => localTurn(lane, { prompt, messages, system }));
           return {
             ok: true,
             text: answer.text,

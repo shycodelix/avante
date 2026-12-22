@@ -33,7 +33,7 @@ function walk(dir, out = []) {
 }
 
 test("each absorbed part is whole, licensed and stamped in the vendor registry", () => {
-  assert.deepEqual(VENDOR_PARTS.map((part) => part.id).sort(), ["freebuff", "freemilk-bridge"]);
+  assert.deepEqual(VENDOR_PARTS.map((part) => part.id).sort(), ["cockatiel", "freebuff", "freemilk-bridge", "jsonrepair"]);
   for (const part of VENDOR_PARTS) {
     const entry = registry.repos.find((row) => row.name === part.id);
     assert.ok(entry, `${part.id} has a vendor registry row`);
@@ -41,8 +41,8 @@ test("each absorbed part is whole, licensed and stamped in the vendor registry",
     assert.equal(entry.commit, part.commit);
     assert.equal(entry.folder, part.folder);
     assert.equal(entry.licence, part.licence);
-    if (part.id === "freebuff") {
-      assert.equal(entry.scope, "component", "freebuff is component-scoped so the vendor workflow does not whole-vendor it");
+    if (["freebuff", "jsonrepair", "cockatiel"].includes(part.id)) {
+      assert.equal(entry.scope, "component", `${part.id} is component-scoped so the vendor workflow does not whole-vendor it`);
       assert.throws(
         () => vendorRepo({ entry, source: "/nonexistent" }),
         /component-scoped/,
@@ -50,7 +50,7 @@ test("each absorbed part is whole, licensed and stamped in the vendor registry",
       );
     }
     assert.deepEqual(verifyRepo({ root: ROOT, entry }), [], `${part.id} matches its pinned manifest`);
-    const licence = readFileSync(join(ROOT, part.folder, "LICENSE"));
+    const licence = readFileSync(join(ROOT, part.folder, entry.licenseFile || "LICENSE"));
     assert.equal(sha256(licence), entry.licenseSha256, `${part.id} keeps its own LICENSE`);
     const provenance = readFileSync(join(ROOT, part.folder, "AVANTE-PROVENANCE.md"), "utf8");
     for (const needle of [part.repo, part.commit, part.licence]) {

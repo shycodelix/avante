@@ -1310,6 +1310,36 @@
       "paths": [
         "assets/skyhouse/prep.glb"
       ]
+    },
+    {
+      "id": "jsonrepair",
+      "name": "jsonrepair 3.15.0",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/josdejong/jsonrepair/blob/4a80ed87fb1155db064945bc2aa4f6b4f4e89c27/LICENSE.md",
+      "source": "https://github.com/josdejong/jsonrepair",
+      "copyright": "Jos de Jong",
+      "modified": false,
+      "added": "2026-12-22",
+      "note": "Published jsonrepair@3.15.0 package files at commit 4a80ed87fb1155db064945bc2aa4f6b4f4e89c27 in vendor/jsonrepair with ISC LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.",
+      "paths": [
+        "vendor/jsonrepair/"
+      ]
+    },
+    {
+      "id": "cockatiel",
+      "name": "cockatiel 4.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/connor4312/cockatiel/blob/90457f5f066de747f70c3df89d897b23ef11195e/LICENSE",
+      "source": "https://github.com/connor4312/cockatiel",
+      "copyright": "Connor Peet",
+      "modified": false,
+      "added": "2026-12-22",
+      "note": "Published cockatiel@4.0.0 package files at commit 90457f5f066de747f70c3df89d897b23ef11195e in vendor/cockatiel with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.",
+      "paths": [
+        "vendor/cockatiel/"
+      ]
     }
   ]
 }
