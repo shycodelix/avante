@@ -299,6 +299,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e94f56b)
 - rebuild the avante engine (abac999)
 - rebuild the avante engine (b86d389)
 - rebuild the avante engine (c871513)
@@ -1137,6 +1138,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim 16:51 pass rows R-241..R-245 (41ebef5)
 - claim 14:58 pass rows and record live layout proof in R-233 (585ae0f)
 - claim 14:58 pass rows and record live layout proof in R-233 (d2b6997)
 - vendor the four absorbed agent and skill repos at their pinned commits (caaf413)
@@ -1235,4 +1237,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1783 commits scanned -->
+<!-- 1785 commits scanned -->
