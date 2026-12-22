@@ -285,6 +285,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e0acd6a)
 - rebuild the avante engine (74abe67)
 - rebuild the avante engine (e7be37d)
 - rebuild the avante engine (8ae77f6)
@@ -1079,6 +1080,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-215..R-218 for the 2026-12-22 10:54 Manila pass (34f4d85)
 - vendor the four absorbed agent and skill repos at their pinned commits (bdcbc6c)
 - claim R-203..R-206 for 2026-12-22 07:02 pass (f1601be)
 - claim R-181, R-200..R-202 for 2026-12-22 pass (72aa7c2)
@@ -1169,4 +1171,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1702 commits scanned -->
+<!-- 1704 commits scanned -->
