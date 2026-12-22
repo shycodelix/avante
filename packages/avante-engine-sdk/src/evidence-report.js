@@ -12,7 +12,16 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import { toMarkdown } from "../../../vendor/agent-proof/dist/src/report.js";
-import { runManifest } from "../../../vendor/agent-proof/dist/src/runner.js";
+import { runCheck, runManifest } from "../../../vendor/agent-proof/dist/src/runner.js";
+
+/**
+ * Run one check from a manifest through agent-proof's allowlist, timeout and
+ * redaction path. Used by the agent-loop bounded self-check so a disallowed
+ * command is refused before it can execute.
+ */
+export async function runEvidenceCheck(check, manifest, cwd = process.cwd()) {
+  return runCheck(check, manifest, cwd);
+}
 
 /**
  * Run a reviewer-selected manifest and return the report and Markdown. When

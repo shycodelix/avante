@@ -1415,6 +1415,36 @@
       "paths": [
         "vendor/retro-town-buildings/"
       ]
+    },
+    {
+      "id": "agent-loop",
+      "name": "agent-loop 0.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/lucaswangdev/agent-loop/blob/76e89f9ff79bb73b4d2b7ac32fba1f07db9ae627/LICENSE",
+      "source": "https://github.com/lucaswangdev/agent-loop",
+      "copyright": "agent-loop contributors",
+      "modified": false,
+      "added": "2026-12-22",
+      "note": "Whole dependency-free agent-loop repository at commit 76e89f9ff79bb73b4d2b7ac32fba1f07db9ae627 in vendor/agent-loop with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.",
+      "paths": [
+        "vendor/agent-loop/"
+      ]
+    },
+    {
+      "id": "night-street",
+      "name": "night-street selected signage, haze and wet source",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/StarKnightt/night-street/blob/15685fe5011d4645e27b68e68547912ae7f0f327/LICENSE",
+      "source": "https://github.com/StarKnightt/night-street",
+      "copyright": "night-street contributors",
+      "modified": false,
+      "added": "2026-12-22",
+      "note": "Component-scoped: selected whole MIT source files (signage, haze, materials, signs) at commit 15685fe5011d4645e27b68e68547912ae7f0f327 in vendor/night-street with LICENSE and AVANTE-PROVENANCE.md. Adapted by a compact port; no source file is copied into MIT source (R-218).",
+      "paths": [
+        "vendor/night-street/"
+      ]
     }
   ]
 }

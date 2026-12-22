@@ -465,6 +465,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Whole dependency-free agent-proof repository plus dist/ compiled from its pinned TypeScript source at commit a95d7d6b82e84e68a3514f27e0c960d73b5ff011 in vendor/agent-proof with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
 
+### agent-loop 0.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/lucaswangdev/agent-loop/blob/76e89f9ff79bb73b4d2b7ac32fba1f07db9ae627/LICENSE
+- Source: https://github.com/lucaswangdev/agent-loop
+- Copyright: agent-loop contributors
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole dependency-free agent-loop repository at commit 76e89f9ff79bb73b4d2b7ac32fba1f07db9ae627 in vendor/agent-loop with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
 ### AICommand
 
 - Licence: Unlicense
@@ -824,6 +834,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Modified: no
 - Added: 2026-12-17
 - Note: Whole opt-in tree at e4af50fc46542dee861ab8ba667d33e9b55bfc00 under vendor/presentation-kit. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
+
+### night-street selected signage, haze and wet source
+
+- Licence: MIT
+- Licence text: https://github.com/StarKnightt/night-street/blob/15685fe5011d4645e27b68e68547912ae7f0f327/LICENSE
+- Source: https://github.com/StarKnightt/night-street
+- Copyright: night-street contributors
+- Modified: no
+- Added: 2026-12-22
+- Note: Component-scoped: selected whole MIT source files (signage, haze, materials, signs) at commit 15685fe5011d4645e27b68e68547912ae7f0f327 in vendor/night-street with LICENSE and AVANTE-PROVENANCE.md. Adapted by a compact port; no source file is copied into MIT source (R-218).
 
 ### Open Clipper
 
