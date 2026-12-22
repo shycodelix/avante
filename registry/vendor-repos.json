@@ -72330,7 +72330,7 @@
         ".github/workflows/publish.yml": "e7807dd72f26c364c0bee7b704f7bf6dd899ccaab97a32b4d3b4f3d14c25291e",
         ".github/workflows/test.yml": "d02668439e52867b50f963db4e6db82df067b940352d5020b1ee1ae19b76c7fa",
         ".gitignore": "55f06ccea8ba633ad70d56b6392a98e84a9edcd596ccad39133a8c951485e712",
-        "AVANTE-PROVENANCE.md": "de287826cfb304ae250b543e9e2210252bba80dd298f88e999a83687ab4ca113",
+        "AVANTE-PROVENANCE.md": "b7c08f47af1f11459a7920efdb626f6beaf764f3929995dc2bc17b13bf33837e",
         "LICENSE": "f5dff44740d51a1849b4d16b657eccf60577fb5d28d8ee46d33dcc780a11f94a",
         "README.md": "a3bf592502d20dad53b0307e6feb5b79de467645cc9be1671b680a418346d703",
         "eslint.config.js": "ffdf90aa189255c17c943f0035c43c5f488e34f5e1bc7b4824fe5eac91467a43",
@@ -72345,7 +72345,7 @@
         "vitest.config.js": "8174232280e4430e5011121fbb5cf78ea19431833f2a6209296e4468b82254cf"
       },
       "count": 16,
-      "bytes": 83730
+      "bytes": 83747
     },
     {
       "name": "d3-quadtree",
@@ -72362,7 +72362,7 @@
         ".github/workflows/publish.yml": "e7807dd72f26c364c0bee7b704f7bf6dd899ccaab97a32b4d3b4f3d14c25291e",
         ".github/workflows/test.yml": "d02668439e52867b50f963db4e6db82df067b940352d5020b1ee1ae19b76c7fa",
         ".gitignore": "55f06ccea8ba633ad70d56b6392a98e84a9edcd596ccad39133a8c951485e712",
-        "AVANTE-PROVENANCE.md": "7e7d71f73fb37f8b279c4ffd1e5dc2ceaef2290bffc0385cdf2cda3b686797ec",
+        "AVANTE-PROVENANCE.md": "db758b719e9c3bde1c443fac891f2e2e3e35a87111ebe1bdaf2cdaf66b65d74a",
         "LICENSE": "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3",
         "README.md": "c57db546bb70a9602d74fcea06d22a85f6f5b24fa9faa7cb537d3f0511d3c83f",
         "eslint.config.js": "1eb8ba1c0ecbbf78381dc4421aa0ec6cf57d239b770531ebc27cfa9645dda5c5",
@@ -72401,7 +72401,7 @@
         "vitest.config.js": "5c2cdff13b05d63bf7227cf73fd2f963c8a84bf63f78ca48b8761b79cdf391bb"
       },
       "count": 40,
-      "bytes": 102139
+      "bytes": 102156
     }
   ]
 }
