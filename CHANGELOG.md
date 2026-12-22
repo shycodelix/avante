@@ -302,6 +302,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0dc5ade)
 - rebuild the avante engine (9fef715)
 - rebuild the avante engine (a692ba7)
 - rebuild the avante engine (5a67e37)
@@ -882,6 +883,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record esports CI green and site CI status (cefffa5)
 - keep only measured pin and run proof (ef8f6f7)
 - close R-241..R-245, record final pins and proofs (9a9af52)
 - record live esports check (b79a83d)
@@ -1249,4 +1251,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1797 commits scanned -->
+<!-- 1799 commits scanned -->
