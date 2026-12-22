@@ -1015,6 +1015,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the clipfarm autoclipper (MCP job shape, per-clip fix pattern). Ideas only; no code copied.
 
+### simplex-noise 4.0.3
+
+- Licence: MIT
+- Licence text: https://github.com/jwagner/simplex-noise.js/blob/6bfff874f5f0efed6375a9bf27fbd39b3cec6b4e/LICENSE
+- Source: https://github.com/jwagner/simplex-noise.js
+- Copyright: Jonas Wagner
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole MIT simplex-noise.js repository at commit 6bfff874f5f0efed6375a9bf27fbd39b3cec6b4e in vendor/simplex-noise with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic noise adapter for Kanda (R-256).
+
 ### SlideSpeak/slide-design-skill
 
 - Licence: MIT

@@ -29,7 +29,7 @@ import {
   runSteps,
   stepFrom,
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
-import { pickSkills, pickSkillsForEntryPoint, telegramSkillList } from "../packages/avante-engine-sdk/src/skills.js";
+import { pickSkills, pickSkillsForEntryPoint, skillsLine, telegramSkillList } from "../packages/avante-engine-sdk/src/skills.js";
 import { runEvidenceReport } from "../packages/avante-engine-sdk/src/evidence-report.js";
 import { taskToTodos, todosToPlan } from "../packages/avante-engine-sdk/src/todo-plan.js";
 import { savePlanFiles } from "../packages/avante-engine-sdk/src/plan-files.js";
@@ -205,6 +205,7 @@ export function reportLines(result) {
   if (!report) return [result.waiting || askLine(task.goal)];
   lines.push(`goal: ${report.goal}`);
   if (result.todo?.summary) lines.push(`todos: ${result.todo.summary}`);
+  if (Array.isArray(result.skills)) lines.push(skillsLine(result.skills));
   report.steps.forEach((step, index) => {
     if (step.state === "done") {
       lines.push(`${index + 1}. ${step.text} — passed${step.tries > 1 ? ` on try ${step.tries}` : ""}`);

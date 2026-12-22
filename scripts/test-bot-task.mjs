@@ -16,7 +16,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -188,6 +188,24 @@ test("runSteps is pure: the caller supplies the executor", () => {
   assert.deepEqual(calls, ["one:1", "two:1", "two:2"]);
   assert.equal(report.steps[1].tries, 2);
   assert.equal(report.stopped, "");
+});
+
+test("a real bot run shows the routed skill line in its report", () => {
+  const root = brokenRepo();
+  mkdirSync(join(root, "registry"), { recursive: true });
+  writeFileSync(join(root, "registry/skills.json"), readFileSync(new URL("../registry/skills.json", import.meta.url), "utf8"));
+  const task = {
+    id: "skills",
+    goal: "three.js scene orbit controls",
+    state: "open",
+    steps: [{ text: "run the check", check: "node build.good.mjs", state: "open" }],
+  };
+  writeTask(task, root);
+  const result = runTask(task, { root });
+  assert.equal(result.skills[0]?.name, "open-3d-skills", "the real run routes the matching skill");
+  const lines = reportLines(result);
+  assert.ok(lines.includes(`skills: ${result.skills.map((pick) => pick.name).join(", ")}`), `report lines show the routed skills: ${JSON.stringify(lines)}`);
+  assert.match(lines.find((line) => line.startsWith("skills: ")), /open-3d-skills/);
 });
 
 test("bot-task run writes todo-plan files and reports the todo summary in the real path", () => {

@@ -266,6 +266,32 @@ export function afterlightAwningClips(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, clips: Object.freeze(clips) });
 }
 
+/** R-259 / Afterlight: four shallow curb drain grates on the road edge. */
+export const AFTERLIGHT_DRAIN_SLOTS = 4;
+export const AFTERLIGHT_DRAIN_X = 2.36;
+const AFTERLIGHT_DRAIN_Z = Object.freeze([-5.65, -2.25, 1.15, 4.55]);
+
+/**
+ * Seeded Afterlight curb drain grates. Each grate is a thin flat original
+ * procedural box (CC0) using the existing rail material, so Afterlight adds
+ * triangles only: no asset request, no new material and no extra draw.
+ */
+export function afterlightCurbDrains(seed) {
+  const drains = [];
+  for (let slot = 0; slot < AFTERLIGHT_DRAIN_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_DRAIN_X + (seededValue(seed, slot, "drain.x") - 0.5) * 0.04);
+    const z = AFTERLIGHT_DRAIN_Z[slot] + (seededValue(seed, slot, "drain.z") - 0.5) * 0.16;
+    const width = 0.34 + seededValue(seed, slot, "drain.w") * 0.06;
+    const depth = 0.2 + seededValue(seed, slot, "drain.d") * 0.04;
+    drains.push(Object.freeze({
+      slot, kind: "curb-drain", side, x: +x.toFixed(4), y: 0.006, z: +z.toFixed(4),
+      width: +width.toFixed(4), height: 0.012, depth: +depth.toFixed(4), material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, drains: Object.freeze(drains) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

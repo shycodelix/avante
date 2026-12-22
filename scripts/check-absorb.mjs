@@ -15,7 +15,7 @@
    --------------------------------------------------------------------------- */
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -59,7 +59,8 @@ export function vendorDigests(root, folder) {
   const walk = (dir) => {
     for (const name of readdirSync(dir)) {
       const full = join(dir, name);
-      const stat = statSync(full);
+      const stat = lstatSync(full);
+      if (stat.isSymbolicLink()) continue;
       if (stat.isDirectory()) walk(full);
       else if (stat.isFile() && stat.size <= 5_000_000) {
         const rel = relative(base, full).split("\\").join("/");

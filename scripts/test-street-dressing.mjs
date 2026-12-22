@@ -6,6 +6,7 @@ import { DRESSING_CLEAR_X, DRESSING_SLOTS, DRESSING_Z_LIMIT, streetDressing } fr
 import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avante-engine/src/street-dressing.js";
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
+import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -112,6 +113,21 @@ test("R-248: Afterlight awning beads are deterministic, on the shopfront edge an
     assert.ok(Math.abs(bead.x) >= 2.54 && Math.abs(bead.x) <= 2.62, "bead sits on the awning edge");
     assert.ok(bead.z >= -7.2 && bead.z <= 7.2, "bead stays inside the lane");
     assert.ok(bead.y > 2.4 && bead.y < 2.7 && bead.height > 0 && bead.height <= 0.1, "bead hangs under the awning lip");
+  }
+});
+
+test("R-259: Afterlight curb drains are deterministic, flush and batched into rail", () => {
+  const a = afterlightCurbDrains(0x4b414e44);
+  assert.equal(a.drains.length, AFTERLIGHT_DRAIN_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightCurbDrains(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightCurbDrains(0x4b414e45)), "a different seed changes the drains");
+  for (const drain of a.drains) {
+    assert.equal(drain.kind, "curb-drain");
+    assert.equal(drain.material, "rail", "drains reuse the existing rail material");
+    assert.ok(Math.abs(drain.x) >= 2.32 && Math.abs(drain.x) <= 2.4, "drain sits on the curb edge");
+    assert.ok(drain.z >= -7.2 && drain.z <= 7.2, "drain stays inside the lane");
+    assert.ok(drain.height <= 0.02 && drain.y - drain.height / 2 >= 0, "drain is flush with the road");
+    assert.ok(drain.width > 0 && drain.depth > 0);
   }
 });
 

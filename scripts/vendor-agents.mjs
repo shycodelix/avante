@@ -16,7 +16,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,10 +39,25 @@ export function walk(dir, base = dir) {
   for (const name of readdirSync(dir).sort()) {
     if (name === ".git") continue;
     const full = join(dir, name);
-    if (statSync(full).isDirectory()) out.push(...walk(full, base));
+    const stat = lstatSync(full);
+    if (stat.isSymbolicLink()) out.push(relative(base, full).split("\\").join("/"));
+    else if (stat.isDirectory()) out.push(...walk(full, base));
     else out.push(relative(base, full).split("\\").join("/"));
   }
   return out;
+}
+
+/** Hash one vendored entry without following a symlink into a loop. */
+export function digestEntry(full) {
+  if (!lstatSync(full).isSymbolicLink()) return sha256(readFileSync(full));
+  const link = readlinkSync(full);
+  try {
+    // Keep the old manifest rule for a symlink to a real file: hash its bytes.
+    if (statSync(resolve(dirname(full), link)).isFile()) return sha256(readFileSync(full));
+  } catch {
+    // A dangling or looping target has no bytes; the link text is its identity.
+  }
+  return sha256(Buffer.from(`symlink:${link}`, "utf8"));
 }
 
 /** Digests of every file in a vendored folder, keyed from the repo root. */
@@ -50,9 +65,16 @@ export function digests(dir) {
   const files = {};
   let bytes = 0;
   for (const path of walk(dir)) {
-    const data = readFileSync(join(dir, path));
-    bytes += data.length;
-    files[path] = sha256(data);
+    const full = join(dir, path);
+    const stat = lstatSync(full);
+    if (stat.isSymbolicLink()) {
+      files[path] = digestEntry(full);
+      bytes += stat.size;
+    } else {
+      const data = readFileSync(full);
+      bytes += data.length;
+      files[path] = sha256(data);
+    }
   }
   return { files, bytes };
 }
@@ -120,7 +142,7 @@ export function vendorRepo({ root = ROOT, entry, source, registry = null } = {})
   const target = join(root, entry.folder);
   rmSync(target, { recursive: true, force: true });
   mkdirSync(dirname(target), { recursive: true });
-  cpSync(source, target, { recursive: true, dereference: true, filter: (path) => basename(path) !== ".git" });
+  cpSync(source, target, { recursive: true, dereference: false, verbatimSymlinks: true, filter: (path) => basename(path) !== ".git" });
   const licencePath = join(target, entry.licenseFile);
   if (!existsSync(licencePath)) throw new Error(`vendor-agents: ${entry.name} has no ${entry.licenseFile}`);
   const licenceHash = sha256(readFileSync(licencePath));
@@ -149,11 +171,21 @@ export function verifyRepo({ root = ROOT, entry } = {}) {
   const actualPaths = walk(target);
   const actualSet = new Set(actualPaths);
   const expectedSet = new Set(expectedPaths);
+  const folderRoot = resolve(target);
   for (const path of expectedPaths) {
     if (!actualSet.has(path)) faults.push(`${entry.folder}/${path} is missing`);
     else {
-      const got = sha256(readFileSync(join(target, path)));
-      if (got !== expected[path]) faults.push(`${entry.folder}/${path} changed after it was vendored`);
+      const full = join(target, path);
+      const stat = lstatSync(full);
+      if (stat.isSymbolicLink()) {
+        const link = readlinkSync(full);
+        const resolved = resolve(dirname(full), link);
+        const rel = relative(folderRoot, resolved);
+        if (rel.startsWith("..") || rel.startsWith("/")) {
+          faults.push(`${entry.folder}/${path} symlink escapes the vendor folder`);
+        }
+      }
+      if (digestEntry(full) !== expected[path]) faults.push(`${entry.folder}/${path} changed after it was vendored`);
     }
   }
   for (const path of actualPaths) {
