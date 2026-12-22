@@ -144,6 +144,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Fixes
 
 - preserve whisper caption offsets and timestamp decoding (R-225) (c8ae477)
+- use generated freemilk provenance so vendor workflow stays consistent (9016d2d)
+- refresh freemilk provenance digest in pinned manifest (b0938a3)
 - track compiled agent-proof dist past its upstream .gitignore (6021de5)
 - cycle counter lines on each new visit; drop stale greet-once latch (59bdf5f)
 - track compiled TypeChat dist/esm past upstream .gitignore (2f1ea12)
@@ -293,6 +295,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5114edd)
+- rebuild the avante engine (582b929)
+- rebuild the avante engine (d88746a)
 - rebuild the avante engine (62634d2)
 - rebuild the avante engine (a178510)
 - rebuild the avante engine (275c9fe)
@@ -857,6 +862,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Documentation
 
 - record R-225 Whisper caption timing (18c1870)
+- close R-233..R-235 for 14:08 pass with pins and live checks (6f316f7)
 - close 12:51 swarm pass rows at 2875092 and record consumer pins (4a2e354)
 - claim R-225 by hosanna (08d4af7)
 - queue R-225 Whisper caption timestamps (59cf065)
@@ -1114,6 +1120,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (caaf413)
 - claim 14:08 wiring and lane pass (89ee358)
 - vendor the four absorbed agent and skill repos at their pinned commits (4ddf84e)
 - claim 12:51 swarm pass rows (f73c4ce)
@@ -1209,4 +1216,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1754 commits scanned -->
+<!-- 1762 commits scanned -->
