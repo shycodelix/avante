@@ -143,6 +143,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- use generated freemilk provenance so vendor workflow stays consistent (9016d2d)
 - refresh freemilk provenance digest in pinned manifest (b0938a3)
 - track compiled agent-proof dist past its upstream .gitignore (6021de5)
 - cycle counter lines on each new visit; drop stale greet-once latch (59bdf5f)
@@ -293,6 +294,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d88746a)
 - rebuild the avante engine (62634d2)
 - rebuild the avante engine (a178510)
 - rebuild the avante engine (275c9fe)
@@ -1113,6 +1115,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (caaf413)
 - claim 14:08 wiring and lane pass (89ee358)
 - vendor the four absorbed agent and skill repos at their pinned commits (4ddf84e)
 - claim 12:51 swarm pass rows (f73c4ce)
@@ -1208,4 +1211,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1751 commits scanned -->
+<!-- 1754 commits scanned -->
