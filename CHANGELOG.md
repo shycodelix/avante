@@ -311,6 +311,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (68e8cfd)
 - rebuild the avante engine (8ce7d43)
 - rebuild the avante engine (d5b61e8)
 - rebuild the avante engine (684198c)
@@ -903,6 +904,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-270 Rive HUD evaluation (9f9a579)
 - restore closed consumer-pin format [skip ci] (6af5e63)
 - close R-252..R-255 and record final pins and workbench proof [skip ci] (9bb572d)
 - repair own ledger rows and close final consumer-pin proof [skip ci] (9232d0f)
@@ -1281,4 +1283,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1831 commits scanned -->
+<!-- 1833 commits scanned -->
