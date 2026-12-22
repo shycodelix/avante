@@ -21,6 +21,7 @@ import {
   activeTodo,
   applyWriteTodos,
   normalizeTodos,
+  taskToTodos,
   todosToPlan,
   todoSummary,
 } from "../packages/avante-engine-sdk/src/todo-plan.js";
@@ -97,4 +98,22 @@ test("vendored deepagentsjs keeps its MIT LICENSE and pinned manifest", () => {
   const provenance = readFileSync(`${root}AVANTE-PROVENANCE.md`, "utf8");
   assert.match(provenance, new RegExp(PIN));
   assert.match(provenance, /MIT/);
+});
+
+test("taskToTodos maps a task file to one active todo and preserves step order", () => {
+  const todos = taskToTodos({
+    goal: "g",
+    steps: [
+      { text: "one", state: "done" },
+      { text: "two", state: "open" },
+      { text: "three", state: "open" },
+    ],
+  });
+  assert.deepEqual(todos.map((t) => [t.content, t.status]), [
+    ["one", "completed"],
+    ["two", "in_progress"],
+    ["three", "pending"],
+  ]);
+  assert.throws(() => taskToTodos({ steps: [] }), /no steps/);
+  assert.throws(() => taskToTodos({ steps: [{ text: " " }] }), /no text/);
 });

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { DRESSING_CLEAR_X, DRESSING_SLOTS, DRESSING_Z_LIMIT, streetDressing } from "../packages/avante-engine/src/street-dressing.js";
 import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avante-engine/src/street-dressing.js";
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
-import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads } from "../packages/avante-engine/src/street-dressing.js";
+import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -112,5 +112,18 @@ test("R-248: Afterlight awning beads are deterministic, on the shopfront edge an
     assert.ok(Math.abs(bead.x) >= 2.54 && Math.abs(bead.x) <= 2.62, "bead sits on the awning edge");
     assert.ok(bead.z >= -7.2 && bead.z <= 7.2, "bead stays inside the lane");
     assert.ok(bead.y > 2.4 && bead.y < 2.7 && bead.height > 0 && bead.height <= 0.1, "bead hangs under the awning lip");
+  }
+});
+
+test("R-253: Afterlight awning clips are deterministic, batched into rail and off the walk line", () => {
+  const a = afterlightAwningClips(0x4b414e44);
+  assert.equal(a.clips.length, AFTERLIGHT_CLIP_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightAwningClips(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightAwningClips(0x4b414e45)), "a different seed changes the clips");
+  for (const clip of a.clips) {
+    assert.equal(clip.kind, "awning-clip");
+    assert.equal(clip.material, "rail", "clips reuse the existing rail material");
+    assert.ok(Math.abs(clip.x) >= 2.66, "clips stay off the walk line");
+    assert.ok(clip.width > 0 && clip.height > 0 && clip.depth > 0);
   }
 });

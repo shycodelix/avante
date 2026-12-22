@@ -73,3 +73,21 @@ export function applyWriteTodos(plan, todos) {
   }
   return { plan: next, summary: todoSummary(list), active: activeTodo(list) };
 }
+
+/** Turn a bot/task file into a write_todos payload: the first open step is active. */
+export function taskToTodos(task) {
+  const steps = Array.isArray(task?.steps) ? task.steps : [];
+  if (!steps.length) throw new Error("todo-plan: task has no steps");
+  let active = false;
+  const todos = steps.map((step, index) => {
+    const content = cleanText(typeof step === "string" ? step : step?.text);
+    if (!content) throw new Error(`todo-plan: task step #${index + 1} has no text`);
+    let status = step?.state === "done" ? "completed" : "pending";
+    if (status !== "completed" && !active) {
+      status = "in_progress";
+      active = true;
+    }
+    return { content, status };
+  });
+  return normalizeTodos(todos);
+}

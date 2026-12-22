@@ -240,6 +240,32 @@ export function afterlightAwningBeads(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, beads: Object.freeze(beads) });
 }
 
+/** R-253 / Afterlight: small awning clips that hold the beads to the shopfront rail. */
+export const AFTERLIGHT_CLIP_SLOTS = 4;
+export const AFTERLIGHT_CLIP_X = 2.72;
+const AFTERLIGHT_CLIP_Z = Object.freeze([-5.2, -1.9, 1.7, 4.8]);
+
+/**
+ * Seeded Afterlight awning clips. Each clip is a small original procedural box
+ * (CC0) using the existing rail material, so Afterlight adds triangles only:
+ * no asset request, no new material and no extra draw.
+ */
+export function afterlightAwningClips(seed) {
+  const clips = [];
+  for (let slot = 0; slot < AFTERLIGHT_CLIP_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_CLIP_X + (seededValue(seed, slot, "clip.x") - 0.5) * 0.04);
+    const z = AFTERLIGHT_CLIP_Z[slot] + (seededValue(seed, slot, "clip.z") - 0.5) * 0.14;
+    const width = 0.1 + seededValue(seed, slot, "clip.w") * 0.02;
+    const height = 0.06 + seededValue(seed, slot, "clip.h") * 0.015;
+    clips.push(Object.freeze({
+      slot, kind: "awning-clip", side, x: +x.toFixed(4), y: 2.68, z: +z.toFixed(4),
+      width: +width.toFixed(4), height: +height.toFixed(4), depth: 0.08, material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, clips: Object.freeze(clips) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

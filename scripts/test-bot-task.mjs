@@ -16,7 +16,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -188,4 +188,27 @@ test("runSteps is pure: the caller supplies the executor", () => {
   assert.deepEqual(calls, ["one:1", "two:1", "two:2"]);
   assert.equal(report.steps[1].tries, 2);
   assert.equal(report.stopped, "");
+});
+
+test("bot-task run writes todo-plan files and reports the todo summary in the real path", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "todos",
+    goal: "prove the todo plan in a real bot run",
+    state: "open",
+    steps: [
+      { text: "first step", check: "node build.good.mjs", state: "open" },
+      { text: "second step", check: "node check.good.mjs", state: "open" },
+    ],
+  };
+  writeTask(task, root);
+  const result = runTask(task, { root });
+  assert.ok(result.todo, "runTask returns the todo-plan adapter result");
+  assert.match(result.todo.summary, /^2\/2 todos completed; next: none$/);
+  assert.ok(result.todo.files, "runTask writes the plan files");
+  const planPath = result.todo.files["task_plan.md"];
+  assert.ok(existsSync(planPath), "task_plan.md exists on disk");
+  assert.match(readFileSync(planPath, "utf8"), /# Task Plan: prove the todo plan in a real bot run/);
+  assert.match(readFileSync(planPath, "utf8"), /- \[x\] #1 first step/);
+  assert.match(reportLines(result).join("\n"), /todos: 2\/2 todos completed; next: none/);
 });

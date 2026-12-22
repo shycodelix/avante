@@ -31,6 +31,8 @@ import {
 } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { pickSkills, pickSkillsForEntryPoint, telegramSkillList } from "../packages/avante-engine-sdk/src/skills.js";
 import { runEvidenceReport } from "../packages/avante-engine-sdk/src/evidence-report.js";
+import { taskToTodos, todosToPlan } from "../packages/avante-engine-sdk/src/todo-plan.js";
+import { savePlanFiles } from "../packages/avante-engine-sdk/src/plan-files.js";
 import { runSelfCheckCommand } from "../packages/avante-engine-sdk/src/self-check-command.js";
 import {
   addApproval,
@@ -129,13 +131,22 @@ function ownerApproval(task, title, detail = "", action = "") {
   return { inbox, approvalText: approvalInboxText(inbox) };
 }
 
+export function todoPlanForTask(task, root = ROOT) {
+  const todo = todosToPlan(taskToTodos(task), {
+    goal: task.goal || task.id || "Task todos",
+    constraints: [`task: ${task.id || "unknown"}`, `state: ${task.state || "open"}`],
+  });
+  const files = savePlanFiles(join(taskDir(root), task.id || "task"), todo.plan);
+  return { ...todo, files };
+}
+
 export function runTask(task, { root = ROOT, yes = false, run = shellRun, registry = null, repo = "avante", surface = "chat", now = Date.now() } = {}) {
   const pending = task.steps.find((step) => step.state !== "done" && !step.pick && choiceKind(step.text) === "owner");
   if (pending && !yes) {
     task.state = "waiting";
     writeTask(task, root);
     const approval = ownerApproval(task, pending.text, task.goal, pending.text);
-    return { task, waiting: askLine(pending.text), report: null, ...approval, skills: taskSkillPicks(task, { registry, root, repo, surface, now }) };
+    return { task, waiting: askLine(pending.text), report: null, todo: todoPlanForTask(task, root), ...approval, skills: taskSkillPicks(task, { registry, root, repo, surface, now }) };
   }
 
   const picked = [];
@@ -149,10 +160,11 @@ export function runTask(task, { root = ROOT, yes = false, run = shellRun, regist
   });
   worked.state = report.stopped ? (report.stopped === "needs a yes" ? "waiting" : "blocked") : "done";
   const path = writeTask(worked, root);
+  const todo = todoPlanForTask(worked, root);
   const checks = report.steps.filter((step) => step.tries > 0).map((step) => ({ name: step.text, ran: true }));
   const claim = claimOf({ says: worked.state === "done" ? "done" : "", checks });
   const approval = report.stopped === "needs a yes" ? ownerApproval(worked, worked.goal, report.blocker || "This step cannot be undone.", report.steps.find((step) => step.state !== "done")?.text || "") : {};
-  return { task: worked, report, path, picked, claim, ...approval, skills: taskSkillPicks(worked, { registry, root, repo, surface, now }) };
+  return { task: worked, report, path, picked, claim, todo, ...approval, skills: taskSkillPicks(worked, { registry, root, repo, surface, now }) };
 }
 
 /**
@@ -192,6 +204,7 @@ export function reportLines(result) {
   const lines = [];
   if (!report) return [result.waiting || askLine(task.goal)];
   lines.push(`goal: ${report.goal}`);
+  if (result.todo?.summary) lines.push(`todos: ${result.todo.summary}`);
   report.steps.forEach((step, index) => {
     if (step.state === "done") {
       lines.push(`${index + 1}. ${step.text} — passed${step.tries > 1 ? ` on try ${step.tries}` : ""}`);
