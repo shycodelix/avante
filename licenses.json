@@ -1451,6 +1451,36 @@
       "paths": [
         "vendor/night-street/"
       ]
+    },
+    {
+      "id": "planning-with-files",
+      "name": "planning-with-files skill",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/OthmanAdi/planning-with-files/blob/c4f7d19c38c5459c7e37c4ac66399a403963338a/LICENSE",
+      "source": "https://github.com/OthmanAdi/planning-with-files",
+      "copyright": "Ahmad Adi",
+      "modified": false,
+      "added": "2026-12-22",
+      "note": "Component-scoped whole skill directory at commit c4f7d19c38c5459c7e37c4ac66399a403963338a in vendor/planning-with-files with MIT LICENSE and AVANTE-PROVENANCE.md. Adapted as a plan-file contract; no file copied into MIT source (R-227).",
+      "paths": [
+        "vendor/planning-with-files/"
+      ]
+    },
+    {
+      "id": "design-studio-template",
+      "name": "Onda design studio template (vanilla HTML)",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/8bsite/design-studio-website-template/blob/9ab7c430bccbbc3db721a62497d13d2de91d4320/LICENSE",
+      "source": "https://github.com/8bsite/design-studio-website-template",
+      "copyright": "8B",
+      "modified": false,
+      "added": "2026-12-22",
+      "note": "Component-scoped whole vanilla template files at commit 9ab7c430bccbbc3db721a62497d13d2de91d4320 in vendor/design-studio-template with MIT LICENSE, CREDITS.md and AVANTE-PROVENANCE.md. Patterns adapted, no asset or text copied into MIT source (R-228).",
+      "paths": [
+        "vendor/design-studio-template/"
+      ]
     }
   ]
 }

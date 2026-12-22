@@ -33,6 +33,7 @@ import { createFccSecretStore, fccSecretStorePath } from "./lib/fcc-secret-store
 import { chatSecretStorePath, createChatSecretFileStore } from "./lib/ava-chat-secrets.mjs";
 import { runBrowserCode } from "./ava-python-browser.mjs";
 import { NIGHT_DEFAULTS, applyNightCommand, parseNightCommand } from "../packages/avante-engine-sdk/src/night-runner.js";
+import { runSelfCheckCommand } from "../packages/avante-engine-sdk/src/self-check-command.js";
 import { createNightStore, replayLines } from "./lib/night-store.mjs";
 import { readEntryContext, readLessonBlock, runApprovalEntry, runLessonEntry, runRulesEntry } from "./lib/ava-entry.mjs";
 
@@ -110,6 +111,12 @@ function toolsFor({ gate, browser, secrets }) {
       return browser.run(code);
     },
   };
+}
+
+/** /selfcheck <manifest.json> [--out <dir>] on Telegram. Returns null for other text. */
+export async function selfCheckCommandReply({ text = "", root = ROOT } = {}) {
+  const result = await runSelfCheckCommand({ text, root, surface: "telegram" });
+  return result ? result.reply : null;
 }
 
 /** /pin, /night, /report and /replay on Telegram. Returns null for other text. */
@@ -199,6 +206,11 @@ export async function runTelegramBot({
       const message = update.message;
       if (!message) continue;
       const text = message.text === undefined ? "" : String(message.text);
+      const selfCheckReply = await selfCheckCommandReply({ text, root: ROOT });
+      if (selfCheckReply !== null) {
+        await bot.sendMessage({ chatId: message.chat?.id ?? message.chatId, text: chatSecrets.scrub(selfCheckReply), silent: false });
+        continue;
+      }
       const approvalReply = approvalCommandReply({ text, root: ROOT, day: new Date().toISOString().slice(0, 10) });
       if (approvalReply) {
         await bot.sendMessage({ chatId: message.chat?.id ?? message.chatId, text: chatSecrets.scrub(approvalReply.reply), silent: false });
