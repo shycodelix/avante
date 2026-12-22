@@ -862,6 +862,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-225 after verified Whisper caption timing (879f635)
 - close R-233..R-235 for 14:08 pass with pins and live checks (6f316f7)
 - close 12:51 swarm pass rows at 2875092 and record consumer pins (4a2e354)
 - record R-225 Whisper caption timing (18c1870)
@@ -1218,4 +1219,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1766 commits scanned -->
+<!-- 1767 commits scanned -->
