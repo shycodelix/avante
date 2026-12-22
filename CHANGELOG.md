@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- repair malformed tool-call JSON with jsonrepair and retry one transient local-lane failure with cockatiel (R-209, R-210) (161def3)
 - seed four curb menu boards with no extra draw call (R-204) (89417c4)
 - verify update installers with a pinned minisign key (R-182) (7031b61)
 - reuse provider-confirmed daily free-quota exhaustion until UTC reset (R-162) (65dbfd2)
@@ -281,6 +282,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3853965)
 - rebuild the avante engine (058f02c)
 - rebuild the avante engine (e216bb9)
 - rebuild the avante engine (9c98ff6)
@@ -820,6 +822,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- mark R-209 and R-210 done with fail-before/pass-after proof (aa6ef33)
 - close R-203..R-206, record vendor workflow cause and the 2026-12-22 07:02 pass (66402ac)
 - queue Kanda playable arcade coupe (R-207) (e8eae37)
 - correct R-181 engine line counts (5d403a0)
@@ -1156,4 +1159,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1688 commits scanned -->
+<!-- 1691 commits scanned -->
