@@ -162,6 +162,32 @@ export function streetMenuBoards(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, boards: Object.freeze(boards) });
 }
 
+/** R-238: road dressing cat's-eye studs along both lane edges. */
+export const ROAD_STUD_SLOTS = 8;
+export const ROAD_STUD_X = 1.55;
+const ROAD_STUD_Z = Object.freeze([-6.2, -4.4, -2.6, -0.8, 1.0, 2.8, 4.6, 6.4]);
+
+/**
+ * Seeded road cat's-eye studs. Each one is a flat box (original procedural
+ * geometry, CC0) that reuses the existing warm glow material, so the lane
+ * adds triangles only: no asset request, no new material and no extra draw.
+ */
+export function roadCatEyes(seed) {
+  const studs = [];
+  for (let slot = 0; slot < ROAD_STUD_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? 1 : -1;
+    const x = side * (ROAD_STUD_X + (seededValue(seed, slot, "stud.x") - 0.5) * 0.05);
+    const z = ROAD_STUD_Z[slot] + (seededValue(seed, slot, "stud.z") - 0.5) * 0.16;
+    const width = 0.1 + seededValue(seed, slot, "stud.w") * 0.02;
+    const depth = 0.16 + seededValue(seed, slot, "stud.d") * 0.03;
+    studs.push(Object.freeze({
+      slot, kind: "road-stud", side, x: +x.toFixed(4), y: 0.006, z: +z.toFixed(4),
+      width: +width.toFixed(4), height: 0.012, depth: +depth.toFixed(4), material: "warm",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, studs: Object.freeze(studs) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

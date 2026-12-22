@@ -13,11 +13,17 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+// R-239: whole MIT transliterate part stays in vendor/transliterate; no file
+// from it is copied into this MIT tree. Folding lets accented words match
+// queries typed without accents (Vietnamese, Polish, German and the rest).
+import transliterate from "../../../vendor/transliterate/index.js";
+
+const foldText = (text) => transliterate(String(text ?? "")).toLowerCase();
 
 const STOP_WORDS = new Set(["the", "and", "for", "with", "that", "this", "from", "into", "over", "then", "when", "what", "why", "how", "did", "does", "was", "were", "are", "you", "your", "his", "her", "its", "our", "not", "but", "all", "any", "can", "one", "two"]);
 
 function tokensOf(text) {
-  return [...new Set(String(text ?? "").toLowerCase().replace(/[^a-z0-9/._-]+/g, " ").split(/\s+/).filter((word) => word.length > 1 && !STOP_WORDS.has(word)))];
+  return [...new Set(foldText(text).replace(/[^a-z0-9/._-]+/g, " ").split(/\s+/).filter((word) => word.length > 1 && !STOP_WORDS.has(word)))];
 }
 
 /**
@@ -38,7 +44,7 @@ export function searchSessions(sessions = [], query = "", { limit = 10, secrets 
       if (!turn || typeof turn !== "object") continue;
       const raw = String(turn.text ?? turn.content ?? "");
       if (!raw) continue;
-      const haystack = raw.toLowerCase();
+      const haystack = foldText(raw);
       const hits = terms.filter((term) => haystack.includes(term));
       if (!hits.length) continue;
       const text = scrubSecrets(raw, secrets);
@@ -47,7 +53,7 @@ export function searchSessions(sessions = [], query = "", { limit = 10, secrets 
         day: String(turn.day ?? turn.date ?? ""),
         who: String(turn.who ?? turn.role ?? ""),
         text: text.slice(0, 400),
-        score: hits.length * 10 + (haystack.includes(String(query).toLowerCase().trim()) ? 5 : 0),
+        score: hits.length * 10 + (haystack.includes(foldText(query).trim()) ? 5 : 0),
       });
     }
   }
@@ -56,8 +62,7 @@ export function searchSessions(sessions = [], query = "", { limit = 10, secrets 
 }
 
 function slugOf(text) {
-  return String(text ?? "")
-    .toLowerCase()
+  return foldText(text)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .split("-")

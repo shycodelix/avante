@@ -70811,6 +70811,37 @@
       },
       "count": 7,
       "bytes": 283710
+    },
+    {
+      "name": "transliterate",
+      "folder": "vendor/transliterate",
+      "repo": "https://github.com/sindresorhus/transliterate",
+      "branch": "main",
+      "commit": "a35dc7a99c6ee7e1e3e14aa1e0f06bd059ad1290",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "date": "2026-12-22",
+      "note": "Whole MIT transliterate repository at pinned commit; applied by packages/avante-engine-sdk/src/ava-learning.js (R-239).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "a11decb54a773efb5ad544ca36cf7e82e104ec65288ef2380aa418680abf7d86",
+        ".github/workflows/main.yml": "a6c22f7f0a2860c796e05f0e7e2ee470eaa585e8950def81c924059dc1ba88e5",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "17e9102c136b6c020e024514594381aa41c289e9f7f7e3607bbda12e473f78e2",
+        "index.d.ts": "a1a3c1eb17fe9c617d3f54eb04b0920279334a38bd10c34a9cafc5d3a4dc5419",
+        "index.js": "cbd6d0ddec0f7560d842d982411a62dbf14c45531fee35eaf2d2196f451c1985",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "locale-replacements.js": "b042d6ffb3ce874fbf5e32f32371866334f02c54c0cc2206304710f628a04a45",
+        "package.json": "ce99f6e9503fe5020c6aafea70010ccadf57f0f7804417ce6e0b2d5b19d5ea41",
+        "readme.md": "ef9ca3c85daa27ad9d64b230c3c25c8b1a586c79536449cc1fe55d3e1375b8db",
+        "replacements.js": "b54b1864a7bb6795f5970191c603c3558ab93d126f549464b72425de823ca9b2",
+        "test.js": "1ab8faa1a4fa961b3a1e03322da7e535daa98bd73992d50c19622a915d5fd50c"
+      },
+      "count": 15,
+      "bytes": 157552
     }
   ]
 }

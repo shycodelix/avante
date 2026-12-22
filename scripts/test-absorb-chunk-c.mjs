@@ -61,7 +61,7 @@ function seeded(seed) {
 
 test("licence gate: chunk C URLs, full commits and pinned licences verify offline", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 110);
+  assert.equal(ABSORB_LINK_COUNT, 111);
   assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
   assert.match(ledger.brief, /R-128/);
   assert.match(ledger.brief, /chunk C, links 68–70/);
@@ -94,7 +94,11 @@ test("licence gate: chunk C URLs, full commits and pinned licences verify offlin
 
 test("whole vendor trees: Mirror, FishNet and godot-ci keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
+<<<<<<< HEAD
   assert.equal(vendorRegistry.repos.length, 55);
+=======
+  assert.equal(vendorRegistry.repos.length, 56);
+>>>>>>> 0d8067a03 (feat(engine): road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant)
   for (const [link, repo, commit, spdx, licenseFile, bytes, hash, name, count, totalBytes] of CHUNK) {
     const entry = vendorRegistry.repos.find((item) => item.name === name);
     const row = ledger.rows.find((item) => item.link === link);

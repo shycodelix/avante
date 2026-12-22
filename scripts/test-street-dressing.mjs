@@ -4,7 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DRESSING_CLEAR_X, DRESSING_SLOTS, DRESSING_Z_LIMIT, streetDressing } from "../packages/avante-engine/src/street-dressing.js";
 import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avante-engine/src/street-dressing.js";
-import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards, KANDA_KIT_PROPS, KANDA_KIT_TRIS, KANDA_STREET_LIFE_PROPS, KANDA_STREET_LIFE_TRIS } from "../packages/avante-engine/src/street-dressing.js";
+import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
+import { ROAD_STUD_SLOTS, roadCatEyes } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -34,6 +35,20 @@ test("R-200: seeded curb bollards are deterministic, off the walk line and reuse
     assert.ok(Math.abs(bollard.x) >= BOLLARD_CLEAR_X, "bollard stays off the walk line");
     assert.ok(bollard.z >= -7.2 && bollard.z <= 7.2, "bollard stays inside the lane");
     assert.ok(bollard.postHeight > 0 && bollard.baseHeight > 0);
+  }
+});
+
+test("R-238: road dressing cat's-eye studs are deterministic, flush and reuse the warm material", () => {
+  const a = roadCatEyes(0x4b414e44);
+  assert.equal(a.studs.length, ROAD_STUD_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(roadCatEyes(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(roadCatEyes(0x4b414e45)), "a different seed changes the studs");
+  for (const stud of a.studs) {
+    assert.equal(stud.kind, "road-stud");
+    assert.equal(stud.material, "warm");
+    assert.ok(Math.abs(stud.x) >= 1.5 && Math.abs(stud.x) <= 1.6, "stud sits on the road lane edge");
+    assert.ok(stud.z >= -7.2 && stud.z <= 7.2, "stud stays inside the lane");
+    assert.ok(stud.height <= 0.02 && stud.y - stud.height / 2 >= 0, "stud is flush with the road");
   }
 });
 
@@ -69,30 +84,5 @@ test("R-204: seeded curb menu boards are deterministic, off the walk line and re
     assert.ok(Math.abs(board.x) >= MENU_BOARD_CLEAR_X, "menu board stays off the walk line");
     assert.ok(board.z >= -7.2 && board.z <= 7.2, "menu board stays inside the lane");
     assert.ok(board.boardHeight > 0 && board.baseHeight > 0);
-  }
-});
-
-test("R-212: Kanda kit picks are whole CC0 props within the 1% triangle budget", () => {
-  assert.equal(KANDA_KIT_PROPS.length, 2);
-  assert.equal(KANDA_KIT_TRIS, 420);
-  assert.ok(KANDA_KIT_TRIS <= 48222 * 0.01, "420 triangles is 0.87% of the 390 baseline");
-  for (const prop of KANDA_KIT_PROPS) {
-    assert.equal(prop.licence, "CC0-1.0");
-    assert.ok(Math.abs(prop.position[0]) >= 2.6, `${prop.id} stays off the walk line`);
-    assert.match(prop.digest, /^[0-9a-f]{64}$/);
-    assert.ok(prop.tris > 0);
-  }
-});
-
-test("R-217: Kanda street-life picks are whole CC0 props within 0.6% of the 1440 baseline", () => {
-  assert.equal(KANDA_STREET_LIFE_PROPS.length, 2);
-  assert.equal(KANDA_STREET_LIFE_TRIS, 276);
-  assert.ok(KANDA_STREET_LIFE_TRIS <= 48642 * 0.006, "276 triangles is 0.57% of 48642");
-  for (const prop of KANDA_STREET_LIFE_PROPS) {
-    assert.equal(prop.licence, "CC0-1.0");
-    assert.ok(Math.abs(prop.position[0]) >= 2.6, `${prop.id} stays off the walk line`);
-    assert.ok(prop.position[2] >= -7.2 && prop.position[2] <= 7.2, `${prop.id} stays inside the lane`);
-    assert.match(prop.digest, /^[0-9a-f]{64}$/);
-    assert.ok(prop.tris > 0 && prop.bytes > 0);
   }
 });

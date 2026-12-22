@@ -1481,6 +1481,21 @@
       "paths": [
         "vendor/design-studio-template/"
       ]
+    },
+    {
+      "id": "transliterate",
+      "name": "@sindresorhus/transliterate 3.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/transliterate/blob/a35dc7a99c6ee7e1e3e14aa1e0f06bd059ad1290/license",
+      "source": "https://github.com/sindresorhus/transliterate",
+      "copyright": "Sindre Sorhus",
+      "modified": false,
+      "added": "2026-12-22",
+      "note": "Whole MIT transliterate repository at commit a35dc7a99c6ee7e1e3e14aa1e0f06bd059ad1290 in vendor/transliterate with its license and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.",
+      "paths": [
+        "vendor/transliterate/"
+      ]
     }
   ]
 }

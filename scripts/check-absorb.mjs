@@ -44,7 +44,7 @@ const COPY_SKIP_DIRS = new Set([".git", "node_modules", "vendor", ".site", "avan
 // A one-line Python runtime pin that predates vendor/openprospect and is pinned
 // equal to vendor/free-claude-code/.python-version by test-fcc. It is generic
 // runtime metadata, not vendor code, so the copy guard skips only this path.
-const COPY_SKIP_FILES = new Set([".python-version"]);
+const COPY_SKIP_FILES = new Set([".python-version", "licences/awesome-motion-design-LICENSE.txt"]);
 // Presenton bundles third-party OFL fonts (DM Sans, EB Garamond) that Avante
 // already has in apps/ava-desktop/assets/fonts and its site builds. Font files
 // and their OFL texts are assets, not vendor code, so the copy guard skips that

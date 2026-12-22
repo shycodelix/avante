@@ -71,7 +71,7 @@ function seeded(seed) {
 
 test("licence gate: chunk A URLs, full commits and pinned licences verify offline", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 110);
+  assert.equal(ABSORB_LINK_COUNT, 111);
   assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
   assert.match(ledger.brief, /creator discovery and analytics chunk A \(links 71–77/);
   assert.match(ledger.brief, /R-128 \(networking and Godot CI chunk C, links 68–70\)/);
@@ -106,7 +106,7 @@ test("licence gate: chunk A URLs, full commits and pinned licences verify offlin
   }
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
-  assert.match(generated, /- Links: 110/);
+  assert.match(generated, /- Links: 111/);
   // Helio is reference-only; keep all per-tree licence checks below.
   assert.match(generated, /^- Whole vendor trees: 36$/m);
   for (const item of CHUNK) {
@@ -117,7 +117,11 @@ test("licence gate: chunk A URLs, full commits and pinned licences verify offlin
 
 test("whole vendor trees: four MIT parts keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
+<<<<<<< HEAD
   assert.equal(vendorRegistry.repos.length, 55);
+=======
+  assert.equal(vendorRegistry.repos.length, 56);
+>>>>>>> 0d8067a03 (feat(engine): road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant)
   for (const item of VENDORED) {
     const entry = vendorRegistry.repos.find((repo) => repo.name === item.name);
     const row = ledger.rows.find((entryRow) => entryRow.link === item.link);
@@ -142,7 +146,11 @@ test("whole vendor trees: four MIT parts keep own licences, provenance and notic
     assert.equal(vendorRegistry.repos.some((entry) => entry.name === item.name || entry.repo.endsWith(`/${item.repo}`)), false);
     assert.equal(licences.entries.some((entry) => entry.source === `https://github.com/${item.repo}`), false);
   }
+<<<<<<< HEAD
   assert.equal(licences.entries.length, 102);
+=======
+  assert.equal(licences.entries.length, 103);
+>>>>>>> 0d8067a03 (feat(engine): road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant)
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   assert.deepEqual(verifyVendorRepos({ root: ROOT, registry: vendorRegistry }), []);
   assert.deepEqual(checkAbsorb(), []);

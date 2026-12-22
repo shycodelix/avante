@@ -90,7 +90,7 @@ function seeded(seed) {
 
 test("licence gate: chunk B URLs, commits and pinned licences verify offline", () => {
   validateAbsorbLedger(ledger);
-  assert.equal(ABSORB_LINK_COUNT, 110);
+  assert.equal(ABSORB_LINK_COUNT, 111);
   assert.equal(ledger.rows.length, ABSORB_LINK_COUNT);
   assert.match(ledger.brief, /growth-repo outreach and pipeline chunk B \(links 78–85/);
   assert.match(ledger.brief, /creator discovery and analytics chunk A \(links 71–77/);
@@ -134,7 +134,7 @@ test("licence gate: chunk B URLs, commits and pinned licences verify offline", (
 
   const generated = renderLedgerDoc(ledger);
   assert.equal(generated, readFileSync(join(ROOT, "docs/ABSORB-LEDGER.md"), "utf8"));
-  assert.match(generated, /- Links: 110/);
+  assert.match(generated, /- Links: 111/);
   // Helio is reference-only; keep all per-tree licence checks below.
   assert.match(generated, /^- Whole vendor trees: 36$/m);
   for (const repo of [TWENTY, ...VENDORED]) {
@@ -145,7 +145,11 @@ test("licence gate: chunk B URLs, commits and pinned licences verify offline", (
 
 test("whole vendor trees: seven MIT/Apache parts keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
+<<<<<<< HEAD
   assert.equal(vendorRegistry.repos.length, 55);
+=======
+  assert.equal(vendorRegistry.repos.length, 56);
+>>>>>>> 0d8067a03 (feat(engine): road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant)
   for (const item of VENDORED) {
     const entry = vendorRegistry.repos.find((repo) => repo.name === item.name);
     const row = ledger.rows.find((ledgerRow) => ledgerRow.link === item.link);
@@ -168,7 +172,11 @@ test("whole vendor trees: seven MIT/Apache parts keep own licences, provenance a
   }
   assert.equal(vendorRegistry.repos.some((entry) => entry.name === "twenty" || entry.repo.endsWith("/twenty")), false);
   assert.equal(licences.entries.some((entry) => entry.source === "https://github.com/twentyhq/twenty"), false);
+<<<<<<< HEAD
   assert.equal(licences.entries.length, 102);
+=======
+  assert.equal(licences.entries.length, 103);
+>>>>>>> 0d8067a03 (feat(engine): road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant)
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   for (const file of ["LICENCE.md", "LEGAL_NOTICE.md", "PRIVACY_NOTICE.md"]) {
     assert.ok(existsSync(join(ROOT, "vendor/openoutreach", file)), `openoutreach keeps ${file}`);

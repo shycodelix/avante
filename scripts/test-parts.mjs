@@ -64,11 +64,15 @@ const PARTS = [
   // The ten node suites are one command in `npm run check`; split in two so a
   // slow machine still finishes each half inside one command.
   { id: "node-a", command: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[0], args: node("test-pin-guard.mjs", "test-sources.mjs", "test-room-physics.mjs", "test-media-compute.mjs", "test-media-golden.mjs", "test-media-packages.mjs")[1] },
+<<<<<<< HEAD
   { id: "node-b", command: node("test-engine-golden.mjs", "test-kanda-practice-drive.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[0], args: node("test-engine-golden.mjs", "test-kanda-practice-drive.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[1] },
+=======
+  { id: "node-b", command: node("test-engine-golden.mjs", "test-kanda-practice-drive.mjs", "test-street-dressing.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[0], args: node("test-engine-golden.mjs", "test-kanda-practice-drive.mjs", "test-street-dressing.mjs", "test-sim.mjs", "test-ai-cli.mjs", "test-model.mjs", "test-plugins.mjs", "test-design.mjs", "test-bot.mjs", "test-bot-task.mjs")[1] },
+>>>>>>> 0d8067a03 (feat(engine): road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant)
   // The absorb pass: ledger, candidates, plugin manifests, shared skills router, panel, local whisper, game loop and OG cards.
   { id: "absorb", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-absorb.mjs", "scripts/test-absorb-chunk-a.mjs", "scripts/test-absorb-chunk-b.mjs", "scripts/test-absorb-chunk-c.mjs", "scripts/test-absorb-3d-audio.mjs", "scripts/test-absorb-creator-chunk-a.mjs", "scripts/test-absorb-outreach-chunk-b.mjs", "scripts/test-absorb-proposal-chunk-c.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-absorb-webdesign.mjs"] },
   // Piece 4: Hermes lessons — agent loop, Telegram bubbles/status/pin, full access, CDP browser, secrets, learning loop.
-  { id: "hermes", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-hermes.mjs", "scripts/test-ava-hermes-pass.mjs"] },
+  { id: "hermes", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-hermes.mjs", "scripts/test-ava-hermes-pass.mjs", "scripts/test-ava-transliterate.mjs", "scripts/test-ava-unknowns.mjs"] },
   // Piece 5: the local model lane and the picker: probe timeout, fallthrough, pinned model never swapped.
   { id: "local", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-local.mjs"] },
   // Piece 6: the night runner: mining/redaction, grill, lanes, checkpoints, never push/send/spend, dry run.

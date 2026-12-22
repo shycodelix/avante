@@ -425,6 +425,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 
 ## Code
 
+### @sindresorhus/transliterate 3.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/transliterate/blob/a35dc7a99c6ee7e1e3e14aa1e0f06bd059ad1290/license
+- Source: https://github.com/sindresorhus/transliterate
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole MIT transliterate repository at commit a35dc7a99c6ee7e1e3e14aa1e0f06bd059ad1290 in vendor/transliterate with its license and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
+
 ### abarichello/godot-ci
 
 - Licence: MIT

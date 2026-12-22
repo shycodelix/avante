@@ -52,7 +52,11 @@ function seeded(seed) {
 }
 
 test("all vendored trees match their pinned sha256 manifests and provenance", () => {
+<<<<<<< HEAD
   assert.equal(vendorRegistry.repos.length, 55);
+=======
+  assert.equal(vendorRegistry.repos.length, 56);
+>>>>>>> 0d8067a03 (feat(engine): road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant)
   assert.deepEqual(verifyVendorRepos(), []);
   for (const entry of vendorRegistry.repos) {
     assert.match(entry.commit, /^[0-9a-f]{40}$/);
