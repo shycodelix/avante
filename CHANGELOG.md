@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add isolated fixed-step practice drive (R-207) (fa00bd8)
 - R-211 TypeChat typed action, R-212 kit props, R-214 cu tokens vendor (306a4db)
 - repair malformed tool-call JSON with jsonrepair and retry one transient local-lane failure with cockatiel (R-209, R-210) (161def3)
 - seed four curb menu boards with no extra draw call (R-204) (89417c4)
@@ -138,6 +139,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- track compiled TypeChat dist/esm past upstream .gitignore (2f1ea12)
+- bound practice collision by the coupe silhouette (d0117ca)
 - update vendor count fixtures, inventory docs and counter greeting latch (R-206) (7e2b930)
 - keep component-scoped freebuff manifest out of whole-vendor workflow (R-206) (03a4010)
 - scope freebuff manifest to the four vendored component files (R-206) (a2739af)
@@ -283,6 +286,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (74abe67)
+- rebuild the avante engine (e7be37d)
+- rebuild the avante engine (8ae77f6)
 - rebuild the avante engine (beb4747)
 - rebuild the avante engine (fb430d8)
 - rebuild the avante engine (3853965)
@@ -825,6 +831,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- mark R-211..R-214 done; rebuild embedded (bc126c7)
+- claim R-207 by hosanna (532efa5)
 - mark R-209 and R-210 done with fail-before/pass-after proof (aa6ef33)
 - close R-203..R-206, record vendor workflow cause and the 2026-12-22 07:02 pass (66402ac)
 - queue Kanda playable arcade coupe (R-207) (e8eae37)
@@ -1162,4 +1170,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1695 commits scanned -->
+<!-- 1705 commits scanned -->
