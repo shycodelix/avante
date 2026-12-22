@@ -281,6 +281,10 @@ the live read, not an intention.
 | R-231 | Avante Esports absorbs Sheep match-centre and standings patterns | shycodelix/avanteesports | `src/lib/match-center.ts`, `tests/match-center.test.mjs` | `[x] 28750925819082ac73c51b9230c348e0e8397f5a 2026-12-22T06:04Z buffy | Claimed 2026-12-22 12:51 Manila pass; layout patterns only, existing data only, no copied assets/text or invented numbers. | — |
 | R-232 | Shy website absorbs yanxinzhang editorial choreography and index patterns | shycodelix/shycodelix-site | site `lib/editorial-index.js`, `scripts/test-editorial-index.mjs` | `[x] 28750925819082ac73c51b9230c348e0e8397f5a 2026-12-22T06:04Z buffy | Claimed 2026-12-22 12:51 Manila pass; layout, type hierarchy, index and micro-interaction patterns with motion on, native DPR, no reduced-motion path. | — |
 
+| R-233 | Wire editorial-index into visible Shy home and work index | shycodelix/shycodelix-site | `components/HomeView.js`, `app/work/WorkIndex.js`, `lib/editorial-index.js`, `scripts/test-editorial-wiring.mjs` | [~] buffy r233-editorial-wiring 2026-12-22T06:13Z | Claimed 2026-12-22 14:08 Manila pass; drive visible home editorial sections and work index order from module with fail-before/pass-after wiring test. | — |
+| R-234 | Wire match-center into visible Esports matches and match pages | shycodelix/avanteesports | `src/app/matches/page.tsx`, `src/app/matches/[id]/page.tsx`, `src/lib/match-center.ts`, `tests/match-center-wiring.test.mjs` | [~] buffy r234-matchcenter-wiring 2026-12-22T06:13Z | Claimed 2026-12-22 14:08 Manila pass; use match-center buckets/filter/counts in visible pages with fixture data and wiring test. | — |
+| R-235 | Prove 49-call lane and re-pin consumers to newest green engine | shycodelix/avante + shycodelix/shycodelix-site + shycodelix/avanteesports | lane harness, `engine.lock.json`, `public/avante/build.json` | [~] buffy r235-lane-pins 2026-12-22T06:13Z | Claimed 2026-12-22 14:08 Manila pass; measure 390/1440 draw calls and tris, run consumer checks, verify live hosts. | — |
+
 ## Next Queue
 
 Append new follow-ups here, newest last. A heartbeat picks the top `[ ]` row of
