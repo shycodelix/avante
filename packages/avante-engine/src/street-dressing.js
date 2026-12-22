@@ -214,6 +214,32 @@ export function afterlightGlints(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, glints: Object.freeze(glints) });
 }
 
+/** R-248 / Afterlight: small awning beads along the shopfront edge. */
+export const AFTERLIGHT_BEAD_SLOTS = 6;
+export const AFTERLIGHT_BEAD_X = 2.58;
+const AFTERLIGHT_BEAD_Z = Object.freeze([-6.1, -3.8, -1.5, 0.8, 3.1, 5.4]);
+
+/**
+ * Seeded Afterlight awning beads. Each bead is a small original procedural box
+ * (CC0) using the existing paper glow material, so Afterlight adds triangles
+ * only: no asset request, no new material and no extra draw.
+ */
+export function afterlightAwningBeads(seed) {
+  const beads = [];
+  for (let slot = 0; slot < AFTERLIGHT_BEAD_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_BEAD_X + (seededValue(seed, slot, "bead.x") - 0.5) * 0.05);
+    const z = AFTERLIGHT_BEAD_Z[slot] + (seededValue(seed, slot, "bead.z") - 0.5) * 0.16;
+    const width = 0.08 + seededValue(seed, slot, "bead.w") * 0.02;
+    const height = 0.07 + seededValue(seed, slot, "bead.h") * 0.02;
+    beads.push(Object.freeze({
+      slot, kind: "awning-bead", side, x: +x.toFixed(4), y: 2.55, z: +z.toFixed(4),
+      width: +width.toFixed(4), height: +height.toFixed(4), depth: 0.09, material: "paper",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, beads: Object.freeze(beads) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

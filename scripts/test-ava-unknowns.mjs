@@ -43,7 +43,7 @@ test("the first unknown item is closed by measured CI runner numbers", () => {
   assert.doesNotMatch(architecture, /Cold start and idle memory are \*\*not yet published\*\*/);
 });
 
-test("the consumer pin item is closed with both pins and the engine run id, three remain open", () => {
+test("the consumer pin item is closed with both pins and the engine run id, four remain open", () => {
   const items = parseUnknowns(readFileSync(new URL("../knowledge/UNKNOWN.md", import.meta.url), "utf8"));
   const pins = items.find((item) => item.text.startsWith("consumer pins"));
   assert.ok(pins, "consumer pin item exists");
@@ -53,8 +53,9 @@ test("the consumer pin item is closed with both pins and the engine run id, thre
   assert.match(pins.proof, /5caa1d8/, "proof names the esports commit");
   assert.match(pins.proof, /51030043218/, "proof names the engine run");
   const open = openUnknowns(items).map((item) => item.text);
-  assert.equal(open.length, 3, "three Andy-owned items stay open");
+  assert.equal(open.length, 4, "three Andy-owned items plus the workflow staging gap stay open");
   assert.ok(open.some((text) => text.startsWith("sponsor slot")));
   assert.ok(open.some((text) => text.startsWith("apple + android store accounts")));
   assert.ok(open.some((text) => text.startsWith("telegram summary")));
+  assert.ok(open.some((text) => text.startsWith("vendor-agents workflow staging gap")));
 });

@@ -17,7 +17,7 @@ import { resolve } from "node:path";
 import { renderReport } from "../../../vendor/agent-loop/src/report.mjs";
 import { runChecks } from "../../../vendor/agent-loop/src/verifier.mjs";
 import { claimOf } from "./ai-cli.js";
-import { runEvidenceCheck } from "./evidence-report.js";
+import { evidenceVerdict, runEvidenceCheck } from "./evidence-report.js";
 
 export const SELF_CHECK_MAX_ATTEMPTS = 2;
 
@@ -143,7 +143,14 @@ export async function runSelfCheck(manifest, {
   const markdown = renderReport(state);
   const checks = (last?.evidence.results || []).map((result) => ({ ...result }));
   const ran = checks.filter((check) => check.passed).map((check) => ({ name: check.name, ran: true }));
-  const claim = claimOf({ says: passed ? "done" : "", checks: ran });
+  const verdict = evidenceVerdict({
+    checks: checks.map((check) => ({
+      id: check.name,
+      status: check.passed ? "passed" : disallowed ? "disallowed" : "failed",
+    })),
+  });
+  const done = passed && verdict.done;
+  const claim = claimOf({ says: done ? "done" : "", checks: ran });
 
   const files = [];
   if (out) {
@@ -154,8 +161,9 @@ export async function runSelfCheck(manifest, {
     const saved = {
       schemaVersion: 1,
       task: manifest.task,
-      done: passed,
+      done,
       status,
+      verdict,
       attempts: attempts.length,
       limit,
       maxAttempts: limit,
@@ -170,8 +178,9 @@ export async function runSelfCheck(manifest, {
   }
 
   return {
-    ok: passed,
-    done: passed,
+    ok: done,
+    done,
+    verdict,
     status,
     disallowed,
     attempts: attempts.length,

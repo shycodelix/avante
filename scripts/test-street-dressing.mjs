@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { DRESSING_CLEAR_X, DRESSING_SLOTS, DRESSING_Z_LIMIT, streetDressing } from "../packages/avante-engine/src/street-dressing.js";
 import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avante-engine/src/street-dressing.js";
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
-import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints } from "../packages/avante-engine/src/street-dressing.js";
+import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -98,5 +98,19 @@ test("R-244: Afterlight curb glints are deterministic, flush and reuse the paper
     assert.ok(Math.abs(glint.x) >= 2.28 && Math.abs(glint.x) <= 2.4, "glint sits on the curb edge");
     assert.ok(glint.z >= -7.2 && glint.z <= 7.2, "glint stays inside the lane");
     assert.ok(glint.height <= 0.02 && glint.y - glint.height / 2 >= 0, "glint is flush with the road");
+  }
+});
+
+test("R-248: Afterlight awning beads are deterministic, on the shopfront edge and reuse the paper material", () => {
+  const a = afterlightAwningBeads(0x4b414e44);
+  assert.equal(a.beads.length, AFTERLIGHT_BEAD_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightAwningBeads(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightAwningBeads(0x4b414e45)), "a different seed changes the beads");
+  for (const bead of a.beads) {
+    assert.equal(bead.kind, "awning-bead");
+    assert.equal(bead.material, "paper");
+    assert.ok(Math.abs(bead.x) >= 2.54 && Math.abs(bead.x) <= 2.62, "bead sits on the awning edge");
+    assert.ok(bead.z >= -7.2 && bead.z <= 7.2, "bead stays inside the lane");
+    assert.ok(bead.y > 2.4 && bead.y < 2.7 && bead.height > 0 && bead.height <= 0.1, "bead hangs under the awning lip");
   }
 });
