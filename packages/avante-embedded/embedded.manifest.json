@@ -46,6 +46,7 @@
     "src/compaction.js": "00127edeabe68b2efae2b86de51a4862c5341b6eb4ad687a4bb0b9d2f1bb9139",
     "src/core.js": "6957e65bfd902c2fac0e22693b4931243992575672ad616bff042745e9e6c47e",
     "src/creator-tools.js": "706a7b610e10ad6b1586a4b7dc6d3931b877e80c942bbca25032dc3601e9ae81",
+    "src/earcut.js": "e6817026e210d8081efa6205c04b6a04bfef075d901841218fd1289313fa976d",
     "src/editor-shortcuts.js": "f6ad177ce02bd0e1ce3fe8a7be5ffcba44b4b8269646db69b121ad01d55dd43d",
     "src/editor-tools.js": "c0cea71f3881a1c3a3b4a0c5956326b4b01cbbf98745ddc72e3d5380c6db78b4",
     "src/edl.js": "dc3a0d8ce713f253d3e22bb0ec4a93ff8d098419c2b83f21a1297b7f488d9919",

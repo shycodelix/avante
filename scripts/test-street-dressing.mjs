@@ -6,7 +6,7 @@ import { DRESSING_CLEAR_X, DRESSING_SLOTS, DRESSING_Z_LIMIT, streetDressing } fr
 import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avante-engine/src/street-dressing.js";
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
-import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains } from "../packages/avante-engine/src/street-dressing.js";
+import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains, AFTERLIGHT_BOX_SLOTS, afterlightCurbBoxes } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -141,5 +141,20 @@ test("R-253: Afterlight awning clips are deterministic, batched into rail and of
     assert.equal(clip.material, "rail", "clips reuse the existing rail material");
     assert.ok(Math.abs(clip.x) >= 2.66, "clips stay off the walk line");
     assert.ok(clip.width > 0 && clip.height > 0 && clip.depth > 0);
+  }
+});
+
+test("R-265: Afterlight curb utility boxes are deterministic, off the walk line and batched into rail", () => {
+  const a = afterlightCurbBoxes(0x4b414e44);
+  assert.equal(a.boxes.length, AFTERLIGHT_BOX_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightCurbBoxes(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightCurbBoxes(0x4b414e45)), "a different seed changes the boxes");
+  for (const box of a.boxes) {
+    assert.equal(box.kind, "curb-box");
+    assert.equal(box.material, "rail");
+    assert.ok(Math.abs(box.x) - box.width / 2 >= 2.6, "box stays off the walk line");
+    assert.ok(box.z >= -7.2 && box.z <= 7.2, "box stays inside the lane");
+    assert.ok(box.height >= 0.14 && box.height <= 0.22, "box stays low on the curb");
+    assert.ok(Math.abs(box.y - box.height / 2) < 1e-4, "box sits on the road surface");
   }
 });

@@ -665,6 +665,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 005598a007e81664fcb8b017fae74f5dc2cd2253 under vendor/viral-scout. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.
 
+### earcut 3.3.0
+
+- Licence: ISC
+- Licence text: https://github.com/mapbox/earcut/blob/90f0e763296627bc61213999a7595b5ee0492144/LICENSE
+- Source: https://github.com/mapbox/earcut
+- Copyright: Mapbox
+- Modified: no
+- Added: 2026-12-22
+- Note: Whole ISC earcut repository at commit 90f0e763296627bc61213999a7595b5ee0492144 in vendor/earcut with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic polygon triangulation adapter for Kanda (R-262/R-264).
+
 ### eracle/OpenOutreach
 
 - Licence: Apache-2.0

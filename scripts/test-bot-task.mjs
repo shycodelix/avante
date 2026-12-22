@@ -230,3 +230,23 @@ test("bot-task run writes todo-plan files and reports the todo summary in the re
   assert.match(readFileSync(planPath, "utf8"), /- \[x\] #1 first step/);
   assert.match(reportLines(result).join("\n"), /todos: 2\/2 todos completed; next: none/);
 });
+
+test("a real bot run shows the plan files it wrote in its report", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "plans",
+    goal: "prove the written plan files are visible in a real bot run",
+    state: "open",
+    steps: [{ text: "run the check", check: "node build.good.mjs", state: "open" }],
+  };
+  writeTask(task, root);
+  const result = runTask(task, { root });
+  const plan = result.todo?.files?.["task_plan.md"];
+  assert.ok(plan && existsSync(plan), "runTask writes task_plan.md on disk");
+  const lines = reportLines(result);
+  const line = lines.find((entry) => entry.startsWith("plans: "));
+  assert.ok(line, `report lines show the written plan files: ${JSON.stringify(lines)}`);
+  for (const name of ["findings.md", "progress.md", "task_plan.md"]) {
+    assert.match(line, new RegExp(name.replace(".", "\\.")), `report line names ${name}`);
+  }
+});

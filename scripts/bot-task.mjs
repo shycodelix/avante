@@ -205,6 +205,10 @@ export function reportLines(result) {
   if (!report) return [result.waiting || askLine(task.goal)];
   lines.push(`goal: ${report.goal}`);
   if (result.todo?.summary) lines.push(`todos: ${result.todo.summary}`);
+  if (result.todo?.files) {
+    const names = Object.keys(result.todo.files).sort();
+    if (names.length) lines.push(`plans: ${names.join(", ")}`);
+  }
   if (Array.isArray(result.skills)) lines.push(skillsLine(result.skills));
   report.steps.forEach((step, index) => {
     if (step.state === "done") {

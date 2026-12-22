@@ -292,6 +292,34 @@ export function afterlightCurbDrains(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, drains: Object.freeze(drains) });
 }
 
+/** R-265 / Afterlight: four low curb utility boxes on the road edge. */
+export const AFTERLIGHT_BOX_SLOTS = 4;
+export const AFTERLIGHT_BOX_X = 2.74;
+const AFTERLIGHT_BOX_Z = Object.freeze([-6.35, -3.1, 0.4, 5.75]);
+
+/**
+ * Seeded Afterlight curb utility boxes. Each box is an original procedural
+ * block (CC0) using the existing rail material, set outside the walk line, so
+ * Afterlight adds triangles only: no asset request, no new material and no
+ * extra draw.
+ */
+export function afterlightCurbBoxes(seed) {
+  const boxes = [];
+  for (let slot = 0; slot < AFTERLIGHT_BOX_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_BOX_X + (seededValue(seed, slot, "box.x") - 0.5) * 0.04);
+    const z = AFTERLIGHT_BOX_Z[slot] + (seededValue(seed, slot, "box.z") - 0.5) * 0.18;
+    const width = 0.16 + seededValue(seed, slot, "box.w") * 0.04;
+    const height = 0.14 + seededValue(seed, slot, "box.h") * 0.08;
+    const depth = 0.28 + seededValue(seed, slot, "box.d") * 0.08;
+    boxes.push(Object.freeze({
+      slot, kind: "curb-box", side, x: +x.toFixed(4), y: +(height / 2).toFixed(4), z: +z.toFixed(4),
+      width: +width.toFixed(4), height: +height.toFixed(4), depth: +depth.toFixed(4), material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, boxes: Object.freeze(boxes) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";
