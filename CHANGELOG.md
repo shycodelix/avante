@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- R-215 agent-proof evidence reports and R-217 CC0 street-life props batched with no new draw calls (1e8406e)
 - R-211 TypeChat typed action, R-212 kit props, R-214 cu tokens vendor (306a4db)
 - repair malformed tool-call JSON with jsonrepair and retry one transient local-lane failure with cockatiel (R-209, R-210) (161def3)
 - seed four curb menu boards with no extra draw call (R-204) (89417c4)
@@ -285,6 +286,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e5e3734)
 - rebuild the avante engine (e0acd6a)
 - rebuild the avante engine (74abe67)
 - rebuild the avante engine (e7be37d)
@@ -1171,4 +1173,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1704 commits scanned -->
+<!-- 1706 commits scanned -->
