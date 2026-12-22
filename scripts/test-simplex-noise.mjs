@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdtempSync, mkdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -49,6 +49,9 @@ test("vendorRepo keeps a self-referential symlink without ELOOP and verifyRepo d
     mkdirSync(join(source, "examples", "node_modules"), { recursive: true });
     symlinkSync("../..", join(source, "examples", "node_modules", "simplex-noise"));
     symlinkSync("LICENSE", join(source, "LICENSE-LINK"));
+    mkdirSync(join(source, "real"), { recursive: true });
+    writeFileSync(join(source, "real", "item.txt"), "ordinary symlink target\n");
+    symlinkSync("real", join(source, "alias"));
     const entry = {
       name: "symlink-probe",
       folder: "vendor/symlink-probe",
@@ -64,6 +67,8 @@ test("vendorRepo keeps a self-referential symlink without ELOOP and verifyRepo d
     const next = vendorRepo({ root, entry, source });
     assert.equal(readlinkSync(join(root, entry.folder, "examples", "node_modules", "simplex-noise")), "../..");
     assert.equal(next.files["LICENSE-LINK"], sha256(licence), "a symlink to a real file hashes its bytes like the old manifest");
+    assert.equal(lstatSync(join(root, entry.folder, "alias")).isDirectory(), true, "an ordinary directory symlink is still copied through");
+    assert.equal(readFileSync(join(root, entry.folder, "alias", "item.txt"), "utf8"), "ordinary symlink target\n");
     assert.deepEqual(verifyRepo({ root, entry: next }), [], "a symlink loop inside the vendor folder verifies");
 
     const target = join(root, entry.folder, "examples", "node_modules", "simplex-noise");

@@ -16,9 +16,9 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { isCopyleftVendorLicence, isWholeVendorAbsorbLicence } from "../packages/avante-engine-sdk/src/absorb-ledger.js";
@@ -142,7 +142,35 @@ export function vendorRepo({ root = ROOT, entry, source, registry = null } = {})
   const target = join(root, entry.folder);
   rmSync(target, { recursive: true, force: true });
   mkdirSync(dirname(target), { recursive: true });
-  cpSync(source, target, { recursive: true, dereference: false, verbatimSymlinks: true, filter: (path) => basename(path) !== ".git" });
+  // Copy through ordinary symlinks as before, but keep a symlink that points to
+  // its own ancestor as a symlink: following it would recurse forever (ELOOP).
+  const keptLinks = [];
+  const sourceRoot = resolve(source);
+  const inside = (parent, child) => {
+    const rel = relative(parent, child);
+    return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
+  };
+  cpSync(source, target, {
+    recursive: true,
+    dereference: true,
+    filter: (path) => {
+      if (basename(path) === ".git") return false;
+      if (lstatSync(path).isSymbolicLink()) {
+        const link = readlinkSync(path);
+        const resolved = resolve(dirname(path), link);
+        if (inside(resolved, dirname(path))) {
+          keptLinks.push({ rel: relative(source, path), link });
+          return false;
+        }
+      }
+      return true;
+    },
+  });
+  for (const { rel, link } of keptLinks) {
+    const dest = join(target, rel);
+    mkdirSync(dirname(dest), { recursive: true });
+    symlinkSync(link, dest);
+  }
   const licencePath = join(target, entry.licenseFile);
   if (!existsSync(licencePath)) throw new Error(`vendor-agents: ${entry.name} has no ${entry.licenseFile}`);
   const licenceHash = sha256(readFileSync(licencePath));

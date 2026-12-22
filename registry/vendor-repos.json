@@ -72124,7 +72124,7 @@
       "licenseFile": "LICENSE",
       "licenseSha256": "01951c4f7d8e7ce92540c4f575a2aec39738b39d25a06a96059d82ed83fb594e",
       "date": "2026-12-22",
-      "note": "Whole MIT simplex-noise.js repository. Dependency-free deterministic simplex noise; adapter for Kanda street and lighting noise (R-256).",
+      "note": "Whole MIT simplex-noise.js repository. Dependency-free deterministic simplex noise; adapter packages/avante-engine-sdk/src/simplex-noise.js; test scripts/test-simplex-noise.mjs (R-256/R-258).",
       "files": {
         ".devcontainer/Dockerfile": "4351a755b85eb93f87c95268a6d9974819b7634eeacf0aef6ba262cc46bf208a",
         ".devcontainer/devcontainer.json": "ad92b376391fbab75c449f7aa93f9133338f977fd47aa6389a7c4337370b47b1",
