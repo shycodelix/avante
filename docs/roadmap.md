@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-22T00:19Z — R-208 done — last commit `ab144f0fd`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-21T18:53Z — finished R-195, signed reverse steering verified in Engine and Shy artifact — Avante merge `2cb721d0`
+- `hosanna` — last seen 2026-12-22T02:24Z — claimed R-207, first original drivable coupe and practice loop — baseline `306a4db1`
 
 ## Swarm pass 2026-12-19 (done)
 
@@ -1564,7 +1564,7 @@ R-191 closed in engine `f8ac8faaf` (caption receipts need export evidence; 30/30
 - **R-201 — Wet-road turn scrub.** Done by buffy: site `lib/world/vehicles.js` scrubs `WET_TURN_SCRUB=0.08` of speed while steering on a wet road; dry turns and wet straights keep exact numbers. `scripts/test-world-vehicles.mjs` INV10 fails before (wet turn 16.589 == dry 16.589) and passes after (11/11). INV1-INV9 guard the rest. R-195 untouched. No speed target.
 - **R-202 — Absorbed ascii-magic-art part applied to Image Lab.** Done by buffy: MIT `kailashsr38/ascii-magic-art` pin `b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1`, runtime `glyphs.js` copied with LICENSE and AVANTE-PROVENANCE into site `vendor/ascii-magic-art`; `lib/ascii-look.js` adapter and Image Lab ASCII Look selector; `scripts/test-ascii-look.mjs` 3/3 pass. No vendor code copied into MIT source; nudge unchanged and free of paid lanes.
 
-## R-207 — Kanda first drivable arcade coupe (pending)
+## R-207 — Kanda first drivable arcade coupe (claimed by Hosanna)
 
 One fictional coupe on an opt-in Kanda practice loop, using Avante’s fixed-step vehicle solver. Use Wangan Midnight Maximum Tune 6RR as a feel reference only: strong straight-line pull, predictable high-speed steering, recoverable slides and a power-versus-grip tuning choice. Independently author the name, silhouette, tuning, track and audio; no extracted or renamed source assets, source code or tuning tables. Verify desktop/touch entry, driving, restart, and exact return; exercise signed reverse, collision and equal-tick replay. Leave Lantern Lane and R-204/R-205 files untouched; no speed target.
 
