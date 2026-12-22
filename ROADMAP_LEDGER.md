@@ -271,6 +271,7 @@ the live read, not an intention.
 | R-221 | Shy site and esports case-study/editorial pattern: motion-commons scroll primitives | shycodelix/shycodelix-site + shycodelix/avanteesports + `RamezHany/motion-commons` | `docs/` (research) | `[~] buffy r221-research 2026-12-22T04:12Z` | Research claim for the 12:01 pass; findings and proof to follow. | — |
 | R-222 | Shy site and esports case-study/editorial pattern: design-studio website template | shycodelix/shycodelix-site + shycodelix/avanteesports + `8bsite/design-studio-website-template` | `docs/` (research) | `[~] buffy r222-research 2026-12-22T04:12Z` | Research claim for the 12:01 pass; findings and proof to follow. | — |
 | R-223 | Kanda crowd behaviour with zero new draw calls | shycodelix/avante + shycodelix/shycodelix-site | `vendor/` (candidate), `packages/avante-engine/src/`, site `lib/penthouse/` | `[~] buffy r223-crowd 2026-12-22T04:12Z` | Claimed 2026-12-22 12:01 Manila pass; adopt a free zero-draw crowd source or record a dead end with reason. | — |
+| R-224 | Kanda Afterlight six-room night interiors | shycodelix/avante + shycodelix/shycodelix-site | Skyhouse interiors | `[ ]` | Original Blender furniture, lighting and material passes starting in the bedroom. Reuse R-208, preserve routes, controls and the lounge floor. Verify matched views and optional-load failure. | — |
 
 ## Next Queue
 
