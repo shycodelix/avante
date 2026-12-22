@@ -168,7 +168,7 @@ test("whole vendor trees: seven MIT/Apache parts keep own licences, provenance a
   }
   assert.equal(vendorRegistry.repos.some((entry) => entry.name === "twenty" || entry.repo.endsWith("/twenty")), false);
   assert.equal(licences.entries.some((entry) => entry.source === "https://github.com/twentyhq/twenty"), false);
-  assert.equal(licences.entries.length, 103);
+  assert.equal(licences.entries.length, 104);
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   for (const file of ["LICENCE.md", "LEGAL_NOTICE.md", "PRIVACY_NOTICE.md"]) {
     assert.ok(existsSync(join(ROOT, "vendor/openoutreach", file)), `openoutreach keeps ${file}`);

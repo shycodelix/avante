@@ -168,7 +168,7 @@ test("whole vendor trees: six MIT/Apache parts keep own licences, provenance and
     ]);
     assert.ok(existsSync(join(ROOT, entry.folder, ".gitignore")), `${item.name} keeps its upstream .gitignore`);
   }
-  assert.equal(licences.entries.length, 103);
+  assert.equal(licences.entries.length, 104);
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   for (const file of ["LICENSE", "NOTICE", "servers/fastapi/LICENSE"]) {
     assert.ok(existsSync(join(ROOT, "vendor/presenton", file)), `presenton keeps ${file}`);
