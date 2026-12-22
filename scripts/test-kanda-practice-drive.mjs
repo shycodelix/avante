@@ -51,11 +51,13 @@ test("the wall plan stops the car at both ends of the practice loop", () => {
   const drive = createPracticeDrive();
   const { minZ, maxZ } = PRACTICE_TRACK.bounds;
   assert.equal(PRACTICE_TRACK.walls.length, 5);
+  // The coupe body including bevels fits inside a 2.45 m radius.
+  assert.equal(PRACTICE_TRACK.carRadius, 2.45);
   const forward = run(drive, 2400, { throttle: 1 });
-  assert.ok(forward.z >= minZ + 1.05 - 1e-8 && forward.z < minZ + 1.1);
+  assert.ok(forward.z >= minZ + 2.45 - 1e-8 && forward.z < minZ + 2.5);
   drive.restart();
   const reverse = run(drive, 1800, { brake: 1 });
-  assert.ok(reverse.z <= maxZ - 1.05 + 1e-8 && reverse.z > maxZ - 1.1);
+  assert.ok(reverse.z <= maxZ - 2.45 + 1e-8 && reverse.z > maxZ - 2.5);
 });
 
 test("invalid control samples cannot poison the fixed-step session", () => {

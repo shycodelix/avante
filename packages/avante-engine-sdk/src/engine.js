@@ -1056,8 +1056,9 @@ export function tierOptions() {
 
 // Isolated vehicle simulation for the practice loop. The regular backend
 // selection and the public Wasm state layout stay unchanged.
-export function createPracticeVehicleSolver(seed, walls) {
+export function createPracticeVehicleSolver(seed, walls, radius) {
   const mirror = new Mirror(seed);
+  mirror.carRadius = radius;
   for (const wall of walls) mirror.spawnBox(wall.min, wall.max);
   mirror.setDriving(true);
   return {
