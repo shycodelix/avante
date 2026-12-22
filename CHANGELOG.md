@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor deepagentsjs todo adapter, evidence verdict, Afterlight glints; close pin UNKNOWN (17ddf50)
 - road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant (d64fc34)
 - expose self-check chat surfaces, promote plan/editorial parts, map Freebuff/Freemilk patterns and add Kanda seeds with stability gate (2875092)
 - bounded self-check and night-street haze, signage, wet look (7e45bc8)
@@ -299,6 +300,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (bb6750c)
 - rebuild the avante engine (e94f56b)
 - rebuild the avante engine (abac999)
 - rebuild the avante engine (b86d389)
@@ -1237,4 +1239,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1785 commits scanned -->
+<!-- 1787 commits scanned -->
