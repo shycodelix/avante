@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- road studs, transliterate absorb, Ava unknowns proof close, restore greet cycle invariant (d64fc34)
 - expose self-check chat surfaces, promote plan/editorial parts, map Freebuff/Freemilk patterns and add Kanda seeds with stability gate (2875092)
 - bounded self-check and night-street haze, signage, wet look (7e45bc8)
 - add original power and grip practice tunes (R-207) (8b64d79)
@@ -295,6 +296,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (dbf4962)
+- rebuild the avante engine (f047f3b)
 - rebuild the avante engine (543bfab)
 - rebuild the avante engine (5114edd)
 - rebuild the avante engine (582b929)
@@ -1122,6 +1125,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim 14:58 pass rows and record live layout proof in R-233 (585ae0f)
 - claim 14:58 pass rows and record live layout proof in R-233 (d2b6997)
 - vendor the four absorbed agent and skill repos at their pinned commits (caaf413)
 - claim 14:08 wiring and lane pass (89ee358)
@@ -1219,4 +1223,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1767 commits scanned -->
+<!-- 1771 commits scanned -->
