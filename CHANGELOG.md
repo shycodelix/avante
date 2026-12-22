@@ -904,6 +904,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-270 by hosanna (7a280e4)
 - queue R-270 Rive HUD evaluation (9f9a579)
 - restore closed consumer-pin format [skip ci] (6af5e63)
 - close R-252..R-255 and record final pins and workbench proof [skip ci] (9bb572d)
@@ -1283,4 +1284,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1833 commits scanned -->
+<!-- 1834 commits scanned -->
