@@ -313,6 +313,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (09e5e64)
 - rebuild the avante engine (787a428)
 - rebuild the avante engine (e5edc6b)
 - rebuild the avante engine (1b15255)
@@ -1148,6 +1149,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- update registry count to 62 for d3-path (5a2e465)
 - serialize export tests around the single-writer lock (6079556)
 - remove stale route guard import (d3a327c)
 - scope removed-lane check to active source, not vendor, patches or dropped-lane docs (f766b23)
@@ -1190,6 +1192,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (d8f4799)
 - claim R-256..R-261 for 20:23 Manila pass [skip ci] (f36dd17)
 - claim R-252..R-255 for 19:18 Manila pass [skip ci] (712c090)
 - claim pass rows, record motion-commons MIT licence, add ledger append guard (3b9abb3)
@@ -1295,4 +1298,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1850 commits scanned -->
+<!-- 1853 commits scanned -->
