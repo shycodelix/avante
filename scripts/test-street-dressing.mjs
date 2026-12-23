@@ -7,7 +7,7 @@ import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avan
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
 import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains, AFTERLIGHT_BOX_SLOTS, afterlightCurbBoxes } from "../packages/avante-engine/src/street-dressing.js";
-import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers, AFTERLIGHT_SEAM_SLOTS, afterlightCurbSeams, AFTERLIGHT_EDGE_CAP_SLOTS, afterlightCurbEdgeCaps, AFTERLIGHT_LID_SLOTS, afterlightCurbUtilityLids } from "../packages/avante-engine/src/street-dressing.js";
+import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers, AFTERLIGHT_SEAM_SLOTS, afterlightCurbSeams, AFTERLIGHT_EDGE_CAP_SLOTS, afterlightCurbEdgeCaps, AFTERLIGHT_LID_SLOTS, afterlightCurbUtilityLids, AFTERLIGHT_GAUGE_SLOTS, afterlightCurbGaugePlates } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -247,5 +247,20 @@ test("R-317: Afterlight curb utility lids are original CC0, deterministic, off t
     assert.ok(lid.z >= -7.0 && lid.z <= 7.0, "lid stays inside the lane");
     assert.ok(lid.width > 0 && lid.height > 0 && lid.depth > 0);
     assert.ok(lid.height <= 0.02 && Math.abs(lid.y - lid.height / 2) < 1e-9, "lid sits low on the road edge");
+  }
+});
+
+test("R-325: Afterlight curb gauge plates are original CC0, deterministic, off the walk line and batched into rail", () => {
+  const a = afterlightCurbGaugePlates(0x4b414e46);
+  assert.equal(a.plates.length, AFTERLIGHT_GAUGE_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightCurbGaugePlates(0x4b414e46)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightCurbGaugePlates(0x4b414e47)), "a different seed changes the plates");
+  for (const plate of a.plates) {
+    assert.equal(plate.kind, "curb-gauge-plate");
+    assert.equal(plate.material, "rail", "plates reuse the existing rail material");
+    assert.ok(Math.abs(plate.x) - plate.width / 2 >= 2.68, "plate stays off the walk line");
+    assert.ok(plate.z >= -7.0 && plate.z <= 7.0, "plate stays inside the lane");
+    assert.ok(plate.width > 0 && plate.height > 0 && plate.depth > 0);
+    assert.ok(plate.height <= 0.02 && Math.abs(plate.y - plate.height / 2) < 1e-9, "plate sits low on the road edge");
   }
 });

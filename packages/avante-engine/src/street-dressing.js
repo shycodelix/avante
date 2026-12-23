@@ -489,6 +489,35 @@ export function afterlightCurbUtilityLids(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, lids: Object.freeze(lids) });
 }
 
+
+/** R-325 / Afterlight: two small original curb gauge plates outside the walk line. */
+export const AFTERLIGHT_GAUGE_SLOTS = 2;
+export const AFTERLIGHT_GAUGE_X = 2.79;
+const AFTERLIGHT_GAUGE_Z = Object.freeze([-3.05, 3.65]);
+
+/**
+ * Seeded Afterlight curb gauge plates. Each plate is a small original
+ * procedural box (CC0) using the existing rail material, set outside the walk
+ * line, so it adds triangles only: no asset request, no new material and no
+ * extra draw.
+ */
+export function afterlightCurbGaugePlates(seed) {
+  const plates = [];
+  for (let slot = 0; slot < AFTERLIGHT_GAUGE_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_GAUGE_X + (seededValue(seed, slot, "gauge.x") - 0.5) * 0.03);
+    const z = AFTERLIGHT_GAUGE_Z[slot] + (seededValue(seed, slot, "gauge.z") - 0.5) * 0.12;
+    const width = +(0.1 + seededValue(seed, slot, "gauge.w") * 0.03).toFixed(4);
+    const height = +(0.01 + seededValue(seed, slot, "gauge.h") * 0.004).toFixed(4);
+    const depth = +(0.11 + seededValue(seed, slot, "gauge.d") * 0.03).toFixed(4);
+    plates.push(Object.freeze({
+      slot, kind: "curb-gauge-plate", side, x: +x.toFixed(4), y: +(height / 2).toFixed(5), z: +z.toFixed(4),
+      width, height, depth, material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, plates: Object.freeze(plates) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

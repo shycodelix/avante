@@ -1658,6 +1658,21 @@
       "paths": [
         "vendor/d3-ease/"
       ]
+    },
+    {
+      "id": "d3-color",
+      "name": "d3-color 3.1.1",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/d3/d3-color/blob/67b05a924a85e79016254dbbd5ddccc46f51edc6/LICENSE",
+      "source": "https://github.com/d3/d3-color",
+      "copyright": "Mike Bostock",
+      "modified": false,
+      "added": "2026-12-23",
+      "note": "Whole ISC d3-color repository at commit 67b05a924a85e79016254dbbd5ddccc46f51edc6 in vendor/d3-color with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic opaque colour normalizer for Kanda (R-322/R-324).",
+      "paths": [
+        "vendor/d3-color/"
+      ]
     }
   ]
 }

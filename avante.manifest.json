@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "2b297b926a7c961437f8d641c9c7a8fd2a95727a1e8720aff4d9d1ad55608399",
+    "sha256": "47fd83b912d63650ad8dd0ee14cd0fee6aa26b5ffc799b5262dd5ba46bf27509",
     "modules": [
       "index",
       "absorb-ledger",
@@ -144,6 +144,7 @@
       "captions",
       "cards",
       "chats",
+      "color",
       "compaction",
       "core",
       "creator-tools",

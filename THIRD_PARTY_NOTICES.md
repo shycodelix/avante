@@ -645,6 +645,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Component-scoped: upstream space, type and theme token abstracts at commit af17d371cd89ef79223bd705e732249529a77ef7 in vendor/cu with LICENCE.md and AVANTE-PROVENANCE.md; site cu-tokens.css read only by .ho-featured (R-214).
 
+### d3-color 3.1.1
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-color/blob/67b05a924a85e79016254dbbd5ddccc46f51edc6/LICENSE
+- Source: https://github.com/d3/d3-color
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC d3-color repository at commit 67b05a924a85e79016254dbbd5ddccc46f51edc6 in vendor/d3-color with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic opaque colour normalizer for Kanda (R-322/R-324).
+
 ### d3-ease 3.0.2
 
 - Licence: BSD-3-Clause
