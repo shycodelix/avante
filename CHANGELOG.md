@@ -1005,6 +1005,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-387 and claim R-401 (9b01985)
 - queue exact Ava roadmap status parser regression [skip ci] (45f22b3)
 - claim R-406 by hosanna (81d5229)
 - queue R-406 native local chat budget regression (13e1d5e)
@@ -1454,4 +1455,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2046 commits scanned -->
+<!-- 2047 commits scanned -->
