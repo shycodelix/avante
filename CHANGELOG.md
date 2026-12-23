@@ -175,6 +175,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep plan-only intent read-only and correlate exact receipt titles (89cf539)
 - count exact local chat tokens before generation (R-406) (2f852da)
 - run shared datasource validator in normal check gate (d401882)
 - boot raw WASM from instantiate result (R-403) (3df6770)
