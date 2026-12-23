@@ -1633,3 +1633,7 @@ impl eframe::App for AvaApp {
 #[cfg(test)]
 #[path = "export_flow.rs"]
 mod export_flow;
+
+#[cfg(test)]
+#[path = "local_chat_flow.rs"]
+mod local_chat_flow;
