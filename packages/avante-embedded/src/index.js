@@ -73,6 +73,7 @@ export * from "./asset-maps.js";
 export * from "./edl.js";
 export * from "./editor-shortcuts.js";
 export * from "./video-edit.js";
+export * from "./video-brief.js";
 export * from "./feeds.js";
 export * from "./ava-index.js";
 export * from "./lessons.js";

@@ -235,6 +235,68 @@ function diffCaptions(before, after, lines, changes) {
 }
 
 /**
+ * Validate source and timeline axes before a plan is applied. Diffing stays
+ * read-only and tolerant; apply/commit must reject inverted spans, spans past
+ * the supplied source duration, and inverted or past-duration timeline spans.
+ */
+export function validatePlan(plan, { sourceDuration = null, timelineDuration = null } = {}) {
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) {
+    throw new Error("edl: a plan must be a JSON object");
+  }
+  const view = normalizePlan(plan);
+  const sourceLimit = Number.isFinite(Number(sourceDuration)) && Number(sourceDuration) > 0 ? Number(sourceDuration) : null;
+  const timelineLimit = Number.isFinite(Number(timelineDuration)) && Number(timelineDuration) > 0 ? Number(timelineDuration) : null;
+  for (const cut of view.cuts) {
+    const start = cut.sourceIn;
+    const end = cut.sourceOut;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < 0) {
+      throw new Error(`edl: cut ${cut.index} has an invalid source span`);
+    }
+    if (start >= end) {
+      throw new Error(`edl: cut ${cut.index} has an inverted source span (${start} >= ${end})`);
+    }
+    if (sourceLimit !== null && end > sourceLimit + 1e-9) {
+      throw new Error(`edl: cut ${cut.index} source span ends at ${end}s past source duration ${sourceLimit}s`);
+    }
+  }
+  const rawList = Array.isArray(plan.clips) ? plan.clips : Array.isArray(plan.shots) ? plan.shots : Array.isArray(plan.cuts) ? plan.cuts : [];
+  rawList.forEach((raw, index) => {
+    const tIn = firstNumber(raw?.timelineIn, raw?.timelineStart, raw?.tlIn);
+    const tOut = firstNumber(raw?.timelineOut, raw?.timelineEnd, raw?.tlOut);
+    if (tIn === null && tOut === null) return;
+    if (tIn === null || tOut === null || tIn < 0 || tOut < 0 || tIn >= tOut) {
+      throw new Error(`edl: cut ${index + 1} has an invalid timeline span`);
+    }
+    if (timelineLimit !== null && tOut > timelineLimit + 1e-9) {
+      throw new Error(`edl: cut ${index + 1} timeline span ends at ${tOut}s past timeline duration ${timelineLimit}s`);
+    }
+  });
+  return { ok: true, kind: view.kind, cuts: view.cuts.length };
+}
+
+/** Store a stable thumbnail choice separately from volatile thumbnail output paths. */
+export function setThumbnailSelection(plan, { clipId, asset, sourceTime, timeAxis } = {}) {
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) {
+    throw new Error("edl: a plan must be a JSON object");
+  }
+  const clips = Array.isArray(plan.clips) ? plan.clips : Array.isArray(plan.shots) ? plan.shots : Array.isArray(plan.cuts) ? plan.cuts : [];
+  const index = clips.findIndex((clip, at) => String(clip?.id ?? at + 1) === String(clipId ?? ""));
+  if (index < 0) throw new Error(`edl: clip ${clipId ?? "(none)"} not found for thumbnail selection`);
+  if (timeAxis !== "source" && timeAxis !== "clip") {
+    throw new Error("edl: timeAxis must be explicitly source or clip");
+  }
+  const time = Number(sourceTime);
+  if (typeof asset !== "string" || !asset.trim()) throw new Error("edl: thumbnail selection needs a source asset");
+  if (!Number.isFinite(time) || time < 0) throw new Error("edl: thumbnail selection needs a non-negative sourceTime");
+  const next = clonePlan(plan);
+  const existing = Array.isArray(next.creative?.thumbnailSelections) ? next.creative.thumbnailSelections : [];
+  const selection = { clipId: String(clipId ?? index + 1), asset: asset.trim(), sourceTime: time, timeAxis };
+  const kept = existing.filter((entry) => String(entry?.clipId) !== selection.clipId);
+  next.creative = { ...(next.creative && typeof next.creative === "object" ? next.creative : {}), thumbnailSelections: [...kept, selection] };
+  return next;
+}
+
+/**
  * Diff two plan versions in plain lines. Returns counts and structured changes
  * too, so a screen can show just the lines it wants.
  */
@@ -382,7 +444,7 @@ function cloneEntry(entry) {
  * a no-op edit is not recorded, and the oldest step drops once `limit` is
  * reached. `undo()` / `redo()` restore the exact stored plan JSON.
  */
-export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state = null } = {}) {
+export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state = null, sourceDuration = null, timelineDuration = null } = {}) {
   const cap = Math.max(1, Math.trunc(Number(limit) || EDL_UNDO_LIMIT));
   let present = initial === null || initial === undefined ? null : clonePlan(initial);
   let undoStack = [];
@@ -440,6 +502,7 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
       if (!nextPlan || typeof nextPlan !== "object" || Array.isArray(nextPlan)) {
         throw new Error("edl: a plan must be a JSON object");
       }
+      validatePlan(nextPlan, { sourceDuration, timelineDuration });
       const name = cleanLabel(label);
       const next = clonePlan(nextPlan);
       if (present === null) {
@@ -472,7 +535,9 @@ export function createEdlHistory({ limit = EDL_UNDO_LIMIT, initial = null, state
       if (typeof mutate !== "function") throw new Error("edl: an edit function is required");
       const draft = clonePlan(present);
       const result = mutate(draft);
-      return history.commit(label, result && typeof result === "object" ? result : draft);
+      const next = result && typeof result === "object" ? result : draft;
+      validatePlan(next, { sourceDuration, timelineDuration });
+      return history.commit(label, next);
     },
 
     undo() {

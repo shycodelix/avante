@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- grounded creator briefs and draft/plan guards (a255a10)
 - original irreverent voice and truthful task reports (2c39f1a)
 - report pinned roadmap facts and use verified project lessons (d24d60f)
 - add offline evidence-backed creator strategy drafts (8fbec45)
@@ -342,6 +343,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f952ea8)
 - rebuild the avante engine (b0207c9)
 - rebuild the avante engine (aa93500)
 - rebuild the avante engine (b9d7141)
@@ -1460,4 +1462,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2053 commits scanned -->
+<!-- 2055 commits scanned -->
