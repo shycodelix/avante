@@ -338,6 +338,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a2baf31)
 - rebuild the avante engine (ddb8dbb)
 - rebuild the avante engine (29c2094)
 - rebuild the avante engine (a7b7e15)
@@ -991,6 +992,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-403 raw boot fix (6454066)
 - claim R-403 by hosanna (3bff4bb)
 - complete R-400 by hosanna with offline creator strategy proof (e384100)
 - record creator draft compatibility guard (78876d7)
@@ -1265,6 +1267,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce real raw WASM loader fallback (R-403) (259415a)
 - reproduce missing offline creator strategy brief (72ad976)
 - reproduce unverified local task completion (439f545)
 - verify AVA_OFFLINE in isolated composer and synchronize release note (7df32dc)
@@ -1312,6 +1315,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- regenerate raw wasm loader copy and digest (83b8dcb)
 - claim R-386 and R-389 for pass 31 (be17816)
 - record local task verification fix (beb5890)
 - rebuild caption mirror for R-383 (7b67b58)
@@ -1426,4 +1430,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2016 commits scanned -->
+<!-- 2022 commits scanned -->
