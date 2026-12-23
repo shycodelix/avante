@@ -22,6 +22,7 @@ journal, memory facts, watchers, secrets, logs, caches and downloaded updates.
 | `bin/ava-engine-sidecar` | Rust sidecar linking the repository's `avante-engine` and `ava-core`; speaks JSON on stdin/stdout (`serve`), answers `ping`, `caps`, `doctor`, `chat`, `remember`, `notes` | MIT |
 | `bin/ffmpeg` | static ffmpeg build (eugeneware/ffmpeg-static b6.1.1) | GPL-3.0-or-later |
 | `bin/llama-server` + libs | llama.cpp CPU server (b12977); weights are not shipped | MIT |
+| `bin/whisper-cli` (Linux x86_64 only) | CPU-only offline caption runtime from pinned whisper.cpp `c331e9ca`; no weights | MIT |
 | `fcc/python/` | CPython 3.12 runtime (python-build-standalone, no torch) | PSF-2.0 |
 | `fcc/site-packages/` | the locked FCC Python packages from `vendor/free-claude-code/uv.lock` (the unused desktop tray extras Pillow/pystray/pyobjc are pruned) | per-package, mostly MIT/Apache/BSD |
 | `fcc/src/free_claude_code/` | Free Claude Code source (AGPL-3.0-only), runs as its own process | AGPL-3.0-only |
@@ -43,6 +44,7 @@ journal, memory facts, watchers, secrets, logs, caches and downloaded updates.
   at the bundled source and site-packages, and `PATH` containing only bundled
   dirs. The free-only guard refuses any route whose tier is not `free` before a
   request is built.
+- **whisper-cli (Linux)**: `--doctor` runs the bundled binary's `--version` and checks its MIT notice and installer manifest. Captions require your own local GGML Whisper model and compatible audio (16 kHz PCM WAV works); the installer does not download models. This does not add a caption UI or a hosted service.
 - **ffmpeg**: checked by `--doctor` (`ffmpeg -version`) and available for media
   work; resolved only inside the install folder.
 - **llama-server**: started from Bots when a `.gguf` path is set; bundled

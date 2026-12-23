@@ -45,6 +45,11 @@ fn exe_suffix(os: &str) -> &'static str {
     }
 }
 
+const WHISPER_LINUX_ITEMS: [(&str, &str); 2] = [
+    ("whisper-cli", "bin/whisper-cli"),
+    ("whisper-licence", "licenses/whisper.cpp.LICENSE"),
+];
+
 /// Every runtime dependency the installer must carry. `os` is one of
 /// `linux`, `macos`, `windows`.
 pub fn requirements(os: &str) -> Vec<Requirement> {
@@ -64,7 +69,7 @@ pub fn requirements(os: &str) -> Vec<Requirement> {
     sidecar.sort();
     ffmpeg.sort();
     llama.sort();
-    vec![
+    let mut out = vec![
         Requirement { key: "engine-sidecar", candidates: sidecar, directory: false },
         Requirement { key: "ffmpeg", candidates: ffmpeg, directory: false },
         Requirement { key: "local-model-runner", candidates: llama, directory: false },
@@ -83,7 +88,13 @@ pub fn requirements(os: &str) -> Vec<Requirement> {
         Requirement { key: "font-label-licence", candidates: vec!["fonts/silkscreen-OFL.txt".into()], directory: false },
         Requirement { key: "notices", candidates: vec!["THIRD_PARTY_NOTICES.md".into()], directory: false },
         Requirement { key: "bundle-manifest", candidates: vec!["bundle.manifest.json".into()], directory: false },
-    ]
+    ];
+    if os == "linux" {
+        out.extend(WHISPER_LINUX_ITEMS.map(|(key, path)| Requirement {
+            key, candidates: vec![path.into()], directory: false,
+        }));
+    }
+    out
 }
 
 /// Find one requirement inside `root`, refusing any path that could leave it.
@@ -216,6 +227,13 @@ pub fn doctor_problems(resources: &Path, os: &str) -> Vec<String> {
             if manifest.platform != os {
                 problems.push(format!("bundle manifest is for {}, not {os}", manifest.platform));
             }
+            if os == "linux" {
+                for (_, path) in WHISPER_LINUX_ITEMS {
+                    if !manifest.files.iter().any(|item| item.required && item.path == path) {
+                        problems.push(format!("manifest: {path}: missing required entry"));
+                    }
+                }
+            }
             for problem in verify_manifest(resources, &manifest) {
                 problems.push(format!("manifest: {}: {}", problem.path, problem.reason));
             }
@@ -256,6 +274,30 @@ mod tests {
             let sidecar = requirements(os).into_iter().find(|r| r.key == "engine-sidecar").unwrap();
             assert!(sidecar.candidates[0].ends_with(&format!("ava-engine-sidecar{exe}")));
         }
+    }
+
+    #[test]
+    fn whisper_binary_and_licence_require_verified_linux_manifest_entries() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let files = [
+            ("bin/whisper-cli", "stub executable"),
+            ("licenses/whisper.cpp.LICENSE", "MIT fixture"),
+        ];
+        let manifest = make_manifest(root, &files);
+        let manifest_path = root.join("bundle.manifest.json");
+        for os in ["linux", "macos", "windows"] {
+            let paths: Vec<String> = requirements(os).into_iter().flat_map(|req| req.candidates).collect();
+            for (path, _) in files {
+                assert_eq!(paths.iter().any(|candidate| candidate == path), os == "linux");
+            }
+        }
+        fs::write(&manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+        assert!(!doctor_problems(root, "linux").iter().any(|p| p.contains("whisper")));
+        let mut missing = manifest;
+        missing.files[0].required = false;
+        fs::write(&manifest_path, serde_json::to_vec(&missing).unwrap()).unwrap();
+        assert!(doctor_problems(root, "linux").iter().any(|p| p == "manifest: bin/whisper-cli: missing required entry"));
     }
 
     #[test]

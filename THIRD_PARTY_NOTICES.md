@@ -775,6 +775,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-21
 - Note: Vendored whole at commit 5b62c7651d9e609a70ce6b9c27ec5f5278008008 in vendor/freemilk-bridge with its MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
 
+### ggml-org/whisper.cpp (Ava desktop Linux)
+
+- Licence: MIT
+- Licence text: https://raw.githubusercontent.com/ggml-org/whisper.cpp/c331e9ca30b539cb5104150cabd654b6d6cd011c/LICENSE
+- Source: https://github.com/ggml-org/whisper.cpp/tree/c331e9ca30b539cb5104150cabd654b6d6cd011c
+- Copyright: The ggml authors
+- Modified: no
+- Added: 2026-12-23
+- Note: Builds the pinned whisper-cli CPU executable for the Ava Linux x86_64 installer. The MIT notice travels with the executable; no models are included.
+
 ### godot_voxel
 
 - Licence: MIT

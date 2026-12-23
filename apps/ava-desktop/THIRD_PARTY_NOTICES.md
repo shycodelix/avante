@@ -12,6 +12,7 @@ clean machine needs no manual install.
 | FCC Python packages | MIT / Apache-2.0 / BSD / PSF-2.0 (see `fcc/site-packages/*.dist-info`) | `fcc/site-packages` | pypi, locked by `vendor/free-claude-code/uv.lock` |
 | FFmpeg static build | GPL-3.0-or-later (eugeneware/ffmpeg-static b6.1.1) | `bin/ffmpeg` | https://github.com/eugeneware/ffmpeg-static |
 | llama.cpp (`llama-server`) | MIT | `bin/llama-server` (+ its shared libs) | https://github.com/ggml-org/llama.cpp |
+| whisper.cpp (`whisper-cli`, Linux only) | MIT | `bin/whisper-cli`, `licenses/whisper.cpp.LICENSE` | https://github.com/ggml-org/whisper.cpp/tree/c331e9ca30b539cb5104150cabd654b6d6cd011c |
 | TLS root certificates | MPL-2.0 (Mozilla CA list via curl) | `certs/cacert.pem` | https://curl.se/ca/cacert.pem |
 | DM Sans | OFL-1.1 | `fonts/dm-sans-variable.ttf` + `fonts/dm-sans-OFL.txt` | https://fonts.google.com/specimen/DM+Sans |
 | Silkscreen | OFL-1.1 | `fonts/silkscreen.ttf` + `fonts/silkscreen-OFL.txt` | https://fonts.google.com/specimen/Silkscreen |
