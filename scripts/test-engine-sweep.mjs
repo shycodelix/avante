@@ -165,6 +165,7 @@ test("missing, malformed and unreachable raw wasm deliberately fall back to the 
   for (const [label, response] of [
     ["404", () => new Response(null, { status: 404 })],
     ["malformed bytes", () => new Response("not wasm")],
+    ["missing ABI", () => new Response(Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0))],
     ["offline", () => { throw new Error("offline"); }],
   ]) {
     const urls = [];
