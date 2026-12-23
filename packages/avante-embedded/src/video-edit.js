@@ -86,7 +86,7 @@ export function videoHelpText() {
   ].join("\n");
 }
 
-const DRAFT_INTENT_RE = /\b(?:only\s+a\s+draft|just\s+a\s+draft|draft\s+only|read[- ]only|no\s+export|do\s+not\s+export|don't\s+export|no\s+render|do\s+not\s+render|don't\s+render|no\s+queue|do\s+not\s+enqueue|don't\s+enqueue)\b/i;
+const DRAFT_INTENT_RE = /\b(?:only\s+(?:a\s+)?draft|just\s+(?:a\s+)?draft(?:\s+it)?|draft\s+(?:only|it\s+first)|plan\s+only|only\s+(?:a\s+)?plan|read[- ]only|no\s+(?:export|render(?:ing)?|queue|output|execution|processing)|without\s+render(?:ing)?|(?:do\s+not|don't|don’t|never)\s+(?:export|render|enqueue|execute|process)|(?:show|give|review)\s+(?:me\s+)?(?:the\s+)?(?:proposed\s+)?plan\s+first)\b/i;
 
 function isDraftIntent(text) {
   return DRAFT_INTENT_RE.test(String(text ?? ""));
@@ -325,7 +325,7 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
       const extra = Array.isArray(input.attachments) ? input.attachments : attachments;
       const source = typeof input.source === "string" ? input.source : "";
       const instruction = String(input.instruction ?? input.text ?? input.jobId ?? "").trim();
-      if (command !== "status" && command !== "cancel" && isDraftIntent(instruction)) {
+      if (command !== "status" && command !== "cancel" && (input.draft === true || input.intent === "draft" || isDraftIntent(instruction))) {
         return requestOf("draft", source, instruction, extra, command);
       }
       return requestOf(command, source, instruction, extra);
@@ -347,7 +347,7 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
   }
 
   const phrase = String(text);
-  const draft = isDraftIntent(phrase);
+  const draft = input?.draft === true || input?.intent === "draft" || isDraftIntent(phrase);
   let kind = "";
   let instruction = "";
   if (/^(?:please\s+|can you\s+|could you\s+)?(?:add|make)\s+(?:captions?|subtitles?)\b/i.test(phrase) || /^(?:please\s+)?caption\s+(?:this|the|it)\b/i.test(phrase)) {
@@ -359,7 +359,7 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
   } else if (/^(?:please\s+|can you\s+|could you\s+)?(?:edit|trim|cut)\s+(?:this|the|my|a)\s+(?:video|clip|reel|vod)\b/i.test(phrase)) {
     kind = "edit";
   }
-  if (!kind && draft && /\b(?:clip|video|plan|edit|export|reel|vod)\b/i.test(phrase)) kind = "clip";
+  if (!kind && draft && (/\b(?:clip|video|reel|vod|captions?|subtitles?)\b/i.test(phrase) || VIDEO_FILE_RE.test(firstAttachment(extra)) || VIDEO_FILE_RE.test(findSourceInText(phrase)))) kind = "clip";
   if (!kind) return null;
   const source = findSourceInText(phrase) || firstAttachment(extra);
   const stripped = source ? removeFirstSource(phrase, source) : phrase;
@@ -979,7 +979,7 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
   if (!request) return null;
   if (request.kind === "draft") {
     if (request.missingSource) {
-      return { ok: false, kind: "draft", draft: true, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE };
+      return { ok: false, kind: "draft", draft: true, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE, rendered: false, uploaded: false, posted: false, output: "", files: [], queueEntries: 0, draftPlan: null };
     }
     const draftId = draftIdFor(request);
     const draftPlan = planVideoJob({ ...request, kind: request.requestedKind }, { outDir: "draft" });
@@ -1096,7 +1096,7 @@ export async function cliVideoInvoke({ argv, queue, run = true } = {}) {
 /** `POST /api/video` body → the same request; returns a JSON-ready response. */
 export async function videoApiHandler({ body, queue, run = true } = {}) {
   const source = body && typeof body === "object" ? body : {};
-  const input = { text: String(source.text ?? ""), attachments: Array.isArray(source.attachments) ? source.attachments : [] };
+  const input = { text: String(source.text ?? ""), attachments: Array.isArray(source.attachments) ? source.attachments : [], draft: source.draft === true, intent: source.intent === "draft" ? "draft" : undefined };
   if (source.command) {
     input.command = source.command;
     input.source = source.source ?? "";
@@ -1122,6 +1122,7 @@ export async function videoApiHandler({ body, queue, run = true } = {}) {
       output: result.output || null,
       request: result.request,
       job: result.job || null,
+      ...(result.draft ? { draft: true, draftId: result.draftId || null, draftPlan: result.draftPlan || null, requestedKind: result.request?.requestedKind || null, rendered: false, uploaded: false, posted: false, queueEntries: 0, files: [] } : {}),
     },
   };
 }
