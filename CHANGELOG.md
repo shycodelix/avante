@@ -333,6 +333,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b37a086)
 - rebuild the avante engine (7729405)
 - rebuild the avante engine (e7835b7)
 - rebuild the avante engine (779a5e4)
@@ -971,6 +972,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue evidence-backed Ava creator strategy and Clipfarm briefs (7d9b64c)
+- queue Ava inner-loop verification before scaling automation (4069438)
+- release R-381 pending native smoke availability (fed8e6e)
 - queue staged Kanda physically based rendering pipeline (7acd447)
 - claim R-381 by hosanna (db9cc16)
 - restore R-381 pending macOS verification (67f5a0e)
@@ -1387,4 +1391,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1974 commits scanned -->
+<!-- 1978 commits scanned -->
