@@ -1024,6 +1024,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- coordinate Codex included-allowance hold (acf26c2)
 - checkpoint R-419 engine proof and release hosted verification (017666a)
 - correct R-407 site diff line counts (f2eacc2)
 - close R-407 roadmap counts and record R-418 CI (3af5a02)
@@ -1494,4 +1495,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2088 commits scanned -->
+<!-- 2089 commits scanned -->
