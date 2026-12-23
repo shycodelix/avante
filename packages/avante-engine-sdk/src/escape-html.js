@@ -1,7 +1,3 @@
-/* Pass 38: adapter for the whole vendored MIT escape-html part.
-   No vendor code enters Avante's MIT source tree. */
+/* Pass 38: adapter for the whole vendored MIT escape-html part; no vendor code in MIT source. */
 import escapeHtmlString from "../../../vendor/escape-html/index.js";
-
-export function escapeHtml(value) {
-  return escapeHtmlString(String(value ?? ""));
-}
+export const escapeHtml = (value) => escapeHtmlString(String(value ?? ""));
