@@ -1778,6 +1778,21 @@
       "paths": [
         "vendor/dequal/"
       ]
+    },
+    {
+      "id": "nanoid",
+      "name": "nanoid 6.0.2",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/ai/nanoid/blob/194748e3074ecf4252bde95afabf28141b83aade/LICENSE",
+      "source": "https://github.com/ai/nanoid",
+      "copyright": "Andrey Sitnik",
+      "modified": false,
+      "added": "2026-12-23",
+      "note": "Whole MIT nanoid repository at commit 194748e3074ecf4252bde95afabf28141b83aade in vendor/nanoid with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. URL-safe ID adapter for Ava/Kanda state and job identifiers (R-416/R-418).",
+      "paths": [
+        "vendor/nanoid/"
+      ]
     }
   ]
 }

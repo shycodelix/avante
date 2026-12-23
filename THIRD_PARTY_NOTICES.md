@@ -995,6 +995,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at e4af50fc46542dee861ab8ba667d33e9b55bfc00 under vendor/presentation-kit. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
 
+### nanoid 6.0.2
+
+- Licence: MIT
+- Licence text: https://github.com/ai/nanoid/blob/194748e3074ecf4252bde95afabf28141b83aade/LICENSE
+- Source: https://github.com/ai/nanoid
+- Copyright: Andrey Sitnik
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole MIT nanoid repository at commit 194748e3074ecf4252bde95afabf28141b83aade in vendor/nanoid with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. URL-safe ID adapter for Ava/Kanda state and job identifiers (R-416/R-418).
+
 ### night-street selected signage, haze and wet source
 
 - Licence: MIT
