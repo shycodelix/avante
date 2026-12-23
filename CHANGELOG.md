@@ -170,6 +170,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- count exact local chat tokens before generation (R-406) (2f852da)
 - run shared datasource validator in normal check gate (d401882)
 - boot raw WASM from instantiate result (R-403) (3df6770)
 - preserve ordinary draft-named research targets (a7c918f)

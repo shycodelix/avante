@@ -50,6 +50,16 @@ journal, memory facts, watchers, secrets, logs, caches and downloaded updates.
 - **llama-server**: started from Bots when a `.gguf` path is set; bundled
   binary and libs live next to it, with `LD_LIBRARY_PATH`/`DYLD_LIBRARY_PATH`
   set to the bundled bin dir.
+  Local Chat keeps one supervised, authenticated loopback slot with a 4096-token
+  requested context and reserves 1200 tokens for output. After the existing
+  runner identity check, it reads the actual slot size from `/props` and uses
+  the bundled [b12977 chat input token counter](https://github.com/ggml-org/llama.cpp/blob/b12977/tools/server/README.md#post-v1chatcompletionsinput_tokens-token-counting)
+  before generating. The counted HTTP body is the same one used for completion.
+  Rules and the current ask stay intact; up to four distinct candidates can
+  trim only optional whole notes/recent history without changing the journals.
+  A 64 KiB request cap bounds transport, not model tokens. Missing or invalid
+  preflight data, an undersized slot or overflow produces an honest saved-turn
+  error, with no generation or remote fallback. No weights are supplied.
 - **TLS roots**: read from `certs/cacert.pem` by the HTTP client and checked by
   `--doctor` (more than 50 CA certificates). No native TLS store is needed.
 - **Updates**: an installer and its `.minisig` asset are checked with
