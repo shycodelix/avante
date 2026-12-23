@@ -573,7 +573,7 @@ Hosanna implementation, Buffy recorded closure at 04:15Z; post-merge proof verif
 
 Files: `.github/workflows/ava-desktop.yml`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `apps/ava-desktop/THIRD_PARTY_NOTICES.md`, `apps/ava-desktop/crates/ava-core/src/bundle.rs`, `apps/ava-desktop/crates/ava-desktop/src/process.rs`, `apps/ava-desktop/docs/INSIDE.md`, `apps/ava-desktop/scripts/package-linux.sh`, `apps/ava-desktop/scripts/smoke-linux-container.sh`, `apps/ava-desktop/scripts/stage.sh`, `lib/licences.generated.js`, `licenses.json`, `scripts/test-absorb-creator-chunk-a.mjs`, `scripts/test-absorb-outreach-chunk-b.mjs`, `scripts/test-absorb-proposal-chunk-c.mjs`, `scripts/test-absorb-webdesign.mjs`, `scripts/test-ava-desktop-whisper.mjs`.
 
-## R-330 — Load Kanda’s private penthouse models on first use (pending)
+## R-330 — Load Kanda’s private penthouse models on first use (claimed by Hosanna)
 
 Pending; no claim. Baseline Shy `41d29fae15b6f5d92d053f2c28dd746ca9007005`: one idle foyer update drains all six room sets through two slots; three closed private room models total 872,480 raw bytes, not measured transfer. Defer bedroom, bath and Room 07 studio model requests until actual door-open intent or initial occupancy; do not change camera visibility, room geometry, assets, collision, input or R-208. Keep two slots, dedup and priority for occupied or opened rooms, direct Studio entry, failure/late disposal, bedroom fallback and PC. Prove fail-before/pass-after with a controlled loader and cold 390/1440 request traces plus matched after-load screenshots; check focus and route/interaction invariants. Report measured request counts, no device FPS or speed claim without evidence. No new dependencies or spend.
 
