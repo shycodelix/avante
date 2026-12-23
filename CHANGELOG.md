@@ -340,6 +340,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (2b1abf8)
 - rebuild the avante engine (d7492e0)
 - rebuild the avante engine (97b51b9)
 - rebuild the avante engine (af4dae7)
@@ -1000,6 +1001,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-387 by buffy p33 (eacd342)
 - close R-386, R-389 and R-404 guard slice (fef34df)
 - release R-405 pending external verification [skip ci] (3dd7e99)
 - claim R-405 by hosanna [skip ci] (445a471)
@@ -1445,4 +1447,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2037 commits scanned -->
+<!-- 2039 commits scanned -->
