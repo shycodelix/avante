@@ -526,3 +526,16 @@ test("a shell pipeline in a step check or fix survives parsing and render round 
   assert.equal(fixed.fix, "echo ok | head -1");
   assert.equal(fixed.note, "done");
 });
+
+test("a step pick survives stepFrom, renderTask and parseTask as a round trip", () => {
+  const step = stepFrom("write the docs file | check: node build.good.mjs | pick: docs/WATCH.md | note: small choice");
+  assert.equal(step.pick, "docs/WATCH.md", "stepFrom keeps the pick field");
+  assert.equal(step.note, "small choice");
+  const task = { id: "pick-round-trip", goal: "keep the pick on disk", state: "open", steps: [step] };
+  const parsed = parseTask(renderTask(task), "pick-round-trip");
+  assert.equal(parsed.steps[0].pick, "docs/WATCH.md", "task file round trip keeps the pick");
+  assert.equal(parsed.steps[0].check, "node build.good.mjs");
+  assert.equal(parsed.steps[0].note, "small choice");
+  const noPick = stepFrom("plain step | check: true");
+  assert.equal("pick" in noPick, false, "steps without a pick keep their existing shape");
+});

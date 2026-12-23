@@ -653,6 +653,33 @@ export function afterlightCurbTiePlates(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, plates: Object.freeze(plates) });
 }
 
+/** R-376 / Afterlight: two small original curb anchor shims outside the walk line. */
+export const AFTERLIGHT_ANCHOR_SHIM_SLOTS = 2;
+export const AFTERLIGHT_ANCHOR_SHIM_X = 2.8;
+const AFTERLIGHT_ANCHOR_SHIM_Z = Object.freeze([-2.75, 5.85]);
+
+/**
+ * Seeded Afterlight curb anchor shims. Each shim is a small original procedural
+ * box (CC0) using the existing rail material, set outside the walk line, so it
+ * adds triangles only: no asset request, no new material and no extra draw.
+ */
+export function afterlightCurbAnchorShims(seed) {
+  const shims = [];
+  for (let slot = 0; slot < AFTERLIGHT_ANCHOR_SHIM_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_ANCHOR_SHIM_X + (seededValue(seed, slot, "anchor-shim.x") - 0.5) * 0.03);
+    const z = AFTERLIGHT_ANCHOR_SHIM_Z[slot] + (seededValue(seed, slot, "anchor-shim.z") - 0.5) * 0.12;
+    const width = +(0.09 + seededValue(seed, slot, "anchor-shim.w") * 0.025).toFixed(4);
+    const height = +(0.012 + seededValue(seed, slot, "anchor-shim.h") * 0.004).toFixed(4);
+    const depth = +(0.09 + seededValue(seed, slot, "anchor-shim.d") * 0.03).toFixed(4);
+    shims.push(Object.freeze({
+      slot, kind: "curb-anchor-shim", side, x: +x.toFixed(4), y: +(height / 2).toFixed(5), z: +z.toFixed(4),
+      width, height, depth, material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, shims: Object.freeze(shims) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

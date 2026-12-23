@@ -1748,6 +1748,21 @@
       "paths": [
         "vendor/kdbush/"
       ]
+    },
+    {
+      "id": "point-geometry",
+      "name": "point-geometry 1.1.0",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/mapbox/point-geometry/blob/6e13572084dd07d5f038e6073985d1bffb2fee7d/LICENSE",
+      "source": "https://github.com/mapbox/point-geometry",
+      "copyright": "Mapbox",
+      "modified": false,
+      "added": "2026-12-23",
+      "note": "Whole ISC point-geometry repository at commit 6e13572084dd07d5f038e6073985d1bffb2fee7d in vendor/point-geometry with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. 2D point transform adapter for the engine lane (R-373/R-375).",
+      "paths": [
+        "vendor/point-geometry/"
+      ]
     }
   ]
 }

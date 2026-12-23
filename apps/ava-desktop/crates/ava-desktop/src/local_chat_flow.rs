@@ -144,6 +144,58 @@ mod loopback {
     }
 
     #[test]
+    fn actual_offline_env_keeps_keyed_fcc_disabled_and_local_composer_usable() {
+        // A separate test process avoids changing the environment of parallel
+        // tests; the same fixture exercises the real Send/Enter path there.
+        const CHILD: &str = "AVA_TEST_OFFLINE_CHILD_R381";
+        if std::env::var_os(CHILD).is_none() {
+            let output = Command::new(std::env::current_exe().unwrap())
+                .arg("app::local_chat_flow::loopback::actual_offline_env_keeps_keyed_fcc_disabled_and_local_composer_usable")
+                .arg("--exact")
+                .arg("--nocapture")
+                .env(CHILD, "1")
+                .env("AVA_OFFLINE", "1")
+                .env("OPENROUTER_API_KEY", "synthetic-test-only-key")
+                .output().unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            assert!(output.status.success() && stdout.contains("1 passed"), "subprocess: {stdout}\n{}", String::from_utf8_lossy(&output.stderr));
+            return;
+        }
+        assert!(process::remote_offline());
+        let (_dir, mut app) = test_app();
+        app.fcc = load_fcc().unwrap();
+        let route = app.fcc.routes.iter().find(|r| r.tier == "free" && r.provider_id == "openrouter").unwrap().clone();
+        process::save_fcc_key(&app.paths, &route.provider_id, "synthetic-test-only-key").unwrap();
+        app.settings.model_mode = "manual".into();
+        app.settings.manual_route = route.id.clone();
+        assert!(process::route_has_key(&app.fcc, &app.paths, &route));
+        let sentinel = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        sentinel.set_nonblocking(true).unwrap();
+        let port = sentinel.local_addr().unwrap().port();
+        app.fcc.service.port = port;
+        app.fcc.service.host = "127.0.0.1".into();
+        let ctx = egui::Context::default();
+        app.input = "keyed remote question".into();
+        app.send_current_input(&ctx);
+        assert!(app.pending.is_none());
+        assert_eq!(app.chat.transcript().len(), 2);
+        assert!(app.chat.transcript()[1].2.contains("AVA_OFFLINE disables remote FCC"));
+        app.start_fcc_now();
+        assert!(app.fcc_child.is_none());
+        assert!(process::prepare_chat_call(&app.fcc, &app.paths, &route.id, "system", "user").err().unwrap().contains("AVA_OFFLINE"));
+        let call = process::ChatCall {
+            url: format!("http://127.0.0.1:{port}/v1/chat/completions"),
+            headers: vec![],
+            body: serde_json::json!({}),
+        };
+        assert!(process::perform_chat_call(&call, &app.res).unwrap_err().contains("AVA_OFFLINE"));
+        assert!(matches!(sentinel.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock), "offline guard must not connect");
+        let (reply, posts) = exercise(Reply::Good);
+        assert_eq!(posts, 1);
+        assert_eq!(reply, "[local GGUF] local answer");
+    }
+
+    #[test]
     fn selected_local_composer_one_attributed_completion() {
         let (reply, posts) = exercise(Reply::Good);
         assert_eq!(posts, 1);
