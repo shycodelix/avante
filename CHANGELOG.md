@@ -333,6 +333,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e7835b7)
+- rebuild the avante engine (779a5e4)
 - rebuild the avante engine (14abef6)
 - rebuild the avante engine (0eeefef)
 - rebuild the avante engine (1cb6b43)
@@ -968,6 +970,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- restore R-381 pending macOS verification (67f5a0e)
 - claim R-382 for pass 30 (95f558e)
 - close R-380 and take over stale R-381 lock (ec5f994)
 - adopt bounded pre-write intent brief for Ava tasks (0a11b79)
@@ -1381,4 +1384,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1968 commits scanned -->
+<!-- 1971 commits scanned -->
