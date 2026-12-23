@@ -229,6 +229,8 @@ export function reportLines(result) {
   lines.push(`attempts: ${attempts}`);
   const unfinished = report.steps.filter((step) => step.state !== "done").length;
   lines.push(`unfinished: ${unfinished}`);
+  const failedSteps = report.steps.filter((step) => step.state !== "done" && (Number(step.tries) || 0) > 0).map((step) => step.text);
+  lines.push(`failed steps: ${failedSteps.length ? failedSteps.join(", ") : "none"}`);
   const next = report.steps.find((step) => step.state !== "done");
   lines.push(`next step: ${next ? next.text : "none"}`);
   const first = report.steps.find((step) => step.first);

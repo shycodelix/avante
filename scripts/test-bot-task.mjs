@@ -417,3 +417,32 @@ test("a real bot run names every retried step and a first-try run says none", ()
   const clean = reportLines(runTask(cleanTask, { root: cleanRoot }));
   assert.ok(clean.includes("retried steps: none"), `first-try run says none: ${JSON.stringify(clean)}`);
 });
+
+test("a real bot run names attempted failed steps and a clean run says none", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "failed-steps-summary",
+    goal: "prove the failed steps line in a real bot run",
+    state: "open",
+    steps: [
+      { text: "green check", check: "node build.good.mjs", state: "open" },
+      { text: "the broken step", check: "node missing.mjs", state: "open" },
+      { text: "later step", check: "node build.good.mjs", state: "open" },
+    ],
+  };
+  writeTask(task, root);
+  const stopped = reportLines(runTask(task, { root }));
+  assert.ok(stopped.includes("failed steps: the broken step"), `report names the attempted failed step: ${JSON.stringify(stopped)}`);
+  assert.equal(stopped.filter((line) => line.startsWith("failed steps: ")).length, 1, "one failed steps line only");
+  assert.ok(!stopped.find((line) => line.startsWith("failed steps: ")).includes("later step"), "unattempted later step is not called failed");
+  const cleanRoot = brokenRepo();
+  const cleanTask = {
+    id: "failed-steps-none",
+    goal: "prove a clean run has no failed steps",
+    state: "open",
+    steps: [{ text: "green check", check: "node build.good.mjs", state: "open" }],
+  };
+  writeTask(cleanTask, cleanRoot);
+  const clean = reportLines(runTask(cleanTask, { root: cleanRoot }));
+  assert.ok(clean.includes("failed steps: none"), `clean run says none: ${JSON.stringify(clean)}`);
+});

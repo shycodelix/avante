@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "c3a5882f79386e47185ba6db295e232370f059ab"
+    "commit": "7bbb772b98f78624d3abd75e6c70b4eefc6852cf"
   },
   "artifacts": {
     "raw": {
@@ -115,7 +115,7 @@
   },
   "sdk": {
     "path": "packages/avante-engine-sdk",
-    "sha256": "47fd83b912d63650ad8dd0ee14cd0fee6aa26b5ffc799b5262dd5ba46bf27509",
+    "sha256": "3ae059e84573c9a06d26766564d0669da3ac08583c10ec530dff1b2f25bf9302",
     "modules": [
       "index",
       "absorb-ledger",
@@ -148,6 +148,7 @@
       "compaction",
       "core",
       "creator-tools",
+      "dispatch",
       "earcut",
       "ease",
       "editor-shortcuts",

@@ -655,6 +655,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-23
 - Note: Whole ISC d3-color repository at commit 67b05a924a85e79016254dbbd5ddccc46f51edc6 in vendor/d3-color with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic opaque colour normalizer for Kanda (R-322/R-324).
 
+### d3-dispatch 3.0.2
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-dispatch/blob/3d7d734c26a09a7d97c566808f311201602c7267/LICENSE
+- Source: https://github.com/d3/d3-dispatch
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC d3-dispatch repository at commit 3d7d734c26a09a7d97c566808f311201602c7267 in vendor/d3-dispatch with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic event dispatcher adapter for Kanda (R-331/R-333).
+
 ### d3-ease 3.0.2
 
 - Licence: BSD-3-Clause

@@ -72693,6 +72693,37 @@
       },
       "count": 26,
       "bytes": 131283
+    },
+    {
+      "name": "d3-dispatch",
+      "repo": "https://github.com/d3/d3-dispatch",
+      "commit": "3d7d734c26a09a7d97c566808f311201602c7267",
+      "branch": "main",
+      "version": "3.0.2",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3",
+      "folder": "vendor/d3-dispatch",
+      "date": "2026-12-23",
+      "note": "Whole ISC d3-dispatch repository (3.0.2). Dependency-free; adapter packages/avante-engine-sdk/src/dispatch.js; test scripts/test-d3-dispatch.mjs (R-331/R-333).",
+      "files": {
+        ".github/workflows/publish.yml": "e7807dd72f26c364c0bee7b704f7bf6dd899ccaab97a32b4d3b4f3d14c25291e",
+        ".github/workflows/test.yml": "d02668439e52867b50f963db4e6db82df067b940352d5020b1ee1ae19b76c7fa",
+        ".gitignore": "55f06ccea8ba633ad70d56b6392a98e84a9edcd596ccad39133a8c951485e712",
+        "AVANTE-PROVENANCE.md": "3eeee3d8c454d317e322319efc1d5905d2180a754d054ec33f0fb2c32a2f7f40",
+        "LICENSE": "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3",
+        "README.md": "798818772c9c38cdafc93f596fedc7124faae005d69a676bcdf42773284d6397",
+        "eslint.config.js": "a64573672a087fab75f7be60454d1adedcbd2a564715fe7042d98c47fe2f2e35",
+        "package.json": "648ce3186a82305b56e51ec9f2913d7a741f9a8c8ae49c00c0f55484ae1c2afb",
+        "pnpm-lock.yaml": "738696cc45456568aa84a92d745178eda5c3797948af51c33a89a713400a1504",
+        "rollup.config.js": "967358f34ecddfa63decb0e243b46d19de1b36a3768ad6406f632bf86f5fadef",
+        "src/dispatch.js": "fea3eae79697792aea368c145c8bc073b8d370936553b64197219968f8919c06",
+        "src/index.js": "a7c286b3f6a04af34a5e5d197547fad4b62905c2a1d93a961184874481d87c78",
+        "test/dispatch-test.js": "f5d362b95a22fac4b872ed5ee2976ccdb5ee4b8d03f8bbaf157fc3a920e6345a",
+        "vitest.config.js": "df7c224cfec01ce671971779806507511236d9ecdf1366212d03aadecb0fa3c0"
+      },
+      "count": 14,
+      "bytes": 77461
     }
   ]
 }
