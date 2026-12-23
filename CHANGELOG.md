@@ -317,6 +317,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b933721)
 - rebuild the avante engine (99a9ac7)
 - rebuild the avante engine (2233782)
 - rebuild the avante engine (51d8434)
@@ -921,6 +922,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-180 by hosanna (b70f073)
 - close R-270 after verified Rive evaluation (9491060)
 - record the earcut manifest restamp and its fail-before (919f1d7)
 - record R-270 Rive runtime evaluation (c99fb9e)
@@ -1309,4 +1311,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1868 commits scanned -->
+<!-- 1872 commits scanned -->
