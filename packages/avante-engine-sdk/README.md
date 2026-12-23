@@ -172,3 +172,11 @@ Crops only: `reframeCrops` returns rectangles inside the source, never a scale,
 so an exported clip keeps the pixels it was shot at.
 
 `docs/MEDIA.md` is the longer version.
+
+## Timer adapter
+
+`timer.js` exposes the whole vendored ISC `d3-timer` 3.0.2 part at pin
+`9791611274aa7ab05f2a1015b27e4a0aa7181284` without copying vendor code into
+MIT source. `nowMs()` reads the clock; `startTimer(callback, delay, time)`
+schedules one real timer and rejects invalid callbacks, negative/non-finite
+delays and non-finite start times instead of coercing them.
