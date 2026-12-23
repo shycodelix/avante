@@ -130,3 +130,19 @@ test("R-419: actual project lessons retire the old local chat budget and retriev
   assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 })
     .some((hit) => hit.source.endsWith("#k-0029")), false);
 });
+
+test("R-422: Ava retrieves the free-lane discovery cap lesson with bounded evidence", () => {
+  const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
+  const docs = knowledgeDocsFromParts({ lessonsText });
+  const entry = docs.find(doc => doc.source.endsWith("#k-0031"));
+  assert.equal(entry?.verification, "verified");
+  assert.match(entry.text, /cap of two.*skip additional discovered candidates/);
+  assert.match(entry.text, /existing total hop and deadline budgets/);
+  assert.match(entry.text, /no live model benchmark/);
+  assert.match(entry.proof, /fcb80839ab1afe3f123c084746a1ea4a4c432c93/);
+  const index = buildKnowledgeIndex(docs);
+  const hits = searchKnowledge(index, "discovered free lane attempt cap preferred task-fit sorting", { limit: 4 });
+  assert.ok(hits.some(hit => hit.source.endsWith("#k-0031")));
+  assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 })
+    .some(hit => hit.source.endsWith("#k-0031")), false);
+});
