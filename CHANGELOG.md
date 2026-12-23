@@ -348,6 +348,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b2152a1)
 - rebuild the avante engine (b557469)
 - rebuild the avante engine (7e8c5f6)
 - rebuild the avante engine (f5b3d42)
@@ -1038,6 +1039,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record receipt safety changelog entry (cdcd88f)
 - claim R-421 by hosanna (3e0509d)
 - queue R-421 receipt safety and reconcile R-180 closure (34aa9df)
 - claim R-388 for pass 38 (dd4bee4)
@@ -1357,6 +1359,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- run shared work receipt regressions in normal CI (e793eab)
+- reconcile verified escape-html inventory gate on current master (86d836d)
 - prove real offline selfcheck and knowledge entry (R-420) (fc9ac58)
 - reproduce real raw WASM loader fallback (R-403) (259415a)
 - reproduce missing offline creator strategy brief (72ad976)
@@ -1522,4 +1526,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2116 commits scanned -->
+<!-- 2122 commits scanned -->
