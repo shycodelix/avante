@@ -15,7 +15,7 @@
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
 import { digest, tokens, utf8Length } from "./recall.js";
-import { parseLessons, staleAt } from "./knowledge.js";
+import { parseLessons, staleAt, verificationOf } from "./knowledge.js";
 import { approvedFeeds } from "./feeds.js";
 import { lessonState } from "./lessons.js";
 import { ANDREW_RULES_PATH, parseRulesFile, rulesBlock } from "./rules-file.js";
@@ -104,7 +104,7 @@ export function chunkMarkdown(text = "", { cap = INDEX_DOC_CAP } = {}) {
 const INDEX_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const cleanText = (text, secrets) => scrubSecrets(String(text ?? ""), secrets).replace(INDEX_EMAIL_RE, "[redacted]");
 
-function pushDoc(out, seen, { kind, source, title, text, day = "" }, secrets = []) {
+function pushDoc(out, seen, { kind, source, title, text, day = "", verification = "", proof = "", license = "", status = "", appliesTo = "" }, secrets = []) {
   const safeText = cleanText(text, secrets);
   if (!safeText.trim() || containsSecret(safeText, secrets)) return;
   const id = `${kind}-${digest(`${source}|${safeText}`)}`;
@@ -117,6 +117,11 @@ function pushDoc(out, seen, { kind, source, title, text, day = "" }, secrets = [
     title: clip(cleanText(title || source, secrets), 120),
     text: safeText,
     day: String(day || ""),
+    ...(verification ? { verification } : {}),
+    ...(proof ? { proof: cleanText(proof, secrets) } : {}),
+    ...(license ? { license: cleanText(license, secrets) } : {}),
+    ...(status ? { status: cleanText(status, secrets) } : {}),
+    ...(appliesTo ? { appliesTo: cleanText(appliesTo, secrets) } : {}),
   });
 }
 
@@ -155,23 +160,36 @@ export function knowledgeDocsFromParts({
 
   if (lessonsText) {
     for (const entry of parseLessons(lessonsText)) {
-      if (staleAt(entry).stale) continue;
+      const verification = verificationOf(entry);
+      if (verification === "stale" || verification === "unverified") continue;
       pushDoc(out, seen, {
         kind: "lesson",
         source: `knowledge/LESSONS.md#${entry.id}`,
         title: `${entry.id} — ${clip(entry.module, 60)}`,
-        text: `module: ${entry.module}\ntrap: ${entry.trap}\ncheck: ${entry.check}\nproof: ${entry.proof}`,
+        text: `module: ${entry.module}\ntrap: ${entry.trap}\ncheck: ${entry.check}\nproof: ${entry.proof}\nlicense: ${entry.license || "MIT"}\nstatus: ${verification === "partial" ? "partial" : "live"}\nverification: ${verification}`,
+        verification,
+        proof: entry.proof,
+        license: entry.license || "MIT",
+        status: verification === "partial" ? "partial" : "live",
+        appliesTo: entry.module,
       }, secrets);
     }
   }
   if (lessonsJournal) {
     for (const lesson of lessonState(lessonsJournal).lessons) {
+      if (lesson.stale || lesson.verification === "unverified") continue;
+      const verification = lesson.verification === "partial" ? "partial" : "verified";
       const parts = [
         `task: ${lesson.task || ""}`,
+        `verification: ${verification}`,
         lesson.asked ? `asked: ${lesson.asked}` : "",
         lesson.worked ? `worked: ${lesson.worked}` : "",
         lesson.failed ? `failed: ${lesson.failed}` : "",
         lesson.rule ? `rule: ${lesson.rule}` : "",
+        lesson.source ? `source: ${lesson.source}` : "",
+        lesson.proof ? `proof: ${lesson.proof}` : "",
+        lesson.license ? `license: ${lesson.license}` : "",
+        lesson.status ? `status: ${lesson.status}` : "",
       ].filter(Boolean).join("\n");
       pushDoc(out, seen, {
         kind: "lesson",
@@ -179,6 +197,11 @@ export function knowledgeDocsFromParts({
         title: `${lesson.id} — ${clip(lesson.task || "lesson", 70)}`,
         text: parts,
         day: lesson.day || "",
+        verification,
+        proof: lesson.proof,
+        license: lesson.license,
+        status: lesson.status,
+        appliesTo: lesson.appliesTo,
       }, secrets);
     }
   }
@@ -240,6 +263,11 @@ export function buildKnowledgeIndex(docs = [], { secrets = [] } = {}) {
       title,
       text,
       day: String(raw.day || ""),
+      ...(raw.verification ? { verification: String(raw.verification) } : {}),
+      ...(raw.proof ? { proof: String(raw.proof) } : {}),
+      ...(raw.license ? { license: String(raw.license) } : {}),
+      ...(raw.status ? { status: String(raw.status) } : {}),
+      ...(raw.appliesTo ? { appliesTo: String(raw.appliesTo) } : {}),
     });
     for (const [word, tf] of counts) {
       if (!postings.has(word)) postings.set(word, []);
@@ -311,6 +339,11 @@ export function searchKnowledge(index, query = "", { limit = 6, minScore = MIN_S
       text: clip(doc.text, 320),
       fullText: doc.text,
       day: doc.day,
+      ...(doc.verification ? { verification: doc.verification } : {}),
+      ...(doc.proof ? { proof: doc.proof } : {}),
+      ...(doc.license ? { license: doc.license } : {}),
+      ...(doc.status ? { status: doc.status } : {}),
+      ...(doc.appliesTo ? { appliesTo: doc.appliesTo } : {}),
       score,
     });
   }
@@ -353,8 +386,25 @@ export function answerQuestion({
       index: indexSummary(built),
     };
   }
-  const lines = hits.map((hit) => `${clip(hit.fullText, 240)} [source: ${hit.source}]`);
-  const sources = hits.map((hit) => ({ id: hit.id, kind: hit.kind, source: hit.source, title: hit.title, score: Number(hit.score.toFixed(4)) }));
+  const lines = hits.map((hit) => {
+    const label = hit.kind === "lesson"
+      ? hit.verification === "partial"
+        ? "Partial evidence (not complete) — "
+        : hit.verification === "verified" ? "Verified — " : ""
+      : "";
+    const meta = hit.kind === "lesson" && hit.verification
+      ? ` [proof: ${clip(hit.proof || "none", 100)}; license: ${clip(hit.license || "MIT", 40)}; verification: ${hit.verification}]`
+      : "";
+    return `${label}${clip(hit.fullText, 220)}${meta} [source: ${hit.source}]`;
+  });
+  const sources = hits.map((hit) => ({
+    id: hit.id, kind: hit.kind, source: hit.source, title: hit.title,
+    ...(hit.verification ? { verification: hit.verification } : {}),
+    ...(hit.proof ? { proof: hit.proof } : {}),
+    ...(hit.license ? { license: hit.license } : {}),
+    ...(hit.status ? { status: hit.status } : {}),
+    score: Number(hit.score.toFixed(4)),
+  }));
   return {
     ...base,
     ok: true,
@@ -386,6 +436,11 @@ export function indexToJson(index = {}) {
       title: doc.title,
       text: doc.text,
       day: doc.day,
+      ...(doc.verification ? { verification: doc.verification } : {}),
+      ...(doc.proof ? { proof: doc.proof } : {}),
+      ...(doc.license ? { license: doc.license } : {}),
+      ...(doc.status ? { status: doc.status } : {}),
+      ...(doc.appliesTo ? { appliesTo: doc.appliesTo } : {}),
     })),
   };
 }

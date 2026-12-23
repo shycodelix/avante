@@ -498,3 +498,33 @@ test("a greeting is a hello, not a task: no ack, no echo, no bit (Andy, 07:22)",
   assert.equal(task.split("\n")[0], "on it");
   assert.equal(task.includes("add the bench row please"), false);
 });
+
+test("R-386: roadmap and done-row questions are state questions, task commands are not", () => {
+  for (const q of ["What did Buffy ship today?", "Which roadmap items did Hosh complete?", "Show the roadmap"]) {
+    assert.equal(isStateQuestion(q), true, q);
+  }
+  for (const q of ["Update the Ava task parser", "How do I update Node.js?", "Fix the progress indicator"]) {
+    assert.equal(isStateQuestion(q), false, q);
+  }
+});
+
+test("R-386: the engine prompt carries current roadmap facts and states when unavailable", () => {
+  const roadmap = {
+    ok: true, sourceSha: "a".repeat(40), observedAt: "2026-12-23T16:00:00.000Z",
+    counts: { total: 3, done: 1, claimed: 1, pending: 1 },
+    owners: { buffy: { done: 1, claimed: 0, pending: 0, total: 1 }, hosanna: { done: 0, claimed: 1, pending: 0, total: 1 } },
+    doneIdsByOwner: [{ owner: "buffy", ids: ["R-405"] }], claimedIds: ["R-408 hosanna"], pendingIds: ["R-407"],
+  };
+  const context = contextFromSources({ head: "c2564eb", roadmap });
+  const brief = statusBrief(context);
+  assert.match(brief, new RegExp("a".repeat(40)));
+  assert.match(brief, /3 total — 1 done, 1 claimed, 1 pending/);
+  assert.match(brief, /R-405/);
+  assert.match(brief, /R-407/);
+  const prompt = botSystemPrompt(context);
+  assert.match(prompt, /cannot read the current state/i);
+  assert.match(prompt, /R-408 hosanna/);
+  const unavailable = statusBrief(contextFromSources({ roadmap: { ok: false, reason: "bad-pin" } }));
+  assert.match(unavailable, /Current roadmap state is unavailable \(bad-pin\)/);
+  assert.match(unavailable, /cannot claim current roadmap status from an older snapshot/i);
+});

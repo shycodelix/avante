@@ -584,7 +584,12 @@ impl AvaApp {
                 self.pending = Some(PendingChat { rx, day: day.into(), route_name: "local GGUF".into() });
             }
             Err(e) => {
-                let _ = self.chat.append_ava_reply(&format!("saved to your thread; {e}. No remote fallback."), day, false);
+                let reply = if e.starts_with("local chat input is over the local context budget") {
+                    format!("saved to your thread; {e}.")
+                } else {
+                    format!("saved to your thread; {e}. No remote fallback.")
+                };
+                let _ = self.chat.append_ava_reply(&reply, day, false);
                 self.toast(e);
             }
         }

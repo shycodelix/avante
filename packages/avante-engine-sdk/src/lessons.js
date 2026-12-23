@@ -68,6 +68,8 @@ export function lessonState(text = "") {
     if (record.op === "lesson") {
       if (byId.has(record.id)) continue;
       const learned = String(record.learned || record.rule || record.worked || record.asked || "");
+      const status = String(record.status || record.verification || "live").trim().toLowerCase();
+      const verification = status === "partial" ? "partial" : (status === "live" || status === "verified") ? "verified" : "unverified";
       const lesson = {
         id: record.id,
         day: String(record.day || ""),
@@ -80,6 +82,10 @@ export function lessonState(text = "") {
         learned,
         source: String(record.source || record.who || ""),
         appliesTo: String(record.appliesTo || record.task || ""),
+        proof: String(record.proof || ""),
+        license: String(record.license || "MIT"),
+        status,
+        verification,
         lastingRule: Boolean(record.lastingRule),
         stale: false,
         staleDay: "",
@@ -109,7 +115,7 @@ export function lessonState(text = "") {
 }
 
 export function lessonSignature(lesson = {}) {
-  return [lesson.task, lesson.asked, lesson.worked, lesson.failed, lesson.rule, lesson.learned, lesson.appliesTo]
+  return [lesson.source, lesson.task, lesson.asked, lesson.worked, lesson.failed, lesson.rule, lesson.learned, lesson.appliesTo]
     .map((part) => String(part || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim())
     .join("|");
 }
@@ -135,11 +141,15 @@ export function recordLesson(journalText = "", {
   appliesTo = "",
   day = "",
   who = "",
+  proof = "",
+  license = "MIT",
+  status = "live",
   lastingRule = false,
   secrets = [],
 } = {}) {
   const lessonTask = task || appliesTo;
   const what = learned || rule || worked || asked;
+  const cleanStatus = ["live", "verified", "partial", "unverified"].includes(String(status || "").toLowerCase()) ? String(status).toLowerCase() : "unverified";
   const entry = {
     task: cleanField(lessonTask, secrets),
     asked: cleanField(asked, secrets),
@@ -149,6 +159,9 @@ export function recordLesson(journalText = "", {
     learned: cleanField(what, secrets),
     source: cleanField(source || who || "unknown", secrets),
     appliesTo: cleanField(appliesTo || lessonTask, secrets),
+    proof: cleanField(proof, secrets),
+    license: cleanField(license || "MIT", secrets),
+    status: cleanStatus,
   };
   if (!entry.task && !entry.asked && !what) throw new Error("lessons: a lesson names the task or what was asked");
   if (!entry.learned && !entry.worked && !entry.failed && !entry.rule && !entry.asked) throw new Error("lessons: a lesson needs something learned");
@@ -208,15 +221,16 @@ export function lessonsForTask(journalOrLessons = "", task = "", { limit = 4, mi
   if (!query) return [];
   const state = typeof journalOrLessons === "string" ? lessonState(journalOrLessons) : null;
   const list = state ? state.live : (Array.isArray(journalOrLessons) ? journalOrLessons : []).filter((lesson) => lesson && !lesson.stale);
-  if (!list.length) return [];
-  const docs = list.map((lesson) => ({
+  const usable = list.filter((lesson) => lesson.verification !== "unverified");
+  if (!usable.length) return [];
+  const docs = usable.map((lesson) => ({
     id: lesson.id,
     kind: "lesson",
     label: [lesson.task, lesson.appliesTo, lesson.rule, lesson.learned].filter(Boolean).join(" "),
     text: [lesson.task, lesson.asked, lesson.worked, lesson.learned, lesson.failed, lesson.rule, lesson.appliesTo, lesson.source].filter(Boolean).join(" "),
   }));
   const hits = queryIndex(buildIndex(docs), query, { limit: Math.max(1, Math.trunc(Number(limit) || 4)), min });
-  const byId = new Map(list.map((lesson) => [lesson.id, lesson]));
+  const byId = new Map(usable.map((lesson) => [lesson.id, lesson]));
   return hits.map((hit) => ({ ...byId.get(hit.id), score: hit.score })).filter((lesson) => lesson.id);
 }
 
@@ -255,10 +269,15 @@ export function lessonBlock(lessonsOrJournal = "", { limit = LESSON_BLOCK_LIMIT,
   const tail = `\n${LESSON_BLOCK_CLOSE}`;
   const lines = [];
   for (const lesson of ranked) {
+    if (lesson.verification === "unverified") continue;
     const what = lesson.worked ? `worked: ${lesson.worked}` : lesson.failed ? `failed: ${lesson.failed}` : lesson.rule ? `rule: ${lesson.rule}` : lesson.learned || lesson.asked;
+    const caveat = lesson.verification === "partial" ? "partial evidence (not complete)" : "verified";
     const bits = [
       lesson.task ? `task: ${lesson.task}` : "",
+      caveat,
       what,
+      lesson.proof ? `proof: ${lesson.proof}` : "",
+      lesson.license ? `license: ${lesson.license}` : "",
       lesson.failed && lesson.worked ? `failed: ${lesson.failed}` : "",
       lesson.rule ? `rule: ${lesson.rule}` : "",
       lesson.source ? `from: ${lesson.source}` : "",

@@ -32,7 +32,7 @@ import { buildIndex, queryIndex } from "./recall.js";
 export const LESSONS_PATH = "knowledge/LESSONS.md";
 
 /** The fields every entry carries, in the order the file writes them. */
-export const FIELDS = ["module", "trap", "check", "proof", "status"];
+export const FIELDS = ["module", "trap", "check", "proof", "status", "license"];
 
 const HEADER = /^##\s+(k-\d{4,})\s*$/;
 const LIVE = /^live$/i;
@@ -52,7 +52,7 @@ export function parseLessons(text = "") {
     const head = raw.match(HEADER);
     if (head) {
       if (current) entries.push(current);
-      current = { id: head[1], module: "", trap: "", check: "", proof: "", status: "live" };
+      current = { id: head[1], module: "", trap: "", check: "", proof: "", status: "live", license: "" };
       continue;
     }
     if (!current) continue;
@@ -92,6 +92,15 @@ export function renderLessons(entries = [], { lead = "" } = {}) {
 export function staleAt(entry = {}) {
   const match = String(entry.status || "").match(STALE);
   return match ? { stale: true, commit: match[1] || "" } : { stale: false, commit: "" };
+}
+
+/** Verified facts may be stated plainly; partial stays a caveat; unverified is not used. */
+export function verificationOf(entry = {}) {
+  if (staleAt(entry).stale) return "stale";
+  const status = String(entry.status || "live").trim().toLowerCase();
+  if (status === "live" || status === "verified") return "verified";
+  if (status === "partial") return "partial";
+  return "unverified";
 }
 
 /** Whether the module an entry names covers a path: the same file, or a folder above it. */
@@ -152,7 +161,8 @@ export function mergeLesson(entries = [], lesson = {}) {
     trap: clean(lesson.trap),
     check: clean(lesson.check),
     proof: clean(lesson.proof),
-    status: "live",
+    status: clean(lesson.status) || "live",
+    license: clean(lesson.license),
   };
   if (!entry.module || !entry.trap || !entry.proof) {
     throw new Error("knowledge: a lesson needs a module, a trap and a proof");

@@ -1586,9 +1586,17 @@ export const BOT_PERSONA =
 /**
  * The questions that ask about the work itself rather than for code. Andy's
  * two from 00:08 are the fixtures: "are you doing the updates" and "is this
- * being worked on now". A match is answered from the status file, not a lane,
- * so the answer cannot be a guess and cannot be "email us".
+ * being worked on now". A match is answered from the status file and current
+ * roadmap facts, not a lane, so the answer cannot be a guess and cannot be
+ * "email us". Action requests that mention progress or an update are tasks,
+ * not state questions.
  */
+const ACTION_PATTERNS = [
+  /^\s*(?:please\s+)?(?:fix|update|add|change|edit|implement|write|create|remove|delete|refactor|debug|build|make|install|upgrade|improve|repair|test|show me how)\b/i,
+  /^\s*how\s+(?:do|can|should)\s+i\b/i,
+  /^\s*how\s+to\b/i,
+];
+
 const STATE_PATTERNS = [
   /\bare (you|we|they) (doing|working on|on|still)\b/i,
   /\bis (this|it|that) being (worked|done|handled|updated)\b/i,
@@ -1598,12 +1606,47 @@ const STATE_PATTERNS = [
   /\bwhat (changed|happened|did you do)\b/i,
   /\bwhat('s| is) next\b/i,
   /\bnightly queue\b/i,
+  /\broadmap\b/i,
+  /\b(?:done|pending|claimed|open|closed) (?:roadmap )?(?:rows?|items?)\b/i,
+  /\bwhat did (?:buffy|hosanna|hosh|freemilk|gemini|codex|avantev2bot|ava)\b[^\n]{0,60}\b(?:ship|close|complete|land|finish|do|merge)\b/i,
+  /\b(?:which|what) (?:roadmap )?(?:rows?|items?|tasks?) did (?:buffy|hosanna|hosh|freemilk|gemini|codex|avantev2bot|ava)\b/i,
+  /\b(?:engine|consumer|site|esports) pins?\b/i,
 ];
 
-/** True when a prompt asks about the run, the queue or the work orders. */
+/** True when a prompt asks about the run, the queue, the roadmap or the work orders. */
 export function isStateQuestion(text) {
   const question = String(text || "");
+  if (ACTION_PATTERNS.some((pattern) => pattern.test(question))) return false;
   return STATE_PATTERNS.some((pattern) => pattern.test(question));
+}
+
+/** Roadmap facts as lines; an unavailable read is stated plainly, never guessed. */
+function roadmapFacts(roadmap) {
+  if (!roadmap) return [];
+  if (roadmap.ok === false) {
+    const why = roadmap.reason || "unavailable";
+    return [`Current roadmap state is unavailable (${why}). I cannot read the current ROADMAP_LEDGER.md and its source revision, so I cannot claim current roadmap status from an older snapshot.`];
+  }
+  const counts = roadmap.counts || {};
+  const total = counts.total ?? roadmap.total ?? 0;
+  const owners = roadmap.owners && typeof roadmap.owners === "object" ? roadmap.owners : {};
+  const lines = [
+    `Roadmap source: current public ROADMAP_LEDGER.md at ${roadmap.sourceSha || "unknown revision"} (observed ${roadmap.observedAt || "unknown time"}).`,
+    `Roadmap rows: ${total} total — ${counts.done || 0} done, ${counts.claimed || 0} claimed, ${counts.pending || 0} pending.`,
+  ];
+  const ownerBits = Object.entries(owners).sort(([a], [b]) => a.localeCompare(b)).map(([name, value]) => `${name}: ${value.done || 0} done, ${value.claimed || 0} claimed, ${value.pending || 0} pending`);
+  if (ownerBits.length) lines.push(`Roadmap owners: ${ownerBits.join("; ")}.`);
+  if (Array.isArray(roadmap.doneIdsByOwner)) {
+    for (const group of roadmap.doneIdsByOwner) {
+      if (group && group.ids?.length) lines.push(`Done ids for ${group.owner}: ${group.ids.join(", ")}.`);
+    }
+  } else if (owners && Object.keys(owners).length) {
+    const doneBits = Object.entries(owners).filter(([, v]) => (v.doneIds || []).length).map(([name, v]) => `${name}: ${v.doneIds.join(", ")}`);
+    if (doneBits.length) lines.push(`Done ids by owner: ${doneBits.join("; ")}.`);
+  }
+  if (Array.isArray(roadmap.claimedIds) && roadmap.claimedIds.length) lines.push(`Claimed ids: ${roadmap.claimedIds.join(", ")}.`);
+  if (Array.isArray(roadmap.pendingIds) && roadmap.pendingIds.length) lines.push(`Pending ids: ${roadmap.pendingIds.join(", ")}.`);
+  return lines;
 }
 
 const HEADING = /^##\s+/;
@@ -1626,6 +1669,7 @@ export function contextFromSources({
   subject = "",
   version = "",
   generated = "",
+  roadmap = null,
 } = {}) {
   const headings = String(handover)
     .split("\n")
@@ -1670,6 +1714,7 @@ export function contextFromSources({
         state: String(task.state || "open"),
         next: String(task.next || ""),
       })),
+    roadmap,
     generated: String(generated || ""),
   };
 }
@@ -1706,6 +1751,7 @@ export function statusBrief(context = {}) {
       ...modelReport({ answered: context.model || null, money: context.money ?? null, paidMode: context.paidMode || null })
     );
   }
+  if (context.roadmap) lines.push(...roadmapFacts(context.roadmap));
   lines.push(
     context.generated
       ? `Source: avante status, generated ${context.generated}. Facts only — no model was asked.`
@@ -1750,6 +1796,7 @@ export function botSystemPrompt(context = {}) {
     "How you work:",
     ...SKILL_RULES.map((rule) => `- ${rule}`),
     "Answer from the facts below. If a fact is missing, say it is not recorded yet and name the file or command that would record it.",
+    "If the roadmap facts say unavailable or stale, say plainly that you cannot read the current state; never guess from an older snapshot.",
     "Never tell the reader to email anyone to find out about the work, and never say the information is not on the system: these facts are the system.",
     "Name the lane and the model that answered; the transport adds that line.",
     thread,

@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+/* R-389: verified project lessons only, structured status preserved, stale
+   ignored, partial never reported as complete, relevant retrieval bounded. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  answerQuestion,
+  buildKnowledgeIndex,
+  knowledgeDocsFromParts,
+  searchKnowledge,
+} from "../packages/avante-engine-sdk/src/ava-index.js";
+import { lessonBlock, lessonState, recordLesson } from "../packages/avante-engine-sdk/src/lessons.js";
+import { parseLessons } from "../packages/avante-engine-sdk/src/knowledge.js";
+
+const LESSONS = `# Lessons
+
+## k-1001
+module: lib/llm/router.js
+trap: A generic 429 is not the daily free quota; only a confirmed numeric-zero quota exhausts the daily cap.
+check: node --test scripts/test-llm.mjs
+proof: site 02319cf3706c69f87e3c1f1c803a8865708b8022
+status: live
+license: MIT
+
+## k-1002
+module: apps/ava-desktop/crates/ava-desktop/src/process.rs
+trap: Native local chat must stay on the app-owned runner and refuse oversize input honestly.
+check: node --test scripts/test-ava-local.mjs (browser smoke pending)
+proof: 0d5a92351912018ac91c1ab7623def2bac037af9
+status: partial
+license: MIT
+
+## k-1003
+module: scripts/old.mjs
+trap: Old quota rule that no longer holds and must never enter retrieval.
+check: old check
+proof: deadbeef
+status: stale 0d5a9235
+license: MIT
+`;
+
+test("R-389: lesson docs preserve verified/partial status, proof, license and exclude stale", () => {
+  const docs = knowledgeDocsFromParts({ lessonsText: LESSONS });
+  const byId = Object.fromEntries(docs.map((doc) => [doc.source.split("#").pop(), doc]));
+  assert.equal(byId["k-1001"]?.verification, "verified");
+  assert.equal(byId["k-1002"]?.verification, "partial");
+  assert.equal(byId["k-1003"], undefined, "stale lesson is never indexed");
+  assert.match(byId["k-1001"].text, /proof: site 02319cf3/);
+  assert.match(byId["k-1001"].text, /license: MIT/);
+  assert.match(byId["k-1002"].text, /status: partial/);
+  const entries = parseLessons(LESSONS);
+  assert.equal(entries.find((entry) => entry.id === "k-1002").status, "partial");
+});
+
+test("R-389: partial evidence is a caveat, never reported as completion or fact", () => {
+  const docs = knowledgeDocsFromParts({ lessonsText: LESSONS });
+  const index = buildKnowledgeIndex(docs);
+  const partial = answerQuestion({ question: "native local chat oversize input budget", index });
+  assert.equal(partial.ok, true);
+  assert.match(partial.reply, /partial evidence/i);
+  assert.match(partial.reply, /not complete/i);
+  assert.doesNotMatch(partial.reply, /\bverified\b/i);
+  assert.doesNotMatch(partial.reply, /\b(?:done|complete|completed)\b/i.source ? /completed successfully|is complete/i : /x/);
+  const verified = answerQuestion({ question: "generic 429 daily free quota", index });
+  assert.equal(verified.ok, true);
+  assert.match(verified.reply, /verified/i);
+  assert.match(verified.reply, /02319cf3/);
+  assert.match(verified.reply, /MIT/);
+});
+
+test("R-389: stale journal lessons and unrelated retrieval are excluded", () => {
+  let journal = "";
+  const first = recordLesson(journal, {
+    task: "oversize local chat", learned: "Refuse oversize local input honestly without remote fallback",
+    source: "buffy", appliesTo: "native local chat", day: "2026-12-23", proof: "site 02319cf3", license: "MIT", status: "partial",
+  });
+  journal = first.text;
+  journal += `${JSON.stringify({ op: "stale", id: first.id, day: "2026-12-23", reason: "superseded" })}\n`;
+  const second = recordLesson(journal, {
+    task: "free quota", learned: "Generic 429 is not confirmed daily quota", source: "buffy",
+    appliesTo: "hosted Ava", day: "2026-12-23", proof: "site 02319cf3", license: "MIT",
+  });
+  journal = second.text;
+  const docs = knowledgeDocsFromParts({ lessonsJournal: journal });
+  assert.equal(docs.some((doc) => doc.source.endsWith(`#${first.id}`)), false, "stale journal lesson is not indexed");
+  const state = lessonState(journal);
+  assert.equal(state.live.length, 1);
+  assert.equal(recordLesson(second.text, {
+    task: "free quota", learned: "Generic 429 is not confirmed daily quota", source: "buffy",
+    appliesTo: "hosted Ava", day: "2026-12-23", proof: "site 02319cf3", license: "MIT",
+  }).duplicate, true, "same source and meaning deduplicates");
+  const block = lessonBlock(journal, { task: "native local chat" });
+  assert.equal(block.includes(first.id), false, "stale lesson not in prompt block");
+  assert.match(lessonBlock(recordLesson("", {
+    task: "native local chat", learned: "Refuse oversize local input honestly", source: "buffy",
+    appliesTo: "native local chat", day: "2026-12-23", proof: "site 02319cf3", license: "MIT", status: "partial",
+  }).text, { task: "native local chat" }), /partial/i);
+});
+
+test("R-389: relevant project lessons are retrieved by meaning and unrelated prompts get none", () => {
+  const docs = knowledgeDocsFromParts({ lessonsText: LESSONS });
+  const index = buildKnowledgeIndex(docs);
+  const hits = searchKnowledge(index, "hosted free quota generic 429", { limit: 4 });
+  assert.equal(hits.some((hit) => hit.source.endsWith("#k-1001")), true);
+  assert.equal(hits.some((hit) => hit.source.endsWith("#k-1002")), false);
+  assert.deepEqual(searchKnowledge(index, "sourdough bread recipe", { limit: 4 }), []);
+});

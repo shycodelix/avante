@@ -168,3 +168,27 @@ trap: A missing check must not become an inert true command or a successful task
 check: node --test scripts/test-bot-task.mjs; nine R399 regressions and prior SDK tests, including real CLI blocked exit and silent-check reload.
 proof: https://github.com/shycodelix/avante/pull/43 ; https://github.com/shycodelix/avante/actions/runs/51344118576 ; https://github.com/shycodelix/avante/actions/runs/51346402487 ; original reference https://www.youtube.com/watch?v=O_zcc6Xl12g&t=911s (adapted principle, no copied code)
 status: live
+
+## k-0024
+module: lib/llm/ava-roadmap.js; app/api/telegram/webhook/route.server.js
+trap: A hosted Ava roadmap answer must read the current public ROADMAP_LEDGER.md at the exact commit from master.patch with a 2 MB byte cap, classify task commands before state questions, label the older build snapshot separately, and fail closed on bad pins, malformed ledgers or unavailable fetches; never put the raw ledger or private fields in the prompt.
+check: node --test scripts/test-llm.mjs scripts/test-telegram-webhook.mjs
+proof: site R-386 commit; R-386 site tests green 149/149
+status: live
+license: MIT
+
+## k-0025
+module: packages/avante-engine-sdk/src/ava-index.js; packages/avante-engine-sdk/src/knowledge.js; packages/avante-engine-sdk/src/lessons.js
+trap: Project lessons carry verification status. Index live/verified lessons as verified with source SHA, proof and licence; keep partial lessons explicitly as "partial evidence (not complete)"; never index stale or unverified lessons; deduplicate journal lessons by source plus meaning; retrieve only relevant bounded lessons and never put the raw ledger in a prompt.
+check: node --test scripts/test-ava-lessons-verified.mjs scripts/test-ava-self-develop.mjs
+proof: engine R-389 commit; R-389 red-before 3 failing tests then 4/4 green
+status: live
+license: MIT
+
+## k-0026
+module: apps/ava-desktop/crates/ava-core/src/chat.rs; apps/ava-desktop/crates/ava-desktop/src/process.rs
+trap: Native local chat uses a 4096-token context with 1200 tokens reserved for the reply. Enforce the aggregate system prompt plus user message input budget with a conservative UTF-8 byte upper bound, keep rules and the user ask intact, fail honestly on oversize input without sending or falling back to remote, and never erase stored history. Keep design and lexer tests in Node unrun when cargo is unavailable on the cloud VM.
+check: node --test scripts/test-ava-local.mjs (Rust cargo test pending on a machine with cargo)
+proof: engine R-389 commit; Rust budget tests written but unrun (no cargo in cloud VM)
+status: partial
+license: MIT

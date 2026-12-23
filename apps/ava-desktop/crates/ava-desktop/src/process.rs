@@ -717,13 +717,16 @@ impl LocalRunner {
     pub fn running(&mut self) -> bool { child_running(&mut self.child) }
 
     pub fn prepare(&mut self, system: &str, user: &str) -> Result<LocalChatCall, String> {
+        if let Some(err) = ava_core::chat::local_chat_budget_error(system, user) {
+            return Err(err);
+        }
         if !self.running() {
             return Err("local runner stopped; start it in Bots with your GGUF".into());
         }
         Ok(LocalChatCall {
             port: self.port,
             key: self.key.clone(),
-            body: json!({"model": "ava-local", "max_tokens": 1200, "stream": false,
+            body: json!({"model": "ava-local", "max_tokens": ava_core::chat::LOCAL_OUTPUT_TOKENS, "stream": false,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}),
             timeout: self.timeout,
         })
@@ -762,7 +765,7 @@ pub fn start_llama(res: &Resources, data: &UserPaths, model: &Path) -> Result<Lo
     let mut cmd = Command::new(&exe);
     cmd.arg("-m")
         .arg(model)
-        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--ctx-size", "4096", "--alias", "ava-local", "--log-disable"])
+        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--ctx-size", &ava_core::chat::LOCAL_CONTEXT_TOKENS.to_string(), "--alias", "ava-local", "--log-disable"])
         .arg("--api-key-file").arg(key_file.path())
         .current_dir(data.llama_home())
         .stdin(Stdio::null())

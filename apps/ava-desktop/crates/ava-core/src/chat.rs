@@ -16,6 +16,30 @@ use std::path::{Path, PathBuf};
 
 pub const OFFLINE_LINE: &str = "saved to your thread and memory. no model lane is connected yet — add a key in settings when online and i'll answer with a model.";
 
+/// Native local chat runs an app-owned llama-server with this fixed context.
+pub const LOCAL_CONTEXT_TOKENS: usize = 4096;
+/// The reply reserve is kept apart from the input budget on every local call.
+pub const LOCAL_OUTPUT_TOKENS: usize = 1200;
+/// Chat-template wrapper overhead plus role/name framing, conservatively.
+pub const LOCAL_MESSAGE_OVERHEAD_BYTES: usize = 96;
+/// Every token needs at least one UTF-8 byte, so this byte cap is a true upper
+/// bound on prompt tokens and never depends on a characters-per-token ratio.
+pub const LOCAL_INPUT_BUDGET_BYTES: usize =
+    LOCAL_CONTEXT_TOKENS - LOCAL_OUTPUT_TOKENS - LOCAL_MESSAGE_OVERHEAD_BYTES;
+
+/// Refuse an aggregate local chat input that cannot fit the context while
+/// keeping the rules, the user ask and the full reply reserve. No history is
+/// removed and no remote fallback is attempted.
+pub fn local_chat_budget_error(system: &str, user: &str) -> Option<String> {
+    let used = system.len().saturating_add(user.len());
+    if used <= LOCAL_INPUT_BUDGET_BYTES {
+        return None;
+    }
+    Some(format!(
+        "local chat input is over the local context budget: {used} UTF-8 bytes is a conservative upper bound on prompt tokens, and the 4096-token context keeps 1200 tokens for the reply with rules and your message intact. Nothing was sent; no remote fallback was used"
+    ))
+}
+
 pub struct ChatEngine {
     paths: UserPaths,
     thread: Thread,
@@ -184,6 +208,58 @@ impl ChatEngine {
         out
     }
 
+    /// The prompt for a local turn within the aggregate input budget: rules and
+    /// notes stay whole, the newest thread lines fill the remaining space, and
+    /// older lines are left in the stored thread rather than destroyed. If the
+    /// rules, notes and the user ask alone exceed the budget, the caller's
+    /// budget check refuses honestly instead of trimming required rules.
+    pub fn system_prompt_within_budget(&self, user: &str) -> String {
+        let budget = LOCAL_INPUT_BUDGET_BYTES.saturating_sub(user.len());
+        let mut out = String::from("you are ava: short, warm, direct, one endless thread with memory.\n");
+        let rules = self.rules_text();
+        if !rules.trim().is_empty() {
+            out.push_str("<andrew-rules>\n");
+            out.push_str(&redact_text(rules.trim()));
+            out.push_str("\n</andrew-rules>\n");
+        }
+        let notes = self.memory.notes();
+        if !notes.is_empty() {
+            out.push_str("<ava-notes>\n");
+            out.push_str(&notes);
+            out.push_str("\n</ava-notes>\n");
+        }
+        if out.len() >= budget {
+            return out;
+        }
+        let lines = self.thread.prompt_lines(KEEP_TURNS);
+        if lines.is_empty() {
+            return out;
+        }
+        const OPEN: &str = "<ava-thread>\n";
+        const CLOSE: &str = "\n</ava-thread>\n";
+        if out.len() + OPEN.len() + lines[0].len() + CLOSE.len() > budget {
+            return out;
+        }
+        let room = budget - out.len() - OPEN.len() - CLOSE.len();
+        let mut kept: Vec<&str> = Vec::new();
+        let mut used = 0usize;
+        for line in lines.iter().rev() {
+            let cost = line.len() + usize::from(!kept.is_empty());
+            if used + cost > room {
+                break;
+            }
+            kept.push(line);
+            used += cost;
+        }
+        kept.reverse();
+        if !kept.is_empty() {
+            out.push_str(OPEN);
+            out.push_str(&kept.join("\n"));
+            out.push_str(CLOSE);
+        }
+        out
+    }
+
     /// Send one message and record both turns. `transport` receives the system
     /// prompt and the user's message; without one the turn is answered by the
     /// offline line and still written.
@@ -298,7 +374,7 @@ impl ChatEngine {
         if trimmed.contains('\n') || trimmed.contains('\r') {
             return Err("chat: one message is one line".into());
         }
-        let prompt = self.system_prompt();
+        let prompt = self.system_prompt_within_budget(trimmed);
         let id = self.thread.append_turn("user", "user", day, trimmed)?;
         Ok((id, prompt))
     }
@@ -352,6 +428,69 @@ mod tests {
     fn engine(dir: &tempfile::TempDir) -> ChatEngine {
         let paths = UserPaths::new(dir.path().join("data"));
         ChatEngine::open_with_rules(paths, None).unwrap()
+    }
+
+    #[test]
+    fn local_chat_aggregate_budget_refuses_oversize_without_dropping_rules_or_ask() {
+        let small_system = "<andrew-rules>keep replies short</andrew-rules>";
+        let small_user = "hello";
+        assert!(local_chat_budget_error(small_system, small_user).is_none());
+        let long_rules = format!("<andrew-rules>{}</andrew-rules>", "r".repeat(LOCAL_INPUT_BUDGET_BYTES));
+        let ask = "explain this";
+        let err = local_chat_budget_error(&long_rules, ask).expect("oversize aggregate input is refused");
+        assert!(err.contains("over the local context budget"));
+        assert!(err.contains("4096-token context"));
+        assert!(err.contains("1200 tokens for the reply"));
+        assert!(err.contains("rules and your message intact"));
+        assert!(err.contains("Nothing was sent"));
+        assert!(err.contains("no remote fallback"));
+        // Exactly at the budget fits; one byte over is refused.
+        let padded = format!("{}{}", "x".repeat(LOCAL_INPUT_BUDGET_BYTES - 1), "y");
+        assert!(local_chat_budget_error("", &padded).is_none());
+        assert!(local_chat_budget_error("", &format!("{padded}z")).is_some());
+    }
+
+    #[test]
+    fn local_budget_constants_keep_ask_rules_and_reply_reserve() {
+        assert_eq!(LOCAL_CONTEXT_TOKENS - LOCAL_OUTPUT_TOKENS - LOCAL_MESSAGE_OVERHEAD_BYTES, LOCAL_INPUT_BUDGET_BYTES);
+        assert!(LOCAL_INPUT_BUDGET_BYTES > 0);
+        let dir = tempfile::tempdir().unwrap();
+        let rules = dir.path().join("andrew-rules.md");
+        fs::write(&rules, "- Always answer in plain words\n").unwrap();
+        let paths = UserPaths::new(dir.path().join("data"));
+        let mut chat = ChatEngine::open_with_rules(paths, Some(rules)).unwrap();
+        chat.send("remember the plan", "2026-12-23", None).unwrap();
+        let prompt = chat.system_prompt();
+        assert!(prompt.contains("Always answer in plain words"));
+        assert!(prompt.contains("remember the plan"), "stored history is preserved");
+        assert!(local_chat_budget_error(&prompt, "short ask").is_none());
+    }
+
+    #[test]
+    fn local_prompt_keeps_recent_context_and_rules_and_leaves_old_history_stored() {
+        let dir = tempfile::tempdir().unwrap();
+        let rules = dir.path().join("andrew-rules.md");
+        fs::write(&rules, "- Always keep replies short and plain\n").unwrap();
+        let mut chat = ChatEngine::open_with_rules(UserPaths::new(dir.path().join("data")), Some(rules)).unwrap();
+        for i in 0..80 {
+            chat.send(&format!("turn {i} with some words to grow the thread"), "2026-12-23", None).unwrap();
+        }
+        let ask = "what is next?";
+        let (_, prompt) = chat.append_user(ask, "2026-12-23").unwrap();
+        assert!(local_chat_budget_error(&prompt, ask).is_none(), "selected prompt fits the aggregate budget");
+        assert!(prompt.len() + ask.len() <= LOCAL_INPUT_BUDGET_BYTES);
+        assert!(prompt.contains("Always keep replies short and plain"), "rules stay intact");
+        assert!(prompt.contains("turn 79"), "newest context is kept");
+        assert!(!prompt.contains("turn 0 "), "oldest prompt line is trimmed from this prompt");
+        let transcript = chat.transcript();
+        assert!(transcript.iter().any(|(_, _, text)| text.contains("turn 0 ")), "stored history is not destroyed");
+        // Oversize rules plus the ask still refuses instead of dropping rules.
+        let big_rules = dir.path().join("big-rules.md");
+        fs::write(&big_rules, format!("- {}\n", "r".repeat(LOCAL_INPUT_BUDGET_BYTES))).unwrap();
+        let mut big = ChatEngine::open_with_rules(UserPaths::new(dir.path().join("data2")), Some(big_rules)).unwrap();
+        let (_, big_prompt) = big.append_user(ask, "2026-12-23").unwrap();
+        assert!(local_chat_budget_error(&big_prompt, ask).is_some());
+        assert!(big_prompt.contains("rrrr"), "required rules are kept for the honest refusal");
     }
 
     #[test]
