@@ -4,18 +4,21 @@
 
    It runs a local whisper.cpp binary on a local audio file and a local model,
    reads the JSON it writes, and emits SRT, VTT and plain text. It never reads
-   an API key and never opens a network connection.
+   an API key and never opens a network connection. Advertised MP4/M4A inputs
+   are converted first with a local FFmpeg to mono 16 kHz PCM16 WAV.
 
      node scripts/whisper-worker.mjs --audio note.m4a --model ggml-base.en.bin --out captions
      node scripts/whisper-worker.mjs --audio reel.mp4 --model ggml-base.en.bin --out out --json
 
    The binary defaults to `whisper-cli`; set `--binary` or AVANTE_WHISPER_BIN.
+   FFmpeg is found from `--ffmpeg`, AVANTE_FFMPEG, beside the whisper binary,
+   under AVA_RESOURCE_DIR/bin, or on PATH.
    --------------------------------------------------------------------------- */
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -27,31 +30,139 @@ import {
   whisperArgs,
 } from "../packages/avante-engine-sdk/src/whisper.js";
 
-/** Run one local transcription. `spawn` is injectable so a test can fake the binary. */
+const CONVERT_EXTENSIONS = new Set([".mp4", ".m4a"]);
+
+/** Check the local FFmpeg output is a real mono 16 kHz 16-bit PCM WAV. */
+export function wavHeaderErrors(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 44) return ["WAV file is shorter than 44 bytes"];
+  if (buffer.toString("ascii", 0, 4) !== "RIFF" || buffer.toString("ascii", 8, 12) !== "WAVE") {
+    return ["not a RIFF/WAVE file"];
+  }
+  let offset = 12;
+  let format = null;
+  let dataBytes = 0;
+  while (offset + 8 <= buffer.length) {
+    const id = buffer.toString("ascii", offset, offset + 4);
+    const size = buffer.readUInt32LE(offset + 4);
+    const body = offset + 8;
+    if (body + size > buffer.length) return ["WAV chunk extends past the file end"];
+    if (id === "fmt ") {
+      if (size < 16) return ["WAV fmt chunk is too short"];
+      format = {
+        audioFormat: buffer.readUInt16LE(body),
+        channels: buffer.readUInt16LE(body + 2),
+        sampleRate: buffer.readUInt32LE(body + 4),
+        bitsPerSample: buffer.readUInt16LE(body + 14),
+      };
+    } else if (id === "data") {
+      dataBytes = size;
+    }
+    offset = body + size + (size % 2);
+  }
+  if (!format) return ["WAV has no fmt chunk"];
+  const faults = [];
+  if (format.audioFormat !== 1) faults.push(`audio format ${format.audioFormat} is not PCM`);
+  if (format.channels !== 1) faults.push(`channels ${format.channels} is not mono`);
+  if (format.sampleRate !== 16000) faults.push(`sample rate ${format.sampleRate} is not 16000`);
+  if (format.bitsPerSample !== 16) faults.push(`bit depth ${format.bitsPerSample} is not 16`);
+  if (dataBytes <= 0) faults.push("WAV has no audio data");
+  return faults;
+}
+
+/** Keep secret-like variables out of local tool child processes. */
+function localChildEnv(source = process.env) {
+  const clean = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (/(?:API_?KEY|TOKEN|SECRET|PASSWORD|PASSWD|PRIVATE|CREDENTIAL)/i.test(key)) continue;
+    clean[key] = value;
+  }
+  clean.AVANTE_WHISPER_LOCAL = "1";
+  return clean;
+}
+
+/** Mask secret values before an error reaches the user. */
+function redactError(text = "", source = process.env) {
+  let output = String(text);
+  for (const [key, value] of Object.entries(source)) {
+    if (!value || String(value).length < 4) continue;
+    if (/(?:API_?KEY|TOKEN|SECRET|PASSWORD|PASSWD|PRIVATE|CREDENTIAL)/i.test(key) || /^(?:sk-|ghp_|github_pat_|xox[bp]-)/i.test(String(value))) {
+      output = output.split(String(value)).join("[redacted]");
+    }
+  }
+  output = output.replace(/\b(?:sk|ghp|github_pat|xox[bp])-[A-Za-z0-9_-]{6,}\b/g, "[redacted]");
+  output = output.replace(/(Bearer\s+)[A-Za-z0-9._~+/=-]+/gi, "$1[redacted]");
+  return output;
+}
+
+function resolveFfmpeg({ ffmpeg = "", binary = "" } = {}) {
+  if (ffmpeg) return ffmpeg;
+  if (process.env.AVANTE_FFMPEG) return process.env.AVANTE_FFMPEG;
+  const executable = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
+  if (binary && (binary.includes("/") || binary.includes("\\"))) {
+    const sibling = join(dirname(binary), executable);
+    if (existsSync(sibling)) return sibling;
+  }
+  if (process.env.AVA_RESOURCE_DIR) {
+    const bundled = join(process.env.AVA_RESOURCE_DIR, "bin", executable);
+    if (existsSync(bundled)) return bundled;
+  }
+  return executable;
+}
+
+/** Run one local transcription. `spawn` and `spawnFfmpeg` are injectable for tests. */
 export function runWhisper({
   audio,
   model,
   outDir = ".",
   binary = process.env.AVANTE_WHISPER_BIN || "whisper-cli",
+  ffmpeg = "",
   maxChars = 42,
   maxDuration = 5,
   spawn = spawnSync,
+  spawnFfmpeg = spawnSync,
 } = {}) {
   if (!audio || !model) throw new Error("whisper-worker needs --audio and --model");
   if (!existsSync(audio)) throw new Error(`audio file not found: ${audio}`);
   if (!existsSync(model)) throw new Error(`local model not found: ${model}`);
   const work = mkdtempSync(join(tmpdir(), "avante-whisper-"));
   try {
+    const env = localChildEnv();
+    let input = audio;
+    if (CONVERT_EXTENSIONS.has(extname(audio).toLowerCase())) {
+      const ffmpegBinary = resolveFfmpeg({ ffmpeg, binary });
+      const wavPath = join(work, "input.wav");
+      const ffmpegArgs = [
+        "-nostdin", "-hide_banner", "-loglevel", "error",
+        "-protocol_whitelist", "file",
+        "-i", audio,
+        "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le",
+        "-f", "wav", wavPath,
+      ];
+      const converted = spawnFfmpeg(ffmpegBinary, ffmpegArgs, {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        env,
+      });
+      if (converted.error) throw new Error(`local ffmpeg failed to start (${ffmpegBinary}): ${redactError(converted.error.message)}`);
+      if (converted.status !== 0) {
+        const detail = redactError(String(converted.stderr || converted.stdout || "").trim()).slice(0, 400);
+        throw new Error(`local ffmpeg exited ${converted.status}${detail ? `: ${detail}` : ""}`);
+      }
+      if (!existsSync(wavPath)) throw new Error("local ffmpeg wrote no WAV output");
+      const faults = wavHeaderErrors(readFileSync(wavPath));
+      if (faults.length) throw new Error(`local ffmpeg output is not mono 16 kHz PCM16 WAV: ${faults.join("; ")}`);
+      input = wavPath;
+    }
     const outputBase = join(work, "transcript");
-    const args = whisperArgs({ model, audio, outputBase });
+    const args = whisperArgs({ model, audio: input, outputBase });
     const run = spawn(binary, args, {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
-      env: { ...process.env, AVANTE_WHISPER_LOCAL: "1" },
+      env,
     });
-    if (run.error) throw new Error(`local whisper binary failed to start (${binary}): ${run.error.message}`);
+    if (run.error) throw new Error(`local whisper binary failed to start (${binary}): ${redactError(run.error.message)}`);
     if (run.status !== 0) {
-      const detail = String(run.stderr || run.stdout || "").trim().slice(0, 400);
+      const detail = redactError(String(run.stderr || run.stdout || "").trim()).slice(0, 400);
       throw new Error(`local whisper exited ${run.status}${detail ? `: ${detail}` : ""}`);
     }
     const jsonPath = `${outputBase}.json`;
@@ -89,6 +200,7 @@ function main(argv = process.argv.slice(2)) {
       model,
       outDir: flagValue(argv, "--out", "."),
       binary: flagValue(argv, "--binary", process.env.AVANTE_WHISPER_BIN || "whisper-cli"),
+      ffmpeg: flagValue(argv, "--ffmpeg", process.env.AVANTE_FFMPEG || ""),
       maxChars: Number(flagValue(argv, "--max-chars", "42")) || 42,
       maxDuration: Number(flagValue(argv, "--max-duration", "5")) || 5,
     });

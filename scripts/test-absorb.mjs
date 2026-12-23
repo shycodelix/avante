@@ -492,7 +492,7 @@ test("property: splitting segments keeps every word and stays monotonic", () => 
 
 test("the local whisper worker runs a local binary and fails plainly without a model", () => {
   const dir = mkdtempSync(join(tmpdir(), "avante-whisper-test-"));
-  const audio = join(dir, "note.m4a");
+  const audio = join(dir, "note.wav");
   const model = join(dir, "ggml-base.bin");
   const fake = join(dir, "fake-whisper.sh");
   writeFileSync(audio, "fake audio");
