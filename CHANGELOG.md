@@ -329,6 +329,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c109a3f)
 - rebuild the avante engine (78f56ec)
 - rebuild the avante engine (2e7f856)
 - rebuild the avante engine (a87cbbb)
@@ -959,6 +960,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- preserve Ava lesson evidence and local context budget (d2f7eea)
 - queue Ava automatic routing and verified knowledge transfer (17efb91)
 - queue R-387 Ava voice and truthful style (b780965)
 - queue R-386 Ava live roadmap status (3e5dd3e)
@@ -1367,4 +1369,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1951 commits scanned -->
+<!-- 1954 commits scanned -->
