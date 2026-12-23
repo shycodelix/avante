@@ -345,6 +345,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ee88435)
 - rebuild the avante engine (d866382)
 - rebuild the avante engine (d37a3b4)
 - rebuild the avante engine (31d1812)
@@ -1021,6 +1022,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- retire superseded local chat budget lesson (R-419) (9a3b209)
 - claim R-419 by hosanna (cec22ca)
 - queue stale Ava local budget lesson repair (4f6e004)
 - claim R-407 roadmap status counts and Manila dates (d452b06)
@@ -1487,4 +1489,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2080 commits scanned -->
+<!-- 2083 commits scanned -->
