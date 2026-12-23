@@ -340,6 +340,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7ae7792)
 - rebuild the avante engine (2b1abf8)
 - rebuild the avante engine (d7492e0)
 - rebuild the avante engine (97b51b9)
@@ -1001,6 +1002,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-406 native local chat budget regression (13e1d5e)
 - claim R-387 by buffy p33 (eacd342)
 - close R-386, R-389 and R-404 guard slice (fef34df)
 - release R-405 pending external verification [skip ci] (3dd7e99)
@@ -1447,4 +1449,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2039 commits scanned -->
+<!-- 2041 commits scanned -->
