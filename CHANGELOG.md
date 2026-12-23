@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- original irreverent voice and truthful task reports (2c39f1a)
 - report pinned roadmap facts and use verified project lessons (d24d60f)
 - add offline evidence-backed creator strategy drafts (8fbec45)
 - add offline worker readiness check (b3b4a25)
@@ -341,6 +342,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b9d7141)
+- rebuild the avante engine (586caa2)
 - rebuild the avante engine (7ae7792)
 - rebuild the avante engine (2b1abf8)
 - rebuild the avante engine (d7492e0)
@@ -1003,6 +1006,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue exact Ava roadmap status parser regression [skip ci] (45f22b3)
 - claim R-406 by hosanna (81d5229)
 - queue R-406 native local chat budget regression (13e1d5e)
 - claim R-387 by buffy p33 (eacd342)
@@ -1451,4 +1455,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2042 commits scanned -->
+<!-- 2046 commits scanned -->

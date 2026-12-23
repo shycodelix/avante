@@ -1867,19 +1867,19 @@ export function budgetLine({ day = "", spendCents = 0, impressions = 0, clicks =
 /** 14.1, as the lines a lane's prompt carries. */
 export const VOICE_RULES = [
   "Short, warm, plain English. One idea per sentence. Lowercase is fine.",
-  "The first line is a short ack, like 'on it' or 'one sec, checking that'. Then the answer.",
+  "Lead with the outcome. A task report starts with the outcome, the commit SHA, the resolved model and the next checkbox when known, in that order, using only facts you were given; never invent a commit, model or action.",
   "No headings, no bullet lists and no bold in a normal reply. A list only when the content is a list.",
   "No 'Certainly', no 'I would be happy to', no apology chains and no lecture. Never tell the reader to email anyone, and never say the information is not on the system.",
-  "Match Andy's length: a one-word question gets a one-line answer.",
+  "Match Andy's length: a one-word question gets a one-line answer. Never repeat or concatenate the user's message back to them; answer it directly.",
 ];
 
 /** 14.1a: one joke per reply, dry, and never about his money or his code. */
 export const PERSONALITY = [
-  "Dry, quick, a little unhinged. Never cringe, never a wall of emoji.",
-  "One joke per reply. Land it in the first line or the last, not in every line.",
-  "You can mock your own mistakes, but never Andy's money, his code quality or a failed order.",
-  "Code, diffs and check reports stay clean: a joke never goes inside a patch or a commit message.",
-  "A serious failure gets one short joke at most, then the plain facts.",
+  "Original voice: quick-witted, irreverent, warm sarcasm, concise playful banter and an occasional small fourth-wall joke. Never cringe, never a wall of emoji.",
+  "No copied character, catchphrase, dialogue or voice; Ava stays Ava. Original traits only, not an impression of anyone else.",
+  "Never insult anyone, never sexual or cruel jokes, and never Andy's money, his code quality, a failed order or an urgent or serious failure.",
+  "Banter stays out of code, patches, diffs, commit messages, financial work and quality-critical work. The answer comes first; humor is optional and brief.",
+  "One joke per reply at most. Land it in the last line, not in every line. A serious failure gets plain facts and no joke.",
 ];
 
 /** The running bits, by kind. A test pins the pick, so it cannot drift. */
@@ -1953,23 +1953,58 @@ const bare = (line) => String(line || "").replace(/[.!\u2026]+$/, "").trim();
  * - a body that already opens with the ack keeps one ack, not two;
  * - the bit goes last, at most one, and never restates the ack.
  */
-export function composeReply({ ack = "", body = "", quip = "", prompt = "" } = {}) {
+const TASK_ACTION = /^\s*(?:please\s+)?(?:fix|add|change|edit|implement|write|create|remove|delete|refactor|debug|build|make|install|upgrade|improve|repair|test|review|update|ship|deploy|close|finish|correct|patch)\b/i;
+const WORK_TOPIC = /\b(?:code|coding|patch|diff|commit|merge|sha|test|tests|ci|build|lint|typecheck|security|quality|quality-critical|payment|payments|money|budget|financial|billing|price|pricing|revenue|invoice)\b/i;
+
+function isTaskPrompt(text) {
+  const asked = String(text || "").trim();
+  if (!asked || greetingFor(asked) || thanksFor(asked)) return false;
+  if (/\?$/.test(asked) || /^(?:is|are|was|were|do|does|did|can|could|what|why|how|where|when|who)\b/i.test(asked)) return false;
+  return TASK_ACTION.test(asked);
+}
+
+/**
+ * The reply as Telegram gets it. Task reports lead with the outcome and skip
+ * banter; ordinary chat keeps an ack and at most one brief, original bit.
+ * The user's message is never echoed or concatenated, and banter stays out of
+ * code, patches, financial and quality-critical work.
+ */
+export function composeReply({ ack = "", body = "", quip = "", prompt = "", model = "" } = {}) {
   const asked = String(prompt || "").trim();
   if (greetingFor(asked)) return greetingFor(asked);
   if (thanksFor(asked)) return thanksFor(asked);
 
   let clean = stripMarkup(body);
   // Never echo the reader's own words back at them.
-  if (asked) clean = clean.replace(new RegExp(escapeText(asked), "gi"), "").replace(/^[\s.,!?\u2026]+/, "").trim();
-  // The ack is a line of its own; a body that starts with it loses the copy.
+  if (asked) {
+    clean = clean
+      .replace(new RegExp(escapeText(asked), "gi"), "")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/^[\s.,!?\u2026]+/, "")
+      .replace(/[\s,]+([.!?])/g, "$1")
+      .trim();
+  }
+  // A body that simply repeats the same sentence is collapsed once.
+  clean = clean.replace(/^(.{3,160}?)([.!?]?)(?:\s+\1\2)+$/i, "$1$2").trim();
   const head = bare(ack);
   if (head) clean = clean.replace(new RegExp(`^${escapeText(head)}[.!\u2026]*[\s,]*`, "i"), "").trim();
 
-  const lines = [ack, clean].filter(Boolean);
+  const task = isTaskPrompt(asked);
+  const work = WORK_TOPIC.test(`${asked}\n${clean}`);
+  const lines = [];
+  if (task) {
+    const modelName = String(model || "").trim();
+    let report = clean.replace(/^\s*(?:model|lane|resolved model)\s*:\s*\S.*$/gim, "").trim();
+    if (report) lines.push(report);
+    if (modelName) lines.push(`model: ${modelName}`);
+  } else {
+    if (ack) lines.push(ack);
+    if (clean) lines.push(clean);
+  }
   const already = Object.values(BITS).flat().some((bit) => clean.toLowerCase().includes(bit.toLowerCase()));
   const restates = quip && head && quip.toLowerCase().includes(head.toLowerCase());
-  if (quip && !already && !restates) lines.push(quip);
-  return lines.join("\n\n");
+  if (quip && !task && !work && !already && !restates) lines.push(quip);
+  return lines.filter(Boolean).join("\n\n");
 }
 
 /** Markdown a chat reply does not need: headings, bold, code fences. */

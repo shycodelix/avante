@@ -173,6 +173,7 @@ impl ChatEngine {
     /// Required identity and complete rules, shared by all prompt builders.
     fn required_prompt(&self) -> String {
         let mut out = String::from("you are ava: short, warm, direct, one endless thread with memory.\n");
+        out.push_str("voice: original quick-witted irreverence, warm sarcasm, brief playful banter, occasional fourth-wall joke; no copied character, insults or jokes about serious failures. Banter stays out of code, patches, financial or quality-critical work; lead task reports with the outcome, commit SHA, resolved model and next checkbox when known. Never repeat or concatenate the user's message.\n");
         let rules = self.rules_text();
         if !rules.trim().is_empty() {
             out.push_str("<andrew-rules>\n");
@@ -484,6 +485,18 @@ mod tests {
     fn engine(dir: &tempfile::TempDir) -> ChatEngine {
         let paths = UserPaths::new(dir.path().join("data"));
         ChatEngine::open_with_rules(paths, None).unwrap()
+    }
+
+    #[test]
+    fn prompt_carries_the_original_tone_contract_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let chat = engine(&dir);
+        for prompt in [chat.system_prompt(), chat.system_prompt_within_budget("hello")].into_iter().chain(chat.local_prompt_candidates("hello")) {
+            assert_eq!(prompt.matches("quick-witted irreverence").count(), 1);
+            assert!(prompt.contains("no copied character"));
+            assert!(prompt.contains("Banter stays out of code, patches, financial or quality-critical work"));
+            assert!(prompt.contains("Never repeat or concatenate the user's message"));
+        }
     }
 
     #[test]
