@@ -18,7 +18,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, extname, join } from "node:path";
+import { basename, delimiter, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -94,19 +94,71 @@ function redactError(text = "", source = process.env) {
   return output;
 }
 
-function resolveFfmpeg({ ffmpeg = "", binary = "" } = {}) {
+function findOnPath(name, env = process.env) {
+  if (!name) return null;
+  if (name.includes("/") || name.includes("\\")) return existsSync(name) ? name : null;
+  const dirs = String(env.PATH || env.Path || "").split(delimiter).filter(Boolean);
+  for (const dir of dirs) {
+    const full = join(dir, name);
+    if (existsSync(full)) return full;
+  }
+  return null;
+}
+
+function resolveFfmpeg({ ffmpeg = "", binary = "", env = process.env } = {}) {
   if (ffmpeg) return ffmpeg;
-  if (process.env.AVANTE_FFMPEG) return process.env.AVANTE_FFMPEG;
+  if (env.AVANTE_FFMPEG) return env.AVANTE_FFMPEG;
   const executable = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
   if (binary && (binary.includes("/") || binary.includes("\\"))) {
     const sibling = join(dirname(binary), executable);
     if (existsSync(sibling)) return sibling;
   }
-  if (process.env.AVA_RESOURCE_DIR) {
-    const bundled = join(process.env.AVA_RESOURCE_DIR, "bin", executable);
+  if (env.AVA_RESOURCE_DIR) {
+    const bundled = join(env.AVA_RESOURCE_DIR, "bin", executable);
     if (existsSync(bundled)) return bundled;
   }
   return executable;
+}
+
+/** Report readiness without running either tool, writing captions or touching the network. */
+export function inspectWhisper({
+  audio = "",
+  model = "",
+  binary = process.env.AVANTE_WHISPER_BIN || "whisper-cli",
+  ffmpeg = "",
+  env = process.env,
+} = {}) {
+  const faults = [];
+  const audioPath = String(audio || "");
+  const modelPath = String(model || "");
+  const audioExists = audioPath ? existsSync(audioPath) : false;
+  const modelExists = modelPath ? existsSync(modelPath) : false;
+  if (!audioPath) faults.push("whisper-worker needs --audio");
+  else if (!audioExists) faults.push(`audio file not found: ${audioPath}`);
+  if (!modelPath) faults.push("whisper-worker needs --model");
+  else if (!modelExists) faults.push(`local model not found: ${modelPath}`);
+  const media = audioPath ? extname(audioPath).toLowerCase().replace(/^\./, "") : "";
+  const needsConversion = CONVERT_EXTENSIONS.has(`.${media}`);
+  const whisperResolved = findOnPath(binary, env);
+  if (!whisperResolved) faults.push(`whisper binary not found: ${binary}`);
+  let ffmpegReport = null;
+  if (needsConversion) {
+    const requested = ffmpeg || env.AVANTE_FFMPEG || "";
+    const resolved = resolveFfmpeg({ ffmpeg: requested, binary: whisperResolved || binary, env });
+    const found = findOnPath(resolved, env);
+    ffmpegReport = { requested, resolved: found || resolved, found: Boolean(found) };
+    if (!found) faults.push(`local ffmpeg not found for ${media} conversion: ${resolved}`);
+  }
+  return {
+    ok: faults.length === 0,
+    audio: { path: audioPath, exists: audioExists },
+    model: { path: modelPath, exists: modelExists },
+    media,
+    needsConversion,
+    whisper: { requested: binary, resolved: whisperResolved, found: Boolean(whisperResolved) },
+    ffmpeg: ffmpegReport,
+    faults,
+  };
 }
 
 /** Run one local transcription. `spawn` and `spawnFfmpeg` are injectable for tests. */
@@ -129,7 +181,7 @@ export function runWhisper({
     const env = localChildEnv();
     let input = audio;
     if (CONVERT_EXTENSIONS.has(extname(audio).toLowerCase())) {
-      const ffmpegBinary = resolveFfmpeg({ ffmpeg, binary });
+      const ffmpegBinary = resolveFfmpeg({ ffmpeg, binary, env });
       const wavPath = join(work, "input.wav");
       const ffmpegArgs = [
         "-nostdin", "-hide_banner", "-loglevel", "error",
@@ -190,6 +242,18 @@ function flagValue(argv, name, fallback = "") {
 function main(argv = process.argv.slice(2)) {
   const audio = flagValue(argv, "--audio");
   const model = flagValue(argv, "--model");
+  const binary = flagValue(argv, "--binary", process.env.AVANTE_WHISPER_BIN || "whisper-cli");
+  const ffmpeg = flagValue(argv, "--ffmpeg", process.env.AVANTE_FFMPEG || "");
+  if (argv.includes("--check")) {
+    const report = inspectWhisper({ audio, model, binary, ffmpeg });
+    if (argv.includes("--json")) console.log(JSON.stringify(report));
+    else if (report.ok) console.log(`whisper check: ready${report.needsConversion ? ` (${report.media} -> wav via local ffmpeg)` : ""}`);
+    else {
+      console.log("whisper check: not ready");
+      for (const fault of report.faults) console.log(`  - ${fault}`);
+    }
+    return report.ok ? 0 : 1;
+  }
   if (!audio || !model) {
     console.error("whisper-worker: usage: node scripts/whisper-worker.mjs --audio <file> --model <local-ggml-model> [--out <dir>] [--json]");
     return 2;
@@ -199,8 +263,8 @@ function main(argv = process.argv.slice(2)) {
       audio,
       model,
       outDir: flagValue(argv, "--out", "."),
-      binary: flagValue(argv, "--binary", process.env.AVANTE_WHISPER_BIN || "whisper-cli"),
-      ffmpeg: flagValue(argv, "--ffmpeg", process.env.AVANTE_FFMPEG || ""),
+      binary,
+      ffmpeg,
       maxChars: Number(flagValue(argv, "--max-chars", "42")) || 42,
       maxDuration: Number(flagValue(argv, "--max-duration", "5")) || 5,
     });
