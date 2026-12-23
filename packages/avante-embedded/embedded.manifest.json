@@ -13,7 +13,7 @@
   "files": {
     "docs/AVA_MEMORY.md": "77049efc7389117b81a49f330c4d073c77dfad3ffa7cfe5998fe0122686fb8c0",
     "docs/ENGINE_CONTRACT.md": "b09ecf0403d550268908d27537467a9db9fff8a897d54a12517dcb54a5196cae",
-    "docs/ROADMAP_LEDGER.md": "17b8e73ba3b786d34ddfbe37da345c8d7a43f652cabcd20320cf36332bc5213f",
+    "docs/ROADMAP_LEDGER.md": "eeac67c96bcfb6addc975dbc86f6901cc02ba7361d7de831a7ade8f694788bb3",
     "docs/andrew-rules.md": "4000489741ddc4dcb26fcbfe8bbde038e1fff4d90ebe29adfd7f204b44b72505",
     "docs/design-taste-tobi.md": "6f6bc09eff1161a8d8d8a991e51c80533885552645d11b91a7b2411fe37f4116",
     "package.json": "3d442d66ff93b75b5582a27fa808db53e8339ebf90a9f08900c2966ff9cd8838",
@@ -140,7 +140,7 @@
     "src/web-design-tools.js": "f43f55cfd5d24f12e126da9133eeb18860e7738662bf6cd88fef3ee929834986",
     "src/web.js": "7be3c5498fe7f03c9535707611135745841b047700916f8884e74002008804cf",
     "src/whisper.js": "c263b7380eec1f4109e05741dc3485abecb9bdcb84060049a2116623269896ab",
-    "src/work-receipt.js": "fb6e185ca1cf6e280a0f6c07ec767192706b71ffeb71c5d1cc8c45594ceb5d87",
+    "src/work-receipt.js": "7d6757b784271168cf103cd8ddeceb6441f19b95b6283a3a4b5e6e728faea3d5",
     "src/worker-host.js": "0ee9f81c400d2b8513da81de1cbcaae7e55c269ee4944a30ada37967d7898aed",
     "src/worker.js": "d6f6317e17347621bce90aa7bf7e3e430882f1cc1d74d79fce6805d717988e9b",
     "src/workspots.js": "205a9170997fb7f6e9ff850fab02fc2df97e80e376066bff24b6be6d6f2ad57f",

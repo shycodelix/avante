@@ -321,9 +321,9 @@ export function receiptReport(receipt, { id = "" } = {}) {
 export function selectDispatchRun(runs, receiptId) {
   const want = clean(receiptId);
   if (!want) return null;
-  const list = Array.isArray(runs) ? runs : [];
+  const candidates = Array.isArray(runs) ? runs : [];
   return (
-    list.find((run) =>
+    candidates.find((run) =>
       [run?.name, run?.display_title, run?.title, run?.head_commit?.message].some(
         (value) => typeof value === "string" && value.includes(want),
       ),
