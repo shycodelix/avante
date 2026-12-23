@@ -1,0 +1,383 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  handleVideoRequest,
+  parseVideoRequest,
+  planVideoJob,
+} from "../packages/avante-engine-sdk/src/video-edit.js";
+import {
+  createEdlHistory,
+  normalizePlan,
+  diffPlans,
+} from "../packages/avante-engine-sdk/src/edl.js";
+
+function fakeQueue() {
+  const jobs = [];
+  return {
+    jobs,
+    entries: 0,
+    runs: 0,
+    enqueue(request) {
+      this.entries += 1;
+      const job = {
+        id: `vid-${this.entries}`,
+        kind: request.kind,
+        source: request.source,
+        instruction: request.instruction,
+        args: request.args,
+        status: "queued",
+        progress: 0,
+        statusLine: "queued",
+        metrics: null,
+        plan: null,
+        logs: [],
+      };
+      jobs.push(job);
+      return job;
+    },
+    async run(id) {
+      this.runs += 1;
+      const job = jobs.find((entry) => entry.id === id);
+      if (job) job.status = "done";
+      return job;
+    },
+    list() { return jobs; },
+    get(id) { return jobs.find((entry) => entry.id === id) || null; },
+    cancel() { return { ok: false, job: null, line: "" }; },
+    status() { return ""; },
+  };
+}
+
+test("R-401: explicit draft intent wins before mutation parse; no queue, no run, no output file", async () => {
+  const queue = fakeQueue();
+  const result = await handleVideoRequest({
+    text: "Make me a clip plan, only a draft, no export",
+    attachments: ["/tmp/synthetic-clip.mp4"],
+  }, { queue });
+  assert.equal(result.draft, true, "draft intent must be recognised before clip mutation");
+  assert.match(result.draftId, /^draft-[a-z0-9]+$/);
+  assert.equal(result.rendered, false);
+  assert.equal(result.uploaded, false);
+  assert.equal(result.posted, false);
+  assert.equal(result.output || "", "");
+  assert.equal(result.job, null);
+  assert.equal(queue.entries, 0, "draft must not enqueue");
+  assert.equal(queue.runs, 0, "draft must not run");
+  assert.equal(queue.list().length, 0);
+});
+
+test("R-401: explicit authorized edit still enqueues exactly once", async () => {
+  const queue = fakeQueue();
+  const result = await handleVideoRequest("/edit /tmp/clip.mp4 make it 30 seconds", { queue, run: false });
+  assert.equal(result.ok, true);
+  assert.equal(result.draft, undefined);
+  assert.equal(queue.entries, 1);
+  assert.equal(queue.runs, 0);
+  assert.equal(result.job.status, "queued");
+});
+
+test("R-401: read-only and no-render variants also stay drafts", () => {
+  for (const text of [
+    "edit this video /tmp/clip.mp4, read-only",
+    "clip /tmp/clip.mp4 do not export",
+    "make me a clip from this video, just a draft",
+  ]) {
+    const request = parseVideoRequest(text);
+    assert.ok(request, text);
+    assert.equal(request.draft, true, text);
+    assert.equal(request.kind, "draft", text);
+  }
+  const ordinary = parseVideoRequest("/clip /tmp/clip.mp4 make 2 clips");
+  assert.equal(ordinary.kind, "clip");
+  assert.notEqual(ordinary.draft, true);
+});
+
+test("R-401: EDL validates inverted, out-of-source and bad timeline spans before apply", async () => {
+  let validatePlan;
+  try {
+    ({ validatePlan } = await import("../packages/avante-engine-sdk/src/edl.js"));
+  } catch {
+    validatePlan = null;
+  }
+  assert.equal(typeof validatePlan, "function", "validatePlan must exist");
+  assert.throws(() => validatePlan({ clips: [{ start: 10, end: 5 }] }, { sourceDuration: 60 }), /inverted|start/i);
+  assert.throws(() => validatePlan({ clips: [{ start: 55, end: 65 }] }, { sourceDuration: 60 }), /source/i);
+  assert.throws(() => validatePlan({ cuts: [{ sourceIn: 0, sourceOut: 5, timelineIn: 10, timelineOut: 8 }] }, { sourceDuration: 60, timelineDuration: 60 }), /timeline/i);
+  assert.equal(validatePlan({ clips: [{ start: 20, end: 24 }] }, { sourceDuration: 60 }).ok, true);
+
+  const history = createEdlHistory({
+    initial: { clips: [{ id: "c1", start: 20, end: 24, thumbnail: "/tmp/a.png" }] },
+    sourceDuration: 60,
+  });
+  assert.throws(() => history.commit("bad span", { clips: [{ id: "c1", start: 20, end: 70 }] }), /source|invalid/i);
+  assert.equal(history.current().clips[0].end, 24, "invalid plan must not apply");
+  assert.equal(history.depth().undo, 0);
+  assert.throws(() => history.edit("invert", (draft) => {
+    draft.clips[0].start = 24;
+    draft.clips[0].end = 20;
+  }), /inverted|start/i);
+  assert.equal(history.current().clips[0].start, 20, "invalid edit must not apply");
+});
+
+test("R-401: thumbnail path is volatile; creative selection has separate undo/redo", async () => {
+  let setThumbnailSelection;
+  try {
+    ({ setThumbnailSelection } = await import("../packages/avante-engine-sdk/src/edl.js"));
+  } catch {
+    setThumbnailSelection = null;
+  }
+  assert.equal(typeof setThumbnailSelection, "function", "setThumbnailSelection must exist");
+  const initial = { clips: [{ id: "c1", start: 20, end: 24, thumbnail: "/tmp/a.png" }] };
+  const history = createEdlHistory({ initial, sourceDuration: 60 });
+  const pathOnly = {
+    clips: [{ id: "c1", start: 20, end: 24, thumbnail: "/tmp/b.png" }],
+  };
+  const noop = history.commit("new thumbnail path", pathOnly);
+  assert.equal(noop.changed, false, "changing only volatile thumbnail path records no undo");
+  assert.equal(history.depth().undo, 0);
+
+  const selected = setThumbnailSelection(initial, {
+    clipId: "c1",
+    asset: "fixture://lighting.mp4",
+    sourceTime: 22.5,
+    timeAxis: "source",
+  });
+  assert.deepEqual(selected.creative.thumbnailSelections[0], {
+    clipId: "c1",
+    asset: "fixture://lighting.mp4",
+    sourceTime: 22.5,
+    timeAxis: "source",
+  });
+  assert.equal(initial.creative, undefined, "selection helper must not mutate input");
+  const committed = history.commit("choose thumbnail frame", selected);
+  assert.equal(committed.changed, true);
+  assert.equal(history.current().creative.thumbnailSelections[0].sourceTime, 22.5);
+  assert.equal(history.undo().ok, true);
+  assert.equal(history.current().creative, undefined);
+  assert.equal(history.redo().ok, true);
+  assert.equal(history.current().creative.thumbnailSelections[0].sourceTime, 22.5);
+  assert.throws(() => setThumbnailSelection(initial, {
+    clipId: "c1", asset: "fixture://lighting.mp4", sourceTime: 22.5,
+  }), /timeAxis/i);
+  assert.throws(() => setThumbnailSelection(initial, {
+    clipId: "missing", asset: "fixture://lighting.mp4", sourceTime: 22.5, timeAxis: "source",
+  }), /clip/i);
+});
+
+test("R-401: frame mapping uses clip in-point for two distinct source frames; rejects ambiguous and out-of-range", async () => {
+  let frameTimeForClip;
+  try {
+    ({ frameTimeForClip } = await import("../packages/avante-engine-sdk/src/video-edit.js"));
+  } catch {
+    frameTimeForClip = null;
+  }
+  assert.equal(typeof frameTimeForClip, "function", "frameTimeForClip must exist");
+  const project = {
+    clips: [
+      { id: "c1", start: 20, end: 24 },
+      { id: "c2", start: 30, end: 34 },
+    ],
+  };
+  assert.equal(frameTimeForClip(project, { clipId: "c1", sourceTime: 20.5, timeAxis: "source" }), 0.5);
+  assert.equal(frameTimeForClip(project, { clipId: "c1", sourceTime: 22.5, timeAxis: "source" }), 2.5);
+  assert.notEqual(
+    frameTimeForClip(project, { clipId: "c1", sourceTime: 20.5, timeAxis: "source" }),
+    frameTimeForClip(project, { clipId: "c1", sourceTime: 22.5, timeAxis: "source" }),
+  );
+  assert.equal(frameTimeForClip(project, { clipId: "c2", sourceTime: 31, timeAxis: "source" }), 1);
+  assert.throws(() => frameTimeForClip(project, { sourceTime: 22.5, timeAxis: "source" }), /ambiguous|clip/i);
+  assert.throws(() => frameTimeForClip(project, { clipId: "c1", sourceTime: 25, timeAxis: "source" }), /out-of-range|out of range/i);
+  assert.throws(() => frameTimeForClip({ clips: [{ id: "c1", start: 20, end: 24, speed: 2 }] }, { clipId: "c1", sourceTime: 22, timeAxis: "source" }), /retim|ambiguous/i);
+  assert.throws(() => frameTimeForClip({ clips: [{ id: "c1", start: 20, end: 24, transition: "fade" }] }, { clipId: "c1", sourceTime: 22, timeAxis: "source" }), /transition|ambiguous/i);
+  assert.throws(() => frameTimeForClip(project, { clipId: "c1", sourceTime: 22, timeAxis: "timeline" }), /timeAxis/i);
+
+  const request = {
+    ...parseVideoRequest("/clip /tmp/in.mp4 thumbnail"),
+    creativeSelection: { clipId: "c1", asset: "in.mp4", sourceTime: 22.5, timeAxis: "source" },
+  };
+  const plan = planVideoJob(request, { outDir: "/tmp/out", project });
+  const frame = plan.steps.find((step) => step.argv[0] === "frame");
+  assert.ok(frame, "thumbnail frame step exists");
+  assert.equal(frame.argv[2], "1");
+  const at = Number(frame.argv[frame.argv.indexOf("--at") + 1]);
+  assert.equal(at, 2.5, "frame --at must be clip-relative in-point");
+});
+
+const transcript = [
+  { start: 20, end: 23, text: "We tested three budget lighting setups under 100 dollars." },
+  { start: 23, end: 27, text: "The cheapest softbox gave the cleanest result on camera." },
+  { start: 27, end: 30, text: "Check the shadows before you hit record." },
+];
+
+function briefInput(overrides = {}) {
+  return {
+    topic: "Budget lighting",
+    format: "shorts",
+    platform: "youtube",
+    targetDurationSeconds: 12,
+    cut: { start: 20, end: 30 },
+    sourceDuration: 60,
+    media: { asset: "fixture://synthetic-lighting.mp4" },
+    transcript,
+    brand: { name: "Lumen Lab", audience: "new creators", voice: "plain and practical", values: ["honest", "practical"] },
+    thumbnail: { asset: "fixture://synthetic-lighting.mp4", sourceTime: 22.5, timeAxis: "source" },
+    sources: [{ id: "s1", kind: "user-observation", label: "Creator notes", observedOn: "2026-12-20", note: "audience asked for cheap setups" }],
+    criteria: [
+      { name: "audience fit", score: 4, sourceIds: ["s1"] },
+      { name: "voice fit", score: 5, sourceIds: ["missing"] },
+    ],
+    ...overrides,
+  };
+}
+
+test("R-401: creator brief is a draft with sourced evidence-only scores, titles, beats, storyboard, thumbnail and one-variable hypotheses", async () => {
+  let buildCreatorBrief;
+  try {
+    ({ buildCreatorBrief } = await import("../packages/avante-engine-sdk/src/video-brief.js"));
+  } catch {
+    buildCreatorBrief = null;
+  }
+  assert.equal(typeof buildCreatorBrief, "function", "buildCreatorBrief must exist");
+  const brief = buildCreatorBrief(briefInput());
+  assert.equal(brief.status, "draft");
+  assert.equal(brief.format, "shorts");
+  assert.equal(brief.formatStatus, "explicit");
+  assert.equal(brief.rendered, false);
+  assert.equal(brief.uploaded, false);
+  assert.equal(brief.posted, false);
+  assert.equal(brief.queueEntries, 0);
+  assert.equal(brief.noNewChannel, true);
+  assert.equal(brief.noPaidProvider, true);
+  assert.equal(brief.noAutomaticPosting, true);
+  assert.equal(brief.trainingClaim, false);
+  assert.equal(brief.shortsNote, "editorial hypotheses only; no launched test or invented winner");
+
+  assert.ok(brief.titles.length >= 3);
+  const angles = new Set(brief.titles.map((entry) => entry.angle));
+  assert.ok(angles.size >= 3, "title alternatives need differentiated angles");
+  for (const title of brief.titles) {
+    assert.equal(title.status, "proposal");
+    assert.ok(title.text.length > 0);
+    assert.ok(title.sourceTimes.length > 0);
+  }
+
+  assert.ok(brief.beats.some((beat) => beat.kind === "hook"));
+  assert.ok(brief.beats.some((beat) => beat.kind === "context"));
+  assert.ok(brief.beats.some((beat) => beat.kind === "progression"));
+  assert.ok(brief.beats.some((beat) => beat.kind === "payoff"));
+  for (const beat of brief.beats) {
+    assert.ok(beat.start >= 20 && beat.end <= 30, "beat fits cut source interval");
+    assert.ok(beat.start < beat.end);
+    assert.ok(beat.end <= 20 + 12, "beat fits target duration");
+    assert.equal(beat.status, "proposal");
+    assert.ok(beat.evidence, "every beat cites supplied source evidence");
+  }
+  assert.ok(brief.storyboard.length >= 3);
+  assert.ok(brief.storyboard.every((line) => line.status === "proposal" && line.start < line.end));
+  assert.match(brief.storyboard[brief.storyboard.length - 1].line, /shadow|record/i, "payoff resolves from source evidence");
+
+  assert.equal(brief.thumbnail.selectedFrame.asset, "fixture://synthetic-lighting.mp4");
+  assert.equal(brief.thumbnail.selectedFrame.sourceTime, 22.5);
+  assert.equal(brief.thumbnail.selectedFrame.timeAxis, "source");
+  assert.ok(brief.thumbnail.overlay.text.length > 0);
+  assert.ok(brief.thumbnail.overlay.words <= 6);
+  assert.equal(brief.thumbnail.overlay.readable, true);
+  assert.equal(brief.abHypotheses.length, 1);
+  assert.equal(brief.abHypotheses[0].variable, "overlayText");
+  assert.equal(brief.abHypotheses[0].variants.length, 2);
+  assert.equal(brief.abHypotheses[0].constants.includes("frame"), true);
+  assert.equal(brief.abHypotheses[0].status, "editorial-hypothesis");
+  assert.equal(brief.abHypotheses[0].launched, false);
+  assert.equal(brief.abHypotheses[0].winner, null);
+
+  for (const criterion of brief.brandFit.criteria) {
+    if (criterion.name === "audience fit") {
+      assert.equal(criterion.score, 4);
+      assert.equal(criterion.status, "evidenced");
+      assert.deepEqual(criterion.sourceIds, ["s1"]);
+    } else {
+      assert.equal(criterion.score, null, "unsupported criterion stays unknown");
+      assert.equal(criterion.status, "unknown");
+      assert.deepEqual(criterion.sourceIds, []);
+    }
+  }
+  assert.equal(brief.brandFit.totalScore, null, "no fake total when one criterion lacks evidence");
+  assert.equal(brief.brandFit.overallStatus, "partial-evidence");
+  assert.equal(brief.predictedCtr, undefined);
+  assert.equal(brief.predictedRevenue, undefined);
+  assert.equal(JSON.stringify(brief).match(/guaranteed|predicted ctr|predicted revenue|will go viral/i), null);
+  assert.equal(brief.exportPath, null, "no export path selected by default");
+  assert.equal(brief.source.bytesUntouched, true);
+});
+
+test("R-401: brief aligns title and thumbnail with the actual cut; rejects misleading clickbait, fabricated quote and mismatch", async () => {
+  const { buildCreatorBrief, validateTitleAgainstCut } = await import("../packages/avante-engine-sdk/src/video-brief.js");
+  const ctx = { transcript, cut: { start: 20, end: 30 } };
+  assert.doesNotThrow(() => validateTitleAgainstCut("Budget lighting: what actually works?", ctx));
+  assert.throws(() => validateTitleAgainstCut("You won't believe this free money hack", ctx), /clickbait|misleading/i);
+  assert.throws(() => validateTitleAgainstCut('Budget lighting: "the best studio ever"', ctx), /fabricated quote|quote/i);
+  assert.throws(() => validateTitleAgainstCut("Budget lighting in 2027", ctx), /number|unsupported/i);
+  assert.throws(() => validateTitleAgainstCut("Drone tour of a luxury studio", ctx), /mismatch|cut/i);
+  assert.throws(() => buildCreatorBrief(briefInput({ titles: [{ angle: "hype", text: "Budget lighting: free money guaranteed" }] })), /clickbait|misleading/i);
+  assert.throws(() => buildCreatorBrief(briefInput({ thumbnail: { asset: "fixture://synthetic-lighting.mp4", sourceTime: 45, timeAxis: "source" } })), /thumbnail.*cut|out-of-range/i);
+  assert.throws(() => buildCreatorBrief(briefInput({ format: undefined })), /format.*required|explicit/i);
+});
+
+test("R-401: brief rejects unsupported source and out-of-range beats; accepts an evidenced full brief", async () => {
+  const { buildCreatorBrief } = await import("../packages/avante-engine-sdk/src/video-brief.js");
+  assert.throws(() => buildCreatorBrief(briefInput({ media: {} })), /unsupported source|media/i);
+  assert.throws(() => buildCreatorBrief(briefInput({ transcript: [] })), /unsupported source|transcript/i);
+  assert.throws(() => buildCreatorBrief(briefInput({ sourceDuration: 25 })), /source|out-of-range|cut/i);
+  assert.throws(() => buildCreatorBrief(briefInput({ transcript: [{ start: 20, end: 70, text: "out of range" }] })), /out-of-range|source/i);
+  assert.throws(() => buildCreatorBrief(briefInput({ cut: { start: 20, end: 30 }, targetDurationSeconds: 0 })), /target|duration/i);
+
+  const evidenced = buildCreatorBrief(briefInput({
+    criteria: [{ name: "audience fit", score: 4, sourceIds: ["s1"] }, { name: "voice fit", score: 5, sourceIds: ["s1"] }],
+  }));
+  assert.equal(evidenced.brandFit.totalScore, 9);
+  assert.equal(evidenced.brandFit.overallStatus, "evidenced");
+
+  const unknownFormat = buildCreatorBrief(briefInput({ format: "unknown" }));
+  assert.equal(unknownFormat.format, "unknown");
+  assert.equal(unknownFormat.formatStatus, "explicit-unknown");
+
+  const longform = buildCreatorBrief(briefInput({ format: "long-form" }));
+  assert.equal(longform.format, "long-form");
+  assert.equal(longform.abHypotheses[0].note, "long-form platform eligibility is not checked here; no launched test");
+});
+
+test("R-401: review/undo keeps source bytes unchanged and selected export path is only a plan field", async () => {
+  const { buildCreatorBrief } = await import("../packages/avante-engine-sdk/src/video-brief.js");
+  const dir = mkdtempSync(join(tmpdir(), "r401-source-"));
+  const sourcePath = join(dir, "source.mp4");
+  const bytes = Buffer.from("synthetic-source-bytes-not-a-real-video");
+  writeFileSync(sourcePath, bytes);
+  const before = createHash("sha256").update(readFileSync(sourcePath)).digest("hex");
+
+  const brief = buildCreatorBrief(briefInput({
+    media: { asset: sourcePath },
+    thumbnail: { asset: sourcePath, sourceTime: 22.5, timeAxis: "source" },
+    exportPath: join(dir, "user-chosen", "draft-export.mp4"),
+  }));
+  assert.equal(brief.exportPath, join(dir, "user-chosen", "draft-export.mp4"));
+  assert.equal(brief.rendered, false);
+  assert.equal(brief.uploaded, false);
+
+  const history = createEdlHistory({
+    initial: { clips: [{ id: "c1", start: 20, end: 24, thumbnail: "/tmp/a.png" }] },
+    sourceDuration: 60,
+  });
+  history.edit("select frame", (draft) => {
+    draft.creative = { thumbnailSelections: [{ clipId: "c1", asset: sourcePath, sourceTime: 22.5, timeAxis: "source" }] };
+  });
+  history.undo();
+  const after = createHash("sha256").update(readFileSync(sourcePath)).digest("hex");
+  assert.equal(after, before, "review and undo never rewrite source bytes");
+  assert.equal(readFileSync(sourcePath).length, bytes.length);
+  assert.deepEqual(diffPlans({ cuts: [{ sourceIn: 20, sourceOut: 24 }] }, { cuts: [{ sourceIn: 20, sourceOut: 24 }] }).hasChanges, false);
+  assert.equal(normalizePlan({ clips: [{ start: 20, end: 24 }] }).cuts[0].range, "00:20.0-00:24.0");
+});

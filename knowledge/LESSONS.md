@@ -200,3 +200,11 @@ check: node --test scripts/test-bot.mjs; site node --test scripts/test-llm.mjs s
 proof: engine and site R-387 commits; fail-before 2 engine + 1 site tests red, pass-after green
 status: live
 license: MIT
+
+## k-0028
+module: packages/avante-engine-sdk/src/video-brief.js; packages/avante-engine-sdk/src/video-edit.js; packages/avante-engine-sdk/src/edl.js; scripts/ava-video.mjs
+trap: Clipfarm creator briefs are drafts only: explicit format, supplied transcript/media evidence, evidenced-only brand scores with no fake total, timestamped beats inside the cut and target duration, titles checked against cut evidence, stable thumbnail selection separate from volatile thumbnail paths, one-variable A/B hypotheses, no predicted CTR/revenue, no queue/render/upload/post. Explicit draft/read-only intent must win before mutation parsing. Validate source/timeline spans before EDL apply; frame --at is clip-relative and ambiguous retimed/transitioned/multi-clip mapping is rejected.
+check: node --test scripts/test-video-brief.mjs scripts/test-video-edit.mjs scripts/test-edl.mjs scripts/test-video-job-store.mjs
+proof: engine R-401 commit; R-401 red-before 9/10 tests failed, pass-after 10/10 and focused 53/53 green
+status: live
+license: MIT

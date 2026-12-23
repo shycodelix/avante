@@ -86,6 +86,79 @@ export function videoHelpText() {
   ].join("\n");
 }
 
+const DRAFT_INTENT_RE = /\b(?:only\s+a\s+draft|just\s+a\s+draft|draft\s+only|read[- ]only|no\s+export|do\s+not\s+export|don't\s+export|no\s+render|do\s+not\s+render|don't\s+render|no\s+queue|do\s+not\s+enqueue|don't\s+enqueue)\b/i;
+
+function isDraftIntent(text) {
+  return DRAFT_INTENT_RE.test(String(text ?? ""));
+}
+
+function draftIdFor(request) {
+  const raw = `${request.requestedKind || "clip"}|${request.source || ""}|${request.instruction || ""}`;
+  let hash = 2166136261;
+  for (let index = 0; index < raw.length; index += 1) {
+    hash ^= raw.charCodeAt(index);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return `draft-${hash.toString(36)}`;
+}
+
+const CLIP_RETIME_KEYS = ["speed", "retime", "timeScale", "time_scale", "playbackRate", "rate", "speedFactor", "timeMap"];
+const CLIP_TRANSITION_KEYS = ["transition", "transitions", "xfade", "transitionType"];
+
+/**
+ * Map a chosen source time to the clip-relative `--at` value used by
+ * `clipfarm frame`. Only a unit-speed, untransitioned, identified clip maps
+ * linearly; retimed, transitioned or ambiguous multi-clip mappings are rejected.
+ */
+export function frameTimeForClip(project, { clipId = null, sourceTime = null, timeAxis = "source" } = {}) {
+  if (!project || !Array.isArray(project.clips) || !project.clips.length) {
+    throw new Error("video: frame mapping needs a project with clips");
+  }
+  const clips = project.clips;
+  let index = -1;
+  if (clipId !== null && clipId !== undefined && String(clipId) !== "") {
+    index = clips.findIndex((clip, at) => String(clip?.id ?? at + 1) === String(clipId));
+    if (index < 0) throw new Error(`video: clip ${clipId} not found for frame mapping`);
+  } else if (clips.length === 1) {
+    index = 0;
+  } else {
+    throw new Error("video: ambiguous multi-clip frame mapping; specify a clip");
+  }
+  const clip = clips[index] || {};
+  const retimed = CLIP_RETIME_KEYS.some((key) => {
+    const value = clip[key];
+    return value !== undefined && value !== null && value !== "" && value !== false && Number(value) !== 1;
+  }) || clip.retimed === true;
+  if (retimed) throw new Error("video: ambiguous retimed clip frame mapping; resolve the speed explicitly first");
+  const transitioned = CLIP_TRANSITION_KEYS.some((key) => {
+    const value = clip[key];
+    return value !== undefined && value !== null && value !== "" && value !== false && value !== "none";
+  });
+  if (transitioned) throw new Error("video: ambiguous transition frame mapping; resolve the transition explicitly first");
+  const start = Number(clip.start ?? clip.sourceIn ?? clip.inS ?? clip.in);
+  const end = Number(clip.end ?? clip.sourceOut ?? clip.outS ?? clip.out);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+    throw new Error("video: clip source span is invalid for frame mapping");
+  }
+  const time = Number(sourceTime);
+  if (!Number.isFinite(time)) throw new Error("video: frame mapping needs a finite sourceTime");
+  let relative;
+  if (timeAxis === "source") {
+    if (time < start - 1e-9 || time > end + 1e-9) {
+      throw new Error(`video: frame source time ${time}s is out-of-range for clip source ${start}-${end}`);
+    }
+    relative = time - start;
+  } else if (timeAxis === "clip") {
+    if (time < 0 || time > end - start + 1e-9) {
+      throw new Error(`video: frame clip time ${time}s is out-of-range for clip duration ${end - start}`);
+    }
+    relative = time;
+  } else {
+    throw new Error("video: timeAxis must be explicitly source or clip");
+  }
+  return Math.round(Math.max(0, relative) * 1e6) / 1e6;
+}
+
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+/i;
 const VIDEO_FILE_RE = /\.(?:mp4|mov|mkv|webm|m4v|avi|ts|m2ts|mpeg|mpg)(?:[?#].*)?$/i;
 
@@ -184,8 +257,33 @@ export function videoArgs(kind = "edit", instruction = "", source = "") {
 }
 
 /** Build a normalized request, so text and structured API callers agree. */
-function requestOf(kind, source, instruction, attachments = []) {
+function requestOf(kind, source, instruction, attachments = [], requestedKind = "") {
   const cleanInstruction = String(instruction ?? "").trim();
+  if (kind === "draft") {
+    const useSource = cleanToken(source) || firstAttachment(attachments);
+    const origin = ["edit", "clip", "captions", "reframe"].includes(requestedKind) ? requestedKind : "clip";
+    if (!useSource) {
+      return {
+        kind: "draft",
+        draft: true,
+        requestedKind: origin,
+        source: "",
+        instruction: cleanInstruction,
+        args: {},
+        missingSource: true,
+        ask: VIDEO_ASK_FOR_FILE,
+      };
+    }
+    return {
+      kind: "draft",
+      draft: true,
+      requestedKind: origin,
+      source: useSource,
+      instruction: cleanInstruction,
+      args: videoArgs(origin, cleanInstruction, useSource),
+      missingSource: false,
+    };
+  }
   if (kind === "status" || kind === "cancel") {
     return {
       kind,
@@ -227,6 +325,9 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
       const extra = Array.isArray(input.attachments) ? input.attachments : attachments;
       const source = typeof input.source === "string" ? input.source : "";
       const instruction = String(input.instruction ?? input.text ?? input.jobId ?? "").trim();
+      if (command !== "status" && command !== "cancel" && isDraftIntent(instruction)) {
+        return requestOf("draft", source, instruction, extra, command);
+      }
       return requestOf(command, source, instruction, extra);
     }
   }
@@ -241,10 +342,12 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
     if (kind === "status" || kind === "cancel") return requestOf(kind, "", rest, extra);
     const source = findSourceInText(rest);
     const instruction = source ? removeFirstSource(rest, source) : rest;
+    if (isDraftIntent(rest)) return requestOf("draft", source, instruction, extra, kind);
     return requestOf(kind, source, instruction, extra);
   }
 
   const phrase = String(text);
+  const draft = isDraftIntent(phrase);
   let kind = "";
   let instruction = "";
   if (/^(?:please\s+|can you\s+|could you\s+)?(?:add|make)\s+(?:captions?|subtitles?)\b/i.test(phrase) || /^(?:please\s+)?caption\s+(?:this|the|it)\b/i.test(phrase)) {
@@ -256,6 +359,7 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
   } else if (/^(?:please\s+|can you\s+|could you\s+)?(?:edit|trim|cut)\s+(?:this|the|my|a)\s+(?:video|clip|reel|vod)\b/i.test(phrase)) {
     kind = "edit";
   }
+  if (!kind && draft && /\b(?:clip|video|plan|edit|export|reel|vod)\b/i.test(phrase)) kind = "clip";
   if (!kind) return null;
   const source = findSourceInText(phrase) || firstAttachment(extra);
   const stripped = source ? removeFirstSource(phrase, source) : phrase;
@@ -264,6 +368,7 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
     .replace(/^(?:please\s+|can you\s+|could you\s+)?(?:add|make)\s+(?:captions?|subtitles?)\s*/i, "")
     .replace(/^(?:please\s+|can you\s+|could you\s+)?(?:reframe|make\s+(?:this|it|the\s+video)\s+vertical|vertical\s+(?:this|it))\s*/i, "")
     .trim();
+  if (draft) return requestOf("draft", source, instruction, extra, kind);
   return requestOf(kind, source, instruction, extra);
 }
 
@@ -287,7 +392,7 @@ function refineInstructionFor(kind, instruction, args) {
  * The exact steps a request becomes. Pure data: tool, category and argv.
  * `{project}` is filled from `clipfarm ingest --json` by the runner.
  */
-export function planVideoJob(request, { outDir = "out", projectId = "{project}" } = {}) {
+export function planVideoJob(request, { outDir = "out", projectId = "{project}", project = null } = {}) {
   if (!request || !["edit", "clip", "captions", "reframe"].includes(request.kind)) {
     return { kind: request?.kind || "", steps: [], note: "" };
   }
@@ -347,11 +452,22 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}" 
     }
   }
   if (args.thumbnail) {
+    let clipArg = "1";
+    let at = "0";
+    if (request.creativeSelection) {
+      const selection = request.creativeSelection;
+      if (!project) throw new Error("video: a clipfarm project is needed for the selected thumbnail frame");
+      const atValue = frameTimeForClip(project, selection);
+      const clips = project.clips || [];
+      const found = clips.findIndex((clip, index) => String(clip?.id ?? index + 1) === String(selection.clipId));
+      clipArg = String(found >= 0 ? found + 1 : 1);
+      at = String(atValue);
+    }
     steps.push({
       stage: "thumbnail",
       tool: "clipfarm",
       category: "thumbnails",
-      argv: ["frame", projectId, "1", "--at", "0", "--out", `${outDir}/thumb.png`],
+      argv: ["frame", projectId, clipArg, "--at", at, "--out", `${outDir}/thumb.png`],
     });
   }
   return { kind: request.kind, steps, note: videoDoneNote(request, { planned: true }) };
@@ -859,9 +975,35 @@ export function createVideoQueue({
 /* ---------- the one handler every surface calls ---------- */
 
 export async function handleVideoRequest(input, { queue, surface = "api", attachments = [], run = true } = {}) {
-  if (!queue || typeof queue.enqueue !== "function") throw new Error("video: a job queue is required");
   const request = parseVideoRequest(input, { attachments });
   if (!request) return null;
+  if (request.kind === "draft") {
+    if (request.missingSource) {
+      return { ok: false, kind: "draft", draft: true, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE };
+    }
+    const draftId = draftIdFor(request);
+    const draftPlan = planVideoJob({ ...request, kind: request.requestedKind }, { outDir: "draft" });
+    return {
+      ok: true,
+      kind: "draft",
+      requestedKind: request.requestedKind,
+      draft: true,
+      draftId,
+      surface,
+      request,
+      job: null,
+      line: `draft ${draftId} — not rendered, not uploaded, no queue job`,
+      rendered: false,
+      uploaded: false,
+      posted: false,
+      output: "",
+      files: [],
+      queueEntries: 0,
+      plan: null,
+      draftPlan,
+    };
+  }
+  if (!queue || typeof queue.enqueue !== "function") throw new Error("video: a job queue is required");
   if (request.kind === "status") {
     const jobId = request.args.jobId || "";
     const line = queue.status(jobId);

@@ -27,6 +27,7 @@ import {
   videoHelpText,
 } from "../packages/avante-engine-sdk/src/video-edit.js";
 import { createEdlHistory, diffPlans, formatPlanLines, normalizePlan } from "../packages/avante-engine-sdk/src/edl.js";
+import { buildCreatorBrief } from "../packages/avante-engine-sdk/src/video-brief.js";
 import { createClipfarmRunner } from "./lib/video-runner.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -243,6 +244,7 @@ export function usage() {
     "",
     "CLI: node scripts/ava-video.mjs edit|clip|captions|reframe|status|cancel ...",
     "     node scripts/ava-video.mjs plan [show [file]] | diff [a.json] [b.json] | undo | redo",
+    "     node scripts/ava-video.mjs brief <brief.json>  (draft only: no queue, render, upload or post)",
     "     node scripts/ava-video.mjs --text \"edit this video\" --attach <file>",
     "env: CLIPFARM_BIN (overrides vendor/clipfarm/target/release/clipfarm), CLIPFARM_FFMPEG, CLIPFARM_HOME, AVANTE_VIDEO_HOME",
   ].join("\n");
@@ -304,6 +306,18 @@ async function main(argv = process.argv.slice(2)) {
   }
   const host = createVideoHost();
   if (argv[0] === "plan" || argv[0] === "edl") return runPlanCommand(host, argv.slice(1));
+  if (argv[0] === "brief") {
+    try {
+      if (!argv[1]) throw new Error("brief: pass a brief JSON file");
+      const draft = buildCreatorBrief(readPlanFile(argv[1]));
+      console.log(JSON.stringify(draft, null, 2));
+      console.error(draft.exportNote);
+      return 0;
+    } catch (error) {
+      console.error(`video: ${error?.message || error}`);
+      return 2;
+    }
+  }
   const { queue } = host;
   const result = await cliVideoInvoke({ argv, queue });
   if (!result || result.kind === "help") {
@@ -325,6 +339,10 @@ async function main(argv = process.argv.slice(2)) {
     if (result.metricsLine) console.log(result.metricsLine);
     printPlanResult(result);
     return result.ok ? 0 : 2;
+  }
+  if (result.draft) {
+    console.log(result.line);
+    return 0;
   }
   if (result.ok) {
     console.log(result.output || result.line);
