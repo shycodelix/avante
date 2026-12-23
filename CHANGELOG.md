@@ -323,6 +323,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8dc7cbf)
 - rebuild the avante engine (3f10130)
 - rebuild the avante engine (d6a6fef)
 - rebuild the avante engine (0cd9dba)
@@ -941,6 +942,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-330 by hosanna (4f17dd4)
 - queue R-339 game development playtest evidence (680800b)
 - record pass 22 research, vendor and step notes (97ed31c)
 - queue R-330 Kanda private-room streaming (c3a5882)
@@ -1339,4 +1341,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1910 commits scanned -->
+<!-- 1913 commits scanned -->
