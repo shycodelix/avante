@@ -333,6 +333,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (47a13ff)
 - rebuild the avante engine (956c253)
 - rebuild the avante engine (b37a086)
 - rebuild the avante engine (7729405)
@@ -973,6 +974,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- add and claim R-402 for pass 30 (5d2d406)
 - refine creator draft and thumbnail proof gates (6623e6a)
 - queue evidence-backed Ava creator strategy and Clipfarm briefs (7d9b64c)
 - queue Ava inner-loop verification before scaling automation (4069438)
@@ -1393,4 +1395,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1980 commits scanned -->
+<!-- 1982 commits scanned -->
