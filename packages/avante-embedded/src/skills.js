@@ -22,6 +22,7 @@
    --------------------------------------------------------------------------- */
 
 import { isPermissiveAbsorbLicence } from "./absorb-ledger.js";
+import { escapeStringRegexp } from "./escape-string-regexp.js";
 
 /** Cheapest first. A pick never prefers a heavy skill over a cheap one on a tie. */
 export const COST_ORDER = { cheap: 0, normal: 1, heavy: 2 };
@@ -78,7 +79,7 @@ export function keywordHit(haystack, keyword) {
   const needle = String(keyword || "").toLowerCase();
   if (!needle) return false;
   if (/[^\x00-\x7F]/.test(needle)) return haystack.includes(needle);
-  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escaped = escapeStringRegexp(needle);
   return new RegExp("\\b" + escaped + "\\b", "i").test(haystack);
 }
 

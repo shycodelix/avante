@@ -1310,7 +1310,7 @@
     },
     {
       "id": "skyhouse-prep",
-      "name": "Kanda Afterlight • west kitchen and night interiors",
+      "name": "Kanda Afterlight \u2022 west kitchen and night interiors",
       "kind": "3d",
       "licence": "MIT",
       "source": "https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py",
@@ -1726,7 +1726,7 @@
       "licence": "MIT",
       "licenceUrl": "https://github.com/gre/bezier-easing/blob/6b423c61f5d7c4464061afc724cd951b7c22cae2/LICENSE",
       "source": "https://github.com/gre/bezier-easing",
-      "copyright": "Gaëtan Renaudeau",
+      "copyright": "Ga\u00ebtan Renaudeau",
       "modified": false,
       "added": "2026-12-23",
       "note": "Whole MIT bezier-easing repository at commit 6b423c61f5d7c4464061afc724cd951b7c22cae2 in vendor/bezier-easing with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Cubic-bezier easing solver adapter for Kanda motion (R-357/R-359).",
@@ -1807,6 +1807,21 @@
       "note": "Whole MIT escape-html repository at tag v1.0.3 commit 7ac2ea3977fcac3d4c5be8d2a037812820c65f28 in vendor/escape-html with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written artifact HTML escaping with the vendored utility (pass 38).",
       "paths": [
         "vendor/escape-html/"
+      ]
+    },
+    {
+      "id": "escape-string-regexp",
+      "name": "escape-string-regexp 5.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/escape-string-regexp/blob/ba9a4473850cb367936417e97f1f2191b7cc67dd/license",
+      "source": "https://github.com/sindresorhus/escape-string-regexp",
+      "copyright": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT escape-string-regexp repository at tag v5.0.0 commit ba9a4473850cb367936417e97f1f2191b7cc67dd in vendor/escape-string-regexp with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written RegExp escape in skill keyword matching (pass 40).",
+      "paths": [
+        "vendor/escape-string-regexp/"
       ]
     }
   ]

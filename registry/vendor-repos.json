@@ -73002,6 +73002,38 @@
       },
       "count": 9,
       "bytes": 5686
+    },
+    {
+      "name": "escape-string-regexp",
+      "repo": "https://github.com/sindresorhus/escape-string-regexp",
+      "branch": "main",
+      "commit": "ba9a4473850cb367936417e97f1f2191b7cc67dd",
+      "version": "5.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/escape-string-regexp",
+      "date": "2026-12-24",
+      "note": "Whole MIT escape-string-regexp repository at tag v5.0.0 commit ba9a4473850cb367936417e97f1f2191b7cc67dd in vendor/escape-string-regexp with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written RegExp escape in skill keyword matching (pass 40).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "60523dc19e0f6253931928935c0b73fa17c9c96242d09ee991e90da1bc9cb3b3",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "62c301e9098317b8beae4b6029901964e2cc9a6f7a90290272c36b41cea1e36e",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "6f395fa72b1be37afdf92cf940bef6506425a3dae5f4bcdd2ac371321481755f",
+        "index.d.ts": "6049d315e1aa3f39a48f06cbccd77dbe2d85dc28e79638dd91adc37280c6d97e",
+        "index.js": "af2065ad2f2d2b91946c2121e21618daa3f4b18787af9226f8c953ca54cca2f5",
+        "index.test-d.ts": "e8efc5c6db4dd6c2360250f27860311578be6a244a0d0e2a65331d580a5cc370",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "6d7ae0240943e38cb8a8dd35242584b2c3415a2bca83aa86497d3b7b1bef08ef",
+        "readme.md": "13a378a8248929bdf17721418c0eb08c5542b46d881f632c309af0d04ef90c9f",
+        "test.js": "d273526b1696f5ae0807490b714757bfccd97663111aaf09acc44b1f02002349"
+      },
+      "count": 15,
+      "bytes": 5925
     }
   ]
 }
