@@ -343,6 +343,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (fcd3943)
 - rebuild the avante engine (6c51ad8)
 - rebuild the avante engine (f4a09ee)
 - rebuild the avante engine (caabbff)
@@ -1013,6 +1014,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim new free/open-source research pair and vendor row (c6d7753)
 - state loopback chat invariant and R-408 cause (654e57b)
 - queue grounded video brief evidence regression [skip ci] (b074ac6)
 - queue Ava video draft execution and source validation regressions [skip ci] (079eacb)
@@ -1473,4 +1475,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2066 commits scanned -->
+<!-- 2068 commits scanned -->
