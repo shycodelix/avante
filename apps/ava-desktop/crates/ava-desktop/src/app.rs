@@ -239,9 +239,8 @@ pub struct AvaApp {
     sidecar_status: String,
     fcc_child: Option<std::process::Child>,
     fcc_up: bool,
-    llama_child: Option<std::process::Child>,
+    llama_runner: Option<process::LocalRunner>,
     llama_up: bool,
-    llama_port: u16,
     last_watch_secs: u64,
     last_poll: Instant,
     tray: Option<tray_icon::TrayIcon>,
@@ -321,9 +320,8 @@ impl AvaApp {
             sidecar_status,
             fcc_child: None,
             fcc_up: false,
-            llama_child: None,
+            llama_runner: None,
             llama_up: false,
-            llama_port: 8081,
             last_watch_secs: 0,
             last_poll: Instant::now(),
             tray: None,
@@ -355,7 +353,7 @@ impl AvaApp {
         let keys = process::load_fcc_keys(&app.paths);
         let wants_router = !keys.is_empty();
         let env_offline = std::env::var("AVA_OFFLINE").ok().as_deref() == Some("1");
-        if wants_router && !force_offline && !env_offline && !process::port_open("127.0.0.1", app.fcc.service.port, 60) {
+        if wants_router && app.settings.model_mode != "local" && !force_offline && !env_offline && !process::port_open("127.0.0.1", app.fcc.service.port, 60) {
             if let Ok(child) = process::start_fcc(&app.res, &app.paths, &app.fcc) {
                 app.fcc_child = Some(child);
             }
@@ -417,6 +415,10 @@ impl AvaApp {
     }
 
     fn trait_route_label(&self) -> String {
+        if self.settings.model_mode == "local" {
+            return format!("local GGUF · {} · no remote fallback", if self.llama_up { "runner started" } else { "start runner in Bots" });
+        }
+        if process::remote_offline() { return "offline · remote FCC disabled".into(); }
         match self.effective_route() {
             Some(route) => {
                 let keyed = process::route_has_key(&self.fcc, &self.paths, route);
@@ -432,6 +434,10 @@ impl AvaApp {
     }
 
     fn start_fcc_now(&mut self) {
+        if self.force_offline || process::remote_offline() || self.settings.model_mode == "local" {
+            self.toast("remote FCC disabled in offline/local mode");
+            return;
+        }
         if process::port_open("127.0.0.1", self.fcc.service.port, 60) {
             self.fcc_up = true;
             self.toast("FCC router is already up on 127.0.0.1:8082");
@@ -453,22 +459,23 @@ impl AvaApp {
     }
 
     fn start_llama_now(&mut self) {
-        let model = self.settings.llama_model.trim().to_string();
-        if model.is_empty() {
-            self.toast("choose a .gguf model path in models settings first");
+        if self.llama_runner.as_mut().is_some_and(|runner| runner.running()) {
+            self.toast("local runner already started");
             return;
         }
-        match process::start_llama(&self.res, &self.paths, std::path::Path::new(&model), self.llama_port) {
-            Ok(child) => {
-                self.llama_child = Some(child);
-                self.toast(format!("starting llama-server on 127.0.0.1:{}…", self.llama_port));
+        self.llama_runner = None;
+        let model = self.settings.llama_model.trim().to_string();
+        match process::start_llama(&self.res, &self.paths, std::path::Path::new(&model)) {
+            Ok(runner) => {
+                self.llama_runner = Some(runner);
+                self.toast("starting private local llama-server; select local GGUF chat in Models");
             }
             Err(e) => self.toast(e),
         }
     }
 
     fn stop_llama_now(&mut self) {
-        process::stop_child(&mut self.llama_child);
+        self.llama_runner = None;
         self.llama_up = false;
         self.toast("llama-server stopped");
     }
@@ -518,6 +525,16 @@ impl AvaApp {
             }
             return;
         }
+        if self.settings.model_mode == "local" {
+            self.send_local_chat(&trimmed, &day);
+            return;
+        }
+        if process::remote_offline() {
+            if self.chat.append_user(&trimmed, &day).is_ok() {
+                let _ = self.chat.append_ava_reply("saved to your thread; AVA_OFFLINE disables remote FCC. Select local GGUF chat to use your runner.", &day, false);
+            }
+            return;
+        }
         let route = self.effective_route().cloned();
         let keyed = route
             .as_ref()
@@ -547,6 +564,29 @@ impl AvaApp {
             }
         } else if let Err(e) = self.chat.send(&trimmed, &day, None) {
             self.toast(format!("chat: {e}"));
+        }
+    }
+
+    fn send_local_chat(&mut self, text: &str, day: &str) {
+        let prompt = match self.chat.append_user(text, day) {
+            Ok((_, prompt)) => prompt,
+            Err(e) => { self.toast(format!("chat: {e}")); return; }
+        };
+        let result = self.llama_runner.as_mut()
+            .ok_or_else(|| "local runner stopped; start it in Bots with your GGUF".to_string())
+            .and_then(|runner| runner.prepare(&prompt, text));
+        match result {
+            Ok(call) => {
+                let (tx, rx) = mpsc::channel();
+                std::thread::spawn(move || {
+                    let _ = tx.send(process::perform_local_chat(&call));
+                });
+                self.pending = Some(PendingChat { rx, day: day.into(), route_name: "local GGUF".into() });
+            }
+            Err(e) => {
+                let _ = self.chat.append_ava_reply(&format!("saved to your thread; {e}. No remote fallback."), day, false);
+                self.toast(e);
+            }
         }
     }
 
@@ -660,7 +700,8 @@ impl AvaApp {
         if let Some(pending) = self.pending.take() {
             match pending.rx.try_recv() {
                 Ok(Ok(reply)) => {
-                    let _ = self.chat.append_ava_reply(&reply, &pending.day, true);
+                    let attributed = if pending.route_name == "local GGUF" { format!("[local GGUF] {reply}") } else { reply };
+                    let _ = self.chat.append_ava_reply(&attributed, &pending.day, true);
                     self.toast(format!("{} answered", pending.route_name));
                 }
                 Ok(Err(e)) => {
@@ -724,13 +765,13 @@ impl AvaApp {
         if self.last_poll.elapsed() >= Duration::from_millis(700) {
             self.last_poll = Instant::now();
             self.fcc_up = process::port_open("127.0.0.1", self.fcc.service.port, 50);
-            self.llama_up = process::port_open("127.0.0.1", self.llama_port, 50);
+            self.llama_up = self.llama_runner.as_mut().is_some_and(|runner| runner.running());
             if !process::child_running(&mut self.fcc_child) {
                 // A child that exited is dropped; the port is the truth.
                 self.fcc_child = None;
             }
-            if !process::child_running(&mut self.llama_child) {
-                self.llama_child = None;
+            if !self.llama_up {
+                self.llama_runner = None;
             }
             ctx.request_repaint_after(Duration::from_millis(700));
         }
@@ -1093,7 +1134,7 @@ impl AvaApp {
         let sidecar_status = self.sidecar_status.clone();
         let fcc_up = self.fcc_up;
         let llama_up = self.llama_up;
-        let llama_port = self.llama_port;
+        let llama_port = self.llama_runner.as_ref().map(|runner| runner.port().to_string()).unwrap_or_else(|| "not started".into());
         let active_watchers = self.watchers.active().len();
         let fcc_port = self.fcc.service.port;
         let res = self.res.clone();
@@ -1135,7 +1176,7 @@ impl AvaApp {
                 ui.label(
                     RichText::new(format!(
                         "{} · 127.0.0.1:{llama_port} · {}",
-                        if llama_up { "up" } else if self.llama_child.is_some() { "starting…" } else { "down" },
+                        if llama_up { "started (readiness checked on send)" } else if self.llama_runner.is_some() { "starting…" } else { "down" },
                         "bundled llama-server; bring your own .gguf (no weights are downloaded)"
                     ))
                     .font(font_ui(13.0))
@@ -1147,7 +1188,7 @@ impl AvaApp {
                     if ui.add(egui::TextEdit::singleline(&mut self.settings.llama_model).hint_text("/path/to/model.gguf").desired_width(420.0)).changed() {
                         llama_model_changed = true;
                     }
-                    if ui.add_enabled(!llama_up, egui::Button::new("start runner")).clicked() {
+                    if ui.add_enabled(self.llama_runner.is_none(), egui::Button::new("start runner")).clicked() {
                         start_llama = true;
                     }
                     if ui.button("stop").clicked() {
@@ -1217,6 +1258,9 @@ impl AvaApp {
                     if ui.selectable_label(selected, RichText::new(format!("{} — {}", mode.label, mode.summary)).font(font_ui(13.0))).clicked() {
                         new_mode = Some(mode.id.clone());
                     }
+                }
+                if ui.selectable_label(self.settings.model_mode == "local", RichText::new("Local GGUF — explicitly use your bundled llama-server, no remote fallback").font(font_ui(13.0))).clicked() {
+                    new_mode = Some("local".into());
                 }
                 ui.add_space(4.0);
                 ui.label(rt("EFFORT", 9.0, true, theme::INK_FAINT));
@@ -1298,6 +1342,7 @@ impl AvaApp {
         });
 
         if let Some(mode) = new_mode {
+            if mode == "local" { process::stop_child(&mut self.fcc_child); self.fcc_up = false; }
             self.settings.model_mode = mode;
             changed = true;
         }
@@ -1633,3 +1678,7 @@ impl eframe::App for AvaApp {
 #[cfg(test)]
 #[path = "export_flow.rs"]
 mod export_flow;
+
+#[cfg(test)]
+#[path = "local_chat_flow.rs"]
+mod local_chat_flow;

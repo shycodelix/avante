@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- connect explicit supervised local GGUF route to native composer (9a54470)
 - vendor point-geometry whole and add pass 27 street and Ava steps (95a450d)
 - vendor kdbush whole and add pass 26 street and Ava steps (a723f33)
 - vendor bezier-easing whole and add pass 25 street and Ava steps (da1a083)
