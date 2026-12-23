@@ -22,6 +22,10 @@ Engine and Ava. `node scripts/check-clipfarm-sunset.mjs` guards this.
 
 Avante Engine and Ava are primary through year-end (Dec 31 functional-bot target); Kanda is secondary. Prioritize verified user-entry functionality, free-only inference and honest recovery, durable tasks and permissions, actual editing/export inside Ava, package/worker diagnostics and release quality over routine intake of libraries or cosmetic increments. Keep already-owned Buffy scopes intact; after current claims finish, select eligible primary functionality items before secondary world/detail work. No paid lanes, workplace credits, new Codex runs, or bypassing CI/preview gates. Continue the existing shared claim protocol and report real user-path verification separately from mocks and production activation.
 
+## Codex allowance guard — shared coordination
+
+**Codex handoffs: HOLD until explicitly cleared.** All collaborators, including Buffy/Freebuff, must use included allowance only. Before any separately authorized Codex dispatch, obtain a fresh authoritative reading of both applicable allowance windows and confirm that workplace credits/paid fallback cannot be charged. Stop or checkpoint before either window reaches the 15% remaining reserve, or immediately if the allowance or billing state is unknown. Never buy, enable, consume or fall back to workplace credits, change accounts to evade limits, or infer a reset. If a run is already in flight, stop at a safe checkpoint before the reserve, then use only independently authorized free/local work. Resume Codex only after the owner explicitly authorizes it and sufficient included allowance is verified. This is a policy signal, not an account-usage report; no personal usage figures or billing data belong in this shared repository. Hosanna cannot verify live allowance from this workspace; the HOLD therefore stays in effect. Read this guard before taking any Codex-backed assignment.
+
 ## Close-out decisions (R-140, 2026-12-18)
 
 Andy asked for recommended steps on the pending tasks without asking for input.
