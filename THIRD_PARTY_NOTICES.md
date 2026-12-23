@@ -1075,6 +1075,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 607944d4594112b339018805ebde073e2ed5be93 under vendor/presenton. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
 
+### quickselect 3.0.0
+
+- Licence: ISC
+- Licence text: https://github.com/mourner/quickselect/blob/c26429fd0a6f7b63b48a269e04748c34e8c0c5f4/LICENSE
+- Source: https://github.com/mourner/quickselect
+- Copyright: Vladimir Agafonkin
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC quickselect repository at commit c26429fd0a6f7b63b48a269e04748c34e8c0c5f4 in vendor/quickselect with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic order-statistic adapter for Kanda (R-349/R-351).
+
 ### referodesign/refero_skill
 
 - Licence: MIT

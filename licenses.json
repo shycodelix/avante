@@ -1703,6 +1703,21 @@
       "paths": [
         "vendor/tinyqueue/"
       ]
+    },
+    {
+      "id": "quickselect",
+      "name": "quickselect 3.0.0",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/mourner/quickselect/blob/c26429fd0a6f7b63b48a269e04748c34e8c0c5f4/LICENSE",
+      "source": "https://github.com/mourner/quickselect",
+      "copyright": "Vladimir Agafonkin",
+      "modified": false,
+      "added": "2026-12-23",
+      "note": "Whole ISC quickselect repository at commit c26429fd0a6f7b63b48a269e04748c34e8c0c5f4 in vendor/quickselect with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic order-statistic adapter for Kanda (R-349/R-351).",
+      "paths": [
+        "vendor/quickselect/"
+      ]
     }
   ]
 }

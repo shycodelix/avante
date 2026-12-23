@@ -72753,6 +72753,36 @@
       },
       "count": 12,
       "bytes": 42408
+    },
+    {
+      "name": "quickselect",
+      "repo": "https://github.com/mourner/quickselect",
+      "commit": "c26429fd0a6f7b63b48a269e04748c34e8c0c5f4",
+      "branch": "main",
+      "version": "3.0.0",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "238ddb00e12a420a54e060afa19bdab4f70bf49e0e2a8ebb1a5e851f9ef447df",
+      "folder": "vendor/quickselect",
+      "date": "2026-12-23",
+      "note": "Whole ISC quickselect repository (3.0.0). Dependency-free; adapter packages/avante-engine-sdk/src/quickselect.js; test scripts/test-quickselect.mjs (R-349/R-351).",
+      "files": {
+        ".github/workflows/node.yml": "fef06de816dda7fc7f2cd7b8dfed1c3b79cc77cd0fbc4230e210f74174b8b1e4",
+        ".gitignore": "eaeff0b53839d259914dc3a4d043824bde9e0ddc936fe4c3b823ead1f30ba661",
+        "AVANTE-PROVENANCE.md": "0eef92a5c23bc849664a129f051a7b05e381496e59e3ce0f311f95c3dfb5551b",
+        "LICENSE": "238ddb00e12a420a54e060afa19bdab4f70bf49e0e2a8ebb1a5e851f9ef447df",
+        "README.md": "88cf73e464991d4df579bf030dc3afa1b5f64169f9ed4e26c890824dd0359742",
+        "bench.js": "37be74df74f33994994990d484f89323105572c04bb4dbc3f31ac783a639fbd9",
+        "eslint.config.js": "86ebd2fd665dbaf7ba33d3f46ac409f6b00106cd268f834c87b5d5de8c135b6f",
+        "index.d.ts": "823752dacd53e8d716a1d77762e64e1fc2a502ab32cf867a982369bf86dff435",
+        "index.js": "68b7f6be024c4133fee963502b24b804237144d8ec95d4f873a37f4749b89b72",
+        "package-lock.json": "7a1c7ec12c1b08b7a3e23176bae93787bb10a480e11a528638e88e4373d9dd5d",
+        "package.json": "ef55c8883b9d19a8468c663730b2f8a9ca7d9ae63cf23c8e2c0a536163999585",
+        "test.js": "efc02befbc95f4acc22a502d219647a1a231029ce1971fd6604a44f2375ab71e",
+        "tsconfig.json": "1fa71b4f0c9c5e6ff2b1b90b35ae8aab505c47186db617d83fc8d726e2eb5478"
+      },
+      "count": 13,
+      "bytes": 112204
     }
   ]
 }

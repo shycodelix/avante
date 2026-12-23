@@ -476,3 +476,22 @@ test("a real bot run names unattempted skipped steps and a clean run says none",
   const clean = reportLines(runTask(cleanTask, { root: cleanRoot }));
   assert.ok(clean.includes("skipped steps: none"), `clean run says none: ${JSON.stringify(clean)}`);
 });
+
+test("a stopped real bot run does not call later already-done steps skipped", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "skipped-steps-done",
+    goal: "prove already-done later steps are not called skipped",
+    state: "open",
+    steps: [
+      { text: "the broken step", check: "node missing.mjs", state: "open" },
+      { text: "already done step", check: "node build.good.mjs", state: "done" },
+      { text: "later open step", check: "node build.good.mjs", state: "open" },
+    ],
+  };
+  writeTask(task, root);
+  const stopped = reportLines(runTask(task, { root }));
+  assert.ok(stopped.includes("skipped steps: later open step"), `report names only unattempted open steps: ${JSON.stringify(stopped)}`);
+  assert.equal(stopped.filter((line) => line.startsWith("skipped steps: ")).length, 1, "one skipped steps line only");
+  assert.ok(!stopped.find((line) => line.startsWith("skipped steps: ")).includes("already done step"), "an already done later step is not called skipped");
+});

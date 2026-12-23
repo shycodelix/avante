@@ -7,7 +7,7 @@ import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avan
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
 import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains, AFTERLIGHT_BOX_SLOTS, afterlightCurbBoxes } from "../packages/avante-engine/src/street-dressing.js";
-import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers, AFTERLIGHT_SEAM_SLOTS, afterlightCurbSeams, AFTERLIGHT_EDGE_CAP_SLOTS, afterlightCurbEdgeCaps, AFTERLIGHT_LID_SLOTS, afterlightCurbUtilityLids, AFTERLIGHT_GAUGE_SLOTS, afterlightCurbGaugePlates, AFTERLIGHT_DRAIN_CLIP_SLOTS, afterlightCurbDrainClips, AFTERLIGHT_VALVE_CAP_SLOTS, afterlightCurbValveCaps } from "../packages/avante-engine/src/street-dressing.js";
+import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers, AFTERLIGHT_SEAM_SLOTS, afterlightCurbSeams, AFTERLIGHT_EDGE_CAP_SLOTS, afterlightCurbEdgeCaps, AFTERLIGHT_LID_SLOTS, afterlightCurbUtilityLids, AFTERLIGHT_GAUGE_SLOTS, afterlightCurbGaugePlates, AFTERLIGHT_DRAIN_CLIP_SLOTS, afterlightCurbDrainClips, AFTERLIGHT_VALVE_CAP_SLOTS, afterlightCurbValveCaps, AFTERLIGHT_LOCK_LUG_SLOTS, afterlightCurbLockLugs } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -292,5 +292,20 @@ test("R-343: Afterlight curb valve caps are original CC0, deterministic, off the
     assert.ok(cap.z >= -7.0 && cap.z <= 7.0, "cap stays inside the lane");
     assert.ok(cap.width > 0 && cap.height > 0 && cap.depth > 0);
     assert.ok(cap.height <= 0.02 && Math.abs(cap.y - cap.height / 2) < 1e-9, "cap sits low on the road edge");
+  }
+});
+
+test("R-352: Afterlight curb lock lugs are original CC0, deterministic, off the walk line and batched into rail", () => {
+  const a = afterlightCurbLockLugs(0x4b414e49);
+  assert.equal(a.lugs.length, AFTERLIGHT_LOCK_LUG_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightCurbLockLugs(0x4b414e49)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightCurbLockLugs(0x4b414e4a)), "a different seed changes the lugs");
+  for (const lug of a.lugs) {
+    assert.equal(lug.kind, "curb-lock-lug");
+    assert.equal(lug.material, "rail", "lugs reuse the existing rail material");
+    assert.ok(Math.abs(lug.x) - lug.width / 2 >= 2.68, "lug stays off the walk line");
+    assert.ok(lug.z >= -7.0 && lug.z <= 7.0, "lug stays inside the lane");
+    assert.ok(lug.width > 0 && lug.height > 0 && lug.depth > 0);
+    assert.ok(lug.height <= 0.02 && Math.abs(lug.y - lug.height / 2) < 1e-9, "lug sits low on the road edge");
   }
 });
