@@ -342,12 +342,14 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Refactors
 
+- keep escape-html adapter compact (a907533)
 - the rules move out of the design lint and into the gate (69bc553)
 - read the shim list from the SDK's exports (89127f8)
 - route the host over the SDK's own bus, drop the offline manifest (3144b28)
 
 ### Build
 
+- rebuild the avante engine (bdedb9a)
 - rebuild the avante engine (80ae571)
 - rebuild the avante engine (b2152a1)
 - rebuild the avante engine (b557469)
@@ -1528,4 +1530,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2124 commits scanned -->
+<!-- 2126 commits scanned -->
