@@ -1793,6 +1793,21 @@
       "paths": [
         "vendor/nanoid/"
       ]
+    },
+    {
+      "id": "escape-html",
+      "name": "escape-html 1.0.3",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/component/escape-html/blob/7ac2ea3977fcac3d4c5be8d2a037812820c65f28/LICENSE",
+      "source": "https://github.com/component/escape-html",
+      "copyright": "TJ Holowaychuk, Andreas Lubbe, Tiancheng (Timothy) Gu",
+      "modified": false,
+      "added": "2026-12-23",
+      "note": "Whole MIT escape-html repository at tag v1.0.3 commit 7ac2ea3977fcac3d4c5be8d2a037812820c65f28 in vendor/escape-html with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written artifact HTML escaping with the vendored utility (pass 38).",
+      "paths": [
+        "vendor/escape-html/"
+      ]
     }
   ]
 }

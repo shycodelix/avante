@@ -8,17 +8,12 @@
    write it on the server.
    --------------------------------------------------------------------------- */
 
+import { escapeHtml as escapeMarkup } from "./escape-html.js";
+export { escapeMarkup };
+
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 
-export function escapeMarkup(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 export function ogCardModel({
   title = "shycodelix",

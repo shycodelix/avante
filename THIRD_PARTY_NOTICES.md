@@ -785,6 +785,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 4e1b6464e67795e544f2b23269daa8adcd81cd46 under vendor/openoutreach. Deal/outreach toolkit wiring lives in Avante-owned outreach-tools.js and ava-pipeline.mjs; no vendor code copied into Avante MIT source.
 
+### escape-html 1.0.3
+
+- Licence: MIT
+- Licence text: https://github.com/component/escape-html/blob/7ac2ea3977fcac3d4c5be8d2a037812820c65f28/LICENSE
+- Source: https://github.com/component/escape-html
+- Copyright: TJ Holowaychuk, Andreas Lubbe, Tiancheng (Timothy) Gu
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole MIT escape-html repository at tag v1.0.3 commit 7ac2ea3977fcac3d4c5be8d2a037812820c65f28 in vendor/escape-html with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written artifact HTML escaping with the vendored utility (pass 38).
+
 ### FirstGearGames/FishNet
 
 - Licence: Apache-2.0

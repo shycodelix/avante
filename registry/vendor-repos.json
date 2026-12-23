@@ -72976,6 +72976,32 @@
       },
       "count": 47,
       "bytes": 229348
+    },
+    {
+      "name": "escape-html",
+      "repo": "https://github.com/component/escape-html",
+      "branch": "master",
+      "commit": "7ac2ea3977fcac3d4c5be8d2a037812820c65f28",
+      "version": "1.0.3",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "255aa557a1f55224ce522f311629c0bf20854740a67955cefd798fbd1d3d1ded",
+      "folder": "vendor/escape-html",
+      "date": "2026-12-23",
+      "note": "Whole MIT escape-html repository at tag v1.0.3 commit 7ac2ea3977fcac3d4c5be8d2a037812820c65f28 in vendor/escape-html with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written artifact HTML escaping with the vendored utility (pass 38).",
+      "files": {
+        ".gitignore": "75fa07f61e27552c84dc55ff57b7da932d96572c34c09fd59e048853fc5862f3",
+        "AVANTE-PROVENANCE.md": "67980481bf583df2fca0cb695a245b0fe104774137a5c9c8fd36cbebe35a91e6",
+        "LICENSE": "255aa557a1f55224ce522f311629c0bf20854740a67955cefd798fbd1d3d1ded",
+        "Makefile": "051ebca002bd308f791f0cca565b0b6eb26f1d2b35620bbfcf051c36dea27f04",
+        "Readme.md": "86530565532ede3efb547e89694bd94cd384c6a4a6ce071afecb3381dfb2ef22",
+        "benchmark/index.js": "3c188059e219e515d5bf8a9a8a84ae54b4075990416cdadef944359b3f848272",
+        "component.json": "00e9870404566bdd5f021601fae9ac2d5f6aca763a8bf28cb5aedd0af13e423f",
+        "index.js": "42a7f91883d0c5ce9292dda4e017e1f8664d34b09276d89fb6f3859c29d1ca9b",
+        "package.json": "bd320a3e9d23249f5f7d3ce72f2fa426e28a6b2704bd2b281d0c92806a1f5223"
+      },
+      "count": 9,
+      "bytes": 5686
     }
   ]
 }
