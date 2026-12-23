@@ -328,6 +328,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a87cbbb)
 - rebuild the avante engine (118713e)
 - rebuild the avante engine (968aee3)
 - rebuild the avante engine (663ff63)
@@ -955,6 +956,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-386 Ava live roadmap status (3e5dd3e)
 - claim R-381 by hosanna (4891987)
 - queue Ava functional year-end release gates (44100a5)
 - release R-330 and prioritize Ava year-end functionality (eee5b70)
@@ -1358,4 +1360,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1939 commits scanned -->
+<!-- 1941 commits scanned -->
