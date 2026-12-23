@@ -72848,6 +72848,35 @@
       },
       "count": 13,
       "bytes": 84308
+    },
+    {
+      "name": "point-geometry",
+      "repo": "https://github.com/mapbox/point-geometry",
+      "commit": "6e13572084dd07d5f038e6073985d1bffb2fee7d",
+      "branch": "main",
+      "version": "1.1.0",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "0c0ede0036a425ff8b2d49341ea9aa8eccbeeae1ac4eb59874c9dd8bcf5186d3",
+      "folder": "vendor/point-geometry",
+      "date": "2026-12-23",
+      "note": "Whole ISC point-geometry repository (1.1.0). Dependency-free ESM 2D point with transforms; adapter packages/avante-engine-sdk/src/point-geometry.js; test scripts/test-point-geometry.mjs (R-373/R-375).",
+      "files": {
+        ".github/workflows/node.yml": "fef06de816dda7fc7f2cd7b8dfed1c3b79cc77cd0fbc4230e210f74174b8b1e4",
+        ".gitignore": "40b1232398d7c959ef54eb54a82c67fbfe40e1cf5f91b7b8a64ecb04317951d6",
+        "AVANTE-PROVENANCE.md": "8c001c0103bf690f17bd8a3043839e8073f7ddba55264708924f9b57b0cfb1e9",
+        "CODEOWNERS": "02275285ee02a49dcb4f23a08fbabb7f26e18c6e7cc47b2b869a97190f80b7d1",
+        "LICENSE": "0c0ede0036a425ff8b2d49341ea9aa8eccbeeae1ac4eb59874c9dd8bcf5186d3",
+        "README.md": "4238edf4f35ed3e35d8c82914ed149d5651d07b5d77084bd8798d582e99e2a39",
+        "eslint.config.js": "86ebd2fd665dbaf7ba33d3f46ac409f6b00106cd268f834c87b5d5de8c135b6f",
+        "index.js": "eabf937b8397f00ee379cbcb7ed7083fc9e088fb7ca634758fc1c376af91780a",
+        "package-lock.json": "493839c87acce36dec2ca9b802d8cbc977966df958b925880a1678826c92c8e9",
+        "package.json": "ab7723dbc5481c1a67260c592dc0ea02ffef5e41f45a0fa21e8d8d4e6850212f",
+        "test.js": "edf1b6748922ddd39216fb607acb3e9cbcee99b91c659615960c93b8ea655090",
+        "tsconfig.json": "1fa71b4f0c9c5e6ff2b1b90b35ae8aab505c47186db617d83fc8d726e2eb5478"
+      },
+      "count": 12,
+      "bytes": 207830
     }
   ]
 }

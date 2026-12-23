@@ -2180,14 +2180,15 @@ export function askLine(what, { detail = "" } = {}) {
 
 /** A step line: `text | check: what proves it | fix: the one change to try`. */
 export function stepFrom(line) {
-  const parts = String(line || "").split(/\s*\|\s*(?=(?:check|fix|state|note)\s*:)/i).map((part) => part.trim());
+  const parts = String(line || "").split(/\s*\|\s*(?=(?:check|fix|state|note|pick)\s*:)/i).map((part) => part.trim());
   const step = { text: parts[0] || "", check: "", fix: "cmd", state: "open", note: "" };
   for (const part of parts.slice(1)) {
-    const match = /^(check|fix|state|note)\s*:\s*(.*)$/i.exec(part);
+    const match = /^(check|fix|state|note|pick)\s*:\s*(.*)$/i.exec(part);
     if (match) step[match[1].toLowerCase()] = match[2].trim();
   }
   if (!step.check) delete step.check;
   if (step.fix === "cmd") step.fix = "";
+  if (!step.pick) delete step.pick;
   return step;
 }
 
@@ -2228,6 +2229,7 @@ export function renderTask(task) {
     const parts = [step.text];
     if (step.check) parts.push(`check: ${step.check}`);
     if (step.fix) parts.push(`fix: ${step.fix}`);
+    if (step.pick) parts.push(`pick: ${step.pick}`);
     if (step.note) parts.push(`note: ${step.note}`);
     return `- [${MARK[step.state] || " "}] ${parts.join(" | ")}`;
   });

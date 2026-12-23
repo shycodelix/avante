@@ -1085,6 +1085,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Component-scoped whole skill directory at commit c4f7d19c38c5459c7e37c4ac66399a403963338a in vendor/planning-with-files with MIT LICENSE and AVANTE-PROVENANCE.md. Adapted as a plan-file contract; no file copied into MIT source (R-227).
 
+### point-geometry 1.1.0
+
+- Licence: ISC
+- Licence text: https://github.com/mapbox/point-geometry/blob/6e13572084dd07d5f038e6073985d1bffb2fee7d/LICENSE
+- Source: https://github.com/mapbox/point-geometry
+- Copyright: Mapbox
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC point-geometry repository at commit 6e13572084dd07d5f038e6073985d1bffb2fee7d in vendor/point-geometry with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. 2D point transform adapter for the engine lane (R-373/R-375).
+
 ### presenton/presenton
 
 - Licence: Apache-2.0
