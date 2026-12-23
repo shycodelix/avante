@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-22T19:39Z — R-270 Rive evaluation done; Engine PR #40 merged as `105364a6` with exact checks green
+- `hosanna` — last seen 2026-12-23T02:07Z — R-180 claim: Ava Desktop offline whisper-cli packaging and installed proof
 
 ## Swarm pass 2026-12-19 (done)
 
