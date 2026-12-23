@@ -72877,6 +72877,41 @@
       },
       "count": 12,
       "bytes": 207830
+    },
+    {
+      "name": "dequal",
+      "repo": "https://github.com/lukeed/dequal",
+      "branch": "master",
+      "commit": "37c21f675c1f538f2d4b63ebf19a161411e7a5fd",
+      "version": "2.0.3",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "306fa513e39b23a6e8747520de761809d206b99800ef41907b530226574c59ae",
+      "folder": "vendor/dequal",
+      "date": "2026-12-23",
+      "note": "Whole MIT dequal repository at commit 37c21f675c1f538f2d4b63ebf19a161411e7a5fd in vendor/dequal with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic structural equality adapter for engine state and tests (R-413/R-415).",
+      "files": {
+        ".editorconfig": "7866d5ec4f83e87f592f987fbc0f4fff4ddb04d19d8924376513fd1f71c17833",
+        ".github/FUNDING.yml": "0a1dbb23eeb42f41af4ddf1e8a8c532108948c681eb1a16f7f517687aa5faa46",
+        ".github/workflows/ci.yml": "0f60ebc6178ab8182ce8eb370463c71405db1886b59c2f780716885d2330ee24",
+        ".gitignore": "24ac4517b051a3aeafb85261232e6dff8f07667129610fba19de5ce63e29e5d6",
+        "AVANTE-PROVENANCE.md": "02f9e707920cf790ec70ff5580d74eca7d4fbc5117b1405c25d9f111dea80585",
+        "bench/fixtures/basic.js": "dc6a369f1fcdeea61ba39d297543ca5a8d7909f0f55428d1c8d97e16ae074f61",
+        "bench/fixtures/complex.js": "b461a053c99a702b97e83d6ded8d3eda8cafd4c20d0d13174ec93812a6555108",
+        "bench/index.js": "8ac7d0dd1257b0ed98468e60f51421678cc60e55ca1130cca18a1705879a5448",
+        "bench/package.json": "208da5d09b31b94f64d824edd86b1623523b1f001d9eda468532ae3473cadf7f",
+        "index.d.ts": "41a5ae482e864a6128e6054e88f1c0e06884793f92aff5c67144fb02d2373079",
+        "license": "306fa513e39b23a6e8747520de761809d206b99800ef41907b530226574c59ae",
+        "package.json": "a41e430cd3d990700f1544c5ffece552449ab758d778fa34ad5458cf6ec35d6b",
+        "readme.md": "1aaaba7c8ff7691eebbb04475c4b42d305a0e898153af61de36296fff1a74bdd",
+        "src/alts.js": "67ca727f698b40030f1b4b13010791c8cd2341abd2f1e82d1f3fef943fbdd857",
+        "src/index.js": "55841ec4ce25d76ccb43d18bfe3056f2ba0ce49afc58e3446055b1bd2c7376af",
+        "src/lite.js": "49ff561397669f6e0707d9eb8542a6fedad14e7930cad610538e596129dd41fe",
+        "test/index.js": "3651d13c1d815c1f3d3ae168e30556df04f7c1239aacac30b989dcf85705047d",
+        "test/lite.js": "cb9f468c36dca6289b057e5c0120e2821b11296155bde0e85d720f07a1f9c593"
+      },
+      "count": 18,
+      "bytes": 32180
     }
   ]
 }

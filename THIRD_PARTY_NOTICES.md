@@ -745,6 +745,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Whole MIT deepagentsjs repository at commit 4d2113ec2e7d573199580b8bdfabe84da70ed140 in vendor/deepagentsjs with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Planning pattern adapted for Ava (R-243).
 
+### dequal 2.0.3
+
+- Licence: MIT
+- Licence text: https://github.com/lukeed/dequal/blob/37c21f675c1f538f2d4b63ebf19a161411e7a5fd/license
+- Source: https://github.com/lukeed/dequal
+- Copyright: Luke Edwards
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole MIT dequal repository at commit 37c21f675c1f538f2d4b63ebf19a161411e7a5fd in vendor/dequal with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic structural equality adapter for engine state and tests (R-413/R-415).
+
 ### disit-tech/viral-scout
 
 - Licence: MIT
