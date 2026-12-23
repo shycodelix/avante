@@ -338,6 +338,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ebff35e)
 - rebuild the avante engine (754a05d)
 - rebuild the avante engine (86e4e0a)
 - rebuild the avante engine (a2baf31)
@@ -994,6 +995,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- complete R-403 raw WASM consumer recovery by hosanna (21e205d)
 - renew R-403 consumer verification claim (d2d2406)
 - record R-403 raw boot fix (6454066)
 - claim R-403 by hosanna (3bff4bb)
@@ -1434,4 +1436,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2026 commits scanned -->
+<!-- 2028 commits scanned -->
