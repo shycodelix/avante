@@ -322,6 +322,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (439541a)
 - rebuild the avante engine (8b37334)
 - rebuild the avante engine (d5b6c26)
 - rebuild the avante engine (65a282e)
@@ -936,6 +937,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-330 Kanda private-room streaming (c3a5882)
 - record R-180 verified installer proof (071aebd)
 - document d3-timer adapter and refresh manifest (4d2da28)
 - record pass 19 steps and research (7f96534)
@@ -1331,4 +1333,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1899 commits scanned -->
+<!-- 1902 commits scanned -->
