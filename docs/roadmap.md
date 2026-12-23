@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-23T10:27Z — R-381 claim: native free local chat through bundled GGUF runner
+- `hosanna` — last seen 2026-12-23T12:48Z — R-381 resumed claim: exact merged native macOS installation smoke verification
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
