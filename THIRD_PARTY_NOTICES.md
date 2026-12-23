@@ -645,6 +645,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Component-scoped: upstream space, type and theme token abstracts at commit af17d371cd89ef79223bd705e732249529a77ef7 in vendor/cu with LICENCE.md and AVANTE-PROVENANCE.md; site cu-tokens.css read only by .ho-featured (R-214).
 
+### d3-format 3.1.3
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-format/blob/36eed1a337bac2e38b5b4d70cf7cb127f5de554f/LICENSE
+- Source: https://github.com/d3/d3-format
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC d3-format repository at commit 36eed1a337bac2e38b5b4d70cf7cb127f5de554f in vendor/d3-format with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic number-format adapter for Kanda (R-296/R-298).
+
 ### d3-path 3.1.1
 
 - Licence: ISC

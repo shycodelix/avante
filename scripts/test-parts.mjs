@@ -47,6 +47,8 @@ const PARTS = [
   { id: "guards-engine-sweep", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-engine-sweep.mjs"] },
   { id: "guards-orders", command: "node", args: ["scripts/check-orders.mjs"] },
   { id: "guards-licences", command: "node", args: ["scripts/check-licences.mjs", "--media"] },
+  // R-299: every registry provenance sha256 must match the vendor file on disk.
+  { id: "guards-vendor-provenance", command: "node", args: ["scripts/check-vendor-provenance.mjs"] },
   // Desktop update signature: tampered or unsigned installers never replace a build.
   { id: "guards-desktop-update", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-desktop-update-signature.mjs"] },
   { id: "guards-media", command: "node", args: ["scripts/check-media.mjs"] },
@@ -68,7 +70,7 @@ const PARTS = [
   // The absorb pass: ledger, candidates, plugin manifests, shared skills router, panel, local whisper, game loop and OG cards.
   { id: "absorb", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-absorb.mjs", "scripts/test-absorb-chunk-a.mjs", "scripts/test-absorb-chunk-b.mjs", "scripts/test-absorb-chunk-c.mjs", "scripts/test-absorb-3d-audio.mjs", "scripts/test-absorb-creator-chunk-a.mjs", "scripts/test-absorb-outreach-chunk-b.mjs", "scripts/test-absorb-proposal-chunk-c.mjs", "scripts/test-absorb-agent-skills.mjs", "scripts/test-absorb-youtube-research.mjs", "scripts/test-absorb-pentest-builder.mjs", "scripts/test-absorb-webdesign.mjs"] },
   // Piece 4: Hermes lessons — agent loop, Telegram bubbles/status/pin, full access, CDP browser, secrets, learning loop.
-  { id: "hermes", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-hermes.mjs", "scripts/test-ava-hermes-pass.mjs", "scripts/test-ava-transliterate.mjs", "scripts/test-ava-unknowns.mjs", "scripts/test-ava-todo-plan.mjs", "scripts/test-ava-evidence-verdict.mjs", "scripts/test-ava-loop-wiring.mjs", "scripts/test-motion-commons.mjs", "scripts/test-simplex-noise.mjs", "scripts/test-earcut.mjs", "scripts/test-d3-polygon.mjs", "scripts/test-d3-path.mjs", "scripts/test-d3-quadtree.mjs"] },
+  { id: "hermes", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-hermes.mjs", "scripts/test-ava-hermes-pass.mjs", "scripts/test-ava-transliterate.mjs", "scripts/test-ava-unknowns.mjs", "scripts/test-ava-todo-plan.mjs", "scripts/test-ava-evidence-verdict.mjs", "scripts/test-ava-loop-wiring.mjs", "scripts/test-motion-commons.mjs", "scripts/test-simplex-noise.mjs", "scripts/test-earcut.mjs", "scripts/test-d3-polygon.mjs", "scripts/test-d3-path.mjs", "scripts/test-d3-quadtree.mjs", "scripts/test-vendor-provenance.mjs", "scripts/test-d3-format.mjs"] },
   // Piece 5: the local model lane and the picker: probe timeout, fallthrough, pinned model never swapped.
   { id: "local", command: "node", args: ["--test", "--test-reporter=spec", "scripts/test-ava-local.mjs"] },
   // Piece 6: the night runner: mining/redaction, grill, lanes, checkpoints, never push/send/spend, dry run.

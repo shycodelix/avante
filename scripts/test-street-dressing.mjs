@@ -7,7 +7,7 @@ import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avan
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
 import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains, AFTERLIGHT_BOX_SLOTS, afterlightCurbBoxes } from "../packages/avante-engine/src/street-dressing.js";
-import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers } from "../packages/avante-engine/src/street-dressing.js";
+import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers, AFTERLIGHT_SEAM_SLOTS, afterlightCurbSeams } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -202,5 +202,20 @@ test("R-290: Afterlight curb pavers are deterministic, off the walk line and bat
     assert.ok(paver.z >= -7.0 && paver.z <= 7.0, "paver stays inside the lane");
     assert.ok(paver.width > 0 && paver.height > 0 && paver.depth > 0);
     assert.ok(paver.height <= 0.03 && Math.abs(paver.y - paver.height / 2) < 1e-9, "paver sits low on the road edge");
+  }
+});
+
+test("R-300: Afterlight curb seams are deterministic, off the walk line and batched into rail", () => {
+  const a = afterlightCurbSeams(0x4b414e44);
+  assert.equal(a.seams.length, AFTERLIGHT_SEAM_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightCurbSeams(0x4b414e44)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightCurbSeams(0x4b414e45)), "a different seed changes the seams");
+  for (const seam of a.seams) {
+    assert.equal(seam.kind, "curb-seam");
+    assert.equal(seam.material, "rail", "seams reuse the existing rail material");
+    assert.ok(Math.abs(seam.x) >= 2.74, "seam stays off the walk line");
+    assert.ok(seam.z >= -7.0 && seam.z <= 7.0, "seam stays inside the lane");
+    assert.ok(seam.width > 0 && seam.height > 0 && seam.depth > 0);
+    assert.ok(seam.height <= 0.02 && Math.abs(seam.y - seam.height / 2) < 1e-9, "seam sits low on the road edge");
   }
 });

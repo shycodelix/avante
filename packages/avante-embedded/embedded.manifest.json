@@ -55,6 +55,7 @@
     "src/facade.js": "b2f57e3e5ca065ac4462bc35d41d6e0d64ac99b3ac81a776088dcdddbd7afc7d",
     "src/fcc.js": "72ee9de648e12803d413b53f46bc0d14ccc89d5f8f99165ec70a37798c9de5f2",
     "src/feeds.js": "9e5970bbf4b1bea37386fb1724494e4289e10b4b6ddc80e35fad5a344ee49efb",
+    "src/format.js": "1fafeba948745dbb821bb4d87b053620ed9d6d3562799b6f80b94a468d51e126",
     "src/full-access.js": "9ec8e9cce31611253768320daad3bee31caeeba378695fb7ccb24ac308282242",
     "src/game-studio.js": "81c269f7388031cce163b6787d5204a72f5dc002065d04fbdfe4d221c9f46556",
     "src/handoff.js": "d317e9631f66130546f3566472d41522817821e82318acdbef82568dc5ccb39c",

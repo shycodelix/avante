@@ -89,6 +89,7 @@ export function provenanceText(entry) {
     `- Repo: ${entry.repo}`,
     `- Branch: ${entry.branch}`,
     `- Pinned commit: ${entry.commit}`,
+    ...(entry.version ? [`- Version: ${entry.version}`] : []),
     `- Licence: ${entry.licence} (${entry.licenseFile})`,
     `- Licence sha256: ${entry.licenseSha256}`,
     `- Vendored date: ${entry.date}`,

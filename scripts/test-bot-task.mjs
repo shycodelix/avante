@@ -312,3 +312,27 @@ test("a real bot run shows its retry count line", () => {
   const clean = reportLines(runTask(cleanTask, { root: cleanRoot }));
   assert.ok(clean.includes("retries: 0"), `first-try run shows zero retries: ${JSON.stringify(clean)}`);
 });
+
+test("a real bot run shows its unfinished step count line", () => {
+  const cleanRoot = brokenRepo();
+  const cleanTask = {
+    id: "unfinished-zero",
+    goal: "prove a finished run shows zero unfinished steps",
+    state: "open",
+    steps: [{ text: "green check", check: "node build.good.mjs", state: "open" }],
+  };
+  writeTask(cleanTask, cleanRoot);
+  const clean = reportLines(runTask(cleanTask, { root: cleanRoot }));
+  assert.ok(clean.includes("unfinished: 0"), `finished run shows zero unfinished steps: ${JSON.stringify(clean)}`);
+  assert.equal(clean.filter((line) => line.startsWith("unfinished: ")).length, 1, "one unfinished count line only");
+  const failRoot = brokenRepo();
+  const failTask = {
+    id: "unfinished-one",
+    goal: "prove a stopped run shows its unfinished step",
+    state: "open",
+    steps: [{ text: "the flaky step", check: "exit 1", state: "open" }],
+  };
+  writeTask(failTask, failRoot);
+  const failed = reportLines(runTask(failTask, { root: failRoot }));
+  assert.ok(failed.includes("unfinished: 1"), `stopped run shows one unfinished step: ${JSON.stringify(failed)}`);
+});
