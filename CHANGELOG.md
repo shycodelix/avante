@@ -350,6 +350,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a31d9f2)
 - rebuild the avante engine (6fcf13b)
 - rebuild the avante engine (6123dfc)
 - rebuild the avante engine (fd8d971)
@@ -1049,6 +1050,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record video draft safeguard changelog (2d62a69)
 - claim R-410 by hosanna (2db76cc)
 - release R-422 pending free production preview (b259ece)
 - record bounded free lane fallback verification lesson (e20cfcc)
@@ -1377,6 +1379,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reconcile R-410 with current vendor and suite state (9f8e029)
+- reproduce R-410 draft-only Ava mutation and missing draft plan (6c7e0a5)
 - run shared work receipt regressions in normal CI (e793eab)
 - reconcile verified escape-html inventory gate on current master (86d836d)
 - prove real offline selfcheck and knowledge entry (R-420) (fc9ac58)
@@ -1544,4 +1548,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2142 commits scanned -->
+<!-- 2148 commits scanned -->
