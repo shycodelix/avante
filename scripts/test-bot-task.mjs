@@ -336,3 +336,30 @@ test("a real bot run shows its unfinished step count line", () => {
   const failed = reportLines(runTask(failTask, { root: failRoot }));
   assert.ok(failed.includes("unfinished: 1"), `stopped run shows one unfinished step: ${JSON.stringify(failed)}`);
 });
+
+test("a real bot run shows its total attempt count line", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "attempts-summary",
+    goal: "prove the total attempt count line in a real bot run",
+    state: "open",
+    steps: [
+      { text: "fix build", check: "node build.mjs", fix: "cp build.good.mjs build.mjs", state: "open" },
+      { text: "fix check", check: "node check.mjs", fix: "cp check.good.mjs check.mjs", state: "open" },
+    ],
+  };
+  writeTask(task, root);
+  const fixed = reportLines(runTask(task, { root }));
+  assert.ok(fixed.includes("attempts: 4"), `report lines show all real attempts: ${JSON.stringify(fixed)}`);
+  assert.equal(fixed.filter((line) => line.startsWith("attempts: ")).length, 1, "one attempt count line only");
+  const cleanRoot = brokenRepo();
+  const cleanTask = {
+    id: "attempts-one",
+    goal: "prove a first-try run shows one attempt",
+    state: "open",
+    steps: [{ text: "green check", check: "node build.good.mjs", state: "open" }],
+  };
+  writeTask(cleanTask, cleanRoot);
+  const clean = reportLines(runTask(cleanTask, { root: cleanRoot }));
+  assert.ok(clean.includes("attempts: 1"), `first-try run shows one attempt: ${JSON.stringify(clean)}`);
+});

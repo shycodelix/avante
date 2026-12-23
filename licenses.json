@@ -1616,6 +1616,21 @@
       "paths": [
         "vendor/d3-format/"
       ]
+    },
+    {
+      "id": "d3-timer",
+      "name": "d3-timer 3.0.2",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/d3/d3-timer/blob/9791611274aa7ab05f2a1015b27e4a0aa7181284/LICENSE",
+      "source": "https://github.com/d3/d3-timer",
+      "copyright": "Mike Bostock",
+      "modified": false,
+      "added": "2026-12-23",
+      "note": "Whole ISC d3-timer repository at commit 9791611274aa7ab05f2a1015b27e4a0aa7181284 in vendor/d3-timer with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic timer adapter for Kanda (R-305/R-307).",
+      "paths": [
+        "vendor/d3-timer/"
+      ]
     }
   ]
 }

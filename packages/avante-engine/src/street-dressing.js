@@ -433,6 +433,34 @@ export function afterlightCurbSeams(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, seams: Object.freeze(seams) });
 }
 
+/** R-309 / Afterlight: four small curb edge caps outside the walk line. */
+export const AFTERLIGHT_EDGE_CAP_SLOTS = 4;
+export const AFTERLIGHT_EDGE_CAP_X = 2.77;
+const AFTERLIGHT_EDGE_CAP_Z = Object.freeze([-6.35, -2.55, 0.75, 6.15]);
+
+/**
+ * Seeded Afterlight curb edge caps. Each cap is a small original procedural
+ * box (CC0) using the existing rail material, set outside the walk line, so
+ * Afterlight adds triangles only: no asset request, no new material and no
+ * extra draw.
+ */
+export function afterlightCurbEdgeCaps(seed) {
+  const caps = [];
+  for (let slot = 0; slot < AFTERLIGHT_EDGE_CAP_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_EDGE_CAP_X + (seededValue(seed, slot, "cap.x") - 0.5) * 0.03);
+    const z = AFTERLIGHT_EDGE_CAP_Z[slot] + (seededValue(seed, slot, "cap.z") - 0.5) * 0.14;
+    const width = +(0.11 + seededValue(seed, slot, "cap.w") * 0.03).toFixed(4);
+    const height = +(0.012 + seededValue(seed, slot, "cap.h") * 0.006).toFixed(4);
+    const depth = +(0.09 + seededValue(seed, slot, "cap.d") * 0.03).toFixed(4);
+    caps.push(Object.freeze({
+      slot, kind: "curb-edge-cap", side, x: +x.toFixed(4), y: +(height / 2).toFixed(5), z: +z.toFixed(4),
+      width, height, depth, material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, caps: Object.freeze(caps) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";
