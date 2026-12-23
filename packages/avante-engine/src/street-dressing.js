@@ -461,6 +461,34 @@ export function afterlightCurbEdgeCaps(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, caps: Object.freeze(caps) });
 }
 
+
+/** R-317 / Afterlight: four small original curb utility lids outside the walk line. */
+export const AFTERLIGHT_LID_SLOTS = 4;
+export const AFTERLIGHT_LID_X = 2.8;
+const AFTERLIGHT_LID_Z = Object.freeze([-5.55, -1.3, 2.45, 5.45]);
+
+/**
+ * Seeded Afterlight curb utility lids. Each lid is a small original procedural
+ * box (CC0) using the existing rail material, set outside the walk line, so it
+ * adds triangles only: no asset request, no new material and no extra draw.
+ */
+export function afterlightCurbUtilityLids(seed) {
+  const lids = [];
+  for (let slot = 0; slot < AFTERLIGHT_LID_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_LID_X + (seededValue(seed, slot, "lid.x") - 0.5) * 0.03);
+    const z = AFTERLIGHT_LID_Z[slot] + (seededValue(seed, slot, "lid.z") - 0.5) * 0.14;
+    const width = +(0.14 + seededValue(seed, slot, "lid.w") * 0.03).toFixed(4);
+    const height = +(0.015 + seededValue(seed, slot, "lid.h") * 0.004).toFixed(4);
+    const depth = +(0.16 + seededValue(seed, slot, "lid.d") * 0.04).toFixed(4);
+    lids.push(Object.freeze({
+      slot, kind: "curb-utility-lid", side, x: +x.toFixed(4), y: +(height / 2).toFixed(5), z: +z.toFixed(4),
+      width, height, depth, material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, lids: Object.freeze(lids) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

@@ -7,6 +7,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 ### Features
 
 - bundle offline Whisper CLI on Linux (3d34d03)
+- vendor d3-ease whole, add curb lids and Ava next-step line (560a00b)
 - vendor d3-timer, add Afterlight edge caps and Ava attempt line (c465707)
 - vendor d3-format, guard provenance hashes in CI, add Afterlight curb seams and Ava unfinished line (4ff0334)
 - vendor d3-quadtree, add Afterlight curb pavers and Ava retries line (553aec4)
@@ -319,6 +320,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (25bdf4e)
+- rebuild the avante engine (e1dd685)
+- rebuild the avante engine (9425b4b)
+- rebuild the avante engine (46aa861)
 - rebuild the avante engine (7ad1843)
 - rebuild the avante engine (b933721)
 - rebuild the avante engine (99a9ac7)
@@ -925,6 +930,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- document d3-timer adapter and refresh manifest (4d2da28)
+- record pass 19 steps and research (7f96534)
+- normalize hosanna R-180 lock (a53fca2)
 - claim R-180 by hosanna (b70f073)
 - close R-270 after verified Rive evaluation (9491060)
 - record the earcut manifest restamp and its fail-before (919f1d7)
@@ -1314,4 +1322,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1874 commits scanned -->
+<!-- 1885 commits scanned -->

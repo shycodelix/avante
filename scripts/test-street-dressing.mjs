@@ -7,7 +7,7 @@ import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avan
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
 import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains, AFTERLIGHT_BOX_SLOTS, afterlightCurbBoxes } from "../packages/avante-engine/src/street-dressing.js";
-import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers, AFTERLIGHT_SEAM_SLOTS, afterlightCurbSeams, AFTERLIGHT_EDGE_CAP_SLOTS, afterlightCurbEdgeCaps } from "../packages/avante-engine/src/street-dressing.js";
+import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers, AFTERLIGHT_SEAM_SLOTS, afterlightCurbSeams, AFTERLIGHT_EDGE_CAP_SLOTS, afterlightCurbEdgeCaps, AFTERLIGHT_LID_SLOTS, afterlightCurbUtilityLids } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -232,5 +232,20 @@ test("R-309: Afterlight curb edge caps are deterministic, off the walk line and 
     assert.ok(cap.z >= -7.0 && cap.z <= 7.0, "cap stays inside the lane");
     assert.ok(cap.width > 0 && cap.height > 0 && cap.depth > 0);
     assert.ok(cap.height <= 0.02 && Math.abs(cap.y - cap.height / 2) < 1e-9, "cap sits low on the road edge");
+  }
+});
+
+test("R-317: Afterlight curb utility lids are original CC0, deterministic, off the walk line and batched into rail", () => {
+  const a = afterlightCurbUtilityLids(0x4b414e45);
+  assert.equal(a.lids.length, AFTERLIGHT_LID_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightCurbUtilityLids(0x4b414e45)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightCurbUtilityLids(0x4b414e46)), "a different seed changes the lids");
+  for (const lid of a.lids) {
+    assert.equal(lid.kind, "curb-utility-lid");
+    assert.equal(lid.material, "rail", "lids reuse the existing rail material");
+    assert.ok(Math.abs(lid.x) - lid.width / 2 >= 2.68, "lid stays off the walk line");
+    assert.ok(lid.z >= -7.0 && lid.z <= 7.0, "lid stays inside the lane");
+    assert.ok(lid.width > 0 && lid.height > 0 && lid.depth > 0);
+    assert.ok(lid.height <= 0.02 && Math.abs(lid.y - lid.height / 2) < 1e-9, "lid sits low on the road edge");
   }
 });
