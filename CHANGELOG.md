@@ -167,6 +167,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- require actual local task checks before claiming completion (fda1072)
 - reject impossible calendar dates (97b7798)
 - preserve unreadable job history and save atomically (738d3af)
 - order overlapping cues and coalesce tiny spans (44adea2)

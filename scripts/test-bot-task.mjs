@@ -15,13 +15,15 @@
    --------------------------------------------------------------------------- */
 
 import test from "node:test";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 import { claimOf, parseTask, renderTask, runSteps, stepFrom } from "../packages/avante-engine-sdk/src/ai-cli.js";
-import { reportLines, runTask, shellRun, writeTask } from "./bot-task.mjs";
+import { readTask, reportLines, runTask, shellRun, writeTask } from "./bot-task.mjs";
 
 /** A repository with a broken build and a broken check, and the fix for each. */
 function brokenRepo() {
@@ -538,4 +540,161 @@ test("a step pick survives stepFrom, renderTask and parseTask as a round trip", 
   assert.equal(parsed.steps[0].note, "small choice");
   const noPick = stepFrom("plain step | check: true");
   assert.equal("pick" in noPick, false, "steps without a pick keep their existing shape");
+});
+
+test("R399 missing, blank and literal no-op checks cannot run or execute a fix", () => {
+  for (const check of [undefined, "  ", "true", ":", "exit 0", "exit", "/bin/true", "true;", "# comment"]) {
+    const root = brokenRepo();
+    const task = {
+      id: "unverified", goal: "verify the artifact", state: "open",
+      steps: [
+        { text: "verify artifact", check, fix: "cp build.good.mjs build.mjs", state: "open" },
+        { text: "later check", check: "node check.good.mjs", state: "open" },
+      ],
+    };
+    const calls = [];
+    const result = runTask(task, { root, run(command) {
+      calls.push(command);
+      return shellRun(command, { cwd: root });
+    } });
+    assert.equal(result.task.state, "blocked", String(check));
+    assert.deepEqual(calls, [], String(check));
+    assert.equal(result.report.steps[0].tries, 0);
+    assert.equal(readTask(task.id, root).steps[1].state, "open");
+    assert.doesNotMatch(reportLines(result).join("\n"), /gate is green|[1-9] checks? ran|— passed/);
+    assert.match(reportLines(result).join("\n"), /check.*(?:missing|no-op)|(?:missing|no-op).*check/i);
+  }
+});
+
+test("R399 empty task does not persist a done state or claim green", () => {
+  const root = brokenRepo();
+  const task = { id: "empty-proof", goal: "verify the artifact", state: "open", steps: [] };
+  const result = runTask(task, { root });
+  assert.equal(result.task.state, "blocked");
+  assert.equal(readTask(task.id, root).state, "blocked");
+  assert.doesNotMatch(reportLines(result).join("\n"), /gate is green|checks? ran:/);
+});
+
+test("R399 legacy done marks are historical, not verified, and are not rerun", () => {
+  const root = brokenRepo();
+  const task = { id: "legacy-proof", goal: "verify artifact", state: "done", steps: [
+    { text: "old mark", state: "done", check: "node build.good.mjs", note: "keep this note" },
+    { text: "new work", state: "open", check: "node check.good.mjs" },
+  ] };
+  writeTask(task, root);
+  const calls = [];
+  const result = runTask(readTask(task.id, root), { root, run(command) {
+    calls.push(command);
+    return shellRun(command, { cwd: root });
+  } });
+  assert.equal(result.task.state, "blocked");
+  assert.deepEqual(calls, []);
+  assert.equal(readTask(task.id, root).steps[0].state, "done");
+  assert.equal(readTask(task.id, root).steps[0].note, "keep this note");
+  assert.equal(readTask(task.id, root).steps[1].state, "open");
+  assert.match(reportLines(result).join("\n"), /previous.*unverified|historical.*unverified/i);
+  assert.doesNotMatch(reportLines(result).join("\n"), /gate is green|old mark — passed/);
+});
+
+test("R399 successful silent checks survive reload as prior proof and do not rerun", () => {
+  const root = brokenRepo();
+  writeFileSync(join(root, "silent.mjs"), "if (2 + 2 !== 4) process.exit(1);\n");
+  const task = { id: "silent-proof", goal: "verify artifact", state: "open", steps: [
+    { text: "check artifact", state: "open", check: "node silent.mjs" },
+  ] };
+  const first = runTask(task, { root });
+  assert.equal(first.task.state, "done");
+  assert.match(reportLines(first).join("\n"), /gate is green/);
+  const findings = first.todo.files["findings.md"];
+  const progress = first.todo.files["progress.md"];
+  writeFileSync(findings, "keep these exact findings\n");
+  writeFileSync(progress, "keep this exact progress\n");
+  const second = runTask(readTask(task.id, root), { root, run() { assert.fail("prior successful check reran"); } });
+  assert.equal(second.task.state, "done");
+  assert.match(reportLines(second).join("\n"), /previously verified/);
+  assert.doesNotMatch(reportLines(second).join("\n"), /gate is green|[1-9] checks? ran/);
+  assert.equal(readFileSync(findings, "utf8"), "keep these exact findings\n");
+  assert.equal(readFileSync(progress, "utf8"), "keep this exact progress\n");
+});
+
+test("R399 a changed check or moved duplicate step does not inherit another step's receipt", () => {
+  const root = brokenRepo();
+  const task = { id: "receipt-identity", goal: "verify artifact", state: "open", steps: [
+    { text: "same name", state: "open", check: "node build.good.mjs" },
+    { text: "same name", state: "open", check: "node check.good.mjs" },
+  ] };
+  assert.equal(runTask(task, { root }).task.state, "done");
+  const loaded = readTask(task.id, root);
+  loaded.steps.reverse();
+  writeTask(loaded, root);
+  const result = runTask(readTask(task.id, root), { root, run() { assert.fail("a prior mark must not rerun implicitly"); } });
+  assert.equal(result.task.state, "blocked");
+  assert.doesNotMatch(reportLines(result).join("\n"), /gate is green/);
+});
+
+test("R399 genuine failures and refused actions cannot become positive evidence", () => {
+  const root = brokenRepo();
+  const failed = runTask({ id: "failed-proof", goal: "verify artifact", state: "open", steps: [
+    { text: "failing check", state: "open", check: "exit 1" },
+  ] }, { root });
+  assert.equal(failed.task.state, "blocked");
+  assert.doesNotMatch(reportLines(failed).join("\n"), /gate is green|[1-9] checks? ran/);
+  const waiting = runTask({ id: "refused-proof", goal: "verify artifact", state: "open", steps: [
+    { text: "force-push the branch", state: "open", check: "node build.good.mjs" },
+  ] }, { root, run() { assert.fail("refused check ran"); } });
+  assert.equal(waiting.task.state, "waiting");
+  assert.doesNotMatch(reportLines(waiting).join("\n"), /gate is green|[1-9] checks? ran/);
+});
+
+test("R399 a denied executor response cannot pass or trigger a repair retry", () => {
+  const root = brokenRepo();
+  const task = { id: "executor-denied", goal: "verify artifact", state: "open", steps: [
+    { text: "restricted endpoint", state: "open", check: "node build.good.mjs", fix: "cp build.good.mjs build.mjs" },
+  ] };
+  const calls = [];
+  const result = runTask(task, { root, run(command) {
+    calls.push(command);
+    return { ok: true, status: "denied", output: "permission denied" };
+  } });
+  assert.equal(result.task.state, "blocked");
+  assert.deepEqual(calls, ["node build.good.mjs"]);
+  assert.match(result.report.blocker, /denied/);
+  assert.doesNotMatch(reportLines(result).join("\n"), /gate is green|— passed/);
+});
+
+test("R399 the CLI returns a blocked exit code instead of green for a legacy-only done task", () => {
+  const root = brokenRepo();
+  const task = { id: "cli-legacy", goal: "verify artifact", state: "done", steps: [
+    { text: "old mark", state: "done", check: "node build.good.mjs" },
+  ] };
+  writeTask(task, root);
+  const cli = fileURLToPath(new URL("./bot-task.mjs", import.meta.url));
+  const result = spawnSync(process.execPath, [cli, "run", task.id, "--root", root], { encoding: "utf8" });
+  assert.equal(result.status, 2, result.stderr);
+  assert.match(result.stdout, /historical done mark.*unverified/);
+  assert.doesNotMatch(result.stdout, /gate is green|— passed/);
+  assert.equal(readTask(task.id, root).steps[0].state, "done");
+});
+
+test("R399 an intact prior receipt and a newly passed check distinguish their outcomes", () => {
+  const root = brokenRepo();
+  const task = { id: "mixed-proof", goal: "verify artifact", state: "open", steps: [
+    { text: "old check", state: "open", check: "node build.good.mjs", note: "keep my comment" },
+  ] };
+  assert.equal(runTask(task, { root }).task.state, "done");
+  const loaded = readTask(task.id, root);
+  assert.equal(loaded.steps[0].note, "keep my comment");
+  loaded.steps.push({ text: "new check", state: "open", check: "node check.good.mjs" });
+  writeTask(loaded, root);
+  const calls = [];
+  const result = runTask(readTask(task.id, root), { root, run(command) {
+    calls.push(command);
+    return shellRun(command, { cwd: root });
+  } });
+  assert.equal(result.task.state, "done");
+  assert.deepEqual(calls, ["node check.good.mjs"]);
+  const lines = reportLines(result).join("\n");
+  assert.match(lines, /old check — previously verified/);
+  assert.match(lines, /new check — passed/);
+  assert.match(lines, /1 check ran: new check\./);
 });
