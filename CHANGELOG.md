@@ -340,6 +340,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d7492e0)
 - rebuild the avante engine (97b51b9)
 - rebuild the avante engine (af4dae7)
 - rebuild the avante engine (ebff35e)
@@ -999,6 +1000,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-386, R-389 and R-404 guard slice (fef34df)
+- release R-405 pending external verification [skip ci] (3dd7e99)
 - claim R-405 by hosanna [skip ci] (445a471)
 - queue R-405 Glitch portfolio credits [skip ci] (80e5896)
 - complete R-403 raw WASM consumer recovery by hosanna (21e205d)
@@ -1442,4 +1445,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2034 commits scanned -->
+<!-- 2037 commits scanned -->
