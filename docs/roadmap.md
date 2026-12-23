@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-23T16:54Z — R-403 done, Engine #45 and Shy #72 live with verified raw boot — last commit `9e114a4c`
+- `hosanna` — last seen 2026-12-23T17:01Z — R-405 claimed, Glitch portfolio credit — last commit `80e5896a`
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
@@ -1928,6 +1928,6 @@ Verified: Engine PR #45 merged 9e114a4ce3624d8136d1c7d1579533bdf780f168; final 8
 
 After R403. Historical #30 raw fix plus WASM SIMD/brotli budgets, #31 stacked guard wiring, datasource gate and public exports removals. Both dirty and hundreds of commits behind; preserve source branches, do not blanket merge or close as already shipped. Re-audit current API consumers before removing exports; prove fail-before/pass-after datasource/guard behavior, exact manifest and consumer parity. SIMD/brotli changes only if actual before/after equivalent workloads, measured byte/digest and performance evidence, no regressions on supported targets, keep portable fallback. Split into independently claimed scopes before actual edits; no speed claim without numbers, no old tracker rewrites. First eligible guard slice from exact independent 86e4e0a2 audit: normal scripts/check-avante.mjs only checks datasource/feed/esports index presence and standalone checker filename, never executes check-datasources.mjs; string `check.includes('check-datasources')` can be satisfied by a comment and missing/broken imports not caught in full gate. Factor reusable validator and call from normal full check, preserve standalone CLI and --fresh Rust-only path. Test actual normal gate disposable checkout missing feed/package.json or broken datasource export: fail-before proves false-green, pass-after precise failure, valid baseline passes; focused mode uses same validator, test-parts named guard. Existing --media already wired; do not duplicate. Public SDK EDITOR_TOOL_LIST/runEditorAction are still wildcard exported, no deletion on incomplete code search; Shy current labStamp local but public desktop compatibility audit needed. Keep broader optimizations/exports separate and measured.
 
-## R-405 — Add owner-confirmed Glitch Agency brand and SEA creator credits to Shy (pending)
+## R-405 — Add owner-confirmed Glitch Agency brand and SEA creator credits to Shy (claimed by hosanna 2026-12-23T17:01Z)
 
 Adam 2026-12-24 00:59 Manila explicitly authorized public portfolio update. Add FIFINE as a Glitch Agency brand credit (closed content marketing campaign with Seyrah), and SEA creator credits ArcherPerezz, Zendee, Seyrah and Abcidef under Glitch Agency. Use ArcherPerezz's official personal brand logo from archerperezz.net if verified; other names text. State closed deal only, not delivered results or private terms. Preserve existing case content, chronology, external link policy, accessibility and layout. Add focused regression proof and browser 390/1440; exact CI, READY preview and production. No speed target or paid tools.
