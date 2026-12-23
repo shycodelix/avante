@@ -685,6 +685,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Whole ISC d3-quadtree repository at commit 3dcc6fa10198186ad60e7460c56190c37b45863d in vendor/d3-quadtree with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic nearest-point spatial adapter for Kanda (R-287/R-289).
 
+### d3-timer 3.0.2
+
+- Licence: ISC
+- Licence text: https://github.com/d3/d3-timer/blob/9791611274aa7ab05f2a1015b27e4a0aa7181284/LICENSE
+- Source: https://github.com/d3/d3-timer
+- Copyright: Mike Bostock
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC d3-timer repository at commit 9791611274aa7ab05f2a1015b27e4a0aa7181284 in vendor/d3-timer with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic timer adapter for Kanda (R-305/R-307).
+
 ### deepagentsjs 1.17.3
 
 - Licence: MIT

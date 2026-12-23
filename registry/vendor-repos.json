@@ -72531,6 +72531,45 @@
       },
       "count": 110,
       "bytes": 141128
+    },
+    {
+      "name": "d3-timer",
+      "repo": "https://github.com/d3/d3-timer",
+      "commit": "9791611274aa7ab05f2a1015b27e4a0aa7181284",
+      "branch": "main",
+      "version": "3.0.2",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3",
+      "folder": "vendor/d3-timer",
+      "date": "2026-12-23",
+      "note": "Whole ISC d3-timer repository (3.0.2). Dependency-free; adapter packages/avante-engine-sdk/src/timer.js; test scripts/test-d3-timer.mjs (R-305/R-307).",
+      "files": {
+        ".github/workflows/publish.yml": "e7807dd72f26c364c0bee7b704f7bf6dd899ccaab97a32b4d3b4f3d14c25291e",
+        ".github/workflows/test.yml": "d02668439e52867b50f963db4e6db82df067b940352d5020b1ee1ae19b76c7fa",
+        ".gitignore": "55f06ccea8ba633ad70d56b6392a98e84a9edcd596ccad39133a8c951485e712",
+        "AVANTE-PROVENANCE.md": "6ea4123bd3330778d0a458a9d49b1c759666b8003868825463340030d11dfcba",
+        "LICENSE": "2a6d2d5f32ba0b755ddbc1c833f766e30cdbe6ebe9a6d4e3e24427721f0b63d3",
+        "README.md": "72d08cd1f6864ac61885354aed50bf20369d765eba9ea72da012ac088cbba3e6",
+        "eslint.config.js": "6492260e06e93d950d8828f6628d6129b797be28f69cbbd262e9a6a2f7672c49",
+        "package.json": "167431bc922ff9ef4f11552d816df44a3f62ec25ba888f84fb53c5f35d7bed8d",
+        "pnpm-lock.yaml": "738696cc45456568aa84a92d745178eda5c3797948af51c33a89a713400a1504",
+        "rollup.config.js": "967358f34ecddfa63decb0e243b46d19de1b36a3768ad6406f632bf86f5fadef",
+        "src/index.js": "42c8f4cb06c49e5e584616e91d14baec33fd0f15691facf7f19e7878446a8bfc",
+        "src/interval.js": "4de2260b2620ce7fec943b88fc696b3a807ddadb312549e040706c731f963641",
+        "src/timeout.js": "6ea61d840b63642d3575f564784e50f6b97c7afaa8d9b27cdbb6d87f546581e0",
+        "src/timer.js": "3ad67122aeb96e8f782a10b6a40c127a43349861772e42f154d33530a698ee22",
+        "test/asserts.js": "ccb4435926cace1b31d4002f54129419c6c1ea90f0ee10b4a641945d3acd0969",
+        "test/interval-test.js": "cefb513a73effdf758fc8d291b39ed461d2f8b2a4e2cc6f256e0930700c99839",
+        "test/now-test.js": "7a62ab556641cff748367cddb115ede000b9dd98304d9eb0240c9d60305308ff",
+        "test/setup.js": "6fd8f3909df126a00b9571ca9eed1a585374a880b63b9ca86e8746d87fb14a71",
+        "test/timeout-test.js": "2336689cfc090c6358634105d9ea07914d3b004d35e5a3c0ba40ea1a1b9c7a7b",
+        "test/timer-test.js": "82ed66a5e0dde31a56156fb9f6baadab3e6a3e2217243efc83243000e6cb27ca",
+        "test/timerFlush-test.js": "fcc0a4e29191b9cc9b6eaca109a855108fab777b46d121f13d45d65fbf0f95d2",
+        "vitest.config.js": "c070f475c98383f4238e9226723a99a03eb1a6ad9bcd5d530ad1b73853f338e1"
+      },
+      "count": 22,
+      "bytes": 86580
     }
   ]
 }

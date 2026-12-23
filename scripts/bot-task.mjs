@@ -223,6 +223,8 @@ export function reportLines(result) {
   lines.push(`steps: ${passed}/${report.steps.length} passed`);
   const retries = report.steps.reduce((sum, step) => sum + Math.max(0, (Number(step.tries) || 0) - 1), 0);
   lines.push(`retries: ${retries}`);
+  const attempts = report.steps.reduce((sum, step) => sum + Math.max(0, Number(step.tries) || 0), 0);
+  lines.push(`attempts: ${attempts}`);
   const unfinished = report.steps.filter((step) => step.state !== "done").length;
   lines.push(`unfinished: ${unfinished}`);
   const first = report.steps.find((step) => step.first);
