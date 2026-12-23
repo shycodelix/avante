@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 
 import { SOURCES, SRC, sourceDigest, unlistedSources } from "./sources.mjs";
+import { validateDatasources } from "./lib/datasource-gate.mjs";
 
 const WASM = "public/avante/avante_engine.wasm";
 const STAMP = "public/avante/build.json";
@@ -264,12 +265,13 @@ try {
   note(`bindings artifact unreadable: ${error.message}`);
 }
 
-// Data packages (@avante/datasource, /feed, /esports): the gate in
-// scripts/check-datasources.mjs must stay wired into this check.
-for (const pkg of ["datasource", "feed", "esports"]) {
-  if (!existsSync(`packages/${pkg}/index.js`)) note(`packages/${pkg}/index.js is missing (data package)`);
-}
+// Data packages (@avante/datasource, /feed, /esports): run the same validator
+// as scripts/check-datasources.mjs so a missing contract cannot be a green gate.
 if (!existsSync("scripts/check-datasources.mjs")) note("scripts/check-datasources.mjs is missing");
+else {
+  const gate = await validateDatasources(process.cwd());
+  for (const problem of gate.problems) note(`datasource gate: ${problem}`);
+}
 
 if (problems.length) {
   console.error(`check:avante — ${problems.length} problem${problems.length === 1 ? "" : "s"}:`);
