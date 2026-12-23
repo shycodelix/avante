@@ -333,6 +333,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (14abef6)
 - rebuild the avante engine (0eeefef)
 - rebuild the avante engine (1cb6b43)
 - rebuild the avante engine (ec38c30)
@@ -967,6 +968,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-380 and take over stale R-381 lock (ec5f994)
 - adopt bounded pre-write intent brief for Ava tasks (0a11b79)
 - preserve Ava lesson evidence and local context budget (d2f7eea)
 - queue Ava automatic routing and verified knowledge transfer (17efb91)
@@ -1378,4 +1380,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1965 commits scanned -->
+<!-- 1967 commits scanned -->
