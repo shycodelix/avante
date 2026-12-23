@@ -335,6 +335,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4b6c5b9)
 - rebuild the avante engine (1c9f20b)
 - rebuild the avante engine (ee713c0)
 - rebuild the avante engine (c37c31d)
@@ -1296,6 +1297,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-386 and R-389 for pass 31 (be17816)
 - record local task verification fix (beb5890)
 - rebuild caption mirror for R-383 (7b67b58)
 - sync Whisper installer with corrected vendor inventory (9e54bf7)
@@ -1409,4 +1411,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1999 commits scanned -->
+<!-- 2001 commits scanned -->
