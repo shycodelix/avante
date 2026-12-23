@@ -346,6 +346,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1b5f882)
 - rebuild the avante engine (913bac3)
 - rebuild the avante engine (85a2189)
 - rebuild the avante engine (f1932cc)
@@ -1032,6 +1033,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-390 with durable receipt proof (bfe604d)
 - claim R-419 by hosanna (a61106f)
 - close R-420 verified pstack Ava CLI map [skip ci] (724462c)
 - keep unrelated topic words out of verification map (R-420) (1c8fc15)
@@ -1510,4 +1512,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2105 commits scanned -->
+<!-- 2107 commits scanned -->
