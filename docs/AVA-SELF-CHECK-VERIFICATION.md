@@ -54,7 +54,7 @@ this is functionality and evidence integrity, not a benchmark.
 
 The same focused test copies this checked-in map into an isolated docs folder
 and exercises the existing `scripts/ava-ask.mjs ask --fresh --json` local
-entry. A relevant question retrieves the map's source; an unrelated recipe
+entry. A relevant question retrieves the map's source; an unrelated
 question does not retrieve it. This checks the existing source loader and
 retrieval without a model, private journal, live route or new dependency.
 The checked-in map is discovered through the normal docs collector.
@@ -66,7 +66,7 @@ The checked-in map is discovered through the normal docs collector.
   It does not drive an installed desktop UI or hosted Telegram webhook.
   Those surfaces remain unverified by this map.
 - After the entrypoint or evidence schema changes, review source readers'
-  recipes, then run the actual CLI drive again. Distinguish documentation
+  verification steps, then run the actual CLI drive again. Distinguish documentation
   drift, a harness gap and a product regression; don't weaken the expected
   behavior to make a drive pass. Retain evidence and mark inaccessible
   prerequisites. Keep the maintenance scope to this verification map and
