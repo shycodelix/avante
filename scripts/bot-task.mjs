@@ -227,6 +227,8 @@ export function reportLines(result) {
   lines.push(`attempts: ${attempts}`);
   const unfinished = report.steps.filter((step) => step.state !== "done").length;
   lines.push(`unfinished: ${unfinished}`);
+  const next = report.steps.find((step) => step.state !== "done");
+  lines.push(`next step: ${next ? next.text : "none"}`);
   const first = report.steps.find((step) => step.first);
   if (first) lines.push(`cause: ${first.first}`);
   if (report.blocker) lines.push(`blocker: ${report.blocker}`);

@@ -363,3 +363,30 @@ test("a real bot run shows its total attempt count line", () => {
   const clean = reportLines(runTask(cleanTask, { root: cleanRoot }));
   assert.ok(clean.includes("attempts: 1"), `first-try run shows one attempt: ${JSON.stringify(clean)}`);
 });
+
+test("a stopped real bot run names the next unfinished step and a clean run says none", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "next-step-summary",
+    goal: "prove the next unfinished step line in a real bot run",
+    state: "open",
+    steps: [
+      { text: "green check", check: "node build.good.mjs", state: "open" },
+      { text: "the flaky step", check: "node missing.mjs", state: "open" },
+    ],
+  };
+  writeTask(task, root);
+  const stopped = reportLines(runTask(task, { root }));
+  assert.ok(stopped.includes("next step: the flaky step"), `stopped run names first unfinished step: ${JSON.stringify(stopped)}`);
+  assert.equal(stopped.filter((line) => line.startsWith("next step: ")).length, 1, "one next step line only");
+  const cleanRoot = brokenRepo();
+  const cleanTask = {
+    id: "next-step-none",
+    goal: "prove a clean run has no next step",
+    state: "open",
+    steps: [{ text: "green check", check: "node build.good.mjs", state: "open" }],
+  };
+  writeTask(cleanTask, cleanRoot);
+  const clean = reportLines(runTask(cleanTask, { root: cleanRoot }));
+  assert.ok(clean.includes("next step: none"), `clean run says none: ${JSON.stringify(clean)}`);
+});
