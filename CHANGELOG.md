@@ -343,6 +343,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6c51ad8)
 - rebuild the avante engine (f4a09ee)
 - rebuild the avante engine (caabbff)
 - rebuild the avante engine (f952ea8)
@@ -1012,6 +1013,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- state loopback chat invariant and R-408 cause (654e57b)
+- queue grounded video brief evidence regression [skip ci] (b074ac6)
+- queue Ava video draft execution and source validation regressions [skip ci] (079eacb)
 - claim loopback CI proof and Shy pin retry (1315349)
 - claim R-405 by hosanna [skip ci] (f5e04c4)
 - record exact R-406 Mac runner cancellation [skip ci] (9f9cacc)
@@ -1469,4 +1473,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2062 commits scanned -->
+<!-- 2066 commits scanned -->
