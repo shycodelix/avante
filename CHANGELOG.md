@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- bundle offline Whisper CLI on Linux (3d34d03)
 - vendor d3-ease whole, add curb lids and Ava next-step line (560a00b)
 - vendor d3-timer, add Afterlight edge caps and Ava attempt line (c465707)
 - vendor d3-format, guard provenance hashes in CI, add Afterlight curb seams and Ava unfinished line (4ff0334)

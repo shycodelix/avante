@@ -260,6 +260,7 @@ pub struct DoctorReport {
 /// "every runtime dependency is inside the installer".
 pub fn doctor(res: &Resources, data: &UserPaths) -> DoctorReport {
     let mut problems = bundle::doctor_problems(&res.root, os_name());
+    let bundle_verified = problems.is_empty();
     let report: BundleReport = bundle::verify_bundle(&res.root, os_name());
     let mut checks: Vec<Check> = Vec::new();
     for item in &report.found {
@@ -326,6 +327,30 @@ pub fn doctor(res: &Resources, data: &UserPaths) -> DoctorReport {
             };
             problems.push(format!("run:ffmpeg: {detail}"));
             checks.push(Check { key: "run:ffmpeg".into(), ok: false, detail, path: ffmpeg.display().to_string() });
+        }
+    }
+
+    // Probe only the resolved, hash-checked installer binary, without a model.
+    if os_name() == "linux" && bundle_verified {
+        if let Some(tool) = report.found.iter().find(|item| item.key == "whisper-cli") {
+            let (ok, detail) = match run_with_timeout(&tool.path, &["--version"], &envs, Duration::from_secs(6)) {
+                Ok((0, stdout, _)) if stdout.starts_with("whisper.cpp version: ") => {
+                    (true, first_line(&stdout))
+                }
+                Ok((code, stdout, stderr)) => {
+                    (false, format!("whisper-cli exited {code}: {}", first_line(&format!("{stdout}{stderr}"))))
+                }
+                Err(error) => (false, error),
+            };
+            if !ok {
+                problems.push(format!("run:whisper-cli: {detail}"));
+            }
+            checks.push(Check {
+                key: "run:whisper-cli".into(),
+                ok,
+                detail,
+                path: tool.path.display().to_string(),
+            });
         }
     }
 
