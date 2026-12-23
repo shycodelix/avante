@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- report pinned roadmap facts and use verified project lessons (d24d60f)
 - add offline evidence-backed creator strategy drafts (8fbec45)
 - add offline worker readiness check (b3b4a25)
 - convert offline MP4/M4A with local FFmpeg (53a3620)
@@ -338,6 +339,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (af4dae7)
 - rebuild the avante engine (ebff35e)
 - rebuild the avante engine (754a05d)
 - rebuild the avante engine (86e4e0a)
@@ -1436,4 +1438,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2028 commits scanned -->
+<!-- 2030 commits scanned -->
