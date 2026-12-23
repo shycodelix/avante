@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add offline evidence-backed creator strategy drafts (8fbec45)
 - add offline worker readiness check (b3b4a25)
 - convert offline MP4/M4A with local FFmpeg (53a3620)
 - vendor point-geometry whole and add pass 27 street and Ava steps (95a450d)
@@ -167,6 +168,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve ordinary draft-named research targets (a7c918f)
 - require actual local task checks before claiming completion (fda1072)
 - reject impossible calendar dates (97b7798)
 - preserve unreadable job history and save atomically (738d3af)
