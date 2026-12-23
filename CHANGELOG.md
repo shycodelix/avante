@@ -333,6 +333,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7729405)
 - rebuild the avante engine (e7835b7)
 - rebuild the avante engine (779a5e4)
 - rebuild the avante engine (14abef6)
@@ -970,6 +971,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue staged Kanda physically based rendering pipeline (7acd447)
+- claim R-381 by hosanna (db9cc16)
 - restore R-381 pending macOS verification (67f5a0e)
 - claim R-382 for pass 30 (95f558e)
 - close R-380 and take over stale R-381 lock (ec5f994)
@@ -1384,4 +1387,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1971 commits scanned -->
+<!-- 1974 commits scanned -->
