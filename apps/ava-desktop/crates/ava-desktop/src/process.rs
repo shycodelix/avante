@@ -716,9 +716,12 @@ impl LocalRunner {
     pub fn port(&self) -> u16 { self.port }
     pub fn running(&mut self) -> bool { child_running(&mut self.child) }
 
-    pub fn prepare(&mut self, system: &str, user: &str) -> Result<LocalChatCall, String> {
-        if let Some(err) = ava_core::chat::local_chat_budget_error(system, user) {
-            return Err(err);
+    pub fn prepare(&mut self, candidates: Vec<String>, user: &str) -> Result<LocalChatCall, String> {
+        let required = candidates.last().ok_or("local runner has no required prompt")?;
+        if required.len().saturating_add(user.len()) > ava_core::chat::LOCAL_MAX_REQUEST_BYTES
+            || candidates.len() > 4
+        {
+            return Err("local chat request exceeds the local transport size limit with rules and your message intact; nothing was sent".into());
         }
         if !self.running() {
             return Err("local runner stopped; start it in Bots with your GGUF".into());
@@ -726,8 +729,8 @@ impl LocalRunner {
         Ok(LocalChatCall {
             port: self.port,
             key: self.key.clone(),
-            body: json!({"model": "ava-local", "max_tokens": ava_core::chat::LOCAL_OUTPUT_TOKENS, "stream": false,
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}),
+            candidates,
+            user: user.to_owned(),
             timeout: self.timeout,
         })
     }
@@ -765,7 +768,7 @@ pub fn start_llama(res: &Resources, data: &UserPaths, model: &Path) -> Result<Lo
     let mut cmd = Command::new(&exe);
     cmd.arg("-m")
         .arg(model)
-        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--ctx-size", &ava_core::chat::LOCAL_CONTEXT_TOKENS.to_string(), "--alias", "ava-local", "--log-disable"])
+        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--ctx-size", &ava_core::chat::LOCAL_CONTEXT_TOKENS.to_string(), "--parallel", "1", "--no-context-shift", "--alias", "ava-local", "--log-disable"])
         .arg("--api-key-file").arg(key_file.path())
         .current_dir(data.llama_home())
         .stdin(Stdio::null())
@@ -780,8 +783,26 @@ pub fn start_llama(res: &Resources, data: &UserPaths, model: &Path) -> Result<Lo
 pub struct LocalChatCall {
     port: u16,
     key: String,
-    body: Value,
+    candidates: Vec<String>,
+    user: String,
     timeout: Duration,
+}
+
+// The pinned b12977 runner reports both the actual slot context and exact
+// chat-template-aware input token count. Bound metadata responses and never
+// report their raw contents (which could contain model paths or template text).
+fn local_metadata(response: reqwest::blocking::Response, why: &str) -> Result<Value, String> {
+    let failure = || format!("local runner {why}; no remote fallback");
+    if !response.status().is_success() {
+        return Err(failure());
+    }
+    const MAX_META: u64 = 256 * 1024;
+    let mut bytes = Vec::new();
+    response.take(MAX_META + 1).read_to_end(&mut bytes).map_err(|_| failure())?;
+    if bytes.len() as u64 > MAX_META {
+        return Err(failure());
+    }
+    serde_json::from_slice(&bytes).map_err(|_| failure())
 }
 
 /// The fixed numeric loopback address never uses proxies or redirects.
@@ -809,8 +830,56 @@ pub fn perform_local_chat(call: &LocalChatCall) -> Result<String, String> {
     if !models["data"].as_array().is_some_and(|items| items.iter().any(|item| item["id"].as_str() == Some("ava-local"))) {
         return Err("local runner model alias was not found".into());
     }
+    // Only after the protected identity gate. /props reports the actual
+    // per-slot limit (which may be smaller than the requested 4096) and
+    // /input_tokens applies the same parser/tokenizer as chat completion.
+    // b12977 tools/server/server-context.cpp: handle_count_tokens.
+    let props = local_metadata(client.get(format!("{url}/props")).bearer_auth(&call.key).send()
+        .map_err(|_| "local runner context size unavailable; no remote fallback".to_string())?,
+        "context size unavailable")?;
+    let ctx = props["default_generation_settings"]["n_ctx"].as_u64()
+        .filter(|n| *n > 0)
+        .ok_or("local runner context size malformed; no remote fallback")?
+        .min(ava_core::chat::LOCAL_CONTEXT_TOKENS as u64);
+    let limit = ctx.checked_sub(ava_core::chat::LOCAL_OUTPUT_TOKENS as u64)
+        .filter(|n| *n > 0)
+        .ok_or("local context budget cannot reserve the full reply; no remote fallback")?;
+
+    let mut accepted = None;
+    let mut last_tokens = None;
+    for system in &call.candidates {
+        let body = serde_json::to_vec(&json!({
+            "model": "ava-local", "max_tokens": ava_core::chat::LOCAL_OUTPUT_TOKENS, "stream": false,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": call.user}]
+        })).map_err(|_| "local runner request could not be encoded; no remote fallback")?;
+        if body.len() > ava_core::chat::LOCAL_MAX_REQUEST_BYTES {
+            continue;
+        }
+        let count = local_metadata(client.post(format!("{url}/v1/chat/completions/input_tokens"))
+            .bearer_auth(&call.key).header("content-type", "application/json").body(body.clone()).send()
+            .map_err(|_| "local runner token count unavailable; no remote fallback".to_string())?,
+            "token count unavailable")?;
+        if count["object"].as_str() != Some("response.input_tokens") {
+            return Err("local runner token count malformed; no remote fallback".into());
+        }
+        let tokens = count["input_tokens"].as_u64().filter(|n| *n > 0)
+            .ok_or("local runner token count malformed; no remote fallback")?;
+        last_tokens = Some(tokens);
+        if tokens <= limit {
+            accepted = Some(body);
+            break;
+        }
+    }
+    let body = accepted.ok_or_else(|| {
+        if let Some(tokens) = last_tokens {
+            format!("local context budget exceeded ({tokens} input tokens, {limit} available after reply reserve); no generation was sent; no remote fallback")
+        } else {
+            "local runner request exceeds the transport size limit; no generation was sent; no remote fallback".into()
+        }
+    })?;
+    // Send exactly the counted body once, with the same model/roles/template.
     let response = client.post(format!("{url}/v1/chat/completions"))
-        .bearer_auth(&call.key).json(&call.body).send()
+        .bearer_auth(&call.key).header("content-type", "application/json").body(body).send()
         .map_err(|_| "local runner completion failed or timed out".to_string())?;
     if !response.status().is_success() {
         return Err(format!("local runner completion HTTP {}", response.status().as_u16()));

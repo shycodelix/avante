@@ -568,13 +568,13 @@ impl AvaApp {
     }
 
     fn send_local_chat(&mut self, text: &str, day: &str) {
-        let prompt = match self.chat.append_user(text, day) {
+        let candidates = match self.chat.append_local_user(text, day) {
             Ok((_, prompt)) => prompt,
             Err(e) => { self.toast(format!("chat: {e}")); return; }
         };
         let result = self.llama_runner.as_mut()
             .ok_or_else(|| "local runner stopped; start it in Bots with your GGUF".to_string())
-            .and_then(|runner| runner.prepare(&prompt, text));
+            .and_then(|runner| runner.prepare(candidates, text));
         match result {
             Ok(call) => {
                 let (tx, rx) = mpsc::channel();
@@ -584,11 +584,7 @@ impl AvaApp {
                 self.pending = Some(PendingChat { rx, day: day.into(), route_name: "local GGUF".into() });
             }
             Err(e) => {
-                let reply = if e.starts_with("local chat input is over the local context budget") {
-                    format!("saved to your thread; {e}.")
-                } else {
-                    format!("saved to your thread; {e}. No remote fallback.")
-                };
+                let reply = format!("saved to your thread; {e}. No remote fallback.");
                 let _ = self.chat.append_ava_reply(&reply, day, false);
                 self.toast(e);
             }

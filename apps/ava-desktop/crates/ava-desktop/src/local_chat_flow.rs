@@ -35,7 +35,7 @@ mod loopback {
     use std::process::Command;
 
     #[derive(Clone, Copy)]
-    enum Reply { Good, Unready, Empty, Timeout, Redirect, Unprotected }
+    enum Reply { Good, Unready, Empty, Timeout, Redirect, Unprotected, TrimContext, Oversize, SmallSlot, BadCount, ZeroCount, CountUnavailable, BadProps }
 
     fn read_request(stream: &mut TcpStream) -> (String, Vec<String>, String) {
         stream.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
@@ -64,6 +64,23 @@ mod loopback {
 
     fn exercise(reply: Reply) -> (String, usize) {
         let (_dir, mut app) = test_app();
+        // Use the actual checked-in default rules, not a short test-only rule.
+        // This reproduces the default 5683-byte rule file that R389 rejected
+        // before any protected loopback call. No model weights are involved.
+        let rule_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../../docs/andrew-rules.md");
+        app.chat = ava_core::chat::ChatEngine::open_with_rules(app.paths.clone(), Some(rule_path)).unwrap();
+        let rules = ava_core::apps::redact_text(app.chat.rules_text().trim());
+        assert!(rules.contains("## Tools and licences"), "real project rules fixture");
+        if matches!(reply, Reply::TrimContext) {
+            app.chat.memory_mut().save("local question relevant café note", "user", "2026-12-23").unwrap();
+            app.chat.memory_mut().save(&format!("optional oversized note {}", "界".repeat(1000)), "user", "2026-12-23").unwrap();
+            app.chat.send(&format!("optional oversized old turn {}", "🌱".repeat(750)), "2026-12-23", None).unwrap();
+            app.chat.send("most recent thread turn", "2026-12-23", None).unwrap();
+        }
+        let prior = app.chat.transcript();
+        let notes_before = app.chat.memory().notes();
+        let prior_len = prior.len();
         // The listener is an in-process fake; a child stands in for the
         // supervised runner so the real composer capability checks run.
         let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
@@ -74,6 +91,9 @@ mod loopback {
         let server = std::thread::spawn(move || {
             let until = Instant::now() + Duration::from_secs(6);
             let mut posts = 0;
+            let mut counts = 0;
+            let mut identity_verified = false;
+            let mut counted_body = None;
             loop {
                 let mut stream = match listener.accept() {
                     Ok((stream, _)) => stream,
@@ -98,19 +118,74 @@ mod loopback {
                         break;
                     }
                     if auth {
+                        identity_verified = true;
                         response(&mut stream, "200 OK", r#"{"data":[{"id":"ava-local"}]}"#, "");
                     } else {
                         response(&mut stream, "401 Unauthorized", "{}", "");
                     }
+                } else if first.starts_with("GET /props ") {
+                    assert!(auth && identity_verified);
+                    if matches!(reply, Reply::BadProps) {
+                        response(&mut stream, "200 OK", r#"{"default_generation_settings":{"n_ctx":"4096"}}"#, "");
+                        break;
+                    }
+                    let size = if matches!(reply, Reply::SmallSlot) { 2000 } else { 4096 };
+                    response(&mut stream, "200 OK", &format!(r#"{{"default_generation_settings":{{"n_ctx":{size}}}}}"#), "");
+                } else if first.starts_with("POST /v1/chat/completions/input_tokens ") {
+                    assert!(auth && identity_verified);
+                    counts += 1;
+                    let doc: serde_json::Value = serde_json::from_str(&body).unwrap();
+                    let system = doc["messages"][0]["content"].as_str().unwrap();
+                    assert!(system.contains(&rules), "all required rules are present");
+                    assert_eq!(doc["messages"][1]["content"], "local question");
+                    assert_eq!(doc["max_tokens"], 1200);
+                    assert_eq!(doc["messages"].as_array().unwrap().len(), 2);
+                    assert_eq!(doc["stream"], false);
+                    if matches!(reply, Reply::BadCount) {
+                        response(&mut stream, "200 OK", r#"{"object":"response.input_tokens","input_tokens":"2000"}"#, "");
+                        break;
+                    }
+                    if matches!(reply, Reply::ZeroCount) {
+                        response(&mut stream, "200 OK", r#"{"object":"response.input_tokens","input_tokens":0}"#, "");
+                        break;
+                    }
+                    if matches!(reply, Reply::CountUnavailable) {
+                        response(&mut stream, "404 Not Found", "{}", "");
+                        break;
+                    }
+                    // Values stand in for the selected model's exact token count;
+                    // the ordinary rules are large in bytes but exactly fit the
+                    // 4096 - 1200 input-token boundary in the Good fixture.
+                    let n = match reply {
+                        Reply::Good => 2896,
+                        Reply::Oversize => 2897,
+                        Reply::SmallSlot => 1000,
+                        Reply::TrimContext if system.contains("optional oversized") => 3000,
+                        _ => 2500,
+                    };
+                    counted_body = Some(body);
+                    response(&mut stream, "200 OK", &format!(r#"{{"object":"response.input_tokens","input_tokens":{n}}}"#), "");
+                    if matches!(reply, Reply::Oversize | Reply::SmallSlot) { break; }
                 } else if first.starts_with("POST /v1/chat/completions ") {
-                    assert!(auth);
+                    assert!(auth && identity_verified);
+                    assert_eq!(counted_body.as_deref(), Some(body.as_str()), "generate only the exact previously counted body");
+
                     posts += 1;
                     let doc: serde_json::Value = serde_json::from_str(&body).unwrap();
                     assert_eq!(doc["model"], "ava-local");
                     assert_eq!(doc["messages"][1]["content"], "local question");
                     assert_eq!(doc["stream"], false);
+                    if matches!(reply, Reply::TrimContext) {
+                        let system = doc["messages"][0]["content"].as_str().unwrap();
+                        assert!(system.contains("local question relevant café note"));
+                        assert!(system.contains("most recent thread turn"));
+                        assert!(!system.contains("optional oversized"));
+                        assert!(counts >= 2 && counts <= 4, "bounded re-count after dropping optional context");
+                    } else {
+                        assert_eq!(counts, 1);
+                    }
                     match reply {
-                        Reply::Good => response(&mut stream, "200 OK", r#"{"choices":[{"message":{"content":"local answer"}}]}"#, ""),
+                        Reply::Good | Reply::TrimContext => response(&mut stream, "200 OK", r#"{"choices":[{"message":{"content":"local answer"}}]}"#, ""),
                         Reply::Empty => response(&mut stream, "200 OK", r#"{"choices":[{"message":{"content":" "}}]}"#, ""),
                         Reply::Timeout => std::thread::sleep(Duration::from_millis(1400)),
                         _ => panic!("unready/unowned runner received prompt"),
@@ -120,16 +195,21 @@ mod loopback {
                     panic!("unexpected request: {first}");
                 }
             }
+            if posts == 0 {
+                // A refused preflight must not even open a generation connection.
+                std::thread::sleep(Duration::from_millis(75));
+                assert!(matches!(listener.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock));
+            }
             posts
         });
         let ctx = egui::Context::default();
         app.input = "local question".into();
         app.send_current_input(&ctx);
-        assert_eq!(app.chat.transcript().len(), 1, "user turn saved before worker reply");
+        assert_eq!(app.chat.transcript().len(), prior_len + 1, "user turn saved before worker reply");
         assert!(app.pending.is_some(), "normal composer stays responsive");
         app.input = "another question".into();
         app.send_current_input(&ctx);
-        assert_eq!(app.chat.transcript().len(), 1, "pending blocks duplicate send");
+        assert_eq!(app.chat.transcript().len(), prior_len + 1, "pending blocks duplicate send");
         let deadline = Instant::now() + Duration::from_secs(6);
         while app.pending.is_some() && Instant::now() < deadline {
             app.poll_background(&ctx);
@@ -138,9 +218,11 @@ mod loopback {
         assert!(app.pending.is_none(), "worker returned within deadline");
         assert!(app.fcc_child.is_none(), "never started remote router");
         let transcript = app.chat.transcript();
-        assert_eq!(transcript.len(), 2);
-        assert_eq!(transcript[1].0, "ava");
-        (transcript[1].2.clone(), server.join().unwrap())
+        assert_eq!(transcript.len(), prior_len + 2);
+        assert_eq!(&transcript[..prior_len], prior.as_slice(), "existing transcript stays intact");
+        assert_eq!(app.chat.memory().notes(), notes_before, "stored notes stay intact");
+        assert_eq!(transcript[prior_len + 1].0, "ava");
+        (transcript[prior_len + 1].2.clone(), server.join().unwrap())
     }
 
     #[test]
@@ -209,6 +291,51 @@ mod loopback {
             assert_eq!(posts, 0);
             assert!(reply.contains(message), "{reply}");
         }
+    }
+
+    #[test]
+    fn selected_local_composer_recounts_trimmed_context_without_losing_rules_or_history() {
+        let (reply, posts) = exercise(Reply::TrimContext);
+        assert_eq!(posts, 1);
+        assert_eq!(reply, "[local GGUF] local answer");
+    }
+
+    #[test]
+    fn selected_local_composer_refuses_actual_token_overflow_and_smaller_slots() {
+        for case in [Reply::Oversize, Reply::SmallSlot] {
+            let (reply, posts) = exercise(case);
+            assert_eq!(posts, 0);
+            assert!(reply.contains("local context budget") && reply.contains("no remote fallback"), "{reply}");
+        }
+    }
+
+    #[test]
+    fn selected_local_composer_refuses_unavailable_or_malformed_token_preflight() {
+        for case in [Reply::BadCount, Reply::ZeroCount, Reply::CountUnavailable, Reply::BadProps] {
+            let (reply, posts) = exercise(case);
+            assert_eq!(posts, 0);
+            assert!(reply.contains("local runner") && reply.contains("no remote fallback"), "{reply}");
+        }
+    }
+
+    #[test]
+    fn selected_local_composer_refuses_transport_cap_before_contacting_runner() {
+        let (dir, mut app) = test_app();
+        let rule_path = dir.path().join("huge-rules.md");
+        std::fs::write(&rule_path, "x".repeat(ava_core::chat::LOCAL_MAX_REQUEST_BYTES)).unwrap();
+        app.chat = ava_core::chat::ChatEngine::open_with_rules(app.paths.clone(), Some(rule_path)).unwrap();
+        let sentinel = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        sentinel.set_nonblocking(true).unwrap();
+        let child = Command::new("sh").args(["-c", "exec sleep 15"]).spawn().unwrap();
+        app.llama_runner = Some(process::LocalRunner::fixture(child, sentinel.local_addr().unwrap().port(), "test-only-credential"));
+        app.input = "local question".into();
+        app.send_current_input(&egui::Context::default());
+        assert!(app.pending.is_none());
+        assert!(app.fcc_child.is_none());
+        assert_eq!(app.chat.transcript().len(), 2);
+        assert_eq!(app.chat.transcript()[0].2, "local question");
+        assert!(app.chat.transcript()[1].2.contains("local transport size limit"));
+        assert!(matches!(sentinel.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock));
     }
 
     #[test]
