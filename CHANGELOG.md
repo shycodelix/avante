@@ -350,6 +350,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (680d2a0)
 - rebuild the avante engine (a31d9f2)
 - rebuild the avante engine (6fcf13b)
 - rebuild the avante engine (6123dfc)
@@ -1050,6 +1051,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- finish R-410 by hosanna with CLI draft proof (f1dbf3f)
 - record video draft safeguard changelog (2d62a69)
 - claim R-410 by hosanna (2db76cc)
 - release R-422 pending free production preview (b259ece)
@@ -1548,4 +1550,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2148 commits scanned -->
+<!-- 2150 commits scanned -->
