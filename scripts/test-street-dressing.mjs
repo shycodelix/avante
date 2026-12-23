@@ -7,7 +7,7 @@ import { BOLLARD_CLEAR_X, BOLLARD_SLOTS, streetBollards } from "../packages/avan
 import { MENU_BOARD_CLEAR_X, MENU_BOARD_SLOTS, streetMenuBoards } from "../packages/avante-engine/src/street-dressing.js";
 import { ROAD_STUD_SLOTS, roadCatEyes, AFTERLIGHT_SLOTS, afterlightGlints, AFTERLIGHT_BEAD_SLOTS, afterlightAwningBeads, AFTERLIGHT_CLIP_SLOTS, afterlightAwningClips } from "../packages/avante-engine/src/street-dressing.js";
 import { AFTERLIGHT_DRAIN_SLOTS, afterlightCurbDrains, AFTERLIGHT_BOX_SLOTS, afterlightCurbBoxes } from "../packages/avante-engine/src/street-dressing.js";
-import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers, AFTERLIGHT_SEAM_SLOTS, afterlightCurbSeams, AFTERLIGHT_EDGE_CAP_SLOTS, afterlightCurbEdgeCaps, AFTERLIGHT_LID_SLOTS, afterlightCurbUtilityLids, AFTERLIGHT_GAUGE_SLOTS, afterlightCurbGaugePlates, AFTERLIGHT_DRAIN_CLIP_SLOTS, afterlightCurbDrainClips, AFTERLIGHT_VALVE_CAP_SLOTS, afterlightCurbValveCaps, AFTERLIGHT_LOCK_LUG_SLOTS, afterlightCurbLockLugs, AFTERLIGHT_COLLAR_CAP_SLOTS, afterlightCurbCollarCaps } from "../packages/avante-engine/src/street-dressing.js";
+import { AFTERLIGHT_REFLECTOR_SLOTS, afterlightCurbReflectors, AFTERLIGHT_BOLT_SLOTS, afterlightCurbBolts, AFTERLIGHT_PAVER_SLOTS, afterlightCurbPavers, AFTERLIGHT_SEAM_SLOTS, afterlightCurbSeams, AFTERLIGHT_EDGE_CAP_SLOTS, afterlightCurbEdgeCaps, AFTERLIGHT_LID_SLOTS, afterlightCurbUtilityLids, AFTERLIGHT_GAUGE_SLOTS, afterlightCurbGaugePlates, AFTERLIGHT_DRAIN_CLIP_SLOTS, afterlightCurbDrainClips, AFTERLIGHT_VALVE_CAP_SLOTS, afterlightCurbValveCaps, AFTERLIGHT_LOCK_LUG_SLOTS, afterlightCurbLockLugs, AFTERLIGHT_COLLAR_CAP_SLOTS, afterlightCurbCollarCaps, AFTERLIGHT_TIE_PLATE_SLOTS, afterlightCurbTiePlates } from "../packages/avante-engine/src/street-dressing.js";
 import { counterLines, vendingLines, greeting, vendingTick } from "../packages/avante-engine/src/rain-block.js";
 
 test("the same seed gives byte-identical street dressing and a different seed differs", () => {
@@ -322,5 +322,20 @@ test("R-360: Afterlight curb collar caps are original CC0, deterministic, off th
     assert.ok(cap.z >= -7.0 && cap.z <= 7.0, "cap stays inside the lane");
     assert.ok(cap.width > 0 && cap.height > 0 && cap.depth > 0);
     assert.ok(cap.height <= 0.02 && Math.abs(cap.y - cap.height / 2) < 1e-9, "cap sits low on the road edge");
+  }
+});
+
+test("R-368: Afterlight curb tie plates are original CC0, deterministic, off the walk line and batched into rail", () => {
+  const a = afterlightCurbTiePlates(0x4b414e4b);
+  assert.equal(a.plates.length, AFTERLIGHT_TIE_PLATE_SLOTS);
+  assert.equal(JSON.stringify(a), JSON.stringify(afterlightCurbTiePlates(0x4b414e4b)), "same seed is byte-identical");
+  assert.notEqual(JSON.stringify(a), JSON.stringify(afterlightCurbTiePlates(0x4b414e4c)), "a different seed changes the plates");
+  for (const plate of a.plates) {
+    assert.equal(plate.kind, "curb-tie-plate");
+    assert.equal(plate.material, "rail", "plates reuse the existing rail material");
+    assert.ok(Math.abs(plate.x) - plate.width / 2 >= 2.68, "plate stays off the walk line");
+    assert.ok(plate.z >= -7.0 && plate.z <= 7.0, "plate stays inside the lane");
+    assert.ok(plate.width > 0 && plate.height > 0 && plate.depth > 0);
+    assert.ok(plate.height <= 0.02 && Math.abs(plate.y - plate.height / 2) < 1e-9, "plate sits low on the road edge");
   }
 });

@@ -915,6 +915,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at b324cb0c60b38cadbf02659b1d3d9d6af2d0a4e1 under vendor/ascii-magic-art. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### kdbush 4.1.0
+
+- Licence: ISC
+- Licence text: https://github.com/mourner/kdbush/blob/a54aba994dd208665e71875e083407959c5d4617/LICENSE
+- Source: https://github.com/mourner/kdbush
+- Copyright: Vladimir Agafonkin
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC kdbush repository at commit a54aba994dd208665e71875e083407959c5d4617 in vendor/kdbush with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Static 2D point index adapter for the engine lane (R-365/R-367).
+
 ### krayin/laravel-crm
 
 - Licence: MIT

@@ -1733,6 +1733,21 @@
       "paths": [
         "vendor/bezier-easing/"
       ]
+    },
+    {
+      "id": "kdbush",
+      "name": "kdbush 4.1.0",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/mourner/kdbush/blob/a54aba994dd208665e71875e083407959c5d4617/LICENSE",
+      "source": "https://github.com/mourner/kdbush",
+      "copyright": "Vladimir Agafonkin",
+      "modified": false,
+      "added": "2026-12-23",
+      "note": "Whole ISC kdbush repository at commit a54aba994dd208665e71875e083407959c5d4617 in vendor/kdbush with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Static 2D point index adapter for the engine lane (R-365/R-367).",
+      "paths": [
+        "vendor/kdbush/"
+      ]
     }
   ]
 }

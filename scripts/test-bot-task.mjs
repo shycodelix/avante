@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
-import { claimOf, parseTask, renderTask, runSteps } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { claimOf, parseTask, renderTask, runSteps, stepFrom } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { reportLines, runTask, shellRun, writeTask } from "./bot-task.mjs";
 
 /** A repository with a broken build and a broken check, and the fix for each. */
@@ -513,4 +513,16 @@ test("a stopped real bot run does not call later already-blocked steps skipped",
   assert.ok(stopped.includes("skipped steps: later open step"), `report names only unattempted open steps: ${JSON.stringify(stopped)}`);
   assert.equal(stopped.filter((line) => line.startsWith("skipped steps: ")).length, 1, "one skipped steps line only");
   assert.ok(!stopped.find((line) => line.startsWith("skipped steps: ")).includes("already blocked step"), "an already blocked later step is not called skipped");
+});
+
+test("a shell pipeline in a step check or fix survives parsing and render round trip", () => {
+  const step = stepFrom("build | check: printf 'ok\\n' | grep ok");
+  assert.equal(step.check, "printf 'ok\\n' | grep ok", "raw shell pipe stays in the check command");
+  const task = { id: "pipeline", goal: "keep shell pipelines in steps", state: "open", steps: [step] };
+  const parsed = parseTask(renderTask(task), "pipeline");
+  assert.equal(parsed.steps[0].check, "printf 'ok\\n' | grep ok", "render and parse keep the whole pipeline");
+  const fixed = stepFrom("check | check: echo ok | grep ok | fix: echo ok | head -1 | note: done");
+  assert.equal(fixed.check, "echo ok | grep ok");
+  assert.equal(fixed.fix, "echo ok | head -1");
+  assert.equal(fixed.note, "done");
 });

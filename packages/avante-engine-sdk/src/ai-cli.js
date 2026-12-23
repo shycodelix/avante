@@ -2180,7 +2180,7 @@ export function askLine(what, { detail = "" } = {}) {
 
 /** A step line: `text | check: what proves it | fix: the one change to try`. */
 export function stepFrom(line) {
-  const parts = String(line || "").split("|").map((part) => part.trim());
+  const parts = String(line || "").split(/\s*\|\s*(?=(?:check|fix|state|note)\s*:)/i).map((part) => part.trim());
   const step = { text: parts[0] || "", check: "", fix: "cmd", state: "open", note: "" };
   for (const part of parts.slice(1)) {
     const match = /^(check|fix|state|note)\s*:\s*(.*)$/i.exec(part);

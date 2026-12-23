@@ -72818,6 +72818,36 @@
       },
       "count": 18,
       "bytes": 116379
+    },
+    {
+      "name": "kdbush",
+      "repo": "https://github.com/mourner/kdbush",
+      "commit": "a54aba994dd208665e71875e083407959c5d4617",
+      "branch": "main",
+      "version": "4.1.0",
+      "licence": "ISC",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "0aba693a2c2e5b1b1465f9e06d29c21769450add9dbb7dc915b41a60e900196f",
+      "folder": "vendor/kdbush",
+      "date": "2026-12-23",
+      "note": "Whole ISC kdbush repository (4.1.0). Dependency-free ESM static 2D point index; adapter packages/avante-engine-sdk/src/kdbush.js; test scripts/test-kdbush.mjs (R-365/R-367).",
+      "files": {
+        ".github/workflows/node.yml": "0b19f3ef047438f2ed33b7df97f44828d82fd420e8b86033c6ca0bf1ce709bdc",
+        ".gitignore": "136107e6b1c1944af1c2b15ca6c41c02b28639af1d3253873f4174bab68dd827",
+        "AVANTE-PROVENANCE.md": "cd1ef2030e33d31caf31d0ac4e7e5b5afacf476cdb384eff200a78c60e7ebdf1",
+        "LICENSE": "0aba693a2c2e5b1b1465f9e06d29c21769450add9dbb7dc915b41a60e900196f",
+        "README.md": "b8417b06b4a53b9e294f7955c4523c550397300c267aafac1811070c48ac89fe",
+        "bench.js": "b6e57f13868b6b9a71a6245c2ca6b110c926f082962c56132da4f32e479ab689",
+        "eslint.config.js": "e081813be22405d5797c9457758a2b109c4781611d0ccd667e171fd16538892d",
+        "index.js": "006a6b880176d5d8df2b71fadf6f6758bb240a365926e63074576e0388ccabeb",
+        "package-lock.json": "67ad4f9ed3272a00c423c8be2377fdd77288084018a79110e76aa4dd5eb7efcb",
+        "package.json": "fabffad9a4d036757a9d840a44a1fa166f14aabebfdd5de8b7d4c04f720a2122",
+        "rollup.config.js": "ef461dd0c7f92a30abdffd6af1341f2a4fadac1bf25ee582ef68deea4846dabc",
+        "test.js": "ba8c5697e42a65ac05c81e117e1875af6c7704757dea12572c4c59a1d6ad57de",
+        "tsconfig.json": "0e510ddabddc4af8da332c2e7b8dfdd46f7ccc9029cab28d6093e7ce9a2cefca"
+      },
+      "count": 13,
+      "bytes": 84308
     }
   ]
 }
