@@ -25,6 +25,7 @@ const STATUSES = new Set(["queued", "accepted", "running", "refused", "not_dispa
 const PATH_RE = /[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)+|\b[A-Za-z0-9_-]+\.(?:md|mjs|js|json|ya?ml|txt|py|rs|ts|tsx|css|html)\b/g;
 const PLAYBACK_RE = /^\s*(?:\/?play(?:back)?|\/?replay)\b|^\s*(?:show|display|preview)\s+(?:me\s+)?(?:the\s+)?(?:last\s+)?(?:clip|video|reel|playback|output)\b/i;
 const STATUS_RE = /^\s*\/(?:status|model|jobs|skills|plugins|awake|start|buffy|help)\b|^\s*(?:are you doing|what(?:'s| is) the status|is this being (?:worked|done|handled)|what are you working on)\b/i;
+const PLAN_ONLY_RE = /\b(?:plan\s+only|only\s+(?:a\s+)?plan|just\s+draft(?:\s+it)?|draft\s+only|no\s+(?:execution|dispatch)|(?:do not|don\x27t|never)\s+(?:execute|dispatch|implement)|(?:show|give|review)\s+(?:me\s+)?(?:the\s+)?(?:proposed\s+)?plan\s+first)\b/i;
 const CHATTER_RE = /^\s*(?:hi|hello|hey|thanks|thank you|good (?:morning|evening|afternoon|night))\b[\s!.?]*$/i;
 const FORBIDDEN_RE = /(?:do not|don't|never|must not)\s+(?:touch|edit|change|modify|write to|alter|include)\s+[^,;\n]+/gi;
 const ONLY_RE = /\bonly\s+([^,;\n]+)/i;
@@ -42,6 +43,7 @@ export function classifyRequest(text) {
   const goal = clean(text);
   if (!goal) return "empty";
   if (PLAYBACK_RE.test(goal)) return "playback";
+  if (PLAN_ONLY_RE.test(goal)) return "plan";
   if (STATUS_RE.test(goal)) return "status";
   if (CHATTER_RE.test(goal)) return "chatter";
   return "work";
@@ -104,12 +106,14 @@ export function intentBriefFor(goal, options = {}) {
     return {
       ok: false,
       kind,
-      readOnly: kind === "playback" || kind === "status",
+      readOnly: kind === "playback" || kind === "status" || kind === "plan",
       reason:
         kind === "playback"
           ? "playback is read-only, not execution"
-          : kind === "status"
-            ? "status requests are read-only, not execution"
+          : kind === "plan"
+            ? "plan requests are read-only, not execution"
+            : kind === "status"
+              ? "status requests are read-only, not execution"
             : "not an explicit work request",
     };
   }
@@ -320,12 +324,12 @@ export function receiptReport(receipt, { id = "" } = {}) {
 /** Pick the run that advertises this receipt; never a newer unrelated run. */
 export function selectDispatchRun(runs, receiptId) {
   const want = clean(receiptId);
-  if (!want) return null;
+  if (!/^rcpt-[0-9a-f]{16}$/.test(want)) return null;
   const candidates = Array.isArray(runs) ? runs : [];
   return (
     candidates.find((run) =>
-      [run?.name, run?.display_title, run?.title, run?.head_commit?.message].some(
-        (value) => typeof value === "string" && value.includes(want),
+      [run?.name, run?.display_title].some(
+        (value) => typeof value === "string" && value.split(/\s+/).includes(want),
       ),
     ) || null
   );

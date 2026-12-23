@@ -18,6 +18,7 @@ import {
   intentBriefFor,
   receiptIdFor,
   receiptReport,
+  selectDispatchRun,
   updateReceipt,
 } from "../packages/avante-engine-sdk/src/work-receipt.js";
 import { appendLedger, orderFile, orderReply, planOrder } from "./bot-order.mjs";
@@ -312,4 +313,36 @@ test("a timed-out dispatch is not retried into a duplicate execution", async () 
   const second = await dueRun({ root: dir, now, dispatch });
   assert.equal(calls, 1, "the retry reuses receipt status and does not call dispatch again");
   assert.equal(second.sent[0].receiptId, first.sent[0].receiptId);
+});
+
+test("R-421 plan-only work is refused at the local order entry without even an accepted receipt", () => {
+  for (const goal of [
+    "Fix the failing test, just show proposed plan, don't execute yet",
+    "Fix the failing test, plan only",
+    "Fix the failing test, no execution",
+  ]) {
+    const brief = intentBriefFor(goal);
+    assert.equal(brief.ok, false);
+    assert.equal(brief.readOnly, true);
+    const plan = planOrder(goal, { owner: BOT_OWNER.id, requestId: "r421-plan" });
+    assert.equal(plan.allowed, false);
+    assert.equal(plan.kind, "plan");
+    assert.equal(plan.readOnly, true);
+    assert.equal(plan.receipt, undefined);
+  }
+  const normal = planOrder("Fix scripts/bot-order.mjs, no changes to other files", {
+    owner: BOT_OWNER.id, requestId: "r421-work",
+  });
+  assert.equal(normal.allowed, true);
+  assert.equal(normal.receipt.status, "queued");
+});
+
+test("R-421 correlation needs a whole receipt token in an actual run title", () => {
+  const id = "rcpt-0123456789abcdef";
+  const suffix = { id: 1, name: "buffy " + id + "z" };
+  const headMessage = { id: 2, name: "other", head_commit: { message: id } };
+  const exact = { id: 3, display_title: "buffy " + id };
+  assert.equal(selectDispatchRun([suffix, headMessage, exact], id), exact);
+  assert.equal(selectDispatchRun([suffix, headMessage], id), null);
+  assert.equal(selectDispatchRun([{ name: "buffy bad" }], "bad"), null);
 });
