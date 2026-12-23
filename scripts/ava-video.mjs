@@ -342,6 +342,7 @@ async function main(argv = process.argv.slice(2)) {
   }
   if (result.draft) {
     console.log(result.line);
+    console.log(JSON.stringify(result.draftPlan, null, 2));
     return 0;
   }
   if (result.ok) {
