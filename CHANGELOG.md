@@ -337,6 +337,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ddb8dbb)
 - rebuild the avante engine (29c2094)
 - rebuild the avante engine (a7b7e15)
 - rebuild the avante engine (6212038)
@@ -989,6 +990,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-403 by hosanna (3bff4bb)
 - complete R-400 by hosanna with offline creator strategy proof (e384100)
 - record creator draft compatibility guard (78876d7)
 - record offline creator strategy draft (65fe2c8)
@@ -1423,4 +1425,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2014 commits scanned -->
+<!-- 2016 commits scanned -->
