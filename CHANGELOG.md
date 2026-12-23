@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor d3-dispatch whole, add curb drain clips and failed-steps line (279cf9e)
 - vendor d3-color whole, add curb gauge plates and retried-steps line (0befd25)
 - vendor d3-ease whole, add curb lids and Ava next-step line (560a00b)
 - vendor d3-timer, add Afterlight edge caps and Ava attempt line (c465707)
@@ -322,6 +323,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0cd9dba)
 - rebuild the avante engine (439541a)
 - rebuild the avante engine (8b37334)
 - rebuild the avante engine (d5b6c26)
@@ -1333,4 +1335,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1902 commits scanned -->
+<!-- 1905 commits scanned -->
