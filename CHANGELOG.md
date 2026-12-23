@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add offline worker readiness check (b3b4a25)
 - convert offline MP4/M4A with local FFmpeg (53a3620)
 - vendor point-geometry whole and add pass 27 street and Ava steps (95a450d)
 - connect explicit supervised local GGUF route to native composer (9a54470)
@@ -332,6 +333,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1cb6b43)
 - rebuild the avante engine (ec38c30)
 - rebuild the avante engine (c109a3f)
 - rebuild the avante engine (78f56ec)
@@ -1374,4 +1376,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1959 commits scanned -->
+<!-- 1962 commits scanned -->
