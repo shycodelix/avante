@@ -147,3 +147,17 @@ trap: Kanda practice coupe coordinate sign and reset accumulator belong to its o
 check: node --test scripts/test-kanda-practice-drive.mjs scripts/test-engine-golden.mjs
 proof: https://github.com/shycodelix/avante/pull/35 ; R-207 fixed-step replay, collision, reset, and offline Ava retrieval checks.
 status: live
+
+## k-0021
+module: lib/llm/router.js; app/api/telegram/webhook/route.server.js
+trap: Hosted Ava preflight failures returned zero attempts, so Telegram collapsed missing config, catalog timeout/non-2xx/malformed/empty, all-cooling and confirmed quota into one retry line. Classify those states in runAva before any provider POST, expose the code through /api/chat, and map each code to a redacted actionable Telegram notice; a generic 429 stays rate-limited, never daily exhausted.
+check: node --test scripts/test-llm.mjs scripts/test-telegram-webhook.mjs
+proof: site 02319cf3706c69f87e3c1f1c803a8865708b8022 CI 51338709071 green; Vercel dpl_5HTTEkkwpn5cPjUe2BSQkL5sTUEt READY/PROMOTED production
+status: live
+
+## k-0022
+module: packages/avante-engine-sdk/src/reminders.js
+trap: Date.UTC silently normalizes impossible dates and clock values such as 2026-02-30 or 24:00 onto another instant, so a reminder can land on a different day. Validate the written calendar date, clock range and explicit offset before conversion; refuse an invalid CLI --add without changing the journal, and keep leap days and offsets exact.
+check: node --test scripts/test-reminder-dates.mjs scripts/test-ava-autonomy.mjs scripts/test-ava-parity-2-watch-schedule.mjs
+proof: avante 97b7798395f107d14efdccd6f7d2257185076104
+status: live
