@@ -6,8 +6,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- connect explicit supervised local GGUF route to native composer (9a54470)
 - vendor point-geometry whole and add pass 27 street and Ava steps (95a450d)
+- connect explicit supervised local GGUF route to native composer (9a54470)
 - vendor kdbush whole and add pass 26 street and Ava steps (a723f33)
 - vendor bezier-easing whole and add pass 25 street and Ava steps (da1a083)
 - vendor quickselect whole, add curb lock lugs and skipped-steps filter (2a5584f)
@@ -329,6 +329,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (78f56ec)
 - rebuild the avante engine (2e7f856)
 - rebuild the avante engine (a87cbbb)
 - rebuild the avante engine (118713e)
@@ -1210,6 +1211,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- verify AVA_OFFLINE in isolated composer and synchronize release note (7df32dc)
+- reproduce local runner selection falling through to offline journal (df910a1)
 - update registry count to 62 for d3-path (5a2e465)
 - serialize export tests around the single-writer lock (6079556)
 - remove stale route guard import (d3a327c)
@@ -1364,4 +1367,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1944 commits scanned -->
+<!-- 1951 commits scanned -->
