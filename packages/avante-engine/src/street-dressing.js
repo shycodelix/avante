@@ -545,6 +545,33 @@ export function afterlightCurbDrainClips(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, clips: Object.freeze(clips) });
 }
 
+/** R-343 / Afterlight: two small original curb valve caps outside the walk line. */
+export const AFTERLIGHT_VALVE_CAP_SLOTS = 2;
+export const AFTERLIGHT_VALVE_CAP_X = 2.79;
+const AFTERLIGHT_VALVE_CAP_Z = Object.freeze([-4.15, 5.55]);
+
+/**
+ * Seeded Afterlight curb valve caps. Each cap is a small original procedural
+ * box (CC0) using the existing rail material, set outside the walk line, so it
+ * adds triangles only: no asset request, no new material and no extra draw.
+ */
+export function afterlightCurbValveCaps(seed) {
+  const caps = [];
+  for (let slot = 0; slot < AFTERLIGHT_VALVE_CAP_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_VALVE_CAP_X + (seededValue(seed, slot, "valve-cap.x") - 0.5) * 0.03);
+    const z = AFTERLIGHT_VALVE_CAP_Z[slot] + (seededValue(seed, slot, "valve-cap.z") - 0.5) * 0.12;
+    const width = +(0.09 + seededValue(seed, slot, "valve-cap.w") * 0.03).toFixed(4);
+    const height = +(0.012 + seededValue(seed, slot, "valve-cap.h") * 0.003).toFixed(4);
+    const depth = +(0.11 + seededValue(seed, slot, "valve-cap.d") * 0.03).toFixed(4);
+    caps.push(Object.freeze({
+      slot, kind: "curb-valve-cap", side, x: +x.toFixed(4), y: +(height / 2).toFixed(5), z: +z.toFixed(4),
+      width, height, depth, material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, caps: Object.freeze(caps) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

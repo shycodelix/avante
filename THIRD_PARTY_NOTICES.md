@@ -1145,6 +1145,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at f4f32d4cd480dfec1c245d258174bc9bde3c2148 under vendor/bark.
 
+### tinyqueue 3.0.0
+
+- Licence: ISC
+- Licence text: https://github.com/mourner/tinyqueue/blob/6f4349d466d79c6ccd3d243f26356efd65ac5b05/LICENSE
+- Source: https://github.com/mourner/tinyqueue
+- Copyright: Vladimir Agafonkin
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole ISC tinyqueue repository at commit 6f4349d466d79c6ccd3d243f26356efd65ac5b05 in vendor/tinyqueue with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic priority queue adapter for Kanda (R-340/R-342).
+
 ### TypeChat 0.3.0 component
 
 - Licence: MIT

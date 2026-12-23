@@ -1688,6 +1688,21 @@
       "paths": [
         "vendor/d3-dispatch/"
       ]
+    },
+    {
+      "id": "tinyqueue",
+      "name": "tinyqueue 3.0.0",
+      "kind": "code",
+      "licence": "ISC",
+      "licenceUrl": "https://github.com/mourner/tinyqueue/blob/6f4349d466d79c6ccd3d243f26356efd65ac5b05/LICENSE",
+      "source": "https://github.com/mourner/tinyqueue",
+      "copyright": "Vladimir Agafonkin",
+      "modified": false,
+      "added": "2026-12-23",
+      "note": "Whole ISC tinyqueue repository at commit 6f4349d466d79c6ccd3d243f26356efd65ac5b05 in vendor/tinyqueue with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Deterministic priority queue adapter for Kanda (R-340/R-342).",
+      "paths": [
+        "vendor/tinyqueue/"
+      ]
     }
   ]
 }

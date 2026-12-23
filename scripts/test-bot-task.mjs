@@ -446,3 +446,33 @@ test("a real bot run names attempted failed steps and a clean run says none", ()
   const clean = reportLines(runTask(cleanTask, { root: cleanRoot }));
   assert.ok(clean.includes("failed steps: none"), `clean run says none: ${JSON.stringify(clean)}`);
 });
+
+test("a real bot run names unattempted skipped steps and a clean run says none", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "skipped-steps-summary",
+    goal: "prove the skipped steps line in a real bot run",
+    state: "open",
+    steps: [
+      { text: "green check", check: "node build.good.mjs", state: "open" },
+      { text: "the broken step", check: "node missing.mjs", state: "open" },
+      { text: "later step", check: "node build.good.mjs", state: "open" },
+      { text: "last step", check: "node build.good.mjs", state: "open" },
+    ],
+  };
+  writeTask(task, root);
+  const stopped = reportLines(runTask(task, { root }));
+  assert.ok(stopped.includes("skipped steps: later step, last step"), `report names unattempted steps in order: ${JSON.stringify(stopped)}`);
+  assert.equal(stopped.filter((line) => line.startsWith("skipped steps: ")).length, 1, "one skipped steps line only");
+  assert.ok(!stopped.find((line) => line.startsWith("skipped steps: ")).includes("the broken step"), "attempted failed step is not called skipped");
+  const cleanRoot = brokenRepo();
+  const cleanTask = {
+    id: "skipped-steps-none",
+    goal: "prove a clean run has no skipped steps",
+    state: "open",
+    steps: [{ text: "green check", check: "node build.good.mjs", state: "open" }],
+  };
+  writeTask(cleanTask, cleanRoot);
+  const clean = reportLines(runTask(cleanTask, { root: cleanRoot }));
+  assert.ok(clean.includes("skipped steps: none"), `clean run says none: ${JSON.stringify(clean)}`);
+});

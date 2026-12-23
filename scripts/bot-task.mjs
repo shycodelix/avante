@@ -231,6 +231,8 @@ export function reportLines(result) {
   lines.push(`unfinished: ${unfinished}`);
   const failedSteps = report.steps.filter((step) => step.state !== "done" && (Number(step.tries) || 0) > 0).map((step) => step.text);
   lines.push(`failed steps: ${failedSteps.length ? failedSteps.join(", ") : "none"}`);
+  const skippedSteps = task.steps.slice(report.steps.length).map((step) => step.text);
+  lines.push(`skipped steps: ${skippedSteps.length ? skippedSteps.join(", ") : "none"}`);
   const next = report.steps.find((step) => step.state !== "done");
   lines.push(`next step: ${next ? next.text : "none"}`);
   const first = report.steps.find((step) => step.first);
