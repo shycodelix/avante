@@ -222,7 +222,7 @@ module: packages/avante-engine-sdk/src/work-receipt.js; scripts/bot-order.mjs; s
 trap: Explicit work requests need a durable correlated receipt and a pre-write intent brief, not just the newest repository_dispatch run. Keep the actual user goal separate from assumptions, refuse scope expansion, protected or conflicting scope, keep playback/status/chatter non-executing, start queued or accepted with real evidence required for done, and never link a competing run. Adapts the pstack in-your-own-words principle (MIT, cursor/plugins commit 48669ee2546d78385e7ef9373fa389050f03b910); no plugin install, no copied code and no new paid service.
 check: node --test scripts/test-work-receipt.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs; site node --test scripts/test-improve.mjs scripts/test-telegram-webhook.mjs and npm run check:llm
 proof: engine R-390 commit; fail-before new module/tests missing, pass-after engine focused 74/74 and site check:llm 153/153
-status: live
+status: stale f2b7a1114d57fe3d29d636297b515ced64c73a64
 license: MIT
 
 
@@ -232,4 +232,13 @@ trap: Task-fit sorting may put discovered free lanes ahead of a healthy preferre
 check: site node --test scripts/test-llm.mjs; R422 candidate regression with three discovered candidates and a healthy preferred, plus total hop/deadline bounds.
 proof: source https://github.com/shycodelix/shycodelix-site/commit/fcb80839ab1afe3f123c084746a1ea4a4c432c93 ; exact source replay: two synthetic discovered 503s wrongly ended the old turn, same replay with continue reaches preferred in three hops, all max_price fields zero. Candidate https://github.com/shycodelix/shycodelix-site/commit/a6967788dc825add907d61d516d439e5dc34a643 ; see canonical R-422 for actual release proof.
 status: live
+license: MIT
+
+
+## k-0032
+module: packages/avante-engine-sdk/src/work-receipt.js; app/api/telegram/webhook/route.server.js
+trap: Hosted receipt durability is not established by a stable ID or process-local Map. Before dispatch, require private durable owner-and-target-bound intent, an atomic claim stable across independent processes, and a worker acceptance contract with exact reconciliation after acceptance or response loss. Do not send another dispatch when the outcome is unknown, and never promote a workflow's successful checks into proof of authorized work. Until the contract is verified, /improve is a read-only plan with no dispatch or invented receipt. Keep past receipts unavailable when ownership/evidence cannot be verified. R421 corrected owner-bound lookup and false completion; R423 is a safety hold, not a durable worker implementation. No new grants, paid service, or disclosure of private receipt data.
+check: Engine node --test scripts/test-work-receipt.mjs; site authenticated mocked webhook, independent cold hosts and zero mutation requests. No live dispatch.
+proof: R421 Engine 56da9cefb811a6879d8191600dcdb052323b46e7 and Shy f2b7a1114d57fe3d29d636297b515ced64c73a64 actual CI and live source. R423 candidate 3df03b82f990e62a585ce6f7950801b716b486b1, not asserted deployed; see canonical R423. Durable cross-instance worker recovery remains open.
+status: partial
 license: MIT

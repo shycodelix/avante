@@ -146,3 +146,23 @@ test("R-422: Ava retrieves the free-lane discovery cap lesson with bounded evide
   assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 })
     .some(hit => hit.source.endsWith("#k-0031")), false);
 });
+
+test("R-423: hosted receipt durability remains partial, never the superseded claim", () => {
+  const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
+  const docs = knowledgeDocsFromParts({ lessonsText });
+  assert.equal(docs.some(doc => doc.source.endsWith("#k-0030")), false);
+  const entry = docs.find(doc => doc.source.endsWith("#k-0032"));
+  assert.equal(entry?.verification, "partial");
+  assert.match(entry.text, /private durable owner-and-target-bound intent/);
+  assert.match(entry.text, /read-only plan with no dispatch/);
+  assert.match(entry.proof, /f2b7a1114d57fe3d29d636297b515ced64c73a64/);
+  const index = buildKnowledgeIndex(docs);
+  const query = "hosted receipt durability independent process response loss worker acceptance";
+  const hits = searchKnowledge(index, query, { limit: 4 });
+  assert.ok(hits.some(hit => hit.source.endsWith("#k-0032")));
+  assert.equal(hits.some(hit => hit.source.endsWith("#k-0030")), false);
+  const answer = answerQuestion({ question: query, index });
+  assert.match(answer.reply, /partial evidence \(not complete\)/i);
+  assert.ok(answer.sources.some(source => source.source.endsWith("#k-0032")));
+  assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 }).some(hit => hit.source.endsWith("#k-0032")), false);
+});
