@@ -18,6 +18,10 @@ Clipfarm sunset note (Andy, 2026-12-17): the clipfarm repo is sunsetting. Send
 no more updates or engine syncs to it. Keep clipfarm working inside Avante
 Engine and Ava. `node scripts/check-clipfarm-sunset.mjs` guards this.
 
+## Release priority — Andy, 2026-12-23 18:24 Manila
+
+Avante Engine and Ava are primary through year-end (Dec 31 functional-bot target); Kanda is secondary. Prioritize verified user-entry functionality, free-only inference and honest recovery, durable tasks and permissions, actual editing/export inside Ava, package/worker diagnostics and release quality over routine intake of libraries or cosmetic increments. Keep already-owned Buffy scopes intact; after current claims finish, select eligible primary functionality items before secondary world/detail work. No paid lanes, workplace credits, new Codex runs, or bypassing CI/preview gates. Continue the existing shared claim protocol and report real user-path verification separately from mocks and production activation.
+
 ## Close-out decisions (R-140, 2026-12-18)
 
 Andy asked for recommended steps on the pending tasks without asking for input.
@@ -581,9 +585,9 @@ Hosanna implementation, Buffy recorded closure at 04:15Z; post-merge proof verif
 
 Files: `.github/workflows/ava-desktop.yml`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `apps/ava-desktop/THIRD_PARTY_NOTICES.md`, `apps/ava-desktop/crates/ava-core/src/bundle.rs`, `apps/ava-desktop/crates/ava-desktop/src/process.rs`, `apps/ava-desktop/docs/INSIDE.md`, `apps/ava-desktop/scripts/package-linux.sh`, `apps/ava-desktop/scripts/smoke-linux-container.sh`, `apps/ava-desktop/scripts/stage.sh`, `lib/licences.generated.js`, `licenses.json`, `scripts/test-absorb-creator-chunk-a.mjs`, `scripts/test-absorb-outreach-chunk-b.mjs`, `scripts/test-absorb-proposal-chunk-c.mjs`, `scripts/test-absorb-webdesign.mjs`, `scripts/test-ava-desktop-whisper.mjs`.
 
-## R-330 — Load Kanda’s private penthouse models on first use (claimed by Hosanna)
+## R-330 — Load Kanda’s private penthouse models on first use (pending; secondary, draft retained)
 
-Pending; no claim. Baseline Shy `41d29fae15b6f5d92d053f2c28dd746ca9007005`: one idle foyer update drains all six room sets through two slots; three closed private room models total 872,480 raw bytes, not measured transfer. Defer bedroom, bath and Room 07 studio model requests until actual door-open intent or initial occupancy; do not change camera visibility, room geometry, assets, collision, input or R-208. Keep two slots, dedup and priority for occupied or opened rooms, direct Studio entry, failure/late disposal, bedroom fallback and PC. Prove fail-before/pass-after with a controlled loader and cold 390/1440 request traces plus matched after-load screenshots; check focus and route/interaction invariants. Report measured request counts, no device FPS or speed claim without evidence. No new dependencies or spend.
+Pending; claim released without completion. Paused by Adam’s 2026-12-23 18:24 Manila priority change: Ava and Avante Engine first, Kanda second, functional bot target Dec 31. Preserve Shy draft #84 head `a5ad71727050be40b3714d7ab5bbe112b629c9b4`; exact CI 51271631300 and WASM 51271622270 passed, real browser 390/1440 cold tests passed, Vercel exact preview rate-limited. Resume with a new durable claim, current-main integration, exact required checks/READY preview and production verification; never mark complete from CI alone. No deployment or second implementation yet. Baseline Shy `41d29fae15b6f5d92d053f2c28dd746ca9007005`: one idle foyer update drains all six room sets through two slots; three closed private room models total 872,480 raw bytes, not measured transfer. Defer bedroom, bath and Room 07 studio model requests until actual door-open intent or initial occupancy; do not change camera visibility, room geometry, assets, collision, input or R-208. Keep two slots, dedup and priority for occupied or opened rooms, direct Studio entry, failure/late disposal, bedroom fallback and PC. Prove fail-before/pass-after with a controlled loader and cold 390/1440 request traces plus matched after-load screenshots; check focus and route/interaction invariants. Report measured request counts, no device FPS or speed claim without evidence. No new dependencies or spend.
 
 ## R-339 — Apply vetted game-development playtest evidence to Kanda and Ava (pending)
 
