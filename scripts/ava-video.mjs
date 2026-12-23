@@ -15,7 +15,7 @@
      node scripts/ava-video.mjs --text "edit this video" --attach /path/clip.mp4
    --------------------------------------------------------------------------- */
 
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,18 +37,29 @@ export const WORK_DIR = join(VIDEO_HOME, "work");
 
 export function loadJobs(path = JOBS_PATH) {
   if (!existsSync(path)) return [];
+  let parsed;
   try {
-    const parsed = JSON.parse(readFileSync(path, "utf8"));
-    const jobs = Array.isArray(parsed) ? parsed : parsed?.jobs;
-    return Array.isArray(jobs) ? jobs.filter((job) => job && typeof job === "object" && job.id) : [];
-  } catch {
-    return [];
+    parsed = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    throw new Error(`job store is unreadable: ${path} (${error?.message || error}); original left untouched`);
   }
+  const jobs = Array.isArray(parsed) ? parsed : parsed?.jobs;
+  if (!Array.isArray(jobs) || jobs.some((job) => !job || typeof job !== "object" || Array.isArray(job) || typeof job.id !== "string" || !job.id.trim())) {
+    throw new Error(`job store is invalid: ${path}; original left untouched`);
+  }
+  return jobs;
 }
 
 export function saveJobs(jobs, path = JOBS_PATH) {
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${JSON.stringify({ jobs }, null, 2)}\n`);
+  const temporary = `${path}.${process.pid}.tmp`;
+  try {
+    writeFileSync(temporary, `${JSON.stringify({ jobs }, null, 2)}\n`);
+    renameSync(temporary, path);
+  } catch (error) {
+    rmSync(temporary, { force: true });
+    throw error;
+  }
 }
 
 function readPlanFile(file) {
