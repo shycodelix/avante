@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-23T12:53Z — R-381 released pending macOS verification; independent Ava/Engine runtime work eligible
+- `hosanna` — last seen 2026-12-23T13:26Z — R-399 claim (Ava task verification); R-382/R-402 Buffy-owned
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
@@ -1881,7 +1881,7 @@ After R393–397. Three r187 WebGL TAARenderPass accumulates stationary jitter w
 
 See R-393 shared acceptance.
 
-## R-399 — Stop Ava's local task runner from declaring unverified work green (pending; Ava/Engine priority)
+## R-399 — Stop Ava's local task runner from declaring unverified work green (claimed: hosanna r399-20261223 2026-12-23T13:26Z; Ava/Engine priority)
 
 Adam 20:51 Manila shared Pulse AI Solutions' Dec20 context (reel posted Dec18): https://www.instagram.com/reel/DhG4wbNoEiW/ and Lauren Tan's original AI Engineer talk https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine (15:11 https://www.youtube.com/watch?v=O_zcc6Xl12g&t=911s). Core principle: fix defects and create deterministic verification before scaling autonomous execution; do not copy speech/code or claim PR velocity. Exact Engine source fed8e6ed scripts/bot-task.mjs L155 substitutes step.check || 'true'; L161 assigns done on non-stopped report, L164 maps tries>0 to ran, L241 says gate green from task.state. SDK ai-cli runSteps/claimOf only sees coarse success/ran. A blank check can fake evidence; source counterexample not a runtime test. Separate primary Ava local task path from R390 hosted receipt correlation and R249 general self-check. Red-before/pass-after focused real runTask/reportLines: no check, no-op success masquerading as evidence, empty/failed/denied check cannot claim verified done, exact persisted check outcome matches step identity, existing genuine checks and already-done/skipped semantics honest, notes/task history unchanged; preserve approval/allowlist and no arbitrary tool use, no new model calls. Distinguish actual task completion evidence from non-executing planning and previously recorded checked work; use existing tools and test fixtures, no extra paid lanes. Use deterministic test to prevent recurrence and feed verified lesson via R389; do not scale parallel task dispatch or auto-merge on false-green claims. Exact Engine CI and failure-before proof, safe +/- lines, no speed target.
 
