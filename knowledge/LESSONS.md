@@ -224,3 +224,12 @@ check: node --test scripts/test-work-receipt.mjs scripts/test-bot.mjs scripts/te
 proof: engine R-390 commit; fail-before new module/tests missing, pass-after engine focused 74/74 and site check:llm 153/153
 status: live
 license: MIT
+
+
+## k-0031
+module: lib/llm/router.js (hosted Ava)
+trap: Task-fit sorting may put discovered free lanes ahead of a healthy preferred lane. Once the discovered attempt cap of two is exhausted, skip additional discovered candidates, not the rest of the ordered list; continue to eligible preferred models within the existing total hop and deadline budgets. Keep zero-price catalog and exact max_price guard, cooldown, confirmed quota, and strict local route isolation. Do not infer a model is superior from catalog capabilities. Synthetic replay and mocked entry only, no live model benchmark or dispatch.
+check: site node --test scripts/test-llm.mjs; R422 candidate regression with three discovered candidates and a healthy preferred, plus total hop/deadline bounds.
+proof: source https://github.com/shycodelix/shycodelix-site/commit/fcb80839ab1afe3f123c084746a1ea4a4c432c93 ; exact source replay: two synthetic discovered 503s wrongly ended the old turn, same replay with continue reaches preferred in three hops, all max_price fields zero. Candidate https://github.com/shycodelix/shycodelix-site/commit/a6967788dc825add907d61d516d439e5dc34a643 ; see canonical R-422 for actual release proof.
+status: live
+license: MIT
