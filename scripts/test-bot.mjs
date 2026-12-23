@@ -493,9 +493,10 @@ test("a greeting is a hello, not a task: no ack, no echo, no bit (Andy, 07:22)",
   }
   // the bit that restated the ack cannot come back
   assert.equal(Object.values(BITS).flat().join(" ").includes("it's giving"), false);
-  // a real task still gets its ack, then the answer on its own line
+  // a real task report leads with the outcome, not an ack, and never echoes the ask
   const task = composeReply({ ack: ackFor("add the bench row please"), body: "the bench row is in", quip: "", prompt: "add the bench row please" });
-  assert.equal(task.split("\n")[0], "on it");
+  assert.equal(task.split("\n")[0], "the bench row is in");
+  assert.equal(task.includes("on it"), false);
   assert.equal(task.includes("add the bench row please"), false);
 });
 
@@ -527,4 +528,41 @@ test("R-386: the engine prompt carries current roadmap facts and states when una
   const unavailable = statusBrief(contextFromSources({ roadmap: { ok: false, reason: "bad-pin" } }));
   assert.match(unavailable, /Current roadmap state is unavailable \(bad-pin\)/);
   assert.match(unavailable, /cannot claim current roadmap status from an older snapshot/i);
+});
+
+test("R-387: Ava voice carries original irreverent banter with strict limits", () => {
+  const rules = [...VOICE_RULES, ...PERSONALITY].join(" ");
+  assert.match(rules, /irreverent|warm sarcasm|playful banter|fourth-wall/i);
+  assert.match(rules, /original|no copied character|never copy/i);
+  assert.match(rules, /insult|sexual|cruel/i);
+  assert.match(rules, /code|patch/);
+  assert.match(rules, /money|financial/);
+  assert.match(rules, /quality|critical/i);
+  assert.match(rules, /outcome/i);
+  assert.match(rules, /commit/i);
+  assert.match(rules, /resolved model/i);
+  assert.match(rules, /next checkbox|next:/i);
+});
+
+test("R-387: task reports lead with outcome, skip banter on code or financial work, and never echo the ask", () => {
+  const report = composeReply({
+    ack: "on it",
+    prompt: "fix the parser",
+    body: "Fixed the parser. commit d401882c4\nnext: [ ] verify on CI",
+    quip: "we are so back",
+    model: "recursive/flint-v1.1:free",
+  });
+  assert.match(report.split("\n")[0], /^Fixed the parser\./, "outcome leads, not the ack");
+  assert.doesNotMatch(report, /^on it/m);
+  assert.doesNotMatch(report, /we are so back/, "banter stays out of a task report");
+  assert.match(report, /commit d401882c4/);
+  assert.match(report, /next: \[ \]/);
+  assert.match(report, /model: recursive\/flint-v1\.1:free/);
+  for (const ask of ["fix the payment budget code", "review the security patch"]) {
+    const reply = composeReply({ ack: "", prompt: ask, body: "Patch ready.", quip: "we are so back" });
+    assert.equal(reply.includes("we are so back"), false, `no banter on ${ask}`);
+  }
+  const echo = composeReply({ ack: "on it", prompt: "fix the parser", body: "fix the parser fix the parser done", quip: "" });
+  assert.doesNotMatch(echo, /fix the parser/i, "the user's words are never repeated or concatenated");
+  assert.match(echo, /^done$/m);
 });
