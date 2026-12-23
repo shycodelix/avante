@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb escape-html for OG card escaping (fc86f2e)
 - add durable correlated work receipts (R-390) (4412c93)
 - vendor nanoid and close R-416/R-417/R-418 (969e5c3)
 - vendor dequal and close R-408/R-409/R-413/R-414/R-415 (11510e9)
@@ -346,6 +347,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7e8c5f6)
 - rebuild the avante engine (f5b3d42)
 - rebuild the avante engine (1b5f882)
 - rebuild the avante engine (913bac3)
@@ -1034,6 +1036,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-419 verified Ava lesson rollout [skip ci] (0031303)
 - record R-390 engine and site CI status (fc6743d)
 - close R-390 with durable receipt proof (bfe604d)
 - claim R-419 by hosanna (a61106f)
@@ -1514,4 +1517,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2109 commits scanned -->
+<!-- 2112 commits scanned -->
