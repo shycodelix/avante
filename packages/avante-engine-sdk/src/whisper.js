@@ -46,26 +46,65 @@ function splitWords(text, maxChars) {
   return chunks.length ? chunks : [String(text).trim()];
 }
 
-/** Split long whisper segments into readable cues, keeping time monotonic. */
+/** Merge overlapping whisper segments in spoken order, keeping the outer time envelope. */
+function mergeOverlapping(segments) {
+  const merged = [];
+  for (const segment of segments) {
+    const previous = merged.at(-1);
+    if (previous && segment.start < previous.end - 1e-9) {
+      previous.end = Math.max(previous.end, segment.end);
+      previous.text = `${previous.text} ${segment.text}`.trim();
+    } else {
+      merged.push({ ...segment });
+    }
+  }
+  return merged;
+}
+
+/** One cue keeps the exact valid timing when its millisecond serialization is positive. */
+function singleCue(segment, text) {
+  if (Math.round(segment.end * 1000) <= Math.round(segment.start * 1000)) return [];
+  return [{ start: segment.start, end: segment.end, text }];
+}
+
+/**
+ * Split long whisper segments into readable cues, keeping starts nondecreasing
+ * and every serialized cue at least 1ms long. Tiny spans coalesce instead of
+ * inventing time, and overlapping segments merge in spoken order.
+ */
 export function segmentsToCues(segments, { maxChars = 42, maxDuration = 5 } = {}) {
   const limitChars = Math.max(8, Math.trunc(finite(maxChars, 42)));
   const limitSeconds = Math.max(0.5, finite(maxDuration, 5));
   const cues = [];
-  for (const segment of parseWhisperJson(segments)) {
+  for (const segment of mergeOverlapping(parseWhisperJson(segments))) {
     const duration = segment.end - segment.start;
     const pieces = duration > limitSeconds || segment.text.length > limitChars ? splitWords(segment.text, limitChars) : [segment.text];
     if (pieces.length === 1) {
-      cues.push({ start: segment.start, end: segment.end, text: pieces[0] });
+      cues.push(...singleCue(segment, pieces[0]));
+      continue;
+    }
+    const startMs = Math.ceil(segment.start * 1000 - 1e-6);
+    const endMs = Math.floor(segment.end * 1000 + 1e-6);
+    const durationMs = endMs - startMs;
+    if (durationMs < pieces.length) {
+      // There are not enough whole milliseconds for each piece: coalesce them
+      // into one cue with the original envelope instead of making zero-length cues.
+      cues.push(...singleCue(segment, pieces.join(" ")));
       continue;
     }
     const totalChars = pieces.reduce((sum, piece) => sum + piece.length, 0) || 1;
-    let cursor = segment.start;
-    pieces.forEach((piece, index) => {
-      const share = duration * (piece.length / totalChars);
-      const end = index === pieces.length - 1 ? segment.end : Math.min(segment.end, cursor + share);
-      cues.push({ start: cursor, end: Math.max(cursor, end), text: piece });
-      cursor = end;
-    });
+    let cursor = startMs;
+    let cumulative = 0;
+    for (let index = 0; index < pieces.length - 1; index += 1) {
+      cumulative += pieces[index].length;
+      const raw = Math.round(startMs + durationMs * (cumulative / totalChars));
+      const minimum = cursor + 1;
+      const maximum = endMs - (pieces.length - 1 - index);
+      const boundary = Math.max(minimum, Math.min(maximum, raw));
+      cues.push({ start: cursor / 1000, end: boundary / 1000, text: pieces[index] });
+      cursor = boundary;
+    }
+    cues.push({ start: cursor / 1000, end: endMs / 1000, text: pieces.at(-1) });
   }
   return cues;
 }
