@@ -168,6 +168,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve ordinary draft-named research targets (a7c918f)
 - require actual local task checks before claiming completion (fda1072)
 - reject impossible calendar dates (97b7798)
 - preserve unreadable job history and save atomically (738d3af)
