@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor d3-format, guard provenance hashes in CI, add Afterlight curb seams and Ava unfinished line (4ff0334)
 - vendor d3-quadtree, add Afterlight curb pavers and Ava retries line (553aec4)
 - add d3-path whole component, Afterlight bolts, step count line (b9163e9)
 - vendor d3-polygon, add Afterlight curb reflectors and bot receipt line (bee9936)
@@ -316,6 +317,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (99a9ac7)
 - rebuild the avante engine (2233782)
 - rebuild the avante engine (51d8434)
 - rebuild the avante engine (afc7874)
@@ -1198,6 +1200,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- vendor the four absorbed agent and skill repos at their pinned commits (ca814a9)
 - vendor the four absorbed agent and skill repos at their pinned commits (ce890c3)
 - vendor the four absorbed agent and skill repos at their pinned commits (9928877)
 - vendor the four absorbed agent and skill repos at their pinned commits (d8f4799)
@@ -1306,4 +1309,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1863 commits scanned -->
+<!-- 1868 commits scanned -->
