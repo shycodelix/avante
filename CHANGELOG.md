@@ -343,6 +343,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f4a09ee)
+- rebuild the avante engine (caabbff)
 - rebuild the avante engine (f952ea8)
 - rebuild the avante engine (b0207c9)
 - rebuild the avante engine (aa93500)
@@ -1010,6 +1012,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim loopback CI proof and Shy pin retry (1315349)
+- claim R-405 by hosanna [skip ci] (f5e04c4)
+- record exact R-406 Mac runner cancellation [skip ci] (9f9cacc)
+- release R-406 pending macOS installed smoke [skip ci] (fb467f9)
 - close R-401 (53228a0)
 - preserve R-387 Ava voice in R-406 shared prompt (d62bad1)
 - close R-387 and claim R-401 (9b01985)
@@ -1463,4 +1469,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2056 commits scanned -->
+<!-- 2062 commits scanned -->
