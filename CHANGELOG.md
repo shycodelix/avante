@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor kdbush whole and add pass 26 street and Ava steps (a723f33)
 - vendor bezier-easing whole and add pass 25 street and Ava steps (da1a083)
 - vendor quickselect whole, add curb lock lugs and skipped-steps filter (2a5584f)
 - vendor tinyqueue whole, add curb valve caps and skipped-steps line (d0f4224)
@@ -326,6 +327,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (03ae498)
 - rebuild the avante engine (dbf91e0)
 - rebuild the avante engine (787a6b9)
 - rebuild the avante engine (8c67a4a)
@@ -1349,4 +1351,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1925 commits scanned -->
+<!-- 1930 commits scanned -->
