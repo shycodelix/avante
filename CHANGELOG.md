@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor quickselect whole, add curb lock lugs and skipped-steps filter (2a5584f)
 - vendor tinyqueue whole, add curb valve caps and skipped-steps line (d0f4224)
 - vendor d3-dispatch whole, add curb drain clips and failed-steps line (279cf9e)
 - vendor d3-color whole, add curb gauge plates and retried-steps line (0befd25)
@@ -324,6 +325,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (787a6b9)
 - rebuild the avante engine (8c67a4a)
 - rebuild the avante engine (6a7b49c)
 - rebuild the avante engine (8dc7cbf)
@@ -1345,4 +1347,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1917 commits scanned -->
+<!-- 1921 commits scanned -->
