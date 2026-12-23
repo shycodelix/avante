@@ -968,6 +968,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-382 for pass 30 (95f558e)
 - close R-380 and take over stale R-381 lock (ec5f994)
 - adopt bounded pre-write intent brief for Ava tasks (0a11b79)
 - preserve Ava lesson evidence and local context budget (d2f7eea)
@@ -1380,4 +1381,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1967 commits scanned -->
+<!-- 1968 commits scanned -->
