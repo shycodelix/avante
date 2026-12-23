@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-23T13:47Z — R-399 done, PR #43 merged and postmerge CI green — last commit `d206224f0`
+- `hosanna` — last seen 2026-12-23T14:29Z — R-400 claim (Ava creator strategy); Buffy owns R-386/R-389
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
@@ -1891,7 +1891,7 @@ Adam 20:51 Manila shared Pulse AI Solutions' Dec20 context (reel posted Dec18): 
 
 Verified: PR #43 merged d206224f0141922251aee4fd4b01624814e754d2, final head beb589012ff4ae534a2cd0812e6e9816491166af, fix fda107221cddb71e4452d8a23b4aae5217ea322b. Red-only 439f545b94c0b233fe8a6622de8dd3f360e63e36: CI 51344118576 job 158622694998 five actual regressions fail (false done on missing/legacy/reordered, empty task exception, prior rerun false green). Green CI 51345234942 job 158626470087 nine R399 cases and node-b 184/184; Engine PR 51345234921 and push 51345225715 green. Postmerge exact CI 51346402487 and Engine 51346402573 success. 4 files +267/-22 (CHANGELOG +1/-0, packages/avante-engine-sdk/src/ai-cli.js +33/-9, scripts/bot-task.mjs +73/-12, scripts/test-bot-task.mjs +160/-1). Invariants proved: missing/blank/known literal no-op and refusal run no repair or false-green; empty blocked and CLI legacy exit 2; actual genuine silent/failing checks; task-id/goal/position/text/check/fix/pick digest prevents accidental receipt transfer (not authentication or arbitrary shell validity); prior verified vs fresh count honest, historical marks and notes bytes retained, same owner/undoable gates and no model/grant change. No speed target, no hosted rollout/provider POST or paid calls. Engine lesson k-0023; Ava local runner exercised, wider scoped retrieval R389 remains queued.
 
-## R-400 — Ava creator strategy brief from evidence, without a new paid data provider (pending; Ava/Engine)
+## R-400 — Ava creator strategy brief from evidence, without a new paid data provider (claimed: hosanna r400-20261223 2026-12-23T14:29Z; Ava/Engine priority)
 
 Existing `packages/avante-engine-sdk/src/youtube-research.js`, `skills/video-editing`, existing R115 skill routing, focused offline fixtures and Engine lessons.
 
