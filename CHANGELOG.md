@@ -320,6 +320,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (65a282e)
 - rebuild the avante engine (b753d22)
 - rebuild the avante engine (25bdf4e)
 - rebuild the avante engine (e1dd685)
@@ -931,6 +932,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-180 verified installer proof (071aebd)
 - document d3-timer adapter and refresh manifest (4d2da28)
 - record pass 19 steps and research (7f96534)
 - normalize hosanna R-180 lock (a53fca2)
@@ -1325,4 +1327,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1890 commits scanned -->
+<!-- 1895 commits scanned -->
