@@ -64,8 +64,8 @@ const DRAFT_LIMIT = 16000;
 const CRITERIA = Object.freeze(["economic-potential", "demand", "competitive-feasibility", "evergreen-interest", "production-effort"]);
 const METRICS = Object.freeze({
   "search-volume": "Supplied search-volume count for the stated observation window",
-  cpm: "Supplied cost per thousand impressions; currency is required",
-  rpm: "Supplied revenue per thousand views; currency is required",
+  cpm: "Supplied cost per thousand impressions; user-supplied three-letter currency code",
+  rpm: "Supplied revenue per thousand views; user-supplied three-letter currency code",
   views: "Supplied long-form public view count",
   "shorts-public-starts-replays": "Shorts public starts/replays (not Engaged views)",
   "shorts-engaged-views": "Shorts Engaged views (not public starts/replays)",
@@ -83,7 +83,11 @@ const REFERENCES = Object.freeze([
 /** An explicit subcommand; regular /research parsing and routing stay intact. */
 export function parseCreatorDraftCommand(input) {
   const match = String(input || "").trim().match(/^\/research\s+draft(?:\s+([\s\S]*))?$/i);
-  return match ? { payload: match[1] || "" } : null;
+  if (!match) return null;
+  const payload = match[1] || "";
+  // A regular niche/channel may start with “draft”; only reserve the bare
+  // subcommand and JSON-shaped payloads for the offline workflow.
+  return !payload || payload.trimStart().startsWith("{") || payload.trimStart().startsWith("[") ? { payload } : null;
 }
 
 // Validation errors deliberately name only schema fields, never raw input.
@@ -188,7 +192,7 @@ function normalizeMetrics(value, sources) {
     if (currency ? (typeof item.unit !== "string" || !/^[A-Z]{3}$/.test(item.unit)) :
         item.unit !== (kind === "eligible-watch-hours" ? "hours" : "count")) invalid("metrics.unit");
     if (typeof item.value !== "number" || !Number.isFinite(item.value) || item.value < 0 ||
-        item.value > Number.MAX_SAFE_INTEGER ||
+        item.value > Number.MAX_SAFE_INTEGER || scrubSecrets(String(item.value)) !== String(item.value) ||
         (item.unit === "count" && !Number.isInteger(item.value))) invalid("metrics.value");
     return { kind, definition: METRICS[kind], format, subject, value: item.value, unit: item.unit,
       sourceId, observedOn: source.observedOn, window: { start, end },
@@ -320,7 +324,7 @@ export function runCreatorStrategyDraft({ payload = "", registry, scrub = scrubS
   let brief;
   try {
     let input;
-    try { input = JSON.parse(payload); } catch { invalid("JSON"); }
+    try { input = JSON.parse(scrubSecrets(payload)); } catch { invalid("JSON"); }
     brief = strategyBrief(input);
   } catch (error) {
     return { ...base, ok: false, reply: error instanceof DraftInputError ? `Creator draft refused: invalid ${error.message}. No data fetched.` : "Creator draft refused: invalid input. No data fetched." };

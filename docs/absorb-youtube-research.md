@@ -93,8 +93,9 @@ node scripts/ava-agent.mjs --json '/research draft {"target":"original repair tu
 ```
 
 Omit `--json` for the readable report. JSON payload is bounded to 16,000
-characters and only recognized fields are accepted. Invalid inputs return a
-brief, bounded refusal, not a provider request. The output is a draft, not a
+characters and only recognized fields are accepted. The bare draft command and JSON-shaped payloads are reserved; ordinary niche
+names such as `/research draft strategy trends` still use the regular research path.
+Invalid JSON-shaped inputs return a brief, bounded refusal, not a provider request. The output is a draft, not a
 video job, independent verification, prediction or instruction to publish.
 
 - `target` is required. `sources` accepts at most 16 unique IDs with
@@ -120,7 +121,7 @@ video job, independent verification, prediction or instruction to publish.
   (long-form), `shorts-public-starts-replays`, `shorts-engaged-views`,
   and `eligible-watch-hours` (long-form). Every row needs `format`
   (`shorts`, `longform`, `channel` or `unspecified`), `value`,
-  `unit` (count, hours, or ISO currency for CPM/RPM), `sourceId`,
+  `unit` (count, hours, or a user-supplied three-letter currency code for CPM/RPM (not validated against an ISO registry)), `sourceId`,
   and a `window:{start,end}` ending no later than the observation date.
   Optional `subject` distinguishes own-channel, competitor, market, example
   or unspecified. Each observation stays separate; examples never replace

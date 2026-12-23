@@ -376,7 +376,7 @@ test("R400 Shorts observations keep starts/replays distinct from Engaged views a
 test("R400 malformed/oversized drafts, invalid source and unknown metric references fail closed", () => {
   for (const input of [
     "{ bad JSON",
-    "x".repeat(17000),
+    "{" + "x".repeat(17000),
     { target: "test", sources: [{ id: "a", kind: "public-url", url: "file:///etc/passwd", observedOn: "2026-12-20" }] },
     { target: "test", sources: [{ id: "a", kind: "user-observation", label: "note", observedOn: "2026-02-30" }] },
     { target: "test", criteria: [{ name: "demand", score: 5, assessment: "unknown", sourceIds: ["missing"] }] },
@@ -414,6 +414,15 @@ test("R400 calendar obeys capacity and does not schedule unavailable assets or i
 test("R400 bare draft is explicit and existing non-draft parsing is unaffected", () => {
   assert.equal(draftCli("").status, 2);
   assert.deepEqual(parseResearchCommand("/research draft strategy trends"), { action: "research", target: "draft strategy trends", missing: false });
+  const legacy = spawnSync(process.execPath, ["scripts/ava-agent.mjs", "--json", "/research draft strategy trends"], {
+    cwd: process.cwd(), encoding: "utf8", env: cleanEnv,
+  });
+  assert.equal(legacy.status, 0, legacy.stderr);
+  const result = JSON.parse(legacy.stdout);
+  assert.equal(result.action, "research");
+  assert.equal(result.target, "draft strategy trends");
+  assert.equal(result.apiCalled, false);
+  assert.match(result.reply, /not connected/);
   assert.deepEqual(parseResearchCommand("/research fitness niche"), { action: "research", target: "fitness niche", missing: false });
   assert.equal(parseResearchCommand("create a draft"), null);
 });
@@ -444,6 +453,7 @@ test("R400 invalid metric date ranges, mismatched formats and credentialed citat
     window: { start: "2026-12-01", end: "2026-12-10" } };
   for (const value of [
     { sources: [source], metrics: [{ ...metric, format: "longform" }] },
+    { sources: [source], metrics: [{ ...metric, value: 4111111111111111 }] },
     { sources: [source], metrics: [{ ...metric, window: { start: "2026-12-21", end: "2026-12-22" } }] },
     { sources: [source], metrics: [{ ...metric, window: { start: "2026-12-10", end: "2026-12-01" } }] },
     { sources: [{ ...source, url: "https://user:fixture-pass@example.org/notes" }] },
