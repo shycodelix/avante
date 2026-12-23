@@ -169,6 +169,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- run shared datasource validator in normal check gate (d401882)
 - boot raw WASM from instantiate result (R-403) (3df6770)
 - preserve ordinary draft-named research targets (a7c918f)
 - require actual local task checks before claiming completion (fda1072)
@@ -339,6 +340,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (97b51b9)
 - rebuild the avante engine (af4dae7)
 - rebuild the avante engine (ebff35e)
 - rebuild the avante engine (754a05d)
@@ -997,6 +999,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-405 by hosanna [skip ci] (445a471)
+- queue R-405 Glitch portfolio credits [skip ci] (80e5896)
 - complete R-403 raw WASM consumer recovery by hosanna (21e205d)
 - renew R-403 consumer verification claim (d2d2406)
 - record R-403 raw boot fix (6454066)
@@ -1438,4 +1442,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2030 commits scanned -->
+<!-- 2034 commits scanned -->
