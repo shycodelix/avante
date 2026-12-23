@@ -167,6 +167,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- reject impossible calendar dates (97b7798)
 - preserve unreadable job history and save atomically (738d3af)
 - order overlapping cues and coalesce tiny spans (44adea2)
 - keep roadmap ledger indexed past 400 KB (2147ee4)
@@ -333,6 +334,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4ae804d)
 - rebuild the avante engine (47a13ff)
 - rebuild the avante engine (956c253)
 - rebuild the avante engine (b37a086)
@@ -1395,4 +1397,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1982 commits scanned -->
+<!-- 1984 commits scanned -->
