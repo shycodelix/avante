@@ -342,6 +342,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b0207c9)
+- rebuild the avante engine (aa93500)
 - rebuild the avante engine (b9d7141)
 - rebuild the avante engine (586caa2)
 - rebuild the avante engine (7ae7792)
@@ -1006,7 +1008,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- preserve R-387 Ava voice in R-406 shared prompt (d62bad1)
 - close R-387 and claim R-401 (9b01985)
+- record R-406 local chat budget fix and refresh master (d5ed222)
 - queue exact Ava roadmap status parser regression [skip ci] (45f22b3)
 - claim R-406 by hosanna (81d5229)
 - queue R-406 native local chat budget regression (13e1d5e)
@@ -1456,4 +1460,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2047 commits scanned -->
+<!-- 2053 commits scanned -->
