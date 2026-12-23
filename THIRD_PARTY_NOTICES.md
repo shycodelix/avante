@@ -795,6 +795,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-23
 - Note: Whole MIT escape-html repository at tag v1.0.3 commit 7ac2ea3977fcac3d4c5be8d2a037812820c65f28 in vendor/escape-html with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written artifact HTML escaping with the vendored utility (pass 38).
 
+### escape-string-regexp 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/escape-string-regexp/blob/ba9a4473850cb367936417e97f1f2191b7cc67dd/license
+- Source: https://github.com/sindresorhus/escape-string-regexp
+- Copyright: Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT escape-string-regexp repository at tag v5.0.0 commit ba9a4473850cb367936417e97f1f2191b7cc67dd in vendor/escape-string-regexp with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written RegExp escape in skill keyword matching (pass 40).
+
 ### FirstGearGames/FishNet
 
 - Licence: Apache-2.0
