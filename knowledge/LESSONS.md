@@ -161,3 +161,10 @@ trap: Date.UTC silently normalizes impossible dates and clock values such as 202
 check: node --test scripts/test-reminder-dates.mjs scripts/test-ava-autonomy.mjs scripts/test-ava-parity-2-watch-schedule.mjs
 proof: avante 97b7798395f107d14efdccd6f7d2257185076104
 status: live
+
+## k-0023
+module: scripts/bot-task.mjs
+trap: A missing check must not become an inert true command or a successful task receipt. Block missing and recognized standalone no-op checks before executing any fix; denied execution is not a retryable failure. Count only actual passing checks and match historical receipts to the exact task and step identity, without rerunning historical work or claiming a fresh pass. Keep findings and progress unchanged. A receipt digest detects accidental drift, not authentication or arbitrary shell correctness.
+check: node --test scripts/test-bot-task.mjs; nine R399 regressions and prior SDK tests, including real CLI blocked exit and silent-check reload.
+proof: https://github.com/shycodelix/avante/pull/43 ; https://github.com/shycodelix/avante/actions/runs/51344118576 ; https://github.com/shycodelix/avante/actions/runs/51346402487 ; original reference https://www.youtube.com/watch?v=O_zcc6Xl12g&t=911s (adapted principle, no copied code)
+status: live
