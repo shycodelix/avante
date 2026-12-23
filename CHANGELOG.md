@@ -6,9 +6,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
-- bundle offline Whisper CLI on Linux (3d34d03)
 - vendor d3-ease whole, add curb lids and Ava next-step line (560a00b)
 - vendor d3-timer, add Afterlight edge caps and Ava attempt line (c465707)
+- bundle offline Whisper CLI on Linux (3d34d03)
 - vendor d3-format, guard provenance hashes in CI, add Afterlight curb seams and Ava unfinished line (4ff0334)
 - vendor d3-quadtree, add Afterlight curb pavers and Ava retries line (553aec4)
 - add d3-path whole component, Afterlight bolts, step count line (b9163e9)
@@ -320,6 +320,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b753d22)
 - rebuild the avante engine (25bdf4e)
 - rebuild the avante engine (e1dd685)
 - rebuild the avante engine (9425b4b)
@@ -1213,6 +1214,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- sync Whisper installer with corrected vendor inventory (9e54bf7)
+- sync R-180 with master and repair release checks (ff7e798)
 - vendor the four absorbed agent and skill repos at their pinned commits (ca814a9)
 - vendor the four absorbed agent and skill repos at their pinned commits (ce890c3)
 - vendor the four absorbed agent and skill repos at their pinned commits (9928877)
@@ -1322,4 +1325,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1885 commits scanned -->
+<!-- 1890 commits scanned -->
