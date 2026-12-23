@@ -1010,6 +1010,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-401 (53228a0)
 - preserve R-387 Ava voice in R-406 shared prompt (d62bad1)
 - close R-387 and claim R-401 (9b01985)
 - record R-406 local chat budget fix and refresh master (d5ed222)
@@ -1462,4 +1463,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2055 commits scanned -->
+<!-- 2056 commits scanned -->
