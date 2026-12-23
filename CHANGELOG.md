@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- convert offline MP4/M4A with local FFmpeg (53a3620)
 - vendor point-geometry whole and add pass 27 street and Ava steps (95a450d)
 - connect explicit supervised local GGUF route to native composer (9a54470)
 - vendor kdbush whole and add pass 26 street and Ava steps (a723f33)
@@ -165,6 +166,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve unreadable job history and save atomically (738d3af)
+- order overlapping cues and coalesce tiny spans (44adea2)
 - keep roadmap ledger indexed past 400 KB (2147ee4)
 - restore whole-tree provenance hashes after bot manifest rewrite (049dba8)
 - align d3-path provenance hash and counts with 62 repos (41a53fb)
@@ -329,6 +332,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ec38c30)
 - rebuild the avante engine (c109a3f)
 - rebuild the avante engine (78f56ec)
 - rebuild the avante engine (2e7f856)
@@ -1258,6 +1262,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- rebuild caption mirror for R-383 (7b67b58)
 - sync Whisper installer with corrected vendor inventory (9e54bf7)
 - sync R-180 with master and repair release checks (ff7e798)
 - vendor the four absorbed agent and skill repos at their pinned commits (ca814a9)
@@ -1369,4 +1374,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1954 commits scanned -->
+<!-- 1959 commits scanned -->
