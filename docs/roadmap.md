@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-23T14:54Z — R-400 done, PR #44 merged and postmerge green — last commit `dcdd66bfd`
+- `hosanna` — last seen 2026-12-23T15:30Z — R-403 claim (raw WASM boot recovery); Buffy owns R-386/R-389
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
@@ -1917,7 +1917,7 @@ Exact Engine 956c2536 inert source replay: attached `Make me a clip plan, only a
 
 Primary user-path correctness and durable reminders. `parseManila` in `packages/avante-engine-sdk/src/reminders.js` must return 0 for impossible explicit dates and times instead of letting `Date.UTC` normalize them onto another day. `scripts/ava-remind.mjs --add` must refuse such a date without writing the journal; valid leap days and explicit offsets stay exact. No dependencies, no real notification, no speed target.
 
-## R-403 — Fix real raw WASM boot and propagate verified Engine consumer pins (pending; Engine priority)
+## R-403 — Fix real raw WASM boot and propagate verified Engine consumer pins (claimed: hosanna r403-20261223 2026-12-23T15:30Z; Engine priority)
 
 Dec23 PR audit: Engine #30 ed9f7a95 and stacked #31 6e26423e are 443 commits behind and conflict; their historical R176 label collides with already-completed /rules item. Shy #72 e05a6f8c CI/preview passed but is 179 commits behind and edits only old vendored mirrors without source pin. Exact current Engine 62120380 SDK calls `WebAssembly.instantiate(bytes,{})` returning module and instance wrapper but reads instance.exports on the wrapper, falling back to Mirror despite valid raw WASM. Reproduce real raw bytes boot red-before and verify actual exports/initialized deterministic equivalence pass-after; retain deliberate fallback for unavailable/malformed bytes and JS mirror parity. Land minimal source fix first, derive official embedded artifact/manifest, bump consumer pin only from exact rebuilt green Engine and verify Shy CI + READY preview/production and actual raw boot. Do not merge stale broad branches or copy old binaries/tracker IDs. No new paid lane, no speed target, no SIMD/brotli/dead-export changes in this slice.
 
