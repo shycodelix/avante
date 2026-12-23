@@ -344,6 +344,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f5ba6c1)
 - rebuild the avante engine (403f88e)
 - rebuild the avante engine (fcd3943)
 - rebuild the avante engine (6c51ad8)
@@ -1016,6 +1017,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-408 final CI and claim R-416/R-417/R-418 (d0830f7)
+- close R-405 verified Glitch portfolio rollout [skip ci] (45646af)
 - claim new free/open-source research pair and vendor row (c6d7753)
 - state loopback chat invariant and R-408 cause (654e57b)
 - queue grounded video brief evidence regression [skip ci] (b074ac6)
@@ -1477,4 +1480,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2070 commits scanned -->
+<!-- 2073 commits scanned -->
