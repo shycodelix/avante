@@ -335,6 +335,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (ee713c0)
 - rebuild the avante engine (c37c31d)
 - rebuild the avante engine (da7cf2c)
 - rebuild the avante engine (96517fa)
@@ -980,6 +981,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- complete R-399 by hosanna with verified task receipts (a33f023)
 - record hosted preflight and reminder calendar lessons (cd91a46)
 - claim R-399 by hosanna (556065a)
 - add and claim R-402 for pass 30 (5d2d406)
@@ -1405,4 +1407,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1993 commits scanned -->
+<!-- 1996 commits scanned -->
