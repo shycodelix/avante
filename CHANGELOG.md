@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor dequal and close R-408/R-409/R-413/R-414/R-415 (11510e9)
 - grounded creator briefs and draft/plan guards (a255a10)
 - original irreverent voice and truthful task reports (2c39f1a)
 - report pinned roadmap facts and use verified project lessons (d24d60f)
@@ -343,6 +344,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (403f88e)
 - rebuild the avante engine (fcd3943)
 - rebuild the avante engine (6c51ad8)
 - rebuild the avante engine (f4a09ee)
@@ -1475,4 +1477,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2068 commits scanned -->
+<!-- 2070 commits scanned -->
