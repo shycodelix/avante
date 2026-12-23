@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- vendor d3-color whole, add curb gauge plates and retried-steps line (0befd25)
 - vendor d3-ease whole, add curb lids and Ava next-step line (560a00b)
 - vendor d3-timer, add Afterlight edge caps and Ava attempt line (c465707)
 - bundle offline Whisper CLI on Linux (3d34d03)
@@ -320,6 +321,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (d5b6c26)
 - rebuild the avante engine (65a282e)
 - rebuild the avante engine (b753d22)
 - rebuild the avante engine (25bdf4e)
@@ -1327,4 +1329,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1895 commits scanned -->
+<!-- 1897 commits scanned -->
