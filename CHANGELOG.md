@@ -345,6 +345,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e5b8681)
 - rebuild the avante engine (aad1def)
 - rebuild the avante engine (266bba8)
 - rebuild the avante engine (ee88435)
@@ -1024,6 +1025,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-390 for pass 37 (4d4a3b7)
 - coordinate Codex included-allowance hold (acf26c2)
 - checkpoint R-419 engine proof and release hosted verification (017666a)
 - correct R-407 site diff line counts (f2eacc2)
@@ -1495,4 +1497,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2089 commits scanned -->
+<!-- 2091 commits scanned -->
