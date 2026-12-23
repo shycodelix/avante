@@ -3,6 +3,7 @@
    ignored, partial never reported as complete, relevant retrieval bounded. */
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   answerQuestion,
   buildKnowledgeIndex,
@@ -104,4 +105,28 @@ test("R-389: relevant project lessons are retrieved by meaning and unrelated pro
   assert.equal(hits.some((hit) => hit.source.endsWith("#k-1001")), true);
   assert.equal(hits.some((hit) => hit.source.endsWith("#k-1002")), false);
   assert.deepEqual(searchKnowledge(index, "sourdough bread recipe", { limit: 4 }), []);
+});
+
+test("R-419: actual project lessons retire the old local chat budget and retrieve only the scoped replacement", () => {
+  const lessonsText = readFileSync(new URL("../knowledge/LESSONS.md", import.meta.url), "utf8");
+  const docs = knowledgeDocsFromParts({ lessonsText });
+  assert.equal(docs.some((doc) => doc.source.endsWith("#k-0026")), false, "superseded byte rule must be absent");
+  const replacement = docs.find((doc) => doc.source.endsWith("#k-0029"));
+  assert.equal(replacement?.verification, "partial");
+  assert.match(replacement.text, /\/props.*\/v1\/chat\/completions\/input_tokens/);
+  assert.match(replacement.text, /4096.*1200/);
+  assert.match(replacement.text, /without remote fallback/);
+  assert.match(replacement.text, /macOS installed smoke was cancelled/);
+  assert.match(replacement.proof, /c331a0c08ea40a62d3daaea621fd791c758b196f/);
+  const index = buildKnowledgeIndex(docs);
+  const query = "debug native local chat oversize input token budget";
+  const hits = searchKnowledge(index, query, { limit: 4 });
+  assert.equal(hits.some((hit) => hit.source.endsWith("#k-0029")), true);
+  assert.equal(hits.some((hit) => hit.source.endsWith("#k-0026")), false);
+  const answer = answerQuestion({ question: query, index });
+  assert.match(answer.reply, /partial evidence \(not complete\)/i);
+  assert.match(answer.reply, /k-0029/);
+  assert.doesNotMatch(answer.reply, /k-0026|UTF-8 byte upper bound/i);
+  assert.equal(searchKnowledge(index, "sourdough bread recipe", { limit: 4 })
+    .some((hit) => hit.source.endsWith("#k-0029")), false);
 });

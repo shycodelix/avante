@@ -190,7 +190,7 @@ module: apps/ava-desktop/crates/ava-core/src/chat.rs; apps/ava-desktop/crates/av
 trap: Native local chat uses a 4096-token context with 1200 tokens reserved for the reply. Enforce the aggregate system prompt plus user message input budget with a conservative UTF-8 byte upper bound, keep rules and the user ask intact, fail honestly on oversize input without sending or falling back to remote, and never erase stored history. Keep design and lexer tests in Node unrun when cargo is unavailable on the cloud VM.
 check: node --test scripts/test-ava-local.mjs (Rust cargo test pending on a machine with cargo)
 proof: engine R-389 commit; Rust budget tests written but unrun (no cargo in cloud VM)
-status: partial
+status: stale c331a0c08ea40a62d3daaea621fd791c758b196f
 license: MIT
 
 ## k-0027
@@ -207,4 +207,12 @@ trap: Clipfarm creator briefs are drafts only: explicit format, supplied transcr
 check: node --test scripts/test-video-brief.mjs scripts/test-video-edit.mjs scripts/test-edl.mjs scripts/test-video-job-store.mjs
 proof: engine R-401 commit; R-401 red-before 9/10 tests failed, pass-after 10/10 and focused 53/53 green
 status: live
+license: MIT
+
+## k-0029
+module: apps/ava-desktop/crates/ava-core/src/chat.rs; apps/ava-desktop/crates/ava-desktop/src/process.rs
+trap: Native local chat uses authenticated /props slot context and /v1/chat/completions/input_tokens template-aware exact counts, capped at 4096 with 1200 reserved for output. Preserve required rules and user ask; bound optional notes/history to four candidates. Generate only the already counted body once; missing metadata or oversize refuses without remote fallback or history deletion. macOS installed smoke was cancelled, and real GGUF inference and public release remain unverified.
+check: Cargo workspace tests and clean installed Linux/Windows smoke passed; macOS installed smoke cancelled before steps.
+proof: c331a0c08ea40a62d3daaea621fd791c758b196f; Desktop CI 51400768990: Rust 158819244936, Linux smoke 158823109111 and Windows smoke 158824663983 passed; macOS smoke 158823643856 cancelled.
+status: partial
 license: MIT
