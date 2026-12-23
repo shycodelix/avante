@@ -169,6 +169,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- count exact local chat tokens before generation (R-406) (2f852da)
 - run shared datasource validator in normal check gate (d401882)
 - boot raw WASM from instantiate result (R-403) (3df6770)
 - preserve ordinary draft-named research targets (a7c918f)
@@ -1002,6 +1003,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-406 by hosanna (81d5229)
 - queue R-406 native local chat budget regression (13e1d5e)
 - claim R-387 by buffy p33 (eacd342)
 - close R-386, R-389 and R-404 guard slice (fef34df)
@@ -1449,4 +1451,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2041 commits scanned -->
+<!-- 2042 commits scanned -->
