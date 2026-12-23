@@ -158,6 +158,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- keep roadmap ledger indexed past 400 KB (2147ee4)
 - restore whole-tree provenance hashes after bot manifest rewrite (049dba8)
 - align d3-path provenance hash and counts with 62 repos (41a53fb)
 - restamp avante.manifest.json after the earcut adapter (603a4bd)
@@ -321,6 +322,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8b37334)
 - rebuild the avante engine (d5b6c26)
 - rebuild the avante engine (65a282e)
 - rebuild the avante engine (b753d22)
@@ -1329,4 +1331,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1897 commits scanned -->
+<!-- 1899 commits scanned -->
