@@ -31,6 +31,8 @@ export function orderFrom(text, id) {
     title: fields.title || (heading ? heading[1].trim() : id),
     state: (fields.state || "open").toLowerCase(),
     created: fields.created || "",
+    ...(fields.receipt ? { receipt: fields.receipt } : {}),
+    ...(fields.receipt_status ? { receiptStatus: fields.receipt_status.toLowerCase() } : {}),
   };
 }
 

@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import { BOT_OWNER } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { ordersIn } from "./bot-status.mjs";
 import { fireWatches } from "./heartbeat.mjs";
+import { classifyRequest, createReceipt, intentBriefFor, receiptIdFor } from "../packages/avante-engine-sdk/src/work-receipt.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -62,7 +63,7 @@ function protectedHit(prompt) {
  * The decision. `owner` is the Telegram chat id, and it must be Andy's; a
  * string comparison, so a number and a string agree.
  */
-export function planOrder(prompt, { owner = "", orders = [], now = new Date() } = {}) {
+export function planOrder(prompt, { owner = "", orders = [], now = new Date(), requestId = "" } = {}) {
   const goal = String(prompt || "").trim();
   if (String(owner) !== BOT_OWNER.id) {
     return { allowed: false, reason: "only the owner's chat may start a work order" };
@@ -70,6 +71,9 @@ export function planOrder(prompt, { owner = "", orders = [], now = new Date() } 
   if (!goal) return { allowed: false, reason: "the order needs a goal" };
   const hit = protectedHit(goal);
   if (hit) return { allowed: false, reason: `the order names a protected path (${hit})` };
+  const kind = classifyRequest(goal);
+  if (kind === "playback") return { allowed: false, readOnly: true, kind, reason: "playback is read-only, not a work order" };
+  if (kind !== "work") return { allowed: false, kind, reason: "not an explicit work request" };
   const running = orders.find((order) => order.state === "running");
   if (running) return { allowed: false, reason: `order ${running.id} is still running; one at a time` };
 
@@ -88,6 +92,23 @@ export function planOrder(prompt, { owner = "", orders = [], now = new Date() } 
   // share a branch, and the second push was refused as a non-fast-forward, so
   // the order died before its gate.
   const branch = `bot/${slug}-${stampOf(now).slice(0, 16).toLowerCase().replace("t", "-")}`;
+  const check = "npm test (the engine's own gate), then the consumer build for any synced repo";
+  const assumptions = ["the order runs on its dedicated branch after the existing gate"];
+  const brief = intentBriefFor(goal, { check, assumptions });
+  if (!brief.ok) return { allowed: false, reason: brief.reason, ...(brief.needsClarification ? { needsClarification: true } : {}) };
+  const receiptId = requestId ? receiptIdFor({ owner: String(owner), goal, source: "order", requestId }) : id;
+  const created = createReceipt({
+    id: receiptId,
+    owner: String(owner),
+    goal,
+    source: "order",
+    requestId: requestId || id,
+    check,
+    assumptions,
+    now,
+    status: "queued",
+  });
+  if (!created.ok) return { allowed: false, reason: created.reason };
   return {
     allowed: true,
     id,
@@ -95,7 +116,11 @@ export function planOrder(prompt, { owner = "", orders = [], now = new Date() } 
     branch,
     path: `.internal/ORDERS/${id}.md`,
     title: goal.length > 80 ? `${goal.slice(0, 77)}...` : goal,
-    check: "npm test (the engine's own gate), then the consumer build for any synced repo",
+    check,
+    receiptId,
+    receipt: created.receipt,
+    status: created.receipt.status,
+    brief: created.receipt.brief,
     revert: `git revert -m 1 <merge-sha>   # or: git branch -D ${branch}`,
   };
 }
@@ -119,8 +144,21 @@ export function ledgerIn(root = ROOT) {
 
 /** Record an accepted order. The last fifty rows are enough for a one-hour cap. */
 export function appendLedger(plan, root = ROOT, { now = new Date() } = {}) {
-  const row = { id: plan.id, created: now.toISOString(), state: "open", branch: plan.branch, title: plan.title };
-  const next = ledgerIn(root).filter((order) => order.id !== row.id).concat(row).slice(-50);
+  const receiptId = plan.receiptId || plan.id;
+  const row = {
+    id: plan.id,
+    created: now.toISOString(),
+    state: "open",
+    branch: plan.branch,
+    title: plan.title,
+    receiptId,
+    receiptStatus: plan.receipt?.status || plan.status || "queued",
+    brief: plan.brief || plan.receipt?.brief || null,
+  };
+  const next = ledgerIn(root)
+    .filter((order) => order.id !== row.id && order.receiptId !== receiptId)
+    .concat(row)
+    .slice(-50);
   const path = join(root, LEDGER_PATH);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify({ orders: next }, null, 2) + "\n");
@@ -129,11 +167,21 @@ export function appendLedger(plan, root = ROOT, { now = new Date() } = {}) {
 
 /** The order file: goal, expected files, the check that proves it, the revert. */
 export function orderFile(plan, prompt, { now = new Date() } = {}) {
+  const brief = plan.brief || plan.receipt?.brief || {
+    goal: String(prompt || "").trim(),
+    allowedScope: ["only the work described by the stated goal"],
+    invariants: ["existing authorization and approval boundary unchanged"],
+    acceptanceEvidence: [plan.check || "the order's own check"],
+    uncertainty: ["the real check has not been recorded before side effects"],
+    assumptions: [],
+  };
   return [
     "# Work order",
     "",
     `state: open`,
     `id: ${plan.id}`,
+    `receipt: ${plan.receiptId || plan.id}`,
+    `receipt_status: ${plan.status || plan.receipt?.status || "queued"}`,
     `title: ${plan.title}`,
     `created: ${now.toISOString()}`,
     `branch: ${plan.branch}`,
@@ -142,6 +190,15 @@ export function orderFile(plan, prompt, { now = new Date() } = {}) {
     "## Goal",
     "",
     String(prompt || "").trim(),
+    "",
+    "## Intent brief",
+    "",
+    `- goal: ${brief.goal}`,
+    `- allowed scope: ${(brief.allowedScope || []).join("; ")}`,
+    `- invariants: ${(brief.invariants || []).join("; ")}`,
+    `- acceptance evidence: ${(brief.acceptanceEvidence || []).join("; ")}`,
+    `- uncertainty: ${(brief.uncertainty || []).join("; ")}`,
+    `- assumptions (not user instructions): ${(brief.assumptions || []).join("; ") || "none"}`,
     "",
     "## Files this order expects to touch",
     "",
@@ -164,6 +221,7 @@ export function orderFile(plan, prompt, { now = new Date() } = {}) {
 export function orderReply(plan, { commit = "" } = {}) {
   return [
     `Work order accepted: ${plan.title}`,
+    `receipt: ${plan.receiptId || plan.id} (${plan.status || plan.receipt?.status || "queued"} — not done)`,
     `branch: ${plan.branch}`,
     `order: ${plan.path}`,
     `check: ${plan.check}`,
@@ -198,13 +256,15 @@ async function main(argv) {
   const root = rootIndex >= 0 ? args[rootIndex + 1] : ROOT;
   const ownerIndex = args.indexOf("--owner");
   const owner = ownerIndex >= 0 ? args[ownerIndex + 1] : BOT_OWNER.id;
+  const requestIndex = args.indexOf("--request-id");
+  const requestId = requestIndex >= 0 ? args[requestIndex + 1] || "" : "";
   const prompt = args.filter((arg, index) => {
     if (arg.startsWith("--")) return false;
     const before = args[index - 1];
-    return before !== "--root" && before !== "--owner";
+    return before !== "--root" && before !== "--owner" && before !== "--request-id";
   }).join(" ");
   const orders = ordersIn(join(root, ".internal", "ORDERS")).concat(ledgerIn(root));
-  const plan = planOrder(prompt, { owner, orders });
+  const plan = planOrder(prompt, { owner, orders, requestId });
   if (!plan.allowed) {
     console.error(`bot-order: refused: ${plan.reason}`);
     process.exit(1);

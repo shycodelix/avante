@@ -216,3 +216,11 @@ check: Cargo workspace tests and clean installed Linux/Windows smoke passed; mac
 proof: c331a0c08ea40a62d3daaea621fd791c758b196f; Desktop CI 51400768990: Rust 158819244936, Linux smoke 158823109111 and Windows smoke 158824663983 passed; macOS smoke 158823643856 cancelled.
 status: partial
 license: MIT
+
+## k-0030
+module: packages/avante-engine-sdk/src/work-receipt.js; scripts/bot-order.mjs; scripts/bot-jobs.mjs; scripts/bot-status.mjs; lib/llm/work-receipt.js; app/api/telegram/webhook/route.server.js
+trap: Explicit work requests need a durable correlated receipt and a pre-write intent brief, not just the newest repository_dispatch run. Keep the actual user goal separate from assumptions, refuse scope expansion, protected or conflicting scope, keep playback/status/chatter non-executing, start queued or accepted with real evidence required for done, and never link a competing run. Adapts the pstack in-your-own-words principle (MIT, cursor/plugins commit 48669ee2546d78385e7ef9373fa389050f03b910); no plugin install, no copied code and no new paid service.
+check: node --test scripts/test-work-receipt.mjs scripts/test-bot.mjs scripts/test-bot-task.mjs; site node --test scripts/test-improve.mjs scripts/test-telegram-webhook.mjs and npm run check:llm
+proof: engine R-390 commit; fail-before new module/tests missing, pass-after engine focused 74/74 and site check:llm 153/153
+status: live
+license: MIT
