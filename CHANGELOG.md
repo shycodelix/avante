@@ -338,6 +338,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (86e4e0a)
 - rebuild the avante engine (a2baf31)
 - rebuild the avante engine (ddb8dbb)
 - rebuild the avante engine (29c2094)
@@ -1315,6 +1316,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- take over stale p31 claims R-386 and R-389 (7fc69c3)
 - regenerate raw wasm loader copy and digest (83b8dcb)
 - claim R-386 and R-389 for pass 31 (be17816)
 - record local task verification fix (beb5890)
@@ -1430,4 +1432,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2022 commits scanned -->
+<!-- 2024 commits scanned -->
