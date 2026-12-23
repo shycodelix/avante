@@ -335,6 +335,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c37c31d)
 - rebuild the avante engine (da7cf2c)
 - rebuild the avante engine (96517fa)
 - rebuild the avante engine (4ae804d)
@@ -1245,6 +1246,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce unverified local task completion (439f545)
 - verify AVA_OFFLINE in isolated composer and synchronize release note (7df32dc)
 - reproduce local runner selection falling through to offline journal (df910a1)
 - update registry count to 62 for d3-path (5a2e465)
@@ -1290,6 +1292,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- record local task verification fix (beb5890)
 - rebuild caption mirror for R-383 (7b67b58)
 - sync Whisper installer with corrected vendor inventory (9e54bf7)
 - sync R-180 with master and repair release checks (ff7e798)
@@ -1402,4 +1405,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 1988 commits scanned -->
+<!-- 1993 commits scanned -->

@@ -2180,15 +2180,16 @@ export function askLine(what, { detail = "" } = {}) {
 
 /** A step line: `text | check: what proves it | fix: the one change to try`. */
 export function stepFrom(line) {
-  const parts = String(line || "").split(/\s*\|\s*(?=(?:check|fix|state|note|pick)\s*:)/i).map((part) => part.trim());
+  const parts = String(line || "").split(/\s*\|\s*(?=(?:check|fix|state|note|pick)\s*:|proof\s*:\s*[a-f0-9]{64}\s*$)/i).map((part) => part.trim());
   const step = { text: parts[0] || "", check: "", fix: "cmd", state: "open", note: "" };
   for (const part of parts.slice(1)) {
-    const match = /^(check|fix|state|note|pick)\s*:\s*(.*)$/i.exec(part);
+    const match = /^(check|fix|state|note|pick|proof)\s*:\s*(.*)$/i.exec(part);
     if (match) step[match[1].toLowerCase()] = match[2].trim();
   }
   if (!step.check) delete step.check;
   if (step.fix === "cmd") step.fix = "";
   if (!step.pick) delete step.pick;
+  if (!step.proof) delete step.proof;
   return step;
 }
 
@@ -2231,6 +2232,7 @@ export function renderTask(task) {
     if (step.fix) parts.push(`fix: ${step.fix}`);
     if (step.pick) parts.push(`pick: ${step.pick}`);
     if (step.note) parts.push(`note: ${step.note}`);
+    if (step.proof) parts.push(`proof: ${step.proof}`);
     return `- [${MARK[step.state] || " "}] ${parts.join(" | ")}`;
   });
   return `${head.concat(steps).join("\n")}\n`;
@@ -2253,13 +2255,21 @@ export function causeFrom(output) {
  * (or its fix when `fix` is true) and returns `{ ok, output }`. A step gets two
  * tries; the second one runs the fix first when the step has one. After two
  * failures the run stops and names the blocker (15.2, 15.3).
+ * The caller may reject missing or invalid evidence through checkIssue before
+ * any command is invoked. A denied command is not a retryable failure.
  */
-export function runSteps(task, { exec, maxTries = 2 } = {}) {
+export function runSteps(task, { exec, maxTries = 2, checkIssue = () => "" } = {}) {
   const plan = { ...task, steps: (task.steps || []).map((step) => ({ ...step })) };
   const report = { goal: plan.goal, id: plan.id, steps: [], stopped: "", blocker: "" };
   for (const step of plan.steps) {
     if (step.state === "done") {
-      report.steps.push({ text: step.text, state: "done", tries: 0, output: "", fixed: "" });
+      const issue = checkIssue(step, report.steps.length);
+      report.steps.push({ text: step.text, state: "done", tries: 0, output: issue || "", fixed: "", ...(issue ? { unverified: true } : {}) });
+      if (issue) {
+        report.stopped = "unverified check";
+        report.blocker = issue;
+        break;
+      }
       continue;
     }
     const undoable = undoableOf(step.text + " " + (step.check || "") + " " + (step.fix || ""));
@@ -2270,6 +2280,14 @@ export function runSteps(task, { exec, maxTries = 2 } = {}) {
       report.steps.push({ text: step.text, state: "blocked", tries: 0, output: report.blocker, fixed: "" });
       break;
     }
+    const issue = checkIssue(step, report.steps.length);
+    if (issue) {
+      step.state = "blocked";
+      report.stopped = "unverified check";
+      report.blocker = issue;
+      report.steps.push({ text: step.text, state: "blocked", tries: 0, output: issue, fixed: "", unverified: true });
+      break;
+    }
     let tries = 0;
     let out = { ok: false, output: "" };
     let first = "";
@@ -2278,11 +2296,17 @@ export function runSteps(task, { exec, maxTries = 2 } = {}) {
       tries += 1;
       if (tries > 1 && step.fix && !fixed) {
         fixed = step.fix;
-        exec(step, tries, { fix: true });
+        const fixOut = exec(step, tries, { fix: true });
+        if (fixOut?.denied) {
+          tries -= 1;
+          out = { ...fixOut, ok: false };
+          break;
+        }
       }
       out = exec(step, tries, { fix: false }) || out;
+      if (out.denied) out = { ...out, ok: false };
       if (!out.ok && !first) first = causeFrom(out.output);
-      if (out.ok) break;
+      if (out.ok || out.denied) break;
     }
     step.state = out.ok ? "done" : "blocked";
     step.note = out.ok ? "" : causeFrom(out.output).replace(/\|/g, "/");
@@ -2296,12 +2320,12 @@ export function runSteps(task, { exec, maxTries = 2 } = {}) {
       first,
     });
     if (!out.ok) {
-      report.stopped = "two tries";
-      report.blocker = `step ${report.steps.length} (${step.text}) failed twice: ${causeFrom(out.output)}`;
+      report.stopped = out.denied ? "check denied" : "two tries";
+      report.blocker = `step ${report.steps.length} (${step.text}) ${out.denied ? "execution denied" : "failed twice"}: ${causeFrom(out.output)}`;
       break;
     }
   }
-  report.left = plan.steps.filter((step) => step.state !== "done").map((step) => step.text);
+  report.left = plan.steps.filter((step, index) => step.state !== "done" || report.steps[index]?.unverified).map((step) => step.text);
   return { task: plan, report };
 }
 
