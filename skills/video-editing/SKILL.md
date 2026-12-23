@@ -31,6 +31,15 @@ Every surface (Telegram, Desktop OS, CLI, API) reaches `handleVideoRequest` in
 `clipfarm` is vendored whole at `vendor/clipfarm` (MIT, own Cargo workspace);
 FFmpeg is a separate GPL executable, never linked into the engine build.
 
+## Creator strategy before editing
+
+For an explicit evidence-backed strategy draft, the local Ava CLI uses
+`/research draft <JSON>`; see `docs/absorb-youtube-research.md` for the bounded
+schema. This returns a draft from supplied observations, not a Clipfarm job,
+live research claim, growth prediction or permission to publish. Normal
+`/research` still refuses when TubeLab data is not connected. Keep planning
+separate from media mutation, and do not infer metrics or paid services.
+
 ## Rules
 
 - A request with no file or link asks for one in one line: "send the video

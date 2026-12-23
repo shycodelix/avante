@@ -417,3 +417,49 @@ test("R400 bare draft is explicit and existing non-draft parsing is unaffected",
   assert.deepEqual(parseResearchCommand("/research fitness niche"), { action: "research", target: "fitness niche", missing: false });
   assert.equal(parseResearchCommand("create a draft"), null);
 });
+
+test("R400 a complete supplied rubric can total only its explicit scores; examples do not replace unknown observations", () => {
+  const { status, out } = draftCli({
+    target: "original repair tutorials",
+    sources: [
+      { id: "a", kind: "user-observation", label: "own notes", observedOn: "2026-12-20" },
+      { id: "b", kind: "example", label: "illustrative only", observedOn: "2026-12-20" },
+    ],
+    criteria: ["economic-potential", "demand", "competitive-feasibility", "evergreen-interest", "production-effort"].map(name => ({
+      name, score: 3, assessment: "User supplied assessment", sourceIds: ["a"],
+    })),
+    metrics: [{ kind: "rpm", format: "channel", value: 5.5, unit: "USD", sourceId: "b",
+      window: { start: "2026-12-01", end: "2026-12-10" } }],
+  });
+  assert.equal(status, 0);
+  assert.equal(out.brief.totalScore, 15);
+  assert.equal(out.brief.metrics.find(m => m.kind === "rpm" && m.status === "illustrative-example").value, 5.5);
+  assert.equal(out.brief.metrics.find(m => m.kind === "rpm" && m.status === "unknown").value, null);
+  assert.equal(out.brief.eligibility.status, "not-assessed");
+});
+
+test("R400 invalid metric date ranges, mismatched formats and credentialed citation URLs refuse without echo", () => {
+  const source = { id: "s", kind: "public-url", url: "https://www.youtube.com/watch?v=abc123", observedOn: "2026-12-20" };
+  const metric = { kind: "shorts-engaged-views", format: "shorts", value: 10, unit: "count", sourceId: "s",
+    window: { start: "2026-12-01", end: "2026-12-10" } };
+  for (const value of [
+    { sources: [source], metrics: [{ ...metric, format: "longform" }] },
+    { sources: [source], metrics: [{ ...metric, window: { start: "2026-12-21", end: "2026-12-22" } }] },
+    { sources: [source], metrics: [{ ...metric, window: { start: "2026-12-10", end: "2026-12-01" } }] },
+    { sources: [{ ...source, url: "https://user:fixture-pass@example.org/notes" }] },
+  ]) {
+    const { status, out } = draftCli({ target: "test", ...value });
+    assert.equal(status, 2);
+    assert.equal(out.action, "research-draft");
+    assert.equal(out.ok, false);
+    assert.doesNotMatch(JSON.stringify(out), /fixture-pass/);
+  }
+});
+
+test("R400 encoded token-shaped evidence is scrubbed in structured and plain output", () => {
+  const raw = '{"target":"test","sources":[{"id":"a","kind":"user-observation","label":"\\u0073k-abcdefghijklmnop","observedOn":"2026-12-20"}]}';
+  const { status, out } = draftCli(raw);
+  assert.equal(status, 0);
+  assert.equal(out.brief.sources[0].label, "[redacted]");
+  assert.doesNotMatch(JSON.stringify(out), /sk-abcdefghijklmnop/);
+});

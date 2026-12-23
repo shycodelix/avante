@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import { DEFAULT_TURN_CAP, resolveTurnCap, runAgentTurn } from "../packages/avante-engine-sdk/src/ava-agent.js";
 import { translateToolAction } from "../packages/avante-engine-sdk/src/typed-action.js";
 import { parsePentestCommand, parseResearchCommand, parseSkillsCommand, skillsListReply } from "../packages/avante-engine-sdk/src/ai-cli.js";
+import { parseCreatorDraftCommand, runCreatorStrategyDraft } from "../packages/avante-engine-sdk/src/youtube-research.js";
 import { pickSkillsForEntryPoint } from "../packages/avante-engine-sdk/src/skills.js";
 import { readSkillRegistry, runResearchTask, skillBlocksFor } from "../packages/avante-engine-sdk/src/skill-load.js";
 import { createChatSecrets } from "../packages/avante-engine-sdk/src/ava-secrets.js";
@@ -82,6 +83,14 @@ export async function agentCli(argv = process.argv.slice(2), { env = process.env
   const store = createChatSecretFileStore({ file: chatSecretStorePath(env), root: ROOT });
   const chatSecrets = createChatSecrets({ store });
   const prompt = chatSecrets.scrub(rawPrompt);
+  // Explicit offline creator strategy stays outside the agent/tool loop.
+  const creatorDraft = parseCreatorDraftCommand(prompt);
+  if (creatorDraft) {
+    const result = runCreatorStrategyDraft({ payload: creatorDraft.payload, registry: readSkillRegistry(ROOT), scrub: chatSecrets.scrub });
+    if (json) stdout(JSON.stringify(result, null, 2));
+    else stdout(result.reply);
+    return result.ok ? 0 : 2;
+  }
   const today = new Date().toISOString().slice(0, 10);
   const approvalResult = runApprovalEntry({ root, text: prompt, day: today });
   if (approvalResult.handled) {
