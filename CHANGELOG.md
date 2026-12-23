@@ -345,6 +345,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f1932cc)
+- rebuild the avante engine (e9bbfaf)
 - rebuild the avante engine (f442744)
 - rebuild the avante engine (e7c62ab)
 - rebuild the avante engine (e5b8681)
@@ -1027,6 +1029,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- keep unrelated topic words out of verification map (R-420) (1c8fc15)
 - claim R-420 by hosanna (d6b885c)
 - queue pstack Ava verification map (e3a785a)
 - claim R-390 for pass 37 (4d4a3b7)
@@ -1337,6 +1340,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- prove real offline selfcheck and knowledge entry (R-420) (fc9ac58)
 - reproduce real raw WASM loader fallback (R-403) (259415a)
 - reproduce missing offline creator strategy brief (72ad976)
 - reproduce unverified local task completion (439f545)
@@ -1501,4 +1505,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2095 commits scanned -->
+<!-- 2100 commits scanned -->
