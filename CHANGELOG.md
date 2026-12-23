@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add durable correlated work receipts (R-390) (4412c93)
 - vendor nanoid and close R-416/R-417/R-418 (969e5c3)
 - vendor dequal and close R-408/R-409/R-413/R-414/R-415 (11510e9)
 - grounded creator briefs and draft/plan guards (a255a10)
@@ -345,6 +346,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (913bac3)
 - rebuild the avante engine (85a2189)
 - rebuild the avante engine (f1932cc)
 - rebuild the avante engine (e9bbfaf)
@@ -1508,4 +1510,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2103 commits scanned -->
+<!-- 2105 commits scanned -->
