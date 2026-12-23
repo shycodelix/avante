@@ -52,11 +52,11 @@ function seeded(seed) {
 }
 
 test("all vendored trees match their pinned sha256 manifests and provenance", () => {
-  assert.equal(vendorRegistry.repos.length, 70);
+  assert.equal(vendorRegistry.repos.length, 71);
   assert.deepEqual(verifyVendorRepos(), []);
   for (const entry of vendorRegistry.repos) {
     assert.match(entry.commit, /^[0-9a-f]{40}$/);
-    assert.equal(entry.branch, ["mirror", "godot-ci", "refero-skill", "cockatiel", "night-street"].includes(entry.name) ? "master" : entry.name === "laravel-crm" ? "2.2" : "main");
+    assert.equal(entry.branch, ["mirror", "godot-ci", "refero-skill", "cockatiel", "night-street", "bezier-easing"].includes(entry.name) ? "master" : entry.name === "laravel-crm" ? "2.2" : "main");
     assert.match(entry.repo, /^https:\/\/github\.com\//);
     assert.ok(["MIT", "Apache-2.0", "BSD-3-Clause", "ISC", "Unlicense", "Zlib", "CC0-1.0"].includes(entry.licence) || (entry.licence === "GPL-3.0" && entry.optIn === true));
     assert.equal(entry.count, Object.keys(entry.files).length);

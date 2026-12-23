@@ -535,6 +535,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 3c17dc8638fe3543fc00b3de0ae338652eae4ac6 under vendor/creator-analytics. Creator-talent toolkit wiring only in creator-tools.js and ava-creators.mjs; no vendor code copied into Avante MIT source.
 
+### bezier-easing 3.2.0
+
+- Licence: MIT
+- Licence text: https://github.com/gre/bezier-easing/blob/6b423c61f5d7c4464061afc724cd951b7c22cae2/LICENSE
+- Source: https://github.com/gre/bezier-easing
+- Copyright: Gaëtan Renaudeau
+- Modified: no
+- Added: 2026-12-23
+- Note: Whole MIT bezier-easing repository at commit 6b423c61f5d7c4464061afc724cd951b7c22cae2 in vendor/bezier-easing with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Cubic-bezier easing solver adapter for Kanda motion (R-357/R-359).
+
 ### Bhanuteja005/openprospect
 
 - Licence: MIT

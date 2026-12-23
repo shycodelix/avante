@@ -599,6 +599,33 @@ export function afterlightCurbLockLugs(seed) {
   return Object.freeze({ seed: Number(seed) >>> 0, lugs: Object.freeze(lugs) });
 }
 
+/** R-360 / Afterlight: two small original curb collar caps outside the walk line. */
+export const AFTERLIGHT_COLLAR_CAP_SLOTS = 2;
+export const AFTERLIGHT_COLLAR_CAP_X = 2.8;
+const AFTERLIGHT_COLLAR_CAP_Z = Object.freeze([-3.55, 5.25]);
+
+/**
+ * Seeded Afterlight curb collar caps. Each cap is a small original procedural
+ * box (CC0) using the existing rail material, set outside the walk line, so it
+ * adds triangles only: no asset request, no new material and no extra draw.
+ */
+export function afterlightCurbCollarCaps(seed) {
+  const caps = [];
+  for (let slot = 0; slot < AFTERLIGHT_COLLAR_CAP_SLOTS; slot += 1) {
+    const side = slot % 2 === 0 ? -1 : 1;
+    const x = side * (AFTERLIGHT_COLLAR_CAP_X + (seededValue(seed, slot, "collar-cap.x") - 0.5) * 0.03);
+    const z = AFTERLIGHT_COLLAR_CAP_Z[slot] + (seededValue(seed, slot, "collar-cap.z") - 0.5) * 0.12;
+    const width = +(0.08 + seededValue(seed, slot, "collar-cap.w") * 0.025).toFixed(4);
+    const height = +(0.013 + seededValue(seed, slot, "collar-cap.h") * 0.004).toFixed(4);
+    const depth = +(0.105 + seededValue(seed, slot, "collar-cap.d") * 0.03).toFixed(4);
+    caps.push(Object.freeze({
+      slot, kind: "curb-collar-cap", side, x: +x.toFixed(4), y: +(height / 2).toFixed(5), z: +z.toFixed(4),
+      width, height, depth, material: "rail",
+    }));
+  }
+  return Object.freeze({ seed: Number(seed) >>> 0, caps: Object.freeze(caps) });
+}
+
 /** R-212: whole texture-free CC0 props adopted from kit-cidade-lowpoly. */
 export const KIT_KIT_REPO = "https://github.com/kayquer/kit-cidade-lowpoly";
 export const KIT_KIT_COMMIT = "4545073dfe82620e6ebaf4173121d79f39f48e3f";

@@ -495,3 +495,22 @@ test("a stopped real bot run does not call later already-done steps skipped", ()
   assert.equal(stopped.filter((line) => line.startsWith("skipped steps: ")).length, 1, "one skipped steps line only");
   assert.ok(!stopped.find((line) => line.startsWith("skipped steps: ")).includes("already done step"), "an already done later step is not called skipped");
 });
+
+test("a stopped real bot run does not call later already-blocked steps skipped", () => {
+  const root = brokenRepo();
+  const task = {
+    id: "skipped-steps-blocked",
+    goal: "prove already-blocked later steps are not called skipped",
+    state: "open",
+    steps: [
+      { text: "the broken step", check: "node missing.mjs", state: "open" },
+      { text: "already blocked step", check: "node build.good.mjs", state: "blocked" },
+      { text: "later open step", check: "node build.good.mjs", state: "open" },
+    ],
+  };
+  writeTask(task, root);
+  const stopped = reportLines(runTask(task, { root }));
+  assert.ok(stopped.includes("skipped steps: later open step"), `report names only unattempted open steps: ${JSON.stringify(stopped)}`);
+  assert.equal(stopped.filter((line) => line.startsWith("skipped steps: ")).length, 1, "one skipped steps line only");
+  assert.ok(!stopped.find((line) => line.startsWith("skipped steps: ")).includes("already blocked step"), "an already blocked later step is not called skipped");
+});

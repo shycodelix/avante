@@ -72783,6 +72783,41 @@
       },
       "count": 13,
       "bytes": 112204
+    },
+    {
+      "name": "bezier-easing",
+      "repo": "https://github.com/gre/bezier-easing",
+      "commit": "6b423c61f5d7c4464061afc724cd951b7c22cae2",
+      "branch": "master",
+      "version": "3.2.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "32bfd1097d45b41ca6792bf07b389b26ee4045e7f7db28349f4199eef889c516",
+      "folder": "vendor/bezier-easing",
+      "date": "2026-12-23",
+      "note": "Whole MIT bezier-easing repository (3.2.0). Dependency-free ESM cubic-bezier solver; adapter packages/avante-engine-sdk/src/bezier-easing.js; test scripts/test-bezier-easing.mjs (R-357/R-359).",
+      "files": {
+        ".github/dependabot.yml": "a2f06188477ee5132790735b511311e0daef78794e98718a94dc962319f8284c",
+        ".github/workflows/ci.yml": "a9d470aa9cce06dac6be2ebd7bc81e61af3ba09f756dae14b2fff8bbafafffb1",
+        ".gitignore": "86b42bc38ef0dacbf4ed4897faea4c3863e89338cc29803654872cd26c36864e",
+        ".prettierrc": "e33e4748751279cc4180117931a21e07f6f76871dda6dc4979e2afc00564fefe",
+        "AVANTE-PROVENANCE.md": "bb3c0a16e996fa390e926c5e1a4706eb63e8a26393b8a1d0223fdd3d15bdbc02",
+        "CLAUDE.md": "04a4c2376cc5a08d178bedbf97c26b03231b432dceba46fd9d00f81cb6af3a22",
+        "LICENSE": "32bfd1097d45b41ca6792bf07b389b26ee4045e7f7db28349f4199eef889c516",
+        "README.md": "4648c9f281c72cf42a38e02f2619e53e9679286bd33b04896a557df9093755ae",
+        "benchmark.js": "e2ffedf82e4397a279708447102d02d95d9dd2bdf7156a26dfa5e6671acaa8a6",
+        "eslint.config.mjs": "afda6f84695a09b60ef7dae2bc5369b85239bf6311766695d073454c34095375",
+        "example/index.html": "3b2477cbf7e309854cd4a7fd4f0a6538a5c24f17c51a08ddfc4e509cd3c74313",
+        "package-lock.json": "2d8c6195a607c9525a135e9e0c86d44fdf261201c062cb7970d9c5158d1f239e",
+        "package.json": "120eea8e70cfab832f36e1b8224ddbe098f0e2bc2b69e55a9e647e0a79107dae",
+        "src/index.d.ts": "892c6156cb0950c61ef80cf50e65128d9b3224de14ebef3f3666a58616fcfcd1",
+        "src/index.js": "5c5cb5b7ce28e959176b1d41daa958080baf1a0a63396d86d0a261ede8a54a30",
+        "test/test.test.js": "3c44d03f475a4ef56b5189b7273f9a55c2ea8feb824e7dd1361c6e374c91f10f",
+        "typing-tests/index-test.ts": "e435464e624195fa81d5c473b7cfa296b51c6f9a3b98faa29fb152be0189f9b0",
+        "typing-tests/tsconfig.json": "e065d2989467d5c3320a74ead2f7a3decd37365aa5efb7fb3b1abe2b10942f51"
+      },
+      "count": 18,
+      "bytes": 116379
     }
   ]
 }
