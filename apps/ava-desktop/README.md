@@ -38,6 +38,17 @@ every bundled runtime and exits non-zero on any problem; `--smoke-chat TEXT`
 runs doctor, opens the window, sends one message through the composer path,
 prints `smoke: ok ...` and exits.
 
+## Chat with your local GGUF (no provider key)
+
+Choose an existing local `.gguf` in **Bots → Local Model Runner** and start the
+bundled llama-server. Choose **Local GGUF** under **Models → Modes**, then use
+the regular Chat Send/Enter composer. Ava checks the app-owned localhost runner
+before sending the prompt and labels a successful reply `[local GGUF]`.
+Stopping the runner, loading/error states and empty replies keep the user turn
+without falling back to remote FCC. `AVA_OFFLINE=1` disables remote FCC but
+allows this explicit local route; offline installer smoke remains offline.
+No models are downloaded. Real inference requires your own compatible GGUF.
+
 ## Export one local cut (Linux tested)
 
 Open **Export cut**. Drop a local H.264/AAC MP4 or paste its absolute path.

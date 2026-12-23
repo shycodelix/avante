@@ -682,6 +682,7 @@ pub fn fcc_child_env(res: &Resources, data: &UserPaths, fcc: &FccConfig) -> Vec<
 
 /// Start the bundled FCC router. Does not wait: the Bots tab polls its port.
 pub fn start_fcc(res: &Resources, data: &UserPaths, fcc: &FccConfig) -> Result<Child, String> {
+    if remote_offline() { return Err("AVA_OFFLINE disables remote FCC".into()); }
     let python = res.python();
     let launcher = res.fcc_launcher();
     if !python.is_file() {
@@ -702,26 +703,123 @@ pub fn start_fcc(res: &Resources, data: &UserPaths, fcc: &FccConfig) -> Result<C
     cmd.spawn().map_err(|e| format!("cannot start the bundled FCC router: {e}"))
 }
 
-pub fn start_llama(res: &Resources, data: &UserPaths, model: &Path, port: u16) -> Result<Child, String> {
+/// A local route exists only while Ava owns the supervised runner.
+pub struct LocalRunner {
+    child: Option<Child>,
+    port: u16,
+    key: String,
+    _key_file: tempfile::NamedTempFile,
+    timeout: Duration,
+}
+
+impl LocalRunner {
+    pub fn port(&self) -> u16 { self.port }
+    pub fn running(&mut self) -> bool { child_running(&mut self.child) }
+
+    pub fn prepare(&mut self, system: &str, user: &str) -> Result<LocalChatCall, String> {
+        if !self.running() {
+            return Err("local runner stopped; start it in Bots with your GGUF".into());
+        }
+        Ok(LocalChatCall {
+            port: self.port,
+            key: self.key.clone(),
+            body: json!({"model": "ava-local", "max_tokens": 1200, "stream": false,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}),
+            timeout: self.timeout,
+        })
+    }
+
+    #[cfg(test)]
+    pub fn fixture(child: Child, port: u16, key: &str) -> Self {
+        Self { child: Some(child), port, key: key.into(), _key_file: tempfile::NamedTempFile::new().unwrap(), timeout: Duration::from_secs(1) }
+    }
+}
+impl Drop for LocalRunner {
+    fn drop(&mut self) { stop_child(&mut self.child); }
+}
+
+/// Private per-process listener credential. Never return it in errors or
+/// place it in command-line arguments. The file is removed on runner drop.
+pub fn start_llama(res: &Resources, data: &UserPaths, model: &Path) -> Result<LocalRunner, String> {
     let exe = res.llama_server();
-    if !exe.is_file() {
-        return Err(format!("bundled llama-server missing at {}", exe.display()));
+    if !exe.is_file() { return Err("bundled llama-server missing".into()); }
+    if !model.is_file() || !model.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("gguf")) {
+        return Err("choose an existing local .gguf model file in Bots".into());
     }
-    if !model.is_file() {
-        return Err(format!("model file not found: {}", model.display()));
-    }
+    let model = model.canonicalize().map_err(|_| "cannot resolve local GGUF model".to_string())?;
+    let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0))
+        .map_err(|_| "cannot allocate local runner port".to_string())?;
+    let port = listener.local_addr().map_err(|_| "cannot resolve local runner port".to_string())?.port();
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).map_err(|_| "cannot create local runner credential".to_string())?;
+    let key = bytes.iter().map(|byte| format!("{byte:02x}")).collect::<Vec<_>>().join("");
+    let mut key_file = tempfile::NamedTempFile::new_in(data.tmp_dir())
+        .map_err(|_| "cannot create local runner credential file".to_string())?;
+    writeln!(key_file, "{key}").map_err(|_| "cannot write local runner credential file".to_string())?;
+    key_file.flush().map_err(|_| "cannot flush local runner credential file".to_string())?;
     let log = open_log(&data.llama_log_file())?;
-    let log2 = log.try_clone().map_err(|e| format!("llama log: {e}"))?;
+    let log2 = log.try_clone().map_err(|_| "cannot open local runner log".to_string())?;
     let mut cmd = Command::new(&exe);
     cmd.arg("-m")
         .arg(model)
-        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--ctx-size", "4096"])
+        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "--ctx-size", "4096", "--alias", "ava-local", "--log-disable"])
+        .arg("--api-key-file").arg(key_file.path())
         .current_dir(data.llama_home())
         .stdin(Stdio::null())
         .stdout(Stdio::from(log))
         .stderr(Stdio::from(log2));
     merge_env(&mut cmd, &child_env(res, data));
-    cmd.spawn().map_err(|e| format!("cannot start the bundled llama-server: {e}"))
+    drop(listener);
+    let child = cmd.spawn().map_err(|_| "cannot start bundled llama-server".to_string())?;
+    Ok(LocalRunner { child: Some(child), port, key, _key_file: key_file, timeout: Duration::from_secs(120) })
+}
+
+pub struct LocalChatCall {
+    port: u16,
+    key: String,
+    body: Value,
+    timeout: Duration,
+}
+
+/// The fixed numeric loopback address never uses proxies or redirects.
+/// Verify the runner alias and credential before sharing the prompt.
+pub fn perform_local_chat(call: &LocalChatCall) -> Result<String, String> {
+    let client = reqwest::blocking::Client::builder()
+        .timeout(call.timeout)
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .build().map_err(|_| "local runner client unavailable".to_string())?;
+    let url = format!("http://127.0.0.1:{}", call.port);
+    let health = client.get(format!("{url}/health")).send()
+        .map_err(|_| "local runner unreachable or timed out".to_string())?;
+    if !health.status().is_success() { return Err("local runner is not ready; wait and try again".into()); }
+    // An unprotected listener is not our runner, even if the port was reused.
+    let unauth = client.get(format!("{url}/v1/models")).send()
+        .map_err(|_| "local runner identity check failed".to_string())?;
+    if unauth.status() != reqwest::StatusCode::UNAUTHORIZED {
+        return Err("local runner identity check refused; restart it in Bots".into());
+    }
+    let models = client.get(format!("{url}/v1/models")).bearer_auth(&call.key).send()
+        .map_err(|_| "local runner identity check failed".to_string())?;
+    if !models.status().is_success() { return Err("local runner identity check refused".into()); }
+    let models: Value = models.json().map_err(|_| "local runner identity response was malformed".to_string())?;
+    if !models["data"].as_array().is_some_and(|items| items.iter().any(|item| item["id"].as_str() == Some("ava-local"))) {
+        return Err("local runner model alias was not found".into());
+    }
+    let response = client.post(format!("{url}/v1/chat/completions"))
+        .bearer_auth(&call.key).json(&call.body).send()
+        .map_err(|_| "local runner completion failed or timed out".to_string())?;
+    if !response.status().is_success() {
+        return Err(format!("local runner completion HTTP {}", response.status().as_u16()));
+    }
+    let doc: Value = response.json().map_err(|_| "local runner reply was not JSON".to_string())?;
+    let content = doc["choices"][0]["message"]["content"].as_str().unwrap_or("").trim();
+    if content.is_empty() { return Err("local runner returned no words".into()); }
+    Ok(content.to_owned())
+}
+
+pub fn remote_offline() -> bool {
+    std::env::var("AVA_OFFLINE").ok().as_deref() == Some("1")
 }
 
 pub fn stop_child(slot: &mut Option<Child>) {
@@ -792,6 +890,7 @@ pub fn prepare_chat_call(
     system: &str,
     user: &str,
 ) -> Result<ChatCall, String> {
+    if remote_offline() { return Err("AVA_OFFLINE disables remote FCC".into()); }
     let route = fcc.route(route_id).ok_or_else(|| format!("models: no route named {route_id}"))?;
     route_guard(fcc, route)?;
     env_or_secret(fcc, data, route).ok_or_else(|| {
@@ -819,6 +918,7 @@ pub fn prepare_chat_call(
 /// Send one prepared call and pull the reply text out of the OpenAI-shaped
 /// answer. Errors are short and redacted before they can reach the thread.
 pub fn perform_chat_call(call: &ChatCall, res: &Resources) -> Result<String, String> {
+    if remote_offline() { return Err("AVA_OFFLINE disables remote FCC".into()); }
     let client = http_client(res, Duration::from_secs(30))?;
     let mut req = client.post(&call.url).json(&call.body);
     for (key, value) in &call.headers {
