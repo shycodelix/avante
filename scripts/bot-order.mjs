@@ -72,7 +72,7 @@ export function planOrder(prompt, { owner = "", orders = [], now = new Date(), r
   const hit = protectedHit(goal);
   if (hit) return { allowed: false, reason: `the order names a protected path (${hit})` };
   const kind = classifyRequest(goal);
-  if (kind === "playback") return { allowed: false, readOnly: true, kind, reason: "playback is read-only, not a work order" };
+  if (kind === "playback" || kind === "plan") return { allowed: false, readOnly: true, kind, reason: `${kind} is read-only, not a work order` };
   if (kind !== "work") return { allowed: false, kind, reason: "not an explicit work request" };
   const running = orders.find((order) => order.state === "running");
   if (running) return { allowed: false, reason: `order ${running.id} is still running; one at a time` };
