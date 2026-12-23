@@ -335,6 +335,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1107433)
 - rebuild the avante engine (4b6c5b9)
 - rebuild the avante engine (1c9f20b)
 - rebuild the avante engine (ee713c0)
@@ -983,6 +984,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-400 by hosanna (1fcbb66)
 - refine HDR ownership and alpha material proof gates (59fd240)
 - complete R-399 by hosanna with verified task receipts (a33f023)
 - record hosted preflight and reminder calendar lessons (cd91a46)
@@ -1411,4 +1413,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2001 commits scanned -->
+<!-- 2003 commits scanned -->
