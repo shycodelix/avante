@@ -53,7 +53,7 @@ def producer_reported_build(readme):
     details = {}
     for line in readme.splitlines():
         key, sep, value = line.strip().partition(":")
-        if sep and re.fullmatch(r"(build|version|gcc|yasm|nasm|lib[a-z0-9]+)", key):
+        if sep and re.fullmatch(r"(build|version|gcc|yasm|nasm|lib[a-z0-9_-]+)", key):
             if key in details:
                 raise ValueError("R-438: ambiguous producer README field")
             details[key] = value.strip()

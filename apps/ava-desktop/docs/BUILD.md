@@ -115,7 +115,12 @@ false. The binary producer's current source index is an investigation lead,
 not a verified match; the producer's download URL in the tagged repackager is
 unversioned. The producer index observed on December 24, 2026 lists older
 FFmpeg 4.1 and older linked component archives, not an established match to
-these pinned release bytes. A matching version string alone is insufficient. The check below
+these pinned release bytes. The initial installed receipt proof at
+[`85a85f0e`, smoke job 159223797815](https://github.com/shycodelix/avante/actions/runs/51520028267/job/159223797815)
+reports `7.0.2-static`, GCC 8.3.0, and `--enable-gpl --enable-version3`
+with `--enable-libx264`; the archived release README independently reports
+7.0.2 and libx264 0.164.3191. Even this matching version and digest are not
+matching-source proof. A matching version string alone is insufficient. The check below
 intentionally exits 3 for the unresolved receipt and fails closed on malformed
 or unreviewed source statuses (it has no release-success path yet):
 

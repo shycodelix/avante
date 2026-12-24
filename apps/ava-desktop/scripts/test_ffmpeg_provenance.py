@@ -65,11 +65,11 @@ class ProvenanceTests(unittest.TestCase):
             self.assertEqual(provenance.main(["--require-source-ready", str(path)]), 2)
 
     def test_producer_reported_readme_is_not_a_source_verdict(self):
-        fields = provenance.producer_reported_build("build: example\\nversion: 1.2\\nlibx264: 3\\nemail: example@example.org\\n")
-        self.assertEqual(fields, {"build": "example", "version": "1.2", "libx264": "3"})
+        fields = provenance.producer_reported_build("build: example\nversion: 1.2\nlibx264: 3\nlibvo-amrwbenc: 4\nemail: example@example.org\n")
+        self.assertEqual(fields, {"build": "example", "version": "1.2", "libx264": "3", "libvo-amrwbenc": "4"})
         self.assertEqual(provenance.source_hold()["status"], "unresolved")
         with self.assertRaises(ValueError):
-            provenance.producer_reported_build("version: 1\\nversion: 2")
+            provenance.producer_reported_build("version: 1\nversion: 2")
 
     def test_stage_and_receipt_pin_the_same_release_assets(self):
         stage = Path(__file__).with_name("stage.sh").read_text()
