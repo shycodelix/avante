@@ -525,6 +525,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT array-uniq repository at version 3.0.0 commit 42335f573218c511c18551a22ab5605056e1fb97 in vendor/array-uniq with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written unique helper in work-receipt.js (pass 49).
 
+### arrify 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/arrify/blob/fae2002125a4382e547761720f05308e0dede417/license
+- Source: https://github.com/sindresorhus/arrify
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT arrify repository at version 3.0.0 commit fae2002125a4382e547761720f05308e0dede417 in vendor/arrify with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written lane list normalization in local-lane.js (pass 57).
+
 ### Auto-Editor
 
 - Licence: Unlicense

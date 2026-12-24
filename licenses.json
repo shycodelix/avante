@@ -2063,6 +2063,21 @@
       "paths": [
         "vendor/is-url-superb/"
       ]
+    },
+    {
+      "id": "arrify",
+      "name": "arrify 3.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/arrify/blob/fae2002125a4382e547761720f05308e0dede417/license",
+      "source": "https://github.com/sindresorhus/arrify",
+      "copyright": "Sindre Sorhus",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT arrify repository at version 3.0.0 commit fae2002125a4382e547761720f05308e0dede417 in vendor/arrify with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written lane list normalization in local-lane.js (pass 57).",
+      "paths": [
+        "vendor/arrify/"
+      ]
     }
   ]
 }

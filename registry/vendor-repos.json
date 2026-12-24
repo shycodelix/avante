@@ -73532,6 +73532,38 @@
       },
       "count": 14,
       "bytes": 6044
+    },
+    {
+      "name": "arrify",
+      "repo": "https://github.com/sindresorhus/arrify",
+      "branch": "main",
+      "commit": "fae2002125a4382e547761720f05308e0dede417",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/arrify",
+      "date": "2026-12-24",
+      "note": "Whole MIT arrify repository at version 3.0.0 commit fae2002125a4382e547761720f05308e0dede417 in vendor/arrify with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written lane list normalization in local-lane.js (pass 57).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "c303bb54120cb52474a4b9bb059b83f56369e079f83e8819859c6ebc139087d5",
+        ".github/security.md": "c13c96b27924788826874c7ab7abe9cf40f850090d65c133f36790eadfeb6c31",
+        ".github/workflows/main.yml": "da041f21117778ceca162c802608cae9f06a31c5c342917aa02cc980bbefd72c",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "9ae2b233bf6445e7ecec710d899caddb2fd5bcc838df9986e5d4b45d64e49b73",
+        "index.d.ts": "2324194188a0144fd7baaa2fd73a97c2926e97db1d8a2a46a017ffcc09ab156f",
+        "index.js": "cd39571b2afe607b0b26fa25be031e86b73f80db20497328c7099c86e55cca6b",
+        "index.test-d.ts": "fff254373a4a8e6b49bfa73a4a88599bf430a72533ba1be1f94b3ef38d85c18f",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "e2093f1c833398610bdcfe438a6ec48439b392dc6e05741b5f980f4d11a28c01",
+        "readme.md": "99bf8145872bbdaa595de19c70289df0e532e6f2017d771b9cc8a3d620aa3746",
+        "test.js": "8134244a31037bdb62a21e7801fa93970c5214831bf3568fa16c9c9bd3679cff"
+      },
+      "count": 15,
+      "bytes": 7022
     }
   ]
 }
