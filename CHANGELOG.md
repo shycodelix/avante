@@ -373,6 +373,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3bb3d89)
 - rebuild the avante engine (c99ac19)
 - rebuild the avante engine (5aaa33e)
 - rebuild the avante engine (74b579f)
@@ -1152,6 +1153,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-461 by hosanna (c370bf0)
+- queue R-463 verified autonomous engineering principles [skip ci] (eacdcc1)
 - queue hosted jobs dispatch and Kanda input ownership (c18d291)
 - close R-460 by hosanna after verified worker guard (bb45ba2)
 - record R-460 scheduler worker safety (864ed5b)
@@ -1768,4 +1771,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2415 commits scanned -->
+<!-- 2418 commits scanned -->
