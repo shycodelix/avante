@@ -193,6 +193,11 @@ jobs:
         run: cargo test -p clipfarm-core --test binary_resolution --locked
       - name: clipfarm desktop app builds
         run: cargo build -p clipfarm-app --locked
+      - name: Build native Clipfarm CLI for R-411
+        run: cargo build -p clipfarm-cli --locked
+      - name: Actual Ava selected-frame source fixture (FFmpeg, no audio)
+        working-directory: .
+        run: R411_CLIPFARM_BIN=vendor/clipfarm/target/debug/clipfarm node --test scripts/test-video-source-native.mjs
       - name: clipfarm engine pin paperwork
         run: node scripts/sync-avante.mjs --verify
 

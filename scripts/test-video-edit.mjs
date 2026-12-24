@@ -241,7 +241,10 @@ test("a planned job uses clipfarm and ffmpeg only and covers the requested steps
   assert.ok(reframe.steps.some((step) => step.argv[0] === "refine" && step.argv.join(" ").includes("horizontal")));
 
   const withExtras = planVideoJob(parseVideoRequest("/clip clip.mp4 thumbnail, clean audio"), { outDir: "/tmp/out" });
-  assert.ok(withExtras.steps.some((step) => step.argv[0] === "frame" && step.category === "thumbnails"));
+  const defaultFrame = withExtras.steps.find((step) => step.argv[0] === "frame" && step.category === "thumbnails");
+  assert.ok(defaultFrame);
+  assert.equal(defaultFrame.argv[2], "1");
+  assert.equal(defaultFrame.argv[defaultFrame.argv.indexOf("--at") + 1], "0");
   assert.ok(withExtras.steps.some((step) => step.tool === "ffmpeg" && step.category === "audio"));
   const many = planVideoJob(parseVideoRequest("/edit clip.mp4 make 2 clips"), { outDir: "/tmp/out" });
   assert.ok(many.steps.some((step) => step.argv[0] === "export-all"));
@@ -739,7 +742,7 @@ test("the real runner times stages, reads output length from the clipfarm projec
     "if (args[0] === \"ingest\") {",
     "  const dir = join(process.env.CLIPFARM_HOME, \"projects\");",
     "  mkdirSync(dir, { recursive: true });",
-    "  writeFileSync(join(dir, \"proj-1.json\"), JSON.stringify({ clips: [{ start: 0, end: 15 }, { start: 15, end: 45 }] }));",
+    "  writeFileSync(join(dir, \"proj-1.json\"), JSON.stringify({ id: \"proj-1\", clips: [{ start: 0, end: 15 }, { start: 15, end: 45 }] }));",
     "  console.log(JSON.stringify([{ id: \"proj-1\", clips: 2, duration: 120 }]));",
     "  process.exit(0);",
     "}",
@@ -790,7 +793,7 @@ test("createVideoHost writes exactly one metrics record per finished run, includ
     "if (args[0] === \"ingest\") {",
     "  const dir = join(process.env.CLIPFARM_HOME, \"projects\");",
     "  mkdirSync(dir, { recursive: true });",
-    "  writeFileSync(join(dir, \"proj-1.json\"), JSON.stringify({ clips: [{ start: 0, end: 15 }] }));",
+    "  writeFileSync(join(dir, \"proj-1.json\"), JSON.stringify({ id: \"proj-1\", clips: [{ start: 0, end: 15 }] }));",
     "  console.log(JSON.stringify([{ id: \"proj-1\" }]));",
     "  process.exit(0);",
     "}",
@@ -878,7 +881,7 @@ test("R-191: clipfarm runner reports burn-in only from project caption evidence 
     "const args = process.argv.slice(2);",
     "const home = process.env.CLIPFARM_HOME;",
     "const file = join(home, \"projects\", \"proj-1.json\");",
-    "if (args[0] === \"ingest\") { mkdirSync(join(home, \"projects\"), { recursive: true }); writeFileSync(file, JSON.stringify({ clips: [{ start: 0, end: 5, captions: [] }] })); console.log(JSON.stringify([{ id: \"proj-1\", clips: 1 }])); process.exit(0); }",
+    "if (args[0] === \"ingest\") { mkdirSync(join(home, \"projects\"), { recursive: true }); writeFileSync(file, JSON.stringify({ id: \"proj-1\", clips: [{ start: 0, end: 5, captions: [] }] })); console.log(JSON.stringify([{ id: \"proj-1\", clips: 1 }])); process.exit(0); }",
     "if (args[0] === \"refine\") { const p = JSON.parse(readFileSync(file, \"utf8\")); if (process.env.FAKE_CAPTIONS === \"1\") p.clips[0].captions = [{ text: \"hello\", start: 0, end: 1 }]; writeFileSync(file, JSON.stringify(p)); console.log(\"refined\"); process.exit(0); }",
     "if (args[0] === \"export\") { const at = args.indexOf(\"--out\"); writeFileSync(args[at + 1], \"video-bytes\"); if (process.env.FAKE_SRT === \"1\") writeFileSync(args[at + 1].replace(/\\.mp4$/, \".srt\"), \"1\\n00:00:00,000 --> 00:00:01,000\\nhello\\n\"); console.log(\"exported\"); process.exit(0); }",
     "process.exit(0);",

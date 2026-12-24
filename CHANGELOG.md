@@ -175,6 +175,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- reject uncertain millisecond ties and missing persisted binding (2ddc1a7)
+- reject rounded draft boundaries and preserve source-bound history (33b9efe)
+- validate existing project and source before selected frame export (3845684)
 - honor explicit video draft intent and expose the plan (d8cb814)
 - keep plan-only intent read-only and correlate exact receipt titles (89cf539)
 - count exact local chat tokens before generation (R-406) (2f852da)
@@ -350,6 +353,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (53e7ba2)
 - rebuild the avante engine (a6986c2)
 - rebuild the avante engine (eb9ec1f)
 - rebuild the avante engine (dcfce13)
@@ -1068,7 +1072,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-429 foldText truncation fix (c12fea4)
+- record R-411 boundary proof (a9bbe03)
 - close R-428 Markdown chunk cap fix (ee1d23e)
+- record R-411 source-bound changes (d5410eb)
 - claim R-411 by hosanna (fc463b6)
 - claim R-428 Markdown chunk cap fix (39186cf)
 - close R-426 Telegram hard-split fix (d3a35f4)
@@ -1412,6 +1419,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- prove invalid source-bound thumbnail requests mutate queue (fbdae9d)
 - reproduce self-triggered Shy pin update (R425) (a46d890)
 - reproduce metadata-only Shy pin fan-out (R425) (3e61b13)
 - reconcile R-410 with current vendor and suite state (9f8e029)
@@ -1583,4 +1591,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2195 commits scanned -->
+<!-- 2205 commits scanned -->
