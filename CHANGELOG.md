@@ -360,6 +360,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f400fc9)
 - rebuild the avante engine (365c0c6)
 - rebuild the avante engine (e8c5083)
 - rebuild the avante engine (ecd7c70)
@@ -1467,6 +1468,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- verify installed offline Clipfarm export (R-384) (97179bd)
+- exercise installed offline selected-cut export (R-384) (1846c0a)
+- require installed Linux export smoke entry point (R-384) (1592629)
 - reproduce R-412 creator brief evidence gaps (3c3e528)
 - reproduce Ava caption text changes at zero-width breaks (b072bbe)
 - prove invalid source-bound thumbnail requests mutate queue (fbdae9d)
@@ -1641,4 +1645,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2270 commits scanned -->
+<!-- 2274 commits scanned -->
