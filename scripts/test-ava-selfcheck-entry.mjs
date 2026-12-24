@@ -135,3 +135,57 @@ test("R-420 actual local Ava ask retrieves the checked-in verification map only 
   assert.equal(existsSync(scratch), false);
   t.diagnostic(`R420 local knowledge receipt after cleanup: ${JSON.stringify({ ...receipt, scratchRemoved: true })}`);
 });
+
+test("R-463 actual CLI scopes the engineering contract and keeps standing rules separate", (t) => {
+  const scratch = mkdtempSync(join(tmpdir(), "ava-r463-knowledge-"));
+  const docs = join(scratch, "docs");
+  mkdirSync(docs);
+  const file = "PROJECT-ENGINEERING-CONTRACT.md";
+  const source = "docs/" + file;
+  const marker = "marmalade-orbit-463";
+  const standing = "standing-cedar-463";
+  const invokeJson = (verb, question, fresh = true) => {
+    const result = invoke(avaAsk, [verb, question, "--root", scratch, ...(fresh ? ["--fresh"] : []), "--json"], scratch);
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  try {
+    const contract = readFileSync(new URL("../docs/" + file, import.meta.url), "utf8");
+    writeFileSync(join(docs, file), contract + "\n## Synthetic engineering contract marker\n\nAvante project engineering contract: " + marker + ".\n");
+    writeFileSync(join(docs, "andrew-rules.md"), "# Standing rules\n\n## Rules\n- Preserve " + standing + ".\n");
+    writeFileSync(join(docs, "UNRELATED.md"), "# Sourdough bread\n\nFeed the flour starter before baking sourdough bread.\n");
+    const build = invoke(avaAsk, ["build", "--root", scratch], scratch);
+    assert.equal(build.status, 0, build.stderr);
+    for (const fresh of [true, false]) {
+      for (const verb of ["ask", "search"]) {
+        const positive = invokeJson(verb, "Avante project engineering contract", fresh);
+        const hits = verb === "ask" ? positive.sources : positive.hits;
+        assert.ok(hits.some((hit) => hit.source.startsWith(source + "#")));
+        assert.match(verb === "ask" ? positive.reply : JSON.stringify(positive.hits), new RegExp(marker));
+        assert.match(positive.rulesBlock, new RegExp(standing));
+        assert.doesNotMatch(positive.rulesBlock, new RegExp(marker));
+        for (const question of ["How should Ava engineering verification work?", "Shy website design verification", "shycodelix-site design verification", "Avante Esports design verification", "Kanda engineering verification"]) {
+          const namedProject = invokeJson(verb, question, fresh);
+          assert.ok((verb === "ask" ? namedProject.sources : namedProject.hits).some((hit) => hit.source.startsWith(source + "#")), question);
+        }
+        for (const question of ["sourdough bread flour recipe", "please organize my daily work calendar", "please finish the project", "help me with my work", "Ava please organize my calendar", "quokka zircon hexagon xylophone", "review my engineering contract", "design a shy character", "review an esports team’s design"]) {
+          const negative = invokeJson(verb, question, fresh);
+          assert.equal(negative.cached, !fresh);
+          const negativeHits = verb === "ask" ? negative.sources : negative.hits;
+          assert.equal(negativeHits.some((hit) => hit.source.startsWith(source + "#")), false, question);
+          if (question.startsWith("sourdough")) assert.ok(negativeHits.some((hit) => hit.source.startsWith("docs/UNRELATED.md#")));
+          if (question.startsWith("quokka")) {
+            assert.equal(negativeHits.length, 0);
+            if (verb === "ask") assert.equal(negative.answered, false);
+          }
+          assert.doesNotMatch(JSON.stringify(negative), new RegExp(marker), question);
+          assert.match(negative.rulesBlock, new RegExp(standing));
+        }
+      }
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+  assert.equal(existsSync(scratch), false);
+  t.diagnostic("R463 real CLI receipt: relevant and nine near-miss/unrelated queries (including no hit); fresh and cached ask/search; project marker excluded from unrelated output, standing rule kept, scratch removed");
+});

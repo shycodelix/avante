@@ -28,7 +28,7 @@ import {
   indexToJson,
   searchKnowledge,
 } from "../packages/avante-engine-sdk/src/ava-index.js";
-import { collectKnowledgeIndex, collectKnowledgeParts } from "./lib/knowledge-sources.mjs";
+import { collectKnowledgeDocs, collectKnowledgeIndex, collectKnowledgeParts } from "./lib/knowledge-sources.mjs";
 import { readEntryContext, readIf, writeAt } from "./lib/ava-entry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -54,17 +54,30 @@ const words = (argv) => {
   return out;
 };
 
-export function loadOrBuildIndex(root, { fresh = false, nightDir = "" } = {}) {
+// R463: a generic word match (e.g. "work" or "project") is not intent
+// to retrieve this engineering playbook. All other docs retain their normal
+// retrieval path. Scope before indexing so cached and fresh search agree.
+function scopedDocs(docs, question) {
+  const text = String(question ?? "");
+  const project = /\b(?:avante|ava|kanda|shycodelix(?:-site)?|shy\s+(?:website|site))\b/i.test(text);
+  const engineering = /\b(?:engineering|code|coding|implement(?:ation)?|architecture|design|security|review|verify|verification|test(?:ing|s)?|benchmark|optimization|refactor|invariants?|deployment|ci)\b/i.test(text);
+  if (project && engineering) return docs;
+  return docs.filter((doc) => !String(doc.source ?? "").startsWith("docs/PROJECT-ENGINEERING-CONTRACT.md#"));
+}
+
+export function loadOrBuildIndex(root, { fresh = false, nightDir = "", question = "" } = {}) {
   const cache = join(root, KNOWLEDGE_INDEX_PATH);
   if (!fresh && existsSync(cache)) {
     try {
-      return { index: indexFromJson(JSON.parse(readIf(root, KNOWLEDGE_INDEX_PATH, "{}"))), cached: true, parts: collectKnowledgeParts({ root, nightDir }) };
+      const stored = JSON.parse(readIf(root, KNOWLEDGE_INDEX_PATH, "{}"));
+      if (Array.isArray(stored.docs)) stored.docs = scopedDocs(stored.docs, question);
+      return { index: indexFromJson(stored), cached: true, parts: collectKnowledgeParts({ root, nightDir }) };
     } catch {
       /* a broken cache is rebuilt, never trusted */
     }
   }
-  const built = collectKnowledgeIndex({ root, nightDir });
-  return { index: built.index, cached: false, parts: built.parts };
+  const { parts, docs } = collectKnowledgeDocs({ root, nightDir });
+  return { index: buildKnowledgeIndex(scopedDocs(docs, question)), cached: false, parts };
 }
 
 export function buildIndexFile({ root = ROOT, nightDir = "" } = {}) {
@@ -78,7 +91,7 @@ export function buildIndexFile({ root = ROOT, nightDir = "" } = {}) {
 /** The answer entry point every surface can call. Reads the rules file first. */
 export function runAsk({ root = ROOT, surface = "cli", question = "", fresh = false, nightDir = "", limit = 4, minScore, secrets = [] } = {}) {
   const ctx = readEntryContext(root, surface);
-  const loaded = loadOrBuildIndex(root, { fresh, nightDir });
+  const loaded = loadOrBuildIndex(root, { fresh, nightDir, question });
   const result = answerQuestion({
     question,
     index: loaded.index,
@@ -127,7 +140,7 @@ export function askCli(argv = process.argv.slice(2), { root = ROOT, stdout = con
     stderr(`usage: ava-ask ${verb} "question"`);
     return 2;
   }
-  const loaded = loadOrBuildIndex(root, { fresh: has(clean, "fresh"), nightDir });
+  const loaded = loadOrBuildIndex(root, { fresh: has(clean, "fresh"), nightDir, question });
   if (verb === "search") {
     const limit = Number(flag(clean, "limit", "6")) || 6;
     const hits = searchKnowledge(loaded.index, question, { limit });
