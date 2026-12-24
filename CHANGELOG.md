@@ -368,6 +368,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7910aea)
 - rebuild the avante engine (1244aaa)
 - rebuild the avante engine (3ef057f)
 - rebuild the avante engine (81e31cc)
@@ -1134,6 +1135,11 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-445 by hosanna (204d999)
+- close R-406 by hosanna after equivalent package proof (b180a88)
+- claim R-406 by hosanna (bad1a51)
+- close R-381 by hosanna after equivalent package proof (8240574)
+- claim R-381 by hosanna (4cb81ca)
 - close R-448 by hosanna (3711b45)
 - claim R-454, R-455 and R-456 for pass 57 (17b0a54)
 - close R-451, R-452, R-453, R-414 and R-417 (a3a0172)
@@ -1724,4 +1730,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2366 commits scanned -->
+<!-- 2372 commits scanned -->
