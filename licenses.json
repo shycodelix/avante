@@ -1898,6 +1898,21 @@
       "paths": [
         "vendor/word-wrap/"
       ]
+    },
+    {
+      "id": "string-truncate",
+      "name": "string-truncate 1.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/dmnsgn/string-truncate/blob/f88b80573bf8a97e3e26f02e25c6034adfd33004/LICENSE.md",
+      "source": "https://github.com/dmnsgn/string-truncate",
+      "copyright": "Damien Seguin",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT string-truncate repository at version 1.0.0 commit f88b80573bf8a97e3e26f02e25c6034adfd33004 in vendor/string-truncate with LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written truncation in cards.js oneLine (pass 46).",
+      "paths": [
+        "vendor/string-truncate/"
+      ]
     }
   ]
 }

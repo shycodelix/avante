@@ -1255,6 +1255,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT slugify repository at tag v1.6.9 commit 78c6ee658d61d81a3a33bc1f558b50013be9ccf6 in vendor/slugify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written slugifyTask in night-runner.js (pass 43).
 
+### string-truncate 1.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/dmnsgn/string-truncate/blob/f88b80573bf8a97e3e26f02e25c6034adfd33004/LICENSE.md
+- Source: https://github.com/dmnsgn/string-truncate
+- Copyright: Damien Seguin
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT string-truncate repository at version 1.0.0 commit f88b80573bf8a97e3e26f02e25c6034adfd33004 in vendor/string-truncate with LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written truncation in cards.js oneLine (pass 46).
+
 ### suno-ai/bark
 
 - Licence: MIT

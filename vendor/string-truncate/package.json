@@ -1,0 +1,48 @@
+{
+  "name": "string-truncate",
+  "version": "1.0.0",
+  "description": "Truncate a string with a custom separator in the middle (tru…ate), end (trunca…) or at any index (t…ncate).",
+  "keywords": [
+    "truncate",
+    "string",
+    "middle",
+    "custom",
+    "separator"
+  ],
+  "homepage": "https://github.com/dmnsgn/string-truncate",
+  "bugs": "https://github.com/dmnsgn/string-truncate/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmnsgn/string-truncate.git"
+  },
+  "funding": [
+    {
+      "type": "individual",
+      "url": "https://paypal.me/dmnsgn"
+    },
+    {
+      "type": "individual",
+      "url": "https://commerce.coinbase.com/checkout/56cbdf28-e323-48d8-9c98-7019e72c97f3"
+    }
+  ],
+  "license": "MIT",
+  "author": "Damien Seguin (https://github.com/dmnsgn)",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "main": "index.js",
+  "types": "types/index.d.ts",
+  "scripts": {
+    "test": "node --experimental-test-coverage test",
+    "test:watch": "node --watch --experimental-test-coverage test"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.5.1"
+  }
+}

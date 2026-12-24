@@ -73200,6 +73200,34 @@
       },
       "count": 15,
       "bytes": 24794
+    },
+    {
+      "name": "string-truncate",
+      "repo": "https://github.com/dmnsgn/string-truncate",
+      "branch": "main",
+      "commit": "f88b80573bf8a97e3e26f02e25c6034adfd33004",
+      "version": "1.0.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "8d1d01f99e8c0120f5ab012cfcb39475bcaf09bf09188a1cc5b0139e3c36a712",
+      "folder": "vendor/string-truncate",
+      "date": "2026-12-24",
+      "note": "Whole MIT string-truncate repository at version 1.0.0 commit f88b80573bf8a97e3e26f02e25c6034adfd33004 in vendor/string-truncate with LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written truncation in cards.js oneLine (pass 46).",
+      "files": {
+        ".editorconfig": "47428f24b4f4cdd0feac3fd1043987843d30f1dc38a28065a34dd5cd2a470d6b",
+        ".gitignore": "03acc649c9271bd8e7b37d0a59854ced9e65b5e30f113ccae13a11ce9f25d623",
+        ".npmignore": "373a55fa30dd5e40f4b060d1c6dde67f7b6d2a92535400bdcfa1a8d62c3d41d0",
+        "AVANTE-PROVENANCE.md": "d9696476fc24d8329616e2881a9e273c300d88fb7d8dc0e2f01e929ad4fc8684",
+        "CHANGELOG.md": "86604bb86a23602f33aad1048bfd4652fc08a74e442b6663a7b7e701645c16c0",
+        "LICENSE.md": "8d1d01f99e8c0120f5ab012cfcb39475bcaf09bf09188a1cc5b0139e3c36a712",
+        "README.md": "cf2dd05cacbd808cdea6c36232ec96067df1bedebfd064ed65d93f0332b08ff0",
+        "index.js": "b8edebb0f56ad51a4b123d6e67175a5fcbb8d201177e87f13f4525935d310571",
+        "package.json": "2d978a56161493084f09efa1733b90f79eca0333a7e878ddbd7d3a5abff5757e",
+        "test/index.js": "1bdec56afb991d4b96a8fe0edd8a0e93e472105dc4f15cb82909c44395cc2df3",
+        "types.js": "a859840976afcbff5ac103af3a6fe109e12de11d57650a7efb4c60ecdc8e719a"
+      },
+      "count": 11,
+      "bytes": 18392
     }
   ]
 }

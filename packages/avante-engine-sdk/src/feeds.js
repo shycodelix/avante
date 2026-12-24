@@ -47,7 +47,10 @@ const oneLine = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
 export function summarizeFeed(text = "", max = FEED_SUMMARY_CAP) {
   const clean = oneLine(text);
   if (clean.length <= max) return clean;
-  return `${clean.slice(0, Math.max(1, max - 1))}…`;
+  let end = Math.max(1, max - 1);
+  const code = clean.charCodeAt(end - 1);
+  if (code >= 0xd800 && code <= 0xdbff) end = Math.max(0, end - 1);
+  return `${clean.slice(0, end)}…`;
 }
 
 /** What kind of thing this feed is, from the hint or the content. */
