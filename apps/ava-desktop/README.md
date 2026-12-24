@@ -58,6 +58,20 @@ loads weights or changes a user's selected model. It does not establish
 that real GGUF generation or a specific model works; the ordinary
 journal-only `--smoke-chat` is a separate check.
 
+R448 is an explicit real-inference proof, separate from the mock.
+The proof branch alone stages the public Apache-2.0 SmolLM2-135M-Instruct
+Q4_K_M test fixture (105454144 bytes; SHA-256
+`bda484992f9655d22504b14e57985257fa6a86937c61f957cf99c10a3bcae169`),
+[immutable upload](https://huggingface.co/lmstudio-community/SmolLM2-135M-Instruct-GGUF/commit/bc0c9750aafd6018c0bf14262d2e6a58017bf500).
+The [conversion card](https://huggingface.co/lmstudio-community/SmolLM2-135M-Instruct-GGUF/blob/04f7f8a05a8e4bc208e88d11e8c9122be36c2f9b/README.md)
+identifies the [original Apache-2.0 trained model](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/README.md)
+and bartowski quantization using llama.cpp b3991. No model is included in the
+installer, repo or CI artifacts; ordinary CI cannot acquire it. The isolated
+network-none diagnostic mounts the exact verified fixture read-only and starts
+the bundled runner via the ordinary Bots controller; it never downloads a model.
+This is a local transport/generation proof only, not a quality benchmark or
+recommendation to use the small model as a production assistant.
+
 ## Export one local cut (Linux tested)
 
 Open **Export cut**. Drop a local H.264/AAC MP4 or paste its absolute path.
