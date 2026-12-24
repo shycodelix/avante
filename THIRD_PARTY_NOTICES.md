@@ -525,6 +525,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for the keep/cut label and dead-air margin model. Ideas only.
 
+### base64-js 1.5.1
+
+- Licence: MIT
+- Licence text: https://github.com/beatgammit/base64-js/blob/88957c9943c7e2a0f03cdf73e71d579e433627d3/LICENSE
+- Source: https://github.com/beatgammit/base64-js
+- Copyright: Jameson Little
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT base64-js repository at version 1.5.1 commit 88957c9943c7e2a0f03cdf73e71d579e433627d3 in vendor/base64-js with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written b64url, plainBase64 and decodeBase64 helpers in apps-providers.js (pass 44).
+
 ### BenAbdou1001/creator-analytics
 
 - Licence: MIT

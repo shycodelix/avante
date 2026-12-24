@@ -73,8 +73,25 @@ const clip = (text = "", max = 280) => {
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 };
 
+const splitLongLine = (line, cap) => {
+  const pieces = [];
+  let start = 0;
+  while (start < line.length) {
+    let end = Math.min(line.length, start + cap);
+    if (end < line.length) {
+      const last = line.charCodeAt(end - 1);
+      const next = line.charCodeAt(end);
+      if (last >= 0xd800 && last <= 0xdbff && next >= 0xdc00 && next <= 0xdfff && end - start > 1) end -= 1;
+    }
+    pieces.push(line.slice(start, end));
+    start = end;
+  }
+  return pieces;
+};
+
 /** Split one Markdown document into bounded chunks, headings kept. */
 export function chunkMarkdown(text = "", { cap = INDEX_DOC_CAP } = {}) {
+  const limit = Math.max(1, Math.trunc(Number(cap)) || INDEX_DOC_CAP);
   const body = String(text ?? "").replace(/\r\n/g, "\n");
   const chunks = [];
   let heading = "";
@@ -83,16 +100,22 @@ export function chunkMarkdown(text = "", { cap = INDEX_DOC_CAP } = {}) {
     if (!raw) continue;
     const head = /^(#{1,6})\s+(.+)$/m.exec(raw);
     if (head) heading = head[2].trim();
-    if (raw.length <= cap) {
+    if (raw.length <= limit) {
       if (raw.length >= 12) chunks.push({ title: heading || clip(raw, 60), text: raw });
       continue;
     }
     const lines = raw.split("\n");
     let buffer = "";
     for (const line of lines) {
-      if (buffer && buffer.length + line.length + 1 > cap) {
+      if (buffer && buffer.length + line.length + 1 > limit) {
         chunks.push({ title: heading || clip(buffer, 60), text: buffer });
         buffer = "";
+      }
+      if (line.length > limit) {
+        for (const piece of splitLongLine(line, limit)) {
+          chunks.push({ title: heading || clip(piece, 60), text: piece });
+        }
+        continue;
       }
       buffer = buffer ? `${buffer}\n${line}` : line;
     }
