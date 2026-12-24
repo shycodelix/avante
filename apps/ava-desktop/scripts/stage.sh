@@ -68,6 +68,15 @@ if [ "$PLATFORM" = "linux" ]; then
     "bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa" "$WORK/dl/ffmpeg.gz"
   gzip -dc "$WORK/dl/ffmpeg.gz" > "$RES/bin/ffmpeg"
   chmod +x "$RES/bin/ffmpeg"
+  # R-438: verify the raw executable and archive the exact release metadata.
+  if [ "$(sha256_of "$RES/bin/ffmpeg")" != "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99" ]; then
+    echo "stage: decompressed FFmpeg SHA256 mismatch" >&2
+    exit 1
+  fi
+  fetch_checked "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/linux-x64.README" \
+    "72f4b1b06d419d22ace6e7cc75f06826f90737345aa0b1736158929f4aacc537" "$RES/licenses/ffmpeg-linux-x64.README"
+  fetch_checked "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/linux-x64.LICENSE" \
+    "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903" "$RES/licenses/ffmpeg-linux-x64.LICENSE"
 
   fetch_checked "https://github.com/ggml-org/llama.cpp/releases/download/b12977/llama-b12977-bin-ubuntu-x64.tar.gz" \
     "59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b" "$WORK/dl/llama.tar.gz"
