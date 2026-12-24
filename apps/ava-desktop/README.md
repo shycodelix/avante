@@ -44,7 +44,9 @@ prints `smoke: ok ...` and exits.
 The Send button remains available, and an active reply or rejected journal
 write retains the next draft. Pasted briefs preserve paragraphs, bullets and
 code; CRLF/CR becomes LF and one accepted user turn is one escaped JSONL
-record, readable by the existing JS history reader. Local slash commands still require one line. A saved turn is not
+record, readable by the existing JS history reader. Historical multiline turns
+are quoted as one JSON record in prompts without changing the saved text or
+current model request. Local slash commands still require one line. A saved turn is not
 resubmitted on model failure. The native workspace tests use actual synthetic
 egui events and a local mock transport, not a physical keyboard or real model.
 

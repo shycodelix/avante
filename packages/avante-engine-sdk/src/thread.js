@@ -305,15 +305,32 @@ export function promptThread(text = "", { keep = KEEP_TURNS } = {}) {
   };
 }
 
+// Native JSONL user records can contain escaped line breaks. Quote these
+// historical values as one prompt record; do not change readback or the writer.
+const HISTORY_MARKUP = {
+  "<": "\\u003c", ">": "\\u003e", "\r": "\\r", "\n": "\\n",
+  "\u0085": "\\u0085", "\u2028": "\\u2028", "\u2029": "\\u2029",
+};
+const historyMarkup = (text) => String(text).replace(/[<>\r\n\u0085\u2028\u2029]/g, (c) => HISTORY_MARKUP[c]);
+
+function historyTurn(turn) {
+  const who = turn.who || "someone";
+  const role = turn.role || "user";
+  if (/[\r\n\u0085\u2028\u2029]/.test(turn.text)) {
+    return `historical multiline turn (quoted JSON): ${historyMarkup(JSON.stringify({ who, role, text: turn.text }))}`;
+  }
+  return `${who} (${role}): ${turn.text}`;
+}
+
 /** The block the prompt carries: the fold, then the turns, named and closed. */
 export function threadBlock(text = "", { keep = KEEP_TURNS } = {}) {
   const { fold, turns } = promptThread(text, { keep });
   if (!fold && !turns.length) return "";
   const parts = ["<ava-thread>"];
-  if (fold) parts.push(`earlier turns, folded: ${fold}`);
+  if (fold) parts.push(`earlier turns, folded: ${historyMarkup(fold)}`);
   if (turns.length) {
     parts.push("the last turns, word for word:");
-    for (const turn of turns) parts.push(`${turn.who || "someone"} (${turn.role || "user"}): ${turn.text}`);
+    for (const turn of turns) parts.push(historyTurn(turn));
   }
   parts.push("</ava-thread>", "");
   return parts.join("\n");

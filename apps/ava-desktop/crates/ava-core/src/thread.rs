@@ -64,6 +64,35 @@ fn render(entry: &Entry) -> Result<String, String> {
     Ok(line)
 }
 
+// Escaping is only for the historical prompt representation, never the
+// journal or current model request. A quoted JSON record can preserve a brief
+// without turning its embedded lines into apparent roles or wrapper tags.
+fn history_markup(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for c in value.chars() {
+        match c {
+            '<' => out.push_str("\\u003c"),
+            '>' => out.push_str("\\u003e"),
+            '\r' => out.push_str("\\r"),
+            '\n' => out.push_str("\\n"),
+            '\u{0085}' => out.push_str("\\u0085"),
+            '\u{2028}' => out.push_str("\\u2028"),
+            '\u{2029}' => out.push_str("\\u2029"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+fn history_turn(who: &str, role: &str, text: &str) -> String {
+    if text.contains(['\r', '\n', '\u{0085}', '\u{2028}', '\u{2029}']) {
+        let record = serde_json::json!({"who": who, "role": role, "text": text});
+        format!("historical multiline turn (quoted JSON): {}", history_markup(&record.to_string()))
+    } else {
+        format!("{who}: {text}")
+    }
+}
+
 impl Thread {
     /// Open or create a journal. A missing file is an empty thread.
     pub fn open(path: impl Into<PathBuf>) -> Result<Self, String> {
@@ -211,11 +240,11 @@ impl Thread {
     pub fn prompt_lines(&self, keep: usize) -> Vec<String> {
         let mut out = Vec::new();
         if let Some(fold) = self.latest_fold() {
-            out.push(format!("earlier turns (summary): {fold}"));
+            out.push(format!("earlier turns (summary): {}", history_markup(fold)));
         }
         for entry in self.recent_turns(keep) {
-            if let Entry::Turn { who, text, .. } = entry {
-                out.push(format!("{who}: {text}"));
+            if let Entry::Turn { who, role, text, .. } = entry {
+                out.push(history_turn(who, role, text));
             }
         }
         out

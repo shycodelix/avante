@@ -147,7 +147,7 @@
     "src/telegram-bot.js": "49f6685f9204a31eff7f035ad6bb945a94e957345ce0f06bc9a6664b860bc2f3",
     "src/telegram-turn.js": "065e0dee306ae9bffdeca8a0c9f5af9995955bc8dadb9d5e99224efa7be2a471",
     "src/text-cut.js": "3b289a3aeda74701f4d3c71a14100530b360c12509509e355f101ff53d4e7de1",
-    "src/thread.js": "4f69bc2e55dbf9e9e85f290bee8883925cbdd286c16634071e24aae9e7b8890d",
+    "src/thread.js": "a8f5d1b0149e052596656b6c3fa2052e69a10d97523269a27d10846d19e6d340",
     "src/timer.js": "0db0466d521d1dc7dc86d437e2313d7ddbaf1db2f0666af215b2e5950a9eda91",
     "src/tinyqueue.js": "b7dfa81c80f958c110dee3863262b8b691d5083663f8fd0291e4018da7cfa5e3",
     "src/todo-plan.js": "c02b214485f421a68199c10e0cddb21724075eca07af966382965f265cc3aa89",
