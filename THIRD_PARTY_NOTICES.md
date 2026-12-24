@@ -805,6 +805,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT escape-string-regexp repository at tag v5.0.0 commit ba9a4473850cb367936417e97f1f2191b7cc67dd in vendor/escape-string-regexp with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written RegExp escape in skill keyword matching (pass 40).
 
+### fast-json-stable-stringify 2.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/epoberezkin/fast-json-stable-stringify/blob/b3ab8bdfb91cb182c93475c2c3518d6224672bb4/LICENSE
+- Source: https://github.com/epoberezkin/fast-json-stable-stringify
+- Copyright: Evgeny Poberezkin; James Halliday
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT fast-json-stable-stringify repository at tag v2.1.0 commit b3ab8bdfb91cb182c93475c2c3518d6224672bb4 in vendor/fast-json-stable-stringify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written stableStringify in apps.js (pass 41).
+
 ### FirstGearGames/FishNet
 
 - Licence: Apache-2.0

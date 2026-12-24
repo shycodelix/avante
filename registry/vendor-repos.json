@@ -73034,6 +73034,43 @@
       },
       "count": 15,
       "bytes": 5925
+    },
+    {
+      "name": "fast-json-stable-stringify",
+      "repo": "https://github.com/epoberezkin/fast-json-stable-stringify",
+      "branch": "master",
+      "commit": "b3ab8bdfb91cb182c93475c2c3518d6224672bb4",
+      "version": "2.1.0",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "a833d366242c298cf1b10263516572fb8dcbe68eb5072cdcac2b4546e2b4eb36",
+      "folder": "vendor/fast-json-stable-stringify",
+      "date": "2026-12-24",
+      "note": "Whole MIT fast-json-stable-stringify repository at tag v2.1.0 commit b3ab8bdfb91cb182c93475c2c3518d6224672bb4 in vendor/fast-json-stable-stringify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written stableStringify in apps.js (pass 41).",
+      "files": {
+        ".eslintrc.yml": "9fc0c7b5ab3b3d5780cc373e7ebc03f789a512aca4a37f6e23948559bfe007f4",
+        ".github/FUNDING.yml": "b8999ab070976cb259c0a5c7955477027d75de717ed125706f92be900008181d",
+        ".gitignore": "911e00a25e0d315aceaa0c11743daba9cb96bb64946831b03b3d0fc28c02e8b5",
+        ".travis.yml": "28b0f73d5f8a073c9473bc3a4c29468f89570725859a75df9e64b0419ac7470d",
+        "AVANTE-PROVENANCE.md": "4cae1105bd064e9f25d256acfb710097c8374a2013cfa00d513ffc6b39efe92c",
+        "LICENSE": "a833d366242c298cf1b10263516572fb8dcbe68eb5072cdcac2b4546e2b4eb36",
+        "README.md": "6f9ef416a3605e2a65ddacf76d820fc4d18664117bbd49ffba4bbfc999f74f11",
+        "benchmark/index.js": "3429c2ef7994839b04e472f561412650595ef997a8173673c6d409b58eb73b73",
+        "benchmark/test.json": "6e92665257a4cdb5d0a7408e25b81e1661831e2a28017ba132a04c6ae3cfbe2b",
+        "example/key_cmp.js": "8bfb1825ceaa31e04eb55d48796bd1ebb599d61921f9ed632238482258c2ade3",
+        "example/nested.js": "2407719be20d1f8e84d0eb52019a850e3e97d0bad79d1e21c215d5ba9fb8031e",
+        "example/str.js": "7b78227c48a3373d053728a6fa70b5eca194e2121ade3410b44623c45ce77d89",
+        "example/value_cmp.js": "a90e841d945d9d1cb9ee27705e95f242f7c7cfc05924fec35fa0bc9db4743130",
+        "index.d.ts": "6c360ff81ea615810619342d67cea417bb971ada8961ac1aa86c23aff366c58f",
+        "index.js": "8bf5495e16a363606a21f4903f0213f175dbadfab73eb98382befc7a88f1395b",
+        "package.json": "c4907a6cf1a242f65589b9bb762b9330088aa4a940d382b470d3c47b5309ef44",
+        "test/cmp.js": "9f4226c99dadc75838025a79ef44f1b45f5ed0a5ca78de895ea3b1de009a12eb",
+        "test/nested.js": "ec8da51cd7c5c943590adf563cc2284cd60ddc7b680227741c135f7a4bf8077c",
+        "test/str.js": "c79fac4531b2c0769a645ef651f8ab1323e4d3c64d422e15cd4e024ff96679b8",
+        "test/to-json.js": "296484301720987d495831a69a05a500b23ad0d9bd5074ff441b86aa0efd6a5f"
+      },
+      "count": 20,
+      "bytes": 17695
     }
   ]
 }

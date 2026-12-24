@@ -145,7 +145,7 @@ test("licence gate: chunk B URLs, commits and pinned licences verify offline", (
 
 test("whole vendor trees: seven MIT/Apache parts keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 77);
+  assert.equal(vendorRegistry.repos.length, 78);
   for (const item of VENDORED) {
     const entry = vendorRegistry.repos.find((repo) => repo.name === item.name);
     const row = ledger.rows.find((ledgerRow) => ledgerRow.link === item.link);
@@ -168,7 +168,7 @@ test("whole vendor trees: seven MIT/Apache parts keep own licences, provenance a
   }
   assert.equal(vendorRegistry.repos.some((entry) => entry.name === "twenty" || entry.repo.endsWith("/twenty")), false);
   assert.equal(licences.entries.some((entry) => entry.source === "https://github.com/twentyhq/twenty"), false);
-  assert.equal(licences.entries.length, 125);
+  assert.equal(licences.entries.length, 126);
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   for (const file of ["LICENCE.md", "LEGAL_NOTICE.md", "PRIVACY_NOTICE.md"]) {
     assert.ok(existsSync(join(ROOT, "vendor/openoutreach", file)), `openoutreach keeps ${file}`);
