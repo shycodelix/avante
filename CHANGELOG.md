@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb pad-start and extend text-cut sweep outside SDK (be6ea65)
 - absorb round-to for proposal rounding (8a69837)
 - finish text-cut sweep with cutTextAt and absorb array-uniq (bbdc59a)
 - add shared whole-code-point text cut and absorb clamp (7941ccb)
@@ -361,6 +362,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (4dc4bc7)
+- sync pass 52 manifest after merge (53ed502)
 - capture installed FFmpeg provenance and hold release (R-438) (85a85f0)
 - rebuild the avante engine (432c00d)
 - rebuild the avante engine (333fa8e)
@@ -1107,6 +1110,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- correct R-440 ledger-append count (ef6c8e2)
+- close R-440 with pass 52 proof (157e8ea)
+- add pass 52 audit and fix absorb branch list (4d1d567)
 - queue R-439 installed local composer proof [skip ci] (a3858cf)
 - claim R-438 by hosanna (f665d66)
 - record pass 51 esports pin refresh (b0000cb)
@@ -1545,6 +1551,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-440 for pass 52 (9f56bd2)
 - take over stale p31 claims R-386 and R-389 (7fc69c3)
 - regenerate raw wasm loader copy and digest (83b8dcb)
 - claim R-386 and R-389 for pass 31 (be17816)
@@ -1661,4 +1668,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2293 commits scanned -->
+<!-- 2303 commits scanned -->
