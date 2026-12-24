@@ -180,6 +180,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- isolate pin fixtures and refuse unknown shallow distance (R-441) (5134d0b)
 - derive asset guard counts from ledger and absorb is-plain-obj (4821d34)
 - ground creator briefs in the actual output window (R-412) (16f70a2)
 - ground creator briefs in effective source window (e472300)
