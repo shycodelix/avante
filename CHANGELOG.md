@@ -1176,6 +1176,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-482 by hosanna (06372e9)
 - complete R-476 by hosanna (ac50ef2)
 - claim R-486 and R-479 for pass 60 (19181b2)
 - align Kanda retro rebuild and Ava recovery intake (e4eeeb3)
@@ -1822,4 +1823,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2472 commits scanned -->
+<!-- 2473 commits scanned -->
