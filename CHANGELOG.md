@@ -361,6 +361,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (90d73ea)
 - rebuild the avante engine (c13246d)
 - rebuild the avante engine (f400fc9)
 - rebuild the avante engine (365c0c6)
@@ -1102,6 +1103,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-437 with pass 51 proof (e6c9b3a)
+- queue R-438 bundled FFmpeg provenance [skip ci] (3112651)
+- close R-384 verified installed Linux export [skip ci] (8b6aa5f)
 - claim R-437 for pass 51 (c099722)
 - close R-436 with pass 50 proof (766a0d2)
 - claim R-384 by hosanna (f282f59)
@@ -1647,4 +1651,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2277 commits scanned -->
+<!-- 2282 commits scanned -->
