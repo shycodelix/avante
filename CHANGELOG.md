@@ -375,6 +375,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b511336)
 - rebuild the avante engine (b0b5b2b)
 - rebuild the avante engine (482185f)
 - rebuild the avante engine (23b70a0)
@@ -1174,6 +1175,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-486 and R-479 for pass 60 (19181b2)
 - align Kanda retro rebuild and Ava recovery intake (e4eeeb3)
 - claim R-476 by hosanna (a672420)
 - close R-478 by hosanna and record character polish follow-up (277be8a)
@@ -1818,4 +1820,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2468 commits scanned -->
+<!-- 2470 commits scanned -->
