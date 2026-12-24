@@ -24,6 +24,7 @@
    --------------------------------------------------------------------------- */
 
 import { cutTextAt } from "./text-cut.js";
+import { stripBom } from "./strip-bom.js";
 
 export const ARTIFACT_KINDS = Object.freeze(["doc", "slides", "sheet", "dashboard", "whiteboard", "design", "image"]);
 export const ARTIFACT_FORMATS = Object.freeze({
@@ -76,7 +77,7 @@ function textOf(value) {
 
 /** RFC 4180-style CSV parse. Quotes and embedded newlines are handled. */
 export function parseCsv(text) {
-  const input = String(text ?? "").replace(/^\uFEFF/, "");
+  const input = stripBom(text);
   const rows = [];
   let row = [];
   let cell = "";

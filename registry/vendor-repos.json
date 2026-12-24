@@ -73436,6 +73436,40 @@
       },
       "count": 13,
       "bytes": 4265
+    },
+    {
+      "name": "strip-bom",
+      "repo": "https://github.com/sindresorhus/strip-bom",
+      "branch": "main",
+      "commit": "c691ec5724be8bb61e9df269a2577fcba41353f7",
+      "version": "5.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/strip-bom",
+      "date": "2026-12-24",
+      "note": "Whole MIT strip-bom repository at version 5.0.0 commit c691ec5724be8bb61e9df269a2577fcba41353f7 in vendor/strip-bom with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written CSV BOM strip helper in artifacts.js (pass 54).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "91bf8297bf926d579dbe8a0f30c01e77e4fbd3c4c9d56e142498c46e1e1a4021",
+        ".github/security.md": "4fa141b8fb1809535dc671e33aa2d2294b57a6f372e9ae4090b703e278c03343",
+        ".github/workflows/main.yml": "62c301e9098317b8beae4b6029901964e2cc9a6f7a90290272c36b41cea1e36e",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "4a55b89489751f16e1ccae08cb4120f405e47592d8f77afb19b334483570bb9c",
+        "index.d.ts": "c568827ca0266eb78cefbedeccbd5dc1c43d8dbe5ef88618e7bf96ecfa8b988a",
+        "index.js": "a664d1b90954d79ecf4845a5572ccd5a80118df1752ae826c52818d041226d9f",
+        "index.test-d.ts": "822b90d39200d6818aedc9bb82298a27f5fe2b3198a3326b0887d6fab2aa82fc",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "e1b33fc414c508ccafebbb166e23f920e6b5803a3e7d4169e52de5447c491628",
+        "readme.md": "e0df571ee107f319e0abf7f2ec911cd7ebedc1b46e007a44b91b9bd7a8fda8c2",
+        "test/fixture-utf8": "4c6b672afd1ed33e128c4076603fd3f77053b38b4dcd65e1d72339d34a546a7a",
+        "test/fixture-utf8-bom-middle": "fe5ea0caa7045ddb99c9672ae7a51f4f0b857e284bf4192ca0d83d24b5a00611",
+        "test/test.js": "e8d18168be43f9ae4ca4781b82b58baf9902562ef0cde8857bb55192d9fce616"
+      },
+      "count": 17,
+      "bytes": 5873
     }
   ]
 }

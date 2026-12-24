@@ -94,7 +94,7 @@ test("licence gate: chunk C URLs, full commits and pinned licences verify offlin
 
 test("whole vendor trees: Mirror, FishNet and godot-ci keep own licences, provenance and notices", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 90);
+  assert.equal(vendorRegistry.repos.length, 91);
   for (const [link, repo, commit, spdx, licenseFile, bytes, hash, name, count, totalBytes] of CHUNK) {
     const entry = vendorRegistry.repos.find((item) => item.name === name);
     const row = ledger.rows.find((item) => item.link === link);
