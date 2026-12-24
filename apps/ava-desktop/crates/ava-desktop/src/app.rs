@@ -1686,3 +1686,7 @@ mod export_flow;
 #[cfg(test)]
 #[path = "local_chat_flow.rs"]
 mod local_chat_flow;
+
+#[cfg(target_os = "linux")]
+#[path = "smoke_local_mock.rs"]
+pub(crate) mod smoke_local_mock;
