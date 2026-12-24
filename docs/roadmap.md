@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-24T17:27Z — R-330 completed, exact CI and public Kanda release verified — last commit `99a063aa`
+- `hosanna` — last seen 2026-12-24T17:29Z — R-469 workspot restart reliability claimed — last commit `2545a2fd`
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
@@ -2190,7 +2190,9 @@ After R465 playable lobby/street path and penthouse gates; grow gradually to fic
 
 Source: Adam's pasted FreeMilk announcement, not independently verified release/access. Cloud agents, separate on-device projects, Linux sandboxes and private previews, cross-device view/steer, live activity and notifications, and web/model capability differences are product patterns to adapt, not material to copy or a command to sign up. Existing Ava reliability and free-only constraints take precedence. Local-first R469 prevents false completion, then R470 gates private durable cloud operation, then R471 verifies clients without pretending unsupported capabilities work. Keep R330 and Buffy ownership intact.
 
-## R-469 — Preserve Ava workspot state across restart before cloud handoff (pending; Ava)
+## R-469 — Preserve Ava workspot state across restart before cloud handoff (claimed by Hosanna; Ava)
+
+Claim hosanna r469-20261225 2026-12-24T17:29Z.
 
 Primary year-end reliability. User-provided FreeMilk 3.0 announcement Dec25 01:10 Manila describes background agents and cross-device steering; reference, not verified deployment or code licence. Exact Engine 2ccec10b workspots.js buildWorkspotPlan/setPieceState/addWorkspotPiece serialize doing/blocked as [ ]; parseWorkspotPlan reloads only todo/done; pieceCompletionWake defaults malformed outcome to finished. Preserve four-state round trip, legacy checkbox readability, no auto-reexecution after restart, reject unknown/missing completion outcomes and duplicate/unknown IDs, failed/stopped/asking never become done, keep unresolved dependencies explicit rather than silently skipping. Actual temp-root CLI handoff then fresh subprocess show/reload, malformed completion red-before/pass-after, next eligible vs blocked/underway, no unrelated row edits, existing R108 and SDK/embedded parity. No cloud claim, paid services, signup, notification send, provider or permission change. No speed target.
 
