@@ -180,6 +180,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- isolate pin guard checks and refuse incomplete distance (R-441) (90826f0)
+- isolate pin fixtures and refuse unknown shallow distance (R-441) (5134d0b)
 - derive asset guard counts from ledger and absorb is-plain-obj (4821d34)
 - ground creator briefs in the actual output window (R-412) (16f70a2)
 - ground creator briefs in effective source window (e472300)
@@ -362,6 +364,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (185da77)
+- sync pass 53 claim (b60de45)
+- rebuild the avante engine (95e2947)
 - rebuild the avante engine (a082639)
 - rebuild the avante engine (4dc4bc7)
 - sync pass 52 manifest after merge (53ed502)
@@ -1111,6 +1116,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-442 Esports pin cooldown integrity [skip ci] (10276c2)
+- record R-441 pin guard fix (76ff493)
 - claim R-441 by hosanna (9668db8)
 - release R-438 pending CI and queue R-441 [skip ci] (38ec5b3)
 - correct R-440 ledger-append count (ef6c8e2)
@@ -1490,6 +1497,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- keep family pin smoke on frozen local fixtures (R-441) (8d19c09)
+- isolate legacy pin write fixtures in their own repos (659764b)
+- assert shallow refusal before full-history controls (59df40d)
+- reproduce shallow pin distance with local merge graph (R-441) (e1a7558)
 - capture installed FFmpeg provenance and source hold (R-438) (a2bd9db)
 - parse actual producer note line breaks and library keys (R-438) (a1c048b)
 - require installed FFmpeg source receipt (R-438) (e35aac1)
@@ -1554,6 +1565,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-441 for pass 53 and queue R-442 audit (75fb540)
 - claim R-440 for pass 52 (9f56bd2)
 - take over stale p31 claims R-386 and R-389 (7fc69c3)
 - regenerate raw wasm loader copy and digest (83b8dcb)
@@ -1671,4 +1683,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2306 commits scanned -->
+<!-- 2319 commits scanned -->
