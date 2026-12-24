@@ -73228,6 +73228,36 @@
       },
       "count": 11,
       "bytes": 18392
+    },
+    {
+      "name": "collapse-white-space",
+      "repo": "https://github.com/wooorm/collapse-white-space",
+      "branch": "main",
+      "commit": "728911c098ddc70e6500cbdded13899e419c2f1f",
+      "version": "2.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf",
+      "folder": "vendor/collapse-white-space",
+      "date": "2026-12-24",
+      "note": "Whole MIT collapse-white-space repository at version 2.1.0 commit 728911c098ddc70e6500cbdded13899e419c2f1f in vendor/collapse-white-space with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written whitespace collapse in feeds.js oneLine (pass 47).",
+      "files": {
+        ".editorconfig": "a71035eea13b82779da4dd5c7de385f9ec3af700ebc1d623f44f81abf13e8ae8",
+        ".github/workflows/main.yml": "a3a8f9d7d57f0b32c28b162ccfc8e94fcc64c808457eb9bf473badcf1bb7f03e",
+        ".gitignore": "8e16876f0598e1fd71d751bf57286cfaed8275443b842a4a71b71bf5e51e51f9",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        ".prettierignore": "61bcb8a2e551fd55adfc0572f9f38aa448c2d6ec7f92477bf7fa984819d202cc",
+        "AVANTE-PROVENANCE.md": "ffa2ff648244f3c874e0e149e4aa95ac4ca3b89bcf1321265f96f77f75c274a7",
+        "funding.yml": "8672cfe3d1bb467b3c0b338741756f5bb771efda9bf7f781de9ac15b0770ec4c",
+        "index.js": "8556c235f90235b036ab86ebcea0dd6f17b043bfb6f0d21b22f246d6057377f3",
+        "license": "63cb98b3f6abfb3c3592c16f88253c1bdc834087bf52671e8ce5609e4eb693cf",
+        "package.json": "bfd46e64ebfae44f99b447fed13f7f1177065f3151e312e2a352afb62c1766f6",
+        "readme.md": "5b8ab9ea769fd4b4be99e01c70e9ffe232027dd2889ef420e17ce859c5ffb44d",
+        "test.js": "ad8954e2ced7d22a75290f19e6e47b74a075aa8ce88b9d4e274a8de2bf5cd81f",
+        "tsconfig.json": "c43689f1aa3e8c64dcc994cd49758625c77908d4c89a28edf066946a8d40f5f1"
+      },
+      "count": 13,
+      "bytes": 12069
     }
   ]
 }

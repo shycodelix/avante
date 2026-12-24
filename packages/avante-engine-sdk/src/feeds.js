@@ -16,6 +16,7 @@
    --------------------------------------------------------------------------- */
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
+import { collapseWhitespace } from "./collapse-white-space.js";
 import { digest } from "./recall.js";
 import { rulesBlock, rulesCommand } from "./rules-file.js";
 import { lessonCommand } from "./lessons.js";
@@ -41,7 +42,7 @@ export function isInstructionLike(text = "") {
   return INSTRUCTION_RE.test(String(text ?? ""));
 }
 
-const oneLine = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
+const oneLine = (text) => collapseWhitespace(text);
 
 /** A short summary of the feed, never longer than FEED_SUMMARY_CAP. */
 export function summarizeFeed(text = "", max = FEED_SUMMARY_CAP) {

@@ -645,6 +645,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Published cockatiel@4.0.0 package files at commit 90457f5f066de747f70c3df89d897b23ef11195e in vendor/cockatiel with MIT LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source.
 
+### collapse-white-space 2.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/wooorm/collapse-white-space/blob/728911c098ddc70e6500cbdded13899e419c2f1f/license
+- Source: https://github.com/wooorm/collapse-white-space
+- Copyright: Titus Wormer
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT collapse-white-space repository at version 2.1.0 commit 728911c098ddc70e6500cbdded13899e419c2f1f in vendor/collapse-white-space with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written whitespace collapse in feeds.js oneLine (pass 47).
+
 ### contactout/campaigns
 
 - Licence: MIT

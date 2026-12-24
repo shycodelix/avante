@@ -1913,6 +1913,21 @@
       "paths": [
         "vendor/string-truncate/"
       ]
+    },
+    {
+      "id": "collapse-white-space",
+      "name": "collapse-white-space 2.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/wooorm/collapse-white-space/blob/728911c098ddc70e6500cbdded13899e419c2f1f/license",
+      "source": "https://github.com/wooorm/collapse-white-space",
+      "copyright": "Titus Wormer",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT collapse-white-space repository at version 2.1.0 commit 728911c098ddc70e6500cbdded13899e419c2f1f in vendor/collapse-white-space with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written whitespace collapse in feeds.js oneLine (pass 47).",
+      "paths": [
+        "vendor/collapse-white-space/"
+      ]
     }
   ]
 }

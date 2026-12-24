@@ -19,6 +19,7 @@ export const CARD_KINDS = Object.freeze(["document", "page", "picture", "chat", 
 
 const oneLine = (value, max = 240) => {
   const flat = scrubSecrets(String(value ?? ""), []).replace(/\s+/g, " ").trim();
+  if (max < flat.length && flat.charCodeAt(max - 2) >= 0xd800 && flat.charCodeAt(max - 2) <= 0xdbff) max -= 1;
   return truncateText(flat, max);
 };
 
