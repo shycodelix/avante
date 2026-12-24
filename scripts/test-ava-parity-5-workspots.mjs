@@ -50,10 +50,10 @@ test("a handoff to another workspot edits one row, keeps the order, and wakes on
   assert.match(wake.wake, /piece p3 "review the patch" in codex-cloud finished/);
   assert.match(wake.wake, /Every piece in the plan is done/);
   assert.equal(parseWorkspotPlan(wake.text).pieces.every((piece) => piece.state === "done"), true);
-  assert.match(planProgress(done2), /2 of 3 done; next p3 review the patch/);
+  assert.match(planProgress(done2), /2 of 3 done; underway p3 review the patch/);
   const failed = pieceCompletionWake({ plan: done2, pieceId: "p3", workspot: "codex-cloud", outcome: "failed", detail: "tests red" });
   assert.equal(failed.status, "failed");
-  assert.equal(parseWorkspotPlan(failed.text).pieces[2].state, "todo", "a failed piece is not marked done");
+  assert.equal(parseWorkspotPlan(failed.text).pieces[2].state, "blocked", "a failed piece is not marked done");
   assert.match(failed.wake, /tests red/);
   assert.equal(failed.next.id, "p3");
 });
@@ -145,4 +145,17 @@ test("R469 actual CLI fresh processes preserve state and report unresolved depen
     assert.equal(run("done","demo","p1").status,0);
     assert.match(run("next","demo").stdout,/next p2/);
   } finally {rmSync(root,{recursive:true,force:true});}
+});
+
+test("R469 malformed marks and outcomes never mark a piece done", async () => {
+  const {setPieceState} = await import("../packages/avante-engine-sdk/src/workspots.js");
+  for (const outcome of [undefined,"bogus",null]) assert.throws(() => pieceCompletionWake({plan:PLAN,pieceId:"p1",outcome}), /outcome/);
+  assert.throws(() => setPieceState(PLAN.replace("[ ]","[?]"),"p1","done"), /invalid state mark/);
+  const crlf=PLAN.replaceAll("\n","\r\n")+"\r\n## Other\r\n| p1 | unrelated | local | keep | [ ] |\r\n";
+  const expected=crlf.replace("[ ]","[~]");
+  assert.equal(setPieceState(crlf,"p1","doing"),expected);
+  const added=addWorkspotPiece(crlf,{title:"blocked piece",state:"blocked"});
+  assert.equal(parseWorkspotPlan(added).pieces.at(-1).state,"blocked");
+  assert.match(added,/\[!\] \|\r\n\r\n## Other/);
+  assert.throws(() => pieceCompletionWake({plan:markPieceDone(PLAN,"p1"),pieceId:"p1",outcome:"failed"}), /contradicts/);
 });

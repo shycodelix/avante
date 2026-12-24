@@ -165,7 +165,7 @@
     "src/work-receipt.js": "cb49c5db3280e44acab223a9fada9270299d3cbf36d7c839929ba460cb663dc7",
     "src/worker-host.js": "0ee9f81c400d2b8513da81de1cbcaae7e55c269ee4944a30ada37967d7898aed",
     "src/worker.js": "d6f6317e17347621bce90aa7bf7e3e430882f1cc1d74d79fce6805d717988e9b",
-    "src/workspots.js": "8a5077b9f7770a302790da202d3bf3f7bf8d87ce686cfe64a12d602a19cfbb8b",
+    "src/workspots.js": "f39687828bf751f129d4cd1c2c642af436139839a3c1eaf92b45f35608f613bc",
     "src/world-absorb.js": "8ef867004624a3d3ecd6c87a416a10e9c7dd83cf69da3d79716ff97af7794c13",
     "src/youtube-research.js": "513bc30c1615eade022cf700244d350886695231a9a0602523aac315b947522f"
   }

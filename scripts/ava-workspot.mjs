@@ -21,8 +21,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  WORKSPOT_PLAN_DIR, addWorkspotPiece, buildWorkspotPlan, checkWorkspotPlan, handoffPiece, markPieceDone, nextPiece,
-  parseWorkspotPlan, planProgress, planSlug,
+  PIECE_MARKS, WORKSPOT_PLAN_DIR, addWorkspotPiece, buildWorkspotPlan, checkWorkspotPlan, handoffPiece, markPieceDone, nextPiece,
+  parseWorkspotPlan, pieceCompletionWake, pieceProgress, planProgress, planSlug,
 } from "../packages/avante-engine-sdk/src/workspots.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,7 +56,7 @@ function pieceOf(raw) {
 export function workspotCli(argv = process.argv.slice(2), { root = ROOT, stdout = console.log, stderr = console.error } = {}) {
   const [verb = "help", name = "", ...rest] = argv;
   if (verb === "help") {
-    stdout("usage: ava-workspot new <name> --goal \"…\" --piece \"title|workspot|where\" | add <name> --piece \"…\" | show <name> | handoff <name> <id> <workspot> [where] | done <name> <id> | next <name> | check");
+    stdout("usage: ava-workspot new <name> --goal \"…\" --piece \"title|workspot|where\" | add <name> --piece \"…\" | show <name> | handoff <name> <id> <workspot> [where] | done <name> <id> | complete <name> <id> <outcome> | next <name> | check");
     return 0;
   }
   if (verb === "check") {
@@ -107,7 +107,7 @@ export function workspotCli(argv = process.argv.slice(2), { root = ROOT, stdout 
     const text = read(fileOf(root, name));
     const plan = parseWorkspotPlan(text);
     stdout(`${plan.goal} — ${planProgress(text)}`);
-    for (const piece of plan.pieces) stdout(`${piece.state === "done" ? "[x]" : "[ ]"} ${piece.id} · ${piece.title} · ${piece.workspot} · ${piece.where}`);
+    for (const piece of plan.pieces) stdout(`${PIECE_MARKS[piece.state]} ${piece.id} · ${piece.title} · ${piece.workspot} · ${piece.where}`);
     return 0;
   }
   if (verb === "handoff") {
@@ -119,7 +119,15 @@ export function workspotCli(argv = process.argv.slice(2), { root = ROOT, stdout 
     const file = fileOf(root, name);
     const out = handoffPiece(read(file), id, { workspot, where });
     write(file, out.text);
-    stdout(`${id} handed to ${workspot}; wake on completion`);
+    stdout(`${id} assigned to ${workspot}; saved locally (no worker started)`);
+    return 0;
+  }
+  if (verb === "complete") {
+    const [id, outcome] = rest;
+    const file = fileOf(root, name);
+    const result = pieceCompletionWake({ plan: read(file), pieceId: id, outcome });
+    write(file, result.text);
+    stdout(result.wake);
     return 0;
   }
   if (verb === "done") {
@@ -132,12 +140,12 @@ export function workspotCli(argv = process.argv.slice(2), { root = ROOT, stdout 
     const text = markPieceDone(read(file), id);
     write(file, text);
     const next = nextPiece(text);
-    stdout(`${id} done${next ? `; next ${next.id} — ${next.title}` : "; every piece is done"}`);
+    stdout(`${id} done; ${pieceProgress(next)}`);
     return 0;
   }
   if (verb === "next") {
     const piece = nextPiece(read(fileOf(root, name)));
-    stdout(piece ? `${piece.id} · ${piece.title} · ${piece.workspot} · ${piece.where}` : "every piece is done");
+    stdout(piece ? `${pieceProgress(piece)} · ${piece.workspot} · ${piece.where}` : "every piece is done");
     return 0;
   }
   stderr(`ava-workspot: no command ${verb}`);
