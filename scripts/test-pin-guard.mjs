@@ -1012,16 +1012,15 @@ test("R441: unknown shallow distance fails closed while full local history gives
     assert.equal(git(shallow, "rev-parse", "FETCH_HEAD"), target, "actual CLI resolved the advancing local upstream");
     assert.ok(Number(git(shallow, "rev-list", "--count", pin + ".." + target)) > 2,
       "the shallow side history overcounts relative to the complete graph");
-    const known = run(full, 2);
-    assert.equal(known.status, 0, known.stderr);
-    assert.equal(JSON.parse(known.stdout).consumers.find((row) => row.id === "avanteesports").behind, 2);
-    const stale = run(full, 1);
-    assert.equal(stale.status, 1, "complete history still refuses a genuinely stale pin");
-    assert.equal(JSON.parse(stale.stdout).consumers.find((row) => row.id === "avanteesports").behind, 2);
     assert.equal(uncertain.status, 1, "incomplete history is not permission to approve a supposedly current pin");
     const summary = JSON.parse(uncertain.stdout);
     assert.equal(summary.consumers.find((row) => row.id === "avanteesports").behind, null,
       "the incomplete graph cannot yield a numeric distance");
+    const known = run(full, 2);
+    assert.equal(known.status, 0, known.stderr);
+    const stale = run(full, 1);
+    assert.equal(stale.status, 1, "complete history still refuses a genuinely stale pin");
+    assert.equal(JSON.parse(stale.stdout).consumers.find((row) => row.id === "avanteesports").behind, 2);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
