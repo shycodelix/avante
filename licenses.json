@@ -1973,6 +1973,21 @@
       "paths": [
         "vendor/is-plain-obj/"
       ]
+    },
+    {
+      "id": "round-to",
+      "name": "round-to 6.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/round-to/blob/1f6af16f96a7fbc0200779a9b10668cd8303313a/license",
+      "source": "https://github.com/sindresorhus/round-to",
+      "copyright": "Sindre Sorhus",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT round-to repository at version 6.0.0 commit 1f6af16f96a7fbc0200779a9b10668cd8303313a in vendor/round-to with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written round2 helper in proposal-tools.js (pass 51).",
+      "paths": [
+        "vendor/round-to/"
+      ]
     }
   ]
 }

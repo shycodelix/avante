@@ -1235,6 +1235,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Whole opt-in tree at 94c29abbdc1de60b3e03131715ea8c3da12bd933 under vendor/riffusion-hobby. The diffusers helper in riffusion/external retains its Apache 2.0 notice. Audio test fixtures are credited separately.
 
+### round-to 6.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/round-to/blob/1f6af16f96a7fbc0200779a9b10668cd8303313a/license
+- Source: https://github.com/sindresorhus/round-to
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT round-to repository at version 6.0.0 commit 1f6af16f96a7fbc0200779a9b10668cd8303313a in vendor/round-to with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written round2 helper in proposal-tools.js (pass 51).
+
 ### Rune
 
 - Licence: MIT

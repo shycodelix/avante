@@ -8,6 +8,8 @@
    Glitch/Shy black, white and orange style. It never calls the network.
    --------------------------------------------------------------------------- */
 
+import { roundTo } from "./round-to.js";
+
 export const GLITCH_STYLE = Object.freeze({
   name: "Glitch/Shy",
   ink: "#0b0b0b",
@@ -138,9 +140,7 @@ function nonEmpty(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-function round2(value) {
-  return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
-}
+const round2 = (value) => roundTo(value, 2);
 
 function finiteNumber(value) {
   return typeof value === "number" && Number.isFinite(value);

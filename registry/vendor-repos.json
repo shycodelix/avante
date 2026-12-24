@@ -73347,6 +73347,36 @@
       },
       "count": 16,
       "bytes": 8512
+    },
+    {
+      "name": "round-to",
+      "repo": "https://github.com/sindresorhus/round-to",
+      "branch": "main",
+      "commit": "1f6af16f96a7fbc0200779a9b10668cd8303313a",
+      "version": "6.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/round-to",
+      "date": "2026-12-24",
+      "note": "Whole MIT round-to repository at version 6.0.0 commit 1f6af16f96a7fbc0200779a9b10668cd8303313a in vendor/round-to with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written round2 helper in proposal-tools.js (pass 51).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "47fcfd65e77f3f3fd6761ea5652830baf5c2736abbaff855fdff951e8ff5f08b",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "74e3d0cf7d2fd83305111038cc98c0336b2f8933502351791d20c7aa6796545c",
+        "index.d.ts": "9f575ff4454668d29d96718cf7e423a71c4bccf81138d077e89d072862aad8b9",
+        "index.js": "16626b695ed2ce800bedc66cf5108d552a8aa5c00a674a548ec8aea70632a6d5",
+        "index.test-d.ts": "48c4f373ef4c9d9eb271278fd428db9368f4dbef129e7f95cba75a5410eb2fc3",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "abffe1ae8e4cda4e74c6d6b80e0cba939a529bb8430dbf5bbd56e5876cd1ca2d",
+        "readme.md": "cb6be7c1ac5935ee70df7aee3f9ebb9ef079abeeb278b1067055b04b4555dd42",
+        "test.js": "0b17785c3063e5fbe9d6dd02bb1a9c8a2f641caace87e8513ebcfaa13eff498b"
+      },
+      "count": 13,
+      "bytes": 8987
     }
   ]
 }
