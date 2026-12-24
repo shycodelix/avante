@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add shared whole-code-point text cut and absorb clamp (7941ccb)
 - absorb collapse-white-space and keep card cuts whole (a799d85)
 - absorb escape-html for OG card escaping (fc86f2e)
 - add durable correlated work receipts (R-390) (4412c93)
@@ -355,6 +356,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild embedded ledger after R-433 merge (1ea4a4d)
+- rebuild the avante engine (a15d0db)
 - rebuild the avante engine (ffa6a7f)
 - rebuild the avante engine (a6084f9)
 - rebuild the avante engine (d605f51)
@@ -1084,6 +1087,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-433 with pass 48 proof (f678a1a)
 - claim R-412 by hosanna (92586a4)
 - claim R-433 for pass 48 (5fb4f12)
 - close R-432 with pass 47 proof (1875b50)
@@ -1616,4 +1620,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2238 commits scanned -->
+<!-- 2245 commits scanned -->
