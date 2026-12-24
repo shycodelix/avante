@@ -164,9 +164,11 @@ test("R-463 actual CLI scopes the engineering contract and keeps standing rules 
         assert.match(verb === "ask" ? positive.reply : JSON.stringify(positive.hits), new RegExp(marker));
         assert.match(positive.rulesBlock, new RegExp(standing));
         assert.doesNotMatch(positive.rulesBlock, new RegExp(marker));
-        const namedProject = invokeJson(verb, "How should Ava engineering verification work?", fresh);
-        assert.ok((verb === "ask" ? namedProject.sources : namedProject.hits).some((hit) => hit.source.startsWith(source + "#")));
-        for (const question of ["sourdough bread flour recipe", "please organize my daily work calendar", "please finish the project", "help me with my work", "Ava please organize my calendar", "quokka zircon hexagon xylophone"]) {
+        for (const question of ["How should Ava engineering verification work?", "Shy website design verification", "shycodelix-site design verification", "Avante Esports design verification", "Kanda engineering verification"]) {
+          const namedProject = invokeJson(verb, question, fresh);
+          assert.ok((verb === "ask" ? namedProject.sources : namedProject.hits).some((hit) => hit.source.startsWith(source + "#")), question);
+        }
+        for (const question of ["sourdough bread flour recipe", "please organize my daily work calendar", "please finish the project", "help me with my work", "Ava please organize my calendar", "quokka zircon hexagon xylophone", "review my engineering contract", "design a shy character", "review an esports team’s design"]) {
           const negative = invokeJson(verb, question, fresh);
           assert.equal(negative.cached, !fresh);
           const negativeHits = verb === "ask" ? negative.sources : negative.hits;
@@ -185,5 +187,5 @@ test("R-463 actual CLI scopes the engineering contract and keeps standing rules 
     rmSync(scratch, { recursive: true, force: true });
   }
   assert.equal(existsSync(scratch), false);
-  t.diagnostic("R463 real CLI receipt: relevant and six near-miss/unrelated queries (including no hit); fresh and cached ask/search; project marker excluded from unrelated output, standing rule kept, scratch removed");
+  t.diagnostic("R463 real CLI receipt: relevant and nine near-miss/unrelated queries (including no hit); fresh and cached ask/search; project marker excluded from unrelated output, standing rule kept, scratch removed");
 });

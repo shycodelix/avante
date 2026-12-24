@@ -59,10 +59,9 @@ const words = (argv) => {
 // retrieval path. Scope before indexing so cached and fresh search agree.
 function scopedDocs(docs, question) {
   const text = String(question ?? "");
-  const namedContract = /\bengineering contract\b/i.test(text);
-  const project = /\b(?:avante|ava|kanda|shy|esports)\b/i.test(text);
+  const project = /\b(?:avante|ava|kanda|shycodelix(?:-site)?|shy\s+(?:website|site))\b/i.test(text);
   const engineering = /\b(?:engineering|code|coding|implement(?:ation)?|architecture|design|security|review|verify|verification|test(?:ing|s)?|benchmark|optimization|refactor|invariants?|deployment|ci)\b/i.test(text);
-  if (namedContract || (project && engineering)) return docs;
+  if (project && engineering) return docs;
   return docs.filter((doc) => !String(doc.source ?? "").startsWith("docs/PROJECT-ENGINEERING-CONTRACT.md#"));
 }
 
