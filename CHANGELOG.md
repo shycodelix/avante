@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- finish text-cut sweep with cutTextAt and absorb array-uniq (bbdc59a)
 - add shared whole-code-point text cut and absorb clamp (7941ccb)
 - absorb collapse-white-space and keep card cuts whole (a799d85)
 - absorb escape-html for OG card escaping (fc86f2e)
@@ -358,6 +359,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (1faf3e9)
 - rebuild the avante engine (0b2d8d0)
 - record R-412 release entry (118fea5)
 - rebuild the avante engine (92400c3)
@@ -1092,6 +1094,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-435 verified Asia qualifier coverage [skip ci] (c72016b)
+- close R-434 with pass 49 proof (8ead571)
+- close R-412 verified creator evidence [skip ci] (fef108f)
 - claim R-434 for pass 49 (9a7b244)
 - close R-433 with pass 48 proof (f678a1a)
 - claim R-412 by hosanna (92586a4)
@@ -1627,4 +1632,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2253 commits scanned -->
+<!-- 2260 commits scanned -->
