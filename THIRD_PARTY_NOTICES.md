@@ -1215,6 +1215,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Whole MIT simplex-noise.js repository at commit 6bfff874f5f0efed6375a9bf27fbd39b3cec6b4e in vendor/simplex-noise with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic noise adapter for Kanda (R-256).
 
+### slash 5.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/slash/blob/98b618f5a3bfcb5dd374b204868818845b87bb2f/license
+- Source: https://github.com/sindresorhus/slash
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT slash repository at tag v5.1.0 commit 98b618f5a3bfcb5dd374b204868818845b87bb2f in vendor/slash with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written backslash-to-slash replace in normChangePath in self-improve.js (pass 42).
+
 ### SlideSpeak/slide-design-skill
 
 - Licence: MIT

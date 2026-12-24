@@ -73071,6 +73071,38 @@
       },
       "count": 20,
       "bytes": 17695
+    },
+    {
+      "name": "slash",
+      "repo": "https://github.com/sindresorhus/slash",
+      "branch": "main",
+      "commit": "98b618f5a3bfcb5dd374b204868818845b87bb2f",
+      "version": "5.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/slash",
+      "date": "2026-12-24",
+      "note": "Whole MIT slash repository at tag v5.1.0 commit 98b618f5a3bfcb5dd374b204868818845b87bb2f in vendor/slash with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written backslash-to-slash replace in normChangePath in self-improve.js (pass 42).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "3842c7adab203e10cd669df79f50bb2633005ac096e6c482ec2ce05c1664c59d",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "dfdc7cf698b6da7d77eac6b2ab7d762698d0d924254632a249827e6a01064a03",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "12135139d64a897a2df1e3def2db208c19b5069172f67d5c40e4a29d6763160a",
+        "index.d.ts": "b864219db8884b972cdeb6f2a73502740e9b6e3a6f71ce4b1cf76d6bc1c33eac",
+        "index.js": "15953f678446055ba16dccaf790392e7a1e8f54559ad8a3d293203f1a45b44c2",
+        "index.test-d.ts": "2e2f06a4cd29962af965cb48abe3f2a50283dbeb278ce6c94e260b2570cbe2af",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "1e4e4b502d4280d2c14ad936b541eb873d631bb6d9e0ee86fe8bb0e9e77b4786",
+        "readme.md": "655d109bf0dc170863133f8434be9ea1092389ed5898f835bff2f463761da378",
+        "test.js": "8e2529ce9b6a49f0a274611e5cc1a033c3394053043d71fd53d0ebb024c54cc7"
+      },
+      "count": 15,
+      "bytes": 5366
     }
   ]
 }

@@ -18,6 +18,7 @@
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
 import { digest } from "./recall.js";
 import { appendRule } from "./rules-file.js";
+import { slashPath } from "./slash.js";
 import { nightActionAllowed } from "./night-runner.js";
 import { LESSONS_JOURNAL_PATH, lessonState, recordLesson } from "./lessons.js";
 
@@ -74,7 +75,7 @@ export function assertSelfImproveSafe(action) {
   return check;
 }
 
-export const normChangePath = (path = "") => String(path ?? "").replace(/\\/g, "/").replace(/^\.\//, "").trim();
+export const normChangePath = (path = "") => slashPath(path).replace(/^\.\//, "").trim();
 
 export function isTestPath(path = "") {
   return TEST_PATH.test(normChangePath(path));
