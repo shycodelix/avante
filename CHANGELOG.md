@@ -177,6 +177,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- ground creator briefs in the actual output window (R-412) (16f70a2)
 - ground creator briefs in effective source window (e472300)
 - preserve normalized Ava caption text at zero-width breaks (4dcd8f2)
 - reject uncertain millisecond ties and missing persisted binding (2ddc1a7)
@@ -357,6 +358,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0b2d8d0)
+- record R-412 release entry (118fea5)
 - rebuild the avante engine (92400c3)
 - rebuild embedded ledger after R-433 merge (1ea4a4d)
 - rebuild the avante engine (a15d0db)
@@ -1450,6 +1453,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce R-412 creator brief evidence gaps (3c3e528)
 - reproduce Ava caption text changes at zero-width breaks (b072bbe)
 - prove invalid source-bound thumbnail requests mutate queue (fbdae9d)
 - reproduce self-triggered Shy pin update (R425) (a46d890)
@@ -1623,4 +1627,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2248 commits scanned -->
+<!-- 2253 commits scanned -->
