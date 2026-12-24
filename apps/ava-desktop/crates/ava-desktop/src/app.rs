@@ -1676,6 +1676,9 @@ impl eframe::App for AvaApp {
     }
 }
 
+#[path = "smoke_export.rs"]
+pub(crate) mod smoke_export;
+
 #[cfg(test)]
 #[path = "export_flow.rs"]
 mod export_flow;

@@ -115,7 +115,7 @@ impl Cuts {
             card(ui, |ui| {
                 ui.strong("Save as");
                 ui.horizontal(|ui| {
-                    if ui.text_edit_singleline(&mut self.name).changed() {
+                    if ui.add(egui::TextEdit::singleline(&mut self.name).id(egui::Id::new("export-name"))).changed() {
                         self.status.clear();
                     }
                     ui.label(".mp4");
