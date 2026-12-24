@@ -97,7 +97,7 @@
   "upstream": {
     "repo": "shycodelix/avante",
     "branch": "master",
-    "commit": "4dc4bc7b8766cde5f5fda4de97db1d1dd00a0003"
+    "commit": "9668db820e3c820a76f28bf3e715beca4d48dac7"
   },
   "artifacts": {
     "raw": {
