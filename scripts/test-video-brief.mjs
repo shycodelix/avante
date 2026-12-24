@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -397,4 +398,148 @@ test("R-411 creator thumbnail draft rejects null, numeric strings and half-open 
   assert.equal(buildCreatorBrief(briefInput({thumbnail:{asset:"fixture://synthetic-lighting.mp4",sourceTime:2.5,timeAxis:"clip"}})).thumbnail.selectedFrame.sourceTime,2.5);
   const tie = { cut:{start:20.0625,end:30.0625}, transcript: transcript.map(line => ({...line,start:line.start+0.0625,end:line.end+0.0625})), thumbnail:{asset:"fixture://synthetic-lighting.mp4",sourceTime:20.0625,timeAxis:"source"} };
   assert.throws(()=>buildCreatorBrief(briefInput(tie)),/thumbnail.*out-of-range/);
+});
+
+for (const [name, modulePath] of [
+  ["SDK", "../packages/avante-engine-sdk/src/video-brief.js"],
+  ["embedded", "../packages/avante-embedded/src/video-brief.js"],
+]) {
+  test(`R-412 ${name}: rejects unsupported factual clauses, every fabricated quote and mismatched numeric context`, async () => {
+    const { validateTitleAgainstCut } = await import(modulePath);
+    const ctx = { transcript, cut: { start: 20, end: 30 } };
+    for (const title of [
+      "Budget lighting proves aliens control the moon",
+      'Budget lighting: "We tested three" and "aliens control the moon"',
+      "Budget lighting cost 100 dollars per setup",
+      "Budget lighting under 1000 dollars",
+      "Budget lighting under -100 dollars",
+      "Budget lighting under 100.5 dollars",
+      "Budget lighting: what actually works? Aliens control the moon",
+    ]) assert.throws(() => validateTitleAgainstCut(title, ctx), /brief:/, title);
+    const negated = { transcript: [{ start: 20, end: 23, text: "We did not prove aliens control the moon." }], cut: ctx.cut };
+    assert.throws(() => validateTitleAgainstCut("aliens control the moon", negated), /brief:/);
+    assert.throws(() => validateTitleAgainstCut("light: what actually works?", ctx), /brief:/);
+    const excerpt = validateTitleAgainstCut("We tested three budget lighting setups under 100 dollars.", ctx);
+    assert.deepEqual(excerpt.sourceTimes, [20]);
+    assert.equal(excerpt.evidenceStatus, "source-excerpt");
+    const framing = validateTitleAgainstCut("Budget lighting: what actually works?", ctx);
+    assert.deepEqual(framing.sourceTimes, [20]);
+    assert.equal(framing.evidenceStatus, "editorial-hypothesis");
+  });
+
+  test(`R-412 ${name}: bounds titles, selected thumbnail and transcript evidence to shortened output`, async () => {
+    const { buildCreatorBrief } = await import(modulePath);
+    const short = { targetDurationSeconds: 4 };
+    for (const title of [
+      "Check the shadows before you hit record.",
+      "The cheapest softbox gave the cleanest result on camera.",
+    ]) assert.throws(() => buildCreatorBrief(briefInput({ ...short, titles: [title] })), /brief:/);
+    for (const [sourceTime, timeAxis] of [[29.5, "source"], [24, "source"], [4, "clip"], [23.9996, "source"]]) {
+      assert.throws(() => buildCreatorBrief(briefInput({ ...short, thumbnail: { asset: "fixture://synthetic-lighting.mp4", sourceTime, timeAxis } })), /thumbnail/);
+    }
+    const brief = buildCreatorBrief(briefInput({ ...short, titles: ["We tested three budget lighting setups under 100 dollars."] }));
+    assert.deepEqual(brief.source.inputCut, { start: 20, end: 30 });
+    assert.deepEqual(brief.source.cut, { start: 20, end: 24 });
+    assert.equal(brief.source.cutDuration, 4);
+    assert.deepEqual(brief.titles[0].sourceTimes, [20]);
+    assert.equal(brief.thumbnail.selectedFrame.status, "selection-only-not-independently-verified");
+    for (const beat of [...brief.beats, ...brief.storyboard]) {
+      assert.ok(beat.start >= 20 && beat.end <= 24 && beat.start < beat.end);
+      assert.equal(beat.evidence, transcript[0].text);
+      assert.equal(beat.evidenceStatus, "source-excerpt-for-proposal");
+      assert.deepEqual(beat.sourceTimes, [20, 23]);
+    }
+    assert.equal(brief.beats.at(-1).evidenceTiming, "elsewhere-in-output-cut");
+    assert.equal(brief.storyboard.at(-1).evidenceTiming, "elsewhere-in-output-cut");
+    assert.equal(brief.status, "draft");
+    assert.equal(brief.queueEntries, 0);
+    assert.equal(brief.rendered || brief.uploaded || brief.posted, false);
+    assert.deepEqual(brief.predictions, []);
+  });
+
+  test(`R-412 ${name}: malformed, illustrative and missing sources or coercible scores stay unknown`, async () => {
+    const { buildCreatorBrief } = await import(modulePath);
+    const brief = buildCreatorBrief(briefInput({
+      sources: [
+        { id: "valid", kind: "user-observation", label: "Documented observation", observedOn: "2026-12-20" },
+        { id: "example", kind: "example", label: "Illustrative only", observedOn: "2026-12-20" },
+        { id: "bad-date", kind: "user-observation", label: "Invalid timestamp", observedOn: "2026-02-30" },
+        { id: "empty", kind: "user-observation", label: "", observedOn: "2026-12-20" },
+        { id: "bad-kind", kind: "unknown", label: "Unknown", observedOn: "2026-12-20" },
+        { id: "bad-url", kind: "public-url", label: "Unverified pointer", url: "not-a-url", observedOn: "2026-12-20" },
+        { id: "public", kind: "public-url", label: "Supplied public reference", url: "https://example.org/source", observedOn: "2026-12-20" },
+        { id: "dup", kind: "user-observation", label: "One", observedOn: "2026-12-20" },
+        { id: "dup", kind: "example", label: "Ambiguous", observedOn: "2026-12-20" },
+      ],
+      criteria: [
+        { name: "observed", score: 0, sourceIds: ["valid"] },
+        { name: "null", score: null, sourceIds: ["valid"] },
+        { name: "string", score: "4", sourceIds: ["valid"] },
+        { name: "example", score: 4, sourceIds: ["example"] },
+        { name: "date", score: 4, sourceIds: ["bad-date"] },
+        { name: "empty", score: 4, sourceIds: ["empty"] },
+        { name: "kind", score: 4, sourceIds: ["bad-kind"] },
+        { name: "duplicate", score: 4, sourceIds: ["dup"] },
+        { name: "mixed", score: 4, sourceIds: ["valid", "example"] },
+        { name: "bad URL", score: 4, sourceIds: ["bad-url"] },
+        { name: "supplied URL", score: 3, sourceIds: ["public"] },
+      ],
+    }));
+    assert.equal(brief.brandFit.criteria[0].score, 0);
+    assert.equal(brief.brandFit.criteria[0].status, "evidenced");
+    for (const row of brief.brandFit.criteria.slice(1, -1)) {
+      assert.equal(row.score, null, row.name);
+      assert.equal(row.status, "unknown", row.name);
+      assert.deepEqual(row.sourceIds, []);
+    }
+    assert.equal(brief.brandFit.overallStatus, "partial-evidence");
+    assert.equal(brief.brandFit.totalScore, null);
+    assert.equal(brief.brandFit.sources.find(s => s.id === "valid").status, "supplied-not-independently-verified");
+    assert.equal(brief.brandFit.criteria.at(-1).score, 3);
+    assert.equal(brief.brandFit.sources.find(s => s.id === "public").status, "supplied-not-independently-verified");
+  });
+
+  test(`R-412 ${name}: only distinct readable overlay hypotheses; strict numeric inputs and tiny spans`, async () => {
+    const { buildCreatorBrief } = await import(modulePath);
+    for (const patch of [
+      { sourceDuration: "60" }, { targetDurationSeconds: "12" },
+      { cut: { start: null, end: 30 } },
+      { transcript: [{ start: "20", end: 23, text: transcript[0].text }] },
+      { transcript: [{ start: 20, end: 23, text: { fabricated: true } }] },
+    ]) assert.throws(() => buildCreatorBrief(briefInput(patch)), /brief:/);
+    const oneWord = buildCreatorBrief(briefInput({ topic: "lighting" }));
+    const twoWords = buildCreatorBrief(briefInput());
+    assert.equal(oneWord.abHypotheses.length, 0);
+    assert.equal(twoWords.abHypotheses.length, 1);
+    assert.notEqual(twoWords.abHypotheses[0].variants[0].overlay.toLowerCase(), twoWords.abHypotheses[0].variants[1].overlay.toLowerCase());
+    const tiny = { topic: "lighting", cut: { start: 20, end: 20.002 }, targetDurationSeconds: .0019,
+      transcript: [{ start: 20, end: 20.001, text: "lighting" }],
+      thumbnail: { asset: "fixture://synthetic-lighting.mp4", sourceTime: 20, timeAxis: "source" } };
+    const tinyDraft = buildCreatorBrief(briefInput(tiny));
+    const { start, end } = tinyDraft.source.cut;
+    assert.equal(start, 20);
+    assert.equal(end, 20 + .0019);
+    for (const beat of tinyDraft.beats) assert.ok(beat.start >= start && beat.end <= end && beat.end > beat.start);
+  });
+}
+
+test("R-412 actual CLI keeps draft entry output bounded, rejects unsupported title without writes", () => {
+  const dir = mkdtempSync(join(tmpdir(), "r412-brief-"));
+  const file = join(dir, "brief.json");
+  const home = join(dir, "home");
+  const run = (input) => {
+    writeFileSync(file, JSON.stringify(input));
+    return spawnSync(process.execPath, ["scripts/ava-video.mjs", "brief", file], {
+      encoding: "utf8", env: { ...process.env, AVANTE_VIDEO_HOME: home },
+    });
+  };
+  const valid = run(briefInput({ targetDurationSeconds: 3, titles: ["We tested three budget lighting setups under 100 dollars."] }));
+  assert.equal(valid.status, 0, valid.stderr);
+  const draft = JSON.parse(valid.stdout);
+  assert.deepEqual(draft.source.cut, { start: 20, end: 23 });
+  assert.equal(draft.queueEntries, 0);
+  const invalid = run(briefInput({ targetDurationSeconds: 3, titles: ["Check the shadows before you hit record."] }));
+  assert.equal(invalid.status, 2, invalid.stdout);
+  assert.match(invalid.stderr, /brief:/);
+  assert.equal(existsSync(home), false);
 });
