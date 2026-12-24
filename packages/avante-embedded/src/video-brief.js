@@ -7,6 +7,8 @@
    uploads, posts, downloads or predicts CTR/revenue.
    --------------------------------------------------------------------------- */
 
+import { frameTimeForClip } from "./edl.js";
+
 const STOPWORDS = new Set([
   "the", "and", "for", "with", "that", "this", "from", "your", "you", "are",
   "was", "were", "what", "when", "where", "how", "why", "into", "about", "over",
@@ -229,21 +231,22 @@ export function buildCreatorBrief(input) {
     throw new Error("brief: thumbnail selection with asset, sourceTime and explicit timeAxis is required");
   }
   const thumbAsset = String(input.thumbnail.asset || "").trim();
-  const thumbTime = Number(input.thumbnail.sourceTime);
+  const thumbTime = input.thumbnail.sourceTime;
   const thumbAxis = input.thumbnail.timeAxis;
   if (!thumbAsset) throw new Error("brief: unsupported source for thumbnail frame");
   if (thumbAxis !== "source" && thumbAxis !== "clip") {
     throw new Error("brief: thumbnail timeAxis must be explicitly source or clip");
   }
   if (!Number.isFinite(thumbTime)) throw new Error("brief: thumbnail sourceTime is missing");
-  if (thumbAxis === "source" && (thumbTime < cut.start - 1e-9 || thumbTime > cut.end + 1e-9 || thumbTime > sourceDuration + 1e-9)) {
-    throw new Error("brief: thumbnail sourceTime is out-of-range for the cut");
-  }
-  if (thumbAxis === "clip" && (thumbTime < 0 || thumbTime > cut.end - cut.start + 1e-9)) {
-    throw new Error("brief: thumbnail clip time is out-of-range for the cut");
-  }
   if (thumbAsset !== input.media.asset.trim()) {
     throw new Error("brief: unsupported source; thumbnail frame must come from the supplied media");
+  }
+  try {
+    frameTimeForClip({ source: { path: thumbAsset }, media: { duration: sourceDuration }, clips: [{ id: "draft-cut", start: cut.start, end: cut.end }] }, {
+      clipId: "draft-cut", asset: thumbAsset, sourceTime: thumbTime, timeAxis: thumbAxis,
+    });
+  } catch {
+    throw new Error("brief: thumbnail sourceTime is out-of-range for the cut");
   }
 
   const { beats, storyboard } = buildBeats(lines, cut, targetDurationSeconds);

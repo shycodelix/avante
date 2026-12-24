@@ -284,7 +284,7 @@ test("the child-process pipeline captures ingest and refine plans, persists hist
   const dir = mkdtempSync(join(tmpdir(), "ava-video-edl-"));
   const fixture = join(dir, "fake-clipfarm.mjs");
   const ingestPlan = {
-    name: "Interview",
+    id: "proj-1", name: "Interview",
     clips: [
       { id: "c1", start: 0, end: 15, title: "One", caption: "cap one", hashtags: ["a"], settings: { quality: "balanced" } },
       { id: "c2", start: 15, end: 30, title: "Two", caption: "cap two", hashtags: ["b"], settings: { quality: "balanced" } },

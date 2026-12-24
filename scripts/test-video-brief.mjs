@@ -131,9 +131,10 @@ test("R-401: thumbnail path is volatile; creative selection has separate undo/re
     setThumbnailSelection = null;
   }
   assert.equal(typeof setThumbnailSelection, "function", "setThumbnailSelection must exist");
-  const initial = { clips: [{ id: "c1", start: 20, end: 24, thumbnail: "/tmp/a.png" }] };
+  const initial = { source: { path: "fixture://lighting.mp4" }, clips: [{ id: "c1", start: 20, end: 24, thumbnail: "/tmp/a.png" }] };
   const history = createEdlHistory({ initial, sourceDuration: 60 });
   const pathOnly = {
+    source: initial.source,
     clips: [{ id: "c1", start: 20, end: 24, thumbnail: "/tmp/b.png" }],
   };
   const noop = history.commit("new thumbnail path", pathOnly);
@@ -195,14 +196,16 @@ test("R-401: frame mapping uses clip in-point for two distinct source frames; re
   assert.throws(() => frameTimeForClip({ clips: [{ id: "c1", start: 20, end: 24, transition: "fade" }] }, { clipId: "c1", sourceTime: 22, timeAxis: "source" }), /transition|ambiguous/i);
   assert.throws(() => frameTimeForClip(project, { clipId: "c1", sourceTime: 22, timeAxis: "timeline" }), /timeAxis/i);
 
+  const selectedProject = { id: "project-1", source: { path: "/tmp/in.mp4" }, clips: [project.clips[0]] };
   const request = {
     ...parseVideoRequest("/clip /tmp/in.mp4 thumbnail"),
-    creativeSelection: { clipId: "c1", asset: "in.mp4", sourceTime: 22.5, timeAxis: "source" },
+    projectId: selectedProject.id,
+    creativeSelection: { clipId: "c1", asset: "/tmp/in.mp4", sourceTime: 22.5, timeAxis: "source" },
   };
-  const plan = planVideoJob(request, { outDir: "/tmp/out", project });
+  const plan = planVideoJob(request, { outDir: "/tmp/out", projectId: selectedProject.id, project: selectedProject });
   const frame = plan.steps.find((step) => step.argv[0] === "frame");
   assert.ok(frame, "thumbnail frame step exists");
-  assert.equal(frame.argv[2], "1");
+  assert.equal(frame.argv[2], "c1");
   const at = Number(frame.argv[frame.argv.indexOf("--at") + 1]);
   assert.equal(at, 2.5, "frame --at must be clip-relative in-point");
 });
@@ -380,4 +383,18 @@ test("R-401: review/undo keeps source bytes unchanged and selected export path i
   assert.equal(readFileSync(sourcePath).length, bytes.length);
   assert.deepEqual(diffPlans({ cuts: [{ sourceIn: 20, sourceOut: 24 }] }, { cuts: [{ sourceIn: 20, sourceOut: 24 }] }).hasChanges, false);
   assert.equal(normalizePlan({ clips: [{ start: 20, end: 24 }] }).cuts[0].range, "00:20.0-00:24.0");
+});
+
+test("R-411 creator thumbnail draft rejects null, numeric strings and half-open rounded end", async () => {
+  const { buildCreatorBrief } = await import("../packages/avante-engine-sdk/src/video-brief.js");
+  for (const choice of [
+    {sourceTime:30,timeAxis:"source"}, {sourceTime:29.9996,timeAxis:"source"},
+    {sourceTime:10,timeAxis:"clip"}, {sourceTime:null,timeAxis:"clip"},
+    {sourceTime:"22.5",timeAxis:"source"},
+  ]) {
+    assert.throws(()=>buildCreatorBrief(briefInput({thumbnail:{asset:"fixture://synthetic-lighting.mp4",...choice}})),/thumbnail/);
+  }
+  assert.equal(buildCreatorBrief(briefInput({thumbnail:{asset:"fixture://synthetic-lighting.mp4",sourceTime:2.5,timeAxis:"clip"}})).thumbnail.selectedFrame.sourceTime,2.5);
+  const tie = { cut:{start:20.0625,end:30.0625}, transcript: transcript.map(line => ({...line,start:line.start+0.0625,end:line.end+0.0625})), thumbnail:{asset:"fixture://synthetic-lighting.mp4",sourceTime:20.0625,timeAxis:"source"} };
+  assert.throws(()=>buildCreatorBrief(briefInput(tie)),/thumbnail.*out-of-range/);
 });

@@ -175,6 +175,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- reject uncertain millisecond ties and missing persisted binding (2ddc1a7)
+- reject rounded draft boundaries and preserve source-bound history (33b9efe)
+- validate existing project and source before selected frame export (3845684)
 - honor explicit video draft intent and expose the plan (d8cb814)
 - keep plan-only intent read-only and correlate exact receipt titles (89cf539)
 - count exact local chat tokens before generation (R-406) (2f852da)
