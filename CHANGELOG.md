@@ -361,6 +361,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- capture installed FFmpeg provenance and hold release (R-438) (85a85f0)
+- rebuild the avante engine (432c00d)
 - rebuild the avante engine (333fa8e)
 - rebuild the avante engine (e75e097)
 - rebuild the avante engine (90d73ea)
@@ -1105,6 +1107,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-439 installed local composer proof [skip ci] (a3858cf)
 - claim R-438 by hosanna (f665d66)
 - record pass 51 esports pin refresh (b0000cb)
 - close R-437 with pass 51 proof (e6c9b3a)
@@ -1478,6 +1481,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- capture installed FFmpeg provenance and source hold (R-438) (a2bd9db)
+- parse actual producer note line breaks and library keys (R-438) (a1c048b)
+- require installed FFmpeg source receipt (R-438) (e35aac1)
 - verify installed offline Clipfarm export (R-384) (97179bd)
 - exercise installed offline selected-cut export (R-384) (1846c0a)
 - require installed Linux export smoke entry point (R-384) (1592629)
@@ -1655,4 +1661,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2287 commits scanned -->
+<!-- 2293 commits scanned -->
