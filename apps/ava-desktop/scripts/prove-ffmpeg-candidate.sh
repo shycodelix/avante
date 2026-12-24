@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # R445 deliberately invoked CI proof only. Never called by stage.sh or release.
-set -euo pipefail
+set -Eeuo pipefail
+trap 's=$?; echo "R-445 failure at line $LINENO (exit $s)" >&2; exit "$s"' ERR
 image="$1"
 legacy_deb="$(readlink -f "$2")"
 out="$(readlink -f "$3")"
@@ -43,6 +44,8 @@ test "$(git -C "$work/x264" rev-parse HEAD^{tree})" = 898c5c5b3851a8736e44fcb69c
   dpkg-query -W gcc gcc-13 binutils make pkg-config libc6 libc6-dev
 } >"$proof/toolchain.txt"
 (cd "$proof" && sha256sum ffmpeg.tar.gz x264.tar.gz > source.sha256)
+cat "$proof/toolchain.txt" "$proof/source.sha256"
+cp "$proof/toolchain.txt" "$proof/source.sha256" "$out/"
 cp "$work/ffmpeg/COPYING.GPLv2" "$proof/ffmpeg.COPYING.GPLv2"
 cp "$work/x264/COPYING" "$proof/x264.COPYING"
 # Build directly from the hashed source archives rather than mutable checkouts.
@@ -75,6 +78,8 @@ test -x "$candidate"
 "$candidate" -version >"$proof/version.txt"
 "$candidate" -buildconf >"$proof/configure.txt" 2>&1
 ldd "$candidate" >"$proof/ldd.txt"
+cat "$proof/version.txt" "$proof/configure.txt" "$proof/ldd.txt"
+cp "$proof/ldd.txt" "$proof/version.txt" "$proof/configure.txt" "$out/"
 # Refuse accidental dynamic codec deps or unresolved shared libs.
 if grep -E 'not found|libav|libx264|libsw' "$proof/ldd.txt"; then exit 1; fi
 # Strict system-dependency allowlist; no hidden shipped codec library.
@@ -101,6 +106,7 @@ cat "$res/licenses/ffmpeg-CANDIDATE.txt" >>"$work/package/usr/share/doc/ava-desk
 python3 "$scripts/write_manifest.py" "$res" linux
 dpkg-deb --build --root-owner-group "$work/package" "$proof/candidate.deb" >/dev/null
 sha256sum "$candidate" "$proof/candidate.deb" >"$proof/binary.sha256"
+cat "$proof/binary.sha256"
 sha256sum "$res/bundle.manifest.json" >"$proof/manifest.sha256"
 cp "$res/bundle.manifest.json" "$proof/candidate-manifest.json"
 # Freeze the exact prior binary's known original silent/color fixture before
@@ -109,6 +115,7 @@ docker run --rm --network none -v "$proof:/proof" "$image" \
   /proof/legacy-ffmpeg -v error -xerror -nostdin \
   -f lavfi -i "color=red:s=640x640:r=25:d=12,drawbox=color=blue:t=fill:enable='gte(t,3.4)*lt(t,5.6)'" \
   -f lavfi -i 'anullsrc=r=48000:cl=mono' -t 12 -c:v libx264 -pix_fmt yuv420p -c:a aac -n /proof/fixture.mp4
+sha256sum "$proof/fixture.mp4"
 test "$(sha256sum "$proof/fixture.mp4" | awk '{print $1}')" = 07c071fa8c40c396c3696539e3bc911195abad0c085b19fb020fcbe0bc9b9d52
 chmod 755 "$proof"
 docker run --rm --network none -v "$proof:/proof:ro" -v "$scripts:/scripts:ro" "$image" bash /scripts/smoke-ffmpeg-candidate.sh | tee "$out/r445-actual-proof.log"
