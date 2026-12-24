@@ -1172,6 +1172,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-476 by hosanna (a672420)
 - close R-478 by hosanna and record character polish follow-up (277be8a)
 - queue Anime.js scoped motion lifecycle evaluation (ea68624)
 - claim R-478 by hosanna (3137aac)
@@ -1814,4 +1815,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2464 commits scanned -->
+<!-- 2465 commits scanned -->
