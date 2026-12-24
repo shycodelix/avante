@@ -350,6 +350,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (50466de)
 - rebuild the avante engine (79bc3ca)
 - classify own dispatch script as Shy metadata (R425) (aef8849)
 - rebuild the avante engine (2fcafae)
@@ -1064,6 +1065,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-426 Telegram hard-split fix (d3a35f4)
+- close R-425 verified and queue hosted R-427 [skip ci] (afd5d66)
 - claim R-426 Telegram chunk surrogate fix (86e6e83)
 - claim R-425 by hosanna (11e21fd)
 - queue R-425 bounded Shy pin fan-out gate (a966394)
@@ -1574,4 +1577,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2182 commits scanned -->
+<!-- 2187 commits scanned -->
