@@ -26,6 +26,7 @@
 import { spawnSync } from "node:child_process";
 
 import { manilaMinute, manilaStamp, minuteFloor, nextCronSlot } from "./reminders.js";
+import { cutTextAt } from "./text-cut.js";
 
 /** Where the watchers live, relative to the repo root. */
 export const WATCHERS_PATH = "memory/watchers.jsonl";
@@ -260,7 +261,7 @@ export function addWatcher(text, { kind, spec, prompt, filters = null, label = "
   const body = String(text ?? "");
   const top = watcherState(body).reduce((max, entry) => Math.max(max, Number(String(entry.id).replace(/\D/g, "")) || 0), 0);
   const id = `w-${String(top + 1).padStart(6, "0")}`;
-  const line = renderWatcher({ kind, id, label: label || String(prompt || "").slice(0, 60), prompt, spec, filters, once, created: manilaStamp(now) });
+  const line = renderWatcher({ kind, id, label: label || cutTextAt(String(prompt || ""), 60), prompt, spec, filters, once, created: manilaStamp(now) });
   const record = JSON.parse(line);
   return { text: appendLine(body, line), id, next: nextWatchFire({ ...record, watch: kind, fired: [], cancelled: false, paused: false }, now) };
 }

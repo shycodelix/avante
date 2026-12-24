@@ -9,6 +9,7 @@
    --------------------------------------------------------------------------- */
 
 import { escapeHtml as escapeMarkup } from "./escape-html.js";
+import { cutTextAt } from "./text-cut.js";
 export { escapeMarkup };
 
 export const OG_WIDTH = 1200;
@@ -29,9 +30,9 @@ export function ogCardModel({
     width: OG_WIDTH,
     height: OG_HEIGHT,
     title: clean(title) || "shycodelix",
-    subtitle: clean(subtitle).slice(0, 180),
-    kicker: clean(kicker).slice(0, 80),
-    site: clean(site).slice(0, 80),
+    subtitle: cutTextAt(clean(subtitle), 180),
+    kicker: cutTextAt(clean(kicker), 80),
+    site: cutTextAt(clean(site), 80),
     accent: safeAccent,
     theme: theme === "light" ? "light" : "dark",
   };
@@ -51,8 +52,8 @@ export function renderOgSvg(input) {
     `<rect width="${model.width}" height="${model.height}" fill="${background}"/>`,
     `<rect x="64" y="72" width="64" height="8" fill="${accent}"/>`,
     `<text x="64" y="132" fill="${ink}" font-family="Outfit, Arial, sans-serif" font-size="22" letter-spacing="2">${kicker}</text>`,
-    `<text x="64" y="286" fill="${ink}" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="92">${title.slice(0, 70)}</text>`,
-    subtitle ? `<text x="64" y="356" fill="${ink}" opacity="0.72" font-family="Outfit, Arial, sans-serif" font-size="34">${subtitle.slice(0, 100)}</text>` : "",
+    `<text x="64" y="286" fill="${ink}" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="92">${cutTextAt(title, 70)}</text>`,
+    subtitle ? `<text x="64" y="356" fill="${ink}" opacity="0.72" font-family="Outfit, Arial, sans-serif" font-size="34">${cutTextAt(subtitle, 100)}</text>` : "",
     `<rect x="64" y="520" width="${model.width - 128}" height="2" fill="${ink}" opacity="0.18"/>`,
     `<text x="64" y="570" fill="${ink}" font-family="Outfit, Arial, sans-serif" font-size="24" opacity="0.72">${site}</text>`,
     `<circle cx="${model.width - 96}" cy="${model.height - 92}" r="16" fill="${accent}"/>`,

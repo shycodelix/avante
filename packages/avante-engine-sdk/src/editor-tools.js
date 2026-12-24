@@ -19,6 +19,7 @@
    --------------------------------------------------------------------------- */
 
 import { classify } from "./authority.js";
+import { cutTextAt } from "./text-cut.js";
 
 export const EDITOR_TOOL_VERSION = 1;
 
@@ -190,7 +191,7 @@ export function planEditorAction(id, args = {}, { table, owns = true, lines = 0,
   }
   const writesFiles = tool.writesFiles === true;
   const requiresConfirm = writesFiles || decision.rung === "ask";
-  const summary = `${tool.id} (${Object.entries(checked).map(([k, v]) => `${k}=${typeof v === "string" && v.length > 32 ? `${v.slice(0, 32)}…` : v}`).join(", ") || "no args"})`;
+  const summary = `${tool.id} (${Object.entries(checked).map(([k, v]) => `${k}=${typeof v === "string" && v.length > 32 ? `${cutTextAt(v, 32)}…` : v}`).join(", ") || "no args"})`;
   return {
     ok: true,
     tool: id,

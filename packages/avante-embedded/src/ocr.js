@@ -8,6 +8,7 @@
    --------------------------------------------------------------------------- */
 
 import { spawnSync } from "node:child_process";
+import { cutTextAt } from "./text-cut.js";
 
 export const NO_OCR_LINE = "OCR is off: no local tesseract binary was found.";
 
@@ -25,18 +26,18 @@ export function ocrImage({ path, bin = process.env.AVA_TESSERACT || "tesseract",
     result = spawn(bin, [source, "stdout", "-l", String(lang || "eng")], { encoding: "utf8", timeout: timeoutMs });
   } catch (error) {
     if (error && (error.code === "ENOENT" || error.code === "EACCES")) return { ok: false, line: NO_OCR_LINE };
-    const first = String(error?.message || error).split("\n")[0].slice(0, 160);
+    const first = cutTextAt(String(error?.message || error).split("\n")[0], 160);
     return { ok: false, line: `OCR failed: ${first}` };
   }
   if (result?.error && (result.error.code === "ENOENT" || result.error.code === "EACCES")) {
     return { ok: false, line: NO_OCR_LINE };
   }
   if (result?.error) {
-    const first = String(result.error.message || result.error).split("\n")[0].slice(0, 160);
+    const first = cutTextAt(String(result.error.message || result.error).split("\n")[0], 160);
     return { ok: false, line: `OCR failed: ${first}` };
   }
   if (result.status !== 0) {
-    const why = String(result.stderr || "").trim().split("\n")[0].slice(0, 160) || `exit ${result.status}`;
+    const why = cutTextAt(String(result.stderr || "").trim().split("\n")[0], 160) || `exit ${result.status}`;
     return { ok: false, line: `OCR failed: ${why}` };
   }
   const text = String(result.stdout || "").replace(/\r\n/g, "\n").trim();

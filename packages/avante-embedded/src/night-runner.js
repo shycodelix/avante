@@ -25,6 +25,7 @@
 
 import { scrubSecrets } from "./ava-secrets.js";
 import { slugifySlug } from "./slugify.js";
+import { cutTextAt } from "./text-cut.js";
 
 export const NIGHT_WAKE_DEFAULT = "07:30";
 export const NIGHT_TIMEZONE = "Asia/Manila";
@@ -146,7 +147,7 @@ const cleanLine = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
 
 function snippet(text, max = 240) {
   const clean = cleanLine(text);
-  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+  return clean.length > max ? `${cutTextAt(clean, max - 1)}…` : clean;
 }
 
 /**

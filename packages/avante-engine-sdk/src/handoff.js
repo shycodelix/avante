@@ -21,6 +21,7 @@
 
 import { manilaStamp, manilaMinute } from "./reminders.js";
 import { cutText, tailTurns } from "./thread.js";
+import { cutTextAt } from "./text-cut.js";
 
 /** Where the handoffs live, relative to the repo root. */
 export const HANDOFF_DIR = "memory/handoffs";
@@ -272,7 +273,7 @@ export function goalLine(text = "") {
   const at = String(text).indexOf("## Goal");
   if (at < 0) return "";
   const after = String(text).slice(at + "## Goal".length).trim().split("\n").map((line) => line.trim()).filter(Boolean);
-  return (after[0] || "").slice(0, 120);
+  return cutTextAt(after[0] || "", 120);
 }
 
 /* ------------------------------------------------------------- the command --- */

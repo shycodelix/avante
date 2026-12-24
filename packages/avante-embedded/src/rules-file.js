@@ -10,6 +10,7 @@
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
 import { utf8Length } from "./recall.js";
+import { cutTextAt } from "./text-cut.js";
 
 export const ANDREW_RULES_PATH = "docs/andrew-rules.md";
 export const RULES_SECTION = "## Rules";
@@ -100,7 +101,7 @@ export function rulesBlock(text = "", { cap = RULES_BLOCK_CAP } = {}) {
 export function rulesForStatus(text = "", { cap = RULES_BLOCK_CAP } = {}) {
   const raw = String(text ?? "").replace(/\r\n/g, "\n").trim();
   if (!raw) return "";
-  return scrubSecrets(raw, []).slice(0, cap);
+  return cutTextAt(scrubSecrets(raw, []), cap);
 }
 
 /**

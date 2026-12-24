@@ -23,13 +23,14 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { cutTextAt } from "./text-cut.js";
 
 export const WORKSPOT_PLAN_DIR = "memory/workspots";
 export const PIECE_STATES = Object.freeze(["todo", "doing", "done", "blocked"]);
 
 const flat = (value, max = 400) => {
   const text = scrubSecrets(String(value ?? ""), []).replace(/\s+/g, " ").trim();
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+  return text.length > max ? `${cutTextAt(text, max - 1)}…` : text;
 };
 
 const cell = (value) => flat(value, 400).replace(/\|/g, "/");

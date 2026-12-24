@@ -6,6 +6,8 @@
    Pure state so the panel, CLI and bot can show the same loop.
    --------------------------------------------------------------------------- */
 
+import { cutTextAt } from "./text-cut.js";
+
 export const GAME_LOOP_STAGES = Object.freeze(["design", "build", "playtest", "capture"]);
 export const MAX_SCORES = 10;
 
@@ -47,7 +49,7 @@ export function finishStage(project, { stage = project.stage, evidence = "", now
 export function addHighScore(project, { name = "player", score, at = Date.now() } = {}) {
   const points = cleanScore(score);
   if (!points) throw new Error("a high score must be a positive number");
-  const entry = { name: String(name || "player").slice(0, 24), score: points, at: Number.isFinite(Number(at)) ? Number(at) : Date.now() };
+  const entry = { name: cutTextAt(String(name || "player"), 24), score: points, at: Number.isFinite(Number(at)) ? Number(at) : Date.now() };
   const scores = [...project.scores, entry]
     .sort((a, b) => b.score - a.score || a.at - b.at)
     .slice(0, MAX_SCORES);

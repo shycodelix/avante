@@ -73282,6 +73282,38 @@
       },
       "count": 7,
       "bytes": 3414
+    },
+    {
+      "name": "array-uniq",
+      "repo": "https://github.com/sindresorhus/array-uniq",
+      "branch": "main",
+      "commit": "42335f573218c511c18551a22ab5605056e1fb97",
+      "version": "3.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/array-uniq",
+      "date": "2026-12-24",
+      "note": "Whole MIT array-uniq repository at version 3.0.0 commit 42335f573218c511c18551a22ab5605056e1fb97 in vendor/array-uniq with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written unique helper in work-receipt.js (pass 49).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "c879bb0228b6180195ac0f8fe56b078c1caa89211768e9e6de4f426408f42fde",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "da041f21117778ceca162c802608cae9f06a31c5c342917aa02cc980bbefd72c",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "aa71eea98bd56b7373a9e7040c70b8cb5308eb6c012bcfbea7b11071c03d34f8",
+        "index.d.ts": "cb78b8e9c574a9e943b303e4826a6da5f7fef0c0ff4e92535f2a7cc066a17afa",
+        "index.js": "d7357da30f159291c4e2daa89b9781f5081a84d94b7bf191db5f0965f481ffaf",
+        "index.test-d.ts": "12c4e355dbd72da7f80545ba507f79c075b6b0d24feb947cc68a69a3d6dd1375",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "010d4b147c41161d8503b7e21a17c493bc6827bbed6f57a5458c999ff7021432",
+        "readme.md": "364389f5248dfd9057f82a6bed410baf8f4c8c8bab3d215a663b414aefc3beef",
+        "test.js": "2ae82d2d204e012d2f40f9451a0adba3ad0b7efe17bd2bd1845f9f0be30dd4f9"
+      },
+      "count": 15,
+      "bytes": 4808
     }
   ]
 }

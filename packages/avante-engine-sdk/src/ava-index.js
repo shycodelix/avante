@@ -18,6 +18,7 @@ import { digest, tokens, utf8Length } from "./recall.js";
 import { parseLessons, staleAt, verificationOf } from "./knowledge.js";
 import { approvedFeeds } from "./feeds.js";
 import { lessonState } from "./lessons.js";
+import { cutTextAt } from "./text-cut.js";
 import { ANDREW_RULES_PATH, parseRulesFile, rulesBlock } from "./rules-file.js";
 
 export const KNOWLEDGE_INDEX_PATH = "memory/knowledge-index.json";
@@ -70,7 +71,7 @@ export function embeddingCosine(a, b) {
 
 const clip = (text = "", max = 280) => {
   const clean = String(text ?? "").replace(/\s+/g, " ").trim();
-  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+  return clean.length > max ? `${cutTextAt(clean, max - 1)}…` : clean;
 };
 
 const splitLongLine = (line, cap) => {

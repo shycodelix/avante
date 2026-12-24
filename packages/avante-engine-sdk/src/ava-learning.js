@@ -17,6 +17,7 @@ import { scrubSecrets } from "./ava-secrets.js";
 // from it is copied into this MIT tree. Folding lets accented words match
 // queries typed without accents (Vietnamese, Polish, German and the rest).
 import transliterate from "../../../vendor/transliterate/index.js";
+import { cutTextAt } from "./text-cut.js";
 
 const foldText = (text) => transliterate(String(text ?? "")).toLowerCase();
 
@@ -52,7 +53,7 @@ export function searchSessions(sessions = [], query = "", { limit = 10, secrets 
         chat,
         day: String(turn.day ?? turn.date ?? ""),
         who: String(turn.who ?? turn.role ?? ""),
-        text: text.slice(0, 400),
+        text: cutTextAt(text, 400),
         score: hits.length * 10 + (haystack.includes(foldText(query).trim()) ? 5 : 0),
       });
     }
@@ -86,8 +87,8 @@ export function learnedSkillFromTask({ task = {}, outcome = "", day = "", checks
   const checkLines = (Array.isArray(checks) ? checks : []).map((check) => String(check).trim()).filter(Boolean);
   return {
     name,
-    description: goal.trim().slice(0, 160),
-    when: `Use when a task looks like: ${goal.trim().slice(0, 120)}`,
+    description: cutTextAt(goal.trim(), 160),
+    when: `Use when a task looks like: ${cutTextAt(goal.trim(), 120)}`,
     keywords: words,
     applies_to: ["chat", "command", "heartbeat"],
     cost: "normal",
@@ -99,7 +100,7 @@ export function learnedSkillFromTask({ task = {}, outcome = "", day = "", checks
       `# ${goal.trim()}`,
       "",
       "What worked:",
-      `- ${result.replace(/\n+/g, " ").slice(0, 600)}`,
+      `- ${cutTextAt(result.replace(/\n+/g, " "), 600)}`,
       ...(checkLines.length ? ["", "Checks that proved it:", ...checkLines.map((line) => `- ${line}`)] : []),
       "",
       "Learned by Ava from a finished task; unverified outside that task until a check runs again.",

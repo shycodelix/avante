@@ -17,6 +17,7 @@
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
 import { collapseWhitespace } from "./collapse-white-space.js";
+import { cutTextAt } from "./text-cut.js";
 import { digest } from "./recall.js";
 import { rulesBlock, rulesCommand } from "./rules-file.js";
 import { lessonCommand } from "./lessons.js";
@@ -180,13 +181,13 @@ export function addFeed(journalText = "", input = {}, { day = "", surface = "cli
   );
   const words = rawText.trim();
   if (!words && !String(input.summary ?? "").trim()) throw new Error("feeds: a feed needs words, a link or a summary");
-  const cleanText = redactFeedText(words, secrets).slice(0, FEED_TEXT_CAP);
+  const cleanText = cutTextAt(redactFeedText(words, secrets), FEED_TEXT_CAP);
   if (!cleanText && !String(input.summary ?? "").trim()) throw new Error("feeds: nothing was left after redaction");
   if (containsSecret(cleanText, secrets)) throw new Error("feeds: a secret survived redaction and the feed was refused");
   const commandHint = String(input.command || "").toLowerCase();
   const kind = detectFeedKind({ ...input, text: words || String(input.summary || ""), command: commandHint });
   const source = normaliseSource({ ...input, secrets }, surface);
-  const licence = redactFeedText(String(input.licence || input.license || "unknown").trim() || "unknown", secrets).slice(0, 80);
+  const licence = cutTextAt(redactFeedText(String(input.licence || input.license || "unknown").trim() || "unknown", secrets), 80);
   const summary = redactFeedText(summarizeFeed(String(input.summary ?? "").trim() || cleanText), secrets);
   const contentDigest = digest(`${kind}|${cleanText || summary}`);
   const state = feedState(journalText);

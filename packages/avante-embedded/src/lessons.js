@@ -15,6 +15,7 @@
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
 import { appendRule } from "./rules-file.js";
 import { buildIndex, queryIndex, utf8Length } from "./recall.js";
+import { cutTextAt } from "./text-cut.js";
 
 export const LESSONS_JOURNAL_PATH = "memory/lessons.jsonl";
 export const LESSON_FIELD_CAP = 240;
@@ -29,7 +30,7 @@ export function redactLessonText(text = "", secrets = []) {
 
 const cleanField = (value, secrets, cap = LESSON_FIELD_CAP) => {
   const text = redactLessonText(value, secrets);
-  return text.length > cap ? `${text.slice(0, cap - 1)}…` : text;
+  return text.length > cap ? `${cutTextAt(text, cap - 1)}…` : text;
 };
 
 export function nextLessonId(records = []) {

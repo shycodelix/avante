@@ -10,6 +10,7 @@
    --------------------------------------------------------------------------- */
 
 import { createHash } from "node:crypto";
+import { arrayUniq } from "./array-uniq.js";
 
 export const PROTECTED_PATHS = Object.freeze([
   "secrets/",
@@ -36,7 +37,7 @@ const list = (value) => {
   const text = clean(value);
   return text ? [text] : [];
 };
-const unique = (values) => [...new Set(values.map(clean).filter(Boolean))];
+const unique = (values) => arrayUniq(values.map(clean).filter(Boolean));
 
 /** What a message is: explicit work, read-only playback, status, chatter, or empty. */
 export function classifyRequest(text) {

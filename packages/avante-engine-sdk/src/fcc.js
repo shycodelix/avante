@@ -25,6 +25,7 @@
    --------------------------------------------------------------------------- */
 
 import { redactText, secretLeaks } from "./apps.js";
+import { cutTextAt } from "./text-cut.js";
 
 export const FCC_ENDPOINTS = Object.freeze(["messages", "chat", "responses", "gemini"]);
 export const FCC_TASKS = Object.freeze(["coding", "quick", "default", "hard"]);
@@ -365,7 +366,7 @@ function defaultTransport(timeoutMs) {
 function errorText(response, secrets) {
   const data = response?.json;
   const raw = data?.error?.message || data?.error || data?.detail || response?.text || (response?.status ? `HTTP ${response.status}` : "no reply");
-  return redactText(String(raw).replace(/\s+/g, " ").trim().slice(0, 180), secrets);
+  return redactText(cutTextAt(String(raw).replace(/\s+/g, " ").trim(), 180), secrets);
 }
 
 function normalizeModel(entry) {

@@ -23,6 +23,7 @@
 
 import { isPermissiveAbsorbLicence } from "./absorb-ledger.js";
 import { escapeStringRegexp } from "./escape-string-regexp.js";
+import { cutTextAt } from "./text-cut.js";
 
 /** Cheapest first. A pick never prefers a heavy skill over a cheap one on a tie. */
 export const COST_ORDER = { cheap: 0, normal: 1, heavy: 2 };
@@ -200,7 +201,7 @@ export function recordFailure(state, name, reason, now = Date.now()) {
   const failures = (entry.failures || 0) + 1;
   next[name] = {
     failures,
-    lastReason: String(reason || "").slice(0, 300),
+    lastReason: cutTextAt(String(reason || ""), 300),
     lastFailedAt: new Date(now).toISOString(),
     ...(failures >= 2 ? { flakyUntil: new Date(now + FLAKY_MS).toISOString() } : {}),
   };

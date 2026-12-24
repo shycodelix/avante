@@ -515,6 +515,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit b10de73907a785c2be8b8a2d41bad5abe4b8666e in vendor/armory with its Zlib/libpng license.md, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Haxe/Kha/Blender toolchain not installed, build skipped. No file copied into Avante MIT source.
 
+### array-uniq 3.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/array-uniq/blob/42335f573218c511c18551a22ab5605056e1fb97/license
+- Source: https://github.com/sindresorhus/array-uniq
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT array-uniq repository at version 3.0.0 commit 42335f573218c511c18551a22ab5605056e1fb97 in vendor/array-uniq with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written unique helper in work-receipt.js (pass 49).
+
 ### Auto-Editor
 
 - Licence: Unlicense
