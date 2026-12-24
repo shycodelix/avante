@@ -372,6 +372,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c652e6f)
 - rebuild the avante engine (d91f250)
 - rebuild the avante engine (2d90eae)
 - rebuild the avante engine (a9144e9)
@@ -1145,6 +1146,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-459 composer and history fixes (f741642)
 - claim R-459 by hosanna (567285c)
 - queue R-459 native Ava composer input reliability (a39b135)
 - record R-445 verified source candidate and retain release gate (f9f7e3a)
@@ -1553,6 +1555,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce R459 historical multiline role and tag ambiguity (4309323)
+- reproduce R459 native composer and journal input failures (444a2e1)
 - compare exact candidate system library names without regex escaping (92a6c4d)
 - retain source build diagnostics on failed candidate gates (2f712f9)
 - select Ubuntu 24.04 only for explicit R445 source proof (1d58b05)
@@ -1751,4 +1755,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2394 commits scanned -->
+<!-- 2401 commits scanned -->
