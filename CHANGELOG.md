@@ -361,6 +361,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e75e097)
 - rebuild the avante engine (90d73ea)
 - rebuild the avante engine (c13246d)
 - rebuild the avante engine (f400fc9)
@@ -1103,6 +1104,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record pass 51 esports pin refresh (b0000cb)
 - close R-437 with pass 51 proof (e6c9b3a)
 - queue R-438 bundled FFmpeg provenance [skip ci] (3112651)
 - close R-384 verified installed Linux export [skip ci] (8b6aa5f)
@@ -1651,4 +1653,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2282 commits scanned -->
+<!-- 2285 commits scanned -->
