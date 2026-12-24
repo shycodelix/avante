@@ -291,10 +291,11 @@ export function frameTimeForClip(project, { clipId, asset, sourceTime, timeAxis 
   if (asset !== undefined && (typeof asset !== "string" || !asset || asset !== projectAsset)) {
     throw new Error("video: selected asset does not match project source");
   }
-  if (RETIME_KEYS.some((key) => clip[key] != null && clip[key] !== false && clip[key] !== 1) || clip.retimed === true) {
+  const mapping = [project, clip, clip.settings || {}];
+  if (mapping.some((part) => RETIME_KEYS.some((key) => part[key] != null && part[key] !== false && part[key] !== 1) || part.retimed === true)) {
     throw new Error("video: ambiguous retimed clip frame mapping");
   }
-  if (TRANSITION_KEYS.some((key) => clip[key] != null && clip[key] !== false && clip[key] !== "none")) {
+  if (mapping.some((part) => TRANSITION_KEYS.some((key) => part[key] != null && part[key] !== false && part[key] !== "none"))) {
     throw new Error("video: ambiguous transition frame mapping");
   }
   const start = clip.start ?? clip.sourceIn ?? clip.inS ?? clip.startS ?? clip.in;
@@ -306,7 +307,7 @@ export function frameTimeForClip(project, { clipId, asset, sourceTime, timeAxis 
   if (!Number.isFinite(sourceTime)) throw new Error("video: frame mapping needs a finite sourceTime");
   if (timeAxis !== "source" && timeAxis !== "clip") throw new Error("video: timeAxis must be explicitly source or clip");
   const absolute = timeAxis === "source" ? sourceTime : start + sourceTime;
-  if (absolute < start || absolute >= end) throw new Error("video: frame source time is out-of-range");
+  if ((timeAxis === "clip" && sourceTime < 0) || absolute < start || absolute >= end) throw new Error("video: frame source time is out-of-range");
   // Match native ffmpeg seek formatting; refuse a rounded value outside [start,end).
   const relative = Number((absolute - start).toFixed(6));
   const seek = Number((start + relative).toFixed(3));

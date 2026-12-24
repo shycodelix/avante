@@ -241,7 +241,10 @@ test("a planned job uses clipfarm and ffmpeg only and covers the requested steps
   assert.ok(reframe.steps.some((step) => step.argv[0] === "refine" && step.argv.join(" ").includes("horizontal")));
 
   const withExtras = planVideoJob(parseVideoRequest("/clip clip.mp4 thumbnail, clean audio"), { outDir: "/tmp/out" });
-  assert.ok(withExtras.steps.some((step) => step.argv[0] === "frame" && step.category === "thumbnails"));
+  const defaultFrame = withExtras.steps.find((step) => step.argv[0] === "frame" && step.category === "thumbnails");
+  assert.ok(defaultFrame);
+  assert.equal(defaultFrame.argv[2], "1");
+  assert.equal(defaultFrame.argv[defaultFrame.argv.indexOf("--at") + 1], "0");
   assert.ok(withExtras.steps.some((step) => step.tool === "ffmpeg" && step.category === "audio"));
   const many = planVideoJob(parseVideoRequest("/edit clip.mp4 make 2 clips"), { outDir: "/tmp/out" });
   assert.ok(many.steps.some((step) => step.argv[0] === "export-all"));

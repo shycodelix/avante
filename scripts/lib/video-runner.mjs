@@ -55,7 +55,7 @@ function sourceFingerprint(path) {
   } finally { closeSync(fd); }
 }
 
-export function sourceBindingForProject(clipfarmHome, projectId, { ffprobe = "ffprobe", env = process.env } = {}) {
+export function sourceBindingForProject(clipfarmHome, projectId, { ffprobe = "ffprobe", env = process.env, expectedAsset = null } = {}) {
   if (typeof projectId !== "string" || !UUID.test(projectId)) throw new Error("video: an exact project UUID is required");
   const projects = realpathSync(join(clipfarmHome, "projects"));
   if (projects !== join(realpathSync(clipfarmHome), "projects")) throw new Error("video: project store is redirected");
@@ -64,7 +64,7 @@ export function sourceBindingForProject(clipfarmHome, projectId, { ffprobe = "ff
   const plan = JSON.parse(readFileSync(file, "utf8"));
   if (plan?.id !== projectId || !isAbsolute(plan?.source?.path || "")) throw new Error("video: project identity or source path invalid");
   const asset = realpathSync(plan.source.path);
-  if (asset !== plan.source.path) throw new Error("video: project source must be canonical");
+  if (expectedAsset !== null && expectedAsset !== asset) throw new Error("video: selected asset does not match project source");
   const fingerprint = sourceFingerprint(asset);
   const command = asCommand(ffprobe, "ffprobe");
   const stdout = execFileSync(command[0], [...command.slice(1), "-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration:stream=codec_type", "-of", "json", asset], {
@@ -79,12 +79,12 @@ export function sourceBindingForProject(clipfarmHome, projectId, { ffprobe = "ff
   const duration = Math.min(seconds, plan.media.duration);
   if (plan.clips?.some((clip) => !Number.isFinite(clip.start) || !Number.isFinite(clip.end) || clip.end > duration)) throw new Error("video: clip source span exceeds actual duration");
   validatePlan(plan, { sourceDuration: duration, timelineDuration: duration });
-  return { file, plan, binding: { projectId, ...fingerprint, duration } };
+  return { file, plan, binding: { projectId, ...fingerprint, nativePath: plan.source.path, duration } };
 }
 
 function sameBinding(a, b) {
   return a?.projectId === b?.projectId && a?.path === b?.path && a?.size === b?.size &&
-    a?.sha256 === b?.sha256 && a?.duration === b?.duration;
+    a?.sha256 === b?.sha256 && a?.nativePath === b?.nativePath && a?.duration === b?.duration;
 }
 
 function asCommand(value, fallback) {
@@ -254,14 +254,14 @@ export function createClipfarmRunner({
   };
 
   const verifySelected = (request) => {
-    const { file, plan, binding } = sourceBindingForProject(clipfarmHome, request.projectId, { ffprobe: ffprobeCommand, env });
     if (!request.creativeSelection || typeof request.creativeSelection.asset !== "string" ||
         !isAbsolute(request.source) || !isAbsolute(request.creativeSelection.asset) ||
-        realpathSync(request.source) !== binding.path || realpathSync(request.creativeSelection.asset) !== binding.path) {
+        realpathSync(request.source) !== realpathSync(request.creativeSelection.asset)) {
       throw new Error("video: selected asset does not match project source");
     }
     if (!UUID.test(request.creativeSelection.clipId || "")) throw new Error("video: an exact clip UUID is required");
-    const prepared = { ...request, source: binding.path, creativeSelection: { ...request.creativeSelection, asset: binding.path } };
+    const { file, plan, binding } = sourceBindingForProject(clipfarmHome, request.projectId, { ffprobe: ffprobeCommand, env, expectedAsset: realpathSync(request.source) });
+    const prepared = { ...request, source: binding.path, creativeSelection: { ...request.creativeSelection, asset: binding.nativePath } };
     // Validate the actual selected output at its real source/timeline before any queue or work state.
     planVideoJob(prepared, { projectId: request.projectId, project: plan });
     const clip = plan.clips[0];

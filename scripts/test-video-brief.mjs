@@ -384,3 +384,15 @@ test("R-401: review/undo keeps source bytes unchanged and selected export path i
   assert.deepEqual(diffPlans({ cuts: [{ sourceIn: 20, sourceOut: 24 }] }, { cuts: [{ sourceIn: 20, sourceOut: 24 }] }).hasChanges, false);
   assert.equal(normalizePlan({ clips: [{ start: 20, end: 24 }] }).cuts[0].range, "00:20.0-00:24.0");
 });
+
+test("R-411 creator thumbnail draft rejects null, numeric strings and half-open rounded end", async () => {
+  const { buildCreatorBrief } = await import("../packages/avante-engine-sdk/src/video-brief.js");
+  for (const choice of [
+    {sourceTime:30,timeAxis:"source"}, {sourceTime:29.9996,timeAxis:"source"},
+    {sourceTime:10,timeAxis:"clip"}, {sourceTime:null,timeAxis:"clip"},
+    {sourceTime:"22.5",timeAxis:"source"},
+  ]) {
+    assert.throws(()=>buildCreatorBrief(briefInput({thumbnail:{asset:"fixture://synthetic-lighting.mp4",...choice}})),/thumbnail/);
+  }
+  assert.equal(buildCreatorBrief(briefInput({thumbnail:{asset:"fixture://synthetic-lighting.mp4",sourceTime:2.5,timeAxis:"clip"}})).thumbnail.selectedFrame.sourceTime,2.5);
+});

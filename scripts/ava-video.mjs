@@ -112,13 +112,14 @@ export function createVideoHost({
     return rest;
   };
   const assertSameSource = (a, b) => {
-    if (a.projectId !== b.projectId || a.path !== b.path || a.size !== b.size || a.sha256 !== b.sha256 || a.duration !== b.duration) {
+    if (a.projectId !== b.projectId || a.path !== b.path || a.size !== b.size || a.sha256 !== b.sha256 || a.nativePath !== b.nativePath || a.duration !== b.duration) {
       throw new Error("video: source or project changed since the saved plan");
     }
   };
   const checkCandidate = (plan) => {
     if (!currentBinding) return;
-    if (plan.id !== currentBinding.projectId || plan.source?.path !== currentBinding.path) throw new Error("video: plan project or source identity changed");
+    if (plan.id !== currentBinding.projectId || plan.source?.path !== currentBinding.nativePath) throw new Error("video: plan project or source identity changed");
+    if (!Number.isFinite(plan.media?.duration) || Math.abs(plan.media.duration - currentBinding.duration) > 0.05) throw new Error("video: plan media duration differs from source");
     validatePlan(plan, { sourceDuration: currentBinding.duration, timelineDuration: currentBinding.duration });
     if (plan.clips?.some((clip) => !Number.isFinite(clip.start) || !Number.isFinite(clip.end) || clip.end > currentBinding.duration)) throw new Error("video: clip ends beyond actual source duration");
     for (const choice of plan.creative?.thumbnailSelections || []) frameTimeForClip(plan, choice);
@@ -187,22 +188,28 @@ export function createVideoHost({
       throw new Error("video: plan file identity mismatch");
     }
     const different = !currentProjectFile || resolve(entry.projectFile) !== resolve(currentProjectFile);
+    const priorHistory = history.state(), priorFile = currentProjectFile, priorBinding = currentBinding;
     const candidateBinding = entry.sourceBinding || (entry.after.source?.path
       ? sourceBindingForProject(clipfarmHome, entry.after.id, { ffprobe }).binding : null);
     if (!different && currentBinding && candidateBinding) assertSameSource(candidateBinding, currentBinding);
-    if (different || entry.before === null) {
-      currentProjectFile = entry.projectFile;
-      currentBinding = candidateBinding;
-      // A new ingest is a new project. Never leave another project's plan in undo.
-      history.reset(null);
-    } else if (candidateBinding) currentBinding = candidateBinding;
-    if (entry.sourceBinding && (!history.current() || diffPlans(native(history.current()), entry.before).hasChanges)) {
-      checkCandidate(entry.before);
-      history.reset(entry.before);
+    try {
+      if (different || entry.before === null) {
+        currentProjectFile = entry.projectFile;
+        currentBinding = candidateBinding;
+        // A new ingest is a new project. Never leave another project's plan in undo.
+        history.reset(null);
+      } else if (candidateBinding) currentBinding = candidateBinding;
+      if (entry.sourceBinding && (!history.current() || diffPlans(native(history.current()), entry.before).hasChanges)) {
+        checkCandidate(entry.before);
+        history.reset(entry.before);
+      }
+      const result = history.commit(label, entry.after);
+      if (result.changed || different || entry.sourceBinding) savePlanStore();
+      return planSummary(result, { initial: entry.before === null });
+    } catch (error) {
+      currentProjectFile = priorFile; currentBinding = priorBinding; history.restore(priorHistory);
+      throw error;
     }
-    const result = history.commit(label, entry.after);
-    if (result.changed || different || entry.sourceBinding) savePlanStore();
-    return planSummary(result, { initial: entry.before === null });
   };
   const runner = createClipfarmRunner({
     clipfarm,

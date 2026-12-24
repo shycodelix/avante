@@ -83,6 +83,13 @@ test("R-411 validated existing project runs only exact output and frame; stable 
       assert.equal(bad.status, 400, bad.body.line);
       assert.equal(bad.body.job, null);
     }
+    const otherClip = {...project(asset).clips[0],id:"30db88c9-4a30-4679-82af-4d4152221fb9"};
+    for (const clips of [[project(asset).clips[0],otherClip], [project(asset).clips[0],project(asset).clips[0]]]) {
+      writeFileSync(file, JSON.stringify({...project(asset),clips}));
+      const bad = await videoApiHandler({body, queue:host.queue});
+      assert.equal(bad.status,400,bad.body.line);
+    }
+    writeFileSync(file,original);
     assert.equal(host.queue.list().length, 0);
     assert.equal(existsSync(trace), false);
     for (const name of ["jobs", "plan", "metrics", "work", "out"]) assert.equal(existsSync(host.paths[name]), false);
@@ -110,13 +117,35 @@ test("R-411 validated existing project runs only exact output and frame; stable 
     invalid.clips[0].end=100;
     assert.throws(()=>host.edl.history.commit("bad",invalid),/source|duration/);
     assert.deepEqual(host.edl.history.state(),before);
+    const pending=await videoApiHandler({body,queue:host.queue,run:false});
+    assert.equal(pending.body.job.status,"queued");
+    const countBeforeStale=readFileSync(trace,"utf8");
     const jobCount=host.queue.list().length;
     writeFileSync(asset,"changed bytes");
+    const invalidated=await host.queue.run(pending.body.job.id);
+    assert.equal(invalidated.status,"failed");
+    assert.equal(readFileSync(trace,"utf8"),countBeforeStale);
+    assert.deepEqual(host.edl.history.state(),before);
+    assert.equal(readdirSync(host.paths.out).length,2);
     const stale=await videoApiHandler({body,queue:host.queue});
     assert.equal(stale.status,400);
     assert.equal(host.queue.list().length,jobCount);
     assert.throws(()=>host.edl.undo(),/source|changed/);
     assert.deepEqual(host.edl.history.state(),before);
     assert.deepEqual(readFileSync(file),original);
+    writeFileSync(asset,"original silent fixture bytes");
+    const secondProjectId="30db88c9-4a30-4679-82af-4d4152221fb9";
+    const secondFile=join(clipfarmHome,"projects",secondProjectId+".json");
+    const secondPlan={...project(asset),id:secondProjectId};
+    writeFileSync(secondFile,JSON.stringify(secondPlan));
+    const second=await videoApiHandler({body:{...body,projectId:secondProjectId},queue:host.queue});
+    assert.equal(second.body.ok,true,second.body.line);
+    assert.equal(host.edl.state().plan.id,secondProjectId);
+    assert.equal(host.edl.state().undoDepth,1);
+    assert.equal(host.edl.undo().ok,true);
+    assert.equal(host.edl.state().plan.id,secondProjectId);
+    assert.equal(host.edl.undo().ok,false);
+    assert.deepEqual(readFileSync(file),original);
+    assert.deepEqual(JSON.parse(readFileSync(secondFile,"utf8")),secondPlan);
   } finally { rmSync(temp,{recursive:true,force:true}); }
 });
