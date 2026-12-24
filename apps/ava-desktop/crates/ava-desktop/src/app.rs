@@ -496,42 +496,54 @@ impl AvaApp {
     }
 
     fn send_current_input(&mut self, ctx: &egui::Context) {
-        let text = self.input.trim().to_string();
-        if text.is_empty() || self.pending.is_some() {
+        if self.input.trim().is_empty() || self.pending.is_some() {
             return;
         }
-        self.input.clear();
-        self.send_text(text, ctx);
+        let before = self.chat.thread().entries().len();
+        self.send_text(self.input.clone(), ctx);
+        // The synchronous send path appends the user turn before transport.
+        // If a later reply or model fails, the accepted message is still saved.
+        // Keep only a genuinely unaccepted draft available for another attempt.
+        if self.chat.thread().entries().len() > before {
+            self.input.clear();
+        }
     }
 
     /// The one send path: the Send button, Enter and the smoke test all call
     /// this. Offline (or forced offline) it writes both turns synchronously; a
     /// keyed lane runs on a worker thread while the window stays live.
     fn send_text(&mut self, text: String, _ctx: &egui::Context) {
-        let trimmed = text.trim().to_string();
-        if trimmed.is_empty() {
-            return;
-        }
+        let message = match ava_core::chat::prepare_user_text(&text) {
+            Ok(message) => message,
+            Err(e) => {
+                self.toast(e);
+                return;
+            }
+        };
+        let trimmed = message.as_ref();
         let day = day_string(now_secs());
-        let command = ava_core::chat::export_help(&trimmed).is_some()
+        let command = ava_core::chat::export_help(trimmed).is_some()
             || trimmed == "/rules"
             || trimmed.starts_with("/rules ")
             || trimmed.starts_with("/remember ")
             || trimmed.starts_with("/forget ")
             || trimmed.starts_with("remember: ");
         if self.force_offline || command {
-            if let Err(e) = self.chat.send(&trimmed, &day, None) {
+            if let Err(e) = self.chat.send(trimmed, &day, None) {
                 self.toast(format!("chat: {e}"));
             }
             return;
         }
         if self.settings.model_mode == "local" {
-            self.send_local_chat(&trimmed, &day);
+            self.send_local_chat(trimmed, &day);
             return;
         }
         if process::remote_offline() {
-            if self.chat.append_user(&trimmed, &day).is_ok() {
-                let _ = self.chat.append_ava_reply("saved to your thread; AVA_OFFLINE disables remote FCC. Select local GGUF chat to use your runner.", &day, false);
+            match self.chat.append_user(trimmed, &day) {
+                Ok(_) => {
+                    let _ = self.chat.append_ava_reply("saved to your thread; AVA_OFFLINE disables remote FCC. Select local GGUF chat to use your runner.", &day, false);
+                }
+                Err(e) => self.toast(format!("chat: {e}")),
             }
             return;
         }
@@ -541,8 +553,8 @@ impl AvaApp {
             .map(|r| process::route_has_key(&self.fcc, &self.paths, r))
             .unwrap_or(false);
         if let (Some(route), true) = (route, keyed) {
-            match self.chat.append_user(&trimmed, &day) {
-                Ok((_user_id, prompt)) => match process::prepare_chat_call(&self.fcc, &self.paths, &route.id, &prompt, &trimmed) {
+            match self.chat.append_user(trimmed, &day) {
+                Ok((_user_id, prompt)) => match process::prepare_chat_call(&self.fcc, &self.paths, &route.id, &prompt, trimmed) {
                     Ok(call) => {
                         let (tx, rx) = mpsc::channel();
                         let res = self.res.clone();
@@ -562,7 +574,7 @@ impl AvaApp {
                 },
                 Err(e) => self.toast(format!("chat: {e}")),
             }
-        } else if let Err(e) = self.chat.send(&trimmed, &day, None) {
+        } else if let Err(e) = self.chat.send(trimmed, &day, None) {
             self.toast(format!("chat: {e}"));
         }
     }
@@ -901,21 +913,37 @@ impl AvaApp {
     }
 
     fn ui_composer(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            let edit = ui.add(
-                egui::TextEdit::singleline(&mut self.input)
-                    .hint_text("message ava…")
-                    .desired_width(ui.available_width() - 96.0),
-            );
+        ui.horizontal_top(|ui| {
+            let width = (ui.available_width() - 96.0).max(24.0);
+            let edit = egui::ScrollArea::vertical()
+                .id_salt("ava-compose-scroll")
+                .max_width(width)
+                .max_height(120.0)
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    ui.add(egui::TextEdit::multiline(&mut self.input)
+                        .hint_text("message ava…")
+                        .desired_width((ui.available_width() - 8.0).max(24.0))
+                        .desired_rows(2)
+                        .return_key(egui::KeyboardShortcut::new(egui::Modifiers::SHIFT, egui::Key::Enter)))
+                }).inner;
             let can_send = self.pending.is_none() && !self.input.trim().is_empty();
             let send = ui.add_enabled(can_send, egui::Button::new(rt("send →", 10.0, true, theme::SIGNAL_INK)).fill(c(theme::SIGNAL)));
-            let enter = ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift);
+            // Plain Enter is not the text widget's return shortcut, so it
+            // remains focused. Shift+Enter inserts a line. Ignore held keys
+            // and frames carrying IME events rather than sending a draft twice.
+            let enter = ui.input(|i| {
+                !i.events.iter().any(|event| matches!(event, egui::Event::Ime(_)))
+                    && i.events.iter().any(|event| matches!(event,
+                        egui::Event::Key { key: egui::Key::Enter, pressed: true, repeat: false, modifiers, .. }
+                            if modifiers.is_none()))
+            });
             if send.clicked() || (edit.has_focus() && enter && can_send) {
                 self.send_current_input(ui.ctx());
             }
         });
         ui.label(rt(
-            "one endless thread · /rules · /remember <rule> · /forget <id> · model lanes connect when online",
+            "enter sends · shift+enter adds a line · /rules · /remember <rule> · /forget <id> · model lanes connect when online",
             8.0,
             true,
             theme::INK_FAINT,

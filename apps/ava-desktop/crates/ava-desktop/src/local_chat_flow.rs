@@ -13,6 +13,176 @@ fn test_app() -> (tempfile::TempDir, AvaApp) {
     (dir, app)
 }
 
+const BRIEF: &str = "brief café\r\n- first\n\n  let x = \"✓\";\rnext";
+const BRIEF_LF: &str = "brief café\n- first\n\n  let x = \"✓\";\nnext";
+
+fn composer_frame(
+    app: &mut AvaApp,
+    ctx: &egui::Context,
+    outside: &mut String,
+    events: Vec<egui::Event>,
+    modifiers: egui::Modifiers,
+) -> (egui::Rect, egui::Rect) {
+    let mut rects = (egui::Rect::NOTHING, egui::Rect::NOTHING);
+    let _ = ctx.run(egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 400.0))),
+        modifiers,
+        events,
+        ..Default::default()
+    }, |ctx| {
+        egui::CentralPanel::default().show(ctx, |ui| {
+            rects.0 = ui.add(egui::TextEdit::singleline(outside).desired_width(120.0)).rect;
+            rects.1 = ui.available_rect_before_wrap();
+            app.ui_composer(ui);
+        });
+    });
+    rects
+}
+
+fn click_composer_frame(app: &mut AvaApp, ctx: &egui::Context, outside: &mut String, pos: egui::Pos2) {
+    for pressed in [true, false] {
+        composer_frame(app, ctx, outside, vec![
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE },
+        ], egui::Modifiers::NONE);
+    }
+}
+
+fn enter_composer_frame(app: &mut AvaApp, ctx: &egui::Context, outside: &mut String, modifiers: egui::Modifiers) {
+    for pressed in [true, false] {
+        composer_frame(app, ctx, outside, vec![egui::Event::Key {
+            key: egui::Key::Enter, physical_key: None, pressed, repeat: false, modifiers,
+        }], modifiers);
+    }
+}
+
+fn focus_composer(app: &mut AvaApp, ctx: &egui::Context, outside: &mut String) -> egui::Rect {
+    let (other, composer) = composer_frame(app, ctx, outside, vec![], egui::Modifiers::NONE);
+    click_composer_frame(app, ctx, outside, composer.min + egui::vec2(20.0, 12.0));
+    assert!(ctx.memory(|m| m.focused()).is_some(), "the actual text edit has focus");
+    other
+}
+
+fn composer_context() -> egui::Context {
+    let ctx = egui::Context::default();
+    install_fonts(&ctx);
+    apply_theme(&ctx);
+    ctx
+}
+
+#[test]
+fn r459_focused_enter_submits_exactly_once() {
+    let (_dir, mut app) = test_app();
+    let ctx = composer_context();
+    let mut outside = String::new();
+    focus_composer(&mut app, &ctx, &mut outside);
+    composer_frame(&mut app, &ctx, &mut outside, vec![egui::Event::Paste("one question".into())], egui::Modifiers::NONE);
+    assert_eq!(app.input, "one question", "actual Paste reaches the composer");
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+    assert_eq!(app.chat.transcript().len(), 2, "focused Enter records one user turn and one local stopped reply");
+    assert_eq!(app.chat.transcript()[0].2, "one question");
+    assert!(app.input.is_empty());
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+    assert_eq!(app.chat.transcript().len(), 2);
+}
+
+#[test]
+fn r459_structured_paste_shift_enter_and_reopen() {
+    let (_dir, mut app) = test_app();
+    app.chat.send("old", "2026-12-24", None).unwrap();
+    let journal = app.paths.thread_file();
+    let prefix = std::fs::read(&journal).unwrap();
+    let ctx = composer_context();
+    let mut outside = String::new();
+    let other = focus_composer(&mut app, &ctx, &mut outside);
+    composer_frame(&mut app, &ctx, &mut outside, vec![egui::Event::Paste(BRIEF.into())], egui::Modifiers::NONE);
+    assert_eq!(app.input.replace("\r\n", "\n").replace('\r', "\n"), BRIEF_LF, "Paste does not flatten paragraphs");
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::SHIFT);
+    composer_frame(&mut app, &ctx, &mut outside, vec![egui::Event::Text("end".into())], egui::Modifiers::NONE);
+    let expected = format!("{BRIEF_LF}\nend");
+    assert_eq!(app.chat.transcript().len(), 2, "Shift+Enter edits rather than sends");
+    click_composer_frame(&mut app, &ctx, &mut outside, other.center());
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+    assert_eq!(app.chat.transcript().len(), 2, "Enter in another widget must not send");
+    assert_eq!(app.input.replace("\r\n", "\n").replace('\r', "\n"), expected);
+    focus_composer(&mut app, &ctx, &mut outside);
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+    let turns = app.chat.transcript();
+    assert_eq!(turns.len(), 4);
+    assert_eq!(turns[2].2, expected);
+    assert!(app.input.is_empty());
+    let bytes = std::fs::read(&journal).unwrap();
+    assert!(bytes.starts_with(&prefix));
+    assert_eq!(bytes[prefix.len()..].iter().filter(|&&b| b == b'\n').count(), 2, "one physical JSONL record per turn");
+    let reopened = ChatEngine::open_with_rules(app.paths.clone(), None).unwrap();
+    assert_eq!(reopened.transcript(), turns);
+}
+
+#[test]
+fn r459_rejected_preacceptance_keeps_the_draft() {
+    let (_dir, mut app) = test_app();
+    app.chat = ChatEngine::open_with_rules(app.paths.clone(), None).unwrap();
+    // A directory at the journal path guarantees a pre-acceptance write failure
+    // without relying on permissions of the runner's operating system.
+    std::fs::create_dir_all(app.paths.thread_file()).unwrap();
+    app.input = "retry this draft".into();
+    app.send_current_input(&egui::Context::default());
+    assert_eq!(app.input, "retry this draft");
+    assert!(app.chat.transcript().is_empty());
+    assert!(app.pending.is_none());
+}
+
+#[test]
+fn r459_pending_and_repeat_enter_do_not_send_the_next_draft() {
+    let (_dir, mut app) = test_app();
+    let ctx = composer_context();
+    let mut outside = String::new();
+    let (tx, rx) = mpsc::channel();
+    app.pending = Some(PendingChat { rx, day: "2026-12-24".into(), route_name: "fixture".into() });
+    focus_composer(&mut app, &ctx, &mut outside);
+    composer_frame(&mut app, &ctx, &mut outside, vec![egui::Event::Paste("next draft".into())], egui::Modifiers::NONE);
+    let enter = |pressed| egui::Event::Key {
+        key: egui::Key::Enter, physical_key: None, pressed, repeat: false, modifiers: egui::Modifiers::NONE,
+    };
+    composer_frame(&mut app, &ctx, &mut outside, vec![enter(true)], egui::Modifiers::NONE);
+    assert_eq!(app.input, "next draft");
+    assert!(app.chat.transcript().is_empty());
+    // Reply finishes while the key is held: a repeat press must not send.
+    app.pending.take();
+    drop(tx);
+    composer_frame(&mut app, &ctx, &mut outside, vec![enter(true)], egui::Modifiers::NONE);
+    composer_frame(&mut app, &ctx, &mut outside, vec![enter(false)], egui::Modifiers::NONE);
+    assert_eq!(app.input, "next draft");
+    assert!(app.chat.transcript().is_empty());
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+    assert_eq!(app.chat.transcript().len(), 2);
+    assert_eq!(app.chat.transcript()[0].2, "next draft");
+}
+
+#[test]
+fn r459_explicit_send_rejects_multiline_commands_and_accepts_a_single_line() {
+    let (_dir, mut app) = test_app();
+    app.chat = ChatEngine::open_with_rules(app.paths.clone(), None).unwrap();
+    let ctx = composer_context();
+    let mut outside = String::new();
+    focus_composer(&mut app, &ctx, &mut outside);
+    composer_frame(&mut app, &ctx, &mut outside, vec![egui::Event::Paste("/remember one\ntwo".into())], egui::Modifiers::NONE);
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+    assert!(app.chat.transcript().is_empty());
+    assert!(app.chat.memory().notes().is_empty());
+    assert_eq!(app.input, "/remember one\ntwo");
+    app.input = "ordinary send".into();
+    let (_, composer) = composer_frame(&mut app, &ctx, &mut outside, vec![], egui::Modifiers::NONE);
+    click_composer_frame(&mut app, &ctx, &mut outside, egui::pos2(composer.max.x - 42.0, composer.min.y + 16.0));
+    assert_eq!(app.chat.transcript().len(), 2, "the actual Send button records a turn");
+    assert_eq!(app.chat.transcript()[0].2, "ordinary send");
+    assert!(app.input.is_empty());
+    app.input = "/remember one rule".into();
+    app.send_current_input(&ctx);
+    assert_eq!(app.chat.transcript().len(), 4);
+    assert!(app.chat.memory().notes().contains("one rule"));
+}
+
 #[test]
 fn selected_local_runner_stopped_saves_message_and_reports_local_error() {
     let (_dir, mut app) = test_app();
@@ -35,7 +205,7 @@ mod loopback {
     use std::process::Command;
 
     #[derive(Clone, Copy)]
-    enum Reply { Good, Unready, Empty, Timeout, Redirect, Unprotected, TrimContext, Oversize, SmallSlot, BadCount, ZeroCount, CountUnavailable, BadProps }
+    enum Reply { Good, Structured, Unready, Empty, Timeout, Redirect, Unprotected, TrimContext, Oversize, SmallSlot, BadCount, ZeroCount, CountUnavailable, BadProps }
 
     fn read_request(stream: &mut TcpStream) -> (String, Vec<String>, String) {
         stream.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
@@ -78,6 +248,7 @@ mod loopback {
             app.chat.send(&format!("optional oversized old turn {}", "🌱".repeat(750)), "2026-12-23", None).unwrap();
             app.chat.send("most recent thread turn", "2026-12-23", None).unwrap();
         }
+        let ask = if matches!(reply, Reply::Structured) { BRIEF_LF } else { "local question" };
         let prior = app.chat.transcript();
         let notes_before = app.chat.memory().notes();
         let prior_len = prior.len();
@@ -137,7 +308,7 @@ mod loopback {
                     let doc: serde_json::Value = serde_json::from_str(&body).unwrap();
                     let system = doc["messages"][0]["content"].as_str().unwrap();
                     assert!(system.contains(&rules), "all required rules are present");
-                    assert_eq!(doc["messages"][1]["content"], "local question");
+                    assert_eq!(doc["messages"][1]["content"], ask);
                     assert_eq!(doc["max_tokens"], 1200);
                     assert_eq!(doc["messages"].as_array().unwrap().len(), 2);
                     assert_eq!(doc["stream"], false);
@@ -157,7 +328,7 @@ mod loopback {
                     // the ordinary rules are large in bytes but exactly fit the
                     // 4096 - 1200 input-token boundary in the Good fixture.
                     let n = match reply {
-                        Reply::Good => 2896,
+                        Reply::Good | Reply::Structured => 2896,
                         Reply::Oversize => 2897,
                         Reply::SmallSlot => 1000,
                         Reply::TrimContext if system.contains("optional oversized") => 3000,
@@ -173,7 +344,7 @@ mod loopback {
                     posts += 1;
                     let doc: serde_json::Value = serde_json::from_str(&body).unwrap();
                     assert_eq!(doc["model"], "ava-local");
-                    assert_eq!(doc["messages"][1]["content"], "local question");
+                    assert_eq!(doc["messages"][1]["content"], ask);
                     assert_eq!(doc["stream"], false);
                     if matches!(reply, Reply::TrimContext) {
                         let system = doc["messages"][0]["content"].as_str().unwrap();
@@ -185,7 +356,7 @@ mod loopback {
                         assert_eq!(counts, 1);
                     }
                     match reply {
-                        Reply::Good | Reply::TrimContext => response(&mut stream, "200 OK", r#"{"choices":[{"message":{"content":"local answer"}}]}"#, ""),
+                        Reply::Good | Reply::Structured | Reply::TrimContext => response(&mut stream, "200 OK", r#"{"choices":[{"message":{"content":"local answer"}}]}"#, ""),
                         Reply::Empty => response(&mut stream, "200 OK", r#"{"choices":[{"message":{"content":" "}}]}"#, ""),
                         Reply::Timeout => std::thread::sleep(Duration::from_millis(1400)),
                         _ => panic!("unready/unowned runner received prompt"),
@@ -202,14 +373,24 @@ mod loopback {
             }
             posts
         });
-        let ctx = egui::Context::default();
-        app.input = "local question".into();
-        app.send_current_input(&ctx);
+        let ctx = if matches!(reply, Reply::Structured) { composer_context() } else { egui::Context::default() };
+        if matches!(reply, Reply::Structured) {
+            let mut outside = String::new();
+            focus_composer(&mut app, &ctx, &mut outside);
+            composer_frame(&mut app, &ctx, &mut outside, vec![egui::Event::Paste(BRIEF.into())], egui::Modifiers::NONE);
+            enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+        } else {
+            app.input = ask.into();
+            app.send_current_input(&ctx);
+        }
         assert_eq!(app.chat.transcript().len(), prior_len + 1, "user turn saved before worker reply");
+        assert_eq!(app.chat.transcript()[prior_len].2, ask);
+        assert!(app.input.is_empty());
         assert!(app.pending.is_some(), "normal composer stays responsive");
         app.input = "another question".into();
         app.send_current_input(&ctx);
         assert_eq!(app.chat.transcript().len(), prior_len + 1, "pending blocks duplicate send");
+        assert_eq!(app.input, "another question", "pending retains the next draft");
         let deadline = Instant::now() + Duration::from_secs(6);
         while app.pending.is_some() && Instant::now() < deadline {
             app.poll_background(&ctx);
@@ -280,6 +461,13 @@ mod loopback {
     #[test]
     fn selected_local_composer_one_attributed_completion() {
         let (reply, posts) = exercise(Reply::Good);
+        assert_eq!(posts, 1);
+        assert_eq!(reply, "[local GGUF] local answer");
+    }
+
+    #[test]
+    fn r459_structured_composer_counts_and_sends_same_request_once() {
+        let (reply, posts) = exercise(Reply::Structured);
         assert_eq!(posts, 1);
         assert_eq!(reply, "[local GGUF] local answer");
     }

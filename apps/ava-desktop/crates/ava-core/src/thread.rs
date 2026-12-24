@@ -58,13 +58,39 @@ fn one_line(field: &str, value: &str) -> Result<(), String> {
 
 fn render(entry: &Entry) -> Result<String, String> {
     let line = serde_json::to_string(entry).map_err(|e| format!("thread: cannot render: {e}"))?;
-    for field in ["id", "day", "who", "role", "text"] {
-        // The JSON escapes newlines, so the rendered line is always one line;
-        // this checks the source fields for the error message.
-        let _ = field;
-    }
+    // serde_json escapes line endings in a text value. The physical journal
+    // record still occupies exactly one line.
     one_line("rendered record", &line)?;
     Ok(line)
+}
+
+// Escaping is only for the historical prompt representation, never the
+// journal or current model request. A quoted JSON record can preserve a brief
+// without turning its embedded lines into apparent roles or wrapper tags.
+fn history_markup(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for c in value.chars() {
+        match c {
+            '<' => out.push_str("\\u003c"),
+            '>' => out.push_str("\\u003e"),
+            '\r' => out.push_str("\\r"),
+            '\n' => out.push_str("\\n"),
+            '\u{0085}' => out.push_str("\\u0085"),
+            '\u{2028}' => out.push_str("\\u2028"),
+            '\u{2029}' => out.push_str("\\u2029"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+fn history_turn(who: &str, role: &str, text: &str) -> String {
+    if text.contains(['\r', '\n', '\u{0085}', '\u{2028}', '\u{2029}']) {
+        let record = serde_json::json!({"who": who, "role": role, "text": text});
+        format!("historical multiline turn (quoted JSON): {}", history_markup(&record.to_string()))
+    } else {
+        format!("{who}: {text}")
+    }
 }
 
 impl Thread {
@@ -138,8 +164,15 @@ impl Thread {
         if text.trim().is_empty() {
             return Err("thread: a turn needs words".into());
         }
-        for (field, value) in [("id", id), ("who", who), ("role", role), ("day", day), ("text", text)] {
+        for (field, value) in [("id", id), ("who", who), ("role", role), ("day", day)] {
             one_line(field, value)?;
+        }
+        // A native user brief may contain normalized LF inside the escaped
+        // JSON text. Metadata and assistant/watch turns remain one-line fields.
+        if role != "user" {
+            one_line("text", text)?;
+        } else if text.contains('\r') {
+            return Err("thread: user text must use LF line endings".into());
         }
         if self.has_turn(id) {
             return Err(format!("thread: turn {id} is already in the journal"));
@@ -207,11 +240,11 @@ impl Thread {
     pub fn prompt_lines(&self, keep: usize) -> Vec<String> {
         let mut out = Vec::new();
         if let Some(fold) = self.latest_fold() {
-            out.push(format!("earlier turns (summary): {fold}"));
+            out.push(format!("earlier turns (summary): {}", history_markup(fold)));
         }
         for entry in self.recent_turns(keep) {
-            if let Entry::Turn { who, text, .. } = entry {
-                out.push(format!("{who}: {text}"));
+            if let Entry::Turn { who, role, text, .. } = entry {
+                out.push(history_turn(who, role, text));
             }
         }
         out
@@ -407,10 +440,29 @@ mod tests {
     }
 
     #[test]
-    fn a_newline_is_refused_at_the_door() {
+    fn r459_user_brief_matches_shared_jsonl_fixture() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut t = journal(&dir);
+        let expected = include_str!("../tests/fixtures/r459-thread.jsonl");
+        let prior = expected.lines().next().unwrap().to_string() + "\n";
+        t.append_turn("user", "user", "2026-12-24", "old turn").unwrap();
+        assert_eq!(fs::read_to_string(t.path()).unwrap(), prior);
+        t.append_turn("user", "user", "2026-12-24", "brief café\n- first\n\n  let x = \"✓\";\nnext").unwrap();
+        assert_eq!(fs::read_to_string(t.path()).unwrap(), expected);
+        let reopened = Thread::open(t.path()).unwrap();
+        assert_eq!(reopened.entries(), t.entries());
+    }
+
+    #[test]
+    fn non_user_newlines_and_noncanonical_metadata_still_refused() {
         let dir = tempfile::tempdir().unwrap();
         let mut thread = journal(&dir);
-        assert!(thread.append_turn("user", "user", "2026-12-15", "one\ntwo").is_err());
+        assert!(thread.append_turn("ava", "assistant", "2026-12-15", "one\ntwo").is_err());
+        assert!(thread.append_turn("user", "user", "2026-12-15", "one\rtwo").is_err());
+        assert!(thread.append_turn("user\nother", "user", "2026-12-15", "one").is_err());
+        assert!(thread.append_turn_with_id("t-1\n2", "user", "user", "2026-12-15", "one").is_err());
+        assert!(thread.append_turn("user", "user", "2026-12-15\n", "one").is_err());
+        assert!(thread.append_turn("user", "user\n", "2026-12-15", "one").is_err());
         assert_eq!(thread.turns_count(), 0);
     }
 
