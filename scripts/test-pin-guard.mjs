@@ -11,11 +11,12 @@
    --------------------------------------------------------------------------- */
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { writeFixtureConsumers } from "./fixture-consumers.mjs";
 import { assertRevision, describePin, describePinLine, onRef, resolveCommit, resolveRemoteTarget } from "./pin-guard.mjs";
@@ -926,5 +927,102 @@ test("--at --back moves a pin backwards on purpose", () => {
     assert.equal(pinnedRevision(fixture.root), fixture.shas[1], "--back has to write the older commit");
   } finally {
     rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+/** A real sync CLI in a tiny local Git repo. No fixture reads or writes the
+ * moving family remote; the WASM/SDK files here are hash-only fixture bytes,
+ * not executable artifacts. */
+function shallowDistanceFixture(root) {
+  const seed = path.join(root, "seed");
+  const remote = path.join(root, "remote.git");
+  const shallow = path.join(root, "shallow");
+  const full = path.join(root, "full");
+  mkdirSync(seed);
+  const git = (cwd, ...args) => execFileSync("git", args, {
+    cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
+  const write = (file, contents) => {
+    const target = path.join(seed, file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, contents);
+  };
+  for (const name of ["sync-avante.mjs", "pin-guard.mjs", "sources.mjs"]) {
+    write("scripts/" + name, readFileSync(path.join(ROOT, "scripts", name)));
+  }
+  for (const file of ["package.json", "packages/avante-engine-sdk/package.json"]) {
+    write(file, '{"version":"1.0.0"}\n');
+  }
+  write("packages/avante-engine-sdk/src/index.js", "// fixture\n");
+  for (const file of ["crates/avante-engine/Cargo.toml", "crates/avante-runtime/Cargo.toml"]) {
+    write(file, 'version = "1.0.0"\n');
+  }
+  const wasm = Buffer.from("hash-only fixture");
+  for (const file of ["public/avante/avante_engine.wasm", "public/avante/pkg/avante_engine_bg.wasm", "public/avante/pkg/avante_engine.js"]) {
+    write(file, wasm);
+  }
+  write("public/avante/build.json", JSON.stringify({ sha256: createHash("sha256").update(wasm).digest("hex") }));
+  git(seed, "init", "--quiet");
+  git(seed, "add", ".");
+  git(seed, "commit", "-qm", "fixture engine");
+  execFileSync("git", ["init", "--quiet", "--bare", remote], { stdio: "ignore" });
+  git(seed, "remote", "add", "origin", remote);
+  git(seed, "push", "-q", "origin", "HEAD:master");
+  execFileSync("node", ["scripts/sync-avante.mjs", "--write"], { cwd: seed, stdio: "ignore" });
+  git(seed, "add", "avante.manifest.json");
+  git(seed, "commit", "-qm", "manifest");
+  const ancestor = git(seed, "rev-parse", "HEAD");
+  write("pin.txt", "pin\n");
+  git(seed, "add", ".");
+  git(seed, "commit", "-qm", "pin");
+  const pin = git(seed, "rev-parse", "HEAD");
+  git(seed, "push", "-q", "origin", "HEAD:master");
+  execFileSync("git", ["clone", "--quiet", "--depth=1", pathToFileURL(remote).href, shallow], { stdio: "ignore" });
+  assert.equal(git(shallow, "rev-parse", "--is-shallow-repository"), "true");
+  git(seed, "checkout", "--quiet", "-b", "side", ancestor);
+  write("side.txt", "side\n");
+  git(seed, "add", ".");
+  git(seed, "commit", "-qm", "side");
+  git(seed, "checkout", "--quiet", "master");
+  git(seed, "merge", "--no-ff", "-qm", "merge", "side");
+  const target = git(seed, "rev-parse", "HEAD");
+  git(seed, "push", "-q", "origin", "HEAD:master");
+  execFileSync("git", ["clone", "--quiet", remote, full], { stdio: "ignore" });
+  assert.equal(git(full, "rev-list", "--count", pin + ".." + target), "2");
+  return { shallow, full, pin, target, git };
+}
+
+test("R441: unknown shallow distance fails closed while full local history gives the exact distance", () => {
+  const root = fixtureDir("sync-shallow-distance-");
+  try {
+    const { shallow, full, pin, target, git } = shallowDistanceFixture(root);
+    const consumers = path.join(root, "consumers");
+    writeFixtureConsumers(consumers, pin);
+    const run = (workspace, limit) => {
+      try {
+        return { status: 0, stdout: execFileSync("node", ["scripts/sync-avante.mjs", "--check", "--json", "--root", consumers, "--max-behind", String(limit)], {
+          cwd: workspace, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+        }) };
+      } catch (error) {
+        return { status: error.status, stdout: String(error.stdout ?? ""), stderr: String(error.stderr ?? "") };
+      }
+    };
+    const uncertain = run(shallow, 25);
+    assert.equal(git(shallow, "rev-parse", "--is-shallow-repository"), "true");
+    assert.equal(git(shallow, "rev-parse", "FETCH_HEAD"), target, "actual CLI resolved the advancing local upstream");
+    assert.ok(Number(git(shallow, "rev-list", "--count", pin + ".." + target)) > 2,
+      "the shallow side history overcounts relative to the complete graph");
+    const known = run(full, 2);
+    assert.equal(known.status, 0, known.stderr);
+    assert.equal(JSON.parse(known.stdout).consumers.find((row) => row.id === "avanteesports").behind, 2);
+    const stale = run(full, 1);
+    assert.equal(stale.status, 1, "complete history still refuses a genuinely stale pin");
+    assert.equal(JSON.parse(stale.stdout).consumers.find((row) => row.id === "avanteesports").behind, 2);
+    assert.equal(uncertain.status, 1, "incomplete history is not permission to approve a supposedly current pin");
+    const summary = JSON.parse(uncertain.stdout);
+    assert.equal(summary.consumers.find((row) => row.id === "avanteesports").behind, null,
+      "the incomplete graph cannot yield a numeric distance");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
