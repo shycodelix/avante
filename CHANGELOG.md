@@ -372,6 +372,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f3a63a0)
 - rebuild the avante engine (c652e6f)
 - rebuild the avante engine (d91f250)
 - rebuild the avante engine (2d90eae)
@@ -1146,6 +1147,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-459 verified implementation and pending Mac smoke (4fedb08)
 - record R-459 composer and history fixes (f741642)
 - claim R-459 by hosanna (567285c)
 - queue R-459 native Ava composer input reliability (a39b135)
@@ -1755,4 +1757,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2401 commits scanned -->
+<!-- 2403 commits scanned -->
