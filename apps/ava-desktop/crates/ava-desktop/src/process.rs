@@ -887,7 +887,23 @@ pub fn perform_local_chat(call: &LocalChatCall) -> Result<String, String> {
     let doc: Value = response.json().map_err(|_| "local runner reply was not JSON".to_string())?;
     let content = doc["choices"][0]["message"]["content"].as_str().unwrap_or("").trim();
     if content.is_empty() { return Err("local runner returned no words".into()); }
+    // Explicit installed R448 proof only: compare actual server token usage
+    // with the count for the exact request; never print prompt, output or key.
+    if R448_PROOF.load(std::sync::atomic::Ordering::SeqCst) {
+        let used = doc["usage"]["prompt_tokens"].as_u64();
+        let generated = doc["usage"]["completion_tokens"].as_u64();
+        if used != last_tokens || !generated.is_some_and(|n| n > 0 && n <= ava_core::chat::LOCAL_OUTPUT_TOKENS as u64) {
+            return Err("R-448 real runner token usage did not match preflight".into());
+        }
+        println!("R-448 actual protected runner: slot={}, input_tokens={}, completion_tokens={}, one counted request", ctx, used.unwrap(), generated.unwrap());
+    }
     Ok(content.to_owned())
+}
+
+static R448_PROOF: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+#[cfg(target_os = "linux")]
+pub(crate) fn enable_real_smoke_receipt() {
+    R448_PROOF.store(true, std::sync::atomic::Ordering::SeqCst);
 }
 
 pub fn remote_offline() -> bool {

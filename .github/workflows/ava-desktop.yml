@@ -163,6 +163,8 @@ jobs:
           name: ava-desktop-linux
           path: artifact
       - name: Clean ubuntu:24.04 install, chat and isolated installed export
+        env:
+          R448_PROOF: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'r448/explicit-fixture-proof' && '1' || '0' }}
         run: |
           mkdir -p smoke-out
           container="ava-desktop-smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
@@ -184,6 +186,23 @@ jobs:
             -v "$PWD/smoke-out:/out" \
             -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" \
             "$image" bash -c "bash /scripts/smoke-export-linux.sh && bash /scripts/capture-ffmpeg-provenance.sh && bash /scripts/smoke-local-linux.sh"
+          # Deliberate R448 proof branch only: no weights acquired on master,
+          # ordinary PRs, or application startup. Fixture never enters package/artifacts.
+          if [ "$R448_PROOF" = 1 ]; then
+            docker run --rm --network none "$image" bash -c 'ava-desktop --help | grep -F -- --smoke-local-real || { echo "R-448 RED: installed real composer diagnostic missing"; exit 1; }'
+            fixture="$(mktemp -d)"
+            trap 'rm -rf "$fixture"; cleanup' EXIT
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-filesize 105454144 --max-time 180 \
+              'https://huggingface.co/lmstudio-community/SmolLM2-135M-Instruct-GGUF/resolve/bc0c9750aafd6018c0bf14262d2e6a58017bf500/SmolLM2-135M-Instruct-Q4_K_M.gguf' \
+              -o "$fixture/model.gguf"
+            test "$(stat -c %s "$fixture/model.gguf")" = 105454144
+            echo "bda484992f9655d22504b14e57985257fa6a86937c61f957cf99c10a3bcae169  $fixture/model.gguf" | sha256sum -c -
+            chmod 755 "$fixture"
+            chmod 444 "$fixture/model.gguf"
+            docker run --rm --network none -v "$fixture:/r448-model:ro" \
+              -v "$PWD/artifact:/artifact:ro" -v "$PWD/smoke-out:/out" \
+              -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" "$image" bash /scripts/smoke-local-real-linux.sh
+          fi
           # R-438: functional smoke is not a package/source receipt.
           test -s smoke-out/ffmpeg-provenance.json || { echo "R-438: installed FFmpeg provenance receipt missing"; exit 1; }
       - uses: actions/upload-artifact@v4
