@@ -72,6 +72,11 @@ source interval, both track lengths, unchanged source, and refused path escape
 and overwrite. This diagnostic is not a general media command or a release.
 The app does not resume or publish interrupted jobs automatically.
 
+The Linux CI artifact also contains the exact FFmpeg installed-binary receipt.
+The [publication gate](docs/BUILD.md#ffmpeg-publication-hold-linux-x86_64) keeps
+public distribution on hold pending matching source/build details, independently
+of the passing functional export smoke.
+
 To run the native media tests offline with the staged Linux resources,
 set `AVA_RESOURCE_DIR` to the absolute folder containing `bin/ffmpeg` and run
 `cargo test --offline -p ava-desktop -- --include-ignored --nocapture`.
