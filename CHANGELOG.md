@@ -350,6 +350,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (eb9ec1f)
 - rebuild the avante engine (dcfce13)
 - rebuild the avante engine (50466de)
 - rebuild the avante engine (79bc3ca)
@@ -1066,6 +1067,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-411 by hosanna (fc463b6)
 - claim R-428 Markdown chunk cap fix (39186cf)
 - close R-426 Telegram hard-split fix (d3a35f4)
 - close R-425 verified and queue hosted R-427 [skip ci] (afd5d66)
@@ -1579,4 +1581,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2189 commits scanned -->
+<!-- 2191 commits scanned -->
