@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("./dispatch-consumers.mjs", import.meta.url));
-const mock = "globalThis.fetch = async (url, init = {}) => { const fixture = JSON.parse(process.env.R425_FIXTURE); const path = String(url); if (init.method === 'POST') { console.log('MOCK_POST ' + path + ' ' + init.body); return new Response(null, { status: 204 }); } if (path.endsWith('/repos/shycodelix/shycodelix-site/commits/main')) return Response.json({ sha: fixture.head }); if (path.endsWith('/repos/shycodelix/avante/commits/master')) return Response.json({ sha: fixture.target }); if (path.endsWith('/engine.lock.json') && (path.includes('/' + fixture.head + '/') || path.includes('/main/'))) return Response.json(fixture.lock); if (path.endsWith('/public/avante/build.json') && path.includes('/' + fixture.head + '/')) return Response.json(fixture.stamp); throw new Error('Unexpected mocked fetch: ' + path); };";
+const mock = "globalThis.fetch = async (url, init = {}) => { const fixture = JSON.parse(process.env.R425_FIXTURE); const path = String(url); if (init.method === 'POST') { console.log('MOCK_POST ' + path + ' ' + init.body); return new Response(null, { status: 204 }); } if (path.endsWith('/repos/shycodelix/shycodelix-site/commits/main')) return Response.json({ sha: fixture.head }); if (path.endsWith('/repos/shycodelix/avante/commits/master')) return Response.json({ sha: fixture.target }); if (path.endsWith('/engine.lock.json') && (path.includes('/' + fixture.head + '/') || path.includes('/main/'))) return Response.json(fixture.lock); if (path.endsWith('/public/avante/build.json') && path.includes('/' + fixture.head + '/')) return Response.json(fixture.stamp); if (path.endsWith('/public/avante/avante_engine.wasm') && path.includes('/' + fixture.head + '/')) return new Response(Uint8Array.from(fixture.raw)); throw new Error('Unexpected mocked fetch: ' + path); };";
 
 test("R425 actual fanout CLI defers proven Shy metadata and reviews SDK source sync, without suppressing real changes or Esports", t => {
   const root = mkdtempSync(join(tmpdir(), "r425-"));
@@ -31,7 +31,10 @@ test("R425 actual fanout CLI defers proven Shy metadata and reviews SDK source s
   write("packages/avante-embedded/src/video-edit.js", "old");
   const manifest = { format: 1, artifacts: { raw: { sha256 } }, upstream: { repo: "shycodelix/avante", commit: "old" }, sdk: { path: "packages/avante-engine-sdk", sha256: "old", modules: ["video-edit"] } };
   write("avante.manifest.json", manifest);
-  write("packages/avante-embedded/embedded.manifest.json", { format: 1, files: { "src/video-edit.js": "old" } });
+  const digest = text => createHash("sha256").update(text).digest("hex");
+  write("ROADMAP_LEDGER.md", "old ledger");
+  write("packages/avante-embedded/docs/ROADMAP_LEDGER.md", "old ledger");
+  write("packages/avante-embedded/embedded.manifest.json", { format: 1, files: { "src/video-edit.js": "old", "docs/ROADMAP_LEDGER.md": digest("old ledger") } });
   const pin = commit("pin");
   write("packages/avante-engine-sdk/src/video-edit.js", "new");
   write("packages/avante-embedded/src/video-edit.js", "new");
@@ -39,11 +42,15 @@ test("R425 actual fanout CLI defers proven Shy metadata and reviews SDK source s
   write("scripts/test-ava-video-draft.mjs", "new");
   const sdk = commit("SDK code");
   write("avante.manifest.json", { ...manifest, upstream: { ...manifest.upstream, commit: sdk }, sdk: { ...manifest.sdk, sha256: "new" } });
-  write("packages/avante-embedded/embedded.manifest.json", { format: 1, files: { "src/video-edit.js": "new" } });
+  write("ROADMAP_LEDGER.md", "new ledger");
+  write("packages/avante-embedded/docs/ROADMAP_LEDGER.md", "new ledger");
+  write("packages/avante-embedded/embedded.manifest.json", { format: 1, files: { "src/video-edit.js": "new", "docs/ROADMAP_LEDGER.md": digest("new ledger") } });
   write("CHANGELOG.md", "notes");
   const target = commit("generated metadata");
   write("crates/avante-engine/src/lib.rs", "changed raw source");
   const rawChange = commit("source change");
+  write("docs/roadmap.md", "docs only");
+  const missedRaw = commit("docs-only after raw/pin drift");
   write("packages/avante-engine-sdk/src/video-edit.js", "third");
   write("LICENSE", "changed provenance");
   const provenance = commit("provenance");
@@ -53,10 +60,10 @@ test("R425 actual fanout CLI defers proven Shy metadata and reviews SDK source s
 
   const shim = join(root, "mock.mjs");
   writeFileSync(shim, mock); // untracked; no synthetic commit changes after this
-  function run({ before = pin, after = target, revision = pin, manual = false, only = "shycodelix-site", corrupt = false, missing = false } = {}) {
+  function run({ before = pin, after = target, revision = pin, manual = false, only = "shycodelix-site", corrupt = false, corruptRaw = false, missing = false } = {}) {
     // Consumer sources are deliberately DIFFERENT from upstream but agree with its own lock.
     const ownSources = "e357c43621b87250";
-    const fixture = { head: "a".repeat(40), target: after,
+    const fixture = { head: "a".repeat(40), target: after, raw: corruptRaw ? [0, 1, 2] : [...raw],
       lock: { revision, repository: "shycodelix/avante", artifact: { path: "public/avante/avante_engine.wasm", origin: "upstream", bytes: raw.length, sha256, sources: ownSources } },
       stamp: { ...stamp, origin: "upstream", sources: corrupt ? "f".repeat(16) : ownSources, upstream: { repository: "shycodelix/avante", revision } },
     };
@@ -69,14 +76,20 @@ test("R425 actual fanout CLI defers proven Shy metadata and reviews SDK source s
   const deferred = run();
   assert.equal(deferred.posts.length, 0);
   assert.match(deferred.text, /SDK source-sync review/);
-  assert.match(deferred.text, new RegExp(pin.slice(0, 12) + " -> " + target.slice(0, 12)));
+  assert.match(deferred.text, new RegExp(pin + " -> " + target));
+  assert.equal(run({ before: rawChange, after: missedRaw }).posts.length, 1, "docs-only push still catches an earlier missed raw release");
   for (const next of [rawChange, provenance, unknown]) {
     const changed = run({ after: next });
     assert.equal(changed.posts.length, 1);
     assert.match(changed.posts[0], /build-engine\.yml/);
   }
+  assert.equal(run({ revision: "b".repeat(40) }).posts.length, 0);
+  assert.match(run({ revision: "b".repeat(40) }).text, /review comparison/);
   assert.equal(run({ corrupt: true }).posts.length, 0);
   assert.match(run({ corrupt: true }).text, /review stamp mismatch/);
+  const corrupted = run({ corruptRaw: true });
+  assert.equal(corrupted.posts.length, 0);
+  assert.match(corrupted.text, /review stamp mismatch/);
   const newer = run({ revision: rawChange });
   assert.equal(newer.posts.length, 0);
   assert.match(newer.text, /newer pin; no rollback/);
