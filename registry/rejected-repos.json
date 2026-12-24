@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "note": "Licence-rejected projects. One shared machine-readable list read by scripts/check-rejected.mjs. No rejected project may enter vendor-repos.json, licenses.json or vendor/<id>, and its licence must stay refused by the licence allow-list.",
+  "rejections": [
+    {
+      "id": "fuzzyset",
+      "name": "Fuzzyset.js",
+      "repo": "https://github.com/Glench/fuzzyset.js",
+      "commit": "ef1b108d21a4201f6a28730fc710e6566a5e375c",
+      "version": "1.0.7",
+      "licence": "Prosperity-3.0.0",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "96cc9581b5f60630b9d40ff55393344ebdc96423ed60f973298696271b54df40",
+      "reason": "Prosperity Public License 3.0.0 is free only for noncommercial use; commercial use is only a 30-day trial and then needs a paid licence.",
+      "rows": ["R-272", "R-315"]
+    },
+    {
+      "id": "lygia",
+      "name": "lygia",
+      "repo": "https://github.com/patriciogonzalezvivo/lygia",
+      "commit": "5a0a52309830c71c67782699d0e92d73f28f42ef",
+      "licence": "Prosperity-3.0.0",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "07011ea2ef9819e2aa019dff343fcfcdb24d9826e42d25b6a71ac4e77910b926",
+      "reason": "Prosperity Public License 3.0.0 is free only for noncommercial use; commercial use is only a 30-day trial and then needs a paid licence.",
+      "rows": ["R-280"]
+    },
+    {
+      "id": "neat-log",
+      "name": "neat-log",
+      "repo": "https://github.com/neat-log/neat-log",
+      "commit": "a6392cc19ca38cba979c422ca7e8fe388d37f085",
+      "version": "3.1.0",
+      "licence": "Prosperity-1.0.0",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "e2124e4030ecf694b9b25ded25c5eb0e6256067543b1cc77387775c13a71acdd",
+      "reason": "Prosperity Public License 1.0.0 is free only for noncommercial use with a time-limited trial; commercial use needs a paid licence.",
+      "rows": ["R-288", "R-323"]
+    },
+    {
+      "id": "mimic-browser",
+      "name": "mimic-browser/runtime",
+      "repo": "https://github.com/mimic-browser/runtime",
+      "commit": "14b5448eef13d8ebf725f699eacdb9397345731f",
+      "licence": "Prosperity-3.0.0",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "b6cea7917009323906aefb4687d370a95bebaad85eedb1a55604236f055ef8de",
+      "reason": "Prosperity Public License 3.0.0 is source-available and noncommercial only; commercial use is only a 30-day trial and then needs a paid licence.",
+      "rows": ["R-297"]
+    },
+    {
+      "id": "cavecms",
+      "name": "cavecms",
+      "repo": "https://github.com/derricksiawor/cavecms",
+      "commit": "d38ec7dc5491445a163daf99f9000a75578a08ad",
+      "licence": "Prosperity-3.0.0",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "657483760bd02dddb00b7bbbfa42c4d268b3897d5edccdf4784dd2ce4eecede2",
+      "reason": "Prosperity Public License 3.0.0 is free only for noncommercial use with a 30-day commercial trial; commercial use needs a paid licence.",
+      "rows": ["R-306"]
+    },
+    {
+      "id": "silero-models",
+      "name": "Silero models",
+      "repo": "https://github.com/snakers4/silero-models",
+      "commit": "e382298387332f2bf461fe6eadfde99104611b0c",
+      "licence": "CC-BY-NC-SA-4.0",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "1349a4b6148492b44f629e64eed676612e234fe9a839e4f3b277c1482c8849f1",
+      "reason": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 has a NonCommercial term and forbids commercial use; no code or model was vendored.",
+      "rows": ["R-414"]
+    },
+    {
+      "id": "steer-tts",
+      "name": "SteerTTS",
+      "repo": "https://github.com/WhissleAI/steer-tts",
+      "commit": "9b3e297aa9a8289e60eb28e049113f23822db5e8",
+      "licence": "CC-BY-NC-4.0",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "5fa236154fbe88e7b813224d9400c0311951b900c1396448b7fa263bd7d4dcc5",
+      "reason": "Creative Commons Attribution-NonCommercial 4.0 plus Whissle terms: commercial use needs a separate written licence and generated audio is covered; no code or weights were vendored.",
+      "rows": ["R-417"]
+    }
+  ]
+}

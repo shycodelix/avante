@@ -14,6 +14,8 @@
    the thin node runner that actually calls a lane is `scripts/ava-image.mjs`.
    --------------------------------------------------------------------------- */
 
+import { isHttpUrl } from "./is-url-superb.js";
+
 /** Where the lane list lives, relative to the repo root. */
 export const IMAGE_LANES_PATH = "registry/image-lanes.json";
 
@@ -89,7 +91,7 @@ export function planImage({ prompt, doc, env = {} } = {}) {
 export function planImageEdit({ source, prompt, doc, env = {} } = {}) {
   const from = String(source || "").trim();
   if (!from) return { ok: false, line: NO_SOURCE_LINE };
-  const isLink = /^https?:\/\//i.test(from);
+  const isLink = isHttpUrl(from);
   const isFile = !isLink && /[^\s]/.test(from);
   if (!isLink && !isFile) return { ok: false, line: NO_SOURCE_LINE };
   const lane = readyLane(doc, env);

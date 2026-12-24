@@ -73501,6 +73501,37 @@
       },
       "count": 14,
       "bytes": 8080
+    },
+    {
+      "name": "is-url-superb",
+      "repo": "https://github.com/sindresorhus/is-url-superb",
+      "branch": "main",
+      "commit": "9a3d124e5513af792aa46174bf7ab17fcc10b91e",
+      "version": "6.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/is-url-superb",
+      "date": "2026-12-24",
+      "note": "Whole MIT is-url-superb repository at version 6.1.0 commit 9a3d124e5513af792aa46174bf7ab17fcc10b91e in vendor/is-url-superb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written image link check in image.js planImageEdit with validated URL checking (pass 56).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "74313e1ec78eb480bfa710df0384e664c32056d7ff44719b665f75a9e1fdfc5c",
+        ".github/workflows/main.yml": "62c301e9098317b8beae4b6029901964e2cc9a6f7a90290272c36b41cea1e36e",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "eb747dc6de2abce161d4f367e8c55b9651b4c9f50ea2a5ddbdbfb7fef3c46ec2",
+        "index.d.ts": "a87e5902fd92d16a80e0020ac03d6477bc2e7a6f5b0407a73aff6b7aa9e01d55",
+        "index.js": "194b7961d5718397b6a559a61f2065d6d7ffab5574afa9aa88fcae1bcdd91be0",
+        "index.test-d.ts": "98287d655fd8aeaf4b7f4a80a0873023d861e2af83034dd54d97a0065789d5e4",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "64444063802cbe91672633eae2b83efaef418ab8311e1cc95684eb5213a10f63",
+        "readme.md": "9e9f6d848c06ce7816a382e89eded1bf3531b3d1f4b0e73d4ed9fc0691763fa1",
+        "test.js": "d816a6268c75db707c3fdfa81acd24e0d671f0e58d59b473bf03dd8144c866e9"
+      },
+      "count": 14,
+      "bytes": 6044
     }
   ]
 }

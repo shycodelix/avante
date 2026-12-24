@@ -156,8 +156,8 @@ test("licence gate: links 92–109 exact metadata, permissive whole trees and id
 
 test("whole vendor trees: 51 repos, manifests, licences, notices and non-commercial weights excluded", () => {
   validateVendorRegistry(vendorRegistry);
-  assert.equal(vendorRegistry.repos.length, 92);
-  assert.equal(licences.entries.length, 140);
+  assert.equal(vendorRegistry.repos.length, 93);
+  assert.equal(licences.entries.length, 141);
   assert.ok(!licences.entries.some((entry) => entry.id === "helio-sequencer"));
   const notices = readFileSync(join(ROOT, "THIRD_PARTY_NOTICES.md"), "utf8");
   const doc = readFileSync(join(ROOT, "docs/absorb-webdesign.md"), "utf8");

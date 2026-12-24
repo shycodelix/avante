@@ -2048,6 +2048,21 @@
       "paths": [
         "vendor/strip-final-newline/"
       ]
+    },
+    {
+      "id": "is-url-superb",
+      "name": "is-url-superb 6.1.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/is-url-superb/blob/9a3d124e5513af792aa46174bf7ab17fcc10b91e/license",
+      "source": "https://github.com/sindresorhus/is-url-superb",
+      "copyright": "Sindre Sorhus",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT is-url-superb repository at version 6.1.0 commit 9a3d124e5513af792aa46174bf7ab17fcc10b91e in vendor/is-url-superb with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written image link check in image.js planImageEdit with validated URL checking (pass 56).",
+      "paths": [
+        "vendor/is-url-superb/"
+      ]
     }
   ]
 }
