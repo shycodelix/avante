@@ -13,6 +13,7 @@
    --------------------------------------------------------------------------- */
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
+import { redactEmails } from "./email-regex.js";
 import { appendRule } from "./rules-file.js";
 import { buildIndex, queryIndex, utf8Length } from "./recall.js";
 import { cutTextAt } from "./text-cut.js";
@@ -22,10 +23,8 @@ export const LESSON_FIELD_CAP = 240;
 export const LESSON_BLOCK_CAP = 1024;
 export const LESSON_BLOCK_LIMIT = 8;
 
-const LESSON_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-
 export function redactLessonText(text = "", secrets = []) {
-  return scrubSecrets(String(text ?? "").replace(/\s+/g, " ").trim(), secrets).replace(LESSON_EMAIL_RE, "[redacted]");
+  return redactEmails(scrubSecrets(String(text ?? "").replace(/\s+/g, " ").trim(), secrets));
 }
 
 const cleanField = (value, secrets, cap = LESSON_FIELD_CAP) => {

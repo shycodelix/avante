@@ -825,6 +825,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Whole ISC earcut repository at commit 90f0e763296627bc61213999a7595b5ee0492144 in vendor/earcut with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file from it enters or mixes with Avante MIT source. Deterministic polygon triangulation adapter for Kanda (R-262/R-264).
 
+### email-regex 6.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/email-regex/blob/0967de8c7ebf27f30fa332fc251a9d2e00ba504b/license
+- Source: https://github.com/sindresorhus/email-regex
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT email-regex repository at version 6.1.0 commit 0967de8c7ebf27f30fa332fc251a9d2e00ba504b in vendor/email-regex with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written email redaction patterns in feeds.js, ava-index.js, lessons.js and night-runner.js (pass 58).
+
 ### eracle/OpenOutreach
 
 - Licence: Apache-2.0

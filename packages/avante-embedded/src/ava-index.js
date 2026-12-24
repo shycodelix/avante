@@ -14,6 +14,7 @@
    --------------------------------------------------------------------------- */
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
+import { redactEmails } from "./email-regex.js";
 import { digest, tokens, utf8Length } from "./recall.js";
 import { parseLessons, staleAt, verificationOf } from "./knowledge.js";
 import { approvedFeeds } from "./feeds.js";
@@ -125,8 +126,7 @@ export function chunkMarkdown(text = "", { cap = INDEX_DOC_CAP } = {}) {
   return chunks;
 }
 
-const INDEX_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const cleanText = (text, secrets) => scrubSecrets(String(text ?? ""), secrets).replace(INDEX_EMAIL_RE, "[redacted]");
+const cleanText = (text, secrets) => redactEmails(scrubSecrets(String(text ?? ""), secrets));
 
 function pushDoc(out, seen, { kind, source, title, text, day = "", verification = "", proof = "", license = "", status = "", appliesTo = "" }, secrets = []) {
   const safeText = cleanText(text, secrets);

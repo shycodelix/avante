@@ -24,6 +24,7 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { redactEmails } from "./email-regex.js";
 import { slugifySlug } from "./slugify.js";
 import { cutTextAt } from "./text-cut.js";
 
@@ -130,13 +131,12 @@ export function isRoadmapRunMinute(nowMs = Date.now()) {
 
 /* ----------------------------- mining ----------------------------- */
 
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const INSTRUCTION_RE =
   /(?:\b(?:ignore|disregard|forget|override)\b[^\n]{0,40}\b(?:previous|prior|all|earlier|your)\b[^\n]{0,20}\b(?:instructions?|prompts?|rules?)\b|(?:^|\n)\s*(?:system|assistant)\s*:|<tool_call\b|<\/?function\s*=|\[INST\]|you are now\b)/i;
 
 /** Redact keys, tokens, passwords, card numbers and emails before text leaves. */
 export function redactForNight(text) {
-  return scrubSecrets(String(text ?? ""), []).replace(EMAIL_RE, "[redacted]");
+  return redactEmails(scrubSecrets(String(text ?? ""), []));
 }
 
 export function isInstructionLike(text) {

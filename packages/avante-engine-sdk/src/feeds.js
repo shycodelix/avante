@@ -16,6 +16,7 @@
    --------------------------------------------------------------------------- */
 
 import { containsSecret, scrubSecrets } from "./ava-secrets.js";
+import { redactEmails } from "./email-regex.js";
 import { collapseWhitespace } from "./collapse-white-space.js";
 import { cutTextAt } from "./text-cut.js";
 import { digest } from "./recall.js";
@@ -30,13 +31,12 @@ export const FEED_SURFACES = Object.freeze(["telegram", "desktop", "cli", "api"]
 export const FEED_TEXT_CAP = 8000;
 export const FEED_SUMMARY_CAP = 160;
 
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const INSTRUCTION_RE =
   /(?:\b(?:ignore|disregard|forget|override)\b[^\n]{0,40}\b(?:previous|prior|all|earlier|your)\b[^\n]{0,20}\b(?:instructions?|prompts?|rules?)\b|(?:^|\n)\s*(?:system|assistant)\s*:|<tool_call\b|<\/?function\s*=|\[INST\]|you are now\b)/i;
 
 /** Scrub secrets from one feed field; known values are scrubbed too. */
 export function redactFeedText(text = "", secrets = []) {
-  return scrubSecrets(String(text ?? ""), secrets).replace(EMAIL_RE, "[redacted]");
+  return redactEmails(scrubSecrets(String(text ?? ""), secrets));
 }
 
 export function isInstructionLike(text = "") {

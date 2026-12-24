@@ -73564,6 +73564,36 @@
       },
       "count": 15,
       "bytes": 7022
+    },
+    {
+      "name": "email-regex",
+      "repo": "https://github.com/sindresorhus/email-regex",
+      "branch": "main",
+      "commit": "0967de8c7ebf27f30fa332fc251a9d2e00ba504b",
+      "version": "6.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/email-regex",
+      "date": "2026-12-24",
+      "note": "Whole MIT email-regex repository at version 6.1.0 commit 0967de8c7ebf27f30fa332fc251a9d2e00ba504b in vendor/email-regex with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written email redaction patterns in feeds.js, ava-index.js, lessons.js and night-runner.js (pass 58).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/workflows/main.yml": "b15324485a2f3ff4a3295a59bdc536c4e16d696594b0af7428c5d19731a5c323",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "c4547c0d984d2bc5c3a730e538aea49b5ef03050336f1b6c6e5f22b2df5b3ee3",
+        "index.d.ts": "383b08e1b31663c0ba7245b3cf2445822b09901dd95e0f324e6e1a359cfbb3d3",
+        "index.js": "e87864fb7346a1939c2e1dd9b1714d15615049e8b51a392d1802d2604fbb3318",
+        "index.test-d.ts": "a332f6bdd1fd44a197bc2e4c8001a67929def01803e7da9ced4335eb62ed180f",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "aa8cadc50dd394659d6d423bca9ee3b42456d9d797702fbe09642bc75048b9cd",
+        "readme.md": "36c470658247bfcb25dac843a2e7f2f774a6d70375f029c53de062cdfbe96d18",
+        "test.js": "113866d313f07c0f90b2452e15e82b38fc95f5b895013ff468f20bfb2c98b64c"
+      },
+      "count": 13,
+      "bytes": 13633
     }
   ]
 }
