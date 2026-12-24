@@ -177,6 +177,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- ground creator briefs in effective source window (e472300)
 - preserve normalized Ava caption text at zero-width breaks (4dcd8f2)
 - reject uncertain millisecond ties and missing persisted binding (2ddc1a7)
 - reject rounded draft boundaries and preserve source-bound history (33b9efe)
