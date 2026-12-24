@@ -369,6 +369,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (0fd2f76)
 - rebuild the avante engine (13b598d)
 - rebuild the avante engine (dfff7ad)
 - rebuild the avante engine (7910aea)
@@ -1542,6 +1543,11 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- compare exact candidate system library names without regex escaping (92a6c4d)
+- retain source build diagnostics on failed candidate gates (2f712f9)
+- select Ubuntu 24.04 only for explicit R445 source proof (1d58b05)
+- build isolated source-pinned FFmpeg candidate and verify installed export (fb1528a)
+- require isolated source FFmpeg candidate evidence R-445 (664c686)
 - prove installed offline GGUF inference (R-448) (4aa7944)
 - exercise actual bundled GGUF runner with pinned isolated fixture R-448 (027c7ec)
 - require real installed GGUF composer on opt-in R448 proof branch (50a09ba)
@@ -1735,4 +1741,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2378 commits scanned -->
+<!-- 2385 commits scanned -->
