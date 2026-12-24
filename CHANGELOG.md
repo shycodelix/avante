@@ -1167,6 +1167,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- refresh R469 against canonical master (a8b3813)
 - regenerate R469 release notes (5b2493b)
 - queue Room 03 and nostalgic Seoul art pilot (0c92479)
 - queue Lauren Tan evidence-driven engineering pilots (727a2ed)
@@ -1803,4 +1804,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2452 commits scanned -->
+<!-- 2454 commits scanned -->
