@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-24T18:42Z — R-469 completed, integrated CLI and Engine CI verified — last commit `10af48a1`
+- `hosanna` — last seen 2026-12-24T18:43Z — R-478 character-first visual pilot claimed — last commit `91a6c966`
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
@@ -2238,7 +2238,9 @@ Andy Dec25 02:12 Manila explicitly wants character first (R478), penthouse next 
 
 Studio is Room 03; Primary suite bedroom stays unchanged. Character first (R478), then R476/R477 studio and penthouse until polished, R348/R464/R473 and applicable baseline, then R479 deterministic Engine topology and diagnostic map, R465 connected lobby/street, R466 every designated establishment playable and R480 population and traffic. No facade pretending to be a shop. No claim of generated playable city until actual runtime and world tests pass. Existing R230 seeds and world-absorb are reusable primitive metadata/sector graph only, not built city. Fictional original Seoul/Euljiro setting and no copies of copyrighted maps/assets or paid tools; preserve previous Lantern Lane.
 
-## R-478 — Polish Adam-inspired playable protagonist in PS2-era cinematic realism first (pending; Kanda)
+## R-478 — Polish Adam-inspired playable protagonist in PS2-era cinematic realism first (claimed by Hosanna; Kanda)
+
+Claim hosanna r478-20261225 2026-12-24T18:43Z.
 
 Direct Andy Dec25 02:12 Manila character FIRST, then studio Room03/penthouse, then Seoul. Exact Shy 9dac7133a46b6edd5bee823b7e6358a49b095a9e already includes hand-authored likeness with curls/fringe, eyes, nose hoop and collar, documented self portrait refs public Shy /photos/main.jpg and existing docs archive angles; use them only as user-authorized shape/hair/appearance reference, no raw photos republished or face-scan claim, no unrelated faces. CC0 Grab3D runner-casual-male rig char1/Head/Hips with real walk/run, original sculpt attaches to head, engine passes AVATAR.height 1.79m. Preserve skeleton, weight/UV attributes, skin, collar, body proportions, camera modes, rest/sit/lie/carry/inspect visibility, xz/yaw/solver/collider. Original PS2-inspired visual style: recognizable head and hair silhouette, simple realistic outfit, textured material colors, less fiddly microgeometry, no flat toy look, logos or forced screen resolution downgrade. Reuse existing original geometry and CC0 reference rig; do not remake unnecessary parts. Actual existing test-skyhouse-portrait checks four head meshes, 75–95k close triangles, <20k chase, at least 40% body chase reduction and same skeleton. Pilot a reversible narrow style choice; compare same original baseline and candidate front/three-quarter/profile/full-body at actual 390/1440, fixed lighting, idle/walk/run and carry/rest/return using real browser; no physics/camera change, shader/geometry budgets and texture requests/draw/triangles/RAF p95 measured. Prove existing controls/collision/interactions unchanged, finite geometry and disposal, no paid tools/new service. Do not claim verified real-device FPS or exact photoreal likeness. Exact CI/READY production if opt-in deployed, no speed claim without numbers. Then R476/R477 penthouse, not exterior.
 
