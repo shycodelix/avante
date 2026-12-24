@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-24T16:18Z — R-422 free fallback verified and live; mock provider proof only — last commit `a1e655b5`
+- `hosanna` — last seen 2026-12-24T16:20Z — R-330 reclaim release verification for penthouse-first Seoul sequence — last commit `3200ac27`
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
@@ -1688,7 +1688,9 @@ R-262..R-269 engine work landed in `84de70dce`. The earcut adapter changed the S
 - **R-327 — Avante Esports team record title id label.** `TeamRecordStrip` takes optional `titleId`; heading and aria label include the trimmed supplied title id without derived numbers or a new data source. Fixture tests 6/6 and typecheck pass. Feature `db8a3671954b259d899e372448a6716cb3e6ff6b` (2 files +21 −2). First CI run 51248881701 failed only on an external GitHub API rate limit (403); hand pin commit `3eeb649f4733e4103286e4110c22a132af76c2b4` CI run 51252768344 job 158315897935 green.
 - **R-329 — Pins, CI and remote checks.** Engine green source `2147ee477c3b0beaeacc2537b7d4e8b5497c2bd1`: Avante Engine run 51251348047 build job 158311251692 success, notify job 158313088960 success, ci run 51251348022 success; auto rebuild `439541a8f` upstream `2147ee477` raw sha `d9ae636c568ffbc71fae4b56082a6d7da4ad0e64b98cf71e3d5315aec46e4592`. The bot did not move pins; both were hand-moved after green to `2147ee477`: site lock and build stamp `41d29fae15b6f5d92d053f2c28dd746ca9007005` and esports lock `3eeb649f4733e4103286e4110c22a132af76c2b4`. Remote proof: site `check:avante:drift --strict --json` exit 0 with `drifted false`, lock and upstream manifest `2147ee477`, artifact sha `d9ae636c` matches, esports consumer `2147ee477`, problems `[]`; esports `check:engine --remote` exit 0 pinned `2147ee477`, newest green #926; esports CI run 51252768344 job 158315897935 green. Guard fix `2147ee477` raised the knowledge ledger read cap so `ROADMAP_LEDGER.md` stays indexed past 400 KB and `ROADMAP_LEDGER.md#R-172` stays first; `test-rain-block` 8/8, before it returned `docs/roadmap.md#429c16ef`.
 
-## R-330 — Load Kanda’s private penthouse models on first use (pending; secondary, draft retained)
+## R-330 — Load Kanda’s private penthouse models on first use (claimed by Hosanna; penthouse first, existing draft)
+
+Claim hosanna r330-release-20261225 2026-12-24T16:20Z.
 
 Pending; claim released without completion. Paused by Adam’s 2026-12-23 18:24 Manila priority change: Ava and Avante Engine first, Kanda second, functional bot target Dec 31. Preserve Shy draft #84 head `a5ad71727050be40b3714d7ab5bbe112b629c9b4`; exact CI 51271631300 and WASM 51271622270 passed, real browser 390/1440 cold tests passed, Vercel exact preview rate-limited. Resume with a new durable claim, current-main integration, exact required checks/READY preview and production verification; never mark complete from CI alone. No deployment or second implementation yet. Baseline Shy `41d29fae15b6f5d92d053f2c28dd746ca9007005`: one idle foyer update drains all six room sets through two slots; three closed private room models total 872,480 raw bytes, not measured transfer. Defer bedroom, bath and Room 07 studio model requests until actual door-open intent or initial occupancy; do not change camera visibility, room geometry, assets, collision, input or R-208. Keep two slots, dedup and priority for occupied or opened rooms, direct Studio entry, failure/late disposal, bedroom fallback and PC. Prove fail-before/pass-after with a controlled loader and cold 390/1440 request traces plus matched after-load screenshots; check focus and route/interaction invariants. Report measured request counts, no device FPS or speed claim without evidence. No new dependencies or spend.
 
