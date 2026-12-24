@@ -407,6 +407,20 @@ mod tests {
     }
 
     #[test]
+    fn r459_user_brief_matches_shared_jsonl_fixture() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut t = journal(&dir);
+        let expected = include_str!("../tests/fixtures/r459-thread.jsonl");
+        let prior = expected.lines().next().unwrap().to_string() + "\n";
+        t.append_turn("user", "user", "2026-12-24", "old turn").unwrap();
+        assert_eq!(fs::read_to_string(t.path()).unwrap(), prior);
+        t.append_turn("user", "user", "2026-12-24", "brief café\n- first\n\n  let x = \"✓\";\nnext").unwrap();
+        assert_eq!(fs::read_to_string(t.path()).unwrap(), expected);
+        let reopened = Thread::open(t.path()).unwrap();
+        assert_eq!(reopened.entries(), t.entries());
+    }
+
+    #[test]
     fn a_newline_is_refused_at_the_door() {
         let dir = tempfile::tempdir().unwrap();
         let mut thread = journal(&dir);

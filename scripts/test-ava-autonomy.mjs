@@ -1892,3 +1892,14 @@ test("the numbers, measured on the real thread", () => {
   for (const line of kept) assert.ok(checkpointText(folded).includes(line), `the real thread's fact survived: ${line.slice(0, 60)}`);
   assert.equal(checkpointText(folded), checkpointText(compact(folded, { keep: 1 })), "twice on the real thread is the same summary");
 });
+
+
+test("R-459 JS reader keeps the native Rust multiline journal record whole", () => {
+  const journal = readFileSync("apps/ava-desktop/crates/ava-core/tests/fixtures/r459-thread.jsonl", "utf8");
+  const expected = "brief café\n- first\n\n  let x = \"✓\";\nnext";
+  assert.equal(threadLines(journal).length, 2);
+  assert.equal(readBack(journal).length, 2);
+  assert.equal(readBack(journal)[1].text, expected);
+  assert.equal(tailTurns(journal, 1).turns[0].text, expected);
+  assert.equal(promptThread(journal).turns[1].text, expected);
+});

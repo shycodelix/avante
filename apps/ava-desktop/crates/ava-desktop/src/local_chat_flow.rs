@@ -13,6 +13,125 @@ fn test_app() -> (tempfile::TempDir, AvaApp) {
     (dir, app)
 }
 
+const BRIEF: &str = "brief café\r\n- first\n\n  let x = \"✓\";\rnext";
+const BRIEF_LF: &str = "brief café\n- first\n\n  let x = \"✓\";\nnext";
+
+fn composer_frame(
+    app: &mut AvaApp,
+    ctx: &egui::Context,
+    outside: &mut String,
+    events: Vec<egui::Event>,
+    modifiers: egui::Modifiers,
+) -> (egui::Rect, egui::Rect) {
+    let mut rects = (egui::Rect::NOTHING, egui::Rect::NOTHING);
+    let _ = ctx.run(egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 400.0))),
+        modifiers,
+        events,
+        ..Default::default()
+    }, |ctx| {
+        egui::CentralPanel::default().show(ctx, |ui| {
+            rects.0 = ui.add(egui::TextEdit::singleline(outside).desired_width(120.0)).rect;
+            rects.1 = ui.available_rect_before_wrap();
+            app.ui_composer(ui);
+        });
+    });
+    rects
+}
+
+fn click_composer_frame(app: &mut AvaApp, ctx: &egui::Context, outside: &mut String, pos: egui::Pos2) {
+    for pressed in [true, false] {
+        composer_frame(app, ctx, outside, vec![
+            egui::Event::PointerMoved(pos),
+            egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE },
+        ], egui::Modifiers::NONE);
+    }
+}
+
+fn enter_composer_frame(app: &mut AvaApp, ctx: &egui::Context, outside: &mut String, modifiers: egui::Modifiers) {
+    for pressed in [true, false] {
+        composer_frame(app, ctx, outside, vec![egui::Event::Key {
+            key: egui::Key::Enter, physical_key: None, pressed, repeat: false, modifiers,
+        }], modifiers);
+    }
+}
+
+fn focus_composer(app: &mut AvaApp, ctx: &egui::Context, outside: &mut String) -> egui::Rect {
+    let (other, composer) = composer_frame(app, ctx, outside, vec![], egui::Modifiers::NONE);
+    click_composer_frame(app, ctx, outside, composer.min + egui::vec2(20.0, 12.0));
+    assert!(ctx.memory(|m| m.focused()).is_some(), "the actual text edit has focus");
+    other
+}
+
+fn composer_context() -> egui::Context {
+    let ctx = egui::Context::default();
+    install_fonts(&ctx);
+    apply_theme(&ctx);
+    ctx
+}
+
+#[test]
+fn r459_focused_enter_submits_exactly_once() {
+    let (_dir, mut app) = test_app();
+    let ctx = composer_context();
+    let mut outside = String::new();
+    focus_composer(&mut app, &ctx, &mut outside);
+    composer_frame(&mut app, &ctx, &mut outside, vec![egui::Event::Paste("one question".into())], egui::Modifiers::NONE);
+    assert_eq!(app.input, "one question", "actual Paste reaches the composer");
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+    assert_eq!(app.chat.transcript().len(), 2, "focused Enter records one user turn and one local stopped reply");
+    assert_eq!(app.chat.transcript()[0].2, "one question");
+    assert!(app.input.is_empty());
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+    assert_eq!(app.chat.transcript().len(), 2);
+}
+
+#[test]
+fn r459_structured_paste_shift_enter_and_reopen() {
+    let (_dir, mut app) = test_app();
+    app.chat.send("old", "2026-12-24", None).unwrap();
+    let journal = app.paths.thread_file();
+    let prefix = std::fs::read(&journal).unwrap();
+    let ctx = composer_context();
+    let mut outside = String::new();
+    let other = focus_composer(&mut app, &ctx, &mut outside);
+    composer_frame(&mut app, &ctx, &mut outside, vec![egui::Event::Paste(BRIEF.into())], egui::Modifiers::NONE);
+    assert_eq!(app.input.replace("\r\n", "\n").replace('\r', "\n"), BRIEF_LF, "Paste does not flatten paragraphs");
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::SHIFT);
+    composer_frame(&mut app, &ctx, &mut outside, vec![egui::Event::Text("end".into())], egui::Modifiers::NONE);
+    let expected = format!("{BRIEF_LF}\nend");
+    assert_eq!(app.chat.transcript().len(), 2, "Shift+Enter edits rather than sends");
+    click_composer_frame(&mut app, &ctx, &mut outside, other.center());
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+    assert_eq!(app.chat.transcript().len(), 2, "Enter in another widget must not send");
+    assert_eq!(app.input.replace("\r\n", "\n").replace('\r', "\n"), expected);
+    focus_composer(&mut app, &ctx, &mut outside);
+    enter_composer_frame(&mut app, &ctx, &mut outside, egui::Modifiers::NONE);
+    let turns = app.chat.transcript();
+    assert_eq!(turns.len(), 4);
+    assert_eq!(turns[2].2, expected);
+    assert!(app.input.is_empty());
+    let bytes = std::fs::read(&journal).unwrap();
+    assert!(bytes.starts_with(&prefix));
+    assert_eq!(bytes[prefix.len()..].iter().filter(|&&b| b == b'\n').count(), 2, "one physical JSONL record per turn");
+    let reopened = ChatEngine::open_with_rules(app.paths.clone(), None).unwrap();
+    assert_eq!(reopened.transcript(), turns);
+}
+
+#[test]
+fn r459_rejected_preacceptance_keeps_the_draft() {
+    let (_dir, mut app) = test_app();
+    app.chat = ChatEngine::open_with_rules(app.paths.clone(), None).unwrap();
+    // A directory at the journal path guarantees a pre-acceptance write failure
+    // without relying on permissions of the runner's operating system.
+    std::fs::create_dir_all(app.paths.thread_file()).unwrap();
+    app.input = "retry this draft".into();
+    app.send_current_input(&egui::Context::default());
+    assert_eq!(app.input, "retry this draft");
+    assert!(app.chat.transcript().is_empty());
+    assert!(app.pending.is_none());
+}
+
 #[test]
 fn selected_local_runner_stopped_saves_message_and_reports_local_error() {
     let (_dir, mut app) = test_app();
