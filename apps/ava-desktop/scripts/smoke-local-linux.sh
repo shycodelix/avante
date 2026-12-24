@@ -25,7 +25,8 @@ cat "$OUT/local-mock.log"
 grep -Fxq 'R-439: installed protected MOCK composer passed; no real GGUF inference' "$OUT/local-mock.log"
 after="$(find /home/tester -mindepth 1 | sort)"
 outside="$(comm -13 <(printf '%s\n' "$before") <(printf '%s\n' "$after") | grep -vE '^/home/tester/local-smoke(/|$)' || true)"
-test -z "$outside" || { echo "R-439: unexpected new home paths"; exit 1; }
+removed="$(comm -23 <(printf '%s\n' "$before") <(printf '%s\n' "$after"))"
+test -z "$outside" && test -z "$removed" || { echo "R-439: unexpected new or removed home paths"; exit 1; }
 after_hash="$(find /home/tester -path /home/tester/local-smoke -prune -o -type f -print0 | sort -z | xargs -0 -r sha256sum)"
 test "$before_hash" = "$after_hash" || { echo "R-439: existing home files changed"; exit 1; }
 echo "R-439: outside-home-scope writes=0; packaged model weights=0; network=loopback only"

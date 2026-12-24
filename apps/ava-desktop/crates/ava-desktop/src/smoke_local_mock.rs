@@ -27,7 +27,7 @@ pub(crate) fn run(data: UserPaths, res: Resources) -> Result<(), String> {
     let report = process::doctor(&res, &data);
     if !report.ok { return Err("installed doctor failed".into()); }
     let runner = report.checks.iter().find(|check| check.key == "run:local-runner" && check.ok
-        && check.path == "/usr/lib/ava-desktop/resources/bin/llama-server")
+        && check.path == "/usr/lib/ava-desktop/resources/bin/llama-server" && !check.detail.trim().is_empty())
         .ok_or("installed runner identity/version check missing")?;
     println!("R-439: manifest-verified installed runner version probe: {}", runner.detail);
     // Open without smoke_text: that forces journal-only behavior. AVA_OFFLINE
@@ -100,7 +100,7 @@ pub(crate) fn run(data: UserPaths, res: Resources) -> Result<(), String> {
         || !disk.contains("local runner stopped check") || disk.contains("duplicate while pending") {
         return Err("normal composer thread proof missing or duplicate recorded".into());
     }
-    println!("R-439: exact counted body matched one generation; stopped runner no fallback; persisted model settings unchanged");
+    println!("R-439: mocked token count and byte-identical counted request matched one mock completion; stopped runner no fallback; persisted model settings unchanged");
     println!("R-439: installed protected MOCK composer passed; no real GGUF inference");
     Ok(())
 }

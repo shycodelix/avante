@@ -111,6 +111,9 @@ pub(crate) fn start(data: &UserPaths, rules: String) -> Result<(LocalRunner, Joi
     let child = Command::new("/bin/sleep").arg("20").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
         .spawn().map_err(|_| "mock child failed")?;
     let server_key = key.clone();
-    let fixture = std::thread::spawn(move || serve(listener, server_key, rules));
-    Ok((LocalRunner { child: Some(child), port, key, _key_file: key_file, timeout: Duration::from_secs(3) }, fixture))
+    let runner = LocalRunner { child: Some(child), port, key, _key_file: key_file, timeout: Duration::from_secs(3) };
+    // On thread creation failure the runner is dropped and its child stopped.
+    let fixture = std::thread::Builder::new().spawn(move || serve(listener, server_key, rules))
+        .map_err(|_| "mock thread failed")?;
+    Ok((runner, fixture))
 }
