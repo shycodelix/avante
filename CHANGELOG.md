@@ -365,6 +365,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (3e58989)
 - rebuild the avante engine (d1d8809)
 - rebuild the avante engine (849575f)
 - rebuild the avante engine (f597523)
@@ -1507,6 +1508,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- verify installed local composer with protected mock (R-439) (adc1f01)
+- tighten mock cleanup and outside-fixture path evidence (f232129)
+- exercise packaged local composer with bounded isolated mock R-439 (c78c987)
+- require installed protected local composer proof R-439 (6787cb6)
 - keep family pin smoke on frozen local fixtures (R-441) (8d19c09)
 - isolate legacy pin write fixtures in their own repos (659764b)
 - assert shallow refusal before full-history controls (59df40d)
@@ -1693,4 +1698,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2331 commits scanned -->
+<!-- 2336 commits scanned -->
