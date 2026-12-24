@@ -23,6 +23,8 @@
        are written in this file.
    --------------------------------------------------------------------------- */
 
+import { cutTextAt } from "./text-cut.js";
+
 export const ARTIFACT_KINDS = Object.freeze(["doc", "slides", "sheet", "dashboard", "whiteboard", "design", "image"]);
 export const ARTIFACT_FORMATS = Object.freeze({
   doc: ["pdf", "md", "json"],
@@ -193,7 +195,7 @@ function formulaTokens(expr) {
     const match = re.exec(expr);
     if (!match) {
       if (/^\s*$/.test(expr.slice(at))) break;
-      throw new Error(`bad formula at ${expr.slice(at, at + 12)}`);
+      throw new Error(`bad formula at ${cutTextAt(expr.slice(at), 12)}`);
     }
     tokens.push(match[1]);
     at = re.lastIndex;
@@ -415,7 +417,7 @@ export function applyArtifactOps(kind, inputData, ops) {
       if (name === "replace_text") {
         const find = textOf(op.find);
         if (!find) throw new Error("replace_text needs find");
-        if (!data.body.includes(find)) throw new Error(`replace_text: text not found: ${find.slice(0, 40)}`);
+        if (!data.body.includes(find)) throw new Error(`replace_text: text not found: ${cutTextAt(find, 40)}`);
         data.body = op.all === false ? data.body.replace(find, textOf(op.replace)) : data.body.split(find).join(textOf(op.replace));
       } else if (name === "set_body") data.body = textOf(op.body);
       else if (name === "append_section") data.body = `${data.body.replace(/\s+$/, "")}${data.body.trim() ? "\n\n" : ""}## ${textOf(op.heading)}\n\n${textOf(op.text)}\n`;

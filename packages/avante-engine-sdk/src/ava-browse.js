@@ -15,6 +15,7 @@
    --------------------------------------------------------------------------- */
 
 import { ocrImage } from "./ocr.js";
+import { cutTextAt } from "./text-cut.js";
 
 export const BROWSE_DEFAULT_TIMEOUT_MS = 15000;
 export const BROWSE_DEFAULT_PAGE_BUDGET = 25;
@@ -31,7 +32,7 @@ export function isReadOnlyUrl(url) {
 
 export function isReadOnlyPage({ url = "", title = "", text = "" } = {}) {
   if (isReadOnlyUrl(url)) return true;
-  return BLOCKED_TEXT.test(`${title} ${text}`.slice(0, 4000));
+  return BLOCKED_TEXT.test(cutTextAt(`${title} ${text}`, 4000));
 }
 
 function withTimeout(promise, ms, label) {
@@ -88,7 +89,7 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
         withTimeout(pageLike.links(), timeout, "read links"),
       ]);
       lastReadOnly = isReadOnlyPage({ url: lastUrl, title, text });
-      return { url: lastUrl, title, text: String(text || "").slice(0, 20000), links: Array.isArray(links) ? links : [], readOnly: lastReadOnly };
+      return { url: lastUrl, title, text: cutTextAt(String(text || ""), 20000), links: Array.isArray(links) ? links : [], readOnly: lastReadOnly };
     },
 
     async click(selector, { timeout = timeoutMs } = {}) {
@@ -137,7 +138,7 @@ export function createBrowseTool({ pageLike, timeoutMs = BROWSE_DEFAULT_TIMEOUT_
 export function knowledgeNote({ url = "", title = "", text = "", read = null, date = "" } = {}) {
   const source = String(url || read?.url || "");
   if (!source) throw new Error("knowledgeNote: a source url is required");
-  const body = String(text || read?.text || "").replace(/\s+/g, " ").trim().slice(0, 4000);
+  const body = cutTextAt(String(text || read?.text || "").replace(/\s+/g, " ").trim(), 4000);
   return {
     kind: "knowledge-note",
     source,

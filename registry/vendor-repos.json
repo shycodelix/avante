@@ -73258,6 +73258,30 @@
       },
       "count": 13,
       "bytes": 12069
+    },
+    {
+      "name": "clamp",
+      "repo": "https://github.com/hughsk/clamp",
+      "branch": "master",
+      "commit": "377851f0cca9f3f134b53881e294782cccdae4d8",
+      "version": "1.0.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE.md",
+      "licenseSha256": "c6db45c144aeabf87a299c54e57f0a9b68ba043012d728d560209169c91ef4bc",
+      "folder": "vendor/clamp",
+      "date": "2026-12-24",
+      "note": "Whole MIT clamp repository at version 1.0.1 commit 377851f0cca9f3f134b53881e294782cccdae4d8 in vendor/clamp with LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written clamp helper in media-compute.js (pass 48).",
+      "files": {
+        ".gitignore": "eaeff0b53839d259914dc3a4d043824bde9e0ddc936fe4c3b823ead1f30ba661",
+        "AVANTE-PROVENANCE.md": "0b12237191dba2c3d79308a2c56394041a0a5186769907cb2e2016160f9aebdb",
+        "LICENSE.md": "c6db45c144aeabf87a299c54e57f0a9b68ba043012d728d560209169c91ef4bc",
+        "README.md": "a49170b3ab5b8af08635f9544f3bec35aa42f60d71938809091e4fd18b84ffa9",
+        "index.js": "f65ee1588ca8b80057383c94fa4bf2d92df364b335e2284780a7bee49b3a57b8",
+        "package.json": "ef809325023b5f412b961d5237368cadf045aa00cfca9741cf80df33ce082e2b",
+        "test.js": "4299c085477488acc3c4065fc6407e3b485bf7d37ac1cdda31c896625411055e"
+      },
+      "count": 7,
+      "bytes": 3414
     }
   ]
 }

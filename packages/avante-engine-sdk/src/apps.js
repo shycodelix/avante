@@ -24,6 +24,7 @@
 
 import { authHeaders, buildRequest, normalizeResponse, writePreview } from "./apps-providers.js";
 import { stableStringify } from "./fast-json-stable-stringify.js";
+import { cutTextAt } from "./text-cut.js";
 export { stableStringify };
 
 export const APP_AUTH_KINDS = Object.freeze(["oauth", "api_key", "pat"]);
@@ -454,8 +455,8 @@ export function createApps({
       app: request.app,
       tool: request.tool,
       binding: request.binding,
-      phrase: redactText(String(phrase).slice(0, 160), secrets),
-      by: redactText(String(by).slice(0, 80), secrets),
+      phrase: redactText(cutTextAt(String(phrase), 160), secrets),
+      by: redactText(cutTextAt(String(by), 80), secrets),
       at: new Date(at).toISOString(),
     };
     try { appendEvent(event); } catch (error) { return { ok: false, error: plainError("no_store", String(error.message || error)) }; }

@@ -416,6 +416,9 @@ for (const [name, modulePath] of [
       "Budget lighting under 100.5 dollars",
       "Budget lighting: what actually works? Aliens control the moon",
     ]) assert.throws(() => validateTitleAgainstCut(title, ctx), /brief:/, title);
+    const negated = { transcript: [{ start: 20, end: 23, text: "We did not prove aliens control the moon." }], cut: ctx.cut };
+    assert.throws(() => validateTitleAgainstCut("aliens control the moon", negated), /brief:/);
+    assert.throws(() => validateTitleAgainstCut("light: what actually works?", ctx), /brief:/);
     const excerpt = validateTitleAgainstCut("We tested three budget lighting setups under 100 dollars.", ctx);
     assert.deepEqual(excerpt.sourceTimes, [20]);
     assert.equal(excerpt.evidenceStatus, "source-excerpt");
@@ -439,11 +442,15 @@ for (const [name, modulePath] of [
     assert.deepEqual(brief.source.cut, { start: 20, end: 24 });
     assert.equal(brief.source.cutDuration, 4);
     assert.deepEqual(brief.titles[0].sourceTimes, [20]);
+    assert.equal(brief.thumbnail.selectedFrame.status, "selection-only-not-independently-verified");
     for (const beat of [...brief.beats, ...brief.storyboard]) {
       assert.ok(beat.start >= 20 && beat.end <= 24 && beat.start < beat.end);
       assert.equal(beat.evidence, transcript[0].text);
+      assert.equal(beat.evidenceStatus, "source-excerpt-for-proposal");
       assert.deepEqual(beat.sourceTimes, [20, 23]);
     }
+    assert.equal(brief.beats.at(-1).evidenceTiming, "elsewhere-in-output-cut");
+    assert.equal(brief.storyboard.at(-1).evidenceTiming, "elsewhere-in-output-cut");
     assert.equal(brief.status, "draft");
     assert.equal(brief.queueEntries, 0);
     assert.equal(brief.rendered || brief.uploaded || brief.posted, false);
@@ -459,6 +466,8 @@ for (const [name, modulePath] of [
         { id: "bad-date", kind: "user-observation", label: "Invalid timestamp", observedOn: "2026-02-30" },
         { id: "empty", kind: "user-observation", label: "", observedOn: "2026-12-20" },
         { id: "bad-kind", kind: "unknown", label: "Unknown", observedOn: "2026-12-20" },
+        { id: "bad-url", kind: "public-url", label: "Unverified pointer", url: "not-a-url", observedOn: "2026-12-20" },
+        { id: "public", kind: "public-url", label: "Supplied public reference", url: "https://example.org/source", observedOn: "2026-12-20" },
         { id: "dup", kind: "user-observation", label: "One", observedOn: "2026-12-20" },
         { id: "dup", kind: "example", label: "Ambiguous", observedOn: "2026-12-20" },
       ],
@@ -472,11 +481,13 @@ for (const [name, modulePath] of [
         { name: "kind", score: 4, sourceIds: ["bad-kind"] },
         { name: "duplicate", score: 4, sourceIds: ["dup"] },
         { name: "mixed", score: 4, sourceIds: ["valid", "example"] },
+        { name: "bad URL", score: 4, sourceIds: ["bad-url"] },
+        { name: "supplied URL", score: 3, sourceIds: ["public"] },
       ],
     }));
     assert.equal(brief.brandFit.criteria[0].score, 0);
     assert.equal(brief.brandFit.criteria[0].status, "evidenced");
-    for (const row of brief.brandFit.criteria.slice(1)) {
+    for (const row of brief.brandFit.criteria.slice(1, -1)) {
       assert.equal(row.score, null, row.name);
       assert.equal(row.status, "unknown", row.name);
       assert.deepEqual(row.sourceIds, []);
@@ -484,6 +495,8 @@ for (const [name, modulePath] of [
     assert.equal(brief.brandFit.overallStatus, "partial-evidence");
     assert.equal(brief.brandFit.totalScore, null);
     assert.equal(brief.brandFit.sources.find(s => s.id === "valid").status, "supplied-not-independently-verified");
+    assert.equal(brief.brandFit.criteria.at(-1).score, 3);
+    assert.equal(brief.brandFit.sources.find(s => s.id === "public").status, "supplied-not-independently-verified");
   });
 
   test(`R-412 ${name}: only distinct readable overlay hypotheses; strict numeric inputs and tiny spans`, async () => {

@@ -595,6 +595,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-12
 - Note: Studied for resumable checkpoints, layered brand presets and the SRT-edit contract. Ideas only.
 
+### clamp 1.0.1
+
+- Licence: MIT
+- Licence text: https://github.com/hughsk/clamp/blob/377851f0cca9f3f134b53881e294782cccdae4d8/LICENSE.md
+- Source: https://github.com/hughsk/clamp
+- Copyright: Hugh Kennedy
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT clamp repository at version 1.0.1 commit 377851f0cca9f3f134b53881e294782cccdae4d8 in vendor/clamp with LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written clamp helper in media-compute.js (pass 48).
+
 ### clipfarm
 
 - Licence: MIT
