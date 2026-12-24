@@ -58,11 +58,8 @@ fn one_line(field: &str, value: &str) -> Result<(), String> {
 
 fn render(entry: &Entry) -> Result<String, String> {
     let line = serde_json::to_string(entry).map_err(|e| format!("thread: cannot render: {e}"))?;
-    for field in ["id", "day", "who", "role", "text"] {
-        // The JSON escapes newlines, so the rendered line is always one line;
-        // this checks the source fields for the error message.
-        let _ = field;
-    }
+    // serde_json escapes line endings in a text value. The physical journal
+    // record still occupies exactly one line.
     one_line("rendered record", &line)?;
     Ok(line)
 }
@@ -138,8 +135,15 @@ impl Thread {
         if text.trim().is_empty() {
             return Err("thread: a turn needs words".into());
         }
-        for (field, value) in [("id", id), ("who", who), ("role", role), ("day", day), ("text", text)] {
+        for (field, value) in [("id", id), ("who", who), ("role", role), ("day", day)] {
             one_line(field, value)?;
+        }
+        // A native user brief may contain normalized LF inside the escaped
+        // JSON text. Metadata and assistant/watch turns remain one-line fields.
+        if role != "user" {
+            one_line("text", text)?;
+        } else if text.contains('\r') {
+            return Err("thread: user text must use LF line endings".into());
         }
         if self.has_turn(id) {
             return Err(format!("thread: turn {id} is already in the journal"));
@@ -421,10 +425,15 @@ mod tests {
     }
 
     #[test]
-    fn a_newline_is_refused_at_the_door() {
+    fn non_user_newlines_and_noncanonical_metadata_still_refused() {
         let dir = tempfile::tempdir().unwrap();
         let mut thread = journal(&dir);
-        assert!(thread.append_turn("user", "user", "2026-12-15", "one\ntwo").is_err());
+        assert!(thread.append_turn("ava", "assistant", "2026-12-15", "one\ntwo").is_err());
+        assert!(thread.append_turn("user", "user", "2026-12-15", "one\rtwo").is_err());
+        assert!(thread.append_turn("user\nother", "user", "2026-12-15", "one").is_err());
+        assert!(thread.append_turn_with_id("t-1\n2", "user", "user", "2026-12-15", "one").is_err());
+        assert!(thread.append_turn("user", "user", "2026-12-15\n", "one").is_err());
+        assert!(thread.append_turn("user", "user\n", "2026-12-15", "one").is_err());
         assert_eq!(thread.turns_count(), 0);
     }
 

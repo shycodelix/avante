@@ -38,6 +38,16 @@ every bundled runtime and exits non-zero on any problem; `--smoke-chat TEXT`
 runs doctor, opens the window, sends one message through the composer path,
 prints `smoke: ok ...` and exits.
 
+## Chat composer
+
+**Enter** sends when the composer has focus; **Shift+Enter** adds a line.
+The Send button remains available, and an active reply or rejected journal
+write retains the next draft. Pasted briefs preserve paragraphs, bullets and
+code; CRLF/CR becomes LF and one accepted user turn is one escaped JSONL
+record, readable by the existing JS history reader. Local slash commands still require one line. A saved turn is not
+resubmitted on model failure. The native workspace tests use actual synthetic
+egui events and a local mock transport, not a physical keyboard or real model.
+
 ## Chat with your local GGUF (no provider key)
 
 Choose an existing local `.gguf` in **Bots → Local Model Runner** and start the
