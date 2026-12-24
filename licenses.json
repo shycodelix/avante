@@ -2033,6 +2033,21 @@
       "paths": [
         "vendor/strip-bom/"
       ]
+    },
+    {
+      "id": "strip-final-newline",
+      "name": "strip-final-newline 4.0.0",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/sindresorhus/strip-final-newline/blob/4e80ba16dc381d4b86f5fb686cf66805d83a9c12/license",
+      "source": "https://github.com/sindresorhus/strip-final-newline",
+      "copyright": "Sindre Sorhus",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT strip-final-newline repository at version 4.0.0 commit 4e80ba16dc381d4b86f5fb686cf66805d83a9c12 in vendor/strip-final-newline with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written trailing newline strip in ai-cli.js parseStructured (pass 55).",
+      "paths": [
+        "vendor/strip-final-newline/"
+      ]
     }
   ]
 }

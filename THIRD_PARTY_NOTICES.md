@@ -1345,6 +1345,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-24
 - Note: Whole MIT strip-bom repository at version 5.0.0 commit c691ec5724be8bb61e9df269a2577fcba41353f7 in vendor/strip-bom with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written CSV BOM strip helper in artifacts.js (pass 54).
 
+### strip-final-newline 4.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/strip-final-newline/blob/4e80ba16dc381d4b86f5fb686cf66805d83a9c12/license
+- Source: https://github.com/sindresorhus/strip-final-newline
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT strip-final-newline repository at version 4.0.0 commit 4e80ba16dc381d4b86f5fb686cf66805d83a9c12 in vendor/strip-final-newline with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written trailing newline strip in ai-cli.js parseStructured (pass 55).
+
 ### suno-ai/bark
 
 - Licence: MIT

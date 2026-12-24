@@ -73470,6 +73470,37 @@
       },
       "count": 17,
       "bytes": 5873
+    },
+    {
+      "name": "strip-final-newline",
+      "repo": "https://github.com/sindresorhus/strip-final-newline",
+      "branch": "main",
+      "commit": "4e80ba16dc381d4b86f5fb686cf66805d83a9c12",
+      "version": "4.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/strip-final-newline",
+      "date": "2026-12-24",
+      "note": "Whole MIT strip-final-newline repository at version 4.0.0 commit 4e80ba16dc381d4b86f5fb686cf66805d83a9c12 in vendor/strip-final-newline with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written trailing newline strip in ai-cli.js parseStructured (pass 55).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "cd7213f40026c1f4f5249c627c43b91f27bda643062e73301e2bf2a401eac877",
+        ".github/workflows/main.yml": "a661a038b67447a1dbafaa571bfcc29d997422a31be4246a3de5c9e72ddf21bc",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "30c22fa2ff6b39da4da3593cc3dffec552578559f8fd322f3803c106588c962d",
+        "index.d.ts": "41c4ee30a3d335183c4c7ac663202c10e5969a3272f47653cedf96ea7eaa365f",
+        "index.js": "7c6799d8d36654105c7b067ed02efee7ff31c4fb844c0868c79af499fbd5eee2",
+        "index.test-d.ts": "051408fe3ac433a6c91a4131ebac5f8e845bf192e8e77a6e833365bb61c3c846",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "992eeda706230356fb13a0de383832ea204ca8c609b0fe10140e1800a47df391",
+        "readme.md": "51a9ec627fb51b93050c5d7979388c16a1160ab2c4ccb5764d58dc04815b2ba4",
+        "test.js": "9c127d3c781604f4d553f160d7074152d753e11a1779e26875af73cb3c9b2ef4"
+      },
+      "count": 14,
+      "bytes": 8080
     }
   ]
 }

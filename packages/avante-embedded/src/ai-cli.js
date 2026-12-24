@@ -27,6 +27,7 @@ import { parseResearchCommand } from "./youtube-research.js";
 import { parsePentestCommand } from "./pentest-builder.js";
 import { cutTextAt } from "./text-cut.js";
 import { isFiniteNumber } from "./is-finite.js";
+import { stripFinalNewline } from "./strip-final-newline.js";
 
 export { parsePentestCommand, parseResearchCommand };
 
@@ -950,7 +951,7 @@ export function parseStructured(text = "") {
   return {
     reasoning: think ? think[1].trim() : "",
     language: code ? code[1].toLowerCase() : "",
-    patch: code ? code[2].replace(/\r?\n$/, "") : "",
+    patch: code ? stripFinalNewline(code[2]) : "",
     prose,
   };
 }
