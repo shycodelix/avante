@@ -375,6 +375,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f796915)
 - rebuild the avante engine (63bca00)
 - rebuild the avante engine (e43533f)
 - rebuild the avante engine (b05493c)
@@ -1168,6 +1169,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- complete R-469 by hosanna (91a6c96)
 - correct Room 03 and sequence character and deterministic Seoul (3e5c0cd)
 - refresh R469 against canonical master (a8b3813)
 - regenerate R469 release notes (5b2493b)
@@ -1806,4 +1808,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2456 commits scanned -->
+<!-- 2458 commits scanned -->
