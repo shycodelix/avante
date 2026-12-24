@@ -627,7 +627,9 @@ Primary year-end. At Shy 0837c757, router runAva returns generic unavailable wit
 Primary year-end Clipfarm/Ava. At 03b59551 actual source replay overlap [1000,5000] then [1500,2500] emits VTT starts descending; 1ms long segment yields zero-duration serialized cues. Fail-before/pass-after nondecreasing starts, positive representable durations, coalesce impossible splits without inventing time; preserve spoken-text source order, original valid timing, legacy seconds, SRT/VTT and embedded parity. No source/weights downloads, no live worker; actual caption playback proof separately from serialization. No speed target.
 
 
-## R-384 — Verify the installed native Ava video export path in clean Linux (pending; Ava/Engine priority)
+## R-384 — Verify the installed native Ava video export path in clean Linux (claimed by hosanna; Ava/Engine priority)
+
+Claim hosanna r384-20261224 2026-12-24T04:34Z. Scoped installed Linux package test, no new provider or public release.
 
 Primary year-end release proof. R169 staged selected-cut round-trip passed, R180 installed local Whisper CLI passed, but current clean installed `.deb` smoke runs only doctor/Chat. Use existing synthetic color/tone cut fixture through installed application/controller and its bundled FFmpeg, verify MP4 source interval and audio, untouched source, no overwrite/path escape, cancellation/restart, isolated network-free environment; fail-before test proves installed export not covered then prove actual installed result. No real user clip or model download, no public release claim absent release evidence. No speed target.
 
