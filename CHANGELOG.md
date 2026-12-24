@@ -375,6 +375,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (23b70a0)
 - rebuild the avante engine (e073319)
 - rebuild the avante engine (70cf101)
 - rebuild the avante engine (f796915)
@@ -1171,6 +1172,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-478 by hosanna and record character polish follow-up (277be8a)
 - queue Anime.js scoped motion lifecycle evaluation (ea68624)
 - claim R-478 by hosanna (3137aac)
 - complete R-469 by hosanna (91a6c96)
@@ -1812,4 +1814,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2462 commits scanned -->
+<!-- 2464 commits scanned -->
