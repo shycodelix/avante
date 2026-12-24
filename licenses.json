@@ -1853,6 +1853,21 @@
       "paths": [
         "vendor/slash/"
       ]
+    },
+    {
+      "id": "slugify",
+      "name": "slugify 1.6.9",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/simov/slugify/blob/78c6ee658d61d81a3a33bc1f558b50013be9ccf6/LICENSE",
+      "source": "https://github.com/simov/slugify",
+      "copyright": "Simeon Velichkov",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT slugify repository at tag v1.6.9 commit 78c6ee658d61d81a3a33bc1f558b50013be9ccf6 in vendor/slugify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written slugifyTask in night-runner.js (pass 43).",
+      "paths": [
+        "vendor/slugify/"
+      ]
     }
   ]
 }

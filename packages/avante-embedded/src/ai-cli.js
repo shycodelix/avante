@@ -1293,7 +1293,17 @@ export function chunkReply(text = "", limit = TELEGRAM_LIMIT) {
   const chunks = [];
   let current = "";
   const push = (part) => {
-    for (let at = 0; at < part.length; at += ceiling) chunks.push(part.slice(at, at + ceiling));
+    let at = 0;
+    while (at < part.length) {
+      let end = Math.min(part.length, at + ceiling);
+      if (end < part.length && end > at + 1) {
+        const before = part.charCodeAt(end - 1);
+        const after = part.charCodeAt(end);
+        if (before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff) end -= 1;
+      }
+      chunks.push(part.slice(at, end));
+      at = end;
+    }
   };
   for (const paragraph of paragraphs) {
     const block = current ? `${current}\n\n${paragraph}` : paragraph;

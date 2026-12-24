@@ -24,6 +24,7 @@
    --------------------------------------------------------------------------- */
 
 import { scrubSecrets } from "./ava-secrets.js";
+import { slugifySlug } from "./slugify.js";
 
 export const NIGHT_WAKE_DEFAULT = "07:30";
 export const NIGHT_TIMEZONE = "Asia/Manila";
@@ -866,10 +867,7 @@ export function dryRunNight({ config = {}, sources = {}, now = Date.now(), lanes
 }
 
 export function slugifyTask(text = "") {
-  const slug = String(text ?? "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+  const slug = slugifySlug(text, { lower: true, strict: true, trim: true })
     .split("-")
     .filter(Boolean)
     .slice(0, 8)

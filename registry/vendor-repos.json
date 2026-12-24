@@ -73103,6 +73103,38 @@
       },
       "count": 15,
       "bytes": 5366
+    },
+    {
+      "name": "slugify",
+      "repo": "https://github.com/simov/slugify",
+      "branch": "master",
+      "commit": "78c6ee658d61d81a3a33bc1f558b50013be9ccf6",
+      "version": "1.6.9",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "8df3c23e3dfffa0d3d41c59fae5741ea3e2c50eb19c52a5d8912a68fdba554c2",
+      "folder": "vendor/slugify",
+      "date": "2026-12-24",
+      "note": "Whole MIT slugify repository at tag v1.6.9 commit 78c6ee658d61d81a3a33bc1f558b50013be9ccf6 in vendor/slugify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written slugifyTask in night-runner.js (pass 43).",
+      "files": {
+        ".editorconfig": "0f7ccc548b61f149e1f365867ddaacf4c2fc1c497231c027721fe8f5da2fd9a4",
+        ".github/workflows/node.js.yml": "f6ae345a2fd972a5ac4683c3046fd1bb3fc85966d36d3c81295e51463564d989",
+        ".gitignore": "266369dbf0125de5509197013903e2387c1799bbdd5ef90cfe20160ddd9f1a7e",
+        "AVANTE-PROVENANCE.md": "a4b56d0a9bb32f36a33dd81bbb102fcc8c147ab3b8021fe1c806b494dd8fe4b1",
+        "CHANGELOG.md": "cf19a1ce65d9f7a8fcf4cccc38dc55171e1229831422a3de817c887840084e71",
+        "LICENSE": "8df3c23e3dfffa0d3d41c59fae5741ea3e2c50eb19c52a5d8912a68fdba554c2",
+        "README.md": "c6e6bd69e9ea358ce592cfcad432eb1f1b865c73db538d509a8a8b2e04a255bc",
+        "bin/build.js": "d07e582667937ee3ccec8a1458b052e22459038c3951e255e2edaed0d2570eb9",
+        "config/charmap.json": "1caf75aef0777b4e9eaa593adf77398687711bce96b2045517122cd229ccfdce",
+        "config/locales.json": "e9ddd3fb888dda5d2038ddd7fc69bd14f452923c85a6d05593ee4cbc3d5d417b",
+        "package.json": "ea1d30276b106dd597389cb61ed3d482a1e0ef13635c8c37275e3af5bcb773e8",
+        "slugify.d.ts": "a780291453a5e167be611a1dbcdca44df0acfa1d081cd3dd7a28eeac3b60fe57",
+        "slugify.js": "3b47b6f184ae98e958de5bd95a2cf6c8f82c84c6484188a54e204c63d2540696",
+        "test/locales.js": "f02f5f4060136f057e43d74cead68deaff76491b36fa430e878be5af33d484d9",
+        "test/slugify.js": "3f9d57d3fba2bab9920842ff4dcdcb14cba4108beeec9d9e41d94dfe37dfc675"
+      },
+      "count": 15,
+      "bytes": 50809
     }
   ]
 }

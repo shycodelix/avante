@@ -1235,6 +1235,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 5e87d8ae71f6306e0c88f4910e6c09114581d91b under vendor/slide-design-skill. Proposal toolkit wiring lives in Avante-owned proposal-tools.js and ava-proposal.mjs; no vendor code copied into Avante MIT source.
 
+### slugify 1.6.9
+
+- Licence: MIT
+- Licence text: https://github.com/simov/slugify/blob/78c6ee658d61d81a3a33bc1f558b50013be9ccf6/LICENSE
+- Source: https://github.com/simov/slugify
+- Copyright: Simeon Velichkov
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT slugify repository at tag v1.6.9 commit 78c6ee658d61d81a3a33bc1f558b50013be9ccf6 in vendor/slugify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written slugifyTask in night-runner.js (pass 43).
+
 ### suno-ai/bark
 
 - Licence: MIT

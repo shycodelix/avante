@@ -637,6 +637,36 @@ test("a reply chunks on the boundaries a reader would break on, and loses nothin
   for (const chunk of chunks) assert.ok(chunk.length <= TELEGRAM_LIMIT, "every chunk is sendable");
 });
 
+test("a hard split never cuts a UTF-16 surrogate pair", () => {
+  const loneSurrogate = (chunk) => /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(chunk);
+  const emoji = "a" + "😀".repeat(2500);
+  const chunks = chunkReply(emoji, 4000);
+  assert.equal(chunks.join(""), emoji, "nothing is dropped");
+  for (const chunk of chunks) {
+    assert.ok(chunk.length <= 4000, "every chunk is sendable");
+    assert.equal(loneSurrogate(chunk), false, "a chunk never contains a lone surrogate");
+  }
+  let state = 43 >>> 0;
+  const rng = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+  const units = ["a", "Z", "0", " ", "-", "é", "中", "😀", "🚀", "👩‍💻"];
+  for (let i = 0; i < 200; i += 1) {
+    const length = 1 + Math.floor(rng() * 500);
+    let sample = "";
+    for (let j = 0; j < length; j += 1) sample += units[Math.floor(rng() * units.length)];
+    const limit = 2 + Math.floor(rng() * 30);
+    const parts = chunkReply(sample, limit);
+    assert.equal(parts.join(""), sample, "property: all text survives");
+    assert.ok(parts.length >= 1, "property: non-empty reply has a chunk");
+    for (const part of parts) {
+      assert.ok(part.length <= limit, `property: chunk ${part.length} <= ${limit}`);
+      assert.equal(loneSurrogate(part), false, "property: no lone surrogates");
+    }
+  }
+});
+
 test("the secret check and the allowlist both fail closed", () => {
   const long = "a".repeat(64);
   assert.equal(sameSecret(long, long), true);
