@@ -368,6 +368,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (81e31cc)
 - rebuild the avante engine (c8e7c2b)
 - rebuild the avante engine (5efeb8b)
 - rebuild the avante engine (95a3b73)
@@ -1134,6 +1135,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - close R-451, R-452, R-453, R-414 and R-417 (a3a0172)
 - claim R-451, R-452 and R-453 for pass 56 (25abafa)
 - close R-449 and R-450 and settle pass 55 proof audit rows (d52b94b)
+- pin license cards and isolate R448 proof log names (93f3c14)
 - claim R-448 by hosanna (d588e6c)
 - claim R-449 and R-450 for pass 55 (3797cb5)
 - close R-446 and R-447 and six site-proved audit rows (67f8964)
@@ -1525,6 +1527,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- prove installed offline GGUF inference (R-448) (4aa7944)
+- exercise actual bundled GGUF runner with pinned isolated fixture R-448 (027c7ec)
+- require real installed GGUF composer on opt-in R448 proof branch (50a09ba)
 - verify installed local composer with protected mock (R-439) (adc1f01)
 - tighten mock cleanup and outside-fixture path evidence (f232129)
 - exercise packaged local composer with bounded isolated mock R-439 (c78c987)
@@ -1715,4 +1720,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2356 commits scanned -->
+<!-- 2361 commits scanned -->
