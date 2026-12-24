@@ -26,6 +26,8 @@ fn main() {
         println!("  --doctor            check every bundled runtime and exit with JSON");
         println!("  --smoke-chat TEXT   launch, send one message through the composer, print the result and exit");
         println!("  --smoke-export PHASE  offline fixture-only installed export diagnostic (cancel or complete)");
+        #[cfg(target_os = "linux")]
+        println!("  --smoke-local-mock  isolated installed Linux diagnostic; protected MOCK only, no model");
         return;
     }
     if args.iter().any(|a| a == "--version") {
@@ -48,6 +50,22 @@ fn main() {
         Some(args[1].as_str())
     } else { None };
 
+    let local_mock = args.iter().any(|a| a == "--smoke-local-mock");
+    if local_mock {
+        #[cfg(not(target_os = "linux"))]
+        {
+            eprintln!("smoke-local-mock: installed Linux diagnostic only");
+            std::process::exit(2);
+        }
+        #[cfg(target_os = "linux")]
+        {
+            if !app::smoke_local_mock::allowed(&args, &data, &res) {
+                eprintln!("smoke-local-mock: requires isolated fresh fixture data, installed resources and offline loopback-only namespace");
+                std::process::exit(2);
+            }
+        }
+    }
+
     if let Err(e) = data.ensure() {
         eprintln!("ava-desktop: cannot create the user data folder: {e}");
         std::process::exit(1);
@@ -66,6 +84,15 @@ fn main() {
         let report = process::doctor(&res, &data);
         print_json(&report);
         std::process::exit(if report.ok { 0 } else { 2 });
+    }
+
+    #[cfg(target_os = "linux")]
+    if local_mock {
+        if let Err(e) = app::smoke_local_mock::run(data, res) {
+            eprintln!("R-439 local mock smoke: {e}");
+            std::process::exit(1);
+        }
+        return;
     }
 
     if let Some(phase) = export_smoke {

@@ -1255,3 +1255,8 @@ mod tests {
         assert_eq!(call.body["model"], "open_router/z-ai/glm-5.4");
     }
 }
+
+// Fixed installed smoke fixture, not a configurable runner adapter.
+#[cfg(target_os = "linux")]
+#[path = "local_smoke_fixture.rs"]
+pub(crate) mod local_smoke_fixture;
