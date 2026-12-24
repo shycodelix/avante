@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb is-finite and add pass 53 proof audit (12b23a3)
 - absorb pad-start and extend text-cut sweep outside SDK (be6ea65)
 - absorb round-to for proposal rounding (8a69837)
 - finish text-cut sweep with cutTextAt and absorb array-uniq (bbdc59a)
@@ -364,6 +365,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f597523)
 - rebuild the avante engine (185da77)
 - sync pass 53 claim (b60de45)
 - rebuild the avante engine (95e2947)
@@ -1116,6 +1118,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-443 and R-444 and mark failed audit rows needing proof (ce6d1b2)
+- close R-438 receipt and queue R-445 source build [skip ci] (d910a22)
+- claim R-438 by hosanna (verification only) [skip ci] (bde1d45)
+- close R-441 verified pin guard [skip ci] (6cf967f)
 - queue R-442 Esports pin cooldown integrity [skip ci] (10276c2)
 - record R-441 pin guard fix (76ff493)
 - claim R-441 by hosanna (9668db8)
@@ -1683,4 +1689,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2319 commits scanned -->
+<!-- 2326 commits scanned -->
