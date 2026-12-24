@@ -373,6 +373,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (bcf7799)
 - rebuild the avante engine (fb6eaa4)
 - rebuild the avante engine (cc3ee1a)
 - rebuild the avante engine (8eef498)
@@ -1156,6 +1157,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-330 by hosanna (603aebc)
+- queue penthouse-first Seoul expansion R464–R466 [skip ci] (3200ac2)
+- close R-422 verified free fallback by hosanna [skip ci] (97fc504)
 - claim R-422 by hosanna (f06fdfd)
 - close R-463 verified scoped CLI contract by hosanna [skip ci] (947a49a)
 - scope the project engineering contract and prove retrieval (R463) (c048841)
@@ -1780,4 +1784,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2427 commits scanned -->
+<!-- 2431 commits scanned -->
