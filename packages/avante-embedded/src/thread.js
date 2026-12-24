@@ -182,6 +182,14 @@ export function appendTurns(text, turns = [], { day = "", who = "", role = "" } 
  * The summary of a run of turns. A pure function of those turns: the same turns
  * give the same words, which is what lets a second fold write nothing.
  */
+const clipFoldText = (text, max = 72) => {
+  if (text.length <= max) return text;
+  let end = max;
+  const code = text.charCodeAt(end - 1);
+  if (code >= 0xd800 && code <= 0xdbff) end -= 1;
+  return `${text.slice(0, end)}…`;
+};
+
 export function foldText(turns = []) {
   const count = turns.length;
   if (!count) return "";
@@ -190,7 +198,7 @@ export function foldText(turns = []) {
   const span = first && last ? `${first} to ${last}` : first || last || "no day";
   const lines = turns.map((turn) => {
     const words = String(turn.text).replace(/\s+/g, " ").trim();
-    const short = words.length > 72 ? `${words.slice(0, 72)}…` : words;
+    const short = clipFoldText(words);
     return `${turn.who || "someone"} (${turn.role || "user"}): ${short}`;
   });
   return `${count} turn${count === 1 ? "" : "s"}, ${span}: ${lines.join(" | ")}`;

@@ -6,6 +6,8 @@
    paid API and never reads an API key.
    --------------------------------------------------------------------------- */
 
+import { wrapWords } from "./word-wrap.js";
+
 const finite = (value, fallback = 0) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
 
 export function parseWhisperJson(input) {
@@ -31,19 +33,6 @@ export function parseWhisperJson(input) {
     if (text) segments.push({ start, end, text });
   }
   return segments.sort((a, b) => a.start - b.start || a.end - b.end);
-}
-
-function splitWords(text, maxChars) {
-  const words = String(text).trim().split(/\s+/).filter(Boolean);
-  const chunks = [];
-  let current = "";
-  for (const word of words) {
-    if (!current) current = word;
-    else if ((current + " " + word).length <= maxChars) current += " " + word;
-    else { chunks.push(current); current = word; }
-  }
-  if (current) chunks.push(current);
-  return chunks.length ? chunks : [String(text).trim()];
 }
 
 /** Merge overlapping whisper segments in spoken order, keeping the outer time envelope. */
@@ -78,7 +67,7 @@ export function segmentsToCues(segments, { maxChars = 42, maxDuration = 5 } = {}
   const cues = [];
   for (const segment of mergeOverlapping(parseWhisperJson(segments))) {
     const duration = segment.end - segment.start;
-    const pieces = duration > limitSeconds || segment.text.length > limitChars ? splitWords(segment.text, limitChars) : [segment.text];
+    const pieces = duration > limitSeconds || segment.text.length > limitChars ? wrapWords(segment.text, limitChars) : [segment.text];
     if (pieces.length === 1) {
       cues.push(...singleCue(segment, pieces[0]));
       continue;

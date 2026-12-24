@@ -73168,6 +73168,38 @@
       },
       "count": 16,
       "bytes": 15709
+    },
+    {
+      "name": "word-wrap",
+      "repo": "https://github.com/jonschlinkert/word-wrap",
+      "branch": "master",
+      "commit": "207044ebda1dd3809d15b6000a48409266536771",
+      "version": "1.2.5",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "73b5283588baa142c5baaef5f56d3e8fdea7a30b214e8c5737e87640f882453a",
+      "folder": "vendor/word-wrap",
+      "date": "2026-12-24",
+      "note": "Whole MIT word-wrap repository at version 1.2.5 commit 207044ebda1dd3809d15b6000a48409266536771 in vendor/word-wrap with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written splitWords in whisper.js (pass 45).",
+      "files": {
+        ".editorconfig": "2802cf78577d38686e25fa5d2ac3c0e0a2ea748e06db8345e9372eba3384055b",
+        ".eslintrc.json": "aff40e740631f8c204288ad40bad14d7128a03aea7a808f758a32988ba6b6b2d",
+        ".gitattributes": "90f8990df23c9bbe01bf2203bb8548bb2daa568916caab135f955cfb7cb87742",
+        ".github/workflows/publish.yml": "0929878b248f549b9baf70996aac3b33334a186a807917b91f07668929dd103f",
+        ".gitignore": "2bc760f0191a245e19a5ca63f1548c31d5ca0936c3e92e96afe8d4b8fb6ccbc8",
+        ".travis.yml": "4b34b83bdf25ffc02721cc18b1f2c87c977772069315aeda7d8c8ed752f3cdb0",
+        ".verb.md": "7093aafccbaf2d4793f40c84be3a8b14f92a8dad3a780eb8e31b53c09bb4c7a2",
+        "AVANTE-PROVENANCE.md": "ca46a5cc0a7f97b33ee54bf3ce3c821e340285f24030bd6228fa1eeb87d87ed2",
+        "LICENSE": "73b5283588baa142c5baaef5f56d3e8fdea7a30b214e8c5737e87640f882453a",
+        "README.md": "cb6f495a5eeabb9782560a308d9ec8bb09f59992562e74f664a648622615dcd4",
+        "bower.json": "bfb00dfc714b40c9a678765d59ce4b353dd1d437b6704bbe603bb3c8dc0366b7",
+        "index.d.ts": "14e27c8804ce2fe36fe1cfdbea2c0625cb97f4c20394fa9973567fb09cc03406",
+        "index.js": "10fa705ebcff5c8e724c457f9a94eff8f795cf09938c941debdd18df5fcd0309",
+        "package.json": "917ace72e6293d7bc27ce908ed87f59526c05438930afcdf04462845e103fb94",
+        "test.js": "6156d8ec05c11d41799f3bb96f17f68464dc395fc044c5b6450dbf47141158c3"
+      },
+      "count": 15,
+      "bytes": 24794
     }
   ]
 }

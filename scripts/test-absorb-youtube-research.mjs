@@ -70,7 +70,7 @@ function seeded(seed) {
 
 test("the YouTube research repo is vendored whole at its pinned MIT commit", () => {
   assert.ok(youtubeEntry, "youtube-research-skills is in registry/vendor-repos.json");
-  assert.equal(vendorRegistry.repos.length, 81);
+  assert.equal(vendorRegistry.repos.length, 82);
   assert.equal(youtubeEntry.repo, "https://github.com/TubeLabHQ/youtube-research-skills");
   assert.equal(youtubeEntry.commit, "7ea8d6d5288e139bdf7804ee055f3fce16383779");
   assert.equal(youtubeEntry.licence, "MIT");

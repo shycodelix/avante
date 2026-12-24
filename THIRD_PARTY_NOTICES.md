@@ -1295,6 +1295,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-16
 - Note: Vendored whole at commit 24b9bbd810c822295f64349f0c29024b8bb4edf5 in vendor/unity-mcp with its Apache-2.0 LICENSE, AVANTE-PROVENANCE.md and sha256 manifest. optIn: Unity Editor/.NET toolchain not installed, build skipped. Tool shape only; no file copied into Avante MIT source.
 
+### word-wrap 1.2.5
+
+- Licence: MIT
+- Licence text: https://github.com/jonschlinkert/word-wrap/blob/207044ebda1dd3809d15b6000a48409266536771/LICENSE
+- Source: https://github.com/jonschlinkert/word-wrap
+- Copyright: Jon Schlinkert
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT word-wrap repository at version 1.2.5 commit 207044ebda1dd3809d15b6000a48409266536771 in vendor/word-wrap with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written splitWords in whisper.js (pass 45).
+
 ### zwayth/pitchlab
 
 - Licence: MIT
