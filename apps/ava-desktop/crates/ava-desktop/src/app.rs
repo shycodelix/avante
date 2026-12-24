@@ -1690,3 +1690,7 @@ mod local_chat_flow;
 #[cfg(target_os = "linux")]
 #[path = "smoke_local_mock.rs"]
 pub(crate) mod smoke_local_mock;
+
+#[cfg(target_os = "linux")]
+#[path = "smoke_local_real.rs"]
+pub(crate) mod smoke_local_real;
