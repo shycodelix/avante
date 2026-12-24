@@ -12,14 +12,14 @@ test -x "$bin"
 if command -v llama-server >/dev/null; then echo "R-448: system runner unexpectedly present"; exit 1; fi
 if find /usr/lib/ava-desktop/resources -iname '*.gguf' -print -quit | grep -q .; then echo "R-448: package unexpectedly contains model weights"; exit 1; fi
 sha256sum /artifact/ava-desktop-linux.deb "$bin"
-su -s /bin/bash tester -c 'cd /home/tester && env -u AVA_RESOURCE_DIR ava-desktop --help' >"$OUT/local-help.txt"
-grep -Fq -- '--smoke-local-real' "$OUT/local-help.txt" || { echo "R-448 RED: installed local composer smoke entrypoint missing"; exit 1; }
+su -s /bin/bash tester -c 'cd /home/tester && env -u AVA_RESOURCE_DIR ava-desktop --help' >"$OUT/real-local-help.txt"
+grep -Fq -- '--smoke-local-real' "$OUT/real-local-help.txt" || { echo "R-448 RED: installed local composer smoke entrypoint missing"; exit 1; }
 # Diagnostic rejects the missing guard before creating its data directory.
 set +e
-su -s /bin/bash tester -c 'cd /home/tester && env -u AVA_RESOURCE_DIR -u AVANTE_RULES_FILE -u AVA_SMOKE_LOCAL_REAL AVA_OFFLINE=1 AVA_DATA_DIR=/home/tester/local-real-smoke ava-desktop --smoke-local-real' >"$OUT/local-guard.log" 2>&1
+su -s /bin/bash tester -c 'cd /home/tester && env -u AVA_RESOURCE_DIR -u AVANTE_RULES_FILE -u AVA_SMOKE_LOCAL_REAL AVA_OFFLINE=1 AVA_DATA_DIR=/home/tester/local-real-smoke ava-desktop --smoke-local-real' >"$OUT/real-local-guard.log" 2>&1
 guard_status=$?
 set -e
-test "$guard_status" -eq 2 && test ! -e /home/tester/local-real-smoke || { cat "$OUT/local-guard.log"; echo "R-448: diagnostic did not refuse missing opt-in"; exit 1; }
+test "$guard_status" -eq 2 && test ! -e /home/tester/local-real-smoke || { cat "$OUT/real-local-guard.log"; echo "R-448: diagnostic did not refuse missing opt-in"; exit 1; }
 su -s /bin/bash tester -c 'cd /home/tester && env -u AVA_RESOURCE_DIR -u AVANTE_RULES_FILE AVA_OFFLINE=1 AVA_SMOKE_LOCAL_REAL=1 AVA_DATA_DIR=/home/tester/local-real-smoke ava-desktop --smoke-local-real' >"$OUT/local-real.log" 2>&1 || { cat "$OUT/local-real.log"; exit 1; }
 cat "$OUT/local-real.log"
 grep -Fxq 'R-448: actual installed offline GGUF composer passed (test fixture only)' "$OUT/local-real.log"
