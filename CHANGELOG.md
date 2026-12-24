@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb normalize-newline and wire CRLF normalization (pass 59) (f9a8c79)
 - absorb email-regex and proof-audit R-283..R-314 (pass 58) (701fce6)
 - absorb arrify, prove research rows and audit R-315..R-349 (pass 57) (b7b5ce4)
 - absorb is-url-superb and add pass 56 rejection guard and audit (d88f621)
@@ -373,6 +374,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (6ebb099)
 - rebuild the avante engine (3bc65d8)
 - rebuild the avante engine (bcf7799)
 - rebuild the avante engine (fb6eaa4)
@@ -1158,6 +1160,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close pass 59 rows and record evidence (2499b53)
 - claim pass 59 rows (70e95b9)
 - claim R-330 by hosanna (603aebc)
 - queue penthouse-first Seoul expansion R464–R466 [skip ci] (3200ac2)
@@ -1786,4 +1789,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2433 commits scanned -->
+<!-- 2436 commits scanned -->
