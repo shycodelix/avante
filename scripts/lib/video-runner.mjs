@@ -7,15 +7,19 @@
    check, so a cancelled job leaves no output file behind.
    --------------------------------------------------------------------------- */
 
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { execFileSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, rmSync, statSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 import { VideoCancelledError, captionBurnInEvidence, planVideoJob, videoDoneNote } from "../../packages/avante-engine-sdk/src/video-edit.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+import { setThumbnailSelection, validatePlan } from "../../packages/avante-engine-sdk/src/edl.js";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
  * Resolve clipfarm from inside Avante Engine: the vendored release build first,
@@ -31,6 +35,56 @@ export function resolveClipfarmBinary({ root = ROOT, env = process.env } = {}) {
   if (existsSync(release)) return release;
   if (existsSync(debug)) return debug;
   return release;
+}
+
+/** Hash an actual local source without reading the entire video into memory. */
+function sourceFingerprint(path) {
+  const fd = openSync(path, "r");
+  try {
+    const before = fstatSync(fd);
+    if (!before.isFile()) throw new Error("video: source is not a regular file");
+    const hash = createHash("sha256");
+    const buffer = Buffer.alloc(1024 * 1024);
+    let count;
+    while ((count = readSync(fd, buffer, 0, buffer.length, null)) > 0) hash.update(buffer.subarray(0, count));
+    const after = fstatSync(fd);
+    if (before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ino !== after.ino) {
+      throw new Error("video: source changed while verifying");
+    }
+    return { path, size: before.size, sha256: hash.digest("hex") };
+  } finally { closeSync(fd); }
+}
+
+export function sourceBindingForProject(clipfarmHome, projectId, { ffprobe = "ffprobe", env = process.env } = {}) {
+  if (typeof projectId !== "string" || !UUID.test(projectId)) throw new Error("video: an exact project UUID is required");
+  const projects = realpathSync(join(clipfarmHome, "projects"));
+  if (projects !== join(realpathSync(clipfarmHome), "projects")) throw new Error("video: project store is redirected");
+  const file = join(projects, projectId + ".json");
+  if (realpathSync(file) !== file || !statSync(file).isFile()) throw new Error("video: project file must be inside the project store");
+  const plan = JSON.parse(readFileSync(file, "utf8"));
+  if (plan?.id !== projectId || !isAbsolute(plan?.source?.path || "")) throw new Error("video: project identity or source path invalid");
+  const asset = realpathSync(plan.source.path);
+  if (asset !== plan.source.path) throw new Error("video: project source must be canonical");
+  const fingerprint = sourceFingerprint(asset);
+  const command = asCommand(ffprobe, "ffprobe");
+  const stdout = execFileSync(command[0], [...command.slice(1), "-v", "error", "-protocol_whitelist", "file", "-show_entries", "format=duration:stream=codec_type", "-of", "json", asset], {
+    encoding: "utf8", env, timeout: 15000, maxBuffer: 1024 * 1024, stdio: ["ignore", "pipe", "pipe"],
+  });
+  const probe = JSON.parse(stdout);
+  const seconds = Number(probe?.format?.duration);
+  if (!probe?.streams?.some((stream) => stream.codec_type === "video") || !Number.isFinite(seconds) || seconds <= 0 ||
+      !Number.isFinite(plan.media?.duration) || plan.media.duration <= 0 || Math.abs(plan.media.duration - seconds) > 0.05) {
+    throw new Error("video: actual media duration or video stream does not match project");
+  }
+  const duration = Math.min(seconds, plan.media.duration);
+  if (plan.clips?.some((clip) => !Number.isFinite(clip.start) || !Number.isFinite(clip.end) || clip.end > duration)) throw new Error("video: clip source span exceeds actual duration");
+  validatePlan(plan, { sourceDuration: duration, timelineDuration: duration });
+  return { file, plan, binding: { projectId, ...fingerprint, duration } };
+}
+
+function sameBinding(a, b) {
+  return a?.projectId === b?.projectId && a?.path === b?.path && a?.size === b?.size &&
+    a?.sha256 === b?.sha256 && a?.duration === b?.duration;
 }
 
 function asCommand(value, fallback) {
@@ -199,20 +253,47 @@ export function createClipfarmRunner({
     }
   };
 
-  return async function runClipfarmJob(job, ctx) {
+  const verifySelected = (request) => {
+    const { file, plan, binding } = sourceBindingForProject(clipfarmHome, request.projectId, { ffprobe: ffprobeCommand, env });
+    if (!request.creativeSelection || typeof request.creativeSelection.asset !== "string" ||
+        !isAbsolute(request.source) || !isAbsolute(request.creativeSelection.asset) ||
+        realpathSync(request.source) !== binding.path || realpathSync(request.creativeSelection.asset) !== binding.path) {
+      throw new Error("video: selected asset does not match project source");
+    }
+    if (!UUID.test(request.creativeSelection.clipId || "")) throw new Error("video: an exact clip UUID is required");
+    const prepared = { ...request, source: binding.path, creativeSelection: { ...request.creativeSelection, asset: binding.path } };
+    // Validate the actual selected output at its real source/timeline before any queue or work state.
+    planVideoJob(prepared, { projectId: request.projectId, project: plan });
+    const clip = plan.clips[0];
+    const selected = { ...binding, clipId: clip.id, start: clip.start, end: clip.end };
+    if (request.sourceBinding && (!sameBinding(request.sourceBinding, selected) ||
+        request.sourceBinding.clipId !== selected.clipId || request.sourceBinding.start !== selected.start ||
+        request.sourceBinding.end !== selected.end)) {
+      throw new Error("video: selected project, source or clip changed after authorization");
+    }
+    return { file, project: plan, selected, prepared: { ...prepared, sourceBinding: selected } };
+  };
+  const runClipfarmJob = async function (job, ctx) {
+    const selectedRequest = Object.hasOwn(job.request, "creativeSelection");
+    let selection = null;
+    if (selectedRequest) {
+      try { selection = verifySelected(job.request); }
+      catch (error) { return { ok: false, error: String(error?.message || error) }; }
+    }
     const work = join(workspaceRoot, job.id);
     rmSync(work, { recursive: true, force: true });
     const stage = join(work, "out");
     mkdirSync(stage, { recursive: true });
     try {
       ctx.progress(5, "starting");
-      const plan = planVideoJob(job.request, { outDir: stage });
+      const plan = selection ? planVideoJob(selection.prepared, { outDir: stage, projectId: selection.selected.projectId, project: selection.project }) : planVideoJob(job.request, { outDir: stage });
       if (!plan.steps.length) return { ok: false, error: `no video steps for ${job.kind}` };
-      let projectId = "{project}";
+      let projectId = selection?.selected.projectId || "{project}";
       const stagePercent = { ingest: 15, refine: 40, export: 70, thumbnail: 82, audio: 88 };
       for (let index = 0; index < plan.steps.length; index += 1) {
         ctx.checkCancelled();
         const step = plan.steps[index];
+        if (selection) verifySelected(selection.prepared);
         const argv = step.argv.map((arg) => String(arg).replace(/\{project\}/g, projectId));
         const command = step.tool === "ffmpeg" ? ffmpegCommand : clipfarmCommand;
         const percent = stagePercent[step.stage] ?? Math.round(10 + ((index + 1) / plan.steps.length) * 80);
@@ -258,7 +339,7 @@ export function createClipfarmRunner({
           const found = parseProjectId(result.stdout);
           if (found) projectId = found;
         }
-        if (typeof ctx.plan === "function" && clipfarmHome && projectId !== "{project}") {
+        if (!selection && typeof ctx.plan === "function" && clipfarmHome && projectId !== "{project}") {
           const afterPlan = readProjectPlan(projectId);
           if (afterPlan.plan) {
             if (step.stage === "ingest") {
@@ -278,6 +359,12 @@ export function createClipfarmRunner({
         ?? await probeOutputSeconds(ffprobeCommand, files, { env, cwd: work, timeoutMs });
       ctx.progress(95, "finalizing");
       const project = readProjectPlan(projectId).plan;
+      if (selection) {
+        const verified = verifySelected(selection.prepared);
+        if (!files.some((name) => basename(name) === "thumb.png")) throw new Error("video: selected frame output missing");
+        ctx.checkCancelled();
+        if (!ctx.plan({ label: "choose thumbnail frame", before: verified.project, after: setThumbnailSelection(verified.project, verified.prepared.creativeSelection), projectFile: verified.file, sourceBinding: verified.selected })) throw new Error("video: selected frame history was not recorded");
+      }
       const captionsBurnedIn = captionBurnInEvidence(project, files);
       return {
         ok: true,
@@ -291,4 +378,6 @@ export function createClipfarmRunner({
       return { ok: false, error: String(error?.message || error) };
     }
   };
+  runClipfarmJob.prepareRequest = (request) => verifySelected(request).prepared;
+  return runClipfarmJob;
 }

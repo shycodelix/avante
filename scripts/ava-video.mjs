@@ -15,9 +15,9 @@
      node scripts/ava-video.mjs --text "edit this video" --attach /path/clip.mp4
    --------------------------------------------------------------------------- */
 
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -26,9 +26,9 @@ import {
   createVideoQueue,
   videoHelpText,
 } from "../packages/avante-engine-sdk/src/video-edit.js";
-import { createEdlHistory, diffPlans, formatPlanLines, normalizePlan } from "../packages/avante-engine-sdk/src/edl.js";
+import { createEdlHistory, diffPlans, formatPlanLines, normalizePlan, validatePlan, frameTimeForClip } from "../packages/avante-engine-sdk/src/edl.js";
 import { buildCreatorBrief } from "../packages/avante-engine-sdk/src/video-brief.js";
-import { createClipfarmRunner } from "./lib/video-runner.mjs";
+import { createClipfarmRunner, sourceBindingForProject } from "./lib/video-runner.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const VIDEO_HOME = process.env.AVANTE_VIDEO_HOME || join(homedir(), ".avante", "video");
@@ -92,6 +92,7 @@ export function createVideoHost({
   home = VIDEO_HOME,
   clipfarm = process.env.CLIPFARM_BIN || "",
   ffmpeg = process.env.CLIPFARM_FFMPEG || "ffmpeg",
+  ffprobe = "ffprobe",
   clipfarmHome = process.env.CLIPFARM_HOME || join(home, "clipfarm"),
   now = () => Date.now(),
 } = {}) {
@@ -105,10 +106,31 @@ export function createVideoHost({
   };
   const savedPlan = loadPlanHistory(paths.plan);
   let currentProjectFile = savedPlan?.projectFile || "";
-  const history = createEdlHistory({ limit: 20, state: savedPlan });
+  let currentBinding = savedPlan?.sourceBinding || null;
+  const native = (plan) => {
+    const { creative, ...rest } = plan;
+    return rest;
+  };
+  const assertSameSource = (a, b) => {
+    if (a.projectId !== b.projectId || a.path !== b.path || a.size !== b.size || a.sha256 !== b.sha256 || a.duration !== b.duration) {
+      throw new Error("video: source or project changed since the saved plan");
+    }
+  };
+  const checkCandidate = (plan) => {
+    if (!currentBinding) return;
+    if (plan.id !== currentBinding.projectId || plan.source?.path !== currentBinding.path) throw new Error("video: plan project or source identity changed");
+    validatePlan(plan, { sourceDuration: currentBinding.duration, timelineDuration: currentBinding.duration });
+    if (plan.clips?.some((clip) => !Number.isFinite(clip.start) || !Number.isFinite(clip.end) || clip.end > currentBinding.duration)) throw new Error("video: clip ends beyond actual source duration");
+    for (const choice of plan.creative?.thumbnailSelections || []) frameTimeForClip(plan, choice);
+  };
+  const history = createEdlHistory({ limit: 20, state: savedPlan, validate: checkCandidate });
   const savePlanStore = () => {
     mkdirSync(dirname(paths.plan), { recursive: true });
-    writeFileSync(paths.plan, `${JSON.stringify({ version: 1, projectFile: currentProjectFile, ...history.state() }, null, 2)}\n`);
+    const temporary = `${paths.plan}.${process.pid}.tmp`;
+    try {
+      writeFileSync(temporary, `${JSON.stringify({ version: 2, projectFile: currentProjectFile, sourceBinding: currentBinding, ...history.state() }, null, 2)}\n`);
+      renameSync(temporary, paths.plan);
+    } catch (error) { rmSync(temporary, { force: true }); throw error; }
   };
   const planSummary = (result, { initial = false } = {}) => {
     const depth = history.depth();
@@ -130,30 +152,62 @@ export function createVideoHost({
     }
     return base;
   };
-  const applyPlanToFile = (plan) => {
-    if (!currentProjectFile) return false;
-    mkdirSync(dirname(currentProjectFile), { recursive: true });
-    writeFileSync(currentProjectFile, `${JSON.stringify(plan, null, 2)}\n`);
+  const readBoundProject = () => {
+    if (!currentProjectFile) throw new Error("video: no project file");
+    const expected = resolve(clipfarmHome, "projects", basename(currentProjectFile));
+    if (resolve(currentProjectFile) !== expected || realpathSync(currentProjectFile) !== join(realpathSync(clipfarmHome), "projects", basename(currentProjectFile))) throw new Error("video: plan project file is outside the project store");
+    const plan = readPlanFile(currentProjectFile);
+    if (basename(currentProjectFile) !== `${plan.id}.json`) throw new Error("video: saved project file identity does not match");
+    if (plan.source?.path && !currentBinding) throw new Error("video: project lacks verified source binding; load a fresh validated selection");
+    if (currentBinding) {
+      const actual = sourceBindingForProject(clipfarmHome, currentBinding.projectId, { ffprobe });
+      assertSameSource(actual.binding, currentBinding);
+      if (resolve(actual.file) !== resolve(currentProjectFile)) throw new Error("video: saved project file identity mismatch");
+      return actual.plan;
+    }
+    return plan;
+  };
+  const applyPlanToFile = (plan, actual) => {
+    if (actual.id !== plan.id) throw new Error("video: cannot restore a different project");
+    checkCandidate(plan);
+    const output = native(plan);
+    // Creative-only changes belong to the sidecar, never overwrite native output metadata.
+    if (!diffPlans(actual, output).hasChanges) return false;
+    const temporary = `${currentProjectFile}.${process.pid}.tmp`;
+    try {
+      writeFileSync(temporary, `${JSON.stringify(output, null, 2)}\n`);
+      renameSync(temporary, currentProjectFile);
+    } catch (error) { rmSync(temporary, { force: true }); throw error; }
     return true;
   };
   const onPlan = (entry) => {
     const label = String(entry?.label || "edit");
-    if (entry?.before === null) {
-      const result = history.commit(label, entry.after);
-      if (entry.projectFile) currentProjectFile = entry.projectFile;
-      savePlanStore();
-      return planSummary(result, { initial: true });
+    if (!entry.projectFile || basename(entry.projectFile) !== `${entry.after.id}.json` ||
+        resolve(entry.projectFile) !== resolve(clipfarmHome, "projects", basename(entry.projectFile))) {
+      throw new Error("video: plan file identity mismatch");
+    }
+    const different = !currentProjectFile || resolve(entry.projectFile) !== resolve(currentProjectFile);
+    const candidateBinding = entry.sourceBinding || (entry.after.source?.path
+      ? sourceBindingForProject(clipfarmHome, entry.after.id, { ffprobe }).binding : null);
+    if (!different && currentBinding && candidateBinding) assertSameSource(candidateBinding, currentBinding);
+    if (different || entry.before === null) {
+      currentProjectFile = entry.projectFile;
+      currentBinding = candidateBinding;
+      // A new ingest is a new project. Never leave another project's plan in undo.
+      history.reset(null);
+    } else if (candidateBinding) currentBinding = candidateBinding;
+    if (entry.sourceBinding && (!history.current() || diffPlans(native(history.current()), entry.before).hasChanges)) {
+      checkCandidate(entry.before);
+      history.reset(entry.before);
     }
     const result = history.commit(label, entry.after);
-    if (result.changed) {
-      if (entry?.projectFile) currentProjectFile = entry.projectFile;
-      savePlanStore();
-    }
-    return planSummary(result);
+    if (result.changed || different || entry.sourceBinding) savePlanStore();
+    return planSummary(result, { initial: entry.before === null });
   };
   const runner = createClipfarmRunner({
     clipfarm,
     ffmpeg,
+    ffprobe,
     clipfarmHome,
     workspaceRoot: paths.work,
     now,
@@ -161,6 +215,11 @@ export function createVideoHost({
   let queue;
   queue = createVideoQueue({
     runner,
+    prepareRequest(request) {
+      const prepared = runner.prepareRequest(request);
+      if (currentBinding?.projectId === prepared.sourceBinding.projectId) assertSameSource(prepared.sourceBinding, currentBinding);
+      return prepared;
+    },
     now,
     jobs: loadJobs(paths.jobs),
     onPlan,
@@ -221,17 +280,27 @@ export function createVideoHost({
       return { ...diffPlans(before, after), before, after };
     },
     undo() {
+      if (!history.canUndo()) return { ...history.undo(), line: stateLine(edl.state()) };
+      const previous = history.state();
+      const actual = readBoundProject();
+      const target = previous.undo.at(-1)?.plan;
+      if (!target || actual.id !== target.id) throw new Error("video: saved history belongs to a different project");
+      checkCandidate(target);
       const result = history.undo();
-      if (!result.ok) return { ...result, line: stateLine(edl.state()) };
-      applyPlanToFile(result.plan);
-      savePlanStore();
+      try { applyPlanToFile(result.plan, actual); savePlanStore(); }
+      catch (error) { history.restore(previous); throw error; }
       return { ...result, label: result.label, state: edl.state(), line: `${stateLine(edl.state())}` };
     },
     redo() {
+      if (!history.canRedo()) return { ...history.redo(), line: stateLine(edl.state()) };
+      const previous = history.state();
+      const actual = readBoundProject();
+      const target = previous.redo.at(-1)?.plan;
+      if (!target || actual.id !== target.id) throw new Error("video: saved history belongs to a different project");
+      checkCandidate(target);
       const result = history.redo();
-      if (!result.ok) return { ...result, line: stateLine(edl.state()) };
-      applyPlanToFile(result.plan);
-      savePlanStore();
+      try { applyPlanToFile(result.plan, actual); savePlanStore(); }
+      catch (error) { history.restore(previous); throw error; }
       return { ...result, label: result.label, state: edl.state(), line: `${stateLine(edl.state())}` };
     },
   };

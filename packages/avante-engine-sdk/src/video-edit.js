@@ -13,7 +13,8 @@
    drive every branch, including cancellation, with fakes.
    --------------------------------------------------------------------------- */
 
-import { diffPlans } from "./edl.js";
+import { diffPlans, frameTimeForClip } from "./edl.js";
+export { frameTimeForClip } from "./edl.js";
 
 /** The skill name registered in registry/skills.json. */
 export const VIDEO_SKILL = "video-editing";
@@ -100,63 +101,6 @@ function draftIdFor(request) {
     hash = Math.imul(hash, 16777619) >>> 0;
   }
   return `draft-${hash.toString(36)}`;
-}
-
-const CLIP_RETIME_KEYS = ["speed", "retime", "timeScale", "time_scale", "playbackRate", "rate", "speedFactor", "timeMap"];
-const CLIP_TRANSITION_KEYS = ["transition", "transitions", "xfade", "transitionType"];
-
-/**
- * Map a chosen source time to the clip-relative `--at` value used by
- * `clipfarm frame`. Only a unit-speed, untransitioned, identified clip maps
- * linearly; retimed, transitioned or ambiguous multi-clip mappings are rejected.
- */
-export function frameTimeForClip(project, { clipId = null, sourceTime = null, timeAxis = "source" } = {}) {
-  if (!project || !Array.isArray(project.clips) || !project.clips.length) {
-    throw new Error("video: frame mapping needs a project with clips");
-  }
-  const clips = project.clips;
-  let index = -1;
-  if (clipId !== null && clipId !== undefined && String(clipId) !== "") {
-    index = clips.findIndex((clip, at) => String(clip?.id ?? at + 1) === String(clipId));
-    if (index < 0) throw new Error(`video: clip ${clipId} not found for frame mapping`);
-  } else if (clips.length === 1) {
-    index = 0;
-  } else {
-    throw new Error("video: ambiguous multi-clip frame mapping; specify a clip");
-  }
-  const clip = clips[index] || {};
-  const retimed = CLIP_RETIME_KEYS.some((key) => {
-    const value = clip[key];
-    return value !== undefined && value !== null && value !== "" && value !== false && Number(value) !== 1;
-  }) || clip.retimed === true;
-  if (retimed) throw new Error("video: ambiguous retimed clip frame mapping; resolve the speed explicitly first");
-  const transitioned = CLIP_TRANSITION_KEYS.some((key) => {
-    const value = clip[key];
-    return value !== undefined && value !== null && value !== "" && value !== false && value !== "none";
-  });
-  if (transitioned) throw new Error("video: ambiguous transition frame mapping; resolve the transition explicitly first");
-  const start = Number(clip.start ?? clip.sourceIn ?? clip.inS ?? clip.in);
-  const end = Number(clip.end ?? clip.sourceOut ?? clip.outS ?? clip.out);
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
-    throw new Error("video: clip source span is invalid for frame mapping");
-  }
-  const time = Number(sourceTime);
-  if (!Number.isFinite(time)) throw new Error("video: frame mapping needs a finite sourceTime");
-  let relative;
-  if (timeAxis === "source") {
-    if (time < start - 1e-9 || time > end + 1e-9) {
-      throw new Error(`video: frame source time ${time}s is out-of-range for clip source ${start}-${end}`);
-    }
-    relative = time - start;
-  } else if (timeAxis === "clip") {
-    if (time < 0 || time > end - start + 1e-9) {
-      throw new Error(`video: frame clip time ${time}s is out-of-range for clip duration ${end - start}`);
-    }
-    relative = time;
-  } else {
-    throw new Error("video: timeAxis must be explicitly source or clip");
-  }
-  return Math.round(Math.max(0, relative) * 1e6) / 1e6;
 }
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+/i;
@@ -328,7 +272,16 @@ export function parseVideoRequest(input, { attachments = [] } = {}) {
       if (command !== "status" && command !== "cancel" && (input.draft === true || input.intent === "draft" || isDraftIntent(instruction))) {
         return requestOf("draft", source, instruction, extra, command);
       }
-      return requestOf(command, source, instruction, extra);
+      const request = requestOf(command, source, instruction, extra);
+      if (Object.hasOwn(input, "creativeSelection") || Object.hasOwn(input, "projectId")) {
+        const choice = input.creativeSelection;
+        request.projectId = input.projectId;
+        request.creativeSelection = choice && typeof choice === "object" && !Array.isArray(choice)
+          ? { clipId: choice.clipId, asset: choice.asset, sourceTime: choice.sourceTime, timeAxis: choice.timeAxis }
+          : null;
+        if (!request.missingSource) request.args.thumbnail = true;
+      }
+      return request;
     }
   }
   const text = typeof input === "string" ? input.trim() : String(input?.text ?? "").trim();
@@ -398,7 +351,15 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}",
   }
   const args = request.args || videoArgs(request.kind, request.instruction, request.source);
   const steps = [];
-  steps.push({
+  const selected = Object.hasOwn(request, "creativeSelection");
+  if (selected) {
+    if (!project || project.id !== request.projectId || projectId !== request.projectId || project.clips?.length !== 1 || args.clips !== 1 || args.audioCleanup || args.captions || request.kind !== "clip" || !/^(?:selected )?thumbnail(?: frame)?$/i.test(request.instruction.trim())) {
+      throw new Error("video: selected thumbnail requires one existing clip and an explicit thumbnail-only request");
+    }
+    if (!request.creativeSelection || typeof request.creativeSelection.asset !== "string") throw new Error("video: selected thumbnail needs an identified asset");
+    frameTimeForClip(project, request.creativeSelection);
+  }
+  if (!selected) steps.push({
     stage: "ingest",
     tool: "clipfarm",
     category: "autoclip",
@@ -411,7 +372,7 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}",
     ],
   });
   const refine = refineInstructionFor(request.kind, request.instruction, args);
-  if (refine) {
+  if (!selected && refine) {
     steps.push({
       stage: "refine",
       tool: "clipfarm",
@@ -428,7 +389,7 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}",
     });
   } else {
     const outFile = `${outDir}/${request.kind}.mp4`;
-    const exportArgv = ["export", projectId, "1", "--rendered", "--quality", args.quality];
+    const exportArgv = ["export", projectId, selected ? request.creativeSelection.clipId : "1", "--rendered", "--quality", args.quality];
     if (request.kind === "reframe" || args.aspect !== "9:16") exportArgv.push("--aspect", args.aspect);
     exportArgv.push("--out", outFile);
     steps.push({
@@ -458,9 +419,7 @@ export function planVideoJob(request, { outDir = "out", projectId = "{project}",
       const selection = request.creativeSelection;
       if (!project) throw new Error("video: a clipfarm project is needed for the selected thumbnail frame");
       const atValue = frameTimeForClip(project, selection);
-      const clips = project.clips || [];
-      const found = clips.findIndex((clip, index) => String(clip?.id ?? index + 1) === String(selection.clipId));
-      clipArg = String(found >= 0 ? found + 1 : 1);
+      clipArg = selection.clipId;
       at = String(atValue);
     }
     steps.push({
@@ -528,6 +487,7 @@ function snapshot(job) {
   return {
     ...job,
     args: { ...(job.args || {}) },
+    request: job.request ? JSON.parse(JSON.stringify(job.request)) : job.request,
     logs: [...(job.logs || [])],
     outputs: (job.outputs || []).map((entry) => ({ ...entry })),
     metrics: metrics
@@ -677,6 +637,7 @@ export function createVideoQueue({
   onFinish = null,
   onMetrics = null,
   onPlan = null,
+  prepareRequest = null,
   outDir = "out",
 } = {}) {
   if (typeof runner !== "function") throw new Error("video queue: a runner is required");
@@ -766,6 +727,10 @@ export function createVideoQueue({
   const queue = {
     enqueue(request) {
       if (!request || typeof request !== "object") throw new Error("video queue: a request is required");
+      if (Object.hasOwn(request, "creativeSelection")) {
+        if (typeof prepareRequest !== "function") throw new Error("video: selected requests require a source-verifying host");
+        request = prepareRequest(request);
+      }
       seq += 1;
       const job = {
         id: `${prefix}-${seq}`,
@@ -785,7 +750,7 @@ export function createVideoQueue({
         outputs: [],
         cancelled: false,
         logs: [],
-        request: { ...request, args: { ...(request.args || {}) } },
+        request: JSON.parse(JSON.stringify(request)),
         plan: null,
         metrics: {
           startedAt: null,
@@ -838,7 +803,7 @@ export function createVideoQueue({
           if (ctx.isCancelled() || !entry || typeof entry !== "object") return false;
           let summary = null;
           if (typeof onPlan === "function") {
-            try { summary = onPlan(entry, snapshot(job)); } catch { summary = null; }
+            summary = onPlan(entry, snapshot(job));
           }
           if (!summary || typeof summary !== "object") {
             const diff = entry.before === null && entry.after && typeof entry.after === "object"
@@ -1017,7 +982,11 @@ export async function handleVideoRequest(input, { queue, surface = "api", attach
   if (request.missingSource) {
     return { ok: false, kind: request.kind, surface, request, job: null, missingSource: true, ask: VIDEO_ASK_FOR_FILE, line: VIDEO_ASK_FOR_FILE };
   }
-  const queued = queue.enqueue(request);
+  let queued;
+  try { queued = queue.enqueue(request); } catch (error) {
+    if (!Object.hasOwn(request, "creativeSelection")) throw error;
+    return { ok: false, kind: request.kind, surface, request, job: null, line: String(error?.message || error), invalidSelection: true };
+  }
   if (!run) {
     return { ok: true, kind: request.kind, surface, request, job: queued, line: queued.status, note: "", metricsLine: videoMetricsLine(queued), metrics: queued.metrics, plan: queued.plan || null, planLine: videoPlanLine(queued), planDiffLines: queued.plan?.diffLines || [] };
   }
@@ -1102,11 +1071,13 @@ export async function videoApiHandler({ body, queue, run = true } = {}) {
     input.source = source.source ?? "";
     input.instruction = source.instruction ?? source.text ?? "";
     if (source.jobId) input.jobId = source.jobId;
+    if (Object.hasOwn(source, "creativeSelection")) input.creativeSelection = source.creativeSelection;
+    if (Object.hasOwn(source, "projectId")) input.projectId = source.projectId;
   }
   const result = await handleVideoRequest(input, { queue, surface: "api", run });
   if (!result) return { status: 400, body: { ok: false, line: "not a video request" } };
   const ok = result.ok || result.kind === "status" || result.kind === "cancel";
-  const status = ok ? 200 : result.missingSource ? 400 : 500;
+  const status = ok ? 200 : result.missingSource || result.invalidSelection ? 400 : 500;
   return {
     status,
     body: {

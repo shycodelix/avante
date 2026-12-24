@@ -131,9 +131,10 @@ test("R-401: thumbnail path is volatile; creative selection has separate undo/re
     setThumbnailSelection = null;
   }
   assert.equal(typeof setThumbnailSelection, "function", "setThumbnailSelection must exist");
-  const initial = { clips: [{ id: "c1", start: 20, end: 24, thumbnail: "/tmp/a.png" }] };
+  const initial = { source: { path: "fixture://lighting.mp4" }, clips: [{ id: "c1", start: 20, end: 24, thumbnail: "/tmp/a.png" }] };
   const history = createEdlHistory({ initial, sourceDuration: 60 });
   const pathOnly = {
+    source: initial.source,
     clips: [{ id: "c1", start: 20, end: 24, thumbnail: "/tmp/b.png" }],
   };
   const noop = history.commit("new thumbnail path", pathOnly);
@@ -195,14 +196,16 @@ test("R-401: frame mapping uses clip in-point for two distinct source frames; re
   assert.throws(() => frameTimeForClip({ clips: [{ id: "c1", start: 20, end: 24, transition: "fade" }] }, { clipId: "c1", sourceTime: 22, timeAxis: "source" }), /transition|ambiguous/i);
   assert.throws(() => frameTimeForClip(project, { clipId: "c1", sourceTime: 22, timeAxis: "timeline" }), /timeAxis/i);
 
+  const selectedProject = { id: "project-1", source: { path: "/tmp/in.mp4" }, clips: [project.clips[0]] };
   const request = {
     ...parseVideoRequest("/clip /tmp/in.mp4 thumbnail"),
-    creativeSelection: { clipId: "c1", asset: "in.mp4", sourceTime: 22.5, timeAxis: "source" },
+    projectId: selectedProject.id,
+    creativeSelection: { clipId: "c1", asset: "/tmp/in.mp4", sourceTime: 22.5, timeAxis: "source" },
   };
-  const plan = planVideoJob(request, { outDir: "/tmp/out", project });
+  const plan = planVideoJob(request, { outDir: "/tmp/out", projectId: selectedProject.id, project: selectedProject });
   const frame = plan.steps.find((step) => step.argv[0] === "frame");
   assert.ok(frame, "thumbnail frame step exists");
-  assert.equal(frame.argv[2], "1");
+  assert.equal(frame.argv[2], "c1");
   const at = Number(frame.argv[frame.argv.indexOf("--at") + 1]);
   assert.equal(at, 2.5, "frame --at must be clip-relative in-point");
 });
