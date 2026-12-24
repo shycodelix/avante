@@ -21,6 +21,7 @@ import { approvedFeeds } from "./feeds.js";
 import { lessonState } from "./lessons.js";
 import { cutTextAt } from "./text-cut.js";
 import { ANDREW_RULES_PATH, parseRulesFile, rulesBlock } from "./rules-file.js";
+import { normalizeNewline } from "./normalize-newline.js";
 
 export const KNOWLEDGE_INDEX_PATH = "memory/knowledge-index.json";
 export const EMBED_DIM = 96;
@@ -94,7 +95,7 @@ const splitLongLine = (line, cap) => {
 /** Split one Markdown document into bounded chunks, headings kept. */
 export function chunkMarkdown(text = "", { cap = INDEX_DOC_CAP } = {}) {
   const limit = Math.max(1, Math.trunc(Number(cap)) || INDEX_DOC_CAP);
-  const body = String(text ?? "").replace(/\r\n/g, "\n");
+  const body = normalizeNewline(text ?? "");
   const chunks = [];
   let heading = "";
   for (const block of body.split(/\n\s*\n/)) {

@@ -73594,6 +73594,36 @@
       },
       "count": 13,
       "bytes": 13633
+    },
+    {
+      "name": "normalize-newline",
+      "repo": "https://github.com/sindresorhus/normalize-newline",
+      "branch": "main",
+      "commit": "407b4a94a1aa2f62c39ea3df15620c6063c39cc2",
+      "version": "5.0.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/normalize-newline",
+      "date": "2026-12-24",
+      "note": "Whole MIT normalize-newline repository at version 5.0.0 commit 407b4a94a1aa2f62c39ea3df15620c6063c39cc2 in vendor/normalize-newline with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written CRLF replacements in ava-index.js, feeds.js, lessons.js and recall.js (pass 59).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/security.md": "e23e3eec2df85917e6c0b45f31fbba03592c8f5fc46e367ecfd78d073df43558",
+        ".github/workflows/main.yml": "cabd73d26cbbc670a8a8bb332006ce7c9e7d87a7d5d3aafdfabcf252467c1f70",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "3e3bfd0c94a17998859e403bb752b14517c18ed6ee9d277f030bee3fbde6540a",
+        "index.d.ts": "9a4aaeb52aeca5be66c70265f61783e3802dfd9dc2c92f91bb195ed440884058",
+        "index.js": "3a3fb4260c072a328ee083903d10ff329079b2385d7e4aec920d2c34462ab651",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "935d29b6ba811f595bc318dc70ff6cbcad42441c114933b5a4df7a24ab04c118",
+        "readme.md": "aaef2c2fb5dd12714c8a6e047d7a5e34478a94b9b9794eded7510e43e1d5777e",
+        "test.js": "a349a28f599ed5763ca7a99497a91951229a9c72ac5f47fc0895f2f99f102e35"
+      },
+      "count": 13,
+      "bytes": 7117
     }
   ]
 }

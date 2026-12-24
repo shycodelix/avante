@@ -22,6 +22,7 @@ import { cutTextAt } from "./text-cut.js";
 import { digest } from "./recall.js";
 import { rulesBlock, rulesCommand } from "./rules-file.js";
 import { lessonCommand } from "./lessons.js";
+import { normalizeNewline } from "./normalize-newline.js";
 
 export const FEEDS_PATH = "memory/feeds.jsonl";
 export const FEED_KINDS = Object.freeze(["message", "link", "document", "repo", "screenshot", "note"]);
@@ -85,7 +86,7 @@ const FEED_OPS = Object.freeze(["feed", "review", "reject"]);
 /** Parse the feed journal. A broken line is named, never skipped. */
 export function parseFeedJournal(text = "") {
   const records = [];
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeNewline(text ?? "").split("\n");
   lines.forEach((line, at) => {
     if (!line.trim()) return;
     let record;
@@ -156,7 +157,7 @@ export function approvedFeeds(text = "") {
 }
 
 const appendLine = (text, record) => {
-  const body = String(text ?? "").replace(/\r\n/g, "\n");
+  const body = normalizeNewline(text ?? "");
   const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
   return `${prefix}${JSON.stringify(record)}\n`;
 };

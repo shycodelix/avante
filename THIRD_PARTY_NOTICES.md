@@ -1135,6 +1135,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-22
 - Note: Component-scoped: selected whole MIT source files (signage, haze, materials, signs) at commit 15685fe5011d4645e27b68e68547912ae7f0f327 in vendor/night-street with LICENSE and AVANTE-PROVENANCE.md. Adapted by a compact port; no source file is copied into MIT source (R-218).
 
+### normalize-newline 5.0.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/normalize-newline/blob/407b4a94a1aa2f62c39ea3df15620c6063c39cc2/license
+- Source: https://github.com/sindresorhus/normalize-newline
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT normalize-newline repository at version 5.0.0 commit 407b4a94a1aa2f62c39ea3df15620c6063c39cc2 in vendor/normalize-newline with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces hand-written CRLF replacements in ava-index.js, feeds.js, lessons.js and recall.js (pass 59).
+
 ### Onda design studio template (vanilla HTML)
 
 - Licence: MIT

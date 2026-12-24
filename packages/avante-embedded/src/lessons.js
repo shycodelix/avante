@@ -17,6 +17,7 @@ import { redactEmails } from "./email-regex.js";
 import { appendRule } from "./rules-file.js";
 import { buildIndex, queryIndex, utf8Length } from "./recall.js";
 import { cutTextAt } from "./text-cut.js";
+import { normalizeNewline } from "./normalize-newline.js";
 
 export const LESSONS_JOURNAL_PATH = "memory/lessons.jsonl";
 export const LESSON_FIELD_CAP = 240;
@@ -41,7 +42,7 @@ const OPS = Object.freeze(["lesson", "use", "stale"]);
 
 export function parseLessonJournal(text = "") {
   const records = [];
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const lines = normalizeNewline(text ?? "").split("\n");
   lines.forEach((line, at) => {
     if (!line.trim()) return;
     let record;
@@ -121,7 +122,7 @@ export function lessonSignature(lesson = {}) {
 }
 
 const appendLine = (text, record) => {
-  const body = String(text ?? "").replace(/\r\n/g, "\n");
+  const body = normalizeNewline(text ?? "");
   const prefix = body && !body.endsWith("\n") ? `${body}\n` : body;
   return `${prefix}${JSON.stringify(record)}\n`;
 };
