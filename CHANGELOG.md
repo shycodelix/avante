@@ -175,6 +175,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve normalized Ava caption text at zero-width breaks (4dcd8f2)
 - reject uncertain millisecond ties and missing persisted binding (2ddc1a7)
 - reject rounded draft boundaries and preserve source-bound history (33b9efe)
 - validate existing project and source before selected frame export (3845684)
