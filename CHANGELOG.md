@@ -178,6 +178,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- derive asset guard counts from ledger and absorb is-plain-obj (4821d34)
 - ground creator briefs in the actual output window (R-412) (16f70a2)
 - ground creator briefs in effective source window (e472300)
 - preserve normalized Ava caption text at zero-width breaks (4dcd8f2)
@@ -359,6 +360,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e8c5083)
 - rebuild the avante engine (ecd7c70)
 - rebuild the avante engine (24914fb)
 - rebuild the avante engine (1faf3e9)
@@ -1096,6 +1098,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-436 with pass 50 proof (766a0d2)
 - claim R-384 by hosanna (f282f59)
 - claim R-436 for pass 50 (f9a22d6)
 - queue R-435 verified Asia qualifier coverage [skip ci] (c72016b)
@@ -1636,4 +1639,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2264 commits scanned -->
+<!-- 2268 commits scanned -->
