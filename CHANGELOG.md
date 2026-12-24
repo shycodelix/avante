@@ -1132,6 +1132,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-454, R-455 and R-456 for pass 57 (17b0a54)
 - close R-451, R-452, R-453, R-414 and R-417 (a3a0172)
 - claim R-451, R-452 and R-453 for pass 56 (25abafa)
 - close R-449 and R-450 and settle pass 55 proof audit rows (d52b94b)
@@ -1720,4 +1721,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2361 commits scanned -->
+<!-- 2363 commits scanned -->
