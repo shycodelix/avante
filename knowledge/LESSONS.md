@@ -242,3 +242,11 @@ check: Engine node --test scripts/test-work-receipt.mjs; site authenticated mock
 proof: R421 Engine 56da9cefb811a6879d8191600dcdb052323b46e7 and Shy f2b7a1114d57fe3d29d636297b515ced64c73a64 actual CI and live source. R423 candidate 3df03b82f990e62a585ce6f7950801b716b486b1, not asserted deployed; see canonical R423. Durable cross-instance worker recovery remains open.
 status: partial
 license: MIT
+
+## k-0033
+module: shycodelix-site/lib/penthouse/portrait.js; shycodelix-site/lib/penthouse/avatar.js; shycodelix-site/scripts/test-skyhouse-portrait.mjs; shycodelix-site/scripts/skyhouse-portrait.mjs
+trap: Kanda retro protagonist avatar scalp coverage needs real front, three-quarter, profile and rear/chase views at both LODs. Green geometry budgets hid visible crown/nape gaps; continuous original matte hair backing and regression rays close them without changing the CC0 rig, original default, materials or asset requests. Original/retro close/chase head meshes contain 90,668/21,758/8,894 triangles; stationary draw calls match, not an FPS benchmark. Keep the opt-in pilot reversible and acknowledge pre-existing collar clipping.
+check: site node --test scripts/test-skyhouse-portrait.mjs; CI actual 24 matched 1440/390 browser captures and geometry/request counts.
+proof: https://github.com/shycodelix/shycodelix-site/pull/91 ; https://github.com/shycodelix/shycodelix-site/commit/d47842cd6c040a7fbda05f8855934ce8aa9a49f8 ; https://github.com/shycodelix/shycodelix-site/actions/runs/51654003350
+status: verified
+license: CC0 1.0 (existing Grab3D body); original procedural portrait, no imported image or new external code
