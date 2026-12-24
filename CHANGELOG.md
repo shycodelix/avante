@@ -353,6 +353,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (53e7ba2)
 - rebuild the avante engine (a6986c2)
 - rebuild the avante engine (eb9ec1f)
 - rebuild the avante engine (dcfce13)
@@ -1071,6 +1072,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-429 foldText truncation fix (c12fea4)
 - close R-428 Markdown chunk cap fix (ee1d23e)
 - claim R-411 by hosanna (fc463b6)
 - claim R-428 Markdown chunk cap fix (39186cf)
@@ -1586,4 +1588,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2195 commits scanned -->
+<!-- 2197 commits scanned -->
