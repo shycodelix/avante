@@ -35,6 +35,7 @@ test("R425 actual fanout CLI defers proven Shy metadata and reviews SDK source s
   write("ROADMAP_LEDGER.md", "old ledger");
   write("packages/avante-embedded/docs/ROADMAP_LEDGER.md", "old ledger");
   write("packages/avante-embedded/embedded.manifest.json", { format: 1, files: { "src/video-edit.js": "old", "docs/ROADMAP_LEDGER.md": digest("old ledger") } });
+  write("scripts/dispatch-consumers.mjs", "old release script");
   const pin = commit("pin");
   write("packages/avante-engine-sdk/src/video-edit.js", "new");
   write("packages/avante-embedded/src/video-edit.js", "new");
@@ -47,6 +48,8 @@ test("R425 actual fanout CLI defers proven Shy metadata and reviews SDK source s
   write("packages/avante-embedded/embedded.manifest.json", { format: 1, files: { "src/video-edit.js": "new", "docs/ROADMAP_LEDGER.md": digest("new ledger") } });
   write("CHANGELOG.md", "notes");
   const target = commit("generated metadata");
+  write("scripts/dispatch-consumers.mjs", "new release script");
+  const selfChange = commit("release script-only");
   write("crates/avante-engine/src/lib.rs", "changed raw source");
   const rawChange = commit("source change");
   write("docs/roadmap.md", "docs only");
@@ -73,6 +76,12 @@ test("R425 actual fanout CLI defers proven Shy metadata and reviews SDK source s
     assert.equal(result.status, 0, result.stdout + result.stderr);
     return { text: result.stdout, posts: result.stdout.split("\n").filter(line => line.startsWith("MOCK_POST")) };
   }
+  const selfOnly = run({ before: target, after: selfChange, revision: target });
+  assert.equal(selfOnly.posts.length, 0, "release script-only change is not a browser release");
+  assert.match(selfOnly.text, /deferred metadata/);
+  const cumulative = run({ after: selfChange });
+  assert.equal(cumulative.posts.length, 0, "release script and earlier SDK-only change stay batched");
+  assert.match(cumulative.text, /SDK source-sync review/);
   const deferred = run();
   assert.equal(deferred.posts.length, 0);
   assert.match(deferred.text, /SDK source-sync review/);
