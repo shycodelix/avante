@@ -851,6 +851,9 @@ function fixtureRemote(root, count = 3) {
 /** A consumer pinned to `revision`, beside a remote that serves the fixture. */
 function pinFixture(revision) {
   const fixture = consumerFixture(revision);
+  // The CLI's write path must see a consumer Git repo, not walk up into
+  // the intentionally sparse temporary engine workspace to compute changes.
+  initRepo(path.join(fixture.root, "avanteesports"));
   const remoteState = fixtureRemote(fixture.root);
   // The engine checkout has to hold the commits a consumer pins, or the
   // ancestor question cannot be asked at all.
