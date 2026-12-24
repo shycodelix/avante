@@ -186,6 +186,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- quote structured historical turns without changing current user input (de16588)
+- preserve multiline native briefs and submit only accepted drafts (293463c)
 - isolate pin guard checks and refuse incomplete distance (R-441) (90826f0)
 - isolate pin fixtures and refuse unknown shallow distance (R-441) (5134d0b)
 - derive asset guard counts from ledger and absorb is-plain-obj (4821d34)
