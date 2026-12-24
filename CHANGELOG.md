@@ -350,6 +350,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (572f726)
+- rebuild the avante engine (4374aac)
+- rebuild the avante engine (5180379)
+- rebuild the avante engine (b4ff777)
 - rebuild the avante engine (680d2a0)
 - rebuild the avante engine (a31d9f2)
 - rebuild the avante engine (6fcf13b)
@@ -1051,6 +1055,9 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- release R-423 pending free production preview (9a9309b)
+- claim R-424 by buffy (7f9a266)
+- distinguish hosted receipt safety from durable execution (6bdffc6)
 - claim R-423 by hosanna (c31ad73)
 - queue R-423 hosted dispatch safety and separate durability (e5d4b2b)
 - finish R-410 by hosanna with CLI draft proof (f1dbf3f)
@@ -1552,4 +1559,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2152 commits scanned -->
+<!-- 2161 commits scanned -->
