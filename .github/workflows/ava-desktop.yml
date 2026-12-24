@@ -32,6 +32,8 @@ jobs:
         run: bash apps/ava-desktop/scripts/check-motion-always-on.sh
       - name: Linux Whisper installer contract
         run: node --test scripts/test-ava-desktop-whisper.mjs
+      - name: Linux FFmpeg provenance guard (R-438)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 apps/ava-desktop/scripts/test_ffmpeg_provenance.py
       - name: Property tests and workspace tests
         working-directory: apps/ava-desktop
         shell: bash
@@ -178,11 +180,12 @@ jobs:
           # Local, ephemeral image of the installed container, never pushed.
           docker commit "$container" "$image" >/dev/null
           docker run --rm --network none \
+            -v "$PWD/artifact:/artifact:ro" \
             -v "$PWD/smoke-out:/out" \
             -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" \
-            "$image" bash /scripts/smoke-export-linux.sh
+            "$image" bash -c "bash /scripts/smoke-export-linux.sh && bash /scripts/capture-ffmpeg-provenance.sh"
           # R-438: functional smoke is not a package/source receipt.
-          test -s smoke-out/ffmpeg-provenance.json || { echo "R-438 RED: installed FFmpeg provenance receipt missing"; exit 1; }
+          test -s smoke-out/ffmpeg-provenance.json || { echo "R-438: installed FFmpeg provenance receipt missing"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
