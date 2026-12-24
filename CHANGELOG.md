@@ -350,6 +350,10 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- batch proven Shy metadata-only pins (R425) (b664b85)
+- rebuild the avante engine (28d6936)
+- rebuild the avante engine (3cbd752)
+- rebuild the avante engine (a14b495)
 - rebuild the avante engine (f4ca4fa)
 - rebuild the avante engine (572f726)
 - rebuild the avante engine (4374aac)
@@ -1056,6 +1060,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-425 by hosanna (11e21fd)
+- queue R-425 bounded Shy pin fan-out gate (a966394)
 - close R-424 with public live deploy verification (70f5322)
 - release R-423 pending free production preview (9a9309b)
 - claim R-424 by buffy (7f9a266)
@@ -1392,6 +1398,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce metadata-only Shy pin fan-out (R425) (3e61b13)
 - reconcile R-410 with current vendor and suite state (9f8e029)
 - reproduce R-410 draft-only Ava mutation and missing draft plan (6c7e0a5)
 - run shared work receipt regressions in normal CI (e793eab)
@@ -1561,4 +1568,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2165 commits scanned -->
+<!-- 2173 commits scanned -->
