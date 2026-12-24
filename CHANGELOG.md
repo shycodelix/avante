@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb arrify, prove research rows and audit R-315..R-349 (pass 57) (b7b5ce4)
 - absorb is-url-superb and add pass 56 rejection guard and audit (d88f621)
 - absorb strip-final-newline and document pass 55 proof audit (2a5ceb7)
 - absorb strip-bom and document pass 54 proof audit (7252dda)
@@ -368,6 +369,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (dfff7ad)
 - rebuild the avante engine (7910aea)
 - rebuild the avante engine (1244aaa)
 - rebuild the avante engine (3ef057f)
@@ -1135,6 +1137,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close pass 57 absorb, research and audit rows (1a91e7b)
 - claim R-445 by hosanna (204d999)
 - close R-406 by hosanna after equivalent package proof (b180a88)
 - claim R-406 by hosanna (bad1a51)
@@ -1730,4 +1733,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2372 commits scanned -->
+<!-- 2376 commits scanned -->
