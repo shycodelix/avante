@@ -25,6 +25,7 @@ import { rulesBlock } from "./rules-file.js";
 import { lessonBlock } from "./lessons.js";
 import { parseResearchCommand } from "./youtube-research.js";
 import { parsePentestCommand } from "./pentest-builder.js";
+import { cutTextAt } from "./text-cut.js";
 
 export { parsePentestCommand, parseResearchCommand };
 
@@ -2334,12 +2335,12 @@ export function renderTask(task) {
 export function causeFrom(output) {
   const lines = String(output || "").split("\n").map((line) => line.trim()).filter(Boolean);
   const located = lines.find((line) => /\S+\.(mjs|js|cjs|ts|tsx|rs|json|md|yml|yaml):\d+/.test(line));
-  if (located) return located.slice(0, 300);
+  if (located) return cutTextAt(located, 300);
   const file = lines.find((line) => /\S+\.(mjs|js|cjs|ts|tsx|rs|json|md|yml|yaml)(:\d+)?/.test(line) && /\b(error|failed|not found|cannot|unexpected)\b/i.test(line));
-  if (file) return file.slice(0, 300);
+  if (file) return cutTextAt(file, 300);
   const error = lines.find((line) => /^(\w*Error|error(\[|:)|fatal:|##\[error\])/i.test(line));
-  if (error) return error.slice(0, 300);
-  return String(lines[0] || "no output").slice(0, 300);
+  if (error) return cutTextAt(error, 300);
+  return cutTextAt(lines[0] || "no output", 300);
 }
 
 /**

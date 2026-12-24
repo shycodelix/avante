@@ -1928,6 +1928,21 @@
       "paths": [
         "vendor/collapse-white-space/"
       ]
+    },
+    {
+      "id": "clamp",
+      "name": "clamp 1.0.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/hughsk/clamp/blob/377851f0cca9f3f134b53881e294782cccdae4d8/LICENSE.md",
+      "source": "https://github.com/hughsk/clamp",
+      "copyright": "Hugh Kennedy",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT clamp repository at version 1.0.1 commit 377851f0cca9f3f134b53881e294782cccdae4d8 in vendor/clamp with LICENSE.md and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written clamp helper in media-compute.js (pass 48).",
+      "paths": [
+        "vendor/clamp/"
+      ]
     }
   ]
 }

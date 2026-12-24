@@ -7,6 +7,8 @@
    when it is not these still answer.
    --------------------------------------------------------------------------- */
 
+import { clamp } from "./clamp.js";
+
 /** Peak amplitude per bucket, laid out proportionally over the signal. */
 export function peaks(samples, buckets) {
   if (!buckets || buckets <= 0 || samples.length === 0) return new Float32Array(0);
@@ -143,10 +145,6 @@ const SIGNAL_SPAN = Object.freeze({ hook: 24, pacing: 18, retention: 17 });
 const REACTION_MARKERS = ["haha", "laugh", "applause", "crowd"];
 const STRONG_OPENERS = ["never", "nobody", "the truth", "how ", "why ", "actually"];
 const FILLERS = new Set(["um", "uh", "erm", "uhh", "umm", "hmm", "mm", "er"]);
-
-function clamp(value, low, high) {
-  return value < low ? low : value > high ? high : value;
-}
 
 /**
  * Index just past the first word that ends after `time`.
