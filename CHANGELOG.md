@@ -356,6 +356,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (92400c3)
 - rebuild embedded ledger after R-433 merge (1ea4a4d)
 - rebuild the avante engine (a15d0db)
 - rebuild the avante engine (ffa6a7f)
@@ -1087,6 +1088,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-434 for pass 49 (9a7b244)
 - close R-433 with pass 48 proof (f678a1a)
 - claim R-412 by hosanna (92586a4)
 - claim R-433 for pass 48 (5fb4f12)
@@ -1620,4 +1622,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2245 commits scanned -->
+<!-- 2248 commits scanned -->
