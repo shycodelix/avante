@@ -362,6 +362,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- sync pass 53 claim (b60de45)
+- rebuild the avante engine (95e2947)
 - rebuild the avante engine (a082639)
 - rebuild the avante engine (4dc4bc7)
 - sync pass 52 manifest after merge (53ed502)
@@ -1111,6 +1113,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-442 Esports pin cooldown integrity [skip ci] (10276c2)
 - claim R-441 by hosanna (9668db8)
 - release R-438 pending CI and queue R-441 [skip ci] (38ec5b3)
 - correct R-440 ledger-append count (ef6c8e2)
@@ -1554,6 +1557,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Chores
 
+- claim R-441 for pass 53 and queue R-442 audit (75fb540)
 - claim R-440 for pass 52 (9f56bd2)
 - take over stale p31 claims R-386 and R-389 (7fc69c3)
 - regenerate raw wasm loader copy and digest (83b8dcb)
@@ -1671,4 +1675,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2306 commits scanned -->
+<!-- 2311 commits scanned -->
