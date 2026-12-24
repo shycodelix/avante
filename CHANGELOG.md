@@ -359,6 +359,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (24914fb)
 - rebuild the avante engine (1faf3e9)
 - rebuild the avante engine (0b2d8d0)
 - record R-412 release entry (118fea5)
@@ -1094,6 +1095,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-436 for pass 50 (f9a22d6)
 - queue R-435 verified Asia qualifier coverage [skip ci] (c72016b)
 - close R-434 with pass 49 proof (8ead571)
 - close R-412 verified creator evidence [skip ci] (fef108f)
@@ -1632,4 +1634,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2260 commits scanned -->
+<!-- 2262 commits scanned -->
