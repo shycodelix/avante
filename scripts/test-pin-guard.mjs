@@ -13,7 +13,8 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -167,18 +168,8 @@ test("describePin fetches once when the cached ref predates the pin", () => {
   }
 });
 
-test("a fixture works from a checkout with no `.consumers/`", (t) => {
-  const parent = path.join(ROOT, ".consumers");
-  const occupied = ["shycodelix-site", "avanteesports"].some((id) =>
-    existsSync(path.join(parent, id)),
-  );
-  if (occupied) {
-    // Removing a directory full of real clones to test a directory's absence is
-    // how a test becomes a hazard. A clean checkout is covered by consumer CI,
-    // which checks this repository out without `.consumers/` at all.
-    t.skip("this checkout keeps consumer clones in .consumers");
-    return;
-  }
+test("a fixture works from a checkout with no `.consumers/`", () => {
+  const parent = path.join(cliFixture().workspace, ".consumers");
   rmSync(parent, { recursive: true, force: true });
   const fixture = consumerFixture(ROOT_COMMIT);
   try {
@@ -330,14 +321,59 @@ test("describePin falls back to a full fetch when the remote refuses a bare sha"
 
 /* ---------- the CLI path, not just the functions ---------- */
 
-/**
- * A scratch directory under `.consumers/`, which git ignores. The parent is
- * created on demand: a fresh checkout of this repository has no `.consumers/`
- * at all, and `mkdtemp` will not create it — that broke this suite in every
- * consumer's CI before it was written down here.
- */
+/** Freeze CLI tests to the checkout's own commit, in a temporary Git workspace.
+ * The real checkout may be shallow and origin/master can advance during CI.
+ * Read its objects and runtime files, but never fetch into it or update its refs. */
+let cliSandbox;
+function cliFixture() {
+  if (cliSandbox) return cliSandbox;
+  const root = mkdtempSync(path.join(tmpdir(), "avante-pin-cli-"));
+  const remote = path.join(root, "remote.git");
+  const workspace = path.join(root, "engine");
+  const git = (cwd, ...args) => execFileSync("git", args, {
+    cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
+  try {
+    execFileSync("git", ["init", "--quiet", "--bare", remote], { stdio: "ignore" });
+    mkdirSync(workspace);
+    git(workspace, "init", "--quiet");
+    // Git alternates read the checkout's objects without cloning its large
+    // vendor tree or moving any real ref. Keep its shallow boundary as well.
+    const objects = git(ROOT, "rev-parse", "--path-format=absolute", "--git-path", "objects");
+    const shallow = git(ROOT, "rev-parse", "--path-format=absolute", "--git-path", "shallow");
+    for (const directory of [remote, path.join(workspace, ".git")]) {
+      writeFileSync(path.join(directory, "objects/info/alternates"), objects + "\n");
+      if (existsSync(shallow)) cpSync(shallow, path.join(directory, "shallow"));
+    }
+    git(remote, "update-ref", "refs/heads/master", HEAD);
+    git(workspace, "update-ref", "refs/heads/master", HEAD);
+    git(workspace, "remote", "add", "origin", remote);
+    git(workspace, "update-ref", "refs/remotes/origin/master", HEAD);
+    for (const file of [
+      "scripts/sync-avante.mjs", "scripts/pin-guard.mjs", "scripts/sources.mjs",
+      "avante.manifest.json", "package.json", "crates/avante-engine/Cargo.toml",
+      "crates/avante-runtime/Cargo.toml", "packages/avante-engine-sdk",
+      "public/avante/avante_engine.wasm", "public/avante/build.json",
+      "public/avante/pkg/avante_engine_bg.wasm", "public/avante/pkg/avante_engine.js",
+    ]) {
+      const target = path.join(workspace, file);
+      mkdirSync(path.dirname(target), { recursive: true });
+      cpSync(path.join(ROOT, file), target, { recursive: true });
+    }
+    cliSandbox = { root, workspace, remote };
+    return cliSandbox;
+  } catch (error) {
+    rmSync(root, { recursive: true, force: true });
+    throw error;
+  }
+}
+test.after(() => {
+  if (cliSandbox) rmSync(cliSandbox.root, { recursive: true, force: true });
+});
+
+/** Scratch consumers live only inside that temporary workspace. */
 function fixtureDir(prefix) {
-  const parent = path.join(ROOT, ".consumers");
+  const parent = path.join(cliFixture().workspace, ".consumers");
   mkdirSync(parent, { recursive: true });
   return mkdtempSync(path.join(parent, prefix));
 }
@@ -355,7 +391,7 @@ function consumerFixture(revision) {
     path.join(consumer, "engine.lock.json"),
     `${JSON.stringify({ repository: "shycodelix/avante", revision }, null, 2)}\n`,
   );
-  return { root, arg: path.relative(ROOT, root) };
+  return { root, arg: root };
 }
 
 /** `sync-avante` reports through its exit code, so neither path may throw here. */
@@ -364,7 +400,7 @@ function runSync(args) {
     return {
       status: 0,
       stdout: execFileSync("node", ["scripts/sync-avante.mjs", ...args], {
-        cwd: ROOT,
+        cwd: cliFixture().workspace,
         encoding: "utf8",
         stdio: ["ignore", "pipe", "pipe"],
       }),
@@ -458,9 +494,8 @@ test("a hand-completed sha fails both the check and the scan and names every fil
 
 /**
  * The root commit: in this checkout's history, and therefore on the remote it
- * shares history with. `HEAD` is not usable for this case any more, because
- * `--pins` now fetches before it calls a pin unreachable — a scan run before
- * the day's push would be right to fail on a pin to unpushed work.
+ * shares history with. The CLI tests fetch only the frozen local snapshot,
+ * never live origin/master, so this ancestor stays reachable on each run.
  */
 const ROOT_COMMIT = execFileSync("git", ["rev-list", "--max-parents=0", "HEAD"], {
   cwd: ROOT,
@@ -820,7 +855,7 @@ function pinFixture(revision) {
   // The engine checkout has to hold the commits a consumer pins, or the
   // ancestor question cannot be asked at all.
   execFileSync("git", ["fetch", "--quiet", "--no-tags", remoteState.remote, "refs/heads/master"], {
-    cwd: ROOT,
+    cwd: cliFixture().workspace,
     stdio: "ignore",
   });
   return { ...fixture, ...remoteState };
@@ -1013,6 +1048,7 @@ test("R441: unknown shallow distance fails closed while full local history gives
     assert.ok(Number(git(shallow, "rev-list", "--count", pin + ".." + target)) > 2,
       "the shallow side history overcounts relative to the complete graph");
     assert.equal(uncertain.status, 1, "incomplete history is not permission to approve a supposedly current pin");
+    assert.match(uncertain.stderr, /distance unknown/);
     const summary = JSON.parse(uncertain.stdout);
     assert.equal(summary.consumers.find((row) => row.id === "avanteesports").behind, null,
       "the incomplete graph cannot yield a numeric distance");
@@ -1021,6 +1057,9 @@ test("R441: unknown shallow distance fails closed while full local history gives
     const stale = run(full, 1);
     assert.equal(stale.status, 1, "complete history still refuses a genuinely stale pin");
     assert.equal(JSON.parse(stale.stdout).consumers.find((row) => row.id === "avanteesports").behind, 2);
+    writeFixtureConsumers(consumers, target);
+    const current = run(shallow, 25);
+    assert.equal(current.status, 0, "the exact target pin needs no distance proof: " + current.stderr);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

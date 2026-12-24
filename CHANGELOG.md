@@ -362,6 +362,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a082639)
 - rebuild the avante engine (4dc4bc7)
 - sync pass 52 manifest after merge (53ed502)
 - capture installed FFmpeg provenance and hold release (R-438) (85a85f0)
@@ -1110,6 +1111,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-441 by hosanna (9668db8)
+- release R-438 pending CI and queue R-441 [skip ci] (38ec5b3)
 - correct R-440 ledger-append count (ef6c8e2)
 - close R-440 with pass 52 proof (157e8ea)
 - add pass 52 audit and fix absorb branch list (4d1d567)
@@ -1668,4 +1671,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2303 commits scanned -->
+<!-- 2306 commits scanned -->
