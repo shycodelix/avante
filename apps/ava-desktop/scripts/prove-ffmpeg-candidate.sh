@@ -83,7 +83,7 @@ cp "$proof/ldd.txt" "$proof/version.txt" "$proof/configure.txt" "$out/"
 # Refuse accidental dynamic codec deps or unresolved shared libs.
 if grep -E 'not found|libav|libx264|libsw' "$proof/ldd.txt"; then exit 1; fi
 # Strict system-dependency allowlist; no hidden shipped codec library.
-awk '/=>/ && $1 !~ /^(libc\\.so\\.6|libm\\.so\\.6|libpthread\\.so\\.0|libdl\\.so\\.2|librt\\.so\\.1|libgcc_s\\.so\\.1)$/ {bad=1} END {exit bad}' "$proof/ldd.txt"
+awk '/=>/ && $1 != "libc.so.6" && $1 != "libm.so.6" && $1 != "libpthread.so.0" && $1 != "libdl.so.2" && $1 != "librt.so.1" && $1 != "libgcc_s.so.1" {print "R-445 unexpected dependency: " $1; bad=1} END {exit bad+0}' "$proof/ldd.txt"
 # Repack only a temporary TEST .deb; no replacement of stage.sh's package.
 dpkg-deb -R "$legacy_deb" "$work/package"
 res="$work/package/usr/lib/ava-desktop/resources"
