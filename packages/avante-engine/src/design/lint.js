@@ -16,6 +16,7 @@
    --------------------------------------------------------------------------- */
 
 import { GRID } from "./tokens.js";
+import { cutTextAt } from "../../../avante-engine-sdk/src/text-cut.js";
 
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 
@@ -90,7 +91,7 @@ export function lintSource(source, { file = "input.css" } = {}) {
     if (!rule.applies(file)) continue;
     lines.forEach((line, index) => {
       if (rule.test(line, source)) {
-        findings.push({ rule: rule.id, line: index + 1, text: line.trim().slice(0, 120), message: rule.message });
+        findings.push({ rule: rule.id, line: index + 1, text: cutTextAt(line.trim(), 120), message: rule.message });
       }
     });
   }

@@ -1988,6 +1988,21 @@
       "paths": [
         "vendor/round-to/"
       ]
+    },
+    {
+      "id": "pad-start",
+      "name": "pad-start 1.0.2",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/gearcase/pad-start/blob/817502d9220cba146dd2cf130ec37d634f84e5b0/LICENSE",
+      "source": "https://github.com/gearcase/pad-start",
+      "copyright": "W.Y.",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT pad-start repository at version 1.0.2 commit 817502d9220cba146dd2cf130ec37d634f84e5b0 in vendor/pad-start with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written pad helper in reminders.js (pass 52).",
+      "paths": [
+        "vendor/pad-start/"
+      ]
     }
   ]
 }

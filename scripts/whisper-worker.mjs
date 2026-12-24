@@ -29,6 +29,7 @@ import {
   transcriptText,
   whisperArgs,
 } from "../packages/avante-engine-sdk/src/whisper.js";
+import { cutTextAt } from "../packages/avante-engine-sdk/src/text-cut.js";
 
 const CONVERT_EXTENSIONS = new Set([".mp4", ".m4a"]);
 
@@ -197,7 +198,7 @@ export function runWhisper({
       });
       if (converted.error) throw new Error(`local ffmpeg failed to start (${ffmpegBinary}): ${redactError(converted.error.message)}`);
       if (converted.status !== 0) {
-        const detail = redactError(String(converted.stderr || converted.stdout || "").trim()).slice(0, 400);
+        const detail = cutTextAt(redactError(String(converted.stderr || converted.stdout || "").trim()), 400);
         throw new Error(`local ffmpeg exited ${converted.status}${detail ? `: ${detail}` : ""}`);
       }
       if (!existsSync(wavPath)) throw new Error("local ffmpeg wrote no WAV output");
@@ -214,7 +215,7 @@ export function runWhisper({
     });
     if (run.error) throw new Error(`local whisper binary failed to start (${binary}): ${redactError(run.error.message)}`);
     if (run.status !== 0) {
-      const detail = redactError(String(run.stderr || run.stdout || "").trim()).slice(0, 400);
+      const detail = cutTextAt(redactError(String(run.stderr || run.stdout || "").trim()), 400);
       throw new Error(`local whisper exited ${run.status}${detail ? `: ${detail}` : ""}`);
     }
     const jsonPath = `${outputBase}.json`;

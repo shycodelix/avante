@@ -1155,6 +1155,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-09
 - Note: Procedural textures, the room geometry and the HUD are ours; listed so the panel can say what is original rather than leave a gap.
 
+### pad-start 1.0.2
+
+- Licence: MIT
+- Licence text: https://github.com/gearcase/pad-start/blob/817502d9220cba146dd2cf130ec37d634f84e5b0/LICENSE
+- Source: https://github.com/gearcase/pad-start
+- Copyright: W.Y.
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT pad-start repository at version 1.0.2 commit 817502d9220cba146dd2cf130ec37d634f84e5b0 in vendor/pad-start with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written pad helper in reminders.js (pass 52).
+
 ### pentest-builder
 
 - Licence: GPL-3.0

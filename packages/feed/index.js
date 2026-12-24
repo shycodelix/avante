@@ -2,6 +2,8 @@
    timestamps ("14m", "3d", "1w" as measured on the reference), keyword
    classification, and the small credit line rendered under every block. */
 
+import { cutTextAt } from "../avante-engine-sdk/src/text-cut.js";
+
 export function stripTags(html) {
   return String(html || "")
     .replace(/<!\[CDATA\[|\]\]>/g, "")
@@ -29,7 +31,7 @@ export function parseFeed(xml, { source, fetchedAt }) {
     rows.push({
       id: `${source}:${link}`,
       title,
-      summary: tag(item, "description", item).slice(0, 280),
+      summary: cutTextAt(tag(item, "description", item), 280),
       sourceUrl: link,
       source,
       publishedAt: tag(item, "pubDate", item) || tag(item, "dc:date", item),
@@ -43,7 +45,7 @@ export function parseFeed(xml, { source, fetchedAt }) {
     const title = tag(item, "title", item);
     if (!title || !/^https?:\/\//.test(link)) continue;
     rows.push({
-      id: `${source}:${link}`, title, summary: tag(item, "summary", item).slice(0, 280),
+      id: `${source}:${link}`, title, summary: cutTextAt(tag(item, "summary", item), 280),
       sourceUrl: link, source, publishedAt: tag(item, "published", item) || tag(item, "updated", item),
       fetchedAt, category: "", imageUrl: undefined,
     });

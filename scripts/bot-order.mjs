@@ -23,6 +23,7 @@ import { BOT_OWNER } from "../packages/avante-engine-sdk/src/ai-cli.js";
 import { ordersIn } from "./bot-status.mjs";
 import { fireWatches } from "./heartbeat.mjs";
 import { classifyRequest, createReceipt, intentBriefFor, receiptIdFor } from "../packages/avante-engine-sdk/src/work-receipt.js";
+import { cutTextAt } from "../packages/avante-engine-sdk/src/text-cut.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -115,7 +116,7 @@ export function planOrder(prompt, { owner = "", orders = [], now = new Date(), r
     slug,
     branch,
     path: `.internal/ORDERS/${id}.md`,
-    title: goal.length > 80 ? `${goal.slice(0, 77)}...` : goal,
+    title: goal.length > 80 ? `${cutTextAt(goal, 77)}...` : goal,
     check,
     receiptId,
     receipt: created.receipt,

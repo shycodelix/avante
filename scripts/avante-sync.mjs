@@ -23,6 +23,7 @@
    --------------------------------------------------------------------------- */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { cutTextAt } from "../packages/avante-engine-sdk/src/text-cut.js";
 
 export const API = "https://api.github.com";
 
@@ -84,7 +85,7 @@ export const LEDGER_HEADER =
   "# Sync ledger\n\nOne row per repository per engine commit (section 12.2). Newest last.\n\n" +
   "| day | engine | repo | pin | check | deploy |\n| --- | --- | --- | --- | --- | --- |";
 
-async function call(token, method, path, body) {
+export async function call(token, method, path, body) {
   const res = await fetch(`${API}${path}`, {
     method,
     headers: {
@@ -96,7 +97,7 @@ async function call(token, method, path, body) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
-  return res.ok ? { ok: true, status: res.status, body: text ? JSON.parse(text) : null } : { ok: false, status: res.status, detail: text.slice(0, 200) };
+  return res.ok ? { ok: true, status: res.status, body: text ? JSON.parse(text) : null } : { ok: false, status: res.status, detail: cutTextAt(text, 200) };
 }
 
 /**

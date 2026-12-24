@@ -73377,6 +73377,35 @@
       },
       "count": 13,
       "bytes": 8987
+    },
+    {
+      "name": "pad-start",
+      "repo": "https://github.com/gearcase/pad-start",
+      "branch": "master",
+      "commit": "817502d9220cba146dd2cf130ec37d634f84e5b0",
+      "version": "1.0.2",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "6f19793f004670a8c873dde23d0f970eb32dd3bba8078980a42a4fb71cb1a048",
+      "folder": "vendor/pad-start",
+      "date": "2026-12-24",
+      "note": "Whole MIT pad-start repository at version 1.0.2 commit 817502d9220cba146dd2cf130ec37d634f84e5b0 in vendor/pad-start with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written pad helper in reminders.js (pass 52).",
+      "files": {
+        ".editorconfig": "d412ab0552e513ea810cddc13d6418252bec7c0a712bc95cb17c0e3f8b7a3a27",
+        ".gitignore": "1949ecafe658d1b284dc4d9272d601ed2b702daf4bfcb2aaecf51d86ac3164b7",
+        ".jshintrc": "2279bb2dca53e92e031efa9a8bb43a09a932360a425afd695604144c7557d4cb",
+        ".npmignore": "75158d58bea3fbdd4856f0fe32c23bb4be74fe013ba73677067f76ac757953a7",
+        ".travis.yml": "b8e72118fc9d5f448422683bfbcbb4f79859934cd1b5fc85bbc6f99bd71056c0",
+        "AVANTE-PROVENANCE.md": "8f89db91a60f23eb913cb9db0cadb3a317ca89836ba598952266d4b5589c1a49",
+        "LICENSE": "6f19793f004670a8c873dde23d0f970eb32dd3bba8078980a42a4fb71cb1a048",
+        "README.md": "d213ee5905393900c6a782385c0284228a92f74b558daf2e42681584e3ffdce7",
+        "index.js": "d1c21b73b6a997e60f9a34dbe5e03b4e050b88b1a24932a000c19c2117ab3d6a",
+        "package.json": "aa36188afe91aa5f192dbf50c33f38317ebbfefb84627412bfb683b8c8584dba",
+        "test/index.js": "7055947c98490f01671fa1d1795f7318dc7e7ea29db00db6fae8f67030ed0011",
+        "test/spec/index.js": "2c654fba40b7862ce4e0ac280782f3c71c149819e13094a3b82d305b6589df75"
+      },
+      "count": 12,
+      "bytes": 8000
     }
   ]
 }

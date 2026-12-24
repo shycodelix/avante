@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { createBrowseTool, knowledgeNote } from "../packages/avante-engine-sdk/src/ava-browse.js";
+import { cutTextAt } from "../packages/avante-engine-sdk/src/text-cut.js";
 import { assertConsumerImports, publicEntries } from "./consumer-import-gate.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)); // scripts/
@@ -62,7 +63,7 @@ export function saveNote({ read, dir = KNOWLEDGE, date = new Date().toISOString(
   mkdirSync(dir, { recursive: true });
   const slug = new URL(note.source).hostname.replace(/[^a-z0-9]+/gi, "-");
   const file = join(dir, `${slug}.md`);
-  writeFileSync(file, `# ${note.title || note.source}\n\n- Source: ${note.source}\n- Read: ${note.date}\n\n${note.text.slice(0, 2000)}\n`);
+  writeFileSync(file, `# ${note.title || note.source}\n\n- Source: ${note.source}\n- Read: ${note.date}\n\n${cutTextAt(note.text, 2000)}\n`);
   return { note, slug, file };
 }
 

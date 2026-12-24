@@ -20,6 +20,7 @@
    --------------------------------------------------------------------------- */
 
 import { cronFieldMatches } from "./ai-cli.js";
+import { padStart } from "./pad-start.js";
 
 /** Where the reminders live, relative to the repo root. */
 export const REMINDERS_PATH = "memory/reminders.jsonl";
@@ -50,18 +51,16 @@ export function manilaFields(instant) {
   };
 }
 
-const pad = (value, size = 2) => String(value).padStart(size, "0");
-
 /** An instant as `2026-12-14T15:00:00+08:00`. */
 export function manilaStamp(instant) {
   const f = manilaFields(instant);
-  return `${f.year}-${pad(f.month)}-${pad(f.day)}T${pad(f.hour)}:${pad(f.minute)}:${pad(f.second)}+08:00`;
+  return `${f.year}-${padStart(f.month, 2)}-${padStart(f.day, 2)}T${padStart(f.hour, 2)}:${padStart(f.minute, 2)}:${padStart(f.second, 2)}+08:00`;
 }
 
 /** The slot key of an instant: its Manila minute, to the minute. */
 export function manilaMinute(instant) {
   const f = manilaFields(instant);
-  return `${f.year}-${pad(f.month)}-${pad(f.day)}T${pad(f.hour)}:${pad(f.minute)}+08:00`;
+  return `${f.year}-${padStart(f.month, 2)}-${padStart(f.day, 2)}T${padStart(f.hour, 2)}:${padStart(f.minute, 2)}+08:00`;
 }
 
 /** The instant of a Manila wall clock. Never the machine's zone. */
