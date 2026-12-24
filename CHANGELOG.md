@@ -350,6 +350,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (5e5bd18)
 - batch proven Shy metadata-only pins (R425) (b664b85)
 - rebuild the avante engine (28d6936)
 - rebuild the avante engine (3cbd752)
@@ -1568,4 +1569,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2173 commits scanned -->
+<!-- 2176 commits scanned -->
