@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- absorb round-to for proposal rounding (8a69837)
 - finish text-cut sweep with cutTextAt and absorb array-uniq (bbdc59a)
 - add shared whole-code-point text cut and absorb clamp (7941ccb)
 - absorb collapse-white-space and keep card cuts whole (a799d85)
@@ -360,6 +361,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c13246d)
 - rebuild the avante engine (f400fc9)
 - rebuild the avante engine (365c0c6)
 - rebuild the avante engine (e8c5083)
@@ -1645,4 +1647,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2274 commits scanned -->
+<!-- 2277 commits scanned -->
