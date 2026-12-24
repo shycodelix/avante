@@ -181,6 +181,8 @@ jobs:
             -v "$PWD/smoke-out:/out" \
             -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" \
             "$image" bash /scripts/smoke-export-linux.sh
+          # R-438: functional smoke is not a package/source receipt.
+          test -s smoke-out/ffmpeg-provenance.json || { echo "R-438 RED: installed FFmpeg provenance receipt missing"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
