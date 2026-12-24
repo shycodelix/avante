@@ -7,6 +7,8 @@
    module validates the manifest so CLI, the Ava bot and CI read one shape.
    --------------------------------------------------------------------------- */
 
+import { isPlainObject } from "./is-plain-obj.js";
+
 export const PLUGIN_MANIFEST_PATHS = Object.freeze([
   ".codex-plugin/plugin.json",
   ".avante-plugin/plugin.json",
@@ -23,17 +25,16 @@ const NAME = /^[a-z0-9][a-z0-9-]*$/;
 const SEMVER = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 const SAFE_PATH = /^(\.\/)?[A-Za-z0-9._/-]+$/;
 
-const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const present = (value) => typeof value === "string" && value.trim().length > 0;
 
 /** All the reasons a manifest is invalid; empty means it validates. */
 export function pluginManifestErrors(manifest) {
   const errors = [];
-  if (!isObject(manifest)) return ["manifest must be an object"];
+  if (!isPlainObject(manifest)) return ["manifest must be an object"];
   if (!present(manifest.name) || !NAME.test(manifest.name)) errors.push("name must be lowercase kebab-case");
   if (!present(manifest.version) || !SEMVER.test(manifest.version)) errors.push("version must be semver");
   if (!present(manifest.description)) errors.push("description is required");
-  if (!isObject(manifest.author) || !present(manifest.author.name)) errors.push("author.name is required");
+  if (!isPlainObject(manifest.author) || !present(manifest.author.name)) errors.push("author.name is required");
   if (!present(manifest.license) || !FREE_PLUGIN_LICENCES.includes(manifest.license)) {
     errors.push(`license must be one of ${FREE_PLUGIN_LICENCES.join(", ")}`);
   }
@@ -54,7 +55,7 @@ export function pluginManifestErrors(manifest) {
     if (Array.isArray(manifest.commands)) {
       const seen = new Set();
       for (const command of manifest.commands) {
-        if (isObject(command)) {
+        if (isPlainObject(command)) {
           if (!present(command.id) || !NAME.test(command.id)) errors.push("command id must be kebab-case");
           else if (seen.has(command.id)) errors.push(`duplicate command ${command.id}`);
           else seen.add(command.id);
@@ -70,11 +71,11 @@ export function pluginManifestErrors(manifest) {
       if (!SAFE_PATH.test(manifest.mcp) || manifest.mcp.includes("..")) errors.push("unsafe mcp path");
     } else if (Array.isArray(manifest.mcp)) {
       if (manifest.mcp.some((server) => !present(server))) errors.push("mcp server names must be strings");
-    } else if (!isObject(manifest.mcp)) {
+    } else if (!isPlainObject(manifest.mcp)) {
       errors.push("mcp must be a path, an array of server names or an object");
     }
   }
-  if (manifest.interface !== undefined && !isObject(manifest.interface)) errors.push("interface must be an object");
+  if (manifest.interface !== undefined && !isPlainObject(manifest.interface)) errors.push("interface must be an object");
   return errors;
 }
 
@@ -90,11 +91,11 @@ export function validatePluginManifest(manifest) {
     license: manifest.license,
     keywords: manifest.keywords ? [...manifest.keywords] : [],
     skills: manifest.skills === undefined ? undefined : (Array.isArray(manifest.skills) ? [...manifest.skills] : [manifest.skills]),
-    commands: Array.isArray(manifest.commands) ? manifest.commands.map((command) => (isObject(command) ? { ...command } : command)) : manifest.commands || null,
-    mcp: manifest.mcp === undefined ? null : (isObject(manifest.mcp) ? { ...manifest.mcp } : Array.isArray(manifest.mcp) ? [...manifest.mcp] : manifest.mcp),
+    commands: Array.isArray(manifest.commands) ? manifest.commands.map((command) => (isPlainObject(command) ? { ...command } : command)) : manifest.commands || null,
+    mcp: manifest.mcp === undefined ? null : (isPlainObject(manifest.mcp) ? { ...manifest.mcp } : Array.isArray(manifest.mcp) ? [...manifest.mcp] : manifest.mcp),
     repository: manifest.repository || "",
     homepage: manifest.homepage || "",
-    interface: isObject(manifest.interface) ? { ...manifest.interface } : {},
+    interface: isPlainObject(manifest.interface) ? { ...manifest.interface } : {},
   };
 }
 

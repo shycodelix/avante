@@ -955,6 +955,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 5349506e7fae2178a90ee6159a7d957cc962a792 under vendor/inspicado-skills. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### is-plain-obj 4.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-plain-obj/blob/68e8cc77bb1bbd0bf7d629d3574b6ca70289b2cc/license
+- Source: https://github.com/sindresorhus/is-plain-obj
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT is-plain-obj repository at version 4.1.0 commit 68e8cc77bb1bbd0bf7d629d3574b6ca70289b2cc in vendor/is-plain-obj with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written isObject helper in plugin-manifest.js (pass 50).
+
 ### isatimur/presentation-md
 
 - Licence: MIT

@@ -73314,6 +73314,39 @@
       },
       "count": 15,
       "bytes": 4808
+    },
+    {
+      "name": "is-plain-obj",
+      "repo": "https://github.com/sindresorhus/is-plain-obj",
+      "branch": "main",
+      "commit": "68e8cc77bb1bbd0bf7d629d3574b6ca70289b2cc",
+      "version": "4.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "folder": "vendor/is-plain-obj",
+      "date": "2026-12-24",
+      "note": "Whole MIT is-plain-obj repository at version 4.1.0 commit 68e8cc77bb1bbd0bf7d629d3574b6ca70289b2cc in vendor/is-plain-obj with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written isObject helper in plugin-manifest.js (pass 50).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "d14be8290a8366d0c85dc33a860e7f38d809c2751a6e72510f67456281bb7ae3",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "62c301e9098317b8beae4b6029901964e2cc9a6f7a90290272c36b41cea1e36e",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "a3827e4db318863e5a8fcaa23ac896926cf35dc7f28da8a1dd616efaf558803e",
+        "benchmark.js": "08a2bbaf64c9dddc1b1c90c4cdb3ca67d6ddb5ee31eb4081e4d3c268c29d0cdb",
+        "index.d.ts": "07dd810c936f5e4428e1012fa0e8c92ecb4de6fa9966159742f7185245b17f9e",
+        "index.js": "957e14eb5863048b3eb7a97c7cedcf62cbca2bb94745198982d8e278f7b2f89d",
+        "index.test-d.ts": "dc5790b967f420eacf5ccba819eb556e229e1120cfabbb4153726783d0fbacad",
+        "license": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "package.json": "ac84142050cd4d1854c489a3d61e0c991550195ae5ae37d9347b736424b09c59",
+        "readme.md": "ff7600f94089bc665966ec712cecaca3bbc881d1a11c41e360feaf79cc81b041",
+        "test.js": "1965d83dd58fd92f151c5dbb868d1e98f4e4ef0823ae755d5c9447aa90db0bb4"
+      },
+      "count": 16,
+      "bytes": 8512
     }
   ]
 }
