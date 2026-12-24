@@ -9,6 +9,8 @@
    a preview or a returned data object.
    --------------------------------------------------------------------------- */
 
+import { base64Decode, base64Encode, base64UrlEncode } from "./base64-js.js";
+
 const JSON_HEADERS = { "content-type": "application/json" };
 const NOTION_VERSION = "2022-06-28";
 
@@ -51,27 +53,6 @@ function query(params) {
   return out ? `?${out}` : "";
 }
 
-function b64url(input) {
-  const bytes = new TextEncoder().encode(String(input));
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-function plainBase64(input) {
-  const bytes = new TextEncoder().encode(String(input));
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-
-function decodeBase64(input) {
-  const binary = atob(String(input || ""));
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-  return bytes;
-}
-
 /** A minimal RFC 822 reply body. Used by Gmail draft and send. */
 function gmailRaw(args) {
   const headers = [
@@ -82,7 +63,7 @@ function gmailRaw(args) {
   ];
   if (clean(args, "inReplyTo")) headers.push(`In-Reply-To: ${clean(args, "inReplyTo")}`);
   if (clean(args, "references")) headers.push(`References: ${clean(args, "references")}`);
-  return b64url(`${headers.join("\r\n")}\r\n\r\n${text(args, "body")}`);
+  return base64UrlEncode(`${headers.join("\r\n")}\r\n\r\n${text(args, "body")}`);
 }
 
 function eventTime(value) {
@@ -221,7 +202,7 @@ export function buildRequest(appId, toolId, args = {}) {
         if (!missing) request = { method: "POST", url: `${base}/actions/workflows/${enc(String(a.workflowId))}/dispatches`, headers: JSON_HEADERS, body: { ref: clean(a, "ref"), ...(a.inputs ? { inputs: a.inputs } : {}) }, responseType: "json" };
       } else if (toolId === "push_file") {
         missing = required(a, ["path", "content", "message", "branch"]);
-        if (!missing) request = { method: "PUT", url: `${base}/contents/${String(clean(a, "path")).split("/").map(enc).join("/")}`, headers: JSON_HEADERS, body: { message: clean(a, "message"), content: plainBase64(a.content), branch: clean(a, "branch"), ...(has(a, "sha") ? { sha: clean(a, "sha") } : {}) }, responseType: "json" };
+        if (!missing) request = { method: "PUT", url: `${base}/contents/${String(clean(a, "path")).split("/").map(enc).join("/")}`, headers: JSON_HEADERS, body: { message: clean(a, "message"), content: base64Encode(a.content), branch: clean(a, "branch"), ...(has(a, "sha") ? { sha: clean(a, "sha") } : {}) }, responseType: "json" };
       } else if (toolId === "merge_pull") {
         missing = required(a, ["number"]);
         if (!missing) request = { method: "PUT", url: `${base}/pulls/${enc(String(a.number))}/merge`, headers: JSON_HEADERS, body: { merge_method: clean(a, "method") || "merge", ...(has(a, "title") ? { commit_title: clean(a, "title") } : {}) }, responseType: "json" };
@@ -360,7 +341,7 @@ const apiError = (appId, json) => {
 async function extractPdfText(response) {
   if (typeof response?.text === "string" && response.contentType !== "application/pdf") return response.text;
   let bytes;
-  if (typeof response?.base64 === "string" && response.base64) bytes = decodeBase64(response.base64);
+  if (typeof response?.base64 === "string" && response.base64) bytes = base64Decode(response.base64);
   else if (typeof response?.text === "string") bytes = new TextEncoder().encode(response.text);
   else return "";
   const latin = new TextDecoder("latin1").decode(bytes);

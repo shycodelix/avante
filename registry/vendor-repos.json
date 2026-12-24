@@ -73135,6 +73135,39 @@
       },
       "count": 15,
       "bytes": 50809
+    },
+    {
+      "name": "base64-js",
+      "repo": "https://github.com/beatgammit/base64-js",
+      "branch": "master",
+      "commit": "88957c9943c7e2a0f03cdf73e71d579e433627d3",
+      "version": "1.5.1",
+      "licence": "MIT",
+      "licenseFile": "LICENSE",
+      "licenseSha256": "5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1",
+      "folder": "vendor/base64-js",
+      "date": "2026-12-24",
+      "note": "Whole MIT base64-js repository at version 1.5.1 commit 88957c9943c7e2a0f03cdf73e71d579e433627d3 in vendor/base64-js with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written b64url, plainBase64 and decodeBase64 helpers in apps-providers.js (pass 44).",
+      "files": {
+        ".gitignore": "7c12a77f46e042412273b579d497f70d7ba24c3892a295b393a06c84fc4921c3",
+        ".npmignore": "8346f3486f84b33771881b5f755b58c2a32a612bac89b171df67a5b120ccb7d4",
+        ".travis.yml": "0c85697b36b45067b435221591471fde0a4391a2e9350ecdd1c7018fc8bb0c81",
+        "AVANTE-PROVENANCE.md": "5840693ddbb1280f6d64377a9ef29cf2b379ad73dc6318826ea885ee1d15f4c4",
+        "LICENSE": "5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1",
+        "README.md": "057ef3ae4f4b4c9d3dcd257d3b2f38632de3c3a2ff068e5be14cb56a61d6daba",
+        "base64js.min.js": "d2e82495607abf54f16e21de04d90ba9ce1605451667d88425babece988f148b",
+        "bench/basic.js": "d11361a41154a500f4bab9b70c9d0493e757d675ce2d6748b8e0af694ec969d1",
+        "bench/bench.js": "148ba6a73dd38b9050bbb7acb35aaed41ff4741febfc206a8ecb34cac86c2d33",
+        "index.d.ts": "96da6c81cd788939a7cf6546ea1f65ab5ca38952e5bd7d8c284bfe1f3c22dce7",
+        "index.js": "829eadd8a1a441d25be0cb93b00e16a0d0c20fd294db95d8f2ed87e6954b7182",
+        "package.json": "9758f3ab8c45e07bb9a368e32f9a8b3729623bbf47cbbb205b32d674ab2a91f0",
+        "test/big-data.js": "ed82716c921cf45c62667d83e73e50faa009f4806e518349894d66b53bd490b7",
+        "test/convert.js": "e58e060743501dae1c0f31adadaeeca151824c36fd9ad7e8a80d6e06b59814bb",
+        "test/corrupt.js": "7f5981eb9eeb6934386e41790fbe1e71fbaaff32119798991ac7c14473d8d290",
+        "test/url-safe.js": "7896a7db5a8618fa796da9b8435a622d5ca4dd8dc5fdc8f808a6bbb0d18e0ffb"
+      },
+      "count": 16,
+      "bytes": 15709
     }
   ]
 }

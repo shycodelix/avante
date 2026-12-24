@@ -1310,7 +1310,7 @@
     },
     {
       "id": "skyhouse-prep",
-      "name": "Kanda Afterlight \u2022 west kitchen and night interiors",
+      "name": "Kanda Afterlight • west kitchen and night interiors",
       "kind": "3d",
       "licence": "MIT",
       "source": "https://github.com/shycodelix/avante/blob/master/scripts/skyhouse-kitchen.py",
@@ -1726,7 +1726,7 @@
       "licence": "MIT",
       "licenceUrl": "https://github.com/gre/bezier-easing/blob/6b423c61f5d7c4464061afc724cd951b7c22cae2/LICENSE",
       "source": "https://github.com/gre/bezier-easing",
-      "copyright": "Ga\u00ebtan Renaudeau",
+      "copyright": "Gaëtan Renaudeau",
       "modified": false,
       "added": "2026-12-23",
       "note": "Whole MIT bezier-easing repository at commit 6b423c61f5d7c4464061afc724cd951b7c22cae2 in vendor/bezier-easing with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Cubic-bezier easing solver adapter for Kanda motion (R-357/R-359).",
@@ -1867,6 +1867,21 @@
       "note": "Whole MIT slugify repository at tag v1.6.9 commit 78c6ee658d61d81a3a33bc1f558b50013be9ccf6 in vendor/slugify with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written slugifyTask in night-runner.js (pass 43).",
       "paths": [
         "vendor/slugify/"
+      ]
+    },
+    {
+      "id": "base64-js",
+      "name": "base64-js 1.5.1",
+      "kind": "code",
+      "licence": "MIT",
+      "licenceUrl": "https://github.com/beatgammit/base64-js/blob/88957c9943c7e2a0f03cdf73e71d579e433627d3/LICENSE",
+      "source": "https://github.com/beatgammit/base64-js",
+      "copyright": "Jameson Little",
+      "modified": false,
+      "added": "2026-12-24",
+      "note": "Whole MIT base64-js repository at version 1.5.1 commit 88957c9943c7e2a0f03cdf73e71d579e433627d3 in vendor/base64-js with LICENSE and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written b64url, plainBase64 and decodeBase64 helpers in apps-providers.js (pass 44).",
+      "paths": [
+        "vendor/base64-js/"
       ]
     }
   ]
