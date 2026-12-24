@@ -350,6 +350,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (a14b495)
 - rebuild the avante engine (f4ca4fa)
 - rebuild the avante engine (572f726)
 - rebuild the avante engine (4374aac)
@@ -1056,6 +1057,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue R-425 bounded Shy pin fan-out gate (a966394)
 - close R-424 with public live deploy verification (70f5322)
 - release R-423 pending free production preview (9a9309b)
 - claim R-424 by buffy (7f9a266)
@@ -1561,4 +1563,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2165 commits scanned -->
+<!-- 2167 commits scanned -->
