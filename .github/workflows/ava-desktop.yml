@@ -152,7 +152,8 @@ jobs:
 
   smoke-linux:
     needs: build-linux
-    runs-on: ubuntu-latest
+    # Only the explicit R445 candidate proof needs a 24.04 build compiler.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'r445/source-candidate-proof' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -202,6 +203,11 @@ jobs:
             docker run --rm --network none -v "$fixture:/r448-model:ro" \
               -v "$PWD/artifact:/artifact:ro" -v "$PWD/smoke-out:/out" \
               -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" "$image" bash /scripts/smoke-local-real-linux.sh
+          fi
+          # R445: explicit one-off proof branch, never an ordinary build or release.
+          if [ '${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'r445/source-candidate-proof' }}' = true ]; then
+            test -f apps/ava-desktop/scripts/prove-ffmpeg-candidate.sh || { echo 'R-445 RED: source candidate proof harness absent'; exit 1; }
+            bash apps/ava-desktop/scripts/prove-ffmpeg-candidate.sh "$image" "$PWD/artifact/ava-desktop-linux.deb" "$PWD/smoke-out"
           fi
           # R-438: functional smoke is not a package/source receipt.
           test -s smoke-out/ffmpeg-provenance.json || { echo "R-438: installed FFmpeg provenance receipt missing"; exit 1; }
