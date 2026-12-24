@@ -1162,6 +1162,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-469 by hosanna (7000138)
 - complete R-330 by hosanna (2545a2f)
 - queue FreeMilk-inspired Ava run continuity (0c39d6f)
 - close pass 59 rows and record evidence (2499b53)
@@ -1793,4 +1794,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2440 commits scanned -->
+<!-- 2441 commits scanned -->
