@@ -49,6 +49,15 @@ without falling back to remote FCC. `AVA_OFFLINE=1` disables remote FCC but
 allows this explicit local route; offline installer smoke remains offline.
 No models are downloaded. Real inference requires your own compatible GGUF.
 
+Linux installer CI separately tests the normal Local GGUF composer through a
+fixed, authenticated **mock** loopback in a network-none container. The
+installed package's manifest and actual bundled llama-server version are
+checked independently. The diagnostic uses a fresh fixture-only folder,
+checks exact counted-request reuse and a stopped-runner refusal, and never
+loads weights or changes a user's selected model. It does not establish
+that real GGUF generation or a specific model works; the ordinary
+journal-only `--smoke-chat` is a separate check.
+
 ## Export one local cut (Linux tested)
 
 Open **Export cut**. Drop a local H.264/AAC MP4 or paste its absolute path.
