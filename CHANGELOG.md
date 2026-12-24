@@ -375,6 +375,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (b0b5b2b)
+- rebuild the avante engine (482185f)
 - rebuild the avante engine (23b70a0)
 - rebuild the avante engine (e073319)
 - rebuild the avante engine (70cf101)
@@ -1172,6 +1174,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- align Kanda retro rebuild and Ava recovery intake (e4eeeb3)
 - claim R-476 by hosanna (a672420)
 - close R-478 by hosanna and record character polish follow-up (277be8a)
 - queue Anime.js scoped motion lifecycle evaluation (ea68624)
@@ -1815,4 +1818,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2465 commits scanned -->
+<!-- 2468 commits scanned -->
