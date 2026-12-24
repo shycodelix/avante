@@ -224,6 +224,7 @@ const sdkPath = /^packages\/(?:avante-engine-sdk|avante-embedded)\/src\/[A-Za-z0
 const knownMetadata = new Set([
   "CHANGELOG.md", "ROADMAP_LEDGER.md", "docs/roadmap.md", "docs/WORK-TRACKER.md",
   "knowledge/LESSONS.md", "scripts/ava-video.mjs", "scripts/test-parts.mjs",
+  "scripts/dispatch-consumers.mjs", // release orchestration, not a Shy browser input
 ]);
 function shyDecision({ pin, lock, stamp, consumerRaw }, target) {
   const pinTarget = `${pin} -> ${target}`;
