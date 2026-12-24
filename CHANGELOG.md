@@ -372,6 +372,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (f7a3652)
 - rebuild the avante engine (f3a63a0)
 - rebuild the avante engine (c652e6f)
 - rebuild the avante engine (d91f250)
@@ -1147,6 +1148,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-460 by hosanna (2de8b42)
+- queue R-460 hosted public worker schedule guard (c44c8ea)
 - record R-459 verified implementation and pending Mac smoke (4fedb08)
 - record R-459 composer and history fixes (f741642)
 - claim R-459 by hosanna (567285c)
@@ -1757,4 +1760,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2403 commits scanned -->
+<!-- 2406 commits scanned -->
