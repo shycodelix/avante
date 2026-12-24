@@ -1169,6 +1169,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-478 by hosanna (3137aac)
 - complete R-469 by hosanna (91a6c96)
 - correct Room 03 and sequence character and deterministic Seoul (3e5c0cd)
 - refresh R469 against canonical master (a8b3813)
@@ -1808,4 +1809,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2458 commits scanned -->
+<!-- 2459 commits scanned -->
