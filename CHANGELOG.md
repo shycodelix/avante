@@ -374,6 +374,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (71bbfff)
 - rebuild the avante engine (2ccec10)
 - rebuild the avante engine (6ebb099)
 - rebuild the avante engine (3bc65d8)
@@ -1161,6 +1162,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- complete R-330 by hosanna (2545a2f)
 - queue FreeMilk-inspired Ava run continuity (0c39d6f)
 - close pass 59 rows and record evidence (2499b53)
 - claim pass 59 rows (70e95b9)
@@ -1791,4 +1793,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2438 commits scanned -->
+<!-- 2440 commits scanned -->
