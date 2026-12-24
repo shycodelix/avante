@@ -11,7 +11,7 @@ every push.
 
 - `codex` — last seen 2026-12-21T23:43Z — R-208 claim — last commit `9e0d3a010`
 - `buffy` — last seen 2026-12-21 01:12 Manila — R-162/R-163/R-164 done; PR #61 merged as `e99d9c0c`, Vercel READY/PROMOTED — last commit `4d334b525`
-- `hosanna` — last seen 2026-12-24T21:29Z — R-478 opt-in character pilot done, R-476 next; R-482 residual character polish queued — last commit `d47842cd`
+- `hosanna` — last seen 2026-12-24T21:30Z — R-476 studio Room 03 rename claimed — last commit `277be8af`
 
 ## Release priority — Andy, 2026-12-23 18:24 Manila
 
@@ -2226,7 +2226,9 @@ Lauren Tan’s actual user journey over source-only checking and controlled stat
 
 Adam asked for a stylistic experiment instead of chasing expensive photoreal assets, named personal room Room 03, and linked Travelbug’s account. Revisited exact reel through public browser; two actual visual frames and nine public related thumbnails reviewed, profile login-gated. No unmuting, downloading, reusing images/audio, replicas or claim of reviewing entire account. Use original stylized realism that evokes early-2000s Seoul, concrete/detail density and lived-in pools of light, not cheap-looking assets or an Instagram overlay. This is an opt-in experiment, not replacement of prior AAA quality goal or automatic full-project restyling. Adam clarified studio is Room 03, not bedroom; R478 character first, then R476 studio label and R477 penthouse style/polish, coordinate R348/R393 before R479/R465/R466 Seoul expansion. Share comparative results rather than screenshots as unproven gameplay. Original reference composition and free/OSS/CC0 pipeline only.
 
-## R-476 — Rename the Kanda studio to Room 03 (pending; Kanda)
+## R-476 — Rename the Kanda studio to Room 03 (claimed by Hosanna; Kanda)
+
+Claim hosanna r476-room03-20261225 2026-12-24T21:30Z.
 
 Andy explicitly corrected Dec25 02:11 Manila: studio is Room 03, NOT the bedroom. Preserve Primary suite bedroom labels and all bedroom assets/state. Audit visual studio/Room 07 labels in layout/runtime/HUD/map/door, archive UI, app/room/page.js and app/penthouse metadata and desktop launcher aliases; change user-facing studio name to Room 03 while retaining internal `studio`/`room07` IDs, old URLs and saved aliases, studio.glb and all geometry/collider/door/PC/arcade/return behavior. No broad route migration, no broken old links. After character pilot R478, actual 390/1440 HUD/map/door, Room03 entry and StudioPC/arcade archive, exact focus/xz return and existing bedroom unchanged. Existing R464 modal focus scope remains separate. Exact CI/READY production. No speed target.
 
