@@ -1076,6 +1076,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-430 by hosanna (d1eabb2)
 - close R-431 feed summary cut fix (251a72d)
 - claim R-431 feed summary cut fix (e1a7465)
 - queue R-430 caption text preservation [skip ci] (2beba95)
@@ -1600,4 +1601,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2218 commits scanned -->
+<!-- 2219 commits scanned -->
