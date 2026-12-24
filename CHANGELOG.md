@@ -187,6 +187,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- persist workspot state and reject invalid completion (f65c02a)
 - refuse public hosted schedule mutations without reading commands (deec0c8)
 - quote structured historical turns without changing current user input (de16588)
 - preserve multiline native briefs and submit only accepted drafts (293463c)
@@ -374,6 +375,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e43533f)
 - rebuild the avante engine (b05493c)
 - rebuild the avante engine (7481110)
 - rebuild the avante engine (b0d1ac4)
@@ -1165,6 +1167,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- regenerate R469 release notes (5b2493b)
 - queue Room 03 and nostalgic Seoul art pilot (0c92479)
 - queue Lauren Tan evidence-driven engineering pilots (727a2ed)
 - claim R-469 by hosanna (7000138)
@@ -1598,6 +1601,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce workspot restart state loss (32f8a76)
 - reproduce public scheduler worker prompt exposure (2382405)
 - reproduce R459 historical multiline role and tag ambiguity (4309323)
 - reproduce R459 native composer and journal input failures (444a2e1)
@@ -1799,4 +1803,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2446 commits scanned -->
+<!-- 2452 commits scanned -->

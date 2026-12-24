@@ -28,6 +28,9 @@ import { cutTextAt } from "./text-cut.js";
 export const WORKSPOT_PLAN_DIR = "memory/workspots";
 export const PIECE_STATES = Object.freeze(["todo", "doing", "done", "blocked"]);
 
+export const PIECE_MARKS = Object.freeze({ todo: "[ ]", doing: "[~]", done: "[x]", blocked: "[!]" });
+const MARK_STATES = new Map(Object.entries(PIECE_MARKS).map(([state, mark]) => [mark.replace(/\s/g, ""), state]));
+
 const flat = (value, max = 400) => {
   const text = scrubSecrets(String(value ?? ""), []).replace(/\s+/g, " ").trim();
   return text.length > max ? `${cutTextAt(text, max - 1)}…` : text;
@@ -46,7 +49,7 @@ function makePiece(input = {}, index = 0) {
   if (!title) throw new Error("workspots: every piece needs a title");
   const state = PIECE_STATES.includes(String(input.state || "")) ? String(input.state) : input.done ? "done" : "todo";
   return {
-    id: flat(input.id || `p${index + 1}`, 40).replace(/\s+/g, "-"),
+    id: cell(flat(input.id || `p${index + 1}`, 40)).replace(/\s+/g, "-"),
     title,
     workspot: flat(input.workspot || "ava", 80) || "ava",
     where: flat(input.where || "", 400),
@@ -76,7 +79,7 @@ export function buildWorkspotPlan({ goal = "", pieces = [], created = "" } = {})
     "## Plan",
     "| # | Piece | Workspot | Where | Done |",
     "|---|---|---|---|---|",
-    ...rows.map((row) => `| ${cell(row.id)} | ${cell(row.title)} | ${cell(row.workspot)} | ${cell(row.where)} | [${row.state === "done" ? "x" : " "}] |`),
+    ...rows.map((row) => `| ${cell(row.id)} | ${cell(row.title)} | ${cell(row.workspot)} | ${cell(row.where)} | ${PIECE_MARKS[row.state]} |`),
     "",
   ];
   return lines.join("\n");
@@ -89,6 +92,7 @@ export function parseWorkspotPlan(text = "") {
   let goal = "";
   let created = "";
   const pieces = [];
+  const ids = new Set();
   let inPlan = false;
   for (const raw of lines) {
     const line = raw.trim();
@@ -98,11 +102,15 @@ export function parseWorkspotPlan(text = "") {
     else if (line.startsWith("## ") && line !== "## Plan") inPlan = false;
     else if (inPlan && line.startsWith("|") && !/^\|\s*-+/.test(line)) {
       const cells = line.split("|").slice(1, -1).map((value) => value.trim());
-      if (cells.length < 5 || cells[0] === "#") continue;
+      if (cells[0] === "#") continue;
+      if (cells.length !== 5) throw new Error("workspots: malformed plan row");
       const [id, title, workspot, where, done] = cells;
       if (!id || !title) throw new Error("workspots: a plan row needs an id and a piece");
       const mark = String(done || "").replace(/[`\s]/g, "").toLowerCase();
-      pieces.push({ id, title, workspot: workspot || "ava", where: where || "", state: mark === "[x]" ? "done" : "todo" });
+      if (!MARK_STATES.has(mark)) throw new Error(`workspots: invalid state mark for ${id}`);
+      if (ids.has(id)) throw new Error(`workspots: duplicate piece id ${id}`);
+      ids.add(id);
+      pieces.push({ id, title, workspot: workspot || "ava", where: where || "", state: MARK_STATES.get(mark) });
     }
   }
   if (!goal) throw new Error("workspots: the plan has no goal");
@@ -132,10 +140,15 @@ export function checkWorkspotPlan(text = "") {
 
 /** Rewrite one plan row, leaving every other line byte for byte. */
 function rewriteRow(text, id, change) {
-  const lines = String(text ?? "").replace(/\r\n/g, "\n").split("\n");
+  const plan = parseWorkspotPlan(text);
+  if (!plan.pieces.some((piece) => piece.id === id)) throw new Error(`workspots: no piece ${id}`);
+  const lines = String(text ?? "").split(/(\r?\n)/);
+  let inPlan = false;
   let changed = false;
   const out = lines.map((line) => {
-    if (!line.trim().startsWith("|")) return line;
+    if (line.trim() === "## Plan") inPlan = true;
+    else if (line.trim().startsWith("## ")) inPlan = false;
+    if (!inPlan || !line.trim().startsWith("|")) return line;
     const cells = line.split("|");
     if (cells.length < 7) return line;
     if (cells[1].trim() !== String(id)) return line;
@@ -150,14 +163,14 @@ function rewriteRow(text, id, change) {
     return `| ${cell(next.id)} | ${cell(next.title)} | ${cell(next.workspot)} | ${cell(next.where)} | ${next.done} |`;
   });
   if (!changed) throw new Error(`workspots: no piece ${id}`);
-  return out.join("\n");
+  return out.join("");
 }
 
 /** Mark a piece's state: todo, doing, done or blocked. Append-only in spirit:
  *  only that row's checkbox changes, the rest of the plan is untouched. */
 export function setPieceState(text = "", id = "", state = "todo") {
   if (!PIECE_STATES.includes(state)) throw new Error(`workspots: a state is ${PIECE_STATES.join(", ")}`);
-  const done = state === "done" ? "[x]" : "[ ]";
+  const done = PIECE_MARKS[state];
   return rewriteRow(text, id, (row) => ({ ...row, done }));
 }
 
@@ -169,16 +182,19 @@ export function addWorkspotPiece(text = "", piece = {}) {
   const plan = parseWorkspotPlan(text);
   const next = makePiece({ ...piece, id: piece.id || `p${plan.pieces.length + 1}` }, plan.pieces.length);
   if (plan.pieces.some((row) => row.id === next.id)) throw new Error(`workspots: duplicate piece id ${next.id}`);
-  const line = `| ${cell(next.id)} | ${cell(next.title)} | ${cell(next.workspot)} | ${cell(next.where)} | [${next.state === "done" ? "x" : " "}] |`;
-  const body = String(text ?? "").replace(/\r\n/g, "\n");
-  const marker = body.indexOf("\n## Plan");
-  if (marker < 0) return `${body.trimEnd()}\n\n## Plan\n| # | Piece | Workspot | Where | Done |\n|---|---|---|---|---|\n${line}\n`;
-  // Insert after the last plan row.
-  const lines = body.split("\n");
+  const line = `| ${cell(next.id)} | ${cell(next.title)} | ${cell(next.workspot)} | ${cell(next.where)} | ${PIECE_MARKS[next.state]} |`;
+  const lines = String(text ?? "").split(/(\r?\n)/);
+  let inPlan = false;
   let lastRow = -1;
-  for (let i = 0; i < lines.length; i += 1) if (lines[i].trim().startsWith("|")) lastRow = i;
-  lines.splice(lastRow + 1, 0, line);
-  return lines.join("\n");
+  for (let i = 0; i < lines.length; i += 2) {
+    const row = lines[i].trim();
+    if (row === "## Plan") inPlan = true;
+    else if (row.startsWith("## ")) inPlan = false;
+    if (inPlan && row.startsWith("|")) lastRow = i;
+  }
+  const newline = lines[lastRow + 1] || (String(text).includes("\r\n") ? "\r\n" : "\n");
+  lines.splice(lastRow + 1, 0, newline, line);
+  return lines.join("");
 }
 
 /** Assign a piece to another workspot and say where it lives there. */
@@ -208,29 +224,37 @@ export function nextPiece(text = "") {
 }
 
 /** The plan's one-line progress. */
+export function pieceProgress(piece) {
+  if (!piece) return "every piece is done";
+  const prefix = piece.state === "doing" ? "underway" : piece.state === "blocked" ? "blocked" : "next";
+  return `${prefix} ${piece.id} ${piece.title}`;
+}
+
 export function planProgress(text = "") {
   const plan = parseWorkspotPlan(text);
   const done = plan.pieces.filter((piece) => piece.state === "done").length;
   const next = plan.pieces.find((piece) => piece.state !== "done");
-  return `${done} of ${plan.pieces.length} done${next ? `; next ${next.id} ${next.title}` : ""}`;
+  return `${done} of ${plan.pieces.length} done${next ? `; ${pieceProgress(next)}` : ""}`;
 }
 
 /**
  * A piece ended in another workspot: mark it done when it finished, and build
  * the wake turn. A failed or blocked piece stays open and says why.
  */
-export function pieceCompletionWake({ plan = "", pieceId = "", outcome = "finished", detail = "", workspot = "" } = {}) {
+export function pieceCompletionWake({ plan = "", pieceId = "", outcome, detail = "", workspot = "" } = {}) {
   const parsed = parseWorkspotPlan(plan);
   const piece = parsed.pieces.find((row) => row.id === pieceId);
   if (!piece) throw new Error(`workspots: no piece ${pieceId}`);
-  const status = ["finished", "failed", "stopped", "asking"].includes(String(outcome)) ? String(outcome) : "finished";
-  const updated = status === "finished" ? setPieceState(plan, pieceId, "done") : plan;
+  if (!["finished", "failed", "stopped", "asking"].includes(outcome)) throw new Error("workspots: completion outcome must be finished, failed, stopped or asking");
+  const status = outcome;
+  if (piece.state === "done" && status !== "finished") throw new Error("workspots: completion contradicts a done piece");
+  const updated = setPieceState(plan, pieceId, status === "finished" ? "done" : "blocked");
   const after = parseWorkspotPlan(updated);
   const next = after.pieces.find((row) => row.state !== "done") || null;
   const lines = [
     `Handoff result: piece ${pieceId} "${piece.title}" in ${workspot || piece.workspot} ${status}.`,
     detail ? `Detail: ${scrubSecrets(String(detail), [])}` : "",
-    next ? `Next in the plan: ${next.id} — ${next.title} (${next.workspot}).` : "Every piece in the plan is done.",
+    next ? `Plan status: ${pieceProgress(next)} (${next.workspot}).` : "Every piece in the plan is done.",
     "Review what came back before saying it is finished.",
   ].filter(Boolean);
   return { text: updated, status, wake: lines.join("\n"), slot: `piece:${pieceId}:${status}`, next };
