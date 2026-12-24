@@ -62,6 +62,14 @@ through the requested duration (100 ms timing tolerance) and the exact file
 was published under the Ava data folder in `exports/`. Publication requires
 hard-link support. Existing files are never replaced. Cancel stops the job.
 After an interruption, start a new export to discard abandoned staging files.
+
+The Linux installer CI also runs the explicit `--smoke-export cancel` and
+`--smoke-export complete` diagnostic in a separate offline container using a
+fresh `export-smoke` data folder and a small colored, silent MP4 fixture. It
+uses the real cut controls and selected export worker, then independently decodes
+the result with installed FFmpeg. It checks cancellation and restart, the inner
+source interval, both track lengths, unchanged source, and refused path escape
+and overwrite. This diagnostic is not a general media command or a release.
 The app does not resume or publish interrupted jobs automatically.
 
 To run the native media tests offline with the staged Linux resources,

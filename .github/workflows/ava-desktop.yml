@@ -160,14 +160,27 @@ jobs:
         with:
           name: ava-desktop-linux
           path: artifact
-      - name: Clean ubuntu:24.04 container install, launch and one chat message
+      - name: Clean ubuntu:24.04 install, chat and isolated installed export
         run: |
           mkdir -p smoke-out
-          docker run --rm \
+          container="ava-desktop-smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          image="ava-local-smoke:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cleanup() {
+            docker rm -f "$container" >/dev/null 2>&1 || true
+            docker image rm "$image" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker run --name "$container" \
             -v "$PWD/artifact:/artifact:ro" \
             -v "$PWD/smoke-out:/out" \
             -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" \
             ubuntu:24.04 bash /scripts/smoke-linux-container.sh
+          # Local, ephemeral image of the installed container, never pushed.
+          docker commit "$container" "$image" >/dev/null
+          docker run --rm --network none \
+            -v "$PWD/smoke-out:/out" \
+            -v "$PWD/apps/ava-desktop/scripts:/scripts:ro" \
+            "$image" bash /scripts/smoke-export-linux.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

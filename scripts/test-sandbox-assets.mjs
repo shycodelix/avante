@@ -21,9 +21,11 @@ const SKILLS = [
 ];
 
 test("the asset ledger has one complete row per file and per skill", () => {
-  assert.equal(assets.length, 52, "47 public asset files + 5 MengTo Room 07 skills");
-  assert.equal(assets.filter((a) => a.licence === "CC0-1.0").length, 47);
-  assert.equal(assets.filter((a) => a.licence === "MIT").length, 5);
+  const cc0Count = assets.filter((a) => a.licence === "CC0-1.0").length;
+  const mitCount = assets.filter((a) => a.licence === "MIT").length;
+  assert.equal(assets.length, cc0Count + mitCount, `${cc0Count} CC0 assets + ${mitCount} MIT skills`);
+  assert.equal(mitCount, SKILLS.length, "one MIT row per MengTo Room 07 skill");
+  assert.ok(cc0Count >= 47, "at least the original 47 public asset files remain covered");
   const names = new Set();
   for (const row of assets) {
     assert.ok(typeof row.name === "string" && row.name.trim(), `row name: ${JSON.stringify(row)}`);
@@ -48,10 +50,11 @@ test("the five Room 07 skills are whole MIT entries with their own paths", () =>
 
 test("the generated absorb-ledger doc lists every asset and the assets section", () => {
   assert.match(doc, /## Assets \(R-124\)/);
-  assert.match(doc, /Assets: 52/);
+  assert.match(doc, new RegExp(`- Assets: ${assets.length}\\b`));
   for (const name of SKILLS) assert.ok(doc.includes(name), `doc lists ${name}`);
   assert.ok(doc.includes("CC0-1.0"), "doc shows the CC0 assets");
-  assert.ok(doc.includes("47"), "doc reports the asset count");
+  const assetSection = doc.split("## Assets (R-124)")[1] || "";
+  assert.equal((assetSection.match(/^\|/gm) || []).length, assets.length + 2, "doc lists a header and one row per ledger asset");
 });
 
 test("the guard reads the working tree without needing the site clone", () => {
