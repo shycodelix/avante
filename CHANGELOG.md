@@ -186,6 +186,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- refuse public hosted schedule mutations without reading commands (deec0c8)
 - quote structured historical turns without changing current user input (de16588)
 - preserve multiline native briefs and submit only accepted drafts (293463c)
 - isolate pin guard checks and refuse incomplete distance (R-441) (90826f0)
