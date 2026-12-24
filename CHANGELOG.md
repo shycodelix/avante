@@ -353,6 +353,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8357858)
 - rebuild the avante engine (e347bd9)
 - rebuild the avante engine (adfde9d)
 - rebuild the avante engine (532ac3c)
@@ -1075,6 +1076,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-431 feed summary cut fix (251a72d)
 - claim R-431 feed summary cut fix (e1a7465)
 - queue R-430 caption text preservation [skip ci] (2beba95)
 - close R-411 verified source-bound Clipfarm [skip ci] (c99b5ab)
@@ -1598,4 +1600,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2214 commits scanned -->
+<!-- 2218 commits scanned -->

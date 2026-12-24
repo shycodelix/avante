@@ -69,7 +69,7 @@ export function segmentsToCues(segments, { maxChars = 42, maxDuration = 5 } = {}
     const duration = segment.end - segment.start;
     const pieces = duration > limitSeconds || segment.text.length > limitChars ? wrapWords(segment.text, limitChars) : [segment.text];
     if (pieces.length === 1) {
-      cues.push(...singleCue(segment, pieces[0]));
+      cues.push(...singleCue(segment, segment.text));
       continue;
     }
     const startMs = Math.ceil(segment.start * 1000 - 1e-6);
@@ -77,8 +77,8 @@ export function segmentsToCues(segments, { maxChars = 42, maxDuration = 5 } = {}
     const durationMs = endMs - startMs;
     if (durationMs < pieces.length) {
       // There are not enough whole milliseconds for each piece: coalesce them
-      // into one cue with the original envelope instead of making zero-length cues.
-      cues.push(...singleCue(segment, pieces.join(" ")));
+      // into one cue with its original text and envelope, not zero-length cues.
+      cues.push(...singleCue(segment, segment.text));
       continue;
     }
     const totalChars = pieces.reduce((sum, piece) => sum + piece.length, 0) || 1;
