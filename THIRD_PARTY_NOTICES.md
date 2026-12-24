@@ -955,6 +955,16 @@ This file is generated from `licenses.json` by `scripts/notices.mjs`. Edit the J
 - Added: 2026-12-17
 - Note: Whole opt-in tree at 5349506e7fae2178a90ee6159a7d957cc962a792 under vendor/inspicado-skills. Web-design toolkit wiring lives in Avante-owned web-design-tools.js and ava-webdesign.mjs; no vendor code copied into Avante MIT source.
 
+### is-finite 1.1.0
+
+- Licence: MIT
+- Licence text: https://github.com/sindresorhus/is-finite/blob/d92db5c0751a5050788ce33ab5637e3a8252048d/license
+- Source: https://github.com/sindresorhus/is-finite
+- Copyright: Sindre Sorhus
+- Modified: no
+- Added: 2026-12-24
+- Note: Whole MIT is-finite repository at version 1.1.0 commit d92db5c0751a5050788ce33ab5637e3a8252048d in vendor/is-finite with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written finite helper in ai-cli.js (pass 53).
+
 ### is-plain-obj 4.1.0
 
 - Licence: MIT

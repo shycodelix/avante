@@ -26,6 +26,7 @@ import { lessonBlock } from "./lessons.js";
 import { parseResearchCommand } from "./youtube-research.js";
 import { parsePentestCommand } from "./pentest-builder.js";
 import { cutTextAt } from "./text-cut.js";
+import { isFiniteNumber } from "./is-finite.js";
 
 export { parsePentestCommand, parseResearchCommand };
 
@@ -101,8 +102,7 @@ export function commandById(id) {
   return COMMANDS.find((command) => command.id === id) || null;
 }
 
-const finite = (value) => typeof value === "number" && Number.isFinite(value);
-const positive = (value) => finite(value) && value > 0;
+const positive = (value) => isFiniteNumber(value) && value > 0;
 
 /**
  * Validate a call against the registry, and answer the arguments a caller
@@ -142,7 +142,7 @@ export function validateArgs(id, args = {}) {
       // An empty string is not a number: `Number("")` is 0, which would quietly
       // turn `--sector --x ""` into sector 0 instead of refusing it.
       const value = typeof given === "string" && given.trim() === "" ? Number.NaN : typeof given === "number" ? given : Number(given);
-      if (!finite(value)) errors.push(`--${param.name} takes a number, got ${JSON.stringify(given)}`);
+      if (!isFiniteNumber(value)) errors.push(`--${param.name} takes a number, got ${JSON.stringify(given)}`);
       else resolved[param.name] = value;
     } else if (param.kind === "bool") {
       const value = typeof given === "boolean" ? given : String(given) === "true" || String(given) === "1";

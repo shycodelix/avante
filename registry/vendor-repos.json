@@ -73406,6 +73406,36 @@
       },
       "count": 12,
       "bytes": 8000
+    },
+    {
+      "name": "is-finite",
+      "repo": "https://github.com/sindresorhus/is-finite",
+      "branch": "main",
+      "commit": "d92db5c0751a5050788ce33ab5637e3a8252048d",
+      "version": "1.1.0",
+      "licence": "MIT",
+      "licenseFile": "license",
+      "licenseSha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0",
+      "folder": "vendor/is-finite",
+      "date": "2026-12-24",
+      "note": "Whole MIT is-finite repository at version 1.1.0 commit d92db5c0751a5050788ce33ab5637e3a8252048d in vendor/is-finite with license and AVANTE-PROVENANCE.md. Separate part; no file enters or mixes with Avante MIT source. Replaces the hand-written finite helper in ai-cli.js (pass 53).",
+      "files": {
+        ".editorconfig": "a6c981d9e5f90048850a8a59e79372701b58489ba29cccb5c5d273db3b77c4a3",
+        ".gitattributes": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+        ".github/funding.yml": "2672ad636a0b77b8e85d37dfe50545fc5fb18f205678162d70a9bf8ffc6f886a",
+        ".github/security.md": "cf00ea7fd49f2efefb2ac6db9da3850915d1b2c8c9cc54d74eace54e9fede183",
+        ".github/workflows/main.yml": "1ee74123e73d2f6779f989d248492a6c47d5a2264617ac49f1d4c35286fad44b",
+        ".gitignore": "7699b345e5aeb2ad3c28f77e093c934d4a4243d73b8eebd2a3c54edbc1e96bdc",
+        ".npmrc": "f3fc23758ab91be5f94a8c5eaff433d1ccd6a206cf1d381d332eb63716009337",
+        "AVANTE-PROVENANCE.md": "e86b1c7a8e13e07f7c75773bc4d6a69de5fe11e0cbe407a4a5837b4250549073",
+        "index.js": "2d2ea352798417aea3154205ae58e5abea8598936d898eed5bca773f2bdab7b2",
+        "license": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0",
+        "package.json": "2d7061fd2cc17d2af30e831fcaf7752b2406f1b6a3ec1a2726ebad89b8047644",
+        "readme.md": "b7c069d23f36db0988e8351b4451556550c42193fb1b061a689762494db92f85",
+        "test.js": "edfcf9e1439c7108d6d7431c9312fc2387eda0bc658ba9787b14df10f0dedbfc"
+      },
+      "count": 13,
+      "bytes": 4265
     }
   ]
 }
