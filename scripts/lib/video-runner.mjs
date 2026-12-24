@@ -39,6 +39,7 @@ export function resolveClipfarmBinary({ root = ROOT, env = process.env } = {}) {
 
 /** Hash an actual local source without reading the entire video into memory. */
 function sourceFingerprint(path) {
+  if (!statSync(path).isFile()) throw new Error("video: source is not a regular file");
   const fd = openSync(path, "r");
   try {
     const before = fstatSync(fd);
@@ -277,6 +278,7 @@ export function createClipfarmRunner({
     const selectedRequest = Object.hasOwn(job.request, "creativeSelection");
     let selection = null;
     if (selectedRequest) {
+      if (!job.request.sourceBinding) return { ok: false, error: "video: persisted selected job has no verified source binding" };
       try { selection = verifySelected(job.request); }
       catch (error) { return { ok: false, error: String(error?.message || error) }; }
     }

@@ -7,6 +7,8 @@
    uploads, posts, downloads or predicts CTR/revenue.
    --------------------------------------------------------------------------- */
 
+import { frameTimeForClip } from "./edl.js";
+
 const STOPWORDS = new Set([
   "the", "and", "for", "with", "that", "this", "from", "your", "you", "are",
   "was", "were", "what", "when", "where", "how", "why", "into", "about", "over",
@@ -236,13 +238,15 @@ export function buildCreatorBrief(input) {
     throw new Error("brief: thumbnail timeAxis must be explicitly source or clip");
   }
   if (!Number.isFinite(thumbTime)) throw new Error("brief: thumbnail sourceTime is missing");
-  const absolute = thumbAxis === "source" ? thumbTime : cut.start + thumbTime;
-  const seek = Number((cut.start + Number((absolute - cut.start).toFixed(6))).toFixed(3));
-  if ((thumbAxis === "clip" && thumbTime < 0) || absolute < cut.start || absolute >= Math.min(cut.end, sourceDuration) || seek < cut.start || seek >= Math.min(cut.end, sourceDuration)) {
-    throw new Error("brief: thumbnail sourceTime is out-of-range for the cut");
-  }
   if (thumbAsset !== input.media.asset.trim()) {
     throw new Error("brief: unsupported source; thumbnail frame must come from the supplied media");
+  }
+  try {
+    frameTimeForClip({ source: { path: thumbAsset }, media: { duration: sourceDuration }, clips: [{ id: "draft-cut", start: cut.start, end: cut.end }] }, {
+      clipId: "draft-cut", asset: thumbAsset, sourceTime: thumbTime, timeAxis: thumbAxis,
+    });
+  } catch {
+    throw new Error("brief: thumbnail sourceTime is out-of-range for the cut");
   }
 
   const { beats, storyboard } = buildBeats(lines, cut, targetDurationSeconds);

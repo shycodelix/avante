@@ -395,4 +395,6 @@ test("R-411 creator thumbnail draft rejects null, numeric strings and half-open 
     assert.throws(()=>buildCreatorBrief(briefInput({thumbnail:{asset:"fixture://synthetic-lighting.mp4",...choice}})),/thumbnail/);
   }
   assert.equal(buildCreatorBrief(briefInput({thumbnail:{asset:"fixture://synthetic-lighting.mp4",sourceTime:2.5,timeAxis:"clip"}})).thumbnail.selectedFrame.sourceTime,2.5);
+  const tie = { cut:{start:20.0625,end:30.0625}, transcript: transcript.map(line => ({...line,start:line.start+0.0625,end:line.end+0.0625})), thumbnail:{asset:"fixture://synthetic-lighting.mp4",sourceTime:20.0625,timeAxis:"source"} };
+  assert.throws(()=>buildCreatorBrief(briefInput(tie)),/thumbnail.*out-of-range/);
 });

@@ -44,6 +44,9 @@ test("R-411 mapping and stable selection reject invalid axes, assets, duplicate 
     assert.throws(() => frameTimeForClip(plan, selection(asset, patch)), /video:|edl:/, JSON.stringify(patch));
     assert.throws(() => setThumbnailSelection(plan, selection(asset, patch)), /video:|edl:/, JSON.stringify(patch));
   }
+  const tie = { ...plan, clips: [{ ...plan.clips[0], start: 1.0625, end: 2 }] };
+  assert.throws(() => frameTimeForClip(tie, selection(asset, { sourceTime: 1.0625 })), /rounded.*out-of-range/);
+  assert.equal(frameTimeForClip(tie, selection(asset, { sourceTime: 1.125 })), 0.0625);
   const duplicate = { ...plan, clips: [plan.clips[0], plan.clips[0]] };
   assert.throws(() => frameTimeForClip(duplicate, selection(asset)), /duplicate|ambiguous/);
   assert.throws(() => setThumbnailSelection(duplicate, selection(asset)), /duplicate|ambiguous/);
@@ -147,5 +150,18 @@ test("R-411 validated existing project runs only exact output and frame; stable 
     assert.equal(host.edl.undo().ok,false);
     assert.deepEqual(readFileSync(file),original);
     assert.deepEqual(JSON.parse(readFileSync(secondFile,"utf8")),secondPlan);
+    // A restored pending selected job must carry the original binding, never
+    // re-authorize missing identity from whatever source is on disk now.
+    const missing = await videoApiHandler({body:{...body,projectId:secondProjectId},queue:host.queue,run:false});
+    const stored=JSON.parse(readFileSync(host.paths.jobs,"utf8"));
+    delete stored.jobs.find(job=>job.id===missing.body.job.id).request.sourceBinding;
+    writeFileSync(host.paths.jobs,JSON.stringify(stored));
+    const beforeMissing=readFileSync(trace,"utf8");
+    host=makeHost();
+    const noBinding=await host.queue.run(missing.body.job.id);
+    assert.equal(noBinding.status,"failed");
+    assert.match(noBinding.error,/verified source binding/);
+    assert.equal(readFileSync(trace,"utf8"),beforeMissing);
+    assert.equal(host.edl.state().plan.creative,undefined);
   } finally { rmSync(temp,{recursive:true,force:true}); }
 });

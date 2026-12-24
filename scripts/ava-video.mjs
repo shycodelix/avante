@@ -92,7 +92,7 @@ export function createVideoHost({
   home = VIDEO_HOME,
   clipfarm = process.env.CLIPFARM_BIN || "",
   ffmpeg = process.env.CLIPFARM_FFMPEG || "ffmpeg",
-  ffprobe = "ffprobe",
+  ffprobe = process.env.CLIPFARM_FFPROBE || process.env.CLIPFARM_FFPROBE_PATH || "ffprobe",
   clipfarmHome = process.env.CLIPFARM_HOME || join(home, "clipfarm"),
   now = () => Date.now(),
 } = {}) {

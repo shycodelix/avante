@@ -310,8 +310,17 @@ export function frameTimeForClip(project, { clipId, asset, sourceTime, timeAxis 
   if ((timeAxis === "clip" && sourceTime < 0) || absolute < start || absolute >= end) throw new Error("video: frame source time is out-of-range");
   // Match native ffmpeg seek formatting; refuse a rounded value outside [start,end).
   const relative = Number((absolute - start).toFixed(6));
-  const seek = Number((start + relative).toFixed(3));
-  if (seek < start || seek >= end) throw new Error("video: rounded frame source time is out-of-range");
+  const at = start + relative;
+  const scaled = at * 1000;
+  const lower = Math.floor(scaled);
+  const seek = Number(at.toFixed(3));
+  // Rust and JS can differ on an exact half-ms tie. Require both neighbours
+  // to stay inside the clip if multiplication could represent a tie.
+  const possibleTie = Math.abs(scaled - lower - 0.5) <= Math.max(1e-10, Math.abs(scaled) * Number.EPSILON * 2);
+  if (!Number.isSafeInteger(lower) || seek < start || seek >= end ||
+      (possibleTie && (lower / 1000 < start || (lower + 1) / 1000 >= end))) {
+    throw new Error("video: rounded frame source time is out-of-range");
+  }
   return relative;
 }
 
