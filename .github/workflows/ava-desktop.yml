@@ -152,7 +152,8 @@ jobs:
 
   smoke-linux:
     needs: build-linux
-    runs-on: ubuntu-latest
+    # Only the explicit R445 candidate proof needs a 24.04 build compiler.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'r445/source-candidate-proof' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v5
         with:

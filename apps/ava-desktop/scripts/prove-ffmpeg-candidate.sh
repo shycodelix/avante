@@ -13,7 +13,7 @@ ff_rev=bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee
 x_rev=31e19f92f00c7003fa115047ce50978bc98c3a0d
 test "$(uname -m)" = x86_64
 . /etc/os-release
-test "$ID:$VERSION_ID" = ubuntu:24.04
+test "$ID:$VERSION_ID" = ubuntu:24.04 || { echo "R-445 requires Ubuntu 24.04 toolchain, got $ID:$VERSION_ID" >&2; exit 1; }
 # Immutable source commits; fail if the fetched object does not match.
 checkout() {
   git init -q "$1"
