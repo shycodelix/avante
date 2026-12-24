@@ -175,6 +175,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- preserve normalized Ava caption text at zero-width breaks (4dcd8f2)
 - reject uncertain millisecond ties and missing persisted binding (2ddc1a7)
 - reject rounded draft boundaries and preserve source-bound history (33b9efe)
 - validate existing project and source before selected frame export (3845684)
@@ -353,6 +354,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (2a7b33a)
+- rebuild the avante engine (5ad3144)
 - rebuild the avante engine (8357858)
 - rebuild the avante engine (e347bd9)
 - rebuild the avante engine (adfde9d)
@@ -1076,6 +1079,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- record R-430 caption preservation fix (05485a2)
+- claim R-430 by hosanna (d1eabb2)
 - close R-431 feed summary cut fix (251a72d)
 - claim R-431 feed summary cut fix (e1a7465)
 - queue R-430 caption text preservation [skip ci] (2beba95)
@@ -1428,6 +1433,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- reproduce Ava caption text changes at zero-width breaks (b072bbe)
 - prove invalid source-bound thumbnail requests mutate queue (fbdae9d)
 - reproduce self-triggered Shy pin update (R425) (a46d890)
 - reproduce metadata-only Shy pin fan-out (R425) (3e61b13)
@@ -1600,4 +1606,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2218 commits scanned -->
+<!-- 2225 commits scanned -->

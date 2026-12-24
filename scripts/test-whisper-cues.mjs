@@ -150,3 +150,56 @@ test("R-383 embedded caption mirror matches the SDK for overlap and tiny spans",
   assert.deepEqual(embeddedCues, sdkCues);
   assert.equal(embedded.toVtt(embeddedCues), toVtt(sdkCues));
 });
+
+const captionImplementations = [
+  ["SDK", { segmentsToCues, toSrt, toVtt }],
+  ["embedded", embedded],
+];
+
+function assertCaptionEnvelope(api, cues, start, end) {
+  for (const output of [api.toSrt(cues), api.toVtt(cues)]) {
+    const pairs = serializedPairs(output);
+    assert.equal(pairs.length, cues.length);
+    assert.equal(pairs[0][0], start);
+    assert.equal(pairs.at(-1)[1], end);
+    for (let i = 0; i < pairs.length; i += 1) {
+      assert.ok(pairs[i][1] > pairs[i][0], "every cue has positive duration");
+      if (i) assert.ok(pairs[i][0] >= pairs[i - 1][1], "cues remain ordered and nonoverlapping");
+    }
+  }
+}
+
+for (const [name, api] of captionImplementations) {
+  test("R-430 " + name + ": tiny cue keeps normalized text at zero-width breaks (8/default42)", () => {
+    for (const [text, options] of [
+      ["Kanda\u200BAfterlight", { maxChars: 8 }],
+      ["x".repeat(38) + "\u200BAfterlight", {}],
+      [" \tKanda\u200BAfterlight   now  ", { maxChars: 8 }],
+    ]) {
+      const normalized = text.replace(/\s+/g, " ").trim();
+      const cues = api.segmentsToCues([{ offsets: { from: 1000, to: 1001 }, text }], options);
+      assert.deepEqual(cues, [{ start: 1, end: 1.001, text: normalized }]);
+      assertCaptionEnvelope(api, cues, 1000, 1001);
+      assert.ok(api.toSrt(cues).includes("\n" + normalized + "\n"));
+      assert.ok(api.toVtt(cues).includes("\n" + normalized + "\n"));
+    }
+  });
+
+  test("R-430 " + name + ": sufficient time wraps at normalized whitespace but never inside zero-width compound", () => {
+    const compound = "Kanda\u200BAfterlight";
+    const longCompound = "x".repeat(38) + "\u200BAfterlight";
+    for (const [text, options, expected] of [
+      ["hi  " + compound + "\t now ", { maxChars: 8 }, ["hi", compound, "now"]],
+      ["hi " + longCompound + " now", {}, ["hi", longCompound, "now"]],
+      [compound, { maxChars: 8 }, [compound]],
+      ["one two three four", { maxChars: 8 }, ["one two", "three", "four"]],
+      ["aaaaaaa😀xyz", { maxChars: 8 }, ["aaaaaaa😀xyz"]],
+    ]) {
+      const cues = api.segmentsToCues([{ offsets: { from: 1000, to: 3000 }, text }], options);
+      assert.deepEqual(cues.map(cue => cue.text), expected);
+      assert.equal(cues.map(cue => cue.text).join(" "), text.replace(/\s+/g, " ").trim());
+      for (const cue of cues) assert.equal(cue.text.isWellFormed(), true);
+      assertCaptionEnvelope(api, cues, 1000, 3000);
+    }
+  });
+}
