@@ -373,6 +373,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (cc3ee1a)
 - rebuild the avante engine (8eef498)
 - rebuild the avante engine (3bb3d89)
 - rebuild the avante engine (c99ac19)
@@ -1154,6 +1155,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- scope the project engineering contract and prove retrieval (R463) (c048841)
+- correct R-463 claim token order [skip ci] (2986b29)
 - claim R-463 by hosanna (caa0025)
 - close R-461 hosted jobs gate by hosanna [skip ci] (f6c4752)
 - claim R-461 by hosanna (c370bf0)
@@ -1774,4 +1777,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2421 commits scanned -->
+<!-- 2424 commits scanned -->
