@@ -189,6 +189,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Fixes
 
+- compare launch teaser coverage in integer frame domain (fb0708a)
 - honor skill routing entry and require genuine keywords (R-472) (3f0be86)
 - persist workspot state and reject invalid completion (f65c02a)
 - refuse public hosted schedule mutations without reading commands (deec0c8)
@@ -378,6 +379,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (7d1e4e2)
 - rebuild the avante engine (759f8d2)
 - rebuild the avante engine (1ff4603)
 - rebuild the avante engine (276b760)
@@ -1871,4 +1873,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2521 commits scanned -->
+<!-- 2523 commits scanned -->
