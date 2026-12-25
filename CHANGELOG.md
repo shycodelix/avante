@@ -382,6 +382,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (58ab610)
 - rebuild the avante engine (2800bdf)
 - rebuild the avante engine (12f5fe7)
 - rebuild the avante engine (41a66ad)
@@ -1221,6 +1222,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-483 by claude (8a5b60a)
 - claim R-339 by hosanna (3fd1b53)
 - checkpoint R-473 local repair and release hold (#85) (2fe6d22)
 - claim R-473 by hosanna (2044f06)
@@ -1908,4 +1910,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2558 commits scanned -->
+<!-- 2560 commits scanned -->
