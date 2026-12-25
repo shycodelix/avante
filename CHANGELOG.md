@@ -381,6 +381,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (e0c2f54)
 - rebuild the avante engine (d9bbe6f)
 - rebuild the avante engine (78306ed)
 - rebuild the avante engine (7016286)
@@ -1213,6 +1214,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- queue Ava Clipfarm supplied speech-lock proof (af5bfb7)
 - close R-485 with vgpu pixel proof and pin sync (9c7d55d)
 - claim R-491 by hosanna (18ab3e6)
 - expand Kanda fictional radio programming and music roster (0292e3f)
@@ -1894,4 +1896,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2544 commits scanned -->
+<!-- 2546 commits scanned -->
