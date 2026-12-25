@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- retain a verified private FFmpeg source kit (R-445) (6f02668)
 - enforce source-bound speech-lock creator drafts (R-494) (191228b)
 - R-465 engine half, lift, lobby and first walkable block (e04d5fc)
 - scope Kanda playtest receipts to development questions (R-339) (989de0b)
@@ -385,6 +386,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (c846ac0)
 - rebuild the avante engine (767ff11)
 - rebuild the avante engine (6b48a54)
 - rebuild the avante engine (b4bb8ff)
@@ -1740,6 +1742,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Tests
 
+- require independently pinned private FFmpeg source kit (39dcd8e)
 - update licence entry count for optional vgpu QA entry (R-485) (f3b7ff5)
 - reproduce workspot restart state loss (32f8a76)
 - reproduce public scheduler worker prompt exposure (2382405)
@@ -1943,4 +1946,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2598 commits scanned -->
+<!-- 2601 commits scanned -->
