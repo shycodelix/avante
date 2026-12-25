@@ -93,9 +93,16 @@ python3 -B "$scripts/ffmpeg_source_kit.py" create "$inputs" "$kit"
 python3 -B "$scripts/ffmpeg_source_kit.py" verify "$kit"
 # Optional: install normal x86_64 Linux build prerequisites separately, not from the kit.
 work=$(mktemp -d)
-unshare -Urn bash "$scripts/build-ffmpeg-candidate.sh" "$kit" "$work"
+R445_BUILD_INPUTS=private-kit unshare -Urn bash "$scripts/build-ffmpeg-candidate.sh" "$kit" "$work"
 sha256sum "$work/build/ffmpeg/ffmpeg"
 ```
+
+The private build rechecks the **entire seven-file kit** before creating build
+outputs or extracting either archive. A successful earlier `verify` does not
+authorize a later build of changed inputs. Missing, changed or extra files stop
+the build; there is no fallback to raw archives. Only the separate one-off
+GitHub Actions proof above selects `ci-archives` for its freshly generated
+archives, not for retained kits. Leave that mode unset for local builds.
 
 Creation refuses CI, existing destinations, symlinks, traversal and repository/
 artifact output. The build uses the reviewed checkout script, never a script

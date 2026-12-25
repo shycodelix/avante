@@ -131,6 +131,14 @@ def prebuild(inputs, work):
     for name in ("build", "prefix", "x264-build.log", "ffmpeg-build.log"):
         if os.path.lexists(work / name):
             raise ValueError(f"output already exists: {name}")
+    mode = os.environ.get("R445_BUILD_INPUTS", "private-kit")
+    if mode == "private-kit":
+        verify(inputs)  # the receipt, notices and recipe matter even with intact archives
+        return
+    if mode != "ci-archives" or os.environ.get("GITHUB_ACTIONS") != "true":
+        raise ValueError("expected private-kit or explicit CI archive proof")
+    if any(os.path.lexists(inputs / name) for name in (RECIPE, TOOLCHAIN, SUMS)):
+        raise ValueError("private kit members are not raw CI proof inputs")
     for name in ("ffmpeg.tar.gz", "x264.tar.gz"):
         checked(name, regular(inputs / name))
 
