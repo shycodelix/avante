@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- add R-479 district graph plan and R-486 order lesson (bec2660)
 - absorb normalize-newline and wire CRLF normalization (pass 59) (f9a8c79)
 - absorb email-regex and proof-audit R-283..R-314 (pass 58) (701fce6)
 - absorb arrify, prove research rows and audit R-315..R-349 (pass 57) (b7b5ce4)
@@ -375,6 +376,8 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (dd39ff2)
+- rebuild the avante engine (b0bc880)
 - rebuild the avante engine (db90631)
 - rebuild the avante engine (b511336)
 - rebuild the avante engine (b0b5b2b)
@@ -1176,6 +1179,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- close R-479 and record R-486 site CI proof (ad89d68)
 - claim R-482 by hosanna (06372e9)
 - complete R-476 by hosanna (ac50ef2)
 - claim R-486 and R-479 for pass 60 (19181b2)
@@ -1823,4 +1827,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2473 commits scanned -->
+<!-- 2477 commits scanned -->
