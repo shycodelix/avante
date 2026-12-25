@@ -386,6 +386,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (8785cc1)
 - rebuild the avante engine (0b77e87)
 - rebuild the avante engine (c846ac0)
 - rebuild the avante engine (767ff11)
@@ -1243,6 +1244,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Documentation
 
+- claim R-475 by buffy (c4dd259)
 - checkpoint R-445 private source kit, keep public release pending (88822c3)
 - claim R-445 by hosanna (7b738fe)
 - close R-494 local speech-lock draft (3b9ba53)
@@ -1947,4 +1949,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2602 commits scanned -->
+<!-- 2604 commits scanned -->
