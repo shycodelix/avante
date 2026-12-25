@@ -1144,3 +1144,40 @@ test("R-494 explicit incomplete legacy-shaped speech-lock cannot fall through to
   assert.match(red.stderr,/speech-lock/);assert.equal(existsSync(home),false);
 });
 
+
+test("R-494 browser module graph keeps ordinary/launch/series briefs importable, refuses speech-lock without Node digest support",()=>{
+  // The restricted linker models a browser: file-relative modules only,
+  // no process global, no Node builtins or browser shim. The actual module
+  // and EDL implementation run in that independent realm.
+  const program = `
+    import assert from "node:assert/strict";
+    import { readFileSync } from "node:fs";
+    import { SourceTextModule, createContext } from "node:vm";
+    import { pathToFileURL } from "node:url";
+    const context = createContext({});
+    const modules = new Map();
+    function load(url) {
+      if (!modules.has(url)) modules.set(url,new SourceTextModule(readFileSync(new URL(url),"utf8"),{context,identifier:url}));
+      return modules.get(url);
+    }
+    const entry = load(pathToFileURL(process.argv[1]).href);
+    await entry.link((specifier,mod)=>{
+      assert.ok(specifier.startsWith("."),"browser module has a bare/builtin import: "+specifier);
+      return load(new URL(specifier,mod.identifier).href);
+    });
+    await entry.evaluate();
+    const build = entry.namespace.buildCreatorBrief;
+    const inputs = JSON.parse(process.argv[2]);
+    assert.equal(build(inputs.ordinary).status,"draft");
+    assert.equal(build(inputs.launch).recipe,"launch-teaser");
+    assert.equal(build(inputs.series).recipe,"series-kit");
+    assert.throws(()=>build(inputs.speech),/speech-lock.*Node.*CLI/);
+  `;
+  for(const modulePath of speechModules) {
+    const path = new URL(modulePath,import.meta.url).pathname;
+    const child=spawnSync(process.execPath,["--experimental-vm-modules","--input-type=module","-e",program,path,
+      JSON.stringify({ordinary:briefInput(),launch:launchInput(),series:seriesInput(),speech:speechInput()})],{encoding:"utf8"});
+    assert.equal(child.status,0,child.stderr);
+  }
+});
+
