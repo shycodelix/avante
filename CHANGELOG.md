@@ -6,6 +6,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Features
 
+- scope Kanda playtest receipts to development questions (b74bcc3)
 - verify original radio soundtrack pilot and fictional roster (R-491) (e3739ed)
 - add source-isolated creator series design kit (R-488) (592b582)
 - absorb vgpu 0.7.1 shader check with real Dawn pixel proof (R-485) (a6b3eb3)
@@ -382,6 +383,7 @@ Generated from conventional commits by `npm run changelog -- --write`.
 
 ### Build
 
+- rebuild the avante engine (58ab610)
 - rebuild the avante engine (2800bdf)
 - rebuild the avante engine (12f5fe7)
 - rebuild the avante engine (41a66ad)
@@ -1908,4 +1910,4 @@ Generated from conventional commits by `npm run changelog -- --write`.
 - restamp avante manifest at 951279a (ff4719e)
 - stamp avante manifest at 730a0c8 (cf6c687)
 
-<!-- 2558 commits scanned -->
+<!-- 2560 commits scanned -->
