@@ -9,6 +9,8 @@ follow-ups to **Next Queue**. Keep one row per item.
 
 Tools: `freebuff`, `freemilk`, `gemini`, `ava`, `avantev2bot`, `codex`.
 
+**Current priority (Dec 25, Manila):** Kanda character and penthouse polish before playable Seoul expansion. Follow the [release order and exact-preview gates](docs/roadmap.md#release-priority--kanda-first-andy-2026-12-25-manila); existing claims and Ava maintenance remain in force.
+
 ## Codex allowance guard — shared coordination
 
 **Codex handoffs: HOLD until explicitly cleared.** All collaborators, including Buffy/Freebuff, must use included allowance only. Before any separately authorized Codex dispatch, obtain a fresh authoritative reading of both applicable allowance windows and confirm that workplace credits/paid fallback cannot be charged. Stop or checkpoint before either window reaches the 15% remaining reserve, or immediately if the allowance or billing state is unknown. Never buy, enable, consume or fall back to workplace credits, change accounts to evade limits, or infer a reset. If a run is already in flight, stop at a safe checkpoint before the reserve, then use only independently authorized free/local work. Resume Codex only after the owner explicitly authorizes it and sufficient included allowance is verified. This is a policy signal, not an account-usage report; no personal usage figures or billing data belong in this shared repository. Hosanna cannot verify live allowance from this workspace; the HOLD therefore stays in effect. Read this guard before taking any Codex-backed assignment.
