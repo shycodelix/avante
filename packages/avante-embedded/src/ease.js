@@ -1,6 +1,6 @@
 /* R-314/R-316: adapter for the whole vendored BSD-3-Clause d3-ease part.
    No vendor code enters Avante's MIT source tree. */
-import { easeCubicInOut } from "../../../vendor/d3-ease/src/index.js";
+import { easeCubicInOut } from "../vendor/d3-ease/src/index.js";
 
 export const D3_EASE = Object.freeze({
   repo: "https://github.com/d3/d3-ease",

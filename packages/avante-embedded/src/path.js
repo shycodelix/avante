@@ -7,7 +7,7 @@
    No vendor file is copied into MIT source.
    --------------------------------------------------------------------------- */
 
-import { path, pathRound } from "../../../vendor/d3-path/src/index.js";
+import { path, pathRound } from "../vendor/d3-path/src/index.js";
 
 export const PATH = Object.freeze({
   repo: "https://github.com/d3/d3-path",

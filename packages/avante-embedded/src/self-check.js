@@ -14,8 +14,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import { renderReport } from "../../../vendor/agent-loop/src/report.mjs";
-import { runChecks } from "../../../vendor/agent-loop/src/verifier.mjs";
+import { renderReport } from "../vendor/agent-loop/src/report.mjs";
+import { runChecks } from "../vendor/agent-loop/src/verifier.mjs";
 import { claimOf } from "./ai-cli.js";
 import { evidenceVerdict, runEvidenceCheck } from "./evidence-report.js";
 

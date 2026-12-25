@@ -1,6 +1,6 @@
 /* R-340/R-342: adapter for the whole vendored ISC tinyqueue part.
    No vendor code enters Avante's MIT source tree. */
-import TinyQueue from "../../../vendor/tinyqueue/index.js";
+import TinyQueue from "../vendor/tinyqueue/index.js";
 
 export const TINYQUEUE = Object.freeze({
   repo: "https://github.com/mourner/tinyqueue",

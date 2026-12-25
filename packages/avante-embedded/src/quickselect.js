@@ -1,6 +1,6 @@
 /* R-349/R-351: adapter for the whole vendored ISC quickselect part.
    No vendor code enters Avante's MIT source tree. */
-import quickselect from "../../../vendor/quickselect/index.js";
+import quickselect from "../vendor/quickselect/index.js";
 
 export const QUICKSELECT = Object.freeze({
   repo: "https://github.com/mourner/quickselect",

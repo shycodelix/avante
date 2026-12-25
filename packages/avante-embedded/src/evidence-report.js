@@ -11,8 +11,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import { toMarkdown } from "../../../vendor/agent-proof/dist/src/report.js";
-import { runCheck, runManifest } from "../../../vendor/agent-proof/dist/src/runner.js";
+import { toMarkdown } from "../vendor/agent-proof/dist/src/report.js";
+import { runCheck, runManifest } from "../vendor/agent-proof/dist/src/runner.js";
 
 /**
  * Run one check from a manifest through agent-proof's allowlist, timeout and

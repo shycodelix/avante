@@ -10,8 +10,9 @@
    from R-209 supplies that repair. No upstream file is copied into MIT source.
    --------------------------------------------------------------------------- */
 
-import { createJsonTranslator, error, success } from "../../../vendor/typechat/dist/esm/index.js";
-import { jsonrepair } from "../../../vendor/jsonrepair/lib/esm/index.js";
+import { createJsonTranslator } from "../vendor/typechat/dist/esm/typechat.js";
+import { error, success } from "../vendor/typechat/dist/esm/result.js";
+import { jsonrepair } from "../vendor/jsonrepair/lib/esm/index.js";
 
 export const TOOL_ACTION_SCHEMA = `export interface ToolAction {
   tool: "read_file" | "list_dir" | "write_file" | "run" | "browser";

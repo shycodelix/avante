@@ -1,6 +1,6 @@
 /* R-357/R-359: adapter for the whole vendored MIT bezier-easing part.
    No vendor code enters Avante's MIT source tree. */
-import bezier from "../../../vendor/bezier-easing/src/index.js";
+import bezier from "../vendor/bezier-easing/src/index.js";
 
 export const BEZIER_EASING = Object.freeze({
   repo: "https://github.com/gre/bezier-easing",

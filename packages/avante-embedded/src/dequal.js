@@ -1,6 +1,6 @@
 /* R-413/R-415: adapter for the whole vendored MIT dequal part.
    No vendor code enters Avante's MIT source tree. */
-import { dequal } from "../../../vendor/dequal/src/index.js";
+import { dequal } from "../vendor/dequal/src/index.js";
 
 export const DEQUAL = Object.freeze({
   repo: "https://github.com/lukeed/dequal",

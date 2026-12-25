@@ -1,6 +1,6 @@
 /* R-322/R-324: adapter for the whole vendored ISC d3-color part.
    No vendor code enters Avante's MIT source tree. */
-import { color } from "../../../vendor/d3-color/src/index.js";
+import { color } from "../vendor/d3-color/src/index.js";
 
 export const D3_COLOR = Object.freeze({
   repo: "https://github.com/d3/d3-color",

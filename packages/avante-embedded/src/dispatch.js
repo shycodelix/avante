@@ -1,6 +1,6 @@
 /* R-331/R-333: adapter for the whole vendored ISC d3-dispatch part.
    No vendor code enters Avante's MIT source tree. */
-import { dispatch } from "../../../vendor/d3-dispatch/src/index.js";
+import { dispatch } from "../vendor/d3-dispatch/src/index.js";
 
 export const D3_DISPATCH = Object.freeze({
   repo: "https://github.com/d3/d3-dispatch",

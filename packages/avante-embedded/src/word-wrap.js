@@ -1,5 +1,5 @@
 /* Pass 45: adapter for the whole vendored MIT word-wrap part; no vendor code in MIT source. */
-import wrap from "../../../vendor/word-wrap/index.js";
+import wrap from "../vendor/word-wrap/index.js";
 
 /** Soft-wrap normalized whitespace-delimited words, allowing long words intact. */
 export function wrapWords(value, width) {

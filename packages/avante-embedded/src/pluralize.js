@@ -1,6 +1,6 @@
 /* Adapter for the whole MIT pluralize part in vendor/pluralize. */
 
-import pluralizeBase from "../../../vendor/pluralize/pluralize.js";
+import pluralizeBase from "../vendor/pluralize/pluralize.js";
 
 /** Singular for exactly one, plural for every other count; returns just the word. */
 export function pluralize(word, count = 2) {

@@ -7,7 +7,7 @@
    No vendor file is copied into MIT source.
    --------------------------------------------------------------------------- */
 
-import { quadtree } from "../../../vendor/d3-quadtree/src/index.js";
+import { quadtree } from "../vendor/d3-quadtree/src/index.js";
 
 export const QUADTREE = Object.freeze({
   repo: "https://github.com/d3/d3-quadtree",
